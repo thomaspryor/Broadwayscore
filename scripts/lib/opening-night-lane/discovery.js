@@ -255,7 +255,7 @@ function nonReviewReason(url, { aggregatorCited = false, vettedOutlet = false, o
 // theaterscene.net 214/214, theaterlife 156/156, thefrontrowcenter 131/131, pagesonstages 131/131), and their feeds read
 // 2026-11-04 carried show-titled reviews only. Not frontmezzjunkies: its feed carries show-titled non-reviews ("...
 // I'm Already Kicking Myself About Missing Sleuth"). A host here still needs the show's title in the headline or slug.
-const REVIEW_WITHOUT_WORD_HOSTS = ['theaterpizzazz.com', 'nystagereview.com', 'offoffonline.com', 'theaterscene.net', 'theaterlife.com', 'thefrontrowcenter.com', 'pagesonstages.com', 'thekomisarscoop.com'];
+const REVIEW_WITHOUT_WORD_HOSTS = ['theaterpizzazz.com', 'nystagereview.com', 'offoffonline.com', 'theaterscene.net', 'theaterscene.com', 'theaterlife.com', 'thefrontrowcenter.com', 'pagesonstages.com', 'thekomisarscoop.com'];
 
 // Outlets whose review headlines and slugs often carry no review word, but whose article pages tag every review. Vulture
 // titles reviews editorially ("God Help Us, Every One: It's a Wonderful Life on Broadway", its-a-wonderful-life-on-
