@@ -193,6 +193,7 @@ function _setShowsPathForTests(p) {
 module.exports = {
   skipSbAggregator,
   DEFAULT_RENDER_GAP_HOURS,
+  GATED_CATEGORIES,
   categoryForShowId,
   skipSbSerpForCategory,
   sbSerpMarketSkips,
