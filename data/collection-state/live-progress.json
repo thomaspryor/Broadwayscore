@@ -1,31 +1,59 @@
 {
-  "updatedAt": "2026-11-28T22:37:33.132Z",
-  "processed": 28,
-  "failed": 3,
-  "successRate": "90.3%",
+  "updatedAt": "2026-11-28T23:15:35.303Z",
+  "processed": 74,
+  "failed": 47,
+  "successRate": "61.2%",
   "tierBreakdown": {
-    "playwright": 23,
-    "amp": 0,
+    "playwright": 53,
+    "amp": 1,
     "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 3,
+    "scrapingdog": 9,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 1,
-    "archive": 1
+    "archiveToday": 3,
+    "archive": 11
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 4,
   "recentActivity": [
     {
-      "t": "2026-11-28T22:29:43.808Z",
+      "t": "2026-11-28T22:46:25.081Z",
       "event": "bb-session",
-      "session": "d0bc0170",
-      "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-n"
+      "session": "098756b7",
+      "url": "http://www.northjersey.com/arts_entertainment/theater/118222924_Tom_Stoppard_exp"
     },
     {
-      "t": "2026-11-28T22:29:44.692Z",
+      "t": "2026-11-28T22:46:26.022Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-11-28T22:46:43.239Z",
+      "event": "bb-session",
+      "session": "6d58764b",
+      "url": "http://www.northjersey.com/arts_entertainment/theater/118222924_Tom_Stoppard_exp"
+    },
+    {
+      "t": "2026-11-28T22:46:44.020Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-11-28T22:48:38.282Z",
+      "event": "bb-session",
+      "session": "2261bb06",
+      "url": "https://www.nytimes.com/2016/03/09/theater/review-mayhem-gambling-disco-in-disas"
+    },
+    {
+      "t": "2026-11-28T22:48:39.147Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-11-28T23:14:41.216Z",
+      "event": "bb-session",
+      "session": "086eeef9",
+      "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
     }
   ]
 }
