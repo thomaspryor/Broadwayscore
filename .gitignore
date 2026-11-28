@@ -400,6 +400,7 @@ BroadwayScorecard/data/theatr-refresh-token.tmp
 # PARENT directory is itself excluded, so a blanket `/docs/` would make
 # `!/docs/experiments/` a no-op (git never traverses into an excluded dir).
 /docs/*
+!/docs/bro-6751-cadence-recheck.md
 # BRO-7328: retain the approved prediction design reference on main.
 !/docs/designs/
 /docs/designs/*

@@ -85,3 +85,51 @@ test('audit-we-historical-season.js --season=YYYY-YYYY is a safe check, other fo
   assert.equal(isSafeCheckCommand('node scripts/audit-we-historical-season.js --season=2011-2012 --ids=a'), false);
   assert.equal(isSafeCheckCommand('node scripts/audit-we-historical-season.js'), false);
 });
+
+test('BRO-6751: the overdue acceptance arms, without admitting weaker or unbounded grades', () => {
+  const { isSafeCheckCommand } = require('./check-paths.js');
+  const { evaluateVerifiability } = require('./verify-gate.js');
+  const command = 'node scripts/slow-market-grade.js --last-year --max-overdue-pct=5';
+  assert.equal(isSafeCheckCommand(command), true);
+  assert.equal(evaluateVerifiability(`VERIFY: ${command}`).cmd, command);
+  for (const refused of [
+    'node scripts/slow-market-grade.js --last-year',
+    'node scripts/slow-market-grade.js --last-year --max-stale-pct=5',
+    'node scripts/slow-market-grade.js --last-year --max-overdue-pct=50',
+    'node scripts/slow-market-grade.js --last-year --max-overdue-pct=100',
+    'node scripts/slow-market-grade.js --show=one-show --max-overdue-pct=5',
+    `${command} --show=one-show`,
+    `${command} --max-overdue-pct=100`,
+    `${command} --write`,
+    `${command} && echo passed`,
+    `${command}; echo passed`,
+  ]) assert.equal(isSafeCheckCommand(refused), false, refused);
+});
+
+test('BRO-6751: a corrected VERIFY supersedes the phantom in the nightly selector', () => {
+  const { selectRecheckTargets } = require('./autonomous-recheck-core.js');
+  const phantom = 'node --test scripts/verify-bro-6751-cadence.test.mjs';
+  const command = 'node scripts/slow-market-grade.js --last-year --max-overdue-pct=5';
+  const card = {
+    id: 'BRO-6751', status: 'Paused',
+    notes: `RECHECK-AFTER: 2026-11-20\n\n## Acceptance criteria\n\`${phantom}\` passes`,
+    comments: ['VERIFY: retracted', `VERIFY: ${command}`],
+    commentRecords: [
+      { body: 'VERIFY: retracted', createdAt: '2026-11-28T16:21:00Z' },
+      { body: `VERIFY: ${command}`, createdAt: '2026-11-28T16:22:00Z' },
+    ],
+  };
+  // Retire a captured dispatch snapshot explicitly; retain the existing
+  // coverage policy rather than weakening it to replace this one bad path.
+  for (const launchEntries of [[], [{
+    event: 'launch', linearId: card.id, verifyCmd: phantom,
+    ts: '2026-11-01T13:35:00Z',
+  }]]) {
+    const [target] = selectRecheckTargets({
+      doneCards: [card], launchEntries, now: Date.parse('2026-11-28T17:00:00Z'),
+    });
+    assert.equal(target.verifyCmd, command);
+    assert.equal(target.reason, null);
+    assert.equal(target.skip, null);
+  }
+});
