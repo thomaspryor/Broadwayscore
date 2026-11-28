@@ -10,3 +10,4 @@ import '../tests/unit/session-model.test.mjs';
 import '../tests/unit/codex-runner-stop-context.test.mjs';
 import '../tests/unit/block-prompting-remote-tools.test.mjs';
 import '../tests/unit/land-retry-cancelled-schedule.test.mjs';
+import './lib/filer-close-rates.test.mjs';

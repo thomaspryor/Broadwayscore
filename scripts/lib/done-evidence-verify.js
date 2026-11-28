@@ -336,7 +336,9 @@ function makeRemoteLookup({ originRepo = null, httpGetJson = defaultHttpGetJson,
  * title/body) name the issue? Commits in this repo carry `BRO-N` routinely.
  * null when the text cannot be read — the gate then refuses as unverified.
  */
-function makeMentionsIssue({ cwd = process.cwd(), originRepo = null, timeoutMs = 15000, log = () => {}, remote = null } = {}) {
+// remoteOnly lets reports share the ancestry lookup's cache and request budget,
+// without extra local git fetches or gh calls. The Done gate keeps its default.
+function makeMentionsIssue({ cwd = process.cwd(), originRepo = null, timeoutMs = 15000, log = () => {}, remote = null, remoteOnly = false } = {}) {
   // `[^A-Za-z0-9]` (a '-' IS allowed before the id): this repo's merge
   // subjects read "Merge branch 'job/linear-BRO-3431-mu34ri7q'" and
   // "worktree-bro-3429-watchdog-park" — the id follows a hyphen.
@@ -345,7 +347,7 @@ function makeMentionsIssue({ cwd = process.cwd(), originRepo = null, timeoutMs =
   return function mentionsIssue({ sha, prNumber, issueIdentifier }) {
     const re = idRe(issueIdentifier);
     let msg = null;
-    try {
+    if (!remoteOnly) try {
       // The cited commit's OWN message only. A merge commit's parent range is
       // deliberately NOT scanned: for a sync merge ("Merge remote-tracking
       // branch 'origin/main'") that range is main's own history and would
@@ -367,7 +369,7 @@ function makeMentionsIssue({ cwd = process.cwd(), originRepo = null, timeoutMs =
     if (msg !== null && re.test(msg)) return true;
     if (!(prNumber && originRepo)) return msg === null ? null : false;
     let prText = null;
-    try {
+    if (!remoteOnly) try {
       const out = execFileSync('gh', ['pr', 'view', String(prNumber), '--repo', originRepo, '--json', 'title,body'], {
         cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: timeoutMs,
       });

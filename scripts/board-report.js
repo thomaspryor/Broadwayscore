@@ -8,18 +8,24 @@
  *   node scripts/board-report.js --markdown            # the owner table (default)
  *   node scripts/board-report.js --json [--save=FILE]  # full report (cards included)
  *   node scripts/board-report.js --compare=FILE        # before/after vs a saved --json
+ *   node scripts/board-report.js --filer-rates         # read-only 14-day land rates (JSON)
  *
- * Exit 0 ok, 1 Linear failed or the categorizer invariant broke, 2 bad usage.
+ * Exit 0 ok, 1 board read failed, 2 bad usage, 3 filer rates unavailable.
  */
 'use strict';
 const fs = require('fs');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const bc = require('./lib/board-categories.js');
 
-const USAGE = 'Usage: node scripts/board-report.js [--markdown | --json | --compare=<saved.json>] [--save=<file>]';
+const USAGE = 'Usage: node scripts/board-report.js [--markdown | --json | --compare=<saved.json>] [--save=<file>]\n       node scripts/board-report.js --filer-rates';
 
 async function main(argv = process.argv.slice(2), { graphql = null, now = new Date(), log = console.log } = {}) {
   if (hasHelpFlag(argv)) { log(USAGE); return 0; }
+  if (argv.length === 1 && argv[0] === '--filer-rates') {
+    return require('./lib/filer-close-rates.js').printFilerCloseRates({
+      graphql: graphql || require('./lib/linear-client.js').graphql, now, log,
+    });
+  }
   const opts = bc.parseReportArgs(argv);
   if (opts.error) { console.error(`${opts.error}\n${USAGE}`); return 2; }
   let prev = null;
