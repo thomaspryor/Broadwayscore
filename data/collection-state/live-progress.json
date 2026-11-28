@@ -1,19 +1,105 @@
 {
-  "updatedAt": "2026-11-28T23:49:53.763Z",
-  "processed": 1,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-11-28T23:49:09.289Z",
+  "processed": 165,
+  "failed": 86,
+  "successRate": "65.7%",
   "tierBreakdown": {
-    "playwright": 1,
-    "amp": 0,
-    "browserbase": 0,
+    "playwright": 118,
+    "amp": 1,
+    "browserbase": 6,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 14,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "archiveToday": 9,
+    "archive": 30
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 10,
+  "recentActivity": [
+    {
+      "t": "2026-11-28T22:46:25.081Z",
+      "event": "bb-session",
+      "session": "098756b7",
+      "url": "http://www.northjersey.com/arts_entertainment/theater/118222924_Tom_Stoppard_exp"
+    },
+    {
+      "t": "2026-11-28T22:46:26.022Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-11-28T22:46:43.239Z",
+      "event": "bb-session",
+      "session": "6d58764b",
+      "url": "http://www.northjersey.com/arts_entertainment/theater/118222924_Tom_Stoppard_exp"
+    },
+    {
+      "t": "2026-11-28T22:46:44.020Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-11-28T22:48:38.282Z",
+      "event": "bb-session",
+      "session": "2261bb06",
+      "url": "https://www.nytimes.com/2016/03/09/theater/review-mayhem-gambling-disco-in-disas"
+    },
+    {
+      "t": "2026-11-28T22:48:39.147Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-11-28T23:14:41.216Z",
+      "event": "bb-session",
+      "session": "086eeef9",
+      "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
+    },
+    {
+      "t": "2026-11-28T23:31:19.966Z",
+      "event": "bb-session",
+      "session": "1d9e1623",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/dirty-dancing-the-musical-comin"
+    },
+    {
+      "t": "2026-11-28T23:42:02.502Z",
+      "event": "bb-session",
+      "session": "ee5df076",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-11-28T23:42:03.376Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-11-28T23:43:36.518Z",
+      "event": "bb-session",
+      "session": "c8abd948",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-11-28T23:44:04.903Z",
+      "event": "bb-session",
+      "session": "d112b030",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-11-28T23:44:36.429Z",
+      "event": "bb-session",
+      "session": "c32f7dd8",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-11-28T23:47:34.656Z",
+      "event": "bb-session",
+      "session": "7591f1d0",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-11-28T23:47:35.539Z",
+      "event": "bb-cookie-inject",
+      "domain": "variety.com"
+    }
+  ]
 }
