@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-28T23:31:22.544Z",
+  "generatedAt": "2026-11-28T23:50:36.628Z",
   "shows": {
     "ragtime-2025": {
       "title": "Ragtime",
@@ -107,48 +107,36 @@
       "autoApplyBlockedAt": "2026-11-22T09:58:37.266Z"
     },
     "death-of-a-salesman": {
-      "capitalization": 8000000,
-      "capitalizationSource": "The New York Times (Jun. 8, 2026): \"capitalized for $8 million\" (later close-week coverage said \"up to $8.9 million\"). https://monorepo-sample1.nyt.net/2026/06/08/theater/scott-rudin-salesman-tony-awards.html",
-      "weeklyRunningCost": 850000,
-      "costMethodology": "industry-estimate",
+      "capitalization": 8900000,
+      "capitalizationSource": "The Hollywood Reporter via Yahoo News Malaysia (Aug 11, 2026): \"capitalized for up to $8.9 million\". https://malaysia.news.yahoo.com/broadway-box-office-death-salesman-181231506.html",
+      "weeklyRunningCost": null,
+      "costMethodology": null,
       "recouped": false,
       "recoupedDate": null,
-      "recoupedSource": "US Property Moves (Aug. 11, 2026): \"has not announced recoupment after playing its final performance Aug. 9.\" https://uspropertymoves.com/broadway-box-office-death-of-a-salesman-cats-the-jellicle-ball-end-runs-on-a-high/",
+      "recoupedSource": "The Hollywood Reporter via Yahoo News Malaysia (Aug 11, 2026): \"has not announced recoupment after playing its final performance Aug. 9.\" https://malaysia.news.yahoo.com/broadway-box-office-death-salesman-181231506.html",
       "estimatedRecoupmentPct": null,
       "designation": "Did Not Recoup",
-      "notes": "Public sources put the capitalization around $8M-$8.9M, and forum estimates put weekly breakeven around $850K-$900K. No public recoupment announcement appeared after the Aug. 9 closing, and a later grosses post said the show was still just short.",
+      "notes": "Final-week trade report put capitalization at up to $8.9M and said no recoupment had been announced after the August 9, 2026 closing. I could not verify a public weekly nut.",
       "confidence": "medium",
       "sources": [
         {
           "type": "trade",
-          "url": "https://monorepo-sample1.nyt.net/2026/06/08/theater/scott-rudin-salesman-tony-awards.html",
-          "date": "2026-06-08"
-        },
-        {
-          "type": "manual",
-          "url": "https://forum.broadwayworld.com/thread/DEATH-OF-A-SALESMAN-2026-Reviews/4",
-          "date": "2026-06-09"
-        },
-        {
-          "type": "trade",
-          "url": "https://uspropertymoves.com/broadway-box-office-death-of-a-salesman-cats-the-jellicle-ball-end-runs-on-a-high/",
+          "url": "https://malaysia.news.yahoo.com/broadway-box-office-death-salesman-181231506.html",
           "date": "2026-08-11"
         },
         {
-          "type": "reddit",
-          "url": "https://www.reddit.com/r/Broadway/comments/1vrwhvi/grosses_analysis_week_ending_august_16/",
-          "date": "2026-08-18"
+          "type": "manual",
+          "url": "https://salesmanbroadway.com/",
+          "date": "2026-08-09"
         }
       ],
       "title": "Death of a Salesman",
       "slug": "death-of-a-salesman",
       "openingDate": "2026-04-09",
       "status": "closed",
-      "researchedAt": "2026-11-21T23:26:55.691Z",
+      "researchedAt": "2026-11-28T23:43:33.853Z",
       "model": "gpt-5.4-mini",
-      "researchTrigger": "sweep-requeue-low-conf",
-      "autoApplyBlocked": "the record carries a human-reviewed designation: a person must decide",
-      "autoApplyBlockedAt": "2026-11-22T09:58:37.266Z"
+      "researchTrigger": "sweep-requeue-low-conf"
     },
     "indecent-2017": {
       "capitalization": 3417500,
@@ -192,6 +180,228 @@
       "autoApplyBlockedAt": "2026-11-22T09:58:40.620Z",
       "verifyAttempts": 1,
       "lastVerifyAttemptAt": "2026-11-28T04:02:16.236Z"
+    },
+    "lost-lear": {
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "No verified public financial data found in the requested sources.",
+      "confidence": "low",
+      "sources": [
+        {
+          "type": "manual",
+          "url": "https://shubert.nyc/press/jessica-chastain-returns-to-broadway-in-lost-lear/",
+          "date": "2026-11-11"
+        },
+        {
+          "type": "trade",
+          "url": "https://www.broadwayworld.com/article/Jessica-Chastain-Michael-Urie-Corey-Stoll-Will-Lead-LOST-LEAR-on-Broadway-20261111",
+          "date": "2026-11-11"
+        },
+        {
+          "type": "reddit",
+          "url": "https://www.reddit.com/r/Broadway/comments/1xpmwg2/jessica_chastain_confirms_lost_lear_coming_to/",
+          "date": "2026-11-06"
+        }
+      ],
+      "title": "Lost Lear",
+      "slug": "lost-lear",
+      "openingDate": null,
+      "status": "announced",
+      "researchedAt": "2026-11-28T23:38:18.567Z",
+      "model": "gpt-5.4-mini",
+      "researchTrigger": "new-show"
+    },
+    "the-odd-couple": {
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Upcoming 15-week limited engagement at the Stephen Sondheim Theatre; no verified public capitalization, weekly nut, or recoupment figure found in the public sources checked. ([oddcouplebroadway.com](https://oddcouplebroadway.com/))",
+      "confidence": "low",
+      "sources": [
+        {
+          "type": "trade",
+          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
+          "date": "2025-08-09"
+        },
+        {
+          "type": "manual",
+          "url": "https://oddcouplebroadway.com/",
+          "date": null
+        },
+        {
+          "type": "trade",
+          "url": "https://www.broadwayworld.com/article/Steve-Carell-and-John-C-Reilly-Will-Lead-THE-ODD-COUPLE-on-Broadway-Directed-by-Thomas-Kail-20261112",
+          "date": "2026-11-12"
+        }
+      ],
+      "title": "The Odd Couple",
+      "slug": "the-odd-couple",
+      "openingDate": null,
+      "status": "upcoming",
+      "researchedAt": "2026-11-28T23:39:52.191Z",
+      "model": "gpt-5.4-mini",
+      "researchTrigger": "new-show"
+    },
+    "all-my-sons": {
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "No verified public capitalization, weekly nut, or recoupment figure found for this announced production.",
+      "confidence": "low",
+      "sources": [
+        {
+          "type": "trade",
+          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
+          "date": "2025-08-09"
+        },
+        {
+          "type": "trade",
+          "url": "https://allmysonsbroadway.com/",
+          "date": null
+        },
+        {
+          "type": "trade",
+          "url": "https://www.broadwayworld.com/equity-audition/ALL-MY-SONS-Twenty-One-Apples-LLC-2026-52793",
+          "date": "2026-11-17"
+        }
+      ],
+      "title": "All My Sons",
+      "slug": "all-my-sons",
+      "openingDate": null,
+      "status": "announced",
+      "researchedAt": "2026-11-28T23:45:04.665Z",
+      "model": "gpt-5.4-mini",
+      "researchTrigger": "new-show"
+    },
+    "birthright": {
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Upcoming 20-week limited Broadway engagement at the Hudson Theatre; no public capitalization, weekly nut, or recoupment filing could be verified.",
+      "confidence": "low",
+      "sources": [
+        {
+          "type": "trade",
+          "url": "https://broadwaydirect.com/birthright-will-open-on-broadway-this-spring/",
+          "date": "2026-11-23"
+        },
+        {
+          "type": "manual",
+          "url": "https://birthrightbroadway.com/faq",
+          "date": null
+        },
+        {
+          "type": "manual",
+          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
+          "date": "2025-08-09"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.ibdb.com/broadway-production/birthright-548838",
+          "date": null
+        }
+      ],
+      "title": "Birthright",
+      "slug": "birthright",
+      "openingDate": null,
+      "status": "upcoming",
+      "researchedAt": "2026-11-28T23:46:54.489Z",
+      "model": "gpt-5.4-mini",
+      "researchTrigger": "new-show"
+    },
+    "the-comedy-about-spies": {
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "Official Broadway listings confirm a strictly limited 18-week Music Box run (previews Mar 27, 2027; opening Apr 14, 2027; closing Jul 25, 2027), but I found no public capitalization, weekly nut, or recoupment disclosure in the searched sources.",
+      "confidence": "low",
+      "sources": [
+        {
+          "type": "trade",
+          "url": "https://shubert.nyc/press/the-comedy-about-spies-infiltrates-broadway/",
+          "date": "2026-11-24"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.ibdb.com/broadway-production/the-comedy-about-spies-548861",
+          "date": null
+        },
+        {
+          "type": "trade",
+          "url": "https://www.investmentbroadway.com/post/so-who-received-the-new-york-city-musical-and-theatrical-production-tax-credit",
+          "date": "2025-08-09"
+        }
+      ],
+      "title": "The Comedy About Spies",
+      "slug": "the-comedy-about-spies",
+      "openingDate": null,
+      "status": "upcoming",
+      "researchedAt": "2026-11-28T23:48:30.382Z",
+      "model": "gpt-5.4-mini",
+      "researchTrigger": "new-show"
+    },
+    "springsteen-on-broadway-2021": {
+      "capitalization": null,
+      "capitalizationSource": null,
+      "weeklyRunningCost": null,
+      "costMethodology": null,
+      "recouped": null,
+      "recoupedDate": null,
+      "recoupedSource": null,
+      "estimatedRecoupmentPct": null,
+      "designation": "TBD",
+      "notes": "No verifiable 2021-specific finance figures were publicly located for this return engagement.",
+      "confidence": "low",
+      "sources": [
+        {
+          "type": "trade",
+          "url": "https://www.broadwayjournal.com/p/dancing-in-the-dark-broadway-league-wont-report-springsteen-grosses",
+          "date": "2021-06-25"
+        },
+        {
+          "type": "trade",
+          "url": "https://playbill.com/production/springsteen-on-broadwayst-james-theatre-2021-2022",
+          "date": null
+        }
+      ],
+      "title": "Springsteen on Broadway",
+      "slug": "springsteen-on-broadway-2021",
+      "openingDate": "2021-06-26",
+      "status": "closed",
+      "researchedAt": "2026-11-28T23:50:36.628Z",
+      "model": "gpt-5.4-mini",
+      "researchTrigger": "backlog"
     },
     "the-lost-boys-2026": {
       "title": "The Lost Boys",
