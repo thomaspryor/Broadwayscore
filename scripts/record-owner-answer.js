@@ -28,7 +28,7 @@ const WORKFLOW = 'record-owner-answer.yml';
 const MAX_VIA = 80;
 
 const ISSUE_QUERY = `query($id: String!) { issue(id: $id) {
-  identifier title description url createdAt labels { nodes { name } } comments(last: 100) { nodes { body createdAt } } } }`;
+  identifier title description url createdAt labels { nodes { name } } comments(first: 100, orderBy: createdAt) { nodes { body createdAt } } } }`;
 
 // In CI the answer text comes from the dispatch payload, not argv or env, so it
 // never appears in the public run log.
