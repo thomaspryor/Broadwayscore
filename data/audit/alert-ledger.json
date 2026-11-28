@@ -40512,7 +40512,7 @@
       "resolveReason": "absent"
     },
     "test-yml:data-validation-red:audit-critic-consensus-contamination": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Data audit failing: Audit critic-consensus contamination",
       "firstSeen": "2026-11-09T13:56:48.935Z",
@@ -40523,7 +40523,9 @@
       "lastSurfacedAt": "2026-11-28T22:21:38.647Z",
       "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-11-28T23:48:24.829Z",
+      "resolveReason": "step passed"
     },
     "land:land/bro-6854-dups3": {
       "status": "resolved",
@@ -41687,7 +41689,7 @@
       "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:audit-outlet-registry-gaps": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Data audit failing: Audit outlet-registry gaps",
       "firstSeen": "2026-11-10T15:36:09.494Z",
@@ -41699,7 +41701,9 @@
       "notifyCount": 14,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 3,
+      "resolvedAt": "2026-11-28T23:48:24.868Z",
+      "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:audit-stale-duplicateof-flags": {
       "status": "resolved",
