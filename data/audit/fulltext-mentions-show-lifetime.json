@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-11-28T16:43:55.460Z",
-  "scanned": 4989,
+  "updatedAt": "2026-11-29T10:57:52.154Z",
+  "scanned": 5010,
   "showsWithViolations": 510,
   "totalViolations": 693,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "the-years-west-end-2025::guardian--arifa-akbar.json"
+  ],
   "actionableViolations": 9,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -116,7 +118,6 @@
     "orphans-2013::theater-life--eric-march.json",
     "the-big-knife-2013::new-jersey-newsroom--michael-sommers.json",
     "breakfast-at-tiffanys-2013::ap--mark-kennedy.json",
-    "ann-2013::hollywood-reporter--david-rooney.json",
     "ann-2013::ny1--roma-torre.json",
     "ann-2013::nypost--elisabeth-vincentelli.json",
     "cat-on-a-hot-tin-roof-2013::northjerseycom--robert-feldberg.json",
@@ -369,6 +370,7 @@
     "the-tempest-west-end-2024::guardian--arifa-akbar.json",
     "the-tempest-west-end-2024::times-uk--clive-davis.json",
     "a-good-house-west-end-2025::guardian--arifa-akbar.json",
+    "the-years-west-end-2025::guardian--arifa-akbar.json",
     "the-years-west-end-2025::times-uk--clive-davis.json",
     "much-ado-about-nothing-west-end-2025::thestage--dave-fargnoli.json",
     "clueless-west-end-2025::times-uk--clive-davis.json",
@@ -2865,24 +2867,8 @@
       "showId": "ann-2013",
       "title": "Ann",
       "openingDate": "2013-03-07",
-      "message": "hollywood-reporter/David Rooney (hollywood-reporter--david-rooney.json) SHIPPED but fullText never mentions 'Ann' (500 chars): http://www.hollywoodreporter.com/review/ann-theater-review-426701\nny1/Roma Torre (ny1--roma-torre.json) SHIPPED but fullText never mentions 'Ann' (208 chars): https://www.ny1.com/content/ny1_living/theater_reviews/178318/ny1-theater-review---ann-\nnypost/Elisabeth Vincentelli (nypost--elisabeth-vincentelli.json) SHIPPED but fullText never mentions 'Ann' (485 chars): http://www.nypost.com/p/entertainment/theater/lone_star_tries_to_bring_texas_gov_qD3omfihrfSWmnhyRLq7eL",
+      "message": "ny1/Roma Torre (ny1--roma-torre.json) SHIPPED but fullText never mentions 'Ann' (208 chars): https://www.ny1.com/content/ny1_living/theater_reviews/178318/ny1-theater-review---ann-\nnypost/Elisabeth Vincentelli (nypost--elisabeth-vincentelli.json) SHIPPED but fullText never mentions 'Ann' (485 chars): https://www.nypost.com/p/entertainment/theater/lone_star_tries_to_bring_texas_gov_qD3omfihrfSWmnhyRLq7eL",
       "violations": [
-        {
-          "filename": "hollywood-reporter--david-rooney.json",
-          "url": "http://www.hollywoodreporter.com/review/ann-theater-review-426701",
-          "outletId": "hollywood-reporter",
-          "criticName": "David Rooney",
-          "haystackLength": 500,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        },
         {
           "filename": "ny1--roma-torre.json",
           "url": "https://www.ny1.com/content/ny1_living/theater_reviews/178318/ny1-theater-review---ann-",
@@ -2901,7 +2887,7 @@
         },
         {
           "filename": "nypost--elisabeth-vincentelli.json",
-          "url": "http://www.nypost.com/p/entertainment/theater/lone_star_tries_to_bring_texas_gov_qD3omfihrfSWmnhyRLq7eL",
+          "url": "https://www.nypost.com/p/entertainment/theater/lone_star_tries_to_bring_texas_gov_qD3omfihrfSWmnhyRLq7eL",
           "outletId": "nypost",
           "criticName": "Elisabeth Vincentelli",
           "haystackLength": 485,
@@ -3345,7 +3331,7 @@
       "showId": "the-road-to-mecca-2012",
       "title": "The Road to Mecca",
       "openingDate": "2012-01-17",
-      "message": "northjerseycom/Robert Feldberg (northjerseycom--robert-feldberg.json) SHIPPED but fullText never mentions 'The Road to Mecca' (387 chars): https://www.northjersey.com/arts_entertainment/theater/137548378_Tale_of_isolation_in_South_Africa.html?page=all\n⚠️  village-voice/Michael Musto (village-voice--michael-musto.json) also too short to assess (0 chars): http://blogs.villagevoice.com/dailymusto/2012/01/the_road_to_mec.php",
+      "message": "northjerseycom/Robert Feldberg (northjerseycom--robert-feldberg.json) SHIPPED but fullText never mentions 'The Road to Mecca' (387 chars): https://www.northjersey.com/arts_entertainment/theater/137548378_Tale_of_isolation_in_South_Africa.html?page=all\n⚠️  ew/Melissa Rose Bernardo (ew--melissa-rose-bernardo.json) also too short to assess (0 chars): http://www.ew.com/ew/article/0,,20364394_20561349,00.html",
       "violations": [
         {
           "filename": "northjerseycom--robert-feldberg.json",
@@ -4193,7 +4179,7 @@
       "showId": "brief-encounter-2010",
       "title": "Brief Encounter",
       "openingDate": "2010-09-28",
-      "message": "newyorker/Uncredited (newyorker--uncredited.json) SHIPPED but fullText never mentions 'Brief Encounter' (201 chars, textIssues flag set): https://www.newyorker.com/arts/events/theatre/brief-encounter-studio-54\nvariety/Steven Suskin (variety--steven-suskin.json) SHIPPED but fullText never mentions 'Brief Encounter' (303 chars): http://www.variety.com/review/VE1117943746.html?categoryid=33&cs=1&nid=2580\n⚠️  newsday/Linda Winer (newsday--linda-winer.json) also too short to assess (0 chars): http://www.newsday.com/columnists/linda-winer/falling-in-love-all-over-again-in-brief-encounter-1.2321496",
+      "message": "newyorker/Uncredited (newyorker--uncredited.json) SHIPPED but fullText never mentions 'Brief Encounter' (201 chars, textIssues flag set): https://www.newyorker.com/arts/events/theatre/brief-encounter-studio-54\nvariety/Steven Suskin (variety--steven-suskin.json) SHIPPED but fullText never mentions 'Brief Encounter' (303 chars): https://www.variety.com/review/VE1117943746.html?categoryid=33&cs=1&nid=2580\n⚠️  newsday/Linda Winer (newsday--linda-winer.json) also too short to assess (0 chars): http://www.newsday.com/columnists/linda-winer/falling-in-love-all-over-again-in-brief-encounter-1.2321496",
       "violations": [
         {
           "filename": "newyorker--uncredited.json",
@@ -4213,7 +4199,7 @@
         },
         {
           "filename": "variety--steven-suskin.json",
-          "url": "http://www.variety.com/review/VE1117943746.html?categoryid=33&cs=1&nid=2580",
+          "url": "https://www.variety.com/review/VE1117943746.html?categoryid=33&cs=1&nid=2580",
           "outletId": "variety",
           "criticName": "Steven Suskin",
           "haystackLength": 303,
@@ -6313,7 +6299,7 @@
       "showId": "broken-glass-off-west-end-2026",
       "title": "Broken Glass",
       "openingDate": "2026-03-03",
-      "message": "guardian/Michael Billington (guardian--michael-billington.json) SHIPPED but fullText never mentions 'Broken Glass' (1886 chars): https://www.theguardian.com/stage/2026/mar/04/broken-glass-review-theatre-young-vic-london\nstandard/Asserts Dominic Cavendish (standard--asserts-dominic-cavendish.json) SHIPPED but fullText never mentions 'Broken Glass' (4832 chars, textIssues flag set): https://www.standard.co.uk/culture/theatre/broken-glass-young-vic-review-b1273400.html",
+      "message": "guardian/Michael Billington (guardian--michael-billington.json) SHIPPED but fullText never mentions 'Broken Glass' (1886 chars): https://www.theguardian.com/stage/2026/mar/04/broken-glass-review-theatre-young-vic-london\nstandard/Nick Curtis (standard--asserts-dominic-cavendish.json) SHIPPED but fullText never mentions 'Broken Glass' (4832 chars, textIssues flag set): https://www.standard.co.uk/culture/theatre/broken-glass-young-vic-review-b1273400.html",
       "violations": [
         {
           "filename": "guardian--michael-billington.json",
@@ -6335,7 +6321,7 @@
           "filename": "standard--asserts-dominic-cavendish.json",
           "url": "https://www.standard.co.uk/culture/theatre/broken-glass-young-vic-review-b1273400.html",
           "outletId": "standard",
-          "criticName": "Asserts Dominic Cavendish",
+          "criticName": "Nick Curtis",
           "haystackLength": 4832,
           "textIssuesFlag": true,
           "triage": {
@@ -7128,7 +7114,7 @@
     {
       "showId": "eurotrash-off-west-end-2026",
       "title": "Eurotrash",
-      "openingDate": "2026-11-17",
+      "openingDate": "2026-11-20",
       "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'Eurotrash' (3241 chars): https://www.theguardian.com/stage/2026/nov/20/ben-whishaw-kathryn-hunter-eurotrash-review-young-vic",
       "violations": [
         {
@@ -8329,8 +8315,24 @@
       "showId": "the-years-west-end-2025",
       "title": "The Years",
       "openingDate": "2025-02-04",
-      "message": "times-uk/Clive Davis (times-uk--clive-davis.json) SHIPPED but fullText never mentions 'The Years' (2787 chars): https://www.thetimes.com/article/b924b786-7679-4a35-9c28-8743f2b7d059",
+      "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'The Years' (4342 chars, textIssues flag set): https://www.theguardian.com/stage/article/2024/aug/02/the-years-review-almeida-theatre-london-annie-ernaux-five-stars\ntimes-uk/Clive Davis (times-uk--clive-davis.json) SHIPPED but fullText never mentions 'The Years' (2787 chars): https://www.thetimes.com/article/b924b786-7679-4a35-9c28-8743f2b7d059",
       "violations": [
+        {
+          "filename": "guardian--arifa-akbar.json",
+          "url": "https://www.theguardian.com/stage/article/2024/aug/02/the-years-review-almeida-theatre-london-annie-ernaux-five-stars",
+          "outletId": "guardian",
+          "criticName": "Arifa Akbar",
+          "haystackLength": 4342,
+          "textIssuesFlag": true,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        },
         {
           "filename": "times-uk--clive-davis.json",
           "url": "https://www.thetimes.com/article/b924b786-7679-4a35-9c28-8743f2b7d059",
@@ -15889,9 +15891,9 @@
   "triage": {
     "total": 693,
     "counts": {
-      "excerpt": 147,
+      "excerpt": 146,
       "wrong-production": 9,
-      "unresolved": 499,
+      "unresolved": 500,
       "truncated": 38
     },
     "outletPlans": [
@@ -17432,9 +17434,9 @@
       },
       {
         "outletId": "guardian",
-        "total": 139,
+        "total": 140,
         "counts": {
-          "unresolved": 137,
+          "unresolved": 138,
           "excerpt": 1,
           "truncated": 1
         },
@@ -18620,6 +18622,15 @@
             "requiresArticleReview": true
           },
           {
+            "file": "the-years-west-end-2025/guardian--arifa-akbar.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
             "file": "till-the-stars-come-down-west-end-2024/guardian--arifa-akbar.json",
             "bucket": "unresolved",
             "evidence": [
@@ -18743,10 +18754,10 @@
       },
       {
         "outletId": "hollywood-reporter",
-        "total": 11,
+        "total": 10,
         "counts": {
           "unresolved": 6,
-          "excerpt": 5
+          "excerpt": 4
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -18761,15 +18772,6 @@
           },
           {
             "file": "american-idiot-2010/hollywood-reporter--frank-scheck.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "ann-2013/hollywood-reporter--david-rooney.json",
             "bucket": "excerpt",
             "evidence": [
               "contentTier=excerpt"

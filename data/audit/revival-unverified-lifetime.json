@@ -1,16 +1,33 @@
 {
-  "updatedAt": "2026-11-28T16:45:48.974Z",
-  "scanned": 4989,
-  "showsWithViolations": 0,
-  "totalViolations": 0,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2026-11-29T11:00:32.895Z",
+  "scanned": 5010,
+  "showsWithViolations": 1,
+  "totalViolations": 1,
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "little-shop-of-horrors-biograph-regional-2026"
+  ],
   "actionableViolations": 0,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
   "openActionableCount": 0,
   "actionableOpen": {},
   "actionableKeys": [],
-  "violationKeys": [],
-  "hits": []
+  "violationKeys": [
+    "little-shop-of-horrors-biograph-regional-2026"
+  ],
+  "hits": [
+    {
+      "showId": "little-shop-of-horrors-biograph-regional-2026",
+      "title": "Little Shop of Horrors",
+      "openingDate": "2026-11-09",
+      "message": "little-shop-of-horrors-biograph-regional-2026 review text mentions \"revival\" 3x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 3
+        }
+      ]
+    }
+  ]
 }
