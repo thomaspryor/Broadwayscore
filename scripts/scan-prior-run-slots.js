@@ -5,8 +5,8 @@
 // the show's first preview, while the file's publishDate sits inside the run's window.
 // That contradiction is the signature of a sibling-run review holding the outlet+critic
 // slot (priorRunSlotSupersededBy retires it when the same critic's review of this run
-// arrives). Usage: node scripts/audit-prior-run-slots.js [--market=west-end] [--json]
-// Run in cloud with: node scripts/cloud-run-script.js --review-texts scripts/audit-prior-run-slots.js
+// arrives). Usage: node scripts/scan-prior-run-slots.js [--market=west-end] [--json]
+// Run in cloud with: node scripts/cloud-run-script.js --review-texts scripts/scan-prior-run-slots.js
 const fs = require('fs');
 const path = require('path');
 const { embeddedUrlDateMs } = require('./lib/review-slot-guards');
