@@ -830,6 +830,55 @@ def _closing():
 
 _live_cache = []
 
+_OUTPUT_RECEIPT_RE = re.compile(r'Output is being written to:\s*(\S+?)\.?(?:\s|$)')
+
+def _file_held_open(path):
+    """True only when a live process has `path` open (Linux /proc fd scan, else
+    lsof -t). Any error or missing tool is no evidence (BRO-8335)."""
+    try:
+        if not path or not os.path.isfile(path):
+            return False
+        real = os.path.realpath(path)
+        if os.path.isdir('/proc/self/fd'):
+            me = str(os.getpid())
+            for pid in os.listdir('/proc'):
+                if not pid.isdigit() or pid == me:
+                    continue
+                fd_dir = '/proc/%s/fd' % pid
+                try:
+                    fds = os.listdir(fd_dir)
+                except Exception:
+                    continue
+                for fd in fds:
+                    try:
+                        if os.readlink(os.path.join(fd_dir, fd)) == real:
+                            return True
+                    except Exception:
+                        continue
+            return False
+        r = subprocess.run(['lsof', '-t', '--', real], capture_output=True, text=True, timeout=3)
+        return r.returncode == 0 and bool(r.stdout.strip())
+    except Exception:
+        return False
+
+def _earlier_wait_live(name, res, started_ts, now):
+    """Positive evidence that a background Bash / Monitor launched before the
+    owner's latest message is still running (BRO-8335)."""
+    try:
+        if name == 'Bash':
+            m = _OUTPUT_RECEIPT_RE.search(res or '')
+            return bool(m) and _file_held_open(m.group(1))
+        if name == 'Monitor':
+            from datetime import datetime
+            rm = re.match(r'Monitor started \(task ([0-9A-Za-z_-]{4,}), expires in (\d+)([smh])\b', (res or '').strip())
+            st = datetime.fromisoformat(str(started_ts).strip().replace('Z', '+00:00')).timestamp() if started_ts else None
+            if not rm or st is None:
+                return False
+            return 0 <= now - st < int(rm.group(2)) * {'s': 1, 'm': 60, 'h': 3600}[rm.group(3)]
+    except Exception:
+        return False
+    return False
+
 def _live_work():
     """What is still running for this session, from the transcript alone:
       triggers  self-bound send_later/create_trigger still to fire
@@ -941,6 +990,14 @@ def _live_work():
                 # BRO-6854's 2.5h-old poller read as live and it idled 6 days).
                 _st = _parse_ts(result_ts_by_id.get(tid, '')) if name == 'Bash' else None
                 if _st and now - _st > min(int(inp.get('timeout') or 1800000), 7200000) / 1000:
+                    continue
+                if ok and i <= last_owner and _earlier_wait_live(name, res, result_ts_by_id.get(tid, ''), now):
+                    # BRO-8335: a wait started in an EARLIER turn that positive evidence shows is
+                    # still running (a live process holds its task .output file; a Monitor inside
+                    # its own expiry) still wakes the session. waits only, never confirmed_waits.
+                    m = bg_id_re.search(res)
+                    waits[(m.group(1) or m.group(2)) if m else 'call-%d' % i] = (
+                        i, '%s "%s" (earlier turn)' % (name, (inp.get('description') or inp.get('command') or '')[:50]))
                     continue
                 if ok and i > last_owner:
                     m = bg_id_re.search(res)
