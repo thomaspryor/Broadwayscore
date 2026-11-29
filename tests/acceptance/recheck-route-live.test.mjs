@@ -50,23 +50,34 @@ test('BRO-7138: failed done claims are routed back to work by a live batch card'
   assert.deepEqual(unrecovered.map((e) => `${e.ts} ${e.note}`), [], 'refused routing rows whose cards no later night routed');
 
   // Every card whose LATEST verdict is a real failure must have a disposition
-  // the router recorded: routed in a batch, handed off, reopened, covered by
-  // an open card (a route row's skipped.coveredBy), or its night's batch
-  // overflowed. A card that failed once and passed on a later night recovered.
-  const handedOff = new Set(entries.filter((e) => e.event === 'recheck-handoff' && e.handedOff).map((e) => e.cardId));
-  const reopened = new Set(entries.filter((e) => e.event === 'recheck-reopen' && e.ok).map((e) => e.cardId));
-  const covered = new Set();
-  // Cards the router saw and chose not to route (covered, held, handed off, routed before), per night.
-  for (const e of routes) for (const id of [...Object.keys((e.skipped && e.skipped.coveredBy) || {}), ...Object.keys((e.skipped && e.skipped.cards) || {})]) covered.add(id);
+  // recorded at or after that failure: routed in a batch, handed off, reopened,
+  // or skipped by the router as covered by an open card / held for the owner /
+  // handed off / routed live before. `exhausted` is NOT a disposition: a card
+  // that used all its reroutes and still fails is stuck with no worker.
+  // A card that failed once and passed on a later night recovered.
+  const DISPOSING = new Set(['coveredOpen', 'held', 'handedOff', 'routed']);
+  const disposedAt = new Map(); // cardId -> latest disposition ts
+  const note = (id, ts) => { if (id && (!disposedAt.has(id) || disposedAt.get(id) < ts)) disposedAt.set(id, ts); };
+  for (const e of entries) {
+    if (e.event === 'recheck-handoff' && e.handedOff) note(e.cardId, e.ts);
+    if (e.event === 'recheck-reopen' && e.ok) note(e.cardId, e.ts);
+  }
+  for (const e of routes) {
+    if (e.filed || e.maybeFiled) for (const id of e.cardIds || []) note(id, e.ts);
+    for (const id of Object.keys((e.skipped && e.skipped.coveredBy) || {})) note(id, e.ts);
+    for (const [id, why] of Object.entries((e.skipped && e.skipped.cards) || {})) if (DISPOSING.has(why)) note(id, e.ts);
+  }
   const overflowRuns = new Set(routes.filter((e) => Number(e.overflow) > 0).map((e) => e.runId));
   const latest = new Map();
   for (const e of entries) if (e.event === 'recheck' && e.cardId && !e.skip) latest.set(e.cardId, e);
   // A failure under 24h old is still inside the next rewatch/nightly cycle
   // (recheck rewatch re-runs still-failing uncovered cards), so it is not a drop yet.
+  // A row with no usable timestamp is never exempt.
   const GRACE_MS = 24 * 3600 * 1000;
+  const young = (e) => { const t = Date.parse(e.ts); return Number.isFinite(t) && Date.now() - t <= GRACE_MS; };
   const unrouted = [...latest.values()].filter((e) => recheckVerdict(e).status === 'fail'
-    && !handedOff.has(e.cardId) && !reopened.has(e.cardId) && !covered.has(e.cardId)
-    && !routedAt.has(e.cardId) && !overflowRuns.has(e.runId) && Date.now() - Date.parse(e.ts) > GRACE_MS);
+    && !(disposedAt.has(e.cardId) && disposedAt.get(e.cardId) >= e.ts)
+    && !overflowRuns.has(e.runId) && !young(e));
   assert.deepEqual([...new Set(unrouted.map((e) => e.cardId))], [],
     'real recheck failures since arming that no batch card routed (routing off, threw, or skipped them)');
 });

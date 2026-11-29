@@ -73,6 +73,10 @@ test('BRO-7138: every real failure the router does not route gets a named reason
   assert.equal(h0().title, null);
   assert.equal(h0().skipped.cards['BRO-1'], 'handedOff');
   assert.equal(h0().skipped.cards['BRO-2'], 'handedOff');
+  const rows = [3, 4].map((n) => ({ cardId: `BRO-${n}`, name: 'n', status: 'fail', verifyCmd: 'node --test x.test.mjs', detail: 'AssertionError' }));
+  const held = buildRouteBatch({ rows, ledgerEntries: [], handedOff: [], held: ['BRO-3'], now: NOW, tsxTests: new Set() });
+  assert.equal(held.skipped.cards['BRO-3'], 'held');
+  assert.equal(held.skipped.cards['BRO-4'], undefined, 'a routed card has no skip reason');
   function h0() {
     const rows = [1, 2].map((n) => ({ cardId: `BRO-${n}`, name: 'n', status: 'fail', verifyCmd: 'node --test x.test.mjs', detail: 'AssertionError' }));
     return buildRouteBatch({ rows, ledgerEntries: [], handedOff: ['BRO-1', 'BRO-2'], now: NOW, tsxTests: new Set() });
