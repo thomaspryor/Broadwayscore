@@ -804705,59 +804705,28 @@
     "logKeepsSince": "2026-11-28T00:00:00.000Z"
   },
   {
-    "startedAt": "2026-11-29T22:52:12.809Z",
-    "completedAt": "2026-11-29T22:52:56.559Z",
-    "totalReviews": 9,
-    "processed": 8,
-    "skipped": 1,
+    "startedAt": "2026-11-29T22:56:22.912Z",
+    "completedAt": "2026-11-29T22:56:28.232Z",
+    "totalReviews": 8,
+    "processed": 74,
+    "skipped": 7,
     "errors": 0,
     "tokensUsed": {
-      "input": 53486,
-      "output": 2703,
-      "cacheRead": 30456,
-      "cacheWrite": 0,
-      "total": 128930
+      "input": 430237,
+      "output": 25497,
+      "cacheRead": 264229,
+      "cacheWrite": 33907,
+      "total": 1121895
     },
-    "costUsd": 0.09912010000000002,
-    "runId": "46319910317",
+    "costUsd": 0.90645285,
+    "runId": "46320278251",
     "source": "index",
-    "errorDetails": [
-      {
-        "showId": "messy-white-gays-off-broadway-2025",
-        "outletId": "new-york-notebook",
-        "error": "input_validation_failed:body_too_short"
-      },
-      {
-        "showId": "yellow-face-2024",
-        "outletId": "aaartsalliance",
-        "error": "Review text too short or missing"
-      }
-    ],
-    "logKeepsSince": "2026-11-28T00:00:00.000Z"
-  },
-  {
-    "startedAt": "2026-11-29T22:57:52.900Z",
-    "completedAt": "2026-11-29T22:57:52.902Z",
-    "totalReviews": 0,
-    "processed": 0,
-    "skipped": 0,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 14164,
-      "output": 1119,
-      "cacheRead": 0,
-      "cacheWrite": 0,
-      "total": 15283
-    },
-    "costUsd": 0,
-    "runId": "46319910317",
-    "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-11-28T00:00:00.000Z"
   },
   {
-    "startedAt": "2026-11-29T23:02:13.317Z",
-    "completedAt": "2026-11-29T23:02:13.322Z",
+    "startedAt": "2026-11-29T23:01:26.212Z",
+    "completedAt": "2026-11-29T23:01:26.214Z",
     "totalReviews": 0,
     "processed": 0,
     "skipped": 0,
@@ -804770,7 +804739,7 @@
       "total": 0
     },
     "costUsd": 0,
-    "runId": "46320488738",
+    "runId": "46320278251",
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-11-28T00:00:00.000Z"
