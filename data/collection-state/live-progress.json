@@ -1,19 +1,104 @@
 {
-  "updatedAt": "2026-11-29T17:45:01.677Z",
-  "processed": 0,
-  "failed": 1,
-  "successRate": "0%",
+  "updatedAt": "2026-11-29T17:58:02.005Z",
+  "processed": 51,
+  "failed": 19,
+  "successRate": "72.9%",
   "tierBreakdown": {
-    "playwright": 0,
+    "playwright": 32,
     "amp": 0,
-    "browserbase": 0,
-    "directCookies": 0,
-    "scrapingdog": 0,
+    "browserbase": 5,
+    "directCookies": 2,
+    "scrapingdog": 3,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 1,
-    "archive": 0
+    "brightdata": 7,
+    "archiveToday": 7,
+    "archive": 5
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 9,
+  "recentActivity": [
+    {
+      "t": "2026-11-29T17:27:18.875Z",
+      "event": "bb-session",
+      "session": "3e13ed1b",
+      "url": "http://www.washingtonpost.com/entertainment/music/review-broadways-doctor-zhivag"
+    },
+    {
+      "t": "2026-11-29T17:27:19.009Z",
+      "event": "bb-cookie-inject",
+      "domain": "washingtonpost.com"
+    },
+    {
+      "t": "2026-11-29T17:29:01.878Z",
+      "event": "bb-session",
+      "session": "000a3b78",
+      "url": "https://deadline.com/2026/02/jake-shane-broadway-all-out-comedy-about-ambition-1"
+    },
+    {
+      "t": "2026-11-29T17:30:58.065Z",
+      "event": "bb-session",
+      "session": "e02f0429",
+      "url": "https://www.broadwaynews.com/broadways-dazzling-back-to-the-future-musical-is-a-"
+    },
+    {
+      "t": "2026-11-29T17:32:31.241Z",
+      "event": "bb-session",
+      "session": "5b838c39",
+      "url": "http://www.hollywoodreporter.com/review/doctor-zhivago-theater-review-790426"
+    },
+    {
+      "t": "2026-11-29T17:32:50.317Z",
+      "event": "bb-session",
+      "session": "9d298ffc",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/doctor-zhivago-2"
+    },
+    {
+      "t": "2026-11-29T17:32:50.519Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    },
+    {
+      "t": "2026-11-29T17:33:57.842Z",
+      "event": "bb-session",
+      "session": "4b92d065",
+      "url": "http://www.wsj.com/articles/review-of-wolf-hall-now-on-broadway-1428631502"
+    },
+    {
+      "t": "2026-11-29T17:33:58.055Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-11-29T17:36:56.091Z",
+      "event": "bb-session",
+      "session": "c77a4441",
+      "url": "http://www.northjersey.com/arts-and-entertainment/theater/theater-review-jake-gy"
+    },
+    {
+      "t": "2026-11-29T17:36:56.289Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-11-29T17:46:26.625Z",
+      "event": "bb-session",
+      "session": "6c23b51f",
+      "url": "http://www.northjersey.com/arts_entertainment/theater/230451301_Theater_review__"
+    },
+    {
+      "t": "2026-11-29T17:46:26.829Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-11-29T17:56:47.763Z",
+      "event": "bb-session",
+      "session": "80b6f8bf",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/a-free-man-of-color"
+    },
+    {
+      "t": "2026-11-29T17:56:47.971Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    }
+  ]
 }
