@@ -9,6 +9,9 @@ import { EventEmitter } from 'node:events';
 const require = createRequire(import.meta.url);
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scraper-latency-'));
 process.env.SCRAPER_SPEND_LEDGER_PATH = path.join(dir, 'ledger.jsonl');
+process.env.BD_BREAKER_STATE_PATH = path.join(dir, 'bd-breaker.json');
+process.env.SB_BREAKER_STATE_PATH = path.join(dir, 'sb-breaker.json');
+process.env.SD_BREAKER_STATE_PATH = path.join(dir, 'sd-breaker.json');
 process.env.BRIGHTDATA_TOKEN = 'test-token';
 process.env.SCRAPINGBEE_API_KEY = 'test-token';
 process.env.SCRAPINGDOG_API_KEY = 'test-token';
@@ -45,18 +48,18 @@ test('provider calls write measured latency for success, failure and retry', asy
     const rows = fs.readFileSync(process.env.SCRAPER_SPEND_LEDGER_PATH, 'utf8').trim().split('\n').map(JSON.parse).filter(r => ['web-unlocker', 'page'].includes(r.fn));
     assert.deepEqual(rows.map(r => [r.provider, r.success, r.elapsed_ms]), [
       ['brightdata', true, 125], ['scrapingbee', true, 250],
-      ['scrapingdog', true, 125],
+      ['scrapingdog', true, 375], // retry success: end-to-end across attempts (matches credits)
     ]);
     fs.writeFileSync(process.env.SCRAPER_SPEND_LEDGER_PATH, '');
     failDog = true; dogCalls = 0;
     await scraper.fetchWithScrapingdog('https://example.com/failure');
     let failures = fs.readFileSync(process.env.SCRAPER_SPEND_LEDGER_PATH, 'utf8').trim().split('\n').map(JSON.parse);
-    assert.deepEqual(failures.map(r => [r.provider, r.success, r.elapsed_ms, r.credits]), [['scrapingdog', false, 125, 0]]);
+    assert.deepEqual(failures.map(r => [r.provider, r.success, r.elapsed_ms, r.credits]), [['scrapingdog', false, 250, 0]]);
     fs.writeFileSync(process.env.SCRAPER_SPEND_LEDGER_PATH, '');
     dogCalls = 0;
     await scraper.fetchScrapingdogYouTube('video', 'test');
     failures = fs.readFileSync(process.env.SCRAPER_SPEND_LEDGER_PATH, 'utf8').trim().split('\n').map(JSON.parse);
-    assert.deepEqual(failures.map(r => [r.provider, r.success, r.elapsed_ms, r.credits]), [['scrapingdog', false, 125, 0]]);
+    assert.deepEqual(failures.map(r => [r.provider, r.success, r.elapsed_ms, r.credits]), [['scrapingdog', false, 250, 0]]);
   } finally {
     https.get = get; https.request = request; Date.now = now;
     fs.rmSync(dir, { recursive: true, force: true });

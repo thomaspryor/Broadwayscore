@@ -687,7 +687,7 @@ function attributionWindowVerdict(series, provider, { min = 0.8, days = 2 } = {}
 function latencyByProvider(rows, day) {
   const groups = new Map();
   for (const row of rows) {
-    if (!row || !row.ts?.startsWith(day) || !row.provider || !row.fn || typeof row.elapsed_ms !== 'number' || !Number.isFinite(row.elapsed_ms) || row.elapsed_ms < 0) continue;
+    if (!row || typeof row.ts !== 'string' || !row.ts.startsWith(day) || typeof row.provider !== 'string' || typeof row.fn !== 'string' || !row.provider || !row.fn || typeof row.elapsed_ms !== 'number' || !Number.isFinite(row.elapsed_ms) || row.elapsed_ms < 0) continue;
     const key = JSON.stringify([row.provider, row.fn]);
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(row.elapsed_ms);
