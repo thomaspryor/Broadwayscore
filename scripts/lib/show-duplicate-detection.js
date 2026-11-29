@@ -431,7 +431,12 @@ function findTicketUrlHolder(shows, show, url) {
 }
 
 function sameMarketPair(a, b) {
-  return !a.market || !b.market || a.market === b.market;
+  if (a.market && b.market && a.market !== b.market) return false;
+  // Two regional records in different cities are different productions however
+  // alike the titles and venue words (Hamlet at the RSC in Stratford vs at Chicago
+  // Shakespeare, which shared only the token "shakespeare"; BRO-6280).
+  if (a.city && b.city && a.city !== b.city) return false;
+  return true;
 }
 
 // A stub only reads as a duplicate of the other record when it has not been
