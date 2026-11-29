@@ -297,7 +297,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
   // BRO-8506: a flag the command does not read used to be dropped silently
   // (`update --priority 2` exited 0 and changed nothing). Refuse before any call.
   {
-    const allowed = args.probe ? LINEAR_BRAIN_FLAGS.probe : LINEAR_BRAIN_FLAGS[command];
+    const allowed = args.probe ? LINEAR_BRAIN_FLAGS.probe : (Object.prototype.hasOwnProperty.call(LINEAR_BRAIN_FLAGS, command) ? LINEAR_BRAIN_FLAGS[command] : undefined);
     if (allowed) {
       require('./lib/cli-flag-check').rejectUnknownFlags(`linear-brain ${args.probe ? '--probe' : command}`, args, allowed, { positionalKey: '_positional' });
     }

@@ -223,7 +223,7 @@ a local cmux tab, overriding the headless default. No --decide / Cyrus routing y
 const LINEAR_NEXT_TEXT_FLAGS = ['id', 'model', 'allow-reported-work', 'allow-marketing'];
 const LINEAR_NEXT_FLAGS = ['id', 'list', 'model', 'force', 'dry-run', 'print-prompt', 'detach', 'no-detach', 'headless',
   'mac-headless', 'tab', 'allow-reported-work', 'allow-marketing', 'allow-autofix-filed', 'allow-automation-parked',
-  'allow-human-gated', 'allow-phantom-path', 'allow-session-parked', 'allow-unverifiable', 'allow-vacuous-check'];
+  'allow-human-gated', 'allow-fresh-claim', 'allow-phantom-path', 'allow-session-parked', 'allow-unverifiable', 'allow-vacuous-check'];
 function parseArgs(argv) {
   return parseCliArgs(argv, { coerceBooleans: true, textFlags: LINEAR_NEXT_TEXT_FLAGS });
 }

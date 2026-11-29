@@ -550,7 +550,7 @@ async function main(argv = process.argv.slice(2)) {
     return;
   }
   // BRO-8506: refuse a flag the command does not read instead of dropping it silently.
-  const allowed = LINEAR_SESSION_FLAGS[cmd];
+  const allowed = (Object.prototype.hasOwnProperty.call(LINEAR_SESSION_FLAGS, cmd) ? LINEAR_SESSION_FLAGS[cmd] : undefined);
   if (allowed) require('./lib/cli-flag-check').rejectUnknownFlags(`linear-session ${cmd}`, args, allowed);
   if (cmd === 'claim') return cmdClaim(args);
   if (cmd === 'report') return cmdReport(args);
