@@ -2819,7 +2819,7 @@ async function discoverShows() {
     }
 
     // Use the new comprehensive duplicate check
-    const duplicateCheck = checkForDuplicate(show, data.shows);
+    const duplicateCheck = checkForDuplicate(show, data.shows, { creditTypoGuard: true });
 
     if (duplicateCheck.isDuplicate) {
       if (duplicateCheck.existingShow) reconcileMatchedShow(duplicateCheck.existingShow, show, duplicateCheck.reason);
@@ -2861,7 +2861,7 @@ async function discoverShows() {
     // Minting a discovery row first would leave two rows once the plan
     // applies (add-show refuses an existing id, not a same-show row under a
     // different id).
-    const pendingCheck = checkForDuplicate(show, pendingAddShows);
+    const pendingCheck = checkForDuplicate(show, pendingAddShows, { creditTypoGuard: true });
     if (pendingCheck.isDuplicate) {
       skippedDuplicates.push({
         title: show.title,
@@ -2884,7 +2884,7 @@ async function discoverShows() {
 
     // Intra-batch dedup: also check against shows already accepted in this batch
     // This catches cases where TodayTix and ShowScore discover the same show
-    const batchDuplicateCheck = checkForDuplicate(show, newShows);
+    const batchDuplicateCheck = checkForDuplicate(show, newShows, { creditTypoGuard: true });
     if (batchDuplicateCheck.isDuplicate) {
       skippedDuplicates.push({
         title: show.title,

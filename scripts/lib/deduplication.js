@@ -1053,7 +1053,7 @@ function showProfile(show) {
   return prof;
 }
 
-function checkForDuplicate(newShow, existingShows) {
+function checkForDuplicate(newShow, existingShows, { creditTypoGuard = false } = {}) {
   const newSlug = slugify(newShow.title);
   const newTitleLower = newShow.title.toLowerCase().trim();
   const newTitleNormalized = normalizeTitle(newShow.title);
@@ -1153,6 +1153,23 @@ function checkForDuplicate(newShow, existingShows) {
           reason: `Slug prefix match: "${newSlug}" vs "${existing.slug}"`,
           existingShow: existing
         };
+      }
+    }
+
+    // A near-identical credit list with the same subtitle and first preview at
+    // the same venue is a typo, not another production. Keep the subtitle exact
+    // and the date mandatory so different installments are not collapsed.
+    if (creditTypoGuard && newShow.previewsStartDate && newShow.previewsStartDate === existing.previewsStartDate &&
+        newShow.title.includes(':') && existing.title.includes(':') && sameHouseVenue(newShow, existing)) {
+      const newParts = newShow.title.split(':');
+      const existingParts = existing.title.split(':');
+      const tail = subtitleKey(newParts[1]);
+      const head = subtitleKey(newParts[0]).replace(/ /g, '');
+      const otherHead = subtitleKey(existingParts[0]).replace(/ /g, '');
+      if (newParts.length === 2 && existingParts.length === 2 && tail.length >= 10 && tail === subtitleKey(existingParts[1]) &&
+          head.length >= 15 && otherHead.length >= 15 &&
+          levenshteinDistance(head, otherHead) <= 2 && !isMultiProduction(newShow, existing)) {
+        return { isDuplicate: true, reason: `Same venue and run + credit typo: "${newShow.title}" vs "${existing.title}"`, existingShow: existing };
       }
     }
 
