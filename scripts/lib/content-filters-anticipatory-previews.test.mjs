@@ -86,6 +86,20 @@ test('off-west-end keeps its 14-day grace when previews started later than that'
   assert.equal(isAnticipatoryPreviewPost('2026-11-03', OPEN, 'x', o).rejected, true); // 20d
 });
 
+// BRO-8471: regional opening dates are mostly review-seeded and run late, and regional
+// houses have no embargo cadence, so regional gets the 14-day off-Broadway grace.
+test('regional: a review 8 days before a review-seeded opening is accepted (Bat Boy, Umbrella Stage)', () => {
+  const r = isAnticipatoryPreviewPost('2026-10-05', '2026-10-13', 'stageandcinema', { category: 'regional' });
+  assert.equal(r.rejected, false);
+  // Same input under the Broadway default would still be rejected: the change is category-scoped.
+  assert.equal(isAnticipatoryPreviewPost('2026-10-05', '2026-10-13', 'stageandcinema', { category: 'broadway' }).rejected, true);
+});
+
+test('regional: past the 14-day grace is still rejected, and preview-heavy outlets stay strict', () => {
+  assert.equal(isAnticipatoryPreviewPost('2026-09-20', '2026-10-13', 'x', { category: 'regional' }).rejected, true); // 23d
+  assert.equal(isAnticipatoryPreviewPost('2026-10-12', '2026-10-13', 'frontmezzjunkies', { category: 'regional' }).rejected, true);
+});
+
 // Class guard: any caller that forgets previewsStartDate would re-reject (or re-flag on
 // rebuild) the reviews this gate now admits. Scan every non-test caller. The two page
 // classifiers (non-review-url-patterns, reddit-review-judge) opt out on purpose and say so
