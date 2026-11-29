@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-6716-j",
   "planId": "2ed7d6d8-d012-41f0-94d7-6817027dd031",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-11-29T18:20:32.901Z",
   "submitter": {
     "name": null,
@@ -77,5 +77,54 @@
         "description": "BRO-6716: cited tour review with no file."
       }
     ]
-  }
+  },
+  "executedAt": "2026-11-29T19:06:05.534Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": false,
+      "reason": "Script ingest-review-from-url.js failed: Command failed: node scripts/ingest-review-from-url.js --show=avenue-q-west-end-2026 --url=https://1883magazine.com/avenue-q-review-london/ --outlet=1883-magazine --critic=\"Nick Barr\""
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran ingest-review-from-url.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": false,
+      "reason": "Script ingest-review-from-url.js failed: Command failed: node scripts/ingest-review-from-url.js --show=garry-starr-classic-penguins-off-west-end-2026 --url=https://www.broadwayworld.com/westend/article/Review-GARRY-STARR-CLASSIC-PENGUINS-The-Other-Palace-20261026 --outlet=broadwayworld"
+    },
+    {
+      "action": "run-script",
+      "ok": false,
+      "reason": "Script ingest-review-from-url.js failed: Command failed: node scripts/ingest-review-from-url.js --show=the-great-gatsby-tour-2026 --url=https://www.leagueofcincytheatres.info/review-green-light-means-go-see-the-great-gatsby/ --outlet=leagueofcincytheatres"
+    }
+  ],
+  "executedIn": "ci"
 }
