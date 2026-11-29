@@ -149,5 +149,8 @@ async function main(argv = process.argv.slice(2)) {
   return 0;
 }
 
-if (require.main === module) main().then((c) => process.exit(c), (e) => { console.error(e); process.exit(3); });
+if (require.main === module) {
+  const { exitFlushed } = require('./lib/exit-flushed');
+  main().then((c) => exitFlushed(c), (e) => { console.error(e); exitFlushed(3); });
+}
 module.exports = { main };
