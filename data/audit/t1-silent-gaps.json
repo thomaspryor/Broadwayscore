@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T15:04:48.661Z",
+  "generatedAt": "2026-11-29T16:47:37.403Z",
   "windowDays": 45,
   "showsScanned": 299,
   "gaps": [
@@ -18,9 +18,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 488.04389972222225,
+      "fileAgeHours": 489.757535,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 465.4956555555556,
+      "nonTerminalAgeHours": 467.2091952777778,
       "needsManualRecovery": true
     },
     {
@@ -38,9 +38,9 @@
       "forumLinkRecoveryCount": 10,
       "fix": "node scripts/recover-talkinbroadway-forum-links.js --show=rope-off-broadway-2026   # follows the thread's Link to the real review page",
       "firstSeen": "2026-11-10T13:48:14.823Z",
-      "fileAgeHours": 457.2758338888889,
+      "fileAgeHours": 458.9894475,
       "gapSeenAt": "2026-11-10T14:56:56.302Z",
-      "nonTerminalAgeHours": 456.1312105555556,
+      "nonTerminalAgeHours": 457.8447502777778,
       "needsManualRecovery": true
     },
     {
@@ -58,32 +58,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=cinderella-lyric-hammersmith-off-west-end-2026 --url=https://www.theguardian.com/northern-ballet-cinderella-review-norwich-theatre --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-28T23:11:09.005Z",
-      "fileAgeHours": 15.894128333333333,
+      "fileAgeHours": 17.60774111111111,
       "gapSeenAt": "2026-11-29T00:41:29.852Z",
-      "nonTerminalAgeHours": 14.388557777777777,
-      "needsManualRecovery": false
-    },
-    {
-      "showId": "when-we-were-young-and-unafraid-regional-2026",
-      "title": "When We Were Young and Unafraid",
-      "openingDate": "2026-11-15",
-      "file": "chicagotribune--emily-mcclanathan.json",
-      "outletId": "chicagotribune",
-      "tier": 2,
-      "type": "unscored",
-      "dispatchable": true,
-      "skipReason": null,
-      "fetchAbandoned": false,
-      "recoverable": false,
-      "url": "https://www.chicagotribune.com/2026/11/16/review-when-we-were-young-and-unafraid-is-a-reminder-of-where-the-womens-movement-came-from/",
-      "recovery": null,
-      "recoveryCount": 0,
-      "forumLinkRecoveryCount": 0,
-      "fix": "gh workflow run \"LLM Ensemble Score Reviews\" -f show_id=when-we-were-young-and-unafraid-regional-2026",
-      "firstSeen": "2026-11-29T14:35:06.036Z",
-      "fileAgeHours": 0.49515722222222225,
-      "gapSeenAt": "2026-11-29T15:04:48.660Z",
-      "nonTerminalAgeHours": 0,
+      "nonTerminalAgeHours": 16.1020975,
       "needsManualRecovery": false
     }
   ],
