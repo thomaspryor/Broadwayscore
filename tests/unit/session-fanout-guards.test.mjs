@@ -234,3 +234,20 @@ test('replay 2026-11-28 (BRO-8433 parent, BRO-8451 worker, duplicate lander, v3 
   assert.equal(asks, 1, log.join('\n'));
   assert.deepEqual(log.filter((l) => / ask: /.test(l)), ['worker ask: allowed', 'parent ask: blocked', 'v3 ask: blocked']);
 });
+
+// 2026-11-29 dry run on the real BRO-8451 card (Done 22:13Z, Void at 19:59Z, hold removed 20:35Z): neither a held
+// claim nor an open ask may outlive the card being closed or the owner's decision record.
+test('closed card or a recorded owner decision ends the hold and the ask (real BRO-8451 shapes)', async () => {
+  const done = { ...card('BRO-8451', [claimComment(W1, 60), askComment(50)]), state: { type: 'completed' } };
+  const t = tx([{ in: 'Claim BRO-8433' }]);
+  assert.ok(!blocked(await run('--create-session', { tool_name: CS, tool_input: csInput('BRO-8451'), transcript_path: t, session_id: randomUUID() }, envFor(PARENT, [done]))), 'Done card: no live holder');
+  const v = transcriptView(tx([{ in: workerPrompt('BRO-8451') }]));
+  const closing = 'DECISION NEEDED: approve it?';
+  assert.equal(ownerAskDecision({ view: v, closing, cards: new Map([['BRO-8451', done]]), selfRef: V3.ref }).decision, 'allow', 'Done card: no open ask');
+  const voided = card('BRO-8451', [claimComment(V3, 60), askComment(50), { body: '**Owner decision** (closed without an owner tap through a chat with Claude, 2026-11-28 UTC)\n\nChose: Void: the change shipped another way, nothing to approve', createdAt: ago(40) }]);
+  assert.equal(ownerAskDecision({ view: v, closing, cards: new Map([['BRO-8451', voided]]), selfRef: V3.ref }).decision, 'allow', 'Void decision closes the ask');
+  const cleaned = card('BRO-8451', [claimComment(V3, 60), askComment(50), { body: 'The owner did not approve this change, so the held branch and screenshots were removed.\n\nVisual approval cleaned VQC04e85b4d6a44dde7', createdAt: ago(30) }]);
+  assert.equal(ownerAskDecision({ view: v, closing, cards: new Map([['BRO-8451', cleaned]]), selfRef: V3.ref }).decision, 'allow', 'removed hold closes the ask');
+  const open = card('BRO-8451', [claimComment(V3, 60), askComment(50)]);
+  assert.equal(ownerAskDecision({ view: v, closing, cards: new Map([['BRO-8451', open]]), selfRef: V3.ref }).decision, 'block', 'still open without them');
+});

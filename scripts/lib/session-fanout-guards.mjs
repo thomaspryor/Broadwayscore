@@ -154,7 +154,7 @@ export function createSessionDecision({ view, env = {}, toolInput = {}, issue = 
       return { decision: 'block', target, message: `Blocked (BRO-8468 item 8): this session already started ${id} for ${target} and it is not archived or failed. One worker per card: send that session a message with send_message (it keeps its context) instead of starting another. If it is dead, archive_session it first, or put a \`TAKEOVER: <why it is dead>\` line in the prompt.` };
     }
   }
-  if (issue) {
+  if (issue && !cardClosed(issue)) {
     const d = claimHolderDecision({ issue, selfRef, nowMs });
     if (d.action === 'refuse') {
       return { decision: 'block', target, message: `Blocked (BRO-8468 item 8): ${target} is held by ${d.holder} (claimed ${d.claimedAt}), which is still active, so a new worker would double-work it and ask the owner again. Message that session or wait for its report. Only if you know it is dead: add a \`TAKEOVER: <why it is dead>\` line to the prompt (the worker then claims with --force).` };
@@ -184,8 +184,14 @@ export function relayedAskCards(view) {
   return out;
 }
 
+/** A Done/Canceled card has no live holder and no open ask (2026-11-29 dry run: BRO-8451, Done, still read as held + asked). */
+export const cardClosed = (issue) => /^(completed|canceled)$/i.test(String((issue && issue.state && issue.state.type) || ''));
+// Any owner-decision record (Void included, which decision-restate's ANSWER_RES skips) or a removed hold closes the ask.
+const ASK_CLOSED_RE = /^\*\*Owner decision\*\*|held branch and screenshots were removed|Visual approval cleaned/i;
+
 /** The newest unanswered ask on a card made by another session, or null. */
 export function foreignOpenAsk({ issue, view, selfRef, nowMs = Date.now() }) {
+  if (cardClosed(issue)) return null;
   const comments = (issue.comments && (issue.comments.nodes || issue.comments)) || [];
   const asks = comments.filter((c) => c && (isQuestion(c) || VISUAL_ASK_RE.test(String(c.body || '').trim())))
     .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
@@ -194,6 +200,7 @@ export function foreignOpenAsk({ issue, view, selfRef, nowMs = Date.now() }) {
   const at = Date.parse(ask.createdAt);
   if (!Number.isFinite(at) || nowMs - at > OPEN_ASK_MAX_AGE_MS) return null;
   if (answerState(comments, { askedAt: at }).answered) return null;
+  if (comments.some((c) => c && Date.parse(c.createdAt) > at && ASK_CLOSED_RE.test(String(c.body || '').trim()))) return null;
   if (selfRef && sessionMarkerRefs(ask.body).includes(selfRef)) return null;
   if (askedHere(view, issue.identifier)) return null;
   return { at: ask.createdAt };
@@ -211,7 +218,7 @@ export function ownerAskDecision({ view, closing = '', cards = new Map(), selfRe
     if (!issue) continue;
     const ask = foreignOpenAsk({ issue, view, selfRef, nowMs });
     if (ask) { problems.push(`${id}: the owner was already asked on the card at ${ask.at} by another session, and has not answered yet (item 5).`); continue; }
-    if (mine.has(id)) continue;
+    if (mine.has(id) || cardClosed(issue)) continue;
     const d = claimHolderDecision({ issue: { ...issue, comments: issue.comments }, selfRef, nowMs });
     if (d.action === 'refuse') problems.push(`${id}: held by ${d.holder}, so that session is the one that asks the owner; ${relayed.has(id) ? 'a child relay is not a new ask' : 'this session does not ask for it'} (item 7).`);
   }
@@ -225,7 +232,7 @@ export function ownerAskDecision({ view, closing = '', cards = new Map(), selfRe
 }
 
 // ---------- I/O ----------
-const CARD_QUERY = 'query($id: String!) { issue(id: $id) { identifier title description comments(first: 100, orderBy: createdAt) { nodes { body createdAt } } } }';
+const CARD_QUERY = 'query($id: String!) { issue(id: $id) { identifier title description state { type } comments(first: 100, orderBy: createdAt) { nodes { body createdAt } } } }';
 async function fetchCards(ids, env) {
   const out = new Map();
   if (env.SESSION_FANOUT_CARD_FIXTURE) { // tests only: JSON map id -> issue
