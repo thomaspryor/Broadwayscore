@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T10:21:25.651Z",
+  "generatedAt": "2026-11-29T14:55:29.201Z",
   "complete": true,
   "windowDays": 30,
   "quietDays": 21,
@@ -10,25 +10,25 @@
   "share": {
     "thisWeek": {
       "total": 310,
-      "root-cause": 42,
-      "system": 158,
-      "instance": 110,
-      "share": 64.5
+      "root-cause": 41,
+      "system": 160,
+      "instance": 109,
+      "share": 64.8
     },
     "lastWeek": {
-      "total": 403,
-      "root-cause": 53,
-      "system": 208,
+      "total": 405,
+      "root-cause": 54,
+      "system": 209,
       "instance": 142,
-      "share": 64.8
+      "share": 64.9
     }
   },
   "recurringCount": 70,
-  "withRootCause": 59,
+  "withRootCause": 62,
   "preventions": {
     "claimed": 9,
     "failed": 7,
-    "unclaimed": 141
+    "unclaimed": 139
   },
   "classes": [
     {
@@ -583,9 +583,9 @@
       "firstSeen": "2026-11-10T22:00:00.000Z",
       "lastSeen": "2026-11-27T21:00:00.000Z",
       "rootCause": "BRO-8479",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-11-29T10:22:05.970Z",
+      "rootCauseCreatedAt": "2026-11-29T10:22:05.427Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -815,9 +815,9 @@
       "firstSeen": "2026-10-30T02:00:00.000Z",
       "lastSeen": "2026-11-21T03:00:00.000Z",
       "rootCause": "BRO-8480",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-11-29T10:22:06.473Z",
+      "rootCauseCreatedAt": "2026-11-29T10:22:06.208Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -1092,10 +1092,10 @@
       ],
       "firstSeen": "2026-11-10T22:00:00.000Z",
       "lastSeen": "2026-11-27T21:00:00.000Z",
-      "rootCause": null,
-      "rootCauseState": null,
-      "rootCauseStartedNow": false,
-      "rootCauseCreatedAt": null,
+      "rootCause": "BRO-8490",
+      "rootCauseState": "unstarted",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-11-29T14:56:17.722Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -1146,10 +1146,10 @@
       ],
       "firstSeen": "2026-11-10T22:00:00.000Z",
       "lastSeen": "2026-11-24T21:00:00.000Z",
-      "rootCause": null,
-      "rootCauseState": null,
-      "rootCauseStartedNow": false,
-      "rootCauseCreatedAt": null,
+      "rootCause": "BRO-8491",
+      "rootCauseState": "unstarted",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-11-29T14:56:18.221Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -1700,12 +1700,12 @@
     {
       "key": "unit tests run",
       "slug": "unit-tests-run",
-      "inWindow": 17,
-      "total": 36,
+      "inWindow": 16,
+      "total": 34,
       "reasons": [
-        "17 cards in 30 days"
+        "16 cards in 30 days"
       ],
-      "firstSeen": "2026-10-23T14:04:50.533Z",
+      "firstSeen": "2026-10-24T04:57:37.493Z",
       "lastSeen": "2026-11-07T10:30:12.358Z",
       "rootCause": "BRO-3425",
       "rootCauseState": "completed",
@@ -1717,8 +1717,6 @@
       },
       "example": "main test.yml red: Unit Tests / Run unit tests (no-data-dependency) — \"reconcileAnswered: a replayed visual approval writes the missing signed approval comment, once\"",
       "instances": [
-        "BRO-6068",
-        "BRO-6071",
         "BRO-6102",
         "BRO-6124",
         "BRO-6125",
@@ -2236,9 +2234,9 @@
       "firstSeen": "2026-11-02T21:46:58.741Z",
       "lastSeen": "2026-11-28T23:34:18.102Z",
       "rootCause": "BRO-8481",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-11-29T10:22:06.992Z",
+      "rootCauseCreatedAt": "2026-11-29T10:22:06.622Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -2261,10 +2259,10 @@
       ],
       "firstSeen": "2026-11-26T13:13:41.505Z",
       "lastSeen": "2026-11-28T13:09:45.452Z",
-      "rootCause": null,
-      "rootCauseState": null,
-      "rootCauseStartedNow": false,
-      "rootCauseCreatedAt": null,
+      "rootCause": "BRO-8492",
+      "rootCauseState": "unstarted",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-11-29T14:56:18.655Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -2915,19 +2913,19 @@
   ],
   "expected": [
     {
+      "key": "opening night audit",
+      "inWindow": 26,
+      "reason": "scheduled per-night opening-night audit/watch log card"
+    },
+    {
       "key": "chore bump all updates group across directory",
       "inWindow": 4,
       "reason": "dependabot landing, one per bump"
     },
     {
       "key": "touch data audit canary marker",
-      "inWindow": 26,
+      "inWindow": 25,
       "reason": "canary: filed on purpose to prove the alert chain works"
-    },
-    {
-      "key": "opening night audit",
-      "inWindow": 26,
-      "reason": "scheduled per-night opening-night audit/watch log card"
     },
     {
       "key": "done claims longer hold main",
@@ -2951,14 +2949,6 @@
     }
   ],
   "instances": {
-    "BRO-6068": {
-      "rootCause": "BRO-3425",
-      "classKey": "unit tests run"
-    },
-    "BRO-6071": {
-      "rootCause": "BRO-3425",
-      "classKey": "unit tests run"
-    },
     "BRO-6102": {
       "rootCause": "BRO-3425",
       "classKey": "unit tests run"
@@ -3468,15 +3458,15 @@
       "classKey": "commercial pending indecent recoupment claim needs review"
     },
     "BRO-8375": {
-      "rootCause": null,
+      "rootCause": "BRO-8492",
       "classKey": "scheduled runs cancelled"
     },
     "BRO-8376": {
-      "rootCause": null,
+      "rootCause": "BRO-8492",
       "classKey": "scheduled runs cancelled"
     },
     "BRO-8434": {
-      "rootCause": null,
+      "rootCause": "BRO-8492",
       "classKey": "scheduled runs cancelled"
     },
     "BRO-8131": {
@@ -3777,6 +3767,11 @@
     }
   },
   "lastSeenByKey": {
+    "data approved drift": "2026-11-29T12:47:40.386Z",
+    "paramount noise within christmas carol proposed": "2026-11-29T12:11:41.747Z",
+    "metro entries new towns company theatre season reader": "2026-11-29T10:32:04.419Z",
+    "approved exclusion verdict silently undone": "2026-11-29T10:30:11.378Z",
+    "regional opening dates": "2026-11-29T10:26:31.272Z",
     "theatermania news articles counted regional reviews": "2026-11-29T06:31:06.502Z",
     "retire chicago iceboy duplicate validate data fails main": "2026-11-29T05:52:31.884Z",
     "add missing boston regional productions": "2026-11-29T05:46:17.113Z",
@@ -3920,7 +3915,6 @@
     "armed but vacuous backlog cards": "2026-11-25T12:38:08.952Z",
     "opening night miss dead": "2026-11-25T12:17:06.868Z",
     "spend guard circuit breaker web unlocker2 cap drift": "2026-11-25T11:39:44.547Z",
-    "data approved drift": "2026-11-25T11:27:29.426Z",
     "opening night orchestrator failed": "2026-11-25T11:09:45.989Z",
     "correct stale open previews statuses off broadway london": "2026-11-25T09:57:12.467Z",
     "ugcerror ugc functions mezzanine search failed": "2026-11-25T08:43:05.069Z",
@@ -3965,7 +3959,6 @@
     "critic backfill stores trailing dot name": "2026-11-24T14:42:06.103Z",
     "recheck nyt critic pick badge seven guitars": "2026-11-24T13:23:44.664Z",
     "opening date review dates": "2026-11-24T12:52:29.338Z",
-    "regional opening dates": "2026-11-24T12:52:18.532Z",
     "stored fresh run": "2026-11-24T12:34:14.662Z",
     "opening night miss seven guitars": "2026-11-24T11:02:43.940Z",
     "wonderful life live radio play": "2026-11-24T11:02:41.837Z",
@@ -4769,7 +4762,6 @@
     "shows where reviews name different director than json": "2026-11-09T11:15:56.550Z",
     "merge duplicate show rows family album lajolla regional": "2026-11-09T11:11:22.550Z",
     "opening retro gaps guard yet": "2026-11-09T11:00:10.555Z",
-    "approved exclusion verdict silently undone": "2026-11-09T09:58:31.714Z",
     "outlets credit blank bylines one several critics": "2026-11-09T09:57:50.331Z",
     "show critic pairs counted two outlets": "2026-11-09T09:57:38.276Z",
     "per review lateness discovery coverage guard": "2026-11-09T05:28:24.189Z",
@@ -5216,32 +5208,6 @@
     "run show score tile date completeness audit over": "2026-10-30T16:15:16.156Z",
     "orchestrator polling loop reads paused github token which": "2026-10-30T15:44:16.358Z",
     "land yml ledger rider commit clobbers landed edits": "2026-10-30T15:06:37.033Z",
-    "come from away national tour": "2026-10-30T14:54:44.700Z",
-    "arm pause hand off guard after week advisory": "2026-10-30T14:34:31.430Z",
-    "refuse next session should pauses unless real block": "2026-10-30T14:12:08.265Z",
-    "broadcast preview reddit draft must refresh when score": "2026-10-30T13:56:51.564Z",
-    "stop asking owner about tour candidates": "2026-10-30T13:56:02.375Z",
-    "add registry alias action stop start dispatches parking": "2026-10-30T13:54:03.961Z",
-    "historical backfill after bro": "2026-10-30T13:43:53.272Z",
-    "verify review completeness nyt reviewed backfilled shows fewer": "2026-10-30T13:43:23.339Z",
-    "four remaining root causes": "2026-10-30T13:41:35.430Z",
-    "pass printed star rating aggregator thumbs scorer": "2026-10-30T12:40:06.560Z",
-    "girls off west end recs auto clear violation": "2026-10-30T12:30:05.887Z",
-    "section index sweep serp fallback run": "2026-10-30T12:19:21.188Z",
-    "send owner preview opening night email from lane": "2026-10-30T12:05:55.330Z",
-    "lane rollback script runbook drilled shadow night": "2026-10-30T12:05:53.420Z",
-    "lane start heartbeat fallback cron critical path watchdog": "2026-10-30T12:05:51.288Z",
-    "lane only markets gates express poller press night": "2026-10-30T12:05:49.029Z",
-    "lane armdecision requires non synthetic rehearsal hashes scorer": "2026-10-30T12:05:46.115Z",
-    "lane night mode pushes review texts before releasing": "2026-10-30T12:05:44.069Z",
-    "lane standdown repo variable read armcheck night heartbeat": "2026-10-30T12:05:41.944Z",
-    "lane shadow commits own scraper spend ledger lines": "2026-10-30T12:05:38.477Z",
-    "register press night records api fallback safe make": "2026-10-30T12:05:36.316Z",
-    "per show embargo override start guard press night": "2026-10-30T12:05:17.064Z",
-    "reviews stuck pending text byline": "2026-10-30T11:32:09.059Z",
-    "quality coverageexpectation drift": "2026-10-30T11:31:25.501Z",
-    "check performance budget": "2026-10-30T11:31:08.069Z",
-    "test suite": "2026-10-30T11:30:54.178Z",
     "matchslugtoshow returns wrong show real fixtures": "2026-10-31T16:09:20.474Z",
     "unit tests run reviews mamma mia party": "2026-10-31T16:09:20.474Z",
     "unit tests scripts lib matchslugtoshow real fixtures bro": "2026-10-31T16:09:20.474Z",
@@ -5677,7 +5643,7 @@
     "update lottery rush",
     "wrongproduction lifetime sweep"
   ],
-  "pendingRootCards": 11,
+  "pendingRootCards": 8,
   "sample": {
     "generatedAt": "2026-11-26T10:52:57.878Z",
     "graded": 8,
