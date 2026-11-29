@@ -146,6 +146,7 @@ const { runScoreExtractorPrePass } = require('./lib/score-extractor-prepass');
 const { classifyIncompleteReason, applyIncompleteReason } = require('./lib/incomplete-reason');
 const { isTourReviewExcerpt, tourContextForShow, isFilmTvReview } = require('./lib/excerpt-validation');
 const { isAnticipatoryPreviewPost } = require('./lib/content-filters');
+const { shouldFlagWrongCityHub, WRONG_CITY_HUB_REASON } = require('./lib/bww-hub-city'); // BRO-8473
 const {
   NO_DATE_SENTINEL,
   buildShowRecencyMap,
@@ -5048,6 +5049,27 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
       // Skip score routing and content verification — the rest of this
       // function still runs but the flagged fullText=null causes downstream
       // rebuild to exclude this review.
+    }
+  }
+
+  // BRO-8473: wrong-city guard. A BWW regional review whose city hub (/palm-springs/article/...) lies outside the
+  // show's region is another production's review. Url-only, so no body is needed; humans' clears are honored.
+  {
+    let cityShow = null;
+    try {
+      if (!_showsJsonCache) _showsJsonCache = JSON.parse(fs.readFileSync('data/shows.json', 'utf8'));
+      cityShow = _showsJsonCache.shows.find(s => s.id === (data.showId || review.showId)) || null;
+    } catch (e) { /* shows.json unavailable: skip gate (fail-open) */ }
+    const cityHub = shouldFlagWrongCityHub({ ...data, url: data.url || review.url }, cityShow);
+    if (cityHub.flag && !laneHeld(data, 'wrongProduction')) {
+      console.log(`  ✗ WRONG-CITY HUB: ${cityHub.detail}`);
+      if (!quarantineBody(data)) data.fullText = null;
+      data.wrongProduction = true;
+      invalidateWrongProductionAutoClear(data);
+      data.wrongProductionReason = WRONG_CITY_HUB_REASON;
+      data.wrongProductionDetail = cityHub.detail;
+      data.wrongProductionDetectedAt = new Date().toISOString();
+      data.wrongProductionDetectedBy = 'ingest-city-hub-gate';
     }
   }
 

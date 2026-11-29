@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+const require = createRequire(import.meta.url);
+const h = require('./bww-hub-city.js');
+
+const watertown = { id: 'dracula-a-comedy-of-terrors-regional-2026', market: 'regional', category: 'regional', city: 'boston-ma', venue: 'Mosesian Center for the Arts, Watertown, MA' };
+const PS = 'https://www.broadwayworld.com/palm-springs/article/Review-DRACULA-20261029';
+const BOS = 'https://www.broadwayworld.com/boston/article/Review-DRACULA-20261029';
+
+test('bwwHubCity reads the hub segment of article urls only', () => {
+  assert.equal(h.bwwHubCity(PS), 'palm-springs');
+  assert.equal(h.bwwHubCity('https://broadwayworld.com/boston/article/x'), 'boston');
+  assert.equal(h.bwwHubCity('https://www.broadwayworld.com/article/x'), null);
+  assert.equal(h.bwwHubCity('https://www.nytimes.com/boston/article/x'), null);
+  assert.equal(h.bwwHubCity(null), null);
+});
+test('Watertown row + /palm-springs/ url is a mismatch; its own hub is a match', () => {
+  assert.equal(h.hubCityMatchesShow(PS, watertown).verdict, 'mismatch');
+  assert.equal(h.hubCityMatchesShow(BOS, watertown).verdict, 'match');
+});
+test('hub is a coverage region: Old Globe on the LA hub and Lenox on Boston are fine', () => {
+  assert.equal(h.hubCityMatchesShow('https://www.broadwayworld.com/los-angeles/article/x', { market: 'regional', city: 'san-diego-ca', venue: 'Old Globe, San Diego, CA' }).verdict, 'match');
+  assert.equal(h.hubCityMatchesShow('https://www.broadwayworld.com/boston/article/x', { market: 'regional', city: 'lenox-ma' }).verdict, 'match');
+});
+test('no verdict for unknown hub, unknown show city, topical hub or a non-regional show', () => {
+  assert.equal(h.hubCityMatchesShow('https://www.broadwayworld.com/zzz-new-hub/article/x', watertown).verdict, 'unknown');
+  assert.equal(h.hubCityMatchesShow(PS, { market: 'regional', venue: 'Somewhere Theatre' }).verdict, 'unknown');
+  assert.equal(h.hubCityMatchesShow('https://www.broadwayworld.com/off-broadway/article/x', watertown).verdict, 'unknown');
+  assert.equal(h.hubCityMatchesShow(PS, { ...watertown, market: 'broadway', category: 'broadway' }).verdict, 'unknown');
+});
+test('UK and venue-text fallbacks', () => {
+  assert.equal(h.showRegionCode({ city: 'glasgow-uk' }), 'GB');
+  assert.equal(h.showRegionCode({ venue: 'Gem Theatre, Garden Grove, CA' }), 'CA');
+  assert.equal(h.hubCityMatchesShow('https://www.broadwayworld.com/omaha/article/x', { market: 'regional', city: 'dundee-uk' }).verdict, 'mismatch');
+  assert.equal(h.hubCityMatchesShow('https://www.broadwayworld.com/scotland/article/x', { market: 'regional', city: 'dundee-uk' }).verdict, 'match');
+});
+test('shouldFlagWrongCityHub flags a mismatch and honors human clears', () => {
+  const d = { url: PS, showId: watertown.id };
+  const r = h.shouldFlagWrongCityHub(d, watertown);
+  assert.equal(r.flag, true);
+  assert.match(r.detail, /palm-springs/);
+  assert.equal(h.shouldFlagWrongCityHub({ ...d, humanReviewedWrongProduction: false }, watertown).flag, false);
+  assert.equal(h.shouldFlagWrongCityHub({ ...d, wrongProductionManualClear: true }, watertown).flag, false);
+  assert.equal(h.shouldFlagWrongCityHub({ ...d, wrongProductionOverride: true }, watertown).flag, false);
+  assert.equal(h.shouldFlagWrongCityHub({ ...d, wrongProduction: true }, watertown).flag, false);
+  assert.equal(h.shouldFlagWrongCityHub({ url: BOS }, watertown).flag, false);
+});
+test('shouldReleaseWrongCityHub lifts only our own flag after the show city is corrected', () => {
+  const d = { url: PS, wrongProduction: true, wrongProductionReason: h.WRONG_CITY_HUB_REASON };
+  assert.equal(h.shouldReleaseWrongCityHub(d, watertown), false); // still a mismatch
+  assert.equal(h.shouldReleaseWrongCityHub(d, { ...watertown, city: 'palm-springs-ca' }), true);
+  assert.equal(h.shouldReleaseWrongCityHub({ ...d, humanReviewedWrongProduction: true }, { ...watertown, city: 'palm-springs-ca' }), false);
+  assert.equal(h.shouldReleaseWrongCityHub({ ...d, wrongProductionReason: 'other' }, { ...watertown, city: 'palm-springs-ca' }), false);
+});
+test('auditHubMismatches reports only unguarded rows', () => {
+  const rows = [{ showId: watertown.id, url: PS }, { showId: watertown.id, url: PS, wrongProduction: true }, { showId: watertown.id, url: BOS }];
+  assert.equal(h.auditHubMismatches(rows, [watertown]).length, 1);
+});
+test('wiring: collect and rebuild both call the real helper', () => {
+  const c = fs.readFileSync(new URL('../collect-review-texts.js', import.meta.url), 'utf8');
+  const r = fs.readFileSync(new URL('../rebuild-all-reviews.js', import.meta.url), 'utf8');
+  for (const [name, src] of [['collect', c], ['rebuild', r]]) assert.match(src, /bww-hub-city/, `${name} must require bww-hub-city`);
+  assert.match(c, /shouldFlagWrongCityHub/);
+  assert.match(r, /shouldFlagWrongCityHub/);
+  assert.match(r, /shouldReleaseWrongCityHub/);
+});
