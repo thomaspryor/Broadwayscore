@@ -199,6 +199,24 @@ function causeOfSignal({ kind, source, fileChange } = {}) {
   return base;
 }
 
+/**
+ * BRO-8490: a later pass that MODIFIED an outlet's file did not recover text the first pass missed when
+ * (A) the review was first seen less than SWEEP_GRACE_H before that pass (the first pass's own text stage
+ * was still running: BTG reviews are filed minutes before the driver's refetch), or (B) automation had
+ * already fetched the full text a margin before it (Cloud 9: poller text on 11-12, an ingest-urls
+ * commit on 11-14 only added a source). Unknown timing or no file proves nothing, so it stays a miss.
+ */
+function textAlreadyFirstPass(files, showId, outletId, atMs) {
+  const mine = (files || []).filter((f) => f && !f.duplicateOf && outletIdFromFile(f._file, showId) === outletId);
+  if (!mine.length || atMs == null) return false;
+  return mine.every((f) => {
+    const seen = toMs(f.firstSeenAt), fetched = toMs(f.textFetchedAt);
+    if (seen != null && atMs - seen >= 0 && atMs - seen < SWEEP_GRACE_H * HOUR) return true;
+    return f.ingestOrigin === 'automated' && fetched != null && fetched < atMs - REDUNDANT_MARGIN_H * HOUR
+      && !/^(gap-recovery|manual|hand)/.test(String(f.fetchMethod || '')) && typeof f.fullText === 'string' && f.fullText.length > 0;
+  });
+}
+
 /** Cause class of a hand commit that only deleted the outlet's file (BRO-7145). */
 function causeOfDeletion(subject) {
   const t = String(subject || '').toLowerCase();
@@ -378,6 +396,7 @@ function gradeOpening({ show, files = [], publishedReviews = null, commits = [],
     for (const o of new Set(mine.map((f) => outletIdFromFile(f, show.id)).filter(Boolean))) {
       const change = fileChangeOf(c, mine.filter((f) => outletIdFromFile(f, show.id) === o));
       if (change === 'deleted') continue;
+      if (change !== 'added' && textAlreadyFirstPass(files, show.id, o, at)) continue;
       sweepFinds.push({ kind: 'sweep-find', at: new Date(at).toISOString(), outletId: o, cause: change === 'added' ? 'discovery-gap' : 'text-gap', fileChange: change || 'modified', source: `${String(c.sha).slice(0, 8)} ${String(c.subject).slice(0, 120)}` });
     }
   }
@@ -457,6 +476,14 @@ function gradeOpening({ show, files = [], publishedReviews = null, commits = [],
       redundantHands.unshift({ ...s, cause: 'false-alarm' });
       signals.splice(i, 1);
     }
+  }
+  // BRO-8490: a commit that only touched an outlet's text file after the first pass already had it is no miss.
+  for (let i = signals.length - 1; i >= 0; i--) {
+    const s = signals[i];
+    if (!s.outletId || !COMMIT_SIGNAL_KINDS.has(s.kind) || s.cause !== 'text-gap' || s.fileChange !== 'modified') continue;
+    if (!textAlreadyFirstPass(files, show.id, s.outletId, toMs(s.at))) continue;
+    redundantHands.unshift({ ...s, cause: 'false-alarm' });
+    signals.splice(i, 1);
   }
   const hard = signals.filter((s) => s.kind !== 'ingest-dispatch');
   let verdict;

@@ -296,3 +296,18 @@ test('BRO-7145 review: the ingest run\'s own file (first seen minutes before its
   const handMade = { ...renamed, firstSeenAt: iso(embargo + 20 * 3600000), source: 'ingest-urls' };
   assert.equal(run([...files, handMade]).verdict, 'needed-hands');
 });
+
+test('BRO-8490: a text commit on a file first seen minutes earlier, or whose text automation fetched days before, is no first-pass miss', () => {
+  const at = embargo + 30 * 3600000;
+  const c = { sha: 'eeee222255', at: iso(at), author: 'Tom Pryor', email: 'owner@example.com', subject: 'feat: gap-recovery driver checkpoint 4 - 4 accepted (card Stage 2)', files: [`${show.id}/british-theatre--x.json`], added: [] };
+  const btg = (o) => ({ ...good(1), _file: `${show.id}/british-theatre--x.json`, outletId: 'british-theatre', ingestOrigin: 'automated', source: 'outlet-listing-poller', ...o });
+  const misses = (fs) => og.firstPassMisses([{ ...og.gradeOpening({ show, files: fs, commits: [c], gapResult, missingCited: 0, nowMs: closed }), category: show.category }]).filter((r) => r.outletId === 'british-theatre');
+  // Christmas Carol / Jack and the Beanstalk: seen 8 minutes before the driver's refetch
+  assert.equal(misses([...files, btg({ firstSeenAt: iso(at - 8 * 60000), textFetchedAt: iso(at - 60000), fetchMethod: 'gap-recovery-refetch-free' })]).length, 0);
+  // Cloud 9: poller text fetched two days before the later commit
+  assert.equal(misses([...files, btg({ firstSeenAt: iso(at - 50 * 3600000), textFetchedAt: iso(at - 48 * 3600000), fetchMethod: 'scrapingdog' })]).length, 0);
+  // Real miss: seen long before, text only arrived through the recovery driver
+  assert.deepEqual(misses([...files, btg({ firstSeenAt: iso(at - 50 * 3600000), textFetchedAt: iso(at - 60000), fetchMethod: 'gap-recovery-paid-fetch' })]).map((r) => r.cause), ['text-gap']);
+  // Unknown timing proves nothing
+  assert.deepEqual(misses([...files, btg({ firstSeenAt: null, textFetchedAt: null })]).map((r) => r.cause), ['text-gap']);
+});
