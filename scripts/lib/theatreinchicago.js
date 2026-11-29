@@ -162,6 +162,9 @@ function parseDetailPage(html) {
     // BRO-7668: the website the listing prints for this production (often the
     // producing theatre's homepage). Callers decide whether it is first-party.
     website: (String($('.bodyDetailLink a').first().attr('href') || '').trim()) || null,
+    // BRO-7368: the listing's own "Buy Tickets" link for this production
+    // (often the producing company's page when the venue is a rental house).
+    ticketsUrl: (String($('.bodyDetailLink a').filter((_, e) => /buy\s+tickets/i.test($(e).text())).first().attr('href') || '').trim()) || null,
   };
 }
 
