@@ -17,12 +17,20 @@
  * BRO-6180: also handles yes/no replies to awaiting-owner approval cards.
  * Pure, no I/O (CLAUDE.md rule 15); scripts/linear-decision-reply-drain.js does
  * the reads and writes.
+ *
+ * BRO-7876 (owner decision: Strict): the whole-message grammar above is unchanged. A longer yes
+ * ("Yes, ship it", "sounds good") is read by decision-reply-strict.js: hard-stop never approves and
+ * is never judged, hard-approve needs the strict allow-list, gray needs the LLM judge
+ * (planReplyJudged, the drain only). Only comments written by the owner's Linear user
+ * (opts.ownerUserId, comment.user.id) are read as a reply; with no owner id nothing counts.
+ * A later refusal ("Actually, no, stop") voids an earlier yes instead of being skipped.
  */
 
 const { HEADING_RE, MARKER_RE, SETTLED_RE, headingQuestionLine, cleanOwnerText, isPlaceholder, parseDecisionDescription, recommendedKey } = require('./decision-card-parse.js');
 const { isEmptyDecisionContent } = require('./needs-you-snapshot.js');
 const { AWAITING_OWNER_LABEL, isAwaitingOwner } = require('./owner-approval-channel.js');
 const { parseVisualApproval } = require('../../src/lib/owner-decision-link.js');
+const strict = require('./decision-reply-strict.js');
 
 const TAG_HANDLED = '[owner-reply-handled]';
 const TAG_UNCLEAR = '[owner-reply-unclear]';
@@ -57,11 +65,47 @@ const MAX_ATTEMPT_CHARS = 40;
 // answered by hand or belongs to an earlier question.
 const MAX_REPLY_AGE_MS = 7 * 24 * 3600 * 1000;
 
+/** The option a longer yes accepts: the one it names, else the recommended one. */
+function yesKey(text, card) {
+  const options = (card && card.options) || [];
+  const { keys, ambiguous } = strict.namedOptions(text);
+  if (ambiguous || keys.length > 1) return { kind: 'unclear', why: 'several-options' };
+  if (keys.length === 1) {
+    return options.some((o) => o.key === keys[0]) ? { kind: 'pick', key: keys[0], via: 'yes' }
+      : { kind: 'unclear', why: options.length ? 'no-such-option' : 'no-options' };
+  }
+  const key = recommendedKey(card && card.recommendation, options);
+  if (!key) return { kind: 'unclear', why: 'yes-without-recommendation' };
+  // A yes that points at an option by position or by name ("the second one", "keep Mac") is not a yes to
+  // the recommendation: ask, never swap in the recommended option.
+  if (ORDINAL_RE.test(text) || options.some((o) => o.key !== key && sharesNameWord(text, o.name))) return { kind: 'unclear', why: 'names-another-option' };
+  return { kind: 'pick', key, via: 'yes' };
+}
+
+const ORDINAL_RE = /\b(?:first|second|third|fourth|last|latter|former|other|alternative|original)\b/i;
+const NAME_STOP_WORDS = new Set(['the', 'and', 'for', 'with', 'this', 'that', 'now', 'all', 'only', 'keep', 'option', 'after', 'before', 'from', 'into', 'then', 'them', 'they', 'what', 'when', 'will', 'just', 'good', 'sounds', 'looks', 'yes', 'ship']);
+function nameWords(s) {
+  return String(s || '').toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && !NAME_STOP_WORDS.has(w));
+}
+/** True when the reply uses a distinctive word from this option's name. */
+function sharesNameWord(text, name) {
+  const words = new Set(nameWords(text));
+  return nameWords(name).some((w) => words.has(w));
+}
+
+/** The judge's answer for this exact reply text ('approve'|'ask'), or undefined. Never throws. */
+function grayDecision(grayVerdict, text) {
+  if (typeof grayVerdict !== 'function') return undefined;
+  try { return grayVerdict(text); } catch { return undefined; }
+}
+
 /**
  * What a reply means for this card.
- * @returns {{kind: 'pick', key: string, via: 'letter'|'yes'} | {kind: 'unclear', why: string} | {kind: 'ignore'}}
+ * opts.grayVerdict(text) => 'approve'|'ask'|undefined is the judge's answer for a gray reply
+ * (planReplyJudged sets it); without it a gray reply is unclear (gray: true).
+ * @returns {{kind: 'pick', key: string, via: 'letter'|'yes'} | {kind: 'unclear', why: string, gray?: true} | {kind: 'ignore'}}
  */
-function parseReply(body, card) {
+function parseReply(body, card, { grayVerdict } = {}) {
   if (!looksHuman(body)) return { kind: 'ignore' };
   const text = plainBody(body);
   if (!text || text.length > MAX_UNCLEAR_CHARS || URL_RE.test(String(body).trim())) return { kind: 'ignore' };
@@ -78,17 +122,35 @@ function parseReply(body, card) {
       return key ? { kind: 'pick', key, via: 'yes' } : { kind: 'unclear', why: 'yes-without-recommendation' };
     }
   }
+  const tier = strict.strictTier(text);
+  if (tier === 'hard-approve') return yesKey(text, card);
+  if (tier === 'hard-stop') return { kind: 'unclear', why: 'qualified-answer' };
+  if (tier === 'gray') {
+    const verdict = grayDecision(grayVerdict, text);
+    if (verdict === 'approve') return yesKey(text, card);
+    return verdict === 'ask' ? { kind: 'unclear', why: 'judge-ask' } : { kind: 'unclear', why: 'gray', gray: true };
+  }
   if (text.length <= MAX_ATTEMPT_CHARS && ANSWER_ATTEMPT_RE.test(text)) return { kind: 'unclear', why: 'not-a-pick' };
   return { kind: 'ignore' };
 }
 
-function parseApprovalReply(body) {
+function parseApprovalReply(body, { grayVerdict } = {}) {
   if (!looksHuman(body)) return { kind: 'ignore' };
   const text = plainBody(body);
   const no = /^(?:no|nope|nah|declined?|reject(?:ed)?|not (?:approved|yet)|(?:i )?(?:do not|don['’]t) (?:approve|proceed|ship|go ahead)|hold off|wait|stop)\b/i.exec(text);
-  const unclear = { kind: no || /^(?:yes|yep|yeah|approve[ds]?|go ahead|do it|not sure|maybe)\b/i.test(text) ? 'unclear' : 'ignore' };
+  const tier = no ? 'hard-stop' : strict.strictTier(text);
+  const unclear = { kind: no || tier || /^(?:yes|yep|yeah|approve[ds]?|go ahead|do it|not sure|maybe)\b/i.test(text) ? 'unclear' : 'ignore' };
   if (!text || text.length > MAX_UNCLEAR_CHARS || URL_RE.test(String(body).trim())) return unclear;
   if (YES_RE.test(text)) return { kind: 'approve' };
+  // BRO-7876: an approval card has no options, so a yes that names one ("yes, B") is not a plain yes.
+  const named = strict.namedOptions(text);
+  const namesOption = named.keys.length > 0 || named.ambiguous;
+  if (tier === 'hard-approve') return namesOption ? unclear : { kind: 'approve' };
+  if (tier === 'gray') {
+    const verdict = grayDecision(grayVerdict, text);
+    if (verdict === 'approve' && !namesOption) return { kind: 'approve' };
+    return verdict === 'ask' ? { kind: 'unclear', why: 'judge-ask' } : { kind: 'unclear', why: 'gray', gray: true };
+  }
   // A reason after an explicit no is safe to record. Conditional yes replies
   // and session notes such as "No issues found" never grant approval.
   if (no && /^(?:\s*[.!]*|\s*[:,]\s*\S.*)$/.test(text.slice(no[0].length))) return { kind: 'decline' };
@@ -114,7 +176,20 @@ function byCreatedAt(a, b) {
  * Settled markers: an "Owner answered" note, our handled/unclear tags.
  * @returns {{comment: object, reply: object} | null}
  */
-function findReplyComment(comments, card, { approval = false } = {}) {
+/** True only for a comment written by the owner's Linear user. No owner id: nothing is the owner's. */
+function byOwner(comment, ownerUserId) {
+  const id = comment && comment.user && comment.user.id;
+  return typeof ownerUserId === 'string' && ownerUserId.length > 0 && id === ownerUserId;
+}
+
+/** An owner-shaped comment (short, no link or code) that refuses: "no, stop", "wait", "Actually, don't". */
+function isShortRefusal(body) {
+  if (!looksHuman(body)) return false;
+  const text = plainBody(body);
+  return text.length > 0 && text.length <= MAX_UNCLEAR_CHARS && !/https?:\/\/|`/.test(String(body)) && strict.isLaterRefusal(text);
+}
+
+function findReplyComment(comments, card, { approval = false, grayVerdict, ownerUserId } = {}) {
   const sorted = (comments || []).filter((c) => c && c.body != null).slice().sort(byCreatedAt);
   let lastStop = -1;
   sorted.forEach((c, i) => {
@@ -122,9 +197,15 @@ function findReplyComment(comments, card, { approval = false } = {}) {
     if (approval && /^(?:Waiting on your approval\b|Owner decision\b)/i.test(t)) lastStop = i;
     if (/^owner (?:answered|declined|picked|chose)\b/i.test(t) || t.startsWith(TAG_HANDLED) || String(c.body).trim().startsWith(TAG_UNCLEAR)) lastStop = i;
   });
+  let refusal = null;
   for (let i = sorted.length - 1; i > lastStop; i--) {
-    const reply = approval ? parseApprovalReply(sorted[i].body) : parseReply(sorted[i].body, card);
-    if (reply.kind !== 'ignore') return { comment: sorted[i], reply };
+    // BRO-7876: only the owner's own Linear user can answer. Settled markers above count from anyone.
+    if (!byOwner(sorted[i], ownerUserId)) continue;
+    const reply = approval ? parseApprovalReply(sorted[i].body, { grayVerdict }) : parseReply(sorted[i].body, card, { grayVerdict });
+    // A newer short refusal the grammar does not read ("Actually, no, stop") takes back an older answer:
+    // the card is asked again (or left for approval cards), never acted on from the older yes.
+    if (reply.kind !== 'ignore') return refusal ? { comment: refusal, reply: { kind: 'unclear', why: 'later-refusal' } } : { comment: sorted[i], reply };
+    if (!refusal && isShortRefusal(sorted[i].body)) refusal = sorted[i];
   }
   return null;
 }
@@ -241,7 +322,7 @@ function clarifyComment({ options }) {
  * labels, state, priority). Returns {action, ...} where action is one of
  * 'skip' | 'clarify' | 'dispatch' | 'needs-session' | 'owner-only' | 'approve' | 'decline'.
  */
-function planReply(issue, { date, verifyCommand, unfitReason, nowMs } = {}) {
+function planReply(issue, { date, verifyCommand, unfitReason, nowMs, grayVerdict, ownerUserId } = {}) {
   if (['completed', 'canceled'].includes(issue.state && issue.state.type)) return { action: 'skip', why: 'closed' };
   const card = parseDecisionDescription(issue.description);
   const approval = !card && isAwaitingOwner(issue);
@@ -250,7 +331,7 @@ function planReply(issue, { date, verifyCommand, unfitReason, nowMs } = {}) {
   // must not stand in for their VQA authorization.
   if (approval && parseVisualApproval(issue.description)) return { action: 'skip', why: 'signed-visual-approval' };
   const comments = (issue.comments && issue.comments.nodes) || [];
-  const found = findReplyComment(comments, card, { approval });
+  const found = findReplyComment(comments, card, { approval, grayVerdict, ownerUserId });
   if (!found) return { action: 'skip', why: 'no-reply' };
   const { comment, reply } = found;
   const at = Date.parse(comment.createdAt);
@@ -272,8 +353,41 @@ function planReply(issue, { date, verifyCommand, unfitReason, nowMs } = {}) {
   return { action: 'needs-session', why: !cmd ? 'there is no safe check command on the card yet' : `the card is not worker-ready (${unfit})`, description, title: next.title, ...base };
 }
 
+/**
+ * BRO-7876: planReply, with the LLM judge reading a gray reply. Only the drain calls this.
+ * The sync plan runs first, so a closed card, an old reply, a non-owner comment or a hard tier never
+ * reaches the model; only the newest owner reply the rules leave gray is judged.
+ * Fails closed: an error, missing key or low-confidence answer leaves the sync plan (clarify, or skip
+ * for an approval card), never an approval.
+ * opts.judge(msg, {variant}) defaults to judgeGrayReply in owner-reply-judge.mjs.
+ * opts.cache (a Map) keeps one verdict per comment so the drain's re-read before writing agrees.
+ */
+async function planReplyJudged(issue, opts = {}) {
+  const first = planReply(issue, opts);
+  const unjudged = (first.action === 'clarify' && first.why === 'gray') || (first.action === 'skip' && first.why === 'unclear-approval-reply');
+  if (!unjudged) return first;
+  const card = parseDecisionDescription(issue.description);
+  const found = findReplyComment((issue.comments && issue.comments.nodes) || [], card, { approval: !card && isAwaitingOwner(issue), ownerUserId: opts.ownerUserId });
+  if (!found || !found.reply.gray) return first;
+  const { comment } = found;
+  const text = plainBody(comment.body);
+  const cacheKey = `${issue.identifier || issue.id || ''}\n${comment.id || ''}\n${comment.createdAt || ''}\n${text}`;
+  const cache = opts.cache instanceof Map ? opts.cache : null;
+  let decision = cache && cache.get(cacheKey);
+  if (decision !== 'approve' && decision !== 'ask') {
+    decision = 'ask';
+    try {
+      const judge = typeof opts.judge === 'function' ? opts.judge : require('./owner-reply-judge.mjs').judgeGrayReply;
+      const res = await judge({ text, ts: comment.createdAt, verdictHash: `linear-decision:${issue.identifier || issue.id || ''}:${comment.id || ''}` }, { variant: 'decision' });
+      if (res && res.approved === true && res.decision === 'approve') decision = 'approve';
+    } catch { decision = 'ask'; }
+    if (cache) cache.set(cacheKey, decision);
+  }
+  return planReply(issue, { ...opts, grayVerdict: (t) => (t === text ? decision : undefined) });
+}
+
 module.exports = {
   AWAITING_OWNER_LABEL, TAG_HANDLED, TAG_UNCLEAR,
-  answeredComment, approvalComment, clarifyComment, dispatchedNote, dropMarkerFromTitle, findReplyComment, looksHuman,
-  needsSessionNote, ownerOnlyComment, ownerOnlyReason, parseReply, planReply, rewriteDescription,
+  answeredComment, approvalComment, byOwner, clarifyComment, dispatchedNote, dropMarkerFromTitle, findReplyComment, looksHuman,
+  needsSessionNote, ownerOnlyComment, ownerOnlyReason, parseApprovalReply, parseReply, planReply, planReplyJudged, rewriteDescription,
 };

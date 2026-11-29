@@ -12,6 +12,9 @@ const { headlessUnfitReason } = require('../../scripts/lib/cloud-worker-pick.js'
 const { findOwnerDecisions, formatEmail, planNotification } = require('../../scripts/lib/owner-decision-notify.js');
 
 const DATE = '2026-10-24';
+// BRO-7876: only the owner's Linear user can answer. Every fixture comment is the owner's unless it says otherwise.
+const OWNER = 'owner-user-id';
+process.env.LINEAR_OWNER_USER_ID = OWNER;
 const B6111 = [
   'PARKED: owner decision', '',
   'DECISION NEEDED: Retire the Mac dispatch fleet (cmux + headless jobs, \\~79 supervision files) in favour of cloud board workers?',
@@ -37,12 +40,12 @@ const B6110_OPEN = [
 ].join('\n');
 const B6110_DONE = 'ANSWERED 2026-10-24: owner chose Option A (retire Cyrus). Owner answered "A" on this card at 19:01 UTC.\n\nOption A (chosen) - Retire: x\nOption B (not chosen) - Keep: y';
 
-const c = (body, at) => ({ id: `c-${at}`, body, createdAt: `2026-10-24T${at}:00.000Z` });
+const c = (body, at, userId = OWNER) => ({ id: `c-${at}`, body, createdAt: `2026-10-24T${at}:00.000Z`, user: { id: userId, name: 'x' } });
 const issue = (description, comments, extra = {}) => ({
   identifier: 'BRO-X', title: 'DECISION NEEDED: a question', description, priority: 3,
   state: { type: 'backlog', name: 'Backlog' }, comments: { nodes: comments }, labels: { nodes: [] }, ...extra,
 });
-const plan = (i) => reply.planReply(i, { date: DATE, verifyCommand, unfitReason: (x) => headlessUnfitReason(x) });
+const plan = (i) => reply.planReply(i, { date: DATE, verifyCommand, unfitReason: (x) => headlessUnfitReason(x), ownerUserId: OWNER });
 
 test('letter replies are picks, only for options on the card', () => {
   const card = parseDecisionDescription(B6111);
@@ -63,18 +66,18 @@ test('yes picks the recommended option only when the card names one', () => {
 
 test('machine and session comments are never the owner reply', () => {
   const card = parseDecisionDescription(B6111);
-  for (const body of ['Working on it', 'Done.', 'Session paused: waiting for owner', 'ok', 'sounds good', 'Claimed by https://claude.ai/code/session_x at 2026-10-24T19:15:53Z', 'Owner answered: Option A (x), by replying "A" on 2026-10-24.',
+  for (const body of ['Working on it', 'Done.', 'Session paused: waiting for owner', 'ok', 'Claimed by https://claude.ai/code/session_x at 2026-10-24T19:15:53Z', 'Owner answered: Option A (x), by replying "A" on 2026-10-24.',
     'Dispatched abc to cmux', '[auto-fix-attempted:fail] nope', 'Outcome: did A', 'A https://x.test', 'A\nand more', 'Waiting on your approval: ' + 'x'.repeat(250), '']) {
     assert.equal(reply.parseReply(body, card).kind, 'ignore', body);
   }
-  assert.equal(reply.findReplyComment([c('Claimed by x', '10:00'), c('Dispatched y', '10:05')], card), null);
+  assert.equal(reply.findReplyComment([c('Claimed by x', '10:00'), c('Dispatched y', '10:05')], card, { ownerUserId: OWNER }), null);
 });
 
 test('only comments after the last settled marker count', () => {
   const comments = [c('A', '10:00'), c('Owner answered: Option A, by replying "A" on 2026-10-24.', '10:05'), c('B', '10:10')];
   const card = parseDecisionDescription(B6111);
-  assert.equal(reply.findReplyComment(comments, card).comment.body, 'B');
-  assert.equal(reply.findReplyComment(comments.slice(0, 2), card), null);
+  assert.equal(reply.findReplyComment(comments, card, { ownerUserId: OWNER }).comment.body, 'B');
+  assert.equal(reply.findReplyComment(comments.slice(0, 2), card, { ownerUserId: OWNER }), null);
 });
 
 test('BRO-6110 shape: an already answered card is not a candidate', () => {
@@ -206,7 +209,7 @@ test('a later long note does not hide the owner A', () => {
 });
 
 test('a reply older than a week is not acted on', () => {
-  const old = reply.planReply(issue(B6111, [{ id: 'o', body: 'A', createdAt: '2026-09-01T10:00:00.000Z' }]), { date: DATE, nowMs: Date.parse('2026-10-24T20:00:00Z'), verifyCommand, unfitReason: () => null });
+  const old = reply.planReply(issue(B6111, [{ id: 'o', body: 'A', createdAt: '2026-09-01T10:00:00.000Z', user: { id: OWNER } }]), { date: DATE, ownerUserId: OWNER, nowMs: Date.parse('2026-10-24T20:00:00Z'), verifyCommand, unfitReason: () => null });
   assert.deepEqual([old.action, old.why], ['skip', 'reply-too-old']);
 });
 
@@ -276,7 +279,7 @@ test('approval replies require the label, current request, open card and a clear
   ];
   for (const value of cases) assert.equal(plan(value).action, 'skip');
   assert.equal(reply.planReply(approvalIssue([c('yes', '10:05')]), {
-    date: '2026-11-01', nowMs: Date.parse('2026-11-01T20:00:00Z'),
+    date: '2026-11-01', ownerUserId: OWNER, nowMs: Date.parse('2026-11-01T20:00:00Z'),
   }).why, 'reply-too-old');
   // A labeled card with lettered options must still use the decision path.
   assert.equal(plan(approvalIssue([c('yes', '10:05')], { description: B6111 })).action, 'needs-session');
@@ -444,4 +447,150 @@ test('drain --issue touches only that card and wakes the worker once when it han
   assert.deepEqual(wakes, [{ reason: 'BRO-6120' }]);
   await main(['--issue', 'BRO-6120'], { linear, now: () => new Date('2026-10-24T20:00:00Z'), wake: async (x) => { wakes.push(x); } });
   assert.equal(wakes.length, 1, 'a dry run wakes nothing');
+});
+
+// BRO-7876 (owner decision: Strict). A yes in more words, read by decision-reply-strict.js.
+// Every judge below says approve, so a reply that still does not approve was stopped by the rules.
+const judgeSpy = (decision = 'approve') => {
+  const calls = [];
+  const fn = async (msg, opts) => { calls.push({ msg, opts }); return { decision, approved: decision === 'approve', mode: 'decide', verdict: {} }; };
+  return { fn, calls };
+};
+const judged = (i, judge, extra = {}) => reply.planReplyJudged(i, { date: DATE, verifyCommand, unfitReason: (x) => headlessUnfitReason(x), ownerUserId: OWNER, judge, ...extra });
+const APPROVED = ['dispatch', 'needs-session', 'owner-only', 'approve'];
+
+test('BRO-7876: false-approve replies from the review never approve, even with a judge that always says approve', async () => {
+  const bad = ['Yes, the deploy passed', 'Yes, but only for staging', 'Yes, $500 maximum', 'yes then later: no, stop',
+    'Yes, up to 3 shows', 'yes, just the header', 'Yes, merged', 'yes, for now', 'Yes, A or B', 'yes, both', 'yes?'];
+  const spy = judgeSpy('approve');
+  const card = parseDecisionDescription(B6111);
+  for (const body of bad) {
+    assert.notEqual(reply.parseReply(body, card).kind, 'pick', body);
+    const p = await judged(issue(B6110_OPEN, [c(body, '10:05')]), spy.fn);
+    assert.ok(!APPROVED.includes(p.action), `${body}: ${p.action}`);
+    const ap = await judged(approvalIssue([approvalRequest(), c(body, '10:05')]), spy.fn);
+    assert.notEqual(ap.action, 'approve', body);
+  }
+  assert.equal(spy.calls.length, 0, 'a hard stop is never sent to the judge');
+});
+
+test('BRO-7876: a later refusal voids an earlier yes (it is not skipped)', async () => {
+  const spy = judgeSpy('approve');
+  for (const later of ['no, stop', 'Actually, no, stop', 'wait', 'hold off for now please, changed my mind', 'Stop. Do not do this yet.']) {
+    const p = await judged(issue(B6110_OPEN, [c('yes', '10:01'), c(later, '10:05')]), spy.fn);
+    assert.ok(!APPROVED.includes(p.action), `decision ${later}: ${p.action}`);
+    const a = await judged(issue(B6110_OPEN, [c('A', '10:01'), c(later, '10:05')]), spy.fn);
+    assert.ok(!APPROVED.includes(a.action), `pick ${later}: ${a.action}`);
+    const ap = await judged(approvalIssue([approvalRequest(), c('yes', '10:01'), c(later, '10:05')]), spy.fn);
+    assert.notEqual(ap.action, 'approve', `approval ${later}`);
+  }
+  // Live-data shapes (2026-11-29 dry run): a long machine note with "no" in it, with no answer before it,
+  // is not a reply at all (no follow-up question), and does not void an owner pick before it either.
+  const note = 'UNCLEAR QUESTION (BRO-8199): abc this decision is not emailed to the owner yet: no "Option A: ..." and "Option B: ..." lines, each on its own line; no recommendation line, so it was held back. ' + 'The session that filed it should restate the question with lettered options. '.repeat(5);
+  assert.deepEqual([plan(issue(B6111, [c(note, '10:05')])).action], ['skip']);
+  assert.equal(plan(issue(B6110_OPEN, [c('A', '10:01'), c(note, '10:05')])).action, 'dispatch');
+  assert.ok(!APPROVED.includes(plan(issue(B6111, [c('no, stop', '10:05')])).action), 'a refusal alone never acts');
+});
+
+test('BRO-7876: a lowercase option letter is that option, never the recommendation', async () => {
+  const card = parseDecisionDescription(B6111); // recommends A
+  assert.deepEqual(reply.parseReply('Yes, b', card), { kind: 'pick', key: 'B', via: 'yes' });
+  assert.deepEqual(reply.parseReply('yes, option b', card), { kind: 'pick', key: 'B', via: 'yes' });
+  assert.equal(reply.parseReply('yes, c', card).kind, 'unclear', 'no option C');
+  // Judge-approved gray reply naming b in lower case picks B.
+  const p = await judged(issue(B6111, [c('sounds good, go with b', '10:05')]), judgeSpy('approve').fn);
+  assert.equal(p.key, 'B');
+  // A lone lower-case "a" could be the article: ask, do not guess.
+  const q = await judged(issue(B6111, [c('sounds good, a solid plan', '10:05')]), judgeSpy('approve').fn);
+  assert.equal(q.action, 'clarify');
+  // Naming an option by position or by name is not a yes to the recommendation (B6111 recommends A, B is "Keep Mac for now").
+  for (const body of ['sounds good, the second one', 'sounds good, keep the Mac for now', 'perfect, the other one']) {
+    const r = await judged(issue(B6111, [c(body, '10:05')]), judgeSpy('approve').fn);
+    assert.ok(!APPROVED.includes(r.action), `${body}: ${r.action} ${r.key}`);
+  }
+  assert.equal((await judged(issue(B6111, [c('sounds good, the cloud workers', '10:05')]), judgeSpy('approve').fn)).key, 'A');
+  // An approval card has no options: a yes that names one is not a plain yes.
+  assert.notEqual((await judged(approvalIssue([approvalRequest(), c('Yes, b', '10:05')]), judgeSpy('approve').fn)).action, 'approve');
+});
+
+test('BRO-7876: only the owner Linear user can answer; no owner id means nothing counts', async () => {
+  const other = await judged(issue(B6110_OPEN, [c('A', '10:05', 'someone-else')]), judgeSpy().fn);
+  assert.deepEqual([other.action, other.why], ['skip', 'no-reply']);
+  const noUser = await judged(issue(B6110_OPEN, [{ id: 'x', body: 'yes', createdAt: '2026-10-24T10:05:00.000Z' }]), judgeSpy().fn);
+  assert.equal(noUser.action, 'skip');
+  const noOwner = reply.planReply(approvalIssue([approvalRequest(), c('yes', '10:05')]), { date: DATE });
+  assert.deepEqual([noOwner.action, noOwner.why], ['skip', 'no-reply']);
+  // A non-owner refusal does not void the owner's yes; the owner's own newer refusal does.
+  assert.equal((await judged(issue(B6110_OPEN, [c('A', '10:01'), c('no, stop', '10:05', 'bot')]), judgeSpy().fn)).action, 'dispatch');
+  // Settled markers count from anyone.
+  assert.equal((await judged(issue(B6110_OPEN, [c('A', '10:01'), c('Owner answered: Option A, by replying "A" on 2026-10-24.', '10:03', 'bot')]), judgeSpy().fn)).action, 'skip');
+  // The drain refuses to run without an owner id.
+  const { main } = require('../../scripts/linear-decision-reply-drain.js');
+  const prev = process.env.LINEAR_OWNER_USER_ID;
+  delete process.env.LINEAR_OWNER_USER_ID;
+  try {
+    const card = approvalIssue([approvalRequest(), c('yes', '10:05')]);
+    const { linear, calls } = approvalClient({ [card.identifier]: card });
+    const r = await main(['--apply'], { linear, now: () => new Date('2026-10-24T20:00:00Z') });
+    assert.equal(r.mode, 'no-owner-id');
+    assert.equal(calls.length, 0);
+    // The API viewer id is the fallback (the key is the owner's).
+    linear.getViewerId = async () => OWNER;
+    assert.deepEqual((await main(['--apply'], { linear, now: () => new Date('2026-10-24T20:00:00Z') })).approve, [card.identifier]);
+  } finally {
+    process.env.LINEAR_OWNER_USER_ID = prev;
+    process.exitCode = 0;
+  }
+});
+
+test('BRO-7876: the old whole-message yes grammar is unchanged; strict hard-approve needs the allow-list', async () => {
+  const card = parseDecisionDescription(B6111);
+  const spy = judgeSpy('approve');
+  for (const body of ['Yes, ship it', 'yes please', 'Approved, thanks', 'Yes, option B']) {
+    const r = reply.parseReply(body, card);
+    assert.equal(r.kind, 'pick', body);
+  }
+  for (const body of ['Yes, ship it', 'approved, thanks']) {
+    assert.equal((await judged(approvalIssue([approvalRequest(), c(body, '10:05')]), spy.fn)).action, 'approve', body);
+  }
+  assert.equal(spy.calls.length, 0, 'hard-approve never calls the judge');
+  // Rules say yes but the words are not on the list: gray, the judge decides.
+  assert.deepEqual(reply.parseReply('yes, option A looks right', card), { kind: 'unclear', why: 'gray', gray: true });
+});
+
+test('BRO-7876: gray replies approve only through the judge, with the decision prompt; failures ask again', async () => {
+  const card = parseDecisionDescription(B6111);
+  assert.deepEqual(reply.parseReply('sounds good', card), { kind: 'unclear', why: 'gray', gray: true }, 'sync callers fail closed');
+  const spy = judgeSpy('approve');
+  const p = await judged(issue(B6110_OPEN, [c('sounds good', '10:05')]), spy.fn);
+  assert.deepEqual([p.action, p.key], ['dispatch', 'A']);
+  assert.equal(spy.calls[0].opts.variant, 'decision');
+  assert.equal((await judged(issue(B6110_OPEN, [c('sounds good', '10:05')]), judgeSpy('ask').fn)).action, 'clarify');
+  assert.equal((await judged(issue(B6110_OPEN, [c('sounds good', '10:05')]), async () => { throw new Error('down'); })).action, 'clarify');
+  assert.equal((await judged(issue(B6110_OPEN, [c('sounds good', '10:05')]), async () => ({ decision: 'approve' }))).action, 'clarify', 'approve without approved:true');
+  assert.deepEqual(await judged(approvalIssue([approvalRequest(), c('sounds good', '10:05')]), judgeSpy('ask').fn), { action: 'skip', why: 'unclear-approval-reply' });
+  assert.equal((await judged(approvalIssue([approvalRequest(), c('sounds good', '10:05')]), judgeSpy('approve').fn)).action, 'approve');
+  // The real judge under node --test refuses the network and answers ask.
+  const { mkdtempSync } = require('node:fs');
+  const { tmpdir } = require('node:os');
+  const prevLogDir = process.env.CLAUDE_LOG_DIR;
+  process.env.CLAUDE_LOG_DIR = mkdtempSync(`${tmpdir()}/bro-7876-`);
+  try {
+    assert.equal((await judged(issue(B6110_OPEN, [c('sounds good', '10:05')]), undefined, { cache: new Map() })).action, 'clarify');
+  } finally {
+    if (prevLogDir === undefined) delete process.env.CLAUDE_LOG_DIR; else process.env.CLAUDE_LOG_DIR = prevLogDir;
+  }
+  // Session notes that contain a ship word never reach the tiers.
+  for (const body of ['Ship verified.', 'Deploy both shards', 'Merged and deployed']) assert.equal(reply.parseReply(body, card).kind, 'ignore', body);
+});
+
+test('BRO-7876 drain: one judge call per comment per run; plan and re-read agree', async () => {
+  const { main } = require('../../scripts/linear-decision-reply-drain.js');
+  const card = approvalIssue([approvalRequest(), c('sounds good, thanks', '10:05')]);
+  const { linear, calls } = approvalClient({ [card.identifier]: card });
+  const spy = judgeSpy('approve');
+  const live = await main(['--apply'], { linear, judge: spy.fn, now: () => new Date('2026-10-24T20:00:00Z') });
+  assert.deepEqual(live.approve, [card.identifier]);
+  assert.equal(spy.calls.length, 1);
+  assert.deepEqual(calls.map((x) => x[0]), ['update', 'comment']);
 });

@@ -278,6 +278,13 @@ async function listIssues(teamId) {
 // team/number filter needed. Used by linear-next.js (task #1303) to seed a
 // dispatch; returns null when the identifier doesn't resolve, same "caller
 // checks for null" contract as this file's other read helpers.
+// BRO-7876: the Linear user the API key acts as. The owner's own comments are written as this user
+// (the key is the owner's), so the decision-reply drain counts only replies by this id.
+async function getViewerId() {
+  const data = await graphql('query { viewer { id } }', {});
+  return (data && data.viewer && data.viewer.id) || null;
+}
+
 async function getIssue(identifier) {
   const data = await graphql(linearDispatch.buildIssueQuery(), { id: identifier });
   return data.issue || null;
@@ -796,6 +803,7 @@ module.exports = {
   listAllIssueTitles,
   listIssues,
   getIssue,
+  getViewerId,
   listOpenIssues,
   listOpenIssuesWithDescriptions,
   listIssuesByProvenance,
