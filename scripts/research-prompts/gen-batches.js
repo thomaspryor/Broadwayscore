@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { isPreReopeningCommercialSeason } = require('../lib/research-prompt-seasons');
 const S = process.argv[2];
 if (!S) throw new Error('usage: gen-batches.js <work-dir>');
 const DATA = path.join(__dirname, '../../data');
@@ -37,7 +38,7 @@ const groups = [
   { id: 'p4b', group: 'first', kind: 'nonprofit', title: 'Nonprofit shows, 2025-26 and later', why: 'Which of the current nonprofit productions had commercial investors or switched to a commercial run.', pick: (r) => yr(r) >= 2025 },
   { id: 'p7', group: 'later', kind: 'commercial', title: '2022-23 season: budgets, costs and results', why: 'Shows from three seasons back whose budgets, weekly costs or final results we are missing.', pick: (r) => yr(r) === 2022 },
   { id: 'p8', group: 'later', kind: 'commercial', title: '2021-22 season: budgets, costs and results', why: 'The first season back after the shutdown.', pick: (r) => yr(r) === 2021 },
-  { id: 'p9', group: 'later', kind: 'commercial', title: '2017-18 to 2019-20: budgets and costs', why: 'The three seasons before the shutdown.', pick: (r) => yr(r) >= 2017 && yr(r) <= 2019 },
+  { id: 'p9', group: 'later', kind: 'commercial', title: '2017-18 to 2020-21: budgets and costs', why: 'The seasons leading up to the full reopening.', pick: (r) => isPreReopeningCommercialSeason(yr(r)) },
   { id: 'p10', group: 'later', kind: 'commercial', title: '2013-14 to 2016-17: budgets and costs', why: 'Shows from the seasons before 2017.', pick: (r) => yr(r) >= 2013 && yr(r) <= 2016 },
   { id: 'p10b', group: 'later', kind: 'commercial', title: '2012-13 and earlier: budgets and costs', why: 'The oldest shows in the tracker.', pick: (r) => yr(r) <= 2012 },
   { id: 'p11', group: 'later', kind: 'nonprofit', title: 'Nonprofit shows, 2021-22 and 2022-23', why: 'Which earlier nonprofit productions had commercial investors or switched to a commercial run.', pick: (r) => yr(r) === 2021 || yr(r) === 2022 },
