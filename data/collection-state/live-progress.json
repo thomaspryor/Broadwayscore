@@ -1,27 +1,21 @@
 {
-  "updatedAt": "2026-11-29T18:02:15.129Z",
-  "processed": 2,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-11-29T18:09:30.874Z",
+  "processed": 74,
+  "failed": 22,
+  "successRate": "77.1%",
   "tierBreakdown": {
-    "playwright": 2,
-    "amp": 0,
-    "browserbase": 5,
+    "playwright": 43,
+    "amp": 3,
+    "browserbase": 7,
     "directCookies": 2,
-    "scrapingdog": 3,
+    "scrapingdog": 6,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "brightdata": 12,
+    "archiveToday": 9,
+    "archive": 7
   },
-  "browserbaseSessions": 9,
+  "browserbaseSessions": 13,
   "recentActivity": [
-    {
-      "t": "2026-11-29T17:27:18.875Z",
-      "event": "bb-session",
-      "session": "3e13ed1b",
-      "url": "http://www.washingtonpost.com/entertainment/music/review-broadways-doctor-zhivag"
-    },
     {
       "t": "2026-11-29T17:27:19.009Z",
       "event": "bb-cookie-inject",
@@ -99,6 +93,40 @@
       "t": "2026-11-29T17:56:47.971Z",
       "event": "bb-cookie-inject",
       "domain": "newyorker.com"
+    },
+    {
+      "t": "2026-11-29T18:01:28.874Z",
+      "event": "bb-session",
+      "session": "a21ef527",
+      "url": "https://www.nytimes.com/2003/07/20/theater/theater-big-river-sings-and-signs-on-"
+    },
+    {
+      "t": "2026-11-29T18:01:29.086Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-11-29T18:03:08.952Z",
+      "event": "bb-session",
+      "session": "fc1142b1",
+      "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/big-river-974392/"
+    },
+    {
+      "t": "2026-11-29T18:03:22.267Z",
+      "event": "bb-session",
+      "session": "8cfdff02",
+      "url": "https://www.nytimes.com/1985/04/26/stage-with-huck-finn-on-the-big-river"
+    },
+    {
+      "t": "2026-11-29T18:03:22.459Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-11-29T18:05:19.276Z",
+      "event": "bb-session",
+      "session": "d6430d94",
+      "url": "https://deadline.com/review-fade-big-river-romeo-et-juliette-rusalka-1201907001"
     }
   ]
 }
