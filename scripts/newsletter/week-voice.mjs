@@ -328,17 +328,3 @@ export function composeWeOpener(stories, { typical } = {}) {
   return '';
 }
 
-// Grace-window catch-ups render as cards under the same heading as the
-// week's openings, so a lede that counts only in-week openings reads wrong
-// over a longer list (2026-11-23 WE draft: "four openings" above eleven
-// cards). One plain sentence, appended after the opening whatever wrote it
-// (template or AI writer). graceDays is the London grace window in
-// generate.mjs. Input: weOpeningStories() rows.
-export function weCatchUpNote(stories, { graceDays } = {}) {
-  const late = (stories || []).filter(x => x.isCatchUp).length;
-  // Catch-up cards are shows that opened within graceDays before weekStart
-  // and were not featured yet. Claim only that: no exact span (a Sunday send
-  // makes "the past two weeks" false) and no claim about review counts.
-  if (late < 2 || !(graceDays > 0)) return '';
-  return `Also below: ${word(late)} recent openings we had not covered yet.`;
-}

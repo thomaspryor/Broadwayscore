@@ -3,7 +3,7 @@
 // which show they name first. Imports the real functions (CLAUDE.md §15).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { composeWeekVoice, composeWeOpener, weCatchUpNote } from './week-voice.mjs';
+import { composeWeekVoice, composeWeOpener } from './week-voice.mjs';
 import { scoreCandidates } from './newsworthiness.mjs';
 import { createRequire } from 'node:module';
 const { compareOpeningStories, sortOpeningStoriesByNewsworthiness } = createRequire(import.meta.url)('../lib/opening-story-order.js');
@@ -183,13 +183,4 @@ test('WE opener counts only in-week openings and frames size only when unusual (
   assert.equal(composeWeOpener(Array.from({ length: 14 }, () => st(70)), { typical: 9 }), 'An unusually busy week in London, with 14 openings.');
   assert.equal(composeWeOpener(four), '', 'no baseline, no framing');
   assert.ok(!/big week/i.test(composeWeOpener(Array.from({ length: 14 }, () => st(80)), { typical: 9 })));
-});
-
-test('WE catch-up note explains grace-window cards (2026-11-23: four openings over eleven cards)', () => {
-  const st = (avg, isCatchUp = false) => ({ agg: { avg }, isCatchUp });
-  const rows = [st(62), st(79), st(69), st(69), ...Array.from({ length: 7 }, () => st(80, true))];
-  assert.equal(composeWeOpener(rows, { typical: 9 }), 'A quieter week in London, with four openings.', 'opener still counts in-week only');
-  assert.equal(weCatchUpNote(rows, { graceDays: 14 }), 'Also below: seven recent openings we had not covered yet.');
-  assert.equal(weCatchUpNote([st(70), st(70, true)], { graceDays: 14 }), '', 'one catch-up needs no note');
-  assert.equal(weCatchUpNote(rows), '', 'no window, no claim');
 });

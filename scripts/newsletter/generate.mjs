@@ -2998,7 +2998,7 @@ const newsworthyCandidates = scoreCandidates(newsworthyInputs);
 // same order bwO/obO render their cards in). Every other week (a closing or
 // mover leads, a quiet Broadway week, the West End edition) keeps the
 // newsworthiness subject/lede below. NEWSLETTER_VOICE=legacy turns it off.
-const { composeWeekVoice, composeWeOpener, weCatchUpNote } = await import('./week-voice.mjs');
+const { composeWeekVoice, composeWeOpener } = await import('./week-voice.mjs');
 const _NYC_OPENING_KINDS = new Set(['bw-opening', 'bw-reopening', 'ob-opening', 'ob-reopening']);
 // The voice says "this week", so it only names and counts shows whose opening
 // night fell in the week: the OB section's 14-day grace catch-ups stay out,
@@ -3289,13 +3289,6 @@ if (_ai) {
   ledeBullets = ledeBullets.filter(b => !(b.showRef && _named.has(b.showRef.id)));
 }
 
-// WE edition: say what the grace-window catch-up cards are, after the
-// opening whatever wrote it (week-voice.mjs weCatchUpNote). Skipped when the
-// owner wrote the lede.
-if (IS_WE && !process.env.LEDE_OVERRIDE && ledeText && !_dropSet.has('london-openings') && lon) {
-  const _catchUp = weCatchUpNote(weOpeningStories(), { graceDays: LONDON_GRACE_DAYS });
-  if (_catchUp && !ledeText.includes(_catchUp)) ledeText = `${ledeText} ${_catchUp}`;
-}
 
 // Editorial note for an owner-approved returning show (BRO-7547): one plain
 // sentence after the opening, whatever wrote the opening (template, week
