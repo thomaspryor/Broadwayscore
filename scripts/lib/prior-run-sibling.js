@@ -547,7 +547,11 @@ function collectSameTitleProductionFiles(show, shows, deps) {
   const linked = new Set(findPriorRunSiblings(show, shows).map(s => s.sibling.id));
   for (const other of shows) {
     if (!other || other.id === show.id || linked.has(other.id) || !base || baseTitle(other) !== base) continue;
-    if (showMarketPool(other) !== showMarketPool(show)) continue;
+    // BRO-6716: another market only holds its OWN run's reviews here (dated inside that run),
+    // never as this run's return. An earlier one: the RSC As You Like It (Stratford) reviews a
+    // Carlsbad listing cited, all dated before Carlsbad opened. A concurrent one: Triumph at
+    // the Almeida, whose Standard/WhatsOnStage reviews the Public Theater run's roundup cited.
+    const otherMarket = showMarketPool(other) !== showMarketPool(show);
     const otherStart = runStartMs(other);
     if (!Number.isFinite(otherStart)) continue;
     // BRO-6716: also a LATER same-title production that started after this one closed
@@ -557,16 +561,18 @@ function collectSameTitleProductionFiles(show, shows, deps) {
     // UK regional sharing the title is not this run's return.
     const thisEnd = toDateMs(show.closingDate);
     const relinks = Array.isArray(other.priorRuns) && other.priorRuns.some(r => r && r.id === show.id);
-    const later = otherStart > start && Number.isFinite(thisEnd) && thisEnd >= start && otherStart > thisEnd
+    const later = !otherMarket && otherStart > start && Number.isFinite(thisEnd) && thisEnd >= start && otherStart > thisEnd
       && (other.category === show.category || relinks);
-    if (otherStart >= start && !later) continue;
     const otherEnd = toDateMs(other.closingDate);
+    // Concurrent other-market run: needs its own closing date so "inside that run" is bounded.
+    const concurrent = otherMarket && otherStart >= start && Number.isFinite(otherEnd);
+    if (otherStart >= start && !later && !concurrent) continue;
     for (const d of deps.loadFiles(other.id) || []) {
       const ms = toDateMs(d && d.publishDate);
-      if (!Number.isFinite(ms) || ms < otherStart || (!later && ms >= start)) continue;
+      if (!Number.isFinite(ms) || ms < otherStart || (!later && !concurrent && ms >= start)) continue;
       if (Number.isFinite(otherEnd) && ms > otherEnd) continue;
       if (!deps.isCovered(d, other)) continue;
-      out.push({ ...d, _housedOnShowId: other.id, ...(later ? { _laterRun: true } : {}) });
+      out.push({ ...d, _housedOnShowId: other.id, ...(later ? { _laterRun: true } : {}), ...(otherMarket ? { _otherMarket: true } : {}) });
     }
   }
   return out;

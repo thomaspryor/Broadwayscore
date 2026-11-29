@@ -396,9 +396,8 @@ test('collectSameTitleProductionFiles: earlier same-title production holds its o
   assert.equal(got[0]._housedOnShowId, SOUTHWARK.id);
 });
 
-test('collectSameTitleProductionFiles: never for the earlier show, another market, another title, or no dates', () => {
+test('collectSameTitleProductionFiles: never for the earlier show, another title, or no dates', () => {
   assert.deepEqual(collectSameTitleProductionFiles(SOUTHWARK, [SOUTHWARK, KINGSTON], sameTitleDeps), []);
-  assert.deepEqual(collectSameTitleProductionFiles({ ...KINGSTON, category: 'off-broadway' }, [SOUTHWARK, KINGSTON], sameTitleDeps), []);
   assert.deepEqual(collectSameTitleProductionFiles({ ...KINGSTON, title: 'Wuthering Heights' }, [SOUTHWARK, KINGSTON], sameTitleDeps), []);
   assert.deepEqual(collectSameTitleProductionFiles({ ...KINGSTON, previewsStartDate: undefined, openingDate: undefined }, [SOUTHWARK, KINGSTON], sameTitleDeps), []);
   assert.deepEqual(collectSameTitleProductionFiles(KINGSTON, undefined, sameTitleDeps), []);
@@ -509,10 +508,13 @@ test('collectSameTitleProductionFiles: UK regional earlier run (Leeds Fences) ho
   const deps = { loadFiles: id => files[id] || [], isCovered: () => true };
   assert.equal(showMarketPool(LEEDS), 'london');
   assert.deepEqual(collectSameTitleProductionFiles(LYRIC, [LEEDS, LYRIC], deps).map(d => d._housedOnShowId), [LEEDS.id]);
-  // A US regional of the same title stays out of the London pool.
+  // A US regional of the same title stays out of the London pool, so it is never this run's
+  // same-market sibling; its files dated before the Lyric run still count as another market's
+  // own run (BRO-6716 cross-market rule), tagged _otherMarket so the row reads that way.
   const CHICAGO = { ...LEEDS, id: 'fences-regional-2026', venue: 'Theater Wit, Chicago, IL' };
   assert.equal(showMarketPool(CHICAGO), 'nyc');
-  assert.deepEqual(collectSameTitleProductionFiles(LYRIC, [CHICAGO, LYRIC], { ...deps, loadFiles: () => files[LEEDS.id] }), []);
+  assert.equal(collectSameTitleProductionFiles(LYRIC, [LEEDS, LYRIC], deps)[0]._otherMarket, undefined);
+  assert.equal(collectSameTitleProductionFiles(LYRIC, [CHICAGO, LYRIC], { ...deps, loadFiles: () => files[LEEDS.id] })[0]._otherMarket, true);
 });
 
 // BRO-5489: Othello (Bedlam)'s Nov 2026 encore never linked to its May 2026 entry because
@@ -558,4 +560,45 @@ test('an explicit id link never widens its window (multi-run entry guard, BRO-54
     priorRuns: [{ id: 'multi-2019', openingDate: '2023-06-01', closingDate: '2023-12-31', venue: 'V' }] };
   const [link] = findPriorRunSiblings(newer, [multi, newer]);
   assert.equal(link.window.openingDate, '2023-06-01');
+});
+
+// BRO-6716: another market's same-title production holds only its own run's reviews.
+test('collectSameTitleProductionFiles: an earlier run in another market holds its reviews dated before this run (RSC As You Like It vs Carlsbad)', () => {
+  const NY = { ...KINGSTON, id: 'jane-eyre-off-broadway-2026', category: 'off-broadway', venue: 'The Public Theater' };
+  const got = collectSameTitleProductionFiles(NY, [SOUTHWARK, NY], sameTitleDeps);
+  assert.deepEqual(got.map(d => d._file), ['aysp.json']);
+  assert.equal(got[0]._otherMarket, true);
+  assert.equal(got[0]._laterRun, undefined);
+  const RSC = { id: 'all-male-as-you-like-it-regional-2026', title: 'As You Like It', category: 'regional',
+    venue: 'Royal Shakespeare Theatre, Stratford-upon-Avon', previewsStartDate: '2026-09-26', openingDate: '2026-10-06', closingDate: '2026-11-07' };
+  const CARLSBAD = { id: 'as-you-like-it-regional-2026', title: 'As You Like It', category: 'regional',
+    venue: 'New Village Arts, Carlsbad, CA', openingDate: '2026-10-24', closingDate: '2026-11-29' };
+  const deps = { loadFiles: id => id === RSC.id ? [
+    { _file: 'guardian.json', url: 'https://www.theguardian.com/stage/2026/oct/07/as-you-like-it-review-rsc', publishDate: '2026-10-07' },
+    { _file: 'late.json', url: 'https://x.uk/late', publishDate: '2026-10-30' },
+  ] : [], isCovered: () => true };
+  assert.deepEqual(collectSameTitleProductionFiles(CARLSBAD, [RSC, CARLSBAD], deps).map(d => d._file), ['guardian.json']);
+});
+
+test('collectSameTitleProductionFiles: a concurrent run in another market holds reviews dated inside its own run (Triumph, Almeida vs Public)', () => {
+  const PUBLIC = { id: 'triumph-off-broadway-2026', title: 'Triumph', category: 'off-broadway', venue: 'The Public Theater',
+    previewsStartDate: '2026-10-08', openingDate: '2026-10-08', closingDate: '2026-10-18' };
+  const ALMEIDA = { id: 'triumph-off-west-end-2026', title: 'Triumph', category: 'off-west-end', venue: 'Almeida Theatre',
+    previewsStartDate: '2026-10-16', openingDate: '2026-10-18', closingDate: '2026-10-23' };
+  const files = { [ALMEIDA.id]: [
+    { _file: 'standard.json', url: 'https://www.standard.co.uk/culture/theatre/triumph-review-b1301404.html', publishDate: '2026-10-19' },
+    { _file: 'before.json', url: 'https://x.uk/before', publishDate: '2026-10-10' },
+    { _file: 'after.json', url: 'https://x.uk/after', publishDate: '2026-11-02' },
+    { _file: 'flagged.json', url: 'https://x.uk/flagged', publishDate: '2026-10-19', wrongShow: true },
+  ] };
+  const deps = { loadFiles: id => files[id] || [], isCovered: d => !d.wrongShow };
+  const got = collectSameTitleProductionFiles(PUBLIC, [PUBLIC, ALMEIDA], deps);
+  assert.deepEqual(got.map(d => d._file), ['standard.json']);
+  assert.equal(got[0]._otherMarket, true);
+  // Same market and concurrent: never (two US regional Christmas Carols can overlap and get confused).
+  const SAME = { ...ALMEIDA, id: 'triumph-two-off-broadway-2026', category: 'off-broadway', venue: 'HERE Arts Center' };
+  files[SAME.id] = files[ALMEIDA.id];
+  assert.deepEqual(collectSameTitleProductionFiles(PUBLIC, [PUBLIC, SAME], deps), []);
+  // An open-ended concurrent run (no closing date) is unbounded: never.
+  assert.deepEqual(collectSameTitleProductionFiles(PUBLIC, [PUBLIC, { ...ALMEIDA, closingDate: undefined }], deps), []);
 });
