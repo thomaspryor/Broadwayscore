@@ -603,6 +603,20 @@
     "queuedAt": "2026-11-28T22:54:34.000Z"
   },
   {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-11-29.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-11-29T00:41:29.853Z"
+  },
+  {
     "conditionKey": "land-preexisting:scripts/lib/outlet-listing-per-show-serp.test.mjs::per-show query carries the quoted title; targets #68c1f4fd4d",
     "title": "Test red on main: per-show query carries the quoted title; targets are newest-opening first and capped [testCodeFailure]",
     "description": "scripts/lib/outlet-listing-per-show-serp.test.mjs::per-show query carries the quoted title; targets are newest-opening first and capped [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/codex-bro-6751. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46205550701",
