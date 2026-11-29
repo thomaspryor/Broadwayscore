@@ -1,19 +1,37 @@
 {
-  "updatedAt": "2026-11-29T19:20:34.037Z",
-  "processed": 16,
-  "failed": 1,
-  "successRate": "94.1%",
+  "updatedAt": "2026-11-29T19:24:46.620Z",
+  "processed": 89,
+  "failed": 61,
+  "successRate": "59.3%",
   "tierBreakdown": {
-    "playwright": 12,
+    "playwright": 52,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 2,
+    "scrapingdog": 18,
     "scrapingbee": 0,
-    "brightdata": 1,
-    "archiveToday": 0,
-    "archive": 1
+    "brightdata": 4,
+    "archiveToday": 3,
+    "archive": 27
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 2,
+  "recentActivity": [
+    {
+      "t": "2026-11-29T19:07:45.184Z",
+      "event": "bb-session",
+      "session": "decb8ce5",
+      "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2026-11-29T19:11:33.768Z",
+      "event": "bb-session",
+      "session": "c3d12335",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-11-29T19:11:34.366Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }
