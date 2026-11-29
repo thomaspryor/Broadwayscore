@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T18:04:25.550Z",
+  "generatedAt": "2026-11-29T18:24:45.257Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -184,12 +184,12 @@
   "feedsChecked": 87,
   "feedsFailed": [
     {
-      "outletId": "front-row-center",
-      "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
     },
     {
-      "outletId": "theater-pizzazz",
-      "error": "Timeout fetching https://theaterpizzazz.com/feed/"
+      "outletId": "front-row-center",
+      "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
     {
       "outletId": "cote-notices",
@@ -206,22 +206,10 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "fringereview",
-      "error": "Timeout fetching https://fringereview.co.uk/feed/"
-    },
-    {
-      "outletId": "lighting-and-sound-america",
-      "error": "Timeout fetching https://lightingandsoundamerica.com/news/rss.asp"
-    },
-    {
-      "outletId": "chicagotribune",
-      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 909,
-  "matchedGaps": 10,
+  "itemsScanned": 937,
+  "matchedGaps": 11,
   "possibleGaps": 16,
   "gaps": [
     {
@@ -295,6 +283,15 @@
       "url": "https://t2conline.com/its-a-wonderful-life-a-little-christmas-magic-on-broadway/",
       "headline": "It’s a Wonderful Life: A Little Christmas Magic on Broadway",
       "publishDate": "2026-11-24"
+    },
+    {
+      "showId": "its-a-wonderful-life-off-west-end-2026",
+      "title": "It’s a Wonderful Life",
+      "level": "matched",
+      "outletId": "theater-pizzazz",
+      "url": "https://theaterpizzazz.com/its-a-wonderful-life-a-live-radio-play/",
+      "headline": "&#8216;It’s a Wonderful Life&#8217; &#8211; A Live Radio Play",
+      "publishDate": "2026-11-22"
     },
     {
       "showId": "its-a-wonderful-life-off-west-end-2026",
