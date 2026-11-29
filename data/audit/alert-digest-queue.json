@@ -763,7 +763,7 @@
   {
     "conditionKey": "land-preexisting:tests/unit/opening-night-lane-sources.test.mjs::last 10 Broadway openings (when data/reviews.json is#4468752443",
     "title": "Test red on main: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a ",
-    "description": "tests/unit/opening-night-lane-sources.test.mjs::last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a gap (BRO-7199) [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/codex-bro-7925. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46214108208",
+    "description": "tests/unit/opening-night-lane-sources.test.mjs::last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a gap (BRO-7199) [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-8468-fanout-guards. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46214258788",
     "severity": "warning",
     "url": null,
     "decision": false,
@@ -782,9 +782,9 @@
       },
       {
         "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46214108208"
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46214258788"
       }
     ],
-    "queuedAt": "2026-11-29T02:27:42.999Z"
+    "queuedAt": "2026-11-29T02:30:35.252Z"
   }
 ]
