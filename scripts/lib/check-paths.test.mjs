@@ -133,3 +133,26 @@ test('BRO-6751: a corrected VERIFY supersedes the phantom in the nightly selecto
     assert.equal(target.skip, null);
   }
 });
+
+test('BRO-7167: named-show --check-gaps arms; selector words, extra flags and chaining stay refused', () => {
+  const { isSafeCheckCommand } = require('./check-paths.js');
+  const command = 'node scripts/slow-market-grade.js --show=wanted-2022,a-few-good-men-2026 --check-gaps';
+  assert.equal(isSafeCheckCommand(command), true);
+  assert.equal(isSafeCheckCommand('node scripts/slow-market-grade.js --show=wanted-2022 --check-gaps'), true);
+  for (const refused of [
+    'node scripts/slow-market-grade.js --show=all --check-gaps',
+    'node scripts/slow-market-grade.js --show=wanted-2022,none --check-gaps',
+    'node scripts/slow-market-grade.js --show= --check-gaps',
+    'node scripts/slow-market-grade.js --show=wanted-2022, --check-gaps',
+    'node scripts/slow-market-grade.js --show=Wanted_2022 --check-gaps',
+    'node scripts/slow-market-grade.js --check-gaps --show=wanted-2022',
+    'node scripts/slow-market-grade.js --show=wanted-2022 --check-gaps --json',
+    'node scripts/slow-market-grade.js --show=wanted-2022 --check',
+    'node scripts/slow-market-grade.js --show=wanted-2022 --opened-from=2026-01-01 --opened-to=2026-02-01 --check-gaps',
+    `${command} && echo passed`,
+    `${command}; echo passed`,
+  ]) assert.equal(isSafeCheckCommand(refused), false, refused);
+  // The shared id grammar still holds for verify-data-backfill.
+  assert.equal(isSafeCheckCommand('node scripts/lib/verify-data-backfill.js --show=a-b,c-d --images'), true);
+  assert.equal(isSafeCheckCommand('node scripts/lib/verify-data-backfill.js --show=a-b,every'), false);
+});
