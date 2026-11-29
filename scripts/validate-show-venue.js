@@ -201,7 +201,9 @@ function loadPreviousResultById() {
 // them at corpus scale — a --all sweep still has to query SERP for shows the
 // PROVISIONAL sweep already excluded because a same-titled Broadway transfer
 // or the wrong market's page reliably wins scorePlaybillUrl otherwise.
+const { isReviewedVenueAuditExemption } = require('./lib/venue-audit-exemptions');
 function isExemptFromPlaybillCheck(show) {
+  if (isReviewedVenueAuditExemption(show)) return true;
   const src = show.discoverySource || '';
   // Roundup-promoted REGIONAL shows are exempt: "the roundup IS the validation"
   // (user rule 2026-07-08, CLAUDE.md §3). Playbill validation false-positives on
