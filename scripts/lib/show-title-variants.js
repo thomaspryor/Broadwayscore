@@ -294,20 +294,22 @@ function textMentionsShortTitle(text, title, minHits = 2, opts = {}) {
 function numericTitleHits(text, title) {
   const t = String(title || '').trim().replace(/[.!?]+$/, '');
   if (!text || typeof text !== 'string' || !/^\d{1,3}$/.test(t)) return { quoted: 0, musical: 0 };
-  const quoted = new RegExp(`(?<![0-9'’])[“"‘']${t}(?![0-9])[,.:;!?]?[”"’']`, 'g');
+  // A count noun after the number ("‘44’ years old", "13 times") is never the title.
+  const COUNT_NOUN = '(?:times?|years?|months?|weeks?|days?|hours?|minutes?|songs?|numbers?|performances?|previews?|actors?|kids|teens?|people|shows?|seasons?|nominations?|awards?|tonys?|million|billion|percent|-)';
+  const quoted = new RegExp(`(?<![0-9'’])[“"‘']${t}(?![0-9])[,.:;!?]?[”"’'](?!\\s*${COUNT_NOUN})`, 'gi');
   // Capitalised "Musical" only: "13 the musical director" is not the title.
   // One optional whitespace run per side of the dash (two adjacent \s* went quadratic, review).
   const musical = new RegExp(`(?<![A-Za-z0-9$£€.,/:#])${t}\\s*(?:[:–—-]\\s*)?(?:The|THE|the) (?:Musical|MUSICAL)\\b`, 'g');
-  // "a musical, 44 , which" / "Obama Musical 44 Is ..." (BRO-8100, TheaterMania): the
-  // title right after the word "musical" (italics stripped). Positive follow-set only:
-  // punctuation, a capitalised headline word, or a verb ("44 is", "13 opened"). A count
-  // or lowercase continuation ("13 times", "13 million", "13 or 14", "13 at the") is not.
-  const COUNT_NOUN = '(?:times?|years?|months?|weeks?|days?|hours?|minutes?|songs?|numbers?|performances?|previews?|actors?|kids|teens?|people|shows?|seasons?|nominations?|awards?|tonys?|million|billion|percent)';
-  const FOLLOW = `(?:\\s*[,.;:!?\u201d"\u2019]|\\s+(?!${COUNT_NOUN.replace(/(^\(\?:|\|)([a-z])/g, (m, sep, c) => `${sep}[${c.toUpperCase()}${c}]`)}\\b)[A-Z][a-z]|\\s+(?:is|was|has|had|which|that|opens?|opened|returns?|closes?|closed|runs?|ran|arrives?|lands?)\\b|\\s*$)`;
-  const after = new RegExp(`\\b(?:[Mm]usical|MUSICAL),?\\s+${t}(?![0-9.,]?[0-9])(?!,\\s?[0-9]{3})(?=${FOLLOW})`, 'g');
+  // The title right after the word "musical" (BRO-8100, TheaterMania), two narrow forms only
+  // (review: a loose follow-set let "the musical 13, which ran" and "Musical 44 Hours" in):
+  //  - italics stripped: "a musical, 44 , which" (a space BEFORE the punctuation is the
+  //    trace of a removed <em>; prose writes "13, which");
+  //  - a title-case headline: "Obama Musical 44 Is Big", "Musical 44 Review".
+  const stripped = new RegExp(`\\b[Mm]usical,?\\s+${t} [,.;:!?](?![0-9])`, 'g');
+  const headline = new RegExp(`\\bMusical ${t} (?:Is|Was|Has|Review|Reviewed|Opens|Returns|Arrives|Lands|Takes|Gets|Makes|Brings|Delivers|Misses|Falls)\\b`, 'g');
   return {
     quoted: (text.match(quoted) || []).length,
-    musical: (text.match(musical) || []).length + (text.match(after) || []).length,
+    musical: (text.match(musical) || []).length + (text.match(stripped) || []).length + (text.match(headline) || []).length,
   };
 }
 
@@ -364,8 +366,11 @@ function textMentionsShowTitle(text, title, opts = {}) {
  */
 function collectorTextNamesShow(text, showId, title) {
   const textLower = String(text || '').toLowerCase();
+  // Market words in the id ("44-off-broadway-2025") name no show: "broadway" is in
+  // every theatre article (Codex review, BRO-8100).
+  const MARKET = new Set(['broadway', 'west', 'london', 'york', 'regional', 'tour', 'revival']);
   const showWords = String(showId || '').replace(/-\d{4}$/, '').replace(/-/g, ' ').toLowerCase();
-  if (showWords.split(' ').some((w) => w.length > 3 && textLower.includes(w))) return true;
+  if (showWords.split(' ').some((w) => w.length > 3 && !MARKET.has(w) && textLower.includes(w))) return true;
   let t = title;
   if (!t) { try { t = require('./known-show-titles').showTitleForId(showId); } catch (_) { t = ''; } }
   return !!(t && textMentionsShowTitle(text, t));

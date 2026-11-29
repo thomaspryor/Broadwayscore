@@ -290,7 +290,7 @@ test('numeric title: "musical, N" form, collectors and meta-evidence accept it',
   const { evidenceNamesShow } = require('./page-meta-evidence.js');
   assert.equal(textMentionsNumericTitle('Bauman missed him enough to write a musical, 44 , which is now running', '44'), '44');
   assert.equal(textMentionsNumericTitle('Review: Obama Musical 44 Is Big on Nostalgia', '44'), '44');
-  for (const bad of ['saw the musical 13 times', 'a musical 44 minutes long', 'a musical 44-minute', 'the musical 440 seats', 'the musical 44, 000 fans', 'musical 13s', 'a musical 13 years ago', 'the musical 13 at the Jacobs', 'a musical 13 million', 'Broadway musical 13 or 14 of', 'musical 13 (2008)', 'Review: musical 13 Tonys']) {
+  for (const bad of ['saw the musical 13 times', 'a musical 44 minutes long', 'a musical 44-minute', 'the musical 440 seats', 'the musical 44, 000 fans', 'musical 13s', 'a musical 13 years ago', 'the musical 13 at the Jacobs', 'a musical 13 million', 'Broadway musical 13 or 14 of', 'musical 13 (2008)', 'Review: musical 13 Tonys', 'the musical 13, which ran for weeks', 'music musical 44 Presidents are shown', 'Great musical 44 Wins', 'a musical 44 Hours long']) {
     assert.equal(textMentionsNumericTitle(bad, bad.includes('13') ? '13' : '44'), null, bad);
   }
   const body = 'Jason Robert Brown wrote “13,” and “13” is a sweet show about teens in Indiana.';
@@ -307,4 +307,6 @@ test('numeric title: "musical, N" form, collectors and meta-evidence accept it',
   assert.equal(evidenceNamesShow(show44, 'Review: Obama Musical 44 Is Big on Nostalgia', '', ''), true, 'meta musical N');
   assert.equal(evidenceNamesShow(show44, '‘44’ review: Obama, satirized', '', ''), true, 'meta quoted');
   assert.equal(evidenceNamesShow(show44, '44 shows to see this winter', '', ''), false, 'meta bare');
+  assert.equal(evidenceNamesShow(show44, 'Hamlet review: a ‘44’ years old prince', '', ''), false, 'meta quoted age');
+  assert.equal(collectorTextNamesShow('A new play opened on Broadway this week.', '44-off-broadway-2025', '44'), false, 'collector market word');
 });
