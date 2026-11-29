@@ -1,34 +1,13 @@
 {
-  "generatedAt": "2026-11-29T20:02:56.051Z",
+  "generatedAt": "2026-11-29T21:31:38.418Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 391,
-  "clean": 390,
-  "defective": 1,
-  "byType": {
-    "missing-from-prod": 1
-  },
-  "shows": [
-    {
-      "showId": "frozen-regional-2026",
-      "title": "Frozen",
-      "openingDate": "2026-11-27",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: theater-mirror"
-        }
-      ],
-      "missingFromProd": [
-        "theater-mirror"
-      ],
-      "localCount": 2,
-      "deployedCount": 1,
-      "firstDefectAt": "2026-11-29T20:02:53.343Z"
-    }
-  ],
+  "clean": 391,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
