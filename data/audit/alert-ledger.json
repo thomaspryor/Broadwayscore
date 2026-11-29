@@ -50806,13 +50806,13 @@
       "title": "Test red on main: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a ",
       "firstSeen": "2026-11-25T05:33:43.517Z",
       "incidentOpenedAt": "2026-11-25T05:33:43.517Z",
-      "lastSeen": "2026-11-29T18:00:06.343Z",
+      "lastSeen": "2026-11-29T18:04:42.897Z",
       "lastNotifiedAt": "2026-11-29T02:30:35.251Z",
       "lastSurfacedAt": "2026-11-29T02:30:35.251Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 34
+      "silentRefires": 35
     },
     "land:land/bro-8289-retro": {
       "status": "open",
@@ -51282,13 +51282,13 @@
       "title": "Test red on main: real data loads and gives the expected answers for the four JS outlets [testCodeFailure]",
       "firstSeen": "2026-11-25T21:15:32.320Z",
       "incidentOpenedAt": "2026-11-25T21:15:32.320Z",
-      "lastSeen": "2026-11-29T18:00:06.218Z",
+      "lastSeen": "2026-11-29T18:04:42.927Z",
       "lastNotifiedAt": "2026-11-28T22:54:33.999Z",
       "lastSurfacedAt": "2026-11-28T22:54:33.999Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 43
+      "silentRefires": 44
     },
     "live-data-test:tests/unit/site-search-market-history-live.test.mjs::real data loads and gives the expected answers for the four JS outlets": {
       "status": "open",
@@ -51731,13 +51731,13 @@
       "title": "Test red on main: real shows.json: zero un-reviewed hits [testCodeFailure]",
       "firstSeen": "2026-11-27T12:14:42.889Z",
       "incidentOpenedAt": "2026-11-27T12:14:42.889Z",
-      "lastSeen": "2026-11-29T18:00:06.295Z",
+      "lastSeen": "2026-11-29T18:04:42.864Z",
       "lastNotifiedAt": "2026-11-29T12:35:52.808Z",
       "lastSurfacedAt": "2026-11-29T12:35:52.808Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 12
+      "silentRefires": 13
     },
     "land-preexisting:tests/unit/id-year-drift.test.mjs::ingestion-year stamp (BRO-2829)": {
       "status": "open",
@@ -51745,13 +51745,13 @@
       "title": "Test red on main: ingestion-year stamp (BRO-2829)",
       "firstSeen": "2026-11-27T12:14:42.921Z",
       "incidentOpenedAt": "2026-11-27T12:14:42.921Z",
-      "lastSeen": "2026-11-29T18:00:06.317Z",
+      "lastSeen": "2026-11-29T18:04:42.882Z",
       "lastNotifiedAt": "2026-11-29T12:35:52.834Z",
       "lastSurfacedAt": "2026-11-29T12:35:52.834Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 12
+      "silentRefires": 13
     },
     "broadcast:never-sent:a-christmas-carol-west-end-2026": {
       "status": "open",
@@ -52280,12 +52280,13 @@
       "title": "Test red on main: West End 2026-11-09 features Pride under its plain title with a \"moved\" editorial note [testCodeFailure]",
       "firstSeen": "2026-11-28T17:23:41.458Z",
       "incidentOpenedAt": "2026-11-28T17:23:41.458Z",
-      "lastSeen": "2026-11-29T18:00:06.247Z",
+      "lastSeen": "2026-11-29T18:04:42.912Z",
       "lastNotifiedAt": "2026-11-29T18:00:06.247Z",
       "lastSurfacedAt": "2026-11-29T18:00:06.247Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "dependabot-pr:1207": {
       "status": "open",
@@ -52428,13 +52429,13 @@
       "title": "Test red on main: hub shows with a closingDate carry a closingDateSource [testCodeFailure]",
       "firstSeen": "2026-11-28T21:35:40.451Z",
       "incidentOpenedAt": "2026-11-28T21:35:40.451Z",
-      "lastSeen": "2026-11-29T18:00:06.274Z",
+      "lastSeen": "2026-11-29T18:04:42.843Z",
       "lastNotifiedAt": "2026-11-28T21:35:40.451Z",
       "lastSurfacedAt": "2026-11-28T21:35:40.451Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 47
+      "silentRefires": 48
     },
     "land:land/bro-8462-void-not-reject": {
       "status": "resolved",
