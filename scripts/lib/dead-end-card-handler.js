@@ -1,0 +1,243 @@
+'use strict';
+/**
+ * dead-end-card-handler.js (BRO-8498). Two board states had no automated next step:
+ *
+ *  1. A card the cloud picker skips as 'paused-repeatedly' (cloud-worker-pick MAX_PAUSES): three
+ *     worker pauses with nobody answering keeps it out of every pick, forever. Measured live
+ *     2026-11-29: 51 cards, 38 Paused 15-40 days. This gives each ONE of two outcomes:
+ *       - park with a reason, when the last pause report names a blocker no worker can lift (a
+ *         written decision, the Mac or a credential the cloud lacks, paid spend). The reason is a
+ *         PARKED: line, so the board files the card under its parked-* row (owner-hold-sweep takes
+ *         the decision ones) instead of a silent "Paused";
+ *       - re-scope, once: a comment (not a machine comment, so the picker reads it as an answer and
+ *         the card re-enters the pick after the usual cooldown) telling the next worker to take the
+ *         smallest finishable slice and split the rest into cards. A second paused-repeatedly after
+ *         that comment parks the card ('no-progress'), so there is no loop.
+ *  2. A card that claims to be finished but has no runnable acceptance command (stuck-card-closer
+ *     'no-evidence', or the recheck's DROPPED rows). When its own Outcome names the test it landed
+ *     (a CLASS-GUARD:/PREVENTION: line naming an existing test file) that file becomes a safe-form
+ *     VERIFY comment, which the daily closer then runs through the Done gate. The rest are listed in
+ *     one close-out batch card for a worker.
+ *
+ * Everything here is pure (CLAUDE.md rule 15); scripts/handle-dead-end-cards.js does the I/O.
+ */
+
+const pick = require('./cloud-worker-pick.js');
+const hd = require('./headless-dispatchability.js');
+const { parseSessionReportStatus } = require('./linear-session-reporting.js');
+const { evaluateVerifiability } = require('./verify-gate.js');
+
+const DAY_MS = 24 * 3600 * 1000;
+const PARK_MARKER = '[dead-end-handler BRO-8498]';
+const RESCOPE_MARKER = 'RE-SCOPE (dead-end handler, BRO-8498)';
+const VERIFY_MARKER = 'Derived by the dead-end handler (BRO-8498)';
+const BATCH_TITLE_PREFIX = 'Close-out batch:';
+const MAX_PARKS_PER_RUN = 10;
+const MAX_RESCOPES_PER_RUN = 3;
+const MAX_VERIFY_PER_RUN = 10;
+
+// Blocker wording in a worker's pause report. Conservative on purpose: unsure means re-scope.
+const DECISION_RE = /DECISION NEEDED|\bowner(?:['’]s)?\s+(?:answer|decision|call|approval|reply)\b|\bwaiting\s+(?:on|for)\s+the\s+owner\b/i;
+const CLOUD_CANNOT_RE = /absent (?:in|from) (?:the )?cloud|not in this repo|not attached to cloud|(?:cloud|this) (?:session|container|lane|worker)s? (?:has|have) no (?:scraper |api )?(?:credentials|keys)|no scraper (?:credentials|keys)|scraper keys absent|only exists? on the mac|needs the mac|mac drain|mac-only|private ~\/\.claude|~\/\.claude\/hooks|cannot be listed (?:here|from cloud)|is mac-local/i;
+const PAID_RE = /bulk (?:paid|scraper)|paid (?:scrape|scraper|dispatch(?:es)?|supply|fetch)|hundreds of dollars|\bSERP lookups\b|max[_-]cost|budget (?:block|cap)/i;
+
+// Words chosen so board-categories files each park under the right row and so
+// hd.isAutomationParked (a filer's machine line, auto-unparked after 3 days) never matches.
+// decision -> parked-owner-wording (owner-hold-sweep); Mac/credential/spend -> parked-real-block.
+// No "owner" in the text: that is owner-hold wording and would be released as worker work.
+const PARK_TEXT = Object.freeze({
+  decision: 'Waits on a written decision (see the DECISION NEEDED in its last pause report).',
+  'cloud-cannot': 'Needs the Mac or a credential the cloud workers lack (see its last pause report).',
+  'paid-spend': 'Needs paid spend beyond a worker budget (see its last pause report).',
+  'no-progress': 'Paused again after a re-scope; a person has to split it or close it (see its last pause reports).',
+});
+
+function sortedComments(comments) {
+  return (Array.isArray(comments) ? comments : [])
+    .filter((c) => c && Number.isFinite(Date.parse(c.createdAt)))
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)); // newest first
+}
+
+const isRescope = (c) => String((c && c.body) || '').trimStart().startsWith(RESCOPE_MARKER);
+
+/** PURE. 'decision' | 'cloud-cannot' | 'paid-spend' | null for the text of a pause report. */
+function classifyBlocker(reportBody) {
+  const t = String(reportBody || '');
+  if (DECISION_RE.test(t)) return 'decision';
+  if (CLOUD_CANNOT_RE.test(t)) return 'cloud-cannot';
+  if (PAID_RE.test(t)) return 'paid-spend';
+  return null;
+}
+
+/**
+ * PURE. What to do with one open card that may be paused-repeatedly.
+ * @param {{identifier:string, priority?:number, description?:string, state?:{type?:string,name?:string}}} issue
+ * @param {Array<{body:string, createdAt:string}>} comments
+ * @returns {{action:'park'|'rescope'|'leave', kind?:string, reason?:string, pauses?:number, lastPause?:string}}
+ */
+function decidePaused({ issue, comments, nowMs = Date.now() } = {}) {
+  const leave = (reason) => ({ action: 'leave', reason });
+  if (!issue) return leave('no-issue');
+  const description = String(issue.description || '');
+  if (description.includes(PARK_MARKER)) return leave('already-parked');
+  // Someone else's PARKED hold (not the filer's machine line) already says why it waits.
+  if (hd.parkReasons(description).some((r, i) => !hd.isMachineParkLine(r, i))) return leave('has-park-hold');
+  const all = sortedComments(comments);
+  // The picker's own view of the card: this handler's re-scope comment removed, so the rule that
+  // trips (MAX_PAUSES with nobody answering) is evaluated exactly as the picker evaluates it.
+  const withoutRescope = all.filter((c) => !isRescope(c));
+  const why = pick.pausedHistorySkipReason(withoutRescope, nowMs, { priority: issue.priority, pausedBacklog: pick.isPausedBacklog ? pick.isPausedBacklog({ ...issue, comments: { nodes: all } }) : false });
+  if (why !== 'paused-repeatedly') return leave(why || 'not-paused-repeatedly');
+  const pauses = withoutRescope.filter((c) => parseSessionReportStatus(c.body) === 'paused');
+  const newest = pauses[0];
+  const rescope = all.find(isRescope);
+  const info = { pauses: pauses.length, lastPause: newest.createdAt };
+  if (rescope) {
+    // Re-scoped after the newest pause: the card is waiting for a worker to take the slice.
+    if (Date.parse(rescope.createdAt) > Date.parse(newest.createdAt)) return leave('rescope-pending');
+    return { action: 'park', kind: 'no-progress', ...info };
+  }
+  const kind = classifyBlocker(newest.body);
+  if (kind) return { action: 'park', kind, ...info };
+  return { action: 'rescope', kind: 'rescope', ...info };
+}
+
+function parkLine(kind) {
+  return `PARKED: ${PARK_MARKER} ${PARK_TEXT[kind]} Comment on the card to reopen it.`;
+}
+
+/** PURE. The description with the park line first. */
+function parkedDescription(description, kind) {
+  return `${parkLine(kind)}\n\n${String(description || '')}`.trimEnd();
+}
+
+function excerpt(body, max = 400) {
+  return String(body || '').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+
+/** PURE. The comment that goes with a park. */
+function buildParkComment({ kind, pauses, lastPauseBody }) {
+  return [
+    `${PARK_MARKER} Parked after ${pauses} worker pauses with no answer (${kind}).`,
+    '',
+    PARK_TEXT[kind],
+    `Last pause report: "${excerpt(lastPauseBody)}"`,
+    '',
+    'The cloud workers had stopped picking this card up on their own, so it now says why in its description. Comment here to reopen it.',
+  ].join('\n');
+}
+
+/** PURE. The one-time re-scope comment. Starts with RESCOPE_MARKER, which is not a machine comment. */
+function buildRescopeComment({ pauses, lastPauseBody }) {
+  return [
+    `${RESCOPE_MARKER}: this card was paused ${pauses} times and the picker had stopped taking it.`,
+    '',
+    `Last pause report: "${excerpt(lastPauseBody)}"`,
+    '',
+    'Next worker: do not restart the whole card. Take the one smallest piece that can be finished and landed in a single session. File each remaining piece as its own card (`node scripts/linear-brain.js create "<title>" --dispatch --notes "..."`, or `--park "<the real blocker>"` when it needs something a worker lacks), then close this card with PR-EVIDENCE for what landed. If nothing is left a worker can do, report it paused with the blocker named in the first line.',
+    'This re-scope happens once per card. If it pauses again it is parked with its reason.',
+  ].join('\n');
+}
+
+/**
+ * PURE. Plan a run over open cards. Parks and re-scopes are capped; P0/P1 first, then oldest pause.
+ * @returns {{counts:object, actions:Array, deferred:number}}
+ */
+function planPaused(issues, nowMs = Date.now(), caps = {}) {
+  const maxPark = caps.maxPark ?? MAX_PARKS_PER_RUN;
+  const maxRescope = caps.maxRescope ?? MAX_RESCOPES_PER_RUN;
+  const counts = {};
+  const candidates = [];
+  for (const issue of issues || []) {
+    const comments = issue.comments && issue.comments.nodes ? issue.comments.nodes : issue.comments;
+    const d = decidePaused({ issue, comments, nowMs });
+    const key = d.action === 'leave' ? `leave:${d.reason}` : `${d.action}:${d.kind}`;
+    counts[key] = (counts[key] || 0) + 1;
+    if (d.action === 'leave') continue;
+    const newest = sortedComments(comments).find((c) => !isRescope(c) && parseSessionReportStatus(c.body) === 'paused');
+    candidates.push({ issue, ...d, lastPauseBody: newest ? newest.body : '' });
+  }
+  const rank = (a) => (Number(a.issue.priority) >= 1 && Number(a.issue.priority) <= 2 ? 0 : 1);
+  candidates.sort((a, b) => rank(a) - rank(b) || Date.parse(a.lastPause) - Date.parse(b.lastPause));
+  let parks = 0; let rescopes = 0; let deferred = 0;
+  const actions = [];
+  for (const c of candidates) {
+    if (c.action === 'park') { if (parks >= maxPark) { deferred++; continue; } parks++; } else { if (rescopes >= maxRescope) { deferred++; continue; } rescopes++; }
+    actions.push(c);
+  }
+  return { counts, actions, deferred };
+}
+
+// ---- population 2: finished-looking cards with no runnable check --------------------------------
+
+const GUARD_LINE_RE = /^\s*(?:[-*>]\s*)?\**(?:CLASS-GUARD|PREVENTION)\**\s*:\s*`?([^\s`]+\.test\.(?:mjs|cjs|js))`?/gim;
+
+/**
+ * PURE. A safe-form VERIFY from the card's own Outcome: the test file a CLASS-GUARD:/PREVENTION: line
+ * names, when that file exists on main. Nothing else is guessed (a file merely mentioned in prose can
+ * pass without proving the fix). The Done gate and the recheck still run the command.
+ * @param {{description?:string, comments?:Array<{body:string,createdAt?:string}>}} card
+ * @param {(relPath:string)=>boolean} fileExists
+ * @returns {{cmd:string, path:string}|null}
+ */
+function deriveVerifyFromOutcome(card, fileExists) {
+  const texts = sortedComments(card && card.comments).map((c) => String(c.body || '')); // newest first
+  texts.push(String((card && card.description) || ''));
+  for (const text of texts) {
+    const matches = [...text.matchAll(GUARD_LINE_RE)].map((m) => m[1].replace(/^\.\//, ''));
+    for (const p of matches.reverse()) {
+      if (!/^(?:scripts|tests)\//.test(p) || p.includes('..')) continue;
+      if (!fileExists(p)) continue;
+      const cmd = `node --test ${p}`;
+      const v = evaluateVerifiability(`VERIFY: ${cmd}`, []);
+      if (v.armed && v.cmd === cmd) return { cmd, path: p };
+    }
+  }
+  return null;
+}
+
+/** PURE. The comment that arms a derived VERIFY. */
+function buildVerifyComment({ cmd }) {
+  return `VERIFY: ${cmd}\n\n${VERIFY_MARKER} from the CLASS-GUARD/PREVENTION line in this card's Outcome. The daily closer runs it through the Done gate.`;
+}
+
+/**
+ * PURE. Sort cards that have no armed check into derivable (comment a VERIFY) and underivable.
+ * Cards that already carry a derived-VERIFY comment, or whose gate evidence exists, are skipped.
+ * @param {Array<{identifier:string,title?:string,description?:string,comments?:Array}>} cards
+ */
+function planCloseOut(cards, fileExists, caps = {}) {
+  const maxVerify = caps.maxVerify ?? MAX_VERIFY_PER_RUN;
+  const derive = []; const underivable = []; let skipped = 0;
+  for (const card of cards || []) {
+    const comments = Array.isArray(card.comments) ? card.comments : [];
+    if (comments.some((c) => String((c && c.body) || '').includes(VERIFY_MARKER))) { skipped++; continue; }
+    const d = deriveVerifyFromOutcome({ description: card.description, comments }, fileExists);
+    if (d && derive.length < maxVerify) derive.push({ card, ...d });
+    else if (!d) underivable.push(card);
+  }
+  return { derive, underivable, skipped };
+}
+
+/** PURE. The close-out batch card body for In Review cards whose check cannot be derived. */
+function buildCloseOutBatch(cards, now = new Date()) {
+  const list = cards.map((c) => `- ${c.identifier}: ${String(c.title || '').slice(0, 100)}`).join('\n');
+  return {
+    title: `${BATCH_TITLE_PREFIX} ${cards.length} In Review card(s) with no runnable check (${now.toISOString().slice(0, 10)})`,
+    body: [
+      'These cards are In Review, idle 3+ days, and carry nothing the Done gate can verify (no PR-EVIDENCE line, no safe-form VERIFY, no CLASS-GUARD test named in the Outcome).',
+      'Worker: for each card, read its Outcome. If the work landed, add a PR-EVIDENCE line (merged commit URL) or a VERIFY command and close it Done through linear-brain. If it did not land, move it to Todo with a comment saying what is left.',
+      '',
+      list,
+      '',
+      'Filed by the dead-end handler (BRO-8498).',
+    ].join('\n'),
+  };
+}
+
+module.exports = {
+  PARK_MARKER, RESCOPE_MARKER, VERIFY_MARKER, BATCH_TITLE_PREFIX, PARK_TEXT,
+  MAX_PARKS_PER_RUN, MAX_RESCOPES_PER_RUN, MAX_VERIFY_PER_RUN,
+  classifyBlocker, decidePaused, planPaused, parkLine, parkedDescription, buildParkComment, buildRescopeComment,
+  deriveVerifyFromOutcome, buildVerifyComment, planCloseOut, buildCloseOutBatch,
+};

@@ -284,7 +284,7 @@ function buildRouteBatch({ rows, handedOff = [], held = [], ledgerEntries = [], 
  * (dedup counts it) and process.exit stays trapped until main() settles, so a
  * late failure in it can never kill the recheck process.
  */
-async function fileRouteBatch({ title, body, linearBrainMain, timeoutMs = 60000 } = {}) {
+async function fileRouteBatch({ title, body, linearBrainMain, timeoutMs = 60000, source = 'acceptance-recheck', newAnywayReason = 'a nightly recheck batch lists only cards not routed before' } = {}) {
   const main = linearBrainMain || require('../linear-brain.js').main;
   const realExit = process.exit;
   const realErr = console.error;
@@ -301,7 +301,7 @@ async function fileRouteBatch({ title, body, linearBrainMain, timeoutMs = 60000 
   };
   const restore = () => { process.exit = realExit; console.error = realErr; };
   let timedOut = false;
-  const run = Promise.resolve().then(() => main(['create', title, '--dispatch', '--priority', '2', '--source', 'acceptance-recheck', '--new-anyway', 'a nightly recheck batch lists only cards not routed before', '--notes', body]));
+  const run = Promise.resolve().then(() => main(['create', title, '--dispatch', '--priority', '2', '--source', source, '--new-anyway', newAnywayReason, '--notes', body]));
   try {
     await Promise.race([
       run,
