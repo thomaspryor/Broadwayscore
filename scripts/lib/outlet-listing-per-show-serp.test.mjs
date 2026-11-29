@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('./shows-json-fixture.js');
 const helpers = require('./outlet-listing-helpers.js');
 const poller = require('../outlet-listing-poller.js');
 const shows = [
@@ -14,6 +15,9 @@ const shows = [
   { id: 'desire-under-the-elms-off-west-end-2026', title: 'Desire Under the Elms', openingDate: '2026-11-14', status: 'open' },
   { id: 'eurotrash-off-west-end-2026', title: 'Eurotrash', openingDate: '2026-11-17', status: 'open' },
 ];
+// Pin the clock: targets are filtered to openings in the last 14 days, so a real-clock call goes stale (BRO-8469).
+const NOW = Date.parse('2026-11-22');
+process.on('exit', useShowsFixture([...shows])); // poller/helpers read shows.json at require time (BRO-8107)
 const FT = (id) => `https://www.ft.com/content/${id}`; // opaque: nothing in the path names a show
 
 test('financialtimes is a per-show SERP outlet', () => {
@@ -22,8 +26,8 @@ test('financialtimes is a per-show SERP outlet', () => {
 
 test('per-show query carries the quoted title; targets are newest-opening first and capped', () => {
   assert.equal(helpers.buildPerShowSerpQuery('ft.com', shows[2]), 'site:ft.com "Eurotrash" review');
-  assert.equal(helpers.perShowSerpTargets(shows)[0].id, 'eurotrash-off-west-end-2026');
-  assert.equal(helpers.perShowSerpTargets(shows, 2).length, 2);
+  assert.equal(helpers.perShowSerpTargets(shows, undefined, NOW)[0].id, 'eurotrash-off-west-end-2026');
+  assert.equal(helpers.perShowSerpTargets(shows, 2, NOW).length, 2);
 });
 
 test('opaque ft.com reviews for each missed show are found and matched to the right show', async () => {
@@ -59,15 +63,13 @@ test('priority categories sort ahead of regional shows that opened later', () =>
   assert.deepEqual(t.map(x => x.id), ['eurotrash-off-west-end-2026', 'reg']);
 });
 
-test('real shows.json: the missed openings are queried and future openings are not', async () => {
-  const fs = await import('node:fs');
-  const all = JSON.parse(fs.readFileSync(new URL('../../data/shows.json', import.meta.url), 'utf8'));
-  const list = Array.isArray(all) ? all : all.shows;
-  const now = Date.parse('2026-11-22T12:00:00Z');
-  const t = helpers.perShowSerpTargets(list.filter(s => s.status === 'open' || s.status === 'previews'), 30, now);
+test('the missed openings are queried and future openings are not (fixture, not live shows.json: BRO-8469)', () => {
+  const list = [...shows, { id: 'future-show-2026', title: 'Future Show', openingDate: '2026-12-20', status: 'previews' }];
+  const t = helpers.perShowSerpTargets(list, 30, Date.parse('2026-11-22T12:00:00Z'));
   assert.ok(t.length > 0 && t.length <= 30);
   assert.ok(t.every(s => s.openingDate <= '2026-11-23'), 'no show that has not opened yet');
   for (const id of ['eurotrash-off-west-end-2026', 'desire-under-the-elms-off-west-end-2026']) assert.ok(t.some(s => s.id === id), id);
+  assert.ok(!t.some(s => s.id === 'future-show-2026'));
 });
 
 test('a failing query for one show does not drop the others', async () => {
