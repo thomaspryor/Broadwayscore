@@ -36,3 +36,13 @@ test('issues older than the cutoff are ignored', () => {
   const c = makeOpeningCoveredCheck(issues, '2026-11-05');
   assert.equal(c({ id: 'the-bridge', openingDate: '2026-11-03' }), false);
 });
+
+test('show linked in several issues uses the latest week; rows without weekStart are skipped', () => {
+  const c = makeOpeningCoveredCheck([
+    { weekStart: '2026-11-02', featuredShowIds: ['x'] },
+    { weekStart: '2026-11-09', featuredShowIds: ['x'] },
+    { featuredShowIds: ['y'] },
+  ], '2026-10-31');
+  assert.equal(c({ id: 'x', openingDate: '2026-11-12' }), true);
+  assert.equal(c({ id: 'y', openingDate: '2026-11-01' }), false);
+});

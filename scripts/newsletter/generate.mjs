@@ -847,7 +847,7 @@ function offBroadwayOpenings() {
   const withScore = shows
     .filter(s => s.category === 'off-broadway' && s.status === 'open' && !isOperaShow(s)
       && s.openingDate && s.openingDate >= cutoff && s.openingDate <= weekEndStr
-      // lastFeaturedIds suppresses a re-surface within the grace window — but
+      // openingAlreadyCovered() (grace-window.mjs) suppresses a re-surface within the grace window — but
       // never a show whose openingDate falls IN THIS WEEK: that event could not
       // possibly have been legitimately covered by an earlier issue. Without
       // this bypass a stale/incorrect state.json entry (e.g. an openingDate
@@ -2364,7 +2364,8 @@ function weTierRank(category) { return category === 'west-end' ? 0 : 1; }
 // Grace window (mirrors offBroadwayOpenings()'s 14-day catch-up): a WE/OWE
 // show whose openingDate falls in-week always qualifies; one that opened up
 // to 14 days earlier still qualifies IF it hasn't already been featured in a
-// recent issue (lastFeaturedIds). Without this, a show that opens late in the
+// recent issue whose week ended on/after its opening (openingAlreadyCovered,
+// grace-window.mjs; BRO-8520). Without this, a show that opens late in the
 // week and only crosses minReviews() after that Saturday's cron has already
 // run (e.g. As You Like It - Globe: opened Aug 21, still only had 2 reviews
 // at the Aug 22 11:30 UTC cron, didn't cross the 5-review threshold until
@@ -2447,7 +2448,7 @@ function londonSection() {
   }
   _londonHasGoldOpening = withScore.some(x => isGoldTier(x.agg.avg, x.s.category));
   // Mark featured (mirrors offBroadwayOpenings()) so next week's
-  // inLondonOpeningWindow() grace window — via lastFeaturedIds, sourced from
+  // inLondonOpeningWindow() grace window — via openingAlreadyCovered(), sourced from
   // this issue's persisted featuredShowIds — doesn't re-surface a show
   // that's already been rendered here. Without this, every WE/OWE opening
   // stayed eligible for up to 14 more days and could out-rank (by review
@@ -2493,8 +2494,8 @@ function londonSection() {
 }
 
 // Grace window for the WE edition's Broadway section — mirrors
-// inLondonOpeningWindow() (14-day catch-up, suppressed once lastFeaturedIds
-// has already shown it in a prior WE issue). lastFeaturedIds is edition-scoped
+// inLondonOpeningWindow() (14-day catch-up, suppressed once a prior WE issue
+// covered its opening: openingAlreadyCovered()). _priorIssues is edition-scoped
 // (see _issueEdition), so this reads the WE edition's OWN history, never the
 // BW edition's.
 function inBroadwayOpeningWindowForWE(s) {

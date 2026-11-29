@@ -62,6 +62,11 @@ const FIXTURE_SHOW_TITLE = 'The Real Ivanov (Fixture)';
 // `inWeek(...)`, not to "lastFeaturedIds is now a no-op".
 const DECOY_SHOW_ID = 'fx-decoy-suppressed';
 const DECOY_SHOW_TITLE = 'Decoy Still-Suppressed Show (Fixture)';
+// BRO-8520: linked only in an issue whose week ENDED BEFORE it opened (a
+// Coming Up mention, like Desire Under the Elms in WE 2026-11-02). That issue
+// never showed its score, so the grace window must still bring it in.
+const PREMENTION_SHOW_ID = 'fx-prementioned';
+const PREMENTION_SHOW_TITLE = 'Mentioned Before Opening (Fixture)';
 const FIXTURE_SHOWS = [
   {
     id: FIXTURE_SHOW_ID,
@@ -83,6 +88,16 @@ const FIXTURE_SHOWS = [
     openingDate: '2026-08-20', // grace-window-eligible, but NOT inWeek(WEEK)
     venue: 'Fixture Off-Broadway Theatre 2',
   },
+  {
+    id: PREMENTION_SHOW_ID,
+    title: PREMENTION_SHOW_TITLE,
+    slug: PREMENTION_SHOW_ID,
+    category: 'off-broadway',
+    status: 'open',
+    type: 'play',
+    openingDate: '2026-08-19', // grace-window-eligible, NOT inWeek(WEEK)
+    venue: 'Fixture Off-Broadway Theatre 3',
+  },
 ];
 // Reviews drive weekly coverage checks; separate published-score fixtures
 // below clear minReviews('off-broadway') (3) for both fixture shows.
@@ -99,6 +114,7 @@ function reviewsFor(showId, publishDate) {
 const FIXTURE_REVIEWS = [
   ...reviewsFor(FIXTURE_SHOW_ID, '2026-08-26'),
   ...reviewsFor(DECOY_SHOW_ID, '2026-08-21'),
+  ...reviewsFor(PREMENTION_SHOW_ID, '2026-08-20'),
 ];
 // The stale history the first test depends on: a prior issue already listed
 // BOTH fixture shows as featured two-plus weeks before this week — same shape
@@ -108,7 +124,10 @@ const FIXTURE_REVIEWS = [
 // test guards for BOTH shows — only the in-week one should escape it.
 const STALE_STATE = {
   issues: [
-    { weekStart: '2026-08-10', edition: 'broadway', featuredShowIds: [FIXTURE_SHOW_ID, DECOY_SHOW_ID] },
+    { weekStart: '2026-08-10', edition: 'broadway', featuredShowIds: [FIXTURE_SHOW_ID, DECOY_SHOW_ID, PREMENTION_SHOW_ID] },
+    // The decoy was also in the issue for the week it opened (08-17..08-23),
+    // so its opening really was covered and it must stay suppressed (BRO-8520).
+    { weekStart: '2026-08-17', edition: 'broadway', featuredShowIds: [DECOY_SHOW_ID] },
   ],
 };
 
@@ -151,7 +170,7 @@ test('broadway edition renders an in-week off-Broadway opening even when a stale
   fs.writeFileSync(statePath, JSON.stringify(STALE_STATE));
   const compositesDir = path.join(dataDir, 'slim');
   fs.mkdirSync(compositesDir);
-  for (const id of [FIXTURE_SHOW_ID, DECOY_SHOW_ID]) {
+  for (const id of [FIXTURE_SHOW_ID, DECOY_SHOW_ID, PREMENTION_SHOW_ID]) {
     fs.writeFileSync(path.join(compositesDir, `${id}.json`), JSON.stringify({ cs: 82, rc: 5 }));
   }
 
@@ -182,11 +201,12 @@ test('broadway edition renders an in-week off-Broadway opening even when a stale
     const openingRef = meta.openingShows.find((s) => s.id === FIXTURE_SHOW_ID);
     assert.ok(openingRef, `expected ${FIXTURE_SHOW_ID} in meta.openingShows (lede/completeness gates read this list)`);
 
-    // Negative control: the decoy carries the identical stale "featured"
-    // entry but opened outside this week, so lastFeaturedIds must still
-    // suppress it — proving the bypass is scoped to in-week openings, not
-    // that suppression stopped working altogether.
-    assert.ok(!html.includes(DECOY_SHOW_TITLE), `${DECOY_SHOW_TITLE} opened outside WEEK and carries a stale featured entry — it must stay suppressed`);
+    // Negative control: the decoy opened outside this week and was in the
+    // issue for its own opening week, so it must stay suppressed, proving
+    // suppression still works for a real prior opening feature.
+    assert.ok(!html.includes(DECOY_SHOW_TITLE), `${DECOY_SHOW_TITLE} was covered by the issue for its opening week — it must stay suppressed`);
+    // BRO-8520: a link from before the show opened is not opening coverage.
+    assert.ok(html.includes(PREMENTION_SHOW_TITLE), `${PREMENTION_SHOW_TITLE} was only linked before it opened, so the 14-day catch-up must include it`);
     assert.ok(!meta.openingShows.find((s) => s.id === DECOY_SHOW_ID), `${DECOY_SHOW_ID} must not appear in meta.openingShows`);
   } finally {
     fs.rmSync(outDir, { recursive: true, force: true });

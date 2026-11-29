@@ -45,3 +45,9 @@ export function makeOpeningCoveredCheck(priorIssues, cutoff) {
     return end >= show.openingDate;
   };
 }
+
+// Known residual (reviewed 2026-11-29): a non-opening link to a show in the
+// issue for its OWN opening week (e.g. a casting note before reviews landed)
+// still counts as coverage. Coming Up looks ahead from weekEnd, so the common
+// Desire-shaped case is closed; a per-issue openingShowIds field would close
+// the rest if it ever shows up.
