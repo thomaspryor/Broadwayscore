@@ -65,10 +65,15 @@ test('slug and venue disagree: either inside the hub region is a match (Arlingto
   assert.equal(h.hubCityMatchesShow('https://www.broadwayworld.com/baltimore/article/x', s).verdict, 'match'); // DC
   assert.equal(h.hubCityMatchesShow('https://www.broadwayworld.com/seattle/article/x', s).verdict, 'mismatch');
 });
-test('stored-flag protections name the reason', () => {
-  const c = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
-  for (const f of ['./review-guards.js', './verify-recover-candidate.js', '../verify-existing-reviews.js', './wrong-production-autoclear.js']) assert.match(c(f), /wrong_city_hub/, f);
-  assert.match(c('./stale-flag-neutralization.js'), /Wrong-city hub guard/);
+test('stored-flag protections: behavior, and a corrected URL clears the flag', () => {
+  const R = h.WRONG_CITY_HUB_REASON;
+  const flagged = { wrongProduction: true, wrongProductionReason: R };
+  const { shouldPreserveExclusionFlagsOnUrlRecovery } = require('./wrong-production-autoclear.js');
+  assert.equal(shouldPreserveExclusionFlagsOnUrlRecovery(flagged).wrongProduction, false); // URL fixed => flag may clear
+  assert.equal(require('./review-guards.js').isLikelyStaleWrongProduction({ ...flagged, url: PS }, {}), false);
+  assert.match(fs.readFileSync(new URL('./stale-flag-neutralization.js', import.meta.url), 'utf8'), /Wrong-city hub guard/);
+  // a hub-less corrected URL is 'unknown', so the guard never re-flags it
+  assert.equal(h.shouldFlagWrongCityHub({ url: 'https://example.com/review' }, watertown).flag, false);
 });
 test('auditHubMismatches reports only unguarded rows', () => {
   const rows = [{ showId: watertown.id, url: PS }, { showId: watertown.id, url: PS, wrongProduction: true }, { showId: watertown.id, url: BOS }];

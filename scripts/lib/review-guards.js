@@ -2683,7 +2683,7 @@ function isLikelyStaleWrongProduction(data, show) {
   // Url-proven other production (rebuild BRO-5015 guard): body text cannot
   // refute it, and an LLM clear would exempt the file from the guard for good.
   if (data.wrongProductionReason === 'other-production-url') return false;
-  if (data.wrongProductionReason === 'wrong_city_hub') return false; // BRO-8473: hub-proven, same reasoning
+  if (data.wrongProductionReason === require('./bww-hub-city').WRONG_CITY_HUB_REASON) return false; // BRO-8473: hub-proven, same reasoning
 
   const fullText = String(data.fullText || '').trim();
   if (fullText.length < 1500) return false;

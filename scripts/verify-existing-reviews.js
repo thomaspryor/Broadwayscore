@@ -418,7 +418,7 @@ async function processRecover(items) {
           // The url itself proves another production (BRO-5015); an LLM reading
           // the body cannot outrank that, and its override would exempt the
           // file from the guard for good.
-          if (data.wrongProductionReason === OTHER_PRODUCTION_URL_REASON || data.wrongProductionReason === 'wrong_city_hub') { // BRO-8473
+          if (data.wrongProductionReason === OTHER_PRODUCTION_URL_REASON || data.wrongProductionReason === require('./lib/bww-hub-city').WRONG_CITY_HUB_REASON) { // BRO-8473
             console.log(`  KEEP ${label}: flag is url-proven (${OTHER_PRODUCTION_URL_REASON}), not recovering`);
             stampJudged(item, verdictCache.RECOVER_FIELDS, 'kept-url-proven', result);
             continue;

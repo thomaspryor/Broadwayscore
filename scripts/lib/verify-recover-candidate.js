@@ -19,7 +19,7 @@ function recoverCandidate(r) {
   if (r.wrongAttribution) return null;
   // url-proven (BRO-5015): no LLM read can clear it, so don't pay for one.
   if (r.wrongProductionReason === OTHER_PRODUCTION_URL_REASON) return null;
-  if (r.wrongProductionReason === 'wrong_city_hub') return null; // BRO-8473
+  if (r.wrongProductionReason === require('./bww-hub-city').WRONG_CITY_HUB_REASON) return null; // BRO-8473
   const text = r.fullText || r.wrongFullText || r.garbageFullText;
   if (!text || text.length < MIN_RECOVER_TEXT) return null;
   return { text, textSource: r.fullText ? 'fullText' : r.wrongFullText ? 'wrongFullText' : 'garbageFullText' };
