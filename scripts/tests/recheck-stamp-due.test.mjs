@@ -43,3 +43,38 @@ test('picker: a Todo card with only a due stamp is eligible; a future stamp stil
   assert.strictEqual(skipReason(card('Todo', 'Do it.\nRECHECK-AFTER: 2026-11-18' + VERIFY), NOW), null);
   assert.strictEqual(skipReason(card('Todo', 'Do it.\nRECHECK-AFTER: 2026-12-18' + VERIFY), NOW), 'blocker-ASYNC_WAIT_GATE');
 });
+
+// Ship-check findings (Codex, Claude reviewer).
+test('recheckStampStillWaits: an unreadable stamp cannot borrow the next stamp\'s date', () => {
+  assert.strictEqual(recheckStampStillWaits('RECHECK-AFTER:\nRECHECK-AFTER: 2026-11-01', NOW), true);
+  assert.strictEqual(recheckStampStillWaits('RECHECK-AFTER: x\nRECHECK-AFTER: 2026-11-01', NOW), true);
+  assert.strictEqual(recheckStampStillWaits('RECHECK-AFTER:\n2026-11-01', NOW), false, 'colon then newline then date is one stamp');
+});
+
+test('classifier: the "recheck ... after the next cron" wait is not the stamp entry and still blocks', () => {
+  assert.strictEqual(asyncBlocked('recheck the digest after the next cron' + VERIFY, { ignoreDueRecheckStamps: true, nowMs: NOW }), true);
+});
+
+test('picker: a Backlog card keeps its due stamp as a wait (the nightly recheck owns it)', () => {
+  assert.notStrictEqual(skipReason(card('Backlog', 'Do it.\nRECHECK-AFTER: 2026-11-18' + VERIFY), NOW), null);
+});
+
+test('closer: lowercase or colon-less future stamps hold the bounce; a due stamp no longer blocks it', () => {
+  const { decideBounce } = require('../lib/stuck-card-closer.js');
+  const DAY = 864e5;
+  const iss = (description, comments = []) => ({ state: { name: 'In Review' }, priority: 1, title: 'Fix thing',
+    updatedAt: new Date(NOW - 2 * DAY).toISOString(), description, comments });
+  const ac = '\n## Acceptance criteria\n`node --test scripts/lib/x.test.mjs` passes';
+  const d = (i) => decideBounce({ candidate: {}, issue: i, nowMs: NOW });
+  assert.strictEqual(d(iss('recheck-after 2026-12-05' + ac)).reason, 'recheck-after-pending');
+  assert.strictEqual(d(iss(ac, [{ body: 'RECHECK-AFTER 2026-12-05', createdAt: new Date(NOW - 3 * DAY).toISOString() }])).reason, 'recheck-after-pending');
+  assert.deepStrictEqual(d(iss('RECHECK-AFTER: 2026-11-10' + ac)), { bounce: true, priorBounces: 0 });
+});
+
+test('watchdog lane: a Todo card with a due stamp is not headless-blocked; a Backlog one is', () => {
+  const { ineligibleReason } = require('../lib/linear-watchdog-source.js');
+  const due = card('Todo', 'Do it.\nRECHECK-AFTER: 2026-11-18' + VERIFY);
+  assert.ok(!String(ineligibleReason(due, { nowMs: NOW })).startsWith('headless-blocked'), String(ineligibleReason(due, { nowMs: NOW })));
+  const fut = card('Todo', 'Do it.\nRECHECK-AFTER: 2026-12-18' + VERIFY);
+  assert.match(String(ineligibleReason(fut, { nowMs: NOW })), /headless-blocked: .*ASYNC_WAIT_GATE/);
+});

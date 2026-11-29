@@ -43,7 +43,9 @@ const HOUR_MS = 60 * 60 * 1000;
 const MAX_REPORT_AGE_MS = 6 * HOUR_MS;
 const IDLE_MS_BY_STATE = { 'In Review': 24 * HOUR_MS, 'In Progress': 72 * HOUR_MS };
 const CARD_TEST_RE = /^node --test (\S+\.test\.(?:mjs|cjs|js))$/;
-const RECHECK_AFTER_RE = /RECHECK-AFTER:\s*(\d{4}-\d{2}-\d{2})/g;
+// BRO-8495 ship-check: the shared stamp grammar (lowercase and colon-less stamps too), so a
+// future stamp the recheck honours can never be missed here and the card bounced while it waits.
+const RECHECK_AFTER_RE = new RegExp(require('./recheck-stamp.js').RECHECK_AFTER_RE.source, 'gi');
 const CLOSER_MARKER = 'AUTO-CLOSED by stuck-card-closer';
 // In Review cards whose own check FAILS on main go back to Todo for another
 // worker (BRO-4535). Each bounce leaves this marker; after MAX_BOUNCES the

@@ -223,7 +223,9 @@ function ineligibleReason(issue, opts = {}) {
   // the SAME predicate the dispatcher enforces (backlog-drain.js:547 already
   // calls it at its own queue-build), rather than a second copy of the rules.
   const headless = classifyHeadlessDispatchability(
-    { subject: issue.title, notes: issue.description }, { verifyCmd });
+    { subject: issue.title, notes: issue.description },
+    // BRO-8495: a Todo card's due RECHECK-AFTER stamp is history, the same rule linear-next applies.
+    { verifyCmd, ignoreDueRecheckStamps: stateType === 'unstarted', nowMs: opts.nowMs === undefined ? Date.now() : opts.nowMs });
   if (!headless.dispatchable) return `headless-blocked: ${headless.blockers.map(b => b.code).join(',')}`;
   return null;
 }

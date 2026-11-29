@@ -145,10 +145,15 @@ function recheckStampStillWaits(text, nowMs) {
   // A stamp is the keyword with a colon (what ASYNC_WAIT_RES has always matched) or a
   // colon-less dated stamp. Prose naming the mechanism ("the RECHECK-AFTER rule") is neither.
   const KEYWORD_RE = /RECHECK[- ]AFTER(?:\s*:|[ \t]+\d{4}-\d{2}-\d{2})/gi;
+  // The date must belong to THIS keyword (anchored, same grammar as RECHECK_AFTER_RE), so an
+  // unreadable stamp cannot borrow the date of the next one (ship-check, Codex). The space
+  // spelling "RECHECK AFTER" never matches here, so it fails closed as an unreadable stamp.
+  const OWN_DATE_RE = new RegExp(`^(?:${RECHECK_AFTER_RE.source})`, 'i');
   let m;
   while ((m = KEYWORD_RE.exec(s)) !== null) {
-    const t = parseRecheckAfter(s.slice(m.index, m.index + 40));
-    if (t == null || t > nowMs) return true;
+    const own = OWN_DATE_RE.exec(s.slice(m.index));
+    const t = own ? Date.parse(`${own[1]}T00:00:00Z`) : NaN;
+    if (!Number.isFinite(t) || t > nowMs) return true;
   }
   return false;
 }

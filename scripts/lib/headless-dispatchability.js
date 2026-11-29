@@ -129,8 +129,10 @@ const VISUAL_QA_MENTION_RE = /(?:^|[^\w-])(?:\/visual-qa\b|visual[- ]qa\b|VISUAL
 // a date that hasn't arrived, N clean runs that haven't accumulated. These are
 // PAUSED-with-RECHECK-AFTER cards by CLAUDE.md's own rule — an unattended
 // session can only sit on them until it dies.
+// The stamp entry, named so BRO-8495's due-stamp exemption drops exactly this one by identity.
+const RECHECK_STAMP_WAIT_RE = /RECHECK[- ]AFTER\s*:/i;
 const ASYNC_WAIT_RES = [
-  /RECHECK[- ]AFTER\s*:/i,
+  RECHECK_STAMP_WAIT_RE,
   // /m so it fires on a deferral line anywhere in the notes, not only when it
   // opens the subject (ship-check finding: without /m, `^` anchored to the
   // very start of the joined subject+notes string).
@@ -471,7 +473,7 @@ function classifyHeadlessDispatchability(card = {}, opts = {}) {
   // one owner: only the picker's Todo cards and the In Review closer pass it.
   const stampDue = !!opts.ignoreDueRecheckStamps
     && !require('./recheck-stamp.js').recheckStampStillWaits(text, Number.isFinite(opts.nowMs) ? opts.nowMs : Date.now());
-  const asyncHit = firstMatch(stampDue ? ASYNC_WAIT_RES.filter((re) => !/RECHECK/.test(re.source)) : ASYNC_WAIT_RES, text);
+  const asyncHit = firstMatch(stampDue ? ASYNC_WAIT_RES.filter((re) => re !== RECHECK_STAMP_WAIT_RE) : ASYNC_WAIT_RES, text);
   if (asyncHit) {
     blockers.push({
       code: BLOCKERS.ASYNC_WAIT_GATE,
