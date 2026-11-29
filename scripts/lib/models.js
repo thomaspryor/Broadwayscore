@@ -75,8 +75,8 @@ module.exports = {
   // Review-SCORING Gemini pin (BRO-7511): gemini-2.5-flash shuts down 2026-12-01.
   // gemini-3.5-flash-lite passed every gate alone and in the target ensemble
   // (same A/B files). It rejects thinkingBudget, so every request takes
-  // llm-batch.js geminiThinkingOff(model). The comparative rescore keeps its own
-  // pin (comparative-batch.js COMPARATIVE_PARAMS) until its own check.
+  // llm-batch.js geminiThinkingOff(model). The comparative rescore has its own
+  // pin (COMPARATIVE_GEMINI below, BRO-7385).
   SCORING_GEMINI: 'gemini-3.5-flash-lite',
   SCORING_OPUS: 'claude-opus-4-7', // video-reviews/score-video-reviews.js
   // GPT4O / GPT4O_MINI: legacy key names for the general OpenAI utility callers
@@ -100,6 +100,11 @@ module.exports = {
   // (data/audit/comparative-openai-ab-2026-11.json: 26 reviews, mean drift 0.00,
   // bucket shift 0pp). Rollback = this line, only until gpt-4o shuts down 2027-01-14.
   COMPARATIVE_OPENAI: 'gpt-5.6-luna',
+  // BRO-7385: the comparative rescore's Gemini leg. gemini-2.5-flash shuts down 2026-12-01;
+  // flipped to gemini-3.5-flash-lite after its own rule-13 A/B passed
+  // (data/audit/comparative-gemini-ab-2026-11.json: 41 reviews, mean drift -0.32, bucket shift 0pp).
+  // Sent with geminiThinkingOff(model) (3.x rejects thinkingBudget). Rollback = this line, never to 2.5.
+  COMPARATIVE_GEMINI: 'gemini-3.5-flash-lite',
   GPT4O_MINI: 'gpt-5.6-luna',
   // Cheaper gpt-4o candidate evaluated in task #504 (2026-07-26) — API id
   // confirmed live via GET /v1/models. NOT the ensemble default: its A/B

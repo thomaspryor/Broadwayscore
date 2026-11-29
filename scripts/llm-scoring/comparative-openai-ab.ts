@@ -12,15 +12,20 @@
  *
  * Env: OPENAI_API_KEY, GEMINI_API_KEY, REVIEW_TEXTS_DIR (default data/review-texts). ANTHROPIC_API_KEY is ignored on
  * purpose: holding the other legs to the one shared Gemini reply keeps the comparison to the OpenAI leg alone.
+ *
+ * --leg=gemini (BRO-7385; Google shuts gemini-2.5-flash down 2026-12-01) flips the roles: OpenAI is called once per
+ * group and shared, and the GEMINI leg runs on control / candidate / control again. Defaults then come from
+ * COMPARATIVE_PARAMS.geminiModel (control) and gemini-3.5-flash-lite (candidate, the scoring pin's A/B winner).
  */
 import '../lib/llm-usage-install.js'; // LLM spend meter: keep it the first import (BRO-5043)
 import * as fs from 'fs';
 import * as path from 'path';
 import * as crypto from 'crypto';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 import { scoreToBucket } from './config';
 import { availableModels, loadGroups, rescoreGroup, marketLabelForShow, ComparativeModel, ReviewEntry } from './comparative-core';
 
-const { openaiChatBody } = require('../lib/llm-batch.js');
+const { openaiChatBody, geminiThinkingOff } = require('../lib/llm-batch.js');
 const { COMPARATIVE_PARAMS } = require('../lib/comparative-batch');
 const { parseComparativeResponse } = require('../lib/comparative-band');
 const { ratesFor } = require('../lib/research-cost');
@@ -57,6 +62,35 @@ function openaiLeg(model: string, raw: Record<string, string>): ComparativeModel
       const text = j.choices?.[0]?.message?.content ?? null;
       raw.text = text || '';
       return text;
+    },
+  };
+}
+
+/** The comparative Gemini leg exactly as comparative-core.ts callGemini sends it, on any model id. */
+function geminiLeg(model: string, raw: Record<string, string>): ComparativeModel {
+  return {
+    name: 'gemini',
+    call: async (prompt: string) => {
+      try {
+        const m = new GoogleGenerativeAI(process.env.GEMINI_API_KEY as string).getGenerativeModel({
+          model,
+          generationConfig: {
+            temperature: COMPARATIVE_PARAMS.temperature,
+            maxOutputTokens: COMPARATIVE_PARAMS.maxTokens,
+            thinkingConfig: geminiThinkingOff(model),
+          } as any,
+        });
+        const result = await m.generateContent(prompt);
+        const u = (usage[model] = usage[model] || { input: 0, output: 0 });
+        u.input += result.response.usageMetadata?.promptTokenCount || 0;
+        u.output += result.response.usageMetadata?.candidatesTokenCount || 0;
+        const text = result.response.text() || null;
+        raw.text = text || '';
+        return text;
+      } catch (e: any) {
+        console.error(`  ${model} error: ${String(e?.message || e).slice(0, 200)}`);
+        return null;
+      }
     },
   };
 }
@@ -114,22 +148,25 @@ function compare(ctrl: number[], arm: number[], ctrlLeg: number[], armLeg: numbe
     meanAbsDrift: round(diffs.reduce((a, b) => a + Math.abs(b), 0) / (diffs.length || 1)),
     maxAbsDrift: Math.max(0, ...diffs.map(Math.abs)),
     bucketShiftPp: { value: shift, limit: GATES.bucketShiftPp, pass: maxShift <= GATES.bucketShiftPp },
-    openaiLegMeanAbsDiff: { value: round(legDiffs.reduce((a, b) => a + b, 0) / (legDiffs.length || 1)), n: legDiffs.length },
+    legMeanAbsDiff: { value: round(legDiffs.reduce((a, b) => a + b, 0) / (legDiffs.length || 1)), n: legDiffs.length },
   };
 }
 
 async function main() {
-  const control = arg('control', COMPARATIVE_OPENAI);
-  const candidate = arg('candidate', 'gpt-5.6-luna');
+  const leg = arg('leg', 'openai');
+  if (leg !== 'openai' && leg !== 'gemini') { console.error('--leg must be openai or gemini'); process.exit(1); }
+  const control = arg('control', leg === 'gemini' ? COMPARATIVE_PARAMS.geminiModel : COMPARATIVE_OPENAI);
+  const candidate = arg('candidate', leg === 'gemini' ? 'gemini-3.5-flash-lite' : 'gpt-5.6-luna');
   const want = parseInt(arg('groups', '8'), 10);
   const seed = arg('seed', '20261120');
   const out = arg('out', '');
   const dir = process.env.REVIEW_TEXTS_DIR || path.join(__dirname, '../../data/review-texts');
-  const gemini = availableModels().find((m) => m.name === 'gemini');
-  if (!process.env.OPENAI_API_KEY || !gemini) { console.error('Need OPENAI_API_KEY and GEMINI_API_KEY'); process.exit(1); }
+  const shared = availableModels().find((m) => m.name === (leg === 'gemini' ? 'openai' : 'gemini'));
+  if (!process.env.OPENAI_API_KEY || !process.env.GEMINI_API_KEY || !shared) { console.error('Need OPENAI_API_KEY and GEMINI_API_KEY'); process.exit(1); }
+  const variedLeg = leg === 'gemini' ? geminiLeg : openaiLeg;
 
   const groups = pickGroups(dir, want, seed);
-  console.log(`Groups: ${groups.length}, reviews: ${groups.reduce((a, g) => a + g.entries.length, 0)}; control=${control} candidate=${candidate}`);
+  console.log(`Groups: ${groups.length}, reviews: ${groups.reduce((a, g) => a + g.entries.length, 0)}; leg=${leg} control=${control} candidate=${candidate}`);
   const arms = { control, candidate, controlRerun: control } as const;
   const finals: Record<string, number[]> = { control: [], candidate: [], controlRerun: [] };
   const legs: Record<string, number[]> = { control: [], candidate: [], controlRerun: [] };
@@ -138,12 +175,12 @@ async function main() {
 
   for (const g of groups) {
     const ids = g.entries.map((e) => e.file);
-    let geminiReply: Promise<string | null> | null = null;
-    const sharedGemini: ComparativeModel = { name: 'gemini', call: (p) => (geminiReply = geminiReply || gemini.call(p)) };
+    let sharedReply: Promise<string | null> | null = null;
+    const sharedLeg: ComparativeModel = { name: shared.name, call: (p) => (sharedReply = sharedReply || shared.call(p)) };
     const per: Record<string, { final: Record<string, number>; leg: Record<string, number>; skipped?: string }> = {};
     for (const [arm, model] of Object.entries(arms)) {
       const raw: Record<string, string> = {};
-      const r = await rescoreGroup(g.entries, [openaiLeg(model, raw), sharedGemini], marketLabelForShow(g.showId));
+      const r = await rescoreGroup(g.entries, [variedLeg(model, raw), sharedLeg], marketLabelForShow(g.showId));
       const applied = new Map((r?.applied || []).map((a) => [a.file, a.comparative]));
       const parsed = parseComparativeResponse(raw.text || '', ids);
       per[arm] = {
@@ -163,7 +200,7 @@ async function main() {
       if (haveLeg) for (const arm of Object.keys(arms)) legs[arm].push(per[arm].leg[e.file]);
       rows.push({ showId: g.showId, band: g.bandKey, file: e.file, isolated: e.isolated, published: e.data.llmScore?.score,
         final: Object.fromEntries(Object.keys(arms).map((a) => [a, per[a].final[e.file]])),
-        openaiLeg: Object.fromEntries(Object.keys(arms).map((a) => [a, per[a].leg[e.file] ?? null])) });
+        [`${leg}Leg`]: Object.fromEntries(Object.keys(arms).map((a) => [a, per[a].leg[e.file] ?? null])) });
     }
     console.log(`  ${g.showId} [${g.bandKey}] ` + g.entries.map((e) => `${e.isolated}->${per.control.final[e.file]}/${per.candidate.final[e.file]}/${per.controlRerun.final[e.file]}`).join(' '));
   }
@@ -174,10 +211,10 @@ async function main() {
   const noiseFloor = compare(finals.control, finals.controlRerun, legs.control, legs.controlRerun);
   const report = {
     generatedAt: new Date().toISOString(),
-    card: 'BRO-7341',
-    job: 'comparative within-band rescore (models.js COMPARATIVE_OPENAI)',
-    control, candidate, seed,
-    method: 'Seeded settled 3-4 review band groups, stratified by band. Gemini called once per group and shared; production rescoreGroup combine + bucket clamp; OpenAI leg on control, candidate and control again (noise floor). Claude leg omitted in every arm.',
+    card: leg === 'gemini' ? 'BRO-7385' : 'BRO-7341',
+    job: leg === 'gemini' ? 'comparative within-band rescore (comparative-batch.js COMPARATIVE_PARAMS.geminiModel)' : 'comparative within-band rescore (models.js COMPARATIVE_OPENAI)',
+    leg, control, candidate, seed,
+    method: `Seeded settled 3-4 review band groups, stratified by band. ${shared.name} called once per group and shared; production rescoreGroup combine + bucket clamp; ${leg} leg on control, candidate and control again (noise floor). Claude leg omitted in every arm.`,
     groups: groups.length, skippedGroups, reviews: finals.control.length,
     gates: GATES,
     candidateVsControl,

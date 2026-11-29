@@ -551,7 +551,7 @@ gh workflow run "Rebuild Reviews Data" -f reason="Post bulk import sync"
 - **Runs:** Four half-price batch runs a day (`30 4`, `30 10`, `30 16`, `30 22` UTC, `--batch`, limit 400), auto-triggered by rebuild/collect/gather, or manually
 - **Catch-up waits for batch (BRO-5047, owner decision 2026-10-11):** a plain `workflow_dispatch` (no `show_id`, no `rescore_reason`, no action flag, `sync` not true) scores only reviews for shows in or near their opening-night window (`scripts/lib/scoring-lane.js`, `--only-urgent`) and skips entirely when there are none; everything else waits for the next batch run. Batch runs score urgent reviews synchronously (never batched) and batch the rest; their cost line prices the two shares separately. Plain chains no longer re-dispatch. Once-a-day extras (needsRescore drain, progress snapshot, Sunday calibration) run on `30 4` only. Kill switches: repo variables `DISABLE_BACKLOG_BATCH=1` (old behavior for dispatches) and `DISABLE_BATCH_SCORING=1`; per-run escape hatch `-f sync=true`.
 - **Concurrency:** `scoring-reviews` group (queued, not cancelled — separate from rebuild to avoid blocking)
-- **Does:** Scores reviews using 3-model ensemble (Claude Sonnet + gpt-4o + Gemini 2.5 Flash) with bucket-first approach
+- **Does:** Scores reviews using 3-model ensemble (models.js SCORING_SONNET + SCORING_OPENAI + SCORING_GEMINI; the comparative rescore uses COMPARATIVE_OPENAI + COMPARATIVE_GEMINI) with bucket-first approach
   - **Bucket-first scoring:** Models classify into bucket (Rave/Positive/Mixed/Negative/Pan) first, then score within range
   - **Voting logic:** Unanimous (all 3 agree) → Majority (2/3) → No consensus (uses median)
   - **Graceful degradation:** 3→2→1 model fallback if any model fails

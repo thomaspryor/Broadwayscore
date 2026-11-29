@@ -101,7 +101,36 @@ describe('modelShutdownStatus', () => {
     assert.deepEqual(wfHits, [], `retiring model in workflow: ${wfHits.join(', ')}`);
   });
 
-  // BRO-7339: gpt-5-mini and o3 shut down 2026-12-11 and were not in the table, so
+  // BRO-7385: gemini-2.5-flash sat in ACCEPTED_SHUTDOWNS two days before its
+  // 2026-12-01 cutoff while the comparative rescore still pinned it, and every guard
+  // above stayed green because accepted ids are exempt. An exemption may not ride
+  // through its date: within ACCEPTED_SHUTDOWN_MIN_DAYS it must be migrated and moved
+  // into MODEL_SHUTDOWNS (where the scan above then fails any caller left behind).
+  it('no accepted shutdown is past or near its date', () => {
+    const { ACCEPTED_SHUTDOWNS, ACCEPTED_SHUTDOWN_MIN_DAYS, MODEL_SHUTDOWNS } = require('../../scripts/lib/research-cost');
+    const today = process.env.SHUTDOWN_GUARD_TODAY || new Date().toISOString().slice(0, 10);
+    const near = Object.entries(ACCEPTED_SHUTDOWNS)
+      .map(([m, d]) => [m, d, Math.round((Date.parse(d) - Date.parse(today)) / 86400000)])
+      .filter(([, , days]) => days < ACCEPTED_SHUTDOWN_MIN_DAYS)
+      .map(([m, d, days]) => `${m} (${d}, ${days}d)`);
+    assert.deepEqual(near, [], `migrate these and move them to MODEL_SHUTDOWNS: ${near.join(', ')}`);
+    for (const m of Object.keys(ACCEPTED_SHUTDOWNS)) assert.ok(!MODEL_SHUTDOWNS[m], `${m} is in both tables`);
+  });
+
+  // BRO-7385: every pin in the central registry is clear of any dated shutdown.
+  it('no models.js pin has an announced or accepted shutdown', () => {
+    const { MODEL_SHUTDOWNS, ACCEPTED_SHUTDOWNS } = require('../../scripts/lib/research-cost');
+    const models = require('../../scripts/lib/models');
+    const fold = (id) => String(id).replace(/-\d{4}-\d{2}-\d{2}$|-\d{8}$/, '');
+    const bad = Object.entries(models).filter(([, id]) => typeof id === 'string')
+      .filter(([, id]) => MODEL_SHUTDOWNS[id] || MODEL_SHUTDOWNS[fold(id)] || ACCEPTED_SHUTDOWNS[id] || ACCEPTED_SHUTDOWNS[fold(id)])
+      .map(([k, id]) => `${k}=${id}`);
+    assert.deepEqual(bad, [], `retiring pins: ${bad.join(', ')}`);
+    const { COMPARATIVE_PARAMS } = require('../../scripts/lib/comparative-batch');
+    assert.equal(COMPARATIVE_PARAMS.geminiModel, models.COMPARATIVE_GEMINI);
+  });
+
+
   // no guard could fire. Pin the 2026-06-11 notice, and the pins that replaced them.
   it('registry holds the 2026-12-11 shutdowns; the replacement pins are live and priced', () => {
     const { MODEL_SHUTDOWNS, RATES, ratesFor, perTokenUsd } = require('../../scripts/lib/research-cost');

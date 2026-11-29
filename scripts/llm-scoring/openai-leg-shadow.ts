@@ -192,7 +192,7 @@ async function runShard() {
   if (!(controlClaudeModel in CLAUDE_RATES)) throw new Error(`unknown --control-claude-model ${controlClaudeModel}`);
   // BRO-7511: gemini-2.5-flash shuts down 2026-12-01 (Google auto-routes it to gemini-3.5-flash-lite).
   const shadowGeminiModel = flag('shadow-gemini-model');
-  if (shadowGeminiModel && !['gemini-3.5-flash-lite', 'gemini-2.5-flash'].includes(shadowGeminiModel)) throw new Error(`unknown --shadow-gemini-model ${shadowGeminiModel}`);
+  if (shadowGeminiModel && !['gemini-3.5-flash-lite'].includes(shadowGeminiModel)) throw new Error(`unknown --shadow-gemini-model ${shadowGeminiModel}`);
   // Without the key the shadow scorer is silently absent and every paid record lacks the arm.
   if (shadowGeminiModel && !process.env.GEMINI_API_KEY) throw new Error('--shadow-gemini-model needs GEMINI_API_KEY');
   const sampleN = Number(flag('sample', '1000'));

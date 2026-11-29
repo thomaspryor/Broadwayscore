@@ -24,7 +24,7 @@ import { ensembleScore, toModelScore, applyTailStretch } from './ensemble';
 export interface EnsembleScoringOptions {
   claudeModel: 'claude-sonnet-4-6' | 'claude-sonnet-5-5' | 'claude-haiku-4-5-20251001';
   openaiModel: OpenAIScoringModel;
-  geminiModel: 'gemini-3.5-flash-lite' | 'gemini-2.5-flash' | 'gemini-1.5-flash';
+  geminiModel: 'gemini-3.5-flash-lite';
   kimiModel: string;
   maxDelta: number;  // Maximum acceptable difference between models
   verbose: boolean;

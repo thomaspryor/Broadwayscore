@@ -21,7 +21,7 @@ import '../lib/refuse-under-bare-node-test.js'; // BRO-7984: exits 0 if the node
 import { EnsembleReviewScorer } from './ensemble-scorer';
 import { buildScoringInput, ReviewInputData } from './input-builder';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const { SCORING_OPENAI } = require('../lib/models'); // gpt-4o shuts down 2027-01-14 (BRO-7341)
+const { SCORING_OPENAI, SCORING_GEMINI } = require('../lib/models'); // gpt-4o shuts down 2027-01-14 (BRO-7341); gemini-2.5-flash 2026-12-01 (BRO-7385)
 
 // ========================================
 // TEST REVIEWS
@@ -138,7 +138,7 @@ async function runTests() {
     {
       claudeModel: 'claude-sonnet-4-6',
       openaiModel: SCORING_OPENAI,
-      geminiModel: 'gemini-2.5-flash',
+      geminiModel: SCORING_GEMINI,
       verbose: true
     }
   );

@@ -8,12 +8,12 @@
  * llm-batch.js's scoring builders, so these do not reuse those.
  */
 const { openaiChatBody } = require('./llm-batch');
-const { CLAUDE_SONNET } = require('./models');
+const { CLAUDE_SONNET, COMPARATIVE_GEMINI } = require('./models');
 const { parseComparativeResponse } = require('./comparative-band');
 
 const COMPARATIVE_PARAMS = Object.freeze({
   claudeModel: CLAUDE_SONNET,
-  geminiModel: 'gemini-2.5-flash',
+  geminiModel: COMPARATIVE_GEMINI, // BRO-7385 A/B: data/audit/comparative-gemini-ab-2026-11.json
   maxTokens: 2000,
   temperature: 0.3,
 });

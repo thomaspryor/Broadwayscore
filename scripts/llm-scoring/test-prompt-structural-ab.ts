@@ -41,7 +41,7 @@ import {
 } from './config';
 import { Bucket, ModelScore, EnsembleResult, SimplifiedLLMResult } from './types';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const { SCORING_OPENAI } = require('../lib/models'); // gpt-4o shuts down 2027-01-14 (BRO-7341)
+const { SCORING_OPENAI, SCORING_GEMINI } = require('../lib/models'); // gpt-4o shuts down 2027-01-14 (BRO-7341); gemini-2.5-flash 2026-12-01 (BRO-7385)
 
 // Load .env so API keys are available in raw `node`/`ts-node` runs
 try {
@@ -487,11 +487,11 @@ async function main() {
   const scorers = {
     claude: new ReviewScorer(claudeKey, { model: 'claude-sonnet-4-6', verbose: false }),
     openai: new OpenAIReviewScorer(openaiKey, { model: SCORING_OPENAI, verbose: false }),
-    // gemini-2.5-flash has separate quota pool from 2.0-flash; A/B uses 2.5
+    // the scoring Gemini pin (gemini-2.5-flash shut down 2026-12-01, BRO-7385)
     // because the production 2.0 quota is exhausted by daily CI cycles.
     // Production scorer still uses 2.0-flash — slight model mismatch in A/B
     // is acceptable since both are Gemini Flash family with similar behavior.
-    gemini: new GeminiScorer(geminiKey, { model: 'gemini-2.5-flash' as any, verbose: false }),
+    gemini: new GeminiScorer(geminiKey, { model: SCORING_GEMINI, verbose: false }),
   };
 
   console.log('='.repeat(70));

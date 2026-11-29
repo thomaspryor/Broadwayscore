@@ -115,27 +115,28 @@ const MODEL_SHUTDOWNS = {
   // workflow that still names them.
   'gpt-4o': '2027-01-14',
   'gpt-4o-mini': '2027-01-14',
+  // BRO-7385: every Gemini 2.5 pin moved (SCORING_GEMINI BRO-7511, GEMINI_FLASH/GEMINI_PRO,
+  // COMPARATIVE_GEMINI after its own rule-13 A/B), so these left ACCEPTED_SHUTDOWNS and
+  // the guard now fails any script or workflow that still names them.
+  // https://ai.google.dev/gemini-api/docs/deprecations (checked 2026-11-16).
+  'gemini-2.5-flash': '2026-12-01',
+  'gemini-2.5-pro': '2026-12-01',
 };
 
 // Models the repo knowingly still uses with an announced shutdown, each waiting on a
 // migration that needs its own A/B. Kept apart from MODEL_SHUTDOWNS
 // because that table feeds the any-announced-shutdown guard in research-cost.test.mjs;
 // The OpenAI and provider retirement audits read both, so the countdown is still tracked.
+// An entry may not ride through its date: tests/unit/research-cost.test.mjs fails once one
+// is within ACCEPTED_SHUTDOWN_MIN_DAYS of shutdown (BRO-7385: gemini-2.5-flash sat here
+// two days before its cutoff with a production caller still pinned).
+const ACCEPTED_SHUTDOWN_MIN_DAYS = 14;
 const ACCEPTED_SHUTDOWNS = {
   // BRO-7441: video-proto/tts.js uses audio/speech. OpenAI names
   // gpt-realtime-2.1-mini as the replacement, requiring a Realtime integration
   // and a voice/timing A/B before changing the social-video voiceover.
   // https://developers.openai.com/api/docs/deprecations (checked 2026-11-16).
   'gpt-4o-mini-tts': '2027-01-06',
-  // BRO-7511: review scoring moved to gemini-3.5-flash-lite (models.js SCORING_GEMINI,
-  // A/B data/audit/scoring-ab-2026-11-target.json). 2.5-flash stays accepted for the
-  // GEMINI_FLASH utility callers and the comparative rescore until they move;
-  // Pro powers review-factcheck/check.js and visual-qa.mjs. Keep their pins until
-  // fact-check/visual validation cover Google's replacements:
-  // Flash -> gemini-3.5-flash-lite; Pro -> gemini-3.8-flash.
-  // https://ai.google.dev/gemini-api/docs/deprecations (checked 2026-11-16).
-  'gemini-2.5-flash': '2026-12-01',
-  'gemini-2.5-pro': '2026-12-01',
 };
 
 /**
@@ -152,4 +153,4 @@ function modelShutdownStatus(model, todayStr, warnDays = 30) {
   return { status: daysLeft <= 0 ? 'dead' : daysLeft <= warnDays ? 'warn' : 'ok', shutdown, daysLeft };
 }
 
-module.exports = { RATES, WEB_SEARCH_CALL_USD, MODEL_SHUTDOWNS, ACCEPTED_SHUTDOWNS, ratesFor, perTokenUsd, countSearchCalls, researchCallCost, modelShutdownStatus };
+module.exports = { RATES, WEB_SEARCH_CALL_USD, MODEL_SHUTDOWNS, ACCEPTED_SHUTDOWNS, ACCEPTED_SHUTDOWN_MIN_DAYS, ratesFor, perTokenUsd, countSearchCalls, researchCallCost, modelShutdownStatus };
