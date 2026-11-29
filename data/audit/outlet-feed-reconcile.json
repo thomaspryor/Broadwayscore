@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T08:19:15.868Z",
+  "generatedAt": "2026-11-29T09:46:53.882Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -219,11 +219,15 @@
       "error": "HTTP 403 for https://exeuntnyc.com/reviews/feed/"
     },
     {
+      "outletId": "londonpubtheatres",
+      "error": "Timeout fetching https://www.londonpubtheatres.com/feed/rss2"
+    },
+    {
       "outletId": "fringereview",
       "error": "HTTP 403 for https://fringereview.co.uk/feed/"
     }
   ],
-  "itemsScanned": 796,
+  "itemsScanned": 781,
   "matchedGaps": 8,
   "possibleGaps": 11,
   "gaps": [
