@@ -254,9 +254,22 @@ function defaultTourStops(id) {
 // "Steppenwolf Theatre Company" share the distinctive token "steppenwolf".
 const HOUSE_GENERIC = new Set(['the', 'a', 'and', 'of', 'for', 'at', 'theatre', 'theater', 'theatres', 'theaters', 'company', 'co', 'inc', 'playhouse', 'center', 'centre', 'ctr', 'performing', 'arts', 'stage', 'tbd', 'tba', 'unknown', 'various']);
 
+// A resident company and the building it plays share no token ("LA Opera" vs "Dorothy Chandler
+// Pavilion"), so the subset test calls them different houses and stages a duplicate (BRO-8450
+// ship-check: TIC LA 7549 Candide vs the candide-regional-2026 row). Either name maps to one key.
+const HOUSE_ALIASES = [
+  [/\b(la|los angeles) opera\b|\bdorothy chandler\b/, 'house:dorothy-chandler'],
+  [/\bchicago shakespeare\b|\bnavy pier\b/, 'house:chicago-shakespeare'],
+  [/\blyric opera\b|\bcivic opera house\b/, 'house:lyric-opera-chicago'],
+  [/\b(la|los angeles) phil(harmonic)?\b|\bwalt disney concert hall\b/, 'house:walt-disney-concert-hall'],
+  [/\bsan diego opera\b|\bsan diego civic theatre\b/, 'house:san-diego-civic'],
+];
+
 /** Distinctive tokens of the house in a venue string ("Goodman Theatre, Chicago, IL" -> {goodman}). */
 function houseTokens(venue) {
   const first = String(venue || '').split(',')[0].toLowerCase().replace(/&/g, ' and ').replace(/'s\b/g, '');
+  const alias = HOUSE_ALIASES.find(([re]) => re.test(first));
+  if (alias) return new Set([alias[1]]);
   return new Set(first.split(/[^a-z0-9]+/).filter((t) => t && !HOUSE_GENERIC.has(t)));
 }
 const houseOf = (venue) => [...houseTokens(venue)].sort().join(' ');

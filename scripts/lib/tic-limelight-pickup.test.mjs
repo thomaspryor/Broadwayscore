@@ -302,3 +302,17 @@ test('runDaily stages both houses\' A Christmas Carol when the first one lands i
   assert.deepEqual(shows.map((s) => s.venue).sort(), ['Goodman Theatre, Chicago, IL', 'Paramount Theatre, Aurora, IL']);
   assert.notEqual(shows[0].id, shows[1].id);
 });
+
+// BRO-8450 ship-check: a resident company and its building share no token, so the subset test called
+// them different houses. Re-opening the old duplicate verdicts would have staged a second Candide.
+test('a resident company and the house it plays are the same house (LA Opera = Dorothy Chandler)', () => {
+  const la = getCity('la');
+  const row = { id: 'candide-regional-2026', title: 'Candide', category: 'regional', city: la.metro, venue: 'LA Opera, Los Angeles, CA', openingDate: '2026-11-14' };
+  const tic = { title: 'Candide', venue: 'Dorothy Chandler Pavilion', openingDate: '2026-11-14' };
+  assert.equal(stage.findDuplicate(tic, [row], la), row);
+  assert.equal(stage.sameHouse('Chicago Shakespeare Theater, Chicago, IL', 'Navy Pier, Chicago, IL'), true);
+  assert.equal(stage.sameHouse('Lyric Opera of Chicago', 'Civic Opera House, Chicago, IL'), true);
+  // An alias never merges two real houses.
+  assert.equal(stage.sameHouse('LA Opera, Los Angeles, CA', 'Geffen Playhouse, Los Angeles, CA'), false);
+  assert.equal(stage.sameHouse('Paramount Theatre, Aurora, IL', 'Goodman Theatre, Chicago, IL'), false);
+});
