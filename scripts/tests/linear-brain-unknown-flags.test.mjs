@@ -105,3 +105,34 @@ test('every flag linear-session reads is declared for some command', () => {
   const missing = [...readFlags('linear-session.js')].filter((f) => !NOT_FLAGS.has(f) && !declared.has(f));
   assert.deepEqual(missing, []);
 });
+
+test('a mistyped command named like an Object.prototype key prints no stack trace', () => {
+  const res = run('scripts/linear-brain.js', 'constructor', '--x');
+  assert.doesNotMatch(res.stderr, /TypeError/);
+});
+
+test('the dispatch watchdog flag set is accepted by linear-next (--allow-fresh-claim)', () => {
+  const res = run('scripts/linear-next.js', '--id', 'BRO-1', '--headless', '--allow-fresh-claim', '--dry-run');
+  assert.doesNotMatch(res.stderr, /unknown flag/);
+});
+
+test('LINEAR_CLI_STRICT_FLAGS=0 downgrades the refusal to a warning', () => {
+  const res = spawnSync(process.execPath, ['scripts/linear-session.js', 'ping', '--bogus'], {
+    cwd: ROOT, encoding: 'utf8', timeout: 20000, env: { ...process.env, LINEAR_API_KEY: '', LINEAR_CLI_STRICT_FLAGS: '0' } });
+  assert.match(res.stderr, /ignoring unknown flag/);
+});
+
+const BSC_NEXT_ONLY = new Set(['allow-closed-card', 'allow-reopen-suspect']);
+test('every allow-* flag the dispatch guard libs read is declared in linear-next', () => {
+  const next = fs.readFileSync(new URL('../linear-next.js', import.meta.url), 'utf8');
+  const declared = next.match(/const LINEAR_NEXT_FLAGS = \[([^\]]*)\]/)[1];
+  const missing = [];
+  for (const f of ['fresh-claim-guard.js', 'dispatch-guards.js', 'linear-dispatch.js']) {
+    const src = fs.readFileSync(new URL(`../lib/${f}`, import.meta.url), 'utf8');
+    for (const m of src.matchAll(/\b(?:opts|o|args)\['(allow-[a-z-]+)'\]/g)) {
+      if (BSC_NEXT_ONLY.has(m[1])) continue; // read by bsc-next, not this CLI
+      if (!declared.includes(`'${m[1]}'`)) missing.push(`${f}:${m[1]}`);
+    }
+  }
+  assert.deepEqual(missing, []);
+});
