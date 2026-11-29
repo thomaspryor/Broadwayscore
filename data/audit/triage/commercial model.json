@@ -1,7 +1,7 @@
 {
   "system": "commercial model",
   "status": "warn",
-  "lastChecked": "2026-11-28T16:04:54.888Z",
+  "lastChecked": "2026-11-29T10:26:23.530Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,7 +9,7 @@
     {
       "name": "Commercial model: stored vs fresh run",
       "status": "warn",
-      "message": "1 of 483 records differ from a fresh run (1 same-day, 0 drift, 0 method): oh-mary [same-day] run 2026-11-28 stored 1148.2%, same inputs give 1157%"
+      "message": "1 of 483 records differ from a fresh run (0 same-day, 1 drift, 0 method): two-strangers [drift] last run 2026-11-28 stored -23.8%, now 5.7%"
     },
     {
       "name": "Commercial model: Boring Waltz fit",
