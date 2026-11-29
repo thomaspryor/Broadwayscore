@@ -12,7 +12,17 @@ test('bww_days input defaults to 45 and is passed via env, never interpolated in
 });
 
 test('coverage call reads the validated D/P variables, with the 45-day/4-page schedule default and a 160-day clamp', () => {
-  assert.match(wf, /D=45; P=4/);
+  assert.match(wf, /D=45; PG=4/);
   assert.match(wf, /BWW_DAYS_IN > 160 \? 160 : BWW_DAYS_IN/);
-  assert.match(wf, /bww-regional-coverage\.js --days="\$D" --max-pages="\$P"/);
+  assert.match(wf, /bww-regional-coverage\.js --days="\$D" --max-pages="\$PG"/);
+});
+
+test('bww_city input is regex-validated, env-passed, and reaches the add step (no shell interpolation)', () => {
+  assert.match(wf, /BWW_CITY_IN: \$\{\{ inputs\.bww_city \|\| '' \}\}/);
+  assert.match(wf, /bww-regional-add-plan\.js --apply --max=8 \$CITY/);
+  assert.doesNotMatch(wf, /run:[^\n]*\$\{\{ inputs\.bww_city/);
+});
+
+test('the max-pages variable is not the same name the plan re-dispatch loop reuses', () => {
+  assert.doesNotMatch(wf, /--max-pages="\$P"/);
 });
