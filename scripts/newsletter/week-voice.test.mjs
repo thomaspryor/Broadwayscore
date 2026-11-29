@@ -189,7 +189,7 @@ test('WE catch-up note explains grace-window cards (2026-11-23: four openings ov
   const st = (avg, isCatchUp = false) => ({ agg: { avg }, isCatchUp });
   const rows = [st(62), st(79), st(69), st(69), ...Array.from({ length: 7 }, () => st(80, true))];
   assert.equal(composeWeOpener(rows, { typical: 9 }), 'A quieter week in London, with four openings.', 'opener still counts in-week only');
-  assert.equal(weCatchUpNote(rows, { graceDays: 14 }), 'Also below: seven shows that opened in the past two weeks and now have enough reviews to score.');
+  assert.equal(weCatchUpNote(rows, { graceDays: 14 }), 'Also below: seven recent openings we had not covered yet.');
   assert.equal(weCatchUpNote([st(70), st(70, true)], { graceDays: 14 }), '', 'one catch-up needs no note');
   assert.equal(weCatchUpNote(rows), '', 'no window, no claim');
 });

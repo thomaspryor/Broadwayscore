@@ -1112,21 +1112,23 @@ function biggestMoverSection() {
   // user-visible move; an A → A- is). Compares latest audience snapshot
   // (~weekStart) against current audience-buzz.json. NYC only.
   function audienceGradeMovers() {
-    const snapDir = path.join(repo, 'data/audience-snapshots');
-    let snapFile;
-    try {
-      // Pick the most recent dated snapshot on/before weekStart, ACROSS SEASONS.
-      // This used to hardcode the `2025-26-` season prefix; when the season
-      // rolled to `2026-27-` the picker silently kept comparing against the last
-      // 2025-26 snapshot (May 19), so by late June the "audience movers" reflected
-      // ~5 weeks of drift, not the week. Match any `<season>-YYYY-MM-DD` file and
-      // sort by the embedded date so the freshest baseline always wins, whatever
-      // the season prefix. Baselines are excluded (they're season anchors, not
-      // weekly cadence points).
-      // Stale baselines (older than AUDIENCE_BASELINE_MAX_AGE_DAYS) return null:
-      // see audience-snapshot-pick.mjs.
-      snapFile = pickAudienceSnapshot(fs.readdirSync(snapDir), weekStartStr) || undefined;
-    } catch { return []; }
+    // Baseline: the private full-corpus weekly history first (all shows,
+    // freshness-guarded at write time; checkout-core-data clones it to
+    // /tmp/core-data-checkout), then the public Tony-season files. A dir with
+    // no recent-enough file is skipped, so a stale baseline is never used
+    // (BRO-8500: a June file produced a fake "+1364 reviews" mover in November).
+    const snapDirs = [
+      process.env.AUDIENCE_HISTORY_DIR,
+      '/tmp/core-data-checkout/audience-history',
+      path.join(repo, 'data/audience-history'),
+      path.join(repo, 'data/audience-snapshots'),
+    ].filter(Boolean);
+    let snapDir, snapFile;
+    for (const d of snapDirs) {
+      let f = null;
+      try { f = pickAudienceSnapshot(fs.readdirSync(d), weekStartStr); } catch { /* dir absent */ }
+      if (f) { snapDir = d; snapFile = f; break; }
+    }
     if (!snapFile) return [];
     let before;
     try { before = JSON.parse(fs.readFileSync(path.join(snapDir, snapFile), 'utf8')); }
@@ -3290,7 +3292,7 @@ if (_ai) {
 // WE edition: say what the grace-window catch-up cards are, after the
 // opening whatever wrote it (week-voice.mjs weCatchUpNote). Skipped when the
 // owner wrote the lede.
-if (IS_WE && !process.env.LEDE_OVERRIDE && ledeText) {
+if (IS_WE && !process.env.LEDE_OVERRIDE && ledeText && !_dropSet.has('london-openings') && lon) {
   const _catchUp = weCatchUpNote(weOpeningStories(), { graceDays: LONDON_GRACE_DAYS });
   if (_catchUp && !ledeText.includes(_catchUp)) ledeText = `${ledeText} ${_catchUp}`;
 }

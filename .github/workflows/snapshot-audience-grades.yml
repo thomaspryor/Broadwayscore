@@ -1,20 +1,15 @@
 name: Snapshot Audience Grades
 
-# Captures weekly audience-grade snapshots. Two readers:
-# - Tony Predictions backtests ("what audience scores looked like AT VOTING
-#   TIME", unbiased by post-Tony halo ratings).
-# - The weekly newsletter's audience "Biggest Mover" rows, which diff the
-#   snapshot dated the issue's Monday against current data
-#   (scripts/newsletter/audience-snapshot-pick.mjs refuses a baseline more
-#   than 10 days old). This ran April to June only until 2026-11-29, so from
-#   July the newsletter compared against the June 30 file and printed five
-#   months of drift as one week's move.
+# Captures audience-grade snapshots at fixed points before/after Tony Awards.
+# These snapshots preserve "what audience scores looked like AT VOTING TIME"
+# so future Tony Predictions backtests aren't biased by post-Tony halo ratings
+# accumulating on winners.
 
 on:
   schedule:
-    # Every Monday 14:00 UTC, year-round: the file is dated the newsletter
-    # issue's weekStart (Monday), after the Sunday audience scrapers.
-    - cron: '0 14 * * 1'
+    # Weekly during Tony awards season (April 1 → June 30)
+    # Cron runs every Tuesday at 14:00 UTC (10am ET) — covers nominee window
+    - cron: '0 14 * 4-6 2'
   workflow_dispatch:
     inputs:
       season:
@@ -30,10 +25,6 @@ on:
         required: false
         type: boolean
         default: true
-
-concurrency:
-  group: snapshot-audience-grades
-  cancel-in-progress: false
 
 permissions:
   contents: write

@@ -17,3 +17,8 @@ test('baseline files and undated names are ignored; none at all is null', () => 
   assert.equal(pickAudienceSnapshot([], '2026-11-23'), null);
   assert.equal(pickAudienceSnapshot(['2026-27-2026-11-17.json'], '2026-11-23'), '2026-27-2026-11-17.json');
 });
+
+test('private history files (no season prefix) are picked too', () => {
+  assert.equal(pickAudienceSnapshot(['2026-11-16.json', '2026-11-23.json', '2026-11-30.json'], '2026-11-23'), '2026-11-23.json');
+  assert.equal(pickAudienceSnapshot(['2026-11-02.json'], '2026-11-23'), null, 'three weeks old is stale');
+});

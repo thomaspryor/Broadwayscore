@@ -336,7 +336,9 @@ export function composeWeOpener(stories, { typical } = {}) {
 // generate.mjs. Input: weOpeningStories() rows.
 export function weCatchUpNote(stories, { graceDays } = {}) {
   const late = (stories || []).filter(x => x.isCatchUp).length;
+  // Catch-up cards are shows that opened within graceDays before weekStart
+  // and were not featured yet. Claim only that: no exact span (a Sunday send
+  // makes "the past two weeks" false) and no claim about review counts.
   if (late < 2 || !(graceDays > 0)) return '';
-  const span = graceDays === 14 ? 'the past two weeks' : `the past ${graceDays} days`;
-  return `Also below: ${word(late)} shows that opened in ${span} and now have enough reviews to score.`;
+  return `Also below: ${word(late)} recent openings we had not covered yet.`;
 }
