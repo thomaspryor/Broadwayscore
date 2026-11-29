@@ -39933,7 +39933,7 @@
       "firstSeen": "2026-11-09T03:33:12.490Z",
       "incidentOpenedAt": "2026-11-29T01:40:33.473Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-29T02:44:34.679Z",
+      "lastSeen": "2026-11-29T03:24:51.007Z",
       "lastNotifiedAt": "2026-11-29T01:40:33.473Z",
       "lastSurfacedAt": "2026-11-29T01:40:33.473Z",
       "notifyCount": 21,
@@ -39941,7 +39941,7 @@
       "linearIdentifier": null,
       "notifyCountAtRelease": 16,
       "sweptTracker": "BRO-8225",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "gap:iphigenie-en-tauride-english-national-opera-west-end-2026/sunday-times--unknown.json": {
       "status": "resolved",
@@ -49443,7 +49443,7 @@
       "resolvedAt": "2026-11-23T15:56:35.669Z"
     },
     "land:land/bro-8056-p2-reader": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-8056-p2-reader",
       "firstSeen": "2026-11-23T15:18:42.085Z",
@@ -49453,7 +49453,8 @@
       "lastSurfacedAt": "2026-11-23T15:18:42.085Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-11-29T03:29:38.468Z"
     },
     "land:land/bro-8124-temp-checkout-reap": {
       "status": "open",
@@ -49631,13 +49632,13 @@
       "title": "Test red on main: live build yields season and deep-dive prompts with shows [testCodeFailure]",
       "firstSeen": "2026-11-23T17:11:27.296Z",
       "incidentOpenedAt": "2026-11-23T17:11:27.296Z",
-      "lastSeen": "2026-11-29T03:17:51.051Z",
+      "lastSeen": "2026-11-29T03:45:36.044Z",
       "lastNotifiedAt": "2026-11-28T20:37:25.280Z",
       "lastSurfacedAt": "2026-11-28T20:37:25.280Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 17
+      "silentRefires": 19
     },
     "land-preexisting:scripts/tests/research-prompts.test.mjs::build refuses to splice without Form D files unless --no-fo#bc2635ad4c": {
       "status": "open",
@@ -49645,13 +49646,13 @@
       "title": "Test red on main: build refuses to splice without Form D files unless --no-formd [testCodeFailure]",
       "firstSeen": "2026-11-23T17:11:27.324Z",
       "incidentOpenedAt": "2026-11-23T17:11:27.324Z",
-      "lastSeen": "2026-11-29T03:17:51.084Z",
+      "lastSeen": "2026-11-29T03:45:36.074Z",
       "lastNotifiedAt": "2026-11-28T20:37:25.310Z",
       "lastSurfacedAt": "2026-11-28T20:37:25.310Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 17
+      "silentRefires": 19
     },
     "land:land/job/linear-BRO-8167-mwtgpag4": {
       "status": "resolved",
@@ -50732,13 +50733,13 @@
       "title": "Test red on main: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a ",
       "firstSeen": "2026-11-25T05:33:43.517Z",
       "incidentOpenedAt": "2026-11-25T05:33:43.517Z",
-      "lastSeen": "2026-11-29T03:17:51.231Z",
+      "lastSeen": "2026-11-29T03:45:36.206Z",
       "lastNotifiedAt": "2026-11-29T02:30:35.251Z",
       "lastSurfacedAt": "2026-11-29T02:30:35.251Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 4
     },
     "land:land/bro-8289-retro": {
       "status": "open",
@@ -51205,13 +51206,13 @@
       "title": "Test red on main: real data loads and gives the expected answers for the four JS outlets [testCodeFailure]",
       "firstSeen": "2026-11-25T21:15:32.320Z",
       "incidentOpenedAt": "2026-11-25T21:15:32.320Z",
-      "lastSeen": "2026-11-29T03:17:51.258Z",
+      "lastSeen": "2026-11-29T03:45:36.231Z",
       "lastNotifiedAt": "2026-11-28T22:54:33.999Z",
       "lastSurfacedAt": "2026-11-28T22:54:33.999Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 11
+      "silentRefires": 13
     },
     "live-data-test:tests/unit/site-search-market-history-live.test.mjs::real data loads and gives the expected answers for the four JS outlets": {
       "status": "open",
@@ -51654,13 +51655,13 @@
       "title": "Test red on main: real shows.json: zero un-reviewed hits [testCodeFailure]",
       "firstSeen": "2026-11-27T12:14:42.889Z",
       "incidentOpenedAt": "2026-11-27T12:14:42.889Z",
-      "lastSeen": "2026-11-29T03:17:51.139Z",
+      "lastSeen": "2026-11-29T03:45:36.128Z",
       "lastNotifiedAt": "2026-11-28T12:16:10.919Z",
       "lastSurfacedAt": "2026-11-28T12:16:10.919Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 50
+      "silentRefires": 52
     },
     "land-preexisting:tests/unit/id-year-drift.test.mjs::ingestion-year stamp (BRO-2829)": {
       "status": "open",
@@ -51668,13 +51669,13 @@
       "title": "Test red on main: ingestion-year stamp (BRO-2829)",
       "firstSeen": "2026-11-27T12:14:42.921Z",
       "incidentOpenedAt": "2026-11-27T12:14:42.921Z",
-      "lastSeen": "2026-11-29T03:17:51.174Z",
+      "lastSeen": "2026-11-29T03:45:36.156Z",
       "lastNotifiedAt": "2026-11-28T12:16:10.952Z",
       "lastSurfacedAt": "2026-11-28T12:16:10.952Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 50
+      "silentRefires": 52
     },
     "broadcast:never-sent:a-christmas-carol-west-end-2026": {
       "status": "open",
@@ -52203,13 +52204,13 @@
       "title": "Test red on main: West End 2026-11-09 features Pride under its plain title with a \"moved\" editorial note [testCodeFailure]",
       "firstSeen": "2026-11-28T17:23:41.458Z",
       "incidentOpenedAt": "2026-11-28T17:23:41.458Z",
-      "lastSeen": "2026-11-29T03:17:51.205Z",
+      "lastSeen": "2026-11-29T03:45:36.182Z",
       "lastNotifiedAt": "2026-11-28T17:23:41.458Z",
       "lastSurfacedAt": "2026-11-28T17:23:41.458Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 33
+      "silentRefires": 35
     },
     "dependabot-pr:1207": {
       "status": "open",
@@ -52352,13 +52353,13 @@
       "title": "Test red on main: hub shows with a closingDate carry a closingDateSource [testCodeFailure]",
       "firstSeen": "2026-11-28T21:35:40.451Z",
       "incidentOpenedAt": "2026-11-28T21:35:40.451Z",
-      "lastSeen": "2026-11-29T03:17:51.112Z",
+      "lastSeen": "2026-11-29T03:45:36.101Z",
       "lastNotifiedAt": "2026-11-28T21:35:40.451Z",
       "lastSurfacedAt": "2026-11-28T21:35:40.451Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 15
+      "silentRefires": 17
     },
     "land:land/bro-8462-void-not-reject": {
       "status": "resolved",
@@ -52394,13 +52395,13 @@
       "title": "main test.yml red: Unit Test Shard (3) / Run scripts/lib tests shard — \"per-show query carries the quoted title; targets are newest-opening first and capped\"",
       "firstSeen": "2026-11-29T01:11:43.619Z",
       "incidentOpenedAt": "2026-11-29T01:11:43.619Z",
-      "lastSeen": "2026-11-29T03:09:13.795Z",
+      "lastSeen": "2026-11-29T03:30:10.774Z",
       "lastNotifiedAt": "2026-11-29T01:11:43.619Z",
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-8469",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land-preexisting:scripts/lib/outlet-listing-per-show-serp.test.mjs::per-show query carries the quoted title; targets #68c1f4fd4d": {
       "status": "open",
@@ -52408,13 +52409,13 @@
       "title": "Test red on main: per-show query carries the quoted title; targets are newest-opening first and capped [testCodeFailure]",
       "firstSeen": "2026-11-29T00:37:42.488Z",
       "incidentOpenedAt": "2026-11-29T00:37:42.488Z",
-      "lastSeen": "2026-11-29T03:17:51.284Z",
+      "lastSeen": "2026-11-29T03:45:36.257Z",
       "lastNotifiedAt": "2026-11-29T00:37:42.488Z",
       "lastSurfacedAt": "2026-11-29T00:37:42.488Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 9
     },
     "land:land/bro-8468-fanout-guards": {
       "status": "resolved",
@@ -52468,6 +52469,19 @@
       "lastSeen": "2026-11-29T02:12:22.766Z",
       "lastNotifiedAt": "2026-11-29T02:12:22.766Z",
       "lastSurfacedAt": "2026-11-29T02:12:22.766Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/bro-8471-regional-grace": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-8471-regional-grace",
+      "firstSeen": "2026-11-29T03:42:54.024Z",
+      "incidentOpenedAt": "2026-11-29T03:42:54.024Z",
+      "lastSeen": "2026-11-29T03:42:54.024Z",
+      "lastNotifiedAt": "2026-11-29T03:42:54.024Z",
+      "lastSurfacedAt": "2026-11-29T03:42:54.024Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null

@@ -1,26 +1,36 @@
 {
   "processed": [
     "dracula-a-comedy-of-terrors-regional-2026/broadwayworld--unknown.json",
-    "bat-boy-the-musical-regional-2026/stageandcinema--unknown.json"
+    "bat-boy-the-musical-regional-2026/stageandcinema--unknown.json",
+    "fly-you-fools-off-west-end-2026/curtain-call-reviews--unknown.json"
   ],
-  "failed": [],
+  "failed": [
+    "fly-you-fools-off-west-end-2026/beyondthecurtain--unknown.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "bat-boy-the-musical-regional-2026/stageandcinema--unknown.json"
+      "bat-boy-the-musical-regional-2026/stageandcinema--unknown.json",
+      "fly-you-fools-off-west-end-2026/curtain-call-reviews--unknown.json"
     ],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "pride-bridge-theatre-off-west-end-2026/theatre-weekly--greg-stewart.json",
+      "santas-first-christmas-off-west-end-2026/primarytimes--unknown.json",
+      "hamlet-hail-to-the-thief-off-west-end-2026/rolandcat--roviews.json"
+    ],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
+    "archiveToday": [
+      "data/review-texts/fly-you-fools-off-west-end-2026/beyondthecurtain--unknown.json"
+    ],
     "archive": [
       "dracula-a-comedy-of-terrors-regional-2026/broadwayworld--unknown.json"
     ]
   },
   "startTime": "2026-11-29T03:00:48.351Z",
-  "lastProcessed": "bat-boy-the-musical-regional-2026/stageandcinema--unknown.json",
+  "lastProcessed": "fly-you-fools-off-west-end-2026/beyondthecurtain--unknown.json",
   "log": []
 }
