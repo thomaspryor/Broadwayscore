@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7250-d261129-r27",
   "planId": "60ae2b2b-85ae-4cb7-aaa5-932631c81668",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-11-29T19:09:58.938Z",
   "submitter": {
     "name": null,
@@ -40,5 +40,14 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-11-29T19:14:39.858Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-25th-annual-putnam-county-spelling-bee-company-regional-2027"
+    }
+  ],
+  "executedIn": "ci"
 }
