@@ -315,7 +315,8 @@ jobs:
     # BRO-7117: 374->379 for the 5-min opening-night timeout headroom audit step (job-timeout-margin gate).
     # BRO-8057: 379->382 for the 3-min seat-note value-expiry audit step (job-timeout-margin gate).
     # BRO-8449: 382->385 for the 3-min url-place included-review audit step (job-timeout-margin gate).
-    timeout-minutes: 385
+    # BRO-8395: 385->389 for the 3-min land-timing invariants step (job-timeout-margin gate).
+    timeout-minutes: 389
     permissions:
       contents: write
       issues: write
@@ -474,6 +475,19 @@ jobs:
         continue-on-error: true
         run: |
           bash scripts/lib/park-triage.sh park
+
+      # BRO-8395: exit 1 when a test file behind 3+ land refusals in 7 days is missing from INVARIANT_TESTS
+      # (scripts/lib/land-fast-tests.js); the report prints the missing files to stderr. Advisory first
+      # (CLAUDE.md rule 19). Read-only (GitHub API), writes nothing, so it sits before the commit steps.
+      - name: Land timing invariants audit
+        if: always()
+        # lint-allow-swallow: advisory (CLAUDE.md rule 19); exit 1 lists the missing test files in this log
+        # and the next daily run re-checks, it writes no audit file and gates nothing.
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/lib/land-timing-report.js --days=7 --check-invariants
 
       # BRO-2529: isolated commit for the 4 files "Affiliate health monitor"
       # and "Run health check" already wrote to disk above, positioned
