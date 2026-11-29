@@ -332,6 +332,11 @@ function gapUrlIdentity(u) {
     .replace(/^www\./i, '')
     .replace(/^([^/]+)/, (h) => h.toLowerCase())
     .replace(/\/comment-page-\d+\/*(?=\?|$)/i, '')
+    // BRO-6716: a trailing /amp segment is the AMP copy of the same article
+    // (WordPress, Metro, Express). Verdict/BWW cite either form, so the AMP
+    // LouReviews Oh, Mary! link read as a gap while the canonical URL was live,
+    // and 14 live reviews stored at /amp/ looked uncaptured when cited bare.
+    .replace(/\/amp\/*(?=\?|$)/i, '')
     .replace(/\/+(?=\?|$)/, '');
 }
 
