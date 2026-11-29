@@ -168,6 +168,8 @@ test('textNamesVenue (BRO-8493): a common single-word house needs proper-noun fo
   const alliance = 'Alliance Theatre, Atlanta, GA';
   assert.equal(textNamesVenue('An alliance of players, the Signature moment.', alliance), false);
   assert.equal(textNamesVenue('At the Alliance Stage now.', alliance), true);
+  assert.equal(textNamesVenue('The Supreme Court ruled. ' + 'x '.repeat(200) + 'Weather in Chicago.', court), false);
+  assert.equal(textNamesVenue('COURT THEATRE REVIEW', court), true);
   assert.equal(textNamesVenue('Theatre West opens', 'Theatre West, Los Angeles, CA'), true);
 });
 

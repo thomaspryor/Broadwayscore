@@ -107,3 +107,8 @@ test('the title appears twice and only the second occurrence has the month: kept
   const text = 'Hamlet. ' + 'filler '.repeat(150) + 'Hamlet Dec 5 - Jan 10.';
   assert.equal(S.fromPageRows(pageRow('Hamlet', '2026-12-05', '2027-01-10'), pageOpts(text)).length, 1);
 });
+
+test('a short title does not borrow a date from a longer word that contains it', () => {
+  const text = 'We advocate for the arts. Cats and dogs welcome. ' + 'filler '.repeat(20) + 'Wicked Dec 5 - Jan 10.';
+  assert.deepEqual(S.fromPageRows(pageRow('Cat', '2026-12-05', '2027-01-10'), pageOpts(text)), []);
+});

@@ -73,10 +73,10 @@ const monthIn = (text, iso) => {
  */
 const MONTH_WINDOW = 400;
 function monthNearTitle(pageText, title, row) {
-  const words = String(title).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').split(/[^A-Za-z0-9]+/).filter(Boolean);
+  const words = String(title).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   if (!words.length) return false;
   const text = String(pageText || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
-  const re = new RegExp(words.join('[^A-Za-z0-9]+'), 'gi');
+  const re = new RegExp(`(?<![\\p{L}\\p{N}])${words.join('[^\\p{L}\\p{N}]+')}(?![\\p{L}\\p{N}])`, 'giu');
   for (let m = re.exec(text); m; m = re.exec(text)) {
     const win = text.slice(Math.max(0, m.index - MONTH_WINDOW), m.index + m[0].length + MONTH_WINDOW);
     if (monthIn(win, row.start) || monthIn(win, row.end)) return true;
