@@ -299,15 +299,29 @@ test('BRO-7145 review: the ingest run\'s own file (first seen minutes before its
 
 test('BRO-8490: a text commit on a file first seen minutes earlier, or whose text automation fetched days before, is no first-pass miss', () => {
   const at = embargo + 30 * 3600000;
-  const c = { sha: 'eeee222255', at: iso(at), author: 'Tom Pryor', email: 'owner@example.com', subject: 'feat: gap-recovery driver checkpoint 4 - 4 accepted (card Stage 2)', files: [`${show.id}/british-theatre--x.json`], added: [] };
-  const btg = (o) => ({ ...good(1), _file: `${show.id}/british-theatre--x.json`, outletId: 'british-theatre', ingestOrigin: 'automated', source: 'outlet-listing-poller', ...o });
-  const misses = (fs) => og.firstPassMisses([{ ...og.gradeOpening({ show, files: fs, commits: [c], gapResult, missingCited: 0, nowMs: closed }), category: show.category }]).filter((r) => r.outletId === 'british-theatre');
+  const path = `${show.id}/british-theatre--x.json`;
+  const driver = { sha: 'eeee222255', at: iso(at), author: 'Tom Pryor', email: 'owner@example.com', subject: 'feat: gap-recovery driver checkpoint 4 - 4 accepted (card Stage 2)', files: [path], added: [] };
+  const hand = { ...driver, sha: 'eeee222266', author: 'github-actions[bot]', email: 'github-actions[bot]@users.noreply.github.com', subject: `ingest-urls: 6 review(s) for ${show.id}` };
+  const btg = (o) => ({ ...good(1), _file: path, outletId: 'british-theatre', ingestOrigin: 'automated', source: 'outlet-listing-poller', contentTier: 'complete', ...o });
+  const grade = (fs, c) => og.gradeOpening({ show, files: [...files, ...fs], commits: [c], gapResult, missingCited: 0, nowMs: closed });
+  const misses = (fs, c = driver) => og.firstPassMisses([{ ...grade(fs, c), category: show.category }]).filter((r) => r.outletId === 'british-theatre');
+  const fresh = btg({ firstSeenAt: iso(at - 8 * 60000), textFetchedAt: iso(at - 60000), fetchMethod: 'gap-recovery-refetch-free' });
+  const old = btg({ firstSeenAt: iso(at - 50 * 3600000), textFetchedAt: iso(at - 48 * 3600000), fetchMethod: 'scrapingdog' });
   // Christmas Carol / Jack and the Beanstalk: seen 8 minutes before the driver's refetch
-  assert.equal(misses([...files, btg({ firstSeenAt: iso(at - 8 * 60000), textFetchedAt: iso(at - 60000), fetchMethod: 'gap-recovery-refetch-free' })]).length, 0);
-  // Cloud 9: poller text fetched two days before the later commit
-  assert.equal(misses([...files, btg({ firstSeenAt: iso(at - 50 * 3600000), textFetchedAt: iso(at - 48 * 3600000), fetchMethod: 'scrapingdog' })]).length, 0);
-  // Real miss: seen long before, text only arrived through the recovery driver
-  assert.deepEqual(misses([...files, btg({ firstSeenAt: iso(at - 50 * 3600000), textFetchedAt: iso(at - 60000), fetchMethod: 'gap-recovery-paid-fetch' })]).map((r) => r.cause), ['text-gap']);
-  // Unknown timing proves nothing
-  assert.deepEqual(misses([...files, btg({ firstSeenAt: null, textFetchedAt: null })]).map((r) => r.cause), ['text-gap']);
+  assert.equal(misses([fresh]).length, 0);
+  // Cloud 9: poller text fetched two days before a later ingest-urls (hand-path) commit
+  assert.equal(misses([old], hand).length, 0);
+  assert.equal(grade([old], hand).redundantHands.some((r) => r.cause === 'false-alarm'), true);
+  // Real misses stay misses: text came through the recovery driver, an excerpt, an ingest-urls file, unknown timing, a rename
+  assert.deepEqual(misses([{ ...old, textFetchedAt: iso(at - 60000), fetchMethod: 'gap-recovery-paid-fetch' }]).map((r) => r.cause), ['text-gap']);
+  assert.deepEqual(misses([{ ...old, contentTier: 'excerpt' }]).map((r) => r.cause), ['text-gap']);
+  assert.deepEqual(misses([{ ...old, source: 'ingest-urls' }]).map((r) => r.cause), ['text-gap']);
+  assert.deepEqual(misses([{ ...old, fullText: '' }]).map((r) => r.cause), ['text-gap']);
+  assert.deepEqual(misses([btg({ firstSeenAt: null, textFetchedAt: null })]).map((r) => r.cause), ['text-gap']);
+  assert.deepEqual(misses([old], { ...hand, added: [path] }).map((r) => r.cause), ['discovery-gap']);
+  // grace is for automated driver commits only: a hand commit on a fresh file stays a miss, as does a fresh excerpt
+  assert.deepEqual(misses([fresh], { ...hand, author: 'Tom Pryor' }).map((r) => r.cause), ['text-gap']);
+  assert.deepEqual(misses([{ ...fresh, contentTier: 'excerpt' }]).map((r) => r.cause), ['text-gap']);
+  // a file first seen AFTER the commit is not "fresh"
+  assert.deepEqual(misses([btg({ firstSeenAt: iso(at + 3600000), textFetchedAt: null })]).map((r) => r.cause), ['text-gap']);
 });

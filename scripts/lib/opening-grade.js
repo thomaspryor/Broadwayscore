@@ -206,13 +206,17 @@ function causeOfSignal({ kind, source, fileChange } = {}) {
  * already fetched the full text a margin before it (Cloud 9: poller text on 11-12, an ingest-urls
  * commit on 11-14 only added a source). Unknown timing or no file proves nothing, so it stays a miss.
  */
-function textAlreadyFirstPass(files, showId, outletId, atMs) {
-  const mine = (files || []).filter((f) => f && !f.duplicateOf && outletIdFromFile(f._file, showId) === outletId);
-  if (!mine.length || atMs == null) return false;
+function textAlreadyFirstPass(files, show, rtDir, outletId, atMs, commit, { grace = false } = {}) {
+  const paths = ((commit && commit.files) || []).filter((p) => p.startsWith(`${show.id}/`) && outletIdFromFile(p, show.id) === outletId);
+  // A commit that added or renamed an outlet file may carry a real repair, and without a file list there is nothing to judge.
+  if (!commit || !Array.isArray(commit.added) || paths.some((p) => commit.added.includes(p))) return false;
+  const mine = (files || []).filter((f) => f && paths.includes(f._file));
+  if (!mine.length || mine.length < paths.length || atMs == null) return false;
   return mine.every((f) => {
+    if (f.duplicateOf || !isLiveFile(f, show, rtDir)) return false;
     const seen = toMs(f.firstSeenAt), fetched = toMs(f.textFetchedAt);
-    if (seen != null && atMs - seen >= 0 && atMs - seen < SWEEP_GRACE_H * HOUR) return true;
-    return f.ingestOrigin === 'automated' && fetched != null && fetched < atMs - REDUNDANT_MARGIN_H * HOUR
+    if (grace && seen != null && atMs - seen >= 0 && atMs - seen < SWEEP_GRACE_H * HOUR && f.contentTier === 'complete' && f.ingestOrigin === 'automated') return true;
+    return f.ingestOrigin === 'automated' && f.source !== 'ingest-urls' && f.contentTier === 'complete' && fetched != null && fetched < atMs - REDUNDANT_MARGIN_H * HOUR
       && !/^(gap-recovery|manual|hand)/.test(String(f.fetchMethod || '')) && typeof f.fullText === 'string' && f.fullText.length > 0;
   });
 }
@@ -396,7 +400,7 @@ function gradeOpening({ show, files = [], publishedReviews = null, commits = [],
     for (const o of new Set(mine.map((f) => outletIdFromFile(f, show.id)).filter(Boolean))) {
       const change = fileChangeOf(c, mine.filter((f) => outletIdFromFile(f, show.id) === o));
       if (change === 'deleted') continue;
-      if (change !== 'added' && textAlreadyFirstPass(files, show.id, o, at)) continue;
+      if (change !== 'added' && textAlreadyFirstPass(files, show, rtDir, o, at, c, { grace: true })) continue;
       sweepFinds.push({ kind: 'sweep-find', at: new Date(at).toISOString(), outletId: o, cause: change === 'added' ? 'discovery-gap' : 'text-gap', fileChange: change || 'modified', source: `${String(c.sha).slice(0, 8)} ${String(c.subject).slice(0, 120)}` });
     }
   }
@@ -480,8 +484,8 @@ function gradeOpening({ show, files = [], publishedReviews = null, commits = [],
   // BRO-8490: a commit that only touched an outlet's text file after the first pass already had it is no miss.
   for (let i = signals.length - 1; i >= 0; i--) {
     const s = signals[i];
-    if (!s.outletId || !COMMIT_SIGNAL_KINDS.has(s.kind) || s.cause !== 'text-gap' || s.fileChange !== 'modified') continue;
-    if (!textAlreadyFirstPass(files, show.id, s.outletId, toMs(s.at))) continue;
+    if (!s.outletId || s.kind !== 'ingest-dispatch' || s.cause !== 'text-gap' || s.fileChange !== 'modified') continue;
+    if (!textAlreadyFirstPass(files, show, rtDir, s.outletId, toMs(s.at), bySha.get(String(s.source || '').split(' ')[0]))) continue;
     redundantHands.unshift({ ...s, cause: 'false-alarm' });
     signals.splice(i, 1);
   }
