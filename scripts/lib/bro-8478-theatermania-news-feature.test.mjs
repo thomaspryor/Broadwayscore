@@ -27,3 +27,7 @@ test('BRO-8478: rebuild exclusion catches a Playbill-Verdict-sourced row pointin
   assert.equal(isNamedNonReviewUrlRecord({ url: MCNEAL, source: 'playbill-verdict' }), true);
   assert.equal(isNamedNonReviewUrlRecord({ url: REVIEWS[0], source: 'playbill-verdict' }), false);
 });
+
+test('BRO-8478: pre-2020 short ids (under 7 digits) are never caught by the prefix rule', () => {
+  assert.equal(namedNonReviewReason('https://www.theatermania.com/news/interview-with-a-vampire_80029/'), null);
+});

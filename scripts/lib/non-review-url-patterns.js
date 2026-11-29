@@ -387,7 +387,7 @@ const NAMED_NON_REVIEW_URL_PATTERNS = [
   // BRO-8478: TheaterMania /news/ also carries interviews and gimmick features ("We Asked ChatGPT to Review ...") under
   // modern 7-digit ids. Live sweep 2026-11-29: 1 counted leak (mcneal-2024, a ChatGPT parody scored 76 via a Playbill
   // Verdict link), 0 regional rows; interview- pieces already sit flagged in review-texts. Named shapes only: of 713
-  // reviews.json theatermania /news/ rows 0 use these prefixes, and a bare "no review- prefix" rule is unsafe (art-2025's
+  // reviews.json theatermania /news/ rows only that 1 leak uses these prefixes, and a bare "no review- prefix" rule is unsafe (art-2025's
   // real review slug is "white-a-blank-page-..."). allSources: a feature is not a review whoever cited it.
   { host: /(^|\.)theatermania\.com$/, path: /^\/news\/(?:interview|we-asked-chatgpt)-[^/]*_\d{7,}\/?$/i, reason: 'news-feature', allSources: true },
   // BRO-7197: Stage and Street's /<section>/shows/<slug>/ and /broadway/(off-broadway|theaters|resources)/<slug>/ pages are show/venue guides ("WANTED Broadway Musical: Tickets, Cast
