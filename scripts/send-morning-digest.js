@@ -584,7 +584,11 @@ function digestLoopDeadMessage({ sections = {}, autofixRows = null, stuckCount =
 function boardWaitingFallback(report, decisions = 0) {
   const row = report && Array.isArray(report.categories) && report.categories.find((c) => c.key === 'waiting-owner');
   // Never below the headline decisions count the other sections already loaded.
-  return row && Number.isFinite(row.exclusive) ? Math.max(row.exclusive, Number(decisions) || 0) : null;
+  if (row && Number.isFinite(row.exclusive)) return Math.max(row.exclusive, Number(decisions) || 0);
+  // BRO-8499: with the awaiting-owner read AND the board table both down, the decisions the other sections
+  // already loaded (needs-you list) are still a real count of cards waiting on an owner call. Zero stays n/a.
+  const d = Number(decisions);
+  return Number.isFinite(d) && d > 0 ? d : null;
 }
 
 /** BRO-6870: the Stuck tile reads the board table's started-idle row, so the two never disagree. null when the table is missing. */

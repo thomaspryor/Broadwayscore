@@ -137,6 +137,12 @@ function waitsOnOwner(issue, bodies, { secret, nowMs }) {
   return true;
 }
 
+/** BRO-8499: a started (In Review/In Progress) card whose newest RECHECK-AFTER stamp is still in the future. */
+function startedWaitsOnRecheck(comments, nowMs) {
+  const { pausedHistorySkipReason } = require('./cloud-worker-pick.js');
+  return pausedHistorySkipReason(comments, nowMs) === 'recheck-pending';
+}
+
 /**
  * PURE. Every trait one card has, and why it is in "Other" when it lands there.
  * -> { traits: Set<key>, reason }
@@ -154,7 +160,10 @@ function cardTraits(issue, { nowMs, secret = null, lastRecheckStatus = null } = 
     // Newest touch = card edit or newest comment. A full comment page may hide a newer one: count it active.
     const touched = Math.max(Date.parse(issue.updatedAt) || 0, ...comments.map((c) => Date.parse(c.createdAt) || 0));
     const idle = touched > 0 && comments.length < COMMENT_FETCH_CAP && nowMs - touched >= STARTED_IDLE_MS;
-    traits.add(idle ? 'started-idle' : 'being-worked');
+    // BRO-8499: an In Review fix whose newest RECHECK-AFTER stamp is still ahead waits on its date (the
+    // nightly recheck owns it), same rule as the picker's pausedHistorySkipReason 'recheck-pending'.
+    if (idle && startedWaitsOnRecheck(comments, nowMs)) traits.add('dated-future');
+    else traits.add(idle ? 'started-idle' : 'being-worked');
   }
 
   // The recheck only reads paused (Paused/Backlog) cards, so an old stamp on a
