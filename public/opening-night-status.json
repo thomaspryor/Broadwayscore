@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T01:32:34.445Z",
+  "generatedAt": "2026-11-29T01:56:08.157Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -164,25 +164,25 @@
       "status": "open",
       "slug": "fly-you-fools-off-west-end",
       "thumbnail": "/images/shows/fly-you-fools-off-west-end-2026/thumbnail.jpg",
-      "siteScore": 83.92,
-      "liveScore": 84,
-      "scoreDrift": 0.0799999999999983,
+      "siteScore": 80.51,
+      "liveScore": 81,
+      "scoreDrift": 0.4899999999999949,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 9,
+      "total": 10,
       "t1": 0,
       "t2": 2,
-      "t3": 7,
+      "t3": 8,
       "positive": 9,
       "mixed": 0,
-      "negative": 0,
+      "negative": 1,
       "readiness": {
         "ready": false,
         "reasons": [
           "T1:0/3"
         ],
-        "highConfidence": 8,
+        "highConfidence": 9,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -377,6 +377,18 @@
           "p": 9,
           "m": 0,
           "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-11-29T01:56:08.157Z",
+          "rc": 10,
+          "s": 80.51,
+          "t1": 0,
+          "t2": 2,
+          "t3": 8,
+          "p": 9,
+          "m": 0,
+          "n": 1,
           "bc": "waiting"
         }
       ]
@@ -2844,6 +2856,45 @@
       "status": "upcoming",
       "slug": "kevin-off-broadway",
       "thumbnail": "/images/shows/kevin-off-broadway-2026/thumbnail.jpg",
+      "daysUntil": 6,
+      "readinessChecks": {
+        "wrongProduction": {
+          "pass": true,
+          "detail": "No pre-existing score files"
+        },
+        "dtliSlug": {
+          "pass": false,
+          "detail": "No DTLI slug mapped — run discover-dtli-slugs.js"
+        },
+        "bwwRoundup": {
+          "pass": null,
+          "detail": "Not yet archived — bww-rr-discover.js will auto-fetch within minutes of publication",
+          "warn": true
+        },
+        "talkingBroadway": {
+          "pass": null,
+          "detail": "Not yet archived — tb-direct-url.js will discover at poll time",
+          "warn": true
+        }
+      },
+      "readinessSummary": {
+        "failures": 2,
+        "warnings": 2,
+        "unknowns": 4,
+        "total": 7
+      },
+      "preflight": false
+    },
+    {
+      "id": "the-extraordinary-nutcracker-regional-2026",
+      "title": "The Extraordinary Nutcracker",
+      "market": "broadway",
+      "category": "regional",
+      "type": "play",
+      "openingDate": "2026-12-05",
+      "status": "upcoming",
+      "slug": "the-extraordinary-nutcracker-regional-2026",
+      "thumbnail": null,
       "daysUntil": 6,
       "readinessChecks": {
         "wrongProduction": {
