@@ -158,8 +158,9 @@ function triageRecoupedClaim(key, entry, ctx = {}) {
   // BRO-8481: a person already ruled on this show (humanReviewedDesignation) and kept it unrecouped.
   // The apply gate never auto-applies over that lock, so the claim sat in the queue and the sweep
   // re-carded it every run (indecent-2017: 3 cards in 30 days). Reject it (recorded in the archive,
-  // so the scraper skips the same sources); a high-confidence claim still goes to a person.
-  if (existing && existing.humanReviewedDesignation === true && existing.recouped !== true && entry.confidence !== 'high') {
+  // so the scraper skips the same sources); a high-confidence claim, or one whose sources are all new (none already cited on the locked row), still goes to a person.
+  if (existing && existing.humanReviewedDesignation === true && existing.recouped !== true && entry.confidence !== 'high'
+    && urlsIn(entry.recoupedSource).some((u) => JSON.stringify(existing).includes(normalizeUrl(u)))) {
     return { verdict: 'human-adjudicated', slug, reason: `human-adjudicated: "${slug}" is locked (humanReviewedDesignation) as not recouped; claim is not high-confidence evidence` };
   }
 
