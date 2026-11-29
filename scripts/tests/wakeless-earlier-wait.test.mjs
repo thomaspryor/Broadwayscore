@@ -52,7 +52,7 @@ function transcript(entries) {
     }
     const id = `tu-${randomUUID()}`;
     lines.push(JSON.stringify({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', name: e.name, id, input: e.input }] } }));
-    lines.push(JSON.stringify({ type: 'user', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: id, content: e.result }] } }));
+    lines.push(JSON.stringify({ type: 'user', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: id, content: e.result }] }, ...(e.ts ? { timestamp: e.ts } : {}) }));
   }
   fs.writeFileSync(p, lines.join('\n') + '\n');
   return p;
@@ -123,4 +123,16 @@ test('BRO-8335: a live wait that completed (task-notification) does not count', 
       { notice: '<task-notification>\n<task-id>bwk8335nn</task-id>\n<status>completed</status>\n</task-notification>' }]);
     blocked(runHook(t), 'notified wait');
   } finally { k.kill('SIGKILL'); }
+});
+
+function monitor(minutesAgo, expiresMin = 30) {
+  return { name: 'Monitor', input: { command: 'until false; do sleep 5; done', description: 'wait', timeout_ms: expiresMin * 60000 },
+    ts: new Date(Date.now() - minutesAgo * 60000).toISOString(),
+    result: `Monitor started (task bmon8335x, expires in ${expiresMin}m unless the source ends first; you get one notice at expiry).` };
+}
+
+test('BRO-8335: a Monitor started in an earlier turn passes only inside its expiry window', () => {
+  allowed(runHook(transcript([monitor(5), OWNER1, OWNER2])), 'monitor inside expiry');
+  blocked(runHook(transcript([monitor(45), OWNER1, OWNER2])), 'monitor past expiry');
+  blocked(runHook(transcript([{ ...monitor(5), ts: undefined }, OWNER1, OWNER2])), 'monitor without a start time');
 });
