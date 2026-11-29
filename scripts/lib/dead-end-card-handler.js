@@ -32,6 +32,8 @@ const PARK_MARKER = '[dead-end-handler BRO-8498]';
 const RESCOPE_MARKER = 'RE-SCOPE (dead-end handler, BRO-8498)';
 const VERIFY_MARKER = 'Derived by the dead-end handler (BRO-8498)';
 const BATCH_TITLE_PREFIX = 'Close-out batch:';
+const BATCHED_MARKER = 'Listed in a close-out batch (dead-end handler, BRO-8498)';
+const RETRACTED_RE = /^[\t ]*VERIFY:[\t ]*retracted[\t ]*\r?$/im;
 const MAX_PARKS_PER_RUN = 10;
 const MAX_RESCOPES_PER_RUN = 3;
 const MAX_VERIFY_PER_RUN = 10;
@@ -183,6 +185,8 @@ const GUARD_LINE_RE = /^\s*(?:[-*>]\s*)?\**(?:CLASS-GUARD|PREVENTION)\**\s*:\s*`
 function deriveVerifyFromOutcome(card, fileExists) {
   const texts = sortedComments(card && card.comments).map((c) => String(c.body || '')); // newest first
   texts.push(String((card && card.description) || ''));
+  // A person who retracted the check (verify-gate: VERIFY: retracted) said no test proves this card.
+  if (texts.some((t) => RETRACTED_RE.test(t))) return null;
   for (const text of texts) {
     const matches = [...text.matchAll(GUARD_LINE_RE)].map((m) => m[1].replace(/^\.\//, ''));
     for (const p of matches.reverse()) {
@@ -211,7 +215,7 @@ function planCloseOut(cards, fileExists, caps = {}) {
   const derive = []; const underivable = []; let skipped = 0;
   for (const card of cards || []) {
     const comments = Array.isArray(card.comments) ? card.comments : [];
-    if (comments.some((c) => String((c && c.body) || '').includes(VERIFY_MARKER))) { skipped++; continue; }
+    if (comments.some((c) => { const b = String((c && c.body) || ''); return b.includes(VERIFY_MARKER) || b.includes(BATCHED_MARKER); })) { skipped++; continue; }
     const d = deriveVerifyFromOutcome({ description: card.description, comments }, fileExists);
     if (d && derive.length < maxVerify) derive.push({ card, ...d });
     else if (!d) underivable.push(card);
@@ -223,10 +227,10 @@ function planCloseOut(cards, fileExists, caps = {}) {
 function buildCloseOutBatch(cards, now = new Date()) {
   const list = cards.map((c) => `- ${c.identifier}: ${String(c.title || '').slice(0, 100)}`).join('\n');
   return {
-    title: `${BATCH_TITLE_PREFIX} ${cards.length} In Review card(s) with no runnable check (${now.toISOString().slice(0, 10)})`,
+    title: `${BATCH_TITLE_PREFIX} ${cards.length} card(s) with no runnable check (${now.toISOString().slice(0, 10)})`,
     body: [
-      'These cards are In Review, idle 3+ days, and carry nothing the Done gate can verify (no PR-EVIDENCE line, no safe-form VERIFY, no CLASS-GUARD test named in the Outcome).',
-      'Worker: for each card, read its Outcome. If the work landed, add a PR-EVIDENCE line (merged commit URL) or a VERIFY command and close it Done through linear-brain. If it did not land, move it to Todo with a comment saying what is left.',
+      'These cards are In Review (idle 3+ days) or were closed in the last day, and carry nothing the Done gate can verify (no PR-EVIDENCE line, no safe-form VERIFY, no CLASS-GUARD test named in the Outcome).',
+      'Worker: for each card, read its Outcome. If the work landed, add a PR-EVIDENCE line (merged commit URL) or a VERIFY command and close it Done through linear-brain. If it did not land, move it to Todo with a comment saying what is left. A closed card with no way to check it: add a VERIFY command or a RECHECK-AFTER stamp.',
       '',
       list,
       '',
@@ -236,6 +240,7 @@ function buildCloseOutBatch(cards, now = new Date()) {
 }
 
 module.exports = {
+  BATCHED_MARKER,
   PARK_MARKER, RESCOPE_MARKER, VERIFY_MARKER, BATCH_TITLE_PREFIX, PARK_TEXT,
   MAX_PARKS_PER_RUN, MAX_RESCOPES_PER_RUN, MAX_VERIFY_PER_RUN,
   classifyBlocker, decidePaused, planPaused, parkLine, parkedDescription, buildParkComment, buildRescopeComment,

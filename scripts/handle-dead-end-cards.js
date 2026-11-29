@@ -39,7 +39,10 @@ async function pages(graphql, query) {
   return all;
 }
 
-const fileExistsOnMain = (rel) => fs.existsSync(path.join(REPO, rel));
+// A derived VERIFY must run a real node:test file: `node --test` exits 0 on a file with no tests in it.
+const fileExistsOnMain = (rel) => {
+  try { return /node:test/.test(fs.readFileSync(path.join(REPO, rel), 'utf8')); } catch { return false; }
+};
 
 /** Cards completed in the last 24h with no runnable check and no RECHECK-AFTER (the recheck's DROPPED rows). */
 async function findDroppedDone(graphql) {
@@ -47,6 +50,7 @@ async function findDroppedDone(graphql) {
   const { verifiabilityForCard } = require('./lib/autonomous-recheck-core.js');
   const { parseRecheckAfterFromCard } = require('./lib/recheck-stamp.js');
   const res = await fetchRecentlyCompletedLinearCandidates(null, { windowHours: 24 });
+  if (res.error) throw new Error(`completed-card fetch: ${res.error}`);
   const dropped = (res.cards || []).filter((c) => !verifiabilityForCard(c).cmd && parseRecheckAfterFromCard(c) == null);
   const full = [];
   for (const c of dropped) {
@@ -90,42 +94,51 @@ async function main(argv = process.argv.slice(2)) {
   const reviewIssues = inReview.map((i) => ({ ...i, comments: i.comments.nodes, labels: i.labels.nodes }));
   const noEvidence = reviewIssues.filter((i) => { const d = decideSweep({ issue: i, nowMs }); return d.action === 'leave' && d.reason === 'no-evidence'; });
   const reviewPlan = H.planCloseOut(noEvidence, fileExistsOnMain);
-  const donePlan = H.planCloseOut(dropped, fileExistsOnMain);
+  const donePlan = H.planCloseOut(dropped, fileExistsOnMain, { maxVerify: Math.max(0, H.MAX_VERIFY_PER_RUN - reviewPlan.derive.length) });
   out.inReview = { total: inReview.length, noEvidence: noEvidence.length, derivable: reviewPlan.derive.length, underivable: reviewPlan.underivable.length };
   out.done = { dropped: dropped.length, derivable: donePlan.derive.length, underivable: donePlan.underivable.length };
 
   for (const a of plan.actions) console.log(`  ${a.action.toUpperCase()} ${a.issue.identifier} (${a.kind}, ${a.pauses} pauses) ${String(a.issue.title).slice(0, 70)}`);
   for (const d of [...reviewPlan.derive, ...donePlan.derive]) console.log(`  VERIFY ${d.card.identifier} -> ${d.cmd}`);
-  for (const u of reviewPlan.underivable) console.log(`  BATCH ${u.identifier} ${String(u.title).slice(0, 70)}`);
+  for (const u of [...reviewPlan.underivable, ...donePlan.underivable]) console.log(`  BATCH ${u.identifier} ${String(u.title).slice(0, 70)}`);
 
   if (apply && !census) {
     const note = (kind, id, extra = '') => out.applied.push({ kind, id, ...(extra ? { extra } : {}) });
+    const fail = (what, err) => { out.failed = (out.failed || 0) + 1; console.error(`::warning::dead-end ${what} failed: ${String(err && err.message || err).slice(0, 160)}`); };
     for (const a of plan.actions) {
       try {
+        // Re-read right before writing: another actor (owner-hold-sweep, unpark drain, recheck handoff) may have
+        // changed the card since the snapshot, and a stale description write would undo it.
+        const fresh = await linear.getIssue(a.issue.identifier);
+        const type = fresh && fresh.state && fresh.state.type;
+        if (!fresh || !['backlog', 'unstarted'].includes(type) || String(fresh.description || '').includes(H.PARK_MARKER)) { note('changed-since-plan', a.issue.identifier); continue; }
         if (a.action === 'park') {
-          await linear.updateIssue(a.issue.id, { description: H.parkedDescription(a.issue.description, a.kind) });
-          await linear.createComment(a.issue.id, H.buildParkComment({ kind: a.kind, pauses: a.pauses, lastPauseBody: a.lastPauseBody }));
+          await linear.updateIssue(fresh.id, { description: H.parkedDescription(fresh.description, a.kind) });
+          await linear.createComment(fresh.id, H.buildParkComment({ kind: a.kind, pauses: a.pauses, lastPauseBody: a.lastPauseBody }));
         } else {
-          await linear.createComment(a.issue.id, H.buildRescopeComment({ pauses: a.pauses, lastPauseBody: a.lastPauseBody }));
+          await linear.createComment(fresh.id, H.buildRescopeComment({ pauses: a.pauses, lastPauseBody: a.lastPauseBody }));
         }
         note(a.action, a.issue.identifier, a.kind);
-      } catch (err) { console.error(`::warning::dead-end ${a.action} ${a.issue.identifier} failed: ${String(err.message).slice(0, 160)}`); }
+      } catch (err) { fail(`${a.action} ${a.issue.identifier}`, err); }
     }
     for (const d of [...reviewPlan.derive, ...donePlan.derive]) {
       try { await linear.createComment(d.card.id, H.buildVerifyComment({ cmd: d.cmd })); note('verify', d.card.identifier, d.cmd); }
-      catch (err) { console.error(`::warning::dead-end verify ${d.card.identifier} failed: ${String(err.message).slice(0, 160)}`); }
+      catch (err) { fail(`verify ${d.card.identifier}`, err); }
     }
-    if (reviewPlan.underivable.length) {
+    const underivable = [...reviewPlan.underivable, ...donePlan.underivable];
+    if (underivable.length) {
       try {
         const open = await linear.searchIssues(H.BATCH_TITLE_PREFIX);
         if (open) note('batch-exists', open.identifier);
         else {
           const { fileRouteBatch } = require('./lib/recheck-route.js');
-          const b = H.buildCloseOutBatch(reviewPlan.underivable);
-          const r = await fileRouteBatch({ ...b, source: 'dead-end-handler', newAnywayReason: 'one close-out batch per night lists only cards not batched before' });
+          const b = H.buildCloseOutBatch(underivable);
+          const r = await fileRouteBatch({ ...b, source: 'dead-end-handler', newAnywayReason: 'cards already listed in an earlier batch carry a marker comment and are skipped' });
           note('batch', r.identifier || 'none', r.error || '');
+          // The per-card ledger: a card listed once is never listed again, even after the batch closes.
+          if (!r.error) for (const c of underivable) { try { await linear.createComment(c.id, `${H.BATCHED_MARKER}: ${r.identifier || 'batch'}.`); } catch (err) { fail(`batch marker ${c.identifier}`, err); } }
         }
-      } catch (err) { console.error(`::warning::dead-end batch failed: ${String(err.message).slice(0, 160)}`); }
+      } catch (err) { fail('batch', err); }
     }
   }
 

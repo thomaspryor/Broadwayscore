@@ -140,3 +140,23 @@ test('board: the paused row has the handler, the handler is registered, and the 
   const wf = fs.readFileSync(path.join(REPO, HANDLERS['dead-end-card-handler'].workflow), 'utf8');
   assert.ok(wf.split('\n').some((l) => !l.trim().startsWith('#') && l.includes('node scripts/handle-dead-end-cards.js --apply')));
 });
+
+test('deriveVerifyFromOutcome: a retracted check is never re-armed; a card listed in a batch is not listed again', () => {
+  const exists = () => true;
+  const retracted = { description: '', comments: [
+    { body: 'CLASS-GUARD: scripts/tests/real-guard.test.mjs', createdAt: daysAgo(3) },
+    { body: 'VERIFY: retracted', createdAt: daysAgo(2) },
+  ] };
+  assert.equal(H.deriveVerifyFromOutcome(retracted, exists), null);
+  const batched = { identifier: 'BRO-9301', comments: [{ body: `${H.BATCHED_MARKER}: BRO-9400.`, createdAt: daysAgo(1) }] };
+  const plan = H.planCloseOut([batched], exists);
+  assert.equal(plan.skipped, 1);
+  assert.equal(plan.underivable.length, 0);
+});
+
+test('planCloseOut: the verify cap applies to the remaining budget', () => {
+  const exists = () => true;
+  const mk = (n) => ({ identifier: `BRO-95${n}`, comments: [{ body: 'CLASS-GUARD: scripts/tests/real-guard.test.mjs', createdAt: daysAgo(1) }] });
+  const plan = H.planCloseOut([mk(1), mk(2), mk(3)], exists, { maxVerify: 2 });
+  assert.equal(plan.derive.length, 2);
+});
