@@ -1134,7 +1134,7 @@ async function workCard(pick, stats, inFlight) {
       const applied = carry.patch ? sh('git', ['apply', '--index', '--whitespace=nowarn', '-'], { cwd: WT, input: carry.patch }) : { code: 1, out: 'no change carried' };
       const committed = applied.code === 0 && !commitAttempt(card, carry.attempt).blocked;
       if (!committed) { git(['reset', '-q', '--hard', cardBase]); git(['clean', '-qfd', '-e', 'node_modules']); provideData(WT); }
-      log(`${id}: resuming a carried SHIP-WITH-FIXES round (attempt ${attempt}; change ${committed ? 're-applied' : `not re-applied: ${tail(applied.out.trim(), 200)}`})`);
+      log(`${id}: resuming a carried ${carry.unjudged ? 'unjudged out-of-time change' : 'SHIP-WITH-FIXES round'} (attempt ${attempt}; change ${committed ? 're-applied' : `not re-applied: ${tail(applied.out.trim(), 200)}`})`);
       const where = committed ? 'An earlier run\'s attempt at this card is committed on this branch.'
         : carry.patch ? 'An earlier run\'s attempt at this card no longer applies to main, so redo it on this branch.'
           : 'An earlier run\'s attempt at this card was too large to carry over, so redo it on this branch.';
@@ -1276,8 +1276,8 @@ async function workCard(pick, stats, inFlight) {
       stats.outOfTime.push(id);
       // BRO-8497: keep Codex's committed change on the card so the next attempt resumes it, not redoes it.
       const patch = lastHasDiff ? R.carryPatch(WT, cardBase) : '';
-      const body = R.outOfTimeBody({ attempt, patch, outOfTime, hardStopMinutes: OPTS.hardStopMinutes, report: fence(tail(report, 1500)) });
-      if (patch) stats.carried.push(id);
+      const body = R.outOfTimeBody({ attempt, patch, outOfTime, hardStopMinutes: OPTS.hardStopMinutes, report: fence(tail(report, 1500)), priorUnjudged: carry ? carry.unjudgedRuns : 0 });
+      if (body.includes('Carried change (gzip, base64):')) stats.carried.push(id); // only when the patch really fit on the card
       handedBack = (await moveCard(id, 'Todo', body)).code === 0;
       disposed = true;
       return 'done';

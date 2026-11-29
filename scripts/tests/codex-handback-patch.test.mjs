@@ -50,6 +50,36 @@ test('a SHIP-WITH-FIXES carry is still judged (not unjudged)', () => {
   assert.equal(R.parseSwfCarry([{ body, createdAt: new Date().toISOString() }], Date.now()).unjudged, false);
 });
 
+test('a card that timed out twice in a row is not carried a third time', () => {
+  const { d, base } = repoWithCommit();
+  const patch = R.carryPatch(d, base);
+  const one = R.outOfTimeBody({ attempt: 1, patch, outOfTime: 'the review', hardStopMinutes: 180 });
+  const c1 = R.parseSwfCarry([{ body: one, createdAt: new Date().toISOString() }], Date.now());
+  assert.equal(c1.unjudgedRuns, 1);
+  const two = R.outOfTimeBody({ attempt: 1, patch, outOfTime: 'the review', hardStopMinutes: 180, priorUnjudged: c1.unjudgedRuns });
+  const c2 = R.parseSwfCarry([{ body: two, createdAt: new Date().toISOString() }], Date.now());
+  assert.equal(c2.unjudgedRuns, 2);
+  const three = R.outOfTimeBody({ attempt: 1, patch, outOfTime: 'the review', hardStopMinutes: 180, priorUnjudged: c2.unjudgedRuns });
+  assert.equal(R.parseSwfCarry([{ body: three, createdAt: new Date().toISOString() }], Date.now()), null);
+});
+
+test('a kind line inside the reviewer findings does not turn a judged carry into an unjudged one', () => {
+  const body = R.swfCarryBody({ attempt: 1, patch: 'diff --git a/x b/x\n', summary: 'finding text\nkind: unjudged\nmore' });
+  assert.equal(R.parseSwfCarry([{ body, createdAt: new Date().toISOString() }], Date.now()).unjudged, false);
+});
+
+test('an unjudged carry gets no too-broad bonus, a judged one does', () => {
+  const mk = (b) => [{ body: b, createdAt: new Date().toISOString() }];
+  const un = R.outOfTimeBody({ attempt: 1, patch: 'diff --git a/x b/x\n', outOfTime: 'the review', hardStopMinutes: 180 });
+  const sw = R.swfCarryBody({ attempt: 1, patch: 'diff --git a/x b/x\n', summary: 's' });
+  const args = { title: 'fix thing', description: 'x', verify: 'node --test a.test.mjs', nowMs: Date.now() };
+  const f = R.codexCardFit;
+  {
+    const a = f({ ...args, comments: mk(un) }), b = f({ ...args, comments: mk(sw) });
+    assert.ok(!a.why.includes('swf-carry') && b.why.includes('swf-carry'));
+  }
+});
+
 test('daily-runner uses outOfTimeBody on the hand-back and resumes an unjudged carry at the same attempt', () => {
   const src = fs.readFileSync(new URL('../codex/daily-runner.js', import.meta.url), 'utf8');
   assert.match(src, /R\.outOfTimeBody\(/);

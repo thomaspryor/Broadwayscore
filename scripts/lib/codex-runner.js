@@ -966,7 +966,10 @@ function codexCardFit({
   const items = (accept.split(/^##+ /m)[0].match(/^\s*(?:[-*]|\d+\.)\s+/gm) || []).length;
   if (items > 3) { score -= 2; why.push(`acceptance-items:${items}`); }
   // A fix round an earlier run could not fit goes first, so a SHIP-WITH-FIXES always gets it.
-  if (parseSwfCarry(comments, nowMs)) { score += 10; why.push('swf-carry'); }
+  // An unjudged out-of-time carry (BRO-8497) gets no bonus: a card that timed out may simply be too broad.
+  const swfCarry = parseSwfCarry(comments, nowMs);
+  if (swfCarry && !swfCarry.unjudged) { score += 10; why.push('swf-carry'); }
+  else if (swfCarry) why.push('unjudged-carry');
   // A retry is a fresh attempt, so it never lifts a too-broad card over the line.
   else if (score > minScore && parseCodexRetry(comments)) { score += 10; why.push('retry'); }
   return { skip: score <= minScore ? 'too-broad' : null, score, why };
@@ -1077,21 +1080,21 @@ function cardsInLocks(subjects, { nowMs = Date.now(), staleMs = Infinity } = {})
 const SWF_CARRY_MARKER = '<!-- codex-runner-swf-carry -->';
 const SWF_CARRY_MAX_MS = 3 * 24 * 3600_000;
 const SWF_PATCH_MAX_CHARS = 60_000;
-function swfCarryBody({ attempt, patch, summary, unjudgedBefore = null }) {
+function swfCarryBody({ attempt, patch, summary, unjudgedBefore = null, unjudgedRuns = 1 }) {
   const zlib = require('zlib');
   const blob = patch ? zlib.gzipSync(Buffer.from(String(patch))).toString('base64') : '';
   const carried = blob && blob.length <= SWF_PATCH_MAX_CHARS;
   // BRO-8497: an out-of-time hand-back carries the same way, but nobody has judged the change yet.
   const head = unjudgedBefore
     ? ['## Codex runner: out of time, unjudged change carried to the next run', '',
-      `The run reached its hard stop before ${unjudgedBefore} could run, so the change was not judged and nothing was landed. ${carried ? 'The next Codex run re-applies the change below and finishes it (land checks, review) first.' : 'The change was too large to carry, so the next Codex run redoes it.'}`]
+      `The run reached its hard stop before ${unjudgedBefore} could run, so the change was not judged and nothing was landed. ${carried ? 'The next Codex run re-applies the change below and finishes it first (one more Codex pass, then the land checks and the review).' : 'The change was too large to carry, so the next Codex run redoes it.'}`]
     : ['## Codex runner: SHIP-WITH-FIXES, fix round carried to the next run', '',
       `The independent check found the approach right but asked for fixes, and this run had no time left for the fix round. ${carried ? 'The next Codex run re-applies the change below and runs that fix round first.' : 'The change was too large to carry, so the next Codex run redoes it with these findings.'} Nothing was landed.`];
   return [
     SWF_CARRY_MARKER,
     ...head,
     '',
-    ...(unjudgedBefore ? ['kind: unjudged', ''] : []),
+    ...(unjudgedBefore ? [`kind: unjudged ${Number(unjudgedRuns) || 1}`, ''] : []),
     `attempt: ${Number(attempt) || 1}`,
     '',
     summary || '',
@@ -1103,8 +1106,9 @@ function swfCarryBody({ attempt, patch, summary, unjudgedBefore = null }) {
  * (BRO-8497). With a committed change it is a carry note the next claim applies first; with none
  * it is the plain note.
  */
-function outOfTimeBody({ attempt, patch, outOfTime, hardStopMinutes, report = '' }) {
-  if (patch) return swfCarryBody({ attempt, patch, summary: `### Codex report\n${String(report).slice(-1500)}`, unjudgedBefore: outOfTime });
+const UNJUDGED_CARRY_MAX = 2; // a card that times out this many times in a row is redone, not resumed again
+function outOfTimeBody({ attempt, patch, outOfTime, hardStopMinutes, report = '', priorUnjudged = 0 }) {
+  if (patch && priorUnjudged < UNJUDGED_CARRY_MAX) return swfCarryBody({ attempt, patch, summary: `### Codex report\n${report}`, unjudgedBefore: outOfTime, unjudgedRuns: priorUnjudged + 1 });
   return `## Codex runner: out of time before ${outOfTime}\n\nThe run reached its ${hardStopMinutes}-min hard stop before ${outOfTime} could run, so Codex's change was not judged and nothing was landed. The card is free for any worker, Codex included.`;
 }
 /**
@@ -1120,13 +1124,16 @@ function parseSwfCarry(comments, nowMs) {
   if (!c || !String(c.body || '').startsWith(SWF_CARRY_MARKER) || nowMs - Date.parse(c.createdAt) > SWF_CARRY_MAX_MS) return null;
   const body = String(c.body);
   const attempt = Number((body.match(/^attempt: (\d+)$/m) || [])[1]) || 1;
-  const unjudged = /^kind: unjudged$/m.test(body);
+  const head = body.split(/^attempt: \d+$/m)[0];
+  const km = head.match(/^kind: unjudged(?: (\d+))?$/m);
+  const unjudged = !!km;
+  const unjudgedRuns = km ? Number(km[1]) || 1 : 0;
   const m = body.match(/Carried change \(gzip, base64\):\n```\n([A-Za-z0-9+/=\n]+?)\n```/);
   let patch = null;
   if (m) { try { patch = require('zlib').gunzipSync(Buffer.from(m[1].replace(/\n/g, ''), 'base64')).toString('utf8'); } catch { patch = null; } }
   const after = body.split(/^attempt: \d+$/m)[1] || '';
   const findings = after.split('\nCarried change (gzip, base64):')[0].trim();
-  return { attempt, patch, findings, unjudged };
+  return { attempt, patch, findings, unjudged, unjudgedRuns };
 }
 
 /**
@@ -2021,6 +2028,7 @@ module.exports = {
   SWF_CARRY_MARKER,
   swfCarryBody,
   outOfTimeBody,
+  UNJUDGED_CARRY_MAX,
   parseSwfCarry,
   parseCodexRetry,
   retryBody,
