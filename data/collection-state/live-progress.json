@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-29T15:12:30.812Z",
-  "processed": 37,
-  "failed": 57,
-  "successRate": "39.4%",
+  "updatedAt": "2026-11-29T15:17:57.741Z",
+  "processed": 38,
+  "failed": 58,
+  "successRate": "39.6%",
   "tierBreakdown": {
     "playwright": 30,
     "amp": 0,
@@ -10,8 +10,8 @@
     "directCookies": 0,
     "scrapingdog": 4,
     "scrapingbee": 0,
-    "brightdata": 1,
-    "archiveToday": 2,
+    "brightdata": 2,
+    "archiveToday": 4,
     "archive": 2
   },
   "browserbaseSessions": 0,
@@ -26,6 +26,17 @@
       "t": "2026-11-29T14:39:02.960Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-11-29T15:15:17.827Z",
+      "event": "bb-session",
+      "session": "72655242",
+      "url": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2656159"
+    },
+    {
+      "t": "2026-11-29T15:15:18.724Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
     }
   ]
 }

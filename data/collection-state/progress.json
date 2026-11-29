@@ -36,7 +36,8 @@
     "desire-under-the-elms-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
     "desire-under-the-elms-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
     "desire-under-the-elms-off-west-end-2026/westminsterextra--unknown.json",
-    "club-nvrlnd-off-west-end-2026/whatsonstage--unknown.json"
+    "club-nvrlnd-off-west-end-2026/whatsonstage--unknown.json",
+    "here-there-are-blueberries-2026/cititour--brian-scott-lipton.json"
   ],
   "failed": [
     "farinelli-and-the-king-2017/observer--rex-reed.json",
@@ -91,11 +92,12 @@
     "inherit-the-wind-2007/nypost--clive-barnes.json",
     "the-lieutenant-of-inishmore-2006/nypost--clive-barnes.json",
     "the-good-thief-off-broadway-2026/theatermania--linda-buchwald.json",
-    "here-there-are-blueberries-2026/cititour--brian-scott-lipton.json",
     "the-steel-man-off-broadway-2026/theater-life--paulanne-simmons.json",
     "pride-bridge-theatre-off-west-end-2026/sunday-times--clive-davis.json",
     "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/telegraph--claire-allfree.json",
-    "peter-pan-off-west-end-2026/timeandleisure--lucy-kane.json"
+    "peter-pan-off-west-end-2026/timeandleisure--lucy-kane.json",
+    "now-you-see-me-live-2026/washpost--mark-kennedy-ap.json",
+    "downstate-2026/talkinbroadway--unknown.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -145,11 +147,14 @@
     ],
     "scrapingbee": [],
     "brightdata": [
-      "fly-you-fools-off-west-end-2026/broadwayworld--franco-milazzo.json"
+      "fly-you-fools-off-west-end-2026/broadwayworld--franco-milazzo.json",
+      "here-there-are-blueberries-2026/cititour--brian-scott-lipton.json"
     ],
     "archiveToday": [
       "data/review-texts/pride-bridge-theatre-off-west-end-2026/sunday-times--clive-davis.json",
-      "data/review-texts/peter-pan-off-west-end-2026/timeandleisure--lucy-kane.json"
+      "data/review-texts/peter-pan-off-west-end-2026/timeandleisure--lucy-kane.json",
+      "data/review-texts/now-you-see-me-live-2026/washpost--mark-kennedy-ap.json",
+      "data/review-texts/downstate-2026/talkinbroadway--unknown.json"
     ],
     "archive": [
       "much-ado-about-nothing-2026/npr--unknown.json",
@@ -157,7 +162,7 @@
     ]
   },
   "startTime": "2026-11-29T13:32:09.542Z",
-  "lastProcessed": "the-lieutenant-of-inishmore-2006/nypost--clive-barnes.json",
+  "lastProcessed": "the-steel-man-off-broadway-2026/theater-life--paulanne-simmons.json",
   "log": [
     {
       "t": "2026-11-29T14:39:02.655Z",
@@ -169,6 +174,20 @@
       "t": "2026-11-29T14:39:02.960Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-11-29T15:15:17.827Z",
+      "event": "bb-session",
+      "session": "72655242",
+      "url": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2656159"
+    },
+    {
+      "t": "2026-11-29T15:15:18.724Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
     }
+  ],
+  "recoveredAfterFailure": [
+    "here-there-are-blueberries-2026/cititour--brian-scott-lipton.json"
   ]
 }
