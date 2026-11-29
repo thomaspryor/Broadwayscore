@@ -89,7 +89,7 @@ test('off-west-end keeps its 14-day grace when previews started later than that'
 // BRO-8471: regional opening dates are mostly review-seeded and run late, and regional
 // houses have no embargo cadence, so regional gets the 14-day off-Broadway grace.
 const BAT_BOY = 'https://stageandcinema.com/2026/10/04/bat-boy-musical-umbrella-stage-review';
-const UMBRELLA = { venue: 'Umbrella Arts, Concord, MA', text: 'The Umbrella Stage Company in Concord opens its season with Bat Boy.' };
+const UMBRELLA = { showVenue: 'Umbrella Arts, Concord, MA', text: 'The Umbrella Stage Company in Concord opens its season with Bat Boy.' };
 test('regional: a review-slug page 8 days before a review-seeded opening is accepted (Bat Boy, Umbrella Stage)', () => {
   const r = isAnticipatoryPreviewPost('2026-10-05', '2026-10-13', 'stageandcinema', { category: 'regional', url: BAT_BOY, ...UMBRELLA });
   assert.equal(r.rejected, false);
@@ -116,7 +116,7 @@ test('regional: past the 14-day grace is still rejected, and preview-heavy outle
 test('regional: an early review of ANOTHER production (text never names the venue or town) is rejected', () => {
   // nuvo's Actors Theatre of Indiana Little Shop, filed under the Biograph (Chicago) row.
   const o = { category: 'regional', url: 'https://www.nuvo.net/arts/review-atis-little-shop-of-horrors/article_1.html',
-    venue: 'Biograph Theatre, Chicago, IL', text: 'Actors Theatre of Indiana stages a lively Little Shop in Carmel.' };
+    showVenue: 'Biograph Theatre, Chicago, IL', text: 'Actors Theatre of Indiana stages a lively Little Shop in Carmel.' };
   assert.equal(isAnticipatoryPreviewPost('2026-10-29', '2026-11-09', 'nuvo', o).rejected, true);
   assert.equal(isAnticipatoryPreviewPost('2026-10-29', '2026-11-09', 'nuvo', { ...o, text: undefined }).rejected, true);
 });
@@ -200,7 +200,7 @@ test('every isAnticipatoryPreviewPost caller passes previewsStartDate', () => {
       if (!/previewsStartDate|BRO-8324-STRICT/.test(window)) offenders.push(`${path.relative(root, f)}:${src.slice(0, m.index).split('\n').length}`);
       // BRO-8471: an eligibility caller (not a STRICT page classifier) must pass the page url, or
       // regional review pages silently fall back to the 2-day rule there.
-      else if (!/BRO-8324-STRICT/.test(window) && !(/\burl:/.test(window) && /\btext:/.test(window) && /\bvenue:/.test(window))) urlOffenders.push(`${path.relative(root, f)}:${src.slice(0, m.index).split('\n').length}`);
+      else if (!/BRO-8324-STRICT/.test(window) && !(/\burl:/.test(window) && /\btext:/.test(window) && /\bshowVenue\b/.test(window))) urlOffenders.push(`${path.relative(root, f)}:${src.slice(0, m.index).split('\n').length}`);
       // The current body comes first everywhere: if rebuild read the parked wrongFullText
       // first, an old wrong-production body naming the venue could clear a flag that
       // collect, reading the current fullText, would keep (BRO-8471 review).
