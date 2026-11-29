@@ -1,35 +1,29 @@
 {
-  "updatedAt": "2026-11-29T19:24:46.620Z",
-  "processed": 89,
-  "failed": 61,
-  "successRate": "59.3%",
+  "updatedAt": "2026-11-29T19:42:21.546Z",
+  "processed": 5,
+  "failed": 1,
+  "successRate": "83.3%",
   "tierBreakdown": {
-    "playwright": 52,
+    "playwright": 1,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 18,
+    "scrapingdog": 1,
     "scrapingbee": 0,
-    "brightdata": 4,
-    "archiveToday": 3,
-    "archive": 27
+    "brightdata": 2,
+    "archiveToday": 0,
+    "archive": 1
   },
-  "browserbaseSessions": 2,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
-      "t": "2026-11-29T19:07:45.184Z",
+      "t": "2026-11-29T19:38:56.452Z",
       "event": "bb-session",
-      "session": "decb8ce5",
-      "url": "http://www.publictheater.org/"
+      "session": "4846543f",
+      "url": "https://www.nytimes.com/1979/04/06/archives/dramafriels-faith-healer-staged-by-q"
     },
     {
-      "t": "2026-11-29T19:11:33.768Z",
-      "event": "bb-session",
-      "session": "c3d12335",
-      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
-    },
-    {
-      "t": "2026-11-29T19:11:34.366Z",
+      "t": "2026-11-29T19:38:57.369Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }
