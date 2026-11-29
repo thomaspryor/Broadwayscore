@@ -124,7 +124,7 @@ function classifyEntry(slug, entry, showsBySlug, ctx) {
     // Same skip set as reconcile-recoupment-claims.js: it never closes these,
     // so a 'keep' would leave the claim uncarded forever.
     const held = requiresHumanReview(entry) || isReviewHold(entry);
-    if (triage && triage.verdict === 'wrong-production') {
+    if (triage && (triage.verdict === 'wrong-production' || triage.verdict === 'human-adjudicated')) {
       // A held row keeps its unreviewed research for --release-held; only the claim goes.
       return held
         ? { action: 'strip', reason: triage.reason, rejectAs: triage.slug }

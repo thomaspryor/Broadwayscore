@@ -139,7 +139,7 @@ function recordRejection(archive, { slug, pendingKey, entry, detail, now }) {
  * @param {string} key - pending-queue key
  * @param {object} entry - pending entry carrying a recouped claim
  * @param {{commercialShows?: object, showKeyIndex?: {bySlug: Map, byId: Map}}} ctx
- * @returns {null | {verdict: 'stale-duplicate'|'wrong-production', slug: string, reason: string}}
+ * @returns {null | {verdict: 'stale-duplicate'|'wrong-production'|'human-adjudicated', slug: string, reason: string}}
  *   null = a person must decide.
  */
 function triageRecoupedClaim(key, entry, ctx = {}) {
@@ -153,6 +153,14 @@ function triageRecoupedClaim(key, entry, ctx = {}) {
 
   if (isStaleDuplicate(existing, entry)) {
     return { verdict: 'stale-duplicate', slug, reason: `commercial.json "${slug}" already carries this recoupment, cited (${existing.recoupedDate || 'no date'})` };
+  }
+
+  // BRO-8481: a person already ruled on this show (humanReviewedDesignation) and kept it unrecouped.
+  // The apply gate never auto-applies over that lock, so the claim sat in the queue and the sweep
+  // re-carded it every run (indecent-2017: 3 cards in 30 days). Reject it (recorded in the archive,
+  // so the scraper skips the same sources); a high-confidence claim still goes to a person.
+  if (existing && existing.humanReviewedDesignation === true && existing.recouped !== true && entry.confidence !== 'high') {
+    return { verdict: 'human-adjudicated', slug, reason: `human-adjudicated: "${slug}" is locked (humanReviewedDesignation) as not recouped; claim is not high-confidence evidence` };
   }
 
   const check = checkRecoupmentProduction({ show, recoupedDate: entry.recoupedDate, url: urlsIn(entry.recoupedSource)[0] });
