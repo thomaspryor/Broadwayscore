@@ -1,30 +1,46 @@
 {
-  "generatedAt": "2026-11-29T11:46:11.007Z",
+  "generatedAt": "2026-11-29T12:37:05.327Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 393,
-  "clean": 392,
-  "defective": 1,
+  "clean": 391,
+  "defective": 2,
   "byType": {
-    "score-drift": 1
+    "score-drift": 2
   },
   "shows": [
     {
-      "showId": "attention-off-west-end-2026",
-      "title": "Attention",
-      "openingDate": "2026-11-24",
+      "showId": "jesus-christ-superstar-theatre-royal-drury-lane-west-end-2026",
+      "title": "Jesus Christ Superstar",
+      "openingDate": "2026-10-16",
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 69.29 vs local 69.04 (Δ0.25)"
+          "detail": "deployed cs 76.05 vs local 74.99 (Δ1.06)"
         }
       ],
       "missingFromProd": [],
-      "localCount": 19,
-      "deployedCount": 19,
-      "firstDefectAt": "2026-11-29T11:46:05.893Z"
+      "localCount": 31,
+      "deployedCount": 32,
+      "firstDefectAt": "2026-11-29T12:36:59.859Z"
+    },
+    {
+      "showId": "the-great-gatsby-2024",
+      "title": "The Great Gatsby",
+      "openingDate": "2024-04-25",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 56.5 vs local 56.01 (Δ0.49)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 33,
+      "deployedCount": 34,
+      "firstDefectAt": "2026-11-29T12:36:59.859Z"
     }
   ],
   "persistentDefective": 0,
