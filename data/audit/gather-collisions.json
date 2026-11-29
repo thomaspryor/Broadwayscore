@@ -1,24 +1,5 @@
 [
   {
-    "recordedAt": "2026-11-26T17:38:53.686Z",
-    "showId": "a-christmas-carol-west-end-2026",
-    "newFile": "whatsonstage--unknown.json",
-    "ok": false,
-    "file": "whatsonstage--unknown.json",
-    "reason": "stale-flag-on-existing-file",
-    "detail": {
-      "existingUrl": "https://www.whatsonstage.com/news/a-christmas-carol-at-shakespeare-north-playhouse-review_57940/",
-      "existingFlags": {
-        "wrongProduction": true,
-        "wrongShow": false,
-        "wrongProductionAutoCleared": false
-      },
-      "existingPublishDate": "2022-12-03",
-      "incomingUrl": "https://www.whatsonstage.com/news/a-christmas-carol-at-dundee-rep-theatre-review_1555376/",
-      "incomingPublishDate": null
-    }
-  },
-  {
     "recordedAt": "2026-11-26T17:38:59.655Z",
     "showId": "a-christmas-carol-west-end-2026",
     "newFile": "whatsonstage--unknown.json",
@@ -9441,6 +9422,25 @@
       "diffDays": 553,
       "existingUrl": "https://www.timeout.com/london/news/hamlet-hail-to-the-thief-barbican-review-111226",
       "incomingUrl": "https://www.timeout.com/uk/news/review-hamlet-hail-to-the-thief-at-factory-international-manchester-050825"
+    }
+  },
+  {
+    "recordedAt": "2026-11-29T17:52:10.172Z",
+    "showId": "jenufa-off-broadway-2026",
+    "newFile": "parterre-box--unknown.json",
+    "ok": false,
+    "file": "parterre-box--parterre-box.json",
+    "reason": "stale-flag-on-existing-file",
+    "detail": {
+      "existingUrl": "https://parterre.com/broadcast/109870/jenufa/",
+      "existingFlags": {
+        "wrongProduction": true,
+        "wrongShow": false,
+        "wrongProductionAutoCleared": false
+      },
+      "existingPublishDate": "2026-10-22",
+      "incomingUrl": "https://parterre.com/2026/11/25/moravian-mishegoss/",
+      "incomingPublishDate": null
     }
   }
 ]
