@@ -642,5 +642,36 @@
       }
     ],
     "queuedAt": "2026-11-29T00:37:42.489Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8468-fanout-guards",
+    "title": "Landing blocked: unit-tests-node red on land/bro-8468-fanout-guards",
+    "description": "land.yml did not land land/bro-8468-fanout-guards: the unit-tests-node gate went red at e570ccf156. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46209055137",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8468-fanout-guards"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "e570ccf1563ed1813fb8e6979fd127d37333bc5c"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46209055137"
+      }
+    ],
+    "queuedAt": "2026-11-29T01:04:28.178Z"
   }
 ]
