@@ -881,7 +881,7 @@ function pausedHoldGuard(issue, opts, nowMs = Date.now()) {
   const reason = pausedHoldReason(issue, nowMs);
   if (!reason) return null;
   const why = {
-    'recheck-pending': 'its newest RECHECK-AFTER date is still ahead (the nightly acceptance recheck owns it until then)',
+    'recheck-pending': 'the nightly acceptance recheck owns it (its RECHECK-AFTER date is ahead or, for a Paused card, the recheck has not handed it off yet; up to 48h past the date)',
     'recently-paused': 'a worker reported it paused within the cooldown',
     'paused-repeatedly': 'it has been paused 3+ times with no person commenting since; it needs a person or a re-scope',
     'awaiting-owner': "its latest pause report is waiting on the owner's call",

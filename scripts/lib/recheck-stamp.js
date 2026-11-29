@@ -158,4 +158,8 @@ function recheckStampStillWaits(text, nowMs) {
   return false;
 }
 
-module.exports = { RECHECK_AFTER_RE, parseRecheckAfter, parseRecheckAfterFromCard, hoistRecheckAfterStamp, recheckStampStillWaits };
+// The nightly recheck's handoff comment opens with this. It lives here (a leaf module) so the picker
+// can recognise it without loading autonomous-recheck-core.js and its schema read (BRO-8496).
+const RECHECK_HANDOFF_MARKER = '<!-- recheck-handoff -->';
+
+module.exports = { RECHECK_HANDOFF_MARKER, RECHECK_AFTER_RE, parseRecheckAfter, parseRecheckAfterFromCard, hoistRecheckAfterStamp, recheckStampStillWaits };

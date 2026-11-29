@@ -70,7 +70,11 @@ test('watchdog queue holds a card paused with a RECHECK-AFTER date still ahead (
 
 test('watchdog queue takes a paused card back once its RECHECK-AFTER date has passed and the cooldown is over', async () => {
   const comments = { 'BRO-6764': [at('2026-11-01T16:34:09Z', PAUSED_REPORT)] };
-  const later = Date.parse('2026-11-03T06:00:00Z');
+  // BRO-8496: not at midnight of the stamp day: the nightly recheck (runs ~10:00-21:00 UTC) owns it
+  // until RECHECK_DUE_GRACE_MS (48h) past that midnight, or until it hands the card off.
+  const early = await src.fetchLinearWatchdogTasks(clientFor([issue()], comments), { now: Date.parse('2026-11-03T06:00:00Z') });
+  assert.deepEqual(early.pauseHeld, [{ taskId: 'linear:BRO-6764', reason: 'recheck-pending' }]);
+  const later = Date.parse('2026-11-05T01:00:00Z');
   const res = await src.fetchLinearWatchdogTasks(clientFor([issue()], comments), { now: later });
   assert.deepEqual(queued(res), ['linear:BRO-6764']);
 });
@@ -83,13 +87,12 @@ test('watchdog queue holds a P0/P1 card paused without a stamp for the 24h coold
   assert.deepEqual(queued(dayLater), ['linear:BRO-6764']);
 });
 
-test('a person commenting after the pause re-opens a recheck-pending card', async () => {
-  const comments = { 'BRO-6764': [
-    at('2026-11-01T10:00:00Z', PAUSED_REPORT),
-    at('2026-11-02T12:00:00Z', 'Owner here: the email arrived, go ahead and delete the compare script.'),
-  ] };
-  const res = await src.fetchLinearWatchdogTasks(clientFor([issue()], comments), { now: Date.parse('2026-11-02T13:00:00Z') });
-  assert.deepEqual(queued(res), ['linear:BRO-6764']);
+test("the owner's recorded answer re-opens a recheck-pending card; a session note does not (BRO-8496)", async () => {
+  const withComment = (body) => ({ 'BRO-6764': [at('2026-11-01T10:00:00Z', PAUSED_REPORT), at('2026-11-02T12:00:00Z', body)] });
+  const run = (body) => src.fetchLinearWatchdogTasks(clientFor([issue()], withComment(body)), { now: Date.parse('2026-11-02T13:00:00Z') });
+  assert.deepEqual(queued(await run('Owner answered: go ahead, by replying "yes" on 2026-11-02.')), ['linear:BRO-6764']);
+  // Every Linear comment is posted from the owner's account; a free-typed note is usually a session's close-out.
+  assert.deepEqual((await run('Close-out after the final landing (abc123): EFFECT: 0 leaks.')).pauseHeld, [{ taskId: 'linear:BRO-6764', reason: 'recheck-pending' }]);
 });
 
 test('a failed comment read fails open (queue unchanged) and says so', async () => {

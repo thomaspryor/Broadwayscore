@@ -588,7 +588,7 @@ const AUTOCLOSE_STRONG_FORMS = Object.freeze([
 ]);
 
 // BRO-6853: the recheck's own hand-off comment starts with this marker.
-const RECHECK_HANDOFF_MARKER = '<!-- recheck-handoff -->';
+const { RECHECK_HANDOFF_MARKER } = require('./recheck-stamp.js');
 // Script-written comments that say nothing about the card being worked.
 // Exact markers only (BRO-6853 review): a generic [tag-with-hyphen] pattern also matches
 // reopen/park/follow-up notes that mean the card was worked.

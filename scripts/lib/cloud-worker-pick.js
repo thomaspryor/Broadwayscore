@@ -238,7 +238,7 @@ const IOS_APP_CARD_RE = /^\W*iOS\b(?!\s+Safari)/i;
 // claim trace linear-session.js claim posts (buildClaimComment), BRO-6092, and the
 // "Filed again on" note a repeat filing leaves on its open twin (BRO-8158).
 const { isFilerRefreshComment } = require('./filer-refresh-marker.js');
-const MACHINE_COMMENT_RE = /^(?:Dispatched (?:[0-9a-f]+ )?to |Claimed by |Auto-corrected |Auto-reset |\*\*Re-arm \(auto\b|RECLAIMED-ABANDONED:|STALL-NUDGE:|SILENT-DISPATCH:|LAND-FAILED-UNSEEN:|Headless worker ended without its own session report|<!-- codex-runner|## Codex runner\b|Filed again on )/i;
+const MACHINE_COMMENT_RE = /^(?:Dispatched (?:[0-9a-f]+ )?to |Claimed by |Auto-corrected |Auto-reset |\*\*Re-arm \(auto\b|RECLAIMED-ABANDONED:|STALL-NUDGE:|SILENT-DISPATCH:|LAND-FAILED-UNSEEN:|Headless worker ended without its own session report|<!-- codex-runner|## Codex runner\b|Filed again on |recurrence-detector-status:)/i;
 // The reclaim sweep's note when it sends a card to Backlog, not Todo, after
 // MAX_RECLAIMS: "Someone should read the history before it is retried."
 const RECLAIM_TO_BACKLOG_RE = /^RECLAIMED-ABANDONED:[\s\S]*goes to Backlog instead of Todo/;
@@ -436,7 +436,7 @@ function skipReason(issue, nowMs, { tier = 'p0p1', codex = false } = {}) {
  * (BRO-5407). `nodes` are the card's comments. -> reason string or null
  */
 function historySkipReason(issue, nodes, nowMs, { cloudLane = false } = {}) {
-  const paused = pausedHistorySkipReason(nodes || [], nowMs, { priority: issue && issue.priority, pausedBacklog: isPausedBacklog(issue), cloudLane });
+  const paused = pausedHistorySkipReason(nodes || [], nowMs, { priority: issue && issue.priority, pausedBacklog: isPausedBacklog(issue), cloudLane, description: (issue && issue.description) || '' });
   if (paused) return paused;
   // BRO-7116: the same cap linear-next.js enforces at dispatch, so queues skip the card
   // instead of picking it and being refused (ld.strandedRepeatGuard).
@@ -734,7 +734,7 @@ function mayTakeUnchecked(entry) {
  *   note shows a worker put it there; one moved to Backlog by hand is 'backlog-unexplained'.
  * @returns {'awaiting-owner'|'lane-unworkable'|'backlog-unexplained'|'reclaimed-to-backlog'|'recheck-pending'|'paused-repeatedly'|'recently-paused'|null}
  */
-function pausedHistorySkipReason(comments, nowMs, { priority, pausedBacklog = false, cloudLane = false } = {}) {
+function pausedHistorySkipReason(comments, nowMs, { priority, pausedBacklog = false, cloudLane = false, description = '' } = {}) {
   const { parseSessionReportStatus } = require('./linear-session-reporting.js');
   const { BOUNCED_MARKER } = require('./codex-runner.js');
   const { parseRecheckAfter } = require('./recheck-stamp.js');
@@ -756,8 +756,22 @@ function pausedHistorySkipReason(comments, nowMs, { priority, pausedBacklog = fa
   // early only re-runs a check that cannot pass yet (BRO-5384: 4 of 32 Codex bounces). A later
   // human comment re-opens it.
   const stampIdx = sorted.findIndex((c) => parseRecheckAfter(c.body) != null);
-  if (stampIdx >= 0 && parseRecheckAfter(sorted[stampIdx].body) > nowMs
-    && !sorted.slice(0, stampIdx).some((c) => !isMachineComment(c.body))) return 'recheck-pending';
+  // A Paused card stamped only in its description is the recheck's too (it reads the description:
+  // recheck-stamp.js parseRecheckAfterFromCard); every comment then counts as newer.
+  const descStampMs = pausedBacklog && stampIdx < 0 ? parseRecheckAfter(description) : null;
+  if (stampIdx >= 0 || descStampMs != null) {
+    const stampMs = stampIdx >= 0 ? parseRecheckAfter(sorted[stampIdx].body) : descStampMs;
+    const newer = stampIdx >= 0 ? sorted.slice(0, stampIdx) : sorted;
+    if (pausedBacklog) {
+      // BRO-8496: a Paused card is the recheck's past midnight too. It runs ~10:00-21:00 UTC, not at
+      // 00:00, and closes or hands off every due Paused card it reaches; a worker taking it first
+      // re-ran the check and its claim blocked the auto-close, so the recheck handed it to a third
+      // worker. Only the handoff or a recorded owner answer releases it early: every comment here is
+      // posted from the owner's account, and the pausing session's own report, close-out and audit
+      // notes used to release it before the date (25 of 225 sampled cards had a report at 0 min).
+      if (nowMs < stampMs + RECHECK_DUE_GRACE_MS && !newer.some((c) => releasesRecheckHold(c.body))) return 'recheck-pending';
+    } else if (stampMs > nowMs && !newer.some((c) => !isMachineComment(c.body))) return 'recheck-pending';
+  }
   // BRO-7098: the newest comment (any kind of report, not only a paused one) says the card waits on the owner.
   if (ownerWaitHolds(sorted, nowMs)) return 'awaiting-owner';
   if (idx < 0) return null;
@@ -774,6 +788,19 @@ function pausedHistorySkipReason(comments, nowMs, { priority, pausedBacklog = fa
   if (answered && isOwnerTaskResume({ comments: { nodes: sorted } }, nowMs)) return null;
   const cooldownMs = PRIORITIES.has(Number(priority)) ? RECENT_PAUSE_URGENT_MS : RECENT_PAUSE_MS;
   return ageMs < cooldownMs ? 'recently-paused' : null;
+}
+
+// BRO-8496: how long past midnight of a Paused card's stamp day the nightly recheck keeps it. The
+// latest observed run wrote its ledger at 21:09 UTC. 48h covers the stamp day's run and the next
+// day's (a run that hit its 25-handoff cap or time budget, or was skipped), and ends at midnight, when
+// no run is in flight, so a worker claim cannot race a recheck close. Past it the recheck missed the card.
+const RECHECK_DUE_GRACE_MS = 48 * HOUR_MS;
+
+/** True for a comment after the stamp that ends the recheck's hold: its handoff, or an owner answer. */
+function releasesRecheckHold(body) {
+  const { RECHECK_HANDOFF_MARKER } = require('./recheck-stamp.js');
+  const text = String(body || '').trimStart();
+  return text.startsWith(RECHECK_HANDOFF_MARKER) || OWNER_ANSWER_COMMENT_RE.test(text);
 }
 
 function isMachineComment(body) {
@@ -794,7 +821,10 @@ function namesOwnerHold(text) {
 
 // BRO-7098: wording that says the owner already answered (or that nothing is needed), so a mention of
 // "owner approval" next to it is no hold.
-const OWNER_ANSWERED_WORDING_RE = /^\*\*Owner decision\*\* \(answered by the owner\b|^Owner answered:|\b(?:DECISION NEEDED|owner (?:decision|approval|call))\s*:?\s*(?:none|n\/a)\b|\bowner (?:approval|decision|answer|sign[- ]?off|go[- ]ahead)\b[^.\n]{0,30}\b(?:came in|arrived|received|given|granted|recorded)\b/i;
+// The recorded owner answer itself (decision-reply.js "Owner answered:", record-owner-answer's
+// "**Owner decision** (answered by the owner"), as opposed to wording that only says none is needed.
+const OWNER_ANSWER_COMMENT_RE = /^(?:\*\*Owner decision\*\* \(answered by the owner\b|Owner answered:)/i;
+const OWNER_ANSWERED_WORDING_RE = new RegExp(`${OWNER_ANSWER_COMMENT_RE.source}|` + /\b(?:DECISION NEEDED|owner (?:decision|approval|call))\s*:?\s*(?:none|n\/a)\b|\bowner (?:approval|decision|answer|sign[- ]?off|go[- ]ahead)\b[^.\n]{0,30}\b(?:came in|arrived|received|given|granted|recorded)\b/.source, 'i');
 const OWNER_WAIT_MAX_MS = AWAITING_OWNER_MAX_MS;
 // "it is waiting on the owner's OK" (the BRO-6984 wording): the possessive form namesOwnerHold skips on purpose.
 const OWNER_WAIT_POSSESSIVE_RE = /\b(?:waiting|waits|held|blocked|pending)\s+(?:on|for)\s+the\s+owner['\u2019]s\s+(?:ok|approval|decision|go[- ]?ahead|sign[- ]?off|call|answer|judg(?:e)?ment)\b/i;
@@ -910,7 +940,7 @@ module.exports = {
   leaveCodexCards,
   isMachineComment, RECLAIM_TO_BACKLOG_RE, laneUnworkableReason, LANE_UNWORKABLE_MAX_MS,
   IDLE_MS, STRANDED_MS, RESUME_WINDOW_MS, MAX_LAND_RUNS, RECENT_PAUSE_MS, RECENT_PAUSE_URGENT_MS, MAX_PAUSES, AWAITING_OWNER_MAX_MS, isPausedBacklog,
-  AUTOMATION_PARK_STALE_MS, effectiveTouchMs, hasPersonParkHold, isFallbackTechnicalPark, START_NOW_MIN_AGE_MS, START_NOW_MAX_AGE_MS, IOS_APP_CARD_RE, isStaleAutomationParked, isStartNow, hasStartNowLine, isOwnerTaskResume, ownerWaitHolds, startNowUnpickableReason, skipReason, pickCloudCard, pausedHistorySkipReason, historySkipReason, landRefCardNumber, resumableCardsByNumber,
+  AUTOMATION_PARK_STALE_MS, effectiveTouchMs, hasPersonParkHold, isFallbackTechnicalPark, START_NOW_MIN_AGE_MS, START_NOW_MAX_AGE_MS, IOS_APP_CARD_RE, isStaleAutomationParked, isStartNow, hasStartNowLine, isOwnerTaskResume, ownerWaitHolds, startNowUnpickableReason, skipReason, pickCloudCard, pausedHistorySkipReason, historySkipReason, RECHECK_DUE_GRACE_MS, releasesRecheckHold, landRefCardNumber, resumableCardsByNumber,
   P2_PRIORITY, TIER_P0P1, TIER_P2, isP2FallbackCandidate, P3_PRIORITY, TIER_P3, isP3FallbackCandidate, buildPickQueue, needsComments, pickModel, modelPicker, noDispatchHold, opusClaimEntries, fetchOpusClaimEntries, withCloudOpusClaims, sessionModelFor, cloudPriorAttempts, mayTakeUnchecked,
   findResumeCandidates, findResumeCard, headlessUnfitReason, START_NOW_FIX_HINTS, AWAITING_OWNER_RE, namesOwnerHold, FALLBACK_PARK_DENY_RE,
 };
