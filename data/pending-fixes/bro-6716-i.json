@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-6716-i",
   "planId": "cf22e922-6845-479f-a552-173e95ddffd9",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-11-29T18:20:32.901Z",
   "submitter": {
     "name": null,
@@ -194,5 +194,109 @@
         "description": "A manual-* rejecter: the gap audit reads this as a human exclusion (BRO-6716)."
       }
     ]
-  }
+  },
+  "executedAt": "2026-11-29T18:55:57.537Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "no-singing-in-the-navy-off-broadway-2026/one-minute-critic--emily-chackerian.json fullTextWrongAuthor: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bernhardthamlet-2018/onandoffbroadwaytheaterreviews--richard-seff.json fullTextWrongAuthor: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "thoughts-of-a-colored-man-2021/nytimes--maya-phillips.json fullTextWrongAuthor: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-banality-of-evil-hannah-arendt-france-1940-off-west-end-2026/new-statesman--rachel-cunliffe.json fullTextWrongAuthor: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "night-side-songs-off-broadway-2026/the-recs--randall-david-cook.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "night-side-songs-off-broadway-2026/the-recs--randall-david-cook.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "paddington-the-musical-west-end-2025/shiny-shiny--chris-price.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "paddington-the-musical-west-end-2025/shiny-shiny--chris-price.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "avenue-q-west-end-2026/1883-magazine--nick-barr.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "avenue-q-west-end-2026/1883-magazine--nick-barr.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "avenue-q-west-end-2026/valentine-dsides--unknown.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "avenue-q-west-end-2026/valentine-dsides--unknown.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "proof-2026/nydailynews--chris-jones.json rejectionReasoning: null -> \"BRO-6716: syndicated copy of the Chicago Tribune Chris Jones review, which is live on this show.\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "proof-2026/nydailynews--chris-jones.json rejectionReason: null -> \"duplicate\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "proof-2026/nydailynews--chris-jones.json rejectedAt: null -> \"2026-11-29T18:20:32.901Z\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "proof-2026/nydailynews--chris-jones.json rejectedBy: null -> \"manual-bro-6716\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "blood-brothers-off-west-end-2026/thestage--paul-vale.json rejectionReasoning: null -> \"BRO-6716: reviews the UK tour generally with no mention of the Richmond week; adjudicated national-tour.\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "blood-brothers-off-west-end-2026/thestage--paul-vale.json rejectionReason: null -> \"wrong_production\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "blood-brothers-off-west-end-2026/thestage--paul-vale.json rejectedAt: null -> \"2026-11-29T18:20:32.901Z\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "blood-brothers-off-west-end-2026/thestage--paul-vale.json rejectedBy: null -> \"manual-bro-6716\""
+    }
+  ],
+  "executedIn": "ci"
 }
