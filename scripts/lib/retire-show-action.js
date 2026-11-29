@@ -209,11 +209,11 @@ function nonProductionRefusal(row, action, reviewCount, now) {
 // regional hubs, and each kind is checked against something the repo can verify, not the plan author's say-so:
 //   non-professional: the venue resolves to an allowlisted company whose city-finder-config flag is pro:false;
 //   not-a-production: the title is a one-night event (city-finder-emit EVENT_TITLE_RE) or the run is a single day;
-//   wrong-year: the row has never opened (upcoming) and cites evidenceUrl (the theatre's page for the real run).
+//   wrong-year: the row has never opened (upcoming, or an opening date still in the future) and cites evidenceUrl (the theatre's page for the real run).
 // Reviews must already be gone (the plan's review-file-op deletes run first, remainingReviewCount), so a closed row
 // with live reviews cannot be erased by accident.
 const REGIONAL_KINDS = ['non-professional', 'not-a-production', 'wrong-year'];
-function regionalNonProductionRefusal(row, action, reviewCount) {
+function regionalNonProductionRefusal(row, action, reviewCount, now) {
   if (action.duplicateOf !== undefined || action.nonProduction !== undefined || action.reMinted !== undefined) return 'regionalNonProduction is exclusive with duplicateOf, nonProduction and reMinted';
   if (!REGIONAL_KINDS.includes(action.kind)) return `kind must be one of ${REGIONAL_KINDS.join(', ')}`;
   if (typeof action.evidenceUrl !== 'string' || !/^https:\/\/[^\s/]+\.[^\s]+$/.test(action.evidenceUrl)) return 'regionalNonProduction needs evidenceUrl (https link to the theatre\'s own page)';
@@ -229,7 +229,9 @@ function regionalNonProductionRefusal(row, action, reviewCount) {
     const singleDay = row.openingDate && row.openingDate === row.closingDate;
     if (!EVENT_TITLE_RE.test(row.title) && !singleDay) return `"${row.title}" is neither a one-night-event title nor a single-day run`;
   } else if (row.status !== 'upcoming' && row.status !== 'announced') {
-    return `wrong-year needs a never-opened (upcoming/announced) row, status is "${row.status}"`;
+    // A hub row can carry a stale status flag (a 2027 date flipped to closed); a future opening date still proves it never opened.
+    const today = (now instanceof Date ? now : now ? new Date(now) : new Date()).toISOString().slice(0, 10);
+    if (!(typeof row.openingDate === 'string' && row.openingDate > today)) return `wrong-year needs a never-opened (upcoming/announced or future-dated) row, status is "${row.status}"`;
   }
   if (typeof reviewCount !== 'function') return 'review count unavailable';
   const n = reviewCount(row.id);
@@ -250,7 +252,7 @@ function applyRetireShow(shows, action, { retire, now, reviewCount, isRetired } 
   if (a.nonProduction !== undefined && a.nonProduction !== true) return { ok: false, reason: `retire-show ${a.id}: nonProduction must be true when present` };
   if (a.regionalNonProduction !== undefined && a.regionalNonProduction !== true) return { ok: false, reason: `retire-show ${a.id}: regionalNonProduction must be true when present` };
   if (a.regionalNonProduction === true) {
-    const why = regionalNonProductionRefusal(row, a, reviewCount);
+    const why = regionalNonProductionRefusal(row, a, reviewCount, now);
     if (why) return { ok: false, reason: `retire-show ${a.id}: ${why}` };
   } else if (a.nonProduction === true) {
     const why = nonProductionRefusal(row, a, reviewCount, now);

@@ -412,6 +412,17 @@ test('BRO-8467: refusals (pro company, reviews left, bad kind, not regional, eve
   }
 });
 
+test('BRO-8467: a closed-flag row with a future opening date retires as wrong-year; the Sunshine Brooks venue maps to the non-pro company', () => {
+  const { retire } = scratch();
+  const k = hubRow('life-and-times-of-michael-k-regional-2027', 'Life and Times of Michael K', 'ArtsEmerson, Boston, MA', { status: 'closed', openingDate: '2027-01-31', discoverySource: 'cityfinder-boston' });
+  const shows = [k];
+  const r = applyRetireShow(shows, { id: k.id, expectTitle: k.title, reason: 'x', regionalNonProduction: true, kind: 'wrong-year', evidenceUrl: 'https://artsemerson.org/2025/01' }, { retire, reviewCount: none, now: '2026-11-29' });
+  assert.equal(r.ok, true, r.reason);
+  const c = hubRow('carrie-the-musical-regional-2026', 'Carrie: The Musical', 'Sunshine Brooks Theatre, Oceanside, CA', { discoverySource: 'bww-local-reviews' });
+  const s2 = [c];
+  assert.equal(applyRetireShow(s2, { id: c.id, expectTitle: c.title, reason: 'x', regionalNonProduction: true, kind: 'non-professional', evidenceUrl: ev }, { retire, reviewCount: none }).ok, true);
+});
+
 test('BRO-8467: a one-night event and a never-opened wrong-year row retire', () => {
   const { retire } = scratch();
   const t = hubRow('ted-talks-and-talks-regional-2026', 'Ted Talks and Talks', 'North Coast Repertory Theatre, Solana Beach, CA');

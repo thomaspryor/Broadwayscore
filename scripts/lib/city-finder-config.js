@@ -63,7 +63,7 @@ const FINDERS = {
       { name: 'Intrepid Shakespeare Company', city: 'Encinitas', pro: true },
       { name: 'The Roustabouts Theatre Co', city: 'San Diego', aliases: ['roustabouts'], pro: true },
       { name: 'Welk Resort Theatre', city: 'Escondido', pro: true },
-      { name: 'Oceanside Theatre Company', city: 'Oceanside', pro: false },
+      { name: 'Oceanside Theatre Company', city: 'Oceanside', aliases: ['sunshine brooks theatre', 'brooks theatre'], pro: false },
       { name: 'Scripps Ranch Theatre', city: 'San Diego', pro: false },
       { name: 'OnStage Playhouse', city: 'Chula Vista', pro: false },
       { name: 'OnWord Theatre', city: 'San Diego', pro: false },
