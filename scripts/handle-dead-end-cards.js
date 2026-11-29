@@ -98,7 +98,7 @@ async function main(argv = process.argv.slice(2)) {
   out.inReview = { total: inReview.length, noEvidence: noEvidence.length, derivable: reviewPlan.derive.length, underivable: reviewPlan.underivable.length };
   out.done = { dropped: dropped.length, derivable: donePlan.derive.length, underivable: donePlan.underivable.length };
 
-  for (const a of plan.actions) console.log(`  ${a.action.toUpperCase()} ${a.issue.identifier} (${a.kind}, ${a.pauses} pauses) ${String(a.issue.title).slice(0, 70)}`);
+  for (const a of plan.actions) console.log(`  ${a.action.toUpperCase()} ${a.issue.identifier} (${a.kind}${a.pauses ? `, ${a.pauses} pauses` : ''}) ${String(a.issue.title).slice(0, 70)}`);
   for (const d of [...reviewPlan.derive, ...donePlan.derive]) console.log(`  VERIFY ${d.card.identifier} -> ${d.cmd}`);
   for (const u of [...reviewPlan.underivable, ...donePlan.underivable]) console.log(`  BATCH ${u.identifier} ${String(u.title).slice(0, 70)}`);
 
@@ -111,9 +111,14 @@ async function main(argv = process.argv.slice(2)) {
         // changed the card since the snapshot, and a stale description write would undo it.
         const fresh = await linear.getIssue(a.issue.identifier);
         const type = fresh && fresh.state && fresh.state.type;
-        if (!fresh || !['backlog', 'unstarted'].includes(type) || String(fresh.description || '').includes(H.PARK_MARKER)) { note('changed-since-plan', a.issue.identifier); continue; }
-        if (a.action === 'park') {
-          await linear.updateIssue(fresh.id, { description: H.parkedDescription(fresh.description, a.kind) });
+        const wasParked = H.hasParkMarker(fresh && fresh.description);
+        if (!fresh || !['backlog', 'unstarted'].includes(type) || (wasParked && a.action !== 'surface')) { note('changed-since-plan', a.issue.identifier); continue; }
+        if (a.action === 'surface') {
+          const next = H.surfacedDescription(fresh.description, a.block);
+          if (next === H.unescapeMd(fresh.description)) { note('changed-since-plan', a.issue.identifier); continue; }
+          await linear.updateIssue(fresh.id, { description: next });
+        } else if (a.action === 'park') {
+          await linear.updateIssue(fresh.id, { description: H.parkedDescription(fresh.description, a.kind, a.block) });
           await linear.createComment(fresh.id, H.buildParkComment({ kind: a.kind, pauses: a.pauses, lastPauseBody: a.lastPauseBody }));
         } else {
           await linear.createComment(fresh.id, H.buildRescopeComment({ pauses: a.pauses, lastPauseBody: a.lastPauseBody }));

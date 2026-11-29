@@ -39,7 +39,65 @@ const MAX_RESCOPES_PER_RUN = 3;
 const MAX_VERIFY_PER_RUN = 10;
 
 // Blocker wording in a worker's pause report. Conservative on purpose: unsure means re-scope.
-const DECISION_RE = /DECISION NEEDED|\bowner(?:['’]s)?\s+(?:answer|decision|call|approval|reply)\b|\bwaiting\s+(?:on|for)\s+the\s+owner\b/i;
+const { findDecisionQuestion } = require('./decision-card-parse.js');
+const MAX_SURFACE_PER_RUN = 10;
+
+// A pause report holds a written question when it has a "DECISION NEEDED:" marker. Whether that
+// question is really the owner's is a separate test (isOwnerCall): a technical or recoverable
+// question goes back to a worker as a re-scope, not to the owner's list.
+const LABEL_SPLIT_RE = /\s+(?=(?:Why (?:this is )?(?:your|the owner['\u2019]s) call:|Option [A-D]\b[^:\n]{0,60}:|My recommendation:|Default:))/;
+const OWNER_CALL_RES = [
+  /\b(?:spend|paid|budget|dollars?|billing|credits?)\b|\$\d|\bSERP queries\b/i, // money
+  /\bservice[ _-]?role\b|\bsecrets?\b|\bapi keys?\b|\bcredentials?\b|\bpasswords?\b|\b(?:service|private) keys?\b/i, // credentials
+  /\b(?:vercel|supabase)\s+production\b|\bagainst production\b|\bproduction (?:data|database|writes?)\b/i, // production writes
+  /\b(?:emails?|newsletter|publish|public (?:repo|post|announcement)|press release|tweet)\b/i, // real people, public
+  /\bstanding rule\b|\bpolicy\b|\bproduct (?:call|direction)\b|\btaste\b|\bbranding\b/i, // policy, taste
+];
+const IRREVERSIBLE_RE = /\birreversible\b|cannot be undone|\bforce-?push\b|filter-repo|\bpermanently\b/i;
+const RECOVERABLE_RE = /git history keeps|\brecoverable\b|can be (?:restored|re-?created|reverted)|\bbacked up\b/i;
+
+/** PURE. The written decision in a pause report as {question, why, options[], recommendation, defaultText}, or null. */
+function extractDecisionBlock(body) {
+  const t = String(body || '').replace(/\r\n?/g, '\n');
+  const m = /DECISION NEEDED:[ \t]*/.exec(t);
+  if (!m) return null;
+  const flat = t.slice(m.index + m[0].length).replace(/\s*\n\s*/g, ' ').trim();
+  const parts = flat.split(LABEL_SPLIT_RE).map((x) => x.trim()).filter(Boolean);
+  if (!parts.length) return null;
+  const out = { question: parts[0].replace(/\s+(?:Why|Default)\b.*$/, '').trim(), why: null, options: [], recommendation: null, defaultText: null };
+  for (const part of parts.slice(1)) {
+    let mm;
+    if ((mm = /^Why (?:this is )?(?:your|the owner['\u2019]s) call:\s*(.*)$/i.exec(part))) out.why = mm[1];
+    else if ((mm = /^Option ([A-D])\b[\s,:-]*(.*)$/i.exec(part))) out.options.push({ key: mm[1].toUpperCase(), text: mm[2] });
+    else if ((mm = /^My recommendation:\s*(.*)$/i.exec(part))) out.recommendation = mm[1];
+    else if ((mm = /^Default:\s*(.*)$/i.exec(part))) out.defaultText = mm[1].replace(/(\.)\s+[A-Z][\s\S]*$/, '$1');
+  }
+  if (out.question.length < 8 || /^<.*>$/.test(out.question)) return null;
+  return out;
+}
+
+/** PURE. The block as lines in the shape the board and the owner email read (one DECISION NEEDED: line first). */
+function formatDecisionBlock(block) {
+  const c = (x, n = 400) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n);
+  const lines = [`DECISION NEEDED: ${c(block.question, 300)}`];
+  if (block.why) lines.push(`Why this is your call: ${c(block.why)}`);
+  for (const o of block.options) lines.push(`Option ${o.key}: ${c(o.text)}`);
+  if (block.recommendation) lines.push(`My recommendation: ${c(block.recommendation)}`);
+  if (block.defaultText) lines.push(`Default: ${c(block.defaultText, 200)}`);
+  return lines.join('\n');
+}
+
+/**
+ * PURE. Is the written question one only the owner can answer: money, a credential or secret, a
+ * production write, a public or real-person message, a standing rule or taste call, or an
+ * irreversible step nothing can restore. A technical or recoverable question is not.
+ */
+function isOwnerCall(text) {
+  const t = String(text || '');
+  if (OWNER_CALL_RES.some((re) => re.test(t))) return true;
+  return IRREVERSIBLE_RE.test(t) && !RECOVERABLE_RE.test(t);
+}
+
 const CLOUD_CANNOT_RE = /absent (?:in|from) (?:the )?cloud|not in this repo|not attached to cloud|(?:cloud|this) (?:session|container|lane|worker)s? (?:has|have) no (?:scraper |api )?(?:credentials|keys)|no scraper (?:credentials|keys)|scraper keys absent|only exists? on the mac|needs the mac|mac drain|mac-only|private ~\/\.claude|~\/\.claude\/hooks|cannot be listed (?:here|from cloud)|is mac-local/i;
 const PAID_RE = /bulk (?:paid|scraper)|paid (?:scrape|scraper|dispatch(?:es)?|supply|fetch)|hundreds of dollars|\bSERP lookups\b|max[_-]cost|budget (?:block|cap)/i;
 
@@ -60,12 +118,28 @@ function sortedComments(comments) {
     .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)); // newest first
 }
 
+// Linear stores markdown with backslash escapes ("\\[dead-end-handler BRO-8498\\]"), so every read of the
+// park line goes through this first. Missing it made the live cards look unparked.
+const unescapeMd = (t) => String(t || '').replace(/\\([\\`*_{}[\]()#+\-.!])/g, '$1');
+const hasParkMarker = (description) => unescapeMd(description).includes(PARK_MARKER);
+
+/** The newest pause report that holds a written decision, as a block, or null. */
+function surfaceableBlock(comments) {
+  for (const c of sortedComments(comments)) {
+    if (parseSessionReportStatus(c.body) !== 'paused') continue;
+    const b = extractDecisionBlock(c.body);
+    if (b) return b;
+  }
+  return null;
+}
+
 const isRescope = (c) => String((c && c.body) || '').trimStart().startsWith(RESCOPE_MARKER);
 
 /** PURE. 'decision' | 'cloud-cannot' | 'paid-spend' | null for the text of a pause report. */
 function classifyBlocker(reportBody) {
   const t = String(reportBody || '');
-  if (DECISION_RE.test(t)) return 'decision';
+  const block = extractDecisionBlock(t);
+  if (block && isOwnerCall(t)) return 'decision';
   if (CLOUD_CANNOT_RE.test(t)) return 'cloud-cannot';
   if (PAID_RE.test(t)) return 'paid-spend';
   return null;
@@ -80,8 +154,14 @@ function classifyBlocker(reportBody) {
 function decidePaused({ issue, comments, nowMs = Date.now() } = {}) {
   const leave = (reason) => ({ action: 'leave', reason });
   if (!issue) return leave('no-issue');
-  const description = String(issue.description || '');
-  if (description.includes(PARK_MARKER)) return leave('already-parked');
+  const description = unescapeMd(issue.description);
+  if (hasParkMarker(description)) {
+    if (description.includes(PARK_TEXT.decision) && !findDecisionQuestion(description)) {
+      const block = surfaceableBlock(comments);
+      if (block) return { action: 'surface', kind: 'decision', block };
+    }
+    return leave('already-parked');
+  }
   // Someone else's PARKED hold (not the filer's machine line) already says why it waits.
   if (hd.parkReasons(description).some((r, i) => !hd.isMachineParkLine(r, i))) return leave('has-park-hold');
   const all = sortedComments(comments);
@@ -100,7 +180,7 @@ function decidePaused({ issue, comments, nowMs = Date.now() } = {}) {
     return { action: 'park', kind: 'no-progress', ...info };
   }
   const kind = classifyBlocker(newest.body);
-  if (kind) return { action: 'park', kind, ...info };
+  if (kind) return { action: 'park', kind, ...info, ...(kind === 'decision' ? { block: extractDecisionBlock(newest.body) } : {}) };
   return { action: 'rescope', kind: 'rescope', ...info };
 }
 
@@ -109,8 +189,23 @@ function parkLine(kind) {
 }
 
 /** PURE. The description with the park line first. */
-function parkedDescription(description, kind) {
-  return `${parkLine(kind)}\n\n${String(description || '')}`.trimEnd();
+function parkedDescription(description, kind, block) {
+  const q = kind === 'decision' && block ? `\n\n${formatDecisionBlock(block)}` : '';
+  return `${parkLine(kind)}${q}\n\n${String(description || '')}`.trimEnd();
+}
+
+/**
+ * PURE. A decision park made before the question was written into the description: put the block
+ * under the park line so the owner's "Waiting on your answer" list can show it. Idempotent.
+ */
+function surfacedDescription(description, block) {
+  const d = unescapeMd(description);
+  if (!block || findDecisionQuestion(d)) return String(description || '');
+  const lines = d.split('\n');
+  const i = lines.findIndex((l) => l.includes(PARK_MARKER));
+  if (i < 0) return d;
+  lines.splice(i + 1, 0, '', formatDecisionBlock(block));
+  return lines.join('\n');
 }
 
 function excerpt(body, max = 400) {
@@ -148,6 +243,7 @@ function buildRescopeComment({ pauses, lastPauseBody }) {
 function planPaused(issues, nowMs = Date.now(), caps = {}) {
   const maxPark = caps.maxPark ?? MAX_PARKS_PER_RUN;
   const maxRescope = caps.maxRescope ?? MAX_RESCOPES_PER_RUN;
+  const maxSurface = caps.maxSurface ?? MAX_SURFACE_PER_RUN;
   const counts = {};
   const candidates = [];
   for (const issue of issues || []) {
@@ -161,10 +257,11 @@ function planPaused(issues, nowMs = Date.now(), caps = {}) {
   }
   const rank = (a) => (Number(a.issue.priority) >= 1 && Number(a.issue.priority) <= 2 ? 0 : 1);
   candidates.sort((a, b) => rank(a) - rank(b) || Date.parse(a.lastPause) - Date.parse(b.lastPause));
-  let parks = 0; let rescopes = 0; let deferred = 0;
+  let parks = 0; let rescopes = 0; let surfaces = 0; let deferred = 0;
   const actions = [];
   for (const c of candidates) {
-    if (c.action === 'park') { if (parks >= maxPark) { deferred++; continue; } parks++; } else { if (rescopes >= maxRescope) { deferred++; continue; } rescopes++; }
+    if (c.action === 'surface') { if (surfaces >= maxSurface) { deferred++; continue; } surfaces++; }
+    else if (c.action === 'park') { if (parks >= maxPark) { deferred++; continue; } parks++; } else { if (rescopes >= maxRescope) { deferred++; continue; } rescopes++; }
     actions.push(c);
   }
   return { counts, actions, deferred };
@@ -240,6 +337,7 @@ function buildCloseOutBatch(cards, now = new Date()) {
 }
 
 module.exports = {
+  MAX_SURFACE_PER_RUN, hasParkMarker, unescapeMd, extractDecisionBlock, formatDecisionBlock, isOwnerCall, surfacedDescription,
   BATCHED_MARKER,
   PARK_MARKER, RESCOPE_MARKER, VERIFY_MARKER, BATCH_TITLE_PREFIX, PARK_TEXT,
   MAX_PARKS_PER_RUN, MAX_RESCOPES_PER_RUN, MAX_VERIFY_PER_RUN,

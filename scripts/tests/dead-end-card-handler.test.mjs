@@ -41,7 +41,7 @@ test('decidePaused: an unclassified blocker is re-scoped once', () => {
 
 test('decidePaused: a named blocker parks with the matching kind (a fresh DECISION NEEDED is the picker\'s awaiting-owner state, not this one)', () => {
   const cases = [
-    ['DECISION NEEDED: may we estimate the closing dates?', 'decision'],
+    ['DECISION NEEDED: approve the paid spend for the next WE tranche?', 'decision'],
     ['The scraper keys absent in the cloud lane, needs the Mac.', 'cloud-cannot'],
     ['Needs a bulk paid scrape of hundreds of dollars.', 'paid-spend'],
   ];
@@ -97,7 +97,7 @@ test('park text: never mistaken for a machine park line, never says owner, files
 test('planPaused: P0/P1 first, then oldest pause; caps defer the rest', () => {
   const mk = (n, priority, ageDays, text) => card({ id: `i${n}`, identifier: `BRO-${9100 + n}`, priority, comments: [pause('a', ageDays + 20), pause('b', ageDays + 10), pause(text, ageDays)] });
   const issues = [
-    mk(1, 3, 40, 'plain'), mk(2, 1, 12, 'plain'), mk(3, 3, 15, 'plain'), mk(4, 3, 30, 'plain'), mk(5, 3, 50, 'DECISION NEEDED: x'),
+    mk(1, 3, 40, 'plain'), mk(2, 1, 12, 'plain'), mk(3, 3, 15, 'plain'), mk(4, 3, 30, 'plain'), mk(5, 3, 50, 'DECISION NEEDED: approve the paid spend for this sweep?'),
   ];
   const plan = H.planPaused(issues, NOW, { maxRescope: 2, maxPark: 5 });
   const ids = plan.actions.map((a) => a.issue.identifier);
@@ -169,4 +169,65 @@ test('park text: owner-hold-sweep never releases a handler park back to the pick
       updatedAt: new Date(old).toISOString(), createdAt: new Date(old - 1e9).toISOString(), state: { name: 'Paused', type: 'backlog' }, comments: { nodes: [] } };
     assert.notEqual(sweep.classifyHold(issue, { now: new Date(NOW) }).action, 'release', kind);
   }
+});
+
+// BRO-8498 follow-up: a decision park must reach the owner's list, and a technical question must not park.
+// Live pause bodies (2026-11-29), shortened only where marked.
+const LIVE = {
+  'BRO-2255': 'Not started: a corpus-wide sweep is about 2,800 live Bright Data SERP lookups plus a per-flip manual corroboration. That is a bulk paid scrape, so it waits for the owner to approve the spend. DECISION NEEDED: approve roughly 2,800 SERP queries (cost to be estimated from fetchPage rates), or restrict the sweep to open and recent shows first.',
+  'BRO-518': "Remaining half is the git filter-repo force-push of the public repo's history, which is irreversible and breaks every open worktree and branch. DECISION NEEDED: Rewrite the public repo's git history to remove the old contest-entrant email from a few past commits? Why this is your call: it force-pushes main of a public repo, invalidates every open branch and worktree, and cannot be undone. Option A - Rewrite in a quiet window: removes the email from history / needs all sessions paused. Option B - Leave history as is: no disruption / the email stays readable in a few old commits. My recommendation: B unless that person asks for removal. Default: Option B, card stays Paused.",
+  'BRO-5075': "DECISION NEEDED: apply the six already-landed data plans (bro-5075, -b..-f) via execute-approved-fix.yml mode=apply? They repair 37 review urls in place and delete 90 private review files (none are live today). Why this is the owner's call: bulk deletes of private review data are irreversible from here and an earlier session's apply was refused by the permission classifier. Option A, apply all six: audit goes to 0 / 90 files removed from the private repo (git history keeps them). Option B, apply only the 37 repairs and keep the 90 files: nothing deleted / audit stays nonzero. My recommendation: A, because none of the 90 is live and the rebuild already excludes them. Default: nothing is applied and the card stays paused. Re-verified today: audit still reports 122 non-absolute urls.",
+  'BRO-6380': "Code is live on main; still waiting on the owner's answer to the 2026-10-28 DECISION NEEDED (may the site's server hold the Supabase service key). DECISION NEEDED: add SUPABASE_SERVICE_ROLE_KEY to Vercel production? Default: page stays 'temporarily unavailable'.",
+  'BRO-4081': "Cannot run from cloud: the dispatch ledger (scripts/lib/dispatch-ledger.js readEntries) is Mac-local and returns 0 rows here, so the 18 stale-ledger cards cannot be listed. Needs the Mac's ledger; no owner decision.",
+};
+const livePauses = (id) => [pause('earlier', 40), pause('earlier still', 30), pause(LIVE[id], 20)];
+
+test('classifyBlocker on live pause bodies: owner calls park, a technical or recoverable question is re-scoped, "no owner decision" is not a decision', () => {
+  assert.equal(H.classifyBlocker(LIVE['BRO-2255']), 'decision', 'money');
+  assert.equal(H.classifyBlocker(LIVE['BRO-518']), 'decision', 'irreversible public rewrite');
+  assert.equal(H.classifyBlocker(LIVE['BRO-6380']), 'decision', 'service key');
+  assert.equal(H.classifyBlocker(LIVE['BRO-5075']), null, 'recoverable data cleanup is a worker slice');
+  assert.equal(H.classifyBlocker(LIVE['BRO-4081']), 'cloud-cannot', 'the negated "no owner decision" is not a decision');
+  const c = card({ comments: livePauses('BRO-5075') });
+  assert.equal(H.decidePaused({ issue: c, comments: c.comments, nowMs: NOW }).action, 'rescope');
+});
+
+test('a decision park writes the question into the description, so it shows under "Waiting on your answer"', () => {
+  const { findOwnerDecisions } = require('../lib/owner-decision-notify.js');
+  for (const id of ['BRO-2255', 'BRO-518', 'BRO-6380']) {
+    const c = card({ identifier: id, comments: livePauses(id) });
+    const d = H.decidePaused({ issue: c, comments: c.comments, nowMs: NOW });
+    assert.equal(d.kind, 'decision', id);
+    const parked = card({ identifier: id, comments: c.comments, description: H.parkedDescription('Body.', 'decision', d.block) });
+    assert.equal(hd.isAutomationParked(parked.description), false, id);
+    assert.equal(findOwnerDecisions([parked]).length, 1, `${id}: question not found in description`);
+    const row = categorizeBoard([parked], { now: new Date(NOW) }).cards[0].category;
+    assert.equal(row, 'waiting-owner', `${id} filed under ${row}`);
+  }
+  const bare = card({ description: H.parkedDescription('Body.', 'decision') });
+  assert.equal(findOwnerDecisions([bare]).length, 0, 'premise: the old park (no block) never reached the list');
+});
+
+test('surface: an earlier decision park gets its question written in once, never twice', () => {
+  const old = card({ identifier: 'BRO-518', comments: livePauses('BRO-518'), description: H.parkedDescription('Body.', 'decision') });
+  const d = H.decidePaused({ issue: old, comments: old.comments, nowMs: NOW });
+  assert.equal(d.action, 'surface');
+  const next = H.surfacedDescription(old.description, d.block);
+  assert.match(next, /DECISION NEEDED: Rewrite the public repo/);
+  assert.equal(H.surfacedDescription(next, d.block), next, 'idempotent');
+  const done = card({ identifier: 'BRO-518', comments: old.comments, description: next });
+  assert.equal(H.decidePaused({ issue: done, comments: done.comments, nowMs: NOW }).reason, 'already-parked');
+  const plan = H.planPaused([old], NOW, { maxSurface: 0 });
+  assert.equal(plan.actions.length, 0);
+  assert.equal(plan.deferred, 1);
+});
+
+test('Linear stores the park line with escaped brackets: the marker is still found (idempotent) and the question still surfaces', () => {
+  const escaped = H.parkedDescription('Body.', 'decision').replace(/\[/g, '\\[').replace(/\]/g, '\\]');
+  assert.ok(!escaped.includes(H.PARK_MARKER), 'premise: the raw text no longer contains the marker');
+  assert.ok(H.hasParkMarker(escaped));
+  const c = card({ identifier: 'BRO-6396', comments: livePauses('BRO-518'), description: escaped });
+  assert.equal(H.decidePaused({ issue: c, comments: c.comments, nowMs: NOW }).action, 'surface');
+  const plain = card({ comments: livePauses('BRO-4081'), description: escaped.replace(/DECISION NEEDED/g, 'x') });
+  assert.notEqual(H.decidePaused({ issue: plain, comments: plain.comments, nowMs: NOW }).action, 'park', 'an escaped park is never parked twice');
 });
