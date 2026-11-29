@@ -327,3 +327,16 @@ export function composeWeOpener(stories, { typical } = {}) {
   if (size === 'quiet' && n >= 1) return `A quieter week in London, with ${n === 1 ? 'just one opening' : `${word(n)} openings`}.`;
   return '';
 }
+
+// Grace-window catch-ups render as cards under the same heading as the
+// week's openings, so a lede that counts only in-week openings reads wrong
+// over a longer list (2026-11-23 WE draft: "four openings" above eleven
+// cards). One plain sentence, appended after the opening whatever wrote it
+// (template or AI writer). graceDays is the London grace window in
+// generate.mjs. Input: weOpeningStories() rows.
+export function weCatchUpNote(stories, { graceDays } = {}) {
+  const late = (stories || []).filter(x => x.isCatchUp).length;
+  if (late < 2 || !(graceDays > 0)) return '';
+  const span = graceDays === 14 ? 'the past two weeks' : `the past ${graceDays} days`;
+  return `Also below: ${word(late)} shows that opened in ${span} and now have enough reviews to score.`;
+}

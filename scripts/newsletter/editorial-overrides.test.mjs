@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadOverrides, activeOverrides, waivesFreshRunGate, displayTitleFor, movedNote } from './editorial-overrides.mjs';
+import { loadOverrides, activeOverrides, waivesFreshRunGate, displayTitleFor, movedNote, stripVenueSuffix } from './editorial-overrides.mjs';
 
 const ROW = { weekStart: '2026-11-09', edition: 'west-end', showId: 'pride-x', displayTitle: 'Pride', waiveFreshRunGate: true };
 
@@ -50,4 +50,11 @@ test('movedNote never claims "both runs" unless old and new reviews are both pre
   assert.doesNotMatch(movedNote(show, agg, 'X', { fresh: null, total: 10 }), /both runs|earlier run/);
   assert.doesNotMatch(movedNote(show, agg, 'X', { fresh: 10, total: 10 }), /both runs|earlier run/);
   assert.match(movedNote(show, agg, 'X', { fresh: 1, total: 10 }), /mostly reflects reviews of the earlier run/);
+});
+
+test('stripVenueSuffix drops a trailing copy of the show\'s own venue only', () => {
+  assert.equal(stripVenueSuffix('Pride - Bridge Theatre', 'Bridge Theatre'), 'Pride');
+  assert.equal(stripVenueSuffix('Adriana Mater - English National Opera', 'London Coliseum'), 'Adriana Mater - English National Opera');
+  assert.equal(stripVenueSuffix('Bridge Theatre', 'Bridge Theatre'), 'Bridge Theatre');
+  assert.equal(stripVenueSuffix('Hamilton', null), 'Hamilton');
 });

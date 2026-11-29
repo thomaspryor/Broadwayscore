@@ -7,8 +7,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { badgeImg, rankBadgeImg, awardBadgeImg } from './badge-render.mjs';
+import { pickAudienceSnapshot } from './audience-snapshot-pick.mjs';
 import { hasFreshRunReview, freshCutoffFor } from './fresh-run-reviews.mjs';
-import { loadOverrides, activeOverrides, waivesFreshRunGate, displayTitleFor, movedNote } from './editorial-overrides.mjs';
+import { loadOverrides, activeOverrides, waivesFreshRunGate, displayTitleFor, movedNote, stripVenueSuffix } from './editorial-overrides.mjs';
 import { createCompositeScoreLoader, createReviewScoresLoader } from './composite-score.mjs';
 
 // Path setup: `repo` resolves to the repo root via __dirname so the generator
@@ -100,7 +101,7 @@ const PRIMARY = IS_WE ? ['west-end', 'off-west-end'] : ['broadway', 'off-broadwa
 const _editorialOverrides = activeOverrides(loadOverrides(), { weekStart: weekStartStr, edition: EDITION });
 // Display title applies in memory only (shows.json is never written here) so the
 // card, alt text, lede, subject facts and meta all agree on one name.
-for (const sh of shows) sh.title = displayTitleFor(_editorialOverrides, sh.id, sh.title);
+for (const sh of shows) sh.title = displayTitleFor(_editorialOverrides, sh.id, stripVenueSuffix(sh.title, sh.venue));
 const cardTitle = (show) => show.title;
 const isPrimaryMarket = (s) => s && PRIMARY.includes(s.category);
 // Branding: gold "Broadway Scorecard" vs pink "West End Scorecard". Same domain
@@ -1122,12 +1123,9 @@ function biggestMoverSection() {
       // sort by the embedded date so the freshest baseline always wins, whatever
       // the season prefix. Baselines are excluded (they're season anchors, not
       // weekly cadence points).
-      const candidatesSnap = fs.readdirSync(snapDir)
-        .filter(f => /^\d{4}-\d{2}-\d{4}-\d{2}-\d{2}\.json$/.test(f) && !f.includes('baseline'))
-        .map(f => ({ f, date: (f.match(/(\d{4}-\d{2}-\d{2})\.json$/) || [])[1] }))
-        .filter(x => x.date && x.date <= weekStartStr)
-        .sort((a, b) => a.date.localeCompare(b.date));
-      snapFile = candidatesSnap.length ? candidatesSnap[candidatesSnap.length - 1].f : undefined;
+      // Stale baselines (older than AUDIENCE_BASELINE_MAX_AGE_DAYS) return null:
+      // see audience-snapshot-pick.mjs.
+      snapFile = pickAudienceSnapshot(fs.readdirSync(snapDir), weekStartStr) || undefined;
     } catch { return []; }
     if (!snapFile) return [];
     let before;
@@ -1568,7 +1566,14 @@ function outlierSection() {
 // week, whatever the consensus. Different from the (statistical) Outlier: picked
 // for PUNCH, not divergence. A rave can be for a show everyone loved; a pan for
 // a show everyone panned. NYC + West End (opera excluded — has its own voice).
+let _weekRavePan = null;
 function findWeekRavePan() {
+  // Memoised: the meta write calls this again after later sections have
+  // marked more shows featured, and must report the pick that was rendered.
+  if (_weekRavePan) return _weekRavePan;
+  return (_weekRavePan = _findWeekRavePan());
+}
+function _findWeekRavePan() {
   const reviewCount = {};
   const eligible = reviews.filter(r => {
     if (!inWeekDateOnly(r.publishDate) || r.assignedScore == null) return false;
@@ -1595,10 +1600,15 @@ function findWeekRavePan() {
   };
   // Rave: highest score, then the more-reviewed show (a rave for a widely-seen
   // marquee show lands harder than one for a 2-review curio).
+  // A show with a card in this issue comes first: the quote then backs a show
+  // the reader just saw (2026-11-23 WE draft: the Rave went to a blog's 100
+  // for a Cinderella with no card, over 89-97s for the featured A Christmas
+  // Carol). Runs after the opening sections, so featuredShowIds is filled.
+  const inIssue = (r) => (featuredShowIds.has(r.showId) ? 1 : 0);
   const raveArr = eligible.filter(r => r.assignedScore >= 85)
-    .sort((a, b) => b.assignedScore - a.assignedScore || rc(b) - rc(a));
+    .sort((a, b) => inIssue(b) - inIssue(a) || b.assignedScore - a.assignedScore || rc(b) - rc(a));
   const panArr = eligible.filter(r => r.assignedScore <= 52)
-    .sort((a, b) => a.assignedScore - b.assignedScore || rc(b) - rc(a));
+    .sort((a, b) => inIssue(b) - inIssue(a) || a.assignedScore - b.assignedScore || rc(b) - rc(a));
   const rave = pick(raveArr);
   let pan = pick(panArr);
   if (rave && pan && pan.review === rave.review) pan = null;
@@ -2346,10 +2356,11 @@ function weTierRank(category) { return category === 'west-end' ? 0 : 1; }
 // at the Aug 22 11:30 UTC cron, didn't cross the 5-review threshold until
 // Aug 23) falls through permanently — inWeek() never matches again the
 // following week since its openingDate has moved out of window.
+const LONDON_GRACE_DAYS = 14;
 function inLondonOpeningWindow(s) {
   if (inWeek(s.openingDate)) return true;
   if (!s.openingDate) return false;
-  return s.openingDate >= _daysBefore(14) && s.openingDate < weekStartStr && !lastFeaturedIds.has(s.id);
+  return s.openingDate >= _daysBefore(LONDON_GRACE_DAYS) && s.openingDate < weekStartStr && !lastFeaturedIds.has(s.id);
 }
 
 function weOpeningStories() {
@@ -2985,7 +2996,7 @@ const newsworthyCandidates = scoreCandidates(newsworthyInputs);
 // same order bwO/obO render their cards in). Every other week (a closing or
 // mover leads, a quiet Broadway week, the West End edition) keeps the
 // newsworthiness subject/lede below. NEWSLETTER_VOICE=legacy turns it off.
-const { composeWeekVoice, composeWeOpener } = await import('./week-voice.mjs');
+const { composeWeekVoice, composeWeOpener, weCatchUpNote } = await import('./week-voice.mjs');
 const _NYC_OPENING_KINDS = new Set(['bw-opening', 'bw-reopening', 'ob-opening', 'ob-reopening']);
 // The voice says "this week", so it only names and counts shows whose opening
 // night fell in the week: the OB section's 14-day grace catch-ups stay out,
@@ -3274,6 +3285,14 @@ if (_ai) {
   // Drop strip items the new opening already tells.
   const _named = new Set(_ai.showRefs.map(r => r.id));
   ledeBullets = ledeBullets.filter(b => !(b.showRef && _named.has(b.showRef.id)));
+}
+
+// WE edition: say what the grace-window catch-up cards are, after the
+// opening whatever wrote it (week-voice.mjs weCatchUpNote). Skipped when the
+// owner wrote the lede.
+if (IS_WE && !process.env.LEDE_OVERRIDE && ledeText) {
+  const _catchUp = weCatchUpNote(weOpeningStories(), { graceDays: LONDON_GRACE_DAYS });
+  if (_catchUp && !ledeText.includes(_catchUp)) ledeText = `${ledeText} ${_catchUp}`;
 }
 
 // Editorial note for an owner-approved returning show (BRO-7547): one plain

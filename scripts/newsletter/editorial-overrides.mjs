@@ -28,6 +28,17 @@ export function waivesFreshRunGate(active, showId) {
   return (active || []).some(o => o.showId === showId && o.waiveFreshRunGate === true);
 }
 
+// Every email card prints the venue under the title, so a stored title that
+// ends in " - <its own venue>" (a disambiguator from discovery, e.g.
+// "Pride - Bridge Theatre") reads doubled. Strip it; only an exact match
+// with the show's venue is removed ("Adriana Mater - English National Opera"
+// keeps its company name).
+export function stripVenueSuffix(title, venue) {
+  if (!title || !venue) return title;
+  const suffix = ' - ' + venue;
+  return title.endsWith(suffix) && title.length > suffix.length ? title.slice(0, -suffix.length) : title;
+}
+
 export function displayTitleFor(active, showId, fallback) {
   const o = (active || []).find(x => x.showId === showId && x.displayTitle);
   return o ? o.displayTitle : fallback;
