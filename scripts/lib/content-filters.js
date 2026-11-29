@@ -425,8 +425,11 @@ const PREVIEW_START_MAX_LEAD_DAYS = 60;
  * @param {boolean} [opts.humanReviewedEarlyPublish] - Manual clear flag from source file
  * @param {number} [opts.graceDays] - Override default 2-day grace (non-preview outlets)
  * @param {number} [opts.gracePreviewHeavyOutlet] - Override 0-day grace for preview-heavy outlets
- * @param {string} [opts.url] - The page url. A regional page whose url says review gets the
- *   14-day grace (BRO-8471); without it regional keeps the 2-day default.
+ * @param {string} [opts.url] - The page url. A regional page whose url says review, and whose
+ *   opts.text names a distinctive word of opts.venue, gets the 14-day grace (BRO-8471); without
+ *   them regional keeps the 2-day default.
+ * @param {string} [opts.text] - The review body (fullText, or the parked wrongFullText).
+ * @param {string|object} [opts.venue] - The show's venue.
  * @param {string} [opts.previewsStartDate] - Show's first preview (YYYY-MM-DD). Reviews dated on/after it
  *   are not anticipatory for non-preview-heavy outlets (BRO-8324). Ignored when more than
  *   PREVIEW_START_MAX_LEAD_DAYS before openingDate.
@@ -444,6 +447,37 @@ function isReviewSlugUrl(url) {
   try { const u = new URL(url); p = u.pathname + u.search; } catch { /* not absolute: test raw */ }
   try { p = decodeURIComponent(p); } catch { /* malformed escape: test raw */ }
   return /(?<!p)review|(?<![a-z])(critic|critique)(?![a-z])/i.test(p);
+}
+
+// Words that name no particular house: a match on one of them proves nothing.
+const VENUE_STOPWORDS = new Set(['theatre', 'theater', 'theatres', 'theaters', 'center', 'centre', 'the',
+  'arts', 'art', 'stage', 'stages', 'company', 'studio', 'studios', 'hall', 'house', 'main', 'street',
+  'performing', 'cultural', 'new', 'and', 'for', 'playhouse', 'repertory', 'festival', 'city', 'downtown',
+  'mainstage', 'space', 'black', 'box', 'room', 'auditorium', 'opera', 'music', 'university', 'college',
+  'school', 'community']);
+
+/**
+ * BRO-8471: the distinctive words of a venue string ("Umbrella Arts, Concord, MA" ->
+ * Umbrella, Concord): 4+ letters, not a stopword, not a 2-letter state code.
+ * @param {string|{name?:string}|null|undefined} venue
+ * @returns {string[]}
+ */
+function venueTokens(venue) {
+  const v = typeof venue === 'string' ? venue : (venue && typeof venue.name === 'string' ? venue.name : '');
+  return [...new Set(v.split(/[,()/\u2013-]/).flatMap((seg) => seg.trim().split(/\s+/))
+    .map((w) => w.replace(/[^A-Za-z']/g, ''))
+    .filter((w) => w.length >= 4 && !VENUE_STOPWORDS.has(w.toLowerCase())))];
+}
+
+/**
+ * BRO-8471: does the review text name one of the venue's distinctive words?
+ * @param {string|null|undefined} text
+ * @param {string|{name?:string}|null|undefined} venue
+ * @returns {boolean}
+ */
+function textNamesVenue(text, venue) {
+  if (typeof text !== 'string' || !text) return false;
+  return venueTokens(venue).some((w) => new RegExp(`\\b${w}\\b`, 'i').test(text));
 }
 
 function isAnticipatoryPreviewPost(publishDate, openingDate, outletId, opts = {}) {
@@ -468,9 +502,11 @@ function isAnticipatoryPreviewPost(publishDate, openingDate, outletId, opts = {}
   // published 3-14 days "early" (Bat Boy at Umbrella Stage: run from 2026-09-25, stored
   // opening 10-13). The url condition keeps the gate on what it still catches there:
   // "X presents", "/events/", "preview" and season-announcement pages (9 of the 30 flags
-  // a category-wide 14 days would have cleared, 2026-11-29 sweep).
+  // a category-wide 14 days would have cleared, 2026-11-29 sweep). The text must also
+  // name the show's venue or town: an early review of ANOTHER production of the title
+  // (nuvo's Actors Theatre of Indiana Little Shop, filed under the Biograph row) stays out.
   const isOffBroadway = opts.category === 'off-broadway' || opts.category === 'off-west-end'
-    || (opts.category === 'regional' && isReviewSlugUrl(opts.url));
+    || (opts.category === 'regional' && isReviewSlugUrl(opts.url) && textNamesVenue(opts.text, opts.venue));
   // Selection precedence (most specific wins):
   //   1. Explicit opts.graceDays override (used by tests + callers that know)
   //   2. Preview-heavy outlet → 0-day grace (always tight, regardless of category)
@@ -519,6 +555,8 @@ function isAnticipatoryPreviewPost(publishDate, openingDate, outletId, opts = {}
 module.exports = {
   OFF_BROADWAY_GRACE_DAYS_BEFORE_OPENING,
   isReviewSlugUrl,
+  venueTokens,
+  textNamesVenue,
   isNotBroadway,
   isUrlYearOutsideWindow,
   curtainupSuffixYear,

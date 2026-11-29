@@ -1099,6 +1099,8 @@ function decideInclusion(review, show, guards, filePath) {
             category: show?.category,
             previewsStartDate: show?.previewsStartDate,
             url: review.url, // BRO-8471
+            text: review.wrongFullText || review.fullText,
+            venue: show?.raw?.venue,
             humanReviewedEarlyPublish: review.humanReviewedEarlyPublish === true,
           }
         ).rejected;
