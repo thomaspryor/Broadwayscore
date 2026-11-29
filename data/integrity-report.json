@@ -1,25 +1,25 @@
 {
-  "timestamp": "2026-11-22T11:03:16.469Z",
+  "timestamp": "2026-11-29T11:48:32.815Z",
   "hasIssues": true,
   "current": {
+    "date": "2026-11-29",
+    "totalReviews": 85473,
+    "unknownOutlets": 30,
+    "duplicates": 31,
+    "syncDelta": 31619
+  },
+  "previous": {
     "date": "2026-11-22",
     "totalReviews": 83836,
     "unknownOutlets": 31,
     "duplicates": 31,
     "syncDelta": 31363
   },
-  "previous": {
-    "date": "2026-11-15",
-    "totalReviews": 82110,
-    "unknownOutlets": 59,
-    "duplicates": 25,
-    "syncDelta": 31370
-  },
   "issues": [
     {
       "type": "unknown_outlets",
       "severity": "critical",
-      "message": "31 reviews have unknown outlets",
+      "message": "30 reviews have unknown outlets",
       "examples": [
         {
           "file": "data/review-texts/afterglow-off-broadway-2017/boyculture--matthew-rettenmund.json",
@@ -30,11 +30,6 @@
           "file": "data/review-texts/aftermath-art-new-york-off-broadway-2026/frombroadway--kenji-fujishima.json",
           "outletId": "frombroadway",
           "outlet": "frombroadway"
-        },
-        {
-          "file": "data/review-texts/attack-of-the-elvis-impersonators-off-broadway-2017/pillow-talking--wayne-j-keeley.json",
-          "outletId": "pillow-talking",
-          "outlet": "pillow-talking"
         },
         {
           "file": "data/review-texts/backstairs-billy-west-end-2023/stagedoor--lyn-gardner.json",
@@ -57,6 +52,11 @@
           "outlet": "frombroadway"
         },
         {
+          "file": "data/review-texts/dog-man-the-musical-off-west-end-2026/southbank--unknown.json",
+          "outletId": "southbank",
+          "outlet": "southbank"
+        },
+        {
           "file": "data/review-texts/garry-starr-classic-penguins-off-west-end-2026/frombroadway--helen-shaw.json",
           "outletId": "frombroadway",
           "outlet": "frombroadway"
@@ -67,9 +67,9 @@
           "outlet": "purlie-victorious"
         },
         {
-          "file": "data/review-texts/heathers-the-musical-off-west-end-2026/show-score--unknown.json",
-          "outletId": "show-score",
-          "outlet": "show-score"
+          "file": "data/review-texts/high-school-musical-off-west-end-2026/bellecoaches--distinctive-systems-ltd.json",
+          "outletId": "bellecoaches",
+          "outlet": "bellecoaches"
         }
       ]
     },
@@ -80,7 +80,7 @@
       "examples": [
         {
           "file": "data/review-texts/affluenza-off-west-end-2026/londontheatredirect--sarah-armer.json",
-          "key": "affluenza-off-west-end-2026|londontheatredirect|barbara großmann"
+          "key": "affluenza-off-west-end-2026|londontheatredirect|molly read"
         },
         {
           "file": "data/review-texts/aladdin-2014/theatermania--zachary-stewart.json",
@@ -123,18 +123,13 @@
     {
       "type": "sync_delta",
       "severity": "critical",
-      "message": "review-texts (83836) and reviews.json (52473) are out of sync by 31363 reviews"
-    },
-    {
-      "type": "duplicates_degradation",
-      "severity": "warning",
-      "message": "Duplicates increased from 25 to 31"
+      "message": "review-texts (85473) and reviews.json (53854) are out of sync by 31619 reviews"
     }
   ],
   "summary": {
-    "totalReviews": 83836,
-    "unknownOutlets": 31,
+    "totalReviews": 85473,
+    "unknownOutlets": 30,
     "duplicates": 31,
-    "syncDelta": 31363
+    "syncDelta": 31619
   }
 }
