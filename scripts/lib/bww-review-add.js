@@ -58,29 +58,53 @@ function datePrinted(text, iso) {
 }
 
 const words = (s) => normalizeTitle(s).split(' ').filter(Boolean);
+const normWords = (s) => norm(s).split(' ').filter(Boolean);
+
+/**
+ * BRO-8476: does the text (already norm()ed, padded with spaces) print every word of `s`? normalizeTitle() joins a
+ * hyphenated name ("Natti-Willsky" -> "nattiwillsky") while norm() splits it ("natti willsky"), so a theatre or title
+ * the review prints with a hyphen never matched itself: Moon Man Walk (Natti-Willsky Performance Center) and the
+ * Barrington Stage rows (Boyd-Quinson) were held as "not in the text" on every re-read. Either spelling counts.
+ */
+function printedIn(t, s, { minLen = 0 } = {}) {
+  const hit = (ws) => ws.filter((w) => w.length > minLen).every((w) => t.includes(` ${w} `) || t.includes(` ${w}`));
+  return hit(words(s)) || hit(normWords(s));
+}
+
+/**
+ * BRO-8476: the model sometimes wraps its one reading in a JSON array ([{"title":...}]); Betrayal at Gloucester Stage
+ * was held as `unknown kind "undefined"` on every attempt for this reason, not model variance. One element is that
+ * reading; an empty or several-element array has no single production to add (returned as {}, the caller holds it).
+ */
+function unwrapReading(reading) {
+  if (!Array.isArray(reading)) return reading;
+  const objs = reading.filter((x) => x && typeof x === 'object' && !Array.isArray(x));
+  return objs.length === 1 && reading.length === 1 ? objs[0] : {};
+}
 
 /**
  * Check the model's reading against the review text. Returns { ok, reason?, facts } where facts keeps only
  * what the text supports (an unsupported date becomes null; an unsupported title or theatre fails).
  */
 function checkReading(reading, { text, today, headline }) {
-  const r = reading || {};
+  const r = unwrapReading(reading) || {};
   const t = ` ${norm(text)} `;
   if (!KINDS.includes(r.kind)) return { ok: false, reason: `unknown kind "${r.kind}"` };
   const title = String(r.title || '').trim();
   if (!title) return { ok: false, reason: 'no title' };
   // Every word of the title (accents, case and punctuation aside) must be in the text.
-  if (!words(title).every((w) => t.includes(` ${w} `) || t.includes(` ${w}`))) return { ok: false, reason: `title "${title}" not in the text` };
+  if (!printedIn(t, title)) return { ok: false, reason: `title "${title}" not in the text` };
   // The model must have read the production the headline names, not another show the page mentions.
   if (headline) {
     const h = ` ${norm(headline)} `;
-    if (!words(title).every((w) => h.includes(` ${w} `))) return { ok: false, reason: `read "${title}", the headline is "${headline}"` };
+    const inHeadline = (ws) => ws.every((w) => h.includes(` ${w} `));
+    if (!inHeadline(words(title)) && !inHeadline(normWords(title))) return { ok: false, reason: `read "${title}", the headline is "${headline}"` };
   }
   const facts = { ...r, title, type: TYPES.includes(r.type) ? r.type : null };
   if (r.kind !== 'professional') return { ok: true, facts };
   const theatre = String(r.theatre || r.company || '').trim();
   if (!theatre) return { ok: false, reason: 'no theatre named' };
-  if (!words(theatre).filter((w) => w.length > 2).every((w) => t.includes(` ${w}`))) return { ok: false, reason: `theatre "${theatre}" not in the text` };
+  if (!printedIn(t, theatre, { minLen: 2 })) return { ok: false, reason: `theatre "${theatre}" not in the text` };
   facts.theatre = theatre;
   facts.town = r.town && t.includes(` ${norm(r.town)} `) ? String(r.town).trim() : null;
   // The model's town for a venue the text names without one (placeFor uses it only when it lands in the hub's metro).
@@ -185,4 +209,4 @@ function worthRereading(checked) {
   return /^unknown kind "undefined"$/.test(checked.reason || '') || /^theatre ".*" not in the text$/.test(checked.reason || '');
 }
 
-module.exports = { worthRereading, buildPrompt, checkReading, datePrinted, placeFor, buildShow, existingRow, KINDS, MAX_RUN_DAYS, OPEN_ENDED_DAYS };
+module.exports = { unwrapReading, printedIn, worthRereading, buildPrompt, checkReading, datePrinted, placeFor, buildShow, existingRow, KINDS, MAX_RUN_DAYS, OPEN_ENDED_DAYS };

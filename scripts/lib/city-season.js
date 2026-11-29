@@ -15,6 +15,7 @@
 const { norm, hasPhrase, addDays } = require('./city-review-finder');
 const { SEASON_SOURCES } = require('./city-finder-config');
 const { sanitizeVenueForWrite } = require('./venue-classification');
+const { isShoutedTitle } = require('./title-display-case');
 
 const HORIZON_DAYS = 100; // "the next ~3 months"
 const MAX_RUN_DAYS = 200; // a longer "run" is a season banner, not a production
@@ -66,6 +67,17 @@ const monthIn = (text, iso) => {
 };
 
 /**
+ * BRO-8477: a heading the page renders in capitals comes back from the reader in capitals, and a shouted
+ * title in shows.json fails validate-data. BRO-3920 bars guessing a casing from the string, so the only
+ * casing used is one the page itself prints in mixed case. Returns that spelling, or null (hold the row).
+ */
+function casedSpelling(title, pageText) {
+  const re = new RegExp(String(title).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'), 'gi');
+  for (const m of String(pageText || '').match(re) || []) if (!isShoutedTitle(m, { minWords: 1 }) && /\p{Ll}/u.test(m)) return m.replace(/\s+/g, ' ');
+  return null;
+}
+
+/**
  * LLM rows read from a theatre's season page -> season rows. Nothing the page does not say survives:
  * the title must appear in the page text, the start or end month must be named there, and a production link
  * must be one of the page's own links.
@@ -77,7 +89,9 @@ function fromPageRows(rows, { theatre, pageText, pageLinks = [], pageUrl, today,
   for (const r of rows || []) {
     if (!r || !r.title || NON_PRODUCTION_RE.test(r.title)) continue;
     if (!` ${hay} `.includes(` ${norm(r.title)} `)) continue;
-    const row = { title: String(r.title).trim(), theatre: theatre.name, city: theatre.city, start: r.start, end: r.end, source: 'theatre-season-page', type: r.type, pageUrl: links.has(r.url) ? r.url : pageUrl, image: null };
+    let title = String(r.title).trim();
+    if (isShoutedTitle(title)) { title = casedSpelling(title, pageText); if (!title) continue; }
+    const row = { title, theatre: theatre.name, city: theatre.city, start: r.start, end: r.end, source: 'theatre-season-page', type: r.type, pageUrl: links.has(r.url) ? r.url : pageUrl, image: null };
     if (!usableWindow(row, today, horizonDays)) continue;
     if (!monthIn(pageText, row.start) && !monthIn(pageText, row.end)) continue;
     out.push(row);
