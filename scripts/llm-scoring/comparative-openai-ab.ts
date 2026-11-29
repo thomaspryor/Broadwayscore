@@ -15,7 +15,7 @@
  *
  * --leg=gemini (BRO-7385; Google shuts gemini-2.5-flash down 2026-12-01) flips the roles: OpenAI is called once per
  * group and shared, and the GEMINI leg runs on control / candidate / control again. Defaults then come from
- * COMPARATIVE_PARAMS.geminiModel (control) and gemini-3.5-flash-lite (candidate, the scoring pin's A/B winner).
+ * COMPARATIVE_PARAMS.geminiModel (control) and gemini-3.5-flash-lite (candidate); it refuses when they are equal.
  */
 import '../lib/llm-usage-install.js'; // LLM spend meter: keep it the first import (BRO-5043)
 import * as fs from 'fs';
@@ -157,6 +157,11 @@ async function main() {
   if (leg !== 'openai' && leg !== 'gemini') { console.error('--leg must be openai or gemini'); process.exit(1); }
   const control = arg('control', leg === 'gemini' ? COMPARATIVE_PARAMS.geminiModel : COMPARATIVE_OPENAI);
   const candidate = arg('candidate', leg === 'gemini' ? 'gemini-3.5-flash-lite' : 'gpt-5.6-luna');
+  // BRO-7385: once a pin flips, the defaults name the same model; an A/B of a model against itself measures only noise.
+  if (control === candidate) {
+    console.error(`--control and --candidate are both ${control}; pass the model being replaced as --control`);
+    process.exit(2);
+  }
   const want = parseInt(arg('groups', '8'), 10);
   const seed = arg('seed', '20261120');
   const out = arg('out', '');

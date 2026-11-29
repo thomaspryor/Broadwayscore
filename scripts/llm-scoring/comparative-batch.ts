@@ -121,6 +121,7 @@ async function runVendor(name: string, prompts: string[], pollMs: number, deadli
   const ad = adapterFor(name);
   const keyOf = new Map(prompts.map((p) => [cb.promptKey(p), p]));
   const wanted = [...keyOf.keys()];
+  state[name] = cb.forModel(state[name], cb.vendorModel(name)); // BRO-7385: never reuse another model's answers
   state[name] = cb.pruneAnswers(state[name], [...wanted, ...(state[name]?.inflight?.keys || [])]);
   const poll = async (id: string) => {
     while (!(await ad.ended(id))) {

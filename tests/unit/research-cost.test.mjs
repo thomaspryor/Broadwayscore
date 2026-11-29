@@ -130,7 +130,21 @@ describe('modelShutdownStatus', () => {
     assert.equal(COMPARATIVE_PARAMS.geminiModel, models.COMPARATIVE_GEMINI);
   });
 
+  // BRO-7385: a pin flip must not settle reviews on the old model's cached batch answers.
+  it('comparative batch state is scoped to the model that produced it', () => {
+    const cb = require('../../scripts/lib/comparative-batch');
+    const old = { answers: { k1: { text: '[]', at: new Date().toISOString() } }, inflight: { id: 'b1', keys: ['k2'], submittedAt: new Date().toISOString() } };
+    assert.deepEqual(cb.forModel(old, 'gemini-3.5-flash-lite'), { model: 'gemini-3.5-flash-lite', answers: {} }, 'unstamped state dropped');
+    assert.deepEqual(cb.forModel({ ...old, model: 'gemini-2.5-flash' }, 'gemini-3.5-flash-lite').answers, {}, 'other model dropped');
+    const same = { ...old, model: 'gemini-3.5-flash-lite' };
+    assert.equal(cb.forModel(same, 'gemini-3.5-flash-lite'), same, 'same model kept');
+    assert.equal(cb.recordTerminal(same, ['k2'], new Map()).model, 'gemini-3.5-flash-lite', 'stamp survives a terminal batch');
+    assert.equal(cb.vendorModel('gemini'), cb.COMPARATIVE_PARAMS.geminiModel);
+    assert.equal(cb.vendorModel('claude'), cb.COMPARATIVE_PARAMS.claudeModel);
+    assert.equal(cb.vendorModel('openai'), require('../../scripts/lib/models').COMPARATIVE_OPENAI);
+  });
 
+  // BRO-7339: gpt-5-mini and o3 shut down 2026-12-11 and were not in the table, so
   // no guard could fire. Pin the 2026-06-11 notice, and the pins that replaced them.
   it('registry holds the 2026-12-11 shutdowns; the replacement pins are live and priced', () => {
     const { MODEL_SHUTDOWNS, RATES, ratesFor, perTokenUsd } = require('../../scripts/lib/research-cost');

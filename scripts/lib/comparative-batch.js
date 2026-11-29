@@ -118,7 +118,24 @@ function storableAnswer(text) {
 function recordTerminal(v, inflightKeys, textsByKey, now = Date.now()) {
   const answers = { ...((v && v.answers) || {}) };
   for (const k of inflightKeys) answers[k] = { text: storableAnswer(textsByKey.get(k)), at: new Date(now).toISOString() };
-  return { answers };
+  return v && v.model ? { model: v.model, answers } : { answers };
+}
+
+/**
+ * BRO-7385: answers and in-flight batches belong to the model that produced them.
+ * State from another model (or older state with no model stamp) is dropped, so a
+ * pin change never settles reviews on the previous model's cached answers.
+ */
+function forModel(v, model) {
+  return v && v.model === model ? v : { model, answers: {} };
+}
+
+/** The model each batch vendor runs, from the same pins the request builders use. */
+function vendorModel(name) {
+  if (name === 'claude') return COMPARATIVE_PARAMS.claudeModel;
+  if (name === 'gemini') return COMPARATIVE_PARAMS.geminiModel;
+  if (name === 'openai') return require('./models').COMPARATIVE_OPENAI;
+  return name;
 }
 
 /** Consecutive runs a vendor may fail to SUBMIT before its missing prompts are recorded as terminal failures. */
@@ -148,6 +165,6 @@ function allVendorsRecorded(stateByVendor, key, now = Date.now()) {
 module.exports = {
   COMPARATIVE_PARAMS, customId, indexOfCustomId,
   buildAnthropicRequest, buildOpenAIRequest, buildGeminiRequest,
-  promptKey, resultsByKey, usableInflight, missingKeys, recordTerminal, pruneAnswers,
+  promptKey, resultsByKey, usableInflight, missingKeys, recordTerminal, pruneAnswers, forModel, vendorModel,
   allVendorsRecorded, STATE_MAX_AGE_MS, storableAnswer, MAX_SUBMIT_FAILURES,
 };

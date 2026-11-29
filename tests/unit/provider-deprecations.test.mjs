@@ -95,10 +95,11 @@ describe('Gemini parser', () => {
 
 describe('drift through the shared driftReport', () => {
   const today = '2026-11-11';
-  it('tracks both Gemini 2.5 migrations pending A/B without hiding countdowns or date drift (BRO-7511)', () => {
+  it('tracks both Gemini 2.5 shutdowns without hiding countdowns or date drift (BRO-7511, BRO-7385)', () => {
     const { MODEL_SHUTDOWNS, ACCEPTED_SHUTDOWNS } = require('../../scripts/lib/research-cost');
     const ids = ['gemini-2.5-flash', 'gemini-2.5-pro'];
-    for (const id of ids) assert.equal(ACCEPTED_SHUTDOWNS[id], '2026-12-01');
+    // BRO-7385: migrated, so they moved from ACCEPTED_SHUTDOWNS to the guarded table.
+    for (const id of ids) { assert.equal(MODEL_SHUTDOWNS[id], '2026-12-01'); assert.equal(ACCEPTED_SHUTDOWNS[id], undefined); }
     const input = {
       page: D.parseGeminiDeprecations(GEMINI),
       registry: { ...ACCEPTED_SHUTDOWNS, ...MODEL_SHUTDOWNS },
