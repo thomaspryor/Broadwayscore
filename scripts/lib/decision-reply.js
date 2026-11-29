@@ -144,11 +144,11 @@ function parseApprovalReply(body, { grayVerdict } = {}) {
   if (YES_RE.test(text)) return { kind: 'approve' };
   // BRO-7876: an approval card has no options, so a yes that names one ("yes, B") is not a plain yes.
   const named = strict.namedOptions(text);
-  const namesOption = named.keys.length > 0 || named.ambiguous;
+  const namesOption = named.keys.length > 0; // a lone article "a" cannot name an option on a card that has none
   if (tier === 'hard-approve') return namesOption ? unclear : { kind: 'approve' };
   if (tier === 'gray') {
     const verdict = grayDecision(grayVerdict, text);
-    if (verdict === 'approve' && !namesOption) return { kind: 'approve' };
+    if (verdict === 'approve') return namesOption ? { kind: 'unclear', why: 'named-option' } : { kind: 'approve' };
     return verdict === 'ask' ? { kind: 'unclear', why: 'judge-ask' } : { kind: 'unclear', why: 'gray', gray: true };
   }
   // A reason after an explicit no is safe to record. Conditional yes replies

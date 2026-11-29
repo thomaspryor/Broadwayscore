@@ -79,9 +79,8 @@ function namedOptions(text) {
     if (whole) { keys.add(whole[1].toUpperCase()); continue; }
     for (const m of clause.matchAll(/(?:^|[^A-Za-z0-9'])([A-Za-z])(?![A-Za-z0-9'])/g)) {
       const ch = m[1];
-      if (ch === 'I') continue; // the pronoun
+      if (ch === 'I' || ch === 'i') continue; // the pronoun (a lowercase "i" is far more often the pronoun than an option)
       if (ch === 'a') { ambiguous = true; continue; } // the article, or option A: cannot tell
-      if (ch === 'i') { ambiguous = true; continue; }
       keys.add(ch.toUpperCase());
     }
   }

@@ -594,3 +594,14 @@ test('BRO-7876 drain: one judge call per comment per run; plan and re-read agree
   assert.equal(spy.calls.length, 1);
   assert.deepEqual(calls.map((x) => x[0]), ['update', 'comment']);
 });
+
+test('BRO-7876 ship-check: a lowercase pronoun or article never names an option on an approval card', async () => {
+  // Before the fix "i" and "a" set ambiguous, which blocked a judge-approved gray reply on a card with no options.
+  const spy = judgeSpy('approve');
+  for (const body of ['sounds good, i approve', 'sounds good, a fine plan']) {
+    assert.equal((await judged(approvalIssue([approvalRequest(), c(body, '10:05')]), spy.fn)).action, 'approve', body);
+  }
+  // A real option letter on an approval card still stops it, and the verdict is final (no re-judge).
+  const named = reply.parseApprovalReply('sounds good, go with b', { grayVerdict: () => 'approve' });
+  assert.deepEqual([named.kind, named.gray], ['unclear', undefined]);
+});
