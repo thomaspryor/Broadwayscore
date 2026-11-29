@@ -856,6 +856,11 @@ async function main() {
   if (has('--apply')) {
     if (!complete) { console.error('[recurrence] Linear read was partial; refusing to file (would risk a duplicate root card)'); process.exitCode = 1; }
     else {
+      // BRO-8426: write the snapshot BEFORE the slow Linear filing/commenting. CI gives
+      // --apply 240s and it timed out (exit 124) on 11-27/11-28, so the end-of-run write
+      // never happened and every recurrence check read a stale snapshot. The final write
+      // below still overwrites this one when apply finishes.
+      if (!has('--no-write')) fs.writeFileSync(SNAPSHOT, JSON.stringify(snap, null, 2) + '\n');
       const r = await apply(snap, prev, cards);
       console.log(`apply: filed ${r.filed.length} root-cause card(s)${r.filed.length ? ` (${r.filed.map((f) => f.card).join(', ')})` : ''}, commented on ${r.commented.length}, ${r.pending} waiting behind the cap`);
     }
