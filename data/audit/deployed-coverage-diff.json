@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T19:32:04.435Z",
+  "generatedAt": "2026-11-29T20:02:56.051Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -7,31 +7,26 @@
   "clean": 390,
   "defective": 1,
   "byType": {
-    "missing-from-prod": 1,
-    "score-drift": 1
+    "missing-from-prod": 1
   },
   "shows": [
     {
-      "showId": "a-christmas-carol-regional-2025",
-      "title": "A Christmas Carol",
-      "openingDate": "2025-11-23",
+      "showId": "frozen-regional-2026",
+      "title": "Frozen",
+      "openingDate": "2026-11-27",
       "ok": false,
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: the-recs"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 85.09 vs local 84.69 (Δ0.4)"
+          "detail": "1 scored outlet(s) absent from the deployed payload: theater-mirror"
         }
       ],
       "missingFromProd": [
-        "the-recs"
+        "theater-mirror"
       ],
-      "localCount": 12,
-      "deployedCount": 11,
-      "firstDefectAt": "2026-11-29T19:31:59.345Z"
+      "localCount": 2,
+      "deployedCount": 1,
+      "firstDefectAt": "2026-11-29T20:02:53.343Z"
     }
   ],
   "persistentDefective": 0,
