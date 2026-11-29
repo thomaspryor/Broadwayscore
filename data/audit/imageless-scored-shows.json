@@ -1,14 +1,21 @@
 {
-  "generatedAt": "2026-11-28T16:33:35.245Z",
+  "generatedAt": "2026-11-29T00:54:39.550Z",
   "thresholdHours": 24,
   "cooldownHours": 12,
   "escalateAfterAttempts": 3,
   "maxDispatchesPerRun": 30,
   "flagged": [
     {
+      "firstFlaggedAt": "2026-11-29T00:54:39.550Z",
+      "dispatchAttempts": 1,
+      "lastDispatchedAt": "2026-11-29T00:54:39.550Z",
+      "id": "purple-rain-regional-2025",
+      "title": "Purple Rain"
+    },
+    {
       "firstFlaggedAt": "2026-11-27T13:18:37.034Z",
-      "dispatchAttempts": 2,
-      "lastDispatchedAt": "2026-11-28T05:21:47.758Z",
+      "dispatchAttempts": 3,
+      "lastDispatchedAt": "2026-11-29T00:54:39.550Z",
       "id": "dolly-partons-smoky-mountain-christmas-carol-tour-2026",
       "title": "Dolly Parton’s Smoky Mountain Christmas Carol"
     }
