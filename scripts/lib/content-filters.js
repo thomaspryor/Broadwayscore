@@ -508,7 +508,7 @@ function textNamesVenue(text, venue) {
   if (toks.length === 1) {
     const w = toks[0];
     const lw = w.toLowerCase();
-    const cap = lw[0].toUpperCase() + lw.slice(1);
+    const cap = [...new Set([w, lw[0].toUpperCase() + lw.slice(1)])].join('|'); // as written (TimeLine) or plain capitalized
     const tokRe = new RegExp(`\\b(?:${cap}|${w.toUpperCase()})\\b`, 'g');
     if (!tokRe.test(t)) return false;
     tokRe.lastIndex = 0;
@@ -516,6 +516,18 @@ function textNamesVenue(text, venue) {
     const house = `(?:${['theatre', 'theater', 'theatres', 'theaters', 'stage', 'playhouse', 'rep', 'repertory', 'center', 'centre',
       'company', 'arts', 'festival', 'studio', 'studios', 'hall', 'house'].map(anyCase).join('|')})`;
     if (new RegExp(`\\b(?:${cap}|${w.toUpperCase()})\\s+${house}\\b|\\b${house}\\s+(?:(?:of|at)\\s+)?(?:the\\s+)?(?:${cap}|${w.toUpperCase()})\\b`).test(t)) return true;
+    // "at the Goodman", "premiere at The Old Globe": the house named after a preposition and "the" is a proper noun.
+    if (new RegExp(`\\b(?:[Aa]t|[Ii]n|[Ff]rom|[Ww]ith)\\s+(?:[Tt]he\\s+)?(?:[A-Z][\\w'-]*\\s+){0,2}(?:${cap}|${w.toUpperCase()})\\b`).test(t)) return true;
+    // The house's full name ("The Old Globe", leading "The" optional) written out.
+    const full = foldAccents(venueString(venue).split(/[,()/\u2013\u2014]|\s-\s/)[0]).replace(/^\s*the\s+/i, '').trim();
+    if (/\s/.test(full) && new RegExp(`\\b${full.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+')}\\b`, 'i').test(t)) return true;
+    // A house name used bare ("Northlight, which has produced...", "The floor of the Crucible"): a proper noun when the
+    // word is capitalized mid-sentence, after no other capitalized word ("Supreme Court"), and the text never
+    // uses it in lowercase (a common word like "court" shows up both ways).
+    if (!new RegExp(`\\b${lw}\\b`).test(t)) {
+      const bare = new RegExp(`(?<![.!?:\\n]\\s+)(?<![A-Z][\\w'-]*\\s+)(?<!^)\\b(?:${cap})\\b`, 'g');
+      if (bare.test(t)) return true;
+    }
     // The town must sit near the house name (a bare "Supreme Court ... Chicago" 200 chars apart is not the venue).
     const towns = venueTokens(venue).filter((c) => c.toLowerCase() !== lw).map((c) => c.toLowerCase());
     if (!towns.length) return false;

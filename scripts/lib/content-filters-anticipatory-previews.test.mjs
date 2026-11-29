@@ -171,6 +171,10 @@ test('textNamesVenue (BRO-8493): a common single-word house needs proper-noun fo
   assert.equal(textNamesVenue('The Supreme Court ruled. ' + 'x '.repeat(200) + 'Weather in Chicago.', court), false);
   assert.equal(textNamesVenue('COURT THEATRE REVIEW', court), true);
   assert.equal(textNamesVenue('Revival at Court Theatre', 'COURT THEATRE, CHICAGO, IL'), true);
+  assert.equal(textNamesVenue('The floor of the Crucible is covered in dirt.', 'Crucible Theatre, Sheffield'), true);
+  assert.equal(textNamesVenue('Premiere at The Old Globe tonight.', 'The Old Globe (Shiley Stage), San Diego, CA'), true);
+  assert.equal(textNamesVenue('The Supreme Court heard it. The court ruled.', court), false);
+  assert.equal(textNamesVenue('It plays at TimeLine until June.', 'TimeLine Theatre Company, Chicago, IL'), true);
   assert.equal(textNamesVenue('Theatre West opens', 'Theatre West, Los Angeles, CA'), true);
 });
 
