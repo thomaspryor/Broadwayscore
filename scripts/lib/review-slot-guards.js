@@ -475,7 +475,7 @@ function embeddedUrlDateMs(url) {
   let p = '';
   try { p = new URL(url).pathname; } catch { return NaN; }
   const toMs = (y, m, d) => Date.parse(`${y}-${m}-${d}T00:00:00Z`);
-  let m = /[-_/]((?:19|20)\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?:[^0-9]|$)/.exec(p);
+  let m = /-((?:19|20)\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\/?$/.exec(p); // slug-ending date only (BWW style)
   if (m) return toMs(m[1], m[2], m[3]);
   m = /\/((?:19|20)\d{2})\/(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])(?:\/|$)/.exec(p);
   return m ? toMs(m[1], m[2], m[3]) : NaN;
