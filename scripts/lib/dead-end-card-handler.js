@@ -53,8 +53,8 @@ const OWNER_CALL_RES = [
   /\b(?:emails?|newsletter|publish|public (?:repo|post|announcement)|press release|tweet)\b/i, // real people, public
   /\bstanding rule\b|\bpolicy\b|\bproduct (?:call|direction)\b|\btaste\b|\bbranding\b/i, // policy, taste
 ];
-const IRREVERSIBLE_RE = /\birreversible\b|cannot be undone|\bforce-?push\b|filter-repo|\bpermanently\b/i;
-const RECOVERABLE_RE = /git history keeps|\brecoverable\b|can be (?:restored|re-?created|reverted)|\bbacked up\b/i;
+const IRREVERSIBLE_RE = /\birreversible\b|cannot be undone|\bforce-?push\b|filter-repo|\bpermanently\b|\bnot recoverable\b|\bunrecoverable\b/i;
+const RECOVERABLE_RE = /git history keeps|(?<!\bnot |\bnon-?|\bun)\brecoverable\b|(?<!\bnot )can be (?:restored|re-?created|reverted)|(?<!\bnot )\bbacked up\b/i;
 
 /** PURE. The written decision in a pause report as {question, why, options[], recommendation, defaultText}, or null. */
 function extractDecisionBlock(body) {
@@ -128,7 +128,8 @@ function surfaceableBlock(comments) {
   for (const c of sortedComments(comments)) {
     if (parseSessionReportStatus(c.body) !== 'paused') continue;
     const b = extractDecisionBlock(c.body);
-    if (b) return b;
+    // Only a block the board will actually list: an owner call, and a question findDecisionQuestion accepts.
+    if (b && isOwnerCall(formatDecisionBlock(b)) && findDecisionQuestion(formatDecisionBlock(b))) return b;
   }
   return null;
 }
@@ -139,7 +140,7 @@ const isRescope = (c) => String((c && c.body) || '').trimStart().startsWith(RESC
 function classifyBlocker(reportBody) {
   const t = String(reportBody || '');
   const block = extractDecisionBlock(t);
-  if (block && isOwnerCall(t)) return 'decision';
+  if (block && isOwnerCall(formatDecisionBlock(block))) return 'decision';
   if (CLOUD_CANNOT_RE.test(t)) return 'cloud-cannot';
   if (PAID_RE.test(t)) return 'paid-spend';
   return null;
@@ -199,11 +200,12 @@ function parkedDescription(description, kind, block) {
  * under the park line so the owner's "Waiting on your answer" list can show it. Idempotent.
  */
 function surfacedDescription(description, block) {
-  const d = unescapeMd(description);
-  if (!block || findDecisionQuestion(d)) return String(description || '');
-  const lines = d.split('\n');
-  const i = lines.findIndex((l) => l.includes(PARK_MARKER));
-  if (i < 0) return d;
+  const raw = String(description || '');
+  if (!block || findDecisionQuestion(unescapeMd(raw))) return raw;
+  // Edit the stored text as it is (it carries Linear's escapes); only the park line is located unescaped.
+  const lines = raw.split('\n');
+  const i = lines.findIndex((l) => unescapeMd(l).includes(PARK_MARKER));
+  if (i < 0) return raw;
   lines.splice(i + 1, 0, '', formatDecisionBlock(block));
   return lines.join('\n');
 }

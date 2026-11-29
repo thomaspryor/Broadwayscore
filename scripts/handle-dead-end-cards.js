@@ -115,7 +115,7 @@ async function main(argv = process.argv.slice(2)) {
         if (!fresh || !['backlog', 'unstarted'].includes(type) || (wasParked && a.action !== 'surface')) { note('changed-since-plan', a.issue.identifier); continue; }
         if (a.action === 'surface') {
           const next = H.surfacedDescription(fresh.description, a.block);
-          if (next === H.unescapeMd(fresh.description)) { note('changed-since-plan', a.issue.identifier); continue; }
+          if (next === fresh.description) { note('changed-since-plan', a.issue.identifier); continue; }
           await linear.updateIssue(fresh.id, { description: next });
         } else if (a.action === 'park') {
           await linear.updateIssue(fresh.id, { description: H.parkedDescription(fresh.description, a.kind, a.block) });

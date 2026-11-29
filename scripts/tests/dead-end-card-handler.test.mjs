@@ -231,3 +231,12 @@ test('Linear stores the park line with escaped brackets: the marker is still fou
   const plain = card({ comments: livePauses('BRO-4081'), description: escaped.replace(/DECISION NEEDED/g, 'x') });
   assert.notEqual(H.decidePaused({ issue: plain, comments: plain.comments, nowMs: NOW }).action, 'park', 'an escaped park is never parked twice');
 });
+
+test('isOwnerCall: "not recoverable" stays an owner call; surfacing never rewrites the rest of the stored description', () => {
+  assert.equal(H.isOwnerCall('Delete the archive? It is not recoverable.'), true);
+  assert.equal(H.isOwnerCall('Delete the archive? Git history keeps it.'), false);
+  const stored = 'PARKED: \\[dead-end-handler BRO-8498\\] Waits on a written decision (see the DECISION NEEDED in its last pause report). Comment on the card to reopen it.\n\nKeep \\*this\\* escape.';
+  const next = H.surfacedDescription(stored, H.extractDecisionBlock(LIVE['BRO-6380']));
+  assert.ok(next.endsWith('Keep \\*this\\* escape.'), 'the body is untouched');
+  assert.match(next, /DECISION NEEDED: add SUPABASE_SERVICE_ROLE_KEY/);
+});
