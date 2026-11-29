@@ -2114,7 +2114,7 @@ const crossShowFingerprints = new Map();
           d.wrongProductionAutoCleared = `rebuild: BWW hub now matches the show city (was: ${d.wrongProductionNote || d.wrongProductionDetail || WRONG_CITY_HUB_REASON})`;
           d.wrongProductionAutoClearedAt = new Date().toISOString().split('T')[0];
           for (const k of ['wrongProductionNote', 'wrongProductionReason', 'wrongProductionDetail', 'wrongProductionDetectedAt', 'wrongProductionDetectedBy']) delete d[k];
-          restoreParkedFullText(d, { keepIfCvWrongProduction: true }); // the ingest gate parked the body
+          restoreParkedFullText(d, { keepIfCvWrongProduction: true, source: WRONG_CITY_HUB_REASON }); // the ingest gate parked the body
           if (isStaleScoreInput(d, showRecord, fp)) markRescoreNeeded(d, 'wrongProduction cleared (BWW hub matches show city)');
           if (safeWriteReview(fp, d, { force: true })?.wrote !== false) wrongCityHubReleased++;
         }

@@ -135,11 +135,13 @@ module.exports = { WRONG_CITY_HUB_REASON, HUB_REGIONS, TOPICAL_HUBS, bwwHubCity,
 
 if (require.main === module) {
   const path = require('path');
+  const fs = require('fs');
   if (process.argv.includes('--help')) { console.log('node scripts/lib/bww-hub-city.js [--reviews=<reviews.json>] [--shows=<shows.json>]\nLists included regional reviews whose BWW hub region differs from the show region. Exit 1 when any.'); process.exit(0); }
   const arg = (n, d) => { const h = process.argv.slice(2).find((a) => a.startsWith(`--${n}=`)); return h ? h.split('=').slice(1).join('=') : d; };
   const root = path.join(__dirname, '..', '..');
-  const R = require(path.resolve(arg('reviews', path.join(root, 'data', 'reviews.json'))));
-  const S = require(path.resolve(arg('shows', path.join(root, 'data', 'shows.json'))));
+  const readJson = (f) => JSON.parse(fs.readFileSync(path.resolve(f), 'utf8'));
+  const R = readJson(arg('reviews', path.join(root, 'data', 'reviews.json')));
+  const S = readJson(arg('shows', path.join(root, 'data', 'shows.json')));
   const hits = auditHubMismatches(Array.isArray(R) ? R : (R.reviews || Object.values(R)), Array.isArray(S) ? S : S.shows);
   for (const h of hits) console.log(`${h.showId} | hub ${h.hub} (${h.hubRegions.join('/')}) vs show ${h.showRegion} | ${h.url}`);
   console.log(`bww hub/city audit: ${hits.length} included review(s) whose hub is outside the show's region`);
