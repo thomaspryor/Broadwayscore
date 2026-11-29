@@ -507,18 +507,19 @@ function textNamesVenue(text, venue) {
   // or come with the venue's town ("Court ... Chicago").
   if (toks.length === 1) {
     const w = toks[0];
-    const cap = w[0].toUpperCase() + w.slice(1);
+    const lw = w.toLowerCase();
+    const cap = lw[0].toUpperCase() + lw.slice(1);
     const tokRe = new RegExp(`\\b(?:${cap}|${w.toUpperCase()})\\b`, 'g');
     if (!tokRe.test(t)) return false;
     tokRe.lastIndex = 0;
-    const anyCase = (x) => `[${x[0].toUpperCase()}${x[0]}]${x.slice(1)}`;
+    const anyCase = (x) => `(?:[${x[0].toUpperCase()}${x[0]}]${x.slice(1)}|${x.toUpperCase()})`;
     const house = `(?:${['theatre', 'theater', 'theatres', 'theaters', 'stage', 'playhouse', 'rep', 'repertory', 'center', 'centre',
       'company', 'arts', 'festival', 'studio', 'studios', 'hall', 'house'].map(anyCase).join('|')})`;
-    if (new RegExp(`\\b${cap}\\s+${house}\\b|\\b${house}\\s+(?:(?:of|at)\\s+)?(?:the\\s+)?${cap}\\b`).test(t)) return true;
+    if (new RegExp(`\\b(?:${cap}|${w.toUpperCase()})\\s+${house}\\b|\\b${house}\\s+(?:(?:of|at)\\s+)?(?:the\\s+)?(?:${cap}|${w.toUpperCase()})\\b`).test(t)) return true;
     // The town must sit near the house name (a bare "Supreme Court ... Chicago" 200 chars apart is not the venue).
-    const towns = venueTokens(venue).filter((c) => c !== w && !new RegExp(`\\b${c}\\b`, 'i').test(venueString(venue).split(/[,()/\u2013\u2014]|\s-\s/)[0]));
-    const townRe = new RegExp(`\\b(?:${towns.map((c) => c[0].toUpperCase() + c.slice(1)).join('|')})\\b`);
+    const towns = venueTokens(venue).filter((c) => c.toLowerCase() !== lw).map((c) => c.toLowerCase());
     if (!towns.length) return false;
+    const townRe = new RegExp(`\\b(?:${towns.map((c) => `${c[0].toUpperCase()}${c.slice(1)}|${c.toUpperCase()}`).join('|')})\\b`);
     for (let m = tokRe.exec(t); m; m = tokRe.exec(t)) {
       if (townRe.test(t.slice(Math.max(0, m.index - 120), m.index + w.length + 120))) return true;
     }
