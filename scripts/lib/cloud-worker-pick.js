@@ -331,7 +331,7 @@ function ownerJudgmentMarked(issue) {
 }
 
 /** Why a headless worker can't finish this card (no safe VERIFY, or a headless blocker), or null. */
-function headlessUnfitReason(issue, { allowParkedSentinel = false } = {}) {
+function headlessUnfitReason(issue, { allowParkedSentinel = false, ignoreDueRecheckStamps = false, nowMs = Date.now() } = {}) {
   const hd = require('./headless-dispatchability.js');
   const drain = require('./linear-drain-parked.js');
   // BRO-6080: filed for the Mac ('mac-only' label or a MAC-ONLY: line). The Mac's
@@ -351,7 +351,7 @@ function headlessUnfitReason(issue, { allowParkedSentinel = false } = {}) {
     return 'verify-not-cloud-runnable';
   }
   const { sortedCommentBodies } = require('./linear-dispatch.js');
-  const { blockers } = hd.classifyHeadlessDispatchability({ subject: issue.title, notes: issue.description || '', comments: sortedCommentBodies(issue) }, { verifyCmd: cmd });
+  const { blockers } = hd.classifyHeadlessDispatchability({ subject: issue.title, notes: issue.description || '', comments: sortedCommentBodies(issue) }, { verifyCmd: cmd, ignoreDueRecheckStamps, nowMs });
   const blocking = blockers.filter((b) => !(allowParkedSentinel && b.code === hd.BLOCKERS.PARKED_SENTINEL));
   return blocking.length ? `blocker-${blocking[0].code}` : null;
 }
@@ -410,7 +410,9 @@ function skipReason(issue, nowMs, { tier = 'p0p1', codex = false } = {}) {
   // BRO-7880: "check this again later" (a NOT-BEFORE line) waits for its time at every tier, START-NOW included.
   const NB = require('./card-not-before.js');
   if (NB.notBeforeHoldReason(issue, nowMs)) return 'not-before';
-  const unfit = headlessUnfitReason(issue, { allowParkedSentinel: parkedDrainable });
+  // BRO-8495: a Todo card's due RECHECK-AFTER stamp is history (the nightly recheck reads only
+  // Paused/Backlog cards); parked/paused cards keep the stamp as a wait so the recheck stays their owner.
+  const unfit = headlessUnfitReason(issue, { allowParkedSentinel: parkedDrainable, ignoreDueRecheckStamps: type === 'unstarted', nowMs });
   if (unfit) return unfit;
   const updatedMs = effectiveTouchMs(issue);
   if (!Number.isFinite(updatedMs)) return 'no-updatedAt';

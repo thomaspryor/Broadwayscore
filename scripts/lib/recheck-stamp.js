@@ -131,4 +131,26 @@ function hoistRecheckAfterStamp(text) {
   return `${canonicalHead}\n\n${s}`;
 }
 
-module.exports = { RECHECK_AFTER_RE, parseRecheckAfter, parseRecheckAfterFromCard, hoistRecheckAfterStamp };
+/**
+ * BRO-8495: true when `text` still waits on a RECHECK-AFTER stamp at `nowMs`:
+ * some stamp is dated after now, or a stamp keyword (either spelling, "RECHECK
+ * AFTER" or "RECHECK-AFTER") is not followed by a date this parser can read
+ * (fail closed). False when every stamp is due (dated on or before now; the
+ * stamp is midnight UTC of its day, the same "due" rule as cloud-worker-pick)
+ * or there is none. A card returned to Todo keeps its old stamp in the notes;
+ * that stamp is history, not a wait.
+ */
+function recheckStampStillWaits(text, nowMs) {
+  const s = String(text || '');
+  // A stamp is the keyword with a colon (what ASYNC_WAIT_RES has always matched) or a
+  // colon-less dated stamp. Prose naming the mechanism ("the RECHECK-AFTER rule") is neither.
+  const KEYWORD_RE = /RECHECK[- ]AFTER(?:\s*:|[ \t]+\d{4}-\d{2}-\d{2})/gi;
+  let m;
+  while ((m = KEYWORD_RE.exec(s)) !== null) {
+    const t = parseRecheckAfter(s.slice(m.index, m.index + 40));
+    if (t == null || t > nowMs) return true;
+  }
+  return false;
+}
+
+module.exports = { RECHECK_AFTER_RE, parseRecheckAfter, parseRecheckAfterFromCard, hoistRecheckAfterStamp, recheckStampStillWaits };

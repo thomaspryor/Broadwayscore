@@ -463,7 +463,15 @@ function classifyHeadlessDispatchability(card = {}, opts = {}) {
   // asks the owner through the decision list (scripts/visual-approval.js), so
   // the old VISUAL_QA_GATE blocker (which parked every UI card) is gone.
 
-  const asyncHit = firstMatch(ASYNC_WAIT_RES, text);
+  // BRO-8495: opts.ignoreDueRecheckStamps (opt-in) lets a stamp that is already due stop
+  // counting as a wait. A card paused with RECHECK-AFTER and later returned to Todo (or left
+  // In Review) keeps the stamp in its notes forever; the nightly recheck only reads Paused/Backlog
+  // cards, so without this every worker refused it for good (BRO-5287 sat 6 weeks). Opt-in so the
+  // nightly recheck's own population (Paused/Backlog, handed off through recheck-handoff.js) keeps
+  // one owner: only the picker's Todo cards and the In Review closer pass it.
+  const stampDue = !!opts.ignoreDueRecheckStamps
+    && !require('./recheck-stamp.js').recheckStampStillWaits(text, Number.isFinite(opts.nowMs) ? opts.nowMs : Date.now());
+  const asyncHit = firstMatch(stampDue ? ASYNC_WAIT_RES.filter((re) => !/RECHECK/.test(re.source)) : ASYNC_WAIT_RES, text);
   if (asyncHit) {
     blockers.push({
       code: BLOCKERS.ASYNC_WAIT_GATE,

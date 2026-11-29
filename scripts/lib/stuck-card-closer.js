@@ -228,7 +228,8 @@ function decideBounce({ candidate, issue, nowMs, priorities = [1, 2] }) {
     return { bounce: false, reason: 'recheck-after-pending' };
   }
   const { classifyHeadlessDispatchability } = require('./headless-dispatchability.js');
-  if (classifyHeadlessDispatchability({ subject: issue.title || '', notes: issue.description || '' }).blockers.length) {
+  // BRO-8495: the future-stamp case returned above, so a stamp left here is due: history, not a wait.
+  if (classifyHeadlessDispatchability({ subject: issue.title || '', notes: issue.description || '' }, { ignoreDueRecheckStamps: true, nowMs }).blockers.length) {
     return { bounce: false, reason: 'no-auto-worker' };
   }
   const priorBounces = comments.filter((c) => String(c.body || '').includes(BOUNCE_MARKER)).length;
