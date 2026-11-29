@@ -175,4 +175,14 @@ function existingRow(facts, show, shows) {
   return null;
 }
 
-module.exports = { buildPrompt, checkReading, datePrinted, placeFor, buildShow, existingRow, KINDS, MAX_RUN_DAYS, OPEN_ENDED_DAYS };
+/**
+ * BRO-8467: a reading the model got wrong by variance, not by the review's content, is worth one more read: an empty
+ * reading (no kind: Betrayal at Gloucester Stage was held as `unknown kind "undefined"`) or a theatre name the text does
+ * not contain (Moon Man Walk). Anything else (a non-professional kind, a title not in the text) is a real refusal.
+ */
+function worthRereading(checked) {
+  if (!checked || checked.ok) return false;
+  return /^unknown kind "undefined"$/.test(checked.reason || '') || /^theatre ".*" not in the text$/.test(checked.reason || '');
+}
+
+module.exports = { worthRereading, buildPrompt, checkReading, datePrinted, placeFor, buildShow, existingRow, KINDS, MAX_RUN_DAYS, OPEN_ENDED_DAYS };
