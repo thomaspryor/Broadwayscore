@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7683-d261129-r25",
   "planId": "84c5e4fd-b6a3-4377-9d03-1911c565e592",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-11-29T03:57:36.741Z",
   "submitter": {
     "name": null,
@@ -130,5 +130,29 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-11-29T04:01:58.089Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added lovesong-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dead-girls-quinceanera-st-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hamlet-tina-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dalloway-first-love-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
