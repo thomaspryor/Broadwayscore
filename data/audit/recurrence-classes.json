@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T14:55:29.201Z",
+  "generatedAt": "2026-11-29T20:42:28.936Z",
   "complete": true,
   "windowDays": 30,
   "quietDays": 21,
@@ -9,22 +9,22 @@
   "missesFresh": true,
   "share": {
     "thisWeek": {
-      "total": 310,
-      "root-cause": 41,
-      "system": 160,
-      "instance": 109,
-      "share": 64.8
+      "total": 317,
+      "root-cause": 43,
+      "system": 163,
+      "instance": 111,
+      "share": 65
     },
     "lastWeek": {
-      "total": 405,
-      "root-cause": 54,
-      "system": 209,
-      "instance": 142,
-      "share": 64.9
+      "total": 406,
+      "root-cause": 55,
+      "system": 205,
+      "instance": 146,
+      "share": 64
     }
   },
-  "recurringCount": 70,
-  "withRootCause": 62,
+  "recurringCount": 69,
+  "withRootCause": 64,
   "preventions": {
     "claimed": 9,
     "failed": 7,
@@ -645,7 +645,7 @@
       "firstSeen": "2026-11-11T21:00:00.000Z",
       "lastSeen": "2026-11-27T21:00:00.000Z",
       "rootCause": "BRO-8215",
-      "rootCauseState": "backlog",
+      "rootCauseState": "unstarted",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-11-24T00:22:44.784Z",
       "rootCauseStartedAt": null,
@@ -1093,9 +1093,9 @@
       "firstSeen": "2026-11-10T22:00:00.000Z",
       "lastSeen": "2026-11-27T21:00:00.000Z",
       "rootCause": "BRO-8490",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-11-29T14:56:17.722Z",
+      "rootCauseCreatedAt": "2026-11-29T14:56:16.620Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -1147,9 +1147,9 @@
       "firstSeen": "2026-11-10T22:00:00.000Z",
       "lastSeen": "2026-11-24T21:00:00.000Z",
       "rootCause": "BRO-8491",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-11-29T14:56:18.221Z",
+      "rootCauseCreatedAt": "2026-11-29T14:56:17.923Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -1254,10 +1254,10 @@
       ],
       "firstSeen": "2026-11-18T22:00:00.000Z",
       "lastSeen": "2026-11-23T21:00:00.000Z",
-      "rootCause": null,
-      "rootCauseState": null,
-      "rootCauseStartedNow": false,
-      "rootCauseCreatedAt": null,
+      "rootCause": "BRO-8509",
+      "rootCauseState": "unstarted",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-11-29T20:43:13.211Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -1308,10 +1308,10 @@
       ],
       "firstSeen": "2026-11-21T21:00:00.000Z",
       "lastSeen": "2026-11-24T21:00:00.000Z",
-      "rootCause": null,
-      "rootCauseState": null,
-      "rootCauseStartedNow": false,
-      "rootCauseCreatedAt": null,
+      "rootCause": "BRO-8510",
+      "rootCauseState": "unstarted",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-11-29T20:43:13.610Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -1700,10 +1700,10 @@
     {
       "key": "unit tests run",
       "slug": "unit-tests-run",
-      "inWindow": 16,
+      "inWindow": 15,
       "total": 34,
       "reasons": [
-        "16 cards in 30 days"
+        "15 cards in 30 days"
       ],
       "firstSeen": "2026-10-24T04:57:37.493Z",
       "lastSeen": "2026-11-07T10:30:12.358Z",
@@ -1758,10 +1758,10 @@
     {
       "key": "reviews will score paywall truncated text",
       "slug": "reviews-will-score-paywall-truncated-text",
-      "inWindow": 8,
+      "inWindow": 7,
       "total": 8,
       "reasons": [
-        "8 cards in 30 days"
+        "7 cards in 30 days"
       ],
       "firstSeen": "2026-10-30T19:09:53.732Z",
       "lastSeen": "2026-11-27T05:31:22.035Z",
@@ -2260,9 +2260,9 @@
       "firstSeen": "2026-11-26T13:13:41.505Z",
       "lastSeen": "2026-11-28T13:09:45.452Z",
       "rootCause": "BRO-8492",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-11-29T14:56:18.655Z",
+      "rootCauseCreatedAt": "2026-11-29T14:56:18.390Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -2285,10 +2285,10 @@
       ],
       "firstSeen": "2026-11-23T11:27:05.082Z",
       "lastSeen": "2026-11-28T10:55:48.375Z",
-      "rootCause": null,
-      "rootCauseState": null,
-      "rootCauseStartedNow": false,
-      "rootCauseCreatedAt": null,
+      "rootCause": "BRO-8511",
+      "rootCauseState": "unstarted",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-11-29T20:43:13.980Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -2856,33 +2856,6 @@
       "recurredAfterRootClosed": []
     },
     {
-      "key": "main test yml red auto dispatch did resolve",
-      "slug": "main-test-yml-red-auto-dispatch-did-resolve",
-      "inWindow": 3,
-      "total": 5,
-      "reasons": [
-        "3 cards in 30 days"
-      ],
-      "firstSeen": "2026-10-26T11:33:27.887Z",
-      "lastSeen": "2026-11-06T15:35:07.798Z",
-      "rootCause": "BRO-3425",
-      "rootCauseState": "completed",
-      "rootCauseStartedNow": false,
-      "rootCauseStartedAt": "2026-11-22T16:58:54.072Z",
-      "extraRootCauses": [],
-      "subtypes": {},
-      "example": "main test.yml STILL red — auto-dispatch did not resolve it",
-      "instances": [
-        "BRO-6323",
-        "BRO-6422",
-        "BRO-6656",
-        "BRO-6890",
-        "BRO-7048"
-      ],
-      "failedPreventions": [],
-      "recurredAfterRootClosed": []
-    },
-    {
       "key": "off broadway venue complex unlinked bare form keyword",
       "slug": "off-broadway-venue-complex-unlinked-bare-form-keyword",
       "inWindow": 3,
@@ -2913,6 +2886,11 @@
   ],
   "expected": [
     {
+      "key": "done claim longer hold main",
+      "inWindow": 6,
+      "reason": "nightly recheck-route batch (recheck-route.js): one card per night of distinct failed Done claims (BRO-7654)"
+    },
+    {
       "key": "opening night audit",
       "inWindow": 26,
       "reason": "scheduled per-night opening-night audit/watch log card"
@@ -2930,11 +2908,6 @@
     {
       "key": "done claims longer hold main",
       "inWindow": 7,
-      "reason": "nightly recheck-route batch (recheck-route.js): one card per night of distinct failed Done claims (BRO-7654)"
-    },
-    {
-      "key": "done claim longer hold main",
-      "inWindow": 5,
       "reason": "nightly recheck-route batch (recheck-route.js): one card per night of distinct failed Done claims (BRO-7654)"
     },
     {
@@ -3470,15 +3443,15 @@
       "classKey": "scheduled runs cancelled"
     },
     "BRO-8131": {
-      "rootCause": null,
+      "rootCause": "BRO-8511",
       "classKey": "ledger explains only billed"
     },
     "BRO-8132": {
-      "rootCause": null,
+      "rootCause": "BRO-8511",
       "classKey": "ledger explains only billed"
     },
     "BRO-8425": {
-      "rootCause": null,
+      "rootCause": "BRO-8511",
       "classKey": "ledger explains only billed"
     },
     "BRO-7592": {
@@ -3733,26 +3706,6 @@
       "rootCause": "BRO-7390",
       "classKey": "real data byte identical art across unrelated unlinked"
     },
-    "BRO-6323": {
-      "rootCause": "BRO-3425",
-      "classKey": "main test yml red auto dispatch did resolve"
-    },
-    "BRO-6422": {
-      "rootCause": "BRO-3425",
-      "classKey": "main test yml red auto dispatch did resolve"
-    },
-    "BRO-6656": {
-      "rootCause": "BRO-3425",
-      "classKey": "main test yml red auto dispatch did resolve"
-    },
-    "BRO-6890": {
-      "rootCause": "BRO-3425",
-      "classKey": "main test yml red auto dispatch did resolve"
-    },
-    "BRO-7048": {
-      "rootCause": "BRO-3425",
-      "classKey": "main test yml red auto dispatch did resolve"
-    },
     "BRO-6708": {
       "rootCause": "BRO-7403",
       "classKey": "off broadway venue complex unlinked bare form keyword"
@@ -3767,6 +3720,21 @@
     }
   },
   "lastSeenByKey": {
+    "wrong production flag ping pongs between cross show": "2026-11-29T20:41:35.430Z",
+    "priority round trip": "2026-11-29T20:02:07.203Z",
+    "linear brain silently ignores flags command does read": "2026-11-29T19:54:10.581Z",
+    "excerpt based llm score vetoes review verdict fetched": "2026-11-29T19:39:34.015Z",
+    "ingest cannot file second review same critic sibling": "2026-11-29T19:36:56.467Z",
+    "incremental per show rebuild fast": "2026-11-29T19:35:59.438Z",
+    "gather reviews exits when every shows unknown": "2026-11-29T19:20:54.420Z",
+    "close out batch runnable check": "2026-11-29T18:54:52.421Z",
+    "stale audience mover lede catch ups rave pick": "2026-11-29T18:48:00.837Z",
+    "future stamped review counted started idle waiting you": "2026-11-29T18:31:56.888Z",
+    "give each handler": "2026-11-29T18:31:55.649Z",
+    "carry patch next attempt resumes": "2026-11-29T18:31:30.123Z",
+    "picker takes paused recheck cards before nightly can": "2026-11-29T17:45:59.518Z",
+    "auto worker should take them through close without": "2026-11-29T17:18:50.621Z",
+    "tighten regional venue grace season page month corroboration": "2026-11-29T14:59:14.215Z",
     "data approved drift": "2026-11-29T12:47:40.386Z",
     "paramount noise within christmas carol proposed": "2026-11-29T12:11:41.747Z",
     "metro entries new towns company theatre season reader": "2026-11-29T10:32:04.419Z",
@@ -5187,27 +5155,6 @@
     "verify intent apply via migration workflow": "2026-10-30T21:19:54.595Z",
     "decrypt lane recorded pages commit them private aggregator": "2026-10-30T21:18:55.048Z",
     "late arriving score audience grade misses threshold mode": "2026-10-30T20:57:07.266Z",
-    "auto log hand fixes from review texts commits": "2026-10-30T20:40:39.334Z",
-    "sanity api quota breaks blog slug build": "2026-10-30T20:26:03.180Z",
-    "lives others skipped probe selection": "2026-10-30T20:07:14.357Z",
-    "press night probe skips west end previews reviewembargoat": "2026-10-30T20:03:45.393Z",
-    "email numbered steps done button": "2026-10-30T18:55:44.920Z",
-    "scored entries missing": "2026-10-30T18:22:03.893Z",
-    "press night probe stamps who published manual fixes": "2026-10-30T17:29:47.401Z",
-    "each lane pass records aggregator pages homepages read": "2026-10-30T17:21:54.318Z",
-    "recorded replays run every lane merge 48h pre": "2026-10-30T17:21:52.759Z",
-    "lane publish ships deploy immediately confirms live count": "2026-10-30T17:21:51.210Z",
-    "every old path writer skips show only while": "2026-10-30T17:21:49.539Z",
-    "regenerate onboarding hits cities data schedule": "2026-10-30T17:09:14.331Z",
-    "alarm prepaid credit exhaustion pace daily credits": "2026-10-30T16:48:41.529Z",
-    "one plain english grade per opening night every": "2026-10-30T16:47:47.069Z",
-    "alert owner when email sign codes being requested": "2026-10-30T16:44:12.734Z",
-    "move remaining orchestrator paused reads onto read actions": "2026-10-30T16:33:14.183Z",
-    "add captcha code sends": "2026-10-30T16:25:05.541Z",
-    "scraper suites red only cloud sessions": "2026-10-30T16:15:29.886Z",
-    "run show score tile date completeness audit over": "2026-10-30T16:15:16.156Z",
-    "orchestrator polling loop reads paused github token which": "2026-10-30T15:44:16.358Z",
-    "land yml ledger rider commit clobbers landed edits": "2026-10-30T15:06:37.033Z",
     "matchslugtoshow returns wrong show real fixtures": "2026-10-31T16:09:20.474Z",
     "unit tests run reviews mamma mia party": "2026-10-31T16:09:20.474Z",
     "unit tests scripts lib matchslugtoshow real fixtures bro": "2026-10-31T16:09:20.474Z",
@@ -5643,7 +5590,7 @@
     "update lottery rush",
     "wrongproduction lifetime sweep"
   ],
-  "pendingRootCards": 8,
+  "pendingRootCards": 5,
   "sample": {
     "generatedAt": "2026-11-26T10:52:57.878Z",
     "graded": 8,

@@ -88,23 +88,20 @@
       "resolveReason": "absent"
     },
     "health-check:SEO: health": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "BSC Daily: SEO: health",
       "firstSeen": "2026-07-24T07:50:32.738Z",
-      "incidentOpenedAt": "2026-11-16T00:01:58.782Z",
+      "incidentOpenedAt": "2026-11-29T20:46:23.403Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-18T10:18:15.866Z",
-      "lastNotifiedAt": "2026-11-16T00:01:58.782Z",
-      "lastSurfacedAt": "2026-11-16T00:01:58.782Z",
-      "notifyCount": 9,
+      "lastSeen": "2026-11-29T20:46:23.403Z",
+      "lastNotifiedAt": "2026-11-29T20:46:23.403Z",
+      "lastSurfacedAt": "2026-11-29T20:46:23.403Z",
+      "notifyCount": 10,
       "cardId": "3ba637c5-416f-81ee-bf77-eb41b75c5b07",
       "linearIdentifier": null,
       "notifyCountAtRelease": 8,
-      "sweptTracker": "BRO-477",
-      "silentRefires": 3,
-      "resolvedAt": "2026-11-23T10:54:33.263Z",
-      "resolveReason": "health-check row passing"
+      "sweptTracker": "BRO-477"
     },
     "health-check:Secrets: health": {
       "status": "resolved",
@@ -274,13 +271,13 @@
       "firstSeen": "2026-07-27T08:00:24.727Z",
       "incidentOpenedAt": "2026-11-21T09:56:56.190Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-29T14:59:43.783Z",
+      "lastSeen": "2026-11-29T20:46:23.424Z",
       "lastNotifiedAt": "2026-11-24T12:34:05.776Z",
       "lastSurfacedAt": "2026-11-24T12:34:05.776Z",
       "notifyCount": 13,
       "cardId": null,
       "linearIdentifier": "BRO-8246",
-      "silentRefires": 8
+      "silentRefires": 9
     },
     "health-check:Credits: ScrapingBee": {
       "status": "resolved",
@@ -1918,13 +1915,13 @@
       "firstSeen": "2026-08-24T07:46:55.105Z",
       "incidentOpenedAt": "2026-11-29T10:26:25.693Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-29T14:59:44.185Z",
+      "lastSeen": "2026-11-29T20:46:23.700Z",
       "lastNotifiedAt": "2026-11-29T10:26:25.693Z",
       "lastSurfacedAt": "2026-11-29T10:26:25.693Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "cron-health:Commercial Friday Refresh": {
       "status": "resolved",
@@ -17124,7 +17121,7 @@
       "firstSeen": "2026-10-13T09:28:34.776Z",
       "incidentOpenedAt": "2026-11-28T10:31:59.434Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-29T14:59:45.310Z",
+      "lastSeen": "2026-11-29T20:46:23.988Z",
       "lastNotifiedAt": "2026-11-28T10:31:59.434Z",
       "lastSurfacedAt": "2026-11-28T10:31:59.434Z",
       "notifyCount": 7,
@@ -17132,7 +17129,7 @@
       "linearIdentifier": "BRO-8422",
       "notifyCountAtRelease": 4,
       "sweptTracker": "BRO-5447",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "health-check:Data quality: stale announced shows": {
       "status": "resolved",
@@ -17257,13 +17254,13 @@
       "firstSeen": "2026-10-13T09:28:34.841Z",
       "incidentOpenedAt": "2026-10-13T09:28:34.841Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-29T14:59:45.371Z",
+      "lastSeen": "2026-11-29T20:46:24.028Z",
       "lastNotifiedAt": "2026-11-28T10:33:02.616Z",
       "lastSurfacedAt": "2026-11-28T10:33:02.616Z",
       "notifyCount": 8,
       "cardId": null,
       "linearIdentifier": "BRO-5455",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "health-check:Feedback: needs-manual-review backlog": {
       "status": "resolved",
@@ -17299,20 +17296,18 @@
       "resolveReason": "absent"
     },
     "health-check:Data: uncollected live review strands": {
-      "status": "resolved",
-      "disposition": "auto",
+      "status": "open",
+      "disposition": "digest",
       "title": "BSC Daily: Data: uncollected live review strands",
       "firstSeen": "2026-10-13T09:28:34.867Z",
-      "incidentOpenedAt": "2026-11-18T10:18:16.741Z",
+      "incidentOpenedAt": "2026-11-29T20:46:24.176Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-21T09:57:01.461Z",
-      "lastNotifiedAt": "2026-11-21T09:57:01.461Z",
-      "lastSurfacedAt": "2026-11-21T09:57:01.461Z",
-      "notifyCount": 4,
+      "lastSeen": "2026-11-29T20:46:24.176Z",
+      "lastNotifiedAt": "2026-11-29T20:46:24.176Z",
+      "lastSurfacedAt": "2026-11-29T20:46:24.176Z",
+      "notifyCount": 5,
       "cardId": null,
-      "linearIdentifier": "BRO-7901",
-      "resolvedAt": "2026-11-25T11:27:23.919Z",
-      "resolveReason": "health-check row passing"
+      "linearIdentifier": null
     },
     "health-check:Data: reviewed shows missing from shows.json": {
       "status": "resolved",
@@ -17799,13 +17794,13 @@
       "firstSeen": "2026-10-14T02:45:34.129Z",
       "incidentOpenedAt": "2026-11-22T09:54:52.017Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-29T14:59:43.987Z",
+      "lastSeen": "2026-11-29T20:46:23.569Z",
       "lastNotifiedAt": "2026-11-27T11:06:05.403Z",
       "lastSurfacedAt": "2026-11-27T11:06:05.403Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": "BRO-8399",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "health-check:Commercial model: stored vs fresh run": {
       "status": "open",
@@ -17831,13 +17826,13 @@
       "firstSeen": "2026-10-14T02:45:34.242Z",
       "incidentOpenedAt": "2026-11-28T16:04:55.549Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-29T14:59:45.018Z",
+      "lastSeen": "2026-11-29T20:46:23.970Z",
       "lastNotifiedAt": "2026-11-28T16:04:55.549Z",
       "lastSurfacedAt": "2026-11-28T16:04:55.549Z",
       "notifyCount": 8,
       "cardId": null,
       "linearIdentifier": "BRO-8038",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "guard-audit:bd-serp_api1": {
       "status": "resolved",
@@ -20018,13 +20013,13 @@
       "firstSeen": "2026-10-17T06:59:30.474Z",
       "incidentOpenedAt": "2026-11-29T10:26:31.915Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-29T14:59:45.334Z",
+      "lastSeen": "2026-11-29T20:46:24.006Z",
       "lastNotifiedAt": "2026-11-29T10:26:31.915Z",
       "lastSurfacedAt": "2026-11-29T10:26:31.915Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "coverage-holes:the-prime-of-miss-jean-brodie-royal-lyceum-regional-2026": {
       "status": "open",
@@ -27501,13 +27496,13 @@
       "firstSeen": "2026-10-25T23:39:15.843Z",
       "incidentOpenedAt": "2026-11-23T20:39:13.169Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-29T14:59:44.412Z",
+      "lastSeen": "2026-11-29T20:46:23.718Z",
       "lastNotifiedAt": "2026-11-26T11:05:44.795Z",
       "lastSurfacedAt": "2026-11-26T11:05:44.795Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": "BRO-8351",
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "land:land/bro-6242-social-autopost": {
       "status": "resolved",
@@ -51533,13 +51528,13 @@
       "firstSeen": "2026-11-26T11:05:47.950Z",
       "incidentOpenedAt": "2026-11-26T11:05:47.950Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-29T14:59:44.842Z",
+      "lastSeen": "2026-11-29T20:46:23.842Z",
       "lastNotifiedAt": "2026-11-29T10:26:26.062Z",
       "lastSurfacedAt": "2026-11-29T10:26:26.062Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": "BRO-8432",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "express-retry-still-thin:hole-off-broadway-2026": {
       "status": "open",
