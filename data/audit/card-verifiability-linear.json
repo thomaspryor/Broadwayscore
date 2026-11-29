@@ -1,18 +1,34 @@
 {
-  "generatedAt": "2026-11-28T14:39:44.733Z",
-  "total": 500,
-  "armedCount": 493,
-  "refusedCount": 7,
+  "generatedAt": "2026-11-29T14:29:01.027Z",
+  "total": 499,
+  "armedCount": 490,
+  "refusedCount": 9,
   "byKind": {
-    "shape": 7
+    "shape": 9
   },
   "refused": [
     {
-      "id": "BRO-8439",
-      "name": "SEO: put the city in regional/AU show titles (duplicate titles) + Australian page polish",
+      "id": "BRO-8444",
+      "name": "Fix scheduled run: commercial-broadway-journal-sweep.yml red (HTTP 400 from broadwayjournal.com archive API)",
       "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8439/seo-put-the-city-in-regionalau-show-titles-duplicate-titles-australian",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: curl -s [https://broadwayscorecard.com/show/my-fair-lady-regional-2026](<https://broadwayscorecard.com/show/my-fair-lady)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8444/fix-scheduled-run-commercial-broadway-journal-sweepyml-red-http-400",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node --test scripts/*broadway-journal*.test.\\* 2>&1 | tail -3)",
+      "kind": "shape"
+    },
+    {
+      "id": "BRO-8443",
+      "name": "Fix scheduled run: clear-stale-suspected-misattribution-flags.yml refuses 55 flags (>25 cap)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8443/fix-scheduled-run-clear-stale-suspected-misattribution-flagsyml",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node --test scripts/lib/*misattribution*.test.\\* 2>&1 | tail -3)",
+      "kind": "shape"
+    },
+    {
+      "id": "BRO-8442",
+      "name": "Fix scheduled run: check-corpus-drift.yml red (gen-batches: 1 gap row fits no prompt group)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8442/fix-scheduled-run-check-corpus-driftyml-red-gen-batches-1-gap-row-fits",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node --test scripts/research-prompts/ 2>&1 | tail -3)",
       "kind": "shape"
     },
     {
@@ -65,12 +81,21 @@
     }
   ],
   "ownerJudgmentLimbo": {
-    "total": 338,
-    "checked": 338,
+    "total": 342,
+    "checked": 342,
     "complete": true,
     "cards": []
   },
   "missingCheckPaths": [
+    {
+      "id": "BRO-8460",
+      "name": "AU Critical Gold bar 85 (venue-aware score market key)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8460/au-critical-gold-bar-85-venue-aware-score-market-key",
+      "cmd": "node --test scripts/lib/score-tiers.test.mjs",
+      "missingPaths": [
+        "scripts/lib/score-tiers.test.mjs"
+      ]
+    },
     {
       "id": "BRO-8413",
       "name": "Sentry error: UgcError: UGC auth otp failed (unexpected_failure)",
@@ -222,15 +247,6 @@
       "cmd": "node --test scripts/seed-data-freshness.test.mjs",
       "missingPaths": [
         "scripts/seed-data-freshness.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-7925",
-      "name": "Session coach: daily cloud + Mac supervisor for open Claude sessions, phone-first",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7925/session-coach-daily-cloud-mac-supervisor-for-open-claude-sessions",
-      "cmd": "node --test scripts/session-coach.test.mjs",
-      "missingPaths": [
-        "scripts/session-coach.test.mjs"
       ]
     },
     {
