@@ -142,6 +142,11 @@ fi
 if [ -z "${VE_ONLY_CODES:-}" ] && [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && [ "${STRANDED_CHILD_STOP_DISABLE:-0}" != "1" ] && [ -f "$VE_REPO_ROOT/scripts/lib/stranded-child-stop.mjs" ] && command -v node >/dev/null 2>&1; then
   _scs_err=$(printf '%s' "$input" | timeout 15 node "$VE_REPO_ROOT/scripts/lib/stranded-child-stop.mjs" --stop-hook 2>&1 >/dev/null); _ve_s=$?; if [ $_ve_s -eq 2 ]; then printf '%s\n[VE:STRANDEDKID]\n' "$_scs_err" >&2; exit 2; fi; _ve_pre_died stranded-child-stop.mjs $_ve_s
 fi
+# BRO-8468 items 5, 7, 10: a DECISION NEEDED for a card another session already asked or holds (incl. a child's relayed ask), or work
+# after a PARTIAL/BLOCKED REPORT-BACK, blocks the stop (session-fanout-guards.mjs: cloud only, fails open, budget 1-2, kill SESSION_FANOUT_DISABLE=1).
+if [ -z "${VE_ONLY_CODES:-}" ] && [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && [ "${SESSION_FANOUT_DISABLE:-0}" != "1" ] && [ -f "$VE_REPO_ROOT/scripts/lib/session-fanout-guards.mjs" ] && command -v node >/dev/null 2>&1; then
+  _sfg_err=$(printf '%s' "$input" | timeout 15 node "$VE_REPO_ROOT/scripts/lib/session-fanout-guards.mjs" --stop-hook 2>&1 >/dev/null); _ve_s=$?; if [ $_ve_s -eq 2 ]; then printf '%s\n[VE:FANOUT]\n' "$_sfg_err" >&2; exit 2; fi; _ve_pre_died session-fanout-guards.mjs $_ve_s
+fi
 # BRO-7839: an independent reviewer asks the owner's "is this fully tested?" at SAFE TO ARCHIVE after code edits and the session must
 # close the gaps it names (skeptic-review-stop.mjs: cloud only, one LLM call capped at 25s, fails open, one block per chunk until its
 # blocking date, kill SKEPTIC_REVIEW_STOP_DISABLE=1). Last of the pre-gates so a chunk another gate refuses costs no reviewer call.

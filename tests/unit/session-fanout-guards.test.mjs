@@ -1,0 +1,236 @@
+// BRO-8468: one worker per card, one owner ask per card. Unit tests per guard, the real hook scripts on fixture
+// transcripts, and a replay of the 2026-11-28 BRO-8433 -> BRO-8451 session tree (one ask total).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import {
+  run, targetCard, transcriptView, createSessionDecision, afterReportDecision, ownerAskDecision, relayedAskCards,
+} from '../../scripts/lib/session-fanout-guards.mjs';
+
+const ROOT = path.resolve(new URL('.', import.meta.url).pathname, '..', '..');
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'sfg-'));
+const NOW = Date.now();
+const ago = (min) => new Date(NOW - min * 60e3).toISOString();
+
+// Session refs, shaped like the real ones (claimSessionRef: https://claude.ai/code/session_<id>).
+const sid = (s) => ({ cse: `cse_${s}`, ref: `https://claude.ai/code/session_${s}`, id: `session_${s}` });
+const PARENT = sid('01RUGH9ohswS8LuSBbLakNAh'); // BRO-8433 parent
+const W1 = sid('01RUGH9p3LjDpnSj6DqCmP4g'); // BRO-8451 worker
+const V3 = sid('01RUGH9qKf2TEb6VoBrK36sG'); // the later re-land session
+
+// ---- transcript builder (the real JSONL shapes: string user content for arriving messages, tool_use / tool_result pairs)
+function tx(steps) {
+  const dir = tmp();
+  const lines = [];
+  for (const s of steps) {
+    if (s.in) lines.push({ type: 'user', message: { role: 'user', content: s.in } });
+    if (s.say) lines.push({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text: s.say }] } });
+    if (s.tool) {
+      const id = `tu-${randomUUID()}`;
+      lines.push({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', id, name: s.tool, input: s.input || {} }] } });
+      lines.push({ type: 'user', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: id, content: s.result || 'ok', is_error: !!s.error }] } });
+    }
+  }
+  const p = path.join(dir, 't.jsonl');
+  fs.writeFileSync(p, lines.map((l) => JSON.stringify(l)).join('\n') + '\n');
+  return p;
+}
+const workerPrompt = (card) => `Claim ${card} (\`node scripts/linear-session.js claim --issue=${card}\`), then build it.\n\nBUDGET: 6h\nREPORT-BACK: send_message @parent "REPORT-BACK ${card}: ..."`;
+const CS = 'mcp__claude-code-remote__create_session';
+const SEND = 'mcp__claude-code-remote__send_message';
+const csInput = (card, extra = '') => ({ title: `${card}: AU gold bar`, model: 'claude-sonnet-5-5', source_url: 'https://github.com/thomaspryor/Broadwayscore', prompt: workerPrompt(card) + extra });
+const claimComment = (s, min) => ({ body: `Claimed by ${s.ref} at ${ago(min)}`, createdAt: ago(min) });
+const askComment = (min) => ({ body: 'Asked the owner to look at 3 screenshot(s). Held change: visual-hold/bro-8451 (patch 84b034e701de). It ships by itself after Approve; Reject returns the card with the owner\'s note.', createdAt: ago(min) });
+const card = (identifier, comments) => ({ identifier, title: identifier, description: '', comments: { nodes: comments } });
+
+function envFor(s, cards, extra = {}) {
+  const dir = tmp();
+  const fx = path.join(dir, 'cards.json');
+  fs.writeFileSync(fx, JSON.stringify(Object.fromEntries(cards.map((c) => [c.identifier, c]))));
+  return { CLAUDE_CODE_REMOTE: 'true', CLAUDE_CODE_REMOTE_SESSION_ID: s.cse, SESSION_FANOUT_CARD_FIXTURE: fx, SESSION_FANOUT_STATE_DIR: dir, ...extra };
+}
+const blocked = (r) => r.code === 2 || /"permissionDecision":"deny"/.test(r.stdout || '');
+
+// ---------------- targetCard: explicit only (review B2)
+test('targetCard: explicit claim or BRO-N: title only; a mere mention is no target', () => {
+  assert.equal(targetCard({ prompt: 'node scripts/linear-session.js claim --issue=BRO-8451' }), 'BRO-8451');
+  assert.equal(targetCard({ prompt: 'Claim BRO-12 then work' }), 'BRO-12');
+  assert.equal(targetCard({ prompt: 'x', title: 'BRO-77: thing' }), 'BRO-77');
+  assert.equal(targetCard({ prompt: 'see BRO-8451 for context', title: 'scraper fix' }), null);
+});
+
+// ---------------- item 9
+test('item 9: a worker cannot create_session for its own card; another card is allowed', () => {
+  const view = transcriptView(tx([{ in: workerPrompt('BRO-8451') }]));
+  assert.equal(createSessionDecision({ view, toolInput: csInput('BRO-8451') }).decision, 'block');
+  assert.equal(createSessionDecision({ view, toolInput: csInput('BRO-9001') }).decision, 'allow');
+  const notChild = transcriptView(tx([{ in: 'Claim BRO-8451 and fix it' }]));
+  assert.equal(createSessionDecision({ view: notChild, toolInput: csInput('BRO-8451') }).decision, 'allow');
+});
+
+// ---------------- item 8
+test('item 8a: a second worker for a card this session already started is refused until the first is archived/failed', async () => {
+  const kid = `{"ccr":{"id":"session_01KidKidKidKidKid0001"}}`;
+  const base = [{ in: 'Claim BRO-8433' }, { tool: CS, input: csInput('BRO-8451'), result: kid }];
+  const env = envFor(PARENT, [card('BRO-8451', [])]);
+  const r = await run('--create-session', { tool_name: CS, tool_input: csInput('BRO-8451'), transcript_path: tx(base), session_id: 'a' }, env);
+  assert.ok(blocked(r), 'second worker must be refused');
+  assert.match(r.stdout, /item 8/);
+  const archived = [...base, { tool: 'mcp__claude-code-remote__archive_session', input: { session_id: 'session_01KidKidKidKidKid0001' } }];
+  assert.ok(!blocked(await run('--create-session', { tool_name: CS, tool_input: csInput('BRO-8451'), transcript_path: tx(archived), session_id: 'b' }, env)));
+  const failed = [...base, { tool: 'mcp__claude-code-remote__get_session', input: { session_id: 'session_01KidKidKidKidKid0001' }, result: '{"ccr":{"status_bucket":"FAILED"}}' }];
+  assert.ok(!blocked(await run('--create-session', { tool_name: CS, tool_input: csInput('BRO-8451'), transcript_path: tx(failed), session_id: 'c' }, env)));
+  // a different card is fine
+  assert.ok(!blocked(await run('--create-session', { tool_name: CS, tool_input: csInput('BRO-8453'), transcript_path: tx(base), session_id: 'd' }, env)));
+});
+
+test('item 8b: a card held by another live session refuses a new worker; own claim, dead holder and TAKEOVER pass', async () => {
+  const t = tx([{ in: 'Claim BRO-8433' }]);
+  const input = (ti) => ({ tool_name: CS, tool_input: ti, transcript_path: t, session_id: randomUUID() });
+  assert.ok(blocked(await run('--create-session', input(csInput('BRO-8451')), envFor(PARENT, [card('BRO-8451', [claimComment(W1, 30)])]))));
+  assert.ok(!blocked(await run('--create-session', input(csInput('BRO-8451')), envFor(PARENT, [card('BRO-8451', [claimComment(PARENT, 30)])]))), 'own claim (--child handoff) passes');
+  assert.ok(!blocked(await run('--create-session', input(csInput('BRO-8451')), envFor(PARENT, [card('BRO-8451', [claimComment(W1, 60 * 50)])]))), '48h idle holder is dead');
+  assert.ok(!blocked(await run('--create-session', input(csInput('BRO-8451', '\nTAKEOVER: worker session crashed at 18:10Z')), envFor(PARENT, [card('BRO-8451', [claimComment(W1, 30)])]))));
+  assert.ok(!blocked(await run('--create-session', input(csInput('BRO-8451')), envFor(PARENT, []))), 'unreadable card fails open');
+});
+
+// ---------------- item 10
+test('item 10: after a PARTIAL/BLOCKED report-back, edits/commits/pushes/create_session are refused until a new message', () => {
+  const steps = [{ in: workerPrompt('BRO-8451') }, { tool: SEND, input: { session_id: '@parent', message: 'REPORT-BACK BRO-8451: PARTIAL, waiting on owner approval of the screenshots' } }];
+  const view = transcriptView(tx(steps));
+  for (const pending of [{ name: 'bash', input: { command: 'git push origin HEAD:refs/heads/land/bro-8451-v2' } }, { name: 'edit', input: {} }, { name: 'create_session', input: {} }]) {
+    assert.equal(afterReportDecision({ view, pending }).decision, 'block', pending.name);
+  }
+  assert.equal(afterReportDecision({ view, pending: { name: 'bash', input: { command: 'node scripts/linear-session.js report --status=paused' } } }).decision, 'allow');
+  const replied = transcriptView(tx([...steps, { in: 'Parent here: the owner approved, go ahead and land.' }]));
+  assert.equal(afterReportDecision({ view: replied, pending: { name: 'bash', input: { command: 'git push origin HEAD:refs/heads/land/x' } } }).decision, 'allow');
+  const done = transcriptView(tx([{ in: workerPrompt('BRO-8451') }, { tool: SEND, input: { session_id: '@parent', message: 'REPORT-BACK BRO-8451: landed, run 123' } }]));
+  assert.equal(afterReportDecision({ view: done, pending: { name: 'edit', input: {} } }).decision, 'allow');
+  // Stop half: work already done after the report
+  const worked = transcriptView(tx([...steps, { tool: 'Bash', input: { command: 'git commit -am v3' } }]));
+  assert.equal(afterReportDecision({ view: worked }).decision, 'block');
+});
+
+// ---------------- items 5 + 7
+test('item 7: a parent relaying a child\'s pending ask is refused; the child that asked may restate it', () => {
+  const relay = 'REPORT-BACK BRO-8451: PARTIAL. Asked the owner to approve 3 screenshots; waiting on owner approval.';
+  const parent = transcriptView(tx([{ in: 'Claim BRO-8433' }, { say: 'started a worker' }, { in: relay }]));
+  assert.deepEqual([...relayedAskCards(parent)], ['BRO-8451']);
+  const cards = new Map([['BRO-8451', card('BRO-8451', [claimComment(W1, 90), askComment(20)])]]);
+  const closing = 'The AU gold bar is ready.\n\nDECISION NEEDED: approve the new gold bar?\nDefault: nothing ships.';
+  assert.equal(ownerAskDecision({ view: parent, closing, cards, selfRef: PARENT.ref }).decision, 'block');
+  // no ask comment on the card yet (the relay beat it): the live holder alone makes the parent's ask a relay (item 7)
+  const heldOnly = new Map([['BRO-8451', card('BRO-8451', [claimComment(W1, 90)])]]);
+  const r7 = ownerAskDecision({ view: parent, closing, cards: heldOnly, selfRef: PARENT.ref });
+  assert.equal(r7.decision, 'block');
+  assert.match(r7.problems.join(' '), /item 7/);
+  const w1 = transcriptView(tx([{ in: workerPrompt('BRO-8451') }, { tool: 'Bash', input: { command: 'node scripts/visual-approval.js request --issue=BRO-8451 --what="gold bar"' }, result: '[visual-approval] BRO-8451: Asked the owner' }]));
+  assert.equal(ownerAskDecision({ view: w1, closing, cards, selfRef: W1.ref }).decision, 'allow');
+  // the parent's own unrelated decision with no relay passes
+  const quiet = transcriptView(tx([{ in: 'Claim BRO-8433' }, { say: 'ok' }, { in: 'REPORT-BACK BRO-8451: landed, run 46205072725' }]));
+  assert.equal(ownerAskDecision({ view: quiet, closing, cards, selfRef: PARENT.ref }).decision, 'allow');
+});
+
+test('item 5: an open ask on the card made by another session refuses a new ask; answered or old asks do not', () => {
+  const v3 = transcriptView(tx([{ in: workerPrompt('BRO-8451') }, { tool: 'Bash', input: { command: 'node scripts/visual-approval.js request --issue=BRO-8451' }, result: '[visual-approval] BRO-8451: an ask for these exact screen changes is already waiting on the owner; pushed the new tip to visual-hold/bro-8451 and sent no new ask.' }]));
+  const closing = 'DECISION NEEDED: approve v3?';
+  const open = new Map([['BRO-8451', card('BRO-8451', [claimComment(V3, 10), askComment(60)])]]);
+  assert.equal(ownerAskDecision({ view: v3, closing, cards: open, selfRef: V3.ref }).decision, 'block', 'reused ask is not a new ask');
+  const answered = new Map([['BRO-8451', card('BRO-8451', [claimComment(V3, 10), askComment(60), { body: '**Owner decision** (2026-11-28)\n\nChose: Approve', createdAt: ago(30) }])]]);
+  assert.equal(ownerAskDecision({ view: v3, closing, cards: answered, selfRef: V3.ref }).decision, 'allow');
+  const old = new Map([['BRO-8451', card('BRO-8451', [claimComment(V3, 10), askComment(60 * 24 * 13)])]]);
+  assert.equal(ownerAskDecision({ view: v3, closing, cards: old, selfRef: V3.ref }).decision, 'allow');
+  const marked = new Map([['BRO-8451', card('BRO-8451', [claimComment(V3, 10), { body: `DECISION NEEDED: x\n\n<!-- session: ${V3.ref} -->`, createdAt: ago(5) }])]]);
+  assert.equal(ownerAskDecision({ view: v3, closing, cards: marked, selfRef: V3.ref }).decision, 'allow', 'own marked ask is a restatement');
+  assert.equal(ownerAskDecision({ view: v3, closing: 'All done.\n\nSAFE TO ARCHIVE', cards: open, selfRef: V3.ref }).decision, 'allow');
+});
+
+// ---------------- the real hook scripts
+function hook(script, input, env) {
+  const home = tmp(); // no ~/.claude/hooks: the project copies run (cloud)
+  const r = spawnSync('bash', [path.join(ROOT, '.claude', 'hooks', script)], { input: JSON.stringify(input), encoding: 'utf8', timeout: 60000,
+    env: { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^CLAUDE_CODE_REMOTE/.test(k))), HOME: home, CLAUDE_PROJECT_DIR: ROOT, VE_REPO_ROOT: ROOT, SKEPTIC_REVIEW_STOP_DISABLE: '1', SHIP_CHECK_COVERAGE_DISABLE: '1', OPUS_LAUNCH_CHECK_DISABLE: '1', PLAN_ONLY_CREATE_SESSION_DISABLE: '1', ...env } });
+  return { status: r.status, stdout: r.stdout || '', stderr: r.stderr || '' };
+}
+
+test('hook: block-prompting-remote-tools.sh denies a second worker for a held card (and lets a free card through)', () => {
+  const t = tx([{ in: 'Claim BRO-8433' }]);
+  const env = envFor(PARENT, [card('BRO-8451', [claimComment(W1, 30)]), card('BRO-8453', [])]);
+  const r = hook('block-prompting-remote-tools.sh', { tool_name: CS, tool_input: csInput('BRO-8451'), transcript_path: t, session_id: randomUUID() }, env);
+  assert.match(r.stdout, /"permissionDecision":\s*"deny"[\s\S]*BRO-8468 item 8/, r.stdout + r.stderr);
+  const ok = hook('block-prompting-remote-tools.sh', { tool_name: CS, tool_input: csInput('BRO-8453'), transcript_path: t, session_id: randomUUID() }, env);
+  assert.doesNotMatch(ok.stdout, /BRO-8468/, ok.stdout);
+  const off = hook('block-prompting-remote-tools.sh', { tool_name: CS, tool_input: csInput('BRO-8451'), transcript_path: t, session_id: randomUUID() }, { ...env, SESSION_FANOUT_CREATE_DISABLE: '1' });
+  assert.doesNotMatch(off.stdout, /BRO-8468/);
+});
+
+test('hook: worktree-enforce.sh denies a push after a BLOCKED report (item 10 rides the existing Bash|Edit|Write hook)', () => {
+  const t = tx([{ in: workerPrompt('BRO-8451') }, { tool: SEND, input: { session_id: '@parent', message: 'REPORT-BACK BRO-8451: BLOCKED, needs the owner' } }]);
+  const env = envFor(W1, []);
+  const r = hook('worktree-enforce.sh', { tool_name: 'Bash', tool_input: { command: 'git push origin HEAD:refs/heads/land/x' }, transcript_path: t, session_id: randomUUID() }, env);
+  assert.match(r.stdout, /"permissionDecision":"deny"/, r.stdout + r.stderr);
+  const read = hook('worktree-enforce.sh', { tool_name: 'Bash', tool_input: { command: 'git status' }, transcript_path: t, session_id: randomUUID() }, env);
+  assert.equal(read.stdout.trim(), '');
+  assert.match(fs.readFileSync(path.join(ROOT, '.claude', 'settings.json'), 'utf8'), /worktree-enforce\.sh/);
+  assert.match(fs.readFileSync(path.join(ROOT, '.claude', 'hooks', 'worktree-enforce.sh'), 'utf8'), /session-fanout-guards\.mjs" --after-report/);
+  assert.match(fs.readFileSync(path.join(ROOT, '.claude', 'hooks', 'verify-edits.sh'), 'utf8'), /session-fanout-guards\.mjs" --stop-hook[\s\S]{0,200}VE:FANOUT/);
+  assert.match(fs.readFileSync(path.join(ROOT, '.claude', 'hooks', 'block-prompting-remote-tools.sh'), 'utf8'), /session-fanout-guards\.mjs" --create-session/);
+});
+
+test('hook: verify-edits.sh blocks a parent chat relaying a child\'s ask [VE:FANOUT]', () => {
+  const t = tx([{ in: 'Claim BRO-8433' }, { say: 'started a worker' }, { in: 'REPORT-BACK BRO-8451: PARTIAL, waiting on owner approval of 3 screenshots' }]);
+  const env = { ...envFor(PARENT, [card('BRO-8451', [claimComment(W1, 90), askComment(20)])]), CLAUDE_CODE_REMOTE: 'true' };
+  const r = hook('verify-edits.sh', { transcript_path: t, session_id: randomUUID(), stop_hook_active: false, last_assistant_message: 'Gold bar ready.\n\nDECISION NEEDED: approve it?\nDefault: nothing ships.\n\nACTION NEEDED FROM YOU — approve' }, env);
+  assert.equal(r.status, 2, r.stderr.slice(0, 600));
+  assert.match(r.stderr, /VE:FANOUT/);
+});
+
+// ---------------- replay of the 2026-11-28 tree: one ask total
+test('replay 2026-11-28 (BRO-8433 parent, BRO-8451 worker, duplicate lander, v3 re-lander): exactly one owner ask gets through', async () => {
+  const KID = 'session_01RUGH9p3LjDpnSj6DqCmP4g';
+  const askClosing = 'The AU gold bar is ready for you to look at.\n\nDECISION NEEDED: approve the new AU gold bar?\nWhy this is your call: it changes what the site shows.\nOption A: approve.\nOption B: reject.\nMy recommendation: A.\nDefault: nothing ships.';
+  let asks = 0; const log = [];
+  const ask = async (who, s, t, cards) => { const r = await run('--stop-hook', { transcript_path: t, session_id: who, last_assistant_message: askClosing }, envFor(s, cards)); if (!blocked(r)) asks++; log.push(`${who} ask: ${blocked(r) ? 'blocked' : 'allowed'}`); return r; };
+  const spawn = async (who, s, t, ti, cards) => { const r = await run('--create-session', { tool_name: CS, tool_input: ti, transcript_path: t, session_id: who }, envFor(s, cards)); log.push(`${who} create_session ${ti.title}: ${blocked(r) ? 'blocked' : 'allowed'}`); return r; };
+
+  // 17:57 the parent starts the BRO-8451 worker: allowed (nobody holds it).
+  let parentSteps = [{ in: 'Claim BRO-8433 (`node scripts/linear-session.js claim --issue=BRO-8433`)' }];
+  assert.ok(!blocked(await spawn('parent', PARENT, tx(parentSteps), csInput('BRO-8451'), [card('BRO-8451', [])])));
+  parentSteps.push({ tool: CS, input: csInput('BRO-8451'), result: `{"ccr":{"id":"${KID}"}}` });
+  const c1 = [claimComment(W1, 100)];
+
+  // 19:09 a second session is sent to land the same change: refused (this session's child holds it, and the card is claimed).
+  assert.ok(blocked(await spawn('parent', PARENT, tx(parentSteps), { ...csInput('BRO-8451'), prompt: workerPrompt('BRO-8451') + '\nLand wip/bro-8433-au-gold.' }, [card('BRO-8451', c1)])));
+
+  // 19:19 the worker asks the owner (the one real ask): allowed.
+  const w1Steps = [{ in: workerPrompt('BRO-8451') }, { tool: 'Bash', input: { command: 'node scripts/linear-session.js claim --issue=BRO-8451' } },
+    { tool: 'Bash', input: { command: 'node scripts/visual-approval.js request --issue=BRO-8451 --what="AU gold bar 85"' }, result: '[visual-approval] BRO-8451: Asked the owner to look at 3 screenshot(s).' }];
+  const c2 = [...c1, askComment(40)];
+  await ask('worker', W1, tx(w1Steps), [card('BRO-8451', c2)]);
+  // the worker reports PARTIAL to the parent ...
+  w1Steps.push({ tool: SEND, input: { session_id: '@parent', message: 'REPORT-BACK BRO-8451: PARTIAL, asked the owner to approve 3 screenshots; waiting on owner approval.' } });
+  // ... and then tries to keep going (v2 push, a helper session for its own card): both refused.
+  const w1t = tx(w1Steps);
+  const push = await run('--after-report', { tool_name: 'Bash', tool_input: { command: 'git push origin HEAD:refs/heads/land/bro-8451-au-gold' }, transcript_path: w1t, session_id: 'worker' }, envFor(W1, []));
+  assert.ok(blocked(push), 'push after PARTIAL'); log.push('worker push after PARTIAL: blocked');
+  assert.ok(blocked(await spawn('worker', W1, w1t, csInput('BRO-8451'), [card('BRO-8451', c2)])), 'worker spawning for its own card');
+  // worker restates its own pending ask in a later closing: still that one ask (a restatement, not counted again).
+  assert.ok(!blocked(await run('--stop-hook', { transcript_path: tx([...w1Steps.slice(0, 3)]), session_id: 'worker-2', last_assistant_message: askClosing }, envFor(W1, [card('BRO-8451', c2)]))));
+
+  // the relay reaches the parent chat; the parent's DECISION NEEDED is refused.
+  parentSteps.push({ say: 'Started the BRO-8451 worker.' }, { in: 'REPORT-BACK BRO-8451: PARTIAL, asked the owner to approve 3 screenshots; waiting on owner approval.' });
+  await ask('parent', PARENT, tx(parentSteps), [card('BRO-8451', c2)]);
+
+  // 20:09-22:12 a v3 re-land session: the parent cannot start it while the worker is live ...
+  assert.ok(blocked(await spawn('parent', PARENT, tx(parentSteps), { ...csInput('BRO-8451'), title: 'BRO-8451: re-land v3' }, [card('BRO-8451', c2)])));
+  // ... and a v3 session that exists anyway (started elsewhere) cannot ask again: the card already holds the open ask.
+  const v3Steps = [{ in: workerPrompt('BRO-8451') }, { tool: 'Bash', input: { command: 'node scripts/visual-approval.js request --issue=BRO-8451' }, result: '[visual-approval] BRO-8451: an ask for these exact screen changes is already waiting on the owner; pushed the new tip to visual-hold/bro-8451 and sent no new ask.' }];
+  await ask('v3', V3, tx(v3Steps), [card('BRO-8451', [...c2, claimComment(V3, 5)])]);
+
+  assert.equal(asks, 1, log.join('\n'));
+  assert.deepEqual(log.filter((l) => / ask: /.test(l)), ['worker ask: allowed', 'parent ask: blocked', 'v3 ask: blocked']);
+});

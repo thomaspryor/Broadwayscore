@@ -39,7 +39,7 @@ export function childStates(transcriptPath) {
         if (b.is_error) continue;
         if (u.name === 'create_session') {
           const id = (text.match(SID_RE) || [])[0];
-          if (id) kids.set(id, { title: u.input.title || id, lastBucket: null, archived: false });
+          if (id) kids.set(id, { title: u.input.title || id, prompt: String(u.input.prompt || ''), lastBucket: null, archived: false }); // prompt: BRO-8468 card match
         } else if (u.name === 'get_session') {
           // Only get_session is authoritative (list_events carries historical text). Read the field, not any mention.
           const k = kids.get(u.input.session_id); if (!k) continue;
