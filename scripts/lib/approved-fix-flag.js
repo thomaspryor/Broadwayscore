@@ -55,4 +55,18 @@ function hasApprovedFlag(record, field) {
       && approvedFixStillBound(f, record));
 }
 
-module.exports = { hasApprovedFlag, approvedFixBinding, approvedFixStillBound };
+/**
+ * True when an approved fix CLEARED `field` (set it false) on this record and the
+ * content it judged is still the record's content. Heuristic flaggers check this
+ * so a human "this flag was wrong" verdict is not re-flagged by the same heuristic
+ * (BRO-6716: bro-6716-g cleared New Statesman's fullTextWrongAuthor on 11-02;
+ * apply-audit-flags.js set it again on 11-06 from a sidebar byline, and the review
+ * left the site a second time).
+ */
+function hasApprovedClear(record, field) {
+  return Array.isArray(record && record.approvedFixes)
+    && record.approvedFixes.some((f) => f && f.field === field && f.newValue === false
+      && approvedFixStillBound(f, record));
+}
+
+module.exports = { hasApprovedFlag, hasApprovedClear, approvedFixBinding, approvedFixStillBound };

@@ -137,6 +137,7 @@ const { readPageBylineForShow } = require('./lib/page-byline-for-show');
 const { columnSectionAfterRoundupRejection } = require('./lib/column-section-extract');
 const { laneBypasses } = require('./lib/opening-night-lane/trust-model');
 const { assessTextQuality, qualityOptsFor, isGarbageContent, validateShowMentioned, extractByline, matchesCritic, computeContentFingerprint, classifyContentTier, verifyFullTextContent, extractHighConfidenceAuthor, URL_CONTENT_CHECK_VERSION } = require('./lib/content-quality');
+const { hasApprovedClear } = require('./lib/approved-fix-flag');
 const { chooseArticleBody, SHORT_JSONLD_MAX: JSONLD_TEASER_MAX } = require('./lib/jsonld-body-choice');
 const { resolveOutletFromUrl, getOutletDisplayName, generateReviewFilename, normalizeOutlet } = require('./lib/review-normalization');
 const { detectBylineConflict } = require('./lib/byline-extraction');
@@ -5543,7 +5544,8 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
         // Strong mismatch at start of text = high confidence the fullText is from someone else.
         // Flag as fullTextWrongAuthor so rebuild keeps excerpts but distrusts fullText.
         // Only flag on position='start' (byline at top of article = strongest signal).
-        if (bylineResult.position === 'start' && !data.fullTextWrongAuthor) {
+        // BRO-6716: never re-flag what a human-approved plan cleared on this same content.
+        if (bylineResult.position === 'start' && !data.fullTextWrongAuthor && !hasApprovedClear(data, 'fullTextWrongAuthor')) {
           data.fullTextWrongAuthor = true;
           data._authorMismatch = `Byline at ${bylineResult.position}: "${bylineResult.name}", expected "${expectedCritic}"`;
           console.log(`    → Flagged fullTextWrongAuthor (byline at start of text)`);

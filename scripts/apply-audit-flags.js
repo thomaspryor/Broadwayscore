@@ -19,6 +19,7 @@ const { safeWriteReview } = require('./lib/review-write-guard');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { markRescoreFlagged } = require('./lib/rescore-lifecycle');
+const { hasApprovedClear } = require('./lib/approved-fix-flag');
 
 const USAGE = `apply-audit-flags.js — Reads audit reports and applies flags to review-text source files.
 
@@ -78,6 +79,13 @@ if (audit.authorMismatches && audit.authorMismatches.length > 0) {
     // Already flagged — don't double-flag
     if (data.fullTextWrongAuthor || data.wrongAttribution || data.duplicateOf) {
       alreadyFlagged++;
+      continue;
+    }
+
+    // A human-approved plan cleared this flag on this content: never re-flag (BRO-6716).
+    if (hasApprovedClear(data, 'fullTextWrongAuthor')) {
+      console.log(`  SKIP (human cleared fullTextWrongAuthor): ${fileKey}`);
+      skipped++;
       continue;
     }
 
