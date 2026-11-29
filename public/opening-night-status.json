@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T14:11:26.765Z",
+  "generatedAt": "2026-11-29T15:18:13.189Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -13,27 +13,27 @@
       "slug": "adriana-mater-english-national-opera-west-end",
       "thumbnail": "/images/shows/adriana-mater-english-national-opera-west-end-2026/thumbnail.webp",
       "siteScore": null,
-      "liveScore": null,
+      "liveScore": 71,
       "scoreDrift": null,
       "belowThreshold": true,
-      "reviewsNeeded": 7,
+      "reviewsNeeded": 3,
       "siteFileExists": true,
-      "total": 0,
+      "total": 2,
       "t1": 0,
-      "t2": 0,
-      "t3": 0,
-      "positive": 0,
+      "t2": 1,
+      "t3": 1,
+      "positive": 2,
       "mixed": 0,
       "negative": 0,
       "readiness": {
         "ready": false,
         "reasons": [
-          "0/8 total",
+          "2/8 total",
           "T1:0/3",
-          "T2:0/2",
-          "hi-conf:0/6"
+          "T2:1/2",
+          "hi-conf:2/6"
         ],
-        "highConfidence": 0,
+        "highConfidence": 2,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -141,16 +141,26 @@
           "isDualMarket": false
         },
         {
-          "name": "London Theatre",
-          "isDualMarket": false
-        },
-        {
           "name": "LondonTheatre1",
           "isDualMarket": false
         },
         {
           "name": "London Box Office",
           "isDualMarket": false
+        }
+      ],
+      "timeline": [
+        {
+          "t": "2026-11-29T15:18:13.189Z",
+          "rc": 2,
+          "s": 71,
+          "t1": 0,
+          "t2": 1,
+          "t3": 1,
+          "p": 2,
+          "m": 0,
+          "n": 0,
+          "bc": "waiting"
         }
       ]
     },
@@ -164,17 +174,17 @@
       "status": "open",
       "slug": "fly-you-fools-off-west-end",
       "thumbnail": "/images/shows/fly-you-fools-off-west-end-2026/thumbnail.jpg",
-      "siteScore": 81.03,
+      "siteScore": 81.23,
       "liveScore": 81,
-      "scoreDrift": -0.030000000000001137,
+      "scoreDrift": -0.23000000000000398,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 12,
+      "total": 14,
       "t1": 0,
-      "t2": 2,
-      "t3": 10,
-      "positive": 11,
+      "t2": 3,
+      "t3": 11,
+      "positive": 13,
       "mixed": 0,
       "negative": 1,
       "readiness": {
@@ -182,7 +192,7 @@
         "reasons": [
           "T1:0/3"
         ],
-        "highConfidence": 11,
+        "highConfidence": 13,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -255,10 +265,6 @@
         },
         {
           "name": "Variety",
-          "isDualMarket": true
-        },
-        {
-          "name": "BroadwayWorld",
           "isDualMarket": true
         },
         {
@@ -423,6 +429,18 @@
           "t2": 2,
           "t3": 10,
           "p": 11,
+          "m": 0,
+          "n": 1,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-11-29T15:18:13.189Z",
+          "rc": 14,
+          "s": 81.23,
+          "t1": 0,
+          "t2": 3,
+          "t3": 11,
+          "p": 13,
           "m": 0,
           "n": 1,
           "bc": "waiting"
