@@ -804705,41 +804705,52 @@
     "logKeepsSince": "2026-11-28T00:00:00.000Z"
   },
   {
-    "startedAt": "2026-11-29T22:52:25.061Z",
-    "completedAt": "2026-11-29T22:52:31.279Z",
-    "totalReviews": 4,
-    "processed": 1,
-    "skipped": 3,
-    "errors": 0,
+    "startedAt": "2026-11-29T22:50:10.407Z",
+    "completedAt": "2026-11-29T22:53:12.076Z",
+    "totalReviews": 86138,
+    "processed": 74,
+    "skipped": 86058,
+    "errors": 2,
     "tokensUsed": {
-      "input": 6465,
-      "output": 341,
-      "cacheRead": 3807,
-      "cacheWrite": 0,
-      "total": 15842
+      "input": 424108,
+      "output": 25332,
+      "cacheRead": 260422,
+      "cacheWrite": 33907,
+      "total": 1106789
     },
-    "costUsd": 0.0119354,
-    "runId": "46319898871",
+    "costUsd": 0.44831872500000003,
+    "runId": "46319567901",
     "source": "index",
-    "errorDetails": [],
+    "errorDetails": [
+      {
+        "showId": "messy-white-gays-off-broadway-2025",
+        "outletId": "new-york-notebook",
+        "error": "input_validation_failed:body_too_short"
+      },
+      {
+        "showId": "yellow-face-2024",
+        "outletId": "aaartsalliance",
+        "error": "Review text too short or missing"
+      }
+    ],
     "logKeepsSince": "2026-11-28T00:00:00.000Z"
   },
   {
-    "startedAt": "2026-11-29T22:57:27.279Z",
-    "completedAt": "2026-11-29T22:57:27.280Z",
-    "totalReviews": 0,
-    "processed": 0,
+    "startedAt": "2026-11-29T22:53:32.128Z",
+    "completedAt": "2026-11-29T22:56:04.779Z",
+    "totalReviews": 5,
+    "processed": 5,
     "skipped": 0,
     "errors": 0,
     "tokensUsed": {
-      "input": 0,
-      "output": 0,
+      "input": 14164,
+      "output": 1119,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 0
+      "total": 15283
     },
-    "costUsd": 0,
-    "runId": "46319898871",
+    "costUsd": 0.012918250000000001,
+    "runId": "46319567901",
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-11-28T00:00:00.000Z"
