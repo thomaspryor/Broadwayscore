@@ -40,6 +40,11 @@ const HANDLERS = {
     mustContain: ["RECHECK_AUTOCLOSE: 'true'"],
     does: 're-runs the check of RECHECK-AFTER stamped cards once the date passes and closes the passing ones',
   },
+  'dead-end-card-handler': {
+    script: 'scripts/handle-dead-end-cards.js', workflow: '.github/workflows/data-health-check.yml',
+    invocation: 'node scripts/handle-dead-end-cards.js --apply', mode: 'apply',
+    does: 'BRO-8498: parks (with a reason) or re-scopes once the paused-repeatedly cards the worker picker skips, comments a derived VERIFY on closed cards with no runnable check, files one close-out batch for the rest (capped per run)',
+  },
   'sweep-resolved-alert-cards': {
     script: 'scripts/sweep-resolved-alert-cards.js', workflow: '.github/workflows/data-health-check.yml',
     invocation: 'node scripts/sweep-resolved-alert-cards.js --apply', mode: 'apply',
@@ -90,7 +95,6 @@ const KNOWN_GAPS = [
   'parked-no-reason', // Backlog with no PARKED line; only the monthly report-only age sweep sees it
   'parked-prose-wait', // only the monthly report-only sweep stamps these
   'parked-other', // BRO-7139 Step 3 llm-triage
-  'paused', // Paused with no RECHECK-AFTER stamp: the recheck refuses unstamped cards
   'app-repo', // iPhone-app cards: cloud workers cannot open that repo
   'other', // BRO-7139 Step 3 llm-triage
 ];

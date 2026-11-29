@@ -47,7 +47,7 @@ const CATEGORIES = [
   { key: 'parked-no-reason', label: 'Parked with no reason written', handlers: ['board-hygiene-sweep'] },
   { key: 'parked-prose-wait', label: 'Waits on a time written in words, so never restarts', handlers: ['board-hygiene-sweep'] },
   { key: 'parked-other', label: 'Parked for another reason', handlers: ['llm-triage'] },
-  { key: 'paused', label: 'Paused', handlers: [] },
+  { key: 'paused', label: 'Paused', handlers: ['dead-end-card-handler'] },
   { key: 'ready', label: 'Ready, a worker will pick it up', handlers: ['wake-board-worker', 'close-stuck-verified-cards'] },
   { key: 'cooling-off', label: 'Cooling off after recent activity', handlers: ['wake-board-worker'] },
   // BRO-7880: a "check this again later" card (NOT-BEFORE line); a worker takes it once the time passes.
