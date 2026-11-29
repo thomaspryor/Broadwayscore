@@ -1,22 +1,28 @@
 {
-  "generatedAt": "2026-11-29T15:13:12.383Z",
+  "generatedAt": "2026-11-29T20:58:24.205Z",
   "shadow": true,
-  "checkoutSha": "c38d2477b557a0a04bc47025e7841de843f0da28",
-  "totalCandidates": 502,
-  "eligibleCandidates": 190,
+  "checkoutSha": "7bde6cf0ea00d999f387aa6c71431026b95c4899",
+  "totalCandidates": 505,
+  "eligibleCandidates": 183,
   "checked": 30,
   "truncated": true,
   "fetchError": null,
   "counts": {
-    "pass": 13,
-    "fail": 15,
-    "unverifiable": 2
+    "pass": 14,
+    "fail": 12,
+    "unverifiable": 4
   },
   "alreadyDone": [
     {
-      "id": "BRO-8493",
-      "name": "Tighten regional venue-grace and season-page month corroboration",
-      "verifyCmd": "node --test scripts/lib/city-season.test.mjs",
+      "id": "BRO-8508",
+      "name": "Wrong-production flag ping-pongs between cross-show collision audit and rebuild UK-URL auto-clear (13 files, e.g. Groundhog Day 2016 Express)",
+      "verifyCmd": "node --test scripts/lib/review-guards.test.mjs",
+      "detail": null
+    },
+    {
+      "id": "BRO-8505",
+      "name": "Excerpt-based LLM score vetoes CV not-a-review verdict on the fetched body (news briefs stay live)",
+      "verifyCmd": "node --test scripts/lib/review-guards.test.mjs",
       "detail": null
     },
     {
@@ -26,15 +32,15 @@
       "detail": null
     },
     {
-      "id": "BRO-8474",
-      "name": "P1: Opening night miss: Fly You Fools (2026-11-28)",
-      "verifyCmd": "node scripts/slow-market-grade.js --opened-from=2026-11-28 --opened-to=2026-11-28 --check-gaps",
-      "detail": null
-    },
-    {
       "id": "BRO-8466",
       "name": "commercial-pending-indecent-2017 — recoupment claim needs review",
       "verifyCmd": "node scripts/check-review-item-resolved.js --claim=indecent-2017",
+      "detail": null
+    },
+    {
+      "id": "BRO-8465",
+      "name": "commercial-pending-moulin-rouge — recoupment claim needs review",
+      "verifyCmd": "node scripts/check-review-item-resolved.js --claim=moulin-rouge-2019",
       "detail": null
     },
     {
@@ -94,6 +100,18 @@
   ],
   "failing": [
     {
+      "id": "BRO-8519",
+      "name": "Recheck 2026-11-29: 1 done claim no longer hold on main",
+      "verifyCmd": "node scripts/check-health-row-absent.js --row-b64 RGF0YSBxdWFsaXR5OiBjcm9zcy1vdXRsZXQgYXR0cmlidXRpb24gZHJpZnQ",
+      "detail": "[check-health-row-absent] FAIL: \"Data quality: cross-outlet attribution drift\" still listed in the 2026-11-29T20:46:24.190Z health snapshot"
+    },
+    {
+      "id": "BRO-8511",
+      "name": "Root cause: \"Untracked scrapingbee spend: ledger explains only %, % of billed\" keeps coming back (3 cards in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class ledger-explains-only-billed --quiet",
+      "detail": "FAIL: last case 1d ago, needs 21\n"
+    },
+    {
       "id": "BRO-8494",
       "name": "Recheck 2026-11-29: 1 done claim no longer hold on main",
       "verifyCmd": "node scripts/lib/verify-data-backfill.js --show=broadwayworld --reviews=3",
@@ -152,39 +170,21 @@
       "name": "Australia: add the major productions now playing (Sydney, Melbourne, Brisbane)",
       "verifyCmd": "node scripts/lib/verify-data-backfill.js --show=mrs-doubtfire-regional-2026,beetlejuice-regional-2026,the-lion-king-regional-2026 --reviews=5",
       "detail": "FAIL mrs-doubtfire-regional-2026: scored reviews 0 < 5\nFAIL beetlejuice-regional-2026: scored reviews 0 < 5\nFAIL the-lion-king-regional-2026: scored reviews 4 < 5\n"
-    },
-    {
-      "id": "BRO-8383",
-      "name": "Root cause: \"Sentry regression: UgcError: UGC insert reviews failed\" keeps coming back (3 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class ugcerror-ugc-insert-reviews-failed --quiet",
-      "detail": "FAIL: last case 7d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8381",
-      "name": "Root cause: \"much-ado-about-nothing-: review need a decision\" keeps coming back (3 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class review-need-decision --quiet",
-      "detail": "FAIL: last case 3d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8350",
-      "name": "Root cause: \"Quality: star-vs-score mismatch\" keeps coming back (4 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class star-score-mismatch --quiet",
-      "detail": "FAIL: last case 4d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8349",
-      "name": "Root cause: first pass keeps getting no full text from theatreandtonic (all markets, 3 shows in 60 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class text-missed-at-first-pass-theatreandtonic --quiet",
-      "detail": "FAIL: last case 3d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8348",
-      "name": "Root cause: first pass keeps missing timeout-london reviews (all markets, 3 shows in 60 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-timeout-london --quiet",
-      "detail": "FAIL: last case 7d ago, needs 21\n"
     }
   ],
   "unverifiable": [
+    {
+      "id": "BRO-8502",
+      "name": "gather-reviews.js exits 0 when every --shows id is unknown",
+      "verifyCmd": "node --test scripts/lib/gather-reviews-exit.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/gather-reviews-exit.test.mjs"
+    },
+    {
+      "id": "BRO-8497",
+      "name": "Codex out-of-time hand-backs discard the work: carry the patch so the next attempt resumes",
+      "verifyCmd": "node --test scripts/verify-handback-carry.test.mjs",
+      "detail": "ran no passing tests (all skipped or none ran)"
+    },
     {
       "id": "BRO-8463",
       "name": "UX audit: Dead control: \"Skip to main content\" (a) on lists_tab produced no visible change in the mobile viewport after",
