@@ -18,7 +18,7 @@ async function fetchHandBacks(sinceIso = LANDED_AT, key = process.env.LINEAR_API
   if (!key) throw new Error('LINEAR_API_KEY not set');
   const out = []; let after = null;
   for (let i = 0; i < 20; i++) {
-    const res = await fetch('https://api.linear.app/graphql', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: key }, body: JSON.stringify({
+    const res = await fetch('https://api.linear.app/graphql', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: key }, signal: AbortSignal.timeout(30000), body: JSON.stringify({
       query: 'query($after:String,$since:DateTimeOrDuration){comments(first:100,after:$after,filter:{createdAt:{gte:$since},body:{contains:"Codex runner: out of time"}}){nodes{createdAt body issue{identifier}}pageInfo{hasNextPage endCursor}}}', variables: { after, since: sinceIso } }) });
     const j = await res.json();
     if (j.errors) throw new Error(JSON.stringify(j.errors).slice(0, 300));
