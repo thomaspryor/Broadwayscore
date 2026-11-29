@@ -84,11 +84,18 @@ function expectedFireTimes(exprs, fromMs, toMs) {
  * @returns {{workflow:string, expected:number, actual:number, ratio:number|null,
  *            cancelled:number, shortfall:boolean, cancelAlert:boolean, status:string}}
  */
+// BRO-8492: opening-night-orchestrator/poller are cancelled ON PURPOSE (Express takeover, press-night priority,
+// go-live-now, an owner kill) and re-dispatched (BRO-4461), so 30-40% cancelled is routine there. The same
+// 25% share that flags a workflow killed by a timeout or concurrency group filed this card four times in
+// 30 days. For these only a near-total cancel share (a real break) alerts; hangs have their own timeout alert.
+const DELIBERATELY_PREEMPTED = new Set(['opening-night-orchestrator.yml', 'opening-night-poller.yml']);
+const PREEMPTED_CANCEL_RATIO = 0.75;
+
 function fireRateVerdict(a) {
   const minExpected = a.minExpected ?? 4;
   const minRatio = a.minRatio ?? 0.5;
   const minCancelled = a.minCancelled ?? 3;
-  const cancelRatio = a.cancelRatio ?? 0.25;
+  const cancelRatio = a.cancelRatio ?? (DELIBERATELY_PREEMPTED.has(a.workflow) ? PREEMPTED_CANCEL_RATIO : 0.25);
   const expected = a.expected | 0;
   const actual = a.actual | 0;
   const cancelled = a.cancelled | 0;
@@ -102,4 +109,4 @@ function fireRateVerdict(a) {
   return { workflow: a.workflow, expected, actual, ratio, cancelled, shortfall, cancelAlert, status };
 }
 
-module.exports = { parseCron, expectedFireTimes, fireRateVerdict };
+module.exports = { parseCron, expectedFireTimes, fireRateVerdict, DELIBERATELY_PREEMPTED };
