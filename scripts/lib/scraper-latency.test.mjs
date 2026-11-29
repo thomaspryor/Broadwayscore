@@ -75,3 +75,10 @@ test('nearest rank latency percentiles ignore missing and invalid values', () =>
     { provider: 'scrapingdog', fn: 'render', count: 10, p50: 50, p90: 90 },
   ]);
 });
+
+test('latencyByProvider skips malformed rows instead of throwing', () => {
+  const d = '2026-11-29';
+  const rows = [null, { ts: 5, provider: 'a', fn: 'x', elapsed_ms: 3 }, { ts: `${d}T1`, provider: {}, fn: 'x', elapsed_ms: 3 },
+    { ts: `${d}T1`, provider: 'a', fn: 'x', elapsed_ms: 3 }, { ts: `${d}T2`, provider: 'a', fn: 'x', elapsed_ms: 9 }, { ts: `${d}T2`, provider: 'a', fn: 'x' }];
+  assert.deepEqual(latencyByProvider(rows, d), [{ provider: 'a', fn: 'x', count: 2, p50: 3, p90: 9 }]);
+});
