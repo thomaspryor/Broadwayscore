@@ -98,6 +98,13 @@ const USAGE = `Usage:
 // Shared parser (BRO-2628). No boolean coercion here on purpose: this CLI's
 // --force is a >=10-char bypass REASON string (length-gated in cmdReport),
 // never an on/off switch, and every other flag takes a value.
+// Flags each command reads (BRO-8506), checked in main() before any call.
+const LINEAR_SESSION_FLAGS = {
+  claim: ['issue', 'title', 'description', 'priority', 'project', 'new-anyway', 'worker-model', 'force'],
+  report: ['issue', 'status', 'summary', 'key-files', 'verification', 'force', 'since'],
+  ping: [],
+};
+
 function parseArgs(argv) {
   return parseCliArgs(argv, {});
 }
@@ -542,6 +549,9 @@ async function main(argv = process.argv.slice(2)) {
     console.log(USAGE);
     return;
   }
+  // BRO-8506: refuse a flag the command does not read instead of dropping it silently.
+  const allowed = LINEAR_SESSION_FLAGS[cmd];
+  if (allowed) require('./lib/cli-flag-check').rejectUnknownFlags(`linear-session ${cmd}`, args, allowed);
   if (cmd === 'claim') return cmdClaim(args);
   if (cmd === 'report') return cmdReport(args);
   if (cmd === 'ping') return cmdPing();
@@ -555,4 +565,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { parseArgs, resolveProjectId, splitKeyFiles, cmdClaim, cmdReport, cmdPing, main, USAGE };
+module.exports = { LINEAR_SESSION_FLAGS, parseArgs, resolveProjectId, splitKeyFiles, cmdClaim, cmdReport, cmdPing, main, USAGE };
