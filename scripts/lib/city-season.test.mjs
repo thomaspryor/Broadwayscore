@@ -86,5 +86,5 @@ test('city-season-sync.js routes every candidate through planArt and has no art-
   const fs = await import('node:fs');
   const src = fs.readFileSync(new URL('../city-season-sync.js', import.meta.url), 'utf8');
   assert.match(src, /S\.planArt\(cands\)/);
-  assert.doesNotMatch(src, /if \(!art\)\s*(\{[^}]*)?continue|!c\.art\)\s*(\{[^}]*)?continue/);
+  assert.doesNotMatch(src, /!\s*(c\.)?art\b[^;]{0,200}\bcontinue\b/, 'no art-based drop of a production');
 });
