@@ -63,7 +63,8 @@ test('writer retires the sibling-run slot and files the real review clean', () =
 
 test('BRO-8504: predicate stays off for transfers (priorRuns), manual entries, unnamed critic and numeric ids', () => {
   assert.equal(priorRunSlotSupersededBy(slot(), inc, SHOW), true, 'base case supersedes');
-  assert.equal(priorRunSlotSupersededBy(slot(), inc, { ...SHOW, priorRuns: [{ openingDate: '2025-11-01', closingDate: '2025-12-01' }] }), false, 'transfer: earlier run counts');
+  assert.equal(priorRunSlotSupersededBy(slot(), inc, { ...SHOW, priorRuns: [{ openingDate: '2025-11-01', closingDate: '2025-12-01' }] }), false, 'transfer: the declared earlier run covers the old url date');
+  assert.equal(priorRunSlotSupersededBy(slot(), inc, { ...SHOW, priorRuns: [{ openingDate: '2026-02-01', closingDate: null }] }), true, 'a declared run that does not cover the old date (garry-starr Garrick) must not protect it');
   assert.equal(priorRunSlotSupersededBy(slot({ source: 'manual-entry' }), inc, SHOW), false, 'manual entry');
   assert.equal(priorRunSlotSupersededBy(slot(), { ...inc, criticNamed: false, url: 'https://www.broadwayworld.com/westend/article/Review-THE-OTHER-ONE-20261026' }, SHOW), false, 'unnamed critic and url does not name the show');
   assert.equal(priorRunSlotSupersededBy(slot({ url: 'https://www.broadwayworld.com/westend/article/123420251104999' }), inc, SHOW), false, 'numeric id is not a date');

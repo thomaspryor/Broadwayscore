@@ -486,14 +486,17 @@ function priorRunSlotSupersededBy(existing, incoming, show) {
   if (existing._locked === true || existing.urlManualOverride === true || existing.urlVerified === true) return false;
   if (existing.humanReviewScore != null || existing.manualContentTier) return false;
   if (existing.source === 'manual-entry' || (Array.isArray(existing.protectedFields) && existing.protectedFields.length)) return false;
-  // A transfer or revival declares earlier runs whose reviews COUNT for this show.
-  if (Array.isArray(show.priorRuns) && show.priorRuns.length) return false;
   if (!existing.url || !incoming.url || !/^https?:\/\//i.test(incoming.url)) return false;
   if (_sameUrl(existing.url, incoming.url) || _articleKey(existing.url) === _articleKey(incoming.url)) return false;
   if (_classify(incoming.url).ok !== true || isAggregatorPageUrl(incoming.url) || isAggregatorPageUrl(existing.url)) return false;
   const startMs = Math.min(...[show.previewsStartDate, show.openingDate].map((d) => Date.parse(d)).filter(Number.isFinite));
   const exMs = embeddedUrlDateMs(existing.url);
   if (!Number.isFinite(startMs) || !Number.isFinite(exMs) || exMs >= startMs - 60 * DAY_MS) return false;
+  // A transfer or revival declares earlier runs whose reviews COUNT for this show: a slot
+  // dated inside one of them is genuine. (Other priorRuns, e.g. a later Garrick run on a
+  // show whose Arts Theatre run is not declared, do not protect it.)
+  if (Array.isArray(show.priorRuns) && show.priorRuns.length
+      && require('./wrong-production-autoclear').isWithinPriorRun(new Date(exMs).toISOString().slice(0, 10), show.priorRuns)) return false;
   // The incoming review must itself be this run's: right show, a named critic (or a url that
   // names the show), and dated in the window by its own url or stated date.
   const { otherProductionSignal, URL_SIGNALS } = require('./other-production-signal');
