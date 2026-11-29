@@ -24,7 +24,7 @@ const { holdReason } = require('./owner-decision-quiet-period.js');
 const { isAutomationParked, OWNER_HOLD_PARK_RE, visualAskOpen, commentClearsOwnerGate } = require('./headless-dispatchability.js');
 const { parseRecheckAfterFromCard } = require('./recheck-stamp.js');
 const { recheckVerdict } = require('./check-env-cause.js');
-const { skipReason, historySkipReason } = require('./cloud-worker-pick.js');
+const { skipReason, historySkipReason, pausedHistorySkipReason } = require('./cloud-worker-pick.js');
 const { codexBouncedRecently, codexBounceCapped } = require('./codex-runner.js');
 const { proseDateWait } = require('./prose-date-wait.js');
 const { pastDateHold } = require('./recheck-past-date.js');
@@ -139,7 +139,6 @@ function waitsOnOwner(issue, bodies, { secret, nowMs }) {
 
 /** BRO-8499: a started (In Review/In Progress) card whose newest RECHECK-AFTER stamp is still in the future. */
 function startedWaitsOnRecheck(comments, nowMs) {
-  const { pausedHistorySkipReason } = require('./cloud-worker-pick.js');
   return pausedHistorySkipReason(comments, nowMs) === 'recheck-pending';
 }
 
@@ -160,8 +159,10 @@ function cardTraits(issue, { nowMs, secret = null, lastRecheckStatus = null } = 
     // Newest touch = card edit or newest comment. A full comment page may hide a newer one: count it active.
     const touched = Math.max(Date.parse(issue.updatedAt) || 0, ...comments.map((c) => Date.parse(c.createdAt) || 0));
     const idle = touched > 0 && comments.length < COMMENT_FETCH_CAP && nowMs - touched >= STARTED_IDLE_MS;
-    // BRO-8499: an In Review fix whose newest RECHECK-AFTER stamp is still ahead waits on its date (the
-    // nightly recheck owns it), same rule as the picker's pausedHistorySkipReason 'recheck-pending'.
+    // BRO-8499: an idle In Review fix whose newest RECHECK-AFTER comment stamp is still ahead waits on its
+    // date (same rule as the picker's pausedHistorySkipReason 'recheck-pending'). The nightly recheck does not
+    // read started cards, so this is a count fix only: once the date passes it reverts to started-idle and
+    // the reclaim/closer handlers act on it as before.
     if (idle && startedWaitsOnRecheck(comments, nowMs)) traits.add('dated-future');
     else traits.add(idle ? 'started-idle' : 'being-worked');
   }

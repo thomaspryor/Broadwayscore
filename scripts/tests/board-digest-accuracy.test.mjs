@@ -26,7 +26,8 @@ test('idle In Review card with a PAST stamp or no stamp is still started-idle', 
   assert.equal(catOf(inReview([outcome('## Outcome\nshipped')])), 'started-idle');
 });
 test('a later human comment re-opens a future-stamped card to started-idle', () => {
-  const c = [outcome(`RECHECK-AFTER ${day(3)}`), outcome('looks wrong, please look again', '2026-11-21T00:00:00Z')];
+  const c = [outcome(`## Outcome\nRECHECK-AFTER ${day(3)}`), outcome('looks wrong, please look again', '2026-11-21T00:00:00Z')];
+  assert.equal(catOf(inReview([c[0]])), 'dated-future'); // same stamp alone holds it, so the human comment is what re-opens it
   assert.equal(catOf(inReview(c)), 'started-idle');
 });
 
