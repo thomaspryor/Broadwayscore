@@ -1,0 +1,28 @@
+{
+  "issueNumber": "bro-8482",
+  "planId": "9ec3ccfc-3890-4cbe-9ba5-894dafa62372",
+  "status": "pending",
+  "createdAt": "2026-11-29T10:57:37.475Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Correct The Beautiful Future Is Coming opening date to its earliest review",
+    "steps": [
+      "shows.json: the-beautiful-future-is-coming-bristol-old-vic-regional-2025.openingDate"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-beautiful-future-is-coming-bristol-old-vic-regional-2025",
+        "field": "openingDate",
+        "oldValue": "2025-05-25",
+        "newValue": "2025-05-22",
+        "description": "shows.json: the-beautiful-future-is-coming-bristol-old-vic-regional-2025.openingDate"
+      }
+    ]
+  }
+}
