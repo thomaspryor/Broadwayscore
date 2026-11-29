@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T12:36:48.064Z",
+  "generatedAt": "2026-11-29T13:51:25.541Z",
   "windowDays": 45,
   "showsScanned": 299,
   "gaps": [
@@ -18,9 +18,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 485.57728944444443,
+      "fileAgeHours": 486.82096972222223,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 463.0288233333333,
+      "nonTerminalAgeHours": 464.27256694444446,
       "needsManualRecovery": true
     },
     {
@@ -38,9 +38,9 @@
       "forumLinkRecoveryCount": 10,
       "fix": "node scripts/recover-talkinbroadway-forum-links.js --show=rope-off-broadway-2026   # follows the thread's Link to the real review page",
       "firstSeen": "2026-11-10T13:48:14.823Z",
-      "fileAgeHours": 454.8091366666667,
+      "fileAgeHours": 456.05284944444446,
       "gapSeenAt": "2026-11-10T14:56:56.302Z",
-      "nonTerminalAgeHours": 453.66437833333333,
+      "nonTerminalAgeHours": 454.9081219444444,
       "needsManualRecovery": true
     },
     {
@@ -58,9 +58,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=cinderella-lyric-hammersmith-off-west-end-2026 --url=https://www.theguardian.com/northern-ballet-cinderella-review-norwich-theatre --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-28T23:11:09.005Z",
-      "fileAgeHours": 13.42742638888889,
+      "fileAgeHours": 14.671141111111112,
       "gapSeenAt": "2026-11-29T00:41:29.852Z",
-      "nonTerminalAgeHours": 11.921725555555556,
+      "nonTerminalAgeHours": 13.165469166666666,
       "needsManualRecovery": false
     }
   ],
