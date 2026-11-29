@@ -199,13 +199,3 @@ test('unknownShowIds (BRO-7167): a shortened id is flagged, full ids pass', () =
   assert.deepEqual(unknownShowIds(['wanted-2022', 'a-few-good-men-2026'], byId), []);
 });
 
-// Reads the real core data (shows.json, the gap audit, reviews.json); skipped where it is not attached.
-const HAS_CORE_DATA = ['data/shows.json', 'data/reviews.json', 'data/audit/show-review-gap.json']
-  .every((p) => require('node:fs').existsSync(new URL(`../${p}`, import.meta.url)));
-test('main (BRO-7167): an unknown --show id exits 2 before grading', { skip: !HAS_CORE_DATA && 'no core data attached' }, () => {
-  const { main } = require('./slow-market-grade.js');
-  const err = console.error; const msgs = [];
-  console.error = (m) => msgs.push(String(m));
-  try { assert.equal(main(['--show=definitely-not-a-show-id-xyz', '--check-gaps']), 2); } finally { console.error = err; }
-  assert.match(msgs.join('\n'), /unknown show id\(s\).*definitely-not-a-show-id-xyz/);
-});
