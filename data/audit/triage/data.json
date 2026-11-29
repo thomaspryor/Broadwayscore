@@ -1,7 +1,7 @@
 {
   "system": "data",
   "status": "warn",
-  "lastChecked": "2026-11-29T10:26:23.527Z",
+  "lastChecked": "2026-11-29T14:59:42.139Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -13,8 +13,8 @@
     },
     {
       "name": "Data: UK regional opening dates",
-      "status": "warn",
-      "message": "1 UK regional show(s) have a review dated before the review-seeded opening date (e.g. the-beautiful-future-is-coming-bristol-old-vic-regional-2025)."
+      "status": "pass",
+      "message": "No UK regional opening date sits after its earliest review"
     },
     {
       "name": "Data: OB shows no closing signal can detect",
@@ -84,32 +84,32 @@
     {
       "name": "Data: undispatchable Linear backlog cards",
       "status": "warn",
-      "message": "7 of 500 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-8439 SEO: put the city in regional/AU show titles (duplicate titles) + Australian page polish"
+      "message": "9 of 499 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-8444 Fix scheduled run: commercial-broadway-journal-sweep.yml red (HTTP 400 from broadwayjournal.com archive API)"
     },
     {
       "name": "Data: Linear card-verifiability report stale",
       "status": "pass",
-      "message": "data/audit/card-verifiability-linear.json generated 2026-11-28"
+      "message": "data/audit/card-verifiability-linear.json generated 2026-11-29"
     },
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "85 review(s) with no usable text, 45 rejected although verified as a review, 23 never scored, 15 with a blocked URL (0 published on the site), across 794 current shows"
+      "message": "86 review(s) with no usable text, 50 rejected although verified as a review, 31 never scored, 18 with a blocked URL (0 published on the site), across 809 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "pass",
-      "message": "No published review score contradicts the critic's rating (52036 checked)"
+      "message": "No published review score contradicts the critic's rating (52110 checked)"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "7 early publish date(s) awaiting recheck (limit 40); 240 already attempted and not yet confirmed"
+      "message": "9 early publish date(s) awaiting recheck (limit 40); 245 already attempted and not yet confirmed"
     },
     {
       "name": "Data: approved-fix drift",
-      "status": "warn",
-      "message": "1 unexplained approved-fix drift(s) across 4368 files with approvals"
+      "status": "pass",
+      "message": "0 unexplained approved-fix drift(s) across 4368 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
