@@ -27,7 +27,10 @@ import { childStates } from './stranded-child-stop.mjs';
 import { isMainModule } from './is-main-module.mjs';
 
 const require = createRequire(import.meta.url);
-const { claimHolderDecision } = require('./claim-holder-guard.js');
+// Lazy: claim-holder-guard.js pulls the reclaim/land libs, which a Stop with no DECISION NEEDED never needs (hook-replay scope cap).
+function claimHolderDecision(args) {
+  return require('./claim-holder-guard.js').claimHolderDecision(args);
+}
 const { answerState, isQuestion, decisionCards } = require('./decision-restate.js');
 const { claimSessionRef, sessionMarkerRefs } = require('./linear-session-reporting.js');
 

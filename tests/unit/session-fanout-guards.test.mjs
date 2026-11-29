@@ -5,14 +5,17 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { after } from 'node:test';
+import { spawnSyncStdinFile } from '../helpers/spawn-stdin-file.mjs';
 import { randomUUID } from 'node:crypto';
 import {
   run, targetCard, transcriptView, createSessionDecision, afterReportDecision, ownerAskDecision, relayedAskCards, latestReport,
 } from '../../scripts/lib/session-fanout-guards.mjs';
 
 const ROOT = path.resolve(new URL('.', import.meta.url).pathname, '..', '..');
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'sfg-'));
+const TMPS = [];
+const tmp = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'sfg-')); TMPS.push(d); return d; };
+after(() => { for (const d of TMPS) fs.rmSync(d, { recursive: true, force: true }); });
 const NOW = Date.now();
 const ago = (min) => new Date(NOW - min * 60e3).toISOString();
 
@@ -152,7 +155,7 @@ test('item 5: an open ask on the card made by another session refuses a new ask;
 // ---------------- the real hook scripts
 function hook(script, input, env) {
   const home = tmp(); // no ~/.claude/hooks: the project copies run (cloud)
-  const r = spawnSync('bash', [path.join(ROOT, '.claude', 'hooks', script)], { input: JSON.stringify(input), encoding: 'utf8', timeout: 60000,
+  const r = spawnSyncStdinFile('bash', [path.join(ROOT, '.claude', 'hooks', script)], { input: JSON.stringify(input), encoding: 'utf8', timeout: 60000,
     env: { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^CLAUDE_CODE_REMOTE/.test(k))), HOME: home, CLAUDE_PROJECT_DIR: ROOT, VE_REPO_ROOT: ROOT, SKEPTIC_REVIEW_STOP_DISABLE: '1', SHIP_CHECK_COVERAGE_DISABLE: '1', OPUS_LAUNCH_CHECK_DISABLE: '1', PLAN_ONLY_CREATE_SESSION_DISABLE: '1', ...env } });
   return { status: r.status, stdout: r.stdout || '', stderr: r.stderr || '' };
 }
