@@ -445,11 +445,17 @@ function isAnticipatoryPreviewPost(publishDate, openingDate, outletId, opts = {}
   }
 
   const isPreviewHeavy = !!(outletId && PREVIEW_HEAVY_OUTLETS.has(String(outletId).toLowerCase()));
-  const isOffBroadway = opts.category === 'off-broadway' || opts.category === 'off-west-end';
+  // BRO-8471: regional shares the 14-day grace. Regional houses run no press-embargo
+  // cadence, and most regional opening dates are review-seeded (first-review-date,
+  // tic-first-review, guardian-review, bww-first-review), so they sit after the real
+  // first night: the 2-day default flagged ~40 real US regional reviews published 3-14
+  // days "early" (Bat Boy at Umbrella Stage: run from 2026-09-25, stored opening 10-13).
+  const isOffBroadway = opts.category === 'off-broadway' || opts.category === 'off-west-end'
+    || opts.category === 'regional';
   // Selection precedence (most specific wins):
   //   1. Explicit opts.graceDays override (used by tests + callers that know)
   //   2. Preview-heavy outlet → 0-day grace (always tight, regardless of category)
-  //   3. Off-Broadway / Off-West-End → 14-day grace (no embargo cadence)
+  //   3. Off-Broadway / Off-West-End / regional → 14-day grace (no embargo cadence)
   //   4. Broadway / West-End default → 2-day grace (embargo lift)
   let graceDays;
   if (opts.graceDays != null) {
