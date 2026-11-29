@@ -1102,7 +1102,7 @@ function decideInclusion(review, show, guards, filePath) {
             previewsStartDate: show?.previewsStartDate,
             url: review.url, // BRO-8471
             text: review.fullText || review.wrongFullText,
-            venue: (show?.raw || show)?.venue,
+            showVenue: (show?.raw || show)?.venue,
             humanReviewedEarlyPublish: review.humanReviewedEarlyPublish === true,
           }
         ).rejected;

@@ -426,10 +426,10 @@ const PREVIEW_START_MAX_LEAD_DAYS = 60;
  * @param {number} [opts.graceDays] - Override default 2-day grace (non-preview outlets)
  * @param {number} [opts.gracePreviewHeavyOutlet] - Override 0-day grace for preview-heavy outlets
  * @param {string} [opts.url] - The page url. A regional page whose url says review, and whose
- *   opts.text names a distinctive word of opts.venue, gets the 14-day grace (BRO-8471); without
+ *   opts.text names a distinctive word of opts.showVenue, gets the 14-day grace (BRO-8471); without
  *   them regional keeps the 2-day default.
  * @param {string} [opts.text] - The review body (fullText, or the parked wrongFullText).
- * @param {string|object} [opts.venue] - The show's venue.
+ * @param {string|object} [opts.showVenue] - The show's venue (read-only gate input).
  * @param {string} [opts.previewsStartDate] - Show's first preview (YYYY-MM-DD). Reviews dated on/after it
  *   are not anticipatory for non-preview-heavy outlets (BRO-8324). Ignored when more than
  *   PREVIEW_START_MAX_LEAD_DAYS before openingDate.
@@ -477,8 +477,13 @@ function wordsOf(segment) {
  * @param {{nameOnly?: boolean}} [o]
  * @returns {string[]}
  */
+// Venue name as a plain string (a read for matching, never a write).
+function venueString(x) {
+  if (typeof x === 'string') return x;
+  return x && typeof x.name === 'string' ? x.name : '';
+}
 function venueTokens(venue, o = {}) {
-  const v = typeof venue === 'string' ? venue : (venue && typeof venue.name === 'string' ? venue.name : '');
+  const v = venueString(venue);
   const segs = v.split(/[,()/\u2013\u2014]|\s-\s/);
   return [...new Set((o.nameOnly ? segs.slice(0, 1) : segs).flatMap(wordsOf))];
 }
@@ -498,7 +503,7 @@ function textNamesVenue(text, venue) {
   if (toks.length) return toks.some((w) => new RegExp(`\\b${w}\\b`, 'i').test(t));
   // A short house name ("Theater Wit", "The Den Theatre") has no 4-letter distinctive
   // word, so the whole name must appear ("Den Theatre", leading "The" optional).
-  const v = typeof venue === 'string' ? venue : (venue && typeof venue.name === 'string' ? venue.name : '');
+  const v = venueString(venue);
   const words = foldAccents(v.split(/[,()/\u2013\u2014]|\s-\s/)[0]).replace(/^\s*the\s+/i, '')
     .split(/\s+/).map((w) => w.replace(/[^A-Za-z']/g, '')).filter(Boolean);
   if (words.length < 2) return false;
@@ -531,7 +536,7 @@ function isAnticipatoryPreviewPost(publishDate, openingDate, outletId, opts = {}
   // name the show's house (not just the town): an early review of ANOTHER production of the title
   // (nuvo's Actors Theatre of Indiana Little Shop, filed under the Biograph row) stays out.
   const isOffBroadway = opts.category === 'off-broadway' || opts.category === 'off-west-end'
-    || (opts.category === 'regional' && isReviewSlugUrl(opts.url) && textNamesVenue(opts.text, opts.venue));
+    || (opts.category === 'regional' && isReviewSlugUrl(opts.url) && textNamesVenue(opts.text, opts.showVenue));
   // Selection precedence (most specific wins):
   //   1. Explicit opts.graceDays override (used by tests + callers that know)
   //   2. Preview-heavy outlet → 0-day grace (always tight, regardless of category)
