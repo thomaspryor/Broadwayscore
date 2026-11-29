@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8471",
   "planId": "4e72f0f6-8932-47b0-b0e6-204a54f82fd0",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-11-29T03:38:59.327Z",
   "submitter": {
     "name": null,
@@ -44,5 +44,24 @@
         "description": "shows.json: bat-boy-the-musical-regional-2026.openingDateSource"
       }
     ]
-  }
+  },
+  "executedAt": "2026-11-29T04:19:33.645Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for bat-boy-the-musical-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: previewsStartDate updated for bat-boy-the-musical-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for bat-boy-the-musical-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
