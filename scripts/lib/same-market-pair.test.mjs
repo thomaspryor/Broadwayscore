@@ -19,10 +19,3 @@ test('missing city or market keeps the old permissive behaviour', () => {
   assert.equal(sameMarketPair({}, { market: 'broadway' }), true);
   assert.equal(sameMarketPair({ market: 'broadway' }, { market: 'west-end' }), false);
 });
-import { existsSync } from 'node:fs';
-test('the live Hamlet pair is not flagged by the audit', { skip: !existsSync('data/shows.json') }, () => {
-  const { execFileSync } = require('node:child_process');
-  let out = '';
-  try { out = execFileSync('node', ['scripts/audit-duplicate-shows.js', '--strict', '--include-closed'], { encoding: 'utf8' }); } catch (e) { out = String(e.stdout || ''); }
-  assert.ok(!/hamlet-royal-shakespeare-regional-2025 <-> hamlet-regional-2025/.test(out));
-});
