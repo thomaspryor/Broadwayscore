@@ -52398,7 +52398,7 @@
       "linearIdentifier": "BRO-8464"
     },
     "test-yml:red:Unit Test Shard:2fc0fd9c": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "main test.yml red: Unit Test Shard (3) / Run scripts/lib tests shard — \"per-show query carries the quoted title; targets are newest-opening first and capped\"",
       "firstSeen": "2026-11-29T01:11:43.619Z",
@@ -52409,7 +52409,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-8469",
-      "silentRefires": 9
+      "silentRefires": 9,
+      "resolvedAt": "2026-11-29T09:14:56.871Z",
+      "resolveReason": "job-green"
     },
     "land-preexisting:scripts/lib/outlet-listing-per-show-serp.test.mjs::per-show query carries the quoted title; targets #68c1f4fd4d": {
       "status": "open",
