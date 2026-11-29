@@ -8,7 +8,7 @@
  * @module content-quality
  */
 
-const { buildShowTitleVariants, normalizeForMention, countVariant, findVariantSpans, textMentionsTitle, textMentionsShortTitle, textMentionsNumericTitle, countNumericTitleMentions, isNumericTitle } = require('./show-title-variants');
+const { buildShowTitleVariants, normalizeForMention, countVariant, findVariantSpans, textMentionsTitle, textMentionsShortTitle, textMentionsNumericTitle, countNumericTitleMentions, isNumericTitle, numericTitleHits } = require('./show-title-variants');
 const { hasExcerpt: hasAnyExcerpt, getLongestExcerpt } = require('./excerpt-fields');
 const { stripKnownTrailers, trailerFixesEnabled } = require('./trailer-signatures');
 
@@ -4416,7 +4416,14 @@ function validateContentMentionsShow(text, html, showTitle, showId, opts = {}) {
     || (!!mentionHeadlineLead && titleVariants.some((v) => v
       && (mentionHeadlineLead === v || mentionHeadlineLead.startsWith(`${v} `))));
   const titleProvesShow = htmlTitleMatch === true && !htmlTitleIsRoundup && headlineLeadsWithShow;
-  const effectiveThreshold = bodyHasLongTitlePhrase
+  // A numeric title printed AS a title in the body ("N The Musical", "musical, N",
+  // quoted twice) is the same strong identity proof as a long-title phrase: critics
+  // then write the bare number, which never counts (BRO-8100, TheaterMania "44").
+  // Same backstop below still applies when the <title> names another subject.
+  // Only the unambiguous forms ("N The Musical", "musical, N") discount: a news brief
+  // that quotes “13” twice keeps the normal length-scaled threshold (review).
+  const bodyHasNumericTitle = numericTitle && numericTitleHits(text, showTitle).musical >= 1;
+  const effectiveThreshold = (bodyHasLongTitlePhrase || bodyHasNumericTitle)
     ? 1
     : (titleProvesShow && mentionCount >= 1)
       ? 1

@@ -282,3 +282,29 @@ test('numeric title: one helper + every gate accepts a real numeric-title review
     assert.equal(validateContentMentionsShow('Tickets cost ' + t + ' dollars, ' + t + ' seats, ' + t + ' rows.' + FILLER.repeat(8), null, t + '!', t + '-x-2025').valid, false, 'punct title bare');
   }
 });
+
+// BRO-8100 round 2: "a musical, 44 ," (TheaterMania, italics stripped), the text
+// collectors' slug-word check and the page-meta headline check.
+test('numeric title: "musical, N" form, collectors and meta-evidence accept it', () => {
+  const { textMentionsNumericTitle, collectorTextNamesShow } = require('./show-title-variants.js');
+  const { evidenceNamesShow } = require('./page-meta-evidence.js');
+  assert.equal(textMentionsNumericTitle('Bauman missed him enough to write a musical, 44 , which is now running', '44'), '44');
+  assert.equal(textMentionsNumericTitle('Review: Obama Musical 44 Is Big on Nostalgia', '44'), '44');
+  for (const bad of ['saw the musical 13 times', 'a musical 44 minutes long', 'a musical 44-minute', 'the musical 440 seats', 'the musical 44, 000 fans', 'musical 13s', 'a musical 13 years ago', 'the musical 13 at the Jacobs', 'a musical 13 million', 'Broadway musical 13 or 14 of', 'musical 13 (2008)', 'Review: musical 13 Tonys']) {
+    assert.equal(textMentionsNumericTitle(bad, bad.includes('13') ? '13' : '44'), null, bad);
+  }
+  const body = 'Jason Robert Brown wrote “13,” and “13” is a sweet show about teens in Indiana.';
+  assert.equal(collectorTextNamesShow(body, '13-2008', '13'), true, 'collector numeric');
+  assert.equal(collectorTextNamesShow('Teens sang 13 songs in 2008.', '13-2008', '13'), false, 'collector bare');
+  assert.equal(collectorTextNamesShow('The Lion King roars.', 'the-lion-king-1997', 'The Lion King'), true, 'collector legacy');
+  const { validateContentMentionsShow } = require('./content-quality.js');
+  const tm = 'Eli Bauman missed him enough to write a musical, 44 , which is now running. It is a loving tribute: 44 spoofs everyone.' + ' The cast sings and the band plays on through the night.'.repeat(60);
+  assert.equal(validateContentMentionsShow(tm, null, '44', '44-off-broadway-2025').valid, true, 'url gate musical, N');
+  assert.equal(validateContentMentionsShow(tm.replace('a musical, 44 ,', 'a show'), null, '44', '44-off-broadway-2025').valid, false, 'url gate bare only');
+  const brief = 'Producers announced a closing date for the musical “13,” the other teen show. When “13” ends its run, it will have had 105 performances.' + ' Ticket sales were slow all fall and winter long.'.repeat(60);
+  assert.equal(validateContentMentionsShow(brief, null, '13', '13-2008').valid, false, 'news brief quoted twice keeps full threshold');
+  const show44 = { title: '44', id: '44-off-broadway-2025' };
+  assert.equal(evidenceNamesShow(show44, 'Review: Obama Musical 44 Is Big on Nostalgia', '', ''), true, 'meta musical N');
+  assert.equal(evidenceNamesShow(show44, '‘44’ review: Obama, satirized', '', ''), true, 'meta quoted');
+  assert.equal(evidenceNamesShow(show44, '44 shows to see this winter', '', ''), false, 'meta bare');
+});

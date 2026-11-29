@@ -298,7 +298,17 @@ function numericTitleHits(text, title) {
   // Capitalised "Musical" only: "13 the musical director" is not the title.
   // One optional whitespace run per side of the dash (two adjacent \s* went quadratic, review).
   const musical = new RegExp(`(?<![A-Za-z0-9$£€.,/:#])${t}\\s*(?:[:–—-]\\s*)?(?:The|THE|the) (?:Musical|MUSICAL)\\b`, 'g');
-  return { quoted: (text.match(quoted) || []).length, musical: (text.match(musical) || []).length };
+  // "a musical, 44 , which" / "Obama Musical 44 Is ..." (BRO-8100, TheaterMania): the
+  // title right after the word "musical" (italics stripped). Positive follow-set only:
+  // punctuation, a capitalised headline word, or a verb ("44 is", "13 opened"). A count
+  // or lowercase continuation ("13 times", "13 million", "13 or 14", "13 at the") is not.
+  const COUNT_NOUN = '(?:times?|years?|months?|weeks?|days?|hours?|minutes?|songs?|numbers?|performances?|previews?|actors?|kids|teens?|people|shows?|seasons?|nominations?|awards?|tonys?|million|billion|percent)';
+  const FOLLOW = `(?:\\s*[,.;:!?\u201d"\u2019]|\\s+(?!${COUNT_NOUN.replace(/(^\(\?:|\|)([a-z])/g, (m, sep, c) => `${sep}[${c.toUpperCase()}${c}]`)}\\b)[A-Z][a-z]|\\s+(?:is|was|has|had|which|that|opens?|opened|returns?|closes?|closed|runs?|ran|arrives?|lands?)\\b|\\s*$)`;
+  const after = new RegExp(`\\b(?:[Mm]usical|MUSICAL),?\\s+${t}(?![0-9.,]?[0-9])(?!,\\s?[0-9]{3})(?=${FOLLOW})`, 'g');
+  return {
+    quoted: (text.match(quoted) || []).length,
+    musical: (text.match(musical) || []).length + (text.match(after) || []).length,
+  };
 }
 
 /** How many times a 1-3 digit title is printed as a title (quoted or "N The Musical"). Pure. */
@@ -342,7 +352,27 @@ function textMentionsShowTitle(text, title, opts = {}) {
     || null;
 }
 
+
+/**
+ * Fetch-time "does this text name the show" check for the text collectors
+ * (collect-review-texts validateReviewText, -v2 validateText). Their legacy
+ * rule passes when any 4+ letter word of the show-id slug appears, so a
+ * numeric title ("13-2008" -> no words) failed every fetch with "Show title
+ * not found in text" (BRO-8100). Keeps the legacy rule and also accepts the
+ * real title through textMentionsShowTitle. Pure apart from the lazy
+ * shows-title lookup when no title is passed.
+ */
+function collectorTextNamesShow(text, showId, title) {
+  const textLower = String(text || '').toLowerCase();
+  const showWords = String(showId || '').replace(/-\d{4}$/, '').replace(/-/g, ' ').toLowerCase();
+  if (showWords.split(' ').some((w) => w.length > 3 && textLower.includes(w))) return true;
+  let t = title;
+  if (!t) { try { t = require('./known-show-titles').showTitleForId(showId); } catch (_) { t = ''; } }
+  return !!(t && textMentionsShowTitle(text, t));
+}
+
 module.exports = {
+  collectorTextNamesShow,
   numericTitleHits,
   isNumericTitle,
   textMentionsShowTitle,

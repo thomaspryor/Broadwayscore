@@ -4440,11 +4440,8 @@ function validateReviewText(text, review) {
   }
 
   // Check if show title is mentioned
-  const showWords = review.showId.replace(/-\d{4}$/, '').replace(/-/g, ' ').toLowerCase();
-  const textLower = text.toLowerCase();
-  const showMentioned = showWords.split(' ').some(word =>
-    word.length > 3 && textLower.includes(word)
-  );
+  // Numeric titles ("13-2008") have no slug words: shared helper (BRO-8100).
+  const showMentioned = require('./lib/show-title-variants').collectorTextNamesShow(text, review.showId, review.showTitle);
 
   if (!showMentioned) {
     issues.push('Show title not found in text');

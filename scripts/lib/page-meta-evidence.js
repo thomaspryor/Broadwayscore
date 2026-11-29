@@ -200,17 +200,27 @@ function reviewPathUrl(url) {
  * Version of the acceptance rules. A rejection stamp older than the version that
  * loosened its reason is stale: the page deserves one more look under the new rule.
  * (v2: a review-<show> URL path is a review signal. v3: stop-word titles match,
- * year-only URL dates are read correctly.)
+ * year-only URL dates are read correctly. v4: numeric titles ("44") can be named,
+ * so only their show-not-named stamps go stale.)
  */
-const RULES_VERSION = 3;
+const RULES_VERSION = 4;
 const LOOSENED_IN = { 'no-review-signal': 2, 'show-not-named': 3, 'no-date': 3, 'url-date-outside-window': 3 };
+function isNumericShowId(showId) {
+  if (!showId) return false;
+  try {
+    const { isNumericTitle } = require('./show-title-variants');
+    return isNumericTitle(require('./known-show-titles').showTitleForId(showId));
+  } catch (_) { return false; }
+}
 /** Stamp for a page that yielded no HTML: a thrown fetch (all methods failed: walled) vs a clean empty result. */
 function missingHtmlStamp(fetchThrew) {
   return fetchThrew ? 'fetch-failed' : 'unreachable';
 }
 function stampIsCurrent(data) {
   const reason = data && data.metaEvidenceCheckResult;
-  const loosened = LOOSENED_IN[reason];
+  let loosened = LOOSENED_IN[reason];
+  // v4 loosened show-not-named for numeric titles only (BRO-8100): re-look at just those pages.
+  if (reason === 'show-not-named' && data && isNumericShowId(data.showId)) loosened = 4;
   if (!loosened) return true;
   return Number(data.metaEvidenceRulesVersion || 1) >= loosened;
 }
@@ -245,6 +255,13 @@ function urlYearOf(url) {
 }
 
 function evidenceNamesShow(show, headline, description, url) {
+  // Numeric titles ("44", "13") have no title tokens: the headline must print the
+  // number AS the title (quoted, "N The Musical", "Musical 44"), as gap-acceptance does (BRO-8100).
+  const { isNumericTitle, numericTitleHits } = require('./show-title-variants');
+  if (show && isNumericTitle(show.title)) {
+    const h = numericTitleHits(String(headline || ''), show.title);
+    return h.musical + h.quoted > 0;
+  }
   const tokens = showTokens(show && show.title);
   if (!tokens.length) return false;
   const head = ` ${normalizeWords(headline)} `;
