@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { isAnticipatoryPreviewPost, PREVIEW_START_MAX_LEAD_DAYS, isReviewSlugUrl } = require('./content-filters.js');
+const { isAnticipatoryPreviewPost, PREVIEW_START_MAX_LEAD_DAYS, isReviewSlugUrl, venueTokens, textNamesVenue } = require('./content-filters.js');
 
 const WE = { category: 'west-end', previewsStartDate: '2026-11-14' };
 const OPEN = '2026-11-23';
@@ -89,11 +89,12 @@ test('off-west-end keeps its 14-day grace when previews started later than that'
 // BRO-8471: regional opening dates are mostly review-seeded and run late, and regional
 // houses have no embargo cadence, so regional gets the 14-day off-Broadway grace.
 const BAT_BOY = 'https://stageandcinema.com/2026/10/04/bat-boy-musical-umbrella-stage-review';
+const UMBRELLA = { venue: 'Umbrella Arts, Concord, MA', text: 'The Umbrella Stage Company in Concord opens its season with Bat Boy.' };
 test('regional: a review-slug page 8 days before a review-seeded opening is accepted (Bat Boy, Umbrella Stage)', () => {
-  const r = isAnticipatoryPreviewPost('2026-10-05', '2026-10-13', 'stageandcinema', { category: 'regional', url: BAT_BOY });
+  const r = isAnticipatoryPreviewPost('2026-10-05', '2026-10-13', 'stageandcinema', { category: 'regional', url: BAT_BOY, ...UMBRELLA });
   assert.equal(r.rejected, false);
   // Same input under the Broadway default is still rejected: the change is category-scoped.
-  assert.equal(isAnticipatoryPreviewPost('2026-10-05', '2026-10-13', 'stageandcinema', { category: 'broadway', url: BAT_BOY }).rejected, true);
+  assert.equal(isAnticipatoryPreviewPost('2026-10-05', '2026-10-13', 'stageandcinema', { category: 'broadway', url: BAT_BOY, ...UMBRELLA }).rejected, true);
 });
 
 test('regional: announcement and preview pages keep the 2-day gate', () => {
@@ -103,13 +104,21 @@ test('regional: announcement and preview pages keep the 2-day gate', () => {
     'https://manchestersfinest.com/events/king-lear-at-the-royal-exchange-theatre/',
     undefined, // no url: the safe default
   ]) {
-    assert.equal(isAnticipatoryPreviewPost('2026-10-05', '2026-10-13', 'x', { category: 'regional', url }).rejected, true, String(url));
+    assert.equal(isAnticipatoryPreviewPost('2026-10-05', '2026-10-13', 'x', { category: 'regional', url, ...UMBRELLA }).rejected, true, String(url));
   }
 });
 
 test('regional: past the 14-day grace is still rejected, and preview-heavy outlets stay strict', () => {
-  assert.equal(isAnticipatoryPreviewPost('2026-09-20', '2026-10-13', 'x', { category: 'regional', url: BAT_BOY }).rejected, true); // 23d
-  assert.equal(isAnticipatoryPreviewPost('2026-10-12', '2026-10-13', 'frontmezzjunkies', { category: 'regional', url: BAT_BOY }).rejected, true);
+  assert.equal(isAnticipatoryPreviewPost('2026-09-20', '2026-10-13', 'x', { category: 'regional', url: BAT_BOY, ...UMBRELLA }).rejected, true); // 23d
+  assert.equal(isAnticipatoryPreviewPost('2026-10-12', '2026-10-13', 'frontmezzjunkies', { category: 'regional', url: BAT_BOY, ...UMBRELLA }).rejected, true);
+});
+
+test('regional: an early review of ANOTHER production (text never names the venue or town) is rejected', () => {
+  // nuvo's Actors Theatre of Indiana Little Shop, filed under the Biograph (Chicago) row.
+  const o = { category: 'regional', url: 'https://www.nuvo.net/arts/review-atis-little-shop-of-horrors/article_1.html',
+    venue: 'Biograph Theatre, Chicago, IL', text: 'Actors Theatre of Indiana stages a lively Little Shop in Carmel.' };
+  assert.equal(isAnticipatoryPreviewPost('2026-10-29', '2026-11-09', 'nuvo', o).rejected, true);
+  assert.equal(isAnticipatoryPreviewPost('2026-10-29', '2026-11-09', 'nuvo', { ...o, text: undefined }).rejected, true);
 });
 
 test('isReviewSlugUrl: review/reviews/critic count, preview does not', () => {
@@ -119,6 +128,12 @@ test('isReviewSlugUrl: review/reviews/critic count, preview does not', () => {
   assert.equal(isReviewSlugUrl('https://x.com/previews/thing'), false);
   assert.equal(isReviewSlugUrl('https://x.com/a-new-production-preview'), false);
   assert.equal(isReviewSlugUrl(null), false);
+});
+
+test('venueTokens drops generic words and state codes', () => {
+  assert.deepEqual(venueTokens('Umbrella Arts, Concord, MA'), ['Umbrella', 'Concord']);
+  assert.deepEqual(venueTokens({ name: 'The Theatre at Center Stage' }), []);
+  assert.equal(textNamesVenue('no house named here', 'The Theatre at Center Stage'), false);
 });
 
 // Class guard: any caller that forgets previewsStartDate would re-reject (or re-flag on
@@ -155,10 +170,10 @@ test('every isAnticipatoryPreviewPost caller passes previewsStartDate', () => {
       if (!/previewsStartDate|BRO-8324-STRICT/.test(window)) offenders.push(`${path.relative(root, f)}:${src.slice(0, m.index).split('\n').length}`);
       // BRO-8471: an eligibility caller (not a STRICT page classifier) must pass the page url, or
       // regional review pages silently fall back to the 2-day rule there.
-      else if (!/BRO-8324-STRICT/.test(window) && !/\burl:/.test(window)) urlOffenders.push(`${path.relative(root, f)}:${src.slice(0, m.index).split('\n').length}`);
+      else if (!/BRO-8324-STRICT/.test(window) && !(/\burl:/.test(window) && /\btext:/.test(window) && /\bvenue:/.test(window))) urlOffenders.push(`${path.relative(root, f)}:${src.slice(0, m.index).split('\n').length}`);
     }
   }
   assert.ok(calls >= 5, `expected to find the known callers, found ${calls}`);
   assert.deepEqual(offenders, [], `callers missing previewsStartDate (or a BRO-8324-STRICT marker): ${offenders.join(', ')}`);
-  assert.deepEqual(urlOffenders, [], `eligibility callers missing url (BRO-8471): ${urlOffenders.join(', ')}`);
+  assert.deepEqual(urlOffenders, [], `eligibility callers missing url/text/venue (BRO-8471): ${urlOffenders.join(', ')}`);
 });
