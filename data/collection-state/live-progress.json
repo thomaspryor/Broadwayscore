@@ -1,31 +1,37 @@
 {
-  "updatedAt": "2026-11-29T16:36:35.379Z",
-  "processed": 24,
-  "failed": 3,
-  "successRate": "88.9%",
+  "updatedAt": "2026-11-29T17:10:14.660Z",
+  "processed": 43,
+  "failed": 37,
+  "successRate": "53.8%",
   "tierBreakdown": {
-    "playwright": 21,
-    "amp": 0,
+    "playwright": 31,
+    "amp": 1,
     "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 2,
+    "scrapingdog": 12,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 2,
-    "archive": 0
+    "brightdata": 1,
+    "archiveToday": 1,
+    "archive": 5
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 2,
   "recentActivity": [
     {
-      "t": "2026-11-29T16:28:24.971Z",
+      "t": "2026-11-29T16:40:21.548Z",
       "event": "bb-session",
-      "session": "bc3fd0b7",
-      "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-n"
+      "session": "37e3954d",
+      "url": "https://www.nytimes.com/2026/11/01/theater/in-the-heights-review-lin-manuel-mira"
     },
     {
-      "t": "2026-11-29T16:28:25.531Z",
+      "t": "2026-11-29T16:40:22.059Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-11-29T16:54:14.388Z",
+      "event": "bb-session",
+      "session": "dd63fd7a",
+      "url": "https://deadline.com/slam-frank-off-broadway-closing-date-1237209726"
     }
   ]
 }
