@@ -147,6 +147,18 @@ Usage:
           gate is logged to data/audit/linear-gate-bypass.jsonl.
 `;
 
+// Flags each command reads (BRO-8506). Keep in step with the args.* reads in
+// main(); scripts/tests/linear-brain-unknown-flags.test.mjs fails when a flag
+// is read but not declared here.
+const LINEAR_BRAIN_FLAGS = {
+  probe: ['probe', 'timeout-ms'],
+  get: [],
+  find: ['exact-title', 'ignore-numbers'],
+  update: ['state', 'comment', 'priority', 'force', 'cancel-reason', 'duplicate-of'],
+  create: ['dispatch', 'self', 'child', 'park', 'priority', 'project-id', 'model', 'source', 'notes',
+    'new-anyway', 'no-verify', 'dedupe-opt-out', 'mac-only', 'not-before', 'covers-row'],
+};
+
 function parseArgs(argv) {
   const args = { _positional: [] };
   for (let i = 0; i < argv.length; i++) {
@@ -282,6 +294,15 @@ async function main(argv = process.argv.slice(2), deps = {}) {
   const args = parseArgs(argv);
   const command = args._positional[0];
 
+  // BRO-8506: a flag the command does not read used to be dropped silently
+  // (`update --priority 2` exited 0 and changed nothing). Refuse before any call.
+  {
+    const allowed = args.probe ? LINEAR_BRAIN_FLAGS.probe : LINEAR_BRAIN_FLAGS[command];
+    if (allowed) {
+      require('./lib/cli-flag-check').rejectUnknownFlags(`linear-brain ${args.probe ? '--probe' : command}`, args, allowed, { positionalKey: '_positional' });
+    }
+  }
+
   // --probe is a FLAG, not a subcommand, so it is checked before the
   // positional dispatch below (which would otherwise print USAGE and exit 1).
   if (args.probe) {
@@ -363,12 +384,21 @@ async function main(argv = process.argv.slice(2), deps = {}) {
     // The caller names a real Linear state; an unknown one lists the real set.
     const identifier = args._positional[1];
     if (!identifier) {
-      console.error('Usage: linear-brain update <BRO-N> [--state "<name>"] [--comment "<text>"] [--duplicate-of <BRO-N>]');
+      console.error('Usage: linear-brain update <BRO-N> [--state "<name>"] [--comment "<text>"] [--priority 0-4] [--duplicate-of <BRO-N>]');
       process.exit(1);
     }
-    if (args.state === undefined && args.comment === undefined) {
-      console.error('linear-brain update: nothing to do — pass --state and/or --comment');
+    if (args.state === undefined && args.comment === undefined && args.priority === undefined) {
+      console.error('linear-brain update: nothing to do — pass --state, --comment and/or --priority');
       process.exit(1);
+    }
+    // BRO-8506: --priority 0-4 (0 none, 1 urgent, 2 high, 3 medium, 4 low), validated before any write.
+    let newPriority;
+    if (args.priority !== undefined) {
+      if (typeof args.priority !== 'string' || !/^[0-4]$/.test(args.priority.trim())) {
+        console.error('linear-brain update: --priority needs a single digit 0-4 (0 none, 1 urgent, 2 high, 3 medium, 4 low), e.g. --priority 2');
+        process.exit(1);
+      }
+      newPriority = Number(args.priority.trim());
     }
     // A valueless flag parses to boolean `true`, and so does one whose value
     // begins with `--`. Both reach here as `comment === true`, and
@@ -750,6 +780,10 @@ async function main(argv = process.argv.slice(2), deps = {}) {
           await updateIssueFn(issue.id, { stateId: target.id });
           landed.push(`state → ${target.name}`);
         }
+        if (newPriority !== undefined) {
+          await updateIssueFn(issue.id, { priority: newPriority });
+          landed.push(`priority → ${newPriority}`);
+        }
       } catch (err) {
         // Say what DID land. A partial write reported as a bare failure is how
         // an operator ends up re-running and double-posting.
@@ -762,6 +796,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
         url: issue.url,
         state: target ? target.name : (issue.state && issue.state.name) || null,
         commented,
+        ...(newPriority !== undefined ? { priority: newPriority } : {}),
         // Name the canonical twin whenever this was a duplicate move. Without
         // it the operator could not tell from the output whether the relation
         // — the part that makes the state move legal at all — actually
@@ -775,7 +810,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
       // `update <any pre-existing issue> --comment "…"` satisfy the
       // "file a card before you commit" gate without filing anything — a
       // bypass built by the very sprint that hardens the gate.
-      console.error(`ISSUE-UPDATED: ${issue.identifier}${target ? ` — state=${target.name}` : ''}${commented ? ' — commented' : ''}`);
+      console.error(`ISSUE-UPDATED: ${issue.identifier}${target ? ` — state=${target.name}` : ''}${commented ? ' — commented' : ''}${newPriority !== undefined ? ` — priority=${newPriority}` : ''}`);
       // BRO-2857: the state-type-based "card closed" proof (printed after
       // the write succeeded). Hooks grep this instead of state names.
       const reported = target ? require('./lib/linear-state-types').reportedMarker(issue.identifier, target.type) : '';
@@ -1002,4 +1037,4 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { main };
+module.exports = { main, LINEAR_BRAIN_FLAGS };

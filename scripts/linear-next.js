@@ -221,6 +221,9 @@ a local cmux tab, overriding the headless default. No --decide / Cyrus routing y
 // for every flag except the declared free-text ones below (BRO-2628): an
 // undeclared new flag is treated as a switch, the safe direction.
 const LINEAR_NEXT_TEXT_FLAGS = ['id', 'model', 'allow-reported-work', 'allow-marketing'];
+const LINEAR_NEXT_FLAGS = ['id', 'list', 'model', 'force', 'dry-run', 'print-prompt', 'detach', 'no-detach', 'headless',
+  'mac-headless', 'tab', 'allow-reported-work', 'allow-marketing', 'allow-autofix-filed', 'allow-automation-parked',
+  'allow-human-gated', 'allow-phantom-path', 'allow-session-parked', 'allow-unverifiable', 'allow-vacuous-check'];
 function parseArgs(argv) {
   return parseCliArgs(argv, { coerceBooleans: true, textFlags: LINEAR_NEXT_TEXT_FLAGS });
 }
@@ -450,6 +453,8 @@ async function main(argv = process.argv.slice(2), deps = {}) {
 
   if (hasHelpFlag(argv)) { console.log(USAGE); return; }
   const args = parseArgs(argv);
+  // BRO-8506: refuse a flag this CLI does not read instead of dropping it silently.
+  require('./lib/cli-flag-check').rejectUnknownFlags('linear-next', args, LINEAR_NEXT_FLAGS);
 
   if (args.list) { await runList(); return; }
 
