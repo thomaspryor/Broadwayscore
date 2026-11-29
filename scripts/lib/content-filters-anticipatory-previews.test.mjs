@@ -130,10 +130,39 @@ test('isReviewSlugUrl: review/reviews/critic count, preview does not', () => {
   assert.equal(isReviewSlugUrl(null), false);
 });
 
+test('isReviewSlugUrl: a preview path, a query string or an events page is not a review page', () => {
+  for (const u of ['https://x.com/preview-review-of-x', 'https://x.com/theatre-reviews/previews/x',
+    'https://x.com/preview/reviews/a', 'https://x.com/whats-new?q=review', 'https://x.com/events/review-night/',
+    'https://x.com/tickets/the-review-musical/']) assert.equal(isReviewSlugUrl(u), false, u);
+  assert.equal(isReviewSlugUrl('https://x.com/reviews/bat-boy?p=1'), true);
+});
+
+test('textNamesVenue: the town alone does not count, the house name does', () => {
+  const v = 'Umbrella Arts, Concord, MA';
+  assert.equal(textNamesVenue('Another company in Concord stages it too.', v), false);
+  assert.equal(textNamesVenue("Umbrella's new season opens strong.", v), true);
+  assert.deepEqual(venueTokens(v, { nameOnly: true }), ['Umbrella']);
+  assert.deepEqual(venueTokens('Lyric Stage - Boston', { nameOnly: true }), ['Lyric']);
+});
+
+test('textNamesVenue: accents fold, hyphenated names split, object and null venues', () => {
+  assert.equal(textNamesVenue('An evening at the Cafe Theatre', 'Café Théâtre, Montréal'), true);
+  assert.equal(textNamesVenue('An evening at the Café Théâtre', 'Cafe Theatre, Montreal'), true);
+  assert.equal(textNamesVenue('Mixed Blood stages a revival', 'Mixed-Blood Theatre, Minneapolis, MN'), true);
+  assert.equal(textNamesVenue('The Umbrella stage', { name: 'Umbrella Arts, Concord, MA' }), true);
+  assert.equal(textNamesVenue('The Umbrella stage', null), false);
+  assert.equal(textNamesVenue('The Umbrella stage', { city: 'Concord' }), false);
+});
+
 test('venueTokens drops generic words and state codes', () => {
   assert.deepEqual(venueTokens('Umbrella Arts, Concord, MA'), ['Umbrella', 'Concord']);
   assert.deepEqual(venueTokens({ name: 'The Theatre at Center Stage' }), []);
   assert.equal(textNamesVenue('no house named here', 'The Theatre at Center Stage'), false);
+  // short names need the whole name (BRO-8471: Theater Wit, The Den Theatre)
+  assert.equal(textNamesVenue('at Theater Wit through June', 'Theater Wit, Chicago, IL'), true);
+  assert.equal(textNamesVenue('at The Den Theatre', 'The Den Theatre, Chicago, IL'), true);
+  assert.equal(textNamesVenue('a wit and a den in Chicago', 'Theater Wit, Chicago, IL'), false);
+  assert.equal(textNamesVenue('the theatre', 'Theatre, Chicago'), false);
 });
 
 // Class guard: any caller that forgets previewsStartDate would re-reject (or re-flag on
@@ -153,6 +182,7 @@ test('every isAnticipatoryPreviewPost caller passes previewsStartDate', () => {
   })(root);
   const offenders = [];
   const urlOffenders = [];
+  const orderOffenders = [];
   let calls = 0;
   for (const f of files) {
     const src = fs.readFileSync(f, 'utf8');
@@ -171,9 +201,14 @@ test('every isAnticipatoryPreviewPost caller passes previewsStartDate', () => {
       // BRO-8471: an eligibility caller (not a STRICT page classifier) must pass the page url, or
       // regional review pages silently fall back to the 2-day rule there.
       else if (!/BRO-8324-STRICT/.test(window) && !(/\burl:/.test(window) && /\btext:/.test(window) && /\bvenue:/.test(window))) urlOffenders.push(`${path.relative(root, f)}:${src.slice(0, m.index).split('\n').length}`);
+      // The current body comes first everywhere: if rebuild read the parked wrongFullText
+      // first, an old wrong-production body naming the venue could clear a flag that
+      // collect, reading the current fullText, would keep (BRO-8471 review).
+      else if (!/BRO-8324-STRICT/.test(window) && !/\btext:\s*[\w?.]*?\bfullText\b/.test(window)) orderOffenders.push(`${path.relative(root, f)}:${src.slice(0, m.index).split('\n').length}`);
     }
   }
   assert.ok(calls >= 5, `expected to find the known callers, found ${calls}`);
   assert.deepEqual(offenders, [], `callers missing previewsStartDate (or a BRO-8324-STRICT marker): ${offenders.join(', ')}`);
   assert.deepEqual(urlOffenders, [], `eligibility callers missing url/text/venue (BRO-8471): ${urlOffenders.join(', ')}`);
+  assert.deepEqual(orderOffenders, [], `callers must pass text: <x>.fullText || <x>.wrongFullText (BRO-8471): ${orderOffenders.join(', ')}`);
 });

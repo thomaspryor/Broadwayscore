@@ -705,6 +705,7 @@ function loadBaselineGuards() {
   return {
     ...guards,
     __contentFilters: fs.existsSync(cfPath) ? require(cfPath) : {},
+    __contentFiltersSrc: fs.existsSync(cfPath) ? fs.readFileSync(cfPath, 'utf8') : '',
     __classALib: fs.existsSync(cmcPath) ? require(cmcPath) : {},
     __contentVerifier: fs.existsSync(cvPath) ? require(cvPath) : {},
     __nonReviewUrlPatterns: fs.existsSync(nrPath) ? require(nrPath) : {},
@@ -735,6 +736,7 @@ function loadWorkingTreeGuards() {
   return {
     ...guards,
     __contentFilters: require(cfWtPath),
+    __contentFiltersSrc: fs.readFileSync(cfWtPath, 'utf8'),
     __classALib: require(cmcWtPath),
     __contentVerifier: require(path.resolve(REPO_ROOT, 'scripts/lib/content-verifier.js')),
     __nonReviewUrlPatterns: require(path.resolve(REPO_ROOT, 'scripts/lib/non-review-url-patterns.js')),
@@ -1099,8 +1101,8 @@ function decideInclusion(review, show, guards, filePath) {
             category: show?.category,
             previewsStartDate: show?.previewsStartDate,
             url: review.url, // BRO-8471
-            text: review.wrongFullText || review.fullText,
-            venue: show?.raw?.venue,
+            text: review.fullText || review.wrongFullText,
+            venue: (show?.raw || show)?.venue,
             humanReviewedEarlyPublish: review.humanReviewedEarlyPublish === true,
           }
         ).rejected;
@@ -1986,11 +1988,11 @@ function main() {
         // scripts/lib/review-guards.explain.test.mjs asserts this line exists.
         && (baseline.explainExclusion?.toString() || '') === (working.explainExclusion?.toString() || '')
         && (baseline.isPrematureReviewForUnopenedShow?.toString() || '') === (working.isPrematureReviewForUnopenedShow?.toString() || '')
-        // BRO-8471: the anticipatory gate the stale-flag replay re-runs, with its helper and
-        // grace constants (a constant edit leaves the function source unchanged).
-        && (baseline.__contentFilters?.isAnticipatoryPreviewPost?.toString() || '') === (working.__contentFilters?.isAnticipatoryPreviewPost?.toString() || '')
-        && (baseline.__contentFilters?.isReviewSlugUrl?.toString() || '') === (working.__contentFilters?.isReviewSlugUrl?.toString() || '')
-        && String(baseline.__contentFilters?.OFF_BROADWAY_GRACE_DAYS_BEFORE_OPENING) === String(working.__contentFilters?.OFF_BROADWAY_GRACE_DAYS_BEFORE_OPENING)
+        // BRO-8471: the anticipatory gate the stale-flag replay re-runs. Compare the whole
+        // content-filters.js source: the gate leans on unexported helpers and constants
+        // (venue tokens, stopwords, grace days), and an edit to any of them leaves the
+        // gate's own source unchanged.
+        && (baseline.__contentFiltersSrc || '') === (working.__contentFiltersSrc || '')
         // Helpers explainExclusion / decideInclusion delegate to (BRO-3584, BRO-3179):
         // an edit inside one leaves the caller's source unchanged.
         && (baseline.invalidTierClearedByHuman?.toString() || '') === (working.invalidTierClearedByHuman?.toString() || '')
