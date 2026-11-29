@@ -2111,10 +2111,10 @@ const crossShowFingerprints = new Map();
         // BRO-8473: lift our own wrong_city_hub flag once the show's city and the url's BWW hub agree again.
         if (shouldReleaseWrongCityHub(d, showRecord) && !isClassAContaminated(d, showRecord)) {
           d.wrongProduction = false;
-          d.wrongProductionAutoCleared = `rebuild: BWW hub now matches the show city (was: ${d.wrongProductionNote})`;
+          d.wrongProductionAutoCleared = `rebuild: BWW hub now matches the show city (was: ${d.wrongProductionNote || d.wrongProductionDetail || WRONG_CITY_HUB_REASON})`;
           d.wrongProductionAutoClearedAt = new Date().toISOString().split('T')[0];
-          delete d.wrongProductionNote;
-          delete d.wrongProductionReason;
+          for (const k of ['wrongProductionNote', 'wrongProductionReason', 'wrongProductionDetail', 'wrongProductionDetectedAt', 'wrongProductionDetectedBy']) delete d[k];
+          restoreParkedFullText(d, { keepIfCvWrongProduction: true }); // the ingest gate parked the body
           if (isStaleScoreInput(d, showRecord, fp)) markRescoreNeeded(d, 'wrongProduction cleared (BWW hub matches show city)');
           if (safeWriteReview(fp, d, { force: true })?.wrote !== false) wrongCityHubReleased++;
         }
@@ -2156,7 +2156,7 @@ const crossShowFingerprints = new Map();
         };
         // BRO-8473: a BWW regional review whose city hub (/palm-springs/article/...) is outside the show's region
         // belongs to another production. Url-only, so it applies to files mid-URL-correction too.
-        if (wpAuditOpen && !d.allowEarlyDate) {
+        if (wpAuditOpen) {
           const cityHub = shouldFlagWrongCityHub(d, showRecord);
           if (cityHub.flag) {
             console.log(`  [WRONG-CITY-HUB] ${sid}/${f}: ${cityHub.detail}`);

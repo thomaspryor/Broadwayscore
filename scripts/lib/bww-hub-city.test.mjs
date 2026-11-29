@@ -54,6 +54,22 @@ test('shouldReleaseWrongCityHub lifts only our own flag after the show city is c
   assert.equal(h.shouldReleaseWrongCityHub({ ...d, humanReviewedWrongProduction: true }, { ...watertown, city: 'palm-springs-ca' }), false);
   assert.equal(h.shouldReleaseWrongCityHub({ ...d, wrongProductionReason: 'other' }, { ...watertown, city: 'palm-springs-ca' }), false);
 });
+test('release keeps the flag when the verdict is unknown (missing show record)', () => {
+  const d = { url: PS, wrongProduction: true, wrongProductionReason: h.WRONG_CITY_HUB_REASON };
+  assert.equal(h.shouldReleaseWrongCityHub(d, null), false);
+  assert.equal(h.shouldReleaseWrongCityHub(d, { market: 'regional' }), false);
+});
+test('slug and venue disagree: either inside the hub region is a match (Arlington VA under washington-dc)', () => {
+  const s = { market: 'regional', city: 'washington-dc', venue: 'Signature Theatre, Arlington, VA' };
+  assert.deepEqual(h.showRegionCodes(s), ['DC', 'VA']);
+  assert.equal(h.hubCityMatchesShow('https://www.broadwayworld.com/baltimore/article/x', s).verdict, 'match'); // DC
+  assert.equal(h.hubCityMatchesShow('https://www.broadwayworld.com/seattle/article/x', s).verdict, 'mismatch');
+});
+test('stored-flag protections name the reason', () => {
+  const c = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
+  for (const f of ['./review-guards.js', './verify-recover-candidate.js', '../verify-existing-reviews.js', './wrong-production-autoclear.js']) assert.match(c(f), /wrong_city_hub/, f);
+  assert.match(c('./stale-flag-neutralization.js'), /Wrong-city hub guard/);
+});
 test('auditHubMismatches reports only unguarded rows', () => {
   const rows = [{ showId: watertown.id, url: PS }, { showId: watertown.id, url: PS, wrongProduction: true }, { showId: watertown.id, url: BOS }];
   assert.equal(h.auditHubMismatches(rows, [watertown]).length, 1);

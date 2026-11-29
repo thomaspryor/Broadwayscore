@@ -5067,6 +5067,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
       data.wrongProduction = true;
       invalidateWrongProductionAutoClear(data);
       data.wrongProductionReason = WRONG_CITY_HUB_REASON;
+      data.wrongProductionNote = `Wrong-city hub guard: ${cityHub.detail}`;
       data.wrongProductionDetail = cityHub.detail;
       data.wrongProductionDetectedAt = new Date().toISOString();
       data.wrongProductionDetectedBy = 'ingest-city-hub-gate';

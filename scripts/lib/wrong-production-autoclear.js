@@ -1167,7 +1167,7 @@ function shouldPreserveExclusionFlagsOnUrlRecovery(data) {
   const reason = d.wrongProductionReason;
   const wrongProduction = d.wrongProduction === true
     && typeof reason === 'string'
-    && DATE_ONLY_AUTO_REASONS.has(reason)
+    && (DATE_ONLY_AUTO_REASONS.has(reason) || reason === 'wrong_city_hub') // BRO-8473: url-only verdict
     && d.humanReviewedEarlyPublish !== true;
   const wrongShow = d.wrongShow === true && isUrlIndependentWrongShowReason(d.wrongShowReason);
   return { wrongProduction, wrongShow };

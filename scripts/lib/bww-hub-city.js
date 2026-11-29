@@ -27,19 +27,19 @@ const SLUG_COUNTRY = { uk: 'GB', au: 'AU', nsw: 'AU', vic: 'AU', qld: 'AU' };
  * Border metros list their neighbours. Hubs missing from this table (and the topical hubs below) give no verdict.
  */
 const HUB_REGIONS = Object.freeze({
-  chicago: ['IL', 'WI', 'IN'], boston: ['MA', 'NH', 'RI', 'CT', 'ME', 'VT'], 'san-diego': ['CA'], 'los-angeles': ['CA'],
+  chicago: ['IL', 'WI', 'IN', 'MI'], boston: ['MA', 'NH', 'RI', 'CT', 'ME', 'VT'], 'san-diego': ['CA'], 'los-angeles': ['CA'],
   'san-francisco': ['CA'], sacramento: ['CA'], 'thousand-oaks': ['CA'], 'palm-springs': ['CA'],
   'washington-dc': ['DC', 'MD', 'VA'], baltimore: ['MD', 'DC'], philadelphia: ['PA', 'NJ', 'DE'], 'central-pa': ['PA'], pittsburgh: ['PA'],
   'new-jersey': ['NJ', 'NY', 'PA'], 'central-new-york': ['NY'], buffalo: ['NY'], 'rhode-island': ['RI', 'MA', 'CT'],
   phoenix: ['AZ'], 'kansas-city': ['MO', 'KS'], jacksonville: ['FL'], tampa: ['FL'], orlando: ['FL'], sarasota: ['FL'],
-  omaha: ['NE', 'IA'], cincinnati: ['OH', 'KY', 'IN'], columbus: ['OH'], cleveland: ['OH'], 'st-louis': ['MO', 'IL'],
+  omaha: ['NE', 'IA'], cincinnati: ['OH', 'KY', 'IN'], columbus: ['OH', 'KY'], cleveland: ['OH', 'PA'], 'st-louis': ['MO', 'IL'],
   minneapolis: ['MN', 'WI'], appleton: ['WI'], madison: ['WI'], milwaukee: ['WI'], 'salt-lake-city': ['UT'],
   austin: ['TX'], houston: ['TX'], dallas: ['TX'], 'san-antonio': ['TX'], raleigh: ['NC'], charlotte: ['NC', 'SC'],
   'south-carolina': ['SC'], birmingham: ['AL'], indianapolis: ['IN'], 'little-rock': ['AR'], nashville: ['TN'],
-  michigan: ['MI'], louisville: ['KY', 'IN'], memphis: ['TN', 'AR', 'MS'], portland: ['OR', 'ME'], seattle: ['WA'],
+  michigan: ['MI'], louisville: ['KY', 'IN'], memphis: ['TN', 'AR', 'MS'], portland: ['OR', 'ME'], seattle: ['WA', 'BC'],
   'sioux-falls': ['SD', 'IA', 'MN'], denver: ['CO'], 'des-moines': ['IA'], oklahoma: ['OK'], jackson: ['MS'],
   albuquerque: ['NM'], atlanta: ['GA'], 'new-orleans': ['LA'], wichita: ['KS'],
-  vancouver: ['BC'], calgary: ['AB'], edmonton: ['AB'], ottawa: ['ON'], toronto: ['ON'],
+  vancouver: ['BC', 'WA'], calgary: ['AB'], edmonton: ['AB'], ottawa: ['ON'], toronto: ['ON', 'NY'],
   westend: ['GB'], scotland: ['GB'], sydney: ['AU'],
 });
 // Topical hubs (a genre or a borough, not a place): never a city verdict.
@@ -53,24 +53,25 @@ function bwwHubCity(url) {
   return m ? m[1].toLowerCase() : null;
 }
 
-/** The region code (US state, province, GB, AU) a show is staged in, or null when it cannot be told. */
-function showRegionCode(show) {
-  if (!show) return null;
+/** Every region code the show's city slug and venue text name (they can disagree: slug washington-dc, venue Arlington, VA). */
+function showRegionCodes(show) {
+  const out = [];
+  if (!show) return out;
   const slug = String(show.city || '').toLowerCase();
   const m = /-([a-z]{2,3})$/.exec(slug);
   if (m) {
-    if (SLUG_COUNTRY[m[1]]) return SLUG_COUNTRY[m[1]];
-    const up = m[1].toUpperCase();
-    if (US_STATES.has(up) || CA_PROVINCES.has(up)) return up;
+    if (SLUG_COUNTRY[m[1]]) out.push(SLUG_COUNTRY[m[1]]);
+    else if (US_STATES.has(m[1].toUpperCase()) || CA_PROVINCES.has(m[1].toUpperCase())) out.push(m[1].toUpperCase());
   }
   const t = /,\s*([A-Za-z]{2,3})\s*$/.exec(String(show.venue || ''));
   if (t) {
-    const up = t[1].toUpperCase();
-    if (up === 'UK') return 'GB';
-    if (US_STATES.has(up) || CA_PROVINCES.has(up)) return up;
+    const up = t[1].toUpperCase() === 'UK' ? 'GB' : t[1].toUpperCase();
+    if ((up === 'GB' || US_STATES.has(up) || CA_PROVINCES.has(up)) && !out.includes(up)) out.push(up);
   }
-  return null;
+  return out;
 }
+/** The primary region code (slug first), or null when it cannot be told. */
+const showRegionCode = (show) => showRegionCodes(show)[0] || null;
 
 const isRegional = (show) => !!show && (show.market === 'regional' || show.category === 'regional');
 
@@ -82,11 +83,12 @@ function hubCityMatchesShow(url, show) {
   const out = { verdict: 'unknown', hub, hubRegions: null, showRegion: null };
   if (!hub || !isRegional(show) || TOPICAL_HUBS.has(hub)) return out;
   const regions = HUB_REGIONS[hub];
-  const showRegion = showRegionCode(show);
-  if (!regions || !showRegion) return out;
+  const codes = showRegionCodes(show);
+  if (!regions || !codes.length) return out;
   out.hubRegions = regions.slice();
-  out.showRegion = showRegion;
-  out.verdict = regions.includes(showRegion) ? 'match' : 'mismatch';
+  out.showRegion = codes.join('/');
+  // Either the slug's or the venue's region inside the hub's coverage is enough: only a clear miss flags.
+  out.verdict = codes.some((c) => regions.includes(c)) ? 'match' : 'mismatch';
   return out;
 }
 
@@ -112,7 +114,7 @@ function shouldFlagWrongCityHub(d, show) {
 function shouldReleaseWrongCityHub(d, show) {
   if (!d || d.wrongProduction !== true || d.wrongProductionReason !== WRONG_CITY_HUB_REASON) return false;
   if (isHumanCleared(d) || d.humanReviewedWrongProduction !== undefined) return false;
-  return hubCityMatchesShow(d.url, show).verdict !== 'mismatch';
+  return hubCityMatchesShow(d.url, show).verdict === 'match'; // unknown (missing show/city) keeps the flag
 }
 
 /**
@@ -129,7 +131,7 @@ function auditHubMismatches(rows, shows, guarded = (r) => !!(r.excluded || r.wro
   return out;
 }
 
-module.exports = { WRONG_CITY_HUB_REASON, HUB_REGIONS, TOPICAL_HUBS, bwwHubCity, showRegionCode, hubCityMatchesShow, shouldFlagWrongCityHub, shouldReleaseWrongCityHub, auditHubMismatches };
+module.exports = { WRONG_CITY_HUB_REASON, HUB_REGIONS, TOPICAL_HUBS, bwwHubCity, showRegionCode, showRegionCodes, hubCityMatchesShow, shouldFlagWrongCityHub, shouldReleaseWrongCityHub, auditHubMismatches };
 
 if (require.main === module) {
   const path = require('path');
