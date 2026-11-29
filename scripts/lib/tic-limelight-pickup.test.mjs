@@ -251,3 +251,43 @@ test('a backfill row set aside as an annual return never records its synthetic c
   assert.equal(out.seen[8297].listed, 0);
   assert.equal(daily.pickCandidates([{ id: 8297, reviewCount: 4 }], [], out.seen, la).length, 1);
 });
+
+// BRO-8488: Paramount's A Christmas Carol was never proposed because the Goodman remount, staged first in
+// the same run, made it a "duplicate" (same title, same metro, openings a day apart, venue never compared).
+test('same title + metro + dates at a different house is a different production (BRO-8488)', () => {
+  const chi = getCity('chicago');
+  const goodman = { id: 'a-christmas-carol-regional-2026-goodman-theatre', title: 'A Christmas Carol', category: 'regional', city: 'chicago-il', venue: 'Goodman Theatre, Chicago, IL', openingDate: '2026-11-23' };
+  const paramount = { title: 'A Christmas Carol', venue: 'Paramount Theatre, Aurora, IL', openingDate: '2026-11-24' };
+  assert.equal(stage.findDuplicate(paramount, [goodman], chi), null);
+  // Same house is still a duplicate, including spelling and suffix variants of the house name.
+  assert.equal(stage.findDuplicate({ ...paramount, venue: 'Goodman Theatre, Chicago, IL' }, [goodman], chi), goodman);
+  assert.equal(stage.findDuplicate({ ...paramount, venue: 'The Goodman Theater Company, Chicago, IL' }, [goodman], chi), goodman);
+  // An unknown venue on either side is no proof of a different house.
+  assert.equal(stage.findDuplicate({ ...paramount, venue: '' }, [goodman], chi), goodman);
+  assert.equal(stage.sameHouse('Steppenwolf Theatre', 'Steppenwolf Theatre Company, Chicago, IL'), true);
+  // Sub-stages, interleaved words, spelling and placeholders (BRO-8488 review findings).
+  assert.equal(stage.sameHouse('Steppenwolf Upstairs Theatre, Chicago, IL', 'Steppenwolf Theatre Company, Chicago, IL'), true);
+  assert.equal(stage.sameHouse("Goodman's Owen Theatre", 'Goodman Theatre'), true);
+  assert.equal(stage.sameHouse('Chicago Shakespeare Theater', 'Chicago Shakespeare on Navy Pier'), true);
+  assert.equal(stage.sameHouse('TBD, Pasadena, CA', 'A Noise Within, Pasadena, CA'), true);
+  assert.equal(stage.sameHouse('Theatre', 'Goodman Theatre'), true);
+  assert.equal(stage.sameHouse('Lookingglass Theatre', 'Raven Theatre'), false);
+  assert.equal(stage.sameHouse('Paramount Theatre, Aurora, IL', 'Goodman Theatre, Chicago, IL'), false);
+});
+
+test('runDaily stages both houses\' A Christmas Carol when the first one lands in shows.json mid-run (BRO-8488)', async () => {
+  const chi = getCity('chicago');
+  const mk = (id, venue) => ({ id, slug: 'a-christmas-carol', empty: false, title: 'A Christmas Carol', venue, closingDate: '2027-01-03', reviews: Array.from({ length: 7 }, (_, i) => ({ outlet: `O${i}`, critic: 'C', verdict: 'highly', url: `https://e.com/${id}/${i}` })) });
+  const pages = { 7213: mk(7213, 'Goodman Theatre'), 6650: mk(6650, 'Paramount Theatre') };
+  const addr = { 7213: '170 N Dearborn St Chicago', 6650: '23 E Galena Blvd Aurora' };
+  const io = {
+    page: async (id) => pages[id],
+    detail: async (p) => detailOf('Play', { venue: p.venue, address: addr[p.id], closingDate: '2027-01-03' }),
+    dates: async (p) => ({ openingDate: p.id === 7213 ? '2026-11-23' : '2026-11-24', samples: [] }),
+  };
+  const shows = [];
+  const out = await daily.runDaily({ today: '2026-11-29', listing: [{ id: 7213, reviewCount: 7 }, { id: 6650, reviewCount: 7 }], shows, seen: {}, io, city: chi });
+  assert.equal(out.added.length, 2, JSON.stringify(out.seen));
+  assert.deepEqual(shows.map((s) => s.venue).sort(), ['Goodman Theatre, Chicago, IL', 'Paramount Theatre, Aurora, IL']);
+  assert.notEqual(shows[0].id, shows[1].id);
+});

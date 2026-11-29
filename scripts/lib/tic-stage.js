@@ -250,6 +250,30 @@ function defaultTourStops(id) {
   return (tourSchedules[id] || {}).stops || [];
 }
 
+// Words that name a kind of venue, not the house: dropped so "Steppenwolf Upstairs Theatre" and
+// "Steppenwolf Theatre Company" share the distinctive token "steppenwolf".
+const HOUSE_GENERIC = new Set(['the', 'a', 'and', 'of', 'for', 'at', 'theatre', 'theater', 'theatres', 'theaters', 'company', 'co', 'inc', 'playhouse', 'center', 'centre', 'ctr', 'performing', 'arts', 'stage', 'tbd', 'tba', 'unknown', 'various']);
+
+/** Distinctive tokens of the house in a venue string ("Goodman Theatre, Chicago, IL" -> {goodman}). */
+function houseTokens(venue) {
+  const first = String(venue || '').split(',')[0].toLowerCase().replace(/&/g, ' and ').replace(/'s\b/g, '');
+  return new Set(first.split(/[^a-z0-9]+/).filter((t) => t && !HOUSE_GENERIC.has(t)));
+}
+const houseOf = (venue) => [...houseTokens(venue)].sort().join(' ');
+
+/**
+ * Two venue strings name the same house: one's distinctive tokens are a subset of the other's (a sub-stage or
+ * fuller name still matches). Unknown on either side (empty, or only generic words / a placeholder) counts as
+ * the same: no proof they differ. BRO-8488: same title in the same metro with openings days apart is a
+ * different production when the house differs (Paramount vs Goodman A Christmas Carol).
+ */
+function sameHouse(a, b) {
+  const x = houseTokens(a), y = houseTokens(b);
+  if (!x.size || !y.size) return true;
+  const sub = (p, q) => [...p].every((t) => q.has(t));
+  return sub(x, y) || sub(y, x);
+}
+
 /**
  * Match a staged production against existing shows. Returns the existing show
  * (a duplicate) or null. Titles compare normalised; a tour or earlier run of
@@ -274,7 +298,7 @@ function findDuplicate(entry, existingShows, city = getCity('chicago'), tourStop
       continue;
     }
     const so = Date.parse(s.openingDate || '');
-    if (s.category === 'regional' && sameMetro(s) && Number.isFinite(open) && Number.isFinite(so) && Math.abs(open - so) < 120 * 86400000) return s;
+    if (s.category === 'regional' && sameMetro(s) && sameHouse(entry.venue, s.venue) && Number.isFinite(open) && Number.isFinite(so) && Math.abs(open - so) < 120 * 86400000) return s;
     if (s.category === 'tour') {
       // BRO-8454: a same-title tour is only this production when it plays this metro near the
       // staged dates. The old any-market 400-day match dropped real local runs (a tour that never
@@ -293,7 +317,7 @@ function findDuplicate(entry, existingShows, city = getCity('chicago'), tourStop
     // Manchester or other-city regional row is a different production, and a duplicate verdict
     // is final, so the old any-market fallthrough silently dropped real local productions
     // (Paramount A Christmas Carol vs the West End row, Citadel It's a Wonderful Life vs Broadway).
-    if (sameMetro(s) && Number.isFinite(open) && Number.isFinite(so) && Math.abs(open - so) < 120 * 86400000) return s;
+    if (sameMetro(s) && sameHouse(entry.venue, s.venue) && Number.isFinite(open) && Number.isFinite(so) && Math.abs(open - so) < 120 * 86400000) return s;
   }
   return null;
 }
@@ -316,5 +340,5 @@ function dedupeId(entry, page, taken) {
 module.exports = {
   dedupeId,
   MIN_REVIEWS, TOUR_HOUSES, VIRTUAL_VENUE,
-  normTitle, slugify, linkedReviews, prefilter, detailFilter, venueLine, venueLineFromCities, buildShowEntry, findDuplicate, looksLikeNonPlay, isAnnualReturn,
+  normTitle, slugify, linkedReviews, prefilter, detailFilter, venueLine, venueLineFromCities, buildShowEntry, findDuplicate, looksLikeNonPlay, isAnnualReturn, sameHouse, houseOf,
 };
