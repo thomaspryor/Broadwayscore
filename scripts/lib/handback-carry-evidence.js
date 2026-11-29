@@ -14,16 +14,13 @@ function verdict(r) {
   if (r.carried === 0) return { pass: false, why: `${r.plain} post-landing hand-back(s), none carried a patch (check each: no change, 2-run cap or oversize are legitimate plain notes)` };
   return { pass: true, why: `${r.carried} of ${r.total} post-landing hand-back(s) carried the patch` };
 }
-async function fetchHandBacks(sinceIso = LANDED_AT, key = process.env.LINEAR_API_KEY) {
-  if (!key) throw new Error('LINEAR_API_KEY not set');
+async function fetchHandBacks(sinceIso = LANDED_AT, gql = require('./linear-client').graphql) {
   const out = []; let after = null;
   for (let i = 0; i < 20; i++) {
-    const res = await fetch('https://api.linear.app/graphql', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: key }, signal: AbortSignal.timeout(30000), body: JSON.stringify({
-      query: 'query($after:String,$since:DateTimeOrDuration){comments(first:100,after:$after,filter:{createdAt:{gte:$since},body:{contains:"Codex runner: out of time"}}){nodes{createdAt body issue{identifier}}pageInfo{hasNextPage endCursor}}}', variables: { after, since: sinceIso } }) });
-    const j = await res.json();
-    if (j.errors) throw new Error(JSON.stringify(j.errors).slice(0, 300));
-    out.push(...j.data.comments.nodes.map((n) => ({ createdAt: n.createdAt, body: n.body, issue: n.issue.identifier })));
-    const p = j.data.comments.pageInfo; if (!p.hasNextPage) break; after = p.endCursor;
+    const data = await gql('query($after:String,$since:DateTimeOrDuration){comments(first:100,after:$after,filter:{createdAt:{gte:$since},body:{contains:"Codex runner: out of time"}}){nodes{createdAt body issue{identifier}}pageInfo{hasNextPage endCursor}}}', { after, since: sinceIso });
+    const c = (data && data.data ? data.data : data).comments;
+    out.push(...c.nodes.map((n) => ({ createdAt: n.createdAt, body: n.body, issue: n.issue.identifier })));
+    if (!c.pageInfo.hasNextPage) break; after = c.pageInfo.endCursor;
   }
   return out;
 }
