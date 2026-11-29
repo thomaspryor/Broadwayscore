@@ -84,6 +84,7 @@ const DATE_BASED_WRONGPROD_PREFIXES = [
   'Tour transfer',
   'Auto-flagged: URL date',
   'Other-production url guard',
+  'Wrong-city hub guard', // BRO-8473: url-only, body text cannot refute it
 ];
 
 // collect-review-texts.js's anticipatory-pre-opening-post gate stamps this

@@ -425,11 +425,91 @@ const PREVIEW_START_MAX_LEAD_DAYS = 60;
  * @param {boolean} [opts.humanReviewedEarlyPublish] - Manual clear flag from source file
  * @param {number} [opts.graceDays] - Override default 2-day grace (non-preview outlets)
  * @param {number} [opts.gracePreviewHeavyOutlet] - Override 0-day grace for preview-heavy outlets
+ * @param {string} [opts.url] - The page url. A regional page whose url says review, and whose
+ *   opts.text names a distinctive word of opts.showVenue, gets the 14-day grace (BRO-8471); without
+ *   them regional keeps the 2-day default.
+ * @param {string} [opts.text] - The review body (fullText, or the parked wrongFullText).
+ * @param {string|object} [opts.showVenue] - The show's venue (read-only gate input).
  * @param {string} [opts.previewsStartDate] - Show's first preview (YYYY-MM-DD). Reviews dated on/after it
  *   are not anticipatory for non-preview-heavy outlets (BRO-8324). Ignored when more than
  *   PREVIEW_START_MAX_LEAD_DAYS before openingDate.
  * @returns {{ rejected: boolean, reason?: string, daysBeforeOpening?: number, outletCategory?: 'preview-heavy'|'default' }}
  */
+/**
+ * BRO-8471: does the url path say this page is a review? "review", "reviews", "critic",
+ * "critique" count. The query string is ignored (?q=review proves nothing), and a path
+ * that also says "preview" or sits under /events/ or /tickets/ is not a review page
+ * (/theatre-reviews/previews/x is a preview piece, which is what the gate exists to catch).
+ * @param {string|null|undefined} url
+ * @returns {boolean}
+ */
+function isReviewSlugUrl(url) {
+  if (typeof url !== 'string' || !url) return false;
+  let p = url;
+  try { p = new URL(url).pathname; } catch { p = url.split(/[?#]/)[0]; }
+  try { p = decodeURIComponent(p); } catch { /* malformed escape: test raw */ }
+  if (/preview|\/(events?|tickets?|calendar|whats-on)\//i.test(p)) return false;
+  return /review|(?<![a-z])(critic|critique)(?![a-z])/i.test(p);
+}
+
+// Words that name no particular house: a match on one of them proves nothing.
+const VENUE_STOPWORDS = new Set(['theatre', 'theater', 'theatres', 'theaters', 'center', 'centre', 'the',
+  'arts', 'art', 'stage', 'stages', 'company', 'studio', 'studios', 'hall', 'house', 'main', 'street',
+  'performing', 'cultural', 'new', 'and', 'for', 'playhouse', 'repertory', 'festival', 'city', 'downtown',
+  'mainstage', 'space', 'black', 'box', 'room', 'auditorium', 'opera', 'music', 'university', 'college',
+  'school', 'community']);
+
+const foldAccents = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+function wordsOf(segment) {
+  return segment.trim().split(/[\s-]+/)
+    .map((w) => foldAccents(w).replace(/[^A-Za-z']/g, ''))
+    .filter((w) => w.length >= 4 && !VENUE_STOPWORDS.has(w.toLowerCase()));
+}
+
+/**
+ * BRO-8471: the distinctive words of a venue string ("Umbrella Arts, Concord, MA" ->
+ * Umbrella, Concord): 4+ letters, not a stopword, not a 2-letter state code, accents folded.
+ * With { nameOnly: true } only the house name (the part before the first comma) counts:
+ * the town alone does not identify a production (another house in the same town
+ * mentions it too).
+ * @param {string|{name?:string}|null|undefined} venue
+ * @param {{nameOnly?: boolean}} [o]
+ * @returns {string[]}
+ */
+// Venue name as a plain string (a read for matching, never a write).
+function venueString(x) {
+  if (typeof x === 'string') return x;
+  return x && typeof x.name === 'string' ? x.name : '';
+}
+function venueTokens(venue, o = {}) {
+  const v = venueString(venue);
+  const segs = v.split(/[,()/\u2013\u2014]|\s-\s/);
+  return [...new Set((o.nameOnly ? segs.slice(0, 1) : segs).flatMap(wordsOf))];
+}
+
+/**
+ * BRO-8471: does the review text name the venue's house (a distinctive word of the name
+ * before the first comma, or the whole name when it has none)? A one-word generic name
+ * never matches: fail closed.
+ * @param {string|null|undefined} text
+ * @param {string|{name?:string}|null|undefined} venue
+ * @returns {boolean}
+ */
+function textNamesVenue(text, venue) {
+  if (typeof text !== 'string' || !text) return false;
+  const t = foldAccents(text);
+  const toks = venueTokens(venue, { nameOnly: true });
+  if (toks.length) return toks.some((w) => new RegExp(`\\b${w}\\b`, 'i').test(t));
+  // A short house name ("Theater Wit", "The Den Theatre") has no 4-letter distinctive
+  // word, so the whole name must appear ("Den Theatre", leading "The" optional).
+  const v = venueString(venue);
+  const words = foldAccents(v.split(/[,()/\u2013\u2014]|\s-\s/)[0]).replace(/^\s*the\s+/i, '')
+    .split(/\s+/).map((w) => w.replace(/[^A-Za-z']/g, '')).filter(Boolean);
+  if (words.length < 2) return false;
+  return new RegExp(`\\b${words.join('\\s+')}\\b`, 'i').test(t);
+}
+
 function isAnticipatoryPreviewPost(publishDate, openingDate, outletId, opts = {}) {
   if (opts.humanReviewedEarlyPublish === true) {
     return { rejected: false };
@@ -445,11 +525,22 @@ function isAnticipatoryPreviewPost(publishDate, openingDate, outletId, opts = {}
   }
 
   const isPreviewHeavy = !!(outletId && PREVIEW_HEAVY_OUTLETS.has(String(outletId).toLowerCase()));
-  const isOffBroadway = opts.category === 'off-broadway' || opts.category === 'off-west-end';
+  // BRO-8471: a regional page whose url says it is a review shares the 14-day grace.
+  // Regional houses run no press-embargo cadence, and most regional opening dates are
+  // review-seeded (first-review-date, tic-first-review, guardian-review, bww-first-review),
+  // so they sit after the real first night: the 2-day default flagged real reviews
+  // published 3-14 days "early" (Bat Boy at Umbrella Stage: run from 2026-09-25, stored
+  // opening 10-13). The url condition keeps the gate on what it still catches there:
+  // "X presents", "/events/", "preview" and season-announcement pages (9 of the 30 flags
+  // a category-wide 14 days would have cleared, 2026-11-29 sweep). The text must also
+  // name the show's house (not just the town): an early review of ANOTHER production of the title
+  // (nuvo's Actors Theatre of Indiana Little Shop, filed under the Biograph row) stays out.
+  const isOffBroadway = opts.category === 'off-broadway' || opts.category === 'off-west-end'
+    || (opts.category === 'regional' && isReviewSlugUrl(opts.url) && textNamesVenue(opts.text, opts.showVenue));
   // Selection precedence (most specific wins):
   //   1. Explicit opts.graceDays override (used by tests + callers that know)
   //   2. Preview-heavy outlet → 0-day grace (always tight, regardless of category)
-  //   3. Off-Broadway / Off-West-End → 14-day grace (no embargo cadence)
+  //   3. Off-Broadway / Off-West-End / regional → 14-day grace (no embargo cadence)
   //   4. Broadway / West-End default → 2-day grace (embargo lift)
   let graceDays;
   if (opts.graceDays != null) {
@@ -493,6 +584,10 @@ function isAnticipatoryPreviewPost(publishDate, openingDate, outletId, opts = {}
 
 module.exports = {
   OFF_BROADWAY_GRACE_DAYS_BEFORE_OPENING,
+  isReviewSlugUrl,
+  venueTokens,
+  textNamesVenue,
+  VENUE_STOPWORDS,
   isNotBroadway,
   isUrlYearOutsideWindow,
   curtainupSuffixYear,

@@ -1167,7 +1167,7 @@ function shouldPreserveExclusionFlagsOnUrlRecovery(data) {
   const reason = d.wrongProductionReason;
   const wrongProduction = d.wrongProduction === true
     && typeof reason === 'string'
-    && DATE_ONLY_AUTO_REASONS.has(reason)
+    && DATE_ONLY_AUTO_REASONS.has(reason) // BRO-8473: wrong_city_hub is deliberately NOT preserved, a corrected URL must clear it
     && d.humanReviewedEarlyPublish !== true;
   const wrongShow = d.wrongShow === true && isUrlIndependentWrongShowReason(d.wrongShowReason);
   return { wrongProduction, wrongShow };

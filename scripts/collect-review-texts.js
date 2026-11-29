@@ -146,6 +146,7 @@ const { runScoreExtractorPrePass } = require('./lib/score-extractor-prepass');
 const { classifyIncompleteReason, applyIncompleteReason } = require('./lib/incomplete-reason');
 const { isTourReviewExcerpt, tourContextForShow, isFilmTvReview } = require('./lib/excerpt-validation');
 const { isAnticipatoryPreviewPost } = require('./lib/content-filters');
+const { shouldFlagWrongCityHub, WRONG_CITY_HUB_REASON } = require('./lib/bww-hub-city'); // BRO-8473
 const {
   NO_DATE_SENTINEL,
   buildShowRecencyMap,
@@ -4987,6 +4988,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
     let showTourLegs = null;
     let showCategory = null;
     let showPreviewsStart = null;
+    let showVenue = null;
     try {
       if (!_showsJsonCache) _showsJsonCache = JSON.parse(fs.readFileSync('data/shows.json', 'utf8'));
       const showMeta = _showsJsonCache.shows.find(s => s.id === (data.showId || review.showId));
@@ -4995,6 +4997,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
       showTourLegs = showMeta?.tourLegs || null;
       showCategory = showMeta?.category || null;
       showPreviewsStart = showMeta?.previewsStartDate || null; // BRO-8324
+      showVenue = showMeta?.venue || null; // BRO-8471
     } catch (e) { /* shows.json unavailable — skip gate (fail-open) */ }
 
     // BRO-5351: a URL date is never stored, but the gate still judges on it in
@@ -5011,6 +5014,9 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
             humanReviewedEarlyPublish: data.humanReviewedEarlyPublish === true,
             category: showCategory,
             previewsStartDate: showPreviewsStart,
+            url: data.url || review.url, // BRO-8471
+            text: data.fullText || data.wrongFullText,
+            showVenue,
           }
         );
     // BRO-2770: the body's own byline disagrees with publishDate and is NOT
@@ -5020,7 +5026,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
     const bodyMismatch = anticip.rejected ? detectBodyDateMismatch(data) : null;
     const bodyDateClears = bodyMismatch && !isAnticipatoryPreviewPost(
       bodyMismatch.bodyDate, showOpeningDate, data.outletId || review.outletId,
-      { humanReviewedEarlyPublish: data.humanReviewedEarlyPublish === true, category: showCategory, previewsStartDate: showPreviewsStart }
+      { humanReviewedEarlyPublish: data.humanReviewedEarlyPublish === true, category: showCategory, previewsStartDate: showPreviewsStart, url: data.url || review.url, text: data.fullText || data.wrongFullText, showVenue }
     ).rejected;
     if (bodyDateClears) {
       console.log(`  ⚠ STALE publishDate ${bodyMismatch.publishDate}: body byline says ${bodyMismatch.bodyDate} — not flagging anticipatory; held for date/url repair`);
@@ -5043,6 +5049,28 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
       // Skip score routing and content verification — the rest of this
       // function still runs but the flagged fullText=null causes downstream
       // rebuild to exclude this review.
+    }
+  }
+
+  // BRO-8473: wrong-city guard. A BWW regional review whose city hub (/palm-springs/article/...) lies outside the
+  // show's region is another production's review. Url-only, so no body is needed; humans' clears are honored.
+  {
+    let cityShow = null;
+    try {
+      if (!_showsJsonCache) _showsJsonCache = JSON.parse(fs.readFileSync('data/shows.json', 'utf8'));
+      cityShow = _showsJsonCache.shows.find(s => s.id === (data.showId || review.showId)) || null;
+    } catch (e) { /* shows.json unavailable: skip gate (fail-open) */ }
+    const cityHub = shouldFlagWrongCityHub({ ...data, url: data.url || review.url }, cityShow);
+    if (cityHub.flag && !laneHeld(data, 'wrongProduction')) {
+      console.log(`  ✗ WRONG-CITY HUB: ${cityHub.detail}`);
+      if (!quarantineBody(data)) data.fullText = null;
+      data.wrongProduction = true;
+      invalidateWrongProductionAutoClear(data);
+      data.wrongProductionReason = WRONG_CITY_HUB_REASON;
+      data.wrongProductionNote = `Wrong-city hub guard: ${cityHub.detail}`;
+      data.wrongProductionDetail = cityHub.detail;
+      data.wrongProductionDetectedAt = new Date().toISOString();
+      data.wrongProductionDetectedBy = 'ingest-city-hub-gate';
     }
   }
 

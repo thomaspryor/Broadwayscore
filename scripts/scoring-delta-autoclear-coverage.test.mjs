@@ -309,3 +309,18 @@ describe('scoring-delta.js guardsIdentical fast-path coverage (BRO-3338)', () =>
     assert.deepStrictEqual(missing, ['shouldAutoClearWrongProduction']);
   });
 });
+
+// BRO-8471: the anticipatory replay used the top-level working-tree require for BOTH sides,
+// so a content-filters.js grace change always reported 0 newly included, and the
+// guards-identical shortcut never compared the gate at all.
+test('scoring-delta replays the anticipatory gate per side and fingerprints it', () => {
+  const fs = require('fs');
+  const src = fs.readFileSync(new URL('./scoring-delta.js', import.meta.url), 'utf8');
+  const loaders = src.match(/__contentFilters:/g) || [];
+  assert.ok(loaders.length >= 2, 'both guard loaders must expose __contentFilters');
+  assert.match(src, /sideFilters\.isAnticipatoryPreviewPost\(/, 'the replay must call the side gate');
+  assert.ok((src.match(/__contentFiltersSrc:/g) || []).length >= 2, 'both guard loaders must expose the content-filters source');
+  // The whole source, not the gate alone: the gate calls unexported helpers (venue tokens,
+  // stopwords), so comparing only its toString() missed edits to them (BRO-8471 review).
+  assert.match(src, /baseline\.__contentFiltersSrc \|\| ''\) === \(working\.__contentFiltersSrc/, 'guardsIdentical must compare the content-filters source');
+});

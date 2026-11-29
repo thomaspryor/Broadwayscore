@@ -26,6 +26,7 @@
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const { quarantineBody } = require('./lib/quarantine-body');
 const { OTHER_PRODUCTION_URL_REASON } = require('./lib/other-production-signal');
+const { WRONG_CITY_HUB_REASON } = require('./lib/bww-hub-city'); // BRO-8473
 const { verifierExcerpt } = require('./lib/excerpt-fields');
 const fs = require('fs');
 const { readReviewForUpdate, persistReviewSnapshot } = require('./lib/persist-review-snapshot');
@@ -418,7 +419,7 @@ async function processRecover(items) {
           // The url itself proves another production (BRO-5015); an LLM reading
           // the body cannot outrank that, and its override would exempt the
           // file from the guard for good.
-          if (data.wrongProductionReason === OTHER_PRODUCTION_URL_REASON) {
+          if (data.wrongProductionReason === OTHER_PRODUCTION_URL_REASON || data.wrongProductionReason === WRONG_CITY_HUB_REASON) { // BRO-8473
             console.log(`  KEEP ${label}: flag is url-proven (${OTHER_PRODUCTION_URL_REASON}), not recovering`);
             stampJudged(item, verdictCache.RECOVER_FIELDS, 'kept-url-proven', result);
             continue;

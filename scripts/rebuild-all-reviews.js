@@ -134,6 +134,7 @@ const { isAnticipatoryPreviewPost } = require('./lib/content-filters');
 const { evaluateRepublishedReview, humanFlagOutranksScriptClear, republishGuardOpen } = require('./lib/run-contamination');
 const { detectPriorRunRepublish, shouldReleasePriorRunRepublish } = require('./lib/prior-run-republish-guard');
 const { detectOtherProductionUrl, shouldReleaseOtherProductionUrl, OTHER_PRODUCTION_URL_REASON } = require('./lib/other-production-signal');
+const { shouldFlagWrongCityHub, shouldReleaseWrongCityHub, WRONG_CITY_HUB_REASON } = require('./lib/bww-hub-city'); // BRO-8473
 const { resolveBackfillPublishDate, resolveGuardReviewDate } = require('./lib/backfill-publish-date');
 const { COLLECTED_BEFORE_PREVIEWS_REASON, COLLECTED_BEFORE_PREVIEWS_NOTE_PREFIX, shouldFlagCollectedBeforePreviews } = require('./lib/collected-before-previews');
 const { guardPublishDate, evaluateDatelessRevivalGuard, earliestShowDate, evaluateDateGuard, evaluatePreWindowInclusion, PRE_WINDOW_DAYS } = require('./lib/date-guard');
@@ -1851,6 +1852,8 @@ const crossShowFingerprints = new Map();
   let priorRunRepublishFlagged = 0;
   let republishedEarlierYearFlagged = 0;
   let otherProductionUrlFlagged = 0;
+  let wrongCityHubFlagged = 0;
+  let wrongCityHubReleased = 0;
   let flagOutranksClearHealed = 0;
   let datelessRevivalAutoCleared = 0;
   let collectedBeforePreviewsFlagged = 0;
@@ -2044,6 +2047,9 @@ const crossShowFingerprints = new Map();
             {
               category: showRecord && showRecord.category,
               previewsStartDate: showRecord && showRecord.previewsStartDate, // BRO-8324
+              url: d.url, // BRO-8471: regional review-slug grace
+              text: d.fullText || d.wrongFullText, // same order as collect-review-texts.js
+              showVenue: showRecord && showRecord.venue,
               // BRO-2828: humanReviewedEarlyPublish is the documented operator
               // opt-out for the anticipatory gate, but this recheck used to
               // drop it, so the opt-out could not clear a flag from here. The
@@ -2102,6 +2108,17 @@ const crossShowFingerprints = new Map();
           console.log(`  [OTHER-PRODUCTION-URL-RELEASED] ${sid}/${f}`);
         }
 
+        // BRO-8473: lift our own wrong_city_hub flag once the show's city and the url's BWW hub agree again.
+        if (shouldReleaseWrongCityHub(d, showRecord) && !isClassAContaminated(d, showRecord)) {
+          d.wrongProduction = false;
+          d.wrongProductionAutoCleared = `rebuild: BWW hub now matches the show city (was: ${d.wrongProductionNote || d.wrongProductionDetail || WRONG_CITY_HUB_REASON})`;
+          d.wrongProductionAutoClearedAt = new Date().toISOString().split('T')[0];
+          for (const k of ['wrongProductionNote', 'wrongProductionReason', 'wrongProductionDetail', 'wrongProductionDetectedAt', 'wrongProductionDetectedBy']) delete d[k];
+          restoreParkedFullText(d, { keepIfCvWrongProduction: true, source: WRONG_CITY_HUB_REASON }); // the ingest gate parked the body
+          if (isStaleScoreInput(d, showRecord, fp)) markRescoreNeeded(d, 'wrongProduction cleared (BWW hub matches show city)');
+          if (safeWriteReview(fp, d, { force: true })?.wrote !== false) wrongCityHubReleased++;
+        }
+
         if (d.wrongProduction || d.wrongShow) continue;
 
         // Records mid-URL-correction are NOT evidence: the body has not been
@@ -2137,6 +2154,20 @@ const crossShowFingerprints = new Map();
           if (safeWriteReview(fp, rec)?.wrote !== false) otherProductionUrlFlagged++;
           return true;
         };
+        // BRO-8473: a BWW regional review whose city hub (/palm-springs/article/...) is outside the show's region
+        // belongs to another production. Url-only, so it applies to files mid-URL-correction too.
+        if (wpAuditOpen) {
+          const cityHub = shouldFlagWrongCityHub(d, showRecord);
+          if (cityHub.flag) {
+            console.log(`  [WRONG-CITY-HUB] ${sid}/${f}: ${cityHub.detail}`);
+            d.wrongProduction = true;
+            invalidateWrongProductionAutoClear(d);
+            d.wrongProductionReason = WRONG_CITY_HUB_REASON;
+            d.wrongProductionNote = `Wrong-city hub guard: ${cityHub.detail}`;
+            if (safeWriteReview(fp, d)?.wrote !== false) wrongCityHubFlagged++;
+            continue;
+          }
+        }
         if (shouldWithholdStaleExclusionFlag(d)) {
           // The withhold exists because publishDate may describe the OLD article.
           // The url's own signals do not read publishDate, and a url-swapped file
@@ -2302,6 +2333,9 @@ const crossShowFingerprints = new Map();
   }
   if (flagOutranksClearHealed > 0) {
     console.log(`Flag-outranks-clear: retracted a script clear on ${flagOutranksClearHealed} reviews a later plan flagged\n`);
+  }
+  if (wrongCityHubFlagged > 0 || wrongCityHubReleased > 0) {
+    console.log(`Wrong-city hub guard: flagged ${wrongCityHubFlagged}, released ${wrongCityHubReleased} (BWW hub outside the show's region)\n`);
   }
   if (otherProductionUrlFlagged > 0) {
     console.log(`Other-production url guard: flagged ${otherProductionUrlFlagged} reviews whose url proves another production\n`);

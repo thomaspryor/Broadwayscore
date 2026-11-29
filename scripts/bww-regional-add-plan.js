@@ -123,8 +123,15 @@ async function main() {
         const text = articleText(html, url);
         if (text.length < 400) { out.held.push(`${m.title}: review text too short`); continue; }
         let reading;
-        try { reading = await askGemini(A.buildPrompt({ headline: m.headline || m.title, text, reviewDate: m.firstReview })); } catch (e) { out.held.push(`${m.title}: model failed (${String(e.message).slice(0, 80)})`); continue; }
-        const checked = A.checkReading(reading, { text, today, headline: m.headline || m.title });
+        let checked;
+        try {
+          // One re-read when the first reading was empty or named a theatre the text does not contain (model variance).
+          for (let attempt = 0; attempt < 2; attempt++) {
+            reading = await askGemini(A.buildPrompt({ headline: m.headline || m.title, text, reviewDate: m.firstReview }));
+            checked = A.checkReading(reading, { text, today, headline: m.headline || m.title });
+            if (!A.worthRereading(checked)) break;
+          }
+        } catch (e) { out.held.push(`${m.title}: model failed (${String(e.message).slice(0, 80)})`); continue; }
         if (!checked.ok) { out.held.push(`${m.title}: ${checked.reason}`); continue; }
         const f = checked.facts;
         if (f.kind !== 'professional') {

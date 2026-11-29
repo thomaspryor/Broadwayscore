@@ -774,20 +774,6 @@
     "queuedAt": "2026-11-29T02:30:35.252Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-11-29.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-11-29T03:04:37.590Z"
-  },
-  {
     "conditionKey": "land:land/bro-8471-regional-grace",
     "title": "Landing blocked: unit-tests-node red on land/bro-8471-regional-grace",
     "description": "land.yml did not land land/bro-8471-regional-grace: the unit-tests-node gate went red at d6a11ba887. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46221240871",
@@ -817,5 +803,64 @@
       }
     ],
     "queuedAt": "2026-11-29T03:42:54.025Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-11-29.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-11-29T04:43:59.080Z"
+  },
+  {
+    "conditionKey": "opening-night-remediation-exhausted-empty-cast:fly-you-fools-off-west-end-2026",
+    "title": "Auto-remediation gave up on fly-you-fools-off-west-end-2026",
+    "description": "empty-cast keeps failing after 2 automatic attempt(s) in 24h. Remaining fix: backfill-cast-web.yml {\"show_filter\":\"fly-you-fools-off-west-end-2026\",\"category\":\"off-west-end\",\"force\":\"true\"}",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-11-29T05:13:48.963Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8473-wrong-city-hub",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-8473-wrong-city-hub",
+    "description": "land.yml did not land land/bro-8473-wrong-city-hub: the scripts-lib-tests gate went red at 83262e0e46. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46228216011",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8473-wrong-city-hub"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "83262e0e468a59116cd9fdfcfb3d6697c2b78f6e"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46228216011"
+      }
+    ],
+    "queuedAt": "2026-11-29T05:34:15.030Z"
   }
 ]
