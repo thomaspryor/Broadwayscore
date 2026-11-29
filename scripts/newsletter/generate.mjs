@@ -2422,6 +2422,8 @@ function londonSection() {
   // FIRST card, or the email contradicts its own subject line (owner,
   // 2026-08-02: subject said Tao of Glass, cards led with Brainiac Live).
   // Float it to the front; the rest keep the gold-first/score-desc order.
+  // (WE edition: catch-ups then move under "Also opened recently" below,
+  // except the lede show itself, which stays the first full card.)
   // WE edition only: in the US edition the subject rarely names a London show
   // (WE_OPENING_SECONDARY_BASE ranks below every NY opening), so reordering
   // its London cards for a subject that never mentions them is noise.
@@ -2461,8 +2463,13 @@ function londonSection() {
   // the main heading only holds this week's openings and matches the lede's
   // "N openings" count (owner, 2026-11-29: the intro said 9 openings over a
   // list of 18). The BW edition's London Openings keeps one list.
-  const fresh = IS_WE ? withScore.filter(x => !x.isCatchUp) : withScore;
-  const late = IS_WE ? withScore.filter(x => x.isCatchUp) : [];
+  // The lede show (floated above) always stays a full card under the main
+  // heading, even when NEWSLETTER_WE_LEAD names a catch-up, so the subject
+  // never names a show buried in the compact block below.
+  const ledeEntry = ledeStory ? withScore.find(x => x.s.id === ledeStory.s.id) : null;
+  const isLate = (x) => IS_WE && x.isCatchUp && !(ledeEntry && x === ledeEntry && withScore.some(y => !y.isCatchUp));
+  const fresh = withScore.filter(x => !isLate(x));
+  const late = withScore.filter(isLate);
   // Heading must match the cards (owner, 2026-11-08: "Opened in the West End"
   // over a list of only Off West End shows read as an error).
   const _cats = new Set(fresh.map(x => x.s.category));
@@ -2472,7 +2479,7 @@ function londonSection() {
       fresh.map(x => showRow(x.s, { showMarket: true })).join('') + (late.length ? '' : seeAllCard))
     : '';
   const lateHtml = late.length
-    ? sectionWrap(sectionHeading('Also opened recently', 'the last two weeks'),
+    ? sectionWrap(sectionHeading('Also opened recently'),
       `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#1a1a24" class="cardbg" style="margin-bottom:12px;">
     <tr><td style="padding:4px 16px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">${recentOpeningRows(late.map(x => ({ s: x.s, a: x.agg })))}</table></td></tr>
   </table>` + seeAllCard)

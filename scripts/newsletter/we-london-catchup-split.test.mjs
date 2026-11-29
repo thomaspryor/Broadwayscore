@@ -46,7 +46,9 @@ test('WE edition keeps grace-window catch-ups out from under the main London hea
     const inWeekAt = html.indexOf(IN_WEEK, main);
     const catchUpAt = html.indexOf(CATCH_UP, main);
     assert.ok(inWeekAt > main && inWeekAt < late, `${IN_WEEK} (in-week) must sit under the main heading`);
-    assert.ok(catchUpAt > late, `${CATCH_UP} (catch-up) must sit under "Also opened recently", not the main heading`);
+    const seeAllAt = html.indexOf('Explore the full West End Scorecard', late);
+    assert.ok(seeAllAt > late, 'expected the West End see-all link to close the London block');
+    assert.ok(catchUpAt > late && catchUpAt < seeAllAt, `${CATCH_UP} (catch-up) must sit under "Also opened recently", not the main heading`);
     // Every "Opened <date>" line between the two headings is inside the week.
     const block = html.slice(main, late);
     const dates = [...block.matchAll(/Opened (Mon|Tue|Wed|Thu|Fri|Sat|Sun) Nov (\d+)/g)].map(m => Number(m[2]));
