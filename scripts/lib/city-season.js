@@ -67,6 +67,24 @@ const monthIn = (text, iso) => {
 };
 
 /**
+ * BRO-8493: the month must be named NEAR the title, not anywhere on the page (a footer, a header or another
+ * show's dates would corroborate a date the LLM invented for this title). True when the start or end month
+ * (with a day number) shows up within MONTH_WINDOW chars of any occurrence of the title in the page text.
+ */
+const MONTH_WINDOW = 400;
+function monthNearTitle(pageText, title, row) {
+  const words = String(title).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').split(/[^A-Za-z0-9]+/).filter(Boolean);
+  if (!words.length) return false;
+  const text = String(pageText || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+  const re = new RegExp(words.join('[^A-Za-z0-9]+'), 'gi');
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    const win = text.slice(Math.max(0, m.index - MONTH_WINDOW), m.index + m[0].length + MONTH_WINDOW);
+    if (monthIn(win, row.start) || monthIn(win, row.end)) return true;
+  }
+  return false;
+}
+
+/**
  * BRO-8477: a heading the page renders in capitals comes back from the reader in capitals, and a shouted
  * title in shows.json fails validate-data. BRO-3920 bars guessing a casing from the string, so the only
  * casing used is one the page itself prints in mixed case. Returns that spelling, or null (hold the row).
@@ -82,7 +100,7 @@ const SMALL_WORDS = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'in', 'on', 'a
 
 /**
  * LLM rows read from a theatre's season page -> season rows. Nothing the page does not say survives:
- * the title must appear in the page text, the start or end month must be named there, and a production link
+ * the title must appear in the page text, the start or end month must be named within ~400 chars of it, and a production link
  * must be one of the page's own links.
  */
 function fromPageRows(rows, { theatre, pageText, pageLinks = [], pageUrl, today, horizonDays = HORIZON_DAYS }) {
@@ -96,7 +114,7 @@ function fromPageRows(rows, { theatre, pageText, pageLinks = [], pageUrl, today,
     if (isShoutedTitle(title)) { title = casedSpelling(title, pageText); if (!title) continue; }
     const row = { title, theatre: theatre.name, city: theatre.city, start: r.start, end: r.end, source: 'theatre-season-page', type: r.type, pageUrl: links.has(r.url) ? r.url : pageUrl, image: null };
     if (!usableWindow(row, today, horizonDays)) continue;
-    if (!monthIn(pageText, row.start) && !monthIn(pageText, row.end)) continue;
+    if (!monthNearTitle(pageText, title, row) && !monthNearTitle(pageText, r.title, row)) continue;
     out.push(row);
   }
   return out;

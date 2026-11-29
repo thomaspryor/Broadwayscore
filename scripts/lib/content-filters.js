@@ -500,7 +500,21 @@ function textNamesVenue(text, venue) {
   if (typeof text !== 'string' || !text) return false;
   const t = foldAccents(text);
   const toks = venueTokens(venue, { nameOnly: true });
-  if (toks.length) return toks.some((w) => new RegExp(`\\b${w}\\b`, 'i').test(t));
+  if (toks.length > 1) return toks.some((w) => new RegExp(`\\b${w}\\b`, 'i').test(t));
+  // BRO-8493: one token left after the stopwords ("Court", "Victory", "Alliance", "Signature": 17 live
+  // regional venues) is a common word, so a bare match proves nothing. It must appear in its
+  // capitalized proper-noun form AND sit beside a house word ("Court Theatre", "the Alliance Stage")
+  // or come with the venue's town ("Court ... Chicago").
+  if (toks.length === 1) {
+    const w = toks[0];
+    const cap = w[0].toUpperCase() + w.slice(1);
+    if (!new RegExp(`\\b${cap}\\b`).test(t)) return false;
+    const anyCase = (x) => `[${x[0].toUpperCase()}${x[0]}]${x.slice(1)}`;
+    const house = `(?:${['theatre', 'theater', 'theatres', 'theaters', 'stage', 'playhouse', 'rep', 'repertory', 'center', 'centre',
+      'company', 'arts', 'festival', 'studio', 'studios', 'hall', 'house'].map(anyCase).join('|')})`;
+    if (new RegExp(`\\b${cap}\\s+${house}\\b|\\b${house}\\s+(?:(?:of|at)\\s+)?(?:the\\s+)?${cap}\\b`).test(t)) return true;
+    return venueTokens(venue).filter((c) => c !== w).some((c) => new RegExp(`\\b${c[0].toUpperCase() + c.slice(1)}\\b`).test(t));
+  }
   // A short house name ("Theater Wit", "The Den Theatre") has no 4-letter distinctive
   // word, so the whole name must appear ("Den Theatre", leading "The" optional).
   const v = venueString(venue);

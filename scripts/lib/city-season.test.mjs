@@ -88,3 +88,22 @@ test('city-season-sync.js routes every candidate through planArt and has no art-
   assert.match(src, /S\.planArt\(cands\)/);
   assert.doesNotMatch(src, /!\s*(c\.)?art\b[^;]{0,200}\bcontinue\b/, 'no art-based drop of a production');
 });
+
+// BRO-8493: the month corroboration is local to the title, not page-wide.
+const pageRow = (title, start, end) => [{ title, start, end, type: 'play' }];
+const pageOpts = (pageText) => ({ theatre: { name: 'Test Rep', city: 'Boston' }, pageText, pageUrl: 'https://x.org/s', today: '2026-11-29' });
+
+test('month only in a footer, far from the title: row dropped (hallucinated date)', () => {
+  const text = 'Our Season. Hamlet is coming soon to the main stage. ' + 'Subscribe for updates and news. '.repeat(40) + 'Box office closed Dec 25.';
+  assert.deepEqual(S.fromPageRows(pageRow('Hamlet', '2026-12-05', '2027-01-10'), pageOpts(text)), []);
+});
+
+test('month printed beside the title (before or after): row kept', () => {
+  assert.equal(S.fromPageRows(pageRow('Hamlet', '2026-12-05', '2027-01-10'), pageOpts('Now playing: Hamlet Dec 5 - Jan 10 at Test Rep. ' + 'x '.repeat(300))).length, 1);
+  assert.equal(S.fromPageRows(pageRow('Hamlet', '2026-12-05', '2027-01-10'), pageOpts('x '.repeat(100) + 'Dec 5 to Jan 10. Hamlet by Shakespeare.')).length, 1);
+});
+
+test('the title appears twice and only the second occurrence has the month: kept', () => {
+  const text = 'Hamlet. ' + 'filler '.repeat(150) + 'Hamlet Dec 5 - Jan 10.';
+  assert.equal(S.fromPageRows(pageRow('Hamlet', '2026-12-05', '2027-01-10'), pageOpts(text)).length, 1);
+});

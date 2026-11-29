@@ -140,7 +140,7 @@ test('isReviewSlugUrl: a preview path, a query string or an events page is not a
 test('textNamesVenue: the town alone does not count, the house name does', () => {
   const v = 'Umbrella Arts, Concord, MA';
   assert.equal(textNamesVenue('Another company in Concord stages it too.', v), false);
-  assert.equal(textNamesVenue("Umbrella's new season opens strong.", v), true);
+  assert.equal(textNamesVenue("Umbrella Stage's new season opens strong.", v), true);
   assert.deepEqual(venueTokens(v, { nameOnly: true }), ['Umbrella']);
   assert.deepEqual(venueTokens('Lyric Stage - Boston', { nameOnly: true }), ['Lyric']);
 });
@@ -152,6 +152,23 @@ test('textNamesVenue: accents fold, hyphenated names split, object and null venu
   assert.equal(textNamesVenue('The Umbrella stage', { name: 'Umbrella Arts, Concord, MA' }), true);
   assert.equal(textNamesVenue('The Umbrella stage', null), false);
   assert.equal(textNamesVenue('The Umbrella stage', { city: 'Concord' }), false);
+});
+
+test('textNamesVenue (BRO-8493): a common single-word house needs proper-noun form plus a house word or the town', () => {
+  const court = 'Court Theatre, Chicago, IL';
+  assert.equal(textNamesVenue('The court ruled the victory was fair.', court), false);
+  assert.equal(textNamesVenue('Court of public opinion weighs in on the revival.', court), false);
+  assert.equal(textNamesVenue('A court theatre in Boston staged it.', court), false);
+  assert.equal(textNamesVenue('Revival at Court Theatre runs through June.', court), true);
+  assert.equal(textNamesVenue('Court opens in Chicago this fall.', court), true);
+  const vic = 'Victory Theatre, Burbank, CA';
+  assert.equal(textNamesVenue('A victory for the cast.', vic), false);
+  assert.equal(textNamesVenue('Victory lap in Boston.', vic), false);
+  assert.equal(textNamesVenue('Victory Theatre presents it.', vic), true);
+  const alliance = 'Alliance Theatre, Atlanta, GA';
+  assert.equal(textNamesVenue('An alliance of players, the Signature moment.', alliance), false);
+  assert.equal(textNamesVenue('At the Alliance Stage now.', alliance), true);
+  assert.equal(textNamesVenue('Theatre West opens', 'Theatre West, Los Angeles, CA'), true);
 });
 
 test('venueTokens drops generic words and state codes', () => {
