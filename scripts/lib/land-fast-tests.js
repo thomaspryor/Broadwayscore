@@ -52,6 +52,7 @@ const INVARIANT_TESTS = [
   'scripts/audit-venue-write-guard.test.mjs',
   'scripts/lib/api-fallback-writer-drift.test.mjs',
   'scripts/lib/bare-node-test-guard.test.mjs', // refused 2+ lands in the 7 days to 2026-11-27 (BRO-7150 refresh)
+  'scripts/lib/build-script-dependencies.test.mjs', // 3.7s; refused 3 lands in the 7 days to 2026-11-29 (BRO-8395, land-timing-report --check-invariants)
   'scripts/lib/core-data-merge-registry.test.mjs',
   'scripts/lib/core-data-registry-coverage.test.mjs',
   'scripts/lib/exit-flushed.test.mjs', // scans all of scripts/, 0.3s; refused BRO-7351 31 min in (land run 42969447339)
