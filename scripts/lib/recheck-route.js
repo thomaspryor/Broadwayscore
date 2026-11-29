@@ -225,7 +225,7 @@ function buildRouteBatch({ rows, handedOff = [], held = [], ledgerEntries = [], 
   const heldSet = new Set(held);
   const routed = alreadyRouted(ledgerEntries, { now, coverKnown: !!coverIndex });
   const routes = liveRoutesByCard(ledgerEntries);
-  const skipped = { env: 0, handedOff: 0, held: 0, routed: 0, coveredOpen: 0, exhausted: 0, coveredBy: {} };
+  const skipped = { env: 0, handedOff: 0, held: 0, routed: 0, coveredOpen: 0, exhausted: 0, coveredBy: {}, cards: {} };
   const seen = new Set();
   const fails = [];
   for (const r of rows || []) {
@@ -233,11 +233,11 @@ function buildRouteBatch({ rows, handedOff = [], held = [], ledgerEntries = [], 
     const v = recheckVerdict(r, { tsxTests });
     if (v.status !== 'fail') { if (v.envCause) skipped.env++; continue; }
     seen.add(r.cardId);
-    if (handed.has(r.cardId)) { skipped.handedOff++; continue; }
-    if (heldSet.has(r.cardId)) { skipped.held++; continue; }
-    if (routed.has(r.cardId)) { skipped.routed++; continue; }
-    if (coverIndex && coverIndex.has(r.cardId)) { skipped.coveredOpen++; skipped.coveredBy[r.cardId] = coveredBy(r.cardId, { coverIndex }); continue; }
-    if ((routes.get(r.cardId) || []).length >= MAX_REROUTES) { skipped.exhausted++; continue; }
+    if (handed.has(r.cardId)) { skipped.handedOff++; skipped.cards[r.cardId] = 'handedOff'; continue; }
+    if (heldSet.has(r.cardId)) { skipped.held++; skipped.cards[r.cardId] = 'held'; continue; }
+    if (routed.has(r.cardId)) { skipped.routed++; skipped.cards[r.cardId] = 'routed'; continue; }
+    if (coverIndex && coverIndex.has(r.cardId)) { skipped.coveredOpen++; skipped.coveredBy[r.cardId] = coveredBy(r.cardId, { coverIndex }); skipped.cards[r.cardId] = 'coveredOpen'; continue; }
+    if ((routes.get(r.cardId) || []).length >= MAX_REROUTES) { skipped.exhausted++; skipped.cards[r.cardId] = 'exhausted'; continue; }
     fails.push(r);
   }
   const cards = fails.slice(0, MAX_ROUTED);

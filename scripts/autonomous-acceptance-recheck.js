@@ -223,7 +223,14 @@ async function routeRealFailures({ runId, results, handedOff, held = [], sha = n
     let last = null;
     for (let i = 0; i < Math.max(1, maxBatches); i++) {
       const batch = buildRouteBatch({ rows, handedOff: done, held, sha, ledgerEntries: ledger.readEntries(RECHECK_LEDGER_PATH).entries || [], now, coverIndex });
-      if (!batch.title) break;
+      if (!batch.title) {
+        // BRO-7138: a night whose real failures all had a reason not to route (covered by an open
+        // card, held, handed off) used to leave no trace, so a silent drop looked the same.
+        if (i === 0 && Object.keys((batch.skipped && batch.skipped.cards) || {}).length) {
+          ledger.appendEntry({ event: 'recheck-route', runId, mode: mode.mode, filed: false, noBatch: true, identifier: null, cardIds: [], overflow: 0, skipped: batch.skipped, note: 'nothing to route: every real failure was covered, held, handed off or routed before' }, RECHECK_LEDGER_PATH);
+        }
+        break;
+      }
       const cardIds = batch.cards.map((c) => c.cardId);
       let out = { filed: false, identifier: null, error: null };
       if (mode.mode === 'live') out = await file({ title: batch.title, body: batch.body });
