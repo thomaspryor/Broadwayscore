@@ -48883,7 +48883,7 @@
       "resolveReason": "job-green"
     },
     "director-consensus:strict": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Director consensus: 1 show where reviews name a different director than shows.json",
       "firstSeen": "2026-11-22T18:25:07.343Z",
@@ -48893,7 +48893,9 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-8061"
+      "linearIdentifier": "BRO-8061",
+      "resolvedAt": "2026-11-29T19:08:08.563Z",
+      "resolveReason": "no STRICT or ZERO director-consensus findings"
     },
     "opening-night-placeholder-synopsis-a-midsummer-nights-dream-jentes-regional-2026": {
       "status": "open",
