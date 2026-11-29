@@ -68,7 +68,8 @@ const normWords = (s) => norm(s).split(' ').filter(Boolean);
  */
 function printedIn(t, s, { minLen = 0 } = {}) {
   const hit = (ws) => ws.filter((w) => w.length > minLen).every((w) => t.includes(` ${w} `) || t.includes(` ${w}`));
-  return hit(words(s)) || hit(normWords(s));
+  // A hyphenated name whose pieces are all short ('Co-op') would pass vacuously: the split form must keep a word to test.
+  return hit(words(s)) || (normWords(s).some((w) => w.length > minLen) && hit(normWords(s)));
 }
 
 /**

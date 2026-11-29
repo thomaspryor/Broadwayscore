@@ -42,3 +42,7 @@ test('a theatre the text really does not print is still refused', () => {
   assert.equal(r.ok, false);
   assert.match(r.reason, /theatre ".*" not in the text/);
 });
+
+test('a hyphenated theatre of short pieces is not vacuously "printed" (Gemini ship-check finding)', () => {
+  assert.equal(A.printedIn(' a fine night at some other house ', 'Co-op', { minLen: 2 }), false);
+});
