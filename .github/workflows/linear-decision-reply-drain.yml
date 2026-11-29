@@ -1,4 +1,5 @@
 name: Linear Decision Reply Drain
+# ledger-exempt: contents: read token cannot push the ledger; the gray-reply judge makes at most a few cheap calls per run (BRO-7876)
 
 # BRO-6168: the owner answers a DECISION NEEDED card by replying on it ("A").
 # This reads those replies once a day and either moves the card to Todo for the
