@@ -568,5 +568,36 @@
       }
     ],
     "queuedAt": "2026-11-29T19:48:29.184Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8497-recheck",
+    "title": "Landing blocked: lint-workflows red on land/bro-8497-recheck",
+    "description": "land.yml did not land land/bro-8497-recheck: the lint-workflows gate went red at dcf9d2d43e. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46302227800",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8497-recheck"
+      },
+      {
+        "name": "gate",
+        "value": "lint-workflows"
+      },
+      {
+        "name": "tip",
+        "value": "dcf9d2d43ee5adb9fa07d467915e80c92cf375c6"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46302227800"
+      }
+    ],
+    "queuedAt": "2026-11-29T20:03:10.837Z"
   }
 ]
