@@ -516,16 +516,17 @@ function textNamesVenue(text, venue) {
     const house = `(?:${['theatre', 'theater', 'theatres', 'theaters', 'stage', 'playhouse', 'rep', 'repertory', 'center', 'centre',
       'company', 'arts', 'festival', 'studio', 'studios', 'hall', 'house'].map(anyCase).join('|')})`;
     if (new RegExp(`\\b(?:${cap}|${w.toUpperCase()})\\s+${house}\\b|\\b${house}\\s+(?:(?:of|at)\\s+)?(?:the\\s+)?(?:${cap}|${w.toUpperCase()})\\b`).test(t)) return true;
-    // "at the Goodman", "premiere at The Old Globe": the house named after a preposition and "the" is a proper noun.
-    if (new RegExp(`\\b(?:[Aa]t|[Ii]n|[Ff]rom|[Ww]ith)\\s+(?:[Tt]he\\s+)?(?:[A-Z][\\w'-]*\\s+){0,2}(?:${cap}|${w.toUpperCase()})\\b`).test(t)) return true;
+    // Proper-noun use needs the word never to appear in lowercase in the text (a common word like "court" shows up both ways).
+    const neverLower = !new RegExp(`\\b${lw}\\b`).test(t);
+    // "at the Goodman": the house right after "at" (+ "the"), nothing skipped ("at the Supreme Court" must not pass).
+    if (neverLower && new RegExp(`\\b[Aa]t\\s+(?:[Tt]he\\s+)?(?:${cap}|${w.toUpperCase()})\\b`).test(t)) return true;
     // The house's full name ("The Old Globe", leading "The" optional) written out.
     const full = foldAccents(venueString(venue).split(/[,()/\u2013\u2014]|\s-\s/)[0]).replace(/^\s*the\s+/i, '').trim();
     if (/\s/.test(full) && new RegExp(`\\b${full.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+')}\\b`, 'i').test(t)) return true;
-    // A house name used bare ("Northlight, which has produced...", "The floor of the Crucible"): a proper noun when the
-    // word is capitalized mid-sentence, after no other capitalized word ("Supreme Court"), and the text never
-    // uses it in lowercase (a common word like "court" shows up both ways).
-    if (!new RegExp(`\\b${lw}\\b`).test(t)) {
-      const bare = new RegExp(`(?<![.!?:\\n]\\s+)(?<![A-Z][\\w'-]*\\s+)(?<!^)\\b(?:${cap})\\b`, 'g');
+    // A house name used bare ("Northlight, which has produced...", "The floor of the Crucible"): capitalized mid-sentence
+    // (not after a terminator, quote, bracket, dash or line break) and after no other capitalized word ("Supreme Court").
+    if (neverLower) {
+      const bare = new RegExp(`(?<![.!?:"'\\u201c\\u2018(\\u2014\\n]\\s*)(?<![\\p{L}\\p{N}'-])(?<![A-Z][\\w'-]*\\s+)(?<!^)(?:${cap})\\b(?!,\\s+[A-Z])`, 'gu');
       if (bare.test(t)) return true;
     }
     // The town must sit near the house name (a bare "Supreme Court ... Chicago" 200 chars apart is not the venue).
