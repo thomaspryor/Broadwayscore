@@ -10,8 +10,8 @@ const { FINDERS } = require('./city-finder-config.js');
 const today = '2026-11-28';
 const rev = (n) => Array.from({ length: n }, (_, i) => ({ url: `https://x.test/${i}` }));
 
-test('item 5: pro:false companies are never emitted (OnStage, Scripps Ranch, OnWord, Sullivan Rep)', () => {
-  for (const t of ['OnStage Playhouse', 'Scripps Ranch Theatre', 'OnWord Theatre', 'Oceanside Theatre Company', 'Sullivan Rep']) {
+test('item 5: pro:false companies are never emitted (OnStage, Scripps Ranch, OnWord, Oceanside)', () => {
+  for (const t of ['OnStage Playhouse', 'Scripps Ranch Theatre', 'OnWord Theatre', 'Oceanside Theatre Company']) {
     const cfg = [...FINDERS['san-diego'].theatres, ...FINDERS.boston.theatres].find((x) => x.name === t);
     assert.equal(cfg.pro, false, t);
     assert.equal(emitDecision({ title: 'Anything', pro: cfg.pro, start: '2026-10-01', end: '2026-10-20', reviews: rev(5) }, { today }).emit, false, t);
@@ -43,4 +43,9 @@ test('item 3: city-season-sync no longer drops a production for missing art (cla
   const src = readFileSync(new URL('../city-season-sync.js', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /no real image`\); continue/);
   assert.match(src, /added without art/);
+});
+
+test('BRO-8467: Sullivan Rep is professional (its own site), so it is emitted', () => {
+  const cfg = FINDERS.boston.theatres.find((x) => x.name === 'Sullivan Rep');
+  assert.equal(cfg.pro, true);
 });

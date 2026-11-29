@@ -373,3 +373,51 @@ test('duplicateOf: a city-finder row dated days before the kept press night reti
   // Reviews still block it.
   assert.match(applyRetireShow([{ ...kept }, { ...dup }], act, { retire, reviewCount: () => 2 }).reason, /2 review/);
 });
+
+// BRO-8467: regionalNonProduction. Real rows from the San Diego / Boston audit; the reviewCount stub is the plan's
+// remaining count after its review-file-op deletes.
+const hubRow = (id, title, venue, extra = {}) => ({ id, title, venue, category: 'regional', market: 'regional', localOnly: true, status: 'closed', discoverySource: 'cityfinder-san-diego', openingDate: '2026-06-29', closingDate: '2026-07-19', ...extra });
+const ev = 'https://onstageplayhouse.org/mission-statement/';
+
+test('BRO-8467: a closed non-professional hub row retires once its reviews are gone', () => {
+  const { retire } = scratch();
+  const shows = [hubRow('isaacs-eye-regional-2026', "Isaac's Eye", 'OnStage Playhouse, Chula Vista, CA')];
+  const r = applyRetireShow(shows, { id: 'isaacs-eye-regional-2026', expectTitle: "Isaac's Eye", reason: 'volunteer company', regionalNonProduction: true, kind: 'non-professional', evidenceUrl: ev }, { retire, reviewCount: none });
+  assert.equal(r.ok, true, r.reason);
+  assert.equal(shows.length, 0);
+});
+
+test('BRO-8467: refusals (pro company, reviews left, bad kind, not regional, event/wrong-year checks, exclusivity)', () => {
+  const { retire } = scratch();
+  const base = { regionalNonProduction: true, reason: 'x', evidenceUrl: ev };
+  const cases = [
+    // Sullivan Rep self-describes as professional (pro:true): never retirable as non-professional.
+    [hubRow('m-regional-2026', 'Merrily We Roll Along', 'Sullivan Rep, Dedham, MA', { discoverySource: 'cityfinder-boston' }), { ...base, kind: 'non-professional' }, none, /pro:true/],
+    [hubRow('o-regional-2026', 'Mensa', 'OnStage Playhouse, Chula Vista, CA'), { ...base, kind: 'non-professional' }, () => 4, /4 review/],
+    [hubRow('o-regional-2026', 'Mensa', 'OnStage Playhouse, Chula Vista, CA'), { ...base, kind: 'because' }, none, /kind must be/],
+    [hubRow('o-regional-2026', 'Mensa', 'Unknown Black Box, Chula Vista, CA'), { ...base, kind: 'non-professional' }, none, /matches no allowlisted company/],
+    [hubRow('o-regional-2026', 'Mensa', 'OnStage Playhouse, Chula Vista, CA', { market: 'broadway' }), { ...base, kind: 'non-professional' }, none, /regional hub row/],
+    [hubRow('o-regional-2026', 'Mensa', 'OnStage Playhouse, Chula Vista, CA', { discoverySource: 'manual' }), { ...base, kind: 'non-professional' }, none, /not a city-finder/],
+    [hubRow('o-regional-2026', 'Hamlet', 'North Coast Repertory Theatre, Solana Beach, CA'), { ...base, kind: 'not-a-production' }, none, /neither a one-night/],
+    [hubRow('o-regional-2026', 'Hamlet', 'ArtsEmerson, Boston, MA', { status: 'closed' }), { ...base, kind: 'wrong-year' }, none, /never-opened/],
+    [hubRow('o-regional-2026', 'Mensa', 'OnStage Playhouse, Chula Vista, CA'), { ...base, kind: 'non-professional', evidenceUrl: 'http://x.test/a' }, none, /evidenceUrl/],
+    [hubRow('o-regional-2026', 'Mensa', 'OnStage Playhouse, Chula Vista, CA'), { ...base, kind: 'non-professional', duplicateOf: 'z' }, none, /exclusive/],
+  ];
+  for (const [r0, action, rc, re] of cases) {
+    const shows = [r0];
+    const r = applyRetireShow(shows, { id: r0.id, expectTitle: r0.title, ...action }, { retire, reviewCount: rc });
+    assert.equal(r.ok, false, `${r0.title}: ${JSON.stringify(action)}`);
+    assert.match(r.reason, re);
+    assert.equal(shows.length, 1);
+  }
+});
+
+test('BRO-8467: a one-night event and a never-opened wrong-year row retire', () => {
+  const { retire } = scratch();
+  const t = hubRow('ted-talks-and-talks-regional-2026', 'Ted Talks and Talks', 'North Coast Repertory Theatre, Solana Beach, CA');
+  const k = hubRow('life-and-times-of-michael-k-regional-2027', 'Life and Times of Michael K', 'ArtsEmerson, Boston, MA', { status: 'upcoming', discoverySource: 'cityfinder-boston' });
+  const shows = [t, k];
+  assert.equal(applyRetireShow(shows, { id: t.id, expectTitle: t.title, reason: 'x', regionalNonProduction: true, kind: 'not-a-production', evidenceUrl: ev }, { retire, reviewCount: none }).ok, true);
+  assert.equal(applyRetireShow(shows, { id: k.id, expectTitle: k.title, reason: 'x', regionalNonProduction: true, kind: 'wrong-year', evidenceUrl: 'https://artsemerson.org/2025/01' }, { retire, reviewCount: none }).ok, true);
+  assert.equal(shows.length, 0);
+});

@@ -116,7 +116,9 @@ const FINDERS = {
       // Dalloway: First Love, Moon Man Walk; Wheelock: Finding Nemo).
       { name: 'Gloucester Stage Company', city: 'Gloucester', aliases: ['gloucester stage'], pro: true },
       { name: 'Wheelock Family Theatre', city: 'Boston', aliases: ['wheelock family'], pro: true },
-      { name: 'Sullivan Rep', city: 'Dedham', pro: false },
+      // BRO-8467: sullivanrep.com titles itself "Professional Repertory Theater Company" (nonprofit professional
+      // theater, contracted artists), so it is emitted like the other houses; it was wrongly pro:false.
+      { name: 'Sullivan Rep', city: 'Dedham', pro: true },
       { name: 'Treehouse Collective', city: 'Chelsea', pro: false },
     ],
   },
@@ -171,4 +173,23 @@ function getFinder(key) {
   return f;
 }
 
-module.exports = { SEASON_SOURCES, FINDERS, getFinder, registryId, REGISTRY_ID, monthsBetween, slug };
+const normCompany = (v) => String(v || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+
+/**
+ * BRO-8467: the allowlisted company a venue string names ("OnStage Playhouse, Chula Vista, CA" -> the OnStage entry),
+ * matched on the name or an alias of the venue's first comma segment. Null when no allowlisted company matches.
+ * Lets rows minted outside the finder (bww-local-reviews, retire-show) honour the same pro flag as emit.
+ */
+function companyForVenue(venue) {
+  const head = normCompany(String(venue || '').split(',')[0]).replace(/^the /, '');
+  if (!head) return null;
+  for (const f of Object.values(FINDERS)) {
+    for (const t of f.theatres || []) {
+      const names = [t.name, ...(t.aliases || [])].map(normCompany).map((n) => n.replace(/^the /, ''));
+      if (names.includes(head)) return t;
+    }
+  }
+  return null;
+}
+
+module.exports = { companyForVenue, SEASON_SOURCES, FINDERS, getFinder, registryId, REGISTRY_ID, monthsBetween, slug };

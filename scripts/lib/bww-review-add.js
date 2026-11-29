@@ -16,6 +16,7 @@ const { resolveMetroInfo, norm } = require('./venue-metro');
 const { sanitizeVenueForWrite } = require('./venue-classification');
 const S = require('./city-season');
 const { closingFields } = require('./run-end-from-text');
+const { companyForVenue } = require('./city-finder-config');
 
 const MAX_RUN_DAYS = 150;
 // A run with no closing date that started this long ago is treated as closed (regional runs are weeks long;
@@ -127,6 +128,10 @@ function buildShow(facts, ctx) {
   if (!place) return { hold: `no town for "${facts.theatre}"` };
   const venue = sanitizeVenueForWrite(`${facts.theatre}, ${place.town}, ${place.state}`);
   if (!venue) return { hold: `placeholder venue "${facts.theatre}"` };
+  // BRO-8467: the model called Oceanside Theatre Company's Carrie "professional". The allowlist's pro flag, checked
+  // the same way city-finder emit checks it, is the deterministic backstop (a volunteer company is never added).
+  const company = companyForVenue(venue);
+  if (company && company.pro === false) return { hold: `non-professional company "${company.name}" (pro:false in city-finder-config)` };
   const metro = resolveMetroInfo(venue);
   const start = facts.openingDate || facts.firstPerformance || review.date;
   // Leading articles make poor id words ("A Red Orchid" -> "-a-").

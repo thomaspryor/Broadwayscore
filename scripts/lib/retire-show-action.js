@@ -25,6 +25,11 @@
  *     venue readers existed): still announced/upcoming (or previews with no
  *     openingDate, BRO-7080: an open-ended attraction), never dated as
  *     opened, zero reviews, and `evidenceUrl` cites the venue listing;
+ *     or a regional non-production named with `regionalNonProduction`
+ *     (BRO-8467: a local-only city-finder / bww-local row for a volunteer or
+ *     one-night company, a wrong-year listing; `kind` non-professional |
+ *     not-a-production | wrong-year, https `evidenceUrl`, zero reviews left
+ *     once this plan's review-file deletes are counted, any status);
  *   - `reason` is required (the registry breadcrumb);
  *   - `blockTitleVenue: true` for junk that must never return under any id;
  *     leave it off for a duplicate (the kept row shares title+venue).
@@ -199,6 +204,39 @@ function nonProductionRefusal(row, action, reviewCount, now) {
   return null;
 }
 
+// BRO-8467: a regional hub row that should never have been added. Unlike `nonProduction` (announced/upcoming, never
+// dated as opened) this may be closed and may have had reviews, but ONLY a city-finder / BroadwayWorld-local row of the
+// regional hubs, and each kind is checked against something the repo can verify, not the plan author's say-so:
+//   non-professional: the venue resolves to an allowlisted company whose city-finder-config flag is pro:false;
+//   not-a-production: the title is a one-night event (city-finder-emit EVENT_TITLE_RE) or the run is a single day;
+//   wrong-year: the row has never opened (upcoming) and cites evidenceUrl (the theatre's page for the real run).
+// Reviews must already be gone (the plan's review-file-op deletes run first, remainingReviewCount), so a closed row
+// with live reviews cannot be erased by accident.
+const REGIONAL_KINDS = ['non-professional', 'not-a-production', 'wrong-year'];
+function regionalNonProductionRefusal(row, action, reviewCount) {
+  if (action.duplicateOf !== undefined || action.nonProduction !== undefined || action.reMinted !== undefined) return 'regionalNonProduction is exclusive with duplicateOf, nonProduction and reMinted';
+  if (!REGIONAL_KINDS.includes(action.kind)) return `kind must be one of ${REGIONAL_KINDS.join(', ')}`;
+  if (typeof action.evidenceUrl !== 'string' || !/^https:\/\/[^\s/]+\.[^\s]+$/.test(action.evidenceUrl)) return 'regionalNonProduction needs evidenceUrl (https link to the theatre\'s own page)';
+  if (row.market !== 'regional' || row.localOnly !== true) return 'only a regional hub row (market regional, localOnly) can be retired this way';
+  const src = String(row.discoverySource || '');
+  if (!(src.startsWith('cityfinder-') || src === 'bww-local-reviews')) return `discoverySource "${src}" is not a city-finder or bww-local row`;
+  if (action.kind === 'non-professional') {
+    const company = require('./city-finder-config').companyForVenue(row.venue);
+    if (!company) return `venue "${row.venue}" matches no allowlisted company`;
+    if (company.pro !== false) return `${company.name} is pro:${company.pro} in city-finder-config: not a non-professional company`;
+  } else if (action.kind === 'not-a-production') {
+    const { EVENT_TITLE_RE } = require('./city-finder-emit');
+    const singleDay = row.openingDate && row.openingDate === row.closingDate;
+    if (!EVENT_TITLE_RE.test(row.title) && !singleDay) return `"${row.title}" is neither a one-night-event title nor a single-day run`;
+  } else if (row.status !== 'upcoming' && row.status !== 'announced') {
+    return `wrong-year needs a never-opened (upcoming/announced) row, status is "${row.status}"`;
+  }
+  if (typeof reviewCount !== 'function') return 'review count unavailable';
+  const n = reviewCount(row.id);
+  if (n !== 0) return `${row.id} has ${n} review(s): delete them in this plan (review-file-op) before retiring`;
+  return null;
+}
+
 function applyRetireShow(shows, action, { retire, now, reviewCount, isRetired } = {}) {
   const a = action || {};
   if (typeof a.id !== 'string' || !ID_RE.test(a.id)) return { ok: false, reason: 'retire-show: id must be a lowercase-kebab show id' };
@@ -210,7 +248,11 @@ function applyRetireShow(shows, action, { retire, now, reviewCount, isRetired } 
   const row = shows[idx];
   if (row.title !== a.expectTitle) return { ok: false, reason: `retire-show ${a.id}: title is "${row.title}", plan expected "${a.expectTitle}" — refused` };
   if (a.nonProduction !== undefined && a.nonProduction !== true) return { ok: false, reason: `retire-show ${a.id}: nonProduction must be true when present` };
-  if (a.nonProduction === true) {
+  if (a.regionalNonProduction !== undefined && a.regionalNonProduction !== true) return { ok: false, reason: `retire-show ${a.id}: regionalNonProduction must be true when present` };
+  if (a.regionalNonProduction === true) {
+    const why = regionalNonProductionRefusal(row, a, reviewCount);
+    if (why) return { ok: false, reason: `retire-show ${a.id}: ${why}` };
+  } else if (a.nonProduction === true) {
     const why = nonProductionRefusal(row, a, reviewCount, now);
     if (why) return { ok: false, reason: `retire-show ${a.id}: ${why}` };
   } else if (a.duplicateOf !== undefined) {
@@ -243,7 +285,7 @@ function applyRetireShow(shows, action, { retire, now, reviewCount, isRetired } 
   }
   const doRetire = typeof retire === 'function' ? retire : require('./retired-show-ids').retireId;
   try {
-    doRetire(a.id, { reason: (a.nonProduction === true || (a.duplicateOf !== undefined && a.evidenceUrl)) ? `${a.reason.trim()} (evidence: ${a.evidenceUrl})` : a.reason.trim(), archivedRow: row, blockTitleVenue: a.blockTitleVenue === true, ...(now ? { now } : {}) });
+    doRetire(a.id, { reason: (a.nonProduction === true || a.regionalNonProduction === true || (a.duplicateOf !== undefined && a.evidenceUrl)) ? `${a.reason.trim()} (evidence: ${a.evidenceUrl})` : a.reason.trim(), archivedRow: row, blockTitleVenue: a.blockTitleVenue === true, ...(now ? { now } : {}) });
   } catch (e) {
     return { ok: false, reason: `retire-show ${a.id}: ${e.message}` };
   }

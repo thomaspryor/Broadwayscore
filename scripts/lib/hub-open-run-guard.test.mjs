@@ -23,3 +23,10 @@ test('writer: a BroadwayWorld-sourced add with no printed closing date is flagge
   assert.equal(r.show.closingDateSource, 'estimated');
 });
 
+
+test('BRO-8467: a model-labelled "professional" production at a pro:false company is never added (Oceanside Carrie)', () => {
+  const facts = { title: 'Carrie: The Musical', type: 'musical', theatre: 'Oceanside Theatre Company', town: 'Oceanside', state: 'CA', openingDate: '2026-10-19', firstPerformance: null, closingDate: '2026-10-31', today: '2026-11-28' };
+  const r = buildShow(facts, { review: { url: 'https://www.broadwayworld.com/x', date: '2026-10-21' }, hubSlug: 'san-diego-ca', hubShows: [], hubHome: { town: 'San Diego', state: 'CA' }, taken: new Set(), today: '2026-11-28' });
+  assert.equal(r.show, undefined);
+  assert.match(r.hold, /non-professional company/);
+});
