@@ -8,11 +8,13 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { isReviewTextFile } = require('./lib/review-text-sidecars.js');
 const dir = path.join(__dirname, '..', 'data', 'review-texts');
 for (const id of process.argv.slice(2)) {
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) { console.log(`${id}: invalid show id`); continue; }
   const d = path.join(dir, id);
   if (!fs.existsSync(d)) { console.log(`${id}: no review-texts dir`); continue; }
-  const files = fs.readdirSync(d).filter(f => f.endsWith('.json'));
+  const files = fs.readdirSync(d).filter(f => isReviewTextFile(f));
   console.log(`${id}: ${files.length} file(s)`);
   for (const f of files) {
     let j = {};

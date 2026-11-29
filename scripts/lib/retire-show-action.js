@@ -263,7 +263,7 @@ function applyRetireShow(shows, action, { retire, now, reviewCount, isRetired } 
     const why = duplicateRefusal(row, a.duplicateOf, shows, reviewCount, a.evidenceUrl);
     if (why) return { ok: false, reason: `retire-show ${a.id}: ${why}` };
   } else if (row.provisional !== true) {
-    return { ok: false, reason: `retire-show ${a.id}: only provisional (automated, uncorroborated) rows can be retired by a plan, a duplicate named with duplicateOf, or a non-production named with nonProduction + evidenceUrl` };
+    return { ok: false, reason: `retire-show ${a.id}: only provisional (automated, uncorroborated) rows can be retired by a plan, a duplicate named with duplicateOf, or a non-production named with nonProduction + evidenceUrl, or a regional non-production named with regionalNonProduction + kind + evidenceUrl` };
   } else {
     // BRO-5897: a provisional row's collected reviews were stranded in a retired folder (ANON's
     // NYT + Vulture sat 5 days off every show page), so this path counts them like the others.
