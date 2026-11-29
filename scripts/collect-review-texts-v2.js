@@ -730,4 +730,4 @@ if (require.main === module) main()
     process.exit(process.exitCode || 0);
   });
 
-module.exports = { fetchWithScrapingBee, expandBloggerShell, extractTextFromHtml };
+module.exports = { fetchWithScrapingBee, expandBloggerShell, extractTextFromHtml, validateText };
