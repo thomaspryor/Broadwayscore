@@ -214,6 +214,16 @@ function hasGap(out) {
 
 const DATE_ARG_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+/**
+ * Pure (BRO-7167): --show ids that are not in shows.json. An unknown id used to grade as
+ * NO-AUDIT ("never audited"), so a typo'd or shortened id (school-girls for
+ * school-girls-or-the-african-mean-girls-play-2026) read as a real coverage gap and kept a
+ * card open across sessions. Unknown ids are a usage error instead.
+ */
+function unknownShowIds(ids, showById) {
+  return ids.filter((id) => !showById.has(id));
+}
+
 function main(argv = process.argv.slice(2)) {
   const showArg = argv.find((a) => a.startsWith('--show='));
   let ids = showArg ? showArg.split('=')[1].split(',').filter(Boolean) : [];
@@ -256,6 +266,11 @@ function main(argv = process.argv.slice(2)) {
   const showsRaw = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'shows.json'), 'utf8'));
   const shows = Array.isArray(showsRaw) ? showsRaw : (showsRaw.shows || []);
   const showById = new Map(shows.map((s) => [s.id, s]));
+  const unknown = unknownShowIds(ids, showById);
+  if (unknown.length) {
+    console.error(`unknown show id(s), not in data/shows.json: ${unknown.join(', ')} (use the full id, e.g. a-few-good-men-2026)`);
+    return 2;
+  }
   if (lastYear) ids = [...new Set([...ids, ...lastYearIds(shows, nowMs)])];
   if (openedFrom) ids = [...new Set([...ids, ...openedBetweenIds(shows, openedFrom, openedTo)])];
   if (!ids.length) {
@@ -341,4 +356,4 @@ function main(argv = process.argv.slice(2)) {
 }
 
 if (require.main === module) process.exitCode = main();
-module.exports = { gradeShow, main, lastYearIds, openedBetweenIds, hasGap, staleBreach, overdueBreach, displayGrade, isOverdue, OVERDUE_GRACE_HOURS, GRIND_WINDOW_DAYS, frequentOutletsFor, frequentMissing, FREQUENT_OUTLET_RATE, DEFAULT_MAX_AGE_HOURS };
+module.exports = { gradeShow, main, unknownShowIds, lastYearIds, openedBetweenIds, hasGap, staleBreach, overdueBreach, displayGrade, isOverdue, OVERDUE_GRACE_HOURS, GRIND_WINDOW_DAYS, frequentOutletsFor, frequentMissing, FREQUENT_OUTLET_RATE, DEFAULT_MAX_AGE_HOURS };

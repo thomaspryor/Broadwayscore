@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { displayGrade, frequentMissing, gradeShow } = require('./slow-market-grade.js');
+const { displayGrade, frequentMissing, gradeShow, unknownShowIds } = require('./slow-market-grade.js');
 
 const NOW = Date.parse('2026-10-31T12:00:00Z');
 
@@ -191,4 +191,10 @@ test('gradeShow: rows live in a NEWER reviews.json do not FAIL; an older one can
   // reviews.json older than the audit row (or undated) proves nothing: the audit wins.
   assert.equal(gradeShow(row, 3, null, NOW, { liveUrls: live, reviewsBuiltAt: '2026-11-23T10:00:00Z' }).grade, 'FAIL');
   assert.equal(gradeShow(row, 3, null, NOW, { liveUrls: live }).grade, 'FAIL');
+});
+
+test('unknownShowIds (BRO-7167): a shortened id is flagged, full ids pass', () => {
+  const byId = new Map([['a-few-good-men-2026', {}], ['wanted-2022', {}]]);
+  assert.deepEqual(unknownShowIds(['wanted-2022', 'a-few-good-men'], byId), ['a-few-good-men']);
+  assert.deepEqual(unknownShowIds(['wanted-2022', 'a-few-good-men-2026'], byId), []);
 });
