@@ -409,5 +409,32 @@
       }
     ],
     "queuedAt": "2026-11-29T22:56:59.215Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/mobile-show-score-url.test.mjs::once generated per-show JSON carries au.sources.ss.u, eve#80ce0632e2",
+    "title": "Test red on main: once generated per-show JSON carries au.sources.ss.u, every tile with a known URL has it [testCodeFailure]",
+    "description": "tests/unit/mobile-show-score-url.test.mjs::once generated per-show JSON carries au.sources.ss.u, every tile with a known URL has it [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-8520-we-catchup-split. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46320118775",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/mobile-show-score-url.test.mjs::once generated per-show JSON carries au.sources.ss.u, every tile with a known URL has it [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46320118775"
+      }
+    ],
+    "queuedAt": "2026-11-29T23:12:32.220Z"
   }
 ]
