@@ -791,13 +791,13 @@
       "title": "Time-to-publish SLA cannot be measured — only 0 review(s) in scope (need 5)",
       "firstSeen": "2026-08-08T11:39:46.729Z",
       "incidentOpenedAt": "2026-10-27T08:11:38.216Z",
-      "lastSeen": "2026-11-29T15:27:10.034Z",
+      "lastSeen": "2026-11-29T21:09:00.918Z",
       "lastNotifiedAt": "2026-11-24T13:02:48.184Z",
       "lastSurfacedAt": "2026-11-24T13:02:48.184Z",
       "notifyCount": 16,
       "cardId": null,
       "linearIdentifier": "BRO-7661",
-      "silentRefires": 8
+      "silentRefires": 9
     },
     "affiliate:bot-divergence": {
       "status": "resolved",
@@ -51734,7 +51734,7 @@
       "silentRefires": 27
     },
     "broadcast:never-sent:a-christmas-carol-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "human",
       "title": "Opening Night Email Never Reached Subscribers — A Christmas Carol",
       "firstSeen": "2026-11-27T12:09:26.703Z",
@@ -51745,7 +51745,8 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 4,
+      "resolvedAt": "2026-11-29T21:08:54.215Z"
     },
     "welcome-email:rejected:d5a59ee5": {
       "status": "open",
