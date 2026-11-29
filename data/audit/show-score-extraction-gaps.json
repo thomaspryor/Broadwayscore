@@ -1,11 +1,11 @@
 {
   "_meta": {
-    "generatedAt": "2026-11-29T17:29:21.872Z",
+    "generatedAt": "2026-11-29T22:49:32.163Z",
     "description": "Per-show critic-review extraction gaps (extracted < page-stated count). See scripts/fetch-aggregator-pages.ts carousel-scroll logic."
   },
-  "totalGaps": 376,
-  "errorSeverity": 262,
-  "warningSeverity": 114,
+  "totalGaps": 377,
+  "errorSeverity": 264,
+  "warningSeverity": 113,
   "gaps": [
     {
       "showId": "1776-2022",
@@ -375,6 +375,15 @@
       "gap": 2,
       "ratio": 0.8,
       "severity": "warning"
+    },
+    {
+      "showId": "bloodlove-off-broadway-2026",
+      "category": "off-broadway",
+      "expected": 4,
+      "extracted": 0,
+      "gap": 4,
+      "ratio": 0,
+      "severity": "error"
     },
     {
       "showId": "bob-fosses-dancin-2023",
@@ -1475,6 +1484,15 @@
       "severity": "error"
     },
     {
+      "showId": "kramerfauci-st-anns-off-broadway-2026",
+      "category": "off-broadway",
+      "expected": 4,
+      "extracted": 0,
+      "gap": 4,
+      "ratio": 0,
+      "severity": "error"
+    },
+    {
       "showId": "latin-history-for-morons-2017",
       "category": "broadway",
       "expected": 35,
@@ -1718,15 +1736,6 @@
       "severity": "error"
     },
     {
-      "showId": "mexodus-off-broadway-2026",
-      "category": "off-broadway",
-      "expected": 12,
-      "extracted": 8,
-      "gap": 4,
-      "ratio": 0.67,
-      "severity": "warning"
-    },
-    {
       "showId": "misery-2015",
       "category": "broadway",
       "expected": 49,
@@ -1819,9 +1828,9 @@
     {
       "showId": "msblackforpresident-off-broadway-2026",
       "category": "off-broadway",
-      "expected": 3,
+      "expected": 6,
       "extracted": 0,
-      "gap": 3,
+      "gap": 6,
       "ratio": 0,
       "severity": "error"
     },
