@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7683-d261129-r23",
   "planId": "84c74d97-945a-4dda-92e0-16639a3088c5",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-11-29T03:31:32.759Z",
   "submitter": {
     "name": null,
@@ -74,5 +74,19 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-11-29T03:36:05.828Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added boy-my-greatness-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dive-bar-time-machine-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
