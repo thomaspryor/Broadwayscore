@@ -1,27 +1,7 @@
 {
-  "generatedAt": "2026-11-28T16:26:25.826Z",
-  "bannerText": "161/184 Done(14d) verified on main · 6 FAILED · 0 vacuous · 20 stuck-but-done · 3 mis-armed, needs re-arming (BRO-8115, BRO-8112, BRO-8014) — PARTIAL RUN: 2 checks not re-run (ran out of time), so these numbers understate the board",
+  "generatedAt": "2026-11-29T10:44:44.359Z",
+  "bannerText": "110/216 Done(14d) verified on main · 9 FAILED · 0 vacuous · 10 stuck-but-done · 1 mis-armed, needs re-arming (BRO-8115) — PARTIAL RUN: 92 checks not re-run (ran out of time), so these numbers understate the board",
   "items": [
-    {
-      "title": "FAILED BRO-8308 — P1: Opening night miss: The Dead, 1904 (2026-11-24)",
-      "detail": "gap audit generated 2026-11-28T15:05:10.195Z PASS the-dead-1904-off-broadway-2026: 5 live, 0 cited not live; info: 7 census candidate(s), 0 exclusion(s) confirmed correct; audited…",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8308/p1-opening-night-miss-the-dead-1904-2026-11-24"
-    },
-    {
-      "title": "FAILED BRO-8148 — P1: Opening night miss: Fantasma (2026-11-22)",
-      "detail": "gap audit generated 2026-11-28T15:05:10.195Z BLIND fantasma-off-broadway-2026: 5 live, 0 cited not live; info: 0 census candidate(s), 0 exclusion(s) confirmed correct; audited 202…",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8148/p1-opening-night-miss-fantasma-2026-11-22"
-    },
-    {
-      "title": "FAILED BRO-8141 — BSC Daily: Data quality: missed opening-night broadcasts",
-      "detail": "[check-health-row-absent] FAIL: \"Data quality: missed opening-night broadcasts\" still listed in the 2026-11-28T16:04:56.387Z health snapshot",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8141/bsc-daily-data-quality-missed-opening-night-broadcasts"
-    },
-    {
-      "title": "FAILED BRO-7916 — Live-data test failing: no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
-      "detail": "[check-alert-condition-absent] FAIL: \"live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remai…",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7916/live-data-test-failing-no-unreviewed-t1t2-fulltext-present-cross"
-    },
     {
       "title": "FAILED BRO-7531 — Scraping cost savings: audit vendor spend, re-order fetch chain, evaluate new vendors",
       "detail": "not ok: BRO-7531: ScrapingBee daily credits fell to a median of 10,…; BRO-7531: Scrapingdog stayed inside its plan (median day 10… | first failure: ScrapingBee median day is 10341…",
@@ -29,19 +9,39 @@
     },
     {
       "title": "FAILED BRO-7315 — Guardrail slim-down: cut hooks, rules and CI gates, prove the survivors with tests",
-      "detail": "TAP version 13 # Subtest: every top-level repo hook is wired in .claude/settings.json ok 1 - every top-level repo hook is wired in .claude/settings.json --- duration_ms: 1.348791 …",
+      "detail": "TAP version 13 # Subtest: every top-level repo hook is wired in .claude/settings.json ok 1 - every top-level repo hook is wired in .claude/settings.json --- duration_ms: 1.858537 …",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-7315/guardrail-slim-down-cut-hooks-rules-and-ci-gates-prove-the-survivors"
     },
     {
-      "title": "STUCK BRO-8305 — Spend guard bd-circuit-breaker-web_unlocker2: cap drift",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8305/spend-guard-bd-circuit-breaker-web-unlocker2-cap-drift"
+      "title": "FAILED BRO-8440 — Audit: NY + London openings week of Nov 22-28, review collection and scoring completeness",
+      "detail": "gap audit generated 2026-11-29T09:43:59.702Z BLIND the-dead-1904-off-broadway-2026: 5 live, 0 cited not live; info: 7 census candidate(s), 0 exclusion(s) confirmed correct; audite…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8440/audit-ny-london-openings-week-of-nov-22-28-review-collection-and"
     },
     {
-      "title": "STUCK BRO-8277 — One-off large text-recovery batch: honest tried-counts, then work the whole backlog in checkpointed rounds",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8277/one-off-large-text-recovery-batch-honest-tried-counts-then-work-the"
+      "title": "FAILED BRO-8396 — Opening-night lane: stagebuddy has no source or gap for its-a-wonderful-life-a-live-radio-play-2026 (BRO-7199 test red)",
+      "detail": "not ok: last 10 Broadway openings (when data/reviews.json is presen… | first failure: on-time outlets with no lane source:",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8396/opening-night-lane-stagebuddy-has-no-source-or-gap-for-its-a-wonderful"
+    },
+    {
+      "title": "FAILED BRO-8308 — P1: Opening night miss: The Dead, 1904 (2026-11-24)",
+      "detail": "gap audit generated 2026-11-29T09:43:59.702Z BLIND the-dead-1904-off-broadway-2026: 5 live, 0 cited not live; info: 7 census candidate(s), 0 exclusion(s) confirmed correct; audite…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8308/p1-opening-night-miss-the-dead-1904-2026-11-24"
+    },
+    {
+      "title": "FAILED BRO-8301 — Auto-fix: Opening Night Orchestrator Failed",
+      "detail": "(gh not authenticated; read runs from the public GitHub API) opening-night-orchestrator.yml: MISMATCH — most recent run concluded 'cancelled', expected 'success' (https://github.c…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8301/auto-fix-opening-night-orchestrator-failed"
+    },
+    {
+      "title": "FAILED BRO-8230 — Recheck 2026-11-24: 1 done claim no longer hold on main",
+      "detail": "[check-alert-condition-absent] FAIL: \"imageless-scored-show:still-imageless:all\" still firing — open, last fired 2026-11-29T00:54:41.466Z (10.0h ago, within 168h)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8230/recheck-2026-11-24-1-done-claim-no-longer-hold-on-main"
+    },
+    {
+      "title": "FAILED BRO-8148 — P1: Opening night miss: Fantasma (2026-11-22)",
+      "detail": "gap audit generated 2026-11-29T09:43:59.702Z BLIND fantasma-off-broadway-2026: 5 live, 0 cited not live; info: 0 census candidate(s), 0 exclusion(s) confirmed correct; audited 202…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8148/p1-opening-night-miss-fantasma-2026-11-22"
     }
   ],
-  "moreCount": 18
+  "moreCount": 11
 }
