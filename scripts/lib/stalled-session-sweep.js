@@ -128,7 +128,8 @@ function localStallAction({ entry, hostNames, liveIds, liveCwds = [], psText = '
 function buildStallNudgeMessage(entry) {
   return `Automated coach message (CLAUDE.md section 6, BRO-7183): your card ${entry.card} has been idle ${entry.idleHours}h with no report. `
     + 'Read the card state before redoing anything. If the work is done, close the card; if it is blocked, report it with '
-    + '`node scripts/linear-session.js report --status=paused` or move it to Paused. Do not reply to this message.';
+    + '`node scripts/linear-session.js report --status=paused` or move it to Paused. '
+    + 'Leave owner decisions and approvals to the owner, including visual approval. Do not reply to this message.';
 }
 
 function buildStallNudgeComment(entry, nowMs) {
