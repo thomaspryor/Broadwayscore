@@ -8,6 +8,7 @@ const path = require('path');
 const arg = (n) => (process.argv.find((a) => a.startsWith(`--${n}=`)) || '').slice(n.length + 3);
 const show = arg('show');
 const match = arg('match').toLowerCase();
+const terms = arg('terms').split(',').map((t) => t.trim().toLowerCase()).filter(Boolean); // counts only, never text
 if (!show) { console.error('Usage: node scripts/review-slot-report.js --show=ID [--match=text]'); process.exit(2); }
 const dir = path.join(process.env.REVIEW_TEXTS_DIR || path.join(__dirname, '..', 'data', 'review-texts'), show);
 if (!fs.existsSync(dir)) { console.log(`no folder ${dir}`); process.exit(0); }
@@ -17,5 +18,6 @@ for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json')).sort()) {
   if (match && !`${f} ${d.url || ''} ${d.criticName || ''}`.toLowerCase().includes(match)) continue;
   const o = {}; for (const k of KEYS) if (d[k] != null && d[k] !== false) o[k] = d[k];
   o.textChars = typeof d.fullText === 'string' ? d.fullText.length : 0;
+  if (terms.length) { const t = String(d.fullText || '').toLowerCase(); o.termCounts = Object.fromEntries(terms.map((x) => [x, t.split(x).length - 1])); }
   console.log(`${f}: ${JSON.stringify(o)}`);
 }
