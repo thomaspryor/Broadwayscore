@@ -3016,9 +3016,31 @@ function matchesCritic(extractedName, expectedCritic) {
     // Check if one is an abbreviation of the other
     if (extractedFirst.length <= 2 && expectedFirst.startsWith(extractedFirst.replace('.', ''))) return true;
     if (expectedFirst.length <= 2 && extractedFirst.startsWith(expectedFirst.replace('.', ''))) return true;
+
+    // 5. One dropped/added letter in a first name of 4+ letters, same last name and part count
+    // (BRO-6716: 1 Minute Critic printed "By Emly Chackerian" for Emily Chackerian, and the
+    // byline check dropped her review as another author's).
+    if (extractedParts.length === expectedParts.length && Math.min(extractedFirst.length, expectedFirst.length) >= 4
+      && extractedParts.slice(1).join(' ') === expectedParts.slice(1).join(' ')
+      && isOneEditApart(extractedFirst, expectedFirst)) return true;
   }
 
   return false;
+}
+
+/**
+ * True when a and b differ by exactly one inserted or deleted character. A swapped
+ * letter is not counted: Mark and Mary Smith are two people, Emly is Emily misprinted.
+ */
+function isOneEditApart(a, b) {
+  if (Math.abs(a.length - b.length) !== 1) return false;
+  const [long, short] = a.length > b.length ? [a, b] : [b, a];
+  let i = 0;
+  while (i < short.length && long[i] === short[i]) i++;
+  // Interior edits only (Emly/Emily). An edit at either end is usually another
+  // name (Eric/Erica, Jess/Jesse, Alan/Alana), so it never matches.
+  if (i === 0 || i >= long.length - 1) return false;
+  return long.slice(i + 1) === short.slice(i);
 }
 
 // ========================================

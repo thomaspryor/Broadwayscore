@@ -196,7 +196,11 @@ function wrongAuthorFlagEvidenceGone(record) {
   const text = typeof record.fullText === 'string' ? record.fullText : '';
   // Whitespace (incl. nbsp) and case folded, so "By Sally\u00a0Rooney" still counts as naming her.
   const fold = (x) => x.replace(/[\s\u00a0]+/g, ' ').toLowerCase();
-  return !!who && who.length >= 3 && text.trim().length >= 500 && !fold(text).includes(fold(who));
+  if (!who || who.length < 3 || text.trim().length < 500) return false;
+  // BRO-6716: the "other author" the flagger saw is the file's own critic misspelt
+  // ("Emly Chackerian" for Emily Chackerian): the flag was wrong, the evidence never existed.
+  if (record.criticName && require('./content-quality').matchesCritic(who, record.criticName)) return true;
+  return !fold(text).includes(fold(who));
 }
 
 /**
