@@ -101,6 +101,15 @@ function isExcludedFile(f) {
   return !!(f && (f.wrongProduction || f.wrongShow || f.isRoundupArticle || f.duplicateOf || f.contentTier === 'invalid'));
 }
 
+// Only suppress a signal when every exact touched file is present and excluded.
+// Missing or renamed files may represent a genuine recovery.
+function exclusivelyExcluded(paths, files) {
+  return paths.length > 0 && paths.every((p) => {
+    const f = (files || []).find((item) => item && item._file === p);
+    return f && isExcludedFile(f);
+  });
+}
+
 /**
  * BRO-7161 F17: is this review file actually live on the site? Delegates to the
  * rebuild's own inclusion rule (review-guards.isIncludableForRebuild, the same
@@ -311,7 +320,8 @@ function gradeOpening({ show, files = [], publishedReviews = null, commits = [],
     const c = bySha.get(sha);
     const kind = c && isBotAuthor(c.author, c.email) ? 'ingest-dispatch' : 'hand-commit';
     const source = String(a.source).slice(0, 140);
-    signals.push({ kind, at: a.at, outletId: a.outletId, cause: causeOfSignal({ kind, source, fileChange: a.fileChange }), source, ...(a.fileChange ? { fileChange: a.fileChange } : {}) });
+    const touched = ((c && c.files) || []).filter((p) => outletIdFromFile(p, show.id) === a.outletId);
+    signals.push({ kind, at: a.at, outletId: a.outletId, cause: causeOfSignal({ kind, source, fileChange: a.fileChange }), source, ...(a.fileChange ? { fileChange: a.fileChange } : {}), ...(exclusivelyExcluded(touched, files) ? { excludedReview: true } : {}) });
   }
   // ingest-urls.yml's fallback commit ("data: Ingest URLs for <show>") is a
   // hand dispatch the frozen press-night rule does not recognise.
@@ -331,7 +341,7 @@ function gradeOpening({ show, files = [], publishedReviews = null, commits = [],
   for (const f of files || []) {
     const created = toMs(f.firstSeenAt);
     if (f.ingestOrigin === 'manual' && inWin(created)) {
-      signals.push({ kind: 'hand-created-file', at: f.firstSeenAt, file: f._file || null, outletId: outletOfFile(f), cause: 'discovery-gap', by: f.ingestOriginBy || null });
+      signals.push({ kind: 'hand-created-file', at: f.firstSeenAt, file: f._file || null, outletId: outletOfFile(f), cause: 'discovery-gap', by: f.ingestOriginBy || null, ...(isExcludedFile(f) ? { excludedReview: true } : {}) });
       continue;
     }
     const fixes = (Array.isArray(f.approvedFixes) ? f.approvedFixes : []).filter((x) => x && GATING_FIX_FIELDS.has(x.field) && inWin(toMs(x.at)));
@@ -398,6 +408,7 @@ function gradeOpening({ show, files = [], publishedReviews = null, commits = [],
     if (!inWin(at) || at < embargoMs + SWEEP_GRACE_H * HOUR) continue;
     const mine = (c.files || []).filter((f) => f.startsWith(`${show.id}/`));
     for (const o of new Set(mine.map((f) => outletIdFromFile(f, show.id)).filter(Boolean))) {
+      if (exclusivelyExcluded(mine.filter((p) => outletIdFromFile(p, show.id) === o), files)) continue;
       const change = fileChangeOf(c, mine.filter((f) => outletIdFromFile(f, show.id) === o));
       if (change === 'deleted') continue;
       if (change !== 'added' && textAlreadyFirstPass(files, show, rtDir, o, at, c, { grace: true })) continue;
@@ -569,7 +580,7 @@ function firstPassMisses(grades) {
   for (const g of grades || []) {
     if (!g || !g.showId || !g.category) continue;
     for (const s of [...(g.signals || []), ...(g.sweepFinds || [])]) {
-      if (!s || !s.outletId) continue;
+      if (!s || !s.outletId || s.excludedReview) continue;
       // Hand steps name a cause for the grade line only; their timing is not
       // checked against the poller's grace window, so they never feed the
       // first-pass recurrence classes (BRO-7145 ship-check).

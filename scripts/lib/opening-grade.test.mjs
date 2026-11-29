@@ -325,3 +325,21 @@ test('BRO-8490: a text commit on a file first seen minutes earlier, or whose tex
   // a file first seen AFTER the commit is not "fresh"
   assert.deepEqual(misses([btg({ firstSeenAt: iso(at + 3600000), textFetchedAt: null })]).map((r) => r.cause), ['text-gap']);
 });
+
+test('BRO-8215: recovery of an excluded review is not a first-pass miss', () => {
+  const file = { _file: `${show.id}/thestage--paul-vale.json`, outletId: 'thestage', publishDate: '2025-11-24', wrongProduction: true, contentTier: 'invalid' };
+  const commit = { sha: '18d44c4c', at: iso(embargo + 30 * 3600000), author: 'owner', email: 'owner@example.com', subject: 'feat: gap-recovery driver checkpoint 5 - 5 accepted', files: [file._file], added: [] };
+  const misses = (fs, c = commit) => og.firstPassMisses([og.gradeOpening({ show, files: fs, commits: [c], nowMs: closed })]);
+  assert.deepEqual(misses([file]), []);
+  assert.equal(misses([{ ...file, wrongProduction: false, contentTier: 'excerpt' }]).length, 1);
+  assert.equal(misses([]).length, 1, 'missing files do not prove exclusion');
+  assert.equal(misses([file], { ...commit, files: [file._file, `${show.id}/thestage--other.json`] }).length, 1, 'unknown touched file may be a real recovery');
+});
+
+test('BRO-8215: excluded hand-created and modified files do not produce recurrence misses', () => {
+  const f = { _file: `${show.id}/thestage--paul-vale.json`, outletId: 'thestage', wrongProduction: true, contentTier: 'invalid', ingestOrigin: 'manual', firstSeenAt: iso(embargo + 3600000) };
+  const c = { sha: 'abc12345', at: iso(embargo + 3600000), author: 'owner', email: 'owner@example.com', subject: 'recover full text', files: [f._file], added: [] };
+  const grade = og.gradeOpening({ show, files: [f], commits: [c], nowMs: closed });
+  assert.ok(grade.signals.length >= 2, 'signals remain available for the grade');
+  assert.deepEqual(og.firstPassMisses([grade]), []);
+});
