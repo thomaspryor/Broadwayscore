@@ -41538,23 +41538,20 @@
       "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:run-autoclear-vs-ensemble-corpus-test-needs-review-texts": {
-      "status": "resolved",
-      "disposition": "auto",
+      "status": "open",
+      "disposition": "digest",
       "title": "Data audit failing: Run autoclear-vs-ensemble corpus test (needs review-texts)",
       "firstSeen": "2026-11-10T15:36:09.264Z",
-      "incidentOpenedAt": "2026-11-21T17:50:45.565Z",
+      "incidentOpenedAt": "2026-11-29T17:09:24.891Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-23T04:28:01.861Z",
-      "lastNotifiedAt": "2026-11-22T18:35:44.084Z",
-      "lastSurfacedAt": "2026-11-22T18:35:44.084Z",
-      "notifyCount": 6,
+      "lastSeen": "2026-11-29T17:09:24.891Z",
+      "lastNotifiedAt": "2026-11-29T17:09:24.891Z",
+      "lastSurfacedAt": "2026-11-29T17:09:24.891Z",
+      "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 27,
-      "resolvedAt": "2026-11-23T04:51:22.587Z",
-      "resolveReason": "step passed",
-      "sweptTracker": "BRO-8062",
-      "notifyCountAtRelease": 6
+      "notifyCountAtRelease": 6,
+      "sweptTracker": "BRO-8062"
     },
     "test-yml:data-validation-red:run-aggregator-domain-tld-parity-corpus-scan-needs-review-texts": {
       "status": "resolved",
