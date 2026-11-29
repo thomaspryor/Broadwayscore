@@ -22,10 +22,19 @@ const idRe = (city) => new RegExp(`${city.host.replace(/\./g, '\\.')}/[^/]+/(\\d
 const RETRY_REASONS = new Set(['no-publish-date']);
 const UNDER_N = /^under-\d+-outlets$/;
 // Bump when a filter rule loosens, so rejections made by the older rule are looked at once more (BRO-8454:
-// "Comedy"/"Performance Art" used to drop scripted plays). Only `type:` rejections are re-opened.
-const RULES_VERSION = 2;
-// outside-metro: BRO-8454 added Atwater Village, Venice, Topanga, Tysons and Lorton, so those rejections are stale too.
-const reopened = (s) => /^(type:|outside-metro)/.test(String(s.reason)) && (s.rv || 1) < RULES_VERSION;
+// "Comedy"/"Performance Art" used to drop scripted plays), and add the loosened rule's reason to REOPEN_SINCE
+// at the new version. Only the listed reasons re-open, each once.
+const RULES_VERSION = 3;
+// [reason prefix, version whose rule change made older verdicts stale]
+const REOPEN_SINCE = [
+  ['type:', 2],
+  // BRO-8454 added Atwater Village, Venice, Topanga, Tysons and Lorton.
+  ['outside-metro', 2],
+  // BRO-8450/8488: findDuplicate became market- then house-aware; older `duplicate:` verdicts
+  // (the Paramount Christmas Carol) were final and had to be cleared from the seen files by hand.
+  ['duplicate:', 3],
+];
+const reopened = (s) => REOPEN_SINCE.some(([p, v]) => String(s.reason).startsWith(p) && (s.rv || 1) < v);
 
 function ticIdOf(show, city = getCity('chicago')) {
   const re = idRe(city);

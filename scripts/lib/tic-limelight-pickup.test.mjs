@@ -167,6 +167,17 @@ test('rules version: outside-metro rejections made before the metro towns were a
   assert.deepEqual(daily.pickCandidates([{ id: 7, reviewCount: 5 }, { id: 8, reviewCount: 5 }], [], seen).map((r) => r.id), [7]);
 });
 
+test('rules version: duplicate verdicts made before the house-aware matcher are re-queued once (BRO-8450)', () => {
+  const seen = {
+    1: { reason: 'duplicate:a-christmas-carol-regional-2026-goodman', retry: false },        // pre-rv file entry
+    2: { reason: 'duplicate:x', retry: false, rv: 2 },                                        // judged by the market-blind/metro rule
+    3: { reason: 'duplicate:x', retry: false, rv: daily.RULES_VERSION },                      // judged by the current rule
+    4: { reason: 'type:Comedy', retry: false, rv: 2 },                                        // type: was already re-looked at v2
+  };
+  const listing = [1, 2, 3, 4].map((id) => ({ id, reviewCount: 5 }));
+  assert.deepEqual(daily.pickCandidates(listing, [], seen).map((r) => r.id).sort(), [1, 2]);
+});
+
 test('remount: a refused save leaves the prior season untouched', async () => {
   const old = { ...showRow('a-2025', 7, '2025-11-23', '2026-12-31'), status: 'open' };
   const fresh = { id: 'a-2026', openingDate: '2026-11-21' };
