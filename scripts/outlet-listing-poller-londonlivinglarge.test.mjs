@@ -26,7 +26,10 @@ test('feed fixture yields the three missed Off-West End / West End reviews', () 
   const xml = fs.readFileSync(new URL('./fixtures/londonlivinglarge-feed.xml', import.meta.url), 'utf8');
   const items = parseRssFeed(xml, new Date('2026-01-01'));
   const urls = items.map((i) => i.url);
+  const kept = poller.applyRssFilters(items, cfg).map((i) => i.url);
+  assert.ok(items.some((i) => /Tate Britain/.test(i.headline)), 'fixture must hold the exhibition negative');
+  assert.ok(!poller.applyRssFilters(items, cfg).some((i) => /Tate Britain/.test(i.headline)), 'gallery exhibition must be filtered out');
   for (const slug of ['desire-under-elms-almeida-theatre-nov', 'eurotrash-young-vic-nov-13-2026-jan-9', 'the-afronauts-royal-court-theatre-nov']) {
-    assert.ok(urls.some((u) => u.includes(slug)), slug);
+    assert.ok(kept.some((u) => u.includes(slug)), slug);
   }
 });
