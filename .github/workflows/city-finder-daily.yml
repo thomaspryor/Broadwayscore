@@ -21,6 +21,11 @@ on:
         default: 'true'
         type: choice
         options: ['true', 'false']
+      bww_days:
+        description: 'BroadwayWorld coverage lookback in days for a backfill (45 on the schedule, max 160; wide windows are slow)'
+        required: false
+        default: '45'
+        type: string
 
 permissions:
   # contents: write: commits the audit files and the dispatched-URL list via push-with-retry.sh.
@@ -172,7 +177,10 @@ jobs:
         timeout-minutes: 40
         env:
           GH_TOKEN: ${{ github.token }}
+          BWW_DAYS_IN: ${{ inputs.bww_days || '45' }}
         run: |
+          D=45; P=4
+          if [[ "$BWW_DAYS_IN" =~ ^[0-9]{1,3}$ ]] && [ "$BWW_DAYS_IN" -gt 45 ]; then D=$(( BWW_DAYS_IN > 160 ? 160 : BWW_DAYS_IN )); P=14; fi
           for F in data/pending-fixes/bro-7683-d*.json; do
             [ -f "$F" ] || continue
             if [ "$(node -p "require('./$F').status")" = "pending" ]; then
@@ -181,7 +189,7 @@ jobs:
               gh workflow run execute-approved-fix.yml -f issue_number="$P" -f plan_id="$(node -p "require('./$F').planId")" -f mode=apply || echo "::warning::re-dispatch of $P failed"
             fi
           done
-          node scripts/bww-regional-coverage.js --days=45 --max-pages=4
+          node scripts/bww-regional-coverage.js --days="$D" --max-pages="$P"
           node -e "const r=require('./data/audit/bww-regional-coverage.json');const e=r.hubs.reduce((a,h)=>a+h.fetchErrors.length,0);if(e)console.log('::warning::BroadwayWorld coverage: '+e+' review pages could not be read (missing counts are incomplete)')"
           node scripts/bww-regional-add-plan.js --apply --max=8 --out=/tmp/bww-add.json
           N=$(node -p "require('/tmp/bww-add.json').length")
