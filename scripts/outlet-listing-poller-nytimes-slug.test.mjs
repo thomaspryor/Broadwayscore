@@ -45,7 +45,7 @@ test('nytimes drops a film review (/movies/) and a critic\'s-pick slug is kept',
 });
 
 test('class guard: an rss outlet whose reviews are slug-only must use titleOrUrlFilter, not a headline-only titleFilter', () => {
-  const headlineOnlyOk = new Set(['artsfuse', 'lighting-and-sound-america']); // general-arts feeds, pageConfirmAll
+  const headlineOnlyOk = new Set(['artsfuse', 'lighting-and-sound-america', 'londonlivinglarge']); // general-arts feeds, pageConfirmAll; londonlivinglarge: headline exclusion of gallery posts (slugs are not review-shaped)
   for (const [id, c] of Object.entries(poller.OUTLET_STRATEGY_CONFIG)) {
     if (c && c.strategy === 'rss' && c.titleFilter && !headlineOnlyOk.has(id)) assert.fail(`${id}: use titleOrUrlFilter`);
   }
