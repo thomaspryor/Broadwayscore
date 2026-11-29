@@ -61,6 +61,11 @@ test('writer retires the sibling-run slot and files the real review clean', () =
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('BRO-8504: a 20010101 placeholder url date is not a date (dirty-dancing-tour, live sweep)', () => {
+  assert.ok(Number.isNaN(embeddedUrlDateMs('https://www.broadwayworld.com/minneapolis/article/Review-DIRTY-DANCING-at-Ordway-20010101')));
+  assert.equal(priorRunSlotSupersededBy(slot({ url: 'https://www.broadwayworld.com/minneapolis/article/Review-X-20010101' }), inc, SHOW), false);
+});
+
 test('BRO-8504: predicate stays off for transfers (priorRuns), manual entries, unnamed critic and numeric ids', () => {
   assert.equal(priorRunSlotSupersededBy(slot(), inc, SHOW), true, 'base case supersedes');
   assert.equal(priorRunSlotSupersededBy(slot(), inc, { ...SHOW, priorRuns: [{ openingDate: '2025-11-01', closingDate: '2025-12-01' }] }), false, 'transfer: the declared earlier run covers the old url date');
