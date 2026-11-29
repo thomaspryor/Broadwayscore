@@ -794,13 +794,13 @@
       "title": "Time-to-publish SLA cannot be measured — only 0 review(s) in scope (need 5)",
       "firstSeen": "2026-08-08T11:39:46.729Z",
       "incidentOpenedAt": "2026-10-27T08:11:38.216Z",
-      "lastSeen": "2026-11-28T16:46:48.004Z",
+      "lastSeen": "2026-11-29T11:02:07.313Z",
       "lastNotifiedAt": "2026-11-24T13:02:48.184Z",
       "lastSurfacedAt": "2026-11-24T13:02:48.184Z",
       "notifyCount": 16,
       "cardId": null,
       "linearIdentifier": "BRO-7661",
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "affiliate:bot-divergence": {
       "status": "resolved",
@@ -51745,13 +51745,13 @@
       "title": "Opening Night Email Never Reached Subscribers — A Christmas Carol",
       "firstSeen": "2026-11-27T12:09:26.703Z",
       "incidentOpenedAt": "2026-11-27T12:09:26.703Z",
-      "lastSeen": "2026-11-28T16:46:42.007Z",
+      "lastSeen": "2026-11-29T11:01:58.321Z",
       "lastNotifiedAt": "2026-11-27T12:09:26.703Z",
       "lastSurfacedAt": "2026-11-27T12:09:26.703Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "welcome-email:rejected:d5a59ee5": {
       "status": "open",
@@ -52096,7 +52096,7 @@
       "resolvedAt": "2026-11-28T11:02:09.260Z"
     },
     "broadcast:never-sent:the-afronauts-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "human",
       "title": "Opening Night Email Never Reached Subscribers — The Afronauts",
       "firstSeen": "2026-11-28T11:25:17.116Z",
@@ -52107,7 +52107,8 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-11-29T11:01:58.290Z"
     },
     "land:land/job/linear-BRO-8426-mx0bit8z": {
       "status": "resolved",
