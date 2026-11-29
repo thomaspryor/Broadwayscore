@@ -31,3 +31,10 @@ test('BRO-8478: rebuild exclusion catches a Playbill-Verdict-sourced row pointin
 test('BRO-8478: pre-2020 short ids (under 7 digits) are never caught by the prefix rule', () => {
   assert.equal(namedNonReviewReason('https://www.theatermania.com/news/interview-with-a-vampire_80029/'), null);
 });
+
+test('BRO-8478 cousin: NY Daily News dated Q&A interview is not a review, other NYDN reviews are', () => {
+  const QA = 'https://www.nydailynews.com/2010/03/26/qa-hangover-star-justin-bartha-stars-in-stanley-tuccis-broadway-farce-lend-me-a-tenor/';
+  assert.equal(namedNonReviewReason(QA), 'interview');
+  assert.equal(isNamedNonReviewUrlRecord({ url: QA, source: 'dtli' }), true);
+  assert.equal(namedNonReviewReason('https://www.nydailynews.com/2010/03/28/lend-me-a-tenor-review/'), null);
+});

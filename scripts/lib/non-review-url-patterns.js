@@ -390,6 +390,9 @@ const NAMED_NON_REVIEW_URL_PATTERNS = [
   // reviews.json theatermania /news/ rows only that 1 leak uses these prefixes, and a bare "no review- prefix" rule is unsafe (art-2025's
   // real review slug is "white-a-blank-page-..."). allSources: a feature is not a review whoever cited it.
   { host: /(^|\.)theatermania\.com$/, path: /^\/news\/(?:interview|we-asked-chatgpt)-[^/]*_\d{7,}\/?$/i, reason: 'news-feature', allSources: true },
+  // BRO-8478 cousin: NY Daily News "Q&A:" interviews carry a dated /YYYY/MM/DD/qa-<slug>/ path. Measured 2026-11-29: 1 of 134
+  // dated nydailynews rows in reviews.json (lend-me-a-tenor-2010, an actor Q&A scored 76), 0 real reviews use the prefix.
+  { host: /(^|\.)nydailynews\.com$/, path: /^\/\d{4}\/\d{2}\/\d{2}\/qa-[^/]+\/?$/i, reason: 'interview', allSources: true },
   // BRO-7197: Stage and Street's /<section>/shows/<slug>/ and /broadway/(off-broadway|theaters|resources)/<slug>/ pages are show/venue guides ("WANTED Broadway Musical: Tickets, Cast
   // & Reviews"), never one critic's review. The SERP census listed Wanted's on its opening night. 0 reviews.json rows
   // carry this host (2026-11-09).
