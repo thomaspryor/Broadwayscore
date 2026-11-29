@@ -171,16 +171,14 @@ async function main() {
     taken.add(id);
     cands.push({ row, id, art, hash: art ? crypto.createHash('sha1').update(art).digest('hex') : null });
   }
-  // One banner shared by several productions is the theatre's site-wide image, not that show's art.
-  const perHash = {};
-  for (const c of cands) if (c.hash) perHash[c.hash] = (perHash[c.hash] || 0) + 1;
+  // One banner shared by several productions is the theatre's site-wide image, not that show's art (planArt: never drops the show).
+  const artPlan = S.planArt(cands);
   const max = Number(arg('max', 0)) || Infinity; // per-run cap (daily job): the rest wait for the next run
-  for (const c of cands) {
+  for (const [i, c] of cands.entries()) {
     if (actions.length >= max) { report.skipped.push(`${c.row.title}: over the per-run cap`); continue; }
     const show = S.buildShow(c.row, { id: c.id, hubSlug, hub, city, today });
-    const sharedBanner = c.hash && perHash[c.hash] > 1; // one banner on several productions is the theatre's, not the show's
-    if (!c.art || sharedBanner) {
-      report.noArt = [...(report.noArt || []), `${c.row.title}: ${sharedBanner ? 'image shared with another production (site-wide banner)' : 'no real image'}, added without art`];
+    if (!artPlan[i].withArt) {
+      report.noArt = [...(report.noArt || []), `${c.row.title}: ${artPlan[i].note}, added without art`];
     } else {
       show.images = flag('apply') ? await writeArt(c.id, c.art) : { poster: `/images/shows/${c.id}/poster.webp`, thumbnail: `/images/shows/${c.id}/thumbnail.webp` };
     }

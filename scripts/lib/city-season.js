@@ -283,4 +283,20 @@ function buildShow(row, { id, hubSlug, hub, city, today }) {
   };
 }
 
-module.exports = { runRangeFromShowPage, settleRunDates, DATE_CONFLICT_DAYS, HORIZON_DAYS, NON_PRODUCTION_RE, resolveTheatre, usableWindow, fromBwwRows, fromPageRows, mergeSeason, findExisting, pendingShows, showId, buildShow, slugify };
+/**
+ * BRO-8486 (BRO-8455 item 3): what to do with each candidate's image. A production with no real image, or whose image is
+ * shared with another production (the theatre's site-wide banner), is still ADDED, just without art; validate-data flags
+ * it and the Mon/Thu fetch-show-images cron fills it. Never a reason to drop the production (the Grinch, Scrooge, Fargo
+ * and A Christmas Story were lost that way). Returns one { keep: true, withArt, note } per candidate, same order.
+ */
+function planArt(cands) {
+  const perHash = {};
+  for (const c of cands) if (c.hash) perHash[c.hash] = (perHash[c.hash] || 0) + 1;
+  return cands.map((c) => {
+    const shared = !!(c.hash && perHash[c.hash] > 1);
+    const withArt = !!c.art && !shared;
+    return { keep: true, withArt, note: withArt ? null : shared ? 'image shared with another production (site-wide banner)' : 'no real image' };
+  });
+}
+
+module.exports = { planArt, runRangeFromShowPage, settleRunDates, DATE_CONFLICT_DAYS, HORIZON_DAYS, NON_PRODUCTION_RE, resolveTheatre, usableWindow, fromBwwRows, fromPageRows, mergeSeason, findExisting, pendingShows, showId, buildShow, slugify };

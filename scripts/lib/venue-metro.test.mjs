@@ -81,3 +81,36 @@ test('an explicit trailing place beats an alias that points elsewhere', () => {
   assert.equal(resolveMetro('Northern Stage, Newcastle'), 'newcastle-uk');
   assert.equal(resolveMetro('Crucible, Sheffield'), 'sheffield-uk');
 });
+
+// BRO-8476 follow-up: a regional show added by a pending-fix plan carries the metro its venue resolves to,
+// and Gloucester and Pittsfield have explicit metro entries (Gloucester rolls up under the Boston hub).
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+test('Gloucester and Pittsfield are declared metros; Norwell and Vista map to their hub metros', () => {
+  assert.equal(resolveMetro('Gloucester Stage Company, Gloucester, MA'), 'gloucester-ma');
+  assert.equal(TABLE.metros['gloucester-ma'].hub, 'boston');
+  assert.equal(resolveMetro('Boyd-Quinson Theater, Pittsfield, MA'), 'pittsfield-ma');
+  assert.ok(TABLE.metros['pittsfield-ma']);
+  assert.equal(resolveMetro('The Company Theatre, Norwell, MA'), 'boston-ma');
+  assert.equal(resolveMetro('Moonlight Stage Productions, Vista, CA'), 'san-diego-ca');
+});
+
+test('every regional add-show action in data/pending-fixes carries a city that is a declared metro or the one its venue resolves to', () => {
+  const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'data', 'pending-fixes');
+  const bad = [];
+  // Fixed live by plan bro-8486 (city set to los-angeles-ca); the old plan file keeps its original text.
+  const FIXED_LIVE = new Set(['the-peterson-show-regional-2026']);
+  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.json'))) {
+    let plan;
+    try { plan = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { continue; }
+    const actions = (plan.plan && plan.plan.actions) || [];
+    for (const a of actions) {
+      const s = a && a.type === 'add-show' && a.show;
+      if (!s || s.market !== 'regional' || !s.city || !s.venue || FIXED_LIVE.has(s.id)) continue;
+      if (!TABLE.metros[s.city] && resolveMetro(s.venue) !== s.city) bad.push(`${f}: ${s.id} city ${s.city} is not declared and venue resolves ${resolveMetro(s.venue)}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});

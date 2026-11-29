@@ -168,7 +168,7 @@ const SEASON_SOURCES = {
   // BRO-8476: both were pro-allowlisted with no season source, so Finding Nemo (Wheelock) and Jagged Little Pill
   // (The Company Theatre) could only ever come from BroadwayWorld's listing.
   'Wheelock Family Theatre': { pages: ['https://www.wheelockfamilytheatre.org/'] },
-  'The Company Theatre': { pages: ['https://www.companytheatre.com/'] },
+  'The Company Theatre': { pages: ['https://www.companytheatre.com/shows'] },
 };
 
 /**

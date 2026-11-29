@@ -15,7 +15,7 @@ test('every pro theatre has a SEASON_SOURCES entry or is in SEASON_SOURCE_OPT_OU
 test('an opt-out is never also a season source, and the Wheelock and Company Theatre pages exist', () => {
   for (const n of C.SEASON_SOURCE_OPT_OUT) assert.equal(C.SEASON_SOURCES[n], undefined, n);
   assert.deepEqual(C.SEASON_SOURCES['Wheelock Family Theatre'].pages, ['https://www.wheelockfamilytheatre.org/']);
-  assert.deepEqual(C.SEASON_SOURCES['The Company Theatre'].pages, ['https://www.companytheatre.com/']);
+  assert.deepEqual(C.SEASON_SOURCES['The Company Theatre'].pages, ['https://www.companytheatre.com/shows']);
 });
 
 test('every opt-out names a real pro theatre on a finder (no stale entries)', () => {
@@ -23,4 +23,21 @@ test('every opt-out names a real pro theatre on a finder (no stale entries)', ()
   for (const f of Object.values(C.FINDERS)) for (const t of f.theatres || []) if (t.pro) pro.add(t.name);
   const stale = [...C.SEASON_SOURCE_OPT_OUT].filter((n) => !pro.has(n));
   assert.deepEqual(stale, []);
+});
+
+// The Company Theatre's home page carries no season (0 rows read, 2026-11-29); its /shows page lists every
+// production with dates. Fixture = the real /shows listing (titles, date text, ticket links) reduced to plain markup.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const { pageToText } = createRequire(import.meta.url)('./season-page-reader.js');
+
+test('The Company Theatre /shows page text keeps each production with its dates and ticket link inside the 24000-char prompt window', () => {
+  const html = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'company-theatre-shows.html'), 'utf8');
+  const { text, links } = pageToText(html, 'https://www.companytheatre.com/shows');
+  assert.ok(text.length < 24000);
+  for (const [title, dates] of [['Frozen', 'November 27–December 20'], ['Finding Neverland', 'March 12–28'], ['The Shark is Broken', 'May 7–16']]) {
+    assert.ok(text.includes(`${title} ${dates}`), `${title} ${dates} missing from page text`);
+  }
+  assert.ok(links.includes('https://ci.ovationtix.com/35067/production/1255535'));
 });

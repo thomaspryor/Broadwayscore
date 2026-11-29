@@ -63,3 +63,28 @@ test('run wrapping the new year, printed a year earlier: held', () => {
   assert.equal(range.end, '2026-01-10');
   assert.match(S.settleRunDates(r, range, 'https://example.org/x').held, /in 2026/);
 });
+
+// BRO-8486 (BRO-8455 item 3): a holiday show with no real image, or a theatre-wide banner shared by several productions,
+// is added without art. It is never dropped (the Grinch, Scrooge, Fargo, A Christmas Story were lost that way).
+test('planArt keeps every candidate: no image and shared banner are added without art, never dropped', () => {
+  const cands = [
+    { row: { title: 'Dr. Seuss How the Grinch Stole Christmas' }, art: null, hash: null },
+    { row: { title: 'Scrooge' }, art: Buffer.from('banner'), hash: 'h1' },
+    { row: { title: 'A Christmas Story' }, art: Buffer.from('banner'), hash: 'h1' },
+    { row: { title: 'Fargo North of Normal' }, art: Buffer.from('own'), hash: 'h2' },
+  ];
+  const plan = S.planArt(cands);
+  assert.equal(plan.length, cands.length);
+  assert.ok(plan.every((p) => p.keep === true));
+  assert.deepEqual(plan.map((p) => p.withArt), [false, false, false, true]);
+  assert.match(plan[0].note, /no real image/);
+  assert.match(plan[1].note, /shared/);
+  assert.equal(plan[3].note, null);
+});
+
+test('city-season-sync.js routes every candidate through planArt and has no art-based drop', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../city-season-sync.js', import.meta.url), 'utf8');
+  assert.match(src, /S\.planArt\(cands\)/);
+  assert.doesNotMatch(src, /if \(!art\)\s*(\{[^}]*)?continue|!c\.art\)\s*(\{[^}]*)?continue/);
+});
