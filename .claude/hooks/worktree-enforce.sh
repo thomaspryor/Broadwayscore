@@ -42,7 +42,7 @@ fi
 # or sessions until a new message arrives. Logic in scripts/lib/session-fanout-guards.mjs (budgeted, fails open).
 if [ "${SESSION_FANOUT_DISABLE:-0}" != "1" ] && [ "${SESSION_FANOUT_REPORT_DISABLE:-0}" != "1" ] && command -v node >/dev/null 2>&1; then
   _t="$(printf '%s' "$input" | sed -n 's/.*"transcript_path" *: *"\([^"]*\)".*/\1/p' | head -1)"
-  if [ -n "$_t" ] && grep -q 'send_message' "$_t" 2>/dev/null && grep -q 'REPORT-BACK' "$_t" 2>/dev/null; then
+  if [ -n "$_t" ] && grep -q '__send_message"' "$_t" 2>/dev/null && grep -qE 'REPORT-BACK BRO-[0-9]' "$_t" 2>/dev/null; then
     _d="$(printf '%s' "$input" | timeout 15 node "$(cd "$(dirname "$0")/../.." && pwd)/scripts/lib/session-fanout-guards.mjs" --after-report 2>/dev/null)"
     [ -n "$_d" ] && { printf '%s\n' "$_d"; exit 0; }
   fi

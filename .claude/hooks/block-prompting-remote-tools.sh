@@ -57,7 +57,7 @@ case "$tool" in
     # BRO-8468 items 8+9: one worker per card (no second worker while this session's child or another live session holds the
     # card) and a worker never starts a session for its own card. scripts/lib/session-fanout-guards.mjs; budgeted, fails open,
     # dead holder: TAKEOVER: <reason> prompt line; kill SESSION_FANOUT_CREATE_DISABLE=1.
-    fanout="$(printf '%s' "$input" | timeout 15 node "$(cd "$(dirname "$0")/../.." && pwd)/scripts/lib/session-fanout-guards.mjs" --create-session 2>/dev/null)" && [ -n "$fanout" ] && { printf '%s\n' "$fanout"; exit 0; }
+    { [ -z "$url" ] || [ "$url" = "$canon" ]; } && fanout="$(printf '%s' "$input" | timeout 15 node "$(cd "$(dirname "$0")/../.." && pwd)/scripts/lib/session-fanout-guards.mjs" --create-session 2>/dev/null)" && [ -n "$fanout" ] && { printf '%s\n' "$fanout"; exit 0; }
     [ "$url" = "$canon" ] && opusout="$(printf '%s' "$input" | node "$(cd "$(dirname "$0")/../.." && pwd)/scripts/opus-launch-check-hook.js" 2>/dev/null)" && [ -n "$opusout" ] && { printf '%s\n' "$opusout"; exit 0; } # BRO-6684 Opus re-check, see the script header
     # BRO-6088: allowed create_session -> advisory if this session's own card is plan-only (never denies; script fails open, kill switch PLAN_ONLY_CREATE_SESSION_DISABLE=1).
     printf '%s' "$input" | node "$(cd "$(dirname "$0")/../.." && pwd)/scripts/plan-only-create-session-hook.js" 2>/dev/null

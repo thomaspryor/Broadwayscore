@@ -8,7 +8,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import {
-  run, targetCard, transcriptView, createSessionDecision, afterReportDecision, ownerAskDecision, relayedAskCards,
+  run, targetCard, transcriptView, createSessionDecision, afterReportDecision, ownerAskDecision, relayedAskCards, latestReport,
 } from '../../scripts/lib/session-fanout-guards.mjs';
 
 const ROOT = path.resolve(new URL('.', import.meta.url).pathname, '..', '..');
@@ -250,4 +250,44 @@ test('closed card or a recorded owner decision ends the hold and the ask (real B
   assert.equal(ownerAskDecision({ view: v, closing, cards: new Map([['BRO-8451', cleaned]]), selfRef: V3.ref }).decision, 'allow', 'removed hold closes the ask');
   const open = card('BRO-8451', [claimComment(V3, 60), askComment(50)]);
   assert.equal(ownerAskDecision({ view: v, closing, cards: new Map([['BRO-8451', open]]), selfRef: V3.ref }).decision, 'block', 'still open without them');
+});
+
+// ---------------- ship-check findings (2026-11-29): each one red with its fix reverted
+test('review fixes: case-insensitive targets, status-led reports, shell edits, reminder rows, ask scope, create_session after a report, other repos', async () => {
+  // lowercase claim / title still name the target (items 8, 9)
+  assert.equal(targetCard({ prompt: 'claim bro-77 and build it' }), 'BRO-77');
+  assert.equal(targetCard({ title: 'bro-77: fix' }), 'BRO-77');
+  // the status leads the report; a later "no blocked items" is not a stop
+  const rep = (msg) => latestReport(transcriptView(tx([{ in: workerPrompt('BRO-8451') }, { tool: SEND, input: { session_id: '@parent', message: msg } }]))).status;
+  assert.equal(rep('REPORT-BACK BRO-8451: landed run 42, no blocked items left'), 'other');
+  assert.equal(rep('REPORT-BACK BRO-8451: (PARTIAL) waiting on owner'), 'stopped');
+  assert.equal(rep('report-back bro-8451: blocked, needs a key'), 'stopped');
+  // shell edits are mutating after a stop
+  const steps = [{ in: workerPrompt('BRO-8451') }, { tool: SEND, input: { session_id: '@parent', message: 'REPORT-BACK BRO-8451: BLOCKED, needs the owner' } }];
+  const view = transcriptView(tx(steps));
+  for (const command of ["sed -i 's/a/b/' src/x.ts", 'git cherry-pick abc123', 'git apply p.diff']) {
+    assert.equal(afterReportDecision({ view, pending: { name: 'bash', input: { command } } }).decision, 'block', command);
+  }
+  // a system-reminder or hook-feedback row is not a new message that releases the stop
+  for (const row of ['<system-reminder>\nTodo list changed\n</system-reminder>', 'Stop hook feedback:\n[VE:FOO] blocked']) {
+    const v = transcriptView(tx([...steps, { in: row }]));
+    assert.equal(afterReportDecision({ view: v, pending: { name: 'edit', input: {} } }).decision, 'block', row);
+  }
+  // an old claimed card's open ask does not mute a decision about another card
+  const multi = transcriptView(tx([{ in: workerPrompt('BRO-9001') }, { tool: 'Bash', input: { command: 'node scripts/linear-session.js claim --issue=BRO-8451' } }]));
+  const cards = new Map([['BRO-8451', card('BRO-8451', [claimComment(W1, 90), askComment(20)])], ['BRO-9001', card('BRO-9001', [])]]);
+  assert.equal(ownerAskDecision({ view: multi, closing: 'DECISION NEEDED: BRO-9001 pick a color?\nDefault: blue.', cards, selfRef: V3.ref }).decision, 'allow');
+  // item 10 on create_session (the after-report hook never sees it)
+  const t = tx(steps);
+  const env = envFor(W1, [card('BRO-9002', [])]);
+  const r = await run('--create-session', { tool_name: CS, tool_input: csInput('BRO-9002'), transcript_path: t, session_id: randomUUID() }, env);
+  assert.match(r.stdout || '', /already reported BRO-8451 as PARTIAL\/BLOCKED/);
+  // another repository's create_session is not judged by Broadway cards
+  const pt = tx([{ in: 'Claim BRO-8433' }]);
+  const penv = envFor(PARENT, [card('BRO-8451', [claimComment(W1, 30)])]);
+  const other = hook('block-prompting-remote-tools.sh', { tool_name: CS, tool_input: { ...csInput('BRO-8451'), source_url: 'https://github.com/thomaspryor/BroadwayScorecard-app' }, transcript_path: pt, session_id: randomUUID() }, penv);
+  assert.doesNotMatch(other.stdout, /BRO-8468/, other.stdout);
+  // the after-report hook's cheap gate: a prompt that merely mentions REPORT-BACK never spawns node, a real report does
+  const src = fs.readFileSync(path.join(ROOT, '.claude', 'hooks', 'worktree-enforce.sh'), 'utf8');
+  assert.match(src, /grep -q '__send_message"'[^\n]*grep -qE 'REPORT-BACK BRO-\[0-9\]'/);
 });

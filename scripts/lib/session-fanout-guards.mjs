@@ -14,7 +14,9 @@
 // Every deny path: fails open on any error, has a block budget per session, kill switch SESSION_FANOUT_DISABLE=1
 // (per guard: SESSION_FANOUT_CREATE_DISABLE, SESSION_FANOUT_ASK_DISABLE, SESSION_FANOUT_REPORT_DISABLE).
 // A dead holder is passed with a `TAKEOVER: <reason>` line in the create_session prompt (the child then claims with --force).
-// Wired in .claude/hooks/block-prompting-remote-tools.sh, .claude/hooks/after-report-guard.sh and verify-edits.sh [VE:FANOUT].
+// Wired in .claude/hooks/block-prompting-remote-tools.sh (create_session, Broadwayscore or no source_url only),
+// .claude/hooks/worktree-enforce.sh (after-report, PreToolUse Bash|Edit|Write) and verify-edits.sh [VE:FANOUT] (Stop).
+// Not covered: two sessions that post an ask in the same minute (the Stop check runs after the ask comment is written).
 // Tests: tests/unit/session-fanout-guards.test.mjs (includes the 2026-11-28 replay).
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -33,17 +35,18 @@ export const BUDGETS = { create: 3, ask: 2, report: 3, reportStop: 1 };
 export const OPEN_ASK_MAX_AGE_MS = 12 * 24 * 3600e3; // same window as visual-approval.js REUSE_ASK_MAX_AGE_MS
 const CHILD_PROMPT_RE = /(^|\n)\s*BUDGET:[ \t]*(?:[1-9]|1[0-2])h\b/; // child-session-wait-guard.js isChildSession
 const TAKEOVER_RE = /(^|\n)\s*TAKEOVER:[ \t]*(\S.{9,})/;
-const REPORT_RE = /REPORT-BACK\s+(BRO-\d+)\b\s*:?\s*([\s\S]*)/;
-const STOPPED_RE = /\b(PARTIAL|BLOCKED)\b/i;
+const REPORT_RE = /REPORT-BACK\s+(BRO-\d+)\b\s*:?\s*([\s\S]*)/i;
+// The status leads the report ("REPORT-BACK BRO-N: BLOCKED ...", "(PARTIAL)", "status: blocked"); a later "no blocked items" is not one.
+const STOPPED_RE = /^[\s(*\[_:-]*(?:status\s*[:=-]?\s*)?(PARTIAL|BLOCKED)\b/i;
 const ASK_WORDS_RE = /DECISION NEEDED|approv|owner|ACTION NEEDED/i;
 const VISUAL_ASK_RE = /^Asked the owner to look at/i;
-const MUTATING_BASH_RE = /\bgit\b[^\n|;&]*\b(?:push|commit)\b|push-with-retry|merge-worktree-to-main/;
+const MUTATING_BASH_RE = /\bgit\b[^\n|;&]*\b(?:push|commit|apply|am|cherry-pick|merge|rebase)\b|push-with-retry|merge-worktree-to-main|\bsed\s+(?:-[a-zA-Z]*\s+)*-i|\bperl\s+-[a-zA-Z]*i/;
 const tool = (n) => String(n || '').toLowerCase().split('__').pop();
 
 /** The card a create_session prompt hands its worker: only an explicit claim or a `BRO-N:` title (never a mere mention). */
 export function targetCard({ prompt = '', title = '' } = {}) {
   const p = String(prompt);
-  const m = p.match(/\bclaim\s+--issue[= ](BRO-\d+)/i) || p.match(/\bClaim (BRO-\d+)\b/) || String(title).match(/^\s*(BRO-\d+)\s*:/);
+  const m = p.match(/\bclaim\s+--issue[= ](BRO-\d+)/i) || p.match(/\bClaim (BRO-\d+)\b/i) || String(title).match(/^\s*(BRO-\d+)\s*:/i);
   return m ? m[1].toUpperCase() : null;
 }
 
@@ -96,7 +99,7 @@ export function transcriptView(transcriptPath) {
       }
       if (results.length || o.isMeta) continue;
       const text = textOf(c);
-      if (!text.trim() || /^\s*<(?:local-)?command-/.test(text) || /^\s*<task-notification>/.test(text)) continue;
+      if (!text.trim() || /^\s*<(?:local-)?command-/.test(text) || /^\s*<(?:task-notification|system-reminder)>/.test(text) || /^\s*(?:Stop|PreToolUse|PostToolUse)[\w:]* hook (?:feedback|error)/i.test(text)) continue;
       events.push({ kind: 'in', idx: idx++, text });
     }
   }
@@ -113,7 +116,7 @@ export function latestReport(view) {
     if (e.kind !== 'tool' || e.name !== 'send_message' || e.ok === false) continue;
     const m = String(e.input.message || '').match(REPORT_RE);
     if (!m) continue;
-    hit = { idx: e.idx, card: m[1].toUpperCase(), status: STOPPED_RE.test(m[2].slice(0, 240)) ? 'stopped' : 'other' };
+    hit = { idx: e.idx, card: m[1].toUpperCase(), status: STOPPED_RE.test(m[2]) ? 'stopped' : 'other' };
   }
   return hit;
 }
@@ -206,14 +209,22 @@ export function foreignOpenAsk({ issue, view, selfRef, nowMs = Date.now() }) {
   return { at: ask.createdAt };
 }
 
+/** Cards a DECISION NEEDED closing is about: those it names and those a child relayed this turn; only when it names
+ * none, the card this session was started on (never every card it ever claimed: an old card's ask would mute a new one). */
+export function askCandidates(view, closing) {
+  const named = decisionCards(closing);
+  const out = new Set([...named, ...relayedAskCards(view)]);
+  if (!named.length) { const t = targetCard({ prompt: view.firstPrompt }); if (t) out.add(t); }
+  return out;
+}
+
 /** Items 5 and 7. cards: Map id -> issue (missing = unreadable, never blocks). */
 export function ownerAskDecision({ view, closing = '', cards = new Map(), selfRef = '', nowMs = Date.now() }) {
   if (!/DECISION NEEDED:/.test(closing)) return { decision: 'allow', reason: 'no DECISION NEEDED' };
   const mine = ownCards(view);
   const relayed = relayedAskCards(view);
-  const named = new Set(decisionCards(closing));
   const problems = [];
-  for (const id of new Set([...named, ...relayed, ...mine])) {
+  for (const id of askCandidates(view, closing)) {
     const issue = cards.get(id);
     if (!issue) continue;
     const ask = foreignOpenAsk({ issue, view, selfRef, nowMs });
@@ -232,7 +243,7 @@ export function ownerAskDecision({ view, closing = '', cards = new Map(), selfRe
 }
 
 // ---------- I/O ----------
-const CARD_QUERY = 'query($id: String!) { issue(id: $id) { identifier title description state { type } comments(first: 100, orderBy: createdAt) { nodes { body createdAt } } } }';
+const CARD_QUERY = 'query($id: String!) { issue(id: $id) { identifier title description state { type } comments(first: 250, orderBy: createdAt) { nodes { body createdAt } } } }';
 async function fetchCards(ids, env) {
   const out = new Map();
   if (env.SESSION_FANOUT_CARD_FIXTURE) { // tests only: JSON map id -> issue
@@ -265,8 +276,12 @@ export async function run(mode, input, env = process.env) {
   const selfRef = claimSessionRef(env);
   if (mode === '--create-session') {
     if (env.SESSION_FANOUT_CREATE_DISABLE === '1' || !/__create_session$/.test(String(input.tool_name || ''))) return { code: 0 };
-    view.kids = childStates(input.transcript_path);
     const ti = input.tool_input || {};
+    if (env.SESSION_FANOUT_REPORT_DISABLE !== '1') { // item 10 also stops a reported worker from starting sessions
+      const r = afterReportDecision({ view, env, pending: { kind: 'tool', idx: Infinity, name: 'create_session', input: ti } });
+      if (r.decision === 'block' && spendBudget('report', input, env)) return { code: 0, stdout: deny(r.message) };
+    }
+    view.kids = childStates(input.transcript_path);
     let d = createSessionDecision({ view, env, toolInput: ti, selfRef });
     if (d.decision === 'allow' && d.target && !/TAKEOVER/.test(d.reason || '')) {
       const cards = await fetchCards([d.target], env);
@@ -290,7 +305,7 @@ export async function run(mode, input, env = process.env) {
       if (r.decision === 'block' && spendBudget('reportStop', input, env)) return { code: 2, stderr: r.message };
     }
     if (env.SESSION_FANOUT_ASK_DISABLE === '1' || !/DECISION NEEDED:/.test(closing)) return { code: 0 };
-    const ids = new Set([...decisionCards(closing), ...relayedAskCards(view), ...ownCards(view)]);
+    const ids = askCandidates(view, closing);
     if (!ids.size) return { code: 0 };
     const d = ownerAskDecision({ view, closing, cards: await fetchCards(ids, env), selfRef });
     if (d.decision !== 'block' || !spendBudget('ask', input, env)) return { code: 0 };
