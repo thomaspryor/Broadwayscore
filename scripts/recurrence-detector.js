@@ -443,6 +443,17 @@ function alreadyNoted(comments) {
 
 // ---------- apply ----------
 
+/**
+ * PURE (BRO-8426). The copy written BEFORE apply(): fresh stamp and classes, but each
+ * class keeps the PREVIOUS run's `instances`. The next run diffs against those to
+ * decide which "this class recurred" comments to post; advancing them before the
+ * comments go out would lose the comments if apply() is killed mid-way.
+ */
+function earlySnapshot(snap, prev) {
+  const prevById = new Map(((prev && prev.classes) || []).map((c) => [c.key, c]));
+  return { ...snap, classes: snap.classes.map((c) => { const p = prevById.get(c.key); return p && p.instances ? { ...c, instances: p.instances } : c; }) };
+}
+
 async function apply(snapshot, prevSnapshot, cards = []) {
   const lc = require('./lib/linear-client.js');
   const { createLinearIssue } = require('./lib/linear-issue-create.js');
@@ -860,7 +871,7 @@ async function main() {
       // --apply 240s and it timed out (exit 124) on 11-27/11-28, so the end-of-run write
       // never happened and every recurrence check read a stale snapshot. The final write
       // below still overwrites this one when apply finishes.
-      if (!has('--no-write')) fs.writeFileSync(SNAPSHOT, JSON.stringify(snap, null, 2) + '\n');
+      if (!has('--no-write')) fs.writeFileSync(SNAPSHOT, JSON.stringify(earlySnapshot(snap, prev), null, 2) + '\n');
       const r = await apply(snap, prev, cards);
       console.log(`apply: filed ${r.filed.length} root-cause card(s)${r.filed.length ? ` (${r.filed.map((f) => f.card).join(', ')})` : ''}, commented on ${r.commented.length}, ${r.pending} waiting behind the cap`);
     }
@@ -881,5 +892,5 @@ if (require.main === module) {
 }
 
 module.exports = {
-  applyRefusal, fetchCards, fetchRootCards, loadFilesById, fixCardFiles, ROOT_LOOKUP_SINCE,
+  earlySnapshot, applyRefusal, fetchCards, fetchRootCards, loadFilesById, fixCardFiles, ROOT_LOOKUP_SINCE,
   sample, alreadyNoted, freshCaseIds, statusComment, buildSnapshot, missesFromGrades, missCardTitle, missCardDescription, backtest, rootCardTitle, rootCardDescription, slugOf, checkClass, checkAll, earliestClassPass, earliestPassForArgv };
