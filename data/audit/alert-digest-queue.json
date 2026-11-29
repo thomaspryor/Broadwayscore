@@ -463,5 +463,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-11-29T18:40:45.297Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8498-dead-end",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-8498-dead-end",
+    "description": "land.yml did not land land/bro-8498-dead-end: the scripts-lib-tests gate went red at 7265924411. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46298694604",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8498-dead-end"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "72659244114b4e9132a5283768598355fd82e766"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46298694604"
+      }
+    ],
+    "queuedAt": "2026-11-29T19:09:26.441Z"
   }
 ]
