@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-29T15:24:20.698Z",
-  "scanned": 5010,
-  "showsWithViolations": 510,
-  "totalViolations": 693,
+  "updatedAt": "2026-11-29T21:06:11.127Z",
+  "scanned": 5012,
+  "showsWithViolations": 508,
+  "totalViolations": 691,
   "newSinceLastRun": 0,
   "newViolationKeys": [],
   "actionableViolations": 9,
@@ -91,7 +91,6 @@
     "a-delicate-balance-2014::ew--marc-snetiker.json",
     "disgraced-2014::ew--thom-geier.json",
     "love-letters-2014::ew--thom-geier.json",
-    "casa-valentina-2014::ew--adam-markovitz.json",
     "the-velocity-of-autumn-2014::ew--stephan-lee.json",
     "of-mice-and-men-2014::northjerseycom--robert-feldberg.json",
     "the-realistic-joneses-2014::ap--mark-kennedy.json",
@@ -200,7 +199,6 @@
     "god-of-carnage-2009::ny1--roma-torre.json",
     "33-variations-2009::nytimes--ben-brantley.json",
     "hedda-gabler-2009::ap--michael-kuchwara.json",
-    "13-2008::nytimes--charles-isherwood.json",
     "in-the-heights-2008::newyorker--hilton-als.json",
     "grease-2007::newsday--linda-winer.json",
     "the-vertical-hour-2006::latimes--charles-mcnulty.json",
@@ -2193,7 +2191,7 @@
       "showId": "constellations-2015",
       "title": "Constellations",
       "openingDate": "2015-01-13",
-      "message": "ny1/Roma Torre (ny1--roma-torre.json) SHIPPED but fullText never mentions 'Constellations' (303 chars): http://manhattan.ny1.com/content/lifestyles/theater_reviews/221857/theater-review---constellations-/\n⚠️  northjerseycom/Robert Feldberg (northjerseycom--robert-feldberg.json) also too short to assess (0 chars): http://www.northjersey.com/arts-and-entertainment/theater/theater-review-jake-gyllenhaal-and-ruth-wilson-star-in-constellations-1.1192244?page=all",
+      "message": "ny1/Roma Torre (ny1--roma-torre.json) SHIPPED but fullText never mentions 'Constellations' (303 chars): http://manhattan.ny1.com/content/lifestyles/theater_reviews/221857/theater-review---constellations-/",
       "violations": [
         {
           "filename": "ny1--roma-torre.json",
@@ -2273,30 +2271,6 @@
           "outletId": "ew",
           "criticName": "Thom Geier",
           "haystackLength": 500,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
-      "showId": "casa-valentina-2014",
-      "title": "Casa Valentina",
-      "openingDate": "2014-04-23",
-      "message": "ew/Adam Markovitz (ew--adam-markovitz.json) SHIPPED but fullText never mentions 'Casa Valentina' (303 chars): http://www.ew.com/ew/article/0,,20364394_20809764,00.html",
-      "violations": [
-        {
-          "filename": "ew--adam-markovitz.json",
-          "url": "http://www.ew.com/ew/article/0,,20364394_20809764,00.html",
-          "outletId": "ew",
-          "criticName": "Adam Markovitz",
-          "haystackLength": 303,
           "textIssuesFlag": false,
           "triage": {
             "bucket": "excerpt",
@@ -4694,30 +4668,6 @@
             "bucket": "excerpt",
             "evidence": [
               "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
-      "showId": "13-2008",
-      "title": "13",
-      "openingDate": "2008-10-05",
-      "message": "nytimes/Charles Isherwood (nytimes--charles-isherwood.json) SHIPPED but fullText never mentions '13' (1966 chars, textIssues flag set): https://www.nytimes.com/2008/11/22/theater/22arts-13WONTREACHM_BRF.html",
-      "violations": [
-        {
-          "filename": "nytimes--charles-isherwood.json",
-          "url": "https://www.nytimes.com/2008/11/22/theater/22arts-13WONTREACHM_BRF.html",
-          "outletId": "nytimes",
-          "criticName": "Charles Isherwood",
-          "haystackLength": 1966,
-          "textIssuesFlag": true,
-          "triage": {
-            "bucket": "truncated",
-            "evidence": [
-              "contentTier=truncated"
             ],
             "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
@@ -15887,12 +15837,12 @@
     }
   ],
   "triage": {
-    "total": 693,
+    "total": 691,
     "counts": {
-      "excerpt": 146,
+      "excerpt": 145,
       "wrong-production": 9,
       "unresolved": 500,
-      "truncated": 38
+      "truncated": 37
     },
     "outletPlans": [
       {
@@ -17136,9 +17086,9 @@
       },
       {
         "outletId": "ew",
-        "total": 9,
+        "total": 8,
         "counts": {
-          "excerpt": 9
+          "excerpt": 8
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -17153,15 +17103,6 @@
           },
           {
             "file": "burn-the-floor-2009/ew--jennifer-armstrong.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "casa-valentina-2014/ew--adam-markovitz.json",
             "bucket": "excerpt",
             "evidence": [
               "contentTier=excerpt"
@@ -19802,24 +19743,14 @@
       },
       {
         "outletId": "nytimes",
-        "total": 7,
+        "total": 6,
         "counts": {
           "wrong-production": 2,
           "excerpt": 2,
-          "truncated": 1,
           "unresolved": 2
         },
         "requiresArticleReview": true,
         "candidates": [
-          {
-            "file": "13-2008/nytimes--charles-isherwood.json",
-            "bucket": "truncated",
-            "evidence": [
-              "contentTier=truncated"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
           {
             "file": "33-variations-2009/nytimes--ben-brantley.json",
             "bucket": "excerpt",
