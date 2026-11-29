@@ -10,10 +10,15 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('../../scripts/lib/shows-json-fixture.js');
+const _tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8504-reg-'));
+fs.writeFileSync(path.join(_tmp, 'critic-registry.json'), JSON.stringify({ critics: [] }));
+process.env.BSC_CRITIC_REGISTRY_PATH = path.join(_tmp, 'critic-registry.json');
 const { createOrMergeReviewFile } = require('../../scripts/lib/review-file-writer.js');
 const { priorRunSlotSupersededBy, embeddedUrlDateMs } = require('../../scripts/lib/review-slot-guards.js');
 
 const SHOW = { id: 'penguins-test-2026', title: 'Classic Penguins', venue: 'The Other Palace', previewsStartDate: '2026-10-20', openingDate: '2026-10-26' };
+process.on('exit', useShowsFixture([SHOW]));
 const OLD = 'https://www.broadwayworld.com/westend/article/Review-CLASSIC-PENGUINS-Arts-Theatre-20251104';
 const NEW = 'https://www.broadwayworld.com/westend/article/Review-CLASSIC-PENGUINS-The-Other-Palace-20261026';
 const slot = (o = {}) => ({ url: OLD, publishDate: '2026-10-26', fullText: 'x'.repeat(900), ...o });
