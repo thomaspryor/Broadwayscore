@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8476",
   "planId": "10e4a643-deb2-4ba3-8f06-1981f7d1cebb",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-11-29T07:59:33.170Z",
   "submitter": {
     "name": null,
@@ -301,5 +301,59 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-11-29T08:31:50.577Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-zionists-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added betrayal-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added noises-off-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added moon-man-walk-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added bad-books-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added jagged-little-pill-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added finding-nemo-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added mean-girls-moonlight-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added charlie-and-the-chocolate-factory-moonlight-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added this-is-government-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
