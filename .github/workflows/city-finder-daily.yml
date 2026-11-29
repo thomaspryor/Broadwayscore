@@ -21,6 +21,11 @@ on:
         default: 'true'
         type: choice
         options: ['true', 'false']
+      bww_city:
+        description: 'Backfill only: limit the BroadwayWorld add step to one hub metro (for example san-diego-ca) so a busy hub does not use the 8-show cap'
+        required: false
+        default: ''
+        type: string
       bww_days:
         description: 'BroadwayWorld coverage lookback in days for a backfill (45 on the schedule, max 160; wide windows are slow)'
         required: false
@@ -178,9 +183,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BWW_DAYS_IN: ${{ inputs.bww_days || '45' }}
+          BWW_CITY_IN: ${{ inputs.bww_city || '' }}
         run: |
-          D=45; P=4
-          if [[ "$BWW_DAYS_IN" =~ ^[0-9]{1,3}$ ]] && [ "$BWW_DAYS_IN" -gt 45 ]; then D=$(( BWW_DAYS_IN > 160 ? 160 : BWW_DAYS_IN )); P=14; fi
+          D=45; PG=4; CITY=""
+          [[ "$BWW_CITY_IN" =~ ^[a-z]+(-[a-z]+)*-[a-z]{2}$ ]] && CITY="--city=$BWW_CITY_IN"
+          if [[ "$BWW_DAYS_IN" =~ ^[0-9]{1,3}$ ]] && [ "$BWW_DAYS_IN" -gt 45 ]; then D=$(( BWW_DAYS_IN > 160 ? 160 : BWW_DAYS_IN )); PG=14; fi
           for F in data/pending-fixes/bro-7683-d*.json; do
             [ -f "$F" ] || continue
             if [ "$(node -p "require('./$F').status")" = "pending" ]; then
@@ -189,9 +196,9 @@ jobs:
               gh workflow run execute-approved-fix.yml -f issue_number="$P" -f plan_id="$(node -p "require('./$F').planId")" -f mode=apply || echo "::warning::re-dispatch of $P failed"
             fi
           done
-          node scripts/bww-regional-coverage.js --days="$D" --max-pages="$P"
+          node scripts/bww-regional-coverage.js --days="$D" --max-pages="$PG"
           node -e "const r=require('./data/audit/bww-regional-coverage.json');const e=r.hubs.reduce((a,h)=>a+h.fetchErrors.length,0);if(e)console.log('::warning::BroadwayWorld coverage: '+e+' review pages could not be read (missing counts are incomplete)')"
-          node scripts/bww-regional-add-plan.js --apply --max=8 --out=/tmp/bww-add.json
+          node scripts/bww-regional-add-plan.js --apply --max=8 $CITY --out=/tmp/bww-add.json
           N=$(node -p "require('/tmp/bww-add.json').length")
           echo "new=$N" >> "$GITHUB_OUTPUT"
           [ "$N" != "0" ] || { echo "No new BroadwayWorld-reviewed productions"; exit 0; }
