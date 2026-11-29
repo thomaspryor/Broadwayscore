@@ -923,5 +923,40 @@
     "testId": "tests/unit/opening-night-lane-sources.test.mjs::last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a gap (BRO-7199)",
     "fields": [],
     "queuedAt": "2026-11-29T08:21:13.137Z"
+  },
+  {
+    "conditionKey": "opening-night-drift:pride-bridge-theatre-off-west-end-2026",
+    "title": "Opening night drift: Pride - Bridge Theatre (pride-bridge-theatre-off-west-end-2026)",
+    "description": "Review counts do not reconcile for Pride - Bridge Theatre (pride-bridge-theatre-off-west-end-2026): local review-texts=45, reviews.json aggregate=23, live production=23, drift=22 (threshold 2). The grace window has passed, so this is not deploy lag or a rebuild in flight.",
+    "severity": "error",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46243777312",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Show",
+        "value": "Pride - Bridge Theatre (pride-bridge-theatre-off-west-end-2026)",
+        "inline": false
+      },
+      {
+        "name": "Counts",
+        "value": "local=45, aggregate=23, live=23, drift=22",
+        "inline": false
+      },
+      {
+        "name": "Opening",
+        "value": "2026-11-25",
+        "inline": false
+      },
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/46243777312)",
+        "inline": false
+      }
+    ],
+    "queuedAt": "2026-11-29T08:44:49.862Z"
   }
 ]
