@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
+import { spawnSyncStdinFile } from '../../tests/helpers/spawn-stdin-file.mjs';
 import { randomUUID } from 'node:crypto';
 
 const HOOK = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..', '.claude', 'hooks', 'verify-edits.sh');
@@ -60,7 +61,7 @@ function transcript(entries) {
 
 function runHook(t) {
   const home = fs.mkdtempSync(path.join(TMP, 'home-'));
-  const r = spawnSync('bash', [HOOK], {
+  const r = spawnSyncStdinFile('bash', [HOOK], {
     input: JSON.stringify({ transcript_path: t, session_id: `wk-${randomUUID()}`, stop_hook_active: false, last_assistant_message: CLOSE }),
     encoding: 'utf8', env: { ...ENV, HOME: home }, timeout: 30_000, killSignal: 'SIGKILL',
   });
