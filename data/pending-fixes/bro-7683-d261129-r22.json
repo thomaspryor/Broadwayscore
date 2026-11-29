@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7683-d261129-r22",
   "planId": "384b6ff5-44aa-4b58-9715-68c04c8252c8",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-11-29T02:50:22.137Z",
   "submitter": {
     "name": null,
@@ -251,5 +251,49 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-11-29T02:55:37.367Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added happy-birthday-mars-rover-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added as-you-like-it-chicago-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added st-nicholas-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added men-of-soul-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added native-gardens-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added reality-detox-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hamlet-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-importance-of-being-earnest-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
