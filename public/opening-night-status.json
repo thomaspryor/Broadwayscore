@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T15:18:13.189Z",
+  "generatedAt": "2026-11-29T15:56:41.200Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -174,17 +174,17 @@
       "status": "open",
       "slug": "fly-you-fools-off-west-end",
       "thumbnail": "/images/shows/fly-you-fools-off-west-end-2026/thumbnail.jpg",
-      "siteScore": 81.23,
-      "liveScore": 81,
-      "scoreDrift": -0.23000000000000398,
+      "siteScore": 81.67,
+      "liveScore": 82,
+      "scoreDrift": 0.3299999999999983,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 14,
+      "total": 15,
       "t1": 0,
       "t2": 3,
-      "t3": 11,
-      "positive": 13,
+      "t3": 12,
+      "positive": 14,
       "mixed": 0,
       "negative": 1,
       "readiness": {
@@ -192,7 +192,7 @@
         "reasons": [
           "T1:0/3"
         ],
-        "highConfidence": 13,
+        "highConfidence": 14,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -441,6 +441,18 @@
           "t2": 3,
           "t3": 11,
           "p": 13,
+          "m": 0,
+          "n": 1,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-11-29T15:56:41.200Z",
+          "rc": 15,
+          "s": 81.67,
+          "t1": 0,
+          "t2": 3,
+          "t3": 12,
+          "p": 14,
           "m": 0,
           "n": 1,
           "bc": "waiting"
