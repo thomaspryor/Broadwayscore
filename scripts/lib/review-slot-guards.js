@@ -461,7 +461,46 @@ function flaggedSlotSupersededBy(existing, incoming, show) {
   return _slugHas(inSlug, venue) && !_slugHas(exSlug, venue);
 }
 
+/**
+ * BRO-8504: the slot holder is NOT flagged but is provably an earlier run's review.
+ * Its own url carries a date (BWW ...-20251104, /2025/11/04/) more than 60 days before
+ * this run's first preview/opening, while the incoming review is dated inside this run's
+ * window. A wrong publishDate on the old file (here 2026-10-26, copied from the new
+ * review's page) hid that from every date guard, so the same critic's real review of this
+ * production was refused with "Stale merge" (garry-starr BWW Other Palace, gatsby-tour).
+ * The writer retires the old file to the graveyard and writes the review clean, exactly
+ * as for a flagged slot (flaggedSlotSupersededBy).
+ */
+function embeddedUrlDateMs(url) {
+  let p = '';
+  try { p = new URL(url).pathname; } catch { return NaN; }
+  const toMs = (y, m, d) => Date.parse(`${y}-${m}-${d}T00:00:00Z`);
+  let m = /(?:^|[^0-9])((?:19|20)\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?:[^0-9]|$)/.exec(p);
+  if (m) return toMs(m[1], m[2], m[3]);
+  m = /\/((?:19|20)\d{2})\/(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])(?:\/|$)/.exec(p);
+  return m ? toMs(m[1], m[2], m[3]) : NaN;
+}
+function priorRunSlotSupersededBy(existing, incoming, show) {
+  if (!existing || typeof existing !== 'object' || !incoming || !show || !show.openingDate) return false;
+  if (existing.wrongProduction === true || existing.wrongShow === true || existing.duplicateOf) return false;
+  if (existing._locked === true || existing.urlManualOverride === true || existing.urlVerified === true) return false;
+  if (existing.humanReviewScore != null || existing.manualContentTier) return false;
+  if (!existing.url || !incoming.url || !/^https?:\/\//i.test(incoming.url)) return false;
+  if (_sameUrl(existing.url, incoming.url) || _articleKey(existing.url) === _articleKey(incoming.url)) return false;
+  if (_classify(incoming.url).ok !== true || isAggregatorPageUrl(incoming.url) || isAggregatorPageUrl(existing.url)) return false;
+  const startMs = Math.min(...[show.previewsStartDate, show.openingDate].map((d) => Date.parse(d)).filter(Number.isFinite));
+  const exMs = embeddedUrlDateMs(existing.url);
+  if (!Number.isFinite(startMs) || !Number.isFinite(exMs) || exMs >= startMs - 60 * DAY_MS) return false;
+  // The incoming review must itself be this run's: dated in the window by its own url or stated date.
+  const openingMs = Date.parse(show.openingDate);
+  const inMs = Number.isFinite(embeddedUrlDateMs(incoming.url)) ? embeddedUrlDateMs(incoming.url)
+    : (incoming.publishDate ? require('./date-utils').toDateMs(incoming.publishDate) : NaN);
+  return Number.isFinite(inMs) && Number.isFinite(openingMs) && inMs >= startMs - 30 * DAY_MS && inMs <= openingMs + 365 * DAY_MS;
+}
+
 module.exports = {
+  priorRunSlotSupersededBy,
+  embeddedUrlDateMs,
   isAggregatorPageUrl,
   isStaleNonReviewSlot,
   isInterviewSlotSupersededBy,

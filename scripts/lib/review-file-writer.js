@@ -39,7 +39,7 @@ const laneBypasses = (...args) => require('./opening-night-lane/trust-model').la
 const { findSiblingUrlOwner } = require('./review-url-collision');
 const { siblingUrlHolder } = require('./sibling-same-url');
 const { findMergedDuplicateOwner } = require('./merged-duplicate-urls');
-const { isStaleNonReviewSlot, isAggregatorPageUrl, flaggedSlotSupersededBy } = require('./review-slot-guards');
+const { isStaleNonReviewSlot, isAggregatorPageUrl, flaggedSlotSupersededBy, priorRunSlotSupersededBy } = require('./review-slot-guards');
 const { isSameArticleBodyUpgrade } = require('./stale-merge-check');
 const { isShowDirHiddenBySparseCheckout } = require('./sparse-checkout-guard');
 const { validateUrlDomain } = require('./url-discovery');
@@ -1466,7 +1466,7 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
     // Only the canonical slot: a flagged file found elsewhere leaves the canonical
     // name to whatever already sits there.
     if (_supShow && _target && _target.data && (_target.path === filepath || !fs.existsSync(filepath))
-        && flaggedSlotSupersededBy(_target.data, _incoming, _supShow)) {
+        && (flaggedSlotSupersededBy(_target.data, _incoming, _supShow) || priorRunSlotSupersededBy(_target.data, _incoming, _supShow))) {
       if (dryRun) return { action: 'would-supersede', filepath: _target.path, supersededUrl: _target.data.url || null };
       const grave = _retireSupersededSlot(reviewTextsDir, showId, _target, input.url);
       let res;
