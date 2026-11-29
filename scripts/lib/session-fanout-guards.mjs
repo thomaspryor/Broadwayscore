@@ -41,6 +41,7 @@ const STOPPED_RE = /^[\s(*\[_:-]*(?:status\s*[:=-]?\s*)?(PARTIAL|BLOCKED)\b/i;
 const ASK_WORDS_RE = /DECISION NEEDED|approv|owner|ACTION NEEDED/i;
 const VISUAL_ASK_RE = /^Asked the owner to look at/i;
 const MUTATING_BASH_RE = /\bgit\b[^\n|;&]*\b(?:push|commit|apply|am|cherry-pick|merge|rebase)\b|push-with-retry|merge-worktree-to-main|\bsed\s+(?:-[a-zA-Z]*\s+)*-i|\bperl\s+-[a-zA-Z]*i/;
+const HEREDOC_BODY_RE = /<<-?[ \t]*(['"]?)(\w+)\1[^\n]*\n[\s\S]*?\n[ \t]*\2[ \t]*(?=\n|$)/g;
 const tool = (n) => String(n || '').toLowerCase().split('__').pop();
 
 /** The card a create_session prompt hands its worker: only an explicit claim or a `BRO-N:` title (never a mere mention). */
@@ -57,7 +58,9 @@ export function ownCards(view) {
   if (t) out.add(t);
   for (const e of view.events) {
     if (e.kind === 'tool' && e.ok && e.name === 'bash') {
-      const m = String(e.input.command || '').match(/linear-session\.js\s+claim\b[^\n]*--issue[= ](BRO-\d+)/i);
+      // the claim must be run (command start or after ; && || |), never a printf or test input that quotes one
+      const cmd = String(e.input.command || '').replace(HEREDOC_BODY_RE, '\n'); // a heredoc body is file content, not a command
+      const m = cmd.match(/(?:^|[\n;&|(]\s*)(?:cd\s+\S+\s*&&\s*)?(?:[A-Z_][A-Z0-9_]*=\S*\s+)*node\s+\S*linear-session\.js\s+claim\b[^\n]*?--issue[= ](BRO-\d+)/i);
       if (m) out.add(m[1].toUpperCase());
     }
   }

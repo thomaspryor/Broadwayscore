@@ -262,6 +262,13 @@ test('review fixes: case-insensitive targets, status-led reports, shell edits, r
   assert.equal(rep('REPORT-BACK BRO-8451: landed run 42, no blocked items left'), 'other');
   assert.equal(rep('REPORT-BACK BRO-8451: (PARTIAL) waiting on owner'), 'stopped');
   assert.equal(rep('report-back bro-8451: blocked, needs a key'), 'stopped');
+  // a command that only quotes a claim (printf of a test prompt) is not a claim; a real run, also after cd &&, is
+  const quoted = transcriptView(tx([{ in: workerPrompt('BRO-8468') }, { tool: 'Bash', input: { command: 'printf \'%s\' "Claim BRO-8451 (`node scripts/linear-session.js claim --issue=BRO-8451`)" | bash hook.sh' } }]));
+  assert.equal(createSessionDecision({ view: quoted, toolInput: csInput('BRO-8451') }).decision, 'allow');
+  const ran = transcriptView(tx([{ in: workerPrompt('BRO-8468') }, { tool: 'Bash', input: { command: 'cd /w && node scripts/linear-session.js claim --issue=BRO-8451' } }]));
+  assert.equal(createSessionDecision({ view: ran, toolInput: csInput('BRO-8451') }).decision, 'block');
+  const heredoc = transcriptView(tx([{ in: workerPrompt('BRO-8468') }, { tool: 'Bash', input: { command: "python3 - <<'EOF'\nx = 'cd /w && node scripts/linear-session.js claim --issue=BRO-8451'\nEOF\nnode --test t.mjs" } }]));
+  assert.equal(createSessionDecision({ view: heredoc, toolInput: csInput('BRO-8451') }).decision, 'allow', 'heredoc body is not a claim');
   // shell edits are mutating after a stop
   const steps = [{ in: workerPrompt('BRO-8451') }, { tool: SEND, input: { session_id: '@parent', message: 'REPORT-BACK BRO-8451: BLOCKED, needs the owner' } }];
   const view = transcriptView(tx(steps));
