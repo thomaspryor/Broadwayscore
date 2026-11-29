@@ -1,47 +1,21 @@
 {
-  "processed": [
-    "frankenstein-1981/nytimes--unknown.json",
-    "faith-healer-1979/nytimes--unknown.json",
-    "faith-healer-1979/exeunt-magazine--unknown.json",
-    "faith-healer-1979/the-globe-and-mail--unknown.json",
-    "faith-healer-1979/whatsonstage--unknown.json"
-  ],
+  "processed": [],
   "failed": [
-    "faith-healer-1979/guardian--unknown.json"
+    "pride-west-end-2026/nyt-theater--unknown.json"
   ],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [
-      "faith-healer-1979/whatsonstage--unknown.json"
-    ],
+    "playwright": [],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
-    "scrapingdog": [
-      "faith-healer-1979/the-globe-and-mail--unknown.json"
-    ],
+    "scrapingdog": [],
     "scrapingbee": [],
-    "brightdata": [
-      "faith-healer-1979/nytimes--unknown.json",
-      "faith-healer-1979/exeunt-magazine--unknown.json"
-    ],
-    "archive": [
-      "frankenstein-1981/nytimes--unknown.json"
-    ]
+    "brightdata": [],
+    "archiveToday": [],
+    "archive": []
   },
-  "startTime": "2026-11-29T19:38:40.050Z",
-  "lastProcessed": "faith-healer-1979/whatsonstage--unknown.json",
-  "log": [
-    {
-      "t": "2026-11-29T19:38:56.452Z",
-      "event": "bb-session",
-      "session": "4846543f",
-      "url": "https://www.nytimes.com/1979/04/06/archives/dramafriels-faith-healer-staged-by-q"
-    },
-    {
-      "t": "2026-11-29T19:38:57.369Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    }
-  ]
+  "startTime": "2026-11-29T20:00:41.007Z",
+  "lastProcessed": "pride-west-end-2026/nyt-theater--unknown.json",
+  "log": []
 }
