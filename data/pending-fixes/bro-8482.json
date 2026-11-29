@@ -1,8 +1,8 @@
 {
   "issueNumber": "bro-8482",
-  "planId": "9ec3ccfc-3890-4cbe-9ba5-894dafa62372",
+  "planId": "05b351ac-98ee-42c5-a121-ddb2af79e36f",
   "status": "pending",
-  "createdAt": "2026-11-29T10:57:37.475Z",
+  "createdAt": "2026-11-29T12:55:08.396Z",
   "submitter": {
     "name": null,
     "email": null
@@ -10,7 +10,9 @@
   "plan": {
     "summary": "Correct The Beautiful Future Is Coming opening date to its earliest review",
     "steps": [
-      "shows.json: the-beautiful-future-is-coming-bristol-old-vic-regional-2025.openingDate"
+      "shows.json: the-beautiful-future-is-coming-bristol-old-vic-regional-2025.openingDate",
+      "shows.json: the-beautiful-future-is-coming-bristol-old-vic-regional-2025.openingDateSource",
+      "shows.json: the-beautiful-future-is-coming-bristol-old-vic-regional-2025.humanCorrectedOpeningDate"
     ],
     "riskLevel": "low",
     "actions": [
@@ -22,6 +24,24 @@
         "oldValue": "2025-05-25",
         "newValue": "2025-05-22",
         "description": "shows.json: the-beautiful-future-is-coming-bristol-old-vic-regional-2025.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-beautiful-future-is-coming-bristol-old-vic-regional-2025",
+        "field": "openingDateSource",
+        "oldValue": "human-correction",
+        "newValue": "first-review-date",
+        "description": "shows.json: the-beautiful-future-is-coming-bristol-old-vic-regional-2025.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-beautiful-future-is-coming-bristol-old-vic-regional-2025",
+        "field": "humanCorrectedOpeningDate",
+        "oldValue": "2025-05-22",
+        "newValue": null,
+        "description": "shows.json: the-beautiful-future-is-coming-bristol-old-vic-regional-2025.humanCorrectedOpeningDate"
       }
     ]
   }
