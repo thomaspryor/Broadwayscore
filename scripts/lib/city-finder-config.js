@@ -165,7 +165,21 @@ const SEASON_SOURCES = {
   'Company One Theatre': { pages: ['https://companyone.org/'] },
   "Actors' Shakespeare Project": { pages: ['https://actorsshakespeareproject.org/'] },
   "Boston Playwrights' Theatre": { venues: ['boston playwrights theatre'] },
+  // BRO-8476: both were pro-allowlisted with no season source, so Finding Nemo (Wheelock) and Jagged Little Pill
+  // (The Company Theatre) could only ever come from BroadwayWorld's listing.
+  'Wheelock Family Theatre': { pages: ['https://www.wheelockfamilytheatre.org/'] },
+  'The Company Theatre': { pages: ['https://www.companytheatre.com/'] },
 };
+
+/**
+ * BRO-8476: pro theatres that deliberately have no season page (listing-only, or no usable site found). A pro theatre
+ * is in SEASON_SOURCES or here; season-sources.test.mjs fails otherwise, so an allowlist addition cannot silently skip the
+ * theatre's own page again.
+ */
+const SEASON_SOURCE_OPT_OUT = new Set([
+  'Ion Theatre', 'Intrepid Shakespeare Company', 'The Roustabouts Theatre Co', 'Welk Resort Theatre',
+  'Emerson Colonial Theatre', 'Apollinaire Theatre Company', 'Arlekin Players Theatre', 'Hub Theatre Company of Boston', 'Sullivan Rep',
+]);
 
 function getFinder(key) {
   const f = FINDERS[key];
@@ -192,4 +206,4 @@ function companyForVenue(venue) {
   return null;
 }
 
-module.exports = { companyForVenue, SEASON_SOURCES, FINDERS, getFinder, registryId, REGISTRY_ID, monthsBetween, slug };
+module.exports = { companyForVenue, SEASON_SOURCES, SEASON_SOURCE_OPT_OUT, FINDERS, getFinder, registryId, REGISTRY_ID, monthsBetween, slug };
