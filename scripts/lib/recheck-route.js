@@ -235,9 +235,9 @@ function buildRouteBatch({ rows, handedOff = [], held = [], ledgerEntries = [], 
     seen.add(r.cardId);
     if (handed.has(r.cardId)) { skipped.handedOff++; skipped.cards[r.cardId] = 'handedOff'; continue; }
     if (heldSet.has(r.cardId)) { skipped.held++; skipped.cards[r.cardId] = 'held'; continue; }
+    if ((routes.get(r.cardId) || []).length >= MAX_REROUTES) { skipped.exhausted++; skipped.cards[r.cardId] = 'exhausted'; continue; }
     if (routed.has(r.cardId)) { skipped.routed++; skipped.cards[r.cardId] = 'routed'; continue; }
     if (coverIndex && coverIndex.has(r.cardId)) { skipped.coveredOpen++; skipped.coveredBy[r.cardId] = coveredBy(r.cardId, { coverIndex }); skipped.cards[r.cardId] = 'coveredOpen'; continue; }
-    if ((routes.get(r.cardId) || []).length >= MAX_REROUTES) { skipped.exhausted++; skipped.cards[r.cardId] = 'exhausted'; continue; }
     fails.push(r);
   }
   const cards = fails.slice(0, MAX_ROUTED);
