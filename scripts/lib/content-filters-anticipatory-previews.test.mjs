@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { isAnticipatoryPreviewPost, PREVIEW_START_MAX_LEAD_DAYS } = require('./content-filters.js');
+const { isAnticipatoryPreviewPost, PREVIEW_START_MAX_LEAD_DAYS, isReviewSlugUrl } = require('./content-filters.js');
 
 const WE = { category: 'west-end', previewsStartDate: '2026-11-14' };
 const OPEN = '2026-11-23';
@@ -88,16 +88,37 @@ test('off-west-end keeps its 14-day grace when previews started later than that'
 
 // BRO-8471: regional opening dates are mostly review-seeded and run late, and regional
 // houses have no embargo cadence, so regional gets the 14-day off-Broadway grace.
-test('regional: a review 8 days before a review-seeded opening is accepted (Bat Boy, Umbrella Stage)', () => {
-  const r = isAnticipatoryPreviewPost('2026-10-05', '2026-10-13', 'stageandcinema', { category: 'regional' });
+const BAT_BOY = 'https://stageandcinema.com/2026/10/04/bat-boy-musical-umbrella-stage-review';
+test('regional: a review-slug page 8 days before a review-seeded opening is accepted (Bat Boy, Umbrella Stage)', () => {
+  const r = isAnticipatoryPreviewPost('2026-10-05', '2026-10-13', 'stageandcinema', { category: 'regional', url: BAT_BOY });
   assert.equal(r.rejected, false);
-  // Same input under the Broadway default would still be rejected: the change is category-scoped.
-  assert.equal(isAnticipatoryPreviewPost('2026-10-05', '2026-10-13', 'stageandcinema', { category: 'broadway' }).rejected, true);
+  // Same input under the Broadway default is still rejected: the change is category-scoped.
+  assert.equal(isAnticipatoryPreviewPost('2026-10-05', '2026-10-13', 'stageandcinema', { category: 'broadway', url: BAT_BOY }).rejected, true);
+});
+
+test('regional: announcement and preview pages keep the 2-day gate', () => {
+  for (const url of [
+    'https://picturethispost.com/american-repertory-theater-presents-1972-preview/',
+    'https://operawire.com/boston-lyric-opera-to-present-a-streetcar-named-desire',
+    'https://manchestersfinest.com/events/king-lear-at-the-royal-exchange-theatre/',
+    undefined, // no url: the safe default
+  ]) {
+    assert.equal(isAnticipatoryPreviewPost('2026-10-05', '2026-10-13', 'x', { category: 'regional', url }).rejected, true, String(url));
+  }
 });
 
 test('regional: past the 14-day grace is still rejected, and preview-heavy outlets stay strict', () => {
-  assert.equal(isAnticipatoryPreviewPost('2026-09-20', '2026-10-13', 'x', { category: 'regional' }).rejected, true); // 23d
-  assert.equal(isAnticipatoryPreviewPost('2026-10-12', '2026-10-13', 'frontmezzjunkies', { category: 'regional' }).rejected, true);
+  assert.equal(isAnticipatoryPreviewPost('2026-09-20', '2026-10-13', 'x', { category: 'regional', url: BAT_BOY }).rejected, true); // 23d
+  assert.equal(isAnticipatoryPreviewPost('2026-10-12', '2026-10-13', 'frontmezzjunkies', { category: 'regional', url: BAT_BOY }).rejected, true);
+});
+
+test('isReviewSlugUrl: review/reviews/critic count, preview does not', () => {
+  assert.equal(isReviewSlugUrl('https://thirdcoastreview.com/2022/07/16/review-haven-get-out-alive/'), true);
+  assert.equal(isReviewSlugUrl('https://www.chicagotribune.com/entertainment/theater/reviews/ct-ent-x'), true);
+  assert.equal(isReviewSlugUrl('https://www.broadwayworld.com/chicago/article/Review-Shattered-Globe'), true);
+  assert.equal(isReviewSlugUrl('https://x.com/previews/thing'), false);
+  assert.equal(isReviewSlugUrl('https://x.com/a-new-production-preview'), false);
+  assert.equal(isReviewSlugUrl(null), false);
 });
 
 // Class guard: any caller that forgets previewsStartDate would re-reject (or re-flag on
@@ -116,6 +137,7 @@ test('every isAnticipatoryPreviewPost caller passes previewsStartDate', () => {
     }
   })(root);
   const offenders = [];
+  const urlOffenders = [];
   let calls = 0;
   for (const f of files) {
     const src = fs.readFileSync(f, 'utf8');
@@ -131,8 +153,12 @@ test('every isAnticipatoryPreviewPost caller passes previewsStartDate', () => {
       calls++;
       const window = src.slice(m.index, m.index + 900);
       if (!/previewsStartDate|BRO-8324-STRICT/.test(window)) offenders.push(`${path.relative(root, f)}:${src.slice(0, m.index).split('\n').length}`);
+      // BRO-8471: an eligibility caller (not a STRICT page classifier) must pass the page url, or
+      // regional review pages silently fall back to the 2-day rule there.
+      else if (!/BRO-8324-STRICT/.test(window) && !/\burl:/.test(window)) urlOffenders.push(`${path.relative(root, f)}:${src.slice(0, m.index).split('\n').length}`);
     }
   }
   assert.ok(calls >= 5, `expected to find the known callers, found ${calls}`);
   assert.deepEqual(offenders, [], `callers missing previewsStartDate (or a BRO-8324-STRICT marker): ${offenders.join(', ')}`);
+  assert.deepEqual(urlOffenders, [], `eligibility callers missing url (BRO-8471): ${urlOffenders.join(', ')}`);
 });
