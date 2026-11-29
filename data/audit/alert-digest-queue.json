@@ -315,20 +315,6 @@
     "queuedAt": "2026-11-29T20:46:59.415Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-11-29.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-11-29T21:31:15.252Z"
-  },
-  {
     "conditionKey": "star-band:regressions",
     "title": "Star-band detector: 11 review(s) flagged for anchored re-score",
     "description": "{\"unanchored\":11} across the whole corpus, by market {\"broadway\":188,\"west-end\":332,\"regional\":44,\"tour\":8}. Each was flagged needsRescore and the normal drain repairs it, no action needed.\n- [unanchored] the-thanksgiving-play-2023/nyt-theater--jonathan-mandell.json A band 89-94\n- [unanchored] bob-fosses-dancin-2023/theater-life--samuel-l-leiter.json 3.5/5 stars band 71-90\n- [unanchored] my-fair-lady-2018/theatre-reviews-limited--joseph-verlezza.json A band 89-94\n- [unanchored] once-on-this-island-2017/bobs-theater-blog--robert-sholiton.json B+ band 77-82\n- [unanchored] m-butterfly-2017/bobs-theater-blog--robert-sholiton.json C+ band 59-64\n- [unanchored] marvins-room-2017/theater-life--paulanne-simmons.json 5/5 stars band 91-100\n- [unanchored] the-present-2017/theater-life--david-sheward.json 3.5/5 stars band 71-90\n- [unanchored] rope-off-broadway-2026/theater-life--samuel-l-leiter.json 2/5 stars band 31-50\n- [unanchored] the-steel-man-off-broadway-2026/theater-life--paulanne-simmons.json 4/5 stars band 71-90\n- [unanchored] rolling-thunder-off-broadway-2025/theater-life--paulanne-simmons.json 5/5 stars band 91-100",
@@ -382,6 +368,20 @@
       }
     ],
     "queuedAt": "2026-11-29T22:08:23.157Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-11-29.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-11-29T23:09:28.235Z"
   },
   {
     "conditionKey": "land-preexisting:tests/unit/site-search-market-history-live.test.mjs::real data loads and gives the expected answers #759a229310",

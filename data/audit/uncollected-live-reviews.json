@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-29T21:31:15.583Z",
+  "generatedAt": "2026-11-29T23:12:01.179Z",
   "maxAgeHours": 12,
-  "showsAffected": 1,
-  "strandedFiles": 1,
+  "showsAffected": 0,
+  "strandedFiles": 0,
   "blackoutShows": [],
   "agedStubHours": 48,
   "agedStubFiles": 51,
@@ -220,7 +220,7 @@
           "file": "usatoday--matthew-j-palm.json",
           "url": "https://www.usatoday.com/story/life/theater/2022/12/08/aint-no-mo-broadway-review/10856338002/",
           "outlet": "USA Today",
-          "ageHours": 6813.097384166666
+          "ageHours": 6814.776716388889
         }
       ]
     },
@@ -484,7 +484,7 @@
           "file": "usatoday--elysa-gardner.json",
           "url": "https://www.usatoday.com/life/theater/reviews/2008-10-17-all-my-sons_N.htm",
           "outlet": "USA Today",
-          "ageHours": 6813.097384166666
+          "ageHours": 6814.776716388889
         }
       ]
     },
@@ -573,34 +573,17 @@
       ]
     },
     {
-      "showId": "avenue-q-west-end-2026",
-      "status": "open",
+      "showId": "beauty-and-the-beast-1994",
+      "status": "closed",
       "stubs": [
         {
-          "file": "1883-magazine--nick-barr.json",
-          "url": "https://1883magazine.com/avenue-q-review-london/",
-          "outlet": "1883-magazine",
-          "ageHours": 5049.560439722222
+          "file": "newyorktheatrereview--hallie-sekoff.json",
+          "url": "http://newyorktheatrereview.blogspot.com/2014/03/hallie-sekoff-on-beauty-and-beast-at.html",
+          "outlet": "New York Theatre Review",
+          "ageHours": null
         }
       ]
     }
   ],
-  "findings": [
-    {
-      "showId": "avenue-q-west-end-2026",
-      "title": "Avenue Q",
-      "status": "open",
-      "stranded": [
-        {
-          "file": "1883-magazine--nick-barr.json",
-          "url": "https://1883magazine.com/avenue-q-review-london/",
-          "outlet": "1883-magazine",
-          "ageHours": 5049.560439722222
-        }
-      ],
-      "usable": 55,
-      "discovered": 57,
-      "totalBlackout": false
-    }
-  ]
+  "findings": []
 }

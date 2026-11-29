@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T21:31:38.875Z",
+  "generatedAt": "2026-11-29T23:12:21.216Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -181,7 +181,7 @@
       "reason": "no data/review-texts directory for this show"
     }
   ],
-  "feedsChecked": 87,
+  "feedsChecked": 88,
   "feedsFailed": [
     {
       "outletId": "theater-life",
@@ -206,9 +206,13 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "londonpubtheatres",
+      "error": "Client network socket disconnected before secure TLS connection was established"
     }
   ],
-  "itemsScanned": 935,
+  "itemsScanned": 924,
   "matchedGaps": 10,
   "possibleGaps": 16,
   "gaps": [
