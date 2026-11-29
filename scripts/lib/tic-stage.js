@@ -261,8 +261,6 @@ const HOUSE_ALIASES = [
   [/\b(la|los angeles) opera\b|\bdorothy chandler\b/, 'house:dorothy-chandler'],
   [/\bchicago shakespeare\b|\bnavy pier\b/, 'house:chicago-shakespeare'],
   [/\blyric opera\b|\bcivic opera house\b/, 'house:lyric-opera-chicago'],
-  [/\b(la|los angeles) phil(harmonic)?\b|\bwalt disney concert hall\b/, 'house:walt-disney-concert-hall'],
-  [/\bsan diego opera\b|\bsan diego civic theatre\b/, 'house:san-diego-civic'],
 ];
 
 /** Distinctive tokens of the house in a venue string ("Goodman Theatre, Chicago, IL" -> {goodman}). */

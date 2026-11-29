@@ -316,3 +316,17 @@ test('a resident company and the house it plays are the same house (LA Opera = D
   assert.equal(stage.sameHouse('LA Opera, Los Angeles, CA', 'Geffen Playhouse, Los Angeles, CA'), false);
   assert.equal(stage.sameHouse('Paramount Theatre, Aurora, IL', 'Goodman Theatre, Chicago, IL'), false);
 });
+
+test('a re-opened duplicate is judged once, stamped with the current rules, and not re-queued the next day (BRO-8450)', async () => {
+  const chi = getCity('chicago');
+  const pg = { id: 13549, slug: 'a-clockwork-orange', empty: false, title: 'A Clockwork Orange', venue: 'Chopin Theatre', closingDate: '2026-12-20', reviews: Array.from({ length: 4 }, (_, i) => ({ outlet: `O${i}`, critic: 'C', verdict: 'recommended', url: `https://e.com/${i}` })) };
+  const io = { page: async () => pg, detail: async () => detailOf('Play', { venue: 'Chopin Theatre', address: '1543 W Division St Chicago', closingDate: '2026-12-20' }), dates: async () => ({ openingDate: '2026-11-07', samples: ['2026-11-07'] }) };
+  const row = { id: 'a-clockwork-orange-regional-2026', title: 'A Clockwork Orange', category: 'regional', city: 'chicago-il', venue: 'Chopin Theatre Mainstage, Chicago, IL', openingDate: '2026-11-07' };
+  const seen = { 13549: { reason: 'duplicate:a-clockwork-orange-regional-2026', retry: false } };
+  const listing = [{ id: 13549, reviewCount: 4 }];
+  assert.equal(daily.pickCandidates(listing, [row], seen, chi).length, 1, 'day 1: the pre-v3 verdict is looked at again');
+  const out = await daily.runDaily({ today: '2026-11-30', listing, shows: [row], seen, io, city: chi });
+  assert.match(out.seen[13549].reason, /^duplicate:/, 'same house: still a duplicate');
+  assert.equal(out.seen[13549].rv, daily.RULES_VERSION);
+  assert.equal(daily.pickCandidates(listing, [row], out.seen, chi).length, 0, 'day 2: settled, not re-fetched');
+});
