@@ -1,42 +1,42 @@
 {
-  "lastChecked": "2026-11-22",
+  "lastChecked": "2026-11-29",
   "performance": {
-    "clicks": 2671,
-    "impressions": 116600,
-    "ctr": 0.0229,
-    "position": 10,
-    "priorClicks": 3463,
-    "priorImpressions": 138756,
+    "clicks": 2366,
+    "impressions": 110952,
+    "ctr": 0.0213,
+    "position": 9.6,
+    "priorClicks": 2789,
+    "priorImpressions": 121820,
     "botSignature": {
-      "botImpressions": 45,
-      "botQueries": 12,
-      "botShare": 0.0008,
-      "namedImpressions": 53366,
-      "organicImpressions": 53321,
-      "priorBotImpressions": 18,
-      "priorOrganicImpressions": 60716,
+      "botImpressions": 61,
+      "botQueries": 11,
+      "botShare": 0.0013,
+      "namedImpressions": 48099,
+      "organicImpressions": 48038,
+      "priorBotImpressions": 39,
+      "priorOrganicImpressions": 55247,
       "truncated": false,
       "examples": [
-        "\"2024-2025\" broadway \"new musical\" jukebox",
         "\"paddington\" \"london\" \"office development\" (\"construction starts\" or \"work begins\") -jobs -careers -site:colliers.com -site:costar.com -site:estatesgazette.co.uk -site:facebook.com -site:instagram.com -site:linkedin.com -site:loopnet.co.uk -site:loopnet.com -site:propertyweek.com -site:reddit.com -site:rightmove.co.uk -site:tiktok.com -site:twitter.com -site:x.com -site:youtube.com",
         "\"the lyric new york city\" \"new york\"",
+        "\"the lyric\" \"new york\"",
         "\"west end\" \"london\" (\"first uk office\" or \"first london office\") -jobs -careers -site:colliers.com -site:costar.com -site:estatesgazette.co.uk -site:facebook.com -site:instagram.com -site:linkedin.com -site:loopnet.co.uk -site:loopnet.com -site:propertyweek.com -site:reddit.com -site:rightmove.co.uk -site:tiktok.com -site:twitter.com -site:x.com -site:youtube.com",
-        "\"west end\" \"london\" (\"new office\" or \"office expansion\") -jobs -careers -site:colliers.com -site:costar.com -site:estatesgazette.co.uk -site:facebook.com -site:instagram.com -site:linkedin.com -site:loopnet.co.uk -site:loopnet.com -site:propertyweek.com -site:reddit.com -site:rightmove.co.uk -site:tiktok.com -site:twitter.com -site:x.com -site:youtube.com"
+        "\"west end\" \"london\" (\"office consolidation\" or \"closing its office\" or \"downsizing office\") -jobs -careers -site:colliers.com -site:costar.com -site:estatesgazette.co.uk -site:facebook.com -site:instagram.com -site:linkedin.com -site:loopnet.co.uk -site:loopnet.com -site:propertyweek.com -site:reddit.com -site:rightmove.co.uk -site:tiktok.com -site:twitter.com -site:x.com -site:youtube.com"
       ]
     }
   },
   "indexCoverage": {
-    "indexed": 22,
-    "notIndexed": 8,
+    "indexed": 25,
+    "notIndexed": 5,
     "total": 30,
-    "rate": 73,
+    "rate": 83,
     "byCategory": {
       "broadway": {
         "indexed": 12,
         "total": 12
       },
       "off-broadway": {
-        "indexed": 7,
+        "indexed": 8,
         "total": 8
       },
       "west-end": {
@@ -48,55 +48,37 @@
         "total": 2
       },
       "regional": {
-        "indexed": 0,
+        "indexed": 2,
         "total": 4
       }
     },
     "issues": [
       {
-        "url": "https://broadwayscorecard.com/show/nutty-nattys-magic-puppet-show-off-broadway",
-        "category": "off-broadway",
-        "verdict": "NEUTRAL",
-        "coverageState": "URL is unknown to Google"
-      },
-      {
-        "url": "https://broadwayscorecard.com/show/the-greatest-play-in-the-history-of-the-world-west-end-2019",
+        "url": "https://broadwayscorecard.com/show/the-rivals-west-end-2010",
         "category": "west-end",
         "verdict": "NEUTRAL",
         "coverageState": "URL is unknown to Google"
       },
       {
-        "url": "https://broadwayscorecard.com/show/leopoldstadt-west-end-2021",
+        "url": "https://broadwayscorecard.com/show/clybourne-park-west-end-2011",
         "category": "west-end",
         "verdict": "NEUTRAL",
         "coverageState": "URL is unknown to Google"
       },
       {
-        "url": "https://broadwayscorecard.com/show/peter-pan-goes-wrong-west-end-2015",
+        "url": "https://broadwayscorecard.com/show/goodnight-mister-tom-west-end-2015",
         "category": "west-end",
         "verdict": "NEUTRAL",
         "coverageState": "URL is unknown to Google"
       },
       {
-        "url": "https://broadwayscorecard.com/show/outside-mullingar-regional-2022",
+        "url": "https://broadwayscorecard.com/show/anna-anastasia-oran-mor-regional-2024",
         "category": "regional",
         "verdict": "NEUTRAL",
         "coverageState": "URL is unknown to Google"
       },
       {
-        "url": "https://broadwayscorecard.com/show/the-great-khan-regional-2023",
-        "category": "regional",
-        "verdict": "NEUTRAL",
-        "coverageState": "URL is unknown to Google"
-      },
-      {
-        "url": "https://broadwayscorecard.com/show/the-legend-of-sleepy-hollow-regional-2026",
-        "category": "regional",
-        "verdict": "NEUTRAL",
-        "coverageState": "URL is unknown to Google"
-      },
-      {
-        "url": "https://broadwayscorecard.com/show/covenant-regional-2026",
+        "url": "https://broadwayscorecard.com/show/deserted-regional-2026",
         "category": "regional",
         "verdict": "NEUTRAL",
         "coverageState": "URL is unknown to Google"
@@ -164,9 +146,9 @@
     ]
   },
   "newPages": {
-    "checked": 28,
-    "indexed": 21,
-    "resubmitted": 7
+    "checked": 31,
+    "indexed": 13,
+    "resubmitted": 18
   },
   "stalePages": {
     "sampled": 30,
@@ -177,156 +159,158 @@
     {
       "keyword": "broadway scorecard",
       "position": 1,
-      "clicks": 138,
-      "impressions": 582,
-      "ctr": 0.2371
-    },
-    {
-      "keyword": "hamilton vs wicked",
-      "position": 3.7,
-      "clicks": 0,
-      "impressions": 3,
-      "ctr": 0
+      "clicks": 96,
+      "impressions": 122,
+      "ctr": 0.7869
     },
     {
       "keyword": "broadway show ratings",
       "position": 6.6,
+      "clicks": 1,
+      "impressions": 29,
+      "ctr": 0.0345
+    },
+    {
+      "keyword": "broadway ratings",
+      "position": 6.8,
       "clicks": 2,
-      "impressions": 25,
-      "ctr": 0.08
+      "impressions": 34,
+      "ctr": 0.0588
+    },
+    {
+      "keyword": "hamilton vs wicked",
+      "position": 7,
+      "clicks": 0,
+      "impressions": 5,
+      "ctr": 0
     },
     {
       "keyword": "best broadway shows 2026",
-      "position": 7.1,
-      "clicks": 1,
-      "impressions": 105,
-      "ctr": 0.0095
+      "position": 7.4,
+      "clicks": 2,
+      "impressions": 209,
+      "ctr": 0.0096
     },
     {
       "keyword": "best broadway musicals 2026",
-      "position": 7.2,
-      "clicks": 0,
-      "impressions": 10,
-      "ctr": 0
+      "position": 7.4,
+      "clicks": 1,
+      "impressions": 11,
+      "ctr": 0.0909
     },
     {
       "keyword": "broadway box office grosses",
       "position": 9.2,
-      "clicks": 0,
-      "impressions": 41,
-      "ctr": 0
+      "clicks": 1,
+      "impressions": 52,
+      "ctr": 0.0192
     },
     {
       "keyword": "broadway musicals ranked",
-      "position": 9.7,
-      "clicks": 1,
-      "impressions": 3,
-      "ctr": 0.3333
+      "position": 10.6,
+      "clicks": 0,
+      "impressions": 5,
+      "ctr": 0
+    },
+    {
+      "keyword": "broadway shows closing soon",
+      "position": 11.5,
+      "clicks": 0,
+      "impressions": 2,
+      "ctr": 0
+    },
+    {
+      "keyword": "best broadway shows",
+      "position": 13.2,
+      "clicks": 2,
+      "impressions": 205,
+      "ctr": 0.0098
+    },
+    {
+      "keyword": "best broadway plays",
+      "position": 15.2,
+      "clicks": 0,
+      "impressions": 37,
+      "ctr": 0
     },
     {
       "keyword": "broadway show reviews",
-      "position": 17.4,
+      "position": 15.6,
+      "clicks": 1,
+      "impressions": 55,
+      "ctr": 0.0182
+    },
+    {
+      "keyword": "best broadway musicals",
+      "position": 18.7,
       "clicks": 0,
       "impressions": 47,
       "ctr": 0
     },
     {
-      "keyword": "best broadway plays",
-      "position": 18.2,
-      "clicks": 2,
-      "impressions": 22,
-      "ctr": 0.0909
-    },
-    {
-      "keyword": "broadway ratings",
-      "position": 18.5,
-      "clicks": 1,
-      "impressions": 32,
-      "ctr": 0.0313
-    },
-    {
-      "keyword": "best broadway musicals",
-      "position": 20.6,
+      "keyword": "broadway lottery shows",
+      "position": 45,
       "clicks": 0,
-      "impressions": 48,
+      "impressions": 1,
       "ctr": 0
     },
     {
-      "keyword": "best broadway shows",
-      "position": 26,
-      "clicks": 1,
-      "impressions": 76,
-      "ctr": 0.0132
-    },
-    {
-      "keyword": "broadway shows closing soon",
-      "position": 27,
+      "keyword": "broadway rush tickets",
+      "position": 57,
       "clicks": 0,
       "impressions": 1,
       "ctr": 0
     },
     {
       "keyword": "broadway shows for kids",
-      "position": 54.4,
+      "position": 64.7,
       "clicks": 0,
-      "impressions": 17,
+      "impressions": 9,
       "ctr": 0
     }
   ],
   "reviewIntentRankings": {
-    "queries": 3416,
-    "avgPosition": 9,
-    "page1Share": 58,
+    "queries": 3486,
+    "avgPosition": 9.4,
+    "page1Share": 56,
     "buckets": {
-      "top3": 694,
-      "page1": 1299,
-      "page2": 614,
-      "beyond": 809
+      "top3": 683,
+      "page1": 1260,
+      "page2": 636,
+      "beyond": 907
     },
-    "clicks": 1979,
-    "impressions": 51455,
+    "clicks": 1864,
+    "impressions": 48294,
     "topOpportunities": [
       {
         "query": "desire under the elms almeida review",
-        "position": 10.6,
-        "impressions": 378,
+        "position": 10.7,
+        "impressions": 379,
         "clicks": 6
       },
       {
         "query": "downstate reviews",
-        "position": 10.5,
-        "impressions": 297,
+        "position": 10.6,
+        "impressions": 286,
         "clicks": 3
       },
       {
         "query": "broadway show reviews",
-        "position": 14.3,
-        "impressions": 219,
-        "clicks": 6
-      },
-      {
-        "query": "lincoln in the bardo opera review",
-        "position": 15,
-        "impressions": 156,
+        "position": 15.5,
+        "impressions": 221,
         "clicks": 6
       },
       {
         "query": "broadway shows reviews",
-        "position": 34.4,
-        "impressions": 148,
+        "position": 36.8,
+        "impressions": 180,
         "clicks": 1
       },
       {
         "query": "dogstar hampstead review",
-        "position": 19.3,
-        "impressions": 112,
+        "position": 21,
+        "impressions": 121,
         "clicks": 4
-      },
-      {
-        "query": "some woman national theatre review",
-        "position": 12.8,
-        "impressions": 104,
-        "clicks": 2
       },
       {
         "query": "eno tosca review",
@@ -336,265 +320,277 @@
       },
       {
         "query": "off broadway reviews",
-        "position": 14.5,
+        "position": 15,
         "impressions": 83,
         "clicks": 0
       },
       {
+        "query": "harry potter and the cursed child broadway review",
+        "position": 34.4,
+        "impressions": 78,
+        "clicks": 0
+      },
+      {
         "query": "tosca eno review",
-        "position": 16.1,
-        "impressions": 75,
+        "position": 16.2,
+        "impressions": 76,
         "clicks": 2
       },
       {
         "query": "rent reviews",
-        "position": 29.7,
-        "impressions": 68,
+        "position": 33.1,
+        "impressions": 75,
         "clicks": 0
       },
       {
-        "query": "the lives of others play review",
-        "position": 21.7,
+        "query": "west end reviews",
+        "position": 25.8,
+        "impressions": 74,
+        "clicks": 0
+      },
+      {
+        "query": "afronauts review",
+        "position": 11.5,
+        "impressions": 68,
+        "clicks": 3
+      },
+      {
+        "query": "lincoln in the bardo opera review",
+        "position": 15.7,
         "impressions": 67,
         "clicks": 3
       },
       {
-        "query": "memoriam southwark playhouse review",
-        "position": 18,
-        "impressions": 59,
-        "clicks": 13
-      },
-      {
-        "query": "west end reviews",
-        "position": 19.3,
-        "impressions": 59,
+        "query": "stranger things broadway review",
+        "position": 13.8,
+        "impressions": 66,
         "clicks": 1
       },
       {
-        "query": "& juliet reviews",
-        "position": 14.2,
-        "impressions": 53,
-        "clicks": 3
+        "query": "peter pan polka theatre review",
+        "position": 10.1,
+        "impressions": 60,
+        "clicks": 2
       }
     ]
   },
   "coreWebVitals": [
     {
       "url": "https://broadwayscorecard.com/",
-      "lcp": 753,
+      "lcp": 787,
       "fid": null,
       "cls": 0,
-      "inp": 95,
-      "performanceScore": 78,
-      "lcpLab": 4952,
-      "clsLab": 0,
-      "tbt": 22,
+      "inp": 97,
+      "performanceScore": 95,
+      "lcpLab": 2701,
+      "clsLab": 0.00004264322824747068,
+      "tbt": 133,
       "fieldScope": "url"
     },
     {
       "url": "https://broadwayscorecard.com/guides/best-broadway-musicals",
       "originFallback": true,
-      "lcp": 1481,
+      "lcp": 1582,
       "fid": null,
       "cls": 0,
       "inp": 109,
-      "performanceScore": 99,
+      "performanceScore": 100,
       "lcpLab": 1051,
       "clsLab": 0,
-      "tbt": 94,
+      "tbt": 62,
       "fieldScope": "origin"
     },
     {
       "url": "https://broadwayscorecard.com/west-end",
       "originFallback": true,
-      "lcp": 1481,
+      "lcp": 1582,
       "fid": null,
       "cls": 0,
       "inp": 109,
-      "performanceScore": 83,
-      "lcpLab": 4501,
-      "clsLab": 0.0001065740277053699,
-      "tbt": 107,
+      "performanceScore": 92,
+      "lcpLab": 2851,
+      "clsLab": 0.000052719930586284756,
+      "tbt": 217,
       "fieldScope": "origin"
     },
     {
       "url": "https://broadwayscorecard.com/off-broadway",
       "originFallback": true,
-      "lcp": 1481,
+      "lcp": 1582,
       "fid": null,
       "cls": 0,
       "inp": 109,
-      "performanceScore": 93,
-      "lcpLab": 2626,
-      "clsLab": 0.00005817038017993206,
-      "tbt": 208,
+      "performanceScore": 94,
+      "lcpLab": 2926,
+      "clsLab": 0.00006218565221785567,
+      "tbt": 134,
+      "fieldScope": "origin"
+    },
+    {
+      "url": "https://broadwayscorecard.com/show/the-story-of-my-life-2009",
+      "originFallback": true,
+      "lcp": 1582,
+      "fid": null,
+      "cls": 0,
+      "inp": 109,
+      "performanceScore": 98,
+      "lcpLab": 1051,
+      "clsLab": 0.002048279673985568,
+      "tbt": 139,
       "fieldScope": "origin"
     },
     {
       "url": "https://broadwayscorecard.com/show/the-suicide-1980",
       "originFallback": true,
-      "lcp": 1481,
-      "fid": null,
-      "cls": 0,
-      "inp": 109,
-      "performanceScore": 99,
-      "lcpLab": 1051,
-      "clsLab": 0,
-      "tbt": 53,
-      "fieldScope": "origin"
-    },
-    {
-      "url": "https://broadwayscorecard.com/show/the-sunshine-boys-1972",
-      "originFallback": true,
-      "lcp": 1481,
+      "lcp": 1582,
       "fid": null,
       "cls": 0,
       "inp": 109,
       "performanceScore": 100,
       "lcpLab": 1051,
-      "clsLab": 0.0004165992557258782,
-      "tbt": 33,
-      "fieldScope": "origin"
-    },
-    {
-      "url": "https://broadwayscorecard.com/show/la-boheme-off-broadway-2026",
-      "originFallback": true,
-      "lcp": 1481,
-      "fid": null,
-      "cls": 0,
-      "inp": 109,
-      "performanceScore": 99,
-      "lcpLab": 1057,
-      "clsLab": 0.0014417164826770231,
-      "tbt": 127,
-      "fieldScope": "origin"
-    },
-    {
-      "url": "https://broadwayscorecard.com/show/la-breve-y-maravillosa-vida-de-oscar-wao-off-broadway",
-      "originFallback": true,
-      "lcp": 1481,
-      "fid": null,
-      "cls": 0,
-      "inp": 109,
-      "performanceScore": 93,
-      "lcpLab": 1537,
       "clsLab": 0,
-      "tbt": 121,
+      "tbt": 26,
       "fieldScope": "origin"
     },
     {
-      "url": "https://broadwayscorecard.com/show/jane-eyre-rose-kingston-off-west-end",
+      "url": "https://broadwayscorecard.com/show/is-anything-ok-off-broadway",
       "originFallback": true,
-      "lcp": 1481,
+      "lcp": 1582,
+      "fid": null,
+      "cls": 0,
+      "inp": 109,
+      "performanceScore": 90,
+      "lcpLab": 3601,
+      "clsLab": 0.009063417599852202,
+      "tbt": 73,
+      "fieldScope": "origin"
+    },
+    {
+      "url": "https://broadwayscorecard.com/show/isabel-off-broadway-2024",
+      "originFallback": true,
+      "lcp": 1582,
       "fid": null,
       "cls": 0,
       "inp": 109,
       "performanceScore": 99,
       "lcpLab": 1051,
-      "clsLab": 0.0006248988835888173,
-      "tbt": 64,
+      "clsLab": 0.002700269549637484,
+      "tbt": 105,
       "fieldScope": "origin"
     },
     {
-      "url": "https://broadwayscorecard.com/show/janet-street-porter-off-west-end",
+      "url": "https://broadwayscorecard.com/show/frigid-jones-diary-off-west-end",
       "originFallback": true,
-      "lcp": 1481,
-      "fid": null,
-      "cls": 0,
-      "inp": 109,
-      "performanceScore": 85,
-      "lcpLab": 2701,
-      "clsLab": 0.22868650242349,
-      "tbt": 41,
-      "fieldScope": "origin"
-    },
-    {
-      "url": "https://broadwayscorecard.com/show/fault-regional-2026",
-      "originFallback": true,
-      "lcp": 1481,
-      "fid": null,
-      "cls": 0,
-      "inp": 109,
-      "performanceScore": 98,
-      "lcpLab": 1051,
-      "clsLab": 0,
-      "tbt": 80,
-      "fieldScope": "origin"
-    },
-    {
-      "url": "https://broadwayscorecard.com/show/feel-me-stephen-joseph-regional-2024",
-      "originFallback": true,
-      "lcp": 1481,
+      "lcp": 1582,
       "fid": null,
       "cls": 0,
       "inp": 109,
       "performanceScore": 88,
-      "lcpLab": 3901,
-      "clsLab": 0.007957928750031516,
-      "tbt": 83,
+      "lcpLab": 1651,
+      "clsLab": 0.236623561075932,
+      "tbt": 26,
       "fieldScope": "origin"
     },
     {
-      "url": "https://broadwayscorecard.com/show/a-christmas-story-the-musical-tour-2026",
+      "url": "https://broadwayscorecard.com/show/gang-of-three-off-west-end",
       "originFallback": true,
-      "lcp": 1481,
+      "lcp": 1582,
       "fid": null,
       "cls": 0,
       "inp": 109,
-      "performanceScore": 98,
-      "lcpLab": 1051,
-      "clsLab": 0,
-      "tbt": 77,
+      "performanceScore": 83,
+      "lcpLab": 4576,
+      "clsLab": 0.009041568432555477,
+      "tbt": 49,
       "fieldScope": "origin"
     },
     {
-      "url": "https://broadwayscorecard.com/show/aint-too-proud-tour-2024",
+      "url": "https://broadwayscorecard.com/show/alice-by-heart-regional-2024",
       "originFallback": true,
-      "lcp": 1481,
+      "lcp": 1582,
+      "fid": null,
+      "cls": 0,
+      "inp": 109,
+      "performanceScore": 100,
+      "lcpLab": 1051,
+      "clsLab": 0.0004513158603697014,
+      "tbt": 45,
+      "fieldScope": "origin"
+    },
+    {
+      "url": "https://broadwayscorecard.com/show/all-blood-runs-red-leeds-regional-2025",
+      "originFallback": true,
+      "lcp": 1582,
+      "fid": null,
+      "cls": 0,
+      "inp": 109,
+      "performanceScore": 79,
+      "lcpLab": 4801,
+      "clsLab": 0.008760624811160377,
+      "tbt": 167,
+      "fieldScope": "origin"
+    },
+    {
+      "url": "https://broadwayscorecard.com/show/mrs-doubtfire-tour-2025",
+      "originFallback": true,
+      "lcp": 1582,
+      "fid": null,
+      "cls": 0,
+      "inp": 109,
+      "performanceScore": 97,
+      "lcpLab": 1201,
+      "clsLab": 0,
+      "tbt": 158,
+      "fieldScope": "origin"
+    },
+    {
+      "url": "https://broadwayscorecard.com/show/mystic-pizza-tour-2026",
+      "originFallback": true,
+      "lcp": 1582,
       "fid": null,
       "cls": 0,
       "inp": 109,
       "performanceScore": 99,
       "lcpLab": 1051,
       "clsLab": 0,
-      "tbt": 107,
+      "tbt": 109,
       "fieldScope": "origin"
     },
     {
-      "url": "https://broadwayscorecard.com/show/catarina-and-the-beauty-of-killing-fascists-west-end",
+      "url": "https://broadwayscorecard.com/show/cause-celebre-west-end-2011",
       "originFallback": true,
-      "lcp": 1481,
+      "lcp": 1582,
       "fid": null,
       "cls": 0,
       "inp": 109,
-      "performanceScore": 95,
+      "performanceScore": 98,
+      "lcpLab": 1051,
+      "clsLab": 0.002048279673985568,
+      "tbt": 171,
+      "fieldScope": "origin"
+    },
+    {
+      "url": "https://broadwayscorecard.com/show/chariots-of-fire-west-end-2012",
+      "originFallback": true,
+      "lcp": 1582,
+      "fid": null,
+      "cls": 0,
+      "inp": 109,
+      "performanceScore": 99,
       "lcpLab": 1051,
       "clsLab": 0,
-      "tbt": 219,
-      "fieldScope": "origin"
-    },
-    {
-      "url": "https://broadwayscorecard.com/show/cats-west-end-2015",
-      "originFallback": true,
-      "lcp": 1481,
-      "fid": null,
-      "cls": 0,
-      "inp": 109,
-      "performanceScore": 100,
-      "lcpLab": 1051,
-      "clsLab": 0.001249797767177635,
-      "tbt": 14,
+      "tbt": 49,
       "fieldScope": "origin"
     }
   ],
   "anomalies": [
     {
-      "type": "cwv_lighthouse_drop",
-      "severity": "warning",
-      "message": "/west-end: simulated-test score dropped to 83 (was 96)"
+      "type": "clicks_drop",
+      "severity": "error",
+      "message": "Clicks down 25% vs 4-week avg (2366 vs avg 3174)"
     }
   ],
-  "quotaUsedToday": 61,
+  "quotaUsedToday": 159,
   "richResults": [
     {
       "slug": "schmigadoon",
