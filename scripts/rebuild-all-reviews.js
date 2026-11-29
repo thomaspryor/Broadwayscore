@@ -87,6 +87,7 @@ const { ownShowTextEvidence } = require('./lib/own-show-text-evidence');
 const { canonicalizeCritic } = require('./lib/critic-canonicalization');
 const { isSoft404Body } = require('./lib/soft-404-body');
 const { shouldFillDefaultCritic } = require('./lib/critic-fill-rules');
+const { noteSyndicatedExclusion, dropStubBesideSyndicated } = require('./lib/syndicated-outlet-stub'); // BRO-7898
 const { extractBylineFromText, otherNamedCriticAtOutlet, printedBylineOverride } = require('./lib/byline-from-text');
 const { isPlaceholderByline } = require('./lib/placeholder-byline');
 const { isBylineAttestedInText } = require('./lib/byline-attestation');
@@ -3017,6 +3018,8 @@ showDirs.forEach(showId => {
   // so the unknown-critic dedup below can hand a dropped Unknown twin's URL
   // to the URL-less named copy of the SAME review (decideUnknownTwinUrlCarry).
   const keptNamedByOutlet = new Map();
+  // BRO-7898: outlets whose complete named review was excluded as a syndicated secondary.
+  const syndicatedCompleteOutlets = new Set();
   // Hand a dropped twin's URL to a kept, URL-less entry (url only — never
   // score/text/flags) and register it so URL dedup sees it as kept.
   const applyTwinUrlCarry = (target, url, outletKeyForUrl, fromLabel, statKey) => {
@@ -4625,6 +4628,7 @@ showDirs.forEach(showId => {
       // Flagged by scripts/detect-syndicated-duplicates.js
       // BRO-7327: canonical predicate (a self-pointing syndicatedPrimaryFile is ignored, BRO-4891).
       if (isSyndicatedDuplicateActive(data, filePath)) {
+        noteSyndicatedExclusion(syndicatedCompleteOutlets, normalizeOutletCanonical(data.outletId || data.outlet || ''), data);
         logExclusion("skippedSyndicated", showId, file, data);
         stats.skippedSyndicated = (stats.skippedSyndicated || 0) + 1;
         return;
@@ -4633,6 +4637,7 @@ showDirs.forEach(showId => {
       // BRO-7327: a stub (truncated/excerpt) primary yields to a complete secondary copy.
       // Mirrors explainExclusion; the secondary's shield (hasLiveSyndicationPrimary) agrees.
       if (hasFullerSecondary(showDir, file, data, { show: showById[showId] })) {
+        noteSyndicatedExclusion(syndicatedCompleteOutlets, normalizeOutletCanonical(data.outletId || data.outlet || ''), data);
         logExclusion("skippedSyndicated", showId, file, data);
         stats.skippedSyndicated = (stats.skippedSyndicated || 0) + 1;
         return;
@@ -4661,6 +4666,7 @@ showDirs.forEach(showId => {
           });
           if (shield.basis === 'fallback') stats.syndicationShieldFallback = (stats.syndicationShieldFallback || 0) + 1;
           if (shield.skip) {
+            noteSyndicatedExclusion(syndicatedCompleteOutlets, outletSynd, data);
             logExclusion("skippedSyndicated", showId, file, data);
             stats.skippedSyndicated = (stats.skippedSyndicated || 0) + 1;
             return;
@@ -5394,6 +5400,12 @@ showDirs.forEach(showId => {
       // (which have null critic → "unknown") from coexisting with named critic entries at the
       // same outlet, which would give that outlet double weight in composite scores.
       // Files are sorted so named critics come before "unknown" — named critic wins.
+      if (/^(unknown|unnamed)$/.test(criticKey) && dropStubBesideSyndicated(syndicatedCompleteOutlets, outletKey, data)) {
+        // BRO-7898: the outlet's real review is excluded as a syndicated secondary; the stub must not stand in for it.
+        logExclusion("skippedUnknownCriticDedup", showId, file, data, { reason: "stub beside syndicated-excluded complete review at same outlet" });
+        stats.skippedUnknownCriticDedup = (stats.skippedUnknownCriticDedup || 0) + 1;
+        return;
+      }
       if (/^(unknown|unnamed)$/.test(criticKey)) {
         let namedCriticExists = false;
         for (const existingKey of seenKeys) {
