@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8467b",
   "planId": "9eb8793e-db2a-4411-9f52-40528d691fe3",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-11-29T01:36:45.771Z",
   "submitter": {
     "name": null,
@@ -36,5 +36,19 @@
         "blockTitleVenue": false
       }
     ]
-  }
+  },
+  "executedAt": "2026-11-29T01:46:04.439Z",
+  "results": [
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired carrie-the-musical-regional-2026 (\"Carrie: The Musical\" @ Sunshine Brooks Theatre, Oceanside, CA)"
+    },
+    {
+      "action": "retire-show",
+      "ok": false,
+      "reason": "retire-show life-and-times-of-michael-k-regional-2027: wrong-year needs a never-opened (upcoming/announced or future-dated) row, status is \"closed\""
+    }
+  ],
+  "executedIn": "ci"
 }
