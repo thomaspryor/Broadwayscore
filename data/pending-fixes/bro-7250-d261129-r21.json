@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7250-d261129-r21",
   "planId": "8554911a-a10d-4fa0-868e-171bc8cc7e92",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-11-29T01:20:54.323Z",
   "submitter": {
     "name": null,
@@ -305,5 +305,65 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-11-29T01:26:01.745Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dr-seusss-how-the-grinch-stole-christmas-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added ebenezer-scrooges-big-san-diego-christmas-show-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added fargo-north-of-normal-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added lambs-festival-of-christmas-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added jesus-christ-superstar-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-complete-works-of-jane-austen-abridged-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-extraordinary-nutcracker-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dont-let-the-pigeon-drive-the-bus-the-musical-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": false,
+      "duplicateOf": "alfred-hitchc-cks-north-by-northwest-regional-2027",
+      "reason": "add-show: \"north-by-northwest-regional-2027\" duplicates existing \"alfred-hitchc-cks-north-by-northwest-regional-2027\" (\"north-by-northwest-regional-2027\" and \"alfred-hitchc-cks-north-by-northwest-regional-2027\" share a venue + overlapping dates and one title is a fragment of the other); if it is a genuinely distinct production list \"alfred-hitchc-cks-north-by-northwest-regional-2027\" in the action's distinctFrom"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-25th-annual-putnam-county-spelling-bee-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added reduced-shakespeare-company-all-the-great-books-abridged-regional-2027"
+    }
+  ],
+  "executedIn": "ci"
 }
