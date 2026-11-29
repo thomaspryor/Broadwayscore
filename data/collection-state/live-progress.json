@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-11-29T02:30:11.821Z",
-  "processed": 2,
-  "failed": 51,
-  "successRate": "3.8%",
+  "updatedAt": "2026-11-29T02:45:51.898Z",
+  "processed": 31,
+  "failed": 53,
+  "successRate": "36.9%",
   "tierBreakdown": {
-    "playwright": 1,
+    "playwright": 24,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 3,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 1
+    "brightdata": 1,
+    "archiveToday": 1,
+    "archive": 2
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
       "t": "2026-11-28T22:46:25.081Z",
@@ -114,6 +114,17 @@
     },
     {
       "t": "2026-11-29T00:30:01.247Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-11-29T02:39:30.231Z",
+      "event": "bb-session",
+      "session": "fb333457",
+      "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-n"
+    },
+    {
+      "t": "2026-11-29T02:39:30.985Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }
