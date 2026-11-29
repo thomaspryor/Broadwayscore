@@ -160,3 +160,13 @@ test('planCloseOut: the verify cap applies to the remaining budget', () => {
   const plan = H.planCloseOut([mk(1), mk(2), mk(3)], exists, { maxVerify: 2 });
   assert.equal(plan.derive.length, 2);
 });
+
+test('park text: owner-hold-sweep never releases a handler park back to the picker (that would loop)', () => {
+  const sweep = require('../lib/owner-hold-sweep.js');
+  const old = NOW - 40 * 86400000;
+  for (const kind of ['decision', 'cloud-cannot', 'paid-spend', 'no-progress']) {
+    const issue = { identifier: 'BRO-9601', title: 't', priority: 3, description: H.parkedDescription('Body.', kind),
+      updatedAt: new Date(old).toISOString(), createdAt: new Date(old - 1e9).toISOString(), state: { name: 'Paused', type: 'backlog' }, comments: { nodes: [] } };
+    assert.notEqual(sweep.classifyHold(issue, { now: new Date(NOW) }).action, 'release', kind);
+  }
+});
