@@ -1394,8 +1394,14 @@ function preWindowPriorRuns(showId) {
  * a Swedish translated BWW page failing the English common-word check). One
  * function, so the three can never disagree again.
  */
-function finalizePullQuote(data, showTitle, showStatus) {
+function finalizePullQuote(data, showTitle, showStatus, opts = {}) {
   data._showStatus = showStatus;
+  // BRO-7766: the rebuild's row build passes { settled: true }. Its per-file loop already migrated and re-tiered
+  // this record (markPullQuoteSettled), so the copy + migrate + re-tier below would repeat the costliest work of
+  // the rebuild. The shortcut holds only while every field is the value it had at that tier step: a later heal that
+  // puts fullText back or sets a tier (showNotMentioned clears, wrong-author stubs) sends the record down the full path.
+  if (opts.settled === true && isPullQuoteSettled(data)) { stats.pullQuoteSettled = (stats.pullQuoteSettled || 0) + 1; return finishPullQuote(selectBestExcerpt({ ...data }, showTitle)); }
+  if (opts.settled === true) stats.pullQuoteResettled = (stats.pullQuoteResettled || 0) + 1;
   // BRO-7505: the rebuild migrates a file (applyScoreRelevantMigrations: garbageFullText recovery etc.) BEFORE it
   // reaches here. Applied here too, on a copy, so callers holding an un-migrated file (backfill, live-data test)
   // get the same answer without re-implementing the step. Idempotent for the rebuild's already-migrated data.
@@ -1403,12 +1409,29 @@ function finalizePullQuote(data, showTitle, showStatus) {
   // Not for a wrong-author file: the rebuild deleted its untrusted fullText after migrating, and recovering
   // garbageFullText here would put that text back into the quote.
   const migrated = { ...data };
-  if (!isFullTextWrongAuthorActive(data)) applyScoreRelevantMigrations(migrated);
+  pullQuotePrelude(migrated);
+  return finishPullQuote(selectBestExcerpt(migrated, showTitle));
+}
+
+/**
+ * The steps finalizePullQuote runs before selectBestExcerpt, on the copy it is given (mutates it). Its own function so
+ * the BRO-7766 field probe (tests/unit/rebuild-settled-pullquote.test.mjs) watches exactly this code: a step added
+ * here is probed, and a field it touches that PULL_QUOTE_TIER_FIELDS leaves out fails that test.
+ */
+function pullQuotePrelude(rec) {
+  pullQuoteMigrationPrelude(rec);
   // BRO-8084: the rebuild re-tiers a file (tier, signals, paywall override, reason) before it reaches here, and
   // selectBestExcerpt reads those to decide whether a truncated body is quotable. Same step here for every file, so
   // backfill / the live-data test see the rebuild's answer (an in-window hard-paywall capture included). Idempotent in the rebuild.
-  applyTierResultInMemory(migrated, classifyTierWriteBack(migrated).tierResult);
-  const raw = selectBestExcerpt(migrated, showTitle);
+  applyTierResultInMemory(rec, classifyTierWriteBack(rec).tierResult);
+}
+/** The migration half of pullQuotePrelude (the wrong-author check reads the record before the migration changes it). */
+function pullQuoteMigrationPrelude(rec) {
+  if (!isFullTextWrongAuthorActive(rec)) applyScoreRelevantMigrations(rec);
+}
+
+/** The post-selection rejections, shared by the full and the settled path of finalizePullQuote. */
+function finishPullQuote(raw) {
   if (raw && isJunkExcerpt(raw)) return null;
   const quote = normalizeQuoteWrapping(raw && decodeHtmlEntities(raw));
   // Reject quotes ending with broken contractions (truncated at HTML entity boundaries)
@@ -1418,6 +1441,65 @@ function finalizePullQuote(data, showTitle, showStatus) {
   // A quote cut off on a comma or colon is a fragment ("... and a decent,"), never a finished thought.
   if (quote && /[,:;]\s*$/.test(quote)) return null;
   return quote;
+}
+
+// BRO-7766: every record field the full path's prelude (isFullTextWrongAuthorActive, applyScoreRelevantMigrations,
+// classifyTierWriteBack, applyTierResultInMemory) reads or writes. Measured with a Proxy over the whole review-texts
+// corpus (85,978 files), plus the migration's aggregator-branch fields. tests/unit/rebuild-settled-pullquote.test.mjs
+// re-runs that probe and fails when the prelude touches a field missing here.
+const PULL_QUOTE_TIER_FIELDS = Object.freeze([
+  '_authorMismatch', 'aggregatorStars', 'allowCrossMarket', 'allowEarlyDate', 'bwwExcerpt', 'category', 'contentTier',
+  'contentTierReason', 'criticName', 'dtliExcerpt', 'fetchMethod', 'firstSeenAt', 'fullText', 'fullTextRecoveredFrom',
+  'fullTextTrimmed', 'fullTextWrongAuthor', 'garbageFullText', 'garbageFullTextNote', 'garbageReason',
+  'humanReviewedWrongProduction', 'isFullReview', 'lboRoundupExcerpt', 'manualContentTier', 'metaExcerpt',
+  'multiShowSplitChild', 'multiShowSplitParent', 'nycTheatreExcerpt', 'originalScore', 'originalScoreNormalized',
+  'originalScoreSource', 'outletId', 'playbillVerdictExcerpt', 'publishDate', 'scoreSource', 'showNotMentioned',
+  'showScoreExcerpt', 'sourceMethod', 'stagedoorExcerpt', 'textQuality', 'textStatus', 'theStageExcerpt',
+  'theatreReviewsExcerpt', 'tierReason', 'truncationSignals', 'url', 'westEndTheatreExcerpt', 'wrongFullText',
+  'wrongProduction', 'wrongProductionAutoCleared', 'wrongProductionCleared', 'wrongProductionManualClear',
+  'wrongProductionOverride', 'wrongShow', 'wrongShowManualClear', 'wrongShowOverride', 'wrongShowReason',
+]);
+// The subset pullQuoteMigrationPrelude reads or writes (same Proxy probe, same test).
+const PULL_QUOTE_MIGRATION_FIELDS = new Set([
+  '_authorMismatch', 'aggregatorStars', 'criticName', 'fullText', 'fullTextRecoveredFrom', 'fullTextWrongAuthor',
+  'garbageFullText', 'garbageFullTextNote', 'garbageReason', 'originalScore', 'originalScoreNormalized',
+  'originalScoreSource', 'outletId', 'scoreSource', 'showNotMentioned', 'wrongShowReason',
+]);
+// The values of those fields as the per-file tier step left them. isPullQuoteSettled() is true only while each one
+// is still the same value (=== , and present or absent as before), so a later heal that puts fullText back
+// (showNotMentioned clears) or sets a tier (wrong-author stubs) sends finalizePullQuote down the full path.
+const _pullQuoteSettledAt = new WeakMap();
+// The same fields as the per-file migration left them. A heal between the migration and the tier step (one that
+// deletes a wrongShowReason which had blocked garbageFullText recovery, say) would make the full path's second
+// migration do something the first did not, so such a record is never marked settled.
+const _pullQuoteMigratedAt = new WeakMap();
+function markPullQuoteMigrated(data) { _pullQuoteMigratedAt.set(data, snapshotTierFields(data)); }
+function snapshotTierFields(data) {
+  const snap = new Array(PULL_QUOTE_TIER_FIELDS.length);
+  for (let i = 0; i < PULL_QUOTE_TIER_FIELDS.length; i++) {
+    const k = PULL_QUOTE_TIER_FIELDS[i];
+    snap[i] = Object.prototype.hasOwnProperty.call(data, k) ? data[k] : _ABSENT;
+  }
+  return snap;
+}
+function sameTierFields(data, snap, onlyFields) {
+  for (let i = 0; i < PULL_QUOTE_TIER_FIELDS.length; i++) {
+    const k = PULL_QUOTE_TIER_FIELDS[i];
+    if (onlyFields && !onlyFields.has(k)) continue;
+    const now = Object.prototype.hasOwnProperty.call(data, k) ? data[k] : _ABSENT;
+    if (now !== snap[i]) return false;
+  }
+  return true;
+}
+function markPullQuoteSettled(data) {
+  const migratedSnap = _pullQuoteMigratedAt.get(data);
+  if (!migratedSnap || !sameTierFields(data, migratedSnap, PULL_QUOTE_MIGRATION_FIELDS)) { _pullQuoteSettledAt.delete(data); return; }
+  _pullQuoteSettledAt.set(data, snapshotTierFields(data));
+}
+const _ABSENT = Symbol('absent');
+function isPullQuoteSettled(data) {
+  const snap = _pullQuoteSettledAt.get(data);
+  return !!snap && sameTierFields(data, snap);
 }
 
 // ---------------------------------------------------------------------------
@@ -1439,6 +1521,13 @@ function finalizePullQuote(data, showTitle, showStatus) {
 module.exports = {
   selectBestExcerpt,
   finalizePullQuote,
+  markPullQuoteSettled,
+  markPullQuoteMigrated,
+  isPullQuoteSettled,
+  pullQuotePrelude,
+  pullQuoteMigrationPrelude,
+  PULL_QUOTE_TIER_FIELDS,
+  PULL_QUOTE_MIGRATION_FIELDS,
   extractExcerptFromFullText,
   // BRO-925: exposed so scripts/rebuild-all-reviews.test.mjs can exercise the
   // per-file exclusion logging (logExclusion buffers into stats.byShow[id]
@@ -3131,6 +3220,7 @@ showDirs.forEach(showId => {
       // content from other reviews (e.g., NYSR 404 pages include star ratings
       // for unrelated reviews) — handled inside applyScoreRelevantMigrations.
       const migrationResult = applyScoreRelevantMigrations(data);
+      markPullQuoteMigrated(data); // BRO-7766: what markPullQuoteSettled compares against
       if (migrationResult.aggregatorMigrated) {
         try {
           safeWriteReview(filePath, data, { force: true });
@@ -3187,6 +3277,7 @@ showDirs.forEach(showId => {
         // Mirror the write-back in memory so this rebuild's excerpt selection sees the same tier, signals,
         // textStatus and reason the next one will (ship-check P2, BRO-4334; BRO-8084).
         applyTierResultInMemory(data, tierResult);
+        markPullQuoteSettled(data); // BRO-7766: finalizePullQuote may skip its own migrate + re-tier while this holds
         if (tierChanged) {
           try {
             const sourceData = JSON.parse(fs.readFileSync(filePath, 'utf8'));
@@ -5980,7 +6071,7 @@ showDirs.forEach(showId => {
         })(),
         // The critic's rating, only when it drove or anchored the score (never when it wasn't used for scoring).
         originalRating: displayedOriginalRating(source, data),
-        pullQuote: finalizePullQuote(data, showTitleMap[showId], showStatusMap[showId]),
+        pullQuote: finalizePullQuote(data, showTitleMap[showId], showStatusMap[showId], { settled: true }),
         dtliThumb: data.dtliThumb || null,
         bwwThumb: data.bwwThumb || null,
         contentTier: data.contentTier || 'none',
@@ -7426,6 +7517,7 @@ if (stats.withinShowDupeDetails && stats.withinShowDupeDetails.length > 0) {
   }
 }
 console.log(`  Skipped (show not mentioned, no excerpts): ${stats.skippedShowNotMentioned || 0}`);
+console.log(`  Pull quotes on the settled path (BRO-7766): ${stats.pullQuoteSettled || 0} settled, ${stats.pullQuoteResettled || 0} changed after the tier step (full path)`);
 if (stats.showIdMismatches > 0) {
   console.log(`  ⚠️  showId mismatches (file vs directory): ${stats.showIdMismatches}`);
 }
