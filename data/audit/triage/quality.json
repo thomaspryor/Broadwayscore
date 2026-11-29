@@ -1,7 +1,7 @@
 {
   "system": "quality",
   "status": "warn",
-  "lastChecked": "2026-11-29T14:59:42.146Z",
+  "lastChecked": "2026-11-29T20:46:23.378Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -19,17 +19,17 @@
     {
       "name": "Quality: scored review ratio",
       "status": "pass",
-      "message": "99.0% scored (53886/54443)"
+      "message": "98.9% scored (53997/54592)"
     },
     {
       "name": "Quality: corpus drift",
       "status": "pass",
-      "message": "34 audit(s) drifting, each reported on its own card or the digest FYI line (1h ago)"
+      "message": "35 audit(s) drifting, each reported on its own card or the digest FYI line (3h ago)"
     },
     {
       "name": "Quality: DMARC deliverability",
       "status": "pass",
-      "message": "28884 messages, 5 auth failures (p=reject)"
+      "message": "28904 messages, 5 auth failures (p=reject)"
     },
     {
       "name": "Quality: missing contentTier",
@@ -39,7 +39,7 @@
     {
       "name": "Quality: outlet domain moves",
       "status": "pass",
-      "message": "No probable domain moves in 453 unregistered host(s)"
+      "message": "No probable domain moves in 455 unregistered host(s)"
     },
     {
       "name": "Quality: Show Score gap",
@@ -49,12 +49,12 @@
     {
       "name": "Quality: outlet stub rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1935 outlet(s), 85478 review(s)"
+      "message": "No broken-extractor signature in 1936 outlet(s), 85698 review(s)"
     },
     {
       "name": "Quality: outlet invalid-content rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1935 outlet(s), 85478 review(s)"
+      "message": "No broken-extractor signature in 1936 outlet(s), 85698 review(s)"
     },
     {
       "name": "Quality: standingCoverage drift",

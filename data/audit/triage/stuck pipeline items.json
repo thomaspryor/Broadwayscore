@@ -1,15 +1,15 @@
 {
   "system": "stuck pipeline items",
-  "status": "warn",
-  "lastChecked": "2026-11-29T14:59:42.154Z",
+  "status": "pass",
+  "lastChecked": "2026-11-29T20:46:23.379Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
   "details": [
     {
       "name": "Stuck pipeline items",
-      "status": "warn",
-      "message": "1 pipeline signal(s) flagged possibly-stuck by the overnight digest. Shows losing scored reviews: purpose-regional-2026: 15→11 reviews (scored files exist but being dropped); the-cottage-regional-2026: 9→5 reviews (scored files exist but being dropped)"
+      "status": "pass",
+      "message": "Skipped: Mac-only stuck sources are unavailable on this machine; cannot confirm the pipeline is clear."
     }
   ]
 }

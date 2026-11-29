@@ -1,16 +1,22 @@
 {
-  "generatedAt": "2026-11-29T10:57:44.825Z",
+  "generatedAt": "2026-11-29T21:06:06.302Z",
   "linearIssue": "BRO-80",
-  "scannedShows": 6223,
-  "flaggedShows": 37,
-  "flaggedFiles": 112,
-  "readmissionRiskFiles": 1,
+  "scannedShows": 6224,
+  "flaggedShows": 38,
+  "flaggedFiles": 113,
+  "readmissionRiskFiles": 2,
   "readmissionRisks": [
     {
       "showId": "midnight-in-the-garden-of-good-and-evil-2024",
       "file": "wsj--charles-isherwood.json",
       "publishDate": "2024-07-25",
       "outletId": "wsj"
+    },
+    {
+      "showId": "counting-and-cracking-off-broadway-2026",
+      "file": "theater-life--samuel-l-leiter.json",
+      "publishDate": "2024-09-23T07:42:13",
+      "outletId": "theater-life"
     }
   ],
   "unevaluatedFiles": 0,
@@ -18,7 +24,7 @@
   "unreadableFiles": 0,
   "byVerdict": {
     "likely-contamination": 21,
-    "needs-human-review": 16
+    "needs-human-review": 17
   },
   "shows": [
     {
@@ -2338,6 +2344,42 @@
           "publishDate": "2017-12-10",
           "url": "https://www.londonboxoffice.co.uk/news/post/review-the-little-match-girl",
           "wrongProduction": true,
+          "wrongShow": false,
+          "evaluationError": null
+        }
+      ]
+    },
+    {
+      "showId": "counting-and-cracking-off-broadway-2026",
+      "title": "Counting and Cracking",
+      "market": "broadway",
+      "status": "announced",
+      "venue": "Delacorte Theater",
+      "previewsStartDate": null,
+      "openingDate": null,
+      "verdict": "needs-human-review",
+      "reasoning": "Only 1 premature-scored review and its text doesn't mention the show's own venue (\"Delacorte Theater\") — too little evidence to call this a prior run on its own; read the review before deciding.",
+      "stats": {
+        "count": 1,
+        "distinctYears": [
+          2024
+        ],
+        "spanDays": 0,
+        "flaggedCount": 0,
+        "venueMentionCount": 0
+      },
+      "suggestedPriorRun": null,
+      "reviews": [
+        {
+          "file": "theater-life--samuel-l-leiter.json",
+          "readmissionRisk": "readmits-on-open",
+          "beforeReason": "prematureForUnopenedShow",
+          "afterReason": null,
+          "outletId": "theater-life",
+          "criticName": "Samuel L. Leiter",
+          "publishDate": "2024-09-23T07:42:13",
+          "url": "https://theaterlife.com/counting-and-cracking-1-2/",
+          "wrongProduction": false,
           "wrongShow": false,
           "evaluationError": null
         }

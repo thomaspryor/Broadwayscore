@@ -1,7 +1,7 @@
 {
   "system": "data",
   "status": "warn",
-  "lastChecked": "2026-11-29T14:59:42.139Z",
+  "lastChecked": "2026-11-29T20:46:23.377Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -73,8 +73,8 @@
     },
     {
       "name": "Data: uncollected live review strands",
-      "status": "pass",
-      "message": "Every discovered review URL for live shows was fetched"
+      "status": "warn",
+      "message": "1 discovered review URL(s) across 1 live show(s) were never fetched. First: avenue-q-west-end-2026 (1 stranded)"
     },
     {
       "name": "Data: armed-but-vacuous backlog cards",
@@ -94,12 +94,12 @@
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "86 review(s) with no usable text, 50 rejected although verified as a review, 31 never scored, 18 with a blocked URL (0 published on the site), across 809 current shows"
+      "message": "86 review(s) with no usable text, 50 rejected although verified as a review, 20 never scored, 18 with a blocked URL (0 published on the site), across 809 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "pass",
-      "message": "No published review score contradicts the critic's rating (52110 checked)"
+      "message": "No published review score contradicts the critic's rating (52145 checked)"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
@@ -109,7 +109,7 @@
     {
       "name": "Data: approved-fix drift",
       "status": "pass",
-      "message": "0 unexplained approved-fix drift(s) across 4368 files with approvals"
+      "message": "0 unexplained approved-fix drift(s) across 4376 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",

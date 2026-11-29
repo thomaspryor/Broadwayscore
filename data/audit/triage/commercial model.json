@@ -1,15 +1,15 @@
 {
   "system": "commercial model",
-  "status": "warn",
-  "lastChecked": "2026-11-29T14:59:42.149Z",
+  "status": "pass",
+  "lastChecked": "2026-11-29T20:46:23.378Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
   "details": [
     {
       "name": "Commercial model: stored vs fresh run",
-      "status": "warn",
-      "message": "6 of 483 records differ from a fresh run (6 same-day, 0 drift, 0 method): hamilton [same-day] run 2026-11-29 stored 3768.6%, same inputs give 3765.7%; wicked [same-day] run 2026-11-29 stored 4297%, same inputs give 4294.1%; chicago [same-day] run 2026-11-29 stored 6139.7%, same inputs give 6132.6%; book-of-mormon [same-day] run 2026-11-29 stored 2719.1%, same inputs give 2717.3%; aladdin [same-day] run 2026-11-29 stored 1717.6%, same inputs give 1714.4%"
+      "status": "pass",
+      "message": "483 records match a fresh run"
     },
     {
       "name": "Commercial model: Boring Waltz fit",

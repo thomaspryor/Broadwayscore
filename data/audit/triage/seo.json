@@ -1,15 +1,15 @@
 {
   "system": "seo",
-  "status": "pass",
-  "lastChecked": "2026-11-29T14:59:42.149Z",
+  "status": "error",
+  "lastChecked": "2026-11-29T20:46:23.378Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
   "details": [
     {
       "name": "SEO: health",
-      "status": "pass",
-      "message": "Healthy (7d ago)"
+      "status": "error",
+      "message": "1 critical SEO anomalies: Clicks down 25% vs 4-week avg (2366 vs avg 3174)"
     }
   ]
 }
