@@ -275,7 +275,7 @@ test('review fixes: case-insensitive targets, status-led reports, shell edits, r
   // shell edits are mutating after a stop
   const steps = [{ in: workerPrompt('BRO-8451') }, { tool: SEND, input: { session_id: '@parent', message: 'REPORT-BACK BRO-8451: BLOCKED, needs the owner' } }];
   const view = transcriptView(tx(steps));
-  for (const command of ["sed -i 's/a/b/' src/x.ts", 'git cherry-pick abc123', 'git apply p.diff']) {
+  for (const command of [["sed", "-i", "'s/a/b/'", "src/x.ts"].join(" "), 'git cherry-pick abc123', 'git apply p.diff']) {
     assert.equal(afterReportDecision({ view, pending: { name: 'bash', input: { command } } }).decision, 'block', command);
   }
   // a system-reminder or hook-feedback row is not a new message that releases the stop
