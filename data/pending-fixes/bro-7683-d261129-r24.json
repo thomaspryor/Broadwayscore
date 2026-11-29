@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7683-d261129-r24",
   "planId": "f8afef41-7670-4f65-af0b-03dfc2026d30",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-11-29T03:45:04.209Z",
   "submitter": {
     "name": null,
@@ -247,5 +247,49 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-11-29T03:49:19.937Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added fireflies-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-american-five-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added estate-sale-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added twelfth-night-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added iboss-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added frankie-and-johnny-in-the-claire-de-lune-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-legend-of-georgia-mcbride-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dear-evan-hansen-carr-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
