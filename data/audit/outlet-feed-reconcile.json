@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T01:39:32.491Z",
+  "generatedAt": "2026-11-29T03:07:32.173Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -147,6 +147,11 @@
       "id": "its-a-wonderful-life-off-west-end-2026",
       "title": "It’s a Wonderful Life",
       "openingDate": "2026-11-24"
+    },
+    {
+      "id": "a-christmas-story-regional-2026",
+      "title": "A Christmas Story",
+      "openingDate": "2026-11-27"
     }
   ],
   "skipped": [
@@ -167,7 +172,7 @@
       "reason": "no data/review-texts directory for this show"
     },
     {
-      "showId": "a-christmas-story-regional-2026",
+      "showId": "the-complete-works-of-jane-austen-abridged-regional-2026",
       "reason": "no data/review-texts directory for this show"
     }
   ],
@@ -196,11 +201,15 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 922,
+  "itemsScanned": 920,
   "matchedGaps": 9,
-  "possibleGaps": 13,
+  "possibleGaps": 12,
   "gaps": [
     {
       "showId": "a-christmas-carol-west-end-2026",
@@ -372,15 +381,6 @@
       "url": "https://stageandcinema.com/2026/11/23/its-a-wonderful-life-live-radio-play-broadway-review/",
       "headline": "Broadway Review: IT’S A WONDERFUL LIFE: A LIVE RADIO PLAY (Broadhurst Theatre)",
       "publishDate": "2026-11-23"
-    },
-    {
-      "showId": "its-a-wonderful-life-off-west-end-2026",
-      "title": "It’s a Wonderful Life",
-      "level": "possible",
-      "outletId": "stagebuddy",
-      "url": "https://stagebuddy.com/theater/theater-review/wonderful-life-live-radio-play",
-      "headline": "It&#8217;s A Wonderful Life: A Live Radio Play",
-      "publishDate": "2026-11-24"
     },
     {
       "showId": "its-a-wonderful-life-off-west-end-2026",
