@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8482",
   "planId": "05b351ac-98ee-42c5-a121-ddb2af79e36f",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-11-29T12:55:08.396Z",
   "submitter": {
     "name": null,
@@ -44,5 +44,24 @@
         "description": "shows.json: the-beautiful-future-is-coming-bristol-old-vic-regional-2025.humanCorrectedOpeningDate"
       }
     ]
-  }
+  },
+  "executedAt": "2026-11-29T13:56:09.659Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for the-beautiful-future-is-coming-bristol-old-vic-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for the-beautiful-future-is-coming-bristol-old-vic-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: humanCorrectedOpeningDate updated for the-beautiful-future-is-coming-bristol-old-vic-regional-2025"
+    }
+  ],
+  "executedIn": "ci"
 }
