@@ -1799,6 +1799,24 @@ function closingSection() {
   return sectionWrap(sectionHeading('Closing this Week'), body);
 }
 
+// Compact "opened a little while ago" rows (thumb + title + opening date +
+// score). Shared by Also Opened Recently and the WE edition's London
+// catch-up block, so a show caught up late looks the same wherever it lands.
+function recentOpeningRows(list) {
+  return list.map(({ s, a }, i, arr) => {
+    const isLast = i === arr.length - 1;
+    const border = !isLast ? 'border-bottom:1px solid rgba(255,255,255,0.05);' : '';
+    return `<tr>
+      <td valign="middle" width="68" style="padding:12px 10px 12px 0;${border}">${thumb(s, 56)}</td>
+      <td valign="middle" style="padding:12px 0;${border}">
+        <div style="font-size:16px;color:#fff;font-weight:700;line-height:1.25;">${showLink(s, s.title)} ${marketPill(s.category)}</div>
+        <div style="font-size:13px;color:#9ca3af;margin-top:3px;">Opened ${fmt(s.openingDate)} · ${a.count} reviews</div>
+      </td>
+      <td valign="middle" width="48" align="right" style="padding:12px 0;${border}">${smallBadge(a.avg, 48, s.category)}</td>
+    </tr>`;
+  }).join('');
+}
+
 // SECTION: Also Opened Recently — a one-off catch-up for the FIRST issue of an
 // edition (nobody's seen a prior digest). NEWSLETTER_CATCHUP_DAYS>0 pulls in
 // scored openings from the weeks BEFORE this issue's window that aren't already
@@ -1819,18 +1837,7 @@ function catchupOpeningsSection() {
   if (!list.length) return null;
   list.forEach(x => markFeatured(x.s.id));
   markOpening('also-opened-recently', list.map(x => x.s));
-  const rows = list.map(({ s, a }, i, arr) => {
-    const isLast = i === arr.length - 1;
-    const border = !isLast ? 'border-bottom:1px solid rgba(255,255,255,0.05);' : '';
-    return `<tr>
-      <td valign="middle" width="68" style="padding:12px 10px 12px 0;${border}">${thumb(s, 56)}</td>
-      <td valign="middle" style="padding:12px 0;${border}">
-        <div style="font-size:16px;color:#fff;font-weight:700;line-height:1.25;">${showLink(s, s.title)} ${marketPill(s.category)}</div>
-        <div style="font-size:13px;color:#9ca3af;margin-top:3px;">Opened ${fmt(s.openingDate)} · ${a.count} reviews</div>
-      </td>
-      <td valign="middle" width="48" align="right" style="padding:12px 0;${border}">${smallBadge(a.avg, 48, s.category)}</td>
-    </tr>`;
-  }).join('');
+  const rows = recentOpeningRows(list);
   const seeAll = seeAllLink(`${SITE}${BRAND.primaryPath}`, `Explore the full ${BRAND.primaryLabel}`, { color: BRAND.accentSolid });
   const body = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#1a1a24" class="cardbg">
     <tr><td style="padding:4px 16px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">${rows}</table></td></tr>
@@ -2447,14 +2454,30 @@ function londonSection() {
   // rendered e.g. Allegra as a small row next to a big Jesus Christ Superstar
   // card) is gone; showRow already renders the real tier badge, not the gold
   // shimmer, so a non-gold opening shows its actual colour.
-  const cards = withScore.map(x => showRow(x.s, { showMarket: true })).join('');
   const seeAll = seeAllLink(`${SITE}/west-end`, 'Explore the full West End Scorecard', { color: '#f472b6' });
   const seeAllCard = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#1a1a24" style="background:#1a1a24;border-radius:16px;border:1px solid rgba(244,114,182,0.18);">${seeAll}</table>`;
+  // WE edition: shows that opened in the two weeks BEFORE this one (grace
+  // window catch-ups) go under their own "Also opened recently" heading, so
+  // the main heading only holds this week's openings and matches the lede's
+  // "N openings" count (owner, 2026-11-29: the intro said 9 openings over a
+  // list of 18). The BW edition's London Openings keeps one list.
+  const fresh = IS_WE ? withScore.filter(x => !x.isCatchUp) : withScore;
+  const late = IS_WE ? withScore.filter(x => x.isCatchUp) : [];
   // Heading must match the cards (owner, 2026-11-08: "Opened in the West End"
   // over a list of only Off West End shows read as an error).
-  const _cats = new Set(withScore.map(x => x.s.category));
+  const _cats = new Set(fresh.map(x => x.s.category));
   const weHeading = _cats.size > 1 ? 'Opened in London' : _cats.has('off-west-end') ? 'Opened Off West End' : 'Opened in the West End';
-  return sectionWrap(sectionHeading(IS_WE ? weHeading : 'London Openings', null, { href: `${SITE}/west-end` }), cards + seeAllCard);
+  const mainHtml = fresh.length
+    ? sectionWrap(sectionHeading(IS_WE ? weHeading : 'London Openings', null, { href: `${SITE}/west-end` }),
+      fresh.map(x => showRow(x.s, { showMarket: true })).join('') + (late.length ? '' : seeAllCard))
+    : '';
+  const lateHtml = late.length
+    ? sectionWrap(sectionHeading('Also opened recently', 'the last two weeks'),
+      `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#1a1a24" class="cardbg" style="margin-bottom:12px;">
+    <tr><td style="padding:4px 16px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">${recentOpeningRows(late.map(x => ({ s: x.s, a: x.agg })))}</table></td></tr>
+  </table>` + seeAllCard)
+    : '';
+  return mainHtml + lateHtml;
 }
 
 // Grace window for the WE edition's Broadway section — mirrors
