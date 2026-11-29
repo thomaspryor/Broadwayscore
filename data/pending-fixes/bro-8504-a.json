@@ -5,7 +5,7 @@
     "email": null
   },
   "planId": "3f9fd07c-1ba1-4948-ab67-a02da4955ea2",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-11-29T22:45:32.000Z",
   "plan": {
     "riskLevel": "low",
@@ -41,5 +41,24 @@
         "description": "Clear after the manual-clear marker above (BRO-8504)."
       }
     ]
-  }
+  },
+  "executedAt": "2026-11-29T23:29:35.493Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "spamalot-tour-2025/trinity-tripod--savannah-brooks.json showId: \"spamalot-off-broadway-2026\" -> \"spamalot-tour-2025\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "spamalot-tour-2025/trinity-tripod--savannah-brooks.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "spamalot-tour-2025/trinity-tripod--savannah-brooks.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    }
+  ],
+  "executedIn": "ci"
 }
