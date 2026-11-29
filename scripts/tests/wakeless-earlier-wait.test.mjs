@@ -1,4 +1,4 @@
-// .claude/hooks/wakeless.test.mjs
+// scripts/tests/wakeless-earlier-wait.test.mjs
 //
 // BRO-8335: WAKELESS blocked a KEEP OPEN ending even when a real background wait
 // (wait-for-land.js, check-prod-deploy.js --wait, ...) started in an EARLIER turn was
@@ -7,7 +7,7 @@
 // evidence that it is alive: a live process holds the task's "Output is being written
 // to:" file open. These cases pipe real Stop payloads into the REAL hook (rule 15).
 //
-// Run: node --test .claude/hooks/wakeless.test.mjs
+// Run: node --test scripts/tests/wakeless-earlier-wait.test.mjs (kept out of .claude/hooks: V1-V3-dispatch-status.test.mjs allows only wired hooks there)
 
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,7 +17,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 
-const HOOK = path.join(path.dirname(new URL(import.meta.url).pathname), 'verify-edits.sh');
+const HOOK = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..', '.claude', 'hooks', 'verify-edits.sh');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'wakeless-bro8335-'));
 const STUB_ROOT = path.join(TMP, 'stubroot');
 fs.mkdirSync(path.join(STUB_ROOT, 'scripts'), { recursive: true });

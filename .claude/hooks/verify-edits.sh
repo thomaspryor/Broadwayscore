@@ -832,51 +832,32 @@ _live_cache = []
 
 _OUTPUT_RECEIPT_RE = re.compile(r'Output is being written to:\s*(\S+?)\.?(?:\s|$)')
 
-def _file_held_open(path):
-    """True only when a live process has `path` open (Linux /proc fd scan, else
-    lsof -t). Any error or missing tool is no evidence (BRO-8335)."""
-    try:
-        if not path or not os.path.isfile(path):
-            return False
-        real = os.path.realpath(path)
-        if os.path.isdir('/proc/self/fd'):
-            me = str(os.getpid())
-            for pid in os.listdir('/proc'):
-                if not pid.isdigit() or pid == me:
-                    continue
-                fd_dir = '/proc/%s/fd' % pid
-                try:
-                    fds = os.listdir(fd_dir)
-                except Exception:
-                    continue
-                for fd in fds:
-                    try:
-                        if os.readlink(os.path.join(fd_dir, fd)) == real:
-                            return True
-                    except Exception:
-                        continue
-            return False
-        r = subprocess.run(['lsof', '-t', '--', real], capture_output=True, text=True, timeout=3)
-        return r.returncode == 0 and bool(r.stdout.strip())
-    except Exception:
-        return False
-
 def _earlier_wait_live(name, res, started_ts, now):
-    """Positive evidence that a background Bash / Monitor launched before the
-    owner's latest message is still running (BRO-8335)."""
+    """BRO-8335: positive evidence that a background Bash / Monitor started before the
+    owner's latest message still runs. Bash: a live process holds its task .output file
+    (/proc fd scan, else lsof -t). Monitor: a known start inside its own expiry. Any
+    error or missing tool is no evidence."""
     try:
-        if name == 'Bash':
-            m = _OUTPUT_RECEIPT_RE.search(res or '')
-            return bool(m) and _file_held_open(m.group(1))
         if name == 'Monitor':
+            rm = re.match(r'Monitor started \(task [0-9A-Za-z_-]{4,}, expires in (\d+)([smh])\b', (res or '').strip())
             from datetime import datetime
-            rm = re.match(r'Monitor started \(task ([0-9A-Za-z_-]{4,}), expires in (\d+)([smh])\b', (res or '').strip())
             st = datetime.fromisoformat(str(started_ts).strip().replace('Z', '+00:00')).timestamp() if started_ts else None
-            if not rm or st is None:
-                return False
-            return 0 <= now - st < int(rm.group(2)) * {'s': 1, 'm': 60, 'h': 3600}[rm.group(3)]
+            return bool(rm) and st is not None and 0 <= now - st < int(rm.group(1)) * {'s': 1, 'm': 60, 'h': 3600}[rm.group(2)]
+        m = _OUTPUT_RECEIPT_RE.search(res or '')
+        if not m or not os.path.isfile(m.group(1)):
+            return False
+        real = os.path.realpath(m.group(1))
+        if not os.path.isdir('/proc/self/fd'):
+            r = subprocess.run(['lsof', '-t', '--', real], capture_output=True, text=True, timeout=3)
+            return r.returncode == 0 and bool(r.stdout.strip())
+        for pid in (d for d in os.listdir('/proc') if d.isdigit() and d != str(os.getpid())):
+            try:
+                if any(os.readlink('/proc/%s/fd/%s' % (pid, fd)) == real for fd in os.listdir('/proc/%s/fd' % pid)):
+                    return True
+            except Exception:
+                continue
     except Exception:
-        return False
+        pass
     return False
 
 def _live_work():
