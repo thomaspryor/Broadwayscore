@@ -384,6 +384,12 @@ const NAMED_NON_REVIEW_URL_PATTERNS = [
   { host: /(^|\.)deadline\.com$/, path: /^\/(?![^/]*review)[a-z0-9-]+-\d{10}\/?$/i, reason: 'news-article', allSources: true },
   // "<Show> Sets Broadway Premiere With <cast>" casting/date news under /news/ beside /news/review-... pieces.
   { host: /(^|\.)theatermania\.com$/, path: /^\/news\/[^/]*-sets-(?:broadway|off-broadway)-(?:premiere|opening|run)\b/i, reason: 'news-announcement', allSources: true },
+  // BRO-8478: TheaterMania /news/ also carries interviews and gimmick features ("We Asked ChatGPT to Review ...") under
+  // modern 7-digit ids. Live sweep 2026-11-29: 1 counted leak (mcneal-2024, a ChatGPT parody scored 76 via a Playbill
+  // Verdict link), 0 regional rows; interview- pieces already sit flagged in review-texts. Named shapes only: of 713
+  // reviews.json theatermania /news/ rows 0 use these prefixes, and a bare "no review- prefix" rule is unsafe (art-2025's
+  // real review slug is "white-a-blank-page-..."). allSources: a feature is not a review whoever cited it.
+  { host: /(^|\.)theatermania\.com$/, path: /^\/news\/(?:interview|we-asked-chatgpt)-[^/]*_\d{7,}\/?$/i, reason: 'news-feature', allSources: true },
   // BRO-7197: Stage and Street's /<section>/shows/<slug>/ and /broadway/(off-broadway|theaters|resources)/<slug>/ pages are show/venue guides ("WANTED Broadway Musical: Tickets, Cast
   // & Reviews"), never one critic's review. The SERP census listed Wanted's on its opening night. 0 reviews.json rows
   // carry this host (2026-11-09).
