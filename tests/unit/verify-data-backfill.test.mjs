@@ -83,8 +83,11 @@ test('slow-market-grade fixed-window gap check is a safe form, only in its exact
   for (const c of [
     'node scripts/slow-market-grade.js --opened-from=2025-10-31 --opened-to=2026-10-31',
     'node scripts/slow-market-grade.js --opened-from=2025-10-31 --opened-to=2026-10-31 --check-gaps --json; echo',
-    'node scripts/slow-market-grade.js --show=a --check-gaps',
+    'node scripts/slow-market-grade.js --show=a --check',
+    'node scripts/slow-market-grade.js --show=all --check-gaps',
   ]) assert.equal(isSafeCheckCommand(c), false, c);
+  // BRO-7167: named full show ids are a safe form too (unknown ids exit 2 in the grader).
+  assert.equal(isSafeCheckCommand('node scripts/slow-market-grade.js --show=a --check-gaps'), true);
 });
 
 // BRO-7265: a city-hub slug with --images checks that hub's dual-model image audit.
