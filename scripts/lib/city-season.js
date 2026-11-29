@@ -72,10 +72,13 @@ const monthIn = (text, iso) => {
  * casing used is one the page itself prints in mixed case. Returns that spelling, or null (hold the row).
  */
 function casedSpelling(title, pageText) {
-  const re = new RegExp(String(title).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'), 'gi');
-  for (const m of String(pageText || '').match(re) || []) if (!isShoutedTitle(m, { minWords: 1 }) && /\p{Ll}/u.test(m)) return m.replace(/\s+/g, ' ');
+  const src = String(title).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/['\u2019]/g, "['\u2019]").replace(/\s+/g, '\\s+');
+  const re = new RegExp(`(?<![\\p{L}\\p{N}])${src}(?![\\p{L}\\p{N}])`, 'giu');
+  // Title-case shape only: a lowercase sentence fragment ("the great gatsby soundtrack") is prose, not the title.
+  for (const m of String(pageText || '').match(re) || []) if (/\p{Ll}/u.test(m) && !isShoutedTitle(m, { minWords: 1 }) && m.split(/\s+/).every((w) => !/^\p{Ll}/u.test(w) || SMALL_WORDS.has(w.toLowerCase().replace(/[^a-z]/g, '')))) return m.replace(/\s+/g, ' ');
   return null;
 }
+const SMALL_WORDS = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'in', 'on', 'at', 'to', 'for', 'by', 'with', 'from', 'is', 'as', 'but', 'nor', 'vs']);
 
 /**
  * LLM rows read from a theatre's season page -> season rows. Nothing the page does not say survives:

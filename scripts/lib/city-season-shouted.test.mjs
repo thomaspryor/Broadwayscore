@@ -35,3 +35,19 @@ test('a normally cased title is untouched', () => {
   const out = S.fromPageRows(llm('Hamlet'), { ...base, pageText: 'Hamlet Nov 20 - Dec 27' });
   assert.equal(out[0].title, 'Hamlet');
 });
+
+test('lowercase prose mention is not a title spelling: held (reviewer finding)', () => {
+  const text = 'THE GREAT GATSBY Nov 20 - Dec 27. the great gatsby soundtrack';
+  assert.deepEqual(S.fromPageRows(llm('THE GREAT GATSBY'), { ...base, pageText: text }), []);
+});
+
+test("curly apostrophe on the page still recovers the cased title", () => {
+  const text = "LAMB'S FESTIVAL OF CHRISTMAS Nov 20 - Dec 27. Lamb\u2019s Festival of Christmas tickets";
+  const out = S.fromPageRows(llm("LAMB'S FESTIVAL OF CHRISTMAS"), { ...base, pageText: text });
+  assert.equal(out[0].title, 'Lamb\u2019s Festival of Christmas');
+});
+
+test('a longer-word match is not a spelling', () => {
+  const text = 'ANGELS IN AMERICA Nov 20 - Dec 27. angels in americanas';
+  assert.deepEqual(S.fromPageRows(llm('ANGELS IN AMERICA'), { ...base, pageText: text }), []);
+});
