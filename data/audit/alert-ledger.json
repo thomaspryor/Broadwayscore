@@ -32374,14 +32374,15 @@
       "firstSeen": "2026-10-29T23:10:05.416Z",
       "incidentOpenedAt": "2026-11-29T08:21:13.074Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-29T08:21:13.074Z",
+      "lastSeen": "2026-11-29T13:58:45.124Z",
       "lastNotifiedAt": "2026-11-29T08:21:13.074Z",
       "lastSurfacedAt": "2026-11-29T08:21:13.074Z",
       "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 7,
-      "sweptTracker": "BRO-7020"
+      "sweptTracker": "BRO-7020",
+      "silentRefires": 1
     },
     "land:land/bro-6546-voidfix": {
       "status": "resolved",
@@ -40460,13 +40461,13 @@
       "firstSeen": "2026-11-09T13:43:08.396Z",
       "incidentOpenedAt": "2026-11-27T14:27:19.775Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-29T08:21:13.116Z",
+      "lastSeen": "2026-11-29T13:58:45.176Z",
       "lastNotifiedAt": "2026-11-28T15:45:57.258Z",
       "lastSurfacedAt": "2026-11-28T15:45:57.258Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "opening-night-remediation-exhausted-t1-missing:msblackforpresident-off-broadway-2026": {
       "status": "resolved",
@@ -42460,12 +42461,13 @@
       "firstSeen": "2026-11-11T15:05:44.026Z",
       "incidentOpenedAt": "2026-11-29T08:21:13.136Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-29T08:21:13.136Z",
+      "lastSeen": "2026-11-29T13:58:45.203Z",
       "lastNotifiedAt": "2026-11-29T08:21:13.136Z",
       "lastSurfacedAt": "2026-11-29T08:21:13.136Z",
       "notifyCount": 6,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/bro-7373-cost": {
       "status": "open",
@@ -45769,13 +45771,13 @@
       "firstSeen": "2026-11-18T13:11:44.559Z",
       "incidentOpenedAt": "2026-11-27T16:45:18.814Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-29T08:21:12.069Z",
+      "lastSeen": "2026-11-29T13:58:44.643Z",
       "lastNotifiedAt": "2026-11-28T17:32:44.678Z",
       "lastSurfacedAt": "2026-11-28T17:32:44.678Z",
       "notifyCount": 8,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "opening-night-remediation-exhausted-t1-missing:the-good-thief-off-broadway-2026": {
       "status": "resolved",
@@ -49436,13 +49438,13 @@
       "firstSeen": "2026-11-23T14:53:31.566Z",
       "incidentOpenedAt": "2026-11-23T14:53:31.566Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-29T08:21:13.542Z",
+      "lastSeen": "2026-11-29T13:58:45.468Z",
       "lastNotifiedAt": "2026-11-28T15:45:57.302Z",
       "lastSurfacedAt": "2026-11-28T15:45:57.302Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": "BRO-8344",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "land:land/bro-8150-fn-size-guard": {
       "status": "resolved",
@@ -49788,13 +49790,13 @@
       "firstSeen": "2026-11-23T18:37:33.367Z",
       "incidentOpenedAt": "2026-11-23T18:37:33.367Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-29T08:21:12.122Z",
+      "lastSeen": "2026-11-29T13:58:44.704Z",
       "lastNotifiedAt": "2026-11-28T15:45:56.752Z",
       "lastSurfacedAt": "2026-11-26T14:22:56.858Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": "BRO-8379",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "live-data-test:scripts/tests/research-prompts.test.mjs::build refuses to splice without Form D files unless --no-formd": {
       "status": "open",
@@ -49803,13 +49805,13 @@
       "firstSeen": "2026-11-23T18:37:33.463Z",
       "incidentOpenedAt": "2026-11-23T18:37:33.463Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-29T08:21:12.437Z",
+      "lastSeen": "2026-11-29T13:58:44.975Z",
       "lastNotifiedAt": "2026-11-28T15:45:57.080Z",
       "lastSurfacedAt": "2026-11-26T14:23:04.118Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": "BRO-8380",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "land:land/bro-8163-score-gate": {
       "status": "open",
@@ -51276,18 +51278,17 @@
     },
     "live-data-test:tests/unit/site-search-market-history-live.test.mjs::real data loads and gives the expected answers for the four JS outlets": {
       "status": "open",
-      "disposition": "auto",
+      "disposition": "digest",
       "title": "Live-data test failing: real data loads and gives the expected answers for the four JS outlets (tests/unit/site-search-market-history-live.test.mjs)",
       "firstSeen": "2026-11-25T22:02:00.291Z",
       "incidentOpenedAt": "2026-11-25T22:02:00.291Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-29T08:21:13.160Z",
-      "lastNotifiedAt": "2026-11-28T13:33:44.106Z",
+      "lastSeen": "2026-11-29T13:58:45.229Z",
+      "lastNotifiedAt": "2026-11-29T13:58:45.229Z",
       "lastSurfacedAt": "2026-11-28T13:33:44.106Z",
-      "notifyCount": 4,
+      "notifyCount": 5,
       "cardId": null,
-      "linearIdentifier": "BRO-8437",
-      "silentRefires": 5
+      "linearIdentifier": "BRO-8437"
     },
     "land:land/bro-8116-session-spend": {
       "status": "resolved",
@@ -52248,13 +52249,13 @@
       "firstSeen": "2026-11-28T17:32:44.707Z",
       "incidentOpenedAt": "2026-11-28T17:32:44.707Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-29T08:21:12.095Z",
+      "lastSeen": "2026-11-29T13:58:44.676Z",
       "lastNotifiedAt": "2026-11-28T17:32:44.707Z",
       "lastSurfacedAt": "2026-11-28T17:32:44.707Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land-preexisting:scripts/newsletter/editorial-overrides.generate.test.mjs::West End 2026-11-09 features Pride under i#b49374cb83": {
       "status": "open",
@@ -52499,13 +52500,13 @@
       "firstSeen": "2026-11-29T01:27:33.964Z",
       "incidentOpenedAt": "2026-11-29T01:27:33.964Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-29T08:21:13.096Z",
+      "lastSeen": "2026-11-29T13:58:45.150Z",
       "lastNotifiedAt": "2026-11-29T01:27:33.964Z",
       "lastSurfacedAt": "2026-11-29T01:27:33.964Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "live-data-test:tests/unit/tour-runtime-coverage.test.mjs::every national tour has a runtime, or is a documented gap": {
       "status": "open",
@@ -52514,13 +52515,13 @@
       "firstSeen": "2026-11-29T01:27:34.166Z",
       "incidentOpenedAt": "2026-11-29T01:27:34.166Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-29T08:21:13.522Z",
+      "lastSeen": "2026-11-29T13:58:45.442Z",
       "lastNotifiedAt": "2026-11-29T01:27:34.166Z",
       "lastSurfacedAt": "2026-11-29T01:27:34.166Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "opening-night-review-cards-complete-fly-you-fools-off-west-end-2026": {
       "status": "open",
