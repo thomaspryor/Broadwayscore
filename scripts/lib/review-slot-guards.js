@@ -475,7 +475,7 @@ function embeddedUrlDateMs(url) {
   let p = '';
   try { p = new URL(url).pathname; } catch { return NaN; }
   const toMs = (y, m, d) => Date.parse(`${y}-${m}-${d}T00:00:00Z`);
-  let m = /(?:^|[^0-9])((?:19|20)\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?:[^0-9]|$)/.exec(p);
+  let m = /[-_/]((?:19|20)\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?:[^0-9]|$)/.exec(p);
   if (m) return toMs(m[1], m[2], m[3]);
   m = /\/((?:19|20)\d{2})\/(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])(?:\/|$)/.exec(p);
   return m ? toMs(m[1], m[2], m[3]) : NaN;
@@ -485,13 +485,21 @@ function priorRunSlotSupersededBy(existing, incoming, show) {
   if (existing.wrongProduction === true || existing.wrongShow === true || existing.duplicateOf) return false;
   if (existing._locked === true || existing.urlManualOverride === true || existing.urlVerified === true) return false;
   if (existing.humanReviewScore != null || existing.manualContentTier) return false;
+  if (existing.source === 'manual-entry' || (Array.isArray(existing.protectedFields) && existing.protectedFields.length)) return false;
+  // A transfer or revival declares earlier runs whose reviews COUNT for this show.
+  if (Array.isArray(show.priorRuns) && show.priorRuns.length) return false;
   if (!existing.url || !incoming.url || !/^https?:\/\//i.test(incoming.url)) return false;
   if (_sameUrl(existing.url, incoming.url) || _articleKey(existing.url) === _articleKey(incoming.url)) return false;
   if (_classify(incoming.url).ok !== true || isAggregatorPageUrl(incoming.url) || isAggregatorPageUrl(existing.url)) return false;
   const startMs = Math.min(...[show.previewsStartDate, show.openingDate].map((d) => Date.parse(d)).filter(Number.isFinite));
   const exMs = embeddedUrlDateMs(existing.url);
   if (!Number.isFinite(startMs) || !Number.isFinite(exMs) || exMs >= startMs - 60 * DAY_MS) return false;
-  // The incoming review must itself be this run's: dated in the window by its own url or stated date.
+  // The incoming review must itself be this run's: right show, a named critic (or a url that
+  // names the show), and dated in the window by its own url or stated date.
+  const { otherProductionSignal, URL_SIGNALS } = require('./other-production-signal');
+  if (otherProductionSignal({ url: incoming.url, outletId: incoming.outletId }, show, { only: URL_SIGNALS })) return false;
+  if (require('./review-normalization').reviewSlugNamesDifferentShow(incoming.url, show.title)) return false;
+  if (incoming.criticNamed === false && !_slugHas(_urlPathSlug(incoming.url), _phraseSlug(show.title))) return false;
   const openingMs = Date.parse(show.openingDate);
   const inMs = Number.isFinite(embeddedUrlDateMs(incoming.url)) ? embeddedUrlDateMs(incoming.url)
     : (incoming.publishDate ? require('./date-utils').toDateMs(incoming.publishDate) : NaN);

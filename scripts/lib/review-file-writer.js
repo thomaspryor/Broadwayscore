@@ -1468,7 +1468,9 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
     if (_supShow && _target && _target.data && (_target.path === filepath || !fs.existsSync(filepath))
         && (flaggedSlotSupersededBy(_target.data, _incoming, _supShow) || priorRunSlotSupersededBy(_target.data, _incoming, _supShow))) {
       if (dryRun) return { action: 'would-supersede', filepath: _target.path, supersededUrl: _target.data.url || null };
-      const grave = _retireSupersededSlot(reviewTextsDir, showId, _target, input.url);
+      const grave = _retireSupersededSlot(reviewTextsDir, showId, _target, input.url,
+        flaggedSlotSupersededBy(_target.data, _incoming, _supShow) ? undefined
+          : 'prior-run-slot-superseded: unflagged review of an earlier run (url dated long before previews) held the outlet+critic slot of this run\'s review (BRO-8504)');
       let res;
       try {
         res = createOrMergeReviewFile(showId, input, { ...options, _supersedeRetired: true });
@@ -1787,7 +1789,7 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
  * (the graveyard every corpus sweep skips), stamped with what replaced it.
  * Never deletes: the record stays recoverable.
  */
-function _retireSupersededSlot(reviewTextsDir, showId, target, byUrl) {
+function _retireSupersededSlot(reviewTextsDir, showId, target, byUrl, why) {
   const graveyard = path.join(reviewTextsDir, '_superseded-misattributed');
   fs.mkdirSync(graveyard, { recursive: true });
   let dest = path.join(graveyard, `${showId}--${path.basename(target.path)}`);
@@ -1796,7 +1798,7 @@ function _retireSupersededSlot(reviewTextsDir, showId, target, byUrl) {
     ...target.data,
     supersededAt: new Date().toISOString(),
     supersededBy: byUrl,
-    supersededReason: 'flagged-slot-superseded: flagged record about another show/production held the outlet+critic slot of a review of this production (BRO-4956)',
+    supersededReason: why || 'flagged-slot-superseded: flagged record about another show/production held the outlet+critic slot of a review of this production (BRO-4956)',
   };
   fs.writeFileSync(dest, JSON.stringify(record, null, 2) + '\n');
   fs.unlinkSync(target.path);
