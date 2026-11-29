@@ -182,6 +182,11 @@ const recentAnnouncedIds = new Set(_priorIssues.filter(i => i.weekStart >= _anno
 // though subscribers already saw them. featuredShowIds was always saved; this
 // wires it back up on the read side, windowed so multiple prior rows all count.
 const lastFeaturedIds = new Set(_priorIssues.filter(i => i.weekStart >= _featuredCutoff).flatMap(i => i.featuredShowIds || []));
+// Grace-window catch-ups ask a narrower question: was this show's OPENING
+// already covered? A link in an issue whose week ended before the show opened
+// (Coming Up, casting) does not count. See grace-window.mjs (BRO-8520).
+const { makeOpeningCoveredCheck } = await import('./grace-window.mjs');
+const openingAlreadyCovered = makeOpeningCoveredCheck(_priorIssues, _featuredCutoff);
 // Award Score Movers dedup: _priorIssues is sorted most-recent-first, so [0] is
 // last issue's own row. If the snapshot cron misses a Saturday, the "two most
 // recent snapshots" latestMovers() picks are UNCHANGED from last issue — same
@@ -851,7 +856,7 @@ function offBroadwayOpenings() {
       // happened to The Real Ivanov (owner-reported 2026-08-30): a "featured"
       // entry from 2026-08-10, three weeks before its actual 2026-08-25 press
       // night, suppressed it from ever getting an "Opened Off-Broadway" card.
-      && notFeatured(s.id) && (inWeek(s.openingDate) || !lastFeaturedIds.has(s.id))
+      && notFeatured(s.id) && (inWeek(s.openingDate) || !openingAlreadyCovered(s))
       && !excludedShowIds.has(s.id))
     .map(s => ({ s, agg: aggregateScore(s.id) }))
     .filter(x => x.agg && x.agg.count >= minReviews('off-broadway') && hasFreshRunCoverage(x.s))
@@ -2369,7 +2374,7 @@ const LONDON_GRACE_DAYS = 14;
 function inLondonOpeningWindow(s) {
   if (inWeek(s.openingDate)) return true;
   if (!s.openingDate) return false;
-  return s.openingDate >= _daysBefore(LONDON_GRACE_DAYS) && s.openingDate < weekStartStr && !lastFeaturedIds.has(s.id);
+  return s.openingDate >= _daysBefore(LONDON_GRACE_DAYS) && s.openingDate < weekStartStr && !openingAlreadyCovered(s);
 }
 
 function weOpeningStories() {
@@ -2495,7 +2500,7 @@ function londonSection() {
 function inBroadwayOpeningWindowForWE(s) {
   if (inWeek(s.openingDate)) return true;
   if (!s.openingDate) return false;
-  return s.openingDate >= _daysBefore(14) && s.openingDate < weekStartStr && !lastFeaturedIds.has(s.id);
+  return s.openingDate >= _daysBefore(14) && s.openingDate < weekStartStr && !openingAlreadyCovered(s);
 }
 
 // SECTION: Broadway Openings for the West End edition — mirrors London
