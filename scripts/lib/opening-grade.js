@@ -371,7 +371,9 @@ function gradeOpening({ show, files = [], publishedReviews = null, commits = [],
   // missed a review (file added) or its text (file modified): same first-pass-miss feed.
   for (const c of recoveryCommits) {
     const at = toMs(c.at);
-    if (!inWin(at)) continue;
+    // BRO-8479: a driver checkpoint before embargo + grace is not a first-pass miss (Ebony Scrooge's text landed
+    // 3.5h BEFORE its press night and still counted); same grace the sweep-find loop below uses.
+    if (!inWin(at) || at < embargoMs + SWEEP_GRACE_H * HOUR) continue;
     const mine = (c.files || []).filter((f) => f.startsWith(`${show.id}/`));
     for (const o of new Set(mine.map((f) => outletIdFromFile(f, show.id)).filter(Boolean))) {
       const change = fileChangeOf(c, mine.filter((f) => outletIdFromFile(f, show.id) === o));

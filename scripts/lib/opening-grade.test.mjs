@@ -236,6 +236,14 @@ test('BRO-7145 review: driver commits stay first-pass-miss evidence (text-gap / 
   assert.deepEqual(og.firstPassMisses([{ ...run(mk(true)), category: show.category }]).map((r) => [r.outletId, r.cause]), [['guardian', 'discovery-gap']]);
 });
 
+test('BRO-8479: a driver checkpoint before embargo + grace is not a first-pass miss; one days later still is', () => {
+  const mk = (atMs) => ({ sha: 'eeee222244', at: iso(atMs), author: 'Tom Pryor', email: 'owner@example.com', subject: 'feat: gap-recovery driver checkpoint 5 - 5 accepted (BRO-7171 Stage 2)', files: [`${show.id}/guardian--x.json`], added: [] });
+  const misses = (c) => og.firstPassMisses([{ ...og.gradeOpening({ show, files, commits: [c], gapResult, missingCited: 0, nowMs: closed }), category: show.category }]);
+  assert.equal(misses(mk(embargo - 3.5 * 3600000)).length, 0);
+  assert.equal(misses(mk(embargo + 2 * 3600000)).length, 0);
+  assert.deepEqual(misses(mk(embargo + 30 * 3600000)).map((r) => [r.outletId, r.cause]), [['guardian', 'text-gap']]);
+});
+
 test('BRO-7145: a hand ingest that only re-adds an outlet already live (false alarm) is not hands; real finds still are', () => {
   // Desire Under the Elms 2026-11-19: Guardian live from the listing poller (text fetched) the day
   // before; a probe-driven ingest-urls dispatch added a stub that was later deleted.
