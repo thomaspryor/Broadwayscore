@@ -76,3 +76,11 @@ test('lenient offsets and hours still convert (+00, single-digit hour); garbage 
   assert.equal(publishedStampToLocalDate('2026-05-27T2:00:00Z', 'https://x.com/a'), '2026-05-26');
   assert.equal(publishedStampToLocalDate('2026-05-27T21:00:00-04', 'https://x.com/a'), '2026-05-27');
 });
+
+test('BRO-7565: Stage and Cinema (Los Angeles) posts convert to Pacific, not Eastern', () => {
+  const u = 'https://stageandcinema.com/2026/11/17/radio-galaxy-the-wallis-review/';
+  assert.equal(tzForUrl(u), 'America/Los_Angeles');
+  // 9:30pm PT Nov 17 = 05:30Z Nov 18: Eastern would give Nov 18 (one day late).
+  assert.equal(publishedStampToLocalDate('2026-11-18T05:30:00Z', u), '2026-11-17');
+  assert.equal(tzForUrl('https://www.nystagereview.com/x'), 'America/New_York');
+});

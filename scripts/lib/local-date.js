@@ -60,8 +60,13 @@ function tzForShow(show) {
   return CITY_SUFFIX_TZ[suffix[1]] || NY; // the remaining US states and DC on file are all Eastern
 }
 
+// BRO-7565: US publishers whose posts are stamped in a non-Eastern zone (a late-evening Pacific post is the next
+// UTC and Eastern day, so converting to New York stored it one day late). Hostname equal or subdomain.
+const US_HOST_TZ = { 'stageandcinema.com': 'America/Los_Angeles' };
+
 function tzForUrl(url) {
   const host = hostOf(url);
+  for (const h of Object.keys(US_HOST_TZ)) if (host === h || host.endsWith('.' + h)) return US_HOST_TZ[h];
   if (host && (UK_TLD_RE.test(host) || UK_HOSTNAMES.some((h) => !h.includes('/') && (host === h || host.endsWith('.' + h))))) return LONDON;
   if (/broadwayworld\.com\/westend/i.test(String(url || ''))) return LONDON;
   return NY;
