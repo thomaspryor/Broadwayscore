@@ -425,11 +425,27 @@ const PREVIEW_START_MAX_LEAD_DAYS = 60;
  * @param {boolean} [opts.humanReviewedEarlyPublish] - Manual clear flag from source file
  * @param {number} [opts.graceDays] - Override default 2-day grace (non-preview outlets)
  * @param {number} [opts.gracePreviewHeavyOutlet] - Override 0-day grace for preview-heavy outlets
+ * @param {string} [opts.url] - The page url. A regional page whose url says review gets the
+ *   14-day grace (BRO-8471); without it regional keeps the 2-day default.
  * @param {string} [opts.previewsStartDate] - Show's first preview (YYYY-MM-DD). Reviews dated on/after it
  *   are not anticipatory for non-preview-heavy outlets (BRO-8324). Ignored when more than
  *   PREVIEW_START_MAX_LEAD_DAYS before openingDate.
  * @returns {{ rejected: boolean, reason?: string, daysBeforeOpening?: number, outletCategory?: 'preview-heavy'|'default' }}
  */
+/**
+ * BRO-8471: does the url path say this page is a review? "review", "reviews", "critic",
+ * "critique" count; "preview" does not (a preview piece is what the gate exists to catch).
+ * @param {string|null|undefined} url
+ * @returns {boolean}
+ */
+function isReviewSlugUrl(url) {
+  if (typeof url !== 'string' || !url) return false;
+  let p = url;
+  try { const u = new URL(url); p = u.pathname + u.search; } catch { /* not absolute: test raw */ }
+  try { p = decodeURIComponent(p); } catch { /* malformed escape: test raw */ }
+  return /(?<!p)review|(?<![a-z])(critic|critique)(?![a-z])/i.test(p);
+}
+
 function isAnticipatoryPreviewPost(publishDate, openingDate, outletId, opts = {}) {
   if (opts.humanReviewedEarlyPublish === true) {
     return { rejected: false };
@@ -445,13 +461,16 @@ function isAnticipatoryPreviewPost(publishDate, openingDate, outletId, opts = {}
   }
 
   const isPreviewHeavy = !!(outletId && PREVIEW_HEAVY_OUTLETS.has(String(outletId).toLowerCase()));
-  // BRO-8471: regional shares the 14-day grace. Regional houses run no press-embargo
-  // cadence, and most regional opening dates are review-seeded (first-review-date,
-  // tic-first-review, guardian-review, bww-first-review), so they sit after the real
-  // first night: the 2-day default flagged ~40 real US regional reviews published 3-14
-  // days "early" (Bat Boy at Umbrella Stage: run from 2026-09-25, stored opening 10-13).
+  // BRO-8471: a regional page whose url says it is a review shares the 14-day grace.
+  // Regional houses run no press-embargo cadence, and most regional opening dates are
+  // review-seeded (first-review-date, tic-first-review, guardian-review, bww-first-review),
+  // so they sit after the real first night: the 2-day default flagged real reviews
+  // published 3-14 days "early" (Bat Boy at Umbrella Stage: run from 2026-09-25, stored
+  // opening 10-13). The url condition keeps the gate on what it still catches there:
+  // "X presents", "/events/", "preview" and season-announcement pages (9 of the 30 flags
+  // a category-wide 14 days would have cleared, 2026-11-29 sweep).
   const isOffBroadway = opts.category === 'off-broadway' || opts.category === 'off-west-end'
-    || opts.category === 'regional';
+    || (opts.category === 'regional' && isReviewSlugUrl(opts.url));
   // Selection precedence (most specific wins):
   //   1. Explicit opts.graceDays override (used by tests + callers that know)
   //   2. Preview-heavy outlet → 0-day grace (always tight, regardless of category)
@@ -499,6 +518,7 @@ function isAnticipatoryPreviewPost(publishDate, openingDate, outletId, opts = {}
 
 module.exports = {
   OFF_BROADWAY_GRACE_DAYS_BEFORE_OPENING,
+  isReviewSlugUrl,
   isNotBroadway,
   isUrlYearOutsideWindow,
   curtainupSuffixYear,

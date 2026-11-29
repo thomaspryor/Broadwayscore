@@ -2044,6 +2044,7 @@ const crossShowFingerprints = new Map();
             {
               category: showRecord && showRecord.category,
               previewsStartDate: showRecord && showRecord.previewsStartDate, // BRO-8324
+              url: d.url, // BRO-8471: regional review-slug grace
               // BRO-2828: humanReviewedEarlyPublish is the documented operator
               // opt-out for the anticipatory gate, but this recheck used to
               // drop it, so the opt-out could not clear a flag from here. The

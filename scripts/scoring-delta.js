@@ -697,8 +697,14 @@ function loadBaselineGuards() {
   if (fs.existsSync(nrPath)) delete require.cache[require.resolve(nrPath)];
   const cmcPath = path.join(baselineLibDir, 'cross-market-contamination.js'); // BRO-8231
   if (fs.existsSync(cmcPath)) delete require.cache[require.resolve(cmcPath)];
+  // BRO-8471: the anticipatory recheck must use EACH side's gate. It used the
+  // top-level working-tree require for both sides, so a content-filters.js grace
+  // change always reported 0 newly included.
+  const cfPath = path.join(baselineLibDir, 'content-filters.js');
+  if (fs.existsSync(cfPath)) delete require.cache[require.resolve(cfPath)];
   return {
     ...guards,
+    __contentFilters: fs.existsSync(cfPath) ? require(cfPath) : {},
     __classALib: fs.existsSync(cmcPath) ? require(cmcPath) : {},
     __contentVerifier: fs.existsSync(cvPath) ? require(cvPath) : {},
     __nonReviewUrlPatterns: fs.existsSync(nrPath) ? require(nrPath) : {},
@@ -724,8 +730,11 @@ function loadWorkingTreeGuards() {
   delete require.cache[require.resolve(prsPath)];
   const cmcWtPath = path.resolve(REPO_ROOT, 'scripts/lib/cross-market-contamination.js'); // BRO-8231
   delete require.cache[require.resolve(cmcWtPath)];
+  const cfWtPath = path.resolve(REPO_ROOT, 'scripts/lib/content-filters.js'); // BRO-8471
+  delete require.cache[require.resolve(cfWtPath)];
   return {
     ...guards,
+    __contentFilters: require(cfWtPath),
     __classALib: require(cmcWtPath),
     __contentVerifier: require(path.resolve(REPO_ROOT, 'scripts/lib/content-verifier.js')),
     __nonReviewUrlPatterns: require(path.resolve(REPO_ROOT, 'scripts/lib/non-review-url-patterns.js')),
@@ -1079,13 +1088,17 @@ function decideInclusion(review, show, guards, filePath) {
         && typeof autoClear.shouldAutoClearAnticipatoryGrace === 'function') {
       const reviewDate = resolveReviewDate(review);
       if (reviewDate) {
-        const stillRejected = isAnticipatoryPreviewPost(
+        // BRO-8471: this side's gate, not always the working tree's.
+        const sideFilters = (guards.__contentFilters && guards.__contentFilters.isAnticipatoryPreviewPost)
+          ? guards.__contentFilters : { isAnticipatoryPreviewPost };
+        const stillRejected = sideFilters.isAnticipatoryPreviewPost(
           reviewDate.toISOString().slice(0, 10),
           new Date(show.openingDate).toISOString().slice(0, 10),
           review.outletId,
           {
             category: show?.category,
             previewsStartDate: show?.previewsStartDate,
+            url: review.url, // BRO-8471
             humanReviewedEarlyPublish: review.humanReviewedEarlyPublish === true,
           }
         ).rejected;
@@ -1971,6 +1984,11 @@ function main() {
         // scripts/lib/review-guards.explain.test.mjs asserts this line exists.
         && (baseline.explainExclusion?.toString() || '') === (working.explainExclusion?.toString() || '')
         && (baseline.isPrematureReviewForUnopenedShow?.toString() || '') === (working.isPrematureReviewForUnopenedShow?.toString() || '')
+        // BRO-8471: the anticipatory gate the stale-flag replay re-runs, with its helper and
+        // grace constants (a constant edit leaves the function source unchanged).
+        && (baseline.__contentFilters?.isAnticipatoryPreviewPost?.toString() || '') === (working.__contentFilters?.isAnticipatoryPreviewPost?.toString() || '')
+        && (baseline.__contentFilters?.isReviewSlugUrl?.toString() || '') === (working.__contentFilters?.isReviewSlugUrl?.toString() || '')
+        && String(baseline.__contentFilters?.OFF_BROADWAY_GRACE_DAYS_BEFORE_OPENING) === String(working.__contentFilters?.OFF_BROADWAY_GRACE_DAYS_BEFORE_OPENING)
         // Helpers explainExclusion / decideInclusion delegate to (BRO-3584, BRO-3179):
         // an edit inside one leaves the caller's source unchanged.
         && (baseline.invalidTierClearedByHuman?.toString() || '') === (working.invalidTierClearedByHuman?.toString() || '')

@@ -5011,6 +5011,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
             humanReviewedEarlyPublish: data.humanReviewedEarlyPublish === true,
             category: showCategory,
             previewsStartDate: showPreviewsStart,
+            url: data.url || review.url, // BRO-8471
           }
         );
     // BRO-2770: the body's own byline disagrees with publishDate and is NOT
@@ -5020,7 +5021,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
     const bodyMismatch = anticip.rejected ? detectBodyDateMismatch(data) : null;
     const bodyDateClears = bodyMismatch && !isAnticipatoryPreviewPost(
       bodyMismatch.bodyDate, showOpeningDate, data.outletId || review.outletId,
-      { humanReviewedEarlyPublish: data.humanReviewedEarlyPublish === true, category: showCategory, previewsStartDate: showPreviewsStart }
+      { humanReviewedEarlyPublish: data.humanReviewedEarlyPublish === true, category: showCategory, previewsStartDate: showPreviewsStart, url: data.url || review.url }
     ).rejected;
     if (bodyDateClears) {
       console.log(`  ⚠ STALE publishDate ${bodyMismatch.publishDate}: body byline says ${bodyMismatch.bodyDate} — not flagging anticipatory; held for date/url repair`);
