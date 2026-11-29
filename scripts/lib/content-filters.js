@@ -437,16 +437,19 @@ const PREVIEW_START_MAX_LEAD_DAYS = 60;
  */
 /**
  * BRO-8471: does the url path say this page is a review? "review", "reviews", "critic",
- * "critique" count; "preview" does not (a preview piece is what the gate exists to catch).
+ * "critique" count. The query string is ignored (?q=review proves nothing), and a path
+ * that also says "preview" or sits under /events/ or /tickets/ is not a review page
+ * (/theatre-reviews/previews/x is a preview piece, which is what the gate exists to catch).
  * @param {string|null|undefined} url
  * @returns {boolean}
  */
 function isReviewSlugUrl(url) {
   if (typeof url !== 'string' || !url) return false;
   let p = url;
-  try { const u = new URL(url); p = u.pathname + u.search; } catch { /* not absolute: test raw */ }
+  try { p = new URL(url).pathname; } catch { p = url.split(/[?#]/)[0]; }
   try { p = decodeURIComponent(p); } catch { /* malformed escape: test raw */ }
-  return /(?<!p)review|(?<![a-z])(critic|critique)(?![a-z])/i.test(p);
+  if (/preview|\/(events?|tickets?|calendar|whats-on)\//i.test(p)) return false;
+  return /review|(?<![a-z])(critic|critique)(?![a-z])/i.test(p);
 }
 
 // Words that name no particular house: a match on one of them proves nothing.
@@ -456,28 +459,50 @@ const VENUE_STOPWORDS = new Set(['theatre', 'theater', 'theatres', 'theaters', '
   'mainstage', 'space', 'black', 'box', 'room', 'auditorium', 'opera', 'music', 'university', 'college',
   'school', 'community']);
 
-/**
- * BRO-8471: the distinctive words of a venue string ("Umbrella Arts, Concord, MA" ->
- * Umbrella, Concord): 4+ letters, not a stopword, not a 2-letter state code.
- * @param {string|{name?:string}|null|undefined} venue
- * @returns {string[]}
- */
-function venueTokens(venue) {
-  const v = typeof venue === 'string' ? venue : (venue && typeof venue.name === 'string' ? venue.name : '');
-  return [...new Set(v.split(/[,()/\u2013-]/).flatMap((seg) => seg.trim().split(/\s+/))
-    .map((w) => w.replace(/[^A-Za-z']/g, ''))
-    .filter((w) => w.length >= 4 && !VENUE_STOPWORDS.has(w.toLowerCase())))];
+const foldAccents = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+function wordsOf(segment) {
+  return segment.trim().split(/[\s-]+/)
+    .map((w) => foldAccents(w).replace(/[^A-Za-z']/g, ''))
+    .filter((w) => w.length >= 4 && !VENUE_STOPWORDS.has(w.toLowerCase()));
 }
 
 /**
- * BRO-8471: does the review text name one of the venue's distinctive words?
+ * BRO-8471: the distinctive words of a venue string ("Umbrella Arts, Concord, MA" ->
+ * Umbrella, Concord): 4+ letters, not a stopword, not a 2-letter state code, accents folded.
+ * With { nameOnly: true } only the house name (the part before the first comma) counts:
+ * the town alone does not identify a production (another house in the same town
+ * mentions it too).
+ * @param {string|{name?:string}|null|undefined} venue
+ * @param {{nameOnly?: boolean}} [o]
+ * @returns {string[]}
+ */
+function venueTokens(venue, o = {}) {
+  const v = typeof venue === 'string' ? venue : (venue && typeof venue.name === 'string' ? venue.name : '');
+  const segs = v.split(/[,()/\u2013\u2014]|\s-\s/);
+  return [...new Set((o.nameOnly ? segs.slice(0, 1) : segs).flatMap(wordsOf))];
+}
+
+/**
+ * BRO-8471: does the review text name the venue's house (a distinctive word of the name
+ * before the first comma, or the whole name when it has none)? A one-word generic name
+ * never matches: fail closed.
  * @param {string|null|undefined} text
  * @param {string|{name?:string}|null|undefined} venue
  * @returns {boolean}
  */
 function textNamesVenue(text, venue) {
   if (typeof text !== 'string' || !text) return false;
-  return venueTokens(venue).some((w) => new RegExp(`\\b${w}\\b`, 'i').test(text));
+  const t = foldAccents(text);
+  const toks = venueTokens(venue, { nameOnly: true });
+  if (toks.length) return toks.some((w) => new RegExp(`\\b${w}\\b`, 'i').test(t));
+  // A short house name ("Theater Wit", "The Den Theatre") has no 4-letter distinctive
+  // word, so the whole name must appear ("Den Theatre", leading "The" optional).
+  const v = typeof venue === 'string' ? venue : (venue && typeof venue.name === 'string' ? venue.name : '');
+  const words = foldAccents(v.split(/[,()/\u2013\u2014]|\s-\s/)[0]).replace(/^\s*the\s+/i, '')
+    .split(/\s+/).map((w) => w.replace(/[^A-Za-z']/g, '')).filter(Boolean);
+  if (words.length < 2) return false;
+  return new RegExp(`\\b${words.join('\\s+')}\\b`, 'i').test(t);
 }
 
 function isAnticipatoryPreviewPost(publishDate, openingDate, outletId, opts = {}) {
@@ -503,7 +528,7 @@ function isAnticipatoryPreviewPost(publishDate, openingDate, outletId, opts = {}
   // opening 10-13). The url condition keeps the gate on what it still catches there:
   // "X presents", "/events/", "preview" and season-announcement pages (9 of the 30 flags
   // a category-wide 14 days would have cleared, 2026-11-29 sweep). The text must also
-  // name the show's venue or town: an early review of ANOTHER production of the title
+  // name the show's house (not just the town): an early review of ANOTHER production of the title
   // (nuvo's Actors Theatre of Indiana Little Shop, filed under the Biograph row) stays out.
   const isOffBroadway = opts.category === 'off-broadway' || opts.category === 'off-west-end'
     || (opts.category === 'regional' && isReviewSlugUrl(opts.url) && textNamesVenue(opts.text, opts.venue));
@@ -557,6 +582,7 @@ module.exports = {
   isReviewSlugUrl,
   venueTokens,
   textNamesVenue,
+  VENUE_STOPWORDS,
   isNotBroadway,
   isUrlYearOutsideWindow,
   curtainupSuffixYear,

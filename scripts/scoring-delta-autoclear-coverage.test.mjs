@@ -319,5 +319,8 @@ test('scoring-delta replays the anticipatory gate per side and fingerprints it',
   const loaders = src.match(/__contentFilters:/g) || [];
   assert.ok(loaders.length >= 2, 'both guard loaders must expose __contentFilters');
   assert.match(src, /sideFilters\.isAnticipatoryPreviewPost\(/, 'the replay must call the side gate');
-  assert.match(src, /baseline\.__contentFilters\?\.isAnticipatoryPreviewPost\?\.toString\(\)/, 'guardsIdentical must compare the gate');
+  assert.ok((src.match(/__contentFiltersSrc:/g) || []).length >= 2, 'both guard loaders must expose the content-filters source');
+  // The whole source, not the gate alone: the gate calls unexported helpers (venue tokens,
+  // stopwords), so comparing only its toString() missed edits to them (BRO-8471 review).
+  assert.match(src, /baseline\.__contentFiltersSrc \|\| ''\) === \(working\.__contentFiltersSrc/, 'guardsIdentical must compare the content-filters source');
 });
