@@ -1077,21 +1077,35 @@ function cardsInLocks(subjects, { nowMs = Date.now(), staleMs = Infinity } = {})
 const SWF_CARRY_MARKER = '<!-- codex-runner-swf-carry -->';
 const SWF_CARRY_MAX_MS = 3 * 24 * 3600_000;
 const SWF_PATCH_MAX_CHARS = 60_000;
-function swfCarryBody({ attempt, patch, summary }) {
+function swfCarryBody({ attempt, patch, summary, unjudgedBefore = null }) {
   const zlib = require('zlib');
   const blob = patch ? zlib.gzipSync(Buffer.from(String(patch))).toString('base64') : '';
   const carried = blob && blob.length <= SWF_PATCH_MAX_CHARS;
+  // BRO-8497: an out-of-time hand-back carries the same way, but nobody has judged the change yet.
+  const head = unjudgedBefore
+    ? ['## Codex runner: out of time, unjudged change carried to the next run', '',
+      `The run reached its hard stop before ${unjudgedBefore} could run, so the change was not judged and nothing was landed. ${carried ? 'The next Codex run re-applies the change below and finishes it (land checks, review) first.' : 'The change was too large to carry, so the next Codex run redoes it.'}`]
+    : ['## Codex runner: SHIP-WITH-FIXES, fix round carried to the next run', '',
+      `The independent check found the approach right but asked for fixes, and this run had no time left for the fix round. ${carried ? 'The next Codex run re-applies the change below and runs that fix round first.' : 'The change was too large to carry, so the next Codex run redoes it with these findings.'} Nothing was landed.`];
   return [
     SWF_CARRY_MARKER,
-    '## Codex runner: SHIP-WITH-FIXES, fix round carried to the next run',
+    ...head,
     '',
-    `The independent check found the approach right but asked for fixes, and this run had no time left for the fix round. ${carried ? 'The next Codex run re-applies the change below and runs that fix round first.' : 'The change was too large to carry, so the next Codex run redoes it with these findings.'} Nothing was landed.`,
-    '',
+    ...(unjudgedBefore ? ['kind: unjudged', ''] : []),
     `attempt: ${Number(attempt) || 1}`,
     '',
     summary || '',
     ...(carried ? ['', 'Carried change (gzip, base64):', '```', blob.match(/.{1,100}/g).join('\n'), '```'] : []),
   ].join('\n');
+}
+/**
+ * The Todo hand-back comment when the hard stop leaves no room for the checks or the review
+ * (BRO-8497). With a committed change it is a carry note the next claim applies first; with none
+ * it is the plain note.
+ */
+function outOfTimeBody({ attempt, patch, outOfTime, hardStopMinutes, report = '' }) {
+  if (patch) return swfCarryBody({ attempt, patch, summary: `### Codex report\n${String(report).slice(-1500)}`, unjudgedBefore: outOfTime });
+  return `## Codex runner: out of time before ${outOfTime}\n\nThe run reached its ${hardStopMinutes}-min hard stop before ${outOfTime} could run, so Codex's change was not judged and nothing was landed. The card is free for any worker, Codex included.`;
 }
 /**
  * The carry to resume: the newest comment is a carry note under 3 days old.
@@ -1106,12 +1120,13 @@ function parseSwfCarry(comments, nowMs) {
   if (!c || !String(c.body || '').startsWith(SWF_CARRY_MARKER) || nowMs - Date.parse(c.createdAt) > SWF_CARRY_MAX_MS) return null;
   const body = String(c.body);
   const attempt = Number((body.match(/^attempt: (\d+)$/m) || [])[1]) || 1;
+  const unjudged = /^kind: unjudged$/m.test(body);
   const m = body.match(/Carried change \(gzip, base64\):\n```\n([A-Za-z0-9+/=\n]+?)\n```/);
   let patch = null;
   if (m) { try { patch = require('zlib').gunzipSync(Buffer.from(m[1].replace(/\n/g, ''), 'base64')).toString('utf8'); } catch { patch = null; } }
   const after = body.split(/^attempt: \d+$/m)[1] || '';
   const findings = after.split('\nCarried change (gzip, base64):')[0].trim();
-  return { attempt, patch, findings };
+  return { attempt, patch, findings, unjudged };
 }
 
 /**
@@ -2005,6 +2020,7 @@ module.exports = {
   cardsInLocks,
   SWF_CARRY_MARKER,
   swfCarryBody,
+  outOfTimeBody,
   parseSwfCarry,
   parseCodexRetry,
   retryBody,

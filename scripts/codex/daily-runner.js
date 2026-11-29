@@ -1128,8 +1128,9 @@ async function workCard(pick, stats, inFlight) {
     let carryOver = false;
     if (carry) {
       // Re-apply the carried change and go straight to its fix round (it is that round).
-      swfRoundUsed = true;
-      attempt = carry.attempt + 1;
+      // An unjudged carry (out of time, BRO-8497) is no fix round: same attempt, the one SWF round stays unspent.
+      swfRoundUsed = !carry.unjudged;
+      attempt = carry.unjudged ? carry.attempt : carry.attempt + 1;
       const applied = carry.patch ? sh('git', ['apply', '--index', '--whitespace=nowarn', '-'], { cwd: WT, input: carry.patch }) : { code: 1, out: 'no change carried' };
       const committed = applied.code === 0 && !commitAttempt(card, carry.attempt).blocked;
       if (!committed) { git(['reset', '-q', '--hard', cardBase]); git(['clean', '-qfd', '-e', 'node_modules']); provideData(WT); }
@@ -1137,7 +1138,9 @@ async function workCard(pick, stats, inFlight) {
       const where = committed ? 'An earlier run\'s attempt at this card is committed on this branch.'
         : carry.patch ? 'An earlier run\'s attempt at this card no longer applies to main, so redo it on this branch.'
           : 'An earlier run\'s attempt at this card was too large to carry over, so redo it on this branch.';
-      extra = `${onMain}\n\n${where} The independent reviewer judged it SHIP-WITH-FIXES (the approach is right, specific fixes are needed). Fix every blocking issue below (or, if a finding is wrong, show the evidence in your report):\n${fence(carry.findings || 'See the newest card comment ("fix round carried to the next run").')}`;
+      if (carry.unjudged) {
+        extra = `${onMain}\n\n${where} The earlier run ran out of time before the checks and the independent review, so it was never judged. ${committed ? 'Verify the change against the card, finish anything missing, and' : 'Do the card, then'} report as before.`;
+      } else extra = `${onMain}\n\n${where} The independent reviewer judged it SHIP-WITH-FIXES (the approach is right, specific fixes are needed). Fix every blocking issue below (or, if a finding is wrong, show the evidence in your report):\n${fence(carry.findings || 'See the newest card comment ("fix round carried to the next run").')}`;
     }
     // Set when the hard stop leaves no room for the land checks or the review: the work is
     // unjudged, so the card goes back without the bounce marker and outside the REJECT streak.
@@ -1271,7 +1274,11 @@ async function workCard(pick, stats, inFlight) {
     if (outOfTime) {
       log(`${id}: no time left before the hard stop for ${outOfTime}; handed back unjudged`);
       stats.outOfTime.push(id);
-      handedBack = (await moveCard(id, 'Todo', `## Codex runner: out of time before ${outOfTime}\n\nThe run reached its ${OPTS.hardStopMinutes}-min hard stop before ${outOfTime} could run, so Codex's change was not judged and nothing was landed. The card is free for any worker, Codex included.`)).code === 0;
+      // BRO-8497: keep Codex's committed change on the card so the next attempt resumes it, not redoes it.
+      const patch = lastHasDiff ? R.carryPatch(WT, cardBase) : '';
+      const body = R.outOfTimeBody({ attempt, patch, outOfTime, hardStopMinutes: OPTS.hardStopMinutes, report: fence(tail(report, 1500)) });
+      if (patch) stats.carried.push(id);
+      handedBack = (await moveCard(id, 'Todo', body)).code === 0;
       disposed = true;
       return 'done';
     }
