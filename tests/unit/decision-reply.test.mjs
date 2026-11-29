@@ -558,7 +558,7 @@ test('BRO-7876: the old whole-message yes grammar is unchanged; strict hard-appr
   assert.deepEqual(reply.parseReply('yes, option A looks right', card), { kind: 'unclear', why: 'gray', gray: true });
 });
 
-test('BRO-7876: gray replies approve only through the judge, with the decision prompt; failures ask again', async () => {
+test('BRO-7876: gray replies approve only through the judge, with the decision prompt; failures ask again', async (t) => {
   const card = parseDecisionDescription(B6111);
   assert.deepEqual(reply.parseReply('sounds good', card), { kind: 'unclear', why: 'gray', gray: true }, 'sync callers fail closed');
   const spy = judgeSpy('approve');
@@ -571,10 +571,9 @@ test('BRO-7876: gray replies approve only through the judge, with the decision p
   assert.deepEqual(await judged(approvalIssue([approvalRequest(), c('sounds good', '10:05')]), judgeSpy('ask').fn), { action: 'skip', why: 'unclear-approval-reply' });
   assert.equal((await judged(approvalIssue([approvalRequest(), c('sounds good', '10:05')]), judgeSpy('approve').fn)).action, 'approve');
   // The real judge under node --test refuses the network and answers ask.
-  const { mkdtempSync } = require('node:fs');
-  const { tmpdir } = require('node:os');
+  const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
   const prevLogDir = process.env.CLAUDE_LOG_DIR;
-  process.env.CLAUDE_LOG_DIR = mkdtempSync(`${tmpdir()}/bro-7876-`);
+  process.env.CLAUDE_LOG_DIR = makeTmpDir(t, 'bro-7876-');
   try {
     assert.equal((await judged(issue(B6110_OPEN, [c('sounds good', '10:05')]), undefined, { cache: new Map() })).action, 'clarify');
   } finally {
