@@ -291,6 +291,8 @@ function hubTicketsUrlMatchesTitle(url, title) {
   const { isBlockedOfficialUrl } = require('./lib/official-url-discovery');
   if (isBlockedOfficialUrl(u.toString())) return false;
   if (/(^|\.)(theatrein[a-z]+\.com|broadwayworld\.com)$/i.test(u.hostname)) return false;
+  // Ticketing platforms and site builders host many productions: a title in the path proves nothing about the venue.
+  if (/(^|\.)(etix|ovationtix|showclix|audienceview|ticketleap|tix|purplepass|universe|eventbrite|ticketweb|seetickets|axs|vivenu|tickettailor|brownpapertickets|arts-people|patron-manager|wixsite|squarespace|weebly|godaddysites|blogspot|wordpress|facebook|instagram|linktr)\.(com|ee|org|net|co\.uk|io)$/i.test(u.hostname)) return false;
   const tld = u.hostname.toLowerCase().split('.').pop();
   if (!['com', 'org', 'net', 'theatre', 'theater', 'art', 'arts', 'uk', 'us', 'ca', 'nyc'].includes(tld)) return false;
   let t = slugTokens(title);
@@ -327,13 +329,16 @@ async function probeSameSiteUrl(url, timeout = 15000, fetchStatusFn = fetchStatu
   const start = url.trim().replace(/^http:/i, 'https:');
   const label = siteLabel(start);
   if (!label) return null;
+  let startTld;
+  try { startTld = new URL(start).hostname.split('.').pop(); } catch { return null; }
   let current = start;
   for (let hop = 0; hop < 4; hop++) {
     if (siteLabel(current) !== label) return null;
+    if (new URL(current).hostname.split('.').pop() !== startTld) return null;
     const { status, location } = await fetchStatusFn(current, timeout);
     if ((status >= 200 && status < 300) || status === 403) return start;
     if (status >= 300 && status < 400 && location) {
-      current = new URL(location, current).toString().replace(/^http:/i, 'https:');
+      try { current = new URL(location, current).toString().replace(/^http:/i, 'https:'); } catch { return null; }
       continue;
     }
     return null;

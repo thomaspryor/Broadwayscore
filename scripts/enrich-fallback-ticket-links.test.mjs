@@ -262,3 +262,14 @@ test('discoverOfficialPage: a rental-house show takes the listing Buy Tickets li
   const home = html.replace(/lasttoleavetheater\.com\/assassins\//g, 'lasttoleavetheater.com/');
   assert.equal(await discoverOfficialPage(show, { fetchText: async () => home, fetchStatusFn: stub({ 'https://lasttoleavetheater.com/': { status: 200 } }) }), null);
 });
+
+test('BRO-7368 review: ticketing platforms and site builders never qualify as officialUrl', () => {
+  for (const u of ['https://www.etix.com/ticket/p/123/assassins', 'https://ovationtix.com/trs/pe/assassins', 'https://x.wixsite.com/assassins/tickets', 'https://www.showclix.com/event/assassins'])
+    assert.equal(hubTicketsUrlMatchesTitle(u, 'Assassins'), false, u);
+});
+
+test('BRO-7368 review: redirect to another TLD or a malformed Location is refused, not thrown', async () => {
+  const to = (loc) => async () => ({ status: 301, location: loc });
+  assert.equal(await probeSameSiteUrl('https://foo.com/assassins', 1, to('https://foo.xyz/assassins')), null);
+  assert.equal(await probeSameSiteUrl('https://foo.com/assassins', 1, to('http://[bad')), null);
+});
