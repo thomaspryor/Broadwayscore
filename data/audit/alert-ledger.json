@@ -3717,13 +3717,13 @@
       "title": "Corpus drift: critic-outlet affinity anomalies vs data/critic-registry.json (baseline-diff)",
       "firstSeen": "2026-09-16T06:16:49.523Z",
       "incidentOpenedAt": "2026-10-08T11:25:20.258Z",
-      "lastSeen": "2026-11-29T14:15:43.991Z",
+      "lastSeen": "2026-11-29T17:20:40.727Z",
       "lastNotifiedAt": "2026-11-29T01:07:23.913Z",
       "lastSurfacedAt": "2026-11-23T14:33:54.808Z",
       "notifyCount": 66,
       "cardId": null,
       "linearIdentifier": "BRO-4515",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "corpus-drift:duplicate-of-cleared-contradiction": {
       "status": "open",
@@ -3731,13 +3731,13 @@
       "title": "Corpus drift: a record carrying a live duplicateOf pointer AND a stale _duplicateOfCleared breadcrumb for the same url (zero-tolerance)",
       "firstSeen": "2026-09-16T06:16:49.526Z",
       "incidentOpenedAt": "2026-10-25T09:22:42.540Z",
-      "lastSeen": "2026-11-29T14:15:44.024Z",
+      "lastSeen": "2026-11-29T17:20:40.792Z",
       "lastNotifiedAt": "2026-11-29T01:07:24.109Z",
       "lastSurfacedAt": "2026-11-23T14:33:55.019Z",
       "notifyCount": 62,
       "cardId": null,
       "linearIdentifier": "BRO-5503",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "opening-night-cv-wrongproduction-unhandled-in-honor-of-jean-michel-basquiat-off-broadway-2026": {
       "status": "resolved",
@@ -4498,13 +4498,13 @@
       "title": "Corpus drift: cached aggregator HTML whose <title> mismatches its filename showId (baseline-diff)",
       "firstSeen": "2026-09-20T21:49:42.154Z",
       "incidentOpenedAt": "2026-11-21T02:41:52.371Z",
-      "lastSeen": "2026-11-29T14:15:43.961Z",
+      "lastSeen": "2026-11-29T17:20:40.677Z",
       "lastNotifiedAt": "2026-11-29T01:07:23.561Z",
       "lastSurfacedAt": "2026-11-29T01:07:23.561Z",
       "notifyCount": 61,
       "cardId": null,
       "linearIdentifier": "BRO-4795",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "test-yml:red:Data Validation:4d6399a6": {
       "status": "resolved",
@@ -4915,13 +4915,13 @@
       "title": "Corpus drift: exclusion flag contradicted by its own content-verification pass (baseline-diff)",
       "firstSeen": "2026-09-21T09:41:19.072Z",
       "incidentOpenedAt": "2026-11-19T02:42:46.252Z",
-      "lastSeen": "2026-11-29T14:15:43.940Z",
+      "lastSeen": "2026-11-29T17:20:40.636Z",
       "lastNotifiedAt": "2026-11-29T01:07:23.370Z",
       "lastSurfacedAt": "2026-11-26T18:05:19.449Z",
       "notifyCount": 38,
       "cardId": null,
       "linearIdentifier": "BRO-5563",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "test-yml:red:E2E Tests:c58b7c79": {
       "status": "resolved",
@@ -6681,13 +6681,13 @@
       "title": "Corpus drift: same-title-sibling review misrouted to the wrong production (baseline-diff)",
       "firstSeen": "2026-09-28T19:21:55.577Z",
       "incidentOpenedAt": "2026-10-26T19:23:29.367Z",
-      "lastSeen": "2026-11-29T14:15:43.867Z",
+      "lastSeen": "2026-11-29T17:20:40.497Z",
       "lastNotifiedAt": "2026-11-29T01:07:22.605Z",
       "lastSurfacedAt": "2026-11-23T14:33:53.567Z",
       "notifyCount": 54,
       "cardId": null,
       "linearIdentifier": "BRO-6754",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "test-yml:red:Unit Tests:ee08ae2a": {
       "status": "resolved",
@@ -6746,13 +6746,13 @@
       "title": "Corpus drift: duplicate SHOW entries in shows.json (baseline-diff)",
       "firstSeen": "2026-09-28T19:48:00.401Z",
       "incidentOpenedAt": "2026-10-29T23:04:14.776Z",
-      "lastSeen": "2026-11-29T14:15:43.912Z",
+      "lastSeen": "2026-11-29T17:20:40.581Z",
       "lastNotifiedAt": "2026-11-29T01:07:23.001Z",
       "lastSurfacedAt": "2026-11-25T16:51:13.670Z",
       "notifyCount": 52,
       "cardId": null,
       "linearIdentifier": "BRO-6280",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land:land/bro-4236-prompt-blocker": {
       "status": "resolved",
@@ -10351,13 +10351,13 @@
       "title": "Corpus drift: live reviews on look-alike/blocked hosts, look-alike registry aliases, or undecided provisional outlets",
       "firstSeen": "2026-10-03T11:51:42.151Z",
       "incidentOpenedAt": "2026-10-26T23:27:47.707Z",
-      "lastSeen": "2026-11-29T14:15:43.976Z",
+      "lastSeen": "2026-11-29T17:20:40.702Z",
       "lastNotifiedAt": "2026-11-29T01:07:23.736Z",
       "lastSurfacedAt": "2026-11-29T01:07:23.736Z",
       "notifyCount": 51,
       "cardId": null,
       "linearIdentifier": "BRO-5823",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "broadcast-gate:checklist:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -13330,19 +13330,17 @@
       "resolveReason": "absent"
     },
     "corpus-drift:autoclear-vs-ensemble": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Corpus drift: an auto-clear bypass silently overriding a unanimous LLM-ensemble content rejection",
       "firstSeen": "2026-10-08T11:25:20.264Z",
-      "incidentOpenedAt": "2026-11-19T17:46:16.131Z",
-      "lastSeen": "2026-11-23T03:17:32.359Z",
-      "lastNotifiedAt": "2026-11-22T03:29:22.215Z",
-      "lastSurfacedAt": "2026-11-22T03:29:22.215Z",
-      "notifyCount": 8,
+      "incidentOpenedAt": "2026-11-29T17:20:40.752Z",
+      "lastSeen": "2026-11-29T17:20:40.752Z",
+      "lastNotifiedAt": "2026-11-29T17:20:40.752Z",
+      "lastSurfacedAt": "2026-11-29T17:20:40.752Z",
+      "notifyCount": 9,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 9,
-      "resolvedAt": "2026-11-23T14:33:54.986Z"
+      "linearIdentifier": null
     },
     "opening-night-remediation-exhausted-t1-missing:into-the-woods-noel-coward-west-end-2026": {
       "status": "resolved",
@@ -23694,13 +23692,13 @@
       "title": "Corpus drift: one Show Score URL mapped to 2+ showIds (baseline-diff)",
       "firstSeen": "2026-10-22T02:01:04.201Z",
       "incidentOpenedAt": "2026-11-16T17:43:50.035Z",
-      "lastSeen": "2026-11-29T14:15:43.926Z",
+      "lastSeen": "2026-11-29T17:20:40.609Z",
       "lastNotifiedAt": "2026-11-29T01:07:23.184Z",
       "lastSurfacedAt": "2026-11-24T14:58:44.079Z",
       "notifyCount": 26,
       "cardId": null,
       "linearIdentifier": "BRO-7610",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land:land/bro-5706-retire-eno-dup": {
       "status": "resolved",
@@ -44219,13 +44217,13 @@
       "title": "Wrong production: 3 scored reviews name only a sibling production's cast",
       "firstSeen": "2026-11-15T22:03:42.171Z",
       "incidentOpenedAt": "2026-11-21T12:47:08.578Z",
-      "lastSeen": "2026-11-29T14:15:51.378Z",
+      "lastSeen": "2026-11-29T17:20:53.760Z",
       "lastNotifiedAt": "2026-11-29T13:38:49.475Z",
       "lastSurfacedAt": null,
       "notifyCount": 13,
       "cardId": null,
       "linearIdentifier": "BRO-7564",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "utc-shifted-publish-dates:found": {
       "status": "open",
@@ -44233,13 +44231,13 @@
       "title": "9 review publishDates are one day late (UTC truncation)",
       "firstSeen": "2026-11-15T22:03:46.531Z",
       "incidentOpenedAt": "2026-11-19T18:39:36.911Z",
-      "lastSeen": "2026-11-29T14:15:54.235Z",
+      "lastSeen": "2026-11-29T17:20:58.701Z",
       "lastNotifiedAt": "2026-11-29T13:38:55.374Z",
       "lastSurfacedAt": null,
       "notifyCount": 15,
       "cardId": null,
       "linearIdentifier": "BRO-7565",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "uk-show-score-audience:on-us-shows": {
       "status": "resolved",
@@ -49047,7 +49045,7 @@
       "title": "1 recent review is held off the site by an automated rule and nobody has read it",
       "firstSeen": "2026-11-23T01:44:33.891Z",
       "incidentOpenedAt": "2026-11-24T17:17:14.683Z",
-      "lastSeen": "2026-11-29T14:16:02.409Z",
+      "lastSeen": "2026-11-29T17:21:13.039Z",
       "lastNotifiedAt": "2026-11-29T13:39:10.525Z",
       "lastSurfacedAt": null,
       "notifyCount": 7,
@@ -49055,7 +49053,7 @@
       "linearIdentifier": "BRO-8265",
       "notifyCountAtRelease": 1,
       "sweptTracker": "BRO-8003",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/job/linear-BRO-8078-mwsizgqt": {
       "status": "resolved",
@@ -51203,13 +51201,13 @@
       "title": "Corpus drift: wrongProduction reviews of a production missing from shows.json (cluster baseline-diff)",
       "firstSeen": "2026-11-25T16:51:13.630Z",
       "incidentOpenedAt": "2026-11-25T16:51:13.630Z",
-      "lastSeen": "2026-11-29T14:15:43.895Z",
+      "lastSeen": "2026-11-29T17:20:40.547Z",
       "lastNotifiedAt": "2026-11-29T01:07:22.965Z",
       "lastSurfacedAt": "2026-11-29T01:07:22.965Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "opening-night-cv-wrongproduction-unhandled-a-christmas-carol-west-end-2026": {
       "status": "open",

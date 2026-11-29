@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generatedAt": "2026-11-29T14:13:18.878Z",
+    "generatedAt": "2026-11-29T17:16:19.114Z",
     "windowDays": 3,
     "minChurn": 30,
     "degraded": true,
@@ -9,26 +9,26 @@
   "summary": {
     "minChurn": 30,
     "flaggedCount": 9,
-    "exemptCount": 21,
-    "coveredCount": 41,
-    "highChurnTracked": 71
+    "exemptCount": 20,
+    "coveredCount": 40,
+    "highChurnTracked": 69
   },
   "flagged": [
     {
       "path": "data/audit/reddit-post-drafts.json",
-      "churn": 116
+      "churn": 118
     },
     {
       "path": "data/audit/simulated-opening-night.json",
-      "churn": 103
+      "churn": 105
     },
     {
       "path": "data/audit/indexing-api-usage.json",
-      "churn": 67
+      "churn": 73
     },
     {
       "path": "data/audit/serp-session-ledger.json",
-      "churn": 62
+      "churn": 61
     },
     {
       "path": "data/audit/outlet-feed-reconcile.json",
@@ -40,37 +40,37 @@
     },
     {
       "path": "data/audit/lane-rehearsal-recorded.json",
-      "churn": 39
+      "churn": 38
     },
     {
       "path": "data/audit/outlet-feed-health.json",
-      "churn": 31
+      "churn": 30
     },
     {
       "path": "data/audit/serp-burst-ledger.json",
-      "churn": 31
+      "churn": 30
     }
   ],
   "exempt": [
     {
       "path": "data/audit/alert-ledger.json",
-      "churn": 383
+      "churn": 381
     },
     {
       "path": "data/llm-scoring-runs.json",
-      "churn": 325
+      "churn": 322
     },
     {
       "path": "public/data/admin/critic-coverage.json",
-      "churn": 242
+      "churn": 238
     },
     {
       "path": "public/data/admin/locks.json",
-      "churn": 242
+      "churn": 238
     },
     {
       "path": "public/data/mobile-shows.json",
-      "churn": 242
+      "churn": 238
     },
     {
       "path": "data/audit/alert-digest-queue.json",
@@ -78,19 +78,15 @@
     },
     {
       "path": "public/data/stats-reviews.json",
-      "churn": 160
+      "churn": 153
     },
     {
       "path": "public/opening-night-status.json",
-      "churn": 105
+      "churn": 104
     },
     {
       "path": "public/data/shows/fly-you-fools-off-west-end-2026.json",
-      "churn": 54
-    },
-    {
-      "path": "public/data/shows/its-a-wonderful-life-a-live-radio-play-2026.json",
-      "churn": 46
+      "churn": 61
     },
     {
       "path": "data/audit/t1-outlet-breaker.json",
@@ -101,15 +97,19 @@
       "churn": 45
     },
     {
-      "path": "public/data/shows/whispering-jack-regional-2026.json",
-      "churn": 41
+      "path": "public/data/shows/its-a-wonderful-life-a-live-radio-play-2026.json",
+      "churn": 45
     },
     {
-      "path": "public/data/shows/dick-whittington-adults-only-off-west-end-2026.json",
-      "churn": 36
+      "path": "public/data/shows/whispering-jack-regional-2026.json",
+      "churn": 42
     },
     {
       "path": "public/data/shows/the-afronauts-west-end-2026.json",
+      "churn": 37
+    },
+    {
+      "path": "public/data/shows/dick-whittington-adults-only-off-west-end-2026.json",
       "churn": 35
     },
     {
@@ -117,70 +117,66 @@
       "churn": 34
     },
     {
-      "path": "public/data/shows/attention-off-west-end-2026.json",
+      "path": "public/data/shows/club-nvrlnd-off-west-end-2026.json",
       "churn": 33
     },
     {
-      "path": "public/data/shows/club-nvrlnd-off-west-end-2026.json",
-      "churn": 33
+      "path": "public/data/shows/attention-off-west-end-2026.json",
+      "churn": 32
     },
     {
       "path": "public/data/shows/the-silence-and-the-noise-off-west-end-2026.json",
       "churn": 31
     },
     {
-      "path": "public/data/shows/downstate-2026.json",
-      "churn": 30
-    },
-    {
-      "path": "public/data/shows/the-fantasticks-2026.json",
+      "path": "public/data/shows/adriana-mater-english-national-opera-west-end-2026.json",
       "churn": 30
     }
   ],
   "covered": [
     {
       "path": "data/audit/scraper-spend-ledger.jsonl",
-      "churn": 861,
+      "churn": 863,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/stage-latency.jsonl",
-      "churn": 660,
+      "churn": 649,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/gemini-usage-ledger.jsonl",
-      "churn": 613,
+      "churn": 610,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/deploy-watermark.json",
-      "churn": 571,
+      "churn": 564,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/needs-human-review.json",
-      "churn": 498,
+      "churn": 492,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/rebuild-score-drift.json",
-      "churn": 498,
+      "churn": 492,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/cross-show-fingerprint-collisions.json",
-      "churn": 394,
+      "churn": 389,
       "mergeAttr": "ours"
     },
     {
       "path": "data/collection-state/scoring-progress.json",
-      "churn": 342,
+      "churn": 338,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/opening-night-completeness-state.json",
-      "churn": 299,
+      "churn": 297,
       "mergeAttr": "ours"
     },
     {
@@ -190,58 +186,58 @@
     },
     {
       "path": "data/collection-state/progress.json",
-      "churn": 220,
+      "churn": 217,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/landings.jsonl",
-      "churn": 215,
+      "churn": 216,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/exclusion-daily-totals.json",
-      "churn": 211,
+      "churn": 209,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/verify-all-scored-state.json",
-      "churn": 138,
+      "churn": 135,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/pipeline-health/collect-review-texts.last-success",
-      "churn": 125,
-      "mergeAttr": "ours"
-    },
-    {
-      "path": "data/audit/pipeline-health/rebuild-reviews.last-success",
-      "churn": 105,
-      "mergeAttr": "ours"
-    },
-    {
-      "path": "data/audit/tour-sweep.json",
-      "churn": 105,
+      "churn": 131,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/pipeline-health/test.last-success",
-      "churn": 102,
+      "churn": 105,
+      "mergeAttr": "ours"
+    },
+    {
+      "path": "data/audit/pipeline-health/rebuild-reviews.last-success",
+      "churn": 104,
+      "mergeAttr": "ours"
+    },
+    {
+      "path": "data/audit/tour-sweep.json",
+      "churn": 104,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/poller-backoff/samson-et-dalila-off-broadway-2026.json",
-      "churn": 58,
+      "churn": 60,
+      "mergeAttr": "ours"
+    },
+    {
+      "path": "data/audit/poller-backoff/trilogies-triathlon-off-broadway-2026.json",
+      "churn": 59,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/session-retro.jsonl",
-      "churn": 58,
+      "churn": 59,
       "mergeAttr": "union"
-    },
-    {
-      "path": "data/audit/poller-backoff/trilogies-triathlon-off-broadway-2026.json",
-      "churn": 57,
-      "mergeAttr": "ours"
     },
     {
       "path": "data/audit/poller-backoff/dick-whittington-adults-only-off-west-end-2026.json",
@@ -250,12 +246,7 @@
     },
     {
       "path": "data/audit/bww-roundup-miss-ledger.jsonl",
-      "churn": 50,
-      "mergeAttr": "union"
-    },
-    {
-      "path": "data/audit/gap-recovery-attempts.jsonl",
-      "churn": 46,
+      "churn": 49,
       "mergeAttr": "union"
     },
     {
@@ -275,6 +266,11 @@
     },
     {
       "path": "data/audit/gap-audit-checkpoint.json",
+      "churn": 45,
+      "mergeAttr": "ours"
+    },
+    {
+      "path": "data/audit/poller-backoff/ebony-scrooge-off-west-end-2026.json",
       "churn": 45,
       "mergeAttr": "ours"
     },
@@ -310,37 +306,32 @@
     },
     {
       "path": "data/audit/url-mismatch-suspects.json",
-      "churn": 44,
-      "mergeAttr": "ours"
-    },
-    {
-      "path": "data/audit/poller-backoff/ebony-scrooge-off-west-end-2026.json",
-      "churn": 42,
+      "churn": 45,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/poller-backoff/adriana-mater-english-national-opera-west-end-2026.json",
-      "churn": 41,
+      "churn": 44,
+      "mergeAttr": "ours"
+    },
+    {
+      "path": "data/audit/gap-recovery-attempts.jsonl",
+      "churn": 42,
+      "mergeAttr": "union"
+    },
+    {
+      "path": "data/audit/lane-rehearsal.json",
+      "churn": 38,
       "mergeAttr": "ours"
     },
     {
       "path": "data/collection-state/browserbase-usage.json",
-      "churn": 40,
-      "mergeAttr": "ours"
-    },
-    {
-      "path": "data/audit/lane-rehearsal.json",
-      "churn": 39,
+      "churn": 36,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/poller-backoff/fly-you-fools-off-west-end-2026.json",
-      "churn": 31,
-      "mergeAttr": "ours"
-    },
-    {
-      "path": "data/audit/poller-backoff/jack-and-the-beanstalk-off-west-end-2026.json",
-      "churn": 30,
+      "churn": 34,
       "mergeAttr": "ours"
     }
   ]
