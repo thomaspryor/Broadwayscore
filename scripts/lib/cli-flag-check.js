@@ -11,6 +11,9 @@
  * was asked is the failure; the fix is to make every command DECLARE the
  * flags it reads and exit 1, before any write, on anything else.
  *
+ * Why not scripts/lib/strict-cli-flags.js (BRO-8201)? It rejects `--k=v` and
+ * exits 2; these CLIs use `--k=v` widely and document exit 1. Kept separate.
+ *
  * Pure: `unknownFlags` returns the offenders; `rejectUnknownFlags` prints and
  * exits (the exit is injectable so tests need no child process).
  */
@@ -36,6 +39,11 @@ function unknownFlags(args, allowed, { positionalKey = '_' } = {}) {
 function rejectUnknownFlags(label, args, allowed, { positionalKey = '_', exit = (c) => process.exit(c), err = console.error } = {}) {
   const bad = unknownFlags(args, allowed, { positionalKey });
   if (!bad.length) return true;
+  // Kill switch for a caller we missed: warn, do not refuse.
+  if (process.env.LINEAR_CLI_STRICT_FLAGS === '0') {
+    err(`${label}: ignoring unknown flag(s) ${bad.map((f) => `--${f}`).join(', ')} (LINEAR_CLI_STRICT_FLAGS=0).`);
+    return true;
+  }
   err(`${label}: unknown flag${bad.length > 1 ? 's' : ''} ${bad.map((f) => `--${f}`).join(', ')} (this command does not read ${bad.length > 1 ? 'them' : 'it'}, so it would be silently ignored).`);
   err(`${label}: allowed flags: ${allowed.length ? allowed.map((f) => `--${f}`).join(' ') : '(none)'}`);
   exit(1);

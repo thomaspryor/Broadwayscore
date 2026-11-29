@@ -1281,8 +1281,8 @@ for (const [label, extraArgs, expectRefusal] of [
 // Two cmux deaths reach DEAD_ATTEMPT_LIMIT. When the second buried worker
 // later posted its own (blocked) session report, that death is disproven and
 // must not count — the dispatch proceeds. Without the report it still
-// refuses. A stray `--contradictedDeadKeys` CLI token must not shadow the
-// computed Set (it is spread LAST).
+// refuses. A stray `--contradictedDeadKeys` CLI token is now refused as an
+// unknown flag (BRO-8506), and the computed Set is still spread LAST.
 for (const [label, withReport, expectDispatch] of [
   ['with the buried worker\'s later report', true, true],
   ['without any report', false, false],
@@ -1307,7 +1307,7 @@ for (const [label, withReport, expectDispatch] of [
       { event: 'launch', taskId, workspaceRef: 'workspace:2', ts: '2026-09-01T02:00:00.000Z' },
       { event: 'dead', taskId, workspaceRef: 'workspace:2', ts: '2026-09-01T02:30:00.000Z' },
     ];
-    main(['--id', issue.identifier, '--headless', '--contradictedDeadKeys'], {
+    main(['--id', issue.identifier, '--headless'], {
       getIssue: async () => issue,
       readLedgerEntries: () => entries,
       appendLedgerEntry: () => {},
