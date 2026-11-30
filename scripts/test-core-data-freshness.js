@@ -8,7 +8,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
-const { coreDataVerdict, readCoreDataStamp } = require('./lib/core-data-freshness');
+const { coreDataVerdict, readCoreDataStamp, checkLoadedFiles } = require('./lib/core-data-freshness');
 
 const H = 3600000;
 const now = Date.parse('2026-11-30T12:00:00Z');
@@ -29,7 +29,12 @@ const old = new Date(Date.now() - 72 * H).toISOString();
 const git = (...a) => execFileSync('git', ['-C', clone, ...a], { env: { ...process.env, GIT_COMMITTER_DATE: old, GIT_AUTHOR_DATE: old, GIT_CONFIG_GLOBAL: '/dev/null' }, encoding: 'utf8' }).trim();
 git('init', '-q');
 fs.writeFileSync(path.join(clone, 'f'), 'x');
-git('add', 'f');
+// The grader's own data files must match the clone (BRO-8524 file-hash check): mirror the repo's copies when present.
+for (const n of ['shows.json', 'reviews.json']) {
+  const src = path.join(__dirname, '..', 'data', n);
+  if (fs.existsSync(src)) { fs.copyFileSync(src, path.join(clone, n)); fs.mkdirSync(path.join(tmp, 'data'), { recursive: true }); fs.copyFileSync(src, path.join(tmp, 'data', n)); }
+}
+git('add', '.');
 git('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-q', '-m', 'old');
 const sha = git('rev-parse', 'HEAD');
 const stampFile = path.join(tmp, 'stamp');
@@ -50,5 +55,31 @@ assert.strictEqual(stale.status, 3, `stale core data must exit 3, got ${stale.st
 assert.ok(/REFUSED: core data [0-9a-f]{7} is 7\d(\.\d)?h old/.test(stale.stderr), `clear message: ${stale.stderr}`);
 const lenient = run(['--max-core-age-hours=100']);
 assert.notStrictEqual(lenient.status, 3, 'a wider limit gets past the freshness gate');
+
+// File-hash gate (BRO-8524): the stamp can say "clone HEAD" while the files read are a different, smaller copy.
+const hroot = path.join(tmp, 'root'); fs.mkdirSync(path.join(hroot, 'data'), { recursive: true });
+const hclone = path.join(tmp, 'hclone'); fs.mkdirSync(hclone);
+const hgit = (...a) => execFileSync('git', ['-C', hclone, ...a], { env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null' }, encoding: 'utf8' }).trim();
+hgit('init', '-q');
+fs.writeFileSync(path.join(hclone, 'shows.json'), JSON.stringify({ shows: [{ id: 'a' }, { id: 'b' }] }));
+fs.writeFileSync(path.join(hclone, 'reviews.json'), '{"reviews":[]}');
+hgit('add', '.'); hgit('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-q', '-m', 'x');
+const henv = { ...process.env, CORE_DATA_DIR: hclone };
+fs.copyFileSync(path.join(hclone, 'shows.json'), path.join(hroot, 'data', 'shows.json'));
+fs.copyFileSync(path.join(hclone, 'reviews.json'), path.join(hroot, 'data', 'reviews.json'));
+let chk = checkLoadedFiles({ root: hroot, env: henv });
+assert.deepStrictEqual([chk.mismatched, chk.missing], [[], []], 'identical copies match');
+fs.writeFileSync(path.join(hroot, 'data', 'shows.json'), JSON.stringify({ shows: [{ id: 'a' }] })); // a partial copy: one show short
+chk = checkLoadedFiles({ root: hroot, env: henv });
+assert.deepStrictEqual(chk.mismatched, ['shows.json'], 'a short shows.json is caught');
+fs.writeFileSync(path.join(hroot, 'data', '.core-data-sha'), hgit('rev-parse', 'HEAD') + '\n'); // stamp claims clone HEAD
+const st = readCoreDataStamp({ root: hroot, env: henv });
+assert.strictEqual(st.isCloneHead, true, 'the stamp alone says clone HEAD');
+const verdict = coreDataVerdict(st, Date.now());
+assert.strictEqual(verdict.ok, false, 'but the file hash check refuses it');
+assert.ok(/shows\.json/.test(verdict.problem) && /differ from the core data clone/.test(verdict.problem), verdict.problem);
+fs.rmSync(path.join(hroot, 'data', 'reviews.json'));
+assert.deepStrictEqual(checkLoadedFiles({ root: hroot, env: henv }).missing, ['reviews.json'], 'a missing file is reported');
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log('core-data freshness: ok');
