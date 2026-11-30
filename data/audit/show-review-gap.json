@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-11-30T00:52:35.844Z",
+  "generatedAt": "2026-11-30T02:04:11.000Z",
   "windowDays": 21,
-  "targets": 12,
-  "auditedThisRun": 12,
-  "carriedForward": 2954,
+  "targets": 1,
+  "auditedThisRun": 1,
+  "carriedForward": 2965,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 693,
-    "missingCurrentRun": 1611,
+    "withGap": 692,
+    "missingCurrentRun": 1610,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 862,
     "totalRecoverable": 49,
@@ -16,7 +16,7 @@
     "humanExcluded": 50,
     "automatedExcluded": 948,
     "automatedExcludedListed": 690,
-    "priorProductionCitations": 10498
+    "priorProductionCitations": 10499
   },
   "results": [
     {
@@ -504198,7 +504198,9 @@
             }
           ],
           "listingDate": "2026-04-22",
-          "listingSource": "show-score"
+          "listingSource": "show-score",
+          "priorRun": true,
+          "priorRunSource": "show-score-cited-for-other-show:beaches-2026"
         }
       ],
       "dirOnly": [
@@ -504265,9 +504267,9 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 301,
+        "count": 303,
         "byReason": {
-          "not-http-url": 71,
+          "not-http-url": 73,
           "non-review-host": 26,
           "aggregator-internal-nav": 200,
           "aggregator-section-root": 4
@@ -504276,35 +504278,9 @@
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
-      "ingestResults": [
-        {
-          "url": "https://newyorktheater.me/2026/04/22/beaches-broadway-review/",
-          "host": "newyorktheater.me",
-          "outletId": "nyt-theater",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/the-fear-of-13-2026/nyt-theater--jonathan-mandell.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
-        }
-      ],
-      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "nyt-theater",
-            "outlet": "nyt-theater",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://newyorktheater.me/2026/04/22/beaches-broadway-review/"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
           {
@@ -504468,13 +504444,6 @@
             "outletId": "digitaljournal.com",
             "state": "live",
             "firstSeenAt": "2026-08-08T10:21:02.207Z"
-          },
-          {
-            "url": "https://newyorktheater.me/2026/04/22/beaches-broadway-review/",
-            "outletId": "nyt-theater",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-10-27T17:27:09.401Z"
           }
         ],
         "censusSchema": 4,
@@ -504486,9 +504455,9 @@
           }
         ],
         "liveCount": 26,
-        "candidateCount": 27
+        "candidateCount": 26
       },
-      "computedAt": "2026-11-30T00:52:35.844Z"
+      "computedAt": "2026-11-30T02:04:11.000Z"
     },
     {
       "showId": "the-fears-off-broadway-2023",
