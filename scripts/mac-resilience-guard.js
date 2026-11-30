@@ -24,6 +24,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
+// --help prints the header and exits before anything is read, killed or kicked.
+require('./lib/cli-help').exitOnHelp(module);
 const lib = require('./lib/mac-resilience.js');
 
 const HOME = os.homedir();
