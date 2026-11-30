@@ -342,13 +342,14 @@ test('ignored-input classifier: disposable vs keep', () => {
   assert.equal(classifyIgnoredEntry('.env.local', { identicalToMain: true }), 'identical-to-main');
   // BRO-8526: generated manifests a job's build rewrote are regenerable, not work.
   for (const e of ['data/actor-slugs.json', 'data/cast-manifest.json', 'data/coverage-floor-snapshot.json', 'public/data/show-lookup.json']) {
-    assert.equal(classifyIgnoredEntry(e, { untouchedSinceSetup: false, identicalToMain: false }), 'disposable', e);
+    assert.equal(classifyIgnoredEntry(e, { untouchedSinceSetup: false, identicalToMain: false }), 'prebuild-output', e);
   }
   assert.equal(classifyIgnoredEntry('data/x/actor-slugs.json', {}), null, 'only the exact generated paths');
   for (const e of ['data/audience-buzz.json', 'data/show-schedules.json', 'supabase/.temp/']) {
     assert.equal(classifyIgnoredEntry(e, {}), null, `${e}: not prebuild output`);
   }
-  assert.equal(classifyIgnoredEntry('public/data/show-schedule-history.json', {}), 'disposable');
+  assert.equal(classifyIgnoredEntry('public/data/show-schedule-history.json', {}), 'prebuild-output');
+  assert.deepEqual(decideIgnoredInputs([{ entry: 'data/actor-slugs.json', facts: {} }]).discardedCopies, ['data/actor-slugs.json'], 'still named in the GC log');
   const d = decideIgnoredInputs([{ entry: 'data/grosses.json', facts: { untouchedSinceSetup: true } }, { entry: 'data/finances/', facts: {} }]);
   assert.deepEqual(d, { safe: false, blocker: 'data/finances/', discardedCopies: ['data/grosses.json'] });
 });
@@ -356,11 +357,17 @@ test('ignored-input classifier: disposable vs keep', () => {
 test('parity (BRO-8526): every PREBUILD_OUTPUTS generator is run by prebuild.sh and names its output', () => {
   const prebuild = fs.readFileSync(path.join(REPO_ROOT_FOR_PARITY, 'scripts/prebuild.sh'), 'utf8');
   for (const [out, gen] of Object.entries(PREBUILD_OUTPUTS)) {
-    assert.ok(prebuild.includes(gen), `${gen} is not run by scripts/prebuild.sh, so ${out} may not be regenerable`);
+    const esc = gen.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const runs = prebuild.split('\n').some((l) => !/^\s*#/.test(l) && !/^\s*echo\b/.test(l) && new RegExp(`\\b(node|tsx)\\s+(\\S+\\s+)*${esc}\\b`).test(l));
+    assert.ok(runs, `${gen} is not run by scripts/prebuild.sh, so ${out} may not be regenerable`);
     const src = fs.readFileSync(path.join(REPO_ROOT_FOR_PARITY, gen), 'utf8');
     const libs = [...src.matchAll(/require\(['"](\.\/lib\/[^'"]+|\.\/[^'"]+)['"]\)/g)].map((m) => path.join(REPO_ROOT_FOR_PARITY, path.dirname(gen), m[1]));
     const texts = [src, ...[...libs, ...libs.map((l) => `${l}.js`)].filter((f) => fs.existsSync(f) && fs.statSync(f).isFile()).map((f) => fs.readFileSync(f, 'utf8'))];
-    assert.ok(texts.some((t) => t.includes(path.basename(out))), `${gen} (or a lib it requires) does not name ${path.basename(out)}`);
+    // public/data outputs must be named with their public dir, not just the
+    // basename the generator also reads from data/.
+    const dir = path.dirname(out).split('/').pop();
+    const named = (t) => t.includes(path.basename(out)) && (dir === 'data' || new RegExp(`['"/]${dir}['"/,]`).test(t));
+    assert.ok(texts.some(named), `${gen} (or a lib it requires) does not name ${out}`);
   }
 });
 

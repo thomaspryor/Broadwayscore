@@ -63,8 +63,8 @@ const DISPOSABLE_PATTERNS = [
   /^data\/audit\/[^/].*[^/]$/, // ignored audit ledgers/logs (same class is_safe_dirty allows)
 ];
 
-// BRO-8526: pure derived output that scripts/prebuild.sh rewrites on every
-// build, so a job that ran a build always leaves these newer than setup and
+// BRO-8526: pure derived output that scripts/prebuild.sh rewrites whole on
+// every build (inputs: tracked data, setup links, or disposable audit ledgers), so a job that ran a build always leaves these newer than setup and
 // differing from main. Never hand-edited; as "local inputs" they kept 3 landed
 // job worktrees (~12GB) on 2026-11-29 ("keeps: data/actor-slugs.json", then
 // "keeps: data/coverage-floor-snapshot.json"). Path -> the generator prebuild.sh
@@ -90,7 +90,7 @@ const PREBUILD_OUTPUTS = {
  * Pure verdict for one entry.
  * @param {string} entry path as printed by `git ls-files --others --ignored --directory`
  * @param {{isSymlink?:boolean, isEmptyDir?:boolean, identicalToMain?:boolean, untouchedSinceSetup?:boolean}} facts
- * @returns {'symlink'|'empty-dir'|'disposable'|'setup-copy'|'identical-to-main'|null} null = must keep
+ * @returns {'symlink'|'empty-dir'|'disposable'|'prebuild-output'|'setup-copy'|'identical-to-main'|null} null = must keep
  */
 function classifyIgnoredEntry(entry, facts = {}) {
   const e = String(entry || '');
@@ -98,7 +98,7 @@ function classifyIgnoredEntry(entry, facts = {}) {
   if (facts.isSymlink) return 'symlink';
   if (facts.isEmptyDir) return 'empty-dir';
   if (DISPOSABLE_PATTERNS.some((re) => re.test(e))) return 'disposable';
-  if (Object.prototype.hasOwnProperty.call(PREBUILD_OUTPUTS, e)) return 'disposable';
+  if (Object.prototype.hasOwnProperty.call(PREBUILD_OUTPUTS, e)) return 'prebuild-output';
   const m = /^data\/([^/]+)$/.exec(e);
   if (m && SETUP_COPIED_DATA_FILES.has(m[1]) && (facts.identicalToMain || facts.untouchedSinceSetup)) return 'setup-copy';
   if (facts.identicalToMain) return 'identical-to-main';
@@ -111,7 +111,7 @@ function decideIgnoredInputs(items) {
   for (const { entry, facts } of items) {
     const kind = classifyIgnoredEntry(entry, facts);
     if (kind === null) return { safe: false, blocker: entry, discardedCopies };
-    if (kind === 'setup-copy') discardedCopies.push(entry);
+    if (kind === 'setup-copy' || kind === 'prebuild-output') discardedCopies.push(entry);
   }
   return { safe: true, blocker: null, discardedCopies };
 }
