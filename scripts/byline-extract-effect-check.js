@@ -32,11 +32,16 @@ for (const show of listShowDirs(root, { silent: true })) {
     const text = j.fullText; if (!text) continue;
     total++;
     const before = oldExtract(text); const r = extractByline(text); const after = r.found ? r.name : null;
-    if (before === after) same++; else diffs.push({ file: `${show}/${f}`, before, after });
+    if (before === after) same++; else diffs.push({ file: `${show}/${f}`, before, after, head: text.slice(0, 160), tail: text.slice(-120) });
   }
 }
 console.log(`texts ${total}; same ${same}; changed ${diffs.length}`);
 const kinds = { removed: 0, added: 0, renamed: 0 };
 for (const d of diffs) kinds[d.before && !d.after ? 'removed' : !d.before && d.after ? 'added' : 'renamed']++;
 console.log(JSON.stringify(kinds));
+const seen = { removed: 0, added: 0, renamed: 0 };
+for (const d of diffs) {
+  const k = d.before && !d.after ? 'removed' : !d.before && d.after ? 'added' : 'renamed';
+  if (seen[k]++ < 6) console.log(`CTX ${k} ${d.file}\n  head=${JSON.stringify(d.head)}\n  tail=${JSON.stringify(d.tail)}`);
+}
 for (const d of diffs.slice(0, 40)) console.log(`${d.file}: ${JSON.stringify(d.before)} -> ${JSON.stringify(d.after)}`);
