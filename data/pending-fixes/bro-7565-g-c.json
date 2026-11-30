@@ -1,16 +1,18 @@
 {
-  "issueNumber": "bro-7565-f-c",
-  "planId": "83c27846-e40e-4b9b-baa9-59433bd20ace",
+  "issueNumber": "bro-7565-g-c",
+  "planId": "a2c586c8-4360-4396-9325-4e380de54b78",
   "status": "pending",
-  "createdAt": "2026-11-30T03:16:07.433Z",
+  "createdAt": "2026-11-30T03:54:12.466Z",
   "submitter": {
     "name": null,
     "email": null
   },
   "plan": {
-    "summary": "Correct 86 Stage and Cinema ingest-urls publishDates one day late (permalink date, BRO-7565) (part 3 of 4)",
+    "summary": "Correct 88 Stage and Cinema ingest-urls publishDates one day late (permalink date, BRO-7565) (part 3 of 4)",
     "steps": [
+      "never-better-regional-2024/stageandcinema--emma-s-rund.json: publishDate",
       "oak-regional-2025/stageandcinema--cj-fernandes.json: publishDate",
+      "othello-regional-2026/stageandcinema--lisa-troshinsky.json: publishDate",
       "out-here-regional-2026/stageandcinema--cj-fernandes.json: publishDate",
       "pippin-regional-2026/stageandcinema--barbara-papendorp.json: publishDate",
       "pot-girls-regional-2026/stageandcinema--cj-fernandes.json: publishDate",
@@ -32,12 +34,18 @@
       "the-long-christmas-dinner-regional-2025/stageandcinema--cj-fernandes.json: publishDate",
       "the-lord-of-the-rings-a-musical-tale-regional-2024/stageandcinema--emma-s-rund.json: publishDate",
       "the-official-biography-regional-2026/stageandcinema--cj-fernandes.json: publishDate",
-      "the-seagull-regional-2026/stageandcinema--cj-fernandes.json: publishDate",
-      "the-secret-council-regional-2022/stageandcinema--dan-zeff.json: publishDate",
-      "the-sugar-wife-regional-2026/stageandcinema--cj-fernandes.json: publishDate"
+      "the-seagull-regional-2026/stageandcinema--cj-fernandes.json: publishDate"
     ],
     "riskLevel": "low",
     "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "never-better-regional-2024/stageandcinema--emma-s-rund.json",
+        "field": "publishDate",
+        "oldValue": "2024-09-23",
+        "newValue": "2024-09-22",
+        "description": "never-better-regional-2024/stageandcinema--emma-s-rund.json: publishDate"
+      },
       {
         "type": "review-field-edit",
         "file": "oak-regional-2025/stageandcinema--cj-fernandes.json",
@@ -45,6 +53,14 @@
         "oldValue": "2025-10-17",
         "newValue": "2025-10-16",
         "description": "oak-regional-2025/stageandcinema--cj-fernandes.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "othello-regional-2026/stageandcinema--lisa-troshinsky.json",
+        "field": "publishDate",
+        "oldValue": "2026-05-30",
+        "newValue": "2026-05-29",
+        "description": "othello-regional-2026/stageandcinema--lisa-troshinsky.json: publishDate"
       },
       {
         "type": "review-field-edit",
@@ -221,22 +237,6 @@
         "oldValue": "2026-02-22",
         "newValue": "2026-02-21",
         "description": "the-seagull-regional-2026/stageandcinema--cj-fernandes.json: publishDate"
-      },
-      {
-        "type": "review-field-edit",
-        "file": "the-secret-council-regional-2022/stageandcinema--dan-zeff.json",
-        "field": "publishDate",
-        "oldValue": "2022-01-31",
-        "newValue": "2022-01-30",
-        "description": "the-secret-council-regional-2022/stageandcinema--dan-zeff.json: publishDate"
-      },
-      {
-        "type": "review-field-edit",
-        "file": "the-sugar-wife-regional-2026/stageandcinema--cj-fernandes.json",
-        "field": "publishDate",
-        "oldValue": "2026-04-07",
-        "newValue": "2026-04-06",
-        "description": "the-sugar-wife-regional-2026/stageandcinema--cj-fernandes.json: publishDate"
       }
     ]
   }

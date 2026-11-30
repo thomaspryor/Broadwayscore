@@ -1,14 +1,14 @@
 {
-  "issueNumber": "bro-7565-f-b",
-  "planId": "4f23266f-152c-40a4-a2bb-6ae935963f8d",
+  "issueNumber": "bro-7565-g-b",
+  "planId": "d9ce36ae-a5f8-4437-a019-54144d52fbd9",
   "status": "pending",
-  "createdAt": "2026-11-30T03:16:07.433Z",
+  "createdAt": "2026-11-30T03:54:12.466Z",
   "submitter": {
     "name": null,
     "email": null
   },
   "plan": {
-    "summary": "Correct 86 Stage and Cinema ingest-urls publishDates one day late (permalink date, BRO-7565) (part 2 of 4)",
+    "summary": "Correct 88 Stage and Cinema ingest-urls publishDates one day late (permalink date, BRO-7565) (part 2 of 4)",
     "steps": [
       "four-places-regional-2025/stageandcinema--cj-fernandes.json: publishDate",
       "fremont-ave-regional-2026/stageandcinema--michael-m-landman-karny.json: publishDate",
@@ -27,14 +27,14 @@
       "ironbound-regional-2024/stageandcinema--emma-s-rund.json: publishDate",
       "jacob-marleys-christmas-carol-regional-2025/stageandcinema--cj-fernandes.json: publishDate",
       "jesus-hopped-the-a-train-regional-2025/stageandcinema--cj-fernandes.json: publishDate",
+      "job-cygnet-regional-2026/stageandcinema--milo-shapiro.json: publishDate",
       "kairos-regional-2025/stageandcinema--mitchell-oldham.json: publishDate",
       "kowalski-regional-2026/stageandcinema--cj-fernandes.json: publishDate",
       "leopoldstadt-regional-2026/stageandcinema--cj-fernandes.json: publishDate",
       "light-switch-regional-2024/stageandcinema--emma-s-rund.json: publishDate",
       "little-shop-of-horrors-off-broadway-2019/stageandcinema--shari-barrett.json: publishDate",
       "ma-raineys-black-bottom-regional-2026-round-house-theatre/stageandcinema--barbara-papendorp.json: publishDate",
-      "marble-regional-2026/stageandcinema--cj-fernandes.json: publishDate",
-      "never-better-regional-2024/stageandcinema--emma-s-rund.json: publishDate"
+      "marble-regional-2026/stageandcinema--cj-fernandes.json: publishDate"
     ],
     "riskLevel": "low",
     "actions": [
@@ -176,6 +176,14 @@
       },
       {
         "type": "review-field-edit",
+        "file": "job-cygnet-regional-2026/stageandcinema--milo-shapiro.json",
+        "field": "publishDate",
+        "oldValue": "2026-10-27",
+        "newValue": "2026-10-26",
+        "description": "job-cygnet-regional-2026/stageandcinema--milo-shapiro.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
         "file": "kairos-regional-2025/stageandcinema--mitchell-oldham.json",
         "field": "publishDate",
         "oldValue": "2025-05-01",
@@ -229,14 +237,6 @@
         "oldValue": "2026-08-07",
         "newValue": "2026-08-06",
         "description": "marble-regional-2026/stageandcinema--cj-fernandes.json: publishDate"
-      },
-      {
-        "type": "review-field-edit",
-        "file": "never-better-regional-2024/stageandcinema--emma-s-rund.json",
-        "field": "publishDate",
-        "oldValue": "2024-09-23",
-        "newValue": "2024-09-22",
-        "description": "never-better-regional-2024/stageandcinema--emma-s-rund.json: publishDate"
       }
     ]
   }
