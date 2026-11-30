@@ -4,7 +4,7 @@
 // Usage: node scripts/audit-orphaned-typo-attribution.js [--strict]   (advisory unless --strict)
 const fs = require('fs');
 const path = require('path');
-const { findOrphanedTypoFlags } = require('./lib/orphaned-typo-attribution');
+const { findOrphanedTypoFlags, isTypoFlag } = require('./lib/orphaned-typo-attribution');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 
@@ -18,7 +18,7 @@ for (const show of listShowDirs(DIR, { skipHolding: true })) {
     try { entries.push({ file: f, data: JSON.parse(fs.readFileSync(path.join(DIR, show, f), 'utf8')) }); } catch { /* unreadable: not ours */ }
   }
   const found = findOrphanedTypoFlags(entries);
-  flags += entries.filter((e) => e.data.wrongAttribution === true && (e.data._c2FixReason === 'typo-variant' || /^Typo of /i.test(String(e.data.wrongAttributionReason || '')))).length;
+  flags += entries.filter((e) => isTypoFlag(e.data)).length;
   for (const o of found) orphans.push(`${show}/${o.file}`);
 }
 console.log(`orphaned-typo-attribution: ${orphans.length} of ${flags} typo-variant wrongAttribution flag(s) hide the only copy of a review`);

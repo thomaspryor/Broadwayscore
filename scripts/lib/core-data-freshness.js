@@ -31,9 +31,9 @@ function checkLoadedFiles({ root, env = process.env, home = os.homedir(), files 
     const missing = [];
     for (const f of files) {
       let want;
-      try { want = gitOut(['-C', clone, 'rev-parse', `HEAD:${f}`]); } catch { continue; } // not tracked in the clone: nothing to compare
+      try { want = gitOut(['-C', clone, 'rev-parse', `HEAD:${f}`]); } catch { mismatched.push(f); continue; } // not tracked in the clone: cannot be verified, so it is not a match
       let got;
-      try { got = gitOut(['hash-object', path.join(root, 'data', f)]); } catch { missing.push(f); continue; }
+      try { got = gitOut(['hash-object', '--no-filters', path.join(root, 'data', f)]); } catch { missing.push(f); continue; }
       if (got !== want) mismatched.push(f);
     }
     return { head, mismatched, missing };
