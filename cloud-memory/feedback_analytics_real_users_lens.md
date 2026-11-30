@@ -11,7 +11,7 @@ When analyzing site traffic, **GA4 over-counts badly and PostHog is the truth so
 
 **The "Real Users" lens** (added commit 507985b130, "tag-don't-block"):
 - Exclude owner: `properties.is_owner != 'true'` (set via `?bwsc-owner=1` → localStorage → posthog super-property; GA4 `traffic_type=internal`).
-- Exclude bot geos: `properties.$geoip_country_code NOT IN ('SG','CN','VN','HK')`. **Hong Kong added 2026-09-15 (BRO-3419):** 100-741 sessions/week from Jun 29 with sessions == users every week (one page per visitor) while GA4 saw ~5/week — PostHog-only bots that GA4 filters. The one definition is `REAL_USERS_WHERE` in `scripts/lib/posthog-query.js`; the saved PostHog insights below still carry the old 3-geo filter.
+- Exclude bot geos: `properties.$geoip_country_code NOT IN ('SG','CN','VN','HK','MX')`. **Hong Kong added 2026-09-15 (BRO-3419):** 100-741 sessions/week from Jun 29 with sessions == users every week (one page per visitor) while GA4 saw ~5/week — PostHog-only bots that GA4 filters. Mexico added for the PostHog bot signature in BRO-8197. The one definition is `REAL_USERS_WHERE` in `scripts/lib/posthog-query.js`; the saved PostHog insights below still carry the old 3-geo filter.
 - Saved PostHog insights: `Real Users — Pageviews` (id 7864729), `Top Pages` (7864730), `Geo Sanity Check` (7864731). Project ID 332742.
 - Applying the lens barely moves PostHog totals (it already filters bots) — the bot problem is a GA4-only artifact. Don't expect the lens to "fix" GA; just use PostHog.
 

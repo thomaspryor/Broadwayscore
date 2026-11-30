@@ -74,8 +74,9 @@ async function phQuery(hogql) {
 //   HK: added 2026-09-15 (BRO-3419) — 100-741 sessions/week since Jun 29 with
 //       sessions == users every week (one page per visitor, zero repeats) while
 //       GA4 saw ~5 HK sessions/week; PostHog-only bots that GA4 filters out.
+//   MX: weekly audit found 101 sessions, 101 users and 1.05 pageviews/session (BRO-8197).
 const REAL_USERS_WHERE = `
-  (JSONExtractString(properties,'$geoip_country_code') NOT IN ('SG','CN','VN','HK')
+  (JSONExtractString(properties,'$geoip_country_code') NOT IN ('SG','CN','VN','HK','MX')
    OR JSONExtractString(properties,'$geoip_country_code') = '')
   AND coalesce(JSONExtractString(properties,'is_owner'),'') != 'true'`;
 
