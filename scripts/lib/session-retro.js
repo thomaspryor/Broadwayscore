@@ -286,7 +286,7 @@ function retroStatus(rows, sessionId) {
   return { recorded: true, flagged, closed, row };
 }
 
-function report(r) {
+function report(r, closure = null) {
   const L = [`Session ${r.sessionId || '?'}: ${r.hours}h from first edit to end (${r.activeHours}h active)`];
   L.push(`Land refusals: ${r.landRefusals.length}${r.landRefusals.map((x) => `\n  - ${x.why}`).join('')}`);
   L.push(`Hook blocks: ${JSON.stringify(r.hookBlocks)}  Bypasses: ${JSON.stringify(r.bypasses)}`);
@@ -294,7 +294,9 @@ function report(r) {
   if (r.repeats.length) L.push('Reruns: ' + r.repeats.map((x) => `${x.times}x ${x.command}`).join(' | '));
   if (r.longWaits.length) L.push(`Waits over ${T.gapMin} min: ${r.longWaits.length} (longest ${Math.max(...r.longWaits.map((w) => w.minutes))} min)`);
   for (const [code, g] of Object.entries(r.gates || {})) if (g.wouldBlock) L.push(`Stop gate ${code} would block a close now: ${g.reason || '?'} (fix it before closing; this is recorded either way)`);
-  L.push(r.triggers.length ? `RETRO REQUIRED (${r.triggers.join('; ')}): turn each finding into a fix now or a card, then re-run with --record --fixes=BRO-N,<sha> (or --no-action="<why nothing needs fixing>"). A memory note is not a fix.` : 'No retro threshold crossed.');
+  // BRO-8548: a retro already closed by --fixes/--no-action must not tell the worker to do it again.
+  if (r.triggers.length && closure) L.push(`Retro closed (${r.triggers.join('; ')}): ${closure}. Nothing more to record.`);
+  else L.push(r.triggers.length ? `RETRO REQUIRED (${r.triggers.join('; ')}): turn each finding into a fix now or a card, then re-run with --record --fixes=BRO-N,<sha> (or --no-action="<why nothing needs fixing>"). A memory note is not a fix.` : 'No retro threshold crossed.');
   return L.join('\n');
 }
 
@@ -380,13 +382,19 @@ async function main(argv) {
     fs.appendFileSync(LEDGER, JSON.stringify({ v: 2, sessionId: r.sessionId, webSessionId: webSessionId(), gates: r.gates, ...(skeptic ? { skeptic } : {}), ...(gatesErrors.length ? { gatesErrors } : {}), endAt: r.endAt, recordedAt: new Date().toISOString(), hours: r.hours, activeHours: r.activeHours, hookBlockCount: r.hookBlockCount, restarts: r.restarts, bypassCount: r.bypassCount, landRefusalCount: r.landRefusals.length, landPushes: r.landPushes, signals: signals(r), triggers: r.triggers, links: pl.links, noAction: pl.noAction }) + '\n');
     r.links = pl.links; r.noAction = pl.noAction;
   }
-  console.log(opt.json ? JSON.stringify(r, null, 2) : report(r));
+  // Closure is decided BEFORE printing (BRO-8548): the report's RETRO REQUIRED line used to print from the triggers alone,
+  // so a worker that had just recorded --no-action was told to record again.
   let closed = (r.links && r.links.length) || r.noAction;
+  let closure = r.links && r.links.length ? `linked ${r.links.join(', ')}` : r.noAction ? `no-action: ${r.noAction}` : null;
   if (!closed && !opt.record) {
     // A bare --check must honour a row already recorded with links (the Stop gate re-runs it).
     const st = retroStatus(readLedger(), r.sessionId);
-    if (st.recorded && st.closed) { closed = true; if (!opt.json) console.log('Retro already recorded with links or a no-action reason for this session.'); }
+    if (st.recorded && st.closed) {
+      closed = true;
+      closure = st.row && st.row.links && st.row.links.length ? `linked ${st.row.links.join(', ')}` : `no-action: ${st.row && st.row.noAction || 'recorded'}`;
+    }
   }
+  console.log(opt.json ? JSON.stringify(r, null, 2) : report(r, closed ? closure : null));
   return opt.check && r.triggers.length && !closed ? 10 : 0;
 }
 
