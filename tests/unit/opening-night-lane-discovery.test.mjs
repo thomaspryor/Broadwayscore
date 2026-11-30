@@ -1046,6 +1046,8 @@ test('own-host section index and feed finds are vetted to their outlet: TheaterM
 // the path gate the way its adapter offers it. A new source without a sample fails here, so a source whose every review the
 // gate refuses (TheaterMania 309/309, L&SA 101/101 before this) cannot be added silently again.
 const LANE_SOURCE_SAMPLE_REVIEW = {
+  totaltheater1: 'https://totaltheater1.wordpress.com/2026/11/27/its-a-wonderful-life-a-live-radio-play/',
+  'tv-and-city': 'https://tvandcity.com/2026/11/23/its-a-wonderful-life-broadway-review-radio-play/',
   'the-komisar-scoop': 'https://www.thekomisarscoop.com/2026/11/a-few-good-men-is-ironic-label-of-immoral-killer-military/',
   theatermania: 'https://www.theatermania.com/news/review-a-dental-lab-technician-wrestles-with-questions-of-career-and-family-in-off-beat-a-good-day-to-me-not-to-you_1721265/',
   nytg: 'https://www.newyorktheatreguide.com/reviews/review-of-a-soldiers-play-starring-david-alan-grier-blair-underwood-on-broadway',
@@ -1111,6 +1113,8 @@ test('guard: every lane index and feed outlet has a real review URL the path gat
 // judged on URL plus headline (looksReviewLike), so a feed whose reviews say "review" in neither never admits one.
 // 4Columns (BRO-7199 ship-check) was added with show-titled headlines like "Bug" and would have found nothing.
 const LANE_FEED_SAMPLE_HEADLINE = {
+  totaltheater1: ['It’s a Wonderful Life: A Live Radio Play', 'It’s a Wonderful Life: A Live Radio Play'],
+  'tv-and-city': ['It’s a Wonderful Life: A Live Radio Play', 'It’s a Wonderful Life: A Live Radio Play'],
   'washington-square-news': ['Review: ‘A Few Good Men’ fails to meet the moment', 'A Few Good Men'],
   'the-recs': ['The Hunger Games on Stage ★★★★', 'The Hunger Games: On Stage'],
   'new-york-notebook': ['*** Oedipus', 'Oedipus'],

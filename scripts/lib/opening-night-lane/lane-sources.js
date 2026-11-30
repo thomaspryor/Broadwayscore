@@ -83,6 +83,9 @@ const LANE_FEEDS = [
   { url: 'https://theaterscene.com/feed/', outletId: 'theater-scene', name: 'Theater Scene (.com)' },
   // BRO-7435: and on theaterscene.org under /YYYY/MM/<slug>/ (Rope, The Unbelievers, Aftermath), headlined with the show title alone.
   { url: 'https://theaterscene.org/feed/', outletId: 'theater-scene', name: 'Theater Scene (.org)', titledReviews: true },
+  // On time for It's a Wonderful Life (2026-11-23) with no lane source; both headline a review with the show title.
+  { url: 'https://totaltheater1.wordpress.com/feed/', outletId: 'totaltheater1', name: 'TotalTheater', titledReviews: true },
+  { url: 'https://tvandcity.com/feed/', outletId: 'tv-and-city', name: 'TV and City', titledReviews: true },
   { url: 'https://thefrontrowcenter.com/feed', outletId: 'front-row-center', name: 'Front Row Center' },
   { url: 'https://thecontending.com/feed/', outletId: 'the-contending', name: 'The Contending' },
   { url: 'https://t2conline.com/feed/', outletId: 'times-square-chronicles', name: 'Times Square Chronicles' },
