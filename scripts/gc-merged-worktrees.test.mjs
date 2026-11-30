@@ -160,3 +160,28 @@ test('gc-merged-worktrees.sh runs the headroom tiers after the worktree pass (fi
     assert.doesNotMatch(execFileSync('bash', [script, '--dry-run'], { env: noSeam, encoding: 'utf8', timeout: 120000 }), /headroom/);
   } finally { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
+
+test('headroom CLI refuses a temp-path --home that symlinks to the real home (ship-check/Codex)', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'headroom-link-'));
+  const link = path.join(tmp, 'home');
+  fs.symlinkSync(os.homedir(), link);
+  try {
+    const out = execFileSync('node', [path.join(path.dirname(fileURLToPath(import.meta.url)), 'lib/disk-headroom-tiers.js'), '--floor-gb=40', '--free-gb=0', '--dry-run', `--home=${link}`],
+      { encoding: 'utf8', env: { ...process.env, WORKTREE_GC_HEADROOM_IGNORE_BUSY: '1' } });
+    assert.match(out, /--home rejected/);
+    assert.doesNotMatch(out, /WOULD-CLEAN/);
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
+test('run(): above the floor sizes nothing and deletes nothing', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'headroom-above-'));
+  try {
+    fs.mkdirSync(path.join(tmp, '.npm/_cacache'), { recursive: true });
+    fs.writeFileSync(path.join(tmp, '.npm/_cacache/x'), 'x'.repeat(4096));
+    const tiers = require('./lib/disk-headroom-tiers.js');
+    const r = tiers.run({ floorGb: 40, freeGbOverride: 100, home: tmp, log: () => {}, isRunning: () => false });
+    assert.equal(r.freed, 0);
+    assert.deepEqual(r.picked, []);
+    assert.ok(fs.existsSync(path.join(tmp, '.npm/_cacache/x')));
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
