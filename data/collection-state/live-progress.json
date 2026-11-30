@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-11-30T22:37:57.670Z",
-  "processed": 0,
-  "failed": 1,
-  "successRate": "0%",
+  "updatedAt": "2026-11-30T22:46:57.134Z",
+  "processed": 1,
+  "failed": 0,
+  "successRate": "100.0%",
   "tierBreakdown": {
-    "playwright": 0,
+    "playwright": 1,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
@@ -14,18 +14,6 @@
     "archiveToday": 0,
     "archive": 0
   },
-  "browserbaseSessions": 1,
-  "recentActivity": [
-    {
-      "t": "2026-11-30T22:37:02.692Z",
-      "event": "bb-session",
-      "session": "7bc2fd94",
-      "url": "https://www.nytimes.com/theater/little-shop-of-horrors-texas-lawsuit-title-ix"
-    },
-    {
-      "t": "2026-11-30T22:37:03.634Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    }
-  ]
+  "browserbaseSessions": 0,
+  "recentActivity": []
 }

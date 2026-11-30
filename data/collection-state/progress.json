@@ -1,11 +1,13 @@
 {
-  "processed": [],
-  "failed": [
-    "little-shop-of-horrors-regional-2026-la-mirada-theatre-for-the-performing-arts/nytimes--unknown.json"
+  "processed": [
+    "a-christmas-carol-west-end-2026/stagetopage--unknown.json"
   ],
+  "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [],
+    "playwright": [
+      "a-christmas-carol-west-end-2026/stagetopage--unknown.json"
+    ],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
@@ -15,19 +17,7 @@
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-11-30T22:36:54.940Z",
-  "lastProcessed": "little-shop-of-horrors-regional-2026-la-mirada-theatre-for-the-performing-arts/nytimes--unknown.json",
-  "log": [
-    {
-      "t": "2026-11-30T22:37:02.692Z",
-      "event": "bb-session",
-      "session": "7bc2fd94",
-      "url": "https://www.nytimes.com/theater/little-shop-of-horrors-texas-lawsuit-title-ix"
-    },
-    {
-      "t": "2026-11-30T22:37:03.634Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    }
-  ]
+  "startTime": "2026-11-30T22:46:21.090Z",
+  "lastProcessed": "a-christmas-carol-west-end-2026/stagetopage--unknown.json",
+  "log": []
 }
