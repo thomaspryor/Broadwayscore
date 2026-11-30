@@ -925,7 +925,7 @@ flush() {
     elif is_safe_dirty "$path"; then
       log "WOULD-FORCE-REMOVE  [$CURRENT_REPO_NAME] $(basename "$path") — $branch merged, only generated churn dirty"
       removed=$((removed+1))
-    elif salvage_out=$(salvage_worktree "$path" --check-only); then
+    elif salvage_out=$(salvage_worktree "$path" --check-only) && lease_still_clear "$path"; then
       log "WOULD-SALVAGE-REMOVE  [$CURRENT_REPO_NAME] $(basename "$path") — $branch merged, only session notes dirty; would copy to salvage dir ($salvage_out)"
       removed=$((removed+1))
     else
@@ -1004,6 +1004,12 @@ flush() {
     removed=$((removed+1))
     removed_freed_kb=$((removed_freed_kb + removal_sz))
   else
+    # BRO-8526: a job that resumed during the salvage scan holds a lease now.
+    # Stop here: the dirty-tree arm below would strip its node_modules/.next.
+    if [ -n "${salvage_out:-}" ] && ! lease_still_clear "$path"; then
+      log "SKIP  [$CURRENT_REPO_NAME] $(basename "$path") — $branch merged, but a job took its lease during the salvage scan; not removing or stripping"
+      skipped=$((skipped+1)); path="" branch=""; return
+    fi
     # BRO-2624: `git worktree remove` fails for more reasons than a dirty tree
     # (the LOCKED case is already preempted above, but a lock race between
     # that check and this remove call — or a submodule/permissions error —
