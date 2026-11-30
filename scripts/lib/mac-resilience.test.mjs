@@ -67,22 +67,61 @@ test('quiet machine: no kills', () => {
   assert.equal(plan.repackCount, 0);
 });
 
-test('detectDowntime: 27h FileVault gap is down; 2-min tick is not; first run is not', () => {
-  const now = Date.parse('2026-11-30T01:20:00Z');
-  assert.equal(lib.detectDowntime({ prevAliveMs: Date.parse('2026-11-28T22:25:00Z'), nowMs: now }).down, true);
-  assert.equal(lib.detectDowntime({ prevAliveMs: now - 120000, nowMs: now }).down, false);
-  assert.equal(lib.detectDowntime({ prevAliveMs: undefined, nowMs: now }).down, false);
+test('argv0 anchoring: wrappers, greps and prompts mentioning git gc are not repacks', () => {
+  const ps = `
+  10 1 05:00 /bin/zsh -c cd /x && /usr/bin/git gc --auto
+  11 1 05:00 grep /git repack
+  12 1 05:00 /Users/tompryor/.local/bin/claude -p run git maintenance run --auto now
+  13 1 05:00 /usr/bin/git --no-pager -c gc.auto=0 maintenance run --auto
+  `;
+  const plan = lib.planRepackKills(lib.parsePs(ps));
+  assert.deepEqual(plan.kill, [13]);
 });
 
-test('catchUpPlan: only loaded labels; Sunday-only job only on Sunday ET', () => {
-  const loaded = ['com.broadwayscore.gap-recovery-nightly', 'com.broadwayscore.newsletter-sunday-review', 'com.other'];
-  // Sun 2026-11-29 20:20 ET
-  const sun = Date.parse('2026-11-30T01:20:00Z');
-  assert.deepEqual(lib.catchUpPlan({ loadedLabels: loaded, nowMs: sun }),
-    ['com.broadwayscore.gap-recovery-nightly', 'com.broadwayscore.newsletter-sunday-review']);
-  const mon = sun + 24 * 3600 * 1000;
-  assert.deepEqual(lib.catchUpPlan({ loadedLabels: loaded, nowMs: mon }), ['com.broadwayscore.gap-recovery-nightly']);
-  assert.ok(!lib.CATCH_UP_JOBS.some((j) => j.label === 'com.broadwayscore.morning-digest'));
+test('detectDowntime: real reboot gap is down; sleep gap, 2-min tick and first run are not', () => {
+  // Real 2026-11-28 event: last alive 17:25 ET, boot 17:38 ET, login 2026-11-29 20:17 ET.
+  const prev = Date.parse('2026-11-28T22:25:00Z');
+  const boot = Date.parse('2026-11-28T22:38:54Z');
+  const now = Date.parse('2026-11-30T01:20:00Z');
+  assert.equal(lib.detectDowntime({ prevAliveMs: prev, nowMs: now, bootMs: boot }).down, true);
+  // 8h overnight sleep: boot is long before the stamp
+  assert.equal(lib.detectDowntime({ prevAliveMs: prev, nowMs: prev + 8 * 3600e3, bootMs: prev - 86400e3 }).down, false);
+  assert.equal(lib.detectDowntime({ prevAliveMs: now - 120000, nowMs: now, bootMs: boot }).down, false);
+  assert.equal(lib.detectDowntime({ prevAliveMs: undefined, nowMs: now, bootMs: boot }).down, false);
+});
+
+test('latestSlotInWindow: daily, multi-slot and weekly calendar entries', () => {
+  const from = new Date(2026, 10, 28, 17, 25).getTime(); // Sat local
+  const to = new Date(2026, 10, 29, 20, 20).getTime();   // Sun local
+  assert.equal(lib.latestSlotInWindow([{ Hour: 7, Minute: 35 }], from, to), new Date(2026, 10, 29, 7, 35).getTime());
+  assert.equal(lib.latestSlotInWindow([{ Hour: 9, Minute: 0 }, { Hour: 21, Minute: 0 }], from, to), new Date(2026, 10, 29, 9, 0).getTime());
+  assert.equal(lib.latestSlotInWindow([{ Weekday: 0, Hour: 9, Minute: 0 }], from, to), new Date(2026, 10, 29, 9, 0).getTime());
+  assert.equal(lib.latestSlotInWindow([{ Weekday: 5, Hour: 8, Minute: 0 }], from, to), null);
+  assert.equal(lib.latestSlotInWindow([], from, to), null);
+  // short outage that covered no slot
+  assert.equal(lib.latestSlotInWindow([{ Hour: 7, Minute: 35 }], from, from + 3600e3 * 4), null);
+});
+
+test('catchUpPlan: only loaded jobs whose slot fell in the gap; weekly review capped at 24h late', () => {
+  const schedules = {
+    'com.broadwayscore.gap-recovery-nightly': [{ Hour: 1, Minute: 30 }],
+    'com.broadwayscore.newsletter-sunday-review': [{ Weekday: 0, Hour: 9, Minute: 0 }],
+    'com.broadwayscore.digest-autofix': [{ Hour: 7, Minute: 35 }],
+  };
+  const loaded = Object.keys(schedules);
+  const from = new Date(2026, 10, 28, 17, 25).getTime();
+  const sunNight = new Date(2026, 10, 29, 20, 20).getTime();
+  assert.deepEqual(lib.catchUpPlan({ loadedLabels: loaded, schedules, downFromMs: from, nowMs: sunNight }),
+    ['com.broadwayscore.gap-recovery-nightly', 'com.broadwayscore.digest-autofix', 'com.broadwayscore.newsletter-sunday-review']);
+  // Same outage discovered Tuesday: the Sunday review is >24h late, skip it
+  const tue = new Date(2026, 11, 1, 10, 0).getTime();
+  assert.deepEqual(lib.catchUpPlan({ loadedLabels: loaded, schedules, downFromMs: from, nowMs: tue }),
+    ['com.broadwayscore.gap-recovery-nightly', 'com.broadwayscore.digest-autofix']);
+  // Unloaded job never resurrected
+  assert.deepEqual(lib.catchUpPlan({ loadedLabels: [], schedules, downFromMs: from, nowMs: sunNight }), []);
+  for (const retired of ['morning-digest', 'backfill-gather', 'feedback-overnight']) {
+    assert.ok(!lib.CATCH_UP_JOBS.some((j) => j.label.endsWith(retired)), retired);
+  }
 });
 
 test('gcDue: only 03-05h, at most once per ~day', () => {

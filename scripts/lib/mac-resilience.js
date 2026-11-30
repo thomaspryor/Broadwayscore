@@ -13,22 +13,23 @@
  * The guard's three jobs, each a pure function here so they are testable:
  *   1. planRepackKills: kill every auto-triggered gc/maintenance tree, and all
  *      but the oldest of any other concurrent repack trees.
- *   2. detectDowntime + catchUpPlan: after a gap, kickstart the daily jobs
- *      that missed their calendar slot.
+ *   2. detectDowntime + catchUpPlan: after a real reboot, kickstart the daily
+ *      jobs whose calendar slot fell inside the downtime.
  *   3. gcDue: one controlled, niced, memory-capped gc per night instead.
  */
 
 const HOUR = 3600 * 1000;
 
 // Daily/weekly launchd jobs that are safe to run late (idempotent, no
-// time-of-day side effect). Deliberately excluded: morning-digest (sent by the
-// GitHub Action since BRO-6764), wsj-cookie-refresh (monthly, needs a browser),
-// claude-token-soak (one-off).
+// time-of-day side effect). A job is only kicked when one of its own
+// StartCalendarInterval slots fell inside the downtime (read from its plist).
+// Deliberately excluded: morning-digest (sent by the GitHub Action since
+// BRO-6764), backfill-gather (retired BRO-4146, unloads itself),
+// feedback-overnight (heavy simulator/visual-gate run meant for 02:15 only),
+// worktree-gc (its StartInterval 3600 already self-heals), wsj-cookie-refresh
+// (needs a browser), claude-token-soak (one-off).
 const CATCH_UP_JOBS = [
   { label: 'com.broadwayscore.gap-recovery-nightly' },
-  { label: 'com.broadwayscorecard.feedback-overnight' },
-  { label: 'com.broadwayscore.backfill-gather' },
-  { label: 'com.broadwayscore.worktree-gc' },
   { label: 'com.broadwayscore.predispatch-queue-audit' },
   { label: 'com.broadwayscore.digest-autofix' },
   { label: 'com.broadwayscore.infra-gate-registration' },
@@ -36,9 +37,9 @@ const CATCH_UP_JOBS = [
   { label: 'com.broadwayscore.worktree-gc-freshness' },
   { label: 'com.broadwayscore.claude-auth-health' },
   { label: 'com.tompryor.claude-token-health' },
-  // Weekly. Its own lock skips it if it already ran today; only worth running
-  // on the Sunday it exists for (the newsletter goes out Monday).
-  { label: 'com.broadwayscore.newsletter-sunday-review', weekdayET: 0 },
+  // Weekly pre-send newsletter review: pointless once the newsletter is out,
+  // and each run is an Opus session. Its own lock also skips a same-day rerun.
+  { label: 'com.broadwayscore.newsletter-sunday-review', maxLateHours: 24 },
 ];
 
 /** Parse macOS `ps -o etime` ([[dd-]hh:]mm:ss) to seconds. */
@@ -59,12 +60,15 @@ function parsePs(text) {
   return out;
 }
 
-const GIT_BIN = String.raw`(?:^|/)git(?:\s+-[cC]\s+\S+)*\s+`;
+// Anchored to argv0, so a shell wrapper, grep or prompt that merely mentions
+// "/usr/bin/git gc" is never treated as a repack (review finding, BRO-8530).
+// Global options (-c k=v, -C dir, --no-pager, --git-dir=x) are skipped.
+const GIT_BIN = String.raw`^(?:\S*/)?git(?:\s+(?:-[cC]\s+\S+|--[\w-]+(?:=\S+)?))*\s+`;
 const AUTO_ROOT = new RegExp(GIT_BIN + String.raw`(?:maintenance\s+run\b.*--auto\b|gc\b.*--auto\b)`);
 const REPACK_ROOT = new RegExp(GIT_BIN + String.raw`(?:gc|repack|maintenance\s+run)\b`);
 // Repack-spawned pack-objects writes into objects/pack/.tmp-*; fetch/push
 // pack-objects use --stdout and are never touched.
-const REPACK_PACK_OBJECTS = /(?:^|\/)git(?:-core\/git)?\s+pack-objects\b.*\bobjects\/pack\/\.tmp-/;
+const REPACK_PACK_OBJECTS = /^(?:\S*\/)?git\s+pack-objects\b.*\bobjects\/pack\/\.tmp-/;
 
 function isRepackish(args) {
   return AUTO_ROOT.test(args) || REPACK_ROOT.test(args) || REPACK_PACK_OBJECTS.test(args);
@@ -74,11 +78,12 @@ function isRepackish(args) {
  * Decide which pids to kill. A "root" is a repack-ish process whose parent is
  * not repack-ish (detached maintenance is reparented to launchd, pid 1).
  * Auto roots are always killed (gc.auto is meant to be 0 on this Mac). Of the
- * remaining roots, the oldest survives and the rest are killed. Killing a root
- * includes its whole descendant tree.
+ * remaining roots, the oldest survives and the rest are killed, across all
+ * repos: a manual `git gc` running alongside another repack is killed too;
+ * that is the price of never having two multi-GB repacks at once. Killing a
+ * root includes its whole descendant tree.
  * @param {{pid:number,ppid:number,etimeSec:number,args:string}[]} procs
  * @param {{maxConcurrent?:number, protectPids?:number[]}} [opts]
- * @returns {{kill:number[], reasons:string[]}}
  */
 function planRepackKills(procs, opts = {}) {
   const maxConcurrent = opts.maxConcurrent ?? 1;
@@ -118,7 +123,7 @@ function planRepackKills(procs, opts = {}) {
       survivors.push(r);
     }
   }
-  // Protected roots (our own controlled gc) always count against the cap first.
+  // Protected roots (our own controlled gc) count against the cap first, then oldest.
   survivors.sort((a, b) => (protect.has(b.pid) - protect.has(a.pid)) || (b.etimeSec - a.etimeSec));
   for (const r of survivors.slice(maxConcurrent)) {
     if (protect.has(r.pid)) continue;
@@ -129,32 +134,58 @@ function planRepackKills(procs, opts = {}) {
 }
 
 /**
- * Was the Mac down (off, frozen, asleep or logged out) since the last tick?
+ * Was the Mac really down (crashed/rebooted) since the last tick? Needs BOTH a
+ * >=3h gap in the guard's own stamp AND a boot after that stamp. Plain sleep is
+ * excluded on purpose: launchd already runs a missed calendar job on wake, so
+ * catching up after sleep would double-run it (review finding, BRO-8530).
  * A missing stamp (first run after install) is never a gap.
  */
-function detectDowntime({ prevAliveMs, nowMs, thresholdMs = 3 * HOUR }) {
-  if (!Number.isFinite(prevAliveMs) || prevAliveMs <= 0) return { down: false, gapMs: 0 };
+function detectDowntime({ prevAliveMs, nowMs, bootMs, thresholdMs = 3 * HOUR }) {
+  if (!Number.isFinite(prevAliveMs) || prevAliveMs <= 0) return { down: false, gapMs: 0, reason: 'no stamp' };
   const gapMs = nowMs - prevAliveMs;
-  return { down: gapMs >= thresholdMs, gapMs };
+  if (gapMs < thresholdMs) return { down: false, gapMs, reason: 'short gap' };
+  if (!(Number.isFinite(bootMs) && bootMs > prevAliveMs)) return { down: false, gapMs, reason: 'no reboot (sleep)' };
+  return { down: true, gapMs, reason: 'rebooted' };
 }
 
-/** Weekday (0=Sun) in America/New_York. */
-function weekdayET(nowMs) {
-  const name = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short' }).format(new Date(nowMs));
-  return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(name);
+/** Does a launchd StartCalendarInterval entry match this local Date? */
+function slotMatches(entry, d) {
+  return (entry.Minute === undefined || entry.Minute === d.getMinutes())
+    && (entry.Hour === undefined || entry.Hour === d.getHours())
+    && (entry.Day === undefined || entry.Day === d.getDate())
+    && (entry.Month === undefined || entry.Month === d.getMonth() + 1)
+    && (entry.Weekday === undefined || entry.Weekday % 7 === d.getDay());
+}
+
+/** Latest scheduled slot (ms) in (startMs, endMs], or null. Local time, minute steps, capped at 14 days. */
+function latestSlotInWindow(entries, startMs, endMs) {
+  if (!entries || !entries.length) return null;
+  const floor = Math.max(startMs, endMs - 14 * 24 * HOUR);
+  const d = new Date(endMs);
+  d.setSeconds(0, 0);
+  for (let t = d.getTime(); t > floor; t -= 60000) {
+    const at = new Date(t);
+    if (entries.some((e) => slotMatches(e, at))) return t;
+  }
+  return null;
 }
 
 /**
- * Which jobs to kickstart after a gap. Only labels launchd actually has loaded,
- * so a retired/unloaded job is never resurrected.
+ * Which jobs to kickstart after real downtime: loaded, on the allow-list, and
+ * one of the job's own calendar slots fell inside the downtime window.
+ * @param {{loadedLabels:string[], schedules:Object<string,object[]>, downFromMs:number, nowMs:number}} a
  */
-function catchUpPlan({ loadedLabels, nowMs, jobs = CATCH_UP_JOBS }) {
+function catchUpPlan({ loadedLabels, schedules, downFromMs, nowMs, jobs = CATCH_UP_JOBS }) {
   const loaded = new Set(loadedLabels);
-  const wd = weekdayET(nowMs);
-  return jobs
-    .filter((j) => loaded.has(j.label))
-    .filter((j) => j.weekdayET === undefined || j.weekdayET === wd)
-    .map((j) => j.label);
+  const out = [];
+  for (const j of jobs) {
+    if (!loaded.has(j.label)) continue;
+    const slot = latestSlotInWindow(schedules[j.label], downFromMs, nowMs);
+    if (slot === null) continue;
+    if (j.maxLateHours !== undefined && nowMs - slot > j.maxLateHours * HOUR) continue;
+    out.push(j.label);
+  }
+  return out;
 }
 
 /** One controlled gc per night, in the 03:00-05:59 local window. */
@@ -171,7 +202,8 @@ module.exports = {
   isRepackish,
   planRepackKills,
   detectDowntime,
-  weekdayET,
+  slotMatches,
+  latestSlotInWindow,
   catchUpPlan,
   gcDue,
 };

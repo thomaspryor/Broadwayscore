@@ -63,7 +63,10 @@ function pidAlive(pid) {
 function ourGcPid() {
   try {
     const pid = parseInt(fs.readFileSync(GC_LOCK, 'utf8'), 10);
-    return pid && pidAlive(pid) ? pid : null;
+    if (!pid || !pidAlive(pid)) return null;
+    // Guard against pid reuse: the live pid must still be our gc worker.
+    const args = spawnSync('/bin/ps', ['-o', 'args=', '-p', String(pid)], { encoding: 'utf8' }).stdout || '';
+    return args.includes('mac-resilience-guard.js --gc-worker') ? pid : null;
   } catch { return null; }
 }
 
@@ -94,21 +97,50 @@ function reapStorm() {
   return { ...plan, procs };
 }
 
+function bootTimeMs() {
+  // "{ sec = 1795905534, usec = 23532 } Sat Nov 28 17:38:54 2026"
+  const out = spawnSync('/usr/sbin/sysctl', ['-n', 'kern.boottime'], { encoding: 'utf8' }).stdout || '';
+  const m = out.match(/sec = (\d+)/);
+  return m ? +m[1] * 1000 : NaN;
+}
+
+function calendarFor(label) {
+  const p = path.join(HOME, 'Library', 'LaunchAgents', `${label}.plist`);
+  const r = spawnSync('/usr/bin/plutil', ['-extract', 'StartCalendarInterval', 'json', '-o', '-', p], { encoding: 'utf8' });
+  if (r.status !== 0) return [];
+  try { const v = JSON.parse(r.stdout); return Array.isArray(v) ? v : [v]; } catch { return []; }
+}
+
+const CATCH_UP_COOLDOWN_MS = 6 * 3600 * 1000;
+
 function catchUp(state, nowMs) {
-  const { down, gapMs } = lib.detectDowntime({ prevAliveMs: state.lastAliveMs, nowMs });
-  if (!down) return null;
+  const det = lib.detectDowntime({ prevAliveMs: state.lastAliveMs, nowMs, bootMs: bootTimeMs() });
+  if (!det.down) {
+    if (det.gapMs >= 3 * 3600 * 1000) log(`gap ${(det.gapMs / 3600000).toFixed(1)}h but ${det.reason}; no catch-up (launchd re-runs missed jobs after sleep)`);
+    return null;
+  }
+  if (state.lastCatchUpMs && nowMs - state.lastCatchUpMs < CATCH_UP_COOLDOWN_MS) {
+    log('downtime detected but a catch-up ran within 6h; skipping');
+    return null;
+  }
   const list = spawnSync('/bin/launchctl', ['list'], { encoding: 'utf8' }).stdout || '';
   const loaded = list.split('\n').map((l) => l.split('\t')[2]).filter(Boolean);
-  const labels = lib.catchUpPlan({ loadedLabels: loaded, nowMs });
-  log(`downtime: ${(gapMs / 3600000).toFixed(1)}h gap; catching up ${labels.length} job(s)`);
-  if (!DRY) {
-    // Staggered in a detached child so 11 heavy jobs don't all start at once
-    // (the exact load spike that froze the Mac) and this tick stays short.
-    const uid = process.getuid();
-    const script = labels.map((l) => `/bin/launchctl kickstart gui/${uid}/${l}; sleep 90`).join('; ');
-    if (script) spawn('/bin/bash', ['-c', script], { detached: true, stdio: 'ignore' }).unref();
+  const schedules = Object.fromEntries(lib.CATCH_UP_JOBS.map((j) => [j.label, calendarFor(j.label)]));
+  const labels = lib.catchUpPlan({ loadedLabels: loaded, schedules, downFromMs: state.lastAliveMs, nowMs });
+  const skipped = lib.CATCH_UP_JOBS.map((j) => j.label).filter((l) => !labels.includes(l));
+  log(`downtime: ${(det.gapMs / 3600000).toFixed(1)}h gap (rebooted); catching up ${labels.length} job(s): ${labels.join(', ') || '-'}; not due/unloaded: ${skipped.join(', ') || '-'}`);
+  // Stamp BEFORE spawning: if a later write failed, every 2-min tick would
+  // otherwise re-fire the whole catch-up (review finding, BRO-8530).
+  writeState({ ...state, lastAliveMs: nowMs, lastAliveAt: new Date(nowMs).toISOString(), lastCatchUpMs: nowMs });
+  if (!DRY && labels.length) {
+    // Staggered 90s apart in a detached session (setsid via detached:true, so
+    // launchd's process-group cleanup at guard exit does not reach it) so the
+    // jobs never start together: a load spike is what froze the Mac.
+    const uid = String(process.getuid());
+    const script = 'for l in "$@"; do /bin/launchctl kickstart "gui/$UID_/$l"; sleep 90; done';
+    spawn('/bin/bash', ['-c', script, 'catchup', ...labels], { detached: true, stdio: 'ignore', env: { ...process.env, UID_: uid } }).unref();
   }
-  return { gapMs, labels, at: new Date(nowMs).toISOString() };
+  return { gapMs: det.gapMs, labels, at: new Date(nowMs).toISOString() };
 }
 
 function removeTmpGarbage(repo, nowMs) {
@@ -179,7 +211,7 @@ function main() {
     ...state,
     lastAliveMs: nowMs,
     lastAliveAt: new Date(nowMs).toISOString(),
-    ...(caught ? { lastCatchUp: caught } : {}),
+    ...(caught ? { lastCatchUp: caught, lastCatchUpMs: nowMs } : {}),
     ...(storm.kill.length ? { lastStormKill: { at: new Date(nowMs).toISOString(), pids: storm.kill.length, reasons: storm.reasons } } : {}),
     ...(gcStarted ? { lastGcStartMs: nowMs, lastGcStartAt: new Date(nowMs).toISOString() } : {}),
   });
