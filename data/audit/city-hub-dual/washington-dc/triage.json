@@ -755,6 +755,18 @@
    "status": "",
    "item": "show:les-miserables-regional-2026",
    "reason": "Our regional openingDate is the first review date (openingDateSource tic-first-review); page first-performance date is first preview. Previews are not tracked for regional shows."
+  },
+  "image:metamorphosis-regional-2026": {
+   "verdict": "false-positive",
+   "status": "",
+   "item": "image:metamorphosis-regional-2026",
+   "reason": "BRO-8528 triage, images opened 2026-11-30. The scorecard flag is no-poster (no images.poster field), not a wrong image. thumbnail.jpg is the production's own poster from georgetowner.com (data/image-sources.json): a cockroach on paper with 'PRESENTS', 'Franz Kafka' and the title cropped to 'AMORPHO'. Right show, but the source file is a tight crop and is the only image any listing carries, so it stays thumbnail-only as it is. Nothing better to promote."
+  },
+  "image:les-miserables-regional-2026": {
+   "verdict": "false-positive",
+   "status": "",
+   "item": "image:les-miserables-regional-2026",
+   "reason": "BRO-8528 triage, images opened 2026-11-30. The flag (no poster) is stale: images.poster now exists (public/images/shows/les-miserables-regional-2026/poster.webp, hero.webp), sourced from the Olney Theatre Center's own page banner OTC_LesMis_1600x1000 (data/image-sources.json). Opened: Les Miserables flag-and-barricade key art, correct show and company page."
   }
  }
 }

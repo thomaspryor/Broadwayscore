@@ -94,7 +94,7 @@
       "verdict": "confirmed",
       "status": "fixed",
       "item": "image:act-your-age-regional-2026",
-      "reason": "Replaced the venue photo/company logo with the image in data/audit/city-hub-dual/key-art-bro-7265-c.json (source in data/image-sources.json): Production photo of this Two Roads Theatre run (cast on set), the only fetchable image; its cartoon show art is on the BroadwayWorld listing, whose image host refuses the script. Checked by eye, not yet dual-model re-checked. BRO-7265."
+      "reason": "Replaced the venue photo/company logo with the image in data/audit/city-hub-dual/key-art-bro-7265-c.json (source in data/image-sources.json): Production photo of this Two Roads Theatre run (cast on set), the only fetchable image; its cartoon show art is on the BroadwayWorld listing, whose image host refuses the script. Checked by eye, not yet dual-model re-checked. BRO-7265. Weak pick, left as is (BRO-8528): opened, it is a cast photo of two actors on a couch. The cartoon show art exists only on BroadwayWorld, whose image host returns 403 to scripts, and a spoofed browser user agent is not allowed, so no legitimate source is reachable."
     },
     "show:crossing-delancey-regional-2026": {
       "verdict": "false-positive",
@@ -310,7 +310,7 @@
       "verdict": "confirmed",
       "status": "fixed",
       "item": "image:aktion-t4-regional-2026",
-      "reason": "Replaced the venue photo/company logo with the image in data/audit/city-hub-dual/key-art-bro-7265-c.json (source in data/image-sources.json): The Collective Troupe banner from the production's own ticket page (its titled poster there is only 309px wide). Checked by eye, not yet dual-model re-checked. BRO-7265."
+      "reason": "Replaced the venue photo/company logo with the image in data/audit/city-hub-dual/key-art-bro-7265-c.json (source in data/image-sources.json): The Collective Troupe banner from the production's own ticket page (its titled poster there is only 309px wide). Checked by eye, not yet dual-model re-checked. BRO-7265. Weak pick, left as is (BRO-8528): the production's titled poster is 309px, under the 400px floor in apply-verified-key-art.js, and this banner (The Collective Troupe presents, a snowy building with an ink swirl, no title) is the best image that clears it."
     },
     "show:wives-regional-2026": {
       "verdict": "false-positive",
@@ -857,6 +857,24 @@
       "status": "fixed",
       "item": "review:destiny-of-desire-regional-2026|https://aroundthetownchicago.com/theatre-reviews/destiny-of-desire|",
       "reason": "Source evidence (review text names another production) contradicts our record; corrected via fix plan bro-8257."
+    },
+    "image:barefoot-in-the-park-regional-2026": {
+      "verdict": "false-positive",
+      "status": "",
+      "item": "image:barefoot-in-the-park-regional-2026",
+      "reason": "BRO-8528 triage, images opened 2026-11-30. Flag is no-poster (no images.poster field), not a wrong image. thumbnail.jpg is the Taproot Theatre program cover for this run (title, by Neil Simon, May 13 to June 20, Karen Lund), 400x519, source in data/image-sources.json. Correct production art; it renders from the thumbnail."
+    },
+    "image:the-laugh-track-regional-2026": {
+      "verdict": "false-positive",
+      "status": "",
+      "item": "image:the-laugh-track-regional-2026",
+      "reason": "BRO-8528 triage, images opened 2026-11-30. Flag is no-poster (no images.poster field), not a wrong image. thumbnail.jpg is International City Theatre's art for this run ('The Laugh Track by Wendy MacLeod, A West Coast Premiere', pink TV set), 400x400, from downtownlongbeach.org (data/image-sources.json). Correct production art; it renders from the thumbnail."
+    },
+    "image:recent-alien-abductions-regional-2026": {
+      "verdict": "false-positive",
+      "status": "",
+      "item": "image:recent-alien-abductions-regional-2026",
+      "reason": "BRO-8528 triage, images opened 2026-11-30. Flag is no-poster (no images.poster field), not a wrong image. thumbnail.jpg is the production's BroadwayWorld promo card with the title (Recent Alien Abductions, Lynn Adrianna Freedman as Patria), 400x500. It is a single-cast-member card, so weak key art, but it is the only image any listing carries and the show title is on it, so it stays as is."
     }
   }
 }
