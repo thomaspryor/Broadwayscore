@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-30T01:47:10.044Z",
+  "generatedAt": "2026-11-30T02:00:12.281Z",
   "date": "2026-11-30",
   "logFile": "/home/runner/work/Broadwayscore/Broadwayscore/data/audit/stage-latency.jsonl",
-  "entryCount": 232562,
+  "entryCount": 235090,
   "shows": [
     {
       "showId": "ebony-scrooge-off-west-end-2026",
@@ -1046,21 +1046,6 @@
       ]
     },
     {
-      "showId": "the-last-victorian-regional-2026",
-      "reviewCount": 1,
-      "median_e2e_ms": null,
-      "p90_e2e_ms": null,
-      "per_stage_median_ms": {
-        "first-seen-to-collected": null,
-        "collected-to-scored": null,
-        "scored-to-rebuilt": null,
-        "rebuilt-to-deployed": null
-      },
-      "reviews_over_15min": 0,
-      "reviews_over_60min": 0,
-      "slowest_reviews": []
-    },
-    {
       "showId": "2-22-a-ghost-story-west-end-2021",
       "reviewCount": 1,
       "median_e2e_ms": 196168939,
@@ -1227,36 +1212,6 @@
         "collected-to-scored": null,
         "scored-to-rebuilt": 874308,
         "rebuilt-to-deployed": 193553424
-      },
-      "reviews_over_15min": 0,
-      "reviews_over_60min": 0,
-      "slowest_reviews": []
-    },
-    {
-      "showId": "dick-whittington-and-his-cat-off-west-end-2026",
-      "reviewCount": 3,
-      "median_e2e_ms": null,
-      "p90_e2e_ms": null,
-      "per_stage_median_ms": {
-        "first-seen-to-collected": null,
-        "collected-to-scored": 365531,
-        "scored-to-rebuilt": 628067,
-        "rebuilt-to-deployed": 33753856
-      },
-      "reviews_over_15min": 0,
-      "reviews_over_60min": 0,
-      "slowest_reviews": []
-    },
-    {
-      "showId": "much-ado-about-nothing-2026",
-      "reviewCount": 24,
-      "median_e2e_ms": null,
-      "p90_e2e_ms": null,
-      "per_stage_median_ms": {
-        "first-seen-to-collected": null,
-        "collected-to-scored": null,
-        "scored-to-rebuilt": null,
-        "rebuilt-to-deployed": null
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -1851,21 +1806,6 @@
       "slowest_reviews": []
     },
     {
-      "showId": "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026",
-      "reviewCount": 15,
-      "median_e2e_ms": null,
-      "p90_e2e_ms": null,
-      "per_stage_median_ms": {
-        "first-seen-to-collected": null,
-        "collected-to-scored": null,
-        "scored-to-rebuilt": null,
-        "rebuilt-to-deployed": null
-      },
-      "reviews_over_15min": 0,
-      "reviews_over_60min": 0,
-      "slowest_reviews": []
-    },
-    {
       "showId": "hamlet-hail-to-the-thief-off-west-end-2026",
       "reviewCount": 34,
       "median_e2e_ms": null,
@@ -2172,36 +2112,6 @@
       "slowest_reviews": []
     },
     {
-      "showId": "a-beautiful-noise-regional-2026",
-      "reviewCount": 7,
-      "median_e2e_ms": null,
-      "p90_e2e_ms": null,
-      "per_stage_median_ms": {
-        "first-seen-to-collected": null,
-        "collected-to-scored": null,
-        "scored-to-rebuilt": 236359,
-        "rebuilt-to-deployed": 102422547
-      },
-      "reviews_over_15min": 0,
-      "reviews_over_60min": 0,
-      "slowest_reviews": []
-    },
-    {
-      "showId": "a-christmas-story-the-musical-tour-2026",
-      "reviewCount": 1,
-      "median_e2e_ms": null,
-      "p90_e2e_ms": null,
-      "per_stage_median_ms": {
-        "first-seen-to-collected": null,
-        "collected-to-scored": null,
-        "scored-to-rebuilt": null,
-        "rebuilt-to-deployed": null
-      },
-      "reviews_over_15min": 0,
-      "reviews_over_60min": 0,
-      "slowest_reviews": []
-    },
-    {
       "showId": "assassins-regional-2026",
       "reviewCount": 3,
       "median_e2e_ms": null,
@@ -2219,81 +2129,6 @@
     {
       "showId": "speculations-off-west-end-2026",
       "reviewCount": 38,
-      "median_e2e_ms": null,
-      "p90_e2e_ms": null,
-      "per_stage_median_ms": {
-        "first-seen-to-collected": null,
-        "collected-to-scored": null,
-        "scored-to-rebuilt": null,
-        "rebuilt-to-deployed": null
-      },
-      "reviews_over_15min": 0,
-      "reviews_over_60min": 0,
-      "slowest_reviews": []
-    },
-    {
-      "showId": "cranford-off-west-end-2026",
-      "reviewCount": 25,
-      "median_e2e_ms": null,
-      "p90_e2e_ms": null,
-      "per_stage_median_ms": {
-        "first-seen-to-collected": null,
-        "collected-to-scored": null,
-        "scored-to-rebuilt": null,
-        "rebuilt-to-deployed": null
-      },
-      "reviews_over_15min": 0,
-      "reviews_over_60min": 0,
-      "slowest_reviews": []
-    },
-    {
-      "showId": "theater-of-the-mind-regional-2026",
-      "reviewCount": 4,
-      "median_e2e_ms": null,
-      "p90_e2e_ms": null,
-      "per_stage_median_ms": {
-        "first-seen-to-collected": null,
-        "collected-to-scored": null,
-        "scored-to-rebuilt": null,
-        "rebuilt-to-deployed": null
-      },
-      "reviews_over_15min": 0,
-      "reviews_over_60min": 0,
-      "slowest_reviews": []
-    },
-    {
-      "showId": "grim-regional-2026",
-      "reviewCount": 2,
-      "median_e2e_ms": null,
-      "p90_e2e_ms": null,
-      "per_stage_median_ms": {
-        "first-seen-to-collected": null,
-        "collected-to-scored": null,
-        "scored-to-rebuilt": null,
-        "rebuilt-to-deployed": null
-      },
-      "reviews_over_15min": 0,
-      "reviews_over_60min": 0,
-      "slowest_reviews": []
-    },
-    {
-      "showId": "tosca-english-national-opera-west-end-2026",
-      "reviewCount": 24,
-      "median_e2e_ms": null,
-      "p90_e2e_ms": null,
-      "per_stage_median_ms": {
-        "first-seen-to-collected": null,
-        "collected-to-scored": null,
-        "scored-to-rebuilt": null,
-        "rebuilt-to-deployed": null
-      },
-      "reviews_over_15min": 0,
-      "reviews_over_60min": 0,
-      "slowest_reviews": []
-    },
-    {
-      "showId": "the-royale-regional-2026",
-      "reviewCount": 16,
       "median_e2e_ms": null,
       "p90_e2e_ms": null,
       "per_stage_median_ms": {
@@ -2922,36 +2757,6 @@
       "slowest_reviews": []
     },
     {
-      "showId": "two-strangers-bway-2025",
-      "reviewCount": 32,
-      "median_e2e_ms": null,
-      "p90_e2e_ms": null,
-      "per_stage_median_ms": {
-        "first-seen-to-collected": null,
-        "collected-to-scored": null,
-        "scored-to-rebuilt": 90808,
-        "rebuilt-to-deployed": 8379282
-      },
-      "reviews_over_15min": 0,
-      "reviews_over_60min": 0,
-      "slowest_reviews": []
-    },
-    {
-      "showId": "clue-tour-2025",
-      "reviewCount": 24,
-      "median_e2e_ms": null,
-      "p90_e2e_ms": null,
-      "per_stage_median_ms": {
-        "first-seen-to-collected": null,
-        "collected-to-scored": null,
-        "scored-to-rebuilt": 200086,
-        "rebuilt-to-deployed": 95607482
-      },
-      "reviews_over_15min": 0,
-      "reviews_over_60min": 0,
-      "slowest_reviews": []
-    },
-    {
       "showId": "hells-kitchen-tour-2025",
       "reviewCount": 47,
       "median_e2e_ms": null,
@@ -3126,21 +2931,6 @@
         "collected-to-scored": null,
         "scored-to-rebuilt": null,
         "rebuilt-to-deployed": null
-      },
-      "reviews_over_15min": 0,
-      "reviews_over_60min": 0,
-      "slowest_reviews": []
-    },
-    {
-      "showId": "hadestown-west-end-2024",
-      "reviewCount": 29,
-      "median_e2e_ms": null,
-      "p90_e2e_ms": null,
-      "per_stage_median_ms": {
-        "first-seen-to-collected": null,
-        "collected-to-scored": null,
-        "scored-to-rebuilt": 200085,
-        "rebuilt-to-deployed": 95607480
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -5121,6 +4911,21 @@
         "collected-to-scored": 30626064,
         "scored-to-rebuilt": 104685,
         "rebuilt-to-deployed": 127862559
+      },
+      "reviews_over_15min": 0,
+      "reviews_over_60min": 0,
+      "slowest_reviews": []
+    },
+    {
+      "showId": "two-strangers-bway-2025",
+      "reviewCount": 32,
+      "median_e2e_ms": null,
+      "p90_e2e_ms": null,
+      "per_stage_median_ms": {
+        "first-seen-to-collected": null,
+        "collected-to-scored": null,
+        "scored-to-rebuilt": 90808,
+        "rebuilt-to-deployed": 8379282
       },
       "reviews_over_15min": 0,
       "reviews_over_60min": 0,
@@ -7334,6 +7139,21 @@
       ]
     },
     {
+      "showId": "dick-whittington-and-his-cat-off-west-end-2026",
+      "reviewCount": 3,
+      "median_e2e_ms": null,
+      "p90_e2e_ms": null,
+      "per_stage_median_ms": {
+        "first-seen-to-collected": null,
+        "collected-to-scored": 365531,
+        "scored-to-rebuilt": 628067,
+        "rebuilt-to-deployed": 33753856
+      },
+      "reviews_over_15min": 0,
+      "reviews_over_60min": 0,
+      "slowest_reviews": []
+    },
+    {
       "showId": "jumpers-off-west-end-2026",
       "reviewCount": 1,
       "median_e2e_ms": null,
@@ -8116,6 +7936,21 @@
       "slowest_reviews": []
     },
     {
+      "showId": "a-beautiful-noise-regional-2026",
+      "reviewCount": 7,
+      "median_e2e_ms": null,
+      "p90_e2e_ms": null,
+      "per_stage_median_ms": {
+        "first-seen-to-collected": null,
+        "collected-to-scored": null,
+        "scored-to-rebuilt": 236359,
+        "rebuilt-to-deployed": 102422547
+      },
+      "reviews_over_15min": 0,
+      "reviews_over_60min": 0,
+      "slowest_reviews": []
+    },
+    {
       "showId": "little-shop-of-horrors-biograph-regional-2026",
       "reviewCount": 9,
       "median_e2e_ms": null,
@@ -8237,7 +8072,7 @@
     },
     {
       "showId": "1536-off-west-end-2026",
-      "reviewCount": 11,
+      "reviewCount": 12,
       "median_e2e_ms": null,
       "p90_e2e_ms": null,
       "per_stage_median_ms": {
@@ -8416,6 +8251,36 @@
       "slowest_reviews": []
     },
     {
+      "showId": "clue-tour-2025",
+      "reviewCount": 24,
+      "median_e2e_ms": null,
+      "p90_e2e_ms": null,
+      "per_stage_median_ms": {
+        "first-seen-to-collected": null,
+        "collected-to-scored": null,
+        "scored-to-rebuilt": 200086,
+        "rebuilt-to-deployed": 95607482
+      },
+      "reviews_over_15min": 0,
+      "reviews_over_60min": 0,
+      "slowest_reviews": []
+    },
+    {
+      "showId": "hadestown-west-end-2024",
+      "reviewCount": 29,
+      "median_e2e_ms": null,
+      "p90_e2e_ms": null,
+      "per_stage_median_ms": {
+        "first-seen-to-collected": null,
+        "collected-to-scored": null,
+        "scored-to-rebuilt": 200085,
+        "rebuilt-to-deployed": 95607480
+      },
+      "reviews_over_15min": 0,
+      "reviews_over_60min": 0,
+      "slowest_reviews": []
+    },
+    {
       "showId": "a-christmas-carol-regional-2026",
       "reviewCount": 1,
       "median_e2e_ms": null,
@@ -8567,7 +8432,7 @@
     },
     {
       "showId": "purple-rain-regional-2025",
-      "reviewCount": 4,
+      "reviewCount": 3,
       "median_e2e_ms": null,
       "p90_e2e_ms": null,
       "per_stage_median_ms": {
@@ -9392,13 +9257,13 @@
     },
     {
       "showId": "adriana-mater-english-national-opera-west-end-2026",
-      "reviewCount": 4,
+      "reviewCount": 5,
       "median_e2e_ms": 36168294,
       "p90_e2e_ms": 40103475,
       "per_stage_median_ms": {
         "first-seen-to-collected": null,
         "collected-to-scored": 672465,
-        "scored-to-rebuilt": 574444,
+        "scored-to-rebuilt": 571362,
         "rebuilt-to-deployed": 34570651
       },
       "reviews_over_15min": 4,
