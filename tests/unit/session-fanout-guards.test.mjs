@@ -439,3 +439,21 @@ test('BRO-8544: wired as a PreToolUse send_message hook', () => {
   const hit = st.hooks.PreToolUse.find((h) => /send_message/.test(h.matcher || '') && h.hooks.some((x) => /session-fanout-guards\.mjs[\s\S]*--before-report/.test(x.command)));
   assert.ok(hit, 'settings.json needs a send_message PreToolUse entry running --before-report');
 });
+
+test('BRO-8544 review: repeated correction, fresh message at stop, sibling reply and isMeta turn', async () => {
+  const fresh = new Date().toISOString();
+  // grace only applies before a send; a message queued seconds before the closing still blocks it
+  assert.equal((await atStop([queuedPrompt, { queue: 'enqueue', content: parentFix, ts: fresh }])).code, 2);
+  // the parent repeats the same words after the first copy was read and answered: the second copy is a new, unread message
+  const twice = [queuedPrompt, { queue: 'enqueue', content: parentFix, ts: OLD }, { tool: 'ReadNotifications', result: notif(parentFix) }, { tool: SEND, input: { session_id: '@parent', message: 'ack' } }, { queue: 'enqueue', content: parentFix, ts: OLD }];
+  assert.equal((await atStop(twice)).code, 2);
+  // with no parent id, a status report to @parent does not answer a sibling's message
+  const sib = peerMsg(W1.id, 'sibling asks you a question');
+  const sibSteps = [queuedPrompt, { queue: 'enqueue', content: sib, ts: OLD }, { tool: 'ReadNotifications', result: notif(sib) }, { tool: SEND, input: { session_id: '@parent', message: 'status' } }];
+  assert.equal((await atStop(sibSteps, undefined, { CLAUDE_CODE_REMOTE: 'true' })).code, 2);
+  assert.equal((await atStop([...sibSteps, { tool: SEND, input: { session_id: W1.id, message: 'answer' } }], undefined, { CLAUDE_CODE_REMOTE: 'true' })).code, 0);
+  // a harness-injected turn flagged isMeta still counts as read
+  const dir = tmp(); const p = path.join(dir, 't.jsonl');
+  fs.writeFileSync(p, [{ type: 'user', message: { role: 'user', content: workerPrompt('BRO-8524') } }, { type: 'queue-operation', operation: 'enqueue', content: parentFix, timestamp: OLD }, { type: 'user', isMeta: true, message: { role: 'user', content: `<system-reminder>\n${parentFix}\n</system-reminder>` } }].map((l) => JSON.stringify(l)).join('\n') + '\n');
+  assert.equal(unhandledPeerDecision({ view: transcriptView(p), env: PENV, mode: 'report' }).decision, 'allow');
+});

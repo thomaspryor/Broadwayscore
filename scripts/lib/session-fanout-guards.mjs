@@ -36,7 +36,7 @@ function claimHolderDecision(args) {
 const { answerState, isQuestion, decisionCards } = require('./decision-restate.js');
 const { claimSessionRef, sessionMarkerRefs } = require('./linear-session-reporting.js');
 
-export const BUDGETS = { create: 3, ask: 2, report: 3, reportStop: 1, unread: 2 };
+export const BUDGETS = { create: 3, ask: 2, report: 3, reportStop: 1, unread: 2, unreadStop: 2 };
 export const OPEN_ASK_MAX_AGE_MS = 12 * 24 * 3600e3; // same window as visual-approval.js REUSE_ASK_MAX_AGE_MS
 const CHILD_PROMPT_RE = /(^|\n)\s*BUDGET:[ \t]*(?:[1-9]|1[0-2])h\b/; // child-session-wait-guard.js isChildSession
 const TAKEOVER_RE = /(^|\n)\s*TAKEOVER:[ \t]*(\S.{9,})/;
@@ -133,10 +133,12 @@ export function transcriptView(transcriptPath) {
           for (const block of crossSessionMessages(e.result)) events.push({ kind: 'in', idx: idx++, text: block, via: 'notification', from: senderOf(block), key: keyOf(block) });
         }
       }
+      // a queued message the harness injected as a turn (system-reminder wrapped or isMeta, so skipped below) was still read
+      const injected = results.length ? [] : crossSessionMessages(textOf(c));
+      for (const block of injected) events.push({ kind: 'in', idx: idx++, text: block, via: 'notification', from: senderOf(block), key: keyOf(block) });
       if (results.length || o.isMeta) continue;
       const text = textOf(c);
-      // a queued message the harness injected as a turn (system-reminder wrapped, so skipped below) was still read
-      for (const block of crossSessionMessages(text)) events.push({ kind: 'in', idx: idx++, text: block, via: 'notification', from: senderOf(block), key: keyOf(block) });
+      if (injected.length) continue; // an envelope turn is a peer message (the sender check above applies), not the owner or the parent speaking
       if (!text.trim() || /^\s*<(?:local-)?command-/.test(text) || /^\s*<(?:task-notification|system-reminder)>/.test(text) || /^\s*(?:Stop|PreToolUse|PostToolUse)[\w:]* hook (?:feedback|error)/i.test(text)) continue;
       events.push({ kind: 'in', idx: idx++, text });
     }
@@ -196,20 +198,24 @@ export function unhandledPeerDecision({ view, env = {}, mode = 'stop', nowMs = D
   if (!isChild(view, env)) return { decision: 'allow', reason: 'not a child session' };
   const parent = parentIdOf(env);
   const rel = (e) => !parent || sameSession(e.from, parent);
-  const seen = new Map(); // key -> {from, arrivedIdx, ts, readIdx}
+  // one entry per message occurrence: the nth enqueue of a body pairs with the nth read of it (a repeated correction is a new message)
+  const lists = new Map(); // key -> {from, q: [{idx, ts}], r: [idx]}
   for (const e of view.events) {
     if (!e.key || !rel(e)) continue;
-    if (e.kind === 'queued') { if (!seen.has(e.key)) seen.set(e.key, { from: e.from, arrivedIdx: e.idx, ts: e.ts, readIdx: null }); }
-    else if (e.kind === 'in' && e.via === 'notification') {
-      const m = seen.get(e.key) || seen.set(e.key, { from: e.from, arrivedIdx: e.idx, ts: 0, readIdx: null }).get(e.key);
-      if (m.readIdx === null) m.readIdx = e.idx;
-    }
+    if (e.kind !== 'queued' && !(e.kind === 'in' && e.via === 'notification')) continue;
+    const l = lists.get(e.key) || lists.set(e.key, { from: e.from, q: [], r: [] }).get(e.key);
+    if (e.kind === 'queued') l.q.push({ idx: e.idx, ts: e.ts }); else l.r.push(e.idx);
+  }
+  const seen = [];
+  for (const l of lists.values()) {
+    const n = Math.max(l.q.length, l.r.length);
+    for (let i = 0; i < n; i++) seen.push({ from: l.from, ts: l.q[i] ? l.q[i].ts : 0, readIdx: l.r[i] === undefined ? null : l.r[i] });
   }
   const repliedAfter = (m, idx) => view.events.some((e) => e.kind === 'tool' && e.name === 'send_message' && e.ok !== false && e.idx > idx
-    && (!e.input.session_id || e.input.session_id === '@parent' || sameSession(e.input.session_id, m.from)));
-  for (const m of seen.values()) {
+    && (!e.input.session_id || sameSession(e.input.session_id, m.from) || (e.input.session_id === '@parent' && (!parent || sameSession(m.from, parent)))));
+  for (const m of seen) {
     if (m.readIdx === null) {
-      if (m.ts && nowMs - m.ts < graceMs) continue;
+      if (mode === 'report' && m.ts && nowMs - m.ts < graceMs) continue; // mid-flight only matters before a send; a stop is the end of the turn
       return { decision: 'block', kind: 'unread', message: `BLOCKED (BRO-8544): ${m.from || 'a peer session'} sent you a message${m.ts ? ` at ${new Date(m.ts).toISOString()}` : ''} that is still queued and unread. `
         + 'Do not report done or close SAFE TO ARCHIVE over it. Call ReadNotifications now, act on what it says, reply with send_message, then report.' };
     }
@@ -394,7 +400,7 @@ export async function run(mode, input, env = process.env) {
     }
     if (env.SESSION_FANOUT_UNREAD_DISABLE !== '1' && /SAFE TO ARCHIVE/.test(closing)) { // BRO-8544
       const u = unhandledPeerDecision({ view, env, mode: 'stop' });
-      if (u.decision === 'block' && spendBudget('unread', input, env)) return { code: 2, stderr: u.message };
+      if (u.decision === 'block' && spendBudget('unreadStop', input, env)) return { code: 2, stderr: u.message };
     }
     if (env.SESSION_FANOUT_ASK_DISABLE === '1' || !/DECISION NEEDED:/.test(closing)) return { code: 0 };
     const ids = askCandidates(view, closing);
