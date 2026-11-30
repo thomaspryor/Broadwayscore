@@ -3976,10 +3976,8 @@ let _cachedTheaterManiaCritics = null;
 function loadTheaterManiaCritics() {
   if (_cachedTheaterManiaCritics) return _cachedTheaterManiaCritics;
   try {
-    const fs = require('fs');
-    const registryPath = require('path').join(__dirname, '../../data/critic-registry.json');
-    const registry = JSON.parse(fs.readFileSync(registryPath, 'utf-8'));
-    _cachedTheaterManiaCritics = Object.values(registry.critics || {})
+    // Raw map, untracked: lookups go through theaterManiaSlugLookup() so each show records its own (BRO-8543).
+    _cachedTheaterManiaCritics = Object.values(registryReads.rawCritics())
       .filter((c) => c.displayName && c.displayName !== 'Unknown' && (c.knownOutlets || []).includes('theatermania'))
       .map((c) => c.displayName);
   } catch {
@@ -3987,6 +3985,9 @@ function loadTheaterManiaCritics() {
   }
   return _cachedTheaterManiaCritics;
 }
+const registryReads = require('./critic-registry-reads');
+registryReads.onReset(() => { _cachedTheaterManiaCritics = null; });
+const theaterManiaSlugLookup = registryReads.defineLookup('theatermania-slug', (slug) => matchTheaterManiaSlug(slug, loadTheaterManiaCritics()));
 
 /**
  * Resolve the dominant critic for outletId from data/critic-registry.json's
@@ -4012,11 +4013,12 @@ const MIN_REVIEWS_FOR_DOMINANCE = 5;
 
 function resolveSingleCriticOutletByline(outletId) {
   if (!outletId) return null;
+  return singleCriticBylineLookup(outletId);
+}
+// Tracked per outlet for the rebuild row cache (BRO-8543); computed from the raw map.
+const singleCriticBylineLookup = registryReads.defineLookup('single-critic-outlet', (outletId) => {
   try {
-    const fs = require('fs');
-    const registryPath = require('path').join(__dirname, '../../data/critic-registry.json');
-    const registry = JSON.parse(fs.readFileSync(registryPath, 'utf-8'));
-    const matches = Object.values(registry.critics || {})
+    const matches = Object.values(registryReads.rawCritics())
       .filter((c) => c.displayName && c.displayName !== 'Unknown' && (c.outletCounts || {})[outletId] > 0)
       .map((c) => ({ name: c.displayName, count: c.outletCounts[outletId] }))
       .sort((a, b) => b.count - a.count);
@@ -4030,7 +4032,7 @@ function resolveSingleCriticOutletByline(outletId) {
   } catch {
     return null;
   }
-}
+});
 
 /**
  * TheaterMania: resolve the WP author slug referenced by the article's
@@ -4047,7 +4049,8 @@ function resolveTheaterManiaByline(html, critics) {
   const slugMatch = /\/author\/([a-z0-9-]+)\/?$/i.exec(authorUrl);
   if (!slugMatch) return null;
   // `critics`: roster override (tests); defaults to data/critic-registry.json.
-  return matchTheaterManiaSlug(slugMatch[1].toLowerCase(), Array.isArray(critics) ? critics : loadTheaterManiaCritics());
+  const slug = slugMatch[1].toLowerCase();
+  return Array.isArray(critics) ? matchTheaterManiaSlug(slug, critics) : theaterManiaSlugLookup(slug);
 }
 
 /**
