@@ -19,12 +19,13 @@ function oldExtract(text) {
   return null;
 }
 
+const { listShowDirs } = require('./lib/list-show-dirs');
 const root = path.join(__dirname, '..', 'data', 'review-texts');
 if (!fs.existsSync(root)) { console.error('data/review-texts missing'); process.exit(3); }
 let total = 0, same = 0; const diffs = [];
-for (const show of fs.readdirSync(root)) {
+for (const show of listShowDirs(root, { silent: true })) {
   const dir = path.join(root, show);
-  if (show.startsWith('_') || show.startsWith('.') || !fs.statSync(dir).isDirectory()) continue;
+  if (show.startsWith('_') || show.startsWith('.')) continue;
   for (const f of fs.readdirSync(dir)) {
     if (!f.endsWith('.json')) continue;
     let j; try { j = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { continue; }
