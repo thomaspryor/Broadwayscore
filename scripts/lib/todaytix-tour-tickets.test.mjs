@@ -156,7 +156,10 @@ test('mergeTodayTixLinks: a tour\'s current-stop link replaces its fixed-city To
   const tour = { status: 'open', category: 'tour', ticketLinks: [{ platform: 'TodayTix', url: 'https://www.todaytix.com/nyc/shows/6-jersey-boys' }, { platform: 'Official', url: 'o' }] };
   const stop = [{ platform: 'TodayTix', url: 'https://www.todaytix.com/chicago/shows/9-jersey-boys' }];
   assert.deepEqual(mergeTodayTixLinks(tour, stop, undefined).ticketLinks.map(l => l.url), ['https://www.todaytix.com/chicago/shows/9-jersey-boys', 'o']);
-  assert.equal(mergeTodayTixLinks(tour, [], undefined), tour);
+  // No stop link: the NYC listing still goes, the official link stays.
+  assert.deepEqual(mergeTodayTixLinks(tour, [], undefined).ticketLinks.map(l => l.url), ['o']);
+  const dcOnly = { status: 'open', category: 'tour', ticketLinks: [{ platform: 'TodayTix', url: 'https://www.todaytix.com/washington-dc/shows/46646-the-bodyguard' }] };
+  assert.equal(mergeTodayTixLinks(dcOnly, [], undefined), dcOnly);
 });
 
 test('the merge is applied where computed shows are made, and no page re-derives tour links inline', () => {

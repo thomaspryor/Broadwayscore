@@ -364,3 +364,17 @@ test('pickVenuePageUrl: only the venue host itself or www., never a subdomain', 
   assert.equal(pick, null);
   assert.equal(pickVenuePageUrl(['https://leedsplayhouse.org.uk/event/fences/'], leedsFences).url, 'https://leedsplayhouse.org.uk/event/fences/');
 });
+
+test('BRO-8535: a tour never takes the New York / London TodayTix listing', () => {
+  const nyc = { title: 'Jersey Boys Tickets | TodayTix', url: 'https://www.todaytix.com/nyc/shows/6-jersey-boys' };
+  const dc = { title: 'Jersey Boys Tickets | TodayTix', url: 'https://www.todaytix.com/washington-dc/shows/19315-jersey-boys' };
+  const tour = { title: 'Jersey Boys', venue: 'North American Tour', category: 'tour' };
+  assert.equal(pickTicketUrl([nyc], tour), null);
+  assert.equal(pickTicketUrl([nyc, dc], tour).url, dc.url);
+  assert.equal(pickTicketUrl([{ ...nyc, url: 'https://www.todaytix.com/london/shows/1-jersey-boys' }], tour), null);
+  // A New Jersey regional house is sold under TodayTix's NYC metro.
+  const nj = { title: 'The Unexpected 3rd Tickets | TodayTix', url: 'https://www.todaytix.com/nyc/shows/48410-the-unexpected-3rd' };
+  assert.equal(pickTicketUrl([nj], { title: 'The Unexpected 3rd', venue: 'George Street Playhouse, New Brunswick, NJ', category: 'regional' }).url, nj.url);
+  // A Broadway show still takes its own NYC listing.
+  assert.equal(pickTicketUrl([nyc], { title: 'Jersey Boys', venue: 'August Wilson Theatre', category: 'broadway' }).url, nyc.url);
+});

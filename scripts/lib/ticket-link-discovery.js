@@ -111,6 +111,19 @@ function isRegionMismatch(url, show) {
   return linkRegion !== region;
 }
 
+/**
+ * BRO-8535: a tour never plays TodayTix's New York or London listing: that
+ * page is the Broadway/West End production (jersey-boys-tour-2026 got
+ * https://www.todaytix.com/nyc/shows/6-jersey-boys from the SERP and sent tour
+ * buyers to New York). Tours get their stop's metro link from
+ * fetch-tour-tickets.js instead. Regional shows are not covered: TodayTix sells
+ * New Jersey houses under /nyc/ (George Street Playhouse, the-unexpected-3rd-2026).
+ */
+function isHomeMetroTodayTixForAwayShow(url, show) {
+  if (!show || show.category !== 'tour') return false;
+  return /^https?:\/\/(www\.)?todaytix\.com\/(nyc|london)\//i.test(String(url || ''));
+}
+
 // BRO-5455: regional first-party booking sites missing from the fallback
 // allowlist. Scope these to their venue so a same-title production elsewhere
 // cannot acquire a regional house's booking page.
@@ -323,6 +336,7 @@ function pickTicketUrl(results, show) {
     // apart. Reject before the title check so a US artist page can never be
     // attached to a West End show (task #1002).
     if (isRegionMismatch(url, show)) continue;
+    if (isHomeMetroTodayTixForAwayShow(url, show)) continue;
     if (!titleMatches(r.title || '', show.title, show.venue || '')) continue;
     return { url: url.replace(/^http:/, 'https:'), platform };
   }
