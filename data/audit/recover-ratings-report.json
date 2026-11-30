@@ -1,14 +1,128 @@
 {
-  "totalMissing": 3099,
-  "phase0UrlsFound": 0,
-  "phase1Recovered": 0,
-  "phase2Recovered": 0,
-  "phase3Recovered": 0,
-  "phase3Scraped": 0,
-  "phase3ScrapeFailed": 0,
-  "byOutlet": {},
-  "errors": 0,
-  "timeBudgetMin": 0,
-  "timeBudgetExhausted": false,
-  "phaseDeadlinesHit": []
+  "totalMissing": 5003,
+  "phase0UrlsFound": 2,
+  "phase1Recovered": 59,
+  "phase2Recovered": 2,
+  "phase3Recovered": 88,
+  "phase3Scraped": 318,
+  "phase3ScrapeFailed": 11,
+  "byOutlet": {
+    "times-uk": {
+      "phase1": 2,
+      "phase2": 0,
+      "phase3": 13
+    },
+    "express-uk": {
+      "phase1": 15,
+      "phase2": 0,
+      "phase3": 3
+    },
+    "theater-life": {
+      "phase1": 3,
+      "phase2": 0,
+      "phase3": 0
+    },
+    "timeout-london": {
+      "phase1": 18,
+      "phase2": 0,
+      "phase3": 3
+    },
+    "timeout": {
+      "phase1": 9,
+      "phase2": 0,
+      "phase3": 2
+    },
+    "standard": {
+      "phase1": 1,
+      "phase2": 0,
+      "phase3": 8
+    },
+    "ew": {
+      "phase1": 5,
+      "phase2": 0,
+      "phase3": 2
+    },
+    "telegraph": {
+      "phase1": 2,
+      "phase2": 0,
+      "phase3": 5
+    },
+    "thereviewshub": {
+      "phase1": 1,
+      "phase2": 0,
+      "phase3": 2
+    },
+    "nypost": {
+      "phase1": 1,
+      "phase2": 0,
+      "phase3": 0
+    },
+    "whatsonstage": {
+      "phase1": 2,
+      "phase2": 0,
+      "phase3": 22
+    },
+    "guardian": {
+      "phase1": 0,
+      "phase2": 2,
+      "phase3": 0
+    },
+    "artsdesk": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 1
+    },
+    "broadwayworld": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 7
+    },
+    "sunday-times": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 3
+    },
+    "musical-theatre-review": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 2
+    },
+    "theatre-weekly": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 2
+    },
+    "independent": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 4
+    },
+    "thestage": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 3
+    },
+    "i-paper": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 1
+    },
+    "daily-mail": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 3
+    },
+    "financialtimes": {
+      "phase1": 0,
+      "phase2": 0,
+      "phase3": 2
+    }
+  },
+  "errors": 14,
+  "timeBudgetMin": 100,
+  "timeBudgetExhausted": true,
+  "phaseDeadlinesHit": [
+    0,
+    1
+  ]
 }
