@@ -41,7 +41,7 @@ const path = require('path');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const DEFAULT_PATH = path.join(REPO_ROOT, '.cache', 'rebuild-row-cache.json');
-const FORMAT = 3; // 3: env values hashed (2 stored them raw); 2: per-show Set additions, recorded side effects, tracked dir listings
+const FORMAT = 4; // 4: global key stored per part (globalParts) so a miss names the part; 3: env values hashed (2 stored them raw); 2: per-show Set additions, recorded side effects, tracked dir listings
 const DEFAULT_MAX_AGE_MS = 6 * 3600 * 1000;
 
 const sha1 = (s) => crypto.createHash('sha1').update(s).digest('hex');
@@ -338,12 +338,29 @@ function createRowCache(opts = {}) {
     return { node: process.versions.node.split('.')[0], files: hashes, dirs: dirHashes, env };
   }
 
-  function load(globalKey) {
+  /**
+   * The global key may be a string or an object of named parts ({ day, skip }). With parts,
+   * each part's hash is saved too, so a mismatch names the part that changed.
+   */
+  function keyOf(globalKey) {
+    if (globalKey === null || typeof globalKey !== 'object') return { key: String(globalKey), parts: null };
+    const parts = {};
+    for (const k of Object.keys(globalKey).sort()) parts[k] = sha1(JSON.stringify(globalKey[k]));
+    return { key: sha1(JSON.stringify(parts)), parts };
+  }
+
+  function load(globalKeyIn) {
+    const { key: globalKey, parts: globalParts } = keyOf(globalKeyIn);
     if (mode !== 'on') { loadReason = mode === 'write' ? 'write-only mode' : 'off'; return; }
     let raw;
     try { raw = JSON.parse(fs.readFileSync(cachePath, 'utf8')); } catch (e) { loadReason = `no cache (${e.code || e.message})`; return; }
     if (!raw || raw.format !== FORMAT) { loadReason = 'format changed'; return; }
-    if (raw.globalKey !== globalKey) { loadReason = 'show list (titles/dates/status) changed'; return; }
+    if (raw.globalKey !== globalKey) {
+      const was = raw.globalParts || {};
+      const diff = globalParts ? Object.keys({ ...was, ...globalParts }).filter(k => was[k] !== globalParts[k]).sort() : [];
+      loadReason = `global key changed${diff.length ? `: ${diff.join(', ')}` : ''}`;
+      return;
+    }
     if (!(now() - (raw.bornAt || raw.savedAt) <= maxAgeMs)) { loadReason = `cache older than ${Math.round(maxAgeMs / 3600000)}h`; return; }
     const m = raw.manifest || {};
     if (m.node !== process.versions.node.split('.')[0]) { loadReason = 'node major changed'; return; }
@@ -455,15 +472,16 @@ function createRowCache(opts = {}) {
     return n;
   }
 
-  function save(globalKey) {
+  function save(globalKeyIn) {
     if (mode === 'off') return false;
+    const { key: globalKey, parts: globalParts } = keyOf(globalKeyIn);
     // Union with the loaded manifest: a replayed show's inputs may be read lazily, only
     // when that show is really processed, so this run alone would not list them.
     const files = [...new Set([...currentManifestFiles(), ...(counts.replayed ? loadedFiles.map(rel => path.join(REPO_ROOT, rel)) : [])])].sort();
     const dirs = [...new Set([...dirPaths, ...(counts.replayed ? loadedDirs.map(rel => path.join(REPO_ROOT, rel)) : [])])].sort();
     // Replayed entries keep their original age, so maxAge forces a full rebuild.
     const bornAt = counts.replayed && loadedBornAt ? loadedBornAt : now();
-    const out = { format: FORMAT, savedAt: now(), bornAt, globalKey, manifest: buildManifest(files, dirs), entries: fresh };
+    const out = { format: FORMAT, savedAt: now(), bornAt, globalKey, globalParts, manifest: buildManifest(files, dirs), entries: fresh };
     fs.mkdirSync(path.dirname(cachePath), { recursive: true });
     // Per-process temp name: two overlapping runs must never interleave writes into one file.
     const tmp = `${cachePath}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
