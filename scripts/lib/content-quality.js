@@ -2854,10 +2854,11 @@ function getScrapingPriority(review) {
  * @type {RegExp[]}
  */
 const BYLINE_PATTERNS = [
-  // "By Name" at start of text (within first 500 chars). The gaps inside the name are horizontal
+  // "By Name" at start of text (within first 500 chars). Line breaks are fine after "By" (WSJ prints
+  // "By", a blank line, then the name) but the gaps inside the name are horizontal
   // whitespace only (BRO-8564): `\s+` ran across line breaks, so "By Ross" + blank line + "Andrew ..."
   // read as the critic "Ross Andrew".
-  /^(?:By|BY)[^\S\r\n\u2028\u2029]+([A-Z][a-z]+(?:[^\S\r\n\u2028\u2029]+[A-Z]\.?)?[^\S\r\n\u2028\u2029]+[A-Z][a-z]+(?:-[A-Z][a-z]+)?)/m,
+  /^(?:By|BY)\s+([A-Z][a-z]+(?:[^\S\r\n\u2028\u2029]+[A-Z]\.?)?[^\S\r\n\u2028\u2029]+[A-Z][a-z]+(?:-[A-Z][a-z]+)?)/m,
   // "— Name" or "– Name" (em dash attribution)
   /(?:—|–|--)[^\S\r\n\u2028\u2029]*([A-Z][a-z]+(?:[^\S\r\n\u2028\u2029]+[A-Z]\.?)?[^\S\r\n\u2028\u2029]+[A-Z][a-z]+(?:-[A-Z][a-z]+)?)\s*$/m,
   // "Reviewed by Name" or "Reported by Name" (NOT "Written by" — always means playwright)

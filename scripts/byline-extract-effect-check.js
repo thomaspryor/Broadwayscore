@@ -32,7 +32,7 @@ for (const show of listShowDirs(root, { silent: true })) {
     const text = j.fullText; if (!text) continue;
     total++;
     const before = oldExtract(text); const r = extractByline(text); const after = r.found ? r.name : null;
-    if (before === after) same++; else diffs.push({ file: `${show}/${f}`, before, after, head: text.slice(0, 160), tail: text.slice(-120) });
+    if (before === after) same++; else diffs.push({ file: `${show}/${f}`, before, after, head: text.slice(0, 160), tail: text.slice(-260) });
   }
 }
 console.log(`texts ${total}; same ${same}; changed ${diffs.length}`);

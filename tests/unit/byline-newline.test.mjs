@@ -76,3 +76,11 @@ test('U+2028 and U+2029 inside a name are line breaks too', () => {
 test('a leading article is not a person: "By The Neighborhood Playhouse" is no byline', () => {
   assert.equal(extractByline(`By The Neighborhood Playhouse crew.${BODY}`).found, false);
 });
+
+test('BRO-8564: line breaks after "By" are fine (WSJ layout), name tokens still stay on one line', () => {
+  const wsj = 'By \n\nTerry Teachout\n\nMarch 5, 2010 12:01 am ET\n\nGift unlocked article\n\nWhen blood is shed on stage the audience leans in, and this production knows it well.';
+  const r = extractByline(wsj);
+  assert.equal(r.found, true);
+  assert.equal(r.name, 'Terry Teachout');
+  assert.equal(extractByline('By Ross\n\nAndrew wrote about the show at length here and nothing else matters.').found, false);
+});
