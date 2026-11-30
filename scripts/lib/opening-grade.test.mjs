@@ -326,6 +326,18 @@ test('BRO-8490: a text commit on a file first seen minutes earlier, or whose tex
   assert.deepEqual(misses([btg({ firstSeenAt: iso(at + 3600000), textFetchedAt: null })]).map((r) => r.cause), ['text-gap']);
 });
 
+test('BRO-8510: a fresh stub the driver refetched, then renamed by the byline backfill, is no first-pass miss', () => {
+  const at = embargo + 30 * 3600000;
+  const stubPath = `${show.id}/a-youngish-perspective--unknown.json`;
+  const driver = { sha: 'eeee333344', at: iso(at), author: 'Tom Pryor', email: 'owner@example.com', subject: 'feat: gap-recovery driver checkpoint 5 - 5 accepted (card Stage 2)', files: [stubPath], added: [] };
+  const renamed = { ...good(1), _file: `${show.id}/a-youngish-perspective--lucy-holz.json`, outletId: 'a-youngish-perspective', ingestOrigin: 'automated', source: 'outlet-listing-poller', contentTier: 'complete',
+    firstSeenAt: iso(at - 13 * 60000), textFetchedAt: iso(at - 60000), fetchMethod: 'gap-recovery-refetch-free', _renamedFrom: { file: stubPath, at: iso(at + 3600000) } };
+  const misses = (f) => og.firstPassMisses([{ ...og.gradeOpening({ show, files: [...files, f], commits: [driver], gapResult, missingCited: 0, nowMs: closed }), category: show.category }]).filter((r) => r.outletId === 'a-youngish-perspective');
+  assert.equal(misses(renamed).length, 0);
+  // no rename stamp: the touched path is gone and nothing proves it was the same review
+  assert.equal(misses({ ...renamed, _renamedFrom: undefined }).length, 1);
+});
+
 test('BRO-8215: recovery of an excluded review is not a first-pass miss', () => {
   const file = { _file: `${show.id}/thestage--paul-vale.json`, outletId: 'thestage', publishDate: '2025-11-24', wrongProduction: true, contentTier: 'invalid' };
   const commit = { sha: '18d44c4c', at: iso(embargo + 30 * 3600000), author: 'owner', email: 'owner@example.com', subject: 'feat: gap-recovery driver checkpoint 5 - 5 accepted', files: [file._file], added: [] };

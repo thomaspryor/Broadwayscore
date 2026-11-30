@@ -219,7 +219,10 @@ function textAlreadyFirstPass(files, show, rtDir, outletId, atMs, commit, { grac
   const paths = ((commit && commit.files) || []).filter((p) => p.startsWith(`${show.id}/`) && outletIdFromFile(p, show.id) === outletId);
   // A commit that added or renamed an outlet file may carry a real repair, and without a file list there is nothing to judge.
   if (!commit || !Array.isArray(commit.added) || paths.some((p) => commit.added.includes(p))) return false;
-  const mine = (files || []).filter((f) => f && paths.includes(f._file));
+  // A later byline backfill renames the file the commit touched (a-youngish-perspective--unknown.json ->
+  // --lucy-holz.json, BRO-8510); the rename stamps `_renamedFrom.file`, so the touched path still resolves.
+  const hit = (f, p) => f._file === p || (f._renamedFrom && f._renamedFrom.file === p);
+  const mine = paths.map((p) => (files || []).find((f) => f && hit(f, p))).filter(Boolean);
   if (!mine.length || mine.length < paths.length || atMs == null) return false;
   return mine.every((f) => {
     if (f.duplicateOf || !isLiveFile(f, show, rtDir)) return false;
