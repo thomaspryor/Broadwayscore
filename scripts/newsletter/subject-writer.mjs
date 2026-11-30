@@ -649,7 +649,11 @@ export function checkCandidate(c, pool, recent = []) {
   return p;
 }
 
-export function writerPrompt(pool, { recent = [], feedback = null, count = 6 } = {}) {
+// ownerEdits: a ready-made block of the owner's recent draft-vs-sent edits
+// (scripts/lib/newsletter-sent-edits.js ownerEditsPromptBlock, BRO-8561). The
+// code checks below still apply to every candidate, so an example can teach
+// tone but never smuggle in a banned phrase or a fact from another week.
+export function writerPrompt(pool, { recent = [], feedback = null, count = 6, ownerEdits = '' } = {}) {
   const brand = pool.edition === 'west-end' ? 'West End Scorecard (London theatre)' : 'Broadway Scorecard (New York theatre)';
   return `You write the subject line, inbox preview text and opening paragraph for this week's ${brand} email newsletter. Subscribers are theatregoers deciding what to see. Never say today, tonight, tomorrow or this weekend: the send day can move, so name the weekday the facts give.
 
@@ -670,7 +674,7 @@ Rules:
 7. RANKINGS: never call a show the top, best, highest, the leader or the high, or say it tops, leads or beats anything (nor lowest, trailing, the bottom), unless the facts' Highest (or Lowest) Critic Score line names it. Readers see every card's score; a show that "tops" the week with a higher number on the page below is a mistake. Give scores without ranking them.
 8. Every score and critic count you state must be that show's own, exactly as its Opening or Closing soon line gives it. Opening counts come only from the Openings this week line.
 9. Vary the shape between candidates: a statement, a verdict, a score-first line, a question only if it is specific.
-${recent.length ? `\nRecent subject lines. Do not resemble these in wording, shape or opening words:\n${recent.map(r => `- ${r}`).join('\n')}\n` : ''}
+${recent.length ? `\nRecent subject lines. Do not resemble these in wording, shape or opening words:\n${recent.map(r => `- ${r}`).join('\n')}\n` : ''}${ownerEdits || ''}
 FACTS:
 ${pool.sheet}
 ${feedback ? `\nYour previous candidates were rejected for these reasons. Fix every one:\n${feedback.map(f => `- ${f}`).join('\n')}\n` : ''}
@@ -765,7 +769,7 @@ export function reusable(prev, facts) {
  * @returns {Promise<null | {subject, preheader, lede, angle, why, alternates: Array<{subject, preheader, angle}>, attempts, rejected: number}>}
  *   null on any failure or when nothing survives; never throws.
  */
-export async function writeSubject(facts, { recent = [], deps = {}, log = () => {} } = {}) {
+export async function writeSubject(facts, { recent = [], ownerEdits = '', deps = {}, log = () => {} } = {}) {
   const write = deps.writer || claude, check = deps.checker || gptChecker, judge = deps.judge || claude;
   let pool;
   try { pool = buildPool(facts); } catch (e) { log(`[subject-writer] fact pool: ${e.message}`); return null; }
@@ -777,7 +781,7 @@ export async function writeSubject(facts, { recent = [], deps = {}, log = () => 
     while (attempts < MAX_ROUNDS) {
       if (late()) { log('[subject-writer] out of time'); return null; }
       attempts++;
-      const reply = await write(writerPrompt(pool, { recent, feedback }));
+      const reply = await write(writerPrompt(pool, { recent, feedback, ownerEdits }));
       const cands = (Array.isArray(reply && reply.candidates) ? reply.candidates : [])
         .map(c => ({ angle: String(c.angle || ''), subject: String(c.subject || '').trim(), preheader: String(c.preheader || '').trim(), lede: String(c.lede || '').trim() }));
       if (late()) { log('[subject-writer] out of time'); return null; }

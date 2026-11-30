@@ -33,7 +33,22 @@ function generate(edition, weekStart) {
   return { meta, html };
 }
 
-test('West End 2026-11-09 features Pride under its plain title with a "moved" editorial note', () => {
+// Live-data premise: Pride's run had opened by the 2026-11-09 issue. Its
+// openingDate was later corrected to 2026-11-25 (it led the 2026-11-23 London
+// issue instead), so the generator rightly no longer treats it as that week's
+// show. Skip, with the reason, once the live data stops matching the premise;
+// editorial-overrides.test.mjs keeps covering the override logic on fixtures.
+const _prideOpening = (() => {
+  try {
+    const d = JSON.parse(fs.readFileSync(path.join(repoRoot, 'data/shows.json'), 'utf8'));
+    const s = (d.shows || d).find((x) => x && x.id === PRIDE);
+    return (s && s.openingDate) || null;
+  } catch { return null; }
+})();
+const _premiseSkip = _prideOpening && _prideOpening > '2026-11-15'
+  ? `live data moved Pride's openingDate to ${_prideOpening}, after the 2026-11-09 issue week` : false;
+
+test('West End 2026-11-09 features Pride under its plain title with a "moved" editorial note', { skip: _premiseSkip }, () => {
   const { meta, html } = generate('west-end', '2026-11-09');
   assert.ok(meta.openingShows.some((s) => s.id === PRIDE), 'Pride must be an opening show');
   assert.ok(meta.openingShows.find((s) => s.id === PRIDE).title === 'Pride', 'plain title, no venue suffix');

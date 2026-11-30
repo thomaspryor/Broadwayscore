@@ -27,6 +27,7 @@ const repo = path.resolve(__dirname, '..', '..');
 // Bridge to the canonical CJS email-templates lib. Imports use repo-relative
 // paths now (was hardcoded /Users/tompryor/... — broke on CI).
 const cjsRequire = createRequire(import.meta.url);
+const _sentEdits = cjsRequire('../lib/newsletter-sent-edits.js'); // owner's draft-vs-sent edits (BRO-8561)
 const AUDIENCE_GRADE_CONFIG = cjsRequire('../../src/config/audience-grade.json');
 const { grossesWeekLabel } = cjsRequire('../lib/grosses-week-label.js');
 // Shared show-format labels (mirror of src/lib/show-format.ts) so newsletter
@@ -2763,14 +2764,16 @@ try {
   // the two weeklies don't clobber each other's memory (they commit the same
   // file). slice(-24) keeps ~12 weeks × 2 editions.
   const _issues = (_priorState.issues || []).filter(i => !(i && i.weekStart === weekStartStr && _issueEdition(i) === EDITION));
-  _issues.push({
+  // A late rebuild of an already-sent week keeps what was sent (BRO-8561).
+  const _prevIssue = (_priorState.issues || []).find(i => i && i.weekStart === weekStartStr && _issueEdition(i) === EDITION);
+  _issues.push(_sentEdits.carrySentFields(_prevIssue, {
     weekStart: weekStartStr,
     edition: EDITION,
     moverShowIds: _moverShowIds,
     announcedClosingShowIds: _announcedShowIds,
     featuredShowIds: Array.from(featuredShowIds),
     awardMoverSnapshotDate: _awardMoverSnapshotDate,
-  });
+  }));
   _issues.sort((a, b) => a.weekStart.localeCompare(b.weekStart));
   fs.writeFileSync(STATE_PATH, JSON.stringify({ issues: _issues.slice(-24) }, null, 2) + '\n');
 } catch (e) { process.stderr.write('[newsletter] state write failed: ' + e.message + '\n'); }
@@ -3302,10 +3305,20 @@ try {
     const _prev = (_priorState.issues || []).find(i => i && i.weekStart === weekStartStr && _issueEdition(i) === EDITION);
     const _ownerSubject = await ownerEditedSubject(_prev);
     _ai = reusable(_prev && _prev.ai, _facts);
+    // writerSubject = what the writer itself produced, kept apart from any
+    // subject the owner typed into the draft, so the draft-vs-sent pairs
+    // (BRO-8561) compare the owner's edit with the writer's own words.
+    if (_ai) _ai = { ..._ai, writerSubject: (_prev.ai && _prev.ai.writerSubject) || _ai.subject };
     if (_ai && _ownerSubject) _ai = { ..._ai, subject: _ownerSubject, angle: 'owner edit' };
     if (_ai) process.stderr.write(`[newsletter] AI subject reused for this issue: ${_ai.subject}\n`);
     else {
-      _ai = await writeSubject(_facts, { recent: await recentSubjects(), log: (m) => process.stderr.write(m + '\n') });
+      // The owner's recent hand edits, as style examples (BRO-8561).
+      // NEWSLETTER_OWNER_EDITS_DISABLED=1 turns them off (A/B, kill switch).
+      const _ownerEdits = process.env.NEWSLETTER_OWNER_EDITS_DISABLED === '1' ? ''
+        : _sentEdits.ownerEditsPromptBlock(_sentEdits.ownerEditPairs(_priorState, EDITION));
+      if (_ownerEdits) process.stderr.write(`[newsletter] subject writer sees the owner's recent edits\n`);
+      _ai = await writeSubject(_facts, { recent: await recentSubjects(), ownerEdits: _ownerEdits, log: (m) => process.stderr.write(m + '\n') });
+      if (_ai) _ai = { ..._ai, writerSubject: _ai.subject };
       if (_ai && _ownerSubject) _ai = { ..._ai, subject: _ownerSubject, angle: 'owner edit' };
       if (_ai) process.stderr.write(`[newsletter] AI subject (${_ai.angle}): ${_ai.subject}\n`);
     }
@@ -3468,9 +3481,9 @@ async function ownerEditedSubject(prev) {
 // ledger; topped up from Resend when the ledger has few (first runs).
 async function recentSubjects() {
   const mine = (_priorState.issues || [])
-    .filter(i => i && i.subject && !(i.weekStart === weekStartStr && _issueEdition(i) === EDITION))
+    .filter(i => i && (i.sentSubject || i.subject) && !(i.weekStart === weekStartStr && _issueEdition(i) === EDITION))
     .sort((a, b) => String(b.weekStart).localeCompare(String(a.weekStart)))
-    .map(i => i.subject);
+    .map(i => i.sentSubject || i.subject); // what readers actually got (BRO-8561)
   if (mine.length >= 6 || !process.env.RESEND_API_KEY) return mine.slice(0, 8);
   const { recentWeeklySubjects } = await import('./resend-subject-history.mjs');
   const subs = await recentWeeklySubjects(process.env.RESEND_API_KEY, weekStartStr);
@@ -3596,7 +3609,7 @@ const html = `<!DOCTYPE html>
 </td></tr>
 ${ledeText ? `<tr><td style="padding:6px 4px 20px;">
   <div>
-    <div style="font-size:14px;line-height:1.55;color:#d1d5db;">${ledeHtml}</div>
+    <div style="font-size:14px;line-height:1.55;color:#d1d5db;"><!-- LEDE_START -->${ledeHtml}<!-- LEDE_END --></div>
     ${ledeSecondaryHtml ? `<div style="font-size:14px;line-height:1.55;color:#d1d5db;margin-top:10px;">${ledeSecondaryHtml}</div>` : ''}
     ${ledeBulletsHtml ? `<div style="margin-top:10px;">${ledeBulletsHtml}</div>` : ''}
   </div>
@@ -3700,7 +3713,9 @@ try {
   if (_e) {
     _e.subject = subjectLine;
     _e.subjectAngle = _ai ? _ai.angle : 'template';
-    if (_ai) _e.ai = { subject: _ai.subject, preheader: _ai.preheader, lede: _ai.lede, angle: _ai.angle, alternates: _ai.alternates || [] };
+    if (_ai) _e.ai = { subject: _ai.subject, writerSubject: _ai.writerSubject || _ai.subject, preheader: _ai.preheader, lede: _ai.lede, angle: _ai.angle, alternates: _ai.alternates || [] };
+    // The opening paragraph as drafted, plain text: compared with the sent one (BRO-8561).
+    _e.draftLede = _sentEdits.normalizeLede(ledeText);
     fs.writeFileSync(STATE_PATH, JSON.stringify(_st, null, 2) + '\n');
   }
 } catch (e) { process.stderr.write('[newsletter] subject ledger write failed: ' + e.message + '\n'); }

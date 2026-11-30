@@ -6,6 +6,10 @@
 //
 //   node scripts/cloud-run-script.js scripts/newsletter/ai-subject-dry-run.mjs 2026-11-02
 //
+// --ab (BRO-8561): run each edition twice, with and without the owner's recent
+// draft-vs-sent edits as style examples (NEWSLETTER_OWNER_EDITS_DISABLED=1).
+//   node scripts/cloud-run-script.js scripts/newsletter/ai-subject-dry-run.mjs 2026-11-30 --ab
+//
 // Needs ANTHROPIC_API_KEY and OPENAI_API_KEY (run-script.yml has both).
 import fs from 'node:fs';
 import os from 'node:os';
@@ -16,21 +20,28 @@ import { fileURLToPath } from 'node:url';
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const week = process.argv[2];
 if (!/^\d{4}-\d{2}-\d{2}$/.test(week || '')) { console.error('usage: ai-subject-dry-run.mjs <weekStart YYYY-MM-DD> [broadway|west-end]'); process.exit(2); }
-const editions = process.argv[3] ? [process.argv[3]] : ['broadway', 'west-end'];
+const _args = process.argv.slice(3);
+const AB = _args.includes('--ab');
+const _ed = _args.find(a => !a.startsWith('--'));
+const editions = _ed ? [_ed] : ['broadway', 'west-end'];
+const arms = AB ? [['owner edits ON', ''], ['owner edits OFF', '1']] : [[null, process.env.NEWSLETTER_OWNER_EDITS_DISABLED || '']];
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-subject-'));
 const state = path.join(tmp, 'state.json');
 try { fs.copyFileSync(path.join(repo, 'data/newsletter-state.json'), state); } catch { fs.writeFileSync(state, '{"issues":[]}'); }
 
-for (const edition of editions) {
-  const out = path.join(tmp, edition);
+for (const edition of editions) for (const [armName, editsOff] of arms) {
+  const out = path.join(tmp, `${edition}${armName ? '-' + (editsOff ? 'off' : 'on') : ''}`);
   fs.mkdirSync(out);
+  // Each arm gets its own copy of the ledger so the first run's writes can't feed the second.
+  const armState = path.join(out, 'state.json');
+  fs.copyFileSync(state, armState);
   // No RESEND key: the writer can't see or touch drafts; recent subjects come from the ledger.
   const r = spawnSync('node', [path.join(repo, 'scripts/newsletter/generate.mjs'), week], {
     cwd: repo, encoding: 'utf8', timeout: 10 * 60 * 1000,
-    env: { ...process.env, NEWSLETTER_EDITION: edition, NEWSLETTER_OUT_DIR: out, NEWSLETTER_STATE_PATH: state, RESEND_API_KEY: '' },
+    env: { ...process.env, NEWSLETTER_EDITION: edition, NEWSLETTER_OUT_DIR: out, NEWSLETTER_STATE_PATH: armState, RESEND_API_KEY: '', NEWSLETTER_OWNER_EDITS_DISABLED: editsOff },
   });
-  console.log(`\n===== ${edition} · week of ${week} =====`);
-  for (const l of (r.stderr || '').split('\n')) if (/subject|AI /.test(l)) console.log(l);
+  console.log(`\n===== ${edition} · week of ${week}${armName ? ` · ${armName}` : ''} =====`);
+  for (const l of (r.stderr || '').split('\n')) if (/subject|AI |owner's recent edits/.test(l)) console.log(l);
   try {
     const meta = JSON.parse(fs.readFileSync(path.join(out, `A-${week}.meta.json`), 'utf8'));
     console.log(`WRITER: ${JSON.stringify(meta.subjectWriter)}`);
