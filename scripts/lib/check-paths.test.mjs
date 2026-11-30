@@ -161,3 +161,16 @@ test('BRO-8240: the safe-form guidance steers single-show cards to slow-market-g
   const { SAFE_CHECK_DESCRIPTION } = require('./check-paths.js');
   assert.match(SAFE_CHECK_DESCRIPTION, /--opened-from=YYYY-MM-DD[^`]*`[^`]*NEVER for a card about one show[^`]*use --show=ID/);
 });
+
+test('BRO-8555: the window --check-fails grade arms (finished weekly audit cards); extra flags and chaining stay refused', () => {
+  const { isSafeCheckCommand } = require('./check-paths.js');
+  const command = 'node scripts/slow-market-grade.js --opened-from=2026-11-22 --opened-to=2026-11-28 --check-fails';
+  assert.equal(isSafeCheckCommand(command), true);
+  assert.equal(isSafeCheckCommand('node scripts/slow-market-grade.js --opened-from=2026-11-22 --opened-to=2026-11-28 --check-gaps'), true);
+  for (const refused of [
+    'node scripts/slow-market-grade.js --opened-from=2026-11-22 --opened-to=2026-11-28 --check-fails --json',
+    'node scripts/slow-market-grade.js --opened-from=2026-11-22 --opened-to=2026-11-28 --check-other',
+    'node scripts/slow-market-grade.js --check-fails',
+    `${command} && echo passed`,
+  ]) assert.equal(isSafeCheckCommand(refused), false, refused);
+});
