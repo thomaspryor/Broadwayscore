@@ -101,7 +101,7 @@ test('run(): real deletes in a temp home, re-measures per tier, spares unlisted,
     assert.deepEqual(r3.picked, ['codex-caches']);
     assert.ok(fs.existsSync(path.join(home, '.npm/_cacache/blob')), 'npm cache kept while npm runs');
     assert.ok(l3.some((l) => /SKIP  headroom tier=package-caches — npm is running/.test(l)));
-  } finally { fs.rmSync(home, { recursive: true, force: true }); fs.rmSync(outside, { recursive: true, force: true }); }
+  } finally { fs.rmSync(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); fs.rmSync(outside, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
 test('mac/disk report: 6h throttle above the floor, every run below it, LOW line fits a status description', () => {
@@ -145,5 +145,5 @@ test('gc-merged-worktrees.sh runs the headroom tiers after the worktree pass (fi
     // A fixture run WITHOUT the temp-home seam must not touch real caches at all.
     const { WORKTREE_GC_HEADROOM_HOME, ...noSeam } = env; void WORKTREE_GC_HEADROOM_HOME;
     assert.doesNotMatch(execFileSync('bash', [script, '--dry-run'], { env: noSeam, encoding: 'utf8', timeout: 120000 }), /headroom/);
-  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+  } finally { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
