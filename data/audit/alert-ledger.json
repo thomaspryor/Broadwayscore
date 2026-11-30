@@ -50816,13 +50816,13 @@
       "title": "Test red on main: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a ",
       "firstSeen": "2026-11-25T05:33:43.517Z",
       "incidentOpenedAt": "2026-11-25T05:33:43.517Z",
-      "lastSeen": "2026-11-30T09:50:05.713Z",
+      "lastSeen": "2026-11-30T10:12:48.347Z",
       "lastNotifiedAt": "2026-11-30T02:34:23.029Z",
       "lastSurfacedAt": "2026-11-30T02:34:23.029Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 30
+      "silentRefires": 31
     },
     "land:land/bro-8289-retro": {
       "status": "open",
@@ -51745,13 +51745,13 @@
       "title": "Test red on main: real shows.json: zero un-reviewed hits [testCodeFailure]",
       "firstSeen": "2026-11-27T12:14:42.889Z",
       "incidentOpenedAt": "2026-11-27T12:14:42.889Z",
-      "lastSeen": "2026-11-30T09:50:05.658Z",
+      "lastSeen": "2026-11-30T10:12:48.301Z",
       "lastNotifiedAt": "2026-11-29T12:35:52.808Z",
       "lastSurfacedAt": "2026-11-29T12:35:52.808Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 78
+      "silentRefires": 79
     },
     "land-preexisting:tests/unit/id-year-drift.test.mjs::ingestion-year stamp (BRO-2829)": {
       "status": "open",
@@ -51759,13 +51759,13 @@
       "title": "Test red on main: ingestion-year stamp (BRO-2829)",
       "firstSeen": "2026-11-27T12:14:42.921Z",
       "incidentOpenedAt": "2026-11-27T12:14:42.921Z",
-      "lastSeen": "2026-11-30T09:50:05.686Z",
+      "lastSeen": "2026-11-30T10:12:48.331Z",
       "lastNotifiedAt": "2026-11-29T12:35:52.834Z",
       "lastSurfacedAt": "2026-11-29T12:35:52.834Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 78
+      "silentRefires": 79
     },
     "broadcast:never-sent:a-christmas-carol-west-end-2026": {
       "status": "resolved",
@@ -52298,13 +52298,13 @@
       "title": "Test red on main: West End 2026-11-09 features Pride under its plain title with a \"moved\" editorial note [testCodeFailure]",
       "firstSeen": "2026-11-28T17:23:41.458Z",
       "incidentOpenedAt": "2026-11-28T17:23:41.458Z",
-      "lastSeen": "2026-11-30T09:50:05.591Z",
+      "lastSeen": "2026-11-30T10:12:48.218Z",
       "lastNotifiedAt": "2026-11-29T18:00:06.247Z",
       "lastSurfacedAt": "2026-11-29T18:00:06.247Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 66
+      "silentRefires": 67
     },
     "dependabot-pr:1207": {
       "status": "open",
@@ -52448,13 +52448,13 @@
       "title": "Test red on main: hub shows with a closingDate carry a closingDateSource [testCodeFailure]",
       "firstSeen": "2026-11-28T21:35:40.451Z",
       "incidentOpenedAt": "2026-11-28T21:35:40.451Z",
-      "lastSeen": "2026-11-30T09:50:05.625Z",
+      "lastSeen": "2026-11-30T10:12:48.246Z",
       "lastNotifiedAt": "2026-11-29T22:08:23.157Z",
       "lastSurfacedAt": "2026-11-29T22:08:23.157Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 49
+      "silentRefires": 50
     },
     "land:land/bro-8462-void-not-reject": {
       "status": "resolved",
@@ -53001,6 +53001,19 @@
       "lastSeen": "2026-11-30T09:38:29.946Z",
       "lastNotifiedAt": "2026-11-30T09:38:29.946Z",
       "lastSurfacedAt": "2026-11-30T09:38:29.946Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/bro-8543": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: scripts-lib-tests red on land/bro-8543",
+      "firstSeen": "2026-11-30T10:12:48.025Z",
+      "incidentOpenedAt": "2026-11-30T10:12:48.025Z",
+      "lastSeen": "2026-11-30T10:12:48.025Z",
+      "lastNotifiedAt": "2026-11-30T10:12:48.025Z",
+      "lastSurfacedAt": "2026-11-30T10:12:48.025Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
