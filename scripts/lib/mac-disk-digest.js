@@ -27,8 +27,14 @@ function fmtGb(kb) {
  * Pure.
  * @param {{freeGb:number|null, worktrees:{total:number, job:number}, sizes:{label:string, kb:number}[]|null}} o
  */
-function macDiskLine({ freeGb, worktrees, sizes }) {
+function macDiskLine({ freeGb, worktrees, sizes, floorGb }) {
   const free = Number.isFinite(freeGb) ? `${freeGb}GB free` : 'free space unknown';
+  // BRO-8526: below the GC's headroom floor the line leads with what is wrong.
+  if (Number.isFinite(freeGb) && Number.isFinite(floorGb) && floorGb > 0 && freeGb < floorGb) {
+    let top = '';
+    if (Array.isArray(sizes) && sizes.length) top = ` Biggest: ${[...sizes].sort((a, b) => b.kb - a.kb).slice(0, 3).map((s) => `${s.label} ${fmtGb(s.kb)}`).join(', ')}.`;
+    return `LOW DISK: Mac ${freeGb}GB free < ${floorGb}GB floor after GC + cache tiers.${top}`;
+  }
   const wt = `${worktrees.total} worktrees (${worktrees.job} job)`;
   let top = 'biggest consumers unavailable';
   if (Array.isArray(sizes) && sizes.length) {
@@ -80,6 +86,23 @@ function collectMacDisk({ repos = [], home = os.homedir(), duTimeoutMs = 120000 
 
 const DISK_STATUS_CONTEXT = 'mac/disk';
 const POST_EVERY_MS = 6 * 3600e3;
+
+/** Pure (BRO-8526): post now? Above the floor, at most every POST_EVERY_MS.
+ *  Below it the 6h throttle is what hid the 2026-11-28 shortage ("posted
+ *  recently, skipping" while 17GB free), so post every GC run until it recovers. */
+function shouldPost({ last, nowMs, freeGb, floorGb }) {
+  if (Number.isFinite(freeGb) && Number.isFinite(floorGb) && floorGb > 0 && freeGb < floorGb) return true;
+  if (!last || !Number.isFinite(Date.parse(last.at))) return true;
+  return nowMs - Date.parse(last.at) >= POST_EVERY_MS;
+}
+
+function quickFreeGb(p) {
+  try {
+    const df = execFileSync('df', ['-Pk', p], { encoding: 'utf8', timeout: 10000 });
+    const avail = Number(df.trim().split('\n')[1].split(/\s+/)[3]);
+    return Number.isFinite(avail) ? Math.floor(avail / 1024 / 1024) : NaN;
+  } catch { return NaN; }
+}
 const READ_PAGES = 12; // x100 commits on main, ~17h at ~70 commits/h
 
 /** Pure: GitHub caps a status description at 140 characters. */
@@ -131,12 +154,14 @@ function postCli(argv) {
   let last = null;
   try { last = JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch { /* first run */ }
   const now = Date.now();
-  if (last && now - Date.parse(last.at) < POST_EVERY_MS) { console.log(`mac/disk: ${last.attempt ? 'attempted' : 'posted'} recently, skipping`); return 0; }
+  const floorArg = argv.find((a) => a.startsWith('--floor-gb='));
+  const floorGb = floorArg ? Number(floorArg.slice(11)) : NaN;
+  if (!shouldPost({ last, nowMs: now, freeGb: quickFreeGb(main), floorGb })) { console.log(`mac/disk: ${last.attempt ? 'attempted' : 'posted'} recently, skipping`); return 0; }
   // Record the attempt BEFORE the slow du scan: a failing post (gh missing or
   // logged out under launchd) must not re-scan every hourly GC run.
   if (!dry) fs.writeFileSync(stateFile, `${JSON.stringify({ at: new Date(now).toISOString(), attempt: true })}\n`);
   const repos = require('./worktree-gc-repos.js').getGcRepos().map((r) => r.path).filter((p) => fs.existsSync(p));
-  const line = macDiskLine(collectMacDisk({ repos: repos.length ? repos : [main] }));
+  const line = macDiskLine({ ...collectMacDisk({ repos: repos.length ? repos : [main] }), floorGb });
   const sha = git('rev-parse', 'origin/main');
   const desc = statusDescription(line);
   if (dry) { console.log(`mac/disk (dry-run) would post on ${sha.slice(0, 10)}: ${desc}`); return 0; }
@@ -155,4 +180,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { macDiskLine, collectMacDisk, statusDescription, readMacDiskStatus, digestLineFromStatus, DISK_STATUS_CONTEXT };
+module.exports = { macDiskLine, shouldPost, collectMacDisk, statusDescription, readMacDiskStatus, digestLineFromStatus, DISK_STATUS_CONTEXT };
