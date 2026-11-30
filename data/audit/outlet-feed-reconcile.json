@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T02:04:13.795Z",
+  "generatedAt": "2026-11-30T03:08:39.196Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -139,8 +139,24 @@
   "feedsChecked": 88,
   "feedsFailed": [
     {
+      "outletId": "thereviewshub",
+      "error": "HTTP 403 for https://www.thereviewshub.com/feed/"
+    },
+    {
+      "outletId": "theatre-weekly",
+      "error": "HTTP 403 for https://theatreweekly.com/feed"
+    },
+    {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
+    },
+    {
+      "outletId": "theater-pizzazz",
+      "error": "HTTP 403 for https://theaterpizzazz.com/feed/"
     },
     {
       "outletId": "cote-notices",
@@ -157,11 +173,19 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "exeunt-magazine",
+      "error": "HTTP 403 for https://exeuntnyc.com/reviews/feed/"
+    },
+    {
+      "outletId": "fringereview",
+      "error": "HTTP 403 for https://fringereview.co.uk/feed/"
     }
   ],
-  "itemsScanned": 950,
-  "matchedGaps": 11,
-  "possibleGaps": 15,
+  "itemsScanned": 811,
+  "matchedGaps": 8,
+  "possibleGaps": 13,
   "gaps": [
     {
       "showId": "a-christmas-carol-west-end-2026",
@@ -203,15 +227,6 @@
       "showId": "its-a-wonderful-life-off-west-end-2026",
       "title": "It’s a Wonderful Life",
       "level": "matched",
-      "outletId": "exeunt-magazine",
-      "url": "https://exeuntnyc.com/reviews/review-its-a-wonderful-life-a-live-radio-play-at-the-broadhurst-theatre/",
-      "headline": "Review: It&#8217;s a Wonderful Life: A Live Radio Play at the Broadhurst Theatre",
-      "publishDate": "2026-11-24"
-    },
-    {
-      "showId": "its-a-wonderful-life-off-west-end-2026",
-      "title": "It’s a Wonderful Life",
-      "level": "matched",
       "outletId": "nysr",
       "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/",
       "headline": "It’s A Wonderful Life: A Broadway Broadcast About Bedford Falls",
@@ -239,28 +254,10 @@
       "showId": "its-a-wonderful-life-off-west-end-2026",
       "title": "It’s a Wonderful Life",
       "level": "matched",
-      "outletId": "theater-pizzazz",
-      "url": "https://theaterpizzazz.com/its-a-wonderful-life-a-live-radio-play/",
-      "headline": "&#8216;It’s a Wonderful Life&#8217; &#8211; A Live Radio Play",
-      "publishDate": "2026-11-22"
-    },
-    {
-      "showId": "its-a-wonderful-life-off-west-end-2026",
-      "title": "It’s a Wonderful Life",
-      "level": "matched",
       "outletId": "thewrap",
       "url": "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
       "headline": "&#8216;It&#8217;s a Wonderful Life&#8217; Broadway Review: Andrew Rannells and Lisa Rinna Shine in Xmas Movie Classic",
       "publishDate": "2026-11-23"
-    },
-    {
-      "showId": "the-silence-and-the-noise-off-west-end-2026",
-      "title": "The Silence And The Noise",
-      "level": "matched",
-      "outletId": "londontheatre1",
-      "url": "https://www.londontheatre1.com/reviews/the-silence-and-the-noise-park-theatre/",
-      "headline": "The Silence and the Noise | Park Theatre",
-      "publishDate": "2026-11-30"
     },
     {
       "showId": "a-christmas-carol-west-end-2026",
@@ -279,24 +276,6 @@
       "url": "https://www.theaterscene.net/plays/broadway-plays/its-a-wonderful-life-a-live-radio-play/samuel-l-leiter/",
       "headline": "It’s a Wonderful Life: A Live Radio Play",
       "publishDate": "2026-11-23"
-    },
-    {
-      "showId": "a-christmas-carol-west-end-2026",
-      "title": "A Christmas Carol",
-      "level": "possible",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/christmas-carol-shakespeare-north-playhouse-prescot/",
-      "headline": "Christmas Carol &#8211; Shakespeare North Playhouse, Prescot",
-      "publishDate": "2026-11-25"
-    },
-    {
-      "showId": "a-christmas-carol-west-end-2026",
-      "title": "A Christmas Carol",
-      "level": "possible",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/zoonation-ebony-scrooge-sadlers-wells-east-london/",
-      "headline": "ZooNation: Ebony Scrooge – Sadler’s Wells East, London.",
-      "publishDate": "2026-11-27"
     },
     {
       "showId": "attention-off-west-end-2026",
