@@ -85,7 +85,7 @@ assert.deepStrictEqual(checkLoadedFiles({ root: hroot, env: henv }).missing, ['r
 const uclone = path.join(tmp, 'uclone'); fs.mkdirSync(uclone);
 execFileSync('git', ['-C', uclone, 'init', '-q']);
 fs.writeFileSync(path.join(uclone, 'other.json'), '{}');
-execFileSync('git', ['-C', uclone, 'add', '.']);
+execFileSync('git', ['-C', uclone, 'add', 'other.json']);
 execFileSync('git', ['-C', uclone, '-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-q', '-m', 'x']);
 fs.copyFileSync(path.join(hclone, 'reviews.json'), path.join(hroot, 'data', 'reviews.json'));
 assert.deepStrictEqual(checkLoadedFiles({ root: hroot, env: { ...process.env, CORE_DATA_DIR: uclone } }).mismatched, ['shows.json', 'reviews.json'], 'files untracked in the clone are not verified');
