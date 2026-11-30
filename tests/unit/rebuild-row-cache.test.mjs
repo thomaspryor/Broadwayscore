@@ -387,3 +387,32 @@ test('every rowCacheEffect name the rebuild uses has a handler passed to createR
   const handlers = [...m[1].matchAll(/([A-Za-z0-9_]+)\s*:/g)].map(x => x[1]);
   for (const name of used) assert.ok(handlers.includes(name), `no handler for rowCacheEffect('${name}')`);
 });
+
+test('a new review in one show folder, or an appended stage log, keeps the cache (only that show reruns)', () => {
+  // Real-data run 3 (BRO-8503): both used to read as "input changed" and discard all 5016 shows.
+  const dir = tmp();
+  const repoTmp = fs.mkdtempSync(path.join(path.resolve(import.meta.dirname, '..', '..'), 'tmp-row-cache-'));
+  const prevLog = process.env.STAGE_LATENCY_LOG;
+  try {
+    const cachePath = path.join(dir, 'c.json');
+    const texts = path.join(repoTmp, 'review-texts');
+    const showDir = path.join(texts, 'show-a');
+    fs.mkdirSync(showDir, { recursive: true });
+    fs.writeFileSync(path.join(showDir, 'one.json'), '{}');
+    const stageLog = path.join(repoTmp, 'stage-latency.jsonl');
+    fs.writeFileSync(stageLog, '{"a":1}\n');
+    process.env.STAGE_LATENCY_LOG = stageLog;
+    const tracker = lib.startReadTracking({ reviewTextsDir: texts, env: { REBUILD_ROW_CACHE: 'write' } });
+    try { fs.readdirSync(texts); fs.readdirSync(showDir); fs.readFileSync(stageLog); fs.existsSync(stageLog); } finally { tracker.stop(); }
+    lib.createRowCache({ mode: 'write', cachePath, tracker, reviewTextsDir: texts, log: () => {} }).save('g');
+    fs.writeFileSync(path.join(showDir, 'two.json'), '{}');
+    fs.appendFileSync(stageLog, '{"b":2}\n');
+    const after = lib.createRowCache({ mode: 'on', cachePath, reviewTextsDir: texts, log: () => {} });
+    after.load('g');
+    assert.doesNotMatch(after.summary(), /input changed/);
+    assert.match(after.summary(), /loaded 0 show/);
+  } finally {
+    if (prevLog === undefined) delete process.env.STAGE_LATENCY_LOG; else process.env.STAGE_LATENCY_LOG = prevLog;
+    fs.rmSync(dir, RM); fs.rmSync(repoTmp, RM);
+  }
+});
