@@ -516,6 +516,20 @@
     "queuedAt": "2026-11-30T22:36:15.215Z"
   },
   {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-11-30.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-11-30T23:07:12.595Z"
+  },
+  {
     "conditionKey": "land:land/job/linear-BRO-8574-mx3tfuef",
     "title": "Landing blocked: rebase red on land/job/linear-BRO-8574-mx3tfuef",
     "description": "land.yml did not land land/job/linear-BRO-8574-mx3tfuef: the rebase gate went red at 165f317904. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/job/linear-BRO-8574-mx3tfuef @ 165f317904 (origin/land/job/linear-BRO-8574-mx3tfuef) → origin/main @ 8d901b770a REFUSED: rebase: branch would not rebase cleanly onto origin/main @ 8d901b770a: Rebasing (1/1) error: could not apply 165f317904e... fix(BRO-8574): prune saved tour stops after closingDate; fetcher never refetched closed tours hint: Resolve all conflicts manually, mark them a Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46525414895",
