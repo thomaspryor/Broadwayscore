@@ -72,14 +72,15 @@ const RESULT_READ_TOOL_RE = /^mcp__github__(?:actions_get|get_job_logs|actions_l
 // BRO-8548: the REST forms of the same two steps. `gh api` is the only gh surface a cloud session has (porcelain is refused),
 // so a worker that dispatches with `gh api -X POST repos/o/r/actions/workflows/<wf>/dispatches` and reads
 // `gh api repos/o/r/actions/runs/<id>[/jobs|/logs]` did exactly what the gate asks and was told it had not.
-const GH_API_DISPATCH_RE = /\bgh\s+api\b[^\n;&|]*\/actions\/workflows\/[\w.-]+\/dispatches\b/;
-const GH_API_RUN_READ_RE = /\bgh\s+api\b[^\n;&|]*\/actions\/(?:runs|jobs)\/\d+/;
-const RESULT_READ_CMD_RE = /\b(?:wait-for-run\.sh|gh\s+run\s+view)\b|\bcloud-dispatch\.js\b[^\n;&|]*\s--wait\b|\bgh\s+api\b[^\n;&|]*\/actions\/(?:runs|jobs)\/\d+/;
+// (dispatch regex is built below CMD_START: it must be anchored at a command start, with a POST)
+
+const RESULT_READ_CMD_RE = /\b(?:wait-for-run\.sh|gh\s+run\s+view)\b|\bcloud-dispatch\.js\b[^\n;&|]*\s--wait\b|\bgh\s+api\b(?![^\n;&|]*(?:-X\s*(?:POST|PUT|PATCH|DELETE)|--method\s+(?:POST|PUT|PATCH|DELETE)))[^\n;&|]*\/actions\/(?:runs|jobs)\/(?:\d+|\$\{?\w+)(?![\w/]*\/(?:rerun|cancel|force-cancel))/;
 // Review P1: a dispatch only runs the new code once the land has merged, so a wait-for-land read must come first.
 const LAND_DONE_CMD_RE = /\bwait-for-land\.js\b/;
 // A command, not text that mentions one (echo/grep of the script name): it must start the command or follow a separator.
 // A wrapper before the interpreter (timeout 300, FOO=1, nohup, nice -n 10, env, time) still runs it.
 const CMD_START = `(?:^|[;&|(\\n])\\s*(?:${CMD_WRAPPER_PREFIX}\\s+)*`;
+const GH_API_DISPATCH_RE = new RegExp(`${CMD_START}gh\\s+api\\b(?=[^\\n;&|]*(?:-X\\s*POST|--method\\s+POST|\\s-[fF]\\s))[^\\n;&|]*\\/actions\\/workflows\\/[\\w.-]+\\/dispatches\\b`);
 const FAILED_OUTPUT_RE = /^\s*(?:\w*Error|Error \[\w+\]):|Traceback \(most recent call last\)|\bUnhandled(?:PromiseRejection)?\b|\b(?:404|422) Not Found|\bNot Found\b/m;
 const NOT_A_RUN_RE = /(?:^|\s)(?:--help|-h|--version)(?:\s|$)/;
 

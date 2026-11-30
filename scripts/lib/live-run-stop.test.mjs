@@ -341,3 +341,16 @@ test('BRO-8548: a gh api dispatch of a DIFFERENT workflow, or a dispatch with no
   assert.equal(decide([...edit('scripts/fixture-job.js'), ...landed(), ...mine]).decision, 'block');
   assert.equal(decide([...edit('scripts/fixture-job.js'), ...land(), ...mine, ...read]).decision, 'block');
 });
+
+test('BRO-8548 review: a GET of /dispatches, an echo of the form, and a rerun/cancel do not count', () => {
+  const get = bash('gh api repos/o/r/actions/workflows/sentry-triage.yml/dispatches', '');
+  const echo = bash('echo gh api -X POST repos/o/r/actions/workflows/sentry-triage.yml/dispatches repos/o/r/actions/runs/1', '');
+  const read = bash('gh api repos/o/r/actions/runs/123/jobs', 'success');
+  const rerun = bash('gh api -X POST repos/o/r/actions/runs/123/rerun', '');
+  const mine = bash('gh api -X POST repos/o/r/actions/workflows/sentry-triage.yml/dispatches -f ref=main', '');
+  const base = [...edit('scripts/fixture-job.js'), ...landed()];
+  assert.equal(decide([...base, ...get, ...read]).decision, 'block');
+  assert.equal(decide([...base, ...echo]).decision, 'block');
+  assert.equal(decide([...base, ...mine, ...rerun]).decision, 'block');
+  assert.equal(decide([...base, ...bash('gh api -X POST repos/o/r/actions/workflows/sentry-triage.yml/dispatches -f ref=main', ''), ...bash('gh api repos/o/r/actions/runs/$RUN_ID/jobs', 'success')]).decision, 'allow');
+});
