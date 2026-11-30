@@ -47,6 +47,7 @@
 #   WORKTREE_GC_RETIRE_STALE_DAYS=3 # idle job-* worktree with unlanded branch: remove worktree, keep branch (BRO-5378)
 #   WORKTREE_GC_RETIRE_STALE_JOBS=0 # turn that off
 #   WORKTREE_GC_DISK_FLOOR_GB=20    # emergency cleanup trigger
+#   WORKTREE_GC_HEADROOM_FLOOR_GB=40 # after the worktree pass, clear regenerable caches tier by tier until free >= this (BRO-8526; 0 = off)
 #   WORKTREE_GC_SCRATCHPAD_STALE_DAYS=3
 #   WORKTREE_GC_REPOS_JSON='[...]'  # override the repo set (scripts/lib/worktree-gc-repos.js)
 #
@@ -1188,7 +1189,43 @@ while IFS=$'\t' read -r r_name r_path r_wtdir r_builddirs; do
   gc_one_repo "$r_name" "$r_path" "$r_wtdir" "${build_dirs_arr[@]+"${build_dirs_arr[@]}"}"
 done <<< "$GC_REPO_LINES"
 
-total_freed_kb=$((floor_freed_kb + strip_freed_kb + orphan_freed_kb + removed_freed_kb))
+# Self-healing headroom floor (BRO-8526). Landed job worktrees (the loop above)
+# are the first tier; if free space is still under HEADROOM_FLOOR_GB, the node
+# helper clears allowlisted regenerable caches (npm/Yarn/pip/node-gyp/CocoaPods,
+# old Playwright browser revisions, Codex app caches) one tier at a time,
+# re-measuring after each. It never touches worktrees, unmerged work, cookies,
+# browser profiles or credentials (isSafeCacheTarget). Fixture runs
+# (WORKTREE_GC_REPOS_JSON) skip it unless WORKTREE_GC_HEADROOM_HOME points the
+# helper at a temp home, so a test can never clear this Mac's real caches.
+HEADROOM_FLOOR_GB="${WORKTREE_GC_HEADROOM_FLOOR_GB:-40}"
+headroom_freed_kb=0
+HEADROOM_BELOW=0
+run_headroom_tiers() {
+  [[ "$HEADROOM_FLOOR_GB" =~ ^[0-9]+$ ]] && [ "$HEADROOM_FLOOR_GB" -gt 0 ] || return 0
+  [ -f "$SCRIPT_DIR/lib/disk-headroom-tiers.js" ] && command -v node >/dev/null 2>&1 || return 0
+  local args=(--floor-gb="$HEADROOM_FLOOR_GB" --measure-path="$PRIMARY_REPO") line
+  [ -d "$PRIMARY_REPO" ] || args=(--floor-gb="$HEADROOM_FLOOR_GB" --measure-path="$SCRIPT_DIR")
+  if [ -n "${WORKTREE_GC_REPOS_JSON:-}" ]; then
+    [ -n "${WORKTREE_GC_HEADROOM_HOME:-}" ] || return 0
+    args+=(--home="$WORKTREE_GC_HEADROOM_HOME")
+  fi
+  [ -n "${WORKTREE_GC_HEADROOM_FREE_GB:-}" ] && args+=(--free-gb="$WORKTREE_GC_HEADROOM_FREE_GB")
+  [ "$DRY_RUN" = "1" ] && args+=(--dry-run)
+  while IFS= read -r line; do
+    case "$line" in
+      "RESULT "*)
+        [[ "$line" =~ freed_kb=([0-9]+) ]] && headroom_freed_kb="${BASH_REMATCH[1]}"
+        [[ "$line" =~ below_floor=1 ]] && HEADROOM_BELOW=1 ;;
+      *) log "$line" ;;
+    esac
+  done < <(node "$SCRIPT_DIR/lib/disk-headroom-tiers.js" "${args[@]}" 2>&1)
+  if [ "$HEADROOM_BELOW" = "1" ]; then
+    log "ALERT: disk free still below headroom floor ${HEADROOM_FLOOR_GB}GB after every safe tier; remaining space is unmerged worktrees, app data or personal files (see DISK line)"
+  fi
+}
+run_headroom_tiers
+
+total_freed_kb=$((floor_freed_kb + strip_freed_kb + orphan_freed_kb + removed_freed_kb + headroom_freed_kb))
 log "DONE  removed=$removed kept=$kept skipped=$skipped freed=$(human_kb "$total_freed_kb") (dry_run=$DRY_RUN)"
 
 # BRO-8178: publish free disk, worktree count and top consumers for the
@@ -1198,9 +1235,9 @@ log "DONE  removed=$removed kept=$kept skipped=$skipped freed=$(human_kb "$total
 if [ "$DRY_RUN" = "0" ] && [ -z "${WORKTREE_GC_REPOS_JSON:-}" ] && [ "${WORKTREE_GC_POST_DISK:-1}" != "0" ] \
     && command -v node >/dev/null 2>&1 && [ -f "$SCRIPT_DIR/lib/mac-disk-digest.js" ]; then
   if [ -n "$TIMEOUT_BIN" ]; then
-    disk_post=$("$TIMEOUT_BIN" 300s node "$SCRIPT_DIR/lib/mac-disk-digest.js" --post --repo="$PRIMARY_REPO" 2>&1)
+    disk_post=$("$TIMEOUT_BIN" 300s node "$SCRIPT_DIR/lib/mac-disk-digest.js" --post --repo="$PRIMARY_REPO" --floor-gb="$HEADROOM_FLOOR_GB" 2>&1)
   else
-    disk_post=$(node "$SCRIPT_DIR/lib/mac-disk-digest.js" --post --repo="$PRIMARY_REPO" 2>&1)
+    disk_post=$(node "$SCRIPT_DIR/lib/mac-disk-digest.js" --post --repo="$PRIMARY_REPO" --floor-gb="$HEADROOM_FLOOR_GB" 2>&1)
   fi
   log "DISK  ${disk_post:-mac/disk post produced no output}"
 fi

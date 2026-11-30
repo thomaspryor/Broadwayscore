@@ -146,5 +146,14 @@ if (require.main === module) {
   const arg = (n) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : ''; };
   const floorGb = Number(arg('floor-gb') || 40);
   const fg = arg('free-gb');
-  run({ floorGb, dryRun: process.argv.includes('--dry-run'), freeGbOverride: fg === '' ? NaN : Number(fg), measurePath: arg('measure-path') || os.homedir() });
+  // --home is a test seam: accepted only under a temp dir (same posture as
+  // WORKTREE_GC_LOCK_DIR / WORKTREE_GC_SALVAGE_DIR), so no override can point
+  // the deletes at a real home.
+  const h = arg('home');
+  if (h && (h.includes('..') || !/^(\/tmp\/|\/private\/tmp\/|\/var\/folders\/|\/private\/var\/folders\/)/.test(h))) {
+    console.log(`WARN  headroom --home rejected (not a temp dir): ${h}`);
+    console.log('RESULT freed_kb=0 before_gb=? after_gb=? below_floor=0');
+    process.exit(0);
+  }
+  run({ home: h || os.homedir(), floorGb, dryRun: process.argv.includes('--dry-run'), freeGbOverride: fg === '' ? NaN : Number(fg), measurePath: arg('measure-path') || os.homedir() });
 }
