@@ -271,7 +271,7 @@ function findExisting(row, shows) {
   const yr = (d) => String(d || '').slice(0, 4);
   const same = shows.filter((s) => norm(s.title) === norm(row.title) && [yr(s.openingDate), yr(s.closingDate)].some((y) => y && (y === yr(row.start) || y === yr(row.end))));
   if (!same.length) return null;
-  const names = [...companyVenueNames(row.theatre), row.venue].filter(Boolean).map((n) => norm(n).replace(/^the /, '')).filter(Boolean);
+  const names = [...companyVenueNames(row.theatre), MULTI_HOUSE_COMPANIES[row.theatre] ? row.venue : null].filter(Boolean).map((n) => norm(n).replace(/^the /, '')).filter(Boolean);
   return same.find((s) => names.some((th) => norm(s.venue || '').includes(th))) || null;
 }
 

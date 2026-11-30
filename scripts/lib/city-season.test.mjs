@@ -178,3 +178,10 @@ test('companyForVenue maps an ArtsEmerson house venue back to ArtsEmerson (pro f
   assert.equal(C.companyForVenue('Emerson Cutler Majestic Theatre, Boston, MA')?.name, 'ArtsEmerson');
   assert.equal(C.companyForVenue('Emerson Colonial Theatre, Boston, MA')?.name, 'Emerson Colonial Theatre');
 });
+
+test('BRO-8402: findExisting ignores row.venue for a company that is not multi-house', () => {
+  const { findExisting } = require('./city-season.js');
+  const shows = [{ title: 'Hamlet', venue: 'Emerson Cutler Majestic Theatre, Boston, MA', openingDate: '2027-03-01', closingDate: '2027-03-20' }];
+  const row = { title: 'Hamlet', theatre: 'SpeakEasy Stage Company', venue: 'Emerson Cutler Majestic Theatre', start: '2027-03-01', end: '2027-03-20' };
+  assert.equal(findExisting(row, shows), null);
+});
