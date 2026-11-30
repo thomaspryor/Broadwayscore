@@ -253,16 +253,15 @@ is_stale() {
   [ -z "$hit" ]
 }
 
-# Same idle test as is_stale, in minutes, via the portable -mmin form (the
-# relative -newermt spec is BSD-find specific). Used only by the disk-pressure
-# strip in maybe_strip.
+# Idle test for the disk-pressure strip in maybe_strip, in minutes, via the
+# portable -mmin form (the relative -newermt spec is BSD-find specific).
+# Unlike is_stale it also scans the build output (.next, ios/build): a build
+# writing there from a cwd outside the worktree is not cwd-pinned, but its
+# fresh files keep the worktree. Only installs and .git are pruned. A timeout
+# reads as busy (preserve).
 is_idle_minutes() {
-  local p="$1" mins="$2"; shift 2
-  local extra_dirs=("$@") d hit
-  local prune_args=(-path '*/node_modules' -o -path '*/.next' -o -path '*/.git')
-  for d in "${extra_dirs[@]+"${extra_dirs[@]}"}"; do
-    [ -n "$d" ] && prune_args+=(-o -path "*/$d")
-  done
+  local p="$1" mins="$2" hit
+  local prune_args=(-path '*/node_modules' -o -path '*/Pods' -o -path '*/.git')
   hit=$(gc_probe "${WORKTREE_GC_READ_TIMEOUT_SECONDS:-10}" find "$p" \( "${prune_args[@]}" \) -prune -o \
     -type f -mmin "-${mins}" -print -quit) || { log "WARN  age check failed or timed out — preserving $p" >&2; return 1; }
   [ -z "$hit" ]
@@ -428,7 +427,7 @@ human_kb() {
 # symlink only ever removes the link itself, never recurses into whatever it
 # points at, so it's unconditionally safe regardless of ignore status.
 LAST_STRIP_FREED_KB=0
-STRIP_KEEP_NODE_MODULES=0   # 1 = disk-pressure strip: leave node_modules (costly to reinstall)
+STRIP_KEEP_NODE_MODULES=0   # 1 = disk-pressure strip: leave installs (node_modules, */Pods), costly to reinstall
 STRIP_REASON=""             # empty = the default "untouched >${STALE_DAYS}d"
 strip_build_artifacts() {
   local p="$1"; shift
@@ -437,7 +436,9 @@ strip_build_artifacts() {
   name="$(basename "$p")"
   for d in node_modules .next "${extra_dirs[@]+"${extra_dirs[@]}"}"; do
     [ -z "$d" ] && continue
-    [ "$d" = "node_modules" ] && [ "$STRIP_KEEP_NODE_MODULES" = "1" ] && continue
+    if [ "$STRIP_KEEP_NODE_MODULES" = "1" ]; then
+      case "$d" in node_modules|*/node_modules|Pods|*/Pods) continue ;; esac
+    fi
     if [ -d "$p/$d" ]; then
       if [ ! -L "$p/$d" ] && ! git -C "$p" check-ignore -q -- "$d" 2>/dev/null; then
         log "WARN  [$CURRENT_REPO_NAME] $name/$d — not gitignored per \`git check-ignore\`, refusing to strip (config or .gitignore drift)"
@@ -464,7 +465,9 @@ strip_build_artifacts() {
 # disk sat at 21GB, under the 32GB job-admission floor): when free space is
 # under HEADROOM_FLOOR_GB, a worktree idle PRESSURE_STRIP_MIN minutes whose cwd
 # no process pins loses .next and the extra build dirs only (never
-# node_modules, which a resumed session must reinstall). Free space is
+# node_modules or ios/Pods, which a resumed session must reinstall). A session
+# working in the worktree from a cwd elsewhere is not pinned; if it touched no
+# file for PRESSURE_STRIP_MIN it loses only regenerable build output. Free space is
 # re-measured before each pressure strip, so stripping stops at the floor.
 # A live job-lease never reaches here (the lease SKIP returns earlier).
 # $2 = the cwd pin already gathered for this worktree, or "" when the caller
@@ -488,15 +491,16 @@ maybe_strip() {
   free=$(pressure_free_gb)
   [[ "$free" =~ ^[0-9]+$ ]] || return 1
   [ "$free" -lt "$HEADROOM_FLOOR_GB" ] || return 1
-  is_idle_minutes "$p" "$PRESSURE_STRIP_MIN" "${dirs[@]+"${dirs[@]}"}" || return 1
+  is_idle_minutes "$p" "$PRESSURE_STRIP_MIN" || return 1
   if [ -n "$known_pin" ]; then pin="$known_pin"
   elif command -v node >/dev/null 2>&1 && [ -f "$SCRIPT_DIR/lib/gc-worktree-liveness.js" ]; then pin=$(gc_pin "$p") || pin="unknown"
   else pin="unknown"; fi
   [ "$pin" = "none" ] || return 1
-  STRIP_KEEP_NODE_MODULES=1
-  STRIP_REASON="disk pressure (${free}GB free < ${HEADROOM_FLOOR_GB}GB floor), idle >${PRESSURE_STRIP_MIN}m, no process pins it"
+  # local = dynamic scope: strip_build_artifacts sees these, and they reset on
+  # any return from here.
+  local STRIP_KEEP_NODE_MODULES=1
+  local STRIP_REASON="disk pressure (${free}GB free < ${HEADROOM_FLOOR_GB}GB floor), idle >${PRESSURE_STRIP_MIN}m, no process pins it"
   strip_build_artifacts "$p" "${dirs[@]+"${dirs[@]}"}"
-  STRIP_KEEP_NODE_MODULES=0; STRIP_REASON=""
   strip_freed_kb=$((strip_freed_kb + LAST_STRIP_FREED_KB))
   return 0
 }
