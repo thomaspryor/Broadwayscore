@@ -223,8 +223,8 @@ function selectFastTests({ changed, universe, readText, invariants = INVARIANT_T
     if (r) {
       // distance 1 is as strong as naming the path; 2 and beyond rank by distance and share the cap.
       // A hub's direct importers (a widely imported file) rank last: the cap then keeps the name matches first.
-      const g = { near: !r.hub && r.dist <= 2, tier: r.hub ? 4 : Math.min(r.dist, 4), why: r.hub ? `imports hub ${r.via}` : r.dist === 1 ? `imports ${r.via}` : `reaches ${r.via} in ${r.dist} imports (via ${r.from})`, graph: true, size: text.length };
-      if (!best || g.tier < best.tier) best = g;
+      const hit = { near: !r.hub && r.dist <= 2, tier: r.hub ? 4 : Math.min(r.dist, 4), why: r.hub ? `imports hub ${r.via}` : r.dist === 1 ? `imports ${r.via}` : `reaches ${r.via} in ${r.dist} imports (via ${r.from})`, graph: true, size: text.length };
+      if (!best || hit.tier < best.tier) best = hit;
     }
     if (best) targeted.push({ file: f, gate: gateFor(f, universe), ...best });
   }
