@@ -36,6 +36,8 @@
 // The writer's cap (generate.mjs: slice(-24), ~12 weeks x 2 editions).
 const MAX_ISSUES = 24;
 
+const { carrySentFields } = require('./newsletter-sent-edits.js');
+
 function keyOf(issue) {
   if (!issue || typeof issue !== 'object' || !issue.weekStart) return null;
   return `${issue.weekStart}|${issue.edition || 'broadway'}`;
@@ -77,7 +79,10 @@ function mergeNewsletterState(ours, remote, base) {
         out.push(theirs);
         stats.takenFromRemote++;
       } else {
-        out.push(issue);
+        // Ours wins, but never drops the send record (BRO-8561): a draft
+        // rebuild that raced verify-sent-vs-state.mjs's recording must not
+        // erase sentSubject/sentLede from the other side.
+        out.push(carrySentFields(theirs, { ...issue }));
       }
     } else if (hasBase && b.map.has(k) && same(issue, b.map.get(k))) {
       stats.deletesHonored++; // remote deleted it, we did not touch it

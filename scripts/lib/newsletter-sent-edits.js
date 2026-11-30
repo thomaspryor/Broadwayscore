@@ -74,6 +74,14 @@ function recordSentCopy(issue, { subject, lede, broadcastId, sentAt } = {}) {
   if (!issue || typeof issue !== 'object') return false;
   let changed = false;
   const set = (k, v) => { if (v && issue[k] !== v) { issue[k] = v; changed = true; } };
+  // Freeze the draft side once, at the first recording of this send. A later
+  // regeneration of the week rewrites subject / ai / draftLede, and comparing
+  // the send with THAT would credit the generator's own change to the owner.
+  if (!issue.sentDraftSubject && !issue.sentSubject) {
+    const d = draftOf(issue);
+    set('sentDraftSubject', d.subject);
+    set('sentDraftLede', d.lede);
+  }
   set('sentSubject', subject ? String(subject).trim() : null);
   set('sentLede', lede ? String(lede).trim() : null);
   set('sentBroadcastId', broadcastId || null);
@@ -104,7 +112,8 @@ function ownerEditPairs(state, edition, limit = 8) {
     .sort((a, b) => String(b.weekStart).localeCompare(String(a.weekStart)))
     .slice(0, limit)
     .map((i) => {
-      const d = draftOf(i);
+      const live = draftOf(i);
+      const d = { subject: i.sentDraftSubject || live.subject, lede: i.sentDraftLede || live.lede };
       const sentLede = i.sentLede ? normalizeLede(i.sentLede) : null;
       return {
         weekStart: i.weekStart,
@@ -113,7 +122,8 @@ function ownerEditPairs(state, edition, limit = 8) {
         subjectEdited: !!(d.subject && !same(d.subject, i.sentSubject)),
         draftLede: d.lede,
         sentLede,
-        ledeEdited: !!(d.lede && sentLede && !same(d.lede, sentLede)),
+        // null = unknown (opening not captured from the sent email), never "unedited".
+        ledeEdited: (d.lede && sentLede) ? !same(d.lede, sentLede) : null,
       };
     });
 }
@@ -129,11 +139,11 @@ function ownerEditsPromptBlock(pairs, { max = 6 } = {}) {
   if (!edited.length) return '';
   const rows = edited.map((p) => {
     const out = [`Week of ${p.weekStart}:`];
-    if (p.subjectEdited) out.push(`  Draft subject: ${p.draftSubject}`, `  Owner sent:    ${p.sentSubject}`);
+    if (p.subjectEdited) out.push(`  Draft subject: ${clip(p.draftSubject, 140)}`, `  Owner sent:    ${clip(p.sentSubject, 140)}`);
     if (p.ledeEdited) out.push(`  Draft opening: ${clip(p.draftLede, 420)}`, `  Owner sent:    ${clip(p.sentLede, 420)}`);
     return out.join('\n');
   });
-  return `\nThe owner edited these recent drafts by hand before sending. Learn the owner's taste from the changes (length, word choice, what leads, what was cut) and write the way the owner would have sent it. They are about other weeks: never copy their shows, numbers or facts; only the facts below are true for this issue.\n${rows.join('\n')}\n`;
+  return `\nThe owner edited these recent drafts by hand before sending. Learn the owner's taste from the changes (length, word choice, what leads, what was cut) and write the way the owner would have sent it. They are about other weeks: never copy their shows, numbers or facts; only the facts below are true for this issue. The rules above still apply to every candidate: where an owner edit breaks one of them, follow the rule.\n${rows.join('\n')}\n`;
 }
 
 /** Human-readable draft-vs-sent report for the reconcile job log / step summary. */
@@ -142,9 +152,11 @@ function editDiffReport(pairs, edition) {
   if (!list.length) return `[${edition}] no sent issues with recorded copy yet.`;
   const nSubj = list.filter((p) => p.subjectEdited).length;
   const nLede = list.filter((p) => p.ledeEdited).length;
-  const lines = [`[${edition}] owner edits over the last ${list.length} sent issue(s): subject edited ${nSubj}, opening edited ${nLede}.`];
+  const nUnknown = list.filter((p) => p.ledeEdited === null).length;
+  const lines = [`[${edition}] owner edits over the last ${list.length} sent issue(s): subject edited ${nSubj}, opening edited ${nLede}${nUnknown ? `, opening not captured ${nUnknown}` : ''}.`];
   for (const p of list) {
-    if (!p.subjectEdited && !p.ledeEdited) { lines.push(`  ${p.weekStart}: sent as drafted.`); continue; }
+    if (p.ledeEdited === null) lines.push(`  ${p.weekStart}: opening not captured (draft or sent text missing).`);
+    if (!p.subjectEdited && !p.ledeEdited) { if (p.ledeEdited !== null) lines.push(`  ${p.weekStart}: sent as drafted.`); continue; }
     if (p.subjectEdited) lines.push(`  ${p.weekStart} subject: "${p.draftSubject}" -> "${p.sentSubject}"`);
     if (p.ledeEdited) lines.push(`  ${p.weekStart} opening:\n    draft: ${p.draftLede}\n    sent:  ${p.sentLede}`);
   }
@@ -154,7 +166,9 @@ function editDiffReport(pairs, edition) {
 // Fields verify-sent-vs-state.mjs writes after a send. generate.mjs carries
 // them over when it rebuilds an issue entry, so a late regeneration of a sent
 // week never erases what was sent.
-const SENT_FIELDS = ['sentSubject', 'sentLede', 'sentBroadcastId', 'sentAt'];
+// Also read by scripts/lib/merge-newsletter-state.js, which keeps them when it
+// picks one side's copy of an issue.
+const SENT_FIELDS = ['sentSubject', 'sentLede', 'sentBroadcastId', 'sentAt', 'sentDraftSubject', 'sentDraftLede'];
 function carrySentFields(from, to) {
   if (!from || !to) return to;
   for (const k of SENT_FIELDS) if (from[k] != null && to[k] == null) to[k] = from[k];

@@ -72,9 +72,8 @@ test('draft -> sent pairs, the writer prompt block and the weekly diff report', 
   assert.equal(ownerEditsPromptBlock([{ weekStart: 'x', subjectEdited: false, ledeEdited: false }]), '', 'unedited weeks add nothing');
   assert.match(editDiffReport(ownerEditPairs(state, 'west-end'), 'west-end'), /subject edited 1, opening edited 0/);
   // writerSubject (what the writer wrote before an owner edit it picked up) is the draft.
-  state.issues[0].ai.writerSubject = 'Writer original';
-  state.issues[0].ai.subject = state.issues[0].subject = 'Owner swapped in the draft';
-  assert.equal(ownerEditPairs(state, 'broadway')[0].draftSubject, 'Writer original');
+  const unfrozen = { issues: [{ weekStart: '2026-11-23', edition: 'broadway', sentSubject: 'Sent', subject: 'Owner swapped in the draft', ai: { subject: 'Owner swapped in the draft', writerSubject: 'Writer original' } }] };
+  assert.equal(ownerEditPairs(unfrozen, 'broadway')[0].draftSubject, 'Writer original');
 });
 
 test('a rebuild of a sent week keeps the sent copy', () => {
@@ -105,4 +104,39 @@ test('generate.mjs marks the lede, carries sent fields and passes owner edits', 
   assert.match(src, /ownerEdits: _ownerEdits/);
   assert.match(src, /_e\.draftLede = /);
   assert.match(src, /writerSubject: _ai\.writerSubject/);
+});
+
+test('a rebuild after the send never shows up as an owner edit (draft side frozen at send)', async () => {
+  const state = draftState();
+  await reconcileEdition({ edition: 'broadway', all: fixture.list, getFull, state, slugToId, doFix: true, ...quiet });
+  const bw = state.issues[0];
+  assert.equal(bw.sentDraftSubject, 'Seven Guitars at 86/100 from 20 critics, one of 3 openings');
+  // generate.mjs later rewrites the week with the sent subject as its draft.
+  bw.subject = bw.ai.subject = bw.sentSubject; bw.ai.writerSubject = bw.sentSubject;
+  await reconcileEdition({ edition: 'broadway', all: fixture.list, getFull, state, slugToId, doFix: true, ...quiet });
+  const [p] = ownerEditPairs(state, 'broadway');
+  assert.equal(p.draftSubject, 'Seven Guitars at 86/100 from 20 critics, one of 3 openings');
+  assert.equal(p.subjectEdited, true);
+});
+
+test('an opening the sent email did not yield is unknown, never "sent as drafted"', () => {
+  const state = { issues: [{ weekStart: '2026-11-23', edition: 'broadway', subject: 'Same', sentSubject: 'Same', draftLede: 'Draft text.' }] };
+  const [p] = ownerEditPairs(state, 'broadway');
+  assert.equal(p.ledeEdited, null);
+  const r = editDiffReport([p], 'broadway');
+  assert.match(r, /opening not captured/);
+  assert.doesNotMatch(r, /sent as drafted/);
+  assert.equal(ownerEditsPromptBlock([p]), '');
+});
+
+test('the ledger merge keeps the send record when our side of the issue wins', () => {
+  const { mergeNewsletterState } = require_('../lib/merge-newsletter-state.js');
+  const base = { issues: [{ weekStart: '2026-11-23', edition: 'broadway', featuredShowIds: ['a'] }] };
+  const theirs = { issues: [{ weekStart: '2026-11-23', edition: 'broadway', featuredShowIds: ['a'], sentSubject: 'Sent', sentLede: 'L', sentDraftSubject: 'D' }] };
+  const ours = { issues: [{ weekStart: '2026-11-23', edition: 'broadway', featuredShowIds: ['a', 'b'] }] };
+  const out = mergeNewsletterState(ours, theirs, base);
+  const merged = (out.merged || out).issues[0];
+  assert.deepEqual(merged.featuredShowIds, ['a', 'b']);
+  assert.equal(merged.sentSubject, 'Sent');
+  assert.equal(merged.sentDraftSubject, 'D');
 });

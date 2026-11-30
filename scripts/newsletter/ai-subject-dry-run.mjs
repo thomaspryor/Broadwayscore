@@ -34,7 +34,11 @@ for (const edition of editions) for (const [armName, editsOff] of arms) {
   fs.mkdirSync(out);
   // Each arm gets its own copy of the ledger so the first run's writes can't feed the second.
   const armState = path.join(out, 'state.json');
-  fs.copyFileSync(state, armState);
+  // Drop this week's cached AI copy so every arm actually runs the writer
+  // (generate.mjs reuses a cached subject before reading the A/B switch).
+  const _st = JSON.parse(fs.readFileSync(state, 'utf8'));
+  for (const i of _st.issues || []) if (i && i.weekStart === week && (i.edition || 'broadway') === edition) delete i.ai;
+  fs.writeFileSync(armState, JSON.stringify(_st));
   // No RESEND key: the writer can't see or touch drafts; recent subjects come from the ledger.
   const r = spawnSync('node', [path.join(repo, 'scripts/newsletter/generate.mjs'), week], {
     cwd: repo, encoding: 'utf8', timeout: 10 * 60 * 1000,
