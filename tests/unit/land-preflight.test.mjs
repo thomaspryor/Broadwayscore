@@ -1180,3 +1180,25 @@ test('BRO-8562 review: re-push guard skips a newer queued/cancelled run and stop
   assert.deepEqual(priorRefusedLandFiles({ branch: 'land/x', env: {}, seams: { gh } }), ['tests/unit/a.test.mjs']);
   assert.deepEqual(priorRefusedLandFiles({ branch: 'land/x', env: {}, seams: { gh, budgetMs: -1 } }), [], 'spent budget fails open');
 });
+
+test('BRO-8562 repush: the exact tip the last land run refused is blocked, a new tip and a green run are not', async () => {
+  const { identicalTipRefused } = await import('../../scripts/lib/land-preflight.mjs');
+  const wfl = (await import('node:module')).createRequire(import.meta.url)('../../scripts/lib/wait-for-land.js');
+  const log = 'NEW failure on the branch (absent on origin/main): tests/unit/a.test.mjs::boom\n';
+  const mk = (conclusion) => (args) => {
+    if (args[0].includes('/runs?')) return JSON.stringify({ workflow_runs: [{ id: 7, status: 'completed', conclusion, head_sha: 'aaaa1111bbbb', html_url: 'https://x/runs/7' }] });
+    if (args[0].endsWith('/jobs?per_page=100')) return JSON.stringify({ jobs: [{ id: 1, conclusion: 'failure' }] });
+    return log;
+  };
+  const msg = identicalTipRefused({ branch: 'land/x', srcSha: 'aaaa1111bbbb', env: {}, seams: { gh: mk('failure') } });
+  assert.match(msg, /already refused in https:\/\/x\/runs\/7/);
+  assert.match(msg, /a\.test\.mjs/);
+  assert.equal(identicalTipRefused({ branch: 'land/x', srcSha: 'cccc2222dddd', env: {}, seams: { gh: mk('failure') } }), null, 'a new commit is not blocked');
+  assert.equal(identicalTipRefused({ branch: 'land/x', srcSha: 'aaaa1111bbbb', env: {}, seams: { gh: mk('success') } }), null);
+  assert.equal(identicalTipRefused({ branch: 'land/x', srcSha: 'aaaa1111bbbb', env: {}, seams: { gh: () => { throw new Error('x'); } } }), null, 'fails open');
+  // wait-for-land: "no run for this tip" is told apart from a run in progress
+  const why = 'latest run 7 is for an older tip; the run for aaaa1111b has not registered yet';
+  assert.equal(wfl.noRunTooLong(why, 1000, 1000 + 11 * 60000, 10 * 60000), true);
+  assert.equal(wfl.noRunTooLong(why, 1000, 1000 + 5 * 60000, 10 * 60000), false);
+  assert.equal(wfl.noRunTooLong('run 7 in_progress', 1000, 1e9, 10 * 60000), false);
+});

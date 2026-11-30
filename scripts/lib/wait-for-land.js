@@ -480,11 +480,19 @@ async function main(argv) {
   try { return await waitLoop(args, deadline); } finally { require('./restart-recovery.js').clear(restartWaitId); }
 }
 
+/** True when a waiting verdict means "no run for this tip yet" and it has lasted past the limit. */
+function noRunTooLong(why, since, now, limit) {
+  return Boolean(since) && /^latest run .* older tip|^no land run identified/.test(why) && now - since > limit;
+}
+
+const NO_RUN_MS = Number(process.env.WAIT_FOR_LAND_NO_RUN_MS) || 10 * 60 * 1000;
+
 async function waitLoop(args, deadline) {
   let siteFiles = null;
   let errors = 0;
   let lastLine = '';
   let lastSha = null;
+  let noRunSince = 0;
   for (;;) {
     let v;
     let run = null;
@@ -540,6 +548,14 @@ async function waitLoop(args, deadline) {
         console.log(`${stamp()} ${refusedMessage(args.ref, v.why, run && run.url, { rebaseConflict: readRefusalCause(run) })}`);
         return 1;
       }
+      // No run ever registered for this tip: land.yml starts none for a ref pushed unchanged (the commit it already refused).
+      if (/^latest run .* older tip|^no land run identified/.test(v.why)) {
+        noRunSince = noRunSince || Date.now();
+        if (noRunTooLong(v.why, noRunSince, Date.now(), NO_RUN_MS)) {
+          console.log(`${stamp()} NO RUN: ${args.ref} tip ${(lastSha || '').slice(0, 9)} has had no land.yml run for ${Math.round((Date.now() - noRunSince) / 60000)} min (${v.why}). It is probably a commit land.yml already refused: push a new commit.`);
+          return 4;
+        }
+      } else noRunSince = 0;
       const line = `waiting: ${v.why}`;
       if (line !== lastLine) console.log(`${stamp()} ${line}`);
       lastLine = line;
@@ -563,4 +579,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { retroPrompt, refusedMessage, nextRef, readRefusalCause, prodDetail, reportLandedSha, landVerdict, readLatestRun, waitForProd, prodPlan, prodVerdict, parseArgs, sitePathsIn, firstLine, lastLine, RED_CONCLUSIONS };
+module.exports = { noRunTooLong, retroPrompt, refusedMessage, nextRef, readRefusalCause, prodDetail, reportLandedSha, landVerdict, readLatestRun, waitForProd, prodPlan, prodVerdict, parseArgs, sitePathsIn, firstLine, lastLine, RED_CONCLUSIONS };

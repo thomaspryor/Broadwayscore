@@ -1083,8 +1083,9 @@ export function newFailureFilesFromLog(text) {
  * failure). Never throws and never blocks: no branch, no gh, no log, a non-land branch or a slow API -> [].
  * seams.gh(args) -> stdout string, for tests.
  */
-export function priorRefusedLandFiles({ branch, env = process.env, seams = {} }) {
-  if (!branch || !/^land\/[\w./-]+$/.test(branch) || env.LAND_REPUSH_GUARD_DISABLE === '1') return [];
+export function priorRefusedLandRun({ branch, env = process.env, seams = {} }) {
+  const none = { files: [], headSha: null, url: null };
+  if (!branch || !/^land\/[\w./-]+$/.test(branch) || env.LAND_REPUSH_GUARD_DISABLE === '1') return none;
   const repo = env.GITHUB_REPOSITORY || 'thomaspryor/Broadwayscore';
   const gh = seams.gh || ((args) => {
     const r = spawnSync('gh', ['api', ...args], { encoding: 'utf8', timeout: 20000, maxBuffer: 64 * 1024 * 1024 });
@@ -1097,7 +1098,7 @@ export function priorRefusedLandFiles({ branch, env = process.env, seams = {} })
     const runs = JSON.parse(ghb([`repos/${repo}/actions/workflows/land.yml/runs?branch=${encodeURIComponent(branch)}&per_page=5`]));
     // Newest finished run decides: a queued/running/cancelled newer run must not hide an earlier refusal.
     const run = (runs.workflow_runs || []).find((r) => r.status === 'completed' && r.conclusion && r.conclusion !== 'cancelled' && r.conclusion !== 'skipped');
-    if (!run || run.conclusion !== 'failure') return [];
+    if (!run || run.conclusion !== 'failure') return none;
     const jobs = JSON.parse(ghb([`repos/${repo}/actions/runs/${run.id}/jobs?per_page=100`])).jobs || [];
     const files = new Set();
     for (const j of jobs.filter((x) => x.conclusion === 'failure')) {
@@ -1105,10 +1106,25 @@ export function priorRefusedLandFiles({ branch, env = process.env, seams = {} })
       try { log = ghb([`repos/${repo}/actions/jobs/${j.id}/logs`]); } catch { continue; }
       for (const f of newFailureFilesFromLog(log)) files.add(f);
     }
-    return [...files].sort();
+    return { files: [...files].sort(), headSha: run.head_sha || null, url: run.html_url || null };
   } catch {
-    return [];
+    return none;
   }
+}
+
+export function priorRefusedLandFiles(opts) {
+  return priorRefusedLandRun(opts).files;
+}
+
+/**
+ * The pushed tip is the exact commit the latest finished land.yml run for this ref already refused: land.yml
+ * starts no new run for an unchanged ref, so the push would wait on nothing. Fails open (null).
+ */
+export function identicalTipRefused({ branch, srcSha, env = process.env, seams = {} }) {
+  if (!srcSha) return null;
+  const r = priorRefusedLandRun({ branch, env, seams });
+  if (!r.headSha || r.headSha !== srcSha) return null;
+  return `land preflight: this exact commit (${srcSha.slice(0, 10)}) was already refused in ${r.url || 'the last land.yml run for this ref'}; pushing it again starts no new run. Commit a fix first.${r.files.length ? ` Failing: ${r.files.slice(0, 5).join(', ')}.` : ''}`;
 }
 
 export function fastTestsCheck({ root, base = 'origin/main', rebase, env = process.env, seams = {}, phaseMs = FAST_TESTS_PHASE_MS, branch = null }) {
@@ -1405,6 +1421,15 @@ export function runHook({ command, cwd, env = process.env, seams = {}, transcrip
       : (seams.checkNewFileGuards || checkNewFileGuards)({ root, base, src: t.src || 'HEAD', rebase: v.detail.rebase, env, seams: seams.newFileGuards || {}, budgetMs: Math.min(60000, 200000 - (Date.now() - started)) });
     v.detail.newFileGuards = nf;
     if (nf.status === 'fail') { v.decision = 'block'; v.message = nf.message; }
+    // The pushed commit is the one the last land run refused: block before spending minutes on tests.
+    if (v.decision !== 'block' && (seams.repushCheck || !process.env.NODE_TEST_CONTEXT)) {
+      let rp = null;
+      try {
+        const srcSha = out(git(root, ['rev-parse', '--verify', '--quiet', `${t.src || 'HEAD'}^{commit}`]));
+        rp = (seams.repushCheck || identicalTipRefused)({ branch: String(t.dst || '').replace(/^refs\/heads\//, ''), srcSha, env, seams: seams.repush || {} });
+      } catch { /* fail open */ }
+      if (rp) { v.decision = 'block'; v.message = rp; }
+    }
     const lc = localCheckWarning({ root, src: t.src || 'HEAD', seams: seams.localCheck || {} });
     // BRO-7150: only when nothing above refused (a refusal is the faster answer) and the land would apply cleanly.
     const ft = v.decision === 'block' ? { status: 'skip', reason: 'already refused' }
