@@ -1,129 +1,62 @@
 {
-  "generatedAt": "2026-11-30T00:53:03.185Z",
+  "generatedAt": "2026-11-30T02:04:13.502Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 389,
-  "clean": 383,
-  "defective": 6,
+  "clean": 386,
+  "defective": 3,
   "byType": {
-    "score-drift": 3,
-    "missing-from-prod": 5
+    "score-drift": 3
   },
   "shows": [
     {
-      "showId": "dick-whittington-and-his-cat-off-west-end-2026",
-      "title": "Dick Whittington And His Cat",
-      "openingDate": "2026-11-22",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: cineramafilm"
-        }
-      ],
-      "missingFromProd": [
-        "cineramafilm"
-      ],
-      "localCount": 3,
-      "deployedCount": 2,
-      "firstDefectAt": "2026-11-30T00:53:00.207Z"
-    },
-    {
-      "showId": "candide-regional-2026",
-      "title": "Candide",
-      "openingDate": "2026-11-22",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: sf-classical-voice"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 77 vs local 77.57 (Δ0.57)"
-        }
-      ],
-      "missingFromProd": [
-        "sf-classical-voice"
-      ],
-      "localCount": 7,
-      "deployedCount": 6,
-      "firstDefectAt": "2026-11-30T00:53:00.207Z"
-    },
-    {
-      "showId": "purpose-geffen-regional-2026",
-      "title": "Purpose",
-      "openingDate": "2026-11-20",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: stage-raw"
-        }
-      ],
-      "missingFromProd": [
-        "stage-raw"
-      ],
-      "localCount": 10,
-      "deployedCount": 9,
-      "firstDefectAt": "2026-11-30T00:53:00.207Z"
-    },
-    {
-      "showId": "my-fair-lady-regional-2026",
-      "title": "My Fair Lady",
-      "openingDate": "2026-11-20",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: a-youngish-perspective"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 89.66 vs local 89.12 (Δ0.54)"
-        }
-      ],
-      "missingFromProd": [
-        "a-youngish-perspective"
-      ],
-      "localCount": 10,
-      "deployedCount": 9,
-      "firstDefectAt": "2026-11-30T00:53:00.207Z"
-    },
-    {
-      "showId": "santas-first-christmas-off-west-end-2026",
-      "title": "Santa's First Christmas",
-      "openingDate": "2026-11-14",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: fairypoweredproductions"
-        }
-      ],
-      "missingFromProd": [
-        "fairypoweredproductions"
-      ],
-      "localCount": 8,
-      "deployedCount": 7,
-      "firstDefectAt": "2026-11-30T00:53:00.207Z"
-    },
-    {
-      "showId": "club-nvrlnd-off-west-end-2026",
-      "title": "Club NVRLND",
-      "openingDate": "2026-11-14",
+      "showId": "robin-hood-and-the-merry-mandem-off-west-end-2026",
+      "title": "Robin Hood and the Merry Mandem",
+      "openingDate": "2026-11-21",
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 75.68 vs local 75.8 (Δ0.12)"
+          "detail": "deployed cs 82.26 vs local 81.88 (Δ0.38)"
         }
       ],
       "missingFromProd": [],
-      "localCount": 12,
+      "localCount": 5,
+      "deployedCount": 5,
+      "firstDefectAt": "2026-11-30T02:04:04.644Z"
+    },
+    {
+      "showId": "harry-potter-and-the-cursed-child-one-part-west-end-2026",
+      "title": "Harry Potter and the Cursed Child",
+      "openingDate": "2026-10-21",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 90.72 vs local 90.87 (Δ0.15)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 8,
+      "deployedCount": 8,
+      "firstDefectAt": "2026-11-30T02:04:04.644Z"
+    },
+    {
+      "showId": "a-christmas-carol-regional-2025",
+      "title": "A Christmas Carol",
+      "openingDate": "2025-11-23",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 83.54 vs local 85.09 (Δ1.55)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 11,
       "deployedCount": 12,
-      "firstDefectAt": "2026-11-30T00:53:00.207Z"
+      "firstDefectAt": "2026-11-30T02:04:04.644Z"
     }
   ],
   "persistentDefective": 0,

@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-11-30T00:56:35.541Z",
-  "processed": 140,
-  "failed": 71,
-  "successRate": "66.4%",
+  "updatedAt": "2026-11-30T02:01:22.676Z",
+  "processed": 134,
+  "failed": 49,
+  "successRate": "73.2%",
   "tierBreakdown": {
-    "playwright": 98,
+    "playwright": 96,
     "amp": 0,
-    "browserbase": 6,
+    "browserbase": 8,
     "directCookies": 0,
-    "scrapingdog": 16,
+    "scrapingdog": 13,
     "scrapingbee": 0,
-    "brightdata": 4,
+    "brightdata": 2,
     "archiveToday": 15,
-    "archive": 28
+    "archive": 21
   },
-  "browserbaseSessions": 4,
+  "browserbaseSessions": 3,
   "recentActivity": [
     {
       "t": "2026-11-29T23:45:10.864Z",
@@ -54,6 +54,34 @@
       "t": "2026-11-30T00:52:18.402Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-11-30T01:31:34.462Z",
+      "event": "bb-session",
+      "session": "a9cd455f",
+      "url": "https://online.wsj.com/article/SB10001424052702303816504577319301583029494.html"
+    },
+    {
+      "t": "2026-11-30T01:31:35.146Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-11-30T01:33:33.045Z",
+      "event": "bb-session",
+      "session": "97c4c1a7",
+      "url": "http://www.washingtonpost.com/entertainment/music/review-broadways-doctor-zhivag"
+    },
+    {
+      "t": "2026-11-30T01:33:33.639Z",
+      "event": "bb-cookie-inject",
+      "domain": "washingtonpost.com"
+    },
+    {
+      "t": "2026-11-30T01:44:31.472Z",
+      "event": "bb-session",
+      "session": "fd1e512a",
+      "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
     }
   ]
 }

@@ -1015,3 +1015,12 @@ test('hasBodyFurniture flags listing, byline, caption and widget text but not cr
     'It was the summer of my O levels. The boyfriend for whom I was desperate had gone.',
   ]) assert.equal(hasBodyFurniture(t), false, t);
 });
+
+// BRO-8114: Newsday traffic/weather widget text ahead of the article must not become a quote.
+test('hasBodyFurniture flags the Newsday traffic widget but not prose about traffic', async () => {
+  const { hasBodyFurniture } = await import('../../scripts/lib/pull-quote-guards.js').then(m => m.default || m);
+  assert.equal(hasBodyFurniture('WB at X43/SOUTH OYSTER BAY RD In SUFFOLK ramps closed on I-495/L.I.E. WB at X43'), true);
+  assert.equal(hasBodyFurniture('In SELDEN accident cleared on NY RT-25 EB between BOYLE RD and BLUE POINT RD.'), true);
+  assert.equal(hasBodyFurniture('Humidity: 80% Wind: WSW 5 mph Barometer: 30.09 Hg'), true);
+  assert.equal(hasBodyFurniture('Kim Cattrall is a deft, funny Amanda, and the accident of casting pays off in Act II.'), false);
+});

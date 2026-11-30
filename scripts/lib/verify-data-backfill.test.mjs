@@ -4,7 +4,15 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { parseArgs } = require('./verify-data-backfill.js');
+const { parseArgs, verifyBackfill } = require('./verify-data-backfill.js');
+
+test('outlet IDs are rejected unless they are also real show IDs', () => {
+  const outlets = new Set(['broadwayworld', 'theatermania']);
+  const options = parseArgs(['--show=one-2026,broadwayworld', '--reviews=3']);
+  assert.throws(() => verifyBackfill([{ id: 'one-2026' }], [], options, undefined, outlets), /broadwayworld.*outlet, not a show.*review.*content/i);
+  assert.throws(() => verifyBackfill([], [], parseArgs(['--show=theatermania']), undefined, outlets), /theatermania.*outlet, not a show/);
+  assert.equal(verifyBackfill([{ id: 'broadwayworld' }], [], parseArgs(['--show=broadwayworld']), undefined, outlets)[0].ok, true);
+});
 
 test('a season token is refused with a pointer to the season audit', () => {
   for (const tok of ['we-2011-12', 'we-2010-2011', 'bw-2024-25']) {

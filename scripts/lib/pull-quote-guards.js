@@ -1201,6 +1201,9 @@ const BODY_FURNITURE_PATTERNS = [
   /^\W*Theat(?:er|re) review by\b/i,
   /\bComment\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}\b/,
   /\bCOMMENTS(?=[A-Z])/,
+  // Newsday traffic/weather widget scraped ahead of the article (BRO-8114): "In SUFFOLK ramps closed on I-495/L.I.E.", "Humidity: 80% Wind: WSW 5 mph".
+  /\bIn [A-Z][A-Z .'-]{2,}\s+(?:accident|ramps? closed|construction|disabled vehicle|road closed|lane closed)\b/,
+  /\bHumidity:\s*\d+%\s*Wind:/i,
   /[\u{1F4F7}\u{1F3A5}\u{1F3F7}\u{1F465}\u{1F3AD}]/u,
   /^\W*(?:the\s+)?(?:tour|show|production|run|season)\s+(?:continues|runs|plays)\s+(?:until|through|to)\s+(?:\d{1,2}\s+)?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/i,
 ];
