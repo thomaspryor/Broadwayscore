@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 require('./lib/refuse-under-bare-node-test.js'); // BRO-7984: exits 0 if the node --test runner picked this file up
+// hygiene-help-flag-ok: fixture test that only writes a temp dir under os.tmpdir() and removes it
 // BRO-8524 class guard: the slow-market grader names its core-data commit and refuses a clean grade on stale core data.
 const assert = require('assert');
 const fs = require('fs');
