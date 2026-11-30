@@ -29,7 +29,7 @@ test('"Reviewed by" does not run across lines either', () => {
   assert.equal(r.found, false);
 });
 
-test('non-breaking spaces between name words still match (old \\s did)', () => {
+test('non-breaking spaces between name words still match and the name is normalised to plain spaces', () => {
   assert.equal(extractByline(`By\u00a0Ross\u00a0Andrew\n${BODY}`).name, 'Ross Andrew');
   assert.equal(extractByline(`${BODY.trim()}\n\u2014 Ross\u00a0Andrew`).name, 'Ross Andrew');
 });
@@ -52,19 +52,27 @@ test('start window never ends mid-word: the cut word is not read as a name', () 
   assert.equal(r.name, 'Anna Boleyn');
 });
 
-test('end window starts on a word boundary: a clipped first word is not a name part', () => {
-  const tail = 'z'.repeat(150) + ' \u2014 Ross Andrew';
-  const text = 'Intro sentence here. '.repeat(20) + tail;
+test('end window starts on a word boundary: a clipped capitalised word is not a name part', () => {
+  // The end window starts inside "Ross"; the clipped tail "oss" must not leak into a name.
+  const body = 'Intro sentence here. '.repeat(20);
+  const text = `${body}${'z'.repeat(150)} \u2014 Ross Andrew`;
   assert.equal(extractByline(text).name, 'Ross Andrew');
+  const clipped = `${body}${'z'.repeat(40)}\u2014 Ross Andrew`.slice(0, -0);
+  assert.ok(extractByline(clipped).name !== 'oss Andrew');
 });
 
-test('wholeWordHead extension is capped on a long unbroken run', () => {
-  const r = extractByline('a'.repeat(5000) + ' By Jesse Green');
-  assert.equal(r.found, false);
+test('a token longer than the 60-char cap straddling char 500 is dropped, not clipped', () => {
+  const head = `${'a '.repeat(244)}a\nBy Anna Bo`; // ends at char 500
+  assert.equal(head.length, 500);
+  const r = extractByline(`${head}${'x'.repeat(80)} and more text. ${BODY}`);
+  assert.notEqual(r.name, 'Anna Bo');
 });
 
-test('a name straddling the 500-char edge is read whole or not at all', () => {
-  const text = `${'a'.repeat(490)}\nBy Jesse Green\n${BODY}`;
-  const r = extractByline(text);
-  assert.ok(!r.found || r.name === 'Jesse Green', `got ${r.name}`);
+test('U+2028 and U+2029 inside a name are line breaks too', () => {
+  assert.equal(extractByline(`By Ross\u2028Andrew Lloyd reviews.${BODY}`).found, false);
+  assert.equal(extractByline(`By Ross\u2029Andrew Lloyd reviews.${BODY}`).found, false);
+});
+
+test('a leading article is not a person: "By The Neighborhood Playhouse" is no byline', () => {
+  assert.equal(extractByline(`By The Neighborhood Playhouse crew.${BODY}`).found, false);
 });

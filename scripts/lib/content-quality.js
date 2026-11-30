@@ -2871,7 +2871,10 @@ const BYLINE_PATTERNS = [
 function wholeWordHead(text, max) {
   if (text.length <= max) return text;
   const rest = text.slice(max, max + 60).search(/\s/);
-  return rest === -1 ? text.slice(0, max) : text.slice(0, max + rest);
+  if (rest !== -1) return text.slice(0, max + rest);
+  // A token longer than the cap straddles the edge: drop it rather than hand back half a word.
+  const lastGap = text.slice(0, max).search(/\s\S*$/);
+  return lastGap === -1 ? '' : text.slice(0, lastGap);
 }
 
 // Words that appear in false-positive byline matches (not person names)
@@ -2955,7 +2958,7 @@ function extractByline(text, options = {}) {
     const match = startChunk.match(pattern);
     if (match && match[1]) {
       const name = match[1].trim().replace(/\s+/g, ' ');
-      if (isNonNameWord(name)) continue;
+      if (isNonNameWord(name) || /^(?:The|An?)\s/.test(name)) continue;
       if (isExcludedName(name, options.excludeNames)) continue;
       return { found: true, name, position: 'start' };
     }
@@ -2966,7 +2969,7 @@ function extractByline(text, options = {}) {
     const match = endChunk.match(pattern);
     if (match && match[1]) {
       const name = match[1].trim().replace(/\s+/g, ' ');
-      if (isNonNameWord(name)) continue;
+      if (isNonNameWord(name) || /^(?:The|An?)\s/.test(name)) continue;
       if (isExcludedName(name, options.excludeNames)) continue;
       return { found: true, name, position: 'end' };
     }
