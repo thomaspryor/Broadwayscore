@@ -649,7 +649,10 @@ function extractCheckPaths(cmd) {
   const s = String(cmd || '').trim();
   for (const form of SAFE_CHECK_FORMS) {
     const m = form.re.exec(s);
-    if (!m || !form.pathsGroup) continue;
+    if (!m) continue;
+    // First matching form wins: a narrow form with no path group (validate-data.js) is a DATA check, so its failure is a
+    // FAIL. Falling through to the generic form would read its script as a phantom path and report "unverifiable" (BRO-3476).
+    if (!form.pathsGroup) return [];
     return m[form.pathsGroup].trim().split(/\s+/);
   }
   return [];
