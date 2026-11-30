@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-11-30T05:38:58.133Z",
+  "generatedAt": "2026-11-30T05:54:58.098Z",
   "windowDays": 21,
-  "targets": 4,
-  "auditedThisRun": 4,
-  "carriedForward": 2966,
+  "targets": 6,
+  "auditedThisRun": 6,
+  "carriedForward": 2964,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 685,
-    "missingCurrentRun": 1604,
+    "missingCurrentRun": 1606,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 855,
     "totalRecoverable": 48,
-    "totalRecovered": 105,
-    "humanExcluded": 54,
-    "automatedExcluded": 940,
-    "automatedExcludedListed": 680,
+    "totalRecovered": 104,
+    "humanExcluded": 55,
+    "automatedExcluded": 938,
+    "automatedExcludedListed": 679,
     "priorProductionCitations": 10594
   },
   "results": [
@@ -13854,11 +13854,14 @@
         "https://www.timeout.com/london/theatre/a-christmas-carol-review-old-vic",
         "https://www.theguardian.com/stage/2022/nov/19/a-christmas-carol-review-david-wenham-is-a-superb-scrooge-for-the-ages",
         "https://www.timeout.com/london/theatre/a-christmas-carol-review-old-vic-review",
+        "https://www.londontheatredirect.com/news/event/a-christmas-carol",
+        "https://www.londontheatre.co.uk/reviews/review-a-christmas-carol-starring-rhys-ifans-at-the-old-vic",
+        "https://www.ayoungertheatre.com/review-a-christmas-carol-the-old-vic-2",
+        "https://www.thetimes.com/culture/theatre-dance/article/a-christmas-carol-old-vic-review-wzqrlv7k6",
+        "https://www.theartsdispatch.com/a-christmas-carol-review-old-vic-london-2",
         "https://www.london-unattached.com/a-christmas-carol-the-old-vic-theatre/",
         "https://www.londontheatre.co.uk/reviews/a-christmas-carol-review-old-vic-2026",
         "https://www.allthatdazzles.co.uk/post/review-a-christmas-carol-the-old-vic-2026",
-        "https://musicaltheatrereview.com/a-christmas-carol-theatre-by-the-lake-keswick",
-        "https://www.strandmagazine.co.uk/single-post/old-vic-review-this-mince-pies-and-snow-filled-a-christmas-carol-is-a-feast-for-the-soul",
         "https://www.jonathanbaz.com/2026/11/a-christmas-carol-review",
         "https://www.thereviewshub.com/a-christmas-carol-old-vic-london/",
         "https://www.whatsonstage.com/news/a-christmas-carol-with-giles-terera-at-the-old-vic-review_1738234/",
@@ -13869,7 +13872,6 @@
         "https://theartsdesk.com/theatre/christmas-carol-old-vic-review-giles-terera-sensational-scrooge-rolls-royce-christmas-show",
         "https://www.thereviewshub.com/26-a-christmas-carol-old-vic-london-2",
         "http://www.jonathanbaz.com/2026/11/a-christmas-carol-review.html",
-        "https://www.thetimes.com/culture/theatre-dance/article/a-christmas-carol-old-vic-review-wzqrlv7k6",
         "https://1883magazine.com/a-christmas-carol-old-vic-review-2026",
         "https://theatreandtonic.co.uk/blog/a-christmas-carol-the-old-vic-london-review-2026",
         "https://theartsdesk.com/theatre/christmas-carol-alexandra-palace-theatre-old-vic-review-two-rolls-royce-productions-leave-londoners",
@@ -14344,10 +14346,6 @@
         },
         {
           "host": "firstnightmagazine.com",
-          "count": 1
-        },
-        {
-          "host": "londontheatredirect.com",
           "count": 1
         },
         {
@@ -14852,39 +14850,6 @@
           "reverify": false
         },
         {
-          "url": "https://musicaltheatrereview.com/a-christmas-carol-theatre-by-the-lake-keswick",
-          "host": "musicaltheatrereview.com",
-          "knownOutletId": "musical-theatre-review",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "musical-theatre-review--ruth-halsey.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://musicaltheatrereview.com/a-christmas-carol-theatre-by-the-lake-keswick/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "ensemble-3-agree"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
-        {
           "url": "https://northernartsreview.co.uk/north-west/review-a-christmas-carol-at-theatre-by-the-lake/",
           "host": "northernartsreview.co.uk",
           "knownOutletId": "northernartsreview",
@@ -15012,8 +14977,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 4,
-            "accepted": 4,
+            "results": 1,
+            "accepted": 1,
             "error": null
           },
           {
@@ -15022,8 +14987,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 5,
-            "accepted": 1,
+            "results": 3,
+            "accepted": 2,
             "error": null
           },
           {
@@ -15032,7 +14997,7 @@
             "page": 1,
             "geo": "gb",
             "ok": true,
-            "results": 2,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -15042,8 +15007,8 @@
             "page": 2,
             "geo": "gb",
             "ok": true,
-            "results": 2,
-            "accepted": 0,
+            "results": 4,
+            "accepted": 2,
             "error": null
           }
         ],
@@ -15053,10 +15018,10 @@
         "error": null
       },
       "candidatesRejected": {
-        "count": 615,
+        "count": 614,
         "byReason": {
+          "non-review-host": 61,
           "not-http-url": 135,
-          "non-review-host": 62,
           "aggregator-internal-nav": 390,
           "aggregator-section-root": 8,
           "roundup-page": 2,
@@ -15092,9 +15057,25 @@
       ],
       "nonReviewCandidates": [
         {
-          "url": "https://www.strandmagazine.co.uk/single-post/old-vic-review-this-mince-pies-and-snow-filled-a-christmas-carol-is-a-feast-for-the-soul",
-          "host": "strandmagazine.co.uk",
-          "knownOutletId": "strandmagazine",
+          "url": "https://www.londontheatre.co.uk/reviews/review-a-christmas-carol-starring-rhys-ifans-at-the-old-vic",
+          "host": "londontheatre.co.uk",
+          "knownOutletId": "london-theatre",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2017-11-30"
+        },
+        {
+          "url": "https://www.ayoungertheatre.com/review-a-christmas-carol-the-old-vic-2",
+          "host": "ayoungertheatre.com",
+          "knownOutletId": "a-younger-theatre",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2019-12-10"
+        },
+        {
+          "url": "https://www.theartsdispatch.com/a-christmas-carol-review-old-vic-london-2",
+          "host": "theartsdispatch.com",
+          "knownOutletId": "theartsdispatch",
           "serpCensus": true,
           "nonReviewVerdict": "page-date-before-run",
           "nonReviewDetail": "2024-11-28"
@@ -15458,6 +15439,18 @@
             "firstSeenAt": "2026-11-25T17:00:44.687Z"
           },
           {
+            "url": "https://www.londontheatredirect.com/news/event/a-christmas-carol",
+            "outletId": "londontheatredirect.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-30T05:54:58.098Z"
+          },
+          {
+            "url": "https://www.thetimes.com/culture/theatre-dance/article/a-christmas-carol-old-vic-review-wzqrlv7k6",
+            "outletId": "thetimes.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-25T17:00:44.687Z"
+          },
+          {
             "url": "https://www.london-unattached.com/a-christmas-carol-the-old-vic-theatre/",
             "outletId": "london-unattached.com",
             "state": "live",
@@ -15536,12 +15529,6 @@
             "firstSeenAt": "2026-11-25T20:52:54.376Z"
           },
           {
-            "url": "https://www.thetimes.com/culture/theatre-dance/article/a-christmas-carol-old-vic-review-wzqrlv7k6",
-            "outletId": "thetimes.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-25T17:00:44.687Z"
-          },
-          {
             "url": "https://1883magazine.com/a-christmas-carol-old-vic-review-2026",
             "outletId": "1883magazine.com",
             "state": "live",
@@ -15604,20 +15591,25 @@
         "censusSchema": 4,
         "excluded": [
           {
-            "url": "https://www.strandmagazine.co.uk/single-post/old-vic-review-this-mince-pies-and-snow-filled-a-christmas-carol-is-a-feast-for-the-soul",
-            "host": "strandmagazine.co.uk",
+            "url": "https://www.londontheatre.co.uk/reviews/review-a-christmas-carol-starring-rhys-ifans-at-the-old-vic",
+            "host": "londontheatre.co.uk",
             "reason": "page-date-before-run"
           },
           {
-            "url": "https://musicaltheatrereview.com/a-christmas-carol-theatre-by-the-lake-keswick",
-            "host": "musicaltheatrereview.com",
-            "reason": "confirmed-non-review"
+            "url": "https://www.ayoungertheatre.com/review-a-christmas-carol-the-old-vic-2",
+            "host": "ayoungertheatre.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://www.theartsdispatch.com/a-christmas-carol-review-old-vic-london-2",
+            "host": "theartsdispatch.com",
+            "reason": "page-date-before-run"
           }
         ],
-        "liveCount": 17,
-        "candidateCount": 22
+        "liveCount": 18,
+        "candidateCount": 23
       },
-      "computedAt": "2026-11-30T05:38:58.133Z"
+      "computedAt": "2026-11-30T05:54:58.098Z"
     },
     {
       "showId": "a-christmas-story-regional-2026",
@@ -162498,11 +162490,13 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://loureviews.blog/2026/11/27/dance-review-ebony-scrooge-at-sadlers-wells-east/",
-        "https://www.afridiziak.com/reviews/ebony-scrooge-sadlers-wells-east/",
-        "https://www.thereviewshub.com/zoonation-ebony-scrooge-sadlers-wells-east-london/",
-        "https://www.londontheatre1.com/reviews/ebony-scrooge-2026-sadlers-wells-east",
         "https://thespyinthestalls.com/2026/11/ebony-scrooge-2",
+        "https://www.thereviewshub.com/zoonation-ebony-scrooge-sadlers-wells-east-london/",
         "https://www.allthatdazzles.co.uk/post/review-ebony-scrooge-sadler-s-wells-east",
+        "https://www.islingtontribune.co.uk/article/review-ebony-scrooge-at-sadlers-wells-east",
+        "https://nz.news.yahoo.com/ebony-scrooge-sadler-wells-east-094112989",
+        "https://www.afridiziak.com/reviews/ebony-scrooge-sadlers-wells-east/",
+        "https://www.londontheatre1.com/reviews/ebony-scrooge-2026-sadlers-wells-east",
         "https://www.londontheatre1.com/reviews/ebony-scrooge-2026-sadlers-wells-east/",
         "https://theatrereviews.design/ebony-scrooge",
         "https://thespyinthestalls.com/2026/11/ebony-scrooge-2/",
@@ -162513,6 +162507,32 @@
       "dirClean": 7,
       "inReviewsJson": 7,
       "missing": [
+        {
+          "url": "https://www.islingtontribune.co.uk/article/review-ebony-scrooge-at-sadlers-wells-east",
+          "host": "islingtontribune.co.uk",
+          "knownOutletId": "islingtontribune",
+          "serpCensus": true,
+          "priorRun": true,
+          "priorRunSource": "pending-file-date:2025-12-11",
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://nz.news.yahoo.com/ebony-scrooge-sadler-wells-east-094112989",
+          "host": "yahoo.com",
+          "knownOutletId": "yahoo",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
         {
           "url": "https://danceinforma.co.uk/dance-events/ebony-scrooge-2/",
           "host": "danceinforma.co.uk",
@@ -162544,8 +162564,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -162575,17 +162594,85 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Ebony Scrooge\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Ebony Scrooge\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Ebony Scrooge\" review sadler",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Ebony Scrooge Sadler's Wells East review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Ebony Scrooge Sadler's Wells East review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Ebony Scrooge Sadler's Wells East review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 2,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 6,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 6,
+        "byReason": {
+          "non-review-host": 4,
+          "ticket-seller-product-page": 1,
+          "access-listings-page": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "https://www.islingtontribune.co.uk/article/review-ebony-scrooge-at-sadlers-wells-east",
+          "host": "islingtontribune.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
         {
           "url": "https://danceinforma.co.uk/dance-events/ebony-scrooge-2/",
           "host": "danceinforma.co.uk",
@@ -162594,7 +162681,23 @@
           "censusGateOn": true
         }
       ],
-      "ingestResults": [],
+      "ingestResults": [
+        {
+          "url": "https://nz.news.yahoo.com/ebony-scrooge-sadler-wells-east-094112989",
+          "host": "yahoo.com",
+          "outletId": "yahoo",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": true,
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=nz.news.yahoo.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nArticle extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
+        }
+      ],
       "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
@@ -162616,10 +162719,10 @@
             "firstSeenAt": "2026-11-28T04:08:47.917Z"
           },
           {
-            "url": "https://www.afridiziak.com/reviews/ebony-scrooge-sadlers-wells-east/",
-            "outletId": "afridiziak.com",
+            "url": "https://thespyinthestalls.com/2026/11/ebony-scrooge-2",
+            "outletId": "thespyinthestalls.com",
             "state": "live",
-            "firstSeenAt": "2026-11-29T13:51:13.717Z"
+            "firstSeenAt": "2026-11-28T04:08:47.917Z"
           },
           {
             "url": "https://www.thereviewshub.com/zoonation-ebony-scrooge-sadlers-wells-east-london/",
@@ -162628,20 +162731,20 @@
             "firstSeenAt": "2026-11-29T23:09:04.155Z"
           },
           {
-            "url": "https://www.londontheatre1.com/reviews/ebony-scrooge-2026-sadlers-wells-east",
-            "outletId": "londontheatre1.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-28T04:08:47.917Z"
-          },
-          {
-            "url": "https://thespyinthestalls.com/2026/11/ebony-scrooge-2",
-            "outletId": "thespyinthestalls.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-28T04:08:47.917Z"
-          },
-          {
             "url": "https://www.allthatdazzles.co.uk/post/review-ebony-scrooge-sadler-s-wells-east",
             "outletId": "allthatdazzles.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-11-28T04:08:47.917Z"
+          },
+          {
+            "url": "https://www.afridiziak.com/reviews/ebony-scrooge-sadlers-wells-east/",
+            "outletId": "afridiziak.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-29T13:51:13.717Z"
+          },
+          {
+            "url": "https://www.londontheatre1.com/reviews/ebony-scrooge-2026-sadlers-wells-east",
+            "outletId": "londontheatre1.com",
             "state": "live",
             "firstSeenAt": "2026-11-28T04:08:47.917Z"
           },
@@ -162678,11 +162781,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://nz.news.yahoo.com/ebony-scrooge-sadler-wells-east-094112989",
+            "host": "yahoo.com",
+            "reason": "syndication-portal"
+          }
+        ],
         "liveCount": 7,
         "candidateCount": 8
       },
-      "computedAt": "2026-11-30T03:08:12.502Z"
+      "computedAt": "2026-11-30T05:54:58.098Z"
     },
     {
       "showId": "echo-and-narcissus-royal-bath-regional-2024",
@@ -192991,8 +193100,7 @@
       "aggregatorArticles": [
         "https://playbill.com/article/read-the-reviews-for-broadways-frozen",
         "https://playbill.com/article/read-the-reviews-for-frozen-2",
-        "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013",
-        "https://www.broadwayworld.com/article/Review-Roundup-Did-Critics-Find-A-Winter-Wonderland-at-FROZEN-on-Broadway-20180322"
+        "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
       ],
       "aggregatorListedUrls": [
         "https://www.amny.com/entertainment/frozen-review-broadway-1.17614511",
@@ -193080,13 +193188,13 @@
         "https://ottawacitizen.com/entertainment/local-arts/musical-review-disneys-frozen-dazzles-with-fantastic-stagecraft-eye-popping-effects-and-a-valuable-lesson",
         "https://www.denverpost.com/2024/06/20/theater-review-broadway-frozen-musical-buell-denver/",
         "https://www.straight.com/arts/broadway-across-canadas-frozen-thaws-iciest-of-hearts",
-        "https://www.thestage.co.uk/reviews/2018/disneys-frozen-review-at-st-james-theatre-new-york/",
+        "https://mdtheatreguide.com/2026/11/theatre-review-disneys-frozen-the-broadway-musical-at-the-childrens-theatre-of-annapolis/",
+        "https://www.conversationswithedtracy.com/picksinsix/2026/11/12/picksinsix-review-disneys-frozen-marriott-theatre",
         "https://rachelsreviewstheatre.com/2026/11/18/centerpoint-continues-to-dazzle-with-frozen-review/",
-        "https://allevents.in/accord/frozen-the-musical/200031048509040",
         "https://rachelsreviewstheatre.com/2026/11/27/frozen-becomes-alive-with-dance-at-the-ruth-review/",
+        "https://allevents.in/accord/frozen-the-musical/200031048509040",
         "https://www.foodbusinessreview.com/a/frozen-food-manufacturers",
         "https://www.onstagentx.com/reviews/disneys-frozen-the-broadway-musical-casa-manana",
-        "https://mdtheatreguide.com/2026/11/theatre-review-disneys-frozen-the-broadway-musical-at-the-childrens-theatre-of-annapolis/",
         "https://www.chicagotribune.com/2026/11/15/review-frozen-marriott-theatre/"
       ],
       "dirFiles": 7,
@@ -193103,10 +193211,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Did-Critics-Find-A-Winter-Wonderland-at-FROZEN-on-Broadway-20180322"
             }
           ]
         },
@@ -193133,10 +193237,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Did-Critics-Find-A-Winter-Wonderland-at-FROZEN-on-Broadway-20180322"
             }
           ]
         },
@@ -193150,10 +193250,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Did-Critics-Find-A-Winter-Wonderland-at-FROZEN-on-Broadway-20180322"
             }
           ]
         },
@@ -193167,10 +193263,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Did-Critics-Find-A-Winter-Wonderland-at-FROZEN-on-Broadway-20180322"
             }
           ]
         },
@@ -193184,10 +193276,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Did-Critics-Find-A-Winter-Wonderland-at-FROZEN-on-Broadway-20180322"
             }
           ]
         },
@@ -193201,10 +193289,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Did-Critics-Find-A-Winter-Wonderland-at-FROZEN-on-Broadway-20180322"
             }
           ]
         },
@@ -193218,10 +193302,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Did-Critics-Find-A-Winter-Wonderland-at-FROZEN-on-Broadway-20180322"
             }
           ]
         },
@@ -193235,10 +193315,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Did-Critics-Find-A-Winter-Wonderland-at-FROZEN-on-Broadway-20180322"
             }
           ]
         },
@@ -193252,10 +193328,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Did-Critics-Find-A-Winter-Wonderland-at-FROZEN-on-Broadway-20180322"
             }
           ]
         },
@@ -193269,10 +193341,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Did-Critics-Find-A-Winter-Wonderland-at-FROZEN-on-Broadway-20180322"
             }
           ]
         },
@@ -193299,10 +193367,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Did-Critics-Find-A-Winter-Wonderland-at-FROZEN-on-Broadway-20180322"
             }
           ]
         },
@@ -193316,10 +193380,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Did-Critics-Find-A-Winter-Wonderland-at-FROZEN-on-Broadway-20180322"
             }
           ]
         },
@@ -193333,10 +193393,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Did-Critics-Find-A-Winter-Wonderland-at-FROZEN-on-Broadway-20180322"
             }
           ]
         },
@@ -193350,10 +193406,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Did-Critics-Find-A-Winter-Wonderland-at-FROZEN-on-Broadway-20180322"
             }
           ]
         },
@@ -193380,10 +193432,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Did-Critics-Find-A-Winter-Wonderland-at-FROZEN-on-Broadway-20180322"
             }
           ]
         },
@@ -193423,10 +193471,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Did-Critics-Find-A-Winter-Wonderland-at-FROZEN-on-Broadway-20180322"
             }
           ]
         },
@@ -193440,10 +193484,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Did-Critics-Find-A-Winter-Wonderland-at-FROZEN-on-Broadway-20180322"
             }
           ]
         },
@@ -194267,15 +194307,14 @@
           "priorRunSource": "aggregator-article-date"
         },
         {
-          "url": "https://www.thestage.co.uk/reviews/2018/disneys-frozen-review-at-st-james-theatre-new-york/",
-          "host": "thestage.co.uk",
-          "knownOutletId": "thestage",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
+          "url": "https://www.conversationswithedtracy.com/picksinsix/2026/11/12/picksinsix-review-disneys-frozen-marriott-theatre",
+          "host": "conversationswithedtracy.com",
+          "knownOutletId": "picksinsix",
+          "serpCensus": true,
           "sources": [
             {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Did-Critics-Find-A-Winter-Wonderland-at-FROZEN-on-Broadway-20180322"
+              "source": "serp-census",
+              "sourceUrl": null
             }
           ]
         },
@@ -194412,8 +194451,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
-            "accepted": 0,
+            "results": 5,
+            "accepted": 2,
             "error": null
           },
           {
@@ -194422,7 +194461,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
+            "results": 1,
             "accepted": 1,
             "error": null
           },
@@ -194432,7 +194471,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 4,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -194442,8 +194481,8 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 3,
-            "accepted": 1,
+            "results": 4,
+            "accepted": 0,
             "error": null
           },
           {
@@ -194459,25 +194498,24 @@
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 2,
+        "resultCount": 3,
         "error": null
       },
       "candidatesRejected": {
-        "count": 1000,
+        "count": 673,
         "byReason": {
-          "aggregator-internal-nav": 520,
-          "not-http-url": 244,
-          "production-database-listing": 30,
-          "aggregator-section-root": 16,
-          "non-review-host": 103,
-          "non-stage-review": 2,
-          "bare-host": 1,
-          "roundup-page": 53,
-          "write-path-blocked": 1,
-          "podcast-episode": 24,
-          "tag-index-page": 2,
+          "non-review-host": 82,
           "no-review-evidence": 3,
-          "non-review-path": 1
+          "not-http-url": 159,
+          "aggregator-internal-nav": 320,
+          "aggregator-section-root": 12,
+          "roundup-page": 49,
+          "podcast-episode": 12,
+          "production-database-listing": 30,
+          "non-stage-review": 2,
+          "tag-index-page": 1,
+          "write-path-blocked": 1,
+          "non-review-path": 2
         }
       },
       "dedupedVariants": [],
@@ -194493,10 +194531,6 @@
         {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013",
           "publishDate": "2021-10-13"
-        },
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-Did-Critics-Find-A-Winter-Wonderland-at-FROZEN-on-Broadway-20180322",
-          "publishDate": "2018-03-22"
         }
       ],
       "automatedExcludedListed": 2,
@@ -195098,13 +195132,6 @@
           "censusGateOn": true
         },
         {
-          "url": "https://www.thestage.co.uk/reviews/2018/disneys-frozen-review-at-st-james-theatre-new-york/",
-          "host": "thestage.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
           "url": "https://allevents.in/accord/frozen-the-musical/200031048509040",
           "host": "allevents.in",
           "priorRun": false,
@@ -195128,6 +195155,21 @@
       ],
       "ingestResults": [
         {
+          "url": "https://www.conversationswithedtracy.com/picksinsix/2026/11/12/picksinsix-review-disneys-frozen-marriott-theatre",
+          "host": "conversationswithedtracy.com",
+          "outletId": "picksinsix",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        },
+        {
           "url": "https://rachelsreviewstheatre.com/2026/11/18/centerpoint-continues-to-dazzle-with-frozen-review/",
           "host": "rachelsreviewstheatre.com",
           "outletId": "rachelsreviewstheatre",
@@ -195147,6 +195189,13 @@
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "picksinsix",
+            "outlet": "picksinsix",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.conversationswithedtracy.com/picksinsix/2026/11/12/picksinsix-review-disneys-frozen-marriott-theatre"
+          },
           {
             "outletId": "rachelsreviewstheatre",
             "outlet": "rachelsreviewstheatre",
@@ -195199,6 +195248,13 @@
             "firstSeenAt": "2026-11-28T08:50:35.853Z"
           },
           {
+            "url": "https://www.conversationswithedtracy.com/picksinsix/2026/11/12/picksinsix-review-disneys-frozen-marriott-theatre",
+            "outletId": "picksinsix",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-11-30T05:54:58.098Z"
+          },
+          {
             "url": "https://rachelsreviewstheatre.com/2026/11/18/centerpoint-continues-to-dazzle-with-frozen-review/",
             "outletId": "rachelsreviewstheatre",
             "state": "GAP",
@@ -195244,9 +195300,9 @@
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 1,
-        "candidateCount": 7
+        "candidateCount": 8
       },
-      "computedAt": "2026-11-30T03:08:12.502Z"
+      "computedAt": "2026-11-30T05:54:58.098Z"
     },
     {
       "showId": "fulfillment-center-off-broadway-2017",
@@ -268273,13 +268329,14 @@
         "https://everything-theatre.co.uk/2026/11/review-its-a-wonderful-life-jermyn-street-theatre/",
         "https://theatreandtonic.co.uk/blog/its-a-wonderful-life-jermyn-street-theatre-review",
         "https://www.timeout.com/london/theatre/its-a-wonderful-life-1-review",
-        "https://www.express.co.uk/entertainment/theatre/1704323/Its-A-Wonderful-Life-English-National-Opera-review",
+        "https://southlondon.co.uk/lifestyle/review-its-a-wonderful-life-at-jermyn-street-theatre/",
+        "https://fringereview.co.uk/review/fringereview-uk/its-a-wonderful-life",
+        "https://www.theamerican.co.uk/pr/rev-th-It's-a-Wonderful-Life-Jermyn-Street-Theatre",
+        "https://playsinternational.org.uk/its-a-wonderful-life-at-jermyn-street-theatre",
+        "https://theatreweekly.com/review-its-a-wonderful-life-at-jermyn-street-theatre",
         "https://www.standard.co.uk/culture/theatre/its-a-wonderful-life-jermyn-street-theatre-review-b1306499.html",
         "https://www.broadwayworld.com/westend/article/Review-ITS-A-WONDERFUL-LIFE-Jermyn-Street-Theatre-20261125",
-        "https://theatreweekly.com/review-its-a-wonderful-life-at-jermyn-street-theatre",
-        "https://playsinternational.org.uk/its-a-wonderful-life-at-jermyn-street-theatre",
         "https://www.allthatdazzles.co.uk/post/review-it-s-a-wonderful-life-jermyn-street-theatre",
-        "https://southlondon.co.uk/lifestyle/review-its-a-wonderful-life-at-jermyn-street-theatre/",
         "https://playsinternational.org.uk/its-a-wonderful-life-jermyn-street-theatre/",
         "https://theatreweekly.com/review-its-a-wonderful-life-at-jermyn-street-theatre/",
         "https://www.thereviewshub.com/its-a-wonderful-life-jermyn-street-theatre-london/",
@@ -268291,8 +268348,6 @@
         "https://uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/stage-holly-o-mahony/",
         "https://www.uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/timeout-isobel-lewis/",
         "https://uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/broadwayworld-clementine-scott/",
-        "https://fringereview.co.uk/review/fringereview-uk/its-a-wonderful-life",
-        "https://www.theamerican.co.uk/pr/rev-th-It's-a-Wonderful-Life-Jermyn-Street-Theatre",
         "https://londondecanted.com/articles/its-a-wonderful-life-staged-as-a-1940s-radio-play-at-jermyn-street-theatre-68b7e0f9",
         "https://www.standard.co.uk/culture/theatre/it-s-a-wonderful-life-at-jermyn-st-theatre-review-b1306499.html",
         "https://inews.co.uk/culture/arts/its-a-wonderful-life-london-coliseum-review-christmas-miracle-save-eno-1997332",
@@ -268527,6 +268582,30 @@
           ]
         },
         {
+          "url": "https://fringereview.co.uk/review/fringereview-uk/its-a-wonderful-life",
+          "host": "fringereview.co.uk",
+          "knownOutletId": "fringereview",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.theamerican.co.uk/pr/rev-th-It's-a-Wonderful-Life-Jermyn-Street-Theatre",
+          "host": "theamerican.co.uk",
+          "knownOutletId": "theamerican",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
           "url": "https://uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/stage-holly-o-mahony/",
           "host": "uktheatrereviews.com",
           "knownOutletId": null,
@@ -268554,30 +268633,6 @@
           "url": "https://uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/broadwayworld-clementine-scott/",
           "host": "uktheatrereviews.com",
           "knownOutletId": null,
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://fringereview.co.uk/review/fringereview-uk/its-a-wonderful-life",
-          "host": "fringereview.co.uk",
-          "knownOutletId": "fringereview",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.theamerican.co.uk/pr/rev-th-It's-a-Wonderful-Life-Jermyn-Street-Theatre",
-          "host": "theamerican.co.uk",
-          "knownOutletId": "theamerican",
           "serpCensus": true,
           "sources": [
             {
@@ -268818,8 +268873,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 4,
-            "accepted": 3,
+            "results": 2,
+            "accepted": 0,
             "error": null
           },
           {
@@ -268829,7 +268884,7 @@
             "geo": "gb",
             "ok": true,
             "results": 4,
-            "accepted": 0,
+            "accepted": 3,
             "error": null
           },
           {
@@ -268838,8 +268893,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 1,
-            "accepted": 1,
+            "results": 6,
+            "accepted": 2,
             "error": null
           },
           {
@@ -268848,8 +268903,8 @@
             "page": 1,
             "geo": "gb",
             "ok": true,
-            "results": 2,
-            "accepted": 0,
+            "results": 3,
+            "accepted": 2,
             "error": null
           },
           {
@@ -268858,28 +268913,27 @@
             "page": 2,
             "geo": "gb",
             "ok": true,
-            "results": 6,
-            "accepted": 3,
+            "results": 3,
+            "accepted": 1,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 7,
+        "resultCount": 8,
         "error": null
       },
       "candidatesRejected": {
-        "count": 407,
+        "count": 405,
         "byReason": {
-          "aggregator-internal-nav": 239,
+          "non-review-host": 55,
           "not-http-url": 88,
-          "production-database-listing": 9,
+          "aggregator-internal-nav": 239,
           "aggregator-section-root": 9,
-          "non-review-host": 57,
+          "roundup-page": 3,
+          "production-database-listing": 9,
           "non-stage-review": 1,
-          "bare-host": 1,
-          "roundup-page": 2,
-          "ticketing-reseller": 1
+          "bare-host": 1
         }
       },
       "dedupedVariants": [
@@ -268889,16 +268943,6 @@
           "matchedUrl": "https://www.thetimes.com/culture/theatre-dance/article/its-a-wonderful-life-review-jermyn-street-theatre-7qxhvnlhk?eafs_enabled=false",
           "outletId": "times-uk",
           "reason": "same outlet \"times-uk\" already held at thetimes.com; thetimes.co.uk is a registered alias of it"
-        }
-      ],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.express.co.uk/entertainment/theatre/1704323/Its-A-Wonderful-Life-English-National-Opera-review",
-          "host": "express.co.uk",
-          "knownOutletId": "sunday-express",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2022-12-01"
         }
       ],
       "automatedExcludedListed": 1,
@@ -268977,107 +269021,82 @@
       ],
       "ingestResults": [
         {
-          "url": "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/",
-          "host": "1minutecritic.com",
-          "outletId": "one-minute-critic",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "cross-market",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "its-a-wonderful-life-off-west-end-2026: https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/ was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
-        },
-        {
-          "url": "https://culturesauce.com/its-a-wonderful-life-radio-play-broadway-review/",
-          "host": "culturesauce.com",
-          "outletId": "culturesauce",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "cross-market",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "its-a-wonderful-life-off-west-end-2026: https://culturesauce.com/its-a-wonderful-life-radio-play-broadway-review/ was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
-        },
-        {
-          "url": "https://ew.com/its-a-wonderful-life-a-live-radio-play-review-static-on-broadway-12258601",
-          "host": "ew.com",
-          "outletId": "ew",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "cross-market",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "its-a-wonderful-life-off-west-end-2026: https://ew.com/its-a-wonderful-life-a-live-radio-play-review-static-on-broadway-12258601 was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
-        },
-        {
-          "url": "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/wonderful-life-radio-play-review-broadway-b3089962.html",
-          "host": "the-independent.com",
-          "outletId": "independent",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "cross-market",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "its-a-wonderful-life-off-west-end-2026: https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/wonderful-life-radio-play-review-broadway-b3089962.html was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
-        },
-        {
-          "url": "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/",
-          "host": "nydailynews.com",
-          "outletId": "nydailynews",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "cross-market",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "its-a-wonderful-life-off-west-end-2026: https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/ was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
-        }
-      ],
-      "ingestSkippedByCap": [
-        {
           "url": "https://www.vulture.com/article/its-a-wonderful-life-on-broadway-god-help-us-every-one.html",
           "host": "vulture.com",
-          "outletId": "vulture"
+          "outletId": "vulture",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "cross-market",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "its-a-wonderful-life-off-west-end-2026: https://www.vulture.com/article/its-a-wonderful-life-on-broadway-god-help-us-every-one.html was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
         },
         {
           "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/",
           "host": "nystagereview.com",
-          "outletId": "nysr"
+          "outletId": "nysr",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "its-a-wonderful-life-off-west-end-2026: https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/ is already owned by its-a-wonderful-life-a-live-radio-play-2026 — one of the two is contaminated. Inspect data/review-texts/its-a-wonderful-life-a-live-radio-play-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
         },
         {
           "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/",
           "host": "nystagereview.com",
-          "outletId": "nysr"
+          "outletId": "nysr",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "cross-market",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "its-a-wonderful-life-off-west-end-2026: https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/ was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
         },
         {
           "url": "https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/",
           "host": "newyorktheater.me",
-          "outletId": "nyt-theater"
+          "outletId": "nyt-theater",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "cross-market",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "its-a-wonderful-life-off-west-end-2026: https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/ was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
         },
         {
           "url": "https://fringereview.co.uk/review/fringereview-uk/its-a-wonderful-life",
           "host": "fringereview.co.uk",
-          "outletId": "fringereview"
-        },
+          "outletId": "fringereview",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "Fetch failed: live page is the site's not-found template; no archive.org capture"
+        }
+      ],
+      "ingestSkippedByCap": [
         {
           "url": "https://thecontending.com/broadways-its-a-wonderful-life-a-live-radio-play-poor-sacrificial-george-in-pleasing-production/",
           "host": "thecontending.com",
@@ -269102,6 +269121,31 @@
           "url": "https://www.theamerican.co.uk/pr/rev-th-It's-a-Wonderful-Life-Jermyn-Street-Theatre",
           "host": "theamerican.co.uk",
           "outletId": "theamerican"
+        },
+        {
+          "url": "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/",
+          "host": "1minutecritic.com",
+          "outletId": "one-minute-critic"
+        },
+        {
+          "url": "https://culturesauce.com/its-a-wonderful-life-radio-play-broadway-review/",
+          "host": "culturesauce.com",
+          "outletId": "culturesauce"
+        },
+        {
+          "url": "https://ew.com/its-a-wonderful-life-a-live-radio-play-review-static-on-broadway-12258601",
+          "host": "ew.com",
+          "outletId": "ew"
+        },
+        {
+          "url": "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/wonderful-life-radio-play-review-broadway-b3089962.html",
+          "host": "the-independent.com",
+          "outletId": "independent"
+        },
+        {
+          "url": "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/",
+          "host": "nydailynews.com",
+          "outletId": "nydailynews"
         }
       ],
       "recoveryResults": [],
@@ -269200,6 +269244,20 @@
             "url": "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/"
           },
           {
+            "outletId": "fringereview",
+            "outlet": "fringereview",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://fringereview.co.uk/review/fringereview-uk/its-a-wonderful-life"
+          },
+          {
+            "outletId": "theamerican",
+            "outlet": "theamerican",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.theamerican.co.uk/pr/rev-th-It's-a-Wonderful-Life-Jermyn-Street-Theatre"
+          },
+          {
             "outletId": "uktheatrereviews.com",
             "outlet": "uktheatrereviews.com",
             "critic": "Unknown",
@@ -269219,20 +269277,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/broadwayworld-clementine-scott/"
-          },
-          {
-            "outletId": "fringereview",
-            "outlet": "fringereview",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://fringereview.co.uk/review/fringereview-uk/its-a-wonderful-life"
-          },
-          {
-            "outletId": "theamerican",
-            "outlet": "theamerican",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.theamerican.co.uk/pr/rev-th-It's-a-Wonderful-Life-Jermyn-Street-Theatre"
           },
           {
             "outletId": "londondecanted.com",
@@ -269277,6 +269321,24 @@
             "firstSeenAt": "2026-11-28T16:39:35.696Z"
           },
           {
+            "url": "https://southlondon.co.uk/lifestyle/review-its-a-wonderful-life-at-jermyn-street-theatre/",
+            "outletId": "southlondon.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-11-28T16:39:35.696Z"
+          },
+          {
+            "url": "https://playsinternational.org.uk/its-a-wonderful-life-at-jermyn-street-theatre",
+            "outletId": "playsinternational.org.uk",
+            "state": "live",
+            "firstSeenAt": "2026-11-30T03:08:12.502Z"
+          },
+          {
+            "url": "https://theatreweekly.com/review-its-a-wonderful-life-at-jermyn-street-theatre",
+            "outletId": "theatreweekly.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-28T19:38:59.404Z"
+          },
+          {
             "url": "https://www.standard.co.uk/culture/theatre/its-a-wonderful-life-jermyn-street-theatre-review-b1306499.html",
             "outletId": "standard.co.uk",
             "state": "live",
@@ -269289,26 +269351,8 @@
             "firstSeenAt": "2026-11-29T13:51:13.717Z"
           },
           {
-            "url": "https://theatreweekly.com/review-its-a-wonderful-life-at-jermyn-street-theatre",
-            "outletId": "theatreweekly.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-28T19:38:59.404Z"
-          },
-          {
-            "url": "https://playsinternational.org.uk/its-a-wonderful-life-at-jermyn-street-theatre",
-            "outletId": "playsinternational.org.uk",
-            "state": "live",
-            "firstSeenAt": "2026-11-30T03:08:12.502Z"
-          },
-          {
             "url": "https://www.allthatdazzles.co.uk/post/review-it-s-a-wonderful-life-jermyn-street-theatre",
             "outletId": "allthatdazzles.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-11-28T16:39:35.696Z"
-          },
-          {
-            "url": "https://southlondon.co.uk/lifestyle/review-its-a-wonderful-life-at-jermyn-street-theatre/",
-            "outletId": "southlondon.co.uk",
             "state": "live",
             "firstSeenAt": "2026-11-28T16:39:35.696Z"
           },
@@ -269445,6 +269489,20 @@
             "firstSeenAt": "2026-11-28T16:39:35.696Z"
           },
           {
+            "url": "https://fringereview.co.uk/review/fringereview-uk/its-a-wonderful-life",
+            "outletId": "fringereview",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-11-29T18:23:48.679Z"
+          },
+          {
+            "url": "https://www.theamerican.co.uk/pr/rev-th-It's-a-Wonderful-Life-Jermyn-Street-Theatre",
+            "outletId": "theamerican",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-11-28T16:39:35.696Z"
+          },
+          {
             "url": "https://uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/stage-holly-o-mahony/",
             "outletId": "uktheatrereviews.com",
             "state": "GAP",
@@ -269464,20 +269522,6 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-11-30T03:08:12.502Z"
-          },
-          {
-            "url": "https://fringereview.co.uk/review/fringereview-uk/its-a-wonderful-life",
-            "outletId": "fringereview",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-29T18:23:48.679Z"
-          },
-          {
-            "url": "https://www.theamerican.co.uk/pr/rev-th-It's-a-Wonderful-Life-Jermyn-Street-Theatre",
-            "outletId": "theamerican",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-28T16:39:35.696Z"
           },
           {
             "url": "https://londondecanted.com/articles/its-a-wonderful-life-staged-as-a-1940s-radio-play-at-jermyn-street-theatre-68b7e0f9",
@@ -269502,17 +269546,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.express.co.uk/entertainment/theatre/1704323/Its-A-Wonderful-Life-English-National-Opera-review",
-            "host": "express.co.uk",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 15,
         "candidateCount": 32
       },
-      "computedAt": "2026-11-30T05:15:51.892Z"
+      "computedAt": "2026-11-30T05:54:58.098Z"
     },
     {
       "showId": "its-been-ten-years-since-everyone-died-a-play-about-final-girls-regional-2025",
@@ -380094,18 +380132,17 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://au.variety.com/t/just-for-one-day-the-live-aid-musical/",
-        "https://www.usefanpath.com/events/one-day-the-musical-2027-02-03-1c5695/",
-        "https://www.usefanpath.com/events/one-day-the-musical-2027-01-02-b466fa",
-        "https://musicaltheatrereview.com/west-end-transfer-for-hit-one-day-the-musical",
         "https://www.usefanpath.com/events/one-day-the-musical-2027-02-03-1c5695",
-        "https://www.usefanpath.com/events/one-day-the-musical-2027-03-03-1675f7"
+        "https://www.usefanpath.com/events/one-day-the-musical-2027-01-02-b466fa",
+        "https://www.usefanpath.com/events/one-day-the-musical-2027-03-03-1675f7",
+        "https://www.usefanpath.com/events/one-day-the-musical-2027-02-03-1c5695/"
       ],
       "dirFiles": 7,
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [
         {
-          "url": "https://www.usefanpath.com/events/one-day-the-musical-2027-02-03-1c5695/",
+          "url": "https://www.usefanpath.com/events/one-day-the-musical-2027-02-03-1c5695",
           "host": "usefanpath.com",
           "knownOutletId": null,
           "serpCensus": true,
@@ -380129,7 +380166,7 @@
           ]
         },
         {
-          "url": "https://www.usefanpath.com/events/one-day-the-musical-2027-02-03-1c5695",
+          "url": "https://www.usefanpath.com/events/one-day-the-musical-2027-03-03-1675f7",
           "host": "usefanpath.com",
           "knownOutletId": null,
           "serpCensus": true,
@@ -380141,7 +380178,7 @@
           ]
         },
         {
-          "url": "https://www.usefanpath.com/events/one-day-the-musical-2027-03-03-1675f7",
+          "url": "https://www.usefanpath.com/events/one-day-the-musical-2027-02-03-1c5695/",
           "host": "usefanpath.com",
           "knownOutletId": null,
           "serpCensus": true,
@@ -380167,13 +380204,13 @@
           "dirFlags": [
             {
               "file": "variety--unknown.json",
-              "flag": "clean",
+              "flag": "wrongShow",
               "urlInDir": "https://au.variety.com/t/just-for-one-day-the-live-aid-musical/"
             }
           ],
-          "exclusion": "automatedExcluded",
+          "exclusion": "humanExcluded",
           "basis": [
-            "rejectionReason"
+            "wrongShow"
           ],
           "sources": [
             {
@@ -380181,39 +380218,6 @@
               "sourceUrl": null
             }
           ],
-          "reverify": true
-        },
-        {
-          "url": "https://musicaltheatrereview.com/west-end-transfer-for-hit-one-day-the-musical",
-          "host": "musicaltheatrereview.com",
-          "knownOutletId": "musical-theatre-review",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "musical-theatre-review--angela-thomas.json",
-              "flag": "clean",
-              "urlInDir": "https://musicaltheatrereview.com/west-end-transfer-for-hit-one-day-the-musical"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "non-review"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
           "reverify": false
         }
       ],
@@ -380274,7 +380278,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 5,
+            "results": 4,
             "accepted": 2,
             "error": null
           },
@@ -380285,7 +380289,7 @@
             "geo": "gb",
             "ok": true,
             "results": 4,
-            "accepted": 0,
+            "accepted": 1,
             "error": null
           },
           {
@@ -380294,8 +380298,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 5,
-            "accepted": 1,
+            "results": 4,
+            "accepted": 0,
             "error": null
           },
           {
@@ -380314,7 +380318,7 @@
             "page": 2,
             "geo": "gb",
             "ok": true,
-            "results": 3,
+            "results": 4,
             "accepted": 0,
             "error": null
           }
@@ -380325,23 +380329,19 @@
         "error": null
       },
       "candidatesRejected": {
-        "count": 19,
+        "count": 12,
         "byReason": {
-          "non-review-host": 12,
-          "non-review-path": 1,
-          "guide-article": 2,
-          "stored-date-before-production": 1,
-          "event-listing": 1,
-          "write-path-blocked": 1,
-          "ticketing-listing": 1
+          "non-review-host": 10,
+          "ticketing-listing": 1,
+          "no-review-evidence": 1
         }
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 1,
+      "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
         {
-          "url": "https://www.usefanpath.com/events/one-day-the-musical-2027-02-03-1c5695/",
+          "url": "https://www.usefanpath.com/events/one-day-the-musical-2027-02-03-1c5695",
           "host": "usefanpath.com",
           "priorRun": false,
           "reason": "unregistered-host",
@@ -380355,14 +380355,14 @@
           "censusGateOn": true
         },
         {
-          "url": "https://www.usefanpath.com/events/one-day-the-musical-2027-02-03-1c5695",
+          "url": "https://www.usefanpath.com/events/one-day-the-musical-2027-03-03-1675f7",
           "host": "usefanpath.com",
           "priorRun": false,
           "reason": "unregistered-host",
           "censusGateOn": true
         },
         {
-          "url": "https://www.usefanpath.com/events/one-day-the-musical-2027-03-03-1675f7",
+          "url": "https://www.usefanpath.com/events/one-day-the-musical-2027-02-03-1c5695/",
           "host": "usefanpath.com",
           "priorRun": false,
           "reason": "unregistered-host",
@@ -380379,7 +380379,7 @@
             "outlet": "usefanpath.com",
             "critic": "Unknown",
             "stars": null,
-            "url": "https://www.usefanpath.com/events/one-day-the-musical-2027-02-03-1c5695/"
+            "url": "https://www.usefanpath.com/events/one-day-the-musical-2027-02-03-1c5695"
           },
           {
             "outletId": "usefanpath.com",
@@ -380393,31 +380393,24 @@
             "outlet": "usefanpath.com",
             "critic": "Unknown",
             "stars": null,
-            "url": "https://www.usefanpath.com/events/one-day-the-musical-2027-02-03-1c5695"
+            "url": "https://www.usefanpath.com/events/one-day-the-musical-2027-03-03-1675f7"
           },
           {
             "outletId": "usefanpath.com",
             "outlet": "usefanpath.com",
             "critic": "Unknown",
             "stars": null,
-            "url": "https://www.usefanpath.com/events/one-day-the-musical-2027-03-03-1675f7"
-          },
-          {
-            "outletId": "variety",
-            "outlet": "variety",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://au.variety.com/t/just-for-one-day-the-live-aid-musical/"
+            "url": "https://www.usefanpath.com/events/one-day-the-musical-2027-02-03-1c5695/"
           }
         ],
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.usefanpath.com/events/one-day-the-musical-2027-02-03-1c5695/",
+            "url": "https://www.usefanpath.com/events/one-day-the-musical-2027-02-03-1c5695",
             "outletId": "usefanpath.com",
             "state": "IN_FLIGHT",
             "reason": "within-grace",
-            "firstSeenAt": "2026-11-28T11:11:04.350Z"
+            "firstSeenAt": "2026-11-26T01:14:22.312Z"
           },
           {
             "url": "https://www.usefanpath.com/events/one-day-the-musical-2027-01-02-b466fa",
@@ -380427,13 +380420,6 @@
             "firstSeenAt": "2026-11-27T07:38:48.228Z"
           },
           {
-            "url": "https://www.usefanpath.com/events/one-day-the-musical-2027-02-03-1c5695",
-            "outletId": "usefanpath.com",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
-            "firstSeenAt": "2026-11-26T01:14:22.312Z"
-          },
-          {
             "url": "https://www.usefanpath.com/events/one-day-the-musical-2027-03-03-1675f7",
             "outletId": "usefanpath.com",
             "state": "IN_FLIGHT",
@@ -380441,25 +380427,25 @@
             "firstSeenAt": "2026-11-28T11:11:04.350Z"
           },
           {
-            "url": "https://au.variety.com/t/just-for-one-day-the-live-aid-musical/",
-            "outletId": "variety",
+            "url": "https://www.usefanpath.com/events/one-day-the-musical-2027-02-03-1c5695/",
+            "outletId": "usefanpath.com",
             "state": "IN_FLIGHT",
             "reason": "within-grace",
-            "firstSeenAt": "2026-11-21T21:34:55.343Z"
+            "firstSeenAt": "2026-11-28T11:11:04.350Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [
           {
-            "url": "https://musicaltheatrereview.com/west-end-transfer-for-hit-one-day-the-musical",
-            "host": "musicaltheatrereview.com",
-            "reason": "confirmed-non-review"
+            "url": "https://au.variety.com/t/just-for-one-day-the-live-aid-musical/",
+            "host": "variety.com",
+            "reason": "collected-and-excluded"
           }
         ],
         "liveCount": 0,
-        "candidateCount": 2
+        "candidateCount": 1
       },
-      "computedAt": "2026-11-30T05:15:51.892Z"
+      "computedAt": "2026-11-30T05:54:58.098Z"
     },
     {
       "showId": "one-flew-over-the-cuckoos-nest-west-end-2026",
@@ -528073,50 +528059,149 @@
       "status": "open",
       "category": "regional",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
-      "dirFiles": 0,
-      "dirClean": 0,
-      "inReviewsJson": 0,
+      "aggregatorListedUrls": [
+        "https://www.broadwayworld.com/washington-dc/article/Review-THE-LAST-VICTORIAN-at-Washington-Stage-Guild-20261124"
+      ],
+      "dirFiles": 2,
+      "dirClean": 1,
+      "inReviewsJson": 1,
       "missing": [],
-      "dirOnly": [],
-      "flaggedMisses": [],
-      "citedNoUrl": [],
-      "weReference": null,
-      "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
-      },
-      "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
-      },
-      "dedupedVariants": [],
-      "unextractable": [],
-      "recoveryResults": [
+      "dirOnly": [
+        {
+          "host": "dctheaterarts.org",
+          "count": 1
+        }
+      ],
+      "flaggedMisses": [
         {
           "url": "https://www.broadwayworld.com/washington-dc/article/Review-THE-LAST-VICTORIAN-at-Washington-Stage-Guild-20261124",
           "host": "broadwayworld.com",
-          "file": "broadwayworld--morgan-musselman.json",
-          "recovered": true,
-          "skipped": false,
-          "provisional": false,
-          "starFallback": false,
-          "reason": null,
-          "recoveryCount": 0,
-          "uncited": true
+          "knownOutletId": "broadwayworld",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "broadwayworld--morgan-musselman.json",
+              "flag": "nonReview",
+              "urlInDir": "https://www.broadwayworld.com/washington-dc/article/Review-THE-LAST-VICTORIAN-at-Washington-Stage-Guild-20261124"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "nonReview"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
         }
       ],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": true,
+        "complete": true,
+        "query": "\"The Last Victorian\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Last Victorian\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Last Victorian\" review undercroft",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Last Victorian Undercroft Theatre, Washington, DC review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Last Victorian Undercroft Theatre, Washington, DC review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Last Victorian Undercroft Theatre, Washington, DC review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
+      },
+      "candidatesRejected": {
+        "count": 8,
+        "byReason": {
+          "non-review-host": 2,
+          "no-review-evidence": 1,
+          "bare-host": 1,
+          "show-hub": 1,
+          "ticketing-reseller": 1,
+          "tag-index-page": 1,
+          "census-junk-host": 1
+        }
+      },
+      "dedupedVariants": [],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
       "censusVerdict": {
         "verdict": "no-census-yet",
         "missing": [],
         "suppressedMissing": [],
         "candidates": [],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.broadwayworld.com/washington-dc/article/Review-THE-LAST-VICTORIAN-at-Washington-Stage-Guild-20261124",
+            "host": "broadwayworld.com",
+            "reason": "confirmed-non-review"
+          }
+        ],
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-11-30T02:03:43.635Z"
+      "computedAt": "2026-11-30T05:54:58.098Z"
     },
     {
       "showId": "the-laugh-track-regional-2026",
