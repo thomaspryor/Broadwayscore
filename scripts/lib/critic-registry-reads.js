@@ -58,6 +58,8 @@ function rawCritics() {
 function clearRegistryCache() {
   _raw = undefined;
   _view = null;
+  _affView = null;
+  _allSig = null;
   for (const fn of resetHooks) fn();
 }
 
@@ -93,7 +95,7 @@ let rec = null;
  * tracked lookup function.
  */
 function defineLookup(kind, resolve) {
-  if (kinds.has(kind) && kinds.get(kind) !== resolve) throw new Error(`critic-registry-reads: kind ${kind} defined twice`);
+  // Last definition wins: a test that re-requires a module defines its kinds again.
   kinds.set(kind, resolve);
   return (key) => lookup(kind, key);
 }
@@ -102,9 +104,10 @@ function lookup(kind, key) {
   const resolve = kinds.get(kind);
   if (!resolve) throw new Error(`critic-registry-reads: unknown kind ${kind}`);
   const v = resolve(key);
-  if (rec) {
+  // Once a show depends on the whole map ('all'), per-entry reads add nothing (Object.entries over a view).
+  if (rec && !(rec.seen.has('all\0') && (kind === 'critic' || kind === 'critic-affiliation'))) {
     const id = `${kind}\0${key}`;
-    if (!rec.seen.has(id)) { rec.seen.add(id); rec.lookups.push([kind, String(key), sigOf(v)]); }
+    if (!rec.seen.has(id)) { rec.seen.add(id); rec.lookups.push([kind, String(key), kind === 'all' ? signatureOf('all') : sigOf(v)]); }
   }
   return v;
 }
@@ -115,7 +118,13 @@ function begin() { rec = { seen: new Set(), lookups: [] }; }
 function end() { const r = rec ? rec.lookups : []; rec = null; return r; }
 /** True when every recorded lookup still gives the same answer. An unknown kind never matches. */
 function matches(lookups) {
-  return (lookups || []).every((l) => Array.isArray(l) && l.length === 3 && kinds.has(l[0]) && sigOf(kinds.get(l[0])(l[1])) === l[2]);
+  return (lookups || []).every((l) => Array.isArray(l) && l.length === 3 && kinds.has(l[0]) && signatureOf(l[0], l[1]) === l[2]);
+}
+// The 'all' answer is the whole map: hash it once per loaded file, not once per show.
+let _allSig = null;
+function signatureOf(kind, key) {
+  if (kind === 'all') return _allSig || (_allSig = sigOf(rawCritics()));
+  return sigOf(kinds.get(kind)(key));
 }
 
 // ---------------------------------------------------------------------------
@@ -128,33 +137,57 @@ const criticEntry = defineLookup('critic', (slug) => {
 });
 defineLookup('all', () => rawCritics());
 
-let _view = null;
+const AFFILIATION_FIELDS = ['displayName', 'primaryOutlet', 'knownOutlets', 'isFreelancer'];
 /**
- * The critics map as a read-only view: `view[slug]` is a tracked 'critic'
- * lookup; iterating it (Object.keys/values/entries, for-in, `in`) records an
- * 'all' dependency. Entries are frozen copies would cost a deep clone per read,
- * so they are the raw objects: callers must not mutate them.
+ * One critic's affiliation only (no review counts), or undefined. Counts change on
+ * every audit for any critic who gained a review; a reader that needs only who the
+ * critic writes for should use this so that churn does not rebuild its shows.
  */
-function criticsView() {
-  if (_view) return _view;
-  const target = {};
-  _view = new Proxy(target, {
-    get(_t, prop) {
-      if (typeof prop !== 'string') return undefined;
-      return criticEntry(prop);
-    },
-    has(_t, prop) { return typeof prop === 'string' && criticEntry(prop) !== undefined; },
+const criticAffiliation = defineLookup('critic-affiliation', (slug) => {
+  const c = rawCritics();
+  if (!Object.prototype.hasOwnProperty.call(c, slug) || !c[slug]) return undefined;
+  const out = {};
+  for (const f of AFFILIATION_FIELDS) if (c[slug][f] !== undefined) out[f] = c[slug][f];
+  return out;
+});
+const hasAnyCritic = defineLookup('nonempty', () => Object.keys(rawCritics()).length > 0);
+
+function makeView(read) {
+  return new Proxy({}, {
+    get(_t, prop) { return typeof prop === 'string' ? read(prop) : undefined; },
+    has(_t, prop) { return typeof prop === 'string' && read(prop) !== undefined; },
     ownKeys() { return Object.keys(lookup('all', '')); },
+    // Enumeration is already covered by the 'all' lookup ownKeys recorded: answer untracked
+    // here, or Object.keys/entries would record every critic separately.
     getOwnPropertyDescriptor(_t, prop) {
-      const v = typeof prop === 'string' ? criticEntry(prop) : undefined;
-      return v === undefined ? undefined : { value: v, enumerable: true, configurable: true, writable: false };
+      const c = rawCritics();
+      if (typeof prop !== 'string' || !Object.prototype.hasOwnProperty.call(c, prop)) return undefined;
+      return { value: read === criticEntry ? c[prop] : undefined, enumerable: true, configurable: true, writable: false };
     },
     set() { throw new Error('critic-registry-reads: the critics view is read-only'); },
     defineProperty() { throw new Error('critic-registry-reads: the critics view is read-only'); },
     deleteProperty() { throw new Error('critic-registry-reads: the critics view is read-only'); },
   });
-  return _view;
 }
+
+let _affView = null;
+/** Like criticsView(), but view[slug] is criticAffiliation(slug). */
+function affiliationView() { return _affView || (_affView = makeView(criticAffiliation)); }
+
+/** Empty check that works on a plain critics object and on either view (views record a 'nonempty' lookup, not 'all'). */
+function isEmpty(critics) {
+  if (critics === _view || critics === _affView) return !hasAnyCritic('');
+  return !critics || typeof critics !== 'object' || Object.keys(critics).length === 0;
+}
+
+let _view = null;
+/**
+ * The critics map as a read-only view: `view[slug]` is a tracked 'critic'
+ * lookup (the whole entry, counts included); iterating it records one 'all'
+ * dependency. Entries are the raw objects: callers must not mutate them.
+ * _meta is not offered through it; nothing in a show's rows may depend on it.
+ */
+function criticsView() { return _view || (_view = makeView(criticEntry)); }
 
 /**
  * The registry as { _meta, critics } where critics is criticsView(), or null
@@ -174,11 +207,15 @@ module.exports = {
   criticsView,
   trackedRegistry,
   criticEntry,
+  criticAffiliation,
+  affiliationView,
+  isEmpty,
   defineLookup,
   clearRegistryCache,
   onReset,
   begin,
   end,
   matches,
-  _internal: { sigOf, kinds },
+  // Test seam: stand in a parsed registry (as if the file had been rewritten) without touching data/.
+  _internal: { sigOf, kinds, setRaw(obj) { clearRegistryCache(); _raw = obj; } },
 };
