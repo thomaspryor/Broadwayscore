@@ -31,7 +31,7 @@ const LISTING_BLURB = new RegExp(`^(?:(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\\.?,
 
 // Critic voice: a review lede, not production copy.
 // Commerce / utility copy (parking, ticket-resale and promo blurbs) is not a story.
-const COMMERCE_VOICE = /\b(?:parking|spothero|parkwhiz|promo code|coupon|(?:find|book|buy|get|compare) (?:and book |and buy )?(?:tickets?|a spot|seats?)|ticket prices|cheap tickets)\b/i;
+const COMMERCE_VOICE = /\b(?:parking|spothero|parkwhiz|promo code|coupon|box office|explore (?:insightful )?articles|go-to resource|subscribe to|newsletter|ticket prices|cheap tickets|(?:find|book|buy|get|compare|reserve|secure)\b[^.!?]{0,40}\b(?:tickets?|a spot|seats?)\b)/i;
 const CRITIC_VOICE = /\b(?:[1-5](?:\.\d)?\s*(?:\/\s*5|stars?)|(?:one|two|three|four|five)[- ]stars?|performance of the (?:year|decade)|our review|reviewed by)\b|\u2605/i;
 
 function norm(s) {

@@ -92,3 +92,10 @@ test('BRO-8138 live finding: a parking/ticket-commerce page that names the show 
   assert.equal(extractVenueSynopsis(`<title>Vape: The Grease Parody</title><meta name="description" content="${d}"><h1>Vape: The Grease Parody</h1>`, { title: 'Vape: The Grease Parody' }), null);
   assert.equal(isOwnPageUrl('https://spothero.com/x'), false);
 });
+
+test('BRO-8138 first live run: box-office ads and site-chrome copy are not synopses', () => {
+  const { extractVenueSynopsis } = require('./venue-page-synopsis.js');
+  const mk = (title, d) => `<title>${title}</title><meta name="description" content="${d}"><h1>${title}</h1>`;
+  assert.equal(extractVenueSynopsis(mk('Mamma Mia!', 'Book London theatre tickets direct with the box office for MAMMA MIA! at Novello Theatre. Best prices across all performances.'), { title: 'Mamma Mia!' }), null);
+  assert.equal(extractVenueSynopsis(mk('Goblin', "Binge Fringe Award-Winner 'Goblin' Brings Darkly Comic Nostalgia to Park Theatre This November. Explore insightful articles on StageLync, your go-to resource for performing artists and industry professionals."), { title: 'Goblin' }), null);
+});
