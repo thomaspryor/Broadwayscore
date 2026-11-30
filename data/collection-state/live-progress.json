@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-11-30T18:05:12.268Z",
-  "processed": 194,
+  "updatedAt": "2026-11-30T18:31:55.609Z",
+  "processed": 198,
   "failed": 147,
-  "successRate": "56.9%",
+  "successRate": "57.4%",
   "tierBreakdown": {
-    "playwright": 128,
+    "playwright": 131,
     "amp": 1,
     "browserbase": 4,
     "directCookies": 0,
@@ -12,17 +12,12 @@
     "scrapingbee": 0,
     "brightdata": 6,
     "archiveToday": 22,
-    "archive": 46
+    "archive": 47
   },
-  "browserbaseSessions": 10,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
-      "t": "2026-11-30T17:05:24.918Z",
-      "event": "bb-cookie-inject",
-      "domain": "variety.com"
-    },
-    {
-      "t": "2026-11-30T17:13:15.433Z",
+      "t": "2026-11-30T17:22:59.656Z",
       "event": "bb-session",
       "session": "aa1bc71b",
       "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
@@ -127,6 +122,12 @@
       "event": "bb-session",
       "session": "11ce1424",
       "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
+    },
+    {
+      "t": "2026-11-30T18:29:42.773Z",
+      "event": "bb-session",
+      "session": "ab743c89",
+      "url": "https://bachtrack.com/review-saariaho-adriana-mater-miskimmon-ridder-stanek-engl"
     }
   ]
 }
