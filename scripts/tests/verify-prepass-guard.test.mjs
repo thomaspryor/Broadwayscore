@@ -16,6 +16,14 @@ const require = createRequire(import.meta.url);
   test.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 }));
 }
 const guard = require('../lib/verify-prepass-guard.js');
+// The oracle needs a checkout with node_modules (its own, or the main checkout's); a bare CI tip has neither, where it correctly reports unverifiable.
+function hasNodeModules() {
+  const fs = require('node:fs'); const path = require('node:path');
+  const repo = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+  if (fs.existsSync(path.join(repo, 'node_modules'))) return true;
+  const r = require('node:child_process').spawnSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: repo, encoding: 'utf8' });
+  return r.status === 0 && fs.existsSync(path.join(path.dirname(r.stdout.trim()), 'node_modules'));
+}
 const { createLinearIssue } = require('../lib/linear-issue-create.js');
 const { checkLinearDoneTransition } = require('../lib/linear-done-gate.js');
 const { decideAutoClose, isStrongAutoCloseCommand } = require('../lib/autonomous-recheck-core.js');
@@ -199,7 +207,7 @@ test('sweep report counts generic and pre-passing cards', () => {
   assert.ok(!r.prepassed.some((c) => c.id === 'BRO-3'), 'a card with a landing naming it is not pre-passing');
 });
 
-test('defaultRunPrepass: really runs the command in an origin/main worktree (never silently unverifiable in a worktree without node_modules)', { skip: !require('node:child_process').spawnSync('git', ['rev-parse', '--verify', '-q', 'origin/main']).stdout?.length }, () => {
+test('defaultRunPrepass: really runs the command in an origin/main worktree (never silently unverifiable in a worktree without node_modules)', { skip: !require('node:child_process').spawnSync('git', ['rev-parse', '--verify', '-q', 'origin/main']).stdout?.length || !hasNodeModules() }, () => {
   const r = guard.defaultRunPrepass('node --test scripts/tests/linear-brain-unknown-flags.test.mjs', {});
   assert.notEqual(r.status, 'unverifiable', 'the oracle must execute, or the filing guard never fires');
   assert.match(String(r.sha), /^[0-9a-f]{7,40}$/);
