@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T08:26:45.744Z",
+  "generatedAt": "2026-11-30T08:47:29.613Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -161,9 +161,13 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "londonpubtheatres",
+      "error": "Client network socket disconnected before secure TLS connection was established"
     }
   ],
-  "itemsScanned": 940,
+  "itemsScanned": 923,
   "matchedGaps": 10,
   "possibleGaps": 15,
   "gaps": [
