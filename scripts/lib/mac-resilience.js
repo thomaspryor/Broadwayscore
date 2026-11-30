@@ -36,7 +36,7 @@ const CATCH_UP_JOBS = [
   { label: 'com.broadwayscore.hook-liveness' },
   { label: 'com.broadwayscore.worktree-gc-freshness' },
   { label: 'com.broadwayscore.claude-auth-health' },
-  { label: 'com.tompryor.claude-token-health' },
+  // (claude-token-health is NOT listed: it has RunAtLoad, so it already runs at login.)
   // Weekly pre-send newsletter review: pointless once the newsletter is out,
   // and each run is an Opus session. Its own lock also skips a same-day rerun.
   { label: 'com.broadwayscore.newsletter-sunday-review', maxLateHours: 24 },
@@ -144,7 +144,8 @@ function detectDowntime({ prevAliveMs, nowMs, bootMs, thresholdMs = 3 * HOUR }) 
   if (!Number.isFinite(prevAliveMs) || prevAliveMs <= 0) return { down: false, gapMs: 0, reason: 'no stamp' };
   const gapMs = nowMs - prevAliveMs;
   if (gapMs < thresholdMs) return { down: false, gapMs, reason: 'short gap' };
-  if (!(Number.isFinite(bootMs) && bootMs > prevAliveMs)) return { down: false, gapMs, reason: 'no reboot (sleep)' };
+  if (!Number.isFinite(bootMs)) return { down: false, gapMs, reason: 'boot time unreadable' };
+  if (bootMs <= prevAliveMs) return { down: false, gapMs, reason: 'no reboot (sleep)' };
   return { down: true, gapMs, reason: 'rebooted' };
 }
 

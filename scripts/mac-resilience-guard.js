@@ -45,7 +45,10 @@ const DRY = argv.includes('--dry-run');
 const log = (...a) => console.log(`[mac-resilience ${new Date().toISOString()}]`, ...a);
 
 function readState() {
-  try { return JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch { return {}; }
+  try { return JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch (e) {
+    if (e.code !== 'ENOENT') log(`state file unreadable (${e.message}); starting fresh, no catch-up this tick`);
+    return {};
+  }
 }
 function writeState(s) {
   if (DRY) return;
@@ -186,7 +189,13 @@ function gcWorker() {
 
 function main() {
   if (argv.includes('--gc-worker')) return gcWorker();
-  if (fs.existsSync(OFF_SWITCH)) { log(`off switch present (${OFF_SWITCH}); skipping`); return; }
+  if (fs.existsSync(OFF_SWITCH)) {
+    // Keep the alive stamp fresh so removing the switch later is not read as downtime.
+    const s = readState();
+    writeState({ ...s, lastAliveMs: Date.now(), lastAliveAt: new Date().toISOString() });
+    log(`off switch present (${OFF_SWITCH}); skipping`);
+    return;
+  }
   const nowMs = Date.now();
   const state = readState();
 
