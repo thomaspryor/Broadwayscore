@@ -1233,7 +1233,7 @@ run_headroom_tiers() {
         [[ "$line" =~ below_floor=1 ]] && HEADROOM_BELOW=1 ;;
       *) log "$line" ;;
     esac
-  done < <(node "$SCRIPT_DIR/lib/disk-headroom-tiers.js" "${args[@]}" 2>&1)
+  done < <(node "$SCRIPT_DIR/lib/disk-headroom-tiers.js" ${args[@]+"${args[@]}"} 2>&1)
   if [ "$HEADROOM_BELOW" = "1" ]; then
     log "ALERT: disk free still below headroom floor ${HEADROOM_FLOOR_GB}GB after the safe cache tiers (busy ones skipped); remaining space is unmerged worktrees, app data or personal files (see DISK line)"
   fi
