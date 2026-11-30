@@ -24,7 +24,8 @@ const require = createRequire(import.meta.url);
 const SCRIPT = fileURLToPath(new URL('../gc-merged-worktrees.sh', import.meta.url));
 const REPOS_HELPER = fileURLToPath(new URL('../lib/worktree-gc-repos.js', import.meta.url));
 const SETUP_SCRIPT = fileURLToPath(new URL('../setup-local-data.sh', import.meta.url));
-const { classifyIgnoredEntry, decideIgnoredInputs, gatherIgnoredInputs, SETUP_COPIED_DATA_FILES } = require('../lib/worktree-ignored-inputs.js');
+const { classifyIgnoredEntry, decideIgnoredInputs, gatherIgnoredInputs, SETUP_COPIED_DATA_FILES, PREBUILD_OUTPUTS } = require('../lib/worktree-ignored-inputs.js');
+const REPO_ROOT_FOR_PARITY = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const { branchLandedDespiteRebase, detectJobLanding, restoreRetiredJobWorktree } = require('../lib/headless-unlanded-detection.js');
 
 const FIXTURE_ROOTS = [];
@@ -340,12 +341,26 @@ test('ignored-input classifier: disposable vs keep', () => {
   assert.equal(classifyIgnoredEntry('data/review-texts/', { isEmptyDir: true }), 'empty-dir');
   assert.equal(classifyIgnoredEntry('.env.local', { identicalToMain: true }), 'identical-to-main');
   // BRO-8526: generated manifests a job's build rewrote are regenerable, not work.
-  for (const e of ['data/actor-slugs.json', 'data/cast-manifest.json']) {
+  for (const e of ['data/actor-slugs.json', 'data/cast-manifest.json', 'data/coverage-floor-snapshot.json', 'public/data/show-lookup.json']) {
     assert.equal(classifyIgnoredEntry(e, { untouchedSinceSetup: false, identicalToMain: false }), 'disposable', e);
   }
-  assert.equal(classifyIgnoredEntry('data/x/actor-slugs.json', {}), null, 'only the top-level manifests');
+  assert.equal(classifyIgnoredEntry('data/x/actor-slugs.json', {}), null, 'only the exact generated paths');
+  for (const e of ['public/data/show-schedules.json', 'public/data/show-schedule-history.json', 'data/audience-buzz.json']) {
+    assert.equal(classifyIgnoredEntry(e, {}), null, `${e}: scraped data, not prebuild output`);
+  }
   const d = decideIgnoredInputs([{ entry: 'data/grosses.json', facts: { untouchedSinceSetup: true } }, { entry: 'data/finances/', facts: {} }]);
   assert.deepEqual(d, { safe: false, blocker: 'data/finances/', discardedCopies: ['data/grosses.json'] });
+});
+
+test('parity (BRO-8526): every PREBUILD_OUTPUTS generator is run by prebuild.sh and names its output', () => {
+  const prebuild = fs.readFileSync(path.join(REPO_ROOT_FOR_PARITY, 'scripts/prebuild.sh'), 'utf8');
+  for (const [out, gen] of Object.entries(PREBUILD_OUTPUTS)) {
+    assert.ok(prebuild.includes(gen), `${gen} is not run by scripts/prebuild.sh, so ${out} may not be regenerable`);
+    const src = fs.readFileSync(path.join(REPO_ROOT_FOR_PARITY, gen), 'utf8');
+    const libs = [...src.matchAll(/require\(['"](\.\/lib\/[^'"]+|\.\/[^'"]+)['"]\)/g)].map((m) => path.join(REPO_ROOT_FOR_PARITY, path.dirname(gen), m[1]));
+    const texts = [src, ...[...libs, ...libs.map((l) => `${l}.js`)].filter((f) => fs.existsSync(f) && fs.statSync(f).isFile()).map((f) => fs.readFileSync(f, 'utf8'))];
+    assert.ok(texts.some((t) => t.includes(path.basename(out))), `${gen} (or a lib it requires) does not name ${path.basename(out)}`);
+  }
 });
 
 test('parity: every file setup-local-data.sh copies into data/ is a known setup copy', () => {
