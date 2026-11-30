@@ -11,6 +11,14 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+// Fixture shows: the guard needs the URL to name ANOTHER show in shows.json.
+const SHOWS_FIXTURE = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'bro7204-shows-')), 'shows.json');
+fs.writeFileSync(SHOWS_FIXTURE, JSON.stringify([
+  { id: 'bro7204-fixture-show', title: 'Cabaret at the Kit Kat Club', market: 'west-end', category: 'musical' },
+  { id: 'bro7204-other-show', title: 'Cabaret at the Kit Kat Club', market: 'broadway', category: 'musical' },
+  { id: 'romeo-juliet-2024', title: 'Romeo + Juliet', market: 'broadway', category: 'play' },
+]));
+process.env.SHOWS_JSON_PATH = SHOWS_FIXTURE;
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 const tomb = require(path.join(ROOT, 'scripts/lib/wrong-show-url-tombstones.js'));
 const { safeWriteReview } = require(path.join(ROOT, 'scripts/lib/review-write-guard.js'));
@@ -66,6 +74,16 @@ test('url variants (scheme, www, query, trailing slash) hit the same tombstone',
   const variant = BAD_URL.replace('https://www.', 'http://') + '/?utm_source=x#top';
   const res = safeWriteReview(target(root), { ...RECREATE, url: variant });
   assert.equal(res.skipped, 'wrong-show-tombstoned');
+});
+
+test('a tombstone alone does not block: the url must also name another show', () => {
+  const root = freshRoot();
+  const own = 'https://www.independent.co.uk/culture/theatre/cabaret-kit-kat-club-review-b1.html';
+  tomb.writeTombstoneRun([{ showId: SHOW, url: own, reason: 'test' }], { reviewTextsDir: root, runLabel: 'o' });
+  assert.notEqual(safeWriteReview(target(root), { ...RECREATE, url: own }).wrote, false,
+    'a false-positive wrongShow deletion of a real review is not made permanent');
+  assert.equal(tomb.shouldRefuseTombstonedCreate({ fileExists: false, showId: SHOW, data: { url: own },
+    tombstones: tomb.loadTombstoneSet(root), namesOtherShow: () => null }), null);
 });
 
 test('scope: other urls, other shows, existing files, manual clear and retraction all still write', () => {

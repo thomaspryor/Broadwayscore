@@ -11,8 +11,9 @@
  * lifetime sweep and filing a fresh daily card.
  *
  * The cleaner now writes a tombstone row per deleted file BEFORE deleting, and
- * safeWriteReview refuses to CREATE a file whose (showId, url) is tombstoned.
- * Existing files are never touched by this guard.
+ * safeWriteReview refuses to CREATE a file whose (showId, url) is tombstoned and
+ * whose url names another show (shouldRefuseTombstonedCreate). Existing files
+ * are never touched by this guard.
  *
  * Storage: <review-texts>/_wrong-show-tombstones/<run>.jsonl, one file per run,
  * never appended to after it is written (the push action rebases with -X ours,
@@ -118,16 +119,27 @@ function loadTombstoneSet(reviewTextsDir = DEFAULT_REVIEW_TEXTS_DIR) {
 function _resetTombstoneCacheForTest() { _cache.clear(); }
 
 /**
- * Pure decision for safeWriteReview: refuse creating a review file whose url is
- * tombstoned for that show. A human manual clear or an explicit caller opt-in
- * passes.
+ * Pure decision for safeWriteReview: refuse creating a review file when BOTH
+ *   1. its (show, url) is tombstoned (the cleaner deleted it as wrongShow), and
+ *   2. the url names a different show (namesOtherShow(): the canonical
+ *      url-names-other-show.js matcher, the same rule the slug-mismatch sweep
+ *      treats as contamination evidence).
+ * A tombstone alone is not enough: replayed over the weekly cleaner's real
+ * deletions, 22 of 966 deleted pairs (2.3%) came back as correct, published
+ * reviews; with the url signal added, 0 of 14 did (after the url-names-other-show
+ * diacritic fix, which removed 9 "La Bête"-style false hits).
+ * A human manual clear or an explicit caller opt-in passes.
+ * @param {() => ({showId:string,title:string}|null)} namesOtherShow lazily evaluated
+ * @returns {{showId:string,title:string}|null} the other show, when refused
  */
-function shouldRefuseTombstonedCreate({ fileExists, showId, data, tombstones, allowTombstoned = false }) {
-  if (fileExists || allowTombstoned) return false;
-  if (!showId || showId.startsWith('_') || showId.startsWith('.')) return false;
-  if (!data || !data.url) return false;
-  if (data.wrongShowManualClear === true) return false;
-  return !!(tombstones && tombstones.has(tombstoneKey(showId, data.url)));
+function shouldRefuseTombstonedCreate({ fileExists, showId, data, tombstones, allowTombstoned = false, namesOtherShow }) {
+  if (fileExists || allowTombstoned) return null;
+  if (!showId || showId.startsWith('_') || showId.startsWith('.')) return null;
+  if (!data || !data.url) return null;
+  if (data.wrongShowManualClear === true) return null;
+  if (!tombstones || !tombstones.has(tombstoneKey(showId, data.url))) return null;
+  const other = typeof namesOtherShow === 'function' ? namesOtherShow() : null;
+  return other || null;
 }
 
 /** Write one run's rows as a new ledger file. Returns the path, or null when rows is empty. */

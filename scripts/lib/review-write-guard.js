@@ -65,6 +65,15 @@ function _getShowById(showId) {
   }
   return _showsByIdCache.get(showId) || null;
 }
+// Stable array of the same shows (url-names-other-show caches its prepared
+// candidates by array identity).
+let _showsListCache = null;
+let _showsListCacheFor = null;
+function _getShowsList() {
+  _getShowById('');
+  if (_showsListCacheFor !== _showsByIdCache) { _showsListCache = [..._showsByIdCache.values()]; _showsListCacheFor = _showsByIdCache; }
+  return _showsListCache;
+}
 
 // Same-title sibling openings for the cross-market quarantine below. Derived
 // from the SAME shows map _getShowById populates, so a test that seeds the
@@ -1798,8 +1807,9 @@ function safeWriteReview(filePath, newData, options = {}) {
   }
 
   // BRO-7204: never re-create a review file whose (show, url) the wrongShow
-  // blocker cleaner already deleted. Without this every aggregator sweep put
-  // the same wrong-show file back (2,386 re-creations, 2026-03..11).
+  // blocker cleaner already deleted AND whose url names another show. Without
+  // this the WE sweep put the same Romeo + Juliet review back under Cabaret
+  // seven times, and each copy filed a slug-mismatch card.
   // Applies only to a brand-new file directly in a show dir.
   if (newData && newData.url && !fs.existsSync(filePath)) {
     const showDirName = path.basename(path.dirname(filePath));
@@ -1807,14 +1817,22 @@ function safeWriteReview(filePath, newData, options = {}) {
     const rootName = path.basename(rootDir);
     if (!rootName.startsWith('_') && !showDirName.startsWith('_')) {
       const tomb = require('./wrong-show-url-tombstones');
-      if (tomb.shouldRefuseTombstonedCreate({
+      const decision = tomb.shouldRefuseTombstonedCreate({
         fileExists: false,
         showId: showDirName,
         data: newData,
         tombstones: tomb.loadTombstoneSet(rootDir),
         allowTombstoned: options.allowTombstoned === true,
-      })) {
-        console.error(`[review-write-guard] BLOCKED new ${showDirName}/${path.basename(filePath)}: url ${newData.url} is tombstoned as wrong-show for this show (${tomb.TOMBSTONE_DIRNAME}/, BRO-7204)`);
+        // Second, independent signal (only computed for a tombstoned url): the
+        // url itself names a different show in shows.json.
+        namesOtherShow: () => {
+          const own = _getShowById(showDirName);
+          if (!own) return null;
+          return require('./url-names-other-show').urlNamesOtherShow(newData.url, own, _getShowsList());
+        },
+      });
+      if (decision) {
+        console.error(`[review-write-guard] BLOCKED new ${showDirName}/${path.basename(filePath)}: url ${newData.url} was deleted here as wrong-show (${tomb.TOMBSTONE_DIRNAME}/) and names ${decision.showId} (BRO-7204)`);
         return { wrote: false, skipped: 'wrong-show-tombstoned' };
       }
     }
