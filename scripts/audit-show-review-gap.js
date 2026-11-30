@@ -337,7 +337,11 @@ function gapUrlIdentity(u) {
     // LouReviews Oh, Mary! link read as a gap while the canonical URL was live,
     // and 14 live reviews stored at /amp/ looked uncaptured when cited bare.
     .replace(/\/amp\/*(?=\?|$)/i, '')
-    .replace(/\/+(?=\?|$)/, '');
+    .replace(/\/+(?=\?|$)/, '')
+    // BRO-8524: an Evening Standard article is its trailing -b<id>.html; the same review is cited
+    // under it-s-a-wonderful-life-at-jermyn-st-... and held under its-a-wonderful-life-jermyn-street-...
+    // (slug rewrites), so the live file read as a missing citation and FAILed the grade.
+    .replace(/^(standard\.co\.uk)\/.*-(b\d+)\.html?$/i, '$1/article-$2');
 }
 
 // Candidate-URL gate: delegates to the CANONICAL classifier in
@@ -616,6 +620,11 @@ async function findAggregatorArticles(show) {
     if (bww && bww.url) urls.add(bww.url.split('?')[0].split('#')[0]);
   } catch (e) {
     if (verbose) console.error(`  BWW section discovery error for ${id}: ${e.message}`);
+  }
+  // BRO-8524: an article from the other market (Playbill Verdict on a London show) is not this show's.
+  for (const u of [...urls]) {
+    const why = aggregatorArticleConflict(show, u);
+    if (why) { urls.delete(u); console.error(`  aggregator article ${why}, skipped for ${id}: ${u}`); }
   }
   const kept = dropRoundupsOwnedByOtherShows([...urls], id, roundupOwnerMap());
   // Always logged (one line per drop, rare): a stale owner map must stay visible in the run log.
@@ -2416,6 +2425,7 @@ function currentRunUncollected(r, { blocklist, ignoreCensusTagged = false } = {}
 // now files an 'auto' card (roundup-gap:<showId>); a later run that audits the show
 // with no residual resolves it. Slow markets (BRO-6687) join the same rollup below.
 const { planRoundupGapAlerts, computeResidualCounts } = require('./lib/roundup-gap-plan');
+const { aggregatorArticleConflict } = require('./lib/bww-roundup-owner-guard');
 const { slowMarketListedGap, SLOW_MARKETS } = require('./lib/slow-market-gap');
 const { miscitationOwner } = require('./lib/show-score-miscitation');
 const { findCrossShowOwners } = require('./lib/url-ownership');

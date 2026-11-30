@@ -6,6 +6,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const { roundupUrlConflict, auditRoundupOwners } = require('./lib/bww-roundup-owner-guard');
+const { aggregatorArticleConflict } = require('./lib/bww-roundup-owner-guard');
 const { persistBwwRoundupUrlIfMissing } = require('./lib/bww-roundup-persistence');
 
 const BWAY = 'https://www.broadwayworld.com/article/Review-Roundup-ITS-A-WONDERFUL-LIFE-A-LIVE-RADIO-PLAY-on-Broadway-20261123';
@@ -40,3 +41,11 @@ if (fs.existsSync(sp)) {
   if (process.env.BWW_ROUNDUP_OWNER_STRICT === '1') assert.strictEqual(hits.length, 0, 'misplaced bwwRoundupUrl in shows.json');
 }
 console.log('bww roundup owner guard: ok');
+
+// Gap-audit article discovery: Playbill Verdict is US-only, and a roundup slug names its market.
+const PV = 'https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway';
+assert.strictEqual(aggregatorArticleConflict({ id: 'wl-london', category: 'off-west-end' }, PV), 'playbill-verdict-is-us-only', 'Broadway Verdict on a London show');
+assert.strictEqual(aggregatorArticleConflict({ id: 'wl-bway', category: 'broadway' }, PV), null, 'Broadway show keeps its Verdict');
+assert.ok(/^market-mismatch/.test(aggregatorArticleConflict({ id: 'wl-london', category: 'west-end' }, BWAY)), 'Broadway roundup on a London show');
+assert.strictEqual(aggregatorArticleConflict({ id: 'x', category: 'west-end' }, 'https://www.broadwayworld.com/article/Review-Roundup-X-in-London-1'), null, 'London roundup on a London show');
+console.log('aggregator article market guard ok');

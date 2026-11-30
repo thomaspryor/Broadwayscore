@@ -47,4 +47,19 @@ function auditRoundupOwners(shows) {
   return out;
 }
 
-module.exports = { roundupUrlConflict, auditRoundupOwners, urlMarket, urlKey, isUkShow };
+/**
+ * Reason string when an aggregator ARTICLE the gap audit discovered must not be read for `show`.
+ * Playbill Verdict covers New York only, and a roundup slug names its market; a SERP hit on a
+ * same-titled production in the other market (its-a-wonderful-life-off-west-end-2026 pulled the
+ * Broadway "read-the-reviews-for-its-a-wonderful-life-on-broadway" article) is not this show's.
+ */
+function aggregatorArticleConflict(show, url) {
+  if (!show || !url) return null;
+  const uk = isUkShow(show);
+  if (uk && /^https?:\/\/(www\.)?playbill\.com\/article\//i.test(String(url))) return 'playbill-verdict-is-us-only';
+  const m = urlMarket(url);
+  if (m && (m === 'us') === uk) return `market-mismatch:${m}-url-on-${show.category || show.market}`;
+  return null;
+}
+
+module.exports = { aggregatorArticleConflict, roundupUrlConflict, auditRoundupOwners, urlMarket, urlKey, isUkShow };

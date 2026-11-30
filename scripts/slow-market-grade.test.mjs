@@ -149,6 +149,12 @@ test('openedBetweenIds is an inclusive YYYY-MM-DD window and skips undated shows
   assert.deepEqual(openedBetweenIds(shows, '2025-10-31', '2026-10-31'), ['a', 'b']);
 });
 
+test('hasFail (BRO-8524): only a FAIL row fails; BLIND, NO-AUDIT and STALE do not', () => {
+  const { hasFail } = require('./slow-market-grade.js');
+  assert.equal(hasFail([{ grade: 'PASS' }, { grade: 'BLIND' }, { grade: 'NO-AUDIT' }, { grade: 'STALE' }]), false);
+  assert.equal(hasFail([{ grade: 'PASS' }, { grade: 'FAIL' }]), true);
+});
+
 test('hasGap: STALE and PASS pass; FAIL (stale or fresh) and NO-AUDIT fail', () => {
   const { hasGap } = require('./slow-market-grade.js');
   assert.equal(hasGap([{ grade: 'PASS' }, { grade: 'STALE', stale: true }]), false);
