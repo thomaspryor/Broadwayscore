@@ -60,6 +60,12 @@ const DISPOSABLE_PATTERNS = [
   /(^|\/)__pycache__\/$/,
   /^(tsconfig\.tsbuildinfo|next-env\.d\.ts|expo-env\.d\.ts)$/,
   /^data\/site-image-versions\.json$/, // rewritten by next.config.js on every build/dev start
+  // BRO-8526: build-cast-manifest.js / build-actor-slugs-manifest.js output,
+  // rewritten from shows.json by every prebuild/tsc stamp, so a job's build
+  // always leaves them newer than setup and differing from main. Pure derived
+  // output, never hand-edited: as a "setup copy" it kept 3 landed job worktrees
+  // (~12GB) on 2026-11-29 ("local inputs (keeps: data/actor-slugs.json)").
+  /^data\/(cast-manifest|actor-slugs)\.json$/,
   /^data\/audit\/[^/].*[^/]$/, // ignored audit ledgers/logs (same class is_safe_dirty allows)
 ];
 

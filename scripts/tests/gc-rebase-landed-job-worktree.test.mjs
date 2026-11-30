@@ -339,6 +339,11 @@ test('ignored-input classifier: disposable vs keep', () => {
   assert.equal(classifyIgnoredEntry('data/grosses.json', { untouchedSinceSetup: false }), null, 'an edited setup copy keeps');
   assert.equal(classifyIgnoredEntry('data/review-texts/', { isEmptyDir: true }), 'empty-dir');
   assert.equal(classifyIgnoredEntry('.env.local', { identicalToMain: true }), 'identical-to-main');
+  // BRO-8526: generated manifests a job's build rewrote are regenerable, not work.
+  for (const e of ['data/actor-slugs.json', 'data/cast-manifest.json']) {
+    assert.equal(classifyIgnoredEntry(e, { untouchedSinceSetup: false, identicalToMain: false }), 'disposable', e);
+  }
+  assert.equal(classifyIgnoredEntry('data/x/actor-slugs.json', {}), null, 'only the top-level manifests');
   const d = decideIgnoredInputs([{ entry: 'data/grosses.json', facts: { untouchedSinceSetup: true } }, { entry: 'data/finances/', facts: {} }]);
   assert.deepEqual(d, { safe: false, blocker: 'data/finances/', discardedCopies: ['data/grosses.json'] });
 });
