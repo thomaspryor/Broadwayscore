@@ -305,10 +305,12 @@ function registryFoldIndex() {
 // they still match (scripts/lib/critic-registry-reads.js, BRO-8543).
 const foldLookup = registryReads.defineLookup('display-fold', (key) => registryFoldIndex().get(key));
 const namesLookup = registryReads.defineLookup('display-names', (key) => criticRegistryNames().get(key));
-registryReads.onReset(() => { _criticRegistryNames = null; _registryFoldIndex = null; });
+registryReads.onReset(() => { _criticRegistryNames = null; if (!_foldIndexOverridden) _registryFoldIndex = null; });
 
 /** Test hook: use this { critics } object instead of data/critic-registry.json (null → reload from disk). */
+let _foldIndexOverridden = false;
 function _useCriticRegistry(registry) {
+  _foldIndexOverridden = !!registry;
   _registryFoldIndex = registry ? buildRegistryFoldIndex(registry) : null;
 }
 

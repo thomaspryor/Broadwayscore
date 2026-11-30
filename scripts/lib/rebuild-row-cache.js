@@ -38,10 +38,11 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const registryReads = require('./critic-registry-reads');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const DEFAULT_PATH = path.join(REPO_ROOT, '.cache', 'rebuild-row-cache.json');
-const FORMAT = 4; // 4: global key stored per part (globalParts) so a miss names the part; 3: env values hashed (2 stored them raw); 2: per-show Set additions, recorded side effects, tracked dir listings
+const FORMAT = 5; // 5: per-show critic-registry lookups (regLookups) replace the registry's whole-file hash (BRO-8543); 4: 4: global key stored per part (globalParts) so a miss names the part; 3: env values hashed (2 stored them raw); 2: per-show Set additions, recorded side effects, tracked dir listings
 const DEFAULT_MAX_AGE_MS = 6 * 3600 * 1000;
 
 const sha1 = (s) => crypto.createHash('sha1').update(s).digest('hex');
@@ -268,7 +269,8 @@ function startReadTracking({ reviewTextsDir, env = process.env } = {}) {
   const orig = { readFileSync: fs.readFileSync, existsSync: fs.existsSync, readdirSync: fs.readdirSync, writeFileSync: fs.writeFileSync, renameSync: fs.renameSync, unlinkSync: fs.unlinkSync };
   fs.readFileSync = function trackedReadFileSync(p, ...rest) {
     const abs = toAbs(p);
-    if (abs && isTrackedPath(abs, reviewTextsDir)) readPaths.add(abs);
+    // critic-registry-reads loads the registry untracked: its lookups are recorded per show instead (BRO-8543).
+    if (abs && !registryReads.readingUntracked() && isTrackedPath(abs, reviewTextsDir)) readPaths.add(abs);
     return orig.readFileSync.call(this, p, ...rest);
   };
   // A file checked with existsSync is hashed like a read one (a missing file hashes to null,
@@ -387,7 +389,7 @@ function createRowCache(opts = {}) {
   function validEntry(e) {
     return isPlain(e) && typeof e.sig === 'string' && isPlain(e.deltas)
       && Array.isArray(e.rows) && e.rows.every(r => Array.isArray(r) && r.length === 2)
-      && Array.isArray(e.fpLookups) && Array.isArray(e.fpOps)
+      && Array.isArray(e.fpLookups) && Array.isArray(e.fpOps) && Array.isArray(e.regLookups)
       && Array.isArray(e.effects) && e.effects.every(x => Array.isArray(x) && x.length === 2 && typeof effectHandlers[x[0]] === 'function' && Array.isArray(x[1]));
   }
 
@@ -413,6 +415,7 @@ function createRowCache(opts = {}) {
     else if (!validEntry(hit)) why = 'malformed entry';
     else if (hit.sig !== sig) why = 'inputs changed';
     else if (!fp.matches(hit.fpLookups)) why = 'cross-show fingerprint owner changed';
+    else if (!registryReads.matches(hit.regLookups)) why = 'critic registry answer changed';
     if (!why) {
       for (const [name, delta] of Object.entries(hit.deltas)) {
         const cur = shared[name]();
@@ -432,6 +435,7 @@ function createRowCache(opts = {}) {
     try { for (const [name, get] of Object.entries(shared)) snaps[name] = snapshot(get()); } catch { cacheable = false; unwrapSets(); }
     const rowStart = allReviews.length;
     fp.begin();
+    registryReads.begin();
     const effects = [];
     curEffects = effects;
     try {
@@ -439,6 +443,7 @@ function createRowCache(opts = {}) {
     } finally {
       curEffects = null;
       const rec = fp.end();
+      const regLookups = registryReads.end();
       counts.rebuilt++;
       try {
         if (cacheable) {
@@ -450,7 +455,7 @@ function createRowCache(opts = {}) {
               if (d) deltas[name] = d;
             }
             const rows = allReviews.slice(rowStart).map(r => [opts.fileOf ? opts.fileOf(r) : null, encode(r)]);
-            fresh[showId] = { sig, deltas, rows, fpLookups: rec.lookups, fpOps: rec.ops, effects: effects.slice() };
+            fresh[showId] = { sig, deltas, rows, fpLookups: rec.lookups, fpOps: rec.ops, regLookups, effects: effects.slice() };
           } catch (e) {
             if (!(e instanceof Uncacheable)) throw e;
             counts.uncacheable++;
@@ -533,6 +538,19 @@ function createFingerprintRecorder(map) {
   };
 }
 
+/**
+ * Global-key part for the live cross-show excerpt check (BRO-8543). With
+ * DRY_RUN_CROSS_SHOW=false, excerptMentionsWrongShow() suppresses excerpts naming
+ * ANY other show's title, so every show's rows depend on the whole title list;
+ * in dry run (the default) the check only logs and rows never depend on it.
+ * `titles` is excerpt-validation's getMatchableTitles() Map (id -> { title }).
+ */
+function crossShowTitlesPart(crossShowDryRun, titles) {
+  if (crossShowDryRun) return null;
+  const list = [...(titles || new Map())].map(([id, t]) => `${id}\u0001${t && t.title}`).sort();
+  return sha1(list.join('\n'));
+}
+
 /** sha1 over a show folder: sorted file names and bytes. Missing folder -> 'none'. */
 function digestShowDir(dir) {
   let names;
@@ -569,6 +587,7 @@ module.exports = {
   createRowCache,
   startReadTracking,
   createFingerprintRecorder,
+  crossShowTitlesPart,
   digestShowDir,
   linkedShows,
   modeFromEnv,

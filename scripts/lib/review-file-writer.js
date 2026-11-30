@@ -173,6 +173,13 @@ const CRITIC_REGISTRY_PATH = process.env.BSC_CRITIC_REGISTRY_PATH
 let _criticRegistryCache = null;
 function _getCriticRegistry() {
   if (_criticRegistryCache) return _criticRegistryCache;
+  // Default path: the tracked view (BRO-8543). A test override path keeps the plain read below.
+  if (!process.env.BSC_CRITIC_REGISTRY_PATH) {
+    const reads = require('./critic-registry-reads');
+    if (!reads.rawRegistry()) console.warn('  ⚠️  Critic registry not loaded (Guard G disabled)');
+    _criticRegistryCache = reads.criticsView();
+    return _criticRegistryCache;
+  }
   try {
     const raw = JSON.parse(fs.readFileSync(CRITIC_REGISTRY_PATH, 'utf8'));
     _criticRegistryCache = raw.critics || {};

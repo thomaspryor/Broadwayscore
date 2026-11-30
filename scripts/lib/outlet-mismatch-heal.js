@@ -83,11 +83,8 @@ const compactId = (id) => String(id || '').normalize('NFD').replace(/[\u0300-\u0
 
 let _criticRegistry;
 function criticOutletCount(criticName, outletId) {
-  if (_criticRegistry === undefined) {
-    try {
-      _criticRegistry = JSON.parse(require('fs').readFileSync(path.join(__dirname, '../../data/critic-registry.json'), 'utf8')).critics || {};
-    } catch { _criticRegistry = {}; }
-  }
+  // Tracked view (BRO-8543): one recorded lookup per critic instead of a whole-file hash.
+  if (_criticRegistry === undefined) _criticRegistry = require('./critic-registry-reads').criticsView();
   const slug = String(criticName || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const c = _criticRegistry[slug];
   return (c && c.outletCounts && c.outletCounts[outletId]) || 0;

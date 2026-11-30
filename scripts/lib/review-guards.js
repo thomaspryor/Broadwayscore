@@ -3475,7 +3475,7 @@ function isLikelyStaleSuspectedMisattribution(data, registry) {
   if (!data || data.suspectedMisattribution !== true) return false;
   if (require('./approved-fix-flag').hasApprovedFlag(data, 'suspectedMisattribution')) return false; // BRO-7155
   if (!registry || typeof registry !== 'object') return false;
-  if (Object.keys(registry).length === 0) return false; // Empty-registry fail-safe.
+  if (require('./critic-registry-reads').isEmpty(registry)) return false; // Empty-registry fail-safe (tracked 'nonempty' on a view, BRO-8543).
   const criticName = (data.criticName || '').trim();
   const outletId = (data.outletId || '').trim();
   if (!criticName || !outletId || criticName === 'Unknown' || outletId === 'unknown') return false;
@@ -3512,28 +3512,22 @@ let _criticRegistryCache = null;
 let _criticRegistryWarned = false;
 function getCriticRegistry() {
   if (_criticRegistryCache !== null) return _criticRegistryCache;
-  try {
-    const path = require('path');
-    const fs = require('fs');
-    const registryPath = path.join(__dirname, '..', '..', 'data', 'critic-registry.json');
-    const raw = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
-    _criticRegistryCache = raw.critics || {};
-    if (Object.keys(_criticRegistryCache).length === 0 && !_criticRegistryWarned) {
-      console.warn('  ⚠️  critic-registry loaded but empty — stale-misattribution gate disabled');
-      _criticRegistryWarned = true;
-    }
-  } catch (e) {
-    if (!_criticRegistryWarned) {
-      console.warn(`  ⚠️  critic-registry load failed (${e.message}) — stale-misattribution gate disabled`);
-      _criticRegistryWarned = true;
-    }
-    _criticRegistryCache = {};
+  // Tracked affiliation view (BRO-8543): isLikelyStaleSuspectedMisattribution reads only
+  // knownOutlets/isFreelancer, so review-count churn in the registry never rebuilds its shows.
+  const reads = require('./critic-registry-reads');
+  const raw = reads.rawRegistry();
+  if (!_criticRegistryWarned && (!raw || Object.keys(reads.rawCritics()).length === 0)) {
+    console.warn(raw ? '  ⚠️  critic-registry loaded but empty — stale-misattribution gate disabled'
+      : '  ⚠️  critic-registry load failed — stale-misattribution gate disabled');
+    _criticRegistryWarned = true;
   }
+  _criticRegistryCache = reads.affiliationView();
   return _criticRegistryCache;
 }
 
 function _resetCriticRegistryCache() {
   _criticRegistryCache = null;
+  require('./critic-registry-reads').clearRegistryCache();
   _criticRegistryWarned = false;
 }
 

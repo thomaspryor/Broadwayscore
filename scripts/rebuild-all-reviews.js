@@ -332,6 +332,7 @@ for (const [id, info] of Object.entries(outletRegistry.outlets || {})) {
 
 // Load critic registry for resolving "unknown" outlet reviews
 const criticRegistry = loadCriticRegistry();
+const { criticAffiliation } = require('./lib/critic-registry-reads');
 
 // Human review queue — flagged items written to data/audit/needs-human-review.json
 const humanReviewQueue = [];
@@ -2957,6 +2958,8 @@ if (rowCache.enabled) {
   rowCacheGlobalKey = {
     day: new Date().toISOString().slice(0, 10),
     skipCrossShowDupe: [...skipCrossShowDupeIds].sort(),
+    // Live cross-show excerpt suppression reads every show's title (null in dry run, the default).
+    crossShowTitles: rowCacheLib.crossShowTitlesPart(CROSS_SHOW_DRY_RUN, CROSS_SHOW_DRY_RUN ? null : require('./lib/excerpt-validation').getMatchableTitles()),
   };
   rowCache.load(rowCacheGlobalKey);
 }
@@ -5511,7 +5514,7 @@ const processShowBody = (showId) => {
       const rawOutletKey = normalizeOutletCanonical(data.outletId || data.outlet);
       const rawCriticKey = normalizeCriticCanonical(data.criticName || 'unknown');
       if (/^(unknown|unnamed)$/.test(rawOutletKey) && !/^(unknown|unnamed)$/.test(rawCriticKey)) {
-        const registryEntry = criticRegistry.critics && criticRegistry.critics[rawCriticKey];
+        const registryEntry = criticRegistry && criticAffiliation(rawCriticKey); // tracked, counts excluded (BRO-8543)
         if (registryEntry && registryEntry.primaryOutlet && !registryEntry.isFreelancer) {
           const resolvedOutlet = registryEntry.primaryOutlet;
           const resolvedDisplayName = getOutletDisplayName(resolvedOutlet);
