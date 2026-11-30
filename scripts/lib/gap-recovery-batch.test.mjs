@@ -2,6 +2,13 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+
+// BRO-8288: parallel outlet lanes. Real processes, real lock files in a scratch dir.
+import { spawn, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const B = require('./gap-recovery-batch.js');
 
@@ -61,13 +68,6 @@ test('BRO-7962: a round that is allowed to run never gets a 0 budget (0 means "n
     assert.ok(rem.bd !== 0 && rem.serp !== 0, JSON.stringify({ cap, spend, rem }));
   }
 });
-
-// BRO-8288: parallel outlet lanes. Real processes, real lock files in a scratch dir.
-import { spawn, spawnSync } from 'node:child_process';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 const LOCK = path.join(path.dirname(fileURLToPath(import.meta.url)), 'recovery-run-lock.js');
 const { makeTmpDir } = require('./tmpdir-for-tests.js');
