@@ -2854,13 +2854,25 @@ function getScrapingPriority(review) {
  * @type {RegExp[]}
  */
 const BYLINE_PATTERNS = [
-  // "By Name" at start of text (within first 500 chars)
-  /^(?:By|BY)\s+([A-Z][a-z]+(?:\s+[A-Z]\.?)?\s+[A-Z][a-z]+(?:-[A-Z][a-z]+)?)/m,
+  // "By Name" at start of text (within first 500 chars). The gaps inside the name are horizontal
+  // whitespace only (BRO-8564): `\s+` ran across line breaks, so "By Ross" + blank line + "Andrew ..."
+  // read as the critic "Ross Andrew".
+  /^(?:By|BY)[ \t]+([A-Z][a-z]+(?:[ \t]+[A-Z]\.?)?[ \t]+[A-Z][a-z]+(?:-[A-Z][a-z]+)?)/m,
   // "— Name" or "– Name" (em dash attribution)
-  /(?:—|–|--)\s*([A-Z][a-z]+(?:\s+[A-Z]\.?)?\s+[A-Z][a-z]+(?:-[A-Z][a-z]+)?)\s*$/m,
+  /(?:—|–|--)[ \t]*([A-Z][a-z]+(?:[ \t]+[A-Z]\.?)?[ \t]+[A-Z][a-z]+(?:-[A-Z][a-z]+)?)\s*$/m,
   // "Reviewed by Name" or "Reported by Name" (NOT "Written by" — always means playwright)
-  /(?:Reviewed|Report(?:ed)?)\s+by\s+([A-Z][a-z]+(?:\s+[A-Z]\.?)?\s+[A-Z][a-z]+(?:-[A-Z][a-z]+)?)/i,
+  /(?:Reviewed|Report(?:ed)?)[ \t]+by[ \t]+([A-Z][a-z]+(?:[ \t]+[A-Z]\.?)?[ \t]+[A-Z][a-z]+(?:-[A-Z][a-z]+)?)/i,
 ];
+
+/**
+ * First `max` chars of text, extended to the next whitespace so a window never ends inside a word
+ * (BRO-8564: a 500-char cut turned "The Neighborhood Playhouse" into the byline "The Nei").
+ */
+function wholeWordHead(text, max) {
+  if (text.length <= max) return text;
+  const rest = text.slice(max).search(/\s/);
+  return rest === -1 ? text : text.slice(0, max + rest);
+}
 
 // Words that appear in false-positive byline matches (not person names)
 const NON_NAME_WORDS = new Set([
@@ -2930,8 +2942,13 @@ function extractByline(text, options = {}) {
     return { found: false, name: null, position: null };
   }
 
-  const startChunk = text.substring(0, 500);
-  const endChunk = text.length > 200 ? text.substring(text.length - 200) : text;
+  const startChunk = wholeWordHead(text, 500);
+  // Same rule at the front of the end window: start it on a word boundary.
+  let endChunk = text;
+  if (text.length > 200) {
+    const from = text.length - 200;
+    endChunk = /\s/.test(text[from - 1]) ? text.substring(from) : text.substring(from).replace(/^\S*/, '');
+  }
 
   // Check start of text
   for (const pattern of BYLINE_PATTERNS) {
