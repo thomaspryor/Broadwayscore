@@ -40,6 +40,7 @@ import { readCoverageFloorInputs } from '../../scripts/lib/coverage-floor-inputs
 import { resolveNameRedirect, type SlugRedirectMap } from './slug-redirects';
 // Import raw data (loaded at build time for static generation)
 import showsData from '../../data/shows.json';
+import { withTodayTixTicketLinks } from './data-tour-schedule';
 // Retired-slug map (prebuild: scripts/build-slug-redirects.js) — the theatre
 // lookups below fall back through it, exactly like data-reviews.ts getCriticBySlug()
 import slugRedirectsData from '../../data/slug-redirects-compact.json';
@@ -189,7 +190,8 @@ export function getAllShows(): ComputedShow[] {
       ...deps,
       blogReviews: blogReviewsByShowId.get(show.id) || [],
     }))
-    .map(withVerifiedVenueAddress);
+    .map(withVerifiedVenueAddress)
+    .map(show => withTodayTixTicketLinks(show));
 
   return computedShowsCache;
 }

@@ -9,8 +9,12 @@
  * (scripts/lib/todaytix-tour-tickets.js TOUR_LOCATIONS) and matches them to
  * the stops in data/tour-schedules.json. Run after fetch-tour-schedules.js.
  *
+ * The same listings also give local/regional productions in those metros
+ * their TodayTix link (BRO-8535, matchRegionalTickets): no extra request.
+ *
  * Writes data/tour-tickets.json:
- *   { tours: { <id>: [{ city, start, url, onSale, todaytixId, locationId }] } }
+ *   { tours: { <id>: [{ city, start, url, onSale, todaytixId, locationId }] },
+ *     regional: { <id>: { url, onSale, todaytixId, locationId } } }
  * only when the links changed. Exits 1 when every location failed.
  *
  * Usage: node scripts/fetch-tour-tickets.js [--dry-run]
@@ -20,7 +24,7 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const { hasHelpFlag } = require('./lib/cli-help.js');
-const { TOUR_LOCATIONS, matchTourTickets, mergeTickets } = require('./lib/todaytix-tour-tickets');
+const { TOUR_LOCATIONS, matchTourTickets, mergeTickets, matchRegionalTickets, mergeRegional } = require('./lib/todaytix-tour-tickets');
 
 const ROOT = path.join(__dirname, '..');
 const SHOWS_PATH = path.join(ROOT, 'data', 'shows.json');
@@ -62,6 +66,7 @@ async function main() {
   const shows = JSON.parse(fs.readFileSync(SHOWS_PATH, 'utf8')).shows;
   const schedules = JSON.parse(fs.readFileSync(SCHEDULES_PATH, 'utf8')).tours;
   const tours = shows.filter(s => s.category === 'tour' && s.status !== 'closed' && schedules[s.id]);
+  const regionalShows = shows.filter(s => s.category === 'regional' && s.status !== 'closed');
 
   const listings = [];
   const failed = [];
@@ -80,14 +85,23 @@ async function main() {
     process.exit(1);
   }
 
-  const prev = fs.existsSync(OUT_PATH) ? JSON.parse(fs.readFileSync(OUT_PATH, 'utf8')).tours : {};
-  const next = mergeTickets(prev, matchTourTickets(listings, tours, schedules), failed);
-  for (const [id, links] of Object.entries(next)) {
+  const prevFile = fs.existsSync(OUT_PATH) ? JSON.parse(fs.readFileSync(OUT_PATH, 'utf8')) : {};
+  const prev = { tours: prevFile.tours || {}, regional: prevFile.regional || {} };
+  const next = {
+    tours: mergeTickets(prev.tours, matchTourTickets(listings, tours, schedules), failed),
+    regional: mergeRegional(prev.regional, matchRegionalTickets(listings, regionalShows), failed),
+  };
+  for (const [id, links] of Object.entries(next.tours)) {
     console.log(`${id}: ${links.length} stops, ${links.filter(l => l.onSale).length} on sale`);
   }
+  for (const [id, l] of Object.entries(next.regional)) {
+    console.log(`regional ${id}: ${l.onSale ? 'on sale' : 'not on sale'} ${l.url}`);
+  }
+  const reg = Object.values(next.regional);
+  console.log(`regional: ${reg.length} of ${regionalShows.length} open shows matched, ${reg.filter(l => l.onSale).length} on sale`);
   if (JSON.stringify(prev) === JSON.stringify(next)) { console.log('unchanged'); return; }
   if (dryRun) { console.log('(dry run: not written)'); return; }
-  fs.writeFileSync(OUT_PATH, JSON.stringify({ tours: next }, null, 2) + '\n');
+  fs.writeFileSync(OUT_PATH, JSON.stringify(next, null, 2) + '\n');
   console.log(`wrote ${path.relative(ROOT, OUT_PATH)}`);
 }
 

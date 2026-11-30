@@ -1,7 +1,7 @@
 import { getAudienceBuzz, hasEnoughAudienceReviews, hasFullConfidenceAudienceReviews, getAudienceGrade } from '@/lib/data-audience';
 import { getClosingExtensionCount, type ClosingExtension } from '@/lib/closing-label';
 import type { ShowCardShow } from '@/components/show-cards/types';
-import { getTourNowNextForShow, getTourTicketLinks } from '@/lib/data-tour-schedule';
+import { getTourNowNextForShow } from '@/lib/data-tour-schedule';
 import { dropUndefinedFields } from '../../scripts/lib/drop-undefined';
 
 /**
@@ -92,7 +92,8 @@ export function serializeShowForClient(
     creativeTeam: overrides?.slim ? undefined : show.creativeTeam,
     creativeTeamNames: overrides?.slim && show.creativeTeam?.length ? show.creativeTeam.map(m => m.name).join(', ') : undefined,
     runtime: overrides?.slim ? undefined : (show.runtime ?? undefined),
-    ticketLinks: show.ticketLinks?.length || show.category !== 'tour' ? show.ticketLinks : getTourTicketLinks(show),
+    // TodayTix tour/regional links are already merged in (withTodayTixTicketLinks, BRO-8535).
+    ticketLinks: show.ticketLinks,
     subtitle: show.subtitle,
     subtitleColor: show.subtitleColor,
     // Market-specific overrides

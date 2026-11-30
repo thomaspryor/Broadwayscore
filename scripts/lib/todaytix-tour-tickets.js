@@ -67,13 +67,17 @@ function venueWords(v) {
 function plausibleStop(l, stop) {
   const st = (String(stop.city).match(/,\s*([A-Z]{2})$/) || [])[1];
   if (!st || !(LOCATION_STATES[l._locationId] || []).includes(st)) return false;
-  const a = venueWords(l.venue);
-  const b = venueWords(stop.venue);
+  return venuesAgree(l.venue, stop.venue);
+}
+
+function venuesAgree(listingVenue, ourVenue) {
+  const a = venueWords(listingVenue);
+  const b = venueWords(ourVenue);
   if (a.size && b.size) return [...a].some(w => b.has(w));
   // A generic name ("Center for the Performing Arts", San Jose) has no word
   // to compare: one full name must then contain the other.
-  const x = venueName(l.venue);
-  const y = venueName(stop.venue);
+  const x = venueName(listingVenue);
+  const y = venueName(ourVenue);
   return Boolean(x && y) && (x.includes(y) || y.includes(x));
 }
 
@@ -155,4 +159,71 @@ function mergeTickets(prev, fresh, failedLocations) {
   return out;
 }
 
-module.exports = { TOUR_LOCATIONS, MATCH_DAYS, normTitle, matchTourTickets, mergeTickets };
+/**
+ * TodayTix links for local and regional productions (BRO-8535), from the same
+ * listings the tour match reads, so no extra request. A listing is the show's
+ * own production when the titles match, the show's state is in the listing's
+ * metro (city slug "chicago-il" -> IL), the venue names agree, and the two
+ * runs overlap. A same-title production elsewhere (Frozen at the Marriott,
+ * Chicago vs Frozen in Norwell, MA) fails the state or venue check; an older
+ * or later run at the same venue fails the overlap.
+ *
+ *   { [showId]: { url, onSale, todaytixId, locationId } }
+ *
+ * When several listings qualify, an on-sale one wins, then the one opening
+ * closest to the show's first date; a tie between two different listings
+ * drops the show rather than guess.
+ *
+ * @param listings TodayTix /shows rows, each with `_locationId` added.
+ * @param shows    regional rows: { id, title, venue, city, previewsStartDate, openingDate, closingDate }.
+ */
+function matchRegionalTickets(listings, shows) {
+  const byTitle = new Map();
+  for (const l of listings) {
+    if (!TOUR_LOCATIONS[l._locationId] || !l.slug || !ISO_DATE.test(String(l.startDate))) continue;
+    const key = normTitle(l.displayName || l.name);
+    if (!key) continue;
+    if (!byTitle.has(key)) byTitle.set(key, []);
+    byTitle.get(key).push(l);
+  }
+  const out = {};
+  for (const s of shows) {
+    const st = (String(s.city || '').match(/-([a-z]{2})$/) || [])[1];
+    const start = [s.previewsStartDate, s.openingDate].find(d => ISO_DATE.test(String(d)));
+    if (!st || !start) continue;
+    const end = ISO_DATE.test(String(s.closingDate)) ? s.closingDate : '9999-12-31';
+    // "Steppenwolf Theatre, Chicago, IL": the city and state after the first
+    // comma would make every venue in the state agree.
+    const venue = String(s.venue || '').split(',')[0];
+    const cands = (byTitle.get(normTitle(s.title)) || []).filter(l => {
+      if (!(LOCATION_STATES[l._locationId] || []).includes(st.toUpperCase())) return false;
+      if (!venuesAgree(l.venue, venue)) return false;
+      const lEnd = ISO_DATE.test(String(l.endDate)) ? l.endDate : '9999-12-31';
+      return l.startDate <= end && lEnd >= start;
+    });
+    if (!cands.length) continue;
+    const rank = l => [l.areRegularTicketsAvailable === true ? 0 : 1, daysApart(l.startDate, start)];
+    cands.sort((a, b) => { const x = rank(a); const y = rank(b); return x[0] - y[0] || x[1] - y[1]; });
+    const [best, next] = cands;
+    if (next && next.id !== best.id && rank(next).join() === rank(best).join()) continue;
+    out[s.id] = {
+      url: buildTodayTixUrl(best.id, best.slug, TOUR_LOCATIONS[best._locationId]),
+      onSale: best.areRegularTicketsAvailable === true,
+      todaytixId: best.id,
+      locationId: best._locationId,
+    };
+  }
+  return out;
+}
+
+/** mergeTickets for the regional map: a failed location keeps last run's link. */
+function mergeRegional(prev, fresh, failedLocations) {
+  const failed = new Set(failedLocations.map(Number));
+  const out = { ...fresh };
+  for (const [id, l] of Object.entries(prev || {})) {
+    if (!out[id] && failed.has(Number(l.locationId))) out[id] = l;
+  }
+  return Object.fromEntries(Object.keys(out).sort().map(k => [k, out[k]]));
+}
+
+module.exports = { TOUR_LOCATIONS, MATCH_DAYS, normTitle, matchTourTickets, mergeTickets, matchRegionalTickets, mergeRegional };

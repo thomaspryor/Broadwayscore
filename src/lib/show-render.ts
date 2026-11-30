@@ -26,6 +26,7 @@ import { cache } from 'react';
 // id (Module._load in show-og-poster-layout / live-in-hd tests), and a relative
 // import would bypass the stub.
 import { getShowBySlug, withVerifiedVenueAddress, type ComputedShow } from '@/lib/data-core';
+import { withTodayTixTicketLinks } from '@/lib/data-tour-schedule';
 import { getCriticConsensus, normalizeCriticConsensus } from '@/lib/data-consensus';
 import { getAudienceBuzz, normalizeAudienceBuzz } from '@/lib/data-audience';
 import type { AudienceBuzzData, CriticConsensus } from '@/lib/data-types';
@@ -74,14 +75,14 @@ function baselineRender(slug: string, rev: string = REV_BASE): ShowRender | null
  * would be TBD or score-less (held shows are never refreshed).
  */
 export function renderFromSlice(slice: PublishedSlice, buildInstant: number, rev: string): ShowRender | null {
-  const show = withVerifiedVenueAddress(computeOneShow(slice.row as unknown as RawShow, slice.reviews as RawReview[], {
+  const show = withTodayTixTicketLinks(withVerifiedVenueAddress(computeOneShow(slice.row as unknown as RawShow, slice.reviews as RawReview[], {
     blogReviews: slice.blogReviews as RawReview[],
     audience: slice.audience as RawAudience[],
     buzz: slice.buzz as RawBuzzThread[],
     coverageFloorInputs: coverageInputsFromSlice(slice),
     versionImage: versionedImagePath,
     now: buildInstant,
-  }));
+  })), new Date(buildInstant).toISOString().slice(0, 10));
   // Stricter than the build's held rule (computeShowTBD): a slice that yields no
   // score at all also renders the build.
   if (isShowScoreTBD(show, buildInstant)) return null;

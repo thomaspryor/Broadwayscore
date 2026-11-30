@@ -86,3 +86,92 @@ test('two companies of one title opening the same day: ambiguous, no link', () =
   const sched = { a: { stops: [stop] }, b: { stops: [stop] } };
   assert.deepEqual(matchTourTickets([listing({})], [{ id: 'a', title: 'Waitress' }, { id: 'b', title: 'Waitress' }], sched), {});
 });
+
+// ── Local/regional productions (BRO-8535) ──────────────────────────────────
+const { matchRegionalTickets, mergeRegional } = require('./todaytix-tour-tickets.js');
+const { mergeTodayTixLinks } = require('../../src/lib/ticket-link-merge.js');
+const fsReg = require('fs');
+const pathReg = require('path');
+
+const regShow = (o) => ({ id: 'cult-of-love-regional-2026', title: 'Cult of Love', venue: 'Round House Theatre, Bethesda, MD', city: 'washington-dc', openingDate: '2026-11-25', closingDate: '2026-12-27', ...o });
+const regListing = (o) => listing({ id: 48396, slug: 'cult-of-love', displayName: 'Cult of Love', venue: 'Round House Theatre', startDate: '2026-11-18', endDate: '2026-12-27', _locationId: 6, ...o });
+
+test('regional: the same production (title, metro state, venue, overlapping run) gets its metro URL', () => {
+  assert.deepEqual(matchRegionalTickets([regListing({})], [regShow({})]), {
+    'cult-of-love-regional-2026': { url: 'https://www.todaytix.com/washington-dc/shows/48396-cult-of-love', onSale: true, todaytixId: 48396, locationId: 6 },
+  });
+});
+
+test('regional: a same-title production in another state or another venue does not match', () => {
+  // Frozen at the Marriott (Chicago) vs Frozen at The Company Theatre, Norwell MA.
+  const frozen = regShow({ id: 'frozen', title: 'Frozen', venue: 'The Company Theatre, Norwell, MA', city: 'boston-ma', openingDate: '2026-11-27', closingDate: '2026-12-20' });
+  assert.deepEqual(matchRegionalTickets([regListing({ displayName: "Disney's Frozen", venue: 'The Marriott Theatre', _locationId: 3, startDate: '2026-11-04', endDate: '2027-01-03' })], [frozen]), {});
+  // Winter's Tale at an Irish bistro vs Chicago Shakespeare's: same city, different venue.
+  const bistro = regShow({ id: 'wt', title: "The Winter's Tale", venue: 'Mrs. Murphy and Sons Irish Bistro, Chicago, IL', city: 'chicago-il', openingDate: '2026-11-15', closingDate: '2026-11-29' });
+  assert.deepEqual(matchRegionalTickets([regListing({ displayName: "The Winter's Tale", venue: 'Courtyard Theater at Chicago Shakespeare Theater', _locationId: 3, startDate: '2026-10-13', endDate: '2026-12-12' })], [bistro]), {});
+});
+
+test('regional: the city/state tail of our venue string never counts as a shared venue word', () => {
+  const show = regShow({ venue: 'Olney Theatre Center, Olney, MD' });
+  assert.deepEqual(matchRegionalTickets([regListing({ venue: 'Some Other Stage, MD' })], [show]), {});
+});
+
+test('regional: a run that does not overlap (last season, next season) does not match', () => {
+  assert.deepEqual(matchRegionalTickets([regListing({ startDate: '2027-05-01', endDate: '2027-06-01' })], [regShow({})]), {});
+  assert.deepEqual(matchRegionalTickets([regListing({ startDate: '2025-01-01', endDate: '2025-02-01' })], [regShow({})]), {});
+});
+
+test('regional: shows outside TodayTix metros, or without a date, never match', () => {
+  assert.deepEqual(matchRegionalTickets([regListing({})], [regShow({ city: 'san-diego-ca' })]), {});
+  assert.deepEqual(matchRegionalTickets([regListing({})], [regShow({ city: 'glasgow-uk' })]), {});
+  assert.deepEqual(matchRegionalTickets([regListing({})], [regShow({ city: undefined })]), {});
+  assert.deepEqual(matchRegionalTickets([regListing({})], [regShow({ openingDate: null })]), {});
+});
+
+test('regional: an on-sale listing beats a sold-out one; an exact tie drops the show', () => {
+  const out = matchRegionalTickets([regListing({ id: 1, areRegularTicketsAvailable: false }), regListing({ id: 2, startDate: '2026-12-01' })], [regShow({})]);
+  assert.equal(out['cult-of-love-regional-2026'].todaytixId, 2);
+  assert.deepEqual(matchRegionalTickets([regListing({ id: 1 }), regListing({ id: 2 })], [regShow({})]), {});
+});
+
+test('mergeRegional keeps a failed location\'s previous link only', () => {
+  const prev = { a: { url: 'x', locationId: 6 }, b: { url: 'y', locationId: 3 } };
+  assert.deepEqual(Object.keys(mergeRegional(prev, {}, [6])), ['a']);
+  assert.deepEqual(mergeRegional(prev, {}, []), {});
+});
+
+test('mergeTodayTixLinks: regional on-sale listing is added first; an own TodayTix link or sold-out listing is left alone', () => {
+  const box = { platform: 'Venue Box Office', url: 'https://roundhouse.org' };
+  const s = { status: 'open', category: 'regional', ticketLinks: [box] };
+  assert.deepEqual(mergeTodayTixLinks(s, [], { url: 'https://www.todaytix.com/washington-dc/shows/1-a', onSale: true }).ticketLinks,
+    [{ platform: 'TodayTix', url: 'https://www.todaytix.com/washington-dc/shows/1-a' }, box]);
+  assert.equal(mergeTodayTixLinks({ status: 'open', category: 'regional' }, [], { url: 'u', onSale: false }).ticketLinks, undefined);
+  const own = { ...s, ticketLinks: [{ platform: 'TodayTix', url: 'mine' }] };
+  assert.equal(mergeTodayTixLinks(own, [], { url: 'u', onSale: true }), own);
+  assert.equal(mergeTodayTixLinks({ ...s, status: 'closed' }, [], { url: 'u', onSale: true }).ticketLinks.length, 1);
+});
+
+test('mergeTodayTixLinks: a tour\'s current-stop link replaces its fixed-city TodayTix link', () => {
+  // jersey-boys-tour-2026 carried https://www.todaytix.com/nyc/shows/6-jersey-boys.
+  const tour = { status: 'open', category: 'tour', ticketLinks: [{ platform: 'TodayTix', url: 'https://www.todaytix.com/nyc/shows/6-jersey-boys' }, { platform: 'Official', url: 'o' }] };
+  const stop = [{ platform: 'TodayTix', url: 'https://www.todaytix.com/chicago/shows/9-jersey-boys' }];
+  assert.deepEqual(mergeTodayTixLinks(tour, stop, undefined).ticketLinks.map(l => l.url), ['https://www.todaytix.com/chicago/shows/9-jersey-boys', 'o']);
+  assert.equal(mergeTodayTixLinks(tour, [], undefined), tour);
+});
+
+test('the merge is applied where computed shows are made, and no page re-derives tour links inline', () => {
+  const root = pathReg.join(pathReg.dirname(new URL(import.meta.url).pathname), '..', '..');
+  const read = (p) => fsReg.readFileSync(pathReg.join(root, p), 'utf8');
+  assert.match(read('src/lib/data-core.ts'), /\.map\(show => withTodayTixTicketLinks\(show\)\)/);
+  assert.match(read('src/lib/show-render.ts'), /withTodayTixTicketLinks\(withVerifiedVenueAddress\(computeOneShow\(/);
+  const offenders = [];
+  const walk = (d) => {
+    for (const e of fsReg.readdirSync(pathReg.join(root, d), { withFileTypes: true })) {
+      const p = pathReg.join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (/\.(tsx?|jsx?)$/.test(e.name) && p !== pathReg.join('src', 'lib', 'data-tour-schedule.ts') && /getTourTicketLinks\(/.test(read(p))) offenders.push(p);
+    }
+  };
+  walk('src');
+  assert.deepEqual(offenders, [], 'call withTodayTixTicketLinks at compute time instead of getTourTicketLinks per page (BRO-8535)');
+});
