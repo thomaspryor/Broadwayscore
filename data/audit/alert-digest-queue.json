@@ -297,5 +297,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-11-30T19:20:51.652Z"
+  },
+  {
+    "conditionKey": "land:land/bro-7435-theater-scene-feeds",
+    "title": "Landing blocked: colocated-tests red on land/bro-7435-theater-scene-feeds",
+    "description": "land.yml did not land land/bro-7435-theater-scene-feeds: the colocated-tests gate went red at c5a4b41094. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-7435-theater-scene-feeds @ c5a4b41094 (origin/land/bro-7435-theater-scene-feeds) → origin/main @ def0e0f582 [land] attempt 1/3: rebased onto 79996a5ce1, 7 file(s) changed — running checks [land] verified-base: main moved dd5684454c → 79996a5ce1 across 61 file(s), substantive — re-checking on the merged tree (+4 test file(s) changed on main since the verified base); small re-check:  Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46501799409",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-7435-theater-scene-feeds"
+      },
+      {
+        "name": "gate",
+        "value": "colocated-tests"
+      },
+      {
+        "name": "tip",
+        "value": "c5a4b41094056d14e6413f25155261aa111b2b52"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46501799409"
+      }
+    ],
+    "queuedAt": "2026-11-30T20:30:11.019Z"
   }
 ]
