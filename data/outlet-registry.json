@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Canonical outlet registry - ALL scripts must use this for outlet normalization",
-    "lastUpdated": "2026-11-29T22:22:01.596Z",
+    "lastUpdated": "2026-11-30T04:09:00.377Z",
     "version": "2.1.0",
     "lastChange": "BRO-6632: notDomainMoves dance-informa-usa += danceinforma.co.uk (UK edition of Dance Informa (events listing), separate paper from the USA site; not a domain move)"
   },
@@ -16313,6 +16313,14 @@
       "domain": "thestagesofmn.com",
       "accessModel": "free",
       "region": "us"
+    },
+    "forge-press": {
+      "displayName": "Forge Press",
+      "tier": 3,
+      "aliases": [
+        "forge-press"
+      ],
+      "domain": "forgepress.org"
     }
   },
   "_aliasIndex": {
