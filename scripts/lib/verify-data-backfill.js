@@ -39,7 +39,10 @@ function parseArgs(args) {
   return { showIds: [...new Set(match[1].split(','))], images: !!match[2], minReviews, type: match[4] || null };
 }
 
-function verifyBackfill(shows, reviews, options, imageCheck = hasRealImage) {
+function verifyBackfill(shows, reviews, options, imageCheck = hasRealImage, outletIds = new Set()) {
+  const showIds = new Set(shows.map(show => show.id));
+  const outlet = options.showIds.find(id => outletIds.has(id) && !showIds.has(id));
+  if (outlet) throw new Error(`--show takes explicit show ids; "${outlet}" is an outlet, not a show (check scored review contentTier for that outlet in data/reviews.json)`);
   return options.showIds.map(id => {
     const show = shows.find(s => s.id === id);
     const problems = [];
@@ -92,6 +95,8 @@ function main(args = process.argv.slice(2), root = path.join(__dirname, '..', '.
       ? JSON.parse(fs.readFileSync(path.join(root, 'data/reviews.json'), 'utf8')) : [];
     const reviews = Array.isArray(rawReviews) ? rawReviews : rawReviews.reviews;
     if (!Array.isArray(shows) || !Array.isArray(reviews)) throw new Error('Expected shows and reviews arrays');
+    const registry = JSON.parse(fs.readFileSync(path.join(root, 'data/outlet-registry.json'), 'utf8'));
+    if (!registry.outlets || typeof registry.outlets !== 'object' || Array.isArray(registry.outlets)) throw new Error('Expected outlet registry');
     const hubSlugs = loadHubSlugs(root);
     const hubs = options.showIds.filter((id) => hubSlugs.has(id));
     if (hubs.length && (!options.images || options.minReviews || options.type)) throw new Error(`city hub ${hubs[0]} takes --images only (its dual-model image audit)`);
@@ -104,7 +109,7 @@ function main(args = process.argv.slice(2), root = path.join(__dirname, '..', '.
       console.log(`${r.ok ? 'PASS' : 'FAIL'} ${r.id}: ${r.ok ? 'no open image items in the hub audit' : r.problems.join('; ')}`);
       for (const w of r.warnings) console.log(`  WARN ${w}`);
     }
-    const results = verifyBackfill(shows, reviews, { ...options, showIds: options.showIds.filter((id) => !hubSlugs.has(id)) });
+    const results = verifyBackfill(shows, reviews, { ...options, showIds: options.showIds.filter((id) => !hubSlugs.has(id)) }, hasRealImage, new Set(Object.keys(registry.outlets)));
     for (const r of results) {
       const passed = options.minReviews ? `${r.scoredReviews} scored reviews` : 'show found';
       console.log(`${r.ok ? 'PASS' : 'FAIL'} ${r.id}: ${r.ok ? `${passed}${options.images ? ', usable image found' : ''}${options.type ? `, type ${options.type}` : ''}` : r.problems.join('; ')}`);

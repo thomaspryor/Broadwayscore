@@ -37,6 +37,7 @@ test('backfill CLI fails closed on missing data and unmet expectations, without 
   try {
     assert.equal(main(['--show=one'], root), 2);
     fs.mkdirSync(path.join(root, 'data'));
+    fs.writeFileSync(path.join(root, 'data', 'outlet-registry.json'), JSON.stringify({ outlets: { broadwayworld: {} } }));
     const shows = JSON.stringify({ shows: [{ id: 'one' }] });
     fs.writeFileSync(path.join(root, 'data', 'shows.json'), shows);
     fs.writeFileSync(path.join(root, 'data', 'reviews.json'), JSON.stringify({ reviews: [] }));
@@ -44,8 +45,9 @@ test('backfill CLI fails closed on missing data and unmet expectations, without 
     assert.equal(main(['--show=one', '--images'], root), 1);
     assert.equal(main(['--show=one', '--reviews=1'], root), 1);
     assert.equal(main(['--show=missing'], root), 1);
+    assert.equal(main(['--show=broadwayworld', '--reviews=1'], root), 2);
     assert.equal(fs.readFileSync(path.join(root, 'data', 'shows.json'), 'utf8'), shows);
-    assert.deepEqual(fs.readdirSync(path.join(root, 'data')).sort(), ['reviews.json', 'shows.json']);
+    assert.deepEqual(fs.readdirSync(path.join(root, 'data')).sort(), ['outlet-registry.json', 'reviews.json', 'shows.json']);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -113,6 +115,7 @@ test('backfill CLI treats a city-hub slug as its image audit, --images only', ()
   try {
     const hubDir = path.join(root, 'data', 'audit', 'city-hub-dual', 'hub-x');
     fs.mkdirSync(hubDir, { recursive: true });
+    fs.writeFileSync(path.join(root, 'data', 'outlet-registry.json'), JSON.stringify({ outlets: {} }));
     fs.mkdirSync(path.join(root, 'public', 'images'), { recursive: true });
     fs.writeFileSync(path.join(root, 'data', 'city-hubs.json'), JSON.stringify({ hubs: { 'hub-x': {} } }));
     fs.writeFileSync(path.join(root, 'data', 'shows.json'), JSON.stringify({ shows: [{ id: 'one', images: { poster: '/images/one.webp' } }] }));
