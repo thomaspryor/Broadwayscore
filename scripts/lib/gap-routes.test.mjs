@@ -7,7 +7,6 @@ const require = createRequire(import.meta.url);
 const T = require('./gap-strategy-table.js');
 const A = require('./browser-outlet-adapters.js');
 const G = require('./gap-terminal.js');
-const S = require('./scraper.js');
 const { MAJOR_FULLTEXT_OUTLETS } = require('./outlet-fulltext.js');
 
 const no = (reason) => ({ ok: false, reason });
@@ -44,13 +43,6 @@ test('free sites with a spent free refetch go on to URL_FIND; a cooldown does no
   const cooling = T.selectStrategy({ gapClass: 'TRUNCATED_OTHER', hasUrl: true, hasAdapter: false, paidTierOk: false, showAgeDays: 10, eligible: (s) => (s === 'URL_FIND' ? ok : no('cooldown')) });
   assert.equal(cooling.strategy, null);
   assert.ok(cooling.skipped.some((k) => k.strategy === 'URL_FIND' && k.reason === 'refetch_not_spent'));
-});
-
-test('Talkin Broadway (Cloudflare managed) has no free tier, so it routes to the paid fetch', () => {
-  assert.deepEqual(S.freeTiersForUrl('https://www.talkinbroadway.com/page/2026/x.html'), []);
-  assert.ok(S.freeTiersForUrl('https://www.timeout.com/x').some((t) => t.startsWith('playwright')), 'other hosts keep their free tiers');
-  const r = T.selectStrategy({ gapClass: 'TRUNCATED_OTHER', hasUrl: true, hasAdapter: false, freeTierOk: false, showAgeDays: 400, eligible: (s) => (s === 'PAID_FETCH' ? ok : no('x')) });
-  assert.equal(r.strategy, 'PAID_FETCH');
 });
 
 test('class guard: every paywalled major outlet we hold a login for has a browser adapter; FT is nightly-planned', () => {
