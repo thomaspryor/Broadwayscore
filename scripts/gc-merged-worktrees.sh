@@ -48,6 +48,7 @@
 #   WORKTREE_GC_RETIRE_STALE_JOBS=0 # turn that off
 #   WORKTREE_GC_DISK_FLOOR_GB=20    # emergency cleanup trigger
 #   WORKTREE_GC_HEADROOM_FLOOR_GB=40 # after the worktree pass, clear regenerable caches tier by tier until free >= this (BRO-8526; 0 = off)
+#   WORKTREE_GC_DISK_REPORT_FLOOR_GB=40 # mac/disk reports LOW DISK (unthrottled) below this; separate so turning cleanup off keeps the alarm
 #   WORKTREE_GC_SCRATCHPAD_STALE_DAYS=3
 #   WORKTREE_GC_REPOS_JSON='[...]'  # override the repo set (scripts/lib/worktree-gc-repos.js)
 #
@@ -1250,9 +1251,9 @@ log "DONE  removed=$removed kept=$kept skipped=$skipped freed=$(human_kb "$total
 if [ "$DRY_RUN" = "0" ] && [ -z "${WORKTREE_GC_REPOS_JSON:-}" ] && [ "${WORKTREE_GC_POST_DISK:-1}" != "0" ] \
     && command -v node >/dev/null 2>&1 && [ -f "$SCRIPT_DIR/lib/mac-disk-digest.js" ]; then
   if [ -n "$TIMEOUT_BIN" ]; then
-    disk_post=$("$TIMEOUT_BIN" 300s node "$SCRIPT_DIR/lib/mac-disk-digest.js" --post --repo="$PRIMARY_REPO" --floor-gb="$HEADROOM_FLOOR_GB" 2>&1)
+    disk_post=$("$TIMEOUT_BIN" 300s node "$SCRIPT_DIR/lib/mac-disk-digest.js" --post --repo="$PRIMARY_REPO" --floor-gb="${WORKTREE_GC_DISK_REPORT_FLOOR_GB:-40}" 2>&1)
   else
-    disk_post=$(node "$SCRIPT_DIR/lib/mac-disk-digest.js" --post --repo="$PRIMARY_REPO" --floor-gb="$HEADROOM_FLOOR_GB" 2>&1)
+    disk_post=$(node "$SCRIPT_DIR/lib/mac-disk-digest.js" --post --repo="$PRIMARY_REPO" --floor-gb="${WORKTREE_GC_DISK_REPORT_FLOOR_GB:-40}" 2>&1)
   fi
   log "DISK  ${disk_post:-mac/disk post produced no output}"
 fi

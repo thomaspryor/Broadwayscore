@@ -136,7 +136,8 @@ function pgrepRunning(name) {
     const lines = psLines();
     return lines === null ? true : argsBusy(name, lines); // ps failed: assume busy (safe side)
   }
-  try { execFileSync('pgrep', ['-x', name], { stdio: 'ignore', timeout: 5000 }); return true; } catch { return false; }
+  // pgrep exit 1 = no match; anything else (missing, timeout) = unknown = busy.
+  try { execFileSync('pgrep', ['-x', name], { stdio: 'ignore', timeout: 5000 }); return true; } catch (e) { return !(e && e.status === 1); }
 }
 
 function fmt(kb) { const gb = kb / 1048576; return gb >= 1 ? `${gb.toFixed(1)}GB` : `${Math.round(kb / 1024)}MB`; }
@@ -144,7 +145,10 @@ function fmt(kb) { const gb = kb / 1048576; return gb >= 1 ? `${gb.toFixed(1)}GB
 function run({ floorGb, dryRun, freeGbOverride, home = os.homedir(), measurePath = home, log = console.log, isRunning = pgrepRunning }) {
   const measure = (freedKb) => (Number.isFinite(freeGbOverride) ? freeGbOverride + Math.floor(freedKb / 1048576) : freeGbOf(measurePath));
   const before = measure(0);
-  const tiers = defaultTiers(home).map((t) => {
+  // Sized only when below the floor: a healthy disk pays no du scans while the
+  // caller holds the GC lock (ship-check/Codex).
+  const below0 = Number.isFinite(before) && Number.isFinite(floorGb) && before < floorGb;
+  const tiers = !below0 ? [] : defaultTiers(home).map((t) => {
     const targets = resolveTierTargets(t, home).map((p) => ({ p, kb: duKb(p) }));
     return { id: t.id, busy: t.busy, targets, kb: targets.reduce((s, x) => s + x.kb, 0) };
   });
@@ -153,7 +157,7 @@ function run({ floorGb, dryRun, freeGbOverride, home = os.homedir(), measurePath
   const picked = [];
   let freed = 0;
   let after = before;
-  if (Number.isFinite(before) && Number.isFinite(floorGb) && before < floorGb) {
+  if (below0) {
     for (const t of tiers) {
       if (after >= floorGb) break;
       if (!(t.kb > 0)) continue;
@@ -186,7 +190,13 @@ if (require.main === module) {
   const h = arg('home');
   const tmpRoots = ['/tmp/', '/private/tmp/', '/var/folders/', '/private/var/folders/'];
   for (const t of [os.tmpdir()]) { tmpRoots.push(t.endsWith('/') ? t : `${t}/`); try { tmpRoots.push(`${fs.realpathSync(t)}/`); } catch { /* none */ } }
-  if (h && (h.includes('..') || !tmpRoots.some((r) => h.startsWith(r)))) {
+  // The home's REAL location must be a temp dir too: a /tmp symlink to the real
+  // home would otherwise pass the text check and enable IGNORE_BUSY on it.
+  let hReal = h;
+  if (h) { try { hReal = `${fs.realpathSync(h)}/`; } catch { hReal = ''; } }
+  let realHome = '';
+  try { realHome = `${fs.realpathSync(os.homedir())}/`; } catch { /* none */ }
+  if (h && (h.includes('..') || !tmpRoots.some((r) => h.startsWith(r)) || !hReal || !tmpRoots.some((r) => hReal.startsWith(r)) || (realHome && (hReal === realHome || realHome.startsWith(hReal))))) {
     console.log(`WARN  headroom --home rejected (not a temp dir): ${h}`);
     console.log('RESULT freed_kb=0 before_gb=? after_gb=? below_floor=0');
     process.exit(0);
