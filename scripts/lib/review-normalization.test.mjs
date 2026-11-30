@@ -231,3 +231,9 @@ test('BRO-7769: a substantive existing review keeps its url-swap behaviour (guar
   const incoming = { ...ex, url: 'https://www.theatermania.com/news/other_1859996/', fullText: unrelatedText };
   assert.equal(mergeReviews(ex, incoming, {}, { show: { title: GT_TITLE }, script: 'test' }).url, incoming.url);
 });
+
+test('BWW quote fragment is rejected at ingestion (BRO-5823)', () => {
+  assert.equal(isJunkOutlet('left-me-wondering-two-things-first'), true);
+  assert.equal(isJunkOutlet('Left Me Wondering Two Things First'), true);
+  assert.equal(isJunkOutlet('Theater Pizzazz'), false);
+});
