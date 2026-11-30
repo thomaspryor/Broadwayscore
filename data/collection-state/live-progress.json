@@ -1,31 +1,42 @@
 {
-  "updatedAt": "2026-11-30T03:11:42.782Z",
-  "processed": 16,
-  "failed": 1,
-  "successRate": "94.1%",
+  "updatedAt": "2026-11-30T03:30:26.303Z",
+  "processed": 63,
+  "failed": 38,
+  "successRate": "62.4%",
   "tierBreakdown": {
-    "playwright": 13,
+    "playwright": 47,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 1,
+    "scrapingdog": 9,
     "scrapingbee": 0,
     "brightdata": 1,
-    "archiveToday": 0,
-    "archive": 1
+    "archiveToday": 2,
+    "archive": 9
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 2,
   "recentActivity": [
     {
-      "t": "2026-11-30T02:58:37.310Z",
+      "t": "2026-11-30T03:01:16.159Z",
       "event": "bb-session",
-      "session": "60879576",
-      "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-n"
+      "session": "c62b255e",
+      "url": "https://www.usatoday.com/life/theater/reviews/story/2012-09-10/charlie-chaplin-t"
     },
     {
-      "t": "2026-11-30T02:58:38.214Z",
+      "t": "2026-11-30T03:01:16.703Z",
       "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
+      "domain": "usatoday.com"
+    },
+    {
+      "t": "2026-11-30T03:01:33.284Z",
+      "event": "bb-session",
+      "session": "204ed8bb",
+      "url": "https://www.usatoday.com/life/theater/reviews/story/2012-09-10/charlie-chaplin-t"
+    },
+    {
+      "t": "2026-11-30T03:01:33.776Z",
+      "event": "bb-cookie-inject",
+      "domain": "usatoday.com"
     }
   ]
 }
