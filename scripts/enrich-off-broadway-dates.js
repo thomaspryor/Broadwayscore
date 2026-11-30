@@ -237,7 +237,7 @@ module.exports = {
 };
 
 // =========================================================
-// SOURCE 2: LORTEL.ORG CURRENTLY-PLAYING
+// SOURCE 2: LORTEL.ORG CURRENTLY-PLAYING (retired 2026-11-30, BRO-8234: page 404 since 2026-07-22)
 // =========================================================
 
 /**

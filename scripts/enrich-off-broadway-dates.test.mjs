@@ -284,7 +284,7 @@ test('acceptScheduleMatch — low / non-OB never accepted', () => {
 
 // BRO-8234: a dead secondary source (lortel.org/currently-playing/, 404 since 2026-07-22) threw
 // "All scraping methods failed" once Bright Data's breaker tripped and aborted every run.
-test('scrapeLortel: retired by default, makes no fetch and returns no entries', async () => {
+test('scrapeLortel: retired by default, makes no fetch and returns no entries', { skip: process.env.LORTEL_FETCH_ENABLED === '1' && 'fetch re-enabled by env' }, async () => {
   let calls = 0;
   const out = await scrapeLortel({ fetcher: async () => { calls++; return { content: '' }; } });
   assert.deepEqual(out, []);
