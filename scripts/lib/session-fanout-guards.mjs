@@ -80,6 +80,9 @@ const senderOf = (block) => (String(block).match(/^<cross-session-message\b[^>]*
 // BRO-8544: one message, one key, whichever channel shows it (queue entry, ReadNotifications result, injected turn).
 const bodyKey = (block) => createHash('sha1').update(String(block).replace(/^<cross-session-message\b[^>]*>/, '').replace(/<\/cross-session-message>\s*$/, '').replace(/\s+/g, ' ').trim()).digest('hex').slice(0, 16);
 const keyOf = (block) => `${senderOf(block).replace(/^[a-z]+_/, '')}|${bodyKey(block)}`;
+/** N when a queued-remote-notifications task-notice counts peer messages ("message from another Claude session: N"), else 0. */
+export const anonPeerCount = (text) => /<task-type>queued-remote-notifications<\/task-type>/.test(String(text || ''))
+  ? Number((String(text).match(/<summary>[^<]*?message from another Claude session:\s*(\d+)/) || [])[1] || 0) : 0;
 const parentIdOf = (env = {}) => String(env.CLAUDE_PARENT_SESSION_ID || env.PARENT_SESSION_ID || '');
 // session_01ABC and cse_01ABC name the same session; compare the part after the prefix.
 const sameSession = (a, b) => !!a && !!b && String(a).replace(/^[a-z]+_/, '') === String(b).replace(/^[a-z]+_/, '');
@@ -110,7 +113,15 @@ export function transcriptView(transcriptPath) {
     // Only cross-session-message envelopes count; other enqueues (typed prompts, task notices) are ignored. These events
     // are kind:'queued', never kind:'in', so the dispatch prompt below is still the first real turn.
     if (o.type === 'queue-operation') {
-      if (o.operation === 'enqueue') for (const block of crossSessionMessages(typeof o.content === 'string' ? o.content : textOf(o.content))) events.push({ kind: 'queued', idx: idx++, from: senderOf(block), key: keyOf(block), ts: Date.parse(o.timestamp) || 0 });
+      if (o.operation === 'enqueue') {
+        const text = typeof o.content === 'string' ? o.content : textOf(o.content);
+        for (const block of crossSessionMessages(text)) events.push({ kind: 'queued', idx: idx++, from: senderOf(block), key: keyOf(block), ts: Date.parse(o.timestamp) || 0 });
+        // BRO-8544 (parent, 2026-11-30): in a real transcript a peer message is NOT enqueued as an envelope. The enqueue is a
+        // queued-remote-notifications task-notice whose summary only counts them ("message from another Claude session: N");
+        // the envelope (and so the sender) appears later in the ReadNotifications result. Anonymous until read.
+        const n = anonPeerCount(text);
+        if (n > 0) events.push({ kind: 'queued', anon: true, count: n, idx: idx++, from: '', key: '', ts: Date.parse(o.timestamp) || 0 });
+      }
       continue;
     }
     if (!o.message) continue;
@@ -207,6 +218,18 @@ export function unhandledPeerDecision({ view, env = {}, mode = 'stop', nowMs = D
     if (e.kind === 'queued') l.q.push({ idx: e.idx, ts: e.ts }); else l.r.push(e.idx);
   }
   const seen = [];
+  // anonymous queue notices (sender unknown until read): the pending ones are those no ReadNotifications result has delivered yet.
+  // A read whose message has a keyed queue entry is paired above; every other read (any sender) consumes one anonymous notice.
+  const anon = [];
+  for (const e of view.events) if (e.kind === 'queued' && e.anon) for (let i = 0; i < e.count; i++) anon.push(e.ts);
+  if (anon.length) {
+    let reads = 0, paired = 0;
+    for (const e of view.events) if (e.kind === 'in' && e.via === 'notification') reads++;
+    for (const l of lists.values()) paired += Math.min(l.q.length, l.r.length);
+    const delivered = reads - paired; // reads of any sender not already matched to a keyed queue entry (reads from non-parents count too)
+    const pending = anon.slice(Math.max(0, delivered));
+    if (pending.length) seen.push({ from: '', ts: pending[0], readIdx: null });
+  }
   for (const l of lists.values()) {
     const n = Math.max(l.q.length, l.r.length);
     for (let i = 0; i < n; i++) seen.push({ from: l.from, ts: l.q[i] ? l.q[i].ts : 0, readIdx: l.r[i] === undefined ? null : l.r[i] });

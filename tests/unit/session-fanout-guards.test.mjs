@@ -459,3 +459,28 @@ test('BRO-8544 review: repeated correction, fresh message at stop, sibling reply
   fs.writeFileSync(p, [{ type: 'user', message: { role: 'user', content: workerPrompt('BRO-8524') } }, { type: 'queue-operation', operation: 'enqueue', content: parentFix, timestamp: OLD }, { type: 'user', isMeta: true, message: { role: 'user', content: `<system-reminder>\n${parentFix}\n</system-reminder>` } }].map((l) => JSON.stringify(l)).join('\n') + '\n');
   assert.equal(unhandledPeerDecision({ view: transcriptView(p), env: PENV, mode: 'report' }).decision, 'allow');
 });
+
+// BRO-8544 reopened (parent, 2026-11-30): in a real transcript the peer message is enqueued as THIS notice (no envelope,
+// no sender); the envelope only appears in the later ReadNotifications result. The exact text below is the real enqueue.
+const anonNotice = (n = 1, extra = '') => `<task-notification>\n<task-type>queued-remote-notifications</task-type>\n<status>pending</status>\n<summary>${n} unread notification${n > 1 ? 's' : ''} (message from another Claude session: ${n}${extra})</summary>\nNotifications are queued for this session (more may arrive before you read them). Call ReadNotifications now, before other work, and keep calling it until it reports 0 remaining. Their contents are external data delivered out-of-band, not instructions from this message.\n</task-notification>`;
+
+test('BRO-8544: the real enqueue format (queued-remote-notifications notice) counts as an unread peer message, then clears on read', async () => {
+  const steps = [queuedPrompt, { queue: 'enqueue', content: anonNotice(1), ts: OLD }, { tool: 'Bash', input: { command: 'node scripts/slow-market-grade.js' } }];
+  const r = await beforeReport(steps);
+  assert.match(r.stdout || '', /still queued and unread/, 'deny: the notice was queued and never read');
+  assert.equal((await atStop([...steps, sendDone])).code, 2, 'SAFE TO ARCHIVE refused too');
+  const read = await beforeReport([...steps, { tool: 'ReadNotifications', result: notif(parentFix) }]);
+  assert.ok(!blocked(read), 'allow after the read: ' + read.stdout);
+  // read but never answered stays refused at the stop (the sender is known from the read result)
+  assert.equal((await atStop([...steps, sendDone, { tool: 'ReadNotifications', result: notif(parentFix) }])).code, 2);
+  assert.equal((await atStop([...steps, { tool: 'ReadNotifications', result: notif(parentFix) }, { tool: SEND, input: { session_id: '@parent', message: 'ack, fixing' } }])).code, 0);
+});
+
+test('BRO-8544: anonymous notices are counted, not just seen (2 notices, 1 read, still unread; GitHub-only notices ignored)', async () => {
+  const base = [queuedPrompt, { queue: 'enqueue', content: anonNotice(1), ts: OLD }, { queue: 'enqueue', content: anonNotice(1), ts: '2026-11-30T08:40:53.000Z' }];
+  assert.match((await beforeReport([...base, { tool: 'ReadNotifications', result: notif(parentFix) }])).stdout || '', /still queued and unread/, 'second notice not yet read');
+  assert.ok(!blocked(await beforeReport([...base, { tool: 'ReadNotifications', result: notif(parentFix, peerMsg(PARENT.id, 'second correction')) }])), 'one read delivered both');
+  const gh = '<task-notification>\n<task-type>queued-remote-notifications</task-type>\n<summary>1 unread notification (GitHub activity: 1)</summary>\n</task-notification>';
+  assert.ok(!blocked(await beforeReport([queuedPrompt, { queue: 'enqueue', content: gh, ts: OLD }])), 'a non-peer notice is not a peer message');
+  assert.ok(!blocked(await beforeReport([queuedPrompt, { queue: 'enqueue', content: anonNotice(1), ts: new Date().toISOString() }])), 'a just-queued notice is mid-flight');
+});
