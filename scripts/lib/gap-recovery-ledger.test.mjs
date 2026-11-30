@@ -156,7 +156,7 @@ test('strategy table: per-class order, skips with reasons, disabled flag removes
   assert.equal(s.strategy, 'ARCHIVE');
   assert.deepEqual(s.skipped, [{ strategy: 'BROWSER_SESSION', reason: 'browser_unavailable' }]);
   s = T.selectStrategy({ gapClass: 'PAYWALL_PAGE', hasUrl: true, hasAdapter: false });
-  assert.equal(s.skipped[0].reason, 'no_adapter');
+  assert.equal(s.skipped[0].reason, 'no_adapter'); // hasAnyAdapter defaults to hasAdapter
   // Stage 2 decision rule (pilot accepted 0/20 < 30%): both url-finding routes ship off.
   assert.equal(T.STRATEGY_FLAGS.URL_REDISCOVER.enabled, false);
   assert.equal(T.STRATEGY_FLAGS.AGG_LINK.enabled, false);

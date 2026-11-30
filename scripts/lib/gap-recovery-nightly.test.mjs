@@ -22,7 +22,7 @@ test('planCounts: recent never needs a decision; historic with every try used up
     { recency: 'historic', strategy: null, skipped: [{ strategy: 'URL_REDISCOVER', reason: 'disabled' }] },
     { recency: 'historic', strategy: 'ARCHIVE', skipped: [] },
   ]);
-  assert.deepEqual(c, { openTotal: 6, openRecent: 2, needsDecision: 1, excludedRecords: 0 });
+  assert.deepEqual({ openTotal: c.openTotal, openRecent: c.openRecent, needsDecision: c.needsDecision, excludedRecords: c.excludedRecords }, { openTotal: 6, openRecent: 2, needsDecision: 1, excludedRecords: 0 });
 });
 
 test('pendingStuckCount: only a LATEST pending_push row older than 24h counts', () => {
@@ -157,7 +157,7 @@ test('planCounts: a historic review blocked by superseded_at_url reaches a decis
   const c = N.planCounts([
     { recency: 'historic', strategy: null, skipped: [{ strategy: 'REFETCH_FREE', reason: 'superseded_at_url' }, { strategy: 'ARCHIVE', reason: 'superseded_at_url' }] },
   ]);
-  assert.deepEqual(c, { openTotal: 1, openRecent: 0, needsDecision: 1, excludedRecords: 0 });
+  assert.deepEqual({ openTotal: c.openTotal, openRecent: c.openRecent, needsDecision: c.needsDecision, excludedRecords: c.excludedRecords }, { openTotal: 1, openRecent: 0, needsDecision: 1, excludedRecords: 0 });
 });
 
 // BRO-7942: excluded_record rows (wrongShow/wrongProduction) are not recoverable gaps.
@@ -167,7 +167,7 @@ test('planCounts: excluded_record rows leave openTotal and are reported apart', 
     { recency: 'recent', strategy: null, skipped: [{ strategy: 'ANY', reason: 'excluded_record' }] },
     { recency: 'historic', strategy: null, skipped: [{ strategy: 'ANY', reason: 'excluded_record' }] },
   ]);
-  assert.deepEqual(c, { openTotal: 1, openRecent: 1, needsDecision: 0, excludedRecords: 2 });
+  assert.deepEqual({ openTotal: c.openTotal, openRecent: c.openRecent, needsDecision: c.needsDecision, excludedRecords: c.excludedRecords }, { openTotal: 1, openRecent: 1, needsDecision: 0, excludedRecords: 2 });
 });
 
 test('nightly row: recovered counts only tier-improving landings', () => {
@@ -232,4 +232,17 @@ test('buildNightlyRow: url_find_method_failing alert when a method errors on >50
   assert.ok(row.alerts.some((a) => a.key === 'url_find_method_failing' && /WAYBACK_CDX/.test(a.text)));
   const ok = N.buildNightlyRow({ runId: 'r', status: 'ran', summary: { attempted: 6 }, counts: null, ledgerRows: [], nowMs });
   assert.ok(!ok.alerts.some((a) => a.key === 'url_find_method_failing'));
+});
+
+test('planCounts: openActionable leaves out parked rows, which are counted by reason (BRO-8529)', () => {
+  const c = N.planCounts([
+    { recency: 'recent', strategy: 'URL_FIND', skipped: [] },
+    { recency: 'recent', strategy: null, skipped: [{ strategy: 'URL_FIND', reason: 'url_find_exhausted' }] },
+    { recency: 'historic', strategy: null, skipped: [{ strategy: 'ARCHIVE', reason: 'cooldown' }] },
+    { recency: 'historic', strategy: null, gapClass: 'FALSE_TRUNCATION_SUSPECT', skipped: [] },
+    { recency: 'historic', strategy: null, skipped: [{ strategy: 'ANY', reason: 'excluded_record' }] },
+  ]);
+  assert.equal(c.openTotal, 4);
+  assert.equal(c.openActionable, 2);
+  assert.deepEqual(c.parked, { recheck_recent: 1, probably_complete: 1, excluded: 1 });
 });

@@ -154,7 +154,10 @@ function selectStrategy({ gapClass, hasUrl, hasAdapter, hasAnyAdapter = hasAdapt
     if (gapClass === 'URL_WRONG_PAGE' && URL_STRATEGIES.has(s) && storedUrlOk && !storedUrlOk.ok) {
       skipped.push({ strategy: s, reason: storedUrlOk.reason }); continue;
     }
-    if (s === 'BROWSER_SESSION' && !hasAdapter) { skipped.push({ strategy: s, reason: 'no_adapter' }); continue; }
+    // BRO-8529: an adapter that exists but is off for the unattended run (nightly:false,
+    // measured under the 30% bar) is not "no adapter": ~140 wsj/nyt/newyorker rows read as
+    // "no route" forever under that label. adapter_nightly_off names the switch that holds them.
+    if (s === 'BROWSER_SESSION' && !hasAdapter) { skipped.push({ strategy: s, reason: hasAnyAdapter ? 'adapter_nightly_off' : 'no_adapter' }); continue; }
     if (s === 'REFETCH_FREE' && !freeTierOk) { skipped.push({ strategy: s, reason: 'no_free_tier' }); continue; }
     // same for the paid route: no token, or Bright Data tier-skipped for the host
     if (s === 'PAID_FETCH' && !paidTierOk) { skipped.push({ strategy: s, reason: 'no_paid_tier' }); continue; }

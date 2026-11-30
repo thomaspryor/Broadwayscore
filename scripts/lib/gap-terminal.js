@@ -112,7 +112,35 @@ const ACCESS_FAILED = new Set(['rejected', 'no_evidence', 'auth_failed']);
 // yield, no url / no adapter for it, a stored url that names another show, or
 // every url-finding method already run. Anything else (cooldown,
 // browser_unavailable, no_serp_key, url_find_cooldown, ...) is waiting.
-const PERMANENT_SKIPS = /^(?:disabled|disabled_recent|no_url|no_adapter|url_names_other_(?:show|venue)|url_find_exhausted)$/;
+// adapter_nightly_off (BRO-8529) is a config switch like `disabled`: permanent until the
+// adapter's flag flips, and routeFingerprint (adapter=name:manual) voids a record when it does.
+const PERMANENT_SKIPS = /^(?:disabled|disabled_recent|no_url|no_adapter|adapter_nightly_off|url_names_other_(?:show|venue)|url_find_exhausted)$/;
+
+/**
+ * BRO-8529: the ONE answer to "is this open gap actionable?", shared by the nightly
+ * counts (gap-recovery-nightly planCounts) and the backlog report. Pure.
+ * A row is PARKED only when nothing can be tried and nothing is merely waiting:
+ *   probably_complete  FALSE_TRUNCATION_SUSPECT (the stored text reads whole; a classifier fix, not a fetch)
+ *   excluded           wrongShow/wrongProduction record (counted apart since BRO-7942)
+ *   adapter_off        only a subscriber adapter switched off for the nightly is left
+ *   recheck_recent     recent show, every route permanently spent (Plan A: never terminal; re-planned nightly)
+ *   given_up_historic  historic show, every route permanently spent (owner terminal batch material)
+ * Everything else is open: `actionable` (a strategy tonight), `waiting` (cooldown/backoff/
+ * gate), `unrouted` (no strategy and no skip at all: an unknown class, never hidden).
+ * @param {{strategy?:string|null, gapClass?:string, recency?:string|null, skipped?:Array<{strategy:string, reason:string}>}} row
+ * @returns {{parked:boolean, disposition:string}}
+ */
+function openDisposition(row) {
+  const r = row || {};
+  const skips = Array.isArray(r.skipped) ? r.skipped : [];
+  if (skips.some((k) => k.strategy === 'ANY' && k.reason === 'excluded_record')) return { parked: true, disposition: 'excluded' };
+  if (r.gapClass === 'FALSE_TRUNCATION_SUSPECT') return { parked: true, disposition: 'probably_complete' };
+  if (r.strategy) return { parked: false, disposition: 'actionable' };
+  if (!skips.length) return { parked: false, disposition: 'unrouted' };
+  if (skips.some((k) => !PERMANENT_SKIPS.test(String(k.reason || '')))) return { parked: false, disposition: 'waiting' };
+  if (skips.some((k) => k.reason === 'adapter_nightly_off')) return { parked: true, disposition: 'adapter_off' };
+  return { parked: true, disposition: r.recency === 'historic' ? 'given_up_historic' : 'recheck_recent' };
+}
 
 const { liveRows } = require('./gap-recovery-ledger');
 
@@ -190,4 +218,4 @@ function groupTerminalCandidates(planRows, attemptsByKey, { deadHosts = new Map(
   return { auto, owner, open };
 }
 
-module.exports = { routeFingerprint, PAYWALL_ACCESS_ROUTES, paywallRouteEvidence, groupTerminalCandidates, TERMINAL_POLICY_VERSION, AUTO_REASONS, OWNER_REASONS, TERMINAL_REASONS, validateTerminal, buildTerminalRecord };
+module.exports = { openDisposition, PERMANENT_SKIPS, routeFingerprint, PAYWALL_ACCESS_ROUTES, paywallRouteEvidence, groupTerminalCandidates, TERMINAL_POLICY_VERSION, AUTO_REASONS, OWNER_REASONS, TERMINAL_REASONS, validateTerminal, buildTerminalRecord };

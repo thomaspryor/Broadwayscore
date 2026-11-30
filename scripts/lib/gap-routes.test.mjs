@@ -150,3 +150,35 @@ test('class guard: a manual tier pin whose text now classifies complete is repor
   const Q = require('./content-quality.js');
   assert.equal(Q.classifyContentTier({ manualContentTier: 'truncated', fullText: 'z' }).contentTier, 'truncated');
 });
+
+// BRO-8529: an adapter switched off for the nightly is not "no adapter". Under that
+// label ~140 wsj/nyt/newyorker gaps read as "no route" for good and the batch never tried them.
+test('class guard: an outlet with an adapter is never skipped as no_adapter (adapter off = adapter_nightly_off)', () => {
+  for (const [name, ad] of Object.entries(A.ADAPTERS)) {
+    for (const outletId of ad.outletIds) {
+      const r = T.selectStrategy({ gapClass: 'PAYWALL_TRUNCATED', hasUrl: true, hasAdapter: A.adapterUsable(outletId), hasAnyAdapter: !!A.adapterFor(outletId), eligible: () => no('cooldown') });
+      const b = r.skipped.find((k) => k.strategy === 'BROWSER_SESSION');
+      assert.ok(b, `${name}/${outletId}: BROWSER_SESSION considered`);
+      assert.notEqual(b.reason, 'no_adapter', `${name}/${outletId} has an adapter`);
+      if (!A.adapterUsable(outletId)) assert.equal(b.reason, 'adapter_nightly_off', outletId);
+    }
+  }
+  const none = T.selectStrategy({ gapClass: 'PAYWALL_TRUNCATED', hasUrl: true, hasAdapter: false, hasAnyAdapter: false, eligible: () => no('cooldown') });
+  assert.equal(none.skipped.find((k) => k.strategy === 'BROWSER_SESSION').reason, 'no_adapter');
+});
+
+test('openDisposition: parked only when nothing is left and nothing is waiting; unknown never parked (BRO-8529)', () => {
+  const sk = (...reasons) => reasons.map((reason, i) => ({ strategy: `S${i}`, reason }));
+  const d = (row) => G.openDisposition(row).disposition;
+  assert.equal(d({ strategy: 'URL_FIND', skipped: [] }), 'actionable');
+  assert.equal(d({ strategy: null, skipped: sk('cooldown', 'disabled') }), 'waiting');
+  assert.equal(d({ strategy: null, gapClass: 'UNCLASSIFIED', skipped: [] }), 'unrouted');
+  assert.equal(d({ strategy: null, gapClass: 'FALSE_TRUNCATION_SUSPECT', skipped: [] }), 'probably_complete');
+  assert.equal(d({ strategy: null, skipped: [{ strategy: 'ANY', reason: 'excluded_record' }] }), 'excluded');
+  assert.equal(d({ strategy: null, skipped: [{ strategy: 'ANY', reason: 'locked' }] }), 'waiting');
+  assert.equal(d({ strategy: null, skipped: sk('adapter_nightly_off', 'url_find_exhausted') }), 'adapter_off');
+  // Plan A: a recent show is never written off, it is parked for re-check
+  assert.equal(d({ strategy: null, recency: 'recent', skipped: sk('url_find_exhausted', 'no_url') }), 'recheck_recent');
+  assert.equal(d({ strategy: null, recency: null, skipped: sk('url_find_exhausted') }), 'recheck_recent');
+  assert.equal(d({ strategy: null, recency: 'historic', skipped: sk('url_find_exhausted', 'disabled') }), 'given_up_historic');
+});
