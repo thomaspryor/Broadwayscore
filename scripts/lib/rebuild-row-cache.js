@@ -139,12 +139,30 @@ function diff(snap, after) {
   return null;
 }
 
+/**
+ * A key the recorded show created. If an earlier show in this run already made the
+ * same key, merge (add numbers, append arrays, union Sets, recurse into objects)
+ * instead of overwriting what that show put there. A full run would have reached
+ * the same value by doing the show's increments on top of the earlier ones.
+ */
+function mergeNew(target, value) {
+  if (target === undefined) return value;
+  if (typeof target === 'number' && typeof value === 'number') return target + value;
+  if (Array.isArray(target) && Array.isArray(value)) { for (const x of value) target.push(x); return target; }
+  if (target instanceof Set && value instanceof Set) { for (const x of value) target.add(x); return target; }
+  if (isPlain(target) && isPlain(value)) {
+    for (const k of Object.keys(value)) target[k] = mergeNew(target[k], value[k]);
+    return target;
+  }
+  return value;
+}
+
 /** Apply a delta from diff() to `target` in place; returns the (possibly new) value. */
 function apply(target, delta) {
   if (!delta) return target;
   if ('dn' in delta) return (typeof target === 'number' ? target : 0) + delta.dn;
   if ('set' in delta) return decode(delta.set);
-  if ('neu' in delta) return decode(delta.neu);
+  if ('neu' in delta) return mergeNew(target, decode(delta.neu));
   if ('push' in delta) { const arr = Array.isArray(target) ? target : []; for (const x of decode(delta.push)) arr.push(x); return arr; }
   if ('add' in delta) { const s = target instanceof Set ? target : new Set(); for (const x of decode(delta.add)) s.add(x); return s; }
   if ('o' in delta) {
@@ -244,6 +262,8 @@ function createRowCache(opts = {}) {
   let entries = {};          // showId -> entry (loaded, valid)
   const fresh = {};          // showId -> entry to save
   let loadReason = 'off';
+  let loadedFiles = [];      // repo-relative files of the loaded manifest (kept so lazily-read inputs stay tracked)
+  let loadedBornAt = null;   // when the oldest replayed entry was recorded
   const counts = { replayed: 0, rebuilt: 0, uncacheable: 0, missReasons: {} };
 
   const readPaths = (opts.tracker && opts.tracker.readPaths) || new Set();
@@ -269,7 +289,7 @@ function createRowCache(opts = {}) {
     try { raw = JSON.parse(fs.readFileSync(cachePath, 'utf8')); } catch (e) { loadReason = `no cache (${e.code || e.message})`; return; }
     if (!raw || raw.format !== FORMAT) { loadReason = 'format changed'; return; }
     if (raw.globalKey !== globalKey) { loadReason = 'show list (titles/dates/status) changed'; return; }
-    if (!(now() - raw.savedAt <= maxAgeMs)) { loadReason = `cache older than ${Math.round(maxAgeMs / 3600000)}h`; return; }
+    if (!(now() - (raw.bornAt || raw.savedAt) <= maxAgeMs)) { loadReason = `cache older than ${Math.round(maxAgeMs / 3600000)}h`; return; }
     const m = raw.manifest || {};
     if (m.node !== process.versions.node.split('.')[0]) { loadReason = 'node major changed'; return; }
     const changed = Object.entries(m.files || {}).filter(([rel, h]) => hashFile(path.join(REPO_ROOT, rel)) !== h).map(([rel]) => rel);
@@ -278,6 +298,8 @@ function createRowCache(opts = {}) {
       if ((process.env[n] === undefined ? null : process.env[n]) !== v) { loadReason = `env changed: ${n}`; return; }
     }
     entries = raw.entries || {};
+    loadedFiles = Object.keys(m.files || {});
+    loadedBornAt = raw.bornAt || raw.savedAt;
     loadReason = `loaded ${Object.keys(entries).length} show(s)`;
   }
 
@@ -346,8 +368,12 @@ function createRowCache(opts = {}) {
 
   function save(globalKey) {
     if (mode === 'off') return false;
-    const files = currentManifestFiles();
-    const out = { format: FORMAT, savedAt: now(), globalKey, manifest: buildManifest(files), entries: fresh };
+    // Union with the loaded manifest: a replayed show's inputs may be read lazily, only
+    // when that show is really processed, so this run alone would not list them.
+    const files = [...new Set([...currentManifestFiles(), ...(counts.replayed ? loadedFiles.map(rel => path.join(REPO_ROOT, rel)) : [])])].sort();
+    // Replayed entries keep their original age, so maxAge forces a full rebuild.
+    const bornAt = counts.replayed && loadedBornAt ? loadedBornAt : now();
+    const out = { format: FORMAT, savedAt: now(), bornAt, globalKey, manifest: buildManifest(files), entries: fresh };
     fs.mkdirSync(path.dirname(cachePath), { recursive: true });
     const tmp = cachePath + '.tmp';
     fs.writeFileSync(tmp, JSON.stringify(out));
