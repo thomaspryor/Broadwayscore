@@ -32,18 +32,25 @@ const { execFileSync } = require('child_process');
 const TOMBSTONE_DIRNAME = '_wrong-show-tombstones';
 const DEFAULT_REVIEW_TEXTS_DIR = path.join(__dirname, '..', '..', 'data', 'review-texts');
 
-/** Pure: normalized URL identity (scheme, www, query, hash, trailing slash, case dropped). */
+// Tracking params only. The rest of the query is identity: old NYT reviews are
+// all theater.nytimes.com/mem/theater/treview.html?res=<id>, LSA is story.asp?ID=<id>.
+const TRACKING_PARAM_RE = /^(?:utm_.*|fbclid|gclid|mc_eid|mc_cid|ref|_r|triedredirect|smid|smtyp|cmpid|ito|itm_.*)$/i;
+
+/** Pure: normalized URL identity (scheme, www, tracking params, hash, trailing slash, case dropped). */
 function normalizeTombstoneUrl(url) {
-  const s = String(url || '').trim();
+  const s = String(url || '').trim().replace(/&amp;/g, '&');
   if (!s) return '';
   try {
     const u = new URL(s);
     const host = u.hostname.toLowerCase().replace(/^www\./, '');
     let p = u.pathname;
     try { p = decodeURIComponent(p); } catch { /* keep raw */ }
-    return `${host}${p}`.toLowerCase().replace(/\/+$/, '');
+    const params = [...u.searchParams.entries()].filter(([k]) => !TRACKING_PARAM_RE.test(k));
+    params.sort(([a], [b]) => a.localeCompare(b));
+    const q = params.length ? `?${params.map(([k, v]) => `${k}=${v}`).join('&')}` : '';
+    return `${host}${p.replace(/\/+$/, '')}${q}`.toLowerCase();
   } catch {
-    return s.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
+    return s.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/#.*$/, '').replace(/\/+$/, '');
   }
 }
 

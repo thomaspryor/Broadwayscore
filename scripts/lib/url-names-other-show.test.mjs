@@ -55,3 +55,10 @@ test('BRO-7068: candidate order and the own-id / short-title skips are unchanged
   assert.equal(urlNamesOtherShow(url, { ...own, id: first.id }, [null, first]), null);
   assert.equal(urlNamesOtherShow(url, own, [{ id: 'short', title: 'Care Review' }]), null); // < 12 chars
 });
+
+test('BRO-7204: diacritic titles match their own ascii URL slug (La Bête joint review)', () => {
+  const own = { id: 'la-bete-2010', title: 'La Bête' };
+  const other = { id: 'bloody-bloody-andrew-jackson-2010', title: 'Bloody Bloody Andrew Jackson' };
+  const url = 'https://www.villagevoice.com/bloody-bloody-andrew-jackson-la-bete-and-a-life-in-the-theatre-second-helpings-on-45th-street/';
+  assert.equal(urlNamesOtherShow(url, own, [own, other]), null);
+});

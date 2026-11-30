@@ -110,3 +110,12 @@ test('missing ledger everywhere: guard is a no-op (fresh clone, worktree without
   assert.equal(tomb.loadTombstoneSet(root).size, 0);
   assert.notEqual(safeWriteReview(target(root), { ...RECREATE }).wrote, false);
 });
+
+test('query-identified URLs keep their identity (NYT treview.html?res=, story.asp?ID=)', () => {
+  const a = 'http://theater.nytimes.com/mem/theater/treview.html?res=9E07E3D7113FF932A35752C1A9649C8B63';
+  const b = 'http://theater.nytimes.com/mem/theater/treview.html?_r=1&amp;res=9f05e6de163bf931a25754c0a9679c8b63';
+  assert.notEqual(tomb.normalizeTombstoneUrl(a), tomb.normalizeTombstoneUrl(b));
+  assert.equal(tomb.normalizeTombstoneUrl(a), tomb.normalizeTombstoneUrl(a.replace('http://', 'https://www.') + '&utm_source=x'));
+  assert.notEqual(tomb.normalizeTombstoneUrl('http://www.lightingandsoundamerica.com/news/story.asp?ID=TDYA92'),
+    tomb.normalizeTombstoneUrl('http://www.lightingandsoundamerica.com/news/story.asp?ID=-B7FU5'));
+});
