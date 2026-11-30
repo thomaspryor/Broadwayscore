@@ -24,7 +24,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 test('bare node test guard', () => {
-  for (const f of execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\\n').filter((x) => /^scripts\\/test-[^/]*\\.js$/.test(x))) {
+  for (const f of execFileSync('git', ['ls-files'], { encoding: 'utf8', maxBuffer: 1 << 26 }).split('\\n').filter((x) => /^scripts\\/test-[^/]*\\.js$/.test(x))) {
     assert.match(fs.readFileSync(f, 'utf8'), /refuse-under-bare-node-test/, f);
   }
 });
@@ -47,14 +47,14 @@ function makeRepo() {
   sh(root, 'git', ['config', 'user.name', 't']);
   write(root, GUARDS[0], FAKE_BARE);
   write(root, GUARDS[1], FAKE_OK);
-  sh(root, 'git', ['add', '-A']);
+  sh(root, 'git', ['add', '--', ...GUARDS]);
   sh(root, 'git', ['commit', '-q', '-m', 'base']);
   return root;
 }
 function branch(root, files) {
   sh(root, 'git', ['checkout', '-q', '-b', `b${Math.random().toString(36).slice(2, 8)}`]);
   for (const [rel, text] of Object.entries(files)) write(root, rel, text);
-  sh(root, 'git', ['add', '-A']);
+  sh(root, 'git', ['add', '--', ...Object.keys(files)]);
   sh(root, 'git', ['commit', '-q', '-m', 'change']);
   const tip = sh(root, 'git', ['rev-parse', 'HEAD']).trim();
   sh(root, 'git', ['checkout', '-q', 'main']);
@@ -103,7 +103,7 @@ function branch(root, files) {
       sh(bare, 'git', ['config', 'user.email', 't@invalid']);
       sh(bare, 'git', ['config', 'user.name', 't']);
       write(bare, 'README.md', 'x\n');
-      sh(bare, 'git', ['add', '-A']);
+      sh(bare, 'git', ['add', '--', 'README.md']);
       sh(bare, 'git', ['commit', '-q', '-m', 'base']);
       const tip = branch(bare, { 'scripts/test-new.js': 'x\n' });
       assert.strictEqual(P.checkNewFileGuards({ root: bare, base: 'main', src: tip, env: {} }).status, 'skip');
