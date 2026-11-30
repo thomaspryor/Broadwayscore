@@ -28,12 +28,13 @@
     },
     "SeatGeek": {
       "type": "impact",
-      "impactDomain": "",
-      "impactPublisherId": "",
-      "impactCampaignId": "",
-      "impactProgramId": "",
+      "impactDomain": "seatgeek.pxf.io",
+      "impactPublisherId": "6999278",
+      "impactCampaignId": "1753574",
+      "impactProgramId": "20501",
       "enabled": false,
-      "revenueReporting": false
+      "revenueReporting": false,
+      "disabledReason": "BRO-8535 (2026-11-29): Impact contract Active (Campaigns API), tracked link verified (seatgeek.pxf.io issues irclickid). Kept off: no SeatGeek API key, so the only links we could build are search pages (StubHub precedent: search-page friction, 0 conversions), and SeatGeek is resale (scripts/lib/ticket-link-discovery.js RESALE_HOSTS). Enable once event-level URLs exist."
     },
     "Vivid Seats": {
       "type": "impact",
