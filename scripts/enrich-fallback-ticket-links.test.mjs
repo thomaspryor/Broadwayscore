@@ -273,3 +273,10 @@ test('BRO-7368 review: redirect to another TLD or a malformed Location is refuse
   assert.equal(await probeSameSiteUrl('https://foo.com/assassins', 1, to('https://foo.xyz/assassins')), null);
   assert.equal(await probeSameSiteUrl('https://foo.com/assassins', 1, to('http://[bad')), null);
 });
+
+test('BRO-7368 ship-check: more ticketing/builder hosts on any TLD never qualify; same-host redirects only', async () => {
+  for (const u of ['https://my.thundertix.com/events/assassins', 'https://www.eventbrite.ca/e/assassins', 'https://x.simpletix.com/assassins', 'https://site.wix.com/assassins'])
+    assert.equal(hubTicketsUrlMatchesTitle(u, 'Assassins'), false, u);
+  const to = (loc) => async () => ({ status: 301, location: loc });
+  assert.equal(await probeSameSiteUrl('https://foo-bar.com/assassins', 1, to('https://foobar.com/assassins')), null);
+});

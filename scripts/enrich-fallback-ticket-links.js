@@ -92,8 +92,8 @@ const MIN_REMAINING_MS_TO_START = 90_000;
 const SERP_PHASE_RESERVE_MS = 240_000;
 const VENUE_ITEM_WORST_MS = 150_000;
 // BRO-7668 official-page item: at most one listing read (fetchPage direct, 10s)
-// plus probeFirstPartyUrl (4 hops x 15s): ~70s, rounded up.
-const OFFICIAL_ITEM_WORST_MS = 90_000;
+// plus probeFirstPartyUrl and then probeSameSiteUrl (4 hops x 15s each, BRO-7368): ~130s, rounded up.
+const OFFICIAL_ITEM_WORST_MS = 135_000;
 const MAX_VENUE_FETCHES = 8;
 // Politeness gap between consecutive reads of one venue host.
 const VENUE_REQUEST_GAP_MS = 500;
@@ -284,6 +284,9 @@ function slugTokens(text) {
  * does a squatter TLD; a query-string-only box office (arts-people ?show=N) or
  * a homepage spells nothing and stays unfilled.
  */
+// Multi-tenant ticketing platforms, site builders and bio links: a title in the path proves nothing about the venue. Any TLD.
+const TICKETING_OR_BUILDER_HOSTS = /(^|\.)(etix|ovationtix|showclix|audienceview|ticketleap|tix|purplepass|universe|eventbrite|ticketweb|seetickets|ticketsource|axs|vivenu|tickettailor|brownpapertickets|arts-people|patronmanager|patron-manager|thundertix|simpletix|ticketspice|squadup|onthestage|ticketor|fevo|ludus|wix|wixsite|squarespace|weebly|godaddysites|jimdofree|webs|strikingly|site123|blogspot|wordpress|gofundme|givebutter|mailchi|facebook|instagram|linktr)\.[a-z.]+$/i;
+
 function hubTicketsUrlMatchesTitle(url, title) {
   if (typeof url !== 'string' || !/^https?:\/\//i.test(url.trim())) return false;
   let u;
@@ -292,7 +295,7 @@ function hubTicketsUrlMatchesTitle(url, title) {
   if (isBlockedOfficialUrl(u.toString())) return false;
   if (/(^|\.)(theatrein[a-z]+\.com|broadwayworld\.com)$/i.test(u.hostname)) return false;
   // Ticketing platforms and site builders host many productions: a title in the path proves nothing about the venue.
-  if (/(^|\.)(etix|ovationtix|showclix|audienceview|ticketleap|tix|purplepass|universe|eventbrite|ticketweb|seetickets|axs|vivenu|tickettailor|brownpapertickets|arts-people|patron-manager|wixsite|squarespace|weebly|godaddysites|blogspot|wordpress|facebook|instagram|linktr)\.(com|ee|org|net|co\.uk|io)$/i.test(u.hostname)) return false;
+  if (TICKETING_OR_BUILDER_HOSTS.test(u.hostname)) return false;
   const tld = u.hostname.toLowerCase().split('.').pop();
   if (!['com', 'org', 'net', 'theatre', 'theater', 'art', 'arts', 'uk', 'us', 'ca', 'nyc'].includes(tld)) return false;
   let t = slugTokens(title);
@@ -329,12 +332,12 @@ async function probeSameSiteUrl(url, timeout = 15000, fetchStatusFn = fetchStatu
   const start = url.trim().replace(/^http:/i, 'https:');
   const label = siteLabel(start);
   if (!label) return null;
-  let startTld;
-  try { startTld = new URL(start).hostname.split('.').pop(); } catch { return null; }
+  let startHost;
+  try { startHost = new URL(start).hostname.replace(/^www\./, ''); } catch { return null; }
   let current = start;
   for (let hop = 0; hop < 4; hop++) {
     if (siteLabel(current) !== label) return null;
-    if (new URL(current).hostname.split('.').pop() !== startTld) return null;
+    if (new URL(current).hostname.replace(/^www\./, '') !== startHost) return null;
     const { status, location } = await fetchStatusFn(current, timeout);
     if ((status >= 200 && status < 300) || status === 403) return start;
     if (status >= 300 && status < 400 && location) {
@@ -380,7 +383,7 @@ async function discoverOfficialPage(show, { fetchText = fetchVenueText, fetchSta
   const extra = [];
   let hubTickets = null;
   const detail = hubDetailUrl(show);
-  if (detail && !pickFirstPartyVenueUrl(show)) {
+  if (detail) {
     let html = null;
     try { html = await fetchText(detail); } catch { html = null; }
     const site = parseHubWebsite(html);
