@@ -32368,7 +32368,7 @@
       "firstSeen": "2026-10-29T23:10:05.416Z",
       "incidentOpenedAt": "2026-11-29T08:21:13.074Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T01:25:29.772Z",
+      "lastSeen": "2026-11-30T03:33:03.620Z",
       "lastNotifiedAt": "2026-11-29T08:21:13.074Z",
       "lastSurfacedAt": "2026-11-29T08:21:13.074Z",
       "notifyCount": 10,
@@ -32376,7 +32376,7 @@
       "linearIdentifier": null,
       "notifyCountAtRelease": 7,
       "sweptTracker": "BRO-7020",
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "land:land/bro-6546-voidfix": {
       "status": "resolved",
@@ -45517,13 +45517,13 @@
       "firstSeen": "2026-11-18T03:32:27.712Z",
       "incidentOpenedAt": "2026-11-30T00:21:37.445Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T01:25:29.829Z",
+      "lastSeen": "2026-11-30T03:33:03.663Z",
       "lastNotifiedAt": "2026-11-30T00:21:37.445Z",
       "lastSurfacedAt": "2026-11-30T00:21:37.445Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "pending-unrecoverable:the-good-thief-off-broadway-2026": {
       "status": "resolved",
@@ -46605,7 +46605,7 @@
       "firstSeen": "2026-11-19T18:03:56.896Z",
       "incidentOpenedAt": "2026-11-29T17:41:20.219Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T01:25:29.718Z",
+      "lastSeen": "2026-11-30T03:33:03.547Z",
       "lastNotifiedAt": "2026-11-29T17:41:20.219Z",
       "lastSurfacedAt": "2026-11-29T17:41:20.219Z",
       "notifyCount": 5,
@@ -46613,7 +46613,7 @@
       "linearIdentifier": null,
       "notifyCountAtRelease": 4,
       "sweptTracker": "BRO-8033",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land:land/bro-7847-ledger-persist": {
       "status": "resolved",
@@ -46976,21 +46976,18 @@
       "resolveReason": "absent"
     },
     "live-data-test:tests/unit/audit-stale-baseline-detection.test.mjs::audit-aggregator-archive-integrity.js: baseline holds no stale entries": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: audit-aggregator-archive-integrity.js: baseline holds no stale entries (tests/unit/audit-stale-baseline-detection.test.mjs)",
       "firstSeen": "2026-11-20T13:18:47.633Z",
-      "incidentOpenedAt": "2026-11-20T13:18:47.633Z",
+      "incidentOpenedAt": "2026-11-30T03:33:03.598Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-25T22:41:07.023Z",
-      "lastNotifiedAt": "2026-11-25T03:46:50.381Z",
-      "lastSurfacedAt": "2026-11-23T02:00:01.244Z",
-      "notifyCount": 6,
+      "lastSeen": "2026-11-30T03:33:03.598Z",
+      "lastNotifiedAt": "2026-11-30T03:33:03.598Z",
+      "lastSurfacedAt": "2026-11-30T03:33:03.598Z",
+      "notifyCount": 7,
       "cardId": null,
-      "linearIdentifier": "BRO-8101",
-      "silentRefires": 11,
-      "resolvedAt": "2026-11-26T04:15:10.960Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": null
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history (when data/reviews.json is present): every on-time outlet has a source or a gap": {
       "status": "resolved",
@@ -52271,13 +52268,13 @@
       "firstSeen": "2026-11-28T17:32:44.707Z",
       "incidentOpenedAt": "2026-11-28T17:32:44.707Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T01:25:29.746Z",
+      "lastSeen": "2026-11-30T03:33:03.574Z",
       "lastNotifiedAt": "2026-11-29T17:41:20.248Z",
       "lastSurfacedAt": "2026-11-29T17:41:20.248Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land-preexisting:scripts/newsletter/editorial-overrides.generate.test.mjs::West End 2026-11-09 features Pride under i#b49374cb83": {
       "status": "open",
@@ -52523,13 +52520,12 @@
       "firstSeen": "2026-11-29T01:27:33.964Z",
       "incidentOpenedAt": "2026-11-29T01:27:33.964Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T01:25:29.803Z",
-      "lastNotifiedAt": "2026-11-29T01:27:33.964Z",
-      "lastSurfacedAt": "2026-11-29T01:27:33.964Z",
-      "notifyCount": 1,
+      "lastSeen": "2026-11-30T03:33:03.641Z",
+      "lastNotifiedAt": "2026-11-30T03:33:03.641Z",
+      "lastSurfacedAt": "2026-11-30T03:33:03.641Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 7
+      "linearIdentifier": null
     },
     "live-data-test:tests/unit/tour-runtime-coverage.test.mjs::every national tour has a runtime, or is a documented gap": {
       "status": "resolved",

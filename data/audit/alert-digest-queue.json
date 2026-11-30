@@ -705,6 +705,36 @@
     "queuedAt": "2026-11-30T03:16:11.522Z"
   },
   {
+    "conditionKey": "live-data-test:tests/unit/audit-stale-baseline-detection.test.mjs::audit-aggregator-archive-integrity.js: baseline holds no stale entries",
+    "title": "Live-data test failing: audit-aggregator-archive-integrity.js: baseline holds no stale entries (tests/unit/audit-stale-baseline-detection.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"audit-aggregator-archive-integrity.js: baseline holds no stale entries\" in tests/unit/audit-stale-baseline-detection.test.mjs is red against the live corpus.\n\naudit-aggregator-archive-integrity.js --check-stale exited 1; prune with: node scripts/audit-aggregator-archive-integrity.js --prune-stale\n⚠️  aggregator-archive-integrity: 13 stale baseline entries (no live violation behind them):\n- bww-reviews/jesus-christ-superstar-theatre-royal-drury-lane-west-end-2026\n- bww-reviews/john-proctor-is-the-villain-west-end-2027\n- bww-reviews/just-in-time-tour-2027\n- bww-reviews/kinky-boots-tour-2025\n- bww-reviews/legally-blonde-tour-2027\n- bww-reviews/maybe-happy-ending-tour-2026\n- bww-reviews/million-dollar-quartet-off-west-end-2026\n- bww-reviews/miss-saigon-west-end-2026\n- bww-reviews/oh-mary-tour-2026\n- bww-reviews/operation-mincemeat-tour-2026\n- bww-reviews/seven-guitars-off-broadway-2026\n- bww-reviews/shucked-tour-2027\n- bww-reviews/the-cherry-orchard-west-end-2026\nA stale entry would silently re-excuse the same regression later. Prune: node scripts/audit-aggregator-archive-integrity.js --prune-stale (or --update-baseline when the scan has no new bad archives)\n\n1 !== 0\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/audit-stale-baseline-detection.test.mjs::audit-aggregator-archive-integrity.js: baseline holds no stale entries",
+    "fields": [],
+    "queuedAt": "2026-11-30T03:33:03.598Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSource",
+    "title": "Live-data test failing: hub shows with a closingDate carry a closingDateSource (tests/unit/hub-closing-dates-live-data.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"hub shows with a closingDate carry a closingDateSource\" in tests/unit/hub-closing-dates-live-data.test.mjs is red against the live corpus.\n\nExpected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'august-rush-regional-2027'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSource",
+    "fields": [],
+    "queuedAt": "2026-11-30T03:33:03.641Z"
+  },
+  {
     "conditionKey": "land:land/bro-8525-verify-prepass",
     "title": "Landing blocked: lint-workflows red on land/bro-8525-verify-prepass",
     "description": "land.yml did not land land/bro-8525-verify-prepass: the lint-workflows gate went red at 5a7dd908ba. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46343970216",
