@@ -336,6 +336,9 @@ test('BRO-8510: a fresh stub the driver refetched, then renamed by the byline ba
   assert.equal(misses(renamed).length, 0);
   // no rename stamp: the touched path is gone and nothing proves it was the same review
   assert.equal(misses({ ...renamed, _renamedFrom: undefined }).length, 1);
+  // a split: the other file renamed from the same path was hand-made, so it is judged too
+  const run = (extra) => og.firstPassMisses([{ ...og.gradeOpening({ show, files: [...files, renamed, extra], commits: [driver], gapResult, missingCited: 0, nowMs: closed }), category: show.category }]).filter((r) => r.outletId === 'a-youngish-perspective');
+  assert.equal(run({ ...renamed, _file: `${show.id}/a-youngish-perspective--other.json`, ingestOrigin: 'manual' }).length, 1);
 });
 
 test('BRO-8215: recovery of an excluded review is not a first-pass miss', () => {

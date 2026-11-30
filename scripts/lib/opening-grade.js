@@ -221,9 +221,13 @@ function textAlreadyFirstPass(files, show, rtDir, outletId, atMs, commit, { grac
   if (!commit || !Array.isArray(commit.added) || paths.some((p) => commit.added.includes(p))) return false;
   // A later byline backfill renames the file the commit touched (a-youngish-perspective--unknown.json ->
   // --lucy-holz.json, BRO-8510); the rename stamps `_renamedFrom.file`, so the touched path still resolves.
-  const hit = (f, p) => f._file === p || (f._renamedFrom && f._renamedFrom.file === p);
-  const mine = paths.map((p) => (files || []).find((f) => f && hit(f, p))).filter(Boolean);
-  if (!mine.length || mine.length < paths.length || atMs == null) return false;
+  // The exact path wins; otherwise EVERY file renamed from it must pass (a split cannot hide a hand-made half).
+  const resolved = paths.map((p) => {
+    const exact = (files || []).filter((f) => f && f._file === p);
+    return exact.length ? exact : (files || []).filter((f) => f && f._renamedFrom && f._renamedFrom.file === p);
+  });
+  const mine = resolved.flat();
+  if (!mine.length || resolved.some((r) => !r.length) || atMs == null) return false;
   return mine.every((f) => {
     if (f.duplicateOf || !isLiveFile(f, show, rtDir)) return false;
     const seen = toMs(f.firstSeenAt), fetched = toMs(f.textFetchedAt);
