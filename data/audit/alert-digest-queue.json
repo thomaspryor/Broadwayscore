@@ -658,5 +658,36 @@
       }
     ],
     "queuedAt": "2026-11-30T03:11:56.455Z"
+  },
+  {
+    "conditionKey": "land:land/worktree-bro-8530-mac-resilience",
+    "title": "Landing blocked: unit-tests-node red on land/worktree-bro-8530-mac-resilience",
+    "description": "land.yml did not land land/worktree-bro-8530-mac-resilience: the unit-tests-node gate went red at 832bd3d9d3. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46343949984",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/worktree-bro-8530-mac-resilience"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "832bd3d9d3b19973f4cc9be36dd7cbd673be5d85"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46343949984"
+      }
+    ],
+    "queuedAt": "2026-11-30T03:16:11.522Z"
   }
 ]
