@@ -32381,7 +32381,7 @@
       "firstSeen": "2026-10-29T23:10:05.416Z",
       "incidentOpenedAt": "2026-11-29T08:21:13.074Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T21:17:15.241Z",
+      "lastSeen": "2026-11-30T21:59:24.560Z",
       "lastNotifiedAt": "2026-11-30T15:32:45.913Z",
       "lastSurfacedAt": "2026-11-30T15:32:45.913Z",
       "notifyCount": 11,
@@ -32389,7 +32389,7 @@
       "linearIdentifier": null,
       "notifyCountAtRelease": 7,
       "sweptTracker": "BRO-7020",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land:land/bro-6546-voidfix": {
       "status": "resolved",
@@ -38099,13 +38099,13 @@
       "firstSeen": "2026-11-06T04:56:22.650Z",
       "incidentOpenedAt": "2026-11-30T15:32:44.971Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T21:17:15.224Z",
+      "lastSeen": "2026-11-30T21:59:24.540Z",
       "lastNotifiedAt": "2026-11-30T15:32:44.971Z",
       "lastSurfacedAt": "2026-11-30T15:32:44.971Z",
       "notifyCount": 17,
       "cardId": null,
       "linearIdentifier": "BRO-7855",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -40466,13 +40466,13 @@
       "firstSeen": "2026-11-09T13:43:08.396Z",
       "incidentOpenedAt": "2026-11-27T14:27:19.775Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T21:17:15.281Z",
+      "lastSeen": "2026-11-30T21:59:24.595Z",
       "lastNotifiedAt": "2026-11-30T05:45:50.663Z",
       "lastSurfacedAt": "2026-11-30T05:45:50.663Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": "BRO-8540",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "opening-night-remediation-exhausted-t1-missing:msblackforpresident-off-broadway-2026": {
       "status": "resolved",
@@ -42461,7 +42461,7 @@
       "resolveReason": "BRO-6082: no automated path left; reported on the digest FYI line"
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a gap (BRO-7199)": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a gap (BRO-7199) (tests/unit/opening-night-lane-sources.test.mjs)",
       "firstSeen": "2026-11-11T15:05:44.026Z",
@@ -42473,7 +42473,9 @@
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-11-30T21:59:25.109Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/bro-7373-cost": {
       "status": "open",
@@ -46612,7 +46614,7 @@
       "firstSeen": "2026-11-19T18:03:56.896Z",
       "incidentOpenedAt": "2026-11-29T17:41:20.219Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T21:17:15.183Z",
+      "lastSeen": "2026-11-30T21:59:24.497Z",
       "lastNotifiedAt": "2026-11-30T18:47:39.667Z",
       "lastSurfacedAt": "2026-11-30T18:47:39.667Z",
       "notifyCount": 6,
@@ -46620,7 +46622,7 @@
       "linearIdentifier": null,
       "notifyCountAtRelease": 4,
       "sweptTracker": "BRO-8033",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-7847-ledger-persist": {
       "status": "resolved",
@@ -46989,13 +46991,13 @@
       "firstSeen": "2026-11-20T13:18:47.633Z",
       "incidentOpenedAt": "2026-11-30T03:33:03.598Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T21:17:15.205Z",
+      "lastSeen": "2026-11-30T21:59:24.519Z",
       "lastNotifiedAt": "2026-11-30T03:33:03.598Z",
       "lastSurfacedAt": "2026-11-30T03:33:03.598Z",
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history (when data/reviews.json is present): every on-time outlet has a source or a gap": {
       "status": "resolved",
@@ -49476,13 +49478,13 @@
       "firstSeen": "2026-11-23T14:53:31.566Z",
       "incidentOpenedAt": "2026-11-23T14:53:31.566Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T21:17:15.625Z",
+      "lastSeen": "2026-11-30T21:59:24.950Z",
       "lastNotifiedAt": "2026-11-30T18:47:40.185Z",
       "lastSurfacedAt": "2026-11-30T18:47:40.185Z",
       "notifyCount": 8,
       "cardId": null,
       "linearIdentifier": "BRO-8344",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-8150-fn-size-guard": {
       "status": "resolved",
@@ -52559,13 +52561,13 @@
       "firstSeen": "2026-11-29T01:27:33.964Z",
       "incidentOpenedAt": "2026-11-29T01:27:33.964Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T21:17:15.264Z",
+      "lastSeen": "2026-11-30T21:59:24.577Z",
       "lastNotifiedAt": "2026-11-30T03:33:03.641Z",
       "lastSurfacedAt": "2026-11-30T03:33:03.641Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "live-data-test:tests/unit/tour-runtime-coverage.test.mjs::every national tour has a runtime, or is a documented gap": {
       "status": "resolved",
@@ -53134,6 +53136,20 @@
       "lastSeen": "2026-11-30T20:44:46.994Z",
       "lastNotifiedAt": "2026-11-30T20:44:46.994Z",
       "lastSurfacedAt": "2026-11-30T20:44:46.994Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "live-data-test:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: each current or upcoming off-West-End venue has its own source (tests/unit/london-venue-source-coverage.test.mjs)",
+      "firstSeen": "2026-11-30T21:59:24.931Z",
+      "incidentOpenedAt": "2026-11-30T21:59:24.931Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-11-30T21:59:24.931Z",
+      "lastNotifiedAt": "2026-11-30T21:59:24.931Z",
+      "lastSurfacedAt": "2026-11-30T21:59:24.931Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
