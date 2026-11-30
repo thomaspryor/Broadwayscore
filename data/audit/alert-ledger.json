@@ -13503,25 +13503,23 @@
       "resolveReason": "absent"
     },
     "tour-page-audit:closed-tour-has-future-stops": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "National tour pages show wrong information: 1 page problem(s) (closed-tour-has-future-stops)",
       "firstSeen": "2026-10-08T18:00:09.303Z",
-      "incidentOpenedAt": "2026-10-08T18:00:09.303Z",
-      "lastSeen": "2026-10-08T18:00:09.303Z",
-      "lastNotifiedAt": "2026-10-08T18:00:09.303Z",
+      "incidentOpenedAt": "2026-11-30T21:49:56.994Z",
+      "lastSeen": "2026-11-30T21:49:56.994Z",
+      "lastNotifiedAt": "2026-11-30T21:49:56.994Z",
       "lastSurfacedAt": null,
-      "notifyCount": 1,
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": "BRO-4876",
+      "linearIdentifier": "BRO-8575",
       "dispatch": {
-        "requestedAt": "2026-10-08T18:00:09.303Z",
+        "requestedAt": "2026-11-30T21:49:56.994Z",
         "mode": "dispatch-at-filing",
-        "runId": "37820206082",
-        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/37820206082"
-      },
-      "resolvedAt": "2026-10-09T17:32:13.345Z",
-      "resolveReason": "audit-tour-pages: no longer reported"
+        "runId": "46519886671",
+        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46519886671"
+      }
     },
     "tour-page-audit:poster-missing": {
       "status": "resolved",
@@ -53140,6 +53138,44 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
+    },
+    "tour-page-audit:stops-after-closing": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "National tour pages show wrong information: 1 page problem(s) (stops-after-closing)",
+      "firstSeen": "2026-11-30T21:48:54.534Z",
+      "incidentOpenedAt": "2026-11-30T21:48:54.534Z",
+      "lastSeen": "2026-11-30T21:48:54.534Z",
+      "lastNotifiedAt": "2026-11-30T21:48:54.534Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-8574",
+      "dispatch": {
+        "requestedAt": "2026-11-30T21:48:54.534Z",
+        "mode": "dispatch-at-filing",
+        "runId": "46519886671",
+        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46519886671"
+      }
+    },
+    "tour-page-audit:schedule-city-dead-link": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "National tour pages show wrong information: 65 page problem(s) (schedule-city-dead-link)",
+      "firstSeen": "2026-11-30T21:50:59.053Z",
+      "incidentOpenedAt": "2026-11-30T21:50:59.053Z",
+      "lastSeen": "2026-11-30T21:50:59.053Z",
+      "lastNotifiedAt": "2026-11-30T21:50:59.053Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-8576",
+      "dispatch": {
+        "requestedAt": "2026-11-30T21:50:59.053Z",
+        "mode": "dispatch-at-filing",
+        "runId": "46519886671",
+        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46519886671"
+      }
     }
   }
 }
