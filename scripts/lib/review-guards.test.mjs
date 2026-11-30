@@ -827,7 +827,7 @@ test('BRO-7331 round 3: a fresh low-confidence ensemble score on the corrected p
 
 test('CV non-review promotion distinguishes excerpt scores from body scores', () => {
   const { cvWrongArticlePromotion } = require('./review-guards.js');
-  const cv = { wrongArticle: true, wrongProduction: false, confidence: 'high', isValid: false, articleType: 'news', reasoning: 'A closing announcement, not a review.' };
+  const cv = { wrongArticle: true, wrongProduction: false, confidence: 'high', articleTypeConfidence: 'high', isValid: false, articleType: 'news', reasoning: 'A closing announcement, not a review.' };
   const data = {
     fullText: 'A closing announcement with no review.',
     dtliExcerpt: 'The production is lively and thoroughly enjoyable.',
