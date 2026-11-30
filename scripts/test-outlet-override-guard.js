@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 'use strict';
+require('./lib/refuse-under-bare-node-test.js'); // BRO-7984: exits 0 if the node --test runner picked this file up
 // BRO-8524 class guard: ingest-urls must refuse an unregistered outlet override.
 const assert = require('assert');
 const fs = require('fs');
