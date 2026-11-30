@@ -27,7 +27,7 @@ const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } 
 
 function sourceUrls() {
   const out = [];
-  for (const [id, c] of Object.entries(poller.OUTLET_STRATEGY_CONFIG)) if (c.url) out.push([id, c.url, 'poller']);
+  for (const [id, c] of Object.entries(poller.OUTLET_STRATEGY_CONFIG)) for (const u of poller.configFeedUrls(c)) out.push([id, u, 'poller']);
   for (const [id, c] of Object.entries(poller.WP_API_CONFIG)) if (c.apiBase) out.push([id, c.apiBase, 'poller-wp']);
   for (const f of LANE_FEEDS) out.push([f.outletId, f.url, 'lane']);
   for (const [id, c] of Object.entries({ ...census.SOURCES, ...census.LONDON_SOURCES })) {

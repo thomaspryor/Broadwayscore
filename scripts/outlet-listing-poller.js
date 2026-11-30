@@ -166,8 +166,9 @@ const OUTLET_STRATEGY_CONFIG = {
   // BRO-7435: the site also publishes on theaterscene.com, /reviews/<slug>/ (no section path, no critic segment); Parcel from
   // America and 2:22 - A Ghost Story were filed there only, so the .net-only feed + /plays|musicals/ filter never saw them.
   // BRO-7435: Theater Scene publishes on three hosts. theaterscene.org posts reviews and news under /YYYY/MM/<slug>/ (Rope,
-  // The Unbelievers, Aftermath), so that feed takes its own date-path filter and is not reviewsOnly (its items are page-checked).
-  'theater-scene':     { strategy: 'rss', url: 'https://www.theaterscene.net/feed/', extraUrls: ['https://theaterscene.com/feed/', { url: 'https://theaterscene.org/feed/', urlFilter: /theaterscene\.org\/\d{4}\/\d{2}\/[^/]+\/?$/, reviewsOnly: false }], urlFilter: THEATER_SCENE_URL_FILTER, reviewsOnly: true },
+  // The Unbelievers, Aftermath), so that feed takes its own date-path filter and is not reviewsOnly: its items are read like a
+  // titleLedReviews feed's (a match must read as a review, itemReadsAsReview), so a news post naming a show is not filed.
+  'theater-scene':     { strategy: 'rss', url: 'https://www.theaterscene.net/feed/', extraUrls: ['https://theaterscene.com/feed/', { url: 'https://theaterscene.org/feed/', urlFilter: /theaterscene\.org\/\d{4}\/\d{2}\/[^/?#]+\/?(?:[?#]|$)/, reviewsOnly: false }], urlFilter: THEATER_SCENE_URL_FILTER, reviewsOnly: true },
   // Theatre Weekly (UK): review URLs have /review- prefix; drops news/industry pieces
   'theatre-weekly':    { strategy: 'rss', url: 'https://theatreweekly.com/feed', urlFilter: /\/review-/ },
   // Pages on Stages: theater review blog; no URL discriminator, findMatchingShows guards noise
@@ -708,6 +709,7 @@ async function fetchViaRss(outletId, config, cutoff, { proxyRetry = true, health
     if (!(config.extraUrls || []).length) throw err;
     primaryErr = err;
     console.warn(`  ⚠ primary feed ${url} failed: ${err.message}`);
+    if (health) (health.feedErrors = health.feedErrors || []).push({ url, error: String(err.message).slice(0, 200) });
   }
   let items = xml ? applyRssFilters(parseRssFeed(xml, cutoff), config) : [];
   let healthXml = xml;
@@ -729,6 +731,8 @@ async function fetchViaRss(outletId, config, cutoff, { proxyRetry = true, health
       extraOk = true;
     } catch (err) {
       console.warn(`  ⚠ extra feed ${extra} failed: ${err.message}`);
+      // One healthy feed must not hide another's outage: the failed feed is named in the health record.
+      if (health) (health.feedErrors = health.feedErrors || []).push({ url: extra, error: String(err.message).slice(0, 200) });
     }
   }
   if (primaryErr && !extraOk) throw primaryErr;
@@ -1299,7 +1303,9 @@ async function main() {
       const fromFeed = !viaSerp && !itemViaSerp;
       let feedMatched = findMatchingShows(headline, urlSlug, showPool, description, { publishDate }).filter(censusOk);
       // A mixed review/news feed: a match must also read as a review (BRO-6921 follow-up).
-      if (fromFeed && outletCfg.titleLedReviews) {
+      // notReviewsOnly: an item from an extraUrls feed that mixes news in (theaterscene.org, BRO-7435), read the same way.
+      const titleLed = fromFeed && (!!outletCfg.titleLedReviews || !!notReviewsOnly);
+      if (titleLed) {
         feedMatched = feedMatched.filter(show => itemReadsAsReview({ url, headline, description }, show));
       } else if (outletCfg.titleLedReviews && headlineLooksLikeNews(headline)) {
         // The SERP sweep on these outlets returns their news too ("Memoirs of
@@ -1322,7 +1328,7 @@ async function main() {
       const reviewOnlyFeed = fromFeed && !viaCensus && !notReviewsOnly && !!outletCfg.reviewsOnly;
       const candidates = [
         ...feedMatched.filter(show => confirmAll || show.status === 'closed').map(show => ({ show, form: 'feed-match' })),
-        ...findPageConfirmCandidates({ url, headline, publishDate, description }, showPool, { alreadyMatched: feedMatched, reviewOnlyFeed, titleLedReviews: fromFeed && !!outletCfg.titleLedReviews }),
+        ...findPageConfirmCandidates({ url, headline, publishDate, description }, showPool, { alreadyMatched: feedMatched, reviewOnlyFeed, titleLedReviews: titleLed }),
       ].filter(c => censusOk(c.show))
         .filter(c => !(fromFeed && outletCfg.laneRules) || laneFeedAccepts(outletCfg, outletId, { url, headline, description }, c.show))
         .filter(c => !alreadyFiled(c.show.id, outletId, url) && !isRejectedCached(url, c.show.id)
@@ -1469,6 +1475,10 @@ function reportFeedHealth(feedHealth, allReviews, opts) {
   let previous = null;
   try { previous = JSON.parse(fs.readFileSync(FEED_HEALTH_PATH, 'utf-8')); } catch { previous = null; }
   const report = buildFeedHealthReport(feedHealth, allReviews, { previous, partial: !!opts.outlets || !!opts.openingWindow, holdStreak: !!opts.openingWindow });
+  // BRO-7435: an outlet read from several feeds stays healthy while one of them is down; name the dead one.
+  for (const [id, h] of Object.entries(feedHealth)) {
+    for (const f of h.feedErrors || []) console.warn(`⚠ ${id}: feed ${f.url} failed (${f.error}); its other feed(s) were read`);
+  }
   if (report.stale.length > 0) {
     console.warn(`\n⚠ Stale feeds (outlet still publishing, feed's newest matching item >${FEED_STALE_DAYS}d old or none): ${report.stale.length}`);
     for (const id of report.stale) {

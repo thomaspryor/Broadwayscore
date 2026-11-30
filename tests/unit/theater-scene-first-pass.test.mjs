@@ -87,3 +87,25 @@ test('opening-night lane polls the .org feed as titledReviews (a show-title head
   const f = laneFeeds({ id: 'x', title: 'X', category: 'off-broadway' }).find((x) => /theaterscene\.org/.test(x.url));
   assert.ok(f && f.outletId === 'theater-scene' && f.titledReviews, JSON.stringify(f));
 });
+
+test('.org filter keeps a dated post with a tracking query string', () => {
+  const { cfg } = poller.extraFeedConfig(poller.OUTLET_STRATEGY_CONFIG['theater-scene'], orgEntry());
+  assert.ok(cfg.urlFilter.test('https://theaterscene.org/2026/11/rope/?utm_source=rss'));
+  assert.ok(!cfg.urlFilter.test('https://theaterscene.org/2026/11/rope/feed/'), 'a sub-path is not the post');
+});
+
+test('class guard: a .org (notReviewsOnly) match must read as a review before it is filed', async () => {
+  const { itemReadsAsReview } = require('../../scripts/lib/outlet-listing-helpers.js');
+  const show = { id: 'wicked', title: 'Wicked' };
+  assert.ok(itemReadsAsReview({ url: 'https://theaterscene.org/2026/11/wicked/', headline: 'Wicked' }, show), 'a bare-title headline is the review');
+  assert.ok(!itemReadsAsReview({ url: 'https://theaterscene.org/2026/11/a-star-of-wicked-dies/', headline: 'A Star of Wicked Dies at 61' }, show), 'news naming the show is not');
+  const src = require('node:fs').readFileSync(new URL('../../scripts/outlet-listing-poller.js', import.meta.url), 'utf8');
+  assert.match(src, /const titleLed = fromFeed && \(!!outletCfg\.titleLedReviews \|\| !!notReviewsOnly\);\s*\n\s*if \(titleLed\) \{\s*\n\s*feedMatched = feedMatched\.filter\(show => itemReadsAsReview/);
+});
+
+test('a dead extra feed is named in the feed health record', async () => {
+  const health = {};
+  const cfg = { strategy: 'rss', url: 'http://127.0.0.1:1/dead-feed', extraUrls: ['http://127.0.0.1:1/dead-2'], reviewsOnly: true };
+  await assert.rejects(poller.fetchViaRss('x', cfg, new Date(0), { proxyRetry: false, health }));
+  assert.equal(health.feedErrors.length, 2);
+});
