@@ -101,20 +101,30 @@ function readTombstoneRows(reviewTextsDir = DEFAULT_REVIEW_TEXTS_DIR) {
   }
   try {
     const git = (args) => execFileSync('git', args, { cwd: reviewTextsDir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 27 });
+    // ls-tree prints cwd-relative paths; HEAD:./<path> resolves them the same way.
     const listed = git(['ls-tree', '--name-only', 'HEAD', `${TOMBSTONE_DIRNAME}/`]).split('\n').filter((f) => f.endsWith('.jsonl'));
     const rows = [];
-    for (const f of listed.sort()) rows.push(...parseJsonl(git(['show', `HEAD:${f}`])));
+    for (const f of listed.sort()) rows.push(...parseJsonl(git(['show', `HEAD:./${f}`])));
     return rows;
   } catch {
     return [];
   }
 }
 
+// Cached per root and re-read when the ledger dir changes (a new run file or a
+// retraction pulled in by a long-lived poller bumps the dir mtime).
 const _cache = new Map();
+function _dirStamp(reviewTextsDir) {
+  try { return String(fs.statSync(path.join(reviewTextsDir, TOMBSTONE_DIRNAME)).mtimeMs); } catch { return 'missing'; }
+}
 function loadTombstoneSet(reviewTextsDir = DEFAULT_REVIEW_TEXTS_DIR) {
   const key = path.resolve(reviewTextsDir);
-  if (!_cache.has(key)) _cache.set(key, buildTombstoneSet(readTombstoneRows(reviewTextsDir)));
-  return _cache.get(key);
+  const stamp = _dirStamp(reviewTextsDir);
+  const hit = _cache.get(key);
+  if (hit && hit.stamp === stamp) return hit.set;
+  const set = buildTombstoneSet(readTombstoneRows(reviewTextsDir));
+  _cache.set(key, { stamp, set });
+  return set;
 }
 function _resetTombstoneCacheForTest() { _cache.clear(); }
 
@@ -128,18 +138,24 @@ function _resetTombstoneCacheForTest() { _cache.clear(); }
  * deletions, 22 of 966 deleted pairs (2.3%) came back as correct, published
  * reviews; with the url signal added, 0 of 14 did (after the url-names-other-show
  * diacritic fix, which removed 9 "La Bête"-style false hits).
- * A human manual clear or an explicit caller opt-in passes.
+ * Passes: an explicit wrongShow clear (review-guards wrongShowExplicitlyCleared:
+ * manual clear or override, e.g. a verified joint review), or incoming text
+ * that names this show (textNamesOwnShow), the corroboration the slug-mismatch
+ * sweep also accepts. A wrong tombstone is undone with a {op:'retract'} row.
  * @param {() => ({showId:string,title:string}|null)} namesOtherShow lazily evaluated
+ * @param {() => boolean} [textNamesOwnShow] lazily evaluated
  * @returns {{showId:string,title:string}|null} the other show, when refused
  */
-function shouldRefuseTombstonedCreate({ fileExists, showId, data, tombstones, allowTombstoned = false, namesOtherShow }) {
-  if (fileExists || allowTombstoned) return null;
+function shouldRefuseTombstonedCreate({ fileExists, showId, data, tombstones, namesOtherShow, textNamesOwnShow }) {
+  if (fileExists) return null;
   if (!showId || showId.startsWith('_') || showId.startsWith('.')) return null;
   if (!data || !data.url) return null;
-  if (data.wrongShowManualClear === true) return null;
+  if (require('./review-guards').wrongShowExplicitlyCleared(data)) return null;
   if (!tombstones || !tombstones.has(tombstoneKey(showId, data.url))) return null;
   const other = typeof namesOtherShow === 'function' ? namesOtherShow() : null;
-  return other || null;
+  if (!other) return null;
+  if (typeof textNamesOwnShow === 'function' && textNamesOwnShow()) return null;
+  return other;
 }
 
 /** Write one run's rows as a new ledger file. Returns the path, or null when rows is empty. */

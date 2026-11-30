@@ -104,7 +104,11 @@ test('scope: other urls, other shows, existing files, manual clear and retractio
   assert.notEqual(safeWriteReview(target(root), { ...RECREATE, wrongShowManualClear: true }).wrote, false, 'human manual clear passes');
   fs.unlinkSync(target(root));
 
-  assert.notEqual(safeWriteReview(target(root), { ...RECREATE }, { allowTombstoned: true }).wrote, false, 'explicit opt-in passes');
+  assert.notEqual(safeWriteReview(target(root), { ...RECREATE, wrongShowOverride: true }).wrote, false, 'canonical override clear passes');
+  fs.unlinkSync(target(root));
+
+  const jointText = 'A double review. ' + 'Cabaret at the Kit Kat Club returns with a new Emcee and the same dread. '.repeat(4);
+  assert.notEqual(safeWriteReview(target(root), { ...RECREATE, fullText: jointText }).wrote, false, 'text naming this show passes');
   fs.unlinkSync(target(root));
 
   tomb.writeTombstoneRun([{ showId: SHOW, url: BAD_URL, op: 'retract', reason: 'false positive' }],
@@ -116,6 +120,30 @@ test('sparse checkout without the ledger dir still reads tombstones from git', (
   const root = freshRoot();
   tomb.writeTombstoneRun([{ showId: SHOW, url: BAD_URL, reason: 'test' }], { reviewTextsDir: root, runLabel: 's' });
   const git = (...a) => execFileSync('git', a, { cwd: root, stdio: 'ignore' });
+  git('init', '-q'); git('add', '.');
+  git('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'ledger');
+  fs.rmSync(path.join(root, tomb.TOMBSTONE_DIRNAME), { recursive: true });
+  tomb._resetTombstoneCacheForTest();
+  assert.ok(tomb.loadTombstoneSet(root).has(tomb.tombstoneKey(SHOW, BAD_URL)));
+});
+
+test('a ledger written after the first read is picked up by the same process', () => {
+  const root = freshRoot();
+  assert.notEqual(safeWriteReview(target(root), { ...RECREATE }).wrote, false);
+  fs.unlinkSync(target(root));
+  fs.mkdirSync(path.join(root, tomb.TOMBSTONE_DIRNAME), { recursive: true });
+  // Written by another process (no in-process cache reset): only the dir mtime changes.
+  fs.writeFileSync(path.join(root, tomb.TOMBSTONE_DIRNAME, 'other-run.jsonl'),
+    JSON.stringify({ showId: SHOW, url: BAD_URL, at: new Date().toISOString(), reason: 'test' }) + '\n');
+  assert.equal(safeWriteReview(target(root), { ...RECREATE }).skipped, 'wrong-show-tombstoned');
+});
+
+test('sparse fallback works when review-texts is a subdirectory of the repo', () => {
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'bro7204-repo-'));
+  const root = path.join(repo, 'data', 'review-texts');
+  fs.mkdirSync(path.join(root, SHOW), { recursive: true });
+  tomb.writeTombstoneRun([{ showId: SHOW, url: BAD_URL, reason: 'test' }], { reviewTextsDir: root, runLabel: 'sub' });
+  const git = (...a) => execFileSync('git', a, { cwd: repo, stdio: 'ignore' });
   git('init', '-q'); git('add', '.');
   git('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'ledger');
   fs.rmSync(path.join(root, tomb.TOMBSTONE_DIRNAME), { recursive: true });

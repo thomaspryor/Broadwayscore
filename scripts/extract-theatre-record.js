@@ -807,8 +807,14 @@ async function main() {
       } else if (dryRun) {
         console.log(`    NEW: ${filename} (${review.fullText.length} chars, ${reviewData.textWordCount} words${target.variantPath ? `; not merged into ${path.basename(target.variantPath)}: ${target.reason}` : ''})`);
       } else {
+        const writeRes = safeWriteReview(filepath, reviewData);
+        if (writeRes && writeRes.wrote === false) {
+          // BRO-7204: refused (wrong-show tombstone, quarantine): nothing was saved.
+          console.log(`    REFUSED: ${filename} (${writeRes.skipped || 'write guard'})`);
+          skippedCount++;
+          continue;
+        }
         touchedFiles.add(filepath);
-        safeWriteReview(filepath, reviewData);
         console.log(`    SAVED: ${filename} (${reviewData.textWordCount} words${target.variantPath ? `; not merged into ${path.basename(target.variantPath)}: ${target.reason}` : ''})`);
       }
       newCount++;

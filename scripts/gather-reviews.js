@@ -4435,6 +4435,12 @@ function createReviewFile(showId, reviewData, options = {}) {
     console.log(`    ✗ Skipped ${filename}: phantom of ${writeResult.duplicateOfFile} (BRO-4412)`);
     return false;
   }
+  // BRO-7204: any other refusal (wrong-show tombstone, quarantine) created no
+  // file: never index it, emit first-seen, or report "Created".
+  if (writeResult && writeResult.wrote === false) {
+    console.log(`    ✗ Not created ${filename}: write guard refused (${writeResult.skipped || 'refused'})`);
+    return false;
+  }
 
   // Register in global URL index so subsequent calls see it
   if (review.url && _globalUrlIndex) {

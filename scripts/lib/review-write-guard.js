@@ -1811,24 +1811,32 @@ function safeWriteReview(filePath, newData, options = {}) {
   // this the WE sweep put the same Romeo + Juliet review back under Cabaret
   // seven times, and each copy filed a slug-mismatch card.
   // Applies only to a brand-new file directly in a show dir.
-  if (newData && newData.url && !fs.existsSync(filePath)) {
+  if (newData && newData.url && path.isAbsolute(filePath) && !fs.existsSync(filePath)) {
     const showDirName = path.basename(path.dirname(filePath));
     const rootDir = path.dirname(path.dirname(filePath));
     const rootName = path.basename(rootDir);
-    if (!rootName.startsWith('_') && !showDirName.startsWith('_')) {
+    if (!rootName.startsWith('_') && !showDirName.startsWith('_') && !showDirName.startsWith('.')) {
       const tomb = require('./wrong-show-url-tombstones');
       const decision = tomb.shouldRefuseTombstonedCreate({
         fileExists: false,
         showId: showDirName,
         data: newData,
         tombstones: tomb.loadTombstoneSet(rootDir),
-        allowTombstoned: options.allowTombstoned === true,
         // Second, independent signal (only computed for a tombstoned url): the
         // url itself names a different show in shows.json.
         namesOtherShow: () => {
           const own = _getShowById(showDirName);
           if (!own) return null;
           return require('./url-names-other-show').urlNamesOtherShow(newData.url, own, _getShowsList());
+        },
+        // Escape: the incoming text names this show (a recovered joint review).
+        textNamesOwnShow: () => {
+          const own = _getShowById(showDirName);
+          const text = typeof newData.fullText === 'string' ? newData.fullText : '';
+          if (!own || !own.title || text.length < 200) return false;
+          const { slugify } = require('./url-names-other-show');
+          const t = slugify(own.title);
+          return t.length >= 6 && `-${slugify(text)}-`.includes(`-${t}-`);
         },
       });
       if (decision) {
