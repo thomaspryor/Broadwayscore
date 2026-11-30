@@ -1498,22 +1498,16 @@ function getOutletTier(outletId) {
 // CRITIC-OUTLET VALIDATION
 // =====================================================
 
-let _criticRegistryCache = null;
 
 /**
  * Load and cache the critic registry from JSON file.
  * Returns null if registry doesn't exist (non-fatal).
  */
 function loadCriticRegistry() {
-  if (_criticRegistryCache) return _criticRegistryCache;
-  try {
-    const registryPath = path.join(__dirname, '..', '..', 'data', 'critic-registry.json');
-    const data = fs.readFileSync(registryPath, 'utf-8');
-    _criticRegistryCache = JSON.parse(data);
-    return _criticRegistryCache;
-  } catch (err) {
-    return null;
-  }
+  // Tracked view (BRO-8543): each critics[slug] read is recorded for the show the
+  // rebuild row cache is processing, so a regenerated registry rebuilds only the
+  // shows whose critics changed. Null when the file is missing, as before.
+  return require('./critic-registry-reads').trackedRegistry();
 }
 
 let _splitChildren = null;
@@ -1741,7 +1735,7 @@ function resolveOutletFromCritic(criticName) {
  * Clear the critic registry cache (for testing or after regeneration).
  */
 function clearCriticRegistryCache() {
-  _criticRegistryCache = null;
+  require('./critic-registry-reads').clearRegistryCache();
 }
 
 // Cache for domain-to-outlet reverse index

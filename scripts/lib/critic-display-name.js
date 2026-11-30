@@ -65,12 +65,12 @@ const {
   normalizeOutlet,
   slugify,
   loadOutletRegistry,
-  loadCriticRegistry,
   CRITIC_ALIASES,
   JUNK_BYLINES,
   CRITIC_JUNK_PREFIX_RE,
 } = require('./review-normalization');
 const { canonicalizeCritic } = require('./critic-canonicalization');
+const registryReads = require('./critic-registry-reads');
 const { GENERIC_BYLINE_TERMS, normalizeForCompare } = require('./placeholder-byline');
 const { stripBylineSuffixes, normalizeCriticName, looksLikeUrlCriticName } = require('./byline-normalization');
 const { decodeHtmlEntities } = require('./text-cleaning');
@@ -205,9 +205,8 @@ function isSelfBrandedOutlet(id, entry) {
 function criticRegistryNames() {
   if (_criticRegistryNames) return _criticRegistryNames;
   _criticRegistryNames = new Map();
-  let registry = null;
-  try { registry = loadCriticRegistry(); } catch (e) { registry = null; }
-  const critics = (registry && registry.critics) || {};
+  // Built from the raw map; callers look into it through namesLookup() so each show records its own key (BRO-8543).
+  const critics = registryReads.rawCritics();
   for (const c of Object.values(critics)) {
     if (!c || typeof c.displayName !== 'string') continue;
     const clean = stripBylineSuffixes(c.displayName).trim();
@@ -296,11 +295,17 @@ function curatedDisplayValues() {
 /** The fold index over data/critic-registry.json (optional file: absent → empty, no rewrites). */
 function registryFoldIndex() {
   if (_registryFoldIndex) return _registryFoldIndex;
-  let registry = null;
-  try { registry = loadCriticRegistry(); } catch (e) { registry = null; }
-  _registryFoldIndex = buildRegistryFoldIndex(registry);
+  // Built from the raw map; callers look into it through foldLookup() (BRO-8543).
+  _registryFoldIndex = buildRegistryFoldIndex({ critics: registryReads.rawCritics() });
   return _registryFoldIndex;
 }
+
+// Tracked lookups into the two registry-derived indexes: the rebuild row cache
+// records each show's keys and their answers, and replays the show only while
+// they still match (scripts/lib/critic-registry-reads.js, BRO-8543).
+const foldLookup = registryReads.defineLookup('display-fold', (key) => registryFoldIndex().get(key));
+const namesLookup = registryReads.defineLookup('display-names', (key) => criticRegistryNames().get(key));
+registryReads.onReset(() => { _criticRegistryNames = null; _registryFoldIndex = null; });
 
 /** Test hook: use this { critics } object instead of data/critic-registry.json (null → reload from disk). */
 function _useCriticRegistry(registry) {
@@ -318,7 +323,7 @@ function _useCriticRegistry(registry) {
 function registrySpelling(name, outletId) {
   // The curated fixes table outranks the (data-derived) registry spelling.
   if (curatedDisplayValues().has(name)) return name;
-  const rows = registryFoldIndex().get(foldPersonName(name));
+  const rows = foldLookup(foldPersonName(name));
   if (!rows || rows.length === 0) return name;
   let target = null;
   if (rows.length === 1) target = rows[0].name;
@@ -459,7 +464,7 @@ function displayFormForCanonical(slug, registryEntry) {
   if (dc && slugify(dc) === slug) return dc;
   const aliases = CRITIC_ALIASES[slug] || [];
   const spelled = aliases.find((a) => slugify(a) === slug) || slug.replace(/-/g, ' ');
-  const fromRegistry = criticRegistryNames().get(normKey(spelled));
+  const fromRegistry = namesLookup(normKey(spelled));
   if (fromRegistry) return fromRegistry;
   return titleCaseName(spelled);
 }
