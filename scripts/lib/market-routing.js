@@ -414,6 +414,10 @@ function siblingVenueDecision(sibData, { url, publishDate, visitedSet }) {
   const reviewDate = parseDate(pubStr);
   const hits = [];
   const currentPool = sibData.category ? getShowMarketPool(sibData) : null;
+  // A venue phrase inside the show's own title says nothing about the venue: every
+  // "the-crucible-review" URL names Sheffield's Crucible Theatre (BRO-8555: 8 Broadway
+  // and West End Crucible reviews read as the Sheffield run's).
+  const titleSlug = sibData.title ? `-${foldDiacritics(String(sibData.title)).toLowerCase().replace(/[‘’′']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}-` : '';
   for (const sib of candidates) {
     if (visitedSet.has(sib.id)) continue;
     // A declared prior run whose reviews this entry inherits is its own, not a sibling's.
@@ -425,6 +429,7 @@ function siblingVenueDecision(sibData, { url, publishDate, visitedSet }) {
     // A labelled sibling is also named by its label's initials ("tosca-eno-review").
     const phrase = [...venuePhrases(sib.venue), ...(sib.labelPhrases || [])]
       .filter(p => !(ALIAS_TRANSFER_HOUSES[p] && ALIAS_TRANSFER_HOUSES[p].test(String(sibData.venue || ''))))
+      .filter(p => !(titleSlug && titleSlug.includes(`-${p}-`)))
       .find(p => urlNamesPhrase(urlPath, p));
     if (!phrase) continue;
     // A sibling with no opening date has no window, so it cannot claim a review.

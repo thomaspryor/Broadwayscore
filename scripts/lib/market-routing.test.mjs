@@ -169,3 +169,24 @@ test('BRO-4674: the previews fallback applies to the current run only, so a prev
   const sib = idx.get(rjPinter.id).siblings.find(s => s.id === rjDukeOfYorks.id);
   assert.equal(collectSameTitleSignals(sib, { url: 'https://example.com/2024/05/x', publishDate: '2024-06-01' }).length, 0);
 });
+
+// BRO-8555: Sheffield's Crucible Theatre is named in every "the-crucible-..." review URL,
+// so the sibling-venue-in-url rule rerouted undated Broadway and National Theatre reviews of
+// The Crucible to the Sheffield run. A venue phrase inside the show's own title is not evidence.
+test('sibling-venue-in-url: a venue word that is part of the title ("Crucible") does not reroute', () => {
+  const crucibleShows = [
+    { id: 'the-crucible-2016', title: 'The Crucible', category: 'broadway', venue: 'Walter Kerr Theatre', openingDate: '2016-03-31', closingDate: '2016-07-17' },
+    { id: 'the-crucible-west-end-2022', title: 'The Crucible', category: 'west-end', venue: 'Olivier Theatre', openingDate: '2022-09-28', closingDate: '2022-11-05' },
+    { id: 'the-crucible-crucible-regional-2024', title: 'The Crucible', category: 'regional', venue: 'Crucible Theatre, Sheffield', openingDate: '2024-03-08', closingDate: null },
+  ];
+  const siblingIndex = buildSiblingIndex(crucibleShows);
+  const cases = [
+    ['the-crucible-2016', 'broadway', 'washpost', 'https://www.washingtonpost.com/entertainment/theater_dance/the-crucible-as-youve-never-seen-it/2016/03/31/76977328-f4f2-11e5-9804-537defcc3cf6_story.html'],
+    ['the-crucible-2016', 'broadway', 'ap', 'https://abcnews.go.com/Entertainment/wireStory/review-ben-whishaw-bewitchingly-good-crucible-38070171'],
+    ['the-crucible-west-end-2022', 'west-end', 'telegraph', 'https://www.telegraph.co.uk/theatre/what-to-see/crucible-national-theatre-review-gripping-revival-arthur-millers/'],
+  ];
+  for (const [showId, category, outletId, url] of cases) {
+    const d = classifyMarketRouting({ showId, url, outletId, publishDate: null, category, siblingIndex });
+    assert.ok(!(d.action === 'reroute' && d.targetShowId === 'the-crucible-crucible-regional-2024'), `${showId} ${url} rerouted to Sheffield: ${JSON.stringify(d)}`);
+  }
+});
