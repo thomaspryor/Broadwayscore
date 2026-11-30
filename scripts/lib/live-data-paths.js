@@ -2,13 +2,43 @@
 // live-data-paths.js (BRO-7101) — pure path rules shared by the runtime tracer
 // (live-data-read-hook.mjs / -loader.mjs) and scripts/live-data-lane.js.
 const path = require('node:path');
+const fs = require('node:fs');
+// Capture these before the read hook wraps fs, to avoid tracing the tracer.
+const readdir = fs.readdirSync.bind(fs);
+const realpath = fs.realpathSync.bind(fs);
+const linksByRoot = new Map();
+
+function dataLinks(root) {
+  if (linksByRoot.has(root)) return linksByRoot.get(root);
+  const links = [];
+  const data = path.join(root, 'data');
+  const add = (p, rel) => {
+    try { const target = realpath(p); if (target !== p) links.push({ target, rel }); } catch { /* dangling link */ }
+  };
+  add(data, 'data');
+  for (const dir of ['', 'audit']) {
+    try {
+      for (const entry of readdir(path.join(data, dir), { withFileTypes: true })) {
+        if (entry.isSymbolicLink()) add(path.join(data, dir, entry.name), path.posix.join('data', dir, entry.name));
+      }
+    } catch { /* missing data or audit dir */ }
+  }
+  links.sort((a, b) => b.target.length - a.target.length);
+  linksByRoot.set(root, links);
+  return links;
+}
 
 /** `<root>/data/...` absolute path -> 'data/...' (posix), else null. */
 function liveDataRelPath(abs, root) {
   const rel = path.relative(path.join(root, 'data'), abs);
   if (rel === '') return 'data';
-  if (rel.startsWith('..') || path.isAbsolute(rel)) return null;
-  return `data/${rel.split(path.sep).join('/')}`;
+  if (rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel)) return `data/${rel.split(path.sep).join('/')}`;
+  for (const link of dataLinks(root)) {
+    const tail = path.relative(link.target, abs);
+    if (tail === '') return link.rel;
+    if (tail !== '..' && !tail.startsWith(`..${path.sep}`) && !path.isAbsolute(tail)) return `${link.rel}/${tail.split(path.sep).join('/')}`;
+  }
+  return null;
 }
 
 /**
