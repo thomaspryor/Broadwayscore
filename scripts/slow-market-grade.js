@@ -244,7 +244,7 @@ function main(argv = process.argv.slice(2)) {
     return 2;
   }
   if (!ids.length && !lastYear && !openedFrom) {
-    console.error('usage: node scripts/slow-market-grade.js --show=<id[,id...]> | --last-year | --opened-from=YYYY-MM-DD --opened-to=YYYY-MM-DD [--check | --check-gaps] [--max-stale-pct=N] [--max-overdue-pct=N] [--json]');
+    console.error('usage: node scripts/slow-market-grade.js --show=<id[,id...]> | --last-year | --opened-from=YYYY-MM-DD --opened-to=YYYY-MM-DD [--check | --check-gaps | --check-fails] [--max-stale-pct=N] [--max-overdue-pct=N] [--json]');
     return 2;
   }
   const maxStaleArg = argv.find((a) => a.startsWith('--max-stale-pct='));
