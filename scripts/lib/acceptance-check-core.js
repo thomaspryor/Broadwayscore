@@ -40,6 +40,7 @@ const { runGitOrThrow } = require('./git-proc-guard.js');
 // SAFE_CHECK_FORMS matches on (CLAUDE.md §15 — one copy, reused here rather
 // than a second regex over the command string).
 const { isSafeCheckCommand, extractCheckPaths } = require('./check-paths.js');
+const { wrapIfSandboxed, sandboxDenied } = require('./readonly-check-sandbox.js');
 const { defaultDetail, tapDetail, checksEnv, cardCheckArgv, prepareCheckWorkdir, readTsxRunTests, CHECK_TIMEOUT_MS } = require('./autonomous-checks.js');
 const { envCauseOf, needsTsxRunner } = require('./check-env-cause.js');
 const { refreshDataClone } = require('./data-clone-refresh.js');
@@ -379,7 +380,11 @@ function runVerify(cwd, cmd, { attempts = 2, timeoutMs = CHECK_TIMEOUT_MS, prepa
   // state (BRO-5814, BRO-6595: ERR_MODULE_NOT_FOUND on src/lib/seo). Run it
   // the way CI does. The card's own command string is unchanged.
   const tsxTests = readTsxRunTests(cwd);
-  const runArgv = needsTsxRunner(argv, tsxTests) ? ['npx', 'tsx', ...argv.slice(1)] : argv;
+  const tsxArgv = needsTsxRunner(argv, tsxTests) ? ['npx', 'tsx', ...argv.slice(1)] : argv;
+  // BRO-8548: a generic read-only checker runs under the sandbox (no write, no network, read-only git); fail closed if it cannot.
+  const wrapped = wrapIfSandboxed(cmd, tsxArgv);
+  if (!wrapped.argv) return { status: 'unverifiable', detail: wrapped.error };
+  const runArgv = wrapped.argv;
   const env = checksEnv();
   const maxAttempts = Math.max(1, attempts);
   let last = null;
@@ -398,6 +403,10 @@ function runVerify(cwd, cmd, { attempts = 2, timeoutMs = CHECK_TIMEOUT_MS, prepa
       // missing/stale — e.g. check-health-row-absent.js with a stale
       // snapshot). Reporting it as FAIL would claim finished work broke when
       // the evidence merely wasn't available (Codex finding, 2026-08-02).
+      // BRO-8548: the sandbox refused a write/spawn/network call. That is "this check needs more than read access", not a verdict.
+      if (wrapped.sandboxed && sandboxDenied(`${err.stderr || ''}${err.stdout || ''}`, err.status)) {
+        return { status: 'unverifiable', detail: `the check is not read-only (sandbox denied it): ${String(err.stderr || err.stdout || '').split('\n').find(l => sandboxDenied(l)) || 'a refused call was swallowed by the check (exit 97)'}`.slice(0, 300) };
+      }
       if (err.status === 3) {
         return { status: 'unverifiable', detail: `check exited 3 (cannot verify — evidence unavailable): ${String(err.stderr || err.stdout || '').slice(0, 200)}` };
       }

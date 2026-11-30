@@ -352,3 +352,26 @@ test('BRO-8328: the launcher-owned git-check hook is recorded but is never a rol
   const top = R.rollup(7, false, { ledger, log: () => {} });
   assert.deepEqual(top.map((t) => t[0]), ['hook:[VE:RCOV]']);
 });
+
+// BRO-8548: a retro closed with --no-action (or --fixes) must not print RETRO REQUIRED again.
+test('report() prints RETRO REQUIRED only while the retro is open; a recorded --no-action prints the closed line', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'retro-closed-'));
+  const transcript = path.join(dir, 's1.jsonl');
+  fs.writeFileSync(transcript, [
+    tool('Edit', { file_path: 'a' }, '2026-01-01T00:00:00Z'),
+    ev({ type: 'user', timestamp: '2026-01-01T00:42:00Z', message: { content: 'This session\'s worker process was restarted.' } }),
+  ].join('\n') + '\n');
+  const run = (...args) => spawnSync(process.execPath, [path.join(path.dirname(new URL(import.meta.url).pathname), 'session-retro.js'), `--transcript=${transcript}`, ...args], { encoding: 'utf8', env: { ...process.env, SESSION_RETRO_LEDGER: path.join(dir, 'ledger.jsonl'), CLAUDE_CODE_SESSION_ID: '' } });
+  const open = run('--check');
+  assert.equal(open.status, 10);
+  assert.match(open.stdout, /RETRO REQUIRED/);
+  const rec = run('--record', '--no-action=restart was an infra blip, nothing to fix here');
+  assert.equal(rec.status, 0);
+  assert.doesNotMatch(rec.stdout, /RETRO REQUIRED/, 'the run that closed the retro must not ask for it again');
+  assert.match(rec.stdout, /Retro closed/);
+  const again = run('--check');
+  assert.equal(again.status, 0);
+  assert.doesNotMatch(again.stdout, /RETRO REQUIRED/);
+  fs.rmSync(dir, { recursive: true, force: true });
+});

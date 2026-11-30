@@ -29,7 +29,7 @@ jobs:
       - name: Audit — no push-to-main workflow cancels main commits
         run: node scripts/audit-workflow-concurrency.js
       - name: Audit cast-changes.json
-        run: node scripts/audit-cast-changes.js --gate
+        run: node scripts/sync-cast-changes.js --gate
       - name: Audit — quoted run value (double)
         run: "node scripts/audit-workflow-concurrency.js"
       - name: Audit — quoted run value (single)
@@ -134,7 +134,7 @@ test('a resolved step command that fails safe-form validation is NOT armed — o
   const v = verifyForSignature({ job: 'Lint Workflows', step: 'Audit cast-changes.json' }, FIXTURE_YML);
   assert.equal(v.line, 'VERIFY: owner-judgment');
   assert.match(v.note, /not on the safe-form allowlist/i);
-  assert.match(v.note, /audit-cast-changes\.js --gate/);
+  assert.match(v.note, /sync-cast-changes\.js --gate/);
 });
 
 test('an unknown job with no registered proxy and no resolvable step is owner-judgment with a note', () => {

@@ -67,7 +67,8 @@ function isCheckPathCommand(cmd) {
 // already validated the shape of, so there is no second parser to drift.
 function extractCheckFilePaths(cmd) {
   if (!isCheckPathCommand(cmd)) return [];
-  return extractCheckPaths(cmd);
+  // The premises auditor only audits the shapes it names (BRO-3078), never the generic read-only form (BRO-8548).
+  return extractCheckPaths(cmd, { noGeneric: true });
 }
 
 // These acceptance-command forms assert a file, so directories are absent.

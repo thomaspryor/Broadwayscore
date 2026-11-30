@@ -459,7 +459,42 @@ const SAFE_CHECK_FORMS = [
   // modes write the audit ledger and dispatch).
   { re: /^node scripts\/check-never-audited-backlog\.js --max=(?:0|[1-9]\d?|1\d\d|200)$/ },
   { re: /^node scripts\/audit-imageless-scored-shows\.js --check-regional$/ },
+  // BRO-8548: the generic READ-ONLY CHECKER form. Every form above admits a script by hand-vetting its name, because
+  // "is this script read-only" cannot be proven by scanning source (slow-market-grade.js reaches an append and git
+  // spawns through its require graph that its check path never runs). The property is decidable at RUN time, so this
+  // form admits by SHAPE and the runner enforces it: sandbox:true makes acceptance-check-core.runVerify and
+  // autonomous-checks.runSafeChecks run it under readonly-check-sandbox.js (Node permission model: no fs write outside
+  // a scratch dir; guard preload: no network, no process but read-only git). A check that needs a write fails closed.
+  // Shape: a checker-named script (CHECKER_NAME_RE) and plain --flag / --flag=value tokens only. No bare positionals
+  // (kills `linear-brain.js update BRO-1`), no quotes, no shell metacharacters, no `..`, no mutating flag word
+  // (MUTATING_FLAG_WORDS). Not offered to the unsandboxed runners (ack-landed, fanout-verified): they pass {sandboxed:false}.
+  {
+    re: /^node (scripts\/(?:tests\/)?[A-Za-z0-9_.-]+\.(?:m|c)?js)((?: --[a-z][a-z0-9-]*(?:=[A-Za-z0-9_.,:@+\/-]+)?)*)$/,
+    pathsGroup: 1,
+    pathPrefix: ['scripts/'],
+    sandbox: true,
+    argsGroup: 2,
+    generic: true,
+  },
+  // BRO-8548: the exact grade the BRO-8524 worker needed (exit 1 on a FAIL row). Value-less, so nothing to loosen; it
+  // keeps slow-market-grade out of the generic form (which refuses that script, see NARROW_FORM_SCRIPTS) yet still runs
+  // sandboxed, because its require graph cannot be proven read-only by scanning.
+  { re: /^node (scripts\/slow-market-grade\.js) --last-year --check-fails$/, pathsGroup: 1, pathPrefix: ['scripts/'], sandbox: true, argsGroup: 2 },
 ];
+
+// BRO-8548: a script that already has a NARROW form above takes valued flags only through it. Those forms carry meaning the
+// generic shape cannot know (--max-overdue-pct=5 not =100, --show=<ids> never `all`, --check-regional bare): a looser
+// admission would let a card file a threshold that always passes. Derived from the forms' own sources, never hand-listed.
+// Checker-named scripts that write tracked state on every run; the runtime sandbox would deny that write, leaving a check that cannot pass.
+const GENERIC_DENY_SCRIPTS = new Set(['scripts/audit-card-verifiability.js']);
+const NARROW_FORM_SCRIPTS = new Set(SAFE_CHECK_FORMS.filter(f => !f.sandbox)
+  .flatMap(f => [...(f.re.source.matchAll(/scripts\\\/((?:tests\\\/)?[A-Za-z0-9_-]+)\\\.js/g))].map(m => `scripts/${m[1]}.js`)));
+
+// BRO-8548: a script is a candidate for the generic sandboxed form only when its NAME says it is a checker or a test.
+const CHECKER_NAME_RE = /^(?:check|audit|lint|verify|validate|test)-|-(?:grade|check)\.(?:m|c)?js$/;
+// A flag word that names a write, a send or a dispatch is refused by name too (defense in depth: the sandbox is the guarantee).
+const MUTATING_FLAG_WORDS = new Set(['fix', 'update', 'write', 'record', 'apply', 'dispatch', 'send', 'post', 'push', 'force', 'publish',
+  'deploy', 'commit', 'delete', 'remove', 'upload', 'rebuild', 'backfill', 'migrate', 'save', 'reset', 'out', 'output', 'execute', 'file', 'card', 'notify', 'create', 'wipe', 'yes', 'email', 'slack', 'issue', 'help', 'version', 'ledger']);
 
 // Belt-and-braces mutation gate (plan-review pre-mortem root cause): the
 // strict forms above already exclude arbitrary `node scripts/x.js`, but any
@@ -510,10 +545,12 @@ function suggestTsxRewrite(cmd) {
   return explainUnsafeCheckCommand(rewrite).ok ? rewrite : null;
 }
 
-function explainUnsafeCheckCommand(cmd) {
+function explainUnsafeCheckCommand(cmd, opts = {}) {
   const s = String(cmd || '').trim();
   let firstFailure = null;
   for (const form of SAFE_CHECK_FORMS) {
+    // BRO-8548: the sandboxed generic form is only for runners that actually sandbox (opts.sandboxed === false opts out).
+    if (form.sandbox && opts.sandboxed === false) continue;
     const m = form.re.exec(s);
     if (!m) continue;
     if (!form.pathsGroup) return { ok: true, kind: null, reason: null, path: null };
@@ -538,6 +575,33 @@ function explainUnsafeCheckCommand(cmd) {
       if (!/\.test\.(?:(?:m|c)?js|ts)$/i.test(a) && MUTATING_SCRIPT_RE.test(a)) {
         failure = { kind: 'mutating-script', path: a, reason: `path argument names a data-mutating script, which a verify command may never run: ${a}` };
         break;
+      }
+      if (form.sandbox) {
+        if (form.generic && GENERIC_DENY_SCRIPTS.has(a)) {
+          failure = { kind: 'mutating-script', path: a, reason: `${a} rewrites a tracked report on every run: the sandbox would block that write, so the check could never pass` };
+          break;
+        }
+        if (form.generic && NARROW_FORM_SCRIPTS.has(a)) {
+          failure = { kind: 'shape', path: a, reason: `${a} has a dedicated safe form that constrains its thresholds and ids so a check cannot pass vacuously; use one of its forms exactly` };
+          break;
+        }
+        if (/\.test\.(?:m|c)?[jt]s$/i.test(a)) {
+          failure = { kind: 'basename', path: a, reason: `a test file runs as \`node --test ${a}\`, not as a bare script` };
+          break;
+        }
+        if (!CHECKER_NAME_RE.test(path.basename(a))) {
+          failure = { kind: 'shape', path: a, reason: `'${path.basename(a)}' is not named like a checker or test (check-/audit-/lint-/verify-/validate-/test-*, *-grade, *-check, *.test.js); name it so, or add its exact form` };
+          break;
+        }
+        if (/(?:^|[=,\/])\.\.(?:[\/,]|\s|$)|=\//.test(String(m[form.argsGroup] || ''))) {
+          failure = { kind: 'traversal', path: a, reason: 'a flag value may not contain `..` or an absolute path' };
+          break;
+        }
+        const bad = String(m[form.argsGroup] || '').split(/\s+/).filter(Boolean).map(t => t.slice(2).split('=')[0]).find(f => f.split('-').some(w => MUTATING_FLAG_WORDS.has(w)));
+        if (bad) {
+          failure = { kind: 'mutating-flag', path: a, reason: `flag --${bad} names a write, send or dispatch, which a verify command may never run` };
+          break;
+        }
       }
       if (!form.pathPrefix.some(p => a.startsWith(p))) {
         failure = {
@@ -566,7 +630,7 @@ function explainUnsafeCheckCommand(cmd) {
         break;
       }
     }
-    if (!failure) return { ok: true, kind: null, reason: null, path: null };
+    if (!failure) return { ok: true, kind: null, reason: null, path: null, ...(form.sandbox ? { sandbox: true } : {}) };
     if (!firstFailure) firstFailure = failure;
   }
   if (firstFailure) return { ok: false, ...firstFailure };
@@ -580,11 +644,11 @@ function explainUnsafeCheckCommand(cmd) {
   };
 }
 
-function isSafeCheckCommand(cmd) {
-  return explainUnsafeCheckCommand(cmd).ok;
+function isSafeCheckCommand(cmd, opts = {}) {
+  return explainUnsafeCheckCommand(cmd, opts).ok;
 }
 
-const SAFE_CHECK_DESCRIPTION = '`node scripts/lib/ux-walkthrough-resolution.js --key=HEX` (read-only UX acceptance: exactly 32 lowercase hex characters identifying this filing; requires a noise-resolution comment or visual approval landing record), `node scripts/lib/verify-data-backfill.js --show=ID[,ID] [--images] [--reviews=N] [--type=TYPE]` (read-only show/image/scored-review/type backfill acceptance, flags in that order; explicit ids only, never all), `node scripts/slow-market-grade.js --opened-from=YYYY-MM-DD --opened-to=YYYY-MM-DD --check-gaps` (read-only review-coverage grade over a fixed opening-date window; exit 1 on any FAIL, never-audited show, or BLIND show whose audit found no Verdict/BWW article; only for cards about every show in that window, NEVER for a card about one show (BRO-8240: another show that opened the same day kept a single-show card failing), use --show=ID for that), `node scripts/slow-market-grade.js --opened-from=YYYY-MM-DD --opened-to=YYYY-MM-DD --check-fails` (the same window, exit 1 only when a cited review is missing from a show; use this for a finished weekly audit card, since a BLIND off-Broadway show with no published roundup keeps --check-gaps failing for up to 30 days (BRO-8555)), `node scripts/slow-market-grade.js --show=ID[,ID] --check-gaps` (the same grade over explicit full show ids, e.g. a-few-good-men-2026; an unknown id exits 2, never all), `node scripts/slow-market-grade.js --last-year --max-overdue-pct=5` (read-only scheduler cadence check over last-year shows; exit 1 when overdue reaches 5%), `node scripts/audit-we-historical-season.js --season=YYYY-YYYY` (read-only West End historical season gate; exit 1 on SEASON FAIL), `node --test <*.test.mjs/*.test.js files under tests/, scripts/, or src/>`, `npx tsx --test <*.test.mjs/*.test.js/*.test.ts files under tests/, scripts/, or src/>` (use this instead of `node --test` when the file imports a TS module — via the `@/` alias, or a plain relative TS import whose own internal imports are extensionless; use a `.test.ts` file extension when the test itself is TypeScript), `npx tsc --noEmit`, `npx tsc --noEmit -p scripts/llm-scoring/tsconfig.json`, `npm run lint`, `test -f <docs|memory|tests|src|scripts path>`, `node scripts/check-health-row-absent.js --row-b64 <base64url row name> [--live]` (health-digest rows only; --live verifies same-day instead of against yesterday\'s snapshot), `node scripts/check-alert-condition-absent.js --key-b64 <base64url conditionKey>` (owner-alert-router conditions; exit 0 once the alert ledger shows the condition resolved or quiet), `node scripts/check-review-item-resolved.js --claim=KEY|--closure=SLUG|--held-empty|--issue-closed=N` (commercial review cards; exit 0 once the pending row is gone or the show has a reviewed designation), `bash ~/.claude/hooks/tests/run-all.sh` (bare only; the claude-config hook fixture suite, interactive Mac sessions only: the shell-free automated runners do not expand ~ and will not run it), `node scripts/recurrence-detector.js --check` or `node scripts/recurrence-detector.js --check-class <lowercase-slug> --quiet` (BRO-7103 recurrence detector and root-cause card acceptance; read-only), `node scripts/check-coverage-probe-clean.js` (Coverage Verdict S5 acceptance), `node scripts/check-never-audited-backlog.js --max=N` (N 0-200; read-only, reads data/audit/show-review-gap.json), `node scripts/audit-imageless-scored-shows.js --check-regional` (bare flag only; read-only regional image coverage), `node scripts/check-canary-marker.js --date=YYYY-MM-DD` (Digest-autofix S6 canary acceptance), `node scripts/validate-data.js [--strict]`, `node scripts/run-unit-tests.js` (bare only — local equivalent of the CI "Unit Tests" job), `node scripts/scoring-delta.js` (bare only), `node scripts/test-temporal-override-regression.js`, `node scripts/audit-stale-flag-after-url-correction.js [--gate] [--max=N] [--json]`, `node scripts/audit-help-flag-safety.js`, `node scripts/audit-workflow-hygiene.js`, `node scripts/audit-aggregator-archive-integrity.js [--strict]`, `node scripts/audit-sibling-title-misroute.js` (bare only), `node scripts/audit-orphan-tests.js`, `node scripts/audit-cv-flag-contradiction.js [--window=N] [--strict]` (never --update-baseline), `node scripts/fix-shared-ibdb-urls.js --dry-run` (--dry-run required), `node scripts/lib/check-sb-credits.js`, `node scripts/audit-review-contamination.js [--strict]`, `node scripts/lint-resend-calls.js`, `node scripts/audit-worktree-unpushed.js` (with at most ONE optional flag from --strict/--gate/--json/--dry-run/--window=N/--max=N — no OTHER audit-*.js/lint-*.js script is accepted this way; most of this repo\'s audit scripts write shared repo state on every run), `node scripts/lint-committed-pii.js`, `bash scripts/lib/<name>.test.sh` (only the individually-vetted names sync-audit-checkout.test.sh and push-with-retry.stranded-commit-cascade.test.sh — not every *.test.sh in the repo), `node scripts/check-workflow-run-status.js --workflow=NAME --expect=CONCLUSION [--branch=NAME] [--limit=1-50 [--min-match=K] [--max-match=K]]` (flags in that order; with --limit only the N most recent COMPLETED runs count and fewer than N fails; asserts the most recent COMPLETED matching gh run\'s conclusion, or with --limit how many of the last N concluded it — NOT a bare `gh run list`, which is not a real pass/fail check; quote any value containing spaces, no backslashes), `node scripts/extract-show-score-reviews.js --check` (read-only — --check required, bare form still mutates), or `node scripts/ci-green-rate.js [--days 7-365] [--min 50-100] [--json]` (machine PASS/FAIL verdict on main\'s Test Suite green rate — read-only, one gh api GET; narrower ranges than the CLI itself accepts, so a card cannot pick a vacuous window or threshold)';
+const SAFE_CHECK_DESCRIPTION = '`node scripts/<checker-or-test>.js [--flag[=value]]...` (BRO-8548: any script NAMED like a checker or test, check-/audit-/lint-/verify-/validate-/test-*, *-grade, *-check, with only --flag tokens and no write/send/dispatch flag word, e.g. `node scripts/slow-market-grade.js --last-year --check-fails`; it runs sandboxed read-only, so a check that writes, spawns or uses the network fails instead of mutating), `node scripts/lib/ux-walkthrough-resolution.js --key=HEX` (read-only UX acceptance: exactly 32 lowercase hex characters identifying this filing; requires a noise-resolution comment or visual approval landing record), `node scripts/lib/verify-data-backfill.js --show=ID[,ID] [--images] [--reviews=N] [--type=TYPE]` (read-only show/image/scored-review/type backfill acceptance, flags in that order; explicit ids only, never all), `node scripts/slow-market-grade.js --opened-from=YYYY-MM-DD --opened-to=YYYY-MM-DD --check-gaps` (read-only review-coverage grade over a fixed opening-date window; exit 1 on any FAIL, never-audited show, or BLIND show whose audit found no Verdict/BWW article; only for cards about every show in that window, NEVER for a card about one show (BRO-8240: another show that opened the same day kept a single-show card failing), use --show=ID for that), `node scripts/slow-market-grade.js --opened-from=YYYY-MM-DD --opened-to=YYYY-MM-DD --check-fails` (the same window, exit 1 only when a cited review is missing from a show; use this for a finished weekly audit card, since a BLIND off-Broadway show with no published roundup keeps --check-gaps failing for up to 30 days (BRO-8555)), `node scripts/slow-market-grade.js --show=ID[,ID] --check-gaps` (the same grade over explicit full show ids, e.g. a-few-good-men-2026; an unknown id exits 2, never all), `node scripts/slow-market-grade.js --last-year --max-overdue-pct=5` (read-only scheduler cadence check over last-year shows; exit 1 when overdue reaches 5%), `node scripts/audit-we-historical-season.js --season=YYYY-YYYY` (read-only West End historical season gate; exit 1 on SEASON FAIL), `node --test <*.test.mjs/*.test.js files under tests/, scripts/, or src/>`, `npx tsx --test <*.test.mjs/*.test.js/*.test.ts files under tests/, scripts/, or src/>` (use this instead of `node --test` when the file imports a TS module — via the `@/` alias, or a plain relative TS import whose own internal imports are extensionless; use a `.test.ts` file extension when the test itself is TypeScript), `npx tsc --noEmit`, `npx tsc --noEmit -p scripts/llm-scoring/tsconfig.json`, `npm run lint`, `test -f <docs|memory|tests|src|scripts path>`, `node scripts/check-health-row-absent.js --row-b64 <base64url row name> [--live]` (health-digest rows only; --live verifies same-day instead of against yesterday\'s snapshot), `node scripts/check-alert-condition-absent.js --key-b64 <base64url conditionKey>` (owner-alert-router conditions; exit 0 once the alert ledger shows the condition resolved or quiet), `node scripts/check-review-item-resolved.js --claim=KEY|--closure=SLUG|--held-empty|--issue-closed=N` (commercial review cards; exit 0 once the pending row is gone or the show has a reviewed designation), `bash ~/.claude/hooks/tests/run-all.sh` (bare only; the claude-config hook fixture suite, interactive Mac sessions only: the shell-free automated runners do not expand ~ and will not run it), `node scripts/recurrence-detector.js --check` or `node scripts/recurrence-detector.js --check-class <lowercase-slug> --quiet` (BRO-7103 recurrence detector and root-cause card acceptance; read-only), `node scripts/check-coverage-probe-clean.js` (Coverage Verdict S5 acceptance), `node scripts/check-never-audited-backlog.js --max=N` (N 0-200; read-only, reads data/audit/show-review-gap.json), `node scripts/audit-imageless-scored-shows.js --check-regional` (bare flag only; read-only regional image coverage), `node scripts/check-canary-marker.js --date=YYYY-MM-DD` (Digest-autofix S6 canary acceptance), `node scripts/validate-data.js [--strict]`, `node scripts/run-unit-tests.js` (bare only — local equivalent of the CI "Unit Tests" job), `node scripts/scoring-delta.js` (bare only), `node scripts/test-temporal-override-regression.js`, `node scripts/audit-stale-flag-after-url-correction.js [--gate] [--max=N] [--json]`, `node scripts/audit-help-flag-safety.js`, `node scripts/audit-workflow-hygiene.js`, `node scripts/audit-aggregator-archive-integrity.js [--strict]`, `node scripts/audit-sibling-title-misroute.js` (bare only), `node scripts/audit-orphan-tests.js`, `node scripts/audit-cv-flag-contradiction.js [--window=N] [--strict]` (never --update-baseline), `node scripts/fix-shared-ibdb-urls.js --dry-run` (--dry-run required), `node scripts/lib/check-sb-credits.js`, `node scripts/audit-review-contamination.js [--strict]`, `node scripts/lint-resend-calls.js`, `node scripts/audit-worktree-unpushed.js` (with at most ONE optional flag from --strict/--gate/--json/--dry-run/--window=N/--max=N — no OTHER audit-*.js/lint-*.js script is accepted this way; most of this repo\'s audit scripts write shared repo state on every run), `node scripts/lint-committed-pii.js`, `bash scripts/lib/<name>.test.sh` (only the individually-vetted names sync-audit-checkout.test.sh and push-with-retry.stranded-commit-cascade.test.sh — not every *.test.sh in the repo), `node scripts/check-workflow-run-status.js --workflow=NAME --expect=CONCLUSION [--branch=NAME] [--limit=1-50 [--min-match=K] [--max-match=K]]` (flags in that order; with --limit only the N most recent COMPLETED runs count and fewer than N fails; asserts the most recent COMPLETED matching gh run\'s conclusion, or with --limit how many of the last N concluded it — NOT a bare `gh run list`, which is not a real pass/fail check; quote any value containing spaces, no backslashes), `node scripts/extract-show-score-reviews.js --check` (read-only — --check required, bare form still mutates), or `node scripts/ci-green-rate.js [--days 7-365] [--min 50-100] [--json]` (machine PASS/FAIL verdict on main\'s Test Suite green rate — read-only, one gh api GET; narrower ranges than the CLI itself accepts, so a card cannot pick a vacuous window or threshold)';
 
 // isSafeCheckCommand only validates SHAPE (prompt-injection gate) — it never
 // checks the path is real, so an LLM that invents a plausible-but-wrong test
@@ -594,11 +658,15 @@ const SAFE_CHECK_DESCRIPTION = '`node scripts/lib/ux-walkthrough-resolution.js -
 // (card #171, 2026-07-14: $1.38 spent on a card that could never pass).
 // Extracts the same path tokens isSafeCheckCommand matches on, for a
 // downstream existence check.
-function extractCheckPaths(cmd) {
+function extractCheckPaths(cmd, opts = {}) {
   const s = String(cmd || '').trim();
   for (const form of SAFE_CHECK_FORMS) {
+    if (opts.noGeneric && form.generic) continue;
     const m = form.re.exec(s);
-    if (!m || !form.pathsGroup) continue;
+    if (!m) continue;
+    // First matching form wins: a narrow form with no path group (validate-data.js) is a DATA check, so its failure is a
+    // FAIL. Falling through to the generic form would read its script as a phantom path and report "unverifiable" (BRO-3476).
+    if (!form.pathsGroup) return [];
     return m[form.pathsGroup].trim().split(/\s+/);
   }
   return [];

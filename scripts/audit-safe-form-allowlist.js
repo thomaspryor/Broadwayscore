@@ -314,7 +314,7 @@ function main() {
   // them from the audit, so surface them explicitly.
   const onDisk = new Set(auditLintScripts());
   const allowed = genericFormBasenames();
-  const agreement = gateAgreementFailures(explainUnsafeCheckCommand, allowed);
+  const agreement = gateAgreementFailures((c) => explainUnsafeCheckCommand(c, { sandboxed: false }), allowed);
 
   const violations = [];   // hard fail
   const advisory = [];     // baselined transitive-only findings

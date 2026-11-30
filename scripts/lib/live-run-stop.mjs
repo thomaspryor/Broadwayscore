@@ -69,12 +69,18 @@ const REAL_COST_REASON_RE = /\b(?:e-?mail|broadcast|subscribers?|readers?|resend
 const SCHEDULE_ONLY_REASON_RE = /\b(?:cron|schedul\w*|tomorrow|tonight|overnight|next run|nightly|daily run|only runs|runs (?:at|every|on))\b/i;
 const NO_LIVE_RUN_RE = /^[ \t>*_-]*NO-LIVE-RUN(?:\*\*|__)?[ \t]*:(?:\*\*|__)?[ \t]*(\S.{14,})$/im;
 const RESULT_READ_TOOL_RE = /^mcp__github__(?:actions_get|get_job_logs|actions_list)$/;
-const RESULT_READ_CMD_RE = /\b(?:wait-for-run\.sh|gh\s+run\s+view)\b|\bcloud-dispatch\.js\b[^\n;&|]*\s--wait\b/;
+// BRO-8548: the REST forms of the same two steps. `gh api` is the only gh surface a cloud session has (porcelain is refused),
+// so a worker that dispatches with `gh api -X POST repos/o/r/actions/workflows/<wf>/dispatches` and reads
+// `gh api repos/o/r/actions/runs/<id>[/jobs|/logs]` did exactly what the gate asks and was told it had not.
+// (dispatch regex is built below CMD_START: it must be anchored at a command start, with a POST)
+
+const RESULT_READ_CMD_RE = /\b(?:wait-for-run\.sh|gh\s+run\s+view)\b|\bcloud-dispatch\.js\b[^\n;&|]*\s--wait\b|\bgh\s+api\b(?![^\n;&|]*(?:-X\s*(?:POST|PUT|PATCH|DELETE)|--method\s+(?:POST|PUT|PATCH|DELETE)))[^\n;&|]*\/actions\/(?:runs|jobs)\/(?:\d+|\$\{?\w+)(?![\w/]*\/(?:rerun|cancel|force-cancel))/;
 // Review P1: a dispatch only runs the new code once the land has merged, so a wait-for-land read must come first.
 const LAND_DONE_CMD_RE = /\bwait-for-land\.js\b/;
 // A command, not text that mentions one (echo/grep of the script name): it must start the command or follow a separator.
 // A wrapper before the interpreter (timeout 300, FOO=1, nohup, nice -n 10, env, time) still runs it.
 const CMD_START = `(?:^|[;&|(\\n])\\s*(?:${CMD_WRAPPER_PREFIX}\\s+)*`;
+const GH_API_DISPATCH_RE = new RegExp(`${CMD_START}gh\\s+api\\b(?=[^\\n;&|]*(?:-X\\s*POST|--method\\s+POST|\\s-[fF]\\s))[^\\n;&|]*\\/actions\\/workflows\\/[\\w.-]+\\/dispatches\\b`);
 const FAILED_OUTPUT_RE = /^\s*(?:\w*Error|Error \[\w+\]):|Traceback \(most recent call last\)|\bUnhandled(?:PromiseRejection)?\b|\b(?:404|422) Not Found|\bNot Found\b/m;
 const NOT_A_RUN_RE = /(?:^|\s)(?:--help|-h|--version)(?:\s|$)/;
 
@@ -149,7 +155,7 @@ export function liveRunFor(events, edit, lastLand) {
     if (e.name === 'mcp__github__actions_run_trigger' && wfRe.test(' ' + String(e.input?.workflow_id || ''))) { dispatchAt = i; continue; }
     if (e.name === 'Bash') {
       const c = runShellCode(e.input?.command) || '';
-      if (new RegExp(`${CMD_START}(?:gh\\s+workflow\\s+run|node\\s+\\S*cloud-dispatch\\.js)\\b`).test(c) && wfRe.test(c)) { dispatchAt = i; if (RESULT_READ_CMD_RE.test(c)) return 'dispatch'; continue; }
+      if ((GH_API_DISPATCH_RE.test(c) || new RegExp(`${CMD_START}(?:gh\\s+workflow\\s+run|node\\s+\\S*cloud-dispatch\\.js)\\b`).test(c)) && wfRe.test(c)) { dispatchAt = i; if (RESULT_READ_CMD_RE.test(c)) return 'dispatch'; continue; }
       if (dispatchAt >= 0 && RESULT_READ_CMD_RE.test(c)) return 'dispatch';
     }
     if (dispatchAt >= 0 && RESULT_READ_TOOL_RE.test(e.name || '') && e.input?.method !== 'list_workflows') return 'dispatch';

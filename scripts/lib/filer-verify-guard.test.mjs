@@ -8,7 +8,8 @@ const require = createRequire(import.meta.url);
 const { filerVerifyCommands, guardFilerVerify, preserveFilerVerify } = require('./filer-verify-guard.js');
 const { enrichOneCard } = require('../enrich-card-acceptance.js');
 
-const FILER = 'node scripts/check-opening-night-readiness.js --show=ID';
+// Must stay OUTSIDE the safe forms: a filer command that validates makes the card "already armed" and the guard never runs (BRO-8548 widened the checker form).
+const FILER = 'node scripts/opening-night-poller.js --show=ID';
 const card = (over = {}) => ({
   id: 'c1', name: 'Fix opening night check', category: 'Product', tags: [],
   notes: `## Problem\nBroken.\n\nVERIFY: ${FILER}`, ...over,

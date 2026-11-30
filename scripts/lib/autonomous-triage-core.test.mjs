@@ -745,7 +745,9 @@ test('generic audit-/lint- shape accepts ONLY the individually-vetted allowlist 
 });
 
 test('generic audit-/lint- shape refuses every basename NOT on the allowlist (ship-check finding, task #1827)', () => {
-  const { isSafeCheckCommand } = require('./autonomous-triage-core.js');
+  // BRO-8548: pins the LEGACY list semantics (the runners that cannot sandbox); the sandboxed generic form is pinned in check-paths-property.test.mjs.
+  const legacy = require('./autonomous-triage-core.js');
+  const isSafeCheckCommand = (c) => legacy.isSafeCheckCommand(c, { sandboxed: false });
   for (const bad of [
     // The two originally-planned tracked-file writers.
     'node scripts/audit-card-verifiability.js',
@@ -771,7 +773,9 @@ test('generic audit-/lint- shape refuses every basename NOT on the allowlist (sh
 // case-insensitive compare is kept so a legitimate case-varied match still
 // resolves — see the comment at the call site).
 test('allowBasenames comparison is case-insensitive (ship-check finding, task #1827)', () => {
-  const { isSafeCheckCommand } = require('./autonomous-triage-core.js');
+  // BRO-8548: pins the LEGACY list semantics (the runners that cannot sandbox); the sandboxed generic form is pinned in check-paths-property.test.mjs.
+  const legacy = require('./autonomous-triage-core.js');
+  const isSafeCheckCommand = (c) => legacy.isSafeCheckCommand(c, { sandboxed: false });
   // The regex's literal `audit`/`lint` keyword is still case-sensitive
   // (lowercase only) — only the flexible name-body segment after it varies
   // in case here, which is the part the allowlist comparison must normalize.
@@ -784,7 +788,9 @@ test('allowBasenames comparison is case-insensitive (ship-check finding, task #1
 });
 
 test('generic audit-/lint- shape rejects free-form args, combined flags, and traversal', () => {
-  const { isSafeCheckCommand } = require('./autonomous-triage-core.js');
+  // BRO-8548: pins the LEGACY list semantics (the runners that cannot sandbox); the sandboxed generic form is pinned in check-paths-property.test.mjs.
+  const legacy = require('./autonomous-triage-core.js');
+  const isSafeCheckCommand = (c) => legacy.isSafeCheckCommand(c, { sandboxed: false });
   for (const bad of [
     'node scripts/audit-review-contamination.js --update',
     'node scripts/audit-review-contamination.js --strict --json',

@@ -268,7 +268,7 @@ async function main() {
     if (result.skip) { table.push({ ref, jobId: row.jobId, action: 'skip', detail: result.skip }); continue; }
 
     const issue = result.issue || (await getIssue(ref).catch(() => null));
-    const ext = issue ? extractVerifyCmd(issue.description, isSafeCheckCommand, explainUnsafeCheckCommand) : { cmd: null, reason: 'could not fetch card' };
+    const ext = issue ? extractVerifyCmd(issue.description, (c) => isSafeCheckCommand(c, { sandboxed: false }), (c) => explainUnsafeCheckCommand(c, { sandboxed: false })) /* BRO-8548: ack-landed runs unsandboxed */ : { cmd: null, reason: 'could not fetch card' };
     if (!ext.cmd) { table.push({ ref, jobId: row.jobId, action: 'skip', detail: `no safe-form VERIFY command on the card (${ext.reason})` }); continue; }
 
     const reasonText = `reclassify-headless-endings backfill (BRO-4066): the BRO-4064 classifier reads this job's own wrapup-block/result as clean (source=${result.classified.source}), and ${result.evidence} confirms the work reached origin/main.`;
