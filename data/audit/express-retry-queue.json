@@ -1,14 +1,6 @@
 {
   "entries": [
     {
-      "showId": "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026",
-      "market": "west-end",
-      "queuedAt": "2026-11-26T19:10:01.843Z",
-      "dueAt": "2026-11-27T11:10:01.843Z",
-      "attempted": true,
-      "attemptedAt": "2026-11-27T14:27:32.758Z"
-    },
-    {
       "showId": "dick-whittington-adults-only-off-west-end-2026",
       "market": "west-end",
       "queuedAt": "2026-11-27T19:06:41.498Z",
@@ -31,30 +23,6 @@
       "dueAt": "2026-11-28T04:15:00.000Z",
       "attempted": true,
       "attemptedAt": "2026-11-28T08:24:24.622Z"
-    },
-    {
-      "showId": "saulo-garcia-parejas-disparejas-off-broadway-2026",
-      "market": "broadway",
-      "queuedAt": "2026-11-27T18:44:22.698Z",
-      "dueAt": "2026-11-28T10:44:22.698Z",
-      "attempted": true,
-      "attemptedAt": "2026-11-28T13:07:06.229Z"
-    },
-    {
-      "showId": "trilogies-triathlon-off-broadway-2026",
-      "market": "broadway",
-      "queuedAt": "2026-11-27T18:43:02.109Z",
-      "dueAt": "2026-11-28T04:15:00.000Z",
-      "attempted": true,
-      "attemptedAt": "2026-11-28T08:24:24.622Z"
-    },
-    {
-      "showId": "frozen-regional-2026",
-      "market": "broadway",
-      "queuedAt": "2026-11-27T18:40:55.096Z",
-      "dueAt": "2026-11-28T10:40:55.096Z",
-      "attempted": true,
-      "attemptedAt": "2026-11-28T13:07:06.229Z"
     },
     {
       "kind": "truncated-t1-refetch",
@@ -108,6 +76,42 @@
       "dueAt": "2026-11-29T09:34:02.762Z",
       "attempted": true,
       "attemptedAt": "2026-11-29T10:49:12.995Z"
+    },
+    {
+      "kind": "truncated-t1-refetch",
+      "showId": "dick-whittington-and-his-cat-off-west-end-2026",
+      "market": "west-end",
+      "queuedAt": "2026-11-30T18:53:30.757Z",
+      "dueAt": "2026-11-30T19:53:30.757Z",
+      "offsetHours": 1,
+      "outletIds": [
+        "thestage"
+      ],
+      "attempted": false
+    },
+    {
+      "kind": "truncated-t1-refetch",
+      "showId": "dick-whittington-and-his-cat-off-west-end-2026",
+      "market": "west-end",
+      "queuedAt": "2026-11-30T18:53:30.757Z",
+      "dueAt": "2026-11-30T21:53:30.757Z",
+      "offsetHours": 3,
+      "outletIds": [
+        "thestage"
+      ],
+      "attempted": false
+    },
+    {
+      "kind": "truncated-t1-refetch",
+      "showId": "dick-whittington-and-his-cat-off-west-end-2026",
+      "market": "west-end",
+      "queuedAt": "2026-11-30T18:53:30.757Z",
+      "dueAt": "2026-12-01T06:53:30.757Z",
+      "offsetHours": 12,
+      "outletIds": [
+        "thestage"
+      ],
+      "attempted": false
     }
   ]
 }
