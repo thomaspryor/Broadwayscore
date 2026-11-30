@@ -31,7 +31,7 @@ const MORE_GENERIC_RE = /^\s*(?:node\s+scripts\/validate-data\.js|npm\s+(?:run\s
 
 /** `node --test`, `node --test scripts/`, `node --test scripts/lib/*.test.mjs`-less: runs a suite, not one file. */
 function isWholeSuiteNodeTest(cmd) {
-  const c = String(cmd || '').trim();
+  const c = lastRealCommand(cmd);
   if (!/^(?:node|npx\s+tsx)\s+--test\b/.test(c)) return false;
   // `--import ./setup.mjs` / `--require x` take a value that is not a test file.
   const rest = c.replace(/^(?:node|npx\s+tsx)\s+--test\b/, '').replace(/(?:^|\s)(?:--import|--require|-r|--loader|--test-reporter|--experimental-loader)(?:=|\s+)\S+/g, ' ');
@@ -46,8 +46,10 @@ function lastRealCommand(cmd) {
   const parts = String(cmd || '').split(/&&|;/).map((p) => p.trim()).filter(Boolean);
   for (let i = parts.length - 1; i >= 0; i--) {
     let p = parts[i];
-    while (/^[A-Za-z_][A-Za-z0-9_]*=\S*\s+/.test(p)) p = p.replace(/^[A-Za-z_][A-Za-z0-9_]*=\S*\s+/, '');
-    if (/^cd(?:\s+\S+)?$/.test(p)) continue;
+    const envRe = /^[A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|\S*)\s+/;
+    while (envRe.test(p)) p = p.replace(envRe, '');
+    if (/^cd(?:\s.*)?$/.test(p)) continue;
+    if (/^(?:echo|true|:)(?:\s.*)?$/.test(p)) continue; // a trailing no-op must not hide the check before it
     if (p) return p;
   }
   return String(cmd || '').trim();

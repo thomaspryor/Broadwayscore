@@ -139,7 +139,7 @@ function buildReport({ generatedAt, totalCandidates, eligibleCandidates, results
   // work shipped unnamed). Both are VERIFYs that cannot prove the card's problem is fixed.
   const genericRows = results.filter(r => prepass.isGenericVerify(r.verifyCmd));
   // Unreadable ledger (landings === null): "no landing" is unknown, so nothing is classified as pre-passing.
-  const prepassedRows = Array.isArray(landings) ? passed.filter(r => !findCardLanding(r.cardId, landings)) : [];
+  const prepassedRows = Array.isArray(landings) ? passed.filter(r => !prepass.isGenericVerify(r.verifyCmd) && !findCardLanding(r.cardId, landings)) : [];
   const selectionTruncated = Number.isFinite(eligibleCandidates) && eligibleCandidates > results.length;
   return {
     generatedAt,

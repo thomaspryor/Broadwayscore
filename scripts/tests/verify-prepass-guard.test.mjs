@@ -195,6 +195,7 @@ test('sweep report counts generic and pre-passing cards', () => {
   assert.equal(r.counts.generic, 1);
   assert.deepEqual(r.genericVerify.map((c) => c.id), ['BRO-1']);
   assert.ok(r.prepassed.some((c) => c.id === 'BRO-2'));
+  assert.ok(!r.prepassed.some((c) => c.id === 'BRO-1'), 'a generic passing card is counted as generic only, never marked prepassed');
   assert.ok(!r.prepassed.some((c) => c.id === 'BRO-3'), 'a card with a landing naming it is not pre-passing');
 });
 
@@ -286,7 +287,7 @@ test('linear-session report reads the Done-gate comments through gateCommentBodi
 // ---- Takeover additions (BRO-8525): compound VERIFY, claim happy path, report refusal path ----
 
 test('isGenericVerify judges the LAST real command of a compound VERIFY (cd and VAR= prefixes dropped)', () => {
-  for (const c of ['cd x && npm test', 'FOO=1 npm test', 'cd x; FOO=1 BAR=2 npx tsc --noEmit', 'cd a && cd b && node --test']) {
+  for (const c of ['cd x && npm test', 'FOO=1 npm test', 'cd x; FOO=1 BAR=2 npx tsc --noEmit', 'cd a && cd b && node --test', 'cd "my dir" && npm test', 'FOO="a b" npm test', 'npm test; echo done', 'npm test && echo ok', 'cd x && node --test']) {
     assert.equal(guard.isGenericVerify(c), true, c);
   }
   for (const c of ['cd x && node --test scripts/tests/foo.test.mjs', 'FOO=1 node scripts/check-health-row-absent.js --row=x', 'npm test && node scripts/check-health-row-absent.js --row=x']) {
