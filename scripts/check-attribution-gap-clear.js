@@ -51,7 +51,8 @@ function main(argv) {
     && isAttributionGapDay(records.find((r) => r.day === d), provider, { min, floors }) === false;
   const shown = v.days.map((d, i) => `${d}=${v.pcts[i] === null ? 'unmeasured' : Math.round(v.pcts[i] * 100) + '%'}${belowFloor(d, i) ? ` (unexplained < ${floors[provider]} noise floor)` : ''}`).join(', ');
   if (v.verdict === 'unverifiable') {
-    console.log(`CANNOT VERIFY: need ${days} consecutive measured days of ${provider} attribution (have: ${shown || 'none'})`);
+    const why = v.days.some((d, i) => belowFloor(d, i)) ? 'too little traffic to tell; need' : 'need';
+    console.log(`CANNOT VERIFY: ${why} ${days} consecutive measured days of ${provider} attribution (have: ${shown || 'none'})`);
     return 3;
   }
   console.log(`${v.verdict.toUpperCase()}: ${provider} attributedPct ${shown} (threshold ${Math.round(min * 100)}% on each of the last ${days} days)`);

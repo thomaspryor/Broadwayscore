@@ -655,7 +655,11 @@ function missingLedgerDays(records, now = new Date(), days = CONTINUITY_WINDOW_D
  * at least floors[provider]. A tiny billed day cannot prove a leak: 2026-11-26/27
  * ScrapingBee was switched off (SCRAPINGBEE_DISABLED=1), billed 21 and 29 credits,
  * read 0%, and filed BRO-8425. A billed amount we cannot read keeps the old rule
- * (under min = gap), so a missing figure never hides a real leak.
+ * (under min = gap), so a missing figure never hides a real leak. On a retimed
+ * reading the unexplained amount is judged at its 24h rate (dayCredits/windowCredits),
+ * so alternating short/long sample windows cannot keep a steady leak under the floor.
+ * A below-floor day is NOT proof of recovery either: attributionWindowVerdict
+ * reports it 'unverifiable', so quiet days never resolve an open gap.
  * @returns {boolean|null} null = unmeasured day (no pct)
  */
 function isAttributionGapDay(record, provider, { min = 0.8, floors = {} } = {}) {
@@ -667,7 +671,9 @@ function isAttributionGapDay(record, provider, { min = 0.8, floors = {} } = {}) 
   const p = record.providers && record.providers[provider];
   const billed = p && BILLING_COUNT_FIELD[provider] ? BILLING_COUNT_FIELD[provider](p) : null;
   if (typeof billed !== 'number' || !Number.isFinite(billed)) return true;
-  return billed * (1 - pct) >= floor;
+  const perDay = p.retimed && typeof p.windowCredits === 'number' && p.windowCredits > 0
+    && typeof p.dayCredits === 'number' ? p.dayCredits / p.windowCredits : 1;
+  return billed * (1 - pct) * perDay >= floor;
 }
 
 function attributionGaps(series, { min = 0.8, days = 2, providers = [], floors = {} } = {}) {
@@ -704,6 +710,8 @@ function attributionWindowVerdict(series, provider, { min = 0.8, days = 2, floor
   if (recent.length < days || !consecutive) return { verdict: 'unverifiable', days: dayList, pcts };
   if (recent.some((r) => isAttributionGapDay(r, provider, { min, floors }) === true)) return { verdict: 'open', days: dayList, pcts };
   if (pcts.some((p) => p === null)) return { verdict: 'unverifiable', days: dayList, pcts };
+  // BRO-8511: an under-min day below the noise floor neither opens nor closes a gap.
+  if (pcts.some((p) => p < min)) return { verdict: 'unverifiable', days: dayList, pcts };
   return { verdict: 'clear', days: dayList, pcts };
 }
 

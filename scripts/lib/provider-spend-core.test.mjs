@@ -576,7 +576,11 @@ test('isAttributionGapDay (BRO-8511): a near-zero billed day is not a leak; a re
   const dust = [sb('2026-11-26', 0, 21), sb('2026-11-27', 0, 29)];
   assert.equal(isAttributionGapDay(dust[0], 'scrapingbee', { min: 0.8, floors }), false);
   assert.deepEqual(attributionGaps(dust, { min: 0.8, days: 2, providers: ['scrapingbee'], floors }), []);
-  assert.equal(attributionWindowVerdict(dust, 'scrapingbee', { min: 0.8, days: 2, floors }).verdict, 'clear');
+  assert.equal(attributionWindowVerdict(dust, 'scrapingbee', { min: 0.8, days: 2, floors }).verdict, 'unverifiable',
+    'quiet days are not proof a leak was fixed (they must not resolve an open gap)');
+  // Retimed 12h window: 750 raw unexplained = 1500/day at the 24h rate -> still a gap.
+  const retimed = { day: 'x', attributedPct: { scrapingbee: 0.5 }, providers: { scrapingbee: { status: 'ok', retimed: true, windowCredits: 1500, dayCredits: 3000 } } };
+  assert.equal(isAttributionGapDay(retimed, 'scrapingbee', { min: 0.8, floors }), true);
   // BRO-8132 real records: Bright Data 77%/79% of ~2-2.3K requests (~450-490 unexplained) is still a gap.
   const real = [bd('2026-11-21', 0.7726, 131, 1879), bd('2026-11-22', 0.789, 97, 2239)];
   assert.deepEqual(attributionGaps(real, { min: 0.8, days: 2, providers: ['brightdata'], floors }).map((g) => g.provider), ['brightdata']);
