@@ -54,7 +54,7 @@ const { isKnownOffBroadwayVenue, isNonNycVenue, OFF_BROADWAY_VENUES, isWestEndVe
 const { AtomicWriteShrinkError } = require('./lib/atomic-shows-write');
 const { scrapePlaybillOBData } = require('./lib/playbill-ob-schedule');
 const { withMarketSuffix } = require('./lib/market-slug');
-const { scrapeLortel } = require('./enrich-off-broadway-dates');
+const { scrapeLortel, LORTEL_FETCH_ENABLED } = require('./enrich-off-broadway-dates');
 const { recordParseResult } = require('./lib/source-last-success');
 const { feederVenueCity } = require('./lib/aggregator-candidate-extract');
 const { resolveMetro } = require('./lib/venue-metro');
@@ -777,18 +777,21 @@ async function main(args = process.argv.slice(2), io = {}) {
     const pb = await scrapePlaybillOBData();
     playbillEntries = pb.entries;
     console.log(`  Playbill OB: ${playbillEntries.length} entries.`);
-    console.log('Fetching Lortel currently-playing for cross-validation...');
-    try {
-      lortelEntries = await scrapeLortel();
-      console.log(`  Lortel: ${lortelEntries.length} entries.`);
-    } catch (e) {
-      console.warn(`  Lortel scrape failed (${e.message}); proceeding with Playbill only.`);
+    // BRO-8234: the Lortel fetch is retired (404 since 2026-07-22). While it is off, record nothing,
+    // so lortel-last-success.json is not a permanent fake "source failing" streak.
+    if (LORTEL_FETCH_ENABLED) {
+      console.log('Fetching Lortel currently-playing for cross-validation...');
+      try {
+        lortelEntries = await scrapeLortel();
+        console.log(`  Lortel: ${lortelEntries.length} entries.`);
+      } catch (e) {
+        console.warn(`  Lortel scrape failed (${e.message}); proceeding with Playbill only.`);
+      }
+      // S4-T5 (2026 data audit, BRO-4204): data/audit/lortel-last-success.json.
+      // A failed fetch and an empty parse both count as empty; three empties in a
+      // row log the soft-404 warning.
+      recordParseResult('lortel', lortelEntries.length);
     }
-    // S4-T5 (2026 data audit, BRO-4204): data/audit/lortel-last-success.json.
-    // A failed fetch and an empty parse both count as empty — the page has
-    // been a 404 since 2026-07-22, and three empties in a row now log the
-    // soft-404 warning instead of "Lortel: 0 entries." scrolling past unread.
-    recordParseResult('lortel', lortelEntries.length);
   }
 
   // TheaterMania OB listing (BRO-4396): a free public REST API, fetched only

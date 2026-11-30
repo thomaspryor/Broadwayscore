@@ -113,6 +113,8 @@ const {
 
 const SHOWS_FILE = path.join(__dirname, '..', 'data', 'shows.json');
 const LORTEL_URL = 'https://lortel.org/currently-playing/';
+// BRO-8234: retired (404 since 2026-07-22); see scrapeLortel.
+const LORTEL_FETCH_ENABLED = process.env.LORTEL_FETCH_ENABLED === '1';
 const AUDIT_PATH = path.join(__dirname, '..', 'data', 'audit', 'date-enrichment-corrections.json');
 const ABORT_SNAPSHOT_PATH = path.join(__dirname, '..', 'data', 'audit', 'enrich-off-broadway-dates-aborted.json');
 const PLAYBILL_URL_CACHE_PATH = path.join(__dirname, '..', 'data', 'playbill-urls.json');
@@ -216,6 +218,7 @@ async function scrapePlaybillOB() {
 module.exports = {
   scrapePlaybillOB,
   scrapeLortel,
+  LORTEL_FETCH_ENABLED,
   // Exported for scripts/enrich-off-broadway-dates.test.mjs — the pure
   // parsing/validation/merge functions behind Phase 3 (per-show Playbill
   // production-page lookup, BRO-1108). Network-calling functions
@@ -304,12 +307,11 @@ function parseLortelCurrentlyPlaying(html) {
 // "All scraping methods failed" and killed every run (2026-11-26, 11-28; Check Cron Health red).
 // The fetch is retired: no paid calls on a dead page, and a secondary source can never abort the
 // run. LORTEL_FETCH_ENABLED=1 re-enables it (fetch errors then fall back to no entries).
-const LORTEL_FETCH_ENABLED = process.env.LORTEL_FETCH_ENABLED === '1';
 
 async function scrapeLortel({ fetcher = fetchPage, enabled = LORTEL_FETCH_ENABLED } = {}) {
   console.log('--- LORTEL.ORG CURRENTLY PLAYING ---');
   if (!enabled) {
-    console.log(`Skipped: ${LORTEL_URL} is a 404 since 2026-07-22 (BRO-8234); Playbill only.`);
+    console.log(`Skipped: ${LORTEL_URL} is a 404 since 2026-07-22 (BRO-8234); skipping.`);
     return [];
   }
   console.log(`Fetching: ${LORTEL_URL}`);
