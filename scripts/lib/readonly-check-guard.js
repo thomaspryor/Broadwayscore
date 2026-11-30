@@ -30,7 +30,13 @@ const READONLY_GIT = new Set([
 // Global git options that carry an argument (git -C <dir> log ...). Anything else before the subcommand is refused.
 const GIT_PRE = new Set(['-C', '--no-pager', '--no-optional-locks']);
 
+// A refusal the check swallows (try/catch, "git unavailable means no violations") must still not read as a pass:
+// any refusal sets a flag and the process exits 97, which the runner maps to unverifiable.
+let refused = false;
+const REFUSED_EXIT = 97;
+
 function refuse(what) {
+  refused = true;
   const e = new Error(`read-only check sandbox refused: ${what}`);
   e.code = 'ERR_READONLY_SANDBOX';
   return e;
@@ -51,6 +57,12 @@ function gitArgvIsReadOnly(args) {
   return !a.slice(i + 1).some((x) => /^(?:-c\b|--output|--ext-diff|--textconv|--exec-path|--config|--upload-pack|--receive-pack|--git-dir|--work-tree|--open-files-in-pager)/.test(x));
 }
 
+function gitEnv() {
+  const keep = {};
+  for (const k of ['PATH', 'HOME', 'LANG', 'LC_ALL', 'TMPDIR']) if (process.env[k] !== undefined) keep[k] = process.env[k];
+  return { ...keep, GIT_OPTIONAL_LOCKS: '0', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_PAGER: 'cat', GIT_TERMINAL_PROMPT: '0' };
+}
+
 // git's own index refresh and external-diff hooks must not run either.
 process.env.GIT_OPTIONAL_LOCKS = '0';
 delete process.env.GIT_EXTERNAL_DIFF;
@@ -64,7 +76,11 @@ for (const name of ['spawn', 'spawnSync', 'execFile', 'execFileSync']) {
   cp[name] = function guarded(file, args, ...rest) {
     const argv = Array.isArray(args) ? args : [];
     if (!spawnAllowed(file, argv)) throw refuse(`${name}(${String(file).slice(0, 40)} ${argv.slice(0, 3).join(' ')})`);
-    return orig.call(this, file, args, ...rest);
+    // git runs under --allow-child-process, outside the permission model, so the caller may not steer it: no shell, and
+    // an env rebuilt from scratch (GIT_CONFIG_*, GIT_EXTERNAL_DIFF and friends are how a git spawn runs a program).
+    const opts = rest[0] && typeof rest[0] === 'object' && !Array.isArray(rest[0]) ? rest[0] : null;
+    const cleaned = { ...(opts || {}), shell: false, env: gitEnv() };
+    return orig.call(this, file, args, ...(opts ? [cleaned, ...rest.slice(1)] : [cleaned, ...rest]));
   };
 }
 for (const name of ['exec', 'execSync', 'fork']) {
@@ -83,6 +99,14 @@ for (const mod of ['http', 'https']) {
   m.request = m.get = function refusedHttp() { throw refuse(`${mod} request`); };
 }
 
+// node:sqlite opens and writes files the permission model does not cover (Node 22.x). Not offered to a read-only check.
+const Module = require('module');
+const origLoad = Module._load;
+Module._load = function guardedLoad(request, ...rest) {
+  if (/^(?:node:)?sqlite$/.test(String(request))) throw refuse('node:sqlite');
+  return origLoad.call(this, request, ...rest);
+};
+
 // Scratch space: tests and checkers that make temp files get the one writable directory.
 // The runner passes it as the one --allow-fs-write directory (argv is the only channel cardCheckArgv owns).
 const scratchArg = process.execArgv.find((a) => a.startsWith('--allow-fs-write='));
@@ -93,4 +117,6 @@ if (scratch) {
   process.on('exit', () => { try { fs.rmSync(scratch, { recursive: true, force: true }); } catch { /* best effort */ } });
 }
 
-module.exports = { gitArgvIsReadOnly, spawnAllowed, READONLY_GIT };
+process.on('exit', () => { if (refused) process.exitCode = REFUSED_EXIT; });
+
+module.exports = { REFUSED_EXIT, gitArgvIsReadOnly, spawnAllowed, READONLY_GIT };

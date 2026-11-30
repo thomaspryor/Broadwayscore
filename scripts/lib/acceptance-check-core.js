@@ -404,8 +404,8 @@ function runVerify(cwd, cmd, { attempts = 2, timeoutMs = CHECK_TIMEOUT_MS, prepa
       // snapshot). Reporting it as FAIL would claim finished work broke when
       // the evidence merely wasn't available (Codex finding, 2026-08-02).
       // BRO-8548: the sandbox refused a write/spawn/network call. That is "this check needs more than read access", not a verdict.
-      if (wrapped.sandboxed && sandboxDenied(`${err.stderr || ''}${err.stdout || ''}`)) {
-        return { status: 'unverifiable', detail: `the check is not read-only (sandbox denied it): ${String(err.stderr || err.stdout || '').split('\n').find(l => sandboxDenied(l)) || ''}`.slice(0, 300) };
+      if (wrapped.sandboxed && sandboxDenied(`${err.stderr || ''}${err.stdout || ''}`, err.status)) {
+        return { status: 'unverifiable', detail: `the check is not read-only (sandbox denied it): ${String(err.stderr || err.stdout || '').split('\n').find(l => sandboxDenied(l)) || 'a refused call was swallowed by the check (exit 97)'}`.slice(0, 300) };
       }
       if (err.status === 3) {
         return { status: 'unverifiable', detail: `check exited 3 (cannot verify — evidence unavailable): ${String(err.stderr || err.stdout || '').slice(0, 200)}` };

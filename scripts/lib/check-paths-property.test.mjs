@@ -104,3 +104,27 @@ test('wrapIfSandboxed wraps only the generic form', () => {
   assert.equal(w.sandboxed, true);
   assert.ok(w.argv.includes('--permission') && w.argv.includes(sandbox.GUARD));
 });
+
+// BRO-8548 ship-check findings: the escapes a reviewer proved against the first cut of the guard.
+test('sandbox: a refusal the check swallows still ends the run unverifiable (exit 97), never a pass', () => {
+  const r = runSandboxed(`try{require('child_process').execSync('echo hi')}catch(e){}; process.exit(0)`, process.cwd());
+  assert.equal(r.status, sandbox.REFUSED_EXIT, r.out);
+  assert.ok(sandbox.sandboxDenied('', r.status));
+});
+
+test('sandbox: node:sqlite and a caller-supplied git env cannot write outside scratch', () => {
+  const mark = path.join(os.tmpdir(), `ro-escape-${process.pid}`);
+  fs.rmSync(mark, { force: true });
+  const sq = runSandboxed(`const {DatabaseSync}=require('node:sqlite'); new DatabaseSync(${JSON.stringify(mark + '-sql')})`, process.cwd());
+  assert.notEqual(sq.status, 0, sq.out);
+  assert.equal(fs.existsSync(mark + '-sql'), false, 'sqlite wrote outside the scratch dir');
+  const g = runSandboxed(`require('child_process').execFileSync('git',['status'],{env:{...process.env,GIT_CONFIG_COUNT:'1',GIT_CONFIG_KEY_0:'core.fsmonitor',GIT_CONFIG_VALUE_0:'touch ${mark}'}})`, process.cwd());
+  assert.equal(fs.existsSync(mark), false, `git env ran a program: ${g.out}`);
+});
+
+test('shape: flag values with .. or an absolute path, and notify/help/yes style flags, are refused', () => {
+  for (const bad of [
+    'node scripts/check-foo.js --dir=../../etc', 'node scripts/check-foo.js --dir=/etc/passwd',
+    'node scripts/check-foo.js --notify', 'node scripts/check-foo.js --create-issue', 'node scripts/check-foo.js --yes', 'node scripts/check-foo.js --help',
+  ]) assert.equal(isSafeCheckCommand(bad), false, bad);
+});

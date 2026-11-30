@@ -489,7 +489,7 @@ const NARROW_FORM_SCRIPTS = new Set(SAFE_CHECK_FORMS.filter(f => !f.sandbox)
 const CHECKER_NAME_RE = /^(?:check|audit|lint|verify|validate|test)-|-(?:grade|check)\.(?:m|c)?js$|\.test\.(?:m|c)?js$/;
 // A flag word that names a write, a send or a dispatch is refused by name too (defense in depth: the sandbox is the guarantee).
 const MUTATING_FLAG_WORDS = new Set(['fix', 'update', 'write', 'record', 'apply', 'dispatch', 'send', 'post', 'push', 'force', 'publish',
-  'deploy', 'commit', 'delete', 'remove', 'upload', 'rebuild', 'backfill', 'migrate', 'save', 'reset', 'out', 'output', 'execute', 'file', 'card']);
+  'deploy', 'commit', 'delete', 'remove', 'upload', 'rebuild', 'backfill', 'migrate', 'save', 'reset', 'out', 'output', 'execute', 'file', 'card', 'notify', 'create', 'wipe', 'yes', 'email', 'slack', 'issue', 'help', 'version', 'ledger']);
 
 // Belt-and-braces mutation gate (plan-review pre-mortem root cause): the
 // strict forms above already exclude arbitrary `node scripts/x.js`, but any
@@ -578,6 +578,10 @@ function explainUnsafeCheckCommand(cmd, opts = {}) {
         }
         if (!CHECKER_NAME_RE.test(path.basename(a))) {
           failure = { kind: 'basename', path: a, reason: `'${path.basename(a)}' is not named like a checker or test (check-/audit-/lint-/verify-/validate-/test-*, *-grade, *-check, *.test.js); name it so, or add its exact form` };
+          break;
+        }
+        if (/(?:^|[=,\/])\.\.(?:[\/,]|\s|$)|=\//.test(String(m[form.argsGroup] || ''))) {
+          failure = { kind: 'traversal', path: a, reason: 'a flag value may not contain `..` or an absolute path' };
           break;
         }
         const bad = String(m[form.argsGroup] || '').split(/\s+/).filter(Boolean).map(t => t.slice(2).split('=')[0]).find(f => f.split('-').some(w => MUTATING_FLAG_WORDS.has(w)));

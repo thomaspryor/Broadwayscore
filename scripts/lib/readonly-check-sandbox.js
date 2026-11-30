@@ -25,6 +25,7 @@ function permissionSupported() {
  */
 function wrapIfSandboxed(cmd, argv) {
   if (!explainUnsafeCheckCommand(cmd).sandbox) return { argv, sandboxed: false, error: null };
+  if (path.basename(String(argv[0] || '')) !== 'node' && argv[0] !== process.execPath) return { argv: null, sandboxed: true, error: 'the sandbox wraps `node <script>` only; this runner rewrote the argv to something else' };
   if (!permissionSupported()) return { argv: null, sandboxed: true, error: `node ${process.version} has no --permission model; a generic read-only check cannot be sandboxed here` };
   return { argv: wrapArgv(argv), sandboxed: true, error: null };
 }
@@ -35,6 +36,7 @@ function wrapArgv(argv) {
   return [argv[0], '--permission', '--allow-fs-read=*', `--allow-fs-write=${scratch}`, '--allow-child-process', '--require', GUARD, ...argv.slice(1)];
 }
 
-const sandboxDenied = (text) => DENIAL_RE.test(String(text || ''));
+const REFUSED_EXIT = 97; // readonly-check-guard.js sets it when the check hit any refusal, even one it swallowed
+const sandboxDenied = (text, code) => code === REFUSED_EXIT || DENIAL_RE.test(String(text || ''));
 
-module.exports = { wrapIfSandboxed, wrapArgv, sandboxDenied, permissionSupported, GUARD };
+module.exports = { REFUSED_EXIT, wrapIfSandboxed, wrapArgv, sandboxDenied, permissionSupported, GUARD };
