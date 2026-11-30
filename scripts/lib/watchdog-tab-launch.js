@@ -11,7 +11,7 @@
 //
 // All side effects are injected so the logic is testable without cmux.
 
-const DEFAULTS = { attempts: 3, verifySec: 45, pollMs: 1000 };
+const DEFAULTS = { attempts: 2, verifySec: 45, pollMs: 1000 };
 
 function bootedHeartbeat(hb, launchedAtMs, pidAlive = null) {
   if (!hb || !hb.ts) return false;

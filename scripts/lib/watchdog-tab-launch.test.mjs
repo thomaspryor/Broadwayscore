@@ -36,7 +36,7 @@ test('dead first launch is closed, journaled and retried', () => {
 });
 
 test('every launch dead: fails after all attempts, all closed', () => {
-  const r = rig(); const out = r.run();
+  const r = rig(); const out = r.run({ attempts: 3 });
   assert.equal(out.ok, false); assert.equal(out.ref, null);
   assert.deepEqual(r.closed, ['workspace:1', 'workspace:2', 'workspace:3']);
   assert.equal(r.journal.length, 3);
@@ -44,7 +44,7 @@ test('every launch dead: fails after all attempts, all closed', () => {
 
 test('create() returning null is journaled and retried', () => {
   let n = 0; const journal = [];
-  const out = launchVerifiedTab({ now: () => 0, sleep() {}, create: () => (++n < 3 ? null : 'workspace:9'), close() {}, readHeartbeat: () => ({ ts: new Date(1).toISOString(), mode: 'idle' }), journal: (j) => journal.push(j) });
+  const out = launchVerifiedTab({ now: () => 0, sleep() {}, create: () => (++n < 3 ? null : 'workspace:9'), close() {}, readHeartbeat: () => ({ ts: new Date(1).toISOString(), mode: 'idle' }), journal: (j) => journal.push(j), attempts: 3 });
   assert.equal(out.ok, true); assert.equal(out.attempt, 3);
   assert.deepEqual(journal.map((j) => j.reason), ['new-workspace-failed', 'new-workspace-failed']);
 });

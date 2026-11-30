@@ -825,6 +825,7 @@ function createTabOnce() {
   // Failure is a throw here, not a status code — the catch keeps the old
   // "return null → 'tab creation failed'" contract that ensureTab expects.
   let out = '';
+  const launchStartedMs0 = Date.now();
   try {
     out = cmuxws.run(['new-workspace', '--name', `${WATCHDOG_TITLE_START} — starting…`,
       '--cwd', REPO, '--command', ` bash ${cmdFile}`, '--focus', 'false']);
@@ -841,7 +842,12 @@ function createTabOnce() {
     // already serializes racing ensure-tabs, so nothing needs the earlier
     // write. The dashboard overwrites this within one tick of booting;
     // ensureTab treats a 'starting' heartbeat >3 min old as a dead boot.
-    writeHeartbeat({ mode: 'starting' });
+    // Don't clobber a real heartbeat the dashboard already wrote while
+    // new-workspace was returning (verification would then miss it).
+    const cur = readJson(HEARTBEAT_PATH);
+    const curMs = cur && cur.ts ? Date.parse(cur.ts) : NaN;
+    const alreadyBooted = cur && cur.mode !== 'starting' && cur.mode !== 'restarting' && curMs >= launchStartedMs0;
+    if (!alreadyBooted) writeHeartbeat({ mode: 'starting' });
     const tmp = `${TAB_STATE_PATH}.${process.pid}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify({ ref, createdAt: new Date().toISOString() }));
     fs.renameSync(tmp, TAB_STATE_PATH);
@@ -852,6 +858,15 @@ function createTabOnce() {
 // BRO-5905: a returned workspace ref is not proof the dashboard started (three
 // tabs on 2026-08-19 returned refs whose command never ran). Verify a real
 // heartbeat lands, else close the dead tab, journal it and retry.
+// A bad value (NaN, empty) must not disable verification or hang the lock
+// holder: only a finite number >= 0 is honoured, else the default applies.
+function verifySecFromEnv() {
+  const raw = process.env.WATCHDOG_TAB_VERIFY_SEC;
+  if (raw === undefined || String(raw).trim() === '') return undefined;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? Math.min(n, 300) : undefined;
+}
+
 function createTab() {
   const res = launchVerifiedTab({
     create: createTabOnce,
@@ -859,12 +874,19 @@ function createTab() {
     readHeartbeat: () => readJson(HEARTBEAT_PATH),
     sleep: sleepSync,
     pidAlive,
-    verifySec: process.env.WATCHDOG_TAB_VERIFY_SEC !== undefined ? Number(process.env.WATCHDOG_TAB_VERIFY_SEC) : undefined,
+    verifySec: verifySecFromEnv(),
     journal: (j) => {
       console.error(`watchdog: crowned tab launch attempt ${j.attempt} failed (${j.reason}${j.ref ? ` ${j.ref}` : ''})`);
       try { dispatchLedger.appendEntry({ event: 'watchdog-launch-failed', taskId: 'watchdog', workspaceRef: j.ref || null, reason: j.reason, attempt: j.attempt }); } catch { /* ledger is best-effort */ }
     },
   });
+  if (!res.ok) {
+    // Every attempt died: don't leave a fresh 'starting' stamp or a state file
+    // pointing at a closed ref that makes --health look healthy for 3 minutes.
+    const hb = readJson(HEARTBEAT_PATH);
+    if (hb && (hb.mode === 'starting' || hb.mode === 'restarting')) { try { fs.unlinkSync(HEARTBEAT_PATH); } catch { /* gone */ } }
+    try { fs.unlinkSync(TAB_STATE_PATH); } catch { /* gone */ }
+  }
   return res.ok ? res.ref : null;
 }
 
@@ -1493,6 +1515,7 @@ if (require.main === module) {
     .catch(e => { console.error(`watchdog fatal: ${e.message}`); process.exitCode = 1; });
 }
 module.exports = {
+  verifySecFromEnv, // BRO-5905
   main, ensureTab, memoryCapPass, checkMemoryCapLiveness, MEMORY_CAP_STALE_MS, MEMORY_CAP_AGENT_HEARTBEAT, writeMemoryCapAgentHeartbeat, findWatchdogTab, recentRecheckFailures, HEARTBEAT_PATH, TAB_STATE_PATH,
   deliverDispatcherWakes, // BRO-8079
   pageIfKillSwitchStale,
