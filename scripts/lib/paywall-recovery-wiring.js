@@ -31,7 +31,7 @@ function adapterBlock(src, key) {
   const m = new RegExp(`^  ${key}: Object\\.freeze\\(\\{`, 'm').exec(src);
   if (!m) return null;
   const rest = src.slice(m.index + m[0].length);
-  const next = /^  [a-z]+: Object\.freeze\(\{/m.exec(rest);
+  const next = /^  [A-Za-z0-9_]+: Object\.freeze\(\{/m.exec(rest);
   return next ? rest.slice(0, next.index) : rest;
 }
 
@@ -47,7 +47,7 @@ function check({ root = path.join(__dirname, '..', '..') } = {}) {
   if (!/adapterUsable|adapterFor/.test(driver)) problems.push('gap-recovery-driver.js no longer consults browser-outlet-adapters');
 
   // Comment lines (yaml/shell #, xml <!-- -->) never count as a caller.
-  const code = (t) => String(t || '').split('\n').filter((l) => !/^\s*(#|<!--|\/\/)/.test(l)).join('\n');
+  const code = (t) => String(t || '').split('\n').filter((l) => !/^\s*(#|<!--|\/\/)/.test(l)).map((l) => l.replace(/\s#.*$/, '')).join('\n');
   const schedulers = code([
     ...listFiles(root, 'scripts/launchd', /\.plist$/).map((f) => read(root, `scripts/launchd/${f}`)),
     ...listFiles(root, '.github/workflows', /\.ya?ml$/).map((f) => read(root, `.github/workflows/${f}`)),
@@ -61,8 +61,10 @@ function check({ root = path.join(__dirname, '..', '..') } = {}) {
     const block = adapterBlock(adapters, name);
     const scheduled = schedulers.includes(file);
     if (block) {
-      const off = /nightly:\s*false/.test(block);
-      const decided = /\/\/[^\n]*(BRO-\d+|\d{4}-\d{2}-\d{2})[^\n]*/.test(block) && /\boff\b/i.test(block);
+      const lines = block.split('\n');
+      const off = lines.some((l) => !/^\s*\/\//.test(l) && /nightly:\s*false/.test(l));
+      // One comment line must carry both the reference (card or date) and the word "off".
+      const decided = lines.some((l) => /^\s*\/\//.test(l) && /(BRO-\d+|\d{4}-\d{2}-\d{2})/.test(l) && /\b(off|stays off)\b/i.test(l));
       if (off && !decided) problems.push(`${file}: adapter "${name}" is nightly:false with no recorded decision (comment with a BRO card or date saying why it is off)`);
       checked.push({ file, via: off ? 'adapter(nightly-off, decided)' : 'adapter(nightly)' });
     } else if (scheduled) {

@@ -42,3 +42,17 @@ test('stale KNOWN_UNSCHEDULED entry fails once the script is gone', () => {
   assert.match(check({ root }).problems.join('\n'), /script is gone/);
 });
 test('real repo is wired', () => assert.deepEqual(check().problems, []));
+test('script with no adapter but named in a launchd plist counts as scheduled', () => {
+  const root = fixture({ extra: ['recover-ghost-browser.js'] });
+  fs.writeFileSync(path.join(root, 'scripts/launchd/com.x.plist'), '<string>node scripts/recover-ghost-browser.js</string>');
+  assert.deepEqual(check({ root }).problems, []);
+});
+test('a name only in a comment does not count as scheduled', () => {
+  const root = fixture({ extra: ['recover-ghost-browser.js'] });
+  fs.writeFileSync(path.join(root, 'scripts/launchd/com.x.plist'), '<!-- recover-ghost-browser.js -->');
+  assert.match(check({ root }).problems.join('\n'), /recover-ghost-browser\.js: no ADAPTERS entry/);
+});
+test('card and "off" in different comment lines is not a decision', () => {
+  const adapters = 'const A = Object.freeze({\n  wsj: Object.freeze({\n    // BRO-1 pilot numbers\n    // turn it off\n    nightly: false,\n  }),\n  nyt: Object.freeze({\n    nightly: true,\n  }),\n});';
+  assert.match(check({ root: fixture({ adapters }) }).problems.join('\n'), /wsj.*no recorded decision/);
+});
