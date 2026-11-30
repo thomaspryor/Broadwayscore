@@ -20,3 +20,5 @@ test('none unknown -> exit 0', () => assert.equal(decideGatherExit([ok('a')], ['
 test('other failures are not unknown ids', () =>
   assert.equal(decideGatherExit([{ showId: 'a', success: false, error: 'boom' }], ['a']).exitCode, 0));
 test('time-budget deferral (no results) stays exit 0', () => assert.equal(decideGatherExit([], ['a']).exitCode, 0));
+test('time-budget deferral: processed ones all unknown but others deferred -> exit 0', () =>
+  assert.equal(decideGatherExit([nf('a')], ['a', 'b']).exitCode, 0));

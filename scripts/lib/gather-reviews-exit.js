@@ -9,7 +9,7 @@ function decideGatherExit(results, requestedIds) {
   const list = Array.isArray(results) ? results : [];
   const unknownShowIds = list.filter(r => r && r.error === NOT_FOUND).map(r => r.showId).filter(Boolean);
   const requested = Array.isArray(requestedIds) ? requestedIds.length : list.length;
-  const allUnknown = requested > 0 && list.length > 0 && list.every(r => r && r.error === NOT_FOUND);
+  const allUnknown = requested > 0 && list.length === requested && list.every(r => r && r.error === NOT_FOUND);
   return { exitCode: allUnknown ? 2 : 0, unknownShowIds, allUnknown };
 }
 
