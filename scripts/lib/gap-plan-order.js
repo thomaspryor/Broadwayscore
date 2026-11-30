@@ -109,11 +109,13 @@ function attemptFacts(liveRows, { review = null, reopenedAtMs = 0 } = {}) {
  * review is tried the next night instead of queueing behind the whole backlog. Measured
  * 2026-11-30: of 945 gaps first seen in 21 days, first try p50 14h but p90 254h (new reviews
  * of older shows sat in bands 3-4 behind every recent-show retry). Inflow is ~45/day, so the
- * lane cannot starve the backlog. Inside the lane, and outside it, the base order holds.
+ * lane cannot starve the backlog. Inside the lane, and outside it, the base order holds. Not used for
+ * the paid URL_FIND slots (gap-url-find.planUrlFindWork), where it could. Off: GAP_INTAKE_LANE_DISABLED=1.
  * @param {(a,b)=>number} base
  * @param {{nowMs?:number, days?:number}} [o]
  */
-function intakeFirst(base, { nowMs = Date.now(), days = 7 } = {}) {
+function intakeFirst(base, { nowMs = Date.now(), days = 7, env = process.env } = {}) {
+  if (env.GAP_INTAKE_LANE_DISABLED === '1') return base; // rollback switch
   const since = nowMs - days * 864e5;
   const fresh = (c) => (c.attempts || 0) === 0 && Number(c.firstSeenMs) >= since;
   return (a, b) => {

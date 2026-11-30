@@ -40,3 +40,21 @@ test('backlog report: html escapes names (no markup injection) and csv quotes co
   assert.ok(!html.includes('<img src=x'));
   assert.ok(R.toCsv(items).includes('"A, ""B"""'));
 });
+
+test('backlog report: ledger read in ledger order, a failed push stays visible, a reopen resets (Codex ship-check)', () => {
+  const p = { candidates: [{ reviewKey: 'r/x--1.json', outlet: 'X', gapClass: 'NO_URL', strategy: 'URL_FIND', skipped: [] }] };
+  // file order: newer acceptance written before an older rejection
+  const rows = [
+    { reviewKey: 'r/x--1.json', outcome: 'pending_push', ts: '2026-11-22T00:00:00Z' },
+    { reviewKey: 'r/x--1.json', outcome: 'rejected', reason: 'not_longer', ts: '2026-11-21T00:00:00Z' },
+    // accepted, push failed, text complete on disk so no longer planned
+    { reviewKey: 'q/x--1.json', outcome: 'pending_push', ts: '2026-11-22T00:00:00Z' },
+    { reviewKey: 'u/x--1.json', outcome: 'recovered', ts: '2026-11-01T00:00:00Z' },
+    { reviewKey: 'u/x--1.json', outcome: 'reopened', ts: '2026-11-02T00:00:00Z' },
+    { reviewKey: 'v/x--1.json', outcome: 'no_evidence', strategy: 'URL_FIND_PROBE', ts: '2026-11-02T00:00:00Z' },
+  ];
+  p.candidates.push({ reviewKey: 'u/x--1.json', outlet: 'X', gapClass: 'NO_URL', strategy: 'URL_FIND', skipped: [] });
+  p.candidates.push({ reviewKey: 'v/x--1.json', outlet: 'X', gapClass: 'NO_URL', strategy: 'URL_FIND', skipped: [] });
+  const st = Object.fromEntries(R.buildItems({ plan: p, ledgerRows: rows }).map((i) => [i.show, i.status]));
+  assert.deepEqual(st, { r: R.ST.PEND, q: R.ST.PEND, u: R.ST.OLD, v: R.ST.NT });
+});

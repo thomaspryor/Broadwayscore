@@ -819,7 +819,8 @@ function urlFindPriority(tierOf) {
 function planUrlFindWork(work, { paidSlots, freeSlots = 0, tierOf, freeInPlace = false, freshFirst = false }) {
   // BRO-8277: the driver's --fresh-first order also decides who gets a URL_FIND slot.
   const PO = require('./gap-plan-order');
-  const prio = PO.intakeFirst(freshFirst ? PO.freshFirst(urlFindPriority(tierOf)) : urlFindPriority(tierOf)); // BRO-8529 intake lane here too
+  // No intake lane here (Codex ship-check): it would let ~12 new arrivals a day take every paid slot from retries.
+  const prio = freshFirst ? PO.freshFirst(urlFindPriority(tierOf)) : urlFindPriority(tierOf);
   const uf = work.filter((c) => c.strategy === 'URL_FIND').sort(prio);
   const paid = uf.slice(0, Math.max(0, paidSlots));
   const free = uf.slice(paid.length, paid.length + Math.max(0, freeSlots));
@@ -863,7 +864,9 @@ function fallbackUrlFindSlot({ plannedStrategy, freeOnly, paidUsed, paidMax }) {
 
 // ---- BRO-8529: paid-SERP yield and the budget it earns ------------------------
 // A URL_FIND row whose SERP method actually ran (status present and not a skip / not run).
-const SERP_NOT_RUN = new Set(['skipped_paid', 'not_applicable', 'error']);
+// 'error' counts as ran: a paid SERP whose candidate fetch then failed also reads 'error', and leaving
+// those out inflates the yield that earns more spend (Codex ship-check). Conservative: lower yield.
+const SERP_NOT_RUN = new Set(['skipped_paid', 'not_applicable']);
 /**
  * Measured yield of the paid SERP step over a window: of URL_FIND tries where SERP ran,
  * how many were accepted with SERP as the finder (pending_push rows carry detail.foundBy;

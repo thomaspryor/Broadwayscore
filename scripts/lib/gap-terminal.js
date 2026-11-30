@@ -134,10 +134,14 @@ function openDisposition(row) {
   const r = row || {};
   const skips = Array.isArray(r.skipped) ? r.skipped : [];
   if (skips.some((k) => k.strategy === 'ANY' && k.reason === 'excluded_record')) return { parked: true, disposition: 'excluded' };
+  if (r.strategy) return { parked: false, disposition: 'actionable' }; // a scheduled route is never shown as parked
   if (r.gapClass === 'FALSE_TRUNCATION_SUSPECT') return { parked: true, disposition: 'probably_complete' };
-  if (r.strategy) return { parked: false, disposition: 'actionable' };
   if (!skips.length) return { parked: false, disposition: 'unrouted' };
-  if (skips.some((k) => !PERMANENT_SKIPS.test(String(k.reason || '')))) return { parked: false, disposition: 'waiting' };
+  // subscriber_outlet_paid_blind is not a timer: paid fetch is skipped because the login adapter is the route,
+  // so with the adapter off and everything else spent the row is adapter_off, not waiting (ship-check).
+  // Kept out of PERMANENT_SKIPS so terminal marking is unchanged.
+  const blocking = (k) => !PERMANENT_SKIPS.test(String(k.reason || '')) && k.reason !== 'subscriber_outlet_paid_blind';
+  if (skips.some(blocking)) return { parked: false, disposition: 'waiting' };
   if (skips.some((k) => k.reason === 'adapter_nightly_off')) return { parked: true, disposition: 'adapter_off' };
   return { parked: true, disposition: r.recency === 'historic' ? 'given_up_historic' : 'recheck_recent' };
 }

@@ -69,34 +69,32 @@ function reasonText(row) {
 function buildItems({ plan, ledgerRows }) {
   const { openDisposition } = require('./gap-terminal');
   const cands = new Map(((plan && plan.candidates) || []).map((c) => [c.reviewKey, c]));
-  const by = new Map();
-  for (const r of ledgerRows || []) {
-    if (!r || !r.reviewKey) continue;
-    if (!by.has(r.reviewKey)) by.set(r.reviewKey, []);
-    by.get(r.reviewKey).push(r);
-  }
+  // ledger order is not file order (union-merged rows): the ledger's own index sorts and drops inert probes
+  const L = require('./gap-recovery-ledger');
+  const by = L.indexRows((ledgerRows || []).filter((r) => r && r.reviewKey));
   const items = [];
   for (const k of [...new Set([...cands.keys(), ...by.keys()])].sort()) {
-    const rs = by.get(k) || [];
+    const all = by.get(k) || [];
+    const rs = L.liveRows(all); // a reopen resets the history that decides the status
     const c = cands.get(k);
     let status; let why = '';
     const d = c ? openDisposition(c) : null; // the nightly row's split (gap-recovery-nightly planCounts) uses the same call
     const disposition = d ? d.disposition : null;
-    if (rs.some((r) => r.outcome === 'recovered')) status = c ? ST.RQ : ST.REC;
+    // pending first: an accepted text whose push failed is complete on disk, so it is not in the plan,
+    // yet it has not landed (Codex ship-check)
+    if (rs.length && rs[rs.length - 1].outcome === 'pending_push') status = ST.PEND;
+    else if (rs.some((r) => r.outcome === 'recovered')) status = c ? ST.RQ : ST.REC;
     else if (!c) continue; // never recovered and no longer open: closed elsewhere (renamed, excluded upstream)
-    else if (rs.length && rs[rs.length - 1].outcome === 'pending_push') status = ST.PEND;
-    else {
-      if (d.parked) { status = ST.PARK; why = PARKED_LABEL[d.disposition] || d.disposition; }
-      else if (rs.length) { status = ST.TN; why = reasonText(rs[rs.length - 1]); }
-      else status = c.attempts ? ST.OLD : ST.NT;
-    }
-    const last = rs[rs.length - 1];
+    else if (d.parked) { status = ST.PARK; why = PARKED_LABEL[d.disposition] || d.disposition; }
+    else if (rs.length) { status = ST.TN; why = reasonText(rs[rs.length - 1]); }
+    else status = c.attempts || all.length ? ST.OLD : ST.NT;
+    const last = all[all.length - 1];
     items.push({
       show: k.split('/')[0],
       outlet: (c && c.outlet) || (k.split('/')[1] || '').split('--')[0],
       critic: (c && c.criticName) || '',
       problem: c ? (CLASS[c.gapClass] || c.gapClass || '') : '',
-      status, why, disposition, tries: rs.length,
+      status, why, disposition, tries: all.length,
       nextRoute: c ? (STRAT[c.strategy] || (status === ST.PARK ? 'Parked' : 'Waiting (cooldown)')) : '',
       lastTry: last ? String(last.ts || '').slice(0, 10) : '',
       review: k,
@@ -144,7 +142,7 @@ function renderHtml({ items, nightlyRows = [], generatedAt, planRunId = '' }) {
   const PK = count(items.filter((i) => i.status === ST.PARK), (i) => i.why);
   const outl = new Map();
   for (const i of items) { if (!outl.has(i.outlet)) outl.set(i.outlet, {}); const o = outl.get(i.outlet); o[i.status] = (o[i.status] || 0) + 1; }
-  const left = (o) => STATUS_ORDER.filter((s) => s !== ST.REC && s !== ST.RQ && s !== ST.PEND).reduce((a, s) => a + (o[s] || 0), 0);
+  const left = (o) => STATUS_ORDER.filter((s) => s !== ST.REC && s !== ST.PEND).reduce((a, s) => a + (o[s] || 0), 0); // still-short recoveries are still open
   const topOutlets = [...outl.entries()].sort((a, b) => left(b[1]) - left(a[1])).slice(0, 20);
   const nights = nightlyRows.filter((n) => n && n.ts).slice(-30).reverse();
   const statusWord = { ran: 'Ran', failed: 'Stopped early', busy: 'Skipped (batch running)', dry_run: 'Dry run', disabled: 'Off' };
@@ -180,7 +178,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}.callout{backgr
 <section><h2>Why parked</h2>${tab(['Reason', '#Reviews'], PK.map(([p, c]) => tr([p, [num(c)]])))}</section>
 <section><h2>Why tried ones were not recovered</h2>${tab(['Reason', '#Reviews'], W.map(([p, c]) => tr([p, [num(c)]])))}</section>
 </div>
-<section><h2>By outlet (20 with the most left)</h2>${tab(['Outlet', '#Not tried', '#Older tools only', '#Tried, not found', '#Parked', '#Recovered'], topOutlets.map(([o, d]) => tr([o, [d[ST.NT] || 0], [d[ST.OLD] || 0], [d[ST.TN] || 0], [d[ST.PARK] || 0], [(d[ST.REC] || 0) + (d[ST.RQ] || 0) + (d[ST.PEND] || 0)]])))}</section>
+<section><h2>By outlet (20 with the most left)</h2>${tab(['Outlet', '#Not tried', '#Older tools only', '#Tried, not found', '#Recovered, still short', '#Parked', '#Recovered'], topOutlets.map(([o, d]) => tr([o, [d[ST.NT] || 0], [d[ST.OLD] || 0], [d[ST.TN] || 0], [d[ST.RQ] || 0], [d[ST.PARK] || 0], [(d[ST.REC] || 0) + (d[ST.PEND] || 0)]])))}</section>
 <section><h2>Every review</h2><div class="controls"><input id="q" type="search" placeholder="Search show, outlet or critic" aria-label="Search"><select id="f" aria-label="Status"><option value="">All statuses</option>${opts}</select></div>
 <p class="muted" id="cnt"></p><div class="tbl big"><table><thead><tr><th>Show</th><th>Outlet</th><th>Critic</th><th>Problem</th><th>Status</th><th>Why not yet</th><th class="num">Tries</th><th>Next route</th><th>Last try</th></tr></thead><tbody id="tb"></tbody></table></div>
 <button id="more" style="margin-top:10px">Show 200 more</button></section></div>

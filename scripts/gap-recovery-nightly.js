@@ -211,7 +211,7 @@ function main() {
   if (!DRY) row.outletFloors = outletFloorVerdict(runLedger);
   const code = finishRow(row, nightlyPath, ledgerPath);
   // BRO-8529: regenerate the owner's backlog page from tonight's plan + ledger. Never fails the night.
-  if (plan) {
+  if (plan && !DRY) { // a dry run must not overwrite the owner's page with diagnostic counts (Codex ship-check)
     const rep = spawnSync(process.execPath, [path.join(__dirname, 'gap-backlog-report.js'), `--plan=${planPath}`, `--ledger=${runLedger}`, `--nightly=${nightlyPath}`], { cwd: ROOT, encoding: 'utf8', timeout: 5 * 60000 });
     log(rep.status === 0 ? `backlog report: ${String(rep.stdout || '').trim().split('\n').pop()}` : `backlog report FAILED (exit ${rep.status}${rep.error ? `, ${rep.error.message}` : ''}): ${String(rep.stderr || '').slice(-300)}`);
   }

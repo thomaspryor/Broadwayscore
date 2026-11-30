@@ -177,6 +177,11 @@ test('openDisposition: parked only when nothing is left and nothing is waiting; 
   assert.equal(d({ strategy: null, skipped: [{ strategy: 'ANY', reason: 'excluded_record' }] }), 'excluded');
   assert.equal(d({ strategy: null, skipped: [{ strategy: 'ANY', reason: 'locked' }] }), 'waiting');
   assert.equal(d({ strategy: null, skipped: sk('adapter_nightly_off', 'url_find_exhausted') }), 'adapter_off');
+  // the real wsj shape: paid fetch is skipped because the adapter is the route; that is not a timer
+  assert.equal(d({ strategy: null, skipped: sk('adapter_nightly_off', 'url_find_exhausted', 'subscriber_outlet_paid_blind') }), 'adapter_off');
+  assert.equal(d({ strategy: null, skipped: sk('adapter_nightly_off', 'cooldown', 'subscriber_outlet_paid_blind') }), 'waiting');
+  // a scheduled route wins over the probably-complete class
+  assert.equal(d({ strategy: 'REFETCH_FREE', gapClass: 'FALSE_TRUNCATION_SUSPECT', skipped: [] }), 'actionable');
   // Plan A: a recent show is never written off, it is parked for re-check
   assert.equal(d({ strategy: null, recency: 'recent', skipped: sk('url_find_exhausted', 'no_url') }), 'recheck_recent');
   assert.equal(d({ strategy: null, recency: null, skipped: sk('url_find_exhausted') }), 'recheck_recent');
