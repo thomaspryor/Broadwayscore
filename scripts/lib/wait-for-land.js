@@ -39,6 +39,9 @@
  *      read. The landing stands: do not push the ref again; re-check with the
  *      command it prints.
  *
+ *   5  no land run registered for the ref's tip within 15 min (WAIT_FOR_LAND_NO_RUN_MS): usually a commit land.yml
+ *      already refused and was pushed again unchanged. Push a new commit.
+ *
  * A queue cancellation (Land cancelled before it did any work) is not a refusal:
  * land-retry-cancelled.yml re-runs it after the next Land completes, so this
  * keeps waiting. Since BRO-5112 queued landings wait in the landing mutex
@@ -480,12 +483,14 @@ async function main(argv) {
   try { return await waitLoop(args, deadline); } finally { require('./restart-recovery.js').clear(restartWaitId); }
 }
 
+const NO_RUN_RE = /^(?:latest run .* older tip|no land run identified)/;
+
 /** True when a waiting verdict means "no run for this tip yet" and it has lasted past the limit. */
 function noRunTooLong(why, since, now, limit) {
-  return Boolean(since) && /^latest run .* older tip|^no land run identified/.test(why) && now - since > limit;
+  return Boolean(since) && NO_RUN_RE.test(why) && now - since > limit;
 }
 
-const NO_RUN_MS = Number(process.env.WAIT_FOR_LAND_NO_RUN_MS) || 10 * 60 * 1000;
+const NO_RUN_MS = Number(process.env.WAIT_FOR_LAND_NO_RUN_MS) || 15 * 60 * 1000;
 
 async function waitLoop(args, deadline) {
   let siteFiles = null;
@@ -493,6 +498,7 @@ async function waitLoop(args, deadline) {
   let lastLine = '';
   let lastSha = null;
   let noRunSince = 0;
+  let noRunSha = null;
   for (;;) {
     let v;
     let run = null;
@@ -549,11 +555,12 @@ async function waitLoop(args, deadline) {
         return 1;
       }
       // No run ever registered for this tip: land.yml starts none for a ref pushed unchanged (the commit it already refused).
-      if (/^latest run .* older tip|^no land run identified/.test(v.why)) {
+      if (lastSha !== noRunSha) { noRunSha = lastSha; noRunSince = 0; }
+      if (NO_RUN_RE.test(v.why)) {
         noRunSince = noRunSince || Date.now();
         if (noRunTooLong(v.why, noRunSince, Date.now(), NO_RUN_MS)) {
           console.log(`${stamp()} NO RUN: ${args.ref} tip ${(lastSha || '').slice(0, 9)} has had no land.yml run for ${Math.round((Date.now() - noRunSince) / 60000)} min (${v.why}). It is probably a commit land.yml already refused: push a new commit.`);
-          return 4;
+          return 5;
         }
       } else noRunSince = 0;
       const line = `waiting: ${v.why}`;

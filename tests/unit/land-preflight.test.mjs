@@ -1197,7 +1197,8 @@ test('BRO-8562 repush: the exact tip the last land run refused is blocked, a new
   assert.equal(identicalTipRefused({ branch: 'land/x', srcSha: 'aaaa1111bbbb', env: {}, seams: { gh: mk('success') } }), null);
   assert.equal(identicalTipRefused({ branch: 'land/x', srcSha: 'aaaa1111bbbb', env: {}, seams: { gh: () => { throw new Error('x'); } } }), null, 'fails open');
   // wait-for-land: "no run for this tip" is told apart from a run in progress
-  const why = 'latest run 7 is for an older tip; the run for aaaa1111b has not registered yet';
+  const why = wfl.landVerdict({ refSha: 'aaaa1111bbbb', run: { id: 7, head_sha: 'old', status: 'completed', conclusion: 'failure' }, nowMs: 1 }).why;
+  assert.match(why, /older tip/);
   assert.equal(wfl.noRunTooLong(why, 1000, 1000 + 11 * 60000, 10 * 60000), true);
   assert.equal(wfl.noRunTooLong(why, 1000, 1000 + 5 * 60000, 10 * 60000), false);
   assert.equal(wfl.noRunTooLong('run 7 in_progress', 1000, 1e9, 10 * 60000), false);

@@ -1124,7 +1124,7 @@ export function identicalTipRefused({ branch, srcSha, env = process.env, seams =
   if (!srcSha) return null;
   const r = priorRefusedLandRun({ branch, env, seams });
   if (!r.headSha || r.headSha !== srcSha) return null;
-  return `land preflight: this exact commit (${srcSha.slice(0, 10)}) was already refused in ${r.url || 'the last land.yml run for this ref'}; pushing it again starts no new run. Commit a fix first.${r.files.length ? ` Failing: ${r.files.slice(0, 5).join(', ')}.` : ''}`;
+  return `land preflight: this exact commit (${srcSha.slice(0, 10)}) was already refused in ${r.url || 'the last land.yml run for this ref'}; pushing it again starts no new run. Commit a fix first (if the refusal was infrastructure-only, LAND_REPUSH_GUARD_DISABLE=1 skips this check).${r.files.length ? ` Failing: ${r.files.slice(0, 5).join(', ')}.` : ''}`;
 }
 
 export function fastTestsCheck({ root, base = 'origin/main', rebase, env = process.env, seams = {}, phaseMs = FAST_TESTS_PHASE_MS, branch = null }) {
