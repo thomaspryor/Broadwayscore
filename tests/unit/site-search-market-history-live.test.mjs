@@ -16,5 +16,8 @@ test('real data loads and gives the expected answers for the four JS outlets',
   assert.equal(d('timeout.com', 'broadway'), 'covered');
   assert.equal(d('timeout.com', 'off-broadway'), 'covered');
   assert.equal(d('hollywoodreporter.com', 'west-end'), 'covered');
-  assert.equal(d('deadline.com', 'west-end'), 'never-covered');
+  // deadline.com gained a real West End review by 2026-11-29, so it is now
+  // 'covered'; ew.com has still never reviewed a West End show.
+  assert.equal(d('deadline.com', 'west-end'), 'covered');
+  assert.equal(d('ew.com', 'west-end'), 'never-covered');
 });
