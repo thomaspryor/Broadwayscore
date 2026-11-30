@@ -237,7 +237,7 @@ function dirtyTracked(root = ROOT) {
 function traceRun(files, runner, log, root = ROOT) {
   if (!files.length) return true;
   const hook = path.join(root, 'scripts/lib/live-data-read-hook.mjs');
-  const env = traceEnv(process.env, log);
+  const env = traceEnv(process.env, log, root);
   const args = ['--import', hook, '--test', '--test-reporter=dot', '--test-timeout', '300000', ...files];
   const r = runner === 'tsx'
     ? spawnSync('npx', ['tsx', ...args], { cwd: root, env, stdio: ['ignore', 'ignore', 'inherit'], timeout: traceTimeoutMs() })
