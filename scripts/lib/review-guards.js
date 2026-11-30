@@ -2302,7 +2302,7 @@ function cvVerdictInputTruncated(cv, data) {
   if (cv.truncatedFetch === true) return true;
   if (data && ['truncated', 'excerpt', 'stub'].includes(data.contentTier)) return true;
   const said = [...(Array.isArray(cv.issues) ? cv.issues : []), cv.reasoning || ''].join(' ');
-  if (cv.truncated === true && CV_INPUT_TRUNCATION_TEXT.test(said)) return true;
+  if (cv.truncated === true || CV_INPUT_TRUNCATION_TEXT.test(said) || /\bonly the (?:lede|lead|opening|first paragraph)/i.test(said)) return true;
   const text = String((data && data.fullText) || '').trim();
   return text.length > 0 && /[A-Za-z0-9,]$/.test(text);
 }
@@ -2348,7 +2348,7 @@ function cvWrongArticlePromotion(data, cv, ctx = {}) {
   const excerptLift = family === 'nonReview' && cv.confidence === 'high' && !!body && excerptScore &&
     !cvVerdictInputTruncated(cv, data) &&
     // 'review' (verdict is about critic/outlet/scope, not the article type) and 'preview' stay advisory (the verifier labels real previews-period reviews so); 'news' needs the closing cue.
-    cv.articleType !== 'review' && cv.articleType !== 'preview' && (cv.articleType !== 'news' || /\bclosing\b/i.test(String(cv.reasoning || '')));
+    cv.articleTypeConfidence === 'high' && !!cv.articleType && cv.articleType !== 'review' && cv.articleType !== 'preview' && (cv.articleType !== 'news' || /\bclosing\b/i.test(String(cv.reasoning || '')));
   const ensembleSaysReview = hasHighConfidenceLlmScore(data) && !excerptLift;
   const blocked = ensembleSaysReview || skipLondon || data.allowEarlyDate || data.allowCrossMarket;
   if (family === 'nonReview' && !blocked && !cvPartialWindow && data.isNonReview !== true

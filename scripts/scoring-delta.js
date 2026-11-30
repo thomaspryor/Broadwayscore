@@ -1965,6 +1965,7 @@ function main() {
         // helpers, the mirror's high-confidence rule and the deferral.
         && (baseline.cvWrongArticlePromotion?.toString() || '') === (working.cvWrongArticlePromotion?.toString() || '')
         && (baseline.cvWrongArticleFamily?.toString() || '') === (working.cvWrongArticleFamily?.toString() || '')
+        && (baseline.cvVerdictInputTruncated?.toString() || '') === (working.cvVerdictInputTruncated?.toString() || '')
         && (baseline.cvArticleTypeNonReview?.toString() || '') === (working.cvArticleTypeNonReview?.toString() || '')
         && (baseline.cvArticleTypeVerdictIsPartialWindow?.toString() || '') === (working.cvArticleTypeVerdictIsPartialWindow?.toString() || '')
         && [...(baseline.CV_ARTICLE_TYPE_NON_REVIEW || [])].sort().join() === [...(working.CV_ARTICLE_TYPE_NON_REVIEW || [])].sort().join()

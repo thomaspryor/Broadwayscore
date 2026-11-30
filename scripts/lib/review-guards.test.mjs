@@ -852,7 +852,7 @@ test('BRO-8581: CV non-review verdict on truncated input is non-conclusive; exce
     llmScore: { score: 75, confidence: 'high', keyPhrases: [{ quote: 'The production is lively and thoroughly enjoyable.' }] },
     llmMetadata: { textSource: { type: 'excerpt' } },
   };
-  const cv = { wrongArticle: true, wrongProduction: false, confidence: 'high', isValid: false, articleType: 'feature', reasoning: 'A feature, not a review.' };
+  const cv = { wrongArticle: true, wrongProduction: false, confidence: 'high', articleTypeConfidence: 'high', isValid: false, articleType: 'feature', reasoning: 'A feature, not a review.' };
   // Complete body, verdict not on cut-off text: excerpt score no longer vetoes (any articleType).
   assert.equal(cvWrongArticlePromotion(base, cv), 'nonReview');
   // Verdict formed on cut-off text (Come From Away / Oh Mary shape): stays advisory.
@@ -865,6 +865,10 @@ test('BRO-8581: CV non-review verdict on truncated input is non-conclusive; exce
   const closing = { ...cv, articleType: 'news', reasoning: 'A closing announcement.' };
   assert.equal(cvWrongArticlePromotion(base, closing), 'nonReview');
   assert.equal(cvWrongArticlePromotion(base, { ...closing, truncated: true, reasoning: 'A closing announcement; text cut off.' }), 'advisory');
+  // Truncation evidence counts on its own (Boolean alone, prose alone); weak type confidence keeps the veto.
+  assert.equal(cvWrongArticlePromotion(base, { ...cv, truncated: true }), 'advisory');
+  assert.equal(cvWrongArticlePromotion(base, { ...cv, issues: ['Only the opening paragraph is present'] }), 'advisory');
+  assert.equal(cvWrongArticlePromotion(base, { ...cv, articleTypeConfidence: 'low' }), 'advisory');
   // A verdict whose articleType is still 'review' (outlet/critic mismatch) keeps the veto.
   assert.equal(cvWrongArticlePromotion(base, { ...cv, articleType: 'review' }), 'advisory');
   // wrongShow family is not broadened.
