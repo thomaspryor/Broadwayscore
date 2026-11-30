@@ -345,9 +345,10 @@ test('ignored-input classifier: disposable vs keep', () => {
     assert.equal(classifyIgnoredEntry(e, { untouchedSinceSetup: false, identicalToMain: false }), 'disposable', e);
   }
   assert.equal(classifyIgnoredEntry('data/x/actor-slugs.json', {}), null, 'only the exact generated paths');
-  for (const e of ['public/data/show-schedules.json', 'public/data/show-schedule-history.json', 'data/audience-buzz.json']) {
-    assert.equal(classifyIgnoredEntry(e, {}), null, `${e}: scraped data, not prebuild output`);
+  for (const e of ['data/audience-buzz.json', 'data/show-schedules.json', 'supabase/.temp/']) {
+    assert.equal(classifyIgnoredEntry(e, {}), null, `${e}: not prebuild output`);
   }
+  assert.equal(classifyIgnoredEntry('public/data/show-schedule-history.json', {}), 'disposable');
   const d = decideIgnoredInputs([{ entry: 'data/grosses.json', facts: { untouchedSinceSetup: true } }, { entry: 'data/finances/', facts: {} }]);
   assert.deepEqual(d, { safe: false, blocker: 'data/finances/', discardedCopies: ['data/grosses.json'] });
 });

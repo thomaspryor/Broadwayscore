@@ -69,8 +69,9 @@ const DISPOSABLE_PATTERNS = [
 // job worktrees (~12GB) on 2026-11-29 ("keeps: data/actor-slugs.json", then
 // "keeps: data/coverage-floor-snapshot.json"). Path -> the generator prebuild.sh
 // runs; the parity test fails if a generator stops being run by prebuild or
-// stops naming its output. Scraped/backfilled files (public/data/show-schedules*,
-// data/audience-buzz.json ...) are NOT here: they can hold unpushed data.
+// stops naming its output. Scraped or hand-built ignored files
+// (data/audience-buzz.json, data/review-texts/, supabase/.temp/ ...) are NOT
+// here: they can hold unpushed data.
 const PREBUILD_OUTPUTS = {
   'data/actor-slugs.json': 'scripts/build-actor-slugs-manifest.js',
   'data/cast-manifest.json': 'scripts/build-cast-manifest.js',
@@ -80,6 +81,9 @@ const PREBUILD_OUTPUTS = {
   'public/data/diary-lookup.json': 'scripts/generate-diary-data.js',
   'public/data/related-shows-mobile.json': 'scripts/generate-related-shows-mobile.js',
   'public/data/stats-shows.json': 'scripts/generate-stats-shows.js',
+  // Overwritten whole from the TRACKED data/show-schedules*.json; nothing else writes them.
+  'public/data/show-schedules.json': 'scripts/generate-show-schedules-mobile.js',
+  'public/data/show-schedule-history.json': 'scripts/generate-show-schedules-mobile.js',
 };
 
 /**
