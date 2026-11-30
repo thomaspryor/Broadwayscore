@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T19:24:19.543Z",
+  "generatedAt": "2026-11-30T21:38:32.184Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -175,20 +175,36 @@
   "feedsChecked": 88,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "front-row-center",
-      "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
+      "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
     {
-      "outletId": "times-square-chronicles",
-      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
+      "outletId": "cote-notices",
+      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
-      "outletId": "londontheatre1",
-      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
+      "outletId": "theartsdispatch",
+      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+    },
+    {
+      "outletId": "rolandcat",
+      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+    },
+    {
+      "outletId": "matineemouse",
+      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "londonpubtheatres",
+      "error": "Client network socket disconnected before secure TLS connection was established"
     }
   ],
-  "itemsScanned": 917,
-  "matchedGaps": 9,
+  "itemsScanned": 919,
+  "matchedGaps": 10,
   "possibleGaps": 17,
   "gaps": [
     {
@@ -253,6 +269,15 @@
       "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/",
       "headline": "It’s a Wonderful Life: It’s A Generally Wonderful Show",
       "publishDate": "2026-11-23"
+    },
+    {
+      "showId": "its-a-wonderful-life-off-west-end-2026",
+      "title": "It’s a Wonderful Life",
+      "level": "matched",
+      "outletId": "times-square-chronicles",
+      "url": "https://t2conline.com/its-a-wonderful-life-a-little-christmas-magic-on-broadway/",
+      "headline": "It’s a Wonderful Life: A Little Christmas Magic on Broadway",
+      "publishDate": "2026-11-24"
     },
     {
       "showId": "its-a-wonderful-life-off-west-end-2026",
