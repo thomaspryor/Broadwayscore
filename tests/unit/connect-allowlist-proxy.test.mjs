@@ -12,7 +12,7 @@ test('checkTarget allows only OpenAI/ChatGPT hosts on 443', () => {
   }
   for (const bad of [
     'github.com:443', 'api.github.com:443', 'api.openai.com:80', 'api.openai.com:22', 'api.openai.com',
-    'api.openai.com.evil.com:443', 'evilapi.openai.com:443', 'a.b.chatgpt.com:443', 'chatgpt.com.:8443',
+    'api.openai.com.evil.com:443', 'evilapi.openai.com:443', 'a.b.chatgpt.com:443', 'chatgpt.com.:443', 'a..chatgpt.com:443', 'evilchatgpt.com:443',
     '127.0.0.1:443', '[::1]:443', '10.0.0.1:443', 'user@api.openai.com:443', 'api.openai.com/x:443', '', 'api.openai.com:443 x',
     'linear.app:443', 'api.linear.app:443', 'generativelanguage.googleapis.com:443',
   ]) {

@@ -9,8 +9,9 @@
  * a sandbox process asking this port for github.com, an IP literal, port 22 or a plain GET is refused.
  *
  * The tunnel is opaque bytes (TLS ends at OpenAI or at the container proxy's own CA, as for any client).
- * Upstream: the runner's own HTTPS_PROXY when set (CONNECT through it), otherwise a direct dial that
- * refuses loopback, private and link-local addresses.
+ * Upstream: the runner's own HTTPS_PROXY when set (CONNECT through it; that proxy resolves names, so the
+ * private-address check below applies only to direct dials, and its URL may carry credentials: never log it),
+ * otherwise a direct dial that refuses loopback, private and link-local addresses.
  */
 const net = require('net');
 const dns = require('dns');
@@ -25,7 +26,8 @@ const DEFAULT_ALLOW = [
 function checkTarget(target, allow = DEFAULT_ALLOW) {
   const m = /^([^\s:@/\\[\]]+):(\d{1,5})$/.exec(String(target || ''));
   if (!m) return { reason: 'target is not a plain host:port' };
-  const host = m[1].toLowerCase().replace(/\.$/, '');
+  const host = m[1].toLowerCase();
+  if (host.endsWith('.') || host.includes('..')) return { reason: 'empty label' };
   if (Number(m[2]) !== 443) return { reason: 'only port 443 is allowed' };
   if (net.isIP(host)) return { reason: 'IP literals are not allowed' };
   if (!allow.some((re) => re.test(host))) return { reason: `${host} is not an allowed host` };
@@ -51,7 +53,8 @@ function isPrivateAddress(addr) {
 function dialDirect({ host, port }, cb) {
   dns.lookup(host, { all: true }, (err, addrs) => {
     if (err) return cb(err);
-    const ok = addrs.find((a) => !isPrivateAddress(a.address));
+    // Every record is checked and the connect uses that exact address (no second lookup: no rebinding).
+    const ok = addrs[0];
     if (!ok || addrs.some((a) => isPrivateAddress(a.address))) return cb(new Error(`${host} resolves to a private address`));
     const s = net.connect({ host: ok.address, port }, () => cb(null, s));
     s.once('error', (e) => cb(e));
