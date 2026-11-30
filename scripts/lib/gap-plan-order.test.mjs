@@ -228,3 +228,16 @@ test('--fresh-first also decides who gets a URL_FIND slot (BRO-8277)', () => {
   assert.deepEqual(pick({}), ['new-2026/nytimes--retry.json']);
   assert.deepEqual(pick({ freshFirst: true }), ['old-2019/blog--fresh.json']);
 });
+
+test('intakeFirst: a never-tried gap that arrived this week goes before every band; old or tried ones keep the base order (BRO-8529)', () => {
+  const now = Date.parse('2026-11-30T00:00:00Z');
+  const cmp = PO.intakeFirst(PO.compareByBand(), { nowMs: now });
+  const recentRetry = { reviewKey: 'a', recency: 'recent', outletId: 'nytimes', showId: 'x-2026', attempts: 3, lastTryMs: 1, firstSeenMs: now - 60 * 864e5 };
+  const freshHistoric = { reviewKey: 'b', recency: 'historic', outletId: 'some-blog', attempts: 0, firstSeenMs: now - 2 * 864e5 };
+  const oldHistoric = { reviewKey: 'c', recency: 'historic', outletId: 'some-blog', attempts: 0, firstSeenMs: now - 30 * 864e5 };
+  const freshTried = { reviewKey: 'd', recency: 'historic', outletId: 'some-blog', attempts: 1, lastTryMs: 5, firstSeenMs: now - 864e5 };
+  const sorted = [oldHistoric, freshTried, recentRetry, freshHistoric].sort(cmp).map((c) => c.reviewKey);
+  assert.equal(sorted[0], 'b');
+  assert.deepEqual(sorted.slice(1), [recentRetry, oldHistoric, freshTried].sort(PO.compareByBand()).map((c) => c.reviewKey));
+  assert.equal(cmp({ ...freshHistoric, firstSeenMs: null }, oldHistoric), PO.compareByBand()({ ...freshHistoric, firstSeenMs: null }, oldHistoric)); // undated: no lane
+});

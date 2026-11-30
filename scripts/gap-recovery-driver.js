@@ -185,13 +185,14 @@ function planCandidates({ dir, shows, outlets, ledgerIndex, runGates }) {
       outlet: review.outlet, criticName: review.criticName, source: review.source, url: review.url || null,
       gapClass: row.gapClass, subclass: row.subclass, recency: row.recency, contentTier: review.contentTier || null,
       showDate: (show && (show.openingDate || show.previewsStartDate)) || null,
+      firstSeenMs: Date.parse(review.firstSeenAt || '') || null, // BRO-8529 intake lane (gap-plan-order.intakeFirst)
       tier: (outlets[review.outletId || row.outletId] && outlets[review.outletId || row.outletId].tier) || null,
       attempts: facts.attempts, lastTryMs: facts.lastTryMs, ledgerAttempts: facts.ledgerAttempts, legacyTries: facts.legacyTries, legacyEvidence: facts.legacyEvidence, firstFetchOnly: facts.firstFetchOnly,
       urlFindLastTryMs: L.liveRows(ledgerIndex.get(reviewKey) || []).filter((r) => r.strategy === 'URL_FIND').reduce((m, r) => Math.max(m, Date.parse(r.ts) || 0), 0),
       show, strategy: sel.strategy, skipped: sel.skipped, bytesBefore: (review.fullText || '').length, reselect: owned ? null : reselect,
     });
   }
-  out.sort(OPTS.freshFirst ? PO.freshFirst(compareCandidates) : compareCandidates);
+  out.sort(PO.intakeFirst(OPTS.freshFirst ? PO.freshFirst(compareCandidates) : compareCandidates));
   return out;
 }
 

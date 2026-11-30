@@ -104,6 +104,26 @@ function attemptFacts(liveRows, { review = null, reopenedAtMs = 0 } = {}) {
 }
 
 /**
+ * BRO-8529 intake lane (always on): a gap that ARRIVED in the last `days` (the review file's
+ * firstSeenAt) and has no try of any kind goes before everything else, so a new excerpt-only
+ * review is tried the next night instead of queueing behind the whole backlog. Measured
+ * 2026-11-30: of 945 gaps first seen in 21 days, first try p50 14h but p90 254h (new reviews
+ * of older shows sat in bands 3-4 behind every recent-show retry). Inflow is ~45/day, so the
+ * lane cannot starve the backlog. Inside the lane, and outside it, the base order holds.
+ * @param {(a,b)=>number} base
+ * @param {{nowMs?:number, days?:number}} [o]
+ */
+function intakeFirst(base, { nowMs = Date.now(), days = 7 } = {}) {
+  const since = nowMs - days * 864e5;
+  const fresh = (c) => (c.attempts || 0) === 0 && Number(c.firstSeenMs) >= since;
+  return (a, b) => {
+    const fa = fresh(a); const fb = fresh(b);
+    if (fa !== fb) return fa ? -1 : 1;
+    return base(a, b);
+  };
+}
+
+/**
  * BRO-8277 one-off batch order (driver --fresh-first): a gap with no try of any
  * kind goes before every retry, across bands; inside each half the base order holds.
  */
@@ -335,7 +355,7 @@ function groupBrowserSessions(work, adapterNameOf) {
 
 module.exports = {
   groupBrowserSessions,
-  bandOf, attemptFacts, legacyTryFacts, freshFirst, compareByBand, noGainStreak, backoffHours, backoffGate, identicalRefetchProof, subscriberReadProof, subscriberReadDetail, equalLengthNotLonger,
+  bandOf, attemptFacts, legacyTryFacts, intakeFirst, freshFirst, compareByBand, noGainStreak, backoffHours, backoffGate, identicalRefetchProof, subscriberReadProof, subscriberReadDetail, equalLengthNotLonger,
   slotSplit, urlFindSliceMs, urlFindSliceExhausted, urlFindSliceOpts, runBudgetMin,
   BACKOFF_BASE_H, BACKOFF_CAP_H, IDENTICAL_REFETCH_PROOF,
 };
