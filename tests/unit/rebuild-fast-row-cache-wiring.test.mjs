@@ -1,0 +1,51 @@
+/**
+ * BRO-8503 stage 2: rebuild-fast.yml wires the per-show row cache.
+ * Pins the parts a later edit could silently drop: the job-level mode (so the
+ * commit step's redo uses it too), dispatch-only restore, cron-only save with a
+ * per-run key, and the prune that keeps the actions-cache budget (BRO-3887).
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const require = createRequire(import.meta.url);
+const yaml = require('js-yaml');
+const ROOT = path.resolve(import.meta.dirname, '..', '..');
+const wf = yaml.load(fs.readFileSync(path.join(ROOT, '.github/workflows/rebuild-fast.yml'), 'utf8'));
+const job = wf.jobs['rebuild-fast'];
+const step = (name) => job.steps.find(s => s.name === name);
+const idx = (name) => job.steps.findIndex(s => s.name === name);
+
+test('row cache mode is set at job level: on for dispatch, write for cron', () => {
+  assert.equal(job.env.REBUILD_ROW_CACHE, "${{ github.event_name == 'workflow_dispatch' && 'on' || 'write' }}");
+  for (const s of job.steps) assert.ok(!(s.env && 'REBUILD_ROW_CACHE' in s.env), `${s.name} overrides the job-level mode`);
+});
+
+test('dispatch restores before the rebuild; only cron saves, after it', () => {
+  const restore = step('Restore row cache');
+  assert.match(restore.if, /github\.event_name == 'workflow_dispatch'/);
+  assert.equal(restore.with.path, '.cache/rebuild-row-cache.json');
+  assert.match(restore.with['restore-keys'], /^rebuild-row-cache-v1-\s*$/);
+  assert.ok(idx('Restore row cache') < idx('Rebuild reviews.json'));
+  const key = step('Row cache key');
+  assert.match(key.if, /steps\.rebuild\.outcome == 'success'/);
+  assert.match(key.if, /github\.event_name != 'workflow_dispatch'/);
+  assert.match(key.run, /date -u \+%Y%m%d%H/, 'per-run key so a quiet day still refreshes the cache');
+  assert.doesNotMatch(JSON.stringify(job.steps), /rebuild-row-cache-v1-[^"]*run_id/);
+  const save = step('Save row cache');
+  assert.equal(save['continue-on-error'], true);
+  assert.equal(save.with.path, '.cache/rebuild-row-cache.json');
+  assert.ok(idx('Rebuild reviews.json') < idx('Save row cache'));
+});
+
+test('a successful save is pruned to the newest 2 with a token', () => {
+  const prune = step('Prune row cache');
+  assert.match(prune.if, /steps\.save_row_cache\.outcome == 'success'/);
+  assert.equal(prune['continue-on-error'], true);
+  assert.equal(prune.env.GH_TOKEN, '${{ github.token }}');
+  assert.match(prune.run, /prune-github-actions-cache\.js "rebuild-row-cache-v1-" --ref="\$\{\{ github\.ref \}\}" --keep=2/);
+  assert.equal(step('Save row cache').id, 'save_row_cache');
+  assert.equal(wf.permissions.actions, 'write');
+});
