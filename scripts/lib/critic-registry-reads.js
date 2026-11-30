@@ -113,7 +113,12 @@ function lookup(kind, key) {
 }
 
 /** Start recording one show's lookups. */
-function begin() { rec = { seen: new Set(), lookups: [] }; }
+function begin() {
+  // A show built while the registry was missing or unreadable records that fact: the readers short-circuit
+  // on a null registry before any per-critic lookup, so without it the entry would replay after the file returns.
+  rec = { seen: new Set(), lookups: [['present', '', sigOf(kinds.get('present')(''))]] };
+  rec.seen.add('present\0');
+}
 /** Stop recording; returns the show's lookups [[kind, key, sig], ...]. */
 function end() { const r = rec ? rec.lookups : []; rec = null; return r; }
 /** True when every recorded lookup still gives the same answer. An unknown kind never matches. */
@@ -136,6 +141,7 @@ const criticEntry = defineLookup('critic', (slug) => {
   return Object.prototype.hasOwnProperty.call(c, slug) ? c[slug] : undefined;
 });
 defineLookup('all', () => rawCritics());
+defineLookup('present', () => rawRegistry() !== null);
 
 const AFFILIATION_FIELDS = ['displayName', 'primaryOutlet', 'knownOutlets', 'isFreelancer'];
 /**
@@ -143,16 +149,19 @@ const AFFILIATION_FIELDS = ['displayName', 'primaryOutlet', 'knownOutlets', 'isF
  * every audit for any critic who gained a review; a reader that needs only who the
  * critic writes for should use this so that churn does not rebuild its shows.
  */
+function affiliationOf(entry) {
+  if (!entry) return undefined;
+  const out = {};
+  for (const f of AFFILIATION_FIELDS) if (entry[f] !== undefined) out[f] = entry[f];
+  return out;
+}
 const criticAffiliation = defineLookup('critic-affiliation', (slug) => {
   const c = rawCritics();
-  if (!Object.prototype.hasOwnProperty.call(c, slug) || !c[slug]) return undefined;
-  const out = {};
-  for (const f of AFFILIATION_FIELDS) if (c[slug][f] !== undefined) out[f] = c[slug][f];
-  return out;
+  return Object.prototype.hasOwnProperty.call(c, slug) ? affiliationOf(c[slug]) : undefined;
 });
 const hasAnyCritic = defineLookup('nonempty', () => Object.keys(rawCritics()).length > 0);
 
-function makeView(read) {
+function makeView(read, rawEntry) {
   return new Proxy({}, {
     get(_t, prop) { return typeof prop === 'string' ? read(prop) : undefined; },
     has(_t, prop) { return typeof prop === 'string' && read(prop) !== undefined; },
@@ -162,7 +171,7 @@ function makeView(read) {
     getOwnPropertyDescriptor(_t, prop) {
       const c = rawCritics();
       if (typeof prop !== 'string' || !Object.prototype.hasOwnProperty.call(c, prop)) return undefined;
-      return { value: read === criticEntry ? c[prop] : undefined, enumerable: true, configurable: true, writable: false };
+      return { value: rawEntry(c[prop]), enumerable: true, configurable: true, writable: false };
     },
     set() { throw new Error('critic-registry-reads: the critics view is read-only'); },
     defineProperty() { throw new Error('critic-registry-reads: the critics view is read-only'); },
@@ -172,7 +181,7 @@ function makeView(read) {
 
 let _affView = null;
 /** Like criticsView(), but view[slug] is criticAffiliation(slug). */
-function affiliationView() { return _affView || (_affView = makeView(criticAffiliation)); }
+function affiliationView() { return _affView || (_affView = makeView(criticAffiliation, affiliationOf)); }
 
 /** Empty check that works on a plain critics object and on either view (views record a 'nonempty' lookup, not 'all'). */
 function isEmpty(critics) {
@@ -187,7 +196,7 @@ let _view = null;
  * dependency. Entries are the raw objects: callers must not mutate them.
  * _meta is not offered through it; nothing in a show's rows may depend on it.
  */
-function criticsView() { return _view || (_view = makeView(criticEntry)); }
+function criticsView() { return _view || (_view = makeView(criticEntry, (e) => e)); }
 
 /**
  * The registry as { _meta, critics } where critics is criticsView(), or null

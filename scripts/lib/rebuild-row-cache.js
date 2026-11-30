@@ -278,7 +278,7 @@ function startReadTracking({ reviewTextsDir, env = process.env } = {}) {
   // review-texts root is skipped: its listing is the run's show order, already in the global key.
   fs.existsSync = function trackedExistsSync(p) {
     const abs = toAbs(p);
-    if (abs && isTrackedPath(abs, reviewTextsDir)) readPaths.add(abs);
+    if (abs && !registryReads.readingUntracked() && isTrackedPath(abs, reviewTextsDir)) readPaths.add(abs);
     return orig.existsSync.call(this, p);
   };
   fs.readdirSync = function trackedReaddirSync(p, ...rest) {

@@ -63,7 +63,7 @@ test('a rewritten _meta and an unrelated critic keep a show replayable; a change
   assert.equal(reads.criticAffiliation('bob-critic').primaryOutlet, 'vulture');
   assert.equal(view['nobody'], undefined);
   const lookups = reads.end();
-  assert.deepEqual(lookups.map(l => l.slice(0, 2)), [['critic', 'ann-critic'], ['critic-affiliation', 'bob-critic'], ['critic', 'nobody']]);
+  assert.deepEqual(lookups.map(l => l.slice(0, 2)), [['present', ''], ['critic', 'ann-critic'], ['critic-affiliation', 'bob-critic'], ['critic', 'nobody']]);
 
   // audit rewrite: new stamp, Cy gained reviews, Bob's count changed (affiliation lookup ignores counts)
   const r2 = registry({ 'cy-critic': { ...registry().critics['cy-critic'], totalReviews: 9, outletCounts: { variety: 9 } } });
@@ -90,7 +90,7 @@ test('iteration records one whole-map dependency, not one per critic; unknown ki
   reads.begin();
   Object.entries(reads.criticsView());
   const lookups = reads.end();
-  assert.deepEqual(lookups.map(l => l[0]), ['all']);
+  assert.deepEqual(lookups.map(l => l[0]), ['present', 'all']);
   assert.equal(reads.matches(lookups), true);
   reads._internal.setRaw(registry({ 'dee-critic': { displayName: 'Dee' } }));
   assert.equal(reads.matches(lookups), false);
@@ -162,4 +162,24 @@ test('no rebuild-path module reads critic-registry.json except through critic-re
     }
   }
   assert.deepEqual(offenders, []);
+});
+
+test('a show recorded while the registry was missing does not replay once it returns (ship-check: fail-open)', () => {
+  reads._internal.setRaw(null);
+  reads.begin();
+  assert.equal(reads.trackedRegistry(), null);
+  const lookups = reads.end();
+  assert.ok(lookups.some(l => l[0] === 'present'), 'every show records whether the registry was there');
+  assert.equal(reads.matches(lookups), true, 'still missing: same answer');
+  reads._internal.setRaw(registry());
+  assert.equal(reads.matches(lookups), false, 'registry appeared: the show must rebuild');
+});
+
+test('affiliationView and criticsView expose real descriptors (Object.assign / spread see entries)', () => {
+  reads._internal.setRaw(registry());
+  const aff = { ...reads.affiliationView() };
+  assert.equal(aff['ann-critic'].primaryOutlet, 'nyt');
+  assert.equal('totalReviews' in aff['ann-critic'], false, 'affiliation view carries no counts');
+  const full = { ...reads.criticsView() };
+  assert.equal(full['bob-critic'].totalReviews, 12);
 });
