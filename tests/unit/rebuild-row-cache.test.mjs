@@ -223,3 +223,48 @@ test('digestShowDir changes when one file changes and is stable otherwise', () =
     assert.equal(lib.digestShowDir(path.join(dir, 'missing')), 'none');
   } finally { fs.rmSync(dir, RM); }
 });
+
+test('a key the replayed show created merges with what an earlier rebuilt show put there', () => {
+  // Recorded: show B ran when nobody had made stats.skipped / list / outlets.nyt yet.
+  const rec = { stats: {} };
+  const snap = snapshot(rec);
+  rec.stats.skipped = 1; rec.stats.list = ['b']; rec.stats.outlets = { nyt: new Set(['b']) };
+  const delta = JSON.parse(JSON.stringify(diff(snap, rec)));
+  // This run: show A (earlier, rebuilt) made the same keys first.
+  const now = { stats: { skipped: 2, list: ['a'], outlets: { nyt: new Set(['a']) } } };
+  apply(now, delta);
+  assert.equal(now.stats.skipped, 3);
+  assert.deepEqual(now.stats.list, ['a', 'b']);
+  assert.deepEqual([...now.stats.outlets.nyt], ['a', 'b']);
+});
+
+test('a replaying run keeps the loaded manifest files and the original age', () => {
+  const dir = tmp();
+  const repoTmp = fs.mkdtempSync(path.join(path.resolve(import.meta.dirname, '..', '..'), 'tmp-row-cache-'));
+  try {
+    const lazy = path.join(repoTmp, 'lazy.json');
+    fs.writeFileSync(lazy, '1');
+    const cachePath = path.join(dir, 'c.json');
+    let t = 1000;
+    const mk = (mode, reads) => lib.createRowCache({ mode, cachePath, now: () => t, maxAgeMs: 5000, tracker: { readPaths: new Set(reads), writtenShows: new Set() }, log: () => {} });
+    const fp = lib.createFingerprintRecorder(new Map());
+    const run1 = mk('write', [lazy]);
+    run1.processShow('a', 's', { run: () => {}, shared: {}, setShared: () => {}, allReviews: [], onRow: () => {}, fp });
+    run1.save('g');
+    t = 4000; // replaying run does not read lazy.json itself
+    const run2 = mk('on', []);
+    run2.load('g');
+    run2.processShow('a', 's', { run: () => {}, shared: {}, setShared: () => {}, allReviews: [], onRow: () => {}, fp });
+    assert.equal(run2.counts.replayed, 1);
+    run2.save('g');
+    fs.writeFileSync(lazy, '2');
+    const run3 = mk('on', []);
+    run3.load('g');
+    assert.match(run3.summary(), /input changed: .*lazy\.json/);
+    fs.writeFileSync(lazy, '1');
+    t = 7000; // 6s after the entry was first recorded, though saved again at 4s
+    const run4 = mk('on', []);
+    run4.load('g');
+    assert.match(run4.summary(), /older than/);
+  } finally { fs.rmSync(dir, RM); fs.rmSync(repoTmp, RM); }
+});
