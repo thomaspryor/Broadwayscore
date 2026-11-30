@@ -113,6 +113,8 @@ export function transcriptView(transcriptPath) {
     // Only cross-session-message envelopes count; other enqueues (typed prompts, task notices) are ignored. These events
     // are kind:'queued', never kind:'in', so the dispatch prompt below is still the first real turn.
     if (o.type === 'queue-operation') {
+      // the queue ledger: a 'remove' takes a queued notice out of the queue (oldest first)
+      if (o.operation === 'remove') events.push({ kind: 'qremove', idx: idx++, ts: Date.parse(o.timestamp) || 0 });
       if (o.operation === 'enqueue') {
         const text = typeof o.content === 'string' ? o.content : textOf(o.content);
         for (const block of crossSessionMessages(text)) events.push({ kind: 'queued', idx: idx++, from: senderOf(block), key: keyOf(block), ts: Date.parse(o.timestamp) || 0 });
@@ -120,7 +122,7 @@ export function transcriptView(transcriptPath) {
         // queued-remote-notifications task-notice whose summary only counts them ("message from another Claude session: N");
         // the envelope (and so the sender) appears later in the ReadNotifications result. Anonymous until read.
         const n = anonPeerCount(text);
-        if (n > 0) events.push({ kind: 'queued', anon: true, count: n, idx: idx++, from: '', key: '', ts: Date.parse(o.timestamp) || 0 });
+        if (n > 0) events.push({ kind: 'queued', anon: true, idx: idx++, from: '', key: '', ts: Date.parse(o.timestamp) || 0 });
       }
       continue;
     }
@@ -141,6 +143,10 @@ export function transcriptView(transcriptPath) {
         // (never the tool_use's idx, which can precede the report). Task notifications, GitHub events and scheduled
         // triggers in the same result are not messages. A worker's own subagent reports (agent-message) never count.
         if (e.ok && e.name === 'readnotifications') {
+          // ReadNotifications drains the queue and says so: "0 notifications remain queued" means every notice enqueued before
+          // this result was delivered, however many envelopes it carried (BRO-8544: one read can deliver several messages).
+          const remain = [...e.result.matchAll(/\b(\d+) notifications? remain(?:s)? queued/g)].pop();
+          events.push({ kind: 'drain', idx: idx++, remain: remain ? Number(remain[1]) : null });
           for (const block of crossSessionMessages(e.result)) events.push({ kind: 'in', idx: idx++, text: block, via: 'notification', from: senderOf(block), key: keyOf(block) });
         }
       }
@@ -218,18 +224,15 @@ export function unhandledPeerDecision({ view, env = {}, mode = 'stop', nowMs = D
     if (e.kind === 'queued') l.q.push({ idx: e.idx, ts: e.ts }); else l.r.push(e.idx);
   }
   const seen = [];
-  // anonymous queue notices (sender unknown until read): the pending ones are those no ReadNotifications result has delivered yet.
-  // A read whose message has a keyed queue entry is paired above; every other read (any sender) consumes one anonymous notice.
+  // anonymous queue notices (sender unknown until read). Replay the queue ledger in order: an enqueue adds a notice, a 'remove'
+  // takes the oldest out, and a ReadNotifications result reporting "0 notifications remain queued" drains all of them.
   const anon = [];
-  for (const e of view.events) if (e.kind === 'queued' && e.anon) for (let i = 0; i < e.count; i++) anon.push(e.ts);
-  if (anon.length) {
-    let reads = 0, paired = 0;
-    for (const e of view.events) if (e.kind === 'in' && e.via === 'notification') reads++;
-    for (const l of lists.values()) paired += Math.min(l.q.length, l.r.length);
-    const delivered = reads - paired; // reads of any sender not already matched to a keyed queue entry (reads from non-parents count too)
-    const pending = anon.slice(Math.max(0, delivered));
-    if (pending.length) seen.push({ from: '', ts: pending[0], readIdx: null });
+  for (const e of view.events) {
+    if (e.kind === 'queued' && e.anon) anon.push(e.ts);
+    else if (e.kind === 'qremove') anon.shift();
+    else if (e.kind === 'drain' && e.remain === 0) anon.length = 0;
   }
+  if (anon.length) seen.push({ from: '', ts: anon[0], readIdx: null });
   for (const l of lists.values()) {
     const n = Math.max(l.q.length, l.r.length);
     for (let i = 0; i < n; i++) seen.push({ from: l.from, ts: l.q[i] ? l.q[i].ts : 0, readIdx: l.r[i] === undefined ? null : l.r[i] });

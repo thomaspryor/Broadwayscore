@@ -476,11 +476,44 @@ test('BRO-8544: the real enqueue format (queued-remote-notifications notice) cou
   assert.equal((await atStop([...steps, { tool: 'ReadNotifications', result: notif(parentFix) }, { tool: SEND, input: { session_id: '@parent', message: 'ack, fixing' } }])).code, 0);
 });
 
-test('BRO-8544: anonymous notices are counted, not just seen (2 notices, 1 read, still unread; GitHub-only notices ignored)', async () => {
-  const base = [queuedPrompt, { queue: 'enqueue', content: anonNotice(1), ts: OLD }, { queue: 'enqueue', content: anonNotice(1), ts: '2026-11-30T08:40:53.000Z' }];
-  assert.match((await beforeReport([...base, { tool: 'ReadNotifications', result: notif(parentFix) }])).stdout || '', /still queued and unread/, 'second notice not yet read');
-  assert.ok(!blocked(await beforeReport([...base, { tool: 'ReadNotifications', result: notif(parentFix, peerMsg(PARENT.id, 'second correction')) }])), 'one read delivered both');
+const notifRemain = (n, ...bodies) => `[SYSTEM NOTIFICATION - NOT USER INPUT]\nExactly ${bodies.length} notification(s) were queued.\n${bodies.join('\n')}\n${n} notifications remain queued.`;
+const second = peerMsg(PARENT.id, 'second correction: also reopen the card');
+
+test('BRO-8544: one read delivering several messages drains the queue (a count-2 notice, one read, 2 envelopes, allows)', async () => {
+  const steps = [queuedPrompt, { queue: 'enqueue', content: anonNotice(2), ts: OLD }];
+  assert.match((await beforeReport(steps)).stdout || '', /still queued and unread/, 'pending before the read');
+  assert.ok(!blocked(await beforeReport([...steps, { tool: 'ReadNotifications', result: notif(parentFix, second) }])), 'one read, two envelopes, 0 remain');
+  // two notices enqueued, one read that drains both
+  const two = [queuedPrompt, { queue: 'enqueue', content: anonNotice(1), ts: OLD }, { queue: 'enqueue', content: anonNotice(1), ts: '2026-11-30T08:40:53.000Z' }];
+  assert.ok(!blocked(await beforeReport([...two, { tool: 'ReadNotifications', result: notif(parentFix) }])), '0 remain drains every earlier notice');
+});
+
+test('BRO-8544: a notice that was enqueued and then removed from the queue is not pending', async () => {
+  const steps = [queuedPrompt, { queue: 'enqueue', content: anonNotice(1), ts: OLD }];
+  assert.match((await beforeReport(steps)).stdout || '', /still queued and unread/);
+  assert.ok(!blocked(await beforeReport([...steps, { queue: 'remove', ts: '2026-11-30T08:32:10.000Z' }])), 'removed from the queue');
+});
+
+test('BRO-8544: real pending cases still deny (notice after the last drain; a read that leaves messages queued; GitHub-only notice ignored)', async () => {
+  const drained = [queuedPrompt, { queue: 'enqueue', content: anonNotice(1), ts: OLD }, { tool: 'ReadNotifications', result: notif(parentFix) }];
+  assert.ok(!blocked(await beforeReport(drained)));
+  assert.match((await beforeReport([...drained, { queue: 'enqueue', content: anonNotice(1), ts: '2026-11-30T09:02:00.000Z' }])).stdout || '', /still queued and unread/, 'a new notice after the drain');
+  const partial = [queuedPrompt, { queue: 'enqueue', content: anonNotice(1), ts: OLD }, { tool: 'ReadNotifications', result: notifRemain(1, parentFix) }, { queue: 'enqueue', content: anonNotice(1), ts: '2026-11-30T09:02:00.000Z' }];
+  assert.match((await beforeReport(partial)).stdout || '', /still queued and unread/);
   const gh = '<task-notification>\n<task-type>queued-remote-notifications</task-type>\n<summary>1 unread notification (GitHub activity: 1)</summary>\n</task-notification>';
   assert.ok(!blocked(await beforeReport([queuedPrompt, { queue: 'enqueue', content: gh, ts: OLD }])), 'a non-peer notice is not a peer message');
   assert.ok(!blocked(await beforeReport([queuedPrompt, { queue: 'enqueue', content: anonNotice(1), ts: new Date().toISOString() }])), 'a just-queued notice is mid-flight');
+});
+
+test('BRO-8544: a long session (45 notices, a mix of 1- and 2-message reads) allows after every read and denies before', async () => {
+  const steps = [queuedPrompt];
+  for (let i = 0; i < 45; i++) {
+    const n = i % 7 === 0 ? 2 : 1;
+    steps.push({ queue: 'enqueue', content: anonNotice(n), ts: '2026-11-30T08:' + String(10 + (i % 40)).padStart(2, '0') + ':00.000Z' });
+    if (i % 5 === 4) steps.push({ queue: 'remove', ts: '2026-11-30T08:59:00.000Z' }); // the harness also removes some from the queue
+    steps.push({ tool: 'ReadNotifications', result: n === 2 ? notif(parentFix, second) : notif(parentFix) });
+  }
+  assert.ok(!blocked(await beforeReport(steps)), 'allow after 45 reads');
+  const before = [...steps, { queue: 'enqueue', content: anonNotice(1), ts: '2026-11-30T09:30:00.000Z' }];
+  assert.match((await beforeReport(before)).stdout || '', /still queued and unread/, 'deny before the next read');
 });
