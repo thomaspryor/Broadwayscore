@@ -33,11 +33,8 @@ const { readPageByline, bylineConflictStands } = require('./lib/page-byline');
 const { isolateForIngest } = require('./lib/multi-show-section-extract');
 const { findCrossShowOwners } = require('./lib/url-ownership');
 
-// An override id is used verbatim; flag a typo instead of writing a file under a bogus outletId.
-function isRegisteredOutletId(id) {
-  const reg = require('../data/outlet-registry.json');
-  return Object.prototype.hasOwnProperty.call(reg.outlets || {}, id);
-}
+// An override id is used verbatim, so an unregistered id is refused (BRO-8524), not just warned.
+const { checkOutletOverride } = require('./lib/outlet-override-guard');
 
 // Parse CLI args
 const args = process.argv.slice(2);
@@ -187,10 +184,13 @@ async function main() {
     // Resolve outlet
     let outletId = outletOverride;
     let outletName = outletOverride;
-    if (outletOverride && !isRegisteredOutletId(outletOverride)) {
-      const msg = `Outlet override "${outletOverride}" is not in data/outlet-registry.json — check the id: ${url}`;
-      results.warnings.push(`${prefix} ${msg}`);
-      console.log(`::warning::${msg}`);
+    const overrideCheck = checkOutletOverride(outletOverride, url);
+    if (!overrideCheck.ok) {
+      console.log(`${prefix} ⚠️  SKIPPED (refused outlet override): ${url}`);
+      console.log(`::error::${overrideCheck.reason}`);
+      results.warnings.push(`${prefix} ${overrideCheck.reason}`);
+      results.failed++;
+      continue;
     }
 
     if (!outletId) {

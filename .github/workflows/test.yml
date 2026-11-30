@@ -5090,6 +5090,11 @@ jobs:
       - name: Ordinal publishDate guard parity (BRO-2836)
         run: node scripts/test-ordinal-publishdate-guards.js
 
+      - name: Outlet override guard (BRO-8524)
+        # New gate lands advisory first (CLAUDE.md section 19); fixture plus real-registry cases.
+        continue-on-error: true
+        run: node scripts/test-outlet-override-guard.js
+
       - name: URL-wipe hold class guard (BRO-7304)
         # New gate lands advisory first (CLAUDE.md section 19); fixture-only, no core data.
         continue-on-error: true
