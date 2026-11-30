@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: reads data/audit/open-backlog-acceptance-sweep.json (bot ledger, read via dispatch-watchdog.js). Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-5905).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
