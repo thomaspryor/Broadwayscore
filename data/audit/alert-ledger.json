@@ -51768,13 +51768,13 @@
       "title": "Test red on main: real shows.json: zero un-reviewed hits [testCodeFailure]",
       "firstSeen": "2026-11-27T12:14:42.889Z",
       "incidentOpenedAt": "2026-11-27T12:14:42.889Z",
-      "lastSeen": "2026-11-30T21:38:40.469Z",
+      "lastSeen": "2026-11-30T22:04:21.741Z",
       "lastNotifiedAt": "2026-11-30T12:35:55.682Z",
       "lastSurfacedAt": "2026-11-30T12:35:55.682Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 22
+      "silentRefires": 23
     },
     "land-preexisting:tests/unit/id-year-drift.test.mjs::ingestion-year stamp (BRO-2829)": {
       "status": "open",
@@ -51782,13 +51782,13 @@
       "title": "Test red on main: ingestion-year stamp (BRO-2829)",
       "firstSeen": "2026-11-27T12:14:42.921Z",
       "incidentOpenedAt": "2026-11-27T12:14:42.921Z",
-      "lastSeen": "2026-11-30T21:38:40.490Z",
+      "lastSeen": "2026-11-30T22:04:21.762Z",
       "lastNotifiedAt": "2026-11-30T12:35:55.703Z",
       "lastSurfacedAt": "2026-11-30T12:35:55.703Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 22
+      "silentRefires": 23
     },
     "broadcast:never-sent:a-christmas-carol-west-end-2026": {
       "status": "resolved",
@@ -52473,13 +52473,13 @@
       "title": "Test red on main: hub shows with a closingDate carry a closingDateSource [testCodeFailure]",
       "firstSeen": "2026-11-28T21:35:40.451Z",
       "incidentOpenedAt": "2026-11-28T21:35:40.451Z",
-      "lastSeen": "2026-11-30T21:38:40.448Z",
+      "lastSeen": "2026-11-30T22:04:21.340Z",
       "lastNotifiedAt": "2026-11-29T22:08:23.157Z",
       "lastSurfacedAt": "2026-11-29T22:08:23.157Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 80
+      "silentRefires": 81
     },
     "land:land/bro-8462-void-not-reject": {
       "status": "resolved",
@@ -53191,6 +53191,19 @@
         "runId": "46519886671",
         "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46519886671"
       }
+    },
+    "land-preexisting:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has it#886b9cdd9d": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
+      "firstSeen": "2026-11-30T22:04:21.311Z",
+      "incidentOpenedAt": "2026-11-30T22:04:21.311Z",
+      "lastSeen": "2026-11-30T22:04:21.311Z",
+      "lastNotifiedAt": "2026-11-30T22:04:21.311Z",
+      "lastSurfacedAt": "2026-11-30T22:04:21.311Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }
