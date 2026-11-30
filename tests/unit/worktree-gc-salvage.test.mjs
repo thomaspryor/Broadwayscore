@@ -44,6 +44,11 @@ function fixture() {
   git(repo, 'config', 'user.name', 't');
   fs.mkdirSync(path.join(repo, 'src'));
   fs.writeFileSync(path.join(repo, 'src/real.ts'), 'export const a = 1;\n');
+  // BRO-8526: STATE.md and an audit ledger are TRACKED on main, as they are
+  // in the real repo.
+  fs.writeFileSync(path.join(repo, 'STATE.md'), 'prior job state\n');
+  fs.mkdirSync(path.join(repo, 'data/audit'), { recursive: true });
+  fs.writeFileSync(path.join(repo, 'data/audit/ledger.jsonl'), '{}\n');
   git(repo, 'add', '-A');
   git(repo, 'commit', '-q', '-m', 'seed');
   git(repo, 'branch', '-M', 'main');
@@ -51,7 +56,7 @@ function fixture() {
   git(repo, 'push', '-q', '-u', 'origin', 'main');
   const wtRoot = path.join(repo, '.claude/worktrees');
   fs.mkdirSync(wtRoot, { recursive: true });
-  const names = ['wt-notes', 'wt-tracked', 'wt-locked', 'wt-fresh', 'wt-link', 'wt-clean'];
+  const names = ['wt-notes', 'wt-tracked', 'wt-locked', 'wt-fresh', 'wt-link', 'wt-clean', 'wt-state', 'wt-statedel'];
   for (const n of names) git(repo, 'worktree', 'add', '-q', '-b', `worktree-${n}`, path.join(wtRoot, n), 'main');
   const wt = (n) => path.join(wtRoot, n);
   note(wt('wt-notes'), '.wrapup-block.txt');
@@ -62,6 +67,11 @@ function fixture() {
   git(repo, 'worktree', 'lock', wt('wt-locked'), '--reason', 'BRO-4815 fixture');
   note(wt('wt-fresh'), 'STATE.md', 'just written\n', new Date(realNowMs()));
   fs.symlinkSync('/etc/hosts', path.join(wt('wt-link'), 'link.txt'));
+  // BRO-8526: the stranded shape on the Mac — tracked STATE.md edited plus
+  // tracked audit churn (job-linear-BRO-8023), and a deleted STATE.md (BRO-7307).
+  note(wt('wt-state'), 'STATE.md', 'job resume note\n');
+  note(wt('wt-state'), 'data/audit/ledger.jsonl', '{}\n{"x":1}\n');
+  fs.rmSync(path.join(wt('wt-statedel'), 'STATE.md'));
   return { tmp, repo, wt, salvage: path.join(tmp, 'salvage') };
 }
 
@@ -105,7 +115,7 @@ test('real run salvages then removes notes-only worktree; keeps tracked/locked/f
   assert.ok(!fs.existsSync(fx.wt('wt-notes')), 'worktree removed');
   assert.match(git(fx.repo, 'branch', '--list', 'worktree-wt-notes'), /worktree-wt-notes/, 'branch kept');
   const files = fs.readdirSync(path.join(fx.salvage, fs.readdirSync(fx.salvage)[0]));
-  assert.deepEqual(files.sort(), ['wt-notes--.wrapup-block.txt', 'wt-notes--HANDOFF-x__deep.md']);
+  assert.deepEqual(files.filter((f) => f.startsWith('wt-notes--')).sort(), ['wt-notes--.wrapup-block.txt', 'wt-notes--HANDOFF-x__deep.md']);
   assert.equal(fs.readFileSync(path.join(fx.salvage, fs.readdirSync(fx.salvage)[0], 'wt-notes--HANDOFF-x__deep.md'), 'utf8'), 'deep note\n');
   for (const n of ['wt-tracked', 'wt-locked', 'wt-fresh', 'wt-link']) {
     assert.ok(fs.existsSync(fx.wt(n)), `${n} must be kept`);
@@ -113,6 +123,21 @@ test('real run salvages then removes notes-only worktree; keeps tracked/locked/f
   }
   assert.ok(fs.existsSync(path.join(fx.wt('wt-tracked'), 'STATE.md')));
   assert.ok(!fs.existsSync(fx.wt('wt-clean')), 'plain clean removal still works');
+});
+
+test('BRO-8526: tracked STATE.md edit (+ audit churn) or deletion is salvaged, not stranded', () => {
+  const fx = fixture();
+  const dry = runGc(fx, true);
+  assert.match(decision(dry, 'wt-state'), /WOULD-SALVAGE-REMOVE/);
+  assert.match(decision(dry, 'wt-statedel'), /WOULD-SALVAGE-REMOVE/);
+  const out = runGc(fx, false);
+  assert.match(decision(out, 'wt-state'), /SALVAGE-REMOVE/);
+  assert.match(decision(out, 'wt-statedel'), /SALVAGE-REMOVE/);
+  assert.ok(!fs.existsSync(fx.wt('wt-state')) && !fs.existsSync(fx.wt('wt-statedel')));
+  const day = path.join(fx.salvage, fs.readdirSync(fx.salvage)[0]);
+  assert.equal(fs.readFileSync(path.join(day, 'wt-state--STATE.md'), 'utf8'), 'job resume note\n');
+  assert.ok(!fs.readdirSync(day).some((f) => f.includes('ledger')), 'audit churn is tolerated, not copied');
+  assert.ok(fs.existsSync(fx.wt('wt-tracked')), 'a real tracked source edit still keeps the worktree');
 });
 
 test('evaluateEligibility: pure predicates', () => {
@@ -126,6 +151,13 @@ test('evaluateEligibility: pure predicates', () => {
   assert.equal(evaluateEligibility({ ...base, files: [f({ mtimeMs: 3590e3 })] }).eligible, false);
   assert.equal(evaluateEligibility({ ...base, files: [f({ rel: '../x' })] }).eligible, false);
   assert.equal(evaluateEligibility({ ...base, entries: [], files: [] }).eligible, false);
+  // BRO-8526: tracked session notes / audit churn are tolerated; other tracked paths are not.
+  assert.equal(evaluateEligibility({ ...base, entries: [{ xy: ' M', path: 'STATE.md' }] }).reason, 'session-notes-only');
+  assert.equal(evaluateEligibility({ ...base, entries: [{ xy: ' D', path: 'STATE.md' }], files: [] }).eligible, true);
+  assert.equal(evaluateEligibility({ ...base, entries: [{ xy: ' M', path: 'STATE.md' }, { xy: ' M', path: 'data/audit/l.jsonl' }] }).eligible, true);
+  assert.equal(evaluateEligibility({ ...base, entries: [{ xy: ' M', path: 'docs/STATE.md' }] }).eligible, false);
+  assert.equal(evaluateEligibility({ ...base, entries: [{ xy: 'A ', path: 'STATE.md' }] }).eligible, false);
+  assert.equal(evaluateEligibility({ ...base, entries: [{ xy: ' M', path: 'data/audit/l.jsonl' }], files: [] }).eligible, false);
 });
 
 test('parseStatusZ skips rename origin field; resolveSalvageRoot rejects non-temp override', () => {
