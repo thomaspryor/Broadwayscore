@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T20:26:38.341Z",
+  "generatedAt": "2026-11-30T20:44:59.063Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -4646,6 +4646,45 @@
       "status": "previews",
       "slug": "imitation-of-life-off-broadway",
       "thumbnail": "/images/shows/imitation-of-life-off-broadway-2026/thumbnail.webp",
+      "daysUntil": 3,
+      "readinessChecks": {
+        "wrongProduction": {
+          "pass": true,
+          "detail": "No pre-existing score files"
+        },
+        "dtliSlug": {
+          "pass": false,
+          "detail": "No DTLI slug mapped — run discover-dtli-slugs.js"
+        },
+        "bwwRoundup": {
+          "pass": null,
+          "detail": "Not yet archived — bww-rr-discover.js will auto-fetch within minutes of publication",
+          "warn": true
+        },
+        "talkingBroadway": {
+          "pass": null,
+          "detail": "Not yet archived — tb-direct-url.js will discover at poll time",
+          "warn": true
+        }
+      },
+      "readinessSummary": {
+        "failures": 2,
+        "warnings": 2,
+        "unknowns": 4,
+        "total": 7
+      },
+      "preflight": false
+    },
+    {
+      "id": "kilgallen-off-broadway-2026",
+      "title": "Kilgallen",
+      "market": "broadway",
+      "category": "off-broadway",
+      "type": "musical",
+      "openingDate": "2026-12-03",
+      "status": "previews",
+      "slug": "kilgallen-off-broadway",
+      "thumbnail": "/images/shows/kilgallen-off-broadway-2026/thumbnail.webp",
       "daysUntil": 3,
       "readinessChecks": {
         "wrongProduction": {
