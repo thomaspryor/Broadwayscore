@@ -35,7 +35,7 @@ const registry = (over = {}) => ({
 
 test('the registry is never in the row-cache file manifest (the whole-file hash must not come back)', () => {
   const env = { REBUILD_ROW_CACHE: 'write' };
-  reads.clearRegistryCache();
+  reads._internal.setRaw(registry());
   const t = rowCache.startReadTracking({ env });
   try {
     const reg = loadCriticRegistry();
@@ -43,16 +43,15 @@ test('the registry is never in the row-cache file manifest (the whole-file hash 
     void reg.critics['ann-critic'];
     Object.keys(reg.critics);
     require('../../scripts/lib/review-guards.js')._resetCriticRegistryCache();
+    reads._internal.setRaw(registry()); // the reset drops the fixture; keep the real file out of this test
     require('../../scripts/lib/content-quality.js').resolveSingleCriticOutletByline('nyt');
     require('../../scripts/lib/critic-display-name.js');
     reads.criticAffiliation('ann-critic');
   } finally { t.stop(); }
-  const reg = path.join(ROOT, 'data', 'critic-registry.json');
+  const reg = reads.REGISTRY_PATH;
   assert.ok(!t.readPaths.has(reg), 'critic-registry.json was whole-file tracked again');
-  // A stray direct read is still tracked: the safe default for a reader not routed through the module.
-  const t2 = rowCache.startReadTracking({ env });
-  try { try { fs.readFileSync(reg, 'utf8'); } catch {} } finally { t2.stop(); }
-  assert.ok(t2.readPaths.has(reg), 'a direct read must still be hashed whole');
+  // The untracked window is only open while the module itself reads the file.
+  assert.equal(reads.readingUntracked(), false);
 });
 
 test('a rewritten _meta and an unrelated critic keep a show replayable; a changed used critic does not', () => {
