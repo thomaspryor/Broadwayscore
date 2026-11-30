@@ -1836,18 +1836,20 @@ function _compactName(n) {
 // chicagotribune). These are real bylines wherever they appear: Sierz writes
 // for The Arts Desk, Teeman for the Daily Beast, Cote for Time Out (BRO-5572).
 let _knownPersonSet = null;
-function isOutletRegistryName(name) {
+let _ownCritics = null; // outletId -> compacted defaultCritic
+function _loadOutletNameSets() {
   if (!_outletNameSet) {
     _outletNameSet = new Set();
     _knownPersonSet = new Set();
+    _ownCritics = new Map();
     try {
       const reg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'outlet-registry.json'), 'utf8'));
       const outlets = reg.outlets || reg;
-      for (const e of Object.values(outlets)) {
+      for (const [outletKey, e] of Object.entries(outlets)) {
         if (!e || typeof e !== 'object') continue;
         // Any outlet's defaultCritic is a person (registry-curated), never an outlet-only name.
         const person = _compactName(e.defaultCritic);
-        if (person) _knownPersonSet.add(person);
+        if (person) { _knownPersonSet.add(person); _ownCritics.set(String(outletKey).toLowerCase(), person); }
         for (const a of [e.displayName, e.name, ...(e.aliases || [])]) {
           const c = _compactName(a);
           if (c) _outletNameSet.add(c);
@@ -1864,9 +1866,20 @@ function isOutletRegistryName(name) {
       }
     } catch { /* no critic table: defaultCritic names still count */ }
   }
+}
+function isOutletRegistryName(name) {
+  _loadOutletNameSets();
   const c = _compactName(name);
   if (!c || _knownPersonSet.has(c)) return false;
   return _outletNameSet.has(c);
+}
+// A name that is both a registry outlet name and a known person ("Aleks Sierz"): admitted as a byline only when
+// the article text carries it, so a recirc widget on an unrelated outlet cannot stamp a known critic onto it.
+function isKnownPersonOutletName(name, outletId) {
+  _loadOutletNameSets();
+  const c = _compactName(name);
+  if (_ownCritics.get(String(outletId || '').toLowerCase()) === c) return false; // the outlet's own critic
+  return !!c && _knownPersonSet.has(c) && _outletNameSet.has(c);
 }
 
 /**
@@ -1928,7 +1941,7 @@ function pageBylineRefusal(filepath, existing, ctx) {
   if (!existing.url || isAggregatorPageUrl(existing.url)) return 'aggregator-url';
   const urlOutlet = resolveOutletFromUrl(existing.url);
   if (urlOutlet && urlOutlet.outletId && normalizeOutlet(urlOutlet.outletId) !== outletId) return 'url-other-outlet';
-  if (ROTATING_BYLINE_OUTLETS.has(outletId)) {
+  if (ROTATING_BYLINE_OUTLETS.has(outletId) || isKnownPersonOutletName(criticName, outletId)) {
     // The article body (this fetch's extracted text, or the stored copy) must
     // carry the name; a recirc-widget byline is outside the body.
     const name = String(criticName).toLowerCase();
@@ -2581,4 +2594,4 @@ const WRITE_GUARD_REFUSED_REASONS = new Set([
   'unknown-show-id',
 ]);
 
-module.exports = { createOrMergeReviewFile, classifyHeldOut, unknownShowFolderRefused, warnIfStampedCopy, stampFirstSeen, emitReviewFirstSeen, WRITE_GUARD_REFUSED_REASONS, shouldUpgradeUnknownByline, pageBylineRefusal, applyPageByline, revertBodyFromRefusedUrl, isOutletRegistryName };
+module.exports = { createOrMergeReviewFile, classifyHeldOut, unknownShowFolderRefused, warnIfStampedCopy, stampFirstSeen, emitReviewFirstSeen, WRITE_GUARD_REFUSED_REASONS, shouldUpgradeUnknownByline, pageBylineRefusal, applyPageByline, revertBodyFromRefusedUrl, isOutletRegistryName, isKnownPersonOutletName };

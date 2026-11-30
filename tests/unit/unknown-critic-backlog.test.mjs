@@ -152,7 +152,8 @@ describe('outlet-name guard keeps people who share a name with a registry outlet
     const rec = { outletId: 'artsdesk', outlet: 'The Arts Desk', criticName: 'Unknown', url: 'https://theartsdesk.com/theatre/some-show-review' };
     fs.writeFileSync(f, JSON.stringify(rec));
     try {
-      assert.equal(pageBylineRefusal(f, rec, { showId: 'some-show', criticName: 'Aleks Sierz' }), null);
+      assert.equal(pageBylineRefusal(f, rec, { showId: 'some-show', criticName: 'Aleks Sierz' }), 'rotating-byline-unconfirmed');
+      assert.equal(pageBylineRefusal(f, rec, { showId: 'some-show', criticName: 'Aleks Sierz', pageText: 'Review by Aleks Sierz, The Arts Desk' }), null);
       assert.equal(pageBylineRefusal(f, rec, { showId: 'some-show', criticName: 'Rolling Stone' }), 'outlet-name');
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   });

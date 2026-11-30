@@ -71,7 +71,10 @@ test('a self-branded outlet\'s own defaultCritic is not refused as an outlet nam
   const other = path.join(show, 'islingtontribune--unknown.json');
   const rec2 = { ...rec, outletId: 'islingtontribune', outlet: 'Islington Tribune', url: 'https://islingtontribune.co.uk/x' };
   fs.writeFileSync(other, JSON.stringify(rec2));
-  const cross = applyPageByline(other, rec2, { showId: 'a-show-west-end-2019', criticName: 'Aleks Sierz', source: 'printed-text', dryRun: true });
+  // The name must be in the article text on another outlet's file (a recirc widget must not stamp it).
+  const unconfirmed = applyPageByline(other, rec2, { showId: 'a-show-west-end-2019', criticName: 'Aleks Sierz', source: 'printed-text', dryRun: true });
+  assert.deepEqual([unconfirmed.applied, unconfirmed.reason], [false, 'rotating-byline-unconfirmed']);
+  const cross = applyPageByline(other, rec2, { showId: 'a-show-west-end-2019', criticName: 'Aleks Sierz', source: 'printed-text', dryRun: true, pageText: 'Review by Aleks Sierz. ' + 'x'.repeat(400) });
   assert.equal(cross.applied, true, JSON.stringify(cross));
   fs.rmSync(dir, { recursive: true, force: true });
 });
