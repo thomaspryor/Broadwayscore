@@ -18,7 +18,7 @@ const { foldDiacritics } = require('./title-match');
 const SKIP_HOSTS = new RegExp('(^|\\.)(' + [
   'todaytix', 'ticketmaster', 'stubhub', 'vividseats', 'seatgeek', 'eventbrite', 'seatplan', 'telecharge', 'ovationtix',
   'londontheatredirect', 'londonboxoffice', 'officiallondontheatre', 'ticketweb', 'axs', 'ticketsource', 'etix', 'ludus', 'showclix', 'ticketleap', 'tickets.com', 'atgtickets', 'goldstar', 'allevents',
-  'theatre.reviews', 'stagedoorapp', 'nyctheatre', 'dtli', 'bbc.co.uk', 'msn', 'pressreader', 'thecourier.co.uk', 'dailyrecord',
+  'spothero', 'parkwhiz', 'parkopedia', 'theatre.reviews', 'stagedoorapp', 'nyctheatre', 'dtli', 'bbc.co.uk', 'msn', 'pressreader', 'thecourier.co.uk', 'dailyrecord',
   'google', 'facebook', 'instagram', 'tiktok', 'youtube', 'youtu', 'twitter', 'x.com', 'linkedin', 'reddit', 'pinterest', 'yelp', 'tripadvisor',
   'wikipedia', 'wikidata', 'imdb', 'ibdb', 'playbill', 'broadwayworld', 'whatsonstage', 'theatermania', 'showscore', 'show-score',
   'theatreinchicago', 'theatrereviews', 'timeout', 'thestage', 'broadway.com', 'nytimes', 'newyorker', 'vulture', 'variety',
@@ -30,6 +30,8 @@ const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*';
 const LISTING_BLURB = new RegExp(`^(?:(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\\.?,?\\s+)?(?:${MONTH}\\.?\\s+\\d{1,2}\\b|\\d{1,2}(?:st|nd|rd|th)?\\s*(?:[-\\u2013]\\s*\\d{1,2}(?:st|nd|rd|th)?\\s+)?${MONTH}\\b)|\\s[\\u00b7|]\\s`, 'i');
 
 // Critic voice: a review lede, not production copy.
+// Commerce / utility copy (parking, ticket-resale and promo blurbs) is not a story.
+const COMMERCE_VOICE = /\b(?:parking|spothero|parkwhiz|promo code|coupon|(?:find|book|buy|get|compare) (?:and book |and buy )?(?:tickets?|a spot|seats?)|ticket prices|cheap tickets)\b/i;
 const CRITIC_VOICE = /\b(?:[1-5](?:\.\d)?\s*(?:\/\s*5|stars?)|(?:one|two|three|four|five)[- ]stars?|performance of the (?:year|decade)|our review|reviewed by)\b|\u2605/i;
 
 function norm(s) {
@@ -150,7 +152,7 @@ function extractVenueSynopsis(html, show, { exclude } = {}) {
   ].filter((c) => c && c.length >= 80 && c.length <= 700);
   for (const c of candidates) {
     // Event-listing blurbs ("Oct 4 · Woolly Mammoth Theatre Company, Washington. ...") carry a date and venue, not a story.
-    if (LISTING_BLURB.test(c) || CRITIC_VOICE.test(c)) continue;
+    if (LISTING_BLURB.test(c) || CRITIC_VOICE.test(c) || COMMERCE_VOICE.test(c)) continue;
     if (exclude && exclude.has(norm(c))) continue; // the venue says this on every page
     if (isValidSynopsis(c)) return c;
   }

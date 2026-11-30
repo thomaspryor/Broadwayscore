@@ -85,3 +85,10 @@ test('BRO-8138: an accented title matches its page title (diacritics are folded)
   assert.equal(pageNamesShow('<title>Les Misérables | Theatre</title>', 'Les Miserables'), true);
   assert.equal(pageNamesShow('<title>Les Miserables | Theatre</title>', 'Les Misérables'), true);
 });
+
+test('BRO-8138 live finding: a parking/ticket-commerce page that names the show is not a synopsis', () => {
+  const { extractVenueSynopsis, isOwnPageUrl } = require('./venue-page-synopsis.js');
+  const d = 'SpotHero can help you find and book parking for events, too! Including Vape: The Grease Parody tickets and nearby garages with guaranteed spots.';
+  assert.equal(extractVenueSynopsis(`<title>Vape: The Grease Parody</title><meta name="description" content="${d}"><h1>Vape: The Grease Parody</h1>`, { title: 'Vape: The Grease Parody' }), null);
+  assert.equal(isOwnPageUrl('https://spothero.com/x'), false);
+});
