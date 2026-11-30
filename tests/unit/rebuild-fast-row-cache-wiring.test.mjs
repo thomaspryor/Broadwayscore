@@ -18,14 +18,14 @@ const job = wf.jobs['rebuild-fast'];
 const step = (name) => job.steps.find(s => s.name === name);
 const idx = (name) => job.steps.findIndex(s => s.name === name);
 
-test('row cache mode is set at job level: on for dispatch, write for cron', () => {
-  assert.equal(job.env.REBUILD_ROW_CACHE, "${{ github.event_name == 'workflow_dispatch' && 'on' || 'write' }}");
+test('row cache mode is set at job level: on for every event (cron restores too, BRO-8543)', () => {
+  assert.equal(job.env.REBUILD_ROW_CACHE, 'on');
   for (const s of job.steps) assert.ok(!(s.env && 'REBUILD_ROW_CACHE' in s.env), `${s.name} overrides the job-level mode`);
 });
 
-test('dispatch restores before the rebuild; every successful run on main saves, after it', () => {
+test('every run restores before the rebuild; every successful run on main saves, after it', () => {
   const restore = step('Restore row cache');
-  assert.match(restore.if, /github\.event_name == 'workflow_dispatch'/);
+  assert.equal(restore.if, undefined, 'restore must not be gated on the event: cron runs replay too');
   assert.equal(restore.with.path, '.cache/rebuild-row-cache.json');
   assert.match(restore.with['restore-keys'], /^rebuild-row-cache-v1-\s*$/);
   // Never a saved key's prefix (codex review): the newest entry must win, not an old one for a reused sha.
