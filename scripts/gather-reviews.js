@@ -4505,7 +4505,7 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
   const show = loadShowData(showId);
   if (!show) {
     console.error(`Show not found: ${showId}`);
-    return { success: false, error: 'Show not found' };
+    return { showId, success: false, error: 'Show not found' };
   }
 
   // Skip shows in previews — they haven't opened yet, any scraped reviews are
@@ -6326,6 +6326,8 @@ async function rebuildReviewsJson() {
 /**
  * Main entry point
  */
+const { decideGatherExit } = require('./lib/gather-reviews-exit');
+
 async function main() {
   const args = process.argv.slice(2);
 
@@ -6555,12 +6557,23 @@ async function main() {
   const totalCreated = results.reduce((sum, r) => sum + (r.filesCreated || 0), 0);
   console.log(`\nshows_processed=${results.length}`);
   console.log(`reviews_created=${totalCreated}`);
+
+  // BRO-8502: unknown ids must not look like a green run that gathered nothing.
+  const exitDecision = decideGatherExit(results, showIds);
+  if (exitDecision.unknownShowIds.length > 0) {
+    console.log(`unknown_show_ids=${exitDecision.unknownShowIds.join(',')}`);
+    console.error(`::warning::gather-reviews: unknown show id(s): ${exitDecision.unknownShowIds.join(', ')}`);
+    if (process.env.GITHUB_OUTPUT) {
+      try { fs.appendFileSync(process.env.GITHUB_OUTPUT, `unknown_show_ids=${exitDecision.unknownShowIds.join(',')}\n`); } catch (_) { /* best effort */ }
+    }
+  }
+  return exitDecision.exitCode;
 }
 
 // Allow importing as a module (for opening-night-poller.js) without running CLI
 if (require.main === module) {
-  main().then(() => {
-    process.exit(0);
+  main().then((code) => {
+    process.exit(code || 0);
   }).catch(err => {
     console.error('Fatal error:', err);
     process.exit(1);
