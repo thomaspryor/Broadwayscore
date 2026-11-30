@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-11-23",
+  "generatedAt": "2026-11-30",
   "params": {
     "minReviews": 3,
     "gapDays": 180
   },
   "summary": {
-    "totalCandidates": 323,
-    "likelyTransfersNeedingPriorRuns": 94,
+    "totalCandidates": 331,
+    "likelyTransfersNeedingPriorRuns": 93,
     "crossMarketTransfers": 33
   },
   "candidates": [
@@ -16,7 +16,7 @@
       "openingDate": "2024-02-22",
       "currentVenue": "Lyric Theatre",
       "hasPriorRuns": false,
-      "discardedCount": 60,
+      "discardedCount": 61,
       "majorOutletCount": 35,
       "routedToSibling": 0,
       "dateRange": "2018-07-01 .. 2022-01-20",
@@ -26,7 +26,7 @@
       "marketMatch": true,
       "siblingEntryCovers": "hadestown-2019",
       "classification": "routed-elsewhere",
-      "weight": 2160,
+      "weight": 2196,
       "discarded": [
         {
           "file": "guardian--michael-billington",
@@ -69,6 +69,13 @@
           "tier": 1,
           "outlet": "Times",
           "market": "uk"
+        },
+        {
+          "file": "the-theatre-times--rob-hastings",
+          "date": "2018-11-28",
+          "tier": 3,
+          "outlet": "The Theatre Times",
+          "market": null
         },
         {
           "file": "amny--matt-windman",
@@ -3080,6 +3087,208 @@
       ]
     },
     {
+      "showId": "a-christmas-carol-west-end-2026",
+      "title": "A Christmas Carol",
+      "openingDate": "2026-11-24",
+      "currentVenue": "The Old Vic",
+      "hasPriorRuns": false,
+      "discardedCount": 26,
+      "majorOutletCount": 21,
+      "routedToSibling": 0,
+      "dateRange": "2015-12-17 .. 2025-12-15",
+      "spanDays": 3651,
+      "showMarket": "uk",
+      "earlierMarket": "uk",
+      "marketMatch": true,
+      "siblingEntryCovers": "a-christmas-carol-west-end-2023",
+      "classification": "routed-elsewhere",
+      "weight": 572,
+      "discarded": [
+        {
+          "file": "london-box-office--phil-willmott",
+          "date": "2015-12-17",
+          "tier": 2,
+          "outlet": "London Box Office",
+          "market": "uk"
+        },
+        {
+          "file": "independent--paul-taylor",
+          "date": "2017-11-30",
+          "tier": 1,
+          "outlet": "The Independent",
+          "market": "uk"
+        },
+        {
+          "file": "express-uk--neil-norman",
+          "date": "2017-12-08",
+          "tier": 3,
+          "outlet": "Express (UK)",
+          "market": "uk"
+        },
+        {
+          "file": "hollywood-reporter--david-rooney",
+          "date": "2019-11-20",
+          "tier": 1,
+          "outlet": "The Hollywood Reporter",
+          "market": null
+        },
+        {
+          "file": "broadwayworld--michael-dale",
+          "date": "2020-12-18",
+          "tier": 2,
+          "outlet": "BroadwayWorld",
+          "market": null
+        },
+        {
+          "file": "london-theatre--suzy-evans",
+          "date": "2020-12-18",
+          "tier": 2,
+          "outlet": "London Theatre",
+          "market": "uk"
+        },
+        {
+          "file": "thestage--holly-o",
+          "date": "2021-11-25",
+          "tier": 1,
+          "outlet": "The Stage",
+          "market": "uk"
+        },
+        {
+          "file": "whatsonstage--alun-hood",
+          "date": "2021-11-26",
+          "tier": 2,
+          "outlet": "WhatsOnStage",
+          "market": "uk"
+        },
+        {
+          "file": "whatsonstage--michael-davies",
+          "date": "2022-11-09",
+          "tier": 2,
+          "outlet": "WhatsOnStage (2022)",
+          "market": "uk"
+        },
+        {
+          "file": "broadwayworld--aliya-al-hassan",
+          "date": "2022-11-24",
+          "tier": 2,
+          "outlet": "BroadwayWorld",
+          "market": null
+        },
+        {
+          "file": "whatsonstage--sarah-crompton",
+          "date": "2022-11-24",
+          "tier": 2,
+          "outlet": "WhatsOnStage",
+          "market": "uk"
+        },
+        {
+          "file": "whatsonstage--unknown",
+          "date": "2022-12-03",
+          "tier": 2,
+          "outlet": "WhatsOnStage (2022)",
+          "market": "uk"
+        },
+        {
+          "file": "lost-in-theatreland--amy-rye",
+          "date": "2023-11-23",
+          "tier": 4,
+          "outlet": "Lost in Theatreland",
+          "market": "uk"
+        },
+        {
+          "file": "thestage--tom-wicker",
+          "date": "2023-11-23",
+          "tier": 1,
+          "outlet": "The Stage",
+          "market": "uk"
+        },
+        {
+          "file": "west-end-best-friend--lisamarie-lamb",
+          "date": "2023-11-23",
+          "tier": 3,
+          "outlet": "West End Best Friend",
+          "market": "uk"
+        },
+        {
+          "file": "thestage--unknown",
+          "date": "2023-11-24",
+          "tier": 1,
+          "outlet": "The Stage",
+          "market": "uk"
+        },
+        {
+          "file": "times-uk--unknown",
+          "date": "2023-11-24",
+          "tier": 1,
+          "outlet": "The Times (UK)",
+          "market": "uk"
+        },
+        {
+          "file": "all-that-dazzles-uk--all-that-dazzles",
+          "date": "2024-11-21",
+          "tier": 3,
+          "outlet": "All That Dazzles (UK)",
+          "market": "uk"
+        },
+        {
+          "file": "telegraph--claire-allfree",
+          "date": "2024-11-21",
+          "tier": 1,
+          "outlet": "The Telegraph",
+          "market": "uk"
+        },
+        {
+          "file": "london-box-office--shehrazade-zafar-arif",
+          "date": "2025-11-26",
+          "tier": 2,
+          "outlet": "London Box Office",
+          "market": "uk"
+        },
+        {
+          "file": "standard--india-block",
+          "date": "2025-11-26",
+          "tier": 1,
+          "outlet": "Evening Standard",
+          "market": "uk"
+        },
+        {
+          "file": "standard--nick-curtis",
+          "date": "2025-11-26",
+          "tier": 1,
+          "outlet": "Evening Standard",
+          "market": "uk"
+        },
+        {
+          "file": "theatre-weekly--greg-stewart",
+          "date": "2025-11-26",
+          "tier": 3,
+          "outlet": "Theatre Weekly",
+          "market": "uk"
+        },
+        {
+          "file": "thereviewshub--dan-english",
+          "date": "2025-11-26",
+          "tier": 2,
+          "outlet": "The Reviews Hub",
+          "market": "uk"
+        },
+        {
+          "file": "times-uk--rachel-halliburton",
+          "date": "2025-11-26",
+          "tier": 1,
+          "outlet": "The Times (UK)",
+          "market": "uk"
+        },
+        {
+          "file": "guardian--chris-wiegand",
+          "date": "2025-12-15",
+          "tier": 1,
+          "outlet": "The Guardian",
+          "market": "uk"
+        }
+      ]
+    },
+    {
       "showId": "the-play-that-goes-wrong-off-broadway-2019",
       "title": "The Play That Goes Wrong",
       "openingDate": "2019-02-20",
@@ -3647,180 +3856,6 @@
           "tier": 1,
           "outlet": "Observer",
           "market": null
-        }
-      ]
-    },
-    {
-      "showId": "a-christmas-carol-west-end-2026",
-      "title": "A Christmas Carol",
-      "openingDate": "2026-11-24",
-      "currentVenue": "The Old Vic",
-      "hasPriorRuns": false,
-      "discardedCount": 22,
-      "majorOutletCount": 21,
-      "routedToSibling": 0,
-      "dateRange": "2015-12-17 .. 2025-12-15",
-      "spanDays": 3651,
-      "showMarket": "uk",
-      "earlierMarket": "uk",
-      "marketMatch": true,
-      "siblingEntryCovers": "a-christmas-carol-regional-2025",
-      "classification": "routed-elsewhere",
-      "weight": 484,
-      "discarded": [
-        {
-          "file": "london-box-office--phil-willmott",
-          "date": "2015-12-17",
-          "tier": 2,
-          "outlet": "London Box Office",
-          "market": "uk"
-        },
-        {
-          "file": "telegraph--dominic-cavendish",
-          "date": "2018-12-06",
-          "tier": 1,
-          "outlet": "The Telegraph",
-          "market": "uk"
-        },
-        {
-          "file": "hollywood-reporter--david-rooney",
-          "date": "2019-11-20",
-          "tier": 1,
-          "outlet": "The Hollywood Reporter",
-          "market": null
-        },
-        {
-          "file": "broadwayworld--michael-dale",
-          "date": "2020-12-18",
-          "tier": 2,
-          "outlet": "BroadwayWorld",
-          "market": null
-        },
-        {
-          "file": "thestage--natasha-tripney",
-          "date": "2021-11-25",
-          "tier": 1,
-          "outlet": "The Stage",
-          "market": "uk"
-        },
-        {
-          "file": "broadwayworld--aliya-al-hassan",
-          "date": "2022-11-24",
-          "tier": 2,
-          "outlet": "BroadwayWorld",
-          "market": null
-        },
-        {
-          "file": "thestage--tom-wicker",
-          "date": "2023-11-23",
-          "tier": 1,
-          "outlet": "The Stage",
-          "market": "uk"
-        },
-        {
-          "file": "thestage--unknown",
-          "date": "2023-11-24",
-          "tier": 1,
-          "outlet": "The Stage",
-          "market": "uk"
-        },
-        {
-          "file": "times-uk--unknown",
-          "date": "2023-11-24",
-          "tier": 1,
-          "outlet": "The Times (UK)",
-          "market": "uk"
-        },
-        {
-          "file": "telegraph--claire-allfree",
-          "date": "2024-11-21",
-          "tier": 1,
-          "outlet": "The Telegraph",
-          "market": "uk"
-        },
-        {
-          "file": "london-box-office--shehrazade-zafar-arif",
-          "date": "2025-11-26",
-          "tier": 2,
-          "outlet": "London Box Office",
-          "market": "uk"
-        },
-        {
-          "file": "london-theatre--anya-ryan",
-          "date": "2025-11-26",
-          "tier": 2,
-          "outlet": "London Theatre",
-          "market": "uk"
-        },
-        {
-          "file": "standard--india-block",
-          "date": "2025-11-26",
-          "tier": 1,
-          "outlet": "Evening Standard",
-          "market": "uk"
-        },
-        {
-          "file": "standard--nick-curtis",
-          "date": "2025-11-26",
-          "tier": 1,
-          "outlet": "Evening Standard",
-          "market": "uk"
-        },
-        {
-          "file": "theatre-weekly--greg-stewart",
-          "date": "2025-11-26",
-          "tier": 3,
-          "outlet": "Theatre Weekly",
-          "market": "uk"
-        },
-        {
-          "file": "thereviewshub--dan-english",
-          "date": "2025-11-26",
-          "tier": 2,
-          "outlet": "The Reviews Hub",
-          "market": "uk"
-        },
-        {
-          "file": "times-uk--clive-davis",
-          "date": "2025-11-26",
-          "tier": 1,
-          "outlet": "The Times (UK)",
-          "market": "uk"
-        },
-        {
-          "file": "times-uk--dominic-maxwell",
-          "date": "2025-11-26",
-          "tier": 1,
-          "outlet": "The Times (UK)",
-          "market": "uk"
-        },
-        {
-          "file": "times-uk--rachel-halliburton",
-          "date": "2025-11-26",
-          "tier": 1,
-          "outlet": "The Times (UK)",
-          "market": "uk"
-        },
-        {
-          "file": "london-box-office--stuart-king",
-          "date": "2025-11-27",
-          "tier": 2,
-          "outlet": "London Box Office",
-          "market": "uk"
-        },
-        {
-          "file": "artsdesk--rachel-halliburton",
-          "date": "2025-11-28",
-          "tier": 2,
-          "outlet": "The Arts Desk",
-          "market": "uk"
-        },
-        {
-          "file": "guardian--chris-wiegand",
-          "date": "2025-12-15",
-          "tier": 1,
-          "outlet": "The Guardian",
-          "market": "uk"
         }
       ]
     },
@@ -6315,6 +6350,138 @@
       ]
     },
     {
+      "showId": "a-view-from-the-bridge-2015",
+      "title": "A View From the Bridge",
+      "openingDate": "2015-11-12",
+      "currentVenue": "Lyceum Theatre",
+      "hasPriorRuns": false,
+      "discardedCount": 16,
+      "majorOutletCount": 14,
+      "routedToSibling": 0,
+      "dateRange": "2014-04-12 .. 2015-04-26",
+      "spanDays": 379,
+      "showMarket": "us",
+      "earlierMarket": "uk",
+      "marketMatch": false,
+      "siblingEntryCovers": "a-view-from-the-bridge-west-end-2015",
+      "classification": "routed-elsewhere",
+      "weight": 240,
+      "discarded": [
+        {
+          "file": "british-theatre--philip-fisher",
+          "date": "2014-04-12",
+          "tier": 2,
+          "outlet": "British Theatre Guide",
+          "market": "uk"
+        },
+        {
+          "file": "independent--paul-taylor",
+          "date": "2014-04-14",
+          "tier": 1,
+          "outlet": "The Independent",
+          "market": "uk"
+        },
+        {
+          "file": "artsdesk--matt-wolf",
+          "date": "2014-04-18",
+          "tier": 2,
+          "outlet": "The Arts Desk",
+          "market": "uk"
+        },
+        {
+          "file": "financialtimes--sarah-hemming",
+          "date": "2015-02-17",
+          "tier": 1,
+          "outlet": "Financial Times",
+          "market": "uk"
+        },
+        {
+          "file": "guardian--lyn-gardner",
+          "date": "2015-02-17",
+          "tier": 1,
+          "outlet": "The Guardian",
+          "market": "uk"
+        },
+        {
+          "file": "standard--fiona-mountford",
+          "date": "2015-02-17",
+          "tier": 1,
+          "outlet": "Evening Standard",
+          "market": "uk"
+        },
+        {
+          "file": "timeout--andrzej-lukowski",
+          "date": "2015-02-17",
+          "tier": 1,
+          "outlet": "Time Out London",
+          "market": "uk"
+        },
+        {
+          "file": "variety--matt-trueman",
+          "date": "2015-02-17",
+          "tier": 1,
+          "outlet": "Variety",
+          "market": null
+        },
+        {
+          "file": "britishtheatrecom--stephen-collins",
+          "date": "2015-02-18",
+          "tier": 2,
+          "outlet": "BritishTheatre.com",
+          "market": "uk"
+        },
+        {
+          "file": "hollywood-reporter--leslie-felperin",
+          "date": "2015-02-18",
+          "tier": 1,
+          "outlet": "The Hollywood Reporter",
+          "market": null
+        },
+        {
+          "file": "daily-mail--patrick-marmion",
+          "date": "2015-02-19",
+          "tier": 1,
+          "outlet": "Daily Mail",
+          "market": "uk"
+        },
+        {
+          "file": "express-uk--neil-norman",
+          "date": "2015-02-20",
+          "tier": 3,
+          "outlet": "Express  (UK)",
+          "market": "uk"
+        },
+        {
+          "file": "exeunt-magazine--mary-halton",
+          "date": "2015-04-11",
+          "tier": 2,
+          "outlet": "Exeunt Magazine",
+          "market": null
+        },
+        {
+          "file": "limelight-magazine-au--carol-metcalfe",
+          "date": "2015-04-23",
+          "tier": 3,
+          "outlet": "Limelight Magazine",
+          "market": null
+        },
+        {
+          "file": "huffpost--victoria-sadler",
+          "date": "2015-04-26",
+          "tier": 2,
+          "outlet": "HuffPost",
+          "market": null
+        },
+        {
+          "file": "smh--peter-craven",
+          "date": "2015-04-26",
+          "tier": 2,
+          "outlet": "Sydney Morning Herald",
+          "market": null
+        }
+      ]
+    },
+    {
       "showId": "the-cherry-orchard-west-end-2026",
       "title": "The Cherry Orchard",
       "openingDate": "2026-10-13",
@@ -6568,138 +6735,6 @@
           "tier": 2,
           "outlet": "WhatsOnStage",
           "market": "uk"
-        }
-      ]
-    },
-    {
-      "showId": "a-view-from-the-bridge-2015",
-      "title": "A View From the Bridge",
-      "openingDate": "2015-11-12",
-      "currentVenue": "Lyceum Theatre",
-      "hasPriorRuns": false,
-      "discardedCount": 16,
-      "majorOutletCount": 13,
-      "routedToSibling": 0,
-      "dateRange": "2014-04-12 .. 2015-04-26",
-      "spanDays": 379,
-      "showMarket": "us",
-      "earlierMarket": "uk",
-      "marketMatch": false,
-      "siblingEntryCovers": "a-view-from-the-bridge-west-end-2015",
-      "classification": "routed-elsewhere",
-      "weight": 224,
-      "discarded": [
-        {
-          "file": "british-theatre--philip-fisher",
-          "date": "2014-04-12",
-          "tier": 2,
-          "outlet": "British Theatre Guide",
-          "market": "uk"
-        },
-        {
-          "file": "independent--paul-taylor",
-          "date": "2014-04-14",
-          "tier": 1,
-          "outlet": "The Independent",
-          "market": "uk"
-        },
-        {
-          "file": "artsdesk--matt-wolf",
-          "date": "2014-04-18",
-          "tier": 2,
-          "outlet": "The Arts Desk",
-          "market": "uk"
-        },
-        {
-          "file": "financialtimes--sarah-hemming",
-          "date": "2015-02-17",
-          "tier": 1,
-          "outlet": "Financial Times",
-          "market": "uk"
-        },
-        {
-          "file": "guardian--lyn-gardner",
-          "date": "2015-02-17",
-          "tier": 1,
-          "outlet": "The Guardian",
-          "market": "uk"
-        },
-        {
-          "file": "standard--fiona-mountford",
-          "date": "2015-02-17",
-          "tier": 1,
-          "outlet": "Evening Standard",
-          "market": "uk"
-        },
-        {
-          "file": "timeout--andrzej-lukowski",
-          "date": "2015-02-17",
-          "tier": 1,
-          "outlet": "Time Out London",
-          "market": "uk"
-        },
-        {
-          "file": "variety--matt-trueman",
-          "date": "2015-02-17",
-          "tier": 1,
-          "outlet": "Variety",
-          "market": null
-        },
-        {
-          "file": "britishtheatrecom--stephen-collins",
-          "date": "2015-02-18",
-          "tier": 2,
-          "outlet": "BritishTheatre.com",
-          "market": "uk"
-        },
-        {
-          "file": "hollywood-reporter--leslie-felperin",
-          "date": "2015-02-18",
-          "tier": 1,
-          "outlet": "The Hollywood Reporter",
-          "market": null
-        },
-        {
-          "file": "daily-mail--patrick-marmion",
-          "date": "2015-02-19",
-          "tier": 1,
-          "outlet": "Daily Mail",
-          "market": "uk"
-        },
-        {
-          "file": "express-uk--neil-norman",
-          "date": "2015-02-20",
-          "tier": 3,
-          "outlet": "Express  (UK)",
-          "market": "uk"
-        },
-        {
-          "file": "exeunt-magazine--mary-halton",
-          "date": "2015-04-11",
-          "tier": 2,
-          "outlet": "Exeunt Magazine",
-          "market": null
-        },
-        {
-          "file": "limelight-magazine-au--carol-metcalfe",
-          "date": "2015-04-23",
-          "tier": 3,
-          "outlet": "Limelight Magazine",
-          "market": null
-        },
-        {
-          "file": "huffpost--victoria-sadler",
-          "date": "2015-04-26",
-          "tier": 2,
-          "outlet": "HuffPost",
-          "market": null
-        },
-        {
-          "file": "smh--peter-craven",
-          "date": "2015-04-26",
-          "tier": 3,
-          "outlet": "Sydney Morning Herald",
-          "market": null
         }
       ]
     },
@@ -8453,6 +8488,117 @@
       ]
     },
     {
+      "showId": "much-ado-about-nothing-2026",
+      "title": "Much Ado About Nothing",
+      "openingDate": "2026-11-19",
+      "currentVenue": "Winter Garden Theatre",
+      "hasPriorRuns": true,
+      "discardedCount": 13,
+      "majorOutletCount": 10,
+      "routedToSibling": 1,
+      "dateRange": "2015-08-13 .. 2026-04-16",
+      "spanDays": 3899,
+      "showMarket": "us",
+      "earlierMarket": "us",
+      "marketMatch": true,
+      "siblingEntryCovers": null,
+      "classification": "wide-span-review",
+      "weight": 143,
+      "discarded": [
+        {
+          "file": "latimes--david-c-nichols",
+          "date": "2015-08-13",
+          "tier": 1,
+          "outlet": "Los Angeles Times",
+          "market": "us"
+        },
+        {
+          "file": "nytg--unknown",
+          "date": "2019-06-10",
+          "tier": 2,
+          "outlet": "New York Theatre Guide",
+          "market": null
+        },
+        {
+          "file": "amny--matt-windman",
+          "date": "2019-06-11",
+          "tier": 2,
+          "outlet": "amNewYork",
+          "market": null
+        },
+        {
+          "file": "broadway-journal--james-feinberg",
+          "date": "2019-06-11",
+          "tier": 3,
+          "outlet": "Broadway Journal",
+          "market": null
+        },
+        {
+          "file": "newsday--barbara-schuler",
+          "date": "2019-06-11",
+          "tier": 1,
+          "outlet": "Newsday",
+          "market": null
+        },
+        {
+          "file": "newsday--unknown",
+          "date": "2019-06-11",
+          "tier": 1,
+          "outlet": "Newsday",
+          "market": null
+        },
+        {
+          "file": "timeout--raven-snook",
+          "date": "2019-06-11",
+          "tier": 1,
+          "outlet": "Time Out New York",
+          "market": null
+        },
+        {
+          "file": "dailybeast--tim-teeman",
+          "date": "2019-06-12",
+          "tier": 2,
+          "outlet": "The Daily Beast",
+          "market": null
+        },
+        {
+          "file": "thefourthwalsh--unknown",
+          "date": "2025-11-24",
+          "tier": 3,
+          "outlet": "The Fourth Walsh",
+          "market": null
+        },
+        {
+          "file": "nytimes--jesse-green",
+          "date": "2026-02-19",
+          "tier": 1,
+          "outlet": "The New York Times",
+          "market": null
+        },
+        {
+          "file": "nytimes--unknown",
+          "date": "2026-02-19",
+          "tier": 1,
+          "outlet": "The New York Times",
+          "market": null
+        },
+        {
+          "file": "theatermania--david-gordon",
+          "date": "2026-02-19",
+          "tier": 2,
+          "outlet": "TheaterMania",
+          "market": null
+        },
+        {
+          "file": "maryland-theatre-guide--unknown",
+          "date": "2026-04-16",
+          "tier": 3,
+          "outlet": "Maryland Theatre Guide",
+          "market": null
+        }
+      ]
+    },
+    {
       "showId": "youre-a-good-man-charlie-brown-off-broadway-2026",
       "title": "You're A Good Man, Charlie Brown",
       "openingDate": "2026-03-14",
@@ -9003,7 +9149,7 @@
     {
       "showId": "orlando-off-west-end-2026",
       "title": "Orlando: A Pornobiography",
-      "openingDate": "2026-11-10",
+      "openingDate": "2026-11-18",
       "currentVenue": "New Diorama Theatre",
       "hasPriorRuns": false,
       "discardedCount": 11,
@@ -9093,103 +9239,6 @@
           "date": "2022-12-07",
           "tier": 1,
           "outlet": "The Times (UK)",
-          "market": "uk"
-        }
-      ]
-    },
-    {
-      "showId": "the-duchess-of-malfi-west-end-2024",
-      "title": "The Duchess (of Malfi)",
-      "openingDate": "2024-10-16",
-      "currentVenue": "Trafalgar Theatre",
-      "hasPriorRuns": false,
-      "discardedCount": 11,
-      "majorOutletCount": 11,
-      "routedToSibling": 0,
-      "dateRange": "2024-03-01 .. 2024-03-05",
-      "spanDays": 4,
-      "showMarket": "uk",
-      "earlierMarket": "uk",
-      "marketMatch": true,
-      "siblingEntryCovers": null,
-      "classification": "likely-transfer",
-      "weight": 132,
-      "discarded": [
-        {
-          "file": "guardian--emma-john",
-          "date": "2024-03-01",
-          "tier": 1,
-          "outlet": "The Guardian",
-          "market": "uk"
-        },
-        {
-          "file": "guardian--unknown",
-          "date": "2024-03-01",
-          "tier": 1,
-          "outlet": "The Guardian",
-          "market": "uk"
-        },
-        {
-          "file": "standard--nick-curtis",
-          "date": "2024-03-01",
-          "tier": 1,
-          "outlet": "Evening Standard",
-          "market": "uk"
-        },
-        {
-          "file": "standard--unknown",
-          "date": "2024-03-01",
-          "tier": 1,
-          "outlet": "Evening Standard",
-          "market": "uk"
-        },
-        {
-          "file": "telegraph--claire-allfree",
-          "date": "2024-03-01",
-          "tier": 1,
-          "outlet": "The Telegraph",
-          "market": "uk"
-        },
-        {
-          "file": "thestage--dave-fargnoli",
-          "date": "2024-03-01",
-          "tier": 1,
-          "outlet": "The Stage",
-          "market": "uk"
-        },
-        {
-          "file": "whatsonstage--julia-rank",
-          "date": "2024-03-01",
-          "tier": 2,
-          "outlet": "WhatsOnStage",
-          "market": "uk"
-        },
-        {
-          "file": "times-uk--donald-hutera",
-          "date": "2024-03-03",
-          "tier": 1,
-          "outlet": "The Times (UK)",
-          "market": "uk"
-        },
-        {
-          "file": "london-theatre--matt-wolf",
-          "date": "2024-03-04",
-          "tier": 2,
-          "outlet": "London Theatre",
-          "market": "uk"
-        },
-        {
-          "file": "timeout-london--caroline-mcginn",
-          "date": "2024-03-04",
-          "tier": 1,
-          "outlet": "Time Out London",
-          "market": "uk"
-        },
-        {
-          "file": "artsdesk--david-nice",
-          "date": "2024-03-05",
-          "tier": 2,
-          "outlet": "The Arts Desk",
           "market": "uk"
         }
       ]
@@ -9752,103 +9801,6 @@
           "tier": 1,
           "outlet": "The Guardian",
           "market": "uk"
-        }
-      ]
-    },
-    {
-      "showId": "much-ado-about-nothing-2026",
-      "title": "Much Ado About Nothing",
-      "openingDate": "2026-11-19",
-      "currentVenue": "Winter Garden Theatre",
-      "hasPriorRuns": true,
-      "discardedCount": 11,
-      "majorOutletCount": 9,
-      "routedToSibling": 1,
-      "dateRange": "2015-08-13 .. 2026-02-19",
-      "spanDays": 3843,
-      "showMarket": "us",
-      "earlierMarket": "us",
-      "marketMatch": true,
-      "siblingEntryCovers": null,
-      "classification": "wide-span-review",
-      "weight": 110,
-      "discarded": [
-        {
-          "file": "latimes--david-c-nichols",
-          "date": "2015-08-13",
-          "tier": 1,
-          "outlet": "Los Angeles Times",
-          "market": "us"
-        },
-        {
-          "file": "amny--matt-windman",
-          "date": "2019-06-11",
-          "tier": 2,
-          "outlet": "amNewYork",
-          "market": null
-        },
-        {
-          "file": "broadway-journal--james-feinberg",
-          "date": "2019-06-11",
-          "tier": 3,
-          "outlet": "Broadway Journal",
-          "market": null
-        },
-        {
-          "file": "newsday--barbara-schuler",
-          "date": "2019-06-11",
-          "tier": 1,
-          "outlet": "Newsday",
-          "market": null
-        },
-        {
-          "file": "newsday--unknown",
-          "date": "2019-06-11",
-          "tier": 1,
-          "outlet": "Newsday",
-          "market": null
-        },
-        {
-          "file": "timeout--raven-snook",
-          "date": "2019-06-11",
-          "tier": 1,
-          "outlet": "Time Out New York",
-          "market": null
-        },
-        {
-          "file": "dailybeast--tim-teeman",
-          "date": "2019-06-12",
-          "tier": 2,
-          "outlet": "The Daily Beast",
-          "market": null
-        },
-        {
-          "file": "thefourthwalsh--unknown",
-          "date": "2025-11-24",
-          "tier": 3,
-          "outlet": "The Fourth Walsh",
-          "market": null
-        },
-        {
-          "file": "nytimes--jesse-green",
-          "date": "2026-02-19",
-          "tier": 1,
-          "outlet": "The New York Times",
-          "market": null
-        },
-        {
-          "file": "nytimes--unknown",
-          "date": "2026-02-19",
-          "tier": 1,
-          "outlet": "The New York Times",
-          "market": null
-        },
-        {
-          "file": "theatermania--david-gordon",
-          "date": "2026-02-19",
-          "tier": 2,
-          "outlet": "TheaterMania",
-          "market": null
         }
       ]
     },
@@ -10906,6 +10858,96 @@
       ]
     },
     {
+      "showId": "to-kill-a-mockingbird-west-end-2026",
+      "title": "To Kill a Mockingbird",
+      "openingDate": "2026-06-30",
+      "currentVenue": "Wyndham's Theatre",
+      "hasPriorRuns": true,
+      "discardedCount": 10,
+      "majorOutletCount": 8,
+      "routedToSibling": 0,
+      "dateRange": "2018-12-16 .. 2025-11-05",
+      "spanDays": 2516,
+      "showMarket": "uk",
+      "earlierMarket": "uk",
+      "marketMatch": true,
+      "siblingEntryCovers": "to-kill-a-mockingbird-west-end-2022",
+      "classification": "routed-elsewhere",
+      "weight": 90,
+      "discarded": [
+        {
+          "file": "telegraph--diane-snyder",
+          "date": "2018-12-16",
+          "tier": 1,
+          "outlet": "The Telegraph",
+          "market": "uk"
+        },
+        {
+          "file": "sunday-times--quentin-letts",
+          "date": "2022-03-29",
+          "tier": 1,
+          "outlet": "The Sunday Times",
+          "market": "uk"
+        },
+        {
+          "file": "guardian--arifa-akbar",
+          "date": "2022-03-31",
+          "tier": 1,
+          "outlet": "The Guardian",
+          "market": "uk"
+        },
+        {
+          "file": "telegraph--dominic-cavendish",
+          "date": "2022-03-31",
+          "tier": 1,
+          "outlet": "The Telegraph",
+          "market": "uk"
+        },
+        {
+          "file": "financialtimes--sarah-hemming",
+          "date": "2022-04-06",
+          "tier": 1,
+          "outlet": "Financial Times",
+          "market": "uk"
+        },
+        {
+          "file": "plays-international--maryam-philpott",
+          "date": "2022-04-11",
+          "tier": 3,
+          "outlet": "Plays International",
+          "market": "uk"
+        },
+        {
+          "file": "chicagotribune--chris-jones",
+          "date": "2022-05-19",
+          "tier": 2,
+          "outlet": "Chicago Tribune",
+          "market": "us"
+        },
+        {
+          "file": "onceaweektheatre--edward-lukes",
+          "date": "2022-12-20",
+          "tier": 3,
+          "outlet": "Once A Week Theatre",
+          "market": "uk"
+        },
+        {
+          "file": "timeout-london--andrzej-lukowski",
+          "date": "2023-02-07",
+          "tier": 1,
+          "outlet": "Time Out London",
+          "market": "uk"
+        },
+        {
+          "file": "broadwayworld--unknown",
+          "date": "2025-11-05",
+          "tier": 2,
+          "outlet": "BroadwayWorld",
+          "market": null
+        }
+      ]
+    },
+    {
       "showId": "jesus-christ-superstar-west-end-2026",
       "title": "Jesus Christ Superstar",
       "openingDate": "2026-07-07",
@@ -11171,7 +11213,7 @@
     {
       "showId": "the-importance-of-being-oscar-off-west-end-2026",
       "title": "The Importance of Being Oscar",
-      "openingDate": "2026-07-29",
+      "openingDate": "2026-07-28",
       "currentVenue": "Park Theatre",
       "hasPriorRuns": false,
       "discardedCount": 10,
@@ -11261,7 +11303,7 @@
     {
       "showId": "peter-pan-off-west-end-2026",
       "title": "Peter Pan",
-      "openingDate": "2026-11-14",
+      "openingDate": "2026-11-23",
       "currentVenue": "Polka Theatre",
       "hasPriorRuns": false,
       "discardedCount": 9,
@@ -11337,6 +11379,89 @@
           "date": "2025-10-29",
           "tier": 2,
           "outlet": "London Box Office",
+          "market": "uk"
+        }
+      ]
+    },
+    {
+      "showId": "the-duchess-of-malfi-west-end-2024",
+      "title": "The Duchess (of Malfi)",
+      "openingDate": "2024-10-16",
+      "currentVenue": "Trafalgar Theatre",
+      "hasPriorRuns": false,
+      "discardedCount": 9,
+      "majorOutletCount": 9,
+      "routedToSibling": 0,
+      "dateRange": "2024-03-01 .. 2024-03-05",
+      "spanDays": 4,
+      "showMarket": "uk",
+      "earlierMarket": "uk",
+      "marketMatch": true,
+      "siblingEntryCovers": null,
+      "classification": "likely-transfer",
+      "weight": 90,
+      "discarded": [
+        {
+          "file": "guardian--emma-john",
+          "date": "2024-03-01",
+          "tier": 1,
+          "outlet": "The Guardian",
+          "market": "uk"
+        },
+        {
+          "file": "guardian--unknown",
+          "date": "2024-03-01",
+          "tier": 1,
+          "outlet": "The Guardian",
+          "market": "uk"
+        },
+        {
+          "file": "standard--unknown",
+          "date": "2024-03-01",
+          "tier": 1,
+          "outlet": "Evening Standard",
+          "market": "uk"
+        },
+        {
+          "file": "telegraph--claire-allfree",
+          "date": "2024-03-01",
+          "tier": 1,
+          "outlet": "The Telegraph",
+          "market": "uk"
+        },
+        {
+          "file": "whatsonstage--julia-rank",
+          "date": "2024-03-01",
+          "tier": 2,
+          "outlet": "WhatsOnStage",
+          "market": "uk"
+        },
+        {
+          "file": "times-uk--donald-hutera",
+          "date": "2024-03-03",
+          "tier": 1,
+          "outlet": "The Times (UK)",
+          "market": "uk"
+        },
+        {
+          "file": "london-theatre--matt-wolf",
+          "date": "2024-03-04",
+          "tier": 2,
+          "outlet": "London Theatre",
+          "market": "uk"
+        },
+        {
+          "file": "timeout-london--caroline-mcginn",
+          "date": "2024-03-04",
+          "tier": 1,
+          "outlet": "Time Out London",
+          "market": "uk"
+        },
+        {
+          "file": "artsdesk--david-nice",
+          "date": "2024-03-05",
+          "tier": 2,
+          "outlet": "The Arts Desk",
           "market": "uk"
         }
       ]
@@ -11854,6 +11979,96 @@
       ]
     },
     {
+      "showId": "a-christmas-carol-off-broadway-2026",
+      "title": "A Christmas Carol",
+      "openingDate": "2026-11-20",
+      "currentVenue": "Perelman Performing Arts Center (PAC NYC)",
+      "hasPriorRuns": false,
+      "discardedCount": 10,
+      "majorOutletCount": 7,
+      "routedToSibling": 0,
+      "dateRange": "2025-11-26 .. 2025-12-05",
+      "spanDays": 9,
+      "showMarket": "us",
+      "earlierMarket": "uk",
+      "marketMatch": false,
+      "siblingEntryCovers": "a-christmas-carol-regional-2025",
+      "classification": "routed-elsewhere",
+      "weight": 80,
+      "discarded": [
+        {
+          "file": "broadwayworld--aliya-al-hassan",
+          "date": "2025-11-26",
+          "tier": 2,
+          "outlet": "BroadwayWorld",
+          "market": null
+        },
+        {
+          "file": "london-theatre--anya-ryan",
+          "date": "2025-11-26",
+          "tier": 2,
+          "outlet": "London Theatre",
+          "market": "uk"
+        },
+        {
+          "file": "standard--india-block",
+          "date": "2025-11-26",
+          "tier": 1,
+          "outlet": "Evening Standard",
+          "market": "uk"
+        },
+        {
+          "file": "theatre-weekly--greg-stewart",
+          "date": "2025-11-26",
+          "tier": 3,
+          "outlet": "Theatre Weekly",
+          "market": "uk"
+        },
+        {
+          "file": "thereviewshub--dan-english",
+          "date": "2025-11-26",
+          "tier": 2,
+          "outlet": "The Reviews Hub",
+          "market": "uk"
+        },
+        {
+          "file": "times-uk--dominic-maxwell",
+          "date": "2025-11-26",
+          "tier": 1,
+          "outlet": "The Times (UK)",
+          "market": "uk"
+        },
+        {
+          "file": "artsdesk--rachel-halliburton",
+          "date": "2025-11-28",
+          "tier": 2,
+          "outlet": "The Arts Desk",
+          "market": "uk"
+        },
+        {
+          "file": "culturesauce--thom-geier",
+          "date": "2025-12-04",
+          "tier": 3,
+          "outlet": "Culture Sauce",
+          "market": "us"
+        },
+        {
+          "file": "one-minute-critic--ryan-leeds",
+          "date": "2025-12-04",
+          "tier": 3,
+          "outlet": "1 Minute Critic",
+          "market": "us"
+        },
+        {
+          "file": "theatermania--hayley-levitt",
+          "date": "2025-12-05",
+          "tier": 2,
+          "outlet": "TheaterMania",
+          "market": null
+        }
+      ]
+    },
+    {
       "showId": "schmigadoon-2026",
       "title": "Schmigadoon!",
       "openingDate": "2026-04-20",
@@ -12347,89 +12562,6 @@
           "date": "2025-11-13",
           "tier": 2,
           "outlet": "TheaterMania",
-          "market": null
-        }
-      ]
-    },
-    {
-      "showId": "to-kill-a-mockingbird-west-end-2026",
-      "title": "To Kill a Mockingbird",
-      "openingDate": "2026-06-30",
-      "currentVenue": "Wyndham's Theatre",
-      "hasPriorRuns": true,
-      "discardedCount": 9,
-      "majorOutletCount": 7,
-      "routedToSibling": 0,
-      "dateRange": "2018-12-16 .. 2025-11-05",
-      "spanDays": 2516,
-      "showMarket": "uk",
-      "earlierMarket": "uk",
-      "marketMatch": true,
-      "siblingEntryCovers": "to-kill-a-mockingbird-west-end-2022",
-      "classification": "routed-elsewhere",
-      "weight": 72,
-      "discarded": [
-        {
-          "file": "telegraph--diane-snyder",
-          "date": "2018-12-16",
-          "tier": 1,
-          "outlet": "The Telegraph",
-          "market": "uk"
-        },
-        {
-          "file": "sunday-times--quentin-letts",
-          "date": "2022-03-29",
-          "tier": 1,
-          "outlet": "The Sunday Times",
-          "market": "uk"
-        },
-        {
-          "file": "telegraph--dominic-cavendish",
-          "date": "2022-03-31",
-          "tier": 1,
-          "outlet": "The Telegraph",
-          "market": "uk"
-        },
-        {
-          "file": "financialtimes--sarah-hemming",
-          "date": "2022-04-06",
-          "tier": 1,
-          "outlet": "Financial Times",
-          "market": "uk"
-        },
-        {
-          "file": "plays-international--maryam-philpott",
-          "date": "2022-04-11",
-          "tier": 3,
-          "outlet": "Plays International",
-          "market": "uk"
-        },
-        {
-          "file": "chicagotribune--chris-jones",
-          "date": "2022-05-19",
-          "tier": 2,
-          "outlet": "Chicago Tribune",
-          "market": "us"
-        },
-        {
-          "file": "onceaweektheatre--edward-lukes",
-          "date": "2022-12-20",
-          "tier": 3,
-          "outlet": "Once A Week Theatre",
-          "market": "uk"
-        },
-        {
-          "file": "timeout-london--andrzej-lukowski",
-          "date": "2023-02-07",
-          "tier": 1,
-          "outlet": "Time Out London",
-          "market": "uk"
-        },
-        {
-          "file": "broadwayworld--unknown",
-          "date": "2025-11-05",
-          "tier": 2,
-          "outlet": "BroadwayWorld",
           "market": null
         }
       ]
@@ -16177,6 +16309,68 @@
       ]
     },
     {
+      "showId": "ballet-shoes-west-end-2025",
+      "title": "Ballet Shoes",
+      "openingDate": "2025-11-25",
+      "currentVenue": "National Theatre (Olivier)",
+      "hasPriorRuns": false,
+      "discardedCount": 6,
+      "majorOutletCount": 6,
+      "routedToSibling": 0,
+      "dateRange": "2024-12-06 .. 2024-12-16",
+      "spanDays": 10,
+      "showMarket": "uk",
+      "earlierMarket": "uk",
+      "marketMatch": true,
+      "siblingEntryCovers": "ballet-shoes-west-end-2024",
+      "classification": "routed-elsewhere",
+      "weight": 42,
+      "discarded": [
+        {
+          "file": "i-paper--fiona-mountford",
+          "date": "2024-12-06",
+          "tier": 1,
+          "outlet": "The i",
+          "market": "uk"
+        },
+        {
+          "file": "independent--alice-saville",
+          "date": "2024-12-06",
+          "tier": 1,
+          "outlet": "The Independent",
+          "market": "uk"
+        },
+        {
+          "file": "telegraph--dominic-cavendish",
+          "date": "2024-12-06",
+          "tier": 1,
+          "outlet": "The Telegraph",
+          "market": "uk"
+        },
+        {
+          "file": "whatsonstage--sarah-crompton",
+          "date": "2024-12-06",
+          "tier": 2,
+          "outlet": "WhatsOnStage",
+          "market": "uk"
+        },
+        {
+          "file": "financialtimes--louise-levine",
+          "date": "2024-12-09",
+          "tier": 1,
+          "outlet": "Financial Times",
+          "market": "uk"
+        },
+        {
+          "file": "observer--unknown",
+          "date": "2024-12-16",
+          "tier": 1,
+          "outlet": "Observer",
+          "market": null
+        }
+      ]
+    },
+    {
       "showId": "next-to-normal-west-end-2024",
       "title": "Next to Normal",
       "openingDate": "2024-06-26",
@@ -16553,6 +16747,68 @@
           "tier": 3,
           "outlet": "gay-sd",
           "market": null
+        }
+      ]
+    },
+    {
+      "showId": "american-psycho-off-west-end-2026",
+      "title": "American Psycho",
+      "openingDate": "2026-01-30",
+      "currentVenue": "Almeida Theatre",
+      "hasPriorRuns": false,
+      "discardedCount": 6,
+      "majorOutletCount": 5,
+      "routedToSibling": 0,
+      "dateRange": "2013-12-13 .. 2025-02-06",
+      "spanDays": 4073,
+      "showMarket": "uk",
+      "earlierMarket": "uk",
+      "marketMatch": true,
+      "siblingEntryCovers": null,
+      "classification": "wide-span-review",
+      "weight": 36,
+      "discarded": [
+        {
+          "file": "artsdesk--unknown",
+          "date": "2013-12-13",
+          "tier": 2,
+          "outlet": "The Arts Desk",
+          "market": "uk"
+        },
+        {
+          "file": "daily-mail--quentin-letts",
+          "date": "2013-12-13",
+          "tier": 1,
+          "outlet": "Daily Mail",
+          "market": "uk"
+        },
+        {
+          "file": "independent--paul-taylor",
+          "date": "2013-12-13",
+          "tier": 1,
+          "outlet": "The Independent",
+          "market": "uk"
+        },
+        {
+          "file": "mirror--steve-myall",
+          "date": "2013-12-13",
+          "tier": 3,
+          "outlet": "The Mirror",
+          "market": "uk"
+        },
+        {
+          "file": "standard--the-standard",
+          "date": "2014-02-22",
+          "tier": 1,
+          "outlet": "Evening Standard",
+          "market": "uk"
+        },
+        {
+          "file": "guardian--arifa-akbar",
+          "date": "2025-02-06",
+          "tier": 1,
+          "outlet": "The Guardian",
+          "market": "uk"
         }
       ]
     },
@@ -17022,6 +17278,82 @@
           "tier": 2,
           "outlet": "BroadwayWorld",
           "market": null
+        }
+      ]
+    },
+    {
+      "showId": "west-side-story-west-end-2026",
+      "title": "West Side Story",
+      "openingDate": "2027-11-25",
+      "currentVenue": "Olivier Theatre",
+      "hasPriorRuns": false,
+      "discardedCount": 8,
+      "majorOutletCount": 3,
+      "routedToSibling": 0,
+      "dateRange": "2020-02-20 .. 2026-11-12",
+      "spanDays": 2457,
+      "showMarket": "uk",
+      "earlierMarket": "uk",
+      "marketMatch": true,
+      "siblingEntryCovers": null,
+      "classification": "wide-span-review",
+      "weight": 32,
+      "discarded": [
+        {
+          "file": "amny--matt-windman",
+          "date": "2020-02-20",
+          "tier": 2,
+          "outlet": "amNewYork",
+          "market": null
+        },
+        {
+          "file": "london-theatre--olivia-rook",
+          "date": "2026-09-09",
+          "tier": 2,
+          "outlet": "London Theatre",
+          "market": "uk"
+        },
+        {
+          "file": "london-box-office--shehrazade-zafar-arif",
+          "date": "2026-09-10",
+          "tier": 2,
+          "outlet": "London Box Office",
+          "market": "uk"
+        },
+        {
+          "file": "west-end-wilma--westendwilma",
+          "date": "2026-11-05",
+          "tier": 4,
+          "outlet": "West End Wilma",
+          "market": "uk"
+        },
+        {
+          "file": "musical-theatre-review--angela-thomas",
+          "date": "2026-11-09",
+          "tier": 3,
+          "outlet": "Musical Theatre Review",
+          "market": null
+        },
+        {
+          "file": "musical-theatre-review--patrick-honore",
+          "date": "2026-11-12",
+          "tier": 3,
+          "outlet": "Musical Theatre Review",
+          "market": null
+        },
+        {
+          "file": "theatremonkey--unknown",
+          "date": "2026-11-12",
+          "tier": 3,
+          "outlet": "TheatreMonkey",
+          "market": "uk"
+        },
+        {
+          "file": "voice-magazine--elisha-pearce",
+          "date": "2026-11-12",
+          "tier": 4,
+          "outlet": "Voice Magazine",
+          "market": "uk"
         }
       ]
     },
@@ -17996,6 +18328,61 @@
       ]
     },
     {
+      "showId": "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026",
+      "title": "Feeling Afraid As If Something Terrible Is Going To Happen",
+      "openingDate": "2026-11-27",
+      "currentVenue": "The Other Palace - Main Theatre",
+      "hasPriorRuns": false,
+      "discardedCount": 5,
+      "majorOutletCount": 5,
+      "routedToSibling": 0,
+      "dateRange": "2022-08-09 .. 2023-11-20",
+      "spanDays": 468,
+      "showMarket": "uk",
+      "earlierMarket": "uk",
+      "marketMatch": true,
+      "siblingEntryCovers": null,
+      "classification": "likely-transfer",
+      "weight": 30,
+      "discarded": [
+        {
+          "file": "thestage--natasha-tripney",
+          "date": "2022-08-09",
+          "tier": 1,
+          "outlet": "The Stage",
+          "market": "uk"
+        },
+        {
+          "file": "standard--nick-clark",
+          "date": "2023-11-16",
+          "tier": 1,
+          "outlet": "Evening Standard",
+          "market": "uk"
+        },
+        {
+          "file": "telegraph--claire-allfree",
+          "date": "2023-11-16",
+          "tier": 1,
+          "outlet": "The Telegraph",
+          "market": "uk"
+        },
+        {
+          "file": "whatsonstage--sarah-crompton",
+          "date": "2023-11-16",
+          "tier": 2,
+          "outlet": "WhatsOnStage",
+          "market": "uk"
+        },
+        {
+          "file": "london-theatre--matt-wolf",
+          "date": "2023-11-20",
+          "tier": 2,
+          "outlet": "London Theatre",
+          "market": "uk"
+        }
+      ]
+    },
+    {
       "showId": "here-there-are-blueberries-2026",
       "title": "Here There Are Blueberries",
       "openingDate": "2026-11-09",
@@ -18161,56 +18548,56 @@
       ]
     },
     {
-      "showId": "ballet-shoes-west-end-2025",
-      "title": "Ballet Shoes",
-      "openingDate": "2025-11-25",
-      "currentVenue": "National Theatre (Olivier)",
+      "showId": "oklahoma-west-end-2023",
+      "title": "Oklahoma!",
+      "openingDate": "2023-02-28",
+      "currentVenue": "Wyndham's Theatre",
       "hasPriorRuns": false,
       "discardedCount": 5,
       "majorOutletCount": 5,
       "routedToSibling": 0,
-      "dateRange": "2024-12-06 .. 2024-12-09",
-      "spanDays": 3,
+      "dateRange": "2022-05-05 .. 2022-05-06",
+      "spanDays": 1,
       "showMarket": "uk",
       "earlierMarket": "uk",
       "marketMatch": true,
-      "siblingEntryCovers": "ballet-shoes-west-end-2024",
-      "classification": "routed-elsewhere",
+      "siblingEntryCovers": null,
+      "classification": "likely-transfer",
       "weight": 30,
       "discarded": [
         {
-          "file": "i-paper--fiona-mountford",
-          "date": "2024-12-06",
+          "file": "london-theatre--suzy-evans",
+          "date": "2022-05-05",
+          "tier": 2,
+          "outlet": "London Theatre",
+          "market": "uk"
+        },
+        {
+          "file": "i-paper--sam-marlowe",
+          "date": "2022-05-06",
           "tier": 1,
           "outlet": "The i",
           "market": "uk"
         },
         {
-          "file": "independent--alice-saville",
-          "date": "2024-12-06",
+          "file": "independent--nicole-vassell",
+          "date": "2022-05-06",
           "tier": 1,
           "outlet": "The Independent",
           "market": "uk"
         },
         {
-          "file": "telegraph--dominic-cavendish",
-          "date": "2024-12-06",
+          "file": "thestage--tim-bano",
+          "date": "2022-05-06",
           "tier": 1,
-          "outlet": "The Telegraph",
+          "outlet": "The Stage",
           "market": "uk"
         },
         {
           "file": "whatsonstage--sarah-crompton",
-          "date": "2024-12-06",
+          "date": "2022-05-06",
           "tier": 2,
           "outlet": "WhatsOnStage",
-          "market": "uk"
-        },
-        {
-          "file": "financialtimes--louise-levine",
-          "date": "2024-12-09",
-          "tier": 1,
-          "outlet": "Financial Times",
           "market": "uk"
         }
       ]
@@ -19069,56 +19456,56 @@
       ]
     },
     {
-      "showId": "american-psycho-off-west-end-2026",
-      "title": "American Psycho",
-      "openingDate": "2026-01-30",
-      "currentVenue": "Almeida Theatre",
+      "showId": "the-master-builder-off-west-end-2026",
+      "title": "The Master Builder",
+      "openingDate": "2026-10-22",
+      "currentVenue": "Arcola Theatre",
       "hasPriorRuns": false,
       "discardedCount": 5,
       "majorOutletCount": 4,
       "routedToSibling": 0,
-      "dateRange": "2013-12-13 .. 2025-02-06",
-      "spanDays": 4073,
+      "dateRange": "2016-02-03 .. 2025-05-01",
+      "spanDays": 3375,
       "showMarket": "uk",
       "earlierMarket": "uk",
       "marketMatch": true,
-      "siblingEntryCovers": null,
-      "classification": "wide-span-review",
+      "siblingEntryCovers": "the-master-builder-west-end-2016",
+      "classification": "routed-elsewhere",
       "weight": 25,
       "discarded": [
         {
-          "file": "daily-mail--quentin-letts",
-          "date": "2013-12-13",
+          "file": "thestage--natasha-tripney",
+          "date": "2016-02-03",
           "tier": 1,
-          "outlet": "Daily Mail",
+          "outlet": "The Stage",
           "market": "uk"
         },
         {
-          "file": "independent--paul-taylor",
-          "date": "2013-12-13",
-          "tier": 1,
-          "outlet": "The Independent",
+          "file": "artsdesk--david-nice",
+          "date": "2016-02-04",
+          "tier": 2,
+          "outlet": "The Arts Desk",
           "market": "uk"
         },
         {
-          "file": "mirror--steve-myall",
-          "date": "2013-12-13",
+          "file": "london-box-office--nastazja-domaradzka",
+          "date": "2016-02-08",
+          "tier": 2,
+          "outlet": "London Box Office",
+          "market": "uk"
+        },
+        {
+          "file": "arbuturian--anna-selby",
+          "date": "2016-02-09",
           "tier": 3,
-          "outlet": "The Mirror",
+          "outlet": "The Arbuturian",
           "market": "uk"
         },
         {
-          "file": "standard--the-standard",
-          "date": "2014-02-22",
-          "tier": 1,
-          "outlet": "Evening Standard",
-          "market": "uk"
-        },
-        {
-          "file": "guardian--arifa-akbar",
-          "date": "2025-02-06",
-          "tier": 1,
-          "outlet": "The Guardian",
+          "file": "london-box-office--stuart-king",
+          "date": "2025-05-01",
+          "tier": 2,
+          "outlet": "London Box Office",
           "market": "uk"
         }
       ]
@@ -19554,6 +19941,68 @@
           "tier": 3,
           "outlet": "Manhattan Digest",
           "market": null
+        }
+      ]
+    },
+    {
+      "showId": "the-snowman-off-west-end-2026",
+      "title": "The Snowman",
+      "openingDate": "2026-11-28",
+      "currentVenue": "Peacock Theatre",
+      "hasPriorRuns": false,
+      "discardedCount": 6,
+      "majorOutletCount": 3,
+      "routedToSibling": 0,
+      "dateRange": "2009-12-04 .. 2025-09-10",
+      "spanDays": 5759,
+      "showMarket": "uk",
+      "earlierMarket": "uk",
+      "marketMatch": true,
+      "siblingEntryCovers": null,
+      "classification": "wide-span-review",
+      "weight": 24,
+      "discarded": [
+        {
+          "file": "express-uk--neil-norman",
+          "date": "2009-12-04",
+          "tier": 3,
+          "outlet": "Express  (UK)",
+          "market": "uk"
+        },
+        {
+          "file": "manchester-evening-news--emma-gill",
+          "date": "2017-11-08",
+          "tier": 3,
+          "outlet": "Manchester Evening News",
+          "market": "uk"
+        },
+        {
+          "file": "london-unattached--fiona-maclean",
+          "date": "2021-11-20",
+          "tier": 4,
+          "outlet": "London Unattached",
+          "market": "uk"
+        },
+        {
+          "file": "broadwayworld--christiana-rose",
+          "date": "2023-11-20",
+          "tier": 2,
+          "outlet": "BroadwayWorld",
+          "market": null
+        },
+        {
+          "file": "london-theatre--marianka-swain",
+          "date": "2023-11-26",
+          "tier": 2,
+          "outlet": "London Theatre",
+          "market": "uk"
+        },
+        {
+          "file": "timeout-london--caroline-mcginn",
+          "date": "2025-09-10",
+          "tier": 1,
+          "outlet": "Time Out London",
+          "market": "uk"
         }
       ]
     },
@@ -20417,61 +20866,6 @@
       ]
     },
     {
-      "showId": "the-snowman-off-west-end-2026",
-      "title": "The Snowman",
-      "openingDate": "2026-11-21",
-      "currentVenue": "Peacock Theatre",
-      "hasPriorRuns": false,
-      "discardedCount": 5,
-      "majorOutletCount": 3,
-      "routedToSibling": 0,
-      "dateRange": "2009-12-04 .. 2025-09-10",
-      "spanDays": 5759,
-      "showMarket": "uk",
-      "earlierMarket": "uk",
-      "marketMatch": true,
-      "siblingEntryCovers": null,
-      "classification": "wide-span-review",
-      "weight": 20,
-      "discarded": [
-        {
-          "file": "express-uk--neil-norman",
-          "date": "2009-12-04",
-          "tier": 3,
-          "outlet": "Express  (UK)",
-          "market": "uk"
-        },
-        {
-          "file": "manchester-evening-news--emma-gill",
-          "date": "2017-11-08",
-          "tier": 3,
-          "outlet": "Manchester Evening News",
-          "market": "uk"
-        },
-        {
-          "file": "broadwayworld--christiana-rose",
-          "date": "2023-11-20",
-          "tier": 2,
-          "outlet": "BroadwayWorld",
-          "market": null
-        },
-        {
-          "file": "london-theatre--marianka-swain",
-          "date": "2023-11-26",
-          "tier": 2,
-          "outlet": "London Theatre",
-          "market": "uk"
-        },
-        {
-          "file": "timeout-london--caroline-mcginn",
-          "date": "2025-09-10",
-          "tier": 1,
-          "outlet": "Time Out London",
-          "market": "uk"
-        }
-      ]
-    },
-    {
       "showId": "miss-saigon-west-end-2026",
       "title": "Miss Saigon",
       "openingDate": "2027-05-27",
@@ -20920,54 +21314,6 @@
           "date": "2025-02-28",
           "tier": 1,
           "outlet": "Time Out London",
-          "market": "uk"
-        }
-      ]
-    },
-    {
-      "showId": "oklahoma-west-end-2023",
-      "title": "Oklahoma!",
-      "openingDate": "2023-02-28",
-      "currentVenue": "Wyndham's Theatre",
-      "hasPriorRuns": false,
-      "discardedCount": 4,
-      "majorOutletCount": 4,
-      "routedToSibling": 0,
-      "dateRange": "2022-05-05 .. 2022-05-06",
-      "spanDays": 1,
-      "showMarket": "uk",
-      "earlierMarket": "uk",
-      "marketMatch": true,
-      "siblingEntryCovers": null,
-      "classification": "likely-transfer",
-      "weight": 20,
-      "discarded": [
-        {
-          "file": "london-theatre--suzy-evans",
-          "date": "2022-05-05",
-          "tier": 2,
-          "outlet": "London Theatre",
-          "market": "uk"
-        },
-        {
-          "file": "independent--nicole-vassell",
-          "date": "2022-05-06",
-          "tier": 1,
-          "outlet": "The Independent",
-          "market": "uk"
-        },
-        {
-          "file": "thestage--tim-bano",
-          "date": "2022-05-06",
-          "tier": 1,
-          "outlet": "The Stage",
-          "market": "uk"
-        },
-        {
-          "file": "whatsonstage--sarah-crompton",
-          "date": "2022-05-06",
-          "tier": 2,
-          "outlet": "WhatsOnStage",
           "market": "uk"
         }
       ]
@@ -21700,54 +22046,6 @@
       ]
     },
     {
-      "showId": "the-master-builder-off-west-end-2026",
-      "title": "The Master Builder",
-      "openingDate": "2026-10-22",
-      "currentVenue": "Arcola Theatre",
-      "hasPriorRuns": false,
-      "discardedCount": 4,
-      "majorOutletCount": 3,
-      "routedToSibling": 0,
-      "dateRange": "2016-02-03 .. 2025-05-01",
-      "spanDays": 3375,
-      "showMarket": "uk",
-      "earlierMarket": "uk",
-      "marketMatch": true,
-      "siblingEntryCovers": "the-master-builder-west-end-2016",
-      "classification": "routed-elsewhere",
-      "weight": 16,
-      "discarded": [
-        {
-          "file": "thestage--natasha-tripney",
-          "date": "2016-02-03",
-          "tier": 1,
-          "outlet": "The Stage",
-          "market": "uk"
-        },
-        {
-          "file": "london-box-office--nastazja-domaradzka",
-          "date": "2016-02-08",
-          "tier": 2,
-          "outlet": "London Box Office",
-          "market": "uk"
-        },
-        {
-          "file": "arbuturian--anna-selby",
-          "date": "2016-02-09",
-          "tier": 3,
-          "outlet": "The Arbuturian",
-          "market": "uk"
-        },
-        {
-          "file": "london-box-office--stuart-king",
-          "date": "2025-05-01",
-          "tier": 2,
-          "outlet": "London Box Office",
-          "market": "uk"
-        }
-      ]
-    },
-    {
       "showId": "boys-from-the-blackstuff-west-end-2024",
       "title": "Boys from the Blackstuff",
       "openingDate": "2024-05-29",
@@ -21792,6 +22090,82 @@
           "tier": 1,
           "outlet": "The Stage",
           "market": "uk"
+        }
+      ]
+    },
+    {
+      "showId": "iluminate-off-broadway-2023",
+      "title": "iLuminate",
+      "openingDate": "2023-11-28",
+      "currentVenue": "New World Stages Stage 1",
+      "hasPriorRuns": false,
+      "discardedCount": 8,
+      "majorOutletCount": 1,
+      "routedToSibling": 0,
+      "dateRange": "2013-07-24 .. 2016-12-02",
+      "spanDays": 1227,
+      "showMarket": "us",
+      "earlierMarket": null,
+      "marketMatch": null,
+      "siblingEntryCovers": null,
+      "classification": "wide-span-review",
+      "weight": 16,
+      "discarded": [
+        {
+          "file": "nj-kids-on-the-go--nj-kids-team",
+          "date": "2013-07-24",
+          "tier": 3,
+          "outlet": "nj-kids-on-the-go",
+          "market": null
+        },
+        {
+          "file": "stagebuddy--jose-solis",
+          "date": "2014-02-04",
+          "tier": 3,
+          "outlet": "Stage Buddy",
+          "market": null
+        },
+        {
+          "file": "theater-pizzazz--joel-benjamin",
+          "date": "2014-02-05",
+          "tier": 3,
+          "outlet": "Theater Pizzazz",
+          "market": null
+        },
+        {
+          "file": "timeout--raven-snook",
+          "date": "2016-06-30",
+          "tier": 1,
+          "outlet": "Time Out New York",
+          "market": null
+        },
+        {
+          "file": "the-dance-coach--bob-rizzo",
+          "date": "2016-07-25",
+          "tier": 3,
+          "outlet": "the-dance-coach",
+          "market": null
+        },
+        {
+          "file": "theater-pizzazz--carole-di-tosti",
+          "date": "2016-12-01",
+          "tier": 3,
+          "outlet": "Theater Pizzazz",
+          "market": null
+        },
+        {
+          "file": "times-square-chronicles--suzanna-bowling",
+          "date": "2016-12-01",
+          "tier": 3,
+          "outlet": "Times Square Chronicles",
+          "market": null
+        },
+        {
+          "file": "zeal-nyc--mercedes-vizcaino",
+          "date": "2016-12-02",
+          "tier": 3,
+          "outlet": "Zeal NYC",
+          "market": null
         }
       ]
     },
@@ -22625,6 +22999,47 @@
       ]
     },
     {
+      "showId": "the-jungle-book-west-end-2026",
+      "title": "The Jungle Book",
+      "openingDate": "2026-11-30",
+      "currentVenue": "National Theatre (Olivier)",
+      "hasPriorRuns": false,
+      "discardedCount": 3,
+      "majorOutletCount": 3,
+      "routedToSibling": 0,
+      "dateRange": "2013-07-01 .. 2016-08-15",
+      "spanDays": 1141,
+      "showMarket": "uk",
+      "earlierMarket": "uk",
+      "marketMatch": true,
+      "siblingEntryCovers": null,
+      "classification": "wide-span-review",
+      "weight": 12,
+      "discarded": [
+        {
+          "file": "chicagotribune--unknown",
+          "date": "2013-07-01",
+          "tier": 2,
+          "outlet": "Chicago Tribune",
+          "market": "us"
+        },
+        {
+          "file": "standard--lyndsey-winship",
+          "date": "2016-08-15",
+          "tier": 1,
+          "outlet": "Evening Standard",
+          "market": "uk"
+        },
+        {
+          "file": "standard--unknown",
+          "date": "2016-08-15",
+          "tier": 1,
+          "outlet": "Evening Standard",
+          "market": "uk"
+        }
+      ]
+    },
+    {
       "showId": "celebrity-autobiography-2026",
       "title": "Celebrity Autobiography",
       "openingDate": "2026-05-18",
@@ -22673,6 +23088,88 @@
       ]
     },
     {
+      "showId": "jack-and-the-beanstalk-off-west-end-2026",
+      "title": "Jack and The Beanstalk",
+      "openingDate": "2026-12-03",
+      "currentVenue": "Hackney Empire",
+      "hasPriorRuns": false,
+      "discardedCount": 3,
+      "majorOutletCount": 3,
+      "routedToSibling": 0,
+      "dateRange": "2015-11-29 .. 2023-11-27",
+      "spanDays": 2920,
+      "showMarket": "uk",
+      "earlierMarket": "uk",
+      "marketMatch": true,
+      "siblingEntryCovers": null,
+      "classification": "wide-span-review",
+      "weight": 12,
+      "discarded": [
+        {
+          "file": "telegraph--claire-allfree",
+          "date": "2015-11-29",
+          "tier": 1,
+          "outlet": "The Telegraph",
+          "market": "uk"
+        },
+        {
+          "file": "guardian--brian-logan",
+          "date": "2022-11-28",
+          "tier": 1,
+          "outlet": "The Guardian",
+          "market": "uk"
+        },
+        {
+          "file": "times-uk--rachel-halliburton",
+          "date": "2023-11-27",
+          "tier": 1,
+          "outlet": "The Times (UK)",
+          "market": "uk"
+        }
+      ]
+    },
+    {
+      "showId": "nine-night-off-west-end-2026",
+      "title": "Nine Night",
+      "openingDate": "2026-11-20",
+      "currentVenue": "Kiln Theatre",
+      "hasPriorRuns": false,
+      "discardedCount": 3,
+      "majorOutletCount": 3,
+      "routedToSibling": 0,
+      "dateRange": "2018-05-07 .. 2022-10-10",
+      "spanDays": 1617,
+      "showMarket": "uk",
+      "earlierMarket": "uk",
+      "marketMatch": true,
+      "siblingEntryCovers": "nine-night-west-end-2018",
+      "classification": "routed-elsewhere",
+      "weight": 12,
+      "discarded": [
+        {
+          "file": "london-box-office--nastazja-domaradzka",
+          "date": "2018-05-07",
+          "tier": 2,
+          "outlet": "London Box Office",
+          "market": "uk"
+        },
+        {
+          "file": "london-box-office--phil-willmott",
+          "date": "2018-06-23",
+          "tier": 2,
+          "outlet": "London Box Office",
+          "market": "uk"
+        },
+        {
+          "file": "thestage--chris-bartlett",
+          "date": "2022-10-10",
+          "tier": 1,
+          "outlet": "The Stage",
+          "market": "uk"
+        }
+      ]
+    },
+    {
       "showId": "bull-off-west-end-2026",
       "title": "Bull",
       "openingDate": "2026-10-01",
@@ -22709,6 +23206,54 @@
           "date": "2025-06-02",
           "tier": 2,
           "outlet": "New York Stage Review",
+          "market": null
+        }
+      ]
+    },
+    {
+      "showId": "downstate-2026",
+      "title": "Downstate",
+      "openingDate": "2026-11-15",
+      "currentVenue": "Booth Theatre",
+      "hasPriorRuns": false,
+      "discardedCount": 4,
+      "majorOutletCount": 2,
+      "routedToSibling": 0,
+      "dateRange": "2018-09-30 .. 2022-11-15",
+      "spanDays": 1507,
+      "showMarket": "us",
+      "earlierMarket": "us",
+      "marketMatch": true,
+      "siblingEntryCovers": null,
+      "classification": "wide-span-review",
+      "weight": 12,
+      "discarded": [
+        {
+          "file": "chicagotribune--chris-jones",
+          "date": "2018-09-30",
+          "tier": 2,
+          "outlet": "Chicago Tribune",
+          "market": "us"
+        },
+        {
+          "file": "chicago-reader--tony-adler",
+          "date": "2018-10-03",
+          "tier": 3,
+          "outlet": "Chicago Reader",
+          "market": "us"
+        },
+        {
+          "file": "daily-herald--barbara-vitello",
+          "date": "2018-10-04",
+          "tier": 3,
+          "outlet": "Daily Herald",
+          "market": "us"
+        },
+        {
+          "file": "nytg--joe-dziemianowicz",
+          "date": "2022-11-15",
+          "tier": 2,
+          "outlet": "New York Theatre Guide",
           "market": null
         }
       ]
@@ -22792,6 +23337,54 @@
           "tier": 2,
           "outlet": "New York Daily News",
           "market": null
+        }
+      ]
+    },
+    {
+      "showId": "its-a-wonderful-life-a-live-radio-play-2026",
+      "title": "It’s A Wonderful Life: A Live Radio Play",
+      "openingDate": "2026-11-23",
+      "currentVenue": "Broadhurst Theatre",
+      "hasPriorRuns": false,
+      "discardedCount": 4,
+      "majorOutletCount": 2,
+      "routedToSibling": 0,
+      "dateRange": "2005-12-08 .. 2024-12-07",
+      "spanDays": 6939,
+      "showMarket": "us",
+      "earlierMarket": "us",
+      "marketMatch": true,
+      "siblingEntryCovers": null,
+      "classification": "wide-span-review",
+      "weight": 12,
+      "discarded": [
+        {
+          "file": "chicago-reader--justin-hayford",
+          "date": "2005-12-08",
+          "tier": 3,
+          "outlet": "Chicago Reader",
+          "market": "us"
+        },
+        {
+          "file": "talkinbroadway--matthew-murray",
+          "date": "2015-12-20",
+          "tier": 2,
+          "outlet": "Talkin' Broadway",
+          "market": null
+        },
+        {
+          "file": "whatsonstage--unknown",
+          "date": "2024-10-08",
+          "tier": 2,
+          "outlet": "WhatsOnStage",
+          "market": "uk"
+        },
+        {
+          "file": "allie-and-the-after-party--allie-bugajski",
+          "date": "2024-12-07",
+          "tier": 4,
+          "outlet": "Allie and the After Party",
+          "market": "us"
         }
       ]
     },
@@ -23302,68 +23895,6 @@
       ]
     },
     {
-      "showId": "iluminate-off-broadway-2023",
-      "title": "iLuminate",
-      "openingDate": "2023-11-28",
-      "currentVenue": "New World Stages Stage 1",
-      "hasPriorRuns": false,
-      "discardedCount": 6,
-      "majorOutletCount": 1,
-      "routedToSibling": 0,
-      "dateRange": "2013-07-24 .. 2016-12-01",
-      "spanDays": 1226,
-      "showMarket": "us",
-      "earlierMarket": null,
-      "marketMatch": null,
-      "siblingEntryCovers": null,
-      "classification": "wide-span-review",
-      "weight": 12,
-      "discarded": [
-        {
-          "file": "nj-kids-on-the-go--nj-kids-team",
-          "date": "2013-07-24",
-          "tier": 3,
-          "outlet": "nj-kids-on-the-go",
-          "market": null
-        },
-        {
-          "file": "stagebuddy--jose-solis",
-          "date": "2014-02-04",
-          "tier": 3,
-          "outlet": "Stage Buddy",
-          "market": null
-        },
-        {
-          "file": "theater-pizzazz--joel-benjamin",
-          "date": "2014-02-05",
-          "tier": 3,
-          "outlet": "Theater Pizzazz",
-          "market": null
-        },
-        {
-          "file": "timeout--raven-snook",
-          "date": "2016-06-30",
-          "tier": 1,
-          "outlet": "Time Out New York",
-          "market": null
-        },
-        {
-          "file": "theater-pizzazz--carole-di-tosti",
-          "date": "2016-12-01",
-          "tier": 3,
-          "outlet": "Theater Pizzazz",
-          "market": null
-        },
-        {
-          "file": "times-square-chronicles--suzanna-bowling",
-          "date": "2016-12-01",
-          "tier": 3,
-          "outlet": "Times Square Chronicles",
-          "market": null
-        }
-      ]
-    },
-    {
       "showId": "sesame-street-the-musical-off-broadway-2023",
       "title": "Sesame Street: The Musical",
       "openingDate": "2023-07-29",
@@ -23638,7 +24169,7 @@
         {
           "file": "guide4moms--mandipie4u",
           "date": "2023-07-07",
-          "tier": 3,
+          "tier": 4,
           "outlet": "guide4moms",
           "market": null
         }
@@ -24096,6 +24627,47 @@
       ]
     },
     {
+      "showId": "cinderella-lyric-hammersmith-off-west-end-2026",
+      "title": "Cinderella",
+      "openingDate": "2026-11-21",
+      "currentVenue": "Lyric Hammersmith Theatre",
+      "hasPriorRuns": false,
+      "discardedCount": 3,
+      "majorOutletCount": 2,
+      "routedToSibling": 0,
+      "dateRange": "2023-03-15 .. 2026-04-02",
+      "spanDays": 1114,
+      "showMarket": "uk",
+      "earlierMarket": null,
+      "marketMatch": null,
+      "siblingEntryCovers": null,
+      "classification": "wide-span-review",
+      "weight": 9,
+      "discarded": [
+        {
+          "file": "observer--david-cote",
+          "date": "2023-03-15",
+          "tier": 1,
+          "outlet": "Observer",
+          "market": null
+        },
+        {
+          "file": "ew--emlyn-travis",
+          "date": "2023-03-24",
+          "tier": 2,
+          "outlet": "Entertainment Weekly",
+          "market": null
+        },
+        {
+          "file": "bachtrack--deborah-weiss",
+          "date": "2026-04-02",
+          "tier": 3,
+          "outlet": "Bachtrack",
+          "market": null
+        }
+      ]
+    },
+    {
       "showId": "death-of-england-closing-time-west-end-2023",
       "title": "Death of England: Closing Time",
       "openingDate": "2023-09-20",
@@ -24513,88 +25085,6 @@
       ]
     },
     {
-      "showId": "purple-rain-2026",
-      "title": "Purple Rain",
-      "openingDate": "2027-04-12",
-      "currentVenue": "Majestic Theatre",
-      "hasPriorRuns": false,
-      "discardedCount": 3,
-      "majorOutletCount": 1,
-      "routedToSibling": 0,
-      "dateRange": "2025-11-06 .. 2025-11-14",
-      "spanDays": 8,
-      "showMarket": "us",
-      "earlierMarket": null,
-      "marketMatch": null,
-      "siblingEntryCovers": null,
-      "classification": "likely-transfer",
-      "weight": 6,
-      "discarded": [
-        {
-          "file": "minneapolis-star-tribune--jon-bream",
-          "date": "2025-11-06",
-          "tier": 3,
-          "outlet": "Minneapolis Star Tribune",
-          "market": null
-        },
-        {
-          "file": "nytimes--elisabeth-vincentelli",
-          "date": "2025-11-08",
-          "tier": 1,
-          "outlet": "The New York Times",
-          "market": null
-        },
-        {
-          "file": "unscripted-takes--brett-burger",
-          "date": "2025-11-14",
-          "tier": 3,
-          "outlet": "Unscripted Takes",
-          "market": null
-        }
-      ]
-    },
-    {
-      "showId": "downstate-2026",
-      "title": "Downstate",
-      "openingDate": "2026-11-15",
-      "currentVenue": "Booth Theatre",
-      "hasPriorRuns": false,
-      "discardedCount": 3,
-      "majorOutletCount": 1,
-      "routedToSibling": 0,
-      "dateRange": "2018-09-30 .. 2018-10-04",
-      "spanDays": 4,
-      "showMarket": "us",
-      "earlierMarket": "us",
-      "marketMatch": true,
-      "siblingEntryCovers": null,
-      "classification": "likely-transfer",
-      "weight": 6,
-      "discarded": [
-        {
-          "file": "chicagotribune--chris-jones",
-          "date": "2018-09-30",
-          "tier": 2,
-          "outlet": "Chicago Tribune",
-          "market": "us"
-        },
-        {
-          "file": "chicago-reader--tony-adler",
-          "date": "2018-10-03",
-          "tier": 3,
-          "outlet": "Chicago Reader",
-          "market": "us"
-        },
-        {
-          "file": "daily-herald--barbara-vitello",
-          "date": "2018-10-04",
-          "tier": 3,
-          "outlet": "Daily Herald",
-          "market": "us"
-        }
-      ]
-    },
-    {
       "showId": "death-becomes-her-tour-2026",
       "title": "Death Becomes Her",
       "openingDate": "2026-09-12",
@@ -24946,6 +25436,54 @@
           "date": "2017-09-19",
           "tier": 3,
           "outlet": "The Oakland Post",
+          "market": null
+        }
+      ]
+    },
+    {
+      "showId": "shucked-tour-2027",
+      "title": "Shucked",
+      "openingDate": "2027-01-12",
+      "currentVenue": "North American Tour",
+      "hasPriorRuns": false,
+      "discardedCount": 4,
+      "majorOutletCount": 0,
+      "routedToSibling": 1,
+      "dateRange": "2024-12-18 .. 2026-03-10",
+      "spanDays": 447,
+      "showMarket": "us",
+      "earlierMarket": null,
+      "marketMatch": null,
+      "siblingEntryCovers": "shucked-tour-2024",
+      "classification": "routed-elsewhere",
+      "weight": 4,
+      "discarded": [
+        {
+          "file": "arkansas-democrat-gazette--monica-hooper",
+          "date": "2024-12-18",
+          "tier": 3,
+          "outlet": "Arkansas Democrat Gazette",
+          "market": null
+        },
+        {
+          "file": "the-news-herald--mark-meszoros",
+          "date": "2025-04-28",
+          "tier": 3,
+          "outlet": "The News Herald",
+          "market": null
+        },
+        {
+          "file": "toronto-star--joshua-chong",
+          "date": "2026-03-07",
+          "tier": 3,
+          "outlet": "Toronto Star",
+          "market": null
+        },
+        {
+          "file": "ludwig-van-toronto--paula-citron",
+          "date": "2026-03-10",
+          "tier": 3,
+          "outlet": "Ludwig Van Toronto",
           "market": null
         }
       ]
