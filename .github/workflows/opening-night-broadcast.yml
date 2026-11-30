@@ -556,15 +556,10 @@ jobs:
             echo "blocked=false" >> $GITHUB_OUTPUT
             echo "refresh_blocked=false" >> $GITHUB_OUTPUT
           fi
-          # BRO-8004: close the per-show alert for every show that passed this run, so a
-          # fixed block stops reading as "open" in the alert ledger (committed by the
-          # early alert-ledger step below). Never fails the gate.
-          PASSED=()
-          for SHOW in "${SHOWS[@]}"; do
-            # an overridden (past-deadline) show still has findings: keep its alert open
-            [[ " ${BREACHED_SHOWS[*]} ${OVERRIDDEN_SHOWS[*]} " == *" $SHOW "* ]] || PASSED+=("$SHOW")
-          done
-          PASSED_LIST="$(IFS=,; echo "${PASSED[*]}")" node scripts/lib/broadcast-gate-alert.js resolve checklist || true
+          # BRO-8004: close the gate's open alert conditions whose shows all passed this run
+          # (set logic lives in scripts/lib/broadcast-gate-alert.js; the alert ledger is
+          # committed by the early alert-ledger step below). Never fails the gate.
+          GATE_SHOWS="${{ steps.gate_set.outputs.gate_shows }}" BREACHED_LIST="$(IFS=,; echo "${BREACHED_SHOWS[*]}")" OVERRIDDEN_LIST="$(IFS=,; echo "${OVERRIDDEN_SHOWS[*]}")" node scripts/lib/broadcast-gate-alert.js resolve checklist || true
           echo "overridden=$(IFS=,; echo "${OVERRIDDEN_SHOWS[*]}")" >> $GITHUB_OUTPUT
           # BRO-7607: overridden is written even when the alert was unconfirmed, so
           # the deadline-draft owner page still fires; the step then goes red

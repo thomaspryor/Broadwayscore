@@ -7,21 +7,27 @@ const require = createRequire(import.meta.url);
 const { resolveGatePassed } = require('./broadcast-gate-alert.js');
 const { makeTmpDir } = require('./tmpdir-for-tests.js');
 
-test('resolves only the open per-show conditions of the gate that passed', () => {
-  const seen = [];
-  const open = new Set(['broadcast-gate:checklist:a', 'broadcast-gate:checklist:b']);
-  const resolveFn = (k) => { seen.push(k); return open.delete(k); };
-  assert.deepEqual(resolveGatePassed('checklist', 'a, c,', { resolveFn }), ['a']);
-  assert.deepEqual(seen, ['broadcast-gate:checklist:a', 'broadcast-gate:checklist:c']);
-  assert.deepEqual([...open], ['broadcast-gate:checklist:b']);
+const mk = (keys) => { const open = new Set(keys); const seen = [];
+  return { seen, open, resolveFn: (k) => { seen.push(k); return open.delete(k); }, openKeysFn: () => [...open] }; };
+
+test('single and multi-show keys resolve once every show in them passed; others stay open', () => {
+  const m = mk(['broadcast-gate:checklist:a', 'broadcast-gate:checklist:b,c', 'broadcast-gate:checklist:d', 'broadcast-gate:checklist:e,f', 'broadcast-gate:drift:a']);
+  const r = resolveGatePassed('checklist', { gateShows: 'a,b,c,d,e,f', breached: 'f', overridden: 'd' }, m);
+  assert.deepEqual(r, ['broadcast-gate:checklist:a', 'broadcast-gate:checklist:b,c']);
+  assert.deepEqual([...m.open].sort(), ['broadcast-gate:checklist:d', 'broadcast-gate:checklist:e,f', 'broadcast-gate:drift:a']);
+});
+test('a show outside this run gate set is never treated as passed', () => {
+  const m = mk(['broadcast-gate:checklist:a,z']);
+  assert.deepEqual(resolveGatePassed('checklist', { gateShows: 'a' }, m), []);
 });
 test('a throwing resolver never throws out of the gate', () => {
   const log = { error() {} };
-  assert.deepEqual(resolveGatePassed('drift', 'a', { resolveFn: () => { throw new Error('x'); }, log }), []);
+  const r = resolveGatePassed('drift', { gateShows: 'a' }, { resolveFn: () => { throw new Error('x'); }, openKeysFn: () => ['broadcast-gate:drift:a'], log });
+  assert.deepEqual(r, []);
 });
-test('unknown gate and empty list', () => {
-  assert.throws(() => resolveGatePassed('nope', 'a', { resolveFn: () => true }), /unknown broadcast gate/);
-  assert.deepEqual(resolveGatePassed('checklist', '', { resolveFn: () => true }), []);
+test('unknown gate and empty inputs', () => {
+  assert.throws(() => resolveGatePassed('nope', {}, mk([])), /unknown broadcast gate/);
+  assert.deepEqual(resolveGatePassed('checklist', {}, mk(['broadcast-gate:checklist:a'])), []);
 });
 test('real router: an open Cloud 9 condition becomes resolved, which is what check-alert-condition-absent reads', () => {
   const dir = makeTmpDir(after, 'gate-resolve-');
@@ -30,7 +36,7 @@ test('real router: an open Cloud 9 condition becomes resolved, which is what che
   fs.writeFileSync(ledger, JSON.stringify({ conditions: { [key]: { status: 'open', lastSeen: '2026-11-23T15:45:42.089Z' } } }));
   const { spawnSync } = require('node:child_process');
   const r = spawnSync(process.execPath, [path.join(import.meta.dirname, 'broadcast-gate-alert.js'), 'resolve', 'checklist'], {
-    env: { ...process.env, PASSED_LIST: 'cloud-9-west-end-2026', ALERT_LEDGER_PATH: ledger }, encoding: 'utf8' });
+    env: { ...process.env, GATE_SHOWS: 'cloud-9-west-end-2026', BREACHED_LIST: '', OVERRIDDEN_LIST: '', ALERT_LEDGER_PATH: ledger }, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   const c = JSON.parse(fs.readFileSync(ledger, 'utf8')).conditions[key];
   assert.equal(c.status, 'resolved');

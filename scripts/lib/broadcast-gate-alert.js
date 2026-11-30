@@ -109,25 +109,36 @@ async function runGateAlert(gate, breachedList, { routeAlertFn, outputFile, log 
 }
 
 /**
- * BRO-8004: close the per-show alert condition once the gate passes for it. The
- * gate raised `broadcast-gate:<gate>:<showId>` when it blocked, but nothing ever
- * resolved it after the cause was fixed, so the ledger kept it open forever
- * ("open but quiet", check-alert-condition-absent exit 3) and the auto-filed card
- * could never verify. Only single-show keys are resolved: a multi-show breach keys
- * on the sorted list, and each show passing later clears its own key.
- * Returns the ids actually resolved. Never throws (the gate must not fail on this).
+ * BRO-8004: close the per-gate alert conditions once the gate passes. The gate raises
+ * `broadcast-gate:<gate>:<sorted show list>` when it blocks and nothing ever resolved it
+ * after the cause was fixed, so the ledger kept it open forever ("open but quiet",
+ * check-alert-condition-absent exit 3) and the auto-filed card could never verify.
+ * passed = gateShows minus breached minus overridden (past-deadline shows keep their
+ * findings). An open key is resolved when EVERY show in it passed, so a multi-show
+ * breach key (`a,b`) closes once both pass. Returns the keys resolved. Never throws:
+ * the gate must not fail on this.
  */
-function resolveGatePassed(gate, passedList, { resolveFn, log = console } = {}) {
+function resolveGatePassed(gate, { gateShows = '', breached = '', overridden = '' } = {}, { resolveFn, openKeysFn, log = console } = {}) {
   if (!GATES[gate]) throw new Error(`unknown broadcast gate "${gate}" (expected ${Object.keys(GATES).join('|')})`);
-  const ids = String(passedList || '').split(',').map((x) => x.trim()).filter(Boolean);
-  const resolve = resolveFn || require('./owner-alert-router').resolveCondition;
+  const csv = (x) => String(x || '').split(',').map((v) => v.trim()).filter(Boolean);
+  const blocked = new Set([...csv(breached), ...csv(overridden)]);
+  const passed = new Set(csv(gateShows).filter((id) => !blocked.has(id)));
+  const prefix = `broadcast-gate:${gate}:`;
   const resolved = [];
-  for (const id of ids) {
-    try {
-      if (resolve(`broadcast-gate:${gate}:${id}`, { reason: `${gate} gate passed for ${id}` })) resolved.push(id);
-    } catch (e) {
-      log.error(`::warning::could not resolve ${gate} gate alert for ${id}: ${e && e.message}`);
+  try {
+    const router = resolveFn && openKeysFn ? null : require('./owner-alert-router');
+    const resolve = resolveFn || router.resolveCondition;
+    const openKeys = openKeysFn
+      ? openKeysFn()
+      : Object.entries((router.loadLedger() || {}).conditions || {}).filter(([, c]) => c && c.status === 'open').map(([k]) => k);
+    for (const key of openKeys) {
+      if (!key.startsWith(prefix)) continue;
+      const ids = csv(key.slice(prefix.length));
+      if (!ids.length || !ids.every((id) => passed.has(id))) continue;
+      if (resolve(key, { reason: `${gate} gate passed for ${ids.join(',')}` })) resolved.push(key);
     }
+  } catch (e) {
+    log.error(`::warning::could not resolve ${gate} gate alerts: ${e && e.message}`);
   }
   return resolved;
 }
@@ -135,8 +146,10 @@ function resolveGatePassed(gate, passedList, { resolveFn, log = console } = {}) 
 module.exports = { GATES, isOwnerInformed, alertGateBlocked, runGateAlert, resolveGatePassed, showTitles };
 
 if (require.main === module && process.argv[2] === 'resolve') {
-  const resolved = resolveGatePassed(process.argv[3], process.env.PASSED_LIST);
-  console.log(`resolved ${process.argv[3]} gate alert(s): ${resolved.join(',') || 'none open'}`);
+  const resolved = resolveGatePassed(process.argv[3], {
+    gateShows: process.env.GATE_SHOWS, breached: process.env.BREACHED_LIST, overridden: process.env.OVERRIDDEN_LIST,
+  });
+  console.log(`resolved ${process.argv[3]} gate alert(s): ${resolved.join(' ') || 'none open'}`);
 } else if (require.main === module) {
   runGateAlert(process.argv[2], process.env.BREACHED_LIST, { outputFile: process.env.GITHUB_OUTPUT })
     .then((code) => { process.exitCode = code; });
