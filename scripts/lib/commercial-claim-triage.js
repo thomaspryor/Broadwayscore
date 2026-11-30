@@ -143,7 +143,7 @@ function recordRejection(archive, { slug, pendingKey, entry, detail, now }) {
  *   null = a person must decide.
  */
 function triageRecoupedClaim(key, entry, ctx = {}) {
-  const { commercialShows, showKeyIndex } = ctx || {};
+  const { commercialShows, showKeyIndex, archive } = ctx || {};
   if (!showKeyIndex || !entry) return null;
   const { slug, show, resolved } = resolveCommercialSlug(key, entry, showKeyIndex);
   if (!resolved) return null;
@@ -153,6 +153,20 @@ function triageRecoupedClaim(key, entry, ctx = {}) {
 
   if (isStaleDuplicate(existing, entry)) {
     return { verdict: 'stale-duplicate', slug, reason: `commercial.json "${slug}" already carries this recoupment, cited (${existing.recoupedDate || 'no date'})` };
+  }
+
+  // A reviewed claim can recur with the announcement month in place of the
+  // actual recoupment month. Only suppress it when both dates are precise and
+  // the archive identifies this production's pending key.
+  const reviewed = archive?.shows?.[slug];
+  const prior = [reviewed, ...(reviewed?.priorReviews || [])].some(r => r &&
+    (r.pendingKey === key || (slug === key && !r.pendingKey)) &&
+    ['reviewed-duplicate', REJECTED].includes(r.archivedReason));
+  const month = value => typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
+  if (prior && existing?.recouped === true && typeof existing.recoupedSource === 'string' &&
+      /["“][^"”]+["”]/.test(existing.recoupedSource) &&
+      month(existing.recoupedDate) && month(entry.recoupedDate) && entry.recoupedDate >= existing.recoupedDate) {
+    return { verdict: 'reviewed-duplicate', slug, reason: `previously reviewed claim for ${key}; cited recoupment predates the claim` };
   }
 
   // BRO-8481: a person already ruled on this show (humanReviewedDesignation) and kept it unrecouped.

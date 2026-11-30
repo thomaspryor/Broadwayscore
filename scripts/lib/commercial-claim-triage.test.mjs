@@ -32,3 +32,13 @@ test('locked show but claim cites only new sources: still reported to a person',
   const t = triageRecoupedClaim('indecent-2017', fresh, ctx({ recouped: false, humanReviewedDesignation: true, notes: 'Source: https://www.americantheatre.org/2019/03/06/daryl-roth-producing-with-a-purpose/' }));
   assert.equal(t, null);
 });
+
+test('reviewed later announcement is archived, but earlier or uncertain dates remain for review', () => {
+  const show = { id: 'moulin-rouge-2019', slug: 'moulin-rouge', category: 'broadway', openingDate: '2019-07-25' };
+  const context = { showKeyIndex: buildShowKeyIndex([show]), commercialShows: { 'moulin-rouge': { recouped: true, recoupedDate: '2022-11', recoupedSource: 'Broadway News: "recouped its investment in November 2022"' } }, archive: { shows: { 'moulin-rouge': { pendingKey: show.id, archivedReason: 'reviewed-duplicate' } } } };
+  const entry = { slug: show.slug, recouped: true, recoupedDate: '2023-07', recoupedSource: 'https://deadline.com/article' };
+  assert.equal(triageRecoupedClaim(show.id, entry, context)?.verdict, 'reviewed-duplicate');
+  for (const date of ['2022-10', '2022', 'invalid']) assert.equal(triageRecoupedClaim(show.id, { ...entry, recoupedDate: date }, context), null);
+  assert.equal(triageRecoupedClaim(show.id, entry, { ...context, archive: { shows: {} } }), null);
+  assert.equal(triageRecoupedClaim(show.id, entry, { ...context, commercialShows: { [show.slug]: { ...context.commercialShows[show.slug], recoupedSource: 'Broadway News' } } }), null);
+});

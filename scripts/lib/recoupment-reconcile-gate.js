@@ -47,6 +47,9 @@ function isStaleDuplicate(existingCommercialEntry, pendingEntry) {
   const pendingYear = pendingEntry?.recoupedDate ? String(pendingEntry.recoupedDate).slice(0, 4) : null;
   const existingYear = existingCommercialEntry.recoupedDate ? String(existingCommercialEntry.recoupedDate).slice(0, 4) : null;
   if (pendingYear && existingYear && pendingYear !== existingYear) return false;
+  const month = value => typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
+  if (month(pendingEntry?.recoupedDate) && month(existingCommercialEntry.recoupedDate) &&
+      pendingEntry.recoupedDate < existingCommercialEntry.recoupedDate) return false;
 
   return true;
 }

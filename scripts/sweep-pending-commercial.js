@@ -136,6 +136,9 @@ function classifyEntry(slug, entry, showsBySlug, ctx) {
         ? { action: 'strip', reason: triage.reason }
         : { action: 'keep', reason: `${triage.reason}; reconciler closes it` };
     }
+    if (triage && triage.verdict === 'reviewed-duplicate') {
+      return held ? { action: 'strip', reason: triage.reason } : { action: 'archive', reason: triage.reason };
+    }
     return { action: 'report', reason: 'recouped-claim — needs human review' };
   }
 
@@ -203,7 +206,7 @@ function main() {
   const queueFile = loadJSON(QUEUE_PATH, { shows: [], triggers: {} });
   const commercialData = loadJSON(COMMERCIAL_PATH, null);
   if (!commercialData) console.log(`::warning::${COMMERCIAL_PATH} not readable; stale-duplicate triage off this run`);
-  const ctx = { commercialShows: commercialData ? (commercialData.shows || commercialData) : null, showKeyIndex };
+  const ctx = { commercialShows: commercialData ? (commercialData.shows || commercialData) : null, showKeyIndex, archive };
 
   pending.shows = pending.shows || {};
   archive.shows = archive.shows || {};
@@ -259,7 +262,7 @@ function main() {
         archivedAt: now,
         archivedReason: reason.startsWith('out of commercial scope')
           ? 'out-of-commercial-scope'
-          : 'low-confidence-aged-out',
+          : reason.startsWith('previously reviewed claim') ? 'reviewed-duplicate' : 'low-confidence-aged-out',
       });
     }
     delete pending.shows[slug];

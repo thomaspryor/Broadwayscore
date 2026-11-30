@@ -40,6 +40,10 @@ describe('recoupment-reconcile-gate', () => {
   });
 
   describe('isStaleDuplicate', () => {
+    it('does not discard a possible earlier month in the same year', () => {
+      const existing = { recouped: true, recoupedDate: '2022-11', sources: [{ url: 'https://example.com/report' }] };
+      assert.equal(isStaleDuplicate(existing, { recoupedDate: '2022-10' }), false);
+    });
     it('true when commercial.json already has recouped:true + a sources[].url', () => {
       assert.equal(isStaleDuplicate({
         recouped: true,
