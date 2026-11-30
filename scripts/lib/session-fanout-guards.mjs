@@ -9,6 +9,8 @@
 //   items 5 + 7 (--stop-hook)   a closing with DECISION NEEDED is refused when the card already has an open ask made by
 //           another session, or the card (named in the block or relayed by a child's REPORT-BACK) is held by another
 //           live session: the card's own session asks, nobody relays.
+//   BRO-8544 (--before-report, --stop-hook)  a child cannot send a done REPORT-BACK or close SAFE TO ARCHIVE over a peer message
+//           that is still queued unread (queue-operation enqueue) or was read and never answered. Kill SESSION_FANOUT_UNREAD_DISABLE=1.
 //   item 10 (--after-report, and --stop-hook)  a child that sent a PARTIAL or BLOCKED REPORT-BACK stops: edits, commits,
 //           pushes and create_session are refused until a new message arrives.
 // Every deny path: fails open on any error, has a block budget per session, kill switch SESSION_FANOUT_DISABLE=1
@@ -34,7 +36,7 @@ function claimHolderDecision(args) {
 const { answerState, isQuestion, decisionCards } = require('./decision-restate.js');
 const { claimSessionRef, sessionMarkerRefs } = require('./linear-session-reporting.js');
 
-export const BUDGETS = { create: 3, ask: 2, report: 3, reportStop: 1 };
+export const BUDGETS = { create: 3, ask: 2, report: 3, reportStop: 1, unread: 2 };
 export const OPEN_ASK_MAX_AGE_MS = 12 * 24 * 3600e3; // same window as visual-approval.js REUSE_ASK_MAX_AGE_MS
 const CHILD_PROMPT_RE = /(^|\n)\s*BUDGET:[ \t]*(?:[1-9]|1[0-2])h\b/; // child-session-wait-guard.js isChildSession
 const TAKEOVER_RE = /(^|\n)\s*TAKEOVER:[ \t]*(\S.{9,})/;
@@ -75,6 +77,9 @@ const CROSS_SESSION_RE = /<cross-session-message\b[^>]*>[\s\S]*?<\/cross-session
 export const crossSessionMessages = (text) => String(text || '').match(CROSS_SESSION_RE) || [];
 // The sender comes from the envelope's opening tag only, never from a from-session="..." string in the body.
 const senderOf = (block) => (String(block).match(/^<cross-session-message\b[^>]*?from-session="([^"]+)"/) || [])[1] || '';
+// BRO-8544: one message, one key, whichever channel shows it (queue entry, ReadNotifications result, injected turn).
+const bodyKey = (block) => createHash('sha1').update(String(block).replace(/^<cross-session-message\b[^>]*>/, '').replace(/<\/cross-session-message>\s*$/, '').replace(/\s+/g, ' ').trim()).digest('hex').slice(0, 16);
+const keyOf = (block) => `${senderOf(block).replace(/^[a-z]+_/, '')}|${bodyKey(block)}`;
 const parentIdOf = (env = {}) => String(env.CLAUDE_PARENT_SESSION_ID || env.PARENT_SESSION_ID || '');
 // session_01ABC and cse_01ABC name the same session; compare the part after the prefix.
 const sameSession = (a, b) => !!a && !!b && String(a).replace(/^[a-z]+_/, '') === String(b).replace(/^[a-z]+_/, '');
@@ -99,7 +104,16 @@ export function transcriptView(transcriptPath) {
   for (const raw of fs.readFileSync(transcriptPath, 'utf8').split('\n')) {
     if (!raw.trim()) continue;
     let o; try { o = JSON.parse(raw); } catch { continue; }
-    if (o.isSidechain || !o.message) continue;
+    if (o.isSidechain) continue;
+    // BRO-8544: a peer message that reaches the session mid-turn is queued and shows in this transcript as a
+    // queue-operation enqueue long before the worker calls ReadNotifications (2026-11-30: queued 08:31:56, read 08:37:10).
+    // Only cross-session-message envelopes count; other enqueues (typed prompts, task notices) are ignored. These events
+    // are kind:'queued', never kind:'in', so the dispatch prompt below is still the first real turn.
+    if (o.type === 'queue-operation') {
+      if (o.operation === 'enqueue') for (const block of crossSessionMessages(typeof o.content === 'string' ? o.content : textOf(o.content))) events.push({ kind: 'queued', idx: idx++, from: senderOf(block), key: keyOf(block), ts: Date.parse(o.timestamp) || 0 });
+      continue;
+    }
+    if (!o.message) continue;
     const c = o.message.content;
     if (o.type === 'assistant' && Array.isArray(c)) {
       for (const b of c) {
@@ -116,11 +130,13 @@ export function transcriptView(transcriptPath) {
         // (never the tool_use's idx, which can precede the report). Task notifications, GitHub events and scheduled
         // triggers in the same result are not messages. A worker's own subagent reports (agent-message) never count.
         if (e.ok && e.name === 'readnotifications') {
-          for (const block of crossSessionMessages(e.result)) events.push({ kind: 'in', idx: idx++, text: block, via: 'notification', from: senderOf(block) });
+          for (const block of crossSessionMessages(e.result)) events.push({ kind: 'in', idx: idx++, text: block, via: 'notification', from: senderOf(block), key: keyOf(block) });
         }
       }
       if (results.length || o.isMeta) continue;
       const text = textOf(c);
+      // a queued message the harness injected as a turn (system-reminder wrapped, so skipped below) was still read
+      for (const block of crossSessionMessages(text)) events.push({ kind: 'in', idx: idx++, text: block, via: 'notification', from: senderOf(block), key: keyOf(block) });
       if (!text.trim() || /^\s*<(?:local-)?command-/.test(text) || /^\s*<(?:task-notification|system-reminder)>/.test(text) || /^\s*(?:Stop|PreToolUse|PostToolUse)[\w:]* hook (?:feedback|error)/i.test(text)) continue;
       events.push({ kind: 'in', idx: idx++, text });
     }
@@ -166,6 +182,43 @@ export function afterReportDecision({ view, env = {}, pending = null }) {
       + `No more edits, commits, pushes or new sessions (${work.map((e) => e.name).join(', ')}) until the parent or the owner sends a new message. `
       + 'End the turn now: post the card session report if you have not (linear-session.js report --status=paused) and finish with KEEP OPEN naming what wakes you.',
   };
+}
+
+/**
+ * BRO-8544. A child must not report done or close SAFE TO ARCHIVE over a peer message it has not dealt with.
+ *   unread:      the message is queued (enqueue seen) and no ReadNotifications result / injected turn carries it.
+ *   unanswered:  it was read but the worker sent nothing (send_message) after reading it. Only checked at the stop.
+ * Only the parent counts when its id is known (sameSession), otherwise any sender. mode 'report' = the pending call IS
+ * the REPORT-BACK, so only unread matters; mode 'stop' = the closing says SAFE TO ARCHIVE.
+ * nowMs/graceMs: a queue entry younger than graceMs may be mid-flight, so a PreToolUse does not block on it.
+ */
+export function unhandledPeerDecision({ view, env = {}, mode = 'stop', nowMs = Date.now(), graceMs = 20000 }) {
+  if (!isChild(view, env)) return { decision: 'allow', reason: 'not a child session' };
+  const parent = parentIdOf(env);
+  const rel = (e) => !parent || sameSession(e.from, parent);
+  const seen = new Map(); // key -> {from, arrivedIdx, ts, readIdx}
+  for (const e of view.events) {
+    if (!e.key || !rel(e)) continue;
+    if (e.kind === 'queued') { if (!seen.has(e.key)) seen.set(e.key, { from: e.from, arrivedIdx: e.idx, ts: e.ts, readIdx: null }); }
+    else if (e.kind === 'in' && e.via === 'notification') {
+      const m = seen.get(e.key) || seen.set(e.key, { from: e.from, arrivedIdx: e.idx, ts: 0, readIdx: null }).get(e.key);
+      if (m.readIdx === null) m.readIdx = e.idx;
+    }
+  }
+  const repliedAfter = (m, idx) => view.events.some((e) => e.kind === 'tool' && e.name === 'send_message' && e.ok !== false && e.idx > idx
+    && (!e.input.session_id || e.input.session_id === '@parent' || sameSession(e.input.session_id, m.from)));
+  for (const m of seen.values()) {
+    if (m.readIdx === null) {
+      if (m.ts && nowMs - m.ts < graceMs) continue;
+      return { decision: 'block', kind: 'unread', message: `BLOCKED (BRO-8544): ${m.from || 'a peer session'} sent you a message${m.ts ? ` at ${new Date(m.ts).toISOString()}` : ''} that is still queued and unread. `
+        + 'Do not report done or close SAFE TO ARCHIVE over it. Call ReadNotifications now, act on what it says, reply with send_message, then report.' };
+    }
+    if (mode === 'stop' && !repliedAfter(m, m.readIdx)) {
+      return { decision: 'block', kind: 'unanswered', message: `BLOCKED (BRO-8544): you read a message from ${m.from || 'a peer session'} and have not answered it. `
+        + 'Closing SAFE TO ARCHIVE would leave it unactioned. Do what it asks (or say with send_message why not), send the reply to that session, then close.' };
+    }
+  }
+  return { decision: 'allow', reason: 'no unhandled peer message' };
 }
 
 /** Items 8 and 9. issue: the target card with comments (null when unreadable, which never denies). */
@@ -324,12 +377,24 @@ export async function run(mode, input, env = process.env) {
     if (d.decision !== 'block' || !spendBudget('report', input, env)) return { code: 0 };
     return { code: 0, stdout: deny(d.message) };
   }
+  if (mode === '--before-report') { // BRO-8544: PreToolUse on send_message. A REPORT-BACK that says done is refused while a peer message is unread.
+    if (env.CLAUDE_CODE_REMOTE !== 'true' || env.SESSION_FANOUT_UNREAD_DISABLE === '1' || !/send_message$/.test(String(input.tool_name || ''))) return { code: 0 };
+    const m = String((input.tool_input || {}).message || '').match(REPORT_RE);
+    if (!m || STOPPED_RE.test(m[2])) return { code: 0 };
+    const u = unhandledPeerDecision({ view, env, mode: 'report' });
+    if (u.decision !== 'block' || !spendBudget('unread', input, env)) return { code: 0 };
+    return { code: 0, stdout: deny(u.message) };
+  }
   if (mode === '--stop-hook') {
     if (env.CLAUDE_CODE_REMOTE !== 'true') return { code: 0 };
     const closing = String(input.last_assistant_message || '');
     if (env.SESSION_FANOUT_REPORT_DISABLE !== '1') {
       const r = afterReportDecision({ view, env });
       if (r.decision === 'block' && spendBudget('reportStop', input, env)) return { code: 2, stderr: r.message };
+    }
+    if (env.SESSION_FANOUT_UNREAD_DISABLE !== '1' && /SAFE TO ARCHIVE/.test(closing)) { // BRO-8544
+      const u = unhandledPeerDecision({ view, env, mode: 'stop' });
+      if (u.decision === 'block' && spendBudget('unread', input, env)) return { code: 2, stderr: u.message };
     }
     if (env.SESSION_FANOUT_ASK_DISABLE === '1' || !/DECISION NEEDED:/.test(closing)) return { code: 0 };
     const ids = askCandidates(view, closing);

@@ -9,7 +9,7 @@ import { after } from 'node:test';
 import { spawnSyncStdinFile } from '../helpers/spawn-stdin-file.mjs';
 import { randomUUID } from 'node:crypto';
 import {
-  run, targetCard, transcriptView, createSessionDecision, afterReportDecision, ownerAskDecision, relayedAskCards, latestReport,
+  unhandledPeerDecision, run, targetCard, transcriptView, createSessionDecision, afterReportDecision, ownerAskDecision, relayedAskCards, latestReport,
 } from '../../scripts/lib/session-fanout-guards.mjs';
 
 const ROOT = path.resolve(new URL('.', import.meta.url).pathname, '..', '..');
@@ -30,6 +30,7 @@ function tx(steps) {
   const dir = tmp();
   const lines = [];
   for (const s of steps) {
+    if (s.queue) lines.push({ type: 'queue-operation', operation: s.queue, content: s.content, timestamp: s.ts || new Date().toISOString() });
     if (s.in) lines.push({ type: 'user', message: { role: 'user', content: s.in } });
     if (s.say) lines.push({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text: s.say }] } });
     if (s.tool) {
@@ -365,4 +366,76 @@ test('BRO-8527 review: a mid-turn notification after the parent spoke does not h
     { tool: 'ReadNotifications', result: notif(peerMsg(W1.id, 'REPORT-BACK BRO-8602: DONE, landed')) },
   ]));
   assert.ok(relayedAskCards(view).has('BRO-8601'));
+});
+
+// BRO-8544: 2026-11-30 BRO-8524 worker. The parent's correction was queued 08:31:56Z; the worker (never calling
+// ReadNotifications) sent REPORT-BACK done 08:36:56 and closed SAFE TO ARCHIVE 08:37:05; it read the message only at 08:37:10.
+const OLD = '2026-11-30T08:31:56.042Z';
+const parentFix = peerMsg(PARENT.id, 'Parent here, BRO-8524. Your final does not reproduce: 1432 shows, FAIL 1. Reopen the card and fix the freshness gate.');
+const queuedPrompt = { in: workerPrompt('BRO-8524') };
+const PENV = { CLAUDE_CODE_REMOTE: 'true', CLAUDE_PARENT_SESSION_ID: PARENT.id };
+const sendDone = { tool: SEND, input: { session_id: '@parent', message: 'REPORT-BACK BRO-8524: done. FAIL 0.' } };
+const beforeReport = (steps, env = PENV) => run('--before-report', { tool_name: SEND, tool_input: sendDone.input, transcript_path: tx(steps), session_id: randomUUID() }, { ...env, SESSION_FANOUT_STATE_DIR: tmp() });
+const atStop = (steps, closing = 'Done.\n\nSAFE TO ARCHIVE: all landed.', env = PENV) => run('--stop-hook', { transcript_path: tx(steps), session_id: randomUUID(), last_assistant_message: closing }, { ...env, SESSION_FANOUT_STATE_DIR: tmp() });
+
+test('BRO-8544: a done REPORT-BACK is refused while a parent message sits queued and unread (the 08:36:56 send)', async () => {
+  const steps = [queuedPrompt, { queue: 'enqueue', content: parentFix, ts: OLD }, { tool: 'Bash', input: { command: 'node scripts/slow-market-grade.js' } }];
+  const r = await beforeReport(steps);
+  assert.match(r.stdout || '', /still queued and unread/);
+  assert.match(r.stdout || '', /2026-11-30T08:31:56/);
+  // once it is read via ReadNotifications the same send is allowed
+  const read = await beforeReport([...steps, { tool: 'ReadNotifications', result: notif(parentFix) }]);
+  assert.ok(!blocked(read), read.stdout);
+  // a PARTIAL/BLOCKED report is allowed (the worker is stopping anyway), and so is a non-child session
+  const partial = await run('--before-report', { tool_name: SEND, tool_input: { session_id: '@parent', message: 'REPORT-BACK BRO-8524: BLOCKED, need owner' }, transcript_path: tx(steps), session_id: 'x' }, { ...PENV, SESSION_FANOUT_STATE_DIR: tmp() });
+  assert.ok(!blocked(partial));
+  assert.ok(!blocked(await beforeReport([{ in: 'Claim BRO-8524' }, { queue: 'enqueue', content: parentFix, ts: OLD }], { CLAUDE_CODE_REMOTE: 'true' })));
+});
+
+test('BRO-8544: SAFE TO ARCHIVE is refused over an unread or an unanswered parent message', async () => {
+  const unread = [queuedPrompt, { queue: 'enqueue', content: parentFix, ts: OLD }, sendDone];
+  const r = await atStop(unread);
+  assert.equal(r.code, 2); assert.match(r.stderr, /BRO-8544[\s\S]*unread/);
+  // read after the report but never answered: still refused
+  const readOnly = [queuedPrompt, { queue: 'enqueue', content: parentFix, ts: OLD }, sendDone, { tool: 'ReadNotifications', result: notif(parentFix) }];
+  const u = await atStop(readOnly);
+  assert.equal(u.code, 2); assert.match(u.stderr, /have not answered/);
+  // read and answered with a send_message afterwards: allowed
+  const answered = await atStop([...readOnly, { tool: SEND, input: { session_id: '@parent', message: 'REPORT-BACK BRO-8524: done after the fix, FAIL 0 on 1432 shows' } }]);
+  assert.equal(answered.code, 0, answered.stderr);
+  // a closing without SAFE TO ARCHIVE (KEEP OPEN) is not judged here
+  assert.equal((await atStop(unread, 'KEEP OPEN: waiting on a run')).code, 0);
+});
+
+test('BRO-8544: only the parent counts when its id is known; other enqueues and the dispatch prompt are ignored', async () => {
+  const other = peerMsg(W1.id, 'FYI from a sibling');
+  assert.equal((await atStop([queuedPrompt, { queue: 'enqueue', content: other, ts: OLD }])).code, 0);
+  // no parent id known: any sender counts
+  assert.equal((await atStop([queuedPrompt, { queue: 'enqueue', content: other, ts: OLD }], undefined, { CLAUDE_CODE_REMOTE: 'true' })).code, 2);
+  // typed prompts and task notices queued are not peer messages; the first real turn stays the dispatch prompt
+  const noise = [{ queue: 'enqueue', content: 'please also check the readme', ts: OLD }, queuedPrompt, { queue: 'enqueue', content: '<task-notification>done</task-notification>', ts: OLD }];
+  assert.equal((await atStop(noise)).code, 0);
+  assert.match(transcriptView(tx(noise)).firstPrompt, /^Claim BRO-8524/);
+  // the same message read as an injected (system-reminder) turn counts as read
+  const injected = [queuedPrompt, { queue: 'enqueue', content: parentFix, ts: OLD }, { in: `<system-reminder>\n${parentFix}\n</system-reminder>` }, { tool: SEND, input: { session_id: '@parent', message: 'ack, fixing' } }];
+  assert.equal((await atStop(injected)).code, 0);
+});
+
+test('BRO-8544: grace window, budget and kill switch fail open', async () => {
+  const view = transcriptView(tx([queuedPrompt, { queue: 'enqueue', content: parentFix, ts: new Date().toISOString() }]));
+  assert.equal(unhandledPeerDecision({ view, env: PENV, mode: 'report' }).decision, 'allow', 'a just-queued message is mid-flight');
+  assert.equal(unhandledPeerDecision({ view, env: PENV, mode: 'report', nowMs: Date.now() + 60000 }).decision, 'block');
+  const t = tx([queuedPrompt, { queue: 'enqueue', content: parentFix, ts: OLD }]);
+  const env = { ...PENV, SESSION_FANOUT_STATE_DIR: tmp() };
+  const inp = { transcript_path: t, session_id: 'same', last_assistant_message: 'SAFE TO ARCHIVE' };
+  assert.equal((await run('--stop-hook', inp, env)).code, 2);
+  assert.equal((await run('--stop-hook', inp, env)).code, 2);
+  assert.equal((await run('--stop-hook', inp, env)).code, 0, 'budget of 2 spent');
+  assert.equal((await run('--stop-hook', { ...inp, session_id: 'other' }, { ...env, SESSION_FANOUT_UNREAD_DISABLE: '1' })).code, 0);
+});
+
+test('BRO-8544: wired as a PreToolUse send_message hook', () => {
+  const st = JSON.parse(fs.readFileSync(path.join(ROOT, '.claude', 'settings.json'), 'utf8'));
+  const hit = st.hooks.PreToolUse.find((h) => /send_message/.test(h.matcher || '') && h.hooks.some((x) => /session-fanout-guards\.mjs[\s\S]*--before-report/.test(x.command)));
+  assert.ok(hit, 'settings.json needs a send_message PreToolUse entry running --before-report');
 });

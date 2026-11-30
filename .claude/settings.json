@@ -84,6 +84,16 @@
         ]
       },
       {
+        "matcher": "mcp__(Claude_Code_Remote|claude-code-remote)__send_message",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 20,
+            "command": "R=\"${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}\"; F=\"$R/scripts/lib/session-fanout-guards.mjs\"; if [ -n \"$R\" ] && [ -f \"$F\" ]; then exec node \"$F\" --before-report; fi; exit 0"
+          }
+        ]
+      },
+      {
         "matcher": "mcp__(Claude_Code_Remote|claude-code-remote)__(send_later|create_trigger|add_repo|list_sessions|create_session)",
         "hooks": [
           {
