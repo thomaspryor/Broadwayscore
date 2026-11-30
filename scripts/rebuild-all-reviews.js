@@ -350,18 +350,15 @@ const humanReviewQueue = [];
 // failure mode this ticket targets), and including them would create a
 // rebuild-exclusions-{showId}.json for every previews/upcoming show on every
 // run, defeating the "only shows worth looking at" point of the file.
-function logExclusion(statKey, showId, file, data, extra) {
-  const key = showId || 'unknown';
-  const details = {
-    url: (data && data.url) || undefined,
-    outletId: (data && (data.outletId || data.outlet)) || undefined,
-    criticName: (data && (data.criticName || data.critic)) || undefined,
-    publishDate: (data && data.publishDate) || undefined,
-    ...(extra || {}),
-  };
+// Set once the row cache exists and is enabled (BRO-8503); null means call exclusionSideEffects directly.
+let rowCacheEffect = null;
+const scalarFields = (o) => { const out = {}; for (const [k, v] of Object.entries(o)) if (v === null || ['string', 'number', 'boolean'].includes(typeof v)) if (k !== 'fullText') out[k] = v; return out; };
+
+/** The parts of logExclusion that leave the process: daily JSONL + [EXCLUSION] stdout, held / excluded stage events. */
+function exclusionSideEffects(statKey, showId, file, details, data) {
   _sharedLogExclusion({
     script: 'rebuild-all-reviews',
-    showId: key,
+    showId: showId || 'unknown',
     file: file || '-',
     reason: statKey,
     details,
@@ -378,9 +375,23 @@ function logExclusion(statKey, showId, file, data, extra) {
     if (_heldTrackedShows.has(showId)) emitStage({ showId, stage: 'held', metadata: { reason: statKey } });
   }
   if (data && data.url && data.outletId) {
-    emitExcludedStage(key, statKey, data,
+    emitExcludedStage(showId || 'unknown', statKey, data,
       `${data.outletId}:${normalizeCriticCanonical(data.criticName || data.critic || 'unknown')}:${data.url}`);
   }
+}
+
+function logExclusion(statKey, showId, file, data, extra) {
+  const key = showId || 'unknown';
+  const details = {
+    url: (data && data.url) || undefined,
+    outletId: (data && (data.outletId || data.outlet)) || undefined,
+    criticName: (data && (data.criticName || data.critic)) || undefined,
+    publishDate: (data && data.publishDate) || undefined,
+    ...(extra || {}),
+  };
+  // BRO-8503: with the row cache on, these writes go through it so a replayed show repeats them.
+  if (rowCacheEffect) rowCacheEffect('exclusion', [statKey, showId, file, details, data ? scalarFields(data) : null]);
+  else exclusionSideEffects(statKey, showId, file, details, data);
   if (file && file !== '-') {
     if (!stats.byShow[key]) stats.byShow[key] = { files: 0, reviews: 0, skipped: 0, exclusions: [] };
     if (!stats.byShow[key].exclusions) stats.byShow[key].exclusions = [];
@@ -2869,6 +2880,7 @@ const rowCache = rowCacheLib.createRowCache({
   fileOf: (r) => reviewSourceFile.get(r) || null,
 });
 const fpRecorder = rowCacheLib.createFingerprintRecorder(crossShowFingerprints);
+if (rowCache.enabled) rowCacheEffect = (name, args) => rowCache.effect(name, args);
 let rowCacheGlobalKey = null;
 const rowCacheSig = new Map();
 const rowCacheLinks = new Map();

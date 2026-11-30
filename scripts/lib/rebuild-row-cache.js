@@ -41,14 +41,16 @@ const path = require('path');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const DEFAULT_PATH = path.join(REPO_ROOT, '.cache', 'rebuild-row-cache.json');
-const FORMAT = 1;
+const FORMAT = 2; // 2: per-show Set additions, recorded side effects, tracked dir listings
 const DEFAULT_MAX_AGE_MS = 6 * 3600 * 1000;
 
 const sha1 = (s) => crypto.createHash('sha1').update(s).digest('hex');
 
 // ---------------------------------------------------------------------------
 // Delta capture: what one show's iteration added to a shared value.
-// Numbers record (after - before); arrays and Sets record appended items;
+// Numbers record (after - before); arrays record appended items; Sets record every
+// value the show add()ed, present already or not (a later replay must not depend on
+// an earlier show having added it first);
 // plain objects recurse, and a key that did not exist records its whole value.
 // Anything else that changed (a Map, a class instance) makes the show uncacheable.
 // ---------------------------------------------------------------------------
@@ -63,7 +65,13 @@ function snapshot(v) {
   if (typeof v === 'number') return { n: v };
   if (v === null || typeof v !== 'object') return { v };
   if (Array.isArray(v)) return { a: v.length };
-  if (v instanceof Set) return { s: v.size };
+  if (v instanceof Set) {
+    const added = [];
+    const origAdd = Set.prototype.add;
+    Object.defineProperty(v, 'add', { configurable: true, writable: true, value: function recordingAdd(x) { added.push(x); return origAdd.call(this, x); } });
+    wrappedSets.push(v);
+    return { s: v.size, added, ref: v };
+  }
   if (isPlain(v)) {
     const o = {};
     for (const k of Object.keys(v)) o[k] = snapshot(v[k]);
@@ -71,6 +79,10 @@ function snapshot(v) {
   }
   return { x: v, d: opaqueDigest(v) };
 }
+
+// Sets whose add() snapshot() wrapped; unwrapSets() restores Set.prototype.add on them.
+const wrappedSets = [];
+function unwrapSets() { for (const s of wrappedSets.splice(0)) delete s.add; }
 
 // A Map or class instance cannot be replayed; a digest lets diff() notice that it was changed in place.
 function opaqueDigest(v) {
@@ -117,8 +129,9 @@ function diff(snap, after) {
     return after.length === snap.a ? null : { push: encode(after.slice(snap.a)) };
   }
   if ('s' in snap) {
-    if (!(after instanceof Set) || after.size < snap.s) throw new Uncacheable('set shrank or changed type');
-    return after.size === snap.s ? null : { add: encode([...after].slice(snap.s)) };
+    if (after !== snap.ref || after.size < snap.s) throw new Uncacheable('set replaced or shrank');
+    const uniq = [...new Set(snap.added)];
+    return uniq.length ? { add: encode(uniq) } : null;
   }
   if ('o' in snap) {
     if (!isPlain(after)) throw new Uncacheable('object changed type');
@@ -197,6 +210,10 @@ function hashFile(p) {
   try { return sha1(fs.readFileSync(p)); } catch { return null; }
 }
 
+function hashDir(p) {
+  try { return sha1(fs.readdirSync(p).map(String).sort().join('\n')); } catch { return null; }
+}
+
 const ENV_SKIP = /^(REBUILD_ROW_CACHE|GITHUB_|RUNNER_|ACTIONS_)/;
 function envNamesIn(files) {
   const names = new Set();
@@ -224,8 +241,9 @@ function envNamesIn(files) {
  */
 function startReadTracking({ reviewTextsDir, env = process.env } = {}) {
   const readPaths = new Set();
+  const dirPaths = new Set();
   const writtenShows = new Set();
-  if (modeFromEnv(env) === 'off') return { readPaths, writtenShows, stop() {} };
+  if (modeFromEnv(env) === 'off') return { readPaths, dirPaths, writtenShows, stop() {} };
   const rt = reviewTextsDir ? path.resolve(reviewTextsDir) : null;
   const toAbs = (p) => (typeof p === 'string' ? path.resolve(p) : (p instanceof URL ? path.resolve(p.pathname) : null));
   const noteWrite = (p) => {
@@ -234,16 +252,29 @@ function startReadTracking({ reviewTextsDir, env = process.env } = {}) {
     const rel = path.relative(rt, abs).split(path.sep);
     if (rel.length > 1) writtenShows.add(rel[0]);
   };
-  const orig = { readFileSync: fs.readFileSync, writeFileSync: fs.writeFileSync, renameSync: fs.renameSync, unlinkSync: fs.unlinkSync };
+  const orig = { readFileSync: fs.readFileSync, existsSync: fs.existsSync, readdirSync: fs.readdirSync, writeFileSync: fs.writeFileSync, renameSync: fs.renameSync, unlinkSync: fs.unlinkSync };
   fs.readFileSync = function trackedReadFileSync(p, ...rest) {
     const abs = toAbs(p);
     if (abs && isTrackedPath(abs, reviewTextsDir)) readPaths.add(abs);
     return orig.readFileSync.call(this, p, ...rest);
   };
+  // A file checked with existsSync is hashed like a read one (a missing file hashes to null,
+  // so it appearing later invalidates). A listed directory records its sorted names. The
+  // review-texts root is skipped: its listing is the run's show order, already in the global key.
+  fs.existsSync = function trackedExistsSync(p) {
+    const abs = toAbs(p);
+    if (abs && isTrackedPath(abs, reviewTextsDir)) readPaths.add(abs);
+    return orig.existsSync.call(this, p);
+  };
+  fs.readdirSync = function trackedReaddirSync(p, ...rest) {
+    const abs = toAbs(p);
+    if (abs && abs !== rt && isTrackedPath(abs, reviewTextsDir)) dirPaths.add(abs);
+    return orig.readdirSync.call(this, p, ...rest);
+  };
   fs.writeFileSync = function trackedWriteFileSync(p, ...rest) { noteWrite(p); return orig.writeFileSync.call(this, p, ...rest); };
   fs.renameSync = function trackedRenameSync(a, b) { noteWrite(a); noteWrite(b); return orig.renameSync.call(this, a, b); };
   fs.unlinkSync = function trackedUnlinkSync(p) { noteWrite(p); return orig.unlinkSync.call(this, p); };
-  return { readPaths, writtenShows, stop() { Object.assign(fs, orig); } };
+  return { readPaths, dirPaths, writtenShows, stop() { Object.assign(fs, orig); } };
 }
 
 function modeFromEnv(env = process.env) {
@@ -255,7 +286,9 @@ function modeFromEnv(env = process.env) {
 function createRowCache(opts = {}) {
   const mode = opts.mode || modeFromEnv(opts.env);
   const cachePath = opts.cachePath || process.env.REBUILD_ROW_CACHE_PATH || DEFAULT_PATH;
-  const maxAgeMs = opts.maxAgeMs != null ? opts.maxAgeMs : Number(process.env.REBUILD_ROW_CACHE_MAX_AGE_H || 6) * 3600 * 1000;
+  const envIn = opts.env || process.env;
+  const maxAgeMs = opts.maxAgeMs != null ? opts.maxAgeMs : Number(envIn.REBUILD_ROW_CACHE_MAX_AGE_H || 6) * 3600 * 1000;
+  const effectHandlers = opts.effects || {};
   const now = opts.now || (() => Date.now());
   const reviewTextsDir = opts.reviewTextsDir || null;
   const log = opts.log || ((m) => console.log(m));
@@ -263,11 +296,14 @@ function createRowCache(opts = {}) {
   const fresh = {};          // showId -> entry to save
   let loadReason = 'off';
   let loadedFiles = [];      // repo-relative files of the loaded manifest (kept so lazily-read inputs stay tracked)
+  let loadedDirs = [];       // same, for listed directories
+  let curEffects = null;     // side effects recorded for the show being processed
   let loadedBornAt = null;   // when the oldest replayed entry was recorded
   const counts = { replayed: 0, rebuilt: 0, uncacheable: 0, missReasons: {} };
 
   const readPaths = (opts.tracker && opts.tracker.readPaths) || new Set();
   const writtenShows = (opts.tracker && opts.tracker.writtenShows) || new Set();
+  const dirPaths = (opts.tracker && opts.tracker.dirPaths) || new Set();
 
   function currentManifestFiles() {
     const files = new Set(readPaths);
@@ -275,12 +311,14 @@ function createRowCache(opts = {}) {
     return [...files].sort();
   }
 
-  function buildManifest(files) {
+  function buildManifest(files, dirs) {
     const hashes = {};
     for (const f of files) hashes[path.relative(REPO_ROOT, f)] = hashFile(f);
+    const dirHashes = {};
+    for (const d of dirs) dirHashes[path.relative(REPO_ROOT, d)] = hashDir(d);
     const env = {};
     for (const n of envNamesIn(files)) env[n] = process.env[n] === undefined ? null : process.env[n];
-    return { node: process.versions.node.split('.')[0], files: hashes, env };
+    return { node: process.versions.node.split('.')[0], files: hashes, dirs: dirHashes, env };
   }
 
   function load(globalKey) {
@@ -293,12 +331,14 @@ function createRowCache(opts = {}) {
     const m = raw.manifest || {};
     if (m.node !== process.versions.node.split('.')[0]) { loadReason = 'node major changed'; return; }
     const changed = Object.entries(m.files || {}).filter(([rel, h]) => hashFile(path.join(REPO_ROOT, rel)) !== h).map(([rel]) => rel);
+    for (const [rel, h] of Object.entries(m.dirs || {})) if (hashDir(path.join(REPO_ROOT, rel)) !== h) changed.push(`${rel}/`);
     if (changed.length) { loadReason = `input changed: ${changed.slice(0, 5).join(', ')}${changed.length > 5 ? ` (+${changed.length - 5} more)` : ''}`; return; }
     for (const [n, v] of Object.entries(m.env || {})) {
       if ((process.env[n] === undefined ? null : process.env[n]) !== v) { loadReason = `env changed: ${n}`; return; }
     }
     entries = raw.entries || {};
     loadedFiles = Object.keys(m.files || {});
+    loadedDirs = Object.keys(m.dirs || {});
     loadedBornAt = raw.bornAt || raw.savedAt;
     loadReason = `loaded ${Object.keys(entries).length} show(s)`;
   }
@@ -309,11 +349,34 @@ function createRowCache(opts = {}) {
    * writes a replayed value back (for a name whose value is replaced, not mutated).
    * `rows()` returns allReviews; `fp` is the recording fingerprint-map facade.
    */
+  /** A cache entry that parses but is not the shape processShow writes must never be half-applied. */
+  function validEntry(e) {
+    return isPlain(e) && typeof e.sig === 'string' && isPlain(e.deltas)
+      && Array.isArray(e.rows) && e.rows.every(r => Array.isArray(r) && r.length === 2)
+      && Array.isArray(e.fpLookups) && Array.isArray(e.fpOps)
+      && Array.isArray(e.effects) && e.effects.every(x => Array.isArray(x) && x.length === 2 && typeof effectHandlers[x[0]] === 'function' && Array.isArray(x[1]));
+  }
+
+  /**
+   * A side effect outside the run's in-memory state (the exclusion JSONL, opening-night
+   * stage events). Runs the handler now and, while a show is being recorded, keeps the
+   * call so a replay of that show performs it again.
+   */
+  function effect(name, args) {
+    const h = effectHandlers[name];
+    if (typeof h !== 'function') throw new Error(`row cache: no effect handler ${name}`);
+    if (curEffects) {
+      try { curEffects.push([name, encode(args)]); } catch (e) { if (!(e instanceof Uncacheable)) throw e; curEffects.bad = e.message; }
+    }
+    return h(...args);
+  }
+
   function processShow(showId, sig, { run, shared, setShared, allReviews, onRow, fp }) {
     if (mode === 'off') { counts.rebuilt++; run(); return; }
     const hit = entries[showId];
     let why = null;
     if (!hit) why = 'new show';
+    else if (!validEntry(hit)) why = 'malformed entry';
     else if (hit.sig !== sig) why = 'inputs changed';
     else if (!fp.matches(hit.fpLookups)) why = 'cross-show fingerprint owner changed';
     if (!why) {
@@ -324,6 +387,7 @@ function createRowCache(opts = {}) {
       }
       for (const [file, row] of hit.rows) { const r = decode(row); allReviews.push(r); onRow(r, file); }
       fp.replay(hit.fpOps);
+      for (const [name, args] of hit.effects) effectHandlers[name](...decode(args));
       fresh[showId] = hit;
       counts.replayed++;
       return;
@@ -331,30 +395,38 @@ function createRowCache(opts = {}) {
     counts.missReasons[why] = (counts.missReasons[why] || 0) + 1;
     const snaps = {};
     let cacheable = true;
-    try { for (const [name, get] of Object.entries(shared)) snaps[name] = snapshot(get()); } catch { cacheable = false; }
+    try { for (const [name, get] of Object.entries(shared)) snaps[name] = snapshot(get()); } catch { cacheable = false; unwrapSets(); }
     const rowStart = allReviews.length;
     fp.begin();
+    const effects = [];
+    curEffects = effects;
     try {
       run();
     } finally {
+      curEffects = null;
       const rec = fp.end();
       counts.rebuilt++;
-      if (cacheable) {
-        try {
-          const deltas = {};
-          for (const [name, get] of Object.entries(shared)) {
-            const d = diff(snaps[name], get());
-            if (d) deltas[name] = d;
+      try {
+        if (cacheable) {
+          try {
+            if (effects.bad) throw new Uncacheable(`side effect not recordable (${effects.bad})`);
+            const deltas = {};
+            for (const [name, get] of Object.entries(shared)) {
+              const d = diff(snaps[name], get());
+              if (d) deltas[name] = d;
+            }
+            const rows = allReviews.slice(rowStart).map(r => [opts.fileOf ? opts.fileOf(r) : null, encode(r)]);
+            fresh[showId] = { sig, deltas, rows, fpLookups: rec.lookups, fpOps: rec.ops, effects: effects.slice() };
+          } catch (e) {
+            if (!(e instanceof Uncacheable)) throw e;
+            counts.uncacheable++;
+            log(`  [row-cache] ${showId}: not cached (${e.message})`);
           }
-          const rows = allReviews.slice(rowStart).map(r => [opts.fileOf ? opts.fileOf(r) : null, encode(r)]);
-          fresh[showId] = { sig, deltas, rows, fpLookups: rec.lookups, fpOps: rec.ops };
-        } catch (e) {
-          if (!(e instanceof Uncacheable)) throw e;
+        } else {
           counts.uncacheable++;
-          log(`  [row-cache] ${showId}: not cached (${e.message})`);
         }
-      } else {
-        counts.uncacheable++;
+      } finally {
+        unwrapSets();
       }
     }
   }
@@ -371,11 +443,13 @@ function createRowCache(opts = {}) {
     // Union with the loaded manifest: a replayed show's inputs may be read lazily, only
     // when that show is really processed, so this run alone would not list them.
     const files = [...new Set([...currentManifestFiles(), ...(counts.replayed ? loadedFiles.map(rel => path.join(REPO_ROOT, rel)) : [])])].sort();
+    const dirs = [...new Set([...dirPaths, ...(counts.replayed ? loadedDirs.map(rel => path.join(REPO_ROOT, rel)) : [])])].sort();
     // Replayed entries keep their original age, so maxAge forces a full rebuild.
     const bornAt = counts.replayed && loadedBornAt ? loadedBornAt : now();
-    const out = { format: FORMAT, savedAt: now(), bornAt, globalKey, manifest: buildManifest(files), entries: fresh };
+    const out = { format: FORMAT, savedAt: now(), bornAt, globalKey, manifest: buildManifest(files, dirs), entries: fresh };
     fs.mkdirSync(path.dirname(cachePath), { recursive: true });
-    const tmp = cachePath + '.tmp';
+    // Per-process temp name: two overlapping runs must never interleave writes into one file.
+    const tmp = `${cachePath}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify(out));
     fs.renameSync(tmp, cachePath);
     return true;
@@ -386,7 +460,7 @@ function createRowCache(opts = {}) {
     return `mode=${mode}; cache: ${loadReason}; replayed ${counts.replayed}, rebuilt ${counts.rebuilt}${miss ? ` (${miss})` : ''}${counts.uncacheable ? `, ${counts.uncacheable} not cacheable` : ''}`;
   }
 
-  return { mode, load, processShow, drop, save, summary, counts, writtenShows, get enabled() { return mode !== 'off'; } };
+  return { mode, load, processShow, effect, drop, save, summary, counts, writtenShows, get enabled() { return mode !== 'off'; } };
 }
 
 /**

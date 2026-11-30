@@ -79,7 +79,8 @@ function rebuild(label, mode, cachePath) {
     });
   } catch (e) {
     console.log(`${label}: rebuild failed (exit ${e.status})\n${String(e.stdout || '').split('\n').slice(-30).join('\n')}\n${String(e.stderr || '').slice(-3000)}`);
-    process.exit(2);
+    // Throw, never process.exit: main's finally must put the held-out review files back.
+    throw Object.assign(new Error(`${label}: rebuild failed`), { exitCode: 2 });
   }
   const secs = (Date.now() - t0) / 1000;
   const lines = out.split('\n').filter(l => /\[row-cache\]|\[timing\]/.test(l)).map(l => `    ${l.trim()}`);
@@ -136,6 +137,9 @@ function main() {
     console.log(`\nTimings: full ${seed.secs.toFixed(0)}s / ${full.secs.toFixed(0)}s; cached one-show ${x.secs.toFixed(0)}s / ${y.secs.toFixed(0)}s; cached no-change ${again.secs.toFixed(0)}s`);
     console.log(ok1 && ok2 ? 'RESULT: identical' : 'RESULT: DIFFERS');
     return ok1 && ok2 ? 0 : 1;
+  } catch (e) {
+    if (e && e.exitCode) return e.exitCode;
+    throw e;
   } finally {
     for (const h of held) restore(h);
     fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
