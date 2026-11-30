@@ -71,6 +71,9 @@ test('argsBusy: real process titles (npm runs as node, title "npm ci"); long-liv
   assert.equal(tiers.argsBusy('npm', ['npm install --no-audit']), true);
   assert.equal(tiers.argsBusy('npm', ['/opt/homebrew/bin/node /opt/homebrew/lib/node_modules/npm/bin/npm-cli.js install']), true);
   assert.equal(tiers.argsBusy('npx', ['npx -y tsx x.ts']), true);
+  assert.equal(tiers.argsBusy('npm', ['npm --prefix /tmp/app ci']), true, 'global options before the subcommand');
+  assert.equal(tiers.argsBusy('pip', ['python3 -m pip --disable-pip-version-check install foo']), true);
+  assert.equal(tiers.argsBusy('npm', ['npm run lint']), false);
   assert.equal(tiers.argsBusy('yarn', ['node /usr/local/lib/node_modules/yarn/bin/yarn.js install']), true);
   assert.equal(tiers.argsBusy('pip', ['/usr/bin/python3 -m pip install foo']), true);
   assert.equal(tiers.argsBusy('pod', ['ruby /opt/homebrew/bin/pod install']), true);
