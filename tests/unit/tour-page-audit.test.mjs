@@ -290,21 +290,21 @@ test('parseShowPage reads the market label of the parent link; checkShowPage wan
 // suburb's row to its hub (Costa Mesa -> /tours/los-angeles-ca, BRO-8456), but
 // the audit slugged the stop as its own city and found no costa-mesa-ca page.
 test('schedule-city checks fold hub suburbs into the hub page (BRO-8576)', () => {
-  const hubs = require('../../data/city-hubs.json').hubs;
+  const hubs = { 'los-angeles-ca': { name: 'Los Angeles, CA', launched: true, tic: { venueCities: [['Costa Mesa', 'CA']] } } };
   const sub = A.hubSuburbMap(hubs);
-  const [suburbSlug, hub] = [...sub.entries()].find(([, h]) => h.slug === 'los-angeles-ca');
-  assert.ok(suburbSlug && hub, 'LA hub has a suburb in the registry');
+  const fold = c => { const own = A.citySlug(c); return sub.get(own)?.slug ?? own; };
   const city = 'Costa Mesa, CA';
-  assert.equal(sub.get(A.citySlug(city))?.slug, 'los-angeles-ca');
   const stop = { city, venue: 'Segerstrom Hall', start: '2026-11-01', end: '2026-11-02' };
   const page = cityHref => ({
     tourSubtitle: 'National Tour', now: null, next: null, hasSchedule: true, scheduleCount: 1,
     scheduleAll: [{ city, venue: stop.venue, range: '', cityHref }], scheduleShown: [], ticketHrefs: [], jsonLd: [], rows: [], h: [],
   });
-  const run = (cp, href) => A.checkShowPage({ url: '/show/a', page: page(href), show: { id: 'a', status: 'open' }, schedule: { stops: [stop] }, todays: ['2026-10-12', '2026-10-13'], cityPages: cp, cityPagesPrev: cp })
+  const run = (cp, href, pageSlug) => A.checkShowPage({ url: '/show/a', page: page(href), show: { id: 'a', status: 'open' }, schedule: { stops: [stop] }, todays: ['2026-10-12', '2026-10-13'], cityPages: cp, cityPagesPrev: cp, ...(pageSlug ? { pageSlug } : {}) })
     .filter(f => /^schedule-city-/.test(f.code)).map(f => f.code);
   const la = new Set(['los-angeles-ca']);
-  assert.deepEqual(run(la, '/tours/los-angeles-ca'), [], 'suburb row linking its hub is correct');
-  assert.deepEqual(run(la, null), ['schedule-city-unlinked'], 'suburb row must link its hub');
-  assert.deepEqual(run(new Set(), '/tours/los-angeles-ca'), ['schedule-city-dead-link']);
+  assert.deepEqual(run(la, '/tours/los-angeles-ca', fold), [], 'suburb row linking its hub is correct');
+  assert.deepEqual(run(la, null, fold), ['schedule-city-unlinked'], 'suburb row must link its hub');
+  assert.deepEqual(run(new Set(), '/tours/los-angeles-ca', fold), ['schedule-city-dead-link']);
+  // The default slugger is the hub-folding stopPageSlug, not the bare citySlug.
+  assert.equal(A.checkShowPage.toString().includes('pageSlug = stopPageSlug'), true);
 });

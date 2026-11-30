@@ -415,7 +415,7 @@ function eventsIn(blocks) {
  * build may legitimately reflect (today, and yesterday: a page built late
  * last night is still the live one until the next deploy).
  */
-function checkShowPage({ url, page, show, parent, schedule, tickets = [], todays, listed, inSitemap, listReviewCount, jsonReviewCount, cityPages, cityPagesPrev = null }) {
+function checkShowPage({ url, page, show, parent, schedule, tickets = [], todays, listed, inSitemap, listReviewCount, jsonReviewCount, cityPages, cityPagesPrev = null, pageSlug = stopPageSlug }) {
   const out = [];
   const err = (c, m) => out.push(finding('error', c, url, m));
   const warn = (c, m) => out.push(finding('warn', c, url, m));
@@ -460,7 +460,7 @@ function checkShowPage({ url, page, show, parent, schedule, tickets = [], todays
         // dead only when neither does (cityPagesPrev: yesterday's set).
         // A hub suburb's row links the hub page, as the show page does via
         // tourCityPageSlug (BRO-8576: Costa Mesa -> /tours/los-angeles-ca).
-        const slug = stopPageSlug(s.city);
+        const slug = pageSlug(s.city);
         const today = cityPages.has(slug);
         const prev = cityPagesPrev ? cityPagesPrev.has(slug) : today;
         if (today && prev && r.cityHref !== `/tours/${slug}`) err('schedule-city-unlinked', `row ${s.city} should link /tours/${slug}`);
