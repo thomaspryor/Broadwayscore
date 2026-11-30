@@ -1783,8 +1783,20 @@ const crossMarketCriticIndexEntries = [];
 const foreignShowIdsByDir = new Map(); // BRO-8503 row cache: dir -> other show ids its files name in showId
 {
   for (const sid of showDirs) {
-    if (skipCrossShowDupeIds.has(sid)) continue; // _skipCrossShowDupe: test shows excluded from index
     const sDir = path.join(reviewTextsDir, sid);
+    if (skipCrossShowDupeIds.has(sid)) { // _skipCrossShowDupe: test shows excluded from index
+      // Still record foreign showIds for the row cache (their showNotMentioned branch reads that show).
+      for (const f of fs.readdirSync(sDir).filter(x => x.endsWith('.json'))) {
+        try {
+          const d = JSON.parse(fs.readFileSync(path.join(sDir, f), 'utf8'));
+          if (d && typeof d.showId === 'string' && d.showId && d.showId !== sid) {
+            if (!foreignShowIdsByDir.has(sid)) foreignShowIdsByDir.set(sid, new Set());
+            foreignShowIdsByDir.get(sid).add(d.showId);
+          }
+        } catch { /* malformed: the dir digest still covers it */ }
+      }
+      continue;
+    }
     const showYear = showDateMap[sid] ? showDateMap[sid].getFullYear() : null;
     for (const f of fs.readdirSync(sDir).filter(x => x.endsWith('.json'))) {
       try {
@@ -2907,6 +2919,17 @@ if (rowCache.enabled) {
   // URL-year reroutes read (and write) a sibling production's folder; link the guard's
   // siblings explicitly so this holds even where its title grouping differs from ours.
   for (const [id, g] of Object.entries(multiProdYearGuard)) for (const sib of g.siblings || []) { addLink(id, sib.id); addLink(sib.id, id); }
+  // The director guard (buildMultiProdDirectorGuard) and multiProductionTitleIds group by the looser baseTitle()
+  // (drops "(...)" and ": subtitle"), so "Hamlet" and "Hamlet: The Revival" interact without sharing a title key.
+  const { baseTitle: priorRunBaseTitle } = require('./lib/prior-run-sibling');
+  const baseGroups = new Map();
+  for (const s of showsData.shows) {
+    const b = priorRunBaseTitle(s);
+    if (!b) continue;
+    if (!baseGroups.has(b)) baseGroups.set(b, []);
+    baseGroups.get(b).push(s.id);
+  }
+  for (const ids of baseGroups.values()) if (ids.length > 1) for (const a of ids) for (const b of ids) if (a !== b) addLink(a, b);
   // A file naming another show (data.showId) reads that show's entry (showNotMentioned keyword check).
   for (const [id, others] of foreignShowIdsByDir) for (const o of others) addLink(id, o);
   const urlPartners = new Map();
