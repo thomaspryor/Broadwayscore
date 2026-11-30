@@ -60,14 +60,27 @@ const DISPOSABLE_PATTERNS = [
   /(^|\/)__pycache__\/$/,
   /^(tsconfig\.tsbuildinfo|next-env\.d\.ts|expo-env\.d\.ts)$/,
   /^data\/site-image-versions\.json$/, // rewritten by next.config.js on every build/dev start
-  // BRO-8526: build-cast-manifest.js / build-actor-slugs-manifest.js output,
-  // rewritten from shows.json by every prebuild/tsc stamp, so a job's build
-  // always leaves them newer than setup and differing from main. Pure derived
-  // output, never hand-edited: as a "setup copy" it kept 3 landed job worktrees
-  // (~12GB) on 2026-11-29 ("local inputs (keeps: data/actor-slugs.json)").
-  /^data\/(cast-manifest|actor-slugs)\.json$/,
   /^data\/audit\/[^/].*[^/]$/, // ignored audit ledgers/logs (same class is_safe_dirty allows)
 ];
+
+// BRO-8526: pure derived output that scripts/prebuild.sh rewrites on every
+// build, so a job that ran a build always leaves these newer than setup and
+// differing from main. Never hand-edited; as "local inputs" they kept 3 landed
+// job worktrees (~12GB) on 2026-11-29 ("keeps: data/actor-slugs.json", then
+// "keeps: data/coverage-floor-snapshot.json"). Path -> the generator prebuild.sh
+// runs; the parity test fails if a generator stops being run by prebuild or
+// stops naming its output. Scraped/backfilled files (public/data/show-schedules*,
+// data/audience-buzz.json ...) are NOT here: they can hold unpushed data.
+const PREBUILD_OUTPUTS = {
+  'data/actor-slugs.json': 'scripts/build-actor-slugs-manifest.js',
+  'data/cast-manifest.json': 'scripts/build-cast-manifest.js',
+  'data/coverage-floor-snapshot.json': 'scripts/build-coverage-floor-snapshot.js',
+  'data/show-refresh-manifest.json': 'scripts/run-show-refresh-manifest.js',
+  'public/data/show-lookup.json': 'scripts/generate-show-lookup.js',
+  'public/data/diary-lookup.json': 'scripts/generate-diary-data.js',
+  'public/data/related-shows-mobile.json': 'scripts/generate-related-shows-mobile.js',
+  'public/data/stats-shows.json': 'scripts/generate-stats-shows.js',
+};
 
 /**
  * Pure verdict for one entry.
@@ -81,6 +94,7 @@ function classifyIgnoredEntry(entry, facts = {}) {
   if (facts.isSymlink) return 'symlink';
   if (facts.isEmptyDir) return 'empty-dir';
   if (DISPOSABLE_PATTERNS.some((re) => re.test(e))) return 'disposable';
+  if (Object.prototype.hasOwnProperty.call(PREBUILD_OUTPUTS, e)) return 'disposable';
   const m = /^data\/([^/]+)$/.exec(e);
   if (m && SETUP_COPIED_DATA_FILES.has(m[1]) && (facts.identicalToMain || facts.untouchedSinceSetup)) return 'setup-copy';
   if (facts.identicalToMain) return 'identical-to-main';
@@ -169,4 +183,4 @@ function main(argv) {
 
 if (require.main === module) require('./exit-flushed.js').exitFlushed(main(process.argv.slice(2)));
 
-module.exports = { classifyIgnoredEntry, decideIgnoredInputs, gatherIgnoredInputs, SETUP_COPIED_DATA_FILES, DISPOSABLE_PATTERNS };
+module.exports = { classifyIgnoredEntry, decideIgnoredInputs, gatherIgnoredInputs, SETUP_COPIED_DATA_FILES, DISPOSABLE_PATTERNS, PREBUILD_OUTPUTS };
