@@ -477,6 +477,12 @@ function getAllShowsForShowScore() {
   if (!_allShowsForShowScore) _allShowsForShowScore = loadShows();
   return _allShowsForShowScore;
 }
+// id -> show map for the Show Score miscitation check (BRO-8524).
+let _ssShowsById = null;
+function ssShowsById() {
+  if (!_ssShowsById) _ssShowsById = new Map(getAllShowsForShowScore().map((x) => [x.id, x]));
+  return _ssShowsById;
+}
 
 // BRO-6910: tier-1/2 outlets known for an off-Broadway show (live reviews +
 // cross-show guard drops), only computed when it can change the BLIND verdict;
@@ -1363,6 +1369,11 @@ async function auditShow(show, opts = {}) {
         else {
           const sig = otherProductionUrlSignal(norm, show);
           if (sig) ssPriorRunUrls.set(norm, `show-score-${sig.signal}`);
+          else {
+            // BRO-8524: a tile whose URL a different-title show already holds live is a Show Score miscitation.
+            const owner = miscitationOwner(show, findCrossShowOwners(norm, show.id, REVIEW_TEXTS_DIR), ssShowsById());
+            if (owner) ssPriorRunUrls.set(norm, `show-score-cited-for-other-show:${owner}`);
+          }
         }
       }
     }
@@ -2406,6 +2417,8 @@ function currentRunUncollected(r, { blocklist, ignoreCensusTagged = false } = {}
 // with no residual resolves it. Slow markets (BRO-6687) join the same rollup below.
 const { planRoundupGapAlerts, computeResidualCounts } = require('./lib/roundup-gap-plan');
 const { slowMarketListedGap, SLOW_MARKETS } = require('./lib/slow-market-gap');
+const { miscitationOwner } = require('./lib/show-score-miscitation');
+const { findCrossShowOwners } = require('./lib/url-ownership');
 
 // BRO-5493: every show with a residual gap this run folds into ONE alert/card.
 // The key is fixed so the next run hits the same ledger row + Linear tracker

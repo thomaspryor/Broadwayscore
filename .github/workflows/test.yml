@@ -5095,6 +5095,11 @@ jobs:
         continue-on-error: true
         run: node scripts/test-outlet-override-guard.js
 
+      - name: Show Score miscitation guard (BRO-8524)
+        # New gate lands advisory first (CLAUDE.md section 19); fixture-only.
+        continue-on-error: true
+        run: node scripts/test-show-score-miscitation.js
+
       - name: URL-wipe hold class guard (BRO-7304)
         # New gate lands advisory first (CLAUDE.md section 19); fixture-only, no core data.
         continue-on-error: true
