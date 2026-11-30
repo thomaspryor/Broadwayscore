@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-11-30T04:37:20.858Z",
-  "windowDays": 1095,
-  "targets": 99,
-  "auditedThisRun": 41,
-  "carriedForward": 2929,
+  "generatedAt": "2026-11-30T04:46:15.675Z",
+  "windowDays": 21,
+  "targets": 8,
+  "auditedThisRun": 8,
+  "carriedForward": 2962,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 688,
-    "missingCurrentRun": 1608,
+    "missingCurrentRun": 1607,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 858,
     "totalRecoverable": 47,
     "totalRecovered": 105,
-    "humanExcluded": 49,
-    "automatedExcluded": 945,
-    "automatedExcludedListed": 688,
-    "priorProductionCitations": 10588
+    "humanExcluded": 55,
+    "automatedExcluded": 942,
+    "automatedExcludedListed": 681,
+    "priorProductionCitations": 10566
   },
   "results": [
     {
@@ -420,7 +420,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-11-30T04:37:20.858Z"
+      "computedAt": "2026-11-30T04:46:15.675Z"
     },
     {
       "showId": "1536-off-west-end-2026",
@@ -11046,7 +11046,8 @@
         "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway",
         "https://playbill.com/article/read-reviews-for-jack-thornes-a-christmas-carol-on-broadway",
         "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol",
-        "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
+        "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204",
+        "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
       ],
       "aggregatorListedUrls": [
         "https://1minutecritic.com/michael-cerveris-christmas-carol-pac-nyc-review/",
@@ -11090,8 +11091,8 @@
         "https://www.timeout.com/newyork/theater/christmas-carol-broadway-review-jefferson-mays"
       ],
       "dirFiles": 19,
-      "dirClean": 12,
-      "inReviewsJson": 12,
+      "dirClean": 11,
+      "inReviewsJson": 11,
       "missing": [
         {
           "url": "https://www.vulture.com/article/this-christmas-carol-tries-to-put-scrooge-on-the-couch.html",
@@ -11228,6 +11229,19 @@
           "priorRunSource": "aggregator-article-date"
         },
         {
+          "url": "http://www.nytimes.com/2019/11/20/theater/a-christmas-carol-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-jack-thornes-a-christmas-carol-on-broadway"
+            }
+          ]
+        },
+        {
           "url": "http://observer.com/2019/11/a-christmas-carol-review-jack-thorne-campbell-scott/",
           "host": "observer.com",
           "knownOutletId": "observer",
@@ -11276,6 +11290,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
             }
           ]
         },
@@ -11289,6 +11307,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
             }
           ]
         },
@@ -11315,6 +11337,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
             }
           ]
         },
@@ -11341,6 +11367,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
             }
           ]
         },
@@ -11354,6 +11384,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
             }
           ]
         },
@@ -11367,6 +11401,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
             }
           ]
         },
@@ -11380,6 +11418,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
             }
           ]
         },
@@ -11393,6 +11435,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
             }
           ]
         },
@@ -11406,6 +11452,27 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
+            }
+          ]
+        },
+        {
+          "url": "https://www.nytimes.com/2022/11/21/theater/christmas-carol-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
             }
           ]
         },
@@ -11432,6 +11499,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
             }
           ]
         },
@@ -11445,6 +11516,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
             }
           ]
         },
@@ -11471,6 +11546,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
             }
           ]
         },
@@ -11482,6 +11561,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
             }
           ],
           "priorRun": true,
@@ -11551,7 +11634,7 @@
               "urlInDir": "https://1minutecritic.com/michael-cerveris-christmas-carol-pac-nyc-review/"
             }
           ],
-          "exclusion": "automatedExcluded",
+          "exclusion": "humanExcluded",
           "basis": [
             "wrongProduction"
           ],
@@ -11569,7 +11652,7 @@
               "sourceUrl": null
             }
           ],
-          "reverify": true
+          "reverify": false
         },
         {
           "url": "https://culturesauce.com/2025/12/04/a-christmas-carol-michael-cerveris-off-broadway-review/",
@@ -11587,7 +11670,7 @@
               "urlInDir": "https://culturesauce.com/2025/12/04/a-christmas-carol-michael-cerveris-off-broadway-review/"
             }
           ],
-          "exclusion": "automatedExcluded",
+          "exclusion": "humanExcluded",
           "basis": [
             "wrongProduction"
           ],
@@ -11601,7 +11684,7 @@
               "sourceUrl": null
             }
           ],
-          "reverify": true
+          "reverify": false
         },
         {
           "url": "https://nystagereview.com/2025/12/04/a-christmas-carol-rings-the-bell-downtown/",
@@ -11619,7 +11702,7 @@
               "urlInDir": "https://nystagereview.com/2025/12/04/a-christmas-carol-rings-the-bell-downtown/"
             }
           ],
-          "exclusion": "automatedExcluded",
+          "exclusion": "humanExcluded",
           "basis": [
             "wrongProduction"
           ],
@@ -11637,7 +11720,7 @@
               "sourceUrl": null
             }
           ],
-          "reverify": true
+          "reverify": false
         },
         {
           "url": "https://www.newyorktheatreguide.com/reviews/a-christmas-carol-off-broadway-review",
@@ -11655,7 +11738,7 @@
               "urlInDir": "https://www.newyorktheatreguide.com/reviews/a-christmas-carol-off-broadway-review"
             }
           ],
-          "exclusion": "automatedExcluded",
+          "exclusion": "humanExcluded",
           "basis": [
             "wrongProduction"
           ],
@@ -11673,7 +11756,45 @@
               "sourceUrl": null
             }
           ],
-          "reverify": true
+          "reverify": false
+        },
+        {
+          "url": "https://www.nytimes.com/2025/12/05/theater/christmas-carol-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "nytimes--tim-teeman.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.nytimes.com/2025/12/05/theater/christmas-carol-review.html"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "flagged-file-date:venue-verified:Perelman Performing Arts Center, Manhattan",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
+            },
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "reverify": false
         },
         {
           "url": "https://therecs.co.uk/a-christmas-carol-pac-nyc/",
@@ -11691,7 +11812,7 @@
               "urlInDir": "https://therecs.co.uk/a-christmas-carol-pac-nyc/"
             }
           ],
-          "exclusion": "automatedExcluded",
+          "exclusion": "humanExcluded",
           "basis": [
             "wrongProduction"
           ],
@@ -11699,9 +11820,13 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
+            },
+            {
+              "source": "serp-census",
+              "sourceUrl": null
             }
           ],
-          "reverify": true
+          "reverify": false
         },
         {
           "url": "https://www.theatermania.com/news/review-a-christmas-carol-starring-michael-cerveris-is-tight-as-a-drum-and-pretty-as-a-picture_1814116/",
@@ -11743,16 +11868,16 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 711,
+        "count": 1016,
         "byReason": {
-          "not-http-url": 88,
-          "non-review-host": 91,
-          "aggregator-internal-nav": 454,
-          "aggregator-section-root": 16,
+          "aggregator-internal-nav": 650,
+          "not-http-url": 151,
           "production-database-listing": 44,
+          "aggregator-section-root": 20,
+          "non-review-host": 121,
           "non-stage-review": 5,
           "roundup-page": 12,
-          "podcast-episode": 1
+          "podcast-episode": 13
         }
       },
       "dedupedVariants": [],
@@ -11764,9 +11889,13 @@
         {
           "url": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol",
           "publishDate": "2022-11-21"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121",
+          "publishDate": "2022-11-21"
         }
       ],
-      "automatedExcludedListed": 5,
+      "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
         {
@@ -11840,6 +11969,13 @@
           "censusGateOn": true
         },
         {
+          "url": "http://www.nytimes.com/2019/11/20/theater/a-christmas-carol-review.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
           "url": "http://observer.com/2019/11/a-christmas-carol-review-jack-thorne-campbell-scott/",
           "host": "observer.com",
           "priorRun": true,
@@ -11938,6 +12074,13 @@
           "censusGateOn": true
         },
         {
+          "url": "https://www.nytimes.com/2022/11/21/theater/christmas-carol-review.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
           "url": "https://www.theatermania.com/broadway/reviews/jefferson-mays-a-christmas-carol_94589.html",
           "host": "theatermania.com",
           "priorRun": true,
@@ -11983,99 +12126,36 @@
       "ingestResults": [],
       "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "one-minute-critic",
-            "outlet": "one-minute-critic",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://1minutecritic.com/michael-cerveris-christmas-carol-pac-nyc-review/"
-          },
-          {
-            "outletId": "culturesauce",
-            "outlet": "culturesauce",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://culturesauce.com/2025/12/04/a-christmas-carol-michael-cerveris-off-broadway-review/"
-          },
-          {
-            "outletId": "nysr",
-            "outlet": "nysr",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://nystagereview.com/2025/12/04/a-christmas-carol-rings-the-bell-downtown/"
-          },
-          {
-            "outletId": "nytg",
-            "outlet": "nytg",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.newyorktheatreguide.com/reviews/a-christmas-carol-off-broadway-review"
-          },
-          {
-            "outletId": "the-recs",
-            "outlet": "the-recs",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://therecs.co.uk/a-christmas-carol-pac-nyc/"
-          }
-        ],
+        "verdict": "no-census-yet",
+        "missing": [],
         "suppressedMissing": [],
-        "candidates": [
-          {
-            "url": "https://www.nytimes.com/2025/12/05/theater/christmas-carol-review.html",
-            "outletId": "nytimes.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-26T17:54:49.955Z"
-          },
-          {
-            "url": "https://1minutecritic.com/michael-cerveris-christmas-carol-pac-nyc-review/",
-            "outletId": "one-minute-critic",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-26T17:54:49.955Z"
-          },
-          {
-            "url": "https://culturesauce.com/2025/12/04/a-christmas-carol-michael-cerveris-off-broadway-review/",
-            "outletId": "culturesauce",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-26T17:54:49.955Z"
-          },
-          {
-            "url": "https://nystagereview.com/2025/12/04/a-christmas-carol-rings-the-bell-downtown/",
-            "outletId": "nysr",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-26T17:54:49.955Z"
-          },
-          {
-            "url": "https://www.newyorktheatreguide.com/reviews/a-christmas-carol-off-broadway-review",
-            "outletId": "nytg",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-26T17:54:49.955Z"
-          },
-          {
-            "url": "https://therecs.co.uk/a-christmas-carol-pac-nyc/",
-            "outletId": "the-recs",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-30T00:52:35.844Z"
-          }
-        ],
+        "candidates": [],
         "censusSchema": 4,
         "excluded": [
           {
-            "url": "http://www.nytimes.com/2019/11/20/theater/a-christmas-carol-review.html",
-            "host": "nytimes.com",
-            "reason": "url-year-before-run"
+            "url": "https://1minutecritic.com/michael-cerveris-christmas-carol-pac-nyc-review/",
+            "host": "1minutecritic.com",
+            "reason": "collected-and-excluded"
           },
           {
-            "url": "https://www.nytimes.com/2022/11/21/theater/christmas-carol-review.html",
-            "host": "nytimes.com",
-            "reason": "url-year-before-run"
+            "url": "https://culturesauce.com/2025/12/04/a-christmas-carol-michael-cerveris-off-broadway-review/",
+            "host": "culturesauce.com",
+            "reason": "collected-and-excluded"
+          },
+          {
+            "url": "https://nystagereview.com/2025/12/04/a-christmas-carol-rings-the-bell-downtown/",
+            "host": "nystagereview.com",
+            "reason": "collected-and-excluded"
+          },
+          {
+            "url": "https://www.newyorktheatreguide.com/reviews/a-christmas-carol-off-broadway-review",
+            "host": "newyorktheatreguide.com",
+            "reason": "collected-and-excluded"
+          },
+          {
+            "url": "https://therecs.co.uk/a-christmas-carol-pac-nyc/",
+            "host": "therecs.co.uk",
+            "reason": "collected-and-excluded"
           },
           {
             "url": "https://www.theatermania.com/news/review-a-christmas-carol-starring-michael-cerveris-is-tight-as-a-drum-and-pretty-as-a-picture_1814116/",
@@ -12083,10 +12163,10 @@
             "reason": "confirmed-non-review"
           }
         ],
-        "liveCount": 1,
-        "candidateCount": 6
+        "liveCount": 0,
+        "candidateCount": 0
       },
-      "computedAt": "2026-11-30T00:52:35.844Z"
+      "computedAt": "2026-11-30T04:46:15.675Z"
     },
     {
       "showId": "a-christmas-carol-regional-2026",
@@ -160074,6 +160154,7 @@
       ],
       "aggregatorArticles": [
         "https://playbill.com/article/what-do-the-reviews-think-of-cynthia-erivo-led-dracula-in-london",
+        "https://playbill.com/article/read-reviews-for-dracula-and-frankenstein-at-classic-stage-company",
         "https://www.broadwayworld.com/article/Review-Roundup-Cynthia-Erivo-Stars-in-DRACULA-in-London-20260217"
       ],
       "aggregatorListedUrls": [
@@ -160087,6 +160168,11 @@
         "https://www.timeout.com/london/news/review-dracula-starring-cynthia-erivo-at-the-noel-coward-theatre-021726",
         "https://www.thetimes.com/culture/theatre-dance/article/dracula-review-cynthia-erivo-sinks-her-teeth-into-23-characters-h7pl9cmk6",
         "https://www.whatsonstage.com/news/dracula-in-the-west-end-review-cynthia-erivo-gives-the-show-some-much-needed-bite_1712503/",
+        "https://www.thedailybeast.com/dracula-and-frankenstein-team-up-in-nycwith-mixed-results-and-happy-birthday-doug-tells-gay-truths",
+        "https://www.nytimes.com/2020/02/17/theater/dracula-frankenstein-review.html",
+        "https://www.newyorktheatreguide.com/reviews/review-of-dracula-at-classic-stage-company",
+        "https://www.timeout.com/newyork/theater/dracula-and-frankenstein",
+        "https://www.thewrap.com/dracula-frankenstein-theater-review-kate-hamill-tristan-bernays/",
         "https://www.londontheatre.co.uk/reviews/dracula-review-cynthia-erivo-kip-williams-bram-stoker",
         "https://www.hollywoodreporter.com/lifestyle/arts/dracula-theater-review-cynthia-erivo-london-1236508632/",
         "https://www.allthatdazzles.co.uk/post/review-dracula-noel-coward-theatre",
@@ -160094,9 +160180,62 @@
         "https://theartsdesk.com/theatre/dracula-noel-coward-theatre-review-virtuoso-performance-confirms-cynthia-erivos-star-power"
       ],
       "dirFiles": 54,
-      "dirClean": 20,
-      "inReviewsJson": 22,
-      "missing": [],
+      "dirClean": 22,
+      "inReviewsJson": 23,
+      "missing": [
+        {
+          "url": "https://www.nytimes.com/2020/02/17/theater/dracula-frankenstein-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-dracula-and-frankenstein-at-classic-stage-company"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/review-of-dracula-at-classic-stage-company",
+          "host": "newyorktheatreguide.com",
+          "knownOutletId": "nytg",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-dracula-and-frankenstein-at-classic-stage-company"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.timeout.com/newyork/theater/dracula-and-frankenstein",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-dracula-and-frankenstein-at-classic-stage-company"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thewrap.com/dracula-frankenstein-theater-review-kate-hamill-tristan-bernays/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-dracula-and-frankenstein-at-classic-stage-company"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        }
+      ],
       "dirOnly": [
         {
           "host": "broadwayworld.com",
@@ -160125,9 +160264,9 @@
       ],
       "flaggedMisses": [
         {
-          "url": "https://www.nytimes.com/2026/02/18/theater/dracula-cynthia-erivo.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
+          "url": "https://www.thedailybeast.com/dracula-and-frankenstein-team-up-in-nycwith-mixed-results-and-happy-birthday-doug-tells-gay-truths",
+          "host": "thedailybeast.com",
+          "knownOutletId": "dailybeast",
           "recoverable": false,
           "recoverableFile": null,
           "recoverableOutletId": null,
@@ -160135,64 +160274,24 @@
           "recoverableCount": 0,
           "dirFlags": [
             {
-              "file": "nytimes--elisabeth-vincentelli.json",
+              "file": "dailybeast--tim-teeman.json",
               "flag": "wrongProduction",
-              "urlInDir": "https://www.nytimes.com/2026/02/18/theater/dracula-cynthia-erivo.html"
-            },
-            {
-              "file": "nytimes--houman-barekat.json",
-              "flag": "clean",
-              "urlInDir": "https://www.nytimes.com/2026/02/18/theater/dracula-cynthia-erivo.html"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction",
-            "wrongAttribution"
-          ],
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-think-of-cynthia-erivo-led-dracula-in-london"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "reverify": true
-        },
-        {
-          "url": "https://www.hollywoodreporter.com/lifestyle/arts/dracula-theater-review-cynthia-erivo-london-1236508632/",
-          "host": "hollywoodreporter.com",
-          "knownOutletId": "hollywood-reporter",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "hollywood-reporter--demetrios-matheou.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.hollywoodreporter.com/lifestyle/arts/dracula-theater-review-cynthia-erivo-london-1236508632/"
+              "urlInDir": "https://www.thedailybeast.com/dracula-and-frankenstein-team-up-in-nycwith-mixed-results-and-happy-birthday-doug-tells-gay-truths"
             }
           ],
           "exclusion": "automatedExcluded",
           "basis": [
             "wrongProduction"
           ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Cynthia-Erivo-Stars-in-DRACULA-in-London-20260217"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-dracula-and-frankenstein-at-classic-stage-company"
             }
           ],
-          "reverify": true
+          "reverify": false
         }
       ],
       "citedNoUrl": [],
@@ -160202,16 +160301,16 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 385,
+        "count": 482,
         "byReason": {
-          "not-http-url": 75,
-          "non-review-host": 47,
-          "aggregator-internal-nav": 240,
-          "aggregator-section-root": 9,
-          "production-database-listing": 9,
-          "non-stage-review": 1,
+          "aggregator-internal-nav": 295,
+          "not-http-url": 80,
+          "production-database-listing": 19,
+          "aggregator-section-root": 13,
+          "non-review-host": 67,
+          "non-stage-review": 2,
           "census-junk-host": 1,
-          "roundup-page": 2,
+          "roundup-page": 4,
           "podcast-episode": 1
         }
       },
@@ -160224,26 +160323,49 @@
           "reason": "same outlet \"independent\" already held at the-independent.com; independent.co.uk is a registered alias of it"
         }
       ],
-      "automatedExcludedListed": 2,
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/read-reviews-for-dracula-and-frankenstein-at-classic-stage-company",
+          "publishDate": "2020-02-18"
+        }
+      ],
+      "automatedExcludedListed": 0,
       "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://www.nytimes.com/2020/02/17/theater/dracula-frankenstein-review.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/review-of-dracula-at-classic-stage-company",
+          "host": "newyorktheatreguide.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.timeout.com/newyork/theater/dracula-and-frankenstein",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thewrap.com/dracula-frankenstein-theater-review-kate-hamill-tristan-bernays/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "nytimes",
-            "outlet": "nytimes",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.nytimes.com/2026/02/18/theater/dracula-cynthia-erivo.html"
-          },
-          {
-            "outletId": "hollywood-reporter",
-            "outlet": "hollywood-reporter",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.hollywoodreporter.com/lifestyle/arts/dracula-theater-review-cynthia-erivo-london-1236508632/"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
           {
@@ -160261,6 +160383,12 @@
           {
             "url": "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/dracula-cynthia-erivo-kip-williams-london-b2922095.html",
             "outletId": "the-independent.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-07T23:26:20.886Z"
+          },
+          {
+            "url": "https://www.nytimes.com/2026/02/18/theater/dracula-cynthia-erivo.html",
+            "outletId": "nytimes.com",
             "state": "live",
             "firstSeenAt": "2026-08-07T23:26:20.886Z"
           },
@@ -160307,6 +160435,12 @@
             "firstSeenAt": "2026-08-07T23:26:20.886Z"
           },
           {
+            "url": "https://www.hollywoodreporter.com/lifestyle/arts/dracula-theater-review-cynthia-erivo-london-1236508632/",
+            "outletId": "hollywoodreporter.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-07T23:26:20.886Z"
+          },
+          {
             "url": "https://www.allthatdazzles.co.uk/post/review-dracula-noel-coward-theatre",
             "outletId": "allthatdazzles.co.uk",
             "state": "live",
@@ -160323,28 +160457,14 @@
             "outletId": "theartsdesk.com",
             "state": "live",
             "firstSeenAt": "2026-10-27T07:10:24.330Z"
-          },
-          {
-            "url": "https://www.nytimes.com/2026/02/18/theater/dracula-cynthia-erivo.html",
-            "outletId": "nytimes",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-08-07T23:26:20.886Z"
-          },
-          {
-            "url": "https://www.hollywoodreporter.com/lifestyle/arts/dracula-theater-review-cynthia-erivo-london-1236508632/",
-            "outletId": "hollywood-reporter",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-08-07T23:26:20.886Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 13,
+        "liveCount": 15,
         "candidateCount": 15
       },
-      "computedAt": "2026-11-30T00:52:35.844Z"
+      "computedAt": "2026-11-30T04:46:15.675Z"
     },
     {
       "showId": "drag-the-musical-off-broadway-2024",
@@ -205063,6 +205183,7 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://everything-theatre.co.uk/2026/11/review-deptford-scratch-global-majority-spotlight-greenwich-theatre/",
+        "https://everything-theatre.co.uk/2026/11/interview-global-majority-bush-theatre/",
         "https://hitthetheatre.co.uk/london/shows/global-majority"
       ],
       "dirFiles": 2,
@@ -205107,6 +205228,39 @@
           "confirmedNonReview": true,
           "confirmedBasis": [
             "ensemble-3-agree"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        },
+        {
+          "url": "https://everything-theatre.co.uk/2026/11/interview-global-majority-bush-theatre/",
+          "host": "everything-theatre.co.uk",
+          "knownOutletId": "everything-theatre",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "everything-theatre--mary-pollard.json",
+              "flag": "clean",
+              "urlInDir": "https://everything-theatre.co.uk/2026/11/interview-global-majority-bush-theatre/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "rejectionReason"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
           ],
           "sources": [
             {
@@ -205175,7 +205329,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 3,
+            "results": 2,
             "accepted": 1,
             "error": null
           },
@@ -205185,8 +205339,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 2,
-            "accepted": 0,
+            "results": 4,
+            "accepted": 1,
             "error": null
           },
           {
@@ -205205,7 +205359,7 @@
             "page": 1,
             "geo": "gb",
             "ok": true,
-            "results": 5,
+            "results": 6,
             "accepted": 0,
             "error": null
           },
@@ -205215,26 +205369,25 @@
             "page": 2,
             "geo": "gb",
             "ok": true,
-            "results": 3,
+            "results": 6,
             "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 1,
+        "resultCount": 2,
         "error": null
       },
       "candidatesRejected": {
-        "count": 12,
+        "count": 13,
         "byReason": {
           "aggregator-internal-nav": 1,
-          "non-review-host": 4,
-          "ticketing-reseller": 1,
-          "event-listing": 1,
-          "no-review-evidence": 3,
+          "non-review-host": 5,
           "census-junk-host": 1,
-          "write-path-blocked": 1
+          "ticketing-reseller": 3,
+          "event-listing": 1,
+          "no-review-evidence": 2
         }
       },
       "dedupedVariants": [],
@@ -205278,12 +205431,17 @@
             "url": "https://everything-theatre.co.uk/2026/11/review-deptford-scratch-global-majority-spotlight-greenwich-theatre/",
             "host": "everything-theatre.co.uk",
             "reason": "confirmed-non-review"
+          },
+          {
+            "url": "https://everything-theatre.co.uk/2026/11/interview-global-majority-bush-theatre/",
+            "host": "everything-theatre.co.uk",
+            "reason": "confirmed-non-review"
           }
         ],
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-11-30T04:37:20.858Z"
+      "computedAt": "2026-11-30T04:46:15.675Z"
     },
     {
       "showId": "glorious-hope-mill-regional-2025",
@@ -209712,8 +209870,8 @@
         "https://www.thestage.co.uk/reviews/grace-pervades-review-haymarket-theatre-london"
       ],
       "dirFiles": 32,
-      "dirClean": 15,
-      "inReviewsJson": 18,
+      "dirClean": 16,
+      "inReviewsJson": 19,
       "missing": [],
       "dirOnly": [
         {
@@ -209753,42 +209911,7 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [
-        {
-          "url": "https://www.standard.co.uk/culture/theatre/grace-pervades-at-theatre-royal-haymarket-b1280689.html",
-          "host": "standard.co.uk",
-          "knownOutletId": "standard",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "standard--nick-curtis.json",
-              "flag": "nonReview",
-              "urlInDir": "https://standard.co.uk/culture/theatre/grace-pervades-at-theatre-royal-haymarket-b1280689.html"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "isRoundupArticle"
-          ],
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/uk/london/west-end-shows/grace-pervades-west-end"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "listingDate": "2026-05-01",
-          "listingSource": "show-score",
-          "reverify": true
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
@@ -209800,19 +209923,11 @@
         "byReason": {}
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 1,
+      "automatedExcludedListed": 0,
       "unextractable": [],
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "standard",
-            "outlet": "standard",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.standard.co.uk/culture/theatre/grace-pervades-at-theatre-royal-haymarket-b1280689.html"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
           {
@@ -209820,6 +209935,12 @@
             "outletId": "londontheatre.co.uk",
             "state": "live",
             "firstSeenAt": "2026-08-08T11:19:34.086Z"
+          },
+          {
+            "url": "https://www.standard.co.uk/culture/theatre/grace-pervades-at-theatre-royal-haymarket-b1280689.html",
+            "outletId": "standard.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-11-28T04:39:11.266Z"
           },
           {
             "url": "https://www.telegraph.co.uk/theatre/what-to-see/grace-pervades-ralph-fiennes-miranda-raison/",
@@ -209850,21 +209971,14 @@
             "outletId": "thestage.co.uk",
             "state": "live",
             "firstSeenAt": "2026-10-31T17:07:08.919Z"
-          },
-          {
-            "url": "https://www.standard.co.uk/culture/theatre/grace-pervades-at-theatre-royal-haymarket-b1280689.html",
-            "outletId": "standard",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-28T04:39:11.266Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 6,
+        "liveCount": 7,
         "candidateCount": 7
       },
-      "computedAt": "2026-11-30T00:52:35.844Z"
+      "computedAt": "2026-11-30T04:46:15.675Z"
     },
     {
       "showId": "graham100-the-centennial-celebration-off-broadway-2026",
@@ -262803,8 +262917,14 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 282,
+        "byReason": {
+          "aggregator-internal-nav": 200,
+          "not-http-url": 49,
+          "aggregator-section-root": 4,
+          "non-review-host": 28,
+          "podcast-episode": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -262818,7 +262938,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-11-30T04:37:20.858Z"
+      "computedAt": "2026-11-30T04:46:15.675Z"
     },
     {
       "showId": "inter-alia-west-end-2025",
@@ -336351,7 +336471,9 @@
             }
           ],
           "listingDate": "2026-11-03",
-          "listingSource": "show-score"
+          "listingSource": "show-score",
+          "priorRun": true,
+          "priorRunSource": "show-score-cited-for-other-show:copperfield-the-new-musical-off-broadway-2026"
         }
       ],
       "dirOnly": [
@@ -336453,11 +336575,11 @@
       "candidatesRejected": {
         "count": 391,
         "byReason": {
-          "not-http-url": 88,
-          "non-review-host": 45,
           "aggregator-internal-nav": 241,
-          "aggregator-section-root": 9,
+          "not-http-url": 88,
           "production-database-listing": 6,
+          "aggregator-section-root": 9,
+          "non-review-host": 45,
           "non-stage-review": 1,
           "bare-host": 1
         }
@@ -336465,34 +336587,20 @@
       "dedupedVariants": [],
       "automatedExcludedListed": 2,
       "unextractable": [],
-      "ingestResults": [
+      "weIngestBlocked": [
         {
           "url": "https://lavocedinewyork.com/en/new-york/2026/11/03/literary-scribblers-sing-for-their-lives-in-two-new-off-broadway-musicals/",
           "host": "lavocedinewyork.com",
-          "outletId": "la-voce-di-new-york",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "memoirs-of-amorous-gentlemen-off-broadway-2026: https://lavocedinewyork.com/en/new-york/2026/11/03/literary-scribblers-sing-for-their-lives-in-two-new-off-broadway-musicals/ is already owned by copperfield-the-new-musical-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/copperfield-the-new-musical-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
         }
       ],
+      "ingestResults": [],
       "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "la-voce-di-new-york",
-            "outlet": "la-voce-di-new-york",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://lavocedinewyork.com/en/new-york/2026/11/03/literary-scribblers-sing-for-their-lives-in-two-new-off-broadway-musicals/"
-          },
           {
             "outletId": "theatermania",
             "outlet": "theatermania",
@@ -336619,13 +336727,6 @@
             "firstSeenAt": "2026-10-18T08:32:02.058Z"
           },
           {
-            "url": "https://lavocedinewyork.com/en/new-york/2026/11/03/literary-scribblers-sing-for-their-lives-in-two-new-off-broadway-musicals/",
-            "outletId": "la-voce-di-new-york",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-21T08:06:13.782Z"
-          },
-          {
             "url": "https://www.theatermania.com/news/sophia-anne-caruso-to-star-in-duncan-sheik-musical-memoirs-of-amorous-gentlemen_1848982/",
             "outletId": "theatermania",
             "state": "GAP",
@@ -336643,9 +336744,9 @@
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 18,
-        "candidateCount": 20
+        "candidateCount": 19
       },
-      "computedAt": "2026-11-30T00:52:35.844Z"
+      "computedAt": "2026-11-30T04:46:15.675Z"
     },
     {
       "showId": "memorabilia-regional-2025",
@@ -505620,28 +505721,30 @@
       "category": "broadway",
       "previewsStartDate": "2026-03-19",
       "aggregatorArticles": [
-        "https://www.broadwayworld.com/article/Review-Roundup-THE-FEAR-OF-13-Starring-Adrien-Brody-and-Tessa-Thompson-Opens-On-Broadway-20260415"
+        "https://playbill.com/article/reviews-what-do-critics-think-of-the-fear-of-13-on-broadway"
       ],
       "aggregatorListedUrls": [
-        "https://www.nytimes.com/2026/04/15/theater/fear-of-13-review-brody-thompson-broadway.html",
-        "https://www.vulture.com/article/theater-review-adrien-brody-on-broadway-in-the-fear-of-13.html",
-        "https://www.timeout.com/newyork/news/broadway-review-the-fear-of-13-is-just-fine-041626",
-        "https://variety.com/2026/legit/reviews/the-fear-of-13-broadway-review-adrien-brody-1236722494/",
-        "https://www.theatrely.com/post/the-fear-of-13-whose-life-is-it-anyway-review",
+        "https://1minutecritic.com/fear-of-13-adrien-brody-broadway-review/",
+        "https://cititour.com/NYC_Broadway/The-Fear-of-13/1370",
         "https://culturesauce.com/2026/04/15/fear-of-13-adrien-brody-tessa-thompson-broadway-review/",
-        "https://www.thewrap.com/creative-content/theater/the-fear-of-13-broadway-review-adrien-brody-tessa-thompson/",
-        "https://deadline.com/2026/04/the-fear-of-13-broadway-review-adrien-brody-1236859531/",
         "https://www.chicagotribune.com/2026/04/15/review-fear-13-broadway/",
+        "https://deadline.com/2026/04/the-fear-of-13-broadway-review-adrien-brody-1236859531/",
+        "https://www.digitaljournal.com/entertainment/review-adrien-brody-pleads-his-case-in-the-broadway-play-the-fear-of-13/article",
+        "https://www.theguardian.com/stage/2026/apr/15/the-fear-of-13-review-adrien-brody-tessa-thompson",
+        "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/the-fear-of-13-theater-review-adrien-brody-tessa-thompson-1236566080/",
+        "https://www.vulture.com/article/theater-review-adrien-brody-on-broadway-in-the-fear-of-13.html",
+        "https://nypost.com/2026/04/15/entertainment/the-fear-of-13-review-adrien-brody-goes-to-prison-in-a-predictable-criminal-justice-schlep-on-broadway/",
         "https://nystagereview.com/2026/04/15/the-fear-of-13-prison-drama-feels-like-a-long-stretch/",
         "https://nystagereview.com/2026/04/15/the-fear-of-13-adrien-brody-acquits-himself-as-death-row-convict/",
-        "https://1minutecritic.com/fear-of-13-adrien-brody-broadway-review/",
-        "https://www.wsj.com/articles/the-fear-of-13-review-adrien-brodys-wronged-man-on-broadway-cb3f066e",
-        "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/the-fear-of-13-theater-review-adrien-brody-tessa-thompson-1236566080/",
-        "https://www.theguardian.com/stage/2026/apr/15/the-fear-of-13-review-adrien-brody-tessa-thompson",
-        "https://www.newyorktheatreguide.com/reviews/the-fear-of-13-broadway-review-adrien-brody-tessa-thompson",
         "https://newyorktheater.me/2026/04/15/the-fear-of-13-broadway-review/",
-        "https://nypost.com/2026/04/15/entertainment/the-fear-of-13-review-adrien-brody-goes-to-prison-in-a-predictable-criminal-justice-schlep-on-broadway/",
+        "https://www.newyorktheatreguide.com/reviews/the-fear-of-13-broadway-review-adrien-brody-tessa-thompson",
+        "https://www.nytimes.com/2026/04/15/theater/fear-of-13-review-brody-thompson-broadway.html",
         "https://www.theatermania.com/news/review-the-fear-of-13-adrien-brodys-criminal-broadway-debut_1832938/",
+        "https://www.theatrely.com/post/the-fear-of-13-whose-life-is-it-anyway-review",
+        "https://www.timeout.com/newyork/news/broadway-review-the-fear-of-13-is-just-fine-041626",
+        "https://variety.com/2026/legit/reviews/the-fear-of-13-broadway-review-adrien-brody-1236722494/",
+        "https://www.thewrap.com/creative-content/theater/the-fear-of-13-broadway-review-adrien-brody-tessa-thompson/",
+        "https://www.wsj.com/articles/the-fear-of-13-review-adrien-brodys-wronged-man-on-broadway-cb3f066e",
         "http://www.lightingandsoundamerica.com/news/story.asp?ID=KKEMOF",
         "https://www.talkinbroadway.com/page/world/TheFearof13.html",
         "https://www.theaterscene.net/plays/broadway-plays/the-fear-of-13/joseph-pisano/",
@@ -505649,9 +505752,7 @@
         "https://newyorktheater.me/2026/04/22/beaches-broadway-review/",
         "https://theaterlife.com/the-fear-of-13-schmigadoon/",
         "https://theaterscene.com/reviews/the-fear-of-13/",
-        "https://www.interestedbystander.com/2026/04/broadway-review-beaches-outlook-is.html",
-        "https://cititour.com/NYC_Broadway/The-Fear-of-13/1370",
-        "https://www.digitaljournal.com/entertainment/review-adrien-brody-pleads-his-case-in-the-broadway-play-the-fear-of-13/article"
+        "https://www.interestedbystander.com/2026/04/broadway-review-beaches-outlook-is.html"
       ],
       "dirFiles": 55,
       "dirClean": 34,
@@ -505668,7 +505769,9 @@
             }
           ],
           "listingDate": "2026-04-22",
-          "listingSource": "show-score"
+          "listingSource": "show-score",
+          "priorRun": true,
+          "priorRunSource": "show-score-cited-for-other-show:beaches-2026"
         }
       ],
       "dirOnly": [
@@ -505722,7 +505825,7 @@
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-FEAR-OF-13-Starring-Adrien-Brody-and-Tessa-Thompson-Opens-On-Broadway-20260415"
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-the-fear-of-13-on-broadway"
             }
           ],
           "reverify": false
@@ -505735,75 +505838,45 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 301,
+        "count": 92,
         "byReason": {
-          "not-http-url": 71,
-          "non-review-host": 26,
-          "aggregator-internal-nav": 200,
-          "aggregator-section-root": 4
+          "aggregator-internal-nav": 40,
+          "not-http-url": 20,
+          "production-database-listing": 6,
+          "aggregator-section-root": 5,
+          "non-review-host": 19,
+          "non-stage-review": 1,
+          "bare-host": 1
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
-      "ingestResults": [
+      "weIngestBlocked": [
         {
           "url": "https://newyorktheater.me/2026/04/22/beaches-broadway-review/",
           "host": "newyorktheater.me",
-          "outletId": "nyt-theater",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/the-fear-of-13-2026/nyt-theater--jonathan-mandell.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
         }
       ],
+      "ingestResults": [],
       "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "nyt-theater",
-            "outlet": "nyt-theater",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://newyorktheater.me/2026/04/22/beaches-broadway-review/"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.nytimes.com/2026/04/15/theater/fear-of-13-review-brody-thompson-broadway.html",
-            "outletId": "nytimes.com",
+            "url": "https://1minutecritic.com/fear-of-13-adrien-brody-broadway-review/",
+            "outletId": "1minutecritic.com",
             "state": "live",
             "firstSeenAt": "2026-08-08T10:21:02.207Z"
           },
           {
-            "url": "https://www.vulture.com/article/theater-review-adrien-brody-on-broadway-in-the-fear-of-13.html",
-            "outletId": "vulture.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-08T10:21:02.207Z"
-          },
-          {
-            "url": "https://www.timeout.com/newyork/news/broadway-review-the-fear-of-13-is-just-fine-041626",
-            "outletId": "timeout.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-08T10:21:02.207Z"
-          },
-          {
-            "url": "https://variety.com/2026/legit/reviews/the-fear-of-13-broadway-review-adrien-brody-1236722494/",
-            "outletId": "variety.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-08T10:21:02.207Z"
-          },
-          {
-            "url": "https://www.theatrely.com/post/the-fear-of-13-whose-life-is-it-anyway-review",
-            "outletId": "theatrely.com",
+            "url": "https://cititour.com/NYC_Broadway/The-Fear-of-13/1370",
+            "outletId": "cititour.com",
             "state": "live",
             "firstSeenAt": "2026-08-08T10:21:02.207Z"
           },
@@ -505814,14 +505887,38 @@
             "firstSeenAt": "2026-08-08T10:21:02.207Z"
           },
           {
-            "url": "https://www.thewrap.com/creative-content/theater/the-fear-of-13-broadway-review-adrien-brody-tessa-thompson/",
-            "outletId": "thewrap.com",
+            "url": "https://deadline.com/2026/04/the-fear-of-13-broadway-review-adrien-brody-1236859531/",
+            "outletId": "deadline.com",
             "state": "live",
             "firstSeenAt": "2026-08-08T10:21:02.207Z"
           },
           {
-            "url": "https://deadline.com/2026/04/the-fear-of-13-broadway-review-adrien-brody-1236859531/",
-            "outletId": "deadline.com",
+            "url": "https://www.digitaljournal.com/entertainment/review-adrien-brody-pleads-his-case-in-the-broadway-play-the-fear-of-13/article",
+            "outletId": "digitaljournal.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-08T10:21:02.207Z"
+          },
+          {
+            "url": "https://www.theguardian.com/stage/2026/apr/15/the-fear-of-13-review-adrien-brody-tessa-thompson",
+            "outletId": "theguardian.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-08T10:21:02.207Z"
+          },
+          {
+            "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/the-fear-of-13-theater-review-adrien-brody-tessa-thompson-1236566080/",
+            "outletId": "hollywoodreporter.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-08T10:21:02.207Z"
+          },
+          {
+            "url": "https://www.vulture.com/article/theater-review-adrien-brody-on-broadway-in-the-fear-of-13.html",
+            "outletId": "vulture.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-08T10:21:02.207Z"
+          },
+          {
+            "url": "https://nypost.com/2026/04/15/entertainment/the-fear-of-13-review-adrien-brody-goes-to-prison-in-a-predictable-criminal-justice-schlep-on-broadway/",
+            "outletId": "nypost.com",
             "state": "live",
             "firstSeenAt": "2026-08-08T10:21:02.207Z"
           },
@@ -505838,26 +505935,8 @@
             "firstSeenAt": "2026-08-08T10:21:02.207Z"
           },
           {
-            "url": "https://1minutecritic.com/fear-of-13-adrien-brody-broadway-review/",
-            "outletId": "1minutecritic.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-08T10:21:02.207Z"
-          },
-          {
-            "url": "https://www.wsj.com/articles/the-fear-of-13-review-adrien-brodys-wronged-man-on-broadway-cb3f066e",
-            "outletId": "wsj.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-08T10:21:02.207Z"
-          },
-          {
-            "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/the-fear-of-13-theater-review-adrien-brody-tessa-thompson-1236566080/",
-            "outletId": "hollywoodreporter.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-08T10:21:02.207Z"
-          },
-          {
-            "url": "https://www.theguardian.com/stage/2026/apr/15/the-fear-of-13-review-adrien-brody-tessa-thompson",
-            "outletId": "theguardian.com",
+            "url": "https://newyorktheater.me/2026/04/15/the-fear-of-13-broadway-review/",
+            "outletId": "newyorktheater.me",
             "state": "live",
             "firstSeenAt": "2026-08-08T10:21:02.207Z"
           },
@@ -505868,20 +505947,44 @@
             "firstSeenAt": "2026-08-08T10:21:02.207Z"
           },
           {
-            "url": "https://newyorktheater.me/2026/04/15/the-fear-of-13-broadway-review/",
-            "outletId": "newyorktheater.me",
-            "state": "live",
-            "firstSeenAt": "2026-08-08T10:21:02.207Z"
-          },
-          {
-            "url": "https://nypost.com/2026/04/15/entertainment/the-fear-of-13-review-adrien-brody-goes-to-prison-in-a-predictable-criminal-justice-schlep-on-broadway/",
-            "outletId": "nypost.com",
+            "url": "https://www.nytimes.com/2026/04/15/theater/fear-of-13-review-brody-thompson-broadway.html",
+            "outletId": "nytimes.com",
             "state": "live",
             "firstSeenAt": "2026-08-08T10:21:02.207Z"
           },
           {
             "url": "https://www.theatermania.com/news/review-the-fear-of-13-adrien-brodys-criminal-broadway-debut_1832938/",
             "outletId": "theatermania.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-08T10:21:02.207Z"
+          },
+          {
+            "url": "https://www.theatrely.com/post/the-fear-of-13-whose-life-is-it-anyway-review",
+            "outletId": "theatrely.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-08T10:21:02.207Z"
+          },
+          {
+            "url": "https://www.timeout.com/newyork/news/broadway-review-the-fear-of-13-is-just-fine-041626",
+            "outletId": "timeout.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-08T10:21:02.207Z"
+          },
+          {
+            "url": "https://variety.com/2026/legit/reviews/the-fear-of-13-broadway-review-adrien-brody-1236722494/",
+            "outletId": "variety.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-08T10:21:02.207Z"
+          },
+          {
+            "url": "https://www.thewrap.com/creative-content/theater/the-fear-of-13-broadway-review-adrien-brody-tessa-thompson/",
+            "outletId": "thewrap.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-08T10:21:02.207Z"
+          },
+          {
+            "url": "https://www.wsj.com/articles/the-fear-of-13-review-adrien-brodys-wronged-man-on-broadway-cb3f066e",
+            "outletId": "wsj.com",
             "state": "live",
             "firstSeenAt": "2026-08-08T10:21:02.207Z"
           },
@@ -505926,25 +506029,6 @@
             "outletId": "interestedbystander.com",
             "state": "live",
             "firstSeenAt": "2026-10-27T17:27:09.401Z"
-          },
-          {
-            "url": "https://cititour.com/NYC_Broadway/The-Fear-of-13/1370",
-            "outletId": "cititour.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-08T10:21:02.207Z"
-          },
-          {
-            "url": "https://www.digitaljournal.com/entertainment/review-adrien-brody-pleads-his-case-in-the-broadway-play-the-fear-of-13/article",
-            "outletId": "digitaljournal.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-08T10:21:02.207Z"
-          },
-          {
-            "url": "https://newyorktheater.me/2026/04/22/beaches-broadway-review/",
-            "outletId": "nyt-theater",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-10-27T17:27:09.401Z"
           }
         ],
         "censusSchema": 4,
@@ -505956,9 +506040,9 @@
           }
         ],
         "liveCount": 26,
-        "candidateCount": 27
+        "candidateCount": 26
       },
-      "computedAt": "2026-11-30T00:52:35.844Z"
+      "computedAt": "2026-11-30T04:46:15.675Z"
     },
     {
       "showId": "the-fears-off-broadway-2023",
