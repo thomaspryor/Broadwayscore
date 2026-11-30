@@ -271,7 +271,7 @@ function findExisting(row, shows) {
   const yr = (d) => String(d || '').slice(0, 4);
   const same = shows.filter((s) => norm(s.title) === norm(row.title) && [yr(s.openingDate), yr(s.closingDate)].some((y) => y && (y === yr(row.start) || y === yr(row.end))));
   if (!same.length) return null;
-  const names = [...companyVenueNames(row.theatre), MULTI_HOUSE_COMPANIES[row.theatre] ? row.venue : null].filter(Boolean).map((n) => norm(n).replace(/^the /, '')).filter(Boolean);
+  const names = companyVenueNames(row.theatre).filter(Boolean).map((n) => norm(n).replace(/^the /, '')).filter(Boolean);
   return same.find((s) => names.some((th) => norm(s.venue || '').includes(th))) || null;
 }
 
@@ -280,8 +280,8 @@ function findExisting(row, shows) {
  * (season-page-reader pageToText), `html` its raw HTML (for JSON-LD), `houses` the company's canonical houses
  * (MULTI_HOUSE_COMPANIES). Order of trust:
  *   1. a visible "Venue <name> <street address>" line: the canonical house it names ("Jackie Liebergott Black Box
- *      Theatre, Emerson Paramount Center" -> "Emerson Paramount Center"), else the printed name itself (a guest venue);
- *   2. only when the page prints no Venue line: JSON-LD location.name, and only if it names a known house.
+ *      Theatre, Emerson Paramount Center" -> "Emerson Paramount Center"), else null (a guest venue keeps the company name);
+ *   2. only when the page prints no Venue label at all: JSON-LD location.name, and only if it names a known house.
  * The visible line wins because ArtsEmerson's JSON-LD is a site-wide default (Kunene and the King prints
  * "Emerson Cutler Majestic Theatre" while its JSON-LD says "Emerson Paramount Center").
  */
@@ -306,9 +306,11 @@ function venueFromShowPage({ text = '', html = '' } = {}, houses = []) {
     if (!/\p{L}/u.test(line)) continue;
     const house = houseNamed(line, houses);
     if (house) return house;
-    if (!printed) printed = line;
+    printed = true; // a Venue line naming no known house (a guest venue): keep the company name, never trust JSON-LD
   }
-  if (printed) return printed.length <= 80 ? printed : null;
+  // Reviewers (BRO-8402): a Venue label whose address the regex missed is not "no Venue line"; JSON-LD is a
+  // site-wide default, so it is trusted only when the page has no Venue label at all.
+  if (printed || /\bVenue\b/.test(t)) return null;
   const ld = /"location"\s*:\s*\{[^{}]*?"name"\s*:\s*"([^"]{2,120})"/.exec(String(html));
   return (ld && houseNamed(ld[1], houses)) || null;
 }

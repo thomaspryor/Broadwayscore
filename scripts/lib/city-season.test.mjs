@@ -138,8 +138,10 @@ test('venueFromShowPage: the house each real ArtsEmerson page prints', () => {
   assert.equal(venueOf(AE_PAGES.kunene), 'Emerson Cutler Majestic Theatre'); // visible line beats the site-wide JSON-LD default
 });
 
-test('venueFromShowPage: guest venue printed as is; JSON-LD only without a Venue line; nothing -> null', () => {
-  assert.equal(venueOf(aePage('Shubert Theatre<br />265 Tremont Street, Boston, MA', '')), 'Shubert Theatre');
+test('venueFromShowPage: guest venue and boilerplate keep the company name; JSON-LD only without any Venue label; nothing -> null', () => {
+  assert.equal(venueOf(aePage('Shubert Theatre<br />265 Tremont Street, Boston, MA', '')), null);
+  assert.equal(venueOf(`<html><head>${AE_LD}</head><body>Accessible Venue Details 559 Washington Street</body></html>`), null);
+  assert.equal(venueOf(`<html><head>${AE_LD}</head><body>Venue see map, Tremont Pkwy</body></html>`), null);
   assert.equal(venueOf(`<html><head>${AE_LD}</head><body>No venue block here.</body></html>`), 'Emerson Paramount Center');
   assert.equal(venueOf('<html><body>Page not found</body></html>'), null);
   assert.equal(venueOf('<html><body>Find a venue near you. Venues 12 Main St</body></html>'), null);
