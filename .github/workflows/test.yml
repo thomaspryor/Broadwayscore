@@ -675,6 +675,7 @@ on:
       - 'scripts/test-core-data-freshness.js' # BRO-8524
       - 'scripts/test-bww-roundup-owner-guard.js' # BRO-8524
       - 'scripts/test-orphaned-typo-attribution.js' # BRO-8524
+      - 'scripts/audit-orphaned-typo-attribution.js' # BRO-8524
       - 'scripts/test-gap-url-identity.js' # BRO-8524
       - 'scripts/test-url-hygiene-bro7304.js' # BRO-7304
       - 'scripts/test-ordinal-publishdate-guards.js'
