@@ -1,59 +1,101 @@
 {
-  "generatedAt": "2026-11-30T03:47:30.966Z",
+  "generatedAt": "2026-11-30T12:31:18.062Z",
   "shadow": true,
   "windowDays": 14,
   "truncated": false,
   "fetchError": null,
-  "checkoutSha": "e1dd77dab9bf54bdba922d0996cc4ac03a7a48d3",
+  "checkoutSha": "8f313866f3c8a9c127f05cfcc321e80217a4425e",
   "notReRun": 0,
   "unresolvedProbes": 0,
-  "sweepOffset": 50,
+  "sweepOffset": 53,
   "slowDemoted": [
     "BRO-8438"
   ],
   "slowDemotedSince": {
-    "BRO-8438": "2026-11-30T03:47:30.966Z"
+    "BRO-8438": "2026-11-30T12:31:18.062Z"
   },
-  "elapsedMs": 336769,
+  "elapsedMs": 486966,
   "timeBudgetMs": 600000,
   "slowestChecks": [
     {
       "id": "BRO-8438",
       "cmd": "node scripts/run-unit-tests.js",
-      "ms": 60015
+      "ms": 60032
     },
     {
       "id": "BRO-8024",
       "cmd": "node --test scripts/lib/land-train.test.mjs",
-      "ms": 52586
+      "ms": 52313
+    },
+    {
+      "id": "BRO-8477",
+      "cmd": "node scripts/validate-data.js",
+      "ms": 37631
     },
     {
       "id": "BRO-8476",
       "cmd": "node scripts/validate-data.js",
-      "ms": 35748
+      "ms": 37560
     },
     {
-      "id": "BRO-8456",
+      "id": "BRO-8475",
       "cmd": "node scripts/validate-data.js",
-      "ms": 33935
-    },
-    {
-      "id": "BRO-8467",
-      "cmd": "node scripts/validate-data.js",
-      "ms": 33700
+      "ms": 37472
     }
   ],
   "counts": {
-    "VERIFIED": 88,
+    "VERIFIED": 101,
     "FAILED": 1,
-    "STUCK": 7,
+    "STUCK": 8,
     "VACUOUS": 0,
-    "UNVERIFIABLE": 23,
-    "total": 119
+    "UNVERIFIABLE": 16,
+    "total": 126
   },
-  "doneVerified": 88,
-  "doneTotal": 93,
+  "doneVerified": 101,
+  "doneTotal": 106,
   "results": [
+    {
+      "id": "BRO-8420",
+      "name": "live-data-lane.js exits 0 after a crash or oversize changed-test set, so land preflight reads it as clean",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8420/live-data-lanejs-exits-0-after-a-crash-or-oversize-changed-test-set-so",
+      "state": "Done",
+      "cmd": "node --test scripts/lib/land-preflight-live-data-lane.test.mjs",
+      "verdict": "VERIFIED",
+      "evidence": "holds",
+      "detail": null,
+      "channels": [
+        "verify-command"
+      ],
+      "ms": 345
+    },
+    {
+      "id": "BRO-8419",
+      "name": "P1: Opening night miss: Jack and The Beanstalk (2026-11-27)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8419/p1-opening-night-miss-jack-and-the-beanstalk-2026-11-27",
+      "state": "Done",
+      "cmd": "node scripts/slow-market-grade.js --opened-from=2026-11-27 --opened-to=2026-11-27 --check-gaps",
+      "verdict": "VERIFIED",
+      "evidence": "holds",
+      "detail": null,
+      "channels": [
+        "verify-command"
+      ],
+      "ms": 1239
+    },
+    {
+      "id": "BRO-8418",
+      "name": "Backfill paywall stamp for existing Pages on Stages teasers (BRO-8264 follow-up)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8418/backfill-paywall-stamp-for-existing-pages-on-stages-teasers-bro-8264",
+      "state": "Done",
+      "cmd": "node --test tests/unit/paywall-detector.test.mjs",
+      "verdict": "VERIFIED",
+      "evidence": "holds",
+      "detail": null,
+      "channels": [
+        "verify-command"
+      ],
+      "ms": 370
+    },
     {
       "id": "BRO-8416",
       "name": "Bundle Size Check is red on main",
@@ -64,21 +106,7 @@
       "evidence": "unknown",
       "detail": "still open and its check does not pass yet — expected for unfinished work, not a defect",
       "channels": [],
-      "ms": 61
-    },
-    {
-      "id": "BRO-8411",
-      "name": "Add Australia to the market dropdown (link the Australian Theatre page)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8411/add-australia-to-the-market-dropdown-link-the-australian-theatre-page",
-      "state": "Done",
-      "cmd": null,
-      "verdict": "VERIFIED",
-      "evidence": "holds",
-      "detail": null,
-      "channels": [
-        "pr-evidence"
-      ],
-      "ms": 435
+      "ms": 73
     },
     {
       "id": "BRO-8409",
@@ -93,7 +121,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 1210
+      "ms": 1469
     },
     {
       "id": "BRO-8403",
@@ -107,7 +135,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 978
+      "ms": 1216
     },
     {
       "id": "BRO-8397",
@@ -121,7 +149,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 512
+      "ms": 548
     },
     {
       "id": "BRO-8395",
@@ -135,7 +163,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 163
+      "ms": 191
     },
     {
       "id": "BRO-8387",
@@ -147,7 +175,7 @@
       "evidence": "unknown",
       "detail": "could not run here (credential-withheld): FAIL UX resolution: LINEAR_API_KEY not set in .env or environment",
       "channels": [],
-      "ms": 98
+      "ms": 197
     },
     {
       "id": "BRO-8343",
@@ -161,7 +189,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 197
+      "ms": 209
     },
     {
       "id": "BRO-8339",
@@ -176,7 +204,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 1007
+      "ms": 777
     },
     {
       "id": "BRO-8335",
@@ -203,7 +231,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 1214
+      "ms": 1285
     },
     {
       "id": "BRO-8328",
@@ -218,7 +246,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 1736
+      "ms": 2129
     },
     {
       "id": "BRO-8325",
@@ -233,7 +261,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 746
+      "ms": 966
     },
     {
       "id": "BRO-8323",
@@ -247,7 +275,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 178
+      "ms": 202
     },
     {
       "id": "BRO-8322",
@@ -259,7 +287,7 @@
       "evidence": "unknown",
       "detail": "still open and its check does not pass yet — expected for unfinished work, not a defect",
       "channels": [],
-      "ms": 60
+      "ms": 61
     },
     {
       "id": "BRO-8305",
@@ -273,7 +301,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 60
+      "ms": 65
     },
     {
       "id": "BRO-8297",
@@ -287,7 +315,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 642
+      "ms": 707
     },
     {
       "id": "BRO-8293",
@@ -302,7 +330,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 738
+      "ms": 958
     },
     {
       "id": "BRO-8277",
@@ -316,7 +344,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 164
+      "ms": 191
     },
     {
       "id": "BRO-8274",
@@ -330,7 +358,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 219
+      "ms": 273
     },
     {
       "id": "BRO-8264",
@@ -345,7 +373,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 725
+      "ms": 968
     },
     {
       "id": "BRO-8260",
@@ -359,34 +387,21 @@
       "channels": [
         "pr-evidence"
       ],
-      "ms": 353
-    },
-    {
-      "id": "BRO-8255",
-      "name": "Critic backfill stores trailing dot in name (artsfuse 'Michela Smith.')",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8255/critic-backfill-stores-trailing-dot-in-name-artsfuse-michela-smith",
-      "state": "Done",
-      "cmd": "node --test tests/unit/byline-meta-fallback.test.mjs",
-      "verdict": "VERIFIED",
-      "evidence": "holds",
-      "detail": null,
-      "channels": [
-        "pr-evidence",
-        "verify-command"
-      ],
-      "ms": 539
+      "ms": 581
     },
     {
       "id": "BRO-8240",
       "name": "P1: Opening night miss: It’s A Wonderful Life: A Live Radio Play (2026-11-23)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8240/p1-opening-night-miss-its-a-wonderful-life-a-live-radio-play-2026-11",
-      "state": "In Progress",
-      "cmd": "node scripts/slow-market-grade.js --opened-from=2026-11-23 --opened-to=2026-11-23 --check-gaps",
-      "verdict": "UNVERIFIABLE",
-      "evidence": "unknown",
-      "detail": "still open and its check does not pass yet — expected for unfinished work, not a defect",
-      "channels": [],
-      "ms": 1053
+      "state": "Done",
+      "cmd": "node scripts/slow-market-grade.js --show=its-a-wonderful-life-a-live-radio-play-2026 --check-gaps",
+      "verdict": "VERIFIED",
+      "evidence": "holds",
+      "detail": null,
+      "channels": [
+        "verify-command"
+      ],
+      "ms": 1178
     },
     {
       "id": "BRO-8237",
@@ -400,7 +415,21 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 1326
+      "ms": 1612
+    },
+    {
+      "id": "BRO-8208",
+      "name": "Red-first dispatch skipped BRO-6867 — no job spawned (human-gated:[object Object])",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8208/red-first-dispatch-skipped-bro-6867-no-job-spawned-human-gatedobject",
+      "state": "Done",
+      "cmd": "node --test scripts/lib/red-first-dispatch.test.mjs",
+      "verdict": "VERIFIED",
+      "evidence": "holds",
+      "detail": null,
+      "channels": [
+        "verify-command"
+      ],
+      "ms": 211
     },
     {
       "id": "BRO-8197",
@@ -412,7 +441,21 @@
       "evidence": "unknown",
       "detail": "still open and its check does not pass yet — expected for unfinished work, not a defect",
       "channels": [],
-      "ms": 56
+      "ms": 65
+    },
+    {
+      "id": "BRO-8138",
+      "name": "BSC Daily: Data freshness: shows missing poster/synopsis/tickets",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8138/bsc-daily-data-freshness-shows-missing-postersynopsistickets",
+      "state": "Done",
+      "cmd": "node --test scripts/lib/venue-page-synopsis.test.mjs",
+      "verdict": "VERIFIED",
+      "evidence": "holds",
+      "detail": null,
+      "channels": [
+        "verify-command"
+      ],
+      "ms": 228
     },
     {
       "id": "BRO-8117",
@@ -426,7 +469,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 195
+      "ms": 234
     },
     {
       "id": "BRO-8114",
@@ -440,7 +483,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 211
+      "ms": 252
     },
     {
       "id": "BRO-8100",
@@ -455,7 +498,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 978
+      "ms": 1125
     },
     {
       "id": "BRO-8094",
@@ -469,7 +512,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 132
+      "ms": 151
     },
     {
       "id": "BRO-8089",
@@ -483,19 +526,21 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 1358
+      "ms": 1568
     },
     {
       "id": "BRO-8052",
       "name": "Move social-video voiceover off gpt-4o-mini-tts before 2027-01-06",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8052/move-social-video-voiceover-off-gpt-4o-mini-tts-before-2027-01-06",
-      "state": "In Progress",
+      "state": "In Review",
       "cmd": "node --test scripts/video-proto/tts.test.mjs",
-      "verdict": "UNVERIFIABLE",
-      "evidence": "unknown",
-      "detail": "still open and its check does not pass yet — expected for unfinished work, not a defect",
-      "channels": [],
-      "ms": 0
+      "verdict": "STUCK",
+      "evidence": "holds",
+      "detail": "its own evidence holds on main — looks finished",
+      "channels": [
+        "verify-command"
+      ],
+      "ms": 175
     },
     {
       "id": "BRO-8042",
@@ -509,7 +554,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 59
+      "ms": 64
     },
     {
       "id": "BRO-8028",
@@ -523,7 +568,21 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 450
+      "ms": 515
+    },
+    {
+      "id": "BRO-8025",
+      "name": "Recurrence detector: repeat outlets spread across markets never reach a class (guardian 10 shows, whatsonstage 8, thestage 8, timeout-london 8 in 2 months)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8025/recurrence-detector-repeat-outlets-spread-across-markets-never-reach-a",
+      "state": "Done",
+      "cmd": "node --test scripts/lib/recurrence-classes.test.mjs",
+      "verdict": "VERIFIED",
+      "evidence": "holds",
+      "detail": null,
+      "channels": [
+        "verify-command"
+      ],
+      "ms": 564
     },
     {
       "id": "BRO-8024",
@@ -538,7 +597,21 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 52586
+      "ms": 52313
+    },
+    {
+      "id": "BRO-8023",
+      "name": "P1: ~500-600 real 2025-26 reviews stuck in _pending (6,786 queue, drain promotes 0 despite BRO-7930 Done); floors report blind to them",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8023/p1-500-600-real-2025-26-reviews-stuck-in-pending-6786-queue-drain",
+      "state": "Done",
+      "cmd": "node --test tests/unit/pending-triage.test.mjs",
+      "verdict": "VERIFIED",
+      "evidence": "holds",
+      "detail": null,
+      "channels": [
+        "verify-command"
+      ],
+      "ms": 1609
     },
     {
       "id": "BRO-7924",
@@ -552,7 +625,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 2718
+      "ms": 2844
     },
     {
       "id": "BRO-7898",
@@ -566,7 +639,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 145
+      "ms": 170
     },
     {
       "id": "BRO-7876",
@@ -581,7 +654,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 587
+      "ms": 736
     },
     {
       "id": "BRO-7831",
@@ -595,36 +668,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 165
-    },
-    {
-      "id": "BRO-7788",
-      "name": "Land preflight: refuse or warn when node_modules is unresolvable, so targeted guard tests are not silently skipped",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7788/land-preflight-refuse-or-warn-when-node-modules-is-unresolvable-so",
-      "state": "Done",
-      "cmd": "node --test tests/unit/opening-night-lane-discovery.test.mjs",
-      "verdict": "VERIFIED",
-      "evidence": "holds",
-      "detail": null,
-      "channels": [
-        "pr-evidence",
-        "verify-command"
-      ],
-      "ms": 2916
-    },
-    {
-      "id": "BRO-7709",
-      "name": "ReviewsList.tsx:381 ships a literal &mdash; that tests/unit/rendered-copy-voice.test.mjs rejects",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7709/reviewslisttsx381-ships-a-literal-andmdash-that-testsunitrendered-copy",
-      "state": "In Review",
-      "cmd": "npx tsx --test tests/unit/rendered-copy-voice.test.mjs",
-      "verdict": "UNVERIFIABLE",
-      "evidence": "unknown",
-      "detail": "still open and its check does not pass yet — expected for unfinished work, not a defect",
-      "channels": [],
-      "openCheckFails": true,
-      "failDetail": "not ok: on-screen copy in src/app, src/components, src/config and s… | first failure: rewrite with commas, periods or parentheses, and plain wording:",
-      "ms": 3426
+      "ms": 188
     },
     {
       "id": "BRO-7561",
@@ -638,7 +682,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 59
+      "ms": 69
     },
     {
       "id": "BRO-7535",
@@ -652,7 +696,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 327
+      "ms": 376
     },
     {
       "id": "BRO-7471",
@@ -666,7 +710,7 @@
       "channels": [],
       "openCheckFails": true,
       "failDetail": "FAIL: last case 8d ago, needs 21\n",
-      "ms": 116
+      "ms": 136
     },
     {
       "id": "BRO-7434",
@@ -681,7 +725,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 604
+      "ms": 727
     },
     {
       "id": "BRO-7390",
@@ -695,7 +739,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 58
+      "ms": 75
     },
     {
       "id": "BRO-7385",
@@ -710,7 +754,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 1080
+      "ms": 1336
     },
     {
       "id": "BRO-7329",
@@ -724,7 +768,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 118
+      "ms": 137
     },
     {
       "id": "BRO-7324",
@@ -732,14 +776,13 @@
       "url": "https://linear.app/broadway-scorecard/issue/BRO-7324/make-landing-faster-without-removing-a-check-shard-the-gauntlets-unit",
       "state": "Done",
       "cmd": "node --test scripts/verify-land-checks-goal.test.mjs",
-      "verdict": "VERIFIED",
-      "evidence": "holds",
-      "detail": null,
+      "verdict": "FAILED",
+      "evidence": "broken",
+      "detail": "not ok: land.yml Checks median < 20 min over the last 10 pinned spl… | first failure: median Checks 1218s is not under 1200s over the last 10; counted: land/codex-bro",
       "channels": [
-        "pr-evidence",
         "verify-command"
       ],
-      "ms": 608
+      "ms": 969
     },
     {
       "id": "BRO-7277",
@@ -753,7 +796,7 @@
       "channels": [],
       "openCheckFails": true,
       "failDetail": "FAIL: last case 6d ago, needs 21\n",
-      "ms": 112
+      "ms": 124
     },
     {
       "id": "BRO-7265",
@@ -768,21 +811,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 550
-    },
-    {
-      "id": "BRO-7204",
-      "name": "Root cause: \"Data quality: slug-mismatch lifetime sweep\" keeps coming back (5 cards in 30 days)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7204/root-cause-data-quality-slug-mismatch-lifetime-sweep-keeps-coming-back",
-      "state": "In Review",
-      "cmd": "node scripts/recurrence-detector.js --check-class slug-mismatch-lifetime-sweep --quiet",
-      "verdict": "UNVERIFIABLE",
-      "evidence": "unknown",
-      "detail": "still open and its check does not pass yet — expected for unfinished work, not a defect",
-      "channels": [],
-      "openCheckFails": true,
-      "failDetail": "FAIL: last case 8d ago, needs 21\n",
-      "ms": 109
+      "ms": 742
     },
     {
       "id": "BRO-7167",
@@ -797,7 +826,22 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 1433
+      "ms": 1685
+    },
+    {
+      "id": "BRO-7138",
+      "name": "Done claims that do not hold: prove the effect at close, honest recheck, route failed rechecks back to work",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-7138/done-claims-that-do-not-hold-prove-the-effect-at-close-honest-recheck",
+      "state": "Done",
+      "cmd": "node --test scripts/lib/root-cause-close.test.mjs tests/unit/morning-digest-quiet.test.mjs",
+      "verdict": "VERIFIED",
+      "evidence": "holds",
+      "detail": null,
+      "channels": [
+        "pr-evidence",
+        "verify-command"
+      ],
+      "ms": 2383
     },
     {
       "id": "BRO-7103",
@@ -811,7 +855,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 69
+      "ms": 63
     },
     {
       "id": "BRO-7102",
@@ -826,7 +870,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 1871
+      "ms": 1275
     },
     {
       "id": "BRO-7081",
@@ -841,7 +885,21 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 805
+      "ms": 1069
+    },
+    {
+      "id": "BRO-7065",
+      "name": "NYC Theatre roundups: archive coverage 49% in 2025Q4+2026Q2 vs 82% baseline (2024Q2+2024Q4+2025Q1+2025Q2)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-7065/nyc-theatre-roundups-archive-coverage-49percent-in-2025q42026q2-vs",
+      "state": "Done",
+      "cmd": "node scripts/check-alert-condition-absent.js --key-b64 YWdncmVnYXRvci1oZWFsdGg6bnljLXRoZWF0cmU6Y292ZXJhZ2UtZHJvcA",
+      "verdict": "VERIFIED",
+      "evidence": "holds",
+      "detail": null,
+      "channels": [
+        "verify-command"
+      ],
+      "ms": 71
     },
     {
       "id": "BRO-6956",
@@ -856,6 +914,20 @@
       "ms": 0
     },
     {
+      "id": "BRO-6950",
+      "name": "Review gap — \"Garry Starr Classic Penguins\" missing 5 cited review(s)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-6950/review-gap-garry-starr-classic-penguins-missing-5-cited-reviews",
+      "state": "Done",
+      "cmd": "node scripts/check-alert-condition-absent.js --key-b64 cmV2aWV3LWdhcDpvcGVuaW5nLXdpbmRvdzpnYXJyeS1zdGFyci1jbGFzc2ljLXBlbmd1aW5zLW9mZi13ZXN0LWVuZC0yMDI2",
+      "verdict": "VERIFIED",
+      "evidence": "holds",
+      "detail": null,
+      "channels": [
+        "verify-command"
+      ],
+      "ms": 68
+    },
+    {
       "id": "BRO-6571",
       "name": "UK regional phase 3: Birmingham + Liverpool hubs and second-outlet SERP pass toward 450 rows / 60% scoreable",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-6571/uk-regional-phase-3-birmingham-liverpool-hubs-and-second-outlet-serp",
@@ -867,7 +939,7 @@
       "channels": [],
       "openCheckFails": true,
       "failDetail": "FAIL birmingham-uk: show missing; scored reviews 0 < 3\nFAIL liverpool-uk: show missing; scored reviews 0 < 3\n",
-      "ms": 860
+      "ms": 1034
     },
     {
       "id": "BRO-6452",
@@ -881,7 +953,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 1152
+      "ms": 1304
     },
     {
       "id": "BRO-6428",
@@ -896,7 +968,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 1165
+      "ms": 1455
     },
     {
       "id": "BRO-6280",
@@ -911,19 +983,22 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 523
+      "ms": 604
     },
     {
-      "id": "BRO-5823",
-      "name": "Corpus drift: live reviews on look-alike/blocked hosts, look-alike registry aliases, or undecided provisional outlets",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-5823/corpus-drift-live-reviews-on-look-alikeblocked-hosts-look-alike",
-      "state": "In Progress",
-      "cmd": "node scripts/check-alert-condition-absent.js --key-b64 Y29ycHVzLWRyaWZ0Om91dGxldC1pZGVudGl0eS1oeWdpZW5l",
-      "verdict": "UNVERIFIABLE",
-      "evidence": "unknown",
-      "detail": "still open and its check does not pass yet — expected for unfinished work, not a defect",
-      "channels": [],
-      "ms": 56
+      "id": "BRO-5905",
+      "name": "the watchdog's own crowned tab launches UNVERIFIED — createTab bypasses the hardened cmux launcher",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-5905/the-watchdogs-own-crowned-tab-launches-unverified-createtab-bypasses",
+      "state": "Done",
+      "cmd": "node --test scripts/lib/watchdog-tab-launch.test.mjs",
+      "verdict": "VERIFIED",
+      "evidence": "holds",
+      "detail": null,
+      "channels": [
+        "pr-evidence",
+        "verify-command"
+      ],
+      "ms": 665
     },
     {
       "id": "BRO-5755",
@@ -937,7 +1012,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 441
+      "ms": 541
     },
     {
       "id": "BRO-5673",
@@ -952,20 +1027,6 @@
       "ms": 0
     },
     {
-      "id": "BRO-5421",
-      "name": "Sea Wall: 1 roundup-listed review(s) still not captured",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-5421/sea-wall-1-roundup-listed-reviews-still-not-captured",
-      "state": "Done",
-      "cmd": "node scripts/lib/verify-data-backfill.js --show=sea-wall-off-broadway-2026 --reviews=2",
-      "verdict": "VERIFIED",
-      "evidence": "holds",
-      "detail": null,
-      "channels": [
-        "verify-command"
-      ],
-      "ms": 428
-    },
-    {
       "id": "BRO-5259",
       "name": "Sweep 333 scored web-search rows with summary-length text for made-up URLs and bylines",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-5259/sweep-333-scored-web-search-rows-with-summary-length-text-for-made-up",
@@ -977,7 +1038,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 182
+      "ms": 208
     },
     {
       "id": "BRO-4245",
@@ -991,7 +1052,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 130
+      "ms": 151
     },
     {
       "id": "BRO-4061",
@@ -1005,7 +1066,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 110
+      "ms": 128
     },
     {
       "id": "BRO-3634",
@@ -1019,7 +1080,86 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 37
+      "ms": 39
+    },
+    {
+      "id": "BRO-8548",
+      "name": "Close gate refuses real acceptance checks; retro recorder stuck on RETRO REQUIRED",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8548/close-gate-refuses-real-acceptance-checks-retro-recorder-stuck-on",
+      "state": "In Progress",
+      "cmd": "node --test scripts/lib/check-paths-property.test.mjs",
+      "verdict": "UNVERIFIABLE",
+      "evidence": "unknown",
+      "detail": "still open and its check does not pass yet — expected for unfinished work, not a defect",
+      "channels": [],
+      "ms": 0
+    },
+    {
+      "id": "BRO-8544",
+      "name": "Worker ends SAFE TO ARCHIVE over an unanswered parent correction",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8544/worker-ends-safe-to-archive-over-an-unanswered-parent-correction",
+      "state": "Done",
+      "cmd": "node --test tests/unit/session-fanout-guards.test.mjs",
+      "verdict": "VERIFIED",
+      "evidence": "holds",
+      "detail": null,
+      "channels": [
+        "pr-evidence",
+        "verify-command"
+      ],
+      "ms": 2204
+    },
+    {
+      "id": "BRO-8543",
+      "name": "Row cache: critic-registry.json churn discards the whole cache every rebuild-fast run",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8543/row-cache-critic-registryjson-churn-discards-the-whole-cache-every",
+      "state": "Done",
+      "cmd": null,
+      "verdict": "VERIFIED",
+      "evidence": "holds",
+      "detail": null,
+      "channels": [
+        "pr-evidence"
+      ],
+      "ms": 664
+    },
+    {
+      "id": "BRO-8541",
+      "name": "Tech Scorecard weekly port 2026-11-30",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8541/tech-scorecard-weekly-port-2026-11-30",
+      "state": "In Progress",
+      "cmd": null,
+      "verdict": "UNVERIFIABLE",
+      "evidence": "unknown",
+      "detail": "could not resolve https://github.com/thomaspryor/tech-scorecard/pull/58) against main this run",
+      "channels": [],
+      "ms": 0
+    },
+    {
+      "id": "BRO-8539",
+      "name": "Land preflight: run bare-node-test + diacritics guards on new scripts/test-*.js and scripts/lib files before push",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8539/land-preflight-run-bare-node-test-diacritics-guards-on-new-scriptstest",
+      "state": "In Progress",
+      "cmd": null,
+      "verdict": "UNVERIFIABLE",
+      "evidence": "unknown",
+      "detail": "no PR-EVIDENCE line and no runnable acceptance command",
+      "channels": [],
+      "ms": 0
+    },
+    {
+      "id": "BRO-8535",
+      "name": "Affiliate ticket links for non-NYC/non-London shows: TodayTix first, other affiliate programs second",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8535/affiliate-ticket-links-for-non-nycnon-london-shows-todaytix-first",
+      "state": "Done",
+      "cmd": "node --test scripts/lib/todaytix-tour-tickets.test.mjs",
+      "verdict": "VERIFIED",
+      "evidence": "holds",
+      "detail": null,
+      "channels": [
+        "verify-command"
+      ],
+      "ms": 176
     },
     {
       "id": "BRO-8532",
@@ -1033,19 +1173,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 282
-    },
-    {
-      "id": "BRO-8530",
-      "name": "Mac Studio crash resilience: git repack memory storm + post-downtime job catch-up",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8530/mac-studio-crash-resilience-git-repack-memory-storm-post-downtime-job",
-      "state": "In Review",
-      "cmd": null,
-      "verdict": "UNVERIFIABLE",
-      "evidence": "unknown",
-      "detail": "no PR-EVIDENCE line and no runnable acceptance command",
-      "channels": [],
-      "ms": 0
+      "ms": 323
     },
     {
       "id": "BRO-8529",
@@ -1059,45 +1187,49 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 292
+      "ms": 348
     },
     {
-      "id": "BRO-8526",
-      "name": "P1: Mac Studio disk keeps falling to the job-admission floor (19 GiB free on 2026-11-28); keep it from getting tight again",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8526/p1-mac-studio-disk-keeps-falling-to-the-job-admission-floor-19-gib",
-      "state": "In Review",
-      "cmd": "node --test scripts/gc-merged-worktrees.test.mjs",
-      "verdict": "STUCK",
+      "id": "BRO-8527",
+      "name": "Worker stays stopped after a PARTIAL/BLOCKED report even when the parent replies (reply arrives as a notification)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8527/worker-stays-stopped-after-a-partialblocked-report-even-when-the",
+      "state": "Done",
+      "cmd": "node --test tests/unit/session-fanout-guards.test.mjs",
+      "verdict": "VERIFIED",
       "evidence": "holds",
-      "detail": "its own evidence holds on main — looks finished",
+      "detail": null,
       "channels": [
         "verify-command"
       ],
-      "ms": 113
+      "ms": 1679
     },
     {
       "id": "BRO-8525",
       "name": "Cards filed with an acceptance check that already passes can close with the problem unfixed",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8525/cards-filed-with-an-acceptance-check-that-already-passes-can-close",
-      "state": "In Progress",
+      "state": "Done",
       "cmd": "node --test scripts/tests/verify-prepass-guard.test.mjs",
-      "verdict": "UNVERIFIABLE",
-      "evidence": "unknown",
-      "detail": "still open and its check does not pass yet — expected for unfinished work, not a defect",
-      "channels": [],
-      "ms": 0
+      "verdict": "VERIFIED",
+      "evidence": "holds",
+      "detail": null,
+      "channels": [
+        "verify-command"
+      ],
+      "ms": 27306
     },
     {
       "id": "BRO-8524",
       "name": "Clear the 6 remaining slow-market FAIL rows (dracula, grace-pervades, memoirs, fear-of-13, christmas-carol, purple-rain)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8524/clear-the-6-remaining-slow-market-fail-rows-dracula-grace-pervades",
-      "state": "In Progress",
-      "cmd": "node scripts/slow-market-grade.js --opened-from=2025-10-31 --opened-to=2026-10-31 --check-gaps",
-      "verdict": "UNVERIFIABLE",
-      "evidence": "unknown",
-      "detail": "still open and its check does not pass yet — expected for unfinished work, not a defect",
-      "channels": [],
-      "ms": 1748
+      "state": "Done",
+      "cmd": null,
+      "verdict": "VERIFIED",
+      "evidence": "holds",
+      "detail": null,
+      "channels": [
+        "pr-evidence"
+      ],
+      "ms": 511
     },
     {
       "id": "BRO-8520",
@@ -1111,19 +1243,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 2111
-    },
-    {
-      "id": "BRO-8519",
-      "name": "Recheck 2026-11-29: 1 done claim no longer hold on main",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8519/recheck-2026-11-29-1-done-claim-no-longer-hold-on-main",
-      "state": "In Progress",
-      "cmd": "node scripts/check-health-row-absent.js --row-b64 RGF0YSBxdWFsaXR5OiBjcm9zcy1vdXRsZXQgYXR0cmlidXRpb24gZHJpZnQ",
-      "verdict": "UNVERIFIABLE",
-      "evidence": "unknown",
-      "detail": "still open and its check does not pass yet — expected for unfinished work, not a defect",
-      "channels": [],
-      "ms": 35
+      "ms": 2803
     },
     {
       "id": "BRO-8506",
@@ -1137,19 +1257,21 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 1354
+      "ms": 1573
     },
     {
       "id": "BRO-8503",
       "name": "Press night under 15 min: incremental per-show rebuild in rebuild-fast (lever 3 of BRO-7766)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8503/press-night-under-15-min-incremental-per-show-rebuild-in-rebuild-fast",
-      "state": "In Progress",
+      "state": "Done",
       "cmd": null,
-      "verdict": "UNVERIFIABLE",
-      "evidence": "unknown",
-      "detail": "no PR-EVIDENCE line and no runnable acceptance command",
-      "channels": [],
-      "ms": 0
+      "verdict": "VERIFIED",
+      "evidence": "holds",
+      "detail": null,
+      "channels": [
+        "pr-evidence"
+      ],
+      "ms": 502
     },
     {
       "id": "BRO-8502",
@@ -1163,7 +1285,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 111
+      "ms": 129
     },
     {
       "id": "BRO-8500",
@@ -1177,7 +1299,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 137
+      "ms": 158
     },
     {
       "id": "BRO-8499",
@@ -1192,7 +1314,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 958
+      "ms": 747
     },
     {
       "id": "BRO-8498",
@@ -1206,7 +1328,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 173
+      "ms": 207
     },
     {
       "id": "BRO-8495",
@@ -1220,7 +1342,21 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 144
+      "ms": 170
+    },
+    {
+      "id": "BRO-8494",
+      "name": "Recheck 2026-11-29: 1 done claim no longer hold on main",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8494/recheck-2026-11-29-1-done-claim-no-longer-hold-on-main",
+      "state": "Done",
+      "cmd": "node scripts/lib/verify-data-backfill.js --show=the-bodyguard-tour-2026 --reviews=1",
+      "verdict": "VERIFIED",
+      "evidence": "holds",
+      "detail": null,
+      "channels": [
+        "verify-command"
+      ],
+      "ms": 506
     },
     {
       "id": "BRO-8493",
@@ -1235,7 +1371,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 553
+      "ms": 722
     },
     {
       "id": "BRO-8489",
@@ -1250,7 +1386,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 490
+      "ms": 570
     },
     {
       "id": "BRO-8487",
@@ -1277,7 +1413,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 530
+      "ms": 719
     },
     {
       "id": "BRO-8482",
@@ -1291,7 +1427,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 39
+      "ms": 46
     },
     {
       "id": "BRO-8478",
@@ -1306,7 +1442,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 591
+      "ms": 716
     },
     {
       "id": "BRO-8477",
@@ -1321,7 +1457,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 32895
+      "ms": 37631
     },
     {
       "id": "BRO-8476",
@@ -1336,7 +1472,22 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 35748
+      "ms": 37560
+    },
+    {
+      "id": "BRO-8475",
+      "name": "Remove duplicate typo-slug show record liza-pulman-and-joestiloe-hooray-for-holly-off-west-end-2026",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8475/remove-duplicate-typo-slug-show-record-liza-pulman-and-joestiloe",
+      "state": "Done",
+      "cmd": "node scripts/validate-data.js",
+      "verdict": "VERIFIED",
+      "evidence": "holds",
+      "detail": null,
+      "channels": [
+        "pr-evidence",
+        "verify-command"
+      ],
+      "ms": 37472
     },
     {
       "id": "BRO-8474",
@@ -1350,7 +1501,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 1051
+      "ms": 1186
     },
     {
       "id": "BRO-8473",
@@ -1365,7 +1516,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 553
+      "ms": 760
     },
     {
       "id": "BRO-8471",
@@ -1379,7 +1530,7 @@
       "channels": [
         "pr-evidence"
       ],
-      "ms": 458
+      "ms": 683
     },
     {
       "id": "BRO-8469",
@@ -1393,7 +1544,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 243
+      "ms": 273
     },
     {
       "id": "BRO-8468",
@@ -1408,7 +1559,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 1932
+      "ms": 2172
     },
     {
       "id": "BRO-8467",
@@ -1422,7 +1573,21 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 33700
+      "ms": 36789
+    },
+    {
+      "id": "BRO-8465",
+      "name": "commercial-pending-moulin-rouge — recoupment claim needs review",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8465/commercial-pending-moulin-rouge-recoupment-claim-needs-review",
+      "state": "In Review",
+      "cmd": "node scripts/check-review-item-resolved.js --claim=moulin-rouge-2019",
+      "verdict": "STUCK",
+      "evidence": "holds",
+      "detail": "its own evidence holds on main — looks finished",
+      "channels": [
+        "verify-command"
+      ],
+      "ms": 52
     },
     {
       "id": "BRO-8462",
@@ -1437,7 +1602,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 764
+      "ms": 928
     },
     {
       "id": "BRO-8460",
@@ -1449,7 +1614,7 @@
       "evidence": "unknown",
       "detail": "still open and its check does not pass yet — expected for unfinished work, not a defect",
       "channels": [],
-      "ms": 0
+      "ms": 1
     },
     {
       "id": "BRO-8459",
@@ -1463,7 +1628,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 172
+      "ms": 187
     },
     {
       "id": "BRO-8457",
@@ -1477,7 +1642,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 216
+      "ms": 254
     },
     {
       "id": "BRO-8456",
@@ -1492,7 +1657,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 33935
+      "ms": 37224
     },
     {
       "id": "BRO-8454",
@@ -1506,7 +1671,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 343
+      "ms": 383
     },
     {
       "id": "BRO-8453",
@@ -1520,7 +1685,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 221
+      "ms": 257
     },
     {
       "id": "BRO-8451",
@@ -1534,7 +1699,7 @@
       "channels": [
         "pr-evidence"
       ],
-      "ms": 486
+      "ms": 620
     },
     {
       "id": "BRO-8449",
@@ -1549,7 +1714,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 636
+      "ms": 737
     },
     {
       "id": "BRO-8448",
@@ -1564,7 +1729,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 568
+      "ms": 736
     },
     {
       "id": "BRO-8447",
@@ -1578,7 +1743,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 650
+      "ms": 715
     },
     {
       "id": "BRO-8446",
@@ -1593,21 +1758,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 600
-    },
-    {
-      "id": "BRO-8440",
-      "name": "Audit: NY + London openings week of Nov 22-28, review collection and scoring completeness",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8440/audit-ny-london-openings-week-of-nov-22-28-review-collection-and",
-      "state": "Done",
-      "cmd": "node scripts/slow-market-grade.js --opened-from=2026-11-22 --opened-to=2026-11-28 --check-gaps",
-      "verdict": "FAILED",
-      "evidence": "broken",
-      "detail": "gap audit generated 2026-11-30T03:08:12.502Z\nPASS     the-dead-1904-off-broadway-2026: 5 live, 0 cited not live; info: 7 census candidate(s), 0 exclusion(s) confirmed correct; audited 2026-11-30T00:52:35.844Z\n         frequent outlets with nothing for this show: front-row-center, nytg, off-off-online, theater-scene\nFAIL     a-christmas-carol-west-end-2026: 20 live, 1 cited not live; info: 3 census",
-      "channels": [
-        "verify-command"
-      ],
-      "ms": 2719
+      "ms": 775
     },
     {
       "id": "BRO-8439",
@@ -1622,7 +1773,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 12275
+      "ms": 14623
     },
     {
       "id": "BRO-8435",
@@ -1637,7 +1788,7 @@
         "pr-evidence",
         "verify-command"
       ],
-      "ms": 559
+      "ms": 715
     },
     {
       "id": "BRO-8433",
@@ -1651,7 +1802,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 579
+      "ms": 731
     },
     {
       "id": "BRO-8421",
@@ -1665,49 +1816,7 @@
       "channels": [
         "verify-command"
       ],
-      "ms": 38
-    },
-    {
-      "id": "BRO-8420",
-      "name": "live-data-lane.js exits 0 after a crash or oversize changed-test set, so land preflight reads it as clean",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8420/live-data-lanejs-exits-0-after-a-crash-or-oversize-changed-test-set-so",
-      "state": "Done",
-      "cmd": "node --test scripts/lib/land-preflight-live-data-lane.test.mjs",
-      "verdict": "VERIFIED",
-      "evidence": "holds",
-      "detail": null,
-      "channels": [
-        "verify-command"
-      ],
-      "ms": 310
-    },
-    {
-      "id": "BRO-8419",
-      "name": "P1: Opening night miss: Jack and The Beanstalk (2026-11-27)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8419/p1-opening-night-miss-jack-and-the-beanstalk-2026-11-27",
-      "state": "Done",
-      "cmd": "node scripts/slow-market-grade.js --opened-from=2026-11-27 --opened-to=2026-11-27 --check-gaps",
-      "verdict": "VERIFIED",
-      "evidence": "holds",
-      "detail": null,
-      "channels": [
-        "verify-command"
-      ],
-      "ms": 1086
-    },
-    {
-      "id": "BRO-8418",
-      "name": "Backfill paywall stamp for existing Pages on Stages teasers (BRO-8264 follow-up)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8418/backfill-paywall-stamp-for-existing-pages-on-stages-teasers-bro-8264",
-      "state": "Done",
-      "cmd": "node --test tests/unit/paywall-detector.test.mjs",
-      "verdict": "VERIFIED",
-      "evidence": "holds",
-      "detail": null,
-      "channels": [
-        "verify-command"
-      ],
-      "ms": 330
+      "ms": 43
     },
     {
       "id": "BRO-8438",
@@ -1719,7 +1828,7 @@
       "evidence": "unknown",
       "detail": "PR-EVIDENCE line names no commit or PR to re-check; check killed by SIGTERM after 60000ms (timeout — no verdict)",
       "channels": [],
-      "ms": 60015
+      "ms": 60032
     }
   ]
 }
