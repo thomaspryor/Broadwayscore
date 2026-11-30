@@ -32,3 +32,23 @@ test('a partial checkout (unrelated shows only) exits 2 with no verdict', () => 
     assert.match(r.stderr, /covers only 0 of \d+ backfill shows/);
   } finally { fs.rmSync(partial, { recursive: true, force: true }); }
 });
+
+test('boundary: real backfill shows present for just under half refuses; half gets a verdict', () => {
+  const batches = JSON.parse(fs.readFileSync(new URL('../backfill-batches.json', import.meta.url), 'utf8'));
+  const all = [...new Set(batches.flat())];
+  const half = Math.ceil(all.length / 2);
+  for (const [count, wantRefuse] of [[half - 1, true], [half, false]]) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'probe-boundary-'));
+    try {
+      for (const id of all.slice(0, count)) fs.mkdirSync(path.join(dir, id));
+      const r = spawnSync(process.execPath, [probe], { env: { ...process.env, REVIEW_TEXTS_DIR: dir }, encoding: 'utf8' });
+      if (wantRefuse) {
+        assert.equal(r.status, 2, `${count}/${all.length}: ${r.stdout}${r.stderr}`);
+        assert.match(r.stderr, new RegExp(`covers only ${count} of ${all.length}`));
+      } else {
+        assert.equal(r.status, 0, `${count}/${all.length}: ${r.stdout}${r.stderr}`);
+        assert.match(r.stdout, /net yield/);
+      }
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  }
+});
