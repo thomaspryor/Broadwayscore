@@ -349,3 +349,13 @@ test('BRO-5066 review: nested strikes, emoji selectors, month words, warning sco
   assert.deepEqual(unparsedForTour(['March 11-12, 2020 x', 'Dec 2027 y', 'Dec 2027 y', 'TBA'], { openingDate: '2024-09-01' }), ['Dec 2027 y', 'TBA']);
   assert.deepEqual(unparsedForTour(['a 2020', 'a 2020'], {}), ['a 2020']);
 });
+
+test('pruneStopsAfterClosing drops stops after closingDate, never empties (BRO-8574)', () => {
+  const { pruneStopsAfterClosing } = require('./tour-schedule.js');
+  const st = (start) => ({ city: 'X', venue: 'V', start, end: start });
+  const tours = { a: { stops: [st('2026-11-11'), st('2027-09-28')] }, b: { stops: [st('2027-01-01')] }, c: { stops: [st('2026-01-01')] } };
+  const r = pruneStopsAfterClosing(tours, [{ id: 'a', closingDate: '2026-11-15' }, { id: 'b', closingDate: '2026-11-15' }, { id: 'c' }]);
+  assert.deepEqual(r, [{ id: 'a', removed: 1 }]);
+  assert.equal(tours.a.stops.length, 1);
+  assert.equal(tours.b.stops.length, 1);
+});
