@@ -15,6 +15,9 @@
  * From step 2 on, shows.json also carries one extra show linked to nothing (a copy of
  * the last entry under a new id and title), the way CI adds shows between runs: the
  * cached runs must still replay most shows (BRO-8503: a whole-list key replayed 0).
+ * Right after the seed the critic registry is rewritten the way audit-critic-outlets does
+ * (new _meta.lastUpdated, one critic's count bumped): BRO-8543, the whole-file hash used to
+ * discard the cache on every such rewrite, so step 2 must still replay most shows.
  * Steps 3 and 5 must give a reviews array byte-identical to step 4, and _meta equal
  * apart from timestamps. Prints each run's wall time and the rebuild's own timing lines.
  *
@@ -37,6 +40,7 @@ const { exitFlushed } = require('./lib/exit-flushed.js');
 const ROOT = path.join(__dirname, '..');
 const REVIEWS = path.join(ROOT, 'data', 'reviews.json');
 const SHOWS = path.join(ROOT, 'data', 'shows.json');
+const REGISTRY = path.join(ROOT, 'data', 'critic-registry.json');
 const TEXTS = process.env.REBUILD_REVIEW_TEXTS_DIR || path.join(ROOT, 'data', 'review-texts');
 const META_TIME_KEYS = new Set(['lastUpdated', 'generatedAt', 'reviewTextsScannedAt', 'builtAt', 'rebuiltAt', 'timestamp']);
 
@@ -130,6 +134,7 @@ function main() {
   const parked = h => path.join(tmp, `${h.id}--${h.file}`);
   const restore = h => { if (fs.existsSync(parked(h))) fs.renameSync(parked(h), src(h)); };
   const showsBytes = fs.readFileSync(SHOWS);
+  const registryBytes = fs.existsSync(REGISTRY) ? fs.readFileSync(REGISTRY) : null;
   try {
     for (const h of held) fs.renameSync(src(h), parked(h));
     const seed = rebuild('1. full, seeds the cache, both reviews held out', 'write', cachePath);
@@ -137,6 +142,16 @@ function main() {
     const last = showsData.shows[showsData.shows.length - 1];
     showsData.shows.push({ ...last, id: 'zz-row-cache-probe-bro-8503', slug: 'zz-row-cache-probe-bro-8503', title: 'Row Cache Probe Bro 8503' });
     fs.writeFileSync(SHOWS, JSON.stringify(showsData, null, 2) + '\n');
+    // Registry churn that changes no answer a show relies on (BRO-8543): bump _meta and the count of
+    // the least-used critic. A rebuilt show or two is fine; a discarded cache is not (checked as ok3).
+    if (registryBytes) {
+      const reg = JSON.parse(registryBytes.toString('utf8'));
+      reg._meta = { ...(reg._meta || {}), lastUpdated: new Date().toISOString() };
+      const names = Object.keys(reg.critics || {}).sort((a, b) => (reg.critics[a].totalReviews || 0) - (reg.critics[b].totalReviews || 0));
+      if (names.length) reg.critics[names[0]].totalReviews = (reg.critics[names[0]].totalReviews || 0) + 1;
+      fs.writeFileSync(REGISTRY, JSON.stringify(reg, null, 2) + '\n');
+      console.log(`registry rewritten after the seed (_meta.lastUpdated bumped, ${names[0]} count +1)`);
+    }
     restore(held[0]);
     const x = rebuild(`2. cached, ${held[0].id} review arrives`, 'on', cachePath);
     restore(held[1]);
@@ -157,6 +172,7 @@ function main() {
   } finally {
     for (const h of held) restore(h);
     fs.writeFileSync(SHOWS, showsBytes);
+    if (registryBytes) fs.writeFileSync(REGISTRY, registryBytes);
     fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 }
