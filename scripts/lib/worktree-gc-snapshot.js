@@ -24,6 +24,7 @@
  *
  * CLI (exit 0 = eligible [and snapshotted unless --check-only], 1 = not):
  *   worktree-gc-snapshot.js --path=<worktree> [--check-only]
+ *   worktree-gc-snapshot.js --path=<worktree> --verify-ref=<ref>   (pre-remove re-check)
  * One JSON line on stdout: {eligible, reason, files, bytes, ref, commit}.
  * Dry-run uses --check-only so the prediction matches the real run (BRO-2607).
  */
@@ -32,6 +33,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { hasOpenHandles } = require('./worktree-gc-salvage.js');
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 200 * 1024 * 1024;
@@ -46,7 +48,7 @@ function parseStatusZ(raw) {
     if (!p) continue;
     const xy = p.slice(0, 2);
     out.push({ xy, path: p.slice(3) });
-    if (xy[0] === 'R' || xy[0] === 'C') i++; // origin path field
+    if (/[RC]/.test(xy)) i++; // origin path field (index- or worktree-side rename/copy)
   }
   return out;
 }
@@ -74,6 +76,14 @@ function classifyEntries(entries, sizeOf) {
     if (bytes > MAX_TOTAL_BYTES) return { eligible: false, reason: 'dirty files total over 200MB' };
   }
   return { eligible: true, reason: 'snapshot-able', files: entries.length, bytes };
+}
+
+/** Pure: `git ls-files -v` output -> paths git status cannot see changes to
+ *  (assume-unchanged = lowercase tag, skip-worktree = S). Their edits would be
+ *  missing from a snapshot, so any such path refuses. */
+function hiddenFromStatus(lsFilesV) {
+  return String(lsFilesV).split('\0').filter(Boolean)
+    .filter((l) => /^[a-zS] /.test(l)).map((l) => l.slice(2));
 }
 
 /** Pure: ref name for a worktree directory (git check-ref-format safe). */
@@ -110,7 +120,9 @@ function workingTree(wt) {
   }
 }
 
-function evaluate(wt) {
+function evaluate(wt, { openHandles = hasOpenHandles } = {}) {
+  const hidden = hiddenFromStatus(git(wt, ['ls-files', '-v', '-z']));
+  if (hidden.length) return { raw: '', verdict: { eligible: false, reason: `assume-unchanged/skip-worktree path ${hidden[0]}` } };
   const raw = statusOf(wt);
   const entries = parseStatusZ(raw);
   const verdict = classifyEntries(entries, (p) => {
@@ -119,14 +131,47 @@ function evaluate(wt) {
       return st.isFile() || st.isSymbolicLink() ? st.size : null;
     } catch { return null; }
   });
+  // Same guard the session-note salvage uses: a process holding a file open
+  // could write after the snapshot (an editor, a stray build). Last check
+  // because lsof +D is the slow one.
+  if (verdict.eligible && openHandles(wt)) return { raw, verdict: { eligible: false, reason: 'a process has a file open in the worktree' } };
   return { raw, verdict };
 }
 
-function snapshot(wt, { checkOnly = false, now = new Date() } = {}) {
-  const { raw, verdict } = evaluate(wt);
+/** Existing snapshot ref for this worktree whose tree is `tree` (a retry after
+ *  a failed remove reuses it instead of piling up an hourly ref). */
+function existingSnapshot(wt, tree) {
+  const base = path.basename(snapshotRef(wt)).replace(/-\d{8}-\d{6}$/, '');
+  const out = git(wt, ['for-each-ref', '--format=%(refname) %(objectname)', `${REF_PREFIX}${base}-[0-9]*`]);
+  for (const line of out.split('\n').filter(Boolean)) {
+    const [ref, commit] = line.split(' ');
+    if (git(wt, ['rev-parse', `${commit}^{tree}`]).trim() === tree) return { ref, commit };
+  }
+  return null;
+}
+
+/** Does the working tree (status + content) still equal snapshot `ref`? The
+ *  shell calls this right before `git worktree remove --force`. */
+function verifyAgainst(wt, ref) {
+  try {
+    const raw = statusOf(wt);
+    if (!parseStatusZ(raw).length) return { eligible: false, reason: 'worktree is clean now (nothing to force)' };
+    const tree = workingTree(wt);
+    const want = git(wt, ['rev-parse', '--verify', `${ref}^{tree}`]).trim();
+    return tree === want ? { eligible: true, reason: 'unchanged since snapshot', ref } : { eligible: false, reason: 'worktree changed since snapshot', ref };
+  } catch (e) { return { eligible: false, reason: String(e.message || e).slice(0, 200), ref }; }
+}
+
+function snapshot(wt, { checkOnly = false, now = new Date(), openHandles } = {}) {
+  const { raw, verdict } = evaluate(wt, { openHandles });
   if (!verdict.eligible || checkOnly) return verdict;
   const head = git(wt, ['rev-parse', '--verify', 'HEAD^{commit}']).trim();
   const tree = workingTree(wt);
+  const prior = existingSnapshot(wt, tree);
+  if (prior) {
+    if (statusOf(wt) !== raw) return { eligible: false, reason: 'worktree changed during snapshot' };
+    return { ...verdict, ...prior, reused: true };
+  }
   const ref = snapshotRef(wt, now);
   const msg = `gc snapshot of ${path.basename(wt)} before worktree removal (BRO-8526)\n\n` +
     `Uncommitted state of a landed, idle job worktree. Parent = its HEAD.\n` +
@@ -139,7 +184,9 @@ function snapshot(wt, { checkOnly = false, now = new Date() } = {}) {
   git(wt, ['update-ref', ref, commit, '0000000000000000000000000000000000000000']);
   // Verify nothing changed while we captured it, and the ref holds it.
   if (statusOf(wt) !== raw || workingTree(wt) !== tree) {
-    return { eligible: false, reason: 'worktree changed during snapshot', ref, commit };
+    // Nothing is removed on this path, so the half-captured ref is dropped.
+    git(wt, ['update-ref', '-d', ref, commit]);
+    return { eligible: false, reason: 'worktree changed during snapshot' };
   }
   if (git(wt, ['rev-parse', '--verify', `${ref}^{tree}`]).trim() !== tree) {
     return { eligible: false, reason: 'snapshot ref does not hold the captured tree', ref, commit };
@@ -147,7 +194,7 @@ function snapshot(wt, { checkOnly = false, now = new Date() } = {}) {
   return { ...verdict, ref, commit };
 }
 
-module.exports = { parseStatusZ, classifyEntries, snapshotRef, snapshot, REF_PREFIX, MAX_FILE_BYTES };
+module.exports = { parseStatusZ, classifyEntries, hiddenFromStatus, snapshotRef, snapshot, verifyAgainst, REF_PREFIX, MAX_FILE_BYTES };
 
 if (require.main === module) {
   const arg = (k) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : null; };
@@ -155,7 +202,9 @@ if (require.main === module) {
   let out;
   try {
     if (!wt || !fs.existsSync(wt)) throw new Error('--path=<worktree> required');
-    out = snapshot(path.resolve(wt), { checkOnly: process.argv.includes('--check-only') });
+    const verifyRef = arg('verify-ref');
+    out = verifyRef ? verifyAgainst(path.resolve(wt), verifyRef)
+      : snapshot(path.resolve(wt), { checkOnly: process.argv.includes('--check-only') });
   } catch (e) {
     out = { eligible: false, reason: String(e.message || e).slice(0, 300) };
   }

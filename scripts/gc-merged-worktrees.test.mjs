@@ -203,6 +203,8 @@ test('snapshot classifyEntries: captures edits/untracked/deletes; refuses staged
   assert.match(snap.classifyEntries([{ xy: '??', path: 'sub/' }], size(1)).reason, /nested/);
   assert.match(snap.classifyEntries([{ xy: '??', path: 'big' }], size(snap.MAX_FILE_BYTES + 1)).reason, /over 20MB/);
   assert.match(snap.classifyEntries([{ xy: '??', path: 'sock' }], () => null).reason, /not a regular file/);
+  assert.deepEqual(snap.hiddenFromStatus('H a.js\0h b.js\0S c.js\0'), ['b.js', 'c.js']);
+  assert.deepEqual(snap.parseStatusZ(' R new.js\0old.js\0?? x\0').map((e) => e.path), ['new.js', 'x']);
   assert.match(snap.snapshotRef('/x/job-linear-BRO-1-ab', new Date('2026-11-29T01:02:03Z')), /^refs\/gc-snapshots\/job-linear-BRO-1-ab-20261129-010203$/);
 });
 
@@ -234,8 +236,18 @@ test('snapshot(): commit holds the exact working tree (parent HEAD), worktree in
     assert.equal(g('show', `${r.ref}:new.js`), 'new\n');
     assert.throws(() => g('cat-file', '-e', `${r.ref}:gone.js`));
     assert.equal(g('rev-parse', `${r.ref}^`).trim(), g('rev-parse', 'HEAD').trim());
-    // Same timestamp again: create-only update-ref refuses to move it.
-    assert.throws(() => snap.snapshot(repo, { now: new Date('2026-11-29T00:00:00Z') }), /already exists/);
+    // A retry with the same content reuses the ref instead of adding one per hour.
+    const again = snap.snapshot(repo, { now: new Date('2026-11-29T01:00:00Z') });
+    assert.deepEqual([again.reused, again.ref], [true, r.ref]);
+    assert.equal(g('for-each-ref', 'refs/gc-snapshots/').trim().split('\n').length, 1);
+    assert.equal(snap.verifyAgainst(repo, r.ref).eligible, true);
+    fs.writeFileSync(path.join(repo, 'new.js'), 'written after snapshot\n');
+    assert.match(snap.verifyAgainst(repo, r.ref).reason, /changed since snapshot/);
+    assert.equal(snap.verifyAgainst(repo, 'refs/gc-snapshots/nope').eligible, false);
+    assert.match(snap.snapshot(repo, { checkOnly: true, openHandles: () => true }).reason, /file open/);
+    g('update-index', '--assume-unchanged', 'a.js');
+    assert.match(snap.snapshot(repo, { checkOnly: true }).reason, /assume-unchanged\/skip-worktree path a\.js/);
+    g('update-index', '--no-assume-unchanged', 'a.js');
     g('add', 'a.js'); fs.writeFileSync(path.join(repo, 'a.js'), 'again\n');
     assert.match(snap.snapshot(repo).reason, /staged and unstaged/);
   } finally { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
@@ -263,6 +275,7 @@ test('gc-merged-worktrees.sh: idle landed job worktree with code edits is snapsh
     assert.equal(g('for-each-ref', 'refs/gc-snapshots/'), '', 'dry run writes no ref');
     const out = execFileSync('bash', [script], { env, encoding: 'utf8', timeout: 180000 });
     assert.match(out, /SNAPSHOT-REMOVE \[fx\] job-linear-BRO-1-idle .*"ref":"refs\/gc-snapshots\/job-linear-BRO-1-idle-/);
+    assert.doesNotMatch(out, /NOTE  \[fx\] job-linear-BRO-1-idle — edits snapshot not used/);
     assert.ok(!fs.existsSync(idle), 'idle worktree removed');
     assert.ok(fs.existsSync(path.join(fresh, 'note.js')), 'fresh worktree untouched');
     const ref = g('for-each-ref', '--format=%(refname)', 'refs/gc-snapshots/').trim();

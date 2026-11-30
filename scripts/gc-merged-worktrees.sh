@@ -371,9 +371,18 @@ snapshot_eligible() {
   is_stale "$1" "$RETIRE_STALE_DAYS" "${CURRENT_BUILD_ARTIFACT_DIRS[@]+"${CURRENT_BUILD_ARTIFACT_DIRS[@]}"}" || return 1
   command -v node >/dev/null 2>&1 && [ -f "$SCRIPT_DIR/lib/worktree-gc-snapshot.js" ]
 }
+# Not gc_probe: that supervisor is for read-only commands and SIGKILLs; this
+# writes objects and a ref, so it gets a TERM-sending timeout (the helper's own
+# git calls are bounded at 120s each). stdout survives a non-zero exit.
 snapshot_worktree() {
-  gc_probe 300 node "$SCRIPT_DIR/lib/worktree-gc-snapshot.js" --path="$1" "${@:2}" 2>/dev/null
+  if [ -n "${TIMEOUT_BIN:-}" ]; then
+    "$TIMEOUT_BIN" 600s node "$SCRIPT_DIR/lib/worktree-gc-snapshot.js" --path="$1" "${@:2}" 2>/dev/null
+  else
+    node "$SCRIPT_DIR/lib/worktree-gc-snapshot.js" --path="$1" "${@:2}" 2>/dev/null
+  fi
 }
+# The JSON's "ref" field (refs/gc-snapshots/... has no quotes or spaces).
+snapshot_ref_of() { [[ "$1" =~ \"ref\":\"(refs/gc-snapshots/[^\"]+)\" ]] && echo "${BASH_REMATCH[1]}"; }
 
 human_kb() {
   local kb="$1"
@@ -1027,6 +1036,7 @@ flush() {
       && snapshot_eligible "$path" \
       && snap_out=$(snapshot_worktree "$path") \
       && lease_still_clear "$path" \
+      && snapshot_worktree "$path" --verify-ref="$(snapshot_ref_of "$snap_out")" >/dev/null \
       && force_err=$(LC_ALL=C git worktree remove --force "$path" 2>&1); then
     # Edits are in a verified commit on refs/gc-snapshots/ before --force.
     log "SNAPSHOT-REMOVE [$CURRENT_REPO_NAME] $(basename "$path") — $branch merged, idle >${RETIRE_STALE_DAYS}d; uncommitted edits saved ($snap_out), worktree removed (branch kept)"
@@ -1049,6 +1059,9 @@ flush() {
     # first plain-remove's "dirty" refusal) is why the worktree survives —
     # e.g. it got locked in the gap between the two `git worktree remove`
     # calls, which would otherwise still be misreported as plain dirtiness.
+    if [ -n "${snap_out:-}" ]; then
+      log "NOTE  [$CURRENT_REPO_NAME] $(basename "$path") — edits snapshot not used for removal ($snap_out)"
+    fi
     diag_err="${force_err:-$remove_err}"
     case "$diag_err" in
       *"is locked"*|*"cannot remove a locked working tree"*)
