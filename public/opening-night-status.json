@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T17:44:55.428Z",
+  "generatedAt": "2026-11-30T18:02:04.367Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -929,9 +929,9 @@
       "status": "open",
       "slug": "adriana-mater-english-national-opera-west-end",
       "thumbnail": "/images/shows/adriana-mater-english-national-opera-west-end-2026/thumbnail.webp",
-      "siteScore": 67.88,
+      "siteScore": 68,
       "liveScore": 68,
-      "scoreDrift": 0.12000000000000455,
+      "scoreDrift": 0,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
@@ -1161,6 +1161,18 @@
           "m": 1,
           "n": 1,
           "bc": "waiting"
+        },
+        {
+          "t": "2026-11-30T18:02:04.367Z",
+          "rc": 8,
+          "s": 68,
+          "t1": 3,
+          "t2": 3,
+          "t3": 2,
+          "p": 6,
+          "m": 1,
+          "n": 1,
+          "bc": "waiting"
         }
       ]
     },
@@ -1174,9 +1186,9 @@
       "status": "open",
       "slug": "the-silence-and-the-noise-off-west-end",
       "thumbnail": "/images/shows/the-silence-and-the-noise-off-west-end-2026/thumbnail.jpg",
-      "siteScore": 81.01,
-      "liveScore": 81,
-      "scoreDrift": -0.010000000000005116,
+      "siteScore": 79.31,
+      "liveScore": 79,
+      "scoreDrift": -0.3100000000000023,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
@@ -1381,6 +1393,18 @@
           "t": "2026-11-30T16:30:30.652Z",
           "rc": 11,
           "s": 81.01,
+          "t1": 1,
+          "t2": 4,
+          "t3": 6,
+          "p": 9,
+          "m": 2,
+          "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-11-30T18:02:04.367Z",
+          "rc": 11,
+          "s": 79.31,
           "t1": 1,
           "t2": 4,
           "t3": 6,
@@ -1762,8 +1786,8 @@
       "t1": 1,
       "t2": 0,
       "t3": 6,
-      "positive": 7,
-      "mixed": 0,
+      "positive": 6,
+      "mixed": 1,
       "negative": 0,
       "readiness": {
         "ready": false,
@@ -1772,7 +1796,7 @@
           "T1:1/3",
           "T2:0/2"
         ],
-        "highConfidence": 7,
+        "highConfidence": 6,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -2575,9 +2599,9 @@
       "status": "open",
       "slug": "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end",
       "thumbnail": "/images/shows/feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/thumbnail.webp",
-      "siteScore": 84.68,
-      "liveScore": 85,
-      "scoreDrift": 0.3199999999999932,
+      "siteScore": 84.14,
+      "liveScore": 84,
+      "scoreDrift": -0.14000000000000057,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
@@ -2593,7 +2617,7 @@
         "reasons": [
           "T1:0/3"
         ],
-        "highConfidence": 10,
+        "highConfidence": 11,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -2722,6 +2746,18 @@
           "t": "2026-11-30T17:44:55.428Z",
           "rc": 12,
           "s": 84.68,
+          "t1": 0,
+          "t2": 5,
+          "t3": 7,
+          "p": 12,
+          "m": 0,
+          "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-11-30T18:02:04.367Z",
+          "rc": 12,
+          "s": 84.14,
           "t1": 0,
           "t2": 5,
           "t3": 7,
