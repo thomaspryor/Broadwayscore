@@ -28,6 +28,8 @@ test('dispatch restores before the rebuild; only cron saves, after it', () => {
   assert.match(restore.if, /github\.event_name == 'workflow_dispatch'/);
   assert.equal(restore.with.path, '.cache/rebuild-row-cache.json');
   assert.match(restore.with['restore-keys'], /^rebuild-row-cache-v1-\s*$/);
+  // Never a saved key's prefix (codex review): the newest entry must win, not an old one for a reused sha.
+  assert.equal(restore.with.key, 'rebuild-row-cache-v1-newest');
   assert.ok(idx('Restore row cache') < idx('Rebuild reviews.json'));
   const key = step('Row cache key');
   assert.match(key.if, /steps\.rebuild\.outcome == 'success'/);
