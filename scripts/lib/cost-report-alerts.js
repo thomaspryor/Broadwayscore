@@ -23,6 +23,11 @@ const KEYS = Object.freeze({
   browserbaseSpike: `${KEY_PREFIX}browserbase-spike`,
 });
 const CARD_KEYS = Object.freeze(Object.values(KEYS));
+// BRO-6867: scraper-cost-report.yml runs weekly (cron '0 14 * * 1') and every run
+// resolves each clear key, so an open row can read resolved only after the next
+// run. check-alert-condition-absent.js earliestPass reads this; a test keeps it
+// in step with the workflow cron.
+const RESOLVE_CADENCE_HOURS = 168;
 
 const FAILURES_THRESHOLD = 5;
 const SB_HIGH_CREDITS = 50000;
@@ -196,6 +201,7 @@ module.exports = {
   parseFailedByWorkflow,
   KEYS,
   CARD_KEYS,
+  RESOLVE_CADENCE_HOURS,
   FAILURES_THRESHOLD,
   BB_SPIKE_USD,
 };

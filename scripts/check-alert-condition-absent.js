@@ -259,6 +259,25 @@ function defaultQuietHoursFor(key) {
   return require('./lib/owner-alert-router.js').absenceQuietHoursFor(key);
 }
 
+// BRO-6867: families with no absence rule that ARE resolved explicitly, by a
+// scheduled job that re-evaluates them every run (route-cost-report-alerts.js
+// resolves every scraper-cost-report key whose red line is clear). Waiting
+// does make these pass: at the next run after lastSeen. Without this the probe
+// said "never" for them, and RECHECK-AFTER stamps on the report's own Monday
+// failed every time (the report fires ~9-12h after its 14:00 UTC cron, so a
+// Monday recheck still reads last week's row: BRO-6866/6867 on 2026-11-30).
+// periodHours is owned by the job's module; slackHours covers start-time jitter
+// (the report starts 8-12h after its cron, so run-to-run spread is up to ~4h,
+// plus the run's own length).
+const costReport = require('./lib/cost-report-alerts.js');
+const SCHEDULED_RESOLVERS = [
+  { keys: costReport.CARD_KEYS, periodHours: costReport.RESOLVE_CADENCE_HOURS, slackHours: 12, by: 'the weekly Scraper Cost Report (scraper-cost-report.yml)' },
+];
+
+function scheduledResolverFor(key) {
+  return SCHEDULED_RESOLVERS.find(({ keys }) => keys.includes(key)) || null;
+}
+
 /**
  * BRO-8426: the earliest moment this check can pass for `key`, so a
  * RECHECK-AFTER stamp is not set before it (BRO-7437 and BRO-7669 were
@@ -279,6 +298,12 @@ function earliestPass(ledgers, key, nowMs = Date.now(), { replay = replayOpening
     const lastSeen = ts(entry.lastSeen);
     if (!Number.isFinite(lastSeen)) continue;
     const quietHours = quietHoursFor(k);
+    const scheduled = quietHours == null ? scheduledResolverFor(k) : null;
+    if (scheduled) {
+      const atMs = lastSeen + (scheduled.periodHours + scheduled.slackHours) * 36e5;
+      if (!latest || atMs > latest.atMs) latest = { atMs, why: `"${k}" last fired ${entry.lastSeen}; ${scheduled.by} re-evaluates it every ${scheduled.periodHours}h, so it can read resolved no sooner than the next run, and only if that run sees it clear (allow ${scheduled.slackHours}h for start-time jitter)` };
+      continue;
+    }
     if (quietHours == null) {
       return { atMs: null, never: true, why: `"${k}" is open and the router never resolves it on quiet alone: it needs an explicit resolve, so waiting cannot make this check pass` };
     }

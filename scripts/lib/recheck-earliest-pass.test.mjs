@@ -61,3 +61,32 @@ test('alert row: the latest row across ledgers wins; a replay that decides means
   assert.equal(earliestPass(l, rk, NOW, { replay: () => ({ code: 0, message: 'PASS' }) }), null);
   assert.ok(earliestPass(l, rk, NOW, noReplay).atMs > NOW, 'replay undecided -> ledger window');
 });
+
+test('BRO-6867: a scraper-cost-report row is resolved by the next weekly report, not "never"', () => {
+  // Real shape from 2026-11-30: report fired Mon 11-24 01:35Z, recheck ran Mon 11-30
+  // before that day's report, read "firing", and handed both cards back to a worker.
+  const now = Date.parse('2026-11-30T12:24:00Z');
+  const lastSeen = '2026-11-24T01:35:46.401Z';
+  const at = (h) => new Date(now - h * H).toISOString();
+  for (const key of require('./cost-report-alerts.js').CARD_KEYS) {
+    assert.equal(absenceQuietHoursFor(key), null, 'no absence rule: only the report resolves it');
+    const led = [{ path: 'fixture', conditions: { 'heartbeat:x': { status: 'open', lastSeen: at(1) }, [key]: { status: 'open', lastSeen } } }];
+    const r = earliestPass(led, key, now, noReplay);
+    assert.notEqual(r.never, true, 'waiting for the next report does make it pass');
+    assert.equal(r.atMs, Date.parse(lastSeen) + 180 * H, 'next weekly run plus 12h jitter');
+    assert.ok(r.atMs > now, 'a Monday recheck is too early');
+    assert.match(r.why, /weekly Scraper Cost Report/);
+    assert.equal(earliestPass(led, key, Date.parse(lastSeen) + 181 * H, noReplay), null, 'after the next run: no window left');
+  }
+  const retired = 'scraper-cost-report:retired-key';
+  const led = [{ path: 'fixture', conditions: { 'heartbeat:x': { status: 'open', lastSeen: at(1) }, [retired]: { status: 'open', lastSeen } } }];
+  assert.equal(earliestPass(led, retired, now, noReplay).never, true, 'a key the report no longer evaluates is never resolved by it');
+});
+
+test('BRO-6867: the cost-report resolve cadence matches the workflow cron', async () => {
+  const fs = await import('node:fs');
+  const yml = fs.readFileSync(new URL('../../.github/workflows/scraper-cost-report.yml', import.meta.url), 'utf8');
+  const crons = [...yml.matchAll(/cron:\s*'([^']+)'/g)].map((m) => m[1]);
+  assert.deepEqual(crons, ['0 14 * * 1'], 'weekly, once: update RESOLVE_CADENCE_HOURS if this changes');
+  assert.equal(require('./cost-report-alerts.js').RESOLVE_CADENCE_HOURS, 168);
+});
