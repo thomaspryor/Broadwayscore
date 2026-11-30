@@ -906,15 +906,21 @@ function waitOnlyRemaining(remaining, nowMs = Date.now()) {
     if (!wait) return null;
     if (!latest || wait.ms > latest.ms) latest = wait;
   }
-  return { recheckAfter: latest.iso };
+  // The check the wait is for, when an item names one in backticks the recheck can run (safe form), so the nightly
+  // recheck runs it on the day instead of handing the card to a worker as untestable.
+  const { isSafeCheckCommand } = require('./autonomous-triage-core.js');
+  const { candidatesFrom } = require('./autonomous-verify-cmd.js');
+  const verify = items.flatMap((x) => candidatesFrom(x)).map((c) => c.trim()).find((c) => isSafeCheckCommand(c)) || null;
+  return { recheckAfter: latest.iso, verify };
 }
 
 /** BRO-8215. The note a wait-only partial landing is paused with: the stamp line first, so the recheck reads that date. */
-function waitParkBody({ recheckAfter, remaining = [], body = '' }) {
+function waitParkBody({ recheckAfter, verify = null, remaining = [], body = '' }) {
   return [
     `## Codex runner: landed, now waiting until ${recheckAfter}`,
     '',
     `RECHECK-AFTER: ${recheckAfter}`,
+    ...(verify ? [`VERIFY: ${verify}`] : []),
     '',
     'The change is on main. What is left on this card is a dated wait, so it is paused (not sent back to Todo) and the nightly recheck runs its check on that day.',
     '',
