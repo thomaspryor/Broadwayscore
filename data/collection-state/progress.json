@@ -1,27 +1,23 @@
 {
-  "processed": [
-    "fly-you-fools-off-west-end-2026/curtain-call-reviews--unknown.json",
-    "fly-you-fools-off-west-end-2026/north-west-end--unknown.json",
-    "fly-you-fools-off-west-end-2026/theupcoming--unknown.json"
+  "processed": [],
+  "failed": [
+    "a-christmas-carol-west-end-2026/stagetopage--unknown.json"
   ],
-  "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [
-      "fly-you-fools-off-west-end-2026/curtain-call-reviews--unknown.json",
-      "fly-you-fools-off-west-end-2026/north-west-end--unknown.json",
-      "fly-you-fools-off-west-end-2026/theupcoming--unknown.json"
-    ],
+    "playwright": [],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
     "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
+    "archiveToday": [
+      "data/review-texts/a-christmas-carol-west-end-2026/stagetopage--unknown.json"
+    ],
     "archive": []
   },
-  "startTime": "2026-11-30T16:05:45.903Z",
-  "lastProcessed": "fly-you-fools-off-west-end-2026/theupcoming--unknown.json",
+  "startTime": "2026-11-30T16:06:27.428Z",
+  "lastProcessed": "a-christmas-carol-west-end-2026/stagetopage--unknown.json",
   "log": []
 }
