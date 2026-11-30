@@ -3,7 +3,7 @@
     "postedDetection": "ok",
     "postedDetectionFailingSince": null,
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-11-30T05:08:18.075Z"
+    "lastRun": "2026-11-30T11:35:37.663Z"
   },
   "drafts": {
     "degenerates-off-broadway-2026": {
@@ -4062,6 +4062,68 @@
       "refreshedAt": "2026-11-30T05:08:18.075Z",
       "previousScore": 85,
       "previousReviewCount": 9
+    },
+    "the-snowman-off-west-end-2026": {
+      "showId": "the-snowman-off-west-end-2026",
+      "showTitle": "The Snowman",
+      "market": "off-west-end",
+      "subreddit": "TheWestEnd",
+      "score": 85,
+      "reviewCount": 10,
+      "url": "https://westendscorecard.com/show/the-snowman-west-end",
+      "notability": 38,
+      "createdAt": "2026-11-30T11:35:19.281Z",
+      "status": "ready",
+      "source": "claude-sonnet-5-5",
+      "lintProblems": [],
+      "title": "Reviews are in for The Snowman at the Peacock. 85/100 from 10 critics, with 5 raves and zero negative!",
+      "body": "I found 10 reviews: 5 raves, 4 positive, 1 mixed, zero negative.\n\nAudiences are at an A (across Seatplan, London Box Office, and Mezzanine).\n\nhttps://westendscorecard.com/show/the-snowman-west-end\n\nTerry Eastham at LondonTheatre1 wrote that The Snowman \"has rightfully taken its place among our Christmas theatrical traditions.\" Phoebe Taplin at The Reviews Hub called it \"an enchanting seasonal spectacle.\" The one mixed review came from Daz Gale at All That Dazzles, who described \"a conflicted and inconsistent experience.\" Which I kind of GET.\n\nI haven't seen this one yet, and I'm tempted. Anyone seen it?",
+      "why": "Leads with the show, the 85, and the zero negatives, then lets two rave quotes and the lone mixed review carry it, with the audience A backing up the critics, in Tom's casual 'I found' voice.",
+      "expectedPushback": "It's a Christmas show built for families, so of course it gets nice reviews, and 10 critics isn't much to go on.",
+      "suggestedReply": "Fair, 10 reviews is a small pile, and I'm just passing along what they wrote. I'm mostly curious whether it works for grown-ups too, which is why I asked if anyone's seen it.",
+      "personalLines": [
+        "I haven't seen this one yet, and I'm tempted.",
+        "Haven't seen it yet, but these reviews have me desperate to.",
+        "Still undecided on this one, I haven't seen it yet."
+      ],
+      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Reviews+are+in+for+The+Snowman+at+the+Peacock.+85%2F100+from+10+critics%2C+with+5+raves+and+zero+negative%21&text=I+found+10+reviews%3A+5+raves%2C+4+positive%2C+1+mixed%2C+zero+negative.%0A%0AAudiences+are+at+an+A+%28across+Seatplan%2C+London+Box+Office%2C+and+Mezzanine%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fthe-snowman-west-end%0A%0ATerry+Eastham+at+LondonTheatre1+wrote+that+The+Snowman+%22has+rightfully+taken+its+place+among+our+Christmas+theatrical+traditions.%22+Phoebe+Taplin+at+The+Reviews+Hub+called+it+%22an+enchanting+seasonal+spectacle.%22+The+one+mixed+review+came+from+Daz+Gale+at+All+That+Dazzles%2C+who+described+%22a+conflicted+and+inconsistent+experience.%22+Which+I+kind+of+GET.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+tempted.+Anyone+seen+it%3F",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+The+Snowman+at+the+Peacock.+85%2F100+from+10+critics%2C+with+5+raves+and+zero+negative%21&text=I+found+10+reviews%3A+5+raves%2C+4+positive%2C+1+mixed%2C+zero+negative.%0A%0AAudiences+are+at+an+A+%28across+Seatplan%2C+London+Box+Office%2C+and+Mezzanine%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fthe-snowman-west-end%0A%0ATerry+Eastham+at+LondonTheatre1+wrote+that+The+Snowman+%22has+rightfully+taken+its+place+among+our+Christmas+theatrical+traditions.%22+Phoebe+Taplin+at+The+Reviews+Hub+called+it+%22an+enchanting+seasonal+spectacle.%22+The+one+mixed+review+came+from+Daz+Gale+at+All+That+Dazzles%2C+who+described+%22a+conflicted+and+inconsistent+experience.%22+Which+I+kind+of+GET.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+tempted.+Anyone+seen+it%3F",
+      "crosspostSubreddit": null,
+      "crosspostSubmitUrl": null,
+      "emailedAt": "2026-11-30T11:37:58.252Z",
+      "emailedScore": 85,
+      "emailedReviewCount": 10
+    },
+    "santas-first-christmas-off-west-end-2026": {
+      "showId": "santas-first-christmas-off-west-end-2026",
+      "showTitle": "Santa's First Christmas",
+      "market": "off-west-end",
+      "subreddit": "TheWestEnd",
+      "score": 87,
+      "reviewCount": 8,
+      "url": "https://westendscorecard.com/show/santas-first-christmas-off-west-end",
+      "notability": 29,
+      "createdAt": "2026-11-30T11:35:37.662Z",
+      "status": "ready",
+      "source": "claude-sonnet-5-5",
+      "lintProblems": [],
+      "title": "Reviews are in for Santa's First Christmas at the Unicorn. 87/100 from 8 critics, and 7 of them are raves",
+      "body": "I found 8 reviews for this dance-based Christmas show: 7 raves, 1 positive.\n\nhttps://westendscorecard.com/show/santas-first-christmas-off-west-end\n\nCarole Gordon at North West End wrote \"This truly is a heartwarming show for the whole family.\" Nicola Claire at Seeing Dance wrote \"Rarely have I encountered a children’s production that gets so much so right.\" Meanwhile Penny Walshe at Theatre and Tonic said it \"might not give us the man himself in the bright red suit we all know and love, but it’s a cheerful and charming addition to the festive season.\"\n\nNo audience grade yet, since hardly any users have reviewed it on any of the sites.\n\nI haven't seen this one yet, and it sounds like a sweet one. Anyone taken kids (or gone without them)?",
+      "why": "Leads with the show and the number, then the hook of 7 raves out of 8 for a small kids' Christmas show, with short plain quotes and a real question.",
+      "expectedPushback": "Eight reviews for a children's show isn't much of a sample, and who needs a score for a Christmas show anyway?",
+      "suggestedReply": "Fair, 8 reviews is a small pile, and I'm not telling anyone how to pick a family outing. I just like passing along what the critics wrote when a little show gets a warm reception.",
+      "personalLines": [
+        "I haven't seen this one yet, but it's the kind of Christmas show I'd want to catch.",
+        "Haven't seen it yet, and I'm a little jealous of anyone who can pop in.",
+        "Haven't seen it, and I'm curious how the dance holds up for the grown-ups in the room."
+      ],
+      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Reviews+are+in+for+Santa%27s+First+Christmas+at+the+Unicorn.+87%2F100+from+8+critics%2C+and+7+of+them+are+raves&text=I+found+8+reviews+for+this+dance-based+Christmas+show%3A+7+raves%2C+1+positive.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fsantas-first-christmas-off-west-end%0A%0ACarole+Gordon+at+North+West+End+wrote+%22This+truly+is+a+heartwarming+show+for+the+whole+family.%22+Nicola+Claire+at+Seeing+Dance+wrote+%22Rarely+have+I+encountered+a+children%E2%80%99s+production+that+gets+so+much+so+right.%22+Meanwhile+Penny+Walshe+at+Theatre+and+Tonic+said+it+%22might+not+give+us+the+man+himself+in+the+bright+red+suit+we+all+know+and+love%2C+but+it%E2%80%99s+a+cheerful+and+charming+addition+to+the+festive+season.%22%0A%0ANo+audience+grade+yet%2C+since+hardly+any+users+have+reviewed+it+on+any+of+the+sites.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+it+sounds+like+a+sweet+one.+Anyone+taken+kids+%28or+gone+without+them%29%3F",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+Santa%27s+First+Christmas+at+the+Unicorn.+87%2F100+from+8+critics%2C+and+7+of+them+are+raves&text=I+found+8+reviews+for+this+dance-based+Christmas+show%3A+7+raves%2C+1+positive.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fsantas-first-christmas-off-west-end%0A%0ACarole+Gordon+at+North+West+End+wrote+%22This+truly+is+a+heartwarming+show+for+the+whole+family.%22+Nicola+Claire+at+Seeing+Dance+wrote+%22Rarely+have+I+encountered+a+children%E2%80%99s+production+that+gets+so+much+so+right.%22+Meanwhile+Penny+Walshe+at+Theatre+and+Tonic+said+it+%22might+not+give+us+the+man+himself+in+the+bright+red+suit+we+all+know+and+love%2C+but+it%E2%80%99s+a+cheerful+and+charming+addition+to+the+festive+season.%22%0A%0ANo+audience+grade+yet%2C+since+hardly+any+users+have+reviewed+it+on+any+of+the+sites.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+it+sounds+like+a+sweet+one.+Anyone+taken+kids+%28or+gone+without+them%29%3F",
+      "crosspostSubreddit": null,
+      "crosspostSubmitUrl": null,
+      "emailedAt": "2026-11-30T11:38:01.768Z",
+      "emailedScore": 87,
+      "emailedReviewCount": 8
     }
   }
 }
