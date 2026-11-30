@@ -67,6 +67,14 @@ jobs:
     #   total ~2330s = ~39 min, leaving ~6 min under 45 min.
     # tests/unit/rebuild-fast-push-retry.test.mjs re-checks this arithmetic.
     timeout-minutes: 45
+    # BRO-8503 per-show row cache. Job-level so the commit step's redo
+    # (rebuild-fast-redo.sh) uses the same mode as the first rebuild. Cron runs
+    # are full rebuilds that write a fresh cache; dispatches (press night) replay
+    # unchanged shows from it. The cache validates itself (every input file hash,
+    # env, Node major, 6h age, per-show signatures): a miss is a full rebuild,
+    # never wrong output. Rollback: make this 'off'.
+    env:
+      REBUILD_ROW_CACHE: ${{ github.event_name == 'workflow_dispatch' && 'on' || 'write' }}
 
     steps:
       - name: Checkout repository
@@ -220,6 +228,19 @@ jobs:
           restore-keys: |
             rebuild-fp-memo-v1-${{ hashFiles('scripts/lib/text-cleaning.js', 'scripts/lib/trailer-signatures.js', 'scripts/lib/page-furniture.js', 'scripts/lib/fingerprint-memo.js') }}-
 
+      # BRO-8503: dispatches restore the newest row cache a cron run saved.
+      # restore-keys picks the newest entry on this ref; the file itself
+      # decides whether it is still valid.
+      - name: Restore row cache
+        id: row_cache_restore
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: .cache/rebuild-row-cache.json
+          key: rebuild-row-cache-v1-${{ steps.review_texts_checkout.outputs.sha }}
+          restore-keys: |
+            rebuild-row-cache-v1-
+
       - name: Rebuild reviews.json
         id: rebuild
         env:
@@ -295,6 +316,32 @@ jobs:
         with:
           path: .cache/rebuild-fp-cache.json
           key: rebuild-fp-memo-v1-${{ hashFiles('scripts/lib/text-cleaning.js', 'scripts/lib/trailer-signatures.js', 'scripts/lib/page-furniture.js', 'scripts/lib/fingerprint-memo.js') }}-${{ steps.review_texts_checkout.outputs.sha }}
+
+      # BRO-8503: only cron (write mode) saves the row cache. The hour bucket
+      # gives each cron its own key, so a quiet day (same review-texts sha)
+      # still refreshes the cache instead of failing on an existing key and
+      # aging past the 6h limit. Pruned to the newest 2 right after (~150 MB
+      # each; actions-cache budget BRO-3887/BRO-7506).
+      - name: Row cache key
+        id: row_cache_key
+        if: always() && steps.rebuild.outcome == 'success' && github.event_name != 'workflow_dispatch' && hashFiles('.cache/rebuild-row-cache.json') != ''
+        run: echo "key=rebuild-row-cache-v1-${{ steps.review_texts_checkout.outputs.sha }}-$(date -u +%Y%m%d%H)" >> "$GITHUB_OUTPUT"
+
+      - name: Save row cache
+        id: save_row_cache
+        if: always() && steps.row_cache_key.outputs.key != ''
+        continue-on-error: true
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: .cache/rebuild-row-cache.json
+          key: ${{ steps.row_cache_key.outputs.key }}
+
+      - name: Prune row cache
+        if: always() && steps.save_row_cache.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/prune-github-actions-cache.js "rebuild-row-cache-v1-" --ref="${{ github.ref }}" --keep=2
 
       # BRO-3127: this step (and everything through "Verify all eligible
       # reviews scored" below) is gated on `always() && steps.rebuild.outcome
