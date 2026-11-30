@@ -126,6 +126,8 @@ on:
       - 'scripts/*.test.mjs'
       # BRO-7314: forecast backtest + its lib (research-only; test is covered by the glob above)
       - 'scripts/predict-critic-score.js'
+      # BRO-8547: scripts/check-cron-fire-rate.test.mjs requires it (judgeBasis band floor).
+      - 'scripts/check-cron-fire-rate.js'
       - 'scripts/lib/critic-score-forecast.js'
       # scripts/lib/check-orphan-commits.test.mjs requires ../check-orphan-commits.js
       # (a top-level scripts/ file, outside the glob above) and
