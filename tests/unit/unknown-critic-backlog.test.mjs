@@ -27,7 +27,7 @@ const { criticProfileKey } = require('../../scripts/lib/url-slug.js');
 const { extractByline, extractAllThatDazzlesPageByline, extractArtsdeskPageByline } = require('../../scripts/lib/byline-extraction.js');
 const { readPageByline } = require('../../scripts/lib/page-byline.js');
 const { decideByline, isOutletNamePlaceholder } = require('../../scripts/fix-printed-bylines.js');
-const { pageBylineRefusal } = require('../../scripts/lib/review-file-writer.js');
+const { pageBylineRefusal, isOutletRegistryName } = require('../../scripts/lib/review-file-writer.js');
 
 describe('live pages hide Unknown bylines', () => {
   test('ReviewsList credits the outlet staff instead of printing Unknown', () => {
@@ -123,4 +123,37 @@ test('page-override runs the Unknown-fill guards (placeholderNamed), and only wi
     fs.writeFileSync(path.join(show, 'all-that-dazzles-uk--daz-gale-2.json'), JSON.stringify({ ...rec, criticName: 'Someone' }));
     assert.equal(pageBylineRefusal(f, rec, { showId: 'some-show', criticName: 'Daz Gale', placeholderNamed: true }), 'sibling-same-url');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+// Codex cross-check on a5e7eb62c: the outlet-name guard refused real critics whose names also sit in
+// the outlet registry (a self-branded site's displayName, or a legacy critic-slug alias), on every
+// OTHER outlet: Aleks Sierz at The Arts Desk, Tim Teeman at the Daily Beast, Jesse Green at Vulture.
+describe('outlet-name guard keeps people who share a name with a registry outlet', () => {
+  test('known critics are never outlet-only names, on any outlet', () => {
+    for (const [name, outletId] of [
+      ['Aleks Sierz', 'artsdesk'], ['Aleks Sierz', 'sierz-co-uk'], ['Carole Di Tosti', 'theater-pizzazz'],
+      ['Carole Di Tosti', 'carole-di-tosti'], ['Tim Teeman', 'dailybeast'], ['David Cote', 'timeout'],
+      ['Jesse Green', 'vulture'], ['Chris Jones', 'nydailynews'], ['Maryam Philpott', 'thereviewshub'],
+      ['Joe Dziemianowicz', 'nydailynews'],
+    ]) assert.equal(isOutletRegistryName(name, outletId), false, `${name} @ ${outletId}`);
+  });
+  test('genuine outlet names stay outlet names on any outlet', () => {
+    for (const [name, outletId] of [
+      ['All That Dazzles', 'all-that-dazzles-uk'], ['The Arts Desk', 'artsdesk'], ['Cote Notices', 'artsdesk'], ['Islington Tribune', 'sierz-co-uk'],
+      ['BroadwayWorld', 'broadwayworld'], ['Chicago Tribune', 'artsdesk'], ['The New York Times', 'vulture'],
+      ['All That Dazzles', null],
+    ]) assert.equal(isOutletRegistryName(name, outletId), true, `${name} @ ${outletId}`);
+  });
+  test('a page byline naming a cross-outlet critic fills the Unknown file; an outlet name is refused', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro5572-'));
+    const show = path.join(dir, 'some-show');
+    fs.mkdirSync(show);
+    const f = path.join(show, 'artsdesk--unknown.json');
+    const rec = { outletId: 'artsdesk', outlet: 'The Arts Desk', criticName: 'Unknown', url: 'https://theartsdesk.com/theatre/some-show-review' };
+    fs.writeFileSync(f, JSON.stringify(rec));
+    try {
+      assert.equal(pageBylineRefusal(f, rec, { showId: 'some-show', criticName: 'Aleks Sierz' }), null);
+      assert.equal(pageBylineRefusal(f, rec, { showId: 'some-show', criticName: 'Rolling Stone' }), 'outlet-name');
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  });
 });

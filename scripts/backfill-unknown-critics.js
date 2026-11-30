@@ -342,10 +342,11 @@ const MAX_CONSECUTIVE_FETCH_ERRORS = 10;
 
 /**
  * Pure: which Unknown-critic entries to try this run, in order.
- * Verbatim-name junk bylines first (no fetch), then open/previews shows,
+ * Verbatim-name junk bylines first (no fetch), then files hasFreeName(u)
+ * says the stored text already names (no fetch), then open/previews shows,
  * then never-attempted, then oldest attempt.
  */
-function orderCriticCandidates(entries, { openShowIds = new Set(), now = Date.now(), retryDays = CRITIC_RETRY_DAYS } = {}) {
+function orderCriticCandidates(entries, { openShowIds = new Set(), now = Date.now(), retryDays = CRITIC_RETRY_DAYS, hasFreeName = null } = {}) {
   const eligible = entries.filter(u => {
     const d = u.data || {};
     if (d.wrongProduction || d.duplicateOf || d._locked === true || d.criticNameManual) return false;
@@ -362,13 +363,44 @@ function orderCriticCandidates(entries, { openShowIds = new Set(), now = Date.no
   // BRO-4502: junk bylines that carry the real name verbatim cost no fetch,
   // so they go first; behind ~1,150 Unknowns at 150/run they waited days.
   const verbatim = u => (nameFromJunkCriticName(u.data.criticName) ? 0 : 1);
+  // Computed once per entry: hasFreeName may run the extractors and writer guards.
+  const free = new Map(eligible.map(u => [u, typeof hasFreeName === 'function' && verbatim(u) === 1 && hasFreeName(u) ? 0 : 1]));
   return eligible.sort((a, b) => {
     if (verbatim(a) !== verbatim(b)) return verbatim(a) - verbatim(b);
+    if (free.get(a) !== free.get(b)) return free.get(a) - free.get(b);
     const ao = openShowIds.has(a.dir) ? 0 : 1;
     const bo = openShowIds.has(b.dir) ? 0 : 1;
     if (ao !== bo) return ao - bo;
     return lastAt(a) - lastAt(b);
   });
+}
+
+/**
+ * A byline already on file for this Unknown entry, no fetch: the collector's
+ * extractedByline (Strategy 1), else the stored fullText (Strategy 1b, BRO-171:
+ * talkinbroadway prints "Theatre Review by <Name> - <date>" in the body).
+ * outletRule: the name came from this outlet's own printed-credit rule (byline-from-text.js),
+ * the only source trusted enough to jump the queue; the generic readers and an old collector
+ * extractedByline have misread epigraphs and line breaks ("Anton Chekhov", "Ross\n\nAndrew").
+ * @returns {{critic: string, method: 'extractedByline'|'stored-text', outletRule?: true}|null}
+ */
+function storedBylineFor(u) {
+  const d = (u && u.data) || {};
+  if (d.extractedByline && d.extractedByline !== 'Unknown' && !isRejectName(d.extractedByline)) {
+    return { critic: d.extractedByline, method: 'extractedByline' };
+  }
+  if (!d.fullText) return null;
+  // Outlets that print the critic as a credit line in the article (South London "writes X",
+  // All That Dazzles "Review by X", Time Out "Written by X <role>"): read it from the text first.
+  // BRO-7165: then the head/closing-credit patterns (markaspen, firstnightmagazine,
+  // a-youngish-perspective, Plays International in any town) before the generic HTML guess.
+  const printed = extractBylineFromText(u.outletId, d.fullText);
+  if (printed && printed.known && printed.name) {
+    return isRejectName(printed.name) ? null : { critic: printed.name, method: 'stored-text', outletRule: true };
+  }
+  const fromText = (extractCriticFromFullText(u.outletId, d.fullText, { showTitle: d.showTitle }) || {}).name
+    || readPageBylineForShow({ html: d.fullText, text: d.fullText, url: u.url, outletId: u.outletId && u.outletId !== 'unknown' ? u.outletId : undefined }).criticName;
+  return fromText && !isRejectName(fromText) ? { critic: fromText, method: 'stored-text' } : null;
 }
 
 function loadOpenShowIds() {
@@ -390,7 +422,17 @@ async function phaseB(unknownCritics) {
   console.log('\n=== PHASE B: Critic Enrichment ===');
   const { applyPageByline } = require('./lib/review-file-writer');
   const { extractArticleTextFromUrl } = require('./lib/article-extractor');
-  const ordered = orderCriticCandidates(unknownCritics, { openShowIds: loadOpenShowIds() });
+  // BRO-5572: a file whose stored text names a critic by the outlet's own credit rule, which the
+  // writer guards accept, costs no fetch, so it goes ahead of the fetch queue; behind ~3,700 due
+  // files at 150 per 12-minute run, ~180 such files waited days while the budget went on fetches.
+  const freeName = (u) => {
+    const s = storedBylineFor(u);
+    if (!s || !s.outletRule) return false;
+    try {
+      return applyPageByline(u.filePath, u.data, { showId: u.dir, criticName: s.critic, source: s.method, dryRun: true }).applied === true;
+    } catch { return false; }
+  };
+  const ordered = orderCriticCandidates(unknownCritics, { openShowIds: loadOpenShowIds(), hasFreeName: freeName });
   const toProcess = limit ? ordered.slice(0, limit) : ordered;
   console.log(`Found ${unknownCritics.length} files with unknown or junk critic, ${ordered.length} due (not flagged, not tried in ${CRITIC_RETRY_DAYS}d), processing ${toProcess.length}`);
 
@@ -432,24 +474,9 @@ async function phaseB(unknownCritics) {
     const fromJunk = nameFromJunkCriticName(u.data.criticName);
     if (fromJunk) { report(tryName(fromJunk, 'junk-byline'), fromJunk, 'junk-byline'); continue; }
 
-    // Strategy 1: a byline the collector already read off this page.
-    // Strategy 1b: re-run extraction against the stored fullText (BRO-171:
-    // talkinbroadway prints "Theatre Review by <Name> - <date>" in the body).
+    // Strategies 1/1b (storedBylineFor): a byline already on file, no fetch.
     // A stored name the guards refuse falls through to a fresh page fetch.
-    let stored = null;
-    if (u.data.extractedByline && u.data.extractedByline !== 'Unknown' && !isRejectName(u.data.extractedByline)) {
-      stored = { critic: u.data.extractedByline, method: 'extractedByline' };
-    } else if (u.data.fullText) {
-      // Outlets that print the critic as a credit line in the article (South London "writes X",
-      // All That Dazzles "Review by X", Time Out "Written by X <role>"): read it from the text first.
-      // BRO-7165: then the head/closing-credit patterns (markaspen, firstnightmagazine,
-      // a-youngish-perspective, Plays International in any town) before the generic HTML guess.
-      const printed = extractBylineFromText(u.outletId, u.data.fullText);
-      const fromText = (printed && printed.known && printed.name)
-        || (extractCriticFromFullText(u.outletId, u.data.fullText, { showTitle: u.data.showTitle }) || {}).name
-        || readPageBylineForShow({ html: u.data.fullText, text: u.data.fullText, url: u.url, outletId: u.outletId && u.outletId !== 'unknown' ? u.outletId : undefined }).criticName;
-      if (fromText && !isRejectName(fromText)) stored = { critic: fromText, method: 'stored-text' };
-    }
+    const stored = storedBylineFor(u);
     if (stored) {
       const res = tryName(stored.critic, stored.method);
       if (res.applied || skipHttp) { report(res, stored.critic, stored.method); continue; }
@@ -519,7 +546,7 @@ async function main() {
   console.log('\nDone.');
 }
 
-module.exports = { updateReviewFile, orderCriticCandidates, CRITIC_RETRY_DAYS, FETCH_ERROR_RETRY_DAYS };
+module.exports = { updateReviewFile, orderCriticCandidates, storedBylineFor, CRITIC_RETRY_DAYS, FETCH_ERROR_RETRY_DAYS };
 
 if (require.main === module) {
   main()

@@ -16,7 +16,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
-const { orderCriticCandidates, CRITIC_RETRY_DAYS, FETCH_ERROR_RETRY_DAYS } = require('../../scripts/backfill-unknown-critics');
+const { orderCriticCandidates, storedBylineFor, CRITIC_RETRY_DAYS, FETCH_ERROR_RETRY_DAYS } = require('../../scripts/backfill-unknown-critics');
 const { applyPageByline, pageBylineRefusal } = require('../../scripts/lib/review-file-writer');
 
 const NOW = Date.parse('2026-10-01T12:00:00Z');
@@ -49,6 +49,25 @@ describe('orderCriticCandidates', () => {
       e('s', 'noauthor--unknown.json', { criticBackfillAttempt: { at: daysAgo(FETCH_ERROR_RETRY_DAYS + 0.5), result: 'no-author' } }),
     ];
     assert.deepEqual(orderCriticCandidates(list, { now: NOW }).map(x => x.file), ['fetch--unknown.json']);
+  });
+
+  test('BRO-5572: a file the stored text already names goes ahead of the fetch queue (after verbatim junk)', () => {
+    const list = [
+      e('open-a', 'a--unknown.json'),
+      e('closed-b', 'sierz-co-uk--unknown.json', { fullText: 'x'.repeat(300) }),
+      e('closed-c', 'c--unknown.json', { criticName: 'Read more articles by Carol Rocamora' }),
+    ];
+    const free = u => !!storedBylineFor({ ...u, outletId: u.file.split('--')[0] });
+    const out = orderCriticCandidates(list, { openShowIds: new Set(['open-a']), now: NOW, hasFreeName: free });
+    assert.deepEqual(out.map(x => x.dir), ['closed-c', 'closed-b', 'open-a']);
+    // Without the predicate the old order holds: open show before the closed stored-text file.
+    assert.deepEqual(orderCriticCandidates(list, { openShowIds: new Set(['open-a']), now: NOW }).map(x => x.dir), ['closed-c', 'open-a', 'closed-b']);
+  });
+
+  test('storedBylineFor: extractedByline first, then the outlet text rule, else null', () => {
+    assert.deepEqual(storedBylineFor({ outletId: 'x', data: { extractedByline: 'Jane Smith' } }), { critic: 'Jane Smith', method: 'extractedByline' });
+    assert.deepEqual(storedBylineFor({ outletId: 'sierz-co-uk', data: { fullText: 'y'.repeat(300) } }), { critic: 'Aleks Sierz', method: 'stored-text', outletRule: true });
+    assert.equal(storedBylineFor({ outletId: 'x', data: {} }), null);
   });
 
   test('flagged, locked and hand-set files are never candidates', () => {
