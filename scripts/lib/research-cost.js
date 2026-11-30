@@ -115,6 +115,8 @@ const MODEL_SHUTDOWNS = {
   // workflow that still names them.
   'gpt-4o': '2027-01-14',
   'gpt-4o-mini': '2027-01-14',
+  // BRO-8052: video-proto/tts.js moved to gpt-realtime-2.1-mini; the guard now fails any caller still naming these.
+  'gpt-4o-mini-tts': '2027-01-06',
   // BRO-7385: every Gemini 2.5 pin moved (SCORING_GEMINI BRO-7511, GEMINI_FLASH/GEMINI_PRO,
   // COMPARATIVE_GEMINI after its own rule-13 A/B), so these left ACCEPTED_SHUTDOWNS and
   // the guard now fails any script or workflow that still names them.
@@ -132,11 +134,6 @@ const MODEL_SHUTDOWNS = {
 // two days before its cutoff with a production caller still pinned).
 const ACCEPTED_SHUTDOWN_MIN_DAYS = 14;
 const ACCEPTED_SHUTDOWNS = {
-  // BRO-7441: video-proto/tts.js uses audio/speech. OpenAI names
-  // gpt-realtime-2.1-mini as the replacement, requiring a Realtime integration
-  // and a voice/timing A/B before changing the social-video voiceover.
-  // https://developers.openai.com/api/docs/deprecations (checked 2026-11-16).
-  'gpt-4o-mini-tts': '2027-01-06',
 };
 
 /**

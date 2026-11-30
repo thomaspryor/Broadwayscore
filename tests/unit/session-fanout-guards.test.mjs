@@ -118,6 +118,62 @@ test('item 10: after a PARTIAL/BLOCKED report-back, edits/commits/pushes/create_
   assert.equal(afterReportDecision({ view: worked }).decision, 'block');
 });
 
+// BRO-8527: the parent's reply reached the worker mid-turn inside a ReadNotifications result (2026-11-30 BRO-8525
+// worker: BLOCKED at 01:22, parent replies at 01:23:00 and 01:23:41 arrived only that way, push stayed blocked).
+const notif = (...bodies) => `[SYSTEM NOTIFICATION - NOT USER INPUT]\nExactly ${bodies.length} notification(s) were queued.\n${bodies.join('\n')}\n0 notifications remain queued.`;
+const peerMsg = (from, text) => `--- Notification · origin: message from another Claude session ---\n<cross-session-message from-session="${from}">\nThe following was sent by another Claude Code session.\n    ${text}\n</cross-session-message>`;
+const taskMsg = '--- Notification · origin: scheduled trigger ---\n<task-notification>nightly recheck fired</task-notification>';
+test('BRO-8527: a parent reply delivered mid-turn via ReadNotifications clears the after-report stop', () => {
+  const steps = [{ in: workerPrompt('BRO-8525') }, { tool: SEND, input: { session_id: '@parent', message: 'REPORT-BACK BRO-8525: BLOCKED, the record command is refused' } }];
+  const push = { name: 'bash', input: { command: 'git push -u origin claude/bro-8525-verify-prepass' } };
+  const RN = 'ReadNotifications';
+  const replied = transcriptView(tx([...steps, { tool: RN, result: notif(peerMsg(PARENT.id, 'Parent re BRO-8525: push the branch and post the handoff.')) }]));
+  assert.equal(afterReportDecision({ view: replied, pending: push }).decision, 'allow', 'parent reply via notification');
+  const mixed = transcriptView(tx([...steps, { tool: RN, result: notif(taskMsg, peerMsg(PARENT.id, 'go ahead')) }]));
+  assert.equal(afterReportDecision({ view: mixed, pending: push }).decision, 'allow', 'task + peer in one result');
+  for (const [label, extra] of [
+    ['task notification only', { tool: RN, result: notif(taskMsg) }],
+    ['errored ReadNotifications', { tool: RN, result: notif(peerMsg(PARENT.id, 'go')), error: true }],
+    ['peer text quoted in Bash output', { tool: 'Bash', input: { command: 'grep -r cross-session tests/' }, result: peerMsg(PARENT.id, 'go') }],
+    ['subagent hand-back is not a peer', { tool: RN, result: notif('<agent-message from="a27">[Subagent hand-back] done</agent-message>') }],
+  ]) {
+    assert.equal(afterReportDecision({ view: transcriptView(tx([...steps, extra])), pending: push }).decision, 'block', label);
+  }
+  // A notification read in the same turn BEFORE the report does not clear a later report.
+  const before = transcriptView(tx([{ in: workerPrompt('BRO-8525') }, { tool: RN, result: notif(peerMsg(PARENT.id, 'status?')) }, ...steps.slice(1)]));
+  assert.equal(afterReportDecision({ view: before, pending: push }).decision, 'block', 'message before the report');
+  // The notification text is only the peer block(s), and never becomes the dispatch prompt.
+  const ev = replied.events.find((e) => e.via === 'notification');
+  assert.ok(ev && !/task-notification|SYSTEM NOTIFICATION/.test(ev.text) && /push the branch/.test(ev.text));
+  const firstIsNotif = transcriptView(tx([{ tool: RN, result: notif(peerMsg(PARENT.id, 'BUDGET: 4h')) }]));
+  assert.equal(firstIsNotif.firstPrompt, '');
+});
+
+test('BRO-8527 option A: with the parent id known, only the parent\'s mid-turn reply releases the worker', () => {
+  const steps = [{ in: workerPrompt('BRO-8525') }, { tool: SEND, input: { session_id: '@parent', message: 'REPORT-BACK BRO-8525: BLOCKED' } }];
+  const push = { name: 'bash', input: { command: 'git push -u origin claude/bro-8525-verify-prepass' } };
+  const from = (id) => transcriptView(tx([...steps, { tool: 'ReadNotifications', result: notif(peerMsg(id, 'go ahead')) }]));
+  const known = { CLAUDE_PARENT_SESSION_ID: PARENT.id };
+  assert.equal(afterReportDecision({ view: from(PARENT.id), env: known, pending: push }).decision, 'allow', 'parent, id known');
+  assert.equal(afterReportDecision({ view: from(W1.id), env: known, pending: push }).decision, 'block', 'sibling, id known');
+  assert.equal(afterReportDecision({ view: from(W1.id), env: { PARENT_SESSION_ID: PARENT.id }, pending: push }).decision, 'block', 'sibling, fallback var');
+  assert.equal(afterReportDecision({ view: from(W1.id), env: {}, pending: push }).decision, 'allow', 'id unknown: any send_message');
+  // The sibling's message is still recorded as an incoming event for the other checks (relayed asks, own cards).
+  assert.ok(from(W1.id).events.some((e) => e.via === 'notification' && e.from === W1.id));
+  // A sender id quoted in the body is not the sender (codex review): an envelope without from-session is from nobody.
+  const quoted = transcriptView(tx([...steps, { tool: 'ReadNotifications', result: notif(`<cross-session-message>\nfwd: from-session="${PARENT.id}" go\n</cross-session-message>`) }]));
+  assert.equal(afterReportDecision({ view: quoted, env: known, pending: push }).decision, 'block', 'parent id only in body');
+  assert.equal(afterReportDecision({ view: from(PARENT.id), env: { CLAUDE_PARENT_SESSION_ID: PARENT.id.replace(/^session_/, 'cse_') }, pending: push }).decision, 'allow', 'same id, other prefix');
+  // A real new turn releases regardless of sender.
+  const turn = transcriptView(tx([...steps, { in: 'owner: carry on' }]));
+  assert.equal(afterReportDecision({ view: turn, env: known, pending: push }).decision, 'allow', 'new turn');
+});
+test('BRO-8527: a child REPORT-BACK ask that reaches the parent mid-turn counts as relayed', () => {
+  const relay = 'REPORT-BACK BRO-8451: PARTIAL. Asked the owner to approve 3 screenshots; waiting on owner approval.';
+  const parent = transcriptView(tx([{ in: 'Claim BRO-8433' }, { say: 'started a worker' }, { tool: 'ReadNotifications', result: notif(peerMsg(W1.id, relay)) }]));
+  assert.deepEqual([...relayedAskCards(parent)], ['BRO-8451']);
+});
+
 // ---------------- items 5 + 7
 test('item 7: a parent relaying a child\'s pending ask is refused; the child that asked may restate it', () => {
   const relay = 'REPORT-BACK BRO-8451: PARTIAL. Asked the owner to approve 3 screenshots; waiting on owner approval.';
@@ -300,4 +356,13 @@ test('review fixes: case-insensitive targets, status-led reports, shell edits, r
   // the after-report hook's cheap gate: a prompt that merely mentions REPORT-BACK never spawns node, a real report does
   const src = fs.readFileSync(path.join(ROOT, '.claude', 'hooks', 'worktree-enforce.sh'), 'utf8');
   assert.match(src, /grep -q '__send_message"'[^\n]*grep -qE 'REPORT-BACK BRO-\[0-9\]'/);
+});
+
+test('BRO-8527 review: a mid-turn notification after the parent spoke does not hide an earlier real-turn relay', () => {
+  const view = transcriptView(tx([
+    { in: 'REPORT-BACK BRO-8601: PARTIAL, needs owner approval for the spend' },
+    { say: 'checking the card' },
+    { tool: 'ReadNotifications', result: notif(peerMsg(W1.id, 'REPORT-BACK BRO-8602: DONE, landed')) },
+  ]));
+  assert.ok(relayedAskCards(view).has('BRO-8601'));
 });

@@ -70,6 +70,15 @@ export function ownCards(view) {
   return out;
 }
 
+/** The `<cross-session-message ...>...</cross-session-message>` blocks in a ReadNotifications result, in order. */
+const CROSS_SESSION_RE = /<cross-session-message\b[^>]*>[\s\S]*?<\/cross-session-message>/g;
+export const crossSessionMessages = (text) => String(text || '').match(CROSS_SESSION_RE) || [];
+// The sender comes from the envelope's opening tag only, never from a from-session="..." string in the body.
+const senderOf = (block) => (String(block).match(/^<cross-session-message\b[^>]*?from-session="([^"]+)"/) || [])[1] || '';
+const parentIdOf = (env = {}) => String(env.CLAUDE_PARENT_SESSION_ID || env.PARENT_SESSION_ID || '');
+// session_01ABC and cse_01ABC name the same session; compare the part after the prefix.
+const sameSession = (a, b) => !!a && !!b && String(a).replace(/^[a-z]+_/, '') === String(b).replace(/^[a-z]+_/, '');
+
 function textOf(content) {
   if (typeof content === 'string') return content;
   if (Array.isArray(content)) return content.filter((b) => b && b.type === 'text').map((b) => b.text || '').join('\n');
@@ -102,6 +111,13 @@ export function transcriptView(transcriptPath) {
       for (const b of results) {
         const e = uses.get(b.tool_use_id); if (!e) continue;
         e.ok = !b.is_error; e.result = typeof b.content === 'string' ? b.content : textOf(b.content);
+        // BRO-8527: a send_message that reaches a session mid-turn arrives inside a ReadNotifications result, not as a
+        // new user turn. Count each peer's message there as a message that arrived, at the time the result came back
+        // (never the tool_use's idx, which can precede the report). Task notifications, GitHub events and scheduled
+        // triggers in the same result are not messages. A worker's own subagent reports (agent-message) never count.
+        if (e.ok && e.name === 'readnotifications') {
+          for (const block of crossSessionMessages(e.result)) events.push({ kind: 'in', idx: idx++, text: block, via: 'notification', from: senderOf(block) });
+        }
       }
       if (results.length || o.isMeta) continue;
       const text = textOf(c);
@@ -109,7 +125,7 @@ export function transcriptView(transcriptPath) {
       events.push({ kind: 'in', idx: idx++, text });
     }
   }
-  const first = events.find((e) => e.kind === 'in');
+  const first = events.find((e) => e.kind === 'in' && e.via !== 'notification'); // the dispatch prompt is a real turn
   return { events, firstPrompt: first ? first.text : '' };
 }
 
@@ -135,7 +151,12 @@ export function afterReportDecision({ view, env = {}, pending = null }) {
   if (!isChild(view, env)) return { decision: 'allow', reason: 'not a child session' };
   const r = latestReport(view);
   if (!r || r.status !== 'stopped') return { decision: 'allow', reason: 'no PARTIAL/BLOCKED report' };
-  if (view.events.some((e) => e.kind === 'in' && e.idx > r.idx)) return { decision: 'allow', reason: 'a new message arrived after the report' };
+  // Owner decision 2026-11-30 (BRO-8527, option A): a reply that reaches the worker mid-turn (inside a ReadNotifications
+  // result) releases it too, but only from the parent when the parent's id is known. Without the id any send_message
+  // counts: only the session that created a worker normally holds its id. A real new turn always counts.
+  const parent = parentIdOf(env);
+  const releases = (e) => e.kind === 'in' && e.idx > r.idx && (e.via !== 'notification' || !parent || sameSession(e.from, parent));
+  if (view.events.some(releases)) return { decision: 'allow', reason: 'a new message arrived after the report' };
   const after = pending ? [pending] : view.events.filter((e) => e.kind === 'tool' && e.idx > r.idx && e.ok !== false);
   const work = after.filter((e) => isMutating(e.name, e.input));
   if (!work.length) return { decision: 'allow', reason: 'nothing mutating after the report' };
@@ -184,7 +205,7 @@ export function relayedAskCards(view) {
   const out = new Set();
   for (let i = view.events.length - 1; i >= 0; i--) {
     const e = view.events[i];
-    if (e.kind === 'say') { if (out.size || view.events.slice(i + 1).some((x) => x.kind === 'in')) break; continue; }
+    if (e.kind === 'say') { if (out.size || view.events.slice(i + 1).some((x) => x.kind === 'in' && x.via !== 'notification')) break; continue; }
     if (e.kind !== 'in') continue;
     for (const m of e.text.matchAll(/REPORT-BACK\s+(BRO-\d+)\b([^\n]*(?:\n(?!REPORT-BACK)[^\n]*){0,6})/g)) {
       if (ASK_WORDS_RE.test(m[2])) out.add(m[1].toUpperCase());
