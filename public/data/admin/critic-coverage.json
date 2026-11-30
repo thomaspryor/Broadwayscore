@@ -1,80 +1,20 @@
 {
-  "generatedAt": "2026-11-30T22:30:47.402Z",
+  "generatedAt": "2026-11-30T22:46:46.077Z",
   "current": {
-    "totalCritics": 181,
-    "totalGaps": 89,
+    "totalCritics": 180,
+    "totalGaps": 87,
     "gapsByBucket": {
       "A": 0,
       "B": 2,
-      "C": 86,
+      "C": 84,
       "D": 1,
       "E": 0
     },
     "gapsBySource": {
-      "muckrack": 89
+      "muckrack": 87
     }
   },
   "history": [
-    {
-      "date": "2026-08-31",
-      "timestamp": "2026-08-31T16:41:47.718Z",
-      "totalCritics": 84,
-      "totalGaps": 677,
-      "gapsByBucket": {
-        "A": 21,
-        "B": 14,
-        "C": 636,
-        "D": 6,
-        "E": 0
-      },
-      "gapsBySource": {
-        "muckrack": 677
-      },
-      "perCritic": {
-        "Elysa Gardner": 88,
-        "Steven Suskin": 33,
-        "Andrzej Lukowski": 31,
-        "Sarah Hemming": 31,
-        "Joey Sims": 31,
-        "Dan Rubins": 30,
-        "Austin Fimmano": 29,
-        "Frank Scheck": 27,
-        "Tim Bano": 27,
-        "Roma Torre": 26,
-        "David Finkle": 26,
-        "Brittani Samuel": 24,
-        "Juan A. Ramirez": 24,
-        "Bob Verini": 21,
-        "Patrick Marmion": 17,
-        "Pete Hempstead": 16,
-        "Laura Collins-Hughes": 15,
-        "Anya Ryan": 15,
-        "Arifa Akbar": 13,
-        "Hayley Levitt": 12,
-        "Tom Wicker": 12,
-        "David Rooney": 11,
-        "Matt Wolf": 11,
-        "Jonathan Mandell": 10,
-        "Helen Shaw": 10,
-        "Kyle Turner": 10,
-        "Sara Holdren": 9,
-        "Dave Fargnoli": 9,
-        "Julia Rank": 9,
-        "Sam Marlowe": 8,
-        "Charles Isherwood": 7,
-        "Matt Windman": 6,
-        "Christopher Kelly": 6,
-        "Tim Teeman": 5,
-        "Jackson McHenry": 4,
-        "Chris Jones": 3,
-        "Jesse Green": 3,
-        "Alexis Soloski": 2,
-        "Frank Rizzo": 2,
-        "Alice Saville": 2,
-        "Michael Musto": 1,
-        "Dominic Maxwell": 1
-      }
-    },
     {
       "date": "2026-09-14",
       "timestamp": "2026-09-14T15:43:56.307Z",
@@ -444,15 +384,39 @@
         "Sara Holdren": 3,
         "Laura Collins-Hughes": 2
       }
+    },
+    {
+      "date": "2026-11-30",
+      "timestamp": "2026-11-30T22:22:20.707Z",
+      "totalCritics": 180,
+      "totalGaps": 87,
+      "gapsByBucket": {
+        "A": 0,
+        "B": 2,
+        "C": 84,
+        "D": 1,
+        "E": 0
+      },
+      "gapsBySource": {
+        "muckrack": 87
+      },
+      "perCritic": {
+        "Elysa Gardner": 72,
+        "Helen Shaw": 4,
+        "Jackson McHenry": 4,
+        "Maya Phillips": 4,
+        "Sara Holdren": 2,
+        "Laura Collins-Hughes": 1
+      }
     }
   ],
   "topCriticsByGap": [
     {
       "name": "Elysa Gardner",
-      "outlet": "usatoday",
+      "outlet": "new-york-sun",
       "tier": 2,
       "missingCount": 72,
-      "lastDate": "2026-11-21"
+      "lastDate": "2026-11-25"
     },
     {
       "name": "Helen Shaw",
@@ -479,33 +443,19 @@
       "name": "Sara Holdren",
       "outlet": "vulture",
       "tier": 1,
-      "missingCount": 3,
-      "lastDate": "2026-11-22"
+      "missingCount": 2,
+      "lastDate": "2026-11-23"
     },
     {
       "name": "Laura Collins-Hughes",
       "outlet": "nytimes",
       "tier": 1,
-      "missingCount": 2,
-      "lastDate": "2026-11-11"
+      "missingCount": 1,
+      "lastDate": "2026-11-23"
     },
     {
       "name": "Jonathan Mandell",
       "outlet": "nyt-theater",
-      "tier": 2,
-      "missingCount": 0,
-      "lastDate": "2026-11-21"
-    },
-    {
-      "name": "Charles Isherwood",
-      "outlet": "wsj",
-      "tier": 1,
-      "missingCount": 0,
-      "lastDate": "2026-11-19"
-    },
-    {
-      "name": "Chris Jones",
-      "outlet": "chicagotribune",
       "tier": 2,
       "missingCount": 0,
       "lastDate": "2026-11-23"
@@ -515,7 +465,21 @@
       "outlet": "lighting-and-sound-america",
       "tier": 2,
       "missingCount": 0,
-      "lastDate": "2026-11-23"
+      "lastDate": "2026-11-25"
+    },
+    {
+      "name": "Chris Jones",
+      "outlet": "chicagotribune",
+      "tier": 2,
+      "missingCount": 0,
+      "lastDate": "2026-11-24"
+    },
+    {
+      "name": "Charles Isherwood",
+      "outlet": "wsj",
+      "tier": 1,
+      "missingCount": 0,
+      "lastDate": "2026-11-25"
     }
   ]
 }
