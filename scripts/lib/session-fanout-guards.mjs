@@ -133,9 +133,9 @@ export function transcriptView(transcriptPath) {
     // the envelope pairs with its enqueue, and it drains the anonymous queue notice that stood for it. Like the ReadNotifications
     // path, a message stamped after a PARTIAL/BLOCKED report releases the worker (afterReportDecision), even if the parent sent it earlier.
     if (o.type === 'attachment' && o.attachment && o.attachment.type === 'queued_command' && typeof o.attachment.prompt === 'string') {
-      for (const block of crossSessionMessages(o.attachment.prompt)) {
-        events.push({ kind: 'qremove', idx: idx++, ts: Date.parse(o.timestamp) || 0 });
-        events.push({ kind: 'in', idx: idx++, text: block, via: 'notification', att: true, from: senderOf(block), key: keyOf(block) });
+      // anchored: a typed prompt that merely quotes an envelope is not a peer message
+      if (/^\s*<cross-session-message\b/.test(o.attachment.prompt)) {
+        for (const block of crossSessionMessages(o.attachment.prompt)) events.push({ kind: 'in', idx: idx++, text: block, via: 'notification', att: true, from: senderOf(block), key: keyOf(block) });
       }
       continue;
     }
@@ -233,19 +233,25 @@ export function unhandledPeerDecision({ view, env = {}, mode = 'stop', nowMs = D
   for (const e of view.events) {
     if (!e.key || !rel(e)) continue;
     if (e.kind !== 'queued' && !(e.kind === 'in' && e.via === 'notification')) continue;
-    const l = lists.get(e.key) || lists.set(e.key, { from: e.from, q: [], r: [], att: false }).get(e.key);
-    if (e.kind === 'queued') { l.q.push({ idx: e.idx, ts: e.ts }); l.att = false; continue; }
-    // BRO-8563: one message can show twice (the queued_command attachment, then an injected turn or a ReadNotifications result). A read
-    // with no enqueue left to pair with, next to an attachment read of the same body, is that same message, not a new unanswered one.
-    if (l.r.length >= l.q.length && l.r.length > 0 && (e.att || l.att)) continue;
+    const l = lists.get(e.key) || lists.set(e.key, { from: e.from, q: [], r: [], last: null }).get(e.key);
+    if (e.kind === 'queued') { l.q.push({ idx: e.idx, ts: e.ts }); continue; }
+    // BRO-8563: one message can show twice (the queued_command attachment, then an injected turn or a ReadNotifications result).
+    // A second read of the same body with no enqueue of any kind since the first is that same message; a new enqueue between them
+    // makes it a new one (a repeated correction).
+    const prev = l.last;
+    if (prev && (e.att || prev.att) && !view.events.some((x) => x.kind === 'queued' && x.idx > prev.idx && x.idx < e.idx)) continue;
     l.r.push(e.idx);
-    if (e.att) l.att = true;
+    l.last = { idx: e.idx, att: !!e.att };
   }
   const seen = [];
   // anonymous queue notices (sender unknown until read). Replay the queue ledger in order: an enqueue adds a notice, a 'remove'
   // takes the oldest out, and a ReadNotifications result reporting "0 notifications remain queued" drains all of them.
   const anon = [];
+  const pendEnv = new Map(); // key -> envelope enqueues not yet shown to the model
   for (const e of view.events) {
+    // BRO-8563: a queued_command attachment drains the anon notice that stood for it, but only when its own enqueue was anon
+    if (e.kind === 'queued' && e.key) pendEnv.set(e.key, (pendEnv.get(e.key) || 0) + 1);
+    else if (e.kind === 'in' && e.att) { if (pendEnv.get(e.key) > 0) pendEnv.set(e.key, pendEnv.get(e.key) - 1); else if (rel(e)) anon.shift(); }
     if (e.kind === 'queued' && e.anon) anon.push(e.ts);
     else if (e.kind === 'qremove') anon.shift();
     else if (e.kind === 'drain' && e.remain === 0) anon.length = 0;

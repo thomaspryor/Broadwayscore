@@ -570,3 +570,20 @@ test('BRO-8563: a queued_command attachment is a message that arrived, and never
   const only = transcriptView(tx([{ attach: startupMsg, ts: OLD }]));
   assert.equal(only.firstPrompt, '', 'an attachment is never the first prompt');
 });
+
+test('BRO-8563 review: an attachment does not drain a different message\'s anon notice, a repeated identical message stays new, a quoted envelope is not a read', async () => {
+  const X = bareEnvelope(PARENT.id, 'fix it');
+  // B: envelope X enqueued, an unrelated anon notice also pending, then X's attachment: the anon notice is still unread
+  const b = [queuedPrompt, { queue: 'enqueue', content: X, ts: OLD }, { queue: 'enqueue', content: anonNotice(1), ts: OLD }, { attach: X, ts: OLD }];
+  assert.match((await beforeReport(b)).stdout || '', /still queued and unread/);
+  assert.match((await beforeReport([queuedPrompt, { queue: 'enqueue', content: anonNotice(1), ts: OLD }, { queue: 'enqueue', content: X, ts: OLD }, { attach: X, ts: OLD }])).stdout || '', /still queued and unread/);
+  // C: the same words sent twice (anon notice + attachment each time) are two messages; the second needs its own reply
+  const c = [queuedPrompt, { queue: 'enqueue', content: anonNotice(1), ts: OLD }, { attach: X, ts: OLD }, { tool: SEND, input: { session_id: '@parent', message: 'ack' } }, { queue: 'enqueue', content: anonNotice(1), ts: OLD }, { attach: X, ts: OLD }];
+  assert.equal((await atStop(c)).code, 2, 'second copy unanswered');
+  assert.equal((await atStop([...c, { tool: SEND, input: { session_id: '@parent', message: 'ack 2' } }])).code, 0);
+  // a sibling's attachment with no enqueue does not drain the parent's anon notice
+  assert.match((await beforeReport([queuedPrompt, { queue: 'enqueue', content: anonNotice(1), ts: OLD }, { attach: bareEnvelope(W1.id, 'hi'), ts: OLD }])).stdout || '', /still queued and unread/);
+  // a typed prompt that quotes an envelope is not a peer message
+  const quoted = transcriptView(tx([{ attach: `please look at this: ${X}`, mode: 'prompt', ts: OLD }]));
+  assert.equal(quoted.events.filter((e) => e.kind === 'in').length, 0);
+});
