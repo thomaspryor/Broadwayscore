@@ -1091,15 +1091,18 @@ export function priorRefusedLandFiles({ branch, env = process.env, seams = {} })
     if (r.status !== 0) throw new Error(`gh api exited ${r.status}`);
     return r.stdout;
   });
+  const deadline = Date.now() + (seams.budgetMs || 25000); // the whole lookup, not per call
+  const ghb = (args) => { if (Date.now() > deadline) throw new Error('re-push guard budget spent'); return gh(args); };
   try {
-    const runs = JSON.parse(gh([`repos/${repo}/actions/workflows/land.yml/runs?branch=${encodeURIComponent(branch)}&per_page=1`]));
-    const run = (runs.workflow_runs || [])[0];
+    const runs = JSON.parse(ghb([`repos/${repo}/actions/workflows/land.yml/runs?branch=${encodeURIComponent(branch)}&per_page=5`]));
+    // Newest finished run decides: a queued/running/cancelled newer run must not hide an earlier refusal.
+    const run = (runs.workflow_runs || []).find((r) => r.status === 'completed' && r.conclusion && r.conclusion !== 'cancelled' && r.conclusion !== 'skipped');
     if (!run || run.conclusion !== 'failure') return [];
-    const jobs = JSON.parse(gh([`repos/${repo}/actions/runs/${run.id}/jobs?per_page=100`])).jobs || [];
+    const jobs = JSON.parse(ghb([`repos/${repo}/actions/runs/${run.id}/jobs?per_page=100`])).jobs || [];
     const files = new Set();
     for (const j of jobs.filter((x) => x.conclusion === 'failure')) {
       let log = '';
-      try { log = gh([`repos/${repo}/actions/jobs/${j.id}/logs`]); } catch { continue; }
+      try { log = ghb([`repos/${repo}/actions/jobs/${j.id}/logs`]); } catch { continue; }
       for (const f of newFailureFilesFromLog(log)) files.add(f);
     }
     return [...files].sort();
@@ -1120,8 +1123,11 @@ export function fastTestsCheck({ root, base = 'origin/main', rebase, env = proce
     if (codeRe && !changed.some((f) => codeRe.test(f))) return { status: 'skip', reason: 'no gated code in the diff' };
     const script = path.join(root, 'scripts', 'lib', 'land-fast-tests.js');
     if (!seams.run && !fs.existsSync(script)) return { status: 'skip', reason: 'land-fast-tests.js not in this tree' };
-    const args = [script, 'run', '--base', baseSha, '--tip', rebase.tip, '--json', '--worktree', '--timeout-ms', String(phaseMs)];
+    const tPrior = Date.now();
     const prior = seams.priorRefused ? seams.priorRefused({ branch, env }) : seams.run ? [] : priorRefusedLandFiles({ branch, env });
+    // The gh lookup spends part of the hook's budget: take it off the test phases.
+    phaseMs = Math.max(15000, phaseMs - (Date.now() - tPrior));
+    const args = [script, 'run', '--base', baseSha, '--tip', rebase.tip, '--json', '--worktree', '--timeout-ms', String(phaseMs)];
     if (prior.length) args.push('--extra-tests', prior.join(','));
     // Two phases (tip, then a base re-check of the red files) plus worktree setup; the CLI bounds each phase itself.
     const r = (seams.run || spawnSync)(process.execPath, args, { cwd: root, encoding: 'utf8', timeout: 2 * phaseMs + 40000, maxBuffer: 16 * 1024 * 1024 });

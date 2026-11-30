@@ -301,3 +301,30 @@ test('BRO-8562: a hub (a changed file with many importers) pulls only its direct
   assert.ok(!got.includes('tests/unit/far.test.mjs') || got.length <= 6, 'importers of importers are not followed from a hub');
   assert.equal(r.skipped.graphCut, 35);
 });
+
+test('BRO-8562 review: overlapping hub and non-hub roots do not depend on changed-file order', () => {
+  const files = { 'lib/hub.js': '', 'lib/small.js': '', 'lib/c.js': "import './hub'\nimport './small'", 'tests/unit/t.test.mjs': "import '../../lib/c'" };
+  for (let i = 0; i < 35; i++) files[`lib/u${i}.js`] = "import './hub'";
+  const graph = G.buildImportGraph({ files: Object.keys(files), readText: (f) => files[f] });
+  for (const changed of [['lib/hub.js', 'lib/small.js'], ['lib/small.js', 'lib/hub.js']]) {
+    const reached = G.reachedFrom(graph, changed);
+    assert.equal(reached.get('tests/unit/t.test.mjs')?.dist, 2, `t reached via the non-hub root in order ${changed}`);
+  }
+});
+
+test('BRO-8562 review: ranking is a total order (graph hits after name matches, small first) and a name+graph tie keeps the near budget', () => {
+  const files = { 'lib/x.js': '', 'tests/unit/m.test.mjs': "readFileSync('lib/x.js')", 'tests/unit/z.test.mjs': "import '../../lib/x'", 'tests/unit/a.test.mjs': "import '../../lib/x'; // " + 'p'.repeat(400) };
+  const nodeSet = new Set(['tests/unit/m.test.mjs', 'tests/unit/z.test.mjs', 'tests/unit/a.test.mjs']);
+  const graph = G.buildImportGraph({ files: Object.keys(files), readText: (f) => files[f] });
+  const r = F.selectFastTests({ changed: ['lib/x.js'], universe: { nodeSet, tsxSet: new Set(), libFiles: [] }, readText: (f) => files[f], invariants: [], graph });
+  assert.equal(r.files.length, 3);
+  const r2 = F.selectFastTests({ changed: ['lib/x.js'], universe: { nodeSet, tsxSet: new Set(), libFiles: [] }, readText: (f) => files[f], invariants: [], graph, maxTargeted: 0, maxGraphNear: 5 });
+  assert.equal(r2.files.length, 3, 'direct importers that also name the file ride the near budget, not the zero-size generic cap');
+});
+
+test('BRO-8562 review: --extra-tests drops non-test, absolute and parent paths', () => {
+  const { spawnSync } = require('node:child_process');
+  const r = spawnSync(process.execPath, [path.join(path.dirname(fileURLToPath(import.meta.url)), 'land-fast-tests.js'), 'select', '--base', 'HEAD', '--tip', 'HEAD', '--json', '--extra-tests', 'package.json,../x.test.mjs,/etc/a.test.mjs,scripts/lib'], { encoding: 'utf8' });
+  const out = JSON.parse(r.stdout || '{}');
+  assert.ok(!(out.files || []).some((f) => /package\.json|\.\.|etc\/a|scripts\/lib$/.test(f.file || f)), r.stdout.slice(0, 300));
+});

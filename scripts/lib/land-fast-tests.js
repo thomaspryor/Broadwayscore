@@ -125,7 +125,7 @@ const MAX_STRONG = 150;
 // BRO-8562: how many import hops from a changed file a test may sit and still be picked.
 const MAX_GRAPH_DIST = 3;
 // Tests within two imports of a changed non-hub file; sized from the BRO-8548 replay (41 + 112 candidates).
-const MAX_GRAPH_NEAR = 130;
+const MAX_GRAPH_NEAR = 160;
 // Re-push guard: files a refused land run named. A run naming more than this is a wide breakage; the rest run in land.yml.
 const MAX_EXTRA = 60;
 
@@ -224,12 +224,12 @@ function selectFastTests({ changed, universe, readText, invariants = INVARIANT_T
       // distance 1 is as strong as naming the path; 2 and beyond rank by distance and share the cap.
       // A hub's direct importers (a widely imported file) rank last: the cap then keeps the name matches first.
       const hit = { near: !r.hub && r.dist <= 2, tier: r.hub ? 4 : Math.min(r.dist, 4), why: r.hub ? `imports hub ${r.via}` : r.dist === 1 ? `imports ${r.via}` : `reaches ${r.via} in ${r.dist} imports (via ${r.from})`, graph: true, size: text.length };
-      if (!best || hit.tier < best.tier) best = hit;
+      if (!best || hit.tier < best.tier || (hit.tier === best.tier && hit.near && !best.near)) best = hit;
     }
     if (best) targeted.push({ file: f, gate: gateFor(f, universe), ...best });
   }
   // Graph hits of one distance run smallest file first: a short test file is the cheaper proof (BRO-8562, measured).
-  targeted.sort((a, b) => a.tier - b.tier || (a.graph && b.graph ? a.size - b.size : 0) || a.file.localeCompare(b.file));
+  targeted.sort((a, b) => a.tier - b.tier || (a.graph ? 1 : 0) - (b.graph ? 1 : 0) || (a.graph ? a.size - b.size : 0) || a.file.localeCompare(b.file));
   let slowSkipped = 0;
   let overCap = 0;
   let graphCut = 0;
@@ -294,7 +294,7 @@ function selectForTree(root, base, tip, { profile = 'ci', extra = [], useGraph =
   // and a scoped CI gate must not grow files its full gauntlet never runs.
   const colocated = profile === 'local' ? colocatedTests(root, changed) : [];
   const graph = useGraph && changed.length <= MAX_CHANGED_FOR_TARGETING ? importGraphFor(root, changed) : null;
-  return { changed, graphMs: graph ? graph.ms : null, ...selectFastTests({ changed, universe, skip, colocated, graph, extra: extra.filter((f) => fs.existsSync(path.join(root, f))), readText: (f) => fs.readFileSync(path.join(root, f), 'utf8') }) };
+  return { changed, graphMs: graph ? graph.ms : null, ...selectFastTests({ changed, universe, skip, colocated, graph, extra: extra.filter((f) => { try { return fs.statSync(path.join(root, f)).isFile(); } catch { return false; } }), readText: (f) => fs.readFileSync(path.join(root, f), 'utf8') }) };
 }
 
 /** BRO-8562: the reverse import graph of this tree's code (tracked files under scripts/ tests/ src/ .claude/), built once per root. */
@@ -495,7 +495,7 @@ function parseArgs(argv) {
     else if (a === '--tip') o.tip = argv[++i];
     else if (a === '--scope-dir') o.scopeDir = argv[++i];
     else if (a === '--json') o.json = true;
-    else if (a === '--extra-tests') o.extra = String(argv[++i] || '').split(',').map((x) => x.trim()).filter(Boolean); // re-push guard: files a refused land run named
+    else if (a === '--extra-tests') o.extra = String(argv[++i] || '').split(',').map((x) => path.posix.normalize(x.trim())).filter((x) => x && /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(x) && !x.startsWith('..') && !path.isAbsolute(x)); // re-push guard: files a refused land run named
     else if (a === '--worktree') o.worktree = true; // always judge in a throwaway worktree (the pre-push hook)
     else if (a === '--timeout-ms') { o.timeoutMs = Number(argv[++i]); if (!(o.timeoutMs > 0)) return { error: '--timeout-ms must be positive' }; }
     else if (a === '--profile') { o.profile = argv[++i]; if (!['ci', 'local'].includes(o.profile)) return { error: '--profile must be ci or local' }; }

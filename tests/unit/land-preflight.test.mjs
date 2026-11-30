@@ -992,7 +992,7 @@ test('re-push guard: NEW-failure files of the last refused land run are re-run a
   assert.deepEqual(newFailureFilesFromLog(log), ['scripts/lib/card-arming-warning.test.mjs', 'tests/unit/done-evidence-audit.test.mjs']);
   const gh = (args) => {
     const a = args[0];
-    if (/workflows\/land\.yml\/runs/.test(a)) return JSON.stringify({ workflow_runs: [{ id: 7, conclusion: 'failure' }] });
+    if (/workflows\/land\.yml\/runs/.test(a)) return JSON.stringify({ workflow_runs: [{ id: 7, status: 'completed', conclusion: 'failure' }] });
     if (/runs\/7\/jobs/.test(a)) return JSON.stringify({ jobs: [{ id: 70, conclusion: 'failure' }, { id: 71, conclusion: 'success' }] });
     if (/jobs\/70\/logs/.test(a)) return log;
     throw new Error('unexpected ' + a);
@@ -1166,4 +1166,17 @@ test('nodeModulesCheck (BRO-7788): refuses unresolvable next/cheerio; fails open
     assert.equal(nodeModulesCheck({ root: dir, files: code, env: {}, seams: { resolve: notFound } }).status, 'skip', 'malformed package.json fails open');
     assert.equal(nodeModulesCheck({ root: dir, files: [], env: {}, seams: { resolve: notFound } }).status, 'skip', 'empty diff');
   } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
+});
+
+test('BRO-8562 review: re-push guard skips a newer queued/cancelled run and stops at its budget', async () => {
+  const { priorRefusedLandFiles } = await import('../../scripts/lib/land-preflight.mjs');
+  const log = 'NEW failure on the branch (absent on origin/main): tests/unit/a.test.mjs::boom\n';
+  const gh = (args) => {
+    const a = args[0];
+    if (a.includes('/runs?')) return JSON.stringify({ workflow_runs: [{ id: 9, status: 'in_progress', conclusion: null }, { id: 8, status: 'completed', conclusion: 'cancelled' }, { id: 7, status: 'completed', conclusion: 'failure' }] });
+    if (a.endsWith('/jobs?per_page=100')) return JSON.stringify({ jobs: [{ id: 1, conclusion: 'failure' }] });
+    return log;
+  };
+  assert.deepEqual(priorRefusedLandFiles({ branch: 'land/x', env: {}, seams: { gh } }), ['tests/unit/a.test.mjs']);
+  assert.deepEqual(priorRefusedLandFiles({ branch: 'land/x', env: {}, seams: { gh, budgetMs: -1 } }), [], 'spent budget fails open');
 });

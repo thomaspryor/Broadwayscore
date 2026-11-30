@@ -123,7 +123,10 @@ function reachedFrom(graph, changed, maxDist = 3, hubLimit = HUB_FANIN) {
     const next = [];
     for (const { file, root, hub } of frontier) {
       for (const importer of graph.reverse.get(file) || []) {
-        if (changedSet.has(importer) || seen.has(importer)) continue;
+        if (changedSet.has(importer)) continue;
+        const prev = seen.get(importer);
+        // A hub root's hit never blocks a non-hub root that reaches the same file (changed-file order must not matter).
+        if (prev && !(prev.hub && !hub)) continue;
         seen.set(importer, { dist, via: root, from: file, hub: !!hub });
         if (!hub) next.push({ file: importer, root, hub: false });
       }
