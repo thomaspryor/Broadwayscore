@@ -314,6 +314,7 @@ function gradeOpening({ show, files = [], publishedReviews = null, commits = [],
   const bySha = new Map((commits || []).map((c) => [String(c.sha).slice(0, 8), c]));
   const fixCommits = (commits || []).filter((c) => !isSweepCommit(c) && !isAutomatedRecoveryCommit(c));
   const recoveryCommits = (commits || []).filter(isAutomatedRecoveryCommit);
+  const recoveryShas = new Set(recoveryCommits.map((c) => String(c.sha).slice(0, 8)));
   const seen = new Set();
   const seenPair = new Set();
   // One signal per (commit, outlet): a commit fixing four outlets is four
@@ -343,6 +344,17 @@ function gradeOpening({ show, files = [], publishedReviews = null, commits = [],
   for (const a of (pressNight && Array.isArray(pressNight.manualActions) ? pressNight.manualActions : [])) {
     const shas = String(a.source || '').match(/\b[0-9a-f]{8}\b/g) || [];
     if (shas.some((s) => seen.has(s))) continue;
+    // BRO-8545: the frozen press-night log also records the driver's checkpoints as "manual actions". They are
+    // judged once, with grace and the excluded-review check, in the recoveryCommits loop below; re-adding them
+    // here counted Ebony Scrooge's text (landed 3.5h BEFORE press night) and a wrong-production Jack and the
+    // Beanstalk file as thereviewshub first-pass misses. Matched by sha, or by subject when the commit is not
+    // in this call's commit list.
+    // Commit present: the recoveryCommits loop judges it. Commit absent (outside the history window, bot-authored):
+    // only a checkpoint inside the pre-embargo grace is dropped; a later one stays a signal rather than vanishing.
+    const lead = String(a.source || '').split(' ')[0];
+    if (recoveryShas.has(lead)) continue;
+    const aAt = toMs(a.at);
+    if (!bySha.has(lead) && AUTOMATED_RECOVERY_SUBJECT.test(String(a.source || '').replace(/^[0-9a-f]{8}\s+/, '')) && aAt != null && aAt < embargoMs + SWEEP_GRACE_H * HOUR) continue;
     signals.push({ kind: 'press-night-log', at: a.at || null, outletId: a.outletId || null, cause: causeOfSubject(a.source), source: String(a.source || '').slice(0, 140) });
   }
   for (const f of files || []) {

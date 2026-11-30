@@ -244,6 +244,21 @@ test('BRO-8479: a driver checkpoint before embargo + grace is not a first-pass m
   assert.deepEqual(misses(mk(embargo + 30 * 3600000)).map((r) => [r.outletId, r.cause]), [['guardian', 'text-gap']]);
 });
 
+test('BRO-8545: the press-night log re-listing a driver checkpoint cannot bypass the pre-embargo grace (Ebony Scrooge thereviewshub)', () => {
+  const sha = 'eeee222255';
+  const subject = 'feat: gap-recovery driver checkpoint 5 - 5 accepted (BRO-7171 Stage 2)';
+  const mk = (atMs) => ({ sha, at: iso(atMs), author: 'Tom Pryor', email: 'owner@example.com', subject, files: [`${show.id}/thereviewshub--unknown.json`], added: [] });
+  const log = (atMs) => ({ manualActions: [{ at: iso(atMs), outletId: 'thereviewshub', source: `${sha.slice(0, 8)} ${subject}` }] });
+  const misses = (atMs, withCommit = true) => og.firstPassMisses([{ ...og.gradeOpening({ show, files, commits: withCommit ? [mk(atMs)] : [], pressNight: log(atMs), gapResult, missingCited: 0, nowMs: closed }), category: show.category }]);
+  // text landed 3.5h before embargo: no miss, with or without the commit in the call
+  assert.equal(misses(embargo - 3.5 * 3600000).length, 0);
+  assert.equal(misses(embargo - 3.5 * 3600000, false).length, 0);
+  // commit absent from the list: a checkpoint days later is still a miss (not silently dropped)
+  assert.deepEqual(misses(embargo + 30 * 3600000, false).map((r) => [r.outletId, r.cause]), [['thereviewshub', 'text-gap']]);
+  // days later still a miss, counted once
+  assert.deepEqual(misses(embargo + 30 * 3600000).map((r) => [r.outletId, r.cause]), [['thereviewshub', 'text-gap']]);
+});
+
 test('BRO-7145: a hand ingest that only re-adds an outlet already live (false alarm) is not hands; real finds still are', () => {
   // Desire Under the Elms 2026-11-19: Guardian live from the listing poller (text fetched) the day
   // before; a probe-driven ingest-urls dispatch added a stub that was later deleted.
