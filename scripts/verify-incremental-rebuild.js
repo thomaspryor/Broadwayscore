@@ -29,6 +29,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
+const { exitFlushed } = require('./lib/exit-flushed.js');
 
 const ROOT = path.join(__dirname, '..');
 const REVIEWS = path.join(ROOT, 'data', 'reviews.json');
@@ -146,4 +147,4 @@ function main() {
   }
 }
 
-if (require.main === module) process.exit(main());
+if (require.main === module) exitFlushed(main());
