@@ -23,7 +23,7 @@ test('daily poller theater-scene config accepts every known review URL shape', (
 
 test('daily poller reads the theaterscene.com feed', () => {
   const c = poller.OUTLET_STRATEGY_CONFIG['theater-scene'];
-  assert.ok([c.url, ...(c.extraUrls || [])].some((u) => /theaterscene\.com\/feed/.test(u)));
+  assert.ok(poller.configFeedUrls(c).some((u) => /theaterscene\.com\/feed/.test(u)));
 });
 
 test('opening-night lane polls both Theater Scene feeds', () => {
@@ -39,4 +39,51 @@ test('lane treats a theaterscene.com show-titled page as a review without a revi
 test('a dead .net feed does not hide the .com feed; all feeds dead still throws', async () => {
   const cfg = { strategy: 'rss', url: 'http://127.0.0.1:1/dead-feed', extraUrls: ['http://127.0.0.1:1/dead-2'], reviewsOnly: true };
   await assert.rejects(poller.fetchViaRss('x', cfg, new Date(0), { proxyRetry: false }));
+});
+
+// theaterscene.org (cousin, same class): reviews under /YYYY/MM/<slug>/, headlined with the show title alone, next to
+// news and obituaries. Rope, The Unbelievers and Aftermath were found only by the aggregator-gap audit.
+const ORG = {
+  'rope-off-broadway-2026': 'https://theaterscene.org/2026/11/rope/',
+  'the-unbelievers-off-broadway-2026': 'https://theaterscene.org/2026/11/the-unbelievers/',
+  'aftermath-off-broadway-2026': 'https://theaterscene.org/2026/10/aftermath/',
+};
+const orgEntry = () => poller.OUTLET_STRATEGY_CONFIG['theater-scene'].extraUrls.find((e) => typeof e === 'object' && /theaterscene\.org/.test(e.url));
+
+test('daily poller reads theaterscene.org with its own date-path filter, not reviewsOnly (the feed mixes news in)', () => {
+  const e = orgEntry();
+  assert.ok(e, 'theaterscene.org feed is in extraUrls');
+  const { cfg } = poller.extraFeedConfig(poller.OUTLET_STRATEGY_CONFIG['theater-scene'], e);
+  assert.equal(cfg.reviewsOnly, false);
+  for (const [id, u] of Object.entries(ORG)) assert.ok(cfg.urlFilter.test(u), `${id}: filtered out ${u}`);
+  assert.ok(!cfg.urlFilter.test('https://theaterscene.org/category/news/'), 'index pages are not items');
+});
+
+test('fetchViaRss tags .org items so the matcher does not treat them as a review-only feed', async () => {
+  const http = await import('node:http');
+  const item = (u, t) => `<item><title>${t}</title><link>${u}</link><pubDate>${new Date().toUTCString()}</pubDate></item>`;
+  const feeds = {
+    '/net': `<?xml version="1.0"?><rss><channel><title>n</title>${item('https://www.theaterscene.net/plays/offbway-plays/x/y/', 'X')}</channel></rss>`,
+    '/com': `<?xml version="1.0"?><rss><channel><title>c</title>${item(URLS['parcel-from-america-off-broadway-2026'], 'Parcel from America')}</channel></rss>`,
+    '/org': `<?xml version="1.0"?><rss><channel><title>o</title>${item(ORG['rope-off-broadway-2026'], 'Rope')}</channel></rss>`,
+  };
+  const srv = http.createServer((q, r) => { r.setHeader('content-type', 'application/rss+xml'); r.end(feeds[q.url] || ''); });
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    const real = poller.OUTLET_STRATEGY_CONFIG['theater-scene'];
+    const cfg = { ...real, url: `${base}/net`, extraUrls: [`${base}/com`, { ...orgEntry(), url: `${base}/org` }] };
+    const health = {};
+    const items = await poller.fetchViaRss('theater-scene', cfg, new Date(0), { proxyRetry: false, health });
+    const by = Object.fromEntries(items.map((i) => [i.url, i]));
+    assert.ok(by[ORG['rope-off-broadway-2026']], 'the .org review is read');
+    assert.equal(by[ORG['rope-off-broadway-2026']].notReviewsOnly, true);
+    assert.ok(!by[URLS['parcel-from-america-off-broadway-2026']].notReviewsOnly, '.com stays review-only');
+    assert.equal(health.filteredCount, 3, 'health counts each feed under its own filter');
+  } finally { srv.close(); }
+});
+
+test('opening-night lane polls the .org feed as titledReviews (a show-title headline is the review signal)', () => {
+  const f = laneFeeds({ id: 'x', title: 'X', category: 'off-broadway' }).find((x) => /theaterscene\.org/.test(x.url));
+  assert.ok(f && f.outletId === 'theater-scene' && f.titledReviews, JSON.stringify(f));
 });

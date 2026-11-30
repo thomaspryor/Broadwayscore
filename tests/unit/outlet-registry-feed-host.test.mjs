@@ -20,6 +20,9 @@ const census = require('../../scripts/lib/outlet-census-sources.js');
 const PLATFORM_HOSTS = new Set(['public-api.wordpress.com']);
 // Outlets whose feed lives on a hosting domain while the site answers on its own domain (checked, not drift).
 const FEED_HOST_EXEMPT = { 'broadway-and-me': 'Blogger sitemap (broadwayandme.blogspot.com): all 94 corpus URLs are on the blogspot host while the registry primary domain is broadwayandme.com (BRO-7816; swapping them trips the hosted-blog-platform tier test)', 'bobs-theater-blog': 'Blogger feed (gotham-playgoer.blogspot.com) behind the bobstheaterblog.com custom domain' };
+// Outlets that publish on more than one host, each polled (checked, not drift). Only the hosts named here pass, and only
+// while the registry lists them in domainAliases; the primary domain stays the SERP target.
+const SECONDARY_FEED_HOSTS = { 'theater-scene': ['theaterscene.com', 'theaterscene.org'] }; // BRO-7435: .net, .com and .org all carry reviews
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return null; } };
 
 function sourceUrls() {
@@ -42,6 +45,7 @@ test('every polled feed/API/census host matches the primary registry domain', ()
     if (!o || !o.domain || !h || PLATFORM_HOSTS.has(h) || FEED_HOST_EXEMPT[id]) continue;
     // Primary domain only: site:<domain> SERP queries and domain lookups use it, not the aliases.
     const d = o.domain.replace(/^www\./, '');
+    if ((SECONDARY_FEED_HOSTS[id] || []).includes(h) && (o.domainAliases || []).includes(h)) continue;
     if (!(h === d || h.endsWith(`.${d}`))) bad.push(`${id} (${kind}): feed host ${h}, registry primary domain ${d}`);
   }
   assert.deepEqual(bad, [], 'registry domain disagrees with the host we actually poll; site: SERP queries target the wrong host');

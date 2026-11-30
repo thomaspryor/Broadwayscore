@@ -78,9 +78,9 @@ const MAX_SOURCES_PER_ADAPTER = 12; // index pages per pass (Talkin' Broadway, s
 // apart from the rested read of a feed the runner cannot reach (PAID_FEED_REST_PASSES).
 const MAX_FEEDS_PER_PASS = 12;
 // Direct-only feeds are plain fetches (no paid fallback but the rested read below, capped by PAID_FEED_RUN_MAX), so their
-// window may be wider: 16 keeps every one of up to 32 feeds in every other pass, so adding a feed or two (BRO-7199 added
-// four) cannot stretch each feed's cycle from two passes to three.
-const MAX_DIRECT_FEEDS_PER_PASS = 16;
+// window may be wider: 18 keeps every one of up to 36 feeds in every other pass, so adding a feed or two (BRO-7199 added
+// four, BRO-7435 two) cannot stretch each feed's cycle from two passes to three.
+const MAX_DIRECT_FEEDS_PER_PASS = 18;
 // A direct-only feed the runner cannot reach at all (connection refused or reset, DNS, timeout: JK's, Bob's and four more
 // in every 2026-11-03 shadow, while they answer from anywhere else) is read through Bright Data instead, then rests at
 // least this many passes (10 minutes or more: with more direct feeds than one pass's window each is in every other pass's window). A feed

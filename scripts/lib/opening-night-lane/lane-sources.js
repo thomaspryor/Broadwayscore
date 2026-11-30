@@ -81,6 +81,8 @@ const LANE_FEEDS = [
   { url: 'https://www.theaterscene.net/feed/', outletId: 'theater-scene', name: 'Theater Scene' },
   // BRO-7435: the same outlet publishes /reviews/<slug>/ on theaterscene.com (Parcel from America, 2:22 - A Ghost Story).
   { url: 'https://theaterscene.com/feed/', outletId: 'theater-scene', name: 'Theater Scene (.com)' },
+  // BRO-7435: and on theaterscene.org under /YYYY/MM/<slug>/ (Rope, The Unbelievers, Aftermath), headlined with the show title alone.
+  { url: 'https://theaterscene.org/feed/', outletId: 'theater-scene', name: 'Theater Scene (.org)', titledReviews: true },
   { url: 'https://thefrontrowcenter.com/feed', outletId: 'front-row-center', name: 'Front Row Center' },
   { url: 'https://thecontending.com/feed/', outletId: 'the-contending', name: 'The Contending' },
   { url: 'https://t2conline.com/feed/', outletId: 'times-square-chronicles', name: 'Times Square Chronicles' },

@@ -165,7 +165,9 @@ const OUTLET_STRATEGY_CONFIG = {
   // confirmation needs no "review" word in the headline. Set only where true.
   // BRO-7435: the site also publishes on theaterscene.com, /reviews/<slug>/ (no section path, no critic segment); Parcel from
   // America and 2:22 - A Ghost Story were filed there only, so the .net-only feed + /plays|musicals/ filter never saw them.
-  'theater-scene':     { strategy: 'rss', url: 'https://www.theaterscene.net/feed/', extraUrls: ['https://theaterscene.com/feed/'], urlFilter: THEATER_SCENE_URL_FILTER, reviewsOnly: true },
+  // BRO-7435: Theater Scene publishes on three hosts. theaterscene.org posts reviews and news under /YYYY/MM/<slug>/ (Rope,
+  // The Unbelievers, Aftermath), so that feed takes its own date-path filter and is not reviewsOnly (its items are page-checked).
+  'theater-scene':     { strategy: 'rss', url: 'https://www.theaterscene.net/feed/', extraUrls: ['https://theaterscene.com/feed/', { url: 'https://theaterscene.org/feed/', urlFilter: /theaterscene\.org\/\d{4}\/\d{2}\/[^/]+\/?$/, reviewsOnly: false }], urlFilter: THEATER_SCENE_URL_FILTER, reviewsOnly: true },
   // Theatre Weekly (UK): review URLs have /review- prefix; drops news/industry pieces
   'theatre-weekly':    { strategy: 'rss', url: 'https://theatreweekly.com/feed', urlFilter: /\/review-/ },
   // Pages on Stages: theater review blog; no URL discriminator, findMatchingShows guards noise
@@ -444,7 +446,7 @@ function fetchSimple(url, timeoutMs = 15000, redirectsLeft = 5) {
     const urlObj = new URL(url);
     const mod = urlObj.protocol === 'https:' ? require('https') : require('http');
     const req = mod.get(
-      { hostname: urlObj.hostname, path: urlObj.pathname + urlObj.search, headers: { 'User-Agent': 'BroadwayScorecard/1.0 (+https://broadwayscorecard.com)', Accept: 'application/rss+xml, application/atom+xml, application/json, text/html' } },
+      { hostname: urlObj.hostname, port: urlObj.port || undefined, path: urlObj.pathname + urlObj.search, headers: { 'User-Agent': 'BroadwayScorecard/1.0 (+https://broadwayscorecard.com)', Accept: 'application/rss+xml, application/atom+xml, application/json, text/html' } },
       res => {
         if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
           res.resume();
@@ -677,6 +679,20 @@ function applyRssFilters(items, config) {
   return out;
 }
 
+// An extraUrls entry (BRO-7435): a bare url reads with the outlet's own filters; an object overrides urlFilter/reviewsOnly.
+function extraFeedConfig(config, entry) {
+  if (typeof entry === 'string') return { url: entry, cfg: config };
+  const cfg = { ...config };
+  if ('urlFilter' in entry) cfg.urlFilter = entry.urlFilter;
+  if ('reviewsOnly' in entry) cfg.reviewsOnly = entry.reviewsOnly;
+  return { url: entry.url, cfg };
+}
+
+/** Every feed url an rss config reads: its url, then each extraUrls entry's url. */
+function configFeedUrls(config) {
+  return [config.url, ...(config.extraUrls || []).map(e => (typeof e === 'string' ? e : e.url))].filter(Boolean);
+}
+
 // `health` (optional, BRO-6352): filled with the feed's newest item date
 // ignoring the lookback cutoff, so a frozen feed is visible, not "no reviews".
 async function fetchViaRss(outletId, config, cutoff, { proxyRetry = true, health } = {}) {
@@ -698,12 +714,17 @@ async function fetchViaRss(outletId, config, cutoff, { proxyRetry = true, health
   let extraOk = false;
   // extraUrls (BRO-7435): more feeds of the same outlet (Theater Scene runs .net and .com). A dead extra feed never
   // fails the primary read.
-  for (const extra of config.extraUrls || []) {
+  // An entry is a url (same filters as the primary) or { url, urlFilter, reviewsOnly } for a host laid out differently.
+  const extraMatching = [];
+  for (const entry of config.extraUrls || []) {
+    const { url: extra, cfg } = extraFeedConfig(config, entry);
     try {
       console.log(`  [rss] Fetching ${extra}`);
       const exml = await fetchXmlWithProxyRetry(extra, 'rss', looksLikeFeed, { proxyRetry });
       const have = new Set(items.map(i => i.url));
-      items = items.concat(applyRssFilters(parseRssFeed(exml, cutoff), config).filter(i => !have.has(i.url)));
+      const tag = (i) => (cfg.reviewsOnly === config.reviewsOnly ? i : { ...i, notReviewsOnly: !cfg.reviewsOnly });
+      items = items.concat(applyRssFilters(parseRssFeed(exml, cutoff), cfg).filter(i => !have.has(i.url)).map(tag));
+      if (health) extraMatching.push(...applyRssFilters(parseRssFeed(exml, new Date(0)), cfg));
       healthXml += '\n' + exml;
       extraOk = true;
     } catch (err) {
@@ -713,7 +734,7 @@ async function fetchViaRss(outletId, config, cutoff, { proxyRetry = true, health
   if (primaryErr && !extraOk) throw primaryErr;
   if (health) {
     const all = parseRssFeed(healthXml, new Date(0));
-    const matching = applyRssFilters(all, config);
+    const matching = (xml ? applyRssFilters(parseRssFeed(xml, new Date(0)), config) : []).concat(extraMatching);
     health.newestAny = newestItemDate(all);
     health.oldestAny = oldestItemDate(all);
     health.newestFiltered = newestItemDate(matching);
@@ -1264,7 +1285,7 @@ async function main() {
     // --- Match each article to shows ---
     let outletNewStubs = 0;
 
-    for (const { url, headline, publishDate, description, viaSerp: itemViaSerp, viaCensus } of articles) {
+    for (const { url, headline, publishDate, description, viaSerp: itemViaSerp, viaCensus, notReviewsOnly } of articles) {
       // Census items run report-only unless CENSUS_LISTING_WRITE=1: dry writer, plain fetches, no cache writes.
       const { censusDry, itemDry } = censusListing.censusItemMode({ viaCensus, censusWrite, dryRun: opts.dryRun, added: censusStats.added, maxAdds: CENSUS_MAX_ADDS });
       const showPool = viaCensus ? censusShows : (win ? ow.poolForOutlet(outletId, activeShows, lateShows) : feedPool);
@@ -1297,7 +1318,8 @@ async function main() {
       const matchedShows = confirmAll ? [] : feedMatched.filter(show => show.status !== 'closed');
 
       // BRO-6921: subtitled or short titles the headline alone cannot prove.
-      const reviewOnlyFeed = fromFeed && !viaCensus && !!outletCfg.reviewsOnly;
+      // notReviewsOnly: the item came from an extraUrls feed that mixes news in (theaterscene.org, BRO-7435).
+      const reviewOnlyFeed = fromFeed && !viaCensus && !notReviewsOnly && !!outletCfg.reviewsOnly;
       const candidates = [
         ...feedMatched.filter(show => confirmAll || show.status === 'closed').map(show => ({ show, form: 'feed-match' })),
         ...findPageConfirmCandidates({ url, headline, publishDate, description }, showPool, { alreadyMatched: feedMatched, reviewOnlyFeed, titleLedReviews: fromFeed && !!outletCfg.titleLedReviews }),
@@ -1476,6 +1498,7 @@ if (require.main === module) {
 
 // Exported for scripts/probe-outlet-feeds.js (lists SERP-only outlets) and tests.
 module.exports = {
+  configFeedUrls, extraFeedConfig,
   SKIP_OUTLETS, OUTLET_STRATEGY_CONFIG, WP_API_CONFIG, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
   // feed fetchers, reused by scripts/outlet-feed-reconcile.js (BRO-5358)
   fetchViaRss, fetchViaWpApi, fetchViaSitemap, fetchViaListingHtml, fetchViaListingConfig, fetchXmlWithProxyRetry,

@@ -155,11 +155,11 @@ test('section index: more pages than one pass reads are all read in turn, side b
 
 test('copied poller URLs have not drifted from scripts/outlet-listing-poller.js (fix the copy in lane-sources.js)', () => {
   // The test may require the poller: tests are outside the lane code hash, lane-sources.js is not.
-  const { OUTLET_STRATEGY_CONFIG: poller } = require('../../scripts/outlet-listing-poller.js');
+  const { OUTLET_STRATEGY_CONFIG: poller, configFeedUrls } = require('../../scripts/outlet-listing-poller.js');
   const drift = [];
   for (const f of ls.LANE_FEEDS) {
     const p = poller[f.outletId];
-    if (p && p.strategy === 'rss' && p.url && ![p.url, ...(p.extraUrls || [])].includes(f.url)) drift.push(`${f.outletId}: poller ${p.url}, lane ${f.url}`);
+    if (p && p.strategy === 'rss' && p.url && !configFeedUrls(p).includes(f.url)) drift.push(`${f.outletId}: poller ${p.url}, lane ${f.url}`);
   }
   for (const [id, url] of Object.entries(ls.LANE_SECTION_INDEXES)) {
     const p = poller[id];
