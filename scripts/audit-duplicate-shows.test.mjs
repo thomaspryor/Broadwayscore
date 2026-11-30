@@ -75,3 +75,12 @@ test('stubIsUnplacedDupe: TBA-venue stub flags, stub at its own distinct venue d
     assert.deepEqual(hits.map((h) => [h.a, h.b]), [['iceboy-regional-2026', 'iceboy-long']]);
   });
 }
+
+// BRO-6280: the drift gate runs the audit with --strict --include-closed, so a baseline
+// written by --update-baseline must scan closed shows too, or it comes out empty of the
+// closed pairs and turns that gate red. Source guard: the script is a CLI with a fixed root.
+test('--update-baseline scans closed shows like the drift gate does', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('./audit-duplicate-shows.js', import.meta.url), 'utf8');
+  assert.match(src, /INCLUDE_CLOSED\s*=[^;]*UPDATE_BASELINE[^;]*;/);
+});

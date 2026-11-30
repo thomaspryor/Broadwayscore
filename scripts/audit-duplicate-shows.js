@@ -64,7 +64,9 @@ const UPDATE_BASELINE = args.includes('--update-baseline');
 const STALE_MODE = args.includes('--check-stale') || args.includes('--prune-stale');
 // The baseline holds pairs with a closed member (BRO-6481), so a stale check must scan
 // closed shows too or it reports those live pairs as stale and --prune-stale drops them.
-const INCLUDE_CLOSED = args.includes('--include-closed') || STALE_MODE;
+// --update-baseline too (BRO-6280): the drift gate runs --strict --include-closed, so a baseline written
+// from open shows only is empty of the closed pairs and turns that gate red.
+const INCLUDE_CLOSED = args.includes('--include-closed') || STALE_MODE || UPDATE_BASELINE;
 const jsonArg = args.find((a) => a.startsWith('--json='));
 const JSON_OUT = jsonArg ? jsonArg.split('=')[1] : path.join(ROOT, 'data', 'audit', 'duplicate-shows.json');
 
