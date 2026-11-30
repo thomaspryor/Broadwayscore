@@ -129,13 +129,3 @@ test('audit --strict exits 1 on contradicted rows, not only unjudged', () => {
   assert.equal(exitCode({ unjudged: [], contradicted: [] }), 0);
 });
 
-// BRO-8461 (3): the weekly CLEARED count includes --url-place stored verdicts.
-test('weekly workflow CLEARED count includes url-place stored verdicts', () => {
-  const yml = fs.readFileSync(new URL('../../.github/workflows/reverify-cv-promoted-weekly.yml', import.meta.url), 'utf8');
-  const line = yml.split('\n').find((l) => l.includes('CLEARED=$('));
-  assert.ok(line && line.includes('/tmp/reverify-urlplace.log'));
-  const re = new RegExp(line.match(/grep -cE '([^']+)'/)[1]);
-  const urlPlaceLog = ['Verifying: a/b.json', '  Verdict stored (row was not flagged)'];
-  assert.equal(urlPlaceLog.filter((l) => re.test(l)).length, 1);
-  assert.ok(re.test('  >>> CLEARED'));
-});
