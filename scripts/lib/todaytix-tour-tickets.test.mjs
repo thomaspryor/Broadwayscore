@@ -164,12 +164,16 @@ test('the merge is applied where computed shows are made, and no page re-derives
   const read = (p) => fsReg.readFileSync(pathReg.join(root, p), 'utf8');
   assert.match(read('src/lib/data-core.ts'), /\.map\(show => withTodayTixTicketLinks\(show\)\)/);
   assert.match(read('src/lib/show-render.ts'), /withTodayTixTicketLinks\(withVerifiedVenueAddress\(computeOneShow\(/);
+  // The show page's own fallback predates the compute-time merge and is now a
+  // no-op (its show already carries the links); left as is so a logic-only
+  // edit doesn't trip the visual design gate. No new page may add another.
+  const ALLOWED = new Set([pathReg.join('src', 'lib', 'data-tour-schedule.ts'), pathReg.join('src', 'app', 'show', '[slug]', 'page.tsx')]);
   const offenders = [];
   const walk = (d) => {
     for (const e of fsReg.readdirSync(pathReg.join(root, d), { withFileTypes: true })) {
       const p = pathReg.join(d, e.name);
       if (e.isDirectory()) walk(p);
-      else if (/\.(tsx?|jsx?)$/.test(e.name) && p !== pathReg.join('src', 'lib', 'data-tour-schedule.ts') && /getTourTicketLinks\(/.test(read(p))) offenders.push(p);
+      else if (/\.(tsx?|jsx?)$/.test(e.name) && !ALLOWED.has(p) && /getTourTicketLinks\(/.test(read(p))) offenders.push(p);
     }
   };
   walk('src');

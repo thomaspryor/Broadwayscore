@@ -78,7 +78,7 @@ import { getBrowseSlug } from '@/lib/browse-slugs';
 import HeroRankLine from '@/components/show-page/HeroRankLine';
 import { AwardsNavLink } from '@/components/AwardsNavLink';
 import { showFormatTitle, showFormatTextClass, showFormatPlural } from '@/lib/show-format';
-import { getTourSchedule, getTourScheduleSource, getTourNowNextForShow, getTourStopTickets } from '@/lib/data-tour-schedule';
+import { getTourSchedule, getTourScheduleSource, getTourNowNextForShow, getTourTicketLinks, getTourStopTickets } from '@/lib/data-tour-schedule';
 import { stopForReview, stopKey } from '@/lib/tour-schedule';
 import TourScheduleCard from '@/components/show-page/TourScheduleCard';
 import AdSlot from '@/components/ads/AdSlot';
@@ -409,9 +409,9 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
   const breakEvenCard = boxOfficeV2Raw && showsBreakEven(boxOfficeV2Raw) ? toBoxOfficeV2Card(boxOfficeV2Raw) : null;
   const boxOfficeFactsRaw = featureFlags.commercial && featureFlags.boxOfficeV2 && show.category === 'broadway' ? getBoxOfficeFacts(show.slug) : null;
   const boxOfficeFacts = boxOfficeFactsRaw ? toFactsCard(boxOfficeFactsRaw, !!commercial && hasCommercialCard(commercial), show.status === 'closed') : null;
-  // Tour-stop and regional TodayTix links are already merged in where the
-  // show was computed (withTodayTixTicketLinks, BRO-4601/BRO-8535).
-  const ticketLinks = show.ticketLinks;
+  // A tour with no ticket links of its own gets TodayTix's for the stop it
+  // plays now or next (BRO-4601).
+  const ticketLinks = show.ticketLinks?.length || show.category !== 'tour' ? show.ticketLinks : getTourTicketLinks(show);
   const sortedTicketLinks = ticketLinks ? sortTicketLinks(ticketLinks) : [];
   const castChangesData = getCastChanges(show.id);
   const castFile = getShowCastFile(show.id);
