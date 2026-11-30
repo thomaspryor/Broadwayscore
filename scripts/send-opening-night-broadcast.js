@@ -602,7 +602,7 @@ async function main() {
       mixed: stats.mixed,
       negative: stats.negative,
       consensusText,
-      showType: showFormatTitle(show.type),
+      showType: showFormatTitle(show.type, show.genre),
       venue: show.venue,
       showUrl: `https://broadwayscorecard.com/show/${show.slug || showId}`,
       imageUrl,

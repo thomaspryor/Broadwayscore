@@ -16,6 +16,7 @@ export interface TheaterShow {
   closingExtensionCount?: number;
   status: string;
   type: string;
+  genre?: string;
   isRevival?: boolean;
   images?: { thumbnail?: string; poster?: string; hero?: string };
   criticScore?: { score?: number; reviewCount?: number; tier1Count?: number; tier2Count?: number };
@@ -138,7 +139,7 @@ export default function TheaterDetailClient({ shows }: { shows: TheaterShow[] })
                   {isOpen && <span className="w-1.5 h-1.5 rounded-full bg-status-open flex-shrink-0" />}
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-xs text-fg-muted">
-                  <FormatPill type={show.type} />
+                  <FormatPill type={show.type} genre={show.genre} />
                   {show.isRevival && <ProductionPill isRevival={true} />}
                   {isOpen ? (() => {
                     // Today-relative text: only for shows the data already calls open, so a

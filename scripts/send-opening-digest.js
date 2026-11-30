@@ -373,6 +373,7 @@ function buildRows(shows, reviewMap, audienceBuzz, sentData, importantSet, exclu
         date: s.openingDate,
         market,
         type: s.type || 'play',
+        genre: s.genre,
         region: regionOf(market, s),
         marketLabel: rowMarketLabel(s, market),
         isRevival: s.isRevival === true,
@@ -580,7 +581,7 @@ function scoreColumnHtml(row) {
 // Common metadata pills used on every row — same set/order the site uses on cards.
 function metadataPills(row) {
   const pills = [];
-  pills.push(formatPill(row.type || 'play'));
+  pills.push(formatPill(row.type || 'play', row.genre));
   pills.push(productionPill(row.isRevival));
   // Site parity (ShowPills.CategoryBadge): an opera's OPERA pill already says
   // what it is, so the market pill (WEST END / OFF-WE) is suppressed.

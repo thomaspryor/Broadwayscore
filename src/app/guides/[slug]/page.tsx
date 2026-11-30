@@ -367,7 +367,7 @@ export default async function GuidePage(props: { params: Promise<{ slug: string 
                       {/* Pills */}
                       <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                         <StatusBadge status={show.status} />
-                        <FormatPill type={show.type} />
+                        <FormatPill type={show.type} genre={show.genre} />
                       </div>
                       <p className="text-gray-400 text-xs sm:text-sm truncate mt-1">
                         {show.venue} {show.runtime && `\u00B7 ${show.runtime}`}

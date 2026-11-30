@@ -43,6 +43,7 @@ export default function NVPPage() {
         slug: show.slug,
         title: show.title,
         type: show.type,
+      genre: show.genre,
         status: show.status,
         isRevival: show.isRevival === true,
         openingDate: show.openingDate,

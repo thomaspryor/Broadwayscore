@@ -683,7 +683,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
                 {show.category && showsMarketBadge(show.category, isOpera) && (
                   <span className={show.category === 'west-end' ? 'text-teal-400' : show.category === 'off-west-end' ? 'text-violet-400' : show.category === 'regional' ? 'text-emerald-400' : show.category === 'tour' ? 'text-sky-400' : 'text-indigo-400'}>{show.category === 'west-end' ? 'West End' : show.category === 'off-west-end' ? 'Off-West End' : show.category === 'regional' ? 'Regional' : show.category === 'tour' ? 'Tour' : 'Off-Bway'}</span>
                 )}
-                <span className={isOpera ? 'text-indigo-400' : showFormatTextClass(show.type)}>{isOpera ? 'Opera' : showFormatTitle(show.type)}</span>
+                <span className={isOpera ? 'text-indigo-400' : showFormatTextClass(show.type, show.genre)}>{isOpera ? 'Opera' : showFormatTitle(show.type, show.genre)}</span>
                 <span className={show.isRevival ? 'text-gray-400' : 'text-amber-400'}>{show.isRevival ? 'Revival' : 'Original'}</span>
                 {show.limitedRun && <span className="text-red-400">Limited</span>}
               </div>
@@ -694,7 +694,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
               {/* Pills row — desktop only (mobile pills moved below poster) */}
               <div className="hidden sm:flex flex-wrap items-center gap-1.5 mb-2" data-testid="show-pills-row">
                 <CategoryBadge category={show.category} isOpera={isOpera} />
-                <FormatPill type={show.type} />
+                <FormatPill type={show.type} genre={show.genre} />
                 <ProductionPill isRevival={show.isRevival === true} />
                 {show.limitedRun && <LimitedRunBadge />}
                 <StatusBadge status={show.status} />

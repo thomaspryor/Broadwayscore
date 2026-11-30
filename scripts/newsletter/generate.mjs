@@ -726,7 +726,7 @@ function showRow(show, opts = {}) {
   // Openings carries both west-end and off-west-end, and the gold cards must be
   // distinguishable from the off-west-end ones).
   const marketTag = opts.showMarket ? marketPill(show.category) : '';
-  const formatPill = show.type ? pill(showFormatLabel(show.type), resolveShowFormat(show.type).emailColor, 'rgba(168,85,247,0.15)') : '';
+  const formatPill = show.type ? pill(showFormatLabel(show.type, show.genre), resolveShowFormat(show.type, show.genre).emailColor, 'rgba(168,85,247,0.15)') : '';
   const revivalPill = show.isRevival ? pill('REVIVAL', '#d4a574', 'rgba(212,165,116,0.15)') : '';
   const reopenPill = opts.isReopening ? pill('REOPENED', '#a78bfa', 'rgba(167,139,250,0.18)') : '';
   const venue = shortVenue(show.venue);
@@ -1005,7 +1005,7 @@ function upcomingOpeningsSection() {
   const rows = top.map((it, i, arr) => {
     const isLast = i === arr.length - 1;
     const s = it.show;
-    const formatPill = s.type ? pill(showFormatLabel(s.type), resolveShowFormat(s.type).emailColor, 'rgba(168,85,247,0.15)') : '';
+    const formatPill = s.type ? pill(showFormatLabel(s.type, s.genre), resolveShowFormat(s.type, s.genre).emailColor, 'rgba(168,85,247,0.15)') : '';
     const revivalPill = s.isRevival ? pill('REVIVAL', '#d4a574', 'rgba(212,165,116,0.15)') : '';
     const venue = shortVenue(s.venue);
     return `<tr>
@@ -2291,7 +2291,7 @@ function seasonStandingFor(openedShow, isReopening) {
   if (scored.length < 3) return null;
   scored.sort((a, b) => b.agg.avg - a.agg.avg);
   // Category label
-  const typeWord = showFormatTitle(openedShow.type);
+  const typeWord = showFormatTitle(openedShow.type, openedShow.genre);
   const seasonLabel = openedShow.isRevival ? `${typeWord} Revivals This Season` : `New ${typeWord}s This Season`;
   const rows = scored.slice(0, 8).map((x, i, arr) => {
     const isHighlight = x.s.id === openedShow.id;

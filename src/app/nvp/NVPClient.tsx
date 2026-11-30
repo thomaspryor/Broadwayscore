@@ -19,6 +19,7 @@ export interface NVPShow {
   slug: string;
   title: string;
   type: string;
+  genre?: string;
   status: string;
   isRevival: boolean;
   openingDate: string;
@@ -320,7 +321,7 @@ function NVPPageInner({ shows, offBroadway }: { shows: NVPShow[]; offBroadway: N
                     {show.title}
                   </h3>
                   <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                    <FormatPill type={show.type} />
+                    <FormatPill type={show.type} genre={show.genre} />
                     <ProductionPill isRevival={isRevival} />
                     <StatusBadge status={show.status} />
                   </div>

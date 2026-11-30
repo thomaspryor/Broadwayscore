@@ -73,7 +73,7 @@ function ComparisonCard({ showA, showB, slug }: {
             {showA.title} vs {showB.title}
           </h3>
           <p className="text-gray-400 text-xs sm:text-sm mt-1">
-            {showFormatTitle(showA.type)} vs {showFormatTitle(showB.type)}
+            {showFormatTitle(showA.type, showA.genre)} vs {showFormatTitle(showB.type, showB.genre)}
             {showA.criticScore?.score && showB.criticScore?.score && (
               <span className="ml-2">
                 • Scores: {Math.round(showA.criticScore.score)} vs {Math.round(showB.criticScore.score)}

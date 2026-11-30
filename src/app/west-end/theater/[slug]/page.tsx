@@ -223,7 +223,7 @@ export default async function LondonTheaterPage(props: { params: Promise<{ slug:
                 <div className="flex-1 min-w-0">
                   <h3 className="text-lg font-bold text-white group-hover:text-brand transition-colors truncate">{theater.currentShow.title}</h3>
                   <div className="flex flex-wrap items-center gap-1.5 mt-1 text-xs text-fg-muted">
-                    <FormatPill type={theater.currentShow.type} />
+                    <FormatPill type={theater.currentShow.type} genre={theater.currentShow.genre} />
                     {theater.currentShow.isRevival && <ProductionPill isRevival />}
                     <StatusBadge status={theater.currentShow.status} />
                     {(() => {

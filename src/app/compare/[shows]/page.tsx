@@ -422,8 +422,8 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
           <SectionLabel>Show Details</SectionLabel>
           <Row
             label="Type"
-            valueA={typeSlugA ? <Link href={`/browse/${typeSlugA}`} className="text-gray-300 hover:text-brand transition-colors">{showFormatTitle(showA.type)}</Link> : <span className="text-gray-300">{showFormatTitle(showA.type)}</span>}
-            valueB={typeSlugB ? <Link href={`/browse/${typeSlugB}`} className="text-gray-300 hover:text-brand transition-colors">{showFormatTitle(showB.type)}</Link> : <span className="text-gray-300">{showFormatTitle(showB.type)}</span>}
+            valueA={typeSlugA ? <Link href={`/browse/${typeSlugA}`} className="text-gray-300 hover:text-brand transition-colors">{showFormatTitle(showA.type, showA.genre)}</Link> : <span className="text-gray-300">{showFormatTitle(showA.type, showA.genre)}</span>}
+            valueB={typeSlugB ? <Link href={`/browse/${typeSlugB}`} className="text-gray-300 hover:text-brand transition-colors">{showFormatTitle(showB.type, showB.genre)}</Link> : <span className="text-gray-300">{showFormatTitle(showB.type, showB.genre)}</span>}
           />
           <Row
             label="Production"

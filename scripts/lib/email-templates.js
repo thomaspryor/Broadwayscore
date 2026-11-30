@@ -853,7 +853,7 @@ function buildDailyDigestHtml(changes, date) {
   if (changes.newShows.length > 0) {
     let html = sectionHeader(`New Shows (${changes.newShows.length})`);
     for (const s of changes.newShows) {
-      const typeLabel = showFormatTitle(s.type);
+      const typeLabel = showFormatTitle(s.type, s.genre);
       const statusLabel = s.status === 'previews' ? ' &middot; In Previews' : s.status === 'upcoming' ? ' &middot; Upcoming' : '';
       html += row(`${showLink(s.title, s.slug, s)} &mdash; ${typeLabel}${statusLabel}${s.venue ? ` &middot; ${escapeHtml(s.venue)}` : ''}`);
     }

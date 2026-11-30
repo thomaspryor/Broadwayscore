@@ -56,6 +56,15 @@ const SHOW_FORMATS = {
   },
 };
 
+const DANCE_FORMAT = {
+  label: 'DANCE',
+  title: 'Dance',
+  plural: 'Dance',
+  colorClass: 'border-amber-500/50 text-amber-400',
+  textClass: 'text-amber-400',
+  emailColor: '#fbbf24',
+};
+
 /** Fallback for genuinely unknown input — neutral, never 'PLAY'. */
 const UNKNOWN_FORMAT = {
   label: 'EVENT',
@@ -71,19 +80,21 @@ const UNKNOWN_FORMAT = {
  * EVENT rather than PLAY — calling a concert a play is a factual error a reader
  * notices; EVENT is merely unspecific.
  */
-function resolveShowFormat(type) {
+function resolveShowFormat(type, genre) {
+  if (type === 'play' && genre === 'dance') return DANCE_FORMAT;
+  if (type === 'play' && ['magic', 'cabaret', 'comedy', 'concert', 'circus'].includes(genre)) return SHOW_FORMATS.special;
   if (!type) return UNKNOWN_FORMAT;
   return SHOW_FORMATS[type] || UNKNOWN_FORMAT;
 }
 
 /** Uppercase pill label, e.g. 'MUSICAL'. */
-function showFormatLabel(type) {
-  return resolveShowFormat(type).label;
+function showFormatLabel(type, genre) {
+  return resolveShowFormat(type, genre).label;
 }
 
 /** Title-case inline label, e.g. 'Musical'. */
-function showFormatTitle(type) {
-  return resolveShowFormat(type).title;
+function showFormatTitle(type, genre) {
+  return resolveShowFormat(type, genre).title;
 }
 
 /** Title-case plural, e.g. 'Musicals' — breadcrumbs and list headings. */

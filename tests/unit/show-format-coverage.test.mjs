@@ -266,3 +266,27 @@ describe('show-format resolution basics', () => {
     assert.strictEqual(js.showFormatTitle('special'), 'Event');
   });
 });
+
+describe('genre-aware format', () => {
+  it('labels dance and other non-theatrical play genres without changing musicals', () => {
+    assert.strictEqual(js.showFormatLabel('play', 'dance'), 'DANCE');
+    for (const genre of ['magic', 'cabaret', 'comedy', 'concert', 'circus']) {
+      assert.strictEqual(js.showFormatLabel('play', genre), 'EVENT');
+    }
+    assert.strictEqual(js.showFormatLabel('musical', 'dance'), 'MUSICAL');
+    assert.strictEqual(js.showFormatLabel('play'), 'PLAY');
+  });
+});
+
+it('resolves genre overrides identically in the TypeScript implementation', () => {
+  const ts = require('typescript');
+  const Module = require('module');
+  const compiled = ts.transpileModule(tsSource, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+  const mod = new Module('show-format-parity');
+  mod._compile(compiled, 'show-format-parity.js');
+  for (const type of ['play', 'musical', 'special', 'opera', null]) {
+    for (const genre of ['dance', 'magic', 'cabaret', 'comedy', 'concert', 'circus', null]) {
+      assert.deepStrictEqual(mod.exports.resolveShowFormat(type, genre), js.resolveShowFormat(type, genre));
+    }
+  }
+});

@@ -654,7 +654,7 @@ function Inner({
         </div>
         <div className={`flex-1 min-w-0 space-y-1.5`}>
           <div className="flex flex-wrap items-center gap-1.5">
-            <FormatPill type={show.type} />
+            <FormatPill type={show.type} genre={show.genre} />
             {show.isRevival && <ProductionPill isRevival />}
             {show.limitedRun && <LimitedRunBadge />}
             <CategoryBadge category={show.category} isOpera={isOperaShow(show)} />

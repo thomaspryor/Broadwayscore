@@ -137,8 +137,8 @@ function audienceChip(audience) {
 // unknown type to PLAY, which shipped 43 `type: 'special'` shows — concerts,
 // galas, immersive experiences — labelled as plays, in digest email as well as
 // on the site.
-function formatPill(type) {
-  const fmt = resolveShowFormat(type);
+function formatPill(type, genre) {
+  const fmt = resolveShowFormat(type, genre);
   const cfg = { label: fmt.label, color: fmt.emailColor };
   return `<span style="display:inline-flex;align-items:center;padding:3px 10px;border-radius:9999px;font-size:10px;line-height:1;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;border:1px solid ${cfg.color}80;color:${cfg.color};background:transparent;">${esc(cfg.label)}</span>`;
 }

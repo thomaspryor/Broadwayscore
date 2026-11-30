@@ -39,8 +39,8 @@ export function ReviewsSyncingBadge({ show }: { show: Parameters<typeof shouldSh
 // previous local copy defaulted every unknown type to PLAY, which is how 43
 // `type: 'special'` shows (concerts, galas, immersive experiences) shipped
 // badged as plays.
-export function FormatPill({ type }: { type: string }) {
-  const cfg = resolveShowFormat(type);
+export function FormatPill({ type, genre }: { type: string; genre?: string | null }) {
+  const cfg = resolveShowFormat(type, genre);
   return (
     <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] leading-none font-semibold uppercase tracking-wide border ${cfg.colorClass}`}>
       {cfg.label}

@@ -92,6 +92,15 @@ export const SHOW_FORMATS: Record<ShowType, ShowFormat> = {
   },
 };
 
+const DANCE_FORMAT: ShowFormat = {
+  label: 'DANCE',
+  title: 'Dance',
+  plural: 'Dance',
+  colorClass: 'border-amber-500/50 text-amber-400',
+  textClass: 'text-amber-400',
+  emailColor: '#fbbf24',
+};
+
 /** Fallback used only for genuinely unknown input (null/undefined/typo). */
 const UNKNOWN_FORMAT: ShowFormat = {
   label: 'EVENT',
@@ -110,19 +119,21 @@ const UNKNOWN_FORMAT: ShowFormat = {
  * merely unspecific. Known types must be in SHOW_FORMATS — the coverage test
  * guarantees the corpus never relies on this fallback.
  */
-export function resolveShowFormat(type?: string | null): ShowFormat {
+export function resolveShowFormat(type?: string | null, genre?: string | null): ShowFormat {
+  if (type === 'play' && genre === 'dance') return DANCE_FORMAT;
+  if (type === 'play' && ['magic', 'cabaret', 'comedy', 'concert', 'circus'].includes(genre ?? '')) return SHOW_FORMATS.special;
   if (!type) return UNKNOWN_FORMAT;
   return SHOW_FORMATS[type as ShowType] ?? UNKNOWN_FORMAT;
 }
 
 /** Uppercase pill label for a show type, e.g. 'MUSICAL'. */
-export function showFormatLabel(type?: string | null): string {
-  return resolveShowFormat(type).label;
+export function showFormatLabel(type?: string | null, genre?: string | null): string {
+  return resolveShowFormat(type, genre).label;
 }
 
 /** Title-case inline label for a show type, e.g. 'Musical'. */
-export function showFormatTitle(type?: string | null): string {
-  return resolveShowFormat(type).title;
+export function showFormatTitle(type?: string | null, genre?: string | null): string {
+  return resolveShowFormat(type, genre).title;
 }
 
 /**
@@ -136,6 +147,6 @@ export function showFormatPlural(type?: string | null): string {
 }
 
 /** Tailwind text-colour class alone, for the borderless mobile pill row. */
-export function showFormatTextClass(type?: string | null): string {
-  return resolveShowFormat(type).textClass;
+export function showFormatTextClass(type?: string | null, genre?: string | null): string {
+  return resolveShowFormat(type, genre).textClass;
 }
