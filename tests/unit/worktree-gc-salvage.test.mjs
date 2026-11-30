@@ -85,6 +85,9 @@ function runGc(fx, dryRun) {
     WORKTREE_GC_DISK_FLOOR_GB: '0',
     WORKTREE_GC_STALE_DAYS: '9999',
     WORKTREE_GC_SCRATCHPAD_STALE_DAYS: '9999',
+    // BRO-8526: the salvage lease recheck must read a fixture lease dir, never
+    // the real data/audit/job-leases (live-data-lane).
+    BSC_JOB_LEASE_ROOT: path.join(fx.tmp, 'job-leases'),
   };
   // Isolation guard: never run the destructive GC unless the repo set is the fixture.
   const names = execFileSync('node', [REPOS_HELPER, '--list'], { encoding: 'utf8', env }).trim().split('\n').map((l) => l.split('\t')[0]);
