@@ -19,7 +19,7 @@ const crypto = require('crypto');
 const { fetchPage, cleanup } = require('./lib/scraper');
 const F = require('./lib/city-review-finder');
 const S = require('./lib/city-season');
-const { getFinder, SEASON_SOURCES } = require('./lib/city-finder-config');
+const { getFinder, SEASON_SOURCES, MULTI_HOUSE_COMPANIES } = require('./lib/city-finder-config');
 const { pageToText, readSeasonPage } = require('./lib/season-page-reader');
 
 const ROOT = path.join(__dirname, '..');
@@ -89,8 +89,13 @@ const productionPage = (row) => [row.pageUrl].find((x) => x && !/^https?:\/\/[^/
 async function settleDates(row, getPage) {
   const u = productionPage(row);
   const r = u ? await getPage(u) : null;
-  const range = r ? S.runRangeFromShowPage(pageToText(r.content, r.finalUrl).text, { year: Number(row.start.slice(0, 4)) }) : null;
-  return S.settleRunDates(row, range, u);
+  const text = r ? pageToText(r.content, r.finalUrl).text : '';
+  const range = r ? S.runRangeFromShowPage(text, { year: Number(row.start.slice(0, 4)) }) : null;
+  const out = S.settleRunDates(row, range, u);
+  // BRO-8402: a multi-house company (ArtsEmerson) is not a building; the venue is the house the production page prints.
+  const houses = MULTI_HOUSE_COMPANIES[row.theatre];
+  const venue = houses && r ? S.venueFromShowPage({ text, html: r.content }, houses) : null;
+  return venue ? { ...out, row: { ...out.row, venue } } : out;
 }
 
 /** First usable art for a row: the listing image, else the production page's og:image. Returns a Buffer or null. */
@@ -183,7 +188,7 @@ async function main() {
       show.images = flag('apply') ? await writeArt(c.id, c.art) : { poster: `/images/shows/${c.id}/poster.webp`, thumbnail: `/images/shows/${c.id}/thumbnail.webp` };
     }
     actions.push({ type: 'add-show', show, description: `add ${c.id}` });
-    report.added.push({ id: c.id, title: c.row.title, theatre: c.row.theatre, start: c.row.start, end: c.row.end, sources: c.row.sources });
+    report.added.push({ id: c.id, title: c.row.title, theatre: c.row.theatre, venue: show.venue, start: c.row.start, end: c.row.end, sources: c.row.sources });
   }
   const out = arg('out', path.join(process.env.TMPDIR || '/tmp', `${planId}-actions.json`));
   if (flag('apply')) fs.writeFileSync(out, JSON.stringify(actions, null, 1) + '\n');
@@ -196,4 +201,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch((e) => { console.error(e); process.exitCode = 1; }).finally(() => cleanup && cleanup());
-module.exports = { main, download, writeArt };
+module.exports = { main, download, writeArt, settleDates };

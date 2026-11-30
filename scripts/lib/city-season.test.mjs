@@ -112,3 +112,69 @@ test('a short title does not borrow a date from a longer word that contains it',
   const text = 'We advocate for the arts. Cats and dogs welcome. ' + 'filler '.repeat(20) + 'Wicked Dec 5 - Jan 10.';
   assert.deepEqual(S.fromPageRows(pageRow('Cat', '2026-12-05', '2027-01-10'), pageOpts(text)), []);
 });
+
+// BRO-8402: ArtsEmerson is a presenter with several houses, so its add-show venue is the house the production page
+// prints, not "ArtsEmerson, Boston, MA". Snippets below are the real pages' Venue blocks and JSON-LD (2026-11-30).
+const { pageToText } = require('./season-page-reader.js');
+const C = require('./city-finder-config.js');
+const AE_HOUSES = (C.MULTI_HOUSE_COMPANIES || {}).ArtsEmerson;
+const AE_LD = '<script type="application/ld+json">{"@type":"Event","location":{"@type":"Place","name":"Emerson Paramount Center","address":{"@type":"PostalAddress","streetAddress":"559 Washington Street"}}}</script>';
+const aePage = (venueHtml, dates) => `<html><head>${AE_LD}</head><body><div class="venue_info"><h5>Venue</h5><p>${venueHtml}</p></div><div><h5>Dates</h5><p>${dates}</p></div></body></html>`;
+const AE_PAGES = {
+  michaelK: aePage('Emerson Paramount Center, Robert J. Orchard Stage<br />\n559 Washington Street Boston, MA 02111', 'Jan 31, 2027 - Feb 09, 2027'),
+  inOldAge: aePage('Jackie Liebergott Black Box Theatre,<br>Emerson Paramount Center<br />\n559 Washington St, Boston, MA 02111', 'Dec 03, 2026 - Dec 13, 2026'),
+  kunene: aePage('Emerson Cutler Majestic Theatre<br />\n219 Tremont St, Boston, MA 02116', 'Apr 01, 2027 - Apr 11, 2027'),
+};
+const venueOf = (html) => S.venueFromShowPage({ text: pageToText(html, 'https://artsemerson.org/events/x/').text, html }, AE_HOUSES);
+
+test('ArtsEmerson is the multi-house company, with its two houses', () => {
+  assert.deepEqual(Object.keys(C.MULTI_HOUSE_COMPANIES || {}), ['ArtsEmerson']);
+  assert.deepEqual(AE_HOUSES, ['Emerson Paramount Center', 'Emerson Cutler Majestic Theatre']);
+});
+
+test('venueFromShowPage: the house each real ArtsEmerson page prints', () => {
+  assert.equal(venueOf(AE_PAGES.michaelK), 'Emerson Paramount Center'); // stage name after the house
+  assert.equal(venueOf(AE_PAGES.inOldAge), 'Emerson Paramount Center'); // black box named before the house
+  assert.equal(venueOf(AE_PAGES.kunene), 'Emerson Cutler Majestic Theatre'); // visible line beats the site-wide JSON-LD default
+});
+
+test('venueFromShowPage: guest venue printed as is; JSON-LD only without a Venue line; nothing -> null', () => {
+  assert.equal(venueOf(aePage('Shubert Theatre<br />265 Tremont Street, Boston, MA', '')), 'Shubert Theatre');
+  assert.equal(venueOf(`<html><head>${AE_LD}</head><body>No venue block here.</body></html>`), 'Emerson Paramount Center');
+  assert.equal(venueOf('<html><body>Page not found</body></html>'), null);
+  assert.equal(venueOf('<html><body>Find a venue near you. Venues 12 Main St</body></html>'), null);
+});
+
+const BOS = { defaultCity: 'Boston', state: 'MA' };
+const build = (row) => S.buildShow({ title: 'X', start: '2027-01-31', end: '2027-02-09', source: 'theatre-show-page', ...row }, { id: 'x-regional-2027', hubSlug: 'boston-ma', hub: { discoverySource: 'cityfinder-boston' }, city: BOS, today: '2026-11-30' });
+
+test('buildShow: ArtsEmerson row uses the settled house; others (and a page with no venue) keep the theatre', () => {
+  assert.equal(build({ theatre: 'ArtsEmerson', city: 'Boston', venue: 'Emerson Cutler Majestic Theatre' }).venue, 'Emerson Cutler Majestic Theatre, Boston, MA');
+  assert.equal(build({ theatre: 'ArtsEmerson', city: 'Boston' }).venue, 'ArtsEmerson, Boston, MA');
+  assert.equal(build({ theatre: 'Huntington Theatre Company', city: 'Boston', venue: 'Calderwood Pavilion' }).venue, 'Huntington Theatre Company, Boston, MA');
+});
+
+test('findExisting: an ArtsEmerson row matches the hub show filed under its house, not a duplicate', () => {
+  const shows = [
+    { id: 'life-and-times-of-michael-k-regional-2027', title: 'Life & Times of Michael K', venue: 'Emerson Paramount Center, Boston, MA', openingDate: '2027-01-31', closingDate: '2027-02-09' },
+    { id: 'a-streetcar-named-desire-regional-2026', title: 'A Streetcar Named Desire', venue: 'Emerson Cutler Majestic Theatre, Boston, MA', openingDate: '2026-12-01', closingDate: '2026-12-20' },
+    { id: 'a-streetcar-named-desire-huntington-regional-2026', title: 'A Streetcar Named Desire', venue: 'Huntington Theatre, Boston, MA', openingDate: '2026-12-01', closingDate: '2026-12-20' },
+  ];
+  const r = (title, theatre, start, end, extra) => ({ title, theatre, start, end, ...extra });
+  assert.equal(S.findExisting(r('Life & Times of Michael K', 'ArtsEmerson', '2027-01-31', '2027-02-09'), shows)?.id, 'life-and-times-of-michael-k-regional-2027');
+  assert.equal(S.findExisting(r('A Streetcar Named Desire', 'ArtsEmerson', '2026-12-01', '2026-12-20', { venue: 'Emerson Cutler Majestic Theatre' }), shows)?.id, 'a-streetcar-named-desire-regional-2026');
+  // a single-house company still matches by its own name only
+  assert.equal(S.findExisting(r('A Streetcar Named Desire', 'SpeakEasy Stage Company', '2026-12-01', '2026-12-20'), shows), null);
+});
+
+test('mergeSeason dedupe key ignores the settled venue (keyed on title + company)', () => {
+  const a = { title: 'Kunene and the King', theatre: 'ArtsEmerson', start: '2027-04-01', end: '2027-04-11', source: 'theatre-season-page', pageUrl: 'https://artsemerson.org/events/kunene-and-the-king/' };
+  const b = { ...a, source: 'broadwayworld-regional-listing', venue: 'Emerson Cutler Majestic Theatre', pageUrl: 'https://www.broadwayworld.com/boston/x' };
+  assert.equal(S.mergeSeason([[a], [b]]).length, 1);
+});
+
+test('companyForVenue maps an ArtsEmerson house venue back to ArtsEmerson (pro flag lookups)', () => {
+  assert.equal(C.companyForVenue('Emerson Paramount Center, Boston, MA')?.name, 'ArtsEmerson');
+  assert.equal(C.companyForVenue('Emerson Cutler Majestic Theatre, Boston, MA')?.name, 'ArtsEmerson');
+  assert.equal(C.companyForVenue('Emerson Colonial Theatre, Boston, MA')?.name, 'Emerson Colonial Theatre');
+});

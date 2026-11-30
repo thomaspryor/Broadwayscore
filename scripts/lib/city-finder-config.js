@@ -181,6 +181,19 @@ const SEASON_SOURCE_OPT_OUT = new Set([
   'Emerson Colonial Theatre', 'Apollinaire Theatre Company', 'Arlekin Players Theatre', 'Hub Theatre Company of Boston', 'Sullivan Rep',
 ]);
 
+/**
+ * BRO-8402: companies that play in more than one house of their own. The add-show venue for such a company is the
+ * house its production page prints ("Emerson Paramount Center, Boston, MA"), never the company name ("ArtsEmerson,
+ * Boston, MA", which is not a building). Every other company keeps its own name as the venue. Canonical house names,
+ * spelled as data/shows.json already spells them.
+ */
+const MULTI_HOUSE_COMPANIES = {
+  'ArtsEmerson': ['Emerson Paramount Center', 'Emerson Cutler Majestic Theatre'],
+};
+
+/** The names a show venue may use for a company: its own name plus, for a multi-house company, each house. */
+const companyVenueNames = (name) => [name, ...(MULTI_HOUSE_COMPANIES[name] || [])];
+
 function getFinder(key) {
   const f = FINDERS[key];
   if (!f) throw new Error(`unknown finder city "${key}" (known: ${Object.keys(FINDERS).join(', ')})`);
@@ -199,11 +212,11 @@ function companyForVenue(venue) {
   if (!head) return null;
   for (const f of Object.values(FINDERS)) {
     for (const t of f.theatres || []) {
-      const names = [t.name, ...(t.aliases || [])].map(normCompany).map((n) => n.replace(/^the /, ''));
+      const names = [...companyVenueNames(t.name), ...(t.aliases || [])].map(normCompany).map((n) => n.replace(/^the /, ''));
       if (names.includes(head)) return t;
     }
   }
   return null;
 }
 
-module.exports = { companyForVenue, SEASON_SOURCES, SEASON_SOURCE_OPT_OUT, FINDERS, getFinder, registryId, REGISTRY_ID, monthsBetween, slug };
+module.exports = { companyForVenue, companyVenueNames, MULTI_HOUSE_COMPANIES, SEASON_SOURCES, SEASON_SOURCE_OPT_OUT, FINDERS, getFinder, registryId, REGISTRY_ID, monthsBetween, slug };

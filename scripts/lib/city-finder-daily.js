@@ -9,14 +9,16 @@
  * run (a URL ingest rejects never reaches reviews.json, so without this it would be re-sent every day).
  */
 const { norm } = require('./city-review-finder');
+const { companyVenueNames } = require('./city-finder-config');
 
 const normUrl = (u) => String(u || '').toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
 
 /** The existing show a staged production belongs to: same hub, same normalized title, venue names the theatre. */
 function matchShow(prod, shows) {
   const t = norm(prod.title);
-  const th = norm(prod.theatre);
-  const exact = shows.find((s) => norm(s.title) === t && norm(s.venue || '').includes(th));
+  // BRO-8402: a multi-house company's show venue is one of its houses ("Emerson Paramount Center"), not its own name.
+  const names = companyVenueNames(prod.theatre).map(norm);
+  const exact = shows.find((s) => norm(s.title) === t && names.some((th) => norm(s.venue || '').includes(th)));
   if (exact) return exact;
   // Venue strings often use a short or alternate name ("A.R.T.'s Loeb Drama Center"), so a title that is unique in the hub still matches.
   const sameTitle = shows.filter((s) => norm(s.title) === t);

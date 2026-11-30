@@ -46,3 +46,9 @@ test('matchShow falls back to a title that is unique in the hub when the venue n
   assert.equal(matchShow({ title: 'Two Strangers', theatre: 'American Repertory Theater' }, shows).id, 'a');
   assert.equal(matchShow({ title: 'Annie', theatre: 'Z' }, shows), null);
 });
+
+test('BRO-8402: matchShow finds an ArtsEmerson show filed under its house when the title is not unique', () => {
+  const shows = [{ id: 'ae', title: 'Hamlet', venue: 'Emerson Cutler Majestic Theatre, Boston, MA' }, { id: 'h', title: 'Hamlet', venue: 'Huntington Theatre, Boston, MA' }];
+  assert.equal(matchShow({ title: 'Hamlet', theatre: 'ArtsEmerson' }, shows)?.id, 'ae');
+  assert.equal(matchShow({ title: 'Hamlet', theatre: 'Huntington Theatre' }, shows)?.id, 'h');
+});

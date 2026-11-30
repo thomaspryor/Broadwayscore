@@ -13,7 +13,7 @@
  */
 
 const { norm, hasPhrase, addDays } = require('./city-review-finder');
-const { SEASON_SOURCES } = require('./city-finder-config');
+const { SEASON_SOURCES, MULTI_HOUSE_COMPANIES, companyVenueNames } = require('./city-finder-config');
 const { sanitizeVenueForWrite } = require('./venue-classification');
 const { isShoutedTitle } = require('./title-display-case');
 
@@ -262,13 +262,55 @@ function settleRunDates(row, range, pageUrl) {
   return { row, held: null };
 }
 
-/** Existing hub show for a season row (same title; venue names the theatre when the title is not unique). */
+/**
+ * Existing hub show for a season row (same title and year; the venue names the theatre). BRO-8402: for a multi-house
+ * company the venue is a house ("Emerson Paramount Center, Boston, MA"), not the company, so any of its houses (and
+ * the row's own settled venue) count as naming it.
+ */
 function findExisting(row, shows) {
   const yr = (d) => String(d || '').slice(0, 4);
   const same = shows.filter((s) => norm(s.title) === norm(row.title) && [yr(s.openingDate), yr(s.closingDate)].some((y) => y && (y === yr(row.start) || y === yr(row.end))));
   if (!same.length) return null;
-  const th = norm(row.theatre).replace(/^the /, '');
-  return same.find((s) => norm(s.venue || '').includes(th)) || null;
+  const names = [...companyVenueNames(row.theatre), row.venue].filter(Boolean).map((n) => norm(n).replace(/^the /, '')).filter(Boolean);
+  return same.find((s) => names.some((th) => norm(s.venue || '').includes(th))) || null;
+}
+
+/**
+ * BRO-8402: the house a multi-house company's production page prints, or null. `text` is the page's visible text
+ * (season-page-reader pageToText), `html` its raw HTML (for JSON-LD), `houses` the company's canonical houses
+ * (MULTI_HOUSE_COMPANIES). Order of trust:
+ *   1. a visible "Venue <name> <street address>" line: the canonical house it names ("Jackie Liebergott Black Box
+ *      Theatre, Emerson Paramount Center" -> "Emerson Paramount Center"), else the printed name itself (a guest venue);
+ *   2. only when the page prints no Venue line: JSON-LD location.name, and only if it names a known house.
+ * The visible line wins because ArtsEmerson's JSON-LD is a site-wide default (Kunene and the King prints
+ * "Emerson Cutler Majestic Theatre" while its JSON-LD says "Emerson Paramount Center").
+ */
+const VENUE_LINE_RE = /\bVenue\b:?\s+([^\d|]{3,120}?)[\s,]+(\d{1,5}\s+[A-Z][A-Za-z.]*(?:\s+[A-Z][A-Za-z.]*)*\s+(?:St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Way|Pl|Place|Sq|Square|Dr|Drive)\b)/g;
+function houseNamed(line, houses) {
+  const n = ` ${norm(line)} `;
+  let best = null;
+  for (const h of houses || []) {
+    const words = String(h).split(/\s+/);
+    for (const form of [h, words.length > 2 ? words.slice(1).join(' ') : null].filter(Boolean)) {
+      const at = n.indexOf(` ${norm(form)} `);
+      if (at >= 0 && (!best || at < best.at)) best = { at, house: h };
+    }
+  }
+  return best && best.house;
+}
+function venueFromShowPage({ text = '', html = '' } = {}, houses = []) {
+  const t = String(text).replace(/\s+/g, ' ');
+  let printed = null;
+  for (const m of t.matchAll(VENUE_LINE_RE)) {
+    const line = m[1].replace(/[\s,]+$/, '').trim();
+    if (!/\p{L}/u.test(line)) continue;
+    const house = houseNamed(line, houses);
+    if (house) return house;
+    if (!printed) printed = line;
+  }
+  if (printed) return printed.length <= 80 ? printed : null;
+  const ld = /"location"\s*:\s*\{[^{}]*?"name"\s*:\s*"([^"]{2,120})"/.exec(String(html));
+  return (ld && houseNamed(ld[1], houses)) || null;
 }
 
 const slugify = (t) => String(t).toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -286,9 +328,12 @@ function showId(row, taken) {
  * `images` is filled by the caller once the art is on disk.
  */
 function buildShow(row, { id, hubSlug, hub, city, today }) {
+  // BRO-8402: a multi-house company's venue is the house its production page printed (row.venue, set by
+  // city-season-sync settleDates); every other company, or a page that printed none, keeps the company name.
+  const place = (MULTI_HOUSE_COMPANIES[row.theatre] && row.venue) || row.theatre;
   return {
     id, title: row.title, slug: id,
-    venue: sanitizeVenueForWrite(`${row.theatre}, ${row.city || city.defaultCity}, ${city.state}`),
+    venue: sanitizeVenueForWrite(`${place}, ${row.city || city.defaultCity}, ${city.state}`),
     status: row.start > today ? 'upcoming' : 'open',
     type: row.type === 'musical' || row.type === 'play' ? row.type : (/\b(musical|cabaret|cinderella)\b/i.test(row.title) ? 'musical' : 'play'),
     category: 'regional', market: 'regional',
@@ -317,4 +362,4 @@ function planArt(cands) {
   });
 }
 
-module.exports = { planArt, runRangeFromShowPage, settleRunDates, DATE_CONFLICT_DAYS, HORIZON_DAYS, NON_PRODUCTION_RE, resolveTheatre, usableWindow, fromBwwRows, fromPageRows, mergeSeason, findExisting, pendingShows, showId, buildShow, slugify };
+module.exports = { planArt, runRangeFromShowPage, settleRunDates, DATE_CONFLICT_DAYS, HORIZON_DAYS, NON_PRODUCTION_RE, resolveTheatre, usableWindow, fromBwwRows, fromPageRows, mergeSeason, findExisting, pendingShows, showId, buildShow, slugify, venueFromShowPage };
