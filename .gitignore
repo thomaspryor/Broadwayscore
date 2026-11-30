@@ -91,6 +91,7 @@ data/followers.json
 # files ({issue}.json, digit-leading) are trackable again; everything else in
 # the dir stays ignored so a stray `git add -A` can't stage arbitrary files.
 data/pending-fixes/*
+!data/pending-fixes/bro-5317-d.json
 !data/pending-fixes/bro-8508.json
 !data/pending-fixes/bro-8482.json
 !data/pending-fixes/bro-8061.json

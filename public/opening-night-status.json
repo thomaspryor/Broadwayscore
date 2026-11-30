@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T11:19:57.523Z",
+  "generatedAt": "2026-11-30T11:43:42.271Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -864,10 +864,6 @@
           "isDualMarket": false
         },
         {
-          "name": "London Theatre",
-          "isDualMarket": false
-        },
-        {
           "name": "London Box Office",
           "isDualMarket": false
         }
@@ -1207,10 +1203,6 @@
         {
           "name": "The Mail on Sunday",
           "isDualMarket": true
-        },
-        {
-          "name": "The Stage",
-          "isDualMarket": true
         }
       ],
       "missingT2": [
@@ -1232,10 +1224,6 @@
         },
         {
           "name": "The Arts Desk",
-          "isDualMarket": false
-        },
-        {
-          "name": "British Theatre Guide",
           "isDualMarket": false
         },
         {
@@ -1825,25 +1813,24 @@
       "status": "open",
       "slug": "robin-hood-and-the-merry-mandem-off-west-end",
       "thumbnail": "/images/shows/robin-hood-and-the-merry-mandem-off-west-end-2026/thumbnail.jpg",
-      "siteScore": 81.88,
-      "liveScore": 82,
-      "scoreDrift": 0.12000000000000455,
+      "siteScore": 86.57,
+      "liveScore": 87,
+      "scoreDrift": 0.4300000000000068,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 5,
+      "total": 6,
       "t1": 0,
-      "t2": 1,
+      "t2": 2,
       "t3": 4,
-      "positive": 4,
+      "positive": 5,
       "mixed": 1,
       "negative": 0,
       "readiness": {
         "ready": false,
         "reasons": [
-          "5/8 total",
+          "6/8 total",
           "T1:0/3",
-          "T2:1/2",
           "hi-conf:5/6"
         ],
         "highConfidence": 5,
@@ -1906,10 +1893,6 @@
         {
           "name": "The Mail on Sunday",
           "isDualMarket": true
-        },
-        {
-          "name": "The Stage",
-          "isDualMarket": true
         }
       ],
       "missingT2": [
@@ -1927,10 +1910,6 @@
         },
         {
           "name": "New York Theatre Guide",
-          "isDualMarket": true
-        },
-        {
-          "name": "WhatsOnStage",
           "isDualMarket": true
         },
         {
@@ -1971,6 +1950,18 @@
           "t2": 1,
           "t3": 4,
           "p": 4,
+          "m": 1,
+          "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-11-30T11:43:42.271Z",
+          "rc": 6,
+          "s": 86.57,
+          "t1": 0,
+          "t2": 2,
+          "t3": 4,
+          "p": 5,
           "m": 1,
           "n": 0,
           "bc": "waiting"
