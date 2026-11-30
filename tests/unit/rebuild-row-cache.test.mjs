@@ -453,3 +453,27 @@ test('reroute targets (multiProdYearGuard siblings) are linked into the per-show
   assert.match(src, /decision\.targetShowId/, 'reroute still picks from the guard');
   assert.ok(src.indexOf('const multiProdYearGuard =') < src.indexOf('const rowCacheLinks = new Map();'), 'guard is built before the links');
 });
+
+test('a global key given as parts names the part that changed on a miss', () => {
+  const dir = tmp();
+  try {
+    const cachePath = path.join(dir, 'c.json');
+    runOnce(cachePath, 'write', ['a'], { globalKey: { day: '2026-11-30', skip: [] } });
+    const same = runOnce(cachePath, 'on', ['a'], { globalKey: { day: '2026-11-30', skip: [] } });
+    assert.deepEqual(same.ran, []);
+    runOnce(cachePath, 'write', ['a'], { globalKey: { day: '2026-11-30', skip: [] } });
+    const next = lib.createRowCache({ mode: 'on', cachePath, log: () => {} });
+    next.load({ day: '2026-12-01', skip: [] });
+    assert.match(next.summary(), /global key changed: day/);
+  } finally { fs.rmSync(dir, RM); }
+});
+
+// BRO-8503 (2026-11-30): the global key held every show's id/title/category and the run order, so one
+// new or retitled show anywhere discarded all 5,017 saved shows, and production replayed 0 on a warm run.
+test('the rebuild global key holds no whole-show-list or run-order part', () => {
+  const src = fs.readFileSync(path.resolve(import.meta.dirname, '../../scripts/rebuild-all-reviews.js'), 'utf8');
+  const m = src.match(/rowCacheGlobalKey = \{([\s\S]*?)\n  \};/);
+  assert.ok(m, 'rowCacheGlobalKey must be an object of named parts');
+  assert.doesNotMatch(m[1], /showsData\.shows|showDirs|order:/, 'per-show signatures carry the show list; keep it out of the global key');
+  assert.match(src, /for \(const \[id, others\] of foreignShowIdsByDir\) for \(const o of others\) addLink\(id, o\)/, 'a file naming another show must link that show');
+});

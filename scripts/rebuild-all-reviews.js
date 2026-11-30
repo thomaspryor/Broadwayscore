@@ -1780,6 +1780,7 @@ const urlShowIdsAll = new Map();
 // versa) — the one signal a URL-less file still carries. Built here, beside
 // crossShowUrlIndex, so the corpus is read once.
 const crossMarketCriticIndexEntries = [];
+const foreignShowIdsByDir = new Map(); // BRO-8503 row cache: dir -> other show ids its files name in showId
 {
   for (const sid of showDirs) {
     if (skipCrossShowDupeIds.has(sid)) continue; // _skipCrossShowDupe: test shows excluded from index
@@ -1788,6 +1789,10 @@ const crossMarketCriticIndexEntries = [];
     for (const f of fs.readdirSync(sDir).filter(x => x.endsWith('.json'))) {
       try {
         const d = JSON.parse(fs.readFileSync(path.join(sDir, f), 'utf8'));
+        if (d && typeof d.showId === 'string' && d.showId && d.showId !== sid) {
+          if (!foreignShowIdsByDir.has(sid)) foreignShowIdsByDir.set(sid, new Set());
+          foreignShowIdsByDir.get(sid).add(d.showId);
+        }
         if (showById[sid] && d.criticName && d.publishDate) {
           crossMarketCriticIndexEntries.push({ showId: sid, file: f, criticName: d.criticName, publishDate: d.publishDate, show: showById[sid] });
         }
@@ -2902,6 +2907,8 @@ if (rowCache.enabled) {
   // URL-year reroutes read (and write) a sibling production's folder; link the guard's
   // siblings explicitly so this holds even where its title grouping differs from ours.
   for (const [id, g] of Object.entries(multiProdYearGuard)) for (const sib of g.siblings || []) { addLink(id, sib.id); addLink(sib.id, id); }
+  // A file naming another show (data.showId) reads that show's entry (showNotMentioned keyword check).
+  for (const [id, others] of foreignShowIdsByDir) for (const o of others) addLink(id, o);
   const urlPartners = new Map();
   for (const ids of urlShowIdsAll.values()) {
     if (ids.size < 2) continue;
@@ -2918,13 +2925,15 @@ if (rowCache.enabled) {
     for (const l of links) parts.push(`${l}:${digestOf(l)}:${entryOf(l)}:${leasedShowIds.has(l) || !showDirs.includes(l) ? 'absent' : ''}`);
     rowCacheSig.set(id, rowCacheLib.sha1(parts.join('\u0001')));
   }
-  // Every show's id/title/category and the run order, plus the UTC day (date-window guards), plus SKIP lists.
-  rowCacheGlobalKey = rowCacheLib.sha1(JSON.stringify({
-    shows: showsData.shows.map(s => [s.id, s.title, s.category]),
-    order: showDirs,
+  // Only what no per-show signature can carry: the UTC day (date-window guards) and the SKIP list (it gates the
+  // cross-show indexes for every show). The show list and run order are NOT here: each show's signature already
+  // holds its own entry and those of every show it is linked to, and run order only matters between linked
+  // shows, whose relative order is fixed (sorted dirs). Keeping them global threw away every show whenever
+  // any show was added or retitled, which on production meant every run (BRO-8503). Guard: rebuild-row-cache.test.mjs.
+  rowCacheGlobalKey = {
     day: new Date().toISOString().slice(0, 10),
     skipCrossShowDupe: [...skipCrossShowDupeIds].sort(),
-  }));
+  };
   rowCache.load(rowCacheGlobalKey);
 }
 const rowCacheShared = {
