@@ -662,6 +662,13 @@ on:
       - 'scripts/audit-text-quality.js'
       - 'scripts/audit-verifier-wiring.js'
       - 'scripts/audit-paywall-recovery-wiring.js'
+      - 'scripts/lib/paywall-recovery-wiring.js'
+      - 'scripts/lib/paywall-recovery-wiring.test.mjs'
+      - 'scripts/lib/browser-outlet-adapters.js'
+      - 'scripts/gap-recovery-nightly.js'
+      - 'scripts/gap-recovery-driver.js'
+      - 'scripts/launchd/com.broadwayscore.gap-recovery-nightly.plist'
+      - 'scripts/recover-*-browser.js'
       - 'scripts/auto-close-expired-shows.js'
       - 'scripts/build-actor-slugs-manifest.js'
       - 'scripts/build-cast-manifest.js'
@@ -6131,6 +6138,7 @@ jobs:
         run: node scripts/audit-verifier-wiring.js
 
       - name: Audit paywall recovery wiring (advisory)
+        if: always()
         # BRO-7143: every recover-*-browser.js needs a scheduled caller (gap-recovery
         # nightly adapter, or a recorded nightly-off decision). Advisory first (rule 19).
         continue-on-error: true

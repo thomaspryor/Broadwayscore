@@ -46,11 +46,13 @@ function check({ root = path.join(__dirname, '..', '..') } = {}) {
   if (!/gap-recovery-driver\.js/.test(nightly)) problems.push('gap-recovery-nightly.js does not spawn gap-recovery-driver.js');
   if (!/adapterUsable|adapterFor/.test(driver)) problems.push('gap-recovery-driver.js no longer consults browser-outlet-adapters');
 
-  const schedulers = [
+  // Comment lines (yaml/shell #, xml <!-- -->) never count as a caller.
+  const code = (t) => String(t || '').split('\n').filter((l) => !/^\s*(#|<!--|\/\/)/.test(l)).join('\n');
+  const schedulers = code([
     ...listFiles(root, 'scripts/launchd', /\.plist$/).map((f) => read(root, `scripts/launchd/${f}`)),
     ...listFiles(root, '.github/workflows', /\.ya?ml$/).map((f) => read(root, `.github/workflows/${f}`)),
     nightly,
-  ].join('\n');
+  ].join('\n'));
 
   const scripts = listFiles(root, 'scripts', /^recover-.+-browser\.js$/);
   const checked = [];
