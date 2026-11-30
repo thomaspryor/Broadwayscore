@@ -19,7 +19,7 @@ function isUkShow(show) {
 function urlMarket(url) {
   const k = urlKey(url);
   if (/-(on|off|off-off)-broadway(-\d+)?$/.test(k)) return 'us';
-  if (/-(in-london|in-the-west-end|west-end)(-\d+)?$/.test(k)) return 'uk';
+  if (/-(in-london|in-the-west-end)(-\d+)?$/.test(k)) return 'uk';
   return null;
 }
 
@@ -56,7 +56,7 @@ function auditRoundupOwners(shows) {
 function aggregatorArticleConflict(show, url) {
   if (!show || !url) return null;
   const uk = isUkShow(show);
-  if (uk && /^https?:\/\/(www\.)?playbill\.com\/article\//i.test(String(url))) return 'playbill-verdict-is-us-only';
+  if (uk && /^https?:\/\/(www\.)?playbill\.com\/article\/(read|what|reviews|critics)/i.test(String(url))) return 'playbill-verdict-is-us-only';
   const m = urlMarket(url);
   if (m && (m === 'us') === uk) return `market-mismatch:${m}-url-on-${show.category || show.market}`;
   return null;

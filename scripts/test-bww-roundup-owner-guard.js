@@ -48,4 +48,8 @@ assert.strictEqual(aggregatorArticleConflict({ id: 'wl-london', category: 'off-w
 assert.strictEqual(aggregatorArticleConflict({ id: 'wl-bway', category: 'broadway' }, PV), null, 'Broadway show keeps its Verdict');
 assert.ok(/^market-mismatch/.test(aggregatorArticleConflict({ id: 'wl-london', category: 'west-end' }, BWAY)), 'Broadway roundup on a London show');
 assert.strictEqual(aggregatorArticleConflict({ id: 'x', category: 'west-end' }, 'https://www.broadwayworld.com/article/Review-Roundup-X-in-London-1'), null, 'London roundup on a London show');
+// Review warnings (BRO-8524): only Verdict slugs are dropped for UK shows, and a title ending in "west-end" is not a market suffix.
+assert.strictEqual(aggregatorArticleConflict({ id: 'x', category: 'west-end' }, 'https://playbill.com/article/news-about-a-london-transfer'), null, 'a non-Verdict Playbill article is not dropped');
+assert.strictEqual(require('./lib/bww-roundup-owner-guard').urlMarket('https://www.broadwayworld.com/article/Review-Roundup-Tales-of-the-West-End'), null, 'bare west-end title is not a market');
+assert.strictEqual(require('./lib/bww-roundup-owner-guard').urlMarket('https://www.broadwayworld.com/article/Review-Roundup-X-in-the-West-End-1'), 'uk', 'real UK suffix still read');
 console.log('aggregator article market guard ok');
