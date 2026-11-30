@@ -444,3 +444,12 @@ test('env values read by tracked files are stored hashed, never in plain text, a
     fs.rmSync(dir, RM); fs.rmSync(repoTmp, RM);
   }
 });
+
+test('reroute targets (multiProdYearGuard siblings) are linked into the per-show signature', () => {
+  // A URL-year reroute checks and writes the sibling production's folder, so the sibling must be in the signature.
+  const src = fs.readFileSync(path.resolve(import.meta.dirname, '..', '..', 'scripts', 'rebuild-all-reviews.js'), 'utf8');
+  const block = src.slice(src.indexOf('const rowCacheLinks = new Map();'), src.indexOf('rowCacheLib.linkedShows('));
+  assert.match(block, /Object\.entries\(multiProdYearGuard\)[\s\S]*addLink\(id, sib\.id\)/);
+  assert.match(src, /decision\.targetShowId/, 'reroute still picks from the guard');
+  assert.ok(src.indexOf('const multiProdYearGuard =') < src.indexOf('const rowCacheLinks = new Map();'), 'guard is built before the links');
+});

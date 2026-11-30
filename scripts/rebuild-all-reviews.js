@@ -2899,6 +2899,9 @@ if (rowCache.enabled) {
   const priorLinks = new Map();
   const addLink = (a, b) => { if (!priorLinks.has(a)) priorLinks.set(a, new Set()); priorLinks.get(a).add(b); };
   for (const s of showsData.shows) for (const { sibling } of findPriorRunSiblings(s, showsData.shows)) { addLink(s.id, sibling.id); addLink(sibling.id, s.id); }
+  // URL-year reroutes read (and write) a sibling production's folder; link the guard's
+  // siblings explicitly so this holds even where its title grouping differs from ours.
+  for (const [id, g] of Object.entries(multiProdYearGuard)) for (const sib of g.siblings || []) { addLink(id, sib.id); addLink(sib.id, id); }
   const urlPartners = new Map();
   for (const ids of urlShowIdsAll.values()) {
     if (ids.size < 2) continue;
