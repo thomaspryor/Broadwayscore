@@ -1,13 +1,14 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-const { check, KNOWN_UNSCHEDULED } = createRequire(import.meta.url)('./paywall-recovery-wiring.js');
+const req = createRequire(import.meta.url);
+const { check, KNOWN_UNSCHEDULED } = req('./paywall-recovery-wiring.js');
+const { makeTmpDir } = req('./tmpdir-for-tests.js');
 
 function fixture(over = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pwrw-'));
+  const root = makeTmpDir(after, 'pwrw-');
   const w = (rel, s) => { fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true }); fs.writeFileSync(path.join(root, rel), s); };
   w('scripts/launchd/com.broadwayscore.gap-recovery-nightly.plist', 'node scripts/gap-recovery-nightly.js');
   w('scripts/gap-recovery-nightly.js', "spawn('gap-recovery-driver.js')");
