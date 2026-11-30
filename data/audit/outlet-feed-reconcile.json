@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T16:27:11.282Z",
+  "generatedAt": "2026-11-30T19:24:19.543Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -179,10 +179,6 @@
       "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
     },
     {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
-    },
-    {
       "outletId": "times-square-chronicles",
       "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
     },
@@ -191,9 +187,9 @@
       "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
     }
   ],
-  "itemsScanned": 916,
-  "matchedGaps": 10,
-  "possibleGaps": 15,
+  "itemsScanned": 917,
+  "matchedGaps": 9,
+  "possibleGaps": 17,
   "gaps": [
     {
       "showId": "a-christmas-carol-west-end-2026",
@@ -212,15 +208,6 @@
       "url": "https://www.allthatdazzles.co.uk/post/review-a-christmas-carol-reading-rep-theatre",
       "headline": "Review: A Christmas Carol (Reading Rep Theatre)",
       "publishDate": "2026-11-26"
-    },
-    {
-      "showId": "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026",
-      "title": "Feeling Afraid As If Something Terrible Is Going To Happen",
-      "level": "matched",
-      "outletId": "all-that-dazzles-uk",
-      "url": "https://www.allthatdazzles.co.uk/post/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace",
-      "headline": "Review: Feeling Afraid As If Something Terrible Is Going To Happen (The Other Palace)",
-      "publishDate": "2026-11-30"
     },
     {
       "showId": "its-a-wonderful-life-off-west-end-2026",
@@ -358,6 +345,15 @@
       "publishDate": "2026-11-26"
     },
     {
+      "showId": "attention-off-west-end-2026",
+      "title": "Attention",
+      "level": "possible",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/louise-orwin-famehungry-brighton-dome-studio-theatre/",
+      "headline": "Louise Orwin: FAMEHUNGRY – Brighton Dome – Studio Theatre",
+      "publishDate": "2026-11-30"
+    },
+    {
       "showId": "dick-whittington-and-his-cat-off-west-end-2026",
       "title": "Dick Whittington And His Cat",
       "level": "possible",
@@ -401,6 +397,15 @@
       "url": "https://stageandcinema.com/2026/11/23/its-a-wonderful-life-live-radio-play-broadway-review/",
       "headline": "Broadway Review: IT’S A WONDERFUL LIFE: A LIVE RADIO PLAY (Broadhurst Theatre)",
       "publishDate": "2026-11-23"
+    },
+    {
+      "showId": "its-a-wonderful-life-off-west-end-2026",
+      "title": "It’s a Wonderful Life",
+      "level": "possible",
+      "outletId": "stagebuddy",
+      "url": "https://stagebuddy.com/theater/theater-review/wonderful-life-live-radio-play",
+      "headline": "It&#8217;s A Wonderful Life: A Live Radio Play",
+      "publishDate": "2026-11-24"
     },
     {
       "showId": "its-a-wonderful-life-off-west-end-2026",
