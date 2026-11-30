@@ -1,7 +1,7 @@
 {
   "system": "cron",
   "status": "warn",
-  "lastChecked": "2026-11-29T20:46:23.378Z",
+  "lastChecked": "2026-11-30T02:57:52.505Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,27 +9,27 @@
     {
       "name": "Cron: Update Show Status",
       "status": "pass",
-      "message": "4h ago, success"
+      "message": "10h ago, success"
     },
     {
       "name": "Cron: Rebuild Reviews",
       "status": "pass",
-      "message": "1h ago, success (newest run in progress)"
+      "message": "0h ago, success (newest run in progress)"
     },
     {
       "name": "Cron: Collect Review Texts",
       "status": "pass",
-      "message": "0h ago, success (newest run in progress)"
+      "message": "2h ago, success (newest run in progress)"
     },
     {
       "name": "Cron: LLM Ensemble Score",
       "status": "pass",
-      "message": "0h ago, success"
+      "message": "0h ago, success (newest run in progress)"
     },
     {
       "name": "Cron: Test Suite",
       "status": "pass",
-      "message": "0h ago, success (newest run in progress)"
+      "message": "1h ago, success (newest run in progress)"
     },
     {
       "name": "Cron: Opening Night Broadcast",
@@ -49,12 +49,12 @@
     {
       "name": "Cron: Update Show Score",
       "status": "pass",
-      "message": "1h ago, success"
+      "message": "0h ago, success"
     },
     {
       "name": "Cron: Update Mezzanine",
       "status": "pass",
-      "message": "4h ago, success"
+      "message": "1h ago, success"
     },
     {
       "name": "Cron: Update Cast Changes",
@@ -64,12 +64,12 @@
     {
       "name": "Cron: NYT Critics Picks",
       "status": "pass",
-      "message": "7h ago, success"
+      "message": "13h ago, success"
     },
     {
       "name": "Cron: Weekly Video Reviews",
       "status": "pass",
-      "message": "6d ago, success"
+      "message": "7d ago, success"
     },
     {
       "name": "Cron: Weekly Show Origins",
@@ -79,12 +79,12 @@
     {
       "name": "Cron: Reverse Discovery",
       "status": "pass",
-      "message": "7h ago, success"
+      "message": "4h ago, success"
     },
     {
       "name": "Cron: Cron Health Watchdog",
       "status": "pass",
-      "message": "1h ago, ran (failure; liveness-only check)"
+      "message": "7h ago, ran (failure; liveness-only check)"
     },
     {
       "name": "Cron: Affiliate Link Integrity",
@@ -94,17 +94,17 @@
     {
       "name": "Cron: Cloud Memory Reconcile",
       "status": "pass",
-      "message": "0h ago, success"
+      "message": "6h ago, success"
     },
     {
       "name": "Cron: exempt-cron liveness",
       "status": "warn",
-      "message": "3 of 141 exempt scheduled workflow(s) stopped starting: audit-cross-production-weekly.yml (last start 337h ago, limit 192h); audit-time-bomb-tests.yml (last start 646h ago, limit 192h); detect-revivals-ibdb.yml (no scheduled start in last 5 runs, limit 192h)."
+      "message": "4 of 141 exempt scheduled workflow(s) stopped starting: audit-cross-production-weekly.yml (last start 343h ago, limit 192h); audit-time-bomb-tests.yml (last start 652h ago, limit 192h); detect-revivals-ibdb.yml (no scheduled start in last 5 runs, limit 192h); vercel-deploy.yml (last start 30h ago, limit 24h)."
     },
     {
       "name": "Cron: failing every scheduled run",
       "status": "warn",
-      "message": "7 of 145 scheduled workflow(s) failed their last scheduled runs (3 in a row, 2 for weekly crons): audit-provisional-venues.yml (5+ in a row, last 2026-11-29); check-cookie-health.yml (4+ in a row, last 2026-11-27); check-corpus-drift.yml (5+ in a row, last 2026-11-29); clear-stale-suspected-misattribution-flags.yml (4+ in a row, last 2026-11-25); collect-talkinbroadway-index.yml (4+ in a row, last 2026-11-28); commercial-broadway-journal-sweep.yml (3+ in a row, last 2026-11-24); promote-owe-venue-candidates.yml (5+ in a row, last 2026-11-28)."
+      "message": "6 of 145 scheduled workflow(s) failed their last scheduled runs (3 in a row, 2 for weekly crons): check-cookie-health.yml (4+ in a row, last 2026-11-27); check-corpus-drift.yml (5+ in a row, last 2026-11-29); clear-stale-suspected-misattribution-flags.yml (4+ in a row, last 2026-11-25); collect-talkinbroadway-index.yml (5+ in a row, last 2026-11-29); commercial-broadway-journal-sweep.yml (3+ in a row, last 2026-11-24); promote-owe-venue-candidates.yml (5+ in a row, last 2026-11-29)."
     }
   ]
 }
