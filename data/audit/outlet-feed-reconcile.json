@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T00:53:03.555Z",
+  "generatedAt": "2026-11-30T02:04:13.795Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -139,10 +139,6 @@
   "feedsChecked": 88,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
@@ -161,15 +157,11 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 937,
-  "matchedGaps": 10,
-  "possibleGaps": 14,
+  "itemsScanned": 950,
+  "matchedGaps": 11,
+  "possibleGaps": 15,
   "gaps": [
     {
       "showId": "a-christmas-carol-west-end-2026",
@@ -260,6 +252,15 @@
       "url": "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
       "headline": "&#8216;It&#8217;s a Wonderful Life&#8217; Broadway Review: Andrew Rannells and Lisa Rinna Shine in Xmas Movie Classic",
       "publishDate": "2026-11-23"
+    },
+    {
+      "showId": "the-silence-and-the-noise-off-west-end-2026",
+      "title": "The Silence And The Noise",
+      "level": "matched",
+      "outletId": "londontheatre1",
+      "url": "https://www.londontheatre1.com/reviews/the-silence-and-the-noise-park-theatre/",
+      "headline": "The Silence and the Noise | Park Theatre",
+      "publishDate": "2026-11-30"
     },
     {
       "showId": "a-christmas-carol-west-end-2026",
@@ -368,6 +369,15 @@
       "url": "https://stageandcinema.com/2026/11/23/its-a-wonderful-life-live-radio-play-broadway-review/",
       "headline": "Broadway Review: IT’S A WONDERFUL LIFE: A LIVE RADIO PLAY (Broadhurst Theatre)",
       "publishDate": "2026-11-23"
+    },
+    {
+      "showId": "its-a-wonderful-life-off-west-end-2026",
+      "title": "It’s a Wonderful Life",
+      "level": "possible",
+      "outletId": "stagebuddy",
+      "url": "https://stagebuddy.com/theater/theater-review/wonderful-life-live-radio-play",
+      "headline": "It&#8217;s A Wonderful Life: A Live Radio Play",
+      "publishDate": "2026-11-24"
     },
     {
       "showId": "its-a-wonderful-life-off-west-end-2026",
