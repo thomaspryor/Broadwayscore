@@ -231,3 +231,28 @@ test('BRO-7769: a substantive existing review keeps its url-swap behaviour (guar
   const incoming = { ...ex, url: 'https://www.theatermania.com/news/other_1859996/', fullText: unrelatedText };
   assert.equal(mergeReviews(ex, incoming, {}, { show: { title: GT_TITLE }, script: 'test' }).url, incoming.url);
 });
+
+test('BWW quote fragment is rejected at ingestion (BRO-5823)', () => {
+  assert.equal(isJunkOutlet('left-me-wondering-two-things-first'), true);
+  assert.equal(isJunkOutlet('Left Me Wondering Two Things First'), true);
+  assert.equal(isJunkOutlet('her-voice-is-not-ideally-tuned'), true);
+  assert.equal(isJunkOutlet('Her Voice Is Not Ideally Tuned'), true);
+  assert.equal(isJunkOutlet('Theater Pizzazz'), false);
+});
+
+test('writer refuses BWW quote fragments before creating a corpus file (BRO-5823)', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro5823-'));
+  try {
+    for (const outlet of ['left-me-wondering-two-things-first', 'her-voice-is-not-ideally-tuned']) {
+      const result = createOrMergeReviewFile('wit-2012', {
+        outletId: outlet, outlet, criticName: 'For Wit', url: null, source: 'bww-roundup',
+        fields: { bwwExcerpt: 'Synthetic excerpt for the ingestion regression test.', assignedScore: 42 },
+      }, { reviewTextsDir: dir });
+      assert.equal(result.action, 'skipped');
+      assert.equal(result.reason, 'junk-outlet');
+    }
+    assert.deepEqual(fs.readdirSync(dir), []);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
