@@ -566,3 +566,49 @@ test('BRO-3023: records without readAt keep the legacy calendar-day behaviour', 
     assert.equal(expired.providers.scrapingdog.renewalDate, null);
   });
 }
+
+test('isAttributionGapDay (BRO-8511): a near-zero billed day is not a leak; a real gap still is', () => {
+  const { isAttributionGapDay, attributionGaps, attributionWindowVerdict } = require('./provider-spend-core.js');
+  const floors = { scrapingbee: 1000, brightdata: 300 };
+  const sb = (day, pct, dayCredits) => ({ day, attributedPct: { scrapingbee: pct }, providers: { scrapingbee: { status: 'ok', dayCredits } } });
+  const bd = (day, pct, serpReqs, unlockerReqs) => ({ day, attributedPct: { brightdata: pct }, providers: { brightdata: { status: 'ok', serpReqs, unlockerReqs } } });
+  // BRO-8425 real records: SB switched off, 21 and 29 credits billed, 0% attributed.
+  const dust = [sb('2026-11-26', 0, 21), sb('2026-11-27', 0, 29)];
+  assert.equal(isAttributionGapDay(dust[0], 'scrapingbee', { min: 0.8, floors }), false);
+  assert.deepEqual(attributionGaps(dust, { min: 0.8, days: 2, providers: ['scrapingbee'], floors }), []);
+  assert.equal(attributionWindowVerdict(dust, 'scrapingbee', { min: 0.8, days: 2, floors }).verdict, 'clear');
+  // BRO-8132 real records: Bright Data 77%/79% of ~2-2.3K requests (~450-490 unexplained) is still a gap.
+  const real = [bd('2026-11-21', 0.7726, 131, 1879), bd('2026-11-22', 0.789, 97, 2239)];
+  assert.deepEqual(attributionGaps(real, { min: 0.8, days: 2, providers: ['brightdata'], floors }).map((g) => g.provider), ['brightdata']);
+  assert.equal(attributionWindowVerdict(real, 'brightdata', { min: 0.8, days: 2, floors }).verdict, 'open');
+  // Exactly on the floor counts as a gap.
+  assert.equal(isAttributionGapDay(sb('2026-11-26', 0.5, 2000), 'scrapingbee', { min: 0.8, floors }), true);
+  // Billed figure unreadable -> old rule (under min = gap), never hidden.
+  assert.equal(isAttributionGapDay({ day: 'x', attributedPct: { scrapingbee: 0.1 } }, 'scrapingbee', { min: 0.8, floors }), true);
+  assert.equal(isAttributionGapDay({ day: 'x', attributedPct: { scrapingbee: 0.1 }, providers: { scrapingbee: { status: 'baseline' } } }, 'scrapingbee', { min: 0.8, floors }), true);
+  // No floor configured -> old rule.
+  assert.equal(isAttributionGapDay(dust[0], 'scrapingbee', { min: 0.8 }), true);
+  // Unmeasured stays null; at/over min is never a gap.
+  assert.equal(isAttributionGapDay({ day: 'x', attributedPct: { scrapingbee: null } }, 'scrapingbee', { min: 0.8, floors }), null);
+  assert.equal(isAttributionGapDay(sb('x', 0.8, 50000), 'scrapingbee', { min: 0.8, floors }), false);
+});
+
+test('retimed reading (BRO-8511): attribution divides by the raw window delta, budgets keep the 24h rate', () => {
+  const { computeDayRecord } = require('./provider-spend-core.js');
+  const { computeAttributedPct, BILLING_COUNT_FIELD } = require('./provider-telemetry.js');
+  // 2026-11-22 real readings: 231540 -> 242446 over 34.58h.
+  const prev = { day: '2026-11-21', providers: { scrapingbee: { status: 'ok', cycleUsed: 231540, readAt: '2026-11-22T10:29:21.722Z' } } };
+  const rec = computeDayRecord({ day: '2026-11-22', sb: { cycleUsed: 242446, cap: 250000 }, prev, readAt: '2026-11-23T21:04:10.471Z' });
+  const p = rec.providers.scrapingbee;
+  assert.equal(p.retimed, true);
+  assert.equal(p.windowCredits, 10906);
+  assert.equal(p.dayCredits, 7569, 'budget rate unchanged');
+  assert.equal(BILLING_COUNT_FIELD.scrapingbee(p), 10906);
+  // Ledger summed 8216 credits over that same window: ~75%, not the 100% it used to record.
+  const pct = computeAttributedPct({}, rec.providers, { scrapingbee: 8216 }).scrapingbee;
+  assert.ok(Math.abs(pct - 8216 / 10906) < 1e-9, `got ${pct}`);
+  // A normal 24h reading has no windowCredits and behaves as before.
+  const normal = computeDayRecord({ day: '2026-11-22', sb: { cycleUsed: 242446, cap: 250000 }, prev, readAt: '2026-11-23T10:29:21.722Z' });
+  assert.equal(normal.providers.scrapingbee.windowCredits, undefined);
+  assert.equal(BILLING_COUNT_FIELD.scrapingbee(normal.providers.scrapingbee), 10906);
+});
