@@ -19,7 +19,7 @@ const https = require('https');
 const { isValidSynopsis, classifyBadSynopsis, cutToLastSentence } = require('./lib/synopsis-validation');
 const { isPlaceholderSynopsis } = require('./lib/opening-night-completeness');
 const { setSynopsis } = require('./lib/synopsis-source');
-const SYNOPSIS_SOURCE_BY_CALLER = { TodayTix: 'todaytix', LLM: 'llm' };
+const SYNOPSIS_SOURCE_BY_CALLER = { TodayTix: 'todaytix', LLM: 'llm', 'Venue page': 'venue-page' };
 const { isTourShow } = require('./lib/tour-family');
 const { imageOnDisk } = require('./lib/show-images');
 const { verifyProductionMatch } = require('./lib/synopsis-production-match');
@@ -474,7 +474,50 @@ function needsSynopsis(show) {
 }
 
 // Fix synopsis - fetch from TodayTix or generate
-async function fixSynopsis(show, todayTixIds, { fetchTodayTix = fetchSynopsisFromTodayTix, generate = generateSynopsisWithLLM } = {}) {
+// BRO-8138: the production's own venue/producer page (regional, fringe, small tours: TodayTix and IBDB do not
+// cover them). Not trusted: the wrong-show verifier in fixSynopsis still checks the text.
+async function fetchSynopsisFromVenuePage(show, { fetchHtml = fetchUrl, search = serpQuery, canVerify = true } = {}) {
+  // Untrusted text is discarded without a verifier (accept() in fixSynopsis), so do not pay to fetch it.
+  if (!canVerify) return { text: null, trusted: false };
+  const { venuePageUrls, extractVenueSynopsis, siteWideDescriptions, isOwnPageUrl, productionPageQuery } = require('./lib/venue-page-synopsis');
+  const homes = new Map();
+  const homeDescriptions = async (origin) => {
+    if (!homes.has(origin)) homes.set(origin, fetchHtml(`${origin}/`).then(siteWideDescriptions, () => null));
+    return homes.get(origin);
+  };
+  // Up to 2 distinct candidates, so a bad first meta description cannot hide a good later page: the caller verifies each.
+  const tryUrls = async (urls, texts) => {
+    for (const url of urls) {
+      if (texts.length >= 2) return;
+      try {
+        const html = await fetchHtml(url); // one fetch per page: the text checked is the text kept
+        let text = extractVenueSynopsis(html, show);
+        if (!text) continue;
+        // A description the venue's home page repeats is site boilerplate, not this show's story.
+        const origin = new URL(url).origin;
+        if (url.replace(/\/+$/, '') !== origin) {
+          const exclude = await homeDescriptions(origin); // home page unreadable: keep the candidate
+          if (exclude) text = extractVenueSynopsis(html, show, { exclude });
+        }
+        if (text && !texts.includes(text)) texts.push(text);
+      } catch { /* next url */ }
+    }
+  };
+  const texts = [];
+  await tryUrls(venuePageUrls(show), texts);
+  // No usable link on file: one search for its own production page. The page must still name the show
+  // (extractVenueSynopsis) and the text still goes through the wrong-show verifier.
+  const query = texts.length ? null : productionPageQuery(show);
+  if (query) {
+    try {
+      const results = (await search(query, { nbResults: 5 })) || [];
+      await tryUrls(results.map(r => r && r.url).filter(isOwnPageUrl).slice(0, 3), texts);
+    } catch { /* no search provider: leave the field empty */ }
+  }
+  return { text: texts[0] || null, texts, trusted: false };
+}
+
+async function fixSynopsis(show, todayTixIds, { fetchTodayTix = fetchSynopsisFromTodayTix, fetchVenue = fetchSynopsisFromVenuePage, generate = generateSynopsisWithLLM, venuePages = false } = {}) {
   // Regenerate if the synopsis is missing OR bad (refusal / generic
   // production-history placeholder / stale future-tense / invalid). A 50-char
   // length check alone let the 1536 placeholder survive (2026-06-21).
@@ -536,6 +579,16 @@ async function fixSynopsis(show, todayTixIds, { fetchTodayTix = fetchSynopsisFro
   const tt = await fetchTodayTix(show, todayTixInfo);
   if (await accept(tt.text, 'TodayTix', { trusted: tt.trusted })) {
     return `Fetched synopsis from TodayTix for ${show.title}`;
+  }
+
+  // Venue / producer page (BRO-8138)
+  // Skipped when nothing could accept the result (no verifier), for closed shows (rarely have a page; their search
+  // hits are databases and reviews) and in the historical backfill: it costs up to 7 rendered fetches per show.
+  const venue = venuePages && show.status !== 'closed' ? await fetchVenue(show, { canVerify: !!verifier }) : { text: null, trusted: false };
+  for (const text of venue.texts || [venue.text]) {
+    if (await accept(text, 'Venue page', { trusted: venue.trusted })) {
+      return `Fetched synopsis from the venue page for ${show.title}`;
+    }
   }
 
   // Try LLM generation
@@ -901,7 +954,7 @@ async function main() {
     }
 
     // 1. Fix synopsis
-    const synopsisFix = await fixSynopsis(show, todayTixIds);
+    const synopsisFix = await fixSynopsis(show, todayTixIds, { venuePages: !backfillHistorical });
     if (synopsisFix) {
       results.fixed.push(synopsisFix);
       console.log(`    ✓ ${synopsisFix}`);
@@ -1036,6 +1089,7 @@ if (require.main === module) {
 // show.creativeTeam; tests exercise that gate directly against a fake
 // serpQuery rather than re-implementing its decision logic.
 module.exports = {
+  fetchSynopsisFromVenuePage,
   fixSynopsis,
   needsSynopsis,
   fixCreativeTeam,
