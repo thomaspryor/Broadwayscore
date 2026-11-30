@@ -324,3 +324,20 @@ test('script writes (python/node, quoted args with spaces) still count as edits 
   const pyHere = "python3 - <<'EOF'\nopen('scripts/fixture-job.js', 'w').write(x)\nEOF";
   for (const c of [py, nd, pyHere]) assert.equal(decide([...bash(c), ...landed()]).decision, 'block', c.slice(0, 30));
 });
+
+// BRO-8548: the BRO-8543 worker dispatched rebuild-fast.yml and read the runs through `gh api` (the only gh surface a
+// cloud session has) and the gate still listed the file as "not run live". Built from that transcript shape.
+test('BRO-8548: a gh api dispatch of the matching workflow plus a gh api read of its run -> allow', () => {
+  const dispatch = bash('gh api -X POST repos/thomaspryor/Broadwayscore/actions/workflows/sentry-triage.yml/dispatches -f ref=main', '');
+  const jobs = bash('gh api repos/thomaspryor/Broadwayscore/actions/runs/46407379449/jobs --jq ".jobs[].conclusion"', 'success');
+  assert.equal(decide([...edit('scripts/fixture-job.js'), ...landed(), ...dispatch, ...jobs]).decision, 'allow');
+});
+
+test('BRO-8548: a gh api dispatch of a DIFFERENT workflow, or a dispatch with no run read, or before the land, still blocks', () => {
+  const other = bash('gh api -X POST repos/o/r/actions/workflows/unrelated.yml/dispatches -f ref=main', '');
+  const mine = bash('gh api -X POST repos/o/r/actions/workflows/sentry-triage.yml/dispatches -f ref=main', '');
+  const read = bash('gh api repos/o/r/actions/runs/123/jobs', 'success');
+  assert.equal(decide([...edit('scripts/fixture-job.js'), ...landed(), ...other, ...read]).decision, 'block');
+  assert.equal(decide([...edit('scripts/fixture-job.js'), ...landed(), ...mine]).decision, 'block');
+  assert.equal(decide([...edit('scripts/fixture-job.js'), ...land(), ...mine, ...read]).decision, 'block');
+});
