@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: asserts the live outlet-registry decision for BRO-5823, so it must run against current data in check-corpus-drift.yml
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
