@@ -18,7 +18,7 @@
 const { resolveMaxSessionsPerDay, activeTier1Boost } = require('./browserbase-caps');
 // BRO-3097: which providers' ledger rows get `host` folded into the daily
 // aggregate's grouping key — see HOST_DIMENSION_PROVIDERS's own docstring.
-const { HOST_DIMENSION_PROVIDERS } = require('./provider-telemetry');
+const { HOST_DIMENSION_PROVIDERS, BILLING_COUNT_FIELD } = require('./provider-telemetry');
 
 // BRO-3240: BB_COST_PER_SESSION priced Browserbase per SESSION CREATED, but
 // Browserbase bills browser-HOURS against a monthly plan, not sessions — real
@@ -156,6 +156,9 @@ function cycleDelta(reading, prevEntry, readAt = null) {
       // skip budget breaches, break the streak and cascade into the next run).
       out.dayCredits = Math.round(raw * DAY_MS / gap);
       out.retimed = true;
+      // BRO-8511: the un-prorated delta over the same window the ledger credits
+      // are summed over; attribution divides by this, budgets keep dayCredits.
+      out.windowCredits = raw;
     } else {
       out.dayCredits = raw;
     }
@@ -646,7 +649,28 @@ function missingLedgerDays(records, now = new Date(), days = CONTINUITY_WINDOW_D
  * @param {Array<{day:string, attributedPct?:Object}>} series day-ascending
  * @returns {Array<{provider:string, pcts:number[]}>}
  */
-function attributionGaps(series, { min = 0.8, days = 2, providers = [] } = {}) {
+/**
+ * BRO-8511: is this one day's attribution reading a real gap? Below `min` AND
+ * the unexplained part (billed x (1 - pct), in the provider's billing unit) is
+ * at least floors[provider]. A tiny billed day cannot prove a leak: 2026-11-26/27
+ * ScrapingBee was switched off (SCRAPINGBEE_DISABLED=1), billed 21 and 29 credits,
+ * read 0%, and filed BRO-8425. A billed amount we cannot read keeps the old rule
+ * (under min = gap), so a missing figure never hides a real leak.
+ * @returns {boolean|null} null = unmeasured day (no pct)
+ */
+function isAttributionGapDay(record, provider, { min = 0.8, floors = {} } = {}) {
+  const pct = ((record && record.attributedPct) || {})[provider];
+  if (typeof pct !== 'number') return null;
+  if (pct >= min) return false;
+  const floor = floors && floors[provider];
+  if (!(typeof floor === 'number' && floor > 0)) return true;
+  const p = record.providers && record.providers[provider];
+  const billed = p && BILLING_COUNT_FIELD[provider] ? BILLING_COUNT_FIELD[provider](p) : null;
+  if (typeof billed !== 'number' || !Number.isFinite(billed)) return true;
+  return billed * (1 - pct) >= floor;
+}
+
+function attributionGaps(series, { min = 0.8, days = 2, providers = [], floors = {} } = {}) {
   const sorted = [...(series || [])].sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0));
   const recent = sorted.slice(-days);
   if (recent.length < days) return [];
@@ -656,7 +680,7 @@ function attributionGaps(series, { min = 0.8, days = 2, providers = [] } = {}) {
   const gaps = [];
   for (const provider of providers) {
     const pcts = recent.map((r) => (r.attributedPct || {})[provider]);
-    if (pcts.every((p) => typeof p === 'number' && p < min)) gaps.push({ provider, pcts });
+    if (recent.every((r) => isAttributionGapDay(r, provider, { min, floors }) === true)) gaps.push({ provider, pcts });
   }
   return gaps;
 }
@@ -670,7 +694,7 @@ function attributionGaps(series, { min = 0.8, days = 2, providers = [] } = {}) {
  * condition would let the next bad pair file a duplicate card).
  * @returns {{verdict:'clear'|'open'|'unverifiable', days:string[], pcts:(number|null)[]}}
  */
-function attributionWindowVerdict(series, provider, { min = 0.8, days = 2 } = {}) {
+function attributionWindowVerdict(series, provider, { min = 0.8, days = 2, floors = {} } = {}) {
   const sorted = [...(series || [])].filter((r) => r && r.day)
     .sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0));
   const recent = sorted.slice(-days);
@@ -678,7 +702,7 @@ function attributionWindowVerdict(series, provider, { min = 0.8, days = 2 } = {}
   const dayList = recent.map((r) => r.day);
   const consecutive = recent.every((r, i) => i === 0 || isNextUtcDay(recent[i - 1].day, r.day));
   if (recent.length < days || !consecutive) return { verdict: 'unverifiable', days: dayList, pcts };
-  if (pcts.some((p) => p !== null && p < min)) return { verdict: 'open', days: dayList, pcts };
+  if (recent.some((r) => isAttributionGapDay(r, provider, { min, floors }) === true)) return { verdict: 'open', days: dayList, pcts };
   if (pcts.some((p) => p === null)) return { verdict: 'unverifiable', days: dayList, pcts };
   return { verdict: 'clear', days: dayList, pcts };
 }
@@ -704,6 +728,7 @@ module.exports = {
   sessionAlertClears,
   attributionGaps,
   attributionWindowVerdict,
+  isAttributionGapDay,
   computeDayRecord, budgetBreaches, llmScoringBreach, llmSessionBreach, computeStreak, renderSnapshot,
   utcYesterday, isNextUtcDay, aggregateLedgerByDay, rebuildDailyAggregate, bbCost,
   BB_BASE_MONTHLY_USD, BB_BASE_AMORTIZED_DAYS, BB_OVERAGE_PER_BROWSER_HOUR_USD,

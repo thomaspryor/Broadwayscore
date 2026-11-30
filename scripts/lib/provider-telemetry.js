@@ -495,12 +495,19 @@ function sdBilledCredits(success, credits) {
 /**
  * The billing-count field to compare ledger counts against, per provider, as
  * produced by provider-spend-core.js's computeDayRecord().
+ *
+ * BRO-8511: SB/SD prefer windowCredits, the raw counter delta over the real
+ * sample window, set only on a retimed reading. dayCredits is then pro-rated to
+ * 24h, while the ledger side (check-provider-spend.js creditScope) sums the whole
+ * prev.capturedAt -> capturedAt window, so dividing the two inflated attribution
+ * (2026-11-22 SB: 34.5h window, recorded 100%, real ~75%).
  */
+const windowedCredits = (p) => (typeof p.windowCredits === 'number' ? p.windowCredits : p.dayCredits);
 const BILLING_COUNT_FIELD = {
   browserbase: (p) => p.sessions,
   brightdata: (p) => (p.serpReqs != null && p.unlockerReqs != null ? p.serpReqs + p.unlockerReqs : null),
-  scrapingbee: (p) => p.dayCredits,
-  scrapingdog: (p) => p.dayCredits,
+  scrapingbee: windowedCredits,
+  scrapingdog: windowedCredits,
 };
 
 /**

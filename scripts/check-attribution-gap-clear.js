@@ -43,7 +43,8 @@ function main(argv) {
   let lines = [];
   try { lines = fs.readFileSync(path.join(REPO, 'data', 'audit', 'provider-spend-daily.jsonl'), 'utf8').split('\n').filter(Boolean); } catch { /* handled below */ }
   const days = thresholds.attributionAlertDays ?? 2;
-  const v = attributionWindowVerdict(parseRecords(lines), provider, { min, days });
+  const floors = thresholds.attributionAlertMinUnexplained || {};
+  const v = attributionWindowVerdict(parseRecords(lines), provider, { min, days, floors });
   const shown = v.days.map((d, i) => `${d}=${v.pcts[i] === null ? 'unmeasured' : Math.round(v.pcts[i] * 100) + '%'}`).join(', ');
   if (v.verdict === 'unverifiable') {
     console.log(`CANNOT VERIFY: need ${days} consecutive measured days of ${provider} attribution (have: ${shown || 'none'})`);

@@ -264,6 +264,7 @@ async function main() {
     min: attributionAlertMin,
     days: thresholds.attributionAlertDays ?? 2,
     providers: attributionAlertProviders,
+    floors: thresholds.attributionAlertMinUnexplained || {},
   });
   for (const gap of gaps) {
     console.log(`[provider-spend] ${DAY}: attribution gap — ${gap.provider} ${gap.pcts.map((p) => `${Math.round(p * 100)}%`).join(', ')} (< ${Math.round(attributionAlertMin * 100)}%)`);
@@ -450,6 +451,7 @@ async function main() {
       // and let the next bad pair file a duplicate card.
       const v = attributionWindowVerdict(series, provider, {
         min: attributionAlertMin, days: thresholds.attributionAlertDays ?? 2,
+        floors: thresholds.attributionAlertMinUnexplained || {},
       });
       if (v.verdict === 'clear') {
         resolveCondition(`provider-spend:attribution-gap:${provider}`, { reason: `attributedPct ${v.pcts.map((p) => Math.round(p * 100) + '%').join(', ')} through ${DAY}` });

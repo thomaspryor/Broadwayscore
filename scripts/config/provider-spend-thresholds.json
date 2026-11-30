@@ -12,6 +12,12 @@
   "_attributionAlert_comment": "BRO-4215 (2026-09-28): unlike attributionCoverageMin (a digest line), this IS actionable — when a listed provider's attributedPct is below attributionAlertMin on each of the last attributionAlertDays consecutive days, check-provider-spend.js routes a disposition:'auto' alert that files and dispatches a fix card. ScrapingBee sat at 12-23% for weeks as a digest line only. browserbase is omitted on purpose: its gap is tracked by BRO-2961.",
   "attributionAlertMin": 0.8,
   "attributionAlertDays": 2,
+  "_attributionAlertMinUnexplained_comment": "BRO-8511 (2026-11-29): a day only counts toward an attribution gap when the UNEXPLAINED part (billed x (1 - attributedPct)) is at least this many billing units: credits for scrapingbee/scrapingdog, requests for brightdata. Below it the percentage is noise, not a leak: 2026-11-26/27 ScrapingBee was off (SCRAPINGBEE_DISABLED=1), billed 21 and 29 credits, read 0% and filed BRO-8425. Each floor is about 10% of a normal active day (SB ~8-13K credits, SD ~80-190K credits, BD ~2-3.6K requests), so a real gap like Bright Data's 77%/79% on 2026-11-21/22 (~450-490 requests unexplained) still fires. A provider that is deliberately idle stays quiet on purpose. Judged by provider-spend-core.js isAttributionGapDay, shared by the alert and check-attribution-gap-clear.js.",
+  "attributionAlertMinUnexplained": {
+    "scrapingbee": 1000,
+    "scrapingdog": 10000,
+    "brightdata": 300
+  },
   "attributionAlertProviders": [
     "scrapingbee",
     "scrapingdog",
