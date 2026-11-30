@@ -1,32 +1,21 @@
 {
-  "updatedAt": "2026-11-30T02:20:56.912Z",
-  "processed": 201,
-  "failed": 49,
-  "successRate": "80.4%",
+  "updatedAt": "2026-11-30T02:33:20.806Z",
+  "processed": 211,
+  "failed": 112,
+  "successRate": "65.3%",
   "tierBreakdown": {
-    "playwright": 134,
+    "playwright": 143,
     "amp": 0,
-    "browserbase": 8,
+    "browserbase": 10,
     "directCookies": 0,
-    "scrapingdog": 13,
+    "scrapingdog": 14,
     "scrapingbee": 0,
-    "brightdata": 2,
-    "archiveToday": 15,
-    "archive": 21
+    "brightdata": 5,
+    "archiveToday": 23,
+    "archive": 44
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 10,
   "recentActivity": [
-    {
-      "t": "2026-11-29T23:45:10.864Z",
-      "event": "bb-session",
-      "session": "98f46e0e",
-      "url": "https://online.wsj.com/article/SB10001424052970203716204577013962415774128.html"
-    },
-    {
-      "t": "2026-11-29T23:45:11.716Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    },
     {
       "t": "2026-11-30T00:02:34.941Z",
       "event": "bb-session",
@@ -39,19 +28,13 @@
       "domain": "washingtonpost.com"
     },
     {
-      "t": "2026-11-30T00:27:47.212Z",
+      "t": "2026-11-30T00:26:42.081Z",
       "event": "bb-session",
-      "session": "78614aca",
-      "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
+      "session": "8b35eca3",
+      "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-n"
     },
     {
-      "t": "2026-11-30T00:52:17.593Z",
-      "event": "bb-session",
-      "session": "185f9019",
-      "url": "https://www.nytimes.com/2025/12/05/theater/christmas-carol-review.html"
-    },
-    {
-      "t": "2026-11-30T00:52:18.402Z",
+      "t": "2026-11-30T00:26:42.828Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
@@ -82,6 +65,68 @@
       "event": "bb-session",
       "session": "fd1e512a",
       "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
+    },
+    {
+      "t": "2026-11-30T02:10:49.029Z",
+      "event": "bb-session",
+      "session": "0f3d09d8",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-11-30T02:10:49.640Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-11-30T02:11:47.338Z",
+      "event": "bb-session",
+      "session": "729b1b16",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-11-30T02:12:11.794Z",
+      "event": "bb-session",
+      "session": "6c0a2c61",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-11-30T02:12:49.912Z",
+      "event": "bb-session",
+      "session": "6c2da2b9",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-11-30T02:16:05.148Z",
+      "event": "bb-session",
+      "session": "7e70e69e",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-11-30T02:16:05.778Z",
+      "event": "bb-cookie-inject",
+      "domain": "variety.com"
+    },
+    {
+      "t": "2026-11-30T02:24:35.056Z",
+      "event": "bb-session",
+      "session": "9d629e97",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-11-30T02:24:35.724Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-11-30T02:24:52.559Z",
+      "event": "bb-session",
+      "session": "4d7397e8",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-11-30T02:24:53.158Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
     }
   ]
 }
