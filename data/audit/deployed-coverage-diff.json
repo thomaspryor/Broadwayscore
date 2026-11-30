@@ -1,32 +1,13 @@
 {
-  "generatedAt": "2026-11-30T13:03:15.776Z",
+  "generatedAt": "2026-11-30T14:56:35.064Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 373,
-  "clean": 372,
-  "defective": 1,
-  "byType": {
-    "score-drift": 1
-  },
-  "shows": [
-    {
-      "showId": "the-outsiders-tour-2025",
-      "title": "The Outsiders",
-      "openingDate": "2025-09-17",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 83.72 vs local 83.79 (Δ0.07)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 53,
-      "deployedCount": 53,
-      "firstDefectAt": "2026-11-30T13:03:08.156Z"
-    }
-  ],
+  "clean": 373,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

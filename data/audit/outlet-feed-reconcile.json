@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T13:03:16.222Z",
+  "generatedAt": "2026-11-30T14:56:35.381Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -175,10 +175,6 @@
   "feedsChecked": 88,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
@@ -197,13 +193,9 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "chicagotribune",
-      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 914,
+  "itemsScanned": 946,
   "matchedGaps": 12,
   "possibleGaps": 15,
   "gaps": [
@@ -226,12 +218,21 @@
       "publishDate": "2026-11-26"
     },
     {
-      "showId": "dick-whittington-and-his-cat-off-west-end-2026",
-      "title": "Dick Whittington And His Cat",
+      "showId": "club-nvrlnd-off-west-end-2026",
+      "title": "Club NVRLND",
       "level": "matched",
-      "outletId": "the-spy-in-the-stalls",
-      "url": "https://thespyinthestalls.com/2026/11/dick-whittington-and-his-cat-3/",
-      "headline": "DICK WHITTINGTON AND HIS CAT★★★★King&#8217;s Head Theatre",
+      "outletId": "north-west-end",
+      "url": "https://northwestend.com/club-nvrlnd-the-vaults/",
+      "headline": "Club NVRLND &#8211; The Vaults",
+      "publishDate": "2026-11-30"
+    },
+    {
+      "showId": "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026",
+      "title": "Feeling Afraid As If Something Terrible Is Going To Happen",
+      "level": "matched",
+      "outletId": "all-that-dazzles-uk",
+      "url": "https://www.allthatdazzles.co.uk/post/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace",
+      "headline": "Review: Feeling Afraid As If Something Terrible Is Going To Happen (The Other Palace)",
       "publishDate": "2026-11-30"
     },
     {
@@ -305,15 +306,6 @@
       "url": "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
       "headline": "&#8216;It&#8217;s a Wonderful Life&#8217; Broadway Review: Andrew Rannells and Lisa Rinna Shine in Xmas Movie Classic",
       "publishDate": "2026-11-23"
-    },
-    {
-      "showId": "the-jungle-book-west-end-2026",
-      "title": "The Jungle Book",
-      "level": "matched",
-      "outletId": "guardian",
-      "url": "https://www.theguardian.com/stage/2026/nov/30/mowgli-the-jungle-book-from-colonial-roots-kipling-national-theatre",
-      "headline": "Mowgli and me: how I first met Rudyard Kipling’s man-cub and untangled The Jungle Book from its colonial roots",
-      "publishDate": "2026-11-30"
     },
     {
       "showId": "a-christmas-carol-west-end-2026",
