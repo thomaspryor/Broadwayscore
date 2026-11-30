@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const { decideRemoteBranchPrune } = require('./lib/remote-branch-prune.js');
@@ -299,4 +299,55 @@ test('gc-merged-worktrees.sh: idle landed job worktree with code edits is snapsh
     const off = execFileSync('bash', [script, '--dry-run'], { env: { ...env, WORKTREE_GC_SNAPSHOT_DIRTY: '0' }, encoding: 'utf8', timeout: 180000 });
     assert.match(off, /WOULD-SKIP  \[fx\] job-linear-BRO-2-fresh/);
   } finally { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
+});
+
+test('gc-merged-worktrees.sh: under disk pressure an idle unpinned kept worktree loses .next (never node_modules); no pressure, fresh or pinned keeps it', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gc-pressure-'));
+  let sleeper;
+  try {
+    const { repo, g } = fixtureRepo(tmp);
+    const wt = path.join(repo, '.claude/worktrees', 'job-linear-BRO-3-failed');
+    g('worktree', 'add', '-q', '-b', 'job/linear-BRO-3-failed', wt, 'main');
+    const w = (...a) => execFileSync('git', a, { cwd: wt, stdio: 'pipe', encoding: 'utf8' });
+    fs.writeFileSync(path.join(wt, '.gitignore'), '.next/\nnode_modules/\n');
+    w('add', '.gitignore'); w('commit', '-qm', 'unmerged work');
+    const fill = () => {
+      for (const d of ['.next', 'node_modules']) { fs.mkdirSync(path.join(wt, d), { recursive: true }); fs.writeFileSync(path.join(wt, d, 'blob'), Buffer.alloc(64 * 1024)); }
+    };
+    const ageHours = (h) => { const t = new Date(Date.now() - h * 3600e3); for (const f of ['a.js', 'gone.js', '.gitignore']) fs.utimesSync(path.join(wt, f), t, t); };
+    fill(); ageHours(5);
+    const leases = path.join(tmp, 'leases'); fs.mkdirSync(leases);
+    const env = { ...process.env, WORKTREE_GC_LOG: path.join(tmp, 'gc.log'), WORKTREE_GC_LOCK_DIR: path.join(tmp, 'gc.lock'),
+      WORKTREE_GC_REPOS_JSON: JSON.stringify([{ name: 'fx', path: repo, worktreeDir: '.claude/worktrees', buildArtifactDirs: [] }]),
+      WORKTREE_GC_DISK_FLOOR_GB: '0', WORKTREE_GC_HEADROOM_FLOOR_GB: '40', WORKTREE_GC_HEADROOM_FREE_GB: '60', BSC_JOB_LEASE_ROOT: leases };
+    const script = fileURLToPath(new URL('./gc-merged-worktrees.sh', import.meta.url));
+    const run = (extra = {}, args = []) => execFileSync('bash', [script, ...args], { env: { ...env, ...extra }, encoding: 'utf8', timeout: 180000 });
+    const strip = /STRIP  job-linear-BRO-3-failed/;
+    // Plenty of disk: kept (5h idle is under the 3-day rule).
+    assert.doesNotMatch(run(), strip);
+    assert.ok(fs.existsSync(path.join(wt, '.next/blob')));
+    // Floor 0 disables pressure.
+    assert.doesNotMatch(run({ WORKTREE_GC_HEADROOM_FREE_GB: '10', WORKTREE_GC_HEADROOM_FLOOR_GB: '0' }), strip);
+    // A process with its cwd in the worktree pins it.
+    sleeper = spawn('sleep', ['60'], { cwd: wt, stdio: 'ignore' });
+    await new Promise((r) => setTimeout(r, 300));
+    assert.doesNotMatch(run({ WORKTREE_GC_HEADROOM_FREE_GB: '10' }), strip);
+    assert.ok(fs.existsSync(path.join(wt, '.next/blob')), 'pinned worktree keeps .next');
+    sleeper.kill(); sleeper = null;
+    await new Promise((r) => setTimeout(r, 300));
+    // Pressure, idle, unpinned: dry run reports and deletes nothing.
+    assert.match(run({ WORKTREE_GC_HEADROOM_FREE_GB: '10' }, ['--dry-run']), /WOULD-STRIP  job-linear-BRO-3-failed\/\.next — .*disk pressure \(10GB free < 40GB floor\)/);
+    assert.ok(fs.existsSync(path.join(wt, '.next/blob')));
+    // Real run strips .next only.
+    const out = run({ WORKTREE_GC_HEADROOM_FREE_GB: '10' });
+    assert.match(out, /STRIP  job-linear-BRO-3-failed\/\.next — freed .*disk pressure/);
+    assert.doesNotMatch(out, /STRIP  job-linear-BRO-3-failed\/node_modules/);
+    assert.ok(!fs.existsSync(path.join(wt, '.next')), '.next stripped');
+    assert.ok(fs.existsSync(path.join(wt, 'node_modules/blob')), 'node_modules kept');
+    assert.ok(fs.existsSync(wt), 'worktree itself kept');
+    // Recently touched: kept even under pressure.
+    fill(); ageHours(0.5);
+    assert.doesNotMatch(run({ WORKTREE_GC_HEADROOM_FREE_GB: '10' }), strip);
+    assert.ok(fs.existsSync(path.join(wt, '.next/blob')), 'fresh worktree keeps .next');
+  } finally { if (sleeper) sleeper.kill(); fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });

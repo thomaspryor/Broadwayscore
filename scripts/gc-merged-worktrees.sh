@@ -71,6 +71,7 @@ fi
 [ "$#" -le 1 ] || { echo "too many arguments" >&2; exit 2; }
 
 STALE_DAYS="${WORKTREE_GC_STALE_DAYS:-3}"
+HEADROOM_FLOOR_GB="${WORKTREE_GC_HEADROOM_FLOOR_GB:-40}"
 DISK_FLOOR_GB="${WORKTREE_GC_DISK_FLOOR_GB:-20}"
 SCRATCHPAD_STALE_DAYS="${WORKTREE_GC_SCRATCHPAD_STALE_DAYS:-3}"
 
@@ -252,6 +253,21 @@ is_stale() {
   [ -z "$hit" ]
 }
 
+# Same idle test as is_stale, in minutes, via the portable -mmin form (the
+# relative -newermt spec is BSD-find specific). Used only by the disk-pressure
+# strip in maybe_strip.
+is_idle_minutes() {
+  local p="$1" mins="$2"; shift 2
+  local extra_dirs=("$@") d hit
+  local prune_args=(-path '*/node_modules' -o -path '*/.next' -o -path '*/.git')
+  for d in "${extra_dirs[@]+"${extra_dirs[@]}"}"; do
+    [ -n "$d" ] && prune_args+=(-o -path "*/$d")
+  done
+  hit=$(gc_probe "${WORKTREE_GC_READ_TIMEOUT_SECONDS:-10}" find "$p" \( "${prune_args[@]}" \) -prune -o \
+    -type f -mmin "-${mins}" -print -quit) || { log "WARN  age check failed or timed out — preserving $p" >&2; return 1; }
+  [ -z "$hit" ]
+}
+
 # True (exit 0) iff every dirty (modified/untracked) path under worktree $1
 # is script-written audit/telemetry churn, never real source or real data —
 # data/audit/** only. Deliberately narrower than "any data/*" (an earlier cut
@@ -412,6 +428,8 @@ human_kb() {
 # symlink only ever removes the link itself, never recurses into whatever it
 # points at, so it's unconditionally safe regardless of ignore status.
 LAST_STRIP_FREED_KB=0
+STRIP_KEEP_NODE_MODULES=0   # 1 = disk-pressure strip: leave node_modules (costly to reinstall)
+STRIP_REASON=""             # empty = the default "untouched >${STALE_DAYS}d"
 strip_build_artifacts() {
   local p="$1"; shift
   local extra_dirs=("$@")
@@ -419,6 +437,7 @@ strip_build_artifacts() {
   name="$(basename "$p")"
   for d in node_modules .next "${extra_dirs[@]+"${extra_dirs[@]}"}"; do
     [ -z "$d" ] && continue
+    [ "$d" = "node_modules" ] && [ "$STRIP_KEEP_NODE_MODULES" = "1" ] && continue
     if [ -d "$p/$d" ]; then
       if [ ! -L "$p/$d" ] && ! git -C "$p" check-ignore -q -- "$d" 2>/dev/null; then
         log "WARN  [$CURRENT_REPO_NAME] $name/$d — not gitignored per \`git check-ignore\`, refusing to strip (config or .gitignore drift)"
@@ -427,15 +446,59 @@ strip_build_artifacts() {
       sz=$(gc_size_kb "$p/$d") || continue
       sz=${sz:-0}
       if [ "$DRY_RUN" = "1" ]; then
-        log "WOULD-STRIP  $name/$d — $(human_kb "$sz"), untouched >${STALE_DAYS}d"
+        log "WOULD-STRIP  $name/$d — $(human_kb "$sz"), ${STRIP_REASON:-untouched >${STALE_DAYS}d}"
       else
         rm -rf "${p:?}/$d"
-        log "STRIP  $name/$d — freed $(human_kb "$sz"), untouched >${STALE_DAYS}d"
+        log "STRIP  $name/$d — freed $(human_kb "$sz"), ${STRIP_REASON:-untouched >${STALE_DAYS}d}"
       fi
       freed=$((freed + sz))
     fi
   done
   LAST_STRIP_FREED_KB=$freed
+}
+
+# Build-output strip for a worktree the GC keeps (unmerged, or merged but
+# dirty). Normal rule: nothing touched for STALE_DAYS -> strip node_modules,
+# .next and the repo's extra build dirs. Disk-pressure rule (BRO-8526 follow-up,
+# measured 2026-11-30: a failed job held a 3.4GB .next idle 5.5h while free
+# disk sat at 21GB, under the 32GB job-admission floor): when free space is
+# under HEADROOM_FLOOR_GB, a worktree idle PRESSURE_STRIP_MIN minutes whose cwd
+# no process pins loses .next and the extra build dirs only (never
+# node_modules, which a resumed session must reinstall). Free space is
+# re-measured before each pressure strip, so stripping stops at the floor.
+# A live job-lease never reaches here (the lease SKIP returns earlier).
+# $2 = the cwd pin already gathered for this worktree, or "" when the caller
+# never probed one (the unmerged arm defaults cwd_pin to "none" without a
+# probe, so it must not be trusted there).
+PRESSURE_STRIP_MIN="${WORKTREE_GC_PRESSURE_STRIP_MIN:-240}"
+pressure_free_gb() {
+  if [ -n "${WORKTREE_GC_HEADROOM_FREE_GB:-}" ]; then echo "$WORKTREE_GC_HEADROOM_FREE_GB"; else disk_free_gb "$PRIMARY_REPO"; fi
+}
+maybe_strip() {
+  local p="$1" known_pin="${2:-}" free pin
+  local dirs=("${CURRENT_BUILD_ARTIFACT_DIRS[@]+"${CURRENT_BUILD_ARTIFACT_DIRS[@]}"}")
+  LAST_STRIP_FREED_KB=0
+  if is_stale "$p" "$STALE_DAYS" "${dirs[@]+"${dirs[@]}"}"; then
+    strip_build_artifacts "$p" "${dirs[@]+"${dirs[@]}"}"
+    strip_freed_kb=$((strip_freed_kb + LAST_STRIP_FREED_KB))
+    return 0
+  fi
+  [[ "${HEADROOM_FLOOR_GB:-0}" =~ ^[0-9]+$ ]] && [ "${HEADROOM_FLOOR_GB:-0}" -gt 0 ] || return 1
+  [[ "$PRESSURE_STRIP_MIN" =~ ^[0-9]+$ ]] && [ "$PRESSURE_STRIP_MIN" -gt 0 ] || return 1
+  free=$(pressure_free_gb)
+  [[ "$free" =~ ^[0-9]+$ ]] || return 1
+  [ "$free" -lt "$HEADROOM_FLOOR_GB" ] || return 1
+  is_idle_minutes "$p" "$PRESSURE_STRIP_MIN" "${dirs[@]+"${dirs[@]}"}" || return 1
+  if [ -n "$known_pin" ]; then pin="$known_pin"
+  elif command -v node >/dev/null 2>&1 && [ -f "$SCRIPT_DIR/lib/gc-worktree-liveness.js" ]; then pin=$(gc_pin "$p") || pin="unknown"
+  else pin="unknown"; fi
+  [ "$pin" = "none" ] || return 1
+  STRIP_KEEP_NODE_MODULES=1
+  STRIP_REASON="disk pressure (${free}GB free < ${HEADROOM_FLOOR_GB}GB floor), idle >${PRESSURE_STRIP_MIN}m, no process pins it"
+  strip_build_artifacts "$p" "${dirs[@]+"${dirs[@]}"}"
+  STRIP_KEEP_NODE_MODULES=0; STRIP_REASON=""
+  strip_freed_kb=$((strip_freed_kb + LAST_STRIP_FREED_KB))
+  return 0
 }
 
 # Sets LAST_CLEAN_DD_FREED_KB / LAST_SCRATCHPAD_FREED_KB (global, not a
@@ -915,9 +978,8 @@ flush() {
     # #335). Just flag them for the digest line if they've gone quiet.
     if is_stale "$path" "$STALE_DAYS" "${CURRENT_BUILD_ARTIFACT_DIRS[@]+"${CURRENT_BUILD_ARTIFACT_DIRS[@]}"}"; then
       stale_unmerged+=("$CURRENT_REPO_NAME/$(basename "$path")")
-      strip_build_artifacts "$path" "${CURRENT_BUILD_ARTIFACT_DIRS[@]+"${CURRENT_BUILD_ARTIFACT_DIRS[@]}"}"
-      strip_freed_kb=$((strip_freed_kb + LAST_STRIP_FREED_KB))
     fi
+    maybe_strip "$path" "" || true
     path="" branch=""; return
   fi
   if [ "$cwd_pin" = "stale-process" ]; then
@@ -963,10 +1025,7 @@ flush() {
       # Mirror the real SKIP arm's stale-artifact strip so freed= predicts the
       # real run here too (strip_build_artifacts logs WOULD-STRIP and does not
       # delete when DRY_RUN=1).
-      if is_stale "$path" "$STALE_DAYS" "${CURRENT_BUILD_ARTIFACT_DIRS[@]+"${CURRENT_BUILD_ARTIFACT_DIRS[@]}"}"; then
-        strip_build_artifacts "$path" "${CURRENT_BUILD_ARTIFACT_DIRS[@]+"${CURRENT_BUILD_ARTIFACT_DIRS[@]}"}"
-        strip_freed_kb=$((strip_freed_kb + LAST_STRIP_FREED_KB))
-      fi
+      maybe_strip "$path" "$cwd_pin" || true
     fi
     path="" branch=""; return
   fi
@@ -1074,10 +1133,7 @@ flush() {
     skipped=$((skipped+1))
     # Merged-but-dirty worktrees can sit indefinitely (git won't remove them
     # while dirty) — same staleness treatment as unmerged ones.
-    if is_stale "$path" "$STALE_DAYS" "${CURRENT_BUILD_ARTIFACT_DIRS[@]+"${CURRENT_BUILD_ARTIFACT_DIRS[@]}"}"; then
-      strip_build_artifacts "$path" "${CURRENT_BUILD_ARTIFACT_DIRS[@]+"${CURRENT_BUILD_ARTIFACT_DIRS[@]}"}"
-      strip_freed_kb=$((strip_freed_kb + LAST_STRIP_FREED_KB))
-    fi
+    maybe_strip "$path" "$cwd_pin" || true
   fi
   path="" branch=""
 }
@@ -1254,7 +1310,6 @@ done <<< "$GC_REPO_LINES"
 # browser profiles or credentials (isSafeCacheTarget). Fixture runs
 # (WORKTREE_GC_REPOS_JSON) skip it unless WORKTREE_GC_HEADROOM_HOME points the
 # helper at a temp home, so a test can never clear this Mac's real caches.
-HEADROOM_FLOOR_GB="${WORKTREE_GC_HEADROOM_FLOOR_GB:-40}"
 headroom_freed_kb=0
 HEADROOM_BELOW=0
 run_headroom_tiers() {
