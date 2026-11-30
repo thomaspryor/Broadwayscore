@@ -447,11 +447,11 @@ test('BRO-8544 review: repeated correction, fresh message at stop, sibling reply
   // the parent repeats the same words after the first copy was read and answered: the second copy is a new, unread message
   const twice = [queuedPrompt, { queue: 'enqueue', content: parentFix, ts: OLD }, { tool: 'ReadNotifications', result: notif(parentFix) }, { tool: SEND, input: { session_id: '@parent', message: 'ack' } }, { queue: 'enqueue', content: parentFix, ts: OLD }];
   assert.equal((await atStop(twice)).code, 2);
-  // with no parent id, a status report to @parent does not answer a sibling's message
+  // with no parent id the sender may be the parent, so @parent answers it (documented limit); an unanswered one still blocks
   const sib = peerMsg(W1.id, 'sibling asks you a question');
   const sibSteps = [queuedPrompt, { queue: 'enqueue', content: sib, ts: OLD }, { tool: 'ReadNotifications', result: notif(sib) }, { tool: SEND, input: { session_id: '@parent', message: 'status' } }];
-  assert.equal((await atStop(sibSteps, undefined, { CLAUDE_CODE_REMOTE: 'true' })).code, 2);
-  assert.equal((await atStop([...sibSteps, { tool: SEND, input: { session_id: W1.id, message: 'answer' } }], undefined, { CLAUDE_CODE_REMOTE: 'true' })).code, 0);
+  assert.equal((await atStop(sibSteps.slice(0, 3), undefined, { CLAUDE_CODE_REMOTE: 'true' })).code, 2);
+  assert.equal((await atStop(sibSteps, undefined, { CLAUDE_CODE_REMOTE: 'true' })).code, 0);
   // a harness-injected turn flagged isMeta still counts as read
   const dir = tmp(); const p = path.join(dir, 't.jsonl');
   fs.writeFileSync(p, [{ type: 'user', message: { role: 'user', content: workerPrompt('BRO-8524') } }, { type: 'queue-operation', operation: 'enqueue', content: parentFix, timestamp: OLD }, { type: 'user', isMeta: true, message: { role: 'user', content: `<system-reminder>\n${parentFix}\n</system-reminder>` } }].map((l) => JSON.stringify(l)).join('\n') + '\n');
