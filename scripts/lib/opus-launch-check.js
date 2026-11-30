@@ -42,16 +42,28 @@ async function evaluate(input, deps) {
   const env = deps.env || process.env;
   const ti = (input && input.tool_input) || {};
   if (env.OPUS_BUDGET_DISABLED === '1' || !isOpus(ti.model)) return null;
-  const prompt = String(ti.prompt || '');
-  const how = 'Run `node scripts/session-model.js BRO-N` and pass its model, or put `OWNER-ASKED-OPUS: <the owner\'s words>` in the prompt when the owner asked for Opus (BRO-6684).';
-  const b = BUDGET_RE.exec(prompt);
+  const b = BUDGET_RE.exec(String(ti.prompt || ''));
   if (b && Number(b[2]) > OPUS_MAX_BUDGET_H) {
     return { deny: `Blocked: an Opus worker session may run at most BUDGET: ${OPUS_MAX_BUDGET_H}h (this one says ${b[2]}h). Long Opus sessions are what used up the weekly limit (BRO-6684). Lower the BUDGET, or split the work.` };
   }
+  return evaluatePolicy(input, deps);
+}
+
+/**
+ * The card-policy half of evaluate (BRO-8239): no BUDGET check, so the create_session gate
+ * (create-session-gate.js) can list the BUDGET cap beside it in one refusal.
+ * @returns {Promise<{deny:string, sonnet?:boolean}|null>} sonnet: true when the fix is to start on Sonnet.
+ */
+async function evaluatePolicy(input, deps) {
+  const env = deps.env || process.env;
+  const ti = (input && input.tool_input) || {};
+  if (env.OPUS_BUDGET_DISABLED === '1' || !isOpus(ti.model)) return null;
+  const prompt = String(ti.prompt || '');
+  const how = 'Run `node scripts/session-model.js BRO-N` and pass its model, or put `OWNER-ASKED-OPUS: <the owner\'s words>` in the prompt when the owner asked for Opus (BRO-6684).';
   if (OWNER_RE.test(prompt)) return null;
   const ids = cardIds(ti);
   if (!ids.length) {
-    return { deny: `Blocked: this Opus session names no card (BRO-N in its title or tags), so nothing shows it needs Opus. Use Sonnet. ${how}` };
+    return { sonnet: true, deny: `Blocked: this Opus session names no card (BRO-N in its title or tags), so nothing shows it needs Opus. Use Sonnet. ${how}` };
   }
   const { modelPicker, sessionModelFor } = require('./cloud-worker-pick.js');
   const issues = await Promise.all(ids.map((id) => deps.getIssue(id)));
@@ -60,14 +72,14 @@ async function evaluate(input, deps) {
   const cards = issues.map((issue) => ({ identifier: issue.identifier, ...modelOf(issue) }));
   if (sessionModelFor(cards).opusCards === cards.length) return null;
   const why = cards.map((c) => `${c.identifier}: ${c.model} (${c.reason})`).join('; ');
-  return { deny: `Blocked: the card policy puts this session on Sonnet, not Opus: ${why}. Start it on Sonnet; a card that truly needs Opus gets a "Model: Opus" line, P0 priority, or Opus on its retry. ${how}` };
+  return { sonnet: true, deny: `Blocked: the card policy puts this session on Sonnet, not Opus: ${why}. Start it on Sonnet; a card that truly needs Opus gets a "Model: Opus" line, P0 priority, or Opus on its retry. ${how}` };
 }
 
-async function evaluateWithDeadline(input, deps, ms = DEADLINE_MS) {
+async function evaluateWithDeadline(input, deps, ms = DEADLINE_MS, fn = evaluate) {
   let timer;
   const timeout = new Promise((resolve) => { timer = setTimeout(() => resolve(null), ms); });
   try {
-    return await Promise.race([evaluate(input, deps).catch(() => null), timeout]);
+    return await Promise.race([fn(input, deps).catch(() => null), timeout]);
   } finally {
     clearTimeout(timer);
   }
@@ -78,4 +90,4 @@ function toHookOutput(result) {
   return { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: result.deny } };
 }
 
-module.exports = { OPUS_MAX_BUDGET_H, isOpus, cardIds, evaluate, evaluateWithDeadline, toHookOutput };
+module.exports = { OPUS_MAX_BUDGET_H, BUDGET_RE, isOpus, cardIds, evaluate, evaluatePolicy, evaluateWithDeadline, toHookOutput };

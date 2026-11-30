@@ -20,6 +20,8 @@
 #     one approval tap per started session. How to start and follow one:
 #     .claude/CLOUD.md "Starting a worker session". Denied for a misspelled Broadwayscore
 #     source_url: it starts in /home/user without project commands or hooks (BRO-5068); and with no `BUDGET: <1-12>h` prompt line (BRO-5673: ran 8-28 h uncapped) or `REPORT-BACK:` line (BRO-5781).
+#     All create_session rules live in scripts/lib/create-session-gate.js and are reported together (BRO-8239);
+#     `node scripts/session-model.js BRO-N --create-args` prints a payload that passes them.
 # Fails open (exit 0, no decision) on missing jq or unparseable input.
 # Kill switch: REMOTE_TOOL_BLOCKER_DISABLE=1.
 
@@ -39,28 +41,24 @@ deny() {
 
 case "$tool" in
   mcp__Claude_Code_Remote__create_session|mcp__claude-code-remote__create_session)
-    # BRO-5228: an omitted model inherits the parent's Opus and skips the card model policy.
-    m="$(printf '%s' "$input" | jq -r '(.tool_input.model // "" | if type == "string" then . else tojson end | ascii_downcase | gsub("^\\s+|\\s+$"; "") | sub("\\[[^]]*\\]$"; "")) as $m | if $m == "" then "none" elif ($m | test("fable|mythos")) then "fable" elif ($m | test("^claude-(sonnet|haiku)-[0-9]")) then "ok" elif ($m | test("^claude-opus-[0-9]") | not) then "bad" elif (.tool_input.prompt // "" | tostring | test("(^|\\n)\\s*MODEL-REASON:[ \\t]*\\S")) then "ok" else "opus" end' 2>/dev/null)"
-    how='Run `node scripts/session-model.js BRO-N [BRO-M ...]` (no card: `--no-card`) and pass its `model`.'
-    case "$m" in
-      none) deny "Blocked: create_session needs an explicit model; without one the session inherits yours (usually Opus) and skips the card model policy (BRO-5228). $how" ;;
-      fable) deny "Blocked: worker sessions never run on Fable (scripts/lib/bsc-next-model.js). $how" ;;
-      bad) deny "Blocked: create_session model must be a full id (claude-sonnet-<version> or claude-opus-<version>). $how" ;;
-      opus) deny "Blocked: an Opus session needs a \`MODEL-REASON: <why>\` line in its prompt (session-model.js modelReason, or the owner asked); otherwise use Sonnet (BRO-5228). $how" ;;
-    esac
-    url="$(printf '%s' "$input" | jq -r '.tool_input.source_url // ""' 2>/dev/null)"; canon='https://github.com/thomaspryor/Broadwayscore'
-    names="$(printf '%s' "$url" | jq -Rr 'ascii_downcase | gsub("^\\s+|\\s+$"; "") | (capture("github\\.com[:/]+(?<o>[^/]+)/(?<r>[^/?#]+?)(\\.git)?(/.*)?$") | .o + "/" + .r) // ""' 2>/dev/null)"
-    if [ "$names" = "thomaspryor/broadwayscore" ] && [ "$url" != "$canon" ]; then
-      deny "Blocked: source_url must be exactly $canon (that spelling: https, capital B, no .git, no trailing slash). Any other form starts the new session in /home/user instead of the project, so it loads none of the project's commands (/ship-check, /what-else, /wrap-up) or Stop hooks (BRO-5068). Retry with source_url \"$canon\"."
+    # BRO-8239: every create_session rule (model BRO-5228, source_url BRO-5068, BUDGET BRO-5673, REPORT-BACK BRO-5781,
+    # Opus cap + card policy BRO-6684) is checked in one pass by scripts/lib/create-session-gate.js, which lists every
+    # violation in one refusal. A crash there refuses loudly instead of letting every rule lapse; no node: pass.
+    root="$(cd "$(dirname "$0")/../.." && pwd)"; canon='https://github.com/thomaspryor/Broadwayscore'
+    url="$(printf '%s' "$input" | jq -r '.tool_input.source_url // "" | tostring' 2>/dev/null)"
+    if command -v node >/dev/null 2>&1; then
+      if gate="$(printf '%s' "$input" | timeout 12 node "$root/scripts/lib/create-session-gate.js" 2>/dev/null)"; then
+        [ -n "$gate" ] && { printf '%s' "$gate" | jq . 2>/dev/null || printf '%s\n' "$gate"; exit 0; }
+      else
+        deny "Blocked: the create_session gate (scripts/lib/create-session-gate.js) crashed or timed out, so its rules could not be checked. Run \`printf '%s' '<this call as hook JSON>' | node scripts/lib/create-session-gate.js\` to see the error and fix it; the owner-only kill switch is REMOTE_TOOL_BLOCKER_DISABLE=1."
+      fi
     fi
-    [ "$url" = "$canon" ] && miss="$(printf '%s' "$input" | jq -r '.tool_input.prompt // "" | tostring | [(if test("(^|\\n)\\s*BUDGET:[ \\t]*([1-9]|1[0-2])h\\b") then empty else "a `BUDGET: <hours>h` line (1-12, usually 6h) so it stops on its own: at the budget it lands what is done, reports on its card, files the rest, and ends (BRO-5673). Paste this as its own prompt line (BRO-8239): BUDGET: 6h" end), (if test("(^|\\n)\\s*REPORT-BACK:[ \\t]*\\S") then empty else "a `REPORT-BACK:` line, so this session learns it finished without the owner messaging it (BRO-5781). Paste: REPORT-BACK: as your final action (finished, landed, refused, or stopped at BUDGET), call mcp__claude-code-remote__send_message (never SendMessage, which does not reach the parent) with session_id \"@parent\" and one line starting REPORT-BACK BRO-N: then card, outcome, land run URL" end)] | join("; and ")' 2>/dev/null)" && [ -n "$miss" ] && deny "Blocked: a Broadwayscore worker session needs $miss (.claude/CLOUD.md 'Starting a worker session')."
     # BRO-8468 items 8+9: one worker per card (no second worker while this session's child or another live session holds the
     # card) and a worker never starts a session for its own card. scripts/lib/session-fanout-guards.mjs; budgeted, fails open,
     # dead holder: TAKEOVER: <reason> prompt line; kill SESSION_FANOUT_CREATE_DISABLE=1.
-    { [ -z "$url" ] || [ "$url" = "$canon" ]; } && fanout="$(printf '%s' "$input" | timeout 15 node "$(cd "$(dirname "$0")/../.." && pwd)/scripts/lib/session-fanout-guards.mjs" --create-session 2>/dev/null)" && [ -n "$fanout" ] && { printf '%s\n' "$fanout"; exit 0; }
-    [ "$url" = "$canon" ] && opusout="$(printf '%s' "$input" | node "$(cd "$(dirname "$0")/../.." && pwd)/scripts/opus-launch-check-hook.js" 2>/dev/null)" && [ -n "$opusout" ] && { printf '%s\n' "$opusout"; exit 0; } # BRO-6684 Opus re-check, see the script header
+    { [ -z "$url" ] || [ "$url" = "$canon" ]; } && fanout="$(printf '%s' "$input" | timeout 15 node "$root/scripts/lib/session-fanout-guards.mjs" --create-session 2>/dev/null)" && [ -n "$fanout" ] && { printf '%s\n' "$fanout"; exit 0; }
     # BRO-6088: allowed create_session -> advisory if this session's own card is plan-only (never denies; script fails open, kill switch PLAN_ONLY_CREATE_SESSION_DISABLE=1).
-    printf '%s' "$input" | node "$(cd "$(dirname "$0")/../.." && pwd)/scripts/plan-only-create-session-hook.js" 2>/dev/null
+    printf '%s' "$input" | node "$root/scripts/plan-only-create-session-hook.js" 2>/dev/null
     ;;
   mcp__Claude_Code_Remote__send_later|mcp__claude-code-remote__send_later|\
   mcp__Claude_Code_Remote__create_trigger|mcp__claude-code-remote__create_trigger)

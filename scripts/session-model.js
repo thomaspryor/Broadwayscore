@@ -21,13 +21,17 @@
  * `node scripts/cloud-dispatch.js codex-runner.yml -f ids=BRO-A,BRO-B -f limit=N` to run instead of
  * create_session, and `dispatchNote` (leave the card Todo, check for a queued run first). Rules:
  * scripts/lib/codex-route.js. --no-card and exit 3 print no route.
+ * --create-args (BRO-8239): print instead the whole create_session payload (full model id, source_url,
+ * title, tags, prompt with BUDGET within that model's cap, MODEL-REASON on Opus, REPORT-BACK), built by
+ * scripts/lib/create-session-gate.js buildCreateArgs, so it passes the create_session gate as printed.
+ * A Codex route or a mixed batch is noted on stderr; exit codes are unchanged.
  */
 
 'use strict';
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
-const USAGE = 'Usage: node scripts/session-model.js BRO-N [BRO-M ...] | --no-card\nPrints the create_session model for a worker session on these cards (--no-card: work with no card), with the reason, and the route: codex (with the codex-runner.yml dispatch command to run instead) or claude. Read-only.';
+const USAGE = 'Usage: node scripts/session-model.js BRO-N [BRO-M ...] [--create-args] | --no-card\n--create-args prints a ready-to-paste create_session payload that passes the create_session gate (BRO-8239).\nPrints the create_session model for a worker session on these cards (--no-card: work with no card), with the reason, and the route: codex (with the codex-runner.yml dispatch command to run instead) or claude. Read-only.';
 
 if (hasHelpFlag(process.argv)) {
   console.log(USAGE);
@@ -82,6 +86,13 @@ async function main() {
   }
   const reasonOf = new Map(route.cards.map((c) => [c.identifier, c.routeReason]));
   for (const c of cards) c.routeReason = reasonOf.has(c.identifier) ? reasonOf.get(c.identifier) : route.routeReason;
+  if (process.argv.includes('--create-args')) {
+    const { buildCreateArgs } = require('./lib/create-session-gate.js');
+    if (route.route === 'codex' && route.dispatch) console.error(`[session-model] route is codex: run \`${route.dispatch}\` instead of create_session (${route.dispatchNote || ''})`);
+    if (opusCards && opusCards < cards.length) console.error(`[session-model] mixed batch: ${modelReason}`);
+    console.log(JSON.stringify(buildCreateArgs({ issues, model, modelReason, opusIds }), null, 2));
+    return;
+  }
   const out = { model, modelReason, route: route.route, routeReason: route.routeReason };
   if (route.dispatch) Object.assign(out, { dispatch: route.dispatch, dispatchNote: route.dispatchNote });
   console.log(JSON.stringify({ ...out, cards }, null, 2));

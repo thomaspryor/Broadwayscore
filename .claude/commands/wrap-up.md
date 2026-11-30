@@ -304,7 +304,7 @@ DISPATCHED: workspace <name> — <task subject>
 
 The issue IS the handoff — linear-next seeds the worker with its full description. Gotchas:
 - **Item isn't carded at all:** file it first (Phase 4 template, `--dispatch`, priority P1), then dispatch.
-- **Cloud session:** linear-next's local launch needs the owner's Mac. Start the card in its own session with `create_session` and follow it to a verified landing (.claude/CLOUD.md, Starting a worker session); the board worker's queue is weeks deep. Only a session with no human in it (routine, worker) files a `START-NOW:` card instead. A dispatch without a card has no context to seed.
+- **Cloud session:** linear-next's local launch needs the owner's Mac. Start the card in its own session with `create_session` (payload: `node scripts/session-model.js BRO-N --create-args`) and follow it to a verified landing (.claude/CLOUD.md, Starting a worker session); the board worker's queue is weeks deep. Only a session with no human in it (routine, worker) files a `START-NOW:` card instead. A dispatch without a card has no context to seed.
 - **Launch fails** (Cmux missing/errored): fall back to the DEFERRED + HANDOFF PROMPT format below and say the dispatch failed.
 - The gate verifies a linear-next (or bsc-next) command actually ran this session — a DISPATCHED line without the launch gets blocked.
 
