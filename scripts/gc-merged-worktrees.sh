@@ -918,7 +918,7 @@ flush() {
       log "WOULD-FORCE-REMOVE  [$CURRENT_REPO_NAME] $(basename "$path") — $branch merged, only generated churn dirty"
       removed=$((removed+1))
     elif salvage_out=$(salvage_worktree "$path" --check-only); then
-      log "WOULD-SALVAGE-REMOVE  [$CURRENT_REPO_NAME] $(basename "$path") — $branch merged, only untracked notes dirty; would copy to salvage dir ($salvage_out)"
+      log "WOULD-SALVAGE-REMOVE  [$CURRENT_REPO_NAME] $(basename "$path") — $branch merged, only session notes dirty; would copy to salvage dir ($salvage_out)"
       removed=$((removed+1))
     else
       log "WOULD-SKIP  [$CURRENT_REPO_NAME] $(basename "$path") — merged but worktree dirty; not forcing"
@@ -991,7 +991,7 @@ flush() {
     # change, symlink, big file, recent write or open handle). Single --force,
     # never -f -f; locked worktrees were skipped above and a lock seen in the
     # plain-remove error skips salvage so we never copy without removing.
-    log "SALVAGE-REMOVE [$CURRENT_REPO_NAME] $(basename "$path") — $branch merged, untracked notes copied ($salvage_out), worktree removed (branch kept)"
+    log "SALVAGE-REMOVE [$CURRENT_REPO_NAME] $(basename "$path") — $branch merged, session notes copied ($salvage_out), worktree removed (branch kept)"
     removed=$((removed+1))
     removed_freed_kb=$((removed_freed_kb + removal_sz))
   else
