@@ -53,6 +53,7 @@ const { classifyCmuxError } = require('./lib/cmux-socket-auth.js');
 const { hasAutoDispatchMarker } = require('./lib/prune-closeable.js');
 const flowHealth = require('./lib/dispatch-flow-health.js');
 const { hasHelpFlag } = require('./lib/cli-help.js');
+const { launchVerifiedTab } = require('./lib/watchdog-tab-launch');
 const staleCode = require('./lib/watchdog-stale-code.js');
 
 // Hardcoded canonical repo (same rationale as dispatch-ledger.js: this tool
@@ -799,7 +800,7 @@ function renameTab(ref, title) {
   catch { return false; }
 }
 
-function createTab() {
+function createTabOnce() {
   const cmdFile = path.join(os.tmpdir(), `bsc-watchdog-dashboard-${Date.now()}.sh`);
   // BRO-3904: a relaunch loop, not `exec node` — the dashboard exits
   // RESTART_EXIT_CODE when its own code changed on disk and comes straight
@@ -846,6 +847,23 @@ function createTab() {
     fs.renameSync(tmp, TAB_STATE_PATH);
   }
   return ref;
+}
+
+// BRO-5905: a returned workspace ref is not proof the dashboard started (three
+// tabs on 2026-08-19 returned refs whose command never ran). Verify a real
+// heartbeat lands, else close the dead tab, journal it and retry.
+function createTab() {
+  const res = launchVerifiedTab({
+    create: createTabOnce,
+    close: (ref) => cmuxws.closeWorkspace(ref),
+    readHeartbeat: () => readJson(HEARTBEAT_PATH),
+    sleep: sleepSync,
+    journal: (j) => {
+      console.error(`watchdog: crowned tab launch attempt ${j.attempt} failed (${j.reason}${j.ref ? ` ${j.ref}` : ''})`);
+      try { dispatchLedger.appendEntry({ event: 'watchdog-launch-failed', taskId: 'watchdog', workspaceRef: j.ref || null, reason: j.reason, attempt: j.attempt }); } catch { /* ledger is best-effort */ }
+    },
+  });
+  return res.ok ? res.ref : null;
 }
 
 function sleepSync(ms) {
