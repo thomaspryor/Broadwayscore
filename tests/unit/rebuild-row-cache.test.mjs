@@ -477,3 +477,14 @@ test('the rebuild global key holds no whole-show-list or run-order part', () => 
   assert.doesNotMatch(m[1], /showsData\.shows|showDirs|order:/, 'per-show signatures carry the show list; keep it out of the global key');
   assert.match(src, /for \(const \[id, others\] of foreignShowIdsByDir\) for \(const o of others\) addLink\(id, o\)/, 'a file naming another show must link that show');
 });
+
+// Reviewer catch (2026-11-30): the director guard groups by prior-run-sibling baseTitle(), looser than the
+// cache's normalized title key, so those groups must be linked or a replayed show misses a new sibling.
+test('the rebuild links baseTitle groups (director guard) into the row-cache signatures', () => {
+  const src = fs.readFileSync(path.resolve(import.meta.dirname, '../../scripts/rebuild-all-reviews.js'), 'utf8');
+  const block = src.slice(src.indexOf('const priorLinks = new Map();'), src.indexOf('const urlPartners = new Map();'));
+  assert.match(block, /priorRunBaseTitle\(s\)/);
+  assert.match(block, /for \(const ids of baseGroups\.values\(\)\)[^\n]*addLink\(a, b\)/);
+  const director = fs.readFileSync(path.resolve(import.meta.dirname, '../../scripts/lib/prior-run-sibling.js'), 'utf8');
+  assert.match(director.slice(director.indexOf('function buildMultiProdDirectorGuard')), /const base = baseTitle\(s\);/, 'if the director guard stops grouping by baseTitle, update the row-cache links to match');
+});

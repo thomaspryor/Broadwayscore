@@ -12,6 +12,9 @@
  *   3. restore Y's file, run cached again;
  *   4. run a full rebuild with the cache off;
  *   5. run cached once more with nothing changed.
+ * From step 2 on, shows.json also carries one extra show linked to nothing (a copy of
+ * the last entry under a new id and title), the way CI adds shows between runs: the
+ * cached runs must still replay most shows (BRO-8503: a whole-list key replayed 0).
  * Steps 3 and 5 must give a reviews array byte-identical to step 4, and _meta equal
  * apart from timestamps. Prints each run's wall time and the rebuild's own timing lines.
  *
@@ -33,6 +36,7 @@ const { exitFlushed } = require('./lib/exit-flushed.js');
 
 const ROOT = path.join(__dirname, '..');
 const REVIEWS = path.join(ROOT, 'data', 'reviews.json');
+const SHOWS = path.join(ROOT, 'data', 'shows.json');
 const TEXTS = process.env.REBUILD_REVIEW_TEXTS_DIR || path.join(ROOT, 'data', 'review-texts');
 const META_TIME_KEYS = new Set(['lastUpdated', 'generatedAt', 'reviewTextsScannedAt', 'builtAt', 'rebuiltAt', 'timestamp']);
 
@@ -86,7 +90,8 @@ function rebuild(label, mode, cachePath) {
   const secs = (Date.now() - t0) / 1000;
   const lines = out.split('\n').filter(l => /\[row-cache\]|\[timing\]/.test(l)).map(l => `    ${l.trim()}`);
   console.log(`${label} (REBUILD_ROW_CACHE=${mode}): ${secs.toFixed(1)}s wall\n${lines.join('\n')}`);
-  return { secs, data: fs.readFileSync(REVIEWS, 'utf8') };
+  const m = out.match(/\[row-cache\][^\n]*replayed (\d+), rebuilt (\d+)/);
+  return { secs, data: fs.readFileSync(REVIEWS, 'utf8'), replayed: m ? Number(m[1]) : 0, rebuilt: m ? Number(m[2]) : 0 };
 }
 
 function compare(label, a, b) {
@@ -124,9 +129,14 @@ function main() {
   const src = h => path.join(TEXTS, h.id, h.file);
   const parked = h => path.join(tmp, `${h.id}--${h.file}`);
   const restore = h => { if (fs.existsSync(parked(h))) fs.renameSync(parked(h), src(h)); };
+  const showsBytes = fs.readFileSync(SHOWS);
   try {
     for (const h of held) fs.renameSync(src(h), parked(h));
     const seed = rebuild('1. full, seeds the cache, both reviews held out', 'write', cachePath);
+    const showsData = JSON.parse(showsBytes.toString('utf8'));
+    const last = showsData.shows[showsData.shows.length - 1];
+    showsData.shows.push({ ...last, id: 'zz-row-cache-probe-bro-8503', slug: 'zz-row-cache-probe-bro-8503', title: 'Row Cache Probe Bro 8503' });
+    fs.writeFileSync(SHOWS, JSON.stringify(showsData, null, 2) + '\n');
     restore(held[0]);
     const x = rebuild(`2. cached, ${held[0].id} review arrives`, 'on', cachePath);
     restore(held[1]);
@@ -135,14 +145,18 @@ function main() {
     const again = rebuild('5. cached, nothing changed', 'on', cachePath);
     const ok1 = compare('cached after both arrivals (3) vs full (4)', y.data, full.data);
     const ok2 = compare('cached with no change (5) vs full (4)', again.data, full.data);
+    // An unlinked show was added after the seed: the cache must survive it, or the speed-up never happens.
+    const ok3 = x.replayed > x.rebuilt;
+    console.log(`cached run after an unlinked show was added (2): replayed ${x.replayed}, rebuilt ${x.rebuilt}: ${ok3 ? 'kept' : 'DISCARDED'}`);
     console.log(`\nTimings: full ${seed.secs.toFixed(0)}s / ${full.secs.toFixed(0)}s; cached one-show ${x.secs.toFixed(0)}s / ${y.secs.toFixed(0)}s; cached no-change ${again.secs.toFixed(0)}s`);
-    console.log(ok1 && ok2 ? 'RESULT: identical' : 'RESULT: DIFFERS');
-    return ok1 && ok2 ? 0 : 1;
+    console.log(ok1 && ok2 && ok3 ? 'RESULT: identical' : (ok1 && ok2 ? 'RESULT: identical but the cache was discarded' : 'RESULT: DIFFERS'));
+    return ok1 && ok2 && ok3 ? 0 : 1;
   } catch (e) {
     if (e && e.exitCode) return e.exitCode;
     throw e;
   } finally {
     for (const h of held) restore(h);
+    fs.writeFileSync(SHOWS, showsBytes);
     fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 }
