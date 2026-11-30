@@ -188,7 +188,7 @@ async function main() {
       show.images = flag('apply') ? await writeArt(c.id, c.art) : { poster: `/images/shows/${c.id}/poster.webp`, thumbnail: `/images/shows/${c.id}/thumbnail.webp` };
     }
     actions.push({ type: 'add-show', show, description: `add ${c.id}` });
-    report.added.push({ id: c.id, title: c.row.title, theatre: c.row.theatre, venue: show.venue, start: c.row.start, end: c.row.end, sources: c.row.sources });
+    report.added.push({ id: c.id, title: c.row.title, theatre: c.row.theatre, venue: show.venue, start: c.row.start, end: c.row.end, sources: c.row.sources }); // venue-write-guard-ok: report row only, show.venue was already sanitized by buildShow
   }
   const out = arg('out', path.join(process.env.TMPDIR || '/tmp', `${planId}-actions.json`));
   if (flag('apply')) fs.writeFileSync(out, JSON.stringify(actions, null, 1) + '\n');
