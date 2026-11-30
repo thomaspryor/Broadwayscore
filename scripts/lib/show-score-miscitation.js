@@ -15,6 +15,8 @@ function miscitationOwner(show, owners, showsById) {
   const mine = normTitle(show.title);
   for (const o of owners || []) {
     if (!o || !o.blocking || o.showId === show.id) continue;
+    // One article split across several shows' folders legitimately sits under each of them.
+    if (o.splitGroup || (Array.isArray(o.splitShows) && o.splitShows.includes(show.id))) continue;
     const other = showsById.get(o.showId);
     if (!other) continue;
     const theirs = normTitle(other.title);

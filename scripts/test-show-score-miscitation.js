@@ -15,6 +15,8 @@ const me = shows.get('the-fear-of-13-2026');
 assert.strictEqual(miscitationOwner(me, [{ showId: 'beaches-2026', blocking: true }], shows), 'beaches-2026', 'different-title live owner');
 assert.strictEqual(miscitationOwner(me, [{ showId: 'beaches-2026', blocking: false }], shows), null, 'flagged copy is not an owner');
 assert.strictEqual(miscitationOwner(me, [{ showId: 'the-fear-of-13-2019', blocking: true }], shows), null, 'same-title sibling is a prior run, not a miscitation');
+assert.strictEqual(miscitationOwner(me, [{ showId: 'beaches-2026', blocking: true, splitGroup: 'g1' }], shows), null, 'split-article sibling is not a miscitation');
+assert.strictEqual(miscitationOwner(me, [{ showId: 'beaches-2026', blocking: true, splitShows: ['the-fear-of-13-2026'] }], shows), null);
 assert.strictEqual(miscitationOwner(me, [], shows), null);
 assert.strictEqual(miscitationOwner(me, [{ showId: 'unknown', blocking: true }], shows), null);
 

@@ -28,7 +28,10 @@ const TRUSTED_PAIRS = { observer: GUARDIAN_FAMILY, guardian: GUARDIAN_FAMILY };
 const WIRE_OUTLETS = new Set(['ap', 'reuters', 'afp', 'pa-media']);
 
 function resolveHostOutlet(url) {
-  try { return require('./review-normalization').resolveOutletFromUrl(url); } catch { return null; }
+  try { return require('./review-normalization').resolveOutletFromUrl(url); } catch (e) {
+    console.warn(`[outlet-override-guard] host check skipped, resolver failed: ${e.message}`);
+    return null;
+  }
 }
 
 function domainMismatch(outletOverride, url, registry, resolveFn = resolveHostOutlet) {
