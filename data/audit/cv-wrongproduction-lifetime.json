@@ -1,22 +1,25 @@
 {
-  "updatedAt": "2026-11-30T03:56:44.882Z",
-  "scanned": 5020,
+  "updatedAt": "2026-11-30T12:47:06.352Z",
+  "scanned": 5023,
   "showsWithViolations": 120,
   "totalViolations": 149,
-  "newSinceLastRun": 0,
+  "newSinceLastRun": 1,
   "handled": {
     "not-shipped": 65,
-    "temporal-override-low-confidence": 1011,
-    "duplicate-not-shipped": 54,
+    "temporal-override-low-confidence": 1013,
+    "duplicate-not-shipped": 55,
     "rebuild-skip-audit": 32,
     "manual-clear-reason": 12,
     "self-healed": 76,
     "prior-run-or-tour-leg": 54
   },
-  "newViolationKeys": [],
+  "newViolationKeys": [
+    "two-strangers-bway-2025::one-minute-critic--unknown.json"
+  ],
   "violationKeys": [
     "titanique-2026::pages-on-stages--mason-pilevsky.json",
     "cats-the-jellicle-ball-2026::nytg--kyle-turner.json",
+    "two-strangers-bway-2025::one-minute-critic--unknown.json",
     "swept-away-2024::pages-on-stages--mason-pilevsky.json",
     "the-hills-of-california-2024::broadway-and-me--janice-c-simpson.json",
     "hells-kitchen-2024::theater-life--samuel-l-leiter.json",
@@ -153,7 +156,6 @@
     "trouble-in-mind-west-end-2021::london-theatre--unknown.json",
     "much-ado-about-nothing-west-end-2022::london-theatre--unknown.json",
     "much-ado-about-nothing-west-end-2022::the-spectator-uk--unknown.json",
-    "seven-methods-of-killing-kylie-jenner-west-end-2021::timeout-london--alice-saville.json",
     "the-upstart-crow-west-end-2020::timeout-london--unknown.json",
     "the-importance-of-being-earnest-west-end-2024::broadwayworld--unknown.json",
     "the-importance-of-being-earnest-west-end-2024::londontheatre1--unknown.json",
@@ -204,6 +206,27 @@
           "cvIssues": [
             "Wrong production: Review is of an Off-Broadway production at the Perelman Performing Arts Center.",
             "Truncated: The scraped content ends mid-sentence."
+          ]
+        }
+      ]
+    },
+    {
+      "showId": "two-strangers-bway-2025",
+      "title": "Two Strangers (Carry a Cake Across New York)",
+      "openingDate": "2025-11-20",
+      "message": "one-minute-critic/Matthew Wexler (one-minute-critic--unknown.json) SHIPPED with CV.wrongProduction=true (high confidence) and no clear flag; reasoning: This is a news article announcing that 'Two Strangers' is moving from Broadway's Longacre Theatre to Off-Broadway at New — https://1minutecritic.com/two-strangers-off-broadway-new-world-stages/",
+      "violations": [
+        {
+          "filename": "one-minute-critic--unknown.json",
+          "url": "https://1minutecritic.com/two-strangers-off-broadway-new-world-stages/",
+          "outletId": "one-minute-critic",
+          "criticName": "Matthew Wexler",
+          "matchedBy": "outlet+critic",
+          "cvConfidence": "high",
+          "cvReasoning": "This is a news article announcing that 'Two Strangers' is moving from Broadway's Longacre Theatre to Off-Broadway at New",
+          "cvIssues": [
+            "Article is news/announcement, not a review — it describes an upcoming Off-Broadway transfer but does not evaluate a performance the critic attended",
+            "Review references a past Broadway review ('When we reviewed the Broadway production last November, we gave it three stars'), but this scraped content IS NOT that review — it is a news piece about the Off-Broadway move"
           ]
         }
       ]
@@ -2788,27 +2811,6 @@
           "cvIssues": [
             "Review is truncated mid-sentence ('doesn't su[...]')",
             "Content switches to a completely different play mid-review (Freud drama about Sigmund Freud and Anna Freud, unrelated to Much Ado About Nothing)"
-          ]
-        }
-      ]
-    },
-    {
-      "showId": "seven-methods-of-killing-kylie-jenner-west-end-2021",
-      "title": "Seven Methods of Killing Kylie Jenner",
-      "openingDate": "2021-06-22",
-      "message": "timeout-london/Alice Saville (timeout-london--alice-saville.json) SHIPPED with CV.wrongProduction=true (high confidence) and no clear flag; reasoning: This is a review of the July 2019 Royal Court Upstairs production (featuring Danielle Vitalis), explicitly stated in the — https://www.timeout.com/london/theatre/seven-methods-of-killing-kylie-jenner-review",
-      "violations": [
-        {
-          "filename": "timeout-london--alice-saville.json",
-          "url": "https://www.timeout.com/london/theatre/seven-methods-of-killing-kylie-jenner-review",
-          "outletId": "timeout-london",
-          "criticName": "Alice Saville",
-          "matchedBy": "url",
-          "cvConfidence": "high",
-          "cvReasoning": "This is a review of the July 2019 Royal Court Upstairs production (featuring Danielle Vitalis), explicitly stated in the",
-          "cvIssues": [
-            "Review is of the 2019 Royal Court Upstairs production, not the 2021 West End Downstairs transfer",
-            "Opening sentence explicitly states: 'This review is from its debut Upstairs in July 2019'"
           ]
         }
       ]

@@ -1,10 +1,13 @@
 {
-  "updatedAt": "2026-11-30T03:57:25.626Z",
-  "scanned": 5020,
-  "showsWithViolations": 504,
-  "totalViolations": 686,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2026-11-30T12:47:49.447Z",
+  "scanned": 5023,
+  "showsWithViolations": 505,
+  "totalViolations": 688,
+  "newSinceLastRun": 2,
+  "newViolationKeys": [
+    "the-score-west-end-2025::financialtimes--sarah-hemming.json",
+    "krapps-last-tape-york-royal-regional-2025::daily-mail--patrick-marmion.json"
+  ],
   "actionableViolations": 9,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -366,6 +369,7 @@
     "the-years-west-end-2025::times-uk--clive-davis.json",
     "much-ado-about-nothing-west-end-2025::thestage--dave-fargnoli.json",
     "clueless-west-end-2025::times-uk--clive-davis.json",
+    "the-score-west-end-2025::financialtimes--sarah-hemming.json",
     "the-score-west-end-2025::whatsonstage--lucinda-everett.json",
     "alterations-west-end-2025::guardian--arifa-akbar.json",
     "retrograde-west-end-2025::standard--nick-curtis.json",
@@ -654,6 +658,7 @@
     "measure-for-measure-royal-shakespeare-regional-2025::whatsonstage--michael-davies.json",
     "the-new-real-royal-shakespeare-regional-2024::thestage--holly-williams.json",
     "the-winters-tale-royal-shakespeare-regional-2025::thestage--dave-fargnoli.json",
+    "krapps-last-tape-york-royal-regional-2025::daily-mail--patrick-marmion.json",
     "the-last-picture-york-royal-regional-2026::thestage--holly-williams.json",
     "the-penelopiad-york-royal-regional-2026::whatsonstage--jim-keaveney.json",
     "joe-turners-come-and-gone-regional-2024::chicago-theatre-review--colin-douglas.json",
@@ -8258,8 +8263,24 @@
       "showId": "the-score-west-end-2025",
       "title": "The Score",
       "openingDate": "2025-02-27",
-      "message": "whatsonstage/Lucinda Everett (whatsonstage--lucinda-everett.json) SHIPPED but fullText never mentions 'The Score' (4535 chars, textIssues flag set): https://www.whatsonstage.com/news/the-score-starring-brian-cox-in-the-west-end-review_1666965/\n⚠️  financialtimes/Sarah Hemming (financialtimes--sarah-hemming.json) also too short to assess (0 chars): https://www.ft.com/content/7806e3f2-1361-4cd9-bf04-75dbaf0f9039",
+      "message": "financialtimes/Sarah Hemming (financialtimes--sarah-hemming.json) SHIPPED but fullText never mentions 'The Score' (3098 chars): https://www.ft.com/content/7806e3f2-1361-4cd9-bf04-75dbaf0f9039\nwhatsonstage/Lucinda Everett (whatsonstage--lucinda-everett.json) SHIPPED but fullText never mentions 'The Score' (4535 chars, textIssues flag set): https://www.whatsonstage.com/news/the-score-starring-brian-cox-in-the-west-end-review_1666965/",
       "violations": [
+        {
+          "filename": "financialtimes--sarah-hemming.json",
+          "url": "https://www.ft.com/content/7806e3f2-1361-4cd9-bf04-75dbaf0f9039",
+          "outletId": "financialtimes",
+          "criticName": "Sarah Hemming",
+          "haystackLength": 3098,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        },
         {
           "filename": "whatsonstage--lucinda-everett.json",
           "url": "https://www.whatsonstage.com/news/the-score-starring-brian-cox-in-the-west-end-review_1666965/",
@@ -8306,7 +8327,7 @@
       "showId": "retrograde-west-end-2025",
       "title": "Retrograde",
       "openingDate": "2025-03-19",
-      "message": "standard/Nick Curtis (standard--nick-curtis.json) SHIPPED but fullText never mentions 'Retrograde' (3294 chars): https://www.standard.co.uk/culture/theatre/retrograde-apollo-theatre-review-sydney-poitier-hollywood-racism-b1217798.html\ntimeout-london/Time Out (timeout-london--time-out.json) SHIPPED but fullText never mentions 'Retrograde' (3292 chars): https://www.timeout.com/london/theatre/retrograde-review-1\n⚠️  i-paper/Fiona Mountford (i-paper--fiona-mountford.json) also too short to assess (0 chars): https://inews.co.uk/culture/arts/retrograde-kiln-theatre-review-sharply-skewers-race-and-power-in-hollywoods-golden-age-2302512",
+      "message": "standard/Nick Curtis (standard--nick-curtis.json) SHIPPED but fullText never mentions 'Retrograde' (3294 chars): https://www.standard.co.uk/culture/theatre/retrograde-apollo-theatre-review-sydney-poitier-hollywood-racism-b1217798.html\ntimeout-london/Time Out (timeout-london--time-out.json) SHIPPED but fullText never mentions 'Retrograde' (3292 chars): https://www.timeout.com/london/theatre/retrograde-review-1",
       "violations": [
         {
           "filename": "standard--nick-curtis.json",
@@ -8370,7 +8391,7 @@
       "showId": "the-brightening-air-west-end-2025",
       "title": "The Brightening Air",
       "openingDate": "2025-04-24",
-      "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'The Brightening Air' (4180 chars): https://www.theguardian.com/stage/2025/apr/25/the-brightening-air-review-conor-mcpherson-chris-o-dowd-rosie-sheehy-old-vic-london\n⚠️  financialtimes/Sarah Hemming (financialtimes--sarah-hemming.json) also too short to assess (0 chars): https://www.ft.com/content/7383dc0a-7799-4779-bcd0-0d7cdfb693d2",
+      "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'The Brightening Air' (4180 chars): https://www.theguardian.com/stage/2025/apr/25/the-brightening-air-review-conor-mcpherson-chris-o-dowd-rosie-sheehy-old-vic-london",
       "violations": [
         {
           "filename": "guardian--arifa-akbar.json",
@@ -9514,7 +9535,7 @@
       "showId": "a-view-from-the-bridge-west-end-2024",
       "title": "A View From the Bridge",
       "openingDate": "2024-06-04",
-      "message": "thestage/Anya Ryan (thestage--anya-ryan.json) SHIPPED but fullText never mentions 'A View From the Bridge' (2612 chars): https://www.thestage.co.uk/reviews/a-view-from-the-bridge-review-theatre-royal-haymarket-london-dominic-west-arthur-miller-callum-scott-howells-lindsay-posner\n⚠️  sunday-times/Dominic Maxwell (sunday-times--dominic-maxwell.json) also too short to assess (0 chars): https://www.thetimes.com/culture/theatre-dance/article/dominic-west-is-on-a-quest-for-greatness-will-he-succeed-jrsvp3hh3\n⚠️  thestage/Unknown (thestage--unknown.json) also too short to assess (0 chars): https://www.thestage.co.uk/reviews/a-view-from-the-bridge-review-theatre-royal-haymarket-london-dominic-west-arthur-miller-callum-scott-howells-lindsay-posner",
+      "message": "thestage/Anya Ryan (thestage--anya-ryan.json) SHIPPED but fullText never mentions 'A View From the Bridge' (2612 chars): https://www.thestage.co.uk/reviews/a-view-from-the-bridge-review-theatre-royal-haymarket-london-dominic-west-arthur-miller-callum-scott-howells-lindsay-posner\n⚠️  thestage/Unknown (thestage--unknown.json) also too short to assess (0 chars): https://www.thestage.co.uk/reviews/a-view-from-the-bridge-review-theatre-royal-haymarket-london-dominic-west-arthur-miller-callum-scott-howells-lindsay-posner",
       "violations": [
         {
           "filename": "thestage--anya-ryan.json",
@@ -9850,7 +9871,7 @@
       "showId": "lemons-lemons-lemons-lemons-lemons-west-end-2023",
       "title": "Lemons Lemons Lemons Lemons Lemons",
       "openingDate": "2023-01-31",
-      "message": "daily-mail/Patrick Marmion (daily-mail--patrick-marmion.json) SHIPPED but fullText never mentions 'Lemons Lemons Lemons Lemons Lemons' (3222 chars): https://www.dailymail.co.uk/tvshowbiz/article-11707407/PATRICK-MARMION-mute-cute-Aidan-Jennas-lemon.html\nguardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'Lemons Lemons Lemons Lemons Lemons' (2256 chars): https://www.theguardian.com/stage/2023/feb/01/lemons-lemons-lemons-lemons-lemons-review-aidan-turner-and-jenna-coleman\ntelegraph/Dominic Cavendish (telegraph--dominic-cavendish.json) SHIPPED but fullText never mentions 'Lemons Lemons Lemons Lemons Lemons' (3269 chars): https://www.telegraph.co.uk/theatre/what-to-see/lemons-lemons-lemons-lemons-lemons-harold-pinter-theatre-review/\nwhatsonstage/Sarah Crompton (whatsonstage--sarah-crompton.json) SHIPPED but fullText never mentions 'Lemons Lemons Lemons Lemons Lemons' (3149 chars): https://www.whatsonstage.com/london-theatre/reviews/lemons-lemons-lemons-lemons-lemons-in-the-west-end_58254.html\n⚠️  i-paper/Fiona Mountford (i-paper--fiona-mountford.json) also too short to assess (0 chars): https://inews.co.uk/culture/arts/lemons-lemons-lemons-lemons-lemons-review-jenna-coleman-aidan-turner-bring-bags-zest-2120541",
+      "message": "daily-mail/Patrick Marmion (daily-mail--patrick-marmion.json) SHIPPED but fullText never mentions 'Lemons Lemons Lemons Lemons Lemons' (3222 chars): https://www.dailymail.co.uk/tvshowbiz/article-11707407/PATRICK-MARMION-mute-cute-Aidan-Jennas-lemon.html\nguardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'Lemons Lemons Lemons Lemons Lemons' (2256 chars): https://www.theguardian.com/stage/2023/feb/01/lemons-lemons-lemons-lemons-lemons-review-aidan-turner-and-jenna-coleman\ntelegraph/Dominic Cavendish (telegraph--dominic-cavendish.json) SHIPPED but fullText never mentions 'Lemons Lemons Lemons Lemons Lemons' (3269 chars): https://www.telegraph.co.uk/theatre/what-to-see/lemons-lemons-lemons-lemons-lemons-harold-pinter-theatre-review/\nwhatsonstage/Sarah Crompton (whatsonstage--sarah-crompton.json) SHIPPED but fullText never mentions 'Lemons Lemons Lemons Lemons Lemons' (3149 chars): https://www.whatsonstage.com/london-theatre/reviews/lemons-lemons-lemons-lemons-lemons-in-the-west-end_58254.html",
       "violations": [
         {
           "filename": "daily-mail--patrick-marmion.json",
@@ -10058,7 +10079,7 @@
       "showId": "aint-too-proud-west-end-2023",
       "title": "Ain't Too Proud",
       "openingDate": "2023-04-20",
-      "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'Ain't Too Proud' (2451 chars): https://www.theguardian.com/stage/2023/apr/21/aint-too-proud-review-a-temptations-jukebox-musical-by-numbers\nthestage/Siobhan Murphy (thestage--siobhan-murphy.json) SHIPPED but fullText never mentions 'Ain't Too Proud' (3362 chars, textIssues flag set): https://www.thestage.co.uk/reviews/aint-too-proud-the-life-and-times-of-the-temptations-review-prince-edward-theatre-london-otis-williams-des-mcanuff\n⚠️  timeout-london/Alice Saville (timeout-london--alice-saville.json) also too short to assess (0 chars): https://www.timeout.com/london/theatre/aint-too-proud-the-life-and-times-of-the-temptations-review",
+      "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'Ain't Too Proud' (2451 chars): https://www.theguardian.com/stage/2023/apr/21/aint-too-proud-review-a-temptations-jukebox-musical-by-numbers\nthestage/Siobhan Murphy (thestage--siobhan-murphy.json) SHIPPED but fullText never mentions 'Ain't Too Proud' (3362 chars, textIssues flag set): https://www.thestage.co.uk/reviews/aint-too-proud-the-life-and-times-of-the-temptations-review-prince-edward-theatre-london-otis-williams-des-mcanuff",
       "violations": [
         {
           "filename": "guardian--arifa-akbar.json",
@@ -10170,7 +10191,7 @@
       "showId": "word-play-west-end-2023",
       "title": "Word-Play",
       "openingDate": "2023-07-26",
-      "message": "thestage/Natasha Tripney (thestage--natasha-tripney.json) SHIPPED but fullText never mentions 'Word-Play' (2976 chars): https://www.thestage.co.uk/reviews/word-play-review-jerwood-theatre-upstairs-royal-court-theatre-london-rabiah-hussain\n⚠️  observer/Susannah Clapp (observer--susannah-clapp.json) also too short to assess (0 chars): https://www.theguardian.com/stage/2023/jul/30/the-week-in-theatre-alter-milton-keynes-international-festival-kamchatka-word-play-rabiah-hussain-royal-court-ride-southwark-playhouse-elephant-review",
+      "message": "thestage/Natasha Tripney (thestage--natasha-tripney.json) SHIPPED but fullText never mentions 'Word-Play' (2976 chars): https://www.thestage.co.uk/reviews/word-play-review-jerwood-theatre-upstairs-royal-court-theatre-london-rabiah-hussain",
       "violations": [
         {
           "filename": "thestage--natasha-tripney.json",
@@ -10370,7 +10391,7 @@
       "showId": "pride-and-prejudice-sort-of-west-end-2021",
       "title": "Pride and Prejudice* (*sort of)",
       "openingDate": "2021-11-03",
-      "message": "timeout-london/Andrzej Lukowski (timeout-london--andrzej-lukowski.json) SHIPPED but fullText never mentions 'Pride and Prejudice* (*sort of)' (2860 chars): https://www.timeout.com/london/theatre/pride-prejudice-sort-of-review\n⚠️  thestage/Julia Rank (thestage--julia-rank.json) also too short to assess (0 chars): https://www.thestage.co.uk/reviews/pride-and-prejudice-sort-of-isobel-mcarthur-criterion-theatre",
+      "message": "timeout-london/Andrzej Lukowski (timeout-london--andrzej-lukowski.json) SHIPPED but fullText never mentions 'Pride and Prejudice* (*sort of)' (2860 chars): https://www.timeout.com/london/theatre/pride-prejudice-sort-of-review",
       "violations": [
         {
           "filename": "timeout-london--andrzej-lukowski.json",
@@ -10754,7 +10775,7 @@
       "showId": "groan-ups-west-end-2019",
       "title": "Groan Ups",
       "openingDate": "2019-10-10",
-      "message": "guardian/Michael Billington (guardian--michael-billington.json) SHIPPED but fullText never mentions 'Groan Ups' (2198 chars): https://www.theguardian.com/stage/2019/oct/10/groan-ups-review-mischief-theatre-school-children\n⚠️  broadwayworld/Charlie Wilks (broadwayworld--charlie-wilks.json) also too short to assess (0 chars): https://www.broadwayworld.com/westend/article/BWW-Review-GROAN-UPS-Vaudeville-Theatre-20191011\n⚠️  standard/Nick Curtis (standard--nick-curtis.json) also too short to assess (0 chars): https://www.standard.co.uk/culture/theatre/groan-ups-review-overwhelmed-by-frantic-histrionics-and-bawling-it-felt-like-being-in-detention-a4258656.html",
+      "message": "guardian/Michael Billington (guardian--michael-billington.json) SHIPPED but fullText never mentions 'Groan Ups' (2198 chars): https://www.theguardian.com/stage/2019/oct/10/groan-ups-review-mischief-theatre-school-children\n⚠️  standard/Nick Curtis (standard--nick-curtis.json) also too short to assess (0 chars): https://www.standard.co.uk/culture/theatre/groan-ups-review-overwhelmed-by-frantic-histrionics-and-bawling-it-felt-like-being-in-detention-a4258656.html",
       "violations": [
         {
           "filename": "guardian--michael-billington.json",
@@ -13241,7 +13262,7 @@
     {
       "showId": "a-profoundly-affectionate-passionate-devotion-to-someone-noun-west-end-2017",
       "title": "a profoundly affectionate, passionate devotion to someone (-noun)",
-      "openingDate": "2017-02-28",
+      "openingDate": "2017-03-07",
       "message": "artsdesk/Unknown (artsdesk--unknown.json) SHIPPED but fullText never mentions 'a profoundly affectionate, passionate devotion to someone (-noun)' (4416 chars): https://theartsdesk.com/theatre/profoundly-affectionate-passionate-devotion-someone-noun-royal-court-theatre",
       "violations": [
         {
@@ -13433,7 +13454,7 @@
     {
       "showId": "a-flea-in-her-ear-west-end-2010",
       "title": "A Flea in Her Ear",
-      "openingDate": "2010-11-01",
+      "openingDate": "2010-12-15",
       "message": "guardian/Michael Billington (guardian--michael-billington.json) SHIPPED but fullText never mentions 'A Flea in Her Ear' (2526 chars, textIssues flag set): https://www.theguardian.com/stage/2010/dec/15/a-flea-in-her-ear-review",
       "violations": [
         {
@@ -13481,7 +13502,7 @@
     {
       "showId": "clybourne-park-west-end-2011",
       "title": "Clybourne Park",
-      "openingDate": "2011-01-28",
+      "openingDate": "2011-02-09",
       "message": "guardian/Lyn Gardner (guardian--lyn-gardner.json) SHIPPED but fullText never mentions 'Clybourne Park' (2571 chars): http://www.guardian.co.uk/culture/2011/feb/09/clybourne-park-review",
       "violations": [
         {
@@ -13505,7 +13526,7 @@
     {
       "showId": "million-dollar-quartet-west-end-2011",
       "title": "Million Dollar Quartet",
-      "openingDate": "2011-02-08",
+      "openingDate": "2011-02-28",
       "message": "guardian/Michael Billington (guardian--michael-billington.json) SHIPPED but fullText never mentions 'Million Dollar Quartet' (1664 chars, textIssues flag set): https://www.theguardian.com/music/2011/feb/28/million-dollar-quartet-review",
       "violations": [
         {
@@ -14481,6 +14502,30 @@
               "no-conclusive-triage-metadata"
             ],
             "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
+      "showId": "krapps-last-tape-york-royal-regional-2025",
+      "title": "Krapp's Last Tape",
+      "openingDate": "2025-04-26",
+      "message": "daily-mail/Patrick Marmion (daily-mail--patrick-marmion.json) SHIPPED but fullText never mentions 'Krapp's Last Tape' (500 chars): https://www.dailymail.co.uk/tvshowbiz/article-14651847/PATRICK-MARMION-theatre-review-Krapps-Tape-Gary-Oldman.html",
+      "violations": [
+        {
+          "filename": "daily-mail--patrick-marmion.json",
+          "url": "https://www.dailymail.co.uk/tvshowbiz/article-14651847/PATRICK-MARMION-theatre-review-Krapps-Tape-Gary-Oldman.html",
+          "outletId": "daily-mail",
+          "criticName": "Patrick Marmion",
+          "haystackLength": 500,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           }
         }
@@ -15634,7 +15679,7 @@
       "showId": "till-the-stars-come-down-west-end-2025",
       "title": "Till the Stars Come Down",
       "openingDate": "2025-07-09",
-      "message": "standard/Nick Curtis (standard--nick-curtis.json) SHIPPED but fullText never mentions 'Till the Stars Come Down' (3051 chars): https://www.standard.co.uk/culture/theatre/till-the-stars-come-down-theatre-royal-haymarket-review-b1237294.html\n⚠️  financialtimes/Leaf Arbuthnot (financialtimes--leaf-arbuthnot.json) also too short to assess (0 chars): https://www.ft.com/content/c75e22dd-823b-4f7f-b56e-fc3d9059bc00",
+      "message": "standard/Nick Curtis (standard--nick-curtis.json) SHIPPED but fullText never mentions 'Till the Stars Come Down' (3051 chars): https://www.standard.co.uk/culture/theatre/till-the-stars-come-down-theatre-royal-haymarket-review-b1237294.html",
       "violations": [
         {
           "filename": "standard--nick-curtis.json",
@@ -15720,11 +15765,11 @@
     }
   ],
   "triage": {
-    "total": 686,
+    "total": 688,
     "counts": {
-      "excerpt": 141,
+      "excerpt": 142,
       "wrong-production": 9,
-      "unresolved": 499,
+      "unresolved": 500,
       "truncated": 37
     },
     "outletPlans": [
@@ -16866,12 +16911,22 @@
       },
       {
         "outletId": "daily-mail",
-        "total": 3,
+        "total": 4,
         "counts": {
-          "unresolved": 3
+          "unresolved": 3,
+          "excerpt": 1
         },
         "requiresArticleReview": true,
         "candidates": [
+          {
+            "file": "krapps-last-tape-york-royal-regional-2025/daily-mail--patrick-marmion.json",
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          },
           {
             "file": "lemons-lemons-lemons-lemons-lemons-west-end-2023/daily-mail--patrick-marmion.json",
             "bucket": "unresolved",
@@ -17117,9 +17172,9 @@
       },
       {
         "outletId": "financialtimes",
-        "total": 9,
+        "total": 10,
         "counts": {
-          "unresolved": 8,
+          "unresolved": 9,
           "truncated": 1
         },
         "requiresArticleReview": true,
@@ -17189,6 +17244,15 @@
           },
           {
             "file": "the-curious-incident-of-the-dog-in-the-night-time-west-end-2013/financialtimes--ian-shuttleworth.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "the-score-west-end-2025/financialtimes--sarah-hemming.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
