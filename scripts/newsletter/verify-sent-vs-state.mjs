@@ -123,7 +123,7 @@ export async function reconcileEdition({ edition, all, getFull, state, slugToId,
   const corrected = [...sentIds];
   if (issueIdx === -1) {
     const entry = { weekStart, edition, moverShowIds: [], announcedClosingShowIds: [], featuredShowIds: corrected };
-    recordSentCopy(entry, sentCopy);
+    recorded = recordSentCopy(entry, sentCopy) || recorded;
     state.issues.push(entry);
   } else {
     state.issues[issueIdx].featuredShowIds = corrected;

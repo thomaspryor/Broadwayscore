@@ -39,7 +39,8 @@ function htmlToText(html) {
 
 /** Plain lede text as the generator holds it (may carry *emphasis* markers). */
 function normalizeLede(text) {
-  return String(text || '').replace(/[*_]([^*_\n]+)[*_]/g, '$1').replace(/\s+/g, ' ').trim();
+  // Some lede paths already carry <em> tags; compare text, not markup.
+  return htmlToText(String(text || '').replace(/[*_]([^*_\n]+)[*_]/g, '$1'));
 }
 
 // The primary lede paragraph div (generate.mjs renders it with this exact

@@ -140,3 +140,8 @@ test('the ledger merge keeps the send record when our side of the issue wins', (
   assert.equal(merged.sentSubject, 'Sent');
   assert.equal(merged.sentDraftSubject, 'D');
 });
+
+test('markup in the draft lede is not an edit', () => {
+  const state = { issues: [{ weekStart: '2026-11-23', edition: 'west-end', sentSubject: 'S', subject: 'S', draftLede: 'A busy week. <em>The Afronauts</em> opens at 61/100 &amp; more.', sentLede: 'A busy week. The Afronauts opens at 61/100 & more.' }] };
+  assert.equal(ownerEditPairs(state, 'west-end')[0].ledeEdited, false);
+});
