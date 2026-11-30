@@ -627,5 +627,36 @@
       }
     ],
     "queuedAt": "2026-11-30T03:09:56.109Z"
+  },
+  {
+    "conditionKey": "land:land/job/linear-BRO-8526-mx2kz8hk",
+    "title": "Landing blocked: lint-workflows red on land/job/linear-BRO-8526-mx2kz8hk",
+    "description": "land.yml did not land land/job/linear-BRO-8526-mx2kz8hk: the lint-workflows gate went red at feefe75ad2. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46342823605",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/job/linear-BRO-8526-mx2kz8hk"
+      },
+      {
+        "name": "gate",
+        "value": "lint-workflows"
+      },
+      {
+        "name": "tip",
+        "value": "feefe75ad23bc0e00a43b3638dbf303184383f7d"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46342823605"
+      }
+    ],
+    "queuedAt": "2026-11-30T03:11:56.455Z"
   }
 ]
