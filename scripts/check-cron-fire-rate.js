@@ -56,6 +56,35 @@ function scopeWorkflows() {
   return [...new Set([...DISCOVERY_WORKFLOWS, ...criticalEntries().map((e) => e.workflow)])].sort();
 }
 
+/**
+ * What a workflow's fire count is judged against (BRO-8547).
+ *
+ * GitHub throttles this repo's sub-hourly schedules to a few runs a day (send-welcome-emails' every-15-min cron
+ * gets ~3 a day, process-feedback's every-10-min one the same). Judging those against the literal cron (1,344 fires
+ * in 14 days) files "running 3% of the time it should" every day, and no change to the workflow can fix
+ * it. A CRITICAL_CRONS entry declares the gap the workflow can actually tolerate (its band), and
+ * check-cron-health pages on that band, so for a listed workflow the honest floor is one run per band:
+ *   - opted into cron-redispatch: any-event runs count (the redispatches are the guarantee), ratio <= 0.5
+ *   - listed but not opted in, cron above once a day: scheduled runs only (manual runs cannot mask a
+ *     dead schedule), floor never below MIN_JUDGED_FIRES
+ * Unlisted workflows keep the literal cron expectation.
+ */
+// Below this many fires fireRateVerdict will not judge; the band floor never pushes a workflow under it.
+const MIN_JUDGED_FIRES = 4;
+
+function judgeBasis({ cronExpected, days, entry, yml, minRatio }) {
+  const literal = { expected: cronExpected, anyEvent: false, minRatio, basis: 'cron' };
+  if (!entry) return literal;
+  const band = redispatchBandHours(yml, entry.maxHours);
+  const floor = Math.floor((days * 24) / band);
+  if (acceptsRedispatch(yml)) return { expected: Math.min(cronExpected, floor), anyEvent: true, minRatio: Math.min(minRatio, 0.5), basis: `redispatch-band:${band}h` };
+  // Daily and slower schedules are delivered on time (the 2026-11-30 sweep: every one at 100%); the
+  // literal cron is the tighter, still-honest check there. Throttling bites only above once a day.
+  if (cronExpected <= days) return literal;
+  const expected = Math.min(cronExpected, Math.max(floor, MIN_JUDGED_FIRES));
+  return { expected, anyEvent: false, minRatio, basis: `critical-band:${band}h` };
+}
+
 /** total_count of scheduled runs created in [from, to) with an optional status filter; null = API failed. */
 function countRuns(workflow, fromIso, toIso, status, anyEvent = false) {
   const args = ['api', '-X', 'GET', `repos/${REPO}/actions/workflows/${workflow}/runs`,
@@ -95,16 +124,12 @@ async function main() {
     if (!crons.length) { rows.push({ workflow: wf, status: 'not-scheduled' }); continue; }
     let expected;
     try { expected = expectedFireTimes(crons, from, to).length; } catch (e) { rows.push({ workflow: wf, status: `unparseable-cron: ${e.message}` }); continue; }
-    // A workflow opted into cron-redispatch is guaranteed one run (any event) per band, not one per
-    // cron tick: judge it against that floor, counting the redispatched runs GitHub did create.
     const entry = critical.find((e) => e.workflow === wf);
-    const yml = fs.readFileSync(p, 'utf8');
-    const covered = !!entry && acceptsRedispatch(yml);
-    if (covered) expected = Math.min(expected, Math.floor((args.days * 24) / redispatchBandHours(yml, entry.maxHours)));
-    const actual = countRuns(wf, fromIso, toIso, null, covered);
+    const basis = judgeBasis({ cronExpected: expected, days: args.days, entry, yml: fs.readFileSync(p, 'utf8'), minRatio: args.minRatio });
+    const actual = countRuns(wf, fromIso, toIso, null, basis.anyEvent);
     if (actual === null) { apiFailures++; rows.push({ workflow: wf, status: 'api-unavailable' }); continue; }
     const cancelled = countRuns(wf, fromIso, toIso, 'cancelled');
-    rows.push({ ...fireRateVerdict({ workflow: wf, expected, actual, cancelled: cancelled ?? 0, minRatio: covered ? Math.min(args.minRatio, 0.5) : args.minRatio }), crons, redispatchCovered: covered });
+    rows.push({ ...fireRateVerdict({ workflow: wf, expected: basis.expected, actual, cancelled: cancelled ?? 0, minRatio: basis.minRatio }), crons, basis: basis.basis, redispatchCovered: basis.anyEvent });
   }
 
   const judged = rows.filter((r) => r.expected !== undefined);
@@ -115,7 +140,7 @@ async function main() {
     console.log(`Cron fire rate ${fromIso} .. ${toIso} (${args.days}d), ${judged.length} scheduled workflows judged`);
     for (const r of judged.sort((a, b) => (a.ratio ?? 9) - (b.ratio ?? 9))) {
       const pct = r.ratio === null ? 'n/a' : `${Math.round(r.ratio * 100)}%`;
-      console.log(`  ${r.shortfall ? 'SHORT ' : r.cancelAlert ? 'CANCEL' : 'ok    '} ${r.workflow.padEnd(44)} fired ${String(r.actual).padStart(5)} / expected ${String(r.expected).padStart(5)} (${pct})  cancelled ${r.cancelled}`);
+      console.log(`  ${r.shortfall ? 'SHORT ' : r.cancelAlert ? 'CANCEL' : 'ok    '} ${r.workflow.padEnd(44)} fired ${String(r.actual).padStart(5)} / expected ${String(r.expected).padStart(5)} (${pct})  cancelled ${r.cancelled}${r.basis && r.basis !== 'cron' ? `  [${r.basis}]` : ''}`);
     }
     for (const r of rows.filter((x) => x.expected === undefined)) console.log(`  skip   ${r.workflow}: ${r.status}`);
     console.log(`${short.length} shortfall(s), ${canc.length} cancelled-run alert(s), ${apiFailures} API failure(s)`);
@@ -131,7 +156,7 @@ async function main() {
       await routeAlert({
         conditionKey: fKey, disposition: 'digest', severity: 'error', cooldownHours: 24,
         title: `${r.workflow} is running ${pct}% of the time it should`,
-        description: `In the last ${args.days} days GitHub started ${r.actual} scheduled runs of ${r.workflow} where its cron (${r.crons.join(', ')}) calls for ${r.expected}. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.`,
+        description: `In the last ${args.days} days GitHub started ${r.actual} scheduled runs of ${r.workflow} where its cron (${r.crons.join(', ')}) calls for ${r.expected}${r.basis && r.basis !== 'cron' ? ` (floor: one run per declared CRITICAL_CRONS band, ${r.basis})` : ''}. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.`,
         hint: `Dropped schedules are a GitHub platform behavior (memory feedback_github_cron_delays.md). Fix: opt the workflow into scripts/cron-redispatch.js (a \`redispatched\` workflow_dispatch input plus a check-cron-health.yml CRITICAL_CRONS entry) or add a launchd backup trigger. Re-measure: node scripts/check-cron-fire-rate.js --workflows=${r.workflow} --dry-run`,
         fields: [{ name: 'Fired / expected', value: `${r.actual} / ${r.expected} (${pct}%)` }],
       });
@@ -150,4 +175,4 @@ async function main() {
 }
 
 if (require.main === module) main().then((c) => exitFlushed(c), (e) => { console.error(e); exitFlushed(2); });
-module.exports = { parseArgs, scopeWorkflows };
+module.exports = { parseArgs, scopeWorkflows, judgeBasis, criticalEntries };
