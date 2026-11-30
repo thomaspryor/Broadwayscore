@@ -229,15 +229,16 @@ jobs:
             rebuild-fp-memo-v1-${{ hashFiles('scripts/lib/text-cleaning.js', 'scripts/lib/trailer-signatures.js', 'scripts/lib/page-furniture.js', 'scripts/lib/fingerprint-memo.js') }}-
 
       # BRO-8503: dispatches restore the newest row cache a cron run saved.
-      # restore-keys picks the newest entry on this ref; the file itself
-      # decides whether it is still valid.
+      # The key is never saved, so restore-keys picks the newest entry on this
+      # ref (a sha-prefixed key would prefer an older, expired entry for a sha
+      # seen before). The file itself decides whether it is still valid.
       - name: Restore row cache
         id: row_cache_restore
         if: github.event_name == 'workflow_dispatch'
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: .cache/rebuild-row-cache.json
-          key: rebuild-row-cache-v1-${{ steps.review_texts_checkout.outputs.sha }}
+          key: rebuild-row-cache-v1-newest
           restore-keys: |
             rebuild-row-cache-v1-
 
