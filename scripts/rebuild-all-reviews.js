@@ -6295,6 +6295,10 @@ if (rowCache.enabled) {
   for (const id of rowCacheTracker.writtenShows) { unsafe.add(id); for (const l of rowCacheLinks.get(id) || []) unsafe.add(l); }
   const dropped = rowCache.drop(unsafe);
   if (rowCache.save(rowCacheGlobalKey)) console.log(`  [row-cache] ${rowCache.summary()}${dropped ? `; ${dropped} show(s) not saved (files rewritten this run)` : ''}`);
+  // rebuild-fast.yml: show the hit/miss (and why) on the run page, not only in the log.
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `Row cache: ${rowCache.summary()}\n\n`); } catch { /* summary is optional */ }
+  }
 }
 console.log(`[timing] pre-passes ${((loopStartedAt - rebuildStartedAt) / 1000).toFixed(1)}s, show loop ${((Date.now() - loopStartedAt) / 1000).toFixed(1)}s (replayed ${rowCache.counts.replayed}, rebuilt ${rowCache.counts.rebuilt})`);
 // A --show= run sees one show's reviews; saving would prune the memo to that subset. So would a run that replayed

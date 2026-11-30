@@ -416,3 +416,31 @@ test('a new review in one show folder, or an appended stage log, keeps the cache
     fs.rmSync(dir, RM); fs.rmSync(repoTmp, RM);
   }
 });
+
+test('env values read by tracked files are stored hashed, never in plain text, and still invalidate', () => {
+  const dir = tmp();
+  const repoTmp = fs.mkdtempSync(path.join(path.resolve(import.meta.dirname, '..', '..'), 'tmp-row-cache-'));
+  const prev = process.env.ROW_CACHE_TEST_SECRET;
+  try {
+    const cachePath = path.join(dir, 'c.json');
+    const src = path.join(repoTmp, 'reader.js');
+    fs.writeFileSync(src, 'module.exports = () => process.env.ROW_CACHE_TEST_SECRET;\n');
+    process.env.ROW_CACHE_TEST_SECRET = 'sk-test-do-not-store-4f9a';
+    const tracker = lib.startReadTracking({ env: { REBUILD_ROW_CACHE: 'write' } });
+    try { fs.readFileSync(src); } finally { tracker.stop(); }
+    lib.createRowCache({ mode: 'write', cachePath, tracker, log: () => {} }).save('g');
+    const text = fs.readFileSync(cachePath, 'utf8');
+    assert.ok(text.includes('ROW_CACHE_TEST_SECRET'), 'the name is recorded');
+    assert.ok(!text.includes('sk-test-do-not-store-4f9a'), 'the value is not');
+    const same = lib.createRowCache({ mode: 'on', cachePath, log: () => {} });
+    same.load('g');
+    assert.match(same.summary(), /loaded 0 show/);
+    process.env.ROW_CACHE_TEST_SECRET = 'rotated';
+    const changed = lib.createRowCache({ mode: 'on', cachePath, log: () => {} });
+    changed.load('g');
+    assert.match(changed.summary(), /env changed: ROW_CACHE_TEST_SECRET/);
+  } finally {
+    if (prev === undefined) delete process.env.ROW_CACHE_TEST_SECRET; else process.env.ROW_CACHE_TEST_SECRET = prev;
+    fs.rmSync(dir, RM); fs.rmSync(repoTmp, RM);
+  }
+});
