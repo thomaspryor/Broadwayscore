@@ -49,6 +49,7 @@ const { makeFreshCheckout: freshCheckout, removeCheckout, runVerify, CHECK_TIMEO
 const { selectOpenBacklogSweepCandidates } = require('./lib/autonomous-recheck-core.js');
 const { fetchOpenBacklogSweepCandidates } = require('./lib/linear-open-backlog-source.js');
 const { parseLandingRows, findCardLanding } = require('./lib/stuck-card-closer.js');
+const prepass = require('./lib/verify-prepass-guard.js');
 
 const REPO = path.join(__dirname, '..');
 const REPORT_PATH = path.join(REPO, 'data', 'audit', 'open-backlog-acceptance-sweep.json');
@@ -63,9 +64,12 @@ Linear issues already pass their OWN acceptance command on main (BRO-3551).
 Usage:
   node scripts/sweep-open-backlog-acceptance.js [--limit 30] [--time-budget-min 20]
   node scripts/sweep-open-backlog-acceptance.js --dry-run   plan only — no checks run, no report write
+  node scripts/sweep-open-backlog-acceptance.js --mark-prepassed
+                            (BRO-8525) after the sweep, comment a VERIFY-PREPASSED marker on each open card whose
+                            own check already passes on main with no landing naming it (the only Linear write here)
   node scripts/sweep-open-backlog-acceptance.js --help
 
-SHADOW: never closes, comments on, or otherwise mutates a Linear issue. Writes
+SHADOW: never closes or otherwise mutates a Linear issue; only --mark-prepassed (opt-in) comments. Writes
 ${path.relative(REPO, REPORT_PATH)} — a candidate list for a human (or the morning
 digest) to act on, never a state mutation on its own.`;
 
@@ -130,6 +134,12 @@ function buildReport({ generatedAt, totalCandidates, eligibleCandidates, results
   const passed = results.filter(r => r.status === 'pass');
   const failed = results.filter(r => r.status === 'fail');
   const unverifiable = results.filter(r => r.status === 'unverifiable');
+  // BRO-8525: a card whose VERIFY cannot tell its problem from any other (project-wide check), and a card
+  // whose own check already passes on main with no landing naming it (it passed before the work, or the
+  // work shipped unnamed). Both are VERIFYs that cannot prove the card's problem is fixed.
+  const genericRows = results.filter(r => prepass.isGenericVerify(r.verifyCmd));
+  // Unreadable ledger (landings === null): "no landing" is unknown, so nothing is classified as pre-passing.
+  const prepassedRows = Array.isArray(landings) ? passed.filter(r => !findCardLanding(r.cardId, landings)) : [];
   const selectionTruncated = Number.isFinite(eligibleCandidates) && eligibleCandidates > results.length;
   return {
     generatedAt,
@@ -140,11 +150,13 @@ function buildReport({ generatedAt, totalCandidates, eligibleCandidates, results
     checked: results.length,
     truncated: !!fetchTruncated || selectionTruncated,
     fetchError: fetchError || null,
-    counts: { pass: passed.length, fail: failed.length, unverifiable: unverifiable.length },
+    counts: { pass: passed.length, fail: failed.length, unverifiable: unverifiable.length, generic: genericRows.length, prepassed: prepassedRows.length },
     // The whole point: cards a human can close today because their own bar
     // is already cleared on main. Never auto-closed — see file header. Detail
     // ("passed on retry (first run flaked)") is kept, not just on failures —
     // a card that only passed after a retry is worth a human's extra glance.
+    genericVerify: genericRows.map(r => ({ id: r.cardId, name: r.name, verifyCmd: r.verifyCmd, status: r.status })),
+    prepassed: prepassedRows.map(r => ({ id: r.cardId, name: r.name, verifyCmd: r.verifyCmd })),
     alreadyDone: passed.map(r => ({ id: r.cardId, name: r.name, verifyCmd: r.verifyCmd, detail: r.detail || null })),
     failing: failed.map(r => ({ id: r.cardId, name: r.name, verifyCmd: r.verifyCmd, detail: r.detail })),
     // Per-card detail (ship-check finding) — previously only pass/fail cards
@@ -158,10 +170,31 @@ function buildReport({ generatedAt, totalCandidates, eligibleCandidates, results
     // like everything here; the landing ledger is used instead of git history
     // because this runs on a depth-1 checkout.
     landedButOpen: passed
-      .map(r => ({ r, landing: findCardLanding(r.cardId, landings) }))
+      .map(r => ({ r, landing: findCardLanding(r.cardId, landings || []) }))
       .filter(x => x.landing)
       .map(({ r, landing }) => ({ id: r.cardId, name: r.name, branch: landing.branch, sha: landing.sha, landedAt: landing.ts })),
   };
+}
+
+// BRO-8525: record the marker the Done gate and nightly recheck read (idempotent per card + command).
+async function markPrepassed(report, deps = {}) {
+  const client = deps.client || require('./lib/linear-client.js');
+  const marked = [];
+  for (const c of report.prepassed) {
+    try {
+      const issue = await client.getIssue(c.id);
+      if (!issue) continue;
+      const texts = [issue.description, ...((issue.comments && issue.comments.nodes) || []).map(n => n.body)];
+      if (prepass.isPrepassed(c.verifyCmd, texts)) continue;
+      const marker = prepass.buildPrepassMarker({ sha: report.checkoutSha, cmd: c.verifyCmd, reason: 'open-backlog sweep: passes on origin/main with no landing naming this card' });
+      await client.createComment(issue.id, `${marker}\n\nThis card's VERIFY already passes on main, so it cannot prove the work is done (BRO-8525). Closing on it is refused; add a check that fails before the work, or cite PR-EVIDENCE for the landed fix.`);
+      marked.push(c.id);
+    } catch (err) {
+      console.error(`[open-backlog-sweep] could not mark ${c.id}: ${String(err.message).slice(0, 160)}`);
+    }
+  }
+  console.error(`[open-backlog-sweep] VERIFY-PREPASSED marker written on ${marked.length} card(s): ${marked.join(', ') || 'none'}`);
+  return marked;
 }
 
 async function main(argv = process.argv.slice(2)) {
@@ -248,9 +281,9 @@ async function main(argv = process.argv.slice(2)) {
     removeCheckout(checkout);
   }
 
-  let landings = [];
+  let landings = null;
   try { landings = parseLandingRows(fs.readFileSync(LANDINGS_PATH, 'utf8')); }
-  catch (err) { console.error(`[open-backlog-sweep] landings.jsonl unreadable (${err.code || err.message}); landedButOpen will be empty this run`); }
+  catch (err) { console.error(`[open-backlog-sweep] landings.jsonl unreadable (${err.code || err.message}); landedButOpen is empty and no card is marked pre-passing this run`); }
   const report = buildReport({
     generatedAt: new Date().toISOString(),
     totalCandidates: fetchResult.candidates.length,
@@ -261,6 +294,8 @@ async function main(argv = process.argv.slice(2)) {
     landings,
   });
   writeReport(report);
+  if (args['mark-prepassed']) await markPrepassed(report);
+  console.log(`[open-backlog-sweep] ${report.counts.generic} generic VERIFY, ${report.counts.prepassed} pre-passing with no landing`);
   console.log(`[open-backlog-sweep] ${report.counts.pass} already done (${report.landedButOpen.length} with a landing naming the card), ${report.counts.fail} still fail, ${report.counts.unverifiable} unverifiable (of ${report.checked} checked, ${report.totalCandidates} candidates fetched)`);
   console.log(`Report written: ${path.relative(REPO, REPORT_PATH)}`);
 
@@ -293,4 +328,4 @@ async function main(argv = process.argv.slice(2)) {
 
 if (require.main === module) main().catch(err => { console.error(`[open-backlog-sweep] fatal: ${err.message}`); process.exit(1); });
 
-module.exports = { parseArgs, buildReport, writeReport, REPORT_PATH, DEFAULT_LIMIT, USAGE };
+module.exports = { parseArgs, buildReport, markPrepassed, writeReport, REPORT_PATH, DEFAULT_LIMIT, USAGE };

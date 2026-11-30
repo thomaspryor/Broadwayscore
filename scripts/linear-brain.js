@@ -52,7 +52,7 @@ Usage:
   node scripts/linear-brain.js create "Issue title" --notes "description" \\
     [--dispatch | --self | --child "<what>" | --park "<reason>"] [--priority 0-4] [--project-id <id>] \\
     [--model opus|sonnet] [--source <filer>] [--new-anyway "<reason>"] [--dedupe-opt-out <name>]
-    [--not-before <ISO time>] [--no-verify "<reason>"] [--mac-only "<what needs the Mac and why>"] [--covers-row "<digest row title>"]
+    [--not-before <ISO time>] [--no-verify "<reason>"] [--verify-already-passes "<why>"] [--mac-only "<what needs the Mac and why>"] [--covers-row "<digest row title>"]
   node scripts/linear-brain.js find "search term"
   node scripts/linear-brain.js get <BRO-N>
   node scripts/linear-brain.js update <BRO-N> [--state "<name>"] [--comment "<text>"] \\
@@ -156,7 +156,7 @@ const LINEAR_BRAIN_FLAGS = {
   find: ['exact-title', 'ignore-numbers'],
   update: ['state', 'comment', 'priority', 'force', 'cancel-reason', 'duplicate-of'],
   create: ['dispatch', 'self', 'child', 'park', 'priority', 'project-id', 'model', 'source', 'notes',
-    'new-anyway', 'no-verify', 'dedupe-opt-out', 'mac-only', 'not-before', 'covers-row'],
+    'new-anyway', 'no-verify', 'verify-already-passes', 'dedupe-opt-out', 'mac-only', 'not-before', 'covers-row'],
 };
 
 function parseArgs(argv) {
@@ -539,7 +539,9 @@ async function main(argv = process.argv.slice(2), deps = {}) {
           // newest-first precedence (BRO-3155) needs these oldest-first by
           // createdAt, and Linear's comments connection is not
           // createdAt-ascending by default (see that helper's own header).
-          const existingComments = sortedCommentBodies(issue);
+          // BRO-8525: a VERIFY-PREPASSED marker older than the newest 20 comments must still count.
+          const existingComments = await require('./lib/verify-prepass-guard.js').gateCommentBodies(
+            issue, async (id) => (await linearClient.listIssueComments([id])).get(id));
           // Real verifier by default (git ancestry / gh merge commit); tests
           // inject a stub through deps so no unit test ever shells out.
           const verifyEvidence = deps.verifyEvidence
@@ -847,6 +849,13 @@ async function main(argv = process.argv.slice(2), deps = {}) {
     console.error('--no-verify needs a reason of at least 10 characters (why this card has no safe VERIFY command).');
     process.exit(1);
   }
+  // BRO-8525: --verify-already-passes "<why>" files a card whose VERIFY already passes on origin/main;
+  // the card then carries a VERIFY-PREPASSED marker, so the Done gate and nightly recheck refuse that command as proof.
+  const verifyAlreadyPasses = args['verify-already-passes'];
+  if (verifyAlreadyPasses === true || (typeof verifyAlreadyPasses === 'string' && verifyAlreadyPasses.trim().length < 10)) {
+    console.error('--verify-already-passes needs a reason of at least 10 characters (why a check that passes before the work is still the right VERIFY).');
+    process.exit(1);
+  }
   {
     const placeholder = require('./lib/linear-cmd-execution').findPlaceholderVerify(args.notes);
     if (placeholder) {
@@ -941,6 +950,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
         : (process.env.GITHUB_WORKFLOW ? `workflow:${process.env.GITHUB_WORKFLOW}` : 'session'),
       newAnyway: newAnyway || undefined,
       noVerify: noVerify || undefined,
+      verifyAlreadyPasses: verifyAlreadyPasses || undefined,
       macOnly: macOnly === undefined ? undefined : String(macOnly),
       notBefore: notBeforeArg,
       coversRow: typeof args['covers-row'] === 'string' ? args['covers-row'] : undefined,
