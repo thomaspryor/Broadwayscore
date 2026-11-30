@@ -46,6 +46,7 @@
 const fs = require('fs');
 const path = require('path');
 const lib = require('./lib/press-night-record');
+const { fetchOverlayReviews, mergeReviews } = require('./lib/press-night-overlay-sample');
 const { hasHelpFlag } = require('./lib/cli-help');
 
 const ROOT = path.join(__dirname, '..');
@@ -318,7 +319,12 @@ async function main() {
     const samplesBefore = rec.probe.samples;
     await lib.runProbe({
       rec,
-      fetchReviews: async () => decodeSlimShow(await fetchProdJson(showId, base)).reviews,
+      // BRO-8474: static JSON (a throw = failed sample, as before) plus what the live-score overlay serves.
+      fetchReviews: async () => {
+        const staticReviews = decodeSlimShow(await fetchProdJson(showId, base)).reviews;
+        const extra = await fetchOverlayReviews(showId, process.env.LIVE_SCORES_BASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL);
+        return mergeReviews(staticReviews, extra);
+      },
       sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
       untilMs,
       intervalMs,
