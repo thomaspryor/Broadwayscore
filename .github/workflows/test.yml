@@ -5230,20 +5230,18 @@ jobs:
           bash scripts/lib/summarize-failing-tests.sh "copy voice" /tmp/copy-voice.log "$rc" warning
           exit "$rc"
 
-      - name: Show image width caps (BRO-5990, advisory)
+      - name: Show image caps and list variants (BRO-5990, BRO-6277, advisory)
         # Posters wider than 480px, thumbnails wider than 540px or heroes wider
-        # than 1920px in public/images/shows. Caps live in
-        # scripts/lib/show-image-caps.js; fix with `node scripts/resize-show-images.js`.
-        # Advisory first (CLAUDE.md section 19).
+        # than 1920px in public/images/shows (caps: scripts/lib/show-image-caps.js;
+        # fix with `node scripts/resize-show-images.js`), and every poster/thumbnail
+        # original wider than its variant width needing public/images/shows/<id>/sm/<file>.webp
+        # (fix with `--variants`). Both run even if the first fails. Advisory first (section 19).
         continue-on-error: true
-        run: node scripts/resize-show-images.js --check
-
-      - name: Show image list variants (BRO-6277, advisory)
-        # Every poster/thumbnail original wider than its variant width needs
-        # public/images/shows/<id>/sm/<file>.webp (list/card srcset). Fix with
-        # `node scripts/resize-show-images.js --variants`. Advisory first (section 19).
-        continue-on-error: true
-        run: node scripts/resize-show-images.js --check-variants
+        run: |
+          rc=0
+          node scripts/resize-show-images.js --check || { echo "::warning::resize-show-images --check failed"; rc=1; }
+          node scripts/resize-show-images.js --check-variants || { echo "::warning::resize-show-images --check-variants failed"; rc=1; }
+          exit "$rc"
 
       - name: Cross-show URL guard corpus regression (BRO-6910, advisory)
         # strict-alert-exempt: PR check, the red check on the PR is the signal; a card per PR run would duplicate
