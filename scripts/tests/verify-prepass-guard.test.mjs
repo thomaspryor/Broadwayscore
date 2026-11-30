@@ -13,7 +13,7 @@ const require = createRequire(import.meta.url);
   const fs = require('node:fs'); const os = require('node:os'); const path = require('node:path');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'intake-ledger-'));
   process.env.INTAKE_LEDGER_PATH = path.join(dir, 'intake-ledger.jsonl');
-  test.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  test.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 }));
 }
 const guard = require('../lib/verify-prepass-guard.js');
 const { createLinearIssue } = require('../lib/linear-issue-create.js');
