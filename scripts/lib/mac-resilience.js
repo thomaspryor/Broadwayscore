@@ -135,12 +135,12 @@ function planRepackKills(procs, opts = {}) {
 
 /**
  * Was the Mac really down (crashed/rebooted) since the last tick? Needs BOTH a
- * >=3h gap in the guard's own stamp AND a boot after that stamp. Plain sleep is
+ * >=10 min gap in the guard's own stamp AND a boot after that stamp. Plain sleep is
  * excluded on purpose: launchd already runs a missed calendar job on wake, so
  * catching up after sleep would double-run it (review finding, BRO-8530).
  * A missing stamp (first run after install) is never a gap.
  */
-function detectDowntime({ prevAliveMs, nowMs, bootMs, thresholdMs = 3 * HOUR }) {
+function detectDowntime({ prevAliveMs, nowMs, bootMs, thresholdMs = 10 * 60 * 1000 }) {
   if (!Number.isFinite(prevAliveMs) || prevAliveMs <= 0) return { down: false, gapMs: 0, reason: 'no stamp' };
   const gapMs = nowMs - prevAliveMs;
   if (gapMs < thresholdMs) return { down: false, gapMs, reason: 'short gap' };

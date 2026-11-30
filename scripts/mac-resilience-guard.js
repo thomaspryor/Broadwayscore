@@ -7,7 +7,7 @@
  * Each tick:
  *   1. Re-asserts gc.auto=0 / maintenance.auto=false on the Mac's big repos.
  *   2. Kills git repack storms (auto gc trees always; >1 concurrent repack tree).
- *   3. If the Mac was down >=3h since the last tick, kickstarts the daily
+ *   3. If the Mac rebooted since the last tick, kickstarts the daily
  *      launchd jobs that missed their slot (catch-up).
  *   4. 03:00-05:59: one detached, niced, memory-capped `git gc` pass over the
  *      repos, and removes tmp_* pack garbage left by interrupted repacks.
@@ -31,7 +31,8 @@ const STATE_DIR = path.join(HOME, 'Library', 'Application Support', 'broadwaysco
 const STATE_FILE = path.join(STATE_DIR, 'mac-resilience-state.json');
 const GC_LOCK = path.join(STATE_DIR, 'mac-resilience-gc.pid');
 const OFF_SWITCH = path.join(HOME, '.claude', 'state', 'mac-resilience-off');
-const REPOS = [
+// MAC_RESILIENCE_REPOS (colon-separated) overrides the list, for testing on a small repo.
+const REPOS = process.env.MAC_RESILIENCE_REPOS ? process.env.MAC_RESILIENCE_REPOS.split(':') : [
   path.join(HOME, 'Broadwayscore'),
   path.join(HOME, 'Broadwayscore', 'data', 'review-texts'),
   path.join(HOME, 'broadway-scorecard-data'),
@@ -119,7 +120,7 @@ const CATCH_UP_COOLDOWN_MS = 6 * 3600 * 1000;
 function catchUp(state, nowMs) {
   const det = lib.detectDowntime({ prevAliveMs: state.lastAliveMs, nowMs, bootMs: bootTimeMs() });
   if (!det.down) {
-    if (det.gapMs >= 3 * 3600 * 1000) log(`gap ${(det.gapMs / 3600000).toFixed(1)}h but ${det.reason}; no catch-up (launchd re-runs missed jobs after sleep)`);
+    if (det.gapMs >= 10 * 60 * 1000) log(`gap ${(det.gapMs / 3600000).toFixed(1)}h but ${det.reason}; no catch-up (launchd re-runs missed jobs after sleep)`);
     return null;
   }
   if (state.lastCatchUpMs && nowMs - state.lastCatchUpMs < CATCH_UP_COOLDOWN_MS) {
@@ -139,9 +140,12 @@ function catchUp(state, nowMs) {
     // Staggered 90s apart in a detached session (setsid via detached:true, so
     // launchd's process-group cleanup at guard exit does not reach it) so the
     // jobs never start together: a load spike is what froze the Mac.
+    // Each kickstart's result is logged; the off switch stops the queue.
     const uid = String(process.getuid());
-    const script = 'for l in "$@"; do /bin/launchctl kickstart "gui/$UID_/$l"; sleep 90; done';
-    spawn('/bin/bash', ['-c', script, 'catchup', ...labels], { detached: true, stdio: 'ignore', env: { ...process.env, UID_: uid } }).unref();
+    const script = 'for l in "$@"; do [ -e "$OFF_" ] && { echo "catch-up: off switch, stopping"; exit 0; }; '
+      + 'if /bin/launchctl kickstart "gui/$UID_/$l"; then echo "catch-up: kicked $l"; else echo "catch-up: FAILED to kick $l (exit $?)"; fi; sleep 90; done';
+    const out = fs.openSync(path.join(HOME, 'Library', 'Logs', 'mac-resilience-guard.log'), 'a');
+    spawn('/bin/bash', ['-c', script, 'catchup', ...labels], { detached: true, stdio: ['ignore', out, out], env: { ...process.env, UID_: uid, OFF_: OFF_SWITCH } }).unref();
   }
   return { gapMs: det.gapMs, labels, at: new Date(nowMs).toISOString() };
 }
@@ -160,6 +164,9 @@ function removeTmpGarbage(repo, nowMs) {
       if (!e.isFile() || !/^(tmp_|\.tmp-)/.test(e.name)) continue;
       try {
         if (nowMs - fs.statSync(p).mtimeMs < TMP_GARBAGE_MIN_AGE_MS) continue;
+        // A stalled fetch/index-pack may still own it: skip anything held open.
+        // lsof exits 0 when some process has the file open.
+        if (spawnSync('/usr/sbin/lsof', ['-t', '--', p], { encoding: 'utf8', timeout: 10000 }).status === 0) continue;
         if (!DRY) fs.unlinkSync(p);
         removed++;
       } catch { /* raced */ }
@@ -169,26 +176,86 @@ function removeTmpGarbage(repo, nowMs) {
   return removed;
 }
 
-function gcWorker() {
+/** Atomic machine-wide gc lock (O_EXCL). Breaks only a dead or non-worker holder. */
+function acquireGcLock() {
   fs.mkdirSync(STATE_DIR, { recursive: true });
-  fs.writeFileSync(GC_LOCK, String(process.pid));
+  for (let i = 0; i < 2; i++) {
+    try {
+      const fd = fs.openSync(GC_LOCK, 'wx');
+      fs.writeSync(fd, String(process.pid));
+      fs.closeSync(fd);
+      return true;
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      if (ourGcPid()) return false; // a live worker holds it
+      try { fs.unlinkSync(GC_LOCK); } catch { /* raced */ }
+    }
+  }
+  return false;
+}
+
+const GC_MEM_CAP_BYTES = (+process.env.MAC_RESILIENCE_GC_CAP_MB || 6144) * 1024 ** 2; // env override for testing
+const GC_TIMEOUT_MS = 2 * 3600 * 1000;
+
+/** Run one niced gc; SIGTERM its whole tree on 2 consecutive samples over the memory cap, the timeout, or the off switch. */
+function runCappedGc(repo) {
+  const { sampleProcessTable, treeRssBytes, treeOf, killTree } = require('./lib/job-memory-cap.js');
+  return new Promise((resolve) => {
+    const t0 = Date.now();
+    const child = spawn('/usr/bin/nice', ['-n', '15', GIT, '-C', repo,
+      '-c', 'gc.auto=0', '-c', 'pack.threads=2', '-c', 'pack.windowMemory=512m',
+      '-c', 'pack.deltaCacheSize=128m', 'gc', '--quiet'], { stdio: ['ignore', 'ignore', 'pipe'] });
+    let stderr = '';
+    let strikes = 0;
+    let why = '';
+    child.stderr.on('data', (d) => { stderr += d; });
+    const stop = (reason) => {
+      if (why) return;
+      why = reason;
+      log(`gc ${repo}: stopping (${reason})`);
+      const rows = sampleProcessTable();
+      const pids = rows ? treeOf(child.pid, rows).map((r) => r.pid) : [];
+      // SIGTERM the tree, SIGKILL survivors after the grace period.
+      killTree(pids.length ? pids : [child.pid]).catch(() => {});
+    };
+    const timer = setInterval(() => {
+      if (fs.existsSync(OFF_SWITCH)) return stop('off switch');
+      if (Date.now() - t0 > GC_TIMEOUT_MS) return stop('timeout');
+      const rows = sampleProcessTable();
+      if (!rows) return; // fail open: never kill on no data
+      const bytes = treeRssBytes(child.pid, rows);
+      strikes = bytes > GC_MEM_CAP_BYTES ? strikes + 1 : 0;
+      if (strikes >= 2) stop(`memory ${(bytes / 1024 ** 3).toFixed(2)} GB > ${(GC_MEM_CAP_BYTES / 1024 ** 3).toFixed(2)} GB cap`);
+    }, 30000);
+    child.on('exit', (code, signal) => {
+      clearInterval(timer);
+      log(`gc ${repo}: exit=${code} signal=${signal || ''} ${((Date.now() - t0) / 1000).toFixed(0)}s${why ? ` stopped: ${why}` : ''} ${stderr.trim().slice(0, 300)}`);
+      resolve();
+    });
+  });
+}
+
+async function gcWorker() {
+  if (!acquireGcLock()) { log('gc worker: another worker holds the lock; exiting'); return; }
   try {
     for (const repo of REPOS) {
+      if (fs.existsSync(OFF_SWITCH)) { log('gc worker: off switch; stopping'); break; }
       if (!fs.existsSync(repo)) continue;
-      const t0 = Date.now();
       const removed = removeTmpGarbage(repo, Date.now());
-      const r = spawnSync('/usr/bin/nice', ['-n', '15', GIT, '-C', repo,
-        '-c', 'gc.auto=0', '-c', 'pack.threads=2', '-c', 'pack.windowMemory=512m',
-        '-c', 'pack.deltaCacheSize=128m', 'gc', '--quiet'], { encoding: 'utf8', timeout: 2 * 3600 * 1000 });
-      log(`gc ${repo}: exit=${r.status} signal=${r.signal || ''} ${((Date.now() - t0) / 1000).toFixed(0)}s, removed ${removed} tmp file(s) ${(r.stderr || '').trim().slice(0, 300)}`);
+      if (removed) log(`gc ${repo}: removed ${removed} stale tmp file(s)`);
+      await runCappedGc(repo);
     }
   } finally {
-    try { fs.unlinkSync(GC_LOCK); } catch { /* ok */ }
+    // Only release a lock we still own.
+    try { if (parseInt(fs.readFileSync(GC_LOCK, 'utf8'), 10) === process.pid) fs.unlinkSync(GC_LOCK); } catch { /* ok */ }
   }
 }
 
 function main() {
-  if (argv.includes('--gc-worker')) return gcWorker();
+  if (argv.includes('--gc-worker')) {
+    if (fs.existsSync(OFF_SWITCH)) { log('gc worker: off switch present; exiting'); return; }
+    return gcWorker();
+  }
   if (fs.existsSync(OFF_SWITCH)) {
     // Keep the alive stamp fresh so removing the switch later is not read as downtime.
     const s = readState();
