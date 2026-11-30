@@ -156,3 +156,8 @@ test('BRO-7167: named-show --check-gaps arms; selector words, extra flags and ch
   assert.equal(isSafeCheckCommand('node scripts/lib/verify-data-backfill.js --show=a-b,c-d --images'), true);
   assert.equal(isSafeCheckCommand('node scripts/lib/verify-data-backfill.js --show=a-b,every'), false);
 });
+
+test('BRO-8240: the safe-form guidance steers single-show cards to slow-market-grade --show, not the date window', () => {
+  const { SAFE_CHECK_DESCRIPTION } = require('./check-paths.js');
+  assert.match(SAFE_CHECK_DESCRIPTION, /--opened-from=YYYY-MM-DD[^`]*`[^`]*NEVER for a card about one show[^`]*use --show=ID/);
+});
