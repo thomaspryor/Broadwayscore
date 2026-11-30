@@ -6332,6 +6332,10 @@ if (rowCache.enabled) {
   const unsafe = new Set();
   for (const id of rowCacheTracker.writtenShows) { unsafe.add(id); for (const l of rowCacheLinks.get(id) || []) unsafe.add(l); }
   const dropped = rowCache.drop(unsafe);
+  // BRO-8543 (P2): this writes the cache file before the regression guards below. That is safe: entries are
+  // input-signed, so a run a guard later fails leaves a cache that is still correct for its inputs, and
+  // rebuild-fast.yml only uploads it ('Save row cache' needs steps.rebuild.outcome == 'success', pinned by
+  // tests/unit/rebuild-fast-row-cache-wiring.test.mjs).
   if (rowCache.save(rowCacheGlobalKey)) console.log(`  [row-cache] ${rowCache.summary()}${dropped ? `; ${dropped} show(s) not saved (files rewritten this run)` : ''}`);
   // rebuild-fast.yml: show the hit/miss (and why) on the run page, not only in the log.
   if (process.env.GITHUB_STEP_SUMMARY) {
