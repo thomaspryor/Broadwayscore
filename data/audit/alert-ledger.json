@@ -41531,20 +41531,19 @@
     },
     "test-yml:data-validation-red:run-autoclear-vs-ensemble-corpus-test-needs-review-texts": {
       "status": "open",
-      "disposition": "digest",
+      "disposition": "auto",
       "title": "Data audit failing: Run autoclear-vs-ensemble corpus test (needs review-texts)",
       "firstSeen": "2026-11-10T15:36:09.264Z",
       "incidentOpenedAt": "2026-11-29T17:09:24.891Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T16:27:56.710Z",
-      "lastNotifiedAt": "2026-11-29T17:09:24.891Z",
-      "lastSurfacedAt": "2026-11-29T17:09:24.891Z",
-      "notifyCount": 7,
+      "lastSeen": "2026-11-30T18:46:28.419Z",
+      "lastNotifiedAt": "2026-11-30T18:46:28.419Z",
+      "lastSurfacedAt": "2026-11-30T18:46:28.419Z",
+      "notifyCount": 8,
       "cardId": null,
-      "linearIdentifier": null,
+      "linearIdentifier": "BRO-8565",
       "notifyCountAtRelease": 6,
-      "sweptTracker": "BRO-8062",
-      "silentRefires": 54
+      "sweptTracker": "BRO-8062"
     },
     "test-yml:data-validation-red:run-aggregator-domain-tld-parity-corpus-scan-needs-review-texts": {
       "status": "resolved",
@@ -41678,7 +41677,7 @@
       "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:audit-outlet-registry-gaps": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Data audit failing: Audit outlet-registry gaps",
       "firstSeen": "2026-11-10T15:36:09.494Z",
@@ -41689,7 +41688,9 @@
       "lastSurfacedAt": "2026-11-30T16:27:56.750Z",
       "notifyCount": 16,
       "cardId": null,
-      "linearIdentifier": "BRO-8142"
+      "linearIdentifier": "BRO-8142",
+      "resolvedAt": "2026-11-30T18:46:28.380Z",
+      "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:audit-stale-duplicateof-flags": {
       "status": "resolved",
