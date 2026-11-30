@@ -377,3 +377,13 @@ test('save writes through a per-process temp file and leaves none behind', () =>
     assert.doesNotMatch(fs.readFileSync(path.resolve(import.meta.dirname, '../../scripts/lib/rebuild-row-cache.js'), 'utf8'), /cachePath \+ '\.tmp'/);
   } finally { fs.rmSync(dir, RM); }
 });
+
+test('every rowCacheEffect name the rebuild uses has a handler passed to createRowCache', () => {
+  const src = fs.readFileSync(path.resolve(import.meta.dirname, '../../scripts/rebuild-all-reviews.js'), 'utf8');
+  const used = [...src.matchAll(/rowCacheEffect\(\s*'([A-Za-z0-9_]+)'/g)].map(m => m[1]);
+  assert.ok(used.length >= 1, 'rebuild routes at least the exclusion side effects through the cache');
+  const m = src.match(/createRowCache\(\{[\s\S]*?effects:\s*\{([^}]*)\}/);
+  assert.ok(m, 'createRowCache is given an effects map');
+  const handlers = [...m[1].matchAll(/([A-Za-z0-9_]+)\s*:/g)].map(x => x[1]);
+  for (const name of used) assert.ok(handlers.includes(name), `no handler for rowCacheEffect('${name}')`);
+});
