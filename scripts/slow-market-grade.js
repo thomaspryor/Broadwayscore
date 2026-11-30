@@ -39,6 +39,7 @@
  *   node scripts/slow-market-grade.js --last-year --max-overdue-pct=5
  *       # BRO-6751: exit 1 when OVERDUE rows are >= 5% of rows with a known overdue
  *       # status (the throughput acceptance; STALE >24h is expected for slow tiers)
+ *   node scripts/slow-market-grade.js --last-year --check-fails       # BRO-8524: exit 1 only on a FAIL row
  *   node scripts/slow-market-grade.js --opened-from=2025-10-31 --opened-to=2026-10-31 --check-gaps
  *       # BRO-6716: a fixed opening-date window (inclusive), so an acceptance check does
  *       # not drift as shows open; --check-gaps exits 1 on FAIL, BLIND or NO-AUDIT only (a STALE
@@ -213,6 +214,11 @@ function hasGap(out) {
   return out.some((s) => s.grade === 'FAIL' || s.grade === 'NO-AUDIT' || s.grade === 'BLIND');
 }
 
+/** Pure (BRO-8524): --check-fails verdict. Only a FAIL row (a cited review missing from the show) fails; BLIND and NO-AUDIT are coverage, not defects. */
+function hasFail(out) {
+  return out.some((s) => s.grade === 'FAIL');
+}
+
 const DATE_ARG_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
@@ -365,8 +371,9 @@ function main(argv = process.argv.slice(2)) {
   }
   if (pctBreach) return 1;
   if (argv.includes('--check-gaps') && hasGap(out)) return 1;
+  if (argv.includes('--check-fails') && hasFail(out)) return 1;
   return argv.includes('--check') && out.some((s) => s.grade !== 'PASS') ? 1 : 0;
 }
 
 if (require.main === module) process.exitCode = main();
-module.exports = { gradeShow, main, unknownShowIds, lastYearIds, openedBetweenIds, hasGap, staleBreach, overdueBreach, displayGrade, isOverdue, OVERDUE_GRACE_HOURS, GRIND_WINDOW_DAYS, frequentOutletsFor, frequentMissing, FREQUENT_OUTLET_RATE, DEFAULT_MAX_AGE_HOURS };
+module.exports = { gradeShow, main, unknownShowIds, lastYearIds, openedBetweenIds, hasGap, hasFail, staleBreach, overdueBreach, displayGrade, isOverdue, OVERDUE_GRACE_HOURS, GRIND_WINDOW_DAYS, frequentOutletsFor, frequentMissing, FREQUENT_OUTLET_RATE, DEFAULT_MAX_AGE_HOURS };
