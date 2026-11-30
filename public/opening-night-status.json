@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T13:21:14.929Z",
+  "generatedAt": "2026-11-30T13:50:37.035Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -46,10 +46,6 @@
         "detail": "Not yet broadcast-ready"
       },
       "missingT1": [
-        {
-          "name": "The Guardian",
-          "isDualMarket": true
-        },
         {
           "name": "Observer",
           "isDualMarket": true
@@ -917,26 +913,25 @@
       "status": "open",
       "slug": "adriana-mater-english-national-opera-west-end",
       "thumbnail": "/images/shows/adriana-mater-english-national-opera-west-end-2026/thumbnail.webp",
-      "siteScore": 64.83,
-      "liveScore": 64,
-      "scoreDrift": -0.8299999999999983,
+      "siteScore": 66.29,
+      "liveScore": 66,
+      "scoreDrift": -0.29000000000000625,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 6,
-      "t1": 2,
+      "total": 7,
+      "t1": 3,
       "t2": 2,
       "t3": 2,
-      "positive": 3,
+      "positive": 4,
       "mixed": 2,
       "negative": 1,
       "readiness": {
         "ready": false,
         "reasons": [
-          "6/8 total",
-          "T1:2/3"
+          "7/8 total"
         ],
-        "highConfidence": 6,
+        "highConfidence": 7,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -1117,6 +1112,18 @@
           "t2": 2,
           "t3": 2,
           "p": 3,
+          "m": 2,
+          "n": 1,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-11-30T13:50:37.035Z",
+          "rc": 7,
+          "s": 66.29,
+          "t1": 3,
+          "t2": 2,
+          "t3": 2,
+          "p": 4,
           "m": 2,
           "n": 1,
           "bc": "waiting"
