@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-29T21:05:38.711Z",
-  "scanned": 5012,
-  "showsWithViolations": 121,
-  "totalViolations": 150,
+  "updatedAt": "2026-11-30T03:56:44.882Z",
+  "scanned": 5020,
+  "showsWithViolations": 120,
+  "totalViolations": 149,
   "newSinceLastRun": 0,
   "handled": {
     "not-shipped": 65,
@@ -48,7 +48,6 @@
     "titus-andronicus-off-broadway-2026::nysr--melissa-rose-bernardo.json",
     "music-city-off-broadway-2026::new-york-sun--elysa-gardner.json",
     "girl-interrupted-off-broadway-2026::theatrely--joey-sims.json",
-    "el-ultimo-sueno-de-frida-y-diego-off-broadway-2026::new-york-classical-review--george-grella.json",
     "the-devil-wears-prada-west-end-2024::broadwayworld--aliya-al-hassan.json",
     "mj-the-musical-west-end-2024::timeout-london--andrzej-lukowski.json",
     "grace-pervades-west-end-2026::whatsonstage--kris-hallett.json",
@@ -810,26 +809,6 @@
           "cvIssues": [
             "Review discusses two different shows: 'Indian Princesses' (primary) and 'Girl, Interrupted' (secondary). The expected show 'Girl, Interrupted' receives only a brief mention starting at the end, with incomplete/truncated text.",
             "The bulk of the review (first ~1800 chars) evaluates 'Indian Princesses' at Atlantic Theater Company, not 'Girl, Interrupted' at The Public Theater."
-          ]
-        }
-      ]
-    },
-    {
-      "showId": "el-ultimo-sueno-de-frida-y-diego-off-broadway-2026",
-      "title": "El Último Sueño de Frida y Diego",
-      "openingDate": "2026-05-14",
-      "message": "new-york-classical-review/George Grella (new-york-classical-review--george-grella.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: [OVERRIDE: review within 2d of opening, likely correct production] The review describes a production that had its world  — https://newyorkclassicalreview.com/2026/05/met-wraps-the-season-successfully-with-franks-impassioned-frida-y-diego/",
-      "violations": [
-        {
-          "filename": "new-york-classical-review--george-grella.json",
-          "url": "https://newyorkclassicalreview.com/2026/05/met-wraps-the-season-successfully-with-franks-impassioned-frida-y-diego/",
-          "outletId": "new-york-classical-review",
-          "criticName": "George Grella",
-          "matchedBy": "url",
-          "cvConfidence": "low",
-          "cvReasoning": "[OVERRIDE: review within 2d of opening, likely correct production] The review describes a production that had its world ",
-          "cvIssues": [
-            "Review discusses a different production of 'El Último Sueño de Frida y Diego' that premiered at San Diego Opera in 2022 and mentions other venues, indicating it is not specifically reviewing the Met Opera production."
           ]
         }
       ]
