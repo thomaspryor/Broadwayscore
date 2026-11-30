@@ -132,7 +132,7 @@ function run({ floorGb, dryRun, freeGbOverride, home = os.homedir(), measurePath
       for (const { p, kb } of t.targets) {
         if (!isSafeCacheTarget(p, home) || !notRedirected(p, home)) continue; // re-check right before delete
         if (dryRun) { log(`WOULD-CLEAN  headroom tier=${t.id} ${p} — ${fmt(kb)}`); freed += kb; continue; }
-        try { fs.rmSync(p, { recursive: true, force: true }); freed += kb; log(`CLEAN  headroom tier=${t.id} ${p} — freed ${fmt(kb)}`); } catch (e) { log(`WARN  headroom tier=${t.id} ${p} — ${e.message}`); }
+        try { fs.rmSync(p, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); freed += kb; log(`CLEAN  headroom tier=${t.id} ${p} — freed ${fmt(kb)}`); } catch (e) { log(`WARN  headroom tier=${t.id} ${p} — ${e.message}`); }
       }
       after = dryRun ? before + Math.floor(freed / 1048576) : measure(freed);
     }
