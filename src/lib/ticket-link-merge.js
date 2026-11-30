@@ -5,39 +5,38 @@
  * (data-core getAllShows, show-render renderFromSlice) so cards, guides,
  * compare and JSON-LD see the same links as the show page.
  *
- * - Tour: the TodayTix link for the stop playing now or next replaces the
- *   tour's own TodayTix link, which points at one fixed city; the tour's other
- *   links stay. An own TodayTix link in New York or London (the Broadway/West
- *   End listing; Jersey Boys' tour carried /nyc/shows/6-jersey-boys) is dropped
- *   even with no stop link. Same rule at the source:
- *   scripts/lib/ticket-link-discovery.js isHomeMetroTodayTixForAwayShow.
+ * - Tour: only the TodayTix link for the stop playing now or next is shown.
+ *   The tour's own TodayTix links point at one fixed city (Jersey Boys' tour
+ *   carried the NYC Broadway listing) and are dropped, with or without a stop
+ *   link; its other links stay. Same rule at the source:
+ *   scripts/lib/ticket-link-discovery.js isFixedCityTodayTixForTour.
  * - Any other show with an on-sale TodayTix listing matched to its own
  *   production (regional: scripts/lib/todaytix-tour-tickets.js
- *   matchRegionalTickets) and no TodayTix link of its own: the listing is
- *   added first.
+ *   matchRegionalTickets) and no curated TodayTix link of its own: the listing
+ *   is added first (replacing a SERP-found TodayTix link).
  * Closed shows, and shows with nothing to add, come back unchanged (same object).
  *
- * @param {{ status?: string, category?: string, ticketLinks?: Array<{platform: string, url: string}> }} show
+ * @param {{ status?: string, category?: string, ticketLinks?: Array<{platform: string, url: string, source?: string}> }} show
  * @param {Array<{platform: string, url: string}>} stopLinks tour: the current/next stop's links
  * @param {{ url: string, onSale: boolean } | undefined} regional matched listing
  */
-const HOME_METRO_TODAYTIX = /^https?:\/\/(www\.)?todaytix\.com\/(nyc|london)\//i;
-
 function mergeTodayTixLinks(show, stopLinks, regional) {
   if (show.status === 'closed') return show;
   const own = show.ticketLinks || [];
   if (show.category === 'tour') {
-    // A tour's own TodayTix link in New York or London is the Broadway/West End
-    // listing (jersey-boys-tour-2026 -> /nyc/shows/6-jersey-boys): never a tour stop.
-    const keep = own.filter(l => !(l.platform === 'TodayTix' && HOME_METRO_TODAYTIX.test(String(l.url || ''))));
-    if (stopLinks && stopLinks.length) {
-      return { ...show, ticketLinks: [...stopLinks, ...keep.filter(l => l.platform !== 'TodayTix')] };
-    }
-    return keep.length === own.length ? show : { ...show, ticketLinks: keep };
+    // A tour's own TodayTix link points at one fixed city (Jersey Boys' at the
+    // NYC Broadway listing, the Bodyguard's at DC): wrong for every other stop,
+    // so only the current/next stop's link is shown (getTourTicketLinks rule).
+    const keep = own.filter(l => l.platform !== 'TodayTix');
+    const next = [...(stopLinks || []), ...keep];
+    return keep.length === own.length && !(stopLinks || []).length ? show : { ...show, ticketLinks: next };
   }
   if (!regional || regional.onSale !== true || !regional.url) return show;
-  if (own.some(l => l.platform === 'TodayTix')) return show;
-  return { ...show, ticketLinks: [{ platform: 'TodayTix', url: regional.url }, ...own] };
+  // A curated TodayTix link wins; a SERP-found one (source 'serp-fallback',
+  // lower confidence) gives way to the listing matched to this production.
+  const ownTT = own.filter(l => l.platform === 'TodayTix');
+  if (ownTT.some(l => l.source !== 'serp-fallback')) return show;
+  return { ...show, ticketLinks: [{ platform: 'TodayTix', url: regional.url }, ...own.filter(l => l.platform !== 'TodayTix')] };
 }
 
 module.exports = { mergeTodayTixLinks };

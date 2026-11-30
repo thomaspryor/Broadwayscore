@@ -26,6 +26,13 @@ const { isLocalOnlyShow } = require('./lib/local-market');
 const CITY_HUB_SLUGS = new Set(Object.entries(require('../data/city-hubs.json').hubs).filter(([, h]) => h.launched === true).map(([slug]) => slug));
 const { isUpcomingTag } = require('./lib/opening-night-completeness');
 const { versionedImagePath } = require('./lib/versioned-image-path');
+// BRO-8535: the same TodayTix merge the site applies (regional matched listing
+// added; a tour's fixed-city TodayTix links dropped, since the app has no
+// per-stop links). Raw show.ticketLinks alone left the app behind the web.
+const { mergeTodayTixLinks } = require('../src/lib/ticket-link-merge');
+const REGIONAL_TICKETS = (() => {
+  try { return JSON.parse(fs.readFileSync(path.join(__dirname, '../data/tour-tickets.json'), 'utf8')).regional || {}; } catch { return {}; }
+})();
 
 // Quiz-onboarding genres (BRO-6579): tracked sidecar written by scripts/tag-genres.js.
 // Lives outside mobile-shows.json because that file is regenerated every run.
@@ -224,7 +231,8 @@ const mobileShows = visibleShows.map(show => {
   if (isIsoDate(show.previewsStartDate)) entry.ps = show.previewsStartDate;
   // Bookability: tickets on sale for a not-yet-open show (same derivation as
   // generate-show-lookup.js — powers the app's "Tix on sale" watchlist badge)
-  if ((status === 'upcoming' || status === 'announced') && show.ticketLinks?.length) entry.tx = 1;
+  const ticketLinks = mergeTodayTixLinks(show, [], REGIONAL_TICKETS[show.id]).ticketLinks;
+  if ((status === 'upcoming' || status === 'announced') && ticketLinks?.length) entry.tx = 1;
 
   // Images
   const img = {};
@@ -250,8 +258,8 @@ const mobileShows = visibleShows.map(show => {
   if (show.creativeTeam?.length > 0) {
     entry.ct = show.creativeTeam.map(m => ({ n: m.name, r: m.role }));
   }
-  if (show.ticketLinks?.length > 0) {
-    entry.tl = show.ticketLinks.map(l => ({ p: l.platform, u: l.url }));
+  if (ticketLinks?.length > 0) {
+    entry.tl = ticketLinks.map(l => ({ p: l.platform, u: l.url }));
   }
   if (show.officialUrl) entry.ou = show.officialUrl;
 

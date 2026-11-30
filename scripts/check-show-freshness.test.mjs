@@ -69,3 +69,10 @@ test('real data/tour-schedules.json keeps the {tours:{id:{stops:[]}}} shape this
   assert.ok(d.tours && typeof d.tours === 'object');
   assert.ok(Object.values(d.tours).every(e => Array.isArray(e.stops)));
 });
+
+test('BRO-8535: a regional show with an on-sale matched TodayTix listing is not missing_tickets', () => {
+  const show = { id: 'cult-of-love-regional-2026', category: 'regional', status: 'open', ticketLinks: [] };
+  assert.equal(hasTourTickets(show, {}, { 'cult-of-love-regional-2026': { url: 'u', onSale: true } }), true);
+  assert.equal(hasTourTickets(show, {}, { 'cult-of-love-regional-2026': { url: 'u', onSale: false } }), false);
+  assert.equal(hasTourTickets(show, {}), false);
+});

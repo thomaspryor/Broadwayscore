@@ -124,7 +124,9 @@ function daysUntil(dateStr) {
 // show.ticketLinks flagged tours that have on-sale stop links as missing_tickets (BRO-5455).
 function loadTourTickets() {
   try {
-    return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'tour-tickets.json'), 'utf8')).tours || {};
+    const file = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'tour-tickets.json'), 'utf8'));
+    // Non-enumerable so callers that iterate tour ids never see it.
+    return Object.defineProperty(file.tours || {}, '__regional', { value: file.regional || {}, enumerable: false });
   } catch (e) {
     console.warn(`WARN: could not read data/tour-tickets.json (${e.code || e.message}); tours will be flagged missing_tickets`);
     return {};
@@ -154,10 +156,15 @@ function hasTourSchedule(show, tourSchedules, today = new Date().toISOString().s
   return entry.stops.some(s => s && typeof (s.end || s.start) === 'string' && (s.end || s.start) >= today);
 }
 
-function hasTourTickets(show, tourTickets) {
+function hasTourTickets(show, tourTickets, regionalTickets = {}) {
   // Mirror the site (data-tour-schedule.ts getTourStopTickets): only an
   // on-sale row becomes a ticket link, so onSale:false rows do not cover a tour.
-  if (show.category !== 'tour') return false;
+  // BRO-8535: a regional show's matched TodayTix listing (tour-tickets.json
+  // `regional`, merged in by src/lib/ticket-link-merge.js) covers it the same way.
+  if (show.category !== 'tour') {
+    const r = regionalTickets && regionalTickets[show.id];
+    return Boolean(r && r.onSale && r.url);
+  }
   const links = tourTickets && tourTickets[show.id];
   return Array.isArray(links) && links.some(l => l && l.onSale && l.url);
 }
@@ -204,7 +211,7 @@ function checkShowCompleteness(show, tourTickets = {}, tourSchedules = {}) {
   }
 
   // Ticket links (only for open shows)
-  if (isOpen && (!show.ticketLinks || show.ticketLinks.length === 0) && !hasTourTickets(show, tourTickets)) {
+  if (isOpen && (!show.ticketLinks || show.ticketLinks.length === 0) && !hasTourTickets(show, tourTickets, tourTickets.__regional)) {
     if (hasOfficialSiteButton(show)) {
       issues.push({ type: 'tickets_official_site_only', severity: 'medium' });
     } else if (hasTourSchedule(show, tourSchedules)) {

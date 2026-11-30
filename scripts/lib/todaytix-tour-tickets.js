@@ -162,9 +162,11 @@ function mergeTickets(prev, fresh, failedLocations) {
 /**
  * TodayTix links for local and regional productions (BRO-8535), from the same
  * listings the tour match reads, so no extra request. A listing is the show's
- * own production when the titles match, the show's state is in the listing's
- * metro (city slug "chicago-il" -> IL), the venue names agree, and the two
- * runs overlap. A same-title production elsewhere (Frozen at the Marriott,
+ * own production when the titles match, the show's metro slug maps to the
+ * listing's TodayTix location (REGIONAL_CITY_LOCATION: California is two
+ * TodayTix metros, so a state check is not enough), the venue names agree, and
+ * the two runs overlap. A listing with no end date counts only while on sale,
+ * so last season's open-ended listing cannot claim this season's run. A same-title production elsewhere (Frozen at the Marriott,
  * Chicago vs Frozen in Norwell, MA) fails the state or venue check; an older
  * or later run at the same venue fails the overlap.
  *
@@ -177,6 +179,15 @@ function mergeTickets(prev, fresh, failedLocations) {
  * @param listings TodayTix /shows rows, each with `_locationId` added.
  * @param shows    regional rows: { id, title, venue, city, previewsStartDate, openingDate, closingDate }.
  */
+/** Regional metro slug (shows.json `city`) -> TodayTix location id. Unlisted cities (San Diego, the Berkshires) have no TodayTix metro. */
+const REGIONAL_CITY_LOCATION = {
+  'chicago-il': 3, 'oak-park-il': 3,
+  'san-francisco-ca': 4,
+  'los-angeles-ca': 5, 'garden-grove-ca': 5, 'topanga-canyon-ca': 5,
+  'washington-dc': 6,
+  'boston-ma': 7, 'gloucester-ma': 7,
+};
+
 function matchRegionalTickets(listings, shows) {
   const byTitle = new Map();
   for (const l of listings) {
@@ -188,17 +199,19 @@ function matchRegionalTickets(listings, shows) {
   }
   const out = {};
   for (const s of shows) {
-    const st = (String(s.city || '').match(/-([a-z]{2})$/) || [])[1];
+    const loc = REGIONAL_CITY_LOCATION[s.city];
     const start = [s.previewsStartDate, s.openingDate].find(d => ISO_DATE.test(String(d)));
-    if (!st || !start) continue;
+    if (!loc || !start) continue;
     const end = ISO_DATE.test(String(s.closingDate)) ? s.closingDate : '9999-12-31';
     // "Steppenwolf Theatre, Chicago, IL": the city and state after the first
     // comma would make every venue in the state agree.
     const venue = String(s.venue || '').split(',')[0];
     const cands = (byTitle.get(normTitle(s.title)) || []).filter(l => {
-      if (!(LOCATION_STATES[l._locationId] || []).includes(st.toUpperCase())) return false;
+      if (Number(l._locationId) !== loc) return false;
       if (!venuesAgree(l.venue, venue)) return false;
-      const lEnd = ISO_DATE.test(String(l.endDate)) ? l.endDate : '9999-12-31';
+      const hasEnd = ISO_DATE.test(String(l.endDate));
+      if (!hasEnd && l.areRegularTicketsAvailable !== true) return false;
+      const lEnd = hasEnd ? l.endDate : '9999-12-31';
       return l.startDate <= end && lEnd >= start;
     });
     if (!cands.length) continue;
@@ -226,4 +239,4 @@ function mergeRegional(prev, fresh, failedLocations) {
   return Object.fromEntries(Object.keys(out).sort().map(k => [k, out[k]]));
 }
 
-module.exports = { TOUR_LOCATIONS, MATCH_DAYS, normTitle, matchTourTickets, mergeTickets, matchRegionalTickets, mergeRegional };
+module.exports = { TOUR_LOCATIONS, REGIONAL_CITY_LOCATION, MATCH_DAYS, normTitle, matchTourTickets, mergeTickets, matchRegionalTickets, mergeRegional };

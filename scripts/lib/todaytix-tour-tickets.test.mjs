@@ -158,8 +158,32 @@ test('mergeTodayTixLinks: a tour\'s current-stop link replaces its fixed-city To
   assert.deepEqual(mergeTodayTixLinks(tour, stop, undefined).ticketLinks.map(l => l.url), ['https://www.todaytix.com/chicago/shows/9-jersey-boys', 'o']);
   // No stop link: the NYC listing still goes, the official link stays.
   assert.deepEqual(mergeTodayTixLinks(tour, [], undefined).ticketLinks.map(l => l.url), ['o']);
+  // A fixed DC link is wrong for every other stop too (the Bodyguard tour).
   const dcOnly = { status: 'open', category: 'tour', ticketLinks: [{ platform: 'TodayTix', url: 'https://www.todaytix.com/washington-dc/shows/46646-the-bodyguard' }] };
-  assert.equal(mergeTodayTixLinks(dcOnly, [], undefined), dcOnly);
+  assert.deepEqual(mergeTodayTixLinks(dcOnly, [], undefined).ticketLinks, []);
+  const noTT = { status: 'open', category: 'tour', ticketLinks: [{ platform: 'Official', url: 'o' }] };
+  assert.equal(mergeTodayTixLinks(noTT, [], undefined), noTT);
+});
+
+test('mergeTodayTixLinks: a SERP-found TodayTix link gives way to the matched listing; a curated one does not', () => {
+  const serp = { status: 'open', category: 'regional', ticketLinks: [{ platform: 'TodayTix', url: 'https://www.todaytix.com/chicago/shows/1-other-production', source: 'serp-fallback' }] };
+  assert.deepEqual(mergeTodayTixLinks(serp, [], { url: 'matched', onSale: true }).ticketLinks, [{ platform: 'TodayTix', url: 'matched' }]);
+  const curated = { ...serp, ticketLinks: [{ platform: 'TodayTix', url: 'curated' }] };
+  assert.equal(mergeTodayTixLinks(curated, [], { url: 'matched', onSale: true }), curated);
+});
+
+test('regional: California is two TodayTix metros; an LA show never gets the SF Bay Area listing', () => {
+  const la = regShow({ id: 'la', title: 'Waitress', venue: 'Orpheum Theatre, Los Angeles, CA', city: 'los-angeles-ca', openingDate: '2026-11-13', closingDate: '2026-11-20' });
+  assert.deepEqual(matchRegionalTickets([listing({ venue: 'Orpheum Theatre', _locationId: 4 })], [la]), {});
+  assert.equal(matchRegionalTickets([listing({ venue: 'Orpheum Theatre', _locationId: 5 })], [la]).la.locationId, 5);
+  // The Berkshires are not TodayTix's Boston metro.
+  assert.deepEqual(matchRegionalTickets([regListing({ _locationId: 7 })], [regShow({ city: 'lenox-ma', venue: 'Round House Theatre, Lenox, MA' })]), {});
+});
+
+test('regional: a listing with no end date counts only while on sale', () => {
+  const old = regListing({ startDate: '2025-11-01', endDate: null, areRegularTicketsAvailable: false });
+  assert.deepEqual(matchRegionalTickets([old], [regShow({})]), {});
+  assert.equal(matchRegionalTickets([{ ...old, areRegularTicketsAvailable: true }], [regShow({})])['cult-of-love-regional-2026'].onSale, true);
 });
 
 test('the merge is applied where computed shows are made, and no page re-derives tour links inline', () => {

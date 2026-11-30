@@ -403,14 +403,27 @@ async function discoverOfficialPage(show, { fetchText = fetchVenueText, fetchSta
   return null;
 }
 
+function loadRegionalTickets() {
+  try {
+    return JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'data', 'tour-tickets.json'), 'utf8')).regional || {};
+  } catch {
+    return {};
+  }
+}
+
 async function main() {
   const data = loadShows();
   const shows = Array.isArray(data) ? data : data.shows;
 
+  // BRO-8535: a regional show with an on-sale TodayTix listing matched to its
+  // production (data/tour-tickets.json `regional`) already has its buy link on
+  // the site; a SERP spend there can only add a lower-confidence duplicate.
+  const regionalTickets = loadRegionalTickets();
   let targets = shows.filter(
     (s) =>
       (s.status === 'open' || s.status === 'previews') &&
-      (!s.ticketLinks || s.ticketLinks.length === 0)
+      (!s.ticketLinks || s.ticketLinks.length === 0) &&
+      !(regionalTickets[s.id] && regionalTickets[s.id].onSale)
   );
   if (ONLY_SHOW) targets = targets.filter((s) => s.id === ONLY_SHOW);
 
