@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8138",
   "planId": "23a4ecae-aa4a-43ec-8fd2-d078bae23a3b",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-11-30T07:38:01.971Z",
   "submitter": {
     "name": null,
@@ -34,5 +34,19 @@
         "description": "shows.json: goblin-off-west-end-2026.synopsis"
       }
     ]
-  }
+  },
+  "executedAt": "2026-11-30T08:11:47.101Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for mamma-mia-west-end-2021"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for goblin-off-west-end-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
