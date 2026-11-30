@@ -1,7 +1,7 @@
 {
   "system": "data",
   "status": "warn",
-  "lastChecked": "2026-11-30T02:57:52.502Z",
+  "lastChecked": "2026-11-30T11:38:14.952Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -94,22 +94,22 @@
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "111 review(s) with no usable text, 51 rejected although verified as a review, 24 never scored, 19 with a blocked URL (0 published on the site), across 811 current shows"
+      "message": "89 review(s) with no usable text, 51 rejected although verified as a review, 27 never scored, 19 with a blocked URL (0 published on the site), across 816 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "pass",
-      "message": "No published review score contradicts the critic's rating (52256 checked)"
+      "message": "No published review score contradicts the critic's rating (52339 checked)"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "3 early publish date(s) awaiting recheck (limit 40); 243 already attempted and not yet confirmed"
+      "message": "4 early publish date(s) awaiting recheck (limit 40); 243 already attempted and not yet confirmed"
     },
     {
       "name": "Data: approved-fix drift",
       "status": "pass",
-      "message": "0 unexplained approved-fix drift(s) across 4381 files with approvals"
+      "message": "0 unexplained approved-fix drift(s) across 4529 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
