@@ -162,7 +162,19 @@ function editDistanceAtMost(a, b, max) {
 function misspeltTitle(kept, row) {
   const a = squash(kept.title);
   const b = squash(row.title);
-  return a.length >= 20 && b.length >= 20 && a !== b && editDistanceAtMost(a, b, 2);
+  if (a.length < 20 || b.length < 20 || a === b || !editDistanceAtMost(a, b, 2)) return false;
+  // Only the words that differ may carry the typo, and they must be long plain-letter text:
+  // a changed digit, year, roman numeral, part letter or short name ("Part 1"/"Part 2",
+  // "Dan"/"Don") is a different show, never a misspelling.
+  const left = normalizeTitle(kept.title).split(/\s+/).filter(Boolean);
+  const right = normalizeTitle(row.title).split(/\s+/).filter(Boolean);
+  for (const w of [...left]) {
+    const i = right.indexOf(w);
+    if (i >= 0) { right.splice(i, 1); left.splice(left.indexOf(w), 1); }
+  }
+  const da = left.join('');
+  const db = right.join('');
+  return /^[a-z]{8,}$/.test(da) && /^[a-z]{8,}$/.test(db) && editDistanceAtMost(da, db, 2);
 }
 
 function duplicateRefusal(row, duplicateOf, shows, reviewCount, evidenceUrl) {

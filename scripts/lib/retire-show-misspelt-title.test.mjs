@@ -24,6 +24,12 @@ test('still refuses a different show, a far title, another house, or another run
   assert.equal(run(typo, { title: 'Liza Pulman And Someone Else: Hooray For Holly' }).r.ok, false, 'different words');
   assert.equal(run(typo, { venue: 'Wilton\'s Music Hall' }).r.ok, false, 'house');
   assert.equal(run(typo, { previewsStartDate: '2027-12-14', closingDate: '2027-12-15' }).r.ok, false, 'return run');
+  const long = { ...kept, title: 'The Complete Works Of Shakespeare Part 1' };
+  const part2 = { ...long, id: 'part-2', title: 'The Complete Works Of Shakespeare Part 2' };
+  const rr = (k, d) => applyRetireShow([structuredClone(k), structuredClone(d)], { id: d.id, expectTitle: d.title, duplicateOf: k.id, reason: 'x' }, { reviewCount: () => 0, retire: () => true });
+  assert.equal(rr(long, part2).ok, false, 'Part 1 vs Part 2');
+  assert.equal(rr({ ...long, title: 'Summer Gala Concert Evening 2026' }, { ...part2, title: 'Summer Gala Concert Evening 2027' }).ok, false, 'year');
+  assert.equal(rr({ ...long, title: 'An Evening With Dan Smith Live Tonight' }, { ...part2, title: 'An Evening With Don Smith Live Tonight' }).ok, false, 'name swap');
   const short = { ...kept, title: 'Hamlet' };
   const r = applyRetireShow([structuredClone(short), { ...structuredClone(short), id: 'hamlet-x', title: 'Hamlat' }], { id: 'hamlet-x', expectTitle: 'Hamlat', duplicateOf: kept.id, reason: 'x' }, { reviewCount: () => 0, retire: () => true });
   assert.equal(r.ok, false, 'short titles never match by distance');
