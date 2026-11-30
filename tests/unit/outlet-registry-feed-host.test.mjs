@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: reads data/outlet-registry.json (read by the test), a registry the bots edit. Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-8107).
 // BRO-7401: the first pass missed Everything Theatre on 3 Off-West End openings because the registry
 // said domain "everythingtheatre.co.uk" (no such host) while the real site is everything-theatre.co.uk.
 // Every `site:<domain>` SERP query, domain->outlet lookup and domain-based coverage check used the dead

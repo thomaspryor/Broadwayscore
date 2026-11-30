@@ -5,6 +5,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+// No live shows.json: the poller reads it at require time (BRO-8107 fixture guard).
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([]));
 const poller = require('../../scripts/outlet-listing-poller.js');
 const { laneFeeds } = require('../../scripts/lib/opening-night-lane/lane-sources.js');
 const { hostSignalsReview } = require('../../scripts/lib/opening-night-lane/discovery.js');
