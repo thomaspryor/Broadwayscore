@@ -90,3 +90,10 @@ test('BRO-7565: lookalike and other publisher hosts stay Eastern; Stage and Cine
   assert.equal(tzForUrl('https://m.stageandcinema.com/x'), 'America/Los_Angeles');
   assert.equal(tzForUrl('https://www.thestage.co.uk/x'), 'Europe/London');
 });
+
+test('BRO-7565: a market tz does not override the Stage and Cinema host zone, but still applies to other hosts', () => {
+  const sc = 'https://stageandcinema.com/2022/04/21/bway-review-birthday-candles/';
+  assert.equal(publishedStampToLocalDate('2022-04-22T04:30:00Z', sc, { tz: 'America/New_York' }), '2022-04-21');
+  assert.equal(publishedStampToLocalDate('2022-04-22T04:30:00Z', 'https://www.nytimes.com/x', { tz: 'America/New_York' }), '2022-04-22');
+  assert.equal(publishedStampToLocalDate('2022-04-22T04:30:00Z', 'https://www.nytimes.com/x', { tz: 'Europe/London' }), '2022-04-22');
+});

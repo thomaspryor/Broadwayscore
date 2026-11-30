@@ -64,9 +64,16 @@ function tzForShow(show) {
 // UTC and Eastern day, so converting to New York stored it one day late). Hostname equal or subdomain.
 const US_HOST_TZ = { 'stageandcinema.com': 'America/Los_Angeles' };
 
-function tzForUrl(url) {
+function hostTz(url) {
   const host = hostOf(url);
   for (const h of Object.keys(US_HOST_TZ)) if (host === h || host.endsWith('.' + h)) return US_HOST_TZ[h];
+  return null;
+}
+
+function tzForUrl(url) {
+  const hz = hostTz(url);
+  if (hz) return hz;
+  const host = hostOf(url);
   if (host && (UK_TLD_RE.test(host) || UK_HOSTNAMES.some((h) => !h.includes('/') && (host === h || host.endsWith('.' + h))))) return LONDON;
   if (/broadwayworld\.com\/westend/i.test(String(url || ''))) return LONDON;
   return NY;
@@ -83,7 +90,8 @@ function localDateString(instant, tz = NY) {
 /** Calendar date of a feed/page timestamp for the article at `url`. Returns null when unparseable. */
 function publishedStampToLocalDate(raw, url, { tz } = {}) {
   if (raw == null) return null;
-  const tzName = tz || tzForUrl(url);
+  // BRO-7565: a US publisher in the host map stamps in its own zone, so it beats a caller's market tz.
+  const tzName = hostTz(url) || tz || tzForUrl(url);
   // Exactly 00:00:00 UTC is how feeds and CMSs print a date-only value: that IS the calendar date.
   if (raw instanceof Date) return raw.getUTCHours() === 0 && raw.getUTCMinutes() === 0 && raw.getUTCSeconds() === 0 ? raw.toISOString().slice(0, 10) : localDateString(raw, tzName);
   const s = String(raw).trim();
