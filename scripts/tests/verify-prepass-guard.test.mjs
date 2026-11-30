@@ -253,3 +253,32 @@ test('Done gate reads past the newest 20 comments: a marker on comment 3 of 25 s
   assert.equal(gate.allowed, false);
   assert.equal(gate.verdict, 'verify-prepassed');
 });
+
+test('review fixes (ship-check): a glob or a --test-name-pattern value is a whole suite, one named file is not', () => {
+  assert.equal(guard.isWholeSuiteNodeTest('node --test scripts/tests/*.test.mjs'), true);
+  assert.equal(guard.isWholeSuiteNodeTest('node --test --test-name-pattern=foo.js'), true);
+  assert.equal(guard.isWholeSuiteNodeTest('node --test scripts/tests/a.test.mjs'), false);
+});
+
+test('sweep markPrepassed reads past the newest 20 comments: an old marker is not duplicated', async () => {
+  const { markPrepassed } = require('../sweep-open-backlog-acceptance.js');
+  const cmd = 'node --test scripts/a.test.mjs';
+  const old = { body: `VERIFY-PREPASSED: abc \`${cmd}\` | earlier`, createdAt: new Date(2026, 10, 1).toISOString() };
+  const newest = Array.from({ length: 20 }, (_, i) => ({ body: `c${i}`, createdAt: new Date(2026, 10, 2, 0, i).toISOString() }));
+  const posted = [];
+  const client = {
+    getIssue: async () => ({ id: 'u1', identifier: 'BRO-1', description: 'd', comments: { nodes: newest.slice().reverse() } }),
+    listIssueComments: async () => new Map([['BRO-1', [old, ...newest].reverse()]]),
+    createComment: async (id, text) => { posted.push(text); },
+  };
+  const marked = await markPrepassed({ prepassed: [{ id: 'BRO-1', verifyCmd: cmd }], checkoutSha: 'abc' }, { client });
+  assert.deepEqual(marked, []);
+  assert.equal(posted.length, 0, 'no duplicate marker comment');
+});
+
+test('linear-session report reads the Done-gate comments through gateCommentBodies (class guard: both close paths see an old marker)', async () => {
+  const fs = require('node:fs');
+  const src = fs.readFileSync(new URL('../linear-session.js', import.meta.url), 'utf8');
+  assert.match(src, /gateCommentBodies\(/, 'cmdReport must use the full comment read');
+  assert.doesNotMatch(src, /const existingComments = sortedCommentBodies\(issue\)/, 'bare newest-20 read must not come back');
+});
