@@ -46,7 +46,10 @@ EDITABLE_DATA_FIELDS['shows.json'] = [...EDITABLE_DATA_FIELDS['shows.json'], 'no
   'noReviewsExpected', 'noReviewsExpectedReason',
   // BRO-7778: press titles critics use ("It's a Wonderful Life" for "...: A Live Radio Play"). Every review
   // matcher reads them (scripts/lib/show-names.js); plan-only, value-checked below.
-  'akaTitles'];
+  'akaTitles',
+  // BRO-8524: the BWW roundup link cached on a show (bww-roundup-persistence.js). Plan-only so a
+  // roundup copied onto a same-titled show in another market can be cleared.
+  'bwwRoundupUrl'];
 
 // BRO-6191: plan-only (owner-approved) commercial.json extras with value checks
 // (cleared-field-guard.js planOnlyValueProblem); not offered to the feedback-plan LLM.

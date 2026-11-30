@@ -50,6 +50,7 @@ const path = require('path');
 const { slowMarketListedGap } = require('./lib/slow-market-gap');
 const { isAggregatorBlind, majorOutletCountFor } = require('./lib/aggregator-blind'); // BRO-6910
 const { readCrossShowUrlRows } = require('./lib/cross-show-url-ledger'); // BRO-6910
+const coreFreshness = require('./lib/core-data-freshness'); // BRO-8524
 const { currentRunOnly } = require('./lib/prior-production-citations');
 const { censusExclusionReason } = require('./lib/gap-census-noise');
 const { titleTokens } = require('./lib/show-title-tokens');
@@ -259,6 +260,18 @@ function main(argv = process.argv.slice(2)) {
     return 2;
   }
   const nowMs = Date.now();
+  // BRO-8524: grade only on core data fresher than the limit; the summary line names the commit and its age.
+  const coreArg = argv.find((a) => a.startsWith('--max-core-age-hours='));
+  const maxCoreAge = coreArg ? Number(coreArg.split('=')[1]) : coreFreshness.DEFAULT_MAX_CORE_AGE_HOURS;
+  if (!Number.isFinite(maxCoreAge) || maxCoreAge <= 0) {
+    console.error(`--max-core-age-hours must be a positive number (got ${coreArg})`);
+    return 2;
+  }
+  const coreVerdict = coreFreshness.coreDataVerdict(coreFreshness.readCoreDataStamp({ root: ROOT }), nowMs, maxCoreAge);
+  if (!coreVerdict.ok) {
+    console.error(`REFUSED: ${coreVerdict.problem}`);
+    return 3;
+  }
   const audit = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'audit', 'show-review-gap.json'), 'utf8'));
   const reviewsDoc = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'reviews.json'), 'utf8'));
   const reviews = reviewsDoc.reviews || [];
@@ -322,7 +335,7 @@ function main(argv = process.argv.slice(2)) {
     };
   });
   const overdueCount = out.filter((s) => s.overdue === true).length;
-  if (argv.includes('--json')) console.log(JSON.stringify({ auditGeneratedAt: audit.generatedAt, overdueCount, shows: out }, null, 2));
+  if (argv.includes('--json')) console.log(JSON.stringify({ auditGeneratedAt: audit.generatedAt, coreData: coreVerdict.line, overdueCount, shows: out }, null, 2));
   else {
     console.log(`gap audit generated ${audit.generatedAt}`);
     for (const s of out) {
@@ -333,7 +346,7 @@ function main(argv = process.argv.slice(2)) {
       if (s.frequentMissing.length) console.log(`         frequent outlets with nothing for this show: ${s.frequentMissing.join(', ')}`);
     }
     const count = (g) => out.filter((s) => s.grade === g).length;
-    console.log(`summary: ${out.length} show(s): PASS ${count('PASS')}, STALE ${count('STALE')}, FAIL ${count('FAIL')}, BLIND ${count('BLIND')} (no Verdict/BWW article found), NO-AUDIT ${count('NO-AUDIT')}; OVERDUE vs the scheduler's own recheck promise: ${sched ? overdueCount : 'unknown (no checkpoint)'}`);
+    console.log(`summary: ${out.length} show(s): PASS ${count('PASS')}, STALE ${count('STALE')}, FAIL ${count('FAIL')}, BLIND ${count('BLIND')} (no Verdict/BWW article found), NO-AUDIT ${count('NO-AUDIT')}; OVERDUE vs the scheduler's own recheck promise: ${sched ? overdueCount : 'unknown (no checkpoint)'}; ${coreVerdict.line}`);
   }
   let pctBreach = false; // both pct lines print before either fails the run
   if (maxStalePct !== null) {

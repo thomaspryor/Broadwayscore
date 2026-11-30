@@ -26,6 +26,7 @@
 const fs = require('fs');
 const path = require('path');
 const { loadShows: defaultLoadShows, saveShows: defaultSaveShows } = require('./shows-write-guard');
+const { roundupUrlConflict } = require('./bww-roundup-owner-guard');
 const { MARKET_TZ, WINDOW_START_HOUR_LOCAL, utcFromZoned } = require('./opening-night-windows');
 
 const MISS_LEDGER_PATH = path.join(__dirname, '..', '..', 'data', 'audit', 'bww-roundup-miss-ledger.jsonl');
@@ -53,6 +54,12 @@ function persistBwwRoundupUrlIfMissing(showId, url, { loadShows = defaultLoadSho
   const data = loadShows();
   const show = data.shows.find(s => s.id === showId);
   if (!show || show.bwwRoundupUrl) return false;
+  // BRO-8524: never store a roundup another show holds, or one from the other market.
+  const conflict = roundupUrlConflict(showId, url, data.shows);
+  if (conflict) {
+    console.error(`  bwwRoundupUrl not persisted on ${showId}: ${conflict} (${url})`);
+    return false;
+  }
   show.bwwRoundupUrl = url;
   saveShows(data);
   return true;

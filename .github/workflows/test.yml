@@ -672,6 +672,8 @@ on:
       - 'scripts/test-outlet-override-guard.js' # BRO-8524
       - 'scripts/test-show-score-miscitation.js' # BRO-8524
       - 'scripts/test-ob-exempt-cross-show-hold.js' # BRO-8524
+      - 'scripts/test-core-data-freshness.js' # BRO-8524
+      - 'scripts/test-bww-roundup-owner-guard.js' # BRO-8524
       - 'scripts/test-url-hygiene-bro7304.js' # BRO-7304
       - 'scripts/test-ordinal-publishdate-guards.js'
       - 'scripts/test-temporal-override-regression.js'
@@ -5108,6 +5110,16 @@ jobs:
         # New gate lands advisory first (CLAUDE.md section 19); fixture-only.
         continue-on-error: true
         run: node scripts/test-ob-exempt-cross-show-hold.js
+
+      - name: Core data freshness gate for the slow-market grader (BRO-8524)
+        # New gate lands advisory first (CLAUDE.md section 19); hermetic temp clone.
+        continue-on-error: true
+        run: node scripts/test-core-data-freshness.js
+
+      - name: BWW roundup owner guard (BRO-8524)
+        # New gate lands advisory first (CLAUDE.md section 19); fixtures plus an advisory real-data count.
+        continue-on-error: true
+        run: node scripts/test-bww-roundup-owner-guard.js
 
       - name: URL-wipe hold class guard (BRO-7304)
         # New gate lands advisory first (CLAUDE.md section 19); fixture-only, no core data.
