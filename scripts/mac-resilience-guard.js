@@ -166,7 +166,10 @@ function removeTmpGarbage(repo, nowMs) {
         if (nowMs - fs.statSync(p).mtimeMs < TMP_GARBAGE_MIN_AGE_MS) continue;
         // A stalled fetch/index-pack may still own it: skip anything held open.
         // lsof exits 0 when some process has the file open.
-        if (spawnSync('/usr/sbin/lsof', ['-t', '--', p], { encoding: 'utf8', timeout: 10000 }).status === 0) continue;
+        // Delete only on a clean "nobody has it open" (exit 1, no output, no
+        // error); an lsof error or timeout keeps the file.
+        const lo = spawnSync('/usr/sbin/lsof', ['-t', '--', p], { encoding: 'utf8', timeout: 10000 });
+        if (lo.status !== 1 || (lo.stdout || '').trim() || (lo.stderr || '').trim()) continue;
         if (!DRY) fs.unlinkSync(p);
         removed++;
       } catch { /* raced */ }
