@@ -161,7 +161,9 @@ function postCli(argv) {
   if (!shouldPost({ last, nowMs: now, freeGb: quickFreeGb(main), floorGb })) { console.log(`mac/disk: ${last.attempt ? 'attempted' : 'posted'} recently, skipping`); return 0; }
   // Record the attempt BEFORE the slow du scan: a failing post (gh missing or
   // logged out under launchd) must not re-scan every hourly GC run.
-  if (!dry) fs.writeFileSync(stateFile, `${JSON.stringify({ at: new Date(now).toISOString(), attempt: true })}\n`);
+  // Keep the LOW flag on the attempt record: a failed post during recovery must
+  // not drop back to the 6h throttle while the stale LOW line is still showing.
+  if (!dry) fs.writeFileSync(stateFile, `${JSON.stringify({ at: new Date(now).toISOString(), attempt: true, low: Boolean(last && last.low) })}\n`);
   const repos = require('./worktree-gc-repos.js').getGcRepos().map((r) => r.path).filter((p) => fs.existsSync(p));
   const line = macDiskLine({ ...collectMacDisk({ repos: repos.length ? repos : [main] }), floorGb });
   const sha = git('rev-parse', 'origin/main');
