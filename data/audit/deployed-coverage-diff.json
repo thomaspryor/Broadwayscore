@@ -1,13 +1,32 @@
 {
-  "generatedAt": "2026-11-30T08:47:29.212Z",
+  "generatedAt": "2026-11-30T10:17:29.187Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 373,
-  "clean": 373,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 372,
+  "defective": 1,
+  "byType": {
+    "score-drift": 1
+  },
+  "shows": [
+    {
+      "showId": "adriana-mater-english-national-opera-west-end-2026",
+      "title": "Adriana Mater - English National Opera",
+      "openingDate": "2026-11-28",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 64.67 vs local 64.83 (Δ0.16)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 6,
+      "deployedCount": 6,
+      "firstDefectAt": "2026-11-30T10:17:26.059Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
