@@ -2027,7 +2027,8 @@ function validateUrlDomain(url, outletId) {
  * Callers use this instead of testing SCRAPINGBEE_API_KEY / BRIGHTDATA_TOKEN themselves.
  */
 function hasSerpProvider(opts = {}) {
-  const sb = sbSwitchKey(process.env, opts.scrapingBeeKey ?? process.env.SCRAPINGBEE_API_KEY);
+  // An explicit '' means "no SB key" (sbSwitchKey would fall back to the env key and leak it into tests).
+  const sb = isScrapingBeeOff() ? '' : ((opts.scrapingBeeKey ?? process.env.SCRAPINGBEE_API_KEY) || '');
   const bd = opts.brightDataKey ?? process.env.BRIGHTDATA_TOKEN;
   const sdKey = opts.scrapingdogKey ?? process.env.SCRAPINGDOG_API_KEY;
   const sdOn = opts.useScrapingdog ?? (process.env.SCRAPER_USE_SCRAPINGDOG !== '0');
