@@ -966,6 +966,16 @@ async function settleLanded(id, stats, { partial, remaining = [], body, countRef
       }
     }
   }
+  // BRO-8215: only a dated wait is left (the recurrence detector's 21-day window): Paused with the stamp,
+  // not Todo, where a worker re-claims it with nothing to do. Backlog when the team has no Paused state.
+  const wait = partial && !OPTS.dryRun ? R.waitOnlyRemaining(remaining) : null;
+  if (wait) {
+    const note = R.waitParkBody({ recheckAfter: wait.recheckAfter, remaining, body });
+    let parked = await moveCard(id, 'Paused', note);
+    if (parked.code !== 0) parked = await moveCard(id, 'Backlog', note);
+    if (parked.code === 0) { stats.landedPartial.push(id); return true; }
+    log(`${id}: could not pause the wait-only partial landing; back to Todo`);
+  }
   if (partial) {
     const left = remaining.length ? `Still open on this card:\n${remaining.map((x) => `- ${x}`).join('\n')}\n\n` : 'Some card items are still open (see the runner\'s "landing a partial fix" note).\n\n';
     const r = await moveCard(id, 'Todo', `${R.BOUNCED_MARKER}\n${R.PARTIAL_HEADING}\n\n${left}${body}\n\n${R.PARTIAL_MARKER}`);

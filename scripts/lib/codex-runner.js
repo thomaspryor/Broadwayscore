@@ -888,6 +888,43 @@ function blockedParkBody({ reason, recheckAfter = null, summary = '' }) {
 const OWNER_STEP_RE = new RegExp(`${BOUNCE_MAC_RE.source}|\\b(?:on|from) the Mac\\b|\\bvisual approval\\b|\\bapprove the (?:\\w+[- ]){0,3}(?:visuals?|screenshots?|render|video|reel|post)\\b|\\bowner (?:must|needs? to|has to) (?:log ?in|sign in|re-?login|export|paste|enter|run)\\b`, 'i');
 // An item that also asks for code is not the owner's alone.
 const CODE_WORK_RE = /\b(?:implement|add|fix|write|edit|change|refactor|patch|wire|extract|remove|delete)\b/i;
+/**
+ * BRO-8215. A partial landing whose open items are all dated waits (the recurrence detector's
+ * 21-day quiet window: "RECHECK-AFTER 2026-12-20 ...; run <check> and confirm it passes") has
+ * nothing any worker can do before that date. Sent to Todo it is re-picked and re-claimed for
+ * nothing; it belongs in Paused with the stamp, where the nightly recheck takes it on the day.
+ * -> { recheckAfter: 'YYYY-MM-DD' (the LATEST wait: the card's check cannot pass before it) } when
+ * every item is a future wait and asks for no code work, else null (an empty list is null).
+ */
+function waitOnlyRemaining(remaining, nowMs = Date.now()) {
+  const items = (Array.isArray(remaining) ? remaining : []).filter((x) => String(x || '').trim());
+  if (!items.length) return null;
+  let latest = null;
+  for (const item of items) {
+    if (CODE_WORK_RE.test(item)) return null;
+    const wait = futureDeferral(item, nowMs);
+    if (!wait) return null;
+    if (!latest || wait.ms > latest.ms) latest = wait;
+  }
+  return { recheckAfter: latest.iso };
+}
+
+/** BRO-8215. The note a wait-only partial landing is paused with: the stamp line first, so the recheck reads that date. */
+function waitParkBody({ recheckAfter, remaining = [], body = '' }) {
+  return [
+    `## Codex runner: landed, now waiting until ${recheckAfter}`,
+    '',
+    `RECHECK-AFTER: ${recheckAfter}`,
+    '',
+    'The change is on main. What is left on this card is a dated wait, so it is paused (not sent back to Todo) and the nightly recheck runs its check on that day.',
+    '',
+    'Waiting on:',
+    ...remaining.map((x) => `- ${x}`),
+    '',
+    body,
+  ].join('\n');
+}
+
 /** -> { owner: [items only the owner can do], code: [the rest] } for a partial landing's REMAINING items. */
 function splitOwnerSteps(remaining) {
   const owner = [];
@@ -2070,6 +2107,8 @@ module.exports = {
   classifyBounce,
   bounceClassLine,
   bounceTodoNote,
+  waitOnlyRemaining,
+  waitParkBody,
   bounceClassOf,
   structuralBounceHolds,
   isPersonComment,
