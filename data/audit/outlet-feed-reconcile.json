@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T23:12:21.216Z",
+  "generatedAt": "2026-11-30T00:33:48.865Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -14,14 +14,14 @@
       "openingDate": "2026-11-24"
     },
     {
-      "id": "the-afronauts-west-end-2026",
-      "title": "The Afronauts",
-      "openingDate": "2026-11-23"
-    },
-    {
       "id": "the-jungle-book-west-end-2026",
       "title": "The Jungle Book",
       "openingDate": "2026-11-30"
+    },
+    {
+      "id": "inter-alia-2026",
+      "title": "Inter Alia",
+      "openingDate": "2026-12-01"
     },
     {
       "id": "adriana-mater-english-national-opera-west-end-2026",
@@ -37,11 +37,6 @@
       "id": "attention-off-west-end-2026",
       "title": "Attention",
       "openingDate": "2026-11-24"
-    },
-    {
-      "id": "seven-guitars-off-broadway-2026",
-      "title": "Seven Guitars",
-      "openingDate": "2026-11-23"
     },
     {
       "id": "the-silence-and-the-noise-off-west-end-2026",
@@ -74,16 +69,6 @@
       "openingDate": "2026-11-24"
     },
     {
-      "id": "other-bodies-off-broadway-2026",
-      "title": "Other Bodies",
-      "openingDate": "2026-11-23"
-    },
-    {
-      "id": "its-a-wonderful-life-a-live-radio-play-2026",
-      "title": "It’s A Wonderful Life: A Live Radio Play",
-      "openingDate": "2026-11-23"
-    },
-    {
       "id": "ebony-scrooge-off-west-end-2026",
       "title": "Ebony Scrooge",
       "openingDate": "2026-11-27"
@@ -104,26 +89,6 @@
       "openingDate": "2026-11-27"
     },
     {
-      "id": "a-clockwork-orange-a-play-with-music-regional-2026",
-      "title": "A Clockwork Orange: A Play with Music",
-      "openingDate": "2026-11-23"
-    },
-    {
-      "id": "hanukkah-spectacular-regional-2026",
-      "title": "Hanukkah Spectacular",
-      "openingDate": "2026-11-23"
-    },
-    {
-      "id": "home-im-darling-regional-2026",
-      "title": "Home, I'm Darling",
-      "openingDate": "2026-11-23"
-    },
-    {
-      "id": "we-the-people-regional-2026",
-      "title": "We the People",
-      "openingDate": "2026-11-23"
-    },
-    {
       "id": "the-last-victorian-regional-2026",
       "title": "The Last Victorian",
       "openingDate": "2026-11-24"
@@ -137,16 +102,6 @@
       "id": "whispering-jack-regional-2026",
       "title": "Whispering Jack: The John Farnham Musical",
       "openingDate": "2026-11-25"
-    },
-    {
-      "id": "road-show-regional-2026",
-      "title": "Road Show",
-      "openingDate": "2026-11-23"
-    },
-    {
-      "id": "she-loves-me-regional-2026",
-      "title": "She Loves Me",
-      "openingDate": "2026-11-23"
     },
     {
       "id": "its-a-wonderful-life-off-west-end-2026",
@@ -184,6 +139,10 @@
   "feedsChecked": 88,
   "feedsFailed": [
     {
+      "outletId": "theater-scene",
+      "error": "Timeout fetching https://www.theaterscene.net/feed/"
+    },
+    {
       "outletId": "theater-life",
       "error": "Timeout fetching https://theaterlife.com/feed"
     },
@@ -206,15 +165,11 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "londonpubtheatres",
-      "error": "Client network socket disconnected before secure TLS connection was established"
     }
   ],
-  "itemsScanned": 924,
+  "itemsScanned": 929,
   "matchedGaps": 10,
-  "possibleGaps": 16,
+  "possibleGaps": 13,
   "gaps": [
     {
       "showId": "a-christmas-carol-west-end-2026",
@@ -319,15 +274,6 @@
       "showId": "a-christmas-carol-west-end-2026",
       "title": "A Christmas Carol",
       "level": "possible",
-      "outletId": "theater-scene",
-      "url": "https://www.theaterscene.net/plays/broadway-plays/its-a-wonderful-life-a-live-radio-play/samuel-l-leiter/",
-      "headline": "It’s a Wonderful Life: A Live Radio Play",
-      "publishDate": "2026-11-23"
-    },
-    {
-      "showId": "a-christmas-carol-west-end-2026",
-      "title": "A Christmas Carol",
-      "level": "possible",
       "outletId": "thereviewshub",
       "url": "https://www.thereviewshub.com/christmas-carol-shakespeare-north-playhouse-prescot/",
       "headline": "Christmas Carol &#8211; Shakespeare North Playhouse, Prescot",
@@ -388,15 +334,6 @@
       "publishDate": "2026-11-29"
     },
     {
-      "showId": "its-a-wonderful-life-a-live-radio-play-2026",
-      "title": "It’s A Wonderful Life: A Live Radio Play",
-      "level": "possible",
-      "outletId": "frontmezzjunkies",
-      "url": "https://frontmezzjunkies.com/2026/11/29/every-time-a-bell-rings-an-understudy-gets-its-wings/",
-      "headline": "“Every Time a Bell Rings, An Understudy Gets Its Wings”",
-      "publishDate": "2026-11-29"
-    },
-    {
       "showId": "its-a-wonderful-life-off-west-end-2026",
       "title": "It’s a Wonderful Life",
       "level": "possible",
@@ -439,15 +376,6 @@
       "outletId": "theatermania",
       "url": "https://www.theatermania.com/news/review-its-a-wonderful-life-a-live-radio-play-on-broadway_1860171/",
       "headline": "Review: It’s a Wonderful Life: A Live Radio Play on Broadway",
-      "publishDate": "2026-11-23"
-    },
-    {
-      "showId": "its-a-wonderful-life-off-west-end-2026",
-      "title": "It’s a Wonderful Life",
-      "level": "possible",
-      "outletId": "theater-scene",
-      "url": "https://www.theaterscene.net/plays/broadway-plays/its-a-wonderful-life-a-live-radio-play/samuel-l-leiter/",
-      "headline": "It’s a Wonderful Life: A Live Radio Play",
       "publishDate": "2026-11-23"
     }
   ]

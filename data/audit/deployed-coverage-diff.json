@@ -1,48 +1,13 @@
 {
-  "generatedAt": "2026-11-29T23:12:20.913Z",
+  "generatedAt": "2026-11-30T00:33:48.499Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 392,
-  "clean": 390,
-  "defective": 2,
-  "byType": {
-    "score-drift": 2
-  },
-  "shows": [
-    {
-      "showId": "garry-starr-classic-penguins-off-west-end-2026",
-      "title": "Garry Starr Classic Penguins",
-      "openingDate": "2026-10-23",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 86.78 vs local 86.95 (Δ0.17)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 17,
-      "deployedCount": 17,
-      "firstDefectAt": "2026-11-29T23:12:11.985Z"
-    },
-    {
-      "showId": "avenue-q-west-end-2026",
-      "title": "Avenue Q",
-      "openingDate": "2026-04-16",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 82.34 vs local 82.47 (Δ0.13)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 40,
-      "deployedCount": 40,
-      "firstDefectAt": "2026-11-29T23:12:11.985Z"
-    }
-  ],
+  "checked": 389,
+  "clean": 389,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
