@@ -1,0 +1,151 @@
+'use strict';
+/**
+ * BRO-7204: memory of (show, URL) pairs proven wrong for that show.
+ *
+ * clear-wrong-show-blockers.js deletes junk wrongShow files weekly so they stop
+ * holding the outlet+critic slot. The deletion also erased the only record that
+ * the URL was wrong for that show, so the next aggregator sweep re-created the
+ * same file, it was re-flagged, deleted again, and so on: 2,386 re-creations of
+ * 2,271 files between 2026-03 and 2026-11 (Cabaret West End / Independent
+ * "Romeo + Juliet" seven times), each new copy re-tripping the slug-mismatch
+ * lifetime sweep and filing a fresh daily card.
+ *
+ * The cleaner now writes a tombstone row per deleted file BEFORE deleting, and
+ * safeWriteReview refuses to CREATE a file whose (showId, url) is tombstoned.
+ * Existing files are never touched by this guard.
+ *
+ * Storage: <review-texts>/_wrong-show-tombstones/<run>.jsonl, one file per run,
+ * never appended to after it is written (the push action rebases with -X ours,
+ * so a shared append file would drop rows; same reason as merge-tombstones.js).
+ * .jsonl, not .json, so the ~50 review scanners that read every *.json under
+ * review-texts never parse a ledger as a review.
+ *
+ * Row: {showId, url, file?, at, reason} adds a tombstone;
+ *      {showId, url, at, op:'retract', reason} removes one (a wrongShow flag
+ *      later proven a false positive). Later rows win.
+ */
+
+const fs = require('fs');
+const path = require('path');
+const { execFileSync } = require('child_process');
+
+const TOMBSTONE_DIRNAME = '_wrong-show-tombstones';
+const DEFAULT_REVIEW_TEXTS_DIR = path.join(__dirname, '..', '..', 'data', 'review-texts');
+
+/** Pure: normalized URL identity (scheme, www, query, hash, trailing slash, case dropped). */
+function normalizeTombstoneUrl(url) {
+  const s = String(url || '').trim();
+  if (!s) return '';
+  try {
+    const u = new URL(s);
+    const host = u.hostname.toLowerCase().replace(/^www\./, '');
+    let p = u.pathname;
+    try { p = decodeURIComponent(p); } catch { /* keep raw */ }
+    return `${host}${p}`.toLowerCase().replace(/\/+$/, '');
+  } catch {
+    return s.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
+  }
+}
+
+function tombstoneKey(showId, url) {
+  const u = normalizeTombstoneUrl(url);
+  if (!showId || !u) return '';
+  return `${showId}|${u}`;
+}
+
+/** Pure: fold rows (in file/line order) into the live key set. */
+function buildTombstoneSet(rows) {
+  const ordered = [...rows].sort((a, b) => String(a.at || '').localeCompare(String(b.at || '')));
+  const set = new Set();
+  for (const r of ordered) {
+    const k = r && tombstoneKey(r.showId, r.url);
+    if (!k) continue;
+    if (r.op === 'retract') set.delete(k); else set.add(k);
+  }
+  return set;
+}
+
+function parseJsonl(text) {
+  const rows = [];
+  for (const line of String(text || '').split('\n')) {
+    const t = line.trim();
+    if (!t) continue;
+    try { rows.push(JSON.parse(t)); } catch { /* skip a torn line, keep the rest */ }
+  }
+  return rows;
+}
+
+/**
+ * Read every ledger file. A sparse checkout (opening-night lane, press-night
+ * probe) omits the directory from the working tree, but the blobs are in the
+ * repo: fall back to git so the guard stays on there.
+ */
+function readTombstoneRows(reviewTextsDir = DEFAULT_REVIEW_TEXTS_DIR) {
+  const dir = path.join(reviewTextsDir, TOMBSTONE_DIRNAME);
+  let names = null;
+  try { names = fs.readdirSync(dir).filter((f) => f.endsWith('.jsonl')); } catch { names = null; }
+  if (names) {
+    const rows = [];
+    for (const f of names.sort()) {
+      try { rows.push(...parseJsonl(fs.readFileSync(path.join(dir, f), 'utf8'))); } catch { /* unreadable file: skip */ }
+    }
+    return rows;
+  }
+  try {
+    const git = (args) => execFileSync('git', args, { cwd: reviewTextsDir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 27 });
+    const listed = git(['ls-tree', '--name-only', 'HEAD', `${TOMBSTONE_DIRNAME}/`]).split('\n').filter((f) => f.endsWith('.jsonl'));
+    const rows = [];
+    for (const f of listed.sort()) rows.push(...parseJsonl(git(['show', `HEAD:${f}`])));
+    return rows;
+  } catch {
+    return [];
+  }
+}
+
+const _cache = new Map();
+function loadTombstoneSet(reviewTextsDir = DEFAULT_REVIEW_TEXTS_DIR) {
+  const key = path.resolve(reviewTextsDir);
+  if (!_cache.has(key)) _cache.set(key, buildTombstoneSet(readTombstoneRows(reviewTextsDir)));
+  return _cache.get(key);
+}
+function _resetTombstoneCacheForTest() { _cache.clear(); }
+
+/**
+ * Pure decision for safeWriteReview: refuse creating a review file whose url is
+ * tombstoned for that show. A human manual clear or an explicit caller opt-in
+ * passes.
+ */
+function shouldRefuseTombstonedCreate({ fileExists, showId, data, tombstones, allowTombstoned = false }) {
+  if (fileExists || allowTombstoned) return false;
+  if (!showId || showId.startsWith('_') || showId.startsWith('.')) return false;
+  if (!data || !data.url) return false;
+  if (data.wrongShowManualClear === true) return false;
+  return !!(tombstones && tombstones.has(tombstoneKey(showId, data.url)));
+}
+
+/** Write one run's rows as a new ledger file. Returns the path, or null when rows is empty. */
+function writeTombstoneRun(rows, { reviewTextsDir = DEFAULT_REVIEW_TEXTS_DIR, runLabel, now = new Date() } = {}) {
+  const good = (rows || []).filter((r) => tombstoneKey(r.showId, r.url));
+  if (good.length === 0) return null;
+  const dir = path.join(reviewTextsDir, TOMBSTONE_DIRNAME);
+  fs.mkdirSync(dir, { recursive: true });
+  const stamp = now.toISOString().replace(/[:.]/g, '-');
+  const label = String(runLabel || process.env.GITHUB_RUN_ID || process.pid).replace(/[^A-Za-z0-9_-]/g, '');
+  const file = path.join(dir, `${stamp}-${label}.jsonl`);
+  fs.writeFileSync(file, good.map((r) => JSON.stringify({ at: now.toISOString(), ...r })).join('\n') + '\n');
+  _cache.delete(path.resolve(reviewTextsDir));
+  return file;
+}
+
+module.exports = {
+  TOMBSTONE_DIRNAME,
+  normalizeTombstoneUrl,
+  tombstoneKey,
+  buildTombstoneSet,
+  parseJsonl,
+  readTombstoneRows,
+  loadTombstoneSet,
+  shouldRefuseTombstonedCreate,
+  writeTombstoneRun,
+  _resetTombstoneCacheForTest,
+};

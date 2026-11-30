@@ -1797,6 +1797,29 @@ function safeWriteReview(filePath, newData, options = {}) {
     }
   }
 
+  // BRO-7204: never re-create a review file whose (show, url) the wrongShow
+  // blocker cleaner already deleted. Without this every aggregator sweep put
+  // the same wrong-show file back (2,386 re-creations, 2026-03..11).
+  // Applies only to a brand-new file directly in a show dir.
+  if (newData && newData.url && !fs.existsSync(filePath)) {
+    const showDirName = path.basename(path.dirname(filePath));
+    const rootDir = path.dirname(path.dirname(filePath));
+    const rootName = path.basename(rootDir);
+    if (!rootName.startsWith('_') && !showDirName.startsWith('_')) {
+      const tomb = require('./wrong-show-url-tombstones');
+      if (tomb.shouldRefuseTombstonedCreate({
+        fileExists: false,
+        showId: showDirName,
+        data: newData,
+        tombstones: tomb.loadTombstoneSet(rootDir),
+        allowTombstoned: options.allowTombstoned === true,
+      })) {
+        console.error(`[review-write-guard] BLOCKED new ${showDirName}/${path.basename(filePath)}: url ${newData.url} is tombstoned as wrong-show for this show (${tomb.TOMBSTONE_DIRNAME}/, BRO-7204)`);
+        return { wrote: false, skipped: 'wrong-show-tombstoned' };
+      }
+    }
+  }
+
   // BRO-5198: Dow Jones page chrome (WSJ registration interstitial, nav rail,
   // print header) ahead of the review. collect-review-texts cuts it at fetch
   // time (stripExemptedChrome); this catches every other writer.

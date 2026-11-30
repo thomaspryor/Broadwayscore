@@ -32,6 +32,8 @@ function isStageableNewPath(rel) {
   const p = String(rel);
   if (p.split('/').some((seg) => seg.startsWith('.'))) return false; // .playwright-mcp/, .claude/, hidden temp files
   if (p.endsWith('.json')) return true;
+  // BRO-7204: wrong-show URL tombstone ledgers (clear-wrong-show-blockers.js).
+  if (/^_wrong-show-tombstones\/[^/]+\.jsonl$/.test(p)) return true;
   // lane-recording-import.yml's own content (it stages lane-recordings/ itself).
   return /^lane-recordings\/.+\.(?:json\.gz|jsonl|gz)$/.test(p);
 }

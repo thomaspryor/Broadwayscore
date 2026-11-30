@@ -1,0 +1,112 @@
+// BRO-7204: a wrongShow file the weekly blocker cleaner deletes must not be
+// re-created by the next sweep (the slug-mismatch lifetime sweep re-filed a
+// card for each new copy: Cabaret West End / Independent "Romeo + Juliet" was
+// created 7 times, deleted 7 times). Run: node --test tests/unit/wrong-show-url-tombstones.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+const tomb = require(path.join(ROOT, 'scripts/lib/wrong-show-url-tombstones.js'));
+const { safeWriteReview } = require(path.join(ROOT, 'scripts/lib/review-write-guard.js'));
+const { isStageableNewPath } = require(path.join(ROOT, 'scripts/lib/stage-review-texts.js'));
+
+const SHOW = 'bro7204-fixture-show';
+const BAD_URL = 'https://www.independent.co.uk/independentpremium/culture/romeo-juliet-winston-churchill-play-school-girls-b2358284.html';
+
+// The real file the cleaner deleted on 2026-11-26 (review-texts 342e7c46da5), trimmed.
+const JUNK = {
+  showId: SHOW, outlet: 'The Independent', outletId: 'independent', criticName: 'Annabel Nugent',
+  url: BAD_URL,
+  westEndTheatreExcerpt: "It's rare to come across a production of Romeo and Juliet that stays true to Shakespeare's promise.",
+  aggregatorStars: '4/5', scoreSource: 'westendtheatre-star-rating',
+  contentTier: 'invalid', contentTierReason: 'Wrong show', wordCount: 0,
+  wrongShow: true,
+};
+const RECREATE = {
+  showId: SHOW, outlet: 'The Independent', outletId: 'independent', criticName: 'Annabel Nugent',
+  url: BAD_URL, westEndTheatreExcerpt: JUNK.westEndTheatreExcerpt, aggregatorStars: '4/5',
+};
+
+function freshRoot() {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bro7204-rt-'));
+  fs.mkdirSync(path.join(root, SHOW));
+  tomb._resetTombstoneCacheForTest();
+  return root;
+}
+const target = (root) => path.join(root, SHOW, 'independent--annabel-nugent.json');
+
+test('cleaner deletes the junk file AND tombstones it; the sweep re-create is then refused', () => {
+  const root = freshRoot();
+  fs.writeFileSync(target(root), JSON.stringify(JUNK, null, 2));
+  const out = execFileSync('node', [path.join(ROOT, 'scripts/clear-wrong-show-blockers.js'), '--apply'], {
+    env: { ...process.env, REVIEW_TEXTS_DIR: root }, encoding: 'utf8',
+  });
+  assert.match(out, /Deleted: 1/);
+  assert.equal(fs.existsSync(target(root)), false, 'junk file deleted');
+  const ledgers = fs.readdirSync(path.join(root, tomb.TOMBSTONE_DIRNAME));
+  assert.equal(ledgers.length, 1);
+  assert.ok(isStageableNewPath(`${tomb.TOMBSTONE_DIRNAME}/${ledgers[0]}`), 'push action stages the ledger');
+
+  tomb._resetTombstoneCacheForTest();
+  const res = safeWriteReview(target(root), { ...RECREATE });
+  assert.equal(res.wrote, false);
+  assert.equal(res.skipped, 'wrong-show-tombstoned');
+  assert.equal(fs.existsSync(target(root)), false, 'wrong-show file NOT resurrected');
+});
+
+test('url variants (scheme, www, query, trailing slash) hit the same tombstone', () => {
+  const root = freshRoot();
+  tomb.writeTombstoneRun([{ showId: SHOW, url: BAD_URL, reason: 'test' }], { reviewTextsDir: root, runLabel: 't' });
+  const variant = BAD_URL.replace('https://www.', 'http://') + '/?utm_source=x#top';
+  const res = safeWriteReview(target(root), { ...RECREATE, url: variant });
+  assert.equal(res.skipped, 'wrong-show-tombstoned');
+});
+
+test('scope: other urls, other shows, existing files, manual clear and retraction all still write', () => {
+  const root = freshRoot();
+  fs.mkdirSync(path.join(root, 'bro7204-other-show'));
+  tomb.writeTombstoneRun([{ showId: SHOW, url: BAD_URL, reason: 'test' }], { reviewTextsDir: root, runLabel: 'a' });
+
+  const other = path.join(root, SHOW, 'independent--someone-else.json');
+  assert.notEqual(safeWriteReview(other, { ...RECREATE, criticName: 'Someone Else', url: 'https://www.independent.co.uk/culture/cabaret-review-b1.html' }).wrote, false);
+
+  const otherShow = path.join(root, 'bro7204-other-show', 'independent--annabel-nugent.json');
+  assert.notEqual(safeWriteReview(otherShow, { ...RECREATE, showId: 'bro7204-other-show' }).wrote, false, 'tombstone is per show');
+
+  fs.writeFileSync(target(root), JSON.stringify({ ...JUNK, wrongShow: false }, null, 2));
+  assert.notEqual(safeWriteReview(target(root), { ...RECREATE }).wrote, false, 'existing file is never blocked');
+  fs.unlinkSync(target(root));
+
+  assert.notEqual(safeWriteReview(target(root), { ...RECREATE, wrongShowManualClear: true }).wrote, false, 'human manual clear passes');
+  fs.unlinkSync(target(root));
+
+  assert.notEqual(safeWriteReview(target(root), { ...RECREATE }, { allowTombstoned: true }).wrote, false, 'explicit opt-in passes');
+  fs.unlinkSync(target(root));
+
+  tomb.writeTombstoneRun([{ showId: SHOW, url: BAD_URL, op: 'retract', reason: 'false positive' }],
+    { reviewTextsDir: root, runLabel: 'b', now: new Date(Date.now() + 1000) });
+  assert.notEqual(safeWriteReview(target(root), { ...RECREATE }).wrote, false, 'retracted tombstone no longer blocks');
+});
+
+test('sparse checkout without the ledger dir still reads tombstones from git', () => {
+  const root = freshRoot();
+  tomb.writeTombstoneRun([{ showId: SHOW, url: BAD_URL, reason: 'test' }], { reviewTextsDir: root, runLabel: 's' });
+  const git = (...a) => execFileSync('git', a, { cwd: root, stdio: 'ignore' });
+  git('init', '-q'); git('add', '.');
+  git('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'ledger');
+  fs.rmSync(path.join(root, tomb.TOMBSTONE_DIRNAME), { recursive: true });
+  tomb._resetTombstoneCacheForTest();
+  assert.ok(tomb.loadTombstoneSet(root).has(tomb.tombstoneKey(SHOW, BAD_URL)));
+});
+
+test('missing ledger everywhere: guard is a no-op (fresh clone, worktree without review-texts)', () => {
+  const root = freshRoot();
+  assert.equal(tomb.loadTombstoneSet(root).size, 0);
+  assert.notEqual(safeWriteReview(target(root), { ...RECREATE }).wrote, false);
+});
