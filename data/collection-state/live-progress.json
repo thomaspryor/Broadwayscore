@@ -1,48 +1,132 @@
 {
-  "updatedAt": "2026-11-30T17:28:56.162Z",
-  "processed": 142,
-  "failed": 70,
-  "successRate": "67.0%",
+  "updatedAt": "2026-11-30T18:05:12.268Z",
+  "processed": 194,
+  "failed": 147,
+  "successRate": "56.9%",
   "tierBreakdown": {
-    "playwright": 96,
-    "amp": 0,
-    "browserbase": 2,
+    "playwright": 128,
+    "amp": 1,
+    "browserbase": 4,
     "directCookies": 0,
-    "scrapingdog": 15,
+    "scrapingdog": 16,
     "scrapingbee": 0,
-    "brightdata": 5,
-    "archiveToday": 11,
-    "archive": 32
+    "brightdata": 6,
+    "archiveToday": 22,
+    "archive": 46
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 10,
   "recentActivity": [
     {
-      "t": "2026-11-30T16:17:32.902Z",
-      "event": "bb-session",
-      "session": "8f32515a",
-      "url": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2656159"
-    },
-    {
-      "t": "2026-11-30T16:17:33.622Z",
+      "t": "2026-11-30T17:05:24.918Z",
       "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
+      "domain": "variety.com"
     },
     {
-      "t": "2026-11-30T16:58:41.336Z",
+      "t": "2026-11-30T17:13:15.433Z",
       "event": "bb-session",
-      "session": "ada63b7b",
+      "session": "aa1bc71b",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-11-30T17:13:16.092Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-11-30T17:13:32.835Z",
+      "event": "bb-session",
+      "session": "30391635",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-11-30T17:13:33.461Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-11-30T17:37:59.705Z",
+      "event": "bb-session",
+      "session": "947ba99e",
+      "url": "https://bachtrack.com/review-saariaho-adriana-mater-miskimmon-ridder-stanek-engl"
+    },
+    {
+      "t": "2026-11-30T17:42:09.303Z",
+      "event": "bb-session",
+      "session": "3226b4ed",
+      "url": "https://www.washingtonpost.com/entertainment/theater/2026/11/28/two-marvel-stars"
+    },
+    {
+      "t": "2026-11-30T17:42:10.222Z",
+      "event": "bb-cookie-inject",
+      "domain": "washingtonpost.com"
+    },
+    {
+      "t": "2026-11-30T17:46:26.238Z",
+      "event": "bb-session",
+      "session": "bae2ddbc",
+      "url": "https://deadline.com/slam-frank-off-broadway-closing-date-1237209726"
+    },
+    {
+      "t": "2026-11-30T17:50:45.936Z",
+      "event": "bb-session",
+      "session": "a819f6e6",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-11-30T17:50:50.317Z",
+      "event": "bb-session",
+      "session": "59c3e760",
       "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
     },
     {
-      "t": "2026-11-30T16:58:42.002Z",
+      "t": "2026-11-30T17:50:51.257Z",
       "event": "bb-cookie-inject",
       "domain": "talkinbroadway.com"
     },
     {
-      "t": "2026-11-30T17:22:59.656Z",
+      "t": "2026-11-30T17:51:18.890Z",
       "event": "bb-session",
-      "session": "e51e8c49",
-      "url": "https://bachtrack.com/review-saariaho-adriana-mater-miskimmon-ridder-stanek-engl"
+      "session": "05f6b597",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-11-30T17:55:33.982Z",
+      "event": "bb-session",
+      "session": "3996a6bc",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-11-30T17:55:34.976Z",
+      "event": "bb-cookie-inject",
+      "domain": "variety.com"
+    },
+    {
+      "t": "2026-11-30T17:57:23.131Z",
+      "event": "bb-session",
+      "session": "15761d31",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-11-30T17:57:24.022Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-11-30T17:57:41.187Z",
+      "event": "bb-session",
+      "session": "bb96ad87",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-11-30T17:57:42.008Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-11-30T18:04:05.581Z",
+      "event": "bb-session",
+      "session": "11ce1424",
+      "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
     }
   ]
 }
