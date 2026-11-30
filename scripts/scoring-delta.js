@@ -1144,8 +1144,10 @@ function decideInclusion(review, show, guards, filePath) {
       && isLondonMarket(show?.category) && review.url
       && typeof autoClear.shouldAutoClearWrongProductionUkDualMarket === 'function') {
     const wpNote = review.wrongProductionNote || '';
-    const isStructuralFlag = wpNote.includes('Same URL exists') || wpNote.includes('Pre-opening guard')
-      || wpNote.includes('days before show opened') || wpNote.includes('URL contains year');
+    const isStructuralFlag = autoClear.isStructuralWrongProductionNote
+      ? autoClear.isStructuralWrongProductionNote(wpNote)
+      : wpNote.includes('Same URL exists') || wpNote.includes('Pre-opening guard')
+        || wpNote.includes('days before show opened') || wpNote.includes('URL contains year');
     let isDateMismatch = false;
     if (review.publishDate && show?.earliestDate) {
       const reviewDate = parseDate(review.publishDate);
@@ -1892,6 +1894,7 @@ function main() {
         // in this list even though decideInclusion now calls it, which would have
         // reopened the exact #1163 blind spot this comparison block exists to close.
         && (baseline.__priorRunLib?.shouldAutoClearWrongProductionUkDualMarket?.toString() || '') === (working.__priorRunLib?.shouldAutoClearWrongProductionUkDualMarket?.toString() || '')
+        && (baseline.__priorRunLib?.isStructuralWrongProductionNote?.toString() || '') === (working.__priorRunLib?.isStructuralWrongProductionNote?.toString() || '')
         // BRO-8231: every auto-clear that takes the class-A veto, plus the classifier itself (the old
         // check hashed only shouldAutoClearWrongProduction, so a classifier-only edit looked identical).
         && (baseline.__classALib?.makeClassAVeto?.toString() || '') === (working.__classALib?.makeClassAVeto?.toString() || '')

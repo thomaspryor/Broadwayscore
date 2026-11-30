@@ -13,6 +13,7 @@
  */
 
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
+const { chooseCatchAllRevival } = require('./lib/collision-revival');
 const fs = require('fs');
 const { laneBypasses } = require('./lib/opening-night-lane/trust-model');
 const path = require('path');
@@ -120,6 +121,7 @@ for (const s of showsData.shows) {
   showDateMap[s.id] = {
     openingDate: s.openingDate ? new Date(s.openingDate) : null,
     previewsStartDate: s.previewsStartDate ? new Date(s.previewsStartDate) : null,
+    closingDate: s.closingDate || null,
     title: s.title,
     category: s.category,
     // BRO-2261: the London + UK-outlet skip compares dates and venues.
@@ -278,6 +280,7 @@ for (const showId of showDirs) {
       url: data.url, // original URL
       publishDate: data.publishDate || null,
       openingDate: showDateMap[showId]?.openingDate?.toISOString()?.substring(0, 10) || null,
+      closingDate: showDateMap[showId]?.closingDate || null,
       hasScore: !!(data.assignedScore || data.humanReviewScore),
       hasFullText: !!(data.fullText && data.fullText.length > 100),
       outletId: data.outletId,
@@ -388,6 +391,7 @@ for (const collision of collisions) {
       file: c.file,
       publishDate: c.publishDate,
       openingDate: c.openingDate,
+      closingDate: c.closingDate,
       hasScore: c.hasScore,
       hasFullText: c.hasFullText,
       outletId: c.outletId,
@@ -1008,10 +1012,10 @@ if (APPLY) {
   }
   console.log(`Flagged ${profileUrlFlagged} profile URL files as wrongShow`);
 
-  // --- Tier 15: Catch-all — remaining revival collisions, most recent production wins ---
+  // --- Tier 15: Catch-all — remaining revival collisions, use dates before defaulting ---
   // For revival pairs (same base slug) that fell through all prior tiers.
   // Restricted to revivals only to avoid misattributing cross-show roundups.
-  console.log('\n=== TIER 15: CATCH-ALL REVIVAL (MOST RECENT WINS) ===');
+  console.log('\n=== TIER 15: CATCH-ALL REVIVAL (DATE OR MOST RECENT) ===');
   let catchAllFlagged = 0;
   for (const result of results) {
     if (result.candidates.length < 2) continue;
@@ -1022,13 +1026,9 @@ if (APPLY) {
     const bases = result.candidates.map(c => c.showId.replace(/-\d{4}$/, ''));
     if (!bases.every(b => b === bases[0])) continue;
 
-    // Find most recent production with opening date
-    const sorted = [...result.candidates]
-      .filter(c => c.openingDate)
-      .sort((a, b) => new Date(b.openingDate) - new Date(a.openingDate));
-    if (sorted.length < 2) continue;
+    const winner = chooseCatchAllRevival(result.candidates);
+    if (!winner) continue;
 
-    const winner = sorted[0];
     for (const candidate of result.candidates) {
       if (candidate.showId === winner.showId) continue;
       const filePath = path.join(REVIEW_TEXTS_DIR, candidate.showId, candidate.file);
@@ -1037,7 +1037,7 @@ if (APPLY) {
         if (data.wrongShow || data.wrongProduction || laneBypasses(data, 'tourCrossMarket')) continue;
         if (shouldSkipCrossShowUrlFlag(data)) continue; // same cross-show-URL class: honor CV verdict + manual-clear
         data.wrongProduction = true;
-        data.wrongProductionNote = `Cross-show URL collision (catch-all revival): no date/signal available, defaulting to most recent production ${winner.showId}`;
+        data.wrongProductionNote = winner.note;
         atomicWriteJSON(filePath, data);
         catchAllFlagged++;
         log(`  Catch-all flagged: ${candidate.showId}/${candidate.file} → ${winner.showId}`);
@@ -1046,7 +1046,7 @@ if (APPLY) {
       }
     }
   }
-  console.log(`Flagged ${catchAllFlagged} files (catch-all revival, most recent wins)`);
+  console.log(`Flagged ${catchAllFlagged} files (catch-all revival)`);
 
   const totalFixed = genericUrlsNulled + highConfFlagged + revivalScoreFlagged +
     revivalFullTextFlagged + revivalNoSignalFlagged + multiCandidateNulled +

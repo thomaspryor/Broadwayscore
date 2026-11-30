@@ -1241,6 +1241,12 @@ function namesNonLondonCity(data) {
  *   UK_CLEAR_PRE_RUN_DAYS before it refuses the clear (BRO-4476)
  * @returns {boolean}
  */
+function isStructuralWrongProductionNote(note = '') {
+  return note.includes('Same URL exists') || note.includes('Pre-opening guard')
+    || note.includes('days before show opened') || note.includes('URL contains year')
+    || note.includes('Cross-show URL collision (catch-all revival):');
+}
+
 function shouldAutoClearWrongProductionUkDualMarket(data, ctx = {}) {
   if (ctx.classA === true) return false; // BRO-8231: strict class-A leak is never auto-cleared (makeClassAVeto)
   if (!data || data.wrongProduction !== true) return false;
@@ -1249,9 +1255,7 @@ function shouldAutoClearWrongProductionUkDualMarket(data, ctx = {}) {
   if (!data.url) return false;
 
   const wpNote = data.wrongProductionNote || '';
-  const isStructuralFlag = wpNote.includes('Same URL exists') || wpNote.includes('Pre-opening guard')
-    || wpNote.includes('days before show opened') || wpNote.includes('URL contains year');
-  if (isStructuralFlag) return false;
+  if (isStructuralWrongProductionNote(wpNote)) return false;
   // flag-wrong-production-by-date's AFTER-close note is a date fact, not a
   // cross-market guess: a UK outlet reviewing a LATER London production of
   // the same title still has a UK URL. Clearing it put the 2025 Old Vic
@@ -1405,6 +1409,7 @@ function shouldAutoClearStaleLondonOutletCrossMarket(data, ctx = {}) {
 }
 
 module.exports = {
+  isStructuralWrongProductionNote,
   restoreParkedFullText,
   hasLiveWrongProductionVerdict,
   priorRunWindow,

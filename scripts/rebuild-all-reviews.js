@@ -133,6 +133,7 @@ const {
   restoreParkedFullText,
   hasLiveWrongProductionVerdict,
   shouldAutoClearWrongProductionUkDualMarket,
+  isStructuralWrongProductionNote,
   shouldAutoClearStaleLondonOutletCrossMarket,
   isInOwnWindowByDateOrUrlYear,
   isDateOnlyAutoReason,
@@ -3946,8 +3947,7 @@ const processShowBody = (showId) => {
         const wpNote = data.wrongProductionNote || '';
         // Only auto-clear cross-market, US-only, or stale no-note flags — NOT legitimate
         // "Same URL exists", "Pre-opening guard", or "days before show opened" flags
-        const isStructuralFlag = wpNote.includes('Same URL exists') || wpNote.includes('Pre-opening guard')
-          || wpNote.includes('days before show opened') || wpNote.includes('URL contains year');
+        const isStructuralFlag = isStructuralWrongProductionNote(wpNote);
         // Date-aware guard: if review predates the show's earliest date by more than
         // the pre-window threshold, it's genuinely from a prior production — do NOT
         // auto-clear regardless of URL domain (kept aligned with PRE_WINDOW_DAYS so a

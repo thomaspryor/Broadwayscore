@@ -74,6 +74,7 @@ describe('shouldAutoClearWrongProductionUkDualMarket', () => {
   });
 
   for (const note of [
+    'Cross-show URL collision (catch-all revival): no date/signal available, defaulting to most recent production x',
     'Same URL exists elsewhere',
     'Pre-opening guard: review predates show',
     'flagged 120 days before show opened',
