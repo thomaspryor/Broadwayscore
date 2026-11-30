@@ -187,8 +187,10 @@ const ADAPTERS = Object.freeze({
     // Stage 4 live batch 2026-11-09: 4/20 accepted (20%, under the 30% bar).
     // Most rejects were not_longer (the stored text already is the whole
     // review: false truncation) or 404s on old urls; one accept was a
-    // multi-show London column (fixed by hand). Off for the nightly.
-    nightly: false,
+    // multi-show London column (fixed by hand).
+    // BRO-8529 re-pilot 2026-11-30 (after the adapter_nightly_off label fix): 6/16 accepted live
+    // (2/8 then 4/8, 37.5%; small sample). Over the 30% bar: ON for the nightly.
+    nightly: true,
     outletIds: ['nytimes'],
     cookieDomain: 'nytimes.com',
     testUrl: 'https://www.nytimes.com/2022/10/06/theater/1776-review-broadway.html',
@@ -201,6 +203,7 @@ const ADAPTERS = Object.freeze({
     },
   }),
   newyorker: Object.freeze({
+    // BRO-8529 re-pilot 2026-11-30: 0/8 accepted live (4 dead urls -> URL_DEAD, 3 not_longer). Still off.
     // Stage 4 live batch 2026-11-09: 0/20 accepted. 12 stored urls answer a
     // real 404 (mostly web-search rows with template urls), 7 not_longer
     // (the stored text is already the whole piece). Off for the nightly.
@@ -217,6 +220,7 @@ const ADAPTERS = Object.freeze({
     },
   }),
   wapo: Object.freeze({
+    // BRO-8529 re-pilot 2026-11-30: 0/6 accepted live (wrong pages, show_not_mentioned, too_short). Still off.
     // Stage 4 live batches 2026-11-09: 0/40 accepted. 31 stored urls answer a
     // real 404 ("Page Not Found", confirmed in a fresh browser too); those
     // rows are dead urls for ARCHIVE, not a session problem. Off for the nightly.
@@ -233,6 +237,7 @@ const ADAPTERS = Object.freeze({
     },
   }),
   wsj: Object.freeze({
+    // BRO-8529 re-pilot 2026-11-30: 4/16 accepted live (4/8 then 0/8, all 404s: dead urls -> URL_DEAD then URL_FIND). 25%, still off.
     // Stage 4 live batch 2026-11-09: 1/20 accepted. 16 stored urls answer a
     // real 404 ("Page Not Found", confirmed in a fresh browser): wrong urls,
     // work for url rediscovery, not the session. Off for the nightly.
