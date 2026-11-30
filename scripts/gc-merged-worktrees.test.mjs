@@ -64,6 +64,19 @@ test('isSafeCacheTarget: allowlisted caches only; never credentials, cookies, pr
   for (const t of tiers.defaultTiers(h)) for (const p of t.targets || []) assert.equal(tiers.isSafeCacheTarget(p, h), true, `default target ${p} allowlisted`);
 });
 
+test('argsBusy: real process titles (npm runs as node, title "npm ci"); long-lived npm exec servers are not busy', () => {
+  const idle = ['npm exec @playwright/mcp@latest', '/opt/homebrew/bin/node /Users/x/.claude/bin/claude', 'node scripts/gc.js', 'python3 -m http.server'];
+  for (const n of ['npm', 'npx', 'yarn', 'pip', 'pip3', 'pod']) assert.equal(tiers.argsBusy(n, idle), false, n);
+  assert.equal(tiers.argsBusy('npm', [...idle, 'npm ci']), true);
+  assert.equal(tiers.argsBusy('npm', ['npm install --no-audit']), true);
+  assert.equal(tiers.argsBusy('npm', ['/opt/homebrew/bin/node /opt/homebrew/lib/node_modules/npm/bin/npm-cli.js install']), true);
+  assert.equal(tiers.argsBusy('npx', ['npx -y tsx x.ts']), true);
+  assert.equal(tiers.argsBusy('yarn', ['node /usr/local/lib/node_modules/yarn/bin/yarn.js install']), true);
+  assert.equal(tiers.argsBusy('pip', ['/usr/bin/python3 -m pip install foo']), true);
+  assert.equal(tiers.argsBusy('pod', ['ruby /opt/homebrew/bin/pod install']), true);
+  assert.equal(tiers.argsBusy('codex', ['codex']), false, 'no args rule: Codex keeps pgrep -x');
+});
+
 test('busyProcess: a tier whose tool is running is skipped', () => {
   assert.equal(tiers.busyProcess(['npm', 'pod'], (n) => n === 'pod'), 'pod');
   assert.equal(tiers.busyProcess(['npm'], () => false), null);

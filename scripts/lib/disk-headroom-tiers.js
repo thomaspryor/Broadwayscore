@@ -28,7 +28,8 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 /** Tiers in escalation order: cheapest-to-regenerate first. busy = process
- *  names that may be using the tier right now (pgrep -x); a busy tier is skipped
+ *  names that may be using the tier right now (cache-writing command lines for
+ *  package managers, pgrep -x for Codex); a busy tier is skipped
  *  this run rather than pulled out from under a live `npm ci` or Codex.
  *  No Playwright tier: an older browser revision can still be pinned by a
  *  worktree, and a missing browser falls through to paid scrape providers. */
@@ -104,7 +105,37 @@ function resolveTierTargets(tier, home) {
 function busyProcess(names, isRunning) {
   return (names || []).find((n) => isRunning(n)) || null;
 }
+// BRO-8526 ship-check: `pgrep -x npm` never matched (npm's process name is
+// node; its title is "npm ci" / "npm exec ..."), so a concurrent job's install
+// could lose its cache mid-run. Match the full command line instead, and only
+// the commands that WRITE the cache: a long-lived `npm exec @playwright/mcp`
+// server (several always run on the Mac) must not pin the tier busy forever.
+const BUSY_ARGS = {
+  npm: /(^|\/)npm(-cli\.js)?\s+(ci|install|i|add|update|up|rebuild|cache|exec\s+--yes)\b/,
+  npx: /(^|\/)npx(-cli\.js)?\s+(-y|--yes)\b/,
+  yarn: /(^|\/)yarn(\.c?js)?(\s|$)/,
+  pip: /(^|\/)pip3?\s+(install|download|wheel)\b|\s-m\s+pip\s+(install|download|wheel)\b/,
+  pip3: /(^|\/)pip3\s+(install|download|wheel)\b/,
+  pod: /(^|\/)pod\s+(install|update|repo|cache)\b/,
+};
+/** Pure: is a cache-writing `name` command among these `ps -axo args=` lines? */
+function argsBusy(name, lines) {
+  const re = BUSY_ARGS[name];
+  return Boolean(re) && lines.some((l) => re.test(l));
+}
+let psCache = null;
+function psLines() {
+  if (psCache && Date.now() - psCache.at < 2000) return psCache.lines;
+  let lines = null;
+  try { lines = execFileSync('ps', ['-axo', 'args='], { encoding: 'utf8', timeout: 5000, maxBuffer: 16 << 20 }).split('\n'); } catch { /* below */ }
+  psCache = { at: Date.now(), lines };
+  return lines;
+}
 function pgrepRunning(name) {
+  if (BUSY_ARGS[name]) {
+    const lines = psLines();
+    return lines === null ? true : argsBusy(name, lines); // ps failed: assume busy (safe side)
+  }
   try { execFileSync('pgrep', ['-x', name], { stdio: 'ignore', timeout: 5000 }); return true; } catch { return false; }
 }
 
@@ -143,7 +174,7 @@ function run({ floorGb, dryRun, freeGbOverride, home = os.homedir(), measurePath
   return { freed, before, after, below, picked };
 }
 
-module.exports = { defaultTiers, isSafeCacheTarget, selectTiers, busyProcess, run };
+module.exports = { defaultTiers, isSafeCacheTarget, selectTiers, busyProcess, argsBusy, run };
 
 if (require.main === module) {
   const arg = (n) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : ''; };
