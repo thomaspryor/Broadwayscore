@@ -139,7 +139,7 @@ test('gc-merged-worktrees.sh runs the headroom tiers after the worktree pass (fi
     assert.ok(fs.existsSync(path.join(home, 'Library/Caches/CocoaPods/blob')), 'dry run deletes nothing');
     const out = execFileSync('bash', [script], { env, encoding: 'utf8', timeout: 120000 });
     assert.match(out, /ESCALATE  headroom floor 40GB: tiers=package-caches freed 1MB/);
-    assert.match(out, /ALERT: disk free still below headroom floor 40GB/);
+    assert.match(out, /ALERT: disk free still below headroom floor 40GB after the safe cache tiers/);
     assert.ok(!fs.existsSync(path.join(home, 'Library/Caches/CocoaPods')));
     assert.ok(out.indexOf('ESCALATE') > out.indexOf('DIGEST[fx]'), 'tiers run after the worktree pass');
     // A fixture run WITHOUT the temp-home seam must not touch real caches at all.
