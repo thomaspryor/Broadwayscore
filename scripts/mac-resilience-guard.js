@@ -27,6 +27,7 @@ const { spawn, spawnSync } = require('child_process');
 // --help prints the header and exits before anything is read, killed or kicked.
 require('./lib/cli-help').exitOnHelp(module);
 const lib = require('./lib/mac-resilience.js');
+const { tryAcquireFileLock } = require('./lib/file-lock.js');
 
 const HOME = os.homedir();
 const STATE_DIR = path.join(HOME, 'Library', 'Application Support', 'broadwayscore');
@@ -66,13 +67,16 @@ function git(repo, args) {
 function pidAlive(pid) {
   try { process.kill(pid, 0); return true; } catch { return false; }
 }
+/** Live pid that is still our gc worker (guards against pid reuse). */
+function isGcWorkerPid(pid) {
+  if (!pid || !pidAlive(pid)) return false;
+  const args = spawnSync('/bin/ps', ['-o', 'args=', '-p', String(pid)], { encoding: 'utf8' }).stdout || '';
+  return args.includes('mac-resilience-guard.js --gc-worker');
+}
 function ourGcPid() {
   try {
     const pid = parseInt(fs.readFileSync(GC_LOCK, 'utf8'), 10);
-    if (!pid || !pidAlive(pid)) return null;
-    // Guard against pid reuse: the live pid must still be our gc worker.
-    const args = spawnSync('/bin/ps', ['-o', 'args=', '-p', String(pid)], { encoding: 'utf8' }).stdout || '';
-    return args.includes('mac-resilience-guard.js --gc-worker') ? pid : null;
+    return isGcWorkerPid(pid) ? pid : null;
   } catch { return null; }
 }
 
@@ -181,22 +185,10 @@ function removeTmpGarbage(repo, nowMs) {
   return removed;
 }
 
-/** Atomic machine-wide gc lock (O_EXCL). Breaks only a dead or non-worker holder. */
+/** Machine-wide gc lock via the shared try-lock (stale claim in place, never unlink-then-wx). Returns release or null. */
 function acquireGcLock() {
   fs.mkdirSync(STATE_DIR, { recursive: true });
-  for (let i = 0; i < 2; i++) {
-    try {
-      const fd = fs.openSync(GC_LOCK, 'wx');
-      fs.writeSync(fd, String(process.pid));
-      fs.closeSync(fd);
-      return true;
-    } catch (e) {
-      if (e.code !== 'EEXIST') throw e;
-      if (ourGcPid()) return false; // a live worker holds it
-      try { fs.unlinkSync(GC_LOCK); } catch { /* raced */ }
-    }
-  }
-  return false;
+  return tryAcquireFileLock(GC_LOCK, { holderAlive: (contents) => isGcWorkerPid(parseInt(String(contents), 10)) });
 }
 
 const GC_MEM_CAP_BYTES = (+process.env.MAC_RESILIENCE_GC_CAP_MB || 6144) * 1024 ** 2; // env override for testing
@@ -241,7 +233,8 @@ function runCappedGc(repo) {
 }
 
 async function gcWorker() {
-  if (!acquireGcLock()) { log('gc worker: another worker holds the lock; exiting'); return; }
+  const release = acquireGcLock();
+  if (!release) { log('gc worker: another worker holds the lock; exiting'); return; }
   try {
     for (const repo of REPOS) {
       if (fs.existsSync(OFF_SWITCH)) { log('gc worker: off switch; stopping'); break; }
@@ -251,8 +244,7 @@ async function gcWorker() {
       await runCappedGc(repo);
     }
   } finally {
-    // Only release a lock we still own.
-    try { if (parseInt(fs.readFileSync(GC_LOCK, 'utf8'), 10) === process.pid) fs.unlinkSync(GC_LOCK); } catch { /* ok */ }
+    release(); // removes the lock only while it still holds our body
   }
 }
 
