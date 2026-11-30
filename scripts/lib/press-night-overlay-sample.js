@@ -8,10 +8,10 @@
 // sample stands alone, exactly as before.
 
 const SCHEMA = 1;
-// The overlay only matters until a deploy ships the same data (the 3h deploy backstop bounds that).
+// The overlay only matters until a deploy ships the same data (the 3h deploy backstop plus margin bounds that).
 // Past this age the static JSON is authoritative: a review the rebuild later removes must show up as a
 // drop, not stay "live" because the immutable overlay payload still lists it. (BRO-8474 second-opinion.)
-const OVERLAY_WINDOW_MS = 3 * 3600 * 1000;
+const OVERLAY_WINDOW_MS = 4 * 3600 * 1000;
 
 /** Overlay payload review -> decodeSlimShow review shape. */
 function decodeOverlayReview(r) {
@@ -73,7 +73,13 @@ async function fetchOverlayReviews(showId, baseUrl, { fetchImpl = fetch, timeout
     for (let i = 0; i < 2; i++) {
       try {
         const res = await fetchImpl(`${root}/${p}?t=${Date.now()}`, { signal: AbortSignal.timeout(timeoutMs) });
-        if (res.status === 404 || res.status === 400) return null;
+        if (res.status === 404) return null;
+        // Supabase answers a missing bucket/object with HTTP 400 + "not found" in the body; any other 400 is a real error.
+        if (res.status === 400) {
+          const body = typeof res.text === 'function' ? await res.text().catch(() => '') : '';
+          if (/not.?found/i.test(body)) return null;
+          throw new Error('HTTP 400 ' + String(body).slice(0, 120));
+        }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return await res.json();
       } catch (e) { lastErr = e; }
@@ -81,6 +87,7 @@ async function fetchOverlayReviews(showId, baseUrl, { fetchImpl = fetch, timeout
     throw new Error(`live-score overlay fetch failed (${p}): ${lastErr && lastErr.message}`);
   };
   const [kill, pointer] = await Promise.all([get('kill.json'), get('p.json')]);
+  if (!kill || kill.enabled !== true) return []; // switched off: never fetch (or fail on) an obsolete payload
   const entry = pointer && pointer.shows && pointer.shows[showId];
   if (!entry || typeof entry.v !== 'string') return [];
   const payload = await get(`s/${showId}.${entry.v}.json`);

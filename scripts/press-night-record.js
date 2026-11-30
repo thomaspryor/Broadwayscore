@@ -317,12 +317,27 @@ async function main() {
     if (!Number.isFinite(untilMs)) { console.error('[press-night] bad --until / embargo'); return 2; }
     console.log(`[press-night] probing ${showId} every ${intervalMs / 60000} min until ${new Date(untilMs).toISOString()} (embargo ${rec.embargoAt})`);
     const samplesBefore = rec.probe.samples;
+    const overlayBase = process.env.LIVE_SCORES_BASE_URL;
+    if (!overlayBase) console.warn('[press-night] LIVE_SCORES_BASE_URL is not set: the probe grades static-JSON (deploy) time only, not the live-score overlay readers see earlier');
+    const OVERLAY_FAIL_LIMIT = 3;
+    let overlayFails = 0;
     await lib.runProbe({
       rec,
       // BRO-8474: static JSON (a throw = failed sample, as before) plus what the live-score overlay serves.
+      // An overlay fetch error also fails the sample (so a review seen only via the overlay is never read as
+      // dropped); after OVERLAY_FAIL_LIMIT in a row the overlay is treated as broken and the sample falls back
+      // to static-only, so a bad URL cannot turn a whole night into UNKNOWN.
       fetchReviews: async () => {
         const staticReviews = decodeSlimShow(await fetchProdJson(showId, base)).reviews;
-        const extra = await fetchOverlayReviews(showId, process.env.LIVE_SCORES_BASE_URL);
+        let extra = [];
+        try {
+          extra = await fetchOverlayReviews(showId, overlayBase);
+          overlayFails = 0;
+        } catch (e) {
+          overlayFails += 1;
+          if (overlayFails < OVERLAY_FAIL_LIMIT) throw e;
+          console.warn(`[press-night] overlay unavailable ${overlayFails}x in a row, sampling static JSON only: ${e.message}`);
+        }
         return mergeReviews(staticReviews, extra);
       },
       sleep: (ms) => new Promise((r) => setTimeout(r, ms)),

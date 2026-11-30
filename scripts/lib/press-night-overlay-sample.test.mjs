@@ -34,8 +34,8 @@ test('merge adds only reviews the static JSON lacks', () => {
   assert.equal(merged[2].outlet, 'Beyond the Curtain');
 });
 
-test('stale overlay entry (older than the deploy backstop) is ignored so a later removal shows as a drop', () => {
-  const old = { schema: 1, shows: { [SHOW]: { v: 'abc', at: NOW - 4 * 3600 * 1000 } } };
+test('stale overlay entry (older than the deploy backstop + margin) is ignored so a later removal shows as a drop', () => {
+  const old = { schema: 1, shows: { [SHOW]: { v: 'abc', at: NOW - 5 * 3600 * 1000 } } };
   assert.deepEqual(overlayReviews({ showId: SHOW, kill, pointer: old, payload, nowMs: NOW }), []);
 });
 
@@ -56,6 +56,32 @@ test('a fetch error (not a 404) throws after one retry, so the probe records a f
   await assert.rejects(fetchOverlayReviews(SHOW, 'https://p.supabase.co', { fetchImpl: async () => { calls++; throw new Error('boom'); } }), /overlay fetch failed/);
   assert.ok(calls >= 2);
   await assert.rejects(fetchOverlayReviews(SHOW, 'https://p.supabase.co', { fetchImpl: async () => ({ ok: false, status: 503 }) }), /overlay fetch failed/);
+});
+
+test('future-dated entry is ignored; kill switch off skips the payload fetch', async () => {
+  const fut = { schema: 1, shows: { [SHOW]: { v: 'abc', at: NOW + 3600000 } } };
+  assert.deepEqual(overlayReviews({ showId: SHOW, kill, pointer: fut, payload, nowMs: NOW }), []);
+  const urls = [];
+  const fetchImpl = async (url) => { urls.push(String(url)); const p = String(url).split('/live-scores/')[1].split('?')[0]; return { ok: true, status: 200, json: async () => (p === 'kill.json' ? { schema: 1, enabled: false } : pointer) }; };
+  assert.deepEqual(await fetchOverlayReviews(SHOW, 'https://p.supabase.co', { fetchImpl, nowMs: NOW }), []);
+  assert.ok(!urls.some((u) => u.includes('/s/')));
+});
+
+test('HTTP 400 is absence only when the body says not found', async () => {
+  const mk = (body) => async () => ({ ok: false, status: 400, text: async () => body });
+  assert.deepEqual(await fetchOverlayReviews(SHOW, 'https://p.supabase.co', { fetchImpl: mk('{"error":"Bucket not found"}') }), []);
+  await assert.rejects(fetchOverlayReviews(SHOW, 'https://p.supabase.co', { fetchImpl: mk('Invalid Compact JWS') }), /overlay fetch failed/);
+});
+
+test('a thrown overlay fetch is a failed sample in the real runProbe/applySample, not a drop', async () => {
+  const lib = require('./press-night-record.js');
+  const rec = lib.emptyRecord({ showId: SHOW, night: '2026-11-28', market: 'west-end', embargoAt: '2026-11-28T21:00:00Z', embargoSource: 'manual', intervalMin: 5 });
+  const live = [{ outlet: 'BTG', critic: 'Rebecca', tier: 2, date: '2026-11-28' }];
+  lib.applySample(rec, { at: '2026-11-28T22:00:00Z', reviews: live });
+  lib.applySample(rec, { at: '2026-11-28T22:05:00Z', reviews: null }); // overlay fetch threw
+  lib.applySample(rec, { at: '2026-11-28T22:10:00Z', reviews: live });
+  assert.equal(rec.probe.failedSamples, 1);
+  assert.equal((rec.dropped || []).length, 0);
 });
 
 // Class guard: the probe script must call the overlay reader, and both probe steps must pass the
