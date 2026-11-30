@@ -206,9 +206,14 @@ async function main() {
     const expectedYesterday = A.expectedCities({ tours, schedules, listedIds: scoredIds, today: todays[0] });
     const cityPages = new Set(expected.keys());
     const cityPagesPrev = new Set(expectedYesterday.keys());
-    // Hub pages exist and index whatever their tour count; the tours list and
-    // show-page city links still follow the tour-only cities above.
+    // Hub pages exist and index whatever their tour count; the tours list
+    // still follows the tour-only cities above.
     const pagesToCheck = A.withHubs(expected, hubs);
+    // The show page's schedule card links hub pages too (src/app/show/[slug]/page.tsx
+    // passes getTourCities() plus HUB_CITIES), so its city links are checked
+    // against that same set (BRO-8576).
+    const showCityPages = new Set([...cityPages, ...Object.keys(hubs)]);
+    const showCityPagesPrev = new Set([...cityPagesPrev, ...Object.keys(hubs)]);
     cityCount = pagesToCheck.size;
     for (const p of sitemap) {
       const m = p.match(/^\/tours\/([^/]+)$/);
@@ -240,8 +245,8 @@ async function main() {
       add(A.checkShowPage({
         url, page, show: t, parent: byId.get(t.tourOf), schedule: schedules[t.id], tickets: tickets[t.id] || [], todays,
         listed: listed.has(t.id), inSitemap: sitemap.has(url), listReviewCount: listed.get(t.id)?.reviewCount ?? null, jsonReviewCount: jsonCount,
-        cityPages: args['city-links'] === 'off' ? null : cityPages,
-        cityPagesPrev: args['city-links'] === 'off' ? null : cityPagesPrev,
+        cityPages: args['city-links'] === 'off' ? null : showCityPages,
+        cityPagesPrev: args['city-links'] === 'off' ? null : showCityPagesPrev,
       }));
       for (const k of ['poster', 'thumbnail']) {
         const src = t.images && t.images[k];
