@@ -33,7 +33,7 @@ test('buildReport: splits results into pass/fail/unverifiable buckets', () => {
   assert.equal(report.shadow, true);
   assert.equal(report.checkoutSha, 'deadbeef');
   assert.equal(report.truncated, false, 'eligible === checked, so no selection truncation');
-  assert.deepEqual(report.counts, { pass: 1, fail: 1, unverifiable: 1 });
+  assert.deepEqual(report.counts, { pass: 1, fail: 1, unverifiable: 1, generic: 0, prepassed: 1 });
   assert.deepEqual(report.alreadyDone, [{ id: 'BRO-1', name: 'A', verifyCmd: 'node --test a.test.mjs', detail: null }]);
   assert.deepEqual(report.failing, [{ id: 'BRO-2', name: 'B', verifyCmd: 'node --test b.test.mjs', detail: 'assertion failed' }]);
   assert.deepEqual(report.unverifiable, [{ id: 'BRO-3', name: 'C', verifyCmd: 'node --test c.test.mjs', detail: 'no node_modules' }]);
@@ -57,7 +57,7 @@ test('buildReport: eligibleCandidates > checked marks the report truncated (sele
 
 test('buildReport: no results at all still reports a valid zeroed shape', () => {
   const report = buildReport({ generatedAt: '2026-09-16T00:00:00.000Z', totalCandidates: 0, eligibleCandidates: 0, results: [], fetchTruncated: false });
-  assert.deepEqual(report.counts, { pass: 0, fail: 0, unverifiable: 0 });
+  assert.deepEqual(report.counts, { pass: 0, fail: 0, unverifiable: 0, generic: 0, prepassed: 0 });
   assert.deepEqual(report.alreadyDone, []);
   assert.deepEqual(report.failing, []);
   assert.equal(report.truncated, false);

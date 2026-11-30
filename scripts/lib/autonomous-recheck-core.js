@@ -615,7 +615,8 @@ function commentsAfterStampBlockClose(after) {
 
 function isStrongAutoCloseCommand(cmd) {
   const c = String(cmd || '').trim();
-  return !!c && isSafeCheckCommand(c) && AUTOCLOSE_STRONG_FORMS.some((re) => re.test(c));
+  // BRO-8525: a whole-suite `node --test` is not tied to this card's problem.
+  return !!c && isSafeCheckCommand(c) && AUTOCLOSE_STRONG_FORMS.some((re) => re.test(c)) && !require('./verify-prepass-guard.js').isWholeSuiteNodeTest(c);
 }
 
 /**
@@ -645,6 +646,10 @@ function decideAutoClose({ card, target, result, now = new Date() } = {}) {
   }
   if (!AUTOCLOSE_STATE_TYPES.includes(card.stateType)) return no(`card state type is ${card.stateType || 'unknown'}, not an open backlog/unstarted card`);
   if (!isStrongAutoCloseCommand(target.verifyCmd)) return no('command is not a real test (file-exists or generic check)');
+  // BRO-8525: filed already passing (VERIFY-PREPASSED), so this pass is not proof the work was done.
+  if (process.env.VERIFY_PREPASS_DONE_GATE !== 'advisory' && require('./verify-prepass-guard.js').isPrepassed(target.verifyCmd, [card.notes, ...(Array.isArray(card.comments) ? card.comments : [])])) {
+    return no('VERIFY-PREPASSED: the command already passed before the work, so it is not evidence of the fix');
+  }
   return { close: true, reason: 'real test passed on fresh origin/main' };
 }
 

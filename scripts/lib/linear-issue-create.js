@@ -276,7 +276,7 @@ function vacuousVerifyReason(body, existsFn = defaultExistsOnOriginMain) {
     + 'check-workflow-run-status.js for a workflow, check-remote-branch-absent.js for a branch';
 }
 
-async function createLinearIssue({ title, description, dispatch, park, self, priority, projectId, model, client, reuseTwin = false, source, dedupeOptOut, newAnyway, noVerify, macOnly, child, coversRow, notBefore }) {
+async function createLinearIssue({ title, description, dispatch, park, self, priority, projectId, model, client, reuseTwin = false, source, dedupeOptOut, newAnyway, noVerify, macOnly, child, coversRow, notBefore, verifyAlreadyPasses, runPrepass }) {
   if (dedupeOptOut !== undefined && !Object.prototype.hasOwnProperty.call(cardDedupe.DEDUPE_OPT_OUTS, dedupeOptOut)) {
     throw new Error(`createLinearIssue: dedupeOptOut "${dedupeOptOut}" is not in card-dedupe.js DEDUPE_OPT_OUTS; add it there with its reason, or drop it`);
   }
@@ -449,6 +449,41 @@ async function createLinearIssue({ title, description, dispatch, park, self, pri
     throw err;
   }
   if (vacuous) console.warn(`[linear-issue-create] VACUOUS-VERIFY: ${vacuous} (BRO-5456).`);
+  // BRO-8525: a session card's VERIFY must be able to fail before the work. Refuse a project-wide
+  // check (no override) and a check that already passes on origin/main (override: verifyAlreadyPasses
+  // reason, which records a VERIFY-PREPASSED marker the Done gate and nightly recheck honour).
+  // Session filers only (the alert router drops an alert whose create throws). Fails open.
+  // LINEAR_CREATE_PREPASS_REFUSE=0 downgrades both to a warning. An injected `client` (tests) only
+  // runs the check when `runPrepass` is injected too, so no test spawns a checkout by accident.
+  if (cardSource === 'session' && macOnly === undefined) {
+    try {
+      const guard = require('./verify-prepass-guard.js');
+      const takeablePark = mode !== 'park' || require('./headless-dispatchability').isWorkerTakeableParkReason(disposition.reason);
+      const run0 = runPrepass || (client ? null : guard.defaultRunPrepass);
+      const run = run0 && ((c) => {
+        const r = run0(c);
+        if (r && r.status === 'unverifiable') console.warn(`[linear-issue-create] could not tell whether VERIFY "${c}" already passes on origin/main (no origin/main ref, no node_modules, or the command needs data absent from a clean checkout); filed without that check (BRO-8525).`);
+        return r;
+      });
+      const finding = takeablePark && !noVerify ? guard.filingVerifyFinding(body, { run }) : null;
+      if (finding) {
+        const override = typeof verifyAlreadyPasses === 'string' && verifyAlreadyPasses.trim().length >= 10;
+        if (finding.kind === 'prepassed' && override) {
+          body = `${body}\n\n${guard.buildPrepassMarker({ sha: finding.sha, cmd: finding.cmd, reason: verifyAlreadyPasses.trim() })}`.trim();
+          console.warn(`[linear-issue-create] VERIFY-PREPASSED recorded: ${finding.reason} (BRO-8525).`);
+        } else if (process.env.LINEAR_CREATE_PREPASS_REFUSE === '0') {
+          console.warn(`[linear-issue-create] ${finding.kind.toUpperCase()}-VERIFY: ${finding.reason} (BRO-8525).`);
+        } else {
+          const err = new Error(`Card refused: ${finding.reason}. ${guard.HOW_TO_FIX}. Nothing was filed.`);
+          err.code = finding.kind === 'generic' ? 'GENERIC_VERIFY' : 'PREPASSED_VERIFY';
+          throw err;
+        }
+      }
+    } catch (e) {
+      if (e.code === 'GENERIC_VERIFY' || e.code === 'PREPASSED_VERIFY') throw e;
+      console.warn(`[linear-issue-create] prepass-VERIFY check failed open: ${e.message}`);
+    }
+  }
   // A --dispatch filing (a session's own card) is never swapped for another
   // card, but a near-match of an open card is refused so the session works on
   // that card or says why it is different (--new-anyway). Fails open.

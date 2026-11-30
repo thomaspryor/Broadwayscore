@@ -399,6 +399,26 @@ function dataEffectCloseCheck({ identifier, title = '', description = '', commen
   return out;
 }
 
+// BRO-8525: a card carrying a VERIFY-PREPASSED marker for command X was filed with X already passing on
+// origin/main, so a close that rides on X (executed green by this gate) proves nothing about the card's
+// problem. Needs a different proof: verified PR-EVIDENCE, or a newer VERIFY that differs from X.
+// BLOCKING now: it only fires on a card that explicitly recorded the marker. VERIFY_PREPASS_DONE_GATE=advisory
+// rolls it back to a warning. Any error fails open.
+function verifyPrepassCloseCheck({ description = '', commentText = '', existingComments = [], env = process.env } = {}, result = {}) {
+  try {
+    if (!result || result.allowed === false || !result.cmdExecution || !result.cmd) return null;
+    const texts = [description, ...(Array.isArray(existingComments) ? existingComments : []), commentText];
+    if (!require('./verify-prepass-guard.js').isPrepassed(result.cmd, texts)) return null;
+    return {
+      blocking: env.VERIFY_PREPASS_DONE_GATE !== 'advisory',
+      message: `This card's VERIFY (\`${result.cmd}\`) was recorded as already passing before the work (VERIFY-PREPASSED), so its green result is not proof the card's problem is fixed. ` +
+        'Cite PR-EVIDENCE: merged deployed checked (<commit url>) for the landed fix, or post a newer VERIFY: line with a check that failed before the work.',
+    };
+  } catch {
+    return null;
+  }
+}
+
 function checkLinearDoneTransition(args = {}) {
   let result = checkDoneEvidence(args);
   if (args.targetStateType !== 'completed') return result;
@@ -410,6 +430,12 @@ function checkLinearDoneTransition(args = {}) {
         ? { ...result, gated: true, allowed: false, verdict: 'recorded-check-not-on-main', reason: cc.message }
         : addWarning(result, cc.message);
     }
+  }
+  const vpp = verifyPrepassCloseCheck(args, result);
+  if (vpp) {
+    result = vpp.blocking
+      ? { ...result, gated: true, allowed: false, verdict: 'verify-prepassed', reason: vpp.message }
+      : addWarning(result, vpp.message);
   }
   const osc = outsideSettingCloseCheck(args, result);
   if (osc) {
@@ -448,4 +474,4 @@ function checkLinearDoneTransition(args = {}) {
   return result;
 }
 
-module.exports = { checkLinearDoneTransition, dataEffectCloseCheck, SAMPLE_AUDIT_BLOCKING_FROM, recordedCheckCloseCheck, CHECK_ON_MAIN_BLOCKING_FROM, outsideSettingCloseCheck, OUTSIDE_SETTING_BLOCKING_FROM, applyCmdExecution, recurrenceWarning, rootCauseCloseCheck, redCauseCloseCheck };
+module.exports = { checkLinearDoneTransition, verifyPrepassCloseCheck, dataEffectCloseCheck, SAMPLE_AUDIT_BLOCKING_FROM, recordedCheckCloseCheck, CHECK_ON_MAIN_BLOCKING_FROM, outsideSettingCloseCheck, OUTSIDE_SETTING_BLOCKING_FROM, applyCmdExecution, recurrenceWarning, rootCauseCloseCheck, redCauseCloseCheck };

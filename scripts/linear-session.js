@@ -67,7 +67,7 @@ const USAGE = `Usage:
   node scripts/linear-session.js claim --issue=BRO-123 [--worker-model=sonnet|opus|codex] [--force="<reason ≥10 chars>"]
     (claim on a card another live session holds is REFUSED, exit 8, naming the holder (BRO-7141); a holder idle 48h
      counts as dead (linear-reclaim-abandoned.js rule) and is claimable; --force overrides when you know it is dead)
-  node scripts/linear-session.js claim --title="..." --description="..." [--priority=2] [--project="Name"] [--new-anyway="<reason ≥10 chars>"]
+  node scripts/linear-session.js claim --title="..." --description="..." [--priority=2] [--project="Name"] [--new-anyway="<reason ≥10 chars>"] [--verify-already-passes="<why ≥10 chars>"]
     (a --title claim that repeats an open card is refused with "already open: BRO-N";
      claim that card instead, or pass --new-anyway with why this is different work)
   node scripts/linear-session.js report --issue=<id-or-identifier> --status=<done|in-review|paused|blocked> --summary="..." [--key-files="a,b"] [--verification="..."] [--force="<reason ≥10 chars>"] [--since=<ISO8601>]
@@ -100,7 +100,7 @@ const USAGE = `Usage:
 // never an on/off switch, and every other flag takes a value.
 // Flags each command reads (BRO-8506), checked in main() before any call.
 const LINEAR_SESSION_FLAGS = {
-  claim: ['issue', 'title', 'description', 'priority', 'project', 'new-anyway', 'worker-model', 'force'],
+  claim: ['issue', 'title', 'description', 'priority', 'project', 'new-anyway', 'verify-already-passes', 'worker-model', 'force'],
   report: ['issue', 'status', 'summary', 'key-files', 'verification', 'force', 'since'],
   ping: [],
 };
@@ -196,9 +196,11 @@ async function cmdClaim(args) {
       title: plan.title,
       description: newAnyway ? `${plan.description || ''}\n\nFiled with --new-anyway: ${newAnyway}`.trim() : plan.description,
       dispatch: true,
+      source: 'session',
       priority,
       projectId,
       newAnyway: newAnyway || undefined,
+      verifyAlreadyPasses: typeof args['verify-already-passes'] === 'string' ? args['verify-already-passes'] : undefined,
     });
     await linear.updateIssue(created.id, { stateId: plan.stateId });
     result = await linear.getIssue(created.identifier);
@@ -476,7 +478,9 @@ async function cmdReport(args, deps = {}) {
         // sortedCommentBodies (oldest-first by createdAt) — see
         // linear-done-gate.js's header (BRO-3155) for why raw connection
         // order is not safe to treat as chronological.
-        const existingComments = sortedCommentBodies(issue);
+        // BRO-8525: a VERIFY-PREPASSED marker older than the newest 20 comments must still count (same read as linear-brain.js).
+        const existingComments = await require('./lib/verify-prepass-guard.js').gateCommentBodies(
+          issue, async (id) => (await linear.listIssueComments([id])).get(id));
         const verifyEvidence = deps.verifyEvidence
           || makeVerifyEvidence({ cwd: process.cwd(), issueIdentifier: issue.identifier, log: (m) => console.error(m) });
         // BRO-3885: actually RUNS a recorded VERIFY command against a fresh
