@@ -27,9 +27,11 @@ delete process.env.GATHER_SERP_NEGCACHE_DISABLED;
 const require = createRequire(import.meta.url);
 const axios = require('axios');
 const calls = [];
-const stub = async (url) => {
+const emptyAnswer = async () => ({ status: 200, data: { organic_results: [], organic_data: [] } });
+let impl = emptyAnswer; // tests swap this to script a provider sequence; beforeEach restores it
+const stub = async (url, ...rest) => {
   calls.push(String(url));
-  return { status: 200, data: { organic_results: [], organic_data: [] } };
+  return impl(String(url), ...rest);
 };
 axios.get = stub;
 axios.post = stub;
@@ -53,6 +55,7 @@ const log = () => {};
 let q = 0;
 
 beforeEach(() => {
+  impl = emptyAnswer;
   calls.length = 0;
   caps._resetForTests();
   fs.rmSync(process.env.SCRAPER_SPEND_LEDGER_PATH, { force: true });
@@ -139,4 +142,45 @@ test('wiring: gather-reviews passes the policy options into every outlet SERP ca
   const ud = fs.readFileSync(new URL('./url-discovery.js', import.meta.url), 'utf8');
   assert.match(ud, /negativeCacheStore: options\.negativeCacheStore/);
   assert.match(ud, /chainOpts\.negativeCacheStore === 'gather' \? _serpGatherNegativeCache/);
+});
+
+// One gather call for a market with NO second opinion (Off-West-End / Off-Broadway):
+// a Scrapingdog empty there is re-asked once instead of going to SB/BD.
+async function gatherAskNoSecondOpinion(query, showId) {
+  process.env.SCRAPER_SPEND_SHOW_ID = showId;
+  process.env.SCRAPER_SPEND_PURPOSE = sp.pressNightPurpose(showId, '2026-11-24');
+  const opts = policy.gatherNegativeCacheOpts({ show: { id: showId, category: gate.categoryForShowId(showId) }, emptyAuthoritative: false });
+  const chainOpts = { secondOpinion: false, negativeCacheStore: opts.negativeCacheStore || null };
+  return chain(query, 'sb-key', 'bd-key', log, null, true, undefined, undefined, false, opts.negativeCacheTtlMs || null, 0, chainOpts);
+}
+
+test('a FAILED re-ask leaves the empty unconfirmed: it is not parked, the next pass asks again', async () => {
+  const query = `site:thestage.co.uk "We Show" review ${q++}`;
+  let n = 0;
+  impl = async (url) => {
+    if (/scrapingdog/i.test(url) && n++ > 0) throw Object.assign(new Error('boom'), { response: { status: 500 } });
+    return emptyAnswer();
+  };
+  await gatherAskNoSecondOpinion(query, 'we-show-2026');
+  assert.ok(n >= 2, `the empty must have been re-asked (scrapingdog calls: ${n})`);
+  impl = emptyAnswer;
+  calls.length = 0;
+  const r = await gatherAskNoSecondOpinion(query, 'we-show-2026');
+  assert.ok(calls.length > 0, 'an unconfirmed empty must not be served from the negative cache');
+  assert.doesNotMatch(r.provider, /negcached$/);
+});
+
+test('an empty made by dropping unreadable Google tokens is not parked (same rule as the 24h cache)', async () => {
+  const query = `site:thestage.co.uk "We Show" review ${q++}`;
+  impl = async (url) => (/brightdata/i.test(url)
+    ? { status: 200, data: { organic: [{ link: '/goto?url=CAESabcdef', title: 'x', description: 'y' }] } }
+    : emptyAnswer());
+  const first = await gatherAsk(query, 'we-show-2026');
+  assert.ok(calls.some((u) => /brightdata/i.test(u)), `Bright Data must have been asked: ${calls.join(',')}`);
+  assert.deepEqual(first.results, []);
+  impl = emptyAnswer;
+  calls.length = 0;
+  const r = await gatherAsk(query, 'we-show-2026');
+  assert.ok(calls.length > 0, 'an unreadable empty must not be served from the negative cache');
+  assert.doesNotMatch(r.provider, /negcached$/);
 });

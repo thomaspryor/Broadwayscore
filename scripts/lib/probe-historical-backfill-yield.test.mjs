@@ -20,3 +20,15 @@ test('missing review data exits 2 with no verdict', () => {
     assert.match(r.stderr, /No review data/);
   }
 });
+
+test('a partial checkout (unrelated shows only) exits 2 with no verdict', () => {
+  const partial = fs.mkdtempSync(path.join(os.tmpdir(), 'probe-partial-'));
+  try {
+    fs.mkdirSync(path.join(partial, 'some-unrelated-show-2026'));
+    fs.writeFileSync(path.join(partial, 'some-unrelated-show-2026', 'x.json'), '{}');
+    const r = spawnSync(process.execPath, [probe], { env: { ...process.env, REVIEW_TEXTS_DIR: partial }, encoding: 'utf8' });
+    assert.equal(r.status, 2, r.stdout + r.stderr);
+    assert.doesNotMatch(r.stdout, /low-yield|keep/);
+    assert.match(r.stderr, /covers only 0 of \d+ backfill shows/);
+  } finally { fs.rmSync(partial, { recursive: true, force: true }); }
+});

@@ -54,7 +54,14 @@ function main() {
     console.error(`No review data at ${textsDir} (run scripts/setup-local-data.sh); no verdict.`);
     process.exit(2);
   }
-  const r = measureYield(all, cursor, loadFirstSeen(all, textsDir));
+  const firstSeen = loadFirstSeen(all, textsDir);
+  // A partial checkout (a few shows, or unrelated ones) would also read as low yield.
+  const present = Object.keys(firstSeen).length;
+  if (present < all.length / 2) {
+    console.error(`Review data at ${textsDir} covers only ${present} of ${all.length} backfill shows; no verdict.`);
+    process.exit(2);
+  }
+  const r = measureYield(all, cursor, firstSeen);
   if (args.includes('--json')) { console.log(JSON.stringify(r, null, 2)); return; }
   console.log(`cycle ${cursor.cycle} since ${r.cycleStart}, cursor ${cursor.next}/${cursor.total}`);
   console.log(`revisited: ${r.visited.shows} shows, ${r.visited.newSinceVisit} new reviews (${r.visitedPerShow.toFixed(2)}/show/30d)`);

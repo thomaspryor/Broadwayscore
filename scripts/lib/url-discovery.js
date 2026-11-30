@@ -1079,6 +1079,9 @@ async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRan
   // A skip-truncated chain (SERP_NO_SB / skipProviders) must not park answers a
   // normal run would have escalated: see the cache-poisoning note further down.
   const _chainTruncated = _skips.size > 0;
+  // BRO-8323: a Scrapingdog re-ask that FAILED leaves the first (known-unreliable) answer
+  // unconfirmed, so it must not be parked in the short negative cache.
+  let _reaskFailed = false;
   let _sdFiller = null; // off-domain-only Scrapingdog answer that was escalated
   // BRO-7531: Scrapingdog's request went out and came back as a literal, readable
   // empty. A failure, an all-opaque answer, or off-domain filler (the site:
@@ -1107,6 +1110,7 @@ async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRan
         sdResults = again;
         sdAttempt = reAttempt;
       } else {
+        if (again === null) _reaskFailed = true;
         log(`    ↻ Scrapingdog SERP: ${why} — re-ask ${again === null ? 'failed' : again.length === 0 ? 'came back empty' : 'was off-domain again'}, keeping the first answer`);
       }
     }
@@ -1117,7 +1121,7 @@ async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRan
       }
       if (!shouldEscalateOffDomainAnswer(true, emptyAuthoritative, secondOpinion)) {
         log('    ↺ Scrapingdog SERP: no on-domain results for the site: query — not cached 24h (press-night flow)');
-        if (negativeCacheTtlMs && !_chainTruncated) _negStore.set(query, cacheOpts, { results: sdResults, provider: 'scrapingdog' });
+        if (negativeCacheTtlMs && !_chainTruncated && !_reaskFailed) _negStore.set(query, cacheOpts, { results: sdResults, provider: 'scrapingdog' });
         return { results: sdResults, provider: 'scrapingdog' };
       }
       // Press night with a second opinion: off-domain filler is an empty in
@@ -1145,7 +1149,7 @@ async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRan
     // 24h cache, so the next tick asks Scrapingdog again.
     if (shouldSkipSecondOpinion(sdResults, emptyAuthoritative, secondOpinion, sdAttempt.opaque)) {
       log('    ✓ Scrapingdog SERP: 0 organic results — final for this tick (no second opinion for this market), not cached');
-      if (negativeCacheTtlMs && !_chainTruncated) _negStore.set(query, cacheOpts, { results: [], provider: 'scrapingdog-empty-uncached' });
+      if (negativeCacheTtlMs && !_chainTruncated && !_reaskFailed) _negStore.set(query, cacheOpts, { results: [], provider: 'scrapingdog-empty-uncached' });
       return { results: [], provider: 'scrapingdog-empty-uncached' };
     }
     // Reaching BD/SB after an SD request really went out: tag their ledger
@@ -1263,6 +1267,8 @@ async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRan
     && emptyAuthoritative === false
     && !_chainTruncated
     && !_thirdSkipped
+    && !(_tokensDropped > 0 && results.length === 0)
+    && !_reaskFailed
   ) {
     // T11: the 24h cache above intentionally skipped this write (empty +
     // emptyAuthoritative:false), but the caller opted into a short negative
