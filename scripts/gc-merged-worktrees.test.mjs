@@ -203,7 +203,14 @@ test('snapshot classifyEntries: captures edits/untracked/deletes; refuses staged
   assert.match(snap.classifyEntries([{ xy: '??', path: 'sub/' }], size(1)).reason, /nested/);
   assert.match(snap.classifyEntries([{ xy: '??', path: 'big' }], size(snap.MAX_FILE_BYTES + 1)).reason, /over 20MB/);
   assert.match(snap.classifyEntries([{ xy: '??', path: 'sock' }], () => null).reason, /not a regular file/);
-  assert.deepEqual(snap.hiddenFromStatus('H a.js\0h b.js\0S c.js\0'), ['b.js', 'c.js']);
+  const B = 'a'.repeat(40);
+  const hidden = snap.hiddenFromStatus(`H 100644 ${B} 0\ta.js\0h 100644 ${B} 0\tb.js\0S 100644 ${B} 0\tc d.js\0`);
+  assert.deepEqual(hidden.map((h) => [h.tag, h.path]), [['h', 'b.js'], ['S', 'c d.js']]);
+  const none = () => { throw new Error('must not hash'); };
+  assert.equal(snap.riskyHidden([{ tag: 'S', blob: B, path: 'gone' }], { exists: () => false, hashOf: none }), null, 'sparse-omitted file is safe');
+  assert.equal(snap.riskyHidden([{ tag: 'S', blob: B, path: 'x' }], { exists: () => true, hashOf: () => [B] }), null, 'on disk, unchanged');
+  assert.equal(snap.riskyHidden([{ tag: 'S', blob: B, path: 'x' }], { exists: () => true, hashOf: () => ['b'.repeat(40)] }), 'x');
+  assert.equal(snap.riskyHidden([{ tag: 'h', blob: B, path: 'y' }], { exists: () => false, hashOf: () => [''] }), 'y', 'assume-unchanged deleted file refuses');
   assert.deepEqual(snap.parseStatusZ(' R new.js\0old.js\0?? x\0').map((e) => e.path), ['new.js', 'x']);
   assert.match(snap.snapshotRef('/x/job-linear-BRO-1-ab', new Date('2026-11-29T01:02:03Z')), /^refs\/gc-snapshots\/job-linear-BRO-1-ab-20261129-010203$/);
 });
@@ -248,6 +255,12 @@ test('snapshot(): commit holds the exact working tree (parent HEAD), worktree in
     g('update-index', '--assume-unchanged', 'a.js');
     assert.match(snap.snapshot(repo, { checkOnly: true }).reason, /assume-unchanged\/skip-worktree path a\.js/);
     g('update-index', '--no-assume-unchanged', 'a.js');
+    // Sparse checkout: a skip-worktree file absent from disk does not block, and its blob stays in the snapshot.
+    fs.writeFileSync(path.join(repo, 'sparse.js'), 's\n'); g('add', 'sparse.js'); g('commit', '-qm', 'sp', '--', 'sparse.js');
+    g('update-index', '--skip-worktree', 'sparse.js'); fs.rmSync(path.join(repo, 'sparse.js'));
+    const sp = snap.snapshot(repo, { now: new Date('2026-11-29T02:00:00Z') });
+    assert.equal(sp.eligible, true, sp.reason);
+    assert.equal(g('show', `${sp.ref}:sparse.js`), 's\n');
     g('add', 'a.js'); fs.writeFileSync(path.join(repo, 'a.js'), 'again\n');
     assert.match(snap.snapshot(repo).reason, /staged and unstaged/);
   } finally { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }

@@ -78,12 +78,28 @@ function classifyEntries(entries, sizeOf) {
   return { eligible: true, reason: 'snapshot-able', files: entries.length, bytes };
 }
 
-/** Pure: `git ls-files -v` output -> paths git status cannot see changes to
- *  (assume-unchanged = lowercase tag, skip-worktree = S). Their edits would be
- *  missing from a snapshot, so any such path refuses. */
-function hiddenFromStatus(lsFilesV) {
-  return String(lsFilesV).split('\0').filter(Boolean)
-    .filter((l) => /^[a-zS] /.test(l)).map((l) => l.slice(2));
+/** Pure: `git ls-files -s -v -z` -> [{tag, blob, path}] for entries git
+ *  status cannot see changes to (assume-unchanged = lowercase tag,
+ *  skip-worktree = S). */
+function hiddenFromStatus(lsFilesSV) {
+  const out = [];
+  for (const l of String(lsFilesSV).split('\0')) {
+    const m = /^([a-zS]) \d+ ([0-9a-f]+) \d\t(.+)$/.exec(l);
+    if (m) out.push({ tag: m[1], blob: m[2], path: m[3] });
+  }
+  return out;
+}
+
+/** Pure: which hidden entries could hide an edit? A skip-worktree file absent
+ *  from disk is a sparse-checkout omission (every job worktree has ~37k): the
+ *  snapshot keeps its index blob, nothing is lost. A hidden file that IS on
+ *  disk is fine only when its content hashes to the index blob. */
+function riskyHidden(hidden, { exists, hashOf }) {
+  const present = hidden.filter((h) => !(h.tag === 'S' && !exists(h.path)));
+  if (!present.length) return null;
+  const hashes = hashOf(present.map((h) => h.path));
+  const bad = present.find((h, i) => hashes[i] !== h.blob);
+  return bad ? bad.path : null;
 }
 
 /** Pure: ref name for a worktree directory (git check-ref-format safe). */
@@ -99,6 +115,12 @@ function git(wt, args, env) {
   });
   if (r.status !== 0) throw new Error(`git ${args[0]} failed: ${(r.stderr || r.error || '').toString().trim().slice(0, 200)}`);
   return r.stdout;
+}
+
+function hashPaths(wt, paths) {
+  const r = spawnSync('git', ['-C', wt, 'hash-object', '--stdin-paths'], { input: paths.join('\n') + '\n', encoding: 'utf8', timeout: 120000, maxBuffer: 64 * 1024 * 1024 });
+  if (r.status !== 0) throw new Error('git hash-object failed');
+  return r.stdout.trim().split('\n');
 }
 
 function statusOf(wt) {
@@ -121,8 +143,11 @@ function workingTree(wt) {
 }
 
 function evaluate(wt, { openHandles = hasOpenHandles } = {}) {
-  const hidden = hiddenFromStatus(git(wt, ['ls-files', '-v', '-z']));
-  if (hidden.length) return { raw: '', verdict: { eligible: false, reason: `assume-unchanged/skip-worktree path ${hidden[0]}` } };
+  const risky = riskyHidden(hiddenFromStatus(git(wt, ['ls-files', '-s', '-v', '-z'])), {
+    exists: (p) => { try { fs.lstatSync(path.join(wt, p)); return true; } catch { return false; } },
+    hashOf: (paths) => hashPaths(wt, paths),
+  });
+  if (risky) return { raw: '', verdict: { eligible: false, reason: `assume-unchanged/skip-worktree path ${risky}` } };
   const raw = statusOf(wt);
   const entries = parseStatusZ(raw);
   const verdict = classifyEntries(entries, (p) => {
@@ -194,7 +219,7 @@ function snapshot(wt, { checkOnly = false, now = new Date(), openHandles } = {})
   return { ...verdict, ref, commit };
 }
 
-module.exports = { parseStatusZ, classifyEntries, hiddenFromStatus, snapshotRef, snapshot, verifyAgainst, REF_PREFIX, MAX_FILE_BYTES };
+module.exports = { parseStatusZ, classifyEntries, hiddenFromStatus, riskyHidden, snapshotRef, snapshot, verifyAgainst, REF_PREFIX, MAX_FILE_BYTES };
 
 if (require.main === module) {
   const arg = (k) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : null; };
