@@ -5126,7 +5126,9 @@ jobs:
       - name: Orphaned typo-variant wrongAttribution guard (BRO-8524)
         # New gate lands advisory first (CLAUDE.md section 19); fixtures only.
         continue-on-error: true
-        run: node scripts/test-orphaned-typo-attribution.js
+        run: |
+          node scripts/test-orphaned-typo-attribution.js
+          node scripts/audit-orphaned-typo-attribution.js
 
       - name: Gap-audit URL identity guard (BRO-8524)
         # New gate lands advisory first (CLAUDE.md section 19); fixtures only.
