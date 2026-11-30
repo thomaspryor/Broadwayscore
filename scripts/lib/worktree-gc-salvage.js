@@ -41,14 +41,16 @@ const DEFAULT_MIN_AGE_MIN = 30;
 // untracked one; a deleted one has nothing to lose (its content is committed).
 const SESSION_NOTE_RE = /^(STATE\.md|HANDOFF[^/]*\.md|\.wrapup-block\.txt)$/;
 /** Pure: a tracked status entry the salvage may still accept. */
+// Work-tree-only changes (' M' / ' D'): a staged note has an index version the
+// working-tree copy would not preserve, so it keeps the worktree.
 function isTrackedSessionNote(e) {
-  return SESSION_NOTE_RE.test(e.path) && /^[ MD]{2}$/.test(e.xy) && e.xy !== '  ';
+  return SESSION_NOTE_RE.test(e.path) && (e.xy === ' M' || e.xy === ' D');
 }
 /** Pure: tracked cron/audit churn alongside the notes. Same class
  *  gc-merged-worktrees.sh's is_safe_dirty() discards (data/audit/*); it is not
  *  copied, only tolerated, so a STATE.md edit plus ledger churn is reclaimable. */
 function isTrackedAuditChurn(e) {
-  return /^data\/audit\/[^/]/.test(e.path) && !e.path.includes('..') && /^[ MD]{2}$/.test(e.xy) && e.xy !== '  ';
+  return /^data\/audit\/[^/]/.test(e.path) && !e.path.includes('..') && (e.xy === ' M' || e.xy === ' D');
 }
 
 /** `git status --porcelain -z` -> [{xy, path}]. Rename/copy entries carry a
@@ -129,7 +131,7 @@ function inspect(wt, nowMs, minAgeMin) {
   const entries = parseStatusZ(st.stdout);
   const files = [];
   for (const e of entries) {
-    if (e.xy !== '??' && !(isTrackedSessionNote(e) && e.xy.includes('M'))) continue;
+    if (e.xy !== '??' && !(isTrackedSessionNote(e) && e.xy === ' M')) continue;
     try {
       const s = fs.lstatSync(path.join(wt, e.path));
       files.push({ rel: e.path, size: s.size, isSymlink: s.isSymbolicLink() || !s.isFile(), mtimeMs: s.mtimeMs });

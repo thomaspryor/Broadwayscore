@@ -18,6 +18,7 @@
  * names them. Worktrees and unmerged work are never touched here.
  *
  * CLI: disk-headroom-tiers.js --floor-gb=40 [--dry-run] [--free-gb=N]
+ * (Playwright browsers are deliberately not a tier; see defaultTiers.)
  * stdout: log lines, then a final `RESULT freed_kb=<n> before_gb=<a> after_gb=<b> below_floor=<0|1>`.
  * --free-gb only fakes the starting measurement (tests); later re-measures use df.
  */
@@ -26,20 +27,22 @@ const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-/** Tiers in escalation order: cheapest-to-regenerate first. */
+/** Tiers in escalation order: cheapest-to-regenerate first. busy = process
+ *  names that may be using the tier right now (pgrep -x); a busy tier is skipped
+ *  this run rather than pulled out from under a live `npm ci` or Codex.
+ *  No Playwright tier: an older browser revision can still be pinned by a
+ *  worktree, and a missing browser falls through to paid scrape providers. */
 function defaultTiers(home = os.homedir()) {
   const c = (p) => path.join(home, 'Library/Caches', p);
   return [
-    { id: 'package-caches', targets: [path.join(home, '.npm/_cacache'), c('Yarn'), c('pip'), c('node-gyp'), c('CocoaPods')] },
-    { id: 'playwright-old-browsers', playwrightRoots: [c('ms-playwright'), c('ms-playwright-mcp')] },
-    { id: 'codex-caches', targets: [c('com.openai.codex'), c('Codex')] },
+    { id: 'package-caches', busy: ['npm', 'npx', 'yarn', 'pip', 'pip3', 'pod'], targets: [path.join(home, '.npm/_cacache'), c('Yarn'), c('pip'), c('node-gyp'), c('CocoaPods')] },
+    { id: 'codex-caches', busy: ['Codex', 'codex'], targets: [c('com.openai.codex'), c('Codex')] },
   ];
 }
 
 const SAFE_CACHE_RE = [
   /\/\.npm\/_cacache$/,
   /\/Library\/Caches\/(Yarn|pip|node-gyp|CocoaPods|com\.openai\.codex|Codex)$/,
-  /\/Library\/Caches\/ms-playwright(-mcp)?\/[A-Za-z0-9_]+-\d+$/,
 ];
 const FORBIDDEN_RE = /(\/\.ssh|\/\.aws|\/\.gnupg|\/\.keys|\/Keychains|\/Cookies|browser-profiles|\/\.config\/gh|\/\.netrc|\.claude\/worktrees)/;
 
@@ -49,22 +52,6 @@ function isSafeCacheTarget(p, home = os.homedir()) {
   if (!s.startsWith(path.resolve(home) + path.sep)) return false;
   if (s.includes('..') || FORBIDDEN_RE.test(s)) return false;
   return SAFE_CACHE_RE.some((re) => re.test(s));
-}
-
-/** Pure: in a Playwright browser cache, every `<name>-<rev>` dir except the
- *  newest revision of each name (an older one is only kept by a pinned
- *  playwright, which re-downloads it on demand). */
-function oldPlaywrightRevisions(entries) {
-  const newest = new Map();
-  const parsed = [];
-  for (const e of entries) {
-    const m = /^([A-Za-z0-9_]+)-(\d+)$/.exec(e);
-    if (!m) continue;
-    const rev = Number(m[2]);
-    parsed.push({ e, name: m[1], rev });
-    if (!newest.has(m[1]) || rev > newest.get(m[1])) newest.set(m[1], rev);
-  }
-  return parsed.filter((x) => x.rev < newest.get(x.name)).map((x) => x.e);
 }
 
 /** Pure: which tiers to run. Below the floor, tiers run in order until the
@@ -100,39 +87,55 @@ function freeGbOf(p) {
   } catch { return NaN; }
 }
 
-/** I/O: concrete existing, allowlisted paths for one tier. */
+/** I/O: the path's real location is exactly where its name says (no
+ *  symlinked ancestor or leaf redirects the delete somewhere else). */
+function notRedirected(p, home) {
+  try {
+    if (fs.lstatSync(p).isSymbolicLink()) return false;
+    return fs.realpathSync(p) === path.join(fs.realpathSync(home), path.relative(home, p));
+  } catch { return false; }
+}
+
+/** I/O: concrete existing, allowlisted, non-redirected paths for one tier. */
 function resolveTierTargets(tier, home) {
-  const out = [...(tier.targets || [])];
-  for (const root of tier.playwrightRoots || []) {
-    let entries = [];
-    try { entries = fs.readdirSync(root); } catch { continue; }
-    out.push(...oldPlaywrightRevisions(entries).map((e) => path.join(root, e)));
-  }
-  return out.filter((p) => fs.existsSync(p) && isSafeCacheTarget(p, home));
+  return (tier.targets || []).filter((p) => fs.existsSync(p) && isSafeCacheTarget(p, home) && notRedirected(p, home));
+}
+
+function busyProcess(names, isRunning) {
+  return (names || []).find((n) => isRunning(n)) || null;
+}
+function pgrepRunning(name) {
+  try { execFileSync('pgrep', ['-x', name], { stdio: 'ignore', timeout: 5000 }); return true; } catch { return false; }
 }
 
 function fmt(kb) { const gb = kb / 1048576; return gb >= 1 ? `${gb.toFixed(1)}GB` : `${Math.round(kb / 1024)}MB`; }
 
-function run({ floorGb, dryRun, freeGbOverride, home = os.homedir(), measurePath = home, log = console.log }) {
-  const before = Number.isFinite(freeGbOverride) ? freeGbOverride : freeGbOf(measurePath);
+function run({ floorGb, dryRun, freeGbOverride, home = os.homedir(), measurePath = home, log = console.log, isRunning = pgrepRunning }) {
+  const measure = (freedKb) => (Number.isFinite(freeGbOverride) ? freeGbOverride + Math.floor(freedKb / 1048576) : freeGbOf(measurePath));
+  const before = measure(0);
   const tiers = defaultTiers(home).map((t) => {
     const targets = resolveTierTargets(t, home).map((p) => ({ p, kb: duKb(p) }));
-    return { id: t.id, targets, kb: targets.reduce((s, x) => s + x.kb, 0) };
+    return { id: t.id, busy: t.busy, targets, kb: targets.reduce((s, x) => s + x.kb, 0) };
   });
-  const picked = selectTiers({ freeGb: before, floorGb, tierSizesKb: tiers });
+  // Re-measured after each tier (not projected from du estimates): APFS
+  // snapshots and concurrent writers mean freed bytes and free space differ.
+  const picked = [];
   let freed = 0;
   let after = before;
-  for (const id of picked) {
-    const t = tiers.find((x) => x.id === id);
-    for (const { p, kb } of t.targets) {
-      if (!isSafeCacheTarget(p, home)) continue; // re-check right before delete
-      if (dryRun) { log(`WOULD-CLEAN  headroom tier=${id} ${p} — ${fmt(kb)}`); freed += kb; continue; }
-      try { fs.rmSync(p, { recursive: true, force: true }); freed += kb; log(`CLEAN  headroom tier=${id} ${p} — freed ${fmt(kb)}`); } catch (e) { log(`WARN  headroom tier=${id} ${p} — ${e.message}`); }
-    }
-    if (!dryRun) {
-      after = Number.isFinite(freeGbOverride) ? before + Math.floor(freed / 1048576) : freeGbOf(measurePath);
+  if (Number.isFinite(before) && Number.isFinite(floorGb) && before < floorGb) {
+    for (const t of tiers) {
       if (after >= floorGb) break;
-    } else after = before + Math.floor(freed / 1048576);
+      if (!(t.kb > 0)) continue;
+      const busy = busyProcess(t.busy, isRunning);
+      if (busy) { log(`SKIP  headroom tier=${t.id} — ${busy} is running`); continue; }
+      picked.push(t.id);
+      for (const { p, kb } of t.targets) {
+        if (!isSafeCacheTarget(p, home) || !notRedirected(p, home)) continue; // re-check right before delete
+        if (dryRun) { log(`WOULD-CLEAN  headroom tier=${t.id} ${p} — ${fmt(kb)}`); freed += kb; continue; }
+        try { fs.rmSync(p, { recursive: true, force: true }); freed += kb; log(`CLEAN  headroom tier=${t.id} ${p} — freed ${fmt(kb)}`); } catch (e) { log(`WARN  headroom tier=${t.id} ${p} — ${e.message}`); }
+      }
+      after = dryRun ? before + Math.floor(freed / 1048576) : measure(freed);
+    }
   }
   const below = Number.isFinite(after) && after < floorGb ? 1 : 0;
   if (picked.length) log(`ESCALATE  headroom floor ${floorGb}GB: tiers=${picked.join(',')} freed ${fmt(freed)} — free ${before}GB -> ${after}GB${dryRun ? ' (dry-run)' : ''}`);
@@ -140,7 +143,7 @@ function run({ floorGb, dryRun, freeGbOverride, home = os.homedir(), measurePath
   return { freed, before, after, below, picked };
 }
 
-module.exports = { defaultTiers, isSafeCacheTarget, oldPlaywrightRevisions, selectTiers, run };
+module.exports = { defaultTiers, isSafeCacheTarget, selectTiers, busyProcess, run };
 
 if (require.main === module) {
   const arg = (n) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : ''; };
@@ -150,10 +153,15 @@ if (require.main === module) {
   // WORKTREE_GC_LOCK_DIR / WORKTREE_GC_SALVAGE_DIR), so no override can point
   // the deletes at a real home.
   const h = arg('home');
-  if (h && (h.includes('..') || !/^(\/tmp\/|\/private\/tmp\/|\/var\/folders\/|\/private\/var\/folders\/)/.test(h))) {
+  const tmpRoots = ['/tmp/', '/private/tmp/', '/var/folders/', '/private/var/folders/'];
+  for (const t of [os.tmpdir()]) { tmpRoots.push(t.endsWith('/') ? t : `${t}/`); try { tmpRoots.push(`${fs.realpathSync(t)}/`); } catch { /* none */ } }
+  if (h && (h.includes('..') || !tmpRoots.some((r) => h.startsWith(r)))) {
     console.log(`WARN  headroom --home rejected (not a temp dir): ${h}`);
     console.log('RESULT freed_kb=0 before_gb=? after_gb=? below_floor=0');
     process.exit(0);
   }
-  run({ home: h || os.homedir(), floorGb, dryRun: process.argv.includes('--dry-run'), freeGbOverride: fg === '' ? NaN : Number(fg), measurePath: arg('measure-path') || os.homedir() });
+  // Busy-process override: honoured only with the temp-home seam (a test runner
+  // launched by `npm test` would otherwise always look like a busy npm).
+  const testNoBusy = Boolean(h) && process.env.WORKTREE_GC_HEADROOM_IGNORE_BUSY === '1';
+  run({ ...(testNoBusy ? { isRunning: () => false } : {}), home: h || os.homedir(), floorGb, dryRun: process.argv.includes('--dry-run'), freeGbOverride: fg === '' ? NaN : Number(fg), measurePath: arg('measure-path') || os.homedir() });
 }
