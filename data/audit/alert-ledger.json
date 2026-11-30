@@ -32378,15 +32378,14 @@
       "firstSeen": "2026-10-29T23:10:05.416Z",
       "incidentOpenedAt": "2026-11-29T08:21:13.074Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T05:45:50.616Z",
-      "lastNotifiedAt": "2026-11-29T08:21:13.074Z",
-      "lastSurfacedAt": "2026-11-29T08:21:13.074Z",
-      "notifyCount": 10,
+      "lastSeen": "2026-11-30T15:32:45.913Z",
+      "lastNotifiedAt": "2026-11-30T15:32:45.913Z",
+      "lastSurfacedAt": "2026-11-30T15:32:45.913Z",
+      "notifyCount": 11,
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 7,
-      "sweptTracker": "BRO-7020",
-      "silentRefires": 8
+      "sweptTracker": "BRO-7020"
     },
     "land:land/bro-6546-voidfix": {
       "status": "resolved",
@@ -38090,21 +38089,18 @@
       "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/critic-spelling-duplicates-live-data.test.mjs::reviews.json: no NEW critic page split by a byline spelling variant": {
-      "status": "resolved",
-      "disposition": "digest",
+      "status": "open",
+      "disposition": "auto",
       "title": "Live-data test failing: reviews.json: no NEW critic page split by a byline spelling variant (tests/unit/critic-spelling-duplicates-live-data.test.mjs)",
       "firstSeen": "2026-11-06T04:56:22.650Z",
-      "incidentOpenedAt": "2026-11-26T04:15:04.277Z",
+      "incidentOpenedAt": "2026-11-30T15:32:44.971Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-29T01:27:33.938Z",
-      "lastNotifiedAt": "2026-11-28T15:45:57.237Z",
-      "lastSurfacedAt": "2026-11-27T14:27:19.135Z",
-      "notifyCount": 16,
+      "lastSeen": "2026-11-30T15:32:44.971Z",
+      "lastNotifiedAt": "2026-11-30T15:32:44.971Z",
+      "lastSurfacedAt": "2026-11-30T15:32:44.971Z",
+      "notifyCount": 17,
       "cardId": null,
-      "linearIdentifier": "BRO-7855",
-      "silentRefires": 3,
-      "resolvedAt": "2026-11-29T08:21:13.668Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": "BRO-7855"
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -40465,12 +40461,13 @@
       "firstSeen": "2026-11-09T13:43:08.396Z",
       "incidentOpenedAt": "2026-11-27T14:27:19.775Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T05:45:50.663Z",
+      "lastSeen": "2026-11-30T15:32:45.961Z",
       "lastNotifiedAt": "2026-11-30T05:45:50.663Z",
       "lastSurfacedAt": "2026-11-30T05:45:50.663Z",
       "notifyCount": 5,
       "cardId": null,
-      "linearIdentifier": "BRO-8540"
+      "linearIdentifier": "BRO-8540",
+      "silentRefires": 1
     },
     "opening-night-remediation-exhausted-t1-missing:msblackforpresident-off-broadway-2026": {
       "status": "resolved",
@@ -42466,13 +42463,12 @@
       "firstSeen": "2026-11-11T15:05:44.026Z",
       "incidentOpenedAt": "2026-11-29T08:21:13.136Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T05:45:57.037Z",
-      "lastNotifiedAt": "2026-11-29T08:21:13.136Z",
-      "lastSurfacedAt": "2026-11-29T08:21:13.136Z",
-      "notifyCount": 6,
+      "lastSeen": "2026-11-30T15:32:46.101Z",
+      "lastNotifiedAt": "2026-11-30T15:32:46.101Z",
+      "lastSurfacedAt": "2026-11-30T15:32:46.101Z",
+      "notifyCount": 7,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 7
+      "linearIdentifier": null
     },
     "land:land/bro-7373-cost": {
       "status": "open",
@@ -46610,7 +46606,7 @@
       "firstSeen": "2026-11-19T18:03:56.896Z",
       "incidentOpenedAt": "2026-11-29T17:41:20.219Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T05:45:50.564Z",
+      "lastSeen": "2026-11-30T15:32:44.920Z",
       "lastNotifiedAt": "2026-11-29T17:41:20.219Z",
       "lastSurfacedAt": "2026-11-29T17:41:20.219Z",
       "notifyCount": 5,
@@ -46618,7 +46614,7 @@
       "linearIdentifier": null,
       "notifyCountAtRelease": 4,
       "sweptTracker": "BRO-8033",
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "land:land/bro-7847-ledger-persist": {
       "status": "resolved",
@@ -46987,13 +46983,13 @@
       "firstSeen": "2026-11-20T13:18:47.633Z",
       "incidentOpenedAt": "2026-11-30T03:33:03.598Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T05:45:50.601Z",
+      "lastSeen": "2026-11-30T15:32:44.947Z",
       "lastNotifiedAt": "2026-11-30T03:33:03.598Z",
       "lastSurfacedAt": "2026-11-30T03:33:03.598Z",
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history (when data/reviews.json is present): every on-time outlet has a source or a gap": {
       "status": "resolved",
@@ -49472,13 +49468,13 @@
       "firstSeen": "2026-11-23T14:53:31.566Z",
       "incidentOpenedAt": "2026-11-23T14:53:31.566Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T05:45:57.057Z",
+      "lastSeen": "2026-11-30T15:32:46.124Z",
       "lastNotifiedAt": "2026-11-29T17:41:21.084Z",
       "lastSurfacedAt": "2026-11-29T17:41:21.084Z",
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": "BRO-8344",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "land:land/bro-8150-fn-size-guard": {
       "status": "resolved",
@@ -50341,7 +50337,7 @@
       "silentRefires": 22
     },
     "live-data-test:scripts/newsletter/editorial-overrides.generate.test.mjs::the same week in the Broadway edition does not get the West End exception": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: the same week in the Broadway edition does not get the West End exception (scripts/newsletter/editorial-overrides.generate.test.mjs)",
       "firstSeen": "2026-11-24T07:48:45.483Z",
@@ -50353,7 +50349,9 @@
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": "BRO-8386",
-      "silentRefires": 3
+      "silentRefires": 3,
+      "resolvedAt": "2026-11-30T15:32:46.264Z",
+      "resolveReason": "live-data test green"
     },
     "opening-night-remediation-exhausted-t1-missing:the-afronauts-west-end-2026": {
       "status": "open",
@@ -52293,7 +52291,7 @@
       "silentRefires": 1
     },
     "live-data-test:scripts/newsletter/editorial-overrides.generate.test.mjs::West End 2026-11-09 features Pride under its plain title with a \"moved\" editorial note": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: West End 2026-11-09 features Pride under its plain title with a \"moved\" editorial note (scripts/newsletter/editorial-overrides.generate.test.mjs)",
       "firstSeen": "2026-11-28T17:32:44.707Z",
@@ -52305,7 +52303,9 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 5,
+      "resolvedAt": "2026-11-30T15:32:46.286Z",
+      "resolveReason": "live-data test green"
     },
     "land-preexisting:scripts/newsletter/editorial-overrides.generate.test.mjs::West End 2026-11-09 features Pride under i#b49374cb83": {
       "status": "open",
@@ -52551,13 +52551,13 @@
       "firstSeen": "2026-11-29T01:27:33.964Z",
       "incidentOpenedAt": "2026-11-29T01:27:33.964Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T05:45:50.632Z",
+      "lastSeen": "2026-11-30T15:32:45.939Z",
       "lastNotifiedAt": "2026-11-30T03:33:03.641Z",
       "lastSurfacedAt": "2026-11-30T03:33:03.641Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "live-data-test:tests/unit/tour-runtime-coverage.test.mjs::every national tour has a runtime, or is a documented gap": {
       "status": "resolved",
