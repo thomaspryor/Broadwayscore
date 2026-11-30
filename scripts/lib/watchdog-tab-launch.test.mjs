@@ -48,3 +48,13 @@ test('create() returning null is journaled and retried', () => {
   assert.equal(out.ok, true); assert.equal(out.attempt, 3);
   assert.deepEqual(journal.map((j) => j.reason), ['new-workspace-failed', 'new-workspace-failed']);
 });
+
+test('verifySec 0 skips verification', () => {
+  const out = launchVerifiedTab({ now: () => 0, sleep() {}, create: () => 'workspace:1', close() {}, readHeartbeat: () => null, verifySec: 0 });
+  assert.equal(out.ok, true); assert.equal(out.unverified, true);
+});
+
+test('heartbeat from a dead pid does not verify', () => {
+  assert.equal(bootedHeartbeat({ ts: new Date(2000).toISOString(), mode: 'dashboard', pid: 9 }, 1000, () => false), false);
+  assert.equal(bootedHeartbeat({ ts: new Date(2000).toISOString(), mode: 'dashboard', pid: 9 }, 1000, () => true), true);
+});

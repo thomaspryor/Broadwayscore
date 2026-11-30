@@ -149,6 +149,7 @@ async function runHealth({ liveWorkspaces, ledgerRows }) {
     ledger.LEDGER_PATH = saved.lp; cmuxws.listWorkspaces = saved.lw;
     source.fetchLinearWatchdogTasks = saved.fl; router.routeAlert = saved.ra;
     process.env.HOME = prevHome;
+    delete process.env.WATCHDOG_TAB_VERIFY_SEC;
     if (prevDisabled === undefined) delete process.env.DISPATCH_WATCHDOG_DISABLED;
     else process.env.DISPATCH_WATCHDOG_DISABLED = prevDisabled;
   }
@@ -213,6 +214,7 @@ async function runEnsureTab({ hb }) {
   const prevHome = process.env.HOME;
   const prevDisabled = process.env.DISPATCH_WATCHDOG_DISABLED;
   process.env.HOME = HEALTH_HOME;
+  process.env.WATCHDOG_TAB_VERIFY_SEC = '0'; // cmux is mocked: nothing will boot a dashboard
   delete process.env.DISPATCH_WATCHDOG_DISABLED;
   const wd = require('./dispatch-watchdog.js');
   const cmuxws = require('./lib/cmux-workspaces.js');

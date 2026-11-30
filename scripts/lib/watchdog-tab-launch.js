@@ -13,18 +13,22 @@
 
 const DEFAULTS = { attempts: 3, verifySec: 45, pollMs: 1000 };
 
-function bootedHeartbeat(hb, launchedAtMs) {
+function bootedHeartbeat(hb, launchedAtMs, pidAlive = null) {
   if (!hb || !hb.ts) return false;
+  // A late heartbeat from a closed earlier attempt must not verify this one.
+  if (pidAlive && !pidAlive(hb.pid)) return false;
   if (hb.mode === 'starting' || hb.mode === 'restarting') return false;
   const t = Date.parse(hb.ts);
   return Number.isFinite(t) && t >= launchedAtMs;
 }
 
-function launchVerifiedTab({ create, close, readHeartbeat, journal = () => {}, sleep, now = Date.now, attempts = DEFAULTS.attempts, verifySec = DEFAULTS.verifySec, pollMs = DEFAULTS.pollMs }) {
+function launchVerifiedTab({ create, close, readHeartbeat, journal = () => {}, pidAlive = null, sleep, now = Date.now, attempts = DEFAULTS.attempts, verifySec = DEFAULTS.verifySec, pollMs = DEFAULTS.pollMs }) {
   let lastRef = null;
   for (let attempt = 1; attempt <= attempts; attempt++) {
     const launchedAt = now();
     const ref = create();
+    // verifySec <= 0 turns verification off (tests with a mocked cmux).
+    if (ref && verifySec <= 0) return { ok: true, ref, attempt, unverified: true };
     if (!ref) {
       journal({ attempt, reason: 'new-workspace-failed' });
       continue;
@@ -32,7 +36,7 @@ function launchVerifiedTab({ create, close, readHeartbeat, journal = () => {}, s
     lastRef = ref;
     const deadline = launchedAt + verifySec * 1000;
     while (true) {
-      if (bootedHeartbeat(readHeartbeat(), launchedAt)) return { ok: true, ref, attempt };
+      if (bootedHeartbeat(readHeartbeat(), launchedAt, pidAlive)) return { ok: true, ref, attempt };
       if (now() >= deadline) break;
       sleep(pollMs);
     }

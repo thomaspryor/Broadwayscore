@@ -858,6 +858,8 @@ function createTab() {
     close: (ref) => cmuxws.closeWorkspace(ref),
     readHeartbeat: () => readJson(HEARTBEAT_PATH),
     sleep: sleepSync,
+    pidAlive,
+    verifySec: process.env.WATCHDOG_TAB_VERIFY_SEC !== undefined ? Number(process.env.WATCHDOG_TAB_VERIFY_SEC) : undefined,
     journal: (j) => {
       console.error(`watchdog: crowned tab launch attempt ${j.attempt} failed (${j.reason}${j.ref ? ` ${j.ref}` : ''})`);
       try { dispatchLedger.appendEntry({ event: 'watchdog-launch-failed', taskId: 'watchdog', workspaceRef: j.ref || null, reason: j.reason, attempt: j.attempt }); } catch { /* ledger is best-effort */ }
