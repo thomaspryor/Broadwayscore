@@ -34,6 +34,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { isMainModule } from '../lib/is-main-module.mjs';
 
 const require_ = createRequire(import.meta.url);
 const { parseShowsText, parseStateText, fixRefusal } = require_('../lib/newsletter-sent-reconcile.js');
@@ -183,6 +184,6 @@ async function main() {
   if (anyDrift && !doFix) process.exit(1);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMainModule(import.meta.url)) {
   main().catch((e) => { console.error(e.stack || e); process.exit(1); });
 }
