@@ -156,7 +156,7 @@ async function main() {
       await routeAlert({
         conditionKey: fKey, disposition: 'digest', severity: 'error', cooldownHours: 24,
         title: `${r.workflow} is running ${pct}% of the time it should`,
-        description: `In the last ${args.days} days GitHub started ${r.actual} scheduled runs of ${r.workflow} where its cron (${r.crons.join(', ')}) calls for ${r.expected}${r.basis && r.basis !== 'cron' ? ` (floor: one run per declared CRITICAL_CRONS band, ${r.basis})` : ''}. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.`,
+        description: `In the last ${args.days} days GitHub started ${r.actual} ${r.redispatchCovered ? 'runs (scheduled or redispatched)' : 'scheduled runs'} of ${r.workflow} where its cron (${r.crons.join(', ')}) calls for ${r.expected}${r.basis && r.basis !== 'cron' ? ` (floor: one run per declared CRITICAL_CRONS band, ${r.basis})` : ''}. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.`,
         hint: `Dropped schedules are a GitHub platform behavior (memory feedback_github_cron_delays.md). Fix: opt the workflow into scripts/cron-redispatch.js (a \`redispatched\` workflow_dispatch input plus a check-cron-health.yml CRITICAL_CRONS entry) or add a launchd backup trigger. Re-measure: node scripts/check-cron-fire-rate.js --workflows=${r.workflow} --dry-run`,
         fields: [{ name: 'Fired / expected', value: `${r.actual} / ${r.expected} (${pct}%)` }],
       });

@@ -72,3 +72,9 @@ test('every sub-daily CRITICAL_CRONS workflow is judged on its band, never the l
   }
   assert.ok(checked > 20, `registry parsed (${checked} entries)`);
 });
+
+test('CRITICAL_CRONS lists each workflow once (judgeBasis takes the first entry)', () => {
+  const seen = new Map();
+  for (const e of criticalEntries()) seen.set(e.workflow, (seen.get(e.workflow) || 0) + 1);
+  assert.deepEqual([...seen].filter(([, n]) => n > 1), []);
+});
