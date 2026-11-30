@@ -2878,6 +2878,8 @@ const rowCache = rowCacheLib.createRowCache({
   tracker: rowCacheTracker,
   reviewTextsDir,
   fileOf: (r) => reviewSourceFile.get(r) || null,
+  // Every rowCacheEffect('<name>', ...) call needs its handler here (tests/unit/rebuild-row-cache.test.mjs checks).
+  effects: { exclusion: exclusionSideEffects },
 });
 const fpRecorder = rowCacheLib.createFingerprintRecorder(crossShowFingerprints);
 if (rowCache.enabled) rowCacheEffect = (name, args) => rowCache.effect(name, args);
