@@ -1,0 +1,30 @@
+// BRO-8475: retire-show accepts a duplicate whose title is a misspelling of the kept row's
+// (real rows from shows.json 2026-11-30). Real module is require()d (CLAUDE.md §15).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { applyRetireShow } = require('./retire-show-action.js');
+
+const kept = { id: 'liza-pulman-and-joe-stilgoe-hooray-for-holly-off-west-end-2026', title: 'Liza Pulman And Joe Stilgoe: Hooray For Holly', venue: 'Lyric Hammersmith', market: 'west-end', category: 'off-west-end', status: 'upcoming', previewsStartDate: '2026-12-14', closingDate: '2026-12-15' };
+const typo = { ...kept, id: 'liza-pulman-and-joestiloe-hooray-for-holly-off-west-end-2026', title: 'Liza Pulman And JoeStiloe: Hooray For Holly' };
+const run = (dup, over = {}) => {
+  const shows = [structuredClone(kept), { ...structuredClone(dup), ...over }];
+  const r = applyRetireShow(shows, { id: dup.id, expectTitle: shows[1].title, duplicateOf: kept.id, reason: 'BRO-8475 test' }, { reviewCount: () => 0, retire: () => true });
+  return { r, shows };
+};
+
+test('accepts the misspelt-title duplicate', () => {
+  const { r, shows } = run(typo);
+  assert.equal(r.ok, true, r.reason);
+  assert.deepEqual(shows.map(s => s.id), [kept.id]);
+});
+
+test('still refuses a different show, a far title, another house, or another run', () => {
+  assert.equal(run(typo, { title: 'Liza Pulman And Someone Else: Hooray For Holly' }).r.ok, false, 'different words');
+  assert.equal(run(typo, { venue: 'Wilton\'s Music Hall' }).r.ok, false, 'house');
+  assert.equal(run(typo, { previewsStartDate: '2027-12-14', closingDate: '2027-12-15' }).r.ok, false, 'return run');
+  const short = { ...kept, title: 'Hamlet' };
+  const r = applyRetireShow([structuredClone(short), { ...structuredClone(short), id: 'hamlet-x', title: 'Hamlat' }], { id: 'hamlet-x', expectTitle: 'Hamlat', duplicateOf: kept.id, reason: 'x' }, { reviewCount: () => 0, retire: () => true });
+  assert.equal(r.ok, false, 'short titles never match by distance');
+});
