@@ -23,7 +23,7 @@ test('row cache mode is set at job level: on for dispatch, write for cron', () =
   for (const s of job.steps) assert.ok(!(s.env && 'REBUILD_ROW_CACHE' in s.env), `${s.name} overrides the job-level mode`);
 });
 
-test('dispatch restores before the rebuild; only cron saves, after it', () => {
+test('dispatch restores before the rebuild; every successful run on main saves, after it', () => {
   const restore = step('Restore row cache');
   assert.match(restore.if, /github\.event_name == 'workflow_dispatch'/);
   assert.equal(restore.with.path, '.cache/rebuild-row-cache.json');
@@ -34,10 +34,10 @@ test('dispatch restores before the rebuild; only cron saves, after it', () => {
   const key = step('Row cache key');
   assert.match(key.if, /steps\.rebuild\.outcome == 'success'/);
   // Cron only, and only with a cache file: checked in the script so the if: stays fail-closed (BRO-3127).
-  assert.match(key.run, /"\$EVENT_NAME" != "workflow_dispatch"/);
-  assert.equal(key.env.EVENT_NAME, '${{ github.event_name }}');
+  assert.match(key.run, /"\$RUN_REF" = "refs\/heads\/main"/);
+  assert.equal(key.env.RUN_REF, '${{ github.ref }}');
   assert.match(key.run, /-s \.cache\/rebuild-row-cache\.json/);
-  assert.match(key.run, /date -u \+%Y%m%d%H/, 'per-run key so a quiet day still refreshes the cache');
+  assert.match(key.run, /date -u \+%Y%m%d%H%M%S/, 'per-run key: every save is its own entry, so a quiet day still refreshes the cache');
   assert.match(key.run, /save=true/);
   assert.doesNotMatch(JSON.stringify(job.steps), /rebuild-row-cache-v1-[^"]*run_id/);
   const save = step('Save row cache');
@@ -52,7 +52,19 @@ test('a successful save is pruned to the newest 2 with a token', () => {
   assert.equal(prune.if, "always() && steps.rebuild.outcome == 'success' && steps.row_cache_key.outputs.save == 'true'");
   assert.equal(prune['continue-on-error'], true);
   assert.equal(prune.env.GH_TOKEN, '${{ github.token }}');
-  assert.match(prune.run, /prune-github-actions-cache\.js "rebuild-row-cache-v1-" --ref="\$\{\{ github\.ref \}\}" --keep=2/);
+  assert.match(prune.run, /prune-github-actions-cache\.js "rebuild-row-cache-v1-" --ref="\$RUN_REF" --keep=2/);
+  assert.equal(prune.env.RUN_REF, '${{ github.ref }}');
   assert.equal(step('Save row cache').id, 'save_row_cache');
   assert.equal(wf.permissions.actions, 'write');
+});
+
+// BRO-8503 regression: the save was cron-only, cron runs come about once a day
+// while dispatch runs come every few minutes, so the cache never warmed. No
+// event or schedule check may come back on the key, save or prune steps.
+test('the row cache saves on every successful run on main, never gated to one event', () => {
+  for (const name of ['Row cache key', 'Save row cache', 'Prune row cache']) {
+    const s = step(name);
+    const text = JSON.stringify({ if: s.if, env: s.env, run: s.run, with: s.with });
+    assert.doesNotMatch(text, /event_name|EVENT_NAME|schedule|workflow_dispatch/, `${name} must not depend on the triggering event`);
+  }
 });

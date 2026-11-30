@@ -318,22 +318,27 @@ jobs:
           path: .cache/rebuild-fp-cache.json
           key: rebuild-fp-memo-v1-${{ hashFiles('scripts/lib/text-cleaning.js', 'scripts/lib/trailer-signatures.js', 'scripts/lib/page-furniture.js', 'scripts/lib/fingerprint-memo.js') }}-${{ steps.review_texts_checkout.outputs.sha }}
 
-      # BRO-8503: only cron (write mode) saves the row cache. The hour bucket
-      # gives each cron its own key, so a quiet day (same review-texts sha)
-      # still refreshes the cache instead of failing on an existing key and
-      # aging past the 6h limit. Pruned to the newest 2 right after (~150 MB
-      # each; actions-cache budget BRO-3887/BRO-7506).
+      # BRO-8503: every successful run on main saves the row cache, whatever
+      # its event: dispatch runs come every few minutes and cron only about
+      # once a day, so a cron-only save left the cache cold. Safe because the
+      # cache file is written whole (temp file + rename) only after the rebuild
+      # succeeded, replayed entries keep their first build time (so the 6h max
+      # age still forces a full rebuild), and the timestamp key gives each run
+      # its own entry (a same-second clash only fails the save, which is
+      # continue-on-error). Pruned to the newest 2 right after (~150 MB each;
+      # actions-cache budget BRO-3887/BRO-7506). A guard test keeps this off a
+      # schedule-only gate.
       - name: Row cache key
         id: row_cache_key
         # Fail-closed window (BRO-3127): the condition stays in an accepted
-        # shape, so the cron-only and file-exists checks live in the script.
+        # shape, so the main-only and file-exists checks live in the script.
         if: always() && steps.rebuild.outcome == 'success'
         env:
-          EVENT_NAME: ${{ github.event_name }}
+          RUN_REF: ${{ github.ref }}
           TEXTS_SHA: ${{ steps.review_texts_checkout.outputs.sha }}
         run: |
-          if [ "$EVENT_NAME" != "workflow_dispatch" ] && [ -s .cache/rebuild-row-cache.json ]; then
-            echo "key=rebuild-row-cache-v1-${TEXTS_SHA}-$(date -u +%Y%m%d%H)" >> "$GITHUB_OUTPUT"
+          if [ "$RUN_REF" = "refs/heads/main" ] && [ -s .cache/rebuild-row-cache.json ]; then
+            echo "key=rebuild-row-cache-v1-${TEXTS_SHA}-$(date -u +%Y%m%d%H%M%S)" >> "$GITHUB_OUTPUT"
             echo "save=true" >> "$GITHUB_OUTPUT"
           else
             echo "save=false" >> "$GITHUB_OUTPUT"
@@ -355,7 +360,8 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/prune-github-actions-cache.js "rebuild-row-cache-v1-" --ref="${{ github.ref }}" --keep=2
+          RUN_REF: ${{ github.ref }}
+        run: node scripts/prune-github-actions-cache.js "rebuild-row-cache-v1-" --ref="$RUN_REF" --keep=2
 
       # BRO-3127: this step (and everything through "Verify all eligible
       # reviews scored" below) is gated on `always() && steps.rebuild.outcome
