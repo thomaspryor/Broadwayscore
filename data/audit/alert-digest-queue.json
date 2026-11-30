@@ -809,5 +809,36 @@
       }
     ],
     "queuedAt": "2026-11-30T04:18:48.252Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8539-preflight",
+    "title": "Landing blocked: unit-tests-node red on land/bro-8539-preflight",
+    "description": "land.yml did not land land/bro-8539-preflight: the unit-tests-node gate went red at ab18944a1a. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46357413989",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8539-preflight"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "ab18944a1a68eb95fbd1b86eb05c04e95469bf8d"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46357413989"
+      }
+    ],
+    "queuedAt": "2026-11-30T05:13:35.674Z"
   }
 ]
