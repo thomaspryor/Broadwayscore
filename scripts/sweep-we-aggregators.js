@@ -456,7 +456,9 @@ function writeReview(review, showId) {
   }
 
   if (!DRY_RUN) {
-    safeWriteReview(filePath, data);
+    const res = safeWriteReview(filePath, data);
+    // BRO-7204: a refused create (wrong-show tombstone, quarantine) wrote nothing.
+    if (res && res.wrote === false) console.log(`  [write-guard] ${showId}/${path.basename(filePath)} not written: ${res.skipped || 'refused'}`);
   }
   return !!existingMatch;
 }
