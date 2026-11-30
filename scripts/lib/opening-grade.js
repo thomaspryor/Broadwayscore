@@ -349,7 +349,12 @@ function gradeOpening({ show, files = [], publishedReviews = null, commits = [],
     // here counted Ebony Scrooge's text (landed 3.5h BEFORE press night) and a wrong-production Jack and the
     // Beanstalk file as thereviewshub first-pass misses. Matched by sha, or by subject when the commit is not
     // in this call's commit list.
-    if (shas.some((s) => recoveryShas.has(s)) || AUTOMATED_RECOVERY_SUBJECT.test(String(a.source || '').replace(/^[0-9a-f]{8}\s+/, ''))) continue;
+    // Commit present: the recoveryCommits loop judges it. Commit absent (outside the history window, bot-authored):
+    // only a checkpoint inside the pre-embargo grace is dropped; a later one stays a signal rather than vanishing.
+    const lead = String(a.source || '').split(' ')[0];
+    if (recoveryShas.has(lead)) continue;
+    const aAt = toMs(a.at);
+    if (!bySha.has(lead) && AUTOMATED_RECOVERY_SUBJECT.test(String(a.source || '').replace(/^[0-9a-f]{8}\s+/, '')) && aAt != null && aAt < embargoMs + SWEEP_GRACE_H * HOUR) continue;
     signals.push({ kind: 'press-night-log', at: a.at || null, outletId: a.outletId || null, cause: causeOfSubject(a.source), source: String(a.source || '').slice(0, 140) });
   }
   for (const f of files || []) {

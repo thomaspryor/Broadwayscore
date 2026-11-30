@@ -253,6 +253,8 @@ test('BRO-8545: the press-night log re-listing a driver checkpoint cannot bypass
   // text landed 3.5h before embargo: no miss, with or without the commit in the call
   assert.equal(misses(embargo - 3.5 * 3600000).length, 0);
   assert.equal(misses(embargo - 3.5 * 3600000, false).length, 0);
+  // commit absent from the list: a checkpoint days later is still a miss (not silently dropped)
+  assert.deepEqual(misses(embargo + 30 * 3600000, false).map((r) => [r.outletId, r.cause]), [['thereviewshub', 'text-gap']]);
   // days later still a miss, counted once
   assert.deepEqual(misses(embargo + 30 * 3600000).map((r) => [r.outletId, r.cause]), [['thereviewshub', 'text-gap']]);
 });
