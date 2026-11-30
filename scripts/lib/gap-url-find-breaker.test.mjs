@@ -102,6 +102,9 @@ test('date-path outlets get year/month prefixes, not a host-wide scan', () => {
   // every host gets its prefixes, not just the first
   assert.deepEqual(urls({ ...post, hosts: ['nypost.com', 'pagesix.com'] }, { from: '20241220', to: '20250115', anchor: '20241225' }),
     ['nypost.com/2024/12/', 'nypost.com/2025/01/', 'pagesix.com/2024/12/', 'pagesix.com/2025/01/']);
+  // a mixed outlet (a third of its urls undated) keeps the host-wide scan
+  const mixed = UF.learnOutletProfile(['https://nypost.com/2024/04/01/a/', 'https://nypost.com/2023/03/01/b/', 'https://nypost.com/theater/c/']);
+  assert.equal(mixed.datePath, undefined);
   // section prefixes still win
   assert.equal(new URL(UF.waybackQueries({ profile: { ...post, prefixes: ['nypost.com/theater'] }, title: 'Cabaret', window: { from: '20240327', to: '20240610', anchor: '20240421' } })[0]).searchParams.get('url'), 'nypost.com/theater/');
 });

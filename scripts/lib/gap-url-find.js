@@ -113,7 +113,11 @@ function learnOutletProfile(urls) {
     let p; try { p = new URL(u).pathname; } catch { continue; }
     if (/^\/(?:19|20)\d{2}\/(?:0[1-9]|1[0-2])\//.test(p)) ym++; else if (/^\/(?:19|20)\d{2}\//.test(p)) yOnly++;
   }
-  const datePath = ym / n >= 0.5 ? 'ym' : (ym + yOnly) / n >= 0.5 ? 'y' : null;
+  // 90%: a date prefix never sees the outlet's undated urls, so only outlets
+  // that (almost) always date them qualify (reviews.json 2026-11-30: variety
+  // 0.92, nytimes 0.99, deadline 0.99; mixed ones like nypost 0.72 and vulture
+  // 0.61 keep the host-wide scan).
+  const datePath = ym / n >= 0.9 ? 'ym' : (ym + yOnly) / n >= 0.9 ? 'y' : null;
   return { hosts, prefixes, ...(datePath ? { datePath } : {}) };
 }
 
