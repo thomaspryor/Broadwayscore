@@ -95,3 +95,37 @@ test('BRO-8308: isPriorRunFile is strict, day-precise only and never excuses a f
   assert.equal(state.isPriorRunFile({ publishDate: '2024-12-03' }, '2026-11-24', []), false);
   assert.equal(state.isPriorRunFile({ publishDate: '2025-01-08' }, '2026-11-24', runs), false);
 });
+
+test('BRO-8240: a listed pre-opening post of this production (anticipatory gate) is excused, labeled as pre-opening, not a prior-run candidate (It\'s A Wonderful Life 2026-11-23)', () => {
+  // Shape of the night: Pages on Stages posted 5 days before opening, Show Score listed it, the rebuild
+  // excludes it (wrongProduction / anticipatory_pre_opening_post); first seen days before the night window.
+  const show = { id: 'x-2026', title: 'X', openingDate: '2026-11-23', category: 'broadway' };
+  const dir = dirWith({
+    'pages-on-stages--m.json': {
+      outletId: 'pages-on-stages', outlet: 'Pages on Stages', criticName: 'M', publishDate: '2026-11-18',
+      firstSeenAt: '2026-11-19T06:27:12Z', url: 'https://pagesonstages.com/2026/11/18/x-bway/',
+      wrongProduction: true, wrongProductionReason: 'anticipatory_pre_opening_post',
+    },
+    'cititour--b.json': {
+      outletId: 'cititour', outlet: 'Cititour', criticName: 'B', publishDate: '2019-06-02',
+      firstSeenAt: '2026-11-01T00:00:00Z', url: 'https://cititour.com/2019/x', wrongProduction: true, wrongProductionReason: 'other',
+    },
+  });
+  const { files } = state.readReviewFileState('x-2026', show, { dir });
+  const pos = files.find((f) => f.outletId === 'pages-on-stages');
+  assert.equal(pos.reason, 'wrongProduction');
+  assert.equal(pos.wrongProductionReason, 'anticipatory_pre_opening_post');
+  const census = { entries: [
+    { outletId: 'pages-on-stages', url: 'https://pagesonstages.com/2026/11/18/x-bway/' },
+    { outletId: 'cititour', url: 'https://cititour.com/2019/x' },
+  ] };
+  const ex = state.censusExclusions(census, files, { windowStartMs: Date.parse('2026-11-23T20:00:00Z'), night: '2026-11-23' });
+  const p = ex.find((e) => e.outletId === 'pages-on-stages');
+  assert.ok(p, 'the pre-opening listing is not owed on the night');
+  assert.match(p.reason, /pre-opening post of this production/);
+  assert.equal(p.priorRunCandidate, undefined);
+  // a genuinely other production keeps its label and the declare-priorRuns hint
+  const c = ex.find((e) => e.outletId === 'cititour');
+  assert.match(c.reason, /another production's review/);
+  assert.equal(c.priorRunCandidate, true);
+});

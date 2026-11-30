@@ -294,43 +294,55 @@
   ],
   "reference": {
     "2h": {
-      "status": "incomplete",
+      "status": "complete",
       "source": [
         "bww-roundup",
         "dtli",
         "show-score"
       ],
-      "count": 14,
+      "count": 13,
       "covered": 13,
-      "coverage": 0.929,
-      "missing": [
-        "pages-on-stages"
-      ],
+      "coverage": 1,
+      "missing": [],
       "suppressedMissing": [],
       "liveCount": 16,
-      "fetchedAt": "2026-11-24T09:00:43.630Z",
+      "fetchedAt": "2026-11-30T03:47:22.361Z",
       "asOf": "2026-11-24T05:00:00.000Z",
       "method": "timeline",
       "notYetPublished": [],
       "discoveredAfter": [],
+      "excluded": [
+        {
+          "outletId": "pages-on-stages",
+          "reason": "listing is a pre-opening post of this production the rebuild excludes (anticipatory_pre_opening_post)"
+        }
+      ],
       "censusNote": "archive only"
     },
     "end": {
-      "status": "incomplete",
+      "status": "complete",
       "source": [
         "bww-roundup",
         "dtli",
         "show-score"
       ],
-      "count": 14,
+      "count": 13,
       "covered": 13,
-      "coverage": 0.929,
-      "missing": [
-        "pages-on-stages"
-      ],
+      "coverage": 1,
+      "missing": [],
       "suppressedMissing": [],
-      "liveCount": 19,
-      "fetchedAt": "2026-11-24T09:00:43.630Z",
+      "liveCount": 18,
+      "fetchedAt": "2026-11-30T03:47:22.361Z",
+      "asOf": "2026-11-24T08:57:44.318Z",
+      "method": "timeline",
+      "notYetPublished": [],
+      "discoveredAfter": [],
+      "excluded": [
+        {
+          "outletId": "pages-on-stages",
+          "reason": "listing is a pre-opening post of this production the rebuild excludes (anticipatory_pre_opening_post)"
+        }
+      ],
       "censusNote": "archive only"
     },
     "2h-live": {
@@ -348,6 +360,24 @@
       "suppressedMissing": [],
       "liveCount": 17,
       "fetchedAt": "2026-11-24T05:00:32.076Z",
+      "censusNote": "archive only"
+    },
+    "end-live": {
+      "status": "incomplete",
+      "source": [
+        "bww-roundup",
+        "dtli",
+        "show-score"
+      ],
+      "count": 14,
+      "covered": 13,
+      "coverage": 0.929,
+      "missing": [
+        "pages-on-stages"
+      ],
+      "suppressedMissing": [],
+      "liveCount": 19,
+      "fetchedAt": "2026-11-24T09:00:43.630Z",
       "censusNote": "archive only"
     }
   },
@@ -374,8 +404,22 @@
     ]
   },
   "fileState": {
-    "capturedAt": "2026-11-24T09:00:44.489Z",
+    "capturedAt": "2026-11-30T03:47:22.361Z",
     "files": [
+      {
+        "file": "allie-and-the-after-party--allie-bugajski.json",
+        "outletId": "allie-and-the-after-party",
+        "outlet": "Allie and the After Party",
+        "critic": "Allie Bugajski",
+        "firstSeenAt": "2026-11-24T17:35:08.382Z",
+        "scoredAt": null,
+        "publishDate": "2024-12-07",
+        "url": "allieandtheafterparty.com/reviews/american-blues-theater-its-a-wonderful-life",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "wrongProductionReason": "anticipatory_pre_opening_post"
+      },
       {
         "file": "around-the-town-chicago--unknown.json",
         "outletId": "around-the-town-chicago",
@@ -387,8 +431,7 @@
         "url": "aroundthetownchicago.com/theatre-reviews/its-a-wonderful-life-a-live-radio-play-oil-lamp-glenview-reviewed-by-wayne-mell",
         "includable": false,
         "reason": "wrongProduction",
-        "syndicatedUnder": null,
-        "inCoreAtEnd": false
+        "syndicatedUnder": null
       },
       {
         "file": "broadwaynews--unknown.json",
@@ -401,8 +444,7 @@
         "url": "broadwaynews.com/andrew-rannells-megan-hilty-and-tituss-burgess-to-star-in-broadways-its-a-wonderful-life-a-live-radio-play.md",
         "includable": false,
         "reason": "nonReview",
-        "syndicatedUnder": null,
-        "inCoreAtEnd": false
+        "syndicatedUnder": null
       },
       {
         "file": "buzznews--ken-payne.json",
@@ -415,8 +457,7 @@
         "url": "buzznews.net/theatre/theatre-reviews/item/6841-citadel-theatre-captures-the-magic-of-old-time-radio-in-it-s-a-wonderful-life-a-live-radio-play.html",
         "includable": false,
         "reason": "wrongProduction",
-        "syndicatedUnder": null,
-        "inCoreAtEnd": false
+        "syndicatedUnder": null
       },
       {
         "file": "calgary-herald--louis-b-hobson.json",
@@ -430,7 +471,7 @@
         "includable": false,
         "reason": "wrongProduction",
         "syndicatedUnder": null,
-        "inCoreAtEnd": false
+        "wrongProductionReason": "anticipatory_pre_opening_post"
       },
       {
         "file": "chicago-reader--justin-hayford.json",
@@ -444,7 +485,20 @@
         "includable": false,
         "reason": "wrongProduction",
         "syndicatedUnder": null,
-        "inCoreAtEnd": false
+        "wrongProductionReason": "anticipatory_pre_opening_post"
+      },
+      {
+        "file": "columbiaspectator--hope-adelson.json",
+        "outletId": "columbiaspectator",
+        "outlet": "Columbia Daily Spectator",
+        "critic": "Hope Adelson",
+        "firstSeenAt": "2026-11-25T05:24:04.621Z",
+        "scoredAt": "2026-11-25T06:33:06.469Z",
+        "publishDate": "2026-11-24",
+        "url": "columbiaspectator.com/arts-and-culture/2026/11/24/review-its-a-wonderful-life-a-live-radio-play-has-the-christmas-spirit-but-lacks-thematic-consistency",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
       },
       {
         "file": "culturesauce--thom-geier.json",
@@ -457,8 +511,7 @@
         "url": "culturesauce.com/its-a-wonderful-life-radio-play-broadway-review",
         "includable": true,
         "reason": null,
-        "syndicatedUnder": null,
-        "inCoreAtEnd": true
+        "syndicatedUnder": null
       },
       {
         "file": "daily-herald--unknown.json",
@@ -471,8 +524,7 @@
         "url": "dailyherald.com/20261102/submitted-content/citadel-theatre-presents-its-a-wonderful-life-a-live-radio-play-nov-13-to-dec-13",
         "includable": false,
         "reason": "wrongProduction",
-        "syndicatedUnder": null,
-        "inCoreAtEnd": false
+        "syndicatedUnder": null
       },
       {
         "file": "ew--dalton-ross.json",
@@ -485,8 +537,33 @@
         "url": "ew.com/its-a-wonderful-life-a-live-radio-play-review-static-on-broadway-12258601",
         "includable": true,
         "reason": null,
-        "syndicatedUnder": null,
-        "inCoreAtEnd": true
+        "syndicatedUnder": null
+      },
+      {
+        "file": "exeunt-magazine--lane-williamson.json",
+        "outletId": "exeunt-magazine",
+        "outlet": "Exeunt Magazine",
+        "critic": "Lane Williamson",
+        "firstSeenAt": "2026-11-24T17:44:21.656Z",
+        "scoredAt": "2026-11-24T18:12:04.179Z",
+        "publishDate": "2026-11-24",
+        "url": "exeuntnyc.com/reviews/review-its-a-wonderful-life-a-live-radio-play-at-the-broadhurst-theatre",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
+      },
+      {
+        "file": "front-row-center--sarah-downs.json",
+        "outletId": "front-row-center",
+        "outlet": "Front Row Center",
+        "critic": "Sarah Downs",
+        "firstSeenAt": "2026-11-24T21:47:06.520Z",
+        "scoredAt": "2026-11-24T22:12:12.624Z",
+        "publishDate": "2026-11-23",
+        "url": "thefrontrowcenter.com/2026/11/its-a-wonderful-life-a-radio-play",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
       },
       {
         "file": "independent--caitlin-hornik.json",
@@ -499,8 +576,7 @@
         "url": "the-independent.com/arts-entertainment/theatre-dance/reviews/wonderful-life-radio-play-review-broadway-b3089962.html",
         "includable": true,
         "reason": null,
-        "syndicatedUnder": null,
-        "inCoreAtEnd": true
+        "syndicatedUnder": null
       },
       {
         "file": "irish-times--max-mcguinness.json",
@@ -513,8 +589,20 @@
         "url": "irishtimes.com/culture/stage/review/2026/11/22/its-a-wonderful-life-review-gates-christmas-show-leans-into-joyous-moments-of-jimmy-stewart-classic",
         "includable": false,
         "reason": "wrongProduction",
-        "syndicatedUnder": null,
-        "inCoreAtEnd": false
+        "syndicatedUnder": null
+      },
+      {
+        "file": "new-york-sun--elysa-gardner.json",
+        "outletId": "new-york-sun",
+        "outlet": "The New York Sun",
+        "critic": "Elysa Gardner",
+        "firstSeenAt": "2026-11-24T17:35:07.951Z",
+        "scoredAt": "2026-11-24T18:12:08.325Z",
+        "publishDate": "2026-11-24",
+        "url": "nysun.com/article/broadways-its-a-wonderful-life-is-festive-but-its-magic-is-muted",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
       },
       {
         "file": "nydailynews--chris-jones.json",
@@ -527,8 +615,7 @@
         "url": "nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings",
         "includable": true,
         "reason": null,
-        "syndicatedUnder": null,
-        "inCoreAtEnd": true
+        "syndicatedUnder": null
       },
       {
         "file": "nydailynews--unknown.json",
@@ -541,8 +628,7 @@
         "url": null,
         "includable": false,
         "reason": "crossOutletDuplicate",
-        "syndicatedUnder": null,
-        "inCoreAtEnd": true
+        "syndicatedUnder": null
       },
       {
         "file": "nysr--david-finkle.json",
@@ -555,8 +641,7 @@
         "url": "nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show",
         "includable": true,
         "reason": null,
-        "syndicatedUnder": null,
-        "inCoreAtEnd": true
+        "syndicatedUnder": null
       },
       {
         "file": "nysr--michael-sommers.json",
@@ -569,8 +654,7 @@
         "url": "nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls",
         "includable": true,
         "reason": null,
-        "syndicatedUnder": null,
-        "inCoreAtEnd": true
+        "syndicatedUnder": null
       },
       {
         "file": "nyt-theater--jonathan-mandell.json",
@@ -583,8 +667,7 @@
         "url": "newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review",
         "includable": true,
         "reason": null,
-        "syndicatedUnder": null,
-        "inCoreAtEnd": true
+        "syndicatedUnder": null
       },
       {
         "file": "nytg--joe-dziemianowicz.json",
@@ -597,8 +680,20 @@
         "url": "newyorktheatreguide.com/reviews/its-a-wonderful-life-a-live-radio-play-broadway-review",
         "includable": true,
         "reason": null,
-        "syndicatedUnder": null,
-        "inCoreAtEnd": true
+        "syndicatedUnder": null
+      },
+      {
+        "file": "nytimes--casey-schwartz.json",
+        "outletId": "nytimes",
+        "outlet": "The New York Times",
+        "critic": "Casey Schwartz",
+        "firstSeenAt": "2026-11-25T05:13:52.838Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-24",
+        "url": "nytimes.com/2026/10/25/books/review/sam-wasson-frank-capra.html",
+        "includable": false,
+        "reason": "wrongShow",
+        "syndicatedUnder": null
       },
       {
         "file": "nytimes--laura-collins-hughes.json",
@@ -611,8 +706,7 @@
         "url": "nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
         "includable": true,
         "reason": null,
-        "syndicatedUnder": null,
-        "inCoreAtEnd": true
+        "syndicatedUnder": null
       },
       {
         "file": "one-minute-critic--bobby-mcguire.json",
@@ -625,8 +719,7 @@
         "url": "1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review",
         "includable": true,
         "reason": null,
-        "syndicatedUnder": null,
-        "inCoreAtEnd": true
+        "syndicatedUnder": null
       },
       {
         "file": "pages-on-stages--mason-pilevsky.json",
@@ -638,9 +731,48 @@
         "publishDate": "2026-11-18",
         "url": "pagesonstages.com/2026/11/18/its-a-wonderful-life-bway",
         "includable": false,
-        "reason": "rejectionReason",
+        "reason": "wrongProduction",
         "syndicatedUnder": null,
-        "inCoreAtEnd": false
+        "wrongProductionReason": "anticipatory_pre_opening_post"
+      },
+      {
+        "file": "stageandcinema--paola-bellu.json",
+        "outletId": "stageandcinema",
+        "outlet": "Stage and Cinema",
+        "critic": "Paola Bellu",
+        "firstSeenAt": "2026-11-25T04:05:36.362Z",
+        "scoredAt": "2026-11-25T04:20:38.055Z",
+        "publishDate": "2026-11-23",
+        "url": "stageandcinema.com/2026/11/23/its-a-wonderful-life-live-radio-play-broadway-review",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
+      },
+      {
+        "file": "stageandcinema--unknown.json",
+        "outletId": "stageandcinema",
+        "outlet": "Stage and Cinema",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-11-25T04:05:36.362Z",
+        "scoredAt": "2026-11-25T04:31:43.594Z",
+        "publishDate": "2026-11-23",
+        "url": "stageandcinema.com/2026/11/23/its-a-wonderful-life-live-radio-play-broadway-review",
+        "includable": false,
+        "reason": "duplicateOf",
+        "syndicatedUnder": null
+      },
+      {
+        "file": "stagebuddy--unknown.json",
+        "outletId": "stagebuddy",
+        "outlet": "Stage Buddy",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-11-25T04:10:29.119Z",
+        "scoredAt": "2026-11-25T04:31:48.456Z",
+        "publishDate": "2026-11-24",
+        "url": "stagebuddy.com/theater/theater-review/wonderful-life-live-radio-play",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
       },
       {
         "file": "stagezine--scott-harrah.json",
@@ -653,8 +785,7 @@
         "url": "stagezine.com/its-a-wonderful-life-a-live-radio-play-sets-broadway-premiere-with-all-star-cast",
         "includable": false,
         "reason": "wrongProduction",
-        "syndicatedUnder": null,
-        "inCoreAtEnd": false
+        "syndicatedUnder": null
       },
       {
         "file": "talkinbroadway--howard-miller--on-2026-11-23.json",
@@ -667,8 +798,7 @@
         "url": "talkinbroadway.com/page/world/itsawonderfullifealiveradioplay.html",
         "includable": true,
         "reason": null,
-        "syndicatedUnder": null,
-        "inCoreAtEnd": true
+        "syndicatedUnder": null
       },
       {
         "file": "talkinbroadway--matthew-murray.json",
@@ -682,7 +812,7 @@
         "includable": false,
         "reason": "wrongProduction",
         "syndicatedUnder": null,
-        "inCoreAtEnd": null
+        "wrongProductionReason": "anticipatory_pre_opening_post"
       },
       {
         "file": "talkinbroadway--unknown.json",
@@ -695,8 +825,7 @@
         "url": "talkinbroadway.com/page/world/index.html",
         "includable": false,
         "reason": "duplicateOf",
-        "syndicatedUnder": null,
-        "inCoreAtEnd": null
+        "syndicatedUnder": null
       },
       {
         "file": "the-contending--frank-j-avella.json",
@@ -709,8 +838,20 @@
         "url": "thecontending.com/broadways-its-a-wonderful-life-a-live-radio-play-poor-sacrificial-george-in-pleasing-production",
         "includable": true,
         "reason": null,
-        "syndicatedUnder": null,
-        "inCoreAtEnd": true
+        "syndicatedUnder": null
+      },
+      {
+        "file": "theater-life--unknown.json",
+        "outletId": "theater-life",
+        "outlet": "Theater Life",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-11-28T18:44:50.260Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-28",
+        "url": "theaterlife.com/downstate-its-a-wonderful-life-a-live-radio-play",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null
       },
       {
         "file": "theater-pizzazz--alix-cohen.json",
@@ -723,8 +864,7 @@
         "url": "theaterpizzazz.com/its-a-wonderful-life-a-live-radio-play",
         "includable": true,
         "reason": null,
-        "syndicatedUnder": null,
-        "inCoreAtEnd": true
+        "syndicatedUnder": null
       },
       {
         "file": "theater-pizzazz--unknown.json",
@@ -737,11 +877,10 @@
         "url": "theaterpizzazz.com/its-a-wonderful-life-a-live-radio-play",
         "includable": false,
         "reason": "duplicateOf",
-        "syndicatedUnder": null,
-        "inCoreAtEnd": true
+        "syndicatedUnder": null
       },
       {
-        "file": "theater-scene--samuel-l-leiter--on-2026-11-18.json",
+        "file": "theater-scene--samuel-l-leiter.json",
         "outletId": "theater-scene",
         "outlet": "Theater Scene",
         "critic": "Samuel L. Leiter",
@@ -751,8 +890,7 @@
         "url": "theaterscene.net/plays/broadway-plays/its-a-wonderful-life-a-live-radio-play/samuel-l-leiter",
         "includable": true,
         "reason": null,
-        "syndicatedUnder": null,
-        "inCoreAtEnd": true
+        "syndicatedUnder": null
       },
       {
         "file": "theatermania--zachary-stewart.json",
@@ -765,8 +903,7 @@
         "url": "theatermania.com/news/review-its-a-wonderful-life-a-live-radio-play-on-broadway_1860171",
         "includable": true,
         "reason": null,
-        "syndicatedUnder": null,
-        "inCoreAtEnd": true
+        "syndicatedUnder": null
       },
       {
         "file": "thewrap--robert-hofler.json",
@@ -779,8 +916,7 @@
         "url": "thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna",
         "includable": true,
         "reason": null,
-        "syndicatedUnder": null,
-        "inCoreAtEnd": true
+        "syndicatedUnder": null
       },
       {
         "file": "timeout--adam-feldman.json",
@@ -793,8 +929,21 @@
         "url": "timeout.com/newyork/news/broadway-review-its-a-wonderful-lifea-live-radio-play-112326",
         "includable": true,
         "reason": null,
+        "syndicatedUnder": null
+      },
+      {
+        "file": "timeout-london--unknown.json",
+        "outletId": "timeout-london",
+        "outlet": "Time Out London",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-11-26T13:39:08.737Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-26",
+        "url": "timeout.com/london/theatre/its-a-wonderful-life-1-review",
+        "includable": false,
+        "reason": "wrongProduction",
         "syndicatedUnder": null,
-        "inCoreAtEnd": true
+        "wrongProductionReason": "other-production-url"
       },
       {
         "file": "times-square-chronicles--suzanna-bowling.json",
@@ -807,8 +956,59 @@
         "url": "t2conline.com/its-a-wonderful-life-a-little-christmas-magic-on-broadway",
         "includable": true,
         "reason": null,
-        "syndicatedUnder": null,
-        "inCoreAtEnd": true
+        "syndicatedUnder": null
+      },
+      {
+        "file": "times-uk--dominic-maxwell.json",
+        "outletId": "times-uk",
+        "outlet": "The Times (UK)",
+        "critic": "Dominic Maxwell",
+        "firstSeenAt": "2026-11-25T12:32:34.003Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-24",
+        "url": "thetimes.com/culture/theatre-dance/article/its-a-wonderful-life-review-jermyn-street-theatre-7qxhvnlhk",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null
+      },
+      {
+        "file": "totaltheater1--totaltheater.json",
+        "outletId": "totaltheater1",
+        "outlet": "TotalTheater",
+        "critic": "TotalTheater",
+        "firstSeenAt": "2026-11-28T18:55:34.825Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-27",
+        "url": "totaltheater1.wordpress.com/2026/11/27/its-a-wonderful-life-a-live-radio-play",
+        "includable": false,
+        "reason": "duplicateOf",
+        "syndicatedUnder": null
+      },
+      {
+        "file": "totaltheater1--unknown.json",
+        "outletId": "totaltheater1",
+        "outlet": "TotalTheater",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-11-28T18:55:34.825Z",
+        "scoredAt": "2026-11-28T22:52:15.843Z",
+        "publishDate": "2026-11-27",
+        "url": "totaltheater1.wordpress.com/2026/11/27/its-a-wonderful-life-a-live-radio-play",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
+      },
+      {
+        "file": "tv-and-city--jennifer-reznik.json",
+        "outletId": "tv-and-city",
+        "outlet": "Tv And City",
+        "critic": "Jennifer Reznik",
+        "firstSeenAt": "2026-11-29T01:29:06.880Z",
+        "scoredAt": "2026-11-29T01:42:50.810Z",
+        "publishDate": "2026-11-23",
+        "url": "tvandcity.com/2026/11/23/its-a-wonderful-life-broadway-review-radio-play",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
       },
       {
         "file": "vulture--sara-holdren.json",
@@ -821,8 +1021,7 @@
         "url": "vulture.com/article/its-a-wonderful-life-on-broadway-god-help-us-every-one.html",
         "includable": true,
         "reason": null,
-        "syndicatedUnder": null,
-        "inCoreAtEnd": true
+        "syndicatedUnder": null
       },
       {
         "file": "whatsonstage--unknown.json",
@@ -836,7 +1035,7 @@
         "includable": false,
         "reason": "wrongProduction",
         "syndicatedUnder": null,
-        "inCoreAtEnd": false
+        "wrongProductionReason": "anticipatory_pre_opening_post"
       }
     ]
   },
