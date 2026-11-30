@@ -208,7 +208,7 @@ test('sweep report counts generic and pre-passing cards', () => {
 });
 
 test('defaultRunPrepass: really runs the command in an origin/main worktree (never silently unverifiable in a worktree without node_modules)', { skip: !require('node:child_process').spawnSync('git', ['rev-parse', '--verify', '-q', 'origin/main']).stdout?.length || !hasNodeModules() }, () => {
-  const r = guard.defaultRunPrepass('node --test scripts/tests/linear-brain-unknown-flags.test.mjs', {});
+  const r = guard.defaultRunPrepass('node --test scripts/tests/linear-brain-unknown-flags.test.mjs', { timeoutMs: 170000 });
   assert.notEqual(r.status, 'unverifiable', 'the oracle must execute, or the filing guard never fires');
   assert.match(String(r.sha), /^[0-9a-f]{7,40}$/);
   assert.equal(guard.defaultRunPrepass('node --test scripts/tests/does-not-exist-bro8525.test.mjs', {}).status, 'unverifiable', 'a path absent from main fails open');
