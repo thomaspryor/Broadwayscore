@@ -2857,11 +2857,11 @@ const BYLINE_PATTERNS = [
   // "By Name" at start of text (within first 500 chars). The gaps inside the name are horizontal
   // whitespace only (BRO-8564): `\s+` ran across line breaks, so "By Ross" + blank line + "Andrew ..."
   // read as the critic "Ross Andrew".
-  /^(?:By|BY)[ \t]+([A-Z][a-z]+(?:[ \t]+[A-Z]\.?)?[ \t]+[A-Z][a-z]+(?:-[A-Z][a-z]+)?)/m,
+  /^(?:By|BY)[^\S\r\n\u2028\u2029]+([A-Z][a-z]+(?:[^\S\r\n\u2028\u2029]+[A-Z]\.?)?[^\S\r\n\u2028\u2029]+[A-Z][a-z]+(?:-[A-Z][a-z]+)?)/m,
   // "— Name" or "– Name" (em dash attribution)
-  /(?:—|–|--)[ \t]*([A-Z][a-z]+(?:[ \t]+[A-Z]\.?)?[ \t]+[A-Z][a-z]+(?:-[A-Z][a-z]+)?)\s*$/m,
+  /(?:—|–|--)[^\S\r\n\u2028\u2029]*([A-Z][a-z]+(?:[^\S\r\n\u2028\u2029]+[A-Z]\.?)?[^\S\r\n\u2028\u2029]+[A-Z][a-z]+(?:-[A-Z][a-z]+)?)\s*$/m,
   // "Reviewed by Name" or "Reported by Name" (NOT "Written by" — always means playwright)
-  /(?:Reviewed|Report(?:ed)?)[ \t]+by[ \t]+([A-Z][a-z]+(?:[ \t]+[A-Z]\.?)?[ \t]+[A-Z][a-z]+(?:-[A-Z][a-z]+)?)/i,
+  /(?:Reviewed|Report(?:ed)?)[^\S\r\n\u2028\u2029]+by[^\S\r\n\u2028\u2029]+([A-Z][a-z]+(?:[^\S\r\n\u2028\u2029]+[A-Z]\.?)?[^\S\r\n\u2028\u2029]+[A-Z][a-z]+(?:-[A-Z][a-z]+)?)/i,
 ];
 
 /**
@@ -2870,8 +2870,8 @@ const BYLINE_PATTERNS = [
  */
 function wholeWordHead(text, max) {
   if (text.length <= max) return text;
-  const rest = text.slice(max).search(/\s/);
-  return rest === -1 ? text : text.slice(0, max + rest);
+  const rest = text.slice(max, max + 60).search(/\s/);
+  return rest === -1 ? text.slice(0, max) : text.slice(0, max + rest);
 }
 
 // Words that appear in false-positive byline matches (not person names)
@@ -2954,7 +2954,7 @@ function extractByline(text, options = {}) {
   for (const pattern of BYLINE_PATTERNS) {
     const match = startChunk.match(pattern);
     if (match && match[1]) {
-      const name = match[1].trim();
+      const name = match[1].trim().replace(/\s+/g, ' ');
       if (isNonNameWord(name)) continue;
       if (isExcludedName(name, options.excludeNames)) continue;
       return { found: true, name, position: 'start' };
@@ -2965,7 +2965,7 @@ function extractByline(text, options = {}) {
   for (const pattern of BYLINE_PATTERNS) {
     const match = endChunk.match(pattern);
     if (match && match[1]) {
-      const name = match[1].trim();
+      const name = match[1].trim().replace(/\s+/g, ' ');
       if (isNonNameWord(name)) continue;
       if (isExcludedName(name, options.excludeNames)) continue;
       return { found: true, name, position: 'end' };
