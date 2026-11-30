@@ -30,6 +30,7 @@ Verdicts: **moved** (now a GitHub Actions cron, plist deleted), **needs-Mac** (c
 | com.broadwayscore.gap-recovery-opening-window | needs-Mac | Same recovery, every 20 min in opening windows. |
 | com.broadwayscore.job-memory-cap | needs-Mac | Kills a runaway local worker's process tree (BRO-8175). Goes when the Mac dispatch path does. |
 | com.broadwayscore.hook-liveness | needs-Mac | Checks `~/.claude/hooks` on this Mac. |
+| com.broadwayscore.mac-resilience-guard | needs-Mac | Stops git repack storms and re-runs missed daily jobs after a reboot on this Mac (BRO-8530). |
 | com.broadwayscore.infra-gate-registration | needs-Mac | Checks `~/.claude` registration on this Mac. |
 | com.broadwayscore.linear-drain-parked | needs-Mac | Drains `mac-only` cards; the cloud twin `linear-unpark-drain.js` takes the rest. |
 | com.broadwayscore.mac-stall-sweep | needs-Mac | Reads this Mac's live sessions; the cloud sweeps cover everything else. |
