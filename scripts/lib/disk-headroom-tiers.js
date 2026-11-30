@@ -111,11 +111,12 @@ function busyProcess(names, isRunning) {
 // the commands that WRITE the cache: a long-lived `npm exec @playwright/mcp`
 // server (several always run on the Mac) must not pin the tier busy forever.
 const BUSY_ARGS = {
-  npm: /(^|\/)npm(-cli\.js)?\s+(ci|install|i|add|update|up|rebuild|cache|exec\s+--yes)\b/,
+  // (\s+\S+)*? lets global options sit before the subcommand (npm --prefix x ci).
+  npm: /(^|\/)npm(-cli\.js)?(\s+\S+)*?\s+(ci|install|i|add|update|up|rebuild|cache)(\s|$)|(^|\/)npm(-cli\.js)?\s+exec\s+--yes\b/,
   npx: /(^|\/)npx(-cli\.js)?\s+(-y|--yes)\b/,
   yarn: /(^|\/)yarn(\.c?js)?(\s|$)/,
-  pip: /(^|\/)pip3?\s+(install|download|wheel)\b|\s-m\s+pip\s+(install|download|wheel)\b/,
-  pip3: /(^|\/)pip3\s+(install|download|wheel)\b/,
+  pip: /(^|\/)pip3?(\s+\S+)*?\s+(install|download|wheel)(\s|$)|\s-m\s+pip(\s+\S+)*?\s+(install|download|wheel)(\s|$)/,
+  pip3: /(^|\/)pip3(\s+\S+)*?\s+(install|download|wheel)(\s|$)/,
   pod: /(^|\/)pod\s+(install|update|repo|cache)\b/,
 };
 /** Pure: is a cache-writing `name` command among these `ps -axo args=` lines? */
@@ -166,6 +167,9 @@ function run({ floorGb, dryRun, freeGbOverride, home = os.homedir(), measurePath
       picked.push(t.id);
       for (const { p, kb } of t.targets) {
         if (!isSafeCacheTarget(p, home) || !notRedirected(p, home)) continue; // re-check right before delete
+        psCache = null; // busy re-checked per target: an install may have started during the last delete
+        const late = busyProcess(t.busy, isRunning);
+        if (late) { log(`SKIP  headroom tier=${t.id} ${p} — ${late} started`); continue; }
         if (dryRun) { log(`WOULD-CLEAN  headroom tier=${t.id} ${p} — ${fmt(kb)}`); freed += kb; continue; }
         try { fs.rmSync(p, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); freed += kb; log(`CLEAN  headroom tier=${t.id} ${p} — freed ${fmt(kb)}`); } catch (e) { log(`WARN  headroom tier=${t.id} ${p} — ${e.message}`); }
       }
