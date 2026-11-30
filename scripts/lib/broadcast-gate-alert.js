@@ -108,9 +108,36 @@ async function runGateAlert(gate, breachedList, { routeAlertFn, outputFile, log 
   return 1;
 }
 
-module.exports = { GATES, isOwnerInformed, alertGateBlocked, runGateAlert, showTitles };
+/**
+ * BRO-8004: close the per-show alert condition once the gate passes for it. The
+ * gate raised `broadcast-gate:<gate>:<showId>` when it blocked, but nothing ever
+ * resolved it after the cause was fixed, so the ledger kept it open forever
+ * ("open but quiet", check-alert-condition-absent exit 3) and the auto-filed card
+ * could never verify. Only single-show keys are resolved: a multi-show breach keys
+ * on the sorted list, and each show passing later clears its own key.
+ * Returns the ids actually resolved. Never throws (the gate must not fail on this).
+ */
+function resolveGatePassed(gate, passedList, { resolveFn, log = console } = {}) {
+  if (!GATES[gate]) throw new Error(`unknown broadcast gate "${gate}" (expected ${Object.keys(GATES).join('|')})`);
+  const ids = String(passedList || '').split(',').map((x) => x.trim()).filter(Boolean);
+  const resolve = resolveFn || require('./owner-alert-router').resolveCondition;
+  const resolved = [];
+  for (const id of ids) {
+    try {
+      if (resolve(`broadcast-gate:${gate}:${id}`, { reason: `${gate} gate passed for ${id}` })) resolved.push(id);
+    } catch (e) {
+      log.error(`::warning::could not resolve ${gate} gate alert for ${id}: ${e && e.message}`);
+    }
+  }
+  return resolved;
+}
 
-if (require.main === module) {
+module.exports = { GATES, isOwnerInformed, alertGateBlocked, runGateAlert, resolveGatePassed, showTitles };
+
+if (require.main === module && process.argv[2] === 'resolve') {
+  const resolved = resolveGatePassed(process.argv[3], process.env.PASSED_LIST);
+  console.log(`resolved ${process.argv[3]} gate alert(s): ${resolved.join(',') || 'none open'}`);
+} else if (require.main === module) {
   runGateAlert(process.argv[2], process.env.BREACHED_LIST, { outputFile: process.env.GITHUB_OUTPUT })
     .then((code) => { process.exitCode = code; });
 }
