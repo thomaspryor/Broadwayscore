@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const { decideRemoteBranchPrune } = require('./lib/remote-branch-prune.js');
 
@@ -33,11 +38,6 @@ test('keeps unmerged, open-PR, live-worktree, young and undated branches', () =>
 // BRO-8526: self-healing headroom floor (scripts/lib/disk-headroom-tiers.js)
 // and the unthrottled low-disk report (scripts/lib/mac-disk-digest.js).
 // ---------------------------------------------------------------------------
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
 const tiers = require('./lib/disk-headroom-tiers.js');
 const macDisk = require('./lib/mac-disk-digest.js');
 const GB = 1048576;
