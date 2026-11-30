@@ -1176,6 +1176,15 @@ async function enrichOneCard(card, opts = {}) {
     if (refusal) return { id: card.id, name: card.name, action: 'refused', detail: refusal };
   }
 
+  // BRO-8566: a close-out batch card (dead-end handler, BRO-8498) is a process
+  // card: its work is reading other cards and closing them, not shipping code, so
+  // there is no honest test to name. Drafting one made the LLM invent a test path
+  // (scripts/closeout-batch-verifiable.test.mjs) that the filer guard rejected,
+  // and the Done gate then refused the batch forever.
+  if (String(card.name || '').startsWith(require('./lib/dead-end-card-handler.js').BATCH_TITLE_PREFIX)) {
+    return { id: card.id, name: card.name, action: 'skipped', detail: 'close-out batch card (process card, no code to test)' };
+  }
+
   const alreadyEnriched = (card.tags || []).map(t => String(t).toLowerCase()).includes('auto-enriched');
   if (alreadyEnriched && !opts.force && !opts.rearm) {
     return { id: card.id, name: card.name, action: 'skipped', detail: 'already tagged auto-enriched' };

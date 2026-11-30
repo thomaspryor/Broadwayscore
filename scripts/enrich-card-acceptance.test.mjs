@@ -1314,3 +1314,14 @@ test('spliceNotes: a card with no footer gets none added (BRO-6081)', () => {
   const out = spliceNotes('Body.\n\n## Acceptance criteria\n- [ ] old', '## Acceptance criteria\n- [ ] new');
   assert.doesNotMatch(out, /Filed by:/);
 });
+
+test('BRO-8566: close-out batch cards are never LLM-drafted (no invented test path)', async () => {
+  let llm = 0;
+  const result = await enrichOneCard({ id: 'x', name: 'Close-out batch: 4 card(s) with no runnable check (2026-11-29)', tags: [] }, {
+    callLLM: async () => { llm++; return '{}'; },
+    writeCard: async () => { throw new Error('must not write'); },
+  });
+  assert.equal(result.action, 'skipped');
+  assert.match(result.detail, /close-out batch/);
+  assert.equal(llm, 0);
+});
