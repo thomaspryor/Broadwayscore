@@ -31,8 +31,8 @@ const REJECTED_LISTING_REASONS = new Set(['rejectionReason']);
 // Only the ensemble's verdict on the page's CONTENT counts; garbage_text etc. say our fetch failed, not the page.
 const REJECTED_LISTING_KINDS = new Set(['not_a_review']);
 // BRO-8240: wrongProduction reasons that mean "this production, published too long before opening"
-// (collect-review-texts.js anticipatory gate), not another staging. Same set as stale-flag-neutralization.js.
-const PRE_OPENING_WRONGPROD_REASONS = new Set(['anticipatory_pre_opening_post']);
+// (collect-review-texts.js anticipatory gate), not another staging. One source of truth.
+const { DATE_BASED_WRONGPROD_REASONS: PRE_OPENING_WRONGPROD_REASONS } = require('./stale-flag-neutralization');
 // Both sides go through normUrl first (BRO-6702): fileState urls are stored normalized, census urls are raw.
 const urlKey = (u) => String(normUrl(u) || u || '').trim().toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/#.*$/, '').replace(/[?&](utm_[^=&]*|fbclid|gclid)=[^&]*/g, '').replace(/\?$/, '').replace(/\/+$/, '');
 
@@ -119,9 +119,9 @@ function readReviewFileState(showId, show, { dir = DEFAULT_DIR } = {}) {
       reason: reason || null,
       syndicatedUnder,
       ...(reason === 'rejectionReason' && d.rejectionReason ? { rejectionKind: String(d.rejectionReason) } : {}),
-      // BRO-8240: why the file is wrongProduction, so a pre-opening post of THIS production is not reported
-      // as "another production's review" (and not flagged as a possible earlier run).
-      ...(reason === 'wrongProduction' && d.wrongProductionReason ? { wrongProductionReason: String(d.wrongProductionReason) } : {}),
+      // BRO-8240: a pre-opening post of THIS production is not "another production's review" (nor a possible
+      // earlier run). A boolean only: wrongProductionReason can be free text and this row is committed publicly.
+      ...(reason === 'wrongProduction' && PRE_OPENING_WRONGPROD_REASONS.has(d.wrongProductionReason) ? { preOpening: true } : {}),
     });
   }
   return { available: true, files };
@@ -174,8 +174,8 @@ function censusExclusions(census, files, opts = {}) {
       // BRO-6702: a wrongProduction listing may be the same production's earlier run (Specimen's May premiere
       // reviews listed on the Oct encore); flag it so the record says "declare priorRuns if so".
       if (REJECTED_LISTING_REASONS.has(wl.reason)) { out.push({ outletId: e.outletId, reason: `listing is a page the rebuild rejected as not a scoreable review (${wl.reason}, e.g. paywalled teaser)` }); continue; }
-      if (wl.reason === 'wrongProduction' && PRE_OPENING_WRONGPROD_REASONS.has(wl.wrongProductionReason)) {
-        out.push({ outletId: e.outletId, reason: `listing is a pre-opening post of this production the rebuild excludes (${wl.wrongProductionReason})` });
+      if (wl.reason === 'wrongProduction' && wl.preOpening) {
+        out.push({ outletId: e.outletId, reason: 'listing is a pre-opening post of this production the rebuild excludes (published before the opening-date grace)' });
         continue;
       }
       out.push({ outletId: e.outletId, reason: `listing is another production's review (${wl.reason})`, ...(wl.reason === 'wrongProduction' ? { priorRunCandidate: true } : {}) });
@@ -198,4 +198,4 @@ function censusExclusions(census, files, opts = {}) {
   return out;
 }
 
-module.exports = { readReviewFileState, censusExclusions, isPriorRunFile, SYNDICATED_REASONS, PRE_OPENING_WRONGPROD_REASONS, outletIdOfFile };
+module.exports = { readReviewFileState, censusExclusions, isPriorRunFile, SYNDICATED_REASONS, outletIdOfFile };

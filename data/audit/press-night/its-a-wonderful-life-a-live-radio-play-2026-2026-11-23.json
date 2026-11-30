@@ -306,7 +306,7 @@
       "missing": [],
       "suppressedMissing": [],
       "liveCount": 16,
-      "fetchedAt": "2026-11-30T03:47:22.361Z",
+      "fetchedAt": "2026-11-30T03:51:17.765Z",
       "asOf": "2026-11-24T05:00:00.000Z",
       "method": "timeline",
       "notYetPublished": [],
@@ -314,7 +314,7 @@
       "excluded": [
         {
           "outletId": "pages-on-stages",
-          "reason": "listing is a pre-opening post of this production the rebuild excludes (anticipatory_pre_opening_post)"
+          "reason": "listing is a pre-opening post of this production the rebuild excludes (published before the opening-date grace)"
         }
       ],
       "censusNote": "archive only"
@@ -332,7 +332,7 @@
       "missing": [],
       "suppressedMissing": [],
       "liveCount": 18,
-      "fetchedAt": "2026-11-30T03:47:22.361Z",
+      "fetchedAt": "2026-11-30T03:51:17.765Z",
       "asOf": "2026-11-24T08:57:44.318Z",
       "method": "timeline",
       "notYetPublished": [],
@@ -340,7 +340,7 @@
       "excluded": [
         {
           "outletId": "pages-on-stages",
-          "reason": "listing is a pre-opening post of this production the rebuild excludes (anticipatory_pre_opening_post)"
+          "reason": "listing is a pre-opening post of this production the rebuild excludes (published before the opening-date grace)"
         }
       ],
       "censusNote": "archive only"
@@ -404,7 +404,7 @@
     ]
   },
   "fileState": {
-    "capturedAt": "2026-11-30T03:47:22.361Z",
+    "capturedAt": "2026-11-30T03:51:17.765Z",
     "files": [
       {
         "file": "allie-and-the-after-party--allie-bugajski.json",
@@ -418,7 +418,7 @@
         "includable": false,
         "reason": "wrongProduction",
         "syndicatedUnder": null,
-        "wrongProductionReason": "anticipatory_pre_opening_post"
+        "preOpening": true
       },
       {
         "file": "around-the-town-chicago--unknown.json",
@@ -471,7 +471,7 @@
         "includable": false,
         "reason": "wrongProduction",
         "syndicatedUnder": null,
-        "wrongProductionReason": "anticipatory_pre_opening_post"
+        "preOpening": true
       },
       {
         "file": "chicago-reader--justin-hayford.json",
@@ -485,7 +485,7 @@
         "includable": false,
         "reason": "wrongProduction",
         "syndicatedUnder": null,
-        "wrongProductionReason": "anticipatory_pre_opening_post"
+        "preOpening": true
       },
       {
         "file": "columbiaspectator--hope-adelson.json",
@@ -733,7 +733,7 @@
         "includable": false,
         "reason": "wrongProduction",
         "syndicatedUnder": null,
-        "wrongProductionReason": "anticipatory_pre_opening_post"
+        "preOpening": true
       },
       {
         "file": "stageandcinema--paola-bellu.json",
@@ -812,7 +812,7 @@
         "includable": false,
         "reason": "wrongProduction",
         "syndicatedUnder": null,
-        "wrongProductionReason": "anticipatory_pre_opening_post"
+        "preOpening": true
       },
       {
         "file": "talkinbroadway--unknown.json",
@@ -942,8 +942,7 @@
         "url": "timeout.com/london/theatre/its-a-wonderful-life-1-review",
         "includable": false,
         "reason": "wrongProduction",
-        "syndicatedUnder": null,
-        "wrongProductionReason": "other-production-url"
+        "syndicatedUnder": null
       },
       {
         "file": "times-square-chronicles--suzanna-bowling.json",
@@ -1035,7 +1034,7 @@
         "includable": false,
         "reason": "wrongProduction",
         "syndicatedUnder": null,
-        "wrongProductionReason": "anticipatory_pre_opening_post"
+        "preOpening": true
       }
     ]
   },

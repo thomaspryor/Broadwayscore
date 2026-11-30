@@ -114,7 +114,9 @@ test('BRO-8240: a listed pre-opening post of this production (anticipatory gate)
   const { files } = state.readReviewFileState('x-2026', show, { dir });
   const pos = files.find((f) => f.outletId === 'pages-on-stages');
   assert.equal(pos.reason, 'wrongProduction');
-  assert.equal(pos.wrongProductionReason, 'anticipatory_pre_opening_post');
+  assert.equal(pos.preOpening, true);
+  assert.equal(files.find((f) => f.outletId === 'cititour').preOpening, undefined);
+  assert.ok(!files.some((f) => 'wrongProductionReason' in f), 'free-text reason never lands in the public row');
   const census = { entries: [
     { outletId: 'pages-on-stages', url: 'https://pagesonstages.com/2026/11/18/x-bway/' },
     { outletId: 'cititour', url: 'https://cititour.com/2019/x' },

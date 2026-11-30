@@ -272,6 +272,7 @@ function neutralizeStaleFlagsOnBodyReplacement(existing, fullTextBefore, opts = 
 }
 
 module.exports = {
+  DATE_BASED_WRONGPROD_REASONS,
   BODY_STALE_THRESHOLD,
   BODY_SUBSTANTIAL_THRESHOLD,
   bodyBecameSubstantial,
