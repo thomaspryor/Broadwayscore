@@ -40,7 +40,7 @@
 
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 const { normalizeVenueName } = require('./venue-classification');
-const { normalizeTitle } = require('./title-match');
+const { normalizeTitle, foldDiacritics } = require('./title-match');
 const { isStrictTitleSubset, isSameRunLeadingTitle, findSharedTicketIdentityDupes } = require('./show-duplicate-detection');
 
 // Same building: normalized names equal, or one is the other plus only a
@@ -148,7 +148,7 @@ function finderDriftRun(kept, row) {
 // "Liza Pulman And Joe Stilgoe"). Same title once spaces and punctuation go, up to two
 // letters apart, on a title long enough (20+ letters) that two letters cannot make a
 // different show. House, market, run dates and zero reviews are checked by the caller.
-function squash(t) { return normalizeTitle(t).replace(/[^a-z0-9]/g, ''); }
+function squash(t) { return foldDiacritics(normalizeTitle(t)).replace(/[^a-z0-9]/g, ''); }
 function editDistanceAtMost(a, b, max) {
   if (Math.abs(a.length - b.length) > max) return false;
   let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
@@ -172,6 +172,9 @@ function misspeltTitle(kept, row) {
     const i = right.indexOf(w);
     if (i >= 0) { right.splice(i, 1); left.splice(left.indexOf(w), 1); }
   }
+  // The typo must be a run-together or split word ("JoeStiloe" / "Joe Stilgoe"): a swap inside one
+  // word of the same word count ("Christine"/"Christina") can be a different person.
+  if (left.length === right.length) return false;
   const da = left.join('');
   const db = right.join('');
   return /^[a-z]{8,}$/.test(da) && /^[a-z]{8,}$/.test(db) && editDistanceAtMost(da, db, 2);

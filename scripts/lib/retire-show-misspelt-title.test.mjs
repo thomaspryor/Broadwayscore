@@ -30,6 +30,7 @@ test('still refuses a different show, a far title, another house, or another run
   assert.equal(rr(long, part2).ok, false, 'Part 1 vs Part 2');
   assert.equal(rr({ ...long, title: 'Summer Gala Concert Evening 2026' }, { ...part2, title: 'Summer Gala Concert Evening 2027' }).ok, false, 'year');
   assert.equal(rr({ ...long, title: 'An Evening With Dan Smith Live Tonight' }, { ...part2, title: 'An Evening With Don Smith Live Tonight' }).ok, false, 'name swap');
+  assert.equal(rr({ ...long, title: 'An Evening With Christine Smith Live' }, { ...part2, title: 'An Evening With Christina Smith Live' }).ok, false, 'long same-word name swap');
   const short = { ...kept, title: 'Hamlet' };
   const r = applyRetireShow([structuredClone(short), { ...structuredClone(short), id: 'hamlet-x', title: 'Hamlat' }], { id: 'hamlet-x', expectTitle: 'Hamlat', duplicateOf: kept.id, reason: 'x' }, { reviewCount: () => 0, retire: () => true });
   assert.equal(r.ok, false, 'short titles never match by distance');
