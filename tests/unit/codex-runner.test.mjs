@@ -793,10 +793,12 @@ test('launchRunDir: one slot per card, a STOP reaches every slot, the mutex seri
     const fs = require('fs');
     const d = r.launchRunDir(${JSON.stringify(dir)}, 2, { pollMs: 50 });
     const { spawn } = require('child_process');
-    // child 1 holds the mutex 600 ms; child 2 starts 100 ms later and must wait for it.
-    const code = (who, delay) => "const r=require(" + JSON.stringify(${JSON.stringify(join(ROOT, 'scripts/lib/codex-runner.js'))}) + ");const fs=require('fs');Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0," + delay + ");r.launchRunDir(" + JSON.stringify(${JSON.stringify(dir)}) + ",0,{pollMs:20}).withMutex('m',()=>{fs.appendFileSync(" + JSON.stringify(${JSON.stringify(join(dir, 'order'))}) + ",'" + who + "+');Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,600);fs.appendFileSync(" + JSON.stringify(${JSON.stringify(join(dir, 'order'))}) + ",'" + who + "-');});";
-    const c1 = spawn(process.execPath, ['-e', code('a', 0)]);
-    const c2 = spawn(process.execPath, ['-e', code('b', 100)]);
+    // child 1 holds the mutex 600 ms; child 2 tries only once child 1 holds it (a fixed head start raced
+    // against node startup under load, so b sometimes took the mutex first).
+    const O = ${JSON.stringify(join(dir, 'order'))};
+    const code = (who, after) => "const r=require(" + JSON.stringify(${JSON.stringify(join(ROOT, 'scripts/lib/codex-runner.js'))}) + ");const fs=require('fs');const O=" + JSON.stringify(O) + ";while(" + JSON.stringify(after) + "&&!(fs.existsSync(O)&&fs.readFileSync(O,'utf8').includes(" + JSON.stringify(after) + ")))Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,10);r.launchRunDir(" + JSON.stringify(${JSON.stringify(dir)}) + ",0,{pollMs:20}).withMutex('m',()=>{fs.appendFileSync(" + JSON.stringify(${JSON.stringify(join(dir, 'order'))}) + ",'" + who + "+');Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,600);fs.appendFileSync(" + JSON.stringify(${JSON.stringify(join(dir, 'order'))}) + ",'" + who + "-');});";
+    const c1 = spawn(process.execPath, ['-e', code('a', '')]);
+    const c2 = spawn(process.execPath, ['-e', code('b', 'a+')]);
     let n = 0; const done = () => { if (++n === 2) console.log(fs.readFileSync(${JSON.stringify(join(dir, 'order'))}, 'utf8')); };
     c1.on('exit', done); c2.on('exit', done);
   `], { encoding: 'utf8', timeout: 20_000 });
