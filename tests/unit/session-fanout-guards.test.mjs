@@ -434,10 +434,12 @@ test('BRO-8544: grace window, budget and kill switch fail open', async () => {
   assert.equal((await run('--stop-hook', { ...inp, session_id: 'other' }, { ...env, SESSION_FANOUT_UNREAD_DISABLE: '1' })).code, 0);
 });
 
-test('BRO-8544: wired as a PreToolUse send_message hook', () => {
+test('BRO-8544: send_message is routed through worktree-enforce.sh, which runs --before-report', () => {
   const st = JSON.parse(fs.readFileSync(path.join(ROOT, '.claude', 'settings.json'), 'utf8'));
-  const hit = st.hooks.PreToolUse.find((h) => /send_message/.test(h.matcher || '') && h.hooks.some((x) => /session-fanout-guards\.mjs[\s\S]*--before-report/.test(x.command)));
-  assert.ok(hit, 'settings.json needs a send_message PreToolUse entry running --before-report');
+  const hit = st.hooks.PreToolUse.find((h) => /send_message/.test(h.matcher || '') && h.hooks.some((x) => /worktree-enforce\.sh/.test(x.command)));
+  assert.ok(hit, 'settings.json: the worktree-enforce PreToolUse matcher must include send_message');
+  const sh = fs.readFileSync(path.join(ROOT, '.claude', 'hooks', 'worktree-enforce.sh'), 'utf8');
+  assert.match(sh, /session-fanout-guards\.mjs" --before-report/, 'worktree-enforce.sh must call --before-report for send_message');
 });
 
 test('BRO-8544 review: repeated correction, fresh message at stop, sibling reply and isMeta turn', async () => {

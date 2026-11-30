@@ -38,6 +38,14 @@ fi
 if [ -f "$HOME/.claude/hooks/$(basename "$0")" ]; then
   exit 0
 fi
+# BRO-8544: a send_message whose body says done/REPORT-BACK is refused while a parent message sits unread (before-report mode, fail-open).
+if printf '%s' "$input" | grep -qE '"tool_name" *: *"mcp__(Claude_Code_Remote|claude-code-remote)__send_message"'; then
+  if [ "${SESSION_FANOUT_DISABLE:-0}" != "1" ] && command -v node >/dev/null 2>&1; then
+    _d="$(printf '%s' "$input" | timeout 15 node "$(cd "$(dirname "$0")/../.." && pwd)/scripts/lib/session-fanout-guards.mjs" --before-report 2>/dev/null)"
+    [ -n "$_d" ] && printf '%s\n' "$_d"
+  fi
+  exit 0
+fi
 # BRO-8468 item 10: a child worker that sent @parent a PARTIAL/BLOCKED REPORT-BACK makes no more edits, commits, pushes
 # or sessions until a new message arrives. Logic in scripts/lib/session-fanout-guards.mjs (budgeted, fails open).
 if [ "${SESSION_FANOUT_DISABLE:-0}" != "1" ] && [ "${SESSION_FANOUT_REPORT_DISABLE:-0}" != "1" ] && command -v node >/dev/null 2>&1; then
