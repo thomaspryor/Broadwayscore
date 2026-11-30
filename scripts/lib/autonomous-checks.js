@@ -604,7 +604,12 @@ function runSafeChecks(o) {
   const tsxManifest = o.tsxManifest || readTsxRunTests(cwd);
   const checks = decideChecks(changedFiles, existsFn, { tier, buildCheck, tsxManifest });
   if (checkableDone) {
-    const cardArgv = cardCheckArgv(checkableDone, isSafeCheckCommand);
+    const plainArgv = cardCheckArgv(checkableDone, isSafeCheckCommand);
+    // BRO-8548: a command only the sandboxed generic form admits (the validator refuses it with {sandboxed:false}) must
+    // run through the injected wrapCardArgv (readonly-check-sandbox.js). No wrapper injected: fail closed, never unsandboxed.
+    // This module stays dependency-free, so the wrapper is injected like isSafeCheckCommand.
+    const needsSandbox = Boolean(plainArgv) && !isSafeCheckCommand(String(checkableDone).trim(), { sandboxed: false });
+    const cardArgv = !plainArgv ? null : needsSandbox ? (o.wrapCardArgv ? o.wrapCardArgv(String(checkableDone).trim(), plainArgv) : null) : plainArgv;
     if (cardArgv) checks.push({ name: `card-check (${checkableDone})`, argv: cardArgv });
     // An unsafe/invalid checkableDone FAILS CLOSED — it must never silently
     // vanish from the gauntlet (the merge path used to drop it).

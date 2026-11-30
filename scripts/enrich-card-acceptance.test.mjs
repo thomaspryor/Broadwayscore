@@ -251,7 +251,7 @@ test('eligible card: LLM drafts a mutating command — rejected before ever writ
   // here — unlike `test -f data/shows.json`, which used to be reported the
   // same way and is not a shape problem. Covered in
   // tests/unit/enrich-card-acceptance-drafting.test.mjs.
-  assert.match(r.detail, /draft rejected \(shape\)/);
+  assert.match(r.detail, /draft rejected \((?:shape|mutating-script)\)/);
   assert.match(r.detail, /rebuild-all-reviews\.js/);
   assert.equal(calls.length, 0);
 });

@@ -397,6 +397,7 @@ function runChecks(files, checkableDone, tier = 1, buildCheck = true, cwd = REPO
     changedFiles: files,
     checkableDone,
     isSafeCheckCommand,
+    wrapCardArgv: (cmd, argv) => require('./lib/readonly-check-sandbox.js').wrapIfSandboxed(cmd, argv).argv, // BRO-8548
     tier,
     buildCheck,
     prepareFrom: path.resolve(cwd) === path.resolve(REPO) ? null : REPO,

@@ -65,8 +65,8 @@ function main() {
   const ackedBy = args.ackedBy || process.env.CLAUDE_CODE_SESSION_ID || 'unknown';
   const entries = ledger.readEntries();
   const cmd = String(args.verify || '').trim();
-  const verify = { cmd, safe: cmd ? isSafeCheckCommand(cmd) : false, unsafeReason: null, exitCode: null };
-  if (cmd && !verify.safe) verify.unsafeReason = (explainUnsafeCheckCommand(cmd) || {}).reason || null;
+  const verify = { cmd, safe: cmd ? isSafeCheckCommand(cmd, { sandboxed: false }) : false, unsafeReason: null, exitCode: null };
+  if (cmd && !verify.safe) verify.unsafeReason = (explainUnsafeCheckCommand(cmd, { sandboxed: false }) || {}).reason || null;
 
   // Decide everything that does not need the run BEFORE spending the run.
   const dry = core.decideFanout({ refs: args.refs, entries, verify: { ...verify, exitCode: 0 }, reason: args.reason, ackedBy });

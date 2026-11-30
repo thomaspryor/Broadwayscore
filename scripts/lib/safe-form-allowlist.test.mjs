@@ -54,7 +54,7 @@ test('every allowlisted basename is write-free across its require graph (baselin
 
 test('the constant and the live gate agree on exactly which basenames arm', () => {
   const listed = [...core.AUDIT_LINT_GENERIC_FORM_ALLOWED].sort();
-  const failures = audit.gateAgreementFailures(core.explainUnsafeCheckCommand, listed);
+  const failures = audit.gateAgreementFailures((c) => core.explainUnsafeCheckCommand(c, { sandboxed: false }), listed);
   assert.deepEqual(failures, [], `constant/gate drift: ${JSON.stringify(failures)}`);
 });
 
@@ -175,7 +175,7 @@ test('a genuine trailing line comment is still stripped (no false positive)', ()
 });
 
 test('the gate still refuses mutation flags, traversal and command chaining', () => {
-  const { explainUnsafeCheckCommand: explain } = core;
+  const explain = (c) => core.explainUnsafeCheckCommand(c, { sandboxed: false }); // BRO-8548: legacy list semantics
   // A widened basename set must not widen the SHAPE.
   for (const bad of [
     'node scripts/audit-text-quality.js --fix',

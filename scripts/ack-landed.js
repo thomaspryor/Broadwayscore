@@ -586,8 +586,8 @@ function main() {
 
   // 4. Safe-form gate, then the real run. Everything above is decided BEFORE
   //    spending the run so an unsafe/untied ack never executes anything.
-  const verify = { cmd: args.verify.trim(), safe: isSafeCheckCommand(args.verify.trim()), unsafeReason: null, exitCode: null };
-  if (!verify.safe) verify.unsafeReason = (explainUnsafeCheckCommand(verify.cmd) || {}).reason || null;
+  const verify = { cmd: args.verify.trim(), safe: isSafeCheckCommand(args.verify.trim(), { sandboxed: false }), unsafeReason: null, exitCode: null };
+  if (!verify.safe) verify.unsafeReason = (explainUnsafeCheckCommand(verify.cmd, { sandboxed: false }) || {}).reason || null;
   const dryRun = decide({ verify: { ...verify, exitCode: 0 } });
   if (!dryRun.ok) refuse(ref, dryRun.refusals, hintCtx);
 
