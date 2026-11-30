@@ -126,6 +126,19 @@ export function transcriptView(transcriptPath) {
       }
       continue;
     }
+    // BRO-8563: the harness shows a queued message to the model (at startup or mid-turn) as a top-level `attachment` record of type
+    // queued_command, with no `message` key; no ReadNotifications is called (worker session_01RUGH9pohiSLWMjYy3UMvHo, 2026-11-30).
+    // Matched on the harness-written record only (tool_result and assistant text live under `message` and never get here). Not gated on
+    // commandMode (transcript-scan.mjs gates the owner's prompts; verify-edits.sh accepts a peer envelope in any mode). It is a read:
+    // the envelope pairs with its enqueue, and it drains the anonymous queue notice that stood for it. Like the ReadNotifications
+    // path, a message stamped after a PARTIAL/BLOCKED report releases the worker (afterReportDecision), even if the parent sent it earlier.
+    if (o.type === 'attachment' && o.attachment && o.attachment.type === 'queued_command' && typeof o.attachment.prompt === 'string') {
+      for (const block of crossSessionMessages(o.attachment.prompt)) {
+        events.push({ kind: 'qremove', idx: idx++, ts: Date.parse(o.timestamp) || 0 });
+        events.push({ kind: 'in', idx: idx++, text: block, via: 'notification', att: true, from: senderOf(block), key: keyOf(block) });
+      }
+      continue;
+    }
     if (!o.message) continue;
     const c = o.message.content;
     if (o.type === 'assistant' && Array.isArray(c)) {
@@ -220,8 +233,13 @@ export function unhandledPeerDecision({ view, env = {}, mode = 'stop', nowMs = D
   for (const e of view.events) {
     if (!e.key || !rel(e)) continue;
     if (e.kind !== 'queued' && !(e.kind === 'in' && e.via === 'notification')) continue;
-    const l = lists.get(e.key) || lists.set(e.key, { from: e.from, q: [], r: [] }).get(e.key);
-    if (e.kind === 'queued') l.q.push({ idx: e.idx, ts: e.ts }); else l.r.push(e.idx);
+    const l = lists.get(e.key) || lists.set(e.key, { from: e.from, q: [], r: [], att: false }).get(e.key);
+    if (e.kind === 'queued') { l.q.push({ idx: e.idx, ts: e.ts }); l.att = false; continue; }
+    // BRO-8563: one message can show twice (the queued_command attachment, then an injected turn or a ReadNotifications result). A read
+    // with no enqueue left to pair with, next to an attachment read of the same body, is that same message, not a new unanswered one.
+    if (l.r.length >= l.q.length && l.r.length > 0 && (e.att || l.att)) continue;
+    l.r.push(e.idx);
+    if (e.att) l.att = true;
   }
   const seen = [];
   // anonymous queue notices (sender unknown until read). Replay the queue ledger in order: an enqueue adds a notice, a 'remove'
