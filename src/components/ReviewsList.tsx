@@ -359,7 +359,7 @@ const ReviewCard = memo(function ReviewCard({ review, isLast, category, hideStop
     <span className="text-xs sm:text-sm text-fg-muted">
       {' '}
       <span className="whitespace-nowrap">
-        <span aria-hidden="true">&mdash; </span>
+        <span aria-hidden="true" className="before:content-['\2014\20']" />
         {hasCritic ? (
           <>
             <span className="sr-only">By </span>

@@ -17,7 +17,7 @@ test('byline is a muted, smaller run-in span', () => {
 });
 
 test('the dash is decorative and the name keeps a screen-reader "By"', () => {
-  assert.match(src, /<span aria-hidden="true">&mdash; <\/span>/);
+  assert.match(src, /<span aria-hidden="true" className="before:content-\['\\2014\\20'\]" \/>/);
   assert.match(src, /<span className="sr-only">By <\/span>/);
 });
 
