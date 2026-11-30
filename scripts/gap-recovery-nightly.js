@@ -204,7 +204,7 @@ function main() {
   if (!DRY && !timeBudgetSpent(startedAt, budget)) {
     log('recover-pending-subscriber-browser.js');
     const pr = spawnSync(process.execPath, [path.join(__dirname, 'recover-pending-subscriber-browser.js')], {
-      cwd: ROOT, env: { ...process.env, ...env }, stdio: 'inherit', timeout: 30 * 60000, killSignal: 'SIGTERM',
+      cwd: ROOT, env: { ...process.env, ...env }, stdio: 'inherit', timeout: Math.max(60000, Math.min(30 * 60000, (budget * 60000) - (Date.now() - startedAt))), killSignal: 'SIGTERM',
     });
     log(`pending subscriber drain: exit ${pr.status === null ? 'killed' : pr.status}${pr.error ? ` (${pr.error.message})` : ''}`);
   } else if (!DRY) log('pending subscriber drain skipped: time budget spent');
