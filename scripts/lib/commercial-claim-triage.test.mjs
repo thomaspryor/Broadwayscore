@@ -35,10 +35,15 @@ test('locked show but claim cites only new sources: still reported to a person',
 
 test('reviewed later announcement is archived, but earlier or uncertain dates remain for review', () => {
   const show = { id: 'moulin-rouge-2019', slug: 'moulin-rouge', category: 'broadway', openingDate: '2019-07-25' };
-  const context = { showKeyIndex: buildShowKeyIndex([show]), commercialShows: { 'moulin-rouge': { recouped: true, recoupedDate: '2022-11', recoupedSource: 'Broadway News: "recouped its investment in November 2022"' } }, archive: { shows: { 'moulin-rouge': { pendingKey: show.id, archivedReason: 'reviewed-duplicate' } } } };
+  const context = { showKeyIndex: buildShowKeyIndex([show]), commercialShows: { 'moulin-rouge': { recouped: true, recoupedDate: '2022-11', recoupedSource: 'Broadway News: "recouped its investment in November 2022"' } }, archive: { shows: { 'moulin-rouge': { pendingKey: show.id, archivedReason: 'reviewed-duplicate', rejectedSources: ['https://deadline.com/article'] } } } };
   const entry = { slug: show.slug, recouped: true, recoupedDate: '2023-07', recoupedSource: 'https://deadline.com/article' };
   assert.equal(triageRecoupedClaim(show.id, entry, context)?.verdict, 'reviewed-duplicate');
   for (const date of ['2022-10', '2022', 'invalid']) assert.equal(triageRecoupedClaim(show.id, { ...entry, recoupedDate: date }, context), null);
   assert.equal(triageRecoupedClaim(show.id, entry, { ...context, archive: { shows: {} } }), null);
+  assert.equal(triageRecoupedClaim(show.id, { ...entry, recoupedSource: 'https://example.com/new-evidence' }, context), null);
   assert.equal(triageRecoupedClaim(show.id, entry, { ...context, commercialShows: { [show.slug]: { ...context.commercialShows[show.slug], recoupedSource: 'Broadway News' } } }), null);
+  const prose = { ...entry, recoupedSource: 'Reviewed article without a link in the prose', sources: [{ url: 'https://deadline.com/article' }] };
+  const proseContext = { ...context, archive: { shows: { [show.slug]: { ...context.archive.shows[show.slug], recoupedSource: prose.recoupedSource, sources: prose.sources } } } };
+  assert.equal(triageRecoupedClaim(show.id, prose, proseContext)?.verdict, 'reviewed-duplicate');
+  assert.equal(triageRecoupedClaim(show.id, { ...prose, sources: [...prose.sources, { url: 'https://example.com/new-evidence' }] }, proseContext), null);
 });

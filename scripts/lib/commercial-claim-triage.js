@@ -157,13 +157,20 @@ function triageRecoupedClaim(key, entry, ctx = {}) {
 
   // A reviewed claim can recur with the announcement month in place of the
   // actual recoupment month. Only suppress it when both dates are precise and
-  // the archive identifies this production's pending key.
+  // the archive identifies this production's pending key and the evidence
+  // was reviewed already. Prose-only research can recur with sources[];
+  // require the same prose and no new source URLs in that case.
   const reviewed = archive?.shows?.[slug];
   const prior = [reviewed, ...(reviewed?.priorReviews || [])].some(r => r &&
     (r.pendingKey === key || (slug === key && !r.pendingKey)) &&
     ['reviewed-duplicate', REJECTED].includes(r.archivedReason));
+  const sourceUrls = row => (Array.isArray(row?.sources) ? row.sources : [])
+    .map(source => normalizeUrl(source?.url)).filter(Boolean);
+  const archivedUrls = new Set(sourceUrls(reviewed));
+  const sameReviewedProse = typeof entry.recoupedSource === 'string' && !urlsIn(entry.recoupedSource).length &&
+    entry.recoupedSource === reviewed?.recoupedSource && sourceUrls(entry).every(url => archivedUrls.has(url));
   const month = value => typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
-  if (prior && existing?.recouped === true && typeof existing.recoupedSource === 'string' &&
+  if (prior && (rejectedClaimEvidence(archive, slug, entry) || sameReviewedProse) && existing?.recouped === true && typeof existing.recoupedSource === 'string' &&
       /["“][^"”]+["”]/.test(existing.recoupedSource) &&
       month(existing.recoupedDate) && month(entry.recoupedDate) && entry.recoupedDate >= existing.recoupedDate) {
     return { verdict: 'reviewed-duplicate', slug, reason: `previously reviewed claim for ${key}; cited recoupment predates the claim` };
