@@ -325,12 +325,23 @@ jobs:
       # each; actions-cache budget BRO-3887/BRO-7506).
       - name: Row cache key
         id: row_cache_key
-        if: always() && steps.rebuild.outcome == 'success' && github.event_name != 'workflow_dispatch' && hashFiles('.cache/rebuild-row-cache.json') != ''
-        run: echo "key=rebuild-row-cache-v1-${{ steps.review_texts_checkout.outputs.sha }}-$(date -u +%Y%m%d%H)" >> "$GITHUB_OUTPUT"
+        # Fail-closed window (BRO-3127): the condition stays in an accepted
+        # shape, so the cron-only and file-exists checks live in the script.
+        if: always() && steps.rebuild.outcome == 'success'
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          TEXTS_SHA: ${{ steps.review_texts_checkout.outputs.sha }}
+        run: |
+          if [ "$EVENT_NAME" != "workflow_dispatch" ] && [ -s .cache/rebuild-row-cache.json ]; then
+            echo "key=rebuild-row-cache-v1-${TEXTS_SHA}-$(date -u +%Y%m%d%H)" >> "$GITHUB_OUTPUT"
+            echo "save=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "save=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Save row cache
         id: save_row_cache
-        if: always() && steps.row_cache_key.outputs.key != ''
+        if: always() && steps.rebuild.outcome == 'success' && steps.row_cache_key.outputs.save == 'true'
         continue-on-error: true
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
@@ -338,7 +349,9 @@ jobs:
           key: ${{ steps.row_cache_key.outputs.key }}
 
       - name: Prune row cache
-        if: always() && steps.save_row_cache.outcome == 'success'
+        # Same gate as the save (the window's anchor rule): after a failed save it
+        # only re-trims the existing entries to the newest 2, which is harmless.
+        if: always() && steps.rebuild.outcome == 'success' && steps.row_cache_key.outputs.save == 'true'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}

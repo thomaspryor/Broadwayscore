@@ -33,18 +33,23 @@ test('dispatch restores before the rebuild; only cron saves, after it', () => {
   assert.ok(idx('Restore row cache') < idx('Rebuild reviews.json'));
   const key = step('Row cache key');
   assert.match(key.if, /steps\.rebuild\.outcome == 'success'/);
-  assert.match(key.if, /github\.event_name != 'workflow_dispatch'/);
+  // Cron only, and only with a cache file: checked in the script so the if: stays fail-closed (BRO-3127).
+  assert.match(key.run, /"\$EVENT_NAME" != "workflow_dispatch"/);
+  assert.equal(key.env.EVENT_NAME, '${{ github.event_name }}');
+  assert.match(key.run, /-s \.cache\/rebuild-row-cache\.json/);
   assert.match(key.run, /date -u \+%Y%m%d%H/, 'per-run key so a quiet day still refreshes the cache');
+  assert.match(key.run, /save=true/);
   assert.doesNotMatch(JSON.stringify(job.steps), /rebuild-row-cache-v1-[^"]*run_id/);
   const save = step('Save row cache');
   assert.equal(save['continue-on-error'], true);
+  assert.equal(save.if, "always() && steps.rebuild.outcome == 'success' && steps.row_cache_key.outputs.save == 'true'");
   assert.equal(save.with.path, '.cache/rebuild-row-cache.json');
   assert.ok(idx('Rebuild reviews.json') < idx('Save row cache'));
 });
 
 test('a successful save is pruned to the newest 2 with a token', () => {
   const prune = step('Prune row cache');
-  assert.match(prune.if, /steps\.save_row_cache\.outcome == 'success'/);
+  assert.equal(prune.if, "always() && steps.rebuild.outcome == 'success' && steps.row_cache_key.outputs.save == 'true'");
   assert.equal(prune['continue-on-error'], true);
   assert.equal(prune.env.GH_TOKEN, '${{ github.token }}');
   assert.match(prune.run, /prune-github-actions-cache\.js "rebuild-row-cache-v1-" --ref="\$\{\{ github\.ref \}\}" --keep=2/);
