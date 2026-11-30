@@ -31,6 +31,11 @@ function adaptersToRun(names) {
     .map(([name, a]) => ({ name, ...a }));
 }
 
+/** BRO-8580: gap-recovery-nightly.js holds the whole-run lock and runs this as its child (same contract as gap-recovery-driver takeRunLock). Pure. */
+function parentHoldsRunLock(env = process.env, ppid = process.ppid) {
+  return Boolean(env.GAP_RECOVERY_RUN_LOCK_PARENT) && env.GAP_RECOVERY_RUN_LOCK_PARENT === String(ppid);
+}
+
 async function main() {
   const adapters = adaptersToRun(outletsArg ? outletsArg.split(',') : null);
   const showsAllowlist = showsArg ? new Set(showsArg.split(',')) : null;
@@ -38,7 +43,7 @@ async function main() {
     .filter((p) => p.cands.length);
   console.log(`${plan.reduce((n, p) => n + p.cands.length, 0)} paywalled _pending stub(s) across ${plan.map((p) => `${p.a.name}:${p.cands.length}`).join(', ') || 'no outlet'}`);
   if (!plan.length) return;
-  H.acquireRecoveryRunLock('recover-pending-subscriber-browser');
+  if (!parentHoldsRunLock()) H.acquireRecoveryRunLock('recover-pending-subscriber-browser');
   if (!dryRun) H.startRun();
   const stats = { recovered: 0, dryRun, outcomes: {} };
   let runError = null;
@@ -67,5 +72,5 @@ async function main() {
   if (runError) throw runError;
 }
 
-module.exports = { adaptersToRun };
+module.exports = { adaptersToRun, parentHoldsRunLock };
 if (require.main === module) main().catch((e) => { console.error(`FATAL: ${e.message}`); process.exit(1); });

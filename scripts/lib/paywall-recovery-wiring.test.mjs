@@ -11,7 +11,7 @@ function fixture(over = {}) {
   const root = makeTmpDir(after, 'pwrw-');
   const w = (rel, s) => { fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true }); fs.writeFileSync(path.join(root, rel), s); };
   w('scripts/launchd/com.broadwayscore.gap-recovery-nightly.plist', 'node scripts/gap-recovery-nightly.js');
-  w('scripts/gap-recovery-nightly.js', "spawn('gap-recovery-driver.js')");
+  w('scripts/gap-recovery-nightly.js', "spawn('gap-recovery-driver.js'); spawn('recover-pending-subscriber-browser.js')");
   w('scripts/gap-recovery-driver.js', 'adapterUsable');
   w('scripts/lib/browser-outlet-adapters.js', over.adapters ?? `const ADAPTERS = Object.freeze({\n  wsj: Object.freeze({\n    // BRO-1 2026-11-21: 25%. Off for the nightly.\n    nightly: false,\n  }),\n  nyt: Object.freeze({\n    nightly: true,\n  }),\n});`);
   w('scripts/recover-wsj-browser.js', '');
@@ -35,11 +35,27 @@ test('broken launchd link fails', () => {
   fs.writeFileSync(path.join(root, 'scripts/launchd/com.broadwayscore.gap-recovery-nightly.plist'), 'nothing');
   assert.match(check({ root }).problems.join('\n'), /does not run scripts\/gap-recovery-nightly/);
 });
-test('stale KNOWN_UNSCHEDULED entry fails once the script is gone', () => {
-  assert.ok(Object.keys(KNOWN_UNSCHEDULED).length > 0);
-  const root = fixture();
-  fs.unlinkSync(path.join(root, 'scripts/recover-pending-subscriber-browser.js'));
-  assert.match(check({ root }).problems.join('\n'), /script is gone/);
+test('stale KNOWN_UNSCHEDULED entry fails once the script is gone or scheduled', () => {
+  const gone = fixture();
+  fs.unlinkSync(path.join(gone, 'scripts/recover-pending-subscriber-browser.js'));
+  const stale = Object.freeze({ ...KNOWN_UNSCHEDULED, 'recover-pending-subscriber-browser.js': 'x' });
+  assert.match(check({ root: gone, known: stale }).problems.join('\n'), /script is gone/);
+  const sched = fixture();
+  fs.writeFileSync(path.join(sched, 'scripts/gap-recovery-nightly.js'), "spawn('gap-recovery-driver.js'); spawn('recover-pending-subscriber-browser.js')");
+  assert.match(check({ root: sched, known: stale }).problems.join('\n'), /now has a scheduled caller/);
+});
+test('BRO-8580: pending subscriber drain is scheduled by the real nightly and is not exempted', () => {
+  assert.equal(KNOWN_UNSCHEDULED['recover-pending-subscriber-browser.js'], undefined);
+  const nightly = fs.readFileSync(path.join(import.meta.dirname, '..', 'gap-recovery-nightly.js'), 'utf8');
+  assert.match(nightly.split('\n').filter((l) => !/^\s*(\*|\/\/)/.test(l)).join('\n'), /recover-pending-subscriber-browser\.js/);
+  const r = check();
+  assert.ok(r.checked.some((c) => c.file === 'recover-pending-subscriber-browser.js' && c.via === 'scheduled-caller'), JSON.stringify(r.checked));
+});
+test('BRO-8580: pending drain skips its own lock only under the nightly parent pid', () => {
+  const { parentHoldsRunLock } = req('../recover-pending-subscriber-browser.js');
+  assert.equal(parentHoldsRunLock({ GAP_RECOVERY_RUN_LOCK_PARENT: '42' }, 42), true);
+  assert.equal(parentHoldsRunLock({ GAP_RECOVERY_RUN_LOCK_PARENT: '42' }, 43), false);
+  assert.equal(parentHoldsRunLock({}, 42), false);
 });
 test('real repo is wired', () => assert.deepEqual(check().problems, []));
 test('script with no adapter but named in a launchd plist counts as scheduled', () => {

@@ -16,9 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const KNOWN_UNSCHEDULED = Object.freeze({
-  'recover-pending-subscriber-browser.js': 'BRO-7143: _pending stub drain (BRO-8195) has no scheduled caller yet',
-});
+const KNOWN_UNSCHEDULED = Object.freeze({});
 
 function read(root, rel) { try { return fs.readFileSync(path.join(root, rel), 'utf8'); } catch { return null; } }
 
@@ -35,7 +33,7 @@ function adapterBlock(src, key) {
   return next ? rest.slice(0, next.index) : rest;
 }
 
-function check({ root = path.join(__dirname, '..', '..') } = {}) {
+function check({ root = path.join(__dirname, '..', '..'), known = KNOWN_UNSCHEDULED } = {}) {
   const problems = [];
   const adapters = read(root, 'scripts/lib/browser-outlet-adapters.js') || '';
   const nightly = read(root, 'scripts/gap-recovery-nightly.js') || '';
@@ -69,13 +67,13 @@ function check({ root = path.join(__dirname, '..', '..') } = {}) {
       checked.push({ file, via: off ? 'adapter(nightly-off, decided)' : 'adapter(nightly)' });
     } else if (scheduled) {
       checked.push({ file, via: 'scheduled-caller' });
-    } else if (KNOWN_UNSCHEDULED[file]) {
-      checked.push({ file, via: `known-unscheduled (${KNOWN_UNSCHEDULED[file]})` });
+    } else if (known[file]) {
+      checked.push({ file, via: `known-unscheduled (${known[file]})` });
     } else {
       problems.push(`${file}: no ADAPTERS entry "${name}", no launchd/workflow caller, not in KNOWN_UNSCHEDULED (stuck paywalled stubs pile up)`);
     }
   }
-  for (const file of Object.keys(KNOWN_UNSCHEDULED)) {
+  for (const file of Object.keys(known)) {
     if (!scripts.includes(file)) problems.push(`KNOWN_UNSCHEDULED lists ${file} but the script is gone: remove the entry`);
     else if (schedulers.includes(file) || adapterBlock(adapters, file.replace(/^recover-/, '').replace(/-browser\.js$/, ''))) {
       problems.push(`KNOWN_UNSCHEDULED lists ${file} but it now has a scheduled caller: remove the entry`);

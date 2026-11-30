@@ -16,6 +16,8 @@
  *      first, under the nightly ceiling and spend caps. With the screen locked
  *      the browser strategy records browser_unavailable (non-evidence) and
  *      the free strategies still run.
+ *   4b. recover-pending-subscriber-browser.js (BRO-8580): drains paywalled _pending stubs through
+ *      the logged-in browser, under the same lock and time budget; skipped in --dry-run, fail-soft
  *   5. driver --dry-run --json: open-gap counts for the digest line
  *   6. one summary row (gap-recovery-nightly.buildNightlyRow) and publish both
  *      ledgers to origin/main by plumbing (gap-recovery-publish), never by
@@ -66,6 +68,9 @@ function driver(args, env, timeoutMin) {
   return r.status === null ? 1 : r.status;
 }
 
+/** True when the nightly's TIME_BUDGET_MIN is already used up (the pending drain is skipped then). */
+function timeBudgetSpent(startedAt, budgetMin) { return Date.now() - startedAt >= budgetMin * 60000; }
+
 function publish(nightlyPath, ledgerPath) {
   if (DRY) return { pushed: false, dryRun: true };
   const { publishLedgers } = require('./lib/gap-recovery-publish');
@@ -107,6 +112,7 @@ function finishRow(row, nightlyPath, ledgerPath) {
 }
 
 function main() {
+  const startedAt = Date.now();
   fs.mkdirSync(STATE_DIR, { recursive: true });
   const nightlyPath = path.join(STATE_DIR, 'nightly.jsonl');
   const ledgerPath = path.join(STATE_DIR, 'attempts.jsonl');
@@ -194,6 +200,14 @@ function main() {
     log(`push retry: exit ${retryExit}, ${pushRetried.landed} review(s) landed`);
     if (retryExit === 0) { runExit = 0; summary.pushFailed = false; summary.pushRetried = pushRetried; summary.landed = (summary.landed || 0) + pushRetried.landed; }
   }
+  // BRO-8580: paywalled _pending stubs the paid scraper cannot read. Never fails the night.
+  if (!DRY && !timeBudgetSpent(startedAt, budget)) {
+    log('recover-pending-subscriber-browser.js');
+    const pr = spawnSync(process.execPath, [path.join(__dirname, 'recover-pending-subscriber-browser.js')], {
+      cwd: ROOT, env: { ...process.env, ...env }, stdio: 'inherit', timeout: 30 * 60000, killSignal: 'SIGTERM',
+    });
+    log(`pending subscriber drain: exit ${pr.status === null ? 'killed' : pr.status}${pr.error ? ` (${pr.error.message})` : ''}`);
+  } else if (!DRY) log('pending subscriber drain skipped: time budget spent');
   const planExit = driver(['--dry-run', `--json=${planPath}`], env, 20);
   const plan = readJsonSafe(planPath);
   const counts = plan ? N.planCounts(plan.candidates) : null;
