@@ -41,7 +41,7 @@ const path = require('path');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const DEFAULT_PATH = path.join(REPO_ROOT, '.cache', 'rebuild-row-cache.json');
-const FORMAT = 2; // 2: per-show Set additions, recorded side effects, tracked dir listings
+const FORMAT = 3; // 3: env values hashed (2 stored them raw); 2: per-show Set additions, recorded side effects, tracked dir listings
 const DEFAULT_MAX_AGE_MS = 6 * 3600 * 1000;
 
 const sha1 = (s) => crypto.createHash('sha1').update(s).digest('hex');
@@ -221,6 +221,12 @@ function hashDir(p) {
   try { return sha1(fs.readdirSync(p).map(String).sort().join('\n')); } catch { return null; }
 }
 
+// Env values are stored hashed: tracked files read API keys and tokens, and the cache
+// file is uploaded as a GitHub Actions cache entry (BRO-8503 stage 2 review).
+function envValueHash(v) {
+  return v === undefined ? null : sha1(`env:${v}`);
+}
+
 const ENV_SKIP = /^(REBUILD_ROW_CACHE|GITHUB_|RUNNER_|ACTIONS_)/;
 function envNamesIn(files) {
   const names = new Set();
@@ -328,7 +334,7 @@ function createRowCache(opts = {}) {
     const dirHashes = {};
     for (const d of dirs) dirHashes[path.relative(REPO_ROOT, d)] = hashDir(d);
     const env = {};
-    for (const n of envNamesIn(files)) env[n] = process.env[n] === undefined ? null : process.env[n];
+    for (const n of envNamesIn(files)) env[n] = envValueHash(process.env[n]);
     return { node: process.versions.node.split('.')[0], files: hashes, dirs: dirHashes, env };
   }
 
@@ -345,7 +351,7 @@ function createRowCache(opts = {}) {
     for (const [rel, h] of Object.entries(m.dirs || {})) if (hashDir(path.join(REPO_ROOT, rel)) !== h) changed.push(`${rel}/`);
     if (changed.length) { loadReason = `input changed: ${changed.slice(0, 5).join(', ')}${changed.length > 5 ? ` (+${changed.length - 5} more)` : ''}`; return; }
     for (const [n, v] of Object.entries(m.env || {})) {
-      if ((process.env[n] === undefined ? null : process.env[n]) !== v) { loadReason = `env changed: ${n}`; return; }
+      if (envValueHash(process.env[n]) !== v) { loadReason = `env changed: ${n}`; return; }
     }
     entries = raw.entries || {};
     loadedFiles = Object.keys(m.files || {});
