@@ -41539,7 +41539,7 @@
       "firstSeen": "2026-11-10T15:36:09.264Z",
       "incidentOpenedAt": "2026-11-29T17:09:24.891Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T16:01:54.055Z",
+      "lastSeen": "2026-11-30T16:27:56.710Z",
       "lastNotifiedAt": "2026-11-29T17:09:24.891Z",
       "lastSurfacedAt": "2026-11-29T17:09:24.891Z",
       "notifyCount": 7,
@@ -41547,7 +41547,7 @@
       "linearIdentifier": null,
       "notifyCountAtRelease": 6,
       "sweptTracker": "BRO-8062",
-      "silentRefires": 53
+      "silentRefires": 54
     },
     "test-yml:data-validation-red:run-aggregator-domain-tld-parity-corpus-scan-needs-review-texts": {
       "status": "resolved",
@@ -41681,21 +41681,18 @@
       "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:audit-outlet-registry-gaps": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "Data audit failing: Audit outlet-registry gaps",
       "firstSeen": "2026-11-10T15:36:09.494Z",
-      "incidentOpenedAt": "2026-11-29T19:18:58.164Z",
+      "incidentOpenedAt": "2026-11-30T16:27:56.750Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-29T22:25:35.707Z",
-      "lastNotifiedAt": "2026-11-29T19:18:58.164Z",
-      "lastSurfacedAt": "2026-11-29T19:18:58.164Z",
-      "notifyCount": 15,
+      "lastSeen": "2026-11-30T16:27:56.750Z",
+      "lastNotifiedAt": "2026-11-30T16:27:56.750Z",
+      "lastSurfacedAt": "2026-11-30T16:27:56.750Z",
+      "notifyCount": 16,
       "cardId": null,
-      "linearIdentifier": "BRO-8142",
-      "silentRefires": 8,
-      "resolvedAt": "2026-11-29T22:33:44.768Z",
-      "resolveReason": "step passed"
+      "linearIdentifier": "BRO-8142"
     },
     "test-yml:data-validation-red:audit-stale-duplicateof-flags": {
       "status": "resolved",
