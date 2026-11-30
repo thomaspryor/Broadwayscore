@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-11-30T07:45:59.588Z",
-  "windowDays": 1095,
-  "targets": 109,
-  "auditedThisRun": 24,
-  "carriedForward": 2946,
+  "generatedAt": "2026-11-30T08:00:33.165Z",
+  "windowDays": 21,
+  "targets": 5,
+  "auditedThisRun": 5,
+  "carriedForward": 2965,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 685,
-    "missingCurrentRun": 1608,
+    "missingCurrentRun": 1607,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 853,
-    "totalRecoverable": 48,
+    "totalFlaggedMisses": 854,
+    "totalRecoverable": 47,
     "totalRecovered": 104,
-    "humanExcluded": 54,
-    "automatedExcluded": 940,
-    "automatedExcludedListed": 679,
-    "priorProductionCitations": 10589
+    "humanExcluded": 55,
+    "automatedExcluded": 938,
+    "automatedExcludedListed": 678,
+    "priorProductionCitations": 10594
   },
   "results": [
     {
@@ -203884,16 +203884,13 @@
       "showId": "girls-off-west-end-2026",
       "title": "Girls",
       "openingDate": "2026-10-27",
-      "status": "open",
+      "status": "closed",
       "category": "off-west-end",
       "previewsStartDate": "2026-10-22",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://rocknrollerbaby.co.uk/girls-musical-london/",
-        "https://www.londontheatre.co.uk/reviews/girls-review-young-vic",
         "https://www.londonboxoffice.co.uk/news/post/girls-young-vic-review",
         "https://www.westendbestfriend.co.uk/news/review-girls-young-vic-theatre",
-        "https://rocknrollerbaby.co.uk/girls-musical-london",
         "https://www.allthatdazzles.co.uk/post/review-girls-the-maria-theatre-young-vic",
         "https://theatreweekly.com/review-girls-at-young-vic-maria-theatre/",
         "https://theatreandtonic.co.uk/blog/girls-the-young-vic-review",
@@ -203902,7 +203899,6 @@
         "https://www.britishtheatreguide.info/reviews/girls-young-vic-the-26166",
         "https://ayoungishperspective.co.uk/2026/10/29/review-girls",
         "https://www.theguardian.com/stage/2026/oct/28/girls-review-a-story-of-friendship-amidst-extreme-misogynist-violence",
-        "https://www.standard.co.uk/culture/theatre/girls-theatre-review-a-chastening-reminder-of-a-story-that-has-dropped-off-the-headlines-a3359406.html",
         "https://www.timeout.com/london/theatre/girls-1-review",
         "https://www.londontheatre1.com/reviews/girls-young-vic",
         "https://everything-theatre.co.uk/2026/10/review-girls-young-vic/",
@@ -203913,13 +203909,13 @@
         "https://www.afridiziak.com/reviews/girls-by-theresa-ikoko-directed-by-ewa-dina/",
         "https://www.londontheatre1.com/reviews/girls-young-vic/",
         "https://www.londonboxoffice.co.uk/news/post/girls-young-vic-photos",
-        "https://www.telegraph.co.uk/theatre/what-to-see/gary-barlows-musical-isnt-perfect-beaut-girls-phoenix-theatre/",
         "https://theartsdispatch.substack.com/p/girls-review-young-vic-london",
         "https://theartsdesk.com/theatre/girls-phoenix-theatre",
         "https://www.theguardian.com/stage/2026/oct/22/2-girls-1-cup-play-new-york-city",
+        "https://www.londontheatre.co.uk/reviews/girls-review-young-vic",
         "https://theatreweekly.com/first-look-rehearsal-images-released-for-girls-at-the-young-vic/"
       ],
-      "dirFiles": 68,
+      "dirFiles": 72,
       "dirClean": 19,
       "inReviewsJson": 19,
       "missing": [
@@ -204016,6 +204012,10 @@
           "basis": [
             "wrongShow"
           ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
           "sources": [
             {
               "source": "serp-census",
@@ -204023,7 +204023,7 @@
             }
           ],
           "serpCensus": true,
-          "reverify": true
+          "reverify": false
         }
       ],
       "citedNoUrl": [],
@@ -204081,74 +204081,12 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Girls\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Girls\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Girls\" review maria",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Girls The Maria Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Girls The Maria Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Girls The Maria Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 4,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 8,
-        "byReason": {
-          "non-review-host": 3,
-          "census-junk-host": 2,
-          "ticket-seller-product-page": 1,
-          "roundup-page": 2
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [
         {
@@ -204159,41 +204097,7 @@
           "reason": "same outlet \"theartsdispatch\" already held at theartsdispatch.com; theartsdispatch.substack.com is a registered alias of it"
         }
       ],
-      "nonReviewCandidates": [
-        {
-          "url": "https://rocknrollerbaby.co.uk/girls-musical-london/",
-          "host": "rocknrollerbaby.co.uk",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2017-06-03"
-        },
-        {
-          "url": "https://rocknrollerbaby.co.uk/girls-musical-london",
-          "host": "rocknrollerbaby.co.uk",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2017-06-03"
-        },
-        {
-          "url": "https://www.standard.co.uk/culture/theatre/girls-theatre-review-a-chastening-reminder-of-a-story-that-has-dropped-off-the-headlines-a3359406.html",
-          "host": "standard.co.uk",
-          "knownOutletId": "standard",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2016-10-03"
-        },
-        {
-          "url": "https://www.telegraph.co.uk/theatre/what-to-see/gary-barlows-musical-isnt-perfect-beaut-girls-phoenix-theatre/",
-          "host": "telegraph.co.uk",
-          "knownOutletId": "sunday-telegraph",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2017-02-21"
-        }
-      ],
-      "automatedExcludedListed": 2,
+      "automatedExcludedListed": 1,
       "unextractable": [],
       "ingestResults": [
         {
@@ -204206,10 +204110,10 @@
           "conflict": false,
           "conflictReason": null,
           "expected": true,
-          "expectedReason": "publish-date-unresolved",
+          "expectedReason": "prior-production-quarantined",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "girls-off-west-end-2026: https://theartsdesk.com/theatre/girls-phoenix-theatre has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
+          "reason": "girls-off-west-end-2026: https://theartsdesk.com/theatre/girls-phoenix-theatre dated 2017-02-23 predates this run; quarantined to _pending/ as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://www.theguardian.com/stage/2026/oct/22/2-girls-1-cup-play-new-york-city",
@@ -204251,13 +204155,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.londontheatre.co.uk/reviews/girls-review-young-vic"
-          },
-          {
-            "outletId": "theatre-weekly",
-            "outlet": "theatre-weekly",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://theatreweekly.com/first-look-rehearsal-images-released-for-girls-at-the-young-vic/"
           }
         ],
         "suppressedMissing": [],
@@ -204408,42 +204305,20 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-10-28T16:37:06.243Z"
-          },
-          {
-            "url": "https://theatreweekly.com/first-look-rehearsal-images-released-for-girls-at-the-young-vic/",
-            "outletId": "theatre-weekly",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-13T04:59:29.565Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [
           {
-            "url": "https://rocknrollerbaby.co.uk/girls-musical-london/",
-            "host": "rocknrollerbaby.co.uk",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://rocknrollerbaby.co.uk/girls-musical-london",
-            "host": "rocknrollerbaby.co.uk",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://www.standard.co.uk/culture/theatre/girls-theatre-review-a-chastening-reminder-of-a-story-that-has-dropped-off-the-headlines-a3359406.html",
-            "host": "standard.co.uk",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://www.telegraph.co.uk/theatre/what-to-see/gary-barlows-musical-isnt-perfect-beaut-girls-phoenix-theatre/",
-            "host": "telegraph.co.uk",
-            "reason": "page-date-before-run"
+            "url": "https://theatreweekly.com/first-look-rehearsal-images-released-for-girls-at-the-young-vic/",
+            "host": "theatreweekly.com",
+            "reason": "confirmed-non-review"
           }
         ],
         "liveCount": 16,
-        "candidateCount": 20
+        "candidateCount": 19
       },
-      "computedAt": "2026-11-16T11:50:51.936Z"
+      "computedAt": "2026-11-30T08:00:33.165Z"
     },
     {
       "showId": "giulia-the-poison-queen-of-palermo-off-broadway-2026",
@@ -268449,8 +268324,7 @@
       "category": "off-west-end",
       "previewsStartDate": "2026-11-19",
       "aggregatorArticles": [
-        "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway",
-        "https://www.broadwayworld.com/article/Review-Roundup-ITS-A-WONDERFUL-LIFE-A-LIVE-RADIO-PLAY-on-Broadway-20261123"
+        "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
       ],
       "aggregatorListedUrls": [
         "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/",
@@ -268465,31 +268339,31 @@
         "https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/",
         "https://www.newyorktheatreguide.com/reviews/its-a-wonderful-life-a-live-radio-play-broadway-review",
         "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
-        "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
-        "https://everything-theatre.co.uk/2026/11/review-its-a-wonderful-life-jermyn-street-theatre/",
         "https://theatreandtonic.co.uk/blog/its-a-wonderful-life-jermyn-street-theatre-review",
+        "https://everything-theatre.co.uk/2026/11/review-its-a-wonderful-life-jermyn-street-theatre/",
         "https://www.timeout.com/london/theatre/its-a-wonderful-life-1-review",
-        "https://southlondon.co.uk/lifestyle/review-its-a-wonderful-life-at-jermyn-street-theatre/",
-        "https://fringereview.co.uk/review/fringereview-uk/its-a-wonderful-life",
-        "https://www.theamerican.co.uk/pr/rev-th-It's-a-Wonderful-Life-Jermyn-Street-Theatre",
+        "https://uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/broadwayworld-clementine-scott/",
+        "https://www.thereviewshub.com/its-a-wonderful-life-jermyn-street-theatre-london/",
+        "https://www.thestage.co.uk/reviews/its-a-wonderful-life-review-jermyn-street-theatre-london",
         "https://playsinternational.org.uk/its-a-wonderful-life-at-jermyn-street-theatre",
-        "https://theatreweekly.com/review-its-a-wonderful-life-at-jermyn-street-theatre",
         "https://www.standard.co.uk/culture/theatre/its-a-wonderful-life-jermyn-street-theatre-review-b1306499.html",
         "https://www.broadwayworld.com/westend/article/Review-ITS-A-WONDERFUL-LIFE-Jermyn-Street-Theatre-20261125",
+        "https://theatreweekly.com/review-its-a-wonderful-life-at-jermyn-street-theatre",
+        "https://southlondon.co.uk/lifestyle/review-its-a-wonderful-life-at-jermyn-street-theatre/",
         "https://www.allthatdazzles.co.uk/post/review-it-s-a-wonderful-life-jermyn-street-theatre",
         "https://playsinternational.org.uk/its-a-wonderful-life-jermyn-street-theatre/",
         "https://theatreweekly.com/review-its-a-wonderful-life-at-jermyn-street-theatre/",
-        "https://www.thereviewshub.com/its-a-wonderful-life-jermyn-street-theatre-london/",
-        "https://www.thestage.co.uk/reviews/its-a-wonderful-life-review-jermyn-street-theatre-london",
         "https://www.thetimes.com/culture/theatre-dance/article/its-a-wonderful-life-review-jermyn-street-theatre-7qxhvnlhk",
         "https://www.thetimes.co.uk/article/its-a-wonderful-life-review-well-crafted-show-is-just-a-little-too-sickly-sweet-70bc70cjd",
         "https://www.westendbestfriend.co.uk/news/review-its-a-wonderful-life-jermyn-street-theatre",
         "https://theatresoutheast.com/its-a-wonderful-life-jermyn-street-theatre-review/",
+        "https://fringereview.co.uk/review/fringereview-uk/its-a-wonderful-life",
+        "https://www.theamerican.co.uk/pr/rev-th-It's-a-Wonderful-Life-Jermyn-Street-Theatre",
         "https://uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/stage-holly-o-mahony/",
         "https://www.uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/timeout-isobel-lewis/",
-        "https://uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/broadwayworld-clementine-scott/",
         "https://londondecanted.com/articles/its-a-wonderful-life-staged-as-a-1940s-radio-play-at-jermyn-street-theatre-68b7e0f9",
         "https://www.standard.co.uk/culture/theatre/it-s-a-wonderful-life-at-jermyn-st-theatre-review-b1306499.html",
+        "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
         "https://inews.co.uk/culture/arts/its-a-wonderful-life-london-coliseum-review-christmas-miracle-save-eno-1997332",
         "https://www.theguardian.com/music/2022/nov/27/its-a-wonderful-life-review-eno-coliseum-jake-heggie-danielle-de-niese",
         "https://www.telegraph.co.uk/opera/what-to-see/wonderful-life-review-eno-faces-possible-extinction-feel-good/",
@@ -268511,10 +268385,6 @@
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
             },
             {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ITS-A-WONDERFUL-LIFE-A-LIVE-RADIO-PLAY-on-Broadway-20261123"
-            },
-            {
               "source": "serp-census",
               "sourceUrl": null
             }
@@ -268528,10 +268398,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ITS-A-WONDERFUL-LIFE-A-LIVE-RADIO-PLAY-on-Broadway-20261123"
             },
             {
               "source": "serp-census",
@@ -268549,10 +268415,6 @@
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
             },
             {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ITS-A-WONDERFUL-LIFE-A-LIVE-RADIO-PLAY-on-Broadway-20261123"
-            },
-            {
               "source": "serp-census",
               "sourceUrl": null
             }
@@ -268568,10 +268430,6 @@
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
             },
             {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ITS-A-WONDERFUL-LIFE-A-LIVE-RADIO-PLAY-on-Broadway-20261123"
-            },
-            {
               "source": "serp-census",
               "sourceUrl": null
             }
@@ -268585,10 +268443,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ITS-A-WONDERFUL-LIFE-A-LIVE-RADIO-PLAY-on-Broadway-20261123"
             },
             {
               "source": "serp-census",
@@ -268636,10 +268490,6 @@
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
             },
             {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ITS-A-WONDERFUL-LIFE-A-LIVE-RADIO-PLAY-on-Broadway-20261123"
-            },
-            {
               "source": "serp-census",
               "sourceUrl": null
             }
@@ -268653,10 +268503,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ITS-A-WONDERFUL-LIFE-A-LIVE-RADIO-PLAY-on-Broadway-20261123"
             },
             {
               "source": "serp-census",
@@ -268674,10 +268520,6 @@
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
             },
             {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ITS-A-WONDERFUL-LIFE-A-LIVE-RADIO-PLAY-on-Broadway-20261123"
-            },
-            {
               "source": "serp-census",
               "sourceUrl": null
             }
@@ -268691,10 +268533,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ITS-A-WONDERFUL-LIFE-A-LIVE-RADIO-PLAY-on-Broadway-20261123"
             },
             {
               "source": "serp-census",
@@ -268712,9 +268550,17 @@
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
             },
             {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ITS-A-WONDERFUL-LIFE-A-LIVE-RADIO-PLAY-on-Broadway-20261123"
-            },
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/broadwayworld-clementine-scott/",
+          "host": "uktheatrereviews.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "sources": [
             {
               "source": "serp-census",
               "sourceUrl": null
@@ -268759,18 +268605,6 @@
         },
         {
           "url": "https://www.uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/timeout-isobel-lewis/",
-          "host": "uktheatrereviews.com",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/broadwayworld-clementine-scott/",
           "host": "uktheatrereviews.com",
           "knownOutletId": null,
           "serpCensus": true,
@@ -268916,10 +268750,10 @@
           "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
           "host": "nytimes.com",
           "knownOutletId": "nytimes",
-          "recoverable": true,
-          "recoverableFile": "nytimes--unknown.json",
-          "recoverableOutletId": "nytimes",
-          "recoverableCritic": "Unknown",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
           "recoverableCount": 0,
           "dirFlags": [
             {
@@ -268929,25 +268763,21 @@
             },
             {
               "file": "nytimes--unknown.json",
-              "flag": "duplicate",
+              "flag": "wrongProduction",
               "urlInDir": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html"
             }
           ],
           "exclusion": "automatedExcluded",
           "basis": [
-            "wrongProduction",
-            "duplicateOf"
+            "wrongProduction"
           ],
           "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ITS-A-WONDERFUL-LIFE-A-LIVE-RADIO-PLAY-on-Broadway-20261123"
-            },
             {
               "source": "serp-census",
               "sourceUrl": null
             }
           ],
+          "serpCensus": true,
           "reverify": true
         }
       ],
@@ -269033,8 +268863,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 6,
-            "accepted": 2,
+            "results": 2,
+            "accepted": 1,
             "error": null
           },
           {
@@ -269043,8 +268873,8 @@
             "page": 1,
             "geo": "gb",
             "ok": true,
-            "results": 3,
-            "accepted": 2,
+            "results": 4,
+            "accepted": 3,
             "error": null
           },
           {
@@ -269053,27 +268883,28 @@
             "page": 2,
             "geo": "gb",
             "ok": true,
-            "results": 3,
-            "accepted": 1,
+            "results": 6,
+            "accepted": 3,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 8,
+        "resultCount": 10,
         "error": null
       },
       "candidatesRejected": {
-        "count": 405,
+        "count": 104,
         "byReason": {
-          "non-review-host": 55,
-          "not-http-url": 88,
-          "aggregator-internal-nav": 239,
-          "aggregator-section-root": 9,
-          "roundup-page": 3,
+          "aggregator-internal-nav": 40,
+          "not-http-url": 17,
           "production-database-listing": 9,
+          "aggregator-section-root": 5,
+          "non-review-host": 29,
           "non-stage-review": 1,
-          "bare-host": 1
+          "bare-host": 1,
+          "show-hub": 1,
+          "ticketing-reseller": 1
         }
       },
       "dedupedVariants": [
@@ -269089,6 +268920,13 @@
       "unextractable": [],
       "weIngestBlocked": [
         {
+          "url": "https://uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/broadwayworld-clementine-scott/",
+          "host": "uktheatrereviews.com",
+          "priorRun": false,
+          "reason": "unregistered-host",
+          "censusGateOn": true
+        },
+        {
           "url": "https://uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/stage-holly-o-mahony/",
           "host": "uktheatrereviews.com",
           "priorRun": false,
@@ -269097,13 +268935,6 @@
         },
         {
           "url": "https://www.uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/timeout-isobel-lewis/",
-          "host": "uktheatrereviews.com",
-          "priorRun": false,
-          "reason": "unregistered-host",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/broadwayworld-clementine-scott/",
           "host": "uktheatrereviews.com",
           "priorRun": false,
           "reason": "unregistered-host",
@@ -269161,24 +268992,9 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.vulture.com/article/its-a-wonderful-life-on-broadway-god-help-us-every-one.html",
-          "host": "vulture.com",
-          "outletId": "vulture",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "cross-market",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "its-a-wonderful-life-off-west-end-2026: https://www.vulture.com/article/its-a-wonderful-life-on-broadway-god-help-us-every-one.html was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
-        },
-        {
-          "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/",
-          "host": "nystagereview.com",
-          "outletId": "nysr",
+          "url": "https://thecontending.com/broadways-its-a-wonderful-life-a-live-radio-play-poor-sacrificial-george-in-pleasing-production/",
+          "host": "thecontending.com",
+          "outletId": "the-contending",
           "provisional": false,
           "ok": false,
           "noop": true,
@@ -269188,12 +269004,12 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "its-a-wonderful-life-off-west-end-2026: https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/ is already owned by its-a-wonderful-life-a-live-radio-play-2026 — one of the two is contaminated. Inspect data/review-texts/its-a-wonderful-life-a-live-radio-play-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
+          "reason": "its-a-wonderful-life-off-west-end-2026: https://thecontending.com/broadways-its-a-wonderful-life-a-live-radio-play-poor-sacrificial-george-in-pleasing-production/ is already owned by its-a-wonderful-life-a-live-radio-play-2026 — one of the two is contaminated. Inspect data/review-texts/its-a-wonderful-life-a-live-radio-play-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
         },
         {
-          "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/",
-          "host": "nystagereview.com",
-          "outletId": "nysr",
+          "url": "https://www.newyorktheatreguide.com/reviews/its-a-wonderful-life-a-live-radio-play-broadway-review",
+          "host": "newyorktheatreguide.com",
+          "outletId": "nytg",
           "provisional": false,
           "ok": false,
           "noop": true,
@@ -269203,12 +269019,12 @@
           "expectedReason": "cross-market",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "its-a-wonderful-life-off-west-end-2026: https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/ was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
+          "reason": "its-a-wonderful-life-off-west-end-2026: https://www.newyorktheatreguide.com/reviews/its-a-wonderful-life-a-live-radio-play-broadway-review was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
         },
         {
-          "url": "https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/",
-          "host": "newyorktheater.me",
-          "outletId": "nyt-theater",
+          "url": "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
+          "host": "thewrap.com",
+          "outletId": "thewrap",
           "provisional": false,
           "ok": false,
           "noop": true,
@@ -269218,12 +269034,12 @@
           "expectedReason": "cross-market",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "its-a-wonderful-life-off-west-end-2026: https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/ was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
+          "reason": "its-a-wonderful-life-off-west-end-2026: https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/ was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
         },
         {
-          "url": "https://fringereview.co.uk/review/fringereview-uk/its-a-wonderful-life",
-          "host": "fringereview.co.uk",
-          "outletId": "fringereview",
+          "url": "https://www.standard.co.uk/culture/theatre/it-s-a-wonderful-life-at-jermyn-st-theatre-review-b1306499.html",
+          "host": "standard.co.uk",
+          "outletId": "standard",
           "provisional": false,
           "ok": false,
           "noop": false,
@@ -269233,35 +269049,25 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: live page is the site's not-found template; no archive.org capture"
-        }
-      ],
-      "ingestSkippedByCap": [
-        {
-          "url": "https://thecontending.com/broadways-its-a-wonderful-life-a-live-radio-play-poor-sacrificial-george-in-pleasing-production/",
-          "host": "thecontending.com",
-          "outletId": "the-contending"
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/its-a-wonderful-life-a-live-radio-play-broadway-review",
-          "host": "newyorktheatreguide.com",
-          "outletId": "nytg"
-        },
-        {
-          "url": "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
-          "host": "thewrap.com",
-          "outletId": "thewrap"
-        },
-        {
-          "url": "https://www.standard.co.uk/culture/theatre/it-s-a-wonderful-life-at-jermyn-st-theatre-review-b1306499.html",
-          "host": "standard.co.uk",
-          "outletId": "standard"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=standard.co.uk): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=standard.co.uk): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for this request. If the issue continues, feel free to email us at info@scrapingdog.com.\",\"help\":\"info@scrapingdog.com\",\"success\":false,\"st\n  ⊘ url kept: drop"
         },
         {
           "url": "https://www.theamerican.co.uk/pr/rev-th-It's-a-Wonderful-Life-Jermyn-Street-Theatre",
           "host": "theamerican.co.uk",
-          "outletId": "theamerican"
-        },
+          "outletId": "theamerican",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+        }
+      ],
+      "ingestSkippedByCap": [
         {
           "url": "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/",
           "host": "1minutecritic.com",
@@ -269286,14 +269092,31 @@
           "url": "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/",
           "host": "nydailynews.com",
           "outletId": "nydailynews"
-        }
-      ],
-      "recoveryResults": [],
-      "recoverySkippedByCap": [
+        },
         {
-          "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
-          "host": "nytimes.com",
-          "file": "nytimes--unknown.json"
+          "url": "https://www.vulture.com/article/its-a-wonderful-life-on-broadway-god-help-us-every-one.html",
+          "host": "vulture.com",
+          "outletId": "vulture"
+        },
+        {
+          "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/",
+          "host": "nystagereview.com",
+          "outletId": "nysr"
+        },
+        {
+          "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/",
+          "host": "nystagereview.com",
+          "outletId": "nysr"
+        },
+        {
+          "url": "https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/",
+          "host": "newyorktheater.me",
+          "outletId": "nyt-theater"
+        },
+        {
+          "url": "https://fringereview.co.uk/review/fringereview-uk/its-a-wonderful-life",
+          "host": "fringereview.co.uk",
+          "outletId": "fringereview"
         }
       ],
       "censusVerdict": {
@@ -269384,6 +269207,13 @@
             "url": "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/"
           },
           {
+            "outletId": "uktheatrereviews.com",
+            "outlet": "uktheatrereviews.com",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/broadwayworld-clementine-scott/"
+          },
+          {
             "outletId": "fringereview",
             "outlet": "fringereview",
             "critic": "Unknown",
@@ -269412,13 +269242,6 @@
             "url": "https://www.uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/timeout-isobel-lewis/"
           },
           {
-            "outletId": "uktheatrereviews.com",
-            "outlet": "uktheatrereviews.com",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/broadwayworld-clementine-scott/"
-          },
-          {
             "outletId": "londondecanted.com",
             "outlet": "londondecanted.com",
             "critic": "Unknown",
@@ -269443,14 +269266,14 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://everything-theatre.co.uk/2026/11/review-its-a-wonderful-life-jermyn-street-theatre/",
-            "outletId": "everything-theatre.co.uk",
+            "url": "https://theatreandtonic.co.uk/blog/its-a-wonderful-life-jermyn-street-theatre-review",
+            "outletId": "theatreandtonic.co.uk",
             "state": "live",
             "firstSeenAt": "2026-11-28T16:39:35.696Z"
           },
           {
-            "url": "https://theatreandtonic.co.uk/blog/its-a-wonderful-life-jermyn-street-theatre-review",
-            "outletId": "theatreandtonic.co.uk",
+            "url": "https://everything-theatre.co.uk/2026/11/review-its-a-wonderful-life-jermyn-street-theatre/",
+            "outletId": "everything-theatre.co.uk",
             "state": "live",
             "firstSeenAt": "2026-11-28T16:39:35.696Z"
           },
@@ -269461,8 +269284,14 @@
             "firstSeenAt": "2026-11-28T16:39:35.696Z"
           },
           {
-            "url": "https://southlondon.co.uk/lifestyle/review-its-a-wonderful-life-at-jermyn-street-theatre/",
-            "outletId": "southlondon.co.uk",
+            "url": "https://www.thereviewshub.com/its-a-wonderful-life-jermyn-street-theatre-london/",
+            "outletId": "thereviewshub.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-28T16:39:35.696Z"
+          },
+          {
+            "url": "https://www.thestage.co.uk/reviews/its-a-wonderful-life-review-jermyn-street-theatre-london",
+            "outletId": "thestage.co.uk",
             "state": "live",
             "firstSeenAt": "2026-11-28T16:39:35.696Z"
           },
@@ -269471,12 +269300,6 @@
             "outletId": "playsinternational.org.uk",
             "state": "live",
             "firstSeenAt": "2026-11-30T03:08:12.502Z"
-          },
-          {
-            "url": "https://theatreweekly.com/review-its-a-wonderful-life-at-jermyn-street-theatre",
-            "outletId": "theatreweekly.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-28T19:38:59.404Z"
           },
           {
             "url": "https://www.standard.co.uk/culture/theatre/its-a-wonderful-life-jermyn-street-theatre-review-b1306499.html",
@@ -269489,6 +269312,18 @@
             "outletId": "broadwayworld.com",
             "state": "live",
             "firstSeenAt": "2026-11-29T13:51:13.717Z"
+          },
+          {
+            "url": "https://theatreweekly.com/review-its-a-wonderful-life-at-jermyn-street-theatre",
+            "outletId": "theatreweekly.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-28T19:38:59.404Z"
+          },
+          {
+            "url": "https://southlondon.co.uk/lifestyle/review-its-a-wonderful-life-at-jermyn-street-theatre/",
+            "outletId": "southlondon.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-11-28T16:39:35.696Z"
           },
           {
             "url": "https://www.allthatdazzles.co.uk/post/review-it-s-a-wonderful-life-jermyn-street-theatre",
@@ -269505,18 +269340,6 @@
           {
             "url": "https://theatreweekly.com/review-its-a-wonderful-life-at-jermyn-street-theatre/",
             "outletId": "theatreweekly.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-28T16:39:35.696Z"
-          },
-          {
-            "url": "https://www.thereviewshub.com/its-a-wonderful-life-jermyn-street-theatre-london/",
-            "outletId": "thereviewshub.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-28T16:39:35.696Z"
-          },
-          {
-            "url": "https://www.thestage.co.uk/reviews/its-a-wonderful-life-review-jermyn-street-theatre-london",
-            "outletId": "thestage.co.uk",
             "state": "live",
             "firstSeenAt": "2026-11-28T16:39:35.696Z"
           },
@@ -269629,6 +269452,13 @@
             "firstSeenAt": "2026-11-28T16:39:35.696Z"
           },
           {
+            "url": "https://uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/broadwayworld-clementine-scott/",
+            "outletId": "uktheatrereviews.com",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-11-30T03:08:12.502Z"
+          },
+          {
             "url": "https://fringereview.co.uk/review/fringereview-uk/its-a-wonderful-life",
             "outletId": "fringereview",
             "state": "GAP",
@@ -269651,13 +269481,6 @@
           },
           {
             "url": "https://www.uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/timeout-isobel-lewis/",
-            "outletId": "uktheatrereviews.com",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-30T03:08:12.502Z"
-          },
-          {
-            "url": "https://uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/broadwayworld-clementine-scott/",
             "outletId": "uktheatrereviews.com",
             "state": "GAP",
             "reason": "sla-breach",
@@ -269690,7 +269513,7 @@
         "liveCount": 15,
         "candidateCount": 32
       },
-      "computedAt": "2026-11-30T05:54:58.098Z"
+      "computedAt": "2026-11-30T08:00:33.165Z"
     },
     {
       "showId": "its-been-ten-years-since-everyone-died-a-play-about-final-girls-regional-2025",
@@ -433839,9 +433662,10 @@
         "https://www.nytimes.com/2018/09/25/arts/music/review-met-opera-samson-dalila.html",
         "https://observer.com/2018/09/samson-et-dalila-review-met-orgy-still-boring/",
         "http://operawire.com/metropolitan-opera-2018-19-review-samson-et-dalila/",
+        "https://playstosee.com/reviews/opera-reviews/samson-et-dalila-2/",
         "https://newyorkclassicalreview.com/2026/11/powerful-singing-visual-spectacle-overcomes-staging-lapses-in-mets-samson-et-dalila-revival/",
-        "https://www.the-tls.com/arts/music/samson-et-dalila-by-camille-saint-saens-theatre-review-anna-picard",
-        "https://playstosee.com/reviews/opera-reviews/samson-et-dalila-2/"
+        "https://bachtrack.com/samson-et-dalila-metropolitan-opera-27-november-2026",
+        "https://www.the-tls.com/arts/music/samson-et-dalila-by-camille-saint-saens-theatre-review-anna-picard"
       ],
       "dirFiles": 5,
       "dirClean": 2,
@@ -433883,6 +433707,18 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-the-metropolitan-operas-new-samson-et-dalila"
+            }
+          ]
+        },
+        {
+          "url": "https://bachtrack.com/samson-et-dalila-metropolitan-opera-27-november-2026",
+          "host": "bachtrack.com",
+          "knownOutletId": "bachtrack",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
             }
           ]
         },
@@ -433939,8 +433775,65 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Samson et Dalila\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Samson et Dalila\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Samson et Dalila\" review metropolitan",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Samson et Dalila Metropolitan Opera House review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Samson et Dalila Metropolitan Opera House review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Samson et Dalila Metropolitan Opera House review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
         "count": 113,
@@ -433949,7 +433842,7 @@
           "not-http-url": 9,
           "production-database-listing": 12,
           "aggregator-section-root": 4,
-          "non-review-host": 24,
+          "non-review-host": 33,
           "non-stage-review": 1,
           "roundup-page": 2
         }
@@ -433988,6 +433881,21 @@
       ],
       "ingestResults": [
         {
+          "url": "https://bachtrack.com/samson-et-dalila-metropolitan-opera-27-november-2026",
+          "host": "bachtrack.com",
+          "outletId": "bachtrack",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=bachtrack.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=bachtrack.com): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for this request. If the issue continues, feel free to email us at info@scrapingdog.com.\",\"help\":\"info@scrapingdog.com\",\"success\":false,\"st\nFetch failed: no usa"
+        },
+        {
           "url": "https://www.the-tls.com/arts/music/samson-et-dalila-by-camille-saint-saens-theatre-review-anna-picard",
           "host": "the-tls.com",
           "outletId": "the-tls",
@@ -434007,6 +433915,13 @@
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "bachtrack",
+            "outlet": "bachtrack",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://bachtrack.com/samson-et-dalila-metropolitan-opera-27-november-2026"
+          },
           {
             "outletId": "the-tls",
             "outlet": "the-tls",
@@ -434031,6 +433946,13 @@
             "firstSeenAt": "2026-11-29T00:39:01.940Z"
           },
           {
+            "url": "https://bachtrack.com/samson-et-dalila-metropolitan-opera-27-november-2026",
+            "outletId": "bachtrack",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-11-30T08:00:33.165Z"
+          },
+          {
             "url": "https://www.the-tls.com/arts/music/samson-et-dalila-by-camille-saint-saens-theatre-review-anna-picard",
             "outletId": "the-tls",
             "state": "GAP",
@@ -434048,9 +433970,9 @@
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 1,
-        "candidateCount": 3
+        "candidateCount": 4
       },
-      "computedAt": "2026-11-30T07:45:59.588Z"
+      "computedAt": "2026-11-30T08:00:33.165Z"
     },
     {
       "showId": "sandra-off-broadway-2022",
@@ -566449,10 +566371,13 @@
       "previewsStartDate": "2026-11-25",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.broadwayworld.com/translate/ja/Review-THE-SILENCE-AND-THE-NOISE-Park-Theatre-20261127",
+        "https://everything-theatre.co.uk/2026/11/review-the-silence-and-the-noise-the-park-theatre/",
         "https://theatreandtonic.co.uk/blog/the-silence-and-the-noise-park-theatre-london-review",
-        "https://www.thereviewshub.com/the-silence-and-the-noise-park-theatre-london/",
         "https://liamodell.com/2026/11/28/the-silence-and-the-noise-review-park-theatre-finsbury-london-papatango-tom-powell/",
+        "https://www.londontheatre1.com/reviews/the-silence-and-the-noise-park-theatre",
+        "https://www.allthatdazzles.co.uk/post/review-the-silence-and-the-noise-park-theatre",
+        "https://www.broadwayworld.com/translate/ja/Review-THE-SILENCE-AND-THE-NOISE-Park-Theatre-20261127",
+        "https://www.thereviewshub.com/the-silence-and-the-noise-park-theatre-london/",
         "https://www.broadwayworld.com/translate/tr/Review-THE-SILENCE-AND-THE-NOISE-Park-Theatre-20261127",
         "https://ayoungishperspective.co.uk/2026/11/11/review-the-silence-and-the-noise-2/",
         "https://www.broadwayworld.com/westend/article/Review-THE-SILENCE-AND-THE-NOISE-Park-Theatre-20261127",
@@ -566489,18 +566414,6 @@
         }
       ],
       "dirOnly": [
-        {
-          "host": "allthatdazzles.co.uk",
-          "count": 1
-        },
-        {
-          "host": "everything-theatre.co.uk",
-          "count": 1
-        },
-        {
-          "host": "londontheatre1.com",
-          "count": 1
-        },
         {
           "host": "theartsdispatch.com",
           "count": 1
@@ -566553,12 +566466,62 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Silence And The Noise\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Silence And The Noise\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 4,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Silence And The Noise Park Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Silence And The Noise Park Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 8,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Silence And The Noise Park Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 6,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 4,
+        "queriesTotal": 4,
+        "resultCount": 5,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 4,
+        "byReason": {
+          "non-review-host": 3,
+          "census-junk-host": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -566586,7 +566549,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=fringereview.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "Fetch failed: live page is the site's not-found template; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -566611,10 +566574,10 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.broadwayworld.com/translate/ja/Review-THE-SILENCE-AND-THE-NOISE-Park-Theatre-20261127",
-            "outletId": "broadwayworld.com",
+            "url": "https://everything-theatre.co.uk/2026/11/review-the-silence-and-the-noise-the-park-theatre/",
+            "outletId": "everything-theatre.co.uk",
             "state": "live",
-            "firstSeenAt": "2026-11-30T03:08:12.502Z"
+            "firstSeenAt": "2026-11-30T08:00:33.165Z"
           },
           {
             "url": "https://theatreandtonic.co.uk/blog/the-silence-and-the-noise-park-theatre-london-review",
@@ -566623,16 +566586,34 @@
             "firstSeenAt": "2026-11-29T01:38:47.351Z"
           },
           {
-            "url": "https://www.thereviewshub.com/the-silence-and-the-noise-park-theatre-london/",
-            "outletId": "thereviewshub.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-29T01:38:47.351Z"
-          },
-          {
             "url": "https://liamodell.com/2026/11/28/the-silence-and-the-noise-review-park-theatre-finsbury-london-papatango-tom-powell/",
             "outletId": "liamodell.com",
             "state": "live",
             "firstSeenAt": "2026-11-29T11:45:49.576Z"
+          },
+          {
+            "url": "https://www.londontheatre1.com/reviews/the-silence-and-the-noise-park-theatre",
+            "outletId": "londontheatre1.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-30T08:00:33.165Z"
+          },
+          {
+            "url": "https://www.allthatdazzles.co.uk/post/review-the-silence-and-the-noise-park-theatre",
+            "outletId": "allthatdazzles.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-11-30T08:00:33.165Z"
+          },
+          {
+            "url": "https://www.broadwayworld.com/translate/ja/Review-THE-SILENCE-AND-THE-NOISE-Park-Theatre-20261127",
+            "outletId": "broadwayworld.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-30T03:08:12.502Z"
+          },
+          {
+            "url": "https://www.thereviewshub.com/the-silence-and-the-noise-park-theatre-london/",
+            "outletId": "thereviewshub.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-29T01:38:47.351Z"
           },
           {
             "url": "https://www.broadwayworld.com/translate/tr/Review-THE-SILENCE-AND-THE-NOISE-Park-Theatre-20261127",
@@ -566669,10 +566650,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 5,
-        "candidateCount": 7
+        "liveCount": 8,
+        "candidateCount": 10
       },
-      "computedAt": "2026-11-30T07:45:59.588Z"
+      "computedAt": "2026-11-30T08:00:33.165Z"
     },
     {
       "showId": "the-singularity-play-regional-2024",
@@ -596568,12 +596549,72 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Trilogies: Triathlon\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Trilogies: Triathlon\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Trilogies: Triathlon\" review culture",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Trilogies: Triathlon Culture Club review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Trilogies: Triathlon Culture Club review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Trilogies: Triathlon Culture Club review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 6,
+        "byReason": {
+          "non-review-host": 3,
+          "venue-production-page": 3
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -596587,7 +596628,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-11-30T07:45:59.588Z"
+      "computedAt": "2026-11-30T08:00:33.165Z"
     },
     {
       "showId": "tristan-and-yseult-off-broadway-2026",

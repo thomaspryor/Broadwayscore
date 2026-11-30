@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T07:46:30.266Z",
+  "generatedAt": "2026-11-30T08:01:04.261Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -64,11 +64,6 @@
       "openingDate": "2026-11-25"
     },
     {
-      "id": "in-my-own-little-world-off-west-end-2026",
-      "title": "In My Own Little World",
-      "openingDate": "2026-11-24"
-    },
-    {
       "id": "ebony-scrooge-off-west-end-2026",
       "title": "Ebony Scrooge",
       "openingDate": "2026-11-27"
@@ -112,6 +107,11 @@
       "id": "a-christmas-story-regional-2026",
       "title": "A Christmas Story",
       "openingDate": "2026-11-27"
+    },
+    {
+      "id": "in-my-own-little-world-off-west-end-2026",
+      "title": "In My Own Little World",
+      "openingDate": "2026-11-24"
     }
   ],
   "skipped": [
@@ -139,12 +139,24 @@
   "feedsChecked": 88,
   "feedsFailed": [
     {
+      "outletId": "thereviewshub",
+      "error": "HTTP 403 for https://www.thereviewshub.com/feed/"
+    },
+    {
+      "outletId": "theatre-weekly",
+      "error": "HTTP 403 for https://theatreweekly.com/feed"
+    },
+    {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
     {
       "outletId": "theater-pizzazz",
-      "error": "Timeout fetching https://theaterpizzazz.com/feed/"
+      "error": "HTTP 403 for https://theaterpizzazz.com/feed/"
     },
     {
       "outletId": "cote-notices",
@@ -163,17 +175,17 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     },
     {
-      "outletId": "fringereview",
-      "error": "Timeout fetching https://fringereview.co.uk/feed/"
+      "outletId": "exeunt-magazine",
+      "error": "HTTP 403 for https://exeuntnyc.com/reviews/feed/"
     },
     {
-      "outletId": "lighting-and-sound-america",
-      "error": "Timeout fetching https://lightingandsoundamerica.com/news/rss.asp"
+      "outletId": "fringereview",
+      "error": "HTTP 403 for https://fringereview.co.uk/feed/"
     }
   ],
-  "itemsScanned": 933,
-  "matchedGaps": 9,
-  "possibleGaps": 15,
+  "itemsScanned": 814,
+  "matchedGaps": 8,
+  "possibleGaps": 13,
   "gaps": [
     {
       "showId": "a-christmas-carol-west-end-2026",
@@ -210,15 +222,6 @@
       "url": "https://culturesauce.com/its-a-wonderful-life-radio-play-broadway-review/",
       "headline": "&#8216;It&#8217;s a Wonderful Life: A Live Radio Play&#8217; is a carb-free holiday treat (Broadway review)",
       "publishDate": "2026-11-23"
-    },
-    {
-      "showId": "its-a-wonderful-life-off-west-end-2026",
-      "title": "It’s a Wonderful Life",
-      "level": "matched",
-      "outletId": "exeunt-magazine",
-      "url": "https://exeuntnyc.com/reviews/review-its-a-wonderful-life-a-live-radio-play-at-the-broadhurst-theatre/",
-      "headline": "Review: It&#8217;s a Wonderful Life: A Live Radio Play at the Broadhurst Theatre",
-      "publishDate": "2026-11-24"
     },
     {
       "showId": "its-a-wonderful-life-off-west-end-2026",
@@ -273,24 +276,6 @@
       "url": "https://www.theaterscene.net/plays/broadway-plays/its-a-wonderful-life-a-live-radio-play/samuel-l-leiter/",
       "headline": "It’s a Wonderful Life: A Live Radio Play",
       "publishDate": "2026-11-23"
-    },
-    {
-      "showId": "a-christmas-carol-west-end-2026",
-      "title": "A Christmas Carol",
-      "level": "possible",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/christmas-carol-shakespeare-north-playhouse-prescot/",
-      "headline": "Christmas Carol &#8211; Shakespeare North Playhouse, Prescot",
-      "publishDate": "2026-11-25"
-    },
-    {
-      "showId": "a-christmas-carol-west-end-2026",
-      "title": "A Christmas Carol",
-      "level": "possible",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/zoonation-ebony-scrooge-sadlers-wells-east-london/",
-      "headline": "ZooNation: Ebony Scrooge – Sadler’s Wells East, London.",
-      "publishDate": "2026-11-27"
     },
     {
       "showId": "attention-off-west-end-2026",
