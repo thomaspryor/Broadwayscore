@@ -1099,6 +1099,63 @@ export function fastTestsCheck({ root, base = 'origin/main', rebase, env = proce
 }
 
 /**
+ * BRO-8539 (BRO-8524 retro): two of three land refusals were repo-wide guards a NEW file trips:
+ * bare-node-test-guard (a file node's default `--test` discovery matches must load
+ * refuse-under-bare-node-test.js first) and sibling-matchers-diacritics (a scripts/lib matcher must fold
+ * diacritics). Both are INVARIANT_TESTS in land-fast-tests.js, but runHook skips fastTestsCheck when the
+ * push is already refused, land-local-check passed the tip, the rebase is not clean, or the budget is spent,
+ * so a new file reached land.yml unchecked (15+ min). This runs the two guards on their own, in about a
+ * second, whenever the diff ADDS such a file. Real worktree (the bare-node guard needs `git ls-files`).
+ * Fails open: a missing guard, spawn error, timeout or budget under 15s is a skip.
+ * LAND_NEW_FILE_GUARDS_DISABLE=1 turns it off. -> { status: fail|clean|skip|off, message?, reason? }
+ */
+export const NEW_FILE_GUARDS = ['scripts/lib/bare-node-test-guard.test.mjs', 'tests/unit/sibling-matchers-diacritics.test.mjs'];
+// Node's default `--test` discovery (same patterns as bare-node-test-guard.test.mjs NODE_DEFAULT_RE), minus test files themselves.
+const NODE_DEFAULT_EXT = String.raw`\.[cm]?[jt]s$`;
+const NODE_DEFAULT_RE = new RegExp(String.raw`(^|/)(test-[^/]*|[^/]*[-_]test|[^/]*\.test|test)` + NODE_DEFAULT_EXT + String.raw`|(^|/)test/.*` + NODE_DEFAULT_EXT);
+export function isNewFileGuardTrigger(f) {
+  if (/(^|\/)node_modules\//.test(f)) return false;
+  if (/^scripts\/lib\/[^/]+\.js$/.test(f)) return true; // diacritics guard scans these
+  return NODE_DEFAULT_RE.test(f) && !/\.test\.[cm]?[jt]s$/.test(f);
+}
+export function checkNewFileGuards({ root, base = 'origin/main', src = 'HEAD', rebase = null, env = process.env, seams = {}, budgetMs = 60000 }) {
+  if (env.LAND_NEW_FILE_GUARDS_DISABLE === '1') return { status: 'off', reason: 'LAND_NEW_FILE_GUARDS_DISABLE=1' };
+  if (!(budgetMs >= 15000)) return { status: 'skip', reason: 'hook time budget exhausted' };
+  try {
+    const diff = git(root, ['diff', '--diff-filter=A', '--name-only', '--no-renames', `${base}...${src}`]);
+    if (!ok(diff)) return { status: 'skip', reason: 'diff vs base failed' };
+    const added = out(diff).split('\n').filter(isNewFileGuardTrigger);
+    if (!added.length) return { status: 'clean', reason: 'no new script or discoverable test-like file' };
+    const sha = rebase && rebase.status === 'clean' && rebase.tip ? rebase.tip : out(git(root, ['rev-parse', '--verify', '--quiet', `${src}^{commit}`]));
+    if (!sha) return { status: 'skip', reason: 'cannot resolve the pushed commit' };
+    const { withBaseWorktree } = require('./land-local-check.js');
+    const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'land-newfile-'));
+    try {
+      return withBaseWorktree(root, sha, path.join(parent, 'wt'), (wt) => {
+        const guards = NEW_FILE_GUARDS.filter((g) => fs.existsSync(path.join(wt, g)));
+        if (!guards.length) return { status: 'skip', reason: 'guard tests not in this tree' };
+        const r = (seams.run || spawnSync)(process.execPath, ['--test', ...guards], { cwd: wt, encoding: 'utf8', timeout: Math.min(60000, budgetMs), maxBuffer: 16 * 1024 * 1024 });
+        if (r.error || r.status === null) return { status: 'skip', reason: `guards did not finish (${r.error ? r.error.code || r.error.message : r.signal})` };
+        if (r.status === 0) return { status: 'clean', ran: guards.length, added };
+        const text = `${r.stdout || ''}\n${r.stderr || ''}`;
+        const detail = text.split('\n').filter((l) => /^\s*(not ok|# Subtest|error:|\+|-|\s{2,}(?:message|expected|actual))/.test(l) || /\.(js|mjs|cjs|ts)\b.*(?:refuse|diacritic|fold|require|first)/i.test(l)).slice(0, 12).join('\n') || text.split('\n').slice(-12).join('\n');
+        return {
+          status: 'fail', ran: guards.length, added,
+          message: `land.yml would refuse this push: it adds ${added.slice(0, 5).join(', ')}${added.length > 5 ? ', ...' : ''} and a repo-wide guard test fails on the landed tree (BRO-8539):\n${detail}\n` +
+            'Fixes: a file node --test would discover (scripts/test-*.js, *-test.js, ...) must load ./lib/refuse-under-bare-node-test.js as its FIRST require (or be allowlisted in scripts/lib/bare-node-test-guard.test.mjs); a scripts/lib matcher must fold diacritics (foldDiacritics from title-match.js) before stripping non-alphanumerics.\n' +
+            `Re-run: node --test ${NEW_FILE_GUARDS.join(' ')}\n` +
+            'If it is not yours, bypass this push with `# NO-LAND-PREFLIGHT: <reason>`.',
+        };
+      });
+    } finally {
+      fs.rmSync(parent, { recursive: true, force: true, maxRetries: 5 });
+    }
+  } catch (e) {
+    return { status: 'skip', reason: `new-file guards errored: ${e.message}` };
+  }
+}
+
+/**
  * BRO-8107: land.yml's lint-workflows::live-data-lane refusal, run here first. 17 land runs
  * were refused there in ~25h (2026-11-22/23), each found 20-30 min into the land; the local
  * floor in merge-worktree-to-main.sh never sees a direct `git push … land/<name>` (cloud).
@@ -1292,6 +1349,11 @@ export function runHook({ command, cwd, env = process.env, seams = {}, transcrip
     const skipCi = v.decision === 'block' ? { status: 'skip', reason: 'already refused' } : (seams.checkSkipCiTip || checkSkipCiTip)({ tip: t.src || 'HEAD', cwd: root });
     v.detail.skipCi = skipCi;
     if (skipCi.status === 'fail') { v.decision = 'block'; v.message = skipCiMessage({ target: t.dst }); }
+    // BRO-8539: before lc/fast tests, so none of their skip paths can bypass it.
+    const nf = v.decision === 'block' ? { status: 'skip', reason: 'already refused' }
+      : (seams.checkNewFileGuards || checkNewFileGuards)({ root, base, src: t.src || 'HEAD', rebase: v.detail.rebase, env, seams: seams.newFileGuards || {}, budgetMs: Math.min(60000, 200000 - (Date.now() - started)) });
+    v.detail.newFileGuards = nf;
+    if (nf.status === 'fail') { v.decision = 'block'; v.message = nf.message; }
     const lc = localCheckWarning({ root, src: t.src || 'HEAD', seams: seams.localCheck || {} });
     // BRO-7150: only when nothing above refused (a refusal is the faster answer) and the land would apply cleanly.
     const ft = v.decision === 'block' ? { status: 'skip', reason: 'already refused' }
@@ -1311,7 +1373,7 @@ export function runHook({ command, cwd, env = process.env, seams = {}, transcrip
     if (ld.warning) v.warnings = [...(v.warnings || []), ld.warning];
     const lw = liveDataLaneSkipWarning(ld, base);
     if (lw) v.warnings = [...(v.warnings || []), lw];
-    logEvent(root, { event: v.decision, fastTests: ft.status, fastTestsSecs: ft.secs ?? null, liveDataLane: ld.status, liveDataLaneReason: ld.reason || null, target: t.dst, rebase: v.detail.rebase?.status, tests: v.detail.tests?.status, botOwned: v.detail.botOwned?.status, staleRevert: v.detail.staleRevert?.status, pendingPlans: v.detail.pendingPlans?.status, fetch: v.detail.fetch || null, skipReason: v.detail.rebase?.reason || null, localCheck: lc.status, skipCi: skipCi.status, mergesCarrying: v.detail.merges?.carrying?.length ?? null });
+    logEvent(root, { event: v.decision, newFileGuards: nf.status, fastTests: ft.status, fastTestsSecs: ft.secs ?? null, liveDataLane: ld.status, liveDataLaneReason: ld.reason || null, target: t.dst, rebase: v.detail.rebase?.status, tests: v.detail.tests?.status, botOwned: v.detail.botOwned?.status, staleRevert: v.detail.staleRevert?.status, pendingPlans: v.detail.pendingPlans?.status, fetch: v.detail.fetch || null, skipReason: v.detail.rebase?.reason || null, localCheck: lc.status, skipCi: skipCi.status, mergesCarrying: v.detail.merges?.carrying?.length ?? null });
     if (v.decision !== 'block') {
       const cw = coordinatorWarnings({ root, src: t.src || 'HEAD', target: t.dst, seams });
       if (cw.length) v.warnings = [...(v.warnings || []), ...cw];

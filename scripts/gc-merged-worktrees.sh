@@ -359,6 +359,31 @@ salvage_worktree() {
   node "$SCRIPT_DIR/lib/worktree-gc-salvage.js" --path="$1" "${@:2}" 2>/dev/null
 }
 
+# BRO-8526: a LANDED job-* worktree idle > RETIRE_STALE_DAYS that still holds
+# real uncommitted edits sat as "merged but worktree dirty" forever (BRO-7338:
+# 19 days, 1.8GB). worktree-gc-snapshot.js commits its full working-tree state
+# to refs/gc-snapshots/<name> (temp index, verified) so --force loses nothing.
+# Not job-*, not stale, or the helper missing => old keep behaviour.
+# Kill switch: WORKTREE_GC_SNAPSHOT_DIRTY=0.
+snapshot_eligible() {
+  [ "${WORKTREE_GC_SNAPSHOT_DIRTY:-1}" = "0" ] && return 1
+  case "$(basename "$1")" in job-*) ;; *) return 1 ;; esac
+  is_stale "$1" "$RETIRE_STALE_DAYS" "${CURRENT_BUILD_ARTIFACT_DIRS[@]+"${CURRENT_BUILD_ARTIFACT_DIRS[@]}"}" || return 1
+  command -v node >/dev/null 2>&1 && [ -f "$SCRIPT_DIR/lib/worktree-gc-snapshot.js" ]
+}
+# Not gc_probe: that supervisor is for read-only commands and SIGKILLs; this
+# writes objects and a ref, so it gets a TERM-sending timeout (the helper's own
+# git calls are bounded at 120s each). stdout survives a non-zero exit.
+snapshot_worktree() {
+  if [ -n "${TIMEOUT_BIN:-}" ]; then
+    "$TIMEOUT_BIN" 600s node "$SCRIPT_DIR/lib/worktree-gc-snapshot.js" --path="$1" "${@:2}" 2>/dev/null
+  else
+    node "$SCRIPT_DIR/lib/worktree-gc-snapshot.js" --path="$1" "${@:2}" 2>/dev/null
+  fi
+}
+# The JSON's "ref" field (refs/gc-snapshots/... has no quotes or spaces).
+snapshot_ref_of() { [[ "$1" =~ \"ref\":\"(refs/gc-snapshots/[^\"]+)\" ]] && echo "${BASH_REMATCH[1]}"; }
+
 human_kb() {
   local kb="$1"
   if [ "$kb" -ge 1048576 ]; then awk -v k="$kb" 'BEGIN{printf "%.1fGB", k/1048576}'
@@ -929,6 +954,9 @@ flush() {
     elif salvage_out=$(salvage_worktree "$path" --check-only) && lease_still_clear "$path"; then
       log "WOULD-SALVAGE-REMOVE  [$CURRENT_REPO_NAME] $(basename "$path") — $branch merged, only session notes dirty; would copy to salvage dir ($salvage_out)"
       removed=$((removed+1))
+    elif snapshot_eligible "$path" && snap_out=$(snapshot_worktree "$path" --check-only) && lease_still_clear "$path"; then
+      log "WOULD-SNAPSHOT-REMOVE  [$CURRENT_REPO_NAME] $(basename "$path") — $branch merged, idle >${RETIRE_STALE_DAYS}d with uncommitted edits; would commit them to refs/gc-snapshots/ then remove ($snap_out)"
+      removed=$((removed+1))
     else
       log "WOULD-SKIP  [$CURRENT_REPO_NAME] $(basename "$path") — merged but worktree dirty; not forcing"
       skipped=$((skipped+1))
@@ -947,7 +975,7 @@ flush() {
   # #1682: a run that reclaimed 26GB across dozens of worktree removals
   # logged "freed=797.9MB" because this size was never captured — accurate
   # for the wrong reason next time someone reads this log to judge impact).
-  local removal_sz remove_err force_err diag_err salvage_out
+  local removal_sz remove_err force_err diag_err salvage_out snap_out
   removal_sz=$(gc_size_kb "$path") || { skipped=$((skipped+1)); path="" branch=""; return; }
   removal_sz=${removal_sz:-0}
   # BRO-8178: a rebase-landed job worktree is one a resumed job may pick up
@@ -1004,10 +1032,20 @@ flush() {
     log "SALVAGE-REMOVE [$CURRENT_REPO_NAME] $(basename "$path") — $branch merged, session notes copied ($salvage_out), worktree removed (branch kept)"
     removed=$((removed+1))
     removed_freed_kb=$((removed_freed_kb + removal_sz))
+  elif case "$remove_err" in *"locked"*) false ;; *) true ;; esac \
+      && snapshot_eligible "$path" \
+      && snap_out=$(snapshot_worktree "$path") \
+      && lease_still_clear "$path" \
+      && snapshot_worktree "$path" --verify-ref="$(snapshot_ref_of "$snap_out")" >/dev/null \
+      && force_err=$(LC_ALL=C git worktree remove --force "$path" 2>&1); then
+    # Edits are in a verified commit on refs/gc-snapshots/ before --force.
+    log "SNAPSHOT-REMOVE [$CURRENT_REPO_NAME] $(basename "$path") — $branch merged, idle >${RETIRE_STALE_DAYS}d; uncommitted edits saved ($snap_out), worktree removed (branch kept)"
+    removed=$((removed+1))
+    removed_freed_kb=$((removed_freed_kb + removal_sz))
   else
     # BRO-8526: a job that resumed during the salvage scan holds a lease now.
     # Stop here: the dirty-tree arm below would strip its node_modules/.next.
-    if [ -n "${salvage_out:-}" ] && ! lease_still_clear "$path"; then
+    if { [ -n "${salvage_out:-}" ] || [ -n "${snap_out:-}" ]; } && ! lease_still_clear "$path"; then
       log "SKIP  [$CURRENT_REPO_NAME] $(basename "$path") — $branch merged, but a job took its lease during the salvage scan; not removing or stripping"
       skipped=$((skipped+1)); path="" branch=""; return
     fi
@@ -1021,6 +1059,9 @@ flush() {
     # first plain-remove's "dirty" refusal) is why the worktree survives —
     # e.g. it got locked in the gap between the two `git worktree remove`
     # calls, which would otherwise still be misreported as plain dirtiness.
+    if [ -n "${snap_out:-}" ]; then
+      log "NOTE  [$CURRENT_REPO_NAME] $(basename "$path") — edits snapshot not used for removal ($snap_out)"
+    fi
     diag_err="${force_err:-$remove_err}"
     case "$diag_err" in
       *"is locked"*|*"cannot remove a locked working tree"*)

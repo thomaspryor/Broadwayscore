@@ -498,6 +498,65 @@ test('thin synopses are upgraded only with a complete candidate and healthy syno
   assert.equal(missing.synopsis, thin);
 });
 
+test('BRO-8138: a venue-page synopsis fills a show TodayTix cannot, and a rejected one is not saved', async () => {
+  const { fixSynopsis } = require('./auto-fix-show-data.js');
+  const complete = 'Two sisters return to their childhood home in Pitlochry to settle their late mother\'s affairs, and find the secrets she left behind. A new play about memory, land and what families owe each other.';
+  const none = async () => ({ text: null, trusted: false });
+  const show = { id: 'ill-be-seeing-you-pitlochry-festival-regional-2026', title: "I'll Be Seeing You", status: 'open', synopsis: null };
+  let asked = 0;
+  await fixSynopsis(show, {}, { fetchTodayTix: none, fetchVenue: async (s) => { asked++; assert.equal(s.id, show.id); return { text: complete, trusted: true }; }, generate: async () => null, venuePages: true });
+  assert.equal(asked, 1);
+  assert.equal(show.synopsis, complete);
+  assert.equal(show.synopsisSource, 'venue-page');
+  const bad = { ...show, synopsis: null, synopsisSource: undefined };
+  await fixSynopsis(bad, {}, { fetchTodayTix: none, fetchVenue: async () => ({ text: 'I do not have enough information about this production to write a synopsis for it, sorry about that.', trusted: true }), generate: async () => null, venuePages: true });
+  assert.equal(bad.synopsis, null);
+});
+
+test('BRO-8138: fetchSynopsisFromVenuePage reads own pages only, drops site boilerplate, searches once, and pays nothing without a verifier', async () => {
+  const { fetchSynopsisFromVenuePage, fixSynopsis } = require('./auto-fix-show-data.js');
+  const story = 'Two sisters return to their childhood home in Pitlochry to settle their late mother\'s affairs, and find the secrets she left behind. A new play about memory, land and what families owe each other.';
+  const boiler = 'Pitlochry Festival Theatre is Scotland\'s Theatre in the Hills, producing new drama and classic plays every summer and autumn in the heart of Highland Perthshire.';
+  const pg = (desc) => `<title>I'll Be Seeing You</title><meta property="og:description" content="${desc}"><h1>I'll Be Seeing You</h1>`;
+  const show = { id: 'x-regional-2026', title: "I'll Be Seeing You", venue: 'Pitlochry Festival Theatre', status: 'open', ticketLinks: [{ platform: 'Venue Box Office', url: 'https://pitlochryfestivaltheatre.com/whats-on/ill-be-seeing-you' }, { platform: 'TodayTix', url: 'https://www.todaytix.com/x' }] };
+  const asked = [];
+  const site = { 'https://pitlochryfestivaltheatre.com/whats-on/ill-be-seeing-you': pg(story), 'https://pitlochryfestivaltheatre.com/': `<title>Home</title><meta name="description" content="${boiler}">` };
+  const fetchHtml = async (u) => { asked.push(u); if (!site[u]) throw new Error('404'); return site[u]; };
+  const never = async () => { throw new Error('search must not run'); };
+  assert.deepEqual(await fetchSynopsisFromVenuePage(show, { fetchHtml, search: never }), { text: story, texts: [story], trusted: false });
+  assert.ok(!asked.some(u => /todaytix/.test(u)), 'aggregator link never fetched');
+  // venue boilerplate on the show page is dropped, and one search then runs
+  site['https://pitlochryfestivaltheatre.com/whats-on/ill-be-seeing-you'] = pg(boiler);
+  site['https://pitlochryfestivaltheatre.com/'] = `<title>Home</title><meta name="description" content="${boiler}">`;
+  let searches = 0;
+  const search = async (q) => { searches++; assert.equal(q, '"I\'ll Be Seeing You" "Pitlochry Festival Theatre"'); return [{ url: 'https://www.nytimes.com/review' }, { url: 'https://www.todaytix.com/y' }]; };
+  assert.deepEqual(await fetchSynopsisFromVenuePage(show, { fetchHtml, search }), { text: null, texts: [], trusted: false });
+  assert.equal(searches, 1);
+  // no verifier: nothing fetched at all
+  const before = asked.length;
+  assert.deepEqual(await fetchSynopsisFromVenuePage(show, { fetchHtml, search: never, canVerify: false }), { text: null, trusted: false });
+  assert.equal(asked.length, before);
+  // fixSynopsis skips the venue step for closed shows and in the backfill
+  let calls = 0;
+  const fetchVenue = async () => { calls++; return { text: story, trusted: true }; };
+  const none = async () => ({ text: null, trusted: false });
+  await fixSynopsis({ ...show, status: 'closed', synopsis: null }, {}, { fetchTodayTix: none, fetchVenue, generate: async () => null, venuePages: true });
+  await fixSynopsis({ ...show, synopsis: null }, {}, { fetchTodayTix: none, fetchVenue, generate: async () => null, venuePages: false });
+  assert.equal(calls, 0);
+});
+
+test('BRO-8138: a rejected first venue-page candidate does not hide a later one, and each page is fetched once', async () => {
+  const { fetchSynopsisFromVenuePage } = require('./auto-fix-show-data.js');
+  const pg = (d) => `<title>Big Play</title><meta property="og:description" content="${d}"><h1>Big Play</h1>`;
+  const a = 'A widow returns to her late husband\'s fishing village and discovers the boat he never finished, and the debts that tied him to everyone she thought she knew.';
+  const b = 'Three strangers share a night train across the Highlands and each carries a letter they have promised not to open until the final station is reached.';
+  const site = { 'https://one.example.org/big-play': pg(a), 'https://two.example.org/big-play': pg(b), 'https://one.example.org/': '<title>Home</title>', 'https://two.example.org/': '<title>Home</title>' };
+  const asked = [];
+  const r = await fetchSynopsisFromVenuePage({ title: 'Big Play', ticketLinks: [{ url: 'https://one.example.org/big-play' }, { url: 'https://two.example.org/big-play' }] }, { fetchHtml: async (u) => { asked.push(u); return site[u]; }, search: async () => { throw new Error('no search'); } });
+  assert.deepEqual(r.texts, [a, b]);
+  assert.equal(asked.filter(u => u.endsWith('/big-play')).length, 2);
+});
+
 // BRO-7833: new regional works are unknown to both models, so the production's
 // own listing page (discovery's evidenceUrls) must reach the writer prompt and
 // the grounding judge as evidence.

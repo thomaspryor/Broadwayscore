@@ -671,6 +671,7 @@ on:
       - 'scripts/test-url-wipe-hold.js' # BRO-7304
       - 'scripts/test-outlet-override-guard.js' # BRO-8524
       - 'scripts/test-show-score-miscitation.js' # BRO-8524
+      - 'scripts/test-ob-exempt-cross-show-hold.js' # BRO-8524
       - 'scripts/test-url-hygiene-bro7304.js' # BRO-7304
       - 'scripts/test-ordinal-publishdate-guards.js'
       - 'scripts/test-temporal-override-regression.js'
@@ -5102,6 +5103,11 @@ jobs:
         # New gate lands advisory first (CLAUDE.md section 19); fixture-only.
         continue-on-error: true
         run: node scripts/test-show-score-miscitation.js
+
+      - name: OB-exempt cross-show hold guard (BRO-8524)
+        # New gate lands advisory first (CLAUDE.md section 19); fixture-only.
+        continue-on-error: true
+        run: node scripts/test-ob-exempt-cross-show-hold.js
 
       - name: URL-wipe hold class guard (BRO-7304)
         # New gate lands advisory first (CLAUDE.md section 19); fixture-only, no core data.

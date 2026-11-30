@@ -188,3 +188,115 @@ test('run(): above the floor sizes nothing and deletes nothing', () => {
     assert.ok(fs.existsSync(path.join(tmp, '.npm/_cacache/x')));
   } finally { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
+
+// BRO-8526: landed, idle job worktrees with leftover code edits are snapshotted
+// to refs/gc-snapshots/ and removed instead of being kept forever.
+const snap = require('./lib/worktree-gc-snapshot.js');
+
+test('snapshot classifyEntries: captures edits/untracked/deletes; refuses staged+unstaged, conflicts, nested repos, big files', () => {
+  const size = (n) => () => n;
+  assert.equal(snap.classifyEntries([], size(1)).eligible, false);
+  const ok = snap.classifyEntries([{ xy: ' M', path: 'a.js' }, { xy: 'M ', path: 'b.js' }, { xy: '??', path: 'c.js' }, { xy: ' D', path: 'd.js' }, { xy: 'A ', path: 'e.js' }], size(10));
+  assert.deepEqual([ok.eligible, ok.files, ok.bytes], [true, 5, 40]);
+  assert.match(snap.classifyEntries([{ xy: 'MM', path: 'a.js' }], size(1)).reason, /staged and unstaged/);
+  assert.match(snap.classifyEntries([{ xy: 'UU', path: 'a.js' }], size(1)).reason, /conflict/);
+  assert.match(snap.classifyEntries([{ xy: '??', path: 'sub/' }], size(1)).reason, /nested/);
+  assert.match(snap.classifyEntries([{ xy: '??', path: 'big' }], size(snap.MAX_FILE_BYTES + 1)).reason, /over 20MB/);
+  assert.match(snap.classifyEntries([{ xy: '??', path: 'sock' }], () => null).reason, /not a regular file/);
+  const B = 'a'.repeat(40);
+  const hidden = snap.hiddenFromStatus(`H 100644 ${B} 0\ta.js\0h 100644 ${B} 0\tb.js\0S 100644 ${B} 0\tc d.js\0`);
+  assert.deepEqual(hidden.map((h) => [h.tag, h.path]), [['h', 'b.js'], ['S', 'c d.js']]);
+  const none = () => { throw new Error('must not hash'); };
+  assert.equal(snap.riskyHidden([{ tag: 'S', blob: B, path: 'gone' }], { exists: () => false, hashOf: none }), null, 'sparse-omitted file is safe');
+  assert.equal(snap.riskyHidden([{ tag: 'S', blob: B, path: 'x' }], { exists: () => true, hashOf: () => [B] }), null, 'on disk, unchanged');
+  assert.equal(snap.riskyHidden([{ tag: 'S', blob: B, path: 'x' }], { exists: () => true, hashOf: () => ['b'.repeat(40)] }), 'x');
+  assert.equal(snap.riskyHidden([{ tag: 'h', blob: B, path: 'y' }], { exists: () => false, hashOf: () => [''] }), 'y', 'assume-unchanged deleted file refuses');
+  assert.deepEqual(snap.parseStatusZ(' R new.js\0old.js\0?? x\0').map((e) => e.path), ['new.js', 'x']);
+  assert.match(snap.snapshotRef('/x/job-linear-BRO-1-ab', new Date('2026-11-29T01:02:03Z')), /^refs\/gc-snapshots\/job-linear-BRO-1-ab-20261129-010203$/);
+});
+
+function fixtureRepo(tmp) {
+  const repo = path.join(tmp, 'repo');
+  const g = (...a) => execFileSync('git', a, { cwd: repo, stdio: 'pipe', encoding: 'utf8' });
+  fs.mkdirSync(repo); g('init', '-q'); g('config', 'user.email', 't@t.t'); g('config', 'user.name', 't');
+  fs.writeFileSync(path.join(repo, 'a.js'), 'a\n'); fs.writeFileSync(path.join(repo, 'gone.js'), 'g\n');
+  g('add', '-A'); g('commit', '-qm', 's'); g('branch', '-M', 'main');
+  g('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  return { repo, g };
+}
+const ageTree = (dir) => execFileSync('find', [dir, '-exec', 'touch', '-h', '-t', '202601010000', '{}', '+']);
+
+test('snapshot(): commit holds the exact working tree (parent HEAD), worktree index untouched, create-only ref', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gc-snap-'));
+  try {
+    const { repo, g } = fixtureRepo(tmp);
+    fs.writeFileSync(path.join(repo, 'a.js'), 'edited\n');
+    fs.writeFileSync(path.join(repo, 'new.js'), 'new\n');
+    fs.rmSync(path.join(repo, 'gone.js'));
+    const before = g('status', '--porcelain');
+    assert.equal(snap.snapshot(repo, { checkOnly: true }).eligible, true);
+    assert.equal(g('for-each-ref', 'refs/gc-snapshots/'), '', 'check-only writes nothing');
+    const r = snap.snapshot(repo, { now: new Date('2026-11-29T00:00:00Z') });
+    assert.equal(r.eligible, true, r.reason);
+    assert.equal(g('status', '--porcelain'), before, 'worktree state and index unchanged');
+    assert.equal(g('show', `${r.ref}:a.js`), 'edited\n');
+    assert.equal(g('show', `${r.ref}:new.js`), 'new\n');
+    assert.throws(() => g('cat-file', '-e', `${r.ref}:gone.js`));
+    assert.equal(g('rev-parse', `${r.ref}^`).trim(), g('rev-parse', 'HEAD').trim());
+    // A retry with the same content reuses the ref instead of adding one per hour.
+    const again = snap.snapshot(repo, { now: new Date('2026-11-29T01:00:00Z') });
+    assert.deepEqual([again.reused, again.ref], [true, r.ref]);
+    assert.equal(g('for-each-ref', 'refs/gc-snapshots/').trim().split('\n').length, 1);
+    assert.equal(snap.verifyAgainst(repo, r.ref).eligible, true);
+    fs.writeFileSync(path.join(repo, 'new.js'), 'written after snapshot\n');
+    assert.match(snap.verifyAgainst(repo, r.ref).reason, /changed since snapshot/);
+    assert.equal(snap.verifyAgainst(repo, 'refs/gc-snapshots/nope').eligible, false);
+    assert.match(snap.snapshot(repo, { checkOnly: true, openHandles: () => true }).reason, /file open/);
+    g('update-index', '--assume-unchanged', 'a.js');
+    assert.match(snap.snapshot(repo, { checkOnly: true }).reason, /assume-unchanged\/skip-worktree path a\.js/);
+    g('update-index', '--no-assume-unchanged', 'a.js');
+    // Sparse checkout: a skip-worktree file absent from disk does not block, and its blob stays in the snapshot.
+    fs.writeFileSync(path.join(repo, 'sparse.js'), 's\n'); g('add', 'sparse.js'); g('commit', '-qm', 'sp', '--', 'sparse.js');
+    g('update-index', '--skip-worktree', 'sparse.js'); fs.rmSync(path.join(repo, 'sparse.js'));
+    const sp = snap.snapshot(repo, { now: new Date('2026-11-29T02:00:00Z') });
+    assert.equal(sp.eligible, true, sp.reason);
+    assert.equal(g('show', `${sp.ref}:sparse.js`), 's\n');
+    g('add', 'a.js'); fs.writeFileSync(path.join(repo, 'a.js'), 'again\n');
+    assert.match(snap.snapshot(repo).reason, /staged and unstaged/);
+  } finally { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
+});
+
+test('gc-merged-worktrees.sh: idle landed job worktree with code edits is snapshotted then removed; a fresh one is kept', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gc-snap-e2e-'));
+  try {
+    const { repo, g } = fixtureRepo(tmp);
+    const wtDir = path.join(repo, '.claude/worktrees');
+    const idle = path.join(wtDir, 'job-linear-BRO-1-idle');
+    const fresh = path.join(wtDir, 'job-linear-BRO-2-fresh');
+    g('worktree', 'add', '-q', '-b', 'job/linear-BRO-1-idle', idle, 'main');
+    g('worktree', 'add', '-q', '-b', 'job/linear-BRO-2-fresh', fresh, 'main');
+    for (const w of [idle, fresh]) { fs.writeFileSync(path.join(w, 'a.js'), 'leftover edit\n'); fs.writeFileSync(path.join(w, 'note.js'), 'x\n'); }
+    ageTree(idle);
+    const leases = path.join(tmp, 'leases'); fs.mkdirSync(leases);
+    const env = { ...process.env, WORKTREE_GC_LOG: path.join(tmp, 'gc.log'), WORKTREE_GC_LOCK_DIR: path.join(tmp, 'gc.lock'),
+      WORKTREE_GC_REPOS_JSON: JSON.stringify([{ name: 'fx', path: repo, worktreeDir: '.claude/worktrees', buildArtifactDirs: [] }]),
+      WORKTREE_GC_DISK_FLOOR_GB: '0', WORKTREE_GC_HEADROOM_FLOOR_GB: '0', BSC_JOB_LEASE_ROOT: leases };
+    const script = fileURLToPath(new URL('./gc-merged-worktrees.sh', import.meta.url));
+    const dry = execFileSync('bash', [script, '--dry-run'], { env, encoding: 'utf8', timeout: 180000 });
+    assert.match(dry, /WOULD-SNAPSHOT-REMOVE  \[fx\] job-linear-BRO-1-idle/);
+    assert.match(dry, /WOULD-SKIP  \[fx\] job-linear-BRO-2-fresh/);
+    assert.equal(g('for-each-ref', 'refs/gc-snapshots/'), '', 'dry run writes no ref');
+    const out = execFileSync('bash', [script], { env, encoding: 'utf8', timeout: 180000 });
+    assert.match(out, /SNAPSHOT-REMOVE \[fx\] job-linear-BRO-1-idle .*"ref":"refs\/gc-snapshots\/job-linear-BRO-1-idle-/);
+    assert.doesNotMatch(out, /NOTE  \[fx\] job-linear-BRO-1-idle — edits snapshot not used/);
+    assert.ok(!fs.existsSync(idle), 'idle worktree removed');
+    assert.ok(fs.existsSync(path.join(fresh, 'note.js')), 'fresh worktree untouched');
+    const ref = g('for-each-ref', '--format=%(refname)', 'refs/gc-snapshots/').trim();
+    assert.equal(g('show', `${ref}:a.js`), 'leftover edit\n');
+    assert.equal(g('show', `${ref}:note.js`), 'x\n');
+    // Kill switch restores the old keep behaviour.
+    fs.writeFileSync(path.join(fresh, 'a.js'), 'y\n'); ageTree(fresh);
+    const off = execFileSync('bash', [script, '--dry-run'], { env: { ...env, WORKTREE_GC_SNAPSHOT_DIRTY: '0' }, encoding: 'utf8', timeout: 180000 });
+    assert.match(off, /WOULD-SKIP  \[fx\] job-linear-BRO-2-fresh/);
+  } finally { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
+});

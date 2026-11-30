@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: reads data/audit/open-backlog-acceptance-sweep.json (bot ledger, read via dispatch-watchdog.js). Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-5905).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -213,6 +214,7 @@ async function runEnsureTab({ hb }) {
   const prevHome = process.env.HOME;
   const prevDisabled = process.env.DISPATCH_WATCHDOG_DISABLED;
   process.env.HOME = HEALTH_HOME;
+  process.env.WATCHDOG_TAB_VERIFY_SEC = '0'; // cmux is mocked: nothing will boot a dashboard
   delete process.env.DISPATCH_WATCHDOG_DISABLED;
   const wd = require('./dispatch-watchdog.js');
   const cmuxws = require('./lib/cmux-workspaces.js');
@@ -235,6 +237,7 @@ async function runEnsureTab({ hb }) {
     Object.assign(cmuxws, { cmuxAvailable: saved.ca, listWorkspaces: saved.lw, closeWorkspace: saved.cw, run: saved.run });
     ledger.appendEntry = saved.ae;
     process.env.HOME = prevHome;
+    delete process.env.WATCHDOG_TAB_VERIFY_SEC;
     if (prevDisabled === undefined) delete process.env.DISPATCH_WATCHDOG_DISABLED;
     else process.env.DISPATCH_WATCHDOG_DISABLED = prevDisabled;
     for (const args of calls.runs) {
@@ -340,4 +343,15 @@ test('BRO-3904: the dashboard heartbeat records a code identity covering itself 
     assert.equal(sc.heartbeatCodeVerdict(hb).reason, 'current');
     assert.equal(wd.codeChangedOnDisk(), false);
   } finally { process.env.HOME = prevHome; }
+});
+
+test('BRO-5905: WATCHDOG_TAB_VERIFY_SEC accepts only finite numbers >= 0', () => {
+  const wd = require('./dispatch-watchdog.js');
+  const prev = process.env.WATCHDOG_TAB_VERIFY_SEC;
+  try {
+    for (const [v, want] of [[undefined, undefined], ['', undefined], ['abc', undefined], ['-5', undefined], ['0', 0], ['20', 20], ['9999', 300]]) {
+      if (v === undefined) delete process.env.WATCHDOG_TAB_VERIFY_SEC; else process.env.WATCHDOG_TAB_VERIFY_SEC = v;
+      assert.equal(wd.verifySecFromEnv(), want, String(v));
+    }
+  } finally { if (prev === undefined) delete process.env.WATCHDOG_TAB_VERIFY_SEC; else process.env.WATCHDOG_TAB_VERIFY_SEC = prev; }
 });

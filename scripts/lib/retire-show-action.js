@@ -40,7 +40,7 @@
 
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 const { normalizeVenueName } = require('./venue-classification');
-const { normalizeTitle } = require('./title-match');
+const { normalizeTitle, foldDiacritics } = require('./title-match');
 const { isStrictTitleSubset, isSameRunLeadingTitle, findSharedTicketIdentityDupes } = require('./show-duplicate-detection');
 
 // Same building: normalized names equal, or one is the other plus only a
@@ -144,6 +144,42 @@ function finderDriftRun(kept, row) {
   return true;
 }
 
+// BRO-8475: one run minted twice with a misspelt title ("Liza Pulman And JoeStiloe" vs
+// "Liza Pulman And Joe Stilgoe"). Same title once spaces and punctuation go, up to two
+// letters apart, on a title long enough (20+ letters) that two letters cannot make a
+// different show. House, market, run dates and zero reviews are checked by the caller.
+function squash(t) { return foldDiacritics(normalizeTitle(t)).replace(/[^a-z0-9]/g, ''); }
+function editDistanceAtMost(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return false;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length] <= max;
+}
+function misspeltTitle(kept, row) {
+  const a = squash(kept.title);
+  const b = squash(row.title);
+  if (a.length < 20 || b.length < 20 || a === b || !editDistanceAtMost(a, b, 2)) return false;
+  // Only the words that differ may carry the typo, and they must be long plain-letter text:
+  // a changed digit, year, roman numeral, part letter or short name ("Part 1"/"Part 2",
+  // "Dan"/"Don") is a different show, never a misspelling.
+  const left = normalizeTitle(kept.title).split(/\s+/).filter(Boolean);
+  const right = normalizeTitle(row.title).split(/\s+/).filter(Boolean);
+  for (const w of [...left]) {
+    const i = right.indexOf(w);
+    if (i >= 0) { right.splice(i, 1); left.splice(left.indexOf(w), 1); }
+  }
+  // The typo must be a run-together or split word ("JoeStiloe" / "Joe Stilgoe"): a swap inside one
+  // word of the same word count ("Christine"/"Christina") can be a different person.
+  if (left.length === right.length) return false;
+  const da = left.join('');
+  const db = right.join('');
+  return /^[a-z]{8,}$/.test(da) && /^[a-z]{8,}$/.test(db) && editDistanceAtMost(da, db, 2);
+}
+
 function duplicateRefusal(row, duplicateOf, shows, reviewCount, evidenceUrl) {
   if (typeof duplicateOf !== 'string' || !ID_RE.test(duplicateOf) || duplicateOf === row.id) return 'duplicateOf must name another show id';
   const kept = shows.find(s => s && s.id === duplicateOf);
@@ -153,7 +189,7 @@ function duplicateRefusal(row, duplicateOf, shows, reviewCount, evidenceUrl) {
   const ticketDup = findSharedTicketIdentityDupes([kept, row]).length > 0;
   const evidenceDup = evidenceDuplicate(kept, row, evidenceUrl);
   // isSameRunLeadingTitle: "Honor" / "Honor, An Artist Lecture", same house, same dates (BRO-7156).
-  if (normalizeTitle(kept.title) !== normalizeTitle(row.title) && !isStrictTitleSubset(kept, row) && !isSameRunLeadingTitle(kept, row) && !ticketDup && !evidenceDup) return `title "${row.title}" does not match "${kept.title}"`;
+  if (normalizeTitle(kept.title) !== normalizeTitle(row.title) && !isStrictTitleSubset(kept, row) && !isSameRunLeadingTitle(kept, row) && !misspeltTitle(kept, row) && !ticketDup && !evidenceDup) return `title "${row.title}" does not match "${kept.title}"`;
   if (!sameHouse(kept.venue, row.venue)) return `venue "${row.venue}" is not the same house as "${kept.venue}"`;
   if ((kept.market || null) !== (row.market || null)) return `market ${row.market} differs from ${kept.market}`;
   if (!evidenceDup && !sameRun(kept, row, ticketDup) && !finderDriftRun(kept, row)) return `run dates do not fall inside ${duplicateOf}'s run (a revival or return run is not a duplicate)`;

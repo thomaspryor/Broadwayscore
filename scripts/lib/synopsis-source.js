@@ -5,7 +5,7 @@
  * `show.synopsis` calls setSynopsis() so `synopsisSource` always travels with
  * the text.
  */
-const SYNOPSIS_SOURCES = ['show-score', 'todaytix', 'wikipedia', 'llm', 'manual', 'discovery'];
+const SYNOPSIS_SOURCES = ['show-score', 'todaytix', 'wikipedia', 'llm', 'manual', 'discovery', 'venue-page'];
 
 function setSynopsis(show, text, source) {
   if (!SYNOPSIS_SOURCES.includes(source)) {
