@@ -2908,8 +2908,9 @@ function slugLooksLikeDifferentShow(newUrl, { showTitle, refUrl } = {}) {
   // rotating /page/world/index.html url could never be upgraded ("Stale
   // merge: url, fullText", collect-talkinbroadway-index red 5 days). Same
   // squashed-compound rule urlSlugNamesShow and reviewSlugNamesDifferentShow
-  // already use; 4+ chars so a short title word cannot match by accident.
-  return !squashedSlugNamesTitle([...newTokens], refTokens);
+  // Only the WHOLE title counts (a single title word inside an unrelated
+  // compound, "hamiltonian" / "chicagoland", must stay a different show).
+  return !(showTitle && squashedSlugNamesTitle([...newTokens], showTitle));
 }
 
 /**
@@ -2927,15 +2928,30 @@ function isListingUrlSlot(existing, newUrl) {
 }
 
 /**
- * True when one of `refTokens` (4+ chars) sits inside a longer squashed slug
- * token ("muchadoaboutnothing" holds "much"/"nothing"). Pure; BRO-8441.
- * @param {string[]} slugTokens
- * @param {string[]} refTokens
+ * True when a slug token is the whole show title squashed together
+ * ("muchadoaboutnothing" for "Much Ado About Nothing"), with or without a
+ * leading article. A token may extend the squashed title only when the title
+ * has 2+ words ("escapetomargaritaville18") or the tail is digits
+ * ("indecent17"); a one-word title plus letters ("wickedgood",
+ * "catskill") is another word, not this show. Pure; BRO-8441.
+ * @param {string[]} slugTokens  lowercase slug tokens
+ * @param {string} showTitle
  * @returns {boolean}
  */
-function squashedSlugNamesTitle(slugTokens, refTokens) {
-  return refTokens.some((t) => t.length >= 4
-    && slugTokens.some((s) => s.length > t.length && s.includes(t)));
+function squashedSlugNamesTitle(slugTokens, showTitle) {
+  const words = String(showTitle || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/&/g, ' and ').split(/[^a-z0-9]+/).filter(Boolean);
+  const variants = [words];
+  if (words.length > 1 && ['the', 'a', 'an'].includes(words[0])) variants.push(words.slice(1));
+  return variants.some((w) => {
+    const squashed = w.join('');
+    if (squashed.length < 6) return false;
+    return slugTokens.some((s) => {
+      if (s === squashed) return true;
+      if (!s.startsWith(squashed)) return false;
+      return w.length > 1 || /^\d+$/.test(s.slice(squashed.length));
+    });
+  });
 }
 
 /**

@@ -30,6 +30,21 @@ test('a squashed slug of another show is still a different show', () => {
   assert.equal(slugLooksLikeDifferentShow('https://www.talkinbroadway.com/page/world/Cabaret.html', { showTitle: 'Cab' }), true);
 });
 
+test('one title word inside an unrelated compound is still a different show (review of 6acaecfbf)', () => {
+  const cases = [
+    ['https://example.com/theater/hamiltonian-theory-review', 'Hamilton'],
+    ['https://example.com/theater/chicagoland-review', 'Chicago'],
+    ['https://example.com/theater/catskill-review', 'Cats'],
+    ['https://example.com/theater/companyname-review', 'Company'],
+    ['https://example.com/theater/wickedgood', 'Wicked'],
+    ['https://www.talkinbroadway.com/page/world/MuchMoreFun.html', 'Much Ado About Nothing'],
+    ['https://www.talkinbroadway.com/page/world/NothingButTheTruth.html', 'Much Ado About Nothing'],
+  ];
+  for (const [url, showTitle] of cases) {
+    assert.equal(slugLooksLikeDifferentShow(url, { showTitle }), true, `${showTitle} vs ${url}`);
+  }
+});
+
 test('maybeUpgradeUrl moves a TB stub off the rotating index url onto its permalink', () => {
   const stub = {
     showId: 'much-ado-about-nothing-2026', outletId: 'talkinbroadway', criticName: 'Howard Miller',
