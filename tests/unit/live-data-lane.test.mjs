@@ -289,9 +289,16 @@ test('traceEnv: tracer runs with CI env, its own log, and no inherited test-runn
   assert.equal('LIVE_DATA_TEST' in env, false);
 });
 
+// BRO-8526: a worktree trace resolved MAIN_REPO_ROOT to the Mac's main checkout,
+// so a lease-dir read there was invisible locally and refused at land.
+test('traceEnv pins BSC_REPO_ROOT to the traced checkout (worktree trace sees what CI sees)', () => {
+  assert.equal(L.traceEnv({ PATH: '/bin', BSC_REPO_ROOT: '/Users/x/Broadwayscore' }, '/tmp/r.jsonl', '/wt').BSC_REPO_ROOT, '/wt');
+  assert.equal(L.traceEnv({ PATH: '/bin' }, '/tmp/r.jsonl').BSC_REPO_ROOT, ROOT);
+});
+
 test('traceEnv drops credentials (CI mode would unlock real sends on a Mac)', () => {
   const env = L.traceEnv({ PATH: '/bin', RESEND_API_KEY: 'k', OPENAI_API_KEY: 'k', GH_TOKEN: 't', SUPABASE_SERVICE_ROLE_KEY: 'k', SLACK_WEBHOOK_URL: 'u', HOME: '/h' }, '/tmp/r.jsonl');
-  assert.deepEqual(Object.keys(env).sort(), ['CI', 'GITHUB_ACTIONS', 'HOME', 'LIVE_DATA_READ_LOG', 'PATH']);
+  assert.deepEqual(Object.keys(env).sort(), ['BSC_REPO_ROOT', 'CI', 'GITHUB_ACTIONS', 'HOME', 'LIVE_DATA_READ_LOG', 'PATH']);
 });
 
 test('traceWritesToRestore: only data/ files that were clean before; never code or pre-dirty files', () => {

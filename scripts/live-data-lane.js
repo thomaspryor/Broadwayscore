@@ -206,8 +206,13 @@ function traceTimeoutMs(env = process.env) {
 // (local-send-guard.js allows GITHUB_ACTIONS), and only reads are judged here.
 const SECRET_ENV_RE = /(API_KEY|TOKEN|SECRET|PASSWORD|WEBHOOK|COOKIE|CREDENTIAL|^RESEND_|^BUFFER_|^SUPABASE_SERVICE)/i;
 
-function traceEnv(base, log) {
-  const env = { ...base, LIVE_DATA_READ_LOG: log, CI: 'true', GITHUB_ACTIONS: 'true' };
+// BSC_REPO_ROOT: in a Mac worktree, repo-root.js resolves MAIN_REPO_ROOT to
+// ~/Broadwayscore, so a library read of <main>/data/audit/job-leases fell
+// outside this checkout and the tracer never saw it; in CI the main checkout IS
+// this checkout, and BRO-8526's land was refused on exactly that read. Pinning
+// it to the traced checkout makes the local trace see what CI sees.
+function traceEnv(base, log, root = ROOT) {
+  const env = { ...base, LIVE_DATA_READ_LOG: log, CI: 'true', GITHUB_ACTIONS: 'true', BSC_REPO_ROOT: root };
   for (const k of ['NODE_TEST_CONTEXT', 'LIVE_DATA_TEST']) delete env[k];
   for (const k of Object.keys(env)) if (SECRET_ENV_RE.test(k)) delete env[k];
   return env;
