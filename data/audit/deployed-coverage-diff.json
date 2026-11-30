@@ -1,119 +1,13 @@
 {
-  "generatedAt": "2026-11-30T03:08:38.886Z",
+  "generatedAt": "2026-11-30T04:37:55.751Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 389,
-  "clean": 383,
-  "defective": 6,
-  "byType": {
-    "score-drift": 6,
-    "missing-from-prod": 1
-  },
-  "shows": [
-    {
-      "showId": "the-silence-and-the-noise-off-west-end-2026",
-      "title": "The Silence And The Noise",
-      "openingDate": "2026-11-28",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: londontheatre1"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 82.88 vs local 85.29 (Δ2.41)"
-        }
-      ],
-      "missingFromProd": [
-        "londontheatre1"
-      ],
-      "localCount": 9,
-      "deployedCount": 8,
-      "firstDefectAt": "2026-11-30T03:08:35.100Z"
-    },
-    {
-      "showId": "adriana-mater-english-national-opera-west-end-2026",
-      "title": "Adriana Mater - English National Opera",
-      "openingDate": "2026-11-28",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 70.8 vs local 69.6 (Δ1.2)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 5,
-      "deployedCount": 5,
-      "firstDefectAt": "2026-11-30T03:08:35.100Z"
-    },
-    {
-      "showId": "its-a-wonderful-life-off-west-end-2026",
-      "title": "It’s a Wonderful Life",
-      "openingDate": "2026-11-24",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 79.67 vs local 78.22 (Δ1.45)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 16,
-      "deployedCount": 16,
-      "firstDefectAt": "2026-11-30T03:08:35.100Z"
-    },
-    {
-      "showId": "the-afronauts-west-end-2026",
-      "title": "The Afronauts",
-      "openingDate": "2026-11-23",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 62.22 vs local 61.42 (Δ0.8)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 28,
-      "deployedCount": 28,
-      "firstDefectAt": "2026-11-30T03:08:35.100Z"
-    },
-    {
-      "showId": "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026",
-      "title": "Feeling Afraid As If Something Terrible Is Going To Happen",
-      "openingDate": "2026-11-19",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 83.84 vs local 82.97 (Δ0.87)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 10,
-      "deployedCount": 10,
-      "firstDefectAt": "2026-11-30T03:08:35.100Z"
-    },
-    {
-      "showId": "the-phantom-of-the-opera-west-end-1986",
-      "title": "The Phantom of the Opera",
-      "openingDate": "1986-10-09",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 81.82 vs local 81.57 (Δ0.25)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 14,
-      "deployedCount": 14,
-      "firstDefectAt": "2026-11-30T03:08:35.100Z"
-    }
-  ],
+  "clean": 389,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
