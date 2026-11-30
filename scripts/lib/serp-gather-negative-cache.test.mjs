@@ -25,6 +25,11 @@ process.env.SB_BREAKER_STATE_PATH = path.join(tmp, 'sb-breaker.json');
 delete process.env.GATHER_SERP_NEGCACHE_DISABLED;
 
 const require = createRequire(import.meta.url);
+// Fixture shows.json for anything in the url-discovery graph that reads it (never the live corpus).
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([
+  { id: 'we-show-2026', category: 'west-end' },
+  { id: 'bway-show-2026', category: 'broadway' },
+]));
 const axios = require('axios');
 const calls = [];
 const emptyAnswer = async () => ({ status: 200, data: { organic_results: [], organic_data: [] } });
@@ -46,6 +51,7 @@ gate._setShowsPathForTests(showsPath);
 
 const { _serpWithChainForTests: chain } = require('./url-discovery.js');
 const caps = require('./scrapingdog-caps.js');
+caps._setShowsPathForTests(showsPath); // press-night cap lookup reads the fixture, never data/shows.json
 const sp = require('./spend-purpose.js');
 const policy = require('./serp-negative-cache-policy.js');
 const gatherStore = require('./serp-gather-negative-cache.js');

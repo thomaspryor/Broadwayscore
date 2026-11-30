@@ -1,6 +1,7 @@
 // BRO-8323: with no review data the probe must refuse, not print "low-yield"
 // (a stop-the-backfill verdict drawn from zero files).
 // Run: node --test scripts/lib/probe-historical-backfill-yield.test.mjs
+// LIVE-DATA-LANE: spawns the real probe, which reads the bot-written data/audit/historical-backfill-cursor.json.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
