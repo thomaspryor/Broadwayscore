@@ -3,10 +3,10 @@
     "blind": false,
     "count": 1,
     "reason": "ok",
-    "at": "2026-11-29T16:40:37.848Z"
+    "at": "2026-11-30T20:49:44.441Z"
   },
   "venueReaders": {
-    "at": "2026-11-29T16:40:37.848Z",
+    "at": "2026-11-30T20:49:44.441Z",
     "readers": 54,
     "active": 193,
     "activeCovered": 111,
@@ -111,9 +111,9 @@
     ]
   },
   "venueReadersLondon": {
-    "at": "2026-11-29T16:40:37.848Z",
+    "at": "2026-11-30T20:49:44.441Z",
     "readers": 23,
-    "active": 98,
+    "active": 99,
     "activeCovered": 32,
     "activeDated": 27,
     "uncovered": {
@@ -163,9 +163,9 @@
         "reason": "no ticketing feed or dated listing on the homepage (probed 2026-09-30)"
       },
       {
-        "venue": "Donmar Warehouse",
-        "recentShows": 8,
-        "reason": "403 to a plain fetch (Cloudflare); no public ticketing feed found"
+        "venue": "Peacock Theatre",
+        "recentShows": 9,
+        "reason": "Sadler's Wells' West End dance house; dance, not theatre"
       },
       {
         "venue": "Globe Theatre",
@@ -173,9 +173,9 @@
         "reason": "Shakespeare's Globe site has no dated listing or public feed in its HTML (probed 2026-09-30)"
       },
       {
-        "venue": "Peacock Theatre",
-        "recentShows": 8,
-        "reason": "Sadler's Wells' West End dance house; dance, not theatre"
+        "venue": "Donmar Warehouse",
+        "recentShows": 7,
+        "reason": "403 to a plain fetch (Cloudflare); no public ticketing feed found"
       },
       {
         "venue": "Barbican Theatre",
