@@ -4,8 +4,10 @@
 // then reported it as a cited review missing from the show. When another show with a different
 // title already holds the URL in a live review file, the tile is a miscitation, not a gap.
 
+const { foldDiacritics } = require('./title-match');
+
 function normTitle(t) {
-  return String(t || '').toLowerCase().replace(/^(the|a|an)\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  return foldDiacritics(String(t || '')).toLowerCase().replace(/^(the|a|an)\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
 // owners: findCrossShowOwners() entries ({showId, blocking}); showsById: Map id -> show.
