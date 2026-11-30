@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-11-30T11:04:26.154Z",
-  "windowDays": 1095,
-  "targets": 86,
-  "auditedThisRun": 28,
-  "carriedForward": 2943,
+  "generatedAt": "2026-11-30T11:19:13.822Z",
+  "windowDays": 21,
+  "targets": 4,
+  "auditedThisRun": 4,
+  "carriedForward": 2967,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 683,
-    "missingCurrentRun": 1608,
+    "missingCurrentRun": 1604,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 849,
     "totalRecoverable": 46,
@@ -180537,7 +180537,7 @@
     {
       "showId": "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026",
       "title": "Feeling Afraid As If Something Terrible Is Going To Happen",
-      "openingDate": "2026-11-19",
+      "openingDate": "2026-11-27",
       "status": "open",
       "category": "off-west-end",
       "previewsStartDate": "2026-11-19",
@@ -180545,46 +180545,23 @@
       "aggregatorListedUrls": [
         "https://www.londontheatre1.com/reviews/feeling-afraid-as-if-something-terrible-is-going-to-happen-2026/",
         "https://www.londontheatre.co.uk/reviews/feeling-afraid-as-if-something-terrible-is-going-to-happen-review-the-other-palace",
-        "https://ayoungishperspective.co.uk/2026/11/28/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-2/",
-        "https://www.timeout.com/london/theatre/feeling-afraid-as-if-something-terrible-is-going-to-happen-review",
         "https://liamodell.com/2026/11/27/feeling-afraid-as-if-something-terrible-is-going-to-happen-review-the-other-palace-london-steven-webb-stevie-francesca-moody-productions/",
         "https://www.thereviewshub.com/feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace-london/",
         "https://www.londonboxoffice.co.uk/news/post/feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace-review",
         "https://therecs.co.uk/feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace/",
         "https://theatreweekly.com/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-at-the-other-palace/",
+        "https://ayoungishperspective.co.uk/2026/11/28/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-2/",
         "https://broadwaybaby.com/shows/feeling-afraid-as-if-something-terrible-is-going-to-happen/760421",
         "https://www.whatsonstage.com/news/feeling-afraid-as-if-something-terrible-is-going-to-happen-at-the-bush-theatre-review_1548890/",
         "https://www.standard.co.uk/culture/theatre/feeling-afraid-as-if-something-terrible-is-going-to-happen-bush-theatre-review-marcelo-dos-santos-b1120712.html",
         "https://www.telegraph.co.uk/theatre/what-to-see/feeling-afraid-as-if-something-terrible-is-going-to-happen/",
+        "https://everything-theatre.co.uk/2026/11/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace/",
         "https://www.britishtheatreguide.info/reviews/feeling-afraid-the-other-palac-26243"
       ],
-      "dirFiles": 15,
-      "dirClean": 8,
-      "inReviewsJson": 8,
+      "dirFiles": 17,
+      "dirClean": 10,
+      "inReviewsJson": 10,
       "missing": [
-        {
-          "url": "https://ayoungishperspective.co.uk/2026/11/28/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-2/",
-          "host": "ayoungishperspective.co.uk",
-          "knownOutletId": "a-youngish-perspective",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            },
-            {
-              "source": "bestoftheatre",
-              "sourceUrl": "https://www.bestoftheatre.co.uk/blog/post/review-roundup-feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace"
-            }
-          ],
-          "listingDate": "2026-11-27",
-          "listingSource": "bestoftheatre",
-          "weRef": true,
-          "weRefSources": [
-            "bestoftheatre"
-          ],
-          "weRefStars": 5,
-          "weRefStarsSource": "bestoftheatre"
-        },
         {
           "url": "https://broadwaybaby.com/shows/feeling-afraid-as-if-something-terrible-is-going-to-happen/760421",
           "host": "broadwaybaby.com",
@@ -180699,7 +180676,7 @@
       ],
       "citedNoUrl": [],
       "weReference": {
-        "rowCount": 13,
+        "rowCount": 14,
         "sources": {
           "westendtheatre": {
             "found": true,
@@ -180725,7 +180702,7 @@
           },
           "bestoftheatre": {
             "found": true,
-            "rows": 9,
+            "rows": 10,
             "emptyParse": false,
             "error": null,
             "fetchErrors": 0
@@ -180739,16 +180716,16 @@
           }
         },
         "allSourcesFailed": false,
-        "currentRunRows": 10,
-        "corroborated": 8,
+        "currentRunRows": 11,
+        "corroborated": 10,
         "perSource": {
           "lbo-roundup": {
             "cited": 1,
             "corroborated": 1
           },
           "bestoftheatre": {
-            "cited": 8,
-            "corroborated": 8
+            "cited": 10,
+            "corroborated": 10
           }
         }
       },
@@ -180763,8 +180740,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 2,
-            "accepted": 2,
+            "results": 3,
+            "accepted": 0,
             "error": null
           },
           {
@@ -180773,8 +180750,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 2,
-            "accepted": 1,
+            "results": 1,
+            "accepted": 0,
             "error": null
           },
           {
@@ -180783,7 +180760,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 2,
+            "results": 1,
             "accepted": 0,
             "error": null
           },
@@ -180793,7 +180770,7 @@
             "page": 1,
             "geo": "gb",
             "ok": true,
-            "results": 3,
+            "results": 4,
             "accepted": 0,
             "error": null
           },
@@ -180803,52 +180780,28 @@
             "page": 2,
             "geo": "gb",
             "ok": true,
-            "results": 1,
-            "accepted": 1,
+            "results": 2,
+            "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 4,
+        "resultCount": 0,
         "error": null
       },
       "candidatesRejected": {
-        "count": 4,
+        "count": 5,
         "byReason": {
-          "non-review-host": 2,
-          "ticketing-listing": 2
+          "non-review-host": 3,
+          "bare-host": 1,
+          "write-path-blocked": 1
         }
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.timeout.com/london/theatre/feeling-afraid-as-if-something-terrible-is-going-to-happen-review",
-          "host": "timeout.com",
-          "knownOutletId": "timeout-london",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2026-10-15"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "ingestResults": [
-        {
-          "url": "https://ayoungishperspective.co.uk/2026/11/28/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-2/",
-          "host": "ayoungishperspective.co.uk",
-          "outletId": "a-youngish-perspective",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        },
         {
           "url": "https://broadwaybaby.com/shows/feeling-afraid-as-if-something-terrible-is-going-to-happen/760421",
           "host": "broadwaybaby.com",
@@ -180869,13 +180822,6 @@
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "a-youngish-perspective",
-            "outlet": "a-youngish-perspective",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://ayoungishperspective.co.uk/2026/11/28/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-2/"
-          },
           {
             "outletId": "broadway-baby",
             "outlet": "broadway-baby",
@@ -180929,17 +180875,22 @@
             "firstSeenAt": "2026-11-28T04:39:11.266Z"
           },
           {
+            "url": "https://ayoungishperspective.co.uk/2026/11/28/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-2/",
+            "outletId": "ayoungishperspective.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-11-29T18:03:37.983Z"
+          },
+          {
+            "url": "https://everything-theatre.co.uk/2026/11/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace/",
+            "outletId": "everything-theatre.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-11-30T11:19:13.822Z"
+          },
+          {
             "url": "https://www.britishtheatreguide.info/reviews/feeling-afraid-the-other-palac-26243",
             "outletId": "britishtheatreguide.info",
             "state": "live",
             "firstSeenAt": "2026-11-28T04:39:11.266Z"
-          },
-          {
-            "url": "https://ayoungishperspective.co.uk/2026/11/28/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-2/",
-            "outletId": "a-youngish-perspective",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-29T18:03:37.983Z"
           },
           {
             "url": "https://broadwaybaby.com/shows/feeling-afraid-as-if-something-terrible-is-going-to-happen/760421",
@@ -180950,17 +180901,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.timeout.com/london/theatre/feeling-afraid-as-if-something-terrible-is-going-to-happen-review",
-            "host": "timeout.com",
-            "reason": "page-date-before-run"
-          }
-        ],
-        "liveCount": 8,
-        "candidateCount": 10
+        "excluded": [],
+        "liveCount": 10,
+        "candidateCount": 11
       },
-      "computedAt": "2026-11-29T18:03:37.983Z"
+      "computedAt": "2026-11-30T11:19:13.822Z"
     },
     {
       "showId": "feeling-afraid-as-if-something-terrible-is-going-to-happen-regional-2026",
@@ -267444,10 +267389,27 @@
       "status": "open",
       "category": "off-west-end",
       "previewsStartDate": "2026-11-19",
-      "aggregatorArticles": [
-        "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-      ],
+      "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://everything-theatre.co.uk/2026/11/review-its-a-wonderful-life-jermyn-street-theatre/",
+        "https://theatreandtonic.co.uk/blog/its-a-wonderful-life-jermyn-street-theatre-review",
+        "https://www.timeout.com/london/theatre/its-a-wonderful-life-1-review",
+        "https://southlondon.co.uk/lifestyle/review-its-a-wonderful-life-at-jermyn-street-theatre/",
+        "https://fringereview.co.uk/review/fringereview-uk/its-a-wonderful-life",
+        "https://www.theamerican.co.uk/pr/rev-th-It's-a-Wonderful-Life-Jermyn-Street-Theatre",
+        "https://playsinternational.org.uk/its-a-wonderful-life-at-jermyn-street-theatre",
+        "https://www.thereviewshub.com/its-a-wonderful-life-jermyn-street-theatre-london/",
+        "https://www.thestage.co.uk/reviews/its-a-wonderful-life-review-jermyn-street-theatre-london",
+        "https://www.standard.co.uk/culture/theatre/its-a-wonderful-life-jermyn-street-theatre-review-b1306499.html",
+        "https://theatreweekly.com/review-its-a-wonderful-life-at-jermyn-street-theatre",
+        "https://www.broadwayworld.com/westend/article/Review-ITS-A-WONDERFUL-LIFE-Jermyn-Street-Theatre-20261125",
+        "https://www.allthatdazzles.co.uk/post/review-it-s-a-wonderful-life-jermyn-street-theatre",
+        "https://playsinternational.org.uk/its-a-wonderful-life-jermyn-street-theatre/",
+        "https://theatreweekly.com/review-its-a-wonderful-life-at-jermyn-street-theatre/",
+        "https://www.thetimes.com/culture/theatre-dance/article/its-a-wonderful-life-review-jermyn-street-theatre-7qxhvnlhk",
+        "https://www.thetimes.co.uk/article/its-a-wonderful-life-review-well-crafted-show-is-just-a-little-too-sickly-sweet-70bc70cjd",
+        "https://www.westendbestfriend.co.uk/news/review-its-a-wonderful-life-jermyn-street-theatre",
+        "https://theatresoutheast.com/its-a-wonderful-life-jermyn-street-theatre-review/",
         "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/",
         "https://thecontending.com/broadways-its-a-wonderful-life-a-live-radio-play-poor-sacrificial-george-in-pleasing-production/",
         "https://culturesauce.com/its-a-wonderful-life-radio-play-broadway-review/",
@@ -267460,26 +267422,7 @@
         "https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/",
         "https://www.newyorktheatreguide.com/reviews/its-a-wonderful-life-a-live-radio-play-broadway-review",
         "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
-        "https://southlondon.co.uk/lifestyle/review-its-a-wonderful-life-at-jermyn-street-theatre/",
-        "https://fringereview.co.uk/review/fringereview-uk/its-a-wonderful-life",
-        "https://www.timeout.com/london/theatre/its-a-wonderful-life-1-review",
-        "https://www.thereviewshub.com/its-a-wonderful-life-jermyn-street-theatre-london/",
-        "https://www.thestage.co.uk/reviews/its-a-wonderful-life-review-jermyn-street-theatre-london",
-        "https://playsinternational.org.uk/its-a-wonderful-life-at-jermyn-street-theatre",
-        "https://www.standard.co.uk/culture/theatre/its-a-wonderful-life-jermyn-street-theatre-review-b1306499.html",
-        "https://theatreweekly.com/review-its-a-wonderful-life-at-jermyn-street-theatre",
-        "https://theatreandtonic.co.uk/blog/its-a-wonderful-life-jermyn-street-theatre-review",
-        "https://everything-theatre.co.uk/2026/11/review-its-a-wonderful-life-jermyn-street-theatre/",
-        "https://www.broadwayworld.com/westend/article/Review-ITS-A-WONDERFUL-LIFE-Jermyn-Street-Theatre-20261125",
-        "https://www.allthatdazzles.co.uk/post/review-it-s-a-wonderful-life-jermyn-street-theatre",
-        "https://playsinternational.org.uk/its-a-wonderful-life-jermyn-street-theatre/",
-        "https://theatreweekly.com/review-its-a-wonderful-life-at-jermyn-street-theatre/",
-        "https://www.thetimes.com/culture/theatre-dance/article/its-a-wonderful-life-review-jermyn-street-theatre-7qxhvnlhk",
-        "https://www.thetimes.co.uk/article/its-a-wonderful-life-review-well-crafted-show-is-just-a-little-too-sickly-sweet-70bc70cjd",
-        "https://www.westendbestfriend.co.uk/news/review-its-a-wonderful-life-jermyn-street-theatre",
-        "https://theatresoutheast.com/its-a-wonderful-life-jermyn-street-theatre-review/",
         "https://uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/broadwayworld-clementine-scott/",
-        "https://www.theamerican.co.uk/pr/rev-th-It's-a-Wonderful-Life-Jermyn-Street-Theatre",
         "https://uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/stage-holly-o-mahony/",
         "https://www.uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/timeout-isobel-lewis/",
         "https://londondecanted.com/articles/its-a-wonderful-life-staged-as-a-1940s-radio-play-at-jermyn-street-theatre-68b7e0f9",
@@ -267490,192 +267433,13 @@
         "https://www.telegraph.co.uk/opera/what-to-see/wonderful-life-review-eno-faces-possible-extinction-feel-good/",
         "https://www.thestage.co.uk/reviews/its-a-wonderful-life-review-london-coliseum-english-national-opera-eno-danielle-de-niese-aletta-collins",
         "https://www.ft.com/content/36606620-36fd-40dc-8e3d-9b584546df0e",
-        "https://www.londonboxoffice.co.uk/news/post/review-its-a-wonderful-life"
+        "https://www.londonboxoffice.co.uk/news/post/review-its-a-wonderful-life",
+        "https://www.britishtheatreguide.info/reviews/it-s-a-wonderfu-jermyn-street-t-26252"
       ],
       "dirFiles": 24,
       "dirClean": 17,
       "inReviewsJson": 16,
       "missing": [
-        {
-          "url": "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/",
-          "host": "1minutecritic.com",
-          "knownOutletId": "one-minute-critic",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://thecontending.com/broadways-its-a-wonderful-life-a-live-radio-play-poor-sacrificial-george-in-pleasing-production/",
-          "host": "thecontending.com",
-          "knownOutletId": "the-contending",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://culturesauce.com/its-a-wonderful-life-radio-play-broadway-review/",
-          "host": "culturesauce.com",
-          "knownOutletId": "culturesauce",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://ew.com/its-a-wonderful-life-a-live-radio-play-review-static-on-broadway-12258601",
-          "host": "ew.com",
-          "knownOutletId": "ew",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/wonderful-life-radio-play-review-broadway-b3089962.html",
-          "host": "the-independent.com",
-          "knownOutletId": "independent",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/",
-          "host": "nydailynews.com",
-          "knownOutletId": "nydailynews",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.vulture.com/article/its-a-wonderful-life-on-broadway-god-help-us-every-one.html",
-          "host": "vulture.com",
-          "knownOutletId": "vulture",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/",
-          "host": "newyorktheater.me",
-          "knownOutletId": "nyt-theater",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/its-a-wonderful-life-a-live-radio-play-broadway-review",
-          "host": "newyorktheatreguide.com",
-          "knownOutletId": "nytg",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
-          "host": "thewrap.com",
-          "knownOutletId": "thewrap",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-its-a-wonderful-life-on-broadway"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
         {
           "url": "https://fringereview.co.uk/review/fringereview-uk/its-a-wonderful-life",
           "host": "fringereview.co.uk",
@@ -267689,9 +267453,9 @@
           ]
         },
         {
-          "url": "https://uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/broadwayworld-clementine-scott/",
-          "host": "uktheatrereviews.com",
-          "knownOutletId": null,
+          "url": "https://www.theamerican.co.uk/pr/rev-th-It's-a-Wonderful-Life-Jermyn-Street-Theatre",
+          "host": "theamerican.co.uk",
+          "knownOutletId": "theamerican",
           "serpCensus": true,
           "sources": [
             {
@@ -267701,9 +267465,153 @@
           ]
         },
         {
-          "url": "https://www.theamerican.co.uk/pr/rev-th-It's-a-Wonderful-Life-Jermyn-Street-Theatre",
-          "host": "theamerican.co.uk",
-          "knownOutletId": "theamerican",
+          "url": "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/",
+          "host": "1minutecritic.com",
+          "knownOutletId": "one-minute-critic",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://thecontending.com/broadways-its-a-wonderful-life-a-live-radio-play-poor-sacrificial-george-in-pleasing-production/",
+          "host": "thecontending.com",
+          "knownOutletId": "the-contending",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://culturesauce.com/its-a-wonderful-life-radio-play-broadway-review/",
+          "host": "culturesauce.com",
+          "knownOutletId": "culturesauce",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://ew.com/its-a-wonderful-life-a-live-radio-play-review-static-on-broadway-12258601",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/wonderful-life-radio-play-review-broadway-b3089962.html",
+          "host": "the-independent.com",
+          "knownOutletId": "independent",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/",
+          "host": "nydailynews.com",
+          "knownOutletId": "nydailynews",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.vulture.com/article/its-a-wonderful-life-on-broadway-god-help-us-every-one.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/",
+          "host": "newyorktheater.me",
+          "knownOutletId": "nyt-theater",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/its-a-wonderful-life-a-live-radio-play-broadway-review",
+          "host": "newyorktheatreguide.com",
+          "knownOutletId": "nytg",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/broadwayworld-clementine-scott/",
+          "host": "uktheatrereviews.com",
+          "knownOutletId": null,
           "serpCensus": true,
           "sources": [
             {
@@ -267747,29 +267655,6 @@
               "sourceUrl": null
             }
           ]
-        },
-        {
-          "url": "https://www.standard.co.uk/culture/theatre/it-s-a-wonderful-life-at-jermyn-st-theatre-review-b1306499.html",
-          "host": "standard.co.uk",
-          "knownOutletId": "standard",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            },
-            {
-              "source": "bestoftheatre",
-              "sourceUrl": "https://www.bestoftheatre.co.uk/blog/post/review-roundup-its-a-wonderful-life-jermyn-street-theatre"
-            }
-          ],
-          "listingDate": "2026-11-26",
-          "listingSource": "bestoftheatre",
-          "weRef": true,
-          "weRefSources": [
-            "bestoftheatre"
-          ],
-          "weRefStars": 4,
-          "weRefStarsSource": "bestoftheatre"
         },
         {
           "url": "https://inews.co.uk/culture/arts/its-a-wonderful-life-london-coliseum-review-christmas-miracle-save-eno-1997332",
@@ -267858,10 +267743,6 @@
       ],
       "dirOnly": [
         {
-          "host": "britishtheatreguide.info",
-          "count": 1
-        },
-        {
           "host": "viewfromthegods.co.uk",
           "count": 1
         }
@@ -267904,7 +267785,7 @@
       ],
       "citedNoUrl": [],
       "weReference": {
-        "rowCount": 17,
+        "rowCount": 20,
         "sources": {
           "westendtheatre": {
             "found": true,
@@ -267918,8 +267799,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -267930,7 +267810,7 @@
           },
           "bestoftheatre": {
             "found": true,
-            "rows": 10,
+            "rows": 13,
             "emptyParse": false,
             "error": null,
             "fetchErrors": 0
@@ -267944,12 +267824,12 @@
           }
         },
         "allSourcesFailed": false,
-        "currentRunRows": 10,
-        "corroborated": 9,
+        "currentRunRows": 13,
+        "corroborated": 13,
         "perSource": {
           "bestoftheatre": {
-            "cited": 9,
-            "corroborated": 9
+            "cited": 13,
+            "corroborated": 13
           }
         }
       },
@@ -267964,7 +267844,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 1,
+            "results": 2,
             "accepted": 0,
             "error": null
           },
@@ -267975,7 +267855,7 @@
             "geo": "gb",
             "ok": true,
             "results": 4,
-            "accepted": 0,
+            "accepted": 3,
             "error": null
           },
           {
@@ -267985,7 +267865,7 @@
             "geo": "gb",
             "ok": true,
             "results": 4,
-            "accepted": 3,
+            "accepted": 2,
             "error": null
           },
           {
@@ -267994,8 +267874,8 @@
             "page": 1,
             "geo": "gb",
             "ok": true,
-            "results": 4,
-            "accepted": 3,
+            "results": 3,
+            "accepted": 2,
             "error": null
           },
           {
@@ -268004,29 +267884,20 @@
             "page": 2,
             "geo": "gb",
             "ok": true,
-            "results": 4,
-            "accepted": 2,
+            "results": 3,
+            "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 8,
+        "resultCount": 7,
         "error": null
       },
       "candidatesRejected": {
-        "count": 108,
+        "count": 2,
         "byReason": {
-          "aggregator-internal-nav": 40,
-          "not-http-url": 20,
-          "production-database-listing": 9,
-          "aggregator-section-root": 5,
-          "non-review-host": 29,
-          "non-stage-review": 1,
-          "bare-host": 1,
-          "show-hub": 1,
-          "census-junk-host": 1,
-          "ticketing-reseller": 1
+          "non-review-host": 2
         }
       },
       "dedupedVariants": [
@@ -268114,107 +267985,82 @@
       ],
       "ingestResults": [
         {
-          "url": "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/",
-          "host": "1minutecritic.com",
-          "outletId": "one-minute-critic",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "cross-market",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "its-a-wonderful-life-off-west-end-2026: https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/ was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
-        },
-        {
-          "url": "https://culturesauce.com/its-a-wonderful-life-radio-play-broadway-review/",
-          "host": "culturesauce.com",
-          "outletId": "culturesauce",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "cross-market",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "its-a-wonderful-life-off-west-end-2026: https://culturesauce.com/its-a-wonderful-life-radio-play-broadway-review/ was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
-        },
-        {
-          "url": "https://ew.com/its-a-wonderful-life-a-live-radio-play-review-static-on-broadway-12258601",
-          "host": "ew.com",
-          "outletId": "ew",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "cross-market",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "its-a-wonderful-life-off-west-end-2026: https://ew.com/its-a-wonderful-life-a-live-radio-play-review-static-on-broadway-12258601 was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
-        },
-        {
-          "url": "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/wonderful-life-radio-play-review-broadway-b3089962.html",
-          "host": "the-independent.com",
-          "outletId": "independent",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "cross-market",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "its-a-wonderful-life-off-west-end-2026: https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/wonderful-life-radio-play-review-broadway-b3089962.html was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
-        },
-        {
-          "url": "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/",
-          "host": "nydailynews.com",
-          "outletId": "nydailynews",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "cross-market",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "its-a-wonderful-life-off-west-end-2026: https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/ was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
-        }
-      ],
-      "ingestSkippedByCap": [
-        {
           "url": "https://www.vulture.com/article/its-a-wonderful-life-on-broadway-god-help-us-every-one.html",
           "host": "vulture.com",
-          "outletId": "vulture"
+          "outletId": "vulture",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "cross-market",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "its-a-wonderful-life-off-west-end-2026: https://www.vulture.com/article/its-a-wonderful-life-on-broadway-god-help-us-every-one.html was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
         },
         {
           "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/",
           "host": "nystagereview.com",
-          "outletId": "nysr"
+          "outletId": "nysr",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "its-a-wonderful-life-off-west-end-2026: https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/ is already owned by its-a-wonderful-life-a-live-radio-play-2026 — one of the two is contaminated. Inspect data/review-texts/its-a-wonderful-life-a-live-radio-play-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
         },
         {
           "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/",
           "host": "nystagereview.com",
-          "outletId": "nysr"
+          "outletId": "nysr",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "cross-market",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "its-a-wonderful-life-off-west-end-2026: https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/ was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
         },
         {
           "url": "https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/",
           "host": "newyorktheater.me",
-          "outletId": "nyt-theater"
+          "outletId": "nyt-theater",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "cross-market",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "its-a-wonderful-life-off-west-end-2026: https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/ was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
         },
         {
           "url": "https://fringereview.co.uk/review/fringereview-uk/its-a-wonderful-life",
           "host": "fringereview.co.uk",
-          "outletId": "fringereview"
-        },
+          "outletId": "fringereview",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "Fetch failed: live page is the site's not-found template; no archive.org capture"
+        }
+      ],
+      "ingestSkippedByCap": [
         {
           "url": "https://thecontending.com/broadways-its-a-wonderful-life-a-live-radio-play-poor-sacrificial-george-in-pleasing-production/",
           "host": "thecontending.com",
@@ -268231,19 +268077,53 @@
           "outletId": "thewrap"
         },
         {
-          "url": "https://www.standard.co.uk/culture/theatre/it-s-a-wonderful-life-at-jermyn-st-theatre-review-b1306499.html",
-          "host": "standard.co.uk",
-          "outletId": "standard"
-        },
-        {
           "url": "https://www.theamerican.co.uk/pr/rev-th-It's-a-Wonderful-Life-Jermyn-Street-Theatre",
           "host": "theamerican.co.uk",
           "outletId": "theamerican"
+        },
+        {
+          "url": "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/",
+          "host": "1minutecritic.com",
+          "outletId": "one-minute-critic"
+        },
+        {
+          "url": "https://culturesauce.com/its-a-wonderful-life-radio-play-broadway-review/",
+          "host": "culturesauce.com",
+          "outletId": "culturesauce"
+        },
+        {
+          "url": "https://ew.com/its-a-wonderful-life-a-live-radio-play-review-static-on-broadway-12258601",
+          "host": "ew.com",
+          "outletId": "ew"
+        },
+        {
+          "url": "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/wonderful-life-radio-play-review-broadway-b3089962.html",
+          "host": "the-independent.com",
+          "outletId": "independent"
+        },
+        {
+          "url": "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/",
+          "host": "nydailynews.com",
+          "outletId": "nydailynews"
         }
       ],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "fringereview",
+            "outlet": "fringereview",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://fringereview.co.uk/review/fringereview-uk/its-a-wonderful-life"
+          },
+          {
+            "outletId": "theamerican",
+            "outlet": "theamerican",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.theamerican.co.uk/pr/rev-th-It's-a-Wonderful-Life-Jermyn-Street-Theatre"
+          },
           {
             "outletId": "one-minute-critic",
             "outlet": "one-minute-critic",
@@ -268329,25 +268209,11 @@
             "url": "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/"
           },
           {
-            "outletId": "fringereview",
-            "outlet": "fringereview",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://fringereview.co.uk/review/fringereview-uk/its-a-wonderful-life"
-          },
-          {
             "outletId": "uktheatrereviews.com",
             "outlet": "uktheatrereviews.com",
             "critic": "Unknown",
             "stars": null,
             "url": "https://uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/broadwayworld-clementine-scott/"
-          },
-          {
-            "outletId": "theamerican",
-            "outlet": "theamerican",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.theamerican.co.uk/pr/rev-th-It's-a-Wonderful-Life-Jermyn-Street-Theatre"
           },
           {
             "outletId": "uktheatrereviews.com",
@@ -268371,13 +268237,6 @@
             "url": "https://londondecanted.com/articles/its-a-wonderful-life-staged-as-a-1940s-radio-play-at-jermyn-street-theatre-68b7e0f9"
           },
           {
-            "outletId": "standard",
-            "outlet": "standard",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.standard.co.uk/culture/theatre/it-s-a-wonderful-life-at-jermyn-st-theatre-review-b1306499.html"
-          },
-          {
             "outletId": "nytimes",
             "outlet": "nytimes",
             "critic": "Unknown",
@@ -268388,8 +268247,14 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://southlondon.co.uk/lifestyle/review-its-a-wonderful-life-at-jermyn-street-theatre/",
-            "outletId": "southlondon.co.uk",
+            "url": "https://everything-theatre.co.uk/2026/11/review-its-a-wonderful-life-jermyn-street-theatre/",
+            "outletId": "everything-theatre.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-11-28T16:39:35.696Z"
+          },
+          {
+            "url": "https://theatreandtonic.co.uk/blog/its-a-wonderful-life-jermyn-street-theatre-review",
+            "outletId": "theatreandtonic.co.uk",
             "state": "live",
             "firstSeenAt": "2026-11-28T16:39:35.696Z"
           },
@@ -268398,6 +268263,18 @@
             "outletId": "timeout.com",
             "state": "live",
             "firstSeenAt": "2026-11-28T16:39:35.696Z"
+          },
+          {
+            "url": "https://southlondon.co.uk/lifestyle/review-its-a-wonderful-life-at-jermyn-street-theatre/",
+            "outletId": "southlondon.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-11-28T16:39:35.696Z"
+          },
+          {
+            "url": "https://playsinternational.org.uk/its-a-wonderful-life-at-jermyn-street-theatre",
+            "outletId": "playsinternational.org.uk",
+            "state": "live",
+            "firstSeenAt": "2026-11-30T03:08:12.502Z"
           },
           {
             "url": "https://www.thereviewshub.com/its-a-wonderful-life-jermyn-street-theatre-london/",
@@ -268412,12 +268289,6 @@
             "firstSeenAt": "2026-11-28T16:39:35.696Z"
           },
           {
-            "url": "https://playsinternational.org.uk/its-a-wonderful-life-at-jermyn-street-theatre",
-            "outletId": "playsinternational.org.uk",
-            "state": "live",
-            "firstSeenAt": "2026-11-30T03:08:12.502Z"
-          },
-          {
             "url": "https://www.standard.co.uk/culture/theatre/its-a-wonderful-life-jermyn-street-theatre-review-b1306499.html",
             "outletId": "standard.co.uk",
             "state": "live",
@@ -268428,18 +268299,6 @@
             "outletId": "theatreweekly.com",
             "state": "live",
             "firstSeenAt": "2026-11-28T19:38:59.404Z"
-          },
-          {
-            "url": "https://theatreandtonic.co.uk/blog/its-a-wonderful-life-jermyn-street-theatre-review",
-            "outletId": "theatreandtonic.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-11-28T16:39:35.696Z"
-          },
-          {
-            "url": "https://everything-theatre.co.uk/2026/11/review-its-a-wonderful-life-jermyn-street-theatre/",
-            "outletId": "everything-theatre.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-11-28T16:39:35.696Z"
           },
           {
             "url": "https://www.broadwayworld.com/westend/article/Review-ITS-A-WONDERFUL-LIFE-Jermyn-Street-Theatre-20261125",
@@ -268488,6 +268347,32 @@
             "outletId": "theatresoutheast.com",
             "state": "live",
             "firstSeenAt": "2026-11-29T13:51:13.717Z"
+          },
+          {
+            "url": "https://www.standard.co.uk/culture/theatre/it-s-a-wonderful-life-at-jermyn-st-theatre-review-b1306499.html",
+            "outletId": "standard.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-11-28T16:39:35.696Z"
+          },
+          {
+            "url": "https://www.britishtheatreguide.info/reviews/it-s-a-wonderfu-jermyn-street-t-26252",
+            "outletId": "britishtheatreguide.info",
+            "state": "live",
+            "firstSeenAt": "2026-11-30T11:19:13.822Z"
+          },
+          {
+            "url": "https://fringereview.co.uk/review/fringereview-uk/its-a-wonderful-life",
+            "outletId": "fringereview",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-11-29T18:23:48.679Z"
+          },
+          {
+            "url": "https://www.theamerican.co.uk/pr/rev-th-It's-a-Wonderful-Life-Jermyn-Street-Theatre",
+            "outletId": "theamerican",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-11-28T16:39:35.696Z"
           },
           {
             "url": "https://1minutecritic.com/its-a-wonderful-life-radio-play-broadway-review/",
@@ -268574,25 +268459,11 @@
             "firstSeenAt": "2026-11-28T16:39:35.696Z"
           },
           {
-            "url": "https://fringereview.co.uk/review/fringereview-uk/its-a-wonderful-life",
-            "outletId": "fringereview",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-29T18:23:48.679Z"
-          },
-          {
             "url": "https://uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/broadwayworld-clementine-scott/",
             "outletId": "uktheatrereviews.com",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-11-30T03:08:12.502Z"
-          },
-          {
-            "url": "https://www.theamerican.co.uk/pr/rev-th-It's-a-Wonderful-Life-Jermyn-Street-Theatre",
-            "outletId": "theamerican",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-28T16:39:35.696Z"
           },
           {
             "url": "https://uktheatrereviews.com/shows/its-a-wonderful-life-jermyn-street/reviews/stage-holly-o-mahony/",
@@ -268616,13 +268487,6 @@
             "firstSeenAt": "2026-11-28T19:38:59.404Z"
           },
           {
-            "url": "https://www.standard.co.uk/culture/theatre/it-s-a-wonderful-life-at-jermyn-st-theatre-review-b1306499.html",
-            "outletId": "standard",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-28T16:39:35.696Z"
-          },
-          {
             "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
             "outletId": "nytimes",
             "state": "GAP",
@@ -268632,10 +268496,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 15,
+        "liveCount": 16,
         "candidateCount": 32
       },
-      "computedAt": "2026-11-30T08:46:50.202Z"
+      "computedAt": "2026-11-30T11:19:13.822Z"
     },
     {
       "showId": "its-been-ten-years-since-everyone-died-a-play-about-final-girls-regional-2025",
@@ -426783,33 +426647,23 @@
     {
       "showId": "robin-hood-and-the-merry-mandem-off-west-end-2026",
       "title": "Robin Hood and the Merry Mandem",
-      "openingDate": "2026-11-21",
+      "openingDate": "2026-11-27",
       "status": "open",
       "category": "off-west-end",
       "previewsStartDate": "2026-11-21",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://theatreandtonic.co.uk/blog/robin-hood-and-the-merry-mandem-stratford-east-theatre-review",
+        "https://theatreweekly.com/review-robin-hood-and-the-merry-mandem-at-stratford-east/",
         "https://www.allthatdazzles.co.uk/post/panto-review-robin-hood-and-the-merry-mandem-stratford-east",
         "https://rolandcat.substack.com/review-robin-hood-and-the-merry-mandem",
+        "https://www.timeout.com/london/theatre/robin-hood-and-the-merry-mandem",
         "https://www.primarytimes.co.uk/east_london/listings/robin-hood-and-the-merry-mandem-612446"
       ],
-      "dirFiles": 11,
-      "dirClean": 4,
-      "inReviewsJson": 4,
+      "dirFiles": 12,
+      "dirClean": 5,
+      "inReviewsJson": 5,
       "missing": [
-        {
-          "url": "https://theatreandtonic.co.uk/blog/robin-hood-and-the-merry-mandem-stratford-east-theatre-review",
-          "host": "theatreandtonic.co.uk",
-          "knownOutletId": "theatreandtonic",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
         {
           "url": "https://www.primarytimes.co.uk/east_london/listings/robin-hood-and-the-merry-mandem-612446",
           "host": "primarytimes.co.uk",
@@ -426824,10 +426678,6 @@
         }
       ],
       "dirOnly": [
-        {
-          "host": "theatreweekly.com",
-          "count": 1
-        },
         {
           "host": "thereviewshub.com",
           "count": 1
@@ -426885,8 +426735,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -426926,8 +426775,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 1,
-            "accepted": 1,
+            "results": 2,
+            "accepted": 2,
             "error": null
           },
           {
@@ -426936,7 +426785,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 1,
+            "results": 2,
             "accepted": 1,
             "error": null
           },
@@ -426946,7 +426795,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 3,
+            "results": 2,
             "accepted": 1,
             "error": null
           },
@@ -426956,8 +426805,8 @@
             "page": 1,
             "geo": "gb",
             "ok": true,
-            "results": 2,
-            "accepted": 0,
+            "results": 5,
+            "accepted": 1,
             "error": null
           },
           {
@@ -426966,43 +426815,37 @@
             "page": 2,
             "geo": "gb",
             "ok": true,
-            "results": 6,
+            "results": 2,
             "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 3,
+        "resultCount": 5,
         "error": null
       },
       "candidatesRejected": {
-        "count": 4,
+        "count": 5,
         "byReason": {
-          "non-review-host": 2,
-          "bare-host": 1,
-          "venue-production-page": 1
+          "non-review-host": 3,
+          "census-junk-host": 1,
+          "no-review-evidence": 1
         }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.timeout.com/london/theatre/robin-hood-and-the-merry-mandem",
+          "host": "timeout.com",
+          "knownOutletId": "timeout-london",
+          "nonReviewVerdict": "timeout-listing-blurb",
+          "nonReviewDetail": "unauthored-and-pre-opening"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "ingestResults": [
-        {
-          "url": "https://theatreandtonic.co.uk/blog/robin-hood-and-the-merry-mandem-stratford-east-theatre-review",
-          "host": "theatreandtonic.co.uk",
-          "outletId": "theatreandtonic",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        },
         {
           "url": "https://www.primarytimes.co.uk/east_london/listings/robin-hood-and-the-merry-mandem-612446",
           "host": "primarytimes.co.uk",
@@ -427024,13 +426867,6 @@
         "verdict": "incomplete",
         "missing": [
           {
-            "outletId": "theatreandtonic",
-            "outlet": "theatreandtonic",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://theatreandtonic.co.uk/blog/robin-hood-and-the-merry-mandem-stratford-east-theatre-review"
-          },
-          {
             "outletId": "primarytimes",
             "outlet": "primarytimes",
             "critic": "Unknown",
@@ -427041,16 +426877,21 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.allthatdazzles.co.uk/post/panto-review-robin-hood-and-the-merry-mandem-stratford-east",
-            "outletId": "allthatdazzles.co.uk",
+            "url": "https://theatreandtonic.co.uk/blog/robin-hood-and-the-merry-mandem-stratford-east-theatre-review",
+            "outletId": "theatreandtonic.co.uk",
             "state": "live",
             "firstSeenAt": "2026-11-29T18:03:37.983Z"
           },
           {
-            "url": "https://theatreandtonic.co.uk/blog/robin-hood-and-the-merry-mandem-stratford-east-theatre-review",
-            "outletId": "theatreandtonic",
-            "state": "GAP",
-            "reason": "sla-breach",
+            "url": "https://theatreweekly.com/review-robin-hood-and-the-merry-mandem-at-stratford-east/",
+            "outletId": "theatreweekly.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-30T11:19:13.822Z"
+          },
+          {
+            "url": "https://www.allthatdazzles.co.uk/post/panto-review-robin-hood-and-the-merry-mandem-stratford-east",
+            "outletId": "allthatdazzles.co.uk",
+            "state": "live",
             "firstSeenAt": "2026-11-29T18:03:37.983Z"
           },
           {
@@ -427064,15 +426905,20 @@
         "censusSchema": 4,
         "excluded": [
           {
+            "url": "https://www.timeout.com/london/theatre/robin-hood-and-the-merry-mandem",
+            "host": "timeout.com",
+            "reason": "timeout-listing-blurb"
+          },
+          {
             "url": "https://rolandcat.substack.com/review-robin-hood-and-the-merry-mandem",
             "host": "rolandcat.substack.com",
             "reason": "confirmed-non-review"
           }
         ],
-        "liveCount": 1,
-        "candidateCount": 3
+        "liveCount": 3,
+        "candidateCount": 4
       },
-      "computedAt": "2026-11-29T18:03:37.983Z"
+      "computedAt": "2026-11-30T11:19:13.822Z"
     },
     {
       "showId": "robin-hood-west-end-2024",
@@ -566717,23 +566563,22 @@
     {
       "showId": "the-snowman-off-west-end-2026",
       "title": "The Snowman",
-      "openingDate": "2026-11-21",
+      "openingDate": "2026-11-28",
       "status": "open",
       "category": "off-west-end",
       "previewsStartDate": "2026-11-21",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.theguardian.com/stage/2026/nov/29/the-snowman-raymond-briggs-peacock-theatre-london",
-        "https://www.london-unattached.com/the-snowman-2026-peacock-theatre/",
+        "https://www.londontheatre1.com/reviews/the-snowman-2026-peacock-theatre",
         "https://thespyinthestalls.com/2026/11/the-snowman-4",
+        "https://thelivereview.co.uk/the-snowman-review-sadlers-wells/",
+        "https://www.amomentwithfranca.com/snowman-peacock-theatre",
         "https://www.allthatdazzles.co.uk/post/review-the-snowman-peacock-theatre",
-        "https://www.londontheatre1.com/reviews/childrenstheatre/5-star-review-the-snowman-peacock-theatre/",
-        "https://www.timewellspentmag.com/post/review-the-snowman-peacock-theatre",
-        "https://www.indielondon.co.uk/Theatre-Review/the-snowman-peacock-theatre-review/",
-        "https://theatreandtonic.co.uk/blog/the-snowman-peacock-theatre-review",
-        "https://www.westendbestfriend.co.uk/news/review-the-snowman-peacock-theatre",
         "https://ayoungishperspective.co.uk/2026/11/28/review-the-snowman-2",
         "https://kiddoadventures.com/2026/11/28/the-snowman-peacock-theatre-london-new-production-2026-review/",
+        "https://www.london-unattached.com/the-snowman-2026-peacock-theatre/",
+        "https://www.indielondon.co.uk/Theatre-Review/the-snowman-peacock-theatre-review/",
         "https://www.voicemag.uk/review/the-snowman-the-rep-birmingham",
         "https://www.abundantart.net/review/the-snowman-sadlers-wells-review",
         "https://www.islingtontribune.co.uk/article/review-the-snowman-at-peacock-theatre",
@@ -566743,22 +566588,10 @@
         "https://www.manchestereveningnews.co.uk/whats-on/theatre-news/review-snowman-manchester-opera-house-17214659",
         "https://www.timeout.com/london/theatre/the-snowman-1"
       ],
-      "dirFiles": 15,
-      "dirClean": 6,
-      "inReviewsJson": 8,
+      "dirFiles": 18,
+      "dirClean": 8,
+      "inReviewsJson": 10,
       "missing": [
-        {
-          "url": "https://www.london-unattached.com/the-snowman-2026-peacock-theatre/",
-          "host": "london-unattached.com",
-          "knownOutletId": "london-unattached",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
         {
           "url": "https://www.indielondon.co.uk/Theatre-Review/the-snowman-peacock-theatre-review/",
           "host": "indielondon.co.uk",
@@ -566937,8 +566770,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 4,
-            "accepted": 4,
+            "results": 3,
+            "accepted": 3,
             "error": null
           },
           {
@@ -566947,7 +566780,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 3,
+            "results": 2,
             "accepted": 0,
             "error": null
           },
@@ -566957,7 +566790,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 6,
+            "results": 4,
             "accepted": 2,
             "error": null
           },
@@ -566967,7 +566800,7 @@
             "page": 1,
             "geo": "gb",
             "ok": true,
-            "results": 3,
+            "results": 4,
             "accepted": 0,
             "error": null
           },
@@ -566978,55 +566811,40 @@
             "geo": "gb",
             "ok": true,
             "results": 5,
-            "accepted": 3,
+            "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 9,
+        "resultCount": 5,
         "error": null
       },
       "candidatesRejected": {
-        "count": 7,
+        "count": 8,
         "byReason": {
-          "non-review-host": 5,
-          "stored-date-before-production": 2
+          "non-review-host": 6,
+          "no-review-evidence": 1,
+          "stored-date-before-production": 1
         }
       },
       "dedupedVariants": [],
       "nonReviewCandidates": [
         {
-          "url": "https://www.londontheatre1.com/reviews/childrenstheatre/5-star-review-the-snowman-peacock-theatre/",
-          "host": "londontheatre1.com",
-          "knownOutletId": "londontheatre1",
+          "url": "https://thelivereview.co.uk/the-snowman-review-sadlers-wells/",
+          "host": "thelivereview.co.uk",
+          "knownOutletId": "thelivereview",
           "serpCensus": true,
           "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2014-12-09"
+          "nonReviewDetail": "2024-11-29"
         },
         {
-          "url": "https://www.timewellspentmag.com/post/review-the-snowman-peacock-theatre",
-          "host": "timewellspentmag.com",
-          "knownOutletId": null,
+          "url": "https://www.amomentwithfranca.com/snowman-peacock-theatre",
+          "host": "amomentwithfranca.com",
+          "knownOutletId": "amomentwithfranca",
           "serpCensus": true,
           "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2025-11-23"
-        },
-        {
-          "url": "https://theatreandtonic.co.uk/blog/the-snowman-peacock-theatre-review",
-          "host": "theatreandtonic.co.uk",
-          "knownOutletId": "theatreandtonic",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2023-11-19"
-        },
-        {
-          "url": "https://www.westendbestfriend.co.uk/news/review-the-snowman-peacock-theatre",
-          "host": "westendbestfriend.co.uk",
-          "knownOutletId": "west-end-best-friend",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2024-11-24"
+          "nonReviewDetail": "2017-12-12"
         }
       ],
       "automatedExcludedListed": 0,
@@ -567063,26 +566881,11 @@
       ],
       "ingestResults": [
         {
-          "url": "https://theatrereviews.design/the-snowman",
-          "host": "theatrereviews.design",
-          "outletId": "theatrereviews-design",
+          "url": "https://www.voicemag.uk/review/the-snowman-at-the-peacock-theatre",
+          "host": "voicemag.uk",
+          "outletId": "voice-magazine",
           "provisional": false,
           "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "publish-date-unresolved",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "the-snowman-off-west-end-2026: https://theatrereviews.design/the-snowman has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
-        },
-        {
-          "url": "https://www.london-unattached.com/the-snowman-2026-peacock-theatre/",
-          "host": "london-unattached.com",
-          "outletId": "london-unattached",
-          "provisional": false,
-          "ok": true,
           "noop": false,
           "conflict": false,
           "conflictReason": null,
@@ -567090,7 +566893,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": null
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://www.voicemag.uk/review/the-snowman-the-rep-birmingham",
@@ -567105,7 +566908,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=voicemag.uk): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=voicemag.uk): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for this request. If the issue continues, feel free to email us at info@scrapingdog.com.\",\"help\":\"info@scrapingdog.com\",\"success\":false,\"st\nFetch failed: fetch fail"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=voicemag.uk): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Bright Data failed: Bright Data HTTP 504: <html>\r\n<head><title>504 Gateway Time-out</title></head>\r\n<body>\r\n<center><h1>504 Gateway Time-out</h1></center>\r\n</body>\r\n</html>\r\n\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://www.abundantart.net/review/the-snowman-sadlers-wells-review",
@@ -567136,25 +566939,27 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "the-snowman-off-west-end-2026: https://www.islingtontribune.co.uk/article/review-the-snowman-at-peacock-theatre dated 2021-12-02, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        }
-      ],
-      "ingestSkippedByCap": [
+        },
         {
-          "url": "https://www.voicemag.uk/review/the-snowman-at-the-peacock-theatre",
-          "host": "voicemag.uk",
-          "outletId": "voice-magazine"
+          "url": "https://theatrereviews.design/the-snowman",
+          "host": "theatrereviews.design",
+          "outletId": "theatrereviews-design",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "publish-date-unresolved",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "the-snowman-off-west-end-2026: https://theatrereviews.design/the-snowman has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
         }
       ],
+      "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "london-unattached",
-            "outlet": "london-unattached",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.london-unattached.com/the-snowman-2026-peacock-theatre/"
-          },
           {
             "outletId": "indielondon.co.uk",
             "outlet": "indielondon.co.uk",
@@ -567207,6 +567012,12 @@
             "firstSeenAt": "2026-11-29T23:09:04.155Z"
           },
           {
+            "url": "https://www.londontheatre1.com/reviews/the-snowman-2026-peacock-theatre",
+            "outletId": "londontheatre1.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-30T11:19:13.822Z"
+          },
+          {
             "url": "https://thespyinthestalls.com/2026/11/the-snowman-4",
             "outletId": "thespyinthestalls.com",
             "state": "live",
@@ -567232,9 +567043,8 @@
           },
           {
             "url": "https://www.london-unattached.com/the-snowman-2026-peacock-theatre/",
-            "outletId": "london-unattached",
-            "state": "GAP",
-            "reason": "sla-breach",
+            "outletId": "london-unattached.com",
+            "state": "live",
             "firstSeenAt": "2026-11-29T23:09:04.155Z"
           },
           {
@@ -567283,30 +567093,20 @@
         "censusSchema": 4,
         "excluded": [
           {
-            "url": "https://www.londontheatre1.com/reviews/childrenstheatre/5-star-review-the-snowman-peacock-theatre/",
-            "host": "londontheatre1.com",
+            "url": "https://thelivereview.co.uk/the-snowman-review-sadlers-wells/",
+            "host": "thelivereview.co.uk",
             "reason": "page-date-before-run"
           },
           {
-            "url": "https://www.timewellspentmag.com/post/review-the-snowman-peacock-theatre",
-            "host": "timewellspentmag.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://theatreandtonic.co.uk/blog/the-snowman-peacock-theatre-review",
-            "host": "theatreandtonic.co.uk",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://www.westendbestfriend.co.uk/news/review-the-snowman-peacock-theatre",
-            "host": "westendbestfriend.co.uk",
+            "url": "https://www.amomentwithfranca.com/snowman-peacock-theatre",
+            "host": "amomentwithfranca.com",
             "reason": "page-date-before-run"
           }
         ],
-        "liveCount": 5,
-        "candidateCount": 11
+        "liveCount": 7,
+        "candidateCount": 12
       },
-      "computedAt": "2026-11-29T23:09:04.155Z"
+      "computedAt": "2026-11-30T11:19:13.822Z"
     },
     {
       "showId": "the-sound-inside-2019",

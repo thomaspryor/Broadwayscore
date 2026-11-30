@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T11:05:12.530Z",
+  "generatedAt": "2026-11-30T11:25:09.652Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -12,6 +12,16 @@
       "id": "a-christmas-carol-west-end-2026",
       "title": "A Christmas Carol",
       "openingDate": "2026-11-24"
+    },
+    {
+      "id": "the-snowman-off-west-end-2026",
+      "title": "The Snowman",
+      "openingDate": "2026-11-28"
+    },
+    {
+      "id": "robin-hood-and-the-merry-mandem-off-west-end-2026",
+      "title": "Robin Hood and the Merry Mandem",
+      "openingDate": "2026-11-27"
     },
     {
       "id": "the-jungle-book-west-end-2026",
@@ -39,6 +49,11 @@
       "openingDate": "2026-11-24"
     },
     {
+      "id": "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026",
+      "title": "Feeling Afraid As If Something Terrible Is Going To Happen",
+      "openingDate": "2026-11-27"
+    },
+    {
       "id": "the-silence-and-the-noise-off-west-end-2026",
       "title": "The Silence And The Noise",
       "openingDate": "2026-11-28"
@@ -49,8 +64,18 @@
       "openingDate": "2026-11-25"
     },
     {
+      "id": "club-nvrlnd-off-west-end-2026",
+      "title": "Club NVRLND",
+      "openingDate": "2026-11-26"
+    },
+    {
       "id": "fly-you-fools-off-west-end-2026",
       "title": "Fly You Fools",
+      "openingDate": "2026-11-28"
+    },
+    {
+      "id": "dick-whittington-and-his-cat-off-west-end-2026",
+      "title": "Dick Whittington And His Cat",
       "openingDate": "2026-11-28"
     },
     {
@@ -72,6 +97,11 @@
       "id": "a-kidman-carol-off-broadway-2026",
       "title": "A Kidman Carol",
       "openingDate": "2026-11-30"
+    },
+    {
+      "id": "santas-first-christmas-off-west-end-2026",
+      "title": "Santa's First Christmas",
+      "openingDate": "2026-11-26"
     },
     {
       "id": "adia-and-clora-snatch-joy-regional-2026",
@@ -114,6 +144,11 @@
       "openingDate": "2026-11-27"
     },
     {
+      "id": "are-you-even-indian-off-west-end-2026",
+      "title": "Are You Even Indian?",
+      "openingDate": "2026-11-25"
+    },
+    {
       "id": "in-my-own-little-world-off-west-end-2026",
       "title": "In My Own Little World",
       "openingDate": "2026-11-24"
@@ -140,12 +175,8 @@
   "feedsChecked": 88,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "front-row-center",
-      "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
+      "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
     },
     {
       "outletId": "cote-notices",
@@ -164,13 +195,17 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     },
     {
-      "outletId": "londonpubtheatres",
-      "error": "Client network socket disconnected before secure TLS connection was established"
+      "outletId": "times-square-chronicles",
+      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
+    },
+    {
+      "outletId": "londontheatre1",
+      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
     }
   ],
-  "itemsScanned": 920,
-  "matchedGaps": 11,
-  "possibleGaps": 15,
+  "itemsScanned": 893,
+  "matchedGaps": 13,
+  "possibleGaps": 17,
   "gaps": [
     {
       "showId": "a-christmas-carol-west-end-2026",
@@ -189,6 +224,33 @@
       "url": "https://www.allthatdazzles.co.uk/post/review-a-christmas-carol-reading-rep-theatre",
       "headline": "Review: A Christmas Carol (Reading Rep Theatre)",
       "publishDate": "2026-11-26"
+    },
+    {
+      "showId": "club-nvrlnd-off-west-end-2026",
+      "title": "Club NVRLND",
+      "level": "matched",
+      "outletId": "adventuresintheatreland",
+      "url": "https://www.adventuresintheatreland.com/post/club-nvrlnd-the-vaults",
+      "headline": "Club Nvrlnd | The Vaults",
+      "publishDate": "2026-11-29"
+    },
+    {
+      "showId": "dick-whittington-and-his-cat-off-west-end-2026",
+      "title": "Dick Whittington And His Cat",
+      "level": "matched",
+      "outletId": "the-spy-in-the-stalls",
+      "url": "https://thespyinthestalls.com/2026/11/dick-whittington-and-his-cat-3/",
+      "headline": "DICK WHITTINGTON AND HIS CAT★★★★King&#8217;s Head Theatre",
+      "publishDate": "2026-11-30"
+    },
+    {
+      "showId": "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026",
+      "title": "Feeling Afraid As If Something Terrible Is Going To Happen",
+      "level": "matched",
+      "outletId": "all-that-dazzles-uk",
+      "url": "https://www.allthatdazzles.co.uk/post/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace",
+      "headline": "Review: Feeling Afraid As If Something Terrible Is Going To Happen (The Other Palace)",
+      "publishDate": "2026-11-30"
     },
     {
       "showId": "its-a-wonderful-life-off-west-end-2026",
@@ -239,10 +301,10 @@
       "showId": "its-a-wonderful-life-off-west-end-2026",
       "title": "It’s a Wonderful Life",
       "level": "matched",
-      "outletId": "times-square-chronicles",
-      "url": "https://t2conline.com/its-a-wonderful-life-a-little-christmas-magic-on-broadway/",
-      "headline": "It’s a Wonderful Life: A Little Christmas Magic on Broadway",
-      "publishDate": "2026-11-24"
+      "outletId": "theater-pizzazz",
+      "url": "https://theaterpizzazz.com/its-a-wonderful-life-a-live-radio-play/",
+      "headline": "&#8216;It’s a Wonderful Life&#8217; &#8211; A Live Radio Play",
+      "publishDate": "2026-11-22"
     },
     {
       "showId": "its-a-wonderful-life-off-west-end-2026",
@@ -344,6 +406,15 @@
       "publishDate": "2026-11-26"
     },
     {
+      "showId": "dick-whittington-and-his-cat-off-west-end-2026",
+      "title": "Dick Whittington And His Cat",
+      "level": "possible",
+      "outletId": "thereviewshub",
+      "url": "https://www.thereviewshub.com/dick-whittington-adults-only-kings-head-theatre-london/",
+      "headline": "Dick Whittington: Adults Only – King’s Head Theatre, London",
+      "publishDate": "2026-11-28"
+    },
+    {
       "showId": "in-my-own-little-world-off-west-end-2026",
       "title": "In My Own Little World",
       "level": "possible",
@@ -405,6 +476,15 @@
       "url": "https://www.theaterscene.net/plays/broadway-plays/its-a-wonderful-life-a-live-radio-play/samuel-l-leiter/",
       "headline": "It’s a Wonderful Life: A Live Radio Play",
       "publishDate": "2026-11-23"
+    },
+    {
+      "showId": "the-snowman-off-west-end-2026",
+      "title": "The Snowman",
+      "level": "possible",
+      "outletId": "london-theatre",
+      "url": "https://londontheatre.co.uk/reviews/the-snowman-review-peacock-theatre-2026",
+      "headline": "'The Snowman' review — this family dance show will still be flying high for many Christmases to come",
+      "publishDate": null
     }
   ]
 }

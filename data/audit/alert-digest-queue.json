@@ -890,20 +890,6 @@
     "queuedAt": "2026-11-30T09:38:29.947Z"
   },
   {
-    "conditionKey": "review-gap:opening-window:its-a-wonderful-life-off-west-end-2026",
-    "title": "Review gap — \"It’s a Wonderful Life\" missing 8 cited review(s)",
-    "description": "It’s a Wonderful Life (its-a-wonderful-life-off-west-end-2026): 8 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=its-a-wonderful-life-off-west-end-2026 --checkpoint --ingest-missing",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-11-30T10:16:54.327Z"
-  },
-  {
     "conditionKey": "land:land/bro-8543",
     "title": "Landing blocked: scripts-lib-tests red on land/bro-8543",
     "description": "land.yml did not land land/bro-8543: the scripts-lib-tests gate went red at 6df3ecf402. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46394597652",
@@ -946,6 +932,6 @@
     "model": null,
     "tracked": null,
     "fields": [],
-    "queuedAt": "2026-11-30T11:04:49.333Z"
+    "queuedAt": "2026-11-30T11:19:21.001Z"
   }
 ]

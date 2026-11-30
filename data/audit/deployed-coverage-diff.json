@@ -1,13 +1,14 @@
 {
-  "generatedAt": "2026-11-30T11:05:12.127Z",
+  "generatedAt": "2026-11-30T11:25:09.278Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 373,
-  "clean": 372,
-  "defective": 1,
+  "clean": 370,
+  "defective": 3,
   "byType": {
-    "missing-from-prod": 1
+    "missing-from-prod": 2,
+    "score-drift": 3
   },
   "shows": [
     {
@@ -19,6 +20,10 @@
         {
           "type": "missing-from-prod",
           "detail": "1 scored outlet(s) absent from the deployed payload: from-another-zero"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed payload has no numeric cs (local 84.58)"
         }
       ],
       "missingFromProd": [
@@ -26,7 +31,45 @@
       ],
       "localCount": 3,
       "deployedCount": 2,
-      "firstDefectAt": "2026-11-30T11:05:03.316Z"
+      "firstDefectAt": "2026-11-30T11:25:00.624Z"
+    },
+    {
+      "showId": "harry-potter-2021",
+      "title": "Harry Potter and the Cursed Child",
+      "openingDate": "2018-04-22",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: telegraph"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 84.26 vs local 84.37 (Δ0.11)"
+        }
+      ],
+      "missingFromProd": [
+        "telegraph"
+      ],
+      "localCount": 70,
+      "deployedCount": 69,
+      "firstDefectAt": "2026-11-30T11:25:00.624Z"
+    },
+    {
+      "showId": "wicked-2003",
+      "title": "Wicked",
+      "openingDate": "2003-10-30",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 64.12 vs local 64.43 (Δ0.31)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 23,
+      "deployedCount": 23,
+      "firstDefectAt": "2026-11-30T11:25:00.624Z"
     }
   ],
   "persistentDefective": 0,

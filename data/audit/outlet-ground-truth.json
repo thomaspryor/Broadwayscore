@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-30T05:18:08.360Z",
+  "generatedAt": "2026-11-30T11:24:44.689Z",
   "phase": "done",
   "days": 21,
-  "shows": 71,
+  "shows": 73,
   "sources": {
     "theatermania": {
       "queries": 34,
@@ -10,8 +10,8 @@
       "errors": 0
     },
     "whatsonstage": {
-      "queries": 37,
-      "listed": 9,
+      "queries": 39,
+      "listed": 14,
       "errors": 0
     },
     "nysr": {
@@ -30,13 +30,24 @@
       "errors": 0
     },
     "theatre-reviews": {
-      "queries": 37,
+      "queries": 39,
       "listed": 30,
       "errors": 0
     }
   },
   "listingTruncated": false,
-  "listed": 68,
-  "ingested": [],
+  "listed": 73,
+  "ingested": [
+    {
+      "showId": "robin-hood-and-the-merry-mandem-off-west-end-2026",
+      "url": "https://www.whatsonstage.com/news/robin-hood-and-the-merry-mandem-pantomime-at-stratford-east-review_1738457/",
+      "ok": true
+    },
+    {
+      "showId": "club-nvrlnd-off-west-end-2026",
+      "url": "https://www.whatsonstage.com/news/club-nvrlnd-immersive-nightclub-musical-at-the-vaults-review_1738447/",
+      "ok": true
+    }
+  ],
   "missing": []
 }
