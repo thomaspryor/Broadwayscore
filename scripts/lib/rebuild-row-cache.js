@@ -190,6 +190,9 @@ function apply(target, delta) {
 // Input manifest: every repo file the run read, re-hashed on the next run.
 // ---------------------------------------------------------------------------
 
+const SIDE_EFFECT_ONLY_INPUTS = () => [path.join(REPO_ROOT, 'data', 'audit', 'stage-latency.jsonl'), process.env.STAGE_LATENCY_LOG]
+  .filter(Boolean).map(p => path.resolve(p));
+
 function isTrackedPath(abs, reviewTextsDir) {
   if (!abs.startsWith(REPO_ROOT + path.sep)) return false;
   const rel = path.relative(REPO_ROOT, abs);
@@ -200,6 +203,10 @@ function isTrackedPath(abs, reviewTextsDir) {
   // signature, and every show's id/title/category is in the global key, so a whole-file hash would only
   // throw the cache away on unrelated edits (a status flip of the press-night show itself, for one).
   if (abs === path.join(REPO_ROOT, 'data', 'shows.json')) return false;
+  // Read only by side-effect code (held/excluded stage events), which runs live on replay
+  // through rowCache.effect(), so it never shapes a cached row. The rebuild also appends to
+  // it after the save, so hashing it would discard the cache on every run (BRO-8503).
+  if (SIDE_EFFECT_ONLY_INPUTS().includes(abs)) return false;
   const rt = reviewTextsDir && path.resolve(reviewTextsDir);
   // A show folder is covered by its signature; root files of review-texts (failed-fetches.json) are not.
   if (rt && abs.startsWith(rt + path.sep) && path.relative(rt, abs).includes(path.sep)) return false;
@@ -268,7 +275,11 @@ function startReadTracking({ reviewTextsDir, env = process.env } = {}) {
   };
   fs.readdirSync = function trackedReaddirSync(p, ...rest) {
     const abs = toAbs(p);
-    if (abs && abs !== rt && isTrackedPath(abs, reviewTextsDir)) dirPaths.add(abs);
+    // Nothing at or under the review-texts root: the root listing is the show order (in the
+    // global key) and a show folder's listing is in that show's signature. Tracking a show
+    // folder here would throw the whole cache away when one show gets a review (BRO-8503).
+    const underTexts = rt && (abs === rt || (abs && abs.startsWith(rt + path.sep)));
+    if (abs && !underTexts && isTrackedPath(abs, reviewTextsDir)) dirPaths.add(abs);
     return orig.readdirSync.call(this, p, ...rest);
   };
   fs.writeFileSync = function trackedWriteFileSync(p, ...rest) { noteWrite(p); return orig.writeFileSync.call(this, p, ...rest); };
