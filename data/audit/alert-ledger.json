@@ -32375,14 +32375,15 @@
       "firstSeen": "2026-10-29T23:10:05.416Z",
       "incidentOpenedAt": "2026-11-29T08:21:13.074Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T15:32:45.913Z",
+      "lastSeen": "2026-11-30T18:47:39.776Z",
       "lastNotifiedAt": "2026-11-30T15:32:45.913Z",
       "lastSurfacedAt": "2026-11-30T15:32:45.913Z",
       "notifyCount": 11,
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 7,
-      "sweptTracker": "BRO-7020"
+      "sweptTracker": "BRO-7020",
+      "silentRefires": 1
     },
     "land:land/bro-6546-voidfix": {
       "status": "resolved",
@@ -38092,12 +38093,13 @@
       "firstSeen": "2026-11-06T04:56:22.650Z",
       "incidentOpenedAt": "2026-11-30T15:32:44.971Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T15:32:44.971Z",
+      "lastSeen": "2026-11-30T18:47:39.741Z",
       "lastNotifiedAt": "2026-11-30T15:32:44.971Z",
       "lastSurfacedAt": "2026-11-30T15:32:44.971Z",
       "notifyCount": 17,
       "cardId": null,
-      "linearIdentifier": "BRO-7855"
+      "linearIdentifier": "BRO-7855",
+      "silentRefires": 1
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -40458,13 +40460,13 @@
       "firstSeen": "2026-11-09T13:43:08.396Z",
       "incidentOpenedAt": "2026-11-27T14:27:19.775Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T15:32:45.961Z",
+      "lastSeen": "2026-11-30T18:47:39.843Z",
       "lastNotifiedAt": "2026-11-30T05:45:50.663Z",
       "lastSurfacedAt": "2026-11-30T05:45:50.663Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": "BRO-8540",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "opening-night-remediation-exhausted-t1-missing:msblackforpresident-off-broadway-2026": {
       "status": "resolved",
@@ -42458,12 +42460,13 @@
       "firstSeen": "2026-11-11T15:05:44.026Z",
       "incidentOpenedAt": "2026-11-29T08:21:13.136Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T15:32:46.101Z",
+      "lastSeen": "2026-11-30T18:47:40.150Z",
       "lastNotifiedAt": "2026-11-30T15:32:46.101Z",
       "lastSurfacedAt": "2026-11-30T15:32:46.101Z",
       "notifyCount": 7,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/bro-7373-cost": {
       "status": "open",
@@ -46602,15 +46605,14 @@
       "firstSeen": "2026-11-19T18:03:56.896Z",
       "incidentOpenedAt": "2026-11-29T17:41:20.219Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T15:32:44.920Z",
-      "lastNotifiedAt": "2026-11-29T17:41:20.219Z",
-      "lastSurfacedAt": "2026-11-29T17:41:20.219Z",
-      "notifyCount": 5,
+      "lastSeen": "2026-11-30T18:47:39.667Z",
+      "lastNotifiedAt": "2026-11-30T18:47:39.667Z",
+      "lastSurfacedAt": "2026-11-30T18:47:39.667Z",
+      "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 4,
-      "sweptTracker": "BRO-8033",
-      "silentRefires": 6
+      "sweptTracker": "BRO-8033"
     },
     "land:land/bro-7847-ledger-persist": {
       "status": "resolved",
@@ -46979,13 +46981,13 @@
       "firstSeen": "2026-11-20T13:18:47.633Z",
       "incidentOpenedAt": "2026-11-30T03:33:03.598Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T15:32:44.947Z",
+      "lastSeen": "2026-11-30T18:47:39.706Z",
       "lastNotifiedAt": "2026-11-30T03:33:03.598Z",
       "lastSurfacedAt": "2026-11-30T03:33:03.598Z",
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history (when data/reviews.json is present): every on-time outlet has a source or a gap": {
       "status": "resolved",
@@ -49466,13 +49468,12 @@
       "firstSeen": "2026-11-23T14:53:31.566Z",
       "incidentOpenedAt": "2026-11-23T14:53:31.566Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T15:32:46.124Z",
-      "lastNotifiedAt": "2026-11-29T17:41:21.084Z",
-      "lastSurfacedAt": "2026-11-29T17:41:21.084Z",
-      "notifyCount": 7,
+      "lastSeen": "2026-11-30T18:47:40.185Z",
+      "lastNotifiedAt": "2026-11-30T18:47:40.185Z",
+      "lastSurfacedAt": "2026-11-30T18:47:40.185Z",
+      "notifyCount": 8,
       "cardId": null,
-      "linearIdentifier": "BRO-8344",
-      "silentRefires": 5
+      "linearIdentifier": "BRO-8344"
     },
     "land:land/bro-8150-fn-size-guard": {
       "status": "resolved",
@@ -52549,13 +52550,13 @@
       "firstSeen": "2026-11-29T01:27:33.964Z",
       "incidentOpenedAt": "2026-11-29T01:27:33.964Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T15:32:45.939Z",
+      "lastSeen": "2026-11-30T18:47:39.809Z",
       "lastNotifiedAt": "2026-11-30T03:33:03.641Z",
       "lastSurfacedAt": "2026-11-30T03:33:03.641Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "live-data-test:tests/unit/tour-runtime-coverage.test.mjs::every national tour has a runtime, or is a documented gap": {
       "status": "resolved",
