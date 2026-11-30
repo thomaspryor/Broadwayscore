@@ -979,6 +979,50 @@ test('fastTestsCheck: blocks new failures on the rebased tip; skips, advisory an
   assert.notEqual(v.decision, 'block', 'a clean full land-local-check verdict for this tip stands');
 });
 
+// BRO-8562 re-push guard: the files a refused land run named as NEW failures run again before the next push.
+test('re-push guard: NEW-failure files of the last refused land run are re-run and a still-red one blocks', async () => {
+  const { fastTestsCheck, newFailureFilesFromLog, priorRefusedLandFiles } = await import('../../scripts/lib/land-preflight.mjs');
+  const log = [
+    '2026-11-30T10:00:01Z ##[error]unit-tests-node: NEW failure on the branch (absent on origin/main): tests/unit/done-evidence-audit.test.mjs::flags a missing proof',
+    '2026-11-30T10:00:01Z ##[error]unit-tests-node: NEW failure on the branch (absent on origin/main): tests/unit/done-evidence-audit.test.mjs::second case',
+    '2026-11-30T10:00:02Z ##[error]scripts-lib-tests: NEW failure on the branch (absent on origin/main): scripts/lib/card-arming-warning.test.mjs::warns',
+    '2026-11-30T10:00:03Z ##[error]lint-workflows: NEW failure on the branch (absent on origin/main): lint-workflows::audit-timeouts',
+    '2026-11-30T10:00:04Z unit-tests-node: NEW failure on the branch (absent on origin/main): ../../etc/passwd.test.mjs::x',
+  ].join('\n');
+  assert.deepEqual(newFailureFilesFromLog(log), ['scripts/lib/card-arming-warning.test.mjs', 'tests/unit/done-evidence-audit.test.mjs']);
+  const gh = (args) => {
+    const a = args[0];
+    if (/workflows\/land\.yml\/runs/.test(a)) return JSON.stringify({ workflow_runs: [{ id: 7, conclusion: 'failure' }] });
+    if (/runs\/7\/jobs/.test(a)) return JSON.stringify({ jobs: [{ id: 70, conclusion: 'failure' }, { id: 71, conclusion: 'success' }] });
+    if (/jobs\/70\/logs/.test(a)) return log;
+    throw new Error('unexpected ' + a);
+  };
+  const files = priorRefusedLandFiles({ branch: 'land/x', env: {}, seams: { gh } });
+  assert.deepEqual(files, ['scripts/lib/card-arming-warning.test.mjs', 'tests/unit/done-evidence-audit.test.mjs']);
+  // Fail open: not a land ref, a passing last run, a gh failure, the kill switch.
+  assert.deepEqual(priorRefusedLandFiles({ branch: 'feature/x', env: {}, seams: { gh } }), []);
+  assert.deepEqual(priorRefusedLandFiles({ branch: 'land/x', env: {}, seams: { gh: () => JSON.stringify({ workflow_runs: [{ id: 7, conclusion: 'success' }] }) } }), []);
+  assert.deepEqual(priorRefusedLandFiles({ branch: 'land/x', env: {}, seams: { gh: () => { throw new Error('rate limited'); } } }), []);
+  assert.deepEqual(priorRefusedLandFiles({ branch: 'land/x', env: { LAND_REPUSH_GUARD_DISABLE: '1' }, seams: { gh } }), []);
+  // Through fastTestsCheck: the files reach land-fast-tests as --extra-tests, and a still-red one blocks.
+  const { wt } = landFixture();
+  sh(wt, 'git reset -q --hard origin/main && mkdir -p scripts/lib && echo "module.exports = 1;" > scripts/lib/x.js && git add -A && git commit -qm code');
+  const tip = sh(wt, 'git rev-parse HEAD').trim();
+  let seen = null;
+  const run = (cmd, args) => {
+    seen = args;
+    const extra = (args[args.indexOf('--extra-tests') + 1] || '').split(',').filter(Boolean);
+    const red = extra.includes('tests/unit/done-evidence-audit.test.mjs');
+    return { status: red ? 1 : 0, stdout: JSON.stringify(red ? { status: 'fail', ran: 3, ms: 1000, newFailures: [{ gate: 'unit-tests-node', file: 'tests/unit/done-evidence-audit.test.mjs', name: 'flags a missing proof' }] } : { status: 'clean', ran: 3, ms: 1000, newFailures: [] }) };
+  };
+  const r = fastTestsCheck({ root: wt, rebase: { status: 'clean', tip }, env: {}, branch: 'land/x', seams: { run, priorRefused: () => files } });
+  assert.equal(r.status, 'fail');
+  assert.equal(seen[seen.indexOf('--extra-tests') + 1], files.join(','));
+  const none = fastTestsCheck({ root: wt, rebase: { status: 'clean', tip }, env: {}, branch: 'land/x', seams: { run, priorRefused: () => [] } });
+  assert.equal(none.status, 'clean');
+  assert.ok(!seen.includes('--extra-tests'));
+});
+
 // BRO-7706: a merge commit that carries its own edits is dropped by land.yml's plain rebase. Advisory only.
 function mergeRepo({ carry, conflict = false }) {
   const d = baseRepo();

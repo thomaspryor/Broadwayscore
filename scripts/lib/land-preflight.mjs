@@ -1065,7 +1065,50 @@ export const FAST_TESTS_PHASE_MS = 80000;
 export function fastTestsPhaseBudget(elapsedMs) {
   return Math.max(0, Math.min(FAST_TESTS_PHASE_MS, Math.floor((240000 - elapsedMs - 40000) / 2)));
 }
-export function fastTestsCheck({ root, base = 'origin/main', rebase, env = process.env, seams = {}, phaseMs = FAST_TESTS_PHASE_MS }) {
+/**
+ * BRO-8562 re-push guard: test files a refused land run named as "NEW failure on the branch (absent on
+ * origin/main): <file>::<test>". land/close-gate-bro-8548 attempt 3 failed on the same 6 tests attempt 2 had
+ * already named, because the fix for one other failure was pushed without re-running them. Pure parser.
+ */
+export function newFailureFilesFromLog(text) {
+  const out = new Set();
+  for (const m of String(text || '').matchAll(/NEW failure on the branch \(absent on origin\/main\): (\S+?)::/g)) {
+    if (/\.(?:test|spec)\.(?:mjs|cjs|js|ts|tsx)$/.test(m[1]) && !m[1].startsWith('/') && !m[1].includes('..')) out.add(m[1]);
+  }
+  return [...out].sort();
+}
+
+/**
+ * -> string[] of test files from the latest land.yml run of <branch> when that run was refused (conclusion
+ * failure). Never throws and never blocks: no branch, no gh, no log, a non-land branch or a slow API -> [].
+ * seams.gh(args) -> stdout string, for tests.
+ */
+export function priorRefusedLandFiles({ branch, env = process.env, seams = {} }) {
+  if (!branch || !/^land\/[\w./-]+$/.test(branch) || env.LAND_REPUSH_GUARD_DISABLE === '1') return [];
+  const repo = env.GITHUB_REPOSITORY || 'thomaspryor/Broadwayscore';
+  const gh = seams.gh || ((args) => {
+    const r = spawnSync('gh', ['api', ...args], { encoding: 'utf8', timeout: 20000, maxBuffer: 64 * 1024 * 1024 });
+    if (r.status !== 0) throw new Error(`gh api exited ${r.status}`);
+    return r.stdout;
+  });
+  try {
+    const runs = JSON.parse(gh([`repos/${repo}/actions/workflows/land.yml/runs?branch=${encodeURIComponent(branch)}&per_page=1`]));
+    const run = (runs.workflow_runs || [])[0];
+    if (!run || run.conclusion !== 'failure') return [];
+    const jobs = JSON.parse(gh([`repos/${repo}/actions/runs/${run.id}/jobs?per_page=100`])).jobs || [];
+    const files = new Set();
+    for (const j of jobs.filter((x) => x.conclusion === 'failure')) {
+      let log = '';
+      try { log = gh([`repos/${repo}/actions/jobs/${j.id}/logs`]); } catch { continue; }
+      for (const f of newFailureFilesFromLog(log)) files.add(f);
+    }
+    return [...files].sort();
+  } catch {
+    return [];
+  }
+}
+
+export function fastTestsCheck({ root, base = 'origin/main', rebase, env = process.env, seams = {}, phaseMs = FAST_TESTS_PHASE_MS, branch = null }) {
   if (env.LAND_FAST_TESTS_DISABLE === '1') return { status: 'off', reason: 'LAND_FAST_TESTS_DISABLE=1' };
   if (!rebase || rebase.status !== 'clean' || !rebase.tip) return { status: 'skip', reason: `rebase preview ${rebase ? rebase.status : 'missing'}` };
   if (phaseMs < 15000) return { status: 'skip', reason: 'hook time budget exhausted', warning: 'Fast tests skipped: the preflight time budget is nearly exhausted.' };
@@ -1078,6 +1121,8 @@ export function fastTestsCheck({ root, base = 'origin/main', rebase, env = proce
     const script = path.join(root, 'scripts', 'lib', 'land-fast-tests.js');
     if (!seams.run && !fs.existsSync(script)) return { status: 'skip', reason: 'land-fast-tests.js not in this tree' };
     const args = [script, 'run', '--base', baseSha, '--tip', rebase.tip, '--json', '--worktree', '--timeout-ms', String(phaseMs)];
+    const prior = seams.priorRefused ? seams.priorRefused({ branch, env }) : seams.run ? [] : priorRefusedLandFiles({ branch, env });
+    if (prior.length) args.push('--extra-tests', prior.join(','));
     // Two phases (tip, then a base re-check of the red files) plus worktree setup; the CLI bounds each phase itself.
     const r = (seams.run || spawnSync)(process.execPath, args, { cwd: root, encoding: 'utf8', timeout: 2 * phaseMs + 40000, maxBuffer: 16 * 1024 * 1024 });
     let res = null;
@@ -1358,7 +1403,7 @@ export function runHook({ command, cwd, env = process.env, seams = {}, transcrip
     // BRO-7150: only when nothing above refused (a refusal is the faster answer) and the land would apply cleanly.
     const ft = v.decision === 'block' ? { status: 'skip', reason: 'already refused' }
       : lc.status === 'clean' ? { status: 'skip', reason: 'land-local-check already passed this tip' }
-      : fastTestsCheck({ root, base, rebase: v.detail.rebase, env, seams: seams.fastTests || {}, phaseMs: fastTestsPhaseBudget(Date.now() - started) });
+      : fastTestsCheck({ root, base, rebase: v.detail.rebase, env, seams: seams.fastTests || {}, phaseMs: fastTestsPhaseBudget(Date.now() - started), branch: String(t.dst || '').replace(/^refs\/heads\//, '') });
     v.detail.fastTests = ft;
     if (ft.status === 'fail') { v.decision = 'block'; v.message = ft.message; }
     if (ft.warning) v.warnings = [...(v.warnings || []), ft.warning];

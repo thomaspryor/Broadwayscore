@@ -207,3 +207,97 @@ test('BRO-7150: depsChangedFiles names a package.json/lock change on base...tip 
   assert.deepEqual(F.depsChangedFiles('/r', 'B', 'T', stub('')), []);
   assert.deepEqual(F.depsChangedFiles('/r', 'B', 'T', stub('package.json', 128)), [], 'git failure: judge as usual');
 });
+
+// BRO-8562: a test that reaches a changed file only through an intermediate module (land/close-gate-bro-8548
+// was refused 3 times in an hour by 7 such tests; the text-matching tiers never saw them).
+const G = require('./land-import-graph.js');
+const graphFiles = {
+  'scripts/lib/check-paths.js': 'module.exports = {};',
+  'scripts/lib/verify-gate.js': "const c = require('./check-paths');\nmodule.exports = c;",
+  'scripts/lib/card-arming-warning.test.mjs': "import vg from './verify-gate.js';",
+  'scripts/lib/unrelated.test.mjs': "import x from './other.js';",
+  'scripts/lib/other.js': 'module.exports = 1;',
+  'tests/unit/direct.test.mjs': "import '../../scripts/lib/check-paths.js';",
+  'tests/unit/deep.test.mjs': "import '../../scripts/lib/hop2.js';",
+  'scripts/lib/hop2.js': "const v = require('./verify-gate');",
+  'tests/unit/joined.test.mjs': "const m = require(path.join(REPO, 'scripts/lib/verify-gate.js'));",
+  'tests/unit/joined-parts.test.mjs': "require(path.join(REPO, 'scripts', 'lib', 'verify-gate.js'))",
+};
+const graphUniverse = {
+  nodeSet: new Set(['tests/unit/direct.test.mjs', 'tests/unit/deep.test.mjs', 'tests/unit/joined.test.mjs', 'tests/unit/joined-parts.test.mjs']),
+  tsxSet: new Set(),
+  libFiles: ['scripts/lib/card-arming-warning.test.mjs', 'scripts/lib/unrelated.test.mjs'],
+};
+const selGraph = (changed, opts = {}) => {
+  const graph = G.buildImportGraph({ files: Object.keys(graphFiles), readText: (f) => graphFiles[f], extraExisting: changed });
+  return F.selectFastTests({ changed, universe: graphUniverse, readText: (f) => graphFiles[f], invariants: [], graph, ...opts });
+};
+
+test('BRO-8562: a test reaching a changed file through one intermediate module is selected', () => {
+  const r = selGraph(['scripts/lib/check-paths.js']);
+  const files = r.files.map((f) => f.file);
+  assert.ok(files.includes('scripts/lib/card-arming-warning.test.mjs'), 'imports verify-gate.js which requires check-paths.js');
+  assert.ok(files.includes('tests/unit/direct.test.mjs'), 'direct importer');
+  assert.ok(files.includes('tests/unit/deep.test.mjs'), 'two intermediates');
+  assert.ok(files.includes('tests/unit/joined.test.mjs'), 'path.join(REPO, "scripts/lib/verify-gate.js") counts as a reference');
+  assert.ok(files.includes('tests/unit/joined-parts.test.mjs'), 'path.join(REPO, "scripts", "lib", "verify-gate.js") counts too');
+  assert.ok(!files.includes('scripts/lib/unrelated.test.mjs'), 'an unrelated test stays out');
+});
+
+test('BRO-8562: without the graph the same diff selects none of them (the old selector)', () => {
+  const r = F.selectFastTests({ changed: ['scripts/lib/check-paths.js'], universe: graphUniverse, readText: (f) => graphFiles[f], invariants: [] });
+  const files = r.files.map((f) => f.file);
+  for (const missed of ['scripts/lib/card-arming-warning.test.mjs', 'tests/unit/deep.test.mjs', 'tests/unit/joined.test.mjs', 'tests/unit/joined-parts.test.mjs']) assert.ok(!files.includes(missed), `${missed} is only reachable through imports`);
+});
+
+test('BRO-8562: nearest imports rank first, a direct importer is uncapped, farther hits share the cap and the cut is reported', () => {
+  const r = selGraph(['scripts/lib/check-paths.js'], { maxGraphNear: 2 });
+  const files = r.files.map((f) => f.file);
+  assert.ok(files.includes('tests/unit/direct.test.mjs'), 'distance 1 never cut');
+  assert.ok(files.includes('tests/unit/direct.test.mjs'));
+  assert.ok(files.length < selGraph(['scripts/lib/check-paths.js']).files.length, 'a near-graph budget of 2 drops hits');
+  assert.ok(r.skipped.graphCut >= 1, 'the cut hits are counted');
+});
+
+test('BRO-8562: a deleted file still links its importers, and a test depth beyond maxGraphDist is not picked', () => {
+  const r = selGraph(['scripts/lib/verify-gate.js'], { maxGraphDist: 1 });
+  const files = r.files.map((f) => f.file);
+  assert.ok(files.includes('scripts/lib/card-arming-warning.test.mjs'));
+  assert.ok(!files.includes('tests/unit/deep.test.mjs'), 'hop2.js importer is distance 2 from check-paths but distance 1 from verify-gate; deep.test is 2');
+  const del = G.buildImportGraph({ files: ['tests/unit/direct.test.mjs'], readText: (f) => graphFiles[f], extraExisting: ['scripts/lib/check-paths.js'] });
+  assert.ok(del.reverse.get('scripts/lib/check-paths.js').has('tests/unit/direct.test.mjs'));
+});
+
+test('BRO-8562: reference forms: require, import(), export from, @/ alias, index files, .js naming a .ts', () => {
+  const src = {
+    'a/x.js': "const y = require('./y'); import('./z.mjs'); export * from './w';",
+    'a/y.js': '', 'a/z.mjs': '', 'a/w/index.ts': '', 'src/lib/q.ts': '', 'a/t.ts': '',
+    'tests/u.test.tsx': "import q from '@/lib/q'; import t from '../a/t.js';",
+  };
+  const g = G.buildImportGraph({ files: Object.keys(src), readText: (f) => src[f] });
+  for (const dep of ['a/y.js', 'a/z.mjs', 'a/w/index.ts']) assert.ok(g.reverse.get(dep).has('a/x.js'), dep);
+  assert.ok(g.reverse.get('src/lib/q.ts').has('tests/u.test.tsx'));
+  assert.ok(g.reverse.get('a/t.ts').has('tests/u.test.tsx'));
+});
+
+test('BRO-8562: extra files from a refused land run always run, uncapped', () => {
+  const r = F.selectFastTests({ changed: ['x.js'], universe: graphUniverse, readText: () => '', invariants: [], extra: ['tests/unit/direct.test.mjs', 'scripts/lib/new-one.test.mjs'] });
+  const files = r.files.map((f) => f.file);
+  assert.ok(files.includes('tests/unit/direct.test.mjs'));
+  assert.ok(files.includes('scripts/lib/new-one.test.mjs'), 'a file outside the universe still runs, in the node gate');
+});
+
+test('BRO-8562: a hub (a changed file with many importers) pulls only its direct importers, ranked after name matches, under the cap', () => {
+  const files = { 'lib/hub.js': '' };
+  const nodeSet = new Set();
+  for (let i = 0; i < 40; i++) { const t = `tests/unit/h${String(i).padStart(2, '0')}.test.mjs`; files[t] = "import '../../lib/hub'"; nodeSet.add(t); }
+  files['tests/unit/named.test.mjs'] = "readFileSync('lib/hub.js')"; nodeSet.add('tests/unit/named.test.mjs');
+  files['lib/mid.js'] = "import './hub'"; files['tests/unit/far.test.mjs'] = "import '../../lib/mid'"; nodeSet.add('tests/unit/far.test.mjs');
+  const graph = G.buildImportGraph({ files: Object.keys(files), readText: (f) => files[f] });
+  const r = F.selectFastTests({ changed: ['lib/hub.js'], universe: { nodeSet, tsxSet: new Set(), libFiles: [] }, readText: (f) => files[f], invariants: [], graph, maxTargeted: 5 });
+  const got = r.files.map((f) => f.file);
+  assert.ok(got.includes('tests/unit/named.test.mjs'), 'name match kept');
+  assert.equal(got.length, 6, 'one name match plus the 5 allowed graph hits, not 40');
+  assert.ok(!got.includes('tests/unit/far.test.mjs') || got.length <= 6, 'importers of importers are not followed from a hub');
+  assert.equal(r.skipped.graphCut, 35);
+});

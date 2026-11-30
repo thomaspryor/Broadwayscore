@@ -122,6 +122,12 @@ const MAX_TARGETED = 40;
 // matches and dropped tests/unit/watchlist-grid-remove-affordance.test.mjs (it reads MyShowsClient.tsx by
 // path), which then refused the land 26 min later. Only a pathological count of them is limited.
 const MAX_STRONG = 150;
+// BRO-8562: how many import hops from a changed file a test may sit and still be picked.
+const MAX_GRAPH_DIST = 3;
+// Tests within two imports of a changed non-hub file; sized from the BRO-8548 replay (41 + 112 candidates).
+const MAX_GRAPH_NEAR = 130;
+// Re-push guard: files a refused land run named. A run naming more than this is a wide breakage; the rest run in land.yml.
+const MAX_EXTRA = 60;
 
 const GATE_NODE = 'unit-tests-node';
 const GATE_LIB = 'scripts-lib-tests';
@@ -173,7 +179,7 @@ function matchTier(changedFile, testFile, text) {
 // cap would cut anyway: such a branch runs the invariants plus its own changed tests (BRO-7150).
 const MAX_CHANGED_FOR_TARGETING = 300;
 
-function selectFastTests({ changed, universe, readText, invariants = INVARIANT_TESTS, maxTargeted = MAX_TARGETED, maxStrong = MAX_STRONG, slow = SLOW_TESTS, skip = new Set(), maxChanged = MAX_CHANGED_FOR_TARGETING, colocated = [] }) {
+function selectFastTests({ changed, universe, readText, invariants = INVARIANT_TESTS, maxTargeted = MAX_TARGETED, maxStrong = MAX_STRONG, slow = SLOW_TESTS, skip = new Set(), maxChanged = MAX_CHANGED_FOR_TARGETING, colocated = [], graph = null, maxGraphDist = MAX_GRAPH_DIST, maxGraphNear = MAX_GRAPH_NEAR, extra = [] }) {
   const wide = changed.length > maxChanged;
   const all = [...new Set([...universe.nodeSet, ...universe.tsxSet, ...universe.libFiles])].sort();
   const picked = new Map();
@@ -193,6 +199,14 @@ function selectFastTests({ changed, universe, readText, invariants = INVARIANT_T
     const gate = c.tsx ? GATE_TSX : (gateFor(c.file, universe) || GATE_NODE);
     picked.set(c.file, { file: c.file, gate, why: 'colocated test (land.js colocated-tests)', tier: -1 });
   }
+  // BRO-8562 (re-push guard): files a prior refused land run named as NEW failures run again, uncapped.
+  for (const f of extra.slice(0, MAX_EXTRA)) {
+    if (picked.has(f)) continue;
+    const gate = gateFor(f, universe) || (/\.test\.ts$/.test(f) ? GATE_TSX : GATE_NODE);
+    picked.set(f, { file: f, gate, why: 'failed in the last refused land run', tier: -1 });
+  }
+  // BRO-8562: tests that reach a changed file through imports, nearest first.
+  const reached = graph && !wide ? require('./land-import-graph.js').reachedFrom(graph, changed, maxGraphDist) : new Map();
   const targeted = [];
   for (const f of all) {
     if (picked.has(f)) continue;
@@ -205,20 +219,37 @@ function selectFastTests({ changed, universe, readText, invariants = INVARIANT_T
       if (m && (!best || m.tier < best.tier)) best = m;
       if (best && best.tier === 0) break;
     }
+    const r = reached.get(f);
+    if (r) {
+      // distance 1 is as strong as naming the path; 2 and beyond rank by distance and share the cap.
+      // A hub's direct importers (a widely imported file) rank last: the cap then keeps the name matches first.
+      const g = { near: !r.hub && r.dist <= 2, tier: r.hub ? 4 : Math.min(r.dist, 4), why: r.hub ? `imports hub ${r.via}` : r.dist === 1 ? `imports ${r.via}` : `reaches ${r.via} in ${r.dist} imports (via ${r.from})`, graph: true, size: text.length };
+      if (!best || g.tier < best.tier) best = g;
+    }
     if (best) targeted.push({ file: f, gate: gateFor(f, universe), ...best });
   }
-  targeted.sort((a, b) => a.tier - b.tier || a.file.localeCompare(b.file));
+  // Graph hits of one distance run smallest file first: a short test file is the cheaper proof (BRO-8562, measured).
+  targeted.sort((a, b) => a.tier - b.tier || (a.graph && b.graph ? a.size - b.size : 0) || a.file.localeCompare(b.file));
   let slowSkipped = 0;
   let overCap = 0;
+  let graphCut = 0;
   for (const t of targeted) {
     if (!t.gate) continue;
     if ((slow.has(t.file) || skip.has(t.file)) && t.tier > 0) { slowSkipped++; continue; }
     const strong = t.tier <= 1;
     const have = [...picked.values()].filter((p) => p.tier >= 0);
-    if (strong ? have.length >= maxStrong : have.filter((p) => p.tier > 1).length >= maxTargeted) { overCap++; continue; }
+    // BRO-8562: a test within two imports of a changed (non-hub) file has its own budget, so a branch that
+    // touches a few shared modules is not cut to MAX_TARGETED alphabetically (the 7 tests that refused BRO-8548
+    // all sat at distance 2 among 112 such candidates).
+    if (t.near) {
+      if (have.filter((p) => p.near).length >= maxGraphNear) { overCap++; graphCut++; continue; }
+      picked.set(t.file, t);
+      continue;
+    }
+    if (strong ? have.filter((p) => !p.near).length >= maxStrong : have.filter((p) => p.tier > 1 && !p.near).length >= maxTargeted) { overCap++; if (t.graph) graphCut++; continue; }
     picked.set(t.file, t);
   }
-  return { files: [...picked.values()].map(({ file, gate, why }) => ({ file, gate, why })), skipped: { slow: slowSkipped, overCap, wideDiff: wide ? changed.length : 0 } };
+  return { files: [...picked.values()].map(({ file, gate, why }) => ({ file, gate, why })), skipped: { slow: slowSkipped, overCap, graphCut, wideDiff: wide ? changed.length : 0 } };
 }
 
 /** The tree's own test universe (the collector it ships, its tsx manifest, scripts/lib/*.test.mjs). */
@@ -254,7 +285,7 @@ function changedFiles(cwd, base, tip) {
 }
 
 /** Select for <root> at base...tip. -> selection (see selectFastTests) or null when the diff fails. */
-function selectForTree(root, base, tip, { profile = 'ci' } = {}) {
+function selectForTree(root, base, tip, { profile = 'ci', extra = [], useGraph = process.env.LAND_IMPORT_GRAPH_DISABLE !== '1' } = {}) {
   const changed = changedFiles(root, base, tip);
   if (!changed) return null;
   const universe = universeFor(root);
@@ -262,7 +293,25 @@ function selectForTree(root, base, tip, { profile = 'ci' } = {}) {
   // Local (pre-push) only: in land.yml the Land job's own colocated-tests check already runs these,
   // and a scoped CI gate must not grow files its full gauntlet never runs.
   const colocated = profile === 'local' ? colocatedTests(root, changed) : [];
-  return { changed, ...selectFastTests({ changed, universe, skip, colocated, readText: (f) => fs.readFileSync(path.join(root, f), 'utf8') }) };
+  const graph = useGraph && changed.length <= MAX_CHANGED_FOR_TARGETING ? importGraphFor(root, changed) : null;
+  return { changed, graphMs: graph ? graph.ms : null, ...selectFastTests({ changed, universe, skip, colocated, graph, extra: extra.filter((f) => fs.existsSync(path.join(root, f))), readText: (f) => fs.readFileSync(path.join(root, f), 'utf8') }) };
+}
+
+/** BRO-8562: the reverse import graph of this tree's code (tracked files under scripts/ tests/ src/ .claude/), built once per root. */
+const graphCache = new Map();
+function importGraphFor(root, changed) {
+  const key = `${root}\0${changed.join('\n')}`;
+  if (graphCache.has(key)) return graphCache.get(key);
+  let graph = null;
+  try {
+    const ls = spawnSync('git', ['-C', root, 'ls-files', '-z', '--', 'scripts', 'tests', 'src', '.claude'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    if (ls.status === 0) {
+      const files = ls.stdout.split('\0').filter((f) => /\.(?:js|mjs|cjs|ts|tsx|jsx)$/.test(f));
+      graph = require('./land-import-graph.js').buildImportGraph({ files, extraExisting: changed, readText: (f) => fs.readFileSync(path.join(root, f), 'utf8') });
+    }
+  } catch { /* no graph: the name-matching tiers still run */ }
+  graphCache.set(key, graph);
+  return graph;
 }
 
 /**
@@ -439,13 +488,14 @@ async function runFast({ root, base, selection, withBase = null, timeoutMs = 240
 }
 
 function parseArgs(argv) {
-  const o = { cmd: argv[0], base: null, tip: 'HEAD', scopeDir: null, json: false, profile: argv[0] === 'run' ? 'local' : 'ci', timeoutMs: 240000, worktree: false };
+  const o = { cmd: argv[0], base: null, tip: 'HEAD', scopeDir: null, json: false, profile: argv[0] === 'run' ? 'local' : 'ci', timeoutMs: 240000, worktree: false, extra: [] };
   for (let i = 1; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--base') o.base = argv[++i];
     else if (a === '--tip') o.tip = argv[++i];
     else if (a === '--scope-dir') o.scopeDir = argv[++i];
     else if (a === '--json') o.json = true;
+    else if (a === '--extra-tests') o.extra = String(argv[++i] || '').split(',').map((x) => x.trim()).filter(Boolean); // re-push guard: files a refused land run named
     else if (a === '--worktree') o.worktree = true; // always judge in a throwaway worktree (the pre-push hook)
     else if (a === '--timeout-ms') { o.timeoutMs = Number(argv[++i]); if (!(o.timeoutMs > 0)) return { error: '--timeout-ms must be positive' }; }
     else if (a === '--profile') { o.profile = argv[++i]; if (!['ci', 'local'].includes(o.profile)) return { error: '--profile must be ci or local' }; }
@@ -474,13 +524,13 @@ async function main(argv = process.argv.slice(2)) {
   const o = parseArgs(argv);
   if (o.error) { console.error(`land-fast-tests: ${o.error}`); return 2; }
   if (o.cmd === 'select') {
-    const sel = selectForTree(ROOT, o.base, o.tip, { profile: o.profile });
+    const sel = selectForTree(ROOT, o.base, o.tip, { profile: o.profile, extra: o.extra });
     if (!sel) { console.error(`land-fast-tests: git diff ${o.base}...${o.tip} failed`); return 3; }
     const gates = o.scopeDir ? writeScopeDir(o.scopeDir, sel.files) : [...new Set(sel.files.map((f) => f.gate))];
     if (o.json) console.log(JSON.stringify({ gates, ...sel }, null, 2));
     else {
       console.log(gates.join(','));
-      console.error(`land-fast-tests: ${sel.files.length} test file(s) for ${sel.changed.length} changed file(s) (skipped: ${sel.skipped.slow} slow, ${sel.skipped.overCap} over the cap)`);
+      console.error(`land-fast-tests: ${sel.files.length} test file(s) for ${sel.changed.length} changed file(s) (skipped: ${sel.skipped.slow} slow, ${sel.skipped.overCap} over the cap, ${sel.skipped.graphCut} of those import-graph hits)`);
     }
     return 0;
   }
@@ -499,7 +549,7 @@ async function main(argv = process.argv.slice(2)) {
   }
   const judge = async (root) => {
     if (root !== ROOT) mirrorLandRegeneration(root, o.base);
-    const sel = selectForTree(root, o.base, tip, { profile: o.profile });
+    const sel = selectForTree(root, o.base, tip, { profile: o.profile, extra: o.extra });
     if (!sel) return { status: 'skip', reason: `git diff ${o.base}...${tip} failed`, newFailures: [], ran: 0, ms: 0 };
     return runFast({ root, base: o.base, selection: sel, timeoutMs: o.timeoutMs });
   };
@@ -519,6 +569,6 @@ async function main(argv = process.argv.slice(2)) {
   return res.status === 'fail' ? 1 : res.status === 'skip' ? 3 : 0;
 }
 
-module.exports = { depsChangedFiles, MIRRORED_SOURCES, MAX_CHANGED_FOR_TARGETING, LOCAL_SKIP, withWorktree, mirrorLandRegeneration, INVARIANT_TESTS, BROAD_DIRS, SLOW_TESTS, MAX_TARGETED, MAX_STRONG, FAST_GATES, gateFor, matchTier, selectFastTests, universeFor, selectForTree, colocatedTests, writeScopeDir, runFast, runGateFiles, changedFiles, parseArgs };
+module.exports = { importGraphFor, depsChangedFiles, MIRRORED_SOURCES, MAX_CHANGED_FOR_TARGETING, LOCAL_SKIP, withWorktree, mirrorLandRegeneration, INVARIANT_TESTS, BROAD_DIRS, SLOW_TESTS, MAX_TARGETED, MAX_STRONG, FAST_GATES, gateFor, matchTier, selectFastTests, universeFor, selectForTree, colocatedTests, writeScopeDir, runFast, runGateFiles, changedFiles, parseArgs };
 
 if (require.main === module) { hookTerm(); main().then((code) => { process.exitCode = code; }); }
