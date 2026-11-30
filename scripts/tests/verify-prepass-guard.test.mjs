@@ -282,3 +282,36 @@ test('linear-session report reads the Done-gate comments through gateCommentBodi
   assert.match(src, /gateCommentBodies\(/, 'cmdReport must use the full comment read');
   assert.doesNotMatch(src, /const existingComments = sortedCommentBodies\(issue\)/, 'bare newest-20 read must not come back');
 });
+
+// ---- Takeover additions (BRO-8525): compound VERIFY, claim happy path, report refusal path ----
+
+test('isGenericVerify judges the LAST real command of a compound VERIFY (cd and VAR= prefixes dropped)', () => {
+  for (const c of ['cd x && npm test', 'FOO=1 npm test', 'cd x; FOO=1 BAR=2 npx tsc --noEmit', 'cd a && cd b && node --test']) {
+    assert.equal(guard.isGenericVerify(c), true, c);
+  }
+  for (const c of ['cd x && node --test scripts/tests/foo.test.mjs', 'FOO=1 node scripts/check-health-row-absent.js --row=x', 'npm test && node scripts/check-health-row-absent.js --row=x']) {
+    assert.equal(guard.isGenericVerify(c), false, c);
+  }
+  const armed = (cmd) => ({ armed: true, cmd });
+  assert.equal(guard.filingVerifyFinding(body('x'), { evaluate: () => armed('cd x && npm test') }).kind, 'generic');
+  assert.equal(guard.filingVerifyFinding(body('x'), { evaluate: () => armed('cd x && node --test scripts/tests/foo.test.mjs') }), null);
+});
+
+test('claim happy path: a VERIFY that really fails, or cannot be run, files with no prepassed marker', () => withTeam(async () => {
+  for (const status of ['fail', 'unverifiable']) {
+    const board = fakeBoard();
+    await createLinearIssue({ title: `BRO-8525 fixture happy ${status}`, dispatch: true, source: 'session', description: body(SPECIFIC), client: board.client, runPrepass: () => ({ status }) });
+    assert.equal(board.created.length, 1, status);
+    assert.equal(guard.parsePrepassMarkers([board.created[0].description]).length, 0, status);
+    assert.equal(guard.isPrepassed(SPECIFIC, [board.created[0].description]), false, status);
+  }
+}));
+
+test('report refusal path: a close whose own VERIFY failed is refused as own-verify-failed', () => {
+  const r = checkLinearDoneTransition({
+    targetStateType: 'completed', description: body(SPECIFIC),
+    verifyCmdEvidence: () => ({ allowed: false, verdict: 'own-verify-failed', reason: 'VERIFY exited 1' }),
+  });
+  assert.equal(r.allowed, false);
+  assert.equal(r.verdict, 'own-verify-failed');
+});

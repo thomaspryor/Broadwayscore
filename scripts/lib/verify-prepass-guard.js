@@ -38,9 +38,24 @@ function isWholeSuiteNodeTest(cmd) {
   return !TEST_FILE_ARG_RE.test(rest);
 }
 
+/**
+ * The last real command of a compound VERIFY: split on && and ;, drop leading `cd <dir>`
+ * and VAR=value prefixes. `cd x && npm test` -> `npm test`; `FOO=1 npm test` -> `npm test`.
+ */
+function lastRealCommand(cmd) {
+  const parts = String(cmd || '').split(/&&|;/).map((p) => p.trim()).filter(Boolean);
+  for (let i = parts.length - 1; i >= 0; i--) {
+    let p = parts[i];
+    while (/^[A-Za-z_][A-Za-z0-9_]*=\S*\s+/.test(p)) p = p.replace(/^[A-Za-z_][A-Za-z0-9_]*=\S*\s+/, '');
+    if (/^cd(?:\s+\S+)?$/.test(p)) continue;
+    if (p) return p;
+  }
+  return String(cmd || '').trim();
+}
+
 /** True for a project-wide check that cannot tell this card's problem from any other. */
 function isGenericVerify(cmd) {
-  const c = String(cmd || '').trim();
+  const c = lastRealCommand(cmd);
   if (!c) return false;
   // A card-specific npm script (`npm run test:foo`, `lint:ci`) is not the project-wide check.
   if (/^\s*npm\s+run\s+[\w-]+:/.test(c)) return false;
