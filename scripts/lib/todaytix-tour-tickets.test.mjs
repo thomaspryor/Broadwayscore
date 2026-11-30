@@ -206,3 +206,14 @@ test('the merge is applied where computed shows are made, and no page re-derives
   walk('src');
   assert.deepEqual(offenders, [], 'call withTodayTixTicketLinks at compute time instead of getTourTicketLinks per page (BRO-8535)');
 });
+
+test('every REGIONAL_CITY_LOCATION metro is a TodayTix location fetch-tour-tickets.js reads', () => {
+  const { REGIONAL_CITY_LOCATION, TOUR_LOCATIONS } = require('./todaytix-tour-tickets.js');
+  for (const [city, loc] of Object.entries(REGIONAL_CITY_LOCATION)) assert.ok(TOUR_LOCATIONS[loc], `${city} -> ${loc}`);
+});
+
+test('mergeTodayTixLinks: a tour with a stop link and its own TodayTix + SERP links keeps only the stop TodayTix link', () => {
+  const tour = { status: 'open', category: 'tour', ticketLinks: [
+    { platform: 'TodayTix', url: 'fixed', source: 'serp-fallback' }, { platform: 'Ticketmaster', url: 'tm' }] };
+  assert.deepEqual(mergeTodayTixLinks(tour, [{ platform: 'TodayTix', url: 'stop' }], undefined).ticketLinks.map(l => l.url), ['stop', 'tm']);
+});

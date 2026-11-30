@@ -378,3 +378,9 @@ test('BRO-8535: a tour never takes a fixed-city TodayTix listing from the SERP',
   // A Broadway show still takes its own NYC listing.
   assert.equal(pickTicketUrl([nyc], { title: 'Jersey Boys', venue: 'August Wilson Theatre', category: 'broadway' }).url, nyc.url);
 });
+
+test('BRO-8535: a tour still takes a non-TodayTix ticket page', () => {
+  const tm = { title: 'Jersey Boys Tickets | Ticketmaster', url: 'https://www.ticketmaster.com/jersey-boys-tickets/artist/1' };
+  const tour = { title: 'Jersey Boys', venue: 'North American Tour', category: 'tour' };
+  assert.equal(pickTicketUrl([{ title: 'Jersey Boys Tickets | TodayTix', url: 'https://www.todaytix.com/nyc/shows/6-jersey-boys' }, tm], tour)?.url ?? null, platformForUrl(tm.url) ? tm.url : null);
+});
