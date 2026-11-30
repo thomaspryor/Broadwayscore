@@ -2070,7 +2070,11 @@ const TRUNCATION_SIGNALS = {
     /\bmembers?\s+only/i, // \b: "remember only" (BRO-6716)
     /read\s+more\s*\.{0,3}$/i,
     /continue\s+reading/i,
-    /click\s+here\s+to\s+read/i,
+    // BRO-8529: only the paywall wording ("click here to read the full story / the rest").
+    // The bare phrase is mostly an in-prose link ("click here to read my review", Picture
+    // This Post's "Click here to read more Picture this Post stories" header): 172 files
+    // stayed `truncated` on it, 58 of them whole Picture This Post reviews.
+    /click\s+here\s+to\s+read\s+(?:the\s+)?(?:full|rest|entire|complete|remainder)\b/i,
     /full\s+(article|story)\s+(available|requires)/i,
   ],
   // Severe signals that must scan the FULL text (not just first 70%).

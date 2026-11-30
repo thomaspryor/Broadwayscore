@@ -758,13 +758,17 @@ test('BRO-8012 foldCase: folds the characters JS /i treats as ASCII letters', ()
 test('BRO-8084: PAYWALL_PROMPT_TAIL_RE covers every TRUNCATION_SIGNALS.severe pattern', () => {
   const { TRUNCATION_SIGNALS } = require('./content-quality.js');
   const samples = ['subscribe to continue', 'subscribe to read', 'subscribe to access', 'sign in to continue', 'sign in to read', 'sign in to access',
-    'log in to continue', 'log in to read', 'members only', 'member only', 'read more...', 'read more', 'continue reading', 'click here to read',
+    'log in to continue', 'log in to read', 'members only', 'member only', 'read more...', 'read more', 'continue reading', 'click here to read the full story', 'click here to read the rest',
     'full article available', 'full story requires'];
   assert.equal(TRUNCATION_SIGNALS.severe.length, 8, 'a severe pattern was added or removed: update PAYWALL_PROMPT_TAIL_RE and these samples');
   for (const re of TRUNCATION_SIGNALS.severe) {
     const hit = samples.filter((x) => re.test(x));
     assert.ok(hit.length > 0, `no sample exercises ${re}`);
     for (const x of hit) assert.ok(T.PAYWALL_PROMPT_TAIL_RE.test(x), `PAYWALL_PROMPT_TAIL_RE misses "${x}" that ${re} matches`);
+  }
+  // BRO-8529: and the copy must not be broader than the source (an in-prose link is no paywall prompt)
+  for (const x of ['click here to read more Picture this Post stories by Lauren Katz', 'click here to read my review']) {
+    assert.equal(T.PAYWALL_PROMPT_TAIL_RE.test(x), TRUNCATION_SIGNALS.severe.some((re) => re.test(x)), x);
   }
 });
 
@@ -806,4 +810,18 @@ test('BRO-8098: Standard news ticker is classify-only and requires a completed b
   assert.equal(T.stripKnownTrailers(cut, 'standard'), cut);
   assert.equal(T.stripKnownTrailers(`Short. ${ticker}`, 'standard'), `Short. ${ticker}`);
   assert.equal(stripTrailingJunk(`${BODY} ${ticker}`, 'standard'), `${BODY} ${ticker}`);
+});
+
+// BRO-8529: "click here to read" is a paywall prompt only in its paywall wording. As an
+// in-prose link or a site header it kept 172 whole reviews `truncated` (58 Picture This Post
+// rows sat in the gap backlog as FALSE_TRUNCATION_SUSPECT with no route).
+test('truncation: in-prose "click here to read ..." links are not a paywall; "click here to read the full story" is', () => {
+  const body = 'The production is a triumph of design and the cast sings it beautifully from start to finish. '.repeat(30);
+  const { detectTruncationSignals } = require('./content-quality.js');
+  const sev = (t) => detectTruncationSignals(t).signals.includes('paywall_or_login_prompt');
+  assert.equal(sev('Posted by A. Critic Click here to read more Picture This Post Paramount Theatre stories. ' + body), false);
+  assert.equal(sev('The star (click here to read my review of her last show) is superb. ' + body), false);
+  assert.equal(sev('The lead (click here to read an interview with him) is superb. ' + body), false);
+  assert.equal(sev('Opening lines of the review. Click here to read the full story. ' + body), true);
+  assert.equal(sev('Opening lines. Click here to read the rest of this review. ' + body), true);
 });

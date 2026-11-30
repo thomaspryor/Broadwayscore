@@ -741,7 +741,7 @@ const TRAILER_ONLY_SIGNALS = new Set(['no_ending_punctuation', 'has_footer_junk'
 // The severe paywall / "continue reading" prompts of content-quality.js TRUNCATION_SIGNALS.severe, copied here because
 // requiring content-quality would put its file-writing dependencies into every read-only script that reaches this file
 // (safe-form-allowlist.test.mjs). trailer-signatures.test.mjs fails if a pattern there is not matched by this one.
-const PAYWALL_PROMPT_TAIL_RE = /subscribe\s+to\s+(?:continue|read|access)|sign\s+in\s+to\s+(?:continue|read|access)|log\s+in\s+to\s+(?:continue|read)|\bmembers?\s+only|read\s+more\s*\.{0,3}$|continue\s+reading|click\s+here\s+to\s+read|full\s+(?:article|story)\s+(?:available|requires)/i;
+const PAYWALL_PROMPT_TAIL_RE = /subscribe\s+to\s+(?:continue|read|access)|sign\s+in\s+to\s+(?:continue|read|access)|log\s+in\s+to\s+(?:continue|read)|\bmembers?\s+only|read\s+more\s*\.{0,3}$|continue\s+reading|click\s+here\s+to\s+read\s+(?:the\s+)?(?:full|rest|entire|complete|remainder)\b|full\s+(?:article|story)\s+(?:available|requires)/i;
 
 /**
  * A review file stored as "truncated" whose only evidence is the ending of the
