@@ -16,6 +16,8 @@ test('same market and same city still pairs', () => {
 });
 test('missing city or market keeps the old permissive behaviour', () => {
   assert.equal(sameMarketPair({ market: 'regional' }, { market: 'regional', city: 'chicago-il' }), true);
+  assert.equal(sameMarketPair({ market: 'regional', city: 'stratford-upon-avon-uk' }, { market: 'regional' }), true);
+  assert.equal(sameMarketPair({}, { city: 'chicago-il' }), true);
   assert.equal(sameMarketPair({}, { market: 'broadway' }), true);
   assert.equal(sameMarketPair({ market: 'broadway' }, { market: 'west-end' }), false);
 });
