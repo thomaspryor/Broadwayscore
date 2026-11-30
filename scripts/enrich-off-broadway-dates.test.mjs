@@ -22,6 +22,7 @@ const {
   isNullOpeningFill,
   isPhase3DefaultCandidate,
   acceptScheduleMatch,
+  scrapeLortel,
 } = require('./enrich-off-broadway-dates.js');
 
 // Real Playbill production pages render First Preview / Opening Date as
@@ -279,4 +280,18 @@ test('acceptScheduleMatch — medium rejected when venues differ or only share g
 test('acceptScheduleMatch — low / non-OB never accepted', () => {
   assert.equal(acceptScheduleMatch({ confidence: 'low', show: { category: 'off-broadway', venue: 'SoHo Playhouse' } }, { raw: { playbill: { venue: 'SoHo Playhouse' } } }), false);
   assert.equal(acceptScheduleMatch({ confidence: 'high', show: { category: 'broadway', venue: 'X' } }, {}), false);
+});
+
+// BRO-8234: a dead secondary source (lortel.org/currently-playing/, 404 since 2026-07-22) threw
+// "All scraping methods failed" once Bright Data's breaker tripped and aborted every run.
+test('scrapeLortel: retired by default, makes no fetch and returns no entries', async () => {
+  let calls = 0;
+  const out = await scrapeLortel({ fetcher: async () => { calls++; return { content: '' }; } });
+  assert.deepEqual(out, []);
+  assert.equal(calls, 0);
+});
+
+test('scrapeLortel: when re-enabled, a throwing fetch falls back to no entries instead of aborting', async () => {
+  const out = await scrapeLortel({ enabled: true, fetcher: async () => { throw new Error('All scraping methods failed'); } });
+  assert.deepEqual(out, []);
 });

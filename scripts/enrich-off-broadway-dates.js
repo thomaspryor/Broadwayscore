@@ -298,11 +298,29 @@ function parseLortelCurrentlyPlaying(html) {
   return entries.filter(e => e.firstPreview || e.opening);
 }
 
-async function scrapeLortel() {
+// BRO-8234: lortel.org/currently-playing/ has been a 404 since 2026-07-22 (lortel.org is now
+// the theatre's own site; checked again in a real browser 2026-11-30). Runs survived only while
+// Bright Data returned the 404 page as content; once its daily breaker tripped, fetchPage threw
+// "All scraping methods failed" and killed every run (2026-11-26, 11-28; Check Cron Health red).
+// The fetch is retired: no paid calls on a dead page, and a secondary source can never abort the
+// run. LORTEL_FETCH_ENABLED=1 re-enables it (fetch errors then fall back to no entries).
+const LORTEL_FETCH_ENABLED = process.env.LORTEL_FETCH_ENABLED === '1';
+
+async function scrapeLortel({ fetcher = fetchPage, enabled = LORTEL_FETCH_ENABLED } = {}) {
   console.log('--- LORTEL.ORG CURRENTLY PLAYING ---');
+  if (!enabled) {
+    console.log(`Skipped: ${LORTEL_URL} is a 404 since 2026-07-22 (BRO-8234); Playbill only.`);
+    return [];
+  }
   console.log(`Fetching: ${LORTEL_URL}`);
-  const result = await fetchPage(LORTEL_URL, { tier: 1 });
-  const html = result?.content || '';
+  let html = '';
+  try {
+    const result = await fetcher(LORTEL_URL, { tier: 1 });
+    html = result?.content || '';
+  } catch (e) {
+    console.warn(`WARNING: lortel.org fetch failed (${(e && e.message) || e}); continuing with Playbill only`);
+    return [];
+  }
   if (!html) {
     console.warn('WARNING: Failed to fetch lortel.org');
     return [];

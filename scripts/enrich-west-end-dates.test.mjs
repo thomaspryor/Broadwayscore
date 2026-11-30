@@ -22,6 +22,7 @@ const {
   extractTheatremonkeyDates,
   parsePlaybillSchedulePage,
   mergeSources,
+  fetchPage,
 } = require('./enrich-west-end-dates.js');
 
 test('parseBritishDate — parses ordinal day + month + year', () => {
@@ -245,4 +246,15 @@ test('mergeSources — title match is case-insensitive', () => {
   const merged = mergeSources(tm, pb);
   assert.equal(merged.length, 1);
   assert.equal(merged[0].source, 'both');
+});
+
+// BRO-8234: a network error or timeout must read as "no page", never abort the run.
+test('fetchPage: a network failure returns null instead of throwing', async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => { throw new TypeError('fetch failed'); };
+  try {
+    assert.equal(await fetchPage('https://example.invalid/'), null);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
 });

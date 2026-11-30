@@ -120,9 +120,16 @@ async function fetchPage(url) {
   // Plain HTTPS: Theatremonkey, Playbill and OLT all serve static HTML with
   // no bot wall (discovery fetches OLT the same way), so the scraping-service
   // chain is not needed. Bounded so a dead socket can't eat the cron run.
-  const response = await fetch(url, { headers: FETCH_HEADERS, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
-  if (!response.ok) return null;
-  return response.text();
+  // BRO-8234: a timeout or network error returns null like a 404 does, so one dark source
+  // cannot abort the run (the Off-Broadway enricher died this way on a dead Lortel page).
+  try {
+    const response = await fetch(url, { headers: FETCH_HEADERS, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+    if (!response.ok) return null;
+    return await response.text();
+  } catch (e) {
+    console.warn(`  fetch failed for ${url}: ${(e && e.message) || e}`);
+    return null;
+  }
 }
 
 /**
@@ -980,6 +987,7 @@ module.exports = {
   extractTheatremonkeyDates,
   parsePlaybillSchedulePage,
   mergeSources,
+  fetchPage,
 };
 
 if (require.main === module) {
