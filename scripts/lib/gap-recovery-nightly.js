@@ -214,7 +214,7 @@ function decideAlerts({ authFailedStreak = 0, authOutlets = [], pendingStuck = 0
   if (timeBudgetHit) out.push({ key: 'time_budget_hit', text: 'the nightly run stopped because it used up its time budget before finishing the plan' });
   if (zeroStrategies.length) out.push({ key: 'strategy_zero_yield', text: `${zeroStrategies.join(', ')} recovered nothing for ${ZERO_YIELD_NIGHTS} nights in a row while being tried` });
   if (methodErrorRates.length) {
-    const who = methodErrorRates.map((b) => `${b.method} (${b.errored} of ${b.runs} lookups failed${b.lastError ? `: ${String(b.lastError).slice(0, 60)}` : ''})`).join('; ');
+    const who = methodErrorRates.map((b) => `${b.method} (${b.errored} of ${b.runs} lookups failed${b.partial ? `, ${b.partial} more partly answered` : ''}${b.lastError ? `: ${String(b.lastError).slice(0, 60)}` : ''})`).join('; ');
     out.push({ key: 'url_find_method_failing', text: `a link-finding route is failing most of the time, so those reviews are not being searched: ${who}` });
   }
   if (runFailed) out.push({ key: 'run_failed', text: `the nightly run stopped with an error${runError ? ` (${String(runError).slice(0, 80)})` : ''}` });

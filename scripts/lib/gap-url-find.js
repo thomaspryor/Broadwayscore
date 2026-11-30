@@ -106,7 +106,28 @@ function learnOutletProfile(urls) {
   const hosts = [...hostN.entries()].filter(([, c]) => c / n >= 0.1).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([h]) => h);
   const prefixes = [...preN.entries()].filter(([k, c]) => c / n >= 0.15 && hosts.includes(k.split('/')[0]))
     .sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k);
-  return { hosts, prefixes };
+  // BRO-8542: /YYYY/MM/ first paths (variety.com/2024/11/...): a month prefix
+  // is a far smaller Wayback scan than the whole host with a regex filter.
+  let ym = 0; let yOnly = 0;
+  for (const u of urls) {
+    let p; try { p = new URL(u).pathname; } catch { continue; }
+    if (/^\/(?:19|20)\d{2}\/(?:0[1-9]|1[0-2])\//.test(p)) ym++; else if (/^\/(?:19|20)\d{2}\//.test(p)) yOnly++;
+  }
+  const datePath = ym / n >= 0.5 ? 'ym' : (ym + yOnly) / n >= 0.5 ? 'y' : null;
+  return { hosts, prefixes, ...(datePath ? { datePath } : {}) };
+}
+
+/** yyyymm months covering a window, nearest the anchor first. Pure. */
+function windowMonths(window, max = 3) {
+  const ms = [];
+  let y = Number(window.from.slice(0, 4)); let m = Number(window.from.slice(4, 6));
+  const endY = Number(window.to.slice(0, 4)); const endM = Number(window.to.slice(4, 6));
+  while ((y < endY || (y === endY && m <= endM)) && ms.length < 24) { ms.push({ y, m }); m++; if (m > 12) { m = 1; y++; } }
+  const ay = Number(window.anchor.slice(0, 4)); const am = Number(window.anchor.slice(4, 6));
+  const d = (x) => (x.y - ay) * 12 + (x.m - am);
+  // The anchor month, then the months after it (reviews follow the anchor), then before.
+  return ms.sort((a, b) => (d(a) < 0) - (d(b) < 0) || Math.abs(d(a)) - Math.abs(d(b))).slice(0, max)
+    .map((x) => `${x.y}/${String(x.m).padStart(2, '0')}`);
 }
 
 /**
@@ -210,7 +231,12 @@ function cdxFilterToken(title) {
 function waybackQueries({ profile, title, window }) {
   const tok = cdxFilterToken(title);
   if (!tok || !window) return [];
-  const roots = profile.prefixes.length ? profile.prefixes.map((p) => `${p}/`) : profile.hosts.map((h) => `${h}/`);
+  // Section prefixes first; else month prefixes for a date-path outlet (at most
+  // 3 queries, primary host first); else the whole host.
+  const roots = profile.prefixes.length ? profile.prefixes.map((p) => `${p}/`)
+    : profile.datePath === 'ym' ? profile.hosts.flatMap((h) => windowMonths(window).map((ym) => `${h}/${ym}/`)).slice(0, 3)
+      : profile.datePath === 'y' ? profile.hosts.flatMap((h) => [...new Set(windowMonths(window).map((ym) => ym.slice(0, 4)))].map((y) => `${h}/${y}/`)).slice(0, 3)
+      : profile.hosts.map((h) => `${h}/`);
   return roots.map((root) => 'https://web.archive.org/cdx/search/cdx?' + new URLSearchParams({
     url: root, matchType: 'prefix', from: window.from, to: window.to,
     filter: `original:.*${tok}.*`, collapse: 'urlkey', fl: 'original,timestamp,statuscode', limit: '200',
@@ -411,31 +437,56 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
  */
 let lastIndexCallMs = 0;
 const INDEX_MIN_GAP_MS = 4000;
-// Per-run circuit breaker: after INDEX_BREAKER_LIMIT consecutive transient
-// failures for a method, skip that method's remaining index queries this run
-// (error 'index_down_this_run' stays an error, so METHOD_DONE never counts it
-// and the next run retries). Any success resets the count. BRO-7966.
+// Circuit breaker: after INDEX_BREAKER_LIMIT consecutive transient failures
+// for a method, its index queries fail fast ('index_down_this_run', an error,
+// so METHOD_DONE never counts it) for a cool-down, then ONE probe query runs:
+// an answer closes the breaker, a failure reopens it for twice as long (capped).
+// Any success resets everything. BRO-7966; BRO-8542: the old breaker never
+// reopened, so three slow archive.org answers early in a night skipped Wayback
+// for all ~500 reviews after them (510/510 errored 2026-11-30).
 const INDEX_BREAKER_LIMIT = 3;
+const INDEX_BREAKER_COOLDOWN_MS = 10 * 60000;
+const INDEX_BREAKER_MAX_COOLDOWN_MS = 60 * 60000;
 const defaultIndexBreaker = {};
 function resetIndexBreaker(b = defaultIndexBreaker) { for (const k of Object.keys(b)) delete b[k]; }
-async function fetchIndexWithRetry(q, deps, { tries = 2, baseMs = 10000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), method = null } = {}) {
+// A query that ran out its timeout: the archive answers slow, not "no"; trying
+// the same scan again seconds later only doubles the wait (BRO-8542 probe: the
+// narrowest Wayback prefix query took 48s on 2026-11-30).
+const isTimeout = (e) => !!e && (e.name === 'TimeoutError' || e.name === 'AbortError' || /aborted|timeout/i.test(String(e.message || '')));
+function indexDownError() { const e = new Error('index_down_this_run'); e.indexDown = true; return e; }
+async function fetchIndexWithRetry(q, deps, { tries = 2, baseMs = 10000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), method = null, now = Date.now, cooldownMs = INDEX_BREAKER_COOLDOWN_MS, maxCooldownMs = INDEX_BREAKER_MAX_COOLDOWN_MS } = {}) {
   let last;
   const breaker = (deps && deps.indexBreaker) || defaultIndexBreaker;
-  for (let i = 0; i < tries; i++) {
-    if (method && (breaker[method] || 0) >= INDEX_BREAKER_LIMIT) {
-      const e = new Error('index_down_this_run'); e.indexDown = true; throw e;
-    }
+  const openKey = `${method}:openUntil`;
+  const coolKey = `${method}:cooldownMs`;
+  let probing = false;
+  if (method && (breaker[method] || 0) >= INDEX_BREAKER_LIMIT) {
+    if (now() < (breaker[openKey] || 0)) throw indexDownError();
+    probing = true; // cool-down over: one probe query, no retry
+  }
+  const n = probing ? 1 : tries;
+  for (let i = 0; i < n; i++) {
     // Pace index calls: heavy prefix scans in a burst draw 503s.
     const wait = lastIndexCallMs + INDEX_MIN_GAP_MS - Date.now();
     if (wait > 0) await sleep(wait);
     lastIndexCallMs = Date.now();
-    try { const out = await deps.fetchText(q, { timeoutMs: 90000 }); if (method) breaker[method] = 0; return out; } catch (e) {
+    try {
+      const out = await deps.fetchText(q, { timeoutMs: 90000 });
+      if (method) { breaker[method] = 0; delete breaker[openKey]; delete breaker[coolKey]; }
+      return out;
+    } catch (e) {
       last = e;
       const transient = !e.status || [429, 500, 502, 503, 504].includes(e.status);
       if (!transient) throw e;
       if (method) breaker[method] = (breaker[method] || 0) + 1;
-      if (method && breaker[method] >= INDEX_BREAKER_LIMIT) { last.indexDown = true; throw last; }
-      await sleep(baseMs * (i + 1) * (i + 1));
+      if (method && breaker[method] >= INDEX_BREAKER_LIMIT) {
+        const cool = breaker[coolKey] ? Math.min(breaker[coolKey] * 2, maxCooldownMs) : cooldownMs;
+        breaker[coolKey] = cool;
+        breaker[openKey] = now() + cool;
+        last.indexDown = true; throw last;
+      }
+      if (isTimeout(e)) throw e;
+      if (i < n - 1) await sleep(baseMs * (i + 1) * (i + 1));
     }
   }
   throw last;
@@ -915,7 +966,7 @@ module.exports = { urlFindSerpYield, recommendUrlFindBudget, URL_FIND_BASE_BUDGE
   planUrlFindWork,
   fallbackUrlFindSlot,
   probeLedgerRow,
-  buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, METHOD_DONE, URL_FIND_POLICY, fetchIndexWithRetry, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT,
+  buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, METHOD_DONE, URL_FIND_POLICY, fetchIndexWithRetry, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, windowMonths,
   METHODS, SITEMAP_ADAPTERS, titleTokens, pathWords, slugTitleScore, dateWindow, learnOutletProfile, extractOutboundLinks,
   rankCandidates, cdxFilterToken, waybackQueries, learnTitleStartDirs, titleStartQueries, yearWindow, parseCdxCandidates, learnSlugTemplates, slugify, sitemapDays,
   parseSitemapLocs, aggregatorFilesFor, runMethod, defaultDeps, commonCrawlQueries, parseCcCandidates, setCcCollections,

@@ -15,6 +15,10 @@ const METHOD_DONE = new Set(['no_candidates', 'not_applicable', 'candidates_refu
  * (default >50%) with at least `minRuns` runs.
  */
 const METHOD_FAIL_STATUS = new Set(['error', 'archive_auth_required']);
+// BRO-8542: "<METHOD> partial: k/n queries failed" means most of the index
+// answered (the method ran, often found links): counted as `partial`, never
+// as an errored run, so a slow archive night does not read as an outage.
+const PARTIAL_RE = /\bpartial: \d+\/\d+ queries failed/;
 function urlFindMethodErrorRates(rows, { nowMs = Date.now(), hours = 24, threshold = 0.5, minRuns = 5 } = {}) {
   const since = nowMs - hours * 3600000;
   const by = {};
@@ -26,9 +30,11 @@ function urlFindMethodErrorRates(rows, { nowMs = Date.now(), hours = 24, thresho
     const errs = (r.detail && r.detail.methodErrors) || {};
     for (const [m, st] of Object.entries(ms)) {
       if (st === 'skipped_paid' || st === 'not_run') continue;
-      const b = by[m] || (by[m] = { method: m, runs: 0, errored: 0, blocked: 0, lastError: null });
+      const b = by[m] || (by[m] = { method: m, runs: 0, errored: 0, partial: 0, blocked: 0, lastError: null });
       b.runs++;
-      if (METHOD_FAIL_STATUS.has(st) || (errs[m] && !METHOD_DONE.has(st))) { b.errored++; if (st === 'archive_auth_required' || /^archive_auth_required/.test(String(errs[m] || ''))) b.blocked = (b.blocked || 0) + 1; b.lastError = errs[m] || st; }
+      const failed = METHOD_FAIL_STATUS.has(st) || (errs[m] && !METHOD_DONE.has(st));
+      if (failed && st !== 'archive_auth_required' && PARTIAL_RE.test(String(errs[m] || ''))) { b.partial++; continue; }
+      if (failed) { b.errored++; if (st === 'archive_auth_required' || /^archive_auth_required/.test(String(errs[m] || ''))) b.blocked = (b.blocked || 0) + 1; b.lastError = errs[m] || st; }
     }
   }
   return Object.values(by).map((b) => ({ ...b, rate: b.runs ? b.errored / b.runs : 0 }))

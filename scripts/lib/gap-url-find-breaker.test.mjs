@@ -1,0 +1,98 @@
+// BRO-8542: the index breaker cools down and retries (it used to disable a
+// method for the whole night after three slow archive.org answers: 510/510
+// WAYBACK_CDX lookups errored 2026-11-30), and a partial run is not a failed run.
+// Run: node --test scripts/lib/gap-url-find-breaker.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const UF = require('./gap-url-find.js');
+const { urlFindMethodErrorRates } = require('./url-find-method-health.js');
+
+const sleep = async () => {};
+const timeoutErr = () => { const e = new Error('The operation was aborted due to timeout'); e.name = 'TimeoutError'; return e; };
+
+test('breaker opens after the limit, fails fast during the cool-down, then probes once and closes on an answer', async () => {
+  let t = 1_000_000; const now = () => t;
+  let calls = 0; let up = false;
+  const deps = { indexBreaker: {}, fetchText: async () => { calls++; if (up) return 'ok'; throw timeoutErr(); } };
+  const opts = { baseMs: 0, sleep, method: 'WAYBACK_CDX', now };
+  for (let i = 0; i < UF.INDEX_BREAKER_LIMIT; i++) await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts));
+  // a timeout is not retried inside the call: one fetch per query
+  assert.equal(calls, UF.INDEX_BREAKER_LIMIT);
+  // open: no fetch
+  await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts), (e) => e.indexDown === true);
+  assert.equal(calls, UF.INDEX_BREAKER_LIMIT);
+  // still open just before the cool-down ends
+  t += UF.INDEX_BREAKER_COOLDOWN_MS - 1;
+  await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts), (e) => e.indexDown === true);
+  assert.equal(calls, UF.INDEX_BREAKER_LIMIT);
+  // cool-down over and the archive answers: the probe runs and the breaker closes
+  t += 2; up = true;
+  assert.equal(await UF.fetchIndexWithRetry('q', deps, opts), 'ok');
+  assert.equal(deps.indexBreaker.WAYBACK_CDX, 0);
+  assert.equal(await UF.fetchIndexWithRetry('q', deps, opts), 'ok');
+});
+
+test('a failed probe reopens the breaker for twice as long, capped', async () => {
+  let t = 0; const now = () => t;
+  let calls = 0;
+  const deps = { indexBreaker: {}, fetchText: async () => { calls++; const e = new Error('HTTP 503'); e.status = 503; throw e; } };
+  const opts = { baseMs: 0, sleep, method: 'COMMON_CRAWL', now, cooldownMs: 100, maxCooldownMs: 300 };
+  // first query: 2 tries, second query: trips the breaker on its first try
+  await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts));
+  await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts), (e) => e.indexDown === true);
+  assert.equal(calls, 3);
+  assert.equal(deps.indexBreaker['COMMON_CRAWL:openUntil'], 100);
+  t = 100; // probe: exactly one fetch, fails, reopens for 200
+  await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts), (e) => e.indexDown === true);
+  assert.equal(calls, 4);
+  assert.equal(deps.indexBreaker['COMMON_CRAWL:openUntil'], 300);
+  t = 300; await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts));
+  assert.equal(deps.indexBreaker['COMMON_CRAWL:openUntil'], 600); // capped at 300
+  t = 600; await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts));
+  assert.equal(deps.indexBreaker['COMMON_CRAWL:openUntil'], 900);
+  assert.equal(calls, 6);
+});
+
+test('a night of slow archive answers: later reviews still get Wayback after the cool-down (2026-11-30 replay)', async () => {
+  // 3 slow answers, then the archive recovers. Before BRO-8542 every later review read index_down_this_run.
+  let t = 0; const now = () => t; let n = 0;
+  const hits = 'https://www.telegraph.co.uk/theatre/what-to-see/julie-review/ 20180608090700 200\n';
+  const deps = { indexBreaker: {}, indexRetry: { baseMs: 0, sleep, now }, fetchText: async () => { n++; if (n <= 3) throw timeoutErr(); return hits; } };
+  const ctx = { review: { showId: 'julie-west-end-2018', outletId: 'telegraph', publishDate: '2018-06-08' }, show: null, title: 'Julie',
+    profile: { hosts: ['telegraph.co.uk'], prefixes: ['telegraph.co.uk/theatre'] }, hosts: ['telegraph.co.uk'], titleDirs: [] };
+  const errors = [];
+  for (let i = 0; i < 8; i++) { const r = await UF.runMethod('WAYBACK_CDX', ctx, deps); errors.push(r.error); t += 3 * 60000; }
+  assert.equal(errors.filter((e) => e === null).length >= 2, true, JSON.stringify(errors));
+  assert.equal(errors[errors.length - 1], null);
+});
+
+test('date-path outlets get year/month prefixes, not a host-wide scan', () => {
+  const variety = UF.learnOutletProfile(['https://variety.com/2024/legit/reviews/a/', 'https://variety.com/2023/legit/reviews/b/']);
+  assert.equal(variety.datePath, 'y');
+  const qs = UF.waybackQueries({ profile: variety, title: 'Cabaret', window: { from: '20241210', to: '20250210', anchor: '20241226' } });
+  assert.deepEqual(qs.map((q) => new URL(q).searchParams.get('url')), ['variety.com/2024/', 'variety.com/2025/']);
+  const post = { hosts: ['nypost.com'], prefixes: [], datePath: 'ym' };
+  const pq = UF.waybackQueries({ profile: post, title: 'Cabaret', window: { from: '20240327', to: '20240610', anchor: '20240421' } });
+  assert.deepEqual(pq.map((q) => new URL(q).searchParams.get('url')), ['nypost.com/2024/04/', 'nypost.com/2024/05/', 'nypost.com/2024/06/']);
+  // section prefixes still win
+  assert.equal(new URL(UF.waybackQueries({ profile: { ...post, prefixes: ['nypost.com/theater'] }, title: 'Cabaret', window: { from: '20240327', to: '20240610', anchor: '20240421' } })[0]).searchParams.get('url'), 'nypost.com/theater/');
+});
+
+test('urlFindMethodErrorRates: partial runs are counted apart and do not trip the alert', () => {
+  const now = Date.parse('2026-11-30T12:00:00Z');
+  const row = (st, err) => ({ strategy: 'URL_FIND', ts: '2026-11-30T06:00:00Z', detail: { methods: { WAYBACK_CDX: st }, methodErrors: err ? { WAYBACK_CDX: err } : {} } });
+  const partial = [...Array(8)].map(() => row('error', 'WAYBACK_CDX partial: 1/4 queries failed'));
+  const ok = [row('no_candidates'), row('no_candidates')];
+  assert.deepEqual(urlFindMethodErrorRates([...partial, ...ok], { nowMs: now }), []);
+  // fully failed runs still alert, and the partial count is reported alongside
+  const down = [...Array(6)].map(() => row('error', 'index_down_this_run'));
+  const out = urlFindMethodErrorRates([...down, ...partial.slice(0, 2), ...ok], { nowMs: now });
+  assert.equal(out.length, 1);
+  assert.equal(out[0].errored, 6); assert.equal(out[0].partial, 2); assert.equal(out[0].runs, 10);
+  // a typed auth block is never "partial"
+  const blocked = [...Array(5)].map(() => row('archive_auth_required', 'archive_auth_required'));
+  assert.equal(urlFindMethodErrorRates([...blocked, ...ok, ...ok, ...ok, ...ok], { nowMs: now })[0].blocked, 5);
+});
