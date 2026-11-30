@@ -3,7 +3,7 @@
     "postedDetection": "skipped",
     "postedDetectionFailingSince": "2026-11-30T19:55:01.591Z",
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-11-30T19:55:01.736Z"
+    "lastRun": "2026-11-30T23:37:36.439Z"
   },
   "drafts": {
     "whos-afraid-of-virginia-woolf-west-end-2026": {
@@ -4025,9 +4025,7 @@
       "emailedAt": "2026-11-30T03:19:10.104Z",
       "emailedScore": 85,
       "emailedReviewCount": 9,
-      "refreshedAt": "2026-11-30T05:08:18.075Z",
-      "previousScore": 85,
-      "previousReviewCount": 9
+      "reminderAt": "2026-11-30T23:39:24.223Z"
     },
     "the-snowman-off-west-end-2026": {
       "showId": "the-snowman-off-west-end-2026",
@@ -4136,33 +4134,36 @@
       "showTitle": "Adriana Mater - English National Opera",
       "market": "west-end",
       "subreddit": "TheWestEnd",
-      "score": 69,
-      "reviewCount": 9,
+      "score": 66,
+      "reviewCount": 11,
       "url": "https://westendscorecard.com/show/adriana-mater-english-national-opera-west-end",
-      "notability": 35,
+      "notability": 36,
       "createdAt": "2026-11-30T17:57:32.102Z",
       "status": "ready",
       "source": "claude-sonnet-5-5",
       "lintProblems": [],
-      "title": "9 reviews are in for Adriana Mater at the ENO. 69/100, with nearly everyone praising Saariaho's music",
-      "body": "Adriana Mater opened at the London Coliseum, and I found 9 reviews: 1 rave, 6 positive, 1 mixed, 1 negative.\n\nNo audience grade yet, since hardly any users have reviewed it on any of the sites.\n\nhttps://westendscorecard.com/show/adriana-mater-english-national-opera-west-end\n\nClive Paget at The Guardian wrote \"It’s rare to encounter a work with this kind of emotional clarity coming from a place of such deep compassion.\" Aliya Al-Hassan at London Theatre called it \"A bleak production with moments of great beauty.\"\n\nThe split is over the drama. A few reviews found the staging heavy-handed and the story undramatic. The Reviews Hub, the one negative, wrote \"The formidable talents of all the performers compel respect but are unable to make this piece work.\"\n\nI haven't seen this one yet, and I'm leaning toward going. Anyone been?",
-      "why": "The hook is that the music gets near-universal praise while the drama divides critics, shown through quotes from the best and worst reviews, plus a real question to the sub about an opera few people post about.",
-      "expectedPushback": "Why are you putting a number on an opera at all? Nobody picks Saariaho based on a score.",
-      "suggestedReply": "Fair, I'm mostly just a nerd who read all nine reviews and wanted to share what they said. The quotes are the useful bit, the number's just a rough average.",
+      "title": "11 reviews are in for ENO's Adriana Mater. 66/100, with a lot of admiration and two flat-out pans",
+      "body": "I found 11 reviews: 1 rave, 7 positive, 1 mixed, 2 negative. It's the UK premiere of Saariaho's opera at the London Coliseum.\n\nhttps://westendscorecard.com/show/adriana-mater-english-national-opera-west-end\n\nClive Paget at the Guardian called it \"a work with this kind of emotional clarity coming from a place of such deep compassion.\" George Hall at The Stage wrote \"Listeners who persist will find the result genuinely rewarding.\" Meanwhile Stuart King at London Box Office said it \"proved possibly one of the most dour and disappointing productions I have witnessed in a long time.\"\n\nThe score and the singers get a lot of love, even in the pans. The Reviews Hub wrote \"The formidable talents of all the performers compel respect but are unable to make this piece work.\" The complaints are mostly about the drama feeling thin and the staging being heavy-handed.\n\nNo audience grade yet, since hardly any users have reviewed it on any of the sites. I haven't seen this one yet, and I remain undecided on going. Anyone seen it?",
+      "why": "It leads with the review count and score, then lets a Guardian quote and a harsh London Box Office quote sit side by side, with the shared praise for the score and performers as the one concrete thing critics agreed on.",
+      "expectedPushback": "\"Opera isn't a Rotten Tomatoes thing, and 'persist' in a review is basically a warning label.\"",
+      "suggestedReply": "Fair, I'm honestly just nosy about what everyone wrote, and I did try to let the quotes do the talking. The Critic Score is just a weighted average of the published reviews, so it's a starting point, not a verdict.",
       "personalLines": [
-        "I haven't seen this one yet, and I'm leaning toward going.",
-        "Still undecided on this one, but the Guardian review has me curious.",
-        "Not sure this one's for me, but I'm glad I read the reviews."
+        "I haven't seen this one yet, and I remain undecided on going.",
+        "I haven't seen it yet, but the Guardian review has me curious.",
+        "I haven't seen it yet, and the pans make me a bit wary. Would you go?"
       ],
-      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=9+reviews+are+in+for+Adriana+Mater+at+the+ENO.+69%2F100%2C+with+nearly+everyone+praising+Saariaho%27s+music&text=Adriana+Mater+opened+at+the+London+Coliseum%2C+and+I+found+9+reviews%3A+1+rave%2C+6+positive%2C+1+mixed%2C+1+negative.%0A%0ANo+audience+grade+yet%2C+since+hardly+any+users+have+reviewed+it+on+any+of+the+sites.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fadriana-mater-english-national-opera-west-end%0A%0AClive+Paget+at+The+Guardian+wrote+%22It%E2%80%99s+rare+to+encounter+a+work+with+this+kind+of+emotional+clarity+coming+from+a+place+of+such+deep+compassion.%22+Aliya+Al-Hassan+at+London+Theatre+called+it+%22A+bleak+production+with+moments+of+great+beauty.%22%0A%0AThe+split+is+over+the+drama.+A+few+reviews+found+the+staging+heavy-handed+and+the+story+undramatic.+The+Reviews+Hub%2C+the+one+negative%2C+wrote+%22The+formidable+talents+of+all+the+performers+compel+respect+but+are+unable+to+make+this+piece+work.%22%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+leaning+toward+going.+Anyone+been%3F",
-      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=9+reviews+are+in+for+Adriana+Mater+at+the+ENO.+69%2F100%2C+with+nearly+everyone+praising+Saariaho%27s+music&text=Adriana+Mater+opened+at+the+London+Coliseum%2C+and+I+found+9+reviews%3A+1+rave%2C+6+positive%2C+1+mixed%2C+1+negative.%0A%0ANo+audience+grade+yet%2C+since+hardly+any+users+have+reviewed+it+on+any+of+the+sites.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fadriana-mater-english-national-opera-west-end%0A%0AClive+Paget+at+The+Guardian+wrote+%22It%E2%80%99s+rare+to+encounter+a+work+with+this+kind+of+emotional+clarity+coming+from+a+place+of+such+deep+compassion.%22+Aliya+Al-Hassan+at+London+Theatre+called+it+%22A+bleak+production+with+moments+of+great+beauty.%22%0A%0AThe+split+is+over+the+drama.+A+few+reviews+found+the+staging+heavy-handed+and+the+story+undramatic.+The+Reviews+Hub%2C+the+one+negative%2C+wrote+%22The+formidable+talents+of+all+the+performers+compel+respect+but+are+unable+to+make+this+piece+work.%22%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+leaning+toward+going.+Anyone+been%3F",
+      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=11+reviews+are+in+for+ENO%27s+Adriana+Mater.+66%2F100%2C+with+a+lot+of+admiration+and+two+flat-out+pans&text=I+found+11+reviews%3A+1+rave%2C+7+positive%2C+1+mixed%2C+2+negative.+It%27s+the+UK+premiere+of+Saariaho%27s+opera+at+the+London+Coliseum.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fadriana-mater-english-national-opera-west-end%0A%0AClive+Paget+at+the+Guardian+called+it+%22a+work+with+this+kind+of+emotional+clarity+coming+from+a+place+of+such+deep+compassion.%22+George+Hall+at+The+Stage+wrote+%22Listeners+who+persist+will+find+the+result+genuinely+rewarding.%22+Meanwhile+Stuart+King+at+London+Box+Office+said+it+%22proved+possibly+one+of+the+most+dour+and+disappointing+productions+I+have+witnessed+in+a+long+time.%22%0A%0AThe+score+and+the+singers+get+a+lot+of+love%2C+even+in+the+pans.+The+Reviews+Hub+wrote+%22The+formidable+talents+of+all+the+performers+compel+respect+but+are+unable+to+make+this+piece+work.%22+The+complaints+are+mostly+about+the+drama+feeling+thin+and+the+staging+being+heavy-handed.%0A%0ANo+audience+grade+yet%2C+since+hardly+any+users+have+reviewed+it+on+any+of+the+sites.+I+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.+Anyone+seen+it%3F",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=11+reviews+are+in+for+ENO%27s+Adriana+Mater.+66%2F100%2C+with+a+lot+of+admiration+and+two+flat-out+pans&text=I+found+11+reviews%3A+1+rave%2C+7+positive%2C+1+mixed%2C+2+negative.+It%27s+the+UK+premiere+of+Saariaho%27s+opera+at+the+London+Coliseum.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fadriana-mater-english-national-opera-west-end%0A%0AClive+Paget+at+the+Guardian+called+it+%22a+work+with+this+kind+of+emotional+clarity+coming+from+a+place+of+such+deep+compassion.%22+George+Hall+at+The+Stage+wrote+%22Listeners+who+persist+will+find+the+result+genuinely+rewarding.%22+Meanwhile+Stuart+King+at+London+Box+Office+said+it+%22proved+possibly+one+of+the+most+dour+and+disappointing+productions+I+have+witnessed+in+a+long+time.%22%0A%0AThe+score+and+the+singers+get+a+lot+of+love%2C+even+in+the+pans.+The+Reviews+Hub+wrote+%22The+formidable+talents+of+all+the+performers+compel+respect+but+are+unable+to+make+this+piece+work.%22+The+complaints+are+mostly+about+the+drama+feeling+thin+and+the+staging+being+heavy-handed.%0A%0ANo+audience+grade+yet%2C+since+hardly+any+users+have+reviewed+it+on+any+of+the+sites.+I+haven%27t+seen+this+one+yet%2C+and+I+remain+undecided+on+going.+Anyone+seen+it%3F",
       "crosspostSubreddit": null,
       "crosspostSubmitUrl": null,
       "emailedAt": "2026-11-30T19:50:15.972Z",
+      "reminderAt": "2026-11-30T19:50:15.972Z",
       "emailedScore": 69,
       "emailedReviewCount": 9,
-      "reminderAt": "2026-11-30T19:50:15.972Z",
-      "updateCount": 1
+      "updateCount": 1,
+      "refreshedAt": "2026-11-30T23:37:36.438Z",
+      "previousScore": 69,
+      "previousReviewCount": 9
     }
   }
 }
