@@ -34,6 +34,24 @@ const { LSOF } = require('./system-bin');
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 100 * 1024 * 1024;
 const DEFAULT_MIN_AGE_MIN = 30;
+// BRO-8526: root-level session notes. Jobs commit STATE.md (42 commits on main
+// by 2026-11-29), so it is TRACKED in every worktree and a job's edit to it read
+// as a real tracked change: 9 landed job worktrees (~14GB) sat as "merged but
+// worktree dirty" for up to 19 days. A modified note is copied out like an
+// untracked one; a deleted one has nothing to lose (its content is committed).
+const SESSION_NOTE_RE = /^(STATE\.md|HANDOFF[^/]*\.md|\.wrapup-block\.txt)$/;
+/** Pure: a tracked status entry the salvage may still accept. */
+// Work-tree-only changes (' M' / ' D'): a staged note has an index version the
+// working-tree copy would not preserve, so it keeps the worktree.
+function isTrackedSessionNote(e) {
+  return SESSION_NOTE_RE.test(e.path) && (e.xy === ' M' || e.xy === ' D');
+}
+/** Pure: tracked cron/audit churn alongside the notes. Same class
+ *  gc-merged-worktrees.sh's is_safe_dirty() discards (data/audit/*); it is not
+ *  copied, only tolerated, so a STATE.md edit plus ledger churn is reclaimable. */
+function isTrackedAuditChurn(e) {
+  return /^data\/audit\/[^/]/.test(e.path) && !e.path.includes('..') && (e.xy === ' M' || e.xy === ' D');
+}
 
 /** `git status --porcelain -z` -> [{xy, path}]. Rename/copy entries carry a
  *  second NUL field (origin path); it is consumed so it is not misread. */
@@ -53,9 +71,10 @@ function parseStatusZ(raw) {
 /** Pure decision. files: [{rel, size, isSymlink, mtimeMs}] for every entry. */
 function evaluateEligibility({ entries, files, nowMs, minAgeMin }) {
   if (!entries.length) return { eligible: false, reason: 'clean-or-unreadable' };
-  const tracked = entries.find((e) => e.xy !== '??');
+  const tracked = entries.find((e) => e.xy !== '??' && !isTrackedSessionNote(e) && !isTrackedAuditChurn(e));
   if (tracked) return { eligible: false, reason: `tracked-change:${tracked.path}` };
-  if (!files.length) return { eligible: false, reason: 'no-files' };
+  const notesOnly = entries.some((e) => isTrackedSessionNote(e));
+  if (!files.length && !notesOnly) return { eligible: false, reason: 'no-files' };
   let total = 0;
   let newest = 0;
   for (const f of files) {
@@ -66,8 +85,8 @@ function evaluateEligibility({ entries, files, nowMs, minAgeMin }) {
     newest = Math.max(newest, f.mtimeMs);
   }
   if (total > MAX_TOTAL_BYTES) return { eligible: false, reason: 'total-too-large' };
-  if (nowMs - newest < minAgeMin * 60000) return { eligible: false, reason: `recent-activity<${minAgeMin}min` };
-  return { eligible: true, reason: 'untracked-only', bytes: total };
+  if (files.length && nowMs - newest < minAgeMin * 60000) return { eligible: false, reason: `recent-activity<${minAgeMin}min` };
+  return { eligible: true, reason: notesOnly ? 'session-notes-only' : 'untracked-only', bytes: total };
 }
 
 /** Open handles anywhere under the worktree. Anything but a clean
@@ -112,7 +131,7 @@ function inspect(wt, nowMs, minAgeMin) {
   const entries = parseStatusZ(st.stdout);
   const files = [];
   for (const e of entries) {
-    if (e.xy !== '??') continue;
+    if (e.xy !== '??' && !(isTrackedSessionNote(e) && e.xy === ' M')) continue;
     try {
       const s = fs.lstatSync(path.join(wt, e.path));
       files.push({ rel: e.path, size: s.size, isSymlink: s.isSymbolicLink() || !s.isFile(), mtimeMs: s.mtimeMs });
@@ -139,7 +158,7 @@ function salvage(wt, { checkOnly = false, minAgeMin = DEFAULT_MIN_AGE_MIN, nowMs
   return res;
 }
 
-module.exports = { parseStatusZ, evaluateEligibility, hasOpenHandles, resolveSalvageRoot, salvage, MAX_FILE_BYTES, MAX_TOTAL_BYTES };
+module.exports = { parseStatusZ, evaluateEligibility, isTrackedSessionNote, isTrackedAuditChurn, hasOpenHandles, resolveSalvageRoot, salvage, MAX_FILE_BYTES, MAX_TOTAL_BYTES };
 
 if (require.main === module) {
   const arg = (n) => (process.argv.find((a) => a.startsWith(`--${n}=`)) || '').slice(n.length + 3);

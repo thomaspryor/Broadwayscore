@@ -47,6 +47,7 @@
 #   WORKTREE_GC_RETIRE_STALE_DAYS=3 # idle job-* worktree with unlanded branch: remove worktree, keep branch (BRO-5378)
 #   WORKTREE_GC_RETIRE_STALE_JOBS=0 # turn that off
 #   WORKTREE_GC_DISK_FLOOR_GB=20    # emergency cleanup trigger
+#   WORKTREE_GC_HEADROOM_FLOOR_GB=40 # after the worktree pass, clear regenerable caches tier by tier until free >= this (BRO-8526; 0 = off)
 #   WORKTREE_GC_SCRATCHPAD_STALE_DAYS=3
 #   WORKTREE_GC_REPOS_JSON='[...]'  # override the repo set (scripts/lib/worktree-gc-repos.js)
 #
@@ -344,6 +345,14 @@ is_safe_dirty() {
 # the salvage of untracked-only notes. stdout = its one-line JSON verdict; exit
 # 0 only when eligible (and, without --check-only, copied). Missing node/lib =>
 # not eligible, so the old keep-it behaviour is the fallback.
+# BRO-8526: re-check the job lease right before a salvage --force remove. The
+# salvage CLI's status + lsof scan can take ~45s; a job that resumed in that
+# window holds a lease, and its worktree must not go. Missing helper = keep.
+lease_still_clear() {
+  [ -f "$SCRIPT_DIR/lib/worktree-live-lease-check.js" ] || return 1
+  gc_probe 10 node "$SCRIPT_DIR/lib/worktree-live-lease-check.js" --path="$1" >/dev/null 2>&1
+  [ "$?" = "1" ]
+}
 salvage_worktree() {
   command -v node >/dev/null 2>&1 && [ -f "$SCRIPT_DIR/lib/worktree-gc-salvage.js" ] || return 1
   node "$SCRIPT_DIR/lib/worktree-gc-salvage.js" --path="$1" "${@:2}" 2>/dev/null
@@ -916,8 +925,8 @@ flush() {
     elif is_safe_dirty "$path"; then
       log "WOULD-FORCE-REMOVE  [$CURRENT_REPO_NAME] $(basename "$path") — $branch merged, only generated churn dirty"
       removed=$((removed+1))
-    elif salvage_out=$(salvage_worktree "$path" --check-only); then
-      log "WOULD-SALVAGE-REMOVE  [$CURRENT_REPO_NAME] $(basename "$path") — $branch merged, only untracked notes dirty; would copy to salvage dir ($salvage_out)"
+    elif salvage_out=$(salvage_worktree "$path" --check-only) && lease_still_clear "$path"; then
+      log "WOULD-SALVAGE-REMOVE  [$CURRENT_REPO_NAME] $(basename "$path") — $branch merged, only session notes dirty; would copy to salvage dir ($salvage_out)"
       removed=$((removed+1))
     else
       log "WOULD-SKIP  [$CURRENT_REPO_NAME] $(basename "$path") — merged but worktree dirty; not forcing"
@@ -984,16 +993,23 @@ flush() {
     removed_freed_kb=$((removed_freed_kb + removal_sz))
   elif case "$remove_err" in *"locked"*) false ;; *) true ;; esac \
       && salvage_out=$(salvage_worktree "$path") \
+      && lease_still_clear "$path" \
       && force_err=$(LC_ALL=C git worktree remove --force "$path" 2>&1); then
     # BRO-4815: landed + only untracked session notes dirty. The notes were
     # copied to the salvage dir by the CLI first (it refuses on any tracked
     # change, symlink, big file, recent write or open handle). Single --force,
     # never -f -f; locked worktrees were skipped above and a lock seen in the
     # plain-remove error skips salvage so we never copy without removing.
-    log "SALVAGE-REMOVE [$CURRENT_REPO_NAME] $(basename "$path") — $branch merged, untracked notes copied ($salvage_out), worktree removed (branch kept)"
+    log "SALVAGE-REMOVE [$CURRENT_REPO_NAME] $(basename "$path") — $branch merged, session notes copied ($salvage_out), worktree removed (branch kept)"
     removed=$((removed+1))
     removed_freed_kb=$((removed_freed_kb + removal_sz))
   else
+    # BRO-8526: a job that resumed during the salvage scan holds a lease now.
+    # Stop here: the dirty-tree arm below would strip its node_modules/.next.
+    if [ -n "${salvage_out:-}" ] && ! lease_still_clear "$path"; then
+      log "SKIP  [$CURRENT_REPO_NAME] $(basename "$path") — $branch merged, but a job took its lease during the salvage scan; not removing or stripping"
+      skipped=$((skipped+1)); path="" branch=""; return
+    fi
     # BRO-2624: `git worktree remove` fails for more reasons than a dirty tree
     # (the LOCKED case is already preempted above, but a lock race between
     # that check and this remove call — or a submodule/permissions error —
@@ -1188,7 +1204,43 @@ while IFS=$'\t' read -r r_name r_path r_wtdir r_builddirs; do
   gc_one_repo "$r_name" "$r_path" "$r_wtdir" "${build_dirs_arr[@]+"${build_dirs_arr[@]}"}"
 done <<< "$GC_REPO_LINES"
 
-total_freed_kb=$((floor_freed_kb + strip_freed_kb + orphan_freed_kb + removed_freed_kb))
+# Self-healing headroom floor (BRO-8526). Landed job worktrees (the loop above)
+# are the first tier; if free space is still under HEADROOM_FLOOR_GB, the node
+# helper clears allowlisted regenerable caches (npm/Yarn/pip/node-gyp/CocoaPods,
+# old Playwright browser revisions, Codex app caches) one tier at a time,
+# re-measuring after each. It never touches worktrees, unmerged work, cookies,
+# browser profiles or credentials (isSafeCacheTarget). Fixture runs
+# (WORKTREE_GC_REPOS_JSON) skip it unless WORKTREE_GC_HEADROOM_HOME points the
+# helper at a temp home, so a test can never clear this Mac's real caches.
+HEADROOM_FLOOR_GB="${WORKTREE_GC_HEADROOM_FLOOR_GB:-40}"
+headroom_freed_kb=0
+HEADROOM_BELOW=0
+run_headroom_tiers() {
+  [[ "$HEADROOM_FLOOR_GB" =~ ^[0-9]+$ ]] && [ "$HEADROOM_FLOOR_GB" -gt 0 ] || return 0
+  [ -f "$SCRIPT_DIR/lib/disk-headroom-tiers.js" ] && command -v node >/dev/null 2>&1 || return 0
+  local args=(--floor-gb="$HEADROOM_FLOOR_GB" --measure-path="$PRIMARY_REPO") line
+  [ -d "$PRIMARY_REPO" ] || args=(--floor-gb="$HEADROOM_FLOOR_GB" --measure-path="$SCRIPT_DIR")
+  if [ -n "${WORKTREE_GC_REPOS_JSON:-}" ]; then
+    [ -n "${WORKTREE_GC_HEADROOM_HOME:-}" ] || return 0
+    args+=(--home="$WORKTREE_GC_HEADROOM_HOME")
+  fi
+  [ -n "${WORKTREE_GC_HEADROOM_FREE_GB:-}" ] && args+=(--free-gb="$WORKTREE_GC_HEADROOM_FREE_GB")
+  [ "$DRY_RUN" = "1" ] && args+=(--dry-run)
+  while IFS= read -r line; do
+    case "$line" in
+      "RESULT "*)
+        [[ "$line" =~ freed_kb=([0-9]+) ]] && headroom_freed_kb="${BASH_REMATCH[1]}"
+        [[ "$line" =~ below_floor=1 ]] && HEADROOM_BELOW=1 ;;
+      *) log "$line" ;;
+    esac
+  done < <(node "$SCRIPT_DIR/lib/disk-headroom-tiers.js" ${args[@]+"${args[@]}"} 2>&1)
+  if [ "$HEADROOM_BELOW" = "1" ]; then
+    log "ALERT: disk free still below headroom floor ${HEADROOM_FLOOR_GB}GB after the safe cache tiers (busy ones skipped); remaining space is unmerged worktrees, app data or personal files (see DISK line)"
+  fi
+}
+run_headroom_tiers
+
+total_freed_kb=$((floor_freed_kb + strip_freed_kb + orphan_freed_kb + removed_freed_kb + headroom_freed_kb))
 log "DONE  removed=$removed kept=$kept skipped=$skipped freed=$(human_kb "$total_freed_kb") (dry_run=$DRY_RUN)"
 
 # BRO-8178: publish free disk, worktree count and top consumers for the
@@ -1198,9 +1250,9 @@ log "DONE  removed=$removed kept=$kept skipped=$skipped freed=$(human_kb "$total
 if [ "$DRY_RUN" = "0" ] && [ -z "${WORKTREE_GC_REPOS_JSON:-}" ] && [ "${WORKTREE_GC_POST_DISK:-1}" != "0" ] \
     && command -v node >/dev/null 2>&1 && [ -f "$SCRIPT_DIR/lib/mac-disk-digest.js" ]; then
   if [ -n "$TIMEOUT_BIN" ]; then
-    disk_post=$("$TIMEOUT_BIN" 300s node "$SCRIPT_DIR/lib/mac-disk-digest.js" --post --repo="$PRIMARY_REPO" 2>&1)
+    disk_post=$("$TIMEOUT_BIN" 300s node "$SCRIPT_DIR/lib/mac-disk-digest.js" --post --repo="$PRIMARY_REPO" --floor-gb="$HEADROOM_FLOOR_GB" 2>&1)
   else
-    disk_post=$(node "$SCRIPT_DIR/lib/mac-disk-digest.js" --post --repo="$PRIMARY_REPO" 2>&1)
+    disk_post=$(node "$SCRIPT_DIR/lib/mac-disk-digest.js" --post --repo="$PRIMARY_REPO" --floor-gb="$HEADROOM_FLOOR_GB" 2>&1)
   fi
   log "DISK  ${disk_post:-mac/disk post produced no output}"
 fi
