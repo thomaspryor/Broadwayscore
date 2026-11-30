@@ -173,7 +173,7 @@ test('headroom CLI refuses a temp-path --home that symlinks to the real home (sh
       { encoding: 'utf8', env: { ...process.env, WORKTREE_GC_HEADROOM_IGNORE_BUSY: '1' } });
     assert.match(out, /--home rejected/);
     assert.doesNotMatch(out, /WOULD-CLEAN/);
-  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+  } finally { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
 test('run(): above the floor sizes nothing and deletes nothing', () => {
@@ -186,5 +186,5 @@ test('run(): above the floor sizes nothing and deletes nothing', () => {
     assert.equal(r.freed, 0);
     assert.deepEqual(r.picked, []);
     assert.ok(fs.existsSync(path.join(tmp, '.npm/_cacache/x')));
-  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+  } finally { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
