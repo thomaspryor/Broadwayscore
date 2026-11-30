@@ -18,16 +18,19 @@ test('breaker opens after the limit, fails fast during the cool-down, then probe
   let calls = 0; let up = false;
   const deps = { indexBreaker: {}, fetchText: async () => { calls++; if (up) return 'ok'; throw timeoutErr(); } };
   const opts = { baseMs: 0, sleep, method: 'WAYBACK_CDX', now };
-  for (let i = 0; i < UF.INDEX_BREAKER_LIMIT; i++) await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts));
-  // a timeout is not retried inside the call: one fetch per query
-  assert.equal(calls, UF.INDEX_BREAKER_LIMIT);
+  // a timeout is a too-heavy query: half weight, so twice as many open the breaker
+  const heavyLimit = UF.INDEX_BREAKER_LIMIT / UF.HEAVY_FAILURE_WEIGHT;
+  for (let i = 0; i < heavyLimit - 1; i++) await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts), (e) => !e.indexDown);
+  await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts), (e) => e.indexDown === true);
+  // and is not retried inside the call: one fetch per query
+  assert.equal(calls, heavyLimit);
   // open: no fetch
   await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts), (e) => e.indexDown === true);
-  assert.equal(calls, UF.INDEX_BREAKER_LIMIT);
+  assert.equal(calls, heavyLimit);
   // still open just before the cool-down ends
   t += UF.INDEX_BREAKER_COOLDOWN_MS - 1;
   await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts), (e) => e.indexDown === true);
-  assert.equal(calls, UF.INDEX_BREAKER_LIMIT);
+  assert.equal(calls, heavyLimit);
   // cool-down over and the archive answers: the probe runs and the breaker closes
   t += 2; up = true;
   assert.equal(await UF.fetchIndexWithRetry('q', deps, opts), 'ok');
@@ -57,14 +60,14 @@ test('a failed probe reopens the breaker for twice as long, capped', async () =>
 });
 
 test('a night of slow archive answers: later reviews still get Wayback after the cool-down (2026-11-30 replay)', async () => {
-  // 3 slow answers, then the archive recovers. Before BRO-8542 every later review read index_down_this_run.
+  // 6 slow answers (enough to open the breaker), then the archive recovers. Before BRO-8542 every later review read index_down_this_run.
   let t = 0; const now = () => t; let n = 0;
   const hits = 'https://www.telegraph.co.uk/theatre/what-to-see/julie-review/ 20180608090700 200\n';
-  const deps = { indexBreaker: {}, indexRetry: { baseMs: 0, sleep, now }, fetchText: async () => { n++; if (n <= 3) throw timeoutErr(); return hits; } };
+  const deps = { indexBreaker: {}, indexRetry: { baseMs: 0, sleep, now }, fetchText: async () => { n++; if (n <= 6) throw timeoutErr(); return hits; } };
   const ctx = { review: { showId: 'julie-west-end-2018', outletId: 'telegraph', publishDate: '2018-06-08' }, show: null, title: 'Julie',
     profile: { hosts: ['telegraph.co.uk'], prefixes: ['telegraph.co.uk/theatre'] }, hosts: ['telegraph.co.uk'], titleDirs: [] };
   const errors = [];
-  for (let i = 0; i < 8; i++) { const r = await UF.runMethod('WAYBACK_CDX', ctx, deps); errors.push(r.error); t += 3 * 60000; }
+  for (let i = 0; i < 14; i++) { const r = await UF.runMethod('WAYBACK_CDX', ctx, deps); errors.push(r.error); t += 3 * 60000; }
   assert.equal(errors.filter((e) => e === null).length >= 2, true, JSON.stringify(errors));
   assert.equal(errors[errors.length - 1], null);
 });
@@ -79,6 +82,17 @@ test('date-path outlets get year/month prefixes, not a host-wide scan', () => {
   assert.deepEqual(pq.map((q) => new URL(q).searchParams.get('url')), ['nypost.com/2024/04/', 'nypost.com/2024/05/', 'nypost.com/2024/06/']);
   // section prefixes still win
   assert.equal(new URL(UF.waybackQueries({ profile: { ...post, prefixes: ['nypost.com/theater'] }, title: 'Cabaret', window: { from: '20240327', to: '20240610', anchor: '20240421' } })[0]).searchParams.get('url'), 'nypost.com/theater/');
+});
+
+test('a 504 (the archive cutting a heavy scan) is not retried and needs twice as many to open the breaker; a narrow answer in between resets it', async () => {
+  let calls = 0; let ok = false;
+  const deps = { indexBreaker: {}, fetchText: async () => { calls++; if (ok) return 'x'; const e = new Error('HTTP 504'); e.status = 504; throw e; } };
+  const opts = { baseMs: 0, sleep, method: 'WAYBACK_CDX', now: () => 0 };
+  for (let i = 0; i < 5; i++) await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts), (e) => !e.indexDown);
+  assert.equal(calls, 5);
+  ok = true; await UF.fetchIndexWithRetry('q', deps, opts); ok = false;
+  for (let i = 0; i < 5; i++) await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts), (e) => !e.indexDown);
+  await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts), (e) => e.indexDown === true);
 });
 
 test('urlFindMethodErrorRates: partial runs are counted apart and do not trip the alert', () => {

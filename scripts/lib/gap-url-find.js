@@ -449,10 +449,13 @@ const INDEX_BREAKER_COOLDOWN_MS = 10 * 60000;
 const INDEX_BREAKER_MAX_COOLDOWN_MS = 60 * 60000;
 const defaultIndexBreaker = {};
 function resetIndexBreaker(b = defaultIndexBreaker) { for (const k of Object.keys(b)) delete b[k]; }
-// A query that ran out its timeout: the archive answers slow, not "no"; trying
-// the same scan again seconds later only doubles the wait (BRO-8542 probe: the
-// narrowest Wayback prefix query took 48s on 2026-11-30).
-const isTimeout = (e) => !!e && (e.name === 'TimeoutError' || e.name === 'AbortError' || /aborted|timeout/i.test(String(e.message || '')));
+// A query that ran out its time (our timeout, or the archive's own 60s cutoff,
+// a 504) was too heavy, not proof the index is down: narrow queries answered in
+// 17-48s on 2026-11-30 while section-wide regex scans 504'd at exactly 60s
+// (BRO-8542 probe). It counts half toward the breaker and is never retried
+// (the same scan 504s again, and the retry doubled each slow query's cost).
+const HEAVY_FAILURE_WEIGHT = 0.5;
+const isHeavyFailure = (e) => !!e && (e.status === 504 || e.name === 'TimeoutError' || e.name === 'AbortError' || /aborted|timeout/i.test(String(e.message || '')));
 function indexDownError() { const e = new Error('index_down_this_run'); e.indexDown = true; return e; }
 async function fetchIndexWithRetry(q, deps, { tries = 2, baseMs = 10000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), method = null, now = Date.now, cooldownMs = INDEX_BREAKER_COOLDOWN_MS, maxCooldownMs = INDEX_BREAKER_MAX_COOLDOWN_MS } = {}) {
   let last;
@@ -478,14 +481,15 @@ async function fetchIndexWithRetry(q, deps, { tries = 2, baseMs = 10000, sleep =
       last = e;
       const transient = !e.status || [429, 500, 502, 503, 504].includes(e.status);
       if (!transient) throw e;
-      if (method) breaker[method] = (breaker[method] || 0) + 1;
+      const heavy = isHeavyFailure(e);
+      if (method) breaker[method] = (breaker[method] || 0) + (heavy ? HEAVY_FAILURE_WEIGHT : 1);
       if (method && breaker[method] >= INDEX_BREAKER_LIMIT) {
         const cool = breaker[coolKey] ? Math.min(breaker[coolKey] * 2, maxCooldownMs) : cooldownMs;
         breaker[coolKey] = cool;
         breaker[openKey] = now() + cool;
         last.indexDown = true; throw last;
       }
-      if (isTimeout(e)) throw e;
+      if (heavy) throw e;
       if (i < n - 1) await sleep(baseMs * (i + 1) * (i + 1));
     }
   }
@@ -966,7 +970,7 @@ module.exports = { urlFindSerpYield, recommendUrlFindBudget, URL_FIND_BASE_BUDGE
   planUrlFindWork,
   fallbackUrlFindSlot,
   probeLedgerRow,
-  buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, METHOD_DONE, URL_FIND_POLICY, fetchIndexWithRetry, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, windowMonths,
+  buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, METHOD_DONE, URL_FIND_POLICY, fetchIndexWithRetry, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowMonths,
   METHODS, SITEMAP_ADAPTERS, titleTokens, pathWords, slugTitleScore, dateWindow, learnOutletProfile, extractOutboundLinks,
   rankCandidates, cdxFilterToken, waybackQueries, learnTitleStartDirs, titleStartQueries, yearWindow, parseCdxCandidates, learnSlugTemplates, slugify, sitemapDays,
   parseSitemapLocs, aggregatorFilesFor, runMethod, defaultDeps, commonCrawlQueries, parseCcCandidates, setCcCollections,
