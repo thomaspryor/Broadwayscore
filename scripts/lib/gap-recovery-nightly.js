@@ -83,7 +83,7 @@ function planCounts(candidates) {
   // parked rows (gap-terminal.openDisposition), which are listed by reason, never hidden.
   let openActionable = 0; let openWaiting = 0; const parked = {};
   for (const c of candidates || []) {
-    const d = require('./gap-terminal').openDisposition(c);
+    const d = require('./gap-open-disposition').openDisposition(c);
     if (d.parked) parked[d.disposition] = (parked[d.disposition] || 0) + 1;
     else { openActionable++; if (d.disposition === 'waiting') openWaiting++; }
     // BRO-7942: a wrongShow/wrongProduction record is not a recoverable gap (the gate refuses it

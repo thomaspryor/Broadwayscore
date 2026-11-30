@@ -67,7 +67,7 @@ function reasonText(row) {
  * @returns {Array<object>}
  */
 function buildItems({ plan, ledgerRows }) {
-  const { openDisposition } = require('./gap-terminal');
+  const { openDisposition } = require('./gap-open-disposition');
   const cands = new Map(((plan && plan.candidates) || []).map((c) => [c.reviewKey, c]));
   // ledger order is not file order (union-merged rows): the ledger's own index sorts and drops inert probes
   const L = require('./gap-recovery-ledger');
@@ -112,7 +112,7 @@ function summarize(items) {
   for (const i of items) s[i.status]++;
   const open = items.filter((i) => i.status !== ST.REC && i.status !== ST.PEND);
   // split the open ones exactly as planCounts does (a recovered-but-still-short review can be parked or waiting too)
-  const parked = open.filter((i) => i.disposition && require('./gap-terminal').openDisposition.PARKED.has(i.disposition)).length;
+  const parked = open.filter((i) => i.disposition && require('./gap-open-disposition').openDisposition.PARKED.has(i.disposition)).length;
   const waiting = open.filter((i) => i.disposition === 'waiting').length;
   return { total: items.length, byStatus: s, open: open.length, parked, actionable: open.length - parked, waiting };
 }
