@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T08:45:10.066Z",
+  "generatedAt": "2026-11-30T09:06:13.108Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -754,25 +754,24 @@
       "status": "open",
       "slug": "adriana-mater-english-national-opera-west-end",
       "thumbnail": "/images/shows/adriana-mater-english-national-opera-west-end-2026/thumbnail.webp",
-      "siteScore": 69.6,
-      "liveScore": 69,
-      "scoreDrift": -0.5999999999999943,
+      "siteScore": 64.67,
+      "liveScore": 64,
+      "scoreDrift": -0.6700000000000017,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 5,
+      "total": 6,
       "t1": 2,
-      "t2": 1,
+      "t2": 2,
       "t3": 2,
       "positive": 3,
       "mixed": 2,
-      "negative": 0,
+      "negative": 1,
       "readiness": {
         "ready": false,
         "reasons": [
-          "5/8 total",
+          "6/8 total",
           "T1:2/3",
-          "T2:1/2",
           "hi-conf:5/6"
         ],
         "highConfidence": 5,
@@ -871,10 +870,6 @@
           "isDualMarket": false
         },
         {
-          "name": "The Reviews Hub",
-          "isDualMarket": false
-        },
-        {
           "name": "LondonTheatre1",
           "isDualMarket": false
         },
@@ -942,6 +937,18 @@
           "p": 3,
           "m": 2,
           "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-11-30T09:06:13.108Z",
+          "rc": 6,
+          "s": 64.67,
+          "t1": 2,
+          "t2": 2,
+          "t3": 2,
+          "p": 3,
+          "m": 2,
+          "n": 1,
           "bc": "waiting"
         }
       ]
