@@ -13,6 +13,7 @@
  *                (the BRO-8440 thestage--matt-barton case)          -> listed, needs a look
  *   flagged      verdict says another production (the rebuild excludes it) -> not a leak
  *   acked        a reviewer judged it a transfer / same production  -> data/audit/url-place-judged.json
+ *                (ack = { why, url }; an ack whose url differs from the file's is stale and ignored)
  * Pure selectors take the loaded reviews; the file readers only join review-text files.
  * Rows carry file paths, outlet ids and place names, never review text.
  */
@@ -23,6 +24,22 @@ const { showMarket } = require('./other-production-signal');
 const { computeCvIsStale } = require('./review-guards');
 
 const ACK_FILE = path.join(__dirname, '..', '..', 'data', 'audit', 'url-place-judged.json');
+
+/**
+ * An ack value is `{ why, url }` (BRO-8461: url = the article url that was judged) or, for legacy
+ * entries, a bare reason string. Legacy acks carry no url, so they stay honoured (they were all
+ * judged on the file that exists today; collectUrlPlaceHits cannot tell otherwise). New acks MUST
+ * carry the url: a re-scrape that puts a different article under the same file then stops matching
+ * and the row is unjudged again.
+ * @returns {'none'|'acked'|'stale'}
+ */
+function ackStatus(acks, key, fileUrl) {
+  if (!acks || !Object.prototype.hasOwnProperty.call(acks, key)) return 'none';
+  const v = acks[key];
+  const judgedUrl = v && typeof v === 'object' ? v.url : null;
+  if (!judgedUrl) return 'acked'; // legacy, no url recorded
+  return judgedUrl === fileUrl ? 'acked' : 'stale';
+}
 
 function loadAcks(file = ACK_FILE) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')).judged || {}; } catch { return {}; }
@@ -48,7 +65,7 @@ function classifyUrlPlaceFile(d, show) {
 /**
  * Join included reviews (data/reviews.json rows) to their review-text files and classify.
  * @param {{reviews: Array<{showId:string,url?:string}>, shows: object[], reviewTextsDir: string, acks?: object}} o
- * @returns {Array<{showId:string,file:string,outletId:string|null,place:string,state:string,acked:boolean}>}
+ * @returns {Array<{showId:string,file:string,outletId:string|null,place:string,state:string,acked:boolean,ackStale:boolean}>}
  */
 function collectUrlPlaceHits({ reviews, shows, reviewTextsDir, acks = {} }) {
   const showById = new Map(shows.map((s) => [s.id, s]));
@@ -70,7 +87,8 @@ function collectUrlPlaceHits({ reviews, shows, reviewTextsDir, acks = {} }) {
       if (!d.url || !urls.has(d.url)) continue;
       const c = classifyUrlPlaceFile(d, show);
       if (!c) continue;
-      out.push({ showId, file, outletId: d.outletId || null, place: c.place, state: c.state, acked: Object.prototype.hasOwnProperty.call(acks, `${showId}/${file}`) });
+      const ack = ackStatus(acks, `${showId}/${file}`, d.url);
+      out.push({ showId, file, outletId: d.outletId || null, place: c.place, state: c.state, acked: ack === 'acked', ackStale: ack === 'stale' });
     }
   }
   return out;
@@ -95,4 +113,4 @@ function urlPlaceMayStoreExclusion(result) {
   return Boolean(result && result.wrongProduction === true && result.confidence === 'high' && !result.wrongArticle && !result.isFilmTv);
 }
 
-module.exports = { urlPlaceMayStoreExclusion, ACK_FILE, loadAcks, classifyUrlPlaceFile, collectUrlPlaceHits, unjudged, contradicted, selectUrlPlaceUnjudged };
+module.exports = { ackStatus, urlPlaceMayStoreExclusion, ACK_FILE, loadAcks, classifyUrlPlaceFile, collectUrlPlaceHits, unjudged, contradicted, selectUrlPlaceUnjudged };

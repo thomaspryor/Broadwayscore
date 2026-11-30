@@ -6,7 +6,7 @@
  * verdict contradicts. Acceptance: 0 unjudged.
  *
  * Usage: node scripts/audit-url-place-included.js [--strict] [--alert] [--counts=PATH] [--json=PATH]
- *   --strict  exit 1 when any unjudged hit remains
+ *   --strict  exit 1 when any unjudged or contradicted hit remains
  *   --alert   file/refresh worker cards (audit-alert router); clears them when clean
  */
 const fs = require('fs');
@@ -33,8 +33,8 @@ const hits = collectUrlPlaceHits({
   reviews: R.reviews || R, shows: S.shows || S,
   reviewTextsDir, acks: loadAcks(),
 });
-const out = { hits: hits.length, unjudged: unjudged(hits), contradicted: contradicted(hits), acked: hits.filter((h) => h.acked).length, flagged: hits.filter((h) => h.state === 'flagged').length };
-console.log(`url-place included hits=${out.hits} unjudged=${out.unjudged.length} contradicted=${out.contradicted.length} acked=${out.acked} flaggedByVerifier=${out.flagged}`);
+const out = { hits: hits.length, unjudged: unjudged(hits), contradicted: contradicted(hits), acked: hits.filter((h) => h.acked).length, flagged: hits.filter((h) => h.state === 'flagged').length, staleAcks: hits.filter((h) => h.ackStale).length };
+console.log(`url-place included hits=${out.hits} unjudged=${out.unjudged.length} contradicted=${out.contradicted.length} acked=${out.acked} flaggedByVerifier=${out.flagged} staleAcks=${out.staleAcks}`);
 for (const h of [...out.unjudged, ...out.contradicted]) console.log(`  ${h.state} ${h.showId}/${h.file} (${h.place})`);
 const arg = (n) => argv.find((a) => a.startsWith(`--${n}=`));
 if (arg('counts')) fs.writeFileSync(arg('counts').split('=')[1], JSON.stringify({ generatedAt: new Date().toISOString(), hits: out.hits, unjudged: out.unjudged.length, contradicted: out.contradicted.length, acked: out.acked, flaggedByVerifier: out.flagged }, null, 2) + '\n');
@@ -45,5 +45,5 @@ if (arg('json')) fs.writeFileSync(arg('json').split('=')[1], JSON.stringify(out,
     const { routeAuditDecisions } = require('./lib/audit-alert');
     await routeAuditDecisions(decideUrlPlaceAlerts(out), 'audit-url-place-included');
   }
-  process.exitCode = argv.includes('--strict') && out.unjudged.length ? 1 : 0;
+  process.exitCode = argv.includes('--strict') && (out.unjudged.length || out.contradicted.length) ? 1 : 0;
 })().catch((err) => { console.error(`audit-url-place-included: alert step failed: ${err.stack || err.message}`); process.exitCode = 3; });

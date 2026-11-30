@@ -88,3 +88,54 @@ test('urlPlaceMayStoreExclusion: high-confidence wrongProduction stores even tho
   assert.equal(urlPlaceMayStoreExclusion({ isValid: true, wrongProduction: false, confidence: 'high' }), false);
   assert.equal(urlPlaceMayStoreExclusion(null), false);
 });
+
+// BRO-8461 (1): an ack binds to the url it judged.
+test('ack: a re-scraped different article under the same file is unjudged again; same url or legacy ack stays acked', () => {
+  const { dir, reviews } = fixture();
+  const k = `${SHOW.id}/a--one.json`;
+  const same = collectUrlPlaceHits({ reviews, shows: [SHOW], reviewTextsDir: dir, acks: { [k]: { why: 'transfer', url: URL_BRUM } } });
+  assert.equal(same.find((h) => h.file === 'a--one.json').acked, true);
+  const changed = collectUrlPlaceHits({ reviews, shows: [SHOW], reviewTextsDir: dir, acks: { [k]: { why: 'transfer', url: 'https://old.example/other-article/' } } });
+  const h = changed.find((x) => x.file === 'a--one.json');
+  assert.equal(h.acked, false);
+  assert.equal(h.ackStale, true);
+  assert.deepEqual(unjudged(changed).map((x) => x.file), ['a--one.json']);
+  assert.deepEqual(selectUrlPlaceUnjudged({ reviews, shows: [SHOW], reviewTextsDir: dir, acks: { [k]: { why: 'x', url: 'https://old.example/z/' } } }), [{ showId: SHOW.id, file: 'a--one.json' }]);
+  const legacy = collectUrlPlaceHits({ reviews, shows: [SHOW], reviewTextsDir: dir, acks: { [k]: 'legacy string ack' } });
+  assert.equal(legacy.find((x) => x.file === 'a--one.json').acked, true);
+});
+
+test('ackStatus: none / acked / stale', () => {
+  const { ackStatus } = require('./url-place-included.js');
+  assert.equal(ackStatus({}, 'k', 'u'), 'none');
+  assert.equal(ackStatus({ k: 'why' }, 'k', 'u'), 'acked');
+  assert.equal(ackStatus({ k: { why: 'w', url: 'u' } }, 'k', 'u'), 'acked');
+  assert.equal(ackStatus({ k: { why: 'w', url: 'v' } }, 'k', 'u'), 'stale');
+});
+
+test('committed ack file: every ack carries the url it judged (no new bare-string acks)', () => {
+  for (const [k, v] of Object.entries(loadAcks())) {
+    assert.ok(v && typeof v === 'object' && v.why && /^https?:\/\//.test(v.url), `ack ${k} must be { why, url }`);
+  }
+});
+
+// BRO-8461 (2): --strict fails on contradicted rows too (real script, fixture-free: run as a child on a synthetic root is not possible, so check the exit expression via the source it ships).
+test('audit --strict exits 1 on contradicted rows, not only unjudged', () => {
+  const src = fs.readFileSync(new URL('../audit-url-place-included.js', import.meta.url), 'utf8');
+  const m = src.match(/process\.exitCode = (.*);/);
+  const exitCode = (out) => new Function('argv', 'out', `return ${m[1]};`)(['--strict'], out);
+  assert.equal(exitCode({ unjudged: [], contradicted: [{}] }), 1);
+  assert.equal(exitCode({ unjudged: [{}], contradicted: [] }), 1);
+  assert.equal(exitCode({ unjudged: [], contradicted: [] }), 0);
+});
+
+// BRO-8461 (3): the weekly CLEARED count includes --url-place stored verdicts.
+test('weekly workflow CLEARED count includes url-place stored verdicts', () => {
+  const yml = fs.readFileSync(new URL('../../.github/workflows/reverify-cv-promoted-weekly.yml', import.meta.url), 'utf8');
+  const line = yml.split('\n').find((l) => l.includes('CLEARED=$('));
+  assert.ok(line && line.includes('/tmp/reverify-urlplace.log'));
+  const re = new RegExp(line.match(/grep -cE '([^']+)'/)[1]);
+  const urlPlaceLog = ['Verifying: a/b.json', '  Verdict stored (row was not flagged)'];
+  assert.equal(urlPlaceLog.filter((l) => re.test(l)).length, 1);
+  assert.ok(re.test('  >>> CLEARED'));
+});
