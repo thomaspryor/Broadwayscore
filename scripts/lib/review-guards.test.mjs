@@ -843,3 +843,30 @@ test('CV non-review promotion distinguishes excerpt scores from body scores', ()
   assert.equal(cvWrongArticlePromotion(data, { ...cv, articleType: 'preview' }), 'advisory');
   assert.equal(cvWrongArticlePromotion({ ...data, llmMetadata: {}, llmScore: { ...data.llmScore, keyPhrases: [null] } }, cv), 'advisory');
 });
+
+test('BRO-8581: CV non-review verdict on truncated input is non-conclusive; excerpt score lift broadens for complete bodies', () => {
+  const { cvWrongArticlePromotion, cvVerdictInputTruncated } = require('./review-guards.js');
+  const base = {
+    fullText: 'A feature about the cast and plot of the show. It describes the staging at length.',
+    dtliExcerpt: 'The production is lively and thoroughly enjoyable.',
+    llmScore: { score: 75, confidence: 'high', keyPhrases: [{ quote: 'The production is lively and thoroughly enjoyable.' }] },
+    llmMetadata: { textSource: { type: 'excerpt' } },
+  };
+  const cv = { wrongArticle: true, wrongProduction: false, confidence: 'high', isValid: false, articleType: 'feature', reasoning: 'A feature, not a review.' };
+  // Complete body, verdict not on cut-off text: excerpt score no longer vetoes (any articleType).
+  assert.equal(cvWrongArticlePromotion(base, cv), 'nonReview');
+  // Verdict formed on cut-off text (Come From Away / Oh Mary shape): stays advisory.
+  const trunc = { ...cv, truncated: true, issues: ['Text is truncated mid-sentence'] };
+  assert.equal(cvWrongArticlePromotion(base, trunc), 'advisory');
+  assert.equal(cvWrongArticlePromotion(base, { ...cv, truncatedFetch: true }), 'advisory');
+  assert.equal(cvWrongArticlePromotion({ ...base, contentTier: 'truncated' }, cv), 'advisory');
+  assert.equal(cvWrongArticlePromotion({ ...base, fullText: base.fullText.replace(/\.$/, ' and the') }, cv), 'advisory');
+  // The existing news/closing carve-out also respects truncation.
+  const closing = { ...cv, articleType: 'news', reasoning: 'A closing announcement.' };
+  assert.equal(cvWrongArticlePromotion(base, closing), 'nonReview');
+  assert.equal(cvWrongArticlePromotion(base, { ...closing, truncated: true, reasoning: 'A closing announcement; text cut off.' }), 'advisory');
+  // wrongShow family is not broadened.
+  assert.equal(cvWrongArticlePromotion(base, { ...cv, wrongProduction: true }), 'advisory');
+  assert.equal(cvVerdictInputTruncated(cv, base), false);
+  assert.equal(cvVerdictInputTruncated(trunc, base), true);
+});

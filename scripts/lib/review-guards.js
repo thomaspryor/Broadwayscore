@@ -2290,6 +2290,24 @@ function cvWrongArticleFamily(cv) {
 }
 
 /**
+ * BRO-8581: was this CV verdict formed on cut-off text? Then "not a review" is
+ * non-conclusive (22 live files; Come From Away / Oh Mary / Topdog were real
+ * reviews judged on a lede). True when the verifier says the text is cut off,
+ * the collector stamped truncatedFetch, the file's tier is truncated/excerpt/stub,
+ * or the stored body stops mid-word.
+ */
+const CV_INPUT_TRUNCATION_TEXT = /\btruncat|\bcut off\b|\bcuts off\b|\bmid-sentence\b|\babrupt|\bpaywall|\bfragment\b/i;
+function cvVerdictInputTruncated(cv, data) {
+  if (!cv) return false;
+  if (cv.truncatedFetch === true) return true;
+  if (data && ['truncated', 'excerpt', 'stub'].includes(data.contentTier)) return true;
+  const said = [...(Array.isArray(cv.issues) ? cv.issues : []), cv.reasoning || ''].join(' ');
+  if (cv.truncated === true && CV_INPUT_TRUNCATION_TEXT.test(said)) return true;
+  const text = String((data && data.fullText) || '').trim();
+  return text.length > 0 && /[A-Za-z0-9,]$/.test(text);
+}
+
+/**
  * BRO-6233: where the rebuild's CV pre-passes (the main one and the upcoming-
  * show one) route a contentVerification wrongArticle verdict. One predicate
  * for both pre-passes and for scoring-delta.js's replay, so an edit to the
@@ -2325,9 +2343,13 @@ function cvWrongArticlePromotion(data, cv, ctx = {}) {
       return phrase.length >= 30 && !body.includes(phrase) &&
         require('./excerpt-fields').EXCERPT_FIELDS.some(field => normalize(data[field]).includes(phrase));
     }));
-  const ensembleSaysReview = hasHighConfidenceLlmScore(data) &&
-    !(family === 'nonReview' && cv.confidence === 'high' && cv.articleType === 'news' &&
-      /\bclosing\b/i.test(String(cv.reasoning || '')) && body && excerptScore);
+  // BRO-8581: an excerpt-sourced score no longer vetoes a high-confidence not-a-review
+  // verdict on the fetched body, but only when the verdict was NOT formed on cut-off text.
+  const excerptLift = family === 'nonReview' && cv.confidence === 'high' && !!body && excerptScore &&
+    !cvVerdictInputTruncated(cv, data) &&
+    // 'preview' stays advisory (the verifier labels real previews-period reviews so); 'news' needs the closing cue.
+    cv.articleType !== 'preview' && (cv.articleType !== 'news' || /\bclosing\b/i.test(String(cv.reasoning || '')));
+  const ensembleSaysReview = hasHighConfidenceLlmScore(data) && !excerptLift;
   const blocked = ensembleSaysReview || skipLondon || data.allowEarlyDate || data.allowCrossMarket;
   if (family === 'nonReview' && !blocked && !cvPartialWindow && data.isNonReview !== true
       && !cvNonReviewHumanCleared(data) && !laneHolds('nonReview')) return 'nonReview';
@@ -7364,6 +7386,7 @@ module.exports = {
   cvArticleTypeVerdictIsPartialWindow,
   CV_ARTICLE_TYPE_NON_REVIEW,
   cvWrongArticlePromotion,
+  cvVerdictInputTruncated,
   wrongShowCleared,
   wrongShowExplicitlyCleared,
   invalidTierVerdict,
