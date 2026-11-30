@@ -157,6 +157,8 @@ test('evaluateEligibility: pure predicates', () => {
   assert.equal(evaluateEligibility({ ...base, entries: [{ xy: ' M', path: 'STATE.md' }, { xy: ' M', path: 'data/audit/l.jsonl' }] }).eligible, true);
   assert.equal(evaluateEligibility({ ...base, entries: [{ xy: ' M', path: 'docs/STATE.md' }] }).eligible, false);
   assert.equal(evaluateEligibility({ ...base, entries: [{ xy: 'A ', path: 'STATE.md' }] }).eligible, false);
+  assert.equal(evaluateEligibility({ ...base, entries: [{ xy: 'MM', path: 'STATE.md' }] }).eligible, false, 'staged note version would be lost');
+  assert.equal(evaluateEligibility({ ...base, entries: [{ xy: 'M ', path: 'STATE.md' }] }).eligible, false);
   assert.equal(evaluateEligibility({ ...base, entries: [{ xy: ' M', path: 'data/audit/l.jsonl' }], files: [] }).eligible, false);
 });
 

@@ -345,6 +345,14 @@ is_safe_dirty() {
 # the salvage of untracked-only notes. stdout = its one-line JSON verdict; exit
 # 0 only when eligible (and, without --check-only, copied). Missing node/lib =>
 # not eligible, so the old keep-it behaviour is the fallback.
+# BRO-8526: re-check the job lease right before a salvage --force remove. The
+# salvage CLI's status + lsof scan can take ~45s; a job that resumed in that
+# window holds a lease, and its worktree must not go. Missing helper = keep.
+lease_still_clear() {
+  [ -f "$SCRIPT_DIR/lib/worktree-live-lease-check.js" ] || return 1
+  gc_probe 10 node "$SCRIPT_DIR/lib/worktree-live-lease-check.js" --path="$1" >/dev/null 2>&1
+  [ "$?" = "1" ]
+}
 salvage_worktree() {
   command -v node >/dev/null 2>&1 && [ -f "$SCRIPT_DIR/lib/worktree-gc-salvage.js" ] || return 1
   node "$SCRIPT_DIR/lib/worktree-gc-salvage.js" --path="$1" "${@:2}" 2>/dev/null
@@ -985,6 +993,7 @@ flush() {
     removed_freed_kb=$((removed_freed_kb + removal_sz))
   elif case "$remove_err" in *"locked"*) false ;; *) true ;; esac \
       && salvage_out=$(salvage_worktree "$path") \
+      && lease_still_clear "$path" \
       && force_err=$(LC_ALL=C git worktree remove --force "$path" 2>&1); then
     # BRO-4815: landed + only untracked session notes dirty. The notes were
     # copied to the salvage dir by the CLI first (it refuses on any tracked

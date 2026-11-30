@@ -92,6 +92,8 @@ const POST_EVERY_MS = 6 * 3600e3;
  *  recently, skipping" while 17GB free), so post every GC run until it recovers. */
 function shouldPost({ last, nowMs, freeGb, floorGb }) {
   if (Number.isFinite(freeGb) && Number.isFinite(floorGb) && floorGb > 0 && freeGb < floorGb) return true;
+  // Recovered since a LOW post: publish it now, or the stale LOW line lingers 6h.
+  if (last && last.low) return true;
   if (!last || !Number.isFinite(Date.parse(last.at))) return true;
   return nowMs - Date.parse(last.at) >= POST_EVERY_MS;
 }
@@ -167,7 +169,7 @@ function postCli(argv) {
   if (dry) { console.log(`mac/disk (dry-run) would post on ${sha.slice(0, 10)}: ${desc}`); return 0; }
   execFileSync('gh', ['api', '-X', 'POST', 'repos/thomaspryor/Broadwayscore/statuses/' + sha,
     '-f', 'state=success', '-f', `context=${DISK_STATUS_CONTEXT}`, '-f', `description=${desc}`], { stdio: 'pipe', timeout: 20000 });
-  fs.writeFileSync(stateFile, `${JSON.stringify({ sha, at: new Date(now).toISOString(), line })}\n`);
+  fs.writeFileSync(stateFile, `${JSON.stringify({ sha, at: new Date(now).toISOString(), line, low: line.startsWith('LOW DISK') })}\n`);
   console.log(`mac/disk posted on ${sha.slice(0, 10)}: ${desc}`);
   return 0;
 }

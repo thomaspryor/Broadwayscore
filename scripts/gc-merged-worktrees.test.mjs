@@ -54,43 +54,54 @@ test('selectTiers: nothing at/above the floor, escalates in order until projecte
 test('isSafeCacheTarget: allowlisted caches only; never credentials, cookies, profiles or worktrees', () => {
   const h = '/Users/u';
   for (const ok of ['.npm/_cacache', 'Library/Caches/CocoaPods', 'Library/Caches/com.openai.codex', 'Library/Caches/Codex',
-    'Library/Caches/Yarn', 'Library/Caches/ms-playwright/chromium-1100']) assert.equal(tiers.isSafeCacheTarget(path.join(h, ok), h), true, ok);
+    'Library/Caches/Yarn']) assert.equal(tiers.isSafeCacheTarget(path.join(h, ok), h), true, ok);
   for (const bad of ['.ssh', '.aws/credentials', 'Library/Keychains', 'Library/Cookies', 'Library/Caches/BroadwayScorecard/browser-profiles',
     'Library/Caches/BroadwayScorecard', 'Library/Caches', '.npm', 'Broadwayscore/.claude/worktrees/job-x', 'Library/Caches/ms-playwright',
-    'Library/Caches/ms-playwright/.links', 'Library/Caches/CocoaPods/../../../.ssh', 'Library/Messages']) {
+    'Library/Caches/ms-playwright/chromium-1100', 'Library/Caches/CocoaPods/../../../.ssh', 'Library/Messages']) {
     assert.equal(tiers.isSafeCacheTarget(path.join(h, bad), h), false, bad);
   }
   assert.equal(tiers.isSafeCacheTarget('/Users/other/Library/Caches/CocoaPods', h), false, 'outside home');
   for (const t of tiers.defaultTiers(h)) for (const p of t.targets || []) assert.equal(tiers.isSafeCacheTarget(p, h), true, `default target ${p} allowlisted`);
 });
 
-test('oldPlaywrightRevisions keeps the newest revision of each browser', () => {
-  assert.deepEqual(tiers.oldPlaywrightRevisions(['chromium-1100', 'chromium-1234', 'ffmpeg-1011', 'chromium_headless_shell-1234', 'b', '.links', 'webkit-2000', 'webkit-1990']).sort(),
-    ['chromium-1100', 'webkit-1990']);
+test('busyProcess: a tier whose tool is running is skipped', () => {
+  assert.equal(tiers.busyProcess(['npm', 'pod'], (n) => n === 'pod'), 'pod');
+  assert.equal(tiers.busyProcess(['npm'], () => false), null);
 });
 
-test('run(): real deletes in a temp home, escalates through every tier while still short, spares unlisted dirs', () => {
+test('run(): real deletes in a temp home, re-measures per tier, spares unlisted, busy and symlinked dirs', () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'headroom-'));
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'headroom-outside-'));
   try {
-    const mk = (rel, mb) => { const d = path.join(home, rel); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'blob'), Buffer.alloc(mb * 1024 * 1024)); };
+    const mk = (rel, mb, root = home) => { const d = path.join(root, rel); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'blob'), Buffer.alloc(mb * 1024 * 1024)); };
     mk('.npm/_cacache', 2); mk('Library/Caches/CocoaPods', 1); mk('Library/Caches/com.openai.codex', 1);
-    mk('Library/Caches/ms-playwright/chromium-1', 1); mk('Library/Caches/ms-playwright/chromium-2', 1);
+    mk('Library/Caches/ms-playwright/chromium-1', 1);
     mk('Library/Caches/BroadwayScorecard/browser-profiles', 1);
+    mk('victim', 1, outside);
+    fs.symlinkSync(path.join(outside, 'victim'), path.join(home, 'Library/Caches/Yarn'));
     const lines = [];
     // Floor 1GB above a faked 0GB start: 2MB+1MB never reach it, so every tier runs.
-    const r = tiers.run({ floorGb: 1, freeGbOverride: 0, home, log: (l) => lines.push(l) });
-    assert.deepEqual(r.picked, ['package-caches', 'playwright-old-browsers', 'codex-caches']);
-    for (const gone of ['.npm/_cacache', 'Library/Caches/CocoaPods', 'Library/Caches/com.openai.codex', 'Library/Caches/ms-playwright/chromium-1']) assert.ok(!fs.existsSync(path.join(home, gone)), gone);
-    assert.ok(fs.existsSync(path.join(home, 'Library/Caches/ms-playwright/chromium-2')), 'newest browser kept');
+    const r = tiers.run({ floorGb: 1, freeGbOverride: 0, home, log: (l) => lines.push(l), isRunning: () => false });
+    assert.deepEqual(r.picked, ['package-caches', 'codex-caches']);
+    for (const gone of ['.npm/_cacache', 'Library/Caches/CocoaPods', 'Library/Caches/com.openai.codex']) assert.ok(!fs.existsSync(path.join(home, gone)), gone);
+    assert.ok(fs.existsSync(path.join(home, 'Library/Caches/ms-playwright/chromium-1/blob')), 'playwright browsers are not a tier');
     assert.ok(fs.existsSync(path.join(home, 'Library/Caches/BroadwayScorecard/browser-profiles/blob')), 'scraper profiles kept');
-    assert.ok(lines.some((l) => /^ESCALATE  headroom floor 1GB: tiers=package-caches,playwright-old-browsers,codex-caches freed /.test(l)), lines.join('\n'));
+    assert.ok(fs.existsSync(path.join(outside, 'victim/blob')), 'symlinked cache target not followed');
+    assert.ok(lines.some((l) => /^ESCALATE  headroom floor 1GB: tiers=package-caches,codex-caches freed /.test(l)), lines.join('\n'));
     assert.equal(r.below, 1);
     // Above the floor: nothing runs, nothing is deleted.
     mk('.npm/_cacache', 1);
-    const r2 = tiers.run({ floorGb: 40, freeGbOverride: 45, home, log: () => {} });
+    const r2 = tiers.run({ floorGb: 40, freeGbOverride: 45, home, log: () => {}, isRunning: () => false });
     assert.deepEqual(r2.picked, []);
     assert.ok(fs.existsSync(path.join(home, '.npm/_cacache/blob')));
-  } finally { fs.rmSync(home, { recursive: true, force: true }); }
+    // Busy tool: its tier is skipped, the next tier still runs.
+    mk('Library/Caches/Codex', 1);
+    const l3 = [];
+    const r3 = tiers.run({ floorGb: 1, freeGbOverride: 0, home, log: (l) => l3.push(l), isRunning: (n) => n === 'npm' });
+    assert.deepEqual(r3.picked, ['codex-caches']);
+    assert.ok(fs.existsSync(path.join(home, '.npm/_cacache/blob')), 'npm cache kept while npm runs');
+    assert.ok(l3.some((l) => /SKIP  headroom tier=package-caches — npm is running/.test(l)));
+  } finally { fs.rmSync(home, { recursive: true, force: true }); fs.rmSync(outside, { recursive: true, force: true }); }
 });
 
 test('mac/disk report: 6h throttle above the floor, every run below it, LOW line fits a status description', () => {
@@ -100,6 +111,7 @@ test('mac/disk report: 6h throttle above the floor, every run below it, LOW line
   assert.equal(macDisk.shouldPost({ last, nowMs: now, freeGb: 17, floorGb: 40 }), true, 'below floor bypasses throttle');
   assert.equal(macDisk.shouldPost({ last: { at: '2026-11-28T05:00:00Z' }, nowMs: now, freeGb: 50, floorGb: 40 }), true);
   assert.equal(macDisk.shouldPost({ last, nowMs: now, freeGb: NaN, floorGb: 40 }), false);
+  assert.equal(macDisk.shouldPost({ last: { ...last, low: true }, nowMs: now, freeGb: 50, floorGb: 40 }), true, 'recovery after a LOW post is published at once');
   const line = macDisk.macDiskLine({ freeGb: 17, floorGb: 40, worktrees: { total: 24, job: 20 },
     sizes: [{ label: 'job BRO-8393', kb: 4.2 * GB }, { label: 'Caches', kb: 14 * GB }, { label: 'job BRO-8416', kb: 3.5 * GB }] });
   assert.match(line, /^LOW DISK: Mac 17GB free < 40GB floor/);
@@ -120,7 +132,7 @@ test('gc-merged-worktrees.sh runs the headroom tiers after the worktree pass (fi
     fs.writeFileSync(path.join(home, 'Library/Caches/CocoaPods/blob'), Buffer.alloc(1024 * 1024));
     const env = { ...process.env, WORKTREE_GC_LOG: path.join(tmp, 'gc.log'), WORKTREE_GC_LOCK_DIR: path.join(tmp, 'gc.lock'),
       WORKTREE_GC_REPOS_JSON: JSON.stringify([{ name: 'fx', path: repo, worktreeDir: '.claude/worktrees', buildArtifactDirs: [] }]),
-      WORKTREE_GC_DISK_FLOOR_GB: '0', WORKTREE_GC_HEADROOM_HOME: home, WORKTREE_GC_HEADROOM_FREE_GB: '10', WORKTREE_GC_HEADROOM_FLOOR_GB: '40' };
+      WORKTREE_GC_DISK_FLOOR_GB: '0', WORKTREE_GC_HEADROOM_HOME: home, WORKTREE_GC_HEADROOM_IGNORE_BUSY: '1', WORKTREE_GC_HEADROOM_FREE_GB: '10', WORKTREE_GC_HEADROOM_FLOOR_GB: '40' };
     const script = fileURLToPath(new URL('./gc-merged-worktrees.sh', import.meta.url));
     const dry = execFileSync('bash', [script, '--dry-run'], { env, encoding: 'utf8', timeout: 120000 });
     assert.match(dry, /WOULD-CLEAN  headroom tier=package-caches .*CocoaPods/);
