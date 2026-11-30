@@ -2900,7 +2900,42 @@ function slugLooksLikeDifferentShow(newUrl, { showTitle, refUrl } = {}) {
   }
   if (!refTokens.length) refTokens = _showSlugTokens(refUrl || '');
   if (!refTokens.length) return false;
-  return !refTokens.some((t) => newTokens.has(t));
+  if (refTokens.some((t) => newTokens.has(t))) return false;
+  // BRO-8441: a squashed slug names the show without separators. Talkin'
+  // Broadway's permalinks are CamelCase page names (/page/world/
+  // MuchAdoAboutNothing.html -> "muchadoaboutnothing"), so the token test
+  // above read every TB review url as a different show and the stub's
+  // rotating /page/world/index.html url could never be upgraded ("Stale
+  // merge: url, fullText", collect-talkinbroadway-index red 5 days). Same
+  // squashed-compound rule urlSlugNamesShow and reviewSlugNamesDifferentShow
+  // already use; 4+ chars so a short title word cannot match by accident.
+  return !squashedSlugNamesTitle([...newTokens], refTokens);
+}
+
+/**
+ * True when `existing.url` is a listing/index page (the rebuild's
+ * listingPageUrl exclusion) that no human cleared, and `newUrl` is not one.
+ * Pure; BRO-8441.
+ * @param {object} existing
+ * @param {string} newUrl
+ * @returns {boolean}
+ */
+function isListingUrlSlot(existing, newUrl) {
+  if (!existing || !existing.url || existing.listingPageUrlManualClear === true) return false;
+  const { listingPageUrlReason } = require('./non-review-url-patterns');
+  return !!listingPageUrlReason(existing.url) && !listingPageUrlReason(newUrl);
+}
+
+/**
+ * True when one of `refTokens` (4+ chars) sits inside a longer squashed slug
+ * token ("muchadoaboutnothing" holds "much"/"nothing"). Pure; BRO-8441.
+ * @param {string[]} slugTokens
+ * @param {string[]} refTokens
+ * @returns {boolean}
+ */
+function squashedSlugNamesTitle(slugTokens, refTokens) {
+  return refTokens.some((t) => t.length >= 4
+    && slugTokens.some((s) => s.length > t.length && s.includes(t)));
 }
 
 /**
@@ -3070,7 +3105,12 @@ function maybeUpgradeUrl(existingData, newUrl, source, opts = {}) {
     || corroboratedOverAutoPin
     // BRO-6742: an interview holding the critic's slot is complete text, but
     // not this review; the same outlet's review url takes the slot.
-    || interviewMove;
+    || interviewMove
+    // BRO-8441: a review INDEX url (talkinbroadway.com/page/world/index.html
+    // shows whichever review is newest) is never this review's address and
+    // the rebuild excludes it (listingPageUrl), so its complete text still
+    // needs the permalink. Humans clear a real one via listingPageUrlManualClear.
+    || isListingUrlSlot(contentState, newUrl);
   if (!badContent) return false;
 
   // Roundup-page guard (BRO-4128): a candidate that is itself a roundup/

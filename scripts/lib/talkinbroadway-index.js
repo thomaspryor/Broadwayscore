@@ -197,12 +197,23 @@ function resolveAgainst(pageUrl, href) {
  * Does this stored file mean the show already has a Talkin' Broadway review in the corpus? Yes for
  * any file that points at a real review page, whatever its verdict: a file flagged wrongShow or
  * wrongProduction (tier 'invalid') is a repair job for a person, and re-queueing it every day would
- * spend the 12-page budget on pages the ingest cannot improve. Not held: an empty stub, or a
- * forum-thread husk whose real review page still has to be found.
+ * spend the 12-page budget on pages the ingest cannot improve. Not held: an empty stub, a
+ * forum-thread husk whose real review page still has to be found, or an unflagged file whose url
+ * is a review index page.
  */
 function holdsReview(file) {
   if (!file || !file.url || isForumThreadUrl(file.url)) return false;
+  // BRO-8441: an unflagged file stored under a review INDEX url (/page/world/index.html shows
+  // whichever review is newest) is dropped by the rebuild (listingPageUrl), so the show still
+  // needs its permalink; the ingest's url upgrade now moves such a file onto it. Flagged files
+  // stay held for a person, as above.
+  if (isUnclearedListingUrl(file) && file.wrongShow !== true && file.wrongProduction !== true) return false;
   return file.contentTier !== 'stub';
+}
+
+function isUnclearedListingUrl(file) {
+  if (file.listingPageUrlManualClear === true) return false;
+  return !!require('./non-review-url-patterns').listingPageUrlReason(file.url);
 }
 
 /** Key for "we already hold a Talkin' Broadway review of this show". TB posts one review per production. */
