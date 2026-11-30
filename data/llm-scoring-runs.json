@@ -806396,73 +806396,92 @@
     "logKeepsSince": "2026-11-29T00:00:00.000Z"
   },
   {
-    "startedAt": "2026-11-30T16:01:24.310Z",
-    "completedAt": "2026-11-30T16:05:26.098Z",
-    "totalReviews": 86404,
-    "processed": 94,
-    "skipped": 86300,
-    "errors": 1,
+    "startedAt": "2026-11-30T16:17:07.413Z",
+    "completedAt": "2026-11-30T16:17:13.412Z",
+    "totalReviews": 15,
+    "processed": 157,
+    "skipped": 14,
+    "errors": 10,
     "tokensUsed": {
-      "input": 596106,
-      "output": 32885,
-      "cacheRead": 367209,
-      "cacheWrite": 22608,
-      "total": 1515711
+      "input": 990039,
+      "output": 56262,
+      "cacheRead": 623747,
+      "cacheWrite": 48973,
+      "total": 2558695
     },
-    "costUsd": 0.5840129000000001,
-    "runId": "46456234150",
+    "costUsd": 1.97880865,
+    "runId": "46459430274",
     "source": "index",
     "errorDetails": [
       {
-        "showId": "yellow-face-2024",
-        "outletId": "aaartsalliance",
-        "error": "Review text too short or missing"
+        "showId": "p-rn-play-west-end-2025",
+        "outletId": "financialtimes",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "till-the-stars-come-down-west-end-2025",
+        "outletId": "financialtimes",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "krapps-last-tape-york-royal-regional-2025",
+        "outletId": "all-that-dazzles-uk",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "krapps-last-tape-york-royal-regional-2025",
+        "outletId": "times-uk",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "the-brightening-air-west-end-2025",
+        "outletId": "financialtimes",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "the-score-west-end-2025",
+        "outletId": "financialtimes",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "the-lehman-trilogy-west-end-2024",
+        "outletId": "times-uk",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "for-black-boys-who-have-considered-suicide-when-the-hue-gets-too-heavy-west-end-2024",
+        "outletId": "financialtimes",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "the-crucible-west-end-2022",
+        "outletId": "times-uk",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "jerusalem-west-end-2022",
+        "outletId": "financialtimes",
+        "error": "resume_input_hash_mismatch"
       }
     ],
     "logKeepsSince": "2026-11-29T00:00:00.000Z"
   },
   {
-    "startedAt": "2026-11-30T16:06:32.568Z",
-    "completedAt": "2026-11-30T16:11:05.112Z",
-    "totalReviews": 86404,
-    "processed": 179,
-    "skipped": 85894,
-    "errors": 1,
-    "tokensUsed": {
-      "input": 1101207,
-      "output": 63351,
-      "cacheRead": 676548,
-      "cacheWrite": 75302,
-      "total": 2852405
-    },
-    "costUsd": 1.2371364999999999,
-    "runId": "46456234150",
-    "source": "index",
-    "errorDetails": [
-      {
-        "showId": "yellow-face-2024",
-        "outletId": "aaartsalliance",
-        "error": "Review text too short or missing"
-      }
-    ],
-    "logKeepsSince": "2026-11-29T00:00:00.000Z"
-  },
-  {
-    "startedAt": "2026-11-30T16:12:30.083Z",
-    "completedAt": "2026-11-30T16:15:43.042Z",
-    "totalReviews": 125,
-    "processed": 125,
+    "startedAt": "2026-11-30T16:22:12.160Z",
+    "completedAt": "2026-11-30T16:22:12.163Z",
+    "totalReviews": 0,
+    "processed": 0,
     "skipped": 0,
     "errors": 0,
     "tokensUsed": {
-      "input": 329357,
-      "output": 28619,
+      "input": 0,
+      "output": 0,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 357976
+      "total": 0
     },
-    "costUsd": 0.3114886,
-    "runId": "46456234150",
+    "costUsd": 0,
+    "runId": "46459430274",
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-11-29T00:00:00.000Z"
