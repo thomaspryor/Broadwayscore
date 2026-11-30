@@ -26,3 +26,9 @@ test('human-verified and locked records are left alone', () => {
   assert.equal(utcShiftCorrection({ publishDate: '2026-10-16', source: 'rss-discovery', url: u, dateSource: 'human-page-verified' }), null);
   assert.equal(utcShiftCorrection({ publishDate: '2026-10-16', source: 'rss-discovery', url: u, _locked: true }), null);
 });
+test('BRO-7565: ingest-urls records on stageandcinema.com are corrected; other hosts from ingest-urls are left alone', () => {
+  assert.equal(utcShiftCorrection({ publishDate: '2026-08-06', source: 'ingest-urls', url: 'https://stageandcinema.com/2026/08/05/a-midsummer/' }), '2026-08-05');
+  assert.equal(utcShiftCorrection({ publishDate: '2026-08-06', source: 'ingest-urls', url: 'https://www.stageandcinema.com/2026/08/05/x/' }), '2026-08-05');
+  assert.equal(utcShiftCorrection({ publishDate: '2026-08-06', source: 'ingest-urls', url: 'https://example.com/2026/08/05/x/' }), null);
+  assert.equal(utcShiftCorrection({ publishDate: '2026-08-06', source: 'ingest-urls', url: 'https://notstageandcinema.com/2026/08/05/x/' }), null);
+});

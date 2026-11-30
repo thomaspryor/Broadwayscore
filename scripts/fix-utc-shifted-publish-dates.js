@@ -40,7 +40,9 @@ function utcShiftCorrection(rec) {
   const url = String(rec.url || '').match(/\/(20\d{2})\/(\d{2})\/(\d{2})\//);
   if (!pub || !url) return null;
   if (SKIP_SOURCES.has(rec.dateSource) || rec.humanReviewedDate === true) return null;
-  if (!UTC_STAMPING_SOURCES.has(rec.source)) return null;
+  // BRO-7565: Stage and Cinema (Los Angeles) pages carry a UTC stamp whichever tool ingested them (86 ingest-urls files).
+  const sc = rec.source === 'ingest-urls' && /^https?:\/\/(?:[^/]+\.)?stageandcinema\.com\//i.test(String(rec.url || ''));
+  if (!UTC_STAMPING_SOURCES.has(rec.source) && !sc) return null;
   // A record a plan already edited (approvedFixes) carries a human decision.
   if (Array.isArray(rec.approvedFixes) && rec.approvedFixes.length) return null;
   const p = Date.UTC(+pub[1], +pub[2] - 1, +pub[3]);

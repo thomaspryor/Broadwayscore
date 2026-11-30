@@ -1,0 +1,117 @@
+{
+  "issueNumber": "bro-7565-f-d",
+  "planId": "789d4726-0d8b-4208-bfbf-844bc1efbea4",
+  "status": "pending",
+  "createdAt": "2026-11-30T03:16:07.433Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Correct 86 Stage and Cinema ingest-urls publishDates one day late (permalink date, BRO-7565) (part 4 of 4)",
+    "steps": [
+      "the-targeted-regional-2026/stageandcinema--cj-fernandes.json: publishDate",
+      "the-three-musketeers-regional-2026/stageandcinema--cj-fernandes.json: publishDate",
+      "tl-dr-thelma-louise-dyke-remix-regional-2025/stageandcinema--cj-fernandes.json: publishDate",
+      "top-girls-regional-2026/stageandcinema--cj-fernandes.json: publishDate",
+      "uncle-vanya-regional-2026/stageandcinema--cj-fernandes.json: publishDate",
+      "what-became-of-us-regional-2026/stageandcinema--lisa-troshinsky.json: publishDate",
+      "when-harry-met-rehab-regional-2021/stageandcinema--dan-zeff.json: publishDate",
+      "white-rooster-regional-2026/stageandcinema--cj-fernandes.json: publishDate",
+      "windfall-regional-2026/stageandcinema--cj-fernandes.json: publishDate",
+      "wish-you-were-here-regional-2025/stageandcinema--cj-fernandes.json: publishDate",
+      "year-one-regional-2026/stageandcinema--cj-fernandes.json: publishDate"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-targeted-regional-2026/stageandcinema--cj-fernandes.json",
+        "field": "publishDate",
+        "oldValue": "2026-05-23",
+        "newValue": "2026-05-22",
+        "description": "the-targeted-regional-2026/stageandcinema--cj-fernandes.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-three-musketeers-regional-2026/stageandcinema--cj-fernandes.json",
+        "field": "publishDate",
+        "oldValue": "2026-04-02",
+        "newValue": "2026-04-01",
+        "description": "the-three-musketeers-regional-2026/stageandcinema--cj-fernandes.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "tl-dr-thelma-louise-dyke-remix-regional-2025/stageandcinema--cj-fernandes.json",
+        "field": "publishDate",
+        "oldValue": "2025-09-16",
+        "newValue": "2025-09-15",
+        "description": "tl-dr-thelma-louise-dyke-remix-regional-2025/stageandcinema--cj-fernandes.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "top-girls-regional-2026/stageandcinema--cj-fernandes.json",
+        "field": "publishDate",
+        "oldValue": "2026-03-03",
+        "newValue": "2026-03-02",
+        "description": "top-girls-regional-2026/stageandcinema--cj-fernandes.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "uncle-vanya-regional-2026/stageandcinema--cj-fernandes.json",
+        "field": "publishDate",
+        "oldValue": "2026-06-29",
+        "newValue": "2026-06-28",
+        "description": "uncle-vanya-regional-2026/stageandcinema--cj-fernandes.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "what-became-of-us-regional-2026/stageandcinema--lisa-troshinsky.json",
+        "field": "publishDate",
+        "oldValue": "2026-06-29",
+        "newValue": "2026-06-28",
+        "description": "what-became-of-us-regional-2026/stageandcinema--lisa-troshinsky.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "when-harry-met-rehab-regional-2021/stageandcinema--dan-zeff.json",
+        "field": "publishDate",
+        "oldValue": "2021-12-12",
+        "newValue": "2021-12-11",
+        "description": "when-harry-met-rehab-regional-2021/stageandcinema--dan-zeff.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "white-rooster-regional-2026/stageandcinema--cj-fernandes.json",
+        "field": "publishDate",
+        "oldValue": "2026-03-20",
+        "newValue": "2026-03-19",
+        "description": "white-rooster-regional-2026/stageandcinema--cj-fernandes.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "windfall-regional-2026/stageandcinema--cj-fernandes.json",
+        "field": "publishDate",
+        "oldValue": "2026-05-06",
+        "newValue": "2026-05-05",
+        "description": "windfall-regional-2026/stageandcinema--cj-fernandes.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "wish-you-were-here-regional-2025/stageandcinema--cj-fernandes.json",
+        "field": "publishDate",
+        "oldValue": "2025-09-23",
+        "newValue": "2025-09-22",
+        "description": "wish-you-were-here-regional-2025/stageandcinema--cj-fernandes.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "year-one-regional-2026/stageandcinema--cj-fernandes.json",
+        "field": "publishDate",
+        "oldValue": "2026-11-12",
+        "newValue": "2026-11-11",
+        "description": "year-one-regional-2026/stageandcinema--cj-fernandes.json: publishDate"
+      }
+    ]
+  }
+}
