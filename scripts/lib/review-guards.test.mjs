@@ -865,6 +865,8 @@ test('BRO-8581: CV non-review verdict on truncated input is non-conclusive; exce
   const closing = { ...cv, articleType: 'news', reasoning: 'A closing announcement.' };
   assert.equal(cvWrongArticlePromotion(base, closing), 'nonReview');
   assert.equal(cvWrongArticlePromotion(base, { ...closing, truncated: true, reasoning: 'A closing announcement; text cut off.' }), 'advisory');
+  // A verdict whose articleType is still 'review' (outlet/critic mismatch) keeps the veto.
+  assert.equal(cvWrongArticlePromotion(base, { ...cv, articleType: 'review' }), 'advisory');
   // wrongShow family is not broadened.
   assert.equal(cvWrongArticlePromotion(base, { ...cv, wrongProduction: true }), 'advisory');
   assert.equal(cvVerdictInputTruncated(cv, base), false);

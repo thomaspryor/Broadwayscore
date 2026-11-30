@@ -2347,8 +2347,8 @@ function cvWrongArticlePromotion(data, cv, ctx = {}) {
   // verdict on the fetched body, but only when the verdict was NOT formed on cut-off text.
   const excerptLift = family === 'nonReview' && cv.confidence === 'high' && !!body && excerptScore &&
     !cvVerdictInputTruncated(cv, data) &&
-    // 'preview' stays advisory (the verifier labels real previews-period reviews so); 'news' needs the closing cue.
-    cv.articleType !== 'preview' && (cv.articleType !== 'news' || /\bclosing\b/i.test(String(cv.reasoning || '')));
+    // 'review' (verdict is about critic/outlet/scope, not the article type) and 'preview' stay advisory (the verifier labels real previews-period reviews so); 'news' needs the closing cue.
+    cv.articleType !== 'review' && cv.articleType !== 'preview' && (cv.articleType !== 'news' || /\bclosing\b/i.test(String(cv.reasoning || '')));
   const ensembleSaysReview = hasHighConfidenceLlmScore(data) && !excerptLift;
   const blocked = ensembleSaysReview || skipLondon || data.allowEarlyDate || data.allowCrossMarket;
   if (family === 'nonReview' && !blocked && !cvPartialWindow && data.isNonReview !== true
