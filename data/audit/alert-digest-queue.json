@@ -657,5 +657,36 @@
       }
     ],
     "queuedAt": "2026-11-30T02:34:48.008Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8503-row-cache",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-8503-row-cache",
+    "description": "land.yml did not land land/bro-8503-row-cache: the scripts-lib-tests gate went red at b19077261c. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46342083591",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8503-row-cache"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "b19077261c03c7ee0789d71ff62ff7e807ef618e"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46342083591"
+      }
+    ],
+    "queuedAt": "2026-11-30T02:44:30.668Z"
   }
 ]
