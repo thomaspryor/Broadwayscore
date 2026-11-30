@@ -87,7 +87,7 @@ test('queueRescoreForCvPartialWindow flags a score older than the head-of-articl
 
 test('both rebuild CV pre-passes use the shared routing and rescore helpers', () => {
   const src = fs.readFileSync(new URL('./rebuild-all-reviews.js', import.meta.url), 'utf8');
-  assert.equal((src.match(/\bcvWrongArticlePromotion\(/g) || []).length, 2, 'main + upcoming-show pre-pass');
+  assert.equal((src.match(/\bcvWrongArticlePromotion\(/g) || []).length, 3, 'both pre-passes and the main rebuild loop');
   assert.equal((src.match(/\bqueueRescoreForCvPartialWindow\(/g) || []).length, 2, 'main + upcoming-show pre-pass');
   assert.ok(!/\bneedsRescoreForCvPartialWindow\(/.test(src), 'call queueRescoreForCvPartialWindow, not the bare predicate');
 });

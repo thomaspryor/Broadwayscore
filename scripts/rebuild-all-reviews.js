@@ -3765,7 +3765,7 @@ const processShowBody = (showId) => {
               invalidateWrongShowAutoClear(data); // BRO-3225: re-flag must invalidate a still-fresh auto-clear stamp
               promoted = true;
             }
-          } else if (cvFamily === 'nonReview' && !cvPartialWindow && !ensembleSaysReview && data.isNonReview !== true && !cvNonReviewHumanCleared(data) && !skipWsForLondon && !data.allowEarlyDate && !data.allowCrossMarket && !laneHolds(data, 'nonReview')) {
+          } else if (cvFamily === 'nonReview' && cvWrongArticlePromotion(data, cv, { cvPartialWindow, skipLondon: skipWsForLondon, laneHolds: (g) => laneHolds(data, g) }) === 'nonReview') {
             // Pure not-a-review verdict: same family as the pre-pass.
             if (shouldDeferCvWrongShow(data)) {
               data.flaggedForReview = true;

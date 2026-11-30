@@ -2313,7 +2313,21 @@ function cvWrongArticlePromotion(data, cv, ctx = {}) {
   if (!data || !family) return null;
   if (cv.wrongArticle !== true && cvArticleTypeVerdictIsPartialWindow(cv, data)) return null;
   const { cvPartialWindow = false, skipLondon = false, laneHolds = () => false } = ctx;
-  const ensembleSaysReview = hasHighConfidenceLlmScore(data);
+  // A score of a different text cannot contradict a verdict on the fetched body.
+  // Older scores lack a source stamp: a quoted scoring phrase found in an
+  // excerpt but absent from the body supplies positive evidence of provenance.
+  const source = data.llmMetadata && data.llmMetadata.textSource && data.llmMetadata.textSource.type;
+  const normalize = text => String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const body = normalize(data.fullText);
+  const excerptScore = source === 'excerpt' || (!source && body &&
+    (Array.isArray(data.llmScore?.keyPhrases) ? data.llmScore.keyPhrases : []).some(item => {
+      const phrase = normalize(item?.quote);
+      return phrase.length >= 30 && !body.includes(phrase) &&
+        require('./excerpt-fields').EXCERPT_FIELDS.some(field => normalize(data[field]).includes(phrase));
+    }));
+  const ensembleSaysReview = hasHighConfidenceLlmScore(data) &&
+    !(family === 'nonReview' && cv.confidence === 'high' && cv.articleType === 'news' &&
+      /\bclosing\b/i.test(String(cv.reasoning || '')) && body && excerptScore);
   const blocked = ensembleSaysReview || skipLondon || data.allowEarlyDate || data.allowCrossMarket;
   if (family === 'nonReview' && !blocked && !cvPartialWindow && data.isNonReview !== true
       && !cvNonReviewHumanCleared(data) && !laneHolds('nonReview')) return 'nonReview';

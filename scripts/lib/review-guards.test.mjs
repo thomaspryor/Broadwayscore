@@ -824,3 +824,22 @@ test('BRO-7331 round 3: a fresh low-confidence ensemble score on the corrected p
   // Safeguards still win: no url correction keeps it excluded.
   assert.equal(isNonReviewDemotedByFreshCV(bro7331Fixture({ ...fresh, urlCorrectedFrom: undefined })), false);
 });
+
+test('CV non-review promotion distinguishes excerpt scores from body scores', () => {
+  const { cvWrongArticlePromotion } = require('./review-guards.js');
+  const cv = { wrongArticle: true, wrongProduction: false, confidence: 'high', isValid: false, articleType: 'news', reasoning: 'A closing announcement, not a review.' };
+  const data = {
+    fullText: 'A closing announcement with no review.',
+    dtliExcerpt: 'The production is lively and thoroughly enjoyable.',
+    llmScore: { score: 75, confidence: 'high', keyPhrases: [{ quote: 'The production is lively and thoroughly enjoyable.' }] },
+    llmMetadata: { textSource: { type: 'excerpt' } },
+  };
+  assert.equal(cvWrongArticlePromotion(data, cv), 'nonReview');
+  assert.equal(cvWrongArticlePromotion({ ...data, llmMetadata: { textSource: { type: 'fullText' } } }, cv), 'advisory');
+  assert.equal(cvWrongArticlePromotion({ ...data, llmMetadata: {} }, cv), 'nonReview');
+  assert.equal(cvWrongArticlePromotion({ ...data, fullText: data.dtliExcerpt, llmMetadata: {} }, cv), 'advisory');
+  assert.equal(cvWrongArticlePromotion({ ...data, fullText: '' }, cv), 'advisory');
+  assert.equal(cvWrongArticlePromotion(data, { ...cv, wrongProduction: true }), 'advisory');
+  assert.equal(cvWrongArticlePromotion(data, { ...cv, articleType: 'preview' }), 'advisory');
+  assert.equal(cvWrongArticlePromotion({ ...data, llmMetadata: {}, llmScore: { ...data.llmScore, keyPhrases: [null] } }, cv), 'advisory');
+});
