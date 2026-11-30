@@ -61,10 +61,17 @@ const { findTicketUrlHolder } = require('./lib/show-duplicate-detection');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 
 const DRY_RUN = process.argv.includes('--dry-run');
-const LIMIT = Number((process.argv.find((a) => a.startsWith('--limit=')) || '').split('=')[1]) || 10;
+// --limit=0 means zero (a free-phases-only dry run), not the default: `|| 10`
+// turned it into 10 paid SERP calls (BRO-7368).
+function intFlag(name, dflt) {
+  const raw = (process.argv.find((a) => a.startsWith(`--${name}=`)) || '').split('=')[1];
+  const n = Number(raw);
+  return raw !== undefined && raw !== '' && Number.isInteger(n) && n >= 0 ? n : dflt;
+}
+const LIMIT = intFlag('limit', 10);
 // BRO-7368: the venue-host lookup is free (direct HTTP only), so it is capped
 // separately and far higher than the SERP --limit, which bounds paid credits.
-const VENUE_LIMIT = Number((process.argv.find((a) => a.startsWith('--venue-limit=')) || '').split('=')[1]) || 40;
+const VENUE_LIMIT = intFlag('venue-limit', 40);
 const ONLY_SHOW = (process.argv.find((a) => a.startsWith('--show=')) || '').split('=')[1] || null;
 const timeBudget = createRunBudget(parseTimeBudgetMin(process.argv.slice(2)));
 // BRO-5338: update-show-status.yml runs this with --time-budget-min=8 under a
@@ -85,8 +92,8 @@ const MIN_REMAINING_MS_TO_START = 90_000;
 const SERP_PHASE_RESERVE_MS = 240_000;
 const VENUE_ITEM_WORST_MS = 150_000;
 // BRO-7668 official-page item: at most one listing read (fetchPage direct, 10s)
-// plus probeFirstPartyUrl (4 hops x 15s): ~70s, rounded up.
-const OFFICIAL_ITEM_WORST_MS = 90_000;
+// plus probeFirstPartyUrl and then probeSameSiteUrl (4 hops x 15s each, BRO-7368): ~130s, rounded up.
+const OFFICIAL_ITEM_WORST_MS = 135_000;
 const MAX_VENUE_FETCHES = 8;
 // Politeness gap between consecutive reads of one venue host.
 const VENUE_REQUEST_GAP_MS = 500;
@@ -253,6 +260,95 @@ function parseHubWebsite(html) {
   return (d && d.website) || null;
 }
 
+/** The "Buy Tickets" link a theatreinX detail page prints for the production, or null. */
+function parseHubTicketsUrl(html) {
+  const { parseDetailPage } = require('./lib/theatreinchicago');
+  const d = parseDetailPage(html || '');
+  return (d && d.ticketsUrl) || null;
+}
+
+function slugTokens(text) {
+  const { foldDiacritics } = require('./lib/title-match');
+  return foldDiacritics(String(text || '')).toLowerCase()
+    .replace(/&/g, ' and ').replace(/['‘’.]/g, '')
+    .split(/[^a-z0-9]+/).filter(Boolean);
+}
+
+/**
+ * BRO-7368: is a hub "Buy Tickets" URL this production's own page? The site
+ * label need not spell the venue (a rental house: Last to Leave Theater at The
+ * Actors Company, Center Theatre Group at the Mark Taper Forum), so the URL
+ * PATH must spell the title instead: the whole title (leading the/a/an
+ * dropped), or a 3+ word run of a 4+ word title ("body-of-water"). A listing,
+ * ticket-reseller or social host never qualifies (isBlockedOfficialUrl), nor
+ * does a squatter TLD; a query-string-only box office (arts-people ?show=N) or
+ * a homepage spells nothing and stays unfilled.
+ */
+// Multi-tenant ticketing platforms, site builders and bio links: a title in the path proves nothing about the venue. Any TLD.
+const TICKETING_OR_BUILDER_HOSTS = /(^|\.)(etix|ovationtix|showclix|audienceview|ticketleap|tix|purplepass|universe|eventbrite|ticketweb|seetickets|ticketsource|axs|vivenu|tickettailor|brownpapertickets|arts-people|patronmanager|patron-manager|thundertix|simpletix|ticketspice|squadup|onthestage|ticketor|fevo|ludus|wix|wixsite|squarespace|weebly|godaddysites|jimdofree|webs|strikingly|site123|blogspot|wordpress|gofundme|givebutter|mailchi|facebook|instagram|linktr)\.[a-z.]+$/i;
+
+function hubTicketsUrlMatchesTitle(url, title) {
+  if (typeof url !== 'string' || !/^https?:\/\//i.test(url.trim())) return false;
+  let u;
+  try { u = new URL(url.trim()); } catch { return false; }
+  const { isBlockedOfficialUrl } = require('./lib/official-url-discovery');
+  if (isBlockedOfficialUrl(u.toString())) return false;
+  if (/(^|\.)(theatrein[a-z]+\.com|broadwayworld\.com)$/i.test(u.hostname)) return false;
+  // Ticketing platforms and site builders host many productions: a title in the path proves nothing about the venue.
+  if (TICKETING_OR_BUILDER_HOSTS.test(u.hostname)) return false;
+  const tld = u.hostname.toLowerCase().split('.').pop();
+  if (!['com', 'org', 'net', 'theatre', 'theater', 'art', 'arts', 'uk', 'us', 'ca', 'nyc'].includes(tld)) return false;
+  let t = slugTokens(title);
+  if (['the', 'a', 'an'].includes(t[0]) && t.length > 1) t = t.slice(1);
+  if (t.length === 0) return false;
+  let pathText = u.pathname;
+  try { pathText = decodeURIComponent(pathText); } catch { /* malformed %-escape: match the raw path */ }
+  const p = slugTokens(pathText);
+  const hasRun = (run) => {
+    for (let i = 0; i + run.length <= p.length; i++) {
+      if (run.every((w, k) => p[i + k] === w)) return true;
+    }
+    return false;
+  };
+  if (hasRun(t)) return true;
+  if (t.length < 4) return false;
+  for (let i = 0; i + 3 <= t.length; i++) {
+    const run = t.slice(i, i + 3);
+    // A run of filler words ("of-the-a") spells no title.
+    if (run.filter((w) => w.length > 3).length < 2) continue;
+    if (hasRun(run)) return true;
+  }
+  return false;
+}
+
+/**
+ * Liveness for a hub "Buy Tickets" page: https (http upgraded), redirects
+ * followed but must stay on the starting site (same registrable label), 403
+ * passes. Returns the https URL to store (the starting one), or null.
+ */
+async function probeSameSiteUrl(url, timeout = 15000, fetchStatusFn = fetchStatus) {
+  const { siteLabel } = require('./lib/first-party-venue-url');
+  if (typeof url !== 'string') return null;
+  const start = url.trim().replace(/^http:/i, 'https:');
+  const label = siteLabel(start);
+  if (!label) return null;
+  let startHost;
+  try { startHost = new URL(start).hostname.replace(/^www\./, ''); } catch { return null; }
+  let current = start;
+  for (let hop = 0; hop < 4; hop++) {
+    if (siteLabel(current) !== label) return null;
+    if (new URL(current).hostname.replace(/^www\./, '') !== startHost) return null;
+    const { status, location } = await fetchStatusFn(current, timeout);
+    if ((status >= 200 && status < 300) || status === 403) return start;
+    if (status >= 300 && status < 400 && location) {
+      try { current = new URL(location, current).toString().replace(/^http:/i, 'https:'); } catch { return null; }
+      continue;
+    }
+    return null;
+  }
+  return null;
+}
+
 /**
  * Liveness for a first-party page: https only (http is upgraded first),
  * redirects followed, and the page must END on the same theatre's site (a
@@ -285,16 +381,26 @@ async function probeFirstPartyUrl(url, venue, timeout = 15000, fetchStatusFn = f
  */
 async function discoverOfficialPage(show, { fetchText = fetchVenueText, fetchStatusFn = fetchStatus } = {}) {
   const extra = [];
+  let hubTickets = null;
   const detail = hubDetailUrl(show);
-  if (detail && !pickFirstPartyVenueUrl(show)) {
+  if (detail) {
     let html = null;
     try { html = await fetchText(detail); } catch { html = null; }
     const site = parseHubWebsite(html);
     if (site) extra.push(site.trim());
+    hubTickets = parseHubTicketsUrl(html);
   }
   const cand = pickFirstPartyVenueUrl(show, extra);
-  if (!cand) return null;
-  return probeFirstPartyUrl(cand, show.venue, 15000, fetchStatusFn);
+  if (cand) {
+    const got = await probeFirstPartyUrl(cand, show.venue, 15000, fetchStatusFn);
+    if (got) return got;
+  }
+  // BRO-7368: the venue-name match fails for a rental house; the listing's own
+  // Buy Tickets link counts when its path spells the title.
+  if (hubTickets && hubTicketsUrlMatchesTitle(hubTickets, show.title)) {
+    return probeSameSiteUrl(hubTickets, 15000, fetchStatusFn);
+  }
+  return null;
 }
 
 async function main() {
@@ -439,6 +545,7 @@ async function main() {
 module.exports = {
   probeUrl, isVenueSiteHost, collectVenueUrls, discoverVenuePage,
   needsOfficialPage, hubDetailUrl, parseHubWebsite, probeFirstPartyUrl, discoverOfficialPage,
+  parseHubTicketsUrl, hubTicketsUrlMatchesTitle, probeSameSiteUrl,
 };
 
 if (require.main === module) {

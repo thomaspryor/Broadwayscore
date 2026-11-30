@@ -213,3 +213,70 @@ test('discoverOfficialPage: a first-party evidenceUrl needs no listing read', as
   assert.equal(got, 'https://northcoastrep.org/production/the-cottage/');
   assert.equal(reads, 0);
 });
+
+// BRO-7368: a rental-house show (producer's site does not spell the venue)
+// takes the listing's own "Buy Tickets" link when its path spells the title.
+const { parseHubTicketsUrl, hubTicketsUrlMatchesTitle, probeSameSiteUrl } = require('./enrich-fallback-ticket-links.js');
+
+test('hubTicketsUrlMatchesTitle: the path must spell the title', () => {
+  assert.equal(hubTicketsUrlMatchesTitle('https://lasttoleavetheater.com/assassins/', 'Assassins'), true);
+  assert.equal(hubTicketsUrlMatchesTitle('https://www.centertheatregroup.org/shows-tickets/taper/202627/destiny-of-desire/', 'Destiny of Desire'), true);
+  assert.equal(hubTicketsUrlMatchesTitle('https://bostoncourtpasadena.org/events/body-of-water/', 'At the Very Bottom of a Body of Water'), true);
+  assert.equal(hubTicketsUrlMatchesTitle('https://www.jackalopetheatre.org/engines-and-instruments-of-flight', 'Engines and Instruments of Flight: A Fantasia in Three Acts by Calamity West'), true);
+  assert.equal(hubTicketsUrlMatchesTitle('https://playwrightsarena.org/theater/rosa/', 'Rosa'), true);
+  // Homepage, query-only box office, affiliate wrapper, listing/reseller hosts, filler-word runs: no.
+  assert.equal(hubTicketsUrlMatchesTitle('https://kentwoodplayers.org/', 'She Loves Me'), false);
+  assert.equal(hubTicketsUrlMatchesTitle('https://app.arts-people.com/index.php?show=364403', 'Nacho Ate Spiderman'), false);
+  assert.equal(hubTicketsUrlMatchesTitle('https://ticketmaster.evyy.net/c/255291/264167/4272?u=x', 'Vape: The Grease Parody'), false);
+  assert.equal(hubTicketsUrlMatchesTitle('https://www.ticketmaster.com/assassins-tickets/artist/1', 'Assassins'), false);
+  assert.equal(hubTicketsUrlMatchesTitle('https://www.theatreinla.com/assassins/11432/', 'Assassins'), false);
+  assert.equal(hubTicketsUrlMatchesTitle('https://example.xyz/assassins/', 'Assassins'), false);
+  assert.equal(hubTicketsUrlMatchesTitle('https://x.org/of-the-a/', 'Tale of the a Town'), false);
+  // A malformed %-escape must not throw out of the daily run.
+  assert.equal(hubTicketsUrlMatchesTitle('https://x.org/rosa%E0%A4%A/', 'Rosa'), true);
+});
+
+test('probeSameSiteUrl: stays on the starting site', async () => {
+  assert.equal(await probeSameSiteUrl('http://lasttoleavetheater.com/assassins/', 1000, stub({
+    'https://lasttoleavetheater.com/assassins/': { status: 301, location: 'https://www.lasttoleavetheater.com/assassins/' },
+    'https://www.lasttoleavetheater.com/assassins/': { status: 200 },
+  })), 'https://lasttoleavetheater.com/assassins/');
+  assert.equal(await probeSameSiteUrl('https://lasttoleavetheater.com/assassins/', 1000, stub({
+    'https://lasttoleavetheater.com/assassins/': { status: 302, location: 'https://parked.example/x' },
+    'https://parked.example/x': { status: 200 },
+  })), null);
+});
+
+test('discoverOfficialPage: a rental-house show takes the listing Buy Tickets link', async () => {
+  const show = {
+    id: 'assassins-regional-2026', title: 'Assassins', venue: 'The Actors Company, West Hollywood, CA',
+    evidenceUrls: ['https://www.theatreinla.com/assassins/11432/'],
+  };
+  const html = '<div class="post-title"><h2 class="section-title">Assassins</h2></div>'
+    + "<span class='bodyDetailLink'><a href='http://lasttoleavetheater.com/assassins/'>lasttoleavetheater.com/assassins/</a></span>"
+    + "<span class='bodyDetailLink'><a href='https://lasttoleavetheater.com/assassins/'>Buy Tickets</a></span>";
+  assert.equal(parseHubTicketsUrl(html), 'https://lasttoleavetheater.com/assassins/');
+  const ok = stub({ 'https://lasttoleavetheater.com/assassins/': { status: 200 } });
+  assert.equal(await discoverOfficialPage(show, { fetchText: async () => html, fetchStatusFn: ok }), 'https://lasttoleavetheater.com/assassins/');
+  // A Buy Tickets link to the producer homepage spells no title: stays unfilled.
+  const home = html.replace(/lasttoleavetheater\.com\/assassins\//g, 'lasttoleavetheater.com/');
+  assert.equal(await discoverOfficialPage(show, { fetchText: async () => home, fetchStatusFn: stub({ 'https://lasttoleavetheater.com/': { status: 200 } }) }), null);
+});
+
+test('BRO-7368 review: ticketing platforms and site builders never qualify as officialUrl', () => {
+  for (const u of ['https://www.etix.com/ticket/p/123/assassins', 'https://ovationtix.com/trs/pe/assassins', 'https://x.wixsite.com/assassins/tickets', 'https://www.showclix.com/event/assassins'])
+    assert.equal(hubTicketsUrlMatchesTitle(u, 'Assassins'), false, u);
+});
+
+test('BRO-7368 review: redirect to another TLD or a malformed Location is refused, not thrown', async () => {
+  const to = (loc) => async () => ({ status: 301, location: loc });
+  assert.equal(await probeSameSiteUrl('https://foo.com/assassins', 1, to('https://foo.xyz/assassins')), null);
+  assert.equal(await probeSameSiteUrl('https://foo.com/assassins', 1, to('http://[bad')), null);
+});
+
+test('BRO-7368 ship-check: more ticketing/builder hosts on any TLD never qualify; same-host redirects only', async () => {
+  for (const u of ['https://my.thundertix.com/events/assassins', 'https://www.eventbrite.ca/e/assassins', 'https://x.simpletix.com/assassins', 'https://site.wix.com/assassins'])
+    assert.equal(hubTicketsUrlMatchesTitle(u, 'Assassins'), false, u);
+  const to = (loc) => async () => ({ status: 301, location: loc });
+  assert.equal(await probeSameSiteUrl('https://foo-bar.com/assassins', 1, to('https://foobar.com/assassins')), null);
+});

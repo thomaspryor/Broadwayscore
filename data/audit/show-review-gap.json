@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-11-30T00:32:59.475Z",
-  "windowDays": 1095,
-  "targets": 107,
-  "auditedThisRun": 31,
-  "carriedForward": 2935,
+  "generatedAt": "2026-11-30T00:52:35.844Z",
+  "windowDays": 21,
+  "targets": 12,
+  "auditedThisRun": 12,
+  "carriedForward": 2954,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 696,
-    "missingCurrentRun": 1618,
+    "withGap": 693,
+    "missingCurrentRun": 1611,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 864,
+    "totalFlaggedMisses": 862,
     "totalRecoverable": 49,
     "totalRecovered": 105,
     "humanExcluded": 50,
-    "automatedExcluded": 950,
-    "automatedExcludedListed": 691,
-    "priorProductionCitations": 10505
+    "automatedExcluded": 948,
+    "automatedExcludedListed": 690,
+    "priorProductionCitations": 10498
   },
   "results": [
     {
@@ -11051,29 +11051,10 @@
         "https://variety.com/2022/legit/reviews/a-christmas-carol-review-broadway-jefferson-mays-1235439098/",
         "https://www.timeout.com/newyork/theater/christmas-carol-broadway-review-jefferson-mays"
       ],
-      "dirFiles": 18,
-      "dirClean": 11,
+      "dirFiles": 19,
+      "dirClean": 12,
       "inReviewsJson": 12,
       "missing": [
-        {
-          "url": "https://www.nytimes.com/2025/12/05/theater/christmas-carol-review.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
         {
           "url": "https://www.vulture.com/article/this-christmas-carol-tries-to-put-scrooge-on-the-couch.html",
           "host": "vulture.com",
@@ -11207,19 +11188,6 @@
           ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.nytimes.com/2019/11/20/theater/a-christmas-carol-review.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-jack-thornes-a-christmas-carol-on-broadway"
-            }
-          ]
         },
         {
           "url": "http://observer.com/2019/11/a-christmas-carol-review-jack-thorne-campbell-scott/",
@@ -11394,19 +11362,6 @@
           "url": "https://www.newyorktheatreguide.com/reviews/a-christmas-carol-review-jefferson-mays",
           "host": "newyorktheatreguide.com",
           "knownOutletId": "nytg",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
-            }
-          ]
-        },
-        {
-          "url": "https://www.nytimes.com/2022/11/21/theater/christmas-carol-review.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
           "priorRun": true,
           "priorRunSource": "aggregator-article-date",
           "sources": [
@@ -11702,18 +11657,13 @@
           "basis": [
             "wrongProduction"
           ],
-          "liveInReviews": true,
           "sources": [
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
             }
           ],
-          "reverify": false
+          "reverify": true
         },
         {
           "url": "https://www.theatermania.com/news/review-a-christmas-carol-starring-michael-cerveris-is-tight-as-a-drum-and-pretty-as-a-picture_1814116/",
@@ -11743,10 +11693,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
             }
           ],
           "reverify": false
@@ -11761,11 +11707,11 @@
       "candidatesRejected": {
         "count": 711,
         "byReason": {
-          "aggregator-internal-nav": 454,
           "not-http-url": 88,
-          "production-database-listing": 44,
-          "aggregator-section-root": 16,
           "non-review-host": 91,
+          "aggregator-internal-nav": 454,
+          "aggregator-section-root": 16,
+          "production-database-listing": 44,
           "non-stage-review": 5,
           "roundup-page": 12,
           "podcast-episode": 1
@@ -11782,7 +11728,7 @@
           "publishDate": "2022-11-21"
         }
       ],
-      "automatedExcludedListed": 4,
+      "automatedExcludedListed": 5,
       "unextractable": [],
       "weIngestBlocked": [
         {
@@ -11851,13 +11797,6 @@
         {
           "url": "https://www.newyorktheatreguide.com/reviews/review-of-a-christmas-carol-starring-campbell-scott-on-broadway",
           "host": "newyorktheatreguide.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.nytimes.com/2019/11/20/theater/a-christmas-carol-review.html",
-          "host": "nytimes.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -11961,13 +11900,6 @@
           "censusGateOn": true
         },
         {
-          "url": "https://www.nytimes.com/2022/11/21/theater/christmas-carol-review.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
           "url": "https://www.theatermania.com/broadway/reviews/jefferson-mays-a-christmas-carol_94589.html",
           "host": "theatermania.com",
           "priorRun": true,
@@ -12010,34 +11942,11 @@
           "censusGateOn": true
         }
       ],
-      "ingestResults": [
-        {
-          "url": "https://www.nytimes.com/2025/12/05/theater/christmas-carol-review.html",
-          "host": "nytimes.com",
-          "outletId": "nytimes",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        }
-      ],
+      "ingestResults": [],
       "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "nytimes",
-            "outlet": "nytimes",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.nytimes.com/2025/12/05/theater/christmas-carol-review.html"
-          },
           {
             "outletId": "one-minute-critic",
             "outlet": "one-minute-critic",
@@ -12065,15 +11974,21 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.newyorktheatreguide.com/reviews/a-christmas-carol-off-broadway-review"
+          },
+          {
+            "outletId": "the-recs",
+            "outlet": "the-recs",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://therecs.co.uk/a-christmas-carol-pac-nyc/"
           }
         ],
         "suppressedMissing": [],
         "candidates": [
           {
             "url": "https://www.nytimes.com/2025/12/05/theater/christmas-carol-review.html",
-            "outletId": "nytimes",
-            "state": "GAP",
-            "reason": "sla-breach",
+            "outletId": "nytimes.com",
+            "state": "live",
             "firstSeenAt": "2026-11-26T17:54:49.955Z"
           },
           {
@@ -12103,14 +12018,26 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-11-26T17:54:49.955Z"
+          },
+          {
+            "url": "https://therecs.co.uk/a-christmas-carol-pac-nyc/",
+            "outletId": "the-recs",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-11-30T00:52:35.844Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [
           {
-            "url": "https://therecs.co.uk/a-christmas-carol-pac-nyc/",
-            "host": "therecs.co.uk",
-            "reason": "live-in-reviews"
+            "url": "http://www.nytimes.com/2019/11/20/theater/a-christmas-carol-review.html",
+            "host": "nytimes.com",
+            "reason": "url-year-before-run"
+          },
+          {
+            "url": "https://www.nytimes.com/2022/11/21/theater/christmas-carol-review.html",
+            "host": "nytimes.com",
+            "reason": "url-year-before-run"
           },
           {
             "url": "https://www.theatermania.com/news/review-a-christmas-carol-starring-michael-cerveris-is-tight-as-a-drum-and-pretty-as-a-picture_1814116/",
@@ -12118,10 +12045,10 @@
             "reason": "confirmed-non-review"
           }
         ],
-        "liveCount": 0,
-        "candidateCount": 5
+        "liveCount": 1,
+        "candidateCount": 6
       },
-      "computedAt": "2026-11-29T19:29:41.945Z"
+      "computedAt": "2026-11-30T00:52:35.844Z"
     },
     {
       "showId": "a-christmas-carol-regional-2026",
@@ -67336,8 +67263,8 @@
         "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/avenue-q-review-shaftesbury-theatre-b2959638.html"
       ],
       "dirFiles": 64,
-      "dirClean": 39,
-      "inReviewsJson": 39,
+      "dirClean": 40,
+      "inReviewsJson": 40,
       "missing": [],
       "dirOnly": [
         {
@@ -67399,38 +67326,6 @@
       ],
       "flaggedMisses": [
         {
-          "url": "https://1883magazine.com/avenue-q-review-london/",
-          "host": "1883magazine.com",
-          "knownOutletId": "1883magazine",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "1883-magazine--nick-barr.json",
-              "flag": "emptyBody",
-              "urlInDir": "https://1883magazine.com/avenue-q-review-london/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "noTextOrScoreSignal"
-          ],
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-did-critics-feel-at-home-on-avenue-q-in-londons-west-end"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "reverify": true
-        },
-        {
           "url": "https://www.express.co.uk/entertainment/theatre/2197440/avenue-q-reviews-tickets",
           "host": "express.co.uk",
           "knownOutletId": "sunday-express",
@@ -67472,11 +67367,11 @@
       "candidatesRejected": {
         "count": 92,
         "byReason": {
-          "aggregator-internal-nav": 40,
           "not-http-url": 20,
-          "production-database-listing": 6,
-          "aggregator-section-root": 5,
           "non-review-host": 19,
+          "aggregator-internal-nav": 40,
+          "aggregator-section-root": 5,
+          "production-database-listing": 6,
           "non-stage-review": 1,
           "bare-host": 1
         }
@@ -67490,21 +67385,19 @@
           "reason": "same outlet \"independent\" already held at independent.co.uk; the-independent.com is a registered alias of it"
         }
       ],
-      "automatedExcludedListed": 1,
+      "automatedExcludedListed": 0,
       "unextractable": [],
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "1883magazine",
-            "outlet": "1883magazine",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://1883magazine.com/avenue-q-review-london/"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
+          {
+            "url": "https://1883magazine.com/avenue-q-review-london/",
+            "outletId": "1883magazine.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-03T10:14:58.194Z"
+          },
           {
             "url": "https://www.broadwayworld.com/westend/article/Review-AVENUE-Q-Shaftesbury-Theatre-20260417",
             "outletId": "broadwayworld.com",
@@ -67654,13 +67547,6 @@
             "outletId": "independent.co.uk",
             "state": "live",
             "firstSeenAt": "2026-10-30T23:31:22.664Z"
-          },
-          {
-            "url": "https://1883magazine.com/avenue-q-review-london/",
-            "outletId": "1883magazine",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-08-03T10:14:58.194Z"
           }
         ],
         "censusSchema": 4,
@@ -67671,10 +67557,10 @@
             "reason": "confirmed-non-review"
           }
         ],
-        "liveCount": 25,
+        "liveCount": 26,
         "candidateCount": 26
       },
-      "computedAt": "2026-11-29T19:29:41.945Z"
+      "computedAt": "2026-11-30T00:52:35.844Z"
     },
     {
       "showId": "babe-off-broadway-2024",
@@ -160400,7 +160286,7 @@
       ],
       "aggregatorArticles": [
         "https://playbill.com/article/what-do-the-reviews-think-of-cynthia-erivo-led-dracula-in-london",
-        "https://playbill.com/article/read-reviews-for-dracula-and-frankenstein-at-classic-stage-company"
+        "https://www.broadwayworld.com/article/Review-Roundup-Cynthia-Erivo-Stars-in-DRACULA-in-London-20260217"
       ],
       "aggregatorListedUrls": [
         "https://inews.co.uk/culture/cynthia-erivo-one-woman-dracula-play-is-exhausting-4200498",
@@ -160413,74 +160299,16 @@
         "https://www.timeout.com/london/news/review-dracula-starring-cynthia-erivo-at-the-noel-coward-theatre-021726",
         "https://www.thetimes.com/culture/theatre-dance/article/dracula-review-cynthia-erivo-sinks-her-teeth-into-23-characters-h7pl9cmk6",
         "https://www.whatsonstage.com/news/dracula-in-the-west-end-review-cynthia-erivo-gives-the-show-some-much-needed-bite_1712503/",
-        "https://www.thedailybeast.com/dracula-and-frankenstein-team-up-in-nycwith-mixed-results-and-happy-birthday-doug-tells-gay-truths",
-        "https://www.nytimes.com/2020/02/17/theater/dracula-frankenstein-review.html",
-        "https://www.newyorktheatreguide.com/reviews/review-of-dracula-at-classic-stage-company",
-        "https://www.timeout.com/newyork/theater/dracula-and-frankenstein",
-        "https://www.thewrap.com/dracula-frankenstein-theater-review-kate-hamill-tristan-bernays/",
         "https://www.londontheatre.co.uk/reviews/dracula-review-cynthia-erivo-kip-williams-bram-stoker",
-        "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/dracula-cynthia-erivo-kip-williams-london-b2922095.html",
-        "https://theartsdesk.com/theatre/dracula-noel-coward-theatre-review-virtuoso-performance-confirms-cynthia-erivos-star-power",
+        "https://www.hollywoodreporter.com/lifestyle/arts/dracula-theater-review-cynthia-erivo-london-1236508632/",
         "https://www.allthatdazzles.co.uk/post/review-dracula-noel-coward-theatre",
-        "https://www.hollywoodreporter.com/lifestyle/arts/dracula-theater-review-cynthia-erivo-london-1236508632/"
+        "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/dracula-cynthia-erivo-kip-williams-london-b2922095.html",
+        "https://theartsdesk.com/theatre/dracula-noel-coward-theatre-review-virtuoso-performance-confirms-cynthia-erivos-star-power"
       ],
       "dirFiles": 54,
       "dirClean": 20,
       "inReviewsJson": 22,
-      "missing": [
-        {
-          "url": "https://www.nytimes.com/2020/02/17/theater/dracula-frankenstein-review.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-dracula-and-frankenstein-at-classic-stage-company"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/review-of-dracula-at-classic-stage-company",
-          "host": "newyorktheatreguide.com",
-          "knownOutletId": "nytg",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-dracula-and-frankenstein-at-classic-stage-company"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.timeout.com/newyork/theater/dracula-and-frankenstein",
-          "host": "timeout.com",
-          "knownOutletId": "timeout",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-dracula-and-frankenstein-at-classic-stage-company"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.thewrap.com/dracula-frankenstein-theater-review-kate-hamill-tristan-bernays/",
-          "host": "thewrap.com",
-          "knownOutletId": "thewrap",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-dracula-and-frankenstein-at-classic-stage-company"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        }
-      ],
+      "missing": [],
       "dirOnly": [
         {
           "host": "broadwayworld.com",
@@ -160547,36 +160375,6 @@
           "reverify": true
         },
         {
-          "url": "https://www.thedailybeast.com/dracula-and-frankenstein-team-up-in-nycwith-mixed-results-and-happy-birthday-doug-tells-gay-truths",
-          "host": "thedailybeast.com",
-          "knownOutletId": "dailybeast",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "dailybeast--tim-teeman.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.thedailybeast.com/dracula-and-frankenstein-team-up-in-nycwith-mixed-results-and-happy-birthday-doug-tells-gay-truths"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-dracula-and-frankenstein-at-classic-stage-company"
-            }
-          ],
-          "reverify": false
-        },
-        {
           "url": "https://www.hollywoodreporter.com/lifestyle/arts/dracula-theater-review-cynthia-erivo-london-1236508632/",
           "host": "hollywoodreporter.com",
           "knownOutletId": "hollywood-reporter",
@@ -160598,11 +160396,14 @@
           ],
           "sources": [
             {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Cynthia-Erivo-Stars-in-DRACULA-in-London-20260217"
+            },
+            {
               "source": "serp-census",
               "sourceUrl": null
             }
           ],
-          "serpCensus": true,
           "reverify": true
         }
       ],
@@ -160613,16 +160414,17 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 197,
+        "count": 385,
         "byReason": {
-          "aggregator-internal-nav": 100,
-          "not-http-url": 25,
-          "production-database-listing": 19,
+          "not-http-url": 75,
+          "non-review-host": 47,
+          "aggregator-internal-nav": 240,
           "aggregator-section-root": 9,
-          "non-review-host": 39,
-          "non-stage-review": 2,
+          "production-database-listing": 9,
+          "non-stage-review": 1,
+          "census-junk-host": 1,
           "roundup-page": 2,
-          "census-junk-host": 1
+          "podcast-episode": 1
         }
       },
       "dedupedVariants": [
@@ -160634,46 +160436,8 @@
           "reason": "same outlet \"independent\" already held at the-independent.com; independent.co.uk is a registered alias of it"
         }
       ],
-      "priorRunArticles": [
-        {
-          "url": "https://playbill.com/article/read-reviews-for-dracula-and-frankenstein-at-classic-stage-company",
-          "publishDate": "2020-02-18"
-        }
-      ],
       "automatedExcludedListed": 2,
       "unextractable": [],
-      "weIngestBlocked": [
-        {
-          "url": "https://www.nytimes.com/2020/02/17/theater/dracula-frankenstein-review.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/review-of-dracula-at-classic-stage-company",
-          "host": "newyorktheatreguide.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.timeout.com/newyork/theater/dracula-and-frankenstein",
-          "host": "timeout.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thewrap.com/dracula-frankenstein-theater-review-kate-hamill-tristan-bernays/",
-          "host": "thewrap.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        }
-      ],
-      "ingestResults": [],
-      "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -160755,6 +160519,12 @@
             "firstSeenAt": "2026-08-07T23:26:20.886Z"
           },
           {
+            "url": "https://www.allthatdazzles.co.uk/post/review-dracula-noel-coward-theatre",
+            "outletId": "allthatdazzles.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-08-07T23:26:20.886Z"
+          },
+          {
             "url": "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/dracula-cynthia-erivo-kip-williams-london-b2922095.html",
             "outletId": "independent.co.uk",
             "state": "live",
@@ -160765,12 +160535,6 @@
             "outletId": "theartsdesk.com",
             "state": "live",
             "firstSeenAt": "2026-10-27T07:10:24.330Z"
-          },
-          {
-            "url": "https://www.allthatdazzles.co.uk/post/review-dracula-noel-coward-theatre",
-            "outletId": "allthatdazzles.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-08-07T23:26:20.886Z"
           },
           {
             "url": "https://www.nytimes.com/2026/02/18/theater/dracula-cynthia-erivo.html",
@@ -160792,7 +160556,7 @@
         "liveCount": 13,
         "candidateCount": 15
       },
-      "computedAt": "2026-11-29T19:29:41.945Z"
+      "computedAt": "2026-11-30T00:52:35.844Z"
     },
     {
       "showId": "drag-the-musical-off-broadway-2024",
@@ -196858,9 +196622,8 @@
         "https://www.broadwayworld.com/translate/ru/Review-GARRY-STARR-CLASSIC-PENGUINS-The-Other-Palace-20261026",
         "https://www.broadwayworld.com/translate/he/Review-GARRY-STARR-CLASSIC-PENGUINS-The-Other-Palace-20261026",
         "http://www.broadwayworld.com/westend/article/Review-GARRY-STARR-CLASSIC-PENGUINS-The-Other-Palace-20261026",
-        "https://oazis.app/en/event/garry-starr-classic-penguins-london-2026-10-28",
-        "https://www.londonbornandbred.co.uk/post/garry-starr-s-classic-penguins-a-delightfully-daft-evening-at-the-arts-theatre",
         "https://exeuntnyc.com/reviews/review-garry-starr-classic-penguins-at-studio-seaview/",
+        "https://oazis.app/en/event/garry-starr-classic-penguins-london-2026-10-28",
         "https://corrblimey.uk/2026/08/27/edinburgh-festival-fringe-2026-review-garry-starr-classic-penguins-grand-at-pleasance-courtyard/",
         "https://fringereview.co.uk/review/edinburgh-fringe/2026/garry-starr-classic-penguins-3/",
         "https://playsinternational.org.uk/garry-starr-classic-penguins-pleasance-grand-edinburgh/",
@@ -196976,29 +196739,6 @@
           "priorRunSource": "aggregator-article-date"
         },
         {
-          "url": "https://www.broadwayworld.com/westend/article/Review-GARRY-STARR-CLASSIC-PENGUINS-The-Other-Palace-20261026",
-          "host": "broadwayworld.com",
-          "knownOutletId": "broadwayworld",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            },
-            {
-              "source": "bestoftheatre",
-              "sourceUrl": "https://www.bestoftheatre.co.uk/blog/post/review-roundup-garry-starr-classic-penguins-the-other-palace"
-            }
-          ],
-          "listingDate": "2026-10-24",
-          "listingSource": "bestoftheatre",
-          "weRef": true,
-          "weRefSources": [
-            "bestoftheatre"
-          ],
-          "weRefStars": 5,
-          "weRefStarsSource": "bestoftheatre"
-        },
-        {
           "url": "https://gaylondonlife.co.uk/garry-starr-classic-penguins-theatre-highlights/",
           "host": "gaylondonlife.co.uk",
           "knownOutletId": null,
@@ -197014,54 +196754,6 @@
           "url": "https://fringereview.co.uk/review/garry-starr-classic-penguins-3",
           "host": "fringereview.co.uk",
           "knownOutletId": "fringereview",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.broadwayworld.com/translate/ru/Review-GARRY-STARR-CLASSIC-PENGUINS-The-Other-Palace-20261026",
-          "host": "broadwayworld.com",
-          "knownOutletId": "broadwayworld",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.broadwayworld.com/translate/he/Review-GARRY-STARR-CLASSIC-PENGUINS-The-Other-Palace-20261026",
-          "host": "broadwayworld.com",
-          "knownOutletId": "broadwayworld",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "http://www.broadwayworld.com/westend/article/Review-GARRY-STARR-CLASSIC-PENGUINS-The-Other-Palace-20261026",
-          "host": "broadwayworld.com",
-          "knownOutletId": "broadwayworld",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://exeuntnyc.com/reviews/review-garry-starr-classic-penguins-at-studio-seaview/",
-          "host": "exeuntnyc.com",
-          "knownOutletId": "exeunt-magazine",
           "serpCensus": true,
           "sources": [
             {
@@ -197326,11 +197018,11 @@
         },
         "allSourcesFailed": false,
         "currentRunRows": 12,
-        "corroborated": 11,
+        "corroborated": 12,
         "perSource": {
           "bestoftheatre": {
-            "cited": 11,
-            "corroborated": 11
+            "cited": 12,
+            "corroborated": 12
           }
         }
       },
@@ -197341,11 +197033,11 @@
       "candidatesRejected": {
         "count": 92,
         "byReason": {
-          "aggregator-internal-nav": 40,
           "not-http-url": 20,
-          "production-database-listing": 6,
-          "aggregator-section-root": 5,
           "non-review-host": 19,
+          "aggregator-internal-nav": 40,
+          "aggregator-section-root": 5,
+          "production-database-listing": 6,
           "non-stage-review": 1,
           "bare-host": 1
         }
@@ -197374,12 +197066,12 @@
       ],
       "nonReviewCandidates": [
         {
-          "url": "https://www.londonbornandbred.co.uk/post/garry-starr-s-classic-penguins-a-delightfully-daft-evening-at-the-arts-theatre",
-          "host": "londonbornandbred.co.uk",
-          "knownOutletId": "londonbornandbred",
+          "url": "https://exeuntnyc.com/reviews/review-garry-starr-classic-penguins-at-studio-seaview/",
+          "host": "exeuntnyc.com",
+          "knownOutletId": "exeunt-magazine",
           "serpCensus": true,
           "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2025-11-05"
+          "nonReviewDetail": "2026-09-18"
         }
       ],
       "automatedExcludedListed": 5,
@@ -197451,51 +197143,6 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.broadwayworld.com/translate/he/Review-GARRY-STARR-CLASSIC-PENGUINS-The-Other-Palace-20261026",
-          "host": "broadwayworld.com",
-          "outletId": "broadwayworld",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/garry-starr-classic-penguins-off-west-end-2026/broadwayworld--franco-milazzo.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
-        },
-        {
-          "url": "https://exeuntnyc.com/reviews/review-garry-starr-classic-penguins-at-studio-seaview/",
-          "host": "exeuntnyc.com",
-          "outletId": "exeunt-magazine",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "garry-starr-classic-penguins-off-west-end-2026: https://exeuntnyc.com/reviews/review-garry-starr-classic-penguins-at-studio-seaview/ is already owned by garry-starr-classic-penguins-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/garry-starr-classic-penguins-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        },
-        {
-          "url": "https://www.broadwayworld.com/westend/article/Review-GARRY-STARR-CLASSIC-PENGUINS-The-Other-Palace-20261026",
-          "host": "broadwayworld.com",
-          "outletId": "broadwayworld",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/garry-starr-classic-penguins-off-west-end-2026/broadwayworld--franco-milazzo.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
-        },
-        {
           "url": "https://fringereview.co.uk/review/garry-starr-classic-penguins-3",
           "host": "fringereview.co.uk",
           "outletId": "fringereview",
@@ -197508,41 +197155,13 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=fringereview.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
-        },
-        {
-          "url": "https://www.broadwayworld.com/translate/ru/Review-GARRY-STARR-CLASSIC-PENGUINS-The-Other-Palace-20261026",
-          "host": "broadwayworld.com",
-          "outletId": "broadwayworld",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/garry-starr-classic-penguins-off-west-end-2026/broadwayworld--franco-milazzo.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
+          "reason": "⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: live page is the site's not-found template; no archive.org capture"
         }
       ],
-      "ingestSkippedByCap": [
-        {
-          "url": "http://www.broadwayworld.com/westend/article/Review-GARRY-STARR-CLASSIC-PENGUINS-The-Other-Palace-20261026",
-          "host": "broadwayworld.com",
-          "outletId": "broadwayworld"
-        }
-      ],
+      "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "broadwayworld",
-            "outlet": "broadwayworld",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.broadwayworld.com/westend/article/Review-GARRY-STARR-CLASSIC-PENGUINS-The-Other-Palace-20261026"
-          },
           {
             "outletId": "gaylondonlife.co.uk",
             "outlet": "gaylondonlife.co.uk",
@@ -197556,34 +197175,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://fringereview.co.uk/review/garry-starr-classic-penguins-3"
-          },
-          {
-            "outletId": "broadwayworld",
-            "outlet": "broadwayworld",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.broadwayworld.com/translate/ru/Review-GARRY-STARR-CLASSIC-PENGUINS-The-Other-Palace-20261026"
-          },
-          {
-            "outletId": "broadwayworld",
-            "outlet": "broadwayworld",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.broadwayworld.com/translate/he/Review-GARRY-STARR-CLASSIC-PENGUINS-The-Other-Palace-20261026"
-          },
-          {
-            "outletId": "broadwayworld",
-            "outlet": "broadwayworld",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "http://www.broadwayworld.com/westend/article/Review-GARRY-STARR-CLASSIC-PENGUINS-The-Other-Palace-20261026"
-          },
-          {
-            "outletId": "exeunt-magazine",
-            "outlet": "exeunt-magazine",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://exeuntnyc.com/reviews/review-garry-starr-classic-penguins-at-studio-seaview/"
           },
           {
             "outletId": "oazis",
@@ -197726,17 +197317,34 @@
             "firstSeenAt": "2026-10-24T14:59:13.348Z"
           },
           {
+            "url": "https://www.broadwayworld.com/westend/article/Review-GARRY-STARR-CLASSIC-PENGUINS-The-Other-Palace-20261026",
+            "outletId": "broadwayworld.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-12T06:11:44.098Z"
+          },
+          {
+            "url": "https://www.broadwayworld.com/translate/ru/Review-GARRY-STARR-CLASSIC-PENGUINS-The-Other-Palace-20261026",
+            "outletId": "broadwayworld.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-11T04:03:40.351Z"
+          },
+          {
+            "url": "https://www.broadwayworld.com/translate/he/Review-GARRY-STARR-CLASSIC-PENGUINS-The-Other-Palace-20261026",
+            "outletId": "broadwayworld.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-10T13:26:44.749Z"
+          },
+          {
+            "url": "http://www.broadwayworld.com/westend/article/Review-GARRY-STARR-CLASSIC-PENGUINS-The-Other-Palace-20261026",
+            "outletId": "broadwayworld.com",
+            "state": "live",
+            "firstSeenAt": "2026-10-26T18:53:32.675Z"
+          },
+          {
             "url": "https://www.london-unattached.com/classic-penguins-gary-starr/",
             "outletId": "london-unattached.com",
             "state": "live",
             "firstSeenAt": "2026-10-25T00:00:48.604Z"
-          },
-          {
-            "url": "https://www.broadwayworld.com/westend/article/Review-GARRY-STARR-CLASSIC-PENGUINS-The-Other-Palace-20261026",
-            "outletId": "broadwayworld",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-12T06:11:44.098Z"
           },
           {
             "url": "https://gaylondonlife.co.uk/garry-starr-classic-penguins-theatre-highlights/",
@@ -197751,34 +197359,6 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-11-12T06:11:44.098Z"
-          },
-          {
-            "url": "https://www.broadwayworld.com/translate/ru/Review-GARRY-STARR-CLASSIC-PENGUINS-The-Other-Palace-20261026",
-            "outletId": "broadwayworld",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-11T04:03:40.351Z"
-          },
-          {
-            "url": "https://www.broadwayworld.com/translate/he/Review-GARRY-STARR-CLASSIC-PENGUINS-The-Other-Palace-20261026",
-            "outletId": "broadwayworld",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-10T13:26:44.749Z"
-          },
-          {
-            "url": "http://www.broadwayworld.com/westend/article/Review-GARRY-STARR-CLASSIC-PENGUINS-The-Other-Palace-20261026",
-            "outletId": "broadwayworld",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-10-26T18:53:32.675Z"
-          },
-          {
-            "url": "https://exeuntnyc.com/reviews/review-garry-starr-classic-penguins-at-studio-seaview/",
-            "outletId": "exeunt-magazine",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-10-24T14:59:13.348Z"
           },
           {
             "url": "https://oazis.app/en/event/garry-starr-classic-penguins-london-2026-10-28",
@@ -197819,15 +197399,15 @@
         "censusSchema": 4,
         "excluded": [
           {
-            "url": "https://www.londonbornandbred.co.uk/post/garry-starr-s-classic-penguins-a-delightfully-daft-evening-at-the-arts-theatre",
-            "host": "londonbornandbred.co.uk",
+            "url": "https://exeuntnyc.com/reviews/review-garry-starr-classic-penguins-at-studio-seaview/",
+            "host": "exeuntnyc.com",
             "reason": "page-date-before-run"
           }
         ],
-        "liveCount": 17,
-        "candidateCount": 25
+        "liveCount": 18,
+        "candidateCount": 24
       },
-      "computedAt": "2026-11-29T19:29:41.945Z"
+      "computedAt": "2026-11-30T00:52:35.844Z"
     },
     {
       "showId": "garsides-career-off-broadway-2025",
@@ -209413,7 +208993,7 @@
         "liveCount": 6,
         "candidateCount": 7
       },
-      "computedAt": "2026-11-29T19:29:41.945Z"
+      "computedAt": "2026-11-30T00:52:35.844Z"
     },
     {
       "showId": "graham100-the-centennial-celebration-off-broadway-2026",
@@ -258264,8 +257844,8 @@
       "previewsStartDate": "2026-11-19",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.allthatdazzles.co.uk/post/review-in-my-own-little-world-riverside-studios",
         "https://theatreandtonic.co.uk/blog/in-my-own-little-world-riverside-studios-review",
+        "https://www.allthatdazzles.co.uk/post/review-in-my-own-little-world-riverside-studios",
         "https://www.pinkprincetheatre.com/post/review-in-my-own-little-world-riverside-studios"
       ],
       "dirFiles": 5,
@@ -258295,7 +257875,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -258335,7 +257916,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 3,
+            "results": 1,
             "accepted": 1,
             "error": null
           },
@@ -258345,8 +257926,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 3,
-            "accepted": 2,
+            "results": 2,
+            "accepted": 0,
             "error": null
           },
           {
@@ -258365,7 +257946,7 @@
             "page": 1,
             "geo": "gb",
             "ok": true,
-            "results": 3,
+            "results": 5,
             "accepted": 0,
             "error": null
           },
@@ -258375,22 +257956,23 @@
             "page": 2,
             "geo": "gb",
             "ok": true,
-            "results": 4,
+            "results": 7,
             "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 3,
+        "resultCount": 1,
         "error": null
       },
       "candidatesRejected": {
-        "count": 7,
+        "count": 6,
         "byReason": {
           "non-review-host": 3,
-          "no-review-evidence": 1,
-          "tag-index-page": 3
+          "aggregator-internal-nav": 1,
+          "write-path-blocked": 1,
+          "tag-index-page": 1
         }
       },
       "dedupedVariants": [],
@@ -258402,16 +257984,16 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.allthatdazzles.co.uk/post/review-in-my-own-little-world-riverside-studios",
-            "outletId": "allthatdazzles.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-11-24T23:47:00.728Z"
-          },
-          {
             "url": "https://theatreandtonic.co.uk/blog/in-my-own-little-world-riverside-studios-review",
             "outletId": "theatreandtonic.co.uk",
             "state": "live",
             "firstSeenAt": "2026-11-25T20:52:54.376Z"
+          },
+          {
+            "url": "https://www.allthatdazzles.co.uk/post/review-in-my-own-little-world-riverside-studios",
+            "outletId": "allthatdazzles.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-11-24T23:47:00.728Z"
           },
           {
             "url": "https://www.pinkprincetheatre.com/post/review-in-my-own-little-world-riverside-studios",
@@ -258425,7 +258007,7 @@
         "liveCount": 3,
         "candidateCount": 3
       },
-      "computedAt": "2026-11-29T21:30:54.252Z"
+      "computedAt": "2026-11-30T00:52:35.844Z"
     },
     {
       "showId": "in-old-age-regional-2026",
@@ -336058,11 +335640,11 @@
       "candidatesRejected": {
         "count": 391,
         "byReason": {
-          "aggregator-internal-nav": 241,
           "not-http-url": 88,
-          "production-database-listing": 6,
-          "aggregator-section-root": 9,
           "non-review-host": 45,
+          "aggregator-internal-nav": 241,
+          "aggregator-section-root": 9,
+          "production-database-listing": 6,
           "non-stage-review": 1,
           "bare-host": 1
         }
@@ -336250,7 +335832,7 @@
         "liveCount": 18,
         "candidateCount": 20
       },
-      "computedAt": "2026-11-29T19:29:41.945Z"
+      "computedAt": "2026-11-30T00:52:35.844Z"
     },
     {
       "showId": "memorabilia-regional-2025",
@@ -367158,7 +366740,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 3,
+            "results": 2,
             "accepted": 0,
             "error": null
           },
@@ -367168,7 +366750,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 4,
+            "results": 5,
             "accepted": 0,
             "error": null
           },
@@ -367178,7 +366760,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 3,
+            "results": 2,
             "accepted": 0,
             "error": null
           },
@@ -367188,7 +366770,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 1,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -367198,8 +366780,8 @@
             "page": 1,
             "geo": "gb",
             "ok": true,
-            "results": 2,
-            "accepted": 0,
+            "results": 5,
+            "accepted": 2,
             "error": null
           },
           {
@@ -367215,13 +366797,14 @@
         ],
         "queriesOk": 6,
         "queriesTotal": 6,
-        "resultCount": 0,
+        "resultCount": 2,
         "error": null
       },
       "candidatesRejected": {
         "count": 11,
         "byReason": {
-          "non-review-host": 11
+          "non-review-host": 10,
+          "census-junk-host": 1
         }
       },
       "dedupedVariants": [],
@@ -367241,24 +366824,6 @@
           "zeroCharAttempts": 7
         }
       ],
-      "ingestResults": [
-        {
-          "url": "https://www.thetimes.com/culture/theatre-dance/article/sirocco-review-finborough-theatre-noel-coward-rgvrxsck6",
-          "host": "thetimes.com",
-          "outletId": "sunday-times",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": true,
-          "reason": "⚠️  outletId drift detected — operator input \"sunday-times\" resolved to \"sunday-times\" but URL domain maps to canonical \"times-uk\". Using URL-derived canonical.\nArticle extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
-        }
-      ],
-      "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -367285,7 +366850,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-11-29T21:30:54.252Z"
+      "computedAt": "2026-11-30T00:52:35.844Z"
     },
     {
       "showId": "noises-off-regional-2026",
@@ -414238,26 +413803,10 @@
         "https://www.startribune.com/purple-rain-prince-premiere-minneapolis-broadway-kris-kollins-rachel-webb-morris-day-apollonia/601482782",
         "https://www.startribune.com/review-purple-rain-ends-world-premiere-in-a-blaze-of-confidence/601515394"
       ],
-      "dirFiles": 3,
-      "dirClean": 3,
-      "inReviewsJson": 3,
-      "missing": [
-        {
-          "url": "https://thestagesofmn.com/2025/11/06/purple-rain-leaves-an-ugly-muddy-mess-behind/",
-          "host": "thestagesofmn.com",
-          "knownOutletId": null,
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-PURPLE-RAIN-Musical-World-Premiere-in-Minneapolis-20251106"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        }
-      ],
+      "dirFiles": 4,
+      "dirClean": 4,
+      "inReviewsJson": 4,
+      "missing": [],
       "dirOnly": [],
       "flaggedMisses": [],
       "citedNoUrl": [],
@@ -414269,40 +413818,27 @@
       "candidatesRejected": {
         "count": 305,
         "byReason": {
-          "aggregator-internal-nav": 195,
           "not-http-url": 76,
-          "aggregator-section-root": 4,
           "non-review-host": 28,
+          "aggregator-internal-nav": 195,
+          "aggregator-section-root": 4,
           "roundup-page": 2
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
-      "weIngestBlocked": [
-        {
-          "url": "https://thestagesofmn.com/2025/11/06/purple-rain-leaves-an-ugly-muddy-mess-behind/",
-          "host": "thestagesofmn.com",
-          "priorRun": false,
-          "reason": "unregistered-host",
-          "censusGateOn": true
-        }
-      ],
-      "ingestResults": [],
-      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "thestagesofmn.com",
-            "outlet": "thestagesofmn.com",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://thestagesofmn.com/2025/11/06/purple-rain-leaves-an-ugly-muddy-mess-behind/"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
+          {
+            "url": "https://thestagesofmn.com/2025/11/06/purple-rain-leaves-an-ugly-muddy-mess-behind/",
+            "outletId": "thestagesofmn.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-28T21:44:55.920Z"
+          },
           {
             "url": "https://www.nytimes.com/2025/11/08/theater/purple-rain-review-prince.html",
             "outletId": "nytimes.com",
@@ -414320,21 +413856,14 @@
             "outletId": "startribune.com",
             "state": "live",
             "firstSeenAt": "2026-11-28T21:44:55.920Z"
-          },
-          {
-            "url": "https://thestagesofmn.com/2025/11/06/purple-rain-leaves-an-ugly-muddy-mess-behind/",
-            "outletId": "thestagesofmn.com",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-28T21:44:55.920Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 2,
+        "liveCount": 3,
         "candidateCount": 3
       },
-      "computedAt": "2026-11-29T19:29:41.945Z"
+      "computedAt": "2026-11-30T00:52:35.844Z"
     },
     {
       "showId": "purpose-2025",
@@ -453030,8 +452559,7 @@
       "market": "tour",
       "aggregatorArticles": [
         "https://playbill.com/article/reviews-what-are-critics-saying-about-broadways-spamalot-revival",
-        "https://www.broadwayworld.com/article/Review-Roundup-SPAMALOT-Opens-On-Broadway-20231116",
-        "https://www.broadwayworld.com/article/Review-Roundup-SPAMALOT-Embarks-on-North-American-Tour-20251217"
+        "https://www.broadwayworld.com/article/Review-Roundup-SPAMALOT-Opens-On-Broadway-20231116"
       ],
       "aggregatorListedUrls": [
         "https://www.chicagotribune.com/entertainment/theater/broadway/ct-ent-spamalot-broadway-review-20231117-mtibfgo5drdx5exlwp4jisfel4-story.html",
@@ -453052,7 +452580,6 @@
         "https://www.wsj.com/articles/spamalot-review-king-arthur-monty-python-broadway-eric-idle-james-monroe-iglehart-ethan-slater-musical-comedy-42160743",
         "https://www.vulture.com/2023/11/theater-review-spamalot-broadway-revival.html",
         "https://www.queerty.com/michael-urie-and-a-gay-cavalcade-gallop-onto-broadway-in-spamalot-20231117",
-        "https://trinitytripod.com/arts/theatre-review-the-national-tour-of-spamalot-brings-nostalgia-and-whimsy-aplenty-to-the-bushnell/",
         "https://www.courant.com/2025/12/11/theater-review-overstuffed-spamalot-at-the-bushnell-tries-anything-to-make-you-laugh/",
         "https://www.dailygazette.com/thespot518/arts/theater/spamalot-at-proctors-a-fun-filled-foray-into-new-year-bill-kellerts-review/article_5a7d3157-b633-4019-9d2e-91faef13c430.html",
         "https://www.timesunion.com/theater/article/spamalot-review-proctors-21268648.php",
@@ -453073,11 +452600,12 @@
         "https://mediamikes.com/2026/08/theater-review-momty-pythons-spamalot/",
         "https://mediamikes.com/2026/10/theater-review-spamalot/",
         "https://www.boston.com/culture/entertainment/2026/10/09/spamalot-wang-theater-review/",
-        "https://www.pilotonline.com/2026/10/14/review-spamalot-harrison-opera-house/"
+        "https://www.pilotonline.com/2026/10/14/review-spamalot-harrison-opera-house/",
+        "https://trinitytripod.com/arts/theatre-review-the-national-tour-of-spamalot-brings-nostalgia-and-whimsy-aplenty-to-the-bushnell/"
       ],
       "dirFiles": 73,
-      "dirClean": 52,
-      "inReviewsJson": 51,
+      "dirClean": 53,
+      "inReviewsJson": 52,
       "missing": [
         {
           "url": "https://www.chicagotribune.com/entertainment/theater/broadway/ct-ent-spamalot-broadway-review-20231117-mtibfgo5drdx5exlwp4jisfel4-story.html",
@@ -453477,38 +453005,6 @@
             }
           ],
           "reverify": false
-        },
-        {
-          "url": "https://trinitytripod.com/arts/theatre-review-the-national-tour-of-spamalot-brings-nostalgia-and-whimsy-aplenty-to-the-bushnell/",
-          "host": "trinitytripod.com",
-          "knownOutletId": null,
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "trinity-tripod--savannah-brooks.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://trinitytripod.com/arts/theatre-review-the-national-tour-of-spamalot-brings-nostalgia-and-whimsy-aplenty-to-the-bushnell/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SPAMALOT-Embarks-on-North-American-Tour-20251217"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "reverify": true
         }
       ],
       "citedNoUrl": [],
@@ -453518,16 +453014,15 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 786,
+        "count": 446,
         "byReason": {
-          "aggregator-internal-nav": 466,
-          "not-http-url": 186,
+          "not-http-url": 96,
+          "non-review-host": 51,
+          "aggregator-internal-nav": 267,
+          "aggregator-section-root": 8,
           "production-database-listing": 11,
-          "aggregator-section-root": 12,
-          "non-review-host": 84,
           "non-stage-review": 1,
-          "roundup-page": 2,
-          "podcast-episode": 24
+          "podcast-episode": 12
         }
       },
       "dedupedVariants": [],
@@ -453541,7 +453036,7 @@
           "publishDate": "2023-11-16"
         }
       ],
-      "automatedExcludedListed": 1,
+      "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
         {
@@ -453667,16 +453162,8 @@
       "ingestResults": [],
       "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "trinitytripod.com",
-            "outlet": "trinitytripod.com",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://trinitytripod.com/arts/theatre-review-the-national-tour-of-spamalot-brings-nostalgia-and-whimsy-aplenty-to-the-bushnell/"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
           {
@@ -453808,17 +453295,16 @@
           {
             "url": "https://trinitytripod.com/arts/theatre-review-the-national-tour-of-spamalot-brings-nostalgia-and-whimsy-aplenty-to-the-bushnell/",
             "outletId": "trinitytripod.com",
-            "state": "GAP",
-            "reason": "sla-breach",
+            "state": "live",
             "firstSeenAt": "2026-10-10T16:31:40.157Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 20,
+        "liveCount": 21,
         "candidateCount": 21
       },
-      "computedAt": "2026-11-29T19:29:41.945Z"
+      "computedAt": "2026-11-30T00:52:35.844Z"
     },
     {
       "showId": "spandex-off-broadway-2026",
@@ -499291,11 +498777,11 @@
         "http://www.villagevoice.com/arts/better-off-read-immersive-theater-and-joyce-make-for-odd-bedfellows-9453852",
         "https://www.metro.us/things-to-do/new-york/review-the-dead-1904-immersive-theater",
         "https://noproscenium.com/a-gentle-reawakening-of-christmas-past-in-the-dead-1904-review-8147d416e517",
-        "https://airmail.news/arts-intel/events/the-dead-1904",
-        "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
         "https://www.timeout.com/newyork/theater/the-dead-1904",
+        "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
         "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep/",
         "https://www.nysun.com/article/james-joyces-the-dead-1904-to-be-staged-at-a-mansion-on-fifth-avenue",
+        "https://airmail.news/arts-intel/events/the-dead-1904",
         "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670",
         "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-5",
         "https://didtheylikeit.com/shows/review-39/the-dead-1904-brings-existential-unease-to-the-party/",
@@ -499628,7 +499114,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -499638,8 +499124,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 4,
-            "accepted": 1,
+            "results": 2,
+            "accepted": 0,
             "error": null
           },
           {
@@ -499649,7 +499135,7 @@
             "geo": "us",
             "ok": true,
             "results": 4,
-            "accepted": 0,
+            "accepted": 2,
             "error": null
           },
           {
@@ -499669,7 +499155,7 @@
             "geo": "us",
             "ok": true,
             "results": 5,
-            "accepted": 2,
+            "accepted": 0,
             "error": null
           },
           {
@@ -499678,29 +499164,27 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 4,
+            "results": 7,
             "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 6,
         "queriesTotal": 6,
-        "resultCount": 3,
+        "resultCount": 2,
         "error": null
       },
       "candidatesRejected": {
-        "count": 301,
+        "count": 295,
         "byReason": {
-          "non-review-host": 39,
-          "census-junk-host": 3,
           "not-http-url": 50,
-          "aggregator-internal-nav": 200,
+          "non-review-host": 34,
+          "aggregator-internal-nav": 202,
           "aggregator-section-root": 4,
-          "roundup-page": 1,
+          "roundup-page": 2,
           "podcast-episode": 1,
-          "tag-index-page": 1,
-          "event-listing": 1,
-          "show-listing-page": 1
+          "no-review-evidence": 1,
+          "event-listing": 1
         }
       },
       "dedupedVariants": [],
@@ -499842,19 +499326,19 @@
       ],
       "ingestResults": [
         {
-          "url": "https://exeuntnyc.com/reviews/review-dead-1904-irish-rep/",
-          "host": "exeuntnyc.com",
-          "outletId": "exeunt-magazine",
+          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-2",
+          "host": "newyorker.com",
+          "outletId": "newyorker",
           "provisional": false,
           "ok": false,
-          "noop": false,
+          "noop": true,
           "conflict": false,
           "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
+          "expected": true,
+          "expectedReason": "publish-date-unresolved",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "[review-write-guard] date-implausible: the-dead-1904-off-broadway-2026/exeunt-magazine--cameron-kelsall.json → quarantined to _pending/the-dead-1904-off-broadway-2026/exeunt-magazine--cameron-kelsall.json (2871d before earliest date, not within priorRuns)\n\n❌ Write-guard refused the write — nothing changed on disk (date_implausible)\n   quarantined to: /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/_pending/the-dead-1904-off-broadway-2026/exeunt-magazine--cameron-kelsall.json"
+          "reason": "the-dead-1904-off-broadway-2026: https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-2 has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
         },
         {
           "url": "https://airmail.news/arts-intel/events/the-dead-1904",
@@ -499919,9 +499403,9 @@
       ],
       "ingestSkippedByCap": [
         {
-          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-2",
-          "host": "newyorker.com",
-          "outletId": "newyorker"
+          "url": "https://exeuntnyc.com/reviews/review-dead-1904-irish-rep/",
+          "host": "exeuntnyc.com",
+          "outletId": "exeunt-magazine"
         }
       ],
       "censusVerdict": {
@@ -500005,16 +499489,16 @@
             "firstSeenAt": "2026-11-25T04:28:38.089Z"
           },
           {
-            "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
-            "outletId": "culturesauce.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-24T13:27:11.233Z"
-          },
-          {
             "url": "https://www.timeout.com/newyork/theater/the-dead-1904",
             "outletId": "timeout.com",
             "state": "live",
             "firstSeenAt": "2026-11-25T04:28:38.089Z"
+          },
+          {
+            "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
+            "outletId": "culturesauce.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-24T13:27:11.233Z"
           },
           {
             "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep/",
@@ -500083,7 +499567,7 @@
         "liveCount": 4,
         "candidateCount": 10
       },
-      "computedAt": "2026-11-29T21:30:54.252Z"
+      "computedAt": "2026-11-30T00:52:35.844Z"
     },
     {
       "showId": "the-deep-blue-sea-west-end-2025",
@@ -504781,13 +504265,12 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 302,
+        "count": 301,
         "byReason": {
-          "aggregator-internal-nav": 199,
           "not-http-url": 71,
-          "aggregator-section-root": 4,
           "non-review-host": 26,
-          "roundup-page": 2
+          "aggregator-internal-nav": 200,
+          "aggregator-section-root": 4
         }
       },
       "dedupedVariants": [],
@@ -505005,7 +504488,7 @@
         "liveCount": 26,
         "candidateCount": 27
       },
-      "computedAt": "2026-11-29T19:29:41.945Z"
+      "computedAt": "2026-11-30T00:52:35.844Z"
     },
     {
       "showId": "the-fears-off-broadway-2023",
