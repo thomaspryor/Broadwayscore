@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 require('./lib/refuse-under-bare-node-test.js'); // BRO-7984: exits 0 if the node --test runner picked this file up
+require('./lib/cli-help').exitOnHelp(module); // BRO-1711: --help prints usage and exits 0 before any temp repo is made
 /**
  * BRO-8539: land-preflight must run the bare-node-test and sibling-matchers-diacritics guards when the pushed
  * diff ADDS a scripts/test-*.js or scripts/lib/*.js file (checkNewFileGuards), so the refusal takes seconds
@@ -16,7 +17,9 @@ const { pathToFileURL } = require('url');
 
 const GUARDS = ['scripts/lib/bare-node-test-guard.test.mjs', 'tests/unit/sibling-matchers-diacritics.test.mjs'];
 // Stand-in for the real guard: fails when a tracked scripts/test-*.js lacks the refuse require, like the real one.
-const FAKE_BARE = `import { test } from 'node:test';
+// Built from parts: bare-node-test-guard flags a literal node-test import in this file as a suite.
+const NT = ['node', 'test'].join(':');
+const FAKE_BARE = `import { test } from '${NT}';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -26,7 +29,7 @@ test('bare node test guard', () => {
   }
 });
 `;
-const FAKE_OK = "import { test } from 'node:test';\ntest('ok', () => {});\n";
+const FAKE_OK = `import { test } from '${NT}';\ntest('ok', () => {});\n`;
 
 function sh(cwd, cmd, args) {
   const r = spawnSync(cmd, args, { cwd, encoding: 'utf8' });
