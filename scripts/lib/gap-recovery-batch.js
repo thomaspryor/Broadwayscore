@@ -96,4 +96,24 @@ function outletsFromArgs(args) {
   return hit ? [...new Set(hit.slice(9).split(',').map((x) => x.trim()).filter(Boolean))] : [];
 }
 
-module.exports = { roundSpend, outletsFromArgs, checkpointCadence, orphanAccepts, stopDecision, remainingBudget, buildRoundRow, MAX_ACCEPTS_BETWEEN_CHECKPOINTS, MAX_MINUTES_BETWEEN_CHECKPOINTS, MAX_FAILED_PUSHES };
+/**
+ * BRO-8529: the driver env a round's SERP allowance needs to reach URL_FIND. --serp-cap only
+ * set SERP_QUERY_BUDGET, but URL_FIND has two caps of its own: GAP_URL_FIND_SERP_MAX (paid
+ * SERP invocations per process, default 15, gap-strategies.js) and GAP_URL_FIND_MAX_PER_RUN
+ * (full slots, default 12). So the 2026-11-30 "200-query probe" could spend ~12-15 per round
+ * (43 of its first 62 rows read skipped_paid). Every invocation spends >= 1 query and
+ * SERP_QUERY_BUDGET still caps the total, so raising both to the round's remaining queries
+ * cannot overspend. An operator's explicit env value wins. Pure.
+ * @param {number|null} remSerp remaining SERP queries for the round (null = no batch cap)
+ * @param {object} [env] process env (explicit settings win)
+ * @returns {object} env additions
+ */
+function urlFindSpendEnv(remSerp, env = process.env) {
+  if (remSerp == null || !(remSerp > 0)) return {};
+  const out = {};
+  if (!env.GAP_URL_FIND_SERP_MAX) out.GAP_URL_FIND_SERP_MAX = String(remSerp);
+  if (!env.GAP_URL_FIND_MAX_PER_RUN) out.GAP_URL_FIND_MAX_PER_RUN = String(remSerp);
+  return out;
+}
+
+module.exports = { urlFindSpendEnv, roundSpend, outletsFromArgs, checkpointCadence, orphanAccepts, stopDecision, remainingBudget, buildRoundRow, MAX_ACCEPTS_BETWEEN_CHECKPOINTS, MAX_MINUTES_BETWEEN_CHECKPOINTS, MAX_FAILED_PUSHES };

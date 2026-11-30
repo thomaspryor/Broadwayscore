@@ -152,7 +152,21 @@ function main() {
   const recSum = path.join(STATE_DIR, `reconcile-summary${DRY ? '-dry' : ''}.json`);
   const runSum = path.join(STATE_DIR, `run-summary${DRY ? '-dry' : ''}.json`);
   const planPath = path.join(STATE_DIR, `plan${DRY ? '-dry' : ''}.json`);
+  // BRO-8529: last night's plan sizes the URL_FIND backlog before it is replaced.
+  const prevPlan = readJsonSafe(planPath);
   for (const p of [recSum, runSum, planPath]) { try { fs.unlinkSync(p); } catch { /* none */ } }
+  const UF = require('./lib/gap-url-find');
+  const urlFindBacklog = prevPlan && Array.isArray(prevPlan.candidates) ? prevPlan.candidates.filter((c) => c.strategy === 'URL_FIND').length : null;
+  const serpYield = UF.urlFindSerpYield(L.readRows(runLedger));
+  const budgetRec = UF.recommendUrlFindBudget({ backlog: urlFindBacklog, serpYield });
+  const adaptive = process.env.GAP_URL_FIND_ADAPTIVE === '1';
+  log(`URL_FIND paid SERP (14d): ${serpYield.accepted}/${serpYield.ran} accepted; backlog ${urlFindBacklog}; recommend x${budgetRec.multiplier} (${budgetRec.why})${adaptive ? ' APPLIED' : ' (advisory; GAP_URL_FIND_ADAPTIVE=1 applies it)'}`);
+  if (adaptive && budgetRec.multiplier > 1) {
+    // explicit operator env wins; SERP_QUERY_BUDGET still caps the total
+    if (!process.env.SERP_QUERY_BUDGET) env.SERP_QUERY_BUDGET = String(budgetRec.serpQueries);
+    if (!process.env.GAP_URL_FIND_MAX_PER_RUN) env.GAP_URL_FIND_MAX_PER_RUN = String(budgetRec.slots);
+    if (!process.env.GAP_URL_FIND_SERP_MAX) env.GAP_URL_FIND_SERP_MAX = String(budgetRec.serpInvocations);
+  }
 
   const recExit = driver(['--reconcile', ...dryFlag, `--summary=${recSum}`], env, 15);
   const recSummary = readJsonSafe(recSum) || {};
@@ -192,9 +206,15 @@ function main() {
     ...base, status, summary, counts, reopened, superseded, ledgerRows: L.readRows(runLedger),
     driverExit: runExit || recExit, ownerBatch,
   });
+  row.urlFindBudget = { serpYield, backlog: urlFindBacklog, recommended: budgetRec.multiplier, why: budgetRec.why, applied: adaptive && budgetRec.multiplier > 1 };
   // BRO-7702: the major-outlet full-text floor verdict rides on the row (and so the digest line).
   if (!DRY) row.outletFloors = outletFloorVerdict(runLedger);
   const code = finishRow(row, nightlyPath, ledgerPath);
+  // BRO-8529: regenerate the owner's backlog page from tonight's plan + ledger. Never fails the night.
+  if (plan) {
+    const rep = spawnSync(process.execPath, [path.join(__dirname, 'gap-backlog-report.js'), `--plan=${planPath}`, `--ledger=${runLedger}`, `--nightly=${nightlyPath}`], { cwd: ROOT, encoding: 'utf8', timeout: 5 * 60000 });
+    log(rep.status === 0 ? `backlog report: ${String(rep.stdout || '').trim().split('\n').pop()}` : `backlog report FAILED (exit ${rep.status}${rep.error ? `, ${rep.error.message}` : ''}): ${String(rep.stderr || '').slice(-300)}`);
+  }
   if (DRY) { try { fs.unlinkSync(runLedger); } catch { /* none */ } }
   return status === 'failed' ? 1 : code;
 }

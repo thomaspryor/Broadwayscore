@@ -317,3 +317,24 @@ test('BRO-8000: the nightly row / digest path stays dependency-free (no gap-url-
   }
   assert.ok(UF.METHOD_DONE.size === 3 && [...UF.METHOD_DONE].every((m) => ['no_candidates', 'not_applicable', 'candidates_refused'].includes(m)), 'url-find-method-health mirrors METHOD_DONE');
 });
+
+test('urlFindSerpYield + recommendUrlFindBudget: spend more only on a proven yield and a big backlog (BRO-8529)', () => {
+  const UFm = require('./gap-url-find.js');
+  const now = Date.parse('2026-11-30T00:00:00Z');
+  const row = (serp, outcome = 'no_evidence', foundBy = null, ts = '2026-11-29T00:00:00Z') => ({ ts, strategy: 'URL_FIND', outcome, detail: { methods: { SERP: serp }, foundBy } });
+  const rows = [
+    row('found', 'pending_push', 'SERP'), row('found', 'recovered', null), // landing row: not a second accept
+    row('no_candidates'), row('found_unreadable'), row('skipped_paid'), row('not_applicable'),
+    row('found', 'pending_push', 'SERP', '2026-10-01T00:00:00Z'), // outside 14 days
+    { ts: '2026-11-29T00:00:00Z', strategy: 'ARCHIVE', outcome: 'pending_push', detail: {} },
+  ];
+  const y = UFm.urlFindSerpYield(rows, { nowMs: now });
+  assert.deepEqual({ ran: y.ran, accepted: y.accepted, foundUnreadable: y.foundUnreadable }, { ran: 4, accepted: 1, foundUnreadable: 1 });
+  const rec = (backlog, ran, yld) => UFm.recommendUrlFindBudget({ backlog, serpYield: { ran, yield: yld } });
+  assert.equal(rec(3000, 900, 0.038).multiplier, 1); // today's measured 3.8%
+  assert.equal(rec(3000, 10, 0.5).multiplier, 1);    // tiny sample
+  assert.equal(rec(100, 900, 0.5).multiplier, 1);    // small backlog
+  assert.equal(rec(null, 900, 0.5).multiplier, 1);
+  const up = rec(3000, 100, 0.12);
+  assert.deepEqual([up.multiplier, up.slots, up.serpInvocations, up.serpQueries], [2, 24, 30, 120]); // hard max 2x
+});

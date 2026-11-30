@@ -142,6 +142,8 @@ function openDisposition(row) {
   return { parked: true, disposition: r.recency === 'historic' ? 'given_up_historic' : 'recheck_recent' };
 }
 
+openDisposition.PARKED = new Set(['excluded', 'probably_complete', 'adapter_off', 'recheck_recent', 'given_up_historic']);
+
 const { liveRows } = require('./gap-recovery-ledger');
 
 /** Evidence lines for the paywall routes, or the routes still untried. Pure. */

@@ -81,11 +81,11 @@ function planCounts(candidates) {
   let openTotal = 0; let openRecent = 0; let needsDecision = 0; let excludedRecords = 0;
   // BRO-8529: openTotal keeps its meaning (alerts key on it); openActionable leaves out the
   // parked rows (gap-terminal.openDisposition), which are listed by reason, never hidden.
-  let openActionable = 0; const parked = {};
+  let openActionable = 0; let openWaiting = 0; const parked = {};
   for (const c of candidates || []) {
     const d = require('./gap-terminal').openDisposition(c);
     if (d.parked) parked[d.disposition] = (parked[d.disposition] || 0) + 1;
-    else openActionable++;
+    else { openActionable++; if (d.disposition === 'waiting') openWaiting++; }
     // BRO-7942: a wrongShow/wrongProduction record is not a recoverable gap (the gate refuses it
     // before looking at text); 483 of them inflated openTotal. Reported on their own.
     if ((c.skipped || []).some((k) => k.strategy === 'ANY' && k.reason === 'excluded_record')) { excludedRecords++; continue; }
@@ -95,7 +95,7 @@ function planCounts(candidates) {
     const reasons = (c.skipped || []).map((k) => String(k.reason));
     if (reasons.some((r) => EXHAUSTED_REASONS.has(r)) && !reasons.some((r) => r === 'cooldown' || r === 'collector_cooldown')) needsDecision++;
   }
-  return { openTotal, openRecent, needsDecision, excludedRecords, openActionable, parked };
+  return { openTotal, openRecent, needsDecision, excludedRecords, openActionable, openWaiting, parked };
 }
 
 /** Reviews whose latest ledger row is pending_push and older than PENDING_STUCK_HOURS. */
@@ -258,6 +258,7 @@ function buildNightlyRow({ runId, status, summary, counts, reopened = 0, superse
     excludedRecords: counts ? counts.excludedRecords : null,
     openActionable: counts && Number.isFinite(counts.openActionable) ? counts.openActionable : null,
     parked: counts && counts.parked ? counts.parked : null,
+    openWaiting: counts && Number.isFinite(counts.openWaiting) ? counts.openWaiting : null,
     slots: s.slots || null,
     urlFindSpentMin: Number.isFinite(s.urlFindSpentMin) ? s.urlFindSpentMin : null,
     byStrategy: s.byStrategy || {},

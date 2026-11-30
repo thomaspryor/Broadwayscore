@@ -100,6 +100,7 @@ function main() {
       TIME_BUDGET_MIN: String(ROUND_BUDGET_MIN),
       ...(rem.bd != null ? { BD_REQ_BUDGET: String(rem.bd) } : {}),
       ...(rem.serp != null ? { SERP_QUERY_BUDGET: String(rem.serp) } : {}),
+      ...B.urlFindSpendEnv(rem.serp, process.env), // BRO-8529: the cap must reach URL_FIND's own caps
       ...(ROUND_CEILING ? { GAP_RECOVERY_RUN_CEILING: ROUND_CEILING } : {}),
     };
     const startedAt = new Date().toISOString();

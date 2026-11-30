@@ -128,3 +128,10 @@ test('roundSpend: a dry-run round spends nothing; a missing summary books the wh
   assert.deepEqual(B.roundSpend({ mode: 'live', spend: null }, rem), { bd: 25, serp: 60 });
   assert.deepEqual(B.roundSpend(null, { bd: null, serp: null }), { bd: 0, serp: 0 });
 });
+
+test('urlFindSpendEnv: a batch SERP cap reaches URL_FIND caps; explicit env wins; no cap adds nothing (BRO-8529)', () => {
+  assert.deepEqual(B.urlFindSpendEnv(200, {}), { GAP_URL_FIND_SERP_MAX: '200', GAP_URL_FIND_MAX_PER_RUN: '200' });
+  assert.deepEqual(B.urlFindSpendEnv(200, { GAP_URL_FIND_SERP_MAX: '5' }), { GAP_URL_FIND_MAX_PER_RUN: '200' });
+  assert.deepEqual(B.urlFindSpendEnv(null, {}), {});
+  assert.deepEqual(B.urlFindSpendEnv(0, {}), {});
+});

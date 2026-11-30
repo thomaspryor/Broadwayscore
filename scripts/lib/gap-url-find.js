@@ -859,7 +859,54 @@ function fallbackUrlFindSlot({ plannedStrategy, freeOnly, paidUsed, paidMax }) {
   return { freeOnly: false, paidUsed: paidUsed + 1 };
 }
 
-module.exports = {
+
+// ---- BRO-8529: paid-SERP yield and the budget it earns ------------------------
+// A URL_FIND row whose SERP method actually ran (status present and not a skip / not run).
+const SERP_NOT_RUN = new Set(['skipped_paid', 'not_applicable', 'error']);
+/**
+ * Measured yield of the paid SERP step over a window: of URL_FIND tries where SERP ran,
+ * how many were accepted with SERP as the finder (pending_push rows carry detail.foundBy;
+ * the later `recovered` row does not, so acceptances are counted once). Pure.
+ * @param {Array} rows ledger rows
+ * @param {{nowMs?:number, days?:number}} [o]
+ * @returns {{ran:number, accepted:number, yield:number|null, foundUnreadable:number, days:number}}
+ */
+function urlFindSerpYield(rows, { nowMs = Date.now(), days = 14 } = {}) {
+  const since = nowMs - days * 864e5;
+  let ran = 0; let accepted = 0; let foundUnreadable = 0;
+  for (const r of rows || []) {
+    if (!r || r.strategy !== 'URL_FIND') continue;
+    const t = Date.parse(r.ts || '');
+    if (!(t >= since) || t > nowMs) continue;
+    const serp = r.detail && r.detail.methods && r.detail.methods.SERP;
+    if (!serp || SERP_NOT_RUN.has(serp)) continue;
+    ran++;
+    if (serp === 'found_unreadable') foundUnreadable++;
+    if (r.outcome === 'pending_push' && r.detail.foundBy === 'SERP') accepted++;
+  }
+  return { ran, accepted, yield: ran ? accepted / ran : null, foundUnreadable, days };
+}
+
+const URL_FIND_BASE_BUDGET = Object.freeze({ slots: 12, serpInvocations: 15, serpQueries: 60 });
+/**
+ * Budget the measured yield earns (BRO-8529). Spend more only when the backlog is large AND the
+ * paid step has proven itself on a real sample: >= 40 SERP runs, yield >= 10% -> 2x, never more.
+ * Below that: the base budget. Pure; the nightly applies it only with GAP_URL_FIND_ADAPTIVE=1.
+ * @param {{backlog:number|null, serpYield:{ran:number, yield:number|null}}} a
+ * @returns {{multiplier:number, why:string, slots:number, serpInvocations:number, serpQueries:number}}
+ */
+function recommendUrlFindBudget({ backlog, serpYield, minSample = 40, floor = 0.10, minBacklog = 500 }) {
+  const base = URL_FIND_BASE_BUDGET;
+  const y = serpYield || { ran: 0, yield: null };
+  let multiplier = 1; let why;
+  if (!(backlog >= minBacklog)) why = `backlog ${backlog == null ? 'unknown' : backlog} < ${minBacklog}`;
+  else if (y.ran < minSample) why = `sample ${y.ran} < ${minSample} SERP runs`;
+  else if (!(y.yield >= floor)) why = `yield ${(100 * y.yield).toFixed(1)}% < ${100 * floor}% floor`;
+  else { multiplier = 2; why = `yield ${(100 * y.yield).toFixed(1)}% >= ${100 * floor}% on ${y.ran} runs, backlog ${backlog}`; }
+  return { multiplier, why, slots: base.slots * multiplier, serpInvocations: base.serpInvocations * multiplier, serpQueries: base.serpQueries * multiplier };
+}
+
+module.exports = { urlFindSerpYield, recommendUrlFindBudget, URL_FIND_BASE_BUDGET,
   urlFindPriority,
   planUrlFindWork,
   fallbackUrlFindSlot,
