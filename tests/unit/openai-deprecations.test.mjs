@@ -94,8 +94,9 @@ describe('the repo registry against the live table shape', () => {
   it('the 2026-12-11 gpt-5 family and o3 are registered (BRO-7339)', () => {
     for (const id of ['gpt-5', 'gpt-5-mini', 'gpt-5-nano', 'gpt-5-pro', 'o3', 'o3-pro']) assert.equal(MODEL_SHUTDOWNS[id], '2026-12-11', id);
   });
-  it('tracks the video voiceover shutdown while its Realtime migration awaits A/B (BRO-7441)', () => {
-    assert.equal(ACCEPTED_SHUTDOWNS['gpt-4o-mini-tts'], '2027-01-06');
+  it('tracks the video voiceover shutdown after its Realtime migration (BRO-7441, BRO-8052)', () => {
+    assert.equal(MODEL_SHUTDOWNS['gpt-4o-mini-tts'], '2027-01-06');
+    assert.equal(ACCEPTED_SHUTDOWNS['gpt-4o-mini-tts'], undefined);
     // OpenAI's alias and both snapshots share the same shutdown date.
     const ids = ['gpt-4o-mini-tts', 'gpt-4o-mini-tts-2025-03-20', 'gpt-4o-mini-tts-2025-12-15'];
     const page = parseDeprecations(`<table>${row('Jan 6, 2027', ids, 'gpt-realtime-2.1-mini')}</table>`);

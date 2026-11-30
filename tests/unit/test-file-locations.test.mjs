@@ -24,6 +24,7 @@ const EXTRA_DIRS = new Map([
   ['tests/acceptance', 'card acceptance probes, run by their Linear card VERIFY line (e.g. BRO-5222)'],
   ['scripts/social-autopost', 'scripts/social-autopost/index.js (card VERIFY: node --test scripts/social-autopost/) and the collected wrapper scripts/social-autopost-notability.test.mjs (BRO-7413)'],
   ['tests/integration', "test.yml's 'Simulated opening night (BRO-7781, advisory)' step (card VERIFY: node --test tests/integration/simulated-opening-night.test.mjs)"],
+  ['scripts/video-proto', 'scripts/video-proto/tts.test.mjs is the BRO-8052 card VERIFY entry point; it re-imports tests/unit/social-video-tts-realtime.test.mjs, which the collected tests/unit batch runs'],
   ['tests/sql', 'SQL fixtures run by scripts/lib/*-roundtrip.mjs against Supabase'],
 ]);
 
