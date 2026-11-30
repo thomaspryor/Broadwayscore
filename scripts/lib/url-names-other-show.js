@@ -9,8 +9,11 @@
  * not. One-word titles are skipped: they rubber-stamp on common words
  * (memory/feedback_validateshownmentioned_generic_idwords.md).
  */
+// Combining marks are dropped, not hyphenated: "La Bête" must slugify to
+// "la-bete" (outlet URLs), not "la-be-te", or a show's own title never matches
+// its URL and a joint review reads as naming the other show (BRO-7204).
 function slugify(s) {
-  return String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
 
 // BRO-7068: the contamination audit calls urlNamesOtherShow once per review file

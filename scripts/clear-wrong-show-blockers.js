@@ -17,6 +17,7 @@ const fs = require('fs');
 const path = require('path');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { shouldDeleteWrongShowBlocker, shouldRefuseSurge } = require('./lib/wrong-show-blocker-cleanup');
+const { writeTombstoneRun } = require('./lib/wrong-show-url-tombstones');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
@@ -45,7 +46,7 @@ const forceBulk = args.includes('--force-bulk');
 // routine catch-up drift — refuse and require a deliberate --force-bulk.
 const FIX_SURGE_THRESHOLD = 100;
 
-const REVIEW_TEXTS_DIR = path.join(__dirname, '..', 'data', 'review-texts');
+const REVIEW_TEXTS_DIR = process.env.REVIEW_TEXTS_DIR || path.join(__dirname, '..', 'data', 'review-texts');
 
 let deleted = 0;
 let kept = 0;
@@ -67,7 +68,7 @@ for (const showDir of listShowDirs(REVIEW_TEXTS_DIR)) {
       total++;
 
       if (shouldDeleteWrongShowBlocker(data, includeScored)) {
-        toDelete.push({ filepath, showDir });
+        toDelete.push({ filepath, showDir, file, url: data.url || null });
       } else {
         kept++;
       }
@@ -85,6 +86,14 @@ if (APPLY && shouldRefuseSurge(deleted, FIX_SURGE_THRESHOLD, forceBulk)) {
 }
 
 if (APPLY) {
+  // BRO-7204: remember each deleted (show, url) BEFORE deleting, so no writer
+  // re-creates the same wrong-show file next sweep (safeWriteReview refuses it).
+  // Written first: a crash between the two leaves tombstones, never bare deletes.
+  const ledger = writeTombstoneRun(
+    toDelete.filter((d) => d.url).map((d) => ({ showId: d.showDir, url: d.url, file: d.file, reason: 'clear-wrong-show-blockers' })),
+    { reviewTextsDir: REVIEW_TEXTS_DIR },
+  );
+  if (ledger) console.log(`  Tombstoned ${toDelete.filter((d) => d.url).length} (show, url) pairs -> ${path.relative(REVIEW_TEXTS_DIR, ledger)}`);
   for (const { filepath, showDir } of toDelete) {
     fs.unlinkSync(filepath);
     deletedByShow[showDir] = (deletedByShow[showDir] || 0) + 1;

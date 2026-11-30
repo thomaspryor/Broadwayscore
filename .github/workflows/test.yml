@@ -6,6 +6,7 @@ on:
     paths:
       - 'scripts/github-actions-audit.mjs' # BRO-8287: scripts/github-actions-audit.test.mjs covers it
       - 'scripts/check-prod-deploy.js'
+      - 'scripts/clear-wrong-show-blockers.js' # BRO-7204: tests/unit/wrong-show-url-tombstones.test.mjs covers it
       - 'scripts/check-deploy-frequency.js'
       - 'scripts/generate-theater-tips.js'
       - 'scripts/reverify-seat-sections.js'

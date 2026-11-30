@@ -19525,7 +19525,7 @@
       "title": "Roundup gaps: 12 listed review(s) not captured across 2 show(s)",
       "firstSeen": "2026-10-16T17:15:04.341Z",
       "incidentOpenedAt": "2026-10-16T17:15:04.341Z",
-      "lastSeen": "2026-11-30T04:46:16.305Z",
+      "lastSeen": "2026-11-30T05:15:52.528Z",
       "lastNotifiedAt": "2026-11-30T02:03:44.227Z",
       "lastSurfacedAt": null,
       "notifyCount": 82,
@@ -19546,7 +19546,7 @@
         "a-christmas-carol-west-end-2026",
         "its-a-wonderful-life-off-west-end-2026"
       ],
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land:land/bro-5478-land-hold-doc": {
       "status": "resolved",
@@ -41537,7 +41537,7 @@
       "firstSeen": "2026-11-10T15:36:09.264Z",
       "incidentOpenedAt": "2026-11-29T17:09:24.891Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T04:55:59.960Z",
+      "lastSeen": "2026-11-30T05:12:00.456Z",
       "lastNotifiedAt": "2026-11-29T17:09:24.891Z",
       "lastSurfacedAt": "2026-11-29T17:09:24.891Z",
       "notifyCount": 7,
@@ -41545,7 +41545,7 @@
       "linearIdentifier": null,
       "notifyCountAtRelease": 6,
       "sweptTracker": "BRO-8062",
-      "silentRefires": 29
+      "silentRefires": 30
     },
     "test-yml:data-validation-red:run-aggregator-domain-tld-parity-corpus-scan-needs-review-texts": {
       "status": "resolved",
@@ -48997,13 +48997,13 @@
       "title": "Test red on main: open hub shows are not past a sourced closing date [testCodeFailure]",
       "firstSeen": "2026-11-23T00:31:00.296Z",
       "incidentOpenedAt": "2026-11-30T00:23:46.044Z",
-      "lastSeen": "2026-11-30T05:02:22.429Z",
+      "lastSeen": "2026-11-30T05:16:07.016Z",
       "lastNotifiedAt": "2026-11-30T00:23:46.044Z",
       "lastSurfacedAt": "2026-11-30T00:23:46.044Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 25
+      "silentRefires": 26
     },
     "land:land/bro-8065-takeover": {
       "status": "resolved",
@@ -50805,13 +50805,13 @@
       "title": "Test red on main: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a ",
       "firstSeen": "2026-11-25T05:33:43.517Z",
       "incidentOpenedAt": "2026-11-25T05:33:43.517Z",
-      "lastSeen": "2026-11-30T05:02:22.478Z",
+      "lastSeen": "2026-11-30T05:16:07.079Z",
       "lastNotifiedAt": "2026-11-30T02:34:23.029Z",
       "lastSurfacedAt": "2026-11-30T02:34:23.029Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 16
+      "silentRefires": 17
     },
     "land:land/bro-8289-retro": {
       "status": "open",
@@ -51266,12 +51266,13 @@
       "title": "Review gap — \"A Christmas Carol\" missing 1 cited review(s)",
       "firstSeen": "2026-11-25T20:52:54.894Z",
       "incidentOpenedAt": "2026-11-25T20:52:54.894Z",
-      "lastSeen": "2026-11-30T04:46:16.180Z",
+      "lastSeen": "2026-11-30T05:15:52.422Z",
       "lastNotifiedAt": "2026-11-30T04:46:16.180Z",
       "lastSurfacedAt": "2026-11-30T04:46:16.180Z",
       "notifyCount": 6,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land-preexisting:tests/unit/site-search-market-history-live.test.mjs::real data loads and gives the expected answers #759a229310": {
       "status": "open",
@@ -51730,13 +51731,13 @@
       "title": "Test red on main: real shows.json: zero un-reviewed hits [testCodeFailure]",
       "firstSeen": "2026-11-27T12:14:42.889Z",
       "incidentOpenedAt": "2026-11-27T12:14:42.889Z",
-      "lastSeen": "2026-11-30T05:02:22.444Z",
+      "lastSeen": "2026-11-30T05:16:07.037Z",
       "lastNotifiedAt": "2026-11-29T12:35:52.808Z",
       "lastSurfacedAt": "2026-11-29T12:35:52.808Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 64
+      "silentRefires": 65
     },
     "land-preexisting:tests/unit/id-year-drift.test.mjs::ingestion-year stamp (BRO-2829)": {
       "status": "open",
@@ -51744,13 +51745,13 @@
       "title": "Test red on main: ingestion-year stamp (BRO-2829)",
       "firstSeen": "2026-11-27T12:14:42.921Z",
       "incidentOpenedAt": "2026-11-27T12:14:42.921Z",
-      "lastSeen": "2026-11-30T05:02:22.462Z",
+      "lastSeen": "2026-11-30T05:16:07.058Z",
       "lastNotifiedAt": "2026-11-29T12:35:52.834Z",
       "lastSurfacedAt": "2026-11-29T12:35:52.834Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 64
+      "silentRefires": 65
     },
     "broadcast:never-sent:a-christmas-carol-west-end-2026": {
       "status": "resolved",
@@ -52254,13 +52255,13 @@
       "title": "Review gap — \"It’s a Wonderful Life\" missing 11 cited review(s)",
       "firstSeen": "2026-11-28T16:39:36.486Z",
       "incidentOpenedAt": "2026-11-28T16:39:36.486Z",
-      "lastSeen": "2026-11-30T04:46:16.225Z",
+      "lastSeen": "2026-11-30T05:15:52.453Z",
       "lastNotifiedAt": "2026-11-29T13:51:14.445Z",
       "lastSurfacedAt": "2026-11-29T13:51:14.445Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 12
+      "silentRefires": 13
     },
     "live-data-test:scripts/newsletter/editorial-overrides.generate.test.mjs::West End 2026-11-09 features Pride under its plain title with a \"moved\" editorial note": {
       "status": "open",
@@ -52283,13 +52284,13 @@
       "title": "Test red on main: West End 2026-11-09 features Pride under its plain title with a \"moved\" editorial note [testCodeFailure]",
       "firstSeen": "2026-11-28T17:23:41.458Z",
       "incidentOpenedAt": "2026-11-28T17:23:41.458Z",
-      "lastSeen": "2026-11-30T05:02:22.385Z",
+      "lastSeen": "2026-11-30T05:16:06.963Z",
       "lastNotifiedAt": "2026-11-29T18:00:06.247Z",
       "lastSurfacedAt": "2026-11-29T18:00:06.247Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 52
+      "silentRefires": 53
     },
     "dependabot-pr:1207": {
       "status": "open",
@@ -52433,13 +52434,13 @@
       "title": "Test red on main: hub shows with a closingDate carry a closingDateSource [testCodeFailure]",
       "firstSeen": "2026-11-28T21:35:40.451Z",
       "incidentOpenedAt": "2026-11-28T21:35:40.451Z",
-      "lastSeen": "2026-11-30T05:02:22.409Z",
+      "lastSeen": "2026-11-30T05:16:06.991Z",
       "lastNotifiedAt": "2026-11-29T22:08:23.157Z",
       "lastSurfacedAt": "2026-11-29T22:08:23.157Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 35
+      "silentRefires": 36
     },
     "land:land/bro-8462-void-not-reject": {
       "status": "resolved",
@@ -52944,6 +52945,19 @@
       "lastSeen": "2026-11-30T04:18:48.252Z",
       "lastNotifiedAt": "2026-11-30T04:18:48.252Z",
       "lastSurfacedAt": "2026-11-30T04:18:48.252Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/bro-8539-preflight": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-8539-preflight",
+      "firstSeen": "2026-11-30T05:13:35.673Z",
+      "incidentOpenedAt": "2026-11-30T05:13:35.673Z",
+      "lastSeen": "2026-11-30T05:13:35.673Z",
+      "lastNotifiedAt": "2026-11-30T05:13:35.673Z",
+      "lastSurfacedAt": "2026-11-30T05:13:35.673Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null

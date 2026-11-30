@@ -3,7 +3,7 @@
     "postedDetection": "ok",
     "postedDetectionFailingSince": null,
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-11-30T03:18:03.253Z"
+    "lastRun": "2026-11-30T05:08:18.075Z"
   },
   "drafts": {
     "degenerates-off-broadway-2026": {
@@ -4042,23 +4042,26 @@
       "status": "ready",
       "source": "claude-sonnet-5-5",
       "lintProblems": [],
-      "title": "Reviews are in for The Silence and the Noise at Park Theatre. 85/100 from 9 critics!",
-      "body": "I found 9 reviews: 5 raves, 3 positive, 1 mixed, zero negative.\n\nhttps://westendscorecard.com/show/the-silence-and-the-noise-off-west-end\n\nBernadette Lintunen at LondonTheatre1 called it a chance to \"Catch this gripping, moving and important piece of theatre while you can.\" Meanwhile Clementine Scott at BroadwayWorld wrote that Tom Powell has made something that \"goes beyond hackneyed social commentary.\" The one mixed review, from Alex Benjamin at The Arts Dispatch, liked the intentions but found \"its tone is inconsistent.\"\n\nNo audience grade yet, since hardly any users have reviewed it on Mezzanine so far. It's only 70 minutes, which helps.\n\nI haven't seen this one yet, and I'm pretty keen to. Anyone been?",
-      "why": "Leads with the show and a strong 85 from 9 critics with no negatives, then lets two short quotes and the lone mixed review carry it, ending on Tom's casual interest and a simple question.",
-      "expectedPushback": "Nine reviews for a small fringe-sized show isn't many, so an 85 doesn't really mean anything.",
-      "suggestedReply": "Fair, nine is a small pile, which is why I put the actual quotes in there. Hopefully a few more reviews and some audience grades turn up soon.",
+      "title": "Reviews are in for The Silence And The Noise at Park Theatre. 85/100 from 9 critics, and zero negative",
+      "body": "I found 9 reviews: 5 raves, 3 positive, 1 mixed, zero negative.\n\nIt's a 70-minute play at Park Theatre by Tom Powell, and Bernadette Lintunen at LondonTheatre1 called it \"an emotionally engaging and thought-provoking piece of theatre\". Clementine Scott at BroadwayWorld wrote that Powell \"goes beyond hackneyed social commentary\". The one mixed review is Alex Benjamin at The Arts Dispatch, who found that \"it feels a bit artificial\".\n\nNo audience grade yet, since hardly any users have reviewed it on Mezzanine or anywhere else.\n\nhttps://westendscorecard.com/show/the-silence-and-the-noise-off-west-end\n\nI haven't seen this one yet, and I'm pretty keen after reading these. Anyone caught it?",
+      "why": "Leads with the 85 and the lack of any negative reviews, then lets three short exact quotes (two fans, one lone dissenter) carry it, ending with a real question to people who might have seen it at Park Theatre.",
+      "expectedPushback": "9 reviews is a tiny sample, so an 85 doesn't really mean much for a small off-West End show.",
+      "suggestedReply": "Fair, 9 is a small pile, so I'd take the number loosely. I mostly like seeing what the critics actually wrote, and those quotes are what made me curious.",
       "personalLines": [
         "I haven't seen this one yet, and I'm keen to.",
-        "I haven't seen this one yet, and at 70 minutes it's an easy yes for me.",
-        "I haven't seen this one yet, but I'm curious. Would you go?"
+        "Haven't seen it yet, but this one's moving up my list.",
+        "I haven't seen this one yet, and I'm still undecided on going."
       ],
-      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Reviews+are+in+for+The+Silence+and+the+Noise+at+Park+Theatre.+85%2F100+from+9+critics%21&text=I+found+9+reviews%3A+5+raves%2C+3+positive%2C+1+mixed%2C+zero+negative.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fthe-silence-and-the-noise-off-west-end%0A%0ABernadette+Lintunen+at+LondonTheatre1+called+it+a+chance+to+%22Catch+this+gripping%2C+moving+and+important+piece+of+theatre+while+you+can.%22+Meanwhile+Clementine+Scott+at+BroadwayWorld+wrote+that+Tom+Powell+has+made+something+that+%22goes+beyond+hackneyed+social+commentary.%22+The+one+mixed+review%2C+from+Alex+Benjamin+at+The+Arts+Dispatch%2C+liked+the+intentions+but+found+%22its+tone+is+inconsistent.%22%0A%0ANo+audience+grade+yet%2C+since+hardly+any+users+have+reviewed+it+on+Mezzanine+so+far.+It%27s+only+70+minutes%2C+which+helps.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+pretty+keen+to.+Anyone+been%3F",
-      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+The+Silence+and+the+Noise+at+Park+Theatre.+85%2F100+from+9+critics%21&text=I+found+9+reviews%3A+5+raves%2C+3+positive%2C+1+mixed%2C+zero+negative.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fthe-silence-and-the-noise-off-west-end%0A%0ABernadette+Lintunen+at+LondonTheatre1+called+it+a+chance+to+%22Catch+this+gripping%2C+moving+and+important+piece+of+theatre+while+you+can.%22+Meanwhile+Clementine+Scott+at+BroadwayWorld+wrote+that+Tom+Powell+has+made+something+that+%22goes+beyond+hackneyed+social+commentary.%22+The+one+mixed+review%2C+from+Alex+Benjamin+at+The+Arts+Dispatch%2C+liked+the+intentions+but+found+%22its+tone+is+inconsistent.%22%0A%0ANo+audience+grade+yet%2C+since+hardly+any+users+have+reviewed+it+on+Mezzanine+so+far.+It%27s+only+70+minutes%2C+which+helps.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+pretty+keen+to.+Anyone+been%3F",
+      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Reviews+are+in+for+The+Silence+And+The+Noise+at+Park+Theatre.+85%2F100+from+9+critics%2C+and+zero+negative&text=I+found+9+reviews%3A+5+raves%2C+3+positive%2C+1+mixed%2C+zero+negative.%0A%0AIt%27s+a+70-minute+play+at+Park+Theatre+by+Tom+Powell%2C+and+Bernadette+Lintunen+at+LondonTheatre1+called+it+%22an+emotionally+engaging+and+thought-provoking+piece+of+theatre%22.+Clementine+Scott+at+BroadwayWorld+wrote+that+Powell+%22goes+beyond+hackneyed+social+commentary%22.+The+one+mixed+review+is+Alex+Benjamin+at+The+Arts+Dispatch%2C+who+found+that+%22it+feels+a+bit+artificial%22.%0A%0ANo+audience+grade+yet%2C+since+hardly+any+users+have+reviewed+it+on+Mezzanine+or+anywhere+else.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fthe-silence-and-the-noise-off-west-end%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+pretty+keen+after+reading+these.+Anyone+caught+it%3F",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+The+Silence+And+The+Noise+at+Park+Theatre.+85%2F100+from+9+critics%2C+and+zero+negative&text=I+found+9+reviews%3A+5+raves%2C+3+positive%2C+1+mixed%2C+zero+negative.%0A%0AIt%27s+a+70-minute+play+at+Park+Theatre+by+Tom+Powell%2C+and+Bernadette+Lintunen+at+LondonTheatre1+called+it+%22an+emotionally+engaging+and+thought-provoking+piece+of+theatre%22.+Clementine+Scott+at+BroadwayWorld+wrote+that+Powell+%22goes+beyond+hackneyed+social+commentary%22.+The+one+mixed+review+is+Alex+Benjamin+at+The+Arts+Dispatch%2C+who+found+that+%22it+feels+a+bit+artificial%22.%0A%0ANo+audience+grade+yet%2C+since+hardly+any+users+have+reviewed+it+on+Mezzanine+or+anywhere+else.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fthe-silence-and-the-noise-off-west-end%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+pretty+keen+after+reading+these.+Anyone+caught+it%3F",
       "crosspostSubreddit": null,
       "crosspostSubmitUrl": null,
       "emailedAt": "2026-11-30T03:19:10.104Z",
       "emailedScore": 85,
-      "emailedReviewCount": 9
+      "emailedReviewCount": 9,
+      "refreshedAt": "2026-11-30T05:08:18.075Z",
+      "previousScore": 85,
+      "previousReviewCount": 9
     }
   }
 }

@@ -1,19 +1,105 @@
 {
-  "updatedAt": "2026-11-30T05:01:13.928Z",
-  "processed": 1,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-11-30T05:17:37.269Z",
+  "processed": 214,
+  "failed": 119,
+  "successRate": "64.3%",
   "tierBreakdown": {
-    "playwright": 1,
+    "playwright": 147,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 18,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "brightdata": 6,
+    "archiveToday": 15,
+    "archive": 48
   },
   "browserbaseSessions": 0,
-  "recentActivity": []
+  "recentActivity": [
+    {
+      "t": "2026-11-30T03:01:16.159Z",
+      "event": "bb-session",
+      "session": "c62b255e",
+      "url": "https://www.usatoday.com/life/theater/reviews/story/2012-09-10/charlie-chaplin-t"
+    },
+    {
+      "t": "2026-11-30T03:01:16.703Z",
+      "event": "bb-cookie-inject",
+      "domain": "usatoday.com"
+    },
+    {
+      "t": "2026-11-30T03:01:33.284Z",
+      "event": "bb-session",
+      "session": "204ed8bb",
+      "url": "https://www.usatoday.com/life/theater/reviews/story/2012-09-10/charlie-chaplin-t"
+    },
+    {
+      "t": "2026-11-30T03:01:33.776Z",
+      "event": "bb-cookie-inject",
+      "domain": "usatoday.com"
+    },
+    {
+      "t": "2026-11-30T03:32:44.333Z",
+      "event": "bb-session",
+      "session": "939fc457",
+      "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
+    },
+    {
+      "t": "2026-11-30T03:55:36.239Z",
+      "event": "bb-session",
+      "session": "538af094",
+      "url": "https://matineemouse.substack.com/p/jane-krakowski-oh-mary-announcement"
+    },
+    {
+      "t": "2026-11-30T04:06:35.022Z",
+      "event": "bb-session",
+      "session": "8e00d2a6",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-11-30T04:06:35.588Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-11-30T04:07:08.024Z",
+      "event": "bb-session",
+      "session": "4cfce8ad",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-11-30T04:07:30.729Z",
+      "event": "bb-session",
+      "session": "c2265b70",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-11-30T04:08:00.918Z",
+      "event": "bb-session",
+      "session": "08b2f00b",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-11-30T04:12:24.935Z",
+      "event": "bb-session",
+      "session": "37e477a0",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-11-30T04:12:25.495Z",
+      "event": "bb-cookie-inject",
+      "domain": "variety.com"
+    },
+    {
+      "t": "2026-11-30T04:21:16.062Z",
+      "event": "bb-session",
+      "session": "5aeb4d9b",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-11-30T04:21:16.608Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    }
+  ]
 }
