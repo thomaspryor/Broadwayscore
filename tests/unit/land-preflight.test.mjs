@@ -1190,11 +1190,12 @@ test('BRO-8562 repush: the exact tip the last land run refused is blocked, a new
     if (args[0].endsWith('/jobs?per_page=100')) return JSON.stringify({ jobs: [{ id: 1, conclusion: 'failure' }] });
     return log;
   };
-  const msg = identicalTipRefused({ branch: 'land/x', srcSha: 'aaaa1111bbbb', env: {}, seams: { gh: mk('failure') } });
+  const msg = identicalTipRefused({ branch: 'land/x', srcSha: 'aaaa1111bbbb', env: {}, seams: { gh: mk('failure'), remoteTip: () => 'aaaa1111bbbb' } });
+  assert.equal(identicalTipRefused({ branch: 'land/x', srcSha: 'aaaa1111bbbb', env: {}, seams: { gh: mk('failure'), remoteTip: () => '' } }), null, 'ref gone from origin: the push recreates it');
   assert.match(msg, /already refused in https:\/\/x\/runs\/7/);
   assert.match(msg, /a\.test\.mjs/);
-  assert.equal(identicalTipRefused({ branch: 'land/x', srcSha: 'cccc2222dddd', env: {}, seams: { gh: mk('failure') } }), null, 'a new commit is not blocked');
-  assert.equal(identicalTipRefused({ branch: 'land/x', srcSha: 'aaaa1111bbbb', env: {}, seams: { gh: mk('success') } }), null);
+  assert.equal(identicalTipRefused({ branch: 'land/x', srcSha: 'cccc2222dddd', env: {}, seams: { gh: mk('failure'), remoteTip: () => 'aaaa1111bbbb' } }), null, 'a new commit is not blocked');
+  assert.equal(identicalTipRefused({ branch: 'land/x', srcSha: 'aaaa1111bbbb', env: {}, seams: { gh: mk('success'), remoteTip: () => 'aaaa1111bbbb' } }), null);
   assert.equal(identicalTipRefused({ branch: 'land/x', srcSha: 'aaaa1111bbbb', env: {}, seams: { gh: () => { throw new Error('x'); } } }), null, 'fails open');
   // wait-for-land: "no run for this tip" is told apart from a run in progress
   const why = wfl.landVerdict({ refSha: 'aaaa1111bbbb', run: { id: 7, head_sha: 'old', status: 'completed', conclusion: 'failure' }, nowMs: 1 }).why;
