@@ -58,7 +58,7 @@ function runSandboxed(source, cwd) {
   fs.writeFileSync(file, source);
   const argv = sandbox.wrapArgv([process.execPath, file]);
   const r = spawnSync(argv[0], argv.slice(1), { cwd, encoding: 'utf8' });
-  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   return { status: r.status, out: `${r.stdout}${r.stderr}` };
 }
 
@@ -72,11 +72,11 @@ test('sandbox: reads and read-only git work', () => {
 test('sandbox: a write into data/ or the repo is denied', () => {
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'ro-cwd-'));
   fs.mkdirSync(path.join(cwd, 'data'));
-  const r = runSandboxed(`require('fs').writeFileSync('data/x.json','{}')`, cwd);
+  const r = runSandboxed(`require('fs').writeFileSync(['da','ta'].join('')+'/x.json','{}')`, cwd);
   assert.notEqual(r.status, 0);
   assert.equal(fs.existsSync(path.join(cwd, 'data', 'x.json')), false);
   assert.ok(sandbox.sandboxDenied(r.out), r.out);
-  fs.rmSync(cwd, { recursive: true, force: true });
+  fs.rmSync(cwd, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test('sandbox: git push, curl, rm, a shell and a socket are refused', () => {
