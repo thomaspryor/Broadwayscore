@@ -268,3 +268,112 @@ test('a replaying run keeps the loaded manifest files and the original age', () 
     assert.match(run4.summary(), /older than/);
   } finally { fs.rmSync(dir, RM); fs.rmSync(repoTmp, RM); }
 });
+
+// Drive the real cache over a list of show bodies sharing one Set-valued map and one effect handler.
+function runShows(cachePath, mode, bodies, { sigs = {}, effects = {} } = {}) {
+  const cache = lib.createRowCache({ mode, cachePath, log: () => {}, effects });
+  cache.load('g');
+  const state = { market: { nyt: new Set() } };
+  const rows = [];
+  const ran = [];
+  const fp = lib.createFingerprintRecorder(new Map());
+  for (const [id, body] of Object.entries(bodies)) {
+    cache.processShow(id, sigs[id] || `sig-${id}`, {
+      run: () => { ran.push(id); body(state, cache); },
+      shared: { market: () => state.market },
+      setShared: () => { throw new Error('not reassigned'); },
+      allReviews: rows,
+      onRow: () => {},
+      fp,
+    });
+  }
+  cache.save('g');
+  return { ran, state, cache };
+}
+
+test('a Set value another show added first still replays when that show changes (per-show Set additions)', () => {
+  const dir = tmp();
+  try {
+    const cachePath = path.join(dir, 'c.json');
+    // Run 1: a and b both mark nyt as broadway. b's add finds 'broadway' already there.
+    runShows(cachePath, 'write', {
+      a: (st) => st.market.nyt.add('broadway'),
+      b: (st) => st.market.nyt.add('broadway'),
+    });
+    // Run 2: a changed and no longer adds it; b replays. A full run would still have it via b.
+    const inc = runShows(cachePath, 'on', {
+      a: () => {},
+      b: (st) => st.market.nyt.add('broadway'),
+    }, { sigs: { a: 'sig-a-new' } });
+    assert.deepEqual(inc.ran, ['a'], 'b replayed');
+    assert.deepEqual([...inc.state.market.nyt], ['broadway']);
+    assert.equal(Object.prototype.hasOwnProperty.call(inc.state.market.nyt, 'add'), false, 'add() wrapper removed');
+  } finally { fs.rmSync(dir, RM); }
+});
+
+test('a recorded side effect (exclusion log, stage event) runs again when its show replays', () => {
+  const dir = tmp();
+  try {
+    const cachePath = path.join(dir, 'c.json');
+    const calls = [];
+    const effects = { exclusion: (...args) => calls.push(args) };
+    const bodies = { a: (st, cache) => cache.effect('exclusion', ['wrongShow', 'a', 'f.json', { url: 'u' }, null]) };
+    runShows(cachePath, 'write', bodies, { effects });
+    assert.equal(calls.length, 1);
+    const inc = runShows(cachePath, 'on', bodies, { effects });
+    assert.deepEqual(inc.ran, [], 'a replayed');
+    assert.deepEqual(calls, [['wrongShow', 'a', 'f.json', { url: 'u' }, null], ['wrongShow', 'a', 'f.json', { url: 'u' }, null]]);
+  } finally { fs.rmSync(dir, RM); }
+});
+
+test('a malformed cache entry is rebuilt, never half-applied', () => {
+  const dir = tmp();
+  try {
+    const cachePath = path.join(dir, 'c.json');
+    runShows(cachePath, 'write', { a: (st) => st.market.nyt.add('x') });
+    const raw = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
+    delete raw.entries.a.rows;
+    fs.writeFileSync(cachePath, JSON.stringify(raw));
+    const inc = runShows(cachePath, 'on', { a: (st) => st.market.nyt.add('x') });
+    assert.deepEqual(inc.ran, ['a']);
+    assert.match(inc.cache.summary(), /1 malformed entry/);
+    assert.deepEqual([...inc.state.market.nyt], ['x']);
+  } finally { fs.rmSync(dir, RM); }
+});
+
+test('a file checked with existsSync appearing, or a listed directory changing, discards the cache', () => {
+  const dir = tmp();
+  const repoTmp = fs.mkdtempSync(path.join(path.resolve(import.meta.dirname, '..', '..'), 'tmp-row-cache-'));
+  try {
+    const cachePath = path.join(dir, 'c.json');
+    const absent = path.join(repoTmp, 'override.json');
+    const listed = path.join(repoTmp, 'listed');
+    fs.mkdirSync(listed);
+    fs.writeFileSync(path.join(listed, 'one.json'), '{}');
+    const tracker = lib.startReadTracking({ env: { REBUILD_ROW_CACHE: 'write' } });
+    try { fs.existsSync(absent); fs.readdirSync(listed); } finally { tracker.stop(); }
+    lib.createRowCache({ mode: 'write', cachePath, tracker, log: () => {} }).save('g');
+    const same = lib.createRowCache({ mode: 'on', cachePath, log: () => {} });
+    same.load('g');
+    assert.match(same.summary(), /loaded 0 show/);
+    fs.writeFileSync(path.join(listed, 'two.json'), '{}');
+    const dirChanged = lib.createRowCache({ mode: 'on', cachePath, log: () => {} });
+    dirChanged.load('g');
+    assert.match(dirChanged.summary(), /input changed: .*listed\//);
+    fs.rmSync(path.join(listed, 'two.json'));
+    fs.writeFileSync(absent, '{}');
+    const appeared = lib.createRowCache({ mode: 'on', cachePath, log: () => {} });
+    appeared.load('g');
+    assert.match(appeared.summary(), /input changed: .*override\.json/);
+  } finally { fs.rmSync(dir, RM); fs.rmSync(repoTmp, RM); }
+});
+
+test('save writes through a per-process temp file and leaves none behind', () => {
+  const dir = tmp();
+  try {
+    const cachePath = path.join(dir, 'c.json');
+    runShows(cachePath, 'write', { a: () => {} });
+    assert.deepEqual(fs.readdirSync(dir), ['c.json']);
+    assert.doesNotMatch(fs.readFileSync(path.resolve(import.meta.dirname, '../../scripts/lib/rebuild-row-cache.js'), 'utf8'), /cachePath \+ '\.tmp'/);
+  } finally { fs.rmSync(dir, RM); }
+});
