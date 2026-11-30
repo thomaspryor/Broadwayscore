@@ -1,0 +1,442 @@
+'use strict';
+
+/**
+ * Per-show row cache for rebuild-all-reviews.js (BRO-8503, press night under 15 min).
+ *
+ * The rebuild's expensive part is its per-show loop over ~54k review-text files.
+ * A press-night rebuild-fast run changes one or two shows, yet re-ran that loop
+ * for every show (~8 min). This cache records, for each show, everything its loop
+ * iteration ADDED to the run's shared state (rows pushed to allReviews, stats
+ * counters and exclusions, global audit arrays, outlet market sets, cross-show
+ * fingerprint claims) together with a signature of that show's inputs. On the
+ * next run a show whose signature still matches is replayed instead of
+ * re-processed. Every pass after the loop (prior-run inheritance, lease and lane
+ * carry-over, manual-entry merge, the final dedups, the URL-wipe hold) still runs
+ * over the full row set exactly as a full rebuild does, so they need no special
+ * handling.
+ *
+ * Validity, in three layers. Any failure means "process this show for real":
+ *   1. Whole-cache manifest: every repo file the previous run read with
+ *      fs.readFileSync or require() (code, configs, data files; review-text show
+ *      folders, reviews.json and node_modules excluded) is re-hashed, plus the
+ *      values of every env var those sources name, plus the Node major. One
+ *      mismatch discards the cache. Entries older than maxAgeMs are discarded
+ *      too, which bounds date-dependent guards (opening windows) on shows whose
+ *      inputs never changed.
+ *   2. Show signature: the show's own files (post pre-pass), its shows.json entry,
+ *      the files and entries of every linked show (same title, earlier/later run,
+ *      shared review URL) and its own rows in the previous reviews.json (the
+ *      BRO-7296 grandfather gate reads them).
+ *   3. Fingerprint lookups: the cross-show fullText fingerprint map is built
+ *      during the loop in show order, so each lookup the show made is recorded
+ *      with what it found, and replay requires the map to answer the same now.
+ *
+ * Off by default. REBUILD_ROW_CACHE=on reads and writes the cache; =write only
+ * writes it (a full run that seeds the next one); anything else is off.
+ */
+
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+
+const REPO_ROOT = path.resolve(__dirname, '..', '..');
+const DEFAULT_PATH = path.join(REPO_ROOT, '.cache', 'rebuild-row-cache.json');
+const FORMAT = 1;
+const DEFAULT_MAX_AGE_MS = 6 * 3600 * 1000;
+
+const sha1 = (s) => crypto.createHash('sha1').update(s).digest('hex');
+
+// ---------------------------------------------------------------------------
+// Delta capture: what one show's iteration added to a shared value.
+// Numbers record (after - before); arrays and Sets record appended items;
+// plain objects recurse, and a key that did not exist records its whole value.
+// Anything else that changed (a Map, a class instance) makes the show uncacheable.
+// ---------------------------------------------------------------------------
+
+class Uncacheable extends Error {}
+
+function isPlain(v) {
+  return v !== null && typeof v === 'object' && (Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null);
+}
+
+function snapshot(v) {
+  if (typeof v === 'number') return { n: v };
+  if (v === null || typeof v !== 'object') return { v };
+  if (Array.isArray(v)) return { a: v.length };
+  if (v instanceof Set) return { s: v.size };
+  if (isPlain(v)) {
+    const o = {};
+    for (const k of Object.keys(v)) o[k] = snapshot(v[k]);
+    return { o };
+  }
+  return { x: v, d: opaqueDigest(v) };
+}
+
+// A Map or class instance cannot be replayed; a digest lets diff() notice that it was changed in place.
+function opaqueDigest(v) {
+  try { return v instanceof Map ? JSON.stringify([...v.entries()]) : JSON.stringify(v); } catch { return 'unserializable'; }
+}
+
+// JSON form of a value that may hold Sets (outlet market evidence) or undefined.
+function encode(v) {
+  if (v instanceof Set) return { $Set: [...v].map(encode) };
+  if (Array.isArray(v)) return v.map(encode);
+  if (isPlain(v)) {
+    const o = {};
+    for (const k of Object.keys(v)) o[k] = encode(v[k]);
+    return o;
+  }
+  if (v !== null && typeof v === 'object') throw new Uncacheable(`non-plain value ${Object.prototype.toString.call(v)}`);
+  return v;
+}
+
+function decode(v) {
+  if (Array.isArray(v)) return v.map(decode);
+  if (isPlain(v)) {
+    if (Array.isArray(v.$Set) && Object.keys(v).length === 1) return new Set(v.$Set.map(decode));
+    const o = {};
+    for (const k of Object.keys(v)) o[k] = decode(v[k]);
+    return o;
+  }
+  return v;
+}
+
+/** Delta from `snap` (taken before) to `after`, or null when nothing changed. */
+function diff(snap, after) {
+  if ('n' in snap) {
+    if (typeof after !== 'number') throw new Uncacheable('number changed type');
+    return after === snap.n ? null : { dn: after - snap.n };
+  }
+  if ('v' in snap) {
+    if (after === snap.v) return null;
+    if (after !== null && typeof after === 'object' && !isPlain(after) && !Array.isArray(after) && !(after instanceof Set)) throw new Uncacheable('scalar became object');
+    return { set: encode(after) };
+  }
+  if ('a' in snap) {
+    if (!Array.isArray(after) || after.length < snap.a) throw new Uncacheable('array shrank or changed type');
+    return after.length === snap.a ? null : { push: encode(after.slice(snap.a)) };
+  }
+  if ('s' in snap) {
+    if (!(after instanceof Set) || after.size < snap.s) throw new Uncacheable('set shrank or changed type');
+    return after.size === snap.s ? null : { add: encode([...after].slice(snap.s)) };
+  }
+  if ('o' in snap) {
+    if (!isPlain(after)) throw new Uncacheable('object changed type');
+    const out = {};
+    let any = false;
+    for (const k of Object.keys(snap.o)) {
+      if (!(k in after)) throw new Uncacheable(`key ${k} deleted`);
+      const d = diff(snap.o[k], after[k]);
+      if (d) { out[k] = d; any = true; }
+    }
+    for (const k of Object.keys(after)) {
+      if (!(k in snap.o)) { out[k] = { neu: encode(after[k]) }; any = true; }
+    }
+    return any ? { o: out } : null;
+  }
+  if (snap.x !== after) throw new Uncacheable('opaque value replaced');
+  if (opaqueDigest(after) !== snap.d) throw new Uncacheable('opaque value changed in place');
+  return null;
+}
+
+/** Apply a delta from diff() to `target` in place; returns the (possibly new) value. */
+function apply(target, delta) {
+  if (!delta) return target;
+  if ('dn' in delta) return (typeof target === 'number' ? target : 0) + delta.dn;
+  if ('set' in delta) return decode(delta.set);
+  if ('neu' in delta) return decode(delta.neu);
+  if ('push' in delta) { const arr = Array.isArray(target) ? target : []; for (const x of decode(delta.push)) arr.push(x); return arr; }
+  if ('add' in delta) { const s = target instanceof Set ? target : new Set(); for (const x of decode(delta.add)) s.add(x); return s; }
+  if ('o' in delta) {
+    const obj = isPlain(target) ? target : {};
+    for (const k of Object.keys(delta.o)) obj[k] = apply(obj[k], delta.o[k]);
+    return obj;
+  }
+  return target;
+}
+
+// ---------------------------------------------------------------------------
+// Input manifest: every repo file the run read, re-hashed on the next run.
+// ---------------------------------------------------------------------------
+
+function isTrackedPath(abs, reviewTextsDir) {
+  if (!abs.startsWith(REPO_ROOT + path.sep)) return false;
+  const rel = path.relative(REPO_ROOT, abs);
+  if (rel.split(path.sep).includes('node_modules')) return false;
+  if (rel.startsWith('.cache' + path.sep) || rel.startsWith('.git' + path.sep)) return false;
+  if (abs === path.join(REPO_ROOT, 'data', 'reviews.json')) return false; // covered per show (signature layer 2)
+  // shows.json changes every CI half hour. Each show's own entry and its linked shows' entries are in its
+  // signature, and every show's id/title/category is in the global key, so a whole-file hash would only
+  // throw the cache away on unrelated edits (a status flip of the press-night show itself, for one).
+  if (abs === path.join(REPO_ROOT, 'data', 'shows.json')) return false;
+  const rt = reviewTextsDir && path.resolve(reviewTextsDir);
+  // A show folder is covered by its signature; root files of review-texts (failed-fetches.json) are not.
+  if (rt && abs.startsWith(rt + path.sep) && path.relative(rt, abs).includes(path.sep)) return false;
+  return true;
+}
+
+function hashFile(p) {
+  try { return sha1(fs.readFileSync(p)); } catch { return null; }
+}
+
+const ENV_SKIP = /^(REBUILD_ROW_CACHE|GITHUB_|RUNNER_|ACTIONS_)/;
+function envNamesIn(files) {
+  const names = new Set();
+  for (const f of files) {
+    if (!/\.(c?js|mjs)$/.test(f)) continue;
+    let src;
+    try { src = fs.readFileSync(f, 'utf8'); } catch { continue; }
+    for (const m of src.matchAll(/process\.env(?:\.([A-Za-z0-9_]+)|\[\s*['"]([A-Za-z0-9_]+)['"]\s*\])/g)) {
+      const n = m[1] || m[2];
+      if (!ENV_SKIP.test(n)) names.add(n);
+    }
+  }
+  return [...names].sort();
+}
+
+// ---------------------------------------------------------------------------
+// The cache object used by rebuild-all-reviews.js.
+// ---------------------------------------------------------------------------
+
+/**
+ * Start recording which repo files this process reads (fs.readFileSync) and which
+ * review-text show folders it writes (pre-pass normalization). Call it before the
+ * rebuild loads its other modules so their load-time reads are seen. A no-op
+ * unless the cache is enabled.
+ */
+function startReadTracking({ reviewTextsDir, env = process.env } = {}) {
+  const readPaths = new Set();
+  const writtenShows = new Set();
+  if (modeFromEnv(env) === 'off') return { readPaths, writtenShows, stop() {} };
+  const rt = reviewTextsDir ? path.resolve(reviewTextsDir) : null;
+  const toAbs = (p) => (typeof p === 'string' ? path.resolve(p) : (p instanceof URL ? path.resolve(p.pathname) : null));
+  const noteWrite = (p) => {
+    const abs = toAbs(p);
+    if (!abs || !rt || !abs.startsWith(rt + path.sep)) return;
+    const rel = path.relative(rt, abs).split(path.sep);
+    if (rel.length > 1) writtenShows.add(rel[0]);
+  };
+  const orig = { readFileSync: fs.readFileSync, writeFileSync: fs.writeFileSync, renameSync: fs.renameSync, unlinkSync: fs.unlinkSync };
+  fs.readFileSync = function trackedReadFileSync(p, ...rest) {
+    const abs = toAbs(p);
+    if (abs && isTrackedPath(abs, reviewTextsDir)) readPaths.add(abs);
+    return orig.readFileSync.call(this, p, ...rest);
+  };
+  fs.writeFileSync = function trackedWriteFileSync(p, ...rest) { noteWrite(p); return orig.writeFileSync.call(this, p, ...rest); };
+  fs.renameSync = function trackedRenameSync(a, b) { noteWrite(a); noteWrite(b); return orig.renameSync.call(this, a, b); };
+  fs.unlinkSync = function trackedUnlinkSync(p) { noteWrite(p); return orig.unlinkSync.call(this, p); };
+  return { readPaths, writtenShows, stop() { Object.assign(fs, orig); } };
+}
+
+function modeFromEnv(env = process.env) {
+  const v = String(env.REBUILD_ROW_CACHE || '').toLowerCase();
+  if (v === 'on' || v === 'write') return v;
+  return 'off';
+}
+
+function createRowCache(opts = {}) {
+  const mode = opts.mode || modeFromEnv(opts.env);
+  const cachePath = opts.cachePath || process.env.REBUILD_ROW_CACHE_PATH || DEFAULT_PATH;
+  const maxAgeMs = opts.maxAgeMs != null ? opts.maxAgeMs : Number(process.env.REBUILD_ROW_CACHE_MAX_AGE_H || 6) * 3600 * 1000;
+  const now = opts.now || (() => Date.now());
+  const reviewTextsDir = opts.reviewTextsDir || null;
+  const log = opts.log || ((m) => console.log(m));
+  let entries = {};          // showId -> entry (loaded, valid)
+  const fresh = {};          // showId -> entry to save
+  let loadReason = 'off';
+  const counts = { replayed: 0, rebuilt: 0, uncacheable: 0, missReasons: {} };
+
+  const readPaths = (opts.tracker && opts.tracker.readPaths) || new Set();
+  const writtenShows = (opts.tracker && opts.tracker.writtenShows) || new Set();
+
+  function currentManifestFiles() {
+    const files = new Set(readPaths);
+    for (const k of Object.keys(require.cache)) if (isTrackedPath(k, reviewTextsDir)) files.add(k);
+    return [...files].sort();
+  }
+
+  function buildManifest(files) {
+    const hashes = {};
+    for (const f of files) hashes[path.relative(REPO_ROOT, f)] = hashFile(f);
+    const env = {};
+    for (const n of envNamesIn(files)) env[n] = process.env[n] === undefined ? null : process.env[n];
+    return { node: process.versions.node.split('.')[0], files: hashes, env };
+  }
+
+  function load(globalKey) {
+    if (mode !== 'on') { loadReason = mode === 'write' ? 'write-only mode' : 'off'; return; }
+    let raw;
+    try { raw = JSON.parse(fs.readFileSync(cachePath, 'utf8')); } catch (e) { loadReason = `no cache (${e.code || e.message})`; return; }
+    if (!raw || raw.format !== FORMAT) { loadReason = 'format changed'; return; }
+    if (raw.globalKey !== globalKey) { loadReason = 'show list (titles/dates/status) changed'; return; }
+    if (!(now() - raw.savedAt <= maxAgeMs)) { loadReason = `cache older than ${Math.round(maxAgeMs / 3600000)}h`; return; }
+    const m = raw.manifest || {};
+    if (m.node !== process.versions.node.split('.')[0]) { loadReason = 'node major changed'; return; }
+    const changed = Object.entries(m.files || {}).filter(([rel, h]) => hashFile(path.join(REPO_ROOT, rel)) !== h).map(([rel]) => rel);
+    if (changed.length) { loadReason = `input changed: ${changed.slice(0, 5).join(', ')}${changed.length > 5 ? ` (+${changed.length - 5} more)` : ''}`; return; }
+    for (const [n, v] of Object.entries(m.env || {})) {
+      if ((process.env[n] === undefined ? null : process.env[n]) !== v) { loadReason = `env changed: ${n}`; return; }
+    }
+    entries = raw.entries || {};
+    loadReason = `loaded ${Object.keys(entries).length} show(s)`;
+  }
+
+  /**
+   * Wrap one show's loop iteration. `run()` is the real iteration. `shared` names
+   * the values to capture: { name: () => currentValue }. `setShared(name, v)`
+   * writes a replayed value back (for a name whose value is replaced, not mutated).
+   * `rows()` returns allReviews; `fp` is the recording fingerprint-map facade.
+   */
+  function processShow(showId, sig, { run, shared, setShared, allReviews, onRow, fp }) {
+    if (mode === 'off') { counts.rebuilt++; run(); return; }
+    const hit = entries[showId];
+    let why = null;
+    if (!hit) why = 'new show';
+    else if (hit.sig !== sig) why = 'inputs changed';
+    else if (!fp.matches(hit.fpLookups)) why = 'cross-show fingerprint owner changed';
+    if (!why) {
+      for (const [name, delta] of Object.entries(hit.deltas)) {
+        const cur = shared[name]();
+        const next = apply(cur, delta);
+        if (next !== cur) setShared(name, next);
+      }
+      for (const [file, row] of hit.rows) { const r = decode(row); allReviews.push(r); onRow(r, file); }
+      fp.replay(hit.fpOps);
+      fresh[showId] = hit;
+      counts.replayed++;
+      return;
+    }
+    counts.missReasons[why] = (counts.missReasons[why] || 0) + 1;
+    const snaps = {};
+    let cacheable = true;
+    try { for (const [name, get] of Object.entries(shared)) snaps[name] = snapshot(get()); } catch { cacheable = false; }
+    const rowStart = allReviews.length;
+    fp.begin();
+    try {
+      run();
+    } finally {
+      const rec = fp.end();
+      counts.rebuilt++;
+      if (cacheable) {
+        try {
+          const deltas = {};
+          for (const [name, get] of Object.entries(shared)) {
+            const d = diff(snaps[name], get());
+            if (d) deltas[name] = d;
+          }
+          const rows = allReviews.slice(rowStart).map(r => [opts.fileOf ? opts.fileOf(r) : null, encode(r)]);
+          fresh[showId] = { sig, deltas, rows, fpLookups: rec.lookups, fpOps: rec.ops };
+        } catch (e) {
+          if (!(e instanceof Uncacheable)) throw e;
+          counts.uncacheable++;
+          log(`  [row-cache] ${showId}: not cached (${e.message})`);
+        }
+      } else {
+        counts.uncacheable++;
+      }
+    }
+  }
+
+  /** Never save these shows' entries this run (their files were rewritten mid-run, so a later run reads different bytes before the loop). */
+  function drop(showIds) {
+    let n = 0;
+    for (const id of showIds) if (fresh[id]) { delete fresh[id]; n++; }
+    return n;
+  }
+
+  function save(globalKey) {
+    if (mode === 'off') return false;
+    const files = currentManifestFiles();
+    const out = { format: FORMAT, savedAt: now(), globalKey, manifest: buildManifest(files), entries: fresh };
+    fs.mkdirSync(path.dirname(cachePath), { recursive: true });
+    const tmp = cachePath + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(out));
+    fs.renameSync(tmp, cachePath);
+    return true;
+  }
+
+  function summary() {
+    const miss = Object.entries(counts.missReasons).map(([k, v]) => `${v} ${k}`).join(', ');
+    return `mode=${mode}; cache: ${loadReason}; replayed ${counts.replayed}, rebuilt ${counts.rebuilt}${miss ? ` (${miss})` : ''}${counts.uncacheable ? `, ${counts.uncacheable} not cacheable` : ''}`;
+  }
+
+  return { mode, load, processShow, drop, save, summary, counts, writtenShows, get enabled() { return mode !== 'off'; } };
+}
+
+/**
+ * Recording facade over the cross-show fingerprint Map. Inside a show the loop
+ * calls get/set/pushCopy through it; lookups are recorded with what they found,
+ * and set/pushCopy as ops to replay.
+ */
+function createFingerprintRecorder(map) {
+  let rec = null;
+  const sigOf = (e) => (e ? JSON.stringify(e) : null);
+  return {
+    get(fp) {
+      const e = map.get(fp);
+      if (rec && !rec.seen.has(fp)) { rec.seen.add(fp); rec.lookups.push([fp, sigOf(e)]); }
+      return e;
+    },
+    set(fp, value) { map.set(fp, value); if (rec) rec.ops.push(['set', fp, value]); },
+    pushCopy(fp, existing, copy) {
+      if (!existing.copies) existing.copies = [{ showId: existing.showId, file: existing.file, url: existing.url, isCombinedReview: existing.isCombinedReview, combinedWith: existing.combinedWith }];
+      existing.copies.push(copy);
+      if (rec) rec.ops.push(['copy', fp, copy]);
+    },
+    begin() { rec = { seen: new Set(), lookups: [], ops: [] }; },
+    end() { const r = rec || { lookups: [], ops: [] }; rec = null; return { lookups: r.lookups, ops: r.ops.map(o => JSON.parse(JSON.stringify(o))) }; },
+    matches(lookups) {
+      // A lookup made after this show's own set of the same fp saw its own entry; replay re-creates it.
+      return (lookups || []).every(([fp, sig]) => sigOf(map.get(fp)) === sig);
+    },
+    replay(ops) {
+      for (const [op, fp, value] of ops || []) {
+        if (op === 'set') map.set(fp, JSON.parse(JSON.stringify(value)));
+        else { const e = map.get(fp); if (e) this.pushCopy(fp, e, JSON.parse(JSON.stringify(value))); }
+      }
+    },
+  };
+}
+
+/** sha1 over a show folder: sorted file names and bytes. Missing folder -> 'none'. */
+function digestShowDir(dir) {
+  let names;
+  try { names = fs.readdirSync(dir).sort(); } catch { return 'none'; }
+  const h = crypto.createHash('sha1');
+  for (const n of names) {
+    const p = path.join(dir, n);
+    let st;
+    try { st = fs.statSync(p); } catch { continue; }
+    if (!st.isFile()) continue;
+    h.update(n + '\0');
+    h.update(fs.readFileSync(p));
+    h.update('\0');
+  }
+  return h.digest('hex');
+}
+
+/**
+ * Shows whose inputs can change `showId`'s rows: same normalized title (cross-market
+ * relay index, OB->Broadway transfer guard, multi-production guards), earlier/later
+ * runs (prior-run siblings, both directions) and shows sharing one of its review URLs.
+ */
+function linkedShows(showId, { titleGroups, titleKeyOf, priorLinks, urlPartners }) {
+  const out = new Set();
+  const tk = titleKeyOf.get(showId);
+  for (const id of (tk && titleGroups.get(tk)) || []) out.add(id);
+  for (const id of priorLinks.get(showId) || []) out.add(id);
+  for (const id of urlPartners.get(showId) || []) out.add(id);
+  out.delete(showId);
+  return [...out].sort();
+}
+
+module.exports = {
+  createRowCache,
+  startReadTracking,
+  createFingerprintRecorder,
+  digestShowDir,
+  linkedShows,
+  modeFromEnv,
+  sha1,
+  _internal: { snapshot, diff, apply, encode, decode, isTrackedPath, Uncacheable, DEFAULT_MAX_AGE_MS },
+};

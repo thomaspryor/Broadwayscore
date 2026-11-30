@@ -26,6 +26,13 @@
  * P7.  SKIP - do not include in reviews.json
  */
 
+// BRO-8503: per-show row cache, off unless REBUILD_ROW_CACHE=on|write (scripts/lib/rebuild-row-cache.js).
+// Read tracking starts before every other require so their load-time data reads are in the cache's input manifest.
+const rowCacheLib = require('./lib/rebuild-row-cache');
+const rowCacheTracker = process.argv.some(a => a.startsWith('--show=') || a === '--help' || a === '-h')
+  ? rowCacheLib.startReadTracking({ env: {} })
+  : rowCacheLib.startReadTracking({ reviewTextsDir: process.env.REBUILD_REVIEW_TEXTS_DIR || require('path').join(__dirname, '../data/review-texts') });
+const rebuildStartedAt = Date.now();
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const { hasExcerpt: hasAnyExcerpt, getExcerpts } = require('./lib/excerpt-fields');
 const { parseVerdictTierId, verdictAppliesToSource } = require('./lib/score-tiers');
@@ -162,6 +169,10 @@ Usage:
   node scripts/rebuild-all-reviews.js --force-write    suppress the >2% review-count regression guard
   node scripts/rebuild-all-reviews.js --verbose        run cross-show dry-run diagnostics and log hedge deferrals
   node scripts/rebuild-all-reviews.js --help, -h       print this usage and exit — no reads/writes
+
+  REBUILD_ROW_CACHE=write   full rebuild that also saves each show's built rows to .cache/rebuild-row-cache.json
+  REBUILD_ROW_CACHE=on      replay unchanged shows from that cache, rebuild only shows whose inputs changed
+                            (BRO-8503; output is identical to a full rebuild; off by default, ignored with --show=)
 
 WARNING: this script has no main() wrapper — the whole rebuild pipeline (shows.json
 read, review-texts walk, reviews.json write) is top-level module code, so --help
@@ -2846,7 +2857,74 @@ const crossShowFingerprints = new Map();
 
 const { wholeShowSkipReason } = require('./lib/scored-absent');
 const fpMemo = createFingerprintMemo();
-showDirs.forEach(showId => {
+
+// BRO-8503: per-show row cache. A show whose inputs (its files after the pre-passes above, its shows.json entry,
+// and those of every linked show) match the last saved run is replayed from the cache instead of re-processed;
+// every pass after this loop still runs over all rows. See scripts/lib/rebuild-row-cache.js for what is checked.
+const loopStartedAt = Date.now();
+const rowCache = rowCacheLib.createRowCache({
+  mode: SHOW_FILTER ? 'off' : undefined,
+  tracker: rowCacheTracker,
+  reviewTextsDir,
+  fileOf: (r) => reviewSourceFile.get(r) || null,
+});
+const fpRecorder = rowCacheLib.createFingerprintRecorder(crossShowFingerprints);
+let rowCacheGlobalKey = null;
+const rowCacheSig = new Map();
+const rowCacheLinks = new Map();
+if (rowCache.enabled) {
+  const { normalizeTitleKey } = require('./lib/cross-market-guard');
+  const titleKeyOf = new Map();
+  const titleGroups = new Map();
+  for (const s of showsData.shows) {
+    const k = normalizeTitleKey(s.title || '');
+    titleKeyOf.set(s.id, k);
+    if (!titleGroups.has(k)) titleGroups.set(k, []);
+    titleGroups.get(k).push(s.id);
+  }
+  const priorLinks = new Map();
+  const addLink = (a, b) => { if (!priorLinks.has(a)) priorLinks.set(a, new Set()); priorLinks.get(a).add(b); };
+  for (const s of showsData.shows) for (const { sibling } of findPriorRunSiblings(s, showsData.shows)) { addLink(s.id, sibling.id); addLink(sibling.id, s.id); }
+  const urlPartners = new Map();
+  for (const ids of urlShowIdsAll.values()) {
+    if (ids.size < 2) continue;
+    for (const a of ids) for (const b of ids) if (a !== b) { if (!urlPartners.has(a)) urlPartners.set(a, new Set()); urlPartners.get(a).add(b); }
+  }
+  const dirDigest = new Map();
+  const digestOf = (id) => { if (!dirDigest.has(id)) dirDigest.set(id, rowCacheLib.digestShowDir(path.join(reviewTextsDir, id))); return dirDigest.get(id); };
+  const entryOf = (id) => JSON.stringify(showById[id] || null);
+  const gfKeys = (id) => (cvWpGrandfather ? [...cvWpGrandfather].filter(k => k.startsWith(`${id}::`)).sort().join('\n') : String(cvWpGrandfather === null ? 'null' : 'empty'));
+  for (const id of showDirs) {
+    const links = rowCacheLib.linkedShows(id, { titleGroups, titleKeyOf, priorLinks, urlPartners });
+    rowCacheLinks.set(id, links);
+    const parts = [digestOf(id), entryOf(id), gfKeys(id), leasedShowIds.has(id) ? 'leased' : ''];
+    for (const l of links) parts.push(`${l}:${digestOf(l)}:${entryOf(l)}:${leasedShowIds.has(l) || !showDirs.includes(l) ? 'absent' : ''}`);
+    rowCacheSig.set(id, rowCacheLib.sha1(parts.join('\u0001')));
+  }
+  // Every show's id/title/category and the run order, plus the UTC day (date-window guards), plus SKIP lists.
+  rowCacheGlobalKey = rowCacheLib.sha1(JSON.stringify({
+    shows: showsData.shows.map(s => [s.id, s.title, s.category]),
+    order: showDirs,
+    day: new Date().toISOString().slice(0, 10),
+    skipCrossShowDupe: [...skipCrossShowDupeIds].sort(),
+  }));
+  rowCache.load(rowCacheGlobalKey);
+}
+const rowCacheShared = {
+  stats: () => stats,
+  humanReviewQueue: () => humanReviewQueue,
+  humanOverridesOutsideBand: () => humanOverridesOutsideBand,
+  soloVerdictHoldLog: () => soloVerdictHoldLog,
+  skippedReviews: () => skippedReviews,
+  outletShowCategoriesRaw: () => outletShowCategoriesRaw,
+  outletMarketShowsRaw: () => outletMarketShowsRaw,
+  awaitingRefetchFlagSkipped: () => awaitingRefetchFlagSkipped,
+};
+const setRowCacheShared = (name, value) => {
+  if (name === 'awaitingRefetchFlagSkipped') awaitingRefetchFlagSkipped = value;
+  else throw new Error(`row cache: ${name} cannot be reassigned`);
+};
+const processShowBody = (showId) => {
   // Skip Broadway shows in previews — they haven't opened yet, all reviews are wrong-production
   // Off-Broadway and West End shows commonly get reviewed during previews, so don't skip them
   const showCat = showCategoryMap[showId] || 'broadway';
@@ -5336,7 +5414,7 @@ showDirs.forEach(showId => {
         // BRO-7744: memoized across runs (scripts/lib/fingerprint-memo.js); null = too short to fingerprint.
         const fp = fpMemo.fingerprint(data.fullText);
         if (fp) {
-          const existing = crossShowFingerprints.get(fp);
+          const existing = fpRecorder.get(fp); // BRO-8503: recorded for the row cache
           if (existing && existing.showId !== showId && !skipCrossShowDupeIds.has(existing.showId)
             && !isJointCombinedCopy(data, showId, existing.copies || [existing], showById[showId])) { // BRO-4305: joint multi-show article copies all count
             logExclusion("skippedCrossShowDupe", showId, file, data);
@@ -5370,11 +5448,10 @@ showDirs.forEach(showId => {
             return;
           }
           if (!existing) {
-            crossShowFingerprints.set(fp, { showId, file, url: data.url, isCombinedReview: data.isCombinedReview, combinedWith: data.combinedWith });
+            fpRecorder.set(fp, { showId, file, url: data.url, isCombinedReview: data.isCombinedReview, combinedWith: data.combinedWith });
           } else if (existing.showId !== showId && data.isCombinedReview === true) {
             // Kept joint sibling: later copies compare against every sibling, not just the first (BRO-4305).
-            if (!existing.copies) existing.copies = [{ showId: existing.showId, file: existing.file, url: existing.url, isCombinedReview: existing.isCombinedReview, combinedWith: existing.combinedWith }];
-            existing.copies.push({ showId, file, url: data.url, isCombinedReview: true, combinedWith: data.combinedWith });
+            fpRecorder.pushCopy(fp, existing, { showId, file, url: data.url, isCombinedReview: true, combinedWith: data.combinedWith });
           }
         }
       }
@@ -6188,9 +6265,27 @@ showDirs.forEach(showId => {
       }
     }
   });
-});
-// A --show= run sees one show's reviews; saving would prune the memo to that subset.
-if (!SHOW_FILTER && fpMemo.save()) console.log(`  [fp-memo] cross-show fingerprints: ${fpMemo.stats.hits} reused, ${fpMemo.stats.misses} computed (${fpMemo.cachePath})`);
+};
+showDirs.forEach(showId => rowCache.processShow(showId, rowCacheSig.get(showId), {
+  run: () => processShowBody(showId),
+  shared: rowCacheShared,
+  setShared: setRowCacheShared,
+  allReviews,
+  onRow: (r, file) => { if (file) reviewSourceFile.set(r, file); },
+  fp: fpRecorder,
+}));
+if (rowCache.enabled) {
+  // A show whose files a pre-pass rewrote this run was hashed after the rewrite, but the indexes built before
+  // the pre-passes saw the old bytes; it and its linked shows are saved next run instead.
+  const unsafe = new Set();
+  for (const id of rowCacheTracker.writtenShows) { unsafe.add(id); for (const l of rowCacheLinks.get(id) || []) unsafe.add(l); }
+  const dropped = rowCache.drop(unsafe);
+  if (rowCache.save(rowCacheGlobalKey)) console.log(`  [row-cache] ${rowCache.summary()}${dropped ? `; ${dropped} show(s) not saved (files rewritten this run)` : ''}`);
+}
+console.log(`[timing] pre-passes ${((loopStartedAt - rebuildStartedAt) / 1000).toFixed(1)}s, show loop ${((Date.now() - loopStartedAt) / 1000).toFixed(1)}s (replayed ${rowCache.counts.replayed}, rebuilt ${rowCache.counts.rebuilt})`);
+// A --show= run sees one show's reviews; saving would prune the memo to that subset. So would a run that replayed
+// shows from the row cache (their fingerprints were never asked for).
+if (!SHOW_FILTER && rowCache.counts.replayed === 0 && fpMemo.save()) console.log(`  [fp-memo] cross-show fingerprints: ${fpMemo.stats.hits} reused, ${fpMemo.stats.misses} computed (${fpMemo.cachePath})`);
 
 // BRO-925: flush every show's buffered exclusions (populated by logExclusion
 // above) to its own data/audit/rebuild-exclusions-{showId}.json. Runs before
