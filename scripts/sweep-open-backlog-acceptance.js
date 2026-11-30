@@ -184,7 +184,8 @@ async function markPrepassed(report, deps = {}) {
     try {
       const issue = await client.getIssue(c.id);
       if (!issue) continue;
-      const texts = [issue.description, ...((issue.comments && issue.comments.nodes) || []).map(n => n.body)];
+      // Full comment read: a marker older than the newest 20 comments must be seen, or a rerun posts a duplicate.
+      const texts = [issue.description, ...(await prepass.gateCommentBodies(issue, async (id) => (await client.listIssueComments([id])).get(id)))];
       if (prepass.isPrepassed(c.verifyCmd, texts)) continue;
       const marker = prepass.buildPrepassMarker({ sha: report.checkoutSha, cmd: c.verifyCmd, reason: 'open-backlog sweep: passes on origin/main with no landing naming this card' });
       await client.createComment(issue.id, `${marker}\n\nThis card's VERIFY already passes on main, so it cannot prove the work is done (BRO-8525). Closing on it is refused; add a check that fails before the work, or cite PR-EVIDENCE for the landed fix.`);

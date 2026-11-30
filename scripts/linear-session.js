@@ -478,7 +478,9 @@ async function cmdReport(args, deps = {}) {
         // sortedCommentBodies (oldest-first by createdAt) — see
         // linear-done-gate.js's header (BRO-3155) for why raw connection
         // order is not safe to treat as chronological.
-        const existingComments = sortedCommentBodies(issue);
+        // BRO-8525: a VERIFY-PREPASSED marker older than the newest 20 comments must still count (same read as linear-brain.js).
+        const existingComments = await require('./lib/verify-prepass-guard.js').gateCommentBodies(
+          issue, async (id) => (await linear.listIssueComments([id])).get(id));
         const verifyEvidence = deps.verifyEvidence
           || makeVerifyEvidence({ cwd: process.cwd(), issueIdentifier: issue.identifier, log: (m) => console.error(m) });
         // BRO-3885: actually RUNS a recorded VERIFY command against a fresh

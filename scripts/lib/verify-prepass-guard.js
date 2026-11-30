@@ -25,7 +25,8 @@
 const { NON_PROBATIVE_RE } = require('./done-evidence-audit.js');
 
 // A test-file path argument: anything ending in a script extension.
-const TEST_FILE_ARG_RE = /(?:^|\s)[^\s]+\.(?:m?[jt]s|tsx|cjs|sh)['"]?(?=\s|$)/;
+// A glob (`*.test.mjs`) names a suite, not one file, and `--test-name-pattern=x.js` is a filter value.
+const TEST_FILE_ARG_RE = /(?:^|\s)[^\s*?{}\[\]=]+\.(?:m?[jt]s|tsx|cjs|sh)['"]?(?=\s|$)/;
 const MORE_GENERIC_RE = /^\s*(?:node\s+scripts\/validate-data\.js|npm\s+(?:run\s+)?(?:test|build|lint)(?=\s|$)|npx\s+next\s+build|node\s+scripts\/run-unit-tests\.js)\b/;
 
 /** `node --test`, `node --test scripts/`, `node --test scripts/lib/*.test.mjs`-less: runs a suite, not one file. */
