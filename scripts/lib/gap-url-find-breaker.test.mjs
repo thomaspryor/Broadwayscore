@@ -38,6 +38,20 @@ test('breaker opens after the limit, fails fast during the cool-down, then probe
   assert.equal(await UF.fetchIndexWithRetry('q', deps, opts), 'ok');
 });
 
+test('the probe slot is reserved: an overlapping caller during the probe fails fast', async () => {
+  let t = 0; let calls = 0; let release;
+  const b = { WAYBACK_CDX: 3, 'WAYBACK_CDX:openUntil': 10, 'WAYBACK_CDX:cooldownMs': 10 };
+  const deps = { indexBreaker: b, fetchText: () => { calls++; return new Promise((r) => { release = r; }); } };
+  t = 10;
+  const opts = { baseMs: 0, sleep, method: 'WAYBACK_CDX', now: () => t };
+  const probe = UF.fetchIndexWithRetry('q', deps, opts);
+  await new Promise((r) => setImmediate(r));
+  await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts), (e) => e.indexDown === true);
+  assert.equal(calls, 1);
+  release('ok'); assert.equal(await probe, 'ok');
+  assert.equal(b.WAYBACK_CDX, 0);
+});
+
 test('a failed probe reopens the breaker for twice as long, capped', async () => {
   let t = 0; const now = () => t;
   let calls = 0;
@@ -78,8 +92,16 @@ test('date-path outlets get year/month prefixes, not a host-wide scan', () => {
   const qs = UF.waybackQueries({ profile: variety, title: 'Cabaret', window: { from: '20241210', to: '20250210', anchor: '20241226' } });
   assert.deepEqual(qs.map((q) => new URL(q).searchParams.get('url')), ['variety.com/2024/', 'variety.com/2025/']);
   const post = { hosts: ['nypost.com'], prefixes: [], datePath: 'ym' };
-  const pq = UF.waybackQueries({ profile: post, title: 'Cabaret', window: { from: '20240327', to: '20240610', anchor: '20240421' } });
-  assert.deepEqual(pq.map((q) => new URL(q).searchParams.get('url')), ['nypost.com/2024/04/', 'nypost.com/2024/05/', 'nypost.com/2024/06/']);
+  const urls = (profile, window) => UF.waybackQueries({ profile, title: 'Cabaret', window }).map((q) => new URL(q).searchParams.get('url'));
+  // a publishDate-tight window: month prefixes
+  assert.deepEqual(urls(post, { from: '20240417', to: '20240512', anchor: '20240421' }), ['nypost.com/2024/04/', 'nypost.com/2024/05/']);
+  // a wider window is covered whole by year prefixes, never a truncated set of months (the review would be written off unsearched)
+  assert.deepEqual(urls(post, { from: '20240327', to: '20240710', anchor: '20240421' }), ['nypost.com/2024/']);
+  // a show-id-year window (Jan Y to Jun Y+1) covers both years
+  assert.deepEqual(urls(post, { from: '20240101', to: '20250630', anchor: '20240101' }), ['nypost.com/2024/', 'nypost.com/2025/']);
+  // every host gets its prefixes, not just the first
+  assert.deepEqual(urls({ ...post, hosts: ['nypost.com', 'pagesix.com'] }, { from: '20241220', to: '20250115', anchor: '20241225' }),
+    ['nypost.com/2024/12/', 'nypost.com/2025/01/', 'pagesix.com/2024/12/', 'pagesix.com/2025/01/']);
   // section prefixes still win
   assert.equal(new URL(UF.waybackQueries({ profile: { ...post, prefixes: ['nypost.com/theater'] }, title: 'Cabaret', window: { from: '20240327', to: '20240610', anchor: '20240421' } })[0]).searchParams.get('url'), 'nypost.com/theater/');
 });
@@ -106,6 +128,9 @@ test('urlFindMethodErrorRates: partial runs are counted apart and do not trip th
   const out = urlFindMethodErrorRates([...down, ...partial.slice(0, 2), ...ok], { nowMs: now });
   assert.equal(out.length, 1);
   assert.equal(out[0].errored, 6); assert.equal(out[0].partial, 2); assert.equal(out[0].runs, 10);
+  // 5 of 6 queries failed is a failed run, not "partial"
+  const mostlyFailed = [...Array(6)].map(() => row('error', 'WAYBACK_CDX partial: 5/6 queries failed'));
+  assert.equal(urlFindMethodErrorRates([...mostlyFailed, ...ok], { nowMs: now })[0].errored, 6);
   // a typed auth block is never "partial"
   const blocked = [...Array(5)].map(() => row('archive_auth_required', 'archive_auth_required'));
   assert.equal(urlFindMethodErrorRates([...blocked, ...ok, ...ok, ...ok, ...ok], { nowMs: now })[0].blocked, 5);

@@ -117,17 +117,19 @@ function learnOutletProfile(urls) {
   return { hosts, prefixes, ...(datePath ? { datePath } : {}) };
 }
 
-/** yyyymm months covering a window, nearest the anchor first. Pure. */
-function windowMonths(window, max = 3) {
+/**
+ * Date-path prefixes covering the WHOLE window (never a truncated subset: an
+ * empty answer is recorded as "nothing found", so a dropped month would write
+ * the review off unsearched). Month prefixes when the window spans at most
+ * `maxMonths` months, else year prefixes. Pure. BRO-8542.
+ */
+function windowDatePrefixes(window, datePath, { maxMonths = 3 } = {}) {
   const ms = [];
   let y = Number(window.from.slice(0, 4)); let m = Number(window.from.slice(4, 6));
   const endY = Number(window.to.slice(0, 4)); const endM = Number(window.to.slice(4, 6));
-  while ((y < endY || (y === endY && m <= endM)) && ms.length < 24) { ms.push({ y, m }); m++; if (m > 12) { m = 1; y++; } }
-  const ay = Number(window.anchor.slice(0, 4)); const am = Number(window.anchor.slice(4, 6));
-  const d = (x) => (x.y - ay) * 12 + (x.m - am);
-  // The anchor month, then the months after it (reviews follow the anchor), then before.
-  return ms.sort((a, b) => (d(a) < 0) - (d(b) < 0) || Math.abs(d(a)) - Math.abs(d(b))).slice(0, max)
-    .map((x) => `${x.y}/${String(x.m).padStart(2, '0')}`);
+  while (y < endY || (y === endY && m <= endM)) { ms.push(`${y}/${String(m).padStart(2, '0')}`); m++; if (m > 12) { m = 1; y++; } }
+  if (datePath === 'ym' && ms.length <= maxMonths) return ms;
+  return [...new Set(ms.map((x) => x.slice(0, 4)))];
 }
 
 /**
@@ -231,11 +233,11 @@ function cdxFilterToken(title) {
 function waybackQueries({ profile, title, window }) {
   const tok = cdxFilterToken(title);
   if (!tok || !window) return [];
-  // Section prefixes first; else month prefixes for a date-path outlet (at most
-  // 3 queries, primary host first); else the whole host.
+  // Section prefixes first; else date prefixes covering the whole window on
+  // every host (BRO-8542: a month or year scan answers where a host-wide regex
+  // scan hits the archive's 60s cutoff); else the whole host.
   const roots = profile.prefixes.length ? profile.prefixes.map((p) => `${p}/`)
-    : profile.datePath === 'ym' ? profile.hosts.flatMap((h) => windowMonths(window).map((ym) => `${h}/${ym}/`)).slice(0, 3)
-      : profile.datePath === 'y' ? profile.hosts.flatMap((h) => [...new Set(windowMonths(window).map((ym) => ym.slice(0, 4)))].map((y) => `${h}/${y}/`)).slice(0, 3)
+    : profile.datePath ? profile.hosts.flatMap((h) => windowDatePrefixes(window, profile.datePath).map((d) => `${h}/${d}/`))
       : profile.hosts.map((h) => `${h}/`);
   return roots.map((root) => 'https://web.archive.org/cdx/search/cdx?' + new URLSearchParams({
     url: root, matchType: 'prefix', from: window.from, to: window.to,
@@ -455,7 +457,7 @@ function resetIndexBreaker(b = defaultIndexBreaker) { for (const k of Object.key
 // (BRO-8542 probe). It counts half toward the breaker and is never retried
 // (the same scan 504s again, and the retry doubled each slow query's cost).
 const HEAVY_FAILURE_WEIGHT = 0.5;
-const isHeavyFailure = (e) => !!e && (e.status === 504 || e.name === 'TimeoutError' || e.name === 'AbortError' || /aborted|timeout/i.test(String(e.message || '')));
+const isHeavyFailure = (e) => !!e && (e.status === 504 || e.name === 'TimeoutError' || e.name === 'AbortError' || (!e.status && /aborted|timeout/i.test(String(e.message || ''))));
 function indexDownError() { const e = new Error('index_down_this_run'); e.indexDown = true; return e; }
 async function fetchIndexWithRetry(q, deps, { tries = 2, baseMs = 10000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), method = null, now = Date.now, cooldownMs = INDEX_BREAKER_COOLDOWN_MS, maxCooldownMs = INDEX_BREAKER_MAX_COOLDOWN_MS } = {}) {
   let last;
@@ -465,7 +467,10 @@ async function fetchIndexWithRetry(q, deps, { tries = 2, baseMs = 10000, sleep =
   let probing = false;
   if (method && (breaker[method] || 0) >= INDEX_BREAKER_LIMIT) {
     if (now() < (breaker[openKey] || 0)) throw indexDownError();
-    probing = true; // cool-down over: one probe query, no retry
+    // Cool-down over: one probe query, no retry. Reserve the slot first so an
+    // overlapping caller fails fast instead of probing too.
+    probing = true;
+    breaker[openKey] = now() + (breaker[coolKey] || cooldownMs);
   }
   const n = probing ? 1 : tries;
   for (let i = 0; i < n; i++) {
@@ -970,7 +975,7 @@ module.exports = { urlFindSerpYield, recommendUrlFindBudget, URL_FIND_BASE_BUDGE
   planUrlFindWork,
   fallbackUrlFindSlot,
   probeLedgerRow,
-  buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, METHOD_DONE, URL_FIND_POLICY, fetchIndexWithRetry, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowMonths,
+  buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, METHOD_DONE, URL_FIND_POLICY, fetchIndexWithRetry, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes,
   METHODS, SITEMAP_ADAPTERS, titleTokens, pathWords, slugTitleScore, dateWindow, learnOutletProfile, extractOutboundLinks,
   rankCandidates, cdxFilterToken, waybackQueries, learnTitleStartDirs, titleStartQueries, yearWindow, parseCdxCandidates, learnSlugTemplates, slugify, sitemapDays,
   parseSitemapLocs, aggregatorFilesFor, runMethod, defaultDeps, commonCrawlQueries, parseCcCandidates, setCcCollections,
