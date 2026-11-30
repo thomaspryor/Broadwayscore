@@ -709,6 +709,27 @@ function pruneOrphanSchedules(tours, shows) {
   return dropped;
 }
 
+/**
+ * A closed tour keeps no stop that starts after its closingDate. Closed tours
+ * with saved stops are never re-fetched, so stops saved while the tour was
+ * still open (And Juliet: Kansas City 2027 after a Nov 2026 close, BRO-8575)
+ * would otherwise stay on its page forever. Mutates; returns the dropped
+ * [{id, city, start}]. Never empties a schedule.
+ */
+function trimStopsAfterClose(tours, shows) {
+  const dropped = [];
+  for (const s of shows) {
+    const t = tours[s.id];
+    if (s.category !== 'tour' || s.status !== 'closed' || !s.closingDate || !t || !Array.isArray(t.stops)) continue;
+    const cut = String(s.closingDate).slice(0, 10);
+    const kept = t.stops.filter(x => String(x.start) <= cut);
+    if (!kept.length || kept.length === t.stops.length) continue;
+    for (const x of t.stops) if (String(x.start) > cut) dropped.push({ id: s.id, city: x.city, start: x.start });
+    t.stops = kept;
+  }
+  return dropped;
+}
+
 const NO_SEGMENT_PROBLEM = 'no schedule segment matches this tour';
 
 /**
@@ -738,6 +759,7 @@ module.exports = {
   settleHandDatedNoMatch,
   unparsedForTour,
   pruneOrphanSchedules,
+  trimStopsAfterClose,
   MIN_TOUR_STOPS,
   tooFewStops,
   wikiNamesOtherLaunch,

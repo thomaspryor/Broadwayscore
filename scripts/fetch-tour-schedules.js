@@ -26,7 +26,7 @@
 const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
-const { segmentTourRows, pickSegment, currentSegment, parseTourSchedule, duplicateScheduleOf, singleCompanyPath, pruneOrphanSchedules, unparsedForTour } = require('./lib/tour-schedule');
+const { segmentTourRows, pickSegment, currentSegment, parseTourSchedule, duplicateScheduleOf, singleCompanyPath, pruneOrphanSchedules, trimStopsAfterClose, unparsedForTour } = require('./lib/tour-schedule');
 const { fetchSchedule } = require('./lib/tours-to-you');
 const { createRunBudget } = require('./lib/run-budget');
 
@@ -145,6 +145,10 @@ async function main() {
   };
   for (const id of pruneOrphanSchedules(out.tours, shows)) {
     console.log(`::warning::${id}: not in shows.json; saved schedule dropped`);
+    changed++;
+  }
+  for (const d of trimStopsAfterClose(out.tours, shows)) {
+    console.log(`::warning::${d.id}: dropped stop ${d.city} ${d.start} (after closingDate)`);
     changed++;
   }
   const targets = shows.filter(s => s.category === 'tour'
