@@ -27,49 +27,6 @@
       "autoApplyBlocked": "the record carries a human-reviewed designation: a person must decide",
       "autoApplyBlockedAt": "2026-11-29T10:28:48.875Z"
     },
-    "downstate": {
-      "capitalization": null,
-      "capitalizationSource": null,
-      "weeklyRunningCost": null,
-      "costMethodology": null,
-      "recouped": null,
-      "recoupedDate": null,
-      "recoupedSource": null,
-      "estimatedRecoupmentPct": null,
-      "designation": "TBD",
-      "notes": "No verified public capital or weekly nut found; the production is still running, so recoupment is too early to tell.",
-      "confidence": "low",
-      "sources": [
-        {
-          "type": "manual",
-          "url": "https://downstateonbroadway.com/",
-          "date": "2026-11-21"
-        },
-        {
-          "type": "trade",
-          "url": "https://www.broadway.org/shows/downstate",
-          "date": "2026-11-21"
-        },
-        {
-          "type": "trade",
-          "url": "https://www.broadwaynews.com/bruce-norris-downstate-extends-broadway-run/",
-          "date": "2026-11-16"
-        }
-      ],
-      "_selfReferenced": [
-        "https://broadwayscorecard.com/show/downstate"
-      ],
-      "requiresHumanReview": true,
-      "title": "Downstate",
-      "slug": "downstate",
-      "openingDate": "2026-11-15",
-      "status": "open",
-      "researchedAt": "2026-11-21T23:23:16.350Z",
-      "model": "gpt-5.4-mini",
-      "researchTrigger": "pre-opening",
-      "autoApplyBlocked": "backfill research row: needs a person to release it",
-      "autoApplyBlockedAt": "2026-11-22T09:58:37.266Z"
-    },
     "death-of-a-salesman": {
       "capitalization": 8900000,
       "capitalizationSource": "The Hollywood Reporter via Yahoo News Malaysia (Aug 11, 2026): \"capitalized for up to $8.9 million\". https://malaysia.news.yahoo.com/broadway-box-office-death-salesman-181231506.html",
@@ -103,49 +60,6 @@
       "researchTrigger": "sweep-requeue-low-conf",
       "autoApplyBlocked": "the record carries a human-reviewed designation: a person must decide",
       "autoApplyBlockedAt": "2026-11-29T10:28:48.876Z"
-    },
-    "indecent-2017": {
-      "capitalization": 3417500,
-      "capitalizationSource": "SEC D/A filing (May 11, 2017): \"Offering capitalized at $3,417,500\". https://www.sec.gov/Archives/edgar/data/1689492/000168949217000001/primary_doc.xml",
-      "weeklyRunningCost": null,
-      "costMethodology": null,
-      "recouped": true,
-      "recoupedDate": "2017-08",
-      "recoupedSource": "American Theatre (Mar. 6, 2019): \"ended up breaking even\"; BroadwayWorld (Aug. 7, 2017): \"played profitably for every week of its six-week extension\". https://www.americantheatre.org/2019/03/06/daryl-roth-producing-with-a-purpose/ ; https://www.broadwayworld.com/article/INDECENT-Ends-Broadway-Run-with-Stunning-Final-Week-Gross-of-739171-20170807",
-      "estimatedRecoupmentPct": null,
-      "designation": "Recouped",
-      "notes": "Commercial Broadway production at the Cort Theatre (now James Earl Jones Theatre). The only verified public capitalization figure I found was the SEC filing amount; later trade reporting indicates the extension was profitable week-to-week and the run finished at break-even, which I treat as recouped by the August 2017 close. No verified public weekly running cost was located.",
-      "confidence": "medium",
-      "sources": [
-        {
-          "type": "sec",
-          "url": "https://www.sec.gov/Archives/edgar/data/1689492/000168949217000001/primary_doc.xml",
-          "date": "2017-05-11"
-        },
-        {
-          "type": "trade",
-          "url": "https://www.broadwayworld.com/article/INDECENT-Ends-Broadway-Run-with-Stunning-Final-Week-Gross-of-739171-20170807",
-          "date": "2017-08-07"
-        },
-        {
-          "type": "trade",
-          "url": "https://www.americantheatre.org/2019/03/06/daryl-roth-producing-with-a-purpose/",
-          "date": "2019-03-06"
-        }
-      ],
-      "_recoupedClaim": true,
-      "_recoupedNote": "AI claimed recouped — requires human verification with citation before applying",
-      "title": "Indecent",
-      "slug": "indecent-2017",
-      "openingDate": "2017-04-18",
-      "status": "closed",
-      "researchedAt": "2026-11-21T23:40:41.394Z",
-      "model": "gpt-5.4-mini",
-      "researchTrigger": "backlog",
-      "autoApplyBlocked": "recoupment claim: a person must confirm it against the cited source",
-      "autoApplyBlockedAt": "2026-11-22T09:58:40.620Z",
-      "verifyAttempts": 2,
-      "lastVerifyAttemptAt": "2026-11-28T23:55:53.392Z"
     },
     "giant-2026": {
       "title": "Giant",
@@ -251,7 +165,7 @@
       "autoApplyBlockedAt": "2026-11-29T10:29:53.124Z"
     }
   },
-  "lastUpdated": "2026-11-29T15:02:53.079Z",
+  "lastUpdated": "2026-11-30T13:05:11.371Z",
   "hardTruthFindings": {
     "collectedAt": "2026-10-11",
     "card": "BRO-5017",
