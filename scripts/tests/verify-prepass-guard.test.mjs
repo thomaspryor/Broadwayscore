@@ -13,6 +13,9 @@ const require = createRequire(import.meta.url);
   const fs = require('node:fs'); const os = require('node:os'); const path = require('node:path');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'intake-ledger-'));
   process.env.INTAKE_LEDGER_PATH = path.join(dir, 'intake-ledger.jsonl');
+  // The Done gate reads the live recurrence snapshot unless pointed elsewhere: keep this file off live data (land live-data-lane).
+  fs.writeFileSync(path.join(dir, 'recurrence-classes.json'), '{}');
+  process.env.RECURRENCE_CLASSES_PATH = path.join(dir, 'recurrence-classes.json');
   test.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 }));
 }
 const guard = require('../lib/verify-prepass-guard.js');
