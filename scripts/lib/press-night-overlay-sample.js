@@ -8,6 +8,10 @@
 // sample stands alone, exactly as before.
 
 const SCHEMA = 1;
+// The overlay only matters until a deploy ships the same data (the 3h deploy backstop bounds that).
+// Past this age the static JSON is authoritative: a review the rebuild later removes must show up as a
+// drop, not stay "live" because the immutable overlay payload still lists it. (BRO-8474 second-opinion.)
+const OVERLAY_WINDOW_MS = 3 * 3600 * 1000;
 
 /** Overlay payload review -> decodeSlimShow review shape. */
 function decodeOverlayReview(r) {
@@ -26,12 +30,13 @@ function decodeOverlayReview(r) {
  * no pointer entry, payload does not match the entry, tombstone). Mirrors the client's
  * chooseEntry/validatePayload checks that matter for "would a reader see this".
  */
-function overlayReviews({ showId, kill, pointer, payload }) {
+function overlayReviews({ showId, kill, pointer, payload, nowMs = Date.now() }) {
   try {
     if (!kill || kill.schema !== SCHEMA || kill.enabled !== true) return [];
     if (!pointer || pointer.schema !== SCHEMA || !pointer.shows) return [];
     const entry = pointer.shows[showId];
     if (!entry || typeof entry.v !== 'string') return [];
+    if (typeof entry.at !== 'number' || nowMs - entry.at > OVERLAY_WINDOW_MS || entry.at > nowMs + 60000) return [];
     if (!payload || payload.schema !== SCHEMA || payload.showId !== showId || payload.v !== entry.v) return [];
     if (payload.tombstone || !Array.isArray(payload.reviews)) return [];
     return payload.reviews.map(decodeOverlayReview);
@@ -54,24 +59,32 @@ function mergeReviews(staticReviews, extra) {
   return out;
 }
 
-/** I/O wrapper. baseUrl = Supabase project URL; unset or any error -> []. */
-async function fetchOverlayReviews(showId, baseUrl, { fetchImpl = fetch, timeoutMs = 8000 } = {}) {
+/**
+ * I/O wrapper. baseUrl = Supabase project URL; unset = no overlay ([]).
+ * A fetch ERROR (network, timeout, 5xx) after one retry THROWS, so the probe counts a failed sample
+ * ("proves nothing") instead of reading a review that is live only via the overlay as dropped.
+ * A clean 404 (bucket/object absent) means no overlay: [].
+ */
+async function fetchOverlayReviews(showId, baseUrl, { fetchImpl = fetch, timeoutMs = 8000, nowMs } = {}) {
   if (!baseUrl) return [];
   const root = `${String(baseUrl).replace(/\/$/, '')}/storage/v1/object/public/live-scores`;
   const get = async (p) => {
-    const res = await fetchImpl(`${root}/${p}?t=${Date.now()}`, { signal: AbortSignal.timeout(timeoutMs) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return res.json();
+    let lastErr;
+    for (let i = 0; i < 2; i++) {
+      try {
+        const res = await fetchImpl(`${root}/${p}?t=${Date.now()}`, { signal: AbortSignal.timeout(timeoutMs) });
+        if (res.status === 404 || res.status === 400) return null;
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } catch (e) { lastErr = e; }
+    }
+    throw new Error(`live-score overlay fetch failed (${p}): ${lastErr && lastErr.message}`);
   };
-  try {
-    const [kill, pointer] = await Promise.all([get('kill.json'), get('p.json')]);
-    const entry = pointer && pointer.shows && pointer.shows[showId];
-    if (!entry || typeof entry.v !== 'string') return [];
-    const payload = await get(`s/${showId}.${entry.v}.json`);
-    return overlayReviews({ showId, kill, pointer, payload });
-  } catch (_e) {
-    return [];
-  }
+  const [kill, pointer] = await Promise.all([get('kill.json'), get('p.json')]);
+  const entry = pointer && pointer.shows && pointer.shows[showId];
+  if (!entry || typeof entry.v !== 'string') return [];
+  const payload = await get(`s/${showId}.${entry.v}.json`);
+  return overlayReviews({ showId, kill, pointer, payload, nowMs: nowMs ?? Date.now() });
 }
 
-module.exports = { overlayReviews, mergeReviews, fetchOverlayReviews, decodeOverlayReview };
+module.exports = { overlayReviews, mergeReviews, fetchOverlayReviews, decodeOverlayReview, OVERLAY_WINDOW_MS };

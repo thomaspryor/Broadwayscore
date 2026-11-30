@@ -322,7 +322,7 @@ async function main() {
       // BRO-8474: static JSON (a throw = failed sample, as before) plus what the live-score overlay serves.
       fetchReviews: async () => {
         const staticReviews = decodeSlimShow(await fetchProdJson(showId, base)).reviews;
-        const extra = await fetchOverlayReviews(showId, process.env.LIVE_SCORES_BASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL);
+        const extra = await fetchOverlayReviews(showId, process.env.LIVE_SCORES_BASE_URL);
         return mergeReviews(staticReviews, extra);
       },
       sleep: (ms) => new Promise((r) => setTimeout(r, ms)),

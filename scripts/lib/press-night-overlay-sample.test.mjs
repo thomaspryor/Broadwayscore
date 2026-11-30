@@ -9,11 +9,12 @@ const { overlayReviews, mergeReviews, fetchOverlayReviews } = require('./press-n
 const SHOW = 'fly-you-fools-off-west-end-2026';
 const rev = (outlet, criticName) => ({ outlet, criticName, reviewScore: 87, tier: 2, url: 'https://x/' + outlet, publishDate: '2026-11-28' });
 const kill = { schema: 1, enabled: true };
-const pointer = { schema: 1, shows: { [SHOW]: { v: 'abc' } } };
+const NOW = Date.parse('2026-11-28T23:00:00Z');
+const pointer = { schema: 1, shows: { [SHOW]: { v: 'abc', at: NOW - 60000 } } };
 const payload = { schema: 1, showId: SHOW, v: 'abc', reviews: [rev('British Theatre Guide', 'Rebecca Clifton')] };
 
 test('overlay review is decoded to the probe shape', () => {
-  assert.deepEqual(overlayReviews({ showId: SHOW, kill, pointer, payload }), [
+  assert.deepEqual(overlayReviews({ showId: SHOW, kill, pointer, payload, nowMs: NOW }), [
     { critic: 'Rebecca Clifton', outlet: 'British Theatre Guide', score: 87, tier: 2, url: 'https://x/British Theatre Guide', date: '2026-11-28' },
   ]);
 });
@@ -33,16 +34,28 @@ test('merge adds only reviews the static JSON lacks', () => {
   assert.equal(merged[2].outlet, 'Beyond the Curtain');
 });
 
-test('fetch wrapper: reads kill+pointer+payload; any failure or missing base URL gives []', async () => {
+test('stale overlay entry (older than the deploy backstop) is ignored so a later removal shows as a drop', () => {
+  const old = { schema: 1, shows: { [SHOW]: { v: 'abc', at: NOW - 4 * 3600 * 1000 } } };
+  assert.deepEqual(overlayReviews({ showId: SHOW, kill, pointer: old, payload, nowMs: NOW }), []);
+});
+
+test('fetch wrapper: reads kill+pointer+payload; no base URL or 404 gives []', async () => {
   const files = { 'kill.json': kill, 'p.json': pointer, [`s/${SHOW}.abc.json`]: payload };
   const fetchImpl = async (url) => {
     const p = String(url).split('/live-scores/')[1].split('?')[0];
-    return files[p] ? { ok: true, json: async () => files[p] } : { ok: false, status: 404 };
+    return files[p] ? { ok: true, status: 200, json: async () => files[p] } : { ok: false, status: 404 };
   };
-  assert.equal((await fetchOverlayReviews(SHOW, 'https://p.supabase.co', { fetchImpl })).length, 1);
+  assert.equal((await fetchOverlayReviews(SHOW, 'https://p.supabase.co', { fetchImpl, nowMs: NOW })).length, 1);
   assert.deepEqual(await fetchOverlayReviews(SHOW, '', { fetchImpl }), []);
-  assert.deepEqual(await fetchOverlayReviews(SHOW, 'https://p.supabase.co', { fetchImpl: async () => { throw new Error('boom'); } }), []);
-  assert.deepEqual(await fetchOverlayReviews('other-show', 'https://p.supabase.co', { fetchImpl }), []);
+  assert.deepEqual(await fetchOverlayReviews('other-show', 'https://p.supabase.co', { fetchImpl, nowMs: NOW }), []);
+  assert.deepEqual(await fetchOverlayReviews(SHOW, 'https://p.supabase.co', { fetchImpl: async () => ({ ok: false, status: 404 }) }), []);
+});
+
+test('a fetch error (not a 404) throws after one retry, so the probe records a failed sample, not a drop', async () => {
+  let calls = 0;
+  await assert.rejects(fetchOverlayReviews(SHOW, 'https://p.supabase.co', { fetchImpl: async () => { calls++; throw new Error('boom'); } }), /overlay fetch failed/);
+  assert.ok(calls >= 2);
+  await assert.rejects(fetchOverlayReviews(SHOW, 'https://p.supabase.co', { fetchImpl: async () => ({ ok: false, status: 503 }) }), /overlay fetch failed/);
 });
 
 // Class guard: the probe script must call the overlay reader, and both probe steps must pass the

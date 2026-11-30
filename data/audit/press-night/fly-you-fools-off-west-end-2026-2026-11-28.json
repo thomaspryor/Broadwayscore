@@ -147,11 +147,13 @@
       "tier": 2,
       "publishAt": "2026-11-28",
       "publishPrecision": "approx",
-      "firstLiveAt": "2026-11-28T23:05:48.321Z",
+      "firstLiveAt": "2026-11-28T22:55:38.131Z",
       "prevOkSampleAt": "2026-11-28T22:55:10.526Z",
       "baseline": false,
       "liveNow": true,
-      "scoredAt": "2026-11-28T22:34:57.583Z"
+      "scoredAt": "2026-11-28T22:34:57.583Z",
+      "correctedFirstLiveFrom": "2026-11-28T23:05:48.321Z",
+      "correctionNote": "BRO-8474: reader-visible at 22:55:38Z via live-score overlay (rebuild-fast run 46197994467 uploaded payload v 4fec1643ce4fc9d2); probe then read only static JSON, which the deploy shipped at 23:05Z"
     },
     {
       "key": "beyond the curtain|unknown",
@@ -398,7 +400,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — adriana-mater-english-national-opera-west-end-2026",
+        "displayTitle": "Opening Night Poller \u2014 adriana-mater-english-national-opera-west-end-2026",
         "startedAt": "2026-11-28T18:49:27Z",
         "updatedAt": "2026-11-28T19:00:11Z"
       },
@@ -438,7 +440,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — adriana-mater-english-national-opera-west-end-2026",
+        "displayTitle": "Opening Night Poller \u2014 adriana-mater-english-national-opera-west-end-2026",
         "startedAt": "2026-11-28T19:01:14Z",
         "updatedAt": "2026-11-28T19:18:01Z"
       },
@@ -446,7 +448,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — fly-you-fools-off-west-end-2026",
+        "displayTitle": "Opening Night Poller \u2014 fly-you-fools-off-west-end-2026",
         "startedAt": "2026-11-28T19:01:24Z",
         "updatedAt": "2026-11-28T19:21:29Z"
       },
@@ -454,7 +456,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — are-you-even-indian-off-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 are-you-even-indian-off-west-end-2026",
         "startedAt": "2026-11-28T19:04:32Z",
         "updatedAt": "2026-11-28T19:14:08Z"
       },
@@ -462,7 +464,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — fiddler-on-the-roof-regional-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 fiddler-on-the-roof-regional-2026",
         "startedAt": "2026-11-28T19:04:34Z",
         "updatedAt": "2026-11-28T19:14:56Z"
       },
@@ -470,7 +472,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — home-im-darling-regional-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 home-im-darling-regional-2026",
         "startedAt": "2026-11-28T19:04:35Z",
         "updatedAt": "2026-11-28T19:15:52Z"
       },
@@ -478,7 +480,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — peter-pan-goes-wrong-regional-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 peter-pan-goes-wrong-regional-2026",
         "startedAt": "2026-11-28T19:04:36Z",
         "updatedAt": "2026-11-28T19:16:08Z"
       },
@@ -486,7 +488,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — a-christmas-carol-off-broadway-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 a-christmas-carol-off-broadway-2026",
         "startedAt": "2026-11-28T19:04:38Z",
         "updatedAt": "2026-11-28T19:11:37Z"
       },
@@ -494,7 +496,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — a-christmas-carol-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 a-christmas-carol-west-end-2026",
         "startedAt": "2026-11-28T19:04:39Z",
         "updatedAt": "2026-11-28T19:11:55Z"
       },
@@ -502,7 +504,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — adriana-mater-english-national-opera-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 adriana-mater-english-national-opera-west-end-2026",
         "startedAt": "2026-11-28T19:04:40Z",
         "updatedAt": "2026-11-28T19:13:02Z"
       },
@@ -510,7 +512,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — are-you-even-indian-off-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 are-you-even-indian-off-west-end-2026",
         "startedAt": "2026-11-28T19:04:42Z",
         "updatedAt": "2026-11-28T19:23:23Z"
       },
@@ -518,7 +520,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — blue-man-group-a-new-holiday-surprise-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 blue-man-group-a-new-holiday-surprise-2026",
         "startedAt": "2026-11-28T19:04:43Z",
         "updatedAt": "2026-11-28T19:13:48Z"
       },
@@ -534,7 +536,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — pride-bridge-theatre-off-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 pride-bridge-theatre-off-west-end-2026",
         "startedAt": "2026-11-28T19:09:45Z",
         "updatedAt": "2026-11-28T19:22:57Z"
       },
@@ -542,7 +544,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — club-nvrlnd-off-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 club-nvrlnd-off-west-end-2026",
         "startedAt": "2026-11-28T19:11:29Z",
         "updatedAt": "2026-11-28T19:31:04Z"
       },
@@ -550,7 +552,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — downstate-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 downstate-2026",
         "startedAt": "2026-11-28T19:11:30Z",
         "updatedAt": "2026-11-28T19:27:09Z"
       },
@@ -558,7 +560,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — its-a-wonderful-life-a-live-radio-play-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 its-a-wonderful-life-a-live-radio-play-2026",
         "startedAt": "2026-11-28T19:11:32Z",
         "updatedAt": "2026-11-28T19:26:43Z"
       },
@@ -574,7 +576,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — peter-pan-goes-wrong-regional-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 peter-pan-goes-wrong-regional-2026",
         "startedAt": "2026-11-28T19:13:18Z",
         "updatedAt": "2026-11-28T19:24:41Z"
       },
@@ -598,7 +600,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — home-im-darling-regional-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 home-im-darling-regional-2026",
         "startedAt": "2026-11-28T19:15:01Z",
         "updatedAt": "2026-11-28T19:27:39Z"
       },
@@ -606,7 +608,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — adriana-mater-english-national-opera-west-end-2026",
+        "displayTitle": "Opening Night Poller \u2014 adriana-mater-english-national-opera-west-end-2026",
         "startedAt": "2026-11-28T19:15:16Z",
         "updatedAt": "2026-11-28T19:39:19Z"
       },
@@ -646,7 +648,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "cancelled",
-        "displayTitle": "LLM Ensemble Score Reviews — club-nvrlnd-off-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 club-nvrlnd-off-west-end-2026",
         "startedAt": "2026-11-28T19:16:55Z",
         "updatedAt": "2026-11-28T19:25:06Z"
       },
@@ -654,7 +656,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "cancelled",
-        "displayTitle": "LLM Ensemble Score Reviews — downstate-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 downstate-2026",
         "startedAt": "2026-11-28T19:16:56Z",
         "updatedAt": "2026-11-28T19:25:07Z"
       },
@@ -662,7 +664,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "cancelled",
-        "displayTitle": "LLM Ensemble Score Reviews — its-a-wonderful-life-a-live-radio-play-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 its-a-wonderful-life-a-live-radio-play-2026",
         "startedAt": "2026-11-28T19:16:57Z",
         "updatedAt": "2026-11-28T19:24:52Z"
       },
@@ -670,7 +672,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — pride-bridge-theatre-off-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 pride-bridge-theatre-off-west-end-2026",
         "startedAt": "2026-11-28T19:16:58Z",
         "updatedAt": "2026-11-28T19:30:29Z"
       },
@@ -726,7 +728,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — pride-bridge-theatre-off-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 pride-bridge-theatre-off-west-end-2026",
         "startedAt": "2026-11-28T19:24:49Z",
         "updatedAt": "2026-11-28T19:40:22Z"
       },
@@ -734,7 +736,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "cancelled",
-        "displayTitle": "LLM Ensemble Score Reviews — its-a-wonderful-life-a-live-radio-play-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 its-a-wonderful-life-a-live-radio-play-2026",
         "startedAt": "2026-11-28T19:24:50Z",
         "updatedAt": "2026-11-28T19:25:08Z"
       },
@@ -742,7 +744,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — club-nvrlnd-off-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 club-nvrlnd-off-west-end-2026",
         "startedAt": "2026-11-28T19:25:03Z",
         "updatedAt": "2026-11-28T19:41:31Z"
       },
@@ -750,7 +752,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — downstate-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 downstate-2026",
         "startedAt": "2026-11-28T19:25:04Z",
         "updatedAt": "2026-11-28T19:33:56Z"
       },
@@ -758,7 +760,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — its-a-wonderful-life-a-live-radio-play-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 its-a-wonderful-life-a-live-radio-play-2026",
         "startedAt": "2026-11-28T19:25:05Z",
         "updatedAt": "2026-11-28T19:34:34Z"
       },
@@ -798,7 +800,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — its-a-wonderful-life-a-live-radio-play-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 its-a-wonderful-life-a-live-radio-play-2026",
         "startedAt": "2026-11-28T19:30:44Z",
         "updatedAt": "2026-11-28T19:39:39Z"
       },
@@ -838,7 +840,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — adriana-mater-english-national-opera-west-end-2026",
+        "displayTitle": "Opening Night Poller \u2014 adriana-mater-english-national-opera-west-end-2026",
         "startedAt": "2026-11-28T19:33:27Z",
         "updatedAt": "2026-11-28T19:57:37Z"
       },
@@ -878,7 +880,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — fly-you-fools-off-west-end-2026",
+        "displayTitle": "Opening Night Poller \u2014 fly-you-fools-off-west-end-2026",
         "startedAt": "2026-11-28T19:37:39Z",
         "updatedAt": "2026-11-28T20:02:52Z"
       },
@@ -918,7 +920,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — a-christmas-carol-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 a-christmas-carol-west-end-2026",
         "startedAt": "2026-11-28T19:39:14Z",
         "updatedAt": "2026-11-28T19:55:08Z"
       },
@@ -926,7 +928,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — club-nvrlnd-off-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 club-nvrlnd-off-west-end-2026",
         "startedAt": "2026-11-28T19:39:16Z",
         "updatedAt": "2026-11-28T19:53:05Z"
       },
@@ -934,7 +936,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — peter-pan-off-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 peter-pan-off-west-end-2026",
         "startedAt": "2026-11-28T19:39:17Z",
         "updatedAt": "2026-11-28T19:52:05Z"
       },
@@ -942,7 +944,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — fly-you-fools-off-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 fly-you-fools-off-west-end-2026",
         "startedAt": "2026-11-28T19:39:18Z",
         "updatedAt": "2026-11-28T19:50:37Z"
       },
@@ -950,7 +952,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — peter-pan-off-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 peter-pan-off-west-end-2026",
         "startedAt": "2026-11-28T19:39:20Z",
         "updatedAt": "2026-11-28T19:58:34Z"
       },
@@ -1006,7 +1008,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — a-christmas-carol-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 a-christmas-carol-west-end-2026",
         "startedAt": "2026-11-28T19:52:17Z",
         "updatedAt": "2026-11-28T20:09:11Z"
       },
@@ -1046,7 +1048,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — adriana-mater-english-national-opera-west-end-2026",
+        "displayTitle": "Opening Night Poller \u2014 adriana-mater-english-national-opera-west-end-2026",
         "startedAt": "2026-11-28T19:55:15Z",
         "updatedAt": "2026-11-28T20:16:51Z"
       },
@@ -1062,7 +1064,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — a-christmas-carol-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 a-christmas-carol-west-end-2026",
         "startedAt": "2026-11-28T19:56:29Z",
         "updatedAt": "2026-11-28T20:16:18Z"
       },
@@ -1094,7 +1096,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — auto",
+        "displayTitle": "Opening Night Poller \u2014 auto",
         "startedAt": "2026-11-28T20:02:16Z",
         "updatedAt": "2026-11-28T21:03:53Z"
       },
@@ -1174,7 +1176,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — adriana-mater-english-national-opera-west-end-2026",
+        "displayTitle": "Opening Night Poller \u2014 adriana-mater-english-national-opera-west-end-2026",
         "startedAt": "2026-11-28T20:13:50Z",
         "updatedAt": "2026-11-28T20:41:01Z"
       },
@@ -1198,7 +1200,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — fly-you-fools-off-west-end-2026",
+        "displayTitle": "Opening Night Poller \u2014 fly-you-fools-off-west-end-2026",
         "startedAt": "2026-11-28T20:18:17Z",
         "updatedAt": "2026-11-28T20:39:49Z"
       },
@@ -1222,7 +1224,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — a-christmas-carol-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 a-christmas-carol-west-end-2026",
         "startedAt": "2026-11-28T20:20:15Z",
         "updatedAt": "2026-11-28T20:27:46Z"
       },
@@ -1262,7 +1264,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — adriana-mater-english-national-opera-west-end-2026",
+        "displayTitle": "Opening Night Poller \u2014 adriana-mater-english-national-opera-west-end-2026",
         "startedAt": "2026-11-28T20:32:20Z",
         "updatedAt": "2026-11-28T21:01:28Z"
       },
@@ -1358,7 +1360,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — its-a-wonderful-life-off-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 its-a-wonderful-life-off-west-end-2026",
         "startedAt": "2026-11-28T20:47:49Z",
         "updatedAt": "2026-11-28T20:59:35Z"
       },
@@ -1374,7 +1376,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — adriana-mater-english-national-opera-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 adriana-mater-english-national-opera-west-end-2026",
         "startedAt": "2026-11-28T20:49:05Z",
         "updatedAt": "2026-11-28T20:59:02Z"
       },
@@ -1382,7 +1384,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — nixon-in-china-regional-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 nixon-in-china-regional-2026",
         "startedAt": "2026-11-28T20:49:06Z",
         "updatedAt": "2026-11-28T20:57:50Z"
       },
@@ -1390,7 +1392,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "cancelled",
-        "displayTitle": "LLM Ensemble Score Reviews — adriana-mater-english-national-opera-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 adriana-mater-english-national-opera-west-end-2026",
         "startedAt": "2026-11-28T20:49:08Z",
         "updatedAt": "2026-11-28T20:54:52Z"
       },
@@ -1398,7 +1400,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — desire-under-the-elms-off-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 desire-under-the-elms-off-west-end-2026",
         "startedAt": "2026-11-28T20:49:09Z",
         "updatedAt": "2026-11-28T20:54:41Z"
       },
@@ -1406,7 +1408,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — its-a-wonderful-life-off-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 its-a-wonderful-life-off-west-end-2026",
         "startedAt": "2026-11-28T20:49:10Z",
         "updatedAt": "2026-11-28T21:05:37Z"
       },
@@ -1414,7 +1416,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "cancelled",
-        "displayTitle": "LLM Ensemble Score Reviews — nixon-in-china-regional-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 nixon-in-china-regional-2026",
         "startedAt": "2026-11-28T20:49:11Z",
         "updatedAt": "2026-11-28T20:54:54Z"
       },
@@ -1422,7 +1424,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — pride-bridge-theatre-off-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 pride-bridge-theatre-off-west-end-2026",
         "startedAt": "2026-11-28T20:49:12Z",
         "updatedAt": "2026-11-28T20:53:37Z"
       },
@@ -1462,7 +1464,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "cancelled",
-        "displayTitle": "LLM Ensemble Score Reviews — adriana-mater-english-national-opera-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 adriana-mater-english-national-opera-west-end-2026",
         "startedAt": "2026-11-28T20:54:50Z",
         "updatedAt": "2026-11-28T20:58:47Z"
       },
@@ -1470,7 +1472,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — nixon-in-china-regional-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 nixon-in-china-regional-2026",
         "startedAt": "2026-11-28T20:54:51Z",
         "updatedAt": "2026-11-28T21:02:42Z"
       },
@@ -1478,7 +1480,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — fly-you-fools-off-west-end-2026",
+        "displayTitle": "Opening Night Poller \u2014 fly-you-fools-off-west-end-2026",
         "startedAt": "2026-11-28T20:54:55Z",
         "updatedAt": "2026-11-28T21:15:18Z"
       },
@@ -1494,7 +1496,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — adriana-mater-english-national-opera-west-end-2026",
+        "displayTitle": "Opening Night Poller \u2014 adriana-mater-english-national-opera-west-end-2026",
         "startedAt": "2026-11-28T20:56:30Z",
         "updatedAt": "2026-11-28T21:25:29Z"
       },
@@ -1518,7 +1520,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — adriana-mater-english-national-opera-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 adriana-mater-english-national-opera-west-end-2026",
         "startedAt": "2026-11-28T20:58:44Z",
         "updatedAt": "2026-11-28T21:05:21Z"
       },
@@ -1646,7 +1648,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — adriana-mater-english-national-opera-west-end-2026",
+        "displayTitle": "Opening Night Poller \u2014 adriana-mater-english-national-opera-west-end-2026",
         "startedAt": "2026-11-28T21:16:52Z",
         "updatedAt": "2026-11-28T21:38:55Z"
       },
@@ -1670,7 +1672,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — auto",
+        "displayTitle": "Opening Night Poller \u2014 auto",
         "startedAt": "2026-11-28T21:19:25Z",
         "updatedAt": "2026-11-28T21:57:58Z"
       },
@@ -1694,7 +1696,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — nixon-in-china-regional-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 nixon-in-china-regional-2026",
         "startedAt": "2026-11-28T21:24:27Z",
         "updatedAt": "2026-11-28T21:33:51Z"
       },
@@ -1718,7 +1720,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — fly-you-fools-off-west-end-2026",
+        "displayTitle": "Opening Night Poller \u2014 fly-you-fools-off-west-end-2026",
         "startedAt": "2026-11-28T21:31:13Z",
         "updatedAt": "2026-11-28T21:43:08Z"
       },
@@ -1774,7 +1776,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — adriana-mater-english-national-opera-west-end-2026",
+        "displayTitle": "Opening Night Poller \u2014 adriana-mater-english-national-opera-west-end-2026",
         "startedAt": "2026-11-28T21:41:19Z",
         "updatedAt": "2026-11-28T22:00:05Z"
       },
@@ -1862,7 +1864,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — fly-you-fools-off-west-end-2026",
+        "displayTitle": "Opening Night Poller \u2014 fly-you-fools-off-west-end-2026",
         "startedAt": "2026-11-28T21:59:12Z",
         "updatedAt": "2026-11-28T22:25:27Z"
       },
@@ -1942,7 +1944,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — auto",
+        "displayTitle": "Opening Night Poller \u2014 auto",
         "startedAt": "2026-11-28T22:14:16Z",
         "updatedAt": "2026-11-28T22:58:32Z"
       },
@@ -1950,7 +1952,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — adriana-mater-english-national-opera-west-end-2026",
+        "displayTitle": "Opening Night Poller \u2014 adriana-mater-english-national-opera-west-end-2026",
         "startedAt": "2026-11-28T22:15:36Z",
         "updatedAt": "2026-11-28T22:33:17Z"
       },
@@ -2022,7 +2024,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — the-spongebob-musical-regional-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 the-spongebob-musical-regional-2026",
         "startedAt": "2026-11-28T22:24:53Z",
         "updatedAt": "2026-11-28T22:34:42Z"
       },
@@ -2038,7 +2040,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — fly-you-fools-off-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 fly-you-fools-off-west-end-2026",
         "startedAt": "2026-11-28T22:28:00Z",
         "updatedAt": "2026-11-28T22:38:17Z"
       },
@@ -2046,7 +2048,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "cancelled",
-        "displayTitle": "LLM Ensemble Score Reviews — fly-you-fools-off-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 fly-you-fools-off-west-end-2026",
         "startedAt": "2026-11-28T22:29:58Z",
         "updatedAt": "2026-11-28T22:36:06Z"
       },
@@ -2102,7 +2104,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — fly-you-fools-off-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 fly-you-fools-off-west-end-2026",
         "startedAt": "2026-11-28T22:36:03Z",
         "updatedAt": "2026-11-28T22:42:04Z"
       },
@@ -2126,7 +2128,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — fly-you-fools-off-west-end-2026",
+        "displayTitle": "Opening Night Poller \u2014 fly-you-fools-off-west-end-2026",
         "startedAt": "2026-11-28T22:41:07Z",
         "updatedAt": "2026-11-28T23:00:38Z"
       },
@@ -2134,7 +2136,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — fly-you-fools-off-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 fly-you-fools-off-west-end-2026",
         "startedAt": "2026-11-28T22:41:48Z",
         "updatedAt": "2026-11-28T22:46:52Z"
       },
@@ -2182,7 +2184,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — adriana-mater-english-national-opera-west-end-2026",
+        "displayTitle": "Opening Night Poller \u2014 adriana-mater-english-national-opera-west-end-2026",
         "startedAt": "2026-11-28T22:48:23Z",
         "updatedAt": "2026-11-28T23:08:36Z"
       },
@@ -2190,7 +2192,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — downstate-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 downstate-2026",
         "startedAt": "2026-11-28T22:48:51Z",
         "updatedAt": "2026-11-28T22:59:38Z"
       },
@@ -2198,7 +2200,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — its-a-wonderful-life-a-live-radio-play-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 its-a-wonderful-life-a-live-radio-play-2026",
         "startedAt": "2026-11-28T22:48:53Z",
         "updatedAt": "2026-11-28T22:59:02Z"
       },
@@ -2206,7 +2208,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — the-lion-king-regional-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 the-lion-king-regional-2026",
         "startedAt": "2026-11-28T22:48:54Z",
         "updatedAt": "2026-11-28T22:59:16Z"
       },
@@ -2230,7 +2232,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — adriana-mater-english-national-opera-west-end-2026",
+        "displayTitle": "Opening Night Poller \u2014 adriana-mater-english-national-opera-west-end-2026",
         "startedAt": "2026-11-28T22:51:08Z",
         "updatedAt": "2026-11-28T23:26:04Z"
       },
@@ -2238,7 +2240,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — fly-you-fools-off-west-end-2026",
+        "displayTitle": "Opening Night Poller \u2014 fly-you-fools-off-west-end-2026",
         "startedAt": "2026-11-28T22:51:12Z",
         "updatedAt": "2026-11-28T23:15:01Z"
       },
@@ -2246,7 +2248,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — downstate-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 downstate-2026",
         "startedAt": "2026-11-28T22:52:11Z",
         "updatedAt": "2026-11-28T23:05:23Z"
       },
@@ -2254,7 +2256,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "cancelled",
-        "displayTitle": "LLM Ensemble Score Reviews — its-a-wonderful-life-a-live-radio-play-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 its-a-wonderful-life-a-live-radio-play-2026",
         "startedAt": "2026-11-28T22:52:13Z",
         "updatedAt": "2026-11-28T22:52:34Z"
       },
@@ -2262,7 +2264,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — the-lion-king-regional-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 the-lion-king-regional-2026",
         "startedAt": "2026-11-28T22:52:14Z",
         "updatedAt": "2026-11-28T23:03:54Z"
       },
@@ -2270,7 +2272,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — its-a-wonderful-life-a-live-radio-play-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 its-a-wonderful-life-a-live-radio-play-2026",
         "startedAt": "2026-11-28T22:52:31Z",
         "updatedAt": "2026-11-28T23:02:44Z"
       },
@@ -2374,7 +2376,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — here-there-are-blueberries-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 here-there-are-blueberries-2026",
         "startedAt": "2026-11-28T23:09:30Z",
         "updatedAt": "2026-11-28T23:18:56Z"
       },
@@ -2398,7 +2400,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — auto",
+        "displayTitle": "Opening Night Poller \u2014 auto",
         "startedAt": "2026-11-28T23:13:54Z",
         "updatedAt": "2026-11-28T23:44:49Z"
       },
@@ -2462,7 +2464,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — auto",
+        "displayTitle": "Opening Night Poller \u2014 auto",
         "startedAt": "2026-11-28T23:25:57Z",
         "updatedAt": "2026-11-29T00:21:55Z"
       },
@@ -2478,7 +2480,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — adriana-mater-english-national-opera-west-end-2026",
+        "displayTitle": "Opening Night Poller \u2014 adriana-mater-english-national-opera-west-end-2026",
         "startedAt": "2026-11-28T23:30:39Z",
         "updatedAt": "2026-11-28T23:47:55Z"
       },
@@ -2486,7 +2488,7 @@
         "workflow": "opening-night-poller.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "Opening Night Poller — fly-you-fools-off-west-end-2026",
+        "displayTitle": "Opening Night Poller \u2014 fly-you-fools-off-west-end-2026",
         "startedAt": "2026-11-28T23:31:08Z",
         "updatedAt": "2026-11-28T23:46:36Z"
       },
@@ -2510,7 +2512,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — dick-whittington-adults-only-off-west-end-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 dick-whittington-adults-only-off-west-end-2026",
         "startedAt": "2026-11-28T23:41:21Z",
         "updatedAt": "2026-11-28T23:53:54Z"
       },
@@ -2534,7 +2536,7 @@
         "workflow": "llm-ensemble-score.yml",
         "status": "completed",
         "conclusion": "success",
-        "displayTitle": "LLM Ensemble Score Reviews — kims-convenience-regional-2026",
+        "displayTitle": "LLM Ensemble Score Reviews \u2014 kims-convenience-regional-2026",
         "startedAt": "2026-11-28T23:47:18Z",
         "updatedAt": "2026-11-28T23:58:15Z"
       },

@@ -154,6 +154,9 @@ jobs:
         if: steps.guard.outputs.finalized == 'false'
         # Step timeout < job timeout so the stamp and commit steps below still run if the probe hangs.
         timeout-minutes: 175
+        env:
+          # BRO-8474: probe also reads the live-score overlay (what readers see before the deploy). Public URL.
+          LIVE_SCORES_BASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
         run: |
           UNTIL=$(date -u -d "$EMBARGO_AT + 2 hours" +%Y-%m-%dT%H:%M:%SZ)
           node scripts/press-night-record.js --show="$SHOW_ID" --night="$NIGHT" --market="$MARKET" \
@@ -286,6 +289,9 @@ jobs:
       - name: Probe to embargo +6h
         # Step timeout < job timeout so the stamp, finalize and commit steps still run if the probe hangs.
         timeout-minutes: 270
+        env:
+          # BRO-8474: probe also reads the live-score overlay (what readers see before the deploy). Public URL.
+          LIVE_SCORES_BASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
         run: |
           UNTIL=$(date -u -d "$EMBARGO_AT + 6 hours" +%Y-%m-%dT%H:%M:%SZ)
           node scripts/press-night-record.js --show="$SHOW_ID" --night="$NIGHT" --market="$MARKET" \
