@@ -73,8 +73,11 @@ export function ownCards(view) {
 /** The `<cross-session-message ...>...</cross-session-message>` blocks in a ReadNotifications result, in order. */
 const CROSS_SESSION_RE = /<cross-session-message\b[^>]*>[\s\S]*?<\/cross-session-message>/g;
 export const crossSessionMessages = (text) => String(text || '').match(CROSS_SESSION_RE) || [];
-const senderOf = (block) => (String(block).match(/from-session="([^"]+)"/) || [])[1] || '';
+// The sender comes from the envelope's opening tag only, never from a from-session="..." string in the body.
+const senderOf = (block) => (String(block).match(/^<cross-session-message\b[^>]*?from-session="([^"]+)"/) || [])[1] || '';
 const parentIdOf = (env = {}) => String(env.CLAUDE_PARENT_SESSION_ID || env.PARENT_SESSION_ID || '');
+// session_01ABC and cse_01ABC name the same session; compare the part after the prefix.
+const sameSession = (a, b) => !!a && !!b && String(a).replace(/^[a-z]+_/, '') === String(b).replace(/^[a-z]+_/, '');
 
 function textOf(content) {
   if (typeof content === 'string') return content;
@@ -152,7 +155,7 @@ export function afterReportDecision({ view, env = {}, pending = null }) {
   // result) releases it too, but only from the parent when the parent's id is known. Without the id any send_message
   // counts: only the session that created a worker normally holds its id. A real new turn always counts.
   const parent = parentIdOf(env);
-  const releases = (e) => e.kind === 'in' && e.idx > r.idx && (e.via !== 'notification' || !parent || e.from === parent);
+  const releases = (e) => e.kind === 'in' && e.idx > r.idx && (e.via !== 'notification' || !parent || sameSession(e.from, parent));
   if (view.events.some(releases)) return { decision: 'allow', reason: 'a new message arrived after the report' };
   const after = pending ? [pending] : view.events.filter((e) => e.kind === 'tool' && e.idx > r.idx && e.ok !== false);
   const work = after.filter((e) => isMutating(e.name, e.input));
@@ -202,7 +205,7 @@ export function relayedAskCards(view) {
   const out = new Set();
   for (let i = view.events.length - 1; i >= 0; i--) {
     const e = view.events[i];
-    if (e.kind === 'say') { if (out.size || view.events.slice(i + 1).some((x) => x.kind === 'in')) break; continue; }
+    if (e.kind === 'say') { if (out.size || view.events.slice(i + 1).some((x) => x.kind === 'in' && x.via !== 'notification')) break; continue; }
     if (e.kind !== 'in') continue;
     for (const m of e.text.matchAll(/REPORT-BACK\s+(BRO-\d+)\b([^\n]*(?:\n(?!REPORT-BACK)[^\n]*){0,6})/g)) {
       if (ASK_WORDS_RE.test(m[2])) out.add(m[1].toUpperCase());
