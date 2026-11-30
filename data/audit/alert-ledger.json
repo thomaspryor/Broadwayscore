@@ -1882,7 +1882,7 @@
       "resolveReason": "absent"
     },
     "cron-health:Enrich Off-Broadway Dates": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "requestedDisposition": "human",
       "title": "🚨 Critical cron stale, self-heal failed: Enrich Off-Broadway Dates",
@@ -1893,7 +1893,8 @@
       "lastSurfacedAt": "2026-11-29T19:48:29.181Z",
       "notifyCount": 5,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-11-30T20:44:47.237Z"
     },
     "cron-health:Opening Night Checklist": {
       "status": "resolved",
@@ -53118,6 +53119,19 @@
       "lastSeen": "2026-11-30T20:30:11.018Z",
       "lastNotifiedAt": "2026-11-30T20:30:11.018Z",
       "lastSurfacedAt": "2026-11-30T20:30:11.018Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "cron-health-failed:Card Verifiability Audit (undispatchable-backlog drain)": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Cron's latest run failed (not yet stale): Card Verifiability Audit (undispatchable-backlog drain)",
+      "firstSeen": "2026-11-30T20:44:46.994Z",
+      "incidentOpenedAt": "2026-11-30T20:44:46.994Z",
+      "lastSeen": "2026-11-30T20:44:46.994Z",
+      "lastNotifiedAt": "2026-11-30T20:44:46.994Z",
+      "lastSurfacedAt": "2026-11-30T20:44:46.994Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null

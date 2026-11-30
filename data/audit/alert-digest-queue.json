@@ -328,5 +328,24 @@
       }
     ],
     "queuedAt": "2026-11-30T20:30:11.019Z"
+  },
+  {
+    "conditionKey": "cron-health-failed:Card Verifiability Audit (undispatchable-backlog drain)",
+    "title": "Cron's latest run failed (not yet stale): Card Verifiability Audit (undispatchable-backlog drain)",
+    "description": "Card Verifiability Audit (undispatchable-backlog drain): Latest run failed (last success 4h ago). Not stale yet; fix it before it is.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46508997865",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/46508997865)"
+      }
+    ],
+    "queuedAt": "2026-11-30T20:44:46.995Z"
   }
 ]
