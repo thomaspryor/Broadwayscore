@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T00:33:48.865Z",
+  "generatedAt": "2026-11-30T00:53:03.555Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -139,10 +139,6 @@
   "feedsChecked": 88,
   "feedsFailed": [
     {
-      "outletId": "theater-scene",
-      "error": "Timeout fetching https://www.theaterscene.net/feed/"
-    },
-    {
       "outletId": "theater-life",
       "error": "Timeout fetching https://theaterlife.com/feed"
     },
@@ -165,11 +161,15 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 929,
+  "itemsScanned": 937,
   "matchedGaps": 10,
-  "possibleGaps": 13,
+  "possibleGaps": 14,
   "gaps": [
     {
       "showId": "a-christmas-carol-west-end-2026",
@@ -274,6 +274,15 @@
       "showId": "a-christmas-carol-west-end-2026",
       "title": "A Christmas Carol",
       "level": "possible",
+      "outletId": "theater-scene",
+      "url": "https://www.theaterscene.net/plays/broadway-plays/its-a-wonderful-life-a-live-radio-play/samuel-l-leiter/",
+      "headline": "It’s a Wonderful Life: A Live Radio Play",
+      "publishDate": "2026-11-23"
+    },
+    {
+      "showId": "a-christmas-carol-west-end-2026",
+      "title": "A Christmas Carol",
+      "level": "possible",
       "outletId": "thereviewshub",
       "url": "https://www.thereviewshub.com/christmas-carol-shakespeare-north-playhouse-prescot/",
       "headline": "Christmas Carol &#8211; Shakespeare North Playhouse, Prescot",
@@ -364,18 +373,18 @@
       "showId": "its-a-wonderful-life-off-west-end-2026",
       "title": "It’s a Wonderful Life",
       "level": "possible",
-      "outletId": "stagebuddy",
-      "url": "https://stagebuddy.com/theater/theater-review/wonderful-life-live-radio-play",
-      "headline": "It&#8217;s A Wonderful Life: A Live Radio Play",
-      "publishDate": "2026-11-24"
+      "outletId": "theatermania",
+      "url": "https://www.theatermania.com/news/review-its-a-wonderful-life-a-live-radio-play-on-broadway_1860171/",
+      "headline": "Review: It’s a Wonderful Life: A Live Radio Play on Broadway",
+      "publishDate": "2026-11-23"
     },
     {
       "showId": "its-a-wonderful-life-off-west-end-2026",
       "title": "It’s a Wonderful Life",
       "level": "possible",
-      "outletId": "theatermania",
-      "url": "https://www.theatermania.com/news/review-its-a-wonderful-life-a-live-radio-play-on-broadway_1860171/",
-      "headline": "Review: It’s a Wonderful Life: A Live Radio Play on Broadway",
+      "outletId": "theater-scene",
+      "url": "https://www.theaterscene.net/plays/broadway-plays/its-a-wonderful-life-a-live-radio-play/samuel-l-leiter/",
+      "headline": "It’s a Wonderful Life: A Live Radio Play",
       "publishDate": "2026-11-23"
     }
   ]
