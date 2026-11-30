@@ -9989,13 +9989,13 @@
       "title": "Overdue P0/P1 queue: 13 P0 older than 24h, 77 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-11-29T20:49:30.138Z",
+      "lastSeen": "2026-11-30T03:01:37.102Z",
       "lastNotifiedAt": "2026-11-29T10:27:20.785Z",
       "lastSurfacedAt": "2026-11-24T12:35:08.342Z",
       "notifyCount": 57,
       "cardId": null,
       "linearIdentifier": "BRO-5613",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -40353,13 +40353,13 @@
       "title": "Same-critic outlet pairs: 1 show/critic pair counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-11-09T09:57:37.244Z",
-      "lastSeen": "2026-11-29T20:50:15.650Z",
+      "lastSeen": "2026-11-30T03:02:35.690Z",
       "lastNotifiedAt": "2026-11-29T10:28:38.435Z",
       "lastSurfacedAt": null,
       "notifyCount": 21,
       "cardId": null,
       "linearIdentifier": "BRO-7207",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "default-critic-diversity:unflagged": {
       "status": "open",
@@ -40367,13 +40367,13 @@
       "title": "Default-critic diversity: 1 outlet credit blank bylines to one of several critics",
       "firstSeen": "2026-11-09T09:57:49.316Z",
       "incidentOpenedAt": "2026-11-16T09:49:05.745Z",
-      "lastSeen": "2026-11-29T20:51:01.619Z",
+      "lastSeen": "2026-11-30T03:03:25.779Z",
       "lastNotifiedAt": "2026-11-29T10:29:36.103Z",
       "lastSurfacedAt": null,
       "notifyCount": 21,
       "cardId": null,
       "linearIdentifier": "BRO-7586",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "approved-fix-drift:unexplained": {
       "status": "resolved",
@@ -49347,13 +49347,13 @@
       "title": "Opening-night timeout headroom: 1 step near its timeout cap",
       "firstSeen": "2026-11-23T10:59:47.139Z",
       "incidentOpenedAt": "2026-11-23T10:59:47.139Z",
-      "lastSeen": "2026-11-29T20:50:53.661Z",
+      "lastSeen": "2026-11-30T03:03:15.434Z",
       "lastNotifiedAt": "2026-11-29T10:29:22.538Z",
       "lastSurfacedAt": null,
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": "BRO-8130",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "provider-spend:attribution-gap:scrapingbee": {
       "status": "open",
@@ -49361,7 +49361,7 @@
       "title": "Untracked scrapingbee spend: ledger explains only 0%, 0% of billed",
       "firstSeen": "2026-11-23T11:26:03.656Z",
       "incidentOpenedAt": "2026-11-28T10:54:46.617Z",
-      "lastSeen": "2026-11-29T20:53:06.845Z",
+      "lastSeen": "2026-11-30T03:36:51.055Z",
       "lastNotifiedAt": "2026-11-28T10:54:46.617Z",
       "lastSurfacedAt": null,
       "notifyCount": 2,
@@ -49369,7 +49369,7 @@
       "linearIdentifier": "BRO-8425",
       "notifyCountAtRelease": 1,
       "sweptTracker": "BRO-8131",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "land:land/bro-8125-nyt": {
       "status": "resolved",
@@ -52084,7 +52084,7 @@
       "resolvedAt": "2026-11-28T10:30:07.993Z"
     },
     "coverage-holes:a-beautiful-noise-regional-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "a-beautiful-noise-regional-2026: 1 review(s) need a decision (rejected real review, score outside the critic's rating, or a teaser double-counting a critic)",
       "firstSeen": "2026-11-28T10:34:55.448Z",
@@ -52095,7 +52095,9 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-11-30T03:01:53.662Z",
+      "resolveReason": "no rejected-but-verified review, no unqueued out-of-band score and no double-counted teaser"
     },
     "land:land/bro-8274-afronauts-v2": {
       "status": "resolved",
