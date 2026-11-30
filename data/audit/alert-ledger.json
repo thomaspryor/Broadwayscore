@@ -51767,13 +51767,13 @@
       "title": "Test red on main: real shows.json: zero un-reviewed hits [testCodeFailure]",
       "firstSeen": "2026-11-27T12:14:42.889Z",
       "incidentOpenedAt": "2026-11-27T12:14:42.889Z",
-      "lastSeen": "2026-11-30T20:54:14.791Z",
+      "lastSeen": "2026-11-30T21:14:24.768Z",
       "lastNotifiedAt": "2026-11-30T12:35:55.682Z",
       "lastSurfacedAt": "2026-11-30T12:35:55.682Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 19
+      "silentRefires": 20
     },
     "land-preexisting:tests/unit/id-year-drift.test.mjs::ingestion-year stamp (BRO-2829)": {
       "status": "open",
@@ -51781,13 +51781,13 @@
       "title": "Test red on main: ingestion-year stamp (BRO-2829)",
       "firstSeen": "2026-11-27T12:14:42.921Z",
       "incidentOpenedAt": "2026-11-27T12:14:42.921Z",
-      "lastSeen": "2026-11-30T20:54:14.813Z",
+      "lastSeen": "2026-11-30T21:14:24.798Z",
       "lastNotifiedAt": "2026-11-30T12:35:55.703Z",
       "lastSurfacedAt": "2026-11-30T12:35:55.703Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 19
+      "silentRefires": 20
     },
     "broadcast:never-sent:a-christmas-carol-west-end-2026": {
       "status": "resolved",
@@ -52472,13 +52472,13 @@
       "title": "Test red on main: hub shows with a closingDate carry a closingDateSource [testCodeFailure]",
       "firstSeen": "2026-11-28T21:35:40.451Z",
       "incidentOpenedAt": "2026-11-28T21:35:40.451Z",
-      "lastSeen": "2026-11-30T20:54:14.768Z",
+      "lastSeen": "2026-11-30T21:14:24.735Z",
       "lastNotifiedAt": "2026-11-29T22:08:23.157Z",
       "lastSurfacedAt": "2026-11-29T22:08:23.157Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 77
+      "silentRefires": 78
     },
     "land:land/bro-8462-void-not-reject": {
       "status": "resolved",
@@ -53113,7 +53113,7 @@
       "resolvedAt": "2026-11-30T15:11:50.460Z"
     },
     "land:land/bro-7435-theater-scene-feeds": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: colocated-tests red on land/bro-7435-theater-scene-feeds",
       "firstSeen": "2026-11-30T20:30:11.018Z",
@@ -53123,7 +53123,8 @@
       "lastSurfacedAt": "2026-11-30T20:30:11.018Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-11-30T21:14:24.594Z"
     },
     "cron-health-failed:Card Verifiability Audit (undispatchable-backlog drain)": {
       "status": "open",
