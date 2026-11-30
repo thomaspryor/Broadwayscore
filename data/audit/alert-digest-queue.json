@@ -545,5 +545,65 @@
       }
     ],
     "queuedAt": "2026-11-30T22:40:57.550Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-8575",
+    "title": "Watchdog parked #linear:BRO-8575 — redispatch never produced a launch",
+    "description": "Watchdog: card \"National tour pages show wrong information: 1 page problem(s) (closed-tour-has-future-stops)\" was claimed for redispatch at 2026-11-30T22:04:51.066Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-8575), then re-arm with node scripts/linear-next.js --id BRO-8575 --force once fixed.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-11-30T22:45:14.560Z"
+  },
+  {
+    "conditionKey": "red-first-skip:BRO-6867",
+    "title": "Red-first dispatch skipped BRO-6867 — no job spawned (recent-attempt:refused) (still open — BRO-8208)",
+    "description": "Still firing after 5 notifications since it was filed. Tracked at BRO-8208.\n\nThe BRO-4054 red-first pass skipped \"Browserbase cost $89.80 this week (898 sessions), find what drove it\" (BRO-6867) this tick with reason \"recent-attempt:refused\" — no dispatch was attempted and no job was spawned. Unless this reason clears on its own (e.g. the daily cap resetting), the card will keep sitting here with nobody looking at it.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-8208",
+    "fields": [
+      {
+        "name": "Card",
+        "value": "BRO-6867"
+      },
+      {
+        "name": "Skip reason",
+        "value": "recent-attempt:refused"
+      }
+    ],
+    "queuedAt": "2026-11-30T23:05:14.760Z"
+  },
+  {
+    "conditionKey": "red-first-skip:BRO-6866",
+    "title": "Red-first dispatch skipped BRO-6866 — no job spawned (recent-attempt:refused) (still open — BRO-8207)",
+    "description": "Still firing after 5 notifications since it was filed. Tracked at BRO-8207.\n\nThe BRO-4054 red-first pass skipped \"Scraper workflows failed 21 times this week, find and fix the cause\" (BRO-6866) this tick with reason \"recent-attempt:refused\" — no dispatch was attempted and no job was spawned. Unless this reason clears on its own (e.g. the daily cap resetting), the card will keep sitting here with nobody looking at it.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-8207",
+    "fields": [
+      {
+        "name": "Card",
+        "value": "BRO-6866"
+      },
+      {
+        "name": "Skip reason",
+        "value": "recent-attempt:refused"
+      }
+    ],
+    "queuedAt": "2026-11-30T23:05:14.764Z"
   }
 ]
