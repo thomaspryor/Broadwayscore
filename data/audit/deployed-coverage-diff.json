@@ -1,75 +1,30 @@
 {
-  "generatedAt": "2026-11-30T11:25:09.278Z",
+  "generatedAt": "2026-11-30T13:03:15.776Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 373,
-  "clean": 370,
-  "defective": 3,
+  "clean": 372,
+  "defective": 1,
   "byType": {
-    "missing-from-prod": 2,
-    "score-drift": 3
+    "score-drift": 1
   },
   "shows": [
     {
-      "showId": "arrowhead-regional-2026",
-      "title": "Arrowhead",
-      "openingDate": "2026-11-21",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: from-another-zero"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed payload has no numeric cs (local 84.58)"
-        }
-      ],
-      "missingFromProd": [
-        "from-another-zero"
-      ],
-      "localCount": 3,
-      "deployedCount": 2,
-      "firstDefectAt": "2026-11-30T11:25:00.624Z"
-    },
-    {
-      "showId": "harry-potter-2021",
-      "title": "Harry Potter and the Cursed Child",
-      "openingDate": "2018-04-22",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: telegraph"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 84.26 vs local 84.37 (Δ0.11)"
-        }
-      ],
-      "missingFromProd": [
-        "telegraph"
-      ],
-      "localCount": 70,
-      "deployedCount": 69,
-      "firstDefectAt": "2026-11-30T11:25:00.624Z"
-    },
-    {
-      "showId": "wicked-2003",
-      "title": "Wicked",
-      "openingDate": "2003-10-30",
+      "showId": "the-outsiders-tour-2025",
+      "title": "The Outsiders",
+      "openingDate": "2025-09-17",
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 64.12 vs local 64.43 (Δ0.31)"
+          "detail": "deployed cs 83.72 vs local 83.79 (Δ0.07)"
         }
       ],
       "missingFromProd": [],
-      "localCount": 23,
-      "deployedCount": 23,
-      "firstDefectAt": "2026-11-30T11:25:00.624Z"
+      "localCount": 53,
+      "deployedCount": 53,
+      "firstDefectAt": "2026-11-30T13:03:08.156Z"
     }
   ],
   "persistentDefective": 0,
