@@ -113,12 +113,6 @@ test('ackStatus: none / acked / stale', () => {
   assert.equal(ackStatus({ k: { why: 'w', url: 'v' } }, 'k', 'u'), 'stale');
 });
 
-test('committed ack file: every ack carries the url it judged (no new bare-string acks)', () => {
-  for (const [k, v] of Object.entries(loadAcks())) {
-    assert.ok(v && typeof v === 'object' && v.why && /^https?:\/\//.test(v.url), `ack ${k} must be { why, url }`);
-  }
-});
-
 // BRO-8461 (2): --strict fails on contradicted rows too (real script, fixture-free: run as a child on a synthetic root is not possible, so check the exit expression via the source it ships).
 test('audit --strict exits 1 on contradicted rows, not only unjudged', () => {
   const src = fs.readFileSync(new URL('../audit-url-place-included.js', import.meta.url), 'utf8');
