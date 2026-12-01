@@ -1,57 +1,13 @@
 {
-  "generatedAt": "2026-12-01T06:50:20.986Z",
+  "generatedAt": "2026-12-01T08:40:56.332Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 374,
-  "clean": 372,
-  "defective": 2,
-  "byType": {
-    "missing-from-prod": 2,
-    "score-drift": 1
-  },
-  "shows": [
-    {
-      "showId": "robin-hood-and-the-merry-mandem-off-west-end-2026",
-      "title": "Robin Hood and the Merry Mandem",
-      "openingDate": "2026-11-27",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: musical-theatre-review"
-        }
-      ],
-      "missingFromProd": [
-        "musical-theatre-review"
-      ],
-      "localCount": 7,
-      "deployedCount": 6,
-      "firstDefectAt": "2026-12-01T06:50:11.601Z"
-    },
-    {
-      "showId": "much-ado-about-nothing-2026",
-      "title": "Much Ado About Nothing",
-      "openingDate": "2026-11-19",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: talkinbroadway"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 78.81 vs local 79.25 (Δ0.44)"
-        }
-      ],
-      "missingFromProd": [
-        "talkinbroadway"
-      ],
-      "localCount": 26,
-      "deployedCount": 25,
-      "firstDefectAt": "2026-12-01T06:50:11.601Z"
-    }
-  ],
+  "clean": 374,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
