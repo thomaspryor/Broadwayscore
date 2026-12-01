@@ -53,6 +53,9 @@ function findSiblingSameUrlPairs(siblingIndex, loadFiles, isCounted, skipPair = 
       const left = keyed(a);
       if (left.size === 0) continue;
       const right = keyed(b);
+      // BRO-8555: a declared prior-run pair (transfer inheriting its first run's
+      // reviews) shares articles by design; the write-time twin already skips it.
+      if (isDeclaredPriorRunPair(a, b, siblingIndex)) continue;
       for (const [k, l] of left) {
         const r = right.get(k);
         if (r && !skipPair(l.data, r.data)) pairs.push({ showId: a, file: l.file, targetShowId: b, targetFile: r.file, url: l.url });

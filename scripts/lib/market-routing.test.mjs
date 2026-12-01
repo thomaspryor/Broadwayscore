@@ -190,3 +190,17 @@ test('sibling-venue-in-url: a venue word that is part of the title ("Crucible") 
     assert.ok(!(d.action === 'reroute' && d.targetShowId === 'the-crucible-crucible-regional-2024'), `${showId} ${url} rerouted to Sheffield: ${JSON.stringify(d)}`);
   }
 });
+
+test('BRO-8555: a review of a declared inherited prior run is not rerouted by the date or same-title votes', () => {
+  // Illinoise: the St. James run declares the Park Avenue Armory run (venue-only priorRuns entry).
+  const armory = { id: 'illinoise-off-broadway-2024', title: 'Illinoise', category: 'off-broadway', venue: 'Park Avenue Armory', openingDate: '2024-03-07', closingDate: '2024-03-23' };
+  const stJames = { id: 'illinoise-2024', title: 'Illinoise', category: 'broadway', venue: 'St. James Theatre', openingDate: '2024-04-24', closingDate: '2024-08-10',
+    priorRuns: [{ venue: 'Park Avenue Armory', openingDate: '2024-03-03', closingDate: '2024-03-26' }] };
+  const args = { showId: stJames.id, url: 'https://www.washingtonpost.com/theater-dance/2024/03/08/illinoise-park-avenue-armory-review/', outletId: 'washpost', publishDate: '2024-03-08', category: 'broadway' };
+  const declared = classifyMarketRouting({ ...args, siblingIndex: buildSiblingIndex([armory, stJames]) });
+  assert.notEqual(declared.action, 'reroute', JSON.stringify(declared));
+  // Without the declaration the Armory-dated review still reroutes to the Armory run.
+  const undeclared = classifyMarketRouting({ ...args, siblingIndex: buildSiblingIndex([armory, { ...stJames, priorRuns: undefined }]) });
+  assert.equal(undeclared.action, 'reroute');
+  assert.equal(undeclared.targetShowId, armory.id);
+});

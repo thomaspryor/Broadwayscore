@@ -575,6 +575,13 @@ function tourTargetDecision(showId, sibData, { url, publishDate, dateSource }) {
  * @param {Map} args.siblingIndex — pre-built sibling index (buildSiblingIndex)
  * @returns {{ action: 'accept' | 'reject' | 'reroute', targetShowId?: string, reason?: string, flag?: string, signalsByCandidate?: Array }}
  */
+/** BRO-8555: does `sibData` (sibling-index entry) declare `sib` as a prior run it inherits reviews from? */
+function isInheritedRun(sibData, sib) {
+  if (!sibData || !sib) return false;
+  if (sibData.inheritedRunIds && sibData.inheritedRunIds.has(sib.id)) return true;
+  return !!(sibData.inheritedRunVenues && sib.venue && sibData.inheritedRunVenues.has(String(sib.venue).trim().toLowerCase()));
+}
+
 function classifyMarketRouting(args) {
   const {
     showId,
@@ -611,6 +618,14 @@ function classifyMarketRouting(args) {
       siblings: rawSibData.siblings.filter(s => s.category !== 'tour'),
       labelledSiblings: (rawSibData.labelledSiblings || []).filter(s => s.category !== 'tour'),
     };
+  // BRO-8555: a declared prior run whose reviews this show inherits is its own
+  // coverage, so the date and same-title votes below must not move a review of
+  // it away (the venue branch already skips it). Illinoise (Armory -> St. James)
+  // and Prince Faggot (Playwrights Horizons -> Seaview) were rerouted this way.
+  const dateSibData = sibData && {
+    ...sibData,
+    siblings: sibData.siblings.filter(s => !isInheritedRun(sibData, s)),
+  };
 
   // --- Sibling venue named in the URL (BRO-5386): deterministic, so before the date votes ---
   if (sibData && (sibData.siblings.length || sibData.labelledSiblings.length)) {
@@ -619,7 +634,7 @@ function classifyMarketRouting(args) {
   }
 
   // --- Sibling date/year reroute (Guard A) ---
-  if (sibData && sibData.siblings.length) {
+  if (dateSibData && dateSibData.siblings.length) {
     const pubStr = typeof publishDate === 'string' ? publishDate : null;
     const reviewDate = parseDate(pubStr);
 
@@ -627,14 +642,14 @@ function classifyMarketRouting(args) {
     // openingDate — many long-runner WE shows have an ID-year suffix (e.g. "-2024")
     // that diverges from the actual first-opening year (1986, 2013), so year-based
     // Tier 2 misfires. If current has an openingDate, skip Tier 2 entirely.
-    if (reviewDate && sibData.openingDate) {
-      const distToCurrent = Math.abs(reviewDate - sibData.openingDate) / DAY;
+    if (reviewDate && dateSibData.openingDate) {
+      const distToCurrent = Math.abs(reviewDate - dateSibData.openingDate) / DAY;
       let best = null;
-      const currentPool = getShowMarketPool(sibData); // BRO-6716: UK regional = london
-      for (const sib of sibData.siblings) {
+      const currentPool = getShowMarketPool(dateSibData); // BRO-6716: UK regional = london
+      for (const sib of dateSibData.siblings) {
         if (!sib.openingDate || visitedSet.has(sib.id)) continue;
         const distToSib = Math.abs(reviewDate - sib.openingDate) / DAY;
-        const isCrossMarketSib = sibData.category != null && sib.category != null
+        const isCrossMarketSib = dateSibData.category != null && sib.category != null
           && getShowMarketPool(sib) !== currentPool;
         const threshold = isCrossMarketSib ? CROSS_MARKET_SIBLING_CLOSE_DAYS : SIBLING_CLOSE_DAYS;
         if (distToSib <= threshold && distToCurrent > CURRENT_FAR_DAYS) {
@@ -650,7 +665,7 @@ function classifyMarketRouting(args) {
           reason: `sibling opening ${Math.round(best.dist)}d from publishDate vs current ${Math.round(best.currentDist)}d`,
         };
       }
-    } else if (reviewDate && sibData.showYear) {
+    } else if (reviewDate && dateSibData.showYear) {
       // Tier 2: year-level fallback ONLY when the current show has no openingDate.
       // Additionally require the routing to be same-market (or the URL to carry an
       // explicit Broadway marker) — otherwise ID-year proximity alone misroutes
@@ -661,19 +676,19 @@ function classifyMarketRouting(args) {
       // UTC: an ISO date parses as UTC midnight, so local getFullYear() in US
       // time put Jan 1 reviews in the previous year.
       const reviewYear = reviewDate.getUTCFullYear();
-      const reroute = pickRerouteTarget(sibData.showYear, sibData.siblings, reviewYear);
+      const reroute = pickRerouteTarget(dateSibData.showYear, dateSibData.siblings, reviewYear);
       if (reroute.action === 'reroute' && !visitedSet.has(reroute.targetShowId)) {
-        const target = sibData.siblings.find(s => s.id === reroute.targetShowId);
+        const target = dateSibData.siblings.find(s => s.id === reroute.targetShowId);
         // BRO-6716: show-aware, so a UK regional run pools with London here too.
         const targetIsLondon = target && getShowMarketPool(target) === 'london';
-        const currentIsLondon = getShowMarketPool({ ...sibData, category }) === 'london';
+        const currentIsLondon = getShowMarketPool({ ...dateSibData, category }) === 'london';
         const sameMarket = target && (targetIsLondon === currentIsLondon);
         const hasBroadwayUrlMarker = isBroadwayUrl(url, outletId) !== null;
         if (sameMarket || hasBroadwayUrlMarker) {
           return {
             action: 'reroute',
             targetShowId: reroute.targetShowId,
-            reason: `year-level sibling match (review year ${reviewYear} vs current show year ${sibData.showYear})`,
+            reason: `year-level sibling match (review year ${reviewYear} vs current show year ${dateSibData.showYear})`,
           };
         }
       }
@@ -706,14 +721,14 @@ function classifyMarketRouting(args) {
   // when EITHER the current show OR any sibling has null category — wait for
   // categorization before applying same-market rules. Guard H (cross-market
   // rejection) below still runs so clearly-Broadway URLs land correctly.
-  const categoryUnknown = sibData
-    && (sibData.category == null || (sibData.siblings || []).some(s => s.category == null));
+  const categoryUnknown = dateSibData
+    && (dateSibData.category == null || (dateSibData.siblings || []).some(s => s.category == null));
 
   if (process.env.DISABLE_PRODUCTION_DISAMBIG !== 'true' && !categoryUnknown
-      && sibData && sibData.siblings.length && sibData.title) {
-    const currentTitleNorm = normalizeTitle(sibData.title);
-    const currentPool = getShowMarketPool(sibData); // BRO-6716: UK regional = london
-    const sameMarketSiblings = sibData.siblings.filter(s =>
+      && dateSibData && dateSibData.siblings.length && dateSibData.title) {
+    const currentTitleNorm = normalizeTitle(dateSibData.title);
+    const currentPool = getShowMarketPool(dateSibData); // BRO-6716: UK regional = london
+    const sameMarketSiblings = dateSibData.siblings.filter(s =>
       normalizeTitle(s.title) === currentTitleNorm &&
       getShowMarketPool(s) === currentPool &&
       !visitedSet.has(s.id)
@@ -721,8 +736,8 @@ function classifyMarketRouting(args) {
     if (sameMarketSiblings.length >= 1) {
       const ctx = { url, publishDate };
       const currentSignals = collectSameTitleSignals(Object.assign(
-        { openingDate: sibData.openingDate, closingDate: sibData.closingDate, venue: sibData.venue },
-        { previewsStartDate: sibData.previewsStartDate }
+        { openingDate: dateSibData.openingDate, closingDate: dateSibData.closingDate, venue: dateSibData.venue },
+        { previewsStartDate: dateSibData.previewsStartDate }
       ), ctx);
       const scored = sameMarketSiblings.map(s => ({
         id: s.id,

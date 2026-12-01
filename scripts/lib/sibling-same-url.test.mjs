@@ -82,3 +82,18 @@ test('BRO-6113: haveDistinctTexts separates a recycled url slug from a double co
   assert.equal(haveDistinctTexts({ fullText: `<p>${article}</p>` }, { fullText: 'Photograph: Courtesy of X ' + article }), false, 'markup vs plain');
   assert.equal(haveDistinctTexts({ fullText: header + ' ' + para('alpha').repeat(1) + ' ' + Array.from({ length: 400 }, (_, i) => `a${i}`).join(' ') }, { fullText: header + ' ' + para('beta') + ' ' + Array.from({ length: 400 }, (_, i) => `b${i}`).join(' ') }), true, 'shared header, different articles');
 });
+
+test('BRO-8555: a declared prior-run pair (transfer inheriting its first run) is not a double count', () => {
+  // Prince Faggot: the Studio Seaview run declares the Playwrights Horizons run in priorRuns.
+  const PH = { id: 'prince-faggot-playwrights-horizons-off-broadway-2025', title: 'Prince Faggot', category: 'off-broadway', venue: 'Playwrights Horizons/Peter Jay Sharp Theater', openingDate: '2025-06-16' };
+  const SEAVIEW = { id: 'prince-faggot-off-broadway-2025', title: 'Prince Faggot', category: 'off-broadway', venue: 'Studio Seaview', openingDate: '2025-09-11',
+    priorRuns: [{ id: PH.id, venue: PH.venue, openingDate: '2025-06-16', closingDate: '2025-08-03' }] };
+  const WRAP = 'https://www.thewrap.com/prince-faggot-review-playwrights-horizons/';
+  const load = (folders) => (id) => Object.entries(folders[id] || {}).map(([file, data]) => ({ file, data }));
+  const folders = { [PH.id]: { 'thewrap--robert-hofler.json': { url: WRAP } }, [SEAVIEW.id]: { 'thewrap--robert-hofler.json': { url: WRAP } } };
+  const counted = (d) => d.wrongProduction !== true;
+  assert.equal(findSiblingSameUrlPairs(buildSiblingIndex([PH, SEAVIEW]), load(folders), counted).length, 0);
+  // Same pair without the declaration is still reported.
+  const undeclared = { ...SEAVIEW, priorRuns: undefined };
+  assert.equal(findSiblingSameUrlPairs(buildSiblingIndex([PH, undeclared]), load(folders), counted).length, 1);
+});
