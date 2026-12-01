@@ -34,6 +34,18 @@ function isExcluded(d) {
   return d.wrongProduction === true || d.wrongShow === true || d.isNonReview === true;
 }
 
+/**
+ * BRO-8606: an ensemble wrong_production rejection whose reasoning cites a tour/touring
+ * production, on a show with no declared tourLegs, that no one has manually cleared.
+ * Pure + exported so the test require()s the real predicate.
+ */
+function isUndeclaredTourRejection(d, show) {
+  if (!d || d.wrongProduction !== true || d.wrongProductionManualClear) return false;
+  if (Array.isArray(show.tourLegs) && show.tourLegs.length) return false;
+  if (d.rejectionReason !== 'wrong_production') return false;
+  return /\btour(ing)?\b/i.test(d.rejectionReasoning || '');
+}
+
 function audit({ showFilter = null } = {}) {
   const raw = JSON.parse(fs.readFileSync(SHOWS_PATH, 'utf8'));
   const shows = (Array.isArray(raw) ? raw : raw.shows)
@@ -41,6 +53,7 @@ function audit({ showFilter = null } = {}) {
   if (!fs.existsSync(REVIEW_TEXTS_DIR)) throw new Error(`review-texts not found at ${REVIEW_TEXTS_DIR}`);
   let scanned = 0;
   const hits = [];
+  const undeclaredTourRejections = [];
   for (const show of shows) {
     const dir = path.join(REVIEW_TEXTS_DIR, show.id);
     let files;
@@ -48,6 +61,7 @@ function audit({ showFilter = null } = {}) {
     for (const file of files) {
       let d;
       try { d = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')); } catch { continue; }
+      if (isUndeclaredTourRejection(d, show)) undeclaredTourRejections.push({ showId: show.id, file, showVenue: show.venue, openingDate: show.openingDate || null });
       if (isExcluded(d)) continue;
       const text = d.fullText || d.excerpt;
       if (!text) continue;
@@ -56,7 +70,7 @@ function audit({ showFilter = null } = {}) {
       if (m) hits.push({ showId: show.id, file, showVenue: show.venue, matchedVenue: m.otherVenue, context: m.context });
     }
   }
-  return { shows: shows.length, scanned, hits };
+  return { shows: shows.length, scanned, hits, undeclaredTourRejections };
 }
 
 function main() {
@@ -79,7 +93,10 @@ function main() {
     console.log(`  ${h.showId}/${h.file}  names "${h.matchedVenue}" (show venue: ${h.showVenue})`);
     if (withContext) console.log(`      …${h.context}…`);
   }
+  const u = res.undeclaredTourRejections;
+  console.log(`Excluded ensemble tour-rejections on shows with no tourLegs: ${u.length} file(s) on ${new Set(u.map((x) => x.showId)).size} show(s). Verify same production on the producer page, then declare show.tourLegs + manual clear (BRO-8606), or leave rejected.`);
+  for (const x of u) console.log(`  ${x.showId}/${x.file}  (show venue: ${x.showVenue}, opened ${x.openingDate})`);
 }
 
 if (require.main === module) main();
-module.exports = { audit };
+module.exports = { audit, isUndeclaredTourRejection };
