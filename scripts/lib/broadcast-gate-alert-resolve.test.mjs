@@ -42,3 +42,14 @@ test('real router: an open Cloud 9 condition becomes resolved, which is what che
   assert.equal(c.status, 'resolved');
   assert.ok(c.resolvedAt);
 });
+
+// BRO-8004 class guard: every gate that raises a `broadcast-gate:<gate>:<shows>` alert must also
+// resolve it when the gate passes. Reverting either workflow call (or adding a gate without one) fails.
+test('opening-night-broadcast.yml resolves the alert of every gate that raises one', () => {
+  const { GATES } = require('./broadcast-gate-alert.js');
+  const yml = fs.readFileSync(path.join(import.meta.dirname, '..', '..', '.github/workflows/opening-night-broadcast.yml'), 'utf8');
+  for (const gate of Object.keys(GATES)) {
+    assert.match(yml, new RegExp(`broadcast-gate-alert\\.js ${gate} \\|\\|`), `workflow no longer raises the ${gate} gate alert (update this guard)`);
+    assert.match(yml, new RegExp(`broadcast-gate-alert\\.js resolve ${gate} \\|\\| RESOLVE_RC`), `workflow never resolves the ${gate} gate alert once it passes (BRO-8004)`);
+  }
+});

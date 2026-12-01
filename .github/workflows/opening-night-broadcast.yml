@@ -644,6 +644,11 @@ jobs:
             echo "blocked=false" >> $GITHUB_OUTPUT
             echo "refresh_blocked=false" >> $GITHUB_OUTPUT
           fi
+          # BRO-8004 (cousin of the checklist gate): close this gate's open alert conditions
+          # whose shows all passed this run; the alert ledger is committed by the early
+          # alert-ledger step below. Never fails the gate.
+          GATE_SHOWS="${{ steps.gate_set.outputs.gate_shows }}" BREACHED_LIST="$(IFS=,; echo "${BREACHED_SHOWS[*]}")" OVERRIDDEN_LIST="$(IFS=,; echo "${OVERRIDDEN_SHOWS[*]}")" node scripts/lib/broadcast-gate-alert.js resolve drift || RESOLVE_RC=$?
+          [ "${RESOLVE_RC:-0}" -eq 0 ] || echo "::warning::drift gate alert resolve failed (exit $RESOLVE_RC); the alert stays open until the next passing run"
           echo "overridden=$(IFS=,; echo "${OVERRIDDEN_SHOWS[*]}")" >> $GITHUB_OUTPUT
           # BRO-7607: overridden is written even when the alert was unconfirmed, so
           # the deadline-draft owner page still fires; the step then goes red
