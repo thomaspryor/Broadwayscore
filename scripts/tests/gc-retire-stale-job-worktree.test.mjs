@@ -1,4 +1,3 @@
-// LIVE-DATA-LANE: the GC lease helper reads data/audit/job-leases (untracked core data). Runs in check-corpus-drift.yml, not test.yml blocking batch (BRO-8621).
 /**
  * BRO-5378 — gc-merged-worktrees.sh retires stale, idle job-* worktrees whose
  * branch never landed, keeping the branch ref (so no commit is lost).
@@ -83,6 +82,8 @@ function buildFixture() {
 }
 
 function runGc(fx, { dryRun, extraEnv = {} } = {}) {
+  const leaseRoot = path.join(fx.tmp, 'leases'); // fixture: never read real data/audit/job-leases
+  fs.mkdirSync(leaseRoot, { recursive: true });
   const env = {
     ...process.env,
     WORKTREE_GC_LOG: path.join(fx.tmp, dryRun ? 'dry.log' : 'real.log'),
@@ -95,6 +96,7 @@ function runGc(fx, { dryRun, extraEnv = {} } = {}) {
     WORKTREE_GC_SCRATCHPAD_STALE_DAYS: '9999',
     // These tests pin the job-* retire path; the BRO-8621 idle path has its own tests below.
     WORKTREE_GC_IDLE_REMOVE: '0',
+    BSC_JOB_LEASE_ROOT: leaseRoot,
     ...extraEnv,
   };
   const names = execFileSync('node', [REPOS_HELPER, '--list'], { encoding: 'utf8', env })

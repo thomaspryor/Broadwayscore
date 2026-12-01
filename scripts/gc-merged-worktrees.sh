@@ -774,6 +774,28 @@ retire_stale_job_worktree() {
 # branch ref kept. Decision lives in lib/worktree-idle-remove.js (unit-tested);
 # this function only gathers the signals. Kill switch: WORKTREE_GC_IDLE_REMOVE=0.
 IDLE_REMOVE_DAYS="${WORKTREE_GC_IDLE_REMOVE_DAYS:-7}"
+# BRO-8621: lease clear = the helper PRINTED live:false. Exit 1 alone is not
+# enough: node also exits 1 on a crash or failed require, which would read as
+# "no lease" (ship-check P1). Missing helper or unparseable output = not clear.
+idle_lease_clear() {
+  local out
+  [ -f "$SCRIPT_DIR/lib/worktree-live-lease-check.js" ] || return 1
+  # Call the exported API (exit 0 + printed verdict): gc_probe only returns
+  # stdout on exit 0, and the CLI exits 1 for "clear".
+  out=$(gc_probe 10 node -e '
+    const { hasLiveLease } = require(process.argv[1]);
+    console.log("lease-live=" + hasLiveLease(process.argv[2]));
+  ' "$SCRIPT_DIR/lib/worktree-live-lease-check.js" "$1" 2>/dev/null)
+  [ "$out" = "lease-live=false" ]
+}
+# No process cwd pin AND no open file anywhere under the worktree (lsof +D).
+# lsof exit 1 with empty output = nothing open; a timeout/error keeps.
+idle_nothing_open() {
+  local out rc
+  [ "$(gc_pin "$1" 2>/dev/null)" = "none" ] || return 1
+  out=$(gc_probe 60 lsof -t +D "$1" 2>/dev/null); rc=$?
+  [ -z "$out" ] && { [ "$rc" = "0" ] || [ "$rc" = "1" ]; }
+}
 remove_idle_unmerged_worktree() {
   local wt="$1" br="$2" head_sha tip sz
   local has_branch=0 locked=0 clean=0 idle=0 lease=1 open=1 headm=0
@@ -790,11 +812,8 @@ remove_idle_unmerged_worktree() {
   [ "$clean" = "1" ] || return 1
   is_stale "$wt" "$IDLE_REMOVE_DAYS" "${CURRENT_BUILD_ARTIFACT_DIRS[@]+"${CURRENT_BUILD_ARTIFACT_DIRS[@]}"}" && idle=1
   [ "$idle" = "1" ] || return 1
-  if [ -f "$SCRIPT_DIR/lib/worktree-live-lease-check.js" ]; then
-    gc_probe 10 node "$SCRIPT_DIR/lib/worktree-live-lease-check.js" --path="$wt" >/dev/null 2>&1
-    [ "$?" = "1" ] && lease=0
-  fi
-  [ "$(gc_pin "$wt" 2>/dev/null)" = "none" ] && open=0
+  idle_lease_clear "$wt" && lease=0
+  idle_nothing_open "$wt" && open=0
   node "$SCRIPT_DIR/lib/worktree-idle-remove.js" \
     --has-branch="$has_branch" --is-locked="$locked" --status-clean="$clean" --idle="$idle" \
     --has-live-lease="$lease" --open-files="$open" --head-matches="$headm" \
@@ -806,11 +825,12 @@ remove_idle_unmerged_worktree() {
     log "WOULD-REMOVE-IDLE  [$CURRENT_REPO_NAME] $(basename "$wt") — $br@${head_sha:0:10} unmerged, clean, idle >${IDLE_REMOVE_DAYS}d; branch would be kept"
   else
     # Re-check lease, tip and cleanliness right before the remove.
-    if [ -f "$SCRIPT_DIR/lib/worktree-live-lease-check.js" ]; then
-      gc_probe 10 node "$SCRIPT_DIR/lib/worktree-live-lease-check.js" --path="$wt" >/dev/null 2>&1
-      [ "$?" = "1" ] || return 1
-    fi
+    idle_lease_clear "$wt" || return 1
+    idle_nothing_open "$wt" || return 1
+    worktree_inputs_safe "$wt" || return 1
     [ "$tip" = "$(gc_probe 10 git rev-parse --verify "refs/heads/$br^{commit}")" ] || return 1
+    [ "$tip" = "$(gc_probe 10 git -C "$wt" rev-parse HEAD)" ] || return 1
+    [ "$(gc_probe 10 git -C "$wt" symbolic-ref -q HEAD)" = "refs/heads/$br" ] || return 1
     is_worktree_clean "$wt" || return 1
     LC_ALL=C git worktree remove "$wt" >/dev/null 2>&1 || return 1
     log "REMOVED-IDLE  [$CURRENT_REPO_NAME] $(basename "$wt") — $br@${head_sha:0:10} unmerged, clean, idle >${IDLE_REMOVE_DAYS}d; branch kept (BRO-8621)"
