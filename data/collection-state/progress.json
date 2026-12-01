@@ -1,23 +1,26 @@
 {
-  "processed": [
-    "a-christmas-carol-west-end-2026/stagetopage--unknown.json"
+  "processed": [],
+  "failed": [
+    "the-jungle-book-west-end-2026/london-unattached--unknown.json",
+    "the-jungle-book-west-end-2026/times-uk--clive-davis.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [
-      "a-christmas-carol-west-end-2026/stagetopage--unknown.json"
-    ],
+    "playwright": [],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
     "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
+    "archiveToday": [
+      "data/review-texts/the-jungle-book-west-end-2026/london-unattached--unknown.json",
+      "data/review-texts/the-jungle-book-west-end-2026/times-uk--clive-davis.json"
+    ],
     "archive": []
   },
-  "startTime": "2026-12-01T18:38:30.168Z",
-  "lastProcessed": "a-christmas-carol-west-end-2026/stagetopage--unknown.json",
+  "startTime": "2026-12-01T18:37:56.469Z",
+  "lastProcessed": "the-jungle-book-west-end-2026/times-uk--clive-davis.json",
   "log": []
 }
