@@ -621,6 +621,37 @@
     "queuedAt": "2026-11-30T23:05:14.764Z"
   },
   {
+    "conditionKey": "land:land/bro-8461-url-place-acks",
+    "title": "Landing blocked: unit-tests-node red on land/bro-8461-url-place-acks",
+    "description": "land.yml did not land land/bro-8461-url-place-acks: the unit-tests-node gate went red at 60aaa1ed0f. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46540542878",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8461-url-place-acks"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "60aaa1ed0f4229894a5910d69ab57b29c4dee101"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46540542878"
+      }
+    ],
+    "queuedAt": "2026-12-01T00:12:40.765Z"
+  },
+  {
     "conditionKey": "land:land/bro-8239-create-args",
     "title": "Landing blocked: unit-tests-node red on land/bro-8239-create-args",
     "description": "land.yml did not land land/bro-8239-create-args: the unit-tests-node gate went red at 677e7b11d7. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46542376217",
