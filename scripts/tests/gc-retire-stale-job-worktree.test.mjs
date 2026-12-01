@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: the GC lease helper reads data/audit/job-leases (untracked core data). Runs in check-corpus-drift.yml, not test.yml blocking batch (BRO-8621).
 /**
  * BRO-5378 — gc-merged-worktrees.sh retires stale, idle job-* worktrees whose
  * branch never landed, keeping the branch ref (so no commit is lost).
