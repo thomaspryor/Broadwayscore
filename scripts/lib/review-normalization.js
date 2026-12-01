@@ -2914,26 +2914,49 @@ function slugLooksLikeDifferentShow(newUrl, { showTitle, refUrl } = {}) {
 }
 
 /**
- * True when `existing.url` is a listing/index page (the rebuild's
- * listingPageUrl exclusion) that no human cleared, and `newUrl` is not one.
- * Pure; BRO-8441.
- * @param {object} existing
- * @param {string} newUrl
- * @returns {boolean}
+ * Why a file stored under a listing/index url (the rebuild's listingPageUrl
+ * exclusion, e.g. talkinbroadway.com/page/world/index.html) can NOT have that
+ * url replaced by maybeUpgradeUrl, or null when it can. Shared by
+ * maybeUpgradeUrl and the TB collector's holdsReview so the collector only
+ * re-queues a file the ingest can actually repair (BRO-8441).
+ * @param {object} file  review-text record
+ * @returns {string|null}
+ */
+function listingUrlUpgradeBlocker(file) {
+  if (!file || typeof file !== 'object' || !file.url) return 'no-url';
+  if (file.listingPageUrlManualClear === true) return 'listing-url-cleared';
+  const { listingPageUrlReason } = require('./non-review-url-patterns');
+  if (!listingPageUrlReason(file.url)) return 'not-listing-url';
+  if (file._locked === true || file.urlVerified === true || file.urlManualOverride === true) return 'url-pinned';
+  if (file.duplicateOf) return 'duplicate';
+  if (file.isRoundupArticle === true) return 'roundup-article';
+  if (file.wrongShow === true || file.wrongProduction === true) return 'flagged';
+  if (file.contentTier === 'invalid') return 'invalid-tier';
+  const { hasPreservableAggregatorScore } = require('./aggregator-domains');
+  if (hasPreservableAggregatorScore(file)) return 'preservable-score';
+  return null;
+}
+
+/** True when listingUrlUpgradeBlocker finds nothing in the way. */
+function canUpgradeListingUrl(file) {
+  return listingUrlUpgradeBlocker(file) === null;
+}
+
+/**
+ * True when `existing` sits under a replaceable listing url and `newUrl` is
+ * not itself a listing page. Pure; BRO-8441.
  */
 function isListingUrlSlot(existing, newUrl) {
-  if (!existing || !existing.url || existing.listingPageUrlManualClear === true) return false;
-  const { listingPageUrlReason } = require('./non-review-url-patterns');
-  return !!listingPageUrlReason(existing.url) && !listingPageUrlReason(newUrl);
+  if (!canUpgradeListingUrl(existing)) return false;
+  return !require('./non-review-url-patterns').listingPageUrlReason(newUrl);
 }
 
 /**
  * True when a slug token is the whole show title squashed together
  * ("muchadoaboutnothing" for "Much Ado About Nothing"), with or without a
- * leading article. A token may extend the squashed title only when the title
- * has 2+ words ("escapetomargaritaville18") or the tail is digits
- * ("indecent17"); a one-word title plus letters ("wickedgood",
- * "catskill") is another word, not this show. Pure; BRO-8441.
+ * leading article, or the squashed title plus a digits-only tail (a year:
+ * "indecent17", "escapetomargaritaville18"). Any letter tail is another
+ * title ("wickedgood", "peterpangoeswrong", "intothewoodsjr"). Pure; BRO-8441.
  * @param {string[]} slugTokens  lowercase slug tokens
  * @param {string} showTitle
  * @returns {boolean}
@@ -2946,11 +2969,8 @@ function squashedSlugNamesTitle(slugTokens, showTitle) {
   return variants.some((w) => {
     const squashed = w.join('');
     if (squashed.length < 6) return false;
-    return slugTokens.some((s) => {
-      if (s === squashed) return true;
-      if (!s.startsWith(squashed)) return false;
-      return w.length > 1 || /^\d+$/.test(s.slice(squashed.length));
-    });
+    return slugTokens.some((s) => s === squashed
+      || (s.startsWith(squashed) && /^\d+$/.test(s.slice(squashed.length))));
   });
 }
 
@@ -3314,6 +3334,8 @@ module.exports = {
   isConfirmedNamedCriticMatch,
   isExemptFlaggedMergeTarget,
   maybeUpgradeUrl,
+  canUpgradeListingUrl,
+  listingUrlUpgradeBlocker,
   slugLooksLikeDifferentShow,
   reviewSlugNamesDifferentShow,
   urlSlugNamesShow,

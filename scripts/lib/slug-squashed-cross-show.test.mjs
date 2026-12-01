@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { slugLooksLikeDifferentShow, maybeUpgradeUrl } = require('./review-normalization.js');
+const { slugLooksLikeDifferentShow, maybeUpgradeUrl, canUpgradeListingUrl } = require('./review-normalization.js');
 const { holdsReview } = require('./talkinbroadway-index.js');
 
 const TB_PERMALINK = 'https://www.talkinbroadway.com/page/world/MuchAdoAboutNothing.html';
@@ -39,6 +39,9 @@ test('one title word inside an unrelated compound is still a different show (rev
     ['https://example.com/theater/wickedgood', 'Wicked'],
     ['https://www.talkinbroadway.com/page/world/MuchMoreFun.html', 'Much Ado About Nothing'],
     ['https://www.talkinbroadway.com/page/world/NothingButTheTruth.html', 'Much Ado About Nothing'],
+    // ship-check on d287183c7: a multi-word title plus a letter tail is another show
+    ['https://www.talkinbroadway.com/page/world/PeterPanGoesWrong.html', 'Peter Pan'],
+    ['https://www.talkinbroadway.com/page/world/IntoTheWoodsJr.html', 'Into the Woods'],
   ];
   for (const [url, showTitle] of cases) {
     assert.equal(slugLooksLikeDifferentShow(url, { showTitle }), true, `${showTitle} vs ${url}`);
@@ -72,4 +75,39 @@ test('holdsReview: an unflagged file under a TB index url does not hold the show
   assert.equal(holdsReview({ url: 'https://www.talkinbroadway.com/page/ob/index.html', contentTier: 'complete', listingPageUrlManualClear: true }), true);
   assert.equal(holdsReview({ url: TB_INDEX, contentTier: 'invalid', wrongProduction: true }), true);
   assert.equal(holdsReview({ url: 'https://www.talkinbroadway.com/page/ob/Degenerates.html', contentTier: 'complete' }), true);
+});
+
+test('a squashed title plus a year still names the show', () => {
+  assert.equal(slugLooksLikeDifferentShow('https://www.talkinbroadway.com/page/world/PeterPan2024.html', { showTitle: 'Peter Pan' }), false);
+  assert.equal(slugLooksLikeDifferentShow('https://www.talkinbroadway.com/page/world/TheKiteRunner.html', { showTitle: 'The Kite Runner' }), false);
+  assert.equal(slugLooksLikeDifferentShow('https://www.talkinbroadway.com/page/world/Ferryman2018.html', { showTitle: 'The Ferryman' }), false);
+});
+
+test('holdsReview keeps an index-url file held whenever maybeUpgradeUrl could not move it (ship-check on d287183c7)', () => {
+  const INDEX = 'https://www.talkinbroadway.com/page/ob/index.html';
+  const PERMALINK = 'https://www.talkinbroadway.com/page/ob/Degenerates.html';
+  const base = { showId: 'degenerates-off-broadway-2026', outletId: 'talkinbroadway', criticName: 'Marc Miller', url: INDEX, fullText: 'Theatre Review by Marc Miller ...', contentTier: 'complete' };
+  const blockers = {
+    _locked: { _locked: true },
+    urlVerified: { urlVerified: true },
+    urlManualOverride: { urlManualOverride: true },
+    duplicateOf: { duplicateOf: 'talkinbroadway--unknown.json' },
+    isRoundupArticle: { isRoundupArticle: true },
+    contentTierInvalid: { contentTier: 'invalid' },
+    wrongShow: { wrongShow: true },
+    originalScore: { originalScore: 'B+' },
+    listingPageUrlManualClear: { listingPageUrlManualClear: true },
+  };
+  for (const [name, extra] of Object.entries(blockers)) {
+    const file = { ...base, ...extra };
+    assert.equal(canUpgradeListingUrl(file), false, `${name}: canUpgradeListingUrl`);
+    assert.equal(holdsReview(file), true, `${name}: holdsReview`);
+    // An unflagged 'invalid' body is bad content on its own, so maybeUpgradeUrl may still move it
+    // when an ingest arrives; the collector just does not spend a page on it.
+    if (name !== 'contentTierInvalid') {
+      assert.equal(maybeUpgradeUrl({ ...file }, PERMALINK, 'test', { showTitle: 'Degenerates' }), false, `${name}: maybeUpgradeUrl`);
+    }
+  }
+  assert.equal(canUpgradeListingUrl(base), true);
+  assert.equal(holdsReview(base), false);
 });

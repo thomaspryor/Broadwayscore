@@ -203,17 +203,12 @@ function resolveAgainst(pageUrl, href) {
  */
 function holdsReview(file) {
   if (!file || !file.url || isForumThreadUrl(file.url)) return false;
-  // BRO-8441: an unflagged file stored under a review INDEX url (/page/world/index.html shows
-  // whichever review is newest) is dropped by the rebuild (listingPageUrl), so the show still
-  // needs its permalink; the ingest's url upgrade now moves such a file onto it. Flagged files
-  // stay held for a person, as above.
-  if (isUnclearedListingUrl(file) && file.wrongShow !== true && file.wrongProduction !== true) return false;
+  // BRO-8441: a file stored under a review INDEX url (/page/world/index.html shows whichever
+  // review is newest) is dropped by the rebuild (listingPageUrl), so the show still needs its
+  // permalink. Re-queue it only when the ingest's url upgrade can actually move it (the same
+  // predicate maybeUpgradeUrl uses); a pinned, flagged, duplicate or scored one stays held.
+  if (require('./review-normalization').canUpgradeListingUrl(file)) return false;
   return file.contentTier !== 'stub';
-}
-
-function isUnclearedListingUrl(file) {
-  if (file.listingPageUrlManualClear === true) return false;
-  return !!require('./non-review-url-patterns').listingPageUrlReason(file.url);
 }
 
 /** Key for "we already hold a Talkin' Broadway review of this show". TB posts one review per production. */
