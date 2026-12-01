@@ -1132,5 +1132,35 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-01T10:54:44.894Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/broadway-fantasy-league.test.mjs::has ~40-55 draftable shows",
+    "title": "Live-data test failing: has ~40-55 draftable shows (tests/unit/broadway-fantasy-league.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"has ~40-55 draftable shows\" in tests/unit/broadway-fantasy-league.test.mjs is red against the live corpus.\n\nexpected ~40-55 shows, got 71",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/broadway-fantasy-league.test.mjs::has ~40-55 draftable shows",
+    "fields": [],
+    "queuedAt": "2026-12-01T11:13:53.852Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSource",
+    "title": "Live-data test failing: hub shows with a closingDate carry a closingDateSource (tests/unit/hub-closing-dates-live-data.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"hub shows with a closingDate carry a closingDateSource\" in tests/unit/hub-closing-dates-live-data.test.mjs is red against the live corpus.\n\nExpected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'august-rush-regional-2027'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSource",
+    "fields": [],
+    "queuedAt": "2026-12-01T11:13:53.944Z"
   }
 ]
