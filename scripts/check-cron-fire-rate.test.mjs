@@ -67,7 +67,7 @@ test('redispatch opt-in is unchanged: any-event runs, ratio <= 0.5, band floor',
   assert.deepEqual(opted, { expected: 28, anyEvent: true, minRatio: 0.5, basis: 'redispatch-band:12h' });
 });
 
-test('real registry: band basis exactly for opted-in or hourly-or-denser crons', () => {
+test('real registry: band basis exactly for opted-in or 3+/day crons', () => {
   let checked = 0;
   for (const e of criticalEntries()) {
     const f = path.join(WF, e.workflow);
@@ -78,7 +78,7 @@ test('real registry: band basis exactly for opted-in or hourly-or-denser crons',
     if (!cronExpected) continue;
     const b = judgeBasis({ cronExpected, days: DAYS, entry: e, yml: text, minRatio: 0.75 });
     const opted = /^\s+redispatched\s*:\s*$/m.test(text);
-    const wantBand = opted || cronExpected >= DAYS * 24;
+    const wantBand = opted || cronExpected >= DAYS * MIN_FIRES_PER_DAY_FOR_BAND;
     assert.equal(b.basis !== 'cron', wantBand, `${e.workflow} (${cronExpected} fires) basis ${b.basis}`);
     checked++;
   }
@@ -108,7 +108,7 @@ test('mirror-to-gitlab: a dead or near-dead schedule still alerts', () => {
 
 // Class guard: every CRITICAL_CRONS workflow at 4+ fires/day that is not opted into redispatch must be
 // judged on its band, never the literal cron. Reverting the threshold to hourly-or-denser fails this.
-test('class guard: every listed 4+/day cron is judged on its band, not the literal cron', () => {
+test('class guard: every listed 3+/day cron is judged on its band, not the literal cron', () => {
   const bad = [];
   for (const e of criticalEntries()) {
     let n; try { n = realCronExpected(e.workflow); } catch { continue; }
