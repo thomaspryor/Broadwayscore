@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-8602",
+  "planId": "36d693cd-f510-4fca-8617-15e86d8a31dd",
+  "status": "pending",
+  "createdAt": "2026-12-01T13:12:12.330Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Re-decide decayed coverageExpectation claims for ap, broadwaynews, latimes (BRO-8602)",
+    "steps": [
+      "coverage-expectation-redecide",
+      "coverage-expectation-redecide",
+      "coverage-expectation-redecide"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "coverage-expectation-redecide",
+        "outletId": "ap",
+        "reason": "BRO-8602 routine 14-day re-probe, claim unchanged"
+      },
+      {
+        "type": "coverage-expectation-redecide",
+        "outletId": "broadwaynews",
+        "reason": "BRO-8602 routine 14-day re-probe, claim unchanged"
+      },
+      {
+        "type": "coverage-expectation-redecide",
+        "outletId": "latimes",
+        "reason": "BRO-8602 routine 14-day re-probe, claim unchanged"
+      }
+    ]
+  }
+}
