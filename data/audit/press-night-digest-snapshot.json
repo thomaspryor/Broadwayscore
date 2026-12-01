@@ -1,13 +1,26 @@
 {
-  "generatedAt": "2026-11-30T05:05:29.498Z",
-  "night": "2026-11-29",
+  "generatedAt": "2026-12-01T06:23:38.741Z",
+  "night": "2026-11-30",
   "counts": {
-    "total": 0,
+    "total": 3,
     "passed": 0,
     "failed": 0,
-    "notGraded": 0
+    "notGraded": 3
   },
-  "lines": [],
+  "lines": [
+    {
+      "verdict": "UNKNOWN",
+      "line": "A Masked Ball: not graded, no reviews were published overnight."
+    },
+    {
+      "verdict": "UNKNOWN",
+      "line": "The Jungle Book: published by the regular pipeline; opening-night email draft not due until 9:00am. Not graded: could not check when the first review went live or the critics list at the 2-hour mark or which reviews came in that night."
+    },
+    {
+      "verdict": "PENDING",
+      "line": "A Kidman Carol: not graded yet, still being checked."
+    }
+  ],
   "scoreboard": {
     "graded": 28,
     "passed": 5,
