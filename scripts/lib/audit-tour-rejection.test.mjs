@@ -7,3 +7,8 @@ test('flags tour rejection on show without tourLegs', () => assert.equal(isUndec
 test('ignores once tourLegs declared', () => assert.equal(isUndeclaredTourRejection(rej, { tourLegs: [{}] }), false));
 test('ignores manual clear', () => assert.equal(isUndeclaredTourRejection({ ...rej, wrongProductionManualClear: true }, {}), false));
 test('ignores non-tour reasoning', () => assert.equal(isUndeclaredTourRejection({ ...rej, rejectionReasoning: 'different show' }, {}), false));
+test('matches toured/tours', () => {
+  assert.equal(isUndeclaredTourRejection({ ...rej, rejectionReasoning: 'it toured nationally' }, {}), true);
+  assert.equal(isUndeclaredTourRejection({ ...rej, rejectionReasoning: 'one of many tours' }, {}), true);
+});
+test('empty tourLegs array still flagged', () => assert.equal(isUndeclaredTourRejection(rej, { tourLegs: [] }), true));
