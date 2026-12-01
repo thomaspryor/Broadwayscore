@@ -42,9 +42,9 @@ test('alert row: lastSeen + the router family quiet hours (BRO-7669 shape: openi
   assert.equal(earliestPass(ledger({ [gap]: { status: 'open', lastSeen: iso(200) } }), gap, NOW, noReplay).atMs, NOW - 200 * H + 336 * H, 'gap: family waits 336h');
 });
 
-test('alert row: never resolved by quiet -> never; resolved, past window or stale ledger -> null', () => {
+test('alert row: no quiet rule -> unknown cadence; resolved, past window or stale ledger -> null', () => {
   const odd = 'some-unknown-family:x';
-  assert.equal(earliestPass(ledger({ [odd]: { status: 'open', lastSeen: iso(2) } }), odd, NOW, noReplay).never, true);
+  assert.match(earliestPass(ledger({ [odd]: { status: 'open', lastSeen: iso(2) } }), odd, NOW, noReplay).why, /cadence is unknown/);
   const key = 'opening-night-fulltext-mentions-show:s';
   assert.equal(earliestPass(ledger({ [key]: { status: 'resolved', lastSeen: iso(5), resolvedAt: iso(4) } }), key, NOW, noReplay), null);
   assert.equal(earliestPass(ledger({ [key]: { status: 'open', lastSeen: iso(170) } }), key, NOW, noReplay), null);
@@ -80,7 +80,7 @@ test('BRO-6867: a scraper-cost-report row is resolved by the next weekly report,
   }
   const retired = 'scraper-cost-report:retired-key';
   const led = [{ path: 'fixture', conditions: { 'heartbeat:x': { status: 'open', lastSeen: at(1) }, [retired]: { status: 'open', lastSeen } } }];
-  assert.equal(earliestPass(led, retired, now, noReplay).never, true, 'a key the report no longer evaluates is never resolved by it');
+  assert.match(earliestPass(led, retired, now, noReplay).why, /cadence is unknown/, 'the report does not resolve retired keys, and other producers are unknown');
 });
 
 test('BRO-6867: the cost-report resolve cadence matches the workflow cron', async () => {
