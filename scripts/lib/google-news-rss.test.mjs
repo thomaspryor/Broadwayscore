@@ -5,8 +5,7 @@ import fs from 'node:fs';
 const require = createRequire(import.meta.url);
 // BRO-8597: the opening-window helpers read the show registry; point it at a
 // fixture so a bot commit to the live data/shows.json cannot turn this red (BRO-8107).
-const { useShowsFixture } = require('./shows-json-fixture');
-process.on('exit', useShowsFixture([
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([
   { id: 'catarina-west-end-2026', title: 'Catarina and the Beauty of Killing Fascists', category: 'west-end', openingDate: '2026-09-21' },
   { id: 'a-kidman-carol-off-broadway-2026', title: 'A Kidman Carol', category: 'off-broadway', openingDate: '2026-11-30' },
   { id: 'wicked-broadway-2003', title: 'Wicked', category: 'broadway', openingDate: '2003-10-30' },
