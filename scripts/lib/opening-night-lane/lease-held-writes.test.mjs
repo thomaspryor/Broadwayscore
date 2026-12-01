@@ -29,7 +29,7 @@ test('an edit under a leased show is reported, and left in place', () => {
   fs.writeFileSync(path.join(dir, 'free-show/review.json'), '{"x":1}\n');
   const reasons = guard.leaseHeldWrites(dir, fake(['held-show']));
   assert.equal(reasons.length, 1);
-  assert.match(reasons[0], /held back: held-show\/vulture\.json is under an opening-night lease \(held-show\)/);
+  assert.match(reasons[0], /held back: held-show\/vulture\.json is under held-show's opening-night lease/);
   // Reporting must not revert: the push step does that.
   assert.equal(fs.readFileSync(path.join(dir, 'held-show/vulture.json'), 'utf8'), '{"isNonReview":true}\n');
 });
@@ -49,4 +49,16 @@ test('revertLeasedChanges still reverts the same paths it reports', () => {
   assert.deepEqual(guard.revertLeasedChanges(dir, ['held-show']).sort(), ['held-show/new.json', 'held-show/vulture.json']);
   assert.equal(fs.readFileSync(path.join(dir, 'held-show/vulture.json'), 'utf8'), '{}\n');
   assert.equal(fs.existsSync(path.join(dir, 'held-show/new.json')), false);
+});
+
+test('a rename out of a leased show and a _pending copy are both reported, each under its own show', () => {
+  const dir = repo();
+  const git = (...a) => execFileSync('git', a, { cwd: dir, stdio: 'pipe' });
+  git('mv', 'held-show/vulture.json', 'free-show/vulture.json');
+  fs.mkdirSync(path.join(dir, '_pending/held-show'), { recursive: true });
+  fs.writeFileSync(path.join(dir, '_pending/held-show/stub.json'), '{}\n');
+  const reasons = guard.leaseHeldWrites(dir, fake(['held-show']));
+  assert.equal(reasons.length, 2);
+  assert.ok(reasons.some((r) => r.startsWith("held back: held-show/vulture.json is under held-show's")));
+  assert.ok(reasons.some((r) => r.startsWith("held back: _pending/held-show/stub.json is under held-show's")));
 });

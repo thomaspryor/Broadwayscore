@@ -252,8 +252,11 @@ function leaseHeldWrites(reviewTextsDir, guard = module.exports) {
   if (!fs.existsSync(path.join(reviewTextsDir, '.git'))) return [];
   guard.syncIfMissing();
   const { revert } = guard.revertableShowIds();
-  return guard.leasedPendingChanges(reviewTextsDir, revert).map((f) =>
-    `held back: ${f} is under an opening-night lease (${revert.join(', ')}); the push reverts it, so file a new plan once the lane ends`);
+  return guard.leasedPendingChanges(reviewTextsDir, revert).map((f) => {
+    const seg = f.split('/');
+    const show = seg[0] === '_pending' ? seg[1] : seg[0];
+    return `held back: ${f} is under ${show}'s opening-night lease; the push reverts it, so file a new plan once the lane ends`;
+  });
 }
 
 const describe = (l) => `${l.show} leased to ${l.holder}${l.expiresAt ? ` until ${l.expiresAt}` : ''}${l.unknown ? ' (lease store unknown, its press night is tonight and LANE_ONLY_MARKETS covers it, so it waits)' : ''}`;
