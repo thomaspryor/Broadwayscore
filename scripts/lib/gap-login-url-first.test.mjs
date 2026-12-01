@@ -65,3 +65,17 @@ test('driver plan: fallbacks keep the browser reachable', () => {
   assert.equal(sel({ gapClass: 'PAYWALL_PAGE', outletId: 'newyorker', hasAdapter: false, hasAnyAdapter: true }).strategy, 'ARCHIVE');
   assert.equal(sel({ gapClass: 'PAYWALL_PAGE', outletId: 'newyorker', runGates: { BROWSER_SESSION: { ok: false, reason: 'auth_failed:x' } } }).strategy, 'ARCHIVE');
 });
+
+// Cousin (BRO-8630): a Wayback find stored "https://www.newyorker.com:80/..." (kinky-boots-2013), so the
+// logged-in browser hit ERR_SSL_PROTOCOL_ERROR on the very link URL_FIND had found.
+test('URL_FIND index candidates never keep a default port through the https upgrade', () => {
+  const UF = require('./gap-url-find.js');
+  const txt = [
+    'http://www.newyorker.com:80/goings-on-about-town/theatre/kinky-boots-2 20130501000000 200',
+    'http://www.newyorker.com/goings-on-about-town/theatre/kinky-boots-2 20130601000000 200',
+    'https://www.newyorker.com:443/magazine/2013/04/15/kinky-boots-review 20130415000000 200',
+  ].join('\n');
+  const urls = UF.parseCdxCandidates(txt, 'Kinky Boots').map((c) => c.url);
+  assert.deepEqual(urls, ['https://www.newyorker.com/goings-on-about-town/theatre/kinky-boots-2', 'https://www.newyorker.com/magazine/2013/04/15/kinky-boots-review']);
+  assert.equal(UF.stripDefaultPort('http://example.com:8080/a'), 'http://example.com:8080/a');
+});

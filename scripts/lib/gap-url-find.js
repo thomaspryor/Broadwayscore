@@ -250,12 +250,17 @@ function waybackQueries({ profile, title, window }) {
 }
 
 /** Parse CDX text lines into candidates whose slug matches the title. Pure. */
+// BRO-8630: index entries keep the capture's port ("http://www.newyorker.com:80/..."); the
+// https upgrade below then made "https://...:80/", which no browser can open (ERR_SSL_PROTOCOL_ERROR).
+function stripDefaultPort(u) { return String(u).replace(/^(https?:\/\/[^/?#:]+):(?:80|443)(?=[/?#]|$)/i, '$1'); }
+
 function parseCdxCandidates(text, title, { minScore = 0.5 } = {}) {
   const out = [];
   const seen = new Set();
   for (const line of String(text || '').split('\n')) {
-    const [orig, ts, status] = line.trim().split(/\s+/);
-    if (!orig || !/^https?:/.test(orig)) continue;
+    const [raw, ts, status] = line.trim().split(/\s+/);
+    if (!raw || !/^https?:/.test(raw)) continue;
+    const orig = stripDefaultPort(raw);
     if (/\/(?:amp|tmg\.build|window\.JSON|ak\.[a-z0-9]+)\/?$/i.test(orig) || /\.(?:jpg|png|gif|css|js|json|xml)(?:$|\?)/i.test(orig)) continue;
     const key = orig.replace(/^https?:\/\/(?:www\.)?/, '').replace(/[?#].*$/, '').replace(/\/$/, '');
     if (seen.has(key)) continue;
@@ -960,7 +965,8 @@ function recommendUrlFindBudget({ backlog, serpYield, minSample = 40, floor = 0.
   return { multiplier, why, slots: base.slots * multiplier, serpInvocations: base.serpInvocations * multiplier, serpQueries: base.serpQueries * multiplier };
 }
 
-module.exports = { urlFindSerpYield, recommendUrlFindBudget, URL_FIND_BASE_BUDGET,
+module.exports = {
+  stripDefaultPort, urlFindSerpYield, recommendUrlFindBudget, URL_FIND_BASE_BUDGET,
   urlFindPriority,
   planUrlFindWork,
   fallbackUrlFindSlot,
