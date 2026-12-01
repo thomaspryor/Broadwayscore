@@ -1,26 +1,21 @@
 {
-  "updatedAt": "2026-12-01T11:36:55.295Z",
-  "processed": 332,
-  "failed": 152,
+  "updatedAt": "2026-12-01T11:47:36.237Z",
+  "processed": 336,
+  "failed": 154,
   "successRate": "68.6%",
   "tierBreakdown": {
-    "playwright": 216,
+    "playwright": 218,
     "amp": 1,
     "browserbase": 2,
     "directCookies": 0,
     "scrapingdog": 22,
     "scrapingbee": 0,
-    "brightdata": 10,
+    "brightdata": 11,
     "archiveToday": 20,
-    "archive": 90
+    "archive": 91
   },
-  "browserbaseSessions": 10,
+  "browserbaseSessions": 1,
   "recentActivity": [
-    {
-      "t": "2026-12-01T09:53:06.560Z",
-      "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
-    },
     {
       "t": "2026-12-01T09:53:23.904Z",
       "event": "bb-session",
@@ -127,6 +122,12 @@
       "event": "bb-session",
       "session": "1259e01f",
       "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2026-12-01T11:45:46.074Z",
+      "event": "bb-session",
+      "session": "3a7860f0",
+      "url": "https://bachtrack.com/review-saariaho-adriana-mater-miskimmon-ridder-stanek-engl"
     }
   ]
 }

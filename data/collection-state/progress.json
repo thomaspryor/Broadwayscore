@@ -331,7 +331,11 @@
     "a-little-night-music-regional-2026/chicagotheaterandarts--jodie-jacobs.json",
     "pride-west-end-2026/london-theatre--unknown.json",
     "pride-west-end-2026/londontheatre1--terry-eastham.json",
-    "relics-off-west-end-2026/rhombus-rota--gonzalo.json"
+    "relics-off-west-end-2026/rhombus-rota--gonzalo.json",
+    "the-jungle-book-west-end-2026/broadwayworld--aliya-al-hassan.json",
+    "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+    "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
+    "cloud-9-west-end-2026/standard--unknown.json"
   ],
   "failed": [
     "_superseded-misattributed/ruthless-the-musical-off-broadway-2015--stagezine--scott-harrah--1792830425302.json",
@@ -485,7 +489,9 @@
     "cyrano-de-bergerac-west-end-2026/northjerseycom--robert-feldberg.json",
     "pride-west-end-2026/artsdesk--unknown.json",
     "cyrano-de-bergerac-west-end-2026/newsday--linda-winer.json",
-    "the-truth-a-comedy-by-florian-zeller-west-end-2026/radio-times--louise-griffin.json"
+    "the-truth-a-comedy-by-florian-zeller-west-end-2026/radio-times--louise-griffin.json",
+    "the-jungle-book-west-end-2026/standard--nick-curtis.json",
+    "adriana-mater-english-national-opera-west-end-2026/bachtrack--roy-westbrook.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -705,7 +711,9 @@
       "a-little-night-music-regional-2026/new-city-stage--dennis-polkow.json",
       "pride-west-end-2026/london-theatre--unknown.json",
       "pride-west-end-2026/londontheatre1--terry-eastham.json",
-      "relics-off-west-end-2026/rhombus-rota--gonzalo.json"
+      "relics-off-west-end-2026/rhombus-rota--gonzalo.json",
+      "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+      "cloud-9-west-end-2026/standard--unknown.json"
     ],
     "amp": [
       "data/review-texts/ha-ha-ha-ha-ha-ha-ha-regional-2026/deadline--greg-evans.json"
@@ -750,7 +758,8 @@
       "truly-howard-hughes-off-broadway-2026/cititour--unknown.json",
       "the-humanities-regional-2026/broadwayworld--unknown.json",
       "marlise-off-broadway-2026/broadwayworld--unknown.json",
-      "birthright-off-broadway-2026/broadwayworld--kyle-turner.json"
+      "birthright-off-broadway-2026/broadwayworld--kyle-turner.json",
+      "the-jungle-book-west-end-2026/broadwayworld--aliya-al-hassan.json"
     ],
     "archiveToday": [
       "data/review-texts/santas-first-christmas-off-west-end-2026/the-list--unknown.json",
@@ -864,11 +873,12 @@
       "rosie-odonnell-common-knowledge-off-broadway-2026/broadwayworld--nicole-rosky.json",
       "the-family-album-regional-2026/broadwayworld--michael-major.json",
       "midnight-at-the-never-get-off-west-end-2026/everything-theatre--irene-lloyd.json",
-      "a-little-night-music-regional-2026/chicagotheaterandarts--jodie-jacobs.json"
+      "a-little-night-music-regional-2026/chicagotheaterandarts--jodie-jacobs.json",
+      "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
     ]
   },
   "startTime": "2026-12-01T08:17:18.034Z",
-  "lastProcessed": "the-truth-a-comedy-by-florian-zeller-west-end-2026/radio-times--louise-griffin.json",
+  "lastProcessed": "cloud-9-west-end-2026/standard--unknown.json",
   "log": [
     {
       "t": "2026-12-01T09:39:38.068Z",
@@ -1027,6 +1037,12 @@
       "event": "bb-session",
       "session": "1259e01f",
       "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2026-12-01T11:45:46.074Z",
+      "event": "bb-session",
+      "session": "3a7860f0",
+      "url": "https://bachtrack.com/review-saariaho-adriana-mater-miskimmon-ridder-stanek-engl"
     }
   ],
   "recoveredAfterFailure": [
