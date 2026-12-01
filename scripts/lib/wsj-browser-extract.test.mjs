@@ -114,3 +114,40 @@ test('wsj adapter on a page with body paragraphs returns the paragraphs, not <ar
   const fallback = await ADAPTERS.wsj.extract({ ...page, content: async () => '<html><article><div>no markers</div></article></html>' }, 'https://www.wsj.com/articles/y');
   assert.match(fallback.text, /^ARTICLE INNER TEXT/);
 });
+
+// Ship-check findings (BRO-8629).
+const { isWsjSnippetView, hasWsjParagraphMarkers } = require('./wsj-browser-extract.js');
+const P = (t) => `<p data-type="paragraph" class="x">${t}</p>`;
+
+test('a short verdict paragraph is kept; only a leading unpunctuated dateline is dropped', () => {
+  assert.equal(extractWsjBody(`<article>${P('<em>London </em>')}${P('Body sentence one.')}${P('Brava.')}${P('Wonderful Theatre')}</article>`),
+    'Body sentence one.\n\nBrava.\n\nWonderful Theatre');
+});
+
+test('entities decode once; invalid code points do not throw', () => {
+  assert.equal(extractWsjBody(`<article>${P('A &amp;lt;tag&amp;gt; &amp; B &#99999999; C&#x2019;s.')}</article>`), 'A &lt;tag&gt; & B C’s.');
+});
+
+test('snippet view and template markers', () => {
+  assert.equal(isWsjSnippetView('window.__isSnippetView = true;'), true);
+  assert.equal(isWsjSnippetView('{"isSnippetView":true}'), true);
+  assert.equal(isWsjSnippetView('window.__isSnippetView = false; {"isSnippetView":false}'), false);
+  assert.equal(hasWsjParagraphMarkers(fx('capsule-2016-template.html')), true);
+  assert.equal(hasWsjParagraphMarkers(fx('not-found-page.html')), false);
+});
+
+test('wsj adapter: snippet view is an access wall; markers present but no body is a miss, not the chrome fallback', async () => {
+  const base = {
+    goto: async () => ({ status: () => 200 }), waitForTimeout: async () => {}, waitForSelector: async () => {},
+    evaluate: async () => ({ text: 'ARTICLE INNER TEXT WITH CHROME', title: 'T' }), title: async () => 'T',
+  };
+  const snip = await ADAPTERS.wsj.extract({ ...base, content: async () => `<script>window.__isSnippetView = true;</script>${fx('review-2026-template.html')}` }, 'https://www.wsj.com/articles/s');
+  assert.equal(snip.authWall, true);
+  const empty = await ADAPTERS.wsj.extract({ ...base, content: async () => `<article>${P('<em>New York </em>')}</article>` }, 'https://www.wsj.com/articles/e');
+  assert.match(empty.error, /No article body/);
+});
+
+test('walledFetchError: an unclassified challengeHtml from a later tier does not hide the typed 401', () => {
+  const e = Object.assign(new Error('All scraping methods failed'), { authRefusedStatus: 401, challengeHtml: '<html><body></body></html>' });
+  assert.equal(S.walledFetchError(e).reason, 'login_required');
+});

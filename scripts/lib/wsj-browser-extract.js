@@ -21,16 +21,20 @@
 
 const PARA_RE = /<p\b[^>]*\bdata-type="(paragraph|tagline)"[^>]*>([\s\S]*?)<\/p>/gi;
 
+function codePoint(n) {
+  return Number.isInteger(n) && n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : '';
+}
+
 function decodeEntities(s) {
   return String(s)
     .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#x27;|&#39;|&apos;/g, "'")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
+    .replace(/&#(\d+);/g, (_, n) => codePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => codePoint(parseInt(n, 16)))
+    .replace(/&amp;/g, '&'); // last, so "&amp;lt;" stays "&lt;"
 }
 
 function inlineText(html) {
@@ -43,9 +47,10 @@ function inlineText(html) {
 
 // The tagline paragraph also renders the Copyright line on some pages.
 const TAGLINE_TAIL_RE = /\s*Copyright\s*©[\s\S]*$/;
-// A paragraph that is only a dateline ("New York", "London"): its own <p> on
-// the 2016 template, the lead-in to an info box on others. Never a sentence.
-const DATELINE_RE = /^[A-Z][A-Za-z.]*(?: [A-Z][A-Za-z.]*){0,2}$/;
+// A leading paragraph that is only a dateline ("New York", "London"): its own
+// <p> on the 2016 template. Only before the first body paragraph and only
+// without sentence punctuation, so a one-word verdict ("Brava.") is kept.
+const DATELINE_RE = /^[A-Z][a-z]+(?: [A-Z][a-z]+){0,2}$/;
 
 /**
  * @param {string} html rendered page HTML (page.content())
@@ -66,7 +71,7 @@ function extractWsjBody(html) {
     if (box >= 0) inner = inner.slice(0, box);
     let t = inlineText(inner);
     if (kind === 'tagline') { t = t.replace(TAGLINE_TAIL_RE, '').trim(); if (t) tagline = t; continue; }
-    if (!t || DATELINE_RE.test(t)) continue;
+    if (!t || (!out.length && DATELINE_RE.test(t))) continue;
     if (out.length && out[out.length - 1] === t) continue;
     out.push(t);
   }
@@ -75,7 +80,21 @@ function extractWsjBody(html) {
   return out.join('\n\n');
 }
 
+/**
+ * WSJ marks a page it served as a preview (no entitlement) with
+ * window.__isSnippetView = true / "isSnippetView":true; a logged-in subscriber
+ * page carries false (both seen on the 2026-12-01 pages). Pure.
+ */
+function isWsjSnippetView(html) {
+  return /__isSnippetView\s*=\s*true|"isSnippetView"\s*:\s*true/.test(String(html || ''));
+}
+
+/** The page uses the paragraph-marked template at all (else the caller may fall back). Pure. */
+function hasWsjParagraphMarkers(html) {
+  return /<p\b[^>]*\bdata-type="paragraph"/i.test(String(html || ''));
+}
+
 // What the adapter waits for before reading the page (client-rendered body).
 const WSJ_BODY_SELECTOR = 'article [data-type="paragraph"]';
 
-module.exports = { extractWsjBody, WSJ_BODY_SELECTOR };
+module.exports = { extractWsjBody, isWsjSnippetView, hasWsjParagraphMarkers, WSJ_BODY_SELECTOR };

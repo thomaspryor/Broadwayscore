@@ -90,7 +90,7 @@ function domExtractor({ selectors, botRe, pickLongest = false, stripGaa = true, 
 const WSJ_BOT_RE = /verification required|slide right to secure/;
 function extractWsj() {
   return async function extract(page, url) {
-    const { extractWsjBody, WSJ_BODY_SELECTOR } = require('./wsj-browser-extract');
+    const { extractWsjBody, isWsjSnippetView, hasWsjParagraphMarkers, WSJ_BODY_SELECTOR } = require('./wsj-browser-extract');
     const nf = await gotoOrNotFound(page, url.split('?gaa_')[0], 1800); // client-side entitlement hydration
     if (nf) return nf;
     // Client-rendered body (Stage 4: <article> absent at 1.8s, there at 4s): wait for it, bounded.
@@ -103,7 +103,10 @@ function extractWsj() {
     }, { botSrc: WSJ_BOT_RE.source });
     if (r.bot) return { error: 'DataDome challenge detected' };
     const html = await page.content();
-    const text = extractWsjBody(html) || r.text; // <article> innerText only on a template without paragraph markers
+    // A preview page (no entitlement) is the session's problem, never evidence about the review.
+    if (isWsjSnippetView(html)) return { error: 'access wall (WSJ snippet view) in place of the body', authWall: true, title: r.title, html };
+    // <article> innerText only on a template with no paragraph markers at all.
+    const text = hasWsjParagraphMarkers(html) ? extractWsjBody(html) : r.text;
     if (!text) return { error: 'No article body element found', title: r.title };
     return { text, title: r.title, len: text.length, html };
   };

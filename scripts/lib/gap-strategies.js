@@ -70,7 +70,9 @@ function walledFetchError(e) {
   // err.authRefusedStatus): a login wall, the link unjudged. Only this typed
   // status counts; an untyped fetch error stays a fetch error (Bright Data may
   // still read it).
-  const reason = e && e.challengeHtml ? walledReason(e.challengeHtml) : (e && (e.authRefusedStatus === 401 || e.authRefusedStatus === 402) ? 'login_required' : null);
+  // A later tier's unclassified page (an empty shell also lands in challengeHtml) must not hide the 401.
+  const reason = (e && e.challengeHtml ? walledReason(e.challengeHtml) : null)
+    || (e && (e.authRefusedStatus === 401 || e.authRefusedStatus === 402) ? 'login_required' : null);
   return reason ? { ok: false, outcome: 'rejected', reason, error: String(e.message || '').slice(0, 200) } : null;
 }
 
