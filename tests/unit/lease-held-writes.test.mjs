@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 const require = createRequire(import.meta.url);
-const guard = require('./lease-guard.js');
+const guard = require('../../scripts/lib/opening-night-lane/lease-guard.js');
 
 function repo() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lease-held-'));
