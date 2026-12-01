@@ -83,3 +83,15 @@ test('leaseHeldWrites re-syncs before reading the lease set', () => {
   assert.equal(guard.syncNow({ env: {} }), 'not-ci');
   assert.equal(guard.syncNow({ env: { GITHUB_ACTIONS: 'true' }, run() { throw new Error('x'); } }), 'failed');
 });
+
+test('held writes across two leased shows are all reported, each under its own show', () => {
+  const dir = repo();
+  fs.writeFileSync(path.join(dir, 'held-show/vulture.json'), '{"isNonReview":true}\n');
+  fs.writeFileSync(path.join(dir, 'free-show/review.json'), '{"wrongShow":true}\n');
+  fs.writeFileSync(path.join(dir, 'held-show/new.json'), '{}\n');
+  const reasons = guard.leaseHeldWrites(dir, fake(['held-show', 'free-show'])).sort();
+  assert.equal(reasons.length, 3);
+  assert.match(reasons[0], /^held back: free-show\/review\.json is under free-show's/);
+  assert.match(reasons[1], /^held back: held-show\/new\.json is under held-show's/);
+  assert.match(reasons[2], /^held back: held-show\/vulture\.json is under held-show's/);
+});
