@@ -15,6 +15,9 @@
 // headline naming three or more other media.
 const LISTICLE_COUNT = /^\s*(?:the\s+)?\d+\s+(?:best|notable|new|great|top|must|essential|things|shows|plays|musicals|events|picks|releases|holiday|ways|reasons)\b/i;
 const LISTICLE_WORDING = /\b(?:new releases|things to (?:do|see|watch|read|hear)|what to (?:see|watch|stream|read|do)|to-do list|gift guide|holiday guide|culture (?:guide|calendar|picks)|(?:this|the) week(?:end)?(?:'s|’s)? (?:best|picks)|our picks)\b/i;
+// Round-up shapes that hold even when the headline says "review": the show
+// named as one of many ("X and 11 other shows to see") or a periodic digest.
+const ROUNDUP_ALWAYS = /\band \d+ (?:other|more)\b|\b(?:the )?(?:week|weekend|month|year) in review\b|\bweekend review\b/i;
 const MEDIA_KIND = { tv: 'tv', television: 'tv', movie: 'film', film: 'film', streaming: 'tv', book: 'book', music: 'music', album: 'music', podcast: 'podcast', video: 'game' };
 const OTHER_MEDIA = /\b(?:tv(?: shows?)?|television|movies?|films?|books?|music|albums?|podcasts?|video ?games?|streaming)\b/gi;
 // "Best new" alone is left out on purpose: a review can call the show "the best
@@ -28,7 +31,7 @@ function isListicleHeadline(title, showTitles = []) {
   for (const name of [].concat(showTitles).filter((n) => typeof n === 'string' && n.trim().length >= 3)) {
     t = t.replace(new RegExp(escapeRx(fold(name)), 'gi'), ' ');
   }
-  if (LISTICLE_COUNT.test(t)) return true;
+  if (LISTICLE_COUNT.test(t) || ROUNDUP_ALWAYS.test(t)) return true;
   // A "review" headline is judged by the count rule alone: guide wording and
   // media words show up in real review headlines ("Stranger Things review: TV
   // magic, movie thrills", "a must-see, what to see this winter").

@@ -451,3 +451,14 @@ test('BRO-8597: show titles with regex characters or under 3 letters are handled
   // A one- or two-letter title is never stripped, so it cannot hide the media words.
   assert.equal(isListicleHeadline('Oh: the week in TV, movies, music and books', ['Oh']), true);
 });
+
+test('BRO-8597: a show listed among others, or a weekly digest, is a round-up even with "review" in it', () => {
+  const { isListicleHeadline } = require('./listicle-headline.js');
+  const t = ['A Kidman Carol'];
+  assert.equal(isListicleHeadline('A Kidman Carol and 11 other holiday shows to see', t), true);
+  assert.equal(isListicleHeadline('Weekend review: new releases in movies, music and books', t), true);
+  assert.equal(isListicleHeadline('The week in review: A Kidman Carol, Wicked and more', t), true);
+  // Real reviews stay accepted.
+  assert.equal(isListicleHeadline('A Kidman Carol review: Nicole Kidman haunts Dickens', t), false);
+  assert.equal(isListicleHeadline('A Kidman Carol is a gift that keeps on giving', t), false);
+});
