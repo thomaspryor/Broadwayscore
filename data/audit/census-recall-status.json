@@ -1,48 +1,58 @@
 {
-  "generatedAt": "2026-11-23T23:04:04.412Z",
-  "verdict": "ok",
-  "reason": "3 search method(s) within their noise-adjusted threshold (floor 0.15) of their 4-run median",
-  "regressions": [],
+  "generatedAt": "2026-12-01T00:24:35.614Z",
+  "verdict": "regressed",
+  "reason": "naive: recall 0.098 vs 0.357 median over 8 older run(s) — down 0.259 across the whole window (drift threshold 0.25); each week's step stayed under the week-on-week threshold",
+  "regressions": [
+    {
+      "level": "families",
+      "arm": "naive",
+      "baseline": 0.357,
+      "current": 0.098,
+      "drop": 0.259,
+      "rule": "slow-drift",
+      "reason": "recall 0.098 vs 0.357 median over 8 older run(s) — down 0.259 across the whole window (drift threshold 0.25); each week's step stayed under the week-on-week threshold"
+    }
+  ],
   "comparedArms": 3,
-  "trendEntries": 15,
+  "trendEntries": 16,
   "latest": {
-    "date": "2026-11-23",
-    "generatedAt": "2026-11-23T23:04:04.412Z",
+    "date": "2026-12-01",
+    "generatedAt": "2026-12-01T00:24:35.614Z",
     "naivePages": 2,
     "shows": 5,
-    "informativeShows": 4,
+    "informativeShows": 5,
     "excluded": {
-      "settling": 4
+      "settling": 5
     },
-    "truthUrls": 42,
-    "onDiskUrls": 30,
-    "newFromNaive": 7,
+    "truthUrls": 82,
+    "onDiskUrls": 76,
+    "newFromNaive": 3,
     "families": {
-      "naive": 0.286,
-      "onDisk": 0.714,
-      "scoped": 0.214
+      "naive": 0.098,
+      "onDisk": 0.927,
+      "scoped": 0.085
     },
     "arms": {
-      "naive-p0": 0.19,
-      "naive-p1": 0.095,
-      "onDisk": 0.714,
-      "scoped-q0": 0.071,
-      "scoped-q1": 0.071,
-      "scoped-q2": 0.095
+      "naive-p0": 0.061,
+      "naive-p1": 0.037,
+      "onDisk": 0.927,
+      "scoped-q0": 0.037,
+      "scoped-q1": 0.049,
+      "scoped-q2": 0
     },
-    "combinedRecall": 0.833,
+    "combinedRecall": 0.963,
     "familyYield": {
-      "naive": 2.4,
-      "onDisk": 6,
-      "scoped": 1.8
+      "naive": 1.6,
+      "onDisk": 15.2,
+      "scoped": 1.4
     },
     "armYield": {
-      "naive-p0": 1.6,
-      "naive-p1": 0.8,
-      "onDisk": 6,
+      "naive-p0": 1,
+      "naive-p1": 0.6,
+      "onDisk": 15.2,
       "scoped-q0": 0.6,
-      "scoped-q1": 0.6,
-      "scoped-q2": 0.8
+      "scoped-q1": 0.8,
+      "scoped-q2": 0
     },
     "armsFailed": {
       "naive-p0": 0,
@@ -55,39 +65,30 @@
     "unavailableArms": [],
     "byCategory": {
       "off-west-end": {
-        "shows": 2,
-        "truthUrls": 31,
+        "shows": 4,
+        "truthUrls": 67,
         "families": {
-          "naive": 0.323,
-          "onDisk": 0.806,
-          "scoped": 0.097
+          "naive": 0.104,
+          "onDisk": 0.91,
+          "scoped": 0.075
         }
       },
-      "regional": {
-        "shows": 2,
-        "truthUrls": 11,
-        "families": {
-          "naive": 0.182,
-          "onDisk": 0.455,
-          "scoped": 0.545
-        }
-      },
-      "tour": {
+      "west-end": {
         "shows": 1,
-        "truthUrls": 0,
+        "truthUrls": 15,
         "families": {
-          "naive": null,
-          "onDisk": null,
-          "scoped": null
+          "naive": 0.067,
+          "onDisk": 1,
+          "scoped": 0.133
         }
       }
     },
     "sampleIds": [
-      "a-midsummer-nights-dream-jentes-regional-2026",
-      "arrowhead-regional-2026",
-      "cinderella-lyric-hammersmith-off-west-end-2026",
-      "the-snowman-off-west-end-2026",
-      "the-unauthorized-hallmark-ish-parody-musical-tour-2026"
+      "dick-whittington-and-his-cat-off-west-end-2026",
+      "fly-you-fools-off-west-end-2026",
+      "the-silence-and-the-noise-off-west-end-2026",
+      "adriana-mater-english-national-opera-west-end-2026",
+      "the-snowman-off-west-end-2026"
     ]
   }
 }
