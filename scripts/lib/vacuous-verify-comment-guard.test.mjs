@@ -170,3 +170,20 @@ test('a card with a possibly truncated comment list is not judged on its inherit
   // the comment's own VERIFY is still judged
   assert.match(vacuousCommentReason({ newBody: BRO6917_CORRECTION, comments: many, staysOpen: true, checkEffective: true, existsFn }), /google-one-tap/);
 });
+
+test('report --status=in-review leaving a satisfied description check is refused', { skip: !ORIGIN_MAIN_KNOWN }, () => {
+  const res = runReport({ status: 'in-review', description: `## Acceptance criteria\n\nVERIFY: test -f ${SHIPPED}\n` });
+  assert.equal(res.status, 9, res.stderr);
+});
+
+test('report --status=blocked judges only its own VERIFY, not the inherited one', { skip: !ORIGIN_MAIN_KNOWN }, () => {
+  assert.equal(runReport({ status: 'blocked', verification: `VERIFY: test -f ${SHIPPED}` }).status, 9);
+  const inherited = runReport({ status: 'blocked', description: `VERIFY: test -f ${SHIPPED}` });
+  assert.notEqual(inherited.status, 9, inherited.stderr);
+  assert.match(inherited.stderr, /CREATE_COMMENT_CALLED/);
+});
+
+test('report --status=done is never judged', { skip: !ORIGIN_MAIN_KNOWN }, () => {
+  const res = runReport({ status: 'done', verification: `VERIFY: test -f ${SHIPPED}` });
+  assert.notEqual(res.status, 9, res.stderr);
+});
