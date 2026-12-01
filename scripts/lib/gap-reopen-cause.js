@@ -28,6 +28,7 @@ const RECOVERY_METHOD_RE = /^(gap-recovery|wayback-recovery)/;
 // archive and subscriber-browser recoveries hold text the free page lacks.
 const SAME_URL_FREE_RE = /^gap-recovery-(refetch-free|url-find|url-rediscover)$/;
 const SAME_URL_FREE_MIN_RATIO = 0.4;
+const SUPERSEDE_MIN_CHARS = 500;
 
 function textLen(review) {
   return review && typeof review.fullText === 'string' ? review.fullText.trim().length : 0;
@@ -47,19 +48,22 @@ function isRecoveredText(review) {
  * text judged the wrong article) is always allowed.
  * @param {object} existing review JSON on disk
  * @param {string} newText the fetched text about to be stored
- * @param {{forced?:boolean, urlCorrected?:boolean}} [opts]
+ * @param {{forced?:boolean, urlCorrected?:boolean, differentUrl?:boolean}} [opts]
  * @returns {{skip:boolean, reason:string|null}}
  */
 function recoveredTextDowngrade(existing, newText, opts = {}) {
   if (!isRecoveredText(existing)) return { skip: false, reason: null };
-  if (opts.forced || opts.urlCorrected) return { skip: false, reason: null };
+  if (opts.forced || opts.urlCorrected || opts.differentUrl) return { skip: false, reason: null };
   if (existing.needsRefetch === true) return { skip: false, reason: null };
   const cv = existing.contentVerification;
   if (cv && (cv.wrongArticle || cv.isValid === false)) return { skip: false, reason: null };
   const have = textLen(existing);
   const got = typeof newText === 'string' ? newText.trim().length : 0;
   const sameUrlFree = SAME_URL_FREE_RE.test(String(existing.sourceMethod || existing.fetchMethod || ''));
-  if (got >= Math.floor(have * (sameUrlFree ? SAME_URL_FREE_MIN_RATIO : INTACT_RATIO))) return { skip: false, reason: null };
+  if (got >= Math.floor(have * INTACT_RATIO)) return { skip: false, reason: null };
+  // The reconcile only calls a free same-url replacement 'superseded' when it
+  // is also substantive (gap-recovery-ledger isSubstantiveText: 500+ chars).
+  if (sameUrlFree && got >= SUPERSEDE_MIN_CHARS && got >= Math.floor(have * SAME_URL_FREE_MIN_RATIO)) return { skip: false, reason: null };
   return {
     skip: true,
     reason: `recovered text (${existing.fetchMethod || existing.sourceMethod || 'gap-recovery'}, ${have}ch) would be replaced by a shorter fetch (${got}ch) (BRO-8632)`,

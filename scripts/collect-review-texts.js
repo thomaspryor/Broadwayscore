@@ -4688,18 +4688,6 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
     console.log(`    [PROTECTED] ${protectionGate.reason} — skipping updateReviewJson`);
     return;
   }
-  // BRO-8632: a gap-recovered article is never replaced by a shorter re-fetch
-  // of the same url (the teaser the recovery replaced). 8 of 22 lost
-  // recoveries on 2026-11-30 were this writer. Raw text is compared, which is
-  // never shorter than what cleaning would store.
-  const recoveredGate = require('./lib/gap-reopen-cause').recoveredTextDowngrade(data, text, {
-    forced: review._forceRefetch === true,
-    urlCorrected: isUrlCorrectedRefetch(data),
-  });
-  if (recoveredGate.skip) {
-    console.log(`    [PROTECTED] ${recoveredGate.reason} — skipping updateReviewJson`);
-    return;
-  }
   if (method === 'guardian-api') {
     applyGuardianPublication(data, apiMeta?.publication);
     const toneReason = apiMeta?.toneContent ? applyGuardianTone(data, apiMeta.toneContent) : null;
@@ -4801,6 +4789,23 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
       ? data.contentVerification
       : null
   );
+
+  // BRO-8632: a gap-recovered article is never replaced by a shorter re-fetch
+  // of the same url (the teaser the recovery replaced): 8 of 22 lost
+  // recoveries on 2026-11-30 were this writer. Checked on the final cleaned
+  // body, before anything below mutates or persists the record. A fetch for a
+  // different url (discovery, correction) or a forced refetch is not blocked.
+  {
+    const recoveredGate = require('./lib/gap-reopen-cause').recoveredTextDowngrade(data, cleanedText, {
+      forced: review._forceRefetch === true,
+      urlCorrected: urlCorrectedBefore,
+      differentUrl: review._urlDiscovered === true || (!!review.url && !!data.url && review.url !== data.url),
+    });
+    if (recoveredGate.skip) {
+      console.log(`    [PROTECTED] ${recoveredGate.reason} — not replacing the stored text`);
+      return { skipped: true, reason: recoveredGate.reason };
+    }
+  }
 
   // A forced refetch replaces text that came from the wrong page, so the score
   // read from that text is wrong too (the excerpt trigger above only fires

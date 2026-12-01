@@ -287,7 +287,8 @@ async function runReconcile({ dir, ledgerPath }) {
     try {
       const CP = require('./lib/review-texts-checkpoint');
       const repo = fs.realpathSync(dir);
-      CP.refreshOrigin(repo);
+      // A failed fetch leaves an old origin/main: never let it vouch for a text.
+      if (!CP.refreshOrigin(repo)) throw new Error('git fetch origin main failed');
       const readOrigin = (key) => { const s = CP.showOrNull(repo, 'origin/main', key); if (s == null) return null; try { return JSON.parse(s); } catch { return null; } };
       const { kept, dropped } = require('./lib/gap-reopen-cause').dropStaleCloneReopens(reopen, rows, readOrigin);
       for (const d of dropped) console.log(`  not reopened ${d.reviewKey}: recovered text is on origin/main (local clone behind)`);

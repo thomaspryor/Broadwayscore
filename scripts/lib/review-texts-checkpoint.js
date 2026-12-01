@@ -170,7 +170,7 @@ function runPush(repo, opts) {
 function refreshOrigin(repo) {
   let depth = [];
   try { depth = require('./shallow-fetch-args').repoDepthArgs({ repoRoot: repo }); } catch { depth = ['--deepen=200']; }
-  gitOk(repo, ['fetch', '--quiet', ...depth, 'origin', 'main']);
+  return gitOk(repo, ['fetch', '--quiet', ...depth, 'origin', 'main']); // BRO-8632: callers may need to know the fetch worked
 }
 
 /** Paths whose origin/main fullText equals what we committed. */

@@ -36,6 +36,8 @@ test('paid/archive recoveries are held at 90%; free same-url ones may take a cle
   const free = { fullText: words(2468), fetchMethod: 'gap-recovery-refetch-free', sourceMethod: 'gap-recovery-refetch-free' };
   assert.equal(C.recoveredTextDowngrade(free, words(1383)).skip, false); // BRO-7171 ilford-boy: chrome stripped
   assert.equal(C.recoveredTextDowngrade(free, words(504)).skip, true); // the teaser
+  // 50% but under the reconcile's 500-char substantive floor: would be 'lost', so blocked
+  assert.equal(C.recoveredTextDowngrade({ ...free, fullText: words(600) }, words(300)).skip, true);
 });
 
 test('non-recovered texts keep the old behaviour', () => {
@@ -48,15 +50,19 @@ test('a refetch meant to replace the body is allowed', () => {
   assert.equal(C.recoveredTextDowngrade(recovered, words(504), { urlCorrected: true }).skip, false);
   assert.equal(C.recoveredTextDowngrade({ ...recovered, needsRefetch: true }, words(504)).skip, false);
   assert.equal(C.recoveredTextDowngrade({ ...recovered, contentVerification: { wrongArticle: true } }, words(504)).skip, false);
+  assert.equal(C.recoveredTextDowngrade(recovered, words(504), { differentUrl: true }).skip, false); // discovered url: new article
 });
 
 test('collect-review-texts.js applies the guard before writing fullText', () => {
   const src = fs.readFileSync(path.join(here, '..', 'collect-review-texts.js'), 'utf8');
   const fn = src.slice(src.indexOf('async function updateReviewJson('));
-  const guard = fn.indexOf("require('./lib/gap-reopen-cause').recoveredTextDowngrade(");
+  const guard = fn.indexOf("require('./lib/gap-reopen-cause').recoveredTextDowngrade(data, cleanedText");
+  const cleaned = fn.indexOf('const cleanedText =');
+  const forced = fn.indexOf('const forcedReplacement =');
   const write = fn.indexOf('data.fullText = cleanedText;');
-  assert.ok(guard > 0, 'guard call missing from updateReviewJson');
-  assert.ok(write > guard, 'guard must run before fullText is replaced');
+  assert.ok(guard > 0, 'guard must check the final cleaned body in updateReviewJson');
+  assert.ok(cleaned < guard && guard < forced && forced < write, 'guard must run after cleaning and before any mutation/replacement');
+  assert.match(fn.slice(guard, guard + 600), /differentUrl:/);
 });
 
 // Real case: 8 Wayback CI landings at 04:24 read as lost by the 06:30 Mac reconcile.
@@ -127,6 +133,8 @@ test('restore-lost-recoveries plans only guard-blocked shrinks and skips deliber
   rows.push({ ts: '2026-11-20T00:00:00Z', reviewKey: 'e/v.json', outcome: 'recovered', strategy: 'ARCHIVE', pushedBlob: 'C', bytesAfter: 3000 });
   current['d/w.json'] = { url, fullText: words(500), wrongShow: true }; // judged since
   current['e/v.json'] = { url, fullText: '', fetchMethod: 'gap-recovery-wayback-earliest' }; // quarantined
+  rows.push({ ts: '2026-11-20T00:00:00Z', reviewKey: 'f/u.json', outcome: 'recovered', strategy: 'ARCHIVE', pushedBlob: 'C', bytesAfter: 3000 });
+  current['f/u.json'] = { url, fullText: words(500), manualContentTier: 'complete' }; // hand-pasted
   const plan = R.planRestores(rows, { readCurrent: (k) => current[k], readBlob: (s) => blobs[s] });
   assert.deepEqual(plan.map((p) => p.key), ['a/x.json']);
 });

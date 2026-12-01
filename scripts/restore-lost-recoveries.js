@@ -23,7 +23,10 @@ const L = require('./lib/gap-recovery-ledger');
 const G = require('./lib/gap-reopen-cause');
 
 const APPLY = process.argv.includes('--apply');
-const TEXT_FIELDS = ['fullText', 'contentTier', 'textQuality', 'textWordCount', 'isFullReview', 'fetchMethod', 'sourceMethod', 'textFetchedAt', 'textRecoveryProvenance', 'incompleteReason', 'truncationSignals'];
+// Copied from the recovered blob. Fields the blob lacks are left alone, except
+// the teaser-describing ones in CLEAR_IF_ABSENT, which would contradict the restored body.
+const TEXT_FIELDS = ['fullText', 'contentTier', 'contentTierReason', 'textQuality', 'textStatus', 'textWordCount', 'wordCount', 'isFullReview', 'fetchMethod', 'sourceMethod', 'textFetchedAt', 'textRecoveryProvenance', 'archivePath', 'incompleteReason', 'incompleteDetail', 'truncationSignals'];
+const CLEAR_IF_ABSENT = new Set(['incompleteReason', 'incompleteDetail', 'truncationSignals', 'contentTierReason']);
 const REJECTION_FIELDS = ['wrongShow', 'wrongProduction', 'wrongArticle', 'isRoundupArticle', 'nonReview', 'wrongFullText', 'duplicateOf', 'duplicateTextOf', 'crossOutletDuplicate', 'isSyndicatedDuplicate', '_locked'];
 const REOPEN_LOST = new Set(['recovered_text_lost', 'recovered_file_not_complete']);
 
@@ -49,6 +52,7 @@ function planRestores(rows, { readCurrent, readBlob }) {
     if (REJECTION_FIELDS.some((f) => current[f] != null && current[f] !== false && current[f] !== '')) continue; // judged since: never undo a verdict
     const cv = current.contentVerification;
     if (cv && (cv.wrongArticle || cv.wrongProduction || cv.isValid === false)) continue;
+    if (current.manualContentTier === 'complete' || current.manualReview || current.humanReviewText) continue; // hand-supplied text wins
     if (!String(current.fullText || '').trim()) continue; // emptied on purpose (quarantine); the push restore owns blanks
     const recovered = readBlob(rec.pushedBlob);
     if (!recovered || !G.isRecoveredText(recovered)) continue;
@@ -71,9 +75,18 @@ function main() {
     // No driver / Wayback run may write these files between our read and push.
     const { acquireRunLock, RunLockBusyError } = require('./lib/recovery-run-lock');
     try { acquireRunLock('restore-lost-recoveries'); } catch (e) { if (e instanceof RunLockBusyError) { console.error(`gap-recovery run lock busy (${e.message}); not restoring`); return 3; } throw e; }
-    const sync = CP.syncCheckoutToOrigin(repo);
-    if (!sync.ok) { console.error(`review-texts not in sync with origin (${sync.reason}); not restoring`); return 2; }
   }
+  const run = () => {
+    if (APPLY) {
+      const sync = CP.syncCheckoutToOrigin(repo); // under the review-texts lock, as it requires
+      if (!sync.ok) { console.error(`review-texts not in sync with origin (${sync.reason}); not restoring`); return 2; }
+    }
+    return restore({ repo, CP, ledgerPath });
+  };
+  return APPLY ? require('./lib/review-texts-lock').withReviewTextsLock('restore-lost-recoveries', run) : run();
+}
+
+function restore({ repo, CP, ledgerPath }) {
   const rows = L.readRows(ledgerPath);
   const plan = planRestores(rows, {
     readCurrent: (key) => { try { return JSON.parse(fs.readFileSync(path.join(repo, key), 'utf8')); } catch { return null; } },
@@ -85,18 +98,21 @@ function main() {
 
   const { markRescoreNeeded } = require('./lib/rescore-flagging');
   const paths = [];
+  const expected = new Map(); // checkpoint confirms OUR text landed, not another writer's
   const attempts = {};
   for (const p of plan) {
     const data = p.current;
-    for (const f of TEXT_FIELDS) { if (f in p.recovered) data[f] = p.recovered[f]; else delete data[f]; }
+    for (const f of TEXT_FIELDS) { if (f in p.recovered) data[f] = p.recovered[f]; else if (CLEAR_IF_ABSENT.has(f)) delete data[f]; }
     markRescoreNeeded(data, 'gap-recovered text restored after a shorter overwrite (BRO-8632)', undefined, { requeue: true });
     const abs = path.join(repo, p.key);
-    fs.writeFileSync(abs, JSON.stringify(data, null, 2) + '\n');
+    const body = JSON.stringify(data, null, 2) + '\n';
+    fs.writeFileSync(abs, body);
     paths.push(abs);
+    expected.set(abs, CP.contentKey(body));
     attempts[p.key] = { reviewKey: p.key, gapClass: p.rec.gapClass, strategy: p.rec.strategy, url: p.rec.url, bytesBefore: p.from, bytesAfter: p.recovered.fullText.length, runId: 'bro-8632-restore' };
   }
   const res = CP.checkpointReviewTexts({
-    repoDir: repo, paths,
+    repoDir: repo, paths, expected,
     message: `fix: restore ${paths.length} gap-recovered texts overwritten by shorter re-fetches (BRO-8632)`,
     onLanded: (landed) => {
       const info = L.landingInfo({ ...landed, path: landed.path || landed.abs || landed.rel }, (k) => attempts[k]);
