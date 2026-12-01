@@ -211,7 +211,7 @@ function removeStaleGitLocks(repo, nowMs) {
       const lo = spawnSync('/usr/sbin/lsof', ['-t', '--', c.path], { encoding: 'utf8', timeout: 10000 });
       if (lo.status !== 1 || (lo.stdout || '').trim() || (lo.stderr || '').trim()) continue;
       if (!DRY) fs.unlinkSync(c.path);
-      log(`gc ${repo}: removed stale lock ${c.path}`);
+      log(`gc ${repo}: ${DRY ? 'would remove' : 'removed'} stale lock ${c.path}`);
       removed++;
     } catch { /* raced */ }
   }
@@ -274,7 +274,8 @@ async function gcWorker() {
       if (!fs.existsSync(repo)) continue;
       const removed = removeTmpGarbage(repo, Date.now());
       if (removed) log(`gc ${repo}: removed ${removed} stale tmp file(s)`);
-      removeStaleGitLocks(repo, Date.now());
+      const locks = removeStaleGitLocks(repo, Date.now());
+      if (locks) log(`gc ${repo}: swept ${locks} stale git lock file(s)`);
       await runCappedGc(repo);
     }
   } finally {
