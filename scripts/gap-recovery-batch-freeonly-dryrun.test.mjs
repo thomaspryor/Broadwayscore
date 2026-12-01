@@ -6,7 +6,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-test('real dry-run: --bd-cap=0 --serp-cap=0 --rounds=2 runs free-only rounds, never passes 0 budget', () => {
+const HAVE_DATA = [path.join(os.homedir(), 'broadway-review-texts'), path.join(import.meta.dirname, '..', 'data', 'review-texts')].some((d) => fs.existsSync(d));
+test('real dry-run: --bd-cap=0 --serp-cap=0 --rounds=2 runs free-only rounds, never passes 0 budget', { skip: HAVE_DATA ? false : 'private review-texts repo not checked out (Mac-only acceptance run)' }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gapb-'));
   after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const r = spawnSync(process.execPath, [path.join(import.meta.dirname, 'gap-recovery-batch.js'), '--rounds=2', '--bd-cap=0', '--serp-cap=0', '--', '--dry-run', '--limit=3'], {
