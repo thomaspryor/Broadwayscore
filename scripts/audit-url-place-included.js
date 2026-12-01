@@ -37,7 +37,7 @@ const out = { hits: hits.length, unjudged: unjudged(hits), contradicted: contrad
 console.log(`url-place included hits=${out.hits} unjudged=${out.unjudged.length} contradicted=${out.contradicted.length} acked=${out.acked} flaggedByVerifier=${out.flagged} staleAcks=${out.staleAcks}`);
 for (const h of [...out.unjudged, ...out.contradicted]) console.log(`  ${h.state} ${h.showId}/${h.file} (${h.place})`);
 const arg = (n) => argv.find((a) => a.startsWith(`--${n}=`));
-if (arg('counts')) fs.writeFileSync(arg('counts').split('=')[1], JSON.stringify({ generatedAt: new Date().toISOString(), hits: out.hits, unjudged: out.unjudged.length, contradicted: out.contradicted.length, acked: out.acked, flaggedByVerifier: out.flagged }, null, 2) + '\n');
+if (arg('counts')) fs.writeFileSync(arg('counts').split('=')[1], JSON.stringify({ generatedAt: new Date().toISOString(), hits: out.hits, unjudged: out.unjudged.length, contradicted: out.contradicted.length, acked: out.acked, flaggedByVerifier: out.flagged, staleAcks: out.staleAcks }, null, 2) + '\n');
 if (arg('json')) fs.writeFileSync(arg('json').split('=')[1], JSON.stringify(out, null, 2));
 (async () => {
   if (argv.includes('--alert')) {
