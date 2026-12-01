@@ -104,3 +104,10 @@ test('Gay City News does not fill missing bylines with its default critic', () =
   const reg = JSON.parse(readFileSync(new URL('../../data/outlet-registry.json', import.meta.url), 'utf8')).outlets;
   assert.equal(shouldFillDefaultCritic(reg['gay-city-news']), false);
 });
+
+test('Limelight Magazine and PureWow do not fill missing bylines with their default critics', () => {
+  const reg = JSON.parse(readFileSync(new URL('../../data/outlet-registry.json', import.meta.url), 'utf8')).outlets;
+  for (const id of ['limelight-magazine-au', 'purewow']) {
+    assert.equal(shouldFillDefaultCritic(reg[id]), false, id);
+  }
+});
