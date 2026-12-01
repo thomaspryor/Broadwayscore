@@ -75,7 +75,7 @@ test('freshness: a blind checkpoint entry is not clean, so it keeps the shorter 
 
 test('majorOutletCountFor (BRO-8555): a returning run does not count its prior run\'s reviews', () => {
   // The Dead, 1904 on main 2026-12-01: 2026 return (previews 2026-11-21), live reviews all from the 2024 run.
-  const DEAD = { id: 'the-dead-1904-off-broadway-2026', category: 'off-broadway', previewsStartDate: '2026-11-21', openingDate: '2026-11-24' };
+  const DEAD = { id: 'the-dead-1904-off-broadway-2026', category: 'off-broadway', previewsStartDate: '2026-11-21', openingDate: '2026-11-24', priorRuns: [{ openingDate: '2024-11-26', venue: 'American Irish Historical Society' }] };
   const reviews = [
     { showId: DEAD.id, outletId: 'nysr', publishDate: '2024-11-26' },
     { showId: DEAD.id, outletId: 'vulture', publishDate: '2024-12-03' },
@@ -87,4 +87,6 @@ test('majorOutletCountFor (BRO-8555): a returning run does not count its prior r
   // Undated reviews and shows without dates keep counting.
   assert.equal(majorOutletCountFor(DEAD.id, { reviews: [{ showId: DEAD.id, outletId: 'nysr' }], registryOutlets: REG, show: DEAD }), 1);
   assert.equal(majorOutletCountFor(DEAD.id, { reviews, registryOutlets: REG, show: { id: DEAD.id } }), 3);
+  // A first run (no priorRuns) keeps its early/preview reviews.
+  assert.equal(majorOutletCountFor(DEAD.id, { reviews, registryOutlets: REG, show: { ...DEAD, priorRuns: undefined } }), 3);
 });

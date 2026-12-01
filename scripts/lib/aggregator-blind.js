@@ -77,7 +77,10 @@ function loadRegistryOutlets() {
  * nothing about whether THIS run gets a roundup.
  */
 function currentRunStart(show) {
-  const d = show && (show.previewsStartDate || show.openingDate);
+  // Only a returning production (declared priorRuns) has earlier-run reviews to
+  // drop; a first run's early/preview reviews still count (ship-check BRO-8555).
+  if (!show || !Array.isArray(show.priorRuns) || show.priorRuns.length === 0) return null;
+  const d = show.previewsStartDate || show.openingDate;
   return typeof d === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(0, 10) : null;
 }
 

@@ -198,9 +198,21 @@ test('BRO-8555: a review of a declared inherited prior run is not rerouted by th
     priorRuns: [{ venue: 'Park Avenue Armory', openingDate: '2024-03-03', closingDate: '2024-03-26' }] };
   const args = { showId: stJames.id, url: 'https://www.washingtonpost.com/theater-dance/2024/03/08/illinoise-park-avenue-armory-review/', outletId: 'washpost', publishDate: '2024-03-08', category: 'broadway' };
   const declared = classifyMarketRouting({ ...args, siblingIndex: buildSiblingIndex([armory, stJames]) });
-  assert.notEqual(declared.action, 'reroute', JSON.stringify(declared));
+  assert.equal(declared.action, 'accept', JSON.stringify(declared));
+  assert.equal(declared.flag, undefined, JSON.stringify(declared));
   // Without the declaration the Armory-dated review still reroutes to the Armory run.
   const undeclared = classifyMarketRouting({ ...args, siblingIndex: buildSiblingIndex([armory, { ...stJames, priorRuns: undefined }]) });
   assert.equal(undeclared.action, 'reroute');
   assert.equal(undeclared.targetShowId, armory.id);
 });
+
+test('BRO-8555: a venue-only priorRun does not exempt an unrelated earlier production at the same venue', () => {
+  const old2020 = { id: 'illinoise-off-broadway-2020', title: 'Illinoise', category: 'off-broadway', venue: 'Park Avenue Armory', openingDate: '2020-03-07', closingDate: '2020-03-23' };
+  const armory = { id: 'illinoise-off-broadway-2024', title: 'Illinoise', category: 'off-broadway', venue: 'Park Avenue Armory', openingDate: '2024-03-07', closingDate: '2024-03-23' };
+  const stJames = { id: 'illinoise-2024', title: 'Illinoise', category: 'broadway', venue: 'St. James Theatre', openingDate: '2024-04-24', closingDate: '2024-08-10',
+    priorRuns: [{ venue: 'Park Avenue Armory', openingDate: '2024-03-03', closingDate: '2024-03-26' }] };
+  const r = classifyMarketRouting({ showId: stJames.id, url: 'https://www.washingtonpost.com/theater-dance/2020/03/08/illinoise-park-avenue-armory-review/', outletId: 'washpost', publishDate: '2020-03-08', category: 'broadway', siblingIndex: buildSiblingIndex([old2020, armory, stJames]) });
+  assert.equal(r.action, 'reroute', JSON.stringify(r));
+  assert.equal(r.targetShowId, old2020.id);
+});
+

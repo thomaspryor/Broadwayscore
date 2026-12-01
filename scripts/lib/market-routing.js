@@ -169,6 +169,17 @@ function buildSiblingIndex(shows) {
         .filter((r) => r && r.id && r.inheritReviews !== false).map((r) => r.id)),
       inheritedRunVenues: new Set((Array.isArray(s.priorRuns) ? s.priorRuns : [])
         .filter((r) => r && r.venue && r.inheritReviews !== false).map((r) => String(r.venue).trim().toLowerCase())),
+      // BRO-8555: venue -> declared opening dates (ms; null = undated), so the date
+      // votes only treat a same-venue sibling as inherited when it is that run.
+      inheritedRunVenueDates: (Array.isArray(s.priorRuns) ? s.priorRuns : [])
+        .filter((r) => r && r.venue && r.inheritReviews !== false)
+        .reduce((m, r) => {
+          const k = String(r.venue).trim().toLowerCase();
+          const d = validDate(r.openingDate);
+          if (!m.has(k)) m.set(k, []);
+          m.get(k).push(d ? d.getTime() : null);
+          return m;
+        }, new Map()),
       title: s.title || null,
       category: s.category || null,
       venue: s.venue || null,
@@ -576,10 +587,19 @@ function tourTargetDecision(showId, sibData, { url, publishDate, dateSource }) {
  * @returns {{ action: 'accept' | 'reject' | 'reroute', targetShowId?: string, reason?: string, flag?: string, signalsByCandidate?: Array }}
  */
 /** BRO-8555: does `sibData` (sibling-index entry) declare `sib` as a prior run it inherits reviews from? */
+const INHERITED_VENUE_MATCH_DAYS = 60;
 function isInheritedRun(sibData, sib) {
   if (!sibData || !sib) return false;
   if (sibData.inheritedRunIds && sibData.inheritedRunIds.has(sib.id)) return true;
-  return !!(sibData.inheritedRunVenues && sib.venue && sibData.inheritedRunVenues.has(String(sib.venue).trim().toLowerCase()));
+  if (!(sibData.inheritedRunVenues && sib.venue)) return false;
+  const k = String(sib.venue).trim().toLowerCase();
+  if (!sibData.inheritedRunVenues.has(k)) return false;
+  // A venue-only declaration names a run, not every production ever at that house:
+  // when both dates are known, the sibling must open near the declared run.
+  const dates = sibData.inheritedRunVenueDates && sibData.inheritedRunVenueDates.get(k);
+  const sibMs = sib.openingDate instanceof Date ? sib.openingDate.getTime() : Date.parse(sib.openingDate || '');
+  if (!dates || !dates.length || !Number.isFinite(sibMs)) return true;
+  return dates.some((d) => d == null || Math.abs(d - sibMs) <= INHERITED_VENUE_MATCH_DAYS * DAY);
 }
 
 function classifyMarketRouting(args) {
