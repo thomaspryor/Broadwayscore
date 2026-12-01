@@ -269,6 +269,10 @@ const ADAPTERS = Object.freeze({
   }),
   wsj: Object.freeze({
     // BRO-8529 re-pilot 2026-11-30: 4/16 accepted live (4/8 then 0/8, all 404s: dead urls -> URL_DEAD then URL_FIND). 25%, still off.
+    // BRO-8629 (2026-12-01): 3 of those 4 accepts were WSJ news/features at wrong stored urls (flagged isNonReview):
+    // 1/16 real. 10 of the 12 misses were invented-slug urls; URL_FIND now hands a 401-walled found link to
+    // this browser (login_required). Same 16 after: 4/16 real reviews (+1 found, waiting on retry backoff).
+    // 25%: still under the 30% bar, stays off.
     // Stage 4 live batch 2026-11-09: 1/20 accepted. 16 stored urls answer a
     // real 404 ("Page Not Found", confirmed in a fresh browser): wrong urls,
     // work for url rediscovery, not the session. Off for the nightly.
