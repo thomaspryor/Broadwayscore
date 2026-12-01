@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8595-b",
   "planId": "6fa603be-c02a-49bd-a7e0-98fcdd91c3f9",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-01T21:57:23.900Z",
   "submitter": {
     "name": null,
@@ -41,5 +41,24 @@
         "description": "a-christmas-carol-2019/observer--david-cote.json: wrongProductionManualClear. Human-checked. observer.com page JSON-LD author David Cote, datePublished 2019-11-21, reviews the Lyceum Broadway production with Campbell Scott (the 2019 show). The cross-market flag is stale: observer.com is the New York Observer (dual-market in the registry). The rebuild auto-clear skips it only because the same url is also filed, correctly flagged, under a-christmas-carol-2022."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-01T22:04:26.578Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-christmas-carol-2019/observer--david-cote.json publishDate: null -> \"2019-11-21\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-christmas-carol-2019/observer--david-cote.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-christmas-carol-2019/observer--david-cote.json wrongProductionManualClear: null -> true"
+    }
+  ],
+  "executedIn": "ci"
 }
