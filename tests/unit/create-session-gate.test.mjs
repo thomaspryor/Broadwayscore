@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { spawnSyncStdinFile } from '../helpers/spawn-stdin-file.mjs';
 
 const require = createRequire(import.meta.url);
 const REPO_ROOT = path.resolve(new URL('.', import.meta.url).pathname, '..', '..');
@@ -36,7 +37,7 @@ ${extra}`);
 const envWith = (preload) => ({ ...process.env, HOME: os.tmpdir(), CLAUDE_PROJECT_DIR: REPO_ROOT, REMOTE_TOOL_BLOCKER_DISABLE: '', OPUS_BUDGET_DISABLED: '', SESSION_FANOUT_CREATE_DISABLE: '1', PLAN_ONLY_CREATE_SESSION_DISABLE: '1', LINEAR_API_KEY: 'stub', NODE_OPTIONS: `--require ${preload}` });
 
 function hook(toolInput, preload) {
-  const res = spawnSync('bash', [HOOK], { input: JSON.stringify({ tool_name: 'mcp__claude-code-remote__create_session', tool_input: toolInput }), encoding: 'utf8', env: envWith(preload) });
+  const res = spawnSyncStdinFile('bash', [HOOK], { input: JSON.stringify({ tool_name: 'mcp__claude-code-remote__create_session', tool_input: toolInput }), encoding: 'utf8', env: envWith(preload) });
   assert.equal(res.status, 0, res.stderr);
   const out = res.stdout.trim();
   return out ? JSON.parse(out).hookSpecificOutput.permissionDecisionReason : null;
@@ -116,7 +117,7 @@ test('no refusal contradicts another: every pasteable BUDGET line passes the gat
 test('a crashing gate refuses loudly instead of letting every rule lapse', () => {
   const bad = path.join(tmp, 'crash.js');
   fs.writeFileSync(bad, `require('module').prototype.require = function () { throw new Error('boom'); };`);
-  const res = spawnSync('bash', [HOOK], { input: JSON.stringify({ tool_name: 'mcp__claude-code-remote__create_session', tool_input: { model: DISPATCH_SONNET, source_url: CANON, prompt: `BUDGET: 6h\n${REPORT}` } }), encoding: 'utf8', env: envWith(bad) });
+  const res = spawnSyncStdinFile('bash', [HOOK], { input: JSON.stringify({ tool_name: 'mcp__claude-code-remote__create_session', tool_input: { model: DISPATCH_SONNET, source_url: CANON, prompt: `BUDGET: 6h\n${REPORT}` } }), encoding: 'utf8', env: envWith(bad) });
   assert.match(JSON.parse(res.stdout).hookSpecificOutput.permissionDecisionReason, /gate .* crashed/);
 });
 
@@ -147,10 +148,10 @@ test('with no node on PATH the hook refuses instead of letting every rule lapse'
   const bin = path.join(tmp, 'bin-no-node');
   fs.mkdirSync(bin, { recursive: true });
   for (const t of ['jq', 'cat', 'dirname', 'basename']) {
-    const w = spawnSync('bash', ['-c', `command -v ${t}`], { encoding: 'utf8' }).stdout.trim();
+    const w = String(process.env.PATH).split(':').map((d) => path.join(d, t)).find((f) => fs.existsSync(f));
     if (w && !fs.existsSync(path.join(bin, t))) fs.symlinkSync(w, path.join(bin, t));
   }
-  const res = spawnSync('/bin/bash', [HOOK], { input: JSON.stringify({ tool_name: 'mcp__claude-code-remote__create_session', tool_input: { model: DISPATCH_SONNET, source_url: CANON, prompt: `BUDGET: 6h\n${REPORT}` } }), encoding: 'utf8', env: { ...envWith(PRELOAD()), PATH: bin } });
+  const res = spawnSyncStdinFile('/bin/bash', [HOOK], { input: JSON.stringify({ tool_name: 'mcp__claude-code-remote__create_session', tool_input: { model: DISPATCH_SONNET, source_url: CANON, prompt: `BUDGET: 6h\n${REPORT}` } }), encoding: 'utf8', env: { ...envWith(PRELOAD()), PATH: bin } });
   assert.match(JSON.parse(res.stdout).hookSpecificOutput.permissionDecisionReason, /node is not on PATH/);
 });
 
