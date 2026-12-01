@@ -1691,6 +1691,25 @@ function extractLondonTheatreRating(html) {
   return { __skipGeneric: true }; // never fall through to generic extractors on this outlet
 }
 
+// UK Theatre Web (uktw.co.uk) prints its rating as <span class='stars' title='N stars'>N</span>
+// right after the <h1> title. The page body has no star glyphs, so without this the pipeline
+// read no rating and the LLM guessed a score (a 5-star review landed at 70, a 4-star at 86).
+// Other reviews' stars appear in sidebars, so only the span directly after THIS review's <h1> counts.
+const UKTW_STARS_SOURCE = 'uktw-star-span';
+function extractUKTWScore(html, _text, showTitle) {
+  const norm = (t) => String(t || '').toLowerCase().replace(/&amp;/g, '&').replace(/[^a-z0-9]+/g, ' ').trim();
+  const want = norm(showTitle);
+  const blocks = [];
+  const re = /<h1[^>]*>([\s\S]*?)<\/h1>\s*<span class=['"]stars['"] title=['"](\d) stars?['"]/gi;
+  let m;
+  while ((m = re.exec(html || ''))) blocks.push({ title: norm(m[1].replace(/<[^>]+>/g, '')), n: parseInt(m[2], 10) });
+  const pick = blocks.length === 1 ? blocks[0] : blocks.find((b) => want && b.title === want);
+  if (pick && pick.n >= 1 && pick.n <= 5) {
+    return { originalScore: `${pick.n}/5 stars`, normalizedScore: starsToNumeric(pick.n, 5), source: UKTW_STARS_SOURCE };
+  }
+  return { __skipGeneric: true }; // no own rating found: never guess from sidebar/other-review stars
+}
+
 // Map outlet IDs to their extractors
 // The Observer (UK) is published on theguardian.com. Its "The week in theatre"
 // column reviews several shows on one page and prints one rating per show in a
@@ -1807,6 +1826,7 @@ const OUTLET_EXTRACTORS = {
   'the-arts-desk': extractUKStarRating,
   'artsdesk': extractUKStarRating,
   'musical-theatre-review': extractUKStarRating,
+  'uktw': extractUKTWScore, // BRO-8633
   'london-theatre': extractLondonTheatreRating, // critic stars live in embedded page data, not the body (BRO-3139)
   'all-that-dazzles-uk': extractAllThatDazzlesScore,
   'all-that-dazzles': extractAllThatDazzlesScore,
@@ -2348,6 +2368,7 @@ const OUTLET_VERIFIED_SOURCES = new Set([
   'atd-emoji-stars',
   'text-pattern', 'css-stars', 'word-stars', 'star-rating',
   LONDON_THEATRE_PAGE_SOURCE, // BRO-3139
+  UKTW_STARS_SOURCE, // BRO-8633
   'reviewshub-percentage', 'explicit-rating', 'afridiziak-star-image', 'manual-verified',
   'letter-grade', // EW and other outlets with letter grade systems
   // 1 Minute Critic — alt-text image rating + "N out of 5 stars" text
@@ -2488,6 +2509,8 @@ module.exports = {
   publishesNoCriticRating,
   LONDON_THEATRE_PAGE_SOURCE,
   extractLondonTheatreRating,
+  extractUKTWScore,
+  UKTW_STARS_SOURCE,
   extractTimeOutScore,
   extractEWScore,
   extractNYSRScore,
