@@ -4768,6 +4768,24 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
 
   // Use cleaned text (junk stripped) if available, otherwise pre-cleaned
   const cleanedText = qualityResult.cleanedText || preCleanedText;
+  // BRO-8632: a gap-recovered article is never replaced by a shorter re-fetch
+  // of the same url (the teaser the recovery replaced): 8 of 22 lost
+  // recoveries on 2026-11-30 were this writer. Checked on the final cleaned
+  // body, before anything below mutates or persists the record (the
+  // wrongArticle clear just below must not hide the stored verdict). A fetch for a
+  // different url (discovery, correction) or a forced refetch is not blocked.
+  {
+    const recoveredGate = require('./lib/gap-reopen-cause').recoveredTextDowngrade(data, cleanedText, {
+      forced: review._forceRefetch === true,
+      urlCorrected: urlCorrectedBefore,
+      differentUrl: review._urlDiscovered === true || (!!review.url && !!data.url && require('./lib/url-change-invariant').urlCanonicallyChanged(data.url, review.url)),
+    });
+    if (recoveredGate.skip) {
+      console.log(`    [PROTECTED] ${recoveredGate.reason} — not replacing the stored text`);
+      return { skipped: true, reason: recoveredGate.reason };
+    }
+  }
+
   // Clear stale contentVerification when fullText changes (prevents wrongArticle from blocking valid new text)
   if (data.contentVerification && data.contentVerification.wrongArticle && data.fullText !== cleanedText) {
     console.log(`    → Clearing stale contentVerification.wrongArticle (fullText updated)`);
@@ -4789,23 +4807,6 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
       ? data.contentVerification
       : null
   );
-
-  // BRO-8632: a gap-recovered article is never replaced by a shorter re-fetch
-  // of the same url (the teaser the recovery replaced): 8 of 22 lost
-  // recoveries on 2026-11-30 were this writer. Checked on the final cleaned
-  // body, before anything below mutates or persists the record. A fetch for a
-  // different url (discovery, correction) or a forced refetch is not blocked.
-  {
-    const recoveredGate = require('./lib/gap-reopen-cause').recoveredTextDowngrade(data, cleanedText, {
-      forced: review._forceRefetch === true,
-      urlCorrected: urlCorrectedBefore,
-      differentUrl: review._urlDiscovered === true || (!!review.url && !!data.url && review.url !== data.url),
-    });
-    if (recoveredGate.skip) {
-      console.log(`    [PROTECTED] ${recoveredGate.reason} — not replacing the stored text`);
-      return { skipped: true, reason: recoveredGate.reason };
-    }
-  }
 
   // A forced refetch replaces text that came from the wrong page, so the score
   // read from that text is wrong too (the excerpt trigger above only fires

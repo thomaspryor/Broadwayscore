@@ -62,7 +62,9 @@ test('collect-review-texts.js applies the guard before writing fullText', () => 
   const write = fn.indexOf('data.fullText = cleanedText;');
   assert.ok(guard > 0, 'guard must check the final cleaned body in updateReviewJson');
   assert.ok(cleaned < guard && guard < forced && forced < write, 'guard must run after cleaning and before any mutation/replacement');
-  assert.match(fn.slice(guard, guard + 600), /differentUrl:/);
+  assert.match(fn.slice(guard, guard + 600), /differentUrl:[^\n]*urlCanonicallyChanged/);
+  const wrongClear = fn.indexOf('delete data.contentVerification.wrongArticle');
+  assert.ok(guard < wrongClear, 'guard must read the stored wrongArticle verdict before it is cleared');
 });
 
 // Real case: 8 Wayback CI landings at 04:24 read as lost by the 06:30 Mac reconcile.
