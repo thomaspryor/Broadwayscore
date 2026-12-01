@@ -66,6 +66,22 @@ function recoveredTextDowngrade(existing, newText, opts = {}) {
   };
 }
 
+/**
+ * Was the stored text cut on purpose (a joint article split to this show's
+ * section, a hand-isolated column, a trim of text that ran into the next
+ * production)? Such a text is shorter than the recovery by design and must
+ * not be restored over. Returns the marker name, or null.
+ */
+function deliberateTrimMarker(review) {
+  if (!review) return null;
+  for (const f of ['multiShowSplitParent', 'multiShowSplitChild', 'multiShowSplitTextLength', 'multiShowSectionIsolatedAt', 'multiShowTrim', 'multiShowHeldTrim', 'fullTextTrimmed', 'columnSectionIsolated']) {
+    if (review[f] != null && review[f] !== false) return f;
+  }
+  const prov = review.textRecoveryProvenance;
+  if (prov && typeof prov === 'object' && prov.columnSectionIsolated) return 'textRecoveryProvenance.columnSectionIsolated';
+  return null;
+}
+
 /** Latest 'recovered' row per review key at or before each reopen. */
 function latestRecoveredByKey(rows) {
   const out = new Map();
@@ -136,4 +152,4 @@ function writerOf(subject) {
   return subject.slice(0, 60) || null;
 }
 
-module.exports = { INTACT_RATIO, SAME_URL_FREE_MIN_RATIO, isRecoveredText, recoveredTextDowngrade, dropStaleCloneReopens, classifyReopenCause, writerOf, latestRecoveredByKey };
+module.exports = { INTACT_RATIO, SAME_URL_FREE_MIN_RATIO, deliberateTrimMarker, isRecoveredText, recoveredTextDowngrade, dropStaleCloneReopens, classifyReopenCause, writerOf, latestRecoveredByKey };

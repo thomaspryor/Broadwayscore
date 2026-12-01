@@ -94,3 +94,39 @@ test('classifyReopenCause names the cause from file history', () => {
   assert.equal(C.classifyReopenCause({ recoveredBytes: 398, originAtReopen: null, history: [{ subject: 'data: Execute Approved Fix — Commit and push changes', review: null }] }).cause, 'file_removed');
   assert.equal(C.classifyReopenCause({ recoveredBytes: 3654, originAtReopen: { fullText: '' }, history: [{ subject: 'data: Gather Review Data — Commit review data', review: { fullText: '' } }] }).cause, 'blanked');
 });
+
+test('deliberate trims are recognised so a restore never undoes them', () => {
+  // all-the-worlds-a-stage theater-life: joint article trimmed to its own section (BRO-8292)
+  assert.equal(C.deliberateTrimMarker({ fullText: words(1431), multiShowSplitParent: true, multiShowSplitTextLength: 1431 }), 'multiShowSplitParent');
+  // p-rn-play nytimes: NYT London column, only the Porn Play paragraphs kept by hand
+  assert.equal(C.deliberateTrimMarker({ fullText: words(1855), textRecoveryProvenance: { columnSectionIsolated: { by: 'hand' } } }), 'textRecoveryProvenance.columnSectionIsolated');
+  assert.equal(C.deliberateTrimMarker({ fullText: words(504), fetchMethod: 'playwright' }), null);
+});
+
+test('restore-lost-recoveries plans only guard-blocked shrinks and skips deliberate trims', () => {
+  const R = require('../restore-lost-recoveries.js');
+  const rows = [
+    { ts: '2026-11-27T00:21:00Z', reviewKey: 'a/x.json', outcome: 'recovered', strategy: 'REFETCH_FREE', pushedBlob: 'A', bytesAfter: 2601 },
+    { ts: '2026-11-30T06:53:00Z', reviewKey: 'a/x.json', outcome: 'reopened', reason: 'recovered_text_lost' },
+    { ts: '2026-11-19T07:52:00Z', reviewKey: 'b/y.json', outcome: 'recovered', strategy: 'REFETCH_FREE', pushedBlob: 'B', bytesAfter: 8713 },
+    { ts: '2026-11-20T00:00:00Z', reviewKey: 'c/z.json', outcome: 'recovered', strategy: 'ARCHIVE', pushedBlob: 'C', bytesAfter: 3000 },
+    { ts: '2026-11-21T00:00:00Z', reviewKey: 'c/z.json', outcome: 'pending_push', strategy: 'PAID_FETCH' },
+  ];
+  const url = 'https://example.com/review';
+  const blobs = {
+    A: { url, fullText: words(2601), fetchMethod: 'gap-recovery-refetch-free', sourceMethod: 'gap-recovery-refetch-free' },
+    B: { url, fullText: words(8713), fetchMethod: 'gap-recovery-refetch-free', sourceMethod: 'gap-recovery-refetch-free' },
+    C: { url, fullText: words(3000), fetchMethod: 'gap-recovery-archive', sourceMethod: 'gap-recovery-archive' },
+  };
+  const current = {
+    'a/x.json': { url, fullText: words(504), fetchMethod: 'playwright' },
+    'b/y.json': { url, fullText: words(1431), multiShowSplitParent: true },
+    'c/z.json': { url, fullText: words(500), fetchMethod: 'playwright' },
+  };
+  rows.push({ ts: '2026-11-20T00:00:00Z', reviewKey: 'd/w.json', outcome: 'recovered', strategy: 'ARCHIVE', pushedBlob: 'C', bytesAfter: 3000 });
+  rows.push({ ts: '2026-11-20T00:00:00Z', reviewKey: 'e/v.json', outcome: 'recovered', strategy: 'ARCHIVE', pushedBlob: 'C', bytesAfter: 3000 });
+  current['d/w.json'] = { url, fullText: words(500), wrongShow: true }; // judged since
+  current['e/v.json'] = { url, fullText: '', fetchMethod: 'gap-recovery-wayback-earliest' }; // quarantined
+  const plan = R.planRestores(rows, { readCurrent: (k) => current[k], readBlob: (s) => blobs[s] });
+  assert.deepEqual(plan.map((p) => p.key), ['a/x.json']);
+});

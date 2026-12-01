@@ -1,0 +1,109 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * restore-lost-recoveries.js (BRO-8632): put back gap-recovered review texts
+ * that a later writer replaced with a shorter one (the case the collector guard
+ * in scripts/lib/gap-reopen-cause.js now refuses). The recovered text is read
+ * from the ledger row's pushedBlob in the review-texts repo.
+ *
+ * A review is restored only when its latest ledger row is 'recovered' or a
+ * 'reopened' lost/not-complete row (nothing newer is in flight), its url still
+ * points at the recovered article, and recoveredTextDowngrade() says the
+ * current text is the kind of shrink the guard now blocks. The restored text
+ * is flagged for rescore and lands through checkpointReviewTexts, which writes
+ * the 'recovered' ledger row.
+ *
+ *   node scripts/restore-lost-recoveries.js            # dry run: list what would be restored
+ *   node scripts/restore-lost-recoveries.js --apply    # write, commit, push, record
+ */
+const fs = require('fs');
+const path = require('path');
+const { execFileSync } = require('child_process');
+const L = require('./lib/gap-recovery-ledger');
+const G = require('./lib/gap-reopen-cause');
+
+const APPLY = process.argv.includes('--apply');
+const TEXT_FIELDS = ['fullText', 'contentTier', 'textQuality', 'textWordCount', 'isFullReview', 'fetchMethod', 'sourceMethod', 'textFetchedAt', 'textRecoveryProvenance', 'incompleteReason', 'truncationSignals'];
+const REJECTION_FIELDS = ['wrongShow', 'wrongProduction', 'wrongArticle', 'isRoundupArticle', 'nonReview', 'wrongFullText', 'duplicateOf', 'duplicateTextOf', 'crossOutletDuplicate', 'isSyndicatedDuplicate', '_locked'];
+const REOPEN_LOST = new Set(['recovered_text_lost', 'recovered_file_not_complete']);
+
+function blobJson(repo, sha) {
+  try { return JSON.parse(execFileSync('git', ['-C', repo, 'cat-file', '-p', sha], { encoding: 'utf8', maxBuffer: 1e8 })); } catch { return null; }
+}
+
+/** Pure: which reviews to restore. */
+function planRestores(rows, { readCurrent, readBlob }) {
+  const { urlCanonicallyChanged } = require('./lib/url-change-invariant');
+  const out = [];
+  for (const [key, list] of L.indexRows(rows)) {
+    // Lifecycle rows only: a failed retry (rejected / no_evidence) after a
+    // reopen leaves the text just as lost; an in-flight pending_push does not.
+    const last = list.filter((r) => r.outcome === 'recovered' || r.outcome === 'pending_push' || r.outcome === 'reopened').slice(-1)[0];
+    if (!last) continue;
+    if (!(last.outcome === 'recovered' || (last.outcome === 'reopened' && REOPEN_LOST.has(last.reason)))) continue;
+    const rec = [...list].reverse().find((r) => r.outcome === 'recovered' && r.pushedBlob);
+    if (!rec) continue;
+    const current = readCurrent(key);
+    if (!current) continue;
+    if (G.deliberateTrimMarker(current)) continue; // cut on purpose (joint split, isolated column)
+    if (REJECTION_FIELDS.some((f) => current[f] != null && current[f] !== false && current[f] !== '')) continue; // judged since: never undo a verdict
+    const cv = current.contentVerification;
+    if (cv && (cv.wrongArticle || cv.wrongProduction || cv.isValid === false)) continue;
+    if (!String(current.fullText || '').trim()) continue; // emptied on purpose (quarantine); the push restore owns blanks
+    const recovered = readBlob(rec.pushedBlob);
+    if (!recovered || !G.isRecoveredText(recovered)) continue;
+    if (current.url && recovered.url && urlCanonicallyChanged(recovered.url, current.url)) continue;
+    const cur = typeof current.fullText === 'string' ? current.fullText : '';
+    const gate = G.recoveredTextDowngrade(recovered, cur);
+    if (!gate.skip) continue;
+    out.push({ key, rec, recovered, current, from: cur.trim().length, to: recovered.fullText.trim().length });
+  }
+  return out;
+}
+
+function main() {
+  const { resolveReviewTextsDir } = require('./lib/review-texts-dir');
+  const dir = process.env.REVIEW_TEXTS_DIR || resolveReviewTextsDir();
+  const repo = fs.realpathSync(dir);
+  const CP = require('./lib/review-texts-checkpoint');
+  const ledgerPath = L.ledgerPathDefault();
+  if (APPLY) {
+    const sync = CP.syncCheckoutToOrigin(repo);
+    if (!sync.ok) { console.error(`review-texts not in sync with origin (${sync.reason}); not restoring`); return 2; }
+  }
+  const rows = L.readRows(ledgerPath);
+  const plan = planRestores(rows, {
+    readCurrent: (key) => { try { return JSON.parse(fs.readFileSync(path.join(repo, key), 'utf8')); } catch { return null; } },
+    readBlob: (sha) => blobJson(repo, sha),
+  });
+  console.log(`${plan.length} recovered text(s) replaced by a shorter one${APPLY ? '' : ' (dry run)'}`);
+  for (const p of plan) console.log(`  ${p.key}  ${p.rec.strategy}  ${p.from} -> ${p.to}ch  (now ${p.current.fetchMethod || '?'})`);
+  if (!APPLY || !plan.length) return 0;
+
+  const { markRescoreNeeded } = require('./lib/rescore-flagging');
+  const paths = [];
+  const attempts = {};
+  for (const p of plan) {
+    const data = p.current;
+    for (const f of TEXT_FIELDS) { if (f in p.recovered) data[f] = p.recovered[f]; else delete data[f]; }
+    markRescoreNeeded(data, 'gap-recovered text restored after a shorter overwrite (BRO-8632)', undefined, { requeue: true });
+    const abs = path.join(repo, p.key);
+    fs.writeFileSync(abs, JSON.stringify(data, null, 2) + '\n');
+    paths.push(abs);
+    attempts[p.key] = { reviewKey: p.key, gapClass: p.rec.gapClass, strategy: p.rec.strategy, url: p.rec.url, bytesBefore: p.from, bytesAfter: p.recovered.fullText.length, runId: 'bro-8632-restore' };
+  }
+  const res = CP.checkpointReviewTexts({
+    repoDir: repo, paths,
+    message: `fix: restore ${paths.length} gap-recovered texts overwritten by shorter re-fetches (BRO-8632)`,
+    onLanded: (landed) => {
+      const info = L.landingInfo({ ...landed, path: landed.path || landed.abs || landed.rel }, (k) => attempts[k]);
+      if (info) L.appendRows(L.landingRows({ ...landed, path: landed.path || landed.abs || landed.rel }, info), ledgerPath);
+    },
+    meta: { source: 'restore-lost-recoveries', attempts },
+  });
+  console.log(`pushed=${res.pushed} commit=${res.commit} landed=${res.landed.length} notLanded=${res.notLanded.length}`);
+  return res.notLanded.length ? 1 : 0;
+}
+
+if (require.main === module) process.exitCode = main();
+module.exports = { planRestores, TEXT_FIELDS };
