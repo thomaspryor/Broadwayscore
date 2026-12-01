@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T18:58:48.820Z",
+  "generatedAt": "2026-12-01T20:34:12.420Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -3318,17 +3318,17 @@
       "status": "open",
       "slug": "fly-you-fools-off-west-end",
       "thumbnail": "/images/shows/fly-you-fools-off-west-end-2026/thumbnail.jpg",
-      "siteScore": 81.2,
+      "siteScore": 81.16,
       "liveScore": 81,
-      "scoreDrift": -0.20000000000000284,
+      "scoreDrift": -0.1599999999999966,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 20,
+      "total": 21,
       "t1": 1,
       "t2": 3,
-      "t3": 16,
-      "positive": 18,
+      "t3": 17,
+      "positive": 19,
       "mixed": 1,
       "negative": 1,
       "readiness": {
@@ -3668,6 +3668,18 @@
           "m": 1,
           "n": 1,
           "bc": "waiting"
+        },
+        {
+          "t": "2026-12-01T20:34:12.420Z",
+          "rc": 21,
+          "s": 81.16,
+          "t1": 1,
+          "t2": 3,
+          "t3": 17,
+          "p": 19,
+          "m": 1,
+          "n": 1,
+          "bc": "waiting"
         }
       ]
     },
@@ -3681,24 +3693,23 @@
       "status": "open",
       "slug": "dick-whittington-and-his-cat-west-end",
       "thumbnail": "/images/shows/dick-whittington-and-his-cat-off-west-end-2026/thumbnail.jpg",
-      "siteScore": 75.13,
-      "liveScore": 75,
-      "scoreDrift": -0.12999999999999545,
+      "siteScore": 76.63,
+      "liveScore": 77,
+      "scoreDrift": 0.37000000000000455,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 7,
-      "t1": 1,
+      "total": 8,
+      "t1": 2,
       "t2": 0,
       "t3": 6,
-      "positive": 7,
+      "positive": 8,
       "mixed": 0,
       "negative": 0,
       "readiness": {
         "ready": false,
         "reasons": [
-          "7/8 total",
-          "T1:1/3",
+          "T1:2/3",
           "T2:0/2"
         ],
         "highConfidence": 7,
@@ -3894,6 +3905,18 @@
           "t2": 0,
           "t3": 6,
           "p": 7,
+          "m": 0,
+          "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-01T20:34:12.420Z",
+          "rc": 8,
+          "s": 76.63,
+          "t1": 2,
+          "t2": 0,
+          "t3": 6,
+          "p": 8,
           "m": 0,
           "n": 0,
           "bc": "waiting"
