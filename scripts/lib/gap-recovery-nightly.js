@@ -286,6 +286,12 @@ function buildNightlyRow({ runId, status, summary, counts, reopened = 0, superse
     authFailedStreak, authOutlets: authFailedOutlets, pendingStuck, pushFailed: row.pushFailed,
     methodErrorRates: row.urlFindMethodErrors, reopened: Math.max(0, reopened - superseded), ceilingHit: row.ceilingHit, ceiling, runFailed, runError: s.error,
   });
+  // BRO-8627: 2 nights of nothing recovered (busy/failed/zero) or a stale ledger. Judged on the
+  // history including tonight's row; skipped for dry runs and the kill switch (alerts stay []).
+  if (status !== 'dry_run' && status !== 'disabled') {
+    const st = require('./gap-nightly-stall').stallAlert([...(prevRows || []), row], nowMs);
+    if (st) row.alerts.push(st);
+  }
   return row;
 }
 

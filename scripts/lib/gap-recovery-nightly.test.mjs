@@ -72,8 +72,8 @@ test('buildNightlyRow: streak builds across nights and raises browser_session_lo
 
 test('auth streak is per site and counts failed nights; push failure is not also run_failed', () => {
   const counts = { openTotal: 1, openRecent: 1, needsDecision: 0 };
-  const a = { attempted: 1, authFailedOutlets: ['thestage'], authOkOutlets: [] };
-  const b = { attempted: 1, authFailedOutlets: ['nyt'], authOkOutlets: [] };
+  const a = { attempted: 1, landed: 1, authFailedOutlets: ['thestage'], authOkOutlets: [] };
+  const b = { attempted: 1, landed: 1, authFailedOutlets: ['nyt'], authOkOutlets: [] };
   const n1 = N.buildNightlyRow({ runId: '1', status: 'ran', summary: a, counts, ceiling: 60, nowMs: NOW - 48 * H });
   const n2 = N.buildNightlyRow({ runId: '2', status: 'ran', summary: b, counts, prevRows: [n1], ceiling: 60, nowMs: NOW - 24 * H });
   assert.equal(n2.authFailedStreak, 1, 'A then B is not a 2-night streak');
