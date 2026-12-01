@@ -206,17 +206,32 @@ function syncIfMissing({ file, env = process.env, run } = {}) {
  * so the commit that follows cannot carry them. Returns the reverted paths.
  */
 function revertLeasedChanges(repoDir, shows) {
+  return leasedChanges(repoDir, shows, { undo: true });
+}
+
+/**
+ * The paths revertLeasedChanges would undo, without touching them. execute-approved-fix counts these as
+ * failed writes before stamping its plan, so a plan whose edit the push will throw away reads 'partial',
+ * not 'applied' (BRO-8597: a Vulture exclusion on a show the lane held was reported applied and lost).
+ */
+function leasedPendingChanges(repoDir, shows) {
+  return leasedChanges(repoDir, shows, { undo: false });
+}
+
+function leasedChanges(repoDir, shows, { undo: doUndo }) {
   const { execFileSync } = require('child_process');
   const leased = new Set(shows);
   if (!leased.size) return [];
   const run = (args) => execFileSync('git', args, { cwd: repoDir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-  const reverted = [];
+  const found = [];
   const inHead = (f) => { try { run(['cat-file', '-e', `HEAD:${f}`]); return true; } catch { return false; } };
   const isLeased = (f) => { const seg = f.split('/'); return leased.has(seg[0] === '_pending' ? seg[1] : seg[0]); }; // _pending/<show>/ mirrors a show dir
   const undo = (f) => {
-    if (inHead(f)) { run(['reset', '--quiet', 'HEAD', '--', f]); run(['checkout', '--', f]); } // tracked: restore from HEAD
-    else { run(['rm', '--quiet', '--cached', '-f', '--ignore-unmatch', '--', f]); fs.rmSync(path.join(repoDir, f), { force: true }); } // new (untracked or staged add): remove
-    reverted.push(f);
+    if (doUndo) {
+      if (inHead(f)) { run(['reset', '--quiet', 'HEAD', '--', f]); run(['checkout', '--', f]); } // tracked: restore from HEAD
+      else { run(['rm', '--quiet', '--cached', '-f', '--ignore-unmatch', '--', f]); fs.rmSync(path.join(repoDir, f), { force: true }); } // new (untracked or staged add): remove
+    }
+    found.push(f);
   };
   const entries = run(['status', '--porcelain', '-z', '--untracked-files=all']).split('\0').filter(Boolean);
   for (let i = 0; i < entries.length; i++) {
@@ -226,12 +241,24 @@ function revertLeasedChanges(repoDir, shows) {
     if (isLeased(file)) undo(file);
     if (source && isLeased(source)) undo(source);
   }
-  return reverted;
+  return found;
+}
+
+/**
+ * execute-approved-fix: the review-text writes this run made that the push will revert under a lease, as
+ * failure reasons (BRO-8597). `guard` is injectable for tests.
+ */
+function leaseHeldWrites(reviewTextsDir, guard = module.exports) {
+  if (!fs.existsSync(path.join(reviewTextsDir, '.git'))) return [];
+  guard.syncIfMissing();
+  const { revert } = guard.revertableShowIds();
+  return guard.leasedPendingChanges(reviewTextsDir, revert).map((f) =>
+    `held back: ${f} is under an opening-night lease (${revert.join(', ')}); the push reverts it, so file a new plan once the lane ends`);
 }
 
 const describe = (l) => `${l.show} leased to ${l.holder}${l.expiresAt ? ` until ${l.expiresAt}` : ''}${l.unknown ? ' (lease store unknown, its press night is tonight and LANE_ONLY_MARKETS covers it, so it waits)' : ''}`;
 
 module.exports = {
   readUnknownMarker, tonightShows, revertableShowIds, DEFAULT_LEASES_FILE, DEFAULT_SHOWS_FILE, leasesFile, showsFile, tonightShowIds, readView,
-  writeBlockedShowIds, leaseSkipReason, partitionLeased, writableShowIds, markUnknown, leasedShowIds, syncIfMissing, revertLeasedChanges, describe,
+  writeBlockedShowIds, leaseSkipReason, partitionLeased, writableShowIds, markUnknown, leasedShowIds, syncIfMissing, revertLeasedChanges, leasedPendingChanges, leaseHeldWrites, describe,
 };

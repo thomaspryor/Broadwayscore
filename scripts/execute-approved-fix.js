@@ -74,6 +74,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.join(__dirname, '..');
 
+
 const USAGE = `execute-approved-fix.js — Executes a human-approved remediation plan from data/pending-fixes/{issue}.json.
 
 Usage:
@@ -730,6 +731,14 @@ async function main() {
   // is not a recovered review. A later action may clear the flag, so re-check each such file
   // after the LAST action; one still held out makes the plan 'partial', never 'applied'.
   for (const reason of require('./lib/ingest-outcome').stillHeldOut(results, require('./lib/review-file-writer').classifyHeldOut)) {
+    failed.push(reason);
+    console.log(`  FAILED: ${reason}`);
+  }
+
+  // BRO-8597: push-review-texts reverts every review-text write under a show an opening-night lane holds
+  // (scripts/opening-night-lease.js enforce). Count those writes as failed now, so the plan reads 'partial'
+  // with the reason, never 'applied' for an edit the push is about to throw away.
+  for (const reason of require('./lib/opening-night-lane/lease-guard').leaseHeldWrites(path.join(ROOT, 'data/review-texts'))) {
     failed.push(reason);
     console.log(`  FAILED: ${reason}`);
   }

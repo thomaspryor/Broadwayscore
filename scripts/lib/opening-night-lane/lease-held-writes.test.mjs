@@ -1,0 +1,52 @@
+// BRO-8597: a fix-plan edit on a show an opening-night lane holds was reported 'applied', then the push
+// reverted it. leaseHeldWrites must report it so execute-approved-fix stamps the plan 'partial'.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+const require = createRequire(import.meta.url);
+const guard = require('./lease-guard.js');
+
+function repo() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lease-held-'));
+  const git = (...a) => execFileSync('git', a, { cwd: dir, stdio: 'pipe' });
+  git('init', '-q'); git('config', 'user.email', 't@t'); git('config', 'user.name', 't');
+  for (const f of ['held-show/vulture.json', 'free-show/review.json']) {
+    fs.mkdirSync(path.join(dir, path.dirname(f)), { recursive: true });
+    fs.writeFileSync(path.join(dir, f), '{}\n');
+  }
+  git('add', '.'); git('commit', '-qm', 'init');
+  return dir;
+}
+const fake = (shows) => ({ syncIfMissing() {}, revertableShowIds: () => ({ revert: shows }), leasedPendingChanges: guard.leasedPendingChanges });
+
+test('an edit under a leased show is reported, and left in place', () => {
+  const dir = repo();
+  fs.writeFileSync(path.join(dir, 'held-show/vulture.json'), '{"isNonReview":true}\n');
+  fs.writeFileSync(path.join(dir, 'free-show/review.json'), '{"x":1}\n');
+  const reasons = guard.leaseHeldWrites(dir, fake(['held-show']));
+  assert.equal(reasons.length, 1);
+  assert.match(reasons[0], /held back: held-show\/vulture\.json is under an opening-night lease \(held-show\)/);
+  // Reporting must not revert: the push step does that.
+  assert.equal(fs.readFileSync(path.join(dir, 'held-show/vulture.json'), 'utf8'), '{"isNonReview":true}\n');
+});
+
+test('no lease, or no review-texts checkout, reports nothing', () => {
+  const dir = repo();
+  fs.writeFileSync(path.join(dir, 'held-show/vulture.json'), '{"isNonReview":true}\n');
+  assert.deepEqual(guard.leaseHeldWrites(dir, fake([])), []);
+  assert.deepEqual(guard.leaseHeldWrites(path.join(dir, 'missing'), fake(['held-show'])), []);
+});
+
+test('revertLeasedChanges still reverts the same paths it reports', () => {
+  const dir = repo();
+  fs.writeFileSync(path.join(dir, 'held-show/vulture.json'), '{"isNonReview":true}\n');
+  fs.writeFileSync(path.join(dir, 'held-show/new.json'), '{}\n');
+  assert.deepEqual(guard.leasedPendingChanges(dir, ['held-show']).sort(), ['held-show/new.json', 'held-show/vulture.json']);
+  assert.deepEqual(guard.revertLeasedChanges(dir, ['held-show']).sort(), ['held-show/new.json', 'held-show/vulture.json']);
+  assert.equal(fs.readFileSync(path.join(dir, 'held-show/vulture.json'), 'utf8'), '{}\n');
+  assert.equal(fs.existsSync(path.join(dir, 'held-show/new.json')), false);
+});
