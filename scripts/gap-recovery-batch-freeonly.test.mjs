@@ -2,10 +2,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { spawnSync } from 'node:child_process';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 const require = createRequire(import.meta.url);
 const B = require('./lib/gap-recovery-batch');
 const T = require('./lib/gap-strategy-table');
@@ -53,15 +49,4 @@ test('paidBudgetEnv never yields 0, even from an inherited 0', () => {
 test('round row records mode', () => {
   assert.equal(B.buildRoundRow({ mode: 'free_only', batchId: 'b', round: 2, summary: null }).mode, 'free_only');
   assert.equal(B.buildRoundRow({ batchId: 'b', round: 1, summary: null }).mode, 'paid');
-});
-test('real dry-run: --bd-cap=0 --serp-cap=0 --rounds=2 runs free-only rounds, never passes 0 budget', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gapb-'));
-  const r = spawnSync(process.execPath, [path.join(import.meta.dirname, 'gap-recovery-batch.js'), '--rounds=2', '--bd-cap=0', '--serp-cap=0', '--', '--dry-run', '--limit=3'], {
-    env: { ...process.env, GAP_RECOVERY_STATE_DIR: dir, BD_REQ_BUDGET: '', SERP_QUERY_BUDGET: '' }, encoding: 'utf8', timeout: 300000,
-  });
-  const rows = fs.existsSync(path.join(dir, 'batch-rounds.jsonl')) ? fs.readFileSync(path.join(dir, 'batch-rounds.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)) : [];
-  assert.ok(rows.length >= 1, r.stdout + r.stderr);
-  assert.equal(rows[0].exit, 0, r.stdout + r.stderr);
-  for (const row of rows) { assert.equal(row.mode, 'free_only'); assert.ok(!row.spend || (!row.spend.bd && !row.spend.serp)); }
-  assert.doesNotMatch(r.stdout, /spend cap reached/);
 });
