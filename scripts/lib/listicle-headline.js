@@ -25,7 +25,7 @@ const fold = (x) => String(x || '').replace(/[\u2018\u2019\u201C\u201D]/g, "'");
 const escapeRx = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function isListicleHeadline(title, showTitles = []) {
   let t = fold(title);
-  for (const name of [].concat(showTitles).filter(Boolean)) {
+  for (const name of [].concat(showTitles).filter((n) => typeof n === 'string' && n.trim().length >= 3)) {
     t = t.replace(new RegExp(escapeRx(fold(name)), 'gi'), ' ');
   }
   if (LISTICLE_COUNT.test(t)) return true;

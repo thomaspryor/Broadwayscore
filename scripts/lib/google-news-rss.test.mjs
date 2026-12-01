@@ -442,3 +442,12 @@ test('BRO-8597 review follow-up: guide wording and two media words never drop a 
   assert.equal(isListicleHeadline('Television and film stars light up a new Cherry Orchard'), false);
   assert.equal(isListicleHeadline('Holiday guide: books, movies, TV and theater to enjoy'), true);
 });
+
+test('BRO-8597: show titles with regex characters or under 3 letters are handled safely', () => {
+  const { isListicleHeadline } = require('./listicle-headline.js');
+  // Metacharacters in a show title are escaped, not treated as a pattern.
+  assert.equal(isListicleHeadline('Kimberly Akimbo? review: a sweet return', ['Kimberly Akimbo?']), false);
+  assert.equal(isListicleHeadline('Hadestown (Original) and 9 other holiday shows: our picks', ['Hadestown (Original)']), true);
+  // A one- or two-letter title is never stripped, so it cannot hide the media words.
+  assert.equal(isListicleHeadline('Oh: the week in TV, movies, music and books', ['Oh']), true);
+});
