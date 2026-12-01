@@ -53,4 +53,24 @@ function loginUrlFirstOrder(a) {
   return { order: [...rest.slice(0, i), 'URL_FIND', ...rest.slice(i)], applied: true };
 }
 
-module.exports = { LOGIN_URL_FIRST_OUTLETS, urlFindTried, loginUrlFirstApplies, loginUrlFirstOrder };
+/**
+ * A login-url-first row whose URL_FIND gets no slot tonight (paid + free caps,
+ * or the URL_FIND time slice spent) must not lose the browser read it had
+ * before BRO-8630: re-plan it with URL_FIND closed. `c.reselect` is the
+ * driver's selectStrategy closure. Returns the replacement candidate or null.
+ */
+function noSlotFallback(c) {
+  if (!c || !c.loginUrlFirst || typeof c.reselect !== 'function') return null;
+  const sel = c.reselect({ URL_FIND: { ok: false, reason: 'url_find_no_slot' } });
+  if (!sel || !sel.strategy || sel.strategy === 'URL_FIND') return null;
+  return { ...c, strategy: sel.strategy, skipped: sel.skipped || [], loginUrlFirst: false, urlFindFreeOnly: undefined };
+}
+
+// Gate codes on a found link's FREE read that mean "right link, only the teaser":
+// the logged-in browser can read the full article there.
+const TEASER_CODES = new Set(['too_short', 'not_longer', 'not_materially_longer']);
+function teaserHandoffCode(outletId, code) {
+  return LOGIN_URL_FIRST_OUTLETS.includes(outletId) && TEASER_CODES.has(code);
+}
+
+module.exports = { LOGIN_URL_FIRST_OUTLETS, urlFindTried, loginUrlFirstApplies, loginUrlFirstOrder, noSlotFallback, teaserHandoffCode };

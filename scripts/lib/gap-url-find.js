@@ -579,10 +579,14 @@ function refusedUrlsFromRows(rows) {
  * outlet's logged-in browser tonight, or null. Pure.
  * @param {{ok:boolean, foundUnreadable?:Array<{url:string, code:string, method?:string}>}} got
  */
-function walledHandoffLink(got, { browserGateOpen, browserEnabled, hasAdapter }) {
+function walledHandoffLink(got, { browserGateOpen, browserEnabled, hasAdapter, outletId = null }) {
   if (!got || got.ok || !browserGateOpen || !browserEnabled || !hasAdapter) return null;
   const { WALLED_REASONS } = require('./gap-strategies');
-  return (got.foundUnreadable || []).find((u) => u && u.url && WALLED_REASONS.has(u.code)) || null;
+  const found = (got.foundUnreadable || []).filter((u) => u && u.url);
+  // BRO-8630: on a login-url-first outlet a found link whose free read was only the teaser
+  // (too_short / not_longer) is read by the login too; a real wall still goes first.
+  const { teaserHandoffCode } = require('./gap-login-url-first');
+  return found.find((u) => WALLED_REASONS.has(u.code)) || found.find((u) => teaserHandoffCode(outletId, u.code)) || null;
 }
 
 /**
@@ -885,7 +889,7 @@ function urlFindPriority(tierOf) {
  * the END of the run, after everything else. The rest wait. Pure: returns a
  * new array (with .skippedUrlFind), never mutates the input.
  */
-function planUrlFindWork(work, { paidSlots, freeSlots = 0, tierOf, freeInPlace = false, freshFirst = false }) {
+function planUrlFindWork(work, { paidSlots, freeSlots = 0, tierOf, freeInPlace = false, freshFirst = false, noSlot = null }) {
   // BRO-8277: the driver's --fresh-first order also decides who gets a URL_FIND slot.
   const PO = require('./gap-plan-order');
   // No intake lane here (Codex ship-check): it would let ~12 new arrivals a day take every paid slot from retries.
@@ -903,6 +907,7 @@ function planUrlFindWork(work, { paidSlots, freeSlots = 0, tierOf, freeInPlace =
       if (c.strategy !== 'URL_FIND') out.push(c);
       else if (paidSet.has(c)) out.push({ ...c, urlFindFreeOnly: false });
       else if (freeSet.has(c)) out.push({ ...c, urlFindFreeOnly: true });
+      else if (noSlot) { const f = noSlot(c); if (f) out.push(f); } // BRO-8630: keep its other route tonight
     }
     out.skippedUrlFind = uf.length - paid.length - free.length;
     return out;

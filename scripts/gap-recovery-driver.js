@@ -183,6 +183,7 @@ function planCandidates({ dir, shows, outlets, ledgerIndex, runGates }) {
     });
     const sel = owned ? { strategy: null, skipped: [{ strategy: 'ANY', reason: owned }] } : reselect();
     out.push({
+      loginUrlFirst: !!sel.loginUrlFirst, // BRO-8630: URL_FIND moved before the login read; no slot -> the browser reads instead
       reviewKey, filePath, showId: row.showId, file: row.file, outletId: review.outletId || row.outletId,
       outlet: review.outlet, criticName: review.criticName, source: review.source, url: review.url || null,
       gapClass: row.gapClass, subclass: row.subclass, recency: row.recency, contentTier: review.contentTier || null,
@@ -460,6 +461,7 @@ function planUrlFind(cands, paidSlots, freeSlots) {
   const outlets = reg.outlets || reg;
   return require('./lib/gap-url-find').planUrlFindWork(cands.filter((c) => c.strategy), {
     paidSlots, freeSlots, freeInPlace: true, freshFirst: OPTS.freshFirst, tierOf: (id) => (outlets[id] && outlets[id].tier) || null,
+    noSlot: require('./lib/gap-login-url-first').noSlotFallback, // BRO-8630
   });
 }
 
@@ -622,7 +624,12 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
 
   try {
     for (let i = 0; i < work.length; i++) {
-      const c = work[i];
+      let c = work[i];
+      // BRO-8630: a login-url-first row whose URL_FIND cannot run tonight (cap or slice spent) gets its browser read instead.
+      if (c.strategy === 'URL_FIND' && c.loginUrlFirst && ((!c.urlFindFreeOnly && urlFindRuns >= URL_FIND_MAX_PER_RUN) || PO.urlFindSliceExhausted(urlFindSpentMs, process.env, sliceOpts))) {
+        const f = require('./lib/gap-login-url-first').noSlotFallback(c);
+        if (f) { console.log(`  ${c.reviewKey}: no URL_FIND slot left, ${f.strategy} instead`); c = f; }
+      }
       let strategy = c.strategy;
       try {
       if (Date.now() - start > OPTS.timeBudgetMs) { console.log('\nTime budget reached.'); SUMMARY.timeBudgetHit = true; break; }
@@ -694,6 +701,7 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
           browserGateOpen: !runGates.BROWSER_SESSION,
           browserEnabled: require('./lib/gap-strategy-table').STRATEGY_FLAGS.BROWSER_SESSION.enabled,
           hasAdapter: adapterUsable(c.outletId, { explicitOutlets: OPTS.outlets }),
+          outletId: c.outletId, // BRO-8630: a teaser read of the found link also goes to the login (washpost/newyorker)
         });
         if (walled) {
           const ad = adapterFor(c.outletId);

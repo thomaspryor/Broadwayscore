@@ -187,7 +187,7 @@ function selectStrategy({ gapClass, hasUrl, hasAdapter, outletId = null, urlFind
     if (g && !g.ok) { skipped.push({ strategy: s, reason: g.reason }); continue; }
     const e = eligible(s);
     if (!e.ok) { skipped.push({ strategy: s, reason: e.reason }); continue; }
-    return { strategy: s, skipped };
+    return { strategy: s, skipped, loginUrlFirst: luf.applied && s === 'URL_FIND' };
   }
   return { strategy: null, skipped };
 }

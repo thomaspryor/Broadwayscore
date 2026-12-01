@@ -79,3 +79,37 @@ test('URL_FIND index candidates never keep a default port through the https upgr
   assert.deepEqual(urls, ['https://www.newyorker.com/goings-on-about-town/theatre/kinky-boots-2', 'https://www.newyorker.com/magazine/2013/04/15/kinky-boots-review']);
   assert.equal(UF.stripDefaultPort('http://example.com:8080/a'), 'http://example.com:8080/a');
 });
+
+// Ship-check P1 (Claude + Codex): a login-url-first row that gets no URL_FIND slot must keep its browser read.
+test('no URL_FIND slot: the row falls back to its browser read, other URL_FIND rows still wait', () => {
+  const UF = require('./gap-url-find.js');
+  const mk = (key, outletId) => {
+    const o = { reviewKey: key, outletId, gapClass: 'PAYWALL_PAGE', hasUrl: true };
+    const s = sel({ gapClass: 'PAYWALL_PAGE', outletId });
+    return { ...o, strategy: s.strategy, loginUrlFirst: !!s.loginUrlFirst, recency: 'historic', attempts: 1,
+      reselect: (g) => sel({ gapClass: 'PAYWALL_PAGE', outletId, runGates: g }) };
+  };
+  const wp = mk('a/washpost--x.json', 'washpost');
+  assert.equal(wp.strategy, 'URL_FIND');
+  assert.equal(wp.loginUrlFirst, true);
+  const plain = { reviewKey: 'b/nytimes--y.json', outletId: 'nytimes', strategy: 'URL_FIND', recency: 'historic', attempts: 1 };
+  const out = UF.planUrlFindWork([wp, plain], { paidSlots: 0, freeSlots: 0, freeInPlace: true, tierOf: () => 1, noSlot: LUF.noSlotFallback });
+  assert.deepEqual(out.map((c) => `${c.reviewKey}:${c.strategy}`), ['a/washpost--x.json:BROWSER_SESSION']);
+  // with a slot it stays URL_FIND first
+  const out2 = UF.planUrlFindWork([wp], { paidSlots: 1, freeSlots: 0, freeInPlace: true, tierOf: () => 1, noSlot: LUF.noSlotFallback });
+  assert.equal(out2[0].strategy, 'URL_FIND');
+  // not a login-url-first row -> no fallback
+  assert.equal(LUF.noSlotFallback(plain), null);
+});
+
+// Codex P1: the right link found but only its teaser read free -> the login reads that link.
+test('teaser of a found link is handed to the login on washpost/newyorker only; a real wall goes first', () => {
+  const UF = require('./gap-url-find.js');
+  const open = { browserGateOpen: true, browserEnabled: true, hasAdapter: true };
+  const got = { ok: false, foundUnreadable: [{ url: 'https://www.washingtonpost.com/a', code: 'too_short', method: 'WAYBACK_CDX' }] };
+  assert.equal(UF.walledHandoffLink(got, { ...open, outletId: 'washpost' }).url, 'https://www.washingtonpost.com/a');
+  assert.equal(UF.walledHandoffLink(got, { ...open, outletId: 'nytimes' }), null);
+  assert.equal(UF.walledHandoffLink(got, { ...open, outletId: 'washpost', hasAdapter: false }), null);
+  const both = { ok: false, foundUnreadable: [got.foundUnreadable[0], { url: 'https://www.washingtonpost.com/b', code: 'paywalled', method: 'SERP' }] };
+  assert.equal(UF.walledHandoffLink(both, { ...open, outletId: 'washpost' }).url, 'https://www.washingtonpost.com/b');
+});
