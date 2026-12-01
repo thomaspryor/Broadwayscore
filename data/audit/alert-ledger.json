@@ -53667,6 +53667,25 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
+    },
+    "dependency-audit:GHSA-ghv9-86vm-4v8m": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "Security issue in cross-spawn — needs a decision (GHSA-ghv9-86vm-4v8m)",
+      "firstSeen": "2026-12-01T22:34:44.883Z",
+      "incidentOpenedAt": "2026-12-01T22:34:44.883Z",
+      "lastSeen": "2026-12-01T22:34:44.883Z",
+      "lastNotifiedAt": "2026-12-01T22:34:44.883Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-8638",
+      "dispatch": {
+        "requestedAt": "2026-12-01T22:34:44.883Z",
+        "mode": "dispatch-at-filing",
+        "runId": "46760800780",
+        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46760800780"
+      }
     }
   }
 }
