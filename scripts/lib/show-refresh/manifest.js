@@ -163,4 +163,23 @@ function invalidManifest(problems) {
   return { schema: MANIFEST_SCHEMA, invalid: true, problems: [...(problems || [])].map(String) };
 }
 
-module.exports = { MANIFEST_SCHEMA, MANIFEST_FILE, SLICE_REQUIRED_FILES, SLICE_OPTIONAL_FILES, SLICE_INPUT_FILES, gitBlobSha, registrySha, imagesSig, buildManifest, verifyManifest, isUsableManifest, invalidManifest };
+/**
+ * BRO-8056: the Vercel `--meta` line naming this build's manifest
+ * (`showRefreshManifestId=<id>`), or null when the built manifest is missing or
+ * unusable. The deploy step stamps it so the deploy gate can require a covered
+ * stamp to belong to the LIVE build, not an older build of the same commit.
+ */
+function manifestMetaArg(file = MANIFEST_FILE, readFile = require('fs').readFileSync) {
+  let m;
+  try { m = JSON.parse(readFile(file, 'utf8')); } catch { return null; }
+  if (!isUsableManifest(m) || typeof m.manifestId !== 'string' || !/^[A-Za-z0-9._:-]{1,128}$/.test(m.manifestId)) return null;
+  return `showRefreshManifestId=${m.manifestId}`;
+}
+
+module.exports = { manifestMetaArg, MANIFEST_SCHEMA, MANIFEST_FILE, SLICE_REQUIRED_FILES, SLICE_OPTIONAL_FILES, SLICE_INPUT_FILES, gitBlobSha, registrySha, imagesSig, buildManifest, verifyManifest, isUsableManifest, invalidManifest };
+
+// `node scripts/lib/show-refresh/manifest.js --meta-arg [file]`: prints the meta line or nothing (exit 0).
+if (require.main === module && process.argv[2] === '--meta-arg') {
+  const line = manifestMetaArg(process.argv[3] || MANIFEST_FILE);
+  if (line) process.stdout.write(`${line}\n`);
+}

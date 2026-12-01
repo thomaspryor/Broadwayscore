@@ -24,7 +24,9 @@
  *     killed, every changed tracked file in show-refresh/coverage.js
  *     COVERED_DATA_FILES, and the publisher's covered.json stamp complete for
  *     this deploy, the current home generation and these exact blob SHAs.
- *     Reader off/unknown => the old decision. Off switch: repo variable
+ *     Reader off/unknown => the old decision. OPT-IN (BRO-8056): only with repo
+ *     variable DEPLOY_SHOW_REFRESH_SKIP_ENABLED=true (GATE_SHOW_REFRESH_SKIP_ENABLED),
+ *     because the static homepage/list pages do not read the store. Off switch:
  *     DEPLOY_SHOW_REFRESH_SKIP_DISABLED=true (GATE_SHOW_REFRESH_SKIP_DISABLED).
  * EVERYTHING else proceeds: unknown baseline, Vercel API failure, git fetch or
  * diff failure, deploy older than the backstop (staleness-backstop), any non-schedule
@@ -246,8 +248,15 @@ const SHOW_REFRESH_COVERED = 'show-refresh-covered';
  * decision of 'data-changed' (so every other outcome, and every run while this
  * returns false, is byte-for-byte the old decision).
  */
-function wantsShowRefreshCheck({ gateDisabled, skipDisabled, eventName, decision }) {
-  return !gateDisabled && !skipDisabled && eventName === 'schedule' && !!decision && decision.proceed === true && decision.reason === 'data-changed';
+// BRO-8056 (pre-flip finding 2): OPT-IN. The homepage, browse and list pages are
+// fully static (they never read the per-show store), so a skipped build leaves
+// their scores stale until the 3h backstop. The owner accepted 3h for browse/lists/
+// rankings (R8, 2026-11-23) but NOT for the homepage (~5 min). Set repo variable
+// DEPLOY_SHOW_REFRESH_SKIP_ENABLED=true only once every surface outside that 3h
+// allowance (homepage first) reads the store, and the anon reader path (not just
+// the service-role reads this gate makes) is proven by show-refresh-store --status.
+function wantsShowRefreshCheck({ gateDisabled, skipDisabled, skipEnabled = false, eventName, decision }) {
+  return skipEnabled === true && !gateDisabled && !skipDisabled && eventName === 'schedule' && !!decision && decision.proceed === true && decision.reason === 'data-changed';
 }
 
 // git diff --quiet exit codes: 0 = no diff, 1 = diff, anything else = error.
@@ -427,6 +436,7 @@ function getBaseline() {
         reviewsBlobSha: j.reviewsBlobSha || null,
         showsBlobSha: j.showsBlobSha || null,
         blobShas: baselineBlobShas(j),
+        showRefreshManifestId: j.showRefreshManifestId || null,
         url: j.url || null,
       };
     } catch {
@@ -446,6 +456,7 @@ function getBaseline() {
       reviewsBlobSha: j.reviewsBlobSha || null,
       showsBlobSha: j.showsBlobSha || null,
       blobShas: baselineBlobShas(j),
+      showRefreshManifestId: j.showRefreshManifestId || null,
       url: j.url || null,
     };
   } catch (e) {
@@ -596,7 +607,7 @@ async function showRefreshCoverage({ baseline, nowShas, deployCreatedMs, env = p
     const asRead = (v) => (v == null ? { state: 'missing' } : { state: 'ok', value: v });
     if (env.GATE_SHOW_REFRESH_JSON) {
       const j = JSON.parse(env.GATE_SHOW_REFRESH_JSON);
-      return cov.evaluateCoverage({ readerOn: j.readerOn ?? null, kill: j.kill || null, homeRead: asRead(j.home), coveredRead: asRead(j.covered), nowShas, dataFiles, baselineSha: baseline.sha });
+      return cov.evaluateCoverage({ readerOn: j.readerOn ?? null, kill: j.kill || null, homeRead: asRead(j.home), coveredRead: asRead(j.covered), nowShas, dataFiles, baselineSha: baseline.sha, baselineManifestId: baseline.showRefreshManifestId || null });
     }
     // Cheap checks first: nothing below runs when the change touches other files.
     const pre = cov.evaluateCoverage({ readerOn: true, kill: { killed: false }, homeRead: null, coveredRead: null, nowShas, dataFiles, baselineSha: baseline.sha });
@@ -611,7 +622,7 @@ async function showRefreshCoverage({ baseline, nowShas, deployCreatedMs, env = p
       store.readJsonObject(state, store.PATHS.home),
       store.readJsonObject(storage, store.PATHS.covered),
     ]);
-    return cov.evaluateCoverage({ readerOn: true, kill: store.effectiveKill(killRead), homeRead, coveredRead, nowShas, dataFiles, baselineSha: baseline.sha });
+    return cov.evaluateCoverage({ readerOn: true, kill: store.effectiveKill(killRead), homeRead, coveredRead, nowShas, dataFiles, baselineSha: baseline.sha, baselineManifestId: baseline.showRefreshManifestId || null });
   } catch (e) {
     return { covered: false, why: `lookup failed (${e.message})` };
   }
@@ -754,7 +765,7 @@ async function main() {
   // skips the build. Looked up only when the decision is 'data-changed', and a
   // strict no-op unless the reader is on for the live production deployment.
   let refresh = null;
-  if (wantsShowRefreshCheck({ gateDisabled, skipDisabled: process.env.GATE_SHOW_REFRESH_SKIP_DISABLED === 'true', eventName, decision })) {
+  if (wantsShowRefreshCheck({ gateDisabled, skipDisabled: process.env.GATE_SHOW_REFRESH_SKIP_DISABLED === 'true', skipEnabled: process.env.GATE_SHOW_REFRESH_SKIP_ENABLED === 'true', eventName, decision })) {
     const deployCreatedMs = baseline.ageSec != null ? baselineFetchedAtMs - Number(baseline.ageSec) * 1000 : null;
     refresh = await showRefreshCoverage({ baseline, nowShas, deployCreatedMs });
     if (refresh.covered) decision = decide({ ...decideInput, showRefreshCovered: true });

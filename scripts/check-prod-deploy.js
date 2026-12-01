@@ -133,6 +133,10 @@ async function fetchLatestProdDeploy({ timeoutMs = 20000 } = {}) {
     showsBlobSha: (dep.meta && dep.meta.showsBlobSha) || null,
     // BRO-3618: every other tracked core-data file (`<name>BlobSha` meta keys).
     blobShas: pickBlobShaMeta(dep.meta),
+    // BRO-8056: manifestId of THIS deployment's show-refresh build manifest
+    // (`--meta showRefreshManifestId=...`). A same-commit rebuild gets a new id,
+    // so the deploy gate can tell a covered stamp for an older build apart.
+    showRefreshManifestId: (dep.meta && dep.meta.showRefreshManifestId) || null,
     url: dep.url,
     createdMs: dep.created,
     ageSec: Math.round((Date.now() - dep.created) / 1000),
@@ -264,7 +268,7 @@ async function main() {
     const done = wait == null || live || Date.now() >= deadline;
     if (done) {
       if (json) {
-        console.log(JSON.stringify({ deployedSha: dep.sha, reviewsBlobSha: dep.reviewsBlobSha, showsBlobSha: dep.showsBlobSha, blobShas: dep.blobShas || {}, url: dep.url, ageSec: dep.ageSec, target: commit, live }, null, 2));
+        console.log(JSON.stringify({ deployedSha: dep.sha, reviewsBlobSha: dep.reviewsBlobSha, showsBlobSha: dep.showsBlobSha, blobShas: dep.blobShas || {}, showRefreshManifestId: dep.showRefreshManifestId || null, url: dep.url, ageSec: dep.ageSec, target: commit, live }, null, 2));
       } else {
         const shortDeployed = dep.sha ? dep.sha.slice(0, 10) : '(unknown)';
         const label = dep.via

@@ -547,7 +547,7 @@ test('BRO-8236 wiring: code_changed flows from the gate to the coalesce step', a
   const files = (now = nowShas) => cov.changedDataFiles(now, baselineBlobShas, gate.DATA_TRACKED_FILES, blobShaMetaKey);
   const evalWith = (o = {}) => cov.evaluateCoverage({
     readerOn: true, kill: { killed: false }, homeRead: { state: 'ok', value: home }, coveredRead: { state: 'ok', value: stamp },
-    nowShas, dataFiles: files(), baselineSha: A, ...o,
+    nowShas, dataFiles: files(), baselineSha: A, baselineManifestId: 'm1', ...o,
   });
   // Routine data-only change: HEAD moved by bookkeeping, site diff clean, core data dirty.
   const dataOnly = { ...base, diffResult: 'clean', dataDiffResult: 'dirty' };
@@ -568,12 +568,15 @@ test('BRO-8236 wiring: code_changed flows from the gate to the coalesce step', a
     assert.deepEqual(decide(dataOnly), { proceed: true, reason: 'data-changed' });
     // The lookup itself only runs for a routine data-changed decision.
     const dc = { proceed: true, reason: 'data-changed' };
-    assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: false, skipDisabled: false, eventName: 'schedule', decision: dc }), true);
-    assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: false, skipDisabled: true, eventName: 'schedule', decision: dc }), false);
-    assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: true, skipDisabled: false, eventName: 'schedule', decision: dc }), false);
-    assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: false, skipDisabled: false, eventName: 'workflow_dispatch', decision: dc }), false);
+    assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: false, skipDisabled: false, skipEnabled: true, eventName: 'schedule', decision: dc }), true);
+    // BRO-8056: opt-in; without the enable variable the gate never looks (static homepage would lag).
+    assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: false, skipDisabled: false, eventName: 'schedule', decision: dc }), false);
+    assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: false, skipDisabled: false, skipEnabled: 'true', eventName: 'schedule', decision: dc }), false, 'only the boolean the env parse produces');
+    assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: false, skipDisabled: true, skipEnabled: true, eventName: 'schedule', decision: dc }), false);
+    assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: true, skipDisabled: false, skipEnabled: true, eventName: 'schedule', decision: dc }), false);
+    assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: false, skipDisabled: false, skipEnabled: true, eventName: 'workflow_dispatch', decision: dc }), false);
     for (const reason of ['content-changed', 'staleness-backstop', 'code-changed', 'explicit-ship']) {
-      assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: false, skipDisabled: false, eventName: 'schedule', decision: { proceed: true, reason } }), false, reason);
+      assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: false, skipDisabled: false, skipEnabled: true, eventName: 'schedule', decision: { proceed: true, reason } }), false, reason);
     }
   });
 
@@ -642,8 +645,32 @@ test('BRO-8236 wiring: code_changed flows from the gate to the coalesce step', a
     assert.deepEqual(decide({ ...dataOnly, gateDisabled: true, showRefreshCovered: true }), { proceed: true, reason: 'kill-switch' });
   });
 
+  test('BRO-8056: a stamp for an older build of the same commit is not covered', () => {
+    // Same-commit rebuild: publicSha still matches, but the live build has a new manifestId
+    // and the reader ignores a home built for m1, so the change would be skipped yet unserved.
+    assert.equal(evalWith({ baselineManifestId: 'm2' }).why, 'stamp-other-build');
+    assert.equal(evalWith({ baselineManifestId: null }).why, 'live-manifest-unknown');
+    assert.equal(evalWith({ baselineManifestId: undefined }).covered, false);
+    assert.equal(evalWith().covered, true);
+  });
+
+  test('BRO-8056: the live manifestId flows from the baseline into the coverage check', async () => {
+    const env = { GATE_SHOW_REFRESH_JSON: JSON.stringify({ readerOn: true, kill: { killed: false }, home, covered: stamp }) };
+    const r = await gate.showRefreshCoverage({ baseline: { sha: A, blobShas: baselineBlobShas, showRefreshManifestId: 'm2' }, nowShas, deployCreatedMs: 1, env });
+    assert.equal(r.why, 'stamp-other-build');
+    const unstamped = await gate.showRefreshCoverage({ baseline: { sha: A, blobShas: baselineBlobShas }, nowShas, deployCreatedMs: 1, env });
+    assert.equal(unstamped.why, 'live-manifest-unknown', 'a deployment without the meta never skips');
+    const fs = await import('node:fs');
+    const y = fs.readFileSync(new URL('../../.github/workflows/vercel-deploy.yml', import.meta.url), 'utf8');
+    assert.match(y, /SR_META=\$\(node scripts\/lib\/show-refresh\/manifest\.js --meta-arg/);
+    assert.match(y, /META_ARGS\+=\(--meta "\$SR_META"\)/);
+    const cpd = fs.readFileSync(new URL('../check-prod-deploy.js', import.meta.url), 'utf8');
+    assert.match(cpd, /showRefreshManifestId: \(dep\.meta && dep\.meta\.showRefreshManifestId\)/);
+    assert.match(cpd, /showRefreshManifestId: dep\.showRefreshManifestId/);
+  });
+
   test('BRO-8397: showRefreshCoverage seam and wiring', async () => {
-    const baseline = { sha: A, blobShas: baselineBlobShas };
+    const baseline = { sha: A, blobShas: baselineBlobShas, showRefreshManifestId: 'm1' };
     const env = { GATE_SHOW_REFRESH_JSON: JSON.stringify({ readerOn: true, kill: { killed: false }, home, covered: stamp }) };
     assert.equal((await gate.showRefreshCoverage({ baseline, nowShas, deployCreatedMs: 1, env })).covered, true);
     const off = { GATE_SHOW_REFRESH_JSON: JSON.stringify({ readerOn: false, kill: { killed: false }, home, covered: stamp }) };
@@ -654,6 +681,9 @@ test('BRO-8236 wiring: code_changed flows from the gate to the coalesce step', a
     const fs = await import('node:fs');
     const y = fs.readFileSync(new URL('../../.github/workflows/vercel-deploy.yml', import.meta.url), 'utf8');
     assert.ok(y.includes('GATE_SHOW_REFRESH_SKIP_DISABLED: ${{ vars.DEPLOY_SHOW_REFRESH_SKIP_DISABLED }}'));
+    assert.ok(y.includes('GATE_SHOW_REFRESH_SKIP_ENABLED: ${{ vars.DEPLOY_SHOW_REFRESH_SKIP_ENABLED }}'));
+    const src = fs.readFileSync(new URL('./should-deploy-gate.js', import.meta.url), 'utf8');
+    assert.match(src, /skipEnabled: process\.env\.GATE_SHOW_REFRESH_SKIP_ENABLED === 'true'/);
   });
 }
 

@@ -327,7 +327,7 @@ test('coverageRecord: a verified publish of every changed show is complete', asy
   // The gate accepts that stamp against that home.
   assert.equal(cov.evaluateCoverage({
     readerOn: true, kill: { killed: false }, homeRead: { state: 'ok', value: homeOf(state) }, coveredRead: { state: 'ok', value: rec },
-    nowShas: { 'reviews.json': 'r', 'shows.json': 's', 'critic-consensus.json': 'c' }, dataFiles: { changed: ['reviews.json'], unknown: [] }, baselineSha: 'p'.repeat(40),
+    nowShas: { 'reviews.json': 'r', 'shows.json': 's', 'critic-consensus.json': 'c' }, dataFiles: { changed: ['reviews.json'], unknown: [] }, baselineSha: 'p'.repeat(40), baselineManifestId: f.m.manifestId,
   }).covered, true);
   // Each doubt flips it to incomplete.
   const mk = (o) => cov.coverageRecord({ plan, head: { shows: f.headShows }, manifest: f.m, writeResult: w, revalidate: reval, dataShas, now: NOW, ...o });
@@ -535,4 +535,15 @@ test('BRO-8397: prune deletes nothing while the kill switch is on or the kill ro
     assert.equal(storage.calls.removeMany.length, 0);
     assert.equal(storage.objs.size, before);
   }
+});
+
+test('BRO-8056: manifestMetaArg stamps a usable manifest only', () => {
+  const { manifestMetaArg } = require('./manifest');
+  const f = fixture();
+  const read = (obj) => () => (typeof obj === 'string' ? obj : JSON.stringify(obj));
+  assert.equal(manifestMetaArg('x', read(f.m)), `showRefreshManifestId=${f.m.manifestId}`);
+  assert.equal(manifestMetaArg('x', () => { throw new Error('ENOENT'); }), null, 'missing file');
+  assert.equal(manifestMetaArg('x', read('{not json')), null, 'bad json');
+  assert.equal(manifestMetaArg('x', read({ usable: false })), null, 'unusable');
+  assert.equal(manifestMetaArg('x', read({ ...f.m, manifestId: 'a b;rm -rf' })), null, 'unsafe id never reaches the shell');
 });

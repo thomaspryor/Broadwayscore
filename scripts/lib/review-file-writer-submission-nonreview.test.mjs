@@ -37,6 +37,40 @@ test('refuses a NEW submission on a ticket reseller or curated listing page', ()
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+// BRO-8593: one url per host from the 25 legacy submit-form files flagged
+// non-review in data/pending-fixes/bro-8593*.json. Each was a venue what's-on,
+// ticket seller or event-listing page; keep them refused so they cannot return.
+test('refuses the venue / ticketing / listing hosts cleaned up in BRO-8593', () => {
+  const dir = tmp();
+  try {
+    for (const [outlet, url] of [
+      ['donmarwarehouse', 'https://www.donmarwarehouse.com/events/a-month-in-the-country/'],
+      ['thelondoner', 'https://www.thelondoner.com/exclusive-offers/a-month-in-the-country'],
+      ['tickpick', 'https://www.tickpick.com/buy-disruption-tickets-the-romulus-linney-courtyard-theatre-at-signature-theatre-8-19-26-7pm/8172172/'],
+      ['lovetheatre', 'https://www.lovetheatre.com/shows/allegra-tickets/'],
+      ['birmingham-rep', 'https://www.birmingham-rep.co.uk/whats-on/anansi-the-spider-2/'],
+      ['openairtheatre', 'https://openairtheatre.com/production/cats'],
+      ['shakespearesglobe', 'https://www.shakespearesglobe.com/whats-on/as-you-like-it/'],
+      ['eventslist', 'https://eventslist.co.uk/london/events/rct-blood-of-my-blood-2026-10-01'],
+      ['zeffy', 'https://www.zeffy.com/en-US/ticketing/tosos-presents-burning-leaves'],
+      ['barbican', 'https://www.barbican.org.uk/whats-on/2026/event/death-note-the-musical'],
+      ['nationaltheatre', 'https://www.nationaltheatre.org.uk/whats-on/golden-boy-2026/'],
+      ['royalcourttheatre', 'https://royalcourttheatre.com/events/man-to-man'],
+      ['eventbrite', 'https://www.eventbrite.com/e/moonrise-a-dinner-experience-at-paradise-club-tickets-1997723558942'],
+      ['noelcowardtheatre', 'https://www.noelcowardtheatre.co.uk/whats-on/the-comedy-about-spies'],
+      ['lwtheatres', 'https://lwtheatres.co.uk/whats-on/the-comedy-about-spies/'],
+      ['seetickets', 'https://everythingculture.seetickets.com/c2/event/the-importance-of-being-oscar/park-theatre/s-545236'],
+      ['bridgetheatre', 'https://www.bridgetheatre.co.uk/whats-on/the-oresteia/'],
+      ['hampsteadtheatre', 'https://www.hampsteadtheatre.com/whats-on/2026/the-urmetazoan/'],
+    ]) {
+      const r = submit(dir, outlet, url);
+      assert.equal(r.guardRefused, true, url);
+      assert.match(r.reason, /^(submitted-non-review-url|listing-page-url): /, url);
+    }
+    assert.equal(fs.existsSync(path.join(dir, SHOW)), false, 'nothing written');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('does not refuse real reviews the broad classifier would have rejected', () => {
   const dir = tmp();
   try {
