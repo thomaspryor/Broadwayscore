@@ -1,29 +1,29 @@
 {
  "city": "los-angeles-ca",
- "today": "2026-11-24",
+ "today": "2026-12-01",
  "models": {
   "gemini": "gemini-3.5-flash-lite",
   "openai": "gpt-5.6-terra"
  },
  "itemsChecked": {
-  "shows": 70,
+  "shows": 72,
   "images": 79,
-  "publishedReviews": 265,
+  "publishedReviews": 286,
   "excludedFiles": 15,
-  "reviewsWithoutText": 25,
+  "reviewsWithoutText": 27,
   "tourStops": 14,
-  "coverageShows": 46,
-  "totalShows": 86,
-  "totalPublished": 306
+  "coverageShows": 49,
+  "totalShows": 98,
+  "totalPublished": 353
  },
- "flaggedByGemini": 93,
- "flaggedByOpenAI": 78,
- "flaggedLocalChecks": 18,
- "flaggedAny": 126,
- "flaggedByBoth": 60,
- "triagedItems": 143,
+ "flaggedByGemini": 96,
+ "flaggedByOpenAI": 81,
+ "flaggedLocalChecks": 17,
+ "flaggedAny": 132,
+ "flaggedByBoth": 61,
+ "triagedItems": 146,
  "confirmed": 59,
- "falsePositives": 84,
+ "falsePositives": 87,
  "fixed": 36,
  "remaining": [
   {
@@ -119,7 +119,7 @@
    "reason": "Review URL verified live and title-matched but absent from our corpus; ingest of registry-known outlets dispatched, others need outlet registry entries."
   }
  ],
- "untriaged": 26,
+ "untriaged": 29,
  "flags": [
   {
    "kind": "show",
@@ -1109,54 +1109,14 @@
    "kind": "show",
    "id": "confederates-regional-2026-fountain-theatre",
    "label": "Confederates",
-   "model": "gemini",
-   "code": "preview-date-missing",
-   "detail": "page 2026-10-28, ours empty"
+   "model": "openai",
+   "code": "page-not-this-production",
+   "detail": "CONFEDERATES"
   },
   {
    "kind": "show",
    "id": "confederates-regional-2026-fountain-theatre",
    "label": "Confederates",
-   "model": "openai",
-   "code": "preview-date-missing",
-   "detail": "page 2026-10-28, ours empty"
-  },
-  {
-   "kind": "show",
-   "id": "confederates-regional-2026-fountain-theatre",
-   "label": "Confederates",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
-   "id": "passing-strange-regional-2026",
-   "label": "Passing Strange",
-   "model": "gemini",
-   "code": "preview-date-missing",
-   "detail": "page 2026-11-04, ours empty"
-  },
-  {
-   "kind": "show",
-   "id": "passing-strange-regional-2026",
-   "label": "Passing Strange",
-   "model": "openai",
-   "code": "preview-date-missing",
-   "detail": "page 2026-11-04, ours empty"
-  },
-  {
-   "kind": "show",
-   "id": "passing-strange-regional-2026",
-   "label": "Passing Strange",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
-   "id": "assassins-regional-2026",
-   "label": "Assassins",
    "model": "local",
    "code": "closing-unsourced",
    "detail": "closingDateSource missing"
@@ -1170,14 +1130,6 @@
    "detail": "page 2026-10-22, ours empty"
   },
   {
-   "kind": "show",
-   "id": "at-the-very-bottom-of-a-body-of-water-regional-2026",
-   "label": "At The Very Bottom of a Body of Water",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
    "kind": "image",
    "id": "barefoot-in-the-park-regional-2026",
    "label": "Barefoot In The Park",
@@ -1189,9 +1141,9 @@
    "kind": "show",
    "id": "the-difficulty-adjustment-regional-2026",
    "label": "The Difficulty Adjustment",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
+   "model": "gemini",
+   "code": "closing-date",
+   "detail": "ours 2026-12-13 / page 2026-11-29"
   },
   {
    "kind": "image",
@@ -1216,22 +1168,6 @@
    "model": "local",
    "code": "no-poster",
    "detail": "show has no images.poster"
-  },
-  {
-   "kind": "show",
-   "id": "thistles-regional-2026",
-   "label": "Thistles",
-   "model": "local",
-   "code": "closing-unsourced",
-   "detail": "closingDateSource missing"
-  },
-  {
-   "kind": "show",
-   "id": "falsettos-regional-2026",
-   "label": "Falsettos",
-   "model": "local",
-   "code": "no-closing-date",
-   "detail": "open show without closingDate"
   },
   {
    "kind": "show",
@@ -1274,6 +1210,46 @@
    "detail": "closingDateSource missing"
   },
   {
+   "kind": "show",
+   "id": "road-show-regional-2026",
+   "label": "Road Show",
+   "model": "local",
+   "code": "closing-unsourced",
+   "detail": "closingDateSource missing"
+  },
+  {
+   "kind": "show",
+   "id": "rosa-regional-2026",
+   "label": "Rosa",
+   "model": "local",
+   "code": "closing-unsourced",
+   "detail": "closingDateSource missing"
+  },
+  {
+   "kind": "show",
+   "id": "she-loves-me-regional-2026",
+   "label": "She Loves Me",
+   "model": "local",
+   "code": "closing-unsourced",
+   "detail": "closingDateSource missing"
+  },
+  {
+   "kind": "show",
+   "id": "romeo-and-juliet-time-enough-for-love-regional-2026",
+   "label": "Romeo and Juliet: Time Enough for Love",
+   "model": "local",
+   "code": "closing-unsourced",
+   "detail": "closingDateSource missing"
+  },
+  {
+   "kind": "show",
+   "id": "madam-scrooge-a-christmas-carol-musical-regional-2026",
+   "label": "Madam Scrooge: A Christmas Carol Musical",
+   "model": "local",
+   "code": "closing-unsourced",
+   "detail": "closingDateSource missing"
+  },
+  {
    "kind": "review",
    "id": "a-case-for-the-existence-of-god-regional-2026|https://www.artsbeatla.com/2026/09/a-case-for-the-existence-of-god|terry morgan",
    "label": "A Case for the Existence of God | ArtsBeatLA / Terry Morgan",
@@ -1291,59 +1267,35 @@
   },
   {
    "kind": "review",
+   "id": "candide-regional-2026|https://www.sfcv.org/articles/review/la-operas-candide-joy-not-perfect|region",
+   "label": "Candide | SF Classical Voice / Region",
+   "model": "gemini",
+   "code": "byline",
+   "detail": "ours \"Region\" / article \"Jim Farber\""
+  },
+  {
+   "kind": "review",
+   "id": "candide-regional-2026|https://www.sfcv.org/articles/review/la-operas-candide-joy-not-perfect|region",
+   "label": "Candide | SF Classical Voice / Region",
+   "model": "openai",
+   "code": "byline",
+   "detail": "ours \"Region\" / article \"Jim Farber\""
+  },
+  {
+   "kind": "review",
+   "id": "confederates-regional-2026-fountain-theatre|https://stageraw.com/stage-raw-youth-journalism-feature-confederates|steven morris",
+   "label": "Confederates | Stage Raw / Steven Morris",
+   "model": "gemini",
+   "code": "byline",
+   "detail": "ours \"Steven Morris\" / article \"Daks McClettie II and Nedra Ryan Taylor\""
+  },
+  {
+   "kind": "review",
    "id": "crossing-delancey-regional-2026|https://stageraw.com/crossing-delancey|iris mann",
    "label": "Crossing Delancey | Stage Raw / Iris Mann",
    "model": "openai",
    "code": "wrong-production",
    "detail": "Theatre 40, 241 S. Moreno Dr., Beverly Hills."
-  },
-  {
-   "kind": "review",
-   "id": "dear-evan-hansen-la-regional-2026|https://www.newyorktheatreguide.com/reviews/dear-evan-hansen|margret echeverria",
-   "label": "Dear Evan Hansen | New York Theatre Guide / Margret Echeverria",
-   "model": "gemini",
-   "code": "wrong-production",
-   "detail": "Broadway's Music Box Theater proves a perfect fit for this sensitive musical starring a sensational Ben Platt"
-  },
-  {
-   "kind": "review",
-   "id": "dear-evan-hansen-la-regional-2026|https://www.newyorktheatreguide.com/reviews/dear-evan-hansen|margret echeverria",
-   "label": "Dear Evan Hansen | New York Theatre Guide / Margret Echeverria",
-   "model": "gemini",
-   "code": "publish-date",
-   "detail": "ours 2026-11-16 / article 2017-09-22"
-  },
-  {
-   "kind": "review",
-   "id": "dear-evan-hansen-la-regional-2026|https://www.newyorktheatreguide.com/reviews/dear-evan-hansen|margret echeverria",
-   "label": "Dear Evan Hansen | New York Theatre Guide / Margret Echeverria",
-   "model": "gemini",
-   "code": "pre-run-date",
-   "detail": "article dated 2017-09-22, run opens 2026-11-02"
-  },
-  {
-   "kind": "review",
-   "id": "dear-evan-hansen-la-regional-2026|https://www.newyorktheatreguide.com/reviews/dear-evan-hansen|margret echeverria",
-   "label": "Dear Evan Hansen | New York Theatre Guide / Margret Echeverria",
-   "model": "openai",
-   "code": "wrong-production",
-   "detail": "\"Broadway's Music Box Theater proves a perfect fit\""
-  },
-  {
-   "kind": "review",
-   "id": "dear-evan-hansen-la-regional-2026|https://www.newyorktheatreguide.com/reviews/dear-evan-hansen|margret echeverria",
-   "label": "Dear Evan Hansen | New York Theatre Guide / Margret Echeverria",
-   "model": "openai",
-   "code": "publish-date",
-   "detail": "ours 2026-11-16 / article 2017-09-22"
-  },
-  {
-   "kind": "review",
-   "id": "dear-evan-hansen-la-regional-2026|https://www.newyorktheatreguide.com/reviews/dear-evan-hansen|margret echeverria",
-   "label": "Dear Evan Hansen | New York Theatre Guide / Margret Echeverria",
-   "model": "openai",
-   "code": "pre-run-date",
-   "detail": "article dated 2017-09-22, run opens 2026-11-02"
   },
   {
    "kind": "review",
@@ -1363,22 +1315,6 @@
   },
   {
    "kind": "review",
-   "id": "destiny-of-desire-regional-2026|https://aroundthetownchicago.com/theatre-reviews/destiny-of-desire|",
-   "label": "Destiny of Desire | Around the Town Chicago / null",
-   "model": "gemini",
-   "code": "wrong-production",
-   "detail": "The Goodman Theatre"
-  },
-  {
-   "kind": "review",
-   "id": "destiny-of-desire-regional-2026|https://aroundthetownchicago.com/theatre-reviews/destiny-of-desire|",
-   "label": "Destiny of Desire | Around the Town Chicago / null",
-   "model": "openai",
-   "code": "wrong-production",
-   "detail": "\"This is a co-production with South Coast Repertory in Costa Mesa, California, and I am glad that The Goodman decided to be adventurous\""
-  },
-  {
-   "kind": "review",
    "id": "destiny-of-desire-regional-2026|https://laexcites.com/2026/11/17/destiny-of-desire-mark-taper-forum-adrian-javier|imaan jalali",
    "label": "Destiny of Desire | LA Excites / Imaan Jalali",
    "model": "gemini",
@@ -1392,6 +1328,62 @@
    "model": "openai",
    "code": "non-review:interview",
    "detail": "An interview with Adrián Javier that describes the Taper production as “the funniest show to come around in a long time.”"
+  },
+  {
+   "kind": "review",
+   "id": "destiny-of-desire-regional-2026|https://ladramacriticscircle.com/destiny-of-desire-center-theatre-group|",
+   "label": "Destiny of Desire | Los Angeles Drama Critics Circle / null",
+   "model": "gemini",
+   "code": "non-review:roundup",
+   "detail": "This is a roundup article featuring quotes and excerpts reviewing Destiny of Desire at the Mark Taper Forum alongside other productions."
+  },
+  {
+   "kind": "review",
+   "id": "destiny-of-desire-regional-2026|https://ladramacriticscircle.com/destiny-of-desire-center-theatre-group|",
+   "label": "Destiny of Desire | Los Angeles Drama Critics Circle / null",
+   "model": "gemini",
+   "code": "publish-date",
+   "detail": "ours 2026-11-18 / article 2026-11-23"
+  },
+  {
+   "kind": "review",
+   "id": "destiny-of-desire-regional-2026|https://ladramacriticscircle.com/destiny-of-desire-center-theatre-group|",
+   "label": "Destiny of Desire | Los Angeles Drama Critics Circle / null",
+   "model": "openai",
+   "code": "publish-date",
+   "detail": "ours 2026-11-18 / article 2026-11-23"
+  },
+  {
+   "kind": "review",
+   "id": "destiny-of-desire-regional-2026|https://ticketholdersla.com/current-reviews|travis michael holder",
+   "label": "Destiny of Desire | Ticket Holders LA / Travis Michael Holder",
+   "model": "gemini",
+   "code": "wrong-production",
+   "detail": "Nacho Ate Spiderman, now making its west coast premiere at the Ruskin Group Theatre"
+  },
+  {
+   "kind": "review",
+   "id": "destiny-of-desire-regional-2026|https://ticketholdersla.com/current-reviews|travis michael holder",
+   "label": "Destiny of Desire | Ticket Holders LA / Travis Michael Holder",
+   "model": "gemini",
+   "code": "non-review:roundup",
+   "detail": "The article reviews 'Nacho Ate Spiderman' and Fritz Coleman's 'Unassisted Residency', not 'Destiny of Desire'."
+  },
+  {
+   "kind": "review",
+   "id": "destiny-of-desire-regional-2026|https://ticketholdersla.com/current-reviews|travis michael holder",
+   "label": "Destiny of Desire | Ticket Holders LA / Travis Michael Holder",
+   "model": "openai",
+   "code": "wrong-production",
+   "detail": "Nacho Ate Spiderman, now making its west coast premiere at the Ruskin Group Theatre"
+  },
+  {
+   "kind": "review",
+   "id": "destiny-of-desire-regional-2026|https://ticketholdersla.com/current-reviews|travis michael holder",
+   "label": "Destiny of Desire | Ticket Holders LA / Travis Michael Holder",
+   "model": "openai",
+   "code": "non-review:roundup",
+   "detail": "The article is a roundup reviewing Nacho Ate Spiderman and discussing Fritz Coleman's Unassisted Residency, not Destiny of Desire."
   },
   {
    "kind": "review",
@@ -1440,6 +1432,54 @@
    "model": "local",
    "code": "pull-quote-not-in-text",
    "detail": "It's all très charmant (but also très talky), which is why audiences will thank producer Charles A. Duncombe and director Frédérique Michel "
+  },
+  {
+   "kind": "review",
+   "id": "little-women-regional-2026|https://latheatrebites.com/little-women-the-musical-musical-theatre-west-review|",
+   "label": "Little Women | LA Theatre Bites / null",
+   "model": "openai",
+   "code": "non-review:other",
+   "detail": "The text is a promotional synopsis and does not identify a theatre, company, city, critic, or review verdict."
+  },
+  {
+   "kind": "review",
+   "id": "little-women-regional-2026|https://www.theatrebloom.com/2026/10/little-women-at-mad|jaki demarest and alan duda",
+   "label": "Little Women | Theatre Bloom / Jaki Demarest & Alan Duda",
+   "model": "gemini",
+   "code": "wrong-production",
+   "detail": "Little Women going up at Goddard’s Music and Drama Club (MAD)... Barney & Bea Rec Center— 9998 Good Luck Rd, in Greenbelt, MD 20771"
+  },
+  {
+   "kind": "review",
+   "id": "little-women-regional-2026|https://www.theatrebloom.com/2026/10/little-women-at-mad|jaki demarest and alan duda",
+   "label": "Little Women | Theatre Bloom / Jaki Demarest & Alan Duda",
+   "model": "openai",
+   "code": "wrong-production",
+   "detail": "“Little Women plays through November 22nd 2026 with MAD (Goddard’s Music and Drama club) ... at the Barney & Bea Rec Center ... in Greenbelt, MD”"
+  },
+  {
+   "kind": "review",
+   "id": "nacho-ate-spiderman-regional-2026|https://ladramacriticscircle.com/nacho-ate-spiderman-the-ruskin-group-theatre|",
+   "label": "Nacho Ate Spiderman | Los Angeles Drama Critics Circle / null",
+   "model": "gemini",
+   "code": "non-review:roundup",
+   "detail": "This is a roundup article featuring excerpts of reviews for Nacho Ate Spiderman at the Ruskin Group Theatre alongside other productions."
+  },
+  {
+   "kind": "review",
+   "id": "nacho-ate-spiderman-regional-2026|https://ladramacriticscircle.com/nacho-ate-spiderman-the-ruskin-group-theatre|",
+   "label": "Nacho Ate Spiderman | Los Angeles Drama Critics Circle / null",
+   "model": "gemini",
+   "code": "publish-date",
+   "detail": "ours 2026-11-14 / article 2026-11-23"
+  },
+  {
+   "kind": "review",
+   "id": "nacho-ate-spiderman-regional-2026|https://ladramacriticscircle.com/nacho-ate-spiderman-the-ruskin-group-theatre|",
+   "label": "Nacho Ate Spiderman | Los Angeles Drama Critics Circle / null",
+   "model": "openai",
+   "code": "publish-date",
+   "detail": "ours 2026-11-14 / article 2026-11-23"
   },
   {
    "kind": "review",
@@ -1584,6 +1624,54 @@
    "model": "gemini",
    "code": "missing-review-candidate",
    "detail": "Los Angeles Drama Critics Circle / Jonas Schwartz 2026-09-26 https://ladramacritics.com/the-visit-pasadena-playhouse/"
+  },
+  {
+   "kind": "coverage",
+   "id": "wild-child-regional-2026",
+   "label": "Wild Child",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "LA Theatrix / Anita W. Harris 2026-09-17 https://www.latheatrix.com/post/review-wild-child-at-laguna-playhouse"
+  },
+  {
+   "kind": "coverage",
+   "id": "wild-child-regional-2026",
+   "label": "Wild Child",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "On The Reels / R.C. Samo 2026-09-15 https://www.onthereels.com/p/wild-child-is-mild-when-it-comes"
+  },
+  {
+   "kind": "coverage",
+   "id": "wild-child-regional-2026",
+   "label": "Wild Child",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Orange Curtain Review / Patrick Chavis 2026-09-15 https://theorangecurtainrev.com/world-premiere-wild-child-the-musical-laguna-playhouse-review/"
+  },
+  {
+   "kind": "coverage",
+   "id": "wild-child-regional-2026",
+   "label": "Wild Child",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Culture OC / Joel Beers 2026-09-16 https://cultureoc.org/wild-child-has-some-growing-up-to-do/"
+  },
+  {
+   "kind": "coverage",
+   "id": "wild-child-regional-2026",
+   "label": "Wild Child",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "LA Theatrix / Anita W. Harris 2026-09-17 https://www.latheatrix.com/post/review-wild-child-at-laguna-playhouse"
+  },
+  {
+   "kind": "coverage",
+   "id": "wild-child-regional-2026",
+   "label": "Wild Child",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Stage and Cinema / Michael M. Landman-Karny 2026-09-17 https://stageandcinema.com/2026/09/17/wild-child-laguna-playhouse/"
   },
   {
    "kind": "coverage",
@@ -2679,39 +2767,7 @@
    "label": "Passing Strange",
    "model": "openai",
    "code": "missing-review-candidate",
-   "detail": "The Nerds of Color / Edward Hong 2026-11-09 https://thenerdsofcolor.org/2026/11/09/a-los-angeles-theatre-review-passing-strange/"
-  },
-  {
-   "kind": "coverage",
-   "id": "passing-strange-regional-2026",
-   "label": "Passing Strange",
-   "model": "openai",
-   "code": "missing-review-candidate",
-   "detail": "Larchmont Buzz / Carol M. Becker 2026-11-12 https://larchmontbuzz.com/theater/passing-strange-is-starting-to-feel-real/"
-  },
-  {
-   "kind": "coverage",
-   "id": "passing-strange-regional-2026",
-   "label": "Passing Strange",
-   "model": "openai",
-   "code": "missing-review-candidate",
    "detail": "TicketHoldersLA / Travis Michael Holder 2026-11-18 https://www.ticketholdersla.com/current-reviews/"
-  },
-  {
-   "kind": "coverage",
-   "id": "at-the-very-bottom-of-a-body-of-water-regional-2026",
-   "label": "At The Very Bottom of a Body of Water",
-   "model": "gemini",
-   "code": "missing-review-candidate",
-   "detail": "Stage Raw / Steven Leigh Morris 2026-11-04 https://stageraw.com/at-the-very-bottom-of-a-body-of-water/"
-  },
-  {
-   "kind": "coverage",
-   "id": "at-the-very-bottom-of-a-body-of-water-regional-2026",
-   "label": "At The Very Bottom of a Body of Water",
-   "model": "openai",
-   "code": "missing-review-candidate",
-   "detail": "Stage Raw / Steven Leigh Morris 2026-11-04 https://stageraw.com/stage-raw-review-at-the-very-bottom-of-a-body-of-water/"
   }
  ]
 }

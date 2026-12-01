@@ -1,32 +1,34 @@
 {
  "city": "los-angeles-ca",
- "week": "2026-W48",
- "today": "2026-11-24",
- "findings": 17,
+ "week": "2026-W49",
+ "today": "2026-12-01",
+ "findings": 19,
  "byClass": {
   "1": 0,
-  "2": 0,
-  "3": 8,
+  "2": 1,
+  "3": 9,
   "4": 0,
   "6": 9
  },
- "newFindings": 2,
+ "newFindings": 4,
  "newByClass": {
   "1": 0,
-  "2": 0,
-  "3": 2,
+  "2": 1,
+  "3": 3,
   "4": 0,
   "6": 0
  },
  "provenance": 0,
  "newProvenance": 0,
  "plan": null,
- "card": "BRO-8257",
+ "card": "BRO-8642",
  "findingKeys": [
   "review:a-case-for-the-existence-of-god-regional-2026|https://www.artsbeatla.com/2026/09/a-case-for-the-existence-of-god|terry morgan:wrong-production",
-  "review:dear-evan-hansen-la-regional-2026|https://www.newyorktheatreguide.com/reviews/dear-evan-hansen|margret echeverria:wrong-production",
-  "review:destiny-of-desire-regional-2026|https://aroundthetownchicago.com/theatre-reviews/destiny-of-desire|:wrong-production",
+  "review:candide-regional-2026|https://www.sfcv.org/articles/review/la-operas-candide-joy-not-perfect|region:byline",
+  "review:destiny-of-desire-regional-2026|https://ticketholdersla.com/current-reviews|travis michael holder:non-review:roundup",
+  "review:destiny-of-desire-regional-2026|https://ticketholdersla.com/current-reviews|travis michael holder:wrong-production",
   "review:lakefront-regional-2026|https://stageraw.com/stage-raw-review-lakefront|lovell estell iii:wrong-production",
+  "review:little-women-regional-2026|https://www.theatrebloom.com/2026/10/little-women-at-mad|jaki demarest and alan duda:wrong-production",
   "review:the-case-book-of-c-auguste-dupin-regional-2026|https://accessiblyliveoffline.wordpress.com/2026/09/27/three-and-a-half-decades-after-the-fact|:wrong-production",
   "review:the-physicists-regional-2026|https://stageraw.com/stage-raw-review-the-physicists|lovell estell iii:wrong-production",
   "review:the-visit-regional-2026|https://stageraw.com/stage-raw-review-the-visit|steven morris:non-review:roundup",
@@ -43,13 +45,13 @@
  ],
  "fresh": [
   {
-   "key": "review:dear-evan-hansen-la-regional-2026|https://www.newyorktheatreguide.com/reviews/dear-evan-hansen|margret echeverria:wrong-production",
-   "cls": 3,
+   "key": "review:candide-regional-2026|https://www.sfcv.org/articles/review/la-operas-candide-joy-not-perfect|region:byline",
+   "cls": 2,
    "kind": "review",
-   "id": "dear-evan-hansen-la-regional-2026|https://www.newyorktheatreguide.com/reviews/dear-evan-hansen|margret echeverria",
-   "label": "Dear Evan Hansen | New York Theatre Guide / Margret Echeverria",
-   "code": "wrong-production",
-   "detail": "Broadway's Music Box Theater proves a perfect fit for this sensitive musical starring a sensational Ben Platt",
+   "id": "candide-regional-2026|https://www.sfcv.org/articles/review/la-operas-candide-joy-not-perfect|region",
+   "label": "Candide | SF Classical Voice / Region",
+   "code": "byline",
+   "detail": "ours \"Region\" / article \"Jim Farber\"",
    "models": [
     "gemini",
     "openai"
@@ -57,13 +59,41 @@
    "fix": null
   },
   {
-   "key": "review:destiny-of-desire-regional-2026|https://aroundthetownchicago.com/theatre-reviews/destiny-of-desire|:wrong-production",
+   "key": "review:destiny-of-desire-regional-2026|https://ticketholdersla.com/current-reviews|travis michael holder:wrong-production",
    "cls": 3,
    "kind": "review",
-   "id": "destiny-of-desire-regional-2026|https://aroundthetownchicago.com/theatre-reviews/destiny-of-desire|",
-   "label": "Destiny of Desire | Around the Town Chicago / null",
+   "id": "destiny-of-desire-regional-2026|https://ticketholdersla.com/current-reviews|travis michael holder",
+   "label": "Destiny of Desire | Ticket Holders LA / Travis Michael Holder",
    "code": "wrong-production",
-   "detail": "The Goodman Theatre",
+   "detail": "Nacho Ate Spiderman, now making its west coast premiere at the Ruskin Group Theatre",
+   "models": [
+    "gemini",
+    "openai"
+   ],
+   "fix": null
+  },
+  {
+   "key": "review:destiny-of-desire-regional-2026|https://ticketholdersla.com/current-reviews|travis michael holder:non-review:roundup",
+   "cls": 3,
+   "kind": "review",
+   "id": "destiny-of-desire-regional-2026|https://ticketholdersla.com/current-reviews|travis michael holder",
+   "label": "Destiny of Desire | Ticket Holders LA / Travis Michael Holder",
+   "code": "non-review:roundup",
+   "detail": "The article reviews 'Nacho Ate Spiderman' and Fritz Coleman's 'Unassisted Residency', not 'Destiny of Desire'.",
+   "models": [
+    "gemini",
+    "openai"
+   ],
+   "fix": null
+  },
+  {
+   "key": "review:little-women-regional-2026|https://www.theatrebloom.com/2026/10/little-women-at-mad|jaki demarest and alan duda:wrong-production",
+   "cls": 3,
+   "kind": "review",
+   "id": "little-women-regional-2026|https://www.theatrebloom.com/2026/10/little-women-at-mad|jaki demarest and alan duda",
+   "label": "Little Women | Theatre Bloom / Jaki Demarest & Alan Duda",
+   "code": "wrong-production",
+   "detail": "Little Women going up at Goddard’s Music and Drama Club (MAD)... Barney & Bea Rec Center— 9998 Good Luck Rd, in Greenbelt, MD 20771",
    "models": [
     "gemini",
     "openai"

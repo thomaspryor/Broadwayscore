@@ -1,32 +1,32 @@
 {
  "city": "boston-ma",
- "today": "2026-11-24",
+ "today": "2026-12-01",
  "models": {
   "gemini": "gemini-3.5-flash-lite",
   "openai": "gpt-5.6-terra"
  },
  "itemsChecked": {
-  "shows": 13,
+  "shows": 16,
   "images": 0,
-  "publishedReviews": 86,
+  "publishedReviews": 110,
   "excludedFiles": 0,
-  "reviewsWithoutText": 30,
+  "reviewsWithoutText": 20,
   "tourStops": 0,
-  "coverageShows": 9,
-  "totalShows": 45,
-  "totalPublished": 182
+  "coverageShows": 12,
+  "totalShows": 54,
+  "totalPublished": 190
  },
- "flaggedByGemini": 13,
- "flaggedByOpenAI": 15,
- "flaggedLocalChecks": 7,
- "flaggedAny": 26,
- "flaggedByBoth": 9,
- "triagedItems": 3,
- "confirmed": 0,
- "falsePositives": 3,
- "fixed": 0,
+ "flaggedByGemini": 18,
+ "flaggedByOpenAI": 22,
+ "flaggedLocalChecks": 5,
+ "flaggedAny": 31,
+ "flaggedByBoth": 14,
+ "triagedItems": 5,
+ "confirmed": 1,
+ "falsePositives": 4,
+ "fixed": 1,
  "remaining": [],
- "untriaged": 26,
+ "untriaged": 31,
  "flags": [
   {
    "kind": "show",
@@ -110,27 +110,35 @@
   },
   {
    "kind": "show",
-   "id": "in-old-age-regional-2026",
-   "label": "In Old Age",
+   "id": "a-new-era-regional-2026",
+   "label": "A New Era",
+   "model": "gemini",
+   "code": "preview-date-missing",
+   "detail": "page 2026-07-17, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "a-new-era-regional-2026",
+   "label": "A New Era",
+   "model": "openai",
+   "code": "preview-date-missing",
+   "detail": "page 2026-07-17, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "buyer-and-cellar-hub-regional-2026",
+   "label": "Buyer and Cellar",
    "model": "gemini",
    "code": "venue",
-   "detail": "ours \"ArtsEmerson, Boston, MA\" / page \"Jackie Liebergott Black Box Theatre, Emerson Paramount Center\""
+   "detail": "ours \"Hub Theatre Company of Boston, Boston, MA\" / page \"Club Café\""
   },
   {
    "kind": "show",
-   "id": "in-old-age-regional-2026",
-   "label": "In Old Age",
+   "id": "buyer-and-cellar-hub-regional-2026",
+   "label": "Buyer and Cellar",
    "model": "openai",
    "code": "venue",
-   "detail": "ours \"ArtsEmerson, Boston, MA\" / page \"Jackie Liebergott Black Box Theatre, Emerson Paramount Center\""
-  },
-  {
-   "kind": "show",
-   "id": "bouncers-regional-2026",
-   "label": "Bouncers",
-   "model": "local",
-   "code": "no-closing-date",
-   "detail": "open show without closingDate"
+   "detail": "ours \"Hub Theatre Company of Boston, Boston, MA\" / page \"Club Cafe\""
   },
   {
    "kind": "review",
@@ -154,7 +162,23 @@
    "label": "1972 | WBUR / Jacquinn Sinclair",
    "model": "gemini",
    "code": "non-review:roundup",
-   "detail": "The article reviews two productions, 'The Wash' and '1972', with positive assessments for both."
+   "detail": "This article is a theater roundup reviewing three different productions, including '1972' at the American Repertory Theater."
+  },
+  {
+   "kind": "review",
+   "id": "1972-regional-2026|https://www.wbur.org/news/2026/11/06/women-who-fought-back-take-center-stage-in-the-wash-1972-and-the-getaway-driver|jacquinn sinclair",
+   "label": "1972 | WBUR / Jacquinn Sinclair",
+   "model": "openai",
+   "code": "non-review:roundup",
+   "detail": "The critic calls ART's world-premiere musical “spellbinding” and praises its music and cast."
+  },
+  {
+   "kind": "review",
+   "id": "a-midsummer-nights-dream-regional-2026|https://stageandcinema.com/2026/08/05/a-midsummer-nights-dream-review-commonwealth-shakespeare|lynne weiss",
+   "label": "A Midsummer Night's Dream | Stage and Cinema / Lynne Weiss",
+   "model": "gemini",
+   "code": "star-band",
+   "detail": "article prints ★★★★★ should score 91-100, scored 79"
   },
   {
    "kind": "review",
@@ -230,35 +254,51 @@
   },
   {
    "kind": "review",
-   "id": "purpose-regional-2026||",
-   "label": "purpose-regional-2026 | Broadway News",
-   "model": "local",
-   "code": "no-url",
-   "detail": ""
+   "id": "frozen-regional-2026|https://rachelsreviewstheatre.com/2026/11/27/frozen-becomes-alive-with-dance-at-the-ruth-review|",
+   "label": "Frozen | Rachel Reviews Theatre / null",
+   "model": "gemini",
+   "code": "wrong-production",
+   "detail": "In the case of the production of Frozen at The Ruth Theater they have elevated it with a world of dance I won't soon forget."
   },
   {
    "kind": "review",
-   "id": "purpose-regional-2026||",
-   "label": "purpose-regional-2026 | New York Theatre Guide",
-   "model": "local",
-   "code": "no-url",
-   "detail": ""
+   "id": "frozen-regional-2026|https://rachelsreviewstheatre.com/2026/11/27/frozen-becomes-alive-with-dance-at-the-ruth-review|",
+   "label": "Frozen | Rachel Reviews Theatre / null",
+   "model": "openai",
+   "code": "wrong-production",
+   "detail": "“If you are looking to see Frozen in Utah County you can't go wrong with The Ruth's production.”"
   },
   {
    "kind": "review",
-   "id": "purpose-regional-2026||",
-   "label": "purpose-regional-2026 | TheaterMania",
-   "model": "local",
-   "code": "no-url",
-   "detail": ""
+   "id": "in-old-age-regional-2026|https://www.theatermirror.net/two-couples-each-on-the-verge-of-connection-take-different-paths-in-in-old-age-and-frankie-johnny-in-the-clair-de-lune|shelley a sackett",
+   "label": "In Old Age | The Theater Mirror / Shelley A. Sackett",
+   "model": "gemini",
+   "code": "non-review:roundup",
+   "detail": "This is a roundup review covering both productions, highly praising 'In Old Age'."
   },
   {
    "kind": "review",
-   "id": "purpose-regional-2026||",
-   "label": "purpose-regional-2026 | TheWrap",
-   "model": "local",
-   "code": "no-url",
-   "detail": ""
+   "id": "in-old-age-regional-2026|https://www.theatermirror.net/two-couples-each-on-the-verge-of-connection-take-different-paths-in-in-old-age-and-frankie-johnny-in-the-clair-de-lune|shelley a sackett",
+   "label": "In Old Age | The Theater Mirror / Shelley A. Sackett",
+   "model": "openai",
+   "code": "non-review:roundup",
+   "detail": "The review strongly praises In Old Age while sharply criticizing Frankie & Johnny in the Clair de Lune."
+  },
+  {
+   "kind": "review",
+   "id": "in-old-age-regional-2026|https://www.theatermirror.net/two-couples-each-on-the-verge-of-connection-take-different-paths-in-in-old-age-and-frankie-johnny-in-the-clair-de-lune|shelley a sackett",
+   "label": "In Old Age | The Theater Mirror / Shelley A. Sackett",
+   "model": "openai",
+   "code": "score-vs-text",
+   "detail": "text reads mixed, score 89"
+  },
+  {
+   "kind": "review",
+   "id": "m-refractions-from-an-evil-act-regional-2026|https://www.theatermirror.net|mike hoban",
+   "label": "M: Refractions from an Evil Act | The Theater Mirror / Mike Hoban",
+   "model": "openai",
+   "code": "score-vs-text",
+   "detail": "text reads rave, score 79"
   },
   {
    "kind": "review",
@@ -443,6 +483,30 @@
    "model": "openai",
    "code": "missing-review-candidate",
    "detail": "onbostonstages / Rich Fahey 2026-08-17 https://onbostonstages.blog/2026/08/17/its-back-to-the-80s-in-nsmts-lively-rock-of-ages/"
+  },
+  {
+   "kind": "coverage",
+   "id": "come-from-away-north-regional-2026",
+   "label": "Come From Away",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Boston Arts Diary / Charles Munitz 2026-09-17 https://bostonartsdiary.com/wordpress/2026/09/come-from-away/"
+  },
+  {
+   "kind": "coverage",
+   "id": "all-my-sons-regional-2026",
+   "label": "All My Sons",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "The New England Theatre Geek / Kitty Drexel 2026-09-22 https://newenglandtheatregeek.com/2026/09/22/dear-dead-days-beyond-recall-all-my-sons/"
+  },
+  {
+   "kind": "coverage",
+   "id": "all-my-sons-regional-2026",
+   "label": "All My Sons",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "onbostonstages / Rich Fahey 2026-09-24 https://onbostonstages.blog/2026/09/24/many-years-later-all-my-sons-is-still-teaching-us/"
   }
  ]
 }

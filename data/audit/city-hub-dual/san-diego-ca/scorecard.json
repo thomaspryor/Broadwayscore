@@ -1,32 +1,32 @@
 {
  "city": "san-diego-ca",
- "today": "2026-11-24",
+ "today": "2026-12-01",
  "models": {
   "gemini": "gemini-3.5-flash-lite",
   "openai": "gpt-5.6-terra"
  },
  "itemsChecked": {
-  "shows": 17,
+  "shows": 20,
   "images": 0,
-  "publishedReviews": 94,
+  "publishedReviews": 109,
   "excludedFiles": 0,
-  "reviewsWithoutText": 49,
+  "reviewsWithoutText": 32,
   "tourStops": 0,
-  "coverageShows": 9,
-  "totalShows": 51,
-  "totalPublished": 162
+  "coverageShows": 12,
+  "totalShows": 59,
+  "totalPublished": 170
  },
- "flaggedByGemini": 19,
- "flaggedByOpenAI": 20,
+ "flaggedByGemini": 26,
+ "flaggedByOpenAI": 23,
  "flaggedLocalChecks": 1,
- "flaggedAny": 23,
- "flaggedByBoth": 17,
+ "flaggedAny": 30,
+ "flaggedByBoth": 20,
  "triagedItems": 6,
  "confirmed": 0,
  "falsePositives": 6,
  "fixed": 0,
  "remaining": [],
- "untriaged": 23,
+ "untriaged": 30,
  "flags": [
   {
    "kind": "show",
@@ -277,20 +277,132 @@
    "detail": "page says touring production"
   },
   {
-   "kind": "review",
-   "id": "carrie-the-musical-regional-2026|https://www.broadwayworld.com/louisville/article/review-carrie-the-musical-at-the-carnegie-20261028|taylor clemons",
-   "label": "Carrie: The Musical | BroadwayWorld / Taylor Clemons",
+   "kind": "show",
+   "id": "arcadia-regional-2026",
+   "label": "Arcadia",
    "model": "gemini",
-   "code": "wrong-production",
-   "detail": "The Carnegie 1028 Scott St Covington, KY 41011"
+   "code": "closing-date",
+   "detail": "ours 2026-08-09 / page 2026-08-16"
+  },
+  {
+   "kind": "show",
+   "id": "arcadia-regional-2026",
+   "label": "Arcadia",
+   "model": "gemini",
+   "code": "preview-date-missing",
+   "detail": "page 2026-07-15, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "arcadia-regional-2026",
+   "label": "Arcadia",
+   "model": "openai",
+   "code": "closing-date",
+   "detail": "ours 2026-08-09 / page 2026-08-16"
+  },
+  {
+   "kind": "show",
+   "id": "arcadia-regional-2026",
+   "label": "Arcadia",
+   "model": "openai",
+   "code": "preview-date-missing",
+   "detail": "page 2026-07-15, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "cyrano-regional-2026",
+   "label": "Cyrano",
+   "model": "gemini",
+   "code": "preview-date-missing",
+   "detail": "page 2026-07-18, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "cyrano-regional-2026",
+   "label": "Cyrano",
+   "model": "openai",
+   "code": "closing-date",
+   "detail": "ours 2026-08-16 / page 2026-08-23"
+  },
+  {
+   "kind": "show",
+   "id": "cyrano-regional-2026",
+   "label": "Cyrano",
+   "model": "openai",
+   "code": "preview-date-missing",
+   "detail": "page 2026-07-18, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "cyrano-regional-2026",
+   "label": "Cyrano",
+   "model": "openai",
+   "code": "venue",
+   "detail": "ours \"The Old Globe, San Diego, CA\" / page \"Sheryl and Harvey White Theatre, Conrad Prebys Theatre Center\""
+  },
+  {
+   "kind": "show",
+   "id": "scapin-regional-2026",
+   "label": "Scapin",
+   "model": "gemini",
+   "code": "preview-date-missing",
+   "detail": "page 2026-07-22, ours empty"
+  },
+  {
+   "kind": "show",
+   "id": "ha-ha-ha-ha-ha-ha-ha-regional-2026",
+   "label": "ha ha ha ha ha ha ha",
+   "model": "gemini",
+   "code": "venue",
+   "detail": "ours \"La Jolla Playhouse, La Jolla, CA\" / page \"Mandell Weiss Forum\""
+  },
+  {
+   "kind": "show",
+   "id": "ha-ha-ha-ha-ha-ha-ha-regional-2026",
+   "label": "ha ha ha ha ha ha ha",
+   "model": "gemini",
+   "code": "category",
+   "detail": "page says touring production"
+  },
+  {
+   "kind": "show",
+   "id": "ha-ha-ha-ha-ha-ha-ha-regional-2026",
+   "label": "ha ha ha ha ha ha ha",
+   "model": "openai",
+   "code": "category",
+   "detail": "page says touring production"
+  },
+  {
+   "kind": "show",
+   "id": "august-rush-regional-2027",
+   "label": "August Rush",
+   "model": "local",
+   "code": "closing-unsourced",
+   "detail": "closingDateSource missing"
   },
   {
    "kind": "review",
-   "id": "carrie-the-musical-regional-2026|https://www.broadwayworld.com/louisville/article/review-carrie-the-musical-at-the-carnegie-20261028|taylor clemons",
-   "label": "Carrie: The Musical | BroadwayWorld / Taylor Clemons",
+   "id": "a-christmas-carol-regional-2026|https://www.broadwayworld.com/new-hampshire/article/review-a-christmas-carol-the-musical-at-seacoast-repertory-theatre-20261128|dan marois",
+   "label": "A Christmas Carol | BroadwayWorld / Dan Marois",
+   "model": "gemini",
+   "code": "wrong-production",
+   "detail": "Review: A CHRISTMAS CAROL: THE MUSICAL at Seacoast Repertory Theatre"
+  },
+  {
+   "kind": "review",
+   "id": "a-christmas-carol-regional-2026|https://www.broadwayworld.com/new-hampshire/article/review-a-christmas-carol-the-musical-at-seacoast-repertory-theatre-20261128|dan marois",
+   "label": "A Christmas Carol | BroadwayWorld / Dan Marois",
    "model": "openai",
    "code": "wrong-production",
-   "detail": "The Carnegie 1028 Scott St Covington, KY 41011"
+   "detail": "Seacoast Repertory Theatre brings its own take of the story with A Christmas Carol: The Musical"
+  },
+  {
+   "kind": "review",
+   "id": "boy-my-greatness-regional-2026|https://www.broadwayworld.com/san-diego/article/review-boy-my-greatness-at-loud-fridge-theatre-group-20260708|erinmarie reiter",
+   "label": "Boy My Greatness | BroadwayWorld / ErinMarie Reiter",
+   "model": "gemini",
+   "code": "wrong-production",
+   "detail": "Loud Fridge Theatre Group's production"
   },
   {
    "kind": "review",
@@ -302,35 +414,27 @@
   },
   {
    "kind": "review",
-   "id": "the-cottage-regional-2026||",
-   "label": "the-cottage-regional-2026 | Cititour",
-   "model": "local",
-   "code": "no-url",
-   "detail": ""
+   "id": "mean-girls-moonlight-regional-2026|https://www.broadwayworld.com/new-hampshire/article/review-mean-girls-at-seacoast-repertory-theatre-20260615|dan marois",
+   "label": "Mean Girls | BroadwayWorld / Dan Marois",
+   "model": "gemini",
+   "code": "wrong-production",
+   "detail": "At the Seacoast Rep, you can relive the best and worst of high school"
   },
   {
    "kind": "review",
-   "id": "the-cottage-regional-2026||",
-   "label": "the-cottage-regional-2026 | Entertainment Weekly",
-   "model": "local",
-   "code": "no-url",
-   "detail": ""
+   "id": "mean-girls-moonlight-regional-2026|https://www.broadwayworld.com/new-hampshire/article/review-mean-girls-at-seacoast-repertory-theatre-20260615|dan marois",
+   "label": "Mean Girls | BroadwayWorld / Dan Marois",
+   "model": "openai",
+   "code": "wrong-production",
+   "detail": "At the Seacoast Rep, you can relive the best and worst of high school"
   },
   {
    "kind": "review",
-   "id": "the-cottage-regional-2026||",
-   "label": "the-cottage-regional-2026 | New York Stage Review",
-   "model": "local",
-   "code": "no-url",
-   "detail": ""
-  },
-  {
-   "kind": "review",
-   "id": "the-cottage-regional-2026||",
-   "label": "the-cottage-regional-2026 | New York Theatre Guide",
-   "model": "local",
-   "code": "no-url",
-   "detail": ""
+   "id": "much-ado-about-nothing-regional-2026|https://www.davidcoddon.com/theatre-reviews/stage-west-much-ado-about-nothing-at-the-old-globe|",
+   "label": "Much Ado About Nothing | Stage West / null",
+   "model": "openai",
+   "code": "score-vs-text",
+   "detail": "text reads rave, score 81"
   },
   {
    "kind": "coverage",
@@ -355,14 +459,6 @@
    "model": "gemini",
    "code": "missing-review-candidate",
    "detail": "The San Diego Voice & Viewpoint / Barbara Smith 2026-08-13 https://sdvoice.info/the-family-albums-focus-on-home/"
-  },
-  {
-   "kind": "coverage",
-   "id": "the-family-album-regional-2026",
-   "label": "The Family Album",
-   "model": "gemini",
-   "code": "missing-review-candidate",
-   "detail": "Stage West / David Coddon 2026-08-13 http://www.davidcoddon.com/theatre-reviews.html"
   },
   {
    "kind": "coverage",
@@ -434,14 +530,6 @@
    "label": "Hairspray",
    "model": "openai",
    "code": "missing-review-candidate",
-   "detail": "Stage West (David Coddon) / David Coddon 2026-06-19 https://www.davidcoddon.com/theatre-reviews/archives/06-2026"
-  },
-  {
-   "kind": "coverage",
-   "id": "hairspray-regional-2026",
-   "label": "Hairspray",
-   "model": "openai",
-   "code": "missing-review-candidate",
    "detail": "HeadTopics (mirror of San Diego Union-Tribune content) /  2026-06-16 https://us.headtopics.com/news/review-new-village-s-hairspray-is-fun-but-uneven-84577484"
   },
   {
@@ -467,14 +555,6 @@
    "model": "gemini",
    "code": "missing-review-candidate",
    "detail": "Vanguard Culture / Kristen Nevarez Schweizer 2026-07-16 https://vanguardculture.com/the-buzz-trading-cinematography-for-choreography-north-by-northwest-at-the-old-globe/"
-  },
-  {
-   "kind": "coverage",
-   "id": "north-by-northwest-old-regional-2026",
-   "label": "North by Northwest",
-   "model": "openai",
-   "code": "missing-review-candidate",
-   "detail": "Stage West / David Coddon 2026-07-10 https://www.davidcoddon.com/theatre-reviews/category/all"
   },
   {
    "kind": "coverage",
@@ -526,14 +606,6 @@
   },
   {
    "kind": "coverage",
-   "id": "arcadia-regional-2026",
-   "label": "Arcadia",
-   "model": "openai",
-   "code": "missing-review-candidate",
-   "detail": "Stage West / David L. Coddon 2026-07-25 https://www.davidcoddon.com/theatre-reviews/stage-west-arcadia-at-cygnet-theatre"
-  },
-  {
-   "kind": "coverage",
    "id": "cyrano-regional-2026",
    "label": "Cyrano",
    "model": "gemini",
@@ -542,35 +614,11 @@
   },
   {
    "kind": "coverage",
-   "id": "cyrano-regional-2026",
-   "label": "Cyrano",
-   "model": "openai",
-   "code": "missing-review-candidate",
-   "detail": "Stage West / David Coddon 2026-07-24 https://www.davidcoddon.com/theatre-reviews/category/all"
-  },
-  {
-   "kind": "coverage",
    "id": "scapin-regional-2026",
    "label": "Scapin",
    "model": "gemini",
    "code": "missing-review-candidate",
    "detail": "Culture Vulture / Lynne Friedmann 2026-08-06 https://culturevulture.net"
-  },
-  {
-   "kind": "coverage",
-   "id": "scapin-regional-2026",
-   "label": "Scapin",
-   "model": "gemini",
-   "code": "missing-review-candidate",
-   "detail": "Stage West / David Coddon 2026-07-26 http://www.davidcoddon.com"
-  },
-  {
-   "kind": "coverage",
-   "id": "scapin-regional-2026",
-   "label": "Scapin",
-   "model": "openai",
-   "code": "missing-review-candidate",
-   "detail": "Stage West / David L. Coddon 2026-07-26 https://www.davidcoddon.com/theatre-reviews/stage-west-scapin-at-north-coast-repertory-theatre"
   },
   {
    "kind": "coverage",
@@ -598,11 +646,35 @@
   },
   {
    "kind": "coverage",
-   "id": "much-ado-about-nothing-regional-2026",
-   "label": "Much Ado About Nothing",
+   "id": "we-will-rock-you-regional-2026",
+   "label": "We Will Rock You",
+   "model": "gemini",
+   "code": "missing-review-candidate",
+   "detail": "San Diego Jewish World / Eva Trieger 2026-08-25 https://www.sdjewishworld.com/2026/08/25/rock-music-battles-conformity-in-dystopian-society/"
+  },
+  {
+   "kind": "coverage",
+   "id": "we-will-rock-you-regional-2026",
+   "label": "We Will Rock You",
    "model": "openai",
    "code": "missing-review-candidate",
-   "detail": "STAGE WEST / David L. Coddon 2026-08-10 https://www.davidcoddon.com/theatre-reviews/stage-west-much-ado-about-nothing-at-the-old-globe"
+   "detail": "Carol's Theatre Reviews / Carol Davis 2026-08-18 https://gilatwo.blogspot.com/2026/08/we-will-rock-you-rocks-audience-at-new.html"
+  },
+  {
+   "kind": "coverage",
+   "id": "we-will-rock-you-regional-2026",
+   "label": "We Will Rock You",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "Picked RAW Peeled / Lonnie Burstein Hewitt 2026-08-18 https://pickedrawpeeled.blogspot.com/2026/08/queen-comes-to-carlsbad-good-songs-good.html"
+  },
+  {
+   "kind": "coverage",
+   "id": "we-will-rock-you-regional-2026",
+   "label": "We Will Rock You",
+   "model": "openai",
+   "code": "missing-review-candidate",
+   "detail": "San Diego Jewish World / Eva Trieger 2026-08-25 https://www.sdjewishworld.com/2026/08/25/rock-music-battles-conformity-in-dystopian-society/"
   }
  ]
 }
