@@ -235,6 +235,34 @@ function extractSierzByline(text) {
   return text && String(text).trim().length > 200 ? { name: "Aleks Sierz", known: true } : null;
 }
 
+// The Morning Star (morningstaronline.co.uk) has no scrapable author field; the critic is printed
+// twice in the page head: in capitals in the standfirst ("SIMON PARSONS applauds a ...") and in title
+// case in the author box that precedes the "Recent" sidebar ("[Pic: Alex Brenner] Simon Parsons Recent
+// Theatre Review / ..."). 15 of 20 stored reviews sat as Unknown (BRO-8605). A name counts only when the
+// two agree, so a capitalised caption ("OUTSTANDING:", "SAVING UTOPIA:") or a title in capitals ("AS
+// YOU LIKE IT") is never read as the critic. Older pages with no capitals standfirst: the author box
+// right after a picture credit's closing bracket ("[Sarah Lee] Ruby Fischer Recent").
+const MS_BOX_RE = /(?:^|[\s\]])(\p{Lu}[\p{Ll}'’-]+(?:\s+\p{Lu}[\p{L}'’-]+){1,2})\s+Recent\b/gu;
+const MS_CAPS_RE = /(?<![\p{L}'’-])(\p{Lu}[\p{Lu}'’-]+(?:\s+\p{Lu}[\p{Lu}'’-]+){1,2})(?![\p{L}'’-])/gu;
+function extractMorningStarByline(text) {
+  if (!text) return null;
+  const head = String(text).slice(0, 1200).replace(/\s+/g, " ");
+  const boxes = [...head.matchAll(MS_BOX_RE)].map((m) => m[1]);
+  if (!boxes.length) return null;
+  const key = (n) => n.toLowerCase().replace(/’/g, "'");
+  for (const m of head.matchAll(MS_CAPS_RE)) {
+    const caps = key(m[1]);
+    const hit = boxes.find((b) => key(b) === caps || key(b).endsWith(" " + caps));
+    if (hit) {
+      const name = printedPerson(hit.split(/\s+/).slice(-caps.split(" ").length).join(" "));
+      if (name) return { name, known: true };
+    }
+  }
+  const bracket = /\]\s+(\p{Lu}[\p{Ll}'’-]+\s+\p{Lu}[\p{L}'’-]+)\s+Recent\b/u.exec(head);
+  const name = bracket && printedPerson(bracket[1]);
+  return name ? { name, known: true } : null;
+}
+
 const BYLINE_EXTRACTORS = {
   "plays-international": extractPlaysInternationalByline,
   "theater-scene": extractTheaterSceneByline,
@@ -250,6 +278,7 @@ const BYLINE_EXTRACTORS = {
   "the-show-report": extractShowReportByline,
   "islingtontribune": extractIslingtonTribuneByline,
   "sierz-co-uk": extractSierzByline,
+  "the-morning-star": extractMorningStarByline,
 };
 
 /**
@@ -361,6 +390,7 @@ function otherNamedCriticAtOutlet(seenKeys, outletKey, criticKey) {
 }
 
 module.exports = {
+  extractMorningStarByline,
   otherNamedCriticAtOutlet,
   tailCreditBelongsToSibling,
   extractBylineFromText,
