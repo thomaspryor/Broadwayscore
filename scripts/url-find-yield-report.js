@@ -7,21 +7,16 @@
  *
  *   node scripts/url-find-yield-report.js [--ledger=PATH] [--days=14] [--since=ISO] [--json]
  *
- * Default ledger: the Mac's live gap-recovery ledger
- * (~/.broadwayscore-state/gap-recovery/attempts.jsonl), else the repo copy.
+ * Default ledger: the driver's own (ledgerPathDefault: GAP_RECOVERY_LEDGER_PATH,
+ * else the Mac's live ~/.broadwayscore-state ledger, else the data/audit mirror).
  * Prints the --days window, plus a second section from --since (e.g. the
  * BRO-8542 landing, 2026-11-30T08:39:24Z) when given.
  */
 const fs = require('fs');
-const os = require('os');
-const path = require('path');
 const Y = require('./lib/url-find-yield-report');
 
 const arg = (k) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : null; };
-const ledger = arg('ledger') || [
-  path.join(process.env.GAP_RECOVERY_STATE_DIR || path.join(os.homedir(), '.broadwayscore-state', 'gap-recovery'), 'attempts.jsonl'),
-  path.join(__dirname, '..', 'data', 'audit', 'gap-recovery-attempts.jsonl'),
-].find((p) => fs.existsSync(p));
+const ledger = arg('ledger') || require('./lib/gap-recovery-ledger').ledgerPathDefault();
 if (!ledger || !fs.existsSync(ledger)) { console.error('no ledger found (pass --ledger=PATH)'); process.exit(2); }
 const days = Number(arg('days') || 14);
 const since = arg('since');

@@ -45,4 +45,4 @@ function urlFindMethodErrorRates(rows, { nowMs = Date.now(), hours = 24, thresho
 }
 
 
-module.exports = { urlFindMethodErrorRates, METHOD_FAIL_STATUS };
+module.exports = { urlFindMethodErrorRates, METHOD_FAIL_STATUS, isMostlyAnswered };
