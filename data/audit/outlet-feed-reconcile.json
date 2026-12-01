@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T02:57:00.842Z",
+  "generatedAt": "2026-12-01T05:25:36.030Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -124,6 +124,11 @@
       "openingDate": "2026-11-27"
     },
     {
+      "id": "the-old-man-and-the-old-moon-regional-2026",
+      "title": "The Old Man and The Old Moon",
+      "openingDate": "2026-11-26"
+    },
+    {
       "id": "are-you-even-indian-off-west-end-2026",
       "title": "Are You Even Indian?",
       "openingDate": "2026-11-25"
@@ -140,6 +145,10 @@
     },
     {
       "showId": "the-complete-works-of-jane-austen-abridged-regional-2026",
+      "reason": "no data/review-texts directory for this show"
+    },
+    {
+      "showId": "madam-scrooge-a-christmas-carol-musical-regional-2026",
       "reason": "no data/review-texts directory for this show"
     }
   ],
@@ -164,12 +173,25 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 950,
-  "matchedGaps": 0,
+  "itemsScanned": 946,
+  "matchedGaps": 1,
   "possibleGaps": 1,
   "gaps": [
+    {
+      "showId": "a-kidman-carol-off-broadway-2026",
+      "title": "A Kidman Carol",
+      "level": "matched",
+      "outletId": "times-square-chronicles",
+      "url": "https://t2conline.com/a-kidman-carol-where-exactly-is-the-magic/",
+      "headline": "A Kidman Carol: Where Exactly Is the Magic?",
+      "publishDate": "2026-12-01"
+    },
     {
       "showId": "dick-whittington-and-his-cat-off-west-end-2026",
       "title": "Dick Whittington And His Cat",
