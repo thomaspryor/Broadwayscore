@@ -76,6 +76,22 @@ function freeOnlyArgs(passthrough) {
   return [...passthrough.filter((a) => !a.startsWith('--strategy=')), `--strategy=${keep.join(',')}`];
 }
 
+/**
+ * BRO-8628: the driver's paid-budget env for a round. Never 0 (the driver reads 0 as unlimited), including a 0
+ * inherited from the operator's env; a free-only round pins both to 1 as defense in depth behind the strategy filter.
+ */
+function paidBudgetEnv(rem, mode, env = process.env) {
+  const one = (remaining, inherited) => {
+    if (mode === 'free_only') return '1';
+    if (remaining != null && remaining > 0) return String(remaining);
+    return Number(inherited) === 0 && inherited !== undefined && inherited !== '' ? '1' : undefined;
+  };
+  const out = {};
+  const bd = one(rem.bd, env.BD_REQ_BUDGET); if (bd !== undefined) out.BD_REQ_BUDGET = bd;
+  const sp = one(rem.serp, env.SERP_QUERY_BUDGET); if (sp !== undefined) out.SERP_QUERY_BUDGET = sp;
+  return out;
+}
+
 /** Remaining per-round env budgets from the batch-level cap. */
 function remainingBudget(cap, spend) {
   const rem = (c, u, d) => (c == null ? d : Math.max(0, c - u));
@@ -135,4 +151,4 @@ function urlFindSpendEnv(remSerp, env = process.env) {
   return out;
 }
 
-module.exports = { roundMode, freeOnlyArgs, FREE_ONLY_STRATEGIES, urlFindSpendEnv, roundSpend, outletsFromArgs, checkpointCadence, orphanAccepts, stopDecision, remainingBudget, buildRoundRow, MAX_ACCEPTS_BETWEEN_CHECKPOINTS, MAX_MINUTES_BETWEEN_CHECKPOINTS, MAX_FAILED_PUSHES };
+module.exports = { paidBudgetEnv, roundMode, freeOnlyArgs, FREE_ONLY_STRATEGIES, urlFindSpendEnv, roundSpend, outletsFromArgs, checkpointCadence, orphanAccepts, stopDecision, remainingBudget, buildRoundRow, MAX_ACCEPTS_BETWEEN_CHECKPOINTS, MAX_MINUTES_BETWEEN_CHECKPOINTS, MAX_FAILED_PUSHES };

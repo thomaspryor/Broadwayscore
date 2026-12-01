@@ -45,6 +45,11 @@ test('driver strategy filter takes a comma list and excludes PAID_FETCH', () => 
   assert.ok(r.strategy === null || all.includes(r.strategy));
   assert.ok(![r.strategy, ...r.skipped.map((k) => k.strategy)].includes('PAID_FETCH'));
 });
+test('paidBudgetEnv never yields 0, even from an inherited 0', () => {
+  assert.deepEqual(B.paidBudgetEnv({ bd: 0, serp: 0 }, 'free_only', { BD_REQ_BUDGET: '0' }), { BD_REQ_BUDGET: '1', SERP_QUERY_BUDGET: '1' });
+  assert.deepEqual(B.paidBudgetEnv({ bd: 7, serp: null }, 'paid', {}), { BD_REQ_BUDGET: '7' });
+  assert.deepEqual(B.paidBudgetEnv({ bd: null, serp: null }, 'paid', { BD_REQ_BUDGET: '0' }), { BD_REQ_BUDGET: '1' });
+});
 test('round row records mode', () => {
   assert.equal(B.buildRoundRow({ mode: 'free_only', batchId: 'b', round: 2, summary: null }).mode, 'free_only');
   assert.equal(B.buildRoundRow({ batchId: 'b', round: 1, summary: null }).mode, 'paid');
@@ -56,6 +61,7 @@ test('real dry-run: --bd-cap=0 --serp-cap=0 --rounds=2 runs free-only rounds, ne
   });
   const rows = fs.existsSync(path.join(dir, 'batch-rounds.jsonl')) ? fs.readFileSync(path.join(dir, 'batch-rounds.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)) : [];
   assert.ok(rows.length >= 1, r.stdout + r.stderr);
+  assert.equal(rows[0].exit, 0, r.stdout + r.stderr);
   for (const row of rows) { assert.equal(row.mode, 'free_only'); assert.ok(!row.spend || (!row.spend.bd && !row.spend.serp)); }
   assert.doesNotMatch(r.stdout, /spend cap reached/);
 });

@@ -101,8 +101,7 @@ function main() {
       ...(laneOutlets.length ? { GAP_RECOVERY_LANE: '1' } : {}),
       ...(noBrowser ? { GAP_RECOVERY_DISABLE_BROWSER: '1' } : {}),
       TIME_BUDGET_MIN: String(ROUND_BUDGET_MIN),
-      ...(rem.bd != null && rem.bd > 0 ? { BD_REQ_BUDGET: String(rem.bd) } : {}),
-      ...(rem.serp != null && rem.serp > 0 ? { SERP_QUERY_BUDGET: String(rem.serp) } : {}),
+      ...B.paidBudgetEnv(rem, mode, process.env),
       ...B.urlFindSpendEnv(rem.serp, process.env), // BRO-8529: the cap must reach URL_FIND's own caps
       ...(ROUND_CEILING ? { GAP_RECOVERY_RUN_CEILING: ROUND_CEILING } : {}),
     };
