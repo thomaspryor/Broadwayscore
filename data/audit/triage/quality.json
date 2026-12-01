@@ -1,7 +1,7 @@
 {
   "system": "quality",
   "status": "warn",
-  "lastChecked": "2026-12-01T15:54:05.606Z",
+  "lastChecked": "2026-12-01T19:20:17.449Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -19,12 +19,12 @@
     {
       "name": "Quality: scored review ratio",
       "status": "pass",
-      "message": "98.9% scored (54349/54957)"
+      "message": "98.9% scored (54360/54970)"
     },
     {
       "name": "Quality: corpus drift",
       "status": "pass",
-      "message": "33 audit(s) drifting, each reported on its own card or the digest FYI line (1h ago)"
+      "message": "33 audit(s) drifting, each reported on its own card or the digest FYI line (4h ago)"
     },
     {
       "name": "Quality: DMARC deliverability",
@@ -39,7 +39,7 @@
     {
       "name": "Quality: outlet domain moves",
       "status": "pass",
-      "message": "No probable domain moves in 467 unregistered host(s)"
+      "message": "No probable domain moves in 469 unregistered host(s)"
     },
     {
       "name": "Quality: Show Score gap",
@@ -49,12 +49,12 @@
     {
       "name": "Quality: outlet stub rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1940 outlet(s), 86199 review(s)"
+      "message": "No broken-extractor signature in 1940 outlet(s), 86220 review(s)"
     },
     {
       "name": "Quality: outlet invalid-content rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1940 outlet(s), 86199 review(s)"
+      "message": "No broken-extractor signature in 1940 outlet(s), 86220 review(s)"
     },
     {
       "name": "Quality: standingCoverage drift",
@@ -74,12 +74,12 @@
     {
       "name": "Quality: outlet-heartbeat red flags",
       "status": "pass",
-      "message": "153 outlet×market rows checked, none NEW silent 2+ consecutive weeks (15 known/baselined, 31 dormant 1y+, 17h ago)"
+      "message": "153 outlet×market rows checked, none NEW silent 2+ consecutive weeks (15 known/baselined, 31 dormant 1y+, 21h ago)"
     },
     {
       "name": "Quality: outlet feed staleness",
       "status": "pass",
-      "message": "91 feed(s) checked, none stale or failing"
+      "message": "93 feed(s) checked, none stale or failing"
     }
   ]
 }
