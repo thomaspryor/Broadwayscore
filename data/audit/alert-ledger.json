@@ -36316,7 +36316,7 @@
       "resolveReason": "absent"
     },
     "scraper-cost-report:workflow-failures": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Scraper workflows failed 9 times this week, find and fix the cause",
       "firstSeen": "2026-11-02T22:35:44.397Z",
@@ -36332,10 +36332,12 @@
         "mode": "dispatch-at-filing",
         "runId": "41538149599",
         "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/41538149599"
-      }
+      },
+      "resolvedAt": "2026-12-01T04:25:19.825Z",
+      "resolveReason": "clear in this week's cost report"
     },
     "scraper-cost-report:browserbase-spike": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Browserbase cost $97.10 this week (971 sessions), find what drove it",
       "firstSeen": "2026-11-02T22:35:47.255Z",
@@ -36351,7 +36353,9 @@
         "mode": "dispatch-at-filing",
         "runId": "41538149599",
         "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/41538149599"
-      }
+      },
+      "resolvedAt": "2026-12-01T04:25:19.888Z",
+      "resolveReason": "clear in this week's cost report"
     },
     "land:land/bro-6854-sd2": {
       "status": "resolved",
