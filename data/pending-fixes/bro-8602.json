@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8602",
   "planId": "36d693cd-f510-4fca-8617-15e86d8a31dd",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-01T13:12:12.330Z",
   "submitter": {
     "name": null,
@@ -32,5 +32,27 @@
         "reason": "BRO-8602 routine 14-day re-probe, claim unchanged"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-01T13:41:09.215Z",
+  "results": [
+    {
+      "action": "coverage-expectation-redecide",
+      "ok": true,
+      "changed": true,
+      "msg": "ap: coverageExpectationDecidedAt 2026-11-15 -> 2026-12-01 (measured 5.5%)"
+    },
+    {
+      "action": "coverage-expectation-redecide",
+      "ok": true,
+      "changed": true,
+      "msg": "broadwaynews: coverageExpectationDecidedAt 2026-11-15 -> 2026-12-01 (measured 47.3%)"
+    },
+    {
+      "action": "coverage-expectation-redecide",
+      "ok": true,
+      "changed": true,
+      "msg": "latimes: coverageExpectationDecidedAt 2026-11-15 -> 2026-12-01 (measured 17.3%)"
+    }
+  ],
+  "executedIn": "ci"
 }
