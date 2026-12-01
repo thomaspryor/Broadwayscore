@@ -91,9 +91,9 @@ import { buildOriginFindings, type OriginFindings, type OriginRecord } from './s
 import grossesHistoryData from '../../data/grosses-history.json';
 import showsData from '../../data/shows.json';
 import { partitionShowRows } from '../../scripts/lib/show-row-guard';
-import { showFacts, type MarketInput, type MarketShow, type ShowFacts } from './box-office-market';
+import { showFacts, marketFill, movers, type MarketInput, type MarketShow, type ShowFacts } from './box-office-market';
 import type { HistoryWeeks } from './box-office-weeks';
-import { buildMarketPage, type MarketPage } from './box-office-display';
+import { moverNote, buildMarketPage, type MarketPage } from './box-office-display';
 import { costStatusCell, statusCounts, type StatusCounts } from './box-office-v2-display';
 
 // Re-exported so existing imports from data-commercial / data.ts keep working.
@@ -1459,4 +1459,17 @@ export function getBoxOfficeMarketPage(): MarketPage | null {
       : null;
   }
   return boxOfficeMarketPage;
+}
+
+/** Latest market fill and largest dollar changes, using the box-office history. */
+export function getBizMarketPulse() {
+  const week = WEEK_KEYS_NEWEST_FIRST[0];
+  if (!week) return null;
+  const input = getBoxOfficeMarketInput();
+  const changes = movers(input, week, Number.MAX_SAFE_INTEGER);
+  const rows = (items: typeof changes.gains, direction: number) => items
+    .sort((a, b) => direction * ((b.gross - b.prevGross) - (a.gross - a.prevGross)))
+    .slice(0, 4)
+    .map((m) => ({ slug: m.slug, title: input.shows.get(m.slug)?.title ?? m.slug, pct: m.pct, gross: m.gross, note: moverNote(m) }));
+  return { fill: marketFill(input, week), movers: { gains: rows(changes.gains, 1), drops: rows(changes.drops, -1) }, week };
 }

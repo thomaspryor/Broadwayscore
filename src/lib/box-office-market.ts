@@ -60,6 +60,31 @@ function rowFor(input: MarketInput, slug: string) {
 // The week and the season
 // ------------------------------------------------------------------
 
+export interface MarketFill {
+  week: string;
+  pct: number;
+  shows: number;
+  lastWeekPct: number | null;
+}
+
+/** Seat-weighted fill among reporting Broadway shows with both figures. */
+export function marketFill(input: MarketInput, week: string): MarketFill | null {
+  const fillFor = (date: string) => {
+    let attendance = 0, seats = 0, shows = 0;
+    for (const [slug, row] of Object.entries(input.weeks[date] ?? {})) {
+      if (!isBroadwaySlug(input, slug) || !isReported(row) ||
+          row.attendance == null || !Number.isFinite(row.attendance) || row.attendance < 0 ||
+          row.seatsOffered == null || !Number.isFinite(row.seatsOffered) || row.seatsOffered <= 0) continue;
+      attendance += row.attendance;
+      seats += row.seatsOffered;
+      shows++;
+    }
+    return seats ? { pct: attendance / seats * 100, shows } : null;
+  };
+  const current = fillFor(week);
+  return current ? { week, ...current, lastWeekPct: fillFor(addDays(week, -7))?.pct ?? null } : null;
+}
+
 export interface WeekShare {
   slug: string;
   gross: number;
