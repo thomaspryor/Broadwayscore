@@ -169,8 +169,7 @@ const OUTLET_STRATEGY_CONFIG = {
   // The Unbelievers, Aftermath), so that feed takes its own date-path filter and is not reviewsOnly: its items are read like a
   // titleLedReviews feed's (a match must read as a review, itemReadsAsReview), so a news post naming a show is not filed.
   'theater-scene':     { strategy: 'rss', url: 'https://www.theaterscene.net/feed/', extraUrls: ['https://theaterscene.com/feed/', { url: 'https://theaterscene.org/feed/', urlFilter: /theaterscene\.org\/\d{4}\/\d{2}\/[^/?#]+\/?(?:[?#]|$)/, reviewsOnly: false }], urlFilter: THEATER_SCENE_URL_FILTER, reviewsOnly: true },
-  // Theatre Weekly (UK): review URLs have /review- prefix; drops news/industry pieces
-  'theatre-weekly':    { strategy: 'rss', url: 'https://theatreweekly.com/feed', urlFilter: /\/review-/ },
+  // Theatre Weekly (UK): read through WP_API_CONFIG below (BRO-8618), not its 10-item RSS feed.
   // Pages on Stages: theater review blog; no URL discriminator, findMatchingShows guards noise
   'pages-on-stages':   { strategy: 'rss', url: 'https://pagesonstages.com/feed' },
   // Theater Life: covers shows + occasional ballet galas; findMatchingShows guards non-show content
@@ -404,6 +403,20 @@ const WP_API_CONFIG = {
     // The daily run still reads the census source every day (the feed sees only running shows and
     // one page of posts; the census also matches runs that closed in the lookback, and covers a
     // failed or blocked feed).
+    keepCensus: true,
+  },
+  // Theatre Weekly (BRO-8618): the first pass kept missing its Off-West End reviews (Cranford, Nine Night,
+  // Club NVRLND; the aggregator-gap sweep found each a day or two later). Its RSS feed carries only the 10
+  // newest posts, news and first-look pieces included, so a review fell off the feed before the run read it
+  // ("0 items in window"), while the WP API census source saw it but is report-only. Read the posts API
+  // (100 newest, /review- slugs only) in the opening-window lane; headlines name the show and venue, so every
+  // match is checked on the page, like Everything Theatre.
+  'theatre-weekly': {
+    apiBase: 'https://theatreweekly.com/wp-json/wp/v2/posts',
+    params: 'per_page=100&_fields=link,date,title&orderby=date&order=desc',
+    urlFilter: /\/review-/,
+    reviewsOnly: true,
+    pageConfirmAll: true,
     keepCensus: true,
   },
   // Chicago Tribune: WP REST API, category 135 = Theater (confirmed 9000+ posts)
