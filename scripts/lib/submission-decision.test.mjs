@@ -105,26 +105,37 @@ const heldLlm = {
   reasoning: 'Bristol is a UK regional city, not London',
 };
 
-test('declaredRunsNote lists tour legs and prior runs, empty when none', () => {
+test('declaredRunsNote lists tour legs and inheriting prior runs (real field names)', () => {
   assert.match(declaredRunsNote(silence), /tour leg 2026-11-04 to 2026-11-21: UK Tour pre-London/);
-  assert.match(declaredRunsNote({ priorRuns: [{ startDate: '2024-01-01', endDate: '2024-02-01', venue: 'Almeida' }] }), /prior run 2024-01-01 to 2024-02-01: Almeida/);
+  assert.match(declaredRunsNote({ priorRuns: [{ openingDate: '2024-01-01', closingDate: '2024-02-01', venue: 'Almeida' }] }), /prior run 2024-01-01 to 2024-02-01: Almeida/);
+  assert.equal(declaredRunsNote({ priorRuns: [{ openingDate: '2024-01-01', closingDate: '2024-02-01', inheritReviews: false }] }), '');
   assert.equal(declaredRunsNote({ id: 'x' }), '');
 });
 
-test('tour-leg review of a matched show is approved, not held (#1213)', () => {
-  const out = approveDeclaredRunReview(heldLlm, [silence]);
+test('dated tour-leg review of a matched show is approved, not held (#1213)', () => {
+  const out = approveDeclaredRunReview(heldLlm, [silence], '2026-11-12');
   assert.equal(out.recommendation, 'approve');
   assert.equal(out.validationDetails.isCoveredMarket, true);
-  assert.match(out.reasoning, /tour leg/);
+  assert.match(out.reasoning, /dated 2026-11-12/);
+});
+
+test('override never fires without a date inside a declared window', () => {
+  assert.equal(approveDeclaredRunReview(heldLlm, [silence], null), heldLlm);           // undated URL (#1213 itself)
+  assert.equal(approveDeclaredRunReview(heldLlm, [silence], '2025-06-01'), heldLlm);   // other tour, other year
+  const optOut = { id: silence.id, priorRuns: [{ openingDate: '2025-01-01', closingDate: '2025-03-01', inheritReviews: false }] };
+  assert.equal(approveDeclaredRunReview(heldLlm, [optOut], '2025-02-01'), heldLlm);    // separate production
 });
 
 test('no declared runs, other failures, or unmatched id leave the verdict alone', () => {
+  const d = '2026-11-12';
   const plain = { ...silence, tourLegs: [] };
-  assert.equal(approveDeclaredRunReview(heldLlm, [plain]), heldLlm);
+  assert.equal(approveDeclaredRunReview(heldLlm, [plain], d), heldLlm);
   const notReview = { ...heldLlm, validationDetails: { ...heldLlm.validationDetails, isReview: false } };
-  assert.equal(approveDeclaredRunReview(notReview, [silence]), notReview);
+  assert.equal(approveDeclaredRunReview(notReview, [silence], d), notReview);
+  const notInDb = { ...heldLlm, validationDetails: { ...heldLlm.validationDetails, showInDatabase: false } };
+  assert.equal(approveDeclaredRunReview(notInDb, [silence], d), notInDb);
   const otherId = { ...heldLlm, extractedData: { showId: 'something-else' } };
-  assert.equal(approveDeclaredRunReview(otherId, [silence]), otherId);
+  assert.equal(approveDeclaredRunReview(otherId, [silence], d), otherId);
   const covered = { ...heldLlm, validationDetails: { ...heldLlm.validationDetails, isCoveredMarket: true } };
-  assert.equal(approveDeclaredRunReview(covered, [silence]), covered);
+  assert.equal(approveDeclaredRunReview(covered, [silence], d), covered);
 });

@@ -46,33 +46,44 @@ function finalizeLlmRecommendation(llm, matchedOutlet) {
 
 // BRO-8605 (issue #1213): a review of a show's declared pre-London tour leg or
 // earlier run (show.tourLegs / show.priorRuns) is the same production and the
-// rebuild includes it (date-guard isWithinTourLeg). The classifier only saw
-// "Bristol" and the prompt's "reject touring productions" rule, so it held it
-// as outside our markets. These two helpers tell it about the declared runs
-// and overrule a market-only doubt for the matched show.
+// rebuild includes it (date-guard isWithinTourLeg / isWithinPriorRun). The
+// classifier only saw "Bristol" and the prompt's "reject touring productions"
+// rule, so it held it as outside our markets. declaredRunsNote tells it about
+// the runs; approveDeclaredRunReview overrules a market-only doubt, but only
+// when the review's date is known and falls inside one of those windows.
+// priorRuns marked inheritReviews:false are separate productions (BRO-5732),
+// so they are never listed or used.
+function inheritingPriorRuns(show) {
+  return (Array.isArray(show && show.priorRuns) ? show.priorRuns : [])
+    .filter(r => r && typeof r === 'object' && r.inheritReviews !== false);
+}
+
 function declaredRunsNote(show) {
   if (!show) return '';
-  const fmt = (kind, r) => `${kind} ${r.startDate || '?'} to ${r.endDate || '?'}: ${r.venue || 'venue unknown'}`;
+  const fmt = (kind, r) => `${kind} ${r.startDate || r.openingDate || '?'} to ${r.endDate || r.closingDate || '?'}: ${r.venue || 'venue unknown'}`;
   return [
-    ...(Array.isArray(show.tourLegs) ? show.tourLegs : []).map(r => fmt('tour leg', r)),
-    ...(Array.isArray(show.priorRuns) ? show.priorRuns : []).map(r => fmt('prior run', r)),
+    ...(Array.isArray(show.tourLegs) ? show.tourLegs : []).filter(r => r && typeof r === 'object').map(r => fmt('tour leg', r)),
+    ...inheritingPriorRuns(show).map(r => fmt('prior run', r)),
   ].join('; ');
 }
 
-function approveDeclaredRunReview(llm, candidates) {
+function approveDeclaredRunReview(llm, candidates, reviewDate) {
   const v = llm && llm.validationDetails;
   if (!v || v.isCoveredMarket !== false) return llm;
-  if (v.isValidUrl === false || v.isReview === false || v.isLegitimateOutlet === false) return llm;
+  if (v.isValidUrl !== true || v.isReview !== true || v.isLegitimateOutlet !== true || v.showInDatabase !== true) return llm;
+  if (!reviewDate) return llm;
   const showId = llm.extractedData && llm.extractedData.showId;
   const show = (candidates || []).find(s => s && s.id === showId);
-  const runs = declaredRunsNote(show);
-  if (!runs) return llm;
+  if (!show) return llm;
+  const { isWithinTourLeg, isWithinPriorRun } = require('./wrong-production-autoclear');
+  const inLeg = isWithinTourLeg(reviewDate, Array.isArray(show.tourLegs) ? show.tourLegs : []);
+  if (!inLeg && !isWithinPriorRun(reviewDate, inheritingPriorRuns(show))) return llm;
   return {
     ...llm,
     isValid: true,
     recommendation: 'approve',
-    validationDetails: { ...v, isCoveredMarket: true, showInDatabase: true },
-    reasoning: `Covered: ${show.title || show.id} declares this production's earlier dates (${runs}), and reviews from those dates count. Classifier said: ${llm.reasoning || '(no reason given)'}`,
+    validationDetails: { ...v, isCoveredMarket: true },
+    reasoning: `Covered: the review is dated ${reviewDate}, inside ${show.title || show.id}'s declared earlier dates of the same production (${declaredRunsNote(show)}). Classifier said: ${llm.reasoning || '(no reason given)'}`,
   };
 }
 

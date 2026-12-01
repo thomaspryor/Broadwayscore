@@ -361,7 +361,8 @@ async function validateSubmission(issueBody) {
   // BRO-8605: a market-only doubt about a matched show's declared tour leg /
   // prior run is overruled (same production; date-guard enforces the window).
   const claudeValidation = finalizeLlmRecommendation(
-    approveDeclaredRunReview(rawClaudeValidation, matchedShowCandidates), matchedOutlet);
+    approveDeclaredRunReview(rawClaudeValidation, matchedShowCandidates,
+      extractDateFromUrl(submissionData.reviewUrl)?.date || null), matchedOutlet);
 
   // Guard: an 'approve' recommendation must resolve to a real database show id,
   // otherwise the downstream scrape job (which gates on approve and needs a
