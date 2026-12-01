@@ -1,14 +1,44 @@
 {
   "processed": [
-    "a-christmas-carol-west-end-2026/stagetopage--unknown.json"
+    "a-christmas-carol-west-end-2026/stagetopage--unknown.json",
+    "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--alix-cohen.json",
+    "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+    "fantasma-off-broadway-2026/the-100-word-review--unknown.json",
+    "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json",
+    "much-ado-about-nothing-2026/npr--unknown.json",
+    "much-ado-about-nothing-2026/pages-on-stages--mason-pilevsky.json",
+    "the-good-thief-off-broadway-2026/the-100-word-review--unknown.json",
+    "blue-man-group-a-new-holiday-surprise-2026/culturesauce--thom-geier.json",
+    "the-good-thief-off-broadway-2026/theater-pizzazz--alix-cohen.json",
+    "now-you-see-me-live-2026/new-york-city-theatre--unknown.json",
+    "now-you-see-me-live-2026/culturesauce--thom-geier.json",
+    "now-you-see-me-live-2026/culturesauce--unknown.json",
+    "downstate-2026/pages-on-stages--mason-pilevsky.json",
+    "traitorz-the-unauthorized-musical-parody-off-broadway-2026/the-recs--randall-david-cook.json"
   ],
   "failed": [
-    "a-masked-ball-off-west-end-2026/guardian--flora-willson.json"
+    "a-masked-ball-off-west-end-2026/guardian--flora-willson.json",
+    "the-good-thief-off-broadway-2026/theatermania--linda-buchwald.json",
+    "the-good-thief-off-broadway-2026/talkinbroadway--marc-miller.json",
+    "downstate-2026/talkinbroadway--unknown.json"
   ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "a-christmas-carol-west-end-2026/stagetopage--unknown.json"
+      "a-christmas-carol-west-end-2026/stagetopage--unknown.json",
+      "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--alix-cohen.json",
+      "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+      "fantasma-off-broadway-2026/the-100-word-review--unknown.json",
+      "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json",
+      "much-ado-about-nothing-2026/pages-on-stages--mason-pilevsky.json",
+      "the-good-thief-off-broadway-2026/the-100-word-review--unknown.json",
+      "blue-man-group-a-new-holiday-surprise-2026/culturesauce--thom-geier.json",
+      "the-good-thief-off-broadway-2026/theater-pizzazz--alix-cohen.json",
+      "now-you-see-me-live-2026/new-york-city-theatre--unknown.json",
+      "now-you-see-me-live-2026/culturesauce--thom-geier.json",
+      "now-you-see-me-live-2026/culturesauce--unknown.json",
+      "downstate-2026/pages-on-stages--mason-pilevsky.json",
+      "traitorz-the-unauthorized-musical-parody-off-broadway-2026/the-recs--randall-david-cook.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -17,9 +47,23 @@
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
-    "archive": []
+    "archive": [
+      "much-ado-about-nothing-2026/npr--unknown.json"
+    ]
   },
   "startTime": "2026-12-01T15:33:11.574Z",
-  "lastProcessed": "a-masked-ball-off-west-end-2026/guardian--flora-willson.json",
-  "log": []
+  "lastProcessed": "traitorz-the-unauthorized-musical-parody-off-broadway-2026/the-recs--randall-david-cook.json",
+  "log": [
+    {
+      "t": "2026-12-01T17:02:40.848Z",
+      "event": "bb-session",
+      "session": "cb39ced2",
+      "url": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2656159"
+    },
+    {
+      "t": "2026-12-01T17:02:41.524Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    }
+  ]
 }
