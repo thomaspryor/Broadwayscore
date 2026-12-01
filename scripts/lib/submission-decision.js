@@ -44,6 +44,38 @@ function finalizeLlmRecommendation(llm, matchedOutlet) {
   };
 }
 
+// BRO-8605 (issue #1213): a review of a show's declared pre-London tour leg or
+// earlier run (show.tourLegs / show.priorRuns) is the same production and the
+// rebuild includes it (date-guard isWithinTourLeg). The classifier only saw
+// "Bristol" and the prompt's "reject touring productions" rule, so it held it
+// as outside our markets. These two helpers tell it about the declared runs
+// and overrule a market-only doubt for the matched show.
+function declaredRunsNote(show) {
+  if (!show) return '';
+  const fmt = (kind, r) => `${kind} ${r.startDate || '?'} to ${r.endDate || '?'}: ${r.venue || 'venue unknown'}`;
+  return [
+    ...(Array.isArray(show.tourLegs) ? show.tourLegs : []).map(r => fmt('tour leg', r)),
+    ...(Array.isArray(show.priorRuns) ? show.priorRuns : []).map(r => fmt('prior run', r)),
+  ].join('; ');
+}
+
+function approveDeclaredRunReview(llm, candidates) {
+  const v = llm && llm.validationDetails;
+  if (!v || v.isCoveredMarket !== false) return llm;
+  if (v.isValidUrl === false || v.isReview === false || v.isLegitimateOutlet === false) return llm;
+  const showId = llm.extractedData && llm.extractedData.showId;
+  const show = (candidates || []).find(s => s && s.id === showId);
+  const runs = declaredRunsNote(show);
+  if (!runs) return llm;
+  return {
+    ...llm,
+    isValid: true,
+    recommendation: 'approve',
+    validationDetails: { ...v, isCoveredMarket: true, showInDatabase: true },
+    reasoning: `Covered: ${show.title || show.id} declares this production's earlier dates (${runs}), and reviews from those dates count. Classifier said: ${llm.reasoning || '(no reason given)'}`,
+  };
+}
+
 // Why a submission was turned down, as one of a few kinds the submitter email
 // can describe truthfully. The old email listed three generic "common
 // reasons", one of which ("an outlet we do not currently track") a critic
@@ -89,6 +121,8 @@ module.exports = {
   ALREADY_LISTED,
   alreadyListedResult,
   finalizeLlmRecommendation,
+  declaredRunsNote,
+  approveDeclaredRunReview,
   rejectKind,
   approvedEmailText,
   rejectEmailText,

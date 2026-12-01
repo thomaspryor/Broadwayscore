@@ -89,3 +89,42 @@ test('a local-only show gets no link (its page is withheld)', () => {
   );
   assert.equal(r.showUrl, null);
 });
+
+// BRO-8605 / issue #1213: a Morning Star review of the pre-London Bristol tour
+// leg of The Silence and the Noise was held as "outside our markets" although
+// the show declares that leg in tourLegs (same production, reviews included).
+const { declaredRunsNote, approveDeclaredRunReview } = require('./submission-decision.js');
+const silence = {
+  id: 'the-silence-and-the-noise-off-west-end-2026', title: 'The Silence And The Noise',
+  tourLegs: [{ startDate: '2026-11-04', endDate: '2026-11-21', venue: 'UK Tour pre-London (Bristol Old Vic 10-14 Nov)' }],
+};
+const heldLlm = {
+  recommendation: 'reject',
+  validationDetails: { isValidUrl: true, isReview: true, isCoveredMarket: false, isLegitimateOutlet: true, showInDatabase: true },
+  extractedData: { showId: silence.id },
+  reasoning: 'Bristol is a UK regional city, not London',
+};
+
+test('declaredRunsNote lists tour legs and prior runs, empty when none', () => {
+  assert.match(declaredRunsNote(silence), /tour leg 2026-11-04 to 2026-11-21: UK Tour pre-London/);
+  assert.match(declaredRunsNote({ priorRuns: [{ startDate: '2024-01-01', endDate: '2024-02-01', venue: 'Almeida' }] }), /prior run 2024-01-01 to 2024-02-01: Almeida/);
+  assert.equal(declaredRunsNote({ id: 'x' }), '');
+});
+
+test('tour-leg review of a matched show is approved, not held (#1213)', () => {
+  const out = approveDeclaredRunReview(heldLlm, [silence]);
+  assert.equal(out.recommendation, 'approve');
+  assert.equal(out.validationDetails.isCoveredMarket, true);
+  assert.match(out.reasoning, /tour leg/);
+});
+
+test('no declared runs, other failures, or unmatched id leave the verdict alone', () => {
+  const plain = { ...silence, tourLegs: [] };
+  assert.equal(approveDeclaredRunReview(heldLlm, [plain]), heldLlm);
+  const notReview = { ...heldLlm, validationDetails: { ...heldLlm.validationDetails, isReview: false } };
+  assert.equal(approveDeclaredRunReview(notReview, [silence]), notReview);
+  const otherId = { ...heldLlm, extractedData: { showId: 'something-else' } };
+  assert.equal(approveDeclaredRunReview(otherId, [silence]), otherId);
+  const covered = { ...heldLlm, validationDetails: { ...heldLlm.validationDetails, isCoveredMarket: true } };
+  assert.equal(approveDeclaredRunReview(covered, [silence]), covered);
+});

@@ -39,7 +39,7 @@ const { findMatchingShows: findMatchingShowsIn, preferProductionByDate } = submi
 const { extractDateFromUrl } = urlDate;
 const { parseIssueBody } = reviewSubmissionIssue;
 const { submissionNonReviewReason } = nonReviewUrlPatterns;
-const { alreadyListedResult, finalizeLlmRecommendation, rejectKind, ALREADY_LISTED } = submissionDecision;
+const { alreadyListedResult, finalizeLlmRecommendation, approveDeclaredRunReview, declaredRunsNote, rejectKind, ALREADY_LISTED } = submissionDecision;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -169,7 +169,7 @@ async function validateWithClaude(submissionData, matchedShowCandidates = [], ma
   // in showsList; the model just didn't spot its own evidence. A named
   // candidate line removes that burden.
   const candidateNote = matchedShowCandidates.length
-    ? `\nDETERMINISTIC TITLE MATCH: the submitter's show name ("${submissionData.showName}") exactly matches ${matchedShowCandidates.length} entr${matchedShowCandidates.length > 1 ? 'ies' : 'y'} already in our database — these ARE present in OUR DATABASE SHOWS below, do not conclude the show is missing just because you don't independently re-spot it there:\n${matchedShowCandidates.map(s => `  - ${s.title} (${s.id}) — category=${s.category || 'unknown'}, status=${s.status || 'unknown'}, opened=${s.openingDate || 'unknown'}`).join('\n')}\nUse the review URL and any other submitted details to decide which (if any) of these candidates is the actual production being reviewed. If exactly one candidate's market/era plausibly matches the URL, prefer it over declaring the show unmatched.\n`
+    ? `\nDETERMINISTIC TITLE MATCH: the submitter's show name ("${submissionData.showName}") exactly matches ${matchedShowCandidates.length} entr${matchedShowCandidates.length > 1 ? 'ies' : 'y'} already in our database — these ARE present in OUR DATABASE SHOWS below, do not conclude the show is missing just because you don't independently re-spot it there:\n${matchedShowCandidates.map(s => `  - ${s.title} (${s.id}) — category=${s.category || 'unknown'}, status=${s.status || 'unknown'}, opened=${s.openingDate || 'unknown'}${declaredRunsNote(s) ? `, also declares earlier dates of the SAME production (reviews from these count as covered even outside London/NYC): ${declaredRunsNote(s)}` : ''}`).join('\n')}\nUse the review URL and any other submitted details to decide which (if any) of these candidates is the actual production being reviewed. If exactly one candidate's market/era plausibly matches the URL, prefer it over declaring the show unmatched.\n`
     : '';
   // Same problem, one layer down: after the title-match fix above, issue #908
   // was STILL rejected — this time because the URL's host (a Daily Mail
@@ -206,7 +206,7 @@ ${showsList}
 VALIDATION CRITERIA:
 1. Is this a valid, accessible URL?
 2. Based on the URL domain and path, is this likely a professional theater review (not a news article, listicle, or aggregator page)?
-3. Is this a review of a production in a market we cover — New York City (Broadway or Off-Broadway) OR London (West End or Off-West-End)? A London/West End review is fully in scope. Reject only productions outside these markets (e.g. US regional theater, touring productions, or international productions elsewhere).
+3. Is this a review of a production in a market we cover — New York City (Broadway or Off-Broadway) OR London (West End or Off-West-End)? A London/West End review is fully in scope. Reject only productions outside these markets (e.g. US regional theater, touring productions, or international productions elsewhere). Exception: a review of a tour leg or earlier run that a DETERMINISTIC TITLE MATCH candidate below declares as earlier dates of the same production IS covered.
 4. Is the show in our database? If so, which one? Match on the show title regardless of market — database IDs may include a market suffix such as "off-west-end" or "off-broadway"; that suffix does NOT disqualify the submission. Set showInDatabase to true whenever the production matches a database entry.
    IMPORTANT — never guess a show: only set showId (and showInDatabase=true) when you can confidently identify the specific production from the review URL or the user-provided details — e.g. the show title appears in the URL slug/path, or in the Show Name / Additional Notes. You are given ONLY the URL and any user-provided fields; you cannot open the page. If the URL is opaque (e.g. a numeric or hashed id like "post.cfm?p=28354" with no readable show title in the path) and no other field names the show, you CANNOT know which production it is: set showId=null, showInDatabase=false, and recommend "needs-manual-review". Do NOT pick a plausible-looking show id.
 5. Is the outlet a legitimate theater publication or major media outlet?
@@ -358,7 +358,10 @@ async function validateSubmission(issueBody) {
 
   console.log('Claude validation result:', JSON.stringify(rawClaudeValidation, null, 2));
   // BRO-6978: the classifier may not close out a registered outlet's review.
-  const claudeValidation = finalizeLlmRecommendation(rawClaudeValidation, matchedOutlet);
+  // BRO-8605: a market-only doubt about a matched show's declared tour leg /
+  // prior run is overruled (same production; date-guard enforces the window).
+  const claudeValidation = finalizeLlmRecommendation(
+    approveDeclaredRunReview(rawClaudeValidation, matchedShowCandidates), matchedOutlet);
 
   // Guard: an 'approve' recommendation must resolve to a real database show id,
   // otherwise the downstream scrape job (which gates on approve and needs a
