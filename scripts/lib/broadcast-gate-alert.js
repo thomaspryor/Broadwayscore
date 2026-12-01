@@ -113,15 +113,15 @@ async function runGateAlert(gate, breachedList, { routeAlertFn, outputFile, log 
  * `broadcast-gate:<gate>:<sorted show list>` when it blocks and nothing ever resolved it
  * after the cause was fixed, so the ledger kept it open forever ("open but quiet",
  * check-alert-condition-absent exit 3) and the auto-filed card could never verify.
- * passed = gateShows minus breached minus overridden (past-deadline shows keep their
+ * passed = gateShows minus breached minus overridden minus unverified (a check that crashed proves nothing) (past-deadline shows keep their
  * findings). An open key is resolved when EVERY show in it passed, so a multi-show
  * breach key (`a,b`) closes once both pass. Returns the keys resolved. Never throws:
  * the gate must not fail on this.
  */
-function resolveGatePassed(gate, { gateShows = '', breached = '', overridden = '' } = {}, { resolveFn, openKeysFn, log = console } = {}) {
+function resolveGatePassed(gate, { gateShows = '', breached = '', overridden = '', unverified = '' } = {}, { resolveFn, openKeysFn, log = console } = {}) {
   if (!GATES[gate]) throw new Error(`unknown broadcast gate "${gate}" (expected ${Object.keys(GATES).join('|')})`);
   const csv = (x) => String(x || '').split(',').map((v) => v.trim()).filter(Boolean);
-  const blocked = new Set([...csv(breached), ...csv(overridden)]);
+  const blocked = new Set([...csv(breached), ...csv(overridden), ...csv(unverified)]);
   const passed = new Set(csv(gateShows).filter((id) => !blocked.has(id)));
   const prefix = `broadcast-gate:${gate}:`;
   const resolved = [];
@@ -147,7 +147,7 @@ module.exports = { GATES, isOwnerInformed, alertGateBlocked, runGateAlert, resol
 
 if (require.main === module && process.argv[2] === 'resolve') {
   const resolved = resolveGatePassed(process.argv[3], {
-    gateShows: process.env.GATE_SHOWS, breached: process.env.BREACHED_LIST, overridden: process.env.OVERRIDDEN_LIST,
+    gateShows: process.env.GATE_SHOWS, breached: process.env.BREACHED_LIST, overridden: process.env.OVERRIDDEN_LIST, unverified: process.env.UNVERIFIED_LIST,
   });
   console.log(`resolved ${process.argv[3]} gate alert(s): ${resolved.join(' ') || 'none open'}`);
 } else if (require.main === module) {

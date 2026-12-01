@@ -53,3 +53,14 @@ test('opening-night-broadcast.yml resolves the alert of every gate that raises o
     assert.match(yml, new RegExp(`broadcast-gate-alert\\.js resolve ${gate} \\|\\| RESOLVE_RC`), `workflow never resolves the ${gate} gate alert once it passes (BRO-8004)`);
   }
 });
+
+// Ship-check finding: a drift check that CRASHED proves nothing, so it must never close an alert.
+test('unverified (crashed-check) shows are not treated as passed', () => {
+  const r = resolveGatePassed('drift', { gateShows: 'a,b', unverified: 'a' }, mk(['broadcast-gate:drift:a', 'broadcast-gate:drift:b']));
+  assert.deepEqual(r, ['broadcast-gate:drift:b']);
+});
+test('workflow feeds crashed drift shows into the resolver as UNVERIFIED_LIST', () => {
+  const yml = fs.readFileSync(path.join(import.meta.dirname, '..', '..', '.github/workflows/opening-night-broadcast.yml'), 'utf8');
+  assert.match(yml, /UNVERIFIED_SHOWS\+=\("\$SHOW"\)/);
+  assert.match(yml, /UNVERIFIED_LIST="\$\(IFS=,; echo "\$\{UNVERIFIED_SHOWS\[\*\]\}"\)" node scripts\/lib\/broadcast-gate-alert\.js resolve drift/);
+});
