@@ -68,6 +68,9 @@ function main() {
   const CP = require('./lib/review-texts-checkpoint');
   const ledgerPath = L.ledgerPathDefault();
   if (APPLY) {
+    // No driver / Wayback run may write these files between our read and push.
+    const { acquireRunLock, RunLockBusyError } = require('./lib/recovery-run-lock');
+    try { acquireRunLock('restore-lost-recoveries'); } catch (e) { if (e instanceof RunLockBusyError) { console.error(`gap-recovery run lock busy (${e.message}); not restoring`); return 3; } throw e; }
     const sync = CP.syncCheckoutToOrigin(repo);
     if (!sync.ok) { console.error(`review-texts not in sync with origin (${sync.reason}); not restoring`); return 2; }
   }
