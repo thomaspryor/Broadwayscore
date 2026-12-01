@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "conditionKey": "cookie-renew:probe-vacuous:newyorker",
+    "title": "Cookie renew: newyorker probe URL is no longer walled",
+    "description": "https://www.newyorker.com/magazine/2026/11/02/other-desert-cities-theatre-review-a-bright-room-called-day shows the full article to a browser with no session. Pick a recent walled article in scripts/lib/cookie-probes.js.",
+    "severity": "error",
+    "url": "https://www.newyorker.com/magazine/2026/11/02/other-desert-cities-theatre-review-a-bright-room-called-day",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-01T19:24:46.801Z"
+  }
+]
