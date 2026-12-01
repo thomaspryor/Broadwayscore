@@ -7,7 +7,8 @@
  "3857": {
   "reason": "outside-metro",
   "retry": false,
-  "on": "2026-11-17"
+  "on": "2026-12-01",
+  "rv": 3
  },
  "4807": {
   "reason": "added",
@@ -53,9 +54,9 @@
   "on": "2026-11-21"
  },
  "5179": {
-  "reason": "under-1-outlets",
-  "retry": true,
-  "on": "2026-11-29",
+  "reason": "duplicate:cult-of-love-regional-2026",
+  "retry": false,
+  "on": "2026-12-01",
   "rv": 3
  },
  "5187": {
@@ -86,7 +87,8 @@
  "5220": {
   "reason": "under-1-outlets",
   "retry": true,
-  "on": "2026-11-27"
+  "on": "2026-12-01",
+  "rv": 3
  },
  "5239": {
   "reason": "type:Childrens",
@@ -109,15 +111,16 @@
  "5268": {
   "reason": "under-1-outlets",
   "retry": true,
-  "on": "2026-11-27"
+  "on": "2026-12-01",
+  "rv": 3
  },
  "5273": {
   "reason": "added",
   "id": "my-english-persian-kitchen-regional-2026",
   "retry": false,
-  "on": "2026-11-29",
-  "reviews": 4,
-  "listed": 5
+  "on": "2026-12-01",
+  "reviews": 5,
+  "listed": 6
  },
  "5277": {
   "reason": "added",
@@ -133,6 +136,12 @@
   "id": "all-the-worlds-a-stage-regional-2026",
   "reviews": 6,
   "listed": 7
+ },
+ "5293": {
+  "reason": "under-1-outlets",
+  "retry": true,
+  "on": "2026-12-01",
+  "rv": 3
  },
  "5307": {
   "reason": "added",
@@ -162,9 +171,9 @@
   "reason": "added",
   "id": "les-miserables-regional-2026",
   "retry": false,
-  "on": "2026-11-29",
-  "reviews": 2,
-  "listed": 3
+  "on": "2026-12-01",
+  "reviews": 3,
+  "listed": 5
  },
  "5329": {
   "reason": "outside-metro",
@@ -208,7 +217,8 @@
  "5345": {
   "reason": "under-1-outlets",
   "retry": true,
-  "on": "2026-11-27"
+  "on": "2026-12-01",
+  "rv": 3
  },
  "5346": {
   "reason": "tour-house",
@@ -235,25 +245,29 @@
  "5353": {
   "reason": "under-1-outlets",
   "retry": true,
-  "on": "2026-11-29",
+  "on": "2026-12-01",
   "rv": 3
  },
  "5354": {
   "reason": "no-publish-date",
   "retry": true,
-  "on": "2026-11-29",
+  "on": "2026-12-01",
   "rv": 3
  },
  "5356": {
   "reason": "under-1-outlets",
   "retry": true,
-  "on": "2026-11-29",
+  "on": "2026-12-01",
   "rv": 3
  },
  "5357": {
-  "reason": "type:Performance Art",
+  "reason": "added",
+  "id": "the-old-man-and-the-old-moon-regional-2026",
   "retry": false,
-  "on": "2026-11-27"
+  "on": "2026-12-01",
+  "reviews": 5,
+  "listed": 6,
+  "rv": 3
  },
  "5358": {
   "reason": "outside-metro",
@@ -264,7 +278,13 @@
  "5362": {
   "reason": "under-1-outlets",
   "retry": true,
-  "on": "2026-11-29",
+  "on": "2026-12-01",
+  "rv": 3
+ },
+ "5363": {
+  "reason": "outside-metro",
+  "retry": false,
+  "on": "2026-12-01",
   "rv": 3
  }
 }
