@@ -326,7 +326,8 @@ const OUTLET_STRATEGY_CONFIG = {
   // BRO-8610: reviewsgate had no listing strategy, so The Moth, Dogstar and Relative Motion were all
   // found days late by audit-aggregator-gap. The site (now Squarespace; reviewsgate.com is a different,
   // unrelated site and /feed/ 404s) serves its reviews as RSS at /all-reviews?format=rss.
-  reviewsgate:               { strategy: 'rss', url: 'https://www.reviewsgate.co.uk/all-reviews?format=rss' },
+  // pageConfirmAll: mixed feed (concerts, opera) and venue addresses name other shows ("Swiss Cottage" matched The Cottage).
+  reviewsgate:               { strategy: 'rss', url: 'https://www.reviewsgate.co.uk/all-reviews?format=rss', pageConfirmAll: true },
   'partially-obstructed-view': { strategy: 'rss', url: 'https://partially-obstructed-view.blogspot.com/feeds/posts/default' },
   stagebuddy:                { strategy: 'rss', url: 'https://stagebuddy.com/feed', pageConfirmAll: true },
   'the-knockturnal':         { strategy: 'rss', url: 'https://theknockturnal.com/feed/', pageConfirmAll: true },

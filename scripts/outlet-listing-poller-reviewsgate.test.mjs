@@ -17,6 +17,10 @@ test('reviewsgate has an rss listing strategy on the .co.uk Squarespace feed', (
   assert.ok(cfg, 'reviewsgate missing from OUTLET_STRATEGY_CONFIG');
   assert.equal(cfg.strategy, 'rss');
   assert.match(cfg.url, /reviewsgate\.co\.uk\/all-reviews\?format=rss/);
+  assert.equal(cfg.pageConfirmAll, true, 'mixed feed + venue addresses (Swiss Cottage) need page confirmation');
+  const reg = JSON.parse(fs.readFileSync(new URL('../data/outlet-registry.json', import.meta.url), 'utf8'));
+  const rg = (reg.outlets || reg).reviewsgate;
+  assert.equal(rg.domain, 'reviewsgate.co.uk', 'reviewsgate.com is an unrelated site; SERP fallback must use .co.uk');
   assert.equal(poller.SKIP_OUTLETS.has('reviewsgate'), false);
 });
 
