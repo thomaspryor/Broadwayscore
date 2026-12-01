@@ -1,17 +1,17 @@
 // BRO-8597: a fix-plan edit on a show an opening-night lane holds was reported 'applied', then the push
 // reverted it. leaseHeldWrites must report it so execute-approved-fix stamps the plan 'partial'.
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 const require = createRequire(import.meta.url);
+const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
 const guard = require('../../scripts/lib/opening-night-lane/lease-guard.js');
 
 function repo() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lease-held-'));
+  const dir = makeTmpDir(after, 'lease-held-');
   const git = (...a) => execFileSync('git', a, { cwd: dir, stdio: 'pipe' });
   git('init', '-q'); git('config', 'user.email', 't@t'); git('config', 'user.name', 't');
   for (const f of ['held-show/vulture.json', 'free-show/review.json']) {
