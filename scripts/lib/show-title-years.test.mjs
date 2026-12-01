@@ -34,7 +34,7 @@ test('showTitleYears finds years in titles and akaTitles', () => {
 test('urlYearsExcludingTitle drops the title year from the real 1972 BWW and Culture Sauce URLs', () => {
   assert.deepEqual(
     urlYearsExcludingTitle('https://www.broadwayworld.com/boston/article/Review-American-Repertory-Theater-Rocks-Out-with-World-Premiere-of-1972-20261105', SHOW_1972),
-    []
+    [2026] // title year skipped; the YYYYMMDD suffix (2026 = show year) is read instead
   );
   assert.deepEqual(urlYearsExcludingTitle('https://culturesauce.com/summer-1976-laura-linney-jessica-hecht-review/', { title: 'Summer, 1976' }), []);
   // Without the title, the old behaviour (1972 read as a year) is reproduced.
@@ -137,4 +137,17 @@ test('class guard: bare /YYYY/ URL-year readers use show-title-years', () => {
   };
   walk(root);
   assert.deepEqual(offenders, [], `bare URL-year readers without show-title-years: ${offenders.join(', ')}`);
+});
+
+test('numeric-unpadded and named months after a title year are real dates', () => {
+  const T = 'Twilight: Los Angeles, 1992';
+  assert.equal(firstPathYearExcludingTitle('https://x.com/stage/1992/jun/18/review/', T), 1992);
+  assert.equal(firstPathYearExcludingTitle('https://x.com/1992/6/18/review/', T), 1992);
+  assert.deepEqual(urlYearsExcludingTitle('https://x.com/1992/jun/18/review/', T), [1992]);
+});
+
+test('standalone-guard years: a skipped title year falls back to the YYYYMMDD suffix', () => {
+  assert.deepEqual(urlYearsExcludingTitle('https://www.broadwayworld.com/article/Review-1972-20141105', SHOW_1972), [2014]);
+  // Non-title shows: suffix still not read (unchanged behaviour).
+  assert.deepEqual(urlYearsExcludingTitle('https://www.broadwayworld.com/article/Review-Hamilton-20141105', 'Hamilton'), []);
 });

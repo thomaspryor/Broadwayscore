@@ -46,11 +46,14 @@ function isShowTitleYear(year, input) {
 
 /**
  * True when the year token ending at `endIdx` in `url` is followed by a month
- * segment ("/1984/06/", "-1976-11-"): that is a real date, so a title year in
+ * segment ("/1984/06/", "/1984/6/", "/1984/jun/", "-1976-11-"): that is a real date, so a title year in
  * that position is NOT skipped (Codex review, BRO-8591).
  */
+const MONTH_TOKEN = '(?:0?[1-9]|1[0-2]|jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)';
+const MONTH_AFTER_RE = new RegExp(`^[/\\-_.]${MONTH_TOKEN}(?=[/\\-_.]|$)`, 'i');
 function followedByMonth(url, endIdx) {
-  return /^[/\-_.](0[1-9]|1[0-2])(?=[/\-_.]|$)/.test(url.slice(endIdx));
+  // Numeric (06, 6) or named (jun, Guardian /stage/2023/jun/18/) month.
+  return MONTH_AFTER_RE.test(url.slice(endIdx));
 }
 
 /**
@@ -79,11 +82,19 @@ function urlYearsExcludingTitle(url, titles, { min = 1950, max = 2030 } = {}) {
   if (!url || typeof url !== 'string') return [];
   const skip = showTitleYears(titles);
   const out = [];
+  let skipped = false;
   for (const m of url.matchAll(/[/\-_.]((?:19|20)\d\d)(?=[/\-_.]|$)/g)) {
     const y = parseInt(m[1], 10);
     if (y < min || y > max) continue;
-    if (skip.has(y) && !followedByMonth(url, m.index + m[0].length)) continue;
+    if (skip.has(y) && !followedByMonth(url, m.index + m[0].length)) { skipped = true; continue; }
     out.push(y);
+  }
+  // A skipped title year must not hide a YYYYMMDD suffix date
+  // ("Review-1972-20141105"). Only read when a title year was skipped, so
+  // every other show sees exactly the old year list.
+  if (skipped) {
+    const compact = compactDateYear(url, { min, max });
+    if (compact != null && !out.includes(compact)) out.push(compact);
   }
   return out;
 }

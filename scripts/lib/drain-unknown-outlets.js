@@ -69,7 +69,7 @@ function productionMismatch(url, show) {
   let pathname = '';
   try { pathname = new URL(url).pathname; } catch { return 'bad-url'; }
   if (NON_REVIEW_PATH_RE.test(pathname)) return 'non-review-url';
-  const year = urlPathYear(url);
+  const year = urlPathYear(url, show); // BRO-8591: skip a bare title-year segment
   const openYear = show && show.openingDate ? Number(String(show.openingDate).slice(0, 4)) : null;
   const closeYear = show && show.closingDate ? Number(String(show.closingDate).slice(0, 4)) : null;
   if (year && openYear && year < openYear) return 'predates-production';

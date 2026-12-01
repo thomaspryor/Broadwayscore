@@ -28,6 +28,7 @@ const INCLUSION_FILES = [
   // edits do — before this entry, date-guard.js edits bypassed this gate entirely.
   'scripts/lib/date-guard.js',
   'scripts/lib/wrong-production-autoclear.js',
+  'scripts/lib/show-title-years.js', // BRO-8591: title-year skip in URL-year guards + autoclear
   // BRO-4855: the collected-before-previews hold (re-exported via date-guard.js).
   'scripts/lib/collected-before-previews.js',
   // BRO-4855: resolveGuardReviewDate, the rebuild pre-opening pass's effective date.
