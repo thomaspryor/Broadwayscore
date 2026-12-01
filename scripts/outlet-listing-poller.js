@@ -323,6 +323,10 @@ const OUTLET_STRATEGY_CONFIG = {
   // Feeds probed 200 with items on 2026-11-06 (probe-outlet-feeds.js). Mixed feeds page-confirm.
   londonpubtheatres:         { strategy: 'rss', url: 'https://www.londonpubtheatres.com/feed/rss2' },
   fringereview:              { strategy: 'rss', url: 'https://fringereview.co.uk/feed/' },
+  // BRO-8610: reviewsgate had no listing strategy, so The Moth, Dogstar and Relative Motion were all
+  // found days late by audit-aggregator-gap. The site (now Squarespace; reviewsgate.com is a different,
+  // unrelated site and /feed/ 404s) serves its reviews as RSS at /all-reviews?format=rss.
+  reviewsgate:               { strategy: 'rss', url: 'https://www.reviewsgate.co.uk/all-reviews?format=rss' },
   'partially-obstructed-view': { strategy: 'rss', url: 'https://partially-obstructed-view.blogspot.com/feeds/posts/default' },
   stagebuddy:                { strategy: 'rss', url: 'https://stagebuddy.com/feed', pageConfirmAll: true },
   'the-knockturnal':         { strategy: 'rss', url: 'https://theknockturnal.com/feed/', pageConfirmAll: true },
