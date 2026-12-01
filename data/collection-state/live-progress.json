@@ -1,44 +1,21 @@
 {
-  "updatedAt": "2026-12-01T10:59:29.622Z",
-  "processed": 223,
-  "failed": 116,
-  "successRate": "65.8%",
+  "updatedAt": "2026-12-01T11:19:46.022Z",
+  "processed": 299,
+  "failed": 135,
+  "successRate": "68.9%",
   "tierBreakdown": {
-    "playwright": 157,
+    "playwright": 198,
     "amp": 0,
     "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 16,
+    "scrapingdog": 22,
     "scrapingbee": 0,
-    "brightdata": 5,
-    "archiveToday": 12,
-    "archive": 48
+    "brightdata": 8,
+    "archiveToday": 17,
+    "archive": 77
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 9,
   "recentActivity": [
-    {
-      "t": "2026-12-01T09:40:34.969Z",
-      "event": "bb-session",
-      "session": "2e12d3d3",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
-    },
-    {
-      "t": "2026-12-01T09:41:27.430Z",
-      "event": "bb-session",
-      "session": "3f1ec64a",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
-    },
-    {
-      "t": "2026-12-01T09:44:21.517Z",
-      "event": "bb-session",
-      "session": "ffbf6fdf",
-      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
-    },
-    {
-      "t": "2026-12-01T09:44:22.391Z",
-      "event": "bb-cookie-inject",
-      "domain": "variety.com"
-    },
     {
       "t": "2026-12-01T09:53:05.746Z",
       "event": "bb-session",
@@ -128,6 +105,28 @@
       "event": "bb-session",
       "session": "f48e8853",
       "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
+    },
+    {
+      "t": "2026-12-01T11:00:20.369Z",
+      "event": "bb-session",
+      "session": "7f988055",
+      "url": "https://www.talkinbroadway.com/page/ob/09_29_26.html"
+    },
+    {
+      "t": "2026-12-01T11:00:20.876Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-01T11:03:48.499Z",
+      "event": "bb-session",
+      "session": "386a00a7",
+      "url": "https://www.nytimes.com/theater/little-shop-of-horrors-texas-lawsuit-title-ix"
+    },
+    {
+      "t": "2026-12-01T11:03:48.945Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
