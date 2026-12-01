@@ -1,25 +1,25 @@
 {
   "outletId": "theatermania",
   "market": "nyc",
-  "generatedAt": "2026-11-23T23:11:09.497Z",
+  "generatedAt": "2026-12-01T00:27:23.478Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1424,
-    "inWindow": 1424,
+    "enumerated": 1425,
+    "inWindow": 1425,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "out-of-window": 283,
-      "held": 549,
+      "held": 550,
+      "out-of-window": 282,
       "held-other-market": 24,
-      "held-unmatched": 23,
+      "held-unmatched": 24,
       "catalog-gap": 292,
       "not-review": 160,
       "held-alt-url": 88,
@@ -27,7 +27,7 @@
     },
     "viaTitleVariant": {
       "held-other-market": 1,
-      "held": 29,
+      "held": 30,
       "held-alt-url": 12,
       "not-review": 2
     },
@@ -36,8 +36,8 @@
   },
   "seasons": {
     "2026-27": {
+      "held": 71,
       "out-of-window": 2,
-      "held": 70,
       "held-other-market": 7,
       "held-unmatched": 7,
       "catalog-gap": 2,
@@ -50,17 +50,18 @@
       "not-review": 15,
       "gap": 2,
       "held-other-market": 13,
-      "out-of-window": 35,
-      "held-unmatched": 5
+      "out-of-window": 34,
+      "held-unmatched": 6
     },
     "2024-25": {
       "out-of-window": 63,
       "catalog-gap": 68,
-      "held": 123,
+      "held": 122,
       "held-unmatched": 6,
       "not-review": 23,
       "held-alt-url": 2,
-      "held-other-market": 2
+      "held-other-market": 2,
+      "gap": 1
     },
     "2023-24": {
       "not-review": 22,
@@ -76,10 +77,9 @@
       "out-of-window": 62,
       "not-review": 40,
       "catalog-gap": 67,
-      "held": 47,
+      "held": 48,
       "held-other-market": 1,
       "held-alt-url": 40,
-      "gap": 1,
       "held-unmatched": 1
     },
     "2021-22": {
@@ -97,9 +97,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 1053,
+    "rowsInWindow": 1066,
     "heldExcludedRows": 0,
-    "notEnumerated": 104,
+    "notEnumerated": 107,
     "noUrl": 1,
     "samples": [
       {
@@ -368,6 +368,17 @@
       "outOfWindow": []
     },
     {
+      "url": "https://www.theatermania.com/news/we-asked-chatgpt-to-review-robert-downey-jr-s-broadway-debut-in-the-ai-drama-mcneal_1751655/",
+      "headline": "We Asked ChatGPT to Review Robert Downey Jr.’s Broadway Debut in the AI Drama McNeal",
+      "publishDate": "2024-09-30",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "mcneal-2024"
+      ],
+      "outOfWindow": []
+    },
+    {
       "url": "https://www.theatermania.com/news/review-water-for-elephants-is-broadways-first-fully-integrated-circus-musical_1735237/",
       "headline": "Review: Water for Elephants Is Broadway’s First Fully Integrated Circus Musical",
       "publishDate": "2024-03-21",
@@ -392,17 +403,6 @@
       "outOfWindow": [
         "school-pictures-off-broadway-2026"
       ]
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-the-thanksgiving-play-is-checkmate-for-the-well-meaning-woke_1698978/",
-      "headline": "Review: The Thanksgiving Play Is Checkmate for the Well-Meaning Woke",
-      "publishDate": "2023-04-20",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "the-thanksgiving-play-2023"
-      ],
-      "outOfWindow": []
     }
   ],
   "heldAltUrl": [
@@ -1197,6 +1197,19 @@
       ],
       "matched": [],
       "outOfWindow": []
+    },
+    {
+      "url": "https://www.theatermania.com/news/review-obama-musical-44-is-big-on-nostalgia-but-light-on-everything-else_1810962/",
+      "headline": "Review: Obama Musical 44 Is Big on Nostalgia but Light on Everything Else",
+      "publishDate": "2025-11-06",
+      "via": null,
+      "held": [
+        "44-off-broadway-2025"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "44-off-broadway-2025"
+      ]
     },
     {
       "url": "https://www.theatermania.com/news/review-mexodus-a-hip-hop-musical-about-an-enslaved-persons-journey-south-to-freedom_1803967/",
@@ -4314,17 +4327,6 @@
       "matched": [],
       "outOfWindow": [
         "paddington-the-musical-2026"
-      ]
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-obama-musical-44-is-big-on-nostalgia-but-light-on-everything-else_1810962/",
-      "headline": "Review: Obama Musical 44 Is Big on Nostalgia but Light on Everything Else",
-      "publishDate": "2025-11-06",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "44-off-broadway-2025"
       ]
     },
     {

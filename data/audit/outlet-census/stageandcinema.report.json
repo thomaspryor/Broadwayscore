@@ -1,55 +1,55 @@
 {
   "outletId": "stageandcinema",
   "market": "nyc",
-  "generatedAt": "2026-11-23T23:25:45.742Z",
+  "generatedAt": "2026-12-01T00:39:35.302Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 2139,
-    "inWindow": 2139,
+    "enumerated": 2153,
+    "inWindow": 2153,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held-other-market": 240,
-      "out-of-window": 715,
-      "not-review": 955,
-      "held": 128,
+      "not-review": 960,
+      "out-of-window": 718,
+      "held-other-market": 245,
+      "held": 129,
       "catalog-gap": 85,
       "gap": 10,
       "held-unmatched": 3,
       "held-alt-url": 3
     },
     "viaTitleVariant": {
+      "not-review": 74,
       "held-other-market": 66,
-      "not-review": 73,
-      "held": 7
+      "held": 8
     },
-    "recall": 0.929,
-    "recallWithCatalog": 0.58
+    "recall": 0.93,
+    "recallWithCatalog": 0.581
   },
   "seasons": {
     "2026-27": {
-      "held-other-market": 66,
-      "out-of-window": 31,
-      "not-review": 65,
-      "held": 29,
+      "not-review": 70,
+      "out-of-window": 35,
+      "held-other-market": 70,
+      "held": 30,
       "catalog-gap": 5,
       "gap": 1,
       "held-unmatched": 2
     },
     "2025-26": {
       "not-review": 294,
-      "held-other-market": 123,
+      "held-other-market": 124,
       "held": 81,
       "catalog-gap": 34,
       "held-alt-url": 3,
-      "out-of-window": 179,
+      "out-of-window": 178,
       "gap": 2,
       "held-unmatched": 1
     },
@@ -89,11 +89,17 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 186,
+    "rowsInWindow": 194,
     "heldExcludedRows": 0,
-    "notEnumerated": 35,
+    "notEnumerated": 37,
     "noUrl": 0,
     "samples": [
+      {
+        "showId": "a-wonderful-world-the-louis-armstrong-musical-2024",
+        "url": "https://stageandcinema.com/2024/11/11/a-wonderful-world-louis-armstrong-musical-studio-54/",
+        "publishDate": "2024-11-11",
+        "why": "not-enumerated"
+      },
       {
         "showId": "all-the-beauty-in-the-world-off-broadway-2025",
         "url": "https://stageandcinema.com/2025/05/03/all-the-beauty-in-the-world/",
@@ -121,7 +127,7 @@
       {
         "showId": "birthday-candles-2022",
         "url": "https://stageandcinema.com/2022/04/21/bway-review-birthday-candles/",
-        "publishDate": "2022-04-22",
+        "publishDate": "2022-04-21",
         "why": "not-enumerated"
       },
       {
@@ -145,7 +151,7 @@
       {
         "showId": "drag-the-musical-off-broadway-2024",
         "url": "https://stageandcinema.com/2024/10/22/drag-the-musical-new-world-stages/",
-        "publishDate": "2024-10-23",
+        "publishDate": "2024-10-22",
         "why": "not-enumerated"
       },
       {
@@ -260,6 +266,12 @@
         "showId": "stereophonic-2024",
         "url": "https://stageandcinema.com/2024/04/19/bway-review-stereophonic-golden/",
         "publishDate": "2024-04-19",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "summer-1976-2023",
+        "url": "https://stageandcinema.com/2023/05/02/broadway-review-summer-1976/",
+        "publishDate": "2023-05-02",
         "why": "not-enumerated"
       },
       {
@@ -1272,6 +1284,40 @@
   "otherMarketReviews": [],
   "outOfWindow": [
     {
+      "url": "https://stageandcinema.com/2026/11/26/happy-end-merkin-hall-review/",
+      "headline": "Theater Review: HAPPY END (Merkin Hall / New York)",
+      "publishDate": "2026-11-26",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "happy-end-1977"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2026/11/24/angels-in-america-millennium-approaches-theatre-rhino-review/",
+      "headline": "Theater Review: ANGELS IN AMERICA, PART ONE: MILLENNIUM APPROACHES (Theatre Rhinoceros / San Francisco)",
+      "publishDate": "2026-11-24",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "angels-in-america-2018"
+      ]
+    },
+    {
+      "url": "https://stageandcinema.com/2026/11/24/importance-of-being-earnest-inspirations-edge-review/",
+      "headline": "Theater Review: THE IMPORTANCE OF BEING EARNEST (Inspiration’s Edge / Joshua Tree)",
+      "publishDate": "2026-11-24",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-importance-of-being-earnest-2011",
+        "the-importance-of-being-earnest-1977"
+      ]
+    },
+    {
       "url": "https://stageandcinema.com/2026/11/20/come-from-away-dezart-performs-review/",
       "headline": "Theater Review: COME FROM AWAY (Dezart Performs / Palm Springs)",
       "publishDate": "2026-11-20",
@@ -1639,6 +1685,17 @@
       ]
     },
     {
+      "url": "https://stageandcinema.com/2026/09/04/theatre-people-scripps-ranch-theatre-review/",
+      "headline": "Theater Review: THEATRE PEOPLE, OR THE ANGEL NEXT DOOR (Scripps Ranch Theatre / San Diego)",
+      "publishDate": "2026-09-04",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "angel-1978"
+      ]
+    },
+    {
       "url": "https://stageandcinema.com/2026/08/19/mamma-mia-transcendence-theatre-sonoma-review/",
       "headline": "Theater Review: MAMMA MIA! (Transcendence Theatre Co. / Broadway Under the Stars / Sonoma)",
       "publishDate": "2026-08-19",
@@ -1900,22 +1957,6 @@
       "outOfWindow": [
         "dracula-1977",
         "dracula-the-musical-2004"
-      ]
-    },
-    {
-      "url": "https://stageandcinema.com/2026/05/29/othello-review-shakespeare-theatre-company/",
-      "headline": "Theater Review: OTHELLO (Shakespeare Theatre Company / Washington, DC)",
-      "publishDate": "2026-05-29",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "othello-2025",
-        "othello-1970",
-        "othello-1982",
-        "othello-bedlam-off-broadway-2026",
-        "othello-off-broadway-2026",
-        "othello-off-broadway-2016"
       ]
     },
     {
@@ -3991,7 +4032,7 @@
     },
     {
       "url": "https://stageandcinema.com/2025/06/24/oklahoma-cygnet/",
-      "headline": "Theater Review: OKLAHOMA! (Cygnet Theatre in San Diego)",
+      "headline": "Theater Review: OKLAHOMA! (Cygnet Theatre, San Diego)",
       "publishDate": "2025-06-24",
       "via": null,
       "held": [],
@@ -4782,39 +4823,6 @@
       "matched": [],
       "outOfWindow": [
         "triumph-of-love-1997"
-      ]
-    },
-    {
-      "url": "https://stageandcinema.com/2025/03/10/tootsie-desert-theatreworks/",
-      "headline": "Theater Review: TOOTSIE (Desert TheatreWorks in Indio)",
-      "publishDate": "2025-03-10",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "tootsie-2019"
-      ]
-    },
-    {
-      "url": "https://stageandcinema.com/2025/03/08/the-age-of-innocence-arena-dc/",
-      "headline": "Theater Review: THE AGE OF INNOCENCE (Arena Stage, DC)",
-      "publishDate": "2025-03-08",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "innocence-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://stageandcinema.com/2025/03/08/such-small-hands-chance/",
-      "headline": "Theater Review: SUCH SMALL HANDS (Chance Theater)",
-      "publishDate": "2025-03-08",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "small-off-broadway-2026"
       ]
     }
   ],

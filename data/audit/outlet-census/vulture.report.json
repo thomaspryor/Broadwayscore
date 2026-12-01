@@ -1,25 +1,25 @@
 {
   "outletId": "vulture",
   "market": "nyc",
-  "generatedAt": "2026-11-23T23:12:07.160Z",
+  "generatedAt": "2026-12-01T00:28:02.625Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap-years",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 3194,
-    "inWindow": 2925,
+    "enumerated": 3203,
+    "inWindow": 2934,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 2360,
-      "held": 320,
+      "not-review": 2367,
+      "held": 321,
       "catalog-gap": 27,
-      "held-unmatched": 36,
+      "held-unmatched": 37,
       "out-of-window": 161,
       "gap": 3,
       "held-alt-url": 15,
@@ -89,24 +89,30 @@
       "held-unmatched": 2
     },
     "2026-27": {
-      "not-review": 108,
-      "held": 22,
+      "not-review": 115,
+      "held": 23,
+      "held-unmatched": 8,
       "out-of-window": 8,
-      "held-unmatched": 7,
       "catalog-gap": 1,
       "held-alt-url": 1
     }
   },
   "corpusSide": {
-    "rowsInWindow": 755,
+    "rowsInWindow": 759,
     "heldExcludedRows": 0,
-    "notEnumerated": 41,
+    "notEnumerated": 40,
     "noUrl": 4,
     "samples": [
       {
         "showId": "a-christmas-carol-2022",
         "url": "https://www.vulture.com/article/this-christmas-carol-tries-to-put-scrooge-on-the-couch.html#:~:text=If%20you%20want%20a%20big%2Dhearted%2C,community%2Dminded%2C%20UK%2Ddeveloped%20musical&text=Theater%20Review%3A%20A%20Christmas%20Carol,Tags%3A",
         "publishDate": "2022-11-21",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "a-kidman-carol-off-broadway-2026",
+        "url": "https://nymag.com/article/best-new-tv-movies-books-music-december-2-16.html",
+        "publishDate": "2026-11-30",
         "why": "not-enumerated"
       },
       {
@@ -125,12 +131,6 @@
         "showId": "birthday-candles-2022",
         "url": "https://www.vulture.com/2022/04/birthday-candles-with-debra-messing-is-not-much-of-a-party.html",
         "publishDate": "2022-04-10",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "book-of-mormon-2011",
-        "url": "https://www.vulture.com/2011/03/book-of-mormon-broadway-review.html",
-        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -290,12 +290,6 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "the-house-of-blue-leaves-2011",
-        "url": "https://nymag.com/daily/entertainment/2011/04/theater_review_a_cramped_and_m.htmlA Cramped and Muted House of Blue Leaves",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
         "showId": "the-invention-of-love-off-broadway-2026",
         "url": "https://www.vulture.com/article/how-much-did-i-love-the-invention-of-love.html",
         "publishDate": "2026-09-21",
@@ -341,6 +335,12 @@
         "showId": "twelfth-night-2013",
         "url": "http://www.vulture.com/2013/11/theater-review-richard-iii.html",
         "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "uncle-vanya-2024",
+        "url": "https://www.vulture.com/article/uncle-vanya-steve-carell-heidi-schreck.html",
+        "publishDate": "2024-04-24",
         "why": "not-enumerated"
       }
     ]
@@ -912,6 +912,17 @@
       "via": null,
       "held": [
         "a-streetcar-named-desire-off-broadway-2025"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.vulture.com/article/its-a-wonderful-life-on-broadway-god-help-us-every-one.html",
+      "headline": "its a wonderful life on broadway god help us every one",
+      "publishDate": "2026-11-23",
+      "via": null,
+      "held": [
+        "its-a-wonderful-life-a-live-radio-play-2026"
       ],
       "matched": [],
       "outOfWindow": []

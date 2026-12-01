@@ -1,7 +1,7 @@
 {
   "outletId": "variety",
   "market": "nyc",
-  "generatedAt": "2026-11-23T23:22:30.252Z",
+  "generatedAt": "2026-12-01T00:36:54.919Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -16,12 +16,12 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 156,
+      "held": 155,
       "held-other-market": 30,
       "not-review": 34,
-      "held-alt-url": 19,
-      "out-of-window": 39,
-      "held-unmatched": 5,
+      "held-alt-url": 20,
+      "out-of-window": 38,
+      "held-unmatched": 6,
       "catalog-gap": 10,
       "gap": 1
     },
@@ -63,21 +63,21 @@
       "held-alt-url": 1
     },
     "2022-23": {
-      "held": 41,
+      "held": 40,
       "held-other-market": 5,
       "not-review": 7,
-      "held-alt-url": 3,
+      "held-alt-url": 4,
       "out-of-window": 7,
       "gap": 1,
       "catalog-gap": 3
     },
     "2021-22": {
-      "out-of-window": 20,
+      "out-of-window": 19,
       "catalog-gap": 4,
       "held": 27,
       "not-review": 11,
       "held-alt-url": 7,
-      "held-unmatched": 1,
+      "held-unmatched": 2,
       "held-other-market": 4
     },
     "2020-21": {
@@ -89,9 +89,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 708,
+    "rowsInWindow": 712,
     "heldExcludedRows": 0,
-    "notEnumerated": 51,
+    "notEnumerated": 53,
     "noUrl": 4,
     "samples": [
       {
@@ -149,8 +149,8 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "big-fish-2013",
-        "url": "https://variety.com/2013/legit/reviews/broadway-review-big-fish-1200700284/",
+        "showId": "breakfast-at-tiffanys-2013",
+        "url": "http://variety.com/2013/legit/reviews/legit-review-holly-goes-heavy-at-breakfast-at-tiffanys-1200325785/",
         "publishDate": null,
         "why": "not-enumerated"
       },
@@ -209,6 +209,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "golden-boy-2012",
+        "url": "http://www.variety.com/review/VE1117948879",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "good-people-2011",
         "url": "http://www.variety.com/review/VE1117944758",
         "publishDate": null,
@@ -241,6 +247,12 @@
       {
         "showId": "la-bete-2010",
         "url": "https://variety.com/2010/legit/reviews/la-bete-1117943144/",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "la-boheme-2002",
+        "url": "https://variety.com/2002/legit/reviews/la-boheme-8-1200544465/",
         "publishDate": null,
         "why": "not-enumerated"
       },
@@ -293,6 +305,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "other-desert-cities-2011",
+        "url": "https://variety.com/2011/legit/reviews/other-desert-cities-2-1117946513/",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "queen-versailles-2025",
         "url": "https://variety.com/2025/theater/reviews/the-queen-of-versailles-broadway-review-kristin-chenoweth-1236571652/",
         "publishDate": "2025-11-09",
@@ -314,24 +332,6 @@
         "showId": "six-2021",
         "url": "https://variety.com/2021/legit/reviews/six-review-broadway-1235088742/",
         "publishDate": "2021-10-04",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "steel-magnolias-2005",
-        "url": "https://variety.com/2005/legit/reviews/steel-magnolias-3-1200526719/",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "stephen-sondheims-old-friends-2025",
-        "url": "https://variety.com/2025/music/reviews/old-friends-review-broadway-stephen-sondheim-1236363218/",
-        "publishDate": "2025-04-08",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "sweet-smell-of-success-2002",
-        "url": "https://variety.com/2002/legit/reviews/sweet-smell-of-success-4-1200551928/",
-        "publishDate": null,
         "why": "not-enumerated"
       }
     ]
@@ -469,6 +469,17 @@
       ],
       "heldUrls": [
         "https://variety.com/2023/legit/reviews/grey-house-review-broadway-1235624373/"
+      ]
+    },
+    {
+      "url": "https://variety.com/2022/legit/reviews/the-collaboration-review-broadway-paul-bettany-jeremy-pope-1235466873/",
+      "headline": "‘The Collaboration’ Review: Paul Bettany and Jeremy Pope Play Art-World Icons on Broadway",
+      "publishDate": "2022-12-20",
+      "matched": [
+        "the-collaboration-2022"
+      ],
+      "heldUrls": [
+        "https://variety.com/2022/legit/reviews/the-collaboration-review-paul-bettany-jeremy-pope-warhol-basquiat-1235190563/"
       ]
     },
     {
@@ -623,6 +634,19 @@
       "outOfWindow": [
         "the-women-2001",
         "the-women-1973"
+      ]
+    },
+    {
+      "url": "https://variety.com/2022/legit/reviews/the-collaboration-review-paul-bettany-jeremy-pope-warhol-basquiat-1235190563/",
+      "headline": "‘The Collaboration’ Review: Paul Bettany and Jeremy Pope Can’t Make Drama Out of This Bio",
+      "publishDate": "2022-02-25",
+      "via": null,
+      "held": [
+        "the-collaboration-2022"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "the-collaboration-2022"
       ]
     }
   ],
@@ -1055,17 +1079,6 @@
       "matched": [],
       "outOfWindow": [
         "straight-off-broadway-2016"
-      ]
-    },
-    {
-      "url": "https://variety.com/2022/legit/reviews/the-collaboration-review-paul-bettany-jeremy-pope-warhol-basquiat-1235190563/",
-      "headline": "‘The Collaboration’ Review: Paul Bettany and Jeremy Pope Can’t Make Drama Out of This Bio",
-      "publishDate": "2022-02-25",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-collaboration-2022"
       ]
     },
     {

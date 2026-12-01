@@ -1,31 +1,32 @@
 {
   "outletId": "nysr",
   "market": "nyc",
-  "generatedAt": "2026-11-23T23:28:29.402Z",
+  "generatedAt": "2026-12-01T00:41:26.797Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1295,
-    "inWindow": 1295,
+    "enumerated": 1298,
+    "inWindow": 1298,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 787,
+      "held-other-market": 9,
+      "held": 789,
       "catalog-gap": 44,
       "held-unmatched": 30,
       "out-of-window": 165,
-      "held-other-market": 7,
       "held-alt-url": 10,
-      "not-review": 251,
+      "not-review": 250,
       "gap": 1
     },
     "viaTitleVariant": {
+      "held-other-market": 1,
       "held": 59,
       "held-alt-url": 4
     },
@@ -34,19 +35,20 @@
   },
   "seasons": {
     "2026-27": {
-      "held": 65,
+      "held-other-market": 1,
+      "held": 67,
       "catalog-gap": 1,
       "held-unmatched": 6,
       "out-of-window": 1
     },
     "2025-26": {
       "held": 193,
-      "held-other-market": 5,
+      "held-other-market": 6,
       "catalog-gap": 5,
       "held-alt-url": 2,
       "held-unmatched": 5,
       "out-of-window": 9,
-      "not-review": 22
+      "not-review": 21
     },
     "2024-25": {
       "out-of-window": 31,
@@ -88,7 +90,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 1017,
+    "rowsInWindow": 1019,
     "heldExcludedRows": 0,
     "notEnumerated": 2,
     "noUrl": 2,

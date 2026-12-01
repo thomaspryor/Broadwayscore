@@ -1,48 +1,49 @@
 {
   "outletId": "pages-on-stages",
   "market": "nyc",
-  "generatedAt": "2026-11-23T23:31:11.204Z",
+  "generatedAt": "2026-12-01T00:43:52.968Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 367,
-    "inWindow": 367,
+    "enumerated": 370,
+    "inWindow": 370,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 80,
+      "gap": 10,
+      "held": 150,
+      "not-review": 79,
       "catalog-gap": 23,
-      "gap": 12,
-      "held": 152,
-      "held-unmatched": 23,
+      "held-unmatched": 24,
       "out-of-window": 37,
-      "held-alt-url": 40
+      "held-alt-url": 47
     },
     "viaTitleVariant": {
       "held-alt-url": 1
     },
-    "recall": 0.941,
-    "recallWithCatalog": 0.846
+    "recall": 0.952,
+    "recallWithCatalog": 0.857
   },
   "seasons": {
     "2026-27": {
+      "gap": 3,
+      "held": 20,
       "not-review": 1,
       "catalog-gap": 1,
-      "gap": 1,
-      "held": 19,
       "held-unmatched": 3,
       "out-of-window": 3
     },
     "2025-26": {
-      "held": 73,
-      "not-review": 19,
-      "held-unmatched": 6,
+      "held": 71,
+      "gap": 2,
+      "not-review": 18,
+      "held-unmatched": 7,
       "held-alt-url": 2,
       "out-of-window": 5,
       "catalog-gap": 3
@@ -50,18 +51,18 @@
     "2024-25": {
       "out-of-window": 20,
       "held-unmatched": 12,
-      "held": 52,
+      "held": 51,
       "catalog-gap": 7,
       "not-review": 44,
-      "gap": 2,
+      "gap": 3,
       "held-alt-url": 9
     },
     "2023-24": {
       "held": 8,
-      "held-alt-url": 22,
+      "held-alt-url": 29,
       "catalog-gap": 12,
-      "gap": 9,
       "not-review": 14,
+      "gap": 2,
       "out-of-window": 7,
       "held-unmatched": 2
     },
@@ -76,9 +77,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 224,
+    "rowsInWindow": 230,
     "heldExcludedRows": 0,
-    "notEnumerated": 49,
+    "notEnumerated": 56,
     "noUrl": 0,
     "samples": [
       {
@@ -166,6 +167,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "jajas-african-hair-braiding-2023",
+        "url": "https://pagesonstages.wordpress.com/2023/10/24/jajas-african-hair-braiding/",
+        "publishDate": "2023-10-24",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "job-2024",
         "url": "https://pagesonstages.wordpress.com/2024/08/06/job/",
         "publishDate": "2024-08-06",
@@ -187,6 +194,18 @@
         "showId": "left-on-tenth-2024",
         "url": "https://pagesonstages.wordpress.com/2024/10/28/left-on-tenth/",
         "publishDate": "2024-10-28",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "lempicka-2024",
+        "url": "https://pagesonstages.wordpress.com/2024/03/23/lempicka/",
+        "publishDate": "2024-03-23",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "mary-jane-2024",
+        "url": "https://pagesonstages.wordpress.com/2024/04/06/mary-jane/",
+        "publishDate": "2024-04-06",
         "why": "not-enumerated"
       },
       {
@@ -217,6 +236,12 @@
         "showId": "oh-mary-2024",
         "url": "https://pagesonstages.wordpress.com/2024/08/29/oh-mary/",
         "publishDate": "2024-08-29",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "once-upon-a-mattress-2024",
+        "url": "https://pagesonstages.wordpress.com/2024/08/05/once-upon-a-mattress/",
+        "publishDate": "2024-08-05",
         "why": "not-enumerated"
       },
       {
@@ -280,6 +305,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "suffs-2024",
+        "url": "https://pagesonstages.wordpress.com/2024/04/05/suffs/",
+        "publishDate": "2024-04-05",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "the-beacon-off-broadway-2024",
         "url": "https://pagesonstages.wordpress.com/2024/10/21/the-beacon/",
         "publishDate": "2024-10-21",
@@ -290,44 +321,28 @@
         "url": "https://pagesonstages.wordpress.com/2024/01/13/the-connector/",
         "publishDate": "2024-01-13",
         "why": "not-enumerated"
-      },
-      {
-        "showId": "the-great-gatsby-2024",
-        "url": "https://pagesonstages.wordpress.com/2024/05/05/the-great-gatsby/",
-        "publishDate": "2024-05-05",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-hills-of-california-2024",
-        "url": "https://pagesonstages.wordpress.com/2024/09/29/hills-of-california/",
-        "publishDate": "2024-09-29",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-lonely-few-off-broadway-2024",
-        "url": "https://pagesonstages.wordpress.com/2024/05/26/the-lonely-few/",
-        "publishDate": "2024-05-27",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-lost-boys-2026",
-        "url": "https://pagesonstages.com/2026/04/27/the-lost-boys/",
-        "publishDate": "2026-04-27",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-notebook-2024",
-        "url": "https://pagesonstages.wordpress.com/2024/04/06/the-notebook/",
-        "publishDate": "2024-04-06",
-        "why": "not-enumerated"
       }
     ]
   },
   "gaps": [
     {
-      "url": "https://pagesonstages.com/2026/11/17/other-desert-cities/",
+      "url": "https://pagesonstages.com/2026/11/29/much-ado-about-nothing/",
+      "headline": "An Exercise in Production Value",
+      "publishDate": "2026-11-29",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "much-ado-about-nothing-2026"
+      ],
+      "outOfWindow": [
+        "much-ado-about-nothing-1984",
+        "much-ado-about-nothing-1972"
+      ]
+    },
+    {
+      "url": "https://pagesonstages.com/2026/11/18/other-desert-cities/",
       "headline": "Just Desserts",
-      "publishDate": "2026-11-17",
+      "publishDate": "2026-11-18",
       "via": "poller-matcher",
       "held": [],
       "matched": [
@@ -337,6 +352,41 @@
         "other-desert-cities-2011",
         "other-off-broadway-2025"
       ]
+    },
+    {
+      "url": "https://pagesonstages.com/2026/09/14/pre-existing-condition/",
+      "headline": "Striking",
+      "publishDate": "2026-09-14",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "pre-existing-condition-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://pagesonstages.com/2026/08/11/an-american-daughter/",
+      "headline": "The Icebox Cake",
+      "publishDate": "2026-08-11",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "an-american-daughter-off-broadway-2026"
+      ],
+      "outOfWindow": [
+        "an-american-daughter-1997"
+      ]
+    },
+    {
+      "url": "https://pagesonstages.com/2026/01/25/ulysses/",
+      "headline": "Contrived Chaos",
+      "publishDate": "2026-01-25",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "ulysses-off-broadway-2026"
+      ],
+      "outOfWindow": []
     },
     {
       "url": "https://pagesonstages.com/2025/02/08/300-paintings/",
@@ -350,6 +400,23 @@
       "outOfWindow": []
     },
     {
+      "url": "https://pagesonstages.com/2024/09/23/medea-re-versed/",
+      "headline": "That’s a Wrap",
+      "publishDate": "2024-09-23",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "medea-off-broadway-2022"
+      ],
+      "outOfWindow": [
+        "medea-2002",
+        "medea-1994",
+        "medea-1973",
+        "medea-1982",
+        "medea-off-broadway-2026"
+      ]
+    },
+    {
       "url": "https://pagesonstages.com/2024/09/23/blood-of-the-lamb/",
       "headline": "Your Plight has Been Diverted",
       "publishDate": "2024-09-23",
@@ -359,19 +426,6 @@
         "blood-of-the-lamb-off-broadway-2024"
       ],
       "outOfWindow": []
-    },
-    {
-      "url": "https://pagesonstages.com/2024/08/05/once-upon-a-mattress/",
-      "headline": "Once Upon an Actress",
-      "publishDate": "2024-08-05",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "once-upon-a-mattress-2024"
-      ],
-      "outOfWindow": [
-        "once-upon-a-mattress-1996"
-      ]
     },
     {
       "url": "https://pagesonstages.com/2024/07/10/aint-done-bad/",
@@ -396,74 +450,6 @@
       "outOfWindow": [
         "hadestown-off-broadway-2016"
       ]
-    },
-    {
-      "url": "https://pagesonstages.com/2024/04/06/mary-jane/",
-      "headline": "What’s the Matter, Mary Jane?",
-      "publishDate": "2024-04-06",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "mary-jane-2024"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://pagesonstages.com/2024/04/05/suffs/",
-      "headline": "Sustenance Through Suffering",
-      "publishDate": "2024-04-05",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "suffs-2024"
-      ],
-      "outOfWindow": [
-        "suffs-off-broadway-2022"
-      ]
-    },
-    {
-      "url": "https://pagesonstages.com/2024/03/23/lempicka/",
-      "headline": "Woman is Terrible",
-      "publishDate": "2024-03-23",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "lempicka-2024"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://pagesonstages.com/2024/03/18/the-outsiders/",
-      "headline": "Stay Sold",
-      "publishDate": "2024-03-18",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "the-outsiders-2024"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://pagesonstages.com/2024/03/08/water-for-elephants/",
-      "headline": "Just Passing Through",
-      "publishDate": "2024-03-08",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "water-for-elephants-2024"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://pagesonstages.com/2023/10/24/jajas-african-hair-braiding/",
-      "headline": "What Immigrants Experience",
-      "publishDate": "2023-10-24",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "jajas-african-hair-braiding-2023"
-      ],
-      "outOfWindow": []
     }
   ],
   "heldAltUrl": [
@@ -600,6 +586,17 @@
       ]
     },
     {
+      "url": "https://pagesonstages.com/2024/08/05/once-upon-a-mattress/",
+      "headline": "Once Upon an Actress",
+      "publishDate": "2024-08-05",
+      "matched": [
+        "once-upon-a-mattress-2024"
+      ],
+      "heldUrls": [
+        "https://pagesonstages.wordpress.com/2024/08/05/once-upon-a-mattress/"
+      ]
+    },
+    {
       "url": "https://pagesonstages.com/2024/06/19/home/",
       "headline": "Home is Where the Heart Is",
       "publishDate": "2024-06-19",
@@ -688,6 +685,17 @@
       ]
     },
     {
+      "url": "https://pagesonstages.com/2024/04/06/mary-jane/",
+      "headline": "What’s the Matter, Mary Jane?",
+      "publishDate": "2024-04-06",
+      "matched": [
+        "mary-jane-2024"
+      ],
+      "heldUrls": [
+        "https://pagesonstages.wordpress.com/2024/04/06/mary-jane/"
+      ]
+    },
+    {
       "url": "https://pagesonstages.com/2024/04/06/the-notebook/",
       "headline": "Don’t You Worry, This is Love",
       "publishDate": "2024-04-06",
@@ -696,6 +704,17 @@
       ],
       "heldUrls": [
         "https://pagesonstages.wordpress.com/2024/04/06/the-notebook/"
+      ]
+    },
+    {
+      "url": "https://pagesonstages.com/2024/04/05/suffs/",
+      "headline": "Sustenance Through Suffering",
+      "publishDate": "2024-04-05",
+      "matched": [
+        "suffs-2024"
+      ],
+      "heldUrls": [
+        "https://pagesonstages.wordpress.com/2024/04/05/suffs/"
       ]
     },
     {
@@ -718,6 +737,39 @@
       ],
       "heldUrls": [
         "https://pagesonstages.wordpress.com/2024/04/03/merrily-we-roll-along/"
+      ]
+    },
+    {
+      "url": "https://pagesonstages.com/2024/03/23/lempicka/",
+      "headline": "Woman is Terrible",
+      "publishDate": "2024-03-23",
+      "matched": [
+        "lempicka-2024"
+      ],
+      "heldUrls": [
+        "https://pagesonstages.wordpress.com/2024/03/23/lempicka/"
+      ]
+    },
+    {
+      "url": "https://pagesonstages.com/2024/03/18/the-outsiders/",
+      "headline": "Stay Sold",
+      "publishDate": "2024-03-18",
+      "matched": [
+        "the-outsiders-2024"
+      ],
+      "heldUrls": [
+        "https://pagesonstages.wordpress.com/2024/03/18/the-outsiders/"
+      ]
+    },
+    {
+      "url": "https://pagesonstages.com/2024/03/08/water-for-elephants/",
+      "headline": "Just Passing Through",
+      "publishDate": "2024-03-08",
+      "matched": [
+        "water-for-elephants-2024"
+      ],
+      "heldUrls": [
+        "https://pagesonstages.wordpress.com/2024/03/08/water-for-elephants/"
       ]
     },
     {
@@ -795,6 +847,17 @@
       ],
       "heldUrls": [
         "https://pagesonstages.wordpress.com/2023/11/05/i-need-that/"
+      ]
+    },
+    {
+      "url": "https://pagesonstages.com/2023/10/24/jajas-african-hair-braiding/",
+      "headline": "What Immigrants Experience",
+      "publishDate": "2023-10-24",
+      "matched": [
+        "jajas-african-hair-braiding-2023"
+      ],
+      "heldUrls": [
+        "https://pagesonstages.wordpress.com/2023/10/24/jajas-african-hair-braiding/"
       ]
     },
     {
@@ -950,6 +1013,17 @@
       "via": null,
       "held": [
         "hershey-felder-the-piano-and-me-off-broadway-2026"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://pagesonstages.com/2026/05/28/girls-chance-music/",
+      "headline": "Play Full",
+      "publishDate": "2026-05-28",
+      "via": null,
+      "held": [
+        "girls-chance-music-off-broadway-2024"
       ],
       "matched": [],
       "outOfWindow": []

@@ -1,23 +1,23 @@
 {
   "outletId": "thewrap",
   "market": "nyc",
-  "generatedAt": "2026-11-23T23:20:03.890Z",
+  "generatedAt": "2026-12-01T00:34:47.452Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 506,
-    "inWindow": 506,
+    "enumerated": 508,
+    "inWindow": 508,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
+      "not-review": 166,
       "held": 245,
-      "not-review": 164,
       "held-unmatched": 9,
       "held-alt-url": 2,
       "catalog-gap": 45,
@@ -34,8 +34,8 @@
   },
   "seasons": {
     "2026-27": {
+      "not-review": 15,
       "held": 16,
-      "not-review": 13,
       "held-unmatched": 1
     },
     "2025-26": {
@@ -81,7 +81,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 560,
+    "rowsInWindow": 562,
     "heldExcludedRows": 0,
     "notEnumerated": 42,
     "noUrl": 0,

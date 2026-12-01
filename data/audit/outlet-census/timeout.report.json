@@ -1,29 +1,29 @@
 {
   "outletId": "timeout",
   "market": "nyc",
-  "generatedAt": "2026-11-23T23:31:01.271Z",
+  "generatedAt": "2026-12-01T00:43:46.274Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1117,
-    "inWindow": 1033,
+    "enumerated": 1105,
+    "inWindow": 1021,
     "undated": 0,
     "meta": {
-      "fetched": 1117,
+      "fetched": 1105,
       "failed": 0
     }
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 701,
-      "gap": 5,
-      "held": 156,
-      "held-unmatched": 9,
       "catalog-gap": 124,
+      "not-review": 690,
+      "held": 155,
+      "gap": 4,
+      "held-unmatched": 10,
       "held-alt-url": 7,
       "out-of-window": 31
     },
@@ -31,21 +31,21 @@
       "held-alt-url": 2,
       "held": 10
     },
-    "recall": 0.97,
-    "recallWithCatalog": 0.558
+    "recall": 0.976,
+    "recallWithCatalog": 0.559
   },
   "seasons": {
     "2026-27": {
-      "not-review": 67,
-      "gap": 2,
-      "held": 17,
-      "held-unmatched": 2,
       "catalog-gap": 3,
+      "not-review": 69,
+      "held": 18,
+      "gap": 1,
+      "held-unmatched": 2,
       "held-alt-url": 3,
       "out-of-window": 2
     },
     "2025-26": {
-      "not-review": 171,
+      "not-review": 170,
       "held": 61,
       "catalog-gap": 8,
       "gap": 2,
@@ -54,11 +54,12 @@
       "out-of-window": 1
     },
     "2024-25": {
-      "not-review": 353,
+      "not-review": 342,
       "held-alt-url": 2,
-      "held": 51,
+      "held": 49,
       "catalog-gap": 16,
-      "out-of-window": 6
+      "out-of-window": 6,
+      "held-unmatched": 1
     },
     "2021-22": {
       "held-unmatched": 4,
@@ -81,16 +82,16 @@
     },
     "2023-24": {
       "catalog-gap": 6,
-      "not-review": 36,
+      "not-review": 35,
       "held": 14,
       "held-alt-url": 1,
       "out-of-window": 1
     }
   },
   "corpusSide": {
-    "rowsInWindow": 671,
+    "rowsInWindow": 675,
     "heldExcludedRows": 0,
-    "notEnumerated": 136,
+    "notEnumerated": 139,
     "noUrl": 2,
     "samples": [
       {
@@ -151,6 +152,12 @@
         "showId": "an-enemy-of-the-people-2024",
         "url": "https://www.timeout.com/newyork/theater/an-enemy-of-the-people-broadway-review-jeremy-strong-michael-imperioli",
         "publishDate": "2024-03-18",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "arcadia-2011",
+        "url": "http://newyork.timeout.com/arts-culture/theater/1029135/review-arcadia#ixzz1GyP9B2R7",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -326,27 +333,10 @@
         "url": "https://www.timeout.com/newyork/theater/funny-girl-broadway-review-revival-beanie-feldstein",
         "publishDate": "2022-04-25",
         "why": "not-enumerated"
-      },
-      {
-        "showId": "good-bones-off-broadway-2024",
-        "url": "https://www.timeout.com/newyork/theater/good-bones-review-public-theater-james-ijames-gentrification",
-        "publishDate": "2024-10-01",
-        "why": "not-enumerated"
       }
     ]
   },
   "gaps": [
-    {
-      "url": "https://www.timeout.com/newyork/news/broadway-review-its-a-wonderful-lifea-live-radio-play-112326",
-      "headline": "Broadway review: It’s A Wonderful Life—A Live Radio Play",
-      "publishDate": "2026-11-24",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "its-a-wonderful-life-a-live-radio-play-2026"
-      ],
-      "outOfWindow": []
-    },
     {
       "url": "https://www.timeout.com/newyork/theater/slam-frank",
       "headline": "Slam Frank | Orpheum Theater | Theater in New York",
@@ -531,6 +521,19 @@
       ],
       "matched": [],
       "outOfWindow": []
+    },
+    {
+      "url": "https://www.timeout.com/newyork/theater/the-dead-1904",
+      "headline": "The Dead, 1904 | Theater in New York",
+      "publishDate": "2024-12-03",
+      "via": null,
+      "held": [
+        "the-dead-1904-off-broadway-2026"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "the-dead-1904-off-broadway-2026"
+      ]
     },
     {
       "url": "https://www.timeout.com/newyork/theater/mj-broadway-review-michael-jackson-musical",

@@ -1,42 +1,43 @@
 {
   "outletId": "frontmezzjunkies",
   "market": "nyc",
-  "generatedAt": "2026-11-23T23:31:30.949Z",
+  "generatedAt": "2026-12-01T00:44:04.917Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 556,
-    "inWindow": 556,
+    "enumerated": 560,
+    "inWindow": 560,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
+      "out-of-window": 71,
       "gap": 32,
-      "held": 238,
+      "held": 241,
       "catalog-gap": 115,
       "held-alt-url": 25,
       "not-review": 61,
-      "out-of-window": 70,
       "ambiguous": 11,
       "held-unmatched": 4
     },
     "viaTitleVariant": {
+      "gap": 4,
       "held": 15,
-      "held-alt-url": 5,
-      "gap": 3
+      "held-alt-url": 5
     },
-    "recall": 0.892,
-    "recallWithCatalog": 0.641
+    "recall": 0.893,
+    "recallWithCatalog": 0.644
   },
   "seasons": {
     "2026-27": {
+      "out-of-window": 1,
       "gap": 7,
-      "held": 8,
+      "held": 11,
       "catalog-gap": 4,
       "held-alt-url": 1
     },
@@ -92,7 +93,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 388,
+    "rowsInWindow": 392,
     "heldExcludedRows": 0,
     "notEnumerated": 7,
     "noUrl": 0,
@@ -143,15 +144,17 @@
   },
   "gaps": [
     {
-      "url": "https://frontmezzjunkies.com/2026/11/23/a-bowl-of-here-there-are-blueberries-and-what-the-photographs-couldnt-show/",
-      "headline": "“Here There Are Blueberries” and What the Photographs Couldn’t Show",
-      "publishDate": "2026-11-23",
-      "via": "poller-matcher",
+      "url": "https://frontmezzjunkies.com/2026/11/28/wanted-rides-on-a-wave-of-magnificent-voices/",
+      "headline": "“Wanted” Rides on a Wave of Magnificent Voices",
+      "publishDate": "2026-11-28",
+      "via": "title-variant",
       "held": [],
       "matched": [
-        "here-there-are-blueberries-2026"
+        "wanted-2022"
       ],
-      "outOfWindow": []
+      "outOfWindow": [
+        "voices-1972"
+      ]
     },
     {
       "url": "https://frontmezzjunkies.com/2026/10/29/rent-still-has-my-heart-thirty-years-later/",
@@ -2043,6 +2046,17 @@
   ],
   "otherMarketReviews": [],
   "outOfWindow": [
+    {
+      "url": "https://frontmezzjunkies.com/2026/11/29/every-time-a-bell-rings-an-understudy-gets-its-wings/",
+      "headline": "“Every Time a Bell Rings, An Understudy Gets Its Wings”",
+      "publishDate": "2026-11-29",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "wings-1979"
+      ]
+    },
     {
       "url": "https://frontmezzjunkies.com/2026/08/01/the-curious-case-of-benjamin-button-returns-to-the-stage-this-time-just-a-little-closer-to-home/",
       "headline": "“The Curious Case of Benjamin Button” Returns to the Stage, This Time Just a Little Closer to Home",

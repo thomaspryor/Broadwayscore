@@ -1,28 +1,28 @@
 {
   "outletId": "one-minute-critic",
   "market": "nyc",
-  "generatedAt": "2026-11-23T23:24:22.569Z",
+  "generatedAt": "2026-12-01T00:38:36.047Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 253,
-    "inWindow": 253,
+    "enumerated": 254,
+    "inWindow": 254,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 151,
+      "held": 153,
       "held-unmatched": 9,
-      "held-other-market": 7,
+      "held-other-market": 8,
       "out-of-window": 24,
-      "not-review": 40,
+      "not-review": 39,
       "held-alt-url": 2,
-      "gap": 9,
+      "gap": 8,
       "catalog-gap": 11
     },
     "viaTitleVariant": {
@@ -30,24 +30,24 @@
       "not-review": 3,
       "held-alt-url": 1
     },
-    "recall": 0.944,
-    "recallWithCatalog": 0.884
+    "recall": 0.951,
+    "recallWithCatalog": 0.891
   },
   "seasons": {
     "2026-27": {
-      "held": 29,
+      "held": 30,
       "held-unmatched": 5,
-      "held-other-market": 3,
-      "out-of-window": 4,
+      "held-other-market": 4,
+      "out-of-window": 3,
       "not-review": 1,
       "held-alt-url": 1
     },
     "2025-26": {
-      "out-of-window": 15,
-      "held": 98,
+      "out-of-window": 16,
+      "held": 99,
       "held-other-market": 4,
-      "gap": 7,
-      "not-review": 34,
+      "gap": 6,
+      "not-review": 33,
       "catalog-gap": 7,
       "held-unmatched": 1,
       "held-alt-url": 1
@@ -62,7 +62,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 162,
+    "rowsInWindow": 164,
     "heldExcludedRows": 0,
     "notEnumerated": 2,
     "noUrl": 0,
@@ -112,17 +112,6 @@
       "held": [],
       "matched": [
         "morgan-bassichis-can-i-be-frank-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://1minutecritic.com/no-singing-in-the-navy-playwrights-horizons-review/",
-      "headline": "Despite a rogue crab, ‘No Singing in the Navy’ finds its sea legs",
-      "publishDate": "2026-03-30",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "no-singing-in-the-navy-off-broadway-2026"
       ],
       "outOfWindow": []
     },
@@ -430,17 +419,6 @@
       ]
     },
     {
-      "url": "https://1minutecritic.com/kowalski-johnny-galecki-review-chicago/",
-      "headline": "In ‘Kowalski,’ Johnny Galecki’s Tennessee Williams plays hard to get",
-      "publishDate": "2026-09-22",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "kowalski-off-broadway-2025"
-      ]
-    },
-    {
       "url": "https://1minutecritic.com/play-on-chicago-shakespeare-review/",
       "headline": "If music be the food of love, ‘Play On!’ serves the full Harlem buffet",
       "publishDate": "2026-09-21",
@@ -522,6 +500,17 @@
       "matched": [],
       "outOfWindow": [
         "a-life-1980"
+      ]
+    },
+    {
+      "url": "https://1minutecritic.com/travesty-review-sasha-velour-woolly-mammoth/",
+      "headline": "Sasha Velour’s ‘Travesty’: a gorgeous queer portrait, unfinished",
+      "publishDate": "2026-04-08",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "travesty-off-broadway-2027"
       ]
     },
     {

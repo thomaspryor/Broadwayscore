@@ -1,25 +1,26 @@
 {
   "outletId": "deadline",
   "market": "nyc",
-  "generatedAt": "2026-11-23T23:23:23.957Z",
+  "generatedAt": "2026-12-01T00:37:45.002Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1877,
-    "inWindow": 1877,
+    "enumerated": 1883,
+    "inWindow": 1883,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1768,
+      "not-review": 1773,
       "held": 97,
       "ambiguous": 1,
       "out-of-window": 2,
+      "held-other-market": 1,
       "gap": 2,
       "catalog-gap": 2,
       "held-unmatched": 3,
@@ -33,14 +34,15 @@
   },
   "seasons": {
     "2026-27": {
-      "not-review": 132,
+      "not-review": 138,
       "held": 10
     },
     "2025-26": {
-      "not-review": 516,
+      "not-review": 515,
       "held": 23,
       "ambiguous": 1,
-      "out-of-window": 1
+      "out-of-window": 1,
+      "held-other-market": 1
     },
     "2024-25": {
       "not-review": 524,
@@ -73,7 +75,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 381,
+    "rowsInWindow": 383,
     "heldExcludedRows": 0,
     "notEnumerated": 63,
     "noUrl": 3,
@@ -289,12 +291,6 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "oh-mary-off-broadway-2024",
-        "url": null,
-        "publishDate": null,
-        "why": "no-url"
-      },
-      {
         "showId": "ohio-state-murders-2022",
         "url": "https://deadline.com/2022/12/ohio-state-murders-broadway-review-audra-mcdonald-1235193494/",
         "publishDate": "2022-12-08",
@@ -305,6 +301,12 @@
         "url": "https://deadline.com/2023/06/britney-spears-broadway-review-once-upon-a-one-more-time-deadline-1235421229/",
         "publishDate": "2023-06-22",
         "why": "not-enumerated"
+      },
+      {
+        "showId": "other-desert-cities-2011",
+        "url": null,
+        "publishDate": null,
+        "why": "no-url"
       },
       {
         "showId": "parade-2023",

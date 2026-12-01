@@ -1,23 +1,23 @@
 {
   "outletId": "theater-scene",
   "market": "nyc",
-  "generatedAt": "2026-11-23T23:18:57.063Z",
+  "generatedAt": "2026-12-01T00:33:47.527Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1502,
-    "inWindow": 1502,
+    "enumerated": 1497,
+    "inWindow": 1497,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1036,
-      "held": 450,
+      "not-review": 1029,
+      "held": 452,
       "held-unmatched": 16
     },
     "viaTitleVariant": {
@@ -28,22 +28,22 @@
   },
   "seasons": {
     "2026-27": {
-      "not-review": 32,
-      "held": 46,
+      "not-review": 41,
+      "held": 48,
       "held-unmatched": 1
     },
     "2025-26": {
       "held": 133,
       "held-unmatched": 5,
-      "not-review": 161
+      "not-review": 159
     },
     "2024-25": {
-      "not-review": 189,
+      "not-review": 185,
       "held-unmatched": 5,
       "held": 90
     },
     "2023-24": {
-      "not-review": 208,
+      "not-review": 198,
       "held": 76,
       "held-unmatched": 2
     },
@@ -62,9 +62,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 823,
+    "rowsInWindow": 834,
     "heldExcludedRows": 0,
-    "notEnumerated": 130,
+    "notEnumerated": 137,
     "noUrl": 0,
     "samples": [
       {
@@ -146,6 +146,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "arias-with-a-twist-off-broadway-2026",
+        "url": "https://www.theaterscene.net/multimedia/arias-with-a-twist/karen-karin-rosenberg/",
+        "publishDate": "2026-09-24",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "ava-the-secret-conversations-off-broadway-2025",
         "url": "https://theaterscene.org/2025/08/ava-the-secret-conversations/",
         "publishDate": "2025-08-09",
@@ -172,7 +178,7 @@
       {
         "showId": "bigfoot-off-broadway-2026",
         "url": "https://theaterscene.org/2026/03/bigfoot/",
-        "publishDate": null,
+        "publishDate": "2026-03-01",
         "why": "not-enumerated"
       },
       {
@@ -242,6 +248,18 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "disaster-2016",
+        "url": "http://nytheaterscene.com/RevN-Disaster!-DR.html",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "downstate-2026",
+        "url": "https://www.theaterscene.net/plays/offbway-plays/downstate-2/samuel-l-leiter/",
+        "publishDate": "2026-11-23",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "dracula-a-comedy-of-terrors-off-broadway-2023",
         "url": "https://theaterscene.org/2023/09/dracula-a-comedy-of-terrors/",
         "publishDate": "2023-09-25",
@@ -287,24 +305,6 @@
         "showId": "funny-girl-2022",
         "url": "https://www.theaterscene.net/musicals/broadway/funny-girl/darryl-reilly/",
         "publishDate": "2022-04-29",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "giulia-the-poison-queen-of-palermo-off-broadway-2026",
-        "url": "https://theaterscene.org/2026/07/giulia-the-poison-queen-of-palermo/",
-        "publishDate": "2026-07-10",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "good-night-and-good-luck-2025",
-        "url": "https://theaterscene.com/Good-Night-and-Good-Luck-DD.html",
-        "publishDate": "2025-04-21",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "gypsy-2024",
-        "url": "https://theaterscene.com/Gypsy-DD.html",
-        "publishDate": "2025-02-10",
         "why": "not-enumerated"
       }
     ]

@@ -1,23 +1,23 @@
 {
   "outletId": "the-recs",
   "market": "nyc",
-  "generatedAt": "2026-11-23T23:25:54.016Z",
+  "generatedAt": "2026-12-01T00:39:40.965Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 422,
-    "inWindow": 422,
+    "enumerated": 433,
+    "inWindow": 433,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 386,
-      "held-other-market": 31,
+      "not-review": 395,
+      "held-other-market": 33,
       "held-unmatched": 1,
       "held": 4
     },
@@ -27,8 +27,8 @@
   },
   "seasons": {
     "2026-27": {
-      "not-review": 24,
-      "held-other-market": 19,
+      "not-review": 33,
+      "held-other-market": 21,
       "held-unmatched": 1
     },
     "2025-26": {
@@ -54,9 +54,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 56,
+    "rowsInWindow": 58,
     "heldExcludedRows": 0,
-    "notEnumerated": 51,
+    "notEnumerated": 53,
     "noUrl": 0,
     "samples": [
       {
@@ -156,6 +156,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "girls-chance-music-off-broadway-2024",
+        "url": "https://therecs.co.uk/girls-chance-music/",
+        "publishDate": "2026-05-28",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "good-time-charlie-off-broadway-2026",
         "url": "https://therecs.co.uk/good-time-charlie-the-public-theater/",
         "publishDate": "2026-10-10",
@@ -207,6 +213,12 @@
         "showId": "msblackforpresident-off-broadway-2026",
         "url": "https://therecs.co.uk/ms-blakk-for-president/",
         "publishDate": "2026-11-09",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "night-side-songs-off-broadway-2026",
+        "url": "https://therecs.co.uk/night-side-songs/",
+        "publishDate": "2026-03-02",
         "why": "not-enumerated"
       },
       {
@@ -285,18 +297,6 @@
         "showId": "the-curious-case-of-benjamin-button-off-broadway-2026",
         "url": "https://therecs.co.uk/the-curious-case-of-benjamin-button-the-public-theater/",
         "publishDate": "2026-10-22",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-emporium-off-broadway-2025",
-        "url": "https://therecs.co.uk/thornton-wilders-the-emporium/",
-        "publishDate": "2026-06-02",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-lost-boys-2026",
-        "url": "https://therecs.co.uk/the-lost-boys/",
-        "publishDate": "2026-04-27",
         "why": "not-enumerated"
       }
     ]

@@ -1,23 +1,23 @@
 {
   "outletId": "amny",
   "market": "nyc",
-  "generatedAt": "2026-11-23T23:24:42.853Z",
+  "generatedAt": "2026-12-01T00:38:51.300Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 467,
-    "inWindow": 467,
+    "enumerated": 468,
+    "inWindow": 468,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
+      "not-review": 307,
       "catalog-gap": 7,
-      "not-review": 306,
       "held": 118,
       "held-alt-url": 3,
       "gap": 4,
@@ -34,8 +34,8 @@
   },
   "seasons": {
     "2026-27": {
+      "not-review": 11,
       "catalog-gap": 1,
-      "not-review": 10,
       "held": 4,
       "held-alt-url": 1
     },
@@ -85,21 +85,15 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 467,
+    "rowsInWindow": 469,
     "heldExcludedRows": 0,
-    "notEnumerated": 50,
+    "notEnumerated": 47,
     "noUrl": 3,
     "samples": [
       {
         "showId": "a-dolls-house-2023",
         "url": "https://www.amny.com/entertainment/broadway/jessica-chastain-leads-fresh-bare-broadway-revival-a-dolls-house/",
         "publishDate": "2023-03-09",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "a-gentlemans-guide-to-love-and-murder-2013",
-        "url": "http://www.amny.com/urbanite-1.812039/theater-review-a-gentleman-s-guide-to-love-murder-2-stars-1.6452210",
-        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -130,12 +124,6 @@
         "showId": "billy-crystal-860-2026",
         "url": "https://www.amny.com/entertainment/broadway/review-billy-crystal-860/",
         "publishDate": "2026-10-21",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "bloody-bloody-andrew-jackson-2010",
-        "url": "https://www.amny.com/urbanite-1.812039/bloody-bloody-andrew-jackson-is-bloody-brilliant-1.2357769",
-        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -196,12 +184,6 @@
         "showId": "giant-2026",
         "url": "https://www.amny.com/entertainment/giant-performance-divisive-play/",
         "publishDate": "2026-03-23",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "golden-boy-2012",
-        "url": "https://www.amny.com/urbanite-1.812039/theater-review-golden-boy-3-stars-1.4301761",
-        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -329,6 +311,24 @@
         "url": null,
         "publishDate": null,
         "why": "no-url"
+      },
+      {
+        "showId": "schmigadoon-2026",
+        "url": "https://www.amny.com/entertainment/review-schmigadoon-broadway-joke-wears-thin/",
+        "publishDate": "2026-04-20",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "soul-doctor-2013",
+        "url": "https://www.amny.com/urbanite-1.812039/theater-review-soul-doctor-2-stars-1.5901028",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "the-gershwins-porgy-and-bess-2012",
+        "url": "https://www.amny.com/urbanite-1.812039/theater-review-the-gershwins-porgy-and-bess-4-stars-1.3448772",
+        "publishDate": null,
+        "why": "not-enumerated"
       }
     ]
   },

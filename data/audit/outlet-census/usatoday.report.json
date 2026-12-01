@@ -1,7 +1,7 @@
 {
   "outletId": "usatoday",
   "market": "nyc",
-  "generatedAt": "2026-11-23T23:41:38.937Z",
+  "generatedAt": "2026-12-01T00:51:46.744Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
@@ -16,8 +16,8 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 21,
       "not-review": 287,
+      "held": 21,
       "held-unmatched": 4,
       "out-of-window": 2
     },
@@ -27,18 +27,22 @@
   },
   "seasons": {
     "2026-27": {
-      "held": 5,
-      "not-review": 19
+      "not-review": 19,
+      "held": 5
     },
     "2025-26": {
-      "held": 3,
       "not-review": 70,
-      "held-unmatched": 2
+      "held-unmatched": 2,
+      "held": 3
     },
     "2024-25": {
-      "held-unmatched": 1,
+      "held": 8,
       "not-review": 47,
-      "held": 8
+      "held-unmatched": 1
+    },
+    "2021-22": {
+      "not-review": 67,
+      "out-of-window": 1
     },
     "2023-24": {
       "not-review": 42,
@@ -49,17 +53,13 @@
       "not-review": 34,
       "held": 2
     },
-    "2021-22": {
-      "not-review": 67,
-      "out-of-window": 1
-    },
     "2020-21": {
       "not-review": 8,
       "out-of-window": 1
     }
   },
   "corpusSide": {
-    "rowsInWindow": 235,
+    "rowsInWindow": 234,
     "heldExcludedRows": 0,
     "notEnumerated": 12,
     "noUrl": 0,
@@ -143,18 +143,6 @@
   "misfiles": [],
   "heldUnmatched": [
     {
-      "url": "https://www.usatoday.com/story/entertainment/music/2025/03/27/picture-dorian-gray-review-broadway/82633789007/",
-      "headline": "82633789007",
-      "publishDate": "2025-03-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [
-        "the-picture-of-dorian-gray-2025"
-      ],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.usatoday.com/story/entertainment/music/2026/04/07/cats-jellicle-ball-broadway-review/89488390007/",
       "headline": "89488390007",
       "publishDate": "2026-04-01",
@@ -162,6 +150,18 @@
       "via": null,
       "held": [
         "cats-the-jellicle-ball-2026"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.usatoday.com/story/entertainment/music/2025/03/27/picture-dorian-gray-review-broadway/82633789007/",
+      "headline": "82633789007",
+      "publishDate": "2025-03-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "the-picture-of-dorian-gray-2025"
       ],
       "matched": [],
       "outOfWindow": []

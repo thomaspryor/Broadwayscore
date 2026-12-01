@@ -1,24 +1,24 @@
 {
   "outletId": "operawire",
   "market": "nyc",
-  "generatedAt": "2026-11-23T23:27:45.383Z",
+  "generatedAt": "2026-12-01T00:40:54.158Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1505,
-    "inWindow": 1505,
+    "enumerated": 1516,
+    "inWindow": 1516,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1159,
+      "not-review": 1169,
+      "out-of-window": 259,
       "held-other-market": 2,
-      "out-of-window": 258,
       "held": 26,
       "catalog-gap": 59,
       "gap": 1
@@ -31,9 +31,9 @@
   },
   "seasons": {
     "2026-27": {
-      "not-review": 73,
+      "not-review": 83,
+      "out-of-window": 18,
       "held-other-market": 2,
-      "out-of-window": 17,
       "held": 7,
       "catalog-gap": 5
     },
@@ -633,6 +633,18 @@
   ],
   "otherMarketReviews": [],
   "outOfWindow": [
+    {
+      "url": "https://operawire.com/polish-national-opera-2026-27-review-salome/",
+      "headline": "Polish National Opera 2026-27 Review: Salome",
+      "publishDate": "2026-11-29",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "salome-2003",
+        "salome-1992"
+      ]
+    },
     {
       "url": "https://operawire.com/the-croatian-national-theatre-in-zagreb-2026-27-review-carmen/",
       "headline": "The Croatian National Theatre in Zagreb 2026–27 Review: Carmen",

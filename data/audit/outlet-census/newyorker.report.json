@@ -1,7 +1,7 @@
 {
   "outletId": "newyorker",
   "market": "nyc",
-  "generatedAt": "2026-11-23T23:41:07.097Z",
+  "generatedAt": "2026-12-01T00:51:21.083Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
@@ -16,10 +16,10 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held-unmatched": 32,
+      "held-unmatched": 33,
       "held": 31,
       "not-review": 42,
-      "out-of-window": 14,
+      "out-of-window": 13,
       "gap": 2
     },
     "viaTitleVariant": {
@@ -48,9 +48,9 @@
     },
     "2023-24": {
       "not-review": 9,
-      "held-unmatched": 8,
+      "held-unmatched": 9,
       "held": 7,
-      "out-of-window": 5,
+      "out-of-window": 4,
       "gap": 1
     },
     "2022-23": {
@@ -65,9 +65,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 162,
+    "rowsInWindow": 166,
     "heldExcludedRows": 0,
-    "notEnumerated": 40,
+    "notEnumerated": 41,
     "noUrl": 0,
     "samples": [
       {
@@ -80,6 +80,12 @@
         "showId": "and-juliet-2022",
         "url": "https://www.newyorker.com/goings-on-about-town/theatre/and-juliet-11-28-22",
         "publishDate": "2022-11-18",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "beautiful-the-carole-king-musical-2014",
+        "url": "https://www.newyorker.com/goings-on-about-town/theatre/beautifulthe-carole-king-musical-2",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -116,12 +122,6 @@
         "showId": "delirium-off-broadway-2026",
         "url": "https://www.newyorker.com/magazine/2026/10/05/gut-renos-of-ionesco-and-chekhov",
         "publishDate": "2026-09-24",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "doctor-zhivago-2015",
-        "url": "https://www.newyorker.com/goings-on-about-town/theatre/doctor-zhivago-2",
-        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -269,6 +269,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "the-iceman-cometh-2018",
+        "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-iceman-cometh-2",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "the-kite-runner-2022",
         "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-kite-runner-08-08-22",
         "publishDate": "2022-08-08",
@@ -302,12 +308,6 @@
         "showId": "waiting-for-godot-2025",
         "url": "https://www.newyorker.com/culture/the-theatre/the-unexpected-sweetness-of-bill-and-teds-waiting-for-godot",
         "publishDate": "2025-10-02",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "wet-brain-off-broadway-2023",
-        "url": "https://www.newyorker.com/goings-on-about-town/theatre/wet-brain-06-26-23",
-        "publishDate": "2023-06-16",
         "why": "not-enumerated"
       }
     ]
@@ -710,6 +710,20 @@
       ]
     },
     {
+      "url": "https://www.newyorker.com/magazine/2023/11/13/sabbaths-theater-i-need-that-theatre-reviews",
+      "headline": "sabbaths theater i need that theatre reviews",
+      "publishDate": "2023-11-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "i-need-that-2023"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "i-need-that-2023"
+      ]
+    },
+    {
       "url": "https://www.newyorker.com/magazine/2023/11/06/here-we-are-theatre-review",
       "headline": "here we are theatre review",
       "publishDate": "2023-10-01",
@@ -899,18 +913,6 @@
       "matched": [],
       "outOfWindow": [
         "public-obscenities-off-broadway-2024"
-      ]
-    },
-    {
-      "url": "https://www.newyorker.com/magazine/2023/11/13/sabbaths-theater-i-need-that-theatre-reviews",
-      "headline": "sabbaths theater i need that theatre reviews",
-      "publishDate": "2023-11-01",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "i-need-that-2023"
       ]
     },
     {

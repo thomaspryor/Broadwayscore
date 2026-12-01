@@ -1,28 +1,28 @@
 {
   "outletId": "wsj",
   "market": "nyc",
-  "generatedAt": "2026-11-23T23:41:02.229Z",
+  "generatedAt": "2026-12-01T00:51:15.264Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1497,
-    "inWindow": 1422,
+    "enumerated": 1500,
+    "inWindow": 1425,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held-unmatched": 191,
-      "not-review": 1002,
+      "held-unmatched": 192,
+      "gap": 8,
+      "not-review": 1003,
       "held": 25,
       "held-other-market": 4,
       "out-of-window": 163,
       "catalog-gap": 25,
-      "gap": 7,
       "misfile": 2,
       "ambiguous": 1,
       "held-alt-url": 2
@@ -33,13 +33,14 @@
       "gap": 1,
       "held-alt-url": 1
     },
-    "recall": 0.75,
-    "recallWithCatalog": 0.443
+    "recall": 0.73,
+    "recallWithCatalog": 0.435
   },
   "seasons": {
     "2025-26": {
-      "held-unmatched": 57,
-      "not-review": 39,
+      "held-unmatched": 58,
+      "gap": 1,
+      "not-review": 40,
       "held": 9,
       "held-other-market": 2,
       "out-of-window": 6,
@@ -85,9 +86,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 506,
+    "rowsInWindow": 511,
     "heldExcludedRows": 0,
-    "notEnumerated": 35,
+    "notEnumerated": 34,
     "noUrl": 1,
     "samples": [
       {
@@ -171,12 +172,6 @@
       {
         "showId": "giant-public-theater-off-broadway-2012",
         "url": "http://online.wsj.com/article/SB10001424127887324735104578121173949482256.html?mod=googlenews_wsj",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "golden-boy-2012",
-        "url": "https://online.wsj.com/article/SB10001424127887323401904578157362982712242.html",
         "publishDate": null,
         "why": "not-enumerated"
       },
@@ -302,13 +297,27 @@
       },
       {
         "showId": "wolf-hall-parts-one-and-two-2015",
-        "url": "https://www.wsj.com/articles/review-of-wolf-hall-now-on-broadway-1428631502",
+        "url": "http://www.wsj.com/articles/review-of-wolf-hall-now-on-broadway-1428631502",
         "publishDate": null,
         "why": "not-enumerated"
       }
     ]
   },
   "gaps": [
+    {
+      "url": "https://www.wsj.com/arts-culture/theater/madama-butterfly-and-nixon-in-china-review-washington-national-operas-triumphant-transition-b0698711",
+      "headline": "madama butterfly and nixon in china review washington national operas triumphant transition b0698711",
+      "publishDate": "2026-01-01",
+      "dateSoft": true,
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "madama-butterfly-off-broadway-2026"
+      ],
+      "outOfWindow": [
+        "madama-butterfly-off-broadway-2024"
+      ]
+    },
     {
       "url": "https://www.wsj.com/articles/liberation-review-feminism-and-frustration-on-broadway-537a92b7",
       "headline": "liberation review feminism and frustration on broadway 537a92b7",
@@ -466,6 +475,21 @@
     }
   ],
   "heldUnmatched": [
+    {
+      "url": "https://www.wsj.com/articles/seven-guitars-review-august-wilsons-bluesman-off-broadway-49a75f4e",
+      "headline": "seven guitars review august wilsons bluesman off broadway 49a75f4e",
+      "publishDate": "2026-01-01",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "seven-guitars-off-broadway-2026"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "seven-guitars-1996",
+        "seven-guitars-off-broadway-2026"
+      ]
+    },
     {
       "url": "https://www.wsj.com/articles/much-ado-about-nothing-review-broadways-dance-party-with-the-bard-9dac2d68",
       "headline": "much ado about nothing review broadways dance party with the bard 9dac2d68",

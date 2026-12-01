@@ -1,26 +1,26 @@
 {
   "outletId": "nyt-theater",
   "market": "nyc",
-  "generatedAt": "2026-11-23T23:28:43.569Z",
+  "generatedAt": "2026-12-01T00:41:46.772Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 664,
-    "inWindow": 664,
+    "enumerated": 668,
+    "inWindow": 668,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 337,
-      "not-review": 161,
+      "held": 341,
+      "not-review": 160,
       "held-unmatched": 26,
       "catalog-gap": 52,
-      "out-of-window": 76,
+      "out-of-window": 77,
       "held-alt-url": 2,
       "held-other-market": 1,
       "gap": 8,
@@ -31,11 +31,11 @@
       "gap": 1
     },
     "recall": 0.977,
-    "recallWithCatalog": 0.85
+    "recallWithCatalog": 0.851
   },
   "seasons": {
     "2026-27": {
-      "held": 27,
+      "held": 31,
       "not-review": 3,
       "held-unmatched": 2,
       "catalog-gap": 1,
@@ -44,8 +44,8 @@
       "held-other-market": 1
     },
     "2025-26": {
-      "out-of-window": 6,
-      "not-review": 22,
+      "out-of-window": 7,
+      "not-review": 21,
       "catalog-gap": 4,
       "gap": 5,
       "held": 88,
@@ -90,9 +90,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 545,
+    "rowsInWindow": 561,
     "heldExcludedRows": 0,
-    "notEnumerated": 21,
+    "notEnumerated": 18,
     "noUrl": 3,
     "samples": [
       {
@@ -150,12 +150,6 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "its-a-wonderful-life-a-live-radio-play-2026",
-        "url": "https://newyorktheater.me/2026/11/23/its-a-wonderful-life-a-live-radio-show-broadway-review/",
-        "publishDate": "2026-11-23",
-        "why": "not-enumerated"
-      },
-      {
         "showId": "macbeth-1981",
         "url": null,
         "publishDate": null,
@@ -172,12 +166,6 @@
         "url": null,
         "publishDate": null,
         "why": "no-url"
-      },
-      {
-        "showId": "much-ado-about-nothing-2026",
-        "url": "https://newyorktheater.me/2026/11/19/much-ado-about-nothing-broadway-review/",
-        "publishDate": "2026-11-19",
-        "why": "not-enumerated"
       },
       {
         "showId": "oh-mary-2024",
@@ -201,12 +189,6 @@
         "showId": "the-amazing-sex-life-of-rabbits-off-broadway-2026",
         "url": "https://newyorktheater.me/2026/03/05/fringe-the-amazing-sex-life-of-rabbits/",
         "publishDate": "2026-03-05",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-ripple-the-wave-that-carried-me-home-off-broadway-2026",
-        "url": "https://newyorktheater.me/2026/11/21/the-ripple-the-wave-that-carried-me-home-review/",
-        "publishDate": "2026-11-21",
         "why": "not-enumerated"
       },
       {
@@ -1208,6 +1190,17 @@
       "matched": [],
       "outOfWindow": [
         "bigfoot-ripped-my-dog-in-half-i-saw-it-off-broadway-2026"
+      ]
+    },
+    {
+      "url": "https://newyorktheater.me/2026/08/27/edinburgh-fringe-reviews-the-singer-big-stuff-garrett-millerick/",
+      "headline": "Edinburgh Fringe Reviews: The Singer, Big Stuff, Garrett Millerick",
+      "publishDate": "2026-08-27",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "big-stuff-off-broadway-2027"
       ]
     },
     {

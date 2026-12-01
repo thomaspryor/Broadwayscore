@@ -1,37 +1,37 @@
 {
   "outletId": "front-row-center",
   "market": "nyc",
-  "generatedAt": "2026-11-23T23:40:07.199Z",
+  "generatedAt": "2026-12-01T00:50:51.802Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1921,
-    "inWindow": 1921,
+    "enumerated": 1928,
+    "inWindow": 1928,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1039,
-      "out-of-window": 242,
-      "held-unmatched": 29,
-      "held": 483,
-      "held-alt-url": 24,
+      "not-review": 1041,
+      "out-of-window": 241,
+      "held-unmatched": 30,
+      "held": 487,
+      "held-alt-url": 25,
       "catalog-gap": 73,
-      "gap": 30,
-      "held-other-market": 1
+      "gap": 29,
+      "held-other-market": 2
     },
     "viaTitleVariant": {
-      "held": 25,
+      "held": 24,
       "held-alt-url": 5,
       "gap": 2
     },
-    "recall": 0.944,
-    "recallWithCatalog": 0.831
+    "recall": 0.946,
+    "recallWithCatalog": 0.834
   },
   "seasons": {
     "2023-24": {
@@ -45,12 +45,13 @@
       "held-other-market": 1
     },
     "2026-27": {
-      "held-unmatched": 5,
-      "held": 62,
-      "not-review": 38,
+      "held-unmatched": 6,
+      "held": 66,
+      "not-review": 40,
       "catalog-gap": 3,
-      "gap": 5,
-      "out-of-window": 10
+      "gap": 4,
+      "out-of-window": 10,
+      "held-alt-url": 1
     },
     "2024-25": {
       "held-unmatched": 5,
@@ -83,9 +84,10 @@
       "held-alt-url": 8,
       "gap": 9,
       "held": 136,
-      "out-of-window": 46,
+      "out-of-window": 45,
       "held-unmatched": 7,
-      "catalog-gap": 10
+      "catalog-gap": 10,
+      "held-other-market": 1
     },
     "2020-21": {
       "out-of-window": 5,
@@ -94,7 +96,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 745,
+    "rowsInWindow": 748,
     "heldExcludedRows": 0,
     "notEnumerated": 0,
     "noUrl": 0,
@@ -468,20 +470,6 @@
       "outOfWindow": []
     },
     {
-      "url": "http://thefrontrowcenter.com/2026/10/august-wilsons-seven-guitars-set-to-open/",
-      "headline": "august wilsons seven guitars set to open",
-      "publishDate": "2026-10-23",
-      "dateSoft": true,
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "seven-guitars-off-broadway-2026"
-      ],
-      "outOfWindow": [
-        "seven-guitars-1996"
-      ]
-    },
-    {
       "url": "http://thefrontrowcenter.com/2026/10/legerdemain-at-the-tank-lynn-rosens-sleight-of-heart-comedy/",
       "headline": "legerdemain at the tank lynn rosens sleight of heart comedy",
       "publishDate": "2026-10-31",
@@ -769,6 +757,17 @@
       ],
       "heldUrls": [
         "https://thefrontrowcenter.com/2026/03/every-brilliant-thing/"
+      ]
+    },
+    {
+      "url": "http://thefrontrowcenter.com/2026/10/august-wilsons-seven-guitars-set-to-open/",
+      "headline": "august wilsons seven guitars set to open",
+      "publishDate": "2026-10-23",
+      "matched": [
+        "seven-guitars-off-broadway-2026"
+      ],
+      "heldUrls": [
+        "https://thefrontrowcenter.com/2026/11/august-wilsons-seven-guitars-a-revival-at-lincoln-center/"
       ]
     }
   ],
@@ -1142,6 +1141,18 @@
       "via": null,
       "held": [
         "clifford-odets-waiting-for-lefty-off-broadway-2026"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "http://thefrontrowcenter.com/2026/11/its-a-wonderful-life-a-radio-play/",
+      "headline": "its a wonderful life a radio play",
+      "publishDate": "2026-11-24",
+      "dateSoft": true,
+      "via": null,
+      "held": [
+        "its-a-wonderful-life-a-live-radio-play-2026"
       ],
       "matched": [],
       "outOfWindow": []
@@ -4354,18 +4365,6 @@
         "a-christmas-carol-1991",
         "a-christmas-carol-off-broadway-2026",
         "a-christmas-carol-the-musical-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "http://thefrontrowcenter.com/2025/12/its-a-wonderful-life-a-live-radio-play/",
-      "headline": "its a wonderful life a live radio play",
-      "publishDate": "2025-12-11",
-      "dateSoft": true,
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "its-a-wonderful-life-a-live-radio-play-2026"
       ]
     },
     {

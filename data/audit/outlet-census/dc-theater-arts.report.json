@@ -1,24 +1,24 @@
 {
   "outletId": "dc-theater-arts",
   "market": "nyc",
-  "generatedAt": "2026-11-23T23:27:09.943Z",
+  "generatedAt": "2026-12-01T00:40:33.770Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1773,
-    "inWindow": 1773,
+    "enumerated": 1780,
+    "inWindow": 1780,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1037,
-      "out-of-window": 643,
-      "held-other-market": 57,
+      "not-review": 1038,
+      "held-other-market": 62,
+      "out-of-window": 644,
       "catalog-gap": 34,
       "gap": 2
     },
@@ -30,20 +30,20 @@
   },
   "seasons": {
     "2026-27": {
-      "not-review": 38,
-      "out-of-window": 27,
-      "held-other-market": 19,
+      "not-review": 40,
+      "held-other-market": 23,
+      "out-of-window": 28,
       "catalog-gap": 1
     },
     "2025-26": {
       "not-review": 166,
-      "held-other-market": 27,
-      "out-of-window": 127,
+      "held-other-market": 28,
+      "out-of-window": 126,
       "catalog-gap": 6
     },
     "2024-25": {
-      "not-review": 206,
-      "out-of-window": 128,
+      "not-review": 205,
+      "out-of-window": 129,
       "held-other-market": 10,
       "catalog-gap": 5,
       "gap": 1
@@ -67,9 +67,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 130,
+    "rowsInWindow": 133,
     "heldExcludedRows": 0,
-    "notEnumerated": 38,
+    "notEnumerated": 39,
     "noUrl": 0,
     "samples": [
       {
@@ -88,6 +88,12 @@
         "showId": "a-woman-among-women-off-broadway-2026",
         "url": "https://dctheaterarts.org/2026/06/04/rise-and-fall-of-a-community-leader-in-a-woman-among-women-off-broadway-at-lincoln-center/",
         "publishDate": "2026-06-04",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "a-wonderful-world-the-louis-armstrong-musical-2024",
+        "url": "https://dctheaterarts.org/2024/11/11/honoring-the-life-and-legacy-of-jazz-great-louis-armstrong-in-a-wonderful-world-at-broadways-studio-54/",
+        "publishDate": "2024-11-11",
         "why": "not-enumerated"
       },
       {
@@ -645,6 +651,39 @@
   "otherMarketReviews": [],
   "outOfWindow": [
     {
+      "url": "https://dctheaterarts.org/2026/11/25/a-familys-very-funny-unmerry-christmas-in-cult-of-love-at-round-house/",
+      "headline": "A family’s very funny, unmerry Christmas in ‘Cult of Love’ at Round House",
+      "publishDate": "2026-11-25",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "cult-of-love-2024"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2026/11/24/in-cold-war-choir-practice-a-ferociously-funny-fantasia-on-fear/",
+      "headline": "In ‘Cold War Choir Practice,’ a ferociously funny fantasia on fear",
+      "publishDate": "2026-11-24",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "cold-war-choir-practice-off-broadway-2026"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2026/11/24/fantastical-dr-seuss-how-the-grinch-stole-christmas-at-imagination-stage/",
+      "headline": "Fantastical ‘Dr. Seuss’ How the Grinch Stole Christmas!’ at Imagination Stage",
+      "publishDate": "2026-11-24",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "dr-seuss-how-the-grinch-stole-christmas-2007"
+      ]
+    },
+    {
       "url": "https://dctheaterarts.org/2026/11/22/joyful-spirited-charmz-the-other-reindeer-at-baltimore-center-stage/",
       "headline": "Joyful, spirited ‘Charmz: The Other Reindeer’ at Baltimore Center Stage",
       "publishDate": "2026-11-22",
@@ -653,17 +692,6 @@
       "matched": [],
       "outOfWindow": [
         "other-off-broadway-2025"
-      ]
-    },
-    {
-      "url": "https://dctheaterarts.org/2026/11/20/hells-kitchen-on-tour-a-musical-celebration-fueled-by-alicia-keys/",
-      "headline": "‘Hell’s Kitchen’ on tour: a musical celebration fueled by Alicia Keys",
-      "publishDate": "2026-11-20",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hells-kitchen-2024"
       ]
     },
     {
@@ -931,19 +959,6 @@
         "sweeney-todd-2005",
         "sweeney-todd-1989",
         "sweeney-todd-1979"
-      ]
-    },
-    {
-      "url": "https://dctheaterarts.org/2026/09/05/merrily-we-roll-along-asks-what-if-you-got-everything-you-ever-wanted/",
-      "headline": "‘Merrily We Roll Along’ asks: What if you got everything you ever wanted?",
-      "publishDate": "2026-09-05",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "merrily-we-roll-along-2023",
-        "merrily-we-roll-along-1981",
-        "merrily-we-roll-along-off-broadway-2022"
       ]
     },
     {
@@ -1411,18 +1426,6 @@
       "matched": [],
       "outOfWindow": [
         "the-tempest-1995"
-      ]
-    },
-    {
-      "url": "https://dctheaterarts.org/2026/04/30/off-kilter-kimberly-akimbo-at-the-hippodrome-is-not-to-be-missed/",
-      "headline": "Off-kilter ‘Kimberly Akimbo’ at the Hippodrome is not to be missed",
-      "publishDate": "2026-04-30",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "kimberly-akimbo-2022",
-        "kimberly-akimbo-off-broadway-2021"
       ]
     },
     {
@@ -2569,6 +2572,17 @@
       "matched": [],
       "outOfWindow": [
         "a-strange-loop-2022"
+      ]
+    },
+    {
+      "url": "https://dctheaterarts.org/2025/07/24/2025-district-fringe-review-be-good-with-paulette-by-daniel-maseda-4-%c2%bd-stars/",
+      "headline": "2025 District Fringe Review:  ‘ “Be Good!” with Paulette’ by Daniel Maseda (4 ½ stars)",
+      "publishDate": "2025-07-24",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "be-good-with-paulette-off-broadway-2027"
       ]
     },
     {
@@ -4230,17 +4244,6 @@
       "matched": [],
       "outOfWindow": [
         "the-circle-1989"
-      ]
-    },
-    {
-      "url": "https://dctheaterarts.org/2024/07/08/rollicking-good-beautiful-the-carole-king-musical-at-olney-theatre-center/",
-      "headline": "Rollicking good ‘Beautiful: The Carole King Musical’ at Olney Theatre Center",
-      "publishDate": "2024-07-08",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "beautiful-the-carole-king-musical-2014"
       ]
     }
   ],
