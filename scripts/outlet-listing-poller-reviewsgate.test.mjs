@@ -8,6 +8,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('./lib/shows-json-fixture.js');
+const fixtureShows = JSON.parse(fs.readFileSync(new URL('./fixtures/reviewsgate-shows.json', import.meta.url), 'utf8'));
+process.on('exit', useShowsFixture(fixtureShows));
 const poller = require('./outlet-listing-poller.js');
 const { parseRssFeed, findMatchingShows } = require('./lib/outlet-listing-helpers');
 
@@ -33,7 +36,7 @@ test('feed fixture yields the three missed Off-West End reviews and matches thei
   for (const [, slug] of Object.entries(want)) {
     assert.ok(kept.some((i) => i.url.includes(slug)), slug);
   }
-  const shows = JSON.parse(fs.readFileSync(new URL('./fixtures/reviewsgate-shows.json', import.meta.url), 'utf8'));
+  const shows = fixtureShows;
   assert.equal(shows.length, 3, 'fixture shows (copied from shows.json) for the three misses');
   for (const [id, slug] of Object.entries(want)) {
     const item = kept.find((i) => i.url.includes(slug));
