@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Canonical outlet registry - ALL scripts must use this for outlet normalization",
-    "lastUpdated": "2026-12-01T18:23:58.475Z",
+    "lastUpdated": "2026-12-01T21:05:51.037Z",
     "version": "2.1.0",
     "lastChange": "BRO-6610: coverageExpectation re-decided latimes"
   },
@@ -16348,6 +16348,36 @@
         "forge-press"
       ],
       "domain": "forgepress.org"
+    },
+    "pastiebap": {
+      "displayName": "PastieBap.com",
+      "tier": 3,
+      "aliases": [
+        "pastiebap"
+      ],
+      "domain": "pastiebap.com"
+    },
+    "myviewfromthestalls": {
+      "displayName": "My View From The Stalls",
+      "tier": 3,
+      "aliases": [
+        "myviewfromthestalls"
+      ],
+      "domain": "myviewfromthestalls.co.uk",
+      "region": "london",
+      "regionInferredBy": "backfillMissingOutletRegions (BRO-133)",
+      "regionInferredAt": "2026-12-01T21:05:51.037Z"
+    },
+    "stagesideuk": {
+      "displayName": "StageSideUK",
+      "tier": 3,
+      "aliases": [
+        "stagesideuk"
+      ],
+      "domain": "stagesideuk.co.uk",
+      "region": "london",
+      "regionInferredBy": "backfillMissingOutletRegions (BRO-133)",
+      "regionInferredAt": "2026-12-01T21:05:51.037Z"
     }
   },
   "_aliasIndex": {
