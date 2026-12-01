@@ -1,0 +1,36 @@
+{
+  "processed": [
+    "the-jungle-book-west-end-2026/nytimes--unknown.json"
+  ],
+  "failed": [],
+  "skipped": [],
+  "tierBreakdown": {
+    "playwright": [],
+    "amp": [],
+    "browserbase": [
+      "data/review-texts/the-jungle-book-west-end-2026/nytimes--unknown.json",
+      "the-jungle-book-west-end-2026/nytimes--unknown.json"
+    ],
+    "directCookies": [],
+    "scrapingdog": [],
+    "scrapingbee": [],
+    "brightdata": [],
+    "archiveToday": [],
+    "archive": []
+  },
+  "startTime": "2026-12-01T03:11:09.594Z",
+  "lastProcessed": "the-jungle-book-west-end-2026/nytimes--unknown.json",
+  "log": [
+    {
+      "t": "2026-12-01T03:11:17.617Z",
+      "event": "bb-session",
+      "session": "2207fee7",
+      "url": "https://www.nytimes.com/2026/11/28/theater/jungle-book-national-theatre-indhu-ru"
+    },
+    {
+      "t": "2026-12-01T03:11:17.762Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
+}

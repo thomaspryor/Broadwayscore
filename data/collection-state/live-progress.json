@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-01T01:26:36.541Z",
-  "processed": 3,
+  "updatedAt": "2026-12-01T03:11:32.928Z",
+  "processed": 1,
   "failed": 0,
   "successRate": "100.0%",
   "tierBreakdown": {
-    "playwright": 3,
+    "playwright": 0,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 2,
     "directCookies": 0,
     "scrapingdog": 0,
     "scrapingbee": 0,
@@ -14,6 +14,18 @@
     "archiveToday": 0,
     "archive": 0
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 1,
+  "recentActivity": [
+    {
+      "t": "2026-12-01T03:11:17.617Z",
+      "event": "bb-session",
+      "session": "2207fee7",
+      "url": "https://www.nytimes.com/2026/11/28/theater/jungle-book-national-theatre-indhu-ru"
+    },
+    {
+      "t": "2026-12-01T03:11:17.762Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }
