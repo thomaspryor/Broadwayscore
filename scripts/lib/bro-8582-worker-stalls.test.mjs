@@ -43,7 +43,8 @@ test('--prod-handoff parses only with --prod', () => {
 test('handoff exit is 6 and names the prod command with a 40 min wait', () => {
   assert.equal(w.PROD_HANDOFF_EXIT, 6);
   const line = w.handoffLine('d236316d28a80ba93545f276bcaec68e782dbbe1', '1 deploy-gate path(s) changed');
-  assert.match(line, /check-prod-deploy\.js d236316d28a80ba93545f276bcaec68e782dbbe1 --wait=2400/);
+  assert.match(line, /check-prod-deploy\.js d236316d28a80ba93545f276bcaec68e782dbbe1; rc=\$\?/);
+  assert.doesNotMatch(line, /--wait/);
 });
 
 // Part 2: a refused land push must be handed to the parent.
@@ -69,7 +70,7 @@ test('handoff form: plain branch, parent land command, no owner approval claimed
   assert.equal(h.parseArgs(['--card=BRO-1', '--name=land/x']), null);
   assert.equal(h.parseArgs(['--card=BRO-1', '--name=x']).name, 'x');
   const t = h.buildHandoff({ card: 'BRO-1', name: 'x', branch: 'work', sha: 'abc123', tests: 'node --test ok' });
-  assert.match(t, /^REPORT-BACK: BRO-1/);
+  assert.match(t, /^REPORT-BACK BRO-1:/);
   assert.match(t, /git push origin abc123:refs\/heads\/land\/x/);
   assert.match(t, /not owner approval/);
 });
@@ -84,4 +85,10 @@ test('landRefused: feature/land/x is not a land push; push_files to land/ resolv
   assert.equal(g.landRefusedDecision([fl]).block, false);
   const pf = { idx: 4, name: 'mcp__github__push_files', ok: true, input: { branch: 'land/x' } };
   assert.equal(g.landRefusedDecision([refused, pf]).block, false);
+});
+test('a success on a different land ref does not resolve a refused one; --no-push is not a handoff', () => {
+  const other = { idx: 4, name: 'Bash', ok: true, input: { command: 'git push origin HEAD:refs/heads/land/other' } };
+  assert.equal(g.landRefusedDecision([refused, other]).block, true);
+  const np = { idx: 4, name: 'Bash', ok: true, input: { command: 'node scripts/lib/handoff-to-parent.js --card=BRO-1 --name=x --no-push' } };
+  assert.equal(g.landRefusedDecision([refused, np]).block, true);
 });

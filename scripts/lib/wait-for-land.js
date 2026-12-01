@@ -45,7 +45,7 @@
  *      read. The landing stands: do not push the ref again; re-check with the
  *      command it prints.
  *   6  --prod-handoff only: LANDED, production still to be checked; start the
- *      printed `check-prod-deploy.js <sha> --wait=2400` as its own background Bash.
+ *      printed check-prod-deploy.js loop as its own background Bash.
  *
  *   5  no land run registered for the ref's tip within 15 min (WAIT_FOR_LAND_NO_RUN_MS): usually a commit land.yml
  *      already refused and was pushed again unchanged. Push a new commit.
@@ -79,8 +79,10 @@ const PROD_DEFAULT_MIN = 40;
 const PROD_MAX_ERRORS = 3;
 const PROD_HANDOFF_EXIT = 6;
 /** --prod-handoff: the line printed (and exit 6 returned) the moment the land is on main. */
-function handoffLine(sha, why) {
-  return `PROD PENDING: ${sha.slice(0, 9)} (${why}). Waking you now. Watch production with a background Bash (timeout 3000000): node scripts/check-prod-deploy.js ${sha} --wait=2400`;
+function handoffLine(sha, why, prodMin = PROD_DEFAULT_MIN) {
+  // A shell loop over the one-shot check: unlike `--wait`, it keeps check-prod-deploy.js's GitHub fallback when there is no VERCEL_TOKEN.
+  const tries = Math.max(1, Math.ceil(prodMin / 5));
+  return `PROD PENDING: ${sha.slice(0, 9)} (${why}). Waking you now. Watch production with a background Bash (timeout 3000000): for i in $(seq ${tries}); do node scripts/check-prod-deploy.js ${sha}; rc=$?; [ $rc -ne 1 ] && break; sleep 300; done; echo prod-check-exit=$rc (0 live, 1 not live yet, 2+ could not tell)`;
 }
 
 // Error messages can contain entire API responses: firstLine bounds them
@@ -357,7 +359,7 @@ async function waitForProd({ siteFiles, prodMin, prodHandoff = false }) {
   }
   const recheck = `node scripts/check-prod-deploy.js ${postSha}`;
   if (prodHandoff) {
-    console.log(`${stamp()} ${handoffLine(postSha, plan.why)}`);
+    console.log(`${stamp()} ${handoffLine(postSha, plan.why, prodMin)}`);
     return PROD_HANDOFF_EXIT;
   }
   console.log(`${stamp()} PROD: waiting up to ${prodMin} min for ${postSha.slice(0, 9)} to go live (${plan.why})`);

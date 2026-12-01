@@ -43,7 +43,7 @@ function parentLandCommand({ branch, sha, name }) {
 /** The REPORT-BACK text the worker sends to its parent. Pure. */
 function buildHandoff({ card, name, branch, sha, tests = '', cause = '', pushed = true }) {
   const lines = [
-    `REPORT-BACK: ${card} HANDOFF-TO-LAND`,
+    `REPORT-BACK ${card}: HANDOFF-TO-LAND`,
     `Branch: ${branch} @ ${sha} (a plain branch, not a land/ ref${pushed ? '' : '; NOT pushed, push it first'})`,
     cause ? `Why I did not land it: ${cause}` : 'Why I did not land it: my land push was refused.',
     tests ? `Tests: ${tests}` : 'Tests: (none recorded, run them before landing)',
@@ -62,6 +62,10 @@ function main(argv) {
   const args = parseArgs(argv);
   if (!args) {
     console.error('usage: node scripts/lib/handoff-to-parent.js --card=BRO-N --name=<land-name> [--tests="..."] [--cause="..."] [--no-push]');
+    return 3;
+  }
+  if (git(['status', '--porcelain'])) {
+    console.error('handoff: the worktree has uncommitted changes; commit them first, or the parent lands an older commit than the work you did');
     return 3;
   }
   const branch = git(['rev-parse', '--abbrev-ref', 'HEAD']);
