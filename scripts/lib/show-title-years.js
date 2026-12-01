@@ -55,4 +55,23 @@ function urlYearNoteIsShowTitleYear(note, input) {
   return !!m && isShowTitleYear(parseInt(m[1], 10), input);
 }
 
-module.exports = { showTitleYears, isShowTitleYear, urlYearNoteIsShowTitleYear };
+/**
+ * Years in a URL bounded by / - _ . or end of string, minus the show's title
+ * years. Used by rebuild-all-reviews.js's URL-YEAR-STANDALONE guard.
+ * @param {string} url
+ * @param {object|string|string[]} titles - show ({ title, akaTitles }) or title(s)
+ * @param {{ min?: number, max?: number }} [range]
+ * @returns {number[]}
+ */
+function urlYearsExcludingTitle(url, titles, { min = 1950, max = 2030 } = {}) {
+  if (!url || typeof url !== 'string') return [];
+  const skip = showTitleYears(titles);
+  const out = [];
+  for (const m of url.matchAll(/[/\-_.]((?:19|20)\d\d)(?=[/\-_.]|$)/g)) {
+    const y = parseInt(m[1], 10);
+    if (y >= min && y <= max && !skip.has(y)) out.push(y);
+  }
+  return out;
+}
+
+module.exports = { showTitleYears, isShowTitleYear, urlYearNoteIsShowTitleYear, urlYearsExcludingTitle };

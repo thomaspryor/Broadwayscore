@@ -90,7 +90,7 @@ const { regionalVenueMismatch } = require('./lib/regional-venue-mismatch');
 const { isNycRoundupExcerptOnLocalShow } = require('./lib/regional-roundup-excerpt-guard');
 const { otherFitsReviewYearBetter, showRunYears } = require('./lib/url-cross-production');
 const { shouldPromoteViaStaleCvReasonFallback, decideEarlyFileExclusion, isRoundupUrl, isLikelyStaleRoundupFlag, isLikelyStaleSuspectedMisattribution, getCriticRegistry, isVenueMismatch, shouldSkipWrongProductionAudit, shouldSkipCrossShowUrlFlag, multiShowSplitGroup, isMultiShowSplitSibling, shouldSkipRoundupAudit, isRoundupPageAsReview, isQuotingRoundupHostUrl, cvBlocksUkWrongProductionAutoClear, buildShowKeywordSet, findShowKeywordInText, checkLlmVerificationAgainstKeywords, pickRerouteTarget, buildMultiProdYearGuard, isIncludableForRebuild, hasIncludableSyndicationPrimary, isRejectedByReasonExclusion, isFullTextWrongAuthorActive, isRejectedAtExclusion, isRegistrationWallStubExclusion, duplicateOfInheritedFlag, duplicateOfRefIsCopy, hasStrongDifferentShowSignal, hasHighConfidenceLlmScore, canonicalizeUrlForDedup, areSameCriticFuzzy, isStaleCvPromotedWrongProduction, isStaleCvPromotedWrongShow, isMisFamilyCvPromotedWrongShow, isStaleGenericHomepageWrongShow, isStaleBulkTitleWrongShow, computeCvIsStale, applyVenueClassificationCarveout, cvWrongProductionIsVenueCarveout, isVenueCarveoutPersistedWrongProduction, isOwnCastEvidencePersistedWrongProduction, isEnsembleCategoryQuibbleRejection, isReviewWithinOwnProductionWindow, isPrematureReviewForUnopenedShow, isNonReviewDemotedByFreshCV, isReviewContentTrustworthy, cvFlagVetoedInWindow, soloVerdictHeld, isNamedNonReviewUrlRecord, isRefusedSubmissionUrlRecord, isCancelledBeforeOpeningShow, isUnverifiableWebSearchRow, isPreviewFirstLookPiece, isCombinedReviewOfOtherMemberOnly, isBodylessAggregatorScoreUncorroborated, cvNonReviewHumanCleared, cvWrongArticleFamily, cvArticleTypeNonReview, cvArticleTypeVerdictIsPartialWindow, cvWrongArticlePromotion, wrongShowCleared, wrongShowExplicitlyCleared, evaluateLateDateGuard, evaluateUrlYearGuard, evaluateDirectorGuard } = require('./lib/review-guards');
-const { isShowTitleYear, urlYearNoteIsShowTitleYear } = require('./lib/show-title-years');
+const { urlYearsExcludingTitle, urlYearNoteIsShowTitleYear } = require('./lib/show-title-years');
 const { ownShowTextEvidence } = require('./lib/own-show-text-evidence');
 const { canonicalizeCritic } = require('./lib/critic-canonicalization');
 const { isSoft404Body } = require('./lib/soft-404-body');
@@ -5177,15 +5177,11 @@ const processShowBody = (showId) => {
           && !data.routedFromShowId && !laneOk('wrongProduction')
           && !isLondonMarket(showCategory) && showCategory !== 'off-broadway') {
         const showYear = showDateMap[showId].getFullYear();
-        // Extract years from URL bounded by path separators, hyphens, underscores, dots, or string end
-        const yearMatches = data.url.match(/(?:[\/\-_.])((?:19|20)\d\d)(?:[\/\-_.]|$)/g);
-        if (yearMatches) {
-          const urlYears = yearMatches
-            .map(m => parseInt(m.match(/\d{4}/)[0]))
-            .filter(y => y >= 1950 && y <= maxPlausibleYear({ atLeast: 2030 }))
-            // BRO-8591: a year in the show's own title ("1972", "Summer, 1976")
-            // is the title in the slug, not the article's year.
-            .filter(y => !isShowTitleYear(y, showById[showId]));
+        // Extract years from URL bounded by path separators, hyphens, underscores, dots, or string end.
+        // BRO-8591: a year in the show's own title ("1972", "Summer, 1976") is the
+        // title in the slug, not the article's year, so it is skipped.
+        {
+          const urlYears = urlYearsExcludingTitle(data.url, showById[showId], { min: 1950, max: maxPlausibleYear({ atLeast: 2030 }) });
           if (urlYears.length > 0) {
             const closestYear = urlYears.reduce((best, y) =>
               Math.abs(y - showYear) < Math.abs(best - showYear) ? y : best);

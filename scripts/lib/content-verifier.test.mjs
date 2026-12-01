@@ -506,3 +506,54 @@ test('heuristicVerify: a press title (akaTitles) counts as the show being mentio
     assert.equal(needsRescoreForCvPartialWindow({ ...stale, contentVerification: { ...cv, verifiedAt: undefined } }, null, null), false);
   });
 }
+
+// ============================================================
+// BRO-8591: a year that is part of the show's title is not an article year
+// ============================================================
+
+test('BRO-8591: URL-year conflict ignores a year that is part of the show title', () => {
+  const { _extractUrlYear } = require('./content-verifier.js');
+  // _extractUrlYear only reads 1990+, so "1972" itself never reached this rule
+  // (the live 1972 flag came from rebuild's standalone guard, covered in
+  // show-title-years.test.mjs). A title year in range does: "Twilight: Los
+  // Angeles, 1992" revived in 2026.
+  const TITLE = 'Twilight: Los Angeles, 1992';
+  assert.equal(_extractUrlYear('https://example.com/shows/1992/2026/11/05/review/', TITLE), 2026);
+  assert.equal(_extractUrlYear('https://example.com/shows/1992/review/', TITLE), null);
+  // Without the title the old reading (1992) is what you get.
+  assert.equal(_extractUrlYear('https://example.com/shows/1992/review/'), 1992);
+  // BWW suffix still read; the title year in the slug is not.
+  assert.equal(_extractUrlYear('https://www.broadwayworld.com/article/Review-Twilight-Los-Angeles-1992-20261105', TITLE), 2026);
+  // akaTitles count too.
+  assert.equal(_extractUrlYear('https://example.com/1992/review/', { title: 'Twilight', akaTitles: [TITLE] }), null);
+
+  const { urlYearConflict, prompt } = buildVerificationPrompt({
+    scrapedText: 'x'.repeat(300),
+    showTitle: TITLE,
+    outletName: 'Example',
+    market: 'broadway',
+    publishDate: '2026-11-05',
+    url: 'https://example.com/shows/1992/review/',
+  });
+  assert.equal(urlYearConflict, null);
+  assert.doesNotMatch(prompt, /URL-YEAR \/ PUBLISHDATE CONFLICT/);
+  // Same input without the title year in the title still conflicts.
+  const control = buildVerificationPrompt({
+    scrapedText: 'x'.repeat(300), showTitle: 'Twilight', outletName: 'Example', market: 'broadway',
+    publishDate: '2026-11-05', url: 'https://example.com/shows/1992/review/',
+  });
+  assert.equal(control.urlYearConflict && control.urlYearConflict.urlYear, 1992);
+});
+
+test('BRO-8591: a real old URL year on a title-year show still conflicts', () => {
+  const { urlYearConflict } = buildVerificationPrompt({
+    scrapedText: 'x'.repeat(300),
+    showTitle: '1984',
+    outletName: 'Variety',
+    market: 'broadway',
+    publishDate: '2017-06-22',
+    url: 'https://variety.com/2014/legit/reviews/1984-review-12345/',
+  });
+  assert.ok(urlYearConflict);
+  assert.equal(urlYearConflict.urlYear, 2014);
+});
