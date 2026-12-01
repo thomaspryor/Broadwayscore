@@ -60,6 +60,7 @@ const { resolveGuardReviewDate } = require('./lib/backfill-publish-date');
 const { buildOutletRegionMap, outletRegionExplicitlyNotLondon } = require('./lib/cross-market-guard');
 const { normalizeOutlet: normalizeOutletCanonical } = require('./lib/review-normalization');
 const { isEvergreenListingUrl } = require('./lib/cross-production-guards');
+const { urlYearNoteIsShowTitleYear } = require('./lib/show-title-years');
 // Working-tree copy: pure classification helper (ingest-time gate), not on
 // either watchlist — same rationale as isLondonMarket/isUkOutletUrl above.
 // Only shouldAutoClearAnticipatoryGrace itself (sandboxed per-side via
@@ -1118,7 +1119,8 @@ function decideInclusion(review, show, guards, filePath) {
   // listing-page regex + isEvergreenListingUrl).
   if (!wrongProductionCleared && review.wrongProduction === true
       && review.wrongProductionNote && review.wrongProductionNote.includes('URL contains year')
-      && (isLondonMarket(show?.category) || show?.category === 'off-broadway')
+      && (isLondonMarket(show?.category) || show?.category === 'off-broadway'
+        || urlYearNoteIsShowTitleYear(review.wrongProductionNote, show))
       && typeof autoClear.shouldAutoClearWrongProductionUrlYear === 'function') {
     const cvBlocksClear = typeof guards.cvBlocksUkWrongProductionAutoClear === 'function'
       ? guards.cvBlocksUkWrongProductionAutoClear(review.contentVerification)
@@ -1127,6 +1129,7 @@ function decideInclusion(review, show, guards, filePath) {
       || isEvergreenListingUrl(review.url));
     wrongProductionCleared = autoClear.shouldAutoClearWrongProductionUrlYear(review, {
       isLondonOrOffBroadway: isLondonMarket(show?.category) || show?.category === 'off-broadway',
+      urlYearIsShowTitleYear: urlYearNoteIsShowTitleYear(review.wrongProductionNote, show),
       cvBlocksClear,
       isShowListingUrl,
       classA: classAVeto(guards)(review, show),

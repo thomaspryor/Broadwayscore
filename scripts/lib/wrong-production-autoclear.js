@@ -747,16 +747,19 @@ function shouldAutoClearWrongShow(data) {
  * @param {object} data
  * @param {object} ctx
  * @param {boolean} ctx.isLondonOrOffBroadway - true if showCat is london/off-broadway
+ * @param {boolean} [ctx.urlYearIsShowTitleYear] - true if the note's year is in the show title (BRO-8591)
  * @param {boolean} ctx.cvBlocksClear - cvBlocksUkWrongProductionAutoClear(data.contentVerification)
  * @param {boolean} ctx.isShowListingUrl - true if data.url is a /shows/ aggregate/listing page
  * @returns {boolean}
  */
-function shouldAutoClearWrongProductionUrlYear(data, { isLondonOrOffBroadway, cvBlocksClear, isShowListingUrl, classA } = {}) {
+function shouldAutoClearWrongProductionUrlYear(data, { isLondonOrOffBroadway, urlYearIsShowTitleYear, cvBlocksClear, isShowListingUrl, classA } = {}) {
   if (classA === true) return false; // BRO-8231: strict class-A leak is never auto-cleared (makeClassAVeto)
   if (data.wrongProduction !== true) return false;
   if (isWrongProductionHeld(data)) return false;
   if (!data.wrongProductionNote || !data.wrongProductionNote.includes('URL contains year')) return false;
-  if (!isLondonOrOffBroadway) return false;
+  // BRO-8591: urlYearIsShowTitleYear = the flagged year is part of the show's
+  // own title (show "1972"), so the flag is a false positive in any market.
+  if (!isLondonOrOffBroadway && urlYearIsShowTitleYear !== true) return false;
   if (cvBlocksClear) return false;
   if (isShowListingUrl) return false;
   if (data.wrongProductionReason) return false;

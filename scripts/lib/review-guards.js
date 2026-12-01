@@ -5548,8 +5548,14 @@ function evaluateUrlYearGuard(data, show, guardEntry) {
     if (m) { detectedYear = parseInt(m[0]); yearSource = 'publishDate'; }
   }
   if (!detectedYear && data.url) {
-    const m = data.url.match(/\/(20\d\d|19\d\d)\//);
-    if (m) { detectedYear = parseInt(m[1]); yearSource = 'urlYear'; }
+    // BRO-8591: skip a path segment that is the show's own title year
+    // ("/1984/" on the show "1984"); take the first real date segment.
+    const { isShowTitleYear } = require('./show-title-years');
+    for (const m of data.url.matchAll(/\/(20\d\d|19\d\d)(?=\/)/g)) {
+      const y = parseInt(m[1]);
+      if (isShowTitleYear(y, show)) continue;
+      detectedYear = y; yearSource = 'urlYear'; break;
+    }
   }
   // Run window protects mid-run reviews of long-running shows (mamma-mia-2001
   // ran 2001-2015; a 2014 NYT review must not route to mamma-mia-2025).

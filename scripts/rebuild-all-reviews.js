@@ -90,6 +90,7 @@ const { regionalVenueMismatch } = require('./lib/regional-venue-mismatch');
 const { isNycRoundupExcerptOnLocalShow } = require('./lib/regional-roundup-excerpt-guard');
 const { otherFitsReviewYearBetter, showRunYears } = require('./lib/url-cross-production');
 const { shouldPromoteViaStaleCvReasonFallback, decideEarlyFileExclusion, isRoundupUrl, isLikelyStaleRoundupFlag, isLikelyStaleSuspectedMisattribution, getCriticRegistry, isVenueMismatch, shouldSkipWrongProductionAudit, shouldSkipCrossShowUrlFlag, multiShowSplitGroup, isMultiShowSplitSibling, shouldSkipRoundupAudit, isRoundupPageAsReview, isQuotingRoundupHostUrl, cvBlocksUkWrongProductionAutoClear, buildShowKeywordSet, findShowKeywordInText, checkLlmVerificationAgainstKeywords, pickRerouteTarget, buildMultiProdYearGuard, isIncludableForRebuild, hasIncludableSyndicationPrimary, isRejectedByReasonExclusion, isFullTextWrongAuthorActive, isRejectedAtExclusion, isRegistrationWallStubExclusion, duplicateOfInheritedFlag, duplicateOfRefIsCopy, hasStrongDifferentShowSignal, hasHighConfidenceLlmScore, canonicalizeUrlForDedup, areSameCriticFuzzy, isStaleCvPromotedWrongProduction, isStaleCvPromotedWrongShow, isMisFamilyCvPromotedWrongShow, isStaleGenericHomepageWrongShow, isStaleBulkTitleWrongShow, computeCvIsStale, applyVenueClassificationCarveout, cvWrongProductionIsVenueCarveout, isVenueCarveoutPersistedWrongProduction, isOwnCastEvidencePersistedWrongProduction, isEnsembleCategoryQuibbleRejection, isReviewWithinOwnProductionWindow, isPrematureReviewForUnopenedShow, isNonReviewDemotedByFreshCV, isReviewContentTrustworthy, cvFlagVetoedInWindow, soloVerdictHeld, isNamedNonReviewUrlRecord, isRefusedSubmissionUrlRecord, isCancelledBeforeOpeningShow, isUnverifiableWebSearchRow, isPreviewFirstLookPiece, isCombinedReviewOfOtherMemberOnly, isBodylessAggregatorScoreUncorroborated, cvNonReviewHumanCleared, cvWrongArticleFamily, cvArticleTypeNonReview, cvArticleTypeVerdictIsPartialWindow, cvWrongArticlePromotion, wrongShowCleared, wrongShowExplicitlyCleared, evaluateLateDateGuard, evaluateUrlYearGuard, evaluateDirectorGuard } = require('./lib/review-guards');
+const { isShowTitleYear, urlYearNoteIsShowTitleYear } = require('./lib/show-title-years');
 const { ownShowTextEvidence } = require('./lib/own-show-text-evidence');
 const { canonicalizeCritic } = require('./lib/critic-canonicalization');
 const { isSoft404Body } = require('./lib/soft-404-body');
@@ -3611,8 +3612,11 @@ const processShowBody = (showId) => {
       // Note: uses showCat (outer scope, line 1334) because showCategory is declared later in this callback
       // Delegates to the named predicate (task #1193) — was inline-only and untested/unreplayed
       // by scoring-delta.js; shouldAutoClearWrongProductionUrlYear existed but was dead code.
+      // BRO-8591: also self-heals flags whose year came from the show's own title
+      // ("URL contains year 1972" on the show "1972"), in every market.
+      const wpUrlYearIsTitleYear = urlYearNoteIsShowTitleYear(data.wrongProductionNote, showById[showId]);
       if (data.wrongProduction === true && data.wrongProductionNote && data.wrongProductionNote.includes('URL contains year')
-          && (isLondonMarket(showCat) || showCat === 'off-broadway')) {
+          && (isLondonMarket(showCat) || showCat === 'off-broadway' || wpUrlYearIsTitleYear)) {
         // Shared with the UK-URL auto-clear below — includes the high-confidence
         // non-review articleType block (Times Sam Ryder interview, 2026-07-08).
         const wpCvBlocksClear = cvBlocksUkWrongProductionAutoClear(data.contentVerification);
@@ -3624,12 +3628,15 @@ const processShowBody = (showId) => {
           || require('./lib/cross-production-guards').isEvergreenListingUrl(data.url));
         if (shouldAutoClearWrongProductionUrlYear(data, {
           isLondonOrOffBroadway: isLondonMarket(showCat) || showCat === 'off-broadway',
+          urlYearIsShowTitleYear: wpUrlYearIsTitleYear,
           cvBlocksClear: wpCvBlocksClear,
           isShowListingUrl: wpIsShowListingUrl,
           classA: isClassAContaminated(data, showById[showId]), // BRO-8231
         })) {
           data.wrongProduction = false;
-          data.wrongProductionAutoCleared = `rebuild: WE/OB exempt from URL-year guard (was: ${data.wrongProductionNote})`;
+          data.wrongProductionAutoCleared = wpUrlYearIsTitleYear
+            ? `rebuild: URL year is part of the show title (was: ${data.wrongProductionNote})`
+            : `rebuild: WE/OB exempt from URL-year guard (was: ${data.wrongProductionNote})`;
           data.wrongProductionAutoClearedAt = new Date().toISOString().split('T')[0];
           delete data.wrongProductionNote;
           stats.wrongProdWEOBAutoCleared = (stats.wrongProdWEOBAutoCleared || 0) + 1;
@@ -5175,7 +5182,10 @@ const processShowBody = (showId) => {
         if (yearMatches) {
           const urlYears = yearMatches
             .map(m => parseInt(m.match(/\d{4}/)[0]))
-            .filter(y => y >= 1950 && y <= maxPlausibleYear({ atLeast: 2030 }));
+            .filter(y => y >= 1950 && y <= maxPlausibleYear({ atLeast: 2030 }))
+            // BRO-8591: a year in the show's own title ("1972", "Summer, 1976")
+            // is the title in the slug, not the article's year.
+            .filter(y => !isShowTitleYear(y, showById[showId]));
           if (urlYears.length > 0) {
             const closestYear = urlYears.reduce((best, y) =>
               Math.abs(y - showYear) < Math.abs(best - showYear) ? y : best);

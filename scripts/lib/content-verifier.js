@@ -28,6 +28,7 @@ const { applyOwnVenueTourCarveout } = require('./tour-stop-carveout');
 const { buildVenueContext: _expandVenueContext } = require('./venue-aliases');
 const { companiesInBuilding } = require('./nonprofit-venues');
 const { getCvStyle } = require('./outlet-canonicalize');
+const { showTitleYears } = require('./show-title-years');
 const { hasOpinionLanguage, stripLeadingJsonBlob } = require('./content-quality');
 const { stripConsentLayerPrefix } = require('./text-cleaning');
 const { buildClassifySample, applySampleMarkerCarveout, isSampled } = require('./classify-sample');
@@ -138,19 +139,28 @@ function _cvParseDate(dateStr) {
   ));
 }
 
-function _extractUrlYear(url) {
+/**
+ * Year an article's URL says it was published, or null.
+ *
+ * BRO-8591: digits that are part of the show's own title ("1972", "1984",
+ * "Summer, 1976") are the title, not a date — "/1972/" or a "...-1972-..."
+ * slug on a 2026 review of the show "1972" must not read as 1972. Pass the
+ * show's titles (string, array, or { title, akaTitles }) to skip them.
+ */
+function _extractUrlYear(url, titles) {
   if (!url || typeof url !== 'string') return null;
-  // Try /YYYY/ path segment first (Variety, NYT, Guardian, etc.)
-  const pathMatch = url.match(/\/((?:19|20)\d{2})\//);
-  if (pathMatch) {
-    const y = parseInt(pathMatch[1], 10);
-    if (y >= 1990 && y <= new Date().getFullYear() + 1) return y;
+  const skip = showTitleYears(titles);
+  const plausible = (y) => y >= 1990 && y <= new Date().getFullYear() + 1 && !skip.has(y);
+  // Try /YYYY/ path segments first (Variety, NYT, Guardian, etc.)
+  for (const m of url.matchAll(/\/((?:19|20)\d{2})(?=\/)/g)) {
+    const y = parseInt(m[1], 10);
+    if (plausible(y)) return y;
   }
   // Fallback: YYYYMMDD suffix (BWW article IDs)
   const suffixMatch = url.match(/-((?:19|20)\d{2})(\d{2})(\d{2})\d{0,2}(?:[/?#]|$)/);
   if (suffixMatch) {
     const y = parseInt(suffixMatch[1], 10);
-    if (y >= 1990 && y <= new Date().getFullYear() + 1) return y;
+    if (plausible(y)) return y;
   }
   return null;
 }
@@ -438,7 +448,7 @@ async function verifyContent({ scrapedText, excerpt, showTitle, outletName, crit
   }
 
   const { prompt, urlYearConflict } = buildVerificationPrompt({
-    scrapedText, excerpt, showTitle, outletName, criticName, openingDate, venue, market, publishDate, isLongRunningProduction, url,
+    scrapedText, excerpt, showTitle, akaTitles: show && show.akaTitles, outletName, criticName, openingDate, venue, market, publishDate, isLongRunningProduction, url,
     // Declared earlier runs / tour legs: reviews of those are THIS production.
     priorRuns: show && show.priorRuns,
     tourLegs: show && show.tourLegs,
@@ -630,7 +640,7 @@ const PREVIEW_ARTICLE_TYPE_GUIDANCE = `   - **preview**: written BEFORE the crit
  *
  * @returns {{ prompt: string, urlYearConflict: {urlYear: number, publishYear: number, gapYears: number}|null }}
  */
-function buildVerificationPrompt({ scrapedText, excerpt, showTitle, outletName, criticName, openingDate, venue, market, publishDate, isLongRunningProduction, url, priorRuns, tourLegs }) {
+function buildVerificationPrompt({ scrapedText, excerpt, showTitle, akaTitles, outletName, criticName, openingDate, venue, market, publishDate, isLongRunningProduction, url, priorRuns, tourLegs }) {
   // Market-aware prompt construction
   const effectiveMarket = market || 'broadway';
   const marketConfig = {
@@ -822,7 +832,7 @@ function buildVerificationPrompt({ scrapedText, excerpt, showTitle, outletName, 
   // leading CV to flag the "time gap" on a legitimate 1999 Variety review.
   // Issue #4 of Notion 34c637c5-416f-812b.
   let urlYearHint = '';
-  const urlYear = _extractUrlYear(url);
+  const urlYear = _extractUrlYear(url, { title: showTitle, akaTitles });
   let urlYearConflict = null;
   if (urlYear && _pubDate) {
     const pubYear = _pubDate.getUTCFullYear();
@@ -1218,6 +1228,8 @@ module.exports = {
   // unit-testable without mocking the LLM call. See card 34c637c5-416f-812b.
   buildVerificationPrompt,
   buildPriorRunHint,
+  // BRO-8591: URL-year extraction that skips the show's own title years.
+  _extractUrlYear,
   // Generic prompt→text providers, exported so other verifiers (e.g. the
   // slug-misroute content check) can run multi-model agreement without
   // duplicating the HTTPS plumbing. Each takes a prompt string, returns a
