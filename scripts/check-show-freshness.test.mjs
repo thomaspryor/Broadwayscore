@@ -102,6 +102,13 @@ test('no renderable image at all (none, or only phantom local paths) stays high 
     assert.ok(!issues.some(i => i.type === 'poster_from_fallback'));
   }
 });
+test('a phantom (non-empty, no file) poster path stays high even with a good thumbnail (BRO-7833, Codex review)', () => {
+  const s = { id: 'p-regional-2026', status: 'open', category: 'regional',
+    images: { poster: '/images/shows/__no-such-show__/poster.jpg', thumbnail: 'https://cdn.example.com/t.jpg', hero: null } };
+  const issues = checkShowCompleteness(s, {}, {});
+  assert.deepEqual(issues.find(i => i.type === 'missing_poster'), { type: 'missing_poster', severity: 'high' });
+  assert.ok(!issues.some(i => i.type === 'poster_from_fallback'));
+});
 test('a show with its poster on disk gets neither poster issue (BRO-7833)', () => {
   const s = { id: 'p', status: 'open', images: { poster: 'https://cdn.example.com/p.jpg', thumbnail: null } };
   const t = checkShowCompleteness(s, {}, {}).map(i => i.type);

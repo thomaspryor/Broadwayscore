@@ -181,9 +181,14 @@ function hasOfficialSiteButton(show) {
 }
 
 // BRO-7833: the site's poster predicate. True when the poster file is absent
-// but the thumbnail or hero the poster slot falls back to is on disk.
+// field is EMPTY and the thumbnail or hero the poster slot falls back to is on
+// disk. A non-empty poster path with no file behind it (phantom) is truthy, so
+// surfaces such as FeaturedRowServer pick it and render a broken image with no
+// fallback: that stays high missing_poster until the path is healed.
 function posterRendersFromFallback(show) {
-  return !imageOnDisk(show?.images?.poster) &&
+  const poster = show?.images?.poster;
+  const posterEmpty = poster == null || (typeof poster === 'string' && poster.trim() === '');
+  return posterEmpty && !imageOnDisk(poster) &&
     (imageOnDisk(show?.images?.thumbnail) || imageOnDisk(show?.images?.hero));
 }
 
