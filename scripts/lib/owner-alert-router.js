@@ -1450,8 +1450,8 @@ function resolveCondition(conditionKey, { reason } = {}) {
   existing.status = 'resolved';
   existing.resolvedAt = new Date().toISOString();
   if (reason) existing.resolveReason = String(reason);
-  persistLedger(ledger);
-  return true;
+  // A resolve that never reached disk is not a resolve: report it so callers can warn.
+  return persistLedger(ledger);
 }
 
 // BRO-5261: sweep-resolved-alert-cards.js cancels a condition's auto-filed

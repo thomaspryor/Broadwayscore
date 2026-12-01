@@ -64,3 +64,15 @@ test('workflow feeds crashed drift shows into the resolver as UNVERIFIED_LIST', 
   assert.match(yml, /UNVERIFIED_SHOWS\+=\("\$SHOW"\)/);
   assert.match(yml, /UNVERIFIED_LIST="\$\(IFS=,; echo "\$\{UNVERIFIED_SHOWS\[\*\]\}"\)" node scripts\/lib\/broadcast-gate-alert\.js resolve drift/);
 });
+
+// Skeptic finding: resolveCondition must not claim success when the ledger write failed.
+test('resolveCondition returns false when the ledger cannot be written', () => {
+  const dir = makeTmpDir(after, 'gate-resolve-persist-');
+  const ledger = path.join(dir, 'alert-ledger.json');
+  fs.writeFileSync(ledger, JSON.stringify({ conditions: { k: { status: 'open', lastSeen: '2026-12-01T00:00:00Z' } } }));
+  const { spawnSync } = require('node:child_process');
+  const code = `const fs=require('fs');const r=require(${JSON.stringify(path.join(import.meta.dirname, 'owner-alert-router.js'))});fs.renameSync=()=>{throw new Error('EPERM')};fs.writeFileSync=()=>{throw new Error('EPERM')};console.log(String(r.resolveCondition('k',{reason:'t'})))`;
+  const r = spawnSync(process.execPath, ['-e', code], { env: { ...process.env, ALERT_LEDGER_PATH: ledger }, encoding: 'utf8' });
+  assert.equal(r.stdout.trim().split('\n').pop(), 'false', r.stderr);
+  assert.equal(JSON.parse(fs.readFileSync(ledger, 'utf8')).conditions.k.status, 'open');
+});
