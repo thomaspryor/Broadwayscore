@@ -41,7 +41,8 @@ function freeIndexDegraded(methods, errs) {
   if (Object.values(errs).some((v) => INDEX_DOWN.test(String(v)))) return true;
   return FREE_INDEX.some((m) => {
     const st = methods[m];
-    if (!st || NOT_RUN.has(st) || st === 'archive_auth_required') return false;
+    // A typed archive auth block (status or error text) is per publisher and steady-state, not an outage.
+    if (!st || NOT_RUN.has(st) || st === 'archive_auth_required' || /^archive_auth_required/.test(String(errs[m] || ''))) return false;
     const failed = st === 'error' || (errs[m] && !METHOD_DONE.has(st));
     return !!failed && !isMostlyAnswered(errs[m]);
   });
