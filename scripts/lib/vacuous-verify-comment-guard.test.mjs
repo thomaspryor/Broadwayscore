@@ -153,3 +153,13 @@ test('linear-brain update with a plain progress comment still writes', { skip: !
   assert.equal(res.status, 0, res.stderr);
   assert.match(res.stderr, /CREATE_COMMENT_CALLED/);
 });
+
+// Cousin (BRO-7333): the marker must accept the same "(correction)" prefix a command does,
+// or a correction retiring a vacuous command in favour of the marker arms nothing.
+test('"VERIFY (correction): owner-judgment" supersedes an older vacuous correction', () => {
+  const { evaluateVerifiability } = require('./verify-gate.js');
+  const g = evaluateVerifiability('n/a', [BRO6917_CORRECTION, 'VERIFY (correction): owner-judgment\n\nwaiting on traffic']);
+  assert.equal(g.ownerJudgment, true);
+  assert.equal(g.cmd, null);
+  assert.equal(vacuousCommentReason({ newBody: 'VERIFY (correction): owner-judgment', description: 'n/a', comments: [BRO6917_CORRECTION], staysOpen: true, checkEffective: true, existsFn }), null);
+});

@@ -40,7 +40,11 @@
 // "armed" at the verify gate), it is the safe direction for a default-deny
 // predicate, and anchoring it here would silently change which cards
 // verify-gate considers armed.
-const OWNER_JUDGMENT_RE = /VERIFY:\s*owner-judgment/i;
+// BRO-7333: also the "VERIFY (correction): owner-judgment" form, the same
+// correction prefix autonomous-verify-cmd.js's VERIFY_LINE_RE accepts for a
+// command. Without it a correction that retires a vacuous command in favour of
+// the marker armed nothing and the old command kept winning.
+const OWNER_JUDGMENT_RE = /VERIFY(?:\*\*)?(?:[\t ]*\(correction\))?:\s*owner-judgment/i;
 
 /**
  * Does this text declare the card owner-judgment? Accepts anything stringable
