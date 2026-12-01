@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8595",
   "planId": "10693458-98d4-4441-adea-5c772f3fe93a",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-01T21:31:33.653Z",
   "submitter": {
     "name": null,
@@ -180,5 +180,109 @@
         "description": "Delete: same url and same text as theatreandtonic--jenna.json; the page body credits Written by Jenna for Theatre & Tonic (JSON-LD author is the posting account). Already flagged wrongProduction (Theatre on Kew), not in reviews.json. The kept sibling already points duplicateTextOf at this file, so the write guard refuses a duplicateOf (cycle)."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-01T21:40:51.276Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-christmas-carol-2019/guardian--jesse-hassenger.json duplicateOf: null -> \"guardian--alexis-soloski.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-dolls-house-2023/talkinbroadway--matthew-murray.json duplicateOf: null -> \"talkinbroadway--howard-miller.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-midsummer-nights-dream-off-west-end-2026/times-uk--dominic-maxwell.json duplicateOf: null -> \"times-uk--rachel-halliburton.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "act-one-2014/nytimes--charles-isherwood.json duplicateOf: null -> \"nytimes--ben-brantley.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "all-my-sons-2008/reclining-standards--david-foxcameron-kelsall.json duplicateOf: null -> \"reclining-standards--david-fox.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "american-buffalo-2008/thewrap--christian-holub.json duplicateOf: null -> \"thewrap--thom-geier.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "american-psycho-2016/guardian--jesse-oxfeld.json duplicateOf: null -> \"guardian--alexis-soloski.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "american-psycho-2016/guardian--alexis-soloski.json publishDate: \"2026-02-02\" -> \"2016-04-22\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "american-psycho-2016/guardian--alexis-soloski.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "american-psycho-2016/guardian--alexis-soloski.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "american-psycho-2016/thewrap--steve-pond.json duplicateOf: null -> \"thewrap--robert-hofler.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-christmas-carol-2019/observer--rex-reed.json duplicateOf: null -> \"observer--david-cote.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "appropriate-2023/observer--rex-reed.json duplicateOf: null -> \"observer--david-cote.json\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted an-enemy-of-the-people-2024/newyorker--naomi-fry.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted appropriate-2023/hollywood-reporter--angie-han.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted annie-2012/nytimes--laura-collins-hughes.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted 1776-2022/hollywood-reporter--david-rooney.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted a-dolls-house-2023/thewrap--benjamin-lindsay.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted aint-no-mo-2022/hollywood-reporter--angie-han.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted alice-in-wonderland-west-end-2025/theatreandtonic--emmie-newitt.json"
+    }
+  ],
+  "executedIn": "ci"
 }
