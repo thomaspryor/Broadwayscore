@@ -33,7 +33,7 @@ const { grossesWeekLabel } = cjsRequire('../lib/grosses-week-label.js');
 // Shared show-format labels (mirror of src/lib/show-format.ts) so newsletter
 // pills agree with the site and the digest emails — `special` is EVENT, not
 // a raw uppercased type string.
-const { showFormatTitle, resolveShowFormatForShow } = cjsRequire('../lib/show-format.js');
+const { resolveShowFormatForShow } = cjsRequire('../lib/show-format.js');
 // Tier thresholds + display labels (market-aware Gold) shared with the site's score-buckets.ts.
 const { getScoreTierId, SCORE_TIER_LABELS } = cjsRequire('../lib/score-tiers.js');
 const { buildUnsubscribeUrl, resolveNewsletterEdition, buildAccountCtaHtml } = cjsRequire(path.join(repo, 'scripts/lib/email-templates'));
@@ -2292,7 +2292,7 @@ function seasonStandingFor(openedShow, isReopening) {
   if (scored.length < 3) return null;
   scored.sort((a, b) => b.agg.avg - a.agg.avg);
   // Category label
-  const typeWord = showFormatTitle(openedShow.type);
+  const typeWord = resolveShowFormatForShow(openedShow).title;
   const seasonLabel = openedShow.isRevival ? `${typeWord} Revivals This Season` : `New ${typeWord}s This Season`;
   const rows = scored.slice(0, 8).map((x, i, arr) => {
     const isHighlight = x.s.id === openedShow.id;

@@ -52,7 +52,7 @@ const {
 } = require('./lib/opening-night-tracker-sync');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
-const { showFormatTitle } = require('./lib/show-format');
+const { resolveShowFormatForShow } = require('./lib/show-format');
 const { priorRunClassifier } = require('./lib/prior-run-sibling');
 
 const USAGE = `send-opening-night-broadcast.js — Creates a Resend DRAFT broadcast when a show opens and has enough reviews.
@@ -602,7 +602,7 @@ async function main() {
       mixed: stats.mixed,
       negative: stats.negative,
       consensusText,
-      showType: showFormatTitle(show.type),
+      showType: resolveShowFormatForShow(show).title,
       venue: show.venue,
       showUrl: `https://broadwayscorecard.com/show/${show.slug || showId}`,
       imageUrl,

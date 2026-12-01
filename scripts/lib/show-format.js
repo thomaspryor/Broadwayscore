@@ -82,11 +82,10 @@ function resolveShowFormat(type) {
  * Genre-aware resolution for a whole show (BRO-8523). A show stored as type 'play'
  * with a non-theatrical genre (dance, magic, cabaret, ...) must not render as PLAY:
  * the site's list card already swaps FormatPill for GenrePill in that case, and the
- * newsletter pill has to agree. Genre wins only over 'play'/'special'; a musical
- * with genre dance stays a musical. Non-theatrical genres without a labelled entry
- * fall back to the type format.
+ * newsletter pill has to agree. A stored non-theatrical genre wins over every type, exactly as
+ * ShowListCard does (isNonTheatricalGenre ? GenrePill : FormatPill). No genre falls back to the type format.
  */
-const GENRE_FORMATS = {};
+const GENRE_FORMATS = Object.create(null);
 for (const g of NON_THEATRICAL_GENRES) {
   const up = g.toUpperCase();
   const title = g.charAt(0).toUpperCase() + g.slice(1);
@@ -104,7 +103,7 @@ function resolveShowFormatForShow(show) {
   if (!show) return UNKNOWN_FORMAT;
   // Stored genre only. classifyGenre() fallback was tried and mislabels plays at dance venues (ballet-shoes,
   // its-a-sin, wake): a missing genre is fixed in the data, not guessed at display time.
-  if ((show.type === 'play' || show.type === 'special') && GENRE_FORMATS[show.genre]) return GENRE_FORMATS[show.genre];
+  if (typeof show.genre === 'string' && GENRE_FORMATS[show.genre]) return GENRE_FORMATS[show.genre];
   return resolveShowFormat(show.type);
 }
 
