@@ -329,7 +329,7 @@ test('urlFindSerpYield + recommendUrlFindBudget: spend more only on a proven yie
     { ts: '2026-11-29T00:00:00Z', strategy: 'ARCHIVE', outcome: 'pending_push', detail: {} },
   ];
   const y = UFm.urlFindSerpYield(rows, { nowMs: now });
-  assert.deepEqual({ ran: y.ran, accepted: y.accepted, foundUnreadable: y.foundUnreadable }, { ran: 4, accepted: 1, foundUnreadable: 1 });
+  assert.deepEqual({ ran: y.ran, accepted: y.accepted, foundUnreadable: y.foundUnreadable }, { ran: 3, accepted: 1, foundUnreadable: 1 }); // BRO-8631: the recovered landing row is not a search
   const rec = (backlog, ran, yld) => UFm.recommendUrlFindBudget({ backlog, serpYield: { ran, yield: yld } });
   assert.equal(rec(3000, 900, 0.038).multiplier, 1); // today's measured 3.8%
   assert.equal(rec(3000, 10, 0.5).multiplier, 1);    // tiny sample

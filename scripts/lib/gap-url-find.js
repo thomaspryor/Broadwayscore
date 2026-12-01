@@ -927,32 +927,18 @@ function fallbackUrlFindSlot({ plannedStrategy, freeOnly, paidUsed, paidMax }) {
 
 
 // ---- BRO-8529: paid-SERP yield and the budget it earns ------------------------
-// A URL_FIND row whose SERP method actually ran (status present and not a skip / not run).
-// 'error' counts as ran: a paid SERP whose candidate fetch then failed also reads 'error', and leaving
-// those out inflates the yield that earns more spend (Codex ship-check). Conservative: lower yield.
-const SERP_NOT_RUN = new Set(['skipped_paid', 'not_applicable']);
 /**
- * Measured yield of the paid SERP step over a window: of URL_FIND tries where SERP ran,
- * how many were accepted with SERP as the finder (pending_push rows carry detail.foundBy;
- * the later `recovered` row does not, so acceptances are counted once). Pure.
+ * Measured yield of the paid SERP step over a window (BRO-8529), on the corrected
+ * denominator (BRO-8631): rows written while the free index was down
+ * (index_down_this_run), paid-skipped rows and SERP outages are left out; the old
+ * raw numbers ride along as rawRan/rawAccepted/rawYield. One definition:
+ * scripts/lib/url-find-yield-report.js. Pure.
  * @param {Array} rows ledger rows
  * @param {{nowMs?:number, days?:number}} [o]
- * @returns {{ran:number, accepted:number, yield:number|null, foundUnreadable:number, days:number}}
+ * @returns {{ran:number, accepted:number, yield:number|null, foundUnreadable:number, days:number, rawRan:number, rawAccepted:number, rawYield:number|null, excludedIndexDown:number, skippedPaid:number, serpOutage:number}}
  */
-function urlFindSerpYield(rows, { nowMs = Date.now(), days = 14 } = {}) {
-  const since = nowMs - days * 864e5;
-  let ran = 0; let accepted = 0; let foundUnreadable = 0;
-  for (const r of rows || []) {
-    if (!r || r.strategy !== 'URL_FIND') continue;
-    const t = Date.parse(r.ts || '');
-    if (!(t >= since) || t > nowMs) continue;
-    const serp = r.detail && r.detail.methods && r.detail.methods.SERP;
-    if (!serp || SERP_NOT_RUN.has(serp)) continue;
-    ran++;
-    if (serp === 'found_unreadable') foundUnreadable++;
-    if (r.outcome === 'pending_push' && r.detail.foundBy === 'SERP') accepted++;
-  }
-  return { ran, accepted, yield: ran ? accepted / ran : null, foundUnreadable, days };
+function urlFindSerpYield(rows, o = {}) {
+  return require('./url-find-yield-report').serpYieldCorrected(rows, o);
 }
 
 const URL_FIND_BASE_BUDGET = Object.freeze({ slots: 12, serpInvocations: 15, serpQueries: 60 });

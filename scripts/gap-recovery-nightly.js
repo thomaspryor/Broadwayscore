@@ -166,7 +166,7 @@ function main() {
   const serpYield = UF.urlFindSerpYield(L.readRows(runLedger));
   const budgetRec = UF.recommendUrlFindBudget({ backlog: urlFindBacklog, serpYield });
   const adaptive = process.env.GAP_URL_FIND_ADAPTIVE === '1';
-  log(`URL_FIND paid SERP (14d): ${serpYield.accepted}/${serpYield.ran} accepted; backlog ${urlFindBacklog}; recommend x${budgetRec.multiplier} (${budgetRec.why})${adaptive ? ' APPLIED' : ' (advisory; GAP_URL_FIND_ADAPTIVE=1 applies it)'}`);
+  log(`URL_FIND paid SERP (14d, index-down/skipped rows excluded, BRO-8631): ${serpYield.accepted}/${serpYield.ran} accepted (raw ${serpYield.rawAccepted}/${serpYield.rawRan}; ${serpYield.excludedIndexDown} index-down rows, ${serpYield.skippedPaid} paid-skipped); backlog ${urlFindBacklog}; recommend x${budgetRec.multiplier} (${budgetRec.why})${adaptive ? ' APPLIED' : ' (advisory; GAP_URL_FIND_ADAPTIVE=1 applies it)'}`);
   if (adaptive && budgetRec.multiplier > 1) {
     // explicit operator env wins; SERP_QUERY_BUDGET still caps the total
     if (!process.env.SERP_QUERY_BUDGET) env.SERP_QUERY_BUDGET = String(budgetRec.serpQueries);
