@@ -1006,7 +1006,10 @@ function extractListingUrls(html, domain) {
 
     // Skip navigation/utility links
     const path = urlObj.pathname;
-    if (path === '/' || path === '' || path.split('/').filter(Boolean).length < 2) continue;
+    // BRO-8619: londontheatrereviews.co.uk posts are slugless one-segment URLs (/post.cfm?p=29763);
+    // a numeric post-id query makes such a page an article, not a nav link.
+    const isIdQueryPost = /\.cfm$/i.test(path) && /^\?p=\d+$/.test(urlObj.search);
+    if (!isIdQueryPost && (path === '/' || path === '' || path.split('/').filter(Boolean).length < 2)) continue;
     if (/\/(tag|category|author|page|search|about|contact|advertise|subscribe|calendar)\//i.test(path)) continue;
 
     const headline = decodeEntities(rawText.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();

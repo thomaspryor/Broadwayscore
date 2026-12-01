@@ -217,6 +217,10 @@ const OUTLET_STRATEGY_CONFIG = {
   // londontheatre.co.uk (BRO-7470): SSR /reviews index, plain fetch OK; lists West End AND fringe/Off-West-End
   // reviews as /reviews/<show>-review-<venue>. Page 1 carries the newest ~20.
   'london-theatre':  { strategy: 'listing-html', url: 'https://www.londontheatre.co.uk/reviews', urlFilter: /\/reviews\/[^/?#]+-review[^/?#]*$/, usePlainFetch: true },
+  // londontheatrereviews.co.uk (BRO-8619): fringe/Off-West-End specialist, slugless /post.cfm?p=N URLs, so SERP
+  // slug matching never found it (Nero, Relative Motion, Club NVRLND all found later by audit-aggregator-gap).
+  // The homepage card grid carries the newest posts with "<Show> - Review - <Venue>" titles.
+  'london-theatre-reviews': { strategy: 'listing-html', url: 'https://www.londontheatrereviews.co.uk/', urlFilter: /\/post\.cfm\?p=\d+$/, usePlainFetch: true },
   // Evening Standard UK theatre reviews topic page — SSR, reviews-only (avoids news/features on /culture/theatre)
   standard:          { strategy: 'listing-html', url: 'https://www.standard.co.uk/topic/theatre-reviews', usePlainFetch: true },
   // WhatsOnStage: /news/?categories=reviews is a React SPA — plain fetch returns only the shell.
