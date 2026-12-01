@@ -1199,7 +1199,7 @@ if os.environ.get('PR_FOLLOWTHROUGH_GATE_DISABLE', '0') != '1':
                 for _mn in re.finditer(r'<task-notification>(.*?)</task-notification>', (_payload or '') if _wfl_pending else '', flags=re.DOTALL):
                     _idm = re.search(r'<task-id>\s*([^<\s]+)\s*</task-id>', _mn.group(1))
                     _exm = re.search(r'exit code (\d+)', _mn.group(1))
-                    if _idm and _exm and _exm.group(1) in ('0', '1', '4'):
+                    if _idm and _exm and _exm.group(1) in ('0', '1', '4', '6'):
                         for _k in [k for k in _wfl_pending if k.split('#', 1)[0] == _idm.group(1)]:
                             _r = _wfl_pending.pop(_k)
                             _land_unchecked.discard(_r)

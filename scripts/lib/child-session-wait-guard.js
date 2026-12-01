@@ -321,14 +321,17 @@ const LAND_PUSH_RE = /\bgit\s+push\b[^\n;&|]*(?:\s|:)(?:refs\/heads\/)?land\//;
 const HANDOFF_RE = /\bhandoff-to-parent\.js\b/;
 /** @returns {{block: boolean, reason: string}} */
 function landRefusedDecision(tools = []) {
-  const isLand = (t) => t && t.name === 'Bash' && LAND_PUSH_RE.test(String((t.input || {}).command || ''));
-  let failed = -1;
-  for (const t of tools) if (isLand(t) && !t.ok && t.idx > failed) failed = t.idx;
-  if (failed < 0) return { block: false, reason: 'no refused land push' };
-  const resolved = tools.some((t) => t && t.ok && t.idx > failed && (
-    isLand(t) || (t.name === 'Bash' && HANDOFF_RE.test(String((t.input || {}).command || '')))
-    || (/(?:^|__)(?:create_branch|push_files|create_or_update_file)$/.test(String(t.name || '')) && /^land\//.test(String((t.input || {}).branch || '')))));
-  if (resolved) return { block: false, reason: 'the refused land push was later landed or handed off' };
+  const cmdOf = (t) => String((t.input || {}).command || '');
+  const refOf = (t) => { const m = /(?:\s|:)(?:refs\/heads\/)?(land\/[^\s;&|'"]+)/.exec(cmdOf(t)); return m ? m[1] : ''; };
+  const isLand = (t) => t && t.name === 'Bash' && LAND_PUSH_RE.test(cmdOf(t));
+  const failed = tools.filter((t) => isLand(t) && !t.ok);
+  const handedOff = (t) => t.ok && t.name === 'Bash' && HANDOFF_RE.test(cmdOf(t)) && !/--no-push\b/.test(cmdOf(t));
+  // Each refused ref needs its own later landing (same ref) or one handoff after it.
+  const open = failed.filter((f) => !tools.some((t) => t && t.ok && t.idx > f.idx && (
+    handedOff(t)
+    || (isLand(t) && refOf(t) === refOf(f))
+    || (/(?:^|__)(?:create_branch|push_files|create_or_update_file)$/.test(String(t.name || '')) && String((t.input || {}).branch || '') === refOf(f)))));
+  if (!open.length) return { block: false, reason: failed.length ? 'every refused land push was later landed or handed off' : 'no refused land push' };
   return { block: true, reason: 'a land push was refused and the branch was never handed to the parent' };
 }
 
