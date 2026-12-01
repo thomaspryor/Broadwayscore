@@ -12,6 +12,14 @@ const require = createRequire(import.meta.url);
 const { findUnguardedLazyUses, exportedLazyNames, namedImports } = require('../../scripts/lib/lazy-boundary-audit.js');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
+test('My Shows and diary pages load the rating editor only when opened', () => {
+  for (const file of ['src/app/my-shows/MyShowsClient.tsx', 'src/app/diary-show/[id]/DiaryShowClient.tsx']) {
+    const source = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    assert.equal(/import\s+RatingEditor\s*[,\s]/.test(source), false, file);
+    assert.equal(/createLazyChunk\(\(\)\s*=>\s*import\(['"]@\/components\/user\/RatingEditor['"]\)\)/.test(source), true, file);
+  }
+});
+
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (e.name === 'node_modules' || e.name === '__tests__') continue;
