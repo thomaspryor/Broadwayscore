@@ -654,3 +654,15 @@ test('BRO-8064: the writer and judge are told to cover the week and use the lead
   assert.match(w, /RANKINGS: never call a show the top/);
   assert.match(judgePrompt(we16Pool, [we16Good]), /prefer a subject about the week as a whole/);
 });
+
+test('market scope rejects a mismatched show in a saved lede and accepts explicit switches (BRO-8532)', () => {
+  const f = { edition: 'broadway', titles: [{ title: 'Other Bodies' }, { title: 'It’s A Wonderful Life: A Live Radio Play' }], lines: [
+    'Opening: Other Bodies, Off-Broadway, play, opened this week. Critic Score 78/100 from 10 critics.',
+    'Opening: It’s A Wonderful Life: A Live Radio Play, Broadway (secondary section), play, opened this week. Critic Score 66/100 from 10 critics.',
+  ] };
+  const candidate = { subject: 'New York openings this week', preheader: 'A look at the latest shows', lede: "Off-Broadway, Other Bodies (78) earned praise, while It's A Wonderful Life: A Live Radio Play (66) left critics divided." };
+  assert.match(checkCandidate(candidate, buildPool(f)).join(), /wrong market label/);
+  assert.equal(reusable(candidate, f), null);
+  const good = { ...candidate, lede: 'Off-Broadway, Other Bodies (78) earned praise. On Broadway, It’s A Wonderful Life: A Live Radio Play (66) drew a different response.' };
+  assert.doesNotMatch(checkCandidate(good, buildPool(f)).join(), /wrong market label/);
+});

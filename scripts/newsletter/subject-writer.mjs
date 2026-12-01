@@ -28,6 +28,7 @@ const { SOCIAL_WRITER, GPT55 } = require_('../lib/models.js');
 const { finalResponseText, firstJsonObject } = require_('../lib/anthropic-response-text.js');
 const { callWithTimeout } = require_('../lib/llm-call-budget.js');
 const { foldDiacritics } = require_('../lib/title-match.js');
+const { marketScopeProblems } = require_('../lib/newsletter-market-scope.js');
 
 export const SUBJECT_MAX = 60;      // phones show about 40; hard stop at 60
 export const PREHEADER_MAX = 110;
@@ -445,6 +446,15 @@ export function buildPool(facts) {
     topLeadTitles: facts.edition === 'west-end' && leadShows.some(t => mainOpenings.includes(t))
       ? (facts.topLeadTitles || []).filter(t => !closedFull.includes(t)).flatMap(t => titleForms(t)) : [],
     edition: facts.edition,
+    showMarkets: new Map((facts.titles || []).map(({ title }) => {
+      const prefix = [`Opening: ${title}, `, `Closing soon: ${title}, `];
+      const markets = new Set((facts.lines || []).flatMap(line => {
+        const start = prefix.find(p => line.startsWith(p));
+        const m = start && /^(Off-Broadway|Broadway|Off West End|West End)(?=,| at | \(secondary section\)|\.)/i.exec(line.slice(start.length));
+        return m ? [m[1].toLowerCase().replace(/-/g, ' ')] : [];
+      }));
+      return [title, markets];
+    })),
     showStats,
     formTitle: new Map((facts.titles || []).flatMap(({ title }) => titleForms(title).map(f => [f, title]))),
     weekOpenings, leadShows, thinTitles, openingCounts,
@@ -623,6 +633,14 @@ export function checkCandidate(c, pool, recent = []) {
       const mainMkt = pool.edition === 'west-end' ? 'West End' : 'Broadway';
       if (!namesTop(first)) p.push(`the opening paragraph must lead with a ${mainMkt} opening (${[...new Set(tops)].slice(0, 3).join(', ')}), not an off-market show`);
       if (namesLead(subject) && !namesTop(subject)) p.push(`a subject that names an opening must name a ${mainMkt} one, not an off-market show`);
+    }
+  }
+  for (const [field, text] of [['subject', subject], ['preheader', pre], ['lede', lede]]) {
+    for (const sentence of sentencesOf(text)) {
+      const normalized = sentence.replace(/[’‘]/g, "'");
+      const forms = new Map([...(pool.formTitle || new Map())].map(([form, title]) => [form.replace(/[’‘]/g, "'"), title]));
+      const wrong = marketScopeProblems(normalized, titleHits(normalized, forms), pool.showMarkets || new Map());
+      if (wrong.length) p.push(`${field} places ${wrong.join(', ')} under the wrong market label`);
     }
   }
   for (const why of roundupProblems({ subject, preheader: pre, lede }, pool)) p.push(why);
