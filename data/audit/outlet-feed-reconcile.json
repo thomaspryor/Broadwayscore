@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T16:03:06.573Z",
+  "generatedAt": "2026-12-01T17:10:21.517Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -119,6 +119,11 @@
       "openingDate": "2026-11-25"
     },
     {
+      "id": "mrs-doubtfire-regional-2026",
+      "title": "Mrs. Doubtfire",
+      "openingDate": "2026-11-25"
+    },
+    {
       "id": "a-christmas-story-regional-2026",
       "title": "A Christmas Story",
       "openingDate": "2026-11-27"
@@ -145,31 +150,15 @@
       "reason": "no data/review-texts directory for this show"
     },
     {
-      "showId": "mrs-doubtfire-regional-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
       "showId": "the-complete-works-of-jane-austen-abridged-regional-2026",
       "reason": "no data/review-texts directory for this show"
     }
   ],
-  "feedsChecked": 88,
+  "feedsChecked": 90,
   "feedsFailed": [
-    {
-      "outletId": "theatre-weekly",
-      "error": "Timeout fetching https://theatreweekly.com/feed"
-    },
-    {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
     {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
-    },
-    {
-      "outletId": "operawire",
-      "error": "Timeout fetching https://operawire.com/feed/"
     },
     {
       "outletId": "cote-notices",
@@ -186,12 +175,25 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 930,
-  "matchedGaps": 1,
+  "itemsScanned": 961,
+  "matchedGaps": 2,
   "possibleGaps": 1,
   "gaps": [
+    {
+      "showId": "fly-you-fools-off-west-end-2026",
+      "title": "Fly You Fools",
+      "level": "matched",
+      "outletId": "reviewsgate",
+      "url": "https://www.reviewsgate.co.uk/all-reviews/fly-you-fools-created-by-recent-cutbacks-southwark-playhouse-the-large-london-se-1-until-15-january-2027-and-then-birmingham-repnbsp-20-23-jan-2027-review-by-william-russell",
+      "headline": "Fly you Fools! Created by Recent Cutbacks, Southwark Playhouse, the Large, London SE 1 | until 15 January 2027 and then Birmingham Rep&nbsp; 20 – 23 Jan 2027. ⭐⭐⭐⭐ Review by William Russell",
+      "publishDate": "2026-11-27"
+    },
     {
       "showId": "madam-scrooge-a-christmas-carol-musical-regional-2026",
       "title": "Madam Scrooge: A Christmas Carol Musical",
