@@ -740,5 +740,211 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-01T02:20:08.404Z"
+  },
+  {
+    "conditionKey": "arm-yield:outlet:nysr",
+    "title": "New York Stage Review (reviews collected) has stopped updating (4 days)",
+    "description": "The site may be missing new reviews from this outlet. Nothing new since 2026-11-27, 4 days ago. It has never before gone quiet for more than 1 day(s), so this is not its normal rhythm. Nothing is fixing this automatically — it needs a look.\n\n(Detail: threshold 3d, from 25 productive day(s) / 169 item(s) between 2026-10-29 and 2026-11-27.)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Last yield",
+        "value": "2026-11-27"
+      },
+      {
+        "name": "Silent for",
+        "value": "4 days (threshold 3)"
+      }
+    ],
+    "queuedAt": "2026-12-01T02:40:13.713Z"
+  },
+  {
+    "conditionKey": "arm-yield:pipeline:show-score",
+    "title": "Show Score (review files produced) has stopped updating (3 days)",
+    "description": "A discovery pipeline is running but has stopped producing review files. Nothing new since 2026-11-28, 3 days ago. It has never before gone quiet for more than 1 day(s), so this is not its normal rhythm. Nothing is fixing this automatically — it needs a look.\n\n(Detail: threshold 3d, from 29 productive day(s) / 1012 item(s) between 2026-10-30 and 2026-11-28.)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Last yield",
+        "value": "2026-11-28"
+      },
+      {
+        "name": "Silent for",
+        "value": "3 days (threshold 3)"
+      }
+    ],
+    "queuedAt": "2026-12-01T02:40:13.732Z"
+  },
+  {
+    "conditionKey": "arm-yield:pipeline:westendtheatre",
+    "title": "West End Theatre (review files produced) has stopped updating (5 days)",
+    "description": "A discovery pipeline is running but has stopped producing review files. Nothing new since 2026-11-26, 5 days ago. It has never before gone quiet for more than 3 day(s), so this is not its normal rhythm. Nothing is fixing this automatically — it needs a look.\n\n(Detail: threshold 5d, from 20 productive day(s) / 141 item(s) between 2026-10-28 and 2026-11-26.)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Last yield",
+        "value": "2026-11-26"
+      },
+      {
+        "name": "Silent for",
+        "value": "5 days (threshold 5)"
+      }
+    ],
+    "queuedAt": "2026-12-01T02:40:13.751Z"
+  },
+  {
+    "conditionKey": "arm-yield:workflow:scrape-dtli-show-score",
+    "title": "scrape-dtli-show-score has stopped updating (16 days) — still happening after 7 days",
+    "description": "Filed BRO-8585: this has been happening for 7+ days without clearing.\n\nA scheduled job that keeps the site up to date has stopped succeeding. Nothing new since 2026-11-15, 16 days ago. It has never before gone quiet for more than 6 day(s), so this is not its normal rhythm. Nothing is fixing this automatically — it needs a look.\n\n(Detail: threshold 8d, from 4 productive day(s) / 4 item(s) between 2026-10-17 and 2026-11-15.)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-8585",
+    "fields": [
+      {
+        "name": "Last yield",
+        "value": "2026-11-15"
+      },
+      {
+        "name": "Silent for",
+        "value": "16 days (threshold 8)"
+      }
+    ],
+    "queuedAt": "2026-12-01T02:41:17.627Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:opening-night-completeness-check.yml",
+    "title": "opening-night-completeness-check.yml is running 39% of the time it should — still happening after 7 days",
+    "description": "Filed BRO-8586: this has been happening for 7+ days without clearing.\n\nIn the last 14 days GitHub started 261 runs (scheduled or redispatched) of opening-night-completeness-check.yml. Its cron (*/15 * * * *) is throttled by GitHub, so it is judged against its declared CRITICAL_CRONS band instead (redispatch-band:0.5h), which needs at least 672 runs. Below that, work it does arrives late or not at all.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-8586",
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "261 / 672 (39%)"
+      }
+    ],
+    "queuedAt": "2026-12-01T02:42:50.973Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:audit-reverse-discovery.yml",
+    "title": "audit-reverse-discovery.yml is running 52% of the time it should — still happening after 7 days",
+    "description": "Filed BRO-8587: this has been happening for 7+ days without clearing.\n\nIn the last 14 days GitHub started 29 scheduled runs of audit-reverse-discovery.yml where its cron (25 4,10,16,22 * * *) calls for 56. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-8587",
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "29 / 56 (52%)"
+      }
+    ],
+    "queuedAt": "2026-12-01T02:42:52.640Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:enrich-reviews.yml",
+    "title": "enrich-reviews.yml is running 53% of the time it should — still happening after 7 days",
+    "description": "Filed BRO-8588: this has been happening for 7+ days without clearing.\n\nIn the last 14 days GitHub started 31 scheduled runs of enrich-reviews.yml where its cron (30 4,10,16,22 * * *, 30 1 * * 0) calls for 58. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-8588",
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "31 / 58 (53%)"
+      }
+    ],
+    "queuedAt": "2026-12-01T02:43:54.627Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:opening-night-reviews.yml",
+    "title": "opening-night-reviews.yml is running 54% of the time it should — still happening after 7 days",
+    "description": "Filed BRO-8589: this has been happening for 7+ days without clearing.\n\nIn the last 14 days GitHub started 61 scheduled runs of opening-night-reviews.yml where its cron (0 5 * * *, 0 17 * * *, 0 2,8,11,14,20,23 * * *) calls for 112. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-8589",
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "61 / 112 (54%)"
+      }
+    ],
+    "queuedAt": "2026-12-01T02:43:56.183Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:mirror-to-gitlab.yml",
+    "title": "mirror-to-gitlab.yml is running 59% of the time it should — still happening after 7 days",
+    "description": "Filed BRO-8590: this has been happening for 7+ days without clearing.\n\nIn the last 14 days GitHub started 33 scheduled runs of mirror-to-gitlab.yml where its cron (0 */6 * * *) calls for 56. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-8590",
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "33 / 56 (59%)"
+      }
+    ],
+    "queuedAt": "2026-12-01T02:43:57.785Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:collect-review-texts.yml",
+    "title": "collect-review-texts.yml is running 66% of the time it should",
+    "description": "In the last 14 days GitHub started 29 scheduled runs of collect-review-texts.yml where its cron (30 4,10,18 * * *, 0 0 * * 0) calls for 44. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "29 / 44 (66%)"
+      }
+    ],
+    "queuedAt": "2026-12-01T02:43:57.846Z"
   }
 ]
