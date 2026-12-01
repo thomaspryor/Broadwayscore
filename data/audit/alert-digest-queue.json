@@ -714,6 +714,20 @@
     "queuedAt": "2026-12-01T00:20:24.195Z"
   },
   {
+    "conditionKey": "opening-night-lane-summary:a-kidman-carol-off-broadway-2026:2026-11-30",
+    "title": "Opening-night lane for a-kidman-carol-off-broadway-2026: 0 unpublished, 0 failed, 25 errors",
+    "description": "passes 125, admitted 6\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed",
+    "severity": "warn",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-01T06:10:17.735Z"
+  },
+  {
     "conditionKey": "opening-night-placeholder-synopsis-a-christmas-carol-a-musical-ghost-story-regional-2026",
     "title": "Placeholder synopsis on A CHRISTMAS CAROL A Musical Ghost Story",
     "description": "synopsis for a-christmas-carol-a-musical-ghost-story-regional-2026 is empty — write a specific 2-3 sentence synopsis from the show's press materials",
@@ -946,20 +960,6 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-01T03:19:07.926Z"
-  },
-  {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-01.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-01T05:25:09.542Z"
   },
   {
     "conditionKey": "land:land/bro-8597-lease-partial",
