@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-11-30T23:07:12.594Z",
+  "generatedAt": "2026-12-01T00:11:48.909Z",
   "windowDays": 45,
-  "showsScanned": 294,
+  "showsScanned": 288,
   "gaps": [
     {
       "showId": "msblackforpresident-off-broadway-2026",
@@ -18,9 +18,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 520.0840425,
+      "fileAgeHours": 521.1312894444444,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 497.53563694444443,
+      "nonTerminalAgeHours": 498.6123913888889,
       "needsManualRecovery": true
     },
     {
@@ -38,9 +38,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=the-heart-off-broadway-2026 --url=https://www.usatoday.com/2026/11/23/ann-wilson-cancer-heart-documentary --outlet=usatoday   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-26T20:12:59.222Z",
-      "fileAgeHours": 98.90354777777777,
+      "fileAgeHours": 99.95677055555555,
       "gapSeenAt": "2026-11-29T18:24:17.761Z",
-      "nonTerminalAgeHours": 28.715231111111112,
+      "nonTerminalAgeHours": 29.791985555555556,
       "needsManualRecovery": false
     },
     {
@@ -58,9 +58,9 @@
       "forumLinkRecoveryCount": 10,
       "fix": "node scripts/recover-talkinbroadway-forum-links.js --show=rope-off-broadway-2026   # follows the thread's Link to the real review page",
       "firstSeen": "2026-11-10T13:48:14.823Z",
-      "fileAgeHours": 489.3159225,
+      "fileAgeHours": 490.3691522222222,
       "gapSeenAt": "2026-11-10T14:56:56.302Z",
-      "nonTerminalAgeHours": 488.17119194444444,
+      "nonTerminalAgeHours": 489.24794638888886,
       "needsManualRecovery": true
     },
     {
@@ -78,9 +78,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=cinderella-lyric-hammersmith-off-west-end-2026 --url=https://www.theguardian.com/northern-ballet-cinderella-review-norwich-theatre --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-28T23:11:09.005Z",
-      "fileAgeHours": 47.93421444444444,
+      "fileAgeHours": 48.98744583333333,
       "gapSeenAt": "2026-11-29T00:41:29.852Z",
-      "nonTerminalAgeHours": 46.42853916666667,
+      "nonTerminalAgeHours": 47.505293611111114,
       "needsManualRecovery": false
     }
   ],
