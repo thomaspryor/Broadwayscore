@@ -714,20 +714,6 @@
     "queuedAt": "2026-12-01T00:20:24.195Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-01.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-01T01:32:18.532Z"
-  },
-  {
     "conditionKey": "opening-night-placeholder-synopsis-a-christmas-carol-a-musical-ghost-story-regional-2026",
     "title": "Placeholder synopsis on A CHRISTMAS CAROL A Musical Ghost Story",
     "description": "synopsis for a-christmas-carol-a-musical-ghost-story-regional-2026 is empty — write a specific 2-3 sentence synopsis from the show's press materials",
@@ -740,6 +726,20 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-01T02:20:08.404Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-01.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-01T02:56:41.371Z"
   },
   {
     "conditionKey": "arm-yield:outlet:nysr",
