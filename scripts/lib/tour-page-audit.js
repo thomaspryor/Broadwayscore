@@ -449,22 +449,25 @@ function checkShowPage({ url, page, show, parent, schedule, tickets = [], todays
     if (page.scheduleCount !== stops.length) warn('schedule-count-drift', `card says ${page.scheduleCount} stops, data has ${stops.length} (deploy lag if schedules refreshed today)`);
     page.scheduleAll.forEach((r, i) => {
       const s = stops[i];
-      if (!s) return;
-      if (r.city !== s.city || r.venue !== s.venue || !rangeMatchesStop(r.range, s)) {
+      if (s && (r.city !== s.city || r.venue !== s.venue || !rangeMatchesStop(r.range, s))) {
         if (i < 3 || out.filter(f => f.code === 'schedule-row-mismatch').length < 3) err('schedule-row-mismatch', `row ${i + 1} shows "${r.range} ${r.city} / ${r.venue}", data has "${s.start}..${s.end} ${s.city} / ${s.venue}"`);
       }
-      if (cityPages) {
+      // The city link is judged on the row's OWN city, never on stops[i]: when
+      // the live build trails a schedule refresh by one stop, every later row
+      // sits one index off, and judging row i's link by stop i's city filed one
+      // false schedule-city-unlinked per row (44 on 2026-12-01, BRO-7118).
+      if (cityPages && r.city) {
         // The live build may be a day old (todays = [yesterday, today]), and a
         // city page appears or drops when its 365-day window crosses midnight.
         // Demand a link only when both days build the page, and call a link
         // dead only when neither does (cityPagesPrev: yesterday's set).
         // A hub suburb's row links the hub page, as the show page does via
         // tourCityPageSlug (BRO-8576: Costa Mesa -> /tours/los-angeles-ca).
-        const slug = pageSlug(s.city);
+        const slug = pageSlug(r.city);
         const today = cityPages.has(slug);
         const prev = cityPagesPrev ? cityPagesPrev.has(slug) : today;
-        if (today && prev && r.cityHref !== `/tours/${slug}`) err('schedule-city-unlinked', `row ${s.city} should link /tours/${slug}`);
-        if (!today && !prev && r.cityHref) err('schedule-city-dead-link', `row ${s.city} links ${r.cityHref} but no such city page is built`);
+        if (today && prev && r.cityHref !== `/tours/${slug}`) err('schedule-city-unlinked', `row ${r.city} should link /tours/${slug}`);
+        if (!today && !prev && r.cityHref) err('schedule-city-dead-link', `row ${r.city} links ${r.cityHref} but no such city page is built`);
       }
     });
     const nowRows = page.scheduleShown.filter(r => r.now);
@@ -567,21 +570,24 @@ function suburbs() {
   return SUBURBS_CACHE;
 }
 /** The page slug a stop's city belongs to: its hub when it is a hub suburb. */
-function stopPageSlug(city) {
+function stopPageSlug(city, subs = suburbs()) {
   const own = citySlug(city);
-  const hub = suburbs().get(own);
+  const hub = subs.get(own);
   return hub ? hub.slug : own;
 }
 
-function expectedCities({ tours, schedules, listedIds, today, minTours = 3, indexMinTours = 5, recentDays = 365 }) {
+// `suburbMap` (hubSuburbMap output) defaults to data/city-hubs.json; the
+// parity test (tests/unit/tour-audit-oracle-parity.test.ts) passes a fixture.
+function expectedCities({ tours, schedules, listedIds, today, minTours = 3, indexMinTours = 5, recentDays = 365, suburbMap = null }) {
+  const subs = suburbMap || suburbs();
   const since = addDays(today, -recentDays);
   const open = tours.filter(t => t.status !== 'closed');
   const byCity = new Map();
   for (const t of open) {
     for (const s of ((schedules[t.id] && schedules[t.id].stops) || [])) {
-      const slug = stopPageSlug(s.city);
+      const slug = stopPageSlug(s.city, subs);
       if (!slug) continue;
-      const hubT = suburbs().get(citySlug(s.city));
+      const hubT = subs.get(citySlug(s.city));
       if (!byCity.has(slug)) byCity.set(slug, { city: hubT ? hubT.city : s.city, stops: [] });
       byCity.get(slug).stops.push({ ...s, showId: t.id });
     }

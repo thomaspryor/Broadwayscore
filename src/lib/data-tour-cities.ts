@@ -10,16 +10,15 @@
 
 import { getAllShows, isTourListed } from './data-core';
 import { getTourSchedule } from './data-tour-schedule';
-import { cityStops, hubSuburbMap, type CityStop, citySlug as citySlugOf } from './tour-cities';
+import { tourCityPages, hubSuburbMap, pageSlugFor, type CityStop, MIN_TOURS, INDEX_MIN_TOURS } from './tour-cities';
 import registry from '../../data/city-hubs.json';
 import type { ComputedShow } from './engine';
 
 export { citySlug } from './tour-cities';
 export type { CityStop } from './tour-cities';
 
-export const MIN_TOURS = 3;
-export const INDEX_MIN_TOURS = 5;
-const RECENT_DAYS = 365;
+// The rules live in tour-cities.ts tourCityPages (pure, BRO-7118).
+export { MIN_TOURS, INDEX_MIN_TOURS };
 
 export interface TourCity {
   slug: string;
@@ -34,10 +33,6 @@ export interface TourCity {
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-function addDays(d: string, n: number) {
-  return new Date(Date.parse(`${d}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
-}
-
 const SUBURBS = hubSuburbMap(registry.hubs as Parameters<typeof hubSuburbMap>[0]);
 
 const cache = new Map<string, Map<string, TourCity>>();
@@ -48,22 +43,10 @@ export function getTourCities(on = today()): Map<string, TourCity> {
   if (hit) return hit;
   const tours = getAllShows().filter(s => s.category === 'tour' && s.status !== 'closed');
   const byShow = new Map(tours.map(s => [s.id, s]));
-  const grouped = cityStops(tours.map(s => ({ id: s.id, stops: getTourSchedule(s.id) })), SUBURBS);
-  const since = addDays(on, -RECENT_DAYS);
+  const pages = tourCityPages(tours.map(s => ({ id: s.id, listed: isTourListed(s), stops: getTourSchedule(s.id) })), on, SUBURBS);
   const out = new Map<string, TourCity>();
-  grouped.forEach(({ city, stops }, slug) => {
-    const withShow = stops.map(s => ({ ...s, show: byShow.get(s.showId)! }));
-    const listed = withShow.filter(s => isTourListed(s.show));
-    const recentOrAhead = new Set(listed.filter(s => s.end >= since).map(s => s.showId));
-    if (recentOrAhead.size < MIN_TOURS) return;
-    const upcomingListed = new Set(listed.filter(s => s.end >= on).map(s => s.showId)).size;
-    const shown = withShow.filter(s => s.end >= since);
-    out.set(slug, {
-      slug, city,
-      stops: shown,
-      upcomingListed,
-      indexed: upcomingListed >= INDEX_MIN_TOURS,
-    });
+  pages.forEach((p, slug) => {
+    out.set(slug, { ...p, stops: p.stops.map(s => ({ ...s, show: byShow.get(s.showId)! })) });
   });
   cache.set(on, out);
   return out;
@@ -75,6 +58,5 @@ export function getTourCity(slug: string, on = today()): TourCity | undefined {
 
 /** The /tours/<slug> page a stop's city lives on: a hub suburb folds into its hub (BRO-8456). */
 export function tourCityPageSlug(city: string): string {
-  const own = citySlugOf(city);
-  return SUBURBS.get(own)?.slug ?? own;
+  return pageSlugFor(city, SUBURBS);
 }

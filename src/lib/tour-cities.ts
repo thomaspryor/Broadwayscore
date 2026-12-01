@@ -62,6 +62,53 @@ export function cityStops(
   return out;
 }
 
+/** The /tours/<slug> page a stop's city lives on: a hub suburb folds into its hub (BRO-8456). */
+export function pageSlugFor(city: string, suburbs?: Map<string, HubTarget>): string {
+  const own = citySlug(city);
+  return suburbs?.get(own)?.slug ?? own;
+}
+
+/** A city page exists with this many listed tours in the trailing year or ahead. */
+export const MIN_TOURS = 3;
+/** ...and is indexed with this many listed tours still to come. */
+export const INDEX_MIN_TOURS = 5;
+export const CITY_RECENT_DAYS = 365;
+
+export interface TourCityPage {
+  slug: string;
+  city: string;
+  /** Every stop in the city by a non-closed tour ending in the trailing year or later, in date order. */
+  stops: CityStop[];
+  /** Listed tours with a stop still to come. */
+  upcomingListed: number;
+  indexed: boolean;
+}
+
+/**
+ * Which cities get a /tours/<slug> page on `on` (YYYY-MM-DD), from the
+ * non-closed tours' stops and whether each tour is listed (isTourListed). Pure,
+ * so scripts/lib/tour-page-audit.js expectedCities (an independent restatement)
+ * can be checked against it (tests/unit/tour-audit-oracle-parity.test.ts,
+ * BRO-7118).
+ */
+export function tourCityPages(
+  tours: Array<{ id: string; listed: boolean; stops: TourStop[] }>,
+  on: string,
+  suburbs?: Map<string, HubTarget>,
+): Map<string, TourCityPage> {
+  const listedIds = new Set(tours.filter(t => t.listed).map(t => t.id));
+  const since = new Date(Date.parse(`${on}T00:00:00Z`) - CITY_RECENT_DAYS * 86400000).toISOString().slice(0, 10);
+  const out = new Map<string, TourCityPage>();
+  cityStops(tours, suburbs).forEach(({ city, stops }, slug) => {
+    const listed = stops.filter(s => listedIds.has(s.showId));
+    const recentOrAhead = new Set(listed.filter(s => s.end >= since).map(s => s.showId));
+    if (recentOrAhead.size < MIN_TOURS) return;
+    const upcomingListed = new Set(listed.filter(s => s.end >= on).map(s => s.showId)).size;
+    out.set(slug, { slug, city, stops: stops.filter(s => s.end >= since), upcomingListed, indexed: upcomingListed >= INDEX_MIN_TOURS });
+  });
+  return out;
+}
+
 /** "2026–27"-style label for the span the stops cover ("2026–27", or "2027" for one year). */
 export function seasonLabel(stops: TourStop[]): string {
   if (!stops.length) return '';
