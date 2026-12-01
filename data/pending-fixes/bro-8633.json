@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8633",
   "planId": "1a620035-f441-4183-941b-e7c1ad1cdebf",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-01T23:21:27.387Z",
   "submitter": {
     "name": null,
@@ -41,5 +41,24 @@
         "description": "kelly-mccaughan-catholic-guilt-off-broadway-2026/uktw--uk-theatre-web.json: originalScore"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-01T23:31:48.258Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-silence-and-the-noise-off-west-end-2026/uktw--uk-theatre-web.json originalScore: \"3/5\" -> \"5/5\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "what-the-animals-say-off-west-end-2026/uktw--uk-theatre-web.json originalScore: null -> \"4/5\" (retracted originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "kelly-mccaughan-catholic-guilt-off-broadway-2026/uktw--uk-theatre-web.json originalScore: \"3/5\" -> \"2/5\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    }
+  ],
+  "executedIn": "ci"
 }
