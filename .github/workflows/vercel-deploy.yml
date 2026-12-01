@@ -695,6 +695,11 @@ jobs:
           while IFS= read -r line; do
             [ -n "$line" ] && META_ARGS+=(--meta "$line")
           done < "$RUNNER_TEMP/core-data-meta-args"
+          # BRO-8056: this build's show-refresh manifestId (written at prebuild),
+          # so the deploy gate can tell the live build from an older build of the
+          # same commit. Absent/unusable manifest => no meta => the gate builds.
+          SR_META=$(node scripts/lib/show-refresh/manifest.js --meta-arg || true)
+          if [ -n "$SR_META" ]; then META_ARGS+=(--meta "$SR_META"); echo "Show-refresh meta: $SR_META"; else echo "::notice::no usable show-refresh manifest; deployment not stamped"; fi
           # --archive=split-tgz: Vercel's split-tarball format (Jan 2025 changelog)
           # uploads up to 30% faster than single --archive=tgz for prebuilt
           # deployments with many files (.vercel/output has ~15k files).

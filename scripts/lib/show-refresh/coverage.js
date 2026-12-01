@@ -155,8 +155,12 @@ function changedDataFiles(nowShas, baselineBlobShas, files, metaKey) {
  * @param {Record<string,string|null>|null} o.nowShas core-data blob SHAs now
  * @param {{changed: string[], unknown: string[]}} o.dataFiles changedDataFiles() result
  * @param {string|null} o.baselineSha live deployment commit
+ * @param {string|null} o.baselineManifestId show-refresh manifestId stamped on the live
+ *   deployment (Vercel meta showRefreshManifestId). Required: a same-commit rebuild keeps
+ *   publicSha but gets a new manifestId, and the reader ignores a home built for another
+ *   manifest, so a stamp for an older build of the same commit is not served (BRO-8056).
  */
-function evaluateCoverage({ readerOn, kill, homeRead, coveredRead, nowShas, dataFiles, baselineSha }) {
+function evaluateCoverage({ readerOn, kill, homeRead, coveredRead, nowShas, dataFiles, baselineSha, baselineManifestId }) {
   const no = (why) => ({ covered: false, why });
   if (readerOn !== true) return no(readerOn === false ? 'reader-off' : 'reader-unknown');
   if (!dataFiles || dataFiles.unknown.length) return no(`data-unknown ${dataFiles ? dataFiles.unknown.join(',') : ''}`.trim());
@@ -169,6 +173,7 @@ function evaluateCoverage({ readerOn, kill, homeRead, coveredRead, nowShas, data
   if (!c || c.schema !== COVERED_SCHEMA) return no('stamp-schema');
   if (c.complete !== true) return no('stamp-incomplete');
   if (!baselineSha || c.publicSha !== baselineSha) return no('stamp-other-deploy');
+  if (!baselineManifestId || c.manifestId !== baselineManifestId) return no(baselineManifestId ? 'stamp-other-build' : 'live-manifest-unknown');
   if (!homeRead || homeRead.state !== 'ok' || !homeRead.value) return no(`home-${homeRead ? homeRead.state : 'unread'}`);
   const h = homeRead.value;
   if (h.manifestId !== c.manifestId || h.generation !== c.generation || homeShowsSig(h.shows) !== c.homeSig) return no('home-moved');

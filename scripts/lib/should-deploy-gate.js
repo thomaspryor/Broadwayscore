@@ -427,6 +427,7 @@ function getBaseline() {
         reviewsBlobSha: j.reviewsBlobSha || null,
         showsBlobSha: j.showsBlobSha || null,
         blobShas: baselineBlobShas(j),
+        showRefreshManifestId: j.showRefreshManifestId || null,
         url: j.url || null,
       };
     } catch {
@@ -446,6 +447,7 @@ function getBaseline() {
       reviewsBlobSha: j.reviewsBlobSha || null,
       showsBlobSha: j.showsBlobSha || null,
       blobShas: baselineBlobShas(j),
+      showRefreshManifestId: j.showRefreshManifestId || null,
       url: j.url || null,
     };
   } catch (e) {
@@ -596,7 +598,7 @@ async function showRefreshCoverage({ baseline, nowShas, deployCreatedMs, env = p
     const asRead = (v) => (v == null ? { state: 'missing' } : { state: 'ok', value: v });
     if (env.GATE_SHOW_REFRESH_JSON) {
       const j = JSON.parse(env.GATE_SHOW_REFRESH_JSON);
-      return cov.evaluateCoverage({ readerOn: j.readerOn ?? null, kill: j.kill || null, homeRead: asRead(j.home), coveredRead: asRead(j.covered), nowShas, dataFiles, baselineSha: baseline.sha });
+      return cov.evaluateCoverage({ readerOn: j.readerOn ?? null, kill: j.kill || null, homeRead: asRead(j.home), coveredRead: asRead(j.covered), nowShas, dataFiles, baselineSha: baseline.sha, baselineManifestId: baseline.showRefreshManifestId || null });
     }
     // Cheap checks first: nothing below runs when the change touches other files.
     const pre = cov.evaluateCoverage({ readerOn: true, kill: { killed: false }, homeRead: null, coveredRead: null, nowShas, dataFiles, baselineSha: baseline.sha });
@@ -611,7 +613,7 @@ async function showRefreshCoverage({ baseline, nowShas, deployCreatedMs, env = p
       store.readJsonObject(state, store.PATHS.home),
       store.readJsonObject(storage, store.PATHS.covered),
     ]);
-    return cov.evaluateCoverage({ readerOn: true, kill: store.effectiveKill(killRead), homeRead, coveredRead, nowShas, dataFiles, baselineSha: baseline.sha });
+    return cov.evaluateCoverage({ readerOn: true, kill: store.effectiveKill(killRead), homeRead, coveredRead, nowShas, dataFiles, baselineSha: baseline.sha, baselineManifestId: baseline.showRefreshManifestId || null });
   } catch (e) {
     return { covered: false, why: `lookup failed (${e.message})` };
   }
