@@ -278,6 +278,10 @@ const OUTLET_STRATEGY_CONFIG = {
   // headlines are dropped before show matching; max-results=100 keeps a busy opening week in one page.
   londonlivinglarge:         { strategy: 'rss', url: 'https://www.londonlivinglarge.com/feeds/posts/default?max-results=100',
     titleFilter: /^(?!.*\b(?:Gallery|Tate|Museum|Courtauld|Royal Academy|Somerset House|V&A|Whitechapel|Serpentine|Hayward|Barbican Art)\b)/i },
+  // BRO-8611: Red Bus Londinium Life (WordPress) posts Off-West End press-night reviews days late and
+  // SERP never surfaced them (The Bridge, Goblin, Attention all arrived via audit-aggregator-gap).
+  // /feed/ lists the latest 10 posts; reviews carry "/review-" in the slug, pantomime/news posts do not.
+  redbuslondinium:           { strategy: 'rss', url: 'https://redbuslondinium.uk/feed/', urlFilter: /\/review-/i },
   'the-spy-in-the-stalls':   { strategy: 'rss', url: 'https://thespyinthestalls.com/feed/' },
   liamodell:                 { strategy: 'rss', url: 'https://liamodell.com/feed/' },
   readaboutstuff:            { strategy: 'rss', url: 'https://readaboutstuff.com/feed/' },
