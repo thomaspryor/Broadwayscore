@@ -769,6 +769,57 @@ retire_stale_job_worktree() {
   return 0
 }
 
+# BRO-8621: clean, idle, UNMERGED worktree of ANY name (retire_stale_job_worktree
+# only covers job-* at 3 days). Plain `git worktree remove`, never --force;
+# branch ref kept. Decision lives in lib/worktree-idle-remove.js (unit-tested);
+# this function only gathers the signals. Kill switch: WORKTREE_GC_IDLE_REMOVE=0.
+IDLE_REMOVE_DAYS="${WORKTREE_GC_IDLE_REMOVE_DAYS:-7}"
+remove_idle_unmerged_worktree() {
+  local wt="$1" br="$2" head_sha tip sz
+  local has_branch=0 locked=0 clean=0 idle=0 lease=1 open=1 headm=0
+  [ "${WORKTREE_GC_IDLE_REMOVE:-1}" = "0" ] && return 1
+  [ -f "$SCRIPT_DIR/lib/worktree-idle-remove.js" ] || return 1
+  command -v node >/dev/null 2>&1 || return 1
+  [ -n "$br" ] && has_branch=1
+  [ "$is_locked" = "1" ] && locked=1
+  tip=$(gc_probe 10 git rev-parse --verify "refs/heads/$br^{commit}") || return 1
+  head_sha=$(gc_probe 10 git -C "$wt" rev-parse HEAD) || return 1
+  [ "$tip" = "$head_sha" ] && headm=1
+  [ "$locked" = "0" ] || return 1
+  is_worktree_clean "$wt" && clean=1
+  [ "$clean" = "1" ] || return 1
+  is_stale "$wt" "$IDLE_REMOVE_DAYS" "${CURRENT_BUILD_ARTIFACT_DIRS[@]+"${CURRENT_BUILD_ARTIFACT_DIRS[@]}"}" && idle=1
+  [ "$idle" = "1" ] || return 1
+  if [ -f "$SCRIPT_DIR/lib/worktree-live-lease-check.js" ]; then
+    gc_probe 10 node "$SCRIPT_DIR/lib/worktree-live-lease-check.js" --path="$wt" >/dev/null 2>&1
+    [ "$?" = "1" ] && lease=0
+  fi
+  [ "$(gc_pin "$wt" 2>/dev/null)" = "none" ] && open=0
+  node "$SCRIPT_DIR/lib/worktree-idle-remove.js" \
+    --has-branch="$has_branch" --is-locked="$locked" --status-clean="$clean" --idle="$idle" \
+    --has-live-lease="$lease" --open-files="$open" --head-matches="$headm" \
+    --idle-days="$IDLE_REMOVE_DAYS" >/dev/null 2>&1 || return 1
+  worktree_inputs_safe "$wt" || return 1
+  sz=$(gc_size_kb "$wt") || return 1
+  sz=${sz:-0}
+  if [ "$DRY_RUN" = "1" ]; then
+    log "WOULD-REMOVE-IDLE  [$CURRENT_REPO_NAME] $(basename "$wt") — $br@${head_sha:0:10} unmerged, clean, idle >${IDLE_REMOVE_DAYS}d; branch would be kept"
+  else
+    # Re-check lease, tip and cleanliness right before the remove.
+    if [ -f "$SCRIPT_DIR/lib/worktree-live-lease-check.js" ]; then
+      gc_probe 10 node "$SCRIPT_DIR/lib/worktree-live-lease-check.js" --path="$wt" >/dev/null 2>&1
+      [ "$?" = "1" ] || return 1
+    fi
+    [ "$tip" = "$(gc_probe 10 git rev-parse --verify "refs/heads/$br^{commit}")" ] || return 1
+    is_worktree_clean "$wt" || return 1
+    LC_ALL=C git worktree remove "$wt" >/dev/null 2>&1 || return 1
+    log "REMOVED-IDLE  [$CURRENT_REPO_NAME] $(basename "$wt") — $br@${head_sha:0:10} unmerged, clean, idle >${IDLE_REMOVE_DAYS}d; branch kept (BRO-8621)"
+  fi
+  removed=$((removed+1))
+  removed_freed_kb=$((removed_freed_kb + sz))
+  return 0
+}
+
 path="" branch="" is_locked=0 locked_reason=""
 flush() {
   [ -z "$path" ] && return
@@ -974,6 +1025,10 @@ flush() {
   if [ "$removable" != "1" ]; then
     if retire_stale_job_worktree "$path" "$branch"; then
       stale_unmerged+=("$CURRENT_REPO_NAME/$(basename "$path")(retired,branch:$branch)")
+      path="" branch=""; return
+    fi
+    if remove_idle_unmerged_worktree "$path" "$branch"; then
+      stale_unmerged+=("$CURRENT_REPO_NAME/$(basename "$path")(idle-removed,branch:$branch)")
       path="" branch=""; return
     fi
     log "KEEP  [$CURRENT_REPO_NAME] $(basename "$path") — $unmerged unmerged commit(s) on $branch"
