@@ -23,6 +23,10 @@ const L = require('./lib/gap-recovery-ledger');
 const G = require('./lib/gap-reopen-cause');
 
 const APPLY = process.argv.includes('--apply');
+if (process.argv.includes('--help') || process.argv.includes('-h')) {
+  console.log('Usage: node scripts/restore-lost-recoveries.js [--apply]\n  Restores gap-recovered review texts a later writer replaced with a shorter one (BRO-8632).\n  Default is a dry run that lists them; --apply writes, commits, pushes and records the ledger rows.');
+  process.exit(0);
+}
 // Copied from the recovered blob. Fields the blob lacks are left alone, except
 // the teaser-describing ones in CLEAR_IF_ABSENT, which would contradict the restored body.
 const TEXT_FIELDS = ['fullText', 'contentTier', 'contentTierReason', 'textQuality', 'textStatus', 'textWordCount', 'wordCount', 'isFullReview', 'fetchMethod', 'sourceMethod', 'textFetchedAt', 'textRecoveryProvenance', 'archivePath', 'incompleteReason', 'incompleteDetail', 'truncationSignals'];
@@ -97,20 +101,24 @@ function restore({ repo, CP, ledgerPath }) {
   if (!APPLY || !plan.length) return 0;
 
   const { markRescoreNeeded } = require('./lib/rescore-flagging');
+  const { readReviewForUpdate, persistReviewViaSafeWrite } = require('./lib/persist-review-snapshot');
   const paths = [];
   const expected = new Map(); // checkpoint confirms OUR text landed, not another writer's
   const attempts = {};
   for (const p of plan) {
-    const data = p.current;
+    const abs = path.join(repo, p.key);
+    // Same guarded write the recovery engine uses (gap-acceptance, BRO-7171):
+    // three-way merge onto disk, then safeWriteReview's field guards.
+    const data = readReviewForUpdate(abs);
     for (const f of TEXT_FIELDS) { if (f in p.recovered) data[f] = p.recovered[f]; else if (CLEAR_IF_ABSENT.has(f)) delete data[f]; }
     markRescoreNeeded(data, 'gap-recovered text restored after a shorter overwrite (BRO-8632)', undefined, { requeue: true });
-    const abs = path.join(repo, p.key);
-    const body = JSON.stringify(data, null, 2) + '\n';
-    fs.writeFileSync(abs, body);
+    const res = persistReviewViaSafeWrite({ filePath: abs, data, trailingNewline: true });
+    if (!res || !res.wrote) { console.log(`  not restored ${p.key}: write guard refused (${(res && (res.reason || res.blocked)) || 'no write'})`); continue; }
     paths.push(abs);
-    expected.set(abs, CP.contentKey(body));
+    expected.set(abs, CP.contentKey(fs.readFileSync(abs, 'utf8')));
     attempts[p.key] = { reviewKey: p.key, gapClass: p.rec.gapClass, strategy: p.rec.strategy, url: p.rec.url, bytesBefore: p.from, bytesAfter: p.recovered.fullText.length, runId: 'bro-8632-restore' };
   }
+  if (!paths.length) return 0;
   const res = CP.checkpointReviewTexts({
     repoDir: repo, paths, expected,
     message: `fix: restore ${paths.length} gap-recovered texts overwritten by shorter re-fetches (BRO-8632)`,
