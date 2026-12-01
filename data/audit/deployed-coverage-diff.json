@@ -1,39 +1,13 @@
 {
-  "generatedAt": "2026-12-01T18:09:14.379Z",
+  "generatedAt": "2026-12-01T20:13:54.419Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 374,
-  "clean": 373,
-  "defective": 1,
-  "byType": {
-    "missing-from-prod": 1,
-    "score-drift": 1
-  },
-  "shows": [
-    {
-      "showId": "the-good-thief-off-broadway-2026",
-      "title": "The Good Thief",
-      "openingDate": "2026-11-17",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: talkinbroadway"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 83.01 vs local 82.22 (Δ0.79)"
-        }
-      ],
-      "missingFromProd": [
-        "talkinbroadway"
-      ],
-      "localCount": 13,
-      "deployedCount": 12,
-      "firstDefectAt": "2026-12-01T18:09:10.183Z"
-    }
-  ],
+  "clean": 374,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T18:09:14.704Z",
+  "generatedAt": "2026-12-01T20:13:54.886Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -162,27 +162,38 @@
   "feedsChecked": 90,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
     {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
+      "outletId": "cote-notices",
+      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+    },
+    {
+      "outletId": "theartsdispatch",
+      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+    },
+    {
+      "outletId": "rolandcat",
+      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+    },
+    {
+      "outletId": "matineemouse",
+      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "lighting-and-sound-america",
+      "error": "HTTP 500 for https://lightingandsoundamerica.com/news/rss.asp"
     }
   ],
-  "itemsScanned": 979,
-  "matchedGaps": 2,
+  "itemsScanned": 951,
+  "matchedGaps": 1,
   "possibleGaps": 2,
   "gaps": [
-    {
-      "showId": "fly-you-fools-off-west-end-2026",
-      "title": "Fly You Fools",
-      "level": "matched",
-      "outletId": "reviewsgate",
-      "url": "https://www.reviewsgate.co.uk/all-reviews/fly-you-fools-created-by-recent-cutbacks-southwark-playhouse-the-large-london-se-1-until-15-january-2027-and-then-birmingham-repnbsp-20-23-jan-2027-review-by-william-russell",
-      "headline": "Fly you Fools! Created by Recent Cutbacks, Southwark Playhouse, the Large, London SE 1 | until 15 January 2027 and then Birmingham Rep&nbsp; 20 – 23 Jan 2027. ⭐⭐⭐⭐ Review by William Russell",
-      "publishDate": "2026-11-27"
-    },
     {
       "showId": "madam-scrooge-a-christmas-carol-musical-regional-2026",
       "title": "Madam Scrooge: A Christmas Carol Musical",
