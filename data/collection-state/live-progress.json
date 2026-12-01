@@ -1,27 +1,21 @@
 {
-  "updatedAt": "2026-12-01T11:19:46.022Z",
-  "processed": 299,
-  "failed": 135,
-  "successRate": "68.9%",
+  "updatedAt": "2026-12-01T11:36:55.295Z",
+  "processed": 332,
+  "failed": 152,
+  "successRate": "68.6%",
   "tierBreakdown": {
-    "playwright": 198,
-    "amp": 0,
+    "playwright": 216,
+    "amp": 1,
     "browserbase": 2,
     "directCookies": 0,
     "scrapingdog": 22,
     "scrapingbee": 0,
-    "brightdata": 8,
-    "archiveToday": 17,
-    "archive": 77
+    "brightdata": 10,
+    "archiveToday": 20,
+    "archive": 90
   },
-  "browserbaseSessions": 9,
+  "browserbaseSessions": 10,
   "recentActivity": [
-    {
-      "t": "2026-12-01T09:53:05.746Z",
-      "event": "bb-session",
-      "session": "aa124503",
-      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
-    },
     {
       "t": "2026-12-01T09:53:06.560Z",
       "event": "bb-cookie-inject",
@@ -127,6 +121,12 @@
       "t": "2026-12-01T11:03:48.945Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-01T11:22:32.477Z",
+      "event": "bb-session",
+      "session": "1259e01f",
+      "url": "http://www.publictheater.org/"
     }
   ]
 }
