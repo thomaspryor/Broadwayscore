@@ -794,6 +794,29 @@ const _freshWrongShowAutoClear = makeFreshnessGate({
   flagIsString: true,
 });
 
+// BRO-8620: a fresh auto-clear breadcrumb is NOT intent when the committed copy
+// already carries a live unanimous ensemble verdict for the same flag. Every
+// shouldAutoClear* predicate refuses that case, so such a clear can only come
+// from a writer that started on a checkout older than the verdict (a Gather /
+// Rebuild run that cleared the flag at 16:30, pushed at 16:54, after the
+// ensemble stamped wrong_production at 16:40) and the restore used to honor it,
+// dropping the verdict's flag. 3 "autoclear-vs-ensemble corpus test" cards in
+// 30 days. Uses the SAME classifier as the corpus scan, so "scan finds 0" and
+// "restore refuses this clear" cannot drift apart. Lazy require: the scan
+// module pulls review-guards, which loads this file.
+function _autoClearOverridesCommittedVerdict(d, committed, spec) {
+  if (!d || !committed) return false;
+  try {
+    const { classifyAutoclearVsEnsemble } = require('./autoclear-vs-ensemble-scan');
+    const view = { ...committed, [spec.autoClearedField]: d[spec.autoClearedField], [spec.flagField]: undefined };
+    return classifyAutoclearVsEnsemble(view, spec).isViolation === true;
+  } catch { return false; }
+}
+const _WP_SPEC = { reason: 'wrong_production', autoClearedField: 'wrongProductionAutoCleared', flagField: 'wrongProduction' };
+const _WS_SPEC = { reason: 'wrong_show', autoClearedField: 'wrongShowAutoCleared', flagField: 'wrongShow' };
+const _freshWpClearHonored = (d, c) => _freshWrongProductionAutoClear(d) && !_autoClearOverridesCommittedVerdict(d, c, _WP_SPEC);
+const _freshWsClearHonored = (d, c) => _freshWrongShowAutoClear(d) && !_autoClearOverridesCommittedVerdict(d, c, _WS_SPEC);
+
 // staleScoredBeforeOpening freshness gate (task #97 codex adversarial review).
 // Same shape as _freshWrongProductionAutoClear above but a shorter window: this
 // only needs to bridge opening-night-express.yml's two same-job push-review-
@@ -1193,8 +1216,8 @@ const CLEAR_BREADCRUMBS = {
   wrongShowOverride: _clearBreadcrumbRetracted('wrongShowOverride'),
   wrongShowOverrideReason: _clearBreadcrumbRetracted('wrongShowOverrideReason'),
   wrongShowOverrideAt: _clearBreadcrumbRetracted('wrongShowOverrideAt'),
-  wrongProduction: (d) => _wrongProductionCleared(d) || _freshWrongProductionAutoClear(d),
-  wrongProductionNote: (d) => _wrongProductionCleared(d) || _freshWrongProductionAutoClear(d),
+  wrongProduction: (d, c) => _wrongProductionCleared(d) || _freshWpClearHonored(d, c),
+  wrongProductionNote: (d, c) => _wrongProductionCleared(d) || _freshWpClearHonored(d, c),
   wrongProductionReason: _wrongProductionCleared,
   // BRO-3225: OR'd with _freshWrongShowAutoClear so shouldAutoClearWrongShowUkUrl's
   // rebuild-time auto-clear (rebuild-all-reviews.js ~3019/3033, which deletes all
@@ -1205,9 +1228,9 @@ const CLEAR_BREADCRUMBS = {
   // alongside the flag/note, but the original plan only gated wrongShow/
   // wrongShowNote, which would have left a stale wrongShowReason resurrectable
   // by the restore even while wrongShow itself stayed freshness-protected cleared.
-  wrongShow: (d, c) => _wrongShowCleared(d) || _freshWrongShowAutoClear(d) || _trWrongProductionTextReplaced(d, c),
-  wrongShowReason: (d, c) => _wrongShowCleared(d) || _freshWrongShowAutoClear(d) || _trWrongProductionTextReplaced(d, c),
-  wrongShowNote: (d, c) => _wrongShowCleared(d) || _freshWrongShowAutoClear(d) || _trWrongProductionTextReplaced(d, c),
+  wrongShow: (d, c) => _wrongShowCleared(d) || _freshWsClearHonored(d, c) || _trWrongProductionTextReplaced(d, c),
+  wrongShowReason: (d, c) => _wrongShowCleared(d) || _freshWsClearHonored(d, c) || _trWrongProductionTextReplaced(d, c),
+  wrongShowNote: (d, c) => _wrongShowCleared(d) || _freshWsClearHonored(d, c) || _trWrongProductionTextReplaced(d, c),
   wrongFullText: _wrongArticleCleared,
   wrongAttribution: _wrongArticleCleared,
   // wrongAttributionReason (task #1624, found by ship-check codebase review):
