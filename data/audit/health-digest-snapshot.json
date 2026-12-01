@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-01T15:54:07.351Z",
-  "subject": "BSC Daily: 2 known issues (unchanged, day 131)",
-  "bannerText": "2 errors, 19 warnings",
-  "consecutiveErrorDays": 131,
+  "generatedAt": "2026-12-01T19:21:25.297Z",
+  "subject": "BSC Daily: 2 known issues (unchanged, day 132)",
+  "bannerText": "2 errors, 21 warnings",
+  "consecutiveErrorDays": 132,
   "errors": [
     {
       "name": "SEO: health",
@@ -11,7 +11,7 @@
     },
     {
       "name": "Push-retry deadman",
-      "message": "26 push-retry failure(s) in the last 7d across Broadwayscore:main [Opening Night Poller x11, Collect Review Texts x7, LLM Ensemble Score Reviews x6, Rebuild Reviews (Fast) x1, Collect WE/OB Review Texts x1]. Most recent reason: retries-exhausted(deadline). 233 committed file(s) discarded across 26 run(s). 43 autostash-conflict(s) (an uncommitted edit lost to an upstream change after the push; see the run's ::error:: line).",
+      "message": "23 push-retry failure(s) in the last 7d across Broadwayscore:main [Opening Night Poller x9, LLM Ensemble Score Reviews x6, Collect Review Texts x6, Rebuild Reviews (Fast) x1, Collect WE/OB Review Texts x1]. Most recent reason: retries-exhausted(deadline). 222 committed file(s) discarded across 23 run(s). 35 autostash-conflict(s) (an uncommitted edit lost to an upstream change after the push; see the run's ::error:: line).",
       "firstSeen": "1970-01-01T00:00:00.000Z"
     }
   ],
@@ -23,8 +23,18 @@
     },
     {
       "name": "Data quality: cv-wrongproduction lifetime sweep",
-      "message": "1 NEW unhandled CV.wrongProduction review(s) since last run (149 total across 120 show(s), 1d ago)",
+      "message": "3 NEW unhandled CV.wrongProduction review(s) since last run (152 total across 123 show(s), 3h ago)",
       "firstSeen": "1970-01-01T00:00:00.000Z"
+    },
+    {
+      "name": "Data quality: fulltext-mentions-show lifetime sweep",
+      "message": "1 unmatched review(s) with contamination evidence open (1 new since last run; 691 total across 507 show(s), 3h ago)",
+      "firstSeen": "1970-01-01T00:00:00.000Z"
+    },
+    {
+      "name": "Data quality: revival-unverified lifetime sweep",
+      "message": "1 unverified revival flag(s) with a same-title earlier production open (1 new since last run; 3 total across 3 show(s), 3h ago)",
+      "firstSeen": "2026-11-23T20:39:11.051Z"
     },
     {
       "name": "Coverage: SERP census recall",
@@ -68,12 +78,12 @@
     },
     {
       "name": "Data: review coverage holes",
-      "message": "95 review(s) with no usable text, 51 rejected although verified as a review, 27 never scored, 18 with a blocked URL (0 published on the site), across 814 current shows",
+      "message": "91 review(s) with no usable text, 47 rejected although verified as a review, 26 never scored, 17 with a blocked URL (0 published on the site), across 815 current shows",
       "firstSeen": "1970-01-01T00:00:00.000Z"
     },
     {
       "name": "Data: published scores outside the critic's rating",
-      "message": "1 published review score(s) contradict the critic's own rating or every model's verdict (0 more already queued for rescore), of 52430 checked",
+      "message": "1 published review score(s) contradict the critic's own rating or every model's verdict (0 more already queued for rescore), of 52635 checked",
       "firstSeen": "2026-12-01T15:54:05.603Z"
     },
     {
@@ -173,11 +183,6 @@
       "firstSeen": "2026-11-26T17:59:35.446Z",
       "status": "warn"
     },
-    "Data quality: revival-unverified lifetime sweep": {
-      "at": "2026-11-27T11:06:05.186Z",
-      "firstSeen": "2026-11-23T20:39:11.051Z",
-      "status": "warn"
-    },
     "Cron: Update Show Status": {
       "at": "2026-11-27T11:06:05.186Z",
       "firstSeen": "2026-11-26T17:59:35.446Z",
@@ -233,11 +238,6 @@
       "firstSeen": "2026-11-23T10:54:31.404Z",
       "status": "warn"
     },
-    "Data quality: fulltext-mentions-show lifetime sweep": {
-      "at": "2026-11-25T11:27:23.906Z",
-      "firstSeen": "1970-01-01T00:00:00.000Z",
-      "status": "warn"
-    },
     "Cron: Test Suite": {
       "at": "2026-11-25T11:27:23.906Z",
       "firstSeen": "1970-01-01T00:00:00.000Z",
@@ -250,6 +250,19 @@
     }
   },
   "queued": [
+    {
+      "conditionKey": "priority-queue:overdue",
+      "title": "Overdue P0/P1 queue: 7 P0 older than 24h, 91 P1 older than 7d (still open — BRO-5613)",
+      "description": "Still firing after 59 notifications since it was filed. Tracked at BRO-5613.\n\n7 P0 open (7 older than 24h, oldest 31d); 145 P1 open (91 older than 7d); 514 open issues of any priority.\n\nOldest overdue P0s:\n- BRO-6716 (31d): Every-review backfill: resolve 175 aggregator-cited reviews not live across 1,007 shows opened in the last year, plus 397 shows never gap-audited\n- BRO-6751 (30d): Gap audit runs ~4-8x/day, not hourly: daily slow-market rechecks and the 30-day cap can't hold at ~13 shows/run\n- BRO-7102 (24d): Main stays red too long: escalation that dispatches, auto-revert of breaking landings, per-spec E2E signatures, deduped filing, cause tags\n- BRO-7139 (23d): Board invariant sweep: every open card is ready, machine-rechecked, asked where the owner sees it (with a default), or closed\n- BRO-7312 (21d): Expected-critics gaps: auto-search and fix before ever telling the owner\n- BRO-7766 (13d): Press night found-to-live still ~28 min: cut rebuild-fast (9.6m) and vercel-deploy (10.3m) wall time\n- BRO-8496 (2d): Cut rework: picker takes paused RECHECK cards before the nightly recheck can close them",
+      "severity": "warning",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": "BRO-5613",
+      "fields": []
+    },
     {
       "conditionKey": "coverage-holes:nine-night-off-west-end-2026",
       "title": "nine-night-off-west-end-2026: 1 review(s) need a decision (rejected real review, score outside the critic's rating, or a teaser double-counting a critic)",
@@ -1338,10 +1351,10 @@
       "fields": []
     },
     {
-      "conditionKey": "opening-night-remediation-exhausted-empty-cast:kilgallen-off-broadway-2026",
-      "title": "Auto-remediation gave up on kilgallen-off-broadway-2026",
-      "description": "empty-cast keeps failing after 2 automatic attempt(s) in 24h. Remaining fix: backfill-cast-web.yml {\"show_filter\":\"kilgallen-off-broadway-2026\",\"category\":\"off-broadway\",\"force\":\"true\"}",
-      "severity": "warning",
+      "conditionKey": "express-retry-still-thin:a-masked-ball-off-west-end-2026",
+      "title": "Opening Night Express retry still found thin review coverage for a-masked-ball-off-west-end-2026",
+      "description": "The early auto-fire found next to nothing, and the same-night retry (still thin after retry — zero scoreable review records found) still hasn't closed the gap. Full-text upgrade will otherwise wait on the weekly recollect-for-scores.yml cron.",
+      "severity": "warn",
       "url": null,
       "decision": false,
       "info": false,
@@ -1351,33 +1364,84 @@
       "fields": []
     },
     {
-      "conditionKey": "opening-night-remediation-exhausted-t1-missing:a-kidman-carol-off-broadway-2026",
-      "title": "Auto-remediation gave up on a-kidman-carol-off-broadway-2026",
-      "description": "t1-outlets-scored keeps failing after 2 automatic attempt(s) in 24h. Remaining fix: gather-reviews.yml {\"shows\":\"a-kidman-carol-off-broadway-2026\"}",
-      "severity": "warning",
-      "url": null,
+      "conditionKey": "opening-night-drift:pride-bridge-theatre-off-west-end-2026",
+      "title": "Opening night drift: Pride - Bridge Theatre (pride-bridge-theatre-off-west-end-2026)",
+      "description": "Review counts do not reconcile for Pride - Bridge Theatre (pride-bridge-theatre-off-west-end-2026): local review-texts=47, reviews.json aggregate=25, live production=25, drift=22 (threshold 2). The grace window has passed, so this is not deploy lag or a rebuild in flight.",
+      "severity": "error",
+      "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46693504612",
       "decision": false,
       "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [
+        {
+          "name": "Show",
+          "value": "Pride - Bridge Theatre (pride-bridge-theatre-off-west-end-2026)",
+          "inline": false
+        },
+        {
+          "name": "Counts",
+          "value": "local=47, aggregate=25, live=25, drift=22",
+          "inline": false
+        },
+        {
+          "name": "Opening",
+          "value": "2026-11-25",
+          "inline": false
+        },
+        {
+          "name": "Run",
+          "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/46693504612)",
+          "inline": false
+        }
+      ]
+    },
+    {
+      "conditionKey": "t1-gaps:needs-manual-recovery",
+      "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-01.",
+      "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+      "severity": "info",
+      "url": null,
+      "decision": false,
+      "info": true,
       "decisionPrompt": null,
       "model": null,
       "tracked": null,
       "fields": []
     },
     {
-      "conditionKey": "opening-night-remediation-exhausted-empty-cast:a-christmas-carol-a-musical-ghost-story-regional-2026",
-      "title": "Auto-remediation gave up on a-christmas-carol-a-musical-ghost-story-regional-2026",
-      "description": "empty-cast keeps failing after 2 automatic attempt(s) in 24h. Remaining fix: backfill-cast-web.yml {\"show_filter\":\"a-christmas-carol-a-musical-ghost-story-regional-2026\",\"category\":\"regional\",\"force\":\"true\"}",
-      "severity": "warning",
+      "conditionKey": "land:land/codex-bro-8577",
+      "title": "Landing blocked: lint-workflows red on land/codex-bro-8577",
+      "description": "land.yml did not land land/codex-bro-8577: the lint-workflows gate went red at 6392138772. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46703960748",
+      "severity": "error",
       "url": null,
       "decision": false,
       "info": false,
       "decisionPrompt": null,
       "model": null,
       "tracked": null,
-      "fields": []
+      "fields": [
+        {
+          "name": "branch",
+          "value": "land/codex-bro-8577"
+        },
+        {
+          "name": "gate",
+          "value": "lint-workflows"
+        },
+        {
+          "name": "tip",
+          "value": "6392138772c10c3cac134d0e30afea9680dc529c"
+        },
+        {
+          "name": "run",
+          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46703960748"
+        }
+      ]
     }
   ],
   "autoFixedCount": 0,
-  "passedCount": 132,
-  "totalCount": 158
+  "passedCount": 131,
+  "totalCount": 159
 }

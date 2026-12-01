@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T15:47:37.326Z",
+  "generatedAt": "2026-12-01T19:13:49.445Z",
   "complete": true,
   "windowDays": 30,
   "quietDays": 21,
@@ -9,26 +9,26 @@
   "missesFresh": true,
   "share": {
     "thisWeek": {
-      "total": 270,
-      "root-cause": 42,
-      "system": 138,
-      "instance": 90,
-      "share": 66.7
+      "total": 266,
+      "root-cause": 43,
+      "system": 132,
+      "instance": 91,
+      "share": 65.8
     },
     "lastWeek": {
-      "total": 404,
-      "root-cause": 59,
-      "system": 201,
-      "instance": 144,
-      "share": 64.4
+      "total": 406,
+      "root-cause": 60,
+      "system": 204,
+      "instance": 142,
+      "share": 65
     }
   },
   "recurringCount": 76,
-  "withRootCause": 66,
+  "withRootCause": 69,
   "preventions": {
-    "claimed": 12,
+    "claimed": 13,
     "failed": 8,
-    "unclaimed": 133
+    "unclaimed": 134
   },
   "classes": [
     {
@@ -1111,9 +1111,9 @@
       "firstSeen": "2026-10-30T21:00:00.000Z",
       "lastSeen": "2026-11-17T22:00:00.000Z",
       "rootCause": "BRO-8610",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-01T15:48:26.712Z",
+      "rootCauseCreatedAt": "2026-12-01T15:48:26.055Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -1165,9 +1165,9 @@
       "firstSeen": "2026-11-03T21:00:00.000Z",
       "lastSeen": "2026-11-24T21:00:00.000Z",
       "rootCause": "BRO-8611",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-01T15:48:27.199Z",
+      "rootCauseCreatedAt": "2026-12-01T15:48:26.902Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -1218,10 +1218,10 @@
       ],
       "firstSeen": "2026-11-03T22:00:00.000Z",
       "lastSeen": "2026-11-26T22:00:00.000Z",
-      "rootCause": null,
-      "rootCauseState": null,
-      "rootCauseStartedNow": false,
-      "rootCauseCreatedAt": null,
+      "rootCause": "BRO-8618",
+      "rootCauseState": "unstarted",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-12-01T19:14:32.047Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -1326,10 +1326,10 @@
       ],
       "firstSeen": "2026-11-06T22:00:00.000Z",
       "lastSeen": "2026-11-26T22:00:00.000Z",
-      "rootCause": null,
-      "rootCauseState": null,
-      "rootCauseStartedNow": false,
-      "rootCauseCreatedAt": null,
+      "rootCause": "BRO-8619",
+      "rootCauseState": "unstarted",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-12-01T19:14:32.662Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -1926,10 +1926,10 @@
     {
       "key": "unit tests run",
       "slug": "unit-tests-run",
-      "inWindow": 12,
+      "inWindow": 8,
       "total": 29,
       "reasons": [
-        "12 cards in 30 days"
+        "8 cards in 30 days"
       ],
       "firstSeen": "2026-10-26T06:00:39.473Z",
       "lastSeen": "2026-11-07T10:30:12.358Z",
@@ -2166,9 +2166,9 @@
       "firstSeen": "2026-11-26T13:10:56.372Z",
       "lastSeen": "2026-12-01T02:43:57.651Z",
       "rootCause": "BRO-8612",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-01T15:48:28.111Z",
+      "rootCauseCreatedAt": "2026-12-01T15:48:27.604Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -2205,33 +2205,6 @@
         "BRO-7775",
         "BRO-8225",
         "BRO-8359"
-      ],
-      "failedPreventions": [],
-      "recurredAfterRootClosed": []
-    },
-    {
-      "key": "star score mismatch",
-      "slug": "star-score-mismatch",
-      "inWindow": 4,
-      "total": 4,
-      "reasons": [
-        "4 cards in 30 days"
-      ],
-      "firstSeen": "2026-11-01T17:05:02.094Z",
-      "lastSeen": "2026-11-25T13:00:17.215Z",
-      "rootCause": "BRO-8350",
-      "rootCauseState": "backlog",
-      "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-11-26T11:00:50.207Z",
-      "rootCauseStartedAt": null,
-      "extraRootCauses": [],
-      "subtypes": {},
-      "example": "BSC Daily: Quality: star-vs-score mismatch",
-      "instances": [
-        "BRO-6779",
-        "BRO-7221",
-        "BRO-8246",
-        "BRO-8320"
       ],
       "failedPreventions": [],
       "recurredAfterRootClosed": []
@@ -2362,7 +2335,7 @@
       "firstSeen": "2026-10-29T17:40:38.783Z",
       "lastSeen": "2026-11-30T21:51:00.727Z",
       "rootCause": "BRO-7118",
-      "rootCauseState": "backlog",
+      "rootCauseState": "unstarted",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-11-08T09:03:49.995Z",
       "rootCauseStartedAt": null,
@@ -2395,10 +2368,10 @@
       ],
       "firstSeen": "2026-11-20T17:01:56.862Z",
       "lastSeen": "2026-11-30T18:46:36.255Z",
-      "rootCause": null,
-      "rootCauseState": null,
-      "rootCauseStartedNow": false,
-      "rootCauseCreatedAt": null,
+      "rootCause": "BRO-8620",
+      "rootCauseState": "unstarted",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-12-01T19:14:33.210Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {
@@ -2603,6 +2576,33 @@
         "BRO-7955",
         "BRO-8250",
         "BRO-8355"
+      ],
+      "failedPreventions": [],
+      "recurredAfterRootClosed": []
+    },
+    {
+      "key": "star score mismatch",
+      "slug": "star-score-mismatch",
+      "inWindow": 3,
+      "total": 4,
+      "reasons": [
+        "3 cards in 30 days"
+      ],
+      "firstSeen": "2026-11-01T17:05:02.094Z",
+      "lastSeen": "2026-11-25T13:00:17.215Z",
+      "rootCause": "BRO-8350",
+      "rootCauseState": "backlog",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-11-26T11:00:50.207Z",
+      "rootCauseStartedAt": null,
+      "extraRootCauses": [],
+      "subtypes": {},
+      "example": "BSC Daily: Quality: star-vs-score mismatch",
+      "instances": [
+        "BRO-6779",
+        "BRO-7221",
+        "BRO-8246",
+        "BRO-8320"
       ],
       "failedPreventions": [],
       "recurredAfterRootClosed": []
@@ -3229,7 +3229,7 @@
     },
     {
       "key": "chore bump all updates group across directory",
-      "inWindow": 4,
+      "inWindow": 3,
       "reason": "dependabot landing, one per bump"
     }
   ],
@@ -3538,22 +3538,6 @@
       "rootCause": "BRO-8228",
       "classKey": "run data validation"
     },
-    "BRO-6779": {
-      "rootCause": "BRO-8350",
-      "classKey": "star score mismatch"
-    },
-    "BRO-7221": {
-      "rootCause": "BRO-8350",
-      "classKey": "star score mismatch"
-    },
-    "BRO-8246": {
-      "rootCause": "BRO-8350",
-      "classKey": "star score mismatch"
-    },
-    "BRO-8320": {
-      "rootCause": "BRO-8350",
-      "classKey": "star score mismatch"
-    },
     "BRO-6815": {
       "rootCause": "BRO-7277",
       "classKey": "stale announced shows"
@@ -3639,15 +3623,15 @@
       "classKey": "national tour pages show wrong information page problem"
     },
     "BRO-7906": {
-      "rootCause": null,
+      "rootCause": "BRO-8620",
       "classKey": "run autoclear ensemble corpus test"
     },
     "BRO-8062": {
-      "rootCause": null,
+      "rootCause": "BRO-8620",
       "classKey": "run autoclear ensemble corpus test"
     },
     "BRO-8565": {
-      "rootCause": null,
+      "rootCause": "BRO-8620",
       "classKey": "run autoclear ensemble corpus test"
     },
     "BRO-7407": {
@@ -3733,6 +3717,22 @@
     "BRO-8355": {
       "rootCause": "BRO-8381",
       "classKey": "review need decision"
+    },
+    "BRO-6779": {
+      "rootCause": "BRO-8350",
+      "classKey": "star score mismatch"
+    },
+    "BRO-7221": {
+      "rootCause": "BRO-8350",
+      "classKey": "star score mismatch"
+    },
+    "BRO-8246": {
+      "rootCause": "BRO-8350",
+      "classKey": "star score mismatch"
+    },
+    "BRO-8320": {
+      "rootCause": "BRO-8350",
+      "classKey": "star score mismatch"
     },
     "BRO-7007": {
       "rootCause": "BRO-7333",
@@ -4052,6 +4052,9 @@
     }
   },
   "lastSeenByKey": {
+    "sweep stale unheld git lock files before nightly": "2026-12-01T18:45:05.458Z",
+    "maestro show regional yaml failing app suite": "2026-12-01T18:20:37.035Z",
+    "baselined hits left after priorruns": "2026-12-01T16:45:09.139Z",
     "owner chose control remove row monitor": "2026-12-01T15:32:54.695Z",
     "hub shows closingdate carry closingdatesource": "2026-12-01T15:15:24.984Z",
     "test review submission validates stale copy prompt": "2026-12-01T15:04:19.058Z",
@@ -5454,16 +5457,6 @@
     "find more reviews retire": "2026-11-01T20:15:06.742Z",
     "site header amber social kit rose red": "2026-11-01T19:23:40.027Z",
     "add opera assets brand page download zip": "2026-11-01T19:23:21.861Z",
-    "test expects tap button renderer emits approved rejected": "2026-11-01T18:46:44.980Z",
-    "add show button mobile watchlist grid doesn clearly": "2026-11-01T18:43:14.766Z",
-    "inconsistent button label adding show uses add desktop": "2026-11-01T18:43:05.967Z",
-    "seo thin candidate check ignores opera pages": "2026-11-01T18:26:01.157Z",
-    "keep date meta description post expiry title hero": "2026-11-01T18:24:43.023Z",
-    "showtime everywhere date picked optional seat diary entries": "2026-11-01T17:55:46.802Z",
-    "generate opera show ids build dedupe discovery outlet": "2026-11-01T17:51:50.594Z",
-    "add calendar uses real curtain time runtime all": "2026-11-01T17:28:39.169Z",
-    "sunday 9am newsletter preview emails punctual trigger": "2026-11-01T16:32:05.782Z",
-    "different critic flags unverified stale": "2026-11-01T16:25:10.363Z",
     "missed-at-first-pass:west-end:all-that-dazzles-uk": "2026-11-06T21:00:00.000Z",
     "missed-at-first-pass:*:all-that-dazzles-uk": "2026-11-06T21:00:00.000Z",
     "missed-at-first-pass:west-end:artsdesk": "2026-11-24T21:00:00.000Z",
@@ -5871,7 +5864,7 @@
     "update lottery rush",
     "wrongproduction lifetime sweep"
   ],
-  "pendingRootCards": 10,
+  "pendingRootCards": 7,
   "sample": {
     "generatedAt": "2026-11-26T10:52:57.878Z",
     "graded": 8,
