@@ -504,6 +504,16 @@ test('BRO-4596: express.co.uk theatre section index is a listing page, real arti
   assert.equal(listingPageUrlReason('https://www.express.co.uk/entertainment/films'), null);
 });
 
+test('Vulture/nymag "best-" listicles are listing pages; reviews are not (opening-night watch 2026-11-30)', () => {
+  const { listingPageUrlReason } = require('./non-review-url-patterns.js');
+  assert.equal(listingPageUrlReason('https://nymag.com/article/best-new-tv-movies-books-music-december-2-16.html'), 'listicle-page');
+  assert.equal(listingPageUrlReason('https://www.vulture.com/article/best-tv-shows-2026-series.html'), 'listicle-page');
+  assert.equal(listingPageUrlReason('https://www.vulture.com/article/theater-review-a-kidman-carol.html'), null);
+  assert.equal(listingPageUrlReason('https://www.vulture.com/article/best-of-enemies-review-broadway.html'), null);
+  assert.equal(listingPageUrlReason('https://www.vulture.com/article/yes-its-tough-to-be-a-playwright-creation-stories.html'), null);
+  assert.equal(listingPageUrlReason('https://example.com/article/best-new-tv-movies-books-music.html'), null);
+});
+
 test('Theater Scene tag archives are not reviews; its review urls and other hosts\' /tag/ urls are (BRO-5097)', async () => {
   const { classifyReviewUrl } = (await import('node:module')).createRequire(import.meta.url)('./non-review-url-patterns.js');
   assert.deepEqual(classifyReviewUrl('https://www.theaterscene.net/tag/burning-leaves/'), { ok: false, reason: 'tag-index-page' });

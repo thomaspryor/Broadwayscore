@@ -798,6 +798,16 @@ const LISTING_PAGE_URL_PATTERNS = [
   { host: /(^|\.)thetimes\.(com|co\.uk)$/, path: /^\/recipes\//i, reason: 'recipe-page' },
   // TheaterMania /shows/ show pages; reviews live under /news/review-…/.
   { host: /(^|\.)theatermania\.com$/, path: /^\/shows\//i, reason: 'show-listing-page' },
+  // Vulture / New York magazine "best of" listicles (opening-night watch
+  // 2026-11-30): the biweekly "best new TV, movies, books, music" To Do list
+  // (/article/best-new-tv-movies-books-music-december-2-16.html) carried a
+  // two-line preview blurb on A Kidman Carol and scored 74 as a T1 review.
+  // Vulture theater reviews are /article/theater-review-*.html or
+  // /article/<show>-review-*.html. Corpus check 2026-12-01: of 992 distinct
+  // nymag/vulture URLs in review-texts, the only /article/best- ones are this
+  // list and two TV/film rankings, none a review. A slug containing "review"
+  // never matches.
+  { host: /(^|\.)(?:vulture|nymag)\.com$/, path: /^\/article\/best-(?![^/]*review)/i, reason: 'listicle-page' },
   // Show Score catalog/show pages (its per-critic review records are captured
   // from the aggregator page itself, never cited at these paths).
   { host: /(^|\.)show-score\.com$/, path: /^\/(broadway-shows|off-broadway-shows|shows)\//i, reason: 'show-listing-page' },  // Express UK section index (BRO-4596): four Neil Norman rows carried this URL
