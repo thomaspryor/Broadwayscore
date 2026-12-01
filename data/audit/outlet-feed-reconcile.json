@@ -1,8 +1,13 @@
 {
-  "generatedAt": "2026-12-01T17:10:21.517Z",
+  "generatedAt": "2026-12-01T18:09:14.704Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
+    {
+      "id": "the-dead-1904-off-broadway-2026",
+      "title": "The Dead, 1904",
+      "openingDate": "2026-12-01"
+    },
     {
       "id": "the-snowman-off-west-end-2026",
       "title": "The Snowman",
@@ -161,29 +166,13 @@
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
     {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
-    },
-    {
-      "outletId": "theartsdispatch",
-      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
-    },
-    {
-      "outletId": "rolandcat",
-      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
-    },
-    {
-      "outletId": "matineemouse",
-      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
       "outletId": "stagebuddy",
       "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 961,
+  "itemsScanned": 979,
   "matchedGaps": 2,
-  "possibleGaps": 1,
+  "possibleGaps": 2,
   "gaps": [
     {
       "showId": "fly-you-fools-off-west-end-2026",
@@ -211,6 +200,15 @@
       "url": "https://www.thereviewshub.com/dick-whittington-adults-only-kings-head-theatre-london/",
       "headline": "Dick Whittington: Adults Only – King’s Head Theatre, London",
       "publishDate": "2026-11-28"
+    },
+    {
+      "showId": "the-jungle-book-west-end-2026",
+      "title": "The Jungle Book",
+      "level": "possible",
+      "outletId": "british-theatre",
+      "url": "https://www.britishtheatreguide.info/reviews/the-jungle-book-national-theatr-26263",
+      "headline": "The Jungle Book",
+      "publishDate": "2026-12-01"
     }
   ]
 }
