@@ -913,9 +913,11 @@ function planUrlFindWork(work, { paidSlots, freeSlots = 0, tierOf, freeInPlace =
     return out;
   }
   let k = 0;
+  const slotted = new Set([...paid, ...free]);
   for (const c of work) {
     if (c.strategy !== 'URL_FIND') { out.push(c); continue; }
     if (k < paid.length) out.push({ ...paid[k++], urlFindFreeOnly: false });
+    if (noSlot && !slotted.has(c)) { const f = noSlot(c); if (f) out.push(f); } // BRO-8630
   }
   for (const c of free) out.push({ ...c, urlFindFreeOnly: true });
   out.skippedUrlFind = uf.length - paid.length - free.length;
