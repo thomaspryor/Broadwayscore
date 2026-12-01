@@ -21,6 +21,8 @@
 /** Every `type` value that may appear in data/shows.json. */
 const KNOWN_SHOW_TYPES = ['musical', 'play', 'opera', 'special'];
 
+const { NON_THEATRICAL_GENRES } = require('./genre-classification');
+
 const SHOW_FORMATS = {
   musical: {
     label: 'MUSICAL',
@@ -76,6 +78,36 @@ function resolveShowFormat(type) {
   return SHOW_FORMATS[type] || UNKNOWN_FORMAT;
 }
 
+/**
+ * Genre-aware resolution for a whole show (BRO-8523). A show stored as type 'play'
+ * with a non-theatrical genre (dance, magic, cabaret, ...) must not render as PLAY:
+ * the site's list card already swaps FormatPill for GenrePill in that case, and the
+ * newsletter pill has to agree. Genre wins only over 'play'/'special'; a musical
+ * with genre dance stays a musical. Non-theatrical genres without a labelled entry
+ * fall back to the type format.
+ */
+const GENRE_FORMATS = {};
+for (const g of NON_THEATRICAL_GENRES) {
+  const up = g.toUpperCase();
+  const title = g.charAt(0).toUpperCase() + g.slice(1);
+  GENRE_FORMATS[g] = {
+    label: up,
+    title,
+    plural: title,
+    colorClass: 'border-amber-500/50 text-amber-400',
+    textClass: 'text-amber-400',
+    emailColor: '#fbbf24',
+  };
+}
+
+function resolveShowFormatForShow(show) {
+  if (!show) return UNKNOWN_FORMAT;
+  // Stored genre only. classifyGenre() fallback was tried and mislabels plays at dance venues (ballet-shoes,
+  // its-a-sin, wake): a missing genre is fixed in the data, not guessed at display time.
+  if ((show.type === 'play' || show.type === 'special') && GENRE_FORMATS[show.genre]) return GENRE_FORMATS[show.genre];
+  return resolveShowFormat(show.type);
+}
+
 /** Uppercase pill label, e.g. 'MUSICAL'. */
 function showFormatLabel(type) {
   return resolveShowFormat(type).label;
@@ -95,6 +127,8 @@ module.exports = {
   KNOWN_SHOW_TYPES,
   SHOW_FORMATS,
   resolveShowFormat,
+  resolveShowFormatForShow,
+  GENRE_FORMATS,
   showFormatLabel,
   showFormatTitle,
   showFormatPlural,

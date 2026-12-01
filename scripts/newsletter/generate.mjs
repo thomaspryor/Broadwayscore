@@ -33,7 +33,7 @@ const { grossesWeekLabel } = cjsRequire('../lib/grosses-week-label.js');
 // Shared show-format labels (mirror of src/lib/show-format.ts) so newsletter
 // pills agree with the site and the digest emails — `special` is EVENT, not
 // a raw uppercased type string.
-const { showFormatTitle, showFormatLabel, resolveShowFormat } = cjsRequire('../lib/show-format.js');
+const { showFormatTitle, resolveShowFormatForShow } = cjsRequire('../lib/show-format.js');
 // Tier thresholds + display labels (market-aware Gold) shared with the site's score-buckets.ts.
 const { getScoreTierId, SCORE_TIER_LABELS } = cjsRequire('../lib/score-tiers.js');
 const { buildUnsubscribeUrl, resolveNewsletterEdition, buildAccountCtaHtml } = cjsRequire(path.join(repo, 'scripts/lib/email-templates'));
@@ -727,7 +727,7 @@ function showRow(show, opts = {}) {
   // Openings carries both west-end and off-west-end, and the gold cards must be
   // distinguishable from the off-west-end ones).
   const marketTag = opts.showMarket ? marketPill(show.category) : '';
-  const formatPill = show.type ? pill(showFormatLabel(show.type), resolveShowFormat(show.type).emailColor, 'rgba(168,85,247,0.15)') : '';
+  const formatPill = show.type ? pill(resolveShowFormatForShow(show).label, resolveShowFormatForShow(show).emailColor, 'rgba(168,85,247,0.15)') : '';
   const revivalPill = show.isRevival ? pill('REVIVAL', '#d4a574', 'rgba(212,165,116,0.15)') : '';
   const reopenPill = opts.isReopening ? pill('REOPENED', '#a78bfa', 'rgba(167,139,250,0.18)') : '';
   const venue = shortVenue(show.venue);
@@ -1006,7 +1006,7 @@ function upcomingOpeningsSection() {
   const rows = top.map((it, i, arr) => {
     const isLast = i === arr.length - 1;
     const s = it.show;
-    const formatPill = s.type ? pill(showFormatLabel(s.type), resolveShowFormat(s.type).emailColor, 'rgba(168,85,247,0.15)') : '';
+    const formatPill = s.type ? pill(resolveShowFormatForShow(s).label, resolveShowFormatForShow(s).emailColor, 'rgba(168,85,247,0.15)') : '';
     const revivalPill = s.isRevival ? pill('REVIVAL', '#d4a574', 'rgba(212,165,116,0.15)') : '';
     const venue = shortVenue(s.venue);
     return `<tr>

@@ -266,3 +266,33 @@ describe('show-format resolution basics', () => {
     assert.strictEqual(js.showFormatTitle('special'), 'Event');
   });
 });
+
+describe('genre-aware format for a whole show (BRO-8523)', () => {
+  it('a play with a non-theatrical genre never resolves to PLAY', () => {
+    assert.strictEqual(js.resolveShowFormatForShow({ type: 'play', genre: 'dance' }).label, 'DANCE');
+    assert.strictEqual(js.resolveShowFormatForShow({ type: 'play', genre: 'magic' }).label, 'MAGIC');
+    assert.strictEqual(js.resolveShowFormatForShow({ type: 'special', genre: 'cabaret' }).label, 'CABARET');
+  });
+
+  it('genre never relabels a musical, and no genre falls back to the type label', () => {
+    assert.strictEqual(js.resolveShowFormatForShow({ type: 'musical', genre: 'dance' }).label, 'MUSICAL');
+    assert.strictEqual(js.resolveShowFormatForShow({ type: 'play' }).label, 'PLAY');
+    assert.strictEqual(js.resolveShowFormatForShow({ type: 'play', genre: 'drama' }).label, 'PLAY');
+    assert.strictEqual(js.resolveShowFormatForShow(null).label, 'EVENT');
+  });
+
+  it('the newsletter pills resolve through the show-level helper, not type alone', () => {
+    const src = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../../scripts/newsletter/generate.mjs'), 'utf8');
+    assert.doesNotMatch(src, /showFormatLabel\(\s*s(how)?\.type\s*\)/, 'a newsletter pill built from type alone labels dance shows PLAY');
+    assert.match(src, /resolveShowFormatForShow\(show\)\.label/);
+    assert.match(src, /resolveShowFormatForShow\(s\)\.label/);
+  });
+
+  it('every live play/special show with a non-theatrical genre resolves to its genre label', () => {
+    const raw = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../../data/shows.json'), 'utf8'));
+    const list = Array.isArray(raw) ? raw : raw.shows;
+    for (const s of list.filter((x) => (x.type === 'play' || x.type === 'special') && js.GENRE_FORMATS[x.genre])) {
+      assert.strictEqual(js.resolveShowFormatForShow(s).label, s.genre.toUpperCase(), s.id);
+    }
+  });
+});
