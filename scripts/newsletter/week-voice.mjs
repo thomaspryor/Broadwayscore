@@ -65,6 +65,11 @@ const scoreOf = (o) => {
   return typeof v === 'number' ? Math.round(v) : null;
 };
 
+// One reviewed show of a packed week: say so without naming it, the next
+// sentence names it with its score ("A Kidman Carol scored the highest with
+// 68/100. A Kidman Carol opens at 68/100." on 2026-11-30, BRO-8561).
+const onlyOneReviewed = (n, M) => `Only one of the ${word(n)} openings ${M.the} got enough reviews for a Critic Score.`;
+
 /**
  * @param {{ bw: Array<{show, agg, isReopening?}>, ob: Array<{show, agg, isReopening?}>,
  *           counts?: { bw?: number, ob?: number } }} input
@@ -111,7 +116,9 @@ export function composeWeekVoice({ bw = [], ob = [], counts = {}, announcedIds =
   // ── Subject ──────────────────────────────────────────────────────────────
   const subjectOptions = [];
   const topScorer = [...list].sort((x, y) => scoreOf(y) - scoreOf(x))[0];
-  if (n >= 5 && list.length < n) {
+  // Needs two reviewed shows: "1 shows get reviews, X scores highest" is a
+  // highest-of-one (2026-11-30 template fallback, BRO-8561).
+  if (n >= 5 && list.length < n && list.length >= 2) {
     // A packed week where some openings have no Critic Score yet: lead with how
     // many got reviewed and who scored highest (owner's wording, 2026-10-18).
     // A tie at the top names both (BRO-8064: "The Fantasticks scores highest" when Much Ado had the same 79).
@@ -144,7 +151,8 @@ export function composeWeekVoice({ bw = [], ob = [], counts = {}, announcedIds =
     if (size === 'busy') sentences.push(`An unusually busy week in New York, with ${word(total)} openings.`);
     else if (size === 'quiet') sentences.push(total === 1 ? 'A quieter week in New York, with just one opening.' : `A quieter week in New York, with ${word(total)} openings.`);
     const tops = list.filter(x => scoreOf(x) === scoreOf(top));
-    if (n >= 5 && reviewed < n) sentences.push(`${capitalize(word(reviewed))} of the ${word(n)} openings ${M.the} got enough reviews for a Critic Score, and ${tops.length === 2 ? `${tops[0].show.title} and ${tops[1].show.title} tied for the highest` : tops.length > 2 ? `${word(tops.length)} tied for the highest` : `${top.show.title} scored the highest`} with ${scoreOf(top)}/100.`);
+    if (n >= 5 && reviewed === 1) sentences.push(onlyOneReviewed(n, M));
+    else if (n >= 5 && reviewed < n) sentences.push(`${capitalize(word(reviewed))} of the ${word(n)} openings ${M.the} got enough reviews for a Critic Score, and ${tops.length === 2 ? `${tops[0].show.title} and ${tops[1].show.title} tied for the highest` : tops.length > 2 ? `${word(tops.length)} tied for the highest` : `${top.show.title} scored the highest`} with ${scoreOf(top)}/100.`);
   }
   else if (total === 1) sentences.push('A slow week in New York, with just one opening.');
   else if (total === 2) sentences.push('A slow week in New York, with just two openings.');
@@ -155,7 +163,8 @@ export function composeWeekVoice({ bw = [], ob = [], counts = {}, announcedIds =
     const reviewed = list.length;
     const top = [...list].sort((x, y) => scoreOf(y) - scoreOf(x))[0];
     const tops = list.filter(x => scoreOf(x) === scoreOf(top));
-    const tail = reviewed < n
+    const tail = reviewed === 1 ? ` ${onlyOneReviewed(n, M)}`
+      : reviewed < n
       ? ` ${reviewed} got enough reviews for a Critic Score, and ${tops.length === 2 ? `${tops[0].show.title} and ${tops[1].show.title} tied for the highest` : tops.length > 2 ? `${word(tops.length)} tied for the highest` : `${top.show.title} scored the highest`} with ${scoreOf(top)}/100.`
       : '';
     sentences.push(`A packed week ${M.the}, with ${word(n)} openings.${tail}`);

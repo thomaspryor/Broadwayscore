@@ -130,6 +130,20 @@ test('packed week: calendar count stays, and the lede says how many got a Critic
   assert.doesNotMatch(text, /most reviews/);
 });
 
+// BRO-8561: 2026-11-30 template fallback said "1 off-Broadway shows get reviews,
+// A Kidman Carol scores highest" and then repeated the score in the next sentence.
+test('packed week with ONE reviewed show: no highest-of-one, no repeated score', () => {
+  const ob = (t, s, c) => o(t, s, c, { category: 'off-broadway' });
+  for (const typical of [null, { total: 6 }]) {
+    const v = composeWeekVoice({ ob: [ob('A Kidman Carol', 68, 12)], counts: { ob: 9 }, typical });
+    assert.doesNotMatch(v.subject, /\b1 \S+ shows|highest/, `subject (typical=${JSON.stringify(typical)}): ${v.subject}`);
+    const text = plain(v.sentences.join(' '));
+    assert.match(text, /Only one of the nine openings Off Broadway got enough reviews for a Critic Score\./);
+    assert.doesNotMatch(text, /highest/);
+    assert.equal((text.match(/68\/100/g) || []).length, 1, text);
+  }
+});
+
 // BRO-8064: 2026-11-16 said "The Fantasticks scores highest" when Much Ado About Nothing had the same 79.
 test('packed week: a tie at the top names both shows, never one as the highest', () => {
   const list = [o('The Fantasticks', 79, 29), o('Much Ado About Nothing', 79, 23), o('Now You See Me Live', 60, 8), o('Blue Man Group', 48, 9)];
