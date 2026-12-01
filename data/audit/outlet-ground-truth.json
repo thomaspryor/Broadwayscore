@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T08:40:32.698Z",
+  "generatedAt": "2026-12-01T16:02:47.453Z",
   "phase": "done",
   "days": 21,
   "shows": 75,
@@ -26,7 +26,7 @@
     },
     "nytimes": {
       "queries": 4,
-      "listed": 0,
+      "listed": 1,
       "errors": 0
     },
     "theatre-reviews": {
@@ -36,7 +36,13 @@
     }
   },
   "listingTruncated": false,
-  "listed": 69,
-  "ingested": [],
+  "listed": 70,
+  "ingested": [
+    {
+      "showId": "a-kidman-carol-off-broadway-2026",
+      "url": "https://www.nytimes.com/2026/12/01/theater/a-kidman-carol-review-marla-mindelle.html",
+      "ok": true
+    }
+  ],
   "missing": []
 }

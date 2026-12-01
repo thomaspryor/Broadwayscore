@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T12:33:45.686Z",
+  "generatedAt": "2026-12-01T16:03:06.573Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -156,12 +156,20 @@
   "feedsChecked": 88,
   "feedsFailed": [
     {
+      "outletId": "theatre-weekly",
+      "error": "Timeout fetching https://theatreweekly.com/feed"
+    },
+    {
       "outletId": "theater-life",
       "error": "Timeout fetching https://theaterlife.com/feed"
     },
     {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
+    },
+    {
+      "outletId": "operawire",
+      "error": "Timeout fetching https://operawire.com/feed/"
     },
     {
       "outletId": "cote-notices",
@@ -180,7 +188,7 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 941,
+  "itemsScanned": 930,
   "matchedGaps": 1,
   "possibleGaps": 1,
   "gaps": [

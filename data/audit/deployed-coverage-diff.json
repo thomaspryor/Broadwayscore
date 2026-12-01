@@ -1,40 +1,13 @@
 {
-  "generatedAt": "2026-12-01T12:33:45.312Z",
+  "generatedAt": "2026-12-01T16:03:06.254Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 374,
-  "clean": 373,
-  "defective": 1,
-  "byType": {
-    "missing-from-prod": 1,
-    "score-drift": 1
-  },
-  "shows": [
-    {
-      "showId": "the-jungle-book-west-end-2026",
-      "title": "The Jungle Book",
-      "openingDate": "2026-11-30",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "2 scored outlet(s) absent from the deployed payload: broadwayworld, telegraph"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 64.01 vs local 68.44 (Δ4.43)"
-        }
-      ],
-      "missingFromProd": [
-        "broadwayworld",
-        "telegraph"
-      ],
-      "localCount": 10,
-      "deployedCount": 8,
-      "firstDefectAt": "2026-12-01T10:17:56.761Z"
-    }
-  ],
+  "clean": 374,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
