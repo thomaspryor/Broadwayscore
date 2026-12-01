@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T00:12:13.324Z",
+  "generatedAt": "2026-12-01T01:36:14.321Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -146,6 +146,10 @@
   "feedsChecked": 88,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
@@ -164,21 +168,16 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 949,
-  "matchedGaps": 1,
+  "itemsScanned": 938,
+  "matchedGaps": 0,
   "possibleGaps": 1,
   "gaps": [
-    {
-      "showId": "the-jungle-book-west-end-2026",
-      "title": "The Jungle Book",
-      "level": "matched",
-      "outletId": "all-that-dazzles-uk",
-      "url": "https://www.allthatdazzles.co.uk/post/review-the-jungle-book-olivier-theatre",
-      "headline": "Review: The Jungle Book (Olivier Theatre)",
-      "publishDate": "2026-12-01"
-    },
     {
       "showId": "dick-whittington-and-his-cat-off-west-end-2026",
       "title": "Dick Whittington And His Cat",
