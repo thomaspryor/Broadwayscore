@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-11-23T23:12:41.298Z",
+  "generatedAt": "2026-12-01T00:47:54.637Z",
   "mode": "apply",
   "autoApplied": [],
   "autoFilledFutureDates": [],
   "reviewTextSweep": {
-    "scanned": 67,
-    "showsWithNoTexts": 9,
+    "scanned": 57,
+    "showsWithNoTexts": 10,
     "candidates": [],
     "unconfirmed": [
       {
@@ -69,32 +69,12 @@
         ]
       },
       {
-        "showId": "othello-bedlam-off-broadway-2026",
-        "mentions": [
-          {
-            "reviewId": "othello-bedlam-off-broadway-2026/theater-scene--victor-gluck.json",
-            "isoDate": "2026-05-31",
-            "quote": "through May 31, 2026"
-          }
-        ]
-      },
-      {
         "showId": "amaze-magic-off-broadway-2025",
         "mentions": [
           {
             "reviewId": "amaze-magic-off-broadway-2025/theater-scene--victor-gluck.json",
             "isoDate": "2026-05-20",
             "quote": "through May 20"
-          }
-        ]
-      },
-      {
-        "showId": "our-sinatra-a-musical-celebration-off-broadway-2026",
-        "mentions": [
-          {
-            "reviewId": "our-sinatra-a-musical-celebration-off-broadway-2026/broadwayworld--andrew-poretz.json",
-            "isoDate": "2026-11-29",
-            "quote": "through November 29"
           }
         ]
       },
@@ -186,34 +166,58 @@
       },
       {
         "showId": "the-good-thief-off-broadway-2026",
-        "proposedClosingDate": "2026-12-13",
+        "proposedClosingDate": "2026-12-20",
         "latestMentionedDate": "2026-12-20",
         "confidence": "high",
         "evidence": [
           {
-            "reviewId": "the-good-thief-off-broadway-2026/front-row-center--david-walters.json",
-            "isoDate": "2026-12-13",
-            "quote": "limited run through December 13, 2026"
+            "reviewId": "the-good-thief-off-broadway-2026/irish-central--walter-murphy.json",
+            "isoDate": "2026-12-20",
+            "quote": "through December 20"
           },
           {
-            "reviewId": "the-good-thief-off-broadway-2026/nysr--david-finkle.json",
-            "isoDate": "2026-12-13",
-            "quote": "runs through December 13"
+            "reviewId": "the-good-thief-off-broadway-2026/off-off-online--colin-macdonald.json",
+            "isoDate": "2026-12-20",
+            "quote": "runs through Dec. 20"
           },
           {
-            "reviewId": "the-good-thief-off-broadway-2026/nytimes--tim-teeman.json",
-            "isoDate": "2026-12-13",
-            "quote": "through Dec. 13"
+            "reviewId": "the-good-thief-off-broadway-2026/the-100-word-review--unknown.json",
+            "isoDate": "2026-12-20",
+            "quote": "through Dec. 20, 2026"
           },
           {
-            "reviewId": "the-good-thief-off-broadway-2026/nytimes--tim-teeman.json",
-            "isoDate": "2026-12-13",
-            "quote": "Through Dec. 13"
+            "reviewId": "the-good-thief-off-broadway-2026/theater-pizzazz--alix-cohen.json",
+            "isoDate": "2026-12-20",
+            "quote": "Through December 20, 2026"
           },
           {
-            "reviewId": "the-good-thief-off-broadway-2026/talkinbroadway--marc-miller.json",
-            "isoDate": "2026-12-13",
-            "quote": "Through December 13, 2026"
+            "reviewId": "the-good-thief-off-broadway-2026/theater-scene--unknown.json",
+            "isoDate": "2026-12-20",
+            "quote": "Through December 20, 2026"
+          }
+        ],
+        "reason": "already-has-closing-date"
+      },
+      {
+        "showId": "the-dead-1904-off-broadway-2026",
+        "proposedClosingDate": "2025-01-05",
+        "latestMentionedDate": "2027-01-03",
+        "confidence": "high",
+        "evidence": [
+          {
+            "reviewId": "the-dead-1904-off-broadway-2026/culturesauce--thom-geier.json",
+            "isoDate": "2025-01-05",
+            "quote": "through Jan. 5"
+          },
+          {
+            "reviewId": "the-dead-1904-off-broadway-2026/nysr--elysa-gardner.json",
+            "isoDate": "2025-01-05",
+            "quote": "runs through January 5, 2025"
+          },
+          {
+            "reviewId": "the-dead-1904-off-broadway-2026/nysr--steven-suskin.json",
+            "isoDate": "2025-01-05",
+            "quote": "runs through January 5, 2025"
           }
         ],
         "reason": "already-has-closing-date"
@@ -236,55 +240,6 @@
           }
         ],
         "reason": "stale-evidence"
-      },
-      {
-        "showId": "the-unbelievers-off-broadway-2026",
-        "proposedClosingDate": "2026-11-29",
-        "latestMentionedDate": "2026-11-29",
-        "confidence": "high",
-        "evidence": [
-          {
-            "reviewId": "the-unbelievers-off-broadway-2026/culturesauce--thom-geier.json",
-            "isoDate": "2026-11-29",
-            "quote": "through November 29"
-          },
-          {
-            "reviewId": "the-unbelievers-off-broadway-2026/nysr--david-finkle.json",
-            "isoDate": "2026-11-29",
-            "quote": "runs through November 29"
-          },
-          {
-            "reviewId": "the-unbelievers-off-broadway-2026/nytg--christian-lewis.json",
-            "isoDate": "2026-11-29",
-            "quote": "through November 29"
-          },
-          {
-            "reviewId": "the-unbelievers-off-broadway-2026/off-off-online--adrienne-onofri.json",
-            "isoDate": "2026-11-29",
-            "quote": "runs through Nov. 29"
-          },
-          {
-            "reviewId": "the-unbelievers-off-broadway-2026/talkinbroadway--marc-miller.json",
-            "isoDate": "2026-11-29",
-            "quote": "Through November 29, 2026"
-          },
-          {
-            "reviewId": "the-unbelievers-off-broadway-2026/theater-pizzazz--unknown.json",
-            "isoDate": "2026-11-29",
-            "quote": "through November 29th"
-          },
-          {
-            "reviewId": "the-unbelievers-off-broadway-2026/theater-scene--darryl-reilly.json",
-            "isoDate": "2026-11-29",
-            "quote": "through Nov 29, 2026"
-          },
-          {
-            "reviewId": "the-unbelievers-off-broadway-2026/theater-scene--theater-scene.json",
-            "isoDate": "2026-11-29",
-            "quote": "Through November 29, 2026"
-          }
-        ],
-        "reason": "already-has-closing-date"
       },
       {
         "showId": "heated-rivalry-the-unauthorized-musical-parody-off-broadway-2026",
@@ -326,50 +281,20 @@
         "reason": "already-has-closing-date"
       },
       {
-        "showId": "well-see-off-broadway-2026",
-        "proposedClosingDate": "2026-11-29",
-        "latestMentionedDate": "2027-10-23",
+        "showId": "a-christmas-carol-off-broadway-2026",
+        "proposedClosingDate": "2026-01-04",
+        "latestMentionedDate": "2027-01-03",
         "confidence": "high",
         "evidence": [
           {
-            "reviewId": "well-see-off-broadway-2026/blogcritics--unknown.json",
-            "isoDate": "2026-11-29",
-            "quote": "through November 29, 2026"
+            "reviewId": "a-christmas-carol-off-broadway-2026/culturesauce--thom-geier.json",
+            "isoDate": "2026-01-04",
+            "quote": "through January 4"
           },
           {
-            "reviewId": "well-see-off-broadway-2026/culturesauce--thom-geier.json",
-            "isoDate": "2026-11-29",
-            "quote": "through November 29"
-          },
-          {
-            "reviewId": "well-see-off-broadway-2026/nysr--frank-scheck.json",
-            "isoDate": "2026-11-29",
-            "quote": "runs through November 29"
-          },
-          {
-            "reviewId": "well-see-off-broadway-2026/nysr--melissa-rose-bernardo.json",
-            "isoDate": "2026-11-29",
-            "quote": "runs through Nov. 29"
-          },
-          {
-            "reviewId": "well-see-off-broadway-2026/nyt-theater--jonathan-mandell.json",
-            "isoDate": "2026-11-29",
-            "quote": "through November 29, 2026"
-          },
-          {
-            "reviewId": "well-see-off-broadway-2026/theater-life--david-sheward.json",
-            "isoDate": "2026-11-29",
-            "quote": "Through November 29, 2026"
-          },
-          {
-            "reviewId": "well-see-off-broadway-2026/theater-pizzazz--samuel-l-leiter.json",
-            "isoDate": "2026-11-29",
-            "quote": "through November 29th"
-          },
-          {
-            "reviewId": "well-see-off-broadway-2026/vulture--sara-holdren.json",
-            "isoDate": "2026-11-29",
-            "quote": "through November 29"
+            "reviewId": "a-christmas-carol-off-broadway-2026/one-minute-critic--ryan-leeds.json",
+            "isoDate": "2026-01-04",
+            "quote": "through January 4, 2026"
           }
         ],
         "reason": "already-has-closing-date"
@@ -446,7 +371,7 @@
             "quote": "Through December 6, 2026"
           },
           {
-            "reviewId": "the-curious-case-of-benjamin-button-off-broadway-2026/theater-scene--unknown.json",
+            "reviewId": "the-curious-case-of-benjamin-button-off-broadway-2026/theater-scene--victor-gluck.json",
             "isoDate": "2026-12-06",
             "quote": "through December 6, 2026"
           },
@@ -479,45 +404,6 @@
             "reviewId": "the-curious-case-of-benjamin-button-off-broadway-2026/wsj--charles-isherwood.json",
             "isoDate": "2026-12-06",
             "quote": "closes Dec. 6"
-          }
-        ],
-        "reason": "already-has-closing-date"
-      },
-      {
-        "showId": "the-verge-off-broadway-2026",
-        "proposedClosingDate": "2026-11-22",
-        "latestMentionedDate": "2027-11-29",
-        "confidence": "high",
-        "evidence": [
-          {
-            "reviewId": "the-verge-off-broadway-2026/culturesauce--thom-geier.json",
-            "isoDate": "2026-11-22",
-            "quote": "through November 22"
-          },
-          {
-            "reviewId": "the-verge-off-broadway-2026/nysr--michael-sommers.json",
-            "isoDate": "2026-11-22",
-            "quote": "runs through November 22"
-          },
-          {
-            "reviewId": "the-verge-off-broadway-2026/nytg--christian-lewis.json",
-            "isoDate": "2026-11-22",
-            "quote": "through November 22"
-          },
-          {
-            "reviewId": "the-verge-off-broadway-2026/nytimes--helen-shaw.json",
-            "isoDate": "2026-11-22",
-            "quote": "Through Nov. 22"
-          },
-          {
-            "reviewId": "the-verge-off-broadway-2026/talkinbroadway--howard-miller.json",
-            "isoDate": "2026-11-22",
-            "quote": "Through November 22, 2026"
-          },
-          {
-            "reviewId": "the-verge-off-broadway-2026/vulture--sara-holdren.json",
-            "isoDate": "2026-11-22",
-            "quote": "through November 22"
           }
         ],
         "reason": "already-has-closing-date"
@@ -625,6 +511,20 @@
         "reason": "already-has-closing-date"
       },
       {
+        "showId": "samson-et-dalila-off-broadway-2026",
+        "proposedClosingDate": "2026-12-23",
+        "latestMentionedDate": "2026-12-23",
+        "confidence": "medium",
+        "evidence": [
+          {
+            "reviewId": "samson-et-dalila-off-broadway-2026/new-york-classical-review--rick-perdian.json",
+            "isoDate": "2026-12-23",
+            "quote": "runs through December 23"
+          }
+        ],
+        "reason": "already-has-closing-date"
+      },
+      {
         "showId": "tosca-off-broadway-2026",
         "proposedClosingDate": "2026-11-20",
         "latestMentionedDate": "2026-11-20",
@@ -649,6 +549,11 @@
         "latestMentionedDate": "2026-11-29",
         "confidence": "high",
         "evidence": [
+          {
+            "reviewId": "msblackforpresident-off-broadway-2026/blackstarreviews--unknown.json",
+            "isoDate": "2026-11-29",
+            "quote": "run through November 29"
+          },
           {
             "reviewId": "msblackforpresident-off-broadway-2026/culturesauce--thom-geier.json",
             "isoDate": "2026-11-29",
@@ -691,6 +596,26 @@
           },
           {
             "reviewId": "msblackforpresident-off-broadway-2026/theater-pizzazz--samuel-l-leiter.json",
+            "isoDate": "2026-11-29",
+            "quote": "through November 29"
+          },
+          {
+            "reviewId": "msblackforpresident-off-broadway-2026/theater-scene--victor-gluck.json",
+            "isoDate": "2026-11-29",
+            "quote": "through November 29, 2026"
+          },
+          {
+            "reviewId": "msblackforpresident-off-broadway-2026/theater-scene--victor-gluck.json",
+            "isoDate": "2026-11-29",
+            "quote": "Run Through November 29, 2026"
+          },
+          {
+            "reviewId": "msblackforpresident-off-broadway-2026/this-week-in-new-york--unknown.json",
+            "isoDate": "2026-11-29",
+            "quote": "through November 29"
+          },
+          {
+            "reviewId": "msblackforpresident-off-broadway-2026/this-week-in-new-york--unknown.json",
             "isoDate": "2026-11-29",
             "quote": "through November 29"
           },
@@ -861,34 +786,34 @@
       },
       {
         "showId": "midnight-off-broadway-2026",
-        "proposedClosingDate": "2026-11-08",
+        "proposedClosingDate": "2027-01-03",
         "latestMentionedDate": "2027-01-03",
         "confidence": "high",
         "evidence": [
           {
-            "reviewId": "midnight-off-broadway-2026/culturesauce--thom-geier.json",
-            "isoDate": "2026-11-08",
-            "quote": "through November 8"
+            "reviewId": "midnight-off-broadway-2026/nytimes--helen-shaw.json",
+            "isoDate": "2027-01-03",
+            "quote": "Through Jan. 3"
           },
           {
-            "reviewId": "midnight-off-broadway-2026/nytg--kyle-turner.json",
-            "isoDate": "2026-11-08",
-            "quote": "through November 8"
+            "reviewId": "midnight-off-broadway-2026/off-off-online--rachel-s-kovacs.json",
+            "isoDate": "2027-01-03",
+            "quote": "through Jan. 3"
           },
           {
-            "reviewId": "midnight-off-broadway-2026/pagesix--sarah-jones.json",
-            "isoDate": "2026-11-08",
-            "quote": "run through Nov. 8"
+            "reviewId": "midnight-off-broadway-2026/outinjersey--allen-neuner.json",
+            "isoDate": "2027-01-03",
+            "quote": "through Jan. 3, 2027"
           },
           {
-            "reviewId": "midnight-off-broadway-2026/theater-scene--unknown.json",
-            "isoDate": "2026-11-08",
-            "quote": "through November 8, 2026"
+            "reviewId": "midnight-off-broadway-2026/the-knockturnal--lauren-wire.json",
+            "isoDate": "2027-01-03",
+            "quote": "through January 3, 2027"
           },
           {
-            "reviewId": "midnight-off-broadway-2026/theater-scene--victor-gluck.json",
-            "isoDate": "2026-11-08",
-            "quote": "through November 8, 2026"
+            "reviewId": "midnight-off-broadway-2026/vulture--jackson-mchenry.json",
+            "isoDate": "2027-01-03",
+            "quote": "through January 3"
           }
         ],
         "reason": "already-has-closing-date"
@@ -963,6 +888,55 @@
         "reason": "already-has-closing-date"
       },
       {
+        "showId": "seven-guitars-off-broadway-2026",
+        "proposedClosingDate": "2027-01-17",
+        "latestMentionedDate": "2027-01-17",
+        "confidence": "high",
+        "evidence": [
+          {
+            "reviewId": "seven-guitars-off-broadway-2026/nysr--melissa-rose-bernardo.json",
+            "isoDate": "2027-01-17",
+            "quote": "runs through Jan. 17, 2027"
+          },
+          {
+            "reviewId": "seven-guitars-off-broadway-2026/nysr--roma-torre.json",
+            "isoDate": "2027-01-17",
+            "quote": "runs through January 17"
+          },
+          {
+            "reviewId": "seven-guitars-off-broadway-2026/nyt-theater--jonathan-mandell.json",
+            "isoDate": "2027-01-17",
+            "quote": "through January 17"
+          },
+          {
+            "reviewId": "seven-guitars-off-broadway-2026/nytg--austin-fimmano.json",
+            "isoDate": "2027-01-17",
+            "quote": "through January 17"
+          },
+          {
+            "reviewId": "seven-guitars-off-broadway-2026/one-minute-critic--kelsey-minor.json",
+            "isoDate": "2027-01-17",
+            "quote": "through January 17, 2027"
+          },
+          {
+            "reviewId": "seven-guitars-off-broadway-2026/talkinbroadway--howard-miller.json",
+            "isoDate": "2027-01-17",
+            "quote": "Through January 17, 2027"
+          },
+          {
+            "reviewId": "seven-guitars-off-broadway-2026/vulture--sara-holdren.json",
+            "isoDate": "2027-01-17",
+            "quote": "through January 17"
+          },
+          {
+            "reviewId": "seven-guitars-off-broadway-2026/wsj--charles-isherwood.json",
+            "isoDate": "2027-01-17",
+            "quote": "closes Jan. 17, 2027"
+          }
+        ],
+        "reason": "already-has-closing-date"
+      },
+      {
         "showId": "the-heart-off-broadway-2026",
         "proposedClosingDate": "2026-12-06",
         "latestMentionedDate": "2027-01-10",
@@ -1012,55 +986,6 @@
             "reviewId": "the-heart-off-broadway-2026/vulture--jackson-mchenry.json",
             "isoDate": "2026-12-06",
             "quote": "through December 6"
-          }
-        ],
-        "reason": "already-has-closing-date"
-      },
-      {
-        "showId": "the-holes-off-broadway-2026",
-        "proposedClosingDate": "2026-10-18",
-        "latestMentionedDate": "2026-10-18",
-        "confidence": "high",
-        "evidence": [
-          {
-            "reviewId": "the-holes-off-broadway-2026/broadwayworld--stephi-wild.json",
-            "isoDate": "2026-10-18",
-            "quote": "runs through October 18"
-          },
-          {
-            "reviewId": "the-holes-off-broadway-2026/broadwayworld--unknown.json",
-            "isoDate": "2026-10-18",
-            "quote": "runs through October 18"
-          },
-          {
-            "reviewId": "the-holes-off-broadway-2026/bylinebyline--ali-royals.json",
-            "isoDate": "2026-10-18",
-            "quote": "through October 18th"
-          },
-          {
-            "reviewId": "the-holes-off-broadway-2026/nytg--amelia-merrill.json",
-            "isoDate": "2026-10-18",
-            "quote": "through October 18"
-          },
-          {
-            "reviewId": "the-holes-off-broadway-2026/off-off-online--edward-karam.json",
-            "isoDate": "2026-10-18",
-            "quote": "through Oct. 18"
-          },
-          {
-            "reviewId": "the-holes-off-broadway-2026/theatrely--emily-wyrwa.json",
-            "isoDate": "2026-10-18",
-            "quote": "through Oct. 18"
-          },
-          {
-            "reviewId": "the-holes-off-broadway-2026/vogue--juan-a-ramirez.json",
-            "isoDate": "2026-10-18",
-            "quote": "runs through October 18"
-          },
-          {
-            "reviewId": "the-holes-off-broadway-2026/vulture--jackson-mchenry.json",
-            "isoDate": "2026-10-18",
-            "quote": "through October 18"
           }
         ],
         "reason": "already-has-closing-date"
@@ -1323,89 +1248,6 @@
         "reason": "already-has-closing-date"
       },
       {
-        "showId": "the-ripple-the-wave-that-carried-me-home-off-broadway-2026",
-        "proposedClosingDate": "2026-11-29",
-        "latestMentionedDate": "2026-11-29",
-        "confidence": "high",
-        "evidence": [
-          {
-            "reviewId": "the-ripple-the-wave-that-carried-me-home-off-broadway-2026/culturesauce--thom-geier.json",
-            "isoDate": "2026-11-29",
-            "quote": "through November 29"
-          },
-          {
-            "reviewId": "the-ripple-the-wave-that-carried-me-home-off-broadway-2026/culturesauce--unknown.json",
-            "isoDate": "2026-11-29",
-            "quote": "through November 29"
-          },
-          {
-            "reviewId": "the-ripple-the-wave-that-carried-me-home-off-broadway-2026/front-row-center--tulis-mccall.json",
-            "isoDate": "2026-11-29",
-            "quote": "Through November 29"
-          },
-          {
-            "reviewId": "the-ripple-the-wave-that-carried-me-home-off-broadway-2026/front-row-center--unknown.json",
-            "isoDate": "2026-11-29",
-            "quote": "Through November 29"
-          },
-          {
-            "reviewId": "the-ripple-the-wave-that-carried-me-home-off-broadway-2026/nyt-theater--jonathan-mandell.json",
-            "isoDate": "2026-11-29",
-            "quote": "through November 29"
-          },
-          {
-            "reviewId": "the-ripple-the-wave-that-carried-me-home-off-broadway-2026/nytg--amelia-merrill.json",
-            "isoDate": "2026-11-29",
-            "quote": "through November 29"
-          },
-          {
-            "reviewId": "the-ripple-the-wave-that-carried-me-home-off-broadway-2026/nytg--unknown.json",
-            "isoDate": "2026-11-29",
-            "quote": "through November 29"
-          },
-          {
-            "reviewId": "the-ripple-the-wave-that-carried-me-home-off-broadway-2026/nytimes--laura-collins-hughes.json",
-            "isoDate": "2026-11-29",
-            "quote": "Through Nov. 29"
-          },
-          {
-            "reviewId": "the-ripple-the-wave-that-carried-me-home-off-broadway-2026/off-off-online--yani-perez.json",
-            "isoDate": "2026-11-29",
-            "quote": "runs through Nov. 29"
-          },
-          {
-            "reviewId": "the-ripple-the-wave-that-carried-me-home-off-broadway-2026/talkinbroadway--marc-miller.json",
-            "isoDate": "2026-11-29",
-            "quote": "Through November 29, 2026"
-          }
-        ],
-        "reason": "already-has-closing-date"
-      },
-      {
-        "showId": "school-pictures-off-broadway-2026",
-        "proposedClosingDate": "2026-11-29",
-        "latestMentionedDate": "2026-11-29",
-        "confidence": "high",
-        "evidence": [
-          {
-            "reviewId": "school-pictures-off-broadway-2026/nytg--allison-considine.json",
-            "isoDate": "2026-11-29",
-            "quote": "through November 29"
-          },
-          {
-            "reviewId": "school-pictures-off-broadway-2026/nytg--allison-considine.json",
-            "isoDate": "2026-11-29",
-            "quote": "through November 29"
-          },
-          {
-            "reviewId": "school-pictures-off-broadway-2026/nytimes--helen-shaw.json",
-            "isoDate": "2026-11-29",
-            "quote": "Through Nov. 29"
-          }
-        ],
-        "reason": "already-has-closing-date"
-      },
-      {
         "showId": "the-kings-critique-off-broadway-2026",
         "proposedClosingDate": "2026-12-20",
         "latestMentionedDate": "2026-12-20",
@@ -1430,6 +1272,11 @@
             "reviewId": "the-kings-critique-off-broadway-2026/nytg--austin-fimmano.json",
             "isoDate": "2026-12-20",
             "quote": "through December 20"
+          },
+          {
+            "reviewId": "the-kings-critique-off-broadway-2026/off-off-online--deirdre-donovan.json",
+            "isoDate": "2026-12-20",
+            "quote": "through Dec. 20"
           },
           {
             "reviewId": "the-kings-critique-off-broadway-2026/talkinbroadway--james-wilson.json",
@@ -1587,35 +1434,11 @@
             "reviewId": "fantasma-off-broadway-2026/talkinbroadway--moshe-bloxenheim.json",
             "isoDate": "2026-12-20",
             "quote": "Through December 20, 2026"
-          }
-        ],
-        "reason": "already-has-closing-date"
-      },
-      {
-        "showId": "two-girls-off-broadway-2026",
-        "proposedClosingDate": "2026-11-29",
-        "latestMentionedDate": "2026-11-29",
-        "confidence": "high",
-        "evidence": [
-          {
-            "reviewId": "two-girls-off-broadway-2026/frombroadway--dan-rubins.json",
-            "isoDate": "2026-11-29",
-            "quote": "through November 29, 2026"
           },
           {
-            "reviewId": "two-girls-off-broadway-2026/nytg--allison-considine.json",
-            "isoDate": "2026-11-29",
-            "quote": "through November 29"
-          },
-          {
-            "reviewId": "two-girls-off-broadway-2026/nytg--allison-considine.json",
-            "isoDate": "2026-11-29",
-            "quote": "through November 29"
-          },
-          {
-            "reviewId": "two-girls-off-broadway-2026/nytimes--helen-shaw.json",
-            "isoDate": "2026-11-29",
-            "quote": "Through Nov. 29"
+            "reviewId": "fantasma-off-broadway-2026/the-100-word-review--unknown.json",
+            "isoDate": "2026-12-20",
+            "quote": "through Dec. 20, 2026"
           }
         ],
         "reason": "already-has-closing-date"
@@ -1641,7 +1464,7 @@
         "confidence": "high",
         "evidence": [
           {
-            "reviewId": "the-blue-violinist-over-west-end-avenue-off-broadway-2026/off-off-online--unknown.json",
+            "reviewId": "the-blue-violinist-over-west-end-avenue-off-broadway-2026/off-off-online--rachel-s-kovacs.json",
             "isoDate": "2026-12-05",
             "quote": "through Dec. 5"
           },
@@ -1654,37 +1477,13 @@
         "reason": "already-has-closing-date"
       },
       {
-        "showId": "broom-play-off-broadway-2026",
-        "proposedClosingDate": "2026-11-29",
-        "latestMentionedDate": "2026-11-29",
-        "confidence": "high",
-        "evidence": [
-          {
-            "reviewId": "broom-play-off-broadway-2026/front-row-center--david-walters.json",
-            "isoDate": "2026-11-29",
-            "quote": "through November 29"
-          },
-          {
-            "reviewId": "broom-play-off-broadway-2026/more-than-the-play-blog--domenick-danza.json",
-            "isoDate": "2026-11-29",
-            "quote": "through November 29"
-          },
-          {
-            "reviewId": "broom-play-off-broadway-2026/talkinbroadway--michael-dale.json",
-            "isoDate": "2026-11-29",
-            "quote": "Through November 29, 2026"
-          }
-        ],
-        "reason": "already-has-closing-date"
-      },
-      {
         "showId": "the-steel-man-off-broadway-2026",
         "proposedClosingDate": "2026-12-13",
         "latestMentionedDate": "2026-12-13",
         "confidence": "high",
         "evidence": [
           {
-            "reviewId": "the-steel-man-off-broadway-2026/off-off-online--unknown.json",
+            "reviewId": "the-steel-man-off-broadway-2026/off-off-online--rachel-s-kovacs.json",
             "isoDate": "2026-12-13",
             "quote": "through Dec. 13"
           },
@@ -1728,6 +1527,11 @@
             "quote": "through December 13"
           },
           {
+            "reviewId": "elektra-off-broadway-2026/theater-scene--unknown.json",
+            "isoDate": "2026-12-13",
+            "quote": "Through December 13, 2026"
+          },
+          {
             "reviewId": "elektra-off-broadway-2026/this-week-in-new-york--unknown.json",
             "isoDate": "2026-12-13",
             "quote": "through December 13"
@@ -1751,44 +1555,58 @@
         "reason": "already-has-closing-date"
       },
       {
-        "showId": "the-dog-show-come-sit-stay-off-broadway-2026",
-        "proposedClosingDate": "2026-11-29",
-        "latestMentionedDate": "2026-11-29",
+        "showId": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026",
+        "proposedClosingDate": "2026-12-06",
+        "latestMentionedDate": "2026-12-06",
         "confidence": "high",
         "evidence": [
           {
-            "reviewId": "the-dog-show-come-sit-stay-off-broadway-2026/nitelifeexchange-com--marilyn-lester.json",
-            "isoDate": "2026-11-29",
-            "quote": "through Sunday, November 29"
+            "reviewId": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026/nytimes--jesse-green.json",
+            "isoDate": "2026-12-06",
+            "quote": "through Dec. 6"
           },
           {
-            "reviewId": "the-dog-show-come-sit-stay-off-broadway-2026/nyt-theater--jonathan-mandell.json",
-            "isoDate": "2026-11-29",
-            "quote": "through November 29"
+            "reviewId": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026/off-off-online--deirdre-donovan.json",
+            "isoDate": "2026-12-06",
+            "quote": "through Dec. 6"
           },
           {
-            "reviewId": "the-dog-show-come-sit-stay-off-broadway-2026/off-off-online--edward-karam.json",
-            "isoDate": "2026-11-29",
-            "quote": "runs through Nov. 29"
+            "reviewId": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026/off-off-online--unknown.json",
+            "isoDate": "2026-12-06",
+            "quote": "through Dec. 6"
           }
         ],
         "reason": "already-has-closing-date"
       },
       {
-        "showId": "slanted-floors-off-broadway-2026",
-        "proposedClosingDate": "2026-11-29",
-        "latestMentionedDate": "2026-12-13",
+        "showId": "other-bodies-off-broadway-2026",
+        "proposedClosingDate": "2026-12-20",
+        "latestMentionedDate": "2026-12-20",
+        "confidence": "medium",
+        "evidence": [
+          {
+            "reviewId": "other-bodies-off-broadway-2026/talkinbroadway--james-wilson.json",
+            "isoDate": "2026-12-20",
+            "quote": "Through December 20, 2026"
+          }
+        ],
+        "reason": "already-has-closing-date"
+      },
+      {
+        "showId": "a-kidman-carol-off-broadway-2026",
+        "proposedClosingDate": "2026-12-30",
+        "latestMentionedDate": "2026-12-30",
         "confidence": "high",
         "evidence": [
           {
-            "reviewId": "slanted-floors-off-broadway-2026/nyt-theater--jonathan-mandell.json",
-            "isoDate": "2026-11-29",
-            "quote": "through November 29"
+            "reviewId": "a-kidman-carol-off-broadway-2026/purewow--rachel-bowie.json",
+            "isoDate": "2026-12-30",
+            "quote": "through December 30"
           },
           {
-            "reviewId": "slanted-floors-off-broadway-2026/one-minute-critic--jerry-portwood.json",
-            "isoDate": "2026-11-29",
-            "quote": "through November 29, 2026"
+            "reviewId": "a-kidman-carol-off-broadway-2026/vulture--the-editors.json",
+            "isoDate": "2026-12-30",
+            "quote": "through December 30"
           }
         ],
         "reason": "already-has-closing-date"
@@ -1811,12 +1629,31 @@
           }
         ],
         "reason": "already-has-closing-date"
+      },
+      {
+        "showId": "true-confessions-of-a-go-go-girl-off-broadway-2026",
+        "proposedClosingDate": "2026-12-11",
+        "latestMentionedDate": "2026-12-11",
+        "confidence": "high",
+        "evidence": [
+          {
+            "reviewId": "true-confessions-of-a-go-go-girl-off-broadway-2026/front-row-center--tulis-mccall.json",
+            "isoDate": "2026-12-11",
+            "quote": "through December 11"
+          },
+          {
+            "reviewId": "true-confessions-of-a-go-go-girl-off-broadway-2026/theater-pizzazz--abbe-sparks.json",
+            "isoDate": "2026-12-11",
+            "quote": "run through December 11, 2026"
+          }
+        ],
+        "reason": "already-has-closing-date"
       }
     ]
   },
   "unmonitoredOpenShows": [],
   "todaytixStaleness": {
-    "checked": 60,
+    "checked": 53,
     "skipped": false,
     "candidates": []
   }
