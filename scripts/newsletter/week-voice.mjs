@@ -163,7 +163,7 @@ export function composeWeekVoice({ bw = [], ob = [], counts = {}, announcedIds =
     const reviewed = list.length;
     const top = [...list].sort((x, y) => scoreOf(y) - scoreOf(x))[0];
     const tops = list.filter(x => scoreOf(x) === scoreOf(top));
-    const tail = reviewed === 1 ? ` ${onlyOneReviewed(n, M)}`
+    const tail = reviewed === 1 ? ' Only one got enough reviews for a Critic Score.'
       : reviewed < n
       ? ` ${reviewed} got enough reviews for a Critic Score, and ${tops.length === 2 ? `${tops[0].show.title} and ${tops[1].show.title} tied for the highest` : tops.length > 2 ? `${word(tops.length)} tied for the highest` : `${top.show.title} scored the highest`} with ${scoreOf(top)}/100.`
       : '';

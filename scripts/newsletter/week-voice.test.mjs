@@ -138,7 +138,7 @@ test('packed week with ONE reviewed show: no highest-of-one, no repeated score',
     const v = composeWeekVoice({ ob: [ob('A Kidman Carol', 68, 12)], counts: { ob: 9 }, typical });
     assert.doesNotMatch(v.subject, /\b1 \S+ shows|highest/, `subject (typical=${JSON.stringify(typical)}): ${v.subject}`);
     const text = plain(v.sentences.join(' '));
-    assert.match(text, /Only one of the nine openings Off Broadway got enough reviews for a Critic Score\./);
+    assert.match(text, typical ? /Only one of the nine openings Off Broadway got enough reviews for a Critic Score\./ : /^A packed week Off Broadway, with nine openings\. Only one got enough reviews for a Critic Score\./);
     assert.doesNotMatch(text, /highest/);
     assert.equal((text.match(/68\/100/g) || []).length, 1, text);
   }
