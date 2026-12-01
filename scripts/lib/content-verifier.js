@@ -428,6 +428,14 @@ async function callPinnedProvider({ name, call }, prompt) {
  *   model instead of the default provider chain (BRO-4603).
  * @returns {Object} { isValid, confidence, issues, truncated, wrongArticle, wrongProduction, isFilmTv, reasoning, verifiedBy, urlYearConflict }
  */
+/** BRO-8600: same structural listicle override for the no-LLM heuristic verdicts. */
+function applyStructuralListicle(v, scrapedText, showTitle, show) {
+  const l = detectListicle(scrapedText, { showTitle, akaTitles: show && show.akaTitles });
+  if (!l.isListicle) return v;
+  return { ...v, isValid: false, wrongArticle: true, articleType: 'listicle', articleTypeConfidence: 'high',
+    issues: [...(v.issues || []), `Structural listicle (BRO-8600): ${l.reason}`] };
+}
+
 async function verifyContent({ scrapedText, excerpt, showTitle, outletName, criticName, openingDate, venue, market, publishDate, isLongRunningProduction, url, bwwRoundupUrl, otherShowTitles, show, provider }) {
   // Judge the article, not a consent layer captured ahead of it: the prompt
   // shows only the first 2,500 chars, which for WhatsOnStage captures was
@@ -462,7 +470,7 @@ async function verifyContent({ scrapedText, excerpt, showTitle, outletName, crit
 
   if (!result) {
     // No LLM providers available — fall back to heuristics
-    return { ...heuristicVerify({ scrapedText, excerpt, showTitle, akaTitles: show && show.akaTitles }), urlYearConflict };
+    return { ...applyStructuralListicle(heuristicVerify({ scrapedText, excerpt, showTitle, akaTitles: show && show.akaTitles }), scrapedText, showTitle, show), urlYearConflict };
   }
 
   try {
@@ -595,7 +603,7 @@ async function verifyContent({ scrapedText, excerpt, showTitle, outletName, crit
       // was called a high-confidence review by the LLM; the structure decides, not the model.
       let listicleIssue = null;
       const listicle = detectListicle(scrapedText, { showTitle, akaTitles: show && show.akaTitles });
-      if (listicle.isListicle && !(parsed.articleType === 'listicle' && parsed.articleTypeConfidence === 'high')) {
+      if (listicle.isListicle) {
         console.log(`    ✗ Structural listicle: ${listicle.reason}`);
         parsed.articleType = 'listicle';
         parsed.articleTypeConfidence = 'high';
@@ -626,11 +634,11 @@ async function verifyContent({ scrapedText, excerpt, showTitle, outletName, crit
     }
 
     console.log(`    LLM verify (${result.provider}): could not parse JSON, falling back to heuristic`);
-    return { ...heuristicVerify({ scrapedText, excerpt, showTitle, akaTitles: show && show.akaTitles }), urlYearConflict };
+    return { ...applyStructuralListicle(heuristicVerify({ scrapedText, excerpt, showTitle, akaTitles: show && show.akaTitles }), scrapedText, showTitle, show), urlYearConflict };
 
   } catch (error) {
     console.error(`    LLM verify parse error: ${error.message}`);
-    return { ...heuristicVerify({ scrapedText, excerpt, showTitle, akaTitles: show && show.akaTitles }), urlYearConflict };
+    return { ...applyStructuralListicle(heuristicVerify({ scrapedText, excerpt, showTitle, akaTitles: show && show.akaTitles }), scrapedText, showTitle, show), urlYearConflict };
   }
 }
 

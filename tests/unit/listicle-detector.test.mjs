@@ -47,3 +47,24 @@ test('verifyContent overrides an LLM "review/high" verdict on the Vulture guide 
   assert.equal(ok.articleType, 'review');
   assert.equal(ok.isValid, true);
 });
+
+test('no usable show title never flags (cannot measure mention share)', () => {
+  assert.equal(detectListicle(fx('listicle-vulture-to-do.txt'), {}).isListicle, false);
+});
+
+test('verifyContent: LLM already says listicle/high but isValid true still gets invalidated', async () => {
+  const { verifyContent } = require('../../scripts/lib/content-verifier.js');
+  const v = JSON.stringify({ isValid: true, confidence: 'high', wrongArticle: false, articleType: 'listicle', articleTypeConfidence: 'high', issues: [] });
+  const r = await verifyContent({ scrapedText: fx('listicle-vulture-to-do.txt'), excerpt: '', showTitle: 'A Kidman Carol', outletName: 'Vulture',
+    market: 'off-broadway', provider: { name: 'stub', call: async () => v }, show: {} });
+  assert.equal(r.isValid, false);
+  assert.equal(r.wrongArticle, true);
+});
+
+test('verifyContent: heuristic fallback (LLM returns no JSON) also flags the guide', async () => {
+  const { verifyContent } = require('../../scripts/lib/content-verifier.js');
+  const r = await verifyContent({ scrapedText: fx('listicle-vulture-to-do.txt'), excerpt: '', showTitle: 'A Kidman Carol', outletName: 'Vulture',
+    market: 'off-broadway', provider: { name: 'stub', call: async () => 'no json here' }, show: {} });
+  assert.equal(r.articleType, 'listicle');
+  assert.equal(r.isValid, false);
+});

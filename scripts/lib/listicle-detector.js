@@ -61,7 +61,9 @@ function detectListicle(text, opts = {}) {
   const titles = [opts.showTitle, ...(opts.akaTitles || [])].filter(Boolean);
   const showMentions = titles.length ? countMentions(body, titles) : 0;
   const charsPerItem = items ? body.length / items : Infinity;
-  const isListicle = items >= MIN_ITEMS && showMentions <= MAX_SHOW_MENTIONS && charsPerItem <= MAX_CHARS_PER_ITEM;
+  // No usable title => mention share is unknowable; never flag on item count alone.
+  const hasTitle = titles.some(t => String(t).trim().length >= 3);
+  const isListicle = hasTitle && items >= MIN_ITEMS && showMentions <= MAX_SHOW_MENTIONS && charsPerItem <= MAX_CHARS_PER_ITEM;
   return {
     isListicle,
     items,
