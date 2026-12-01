@@ -43,20 +43,21 @@ case "$tool" in
   mcp__Claude_Code_Remote__create_session|mcp__claude-code-remote__create_session)
     # BRO-8239: every create_session rule (model BRO-5228, source_url BRO-5068, BUDGET BRO-5673, REPORT-BACK BRO-5781,
     # Opus cap + card policy BRO-6684) is checked in one pass by scripts/lib/create-session-gate.js, which lists every
-    # violation in one refusal. A crash there refuses loudly instead of letting every rule lapse; no node: pass.
+    # violation in one refusal. A crash, a timeout or a missing node refuses loudly instead of letting every rule lapse.
     root="$(cd "$(dirname "$0")/../.." && pwd)"; canon='https://github.com/thomaspryor/Broadwayscore'
     url="$(printf '%s' "$input" | jq -r '.tool_input.source_url // "" | tostring' 2>/dev/null)"
-    if command -v node >/dev/null 2>&1; then
-      if gate="$(printf '%s' "$input" | timeout 12 node "$root/scripts/lib/create-session-gate.js" 2>/dev/null)"; then
-        [ -n "$gate" ] && { printf '%s' "$gate" | jq . 2>/dev/null || printf '%s\n' "$gate"; exit 0; }
-      else
-        deny "Blocked: the create_session gate (scripts/lib/create-session-gate.js) crashed or timed out, so its rules could not be checked. Run \`printf '%s' '<this call as hook JSON>' | node scripts/lib/create-session-gate.js\` to see the error and fix it; the owner-only kill switch is REMOTE_TOOL_BLOCKER_DISABLE=1."
-      fi
+    command -v node >/dev/null 2>&1 || deny "Blocked: node is not on PATH, so the create_session rules (scripts/lib/create-session-gate.js) cannot be checked. Start the session from a shell with node; the owner-only kill switch is REMOTE_TOOL_BLOCKER_DISABLE=1."
+    # Stock macOS has no `timeout`: gtimeout, else no wrapper (the settings.json hook timeout still bounds it), as pr-write-guard.sh.
+    if command -v timeout >/dev/null 2>&1; then TO=(timeout); elif command -v gtimeout >/dev/null 2>&1; then TO=(gtimeout); else TO=(); fi
+    if gate="$(printf '%s' "$input" | "${TO[@]}" ${TO[0]:+12} node "$root/scripts/lib/create-session-gate.js" 2>/dev/null)"; then
+      [ -n "$gate" ] && { printf '%s' "$gate" | jq . 2>/dev/null || printf '%s\n' "$gate"; exit 0; }
+    else
+      deny "Blocked: the create_session gate (scripts/lib/create-session-gate.js) crashed or timed out, so its rules could not be checked. Run \`printf '%s' '<this call as hook JSON>' | node scripts/lib/create-session-gate.js\` to see the error and fix it; the owner-only kill switch is REMOTE_TOOL_BLOCKER_DISABLE=1."
     fi
     # BRO-8468 items 8+9: one worker per card (no second worker while this session's child or another live session holds the
     # card) and a worker never starts a session for its own card. scripts/lib/session-fanout-guards.mjs; budgeted, fails open,
     # dead holder: TAKEOVER: <reason> prompt line; kill SESSION_FANOUT_CREATE_DISABLE=1.
-    { [ -z "$url" ] || [ "$url" = "$canon" ]; } && fanout="$(printf '%s' "$input" | timeout 15 node "$root/scripts/lib/session-fanout-guards.mjs" --create-session 2>/dev/null)" && [ -n "$fanout" ] && { printf '%s\n' "$fanout"; exit 0; }
+    { [ -z "$url" ] || [ "$url" = "$canon" ]; } && fanout="$(printf '%s' "$input" | "${TO[@]}" ${TO[0]:+15} node "$root/scripts/lib/session-fanout-guards.mjs" --create-session 2>/dev/null)" && [ -n "$fanout" ] && { printf '%s\n' "$fanout"; exit 0; }
     # BRO-6088: allowed create_session -> advisory if this session's own card is plan-only (never denies; script fails open, kill switch PLAN_ONLY_CREATE_SESSION_DISABLE=1).
     printf '%s' "$input" | node "$root/scripts/plan-only-create-session-hook.js" 2>/dev/null
     ;;

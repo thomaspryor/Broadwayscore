@@ -63,6 +63,15 @@ function misspelledBroadwayscore(url) {
   return !!m && `${m[1]}/${m[2]}` === 'thomaspryor/broadwayscore' && url !== CANON_URL;
 }
 
+/** The pasteable line: BUDGET first (VALID_BUDGET_RE), then what the worker does when it runs out. */
+function budgetLine(h) {
+  return `BUDGET: ${h}h (at the budget: land what is done, report on the card, file the rest, and end)`;
+}
+
+function budgetMissingFix(h) {
+  return `add a \`BUDGET: <hours>h\` line (${budgetRuleText()}) so it stops on its own (BRO-5673). Paste this as its own prompt line (BRO-8239): ${budgetLine(h)}`;
+}
+
 /**
  * The rules that need no network. Each violation: { id, fix, opusOnly? }.
  * @param {object} toolInput - create_session tool_input
@@ -86,7 +95,7 @@ function syncViolations(toolInput, env = process.env) {
   if (url === CANON_URL) {
     const budget = defaultBudgetFor(ti.model);
     if (!VALID_BUDGET_RE.test(prompt)) {
-      out.push({ id: 'budget-missing', fix: `add a \`BUDGET: <hours>h\` line (${budgetRuleText()}) so it stops on its own: at the budget it lands what is done, reports on its card, files the rest, and ends (BRO-5673). Paste this as its own prompt line (BRO-8239): BUDGET: ${budget}h` });
+      out.push({ id: 'budget-missing', fix: budgetMissingFix(budget), budgetH: budget });
     } else if (isOpus(ti.model) && env.OPUS_BUDGET_DISABLED !== '1') {
       const b = BUDGET_RE.exec(prompt);
       if (b && Number(b[2]) > OPUS_MAX_BUDGET_H) {
@@ -113,8 +122,8 @@ async function allViolations(input, deps) {
     const policy = await evaluateWithDeadline(input, deps, deps.deadlineMs || POLICY_DEADLINE_MS, evaluatePolicy);
     if (policy && policy.deny) {
       // The fix is Sonnet: Opus-only items would contradict it; a Sonnet BUDGET may run DEFAULT_BUDGET_H.
-      out = out.filter((v) => !v.opusOnly).map((v) => (v.id === 'budget-missing' ? { ...v, fix: v.fix.replace(/BUDGET: \d+h$/, `BUDGET: ${DEFAULT_BUDGET_H}h`) } : v));
-      out.unshift({ id: 'opus-card-policy', fix: `${policy.deny.replace(/^Blocked: /, '')} So pass model "${DISPATCH_SONNET}" and drop the MODEL-REASON line` });
+      out = out.filter((v) => !v.opusOnly).map((v) => (v.id === 'budget-missing' ? { ...v, fix: budgetMissingFix(DEFAULT_BUDGET_H), budgetH: DEFAULT_BUDGET_H } : v));
+      out.unshift({ id: 'opus-card-policy', fix: `${policy.deny.replace(/^Blocked: /, '')} Otherwise pass model "${DISPATCH_SONNET}" and drop the MODEL-REASON line` });
     }
   }
   return out;
@@ -129,23 +138,23 @@ function denyText(violations) {
 /**
  * A create_session payload for these cards that passes this gate unchanged.
  * @param {object} o
- * @param {Array<{identifier:string,title?:string}>} o.issues - the cards, first one leads the title
+ * @param {Array<{identifier:string,title?:string}>} o.issues - exactly one card
  * @param {string} o.model - full model id (sessionModelFor)
  * @param {string} o.modelReason - session-model.js modelReason
- * @param {string[]} [o.opusIds] - cards to hand to an Opus subagent in a Sonnet batch
  */
-function buildCreateArgs({ issues, model, modelReason, opusIds = [] }) {
+function buildCreateArgs({ issues, model, modelReason }) {
+  // One card per session: the fanout guard (session-fanout-guards.mjs targetCard) checks one claimed card.
+  if (!Array.isArray(issues) || issues.length !== 1) throw new Error('buildCreateArgs takes exactly one card (one worker per card)');
   const ids = issues.map((i) => i.identifier);
   const lead = issues[0];
   const short = String(lead.title || 'card work').replace(/\s+/g, ' ').trim();
   const title = `${lead.identifier}: ${short.length > 70 ? `${short.slice(0, 69)}…` : short}`;
   const lines = [
-    `Card${ids.length > 1 ? 's' : ''}: ${ids.join(', ')}. Claim first: \`node scripts/linear-session.js claim --issue=${ids[0]}\`${ids.length > 1 ? ' (then each other card)' : ''}. Read the card and its newest comments: they say what done means.`,
+    `Card: ${ids[0]}. Claim it first: \`node scripts/linear-session.js claim --issue=${ids[0]}\`. Read the card and its newest comments: they say what done means.`,
     'Work in a worktree made with `git worktree add -b <branch> .claude/worktrees/<name> origin/main` (never EnterWorktree). Land with `git push origin HEAD:refs/heads/land/<name>`, follow the land run to main, re-run the card\'s VERIFY on main, then close the card.',
     'Never call create_session, send_later or create_trigger. Never end a turn waiting on CI or its jobs: poll in-turn. If a skill is "Unknown", follow `.claude/commands/<name>.md`.',
   ];
-  if (!isOpus(model) && opusIds.length) lines.push(`Hand ${opusIds.join(', ')} to an Opus subagent (Agent tool, model "opus"); this session runs on Sonnet.`);
-  lines.push(`BUDGET: ${defaultBudgetFor(model)}h`);
+  lines.push(budgetLine(defaultBudgetFor(model)));
   if (isOpus(model)) lines.push(`MODEL-REASON: ${modelReason}`);
   lines.push(reportBackLine(ids[0]));
   return { model, source_url: CANON_URL, title, tags: ids.map((id) => id.toLowerCase()), prompt: lines.join('\n') };
@@ -153,7 +162,7 @@ function buildCreateArgs({ issues, model, modelReason, opusIds = [] }) {
 
 module.exports = {
   CANON_URL, BUDGET_MIN_H, BUDGET_MAX_H, DEFAULT_BUDGET_H, OPUS_MAX_BUDGET_H,
-  defaultBudgetFor, budgetRuleText, reportBackLine, modelClass, syncViolations, allViolations, denyText, buildCreateArgs,
+  defaultBudgetFor, budgetRuleText, budgetLine, reportBackLine, modelClass, syncViolations, allViolations, denyText, buildCreateArgs,
 };
 
 if (require.main === module) {

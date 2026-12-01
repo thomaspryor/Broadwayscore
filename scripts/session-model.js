@@ -24,14 +24,15 @@
  * --create-args (BRO-8239): print instead the whole create_session payload (full model id, source_url,
  * title, tags, prompt with BUDGET within that model's cap, MODEL-REASON on Opus, REPORT-BACK), built by
  * scripts/lib/create-session-gate.js buildCreateArgs, so it passes the create_session gate as printed.
- * A Codex route or a mixed batch is noted on stderr; exit codes are unchanged.
+ * One card only (exit 2 otherwise, and with --no-card). On a Codex route it prints nothing and exits 4,
+ * naming the codex-runner dispatch; --force-claude prints the payload anyway.
  */
 
 'use strict';
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
-const USAGE = 'Usage: node scripts/session-model.js BRO-N [BRO-M ...] [--create-args] | --no-card\n--create-args prints a ready-to-paste create_session payload that passes the create_session gate (BRO-8239).\nPrints the create_session model for a worker session on these cards (--no-card: work with no card), with the reason, and the route: codex (with the codex-runner.yml dispatch command to run instead) or claude. Read-only.';
+const USAGE = 'Usage: node scripts/session-model.js BRO-N [BRO-M ...] [--create-args [--force-claude]] | --no-card\n--create-args (one card) prints a ready-to-paste create_session payload that passes the create_session gate (BRO-8239); exit 4 when the card routes to Codex.\nPrints the create_session model for a worker session on these cards (--no-card: work with no card), with the reason, and the route: codex (with the codex-runner.yml dispatch command to run instead) or claude. Read-only.';
 
 if (hasHelpFlag(process.argv)) {
   console.log(USAGE);
@@ -42,6 +43,11 @@ require('./lib/load-env').loadEnv();
 
 async function main() {
   const { modelPicker, sessionModelFor, noDispatchHold } = require('./lib/cloud-worker-pick.js');
+  const createArgs = process.argv.includes('--create-args');
+  if (createArgs && process.argv.includes('--no-card')) {
+    console.error('[session-model] --create-args needs a card: a worker session with no card has no claim, title or REPORT-BACK target. Run `--no-card` alone for the model.');
+    process.exit(2);
+  }
   if (process.argv.includes('--no-card')) {
     console.log(JSON.stringify({ model: sessionModelFor([]).model, modelReason: 'no card', cards: [] }, null, 2));
     return;
@@ -49,6 +55,10 @@ async function main() {
   const ids = [...new Set(process.argv.slice(2).filter((a) => !a.startsWith('-')).map((a) => a.trim().toUpperCase()))];
   if (!ids.length || ids.some((id) => !/^BRO-\d+$/.test(id))) {
     console.error(USAGE);
+    process.exit(2);
+  }
+  if (createArgs && ids.length !== 1) {
+    console.error('[session-model] --create-args takes exactly one card: one worker per card (the create_session fanout guard checks one claimed card). Run it once per card.');
     process.exit(2);
   }
   const { getIssue } = require('./lib/linear-client.js');
@@ -86,11 +96,13 @@ async function main() {
   }
   const reasonOf = new Map(route.cards.map((c) => [c.identifier, c.routeReason]));
   for (const c of cards) c.routeReason = reasonOf.has(c.identifier) ? reasonOf.get(c.identifier) : route.routeReason;
-  if (process.argv.includes('--create-args')) {
+  if (createArgs) {
     const { buildCreateArgs } = require('./lib/create-session-gate.js');
-    if (route.route === 'codex' && route.dispatch) console.error(`[session-model] route is codex: run \`${route.dispatch}\` instead of create_session (${route.dispatchNote || ''})`);
-    if (opusCards && opusCards < cards.length) console.error(`[session-model] mixed batch: ${modelReason}`);
-    console.log(JSON.stringify(buildCreateArgs({ issues, model, modelReason, opusIds }), null, 2));
+    if (route.route === 'codex' && !process.argv.includes('--force-claude')) {
+      console.error(`[session-model] route is codex, so no create_session payload: run \`${route.dispatch || 'node scripts/cloud-dispatch.js codex-runner.yml'}\` instead (${route.dispatchNote || route.routeReason || ''}). Add --force-claude to print the payload anyway.`);
+      process.exit(4);
+    }
+    console.log(JSON.stringify(buildCreateArgs({ issues, model, modelReason }), null, 2));
     return;
   }
   const out = { model, modelReason, route: route.route, routeReason: route.routeReason };
