@@ -13502,7 +13502,7 @@
       "resolveReason": "absent"
     },
     "tour-page-audit:closed-tour-has-future-stops": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "National tour pages show wrong information: 1 page problem(s) (closed-tour-has-future-stops)",
       "firstSeen": "2026-10-08T18:00:09.303Z",
@@ -13518,7 +13518,9 @@
         "mode": "dispatch-at-filing",
         "runId": "46519886671",
         "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46519886671"
-      }
+      },
+      "resolvedAt": "2026-12-01T00:14:41.258Z",
+      "resolveReason": "audit-tour-pages: no longer reported"
     },
     "tour-page-audit:poster-missing": {
       "status": "resolved",
@@ -53156,7 +53158,7 @@
       "silentRefires": 1
     },
     "tour-page-audit:stops-after-closing": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "National tour pages show wrong information: 1 page problem(s) (stops-after-closing)",
       "firstSeen": "2026-11-30T21:48:54.534Z",
@@ -53172,10 +53174,12 @@
         "mode": "dispatch-at-filing",
         "runId": "46519886671",
         "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46519886671"
-      }
+      },
+      "resolvedAt": "2026-12-01T00:14:41.307Z",
+      "resolveReason": "audit-tour-pages: no longer reported"
     },
     "tour-page-audit:schedule-city-dead-link": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "National tour pages show wrong information: 65 page problem(s) (schedule-city-dead-link)",
       "firstSeen": "2026-11-30T21:50:59.053Z",
@@ -53191,7 +53195,9 @@
         "mode": "dispatch-at-filing",
         "runId": "46519886671",
         "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46519886671"
-      }
+      },
+      "resolvedAt": "2026-12-01T00:14:41.336Z",
+      "resolveReason": "audit-tour-pages: no longer reported"
     },
     "land-preexisting:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has it#886b9cdd9d": {
       "status": "open",
