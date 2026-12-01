@@ -1,19 +1,132 @@
 {
-  "updatedAt": "2026-12-01T12:13:05.730Z",
-  "processed": 2,
-  "failed": 1,
-  "successRate": "66.7%",
+  "updatedAt": "2026-12-01T12:19:00.516Z",
+  "processed": 336,
+  "failed": 152,
+  "successRate": "68.9%",
   "tierBreakdown": {
-    "playwright": 2,
-    "amp": 0,
-    "browserbase": 0,
+    "playwright": 218,
+    "amp": 1,
+    "browserbase": 2,
     "directCookies": 0,
     "scrapingdog": 0,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "brightdata": 10,
+    "archiveToday": 20,
+    "archive": 91
   },
   "browserbaseSessions": 0,
-  "recentActivity": []
+  "recentActivity": [
+    {
+      "t": "2026-12-01T09:53:06.560Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-01T09:53:23.904Z",
+      "event": "bb-session",
+      "session": "b8a76bc5",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-01T09:53:24.685Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-01T10:03:24.383Z",
+      "event": "bb-session",
+      "session": "0fad0dc3",
+      "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
+    },
+    {
+      "t": "2026-12-01T10:26:54.662Z",
+      "event": "bb-session",
+      "session": "58b1ea81",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-01T10:27:19.380Z",
+      "event": "bb-session",
+      "session": "b8b04308",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-01T10:27:19.793Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-01T10:28:03.921Z",
+      "event": "bb-session",
+      "session": "04939f45",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-01T10:32:22.599Z",
+      "event": "bb-session",
+      "session": "128ca3ee",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-01T10:32:23.005Z",
+      "event": "bb-cookie-inject",
+      "domain": "variety.com"
+    },
+    {
+      "t": "2026-12-01T10:34:44.321Z",
+      "event": "bb-session",
+      "session": "039919c0",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-01T10:34:44.895Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-01T10:35:02.233Z",
+      "event": "bb-session",
+      "session": "cac98077",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-01T10:35:02.685Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-01T10:39:19.190Z",
+      "event": "bb-session",
+      "session": "f48e8853",
+      "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
+    },
+    {
+      "t": "2026-12-01T11:00:20.369Z",
+      "event": "bb-session",
+      "session": "7f988055",
+      "url": "https://www.talkinbroadway.com/page/ob/09_29_26.html"
+    },
+    {
+      "t": "2026-12-01T11:00:20.876Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-01T11:03:48.499Z",
+      "event": "bb-session",
+      "session": "386a00a7",
+      "url": "https://www.nytimes.com/theater/little-shop-of-horrors-texas-lawsuit-title-ix"
+    },
+    {
+      "t": "2026-12-01T11:03:48.945Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-01T11:22:32.477Z",
+      "event": "bb-session",
+      "session": "1259e01f",
+      "url": "http://www.publictheater.org/"
+    }
+  ]
 }
