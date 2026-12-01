@@ -234,7 +234,7 @@ function dirtyTracked(root = ROOT) {
   } catch { return null; }
 }
 
-function traceRun(files, runner, log, root = ROOT) {
+function traceRun(files, runner, log, root = ROOT, strictExit = false) {
   if (!files.length) return true;
   const hook = path.join(root, 'scripts/lib/live-data-read-hook.mjs');
   const env = traceEnv(process.env, log, root);
@@ -246,6 +246,10 @@ function traceRun(files, runner, log, root = ROOT) {
   // A failing test still leaves its reads in the log; a run killed by the
   // timeout or a signal (or one that never started) does not, so its trace
   // is incomplete. Returns false then.
+  // BRO-8538: in the local pre-flight a test that exits non-zero stopped early
+  // (a cloud worktree has no data/shows.json, so the test throws before the
+  // reads CI makes), which made the trace look clean while land.yml refused.
+  if (strictExit && r.status !== 0) return false;
   return !(r.error || r.signal || r.status === null);
 }
 
@@ -324,7 +328,7 @@ function judgeTraced({ node, tsx, blocking, refuseUndeclared, label }) {
   // tracked ledgers; put back any tracked file that was clean before it, so the
   // merge that follows does not carry trace side effects.
   const before = refuseUndeclared ? dirtyTracked() : null;
-  const complete = [traceRun(node, 'node', log), traceRun(tsx, 'tsx', log)].every(Boolean);
+  const complete = [traceRun(node, 'node', log, ROOT, refuseUndeclared), traceRun(tsx, 'tsx', log, ROOT, refuseUndeclared)].every(Boolean);
   if (before) {
     const after = dirtyTracked() || new Set();
     const touched = traceWritesToRestore(before, after);
@@ -335,8 +339,8 @@ function judgeTraced({ node, tsx, blocking, refuseUndeclared, label }) {
     }
   }
   if (!complete) {
-    console.log(`::${blocking ? 'error' : 'warning'}::live-data-lane: a trace run timed out or was killed, so its reads are incomplete; a clean result below proves nothing.`);
-    if (refuseUndeclared) console.log(notVerifiedLine('a trace run timed out or was killed'));
+    console.log(`::${blocking ? 'error' : 'warning'}::live-data-lane: a trace run timed out, was killed or its test failed locally, so its reads are incomplete; a clean result below proves nothing.`);
+    if (refuseUndeclared) console.log(notVerifiedLine('a trace run timed out, was killed or its test failed locally'));
   }
   const scope = [...node, ...tsx];
   const { undeclared, stale } = check(classify(readTrace([log]), gitIndex()), (t) => declaredFile(t), scope);

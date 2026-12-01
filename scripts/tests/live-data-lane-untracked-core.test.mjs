@@ -57,3 +57,15 @@ test('tracer attributes CommonJS and ESM imports through a symlink', () => {
     }
   } finally { fs.rmSync(link, { force: true }); fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('local pre-flight does not report clean when the traced test fails locally (missing core data)', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8538-fail-'));
+  const probe = path.join(dir, 'fails.test.mjs');
+  try {
+    fs.writeFileSync(probe, `import fs from 'node:fs'; import { test } from 'node:test';\ntest('reads', () => { fs.readFileSync(${JSON.stringify(path.join(root, 'data', 'bro8538-missing-core.json'))}); });\n`);
+    const env = { ...process.env };
+    for (const k of ['NODE_TEST_CONTEXT', 'NODE_OPTIONS', 'LIVE_DATA_TEST', 'LIVE_DATA_READ_LOG']) delete env[k];
+    const r = spawnSync(process.execPath, ['scripts/live-data-lane.js', '--verify-changed', '--refuse-undeclared', `--files=${path.relative(root, probe)}`], { cwd: root, env, encoding: 'utf8' });
+    assert.match(r.stdout, /NOT VERIFIED locally/, r.stdout + r.stderr);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
