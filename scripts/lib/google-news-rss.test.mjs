@@ -396,7 +396,8 @@ test('headline-free review: recency feed on the base title, kept only when the a
 });
 
 test('BRO-8597: culture-guide listicles are never taken as reviews, headline-free or not', () => {
-  const { isListicleHeadline, isHeadlineFreeCandidate } = require('./google-news-rss');
+  const { isHeadlineFreeCandidate } = require('./google-news-rss');
+  const { isListicleHeadline } = require('./listicle-headline');
   const kidman = { title: 'A Kidman Carol', openingDate: '2026-11-30', previewsStartDate: '2026-11-16' };
   const onOpening = (title) => ({ title, pubDate: new Date('2026-11-30T20:00:00Z') });
   // The real Vulture headline (and its og:title) that was ingested and scored 74.
@@ -432,4 +433,12 @@ test('BRO-8597: a show whose own title looks like a list is still judged on the 
   assert.equal(isListicleHeadline('10 Things I Hate About You review: a sweet teen musical', ['10 Things I Hate About You']), false);
   assert.equal(isListicleHeadline('Review: Krapp’s Last Tape/Godot’s To-Do List', ['Krapp’s Last Tape/Godot’s To-Do List']), false);
   assert.equal(isListicleHeadline('A Kidman Carol and 11 other holiday shows: our picks', ['A Kidman Carol']), true);
+});
+
+test('BRO-8597 review follow-up: guide wording and two media words never drop a review headline', () => {
+  const { isListicleHeadline } = require('./listicle-headline');
+  assert.equal(isListicleHeadline('Our Town review: recommendations welcome'), false);
+  assert.equal(isListicleHeadline('Back to the Future: the movie and its music, reborn on stage', ['Back to the Future']), false);
+  assert.equal(isListicleHeadline('Television and film stars light up a new Cherry Orchard'), false);
+  assert.equal(isListicleHeadline('Holiday guide: books, movies, TV and theater to enjoy'), true);
 });

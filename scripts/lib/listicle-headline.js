@@ -12,9 +12,10 @@
 // Movies, Music, Books (December 2-16)" came in headline-free on opening night
 // and was scored as a 74 review of A Kidman Carol). Matches a counted list
 // ("25 Best ...", "12 Notable ..."), recommendation/guide wording, or a
-// headline naming two or more other media.
+// headline naming three or more other media.
 const LISTICLE_COUNT = /^\s*(?:the\s+)?\d+\s+(?:best|notable|new|great|top|must|essential|things|shows|plays|musicals|events|picks|releases|holiday|ways|reasons)\b/i;
-const LISTICLE_WORDING = /\b(?:new releases|things to (?:do|see|watch|read|hear)|what to (?:see|watch|stream|read|do)|to-do list|gift guide|holiday guide|culture (?:guide|calendar|picks)|(?:this|the) week(?:end)?(?:'s|’s)? (?:best|picks)|our picks|recommendations?)\b/i;
+const LISTICLE_WORDING = /\b(?:new releases|things to (?:do|see|watch|read|hear)|what to (?:see|watch|stream|read|do)|to-do list|gift guide|holiday guide|culture (?:guide|calendar|picks)|(?:this|the) week(?:end)?(?:'s|’s)? (?:best|picks)|our picks)\b/i;
+const MEDIA_KIND = { tv: 'tv', television: 'tv', movie: 'film', film: 'film', streaming: 'tv', book: 'book', music: 'music', album: 'music', podcast: 'podcast', video: 'game' };
 const OTHER_MEDIA = /\b(?:tv(?: shows?)?|television|movies?|films?|books?|music|albums?|podcasts?|video ?games?|streaming)\b/gi;
 // "Best new" alone is left out on purpose: a review can call the show "the best
 // new musical of the season"; the counted form ("25 Best New ...") is caught above.
@@ -27,12 +28,16 @@ function isListicleHeadline(title, showTitles = []) {
   for (const name of [].concat(showTitles).filter(Boolean)) {
     t = t.replace(new RegExp(escapeRx(fold(name)), 'gi'), ' ');
   }
-  if (LISTICLE_COUNT.test(t) || LISTICLE_WORDING.test(t)) return true;
-  // A review of a screen-to-stage show can name TV and film ("Stranger Things
-  // review: TV magic, movie thrills"), so the media test skips "review" headlines.
+  if (LISTICLE_COUNT.test(t)) return true;
+  // A "review" headline is judged by the count rule alone: guide wording and
+  // media words show up in real review headlines ("Stranger Things review: TV
+  // magic, movie thrills", "a must-see, what to see this winter").
   if (/\breview/i.test(t)) return false;
-  const media = new Set((t.match(OTHER_MEDIA) || []).map((m) => m.toLowerCase().replace(/s$/, '').split(' ')[0]));
-  return media.size >= 2;
+  if (LISTICLE_WORDING.test(t)) return true;
+  // Three or more distinct media (synonyms folded) is a culture guide; two can
+  // be a review of a screen-to-stage show that names its movie and its music.
+  const media = new Set((t.match(OTHER_MEDIA) || []).map((m) => MEDIA_KIND[m.toLowerCase().replace(/s$/, '').split(' ')[0]] || m.toLowerCase()));
+  return media.size >= 3;
 }
 
 module.exports = { isListicleHeadline };
