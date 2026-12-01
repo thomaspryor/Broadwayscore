@@ -45,7 +45,7 @@ function check({ root = path.join(__dirname, '..', '..'), known = KNOWN_UNSCHEDU
   if (!/adapterUsable|adapterFor/.test(driver)) problems.push('gap-recovery-driver.js no longer consults browser-outlet-adapters');
 
   // Comment lines (yaml/shell #, xml <!-- -->) never count as a caller.
-  const code = (t) => String(t || '').split('\n').filter((l) => !/^\s*(#|<!--|\/\/)/.test(l)).map((l) => l.replace(/\s#.*$/, '')).join('\n');
+  const code = (t) => String(t || '').split('\n').filter((l) => !/^\s*(#|<!--|\/\/|\*|\/\*)/.test(l)).map((l) => l.replace(/\s#.*$/, '')).join('\n');
   const schedulers = code([
     ...listFiles(root, 'scripts/launchd', /\.plist$/).map((f) => read(root, `scripts/launchd/${f}`)),
     ...listFiles(root, '.github/workflows', /\.ya?ml$/).map((f) => read(root, `.github/workflows/${f}`)),

@@ -72,3 +72,10 @@ test('card and "off" in different comment lines is not a decision', () => {
   const adapters = 'const A = Object.freeze({\n  wsj: Object.freeze({\n    // BRO-1 pilot numbers\n    // turn it off\n    nightly: false,\n  }),\n  nyt: Object.freeze({\n    nightly: true,\n  }),\n});';
   assert.match(check({ root: fixture({ adapters }) }).problems.join('\n'), /wsj.*no recorded decision/);
 });
+
+// Ship-check finding: a JSDoc ` * ` header line naming a script must not count as a scheduler caller.
+test('JSDoc comment line naming the script is not a caller', () => {
+  const root = fixture();
+  fs.writeFileSync(path.join(root, 'scripts/gap-recovery-nightly.js'), "/**\n * 4b. recover-pending-subscriber-browser.js\n */\nspawn('gap-recovery-driver.js')");
+  assert.match(check({ root }).problems.join('\n'), /recover-pending-subscriber-browser\.js/);
+});

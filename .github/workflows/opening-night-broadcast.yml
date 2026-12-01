@@ -524,7 +524,8 @@ jobs:
               } catch { console.log(-1); }
             " 2>/dev/null || echo -1)
             echo "Show $SHOW: $ERRORS checklist error(s)"
-            if [ "$ERRORS" -ne 0 ]; then
+            # A non-numeric count (stray stderr line) must fail closed, not pass the gate.
+            if ! [[ "$ERRORS" =~ ^[0-9]+$ ]] || [ "$ERRORS" -ne 0 ]; then
               gate_breach "$SHOW"
             fi
           done
