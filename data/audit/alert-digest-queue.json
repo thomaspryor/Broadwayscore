@@ -144,5 +144,19 @@
       }
     ],
     "queuedAt": "2026-12-01T20:16:13.949Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-6571",
+    "title": "Watchdog parked #linear:BRO-6571 — redispatch never produced a launch",
+    "description": "Watchdog: card \"UK regional phase 3: Birmingham + Liverpool hubs and second-outlet SERP pass toward 450 rows / 60% scoreable\" was claimed for redispatch at 2026-12-01T20:23:51.252Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-6571), then re-arm with node scripts/linear-next.js --id BRO-6571 --force once fixed.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-01T20:40:19.035Z"
   }
 ]
