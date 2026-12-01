@@ -98,5 +98,51 @@
       }
     ],
     "queuedAt": "2026-12-01T20:06:38.730Z"
+  },
+  {
+    "conditionKey": "red-first-skip:BRO-8625",
+    "title": "Red-first dispatch skipped BRO-8625 — no job spawned (cap-reached)",
+    "description": "The BRO-4054 red-first pass skipped \"adriana-mater-english-national-opera-west-end-2026: 1 real review(s) the servers cannot fetch\" (BRO-8625) this tick with reason \"cap-reached\" — no dispatch was attempted and no job was spawned. Unless this reason clears on its own (e.g. the daily cap resetting), the card will keep sitting here with nobody looking at it.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Card",
+        "value": "BRO-8625"
+      },
+      {
+        "name": "Skip reason",
+        "value": "cap-reached"
+      }
+    ],
+    "queuedAt": "2026-12-01T20:16:13.940Z"
+  },
+  {
+    "conditionKey": "red-first-skip:BRO-8626",
+    "title": "Red-first dispatch skipped BRO-8626 — no job spawned (cap-reached)",
+    "description": "The BRO-4054 red-first pass skipped \"fiddler-on-the-roof-melbourne-regional-2026: 1 real review(s) the servers cannot fetch\" (BRO-8626) this tick with reason \"cap-reached\" — no dispatch was attempted and no job was spawned. Unless this reason clears on its own (e.g. the daily cap resetting), the card will keep sitting here with nobody looking at it.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Card",
+        "value": "BRO-8626"
+      },
+      {
+        "name": "Skip reason",
+        "value": "cap-reached"
+      }
+    ],
+    "queuedAt": "2026-12-01T20:16:13.949Z"
   }
 ]
