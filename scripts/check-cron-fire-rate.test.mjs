@@ -108,11 +108,13 @@ test('mirror-to-gitlab: a dead or near-dead schedule still alerts', () => {
 
 // Class guard: every CRITICAL_CRONS workflow at 4+ fires/day that is not opted into redispatch must be
 // judged on its band, never the literal cron. Reverting the threshold to hourly-or-denser fails this.
+test('threshold constant stays at 3/day (BRO-8612)', () => assert.equal(MIN_FIRES_PER_DAY_FOR_BAND, 3));
+
 test('class guard: every listed 3+/day cron is judged on its band, not the literal cron', () => {
   const bad = [];
   for (const e of criticalEntries()) {
     let n; try { n = realCronExpected(e.workflow); } catch { continue; }
-    if (n < DAYS * MIN_FIRES_PER_DAY_FOR_BAND) continue;
+    if (n < DAYS * 3) continue; // hardcoded: the constant must not move with the guard
     const b = judgeBasis({ cronExpected: n, days: DAYS, entry: e, yml: yml(e.workflow), minRatio: 0.75 });
     if (b.basis === 'cron') bad.push(e.workflow);
   }
