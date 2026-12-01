@@ -80,6 +80,11 @@ const USAGE = `Usage:
   (owner decision, missing key or access, Mac-only hands, a RECHECK-AFTER wait on a named event,
   budget/spend) is flagged (BRO-6635): advisory now, PAUSE_GUARD_MODE=block refuses (exit 7).
 
+  report --status=paused|in-review|blocked is REFUSED (exit 9, nothing posted) when its own VERIFY, or for
+  paused|in-review the card's effective VERIFY after it, is a check that already passes on main
+  (\`test -f\` on a file already there). Name a check that can still fail, "VERIFY: owner-judgment",
+  or report done (BRO-7333). LINEAR_COMMENT_VACUOUS_VERIFY_REFUSE=0 downgrades to a warning.
+
   report --status=done is REFUSED (exit 5) unless the issue carries
   done-evidence: a "PR-EVIDENCE: merged deployed checked (<url>)" line, or a
   safe-form verification command in an "## Acceptance criteria" section /
@@ -376,6 +381,23 @@ async function cmdReport(args, deps = {}) {
     sessionRef: lsr.claimSessionRef(),
   });
   if (pause.wouldRefuse) body += `\n\n${PAUSE_GUARD_MARKER}`;
+  // BRO-7333: a report that leaves the card open must not leave it on a check that already passes
+  // (`test -f` on a file already on main). Refused before the post, so a retry never double-posts.
+  if (!deps.skipOwnerQuestionGuard && args.status !== 'done') {
+    const vac = (deps.checkVacuousComment || require('./lib/vacuous-verify-comment-guard').checkVacuousComment)({
+      newBody: body,
+      description: issue.description,
+      comments: sortedCommentBodies(issue),
+      staysOpen: true,
+      checkEffective: args.status === 'paused' || args.status === 'in-review',
+    });
+    if (vac.refuse) {
+      console.error(`\n❌ REFUSED (vacuous-verify) — ${issue.identifier}: nothing was posted.\n\n${vac.reason}\n`
+        + 'Override (logged as a warning): LINEAR_COMMENT_VACUOUS_VERIFY_REFUSE=0.\n');
+      process.exit(9);
+    }
+    if (vac.reason) console.error(`\n⚠️  vacuous-verify (advisory) — ${issue.identifier}:\n${vac.reason}\n`);
+  }
   // BRO-7622: a RECHECK-AFTER stamp names the command the nightly recheck will
   // really run (advisory; a preview failure never blocks the report).
   try {

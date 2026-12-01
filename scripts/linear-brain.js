@@ -457,6 +457,25 @@ async function main(argv = process.argv.slice(2), deps = {}) {
         if (pause.wouldRefuse) console.error(`\n⚠️  pause-handoff (advisory) — ${identifier}:\n${pause.reason}\n`);
       }
 
+      // BRO-7333: a comment that leaves the card open must not arm a check that already passes
+      // (a `VERIFY (correction): test -f <file on main>` comment re-created the vacuous-card row).
+      if (typeof args.comment === 'string') {
+        const closing = target && ['completed', 'canceled', DUPLICATE_STATE_TYPE].includes(target.type);
+        const vac = require('./lib/vacuous-verify-comment-guard').checkVacuousComment({
+          newBody: args.comment,
+          description: issue.description,
+          comments: require('./lib/linear-dispatch.js').sortedCommentBodies(issue),
+          staysOpen: !closing,
+          checkEffective: !!target && /^(paused|in review)$/i.test(target.name),
+        });
+        if (vac.refuse) {
+          console.error(`REFUSED (BRO-7333 vacuous-verify) — ${identifier}: nothing was written.\n${vac.reason}\n`
+            + 'Override (logged as a warning): LINEAR_COMMENT_VACUOUS_VERIFY_REFUSE=0.');
+          process.exit(1);
+        }
+        if (vac.reason) console.error(`⚠️  vacuous-verify (advisory) — ${identifier}: ${vac.reason}`);
+      }
+
       // --duplicate-of only means anything on a move into a duplicate-type
       // state. Silently ignoring it elsewhere let `update BRO-1 --comment x
       // --duplicate-of BRO-2` exit 0 having created no relation, while the
