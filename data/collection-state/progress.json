@@ -1,23 +1,26 @@
 {
-  "processed": [
-    "a-kidman-carol-off-broadway-2026/nysr--unknown.json"
+  "processed": [],
+  "failed": [
+    "the-jungle-book-west-end-2026/london-unattached--unknown.json",
+    "the-jungle-book-west-end-2026/times-uk--clive-davis.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [
-      "a-kidman-carol-off-broadway-2026/nysr--unknown.json"
-    ],
+    "playwright": [],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
     "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
+    "archiveToday": [
+      "data/review-texts/the-jungle-book-west-end-2026/london-unattached--unknown.json",
+      "data/review-texts/the-jungle-book-west-end-2026/times-uk--clive-davis.json"
+    ],
     "archive": []
   },
-  "startTime": "2026-12-01T20:41:48.880Z",
-  "lastProcessed": "a-kidman-carol-off-broadway-2026/nysr--unknown.json",
+  "startTime": "2026-12-01T20:41:59.945Z",
+  "lastProcessed": "the-jungle-book-west-end-2026/times-uk--clive-davis.json",
   "log": []
 }
