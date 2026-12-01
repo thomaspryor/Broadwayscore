@@ -619,5 +619,36 @@
       }
     ],
     "queuedAt": "2026-11-30T23:05:14.764Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8239-create-args",
+    "title": "Landing blocked: unit-tests-node red on land/bro-8239-create-args",
+    "description": "land.yml did not land land/bro-8239-create-args: the unit-tests-node gate went red at 677e7b11d7. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46542376217",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8239-create-args"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "677e7b11d71518fb46f6c39021dacd12fa36d59e"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46542376217"
+      }
+    ],
+    "queuedAt": "2026-12-01T00:12:22.774Z"
   }
 ]
