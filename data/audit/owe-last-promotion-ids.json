@@ -1,10 +1,45 @@
 {
-  "generatedAt": "2026-11-29T22:13:55.011Z",
+  "generatedAt": "2026-12-01T05:56:52.451Z",
   "promoted": [
     {
       "id": "jack-and-the-beanstalk-off-west-end-2027",
       "source": "venue-page:theatre-royal-stratford-east",
       "sourceUrl": "https://www.stratfordeast.com/whats-on"
+    },
+    {
+      "id": "the-white-factory-off-west-end-2026",
+      "source": "venue-page:marylebone-theatre",
+      "sourceUrl": "https://marylebonetheatre.com/"
+    },
+    {
+      "id": "quartet-in-autumn-off-west-end-2026",
+      "source": "venue-page:arcola-theatre",
+      "sourceUrl": "https://www.arcolatheatre.com/whats-on/"
+    },
+    {
+      "id": "32-peak-street-off-west-end-2027",
+      "source": "venue-page:arcola-theatre",
+      "sourceUrl": "https://www.arcolatheatre.com/whats-on/"
+    },
+    {
+      "id": "eddari-off-west-end-2027",
+      "source": "venue-page:arcola-theatre",
+      "sourceUrl": "https://www.arcolatheatre.com/whats-on/"
+    },
+    {
+      "id": "luna-gale-off-west-end-2027",
+      "source": "venue-page:arcola-theatre",
+      "sourceUrl": "https://www.arcolatheatre.com/whats-on/"
+    },
+    {
+      "id": "shadow-world-off-west-end-2027",
+      "source": "venue-page:arcola-theatre",
+      "sourceUrl": "https://www.arcolatheatre.com/whats-on/"
+    },
+    {
+      "id": "the-cleaner-off-west-end-2027",
+      "source": "venue-page:arcola-theatre",
+      "sourceUrl": "https://www.arcolatheatre.com/whats-on/"
     },
     {
       "id": "the-shroud-maker-off-west-end-2027",
@@ -28,6 +63,11 @@
     },
     {
       "id": "kara-mickey-and-pol-too-off-west-end-2027",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": "https://riversidestudios.co.uk/whats-on/"
+    },
+    {
+      "id": "van-gogh-and-me-off-west-end-2027",
       "source": "venue-page:riverside-studios",
       "sourceUrl": "https://riversidestudios.co.uk/whats-on/"
     },
@@ -455,6 +495,22 @@
       "reason": "already in shows.json as the-radium-girls-off-west-end-2026 (normalized-equal)"
     },
     {
+      "title": "Ayla A New Musical",
+      "venue": "The Other Palace",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as ayla-a-new-musical-off-west-end-2026 (normalized-equal)"
+    },
+    {
+      "title": "Garry Starr Classic Penguins",
+      "venue": "The Other Palace",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as garry-starr-classic-penguins-garrick-west-end-2026 (london-pool-title-equal (venue \"The Other Palace\" vs \"Garrick Theatre\"))"
+    },
+    {
       "title": "A Homo Alone 2 Yikes We Did It Again",
       "venue": "The Other Palace",
       "source": "venue-page:the-other-palace",
@@ -469,22 +525,6 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as feeling-afraid-off-west-end-2026 (normalized-equal)"
-    },
-    {
-      "title": "Garry Starr Classic Penguins",
-      "venue": "The Other Palace",
-      "source": "venue-page:the-other-palace",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as garry-starr-classic-penguins-garrick-west-end-2026 (london-pool-title-equal (venue \"The Other Palace\" vs \"Garrick Theatre\"))"
-    },
-    {
-      "title": "Ayla A New Musical",
-      "venue": "The Other Palace",
-      "source": "venue-page:the-other-palace",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as ayla-a-new-musical-off-west-end-2026 (normalized-equal)"
     },
     {
       "title": "Taken The Unofficial Musical",
@@ -557,22 +597,6 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as sapling-off-west-end-2026 (normalized-equal)"
-    },
-    {
-      "title": "Shakespeare Up Close: Macbeth",
-      "venue": "Orange Tree Theatre",
-      "source": "venue-page:orange-tree-theatre",
-      "sourceUrl": null,
-      "kind": "skip-unconfirmed",
-      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2026-11-29))"
-    },
-    {
-      "title": "Shakespeare Up Close: Romeo and Juliet",
-      "venue": "Orange Tree Theatre",
-      "source": "venue-page:orange-tree-theatre",
-      "sourceUrl": null,
-      "kind": "skip-unconfirmed",
-      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2026-11-29))"
     },
     {
       "title": "Solace of Pilgrims at St Mary Magdalene Church",
@@ -791,7 +815,7 @@
       "reason": "already in shows.json as incident-at-vichy-off-west-end-2027 (normalized-equal)"
     },
     {
-      "title": "Lilith",
+      "title": "LILITH",
       "venue": "Arcola Theatre",
       "source": "venue-page:arcola-theatre",
       "sourceUrl": null,
@@ -1012,7 +1036,7 @@
       "source": "venue-page:lyric-hammersmith",
       "sourceUrl": null,
       "kind": "skip-duplicate",
-      "reason": "already in shows.json as liza-pulman-and-joestiloe-hooray-for-holly-off-west-end-2026 (typo-distance=2-of: \"Liza Pulman And JoeStiloe: Hooray For Holly\")"
+      "reason": "already in shows.json as liza-pulman-and-joe-stilgoe-hooray-for-holly-off-west-end-2026 (normalized-equal)"
     },
     {
       "title": "Not Now Bernard",
@@ -1143,6 +1167,14 @@
       "reason": "already in shows.json as la-distance-off-west-end-2026 (normalized-equal)"
     },
     {
+      "title": "The Pelicot Trial",
+      "venue": "Young Vic",
+      "source": "venue-page:young-vic",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "\"The Pelicot Trial\" @ Young Vic fails the London ingest gate (isNonTheaterContent: festival/panel/screening/one-off title or non-theatre venue)"
+    },
+    {
       "title": "What's the F**King Point?",
       "venue": "Young Vic",
       "source": "venue-page:young-vic",
@@ -1159,14 +1191,6 @@
       "reason": "already in shows.json as an-intervention-off-west-end-2027 (normalized-equal)"
     },
     {
-      "title": "Are You Even Indian?",
-      "venue": "Riverside Studios",
-      "source": "venue-page:riverside-studios",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as are-you-even-indian-off-west-end-2026 (normalized-equal)"
-    },
-    {
       "title": "Happy Families (Rehearsed Reading)",
       "venue": "Riverside Studios",
       "source": "venue-page:riverside-studios",
@@ -1181,14 +1205,6 @@
       "sourceUrl": null,
       "kind": "skip-unconfirmed",
       "reason": "venue's dated listing does not confirm a run: only 2 performance(s) listed — a short booking, not a run"
-    },
-    {
-      "title": "In My Own Little World",
-      "venue": "Riverside Studios",
-      "source": "venue-page:riverside-studios",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as in-my-own-little-world-off-west-end-2026 (normalized-equal)"
     },
     {
       "title": "Looking at the Big Sky!",
@@ -1237,6 +1253,14 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as mrs-macbeth-off-west-end-2027 (normalized-equal)"
+    },
+    {
+      "title": "Spinning Yarns",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: only 3 performance(s) listed — a short booking, not a run"
     },
     {
       "title": "The Crimes of Pete",
