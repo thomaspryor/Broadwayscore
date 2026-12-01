@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8555-a",
   "planId": "8e69d7e4-c059-4e34-8da9-e481c8c31b38",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-11-30T13:24:50.224Z",
   "submitter": {
     "name": null,
@@ -160,5 +160,89 @@
         "description": "other-bodies-off-broadway-2026/theatermania--david-gordon.json: isNonReview"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-01T16:45:22.942Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for the-dead-1904-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for the-dead-1904-off-broadway-2026"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-dead-1904-off-broadway-2026/culturesauce--thom-geier.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-dead-1904-off-broadway-2026/culturesauce--thom-geier.json wrongProductionReason: null -> \"BRO-8555: review of the November 2024 Irish Rep run of The Dead, 1904 (published 2024-11-26 to 2024-12-03); the 2026 return engagement has a different cast and opens 2026-12-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-dead-1904-off-broadway-2026/new-york-sun--ar-hoffman.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-dead-1904-off-broadway-2026/new-york-sun--ar-hoffman.json wrongProductionReason: null -> \"BRO-8555: review of the November 2024 Irish Rep run of The Dead, 1904 (published 2024-11-26 to 2024-12-03); the 2026 return engagement has a different cast and opens 2026-12-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-dead-1904-off-broadway-2026/nysr--elysa-gardner.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-dead-1904-off-broadway-2026/nysr--elysa-gardner.json wrongProductionReason: null -> \"BRO-8555: review of the November 2024 Irish Rep run of The Dead, 1904 (published 2024-11-26 to 2024-12-03); the 2026 return engagement has a different cast and opens 2026-12-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-dead-1904-off-broadway-2026/nysr--steven-suskin.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-dead-1904-off-broadway-2026/nysr--steven-suskin.json wrongProductionReason: null -> \"BRO-8555: review of the November 2024 Irish Rep run of The Dead, 1904 (published 2024-11-26 to 2024-12-03); the 2026 return engagement has a different cast and opens 2026-12-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-dead-1904-off-broadway-2026/timeout--unknown.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-dead-1904-off-broadway-2026/timeout--unknown.json wrongProductionReason: null -> \"BRO-8555: review of the November 2024 Irish Rep run of The Dead, 1904 (published 2024-11-26 to 2024-12-03); the 2026 return engagement has a different cast and opens 2026-12-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-dead-1904-off-broadway-2026/amny--matt-windman.json isNonReviewReason: null -> \"manual (not a review): BRO-8555 amNY holiday-shows listicle (nyc-holiday-shows-2026-2027)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-dead-1904-off-broadway-2026/amny--matt-windman.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "other-bodies-off-broadway-2026/theatermania--david-gordon.json isNonReviewReason: null -> \"manual (not a review): BRO-8555 TheaterMania interview with Martin Moran published 2026-11-17 before opening\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "other-bodies-off-broadway-2026/theatermania--david-gordon.json isNonReview: null -> true"
+    }
+  ],
+  "executedIn": "ci"
 }
