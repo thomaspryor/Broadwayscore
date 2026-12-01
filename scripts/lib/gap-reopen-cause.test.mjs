@@ -112,7 +112,6 @@ test('deliberate trims are recognised so a restore never undoes them', () => {
 });
 
 test('restore-lost-recoveries plans only guard-blocked shrinks and skips deliberate trims', () => {
-  const R = require('../restore-lost-recoveries.js');
   const rows = [
     { ts: '2026-11-27T00:21:00Z', reviewKey: 'a/x.json', outcome: 'recovered', strategy: 'REFETCH_FREE', pushedBlob: 'A', bytesAfter: 2601 },
     { ts: '2026-11-30T06:53:00Z', reviewKey: 'a/x.json', outcome: 'reopened', reason: 'recovered_text_lost' },
@@ -137,6 +136,6 @@ test('restore-lost-recoveries plans only guard-blocked shrinks and skips deliber
   current['e/v.json'] = { url, fullText: '', fetchMethod: 'gap-recovery-wayback-earliest' }; // quarantined
   rows.push({ ts: '2026-11-20T00:00:00Z', reviewKey: 'f/u.json', outcome: 'recovered', strategy: 'ARCHIVE', pushedBlob: 'C', bytesAfter: 3000 });
   current['f/u.json'] = { url, fullText: words(500), manualContentTier: 'complete' }; // hand-pasted
-  const plan = R.planRestores(rows, { readCurrent: (k) => current[k], readBlob: (s) => blobs[s] });
+  const plan = C.planRestores(rows, { readCurrent: (k) => current[k], readBlob: (s) => blobs[s] });
   assert.deepEqual(plan.map((p) => p.key), ['a/x.json']);
 });

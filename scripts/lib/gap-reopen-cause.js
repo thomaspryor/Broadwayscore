@@ -156,4 +156,44 @@ function writerOf(subject) {
   return subject.slice(0, 60) || null;
 }
 
-module.exports = { INTACT_RATIO, SAME_URL_FREE_MIN_RATIO, deliberateTrimMarker, isRecoveredText, recoveredTextDowngrade, dropStaleCloneReopens, classifyReopenCause, writerOf, latestRecoveredByKey };
+const REOPEN_LOST = new Set(['recovered_text_lost', 'recovered_file_not_complete']);
+const REJECTION_FIELDS = ['wrongShow', 'wrongProduction', 'wrongArticle', 'isRoundupArticle', 'nonReview', 'wrongFullText', 'duplicateOf', 'duplicateTextOf', 'crossOutletDuplicate', 'isSyndicatedDuplicate', '_locked'];
+/**
+ * Pure (BRO-8632, used by scripts/restore-lost-recoveries.js): which recovered
+ * texts a later writer replaced with a shorter one and may be restored.
+ * @param {Array} rows ledger rows
+ * @param {{readCurrent:(key:string)=>object|null, readBlob:(sha:string)=>object|null}} io
+ */
+function planRestores(rows, { readCurrent, readBlob }) {
+  const L = require('./gap-recovery-ledger');
+  const { urlCanonicallyChanged } = require('./url-change-invariant');
+  const out = [];
+  for (const [key, list] of L.indexRows(rows)) {
+    // Lifecycle rows only: a failed retry (rejected / no_evidence) after a
+    // reopen leaves the text just as lost; an in-flight pending_push does not.
+    const last = list.filter((r) => r.outcome === 'recovered' || r.outcome === 'pending_push' || r.outcome === 'reopened').slice(-1)[0];
+    if (!last) continue;
+    if (!(last.outcome === 'recovered' || (last.outcome === 'reopened' && REOPEN_LOST.has(last.reason)))) continue;
+    const rec = [...list].reverse().find((r) => r.outcome === 'recovered' && r.pushedBlob);
+    if (!rec) continue;
+    const current = readCurrent(key);
+    if (!current) continue;
+    if (deliberateTrimMarker(current)) continue; // cut on purpose (joint split, isolated column)
+    if (REJECTION_FIELDS.some((f) => current[f] != null && current[f] !== false && current[f] !== '')) continue; // judged since: never undo a verdict
+    const cv = current.contentVerification;
+    if (cv && (cv.wrongArticle || cv.wrongProduction || cv.isValid === false)) continue;
+    if (current.manualContentTier === 'complete' || current.manualReview || current.humanReviewText) continue; // hand-supplied text wins
+    if (!String(current.fullText || '').trim()) continue; // emptied on purpose (quarantine); the push restore owns blanks
+    const recovered = readBlob(rec.pushedBlob);
+    if (!recovered || !isRecoveredText(recovered)) continue;
+    if (current.url && recovered.url && urlCanonicallyChanged(recovered.url, current.url)) continue;
+    const cur = typeof current.fullText === 'string' ? current.fullText : '';
+    const gate = recoveredTextDowngrade(recovered, cur);
+    if (!gate.skip) continue;
+    out.push({ key, rec, recovered, current, from: cur.trim().length, to: recovered.fullText.trim().length });
+  }
+  return out;
+}
+
+
+module.exports = { planRestores, INTACT_RATIO, SAME_URL_FREE_MIN_RATIO, deliberateTrimMarker, isRecoveredText, recoveredTextDowngrade, dropStaleCloneReopens, classifyReopenCause, writerOf, latestRecoveredByKey };

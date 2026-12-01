@@ -21,6 +21,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const L = require('./lib/gap-recovery-ledger');
 const G = require('./lib/gap-reopen-cause');
+const { planRestores } = G;
 
 const APPLY = process.argv.includes('--apply');
 if (process.argv.includes('--help') || process.argv.includes('-h')) {
@@ -31,42 +32,9 @@ if (process.argv.includes('--help') || process.argv.includes('-h')) {
 // the teaser-describing ones in CLEAR_IF_ABSENT, which would contradict the restored body.
 const TEXT_FIELDS = ['fullText', 'contentTier', 'contentTierReason', 'textQuality', 'textStatus', 'textWordCount', 'wordCount', 'isFullReview', 'fetchMethod', 'sourceMethod', 'textFetchedAt', 'textRecoveryProvenance', 'archivePath', 'incompleteReason', 'incompleteDetail', 'truncationSignals'];
 const CLEAR_IF_ABSENT = new Set(['incompleteReason', 'incompleteDetail', 'truncationSignals', 'contentTierReason']);
-const REJECTION_FIELDS = ['wrongShow', 'wrongProduction', 'wrongArticle', 'isRoundupArticle', 'nonReview', 'wrongFullText', 'duplicateOf', 'duplicateTextOf', 'crossOutletDuplicate', 'isSyndicatedDuplicate', '_locked'];
-const REOPEN_LOST = new Set(['recovered_text_lost', 'recovered_file_not_complete']);
 
 function blobJson(repo, sha) {
   try { return JSON.parse(execFileSync('git', ['-C', repo, 'cat-file', '-p', sha], { encoding: 'utf8', maxBuffer: 1e8 })); } catch { return null; }
-}
-
-/** Pure: which reviews to restore. */
-function planRestores(rows, { readCurrent, readBlob }) {
-  const { urlCanonicallyChanged } = require('./lib/url-change-invariant');
-  const out = [];
-  for (const [key, list] of L.indexRows(rows)) {
-    // Lifecycle rows only: a failed retry (rejected / no_evidence) after a
-    // reopen leaves the text just as lost; an in-flight pending_push does not.
-    const last = list.filter((r) => r.outcome === 'recovered' || r.outcome === 'pending_push' || r.outcome === 'reopened').slice(-1)[0];
-    if (!last) continue;
-    if (!(last.outcome === 'recovered' || (last.outcome === 'reopened' && REOPEN_LOST.has(last.reason)))) continue;
-    const rec = [...list].reverse().find((r) => r.outcome === 'recovered' && r.pushedBlob);
-    if (!rec) continue;
-    const current = readCurrent(key);
-    if (!current) continue;
-    if (G.deliberateTrimMarker(current)) continue; // cut on purpose (joint split, isolated column)
-    if (REJECTION_FIELDS.some((f) => current[f] != null && current[f] !== false && current[f] !== '')) continue; // judged since: never undo a verdict
-    const cv = current.contentVerification;
-    if (cv && (cv.wrongArticle || cv.wrongProduction || cv.isValid === false)) continue;
-    if (current.manualContentTier === 'complete' || current.manualReview || current.humanReviewText) continue; // hand-supplied text wins
-    if (!String(current.fullText || '').trim()) continue; // emptied on purpose (quarantine); the push restore owns blanks
-    const recovered = readBlob(rec.pushedBlob);
-    if (!recovered || !G.isRecoveredText(recovered)) continue;
-    if (current.url && recovered.url && urlCanonicallyChanged(recovered.url, current.url)) continue;
-    const cur = typeof current.fullText === 'string' ? current.fullText : '';
-    const gate = G.recoveredTextDowngrade(recovered, cur);
-    if (!gate.skip) continue;
-    out.push({ key, rec, recovered, current, from: cur.trim().length, to: recovered.fullText.trim().length });
-  }
-  return out;
 }
 
 function main() {
@@ -133,4 +101,4 @@ function restore({ repo, CP, ledgerPath }) {
 }
 
 if (require.main === module) process.exitCode = main();
-module.exports = { planRestores, TEXT_FIELDS };
+module.exports = { TEXT_FIELDS };
