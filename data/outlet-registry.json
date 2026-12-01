@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Canonical outlet registry - ALL scripts must use this for outlet normalization",
-    "lastUpdated": "2026-12-01T13:41:08.372Z",
+    "lastUpdated": "2026-12-01T18:23:58.475Z",
     "version": "2.1.0",
     "lastChange": "BRO-6610: coverageExpectation re-decided latimes"
   },
@@ -16319,7 +16319,10 @@
       "aliases": [
         "valentine-dsides"
       ],
-      "domain": "valentinedsides.com"
+      "domain": "valentinedsides.com",
+      "region": "london",
+      "regionInferredBy": "backfillMissingOutletRegions (BRO-133)",
+      "regionInferredAt": "2026-12-01T18:23:58.475Z"
     },
     "thestagesofmn": {
       "displayName": "The Stages (Minnesota)",
