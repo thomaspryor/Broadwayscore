@@ -460,7 +460,8 @@ async function main(argv = process.argv.slice(2), deps = {}) {
       // BRO-7333: a comment that leaves the card open must not arm a check that already passes
       // (a `VERIFY (correction): test -f <file on main>` comment re-created the vacuous-card row).
       if (typeof args.comment === 'string') {
-        const closing = target && ['completed', 'canceled', DUPLICATE_STATE_TYPE].includes(target.type);
+        const CLOSED = ['completed', 'canceled', DUPLICATE_STATE_TYPE];
+        const closing = target ? CLOSED.includes(target.type) : CLOSED.includes(issue.state && issue.state.type);
         const vac = require('./lib/vacuous-verify-comment-guard').checkVacuousComment({
           newBody: args.comment,
           description: issue.description,

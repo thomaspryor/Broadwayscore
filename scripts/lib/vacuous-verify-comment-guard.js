@@ -38,6 +38,8 @@ const GUIDANCE = 'Name a check that fails until the work holds: a test or audit 
   + 'If only the owner can judge the outcome (a real email, real traffic), write "VERIFY: owner-judgment" instead. '
   + 'If the work is done, report --status=done.';
 
+const COMMENT_READ_CAP = 250;
+
 function refuseEnabled(env = process.env) {
   return env.LINEAR_COMMENT_VACUOUS_VERIFY_REFUSE !== '0';
 }
@@ -61,7 +63,9 @@ function vacuousCommentReason({ newBody, description = '', comments = [], staysO
   const { vacuousVerifyReason } = require('./linear-issue-create.js');
   const own = existsFn ? vacuousVerifyReason(newBody || '', existsFn) : vacuousVerifyReason(newBody || '');
   if (own) return `this comment's ${own}. ${GUIDANCE}`;
-  if (!checkEffective) return null;
+  // getIssue reads at most 250 comments; past that an older armed comment may be missing,
+  // so the inherited check cannot be judged (fail open, never a false refusal).
+  if (!checkEffective || (comments || []).length >= COMMENT_READ_CAP) return null;
   const gate = require('./verify-gate.js').evaluateVerifiability(description || '', [...(comments || []), newBody || '']);
   if (!gate.armed || !gate.cmd) return null;
   const line = `VERIFY: ${gate.cmd}`;
@@ -77,9 +81,10 @@ function checkVacuousComment(params, env = process.env) {
   try {
     reason = vacuousCommentReason(params);
   } catch (e) {
+    console.error(`⚠️  vacuous-verify check skipped (fail open): ${String(e && e.message).slice(0, 160)}`);
     return { refuse: false, reason: null, error: e.message };
   }
   return { refuse: !!reason && refuseEnabled(env), reason };
 }
 
-module.exports = { vacuousCommentReason, checkVacuousComment, refuseEnabled, GUIDANCE };
+module.exports = { vacuousCommentReason, checkVacuousComment, refuseEnabled, GUIDANCE, COMMENT_READ_CAP };

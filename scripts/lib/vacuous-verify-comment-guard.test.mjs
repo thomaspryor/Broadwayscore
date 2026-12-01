@@ -163,3 +163,10 @@ test('"VERIFY (correction): owner-judgment" supersedes an older vacuous correcti
   assert.equal(g.cmd, null);
   assert.equal(vacuousCommentReason({ newBody: 'VERIFY (correction): owner-judgment', description: 'n/a', comments: [BRO6917_CORRECTION], staysOpen: true, checkEffective: true, existsFn }), null);
 });
+
+test('a card with a possibly truncated comment list is not judged on its inherited check', () => {
+  const many = Array.from({ length: 250 }, (_, i) => `note ${i}`);
+  assert.equal(vacuousCommentReason({ newBody: 'Paused.', description: BRO6965_DESC, comments: many, staysOpen: true, checkEffective: true, existsFn }), null);
+  // the comment's own VERIFY is still judged
+  assert.match(vacuousCommentReason({ newBody: BRO6917_CORRECTION, comments: many, staysOpen: true, checkEffective: true, existsFn }), /google-one-tap/);
+});

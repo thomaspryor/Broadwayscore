@@ -333,7 +333,11 @@ function selectRecheckTargets({ doneCards, launchEntries, windowHours = DEFAULT_
     // older corrections. Only the current card gate can restore a command
     // after that, including a less-specific replacement posted intentionally.
     const currentGate = verifiabilityForCard(card);
-    const retiredSnapshot = [card.notes, card.outcome, ...(Array.isArray(card.comments) ? card.comments : [])]
+    // BRO-7333: a newest "VERIFY: owner-judgment" (no command beside it) retires the
+    // snapshot too: the card now says no command can prove it, so re-running the
+    // dispatch-time one (often a vacuous `test -f` it was parked on) would close it falsely.
+    const ownerJudgmentOnly = !!(currentGate.ownerJudgment && !currentGate.cmd);
+    const retiredSnapshot = ownerJudgmentOnly || [card.notes, card.outcome, ...(Array.isArray(card.comments) ? card.comments : [])]
       .some((text) => evaluateVerifiability(text).kind === 'retracted');
     let verifyCmd = retiredSnapshot ? currentGate.cmd : (launch.verifyCmd || null);
     if (verifyCmd && !retiredSnapshot) {
@@ -356,7 +360,7 @@ function selectRecheckTargets({ doneCards, launchEntries, windowHours = DEFAULT_
       // backstop for a launch row that recorded neither a command nor a reason.
       reason: verifyCmd
         ? null
-        : ((retiredSnapshot && currentGate.reason) || launch.verifyReason || (fallback && fallback.reason) || 'no verify command was captured at dispatch'),
+        : ((retiredSnapshot && currentGate.reason) || (ownerJudgmentOnly && 'owner-judgment: not machine-verifiable') || launch.verifyReason || (fallback && fallback.reason) || 'no verify command was captured at dispatch'),
       skip: null,
     });
   }

@@ -29,6 +29,26 @@ test('BRO-3157: retraction refuses a captured snapshot and its older corrections
   assert.match(out[0].reason, /retracted/);
 });
 
+test('BRO-7333: a newest owner-judgment marker retires the dispatch snapshot (no false auto-close)', () => {
+  const out = selectRecheckTargets({
+    doneCards: [done({ notes: 'VERIFY: npx tsc --noEmit', comments: [
+      'VERIFY (correction): test -f src/lib/google-one-tap.ts',
+      'VERIFY: owner-judgment',
+    ] })],
+    launchEntries: [launch()],
+  });
+  assert.equal(out[0].verifyCmd, null);
+  assert.match(out[0].reason, /owner-judgment/);
+});
+
+test('BRO-7333: a command posted after the owner-judgment marker re-arms the card', () => {
+  const out = selectRecheckTargets({
+    doneCards: [done({ notes: 'VERIFY: owner-judgment', comments: ['VERIFY: node --test tests/unit/new.test.mjs'] })],
+    launchEntries: [launch()],
+  });
+  assert.notEqual(out[0].verifyCmd, null);
+});
+
 test('BRO-3157: a new command after retraction replaces the retired snapshot regardless of rank', () => {
   const out = selectRecheckTargets({
     doneCards: [done({ notes: 'VERIFY: node --test tests/unit/old.test.mjs', comments: [
