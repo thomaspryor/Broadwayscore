@@ -250,9 +250,11 @@ const SHOW_REFRESH_COVERED = 'show-refresh-covered';
  */
 // BRO-8056 (pre-flip finding 2): OPT-IN. The homepage, browse and list pages are
 // fully static (they never read the per-show store), so a skipped build leaves
-// their scores stale until the 3h backstop, while the owner's rule is homepage
-// within ~5 min. Keep the skip off until the homepage reads the store; then set
-// repo variable DEPLOY_SHOW_REFRESH_SKIP_ENABLED=true.
+// their scores stale until the 3h backstop. The owner accepted 3h for browse/lists/
+// rankings (R8, 2026-11-23) but NOT for the homepage (~5 min). Set repo variable
+// DEPLOY_SHOW_REFRESH_SKIP_ENABLED=true only once every surface outside that 3h
+// allowance (homepage first) reads the store, and the anon reader path (not just
+// the service-role reads this gate makes) is proven by show-refresh-store --status.
 function wantsShowRefreshCheck({ gateDisabled, skipDisabled, skipEnabled = false, eventName, decision }) {
   return skipEnabled === true && !gateDisabled && !skipDisabled && eventName === 'schedule' && !!decision && decision.proceed === true && decision.reason === 'data-changed';
 }

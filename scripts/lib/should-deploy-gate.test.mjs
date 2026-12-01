@@ -572,11 +572,11 @@ test('BRO-8236 wiring: code_changed flows from the gate to the coalesce step', a
     // BRO-8056: opt-in; without the enable variable the gate never looks (static homepage would lag).
     assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: false, skipDisabled: false, eventName: 'schedule', decision: dc }), false);
     assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: false, skipDisabled: false, skipEnabled: 'true', eventName: 'schedule', decision: dc }), false, 'only the boolean the env parse produces');
-    assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: false, skipDisabled: true, eventName: 'schedule', decision: dc }), false);
-    assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: true, skipDisabled: false, eventName: 'schedule', decision: dc }), false);
-    assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: false, skipDisabled: false, eventName: 'workflow_dispatch', decision: dc }), false);
+    assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: false, skipDisabled: true, skipEnabled: true, eventName: 'schedule', decision: dc }), false);
+    assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: true, skipDisabled: false, skipEnabled: true, eventName: 'schedule', decision: dc }), false);
+    assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: false, skipDisabled: false, skipEnabled: true, eventName: 'workflow_dispatch', decision: dc }), false);
     for (const reason of ['content-changed', 'staleness-backstop', 'code-changed', 'explicit-ship']) {
-      assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: false, skipDisabled: false, eventName: 'schedule', decision: { proceed: true, reason } }), false, reason);
+      assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: false, skipDisabled: false, skipEnabled: true, eventName: 'schedule', decision: { proceed: true, reason } }), false, reason);
     }
   });
 
