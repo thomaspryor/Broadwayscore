@@ -250,7 +250,9 @@ function extractMorningStarByline(text) {
   const boxes = [...head.matchAll(MS_BOX_RE)].map((m) => m[1]);
   if (!boxes.length) return null;
   const key = (n) => n.toLowerCase().replace(/’/g, "'");
+  let sawCaps = false;
   for (const m of head.matchAll(MS_CAPS_RE)) {
+    sawCaps = true;
     const caps = key(m[1]);
     const hit = boxes.find((b) => key(b) === caps || key(b).endsWith(" " + caps));
     if (hit) {
@@ -258,6 +260,8 @@ function extractMorningStarByline(text) {
       if (name) return { name, known: true };
     }
   }
+  // A capitals name that disagrees with the box is a conflict, not a fallback.
+  if (sawCaps) return null;
   const bracket = /\]\s+(\p{Lu}[\p{Ll}'’-]+\s+\p{Lu}[\p{L}'’-]+)\s+Recent\b/u.exec(head);
   const name = bracket && printedPerson(bracket[1]);
   return name ? { name, known: true } : null;

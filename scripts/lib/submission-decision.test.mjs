@@ -117,13 +117,17 @@ test('dated tour-leg review of a matched show is approved, not held (#1213)', ()
   assert.equal(out.recommendation, 'approve');
   assert.equal(out.validationDetails.isCoveredMarket, true);
   assert.match(out.reasoning, /dated 2026-11-12/);
+  assert.equal(out.declaredRunMatch, silence.id);
 });
 
 test('override never fires without a date inside a declared window', () => {
   assert.equal(approveDeclaredRunReview(heldLlm, [silence], null), heldLlm);           // undated URL (#1213 itself)
   assert.equal(approveDeclaredRunReview(heldLlm, [silence], '2025-06-01'), heldLlm);   // other tour, other year
-  const optOut = { id: silence.id, priorRuns: [{ openingDate: '2025-01-01', closingDate: '2025-03-01', inheritReviews: false }] };
-  assert.equal(approveDeclaredRunReview(heldLlm, [optOut], '2025-02-01'), heldLlm);    // separate production
+  assert.equal(approveDeclaredRunReview(heldLlm, [silence], '2026-11'), heldLlm);      // month-only URL date
+  const prior = { id: silence.id, priorRuns: [{ openingDate: '2025-01-01', closingDate: '2025-03-01' }] };
+  assert.equal(approveDeclaredRunReview(heldLlm, [prior], '2025-02-01'), heldLlm);     // prior runs never force approval
+  const openEnded = { id: silence.id, tourLegs: [{ startDate: '2026-11-04', venue: 'UK tour' }] };
+  assert.equal(approveDeclaredRunReview(heldLlm, [openEnded], '2026-11-12'), heldLlm); // no end date, no override
 });
 
 test('no declared runs, other failures, or unmatched id leave the verdict alone', () => {

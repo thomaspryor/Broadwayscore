@@ -50,7 +50,7 @@ function finalizeLlmRecommendation(llm, matchedOutlet) {
 // classifier only saw "Bristol" and the prompt's "reject touring productions"
 // rule, so it held it as outside our markets. declaredRunsNote tells it about
 // the runs; approveDeclaredRunReview overrules a market-only doubt, but only
-// when the review's date is known and falls inside one of those windows.
+// when the URL's full date falls inside a declared tour leg with an end date.
 // priorRuns marked inheritReviews:false are separate productions (BRO-5732),
 // so they are never listed or used.
 function inheritingPriorRuns(show) {
@@ -71,19 +71,26 @@ function approveDeclaredRunReview(llm, candidates, reviewDate) {
   const v = llm && llm.validationDetails;
   if (!v || v.isCoveredMarket !== false) return llm;
   if (v.isValidUrl !== true || v.isReview !== true || v.isLegitimateOutlet !== true || v.showInDatabase !== true) return llm;
-  if (!reviewDate) return llm;
+  // Full calendar date only: url-date.js returns month-only "YYYY-MM" for some
+  // hosts, which parseDate shifts into the previous month.
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(reviewDate || ''))) return llm;
   const showId = llm.extractedData && llm.extractedData.showId;
   const show = (candidates || []).find(s => s && s.id === showId);
   if (!show) return llm;
-  const { isWithinTourLeg, isWithinPriorRun } = require('./wrong-production-autoclear');
-  const inLeg = isWithinTourLeg(reviewDate, Array.isArray(show.tourLegs) ? show.tourLegs : []);
-  if (!inLeg && !isWithinPriorRun(reviewDate, inheritingPriorRuns(show))) return llm;
+  // Tour legs only, and only with an explicit end date (no 180-day default):
+  // a pre-transfer tour is the same company on the same dates. Prior runs stay
+  // in the prompt note but never force an approval, since the by-date show
+  // re-match ignores them and could move the review to a same-title sibling.
+  const legs = (Array.isArray(show.tourLegs) ? show.tourLegs : []).filter(l => l && typeof l === 'object' && l.startDate && l.endDate);
+  const { isWithinTourLeg } = require('./wrong-production-autoclear');
+  if (!legs.length || !isWithinTourLeg(reviewDate, legs)) return llm;
   return {
     ...llm,
     isValid: true,
     recommendation: 'approve',
+    declaredRunMatch: show.id,
     validationDetails: { ...v, isCoveredMarket: true },
-    reasoning: `Covered: the review is dated ${reviewDate}, inside ${show.title || show.id}'s declared earlier dates of the same production (${declaredRunsNote(show)}). Classifier said: ${llm.reasoning || '(no reason given)'}`,
+    reasoning: `Covered: the review is dated ${reviewDate}, inside ${show.title || show.id}'s declared pre-transfer tour (${declaredRunsNote(show)}). Classifier said: ${llm.reasoning || '(no reason given)'}`,
   };
 }
 

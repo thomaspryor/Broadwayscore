@@ -380,7 +380,9 @@ async function validateSubmission(issueBody) {
       // Issue #1178: prefer the production whose run window contains the review's
       // URL date over a same-title production from another year.
       const resolvedShow = shows.find(s => s.id === resolvedId);
-      const byDate = preferProductionByDate({
+      // BRO-8605: a tour-leg approval already pinned the production; the by-date
+      // matcher only knows current engagements and could move it to a sibling.
+      const byDate = claudeValidation.declaredRunMatch ? null : preferProductionByDate({
         show: resolvedShow, showName: submissionData.showName || resolvedShow?.title,
         shows, reviewDate: extractDateFromUrl(submissionData.reviewUrl)?.date || null,
       });

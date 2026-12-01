@@ -26,4 +26,6 @@ test('capitalised title or caption without a matching author box is not a critic
   assert.equal(extractMorningStarByline('AS YOU LIKE IT is Shakespeare’s pastoral fairy tale, here turned into a triumphant pantomime. Daniel Evans’ new production'), null);
   assert.equal(extractMorningStarByline('SAVING UTOPIA: The ensemble [Pic: X] Recent Book Review'), null);
   assert.equal(extractMorningStarByline(''), null);
+  // conflicting capitals byline vs author box: no guess (Codex ship-check)
+  assert.equal(extractMorningStarByline('Theatre Review / 1 Dec 2026 X: y SIMON PARSONS applauds a play [Pic: Alex Brenner] Peter Mason Recent Theatre Review'), null);
 });
