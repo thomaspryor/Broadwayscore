@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7959-b4-c",
   "planId": "fbcfbeea-243a-4d08-8d58-a1a28903dd1a",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-01T01:04:38.839Z",
   "submitter": {
     "name": null,
@@ -233,5 +233,126 @@
         "description": "BRO-7959: London Theatre review dated October 24th, 2025 of the Hampstead Theatre run (url https://www.londontheatre.co.uk/reviews/the-assembled-parties-review-hampstead-theatre); falls inside the-assembled-parties-off-west-end-2025 (2025-10-17..2025-11-22), not the-assembled-parties-2013."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-01T03:47:50.433Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-assembled-parties-off-west-end-2025"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-assembled-parties-2013/all-that-dazzles-uk--daz-gale.json wrongProductionManualClear: true -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-assembled-parties-2013/all-that-dazzles-uk--daz-gale.json wrongProduction: true -> false"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-assembled-parties-2013/all-that-dazzles-uk--daz-gale.json → the-assembled-parties-off-west-end-2025/all-that-dazzles-uk--daz-gale.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-assembled-parties-2013/artsdesk--helen-hawkins.json wrongProductionManualClear: true -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-assembled-parties-2013/artsdesk--helen-hawkins.json wrongProduction: true -> false"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-assembled-parties-2013/artsdesk--helen-hawkins.json → the-assembled-parties-off-west-end-2025/artsdesk--helen-hawkins.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-assembled-parties-2013/standard--nick-curtis.json wrongProductionManualClear: true -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-assembled-parties-2013/standard--nick-curtis.json wrongProduction: true -> false"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-assembled-parties-2013/standard--nick-curtis.json → the-assembled-parties-off-west-end-2025/standard--nick-curtis.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-assembled-parties-2013/thestage--sam-marlowe.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-assembled-parties-2013/thestage--sam-marlowe.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-assembled-parties-2013/thestage--sam-marlowe.json → the-assembled-parties-off-west-end-2025/thestage--sam-marlowe.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-assembled-parties-2013/whatsonstage--miriam-sallon.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-assembled-parties-2013/whatsonstage--miriam-sallon.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-assembled-parties-2013/whatsonstage--miriam-sallon.json → the-assembled-parties-off-west-end-2025/whatsonstage--miriam-sallon.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-assembled-parties-2013/guardian--emma-john.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-assembled-parties-2013/guardian--emma-john.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-assembled-parties-2013/guardian--emma-john.json → the-assembled-parties-off-west-end-2025/guardian--emma-john.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-assembled-parties-2013/london-theatre--matt-wolf.json wrongProductionManualClear: true -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-assembled-parties-2013/london-theatre--matt-wolf.json wrongProduction: true -> false"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-assembled-parties-2013/london-theatre--matt-wolf.json → the-assembled-parties-off-west-end-2025/london-theatre--matt-wolf.json",
+      "cleared": []
+    }
+  ],
+  "executedIn": "ci"
 }
