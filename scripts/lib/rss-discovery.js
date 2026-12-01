@@ -633,6 +633,9 @@ async function checkRSSFeeds(showTitle, options = {}) {
           'tickets on sale', 'lottery', 'rush policy',
           'research notes', "critic's picks", 'critics picks'];
         if (nonReviewPatterns.some(t => titleLower.includes(t))) continue;
+        // BRO-8597: culture guides and counted lists, on every feed (the opening-window
+        // path checks it too).
+        if (isListicleHeadline(item.title, showTitle)) continue;
 
         // Check for review-like keywords in title (applied to all feeds)
         const isReviewLike = titleLower.includes('review') ||

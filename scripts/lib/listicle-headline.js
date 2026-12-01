@@ -13,8 +13,13 @@
 // and was scored as a 74 review of A Kidman Carol). Matches a counted list
 // ("25 Best ...", "12 Notable ..."), recommendation/guide wording, or a
 // headline naming three or more other media.
-const LISTICLE_COUNT = /^\s*(?:the\s+)?\d+\s+(?:best|notable|new|great|top|must|essential|things|shows|plays|musicals|events|picks|releases|holiday|ways|reasons)\b/i;
-const LISTICLE_WORDING = /\b(?:new releases|things to (?:do|see|watch|read|hear)|what to (?:see|watch|stream|read|do)|to-do list|gift guide|holiday guide|culture (?:guide|calendar|picks)|(?:this|the) week(?:end)?(?:'s|’s)? (?:best|picks)|our picks)\b/i;
+const NUM = '(?:\\d{1,3}|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|twenty-five|thirty|fifty)';
+// The count may follow a short kicker ("Theater Guide: 10 Best ..."). At most three
+// digits, so a year ("Miss Julie 1925 New Year's") is not a count. "Theatre Guide"
+// and "to-do list" are left out of the wording: New York Theatre Guide is a review
+// outlet, and "Godot's To-Do List" is a play.
+const LISTICLE_COUNT = new RegExp(`^\\s*(?:(?![^:]*review)[^:]{1,30}:\\s*)?(?:the\\s+)?${NUM}\\s+(?:best|notable|new|great|top|must|essential|things|shows|plays|musicals|events|picks|releases|holiday|fall|spring|summer|winter|ways|reasons)\\b`, 'i');
+const LISTICLE_WORDING = /\b(?:new releases|things to (?:do|see|watch|read|hear)|what to (?:see|watch|stream|read|do)|gift guide|holiday guide|culture (?:guide|calendar|picks)|(?:this|the) week(?:end)?(?:'s|’s)? (?:best|picks)|our picks|(?:shows|plays|musicals) to see)\b/i;
 // Round-up shapes that hold even when the headline says "review": the show
 // named as one of many ("X and 11 other shows to see") or a periodic digest.
 const ROUNDUP_ALWAYS = /\band \d+ (?:other|more)\b|\b(?:the )?(?:week|weekend|month|year) in review\b|\bweekend review\b/i;

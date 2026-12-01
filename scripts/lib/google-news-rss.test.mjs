@@ -462,3 +462,23 @@ test('BRO-8597: a show listed among others, or a weekly digest, is a round-up ev
   assert.equal(isListicleHeadline('A Kidman Carol review: Nicole Kidman haunts Dickens', t), false);
   assert.equal(isListicleHeadline('A Kidman Carol is a gift that keeps on giving', t), false);
 });
+
+test('BRO-8597: spelled-out counts, kicker prefixes and seasonal lists are round-ups', () => {
+  const { isListicleHeadline } = require('./listicle-headline.js');
+  for (const h of ['Ten Best Plays to See in New York This Fall', 'Theater Guide: 10 Best Shows to See Right Now',
+    '10 Fall Shows to See in New York', 'Holiday shows to see in New York this December']) {
+    assert.equal(isListicleHeadline(h, ['A Kidman Carol']), true, h);
+  }
+  for (const h of ['Review: Two Strangers (Carry a Cake Across New York) is a delight', 'Review: Ten Best Friends sings',
+    'Theater review: a fall season opener worth seeing']) {
+    assert.equal(isListicleHeadline(h, []), false, h);
+  }
+});
+
+test('BRO-8597: outlet names, years and play titles from the 15k-headline sweep stay accepted', () => {
+  const { isListicleHeadline } = require('./listicle-headline.js');
+  for (const h of ['New York Theatre Guide - A Kidman Carol', 'Vegas Theatre Guide - The Notebook: Three Allies, Three Noahs, One Good Cry',
+    "Miss Julie 1925 New Year's! - The Front Row Center", "Krapp's Last Tape / Godot's To-Do List"]) {
+    assert.equal(isListicleHeadline(h, []), false, h);
+  }
+});
