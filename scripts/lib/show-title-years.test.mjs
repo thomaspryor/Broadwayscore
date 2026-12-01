@@ -11,7 +11,11 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { showTitleYears, isShowTitleYear, urlYearNoteIsShowTitleYear, urlYearsExcludingTitle } = require('./show-title-years.js');
+const { showTitleYears, isShowTitleYear, urlYearNoteIsShowTitleYear, urlYearsExcludingTitle, firstPathYearExcludingTitle, compactDateYear } = require('./show-title-years.js');
+const { isUrlYearOutsideWindow } = require('./content-filters.js');
+const { urlPathYear } = require('./other-production-signal.js');
+const fs = require('node:fs');
+const path = require('node:path');
 const { shouldAutoClearWrongProductionUrlYear } = require('./wrong-production-autoclear.js');
 const { evaluateUrlYearGuard } = require('./review-guards.js');
 
@@ -70,4 +74,67 @@ test('evaluateUrlYearGuard skips a title-year path segment', () => {
   assert.equal(r.detectedYear, null);
   const r2 = evaluateUrlYearGuard({ url: 'https://example.com/1984/2014/review/' }, show, guardEntry);
   assert.equal(r2.detectedYear, 2014);
+});
+
+test('a title year followed by a month segment is a real date and is kept', () => {
+  assert.deepEqual(urlYearsExcludingTitle('https://x.com/1984/06/1984-review/', { title: '1984' }), [1984]);
+  assert.equal(firstPathYearExcludingTitle('https://x.com/1984/06/review/', { title: '1984' }), 1984);
+  assert.equal(firstPathYearExcludingTitle('https://x.com/shows/1984/2014/review/', { title: '1984' }), 2014);
+  assert.equal(firstPathYearExcludingTitle('https://x.com/shows/1984/review/', { title: '1984' }), null);
+  // Non-title shows: identical to the old first-segment read.
+  assert.equal(firstPathYearExcludingTitle('https://x.com/1985/2019/review/', 'Hamilton'), 1985);
+});
+
+test('self-heal keeps the flag when a YYYYMMDD suffix shows an old date', () => {
+  const note = 'URL contains year 1972 but show opens in 2026 — likely review of different production';
+  assert.equal(compactDateYear('https://www.broadwayworld.com/article/Review-1972-20141105'), 2014);
+  assert.equal(urlYearNoteIsShowTitleYear(note, SHOW_1972, 'https://www.broadwayworld.com/article/Review-1972-20141105'), false);
+  assert.equal(urlYearNoteIsShowTitleYear(note, SHOW_1972, 'https://www.broadwayworld.com/article/Review-1972-20261105'), true);
+});
+
+test('ingest-time isUrlYearOutsideWindow skips a bare title-year segment', () => {
+  const show = { title: '1984' };
+  // Old behaviour (no titles): /1984/ on a 2017 show is "outside the window".
+  assert.equal(isUrlYearOutsideWindow('https://www.newyorktheatreguide.com/reviews/1984/', 2017, 2017), true);
+  assert.equal(isUrlYearOutsideWindow('https://www.newyorktheatreguide.com/reviews/1984/', 2017, 2017, show), false);
+  assert.equal(isUrlYearOutsideWindow('https://x.com/2012/03/1984-review/', 2017, 2017, show), true);
+});
+
+test('other-production-signal urlPathYear skips a bare title-year segment', () => {
+  assert.equal(urlPathYear('https://x.com/reviews/1984/', { title: '1984' }), null);
+  assert.equal(urlPathYear('https://x.com/reviews/1984/'), 1984);
+  assert.equal(urlPathYear('https://x.com/2023/06/1984-review/', { title: '1984' }), 2023);
+});
+
+// Class guard (BRO-8591): a bare "/YYYY/" URL-year read (no month after it)
+// must go through show-title-years, or a show titled with a year is read as
+// another production. New readers fail here until they use the helper or are
+// listed with a reason.
+test('class guard: bare /YYYY/ URL-year readers use show-title-years', () => {
+  const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+  const ALLOW = new Map([
+    // Log line only, after isUrlYearOutsideWindow (title-aware) already decided.
+    ['scrape-playbill-verdict.js', 'log line after title-aware isUrlYearOutsideWindow'],
+    ['scrape-bww-reviews.js', 'log line + "any year signal" presence check; decision is title-aware isUrlYearOutsideWindow'],
+    // Theatre Record /archive/YYYY/ is the archive year, never a show-title slug.
+    ['pending-triage.js', 'theatreRecordUrl /archive/YYYY/ year'],
+    // The trade-outlet clear treats an old URL year as a reason NOT to clear, so a
+    // title year can only make it more conservative, never set a flag.
+    ['wrong-production-autoclear.js', 'URL year can only block a clear'],
+  ]);
+  const BARE = /\\\/\(\(\?:19\|20\)\\d(?:\{2\}|\\d)\)\\\/(?!\((?:\?:)?0\[1-9\]|\(\\d\{1,2\}\))/;
+  const offenders = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) { if (!['node_modules', 'one-off', 'archive'].includes(e.name)) walk(p); continue; }
+      if (!/\.(c?js|mjs)$/.test(e.name) || /\.test\./.test(e.name)) continue;
+      const src = fs.readFileSync(p, 'utf8');
+      if (!BARE.test(src)) continue;
+      if (src.includes('show-title-years') || ALLOW.has(e.name)) continue;
+      offenders.push(path.relative(root, p));
+    }
+  };
+  walk(root);
+  assert.deepEqual(offenders, [], `bare URL-year readers without show-title-years: ${offenders.join(', ')}`);
 });

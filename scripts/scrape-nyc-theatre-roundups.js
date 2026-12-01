@@ -297,7 +297,7 @@ async function scrapeNYCTheatreRoundups() {
         const cachedClosingYear = show.closingDate ? new Date(show.closingDate).getFullYear() : null;
         for (const review of reviews) {
           // URL year guard: skip if URL year is clearly outside production window
-          if (review.url && isUrlYearOutsideWindow(review.url, cachedOpeningYear, cachedClosingYear)) {
+          if (review.url && isUrlYearOutsideWindow(review.url, cachedOpeningYear, cachedClosingYear, show)) {
             console.log(`  [SKIP] ${review.outlet}: URL year outside production window`);
             continue;
           }
@@ -374,7 +374,7 @@ async function scrapeNYCTheatreRoundups() {
       const fetchClosingYear = show.closingDate ? new Date(show.closingDate).getFullYear() : null;
       for (const review of reviews) {
         // URL year guard: skip if URL year is clearly outside production window
-        if (review.url && isUrlYearOutsideWindow(review.url, fetchOpeningYear, fetchClosingYear)) {
+        if (review.url && isUrlYearOutsideWindow(review.url, fetchOpeningYear, fetchClosingYear, show)) {
           console.log(`    [SKIP] ${review.outlet}: URL year outside production window`);
           continue;
         }

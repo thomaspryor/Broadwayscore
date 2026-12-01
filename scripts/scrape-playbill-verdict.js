@@ -351,7 +351,7 @@ async function processShowViaGoogle(show, showId, shows) {
         ? new Date(show.closingDate).getFullYear() : null;
 
       for (const link of reviewLinks) {
-        if (isUrlYearOutsideWindow(link.url, cacheOpeningYear, cacheClosingYear)) {
+        if (isUrlYearOutsideWindow(link.url, cacheOpeningYear, cacheClosingYear, show)) {
           const urlYear = link.url.match(/\/((?:19|20)\d{2})\//)?.[1];
           console.log(`    [SKIP] ${link.outletDomain}: URL year ${urlYear} outside production window`);
           stats.skippedOffBroadway++;
@@ -455,7 +455,7 @@ async function processShowViaGoogle(show, showId, shows) {
 
         for (const link of reviewLinks) {
           // URL year validation: skip if URL year is clearly outside production window
-          if (isUrlYearOutsideWindow(link.url, showOpeningYear, showClosingYear)) {
+          if (isUrlYearOutsideWindow(link.url, showOpeningYear, showClosingYear, show)) {
             const urlYear = link.url.match(/\/((?:19|20)\d{2})\//)?.[1];
             console.log(`    [SKIP] ${link.outletDomain}: URL year ${urlYear} outside production window`);
             stats.skippedOffBroadway++;
@@ -814,7 +814,7 @@ async function scrapePlaybillVerdict() {
 
     for (const link of reviewLinks) {
       // URL year validation: skip if URL year is clearly outside production window
-      if (isUrlYearOutsideWindow(link.url, showOpeningYear, showClosingYear)) {
+      if (isUrlYearOutsideWindow(link.url, showOpeningYear, showClosingYear, showEntry)) {
         const urlYear = link.url.match(/\/((?:19|20)\d{2})\//)?.[1];
         console.log(`    [SKIP] ${link.outletDomain}: URL year ${urlYear} outside production window`);
         stats.skippedOffBroadway++;

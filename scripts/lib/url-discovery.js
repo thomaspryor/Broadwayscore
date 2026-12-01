@@ -1582,7 +1582,7 @@ async function _discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
     // NOTHING downstream rejects. [GUARD:PRIOR-RUN-DISCOVERY]
     const openYear = showInfo.year ? parseInt(showInfo.year) : null;
     const closeYear = showInfo.closingDate ? new Date(showInfo.closingDate).getFullYear() : null;
-    if (openYear && isUrlYearOutsideWindow(url, openYear, closeYear)
+    if (openYear && isUrlYearOutsideWindow(url, openYear, closeYear, showInfo)
         && !isUrlYearInPriorRun(url, showInfo.priorRuns)
         && !isUrlYearInTourLeg(url, showInfo.tourLegs)) {
       log(`    [SKIP] URL year outside production window: ${url}`);

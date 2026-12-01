@@ -26,6 +26,7 @@
  */
 
 const fs = require('fs');
+const { firstPathYearExcludingTitle, isShowTitleYear } = require('./lib/show-title-years');
 const path = require('path');
 const { matchTitleToShow, loadShows, cleanExternalTitle } = require('./lib/show-matching');
 const { normalizeOutlet, normalizeCritic, generateReviewFilename, findExistingReviewFile, resolveOutletFromUrlIfPathInformed, getOutletDisplayName } = require('./lib/review-normalization');
@@ -165,11 +166,15 @@ const GENERIC_WORDS = new Set([
 
 // Extract year from SERP result URL path or title
 // Returns null when no year found (expected for many outlets — harmless)
-function extractYearFromSerpResult(result) {
-  const urlMatch = (result.url || '').match(/\/((?:19|20)\d{2})\//);
-  if (urlMatch) return parseInt(urlMatch[1]);
-  const titleMatch = (result.title || '').match(/\b((?:19|20)\d{2})\b/);
-  if (titleMatch) return parseInt(titleMatch[1]);
+// BRO-8591: years inside the candidate show title ("'1984' Review") are the
+// title, not a production year, so they are skipped in both URL and SERP title.
+function extractYearFromSerpResult(result, candidateTitle) {
+  const urlYear = firstPathYearExcludingTitle(result.url || '', candidateTitle);
+  if (urlYear) return urlYear;
+  for (const m of (result.title || '').matchAll(/\b((?:19|20)\d{2})\b/g)) {
+    const y = parseInt(m[1]);
+    if (!isShowTitleYear(y, candidateTitle)) return y;
+  }
   return null;
 }
 
@@ -185,7 +190,7 @@ function matchResultToShow(result, config, shows) {
   if (!candidateTitle) return null;
 
   candidateTitle = cleanExternalTitle(candidateTitle);
-  const serpYear = extractYearFromSerpResult(result);
+  const serpYear = extractYearFromSerpResult(result, candidateTitle);
   const matched = matchTitleToShow(candidateTitle, shows, { market: 'broadway', ...(serpYear ? { year: serpYear } : {}) });
   if (!matched?.show) return null;
   if (matched.confidence !== 'high') return null;
@@ -271,7 +276,7 @@ async function discoverForOutlet(outletId, config, shows, opts) {
       if (matchedShow?.openingDate) {
         const openYear = new Date(matchedShow.openingDate).getFullYear();
         const closeYear = matchedShow.closingDate ? new Date(matchedShow.closingDate).getFullYear() : null;
-        if (isUrlYearOutsideWindow(result.url, openYear, closeYear)) {
+        if (isUrlYearOutsideWindow(result.url, openYear, closeYear, matchedShow)) {
           stats.urlYearSkipped = (stats.urlYearSkipped || 0) + 1;
           console.log(`    ⊘ URL year outside window for ${match.id} — skipping`);
           continue;

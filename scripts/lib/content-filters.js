@@ -170,10 +170,18 @@ function nytgSuffixYear(url, now = new Date()) {
   return curtainupSuffixYear(`https://www.curtainup.com${u.pathname}`, now);
 }
 
-function isUrlYearOutsideWindow(url, openingYear, closingYear) {
+/**
+ * @param {string} url
+ * @param {number} openingYear
+ * @param {number} [closingYear]
+ * @param {object|string|string[]} [titles] - the show ({ title, akaTitles }) or
+ *   its title(s). BRO-8591: a bare /YYYY/ segment that is the show's own title
+ *   year ("/1984/" on the show "1984") is not the article's year.
+ */
+function isUrlYearOutsideWindow(url, openingYear, closingYear, titles) {
   if (!url || !openingYear) return false;
-  const m = url.match(/\/((?:19|20)\d{2})\//);
-  const urlYear = m ? parseInt(m[1]) : (curtainupSuffixYear(url) || nytgSuffixYear(url));
+  const pathYear = require('./show-title-years').firstPathYearExcludingTitle(url, titles);
+  const urlYear = pathYear || (curtainupSuffixYear(url) || nytgSuffixYear(url));
   if (!urlYear) return false;
   // If show is still running (no closingYear), allow up to current year + 1
   const currentYear = new Date().getFullYear();

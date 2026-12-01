@@ -45,24 +45,31 @@ function isShowTitleYear(year, input) {
 }
 
 /**
- * True when a "URL contains year N but show opens in Y" wrongProductionNote
- * came only from the show's own title: N is a title year AND, with title
- * years removed, the URL has no other year more than 2 from Y (the
- * standalone guard's own threshold). Without `url` the second check cannot
- * run, so the answer is false (never clear on the note alone).
+ * True when the year token ending at `endIdx` in `url` is followed by a month
+ * segment ("/1984/06/", "-1976-11-"): that is a real date, so a title year in
+ * that position is NOT skipped (Codex review, BRO-8591).
  */
-function urlYearNoteIsShowTitleYear(note, input, url) {
-  if (!note || typeof note !== 'string' || !url) return false;
-  const m = note.match(/URL contains year (\d{4})(?: but show opens in (\d{4}))?/);
-  if (!m || !isShowTitleYear(parseInt(m[1], 10), input)) return false;
-  if (!m[2]) return false;
-  const showYear = parseInt(m[2], 10);
-  return !urlYearsExcludingTitle(url, input).some((y) => Math.abs(y - showYear) > 2);
+function followedByMonth(url, endIdx) {
+  return /^[/\-_.](0[1-9]|1[0-2])(?=[/\-_.]|$)/.test(url.slice(endIdx));
 }
 
 /**
- * Years in a URL bounded by / - _ . or end of string, minus the show's title
- * years. Used by rebuild-all-reviews.js's URL-YEAR-STANDALONE guard.
+ * Year of a structured YYYYMMDD date suffix (BWW article ids,
+ * "...-20261105"). Always a date, never a title, so never skipped.
+ */
+function compactDateYear(url, { min = 1950, max = 2030 } = {}) {
+  if (!url || typeof url !== 'string') return null;
+  const m = url.match(/-((?:19|20)\d{2})(0[1-9]|1[0-2])([0-2]\d|3[01])\d{0,2}(?:[/?#]|$)/);
+  if (!m) return null;
+  const y = parseInt(m[1], 10);
+  return y >= min && y <= max ? y : null;
+}
+
+/**
+ * Years in a URL bounded by / - _ . or end of string, minus bare occurrences
+ * of the show's title years (a title year followed by a month segment is a
+ * date and is kept). Used by rebuild-all-reviews.js's URL-YEAR-STANDALONE
+ * guard and the ingest-time isUrlYearOutsideWindow.
  * @param {string} url
  * @param {object|string|string[]} titles - show ({ title, akaTitles }) or title(s)
  * @param {{ min?: number, max?: number }} [range]
@@ -74,9 +81,57 @@ function urlYearsExcludingTitle(url, titles, { min = 1950, max = 2030 } = {}) {
   const out = [];
   for (const m of url.matchAll(/[/\-_.]((?:19|20)\d\d)(?=[/\-_.]|$)/g)) {
     const y = parseInt(m[1], 10);
-    if (y >= min && y <= max && !skip.has(y)) out.push(y);
+    if (y < min || y > max) continue;
+    if (skip.has(y) && !followedByMonth(url, m.index + m[0].length)) continue;
+    out.push(y);
   }
   return out;
 }
 
-module.exports = { showTitleYears, isShowTitleYear, urlYearNoteIsShowTitleYear, urlYearsExcludingTitle };
+/**
+ * First /YYYY/ path segment that is not a bare title year, or null.
+ * Shared by the readers that take "the URL's path year" (review-guards
+ * evaluateUrlYearGuard, content-filters isUrlYearOutsideWindow,
+ * audit-wrong-production-reviews).
+ */
+function firstPathYearExcludingTitle(url, titles, { min = 0, max = 9999 } = {}) {
+  if (!url || typeof url !== 'string') return null;
+  const skip = showTitleYears(titles);
+  for (const m of url.matchAll(/\/((?:19|20)\d{2})(?=\/)/g)) {
+    const y = parseInt(m[1], 10);
+    if (y < min || y > max) continue;
+    if (skip.has(y) && !followedByMonth(url, m.index + m[0].length)) continue;
+    return y;
+  }
+  return null;
+}
+
+/**
+ * True when a "URL contains year N but show opens in Y" wrongProductionNote
+ * came only from the show's own title: N is a title year AND, with bare title
+ * years removed, the URL has no other year (path/slug or YYYYMMDD suffix)
+ * more than 2 from Y (the standalone guard's own threshold). Without `url`
+ * the second check cannot run, so the answer is false (never clear on the
+ * note alone).
+ */
+function urlYearNoteIsShowTitleYear(note, input, url) {
+  if (!note || typeof note !== 'string' || !url) return false;
+  const m = note.match(/URL contains year (\d{4})(?: but show opens in (\d{4}))?/);
+  if (!m || !isShowTitleYear(parseInt(m[1], 10), input)) return false;
+  if (!m[2]) return false;
+  const showYear = parseInt(m[2], 10);
+  const years = urlYearsExcludingTitle(url, input);
+  const compact = compactDateYear(url);
+  if (compact != null) years.push(compact);
+  return !years.some((y) => Math.abs(y - showYear) > 2);
+}
+
+module.exports = {
+  showTitleYears,
+  isShowTitleYear,
+  urlYearNoteIsShowTitleYear,
+  urlYearsExcludingTitle,
+  firstPathYearExcludingTitle,
+  compactDateYear,
+  followedByMonth,
+};

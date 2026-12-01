@@ -1118,7 +1118,7 @@ async function processShow(show, showId, options = {}) {
 
       for (const review of reviews) {
         // URL year guard: skip if URL year is clearly outside production window
-        if (review.url && isUrlYearOutsideWindow(review.url, showOpeningYear, showClosingYear)) {
+        if (review.url && isUrlYearOutsideWindow(review.url, showOpeningYear, showClosingYear, show)) {
           const urlYear = review.url.match(/\/((?:19|20)\d{2})\//)?.[1];
           console.log(`    [SKIP] ${review.outlet}: URL year ${urlYear} outside production window`);
           stats.skippedGuards++;
@@ -1214,7 +1214,7 @@ async function processShow(show, showId, options = {}) {
         }
 
         // URL year guard: skip if URL year is clearly outside production window
-        if (review.url && isUrlYearOutsideWindow(review.url, showOpeningYear, showClosingYear)) {
+        if (review.url && isUrlYearOutsideWindow(review.url, showOpeningYear, showClosingYear, show)) {
           const urlYear = review.url.match(/\/((?:19|20)\d{2})\//)?.[1];
           console.log(`    [SKIP] ${review.outlet}: URL year ${urlYear} outside production window`);
           stats.skippedGuards++;

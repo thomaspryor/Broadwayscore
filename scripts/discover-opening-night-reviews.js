@@ -444,7 +444,7 @@ async function main() {
         // Skip results where URL year falls outside the show's production window
         const openYear = year && year.length === 4 ? parseInt(year) : null;
         const closeYear = show.closingDate ? new Date(show.closingDate).getFullYear() : null;
-        if (openYear && isUrlYearOutsideWindow(url, openYear, closeYear)) {
+        if (openYear && isUrlYearOutsideWindow(url, openYear, closeYear, show)) {
           console.log(`    [SKIP] URL year outside production window for ${showId}`);
           continue;
         }
@@ -578,7 +578,7 @@ async function main() {
       // Skip results where URL year falls outside the show's production window
       const openYearNews = year && year.length === 4 ? parseInt(year) : null;
       const closeYearNews = show.closingDate ? new Date(show.closingDate).getFullYear() : null;
-      if (openYearNews && isUrlYearOutsideWindow(url, openYearNews, closeYearNews)) {
+      if (openYearNews && isUrlYearOutsideWindow(url, openYearNews, closeYearNews, show)) {
         console.log(`    [SKIP] URL year outside production window for ${showId}`);
         continue;
       }
@@ -687,7 +687,7 @@ async function main() {
         }
         const openYearWeb = year && year.length === 4 ? parseInt(year) : null;
         const closeYearWeb = show.closingDate ? new Date(show.closingDate).getFullYear() : null;
-        if (openYearWeb && isUrlYearOutsideWindow(url, openYearWeb, closeYearWeb)) {
+        if (openYearWeb && isUrlYearOutsideWindow(url, openYearWeb, closeYearWeb, show)) {
           console.log(`    [SKIP] URL year outside production window for ${showId}`);
           continue;
         }

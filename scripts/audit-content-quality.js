@@ -19,6 +19,7 @@
  */
 
 const fs = require('fs');
+const { firstPathYearExcludingTitle, isShowTitleYear, followedByMonth } = require('./lib/show-title-years');
 const path = require('path');
 const { foldDiacritics } = require('./lib/title-match');
 
@@ -291,7 +292,7 @@ function checkWrongProduction(fullText, show, relPath, data) {
   // runs may have earlier URLs
   if (data.url && show.openingDate) {
     try {
-      const urlYear = extractYearFromUrl(data.url);
+      const urlYear = extractYearFromUrl(data.url, show);
       const showYear = new Date(show.openingDate).getFullYear();
       // URL year before show opened by >3 years, or after by >5 years
       if (urlYear && ((showYear - urlYear > 3) || (urlYear - showYear > 5))) {
@@ -433,14 +434,18 @@ function normalizeUrl(url) {
   }
 }
 
-function extractYearFromUrl(url) {
+function extractYearFromUrl(url, show) {
   // Match year-like segments in URL paths: /2024/04/ or /2024-04-19 or /2024/
   // Must be a plausible year (1990-2030) to avoid matching article IDs like /6910/
-  const match = url.match(/\/((?:19|20)\d{2})\//);
-  if (match) return parseInt(match[1]);
+  // BRO-8591: a bare /YYYY/ that is the show's own title year is skipped.
+  const pathYear = firstPathYearExcludingTitle(url, show);
+  if (pathYear) return pathYear;
 
-  const match2 = url.match(/\/((?:19|20)\d{2})-/);
-  if (match2) return parseInt(match2[1]);
+  for (const m of url.matchAll(/\/((?:19|20)\d{2})(?=-)/g)) {
+    const y = parseInt(m[1]);
+    if (isShowTitleYear(y, show) && !followedByMonth(url, m.index + m[0].length)) continue;
+    return y;
+  }
 
   return null;
 }

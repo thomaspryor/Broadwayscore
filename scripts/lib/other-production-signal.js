@@ -66,13 +66,16 @@ function urlEditionMarket(url) {
   return null;
 }
 
-/** A /YYYY/ path segment (Guardian /stage/2023/jun/18/, WordPress /2023/06/). */
-function urlPathYear(url) {
+/**
+ * A /YYYY/ path segment (Guardian /stage/2023/jun/18/, WordPress /2023/06/).
+ * BRO-8591: pass the show to skip a bare segment that is its own title year
+ * ("/1984/" on the show "1984").
+ */
+function urlPathYear(url, show) {
   if (!url) return null;
   let pathname;
   try { pathname = new URL(url).pathname; } catch { return null; }
-  const m = pathname.match(/\/((?:19|20)\d{2})\//);
-  return m ? parseInt(m[1], 10) : null;
+  return require('./show-title-years').firstPathYearExcludingTitle(pathname, show);
 }
 
 function productionStart(show) {
@@ -207,7 +210,7 @@ function otherProductionSignal(review, show, opts = {}) {
   const start = productionStart(show);
   if (start) {
     // 3. url year: a /2023/ path on a production whose previews began in 2026.
-    const y = urlPathYear(url);
+    const y = urlPathYear(url, show);
     const startYear = new Date(start.ms).getUTCFullYear();
     // The year the grace window opens: a December review of a show whose
     // previews start in January is not "another year's production".

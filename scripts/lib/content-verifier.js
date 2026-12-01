@@ -28,7 +28,7 @@ const { applyOwnVenueTourCarveout } = require('./tour-stop-carveout');
 const { buildVenueContext: _expandVenueContext } = require('./venue-aliases');
 const { companiesInBuilding } = require('./nonprofit-venues');
 const { getCvStyle } = require('./outlet-canonicalize');
-const { showTitleYears } = require('./show-title-years');
+const { firstPathYearExcludingTitle } = require('./show-title-years');
 const { hasOpinionLanguage, stripLeadingJsonBlob } = require('./content-quality');
 const { stripConsentLayerPrefix } = require('./text-cleaning');
 const { buildClassifySample, applySampleMarkerCarveout, isSampled } = require('./classify-sample');
@@ -149,18 +149,17 @@ function _cvParseDate(dateStr) {
  */
 function _extractUrlYear(url, titles) {
   if (!url || typeof url !== 'string') return null;
-  const skip = showTitleYears(titles);
-  const plausible = (y) => y >= 1990 && y <= new Date().getFullYear() + 1 && !skip.has(y);
-  // Try /YYYY/ path segments first (Variety, NYT, Guardian, etc.)
-  for (const m of url.matchAll(/\/((?:19|20)\d{2})(?=\/)/g)) {
-    const y = parseInt(m[1], 10);
-    if (plausible(y)) return y;
-  }
-  // Fallback: YYYYMMDD suffix (BWW article IDs)
+  const max = new Date().getFullYear() + 1;
+  // Try /YYYY/ path segments first (Variety, NYT, Guardian, etc.); a bare
+  // title-year segment is skipped, a dated one ("/1992/05/") is not.
+  // Out-of-range first segment falls through to the suffix, as before.
+  const pathYear = firstPathYearExcludingTitle(url, titles);
+  if (pathYear && pathYear >= 1990 && pathYear <= max) return pathYear;
+  // Fallback: YYYYMMDD suffix (BWW article IDs). Always a date, never skipped.
   const suffixMatch = url.match(/-((?:19|20)\d{2})(\d{2})(\d{2})\d{0,2}(?:[/?#]|$)/);
   if (suffixMatch) {
     const y = parseInt(suffixMatch[1], 10);
-    if (plausible(y)) return y;
+    if (y >= 1990 && y <= max) return y;
   }
   return null;
 }

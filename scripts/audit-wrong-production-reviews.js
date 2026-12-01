@@ -19,7 +19,7 @@
  */
 
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
-const { isShowTitleYear } = require('./lib/show-title-years');
+const { firstPathYearExcludingTitle } = require('./lib/show-title-years');
 const fs = require('fs');
 const path = require('path');
 const { listShowDirs } = require('./lib/list-show-dirs');
@@ -357,13 +357,12 @@ function checkDateMismatch(reviewData, expectedYear, showData = null) {
 
   // Check URL for wrong year
   if (reviewData.url) {
-    const urlYearMatch = reviewData.url.match(/\/(\d{4})\//);
-    if (urlYearMatch) {
-      const urlYear = parseInt(urlYearMatch[1]);
-      // Only flag if the year is SIGNIFICANTLY earlier (not just previous year for previews).
-      // BRO-8591: a year that is part of the show's own title is not the article year.
-      if (urlYear < earliestValidYear && urlYear >= 2000
-          && !isShowTitleYear(urlYear, showData)) {
+    // BRO-8591: a bare path segment that is the show's own title year is not
+    // the article year; look past it to the first real date segment.
+    const urlYear = firstPathYearExcludingTitle(reviewData.url, showData);
+    if (urlYear) {
+      // Only flag if the year is SIGNIFICANTLY earlier (not just previous year for previews)
+      if (urlYear < earliestValidYear && urlYear >= 2000) {
         issues.push({
           type: 'url_year_mismatch',
           found: urlYear,
