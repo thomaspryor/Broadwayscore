@@ -76,3 +76,34 @@ test('BRO-8535: a regional show with an on-sale matched TodayTix listing is not 
   assert.equal(hasTourTickets(show, {}, { 'cult-of-love-regional-2026': { url: 'u', onSale: false } }), false);
   assert.equal(hasTourTickets(show, {}), false);
 });
+
+// BRO-7833: the site's poster slot falls back poster -> thumbnail -> hero
+// (ShowImage source chains), so a show whose thumbnail or hero renders is not
+// a blank-poster gap. Only a show with no renderable image at all is high.
+test('no poster but a renderable thumbnail or hero is medium poster_from_fallback, not missing_poster (BRO-7833)', () => {
+  const { posterRendersFromFallback } = createRequire(import.meta.url)('./check-show-freshness.js');
+  const base = { id: 'p-regional-2026', status: 'open', category: 'regional' };
+  const thumbOnly = { ...base, images: { poster: null, thumbnail: 'https://cdn.example.com/t.jpg', hero: null } };
+  const heroOnly = { ...base, images: { poster: null, thumbnail: null, hero: 'https://cdn.example.com/h.jpg' } };
+  for (const s of [thumbOnly, heroOnly]) {
+    const issues = checkShowCompleteness(s, {}, {});
+    assert.ok(!issues.some(i => i.type === 'missing_poster'), `${JSON.stringify(s.images)} renders an image`);
+    assert.deepEqual(issues.find(i => i.type === 'poster_from_fallback'), { type: 'poster_from_fallback', severity: 'medium' });
+    assert.equal(posterRendersFromFallback(s), true);
+  }
+});
+test('no renderable image at all (none, or only phantom local paths) stays high missing_poster (BRO-7833)', () => {
+  const base = { id: 'p-regional-2026', status: 'open', category: 'regional' };
+  const none = { ...base, images: { poster: null, thumbnail: null, hero: null } };
+  const phantom = { ...base, images: { poster: null, thumbnail: '/images/shows/__no-such-show__/thumbnail.jpg', hero: null } };
+  for (const s of [none, phantom, { ...base }]) {
+    const issues = checkShowCompleteness(s, {}, {});
+    assert.deepEqual(issues.find(i => i.type === 'missing_poster'), { type: 'missing_poster', severity: 'high' });
+    assert.ok(!issues.some(i => i.type === 'poster_from_fallback'));
+  }
+});
+test('a show with its poster on disk gets neither poster issue (BRO-7833)', () => {
+  const s = { id: 'p', status: 'open', images: { poster: 'https://cdn.example.com/p.jpg', thumbnail: null } };
+  const t = checkShowCompleteness(s, {}, {}).map(i => i.type);
+  assert.ok(!t.includes('missing_poster') && !t.includes('poster_from_fallback'));
+});

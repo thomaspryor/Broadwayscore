@@ -180,6 +180,13 @@ function hasOfficialSiteButton(show) {
   return typeof show.officialUrl === 'string' && /^https?:\/\//i.test(show.officialUrl.trim());
 }
 
+// BRO-7833: the site's poster predicate. True when the poster file is absent
+// but the thumbnail or hero the poster slot falls back to is on disk.
+function posterRendersFromFallback(show) {
+  return !imageOnDisk(show?.images?.poster) &&
+    (imageOnDisk(show?.images?.thumbnail) || imageOnDisk(show?.images?.hero));
+}
+
 function checkShowCompleteness(show, tourTickets = {}, tourSchedules = {}) {
   const issues = [];
   const isOpen = show.status === 'open';
@@ -189,8 +196,22 @@ function checkShowCompleteness(show, tourTickets = {}, tourSchedules = {}) {
   // stayed live for two weeks rendering the placeholder with this monitor
   // reporting it covered (2026-07-31). Shared predicate so "covered" means the
   // same thing here, in validate-data.js, and in fetch-show-images --missing.
+  //
+  // BRO-7833: every poster slot on the site (ShowImage source chains in
+  // ShowHeroRedesign, ShowListCard, MiniShowCard, RelatedShows,
+  // FeaturedRowServer) falls back poster -> thumbnail -> hero, so a show with
+  // no poster file but a thumbnail or hero on disk renders an image, not a
+  // blank. Counting it high-severity put ~13 rendering shows (mostly regional
+  // rows where the image filler finds only square art) on the daily health
+  // row every day. It stays visible as medium 'poster_from_fallback'; the
+  // image filler still retries it (fetch-show-images-auto.js --missing and
+  // auto-fix checkMissingImages read the poster field themselves).
   if (!imageOnDisk(show.images?.poster)) {
-    issues.push({ type: 'missing_poster', severity: 'high' });
+    if (posterRendersFromFallback(show)) {
+      issues.push({ type: 'poster_from_fallback', severity: 'medium' });
+    } else {
+      issues.push({ type: 'missing_poster', severity: 'high' });
+    }
   }
   if (!imageOnDisk(show.images?.hero)) {
     issues.push({ type: 'missing_hero', severity: 'medium' });
@@ -415,7 +436,7 @@ function printReport(report) {
     console.log('DATA QUALITY ISSUES (open shows):');
     console.log('-'.repeat(40));
 
-    const severityOrder = ['missing_poster', 'missing_synopsis', 'placeholder_synopsis', 'stale_synopsis', 'missing_tickets', 'tour_tickets_not_on_sale', 'tickets_official_site_only', 'missing_hero', 'missing_cast', 'missing_creative', 'missing_thumbnail', 'missing_runtime', 'missing_age_rec', 'no_closing_date'];
+    const severityOrder = ['missing_poster', 'poster_from_fallback', 'missing_synopsis', 'placeholder_synopsis', 'stale_synopsis', 'missing_tickets', 'tour_tickets_not_on_sale', 'tickets_official_site_only', 'missing_hero', 'missing_cast', 'missing_creative', 'missing_thumbnail', 'missing_runtime', 'missing_age_rec', 'no_closing_date'];
     const sortedTypes = issueTypes.sort((a, b) => severityOrder.indexOf(a) - severityOrder.indexOf(b));
 
     for (const type of sortedTypes) {
@@ -447,7 +468,7 @@ function printReport(report) {
   console.log(`Open shows with issues: ${report.dataQuality.hasIssues.length}`);
 }
 
-module.exports = { checkShowCompleteness, hasTourTickets, hasTourSchedule, hasOfficialSiteButton };
+module.exports = { checkShowCompleteness, hasTourTickets, hasTourSchedule, hasOfficialSiteButton, posterRendersFromFallback };
 
 // Run
 if (require.main === module) checkFreshness();
