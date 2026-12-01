@@ -93,6 +93,7 @@ const CALLED_OUT_OUTLETS = new Set([
 // 'telegraph-svg' — never emitted by any extractor. Added: 'css-stars'
 // (extractNYPostScore — structured DOM element count, safe).
 const ANCHORED_EXTRACTOR_SOURCES = new Set([
+  'uktw-star-span',          // BRO-8633: UK Theatre Web <span class='stars' title='N stars'>
   // Structured: CSS/DOM counts, JSON-LD, image alt attrs
   'css-stars',              // NYPost rating__star--filled / --half
   'json-ld',                // schema.org review ratings

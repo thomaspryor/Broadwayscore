@@ -27,3 +27,26 @@ test('uktw: multiple review blocks pick the matching title, unmatched abstains',
 test('uktw: no stars span returns null, never a generic guess', () => {
   assert.equal(extractScore('<h1>Show A</h1>', 'a ★★★★★ b', 'uktw', 'Show A'), null);
 });
+
+test('uktw: empty input is null, so no-score-outlet probes do not classify uktw as ratingless', () => {
+  const { extractUKTWScore } = require('./score-extractors.js');
+  assert.equal(extractUKTWScore('', ''), null);
+});
+
+test('uktw: single block whose h1 names another show does not lend its stars', () => {
+  assert.equal(extractScore(page('Other Show', 5), 'x', 'uktw', 'Show A'), null);
+});
+
+test('uktw: earlier site-header h1, br before span, reordered attrs, entities in title', () => {
+  const html = `<h1>UK Theatre Web</h1><div>x</div><h1>A Doll&#39;s House</h1><br/><span title='4 stars' class='stars'>4</span>`;
+  assert.equal(extractScore(html, 'x', 'uktw', "A Doll's House").normalizedScore, 80);
+});
+
+test('uktw: same-titled blocks with conflicting stars abstain', () => {
+  assert.equal(extractScore(page('Show A', 2) + page('Show A', 5), 'x', 'uktw', 'Show A'), null);
+});
+
+test('uktw: registry alias resolves to the extractor', () => {
+  const { OUTLET_EXTRACTORS } = require('./score-extractors.js');
+  assert.equal(typeof OUTLET_EXTRACTORS.uktw, 'function');
+});
