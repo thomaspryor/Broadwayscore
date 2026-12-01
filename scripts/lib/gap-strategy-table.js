@@ -113,7 +113,7 @@ function browserRouteUsable(flags, runGates) {
 /** BRO-8628: `only` is one strategy or a comma list (the batch's free-only rounds pass several). */
 function onlyAllows(only, s) { return String(only).split(',').map((x) => x.trim()).includes(s); }
 
-function selectStrategy({ gapClass, hasUrl, hasAdapter, hasAnyAdapter = hasAdapter, freeTierOk = true, paidTierOk = true, recency = null, showAgeDays = null, storedUrlOk = { ok: true, reason: 'not_gated' }, eligible = () => ({ ok: true, reason: 'not_gated' }), runGates = {}, flags = STRATEGY_FLAGS, only = null }) {
+function selectStrategy({ gapClass, hasUrl, hasAdapter, outletId = null, urlFindTried = false, hasAnyAdapter = hasAdapter, freeTierOk = true, paidTierOk = true, recency = null, showAgeDays = null, storedUrlOk = { ok: true, reason: 'not_gated' }, eligible = () => ({ ok: true, reason: 'not_gated' }), runGates = {}, flags = STRATEGY_FLAGS, only = null }) {
   let order = CLASS_STRATEGIES[gapClass] || [];
   // Subscriber outlet (Stage 4): a free refetch of a hard-paywalled page
   // returns the teaser, so the browser goes first; the free refetch stays as
@@ -145,6 +145,12 @@ function selectStrategy({ gapClass, hasUrl, hasAdapter, hasAnyAdapter = hasAdapt
   // would sit unattempted forever (BRO-7702: 2 floor gaps older than 7 days had
   // no route at all). URL_FIND needs no url; it is the last route for such rows.
   if (!hasUrl && order.length && !order.includes('URL_FIND')) order = [...order, 'URL_FIND'];
+  // BRO-8630: washpost / newyorker stored urls are often stale; find the right link
+  // (one URL_FIND try) before the logged-in browser reads the stored one.
+  const luf = require('./gap-login-url-first').loginUrlFirstOrder({
+    outletId, hasUrl, order, urlFindTried, browserPlanned: !!hasAdapter && browserRouteUsable(flags, runGates),
+  });
+  order = luf.order;
   const skipped = [];
   for (const s of order) {
     if (only && !onlyAllows(only, s)) continue;
@@ -171,7 +177,7 @@ function selectStrategy({ gapClass, hasUrl, hasAdapter, hasAnyAdapter = hasAdapt
     // no GUI, which the driver re-applies after a mid-run session failure).
     // An explicit --strategy=PAID_FETCH run is the operator's choice and passes.
     if (s === 'PAID_FETCH' && !only && (hasAdapter || hasAnyAdapter) && browserRouteUsable(flags, runGates)) { skipped.push({ strategy: s, reason: 'subscriber_outlet_paid_blind' }); continue; }
-    if (s === 'URL_FIND' && hasUrl && order.includes('REFETCH_FREE') && !CLASS_STRATEGIES[gapClass].includes('URL_FIND')) {
+    if (s === 'URL_FIND' && hasUrl && !luf.applied && order.includes('REFETCH_FREE') && !CLASS_STRATEGIES[gapClass].includes('URL_FIND')) {
       // Judged from REFETCH_FREE's own state, not the skipped list, so a
       // --strategy=URL_FIND run (which never visits REFETCH_FREE) still sees it.
       const rfReason = !freeTierOk ? 'no_free_tier' : eligible('REFETCH_FREE').reason;

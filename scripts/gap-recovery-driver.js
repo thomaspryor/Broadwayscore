@@ -165,6 +165,8 @@ function planCandidates({ dir, shows, outlets, ledgerIndex, runGates }) {
       gapClass: row.gapClass,
       hasUrl: !!review.url,
       hasAdapter: adapterUsable(review.outletId, { explicitOutlets: OPTS.outlets }),
+      outletId: review.outletId || row.outletId, // BRO-8630 login-url-first
+      urlFindTried: require('./lib/gap-login-url-first').urlFindTried(live),
       hasAnyAdapter: !!require('./lib/browser-outlet-adapters').adapterFor(review.outletId),
       freeTierOk: !review.url || require('./lib/scraper').freeTiersForUrl(review.url).length > 0,
       paidTierOk: !review.url || require('./lib/scraper').paidTierAvailable(review.url),
