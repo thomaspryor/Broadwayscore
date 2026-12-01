@@ -5,6 +5,12 @@
  *   node scripts/lib/wait-for-land.js land/<name> [timeout-min] [--prod[=min]]
  *     timeout-min defaults to 60; --prod (default 40 more minutes) also waits
  *     for the landed change to go live on production (BRO-5836).
+ *     --prod-handoff (BRO-8582): with --prod, exit 6 the moment it LANDS when
+ *     production still has to be watched, printing the command that watches it.
+ *     A background Bash only wakes its session when the process EXITS, so plain
+ *     --prod left a worker blind for the whole prod window: BRO-8544's land
+ *     reached main at 09:35 and its worker did not wake until the 40 min prod
+ *     wait ran out at 10:16.
  *
  * Why: CLOUD.md's landing step used to wait on `git ls-remote` alone. The ref
  * disappears when land.yml lands it, but it STAYS when the run is refused (red
@@ -38,6 +44,8 @@
  *      or 3 prod checks in a row could not tell, or main's tip could not be
  *      read. The landing stands: do not push the ref again; re-check with the
  *      command it prints.
+ *   6  --prod-handoff only: LANDED, production still to be checked; start the
+ *      printed `check-prod-deploy.js <sha> --wait=2400` as its own background Bash.
  *
  *   5  no land run registered for the ref's tip within 15 min (WAIT_FOR_LAND_NO_RUN_MS): usually a commit land.yml
  *      already refused and was pushed again unchanged. Push a new commit.
@@ -62,13 +70,18 @@ const { runGitOrThrow } = require('./git-proc-guard');
 const repo = process.env.GITHUB_REPOSITORY || 'thomaspryor/Broadwayscore';
 // BRO-6015: past this, a parked run likely means the sweep itself is down.
 const PARKED_STUCK_MS = 3 * 60 * 60 * 1000;
-const USAGE = 'usage: node scripts/lib/wait-for-land.js land/<name> [timeout-min] [--prod[=min]]';
+const USAGE = 'usage: node scripts/lib/wait-for-land.js land/<name> [timeout-min] [--prod[=min] [--prod-handoff]]';
 const RED_CONCLUSIONS = new Set(['failure', 'timed_out', 'action_required', 'startup_failure', 'stale']);
 
 const RECENT_LANDING_MS = 6 * 3600_000;
 const STALE_EVICTION_MS = 30 * 60_000;
 const PROD_DEFAULT_MIN = 40;
 const PROD_MAX_ERRORS = 3;
+const PROD_HANDOFF_EXIT = 6;
+/** --prod-handoff: the line printed (and exit 6 returned) the moment the land is on main. */
+function handoffLine(sha, why) {
+  return `PROD PENDING: ${sha.slice(0, 9)} (${why}). Waking you now. Watch production with a background Bash (timeout 3000000): node scripts/check-prod-deploy.js ${sha} --wait=2400`;
+}
 
 // Error messages can contain entire API responses: firstLine bounds them
 // (shared with check-prod-deploy.js since BRO-6257).
@@ -183,9 +196,11 @@ function prodVerdict({ checkExit, errors, nowMs, deadlineMs }) {
 
 function parseArgs(argv) {
   let prodMin = null;
+  let prodHandoff = false;
   const rest = [];
   for (const a of argv) {
-    if (a === '--prod') prodMin = PROD_DEFAULT_MIN;
+    if (a === '--prod-handoff') prodHandoff = true;
+    else if (a === '--prod') prodMin = PROD_DEFAULT_MIN;
     else if (a.startsWith('--prod=')) {
       if (!/^[1-9]\d*$/.test(a.slice(7))) return null;
       prodMin = Number(a.slice(7));
@@ -195,7 +210,8 @@ function parseArgs(argv) {
   if (extra !== undefined) return null;
   if (!ref || !/^land\/[\w./-]+$/.test(ref)) return null;
   if (!/^[1-9]\d*$/.test(timeoutArg)) return null;
-  return { ref, timeoutMin: Number(timeoutArg), prodMin };
+  if (prodHandoff && !prodMin) return null;
+  return { ref, timeoutMin: Number(timeoutArg), prodMin, ...(prodHandoff ? { prodHandoff } : {}) };
 }
 
 function readRefSha(ref) {
@@ -328,7 +344,7 @@ function prodDetail(res, checkExit) {
   return checkExit !== 0 && checkExit !== 1 && err ? `${out} | ${err}` : out;
 }
 
-async function waitForProd({ siteFiles, prodMin }) {
+async function waitForProd({ siteFiles, prodMin, prodHandoff = false }) {
   const postSha = remoteSha('main');
   const plan = prodPlan({ mainSha: postSha && fetchMain() ? postSha : null, siteFiles });
   if (!plan.watch) {
@@ -340,6 +356,10 @@ async function waitForProd({ siteFiles, prodMin }) {
     return 4;
   }
   const recheck = `node scripts/check-prod-deploy.js ${postSha}`;
+  if (prodHandoff) {
+    console.log(`${stamp()} ${handoffLine(postSha, plan.why)}`);
+    return PROD_HANDOFF_EXIT;
+  }
   console.log(`${stamp()} PROD: waiting up to ${prodMin} min for ${postSha.slice(0, 9)} to go live (${plan.why})`);
   const deadlineMs = Date.now() + prodMin * 60_000;
   let errors = 0;
@@ -531,8 +551,9 @@ async function waitLoop(args, deadline) {
         }
         // After the prod wait the ledger row has usually landed, so the
         // first look (after a fresh fetch) tends to hit.
-        const code = await waitForProd({ siteFiles: v.before ? null : siteFiles, prodMin: args.prodMin });
-        await reportLandedSha(tip);
+        const code = await waitForProd({ siteFiles: v.before ? null : siteFiles, prodMin: args.prodMin, prodHandoff: args.prodHandoff });
+        // --prod-handoff exists to wake the session now; the ledger lookup can block minutes.
+        if (code !== PROD_HANDOFF_EXIT) await reportLandedSha(tip);
         return code;
       }
       if (v.verdict === 'unknown' && !lastSha) {
@@ -542,7 +563,7 @@ async function waitLoop(args, deadline) {
           console.log(`${stamp()} LANDED: ${args.ref} is gone from origin and ${found.sha} is on main (${found.via}) (${COMMIT_URL}${found.sha})`);
           const retro = retroPrompt();
           if (retro) console.log(`${stamp()} ${retro}`);
-          if (args.prodMin) return waitForProd({ siteFiles: null, prodMin: args.prodMin });
+          if (args.prodMin) return waitForProd({ siteFiles: null, prodMin: args.prodMin, prodHandoff: args.prodHandoff });
           return 0;
         }
       }
@@ -586,4 +607,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { noRunTooLong, retroPrompt, refusedMessage, nextRef, readRefusalCause, prodDetail, reportLandedSha, landVerdict, readLatestRun, waitForProd, prodPlan, prodVerdict, parseArgs, sitePathsIn, firstLine, lastLine, RED_CONCLUSIONS };
+module.exports = { PROD_HANDOFF_EXIT, handoffLine, noRunTooLong, retroPrompt, refusedMessage, nextRef, readRefusalCause, prodDetail, reportLandedSha, landVerdict, readLatestRun, waitForProd, prodPlan, prodVerdict, parseArgs, sitePathsIn, firstLine, lastLine, RED_CONCLUSIONS };

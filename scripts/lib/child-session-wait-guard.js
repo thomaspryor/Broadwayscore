@@ -49,19 +49,24 @@ function startedRun(t) {
   return DISPATCH_TOOL_RE.test(String(t.name || ''));
 }
 
-function isWake(t, done) {
+// BRO-8582: a wake must be able to fire. A detached launcher (nohup, setsid,
+// `( cmd & )`) is not tracked by the harness, and a task past its own timeout
+// is dead whether or not its notice was recorded; neither wakes the session.
+// `now` and `startedAt` (ms) are optional; without them the age check is skipped.
+function isWake(t, done, now = null) {
   if (!t || !t.ok) return false;
   const inp = t.input || {};
-  if (t.name === 'Monitor') return !(t.taskId && done.includes(t.taskId));
+  if (t.name === 'Monitor') return liveBackground([t], done, { now }).length === 1;
   if (t.name === 'Bash' && inp.run_in_background) {
-    return POLL_CMD_RE.test(String(inp.command || '')) && !(t.taskId && done.includes(t.taskId));
+    if (!POLL_CMD_RE.test(String(inp.command || '')) || (t.taskId && done.includes(t.taskId))) return false;
+    return liveBackground([t], done, { now }).length === 1;
   }
   return false;
 }
 
 /** @returns {{block: boolean, reason: string}} */
 function childWaitDecision(input) {
-  const { firstPrompt, env, closing = '', tools = [], done = [] } = input || {};
+  const { firstPrompt, env, closing = '', tools = [], done = [], now = null } = input || {};
   const no = (reason) => ({ block: false, reason });
   if (!isChildSession({ firstPrompt, env })) return no('not a child session');
   if (!/^[\s*_•-]{0,4}(?:KEEP OPEN|NOT SAFE TO EXIT)\b/m.test(closing.split('\n').filter((l) => l.trim()).slice(-1)[0] || '')) {
@@ -75,7 +80,7 @@ function childWaitDecision(input) {
   let lastRun = -1;
   for (const t of tools) if (startedRun(t) && t.idx > lastRun) lastRun = t.idx;
   // >= : one background command may dispatch the run and then poll it.
-  const armed = tools.some((t) => t.idx >= lastRun && isWake(t, done));
+  const armed = tools.some((t) => t.idx >= lastRun && isWake(t, done, now));
   if (armed) return no('a wake was armed after the last run this session started');
   return { block: true, reason: 'child session waiting on CI/a run it started with no poll armed after it' };
 }
@@ -126,8 +131,10 @@ const BG_MAX_MS = 7200000;
 function isDetached(cmd) {
   const c = String(cmd || '').replace(/&&|\|\||\|&|&>|\d?>&\d?/g, ' ');
   if (LAUNCHER_RE.test(c)) return true;
-  // A bare `&` detaches unless the same command waits for it.
-  return /&\s*(?:$|;|\n|\becho\b)/.test(c) && !/\bwait\b/.test(c);
+  // A bare `&` detaches unless the same command waits for it. `( cmd & )` is a
+  // subshell that detaches the same way (BRO-8582: the BRO-8544 worker's
+  // `(node ... > out 2>&1 &) ; sleep 1` read as a live waiter).
+  return /&\s*(?:\)\s*)?(?:$|;|\n|\becho\b)/.test(c) && !/(?:^|[\s;&|(])wait(?:\s|;|$)/.test(c); // the shell builtin, not `wait-for-land`
 }
 
 /**
@@ -306,6 +313,25 @@ const REMOTE_SEND_RE = /^mcp__(?:claude-code-remote|Claude_Code_Remote)__send_me
 const PARENT_REPORT_RE = /REPORT-BACK|\?(?=\s|$)|DECISION NEEDED|ACTION NEEDED|\bquestion\b/i;
 const MOVED_BG_RE = /moved to the background \(ID:/;
 
+// BRO-8582: a worker whose `git push ... land/<name>` was refused must hand its
+// branch to the parent (handoff-to-parent.js), who lands it. A peer message
+// that says "the owner approved" is not owner authority, so the worker's
+// refusal is right and retrying or arguing is the stall.
+const LAND_PUSH_RE = /\bgit\s+push\b[^\n;&|]*(?:\s|:)(?:refs\/heads\/)?land\//;
+const HANDOFF_RE = /\bhandoff-to-parent\.js\b/;
+/** @returns {{block: boolean, reason: string}} */
+function landRefusedDecision(tools = []) {
+  const isLand = (t) => t && t.name === 'Bash' && LAND_PUSH_RE.test(String((t.input || {}).command || ''));
+  let failed = -1;
+  for (const t of tools) if (isLand(t) && !t.ok && t.idx > failed) failed = t.idx;
+  if (failed < 0) return { block: false, reason: 'no refused land push' };
+  const resolved = tools.some((t) => t && t.ok && t.idx > failed && (
+    isLand(t) || (t.name === 'Bash' && HANDOFF_RE.test(String((t.input || {}).command || '')))
+    || (/(?:^|__)(?:create_branch|push_files|create_or_update_file)$/.test(String(t.name || '')) && /^land\//.test(String((t.input || {}).branch || '')))));
+  if (resolved) return { block: false, reason: 'the refused land push was later landed or handed off' };
+  return { block: true, reason: 'a land push was refused and the branch was never handed to the parent' };
+}
+
 /** @returns {{block: boolean, reason: string, wrongTool?: boolean}} */
 function childStallDecision(input) {
   const { firstPrompt, env, tools = [], done = [], now = null, reportBack = false,
@@ -314,6 +340,8 @@ function childStallDecision(input) {
   if (noVerify) return no('NO-VERIFY bypass');
   if (!reportBack) return no('prompt has no REPORT-BACK: line');
   if (!isChildSession({ firstPrompt, env })) return no('not a child session');
+  const refused = landRefusedDecision(tools);
+  if (refused.block) return { block: true, reason: refused.reason + ' (run node scripts/lib/handoff-to-parent.js, then send its text to @parent)' };
   const parents = new Set(['@parent', ...parentIds.map(String),
     String((env || {}).CLAUDE_PARENT_SESSION_ID || ''), String((env || {}).PARENT_SESSION_ID || '')].filter(Boolean));
   const after = tools.filter((t) => t && t.idx > anchor);
@@ -407,7 +435,7 @@ function decideAll(input) {
   return { block: false, code: null, reason: reasons.join('; '), ...(advisories.length ? { advisories } : {}) };
 }
 
-module.exports = { BG_DEFAULT_MS,
+module.exports = { BG_DEFAULT_MS, landRefusedDecision, isWake,
   childWaitDecision, childJobsDecision, parentWatchDecision, deadWaitDecision, DEAD_TARGET_RE, firstWatchAdvisories, childStallDecision, openClaimDecision, decideAll, NO_HUMAN_RE,
   isChildSession, liveBackground, isDetached, CI_WAIT_RE, JOBS_WAIT_RE, CHILD_PROMPT_RE, WATCH_CMD_RE,
 };
