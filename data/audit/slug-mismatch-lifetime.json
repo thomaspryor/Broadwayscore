@@ -1,10 +1,13 @@
 {
-  "updatedAt": "2026-11-30T12:50:10.885Z",
-  "scanned": 5023,
-  "showsWithViolations": 194,
-  "totalViolations": 216,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2026-12-01T16:35:26.118Z",
+  "scanned": 5032,
+  "showsWithViolations": 196,
+  "totalViolations": 218,
+  "newSinceLastRun": 2,
+  "newViolationKeys": [
+    "the-lehman-trilogy-west-end-2024::https://www.dailymail.co.uk/tvshowbiz/article-11733039/Alex-casts-spell-female-Prospero-PATRICK-MARMION-reviews-Tempest.html",
+    "destiny-of-desire-regional-2026::https://ticketholdersla.com/current-reviews/"
+  ],
   "actionableViolations": 3,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -108,6 +111,7 @@
     "anna-x-west-end-2021::https://www.dailymail.co.uk/tvshowbiz/article-9800721/Emmas-Di-dazzling-play-inside-PATRICK-MARMIONs-night-review.html",
     "love-love-love-off-broadway-2016::https://www.curtainup.com/loveloveloveny16.html",
     "love-love-love-off-broadway-2016::https://www.wolfentertainmentguide.com/viewpage.aspx?cat=theater&record=6949",
+    "the-lehman-trilogy-west-end-2024::https://www.dailymail.co.uk/tvshowbiz/article-11733039/Alex-casts-spell-female-Prospero-PATRICK-MARMION-reviews-Tempest.html",
     "someone-spectacular-off-broadway-2024::https://www.newyorker.com/culture/goings-on/nick-caves-transfixing-chants",
     "speed-the-plow-west-end-2014::http://www.dailymail.co.uk/tvshowbiz/article-2778716/Yes-Lindsay-Lohan-s-acting-not-specially-gifted-schoolgirl-director-ashamed-putting-travesty-art-QUENTIN-LETTS-reviews-Speed-Plow.html",
     "monty-pythons-spamalot-west-end-2012::https://westendwilma.com/spamalotplay/",
@@ -231,6 +235,7 @@
     "motherfreakinghood-regional-2023::https://www.chicagotheatrereview.com/2023/05/from-baby-phase-to-empty-nest/",
     "purpose-lajolla-regional-2026::https://www.sandiegoreader.com/news/2026/may/21/theater-review-empurposeem-at-la-jolla-playhouse/",
     "les-miserables-regional-2026::https://morristheatredc.com/reviews/les-miz-olney",
+    "destiny-of-desire-regional-2026::https://ticketholdersla.com/current-reviews/",
     "its-a-wonderful-life-a-live-radio-play-regional-2025::https://www.talkinbroadway.com/page/world/"
   ],
   "hits": [
@@ -1479,6 +1484,21 @@
       ]
     },
     {
+      "showId": "the-lehman-trilogy-west-end-2024",
+      "title": "The Lehman Trilogy",
+      "openingDate": "2024-10-09",
+      "message": "Review URL for daily-mail/Patrick Marmion does not mention show slug (checked: the-lehman-trilogy-west-end-2024, the-lehman-trilogy, the-lehman-trilogy-west-end, lehman, trilogy, lehmantrilogy, thelehmantrilogy): https://www.dailymail.co.uk/tvshowbiz/article-11733039/Alex-casts-spell-female-Prospero-PATRICK-MARMION-reviews-Tempest.html",
+      "violations": [
+        {
+          "outletId": "daily-mail",
+          "criticName": "Patrick Marmion",
+          "url": "https://www.dailymail.co.uk/tvshowbiz/article-11733039/Alex-casts-spell-female-Prospero-PATRICK-MARMION-reviews-Tempest.html",
+          "urlSlug": "tvshowbiz article-11733039 alex-casts-spell-female-prospero-patrick-marmion-reviews-tempest",
+          "namesOtherShow": null
+        }
+      ]
+    },
+    {
       "showId": "someone-spectacular-off-broadway-2024",
       "title": "Someone Spectacular",
       "openingDate": "2024-07-31",
@@ -2244,7 +2264,7 @@
     {
       "showId": "wish-you-were-here-regional-2025",
       "title": "Wish You Were Here",
-      "openingDate": "2025-09-23",
+      "openingDate": "2025-09-22",
       "message": "Review URL for chicago-theatre-review/Colin Douglas does not mention show slug (checked: wish-you-were-here-regional-2025, wish-you-were-here, wish-you-were-here-regional, wish, were, here, wishwerehere, wishyouwerehere): https://www.chicagotheatrereview.com/2025/09/you-gotta-have-friends-5/",
       "violations": [
         {
@@ -3279,6 +3299,21 @@
           "criticName": "Drew Morris",
           "url": "https://morristheatredc.com/reviews/les-miz-olney",
           "urlSlug": "reviews les-miz-olney",
+          "namesOtherShow": null
+        }
+      ]
+    },
+    {
+      "showId": "destiny-of-desire-regional-2026",
+      "title": "Destiny of Desire",
+      "openingDate": "2026-11-16",
+      "message": "Review URL for ticketholdersla/Travis Michael Holder does not mention show slug (checked: destiny-of-desire-regional-2026, destiny-of-desire, destiny-of-desire-regional, destiny, desire, destinydesire, destinyofdesire): https://ticketholdersla.com/current-reviews/",
+      "violations": [
+        {
+          "outletId": "ticketholdersla",
+          "criticName": "Travis Michael Holder",
+          "url": "https://ticketholdersla.com/current-reviews/",
+          "urlSlug": "current-reviews",
           "namesOtherShow": null
         }
       ]

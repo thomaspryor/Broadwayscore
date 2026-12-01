@@ -1,20 +1,22 @@
 {
-  "updatedAt": "2026-11-30T12:47:06.352Z",
-  "scanned": 5023,
-  "showsWithViolations": 120,
-  "totalViolations": 149,
-  "newSinceLastRun": 1,
+  "updatedAt": "2026-12-01T16:32:20.209Z",
+  "scanned": 5032,
+  "showsWithViolations": 123,
+  "totalViolations": 152,
+  "newSinceLastRun": 3,
   "handled": {
     "not-shipped": 65,
-    "temporal-override-low-confidence": 1013,
+    "temporal-override-low-confidence": 1014,
     "duplicate-not-shipped": 55,
     "rebuild-skip-audit": 32,
     "manual-clear-reason": 12,
     "self-healed": 76,
-    "prior-run-or-tour-leg": 54
+    "prior-run-or-tour-leg": 56
   },
   "newViolationKeys": [
-    "two-strangers-bway-2025::one-minute-critic--unknown.json"
+    "seascape-2005::curtainup--elyse-sommer.json",
+    "the-snowman-off-west-end-2026::london-unattached--fiona-maclean.json",
+    "my-fair-lady-regional-2026::thestage--arusa-qureshi.json"
   ],
   "violationKeys": [
     "titanique-2026::pages-on-stages--mason-pilevsky.json",
@@ -44,6 +46,7 @@
     "anything-goes-2011::new-jersey-newsroom--michael-sommers.json",
     "west-side-story-2009::latimes--charles-mcnulty.json",
     "cymbeline-2007::nytimes--ben-brantley.json",
+    "seascape-2005::curtainup--elyse-sommer.json",
     "rent-1996::newyorker--john-lahr-1996.json",
     "titanic-1997::vulture--jackson-mchenry.json",
     "the-receptionist-off-broadway-2026::culturesauce--thom-geier.json",
@@ -72,6 +75,7 @@
     "burlesque-off-west-end-2026::telegraph--claire-allfree.json",
     "cats-off-west-end-2026::jonathan-baz--jonathan-baz.json",
     "dark-of-the-moon-off-west-end-2026::musical-theatre-review--unknown.json",
+    "the-snowman-off-west-end-2026::london-unattached--fiona-maclean.json",
     "sherlock-holmes-off-west-end-2026::standard--nick-curtis.json",
     "tango-after-dark-off-west-end-2026::london-box-office--stuart-king.json",
     "trainspotting-the-musical-west-end-2026::musical-theatre-review--scott-matthewman.json",
@@ -165,7 +169,8 @@
     "sunny-afternoon-west-end-2014::standard--fiona-mountford.json",
     "oppenheimer-west-end-2015::standard--fiona-mountford.json",
     "school-of-rock-west-end-2016::timeout-london--andrzej-lukowski.json",
-    "marie-and-rosetta-west-end-2025::standard--nick-curtis.json"
+    "marie-and-rosetta-west-end-2025::standard--nick-curtis.json",
+    "my-fair-lady-regional-2026::thestage--arusa-qureshi.json"
   ],
   "hits": [
     {
@@ -700,6 +705,27 @@
       ]
     },
     {
+      "showId": "seascape-2005",
+      "title": "Seascape",
+      "openingDate": "2005-11-21",
+      "message": "curtainup/Elyse Sommer (curtainup--elyse-sommer.json) SHIPPED with CV.wrongProduction=true (high confidence) and no clear flag; reasoning: This is a valid review of Seascape, but it evaluates the original 1975 Broadway production at Lincoln Center, not the 20 — http://www.curtainup.com/seascape.html",
+      "violations": [
+        {
+          "filename": "curtainup--elyse-sommer.json",
+          "url": "http://www.curtainup.com/seascape.html",
+          "outletId": "curtainup",
+          "criticName": "Elyse Sommer",
+          "matchedBy": "url",
+          "cvConfidence": "high",
+          "cvReasoning": "This is a valid review of Seascape, but it evaluates the original 1975 Broadway production at Lincoln Center, not the 20",
+          "cvIssues": [
+            "Review is of the 1975 Broadway production at an unspecified venue, not the 2005 Booth Theatre revival",
+            "Opening sentence explicitly states 'opened on Broadway in 1975'"
+          ]
+        }
+      ]
+    },
+    {
       "showId": "rent-1996",
       "title": "Rent",
       "openingDate": "1996-04-29",
@@ -902,7 +928,7 @@
       "showId": "shadowlands-west-end-2026",
       "title": "Shadowlands",
       "openingDate": "2026-02-12",
-      "message": "islingtontribune/Lucy Popescu (islingtontribune--lucy-popescu.json) SHIPPED with CV.wrongProduction=true (high confidence) and no clear flag; reasoning: This is a review of the 2019 Chichester Festival Theatre production, not a review of the West End run at Aldwych Theatre — https://www.islingtontribune.co.uk/article/review-shadowlands-at-aldwych-theatre",
+      "message": "islingtontribune/Lucy Popescu (islingtontribune--lucy-popescu.json) SHIPPED with CV.wrongProduction=true (high confidence) and no clear flag; reasoning: This is a review of the Chichester Festival Theatre's 2019 production, not a review of the West End run at Aldwych Theat — https://www.islingtontribune.co.uk/article/review-shadowlands-at-aldwych-theatre",
       "violations": [
         {
           "filename": "islingtontribune--lucy-popescu.json",
@@ -911,10 +937,10 @@
           "criticName": "Lucy Popescu",
           "matchedBy": "url",
           "cvConfidence": "high",
-          "cvReasoning": "This is a review of the 2019 Chichester Festival Theatre production, not a review of the West End run at Aldwych Theatre",
+          "cvReasoning": "This is a review of the Chichester Festival Theatre's 2019 production, not a review of the West End run at Aldwych Theat",
           "cvIssues": [
-            "Review evaluates the 2019 Chichester Festival Theatre production, not the West End production opening 2026-02-12",
-            "Opening paragraph explicitly states: 'CHICHESTER Festival Theatre's 2019 production of Shadowlands arrives at the Aldwych for a limited run' — this is a preview/announcement of a transfer, not a review of the West End run"
+            "Review evaluates the Chichester Festival Theatre 2019 production, not the West End run at Aldwych Theatre",
+            "Opening sentence explicitly states this is a transfer: 'CHICHESTER Festival Theatre's 2019 production of Shadowlands arrives at the Aldwych for a limited run'"
           ]
         }
       ]
@@ -1239,6 +1265,27 @@
           "cvIssues": [
             "The review discusses a production of 'Dark of the Moon' at Charing Cross Theatre, but it is not the Off-West End production opening on 2026-05-26 as it mentions a different context and timeline.",
             "The review's content suggests it is evaluating a different version of the show rather than the specific Off-West End run."
+          ]
+        }
+      ]
+    },
+    {
+      "showId": "the-snowman-off-west-end-2026",
+      "title": "The Snowman",
+      "openingDate": "2026-11-28",
+      "message": "london-unattached/Fiona Maclean (london-unattached--fiona-maclean.json) SHIPPED with CV.wrongProduction=true (high confidence) and no clear flag; reasoning: This is a valid review of a Peacock Theatre performance of The Snowman, but it is reviewing the 2021 Christmas run, not  — https://www.london-unattached.com/the-snowman-peacock-theatre/",
+      "violations": [
+        {
+          "filename": "london-unattached--fiona-maclean.json",
+          "url": "https://www.london-unattached.com/the-snowman-peacock-theatre/",
+          "outletId": "london-unattached",
+          "criticName": "Fiona Maclean",
+          "matchedBy": "url",
+          "cvConfidence": "high",
+          "cvReasoning": "This is a valid review of a Peacock Theatre performance of The Snowman, but it is reviewing the 2021 Christmas run, not ",
+          "cvIssues": [
+            "Review describes a production that opened in 2021, not the Off-West End production opening 2026-11-21",
+            "Review publish date (2021-11-20) is 5 years before the expected Off-West End opening date (2026-11-21)"
           ]
         }
       ]
@@ -3010,6 +3057,27 @@
           "matchedBy": "url",
           "cvReasoning": null,
           "cvIssues": null
+        }
+      ]
+    },
+    {
+      "showId": "my-fair-lady-regional-2026",
+      "title": "My Fair Lady",
+      "openingDate": "2026-11-20",
+      "message": "thestage/Arusa Qureshi (thestage--arusa-qureshi.json) SHIPPED with CV.wrongProduction=true (high confidence) and no clear flag; reasoning: This is a valid, well-written review of a regional theater production of My Fair Lady directed by Maria Friedman with Al — https://thestage.co.uk/reviews/my-fair-lady-review-pitlochry-festival-theatre-maria-friedman-alan-cumming",
+      "violations": [
+        {
+          "filename": "thestage--arusa-qureshi.json",
+          "url": "https://thestage.co.uk/reviews/my-fair-lady-review-pitlochry-festival-theatre-maria-friedman-alan-cumming",
+          "outletId": "thestage",
+          "criticName": "Arusa Qureshi",
+          "matchedBy": "url",
+          "cvConfidence": "high",
+          "cvReasoning": "This is a valid, well-written review of a regional theater production of My Fair Lady directed by Maria Friedman with Al",
+          "cvIssues": [
+            "Review is of a production at Pitlochry Festival Theatre (Scotland), not Arts Centre Melbourne (Victoria, Australia) as specified in expected metadata",
+            "The review explicitly states this production 'closes Alan Cumming's inaugural season as Pitlochry Festival Theatre's artistic director' — this is a Scottish regional theater production, not an Australian one"
+          ]
         }
       ]
     }

@@ -1,18 +1,26 @@
 {
-  "updatedAt": "2026-11-30T12:47:49.447Z",
-  "scanned": 5023,
-  "showsWithViolations": 505,
-  "totalViolations": 688,
-  "newSinceLastRun": 2,
+  "updatedAt": "2026-12-01T16:33:15.379Z",
+  "scanned": 5032,
+  "showsWithViolations": 507,
+  "totalViolations": 691,
+  "newSinceLastRun": 6,
   "newViolationKeys": [
-    "the-score-west-end-2025::financialtimes--sarah-hemming.json",
-    "krapps-last-tape-york-royal-regional-2025::daily-mail--patrick-marmion.json"
+    "jekyll-and-hyde-2013::northjerseycom--robert-feldberg.json",
+    "13-2008::nytimes--ben-brantley.json",
+    "the-silence-and-the-noise-off-west-end-2026::thestage--holly-omahony.json",
+    "baghdaddy-west-end-2022::whatsonstage--gareth-carr.json",
+    "my-fair-lady-regional-2026::thestage--arusa-qureshi.json",
+    "the-assembled-parties-off-west-end-2025::guardian--emma-john.json"
   ],
-  "actionableViolations": 9,
-  "newActionableSinceLastRun": 0,
-  "newActionableKeys": [],
-  "openActionableCount": 0,
-  "actionableOpen": {},
+  "actionableViolations": 10,
+  "newActionableSinceLastRun": 1,
+  "newActionableKeys": [
+    "my-fair-lady-regional-2026::thestage--arusa-qureshi.json"
+  ],
+  "openActionableCount": 1,
+  "actionableOpen": {
+    "my-fair-lady-regional-2026::thestage--arusa-qureshi.json": "2026-12-01T16:33:10.737Z"
+  },
   "actionableKeys": [
     "schmigadoon-2026::nytimes--jesse-green.json",
     "stranger-things-2024::nytimes--houman-barekat.json",
@@ -22,7 +30,8 @@
     "avenue-q-west-end-2026::theupcoming--benedetta-mancusi.json",
     "titanique-west-end-2024::telegraph--dominic-cavendish.json",
     "pride-and-prejudice-sort-of-west-end-2021::timeout-london--andrzej-lukowski.json",
-    "lowcountry-off-broadway-2025::exeunt-magazine--unknown.json"
+    "lowcountry-off-broadway-2025::exeunt-magazine--unknown.json",
+    "my-fair-lady-regional-2026::thestage--arusa-qureshi.json"
   ],
   "violationKeys": [
     "the-rocky-horror-show-2026::w42st--michael-musto.json",
@@ -110,9 +119,9 @@
     "a-time-to-kill-2013::northjerseycom--robert-feldberg.json",
     "the-winslow-boy-2013::amny--matt-windman.json",
     "the-glass-menagerie-2013::bloomberg--jeremy-gerard.json",
-    "romeo-and-juliet-2013::nytimes--ben-brantley.json",
     "first-date-2013::northjerseycom--robert-feldberg.json",
     "jekyll-and-hyde-2013::bloomberg--philip-boroff.json",
+    "jekyll-and-hyde-2013::northjerseycom--robert-feldberg.json",
     "orphans-2013::nydailynews--joe-dziemianowicz.json",
     "orphans-2013::theater-life--eric-march.json",
     "the-big-knife-2013::new-jersey-newsroom--michael-sommers.json",
@@ -196,8 +205,8 @@
     "burn-the-floor-2009::ew--jennifer-armstrong.json",
     "waiting-for-godot-2009::northjerseycom--robert-feldberg.json",
     "god-of-carnage-2009::ny1--roma-torre.json",
-    "33-variations-2009::nytimes--ben-brantley.json",
     "hedda-gabler-2009::ap--michael-kuchwara.json",
+    "13-2008::nytimes--ben-brantley.json",
     "in-the-heights-2008::newyorker--hilton-als.json",
     "grease-2007::newsday--linda-winer.json",
     "the-vertical-hour-2006::latimes--charles-mcnulty.json",
@@ -336,6 +345,7 @@
     "tartuffe-remixed-off-west-end-2026::theatrecat--libby-purves-and-friends.json",
     "a-small-and-quiet-light-off-west-end-2026::theatrecat--unknown.json",
     "bull-off-west-end-2026::thestage--dave-fargnoli.json",
+    "the-silence-and-the-noise-off-west-end-2026::thestage--holly-omahony.json",
     "dog-mom-off-west-end-2026::firstnightmagazine--guillermo-nazara.json",
     "dog-mom-off-west-end-2026::thestage--neil-norman.json",
     "barcelona-west-end-2024::times-uk--clive-davis.json",
@@ -445,6 +455,7 @@
     "eureka-day-west-end-2022::times-uk--clive-davis.json",
     "marvellous-west-end-2022::standard--nick-curtis.json",
     "best-of-enemies-west-end-2022::guardian--arifa-akbar.json",
+    "baghdaddy-west-end-2022::whatsonstage--gareth-carr.json",
     "as-you-like-it-west-end-2022::broadwayworld--cindy-marcolina.json",
     "lemons-lemons-lemons-lemons-lemons-west-end-2023::daily-mail--patrick-marmion.json",
     "lemons-lemons-lemons-lemons-lemons-west-end-2023::guardian--arifa-akbar.json",
@@ -658,7 +669,6 @@
     "measure-for-measure-royal-shakespeare-regional-2025::whatsonstage--michael-davies.json",
     "the-new-real-royal-shakespeare-regional-2024::thestage--holly-williams.json",
     "the-winters-tale-royal-shakespeare-regional-2025::thestage--dave-fargnoli.json",
-    "krapps-last-tape-york-royal-regional-2025::daily-mail--patrick-marmion.json",
     "the-last-picture-york-royal-regional-2026::thestage--holly-williams.json",
     "the-penelopiad-york-royal-regional-2026::whatsonstage--jim-keaveney.json",
     "joe-turners-come-and-gone-regional-2024::chicago-theatre-review--colin-douglas.json",
@@ -712,7 +722,9 @@
     "till-the-stars-come-down-west-end-2025::standard--nick-curtis.json",
     "its-a-wonderful-life-a-live-radio-play-regional-2025::talkinbroadway--howard-miller.json",
     "its-a-wonderful-life-a-live-radio-play-regional-2025::talkinbroadway--unknown.json",
-    "she-loves-me-regional-2026::stage-raw--martin-hernandez.json"
+    "my-fair-lady-regional-2026::thestage--arusa-qureshi.json",
+    "she-loves-me-regional-2026::stage-raw--martin-hernandez.json",
+    "the-assembled-parties-off-west-end-2025::guardian--emma-john.json"
   ],
   "hits": [
     {
@@ -2652,30 +2664,6 @@
       ]
     },
     {
-      "showId": "romeo-and-juliet-2013",
-      "title": "Romeo and Juliet",
-      "openingDate": "2013-09-19",
-      "message": "nytimes/Ben Brantley (nytimes--ben-brantley.json) SHIPPED but fullText never mentions 'Romeo and Juliet' (303 chars): https://theater.nytimes.com/2013/09/20/theater/reviews/orlando-bloom-and-condola-rashad-in-romeo-and-juliet.html?pagewanted=all",
-      "violations": [
-        {
-          "filename": "nytimes--ben-brantley.json",
-          "url": "https://theater.nytimes.com/2013/09/20/theater/reviews/orlando-bloom-and-condola-rashad-in-romeo-and-juliet.html?pagewanted=all",
-          "outletId": "nytimes",
-          "criticName": "Ben Brantley",
-          "haystackLength": 303,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
       "showId": "first-date-2013",
       "title": "First Date",
       "openingDate": "2013-08-08",
@@ -2703,7 +2691,7 @@
       "showId": "jekyll-and-hyde-2013",
       "title": "Jekyll & Hyde",
       "openingDate": "2013-04-18",
-      "message": "bloomberg/Philip Boroff (bloomberg--philip-boroff.json) SHIPPED but fullText never mentions 'Jekyll & Hyde' (303 chars, textIssues flag set): http://www.businessweek.com/news/2013-04-18/skinny-baldwin-pales-in-orphans-booming-hyde-stage\n⚠️  northjerseycom/Robert Feldberg (northjerseycom--robert-feldberg.json) also too short to assess (0 chars): http://www.northjersey.com/arts_entertainment/theater/203727731_Theater_review__Constantine_Maroulis_in__Jekyll_.html?page=all",
+      "message": "bloomberg/Philip Boroff (bloomberg--philip-boroff.json) SHIPPED but fullText never mentions 'Jekyll & Hyde' (303 chars, textIssues flag set): http://www.businessweek.com/news/2013-04-18/skinny-baldwin-pales-in-orphans-booming-hyde-stage\nnorthjerseycom/Robert Feldberg (northjerseycom--robert-feldberg.json) SHIPPED but fullText never mentions 'Jekyll & Hyde' (303 chars): http://www.northjersey.com/arts_entertainment/theater/203727731_Theater_review__Constantine_Maroulis_in__Jekyll_.html?page=all",
       "violations": [
         {
           "filename": "bloomberg--philip-boroff.json",
@@ -2712,6 +2700,22 @@
           "criticName": "Philip Boroff",
           "haystackLength": 303,
           "textIssuesFlag": true,
+          "triage": {
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          }
+        },
+        {
+          "filename": "northjerseycom--robert-feldberg.json",
+          "url": "http://www.northjersey.com/arts_entertainment/theater/203727731_Theater_review__Constantine_Maroulis_in__Jekyll_.html?page=all",
+          "outletId": "northjerseycom",
+          "criticName": "Robert Feldberg",
+          "haystackLength": 303,
+          "textIssuesFlag": false,
           "triage": {
             "bucket": "excerpt",
             "evidence": [
@@ -4540,30 +4544,6 @@
       ]
     },
     {
-      "showId": "33-variations-2009",
-      "title": "33 Variations",
-      "openingDate": "2009-03-09",
-      "message": "nytimes/Ben Brantley (nytimes--ben-brantley.json) SHIPPED but fullText never mentions '33 Variations' (303 chars): https://theater2.nytimes.com/2009/03/10/theater/reviews/10thir.html?hp",
-      "violations": [
-        {
-          "filename": "nytimes--ben-brantley.json",
-          "url": "https://theater2.nytimes.com/2009/03/10/theater/reviews/10thir.html?hp",
-          "outletId": "nytimes",
-          "criticName": "Ben Brantley",
-          "haystackLength": 303,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
       "showId": "hedda-gabler-2009",
       "title": "Hedda Gabler",
       "openingDate": "2009-01-25",
@@ -4582,6 +4562,30 @@
               "contentTier=excerpt"
             ],
             "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
+      "showId": "13-2008",
+      "title": "13",
+      "openingDate": "2008-10-05",
+      "message": "nytimes/Ben Brantley (nytimes--ben-brantley.json) SHIPPED but fullText never mentions '13' (6713 chars, textIssues flag set): http://theater.nytimes.com/2008/10/06/theater/reviews/06bran.html",
+      "violations": [
+        {
+          "filename": "nytimes--ben-brantley.json",
+          "url": "http://theater.nytimes.com/2008/10/06/theater/reviews/06bran.html",
+          "outletId": "nytimes",
+          "criticName": "Ben Brantley",
+          "haystackLength": 6713,
+          "textIssuesFlag": true,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
             "requiresArticleReview": true
           }
         }
@@ -7516,6 +7520,30 @@
       ]
     },
     {
+      "showId": "the-silence-and-the-noise-off-west-end-2026",
+      "title": "The Silence And The Noise",
+      "openingDate": "2026-11-28",
+      "message": "thestage/Holly O'Mahony (thestage--holly-omahony.json) SHIPPED but fullText never mentions 'The Silence And The Noise' (2990 chars, textIssues flag set): https://www.thestage.co.uk/reviews/the-silence-and-the-noise-review-park-theatre-london-tom-powell",
+      "violations": [
+        {
+          "filename": "thestage--holly-omahony.json",
+          "url": "https://www.thestage.co.uk/reviews/the-silence-and-the-noise-review-park-theatre-london-tom-powell",
+          "outletId": "thestage",
+          "criticName": "Holly O'Mahony",
+          "haystackLength": 2990,
+          "textIssuesFlag": true,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
       "showId": "dog-mom-off-west-end-2026",
       "title": "Dog Mom",
       "openingDate": "2026-10-17",
@@ -9832,6 +9860,30 @@
           "criticName": "Arifa Akbar",
           "haystackLength": 2723,
           "textIssuesFlag": false,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
+      "showId": "baghdaddy-west-end-2022",
+      "title": "Baghdaddy",
+      "openingDate": "2022-11-24",
+      "message": "whatsonstage/Gareth Carr (whatsonstage--gareth-carr.json) SHIPPED but fullText never mentions 'Baghdaddy' (3705 chars, textIssues flag set): https://www.whatsonstage.com/london-theatre/news/baghdaddy-at-the-royal-court_57952.html",
+      "violations": [
+        {
+          "filename": "whatsonstage--gareth-carr.json",
+          "url": "https://www.whatsonstage.com/london-theatre/news/baghdaddy-at-the-royal-court_57952.html",
+          "outletId": "whatsonstage",
+          "criticName": "Gareth Carr",
+          "haystackLength": 3705,
+          "textIssuesFlag": true,
           "triage": {
             "bucket": "unresolved",
             "evidence": [
@@ -14508,30 +14560,6 @@
       ]
     },
     {
-      "showId": "krapps-last-tape-york-royal-regional-2025",
-      "title": "Krapp's Last Tape",
-      "openingDate": "2025-04-26",
-      "message": "daily-mail/Patrick Marmion (daily-mail--patrick-marmion.json) SHIPPED but fullText never mentions 'Krapp's Last Tape' (500 chars): https://www.dailymail.co.uk/tvshowbiz/article-14651847/PATRICK-MARMION-theatre-review-Krapps-Tape-Gary-Oldman.html",
-      "violations": [
-        {
-          "filename": "daily-mail--patrick-marmion.json",
-          "url": "https://www.dailymail.co.uk/tvshowbiz/article-14651847/PATRICK-MARMION-theatre-review-Krapps-Tape-Gary-Oldman.html",
-          "outletId": "daily-mail",
-          "criticName": "Patrick Marmion",
-          "haystackLength": 500,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
       "showId": "the-last-picture-york-royal-regional-2026",
       "title": "The Last Picture",
       "openingDate": "2026-02-08",
@@ -15740,6 +15768,30 @@
       ]
     },
     {
+      "showId": "my-fair-lady-regional-2026",
+      "title": "My Fair Lady",
+      "openingDate": "2026-11-20",
+      "message": "thestage/Arusa Qureshi (thestage--arusa-qureshi.json) SHIPPED but fullText never mentions 'My Fair Lady' (2850 chars, textIssues flag set): https://thestage.co.uk/reviews/my-fair-lady-review-pitlochry-festival-theatre-maria-friedman-alan-cumming",
+      "violations": [
+        {
+          "filename": "thestage--arusa-qureshi.json",
+          "url": "https://thestage.co.uk/reviews/my-fair-lady-review-pitlochry-festival-theatre-maria-friedman-alan-cumming",
+          "outletId": "thestage",
+          "criticName": "Arusa Qureshi",
+          "haystackLength": 2850,
+          "textIssuesFlag": true,
+          "triage": {
+            "bucket": "wrong-production",
+            "evidence": [
+              "wrongProduction=true"
+            ],
+            "nextStep": "verify-production-and-existing-flags",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
       "showId": "she-loves-me-regional-2026",
       "title": "She Loves Me",
       "openingDate": "2026-11-23",
@@ -15762,14 +15814,38 @@
           }
         }
       ]
+    },
+    {
+      "showId": "the-assembled-parties-off-west-end-2025",
+      "title": "The Assembled Parties",
+      "openingDate": "2025-10-23",
+      "message": "guardian/Emma John (guardian--emma-john.json) SHIPPED but fullText never mentions 'The Assembled Parties' (2414 chars): https://www.theguardian.com/stage/2025/oct/24/the-assembled-parties-review-hampstead-theatre-london-tracy-ann-oberman",
+      "violations": [
+        {
+          "filename": "guardian--emma-john.json",
+          "url": "https://www.theguardian.com/stage/2025/oct/24/the-assembled-parties-review-hampstead-theatre-london-tracy-ann-oberman",
+          "outletId": "guardian",
+          "criticName": "Emma John",
+          "haystackLength": 2414,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
     }
   ],
   "triage": {
-    "total": 688,
+    "total": 691,
     "counts": {
-      "excerpt": 142,
-      "wrong-production": 9,
-      "unresolved": 500,
+      "excerpt": 140,
+      "wrong-production": 10,
+      "unresolved": 504,
       "truncated": 37
     },
     "outletPlans": [
@@ -16911,22 +16987,12 @@
       },
       {
         "outletId": "daily-mail",
-        "total": 4,
+        "total": 3,
         "counts": {
-          "unresolved": 3,
-          "excerpt": 1
+          "unresolved": 3
         },
         "requiresArticleReview": true,
         "candidates": [
-          {
-            "file": "krapps-last-tape-york-royal-regional-2025/daily-mail--patrick-marmion.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
           {
             "file": "lemons-lemons-lemons-lemons-lemons-west-end-2023/daily-mail--patrick-marmion.json",
             "bucket": "unresolved",
@@ -17311,9 +17377,9 @@
       },
       {
         "outletId": "guardian",
-        "total": 140,
+        "total": 141,
         "counts": {
-          "unresolved": 138,
+          "unresolved": 139,
           "excerpt": 1,
           "truncated": 1
         },
@@ -18212,6 +18278,15 @@
           },
           {
             "file": "the-antipodes-west-end-2019/guardian--michael-billington.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "the-assembled-parties-off-west-end-2025/guardian--emma-john.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -19247,9 +19322,9 @@
       },
       {
         "outletId": "northjerseycom",
-        "total": 15,
+        "total": 16,
         "counts": {
-          "excerpt": 15
+          "excerpt": 16
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -19291,6 +19366,15 @@
           },
           {
             "file": "here-lies-love-2023/northjerseycom--robert-feldberg.json",
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "jekyll-and-hyde-2013/northjerseycom--robert-feldberg.json",
             "bucket": "excerpt",
             "evidence": [
               "contentTier=excerpt"
@@ -19672,21 +19756,20 @@
       },
       {
         "outletId": "nytimes",
-        "total": 6,
+        "total": 5,
         "counts": {
           "wrong-production": 2,
-          "excerpt": 2,
-          "unresolved": 2
+          "unresolved": 3
         },
         "requiresArticleReview": true,
         "candidates": [
           {
-            "file": "33-variations-2009/nytimes--ben-brantley.json",
-            "bucket": "excerpt",
+            "file": "13-2008/nytimes--ben-brantley.json",
+            "bucket": "unresolved",
             "evidence": [
-              "contentTier=excerpt"
+              "no-conclusive-triage-metadata"
             ],
-            "nextStep": "recover-full-article-and-verify-attribution",
+            "nextStep": "read-article-and-verify-title-and-production",
             "requiresArticleReview": true
           },
           {
@@ -19705,15 +19788,6 @@
               "no-conclusive-triage-metadata"
             ],
             "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "romeo-and-juliet-2013/nytimes--ben-brantley.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           },
           {
@@ -20955,11 +21029,12 @@
       },
       {
         "outletId": "thestage",
-        "total": 115,
+        "total": 117,
         "counts": {
-          "unresolved": 106,
+          "unresolved": 107,
           "truncated": 3,
-          "excerpt": 6
+          "excerpt": 6,
+          "wrong-production": 1
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -21441,6 +21516,15 @@
             "requiresArticleReview": true
           },
           {
+            "file": "my-fair-lady-regional-2026/thestage--arusa-qureshi.json",
+            "bucket": "wrong-production",
+            "evidence": [
+              "wrongProduction=true"
+            ],
+            "nextStep": "verify-production-and-existing-flags",
+            "requiresArticleReview": true
+          },
+          {
             "file": "nanny-bristol-old-vic-regional-2024/thestage--ben-kulvichit.json",
             "bucket": "unresolved",
             "evidence": [
@@ -21838,6 +21922,15 @@
           },
           {
             "file": "the-rat-trap-off-west-end-2026/thestage--dave-fargnoli.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "the-silence-and-the-noise-off-west-end-2026/thestage--holly-omahony.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -22810,9 +22903,9 @@
       },
       {
         "outletId": "whatsonstage",
-        "total": 30,
+        "total": 31,
         "counts": {
-          "unresolved": 27,
+          "unresolved": 28,
           "excerpt": 3
         },
         "requiresArticleReview": true,
@@ -22864,6 +22957,15 @@
           },
           {
             "file": "atonement-chichester-festival-regional-2026/whatsonstage--gareth-carr.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "baghdaddy-west-end-2022/whatsonstage--gareth-carr.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
