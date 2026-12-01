@@ -1,0 +1,88 @@
+// BRO-8632: why recovered review texts were reopened, and the guards that stop it.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const C = require('./gap-reopen-cause.js');
+const here = path.dirname(fileURLToPath(import.meta.url));
+const words = (n) => 'word '.repeat(Math.ceil(n / 5)).slice(0, n);
+
+// Real case: rosie-revere st-louis-mag, recovered 2601ch, collector re-fetched the 504ch teaser.
+const recovered = { fullText: words(2601), contentTier: 'truncated', fetchMethod: 'gap-recovery-refetch-free', textRecoveryProvenance: { priorTextLength: 504 } };
+
+test('a recovered text is not replaced by a shorter collector fetch', () => {
+  const r = C.recoveredTextDowngrade(recovered, words(504));
+  assert.equal(r.skip, true);
+  assert.match(r.reason, /2601ch.*504ch/);
+});
+
+test('Wayback-job recoveries are protected too (fetchMethod only)', () => {
+  assert.equal(C.recoveredTextDowngrade({ fullText: words(3943), fetchMethod: 'wayback-recovery' }, words(1200)).skip, true);
+  assert.equal(C.recoveredTextDowngrade({ fullText: words(4196), sourceMethod: 'gap-recovery-archive', fetchMethod: 'gap-recovery-wayback-earliest' }, words(3206)).skip, true);
+});
+
+test('an equal-or-longer fetch, or a small trim, still writes', () => {
+  assert.equal(C.recoveredTextDowngrade(recovered, words(3000)).skip, false);
+  assert.equal(C.recoveredTextDowngrade(recovered, words(2400)).skip, false); // >= 90%
+});
+
+test('non-recovered texts keep the old behaviour', () => {
+  assert.equal(C.recoveredTextDowngrade({ fullText: words(2601), fetchMethod: 'playwright' }, words(504)).skip, false);
+  assert.equal(C.recoveredTextDowngrade({ fullText: '' , fetchMethod: 'gap-recovery-refetch-free' }, words(504)).skip, false);
+});
+
+test('a refetch meant to replace the body is allowed', () => {
+  assert.equal(C.recoveredTextDowngrade(recovered, words(504), { forced: true }).skip, false);
+  assert.equal(C.recoveredTextDowngrade(recovered, words(504), { urlCorrected: true }).skip, false);
+  assert.equal(C.recoveredTextDowngrade({ ...recovered, needsRefetch: true }, words(504)).skip, false);
+  assert.equal(C.recoveredTextDowngrade({ ...recovered, contentVerification: { wrongArticle: true } }, words(504)).skip, false);
+});
+
+test('collect-review-texts.js applies the guard before writing fullText', () => {
+  const src = fs.readFileSync(path.join(here, '..', 'collect-review-texts.js'), 'utf8');
+  const fn = src.slice(src.indexOf('async function updateReviewJson('));
+  const guard = fn.indexOf("require('./lib/gap-reopen-cause').recoveredTextDowngrade(");
+  const write = fn.indexOf('data.fullText = cleanedText;');
+  assert.ok(guard > 0, 'guard call missing from updateReviewJson');
+  assert.ok(write > guard, 'guard must run before fullText is replaced');
+});
+
+// Real case: 8 Wayback CI landings at 04:24 read as lost by the 06:30 Mac reconcile.
+test('reopens whose text is on origin/main are dropped as stale-clone', () => {
+  const rows = [
+    { ts: '2026-11-30T04:24:50Z', reviewKey: 'and-juliet-west-end-2019/i-paper--sam-marlowe.json', outcome: 'recovered', bytesAfter: 2482 },
+    { ts: '2026-11-28T02:58:00Z', reviewKey: 'rosie/st-louis-mag--allison-schmidt.json', outcome: 'recovered', bytesAfter: 2601 },
+  ];
+  const reopens = rows.map((r) => ({ reviewKey: r.reviewKey, outcome: 'reopened' }));
+  const origin = {
+    'and-juliet-west-end-2019/i-paper--sam-marlowe.json': { fullText: words(2482) },
+    'rosie/st-louis-mag--allison-schmidt.json': { fullText: words(504) },
+  };
+  const { kept, dropped } = C.dropStaleCloneReopens(reopens, rows, (k) => origin[k] || null);
+  assert.deepEqual(dropped.map((d) => d.reviewKey), ['and-juliet-west-end-2019/i-paper--sam-marlowe.json']);
+  assert.deepEqual(kept.map((d) => d.reviewKey), ['rosie/st-louis-mag--allison-schmidt.json']);
+  // origin unreadable keeps the reopen (unknown is not intact)
+  assert.equal(C.dropStaleCloneReopens(reopens, rows, () => { throw new Error('git'); }).kept.length, 2);
+});
+
+test('gap-recovery-driver reconcile re-checks origin/main', () => {
+  const src = fs.readFileSync(path.join(here, '..', 'gap-recovery-driver.js'), 'utf8');
+  const fn = src.slice(src.indexOf('async function runReconcile('), src.indexOf('async function runReconcile(') + 2500);
+  assert.match(fn, /dropStaleCloneReopens\(/);
+  assert.match(fn, /refreshOrigin\(/);
+});
+
+test('classifyReopenCause names the cause from file history', () => {
+  const ok = { fullText: words(2601) };
+  const short = { fullText: words(504) };
+  assert.deepEqual(C.classifyReopenCause({ recoveredBytes: 2482, originAtReopen: { fullText: words(2482) } }), { cause: 'stale_clone', writer: null });
+  assert.deepEqual(C.classifyReopenCause({ recoveredBytes: 2601, originAtReopen: short, history: [{ subject: 'x', review: ok }, { subject: 'chore: Checkpoint review texts (206 collected)', review: short }] }), { cause: 'collector_shorter_refetch', writer: 'collect-review-texts' });
+  assert.equal(C.classifyReopenCause({ recoveredBytes: 2746, originAtReopen: short, history: [{ subject: 'data: Opening night poller — collected review texts', review: short }] }).cause, 'collector_shorter_refetch');
+  assert.equal(C.classifyReopenCause({ recoveredBytes: 8713, originAtReopen: short, history: [{ subject: 'BRO-8292: re-trim 7 joint split parents', review: short }] }).cause, 'deliberate_trim');
+  assert.equal(C.classifyReopenCause({ recoveredBytes: 398, originAtReopen: null, history: [{ subject: 'data: Execute Approved Fix — Commit and push changes', review: null }] }).cause, 'file_removed');
+  assert.equal(C.classifyReopenCause({ recoveredBytes: 3654, originAtReopen: { fullText: '' }, history: [{ subject: 'data: Gather Review Data — Commit review data', review: { fullText: '' } }] }).cause, 'blanked');
+});

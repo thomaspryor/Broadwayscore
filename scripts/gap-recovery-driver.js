@@ -279,7 +279,22 @@ function takeRunLock(label) {
 
 async function runReconcile({ dir, ledgerPath }) {
   const rows = L.readRows(ledgerPath);
-  const reopen = L.reconcileRecovered(rows, (key, row) => L.readReviewFollowingRename(dir, key, row));
+  let reopen = L.reconcileRecovered(rows, (key, row) => L.readReviewFollowingRename(dir, key, row));
+  // BRO-8632: another machine (CI's Wayback job) may have landed the text since
+  // this clone last pulled. 8 of 22 'lost' reopens on 2026-11-30 were this:
+  // re-read each candidate from origin/main and keep only real losses.
+  if (reopen.length) {
+    try {
+      const CP = require('./lib/review-texts-checkpoint');
+      const repo = fs.realpathSync(dir);
+      CP.refreshOrigin(repo);
+      const readOrigin = (key) => { const s = CP.showOrNull(repo, 'origin/main', key); if (s == null) return null; try { return JSON.parse(s); } catch { return null; } };
+      const { kept, dropped } = require('./lib/gap-reopen-cause').dropStaleCloneReopens(reopen, rows, readOrigin);
+      for (const d of dropped) console.log(`  not reopened ${d.reviewKey}: recovered text is on origin/main (local clone behind)`);
+      reopen = kept;
+      SUMMARY.staleCloneSkipped = dropped.length;
+    } catch (e) { console.log(`  origin re-check skipped: ${String(e.message).slice(0, 200)}`); }
+  }
   console.log(`reconcile: ${rows.length} ledger rows, ${reopen.length} recovered review(s) whose recovered text is no longer on disk`);
   for (const r of reopen) console.log(`  reopen ${r.reviewKey} (${r.reason}, tier ${r.detail.tier})`);
   if (!OPTS.dryRun && reopen.length) L.appendRows(reopen, ledgerPath);

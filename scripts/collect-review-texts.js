@@ -4688,6 +4688,18 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
     console.log(`    [PROTECTED] ${protectionGate.reason} — skipping updateReviewJson`);
     return;
   }
+  // BRO-8632: a gap-recovered article is never replaced by a shorter re-fetch
+  // of the same url (the teaser the recovery replaced). 8 of 22 lost
+  // recoveries on 2026-11-30 were this writer. Raw text is compared, which is
+  // never shorter than what cleaning would store.
+  const recoveredGate = require('./lib/gap-reopen-cause').recoveredTextDowngrade(data, text, {
+    forced: review._forceRefetch === true,
+    urlCorrected: isUrlCorrectedRefetch(data),
+  });
+  if (recoveredGate.skip) {
+    console.log(`    [PROTECTED] ${recoveredGate.reason} — skipping updateReviewJson`);
+    return;
+  }
   if (method === 'guardian-api') {
     applyGuardianPublication(data, apiMeta?.publication);
     const toneReason = apiMeta?.toneContent ? applyGuardianTone(data, apiMeta.toneContent) : null;

@@ -640,4 +640,6 @@ module.exports = {
   pendingPathDefault,
   syncCheckoutToOrigin,
   findSuccessor,
+  refreshOrigin, // BRO-8632: the reconcile reads origin/main, not a stale clone
+  showOrNull,
 };
