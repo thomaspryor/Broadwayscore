@@ -50,3 +50,10 @@ test('uktw: registry alias resolves to the extractor', () => {
   const { OUTLET_EXTRACTORS } = require('./score-extractors.js');
   assert.equal(typeof OUTLET_EXTRACTORS.uktw, 'function');
 });
+
+test('uktw: real page markup (prose removed, sidebar of other reviews kept) reads 5/5 by both routes', async () => {
+  const fs = await import('node:fs');
+  const html = fs.readFileSync(new URL('../fixtures/uktw-review-page.html', import.meta.url), 'utf8');
+  assert.equal(extractScore(html, '', 'uktw', 'The Silence and the Noise').originalScore, '5/5 stars');
+  assert.equal(extractScore(html, '', 'some-new-outlet', 'The Silence and the Noise').originalScore, '5/5 stars');
+});

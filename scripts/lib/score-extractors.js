@@ -1718,6 +1718,43 @@ function extractUKTWScore(html, _text, showTitle) {
   return { __skipGeneric: true }; // none, conflicting, or foreign stars: never guess from sidebar/other-review stars
 }
 
+// BRO-8633 class guard: some outlets print their rating ONLY as markup next to the
+// review title (UK Theatre Web: <span class='stars' title='5 stars'>), never as ★ text,
+// so an outlet without its own extractor was scored by the LLM from prose alone (a
+// 5-star review landed at 70). Read an attribute rating (title / aria-label / alt /
+// data-rating) only inside the short window right after an <h1> naming THIS show, and
+// only when that window holds exactly one rating value: sidebars and other shows' stars
+// sit outside it.
+const TITLE_ADJACENT_STAR_SOURCE = 'title-adjacent-star-attr';
+function _decodeTitle(t) {
+  return String(t || '').replace(/<[^>]+>/g, ' ').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n))
+    .replace(/&(?:amp|nbsp|quot|apos|rsquo|lsquo|ldquo|rdquo);/gi, (e) => ({ '&amp;': '&', '&nbsp;': ' ' }[e.toLowerCase()] || ''))
+    .normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function extractTitleAdjacentStarAttr(html, showTitle) {
+  const want = _decodeTitle(showTitle);
+  if (!html || !want) return null;
+  const values = [];
+  const h1 = /<h1\b[^>]*>((?:(?!<\/h1>)[\s\S])*)<\/h1>/gi;
+  let m;
+  while ((m = h1.exec(html))) {
+    if (_decodeTitle(m[1]) !== want) continue;
+    // Comments and scripts are not page markup a reader sees.
+    const win = html.slice(m.index + m[0].length, m.index + m[0].length + 400)
+      .replace(/<!--[\s\S]*?(?:-->|$)/g, ' ').replace(/<script\b[\s\S]*?(?:<\/script>|$)/gi, ' ');
+    // The whole attribute value must be the rating ("5 stars", "4 out of 5 stars", "Rated 3.5 out of 5
+    // stars"): "5 star cast" or "4 stars from 120 audience members" is not the critic's verdict.
+    const attr = /\b(?:title|aria-label|alt|data-rating)=(["'])\s*(?:rated\s+|rating:?\s+)?(\d(?:\.5)?)\s*(?:(?:out\s+of|\/)\s*5\s*)?stars?\s*\1/gi;
+    let a;
+    while ((a = attr.exec(win))) values.push(parseFloat(a[2]));
+  }
+  // Exactly one rating element: two (even with the same value) may be critic + audience.
+  if (values.length !== 1) return null;
+  const n = values[0];
+  if (!(n >= 0.5 && n <= 5)) return null;
+  return { originalScore: `${n}/5 stars`, normalizedScore: starsToNumeric(n, 5), source: TITLE_ADJACENT_STAR_SOURCE };
+}
+
 // Map outlet IDs to their extractors
 // The Observer (UK) is published on theguardian.com. Its "The week in theatre"
 // column reviews several shows on one page and prints one rating per show in a
@@ -2253,6 +2290,16 @@ function extractScore(html, text, outletId, showTitle) {
 
     // Try generic star rating - cleaned HTML + augmented text
     // cleanedHtml is safe (script/style removed) for word-star and unicode-star patterns
+
+    // BRO-8633: a rating printed only as markup beside this show's <h1>. Runs before the
+    // generic reader, which takes sidebar stars on such pages (UKTW page read as 3/5).
+    const attrResult = publishesNoCriticRating(outletId) ? null : extractTitleAdjacentStarAttr(html, showTitle);
+    if (attrResult) {
+      // A rating the critic wrote in the text outranks markup; when they disagree, guess neither.
+      const textRating = extractGenericStarRating('', titleText);
+      if (textRating && textRating.normalizedScore !== attrResult.normalizedScore) return null;
+      return { ...attrResult, outlet: outletId };
+    }
     const starResult = extractGenericStarRating(cleanedHtml, titleText);
     if (starResult) {
       return { ...starResult, outlet: outletId };
@@ -2377,6 +2424,7 @@ const OUTLET_VERIFIED_SOURCES = new Set([
   'text-pattern', 'css-stars', 'word-stars', 'star-rating',
   LONDON_THEATRE_PAGE_SOURCE, // BRO-3139
   UKTW_STARS_SOURCE, // BRO-8633
+  TITLE_ADJACENT_STAR_SOURCE, // BRO-8633 class guard
   'reviewshub-percentage', 'explicit-rating', 'afridiziak-star-image', 'manual-verified',
   'letter-grade', // EW and other outlets with letter grade systems
   // 1 Minute Critic — alt-text image rating + "N out of 5 stars" text
@@ -2519,6 +2567,8 @@ module.exports = {
   extractLondonTheatreRating,
   extractUKTWScore,
   UKTW_STARS_SOURCE,
+  extractTitleAdjacentStarAttr,
+  TITLE_ADJACENT_STAR_SOURCE,
   extractTimeOutScore,
   extractEWScore,
   extractNYSRScore,
