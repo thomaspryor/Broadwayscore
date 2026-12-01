@@ -16,9 +16,9 @@ test('single and multi-show keys resolve once every show in them passed; others 
   assert.deepEqual(r, ['broadcast-gate:checklist:a', 'broadcast-gate:checklist:b,c']);
   assert.deepEqual([...m.open].sort(), ['broadcast-gate:checklist:d', 'broadcast-gate:checklist:e,f', 'broadcast-gate:drift:a']);
 });
-test('a show outside this run gate set is never treated as passed', () => {
+test('a show outside this run gate set has aged out', () => {
   const m = mk(['broadcast-gate:checklist:a,z']);
-  assert.deepEqual(resolveGatePassed('checklist', { gateShows: 'a' }, m), []);
+  assert.deepEqual(resolveGatePassed('checklist', { gateShows: 'a' }, m), ['broadcast-gate:checklist:a,z']);
 });
 test('a throwing resolver never throws out of the gate', () => {
   const log = { error() {} };

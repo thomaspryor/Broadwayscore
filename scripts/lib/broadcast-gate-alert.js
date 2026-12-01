@@ -113,16 +113,18 @@ async function runGateAlert(gate, breachedList, { routeAlertFn, outputFile, log 
  * `broadcast-gate:<gate>:<sorted show list>` when it blocks and nothing ever resolved it
  * after the cause was fixed, so the ledger kept it open forever ("open but quiet",
  * check-alert-condition-absent exit 3) and the auto-filed card could never verify.
- * passed = gateShows minus breached minus overridden minus unverified (a check that crashed proves nothing) (past-deadline shows keep their
- * findings). An open key is resolved when EVERY show in it passed, so a multi-show
- * breach key (`a,b`) closes once both pass. Returns the keys resolved. Never throws:
+ * Current shows that are breached, overridden or unverified still block resolution.
+ * Shows no longer in the gate set have aged out. An unknown key can close only
+ * when the entire current gate set is clear. An empty gate set proves nothing.
+ * Returns the keys resolved. Never throws:
  * the gate must not fail on this.
  */
 function resolveGatePassed(gate, { gateShows = '', breached = '', overridden = '', unverified = '' } = {}, { resolveFn, openKeysFn, log = console } = {}) {
   if (!GATES[gate]) throw new Error(`unknown broadcast gate "${gate}" (expected ${Object.keys(GATES).join('|')})`);
   const csv = (x) => String(x || '').split(',').map((v) => v.trim()).filter(Boolean);
   const blocked = new Set([...csv(breached), ...csv(overridden), ...csv(unverified)]);
-  const passed = new Set(csv(gateShows).filter((id) => !blocked.has(id)));
+  const current = new Set(csv(gateShows));
+  if (!current.size) return [];
   const prefix = `broadcast-gate:${gate}:`;
   const resolved = [];
   try {
@@ -134,7 +136,9 @@ function resolveGatePassed(gate, { gateShows = '', breached = '', overridden = '
     for (const key of openKeys) {
       if (!key.startsWith(prefix)) continue;
       const ids = csv(key.slice(prefix.length));
-      if (!ids.length || !ids.every((id) => passed.has(id))) continue;
+      if (!ids.length || (ids.includes('unknown')
+        ? blocked.size > 0
+        : ids.some((id) => blocked.has(id)))) continue;
       if (resolve(key, { reason: `${gate} gate passed for ${ids.join(',')}` })) resolved.push(key);
     }
   } catch (e) {
