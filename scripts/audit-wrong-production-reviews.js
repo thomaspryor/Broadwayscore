@@ -359,8 +359,10 @@ function checkDateMismatch(reviewData, expectedYear, showData = null) {
     const urlYearMatch = reviewData.url.match(/\/(\d{4})\//);
     if (urlYearMatch) {
       const urlYear = parseInt(urlYearMatch[1]);
-      // Only flag if the year is SIGNIFICANTLY earlier (not just previous year for previews)
-      if (urlYear < earliestValidYear && urlYear >= 2000) {
+      // Only flag if the year is SIGNIFICANTLY earlier (not just previous year for previews).
+      // BRO-8591: a year that is part of the show's own title is not the article year.
+      if (urlYear < earliestValidYear && urlYear >= 2000
+          && !require('./lib/show-title-years').isShowTitleYear(urlYear, showData)) {
         issues.push({
           type: 'url_year_mismatch',
           found: urlYear,
