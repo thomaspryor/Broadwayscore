@@ -81,6 +81,34 @@ function domExtractor({ selectors, botRe, pickLongest = false, stripGaa = true, 
   };
 }
 
+/**
+ * WSJ (BRO-8629): the review paragraphs only (wsj-browser-extract
+ * extractWsjBody), not <article> innerText, which also carried the byline card,
+ * captions, the show info box, teasers and the Copyright / print-edition lines.
+ * Falls back to <article> innerText on a template without paragraph markers.
+ */
+const WSJ_BOT_RE = /verification required|slide right to secure/;
+function extractWsj() {
+  return async function extract(page, url) {
+    const { extractWsjBody, WSJ_BODY_SELECTOR } = require('./wsj-browser-extract');
+    const nf = await gotoOrNotFound(page, url.split('?gaa_')[0], 1800); // client-side entitlement hydration
+    if (nf) return nf;
+    // Client-rendered body (Stage 4: <article> absent at 1.8s, there at 4s): wait for it, bounded.
+    await page.waitForSelector(WSJ_BODY_SELECTOR, { timeout: 10000 }).catch(() => {});
+    const r = await page.evaluate(({ botSrc }) => {
+      const bodyText = (document.body && document.body.innerText) || '';
+      if (new RegExp(botSrc, 'i').test(bodyText)) return { bot: true };
+      const a = document.querySelector('article');
+      return { text: (a && a.innerText) || '', title: document.title || '' };
+    }, { botSrc: WSJ_BOT_RE.source });
+    if (r.bot) return { error: 'DataDome challenge detected' };
+    const html = await page.content();
+    const text = extractWsjBody(html) || r.text; // <article> innerText only on a template without paragraph markers
+    if (!text) return { error: 'No article body element found', title: r.title };
+    return { text, title: r.title, len: text.length, html };
+  };
+}
+
 /** Read The Stage article from the live authenticated page. */
 // THESTAGE_WALL_RE: the registration wall served when the session is not
 // entitled ("Sign in below or create a free account to read 5 free articles";
@@ -250,7 +278,7 @@ const ADAPTERS = Object.freeze({
     cookieDomain: 'wsj.com',
     testUrl: 'https://www.wsj.com/articles/smash-review-an-inside-broadway-musical-bdcafc62',
     minAuthChars: 1500,
-    extract: domExtractor({ selectors: ['article'], waitForSelector: 'article', botRe: /verification required|slide right to secure/, botLabel: 'DataDome challenge detected' }),
+    extract: extractWsj(),
     labels: {
       fetchMethod: 'wsj-subscriber-browser-session',
       sourceMethod: 'wsj-subscriber-recovery-otp-login',
@@ -399,4 +427,4 @@ async function closeOtherSessions(sessions, keepName) {
   return closed;
 }
 
-module.exports = { closeOtherSessions, ADAPTERS, adapterFor, adapterUsable, openSession, extractThestage, extractTelegraphBody, gotoOrNotFound, htmlExtractor, resolveBrowserMiss, THESTAGE_WALL_RE, TELEGRAPH_WALL_RE };
+module.exports = { extractWsj, closeOtherSessions, ADAPTERS, adapterFor, adapterUsable, openSession, extractThestage, extractTelegraphBody, gotoOrNotFound, htmlExtractor, resolveBrowserMiss, THESTAGE_WALL_RE, TELEGRAPH_WALL_RE };

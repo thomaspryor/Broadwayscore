@@ -1837,6 +1837,11 @@ async function fetchPage(url, options = {}) {
   // instead of reading like a broken fetch. Callers that do not look at it see
   // the same 'All scraping methods failed' error as before.
   let lastChallengeHtml = null;
+  // BRO-8629: a subscriber outlet's cookie-plain answer of 401/402 (WSJ refuses
+  // an article the jar cannot read with a bare 401) rides on the final error as
+  // err.authRefusedStatus, so URL_FIND hands the link to the logged-in browser
+  // instead of reading it as a broken fetch. Callers that ignore it see no change.
+  let authRefusedStatus = null;
   const challengeSeen = (content) => {
     const bad = _isChallengeOrGarbage(content);
     if (bad && typeof content === 'string') lastChallengeHtml = content;
@@ -1850,7 +1855,7 @@ async function fetchPage(url, options = {}) {
     // just skips one proxy hop — cheap.
     'cookies-plain': async (fallbackFrom) => {
       console.log(`  → Trying plain HTTPS with ${cookieDomain} cookies...`);
-      const raw = await fetchWithCookiesPlain(url);
+      const raw = await fetchWithCookiesPlain(url, { onHttpStatus: (st) => { if (st === 401 || st === 402) authRefusedStatus = st; } });
       // BRO-7962: same challenge check as every other tier. thetimes.com answers a
       // plain fetch with its 1.3 KB "Verifying Device" page; reported as Success it
       // stopped the chain before the Playwright tiers could read the article.
@@ -1982,6 +1987,7 @@ async function fetchPage(url, options = {}) {
 
   const err = new Error('All scraping methods failed');
   if (lastChallengeHtml) err.challengeHtml = lastChallengeHtml.slice(0, 50000);
+  if (authRefusedStatus) err.authRefusedStatus = authRefusedStatus;
   throw err;
 }
 

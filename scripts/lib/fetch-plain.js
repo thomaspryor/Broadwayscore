@@ -18,7 +18,14 @@
 
 const { buildCookieHeaderForUrl } = require('./cookie-loader');
 
-async function fetchWithCookiesPlain(url) {
+/**
+ * @param {string} url
+ * @param {{onHttpStatus?: (status:number) => void}} [opts] onHttpStatus hears a
+ *   non-200 answer (BRO-8629: WSJ refuses a fetch it will not serve with 401;
+ *   fetchPage keeps that on its error so a caller can tell a login wall from a
+ *   broken fetch).
+ */
+async function fetchWithCookiesPlain(url, { onHttpStatus = null } = {}) {
   const cookieHeader = buildCookieHeaderForUrl(url);
   if (!cookieHeader) return null;
 
@@ -53,6 +60,7 @@ async function fetchWithCookiesPlain(url) {
     clearTimeout(timeout);
 
     if (resp.status !== 200) {
+      if (onHttpStatus) { try { onHttpStatus(resp.status); } catch { /* listener errors never break the fetch */ } }
       throw new Error(`HTTP ${resp.status}`);
     }
 

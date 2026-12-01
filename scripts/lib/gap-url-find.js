@@ -746,8 +746,8 @@ function outletHosts(outletId, profile, registry) {
 // BRO-7962: a bot check or a declared paywall (gap-strategies WALLED_REASONS) is
 // a page we may not read, not an answer about the link: the correct Times link
 // for a review was refused this way and skipped by every later night.
-const FETCH_EVIDENCE_RE = /^[a-z]+:(?:rejected\/(?!bot_challenge$|paywalled$)|no_evidence\/(?:url_dead|url_not_found|archive_empty))/;
-const WALLED_FETCH_RE = /^[a-z]+:rejected\/(bot_challenge|paywalled)$/;
+const FETCH_EVIDENCE_RE = /^[a-z]+:(?:rejected\/(?!bot_challenge$|paywalled$|login_required$)|no_evidence\/(?:url_dead|url_not_found|archive_empty))/;
+const WALLED_FETCH_RE = /^[a-z]+:rejected\/(bot_challenge|paywalled|login_required)$/;
 function fetchRefusedOnEvidence(tried) {
   return (tried || []).length > 0 && tried.every((t) => FETCH_EVIDENCE_RE.test(t));
 }

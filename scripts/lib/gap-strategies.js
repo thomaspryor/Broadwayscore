@@ -66,12 +66,16 @@ function fromHtml(html, url, via, deps) {
  * the error carries no wall page. Pure.
  */
 function walledFetchError(e) {
-  const reason = e && e.challengeHtml ? walledReason(e.challengeHtml) : null;
+  // BRO-8629: the subscriber cookie fetch was refused with 401/402 (fetchPage's
+  // err.authRefusedStatus): a login wall, the link unjudged. Only this typed
+  // status counts; an untyped fetch error stays a fetch error (Bright Data may
+  // still read it).
+  const reason = e && e.challengeHtml ? walledReason(e.challengeHtml) : (e && (e.authRefusedStatus === 401 || e.authRefusedStatus === 402) ? 'login_required' : null);
   return reason ? { ok: false, outcome: 'rejected', reason, error: String(e.message || '').slice(0, 200) } : null;
 }
 
 // Unreadable-page reasons that describe the access, not the link (BRO-7962).
-const WALLED_REASONS = new Set(['bot_challenge', 'paywalled']);
+const WALLED_REASONS = new Set(['bot_challenge', 'paywalled', 'login_required']);
 // schema.org paywall markup, also in its "isAccessibleForFree": "False" string form.
 const NOT_FREE_RE = /"isAccessibleForFree"\s*:\s*(?:false|"false")/i;
 
