@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T16:20:31.770Z",
+  "generatedAt": "2026-12-01T16:38:41.311Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -1053,26 +1053,26 @@
       "status": "open",
       "slug": "a-kidman-carol-off-broadway",
       "thumbnail": "/images/shows/a-kidman-carol-off-broadway-2026/thumbnail.webp",
-      "siteScore": 68.76,
-      "liveScore": 69,
-      "scoreDrift": 0.23999999999999488,
+      "siteScore": 68.06,
+      "liveScore": 68,
+      "scoreDrift": -0.060000000000002274,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 8,
-      "t1": 0,
+      "total": 9,
+      "t1": 1,
       "t2": 4,
       "t3": 4,
       "positive": 6,
-      "mixed": 1,
+      "mixed": 2,
       "negative": 1,
       "readiness": {
         "ready": false,
         "reasons": [
-          "8/12 total",
-          "T1:0/3"
+          "9/12 total",
+          "T1:1/3"
         ],
-        "highConfidence": 8,
+        "highConfidence": 9,
         "thresholds": {
           "minReviews": 12,
           "minT1": 3,
@@ -1464,6 +1464,18 @@
           "m": 1,
           "n": 1,
           "bc": "waiting"
+        },
+        {
+          "t": "2026-12-01T16:38:41.311Z",
+          "rc": 9,
+          "s": 68.06,
+          "t1": 1,
+          "t2": 4,
+          "t3": 4,
+          "p": 6,
+          "m": 2,
+          "n": 1,
+          "bc": "waiting"
         }
       ]
     },
@@ -1511,10 +1523,6 @@
         "detail": "Not yet broadcast-ready"
       },
       "missingT1": [
-        {
-          "name": "The Guardian",
-          "isDualMarket": true
-        },
         {
           "name": "Observer",
           "isDualMarket": true
