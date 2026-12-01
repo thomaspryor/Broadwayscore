@@ -66,6 +66,7 @@ test('local pre-flight does not report clean when the traced test fails locally 
     const env = { ...process.env };
     for (const k of ['NODE_TEST_CONTEXT', 'NODE_OPTIONS', 'LIVE_DATA_TEST', 'LIVE_DATA_READ_LOG']) delete env[k];
     const r = spawnSync(process.execPath, ['scripts/live-data-lane.js', '--verify-changed', '--refuse-undeclared', `--files=${path.relative(root, probe)}`], { cwd: root, env, encoding: 'utf8' });
-    assert.match(r.stdout, /NOT VERIFIED locally/, r.stdout + r.stderr);
+    assert.match(r.stdout, /test exit 1/, r.stdout + r.stderr);
+    assert.match(r.stdout, /NOT VERIFIED locally \(reason: [^)]*test failed locally\)/, r.stdout + r.stderr);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
