@@ -1012,7 +1012,10 @@ function extractListingUrls(html, domain) {
     if (!isIdQueryPost && (path === '/' || path === '' || path.split('/').filter(Boolean).length < 2)) continue;
     if (/\/(tag|category|author|page|search|about|contact|advertise|subscribe|calendar)\//i.test(path)) continue;
 
-    const headline = decodeEntities(rawText.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+    // BRO-8619: londontheatrereviews.co.uk wraps a whole card (title, date, summary) in one anchor; the
+    // summary can name other shows, so use only the card's title element when it has one.
+    const cardTitle = rawText.match(/class="post_add_link_title"[^>]*>([\s\S]*?)<\/div>/i);
+    const headline = decodeEntities((cardTitle ? cardTitle[1] : rawText).replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
     if (!headline || headline.length < 5) continue;
 
     // Dedup after headline check: image-only anchors (empty headline) must not

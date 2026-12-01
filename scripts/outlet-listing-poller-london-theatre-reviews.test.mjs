@@ -31,3 +31,18 @@ test('numeric-id query guard does not admit bare nav pages', () => {
   const html = '<a href="/index.cfm">Home page nav</a><a href="/post.cfm?x=1">Other thing here</a>';
   assert.equal(extractListingUrls(html, 'londontheatrereviews.co.uk').length, 0);
 });
+
+test('only review cards read as reviews; Interview and News cards are rejected', () => {
+  const { itemReadsAsReview } = require('./lib/outlet-listing-helpers');
+  const c = poller.OUTLET_STRATEGY_CONFIG['london-theatre-reviews'];
+  assert.equal(c.titleLedReviews, true);
+  const html = fs.readFileSync(new URL('./fixtures/londontheatrereviews-home.html', import.meta.url), 'utf8');
+  const items = extractListingUrls(html, 'londontheatrereviews.co.uk').filter((i) => c.urlFilter.test(i.url));
+  const show = { title: 'Club NVRLND' };
+  const club = items.find((i) => i.url.endsWith('p=29763'));
+  assert.equal(club.headline, 'Club NVRLND – Review - The Vaults');
+  assert.equal(itemReadsAsReview(club, show), true);
+  const noise = items.filter((i) => /- (Interview|News)\s*$/.test(i.headline));
+  assert.ok(noise.length >= 3, 'fixture has interview/news cards');
+  for (const n of noise) assert.equal(itemReadsAsReview(n, { title: n.headline.split(' - ')[0] }), false, n.headline);
+});
