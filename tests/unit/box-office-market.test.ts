@@ -9,6 +9,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  marketFill,
   marketWeek,
   marketSummary,
   seasonGrossThrough,
@@ -38,6 +39,25 @@ import { addDays, isFullWeek, type HistoryRow, type HistoryWeeks } from '../../s
 const row = (gross: number, extra: Partial<HistoryRow> = {}): HistoryRow => ({ gross, performances: 8, seatsOffered: 8_000, capacity: 90, atp: 100, ...extra });
 const show = (slug: string, extra: Partial<MarketShow> = {}): MarketShow => ({ slug, title: slug, category: 'broadway', type: 'musical', ...extra });
 const input = (weeks: HistoryWeeks, shows: MarketShow[] = []): MarketInput => ({ weeks, shows: new Map(shows.map((s) => [s.slug, s])) });
+
+test('marketFill weights attendance by seats, skips incomplete rows and compares weeks', () => {
+  const weeks: HistoryWeeks = {
+    '2026-09-27': { a: row(100, { attendance: 50, seatsOffered: 100 }) },
+    '2026-10-04': {
+      a: row(100, { attendance: 90, seatsOffered: 100 }),
+      b: row(100, { attendance: 100, seatsOffered: 200 }),
+      missing: row(100, { attendance: null }),
+      dark: row(0, { attendance: 900, seatsOffered: 1000 }),
+      west: row(100, { attendance: 100, seatsOffered: 100 }),
+    },
+  };
+  const inp = input(weeks, [show('west', { category: 'west-end' })]);
+  const fill = marketFill(inp, '2026-10-04')!;
+  assert.equal(fill.pct, 190 / 300 * 100);
+  assert.equal(fill.shows, 2);
+  assert.equal(fill.lastWeekPct, 50);
+  assert.equal(marketFill(inp, '2026-10-11'), null);
+});
 
 test('marketWeek counts every reported Broadway row, not just shows with records', () => {
   const m = marketWeek(input({

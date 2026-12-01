@@ -26,6 +26,7 @@ import {
   getSeasonProfiles,
   getRecoupFindings,
   getCommercialHeadlineStats,
+  getBizMarketPulse,
 } from '@/lib/data-commercial';
 import { getAllShows } from '@/lib/data-core';
 import { mixSection, withoutMixRows } from '@/lib/season-findings';
@@ -50,6 +51,7 @@ import ClosingWatchCard from '@/components/biz/ClosingWatchCard';
 import NearBreakEvenList from '@/components/biz/NearBreakEvenList';
 import RecoupmentTable from '@/components/biz/RecoupmentTable';
 import AllShowsTable from '@/components/biz/AllShowsTable';
+import MarketPulse from '@/components/biz/MarketPulse';
 import MoneyGate from '@/components/biz/MoneyGate';
 import DesignationLegend from '@/components/biz/DesignationLegend';
 import DesignationChips, { DESIGNATION_GUIDE_ID } from '@/components/biz/DesignationChips';
@@ -433,6 +435,8 @@ export default function BizDashboard() {
             />
           </div>
         </section>
+
+        <MarketPulse pulse={getBizMarketPulse()} />
 
         {costCoverage && <CostCoverageCard counts={costCoverage.counts} shares={costCoverage.shares} />}
 
