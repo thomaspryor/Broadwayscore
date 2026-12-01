@@ -21,6 +21,13 @@
 // Same bar the reconcile uses: a text within 90% of what the recovery wrote is intact.
 const INTACT_RATIO = 0.9;
 const RECOVERY_METHOD_RE = /^(gap-recovery|wayback-recovery)/;
+// A free same-url recovery (raw-HTML extraction of the page the collector also
+// reads) may be replaced by the collector's cleaner, shorter extraction down to
+// the reconcile's supersede bar (gap-recovery-ledger SUPERSEDE_MIN_RATIO,
+// BRO-7171); below it the new text is the teaser the recovery replaced. Paid,
+// archive and subscriber-browser recoveries hold text the free page lacks.
+const SAME_URL_FREE_RE = /^gap-recovery-(refetch-free|url-find|url-rediscover)$/;
+const SAME_URL_FREE_MIN_RATIO = 0.4;
 
 function textLen(review) {
   return review && typeof review.fullText === 'string' ? review.fullText.trim().length : 0;
@@ -51,7 +58,8 @@ function recoveredTextDowngrade(existing, newText, opts = {}) {
   if (cv && (cv.wrongArticle || cv.isValid === false)) return { skip: false, reason: null };
   const have = textLen(existing);
   const got = typeof newText === 'string' ? newText.trim().length : 0;
-  if (got >= Math.floor(have * INTACT_RATIO)) return { skip: false, reason: null };
+  const sameUrlFree = SAME_URL_FREE_RE.test(String(existing.sourceMethod || existing.fetchMethod || ''));
+  if (got >= Math.floor(have * (sameUrlFree ? SAME_URL_FREE_MIN_RATIO : INTACT_RATIO))) return { skip: false, reason: null };
   return {
     skip: true,
     reason: `recovered text (${existing.fetchMethod || existing.sourceMethod || 'gap-recovery'}, ${have}ch) would be replaced by a shorter fetch (${got}ch) (BRO-8632)`,
@@ -128,4 +136,4 @@ function writerOf(subject) {
   return subject.slice(0, 60) || null;
 }
 
-module.exports = { INTACT_RATIO, isRecoveredText, recoveredTextDowngrade, dropStaleCloneReopens, classifyReopenCause, writerOf, latestRecoveredByKey };
+module.exports = { INTACT_RATIO, SAME_URL_FREE_MIN_RATIO, isRecoveredText, recoveredTextDowngrade, dropStaleCloneReopens, classifyReopenCause, writerOf, latestRecoveredByKey };

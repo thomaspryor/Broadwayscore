@@ -30,6 +30,14 @@ test('an equal-or-longer fetch, or a small trim, still writes', () => {
   assert.equal(C.recoveredTextDowngrade(recovered, words(2400)).skip, false); // >= 90%
 });
 
+test('paid/archive recoveries are held at 90%; free same-url ones may take a cleaner extraction down to 40%', () => {
+  const paid = { fullText: words(2607), fetchMethod: 'gap-recovery-paid-fetch', sourceMethod: 'gap-recovery-paid-fetch' };
+  assert.equal(C.recoveredTextDowngrade(paid, words(2217)).skip, true); // ruthless splash-magazines, 85%
+  const free = { fullText: words(2468), fetchMethod: 'gap-recovery-refetch-free', sourceMethod: 'gap-recovery-refetch-free' };
+  assert.equal(C.recoveredTextDowngrade(free, words(1383)).skip, false); // BRO-7171 ilford-boy: chrome stripped
+  assert.equal(C.recoveredTextDowngrade(free, words(504)).skip, true); // the teaser
+});
+
 test('non-recovered texts keep the old behaviour', () => {
   assert.equal(C.recoveredTextDowngrade({ fullText: words(2601), fetchMethod: 'playwright' }, words(504)).skip, false);
   assert.equal(C.recoveredTextDowngrade({ fullText: '' , fetchMethod: 'gap-recovery-refetch-free' }, words(504)).skip, false);
