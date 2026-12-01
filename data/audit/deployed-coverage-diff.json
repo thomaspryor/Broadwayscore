@@ -1,13 +1,32 @@
 {
-  "generatedAt": "2026-12-01T08:40:56.332Z",
+  "generatedAt": "2026-12-01T10:18:00.549Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 374,
-  "clean": 374,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 373,
+  "defective": 1,
+  "byType": {
+    "score-drift": 1
+  },
+  "shows": [
+    {
+      "showId": "the-jungle-book-west-end-2026",
+      "title": "The Jungle Book",
+      "openingDate": "2026-11-30",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 69.22 vs local 77.38 (Δ8.16)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 6,
+      "deployedCount": 6,
+      "firstDefectAt": "2026-12-01T10:17:56.761Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

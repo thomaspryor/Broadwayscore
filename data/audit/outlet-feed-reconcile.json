@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T08:40:56.696Z",
+  "generatedAt": "2026-12-01T10:18:01.000Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -129,6 +129,11 @@
       "openingDate": "2026-11-26"
     },
     {
+      "id": "madam-scrooge-a-christmas-carol-musical-regional-2026",
+      "title": "Madam Scrooge: A Christmas Carol Musical",
+      "openingDate": "2026-11-29"
+    },
+    {
       "id": "are-you-even-indian-off-west-end-2026",
       "title": "Are You Even Indian?",
       "openingDate": "2026-11-25"
@@ -145,10 +150,6 @@
     },
     {
       "showId": "the-complete-works-of-jane-austen-abridged-regional-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
-      "showId": "madam-scrooge-a-christmas-carol-musical-regional-2026",
       "reason": "no data/review-texts directory for this show"
     }
   ],
@@ -179,10 +180,19 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 944,
-  "matchedGaps": 0,
+  "itemsScanned": 943,
+  "matchedGaps": 1,
   "possibleGaps": 1,
   "gaps": [
+    {
+      "showId": "madam-scrooge-a-christmas-carol-musical-regional-2026",
+      "title": "Madam Scrooge: A Christmas Carol Musical",
+      "level": "matched",
+      "outletId": "stageandcinema",
+      "url": "https://stageandcinema.com/2026/11/29/madam-scrooge-nocturne-theatre-review/",
+      "headline": "Theater Review: MADAM SCROOGE: A CHRISTMAS CAROL MUSICAL (The Nocturne Theatre / Glendale)",
+      "publishDate": "2026-11-29"
+    },
     {
       "showId": "dick-whittington-and-his-cat-off-west-end-2026",
       "title": "Dick Whittington And His Cat",
