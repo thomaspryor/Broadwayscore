@@ -568,7 +568,10 @@ test('BRO-8236 wiring: code_changed flows from the gate to the coalesce step', a
     assert.deepEqual(decide(dataOnly), { proceed: true, reason: 'data-changed' });
     // The lookup itself only runs for a routine data-changed decision.
     const dc = { proceed: true, reason: 'data-changed' };
-    assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: false, skipDisabled: false, eventName: 'schedule', decision: dc }), true);
+    assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: false, skipDisabled: false, skipEnabled: true, eventName: 'schedule', decision: dc }), true);
+    // BRO-8056: opt-in; without the enable variable the gate never looks (static homepage would lag).
+    assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: false, skipDisabled: false, eventName: 'schedule', decision: dc }), false);
+    assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: false, skipDisabled: false, skipEnabled: 'true', eventName: 'schedule', decision: dc }), false, 'only the boolean the env parse produces');
     assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: false, skipDisabled: true, eventName: 'schedule', decision: dc }), false);
     assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: true, skipDisabled: false, eventName: 'schedule', decision: dc }), false);
     assert.equal(gate.wantsShowRefreshCheck({ gateDisabled: false, skipDisabled: false, eventName: 'workflow_dispatch', decision: dc }), false);
@@ -678,6 +681,9 @@ test('BRO-8236 wiring: code_changed flows from the gate to the coalesce step', a
     const fs = await import('node:fs');
     const y = fs.readFileSync(new URL('../../.github/workflows/vercel-deploy.yml', import.meta.url), 'utf8');
     assert.ok(y.includes('GATE_SHOW_REFRESH_SKIP_DISABLED: ${{ vars.DEPLOY_SHOW_REFRESH_SKIP_DISABLED }}'));
+    assert.ok(y.includes('GATE_SHOW_REFRESH_SKIP_ENABLED: ${{ vars.DEPLOY_SHOW_REFRESH_SKIP_ENABLED }}'));
+    const src = fs.readFileSync(new URL('./should-deploy-gate.js', import.meta.url), 'utf8');
+    assert.match(src, /skipEnabled: process\.env\.GATE_SHOW_REFRESH_SKIP_ENABLED === 'true'/);
   });
 }
 

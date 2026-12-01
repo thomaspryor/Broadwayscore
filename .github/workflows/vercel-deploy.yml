@@ -132,6 +132,8 @@ jobs:
           SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           GATE_SHOW_REFRESH_SKIP_DISABLED: ${{ vars.DEPLOY_SHOW_REFRESH_SKIP_DISABLED }}
+          # BRO-8056: the store-covered skip is opt-in (static homepage would lag).
+          GATE_SHOW_REFRESH_SKIP_ENABLED: ${{ vars.DEPLOY_SHOW_REFRESH_SKIP_ENABLED }}
         run: |
           # The gate script fails OPEN internally (API/fetch/diff errors →
           # proceed=true). If the script itself crashes, fail this step LOUDLY

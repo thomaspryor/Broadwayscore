@@ -24,7 +24,9 @@
  *     killed, every changed tracked file in show-refresh/coverage.js
  *     COVERED_DATA_FILES, and the publisher's covered.json stamp complete for
  *     this deploy, the current home generation and these exact blob SHAs.
- *     Reader off/unknown => the old decision. Off switch: repo variable
+ *     Reader off/unknown => the old decision. OPT-IN (BRO-8056): only with repo
+ *     variable DEPLOY_SHOW_REFRESH_SKIP_ENABLED=true (GATE_SHOW_REFRESH_SKIP_ENABLED),
+ *     because the static homepage/list pages do not read the store. Off switch:
  *     DEPLOY_SHOW_REFRESH_SKIP_DISABLED=true (GATE_SHOW_REFRESH_SKIP_DISABLED).
  * EVERYTHING else proceeds: unknown baseline, Vercel API failure, git fetch or
  * diff failure, deploy older than the backstop (staleness-backstop), any non-schedule
@@ -246,8 +248,13 @@ const SHOW_REFRESH_COVERED = 'show-refresh-covered';
  * decision of 'data-changed' (so every other outcome, and every run while this
  * returns false, is byte-for-byte the old decision).
  */
-function wantsShowRefreshCheck({ gateDisabled, skipDisabled, eventName, decision }) {
-  return !gateDisabled && !skipDisabled && eventName === 'schedule' && !!decision && decision.proceed === true && decision.reason === 'data-changed';
+// BRO-8056 (pre-flip finding 2): OPT-IN. The homepage, browse and list pages are
+// fully static (they never read the per-show store), so a skipped build leaves
+// their scores stale until the 3h backstop, while the owner's rule is homepage
+// within ~5 min. Keep the skip off until the homepage reads the store; then set
+// repo variable DEPLOY_SHOW_REFRESH_SKIP_ENABLED=true.
+function wantsShowRefreshCheck({ gateDisabled, skipDisabled, skipEnabled = false, eventName, decision }) {
+  return skipEnabled === true && !gateDisabled && !skipDisabled && eventName === 'schedule' && !!decision && decision.proceed === true && decision.reason === 'data-changed';
 }
 
 // git diff --quiet exit codes: 0 = no diff, 1 = diff, anything else = error.
@@ -756,7 +763,7 @@ async function main() {
   // skips the build. Looked up only when the decision is 'data-changed', and a
   // strict no-op unless the reader is on for the live production deployment.
   let refresh = null;
-  if (wantsShowRefreshCheck({ gateDisabled, skipDisabled: process.env.GATE_SHOW_REFRESH_SKIP_DISABLED === 'true', eventName, decision })) {
+  if (wantsShowRefreshCheck({ gateDisabled, skipDisabled: process.env.GATE_SHOW_REFRESH_SKIP_DISABLED === 'true', skipEnabled: process.env.GATE_SHOW_REFRESH_SKIP_ENABLED === 'true', eventName, decision })) {
     const deployCreatedMs = baseline.ageSec != null ? baselineFetchedAtMs - Number(baseline.ageSec) * 1000 : null;
     refresh = await showRefreshCoverage({ baseline, nowShas, deployCreatedMs });
     if (refresh.covered) decision = decide({ ...decideInput, showRefreshCovered: true });
