@@ -646745,47 +646745,72 @@
     "logKeepsSince": "2026-11-30T00:00:00.000Z"
   },
   {
-    "startedAt": "2026-12-01T07:19:35.500Z",
-    "completedAt": "2026-12-01T07:23:00.847Z",
-    "totalReviews": 86571,
-    "processed": 38,
-    "skipped": 86524,
-    "errors": 1,
+    "startedAt": "2026-12-01T07:31:37.662Z",
+    "completedAt": "2026-12-01T07:31:42.466Z",
+    "totalReviews": 19,
+    "processed": 0,
+    "skipped": 18,
+    "errors": 42,
     "tokensUsed": {
-      "input": 270881,
-      "output": 13913,
-      "cacheRead": 136451,
-      "cacheWrite": 37646,
-      "total": 682986
+      "input": 28949,
+      "output": 739,
+      "cacheRead": 15183,
+      "cacheWrite": 3807,
+      "total": 72610
     },
-    "costUsd": 0.31004184999999995,
-    "runId": "46595879203",
+    "costUsd": 0.05766415000000001,
+    "runId": "46598537001",
     "source": "index",
     "errorDetails": [
       {
-        "showId": "yellow-face-2024",
-        "outletId": "aaartsalliance",
-        "error": "Review text too short or missing"
+        "showId": "dr-seusss-how-the-grinch-stole-christmas-regional-2026",
+        "outletId": "guardian",
+        "error": "resume_reload_failed:ENOENT: no such file or directory, open '/home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/dr-seusss-how-the-grinch-stole-christmas-regional-2026/guardian--unknown.json'"
+      },
+      {
+        "showId": "the-heart-off-broadway-2026",
+        "outletId": "theater-scene",
+        "error": "resume_reload_failed:ENOENT: no such file or directory, open '/home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/the-heart-off-broadway-2026/theater-scene--unknown.json'"
+      },
+      {
+        "showId": "aladdin-2014",
+        "outletId": "thestage",
+        "error": "resume_reload_failed:ENOENT: no such file or directory, open '/home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/aladdin-2014/thestage--unknown.json'"
+      },
+      {
+        "showId": "mamma-mia-west-end-2021",
+        "outletId": "nytimes",
+        "error": "resume_reload_failed:ENOENT: no such file or directory, open '/home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/mamma-mia-west-end-2021/nytimes--unknown.json'"
+      },
+      {
+        "showId": "bengal-tiger-at-the-baghdad-zoo-off-west-end-2025",
+        "outletId": "guardian",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "bengal-tiger-at-the-baghdad-zoo-off-west-end-2025",
+        "outletId": "islingtontribune",
+        "error": "resume_reload_failed:ENOENT: no such file or directory, open '/home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/bengal-tiger-at-the-baghdad-zoo-off-west-end-2025/islingtontribune--unknown.json'"
       }
     ],
     "logKeepsSince": "2026-11-30T00:00:00.000Z"
   },
   {
-    "startedAt": "2026-12-01T07:23:21.282Z",
-    "completedAt": "2026-12-01T07:26:53.627Z",
-    "totalReviews": 49,
-    "processed": 49,
+    "startedAt": "2026-12-01T07:36:42.102Z",
+    "completedAt": "2026-12-01T07:36:42.128Z",
+    "totalReviews": 0,
+    "processed": 0,
     "skipped": 0,
     "errors": 0,
     "tokensUsed": {
-      "input": 132702,
-      "output": 11388,
+      "input": 0,
+      "output": 0,
       "cacheRead": 0,
       "cacheWrite": 0,
-      "total": 144090
+      "total": 0
     },
-    "costUsd": 0.1238454,
-    "runId": "46595879203",
+    "costUsd": 0,
+    "runId": "46598537001",
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-11-30T00:00:00.000Z"
