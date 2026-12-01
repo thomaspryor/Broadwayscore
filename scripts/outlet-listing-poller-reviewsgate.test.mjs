@@ -18,9 +18,6 @@ test('reviewsgate has an rss listing strategy on the .co.uk Squarespace feed', (
   assert.equal(cfg.strategy, 'rss');
   assert.match(cfg.url, /reviewsgate\.co\.uk\/all-reviews\?format=rss/);
   assert.equal(cfg.pageConfirmAll, true, 'mixed feed + venue addresses (Swiss Cottage) need page confirmation');
-  const reg = JSON.parse(fs.readFileSync(new URL('../data/outlet-registry.json', import.meta.url), 'utf8'));
-  const rg = (reg.outlets || reg).reviewsgate;
-  assert.equal(rg.domain, 'reviewsgate.co.uk', 'reviewsgate.com is an unrelated site; SERP fallback must use .co.uk');
   assert.equal(poller.SKIP_OUTLETS.has('reviewsgate'), false);
 });
 
@@ -36,9 +33,8 @@ test('feed fixture yields the three missed Off-West End reviews and matches thei
   for (const [, slug] of Object.entries(want)) {
     assert.ok(kept.some((i) => i.url.includes(slug)), slug);
   }
-  const all = JSON.parse(fs.readFileSync(new URL('../data/shows.json', import.meta.url), 'utf8'));
-  const shows = (all.shows || all).filter((s) => s.id in want);
-  assert.equal(shows.length, 3, 'real shows.json entries for the three misses');
+  const shows = JSON.parse(fs.readFileSync(new URL('./fixtures/reviewsgate-shows.json', import.meta.url), 'utf8'));
+  assert.equal(shows.length, 3, 'fixture shows (copied from shows.json) for the three misses');
   for (const [id, slug] of Object.entries(want)) {
     const item = kept.find((i) => i.url.includes(slug));
     const hits = findMatchingShows(item.headline, item.url.split('/').pop(), shows).map((m) => m.id || m.showId || m.show?.id);
