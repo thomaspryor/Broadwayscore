@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7959-b4-a",
   "planId": "f08e5947-9948-4e89-8109-08d1a0958f59",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-01T01:04:34.572Z",
   "submitter": {
     "name": null,
@@ -209,5 +209,110 @@
         "description": "BRO-7959: WhatsOnStage review dated 2025-12-18 of the Donmar Warehouse run (url https://www.whatsonstage.com/news/when-we-are-married-at-the-donmar-warehouse-review_1707127/); falls inside when-we-are-married-off-west-end-2025 (2025-12-06..2026-02-07), not when-we-are-married-west-end-2010."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-01T03:35:51.741Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added when-we-are-married-off-west-end-2025"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "when-we-are-married-west-end-2010/artsdesk--rachel-halliburton.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "when-we-are-married-west-end-2010/artsdesk--rachel-halliburton.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved when-we-are-married-west-end-2010/artsdesk--rachel-halliburton.json → when-we-are-married-off-west-end-2025/artsdesk--rachel-halliburton.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "when-we-are-married-west-end-2010/london-theatre--theo-bosanquet.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "when-we-are-married-west-end-2010/london-theatre--theo-bosanquet.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved when-we-are-married-west-end-2010/london-theatre--theo-bosanquet.json → when-we-are-married-off-west-end-2025/london-theatre--theo-bosanquet.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "when-we-are-married-west-end-2010/standard--nick-curtis.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "when-we-are-married-west-end-2010/standard--nick-curtis.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved when-we-are-married-west-end-2010/standard--nick-curtis.json → when-we-are-married-off-west-end-2025/standard--nick-curtis.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "when-we-are-married-west-end-2010/thestage--dave-fargnoli.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "when-we-are-married-west-end-2010/thestage--dave-fargnoli.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved when-we-are-married-west-end-2010/thestage--dave-fargnoli.json → when-we-are-married-off-west-end-2025/thestage--dave-fargnoli.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "when-we-are-married-west-end-2010/times-uk--clive-davis.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "when-we-are-married-west-end-2010/times-uk--clive-davis.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved when-we-are-married-west-end-2010/times-uk--clive-davis.json → when-we-are-married-off-west-end-2025/times-uk--clive-davis.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "when-we-are-married-west-end-2010/whatsonstage--sarah-crompton.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "when-we-are-married-west-end-2010/whatsonstage--sarah-crompton.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved when-we-are-married-west-end-2010/whatsonstage--sarah-crompton.json → when-we-are-married-off-west-end-2025/whatsonstage--sarah-crompton.json",
+      "cleared": []
+    }
+  ],
+  "executedIn": "ci"
 }
