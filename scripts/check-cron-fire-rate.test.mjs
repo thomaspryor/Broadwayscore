@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { judgeBasis, criticalEntries, MIN_JUDGED_FIRES } = require('./check-cron-fire-rate.js');
+const { judgeBasis, criticalEntries, MIN_JUDGED_FIRES, MIN_FIRES_PER_DAY_FOR_BAND } = require('./check-cron-fire-rate.js');
 const { fireRateVerdict, expectedFireTimes } = require('./lib/cron-fire-rate.js');
 const { extractCrons } = require('./lib/cron-coverage');
 const WF = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '.github', 'workflows');
@@ -89,4 +89,32 @@ test('CRITICAL_CRONS lists each workflow once (judgeBasis takes the first entry)
   const seen = new Map();
   for (const e of criticalEntries()) seen.set(e.workflow, (seen.get(e.workflow) || 0) + 1);
   assert.deepEqual([...seen].filter(([, n]) => n > 1), []);
+});
+
+// BRO-8612: mirror-to-gitlab.yml (every 6h, 56 fires/14d) landed 59-66% under GitHub's throttling and
+// re-filed "running N% of the time it should" four times (BRO-8371, 8373, 8558, 8590).
+test('mirror-to-gitlab: 33 of 56 scheduled runs (59%, the BRO-8590 measurement) is not a shortfall', () => {
+  assert.ok(entry('mirror-to-gitlab.yml'), 'still listed in CRITICAL_CRONS');
+  assert.equal(realCronExpected('mirror-to-gitlab.yml'), 56);
+  const { b, v } = verdictFor('mirror-to-gitlab.yml', 33);
+  assert.equal(b.basis, 'critical-band:18h');
+  assert.equal(v.shortfall, false);
+});
+
+test('mirror-to-gitlab: a dead or near-dead schedule still alerts', () => {
+  assert.equal(verdictFor('mirror-to-gitlab.yml', 0).v.shortfall, true);
+  assert.equal(verdictFor('mirror-to-gitlab.yml', 6).v.shortfall, true);
+});
+
+// Class guard: every CRITICAL_CRONS workflow at 4+ fires/day that is not opted into redispatch must be
+// judged on its band, never the literal cron. Reverting the threshold to hourly-or-denser fails this.
+test('class guard: every listed 4+/day cron is judged on its band, not the literal cron', () => {
+  const bad = [];
+  for (const e of criticalEntries()) {
+    let n; try { n = realCronExpected(e.workflow); } catch { continue; }
+    if (n < DAYS * MIN_FIRES_PER_DAY_FOR_BAND) continue;
+    const b = judgeBasis({ cronExpected: n, days: DAYS, entry: e, yml: yml(e.workflow), minRatio: 0.75 });
+    if (b.basis === 'cron') bad.push(e.workflow);
+  }
+  assert.deepEqual(bad, []);
 });

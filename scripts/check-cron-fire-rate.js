@@ -71,6 +71,8 @@ function scopeWorkflows() {
  */
 // Below this many fires fireRateVerdict will not judge; the band floor never pushes a workflow under it.
 const MIN_JUDGED_FIRES = 4;
+// Crons firing at least this often per day are judged on their CRITICAL_CRONS band, not the literal cron (BRO-8612).
+const MIN_FIRES_PER_DAY_FOR_BAND = 4;
 
 function judgeBasis({ cronExpected, days, entry, yml, minRatio }) {
   const literal = { expected: cronExpected, anyEvent: false, minRatio, basis: 'cron' };
@@ -78,10 +80,11 @@ function judgeBasis({ cronExpected, days, entry, yml, minRatio }) {
   const band = redispatchBandHours(yml, entry.maxHours);
   const floor = Math.floor((days * 24) / band);
   if (acceptsRedispatch(yml)) return { expected: Math.min(cronExpected, floor), anyEvent: true, minRatio: Math.min(minRatio, 0.5), basis: `redispatch-band:${band}h` };
-  // Only hourly-or-denser schedules are throttled to a fixed few runs a day (2026-11-30 sweep: */10, */15
-  // and hourly crons all landed 37-44 runs in 14 days; daily and slower ones 100%). Anything sparser keeps
-  // the literal cron, the tighter check, so a twice-daily schedule losing most fires still alerts.
-  if (cronExpected < days * 24) return literal;
+  // Schedules of 4+ fires a day are throttled (2026-11-30 sweep: */10, */15 and hourly crons all landed 37-44
+  // runs in 14 days; mirror-to-gitlab's 6-hourly cron landed 59-66%, BRO-8371/8373/8558/8590, BRO-8612). Daily
+  // and twice-daily ones land 100%. Sparser than 4/day keeps the literal cron, the tighter check, so a
+  // twice-daily schedule losing most fires still alerts.
+  if (cronExpected < days * MIN_FIRES_PER_DAY_FOR_BAND) return literal;
   const expected = Math.min(cronExpected, Math.max(floor, MIN_JUDGED_FIRES));
   return { expected, anyEvent: false, minRatio, basis: `critical-band:${band}h` };
 }
@@ -179,4 +182,4 @@ async function main() {
 }
 
 if (require.main === module) main().then((c) => exitFlushed(c), (e) => { console.error(e); exitFlushed(2); });
-module.exports = { parseArgs, scopeWorkflows, judgeBasis, criticalEntries, MIN_JUDGED_FIRES };
+module.exports = { parseArgs, scopeWorkflows, judgeBasis, criticalEntries, MIN_JUDGED_FIRES, MIN_FIRES_PER_DAY_FOR_BAND };
