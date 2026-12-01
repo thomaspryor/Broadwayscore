@@ -1697,17 +1697,25 @@ function extractLondonTheatreRating(html) {
 // Other reviews' stars appear in sidebars, so only the span directly after THIS review's <h1> counts.
 const UKTW_STARS_SOURCE = 'uktw-star-span';
 function extractUKTWScore(html, _text, showTitle) {
-  const norm = (t) => String(t || '').toLowerCase().replace(/&amp;/g, '&').replace(/[^a-z0-9]+/g, ' ').trim();
+  if (!html) return null; // placeholder probes call extractors with ('', ''): an empty page is "no input", not "outlet has no rating"
+  const decode = (t) => String(t || '').replace(/<[^>]+>/g, ' ').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n))
+    .replace(/&(?:amp|nbsp|quot|apos|rsquo|lsquo|ldquo|rdquo);/gi, (e) => ({ '&amp;': '&', '&nbsp;': ' ' }[e.toLowerCase()] || ''));
+  const norm = (t) => decode(t).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const want = norm(showTitle);
   const blocks = [];
-  const re = /<h1[^>]*>([\s\S]*?)<\/h1>\s*<span class=['"]stars['"] title=['"](\d) stars?['"]/gi;
+  // Tempered h1 body (never spans an earlier </h1>); the span may follow after whitespace, <br/> or a comment.
+  const re = /<h1\b[^>]*>((?:(?!<\/h1>)[\s\S])*)<\/h1>(?:\s|<br\s*\/?>|<!--[\s\S]*?-->)*<span\b(?=[^>]*\bclass=['"][^'"]*\bstars\b)(?=[^>]*\btitle=['"](\d) stars?['"])/gi;
   let m;
-  while ((m = re.exec(html || ''))) blocks.push({ title: norm(m[1].replace(/<[^>]+>/g, '')), n: parseInt(m[2], 10) });
-  const pick = blocks.length === 1 ? blocks[0] : blocks.find((b) => want && b.title === want);
-  if (pick && pick.n >= 1 && pick.n <= 5) {
-    return { originalScore: `${pick.n}/5 stars`, normalizedScore: starsToNumeric(pick.n, 5), source: UKTW_STARS_SOURCE };
+  while ((m = re.exec(html))) blocks.push({ title: norm(m[1]), n: parseInt(m[2], 10) });
+  // With a known show title the h1 must match it (a roundup or wrong-show page must not lend its stars);
+  // without one, a lone block is the only candidate.
+  const matching = want ? blocks.filter((b) => b.title === want) : (blocks.length === 1 ? blocks : []);
+  const ratings = new Set(matching.map((b) => b.n));
+  if (ratings.size === 1) {
+    const n = [...ratings][0];
+    if (n >= 1 && n <= 5) return { originalScore: `${n}/5 stars`, normalizedScore: starsToNumeric(n, 5), source: UKTW_STARS_SOURCE };
   }
-  return { __skipGeneric: true }; // no own rating found: never guess from sidebar/other-review stars
+  return { __skipGeneric: true }; // none, conflicting, or foreign stars: never guess from sidebar/other-review stars
 }
 
 // Map outlet IDs to their extractors
