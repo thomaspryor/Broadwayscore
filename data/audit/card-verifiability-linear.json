@@ -1,19 +1,22 @@
 {
-  "generatedAt": "2026-11-30T16:35:23.905Z",
-  "total": 505,
-  "armedCount": 497,
-  "refusedCount": 8,
+  "generatedAt": "2026-12-01T20:01:20.859Z",
+  "total": 522,
+  "armedCount": 515,
+  "refusedCount": 7,
   "byKind": {
-    "shape": 8
+    "no-section": 1,
+    "shape": 4,
+    "no-command": 1,
+    "mutating-flag": 1
   },
   "refused": [
     {
-      "id": "BRO-8539",
-      "name": "Land preflight: run bare-node-test + diacritics guards on new scripts/test-*.js and scripts/lib files before push",
+      "id": "BRO-8571",
+      "name": "Missing show: Romeo & Juliet",
       "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8539/land-preflight-run-bare-node-test-diacritics-guards-on-new-scriptstest",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/test-land-preflight-new-file-guards.js)",
-      "kind": "shape"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8571/missing-show-romeo-and-juliet",
+      "reason": "card has no acceptance-criteria section or VERIFY line",
+      "kind": "no-section"
     },
     {
       "id": "BRO-8521",
@@ -22,6 +25,14 @@
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8521/probe-feeds-for-outlets-that-keep-missing-the-first-pass-and-have-no",
       "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node --test scripts/outlet-listing-poller\\*.test.mjs)",
       "kind": "shape"
+    },
+    {
+      "id": "BRO-8501",
+      "name": "Close-out batch: 4 card(s) with no runnable check (2026-11-29)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8501/close-out-batch-4-cards-with-no-runnable-check-2026-11-29",
+      "reason": "acceptance criteria names no runnable command (prose only)",
+      "kind": "no-command"
     },
     {
       "id": "BRO-8444",
@@ -48,71 +59,145 @@
       "kind": "shape"
     },
     {
-      "id": "BRO-7382",
-      "name": "Review forecast: v3 earlier-run blend as private shadow in nightly pilot (pre-registered)",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7382/review-forecast-v3-earlier-run-blend-as-private-shadow-in-nightly",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/test-review-forecast-privacy-guard.js)",
-      "kind": "shape"
-    },
-    {
-      "id": "BRO-7143",
-      "name": "Paywalled-outlet recovery never runs automatically after cookies are refreshed (stale-cookie stubs pile up)",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7143/paywalled-outlet-recovery-never-runs-automatically-after-cookies-are",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/audit-paywall-recovery-wiring.js --check)",
-      "kind": "shape"
-    },
-    {
       "id": "BRO-6705",
       "name": "Recover 24 real reviews hidden by a wrong LLM not_a_review verdict (BRO-6689 sweep)",
       "priority": null,
       "url": "https://linear.app/broadway-scorecard/issue/BRO-6705/recover-24-real-reviews-hidden-by-a-wrong-llm-not-a-review-verdict-bro",
       "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/audit-show-review-gap.js --help)",
-      "kind": "shape"
+      "kind": "mutating-flag"
     }
   ],
   "ownerJudgmentLimbo": {
-    "total": 348,
-    "checked": 348,
+    "total": 350,
+    "checked": 350,
     "complete": true,
     "cards": []
   },
   "missingCheckPaths": [
     {
-      "id": "BRO-8564",
-      "name": "Critic byline cleanup: two bad stored names, line-break byline bug, 476 blog critics refused",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8564/critic-byline-cleanup-two-bad-stored-names-line-break-byline-bug-476",
-      "cmd": "node --test tests/unit/byline-newline.test.mjs",
+      "id": "BRO-8633",
+      "name": "Wrong score for UK Theatre Web review on The Silence and the Noise (5 stars shown as 70)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8633/wrong-score-for-uk-theatre-web-review-on-the-silence-and-the-noise-5",
+      "cmd": "node scripts/audit-star-score-bands.js",
       "missingPaths": [
-        "tests/unit/byline-newline.test.mjs"
+        "scripts/audit-star-score-bands.js"
       ]
     },
     {
-      "id": "BRO-8548",
-      "name": "Close gate refuses real acceptance checks; retro recorder stuck on RETRO REQUIRED",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8548/close-gate-refuses-real-acceptance-checks-retro-recorder-stuck-on",
-      "cmd": "node --test scripts/lib/check-paths-property.test.mjs",
+      "id": "BRO-8632",
+      "name": "P2: ~22 recovered review texts lost and reopened per night; find and fix what overwrites them",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8632/p2-22-recovered-review-texts-lost-and-reopened-per-night-find-and-fix",
+      "cmd": "node --test scripts/lib/gap-reopen-cause.test.mjs",
       "missingPaths": [
-        "scripts/lib/check-paths-property.test.mjs"
+        "scripts/lib/gap-reopen-cause.test.mjs"
       ]
     },
     {
-      "id": "BRO-8501",
-      "name": "Close-out batch: 4 card(s) with no runnable check (2026-11-29)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8501/close-out-batch-4-cards-with-no-runnable-check-2026-11-29",
-      "cmd": "node --test scripts/closeout-batch-verifiable.test.mjs",
+      "id": "BRO-8631",
+      "name": "P2: paid SERP link-finding yield measured on a starved sample; build a corrected yield report",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8631/p2-paid-serp-link-finding-yield-measured-on-a-starved-sample-build-a",
+      "cmd": "node --test scripts/lib/url-find-yield-report.test.mjs",
       "missingPaths": [
-        "scripts/closeout-batch-verifiable.test.mjs"
+        "scripts/lib/url-find-yield-report.test.mjs"
       ]
     },
     {
-      "id": "BRO-8460",
-      "name": "AU Critical Gold bar 85 (venue-aware score market key)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8460/au-critical-gold-bar-85-venue-aware-score-market-key",
-      "cmd": "node --test scripts/lib/score-tiers.test.mjs",
+      "id": "BRO-8630",
+      "name": "P2: WaPo/New Yorker login recovery fetches stale URLs; find the right link first",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8630/p2-waponew-yorker-login-recovery-fetches-stale-urls-find-the-right",
+      "cmd": "node --test scripts/lib/gap-login-url-first.test.mjs",
       "missingPaths": [
-        "scripts/lib/score-tiers.test.mjs"
+        "scripts/lib/gap-login-url-first.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8629",
+      "name": "P2: WSJ owner-login recovery 4/16, fix adapter to clear the enable bar",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8629/p2-wsj-owner-login-recovery-416-fix-adapter-to-clear-the-enable-bar",
+      "cmd": "node --test scripts/lib/wsj-browser-extract.test.mjs",
+      "missingPaths": [
+        "scripts/lib/wsj-browser-extract.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8628",
+      "name": "P2: gap-recovery batch halts on exhausted paid caps instead of continuing free-only rounds",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8628/p2-gap-recovery-batch-halts-on-exhausted-paid-caps-instead-of",
+      "cmd": "node --test scripts/gap-recovery-batch-freeonly.test.mjs",
+      "missingPaths": [
+        "scripts/gap-recovery-batch-freeonly.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8627",
+      "name": "P2: gap-recovery nightly has no stall alert (3 silent blocked nights in Nov)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8627/p2-gap-recovery-nightly-has-no-stall-alert-3-silent-blocked-nights-in",
+      "cmd": "node --test scripts/lib/gap-nightly-stall.test.mjs",
+      "missingPaths": [
+        "scripts/lib/gap-nightly-stall.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8621",
+      "name": "worktree GC: remove clean idle unmerged worktrees after 7 days (branch kept)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8621/worktree-gc-remove-clean-idle-unmerged-worktrees-after-7-days-branch",
+      "cmd": "node --test scripts/lib/worktree-idle-remove.test.mjs",
+      "missingPaths": [
+        "scripts/lib/worktree-idle-remove.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8607",
+      "name": "test-review-submission.js validates a stale copy of the submission prompt",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8607/test-review-submissionjs-validates-a-stale-copy-of-the-submission",
+      "cmd": "node --test scripts/lib/submission-prompt.test.mjs",
+      "missingPaths": [
+        "scripts/lib/submission-prompt.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8600",
+      "name": "Content verifier called a 25-item Vulture To-Do listicle a review (articleType review, high)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8600/content-verifier-called-a-25-item-vulture-to-do-listicle-a-review",
+      "cmd": "node --test tests/unit/listicle-detector.test.mjs",
+      "missingPaths": [
+        "tests/unit/listicle-detector.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8577",
+      "name": "Byline data cleanup: Ross Two, Anton Chekhov, blog defaultCritic (split from BRO-8564)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8577/byline-data-cleanup-ross-two-anton-chekhov-blog-defaultcritic-split",
+      "cmd": "node --test tests/unit/byline-data-cleanup.test.mjs",
+      "missingPaths": [
+        "tests/unit/byline-data-cleanup.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8570",
+      "name": "Romeo & Juliet (Tom Holland) searches return no results",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8570/romeo-and-juliet-tom-holland-searches-return-no-results",
+      "cmd": "node --test tests/unit/romeo-juliet-search.test.mjs",
+      "missingPaths": [
+        "tests/unit/romeo-juliet-search.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8569",
+      "name": "Search zero-results rate doubled to 6% (up from 3%)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8569/search-zero-results-rate-doubled-to-6percent-up-from-3percent",
+      "cmd": "node --test scripts/search-zero-results-rate.test.mjs",
+      "missingPaths": [
+        "scripts/search-zero-results-rate.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8568",
+      "name": "Earliest-pass probe says 'never' for alert families resolved by their own scheduled producer (land, coverage-holes, cron-fire-rate, corpus-drift, ...)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8568/earliest-pass-probe-says-never-for-alert-families-resolved-by-their",
+      "cmd": "node --test scripts/lib/earliest-pass-families.test.mjs",
+      "missingPaths": [
+        "scripts/lib/earliest-pass-families.test.mjs"
       ]
     },
     {
@@ -548,15 +633,6 @@
       ]
     },
     {
-      "id": "BRO-5898",
-      "name": "Mac Studio: clear the backlog of owner-blocked cloud-session TODO emails",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-5898/mac-studio-clear-the-backlog-of-owner-blocked-cloud-session-todo",
-      "cmd": "node --test scripts/verify-backlog-cleared.test.mjs",
-      "missingPaths": [
-        "scripts/verify-backlog-cleared.test.mjs"
-      ]
-    },
-    {
       "id": "BRO-5893",
       "name": "AdSense launch plan (sprint-plan-adsense.md)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-5893/adsense-launch-plan-sprint-plan-adsensemd",
@@ -872,18 +948,5 @@
       ]
     }
   ],
-  "vacuousChecks": [
-    {
-      "id": "BRO-6917",
-      "name": "Web sign-up flow: light-touch onboarding (anonymous ratings, quieter bookmark prompt, opt-in quiz after Sign-in-button sign-ups)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-6917/web-sign-up-flow-light-touch-onboarding-anonymous-ratings-quieter",
-      "cmd": "test -f src/lib/google-one-tap.ts",
-      "kind": "test-f-satisfied",
-      "polarity": "never-fails",
-      "paths": [
-        "src/lib/google-one-tap.ts"
-      ],
-      "reason": "`test -f src/lib/google-one-tap.ts` already passes on origin/main, so re-running it at Done time cannot distinguish finished work from untouched work"
-    }
-  ]
+  "vacuousChecks": []
 }
