@@ -647,7 +647,6 @@ jobs:
         # show_meta success skips early aborts (paused orchestrator, bad
         # checkout, unknown show) where a retry would hit the same abort.
         if: (failure() || cancelled()) && inputs.dry_run != true && steps.show_meta.outcome == 'success'
-        continue-on-error: true
         env:
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
           PUSH_DEADLINE_SEC: '120'
@@ -655,21 +654,28 @@ jobs:
           INPUT_SHOW_ID: ${{ inputs.show_id }}
           INPUT_RETRY_DELAY_HOURS: ${{ inputs.retry_delay_hours }}
         run: |
+          # BRO-8583: surface the script's real exit code instead of swallowing it.
+          # Still commit whatever queue state exists, then fail the step at the end.
+          rc=0
           node scripts/express-retry-queue.js evaluate \
             --show="${INPUT_SHOW_ID}" \
             --market="${{ inputs.market }}" \
             --is-retry="${{ inputs.is_retry }}" \
-            --retry-delay-hours="${INPUT_RETRY_DELAY_HOURS}" \
-            || echo "::warning::BRO-2402 failure-path retry evaluate failed — no same-night retry queued"
+            --retry-delay-hours="${INPUT_RETRY_DELAY_HOURS}" || rc=$?
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::BRO-2402 failure-path retry evaluate failed (exit $rc) — no same-night retry queued"
+          fi
           if git status --porcelain data/audit/express-retry-queue.json | grep -q .; then
             git config --local user.email "github-actions[bot]@users.noreply.github.com"
             git config --local user.name "github-actions[bot]"
             git add data/audit/express-retry-queue.json
             # retry runs route a still-thin digest alert; persist its ledger too
+            # lint-allow-swallow: staging optional ledger files only; the script's own exit code is propagated via rc below
             git add data/audit/alert-ledger.json data/audit/alert-digest-queue.json 2>/dev/null || true
             git commit -m "data: Express retry queued after failed run — ${INPUT_SHOW_ID} [skip ci]"
             bash scripts/lib/push-with-retry.sh
           fi
+          exit "$rc"
 
       - name: Commit stage-latency events
         # BRO-2757: gather/collect/score here emit stage-latency events that
