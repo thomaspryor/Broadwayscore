@@ -1,18 +1,18 @@
 {
-  "generatedAt": "2026-11-30T12:22:17.757Z",
+  "generatedAt": "2026-12-01T16:03:54.530Z",
   "window": {
-    "since": "2026-11-24",
-    "until": "2026-11-30"
+    "since": "2026-11-25",
+    "until": "2026-12-01"
   },
-  "bannerText": "Spend guard audit (last 7 days): no defects.",
+  "bannerText": "Spend guard audit (last 7 days): 0 defect(s), 1 cap drift(s).",
   "items": [
     {
       "title": "bd-circuit-breaker-serp_api1",
-      "detail": "OK: 1 trip day(s); spend n/a (no skip label)"
+      "detail": "OK: 0 trip day(s); spend n/a (no skip label)"
     },
     {
       "title": "bd-circuit-breaker-web_unlocker2",
-      "detail": "ACCEPTED: 3 trip day(s); rerouted spend on trip days $0.00 (17 rows) — 'bd-budget' also marks per-run budget skips · CAP DRIFT: ceiling 1750 (opening-window-reserve) < 1.5x 14-day median 2143"
+      "detail": "OK: 2 trip day(s); rerouted spend on trip days $0.00 (0 rows) — 'bd-budget' also marks per-run budget skips · CAP DRIFT: ceiling 1750 (opening-window-reserve) < 1.5x 14-day median 2164"
     },
     {
       "title": "sb-circuit-breaker",
@@ -32,7 +32,9 @@
     }
   ],
   "defects": [],
-  "drifts": [],
+  "drifts": [
+    "bd-circuit-breaker-web_unlocker2"
+  ],
   "guards": [
     {
       "key": "bd-circuit-breaker-serp_api1",
@@ -40,10 +42,8 @@
       "provider": "brightdata",
       "shadow": false,
       "verdict": "OK",
-      "days": 1,
-      "dayList": [
-        "2026-11-24"
-      ],
+      "days": 0,
+      "dayList": [],
       "lowerBound": false,
       "spend": {
         "note": "n/a (no skip label)"
@@ -53,7 +53,7 @@
         "source": "opening-window-reserve",
         "from": "trip-row",
         "currentZero": false,
-        "median14d": 390,
+        "median14d": 461,
         "drift": false,
         "note": null
       }
@@ -63,17 +63,16 @@
       "alertKey": "guard-audit:bd-web_unlocker2",
       "provider": "brightdata",
       "shadow": false,
-      "verdict": "ACCEPTED",
-      "days": 3,
+      "verdict": "OK",
+      "days": 2,
       "dayList": [
-        "2026-11-24",
         "2026-11-26",
         "2026-11-28"
       ],
       "lowerBound": false,
       "spend": {
         "usd": 0,
-        "rows": 17,
+        "rows": 0,
         "unpriced": 0,
         "label": "bd-budget",
         "partialSince": null,
@@ -84,7 +83,7 @@
         "source": "opening-window-reserve",
         "from": "trip-row",
         "currentZero": false,
-        "median14d": 2143,
+        "median14d": 2164,
         "drift": true,
         "note": null
       }
@@ -111,7 +110,7 @@
         "source": "plan+opening-window-reserve+median-floor",
         "from": "state",
         "currentZero": false,
-        "median14d": 8278,
+        "median14d": 8113,
         "drift": false,
         "note": "not enforcing (shadow)"
       }
@@ -138,7 +137,7 @@
         "source": null,
         "from": null,
         "currentZero": false,
-        "median14d": 8278,
+        "median14d": 8113,
         "drift": false,
         "note": "n/a"
       }
@@ -161,21 +160,17 @@
         "caveat": null
       },
       "drift": {
-        "ceiling": 1163451,
+        "ceiling": 1695095,
         "source": "plan",
         "from": "state",
         "currentZero": false,
-        "median14d": 102432,
+        "median14d": 103037,
         "drift": false,
         "note": null
       }
     }
   ],
   "spendByDay": {
-    "2026-11-17": {
-      "partial": false,
-      "guards": {}
-    },
     "2026-11-18": {
       "partial": false,
       "guards": {}
@@ -237,31 +232,32 @@
       "guards": {}
     },
     "2026-11-30": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-01": {
       "partial": true,
       "guards": {}
     }
   },
   "dailyBreakerPattern": {
     "window": {
-      "sinceDay": "2026-11-24",
-      "untilDay": "2026-11-30",
+      "sinceDay": "2026-11-25",
+      "untilDay": "2026-12-01",
       "days": 7
     },
     "providers": {
       "web": {
-        "days": 3,
+        "days": 2,
         "dayList": [
-          "2026-11-24",
           "2026-11-26",
           "2026-11-28"
         ],
         "lowerBound": false
       },
       "serp": {
-        "days": 1,
-        "dayList": [
-          "2026-11-24"
-        ],
+        "days": 0,
+        "dayList": [],
         "lowerBound": false
       },
       "scrapingdog": {

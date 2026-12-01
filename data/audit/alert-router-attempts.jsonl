@@ -446,3 +446,5 @@
 {"ts":"2026-12-01T02:43:56.182Z","conditionKey":"cron-fire-rate:opening-night-reviews.yml","title":"opening-night-reviews.yml is running 54% of the time it should","ok":true,"error":null}
 {"ts":"2026-12-01T02:43:57.784Z","conditionKey":"cron-fire-rate:mirror-to-gitlab.yml","title":"mirror-to-gitlab.yml is running 59% of the time it should","ok":true,"error":null}
 {"ts":"2026-12-01T15:15:25.247Z","conditionKey":"live-data-test:tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSource","title":"Live-data test failing: hub shows with a closingDate carry a closingDateSource (tests/unit/hub-closing-dates-live-data.test.mjs)","ok":true,"error":null}
+{"ts":"2026-12-01T15:55:50.177Z","conditionKey":"e2e-canary:main","title":"[E2E Canary] alert chain check 2026-12-01T15:55:45.414Z","ok":true,"error":null}
+{"ts":"2026-12-01T15:55:52.446Z","conditionKey":"e2e-canary:dedup","title":"[E2E Canary] dedup check 2026-12-01T15:55:50.414Z","ok":true,"error":null}

@@ -16707,3 +16707,203 @@
 {"day":"2026-11-29","provider":"scrapingdog","workflow":"Execute Approved Fix","script":"ingest-review-from-url.js","fn":"stealth","host":null,"category":null,"calls":1,"credits":0}
 {"day":"2026-11-29","provider":"scrapingdog","workflow":"Outlet Listing Poller (Opening Window)","script":"outlet-listing-poller.js","fn":"stealth","host":null,"category":null,"calls":1,"credits":0}
 {"day":"2026-11-29","provider":"scrapingdog","workflow":"Enrich Reviews","script":"replay-pending-bylines.js","fn":"run-memo-skip","host":null,"category":null,"calls":1,"credits":0}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Gather Review Data","script":"gather-reviews.js","fn":"serp","host":null,"category":null,"calls":8066,"credits":40335}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Audit Aggregator Review Gap","script":"audit-show-review-gap.js","fn":"serp","host":null,"category":null,"calls":2240,"credits":11205}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Opening Night Express","script":"gather-reviews.js","fn":"serp","host":null,"category":null,"calls":931,"credits":4650}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Opening Night Reviews","script":"discover-opening-night-reviews.js","fn":"serp","host":null,"category":null,"calls":855,"credits":4275}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Collect Review Texts","script":"collect-review-texts.js","fn":"serp","host":null,"category":null,"calls":793,"credits":3960}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Fetch Show Images","script":"fetch-show-images-auto.js","fn":"serp","host":null,"category":null,"calls":335,"credits":2595}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Recover Explicit Ratings","script":"recover-explicit-ratings.js","fn":"serp","host":null,"category":null,"calls":370,"credits":1850}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Opening Night Poller","script":"opening-night-poller.js","fn":"page","host":null,"category":null,"calls":1857,"credits":1826}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Audit Aggregator Review Gap","script":"audit-show-review-gap.js","fn":"render","host":null,"category":null,"calls":351,"credits":1650}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Scrape BWW Reviews","script":"scrape-bww-reviews.js","fn":"stealth","host":null,"category":null,"calls":175,"credits":1470}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Gather Review Data","script":"collect-outlet-reviews.js","fn":"serp","host":null,"category":null,"calls":266,"credits":1340}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Audit Aggregator Review Gap","script":"audit-show-review-gap.js","fn":"page","host":null,"category":null,"calls":1313,"credits":1182}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Auto-Maintain Show Data","script":"auto-fix-show-data.js","fn":"serp","host":null,"category":null,"calls":193,"credits":965}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Audit Provisional Show Venues","script":"validate-show-venue.js","fn":"serp","host":null,"category":null,"calls":192,"credits":960}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Auto-Maintain Show Data","script":"auto-fix-show-data.js","fn":"render","host":null,"category":null,"calls":172,"credits":780}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Collect WE/OB Review Texts","script":"collect-review-texts.js","fn":"serp","host":null,"category":null,"calls":150,"credits":750}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Outlet Listing Poller","script":"outlet-listing-poller.js","fn":"serp","host":null,"category":null,"calls":135,"credits":675}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Opening Night Poller","script":"opening-night-poller.js","fn":"render","host":null,"category":null,"calls":153,"credits":625}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Scrape BWW Reviews","script":"scrape-bww-reviews.js","fn":"serp","host":null,"category":null,"calls":123,"credits":615}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Reddit Engagement Digest","script":"audit-show-review-gap.js","fn":"serp","host":null,"category":null,"calls":104,"credits":515}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Discover Tour Stop Reviews","script":"discover-tour-stop-reviews.js","fn":"serp","host":null,"category":null,"calls":101,"credits":505}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Enrich Off-Broadway Dates","script":"enrich-off-broadway-dates.js","fn":"serp","host":null,"category":null,"calls":94,"credits":470}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Gather Review Data","script":"scrape-nyc-theatre-roundups.js","fn":"serp","host":null,"category":null,"calls":92,"credits":460}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Gather Review Data","script":"scrape-bww-reviews.js","fn":"serp","host":null,"category":null,"calls":83,"credits":420}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Audit Aggregator Review Gap","script":"ingest-review-from-url.js","fn":"page","host":null,"category":null,"calls":504,"credits":372}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Gather Review Data","script":"scrape-playbill-verdict.js","fn":"serp","host":null,"category":null,"calls":74,"credits":370}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Refresh Review Data","script":"recover-explicit-ratings.js","fn":"serp","host":null,"category":null,"calls":59,"credits":295}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Opening Night Poller","script":"opening-night-poller.js","fn":"serp","host":null,"category":null,"calls":54,"credits":270}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Audit Aggregator Review Gap","script":"audit-show-review-gap.js","fn":"stealth","host":null,"category":null,"calls":51,"credits":240}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Aggregator URL Watcher","script":"watch-aggregator-urls.js","fn":"page","host":null,"category":null,"calls":237,"credits":234}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"City Finder Daily","script":"city-finder-stage.js","fn":"page","host":null,"category":null,"calls":233,"credits":233}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Recollect for Scores","script":"recollect-for-scores.js","fn":"page","host":null,"category":null,"calls":249,"credits":228}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Backfill Cast Data (Web Search)","script":"backfill-cast-web.js","fn":"serp","host":null,"category":null,"calls":43,"credits":215}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Collect Outlet Reviews (SERP)","script":"collect-outlet-reviews.js","fn":"serp","host":null,"category":null,"calls":43,"credits":215}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Gather Review Data","script":"gather-reviews.js","fn":"page","host":null,"category":null,"calls":211,"credits":194}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Collect Review Texts","script":"collect-review-texts.js","fn":"page","host":null,"category":null,"calls":229,"credits":180}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Recover Explicit Ratings","script":"recover-explicit-ratings.js","fn":"page","host":null,"category":null,"calls":193,"credits":180}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Gather Review Data","script":"gather-reviews.js","fn":"render","host":null,"category":null,"calls":35,"credits":125}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Audit Provisional Show Venues","script":"validate-show-venue.js","fn":"page","host":null,"category":null,"calls":120,"credits":117}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Audit Aggregator Review Gap","script":"audit-outlet-ground-truth.js","fn":"page","host":null,"category":null,"calls":116,"credits":115}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Reddit Engagement Digest","script":"audit-show-review-gap.js","fn":"page","host":null,"category":null,"calls":126,"credits":105}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":null,"script":"gap-recovery-driver.js","fn":"serp","host":null,"category":null,"calls":21,"credits":105}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Fetch Show Images","script":"fetch-show-images-auto.js","fn":"page","host":null,"category":null,"calls":104,"credits":101}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Scrape BWW Reviews","script":"scrape-bww-reviews.js","fn":"page","host":null,"category":null,"calls":274,"credits":99}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Audit Aggregator Review Gap","script":"ingest-review-from-url.js","fn":"stealth","host":null,"category":null,"calls":33,"credits":90}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"City Finder Daily","script":"city-season-sync.js","fn":"page","host":null,"category":null,"calls":83,"credits":81}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Opening Night Poller","script":"replay-pending-bylines.js","fn":"render","host":null,"category":null,"calls":16,"credits":80}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Recollect for Scores","script":"recollect-for-scores.js","fn":"stealth","host":null,"category":null,"calls":12,"credits":80}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Collect WE/OB Review Texts","script":"backfill-walled-page-meta.js","fn":"stealth","host":null,"category":null,"calls":6,"credits":80}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Update Shows","script":"ob-discovery-ticket-links.js","fn":"serp","host":null,"category":null,"calls":15,"credits":75}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Outlet Listing Poller (Opening Window)","script":"outlet-listing-poller.js","fn":"page","host":null,"category":null,"calls":73,"credits":72}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Update Shows","script":"discover-new-shows.js","fn":"page","host":null,"category":null,"calls":72,"credits":71}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Recover Explicit Ratings","script":"recover-explicit-ratings.js","fn":"stealth","host":null,"category":null,"calls":6,"credits":70}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Opening Night Reviews","script":"discover-opening-night-reviews.js","fn":"page","host":null,"category":null,"calls":58,"credits":58}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Gather Review Data","script":"scrape-bww-reviews.js","fn":"page","host":null,"category":null,"calls":58,"credits":58}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Outlet Listing Poller (Opening Window)","script":"outlet-listing-poller.js","fn":"render","host":null,"category":null,"calls":11,"credits":55}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Discover Tour Stop Reviews","script":"ingest-review-from-url.js","fn":"page","host":null,"category":null,"calls":62,"credits":54}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Audit Aggregator Review Gap","script":"ingest-review-from-url.js","fn":"render","host":null,"category":null,"calls":11,"credits":50}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Update Shows","script":"discover-new-shows.js","fn":"serp","host":null,"category":null,"calls":10,"credits":50}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Update Shows","script":"enrich-fallback-ticket-links.js","fn":"serp","host":null,"category":null,"calls":10,"credits":50}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Reddit Engagement Digest","script":"audit-show-review-gap.js","fn":"render","host":null,"category":null,"calls":9,"credits":45}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Weekly Video Reviews","script":"collect-transcripts.js","fn":"youtube-video","host":null,"category":null,"calls":9,"credits":45}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Collect WE/OB Review Texts","script":"collect-review-texts.js","fn":"page","host":null,"category":null,"calls":39,"credits":39}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Gather Review Data","script":"scrape-playbill-verdict.js","fn":"page","host":null,"category":null,"calls":35,"credits":36}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Gather Review Data","script":"scrape-nyc-theatre-roundups.js","fn":"render","host":null,"category":null,"calls":7,"credits":35}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Opening Night Poller","script":"replay-pending-bylines.js","fn":"page","host":null,"category":null,"calls":70,"credits":32}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Enrich Reviews","script":"backfill-unknown-critics.js","fn":"page","host":null,"category":null,"calls":35,"credits":31}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Opening Night Poller","script":"collect-review-texts.js","fn":"page","host":null,"category":null,"calls":30,"credits":30}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Auto-Maintain Show Data","script":"auto-fix-show-data.js","fn":"stealth","host":null,"category":null,"calls":7,"credits":30}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Discover Tour Stop Reviews","script":"ingest-review-from-url.js","fn":"stealth","host":null,"category":null,"calls":7,"credits":30}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Audit Provisional Show Venues","script":"validate-show-venue.js","fn":"stealth","host":null,"category":null,"calls":3,"credits":30}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Opening Night Express","script":"gather-reviews.js","fn":"page","host":null,"category":null,"calls":25,"credits":25}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Backfill Cast Data (Web Search)","script":"backfill-cast-web.js","fn":"render","host":null,"category":null,"calls":5,"credits":25}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Collect WE/OB Review Texts","script":"backfill-walled-page-meta.js","fn":"page","host":null,"category":null,"calls":43,"credits":23}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Opening Night Poller","script":"opening-night-poller.js","fn":"stealth","host":null,"category":null,"calls":31,"credits":20}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Check Corpus Drift","script":"audit-registry-slug-displaynames.js","fn":"stealth","host":null,"category":null,"calls":11,"credits":20}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Reddit Engagement Digest","script":"audit-show-review-gap.js","fn":"stealth","host":null,"category":null,"calls":8,"credits":20}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Sweep WE Aggregators","script":"sweep-we-aggregators.js","fn":"serp","host":null,"category":null,"calls":4,"credits":20}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Fetch Show Images","script":"fetch-show-images-auto.js","fn":"stealth","host":null,"category":null,"calls":2,"credits":20}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Opening Night Poller","script":"refresh-nyt-critics-picks.js","fn":"page","host":null,"category":null,"calls":16,"credits":16}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Auto-Maintain Show Data","script":"auto-fix-show-data.js","fn":"page","host":null,"category":null,"calls":17,"credits":15}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Backfill Cast Data (Web Search)","script":"backfill-cast-web.js","fn":"page","host":null,"category":null,"calls":17,"credits":15}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Refresh Review Data","script":"extract-theatre-record.js","fn":"page","host":null,"category":null,"calls":16,"credits":15}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Opening Night Poller","script":"collect-review-texts.js","fn":"serp","host":null,"category":null,"calls":3,"credits":15}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"City Finder Daily","script":"bww-regional-coverage.js","fn":"page","host":null,"category":null,"calls":13,"credits":13}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"NYT Critics Picks Refresh","script":"refresh-nyt-critics-picks.js","fn":"page","host":null,"category":null,"calls":11,"credits":11}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Check Corpus Drift","script":"audit-registry-slug-displaynames.js","fn":"page","host":null,"category":null,"calls":22,"credits":10}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Collect Review Texts","script":"collect-review-texts.js","fn":"stealth","host":null,"category":null,"calls":20,"credits":10}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Gather Review Data","script":"gather-reviews.js","fn":"stealth","host":null,"category":null,"calls":12,"credits":10}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Update Shows","script":"enrich-stubhub-prices.js","fn":"page","host":null,"category":null,"calls":10,"credits":10}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Aggregator URL Watcher","script":"watch-aggregator-urls.js","fn":"stealth","host":null,"category":null,"calls":3,"credits":10}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Enrich Reviews","script":"backfill-unknown-critics.js","fn":"stealth","host":null,"category":null,"calls":2,"credits":10}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Opening Night Express","script":"gather-reviews.js","fn":"render","host":null,"category":null,"calls":2,"credits":10}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Recollect for Scores","script":"recollect-for-scores.js","fn":"render","host":null,"category":null,"calls":2,"credits":10}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Enrich Runtimes","script":"audit-todaytix-runtimes.js","fn":"stealth","host":null,"category":null,"calls":1,"credits":10}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Backfill Cast Data (Web Search)","script":"backfill-cast-web.js","fn":"stealth","host":null,"category":null,"calls":1,"credits":10}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"City Finder Daily","script":"city-season-sync.js","fn":"stealth","host":null,"category":null,"calls":1,"credits":10}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Refresh Review Data","script":"extract-theatre-record.js","fn":"stealth","host":null,"category":null,"calls":1,"credits":10}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Fetch Show Images","script":"fetch-show-images-auto.js","fn":"premium","host":null,"category":null,"calls":1,"credits":10}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Enrich Reviews","script":"replay-pending-bylines.js","fn":"stealth","host":null,"category":null,"calls":1,"credits":10}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Update Lottery/Rush Data","script":"scrape-lottery-rush.js","fn":"premium","host":null,"category":null,"calls":1,"credits":10}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Outlet Listing Poller","script":"outlet-listing-poller.js","fn":"page","host":null,"category":null,"calls":8,"credits":8}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Opening Night Reviews","script":"scrape-london-box-office-roundups.js","fn":"page","host":null,"category":null,"calls":8,"credits":8}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Enrich Off-Broadway Dates","script":"enrich-off-broadway-dates.js","fn":"page","host":null,"category":null,"calls":7,"credits":6}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Enrich Reviews","script":"replay-pending-bylines.js","fn":"page","host":null,"category":null,"calls":7,"credits":6}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Weekly Video Reviews","script":"collect-transcripts.js","fn":"youtube-transcripts","host":null,"category":null,"calls":6,"credits":6}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Update Shows","script":"enrich-ibdb-dates.js","fn":"page","host":null,"category":null,"calls":6,"credits":6}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Ingest Review URLs","script":"ingest-urls.js","fn":"page","host":null,"category":null,"calls":6,"credits":6}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Enrich Reviews","script":"backfill-unknown-critics.js","fn":"render","host":null,"category":null,"calls":1,"credits":5}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Outlet Listing Poller","script":"outlet-listing-poller.js","fn":"render","host":null,"category":null,"calls":1,"credits":5}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Enrich Reviews","script":"replay-pending-bylines.js","fn":"render","host":null,"category":null,"calls":1,"credits":5}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Reverse Discovery Audit","script":"audit-reverse-discovery.js","fn":"page","host":null,"category":null,"calls":3,"credits":3}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"City Finder Daily","script":"bww-regional-add-plan.js","fn":"page","host":null,"category":null,"calls":3,"credits":3}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Update Lottery/Rush Data","script":"scrape-lottery-rush.js","fn":"page","host":null,"category":null,"calls":5,"credits":2}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Gather Review Data","script":"collect-outlet-reviews.js","fn":"page","host":null,"category":null,"calls":1,"credits":1}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Opening Night Poller","script":"opening-night-poller.js","fn":"web-unlocker","host":null,"category":null,"calls":478,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Audit Aggregator Review Gap","script":"audit-show-review-gap.js","fn":"web-unlocker","host":null,"category":null,"calls":343,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Audit Aggregator Review Gap","script":"ingest-review-from-url.js","fn":"web-unlocker","host":null,"category":null,"calls":196,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Collect Review Texts","script":"collect-review-texts.js","fn":"collector-tier3","host":null,"category":null,"calls":188,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Opening Night Express","script":"gather-reviews.js","fn":"serp-unlocker","host":null,"category":null,"calls":109,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Opening Night Poller","script":"replay-pending-bylines.js","fn":"web-unlocker","host":null,"category":null,"calls":69,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Fetch Show Images","script":"fetch-show-images-auto.js","fn":"web-unlocker","host":null,"category":null,"calls":61,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Recollect for Scores","script":"recollect-for-scores.js","fn":"web-unlocker","host":null,"category":null,"calls":57,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Scrape BWW Reviews","script":"scrape-bww-reviews.js","fn":"web-unlocker","host":null,"category":null,"calls":46,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Collect WE/OB Review Texts","script":"backfill-walled-page-meta.js","fn":"web-unlocker","host":null,"category":null,"calls":41,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Sweep WE Aggregators","script":"sweep-we-aggregators.js","fn":"web-unlocker","host":null,"category":null,"calls":33,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Recover Explicit Ratings","script":"recover-explicit-ratings.js","fn":"web-unlocker","host":null,"category":null,"calls":31,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Scrape Theatre.Reviews","script":"scrape-theatre-reviews.js","fn":"web-unlocker","host":null,"category":null,"calls":31,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Update SeatPlan Data","script":"scrape-seatplan-audience.js","fn":"web-unlocker","host":null,"category":null,"calls":30,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Reddit Engagement Digest","script":"audit-show-review-gap.js","fn":"web-unlocker","host":null,"category":null,"calls":24,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Opening Night Poller","script":"collect-review-texts.js","fn":"collector-tier3","host":null,"category":null,"calls":20,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Opening Night Poller","script":"opening-night-poller.js","fn":"serp-unlocker","host":null,"category":null,"calls":19,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Gather Review Data","script":"gather-reviews.js","fn":"serp-unlocker","host":null,"category":null,"calls":17,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Collect WE/OB Review Texts","script":"collect-review-texts.js","fn":"collector-tier3","host":null,"category":null,"calls":15,"credits":0}
+{"day":"2026-11-30","provider":"browserbase","workflow":"Collect Review Texts","script":"collect-review-texts.js","fn":"session","host":"northjersey.com","category":"review-text","calls":15,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Enrich Reviews","script":"backfill-unknown-critics.js","fn":"web-unlocker","host":null,"category":null,"calls":11,"credits":0}
+{"day":"2026-11-30","provider":"browserbase","workflow":"Collect Review Texts","script":"collect-review-texts.js","fn":"session","host":"hollywoodreporter.com","category":"review-text","calls":11,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Check Corpus Drift","script":"audit-registry-slug-displaynames.js","fn":"web-unlocker","host":null,"category":null,"calls":10,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Gather Review Data","script":"gather-reviews.js","fn":"web-unlocker","host":null,"category":null,"calls":9,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":null,"script":"gap-recovery-driver.js","fn":"web-unlocker","host":null,"category":null,"calls":8,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Discover Tour Stop Reviews","script":"ingest-review-from-url.js","fn":"web-unlocker","host":null,"category":null,"calls":8,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Audit Provisional Show Venues","script":"validate-show-venue.js","fn":"web-unlocker","host":null,"category":null,"calls":8,"credits":0}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Opening Night Poller","script":"replay-pending-bylines.js","fn":"stealth","host":null,"category":null,"calls":8,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Update Lottery/Rush Data","script":"scrape-lottery-rush.js","fn":"web-unlocker","host":null,"category":null,"calls":7,"credits":0}
+{"day":"2026-11-30","provider":"browserbase","workflow":"Collect Review Texts","script":"collect-review-texts.js","fn":"session","host":"deadline.com","category":"review-text","calls":7,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"City Finder Daily","script":"city-season-sync.js","fn":"web-unlocker","host":null,"category":null,"calls":6,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Collect Review Texts","script":"collect-review-texts.js","fn":"serp-unlocker","host":null,"category":null,"calls":6,"credits":0}
+{"day":"2026-11-30","provider":"browserbase","workflow":"Collect Review Texts","script":"collect-review-texts.js","fn":"session","host":"talkinbroadway.com","category":"review-text","calls":6,"credits":0}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Fetch Show Images","script":"fetch-show-images-auto.js","fn":"render","host":null,"category":null,"calls":6,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"City Finder Daily","script":"city-finder-stage.js","fn":"web-unlocker","host":null,"category":null,"calls":5,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Opening Night Reviews","script":"discover-opening-night-reviews.js","fn":"serp-unlocker","host":null,"category":null,"calls":5,"credits":0}
+{"day":"2026-11-30","provider":"browserbase","workflow":"Collect Review Texts","script":"collect-review-texts.js","fn":"session","host":"variety.com","category":"review-text","calls":5,"credits":0}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Audit Aggregator Review Gap","script":"audit-show-review-gap.js","fn":"run-memo-skip","host":null,"category":null,"calls":5,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Audit Aggregator Review Gap","script":"audit-outlet-ground-truth.js","fn":"web-unlocker","host":null,"category":null,"calls":4,"credits":0}
+{"day":"2026-11-30","provider":"browserbase","workflow":"Collect Review Texts","script":"collect-review-texts.js","fn":"session","host":"concerts.consequence.net","category":"review-text","calls":4,"credits":0}
+{"day":"2026-11-30","provider":"browserbase","workflow":"Opening Night Poller","script":"collect-review-texts.js","fn":"session","host":"bachtrack.com","category":"review-text","calls":4,"credits":0}
+{"day":"2026-11-30","provider":"browserbase","workflow":"Gather Review Data","script":"gather-reviews.js:the-stage","fn":"session","host":"thestage.co.uk","category":"discovery","calls":4,"credits":0}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Recollect for Scores","script":"recollect-for-scores.js","fn":"run-memo-skip","host":null,"category":null,"calls":4,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Reverse Discovery Audit","script":"audit-reverse-discovery.js","fn":"web-unlocker","host":null,"category":null,"calls":3,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Audit Aggregator Review Gap","script":"audit-show-review-gap.js","fn":"serp-unlocker","host":null,"category":null,"calls":3,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Update Shows","script":"enrich-stubhub-prices.js","fn":"web-unlocker","host":null,"category":null,"calls":3,"credits":0}
+{"day":"2026-11-30","provider":"browserbase","workflow":"Collect Review Texts","script":"collect-review-texts.js","fn":"session","host":"washingtonpost.com","category":"review-text","calls":3,"credits":0}
+{"day":"2026-11-30","provider":"browserbase","workflow":"Opening Night Poller","script":"collect-review-texts.js","fn":"session","host":"nytimes.com","category":"review-text","calls":3,"credits":0}
+{"day":"2026-11-30","provider":"browserbase","workflow":"Collect Review Texts","script":"collect-review-texts.js","fn":"session","host":"nytimes.com","category":"review-text","calls":3,"credits":0}
+{"day":"2026-11-30","provider":"browserbase","workflow":"Collect Review Texts","script":"collect-review-texts.js","fn":"session","host":"usatoday.com","category":"review-text","calls":3,"credits":0}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Update Lottery/Rush Data","script":"scrape-lottery-rush.js","fn":"stealth","host":null,"category":null,"calls":3,"credits":0}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Sweep WE Aggregators","script":"sweep-we-aggregators.js","fn":"render","host":null,"category":null,"calls":3,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Audit Aggregator Review Gap","script":"audit-show-review-gap.js","fn":"run-memo-skip","host":null,"category":null,"calls":2,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Update Shows","script":"discover-new-shows.js","fn":"web-unlocker","host":null,"category":null,"calls":2,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Opening Night Reviews","script":"discover-opening-night-reviews.js","fn":"web-unlocker","host":null,"category":null,"calls":2,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Recover Explicit Ratings","script":"recover-explicit-ratings.js","fn":"run-memo-skip","host":null,"category":null,"calls":2,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Aggregator URL Watcher","script":"watch-aggregator-urls.js","fn":"web-unlocker","host":null,"category":null,"calls":2,"credits":0}
+{"day":"2026-11-30","provider":"browserbase","workflow":"Collect Review Texts","script":"collect-review-texts.js","fn":"session","host":"online.wsj.com","category":"review-text","calls":2,"credits":0}
+{"day":"2026-11-30","provider":"browserbase","workflow":"Collect Review Texts","script":"collect-review-texts.js","fn":"session","host":"bachtrack.com","category":"review-text","calls":2,"credits":0}
+{"day":"2026-11-30","provider":"browserbase","workflow":"Collect Review Texts","script":"collect-review-texts.js","fn":"session","host":"stream.wsj.com","category":"review-text","calls":2,"credits":0}
+{"day":"2026-11-30","provider":"browserbase","workflow":"Collect Review Texts","script":"collect-review-texts.js","fn":"session","host":"businessweek.com","category":"review-text","calls":2,"credits":0}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Fetch Show Images","script":"fetch-show-images-auto.js","fn":"run-memo-skip","host":null,"category":null,"calls":2,"credits":0}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Recover Explicit Ratings","script":"recover-explicit-ratings.js","fn":"run-memo-skip","host":null,"category":null,"calls":2,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Enrich Runtimes","script":"audit-todaytix-runtimes.js","fn":"web-unlocker","host":null,"category":null,"calls":1,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Backfill Cast Data (Web Search)","script":"backfill-cast-web.js","fn":"web-unlocker","host":null,"category":null,"calls":1,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Opening Night Express","script":"collect-review-texts.js","fn":"collector-tier3","host":null,"category":null,"calls":1,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Discover Tour Stop Reviews","script":"discover-tour-stop-reviews.js","fn":"serp-unlocker","host":null,"category":null,"calls":1,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Enrich Off-Broadway Dates","script":"enrich-off-broadway-dates.js","fn":"web-unlocker","host":null,"category":null,"calls":1,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Enrich Off-Broadway Dates","script":"enrich-off-broadway-dates.js","fn":"serp-unlocker","host":null,"category":null,"calls":1,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Fetch Show Images","script":"fetch-show-images-auto.js","fn":"run-memo-skip","host":null,"category":null,"calls":1,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Outlet Listing Poller (Opening Window)","script":"outlet-listing-poller.js","fn":"web-unlocker","host":null,"category":null,"calls":1,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Outlet Listing Poller","script":"outlet-listing-poller.js","fn":"web-unlocker","host":null,"category":null,"calls":1,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Recollect for Scores","script":"recollect-for-scores.js","fn":"run-memo-skip","host":null,"category":null,"calls":1,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Enrich Reviews","script":"replay-pending-bylines.js","fn":"web-unlocker","host":null,"category":null,"calls":1,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Scrape BWW Reviews","script":"scrape-bww-reviews.js","fn":"serp-unlocker","host":null,"category":null,"calls":1,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Audit Provisional Show Venues","script":"validate-show-venue.js","fn":"run-memo-skip","host":null,"category":null,"calls":1,"credits":0}
+{"day":"2026-11-30","provider":"brightdata","workflow":"Audit Provisional Show Venues","script":"validate-show-venue.js","fn":"serp-unlocker","host":null,"category":null,"calls":1,"credits":0}
+{"day":"2026-11-30","provider":"browserbase","workflow":"Collect Review Texts","script":"collect-review-texts.js","fn":"session","host":"ground.news","category":"review-text","calls":1,"credits":0}
+{"day":"2026-11-30","provider":"browserbase","workflow":"Collect Review Texts","script":"collect-review-texts.js","fn":"session","host":"matineemouse.substack.com","category":"review-text","calls":1,"credits":0}
+{"day":"2026-11-30","provider":"browserbase","workflow":"Collect Review Texts","script":"collect-review-texts.js","fn":"session","host":"theguardian.com","category":"review-text","calls":1,"credits":0}
+{"day":"2026-11-30","provider":"browserbase","workflow":"Sweep WE Aggregators","script":"sweep-we-aggregators.js:the-stage","fn":"session","host":"thestage.co.uk","category":"discovery","calls":1,"credits":0}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Enrich Runtimes","script":"audit-todaytix-runtimes.js","fn":"page","host":null,"category":null,"calls":1,"credits":0}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Outlet Listing Poller (Opening Window)","script":"outlet-listing-poller.js","fn":"stealth","host":null,"category":null,"calls":1,"credits":0}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Update Lottery/Rush Data","script":"scrape-lottery-rush.js","fn":"run-memo-skip","host":null,"category":null,"calls":1,"credits":0}
+{"day":"2026-11-30","provider":"scrapingdog","workflow":"Sweep WE Aggregators","script":"sweep-we-aggregators.js","fn":"run-memo-skip","host":null,"category":null,"calls":1,"credits":0}
