@@ -426,3 +426,10 @@ test('BRO-8597: the RSS feed collector shares the listicle guard, and praise wor
   assert.equal(openingWindowFeedAccepts(item('A Kidman Carol review: a Scrooge for awards season'), 'A Kidman Carol', '2026-11-30'), true);
   assert.equal(isListicleHeadline('Review: Maybe Happy Ending is the best new musical of the season'), false);
 });
+
+test('BRO-8597: a show whose own title looks like a list is still judged on the rest of the headline', () => {
+  const { isListicleHeadline } = require('./listicle-headline');
+  assert.equal(isListicleHeadline('10 Things I Hate About You review: a sweet teen musical', ['10 Things I Hate About You']), false);
+  assert.equal(isListicleHeadline('Review: Krapp’s Last Tape/Godot’s To-Do List', ['Krapp’s Last Tape/Godot’s To-Do List']), false);
+  assert.equal(isListicleHeadline('A Kidman Carol and 11 other holiday shows: our picks', ['A Kidman Carol']), true);
+});

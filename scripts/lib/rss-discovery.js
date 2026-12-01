@@ -546,7 +546,7 @@ function openingWindowFeedAccepts(item, showTitle, openingDate, outletId = null)
   const mo = pollerMatchOpts();
   if (!itemNamesShow(item.title, item.link, showTitle, mo)) return false;
   // BRO-8597: a culture guide naming the show is not a review, inside the window or out.
-  if (require('./listicle-headline').isListicleHeadline(item.title)) return false;
+  if (require('./listicle-headline').isListicleHeadline(item.title, showTitle)) return false;
   if (!isWithinOpeningWindow(item.pubDate, openingDate, OPENING_WINDOW_PRE_DAYS, REVIEW_FREE_POST_DAYS)) {
     if (outletId === 'nytimes' && require('./outlet-listing-helpers').headlineLooksLikeNews(item.title)) return false;
     // The NYT Theater feed also publishes reviews without a review label. Limit
