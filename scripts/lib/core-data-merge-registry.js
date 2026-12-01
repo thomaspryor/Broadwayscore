@@ -1826,9 +1826,15 @@ const CORE_DATA_MERGE_REGISTRY = [
     file: 'audit/related-shows-ab-monitor-state.json',
     surface: 'public-repo',
     status: 'single-writer',
-    apiFallbackSafe: true,
+    // false, not true: same pattern as the gate-cold-start and ticket-ab
+    // entries below. The related-shows-position A/B concluded 2026-12-01 and
+    // its monitor-gate-ab.yml write step was removed, so the writer-drift
+    // guard would rightly find no writer. A frozen file has no writer to be
+    // safe for.
+    apiFallbackSafe: false,
     concurrencyGroup: 'monitor-gate-ab',
-    verifiedBy: '2026-10-28 (BRO-6271): the only writer is monitor-gate-ab.yml (group monitor-gate-ab, cancel-in-progress: false), via scripts/monitor-related-shows-ab.js.',
+    verifiedBy: '2026-10-28 (BRO-6271): the only writer was monitor-gate-ab.yml (group monitor-gate-ab, cancel-in-progress: false), via scripts/monitor-related-shows-ab.js. SUPERSEDED 2026-12-01: writer removed, see note.',
+    note: 'FROZEN as of 2026-12-01: the related-shows-position A/B concluded (BRO-5989, owner kept control) and monitor-gate-ab.yml no longer writes this file. Kept as the historical readout.',
   },
   {
     file: 'audit/gate-cold-start-monitor-state.json',

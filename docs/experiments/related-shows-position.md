@@ -67,3 +67,24 @@ At most one alert is eligible per run, with a six-day data-problem cooldown
 and a permanent successful-delivery stamp for readiness. The shared mail
 transport can retry a send up to four times. Live verification requires the
 PostHog key; offline fixtures do not establish live query compatibility.
+
+## Conclusion (2026-12-01, BRO-8609)
+
+Read out at the pre-registered stopping n (3,140 per arm), data window
+2026-10-23 02:11Z to 2026-12-01:
+
+| Arm | Exposed people | Search landing + second pageview | Share |
+|---|---|---|---|
+| control | 3,949 | 466 | 11.8% |
+| compact-after-reviews | 3,992 | 467 | 11.7% |
+
+Two-sided z = -0.14, p = 0.89. Flag health ok, 0 people in both arms,
+missing first-session pageviews 3.4% / 3.5% (inside the 10% / 2-point
+limits). No detectable effect.
+
+Owner decision (2026-12-01): keep control. `RelatedShowsCompactAB`, the page
+wiring, the monitor step in `monitor-gate-ab.yml`, and the analysis/monitor
+scripts and tests were removed. `data/audit/related-shows-ab-monitor-state.json`
+is kept frozen as the historical readout. The PostHog flag (id 992842) is
+archived (active:false), not deleted, for reproducibility. The bottom
+"Shows You Might Like" sections are unchanged.

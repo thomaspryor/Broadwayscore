@@ -62,8 +62,6 @@ import ShowPageTicketCTA from '@/components/ShowPageTicketCTA';
 import { sortTicketLinks } from '@/lib/ticket-utils';
 import { getComparisonsForShow } from '@/config/comparisons';
 import { createShowSerializer } from '@/lib/serialize-show';
-import RelatedShowsCompactAB from '@/components/RelatedShowsCompactAB';
-import { pickCompactRelated } from '../../../../scripts/lib/related-shows-ab';
 import type { ComputedShowWithReviews, ComputedReview } from '@/lib/engine';
 import ShowHeroRedesign from '@/components/show-page/ShowHeroRedesign';
 import CallTheScore, { CallResultStrip } from '@/components/show-page/CallTheScore';
@@ -462,17 +460,6 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
         .slice(0, 6)
     : [];
   const relatedShowsClosed = relatedShowsClosedRaw.map(s => serializeRelated(s));
-  // related-shows-position A/B (BRO-5989): reuses the page's own open/closed rec lists
-  // (West End exclusion and open/closed title dedupe included), then keeps only pages
-  // the sitemap would list so the test row never links a noindex page. Pages with no
-  // reviews yet get no row (it sits after the reviews card). Open recs first.
-  const compactRelated = (show.criticScore?.reviews?.length ?? 0) > 0
-    ? pickCompactRelated(
-        [...relatedShowsOpenRaw, ...relatedShowsClosedRaw],
-        show.id,
-        (s: (typeof relatedShowsOpenRaw)[number]) => isShowIndexable(s, s.slug),
-      ).map(s => serializeRelated(s))
-    : [];
   const otherProductionsRaw = getOtherProductions(show);
   const otherProductions = otherProductionsRaw.map(s => serializeRelated(s));
   const comparisons = getComparisonsForShow(show.slug);
@@ -1129,8 +1116,6 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
         )}
 
         <LiveReviewsSectionIfAbsent category={getTierMarket(show) ?? ''} showId={show.id} showTiers={!isOpera} staticHasReviews={!!(show.criticScore && show.criticScore.reviews.length > 0)} />
-
-        <RelatedShowsCompactAB shows={compactRelated} sourceShowId={show.id} />
 
         {/* One fixed 300x250 AdSense unit (BRO-5893). Renders nothing unless the
             PostHog `ads` flag, auth, region and automation checks all pass and

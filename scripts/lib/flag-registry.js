@@ -104,20 +104,14 @@ const REGISTERED_FLAGS = [
     ownerDoc: 'docs/experiments/ads.md',
     note: 'AdSense show-page slot: kill switch + 50/50 test. Pre-launch at 0% ads; no-ads = kill switch.',
   },
-  {
-    key: 'related-shows-position',
-    expected: {
-      exists: true,
-      active: true,
-      variants: [{ key: 'control', pct: 50 }, { key: 'compact-after-reviews', pct: 50 }],
-      rollout: 100,
-      // TRUE: identified (signed-in) visitors reach show pages, so keep their arm
-      // stable across any later rollout change.
-      ensure_experience_continuity: true,
-    },
-    ownerDoc: 'docs/experiments/related-shows-position.md',
-    note: 'BRO-5989: compact related-shows row after the reviews card, mobile show pages only. Created 2026-10-25 (flag id 992842); data valid only after the PostHog proxy cutover 2026-10-23 02:11Z.',
-  },
+  // 'related-shows-position' entry removed 2026-12-01 (BRO-5989 conclusion):
+  // at the pre-registered 3,140 per arm the compact row after the reviews card
+  // made no difference (control 466/3949 = 11.8%, compact-after-reviews
+  // 467/3992 = 11.7%, p = 0.89). Owner chose control; RelatedShowsCompactAB and
+  // the flag read were deleted from src/, so per this file's convention the
+  // entry is deleted outright. The PostHog flag (id 992842) is archived
+  // (active:false, not deleted) for reproducibility, see
+  // docs/experiments/related-shows-position.md "Conclusion".
   {
     key: 'mobile-gate-timing',
     expected: { exists: false },

@@ -107,8 +107,6 @@ const EXEMPT_NEVER_CI = {
   'tests/live/codex-lane-alarm-clean.test.mjs': 'BRO-6134',
   // BRO-7636 opt-in live acceptance (CODEX_PARITY_LIVE=1): real commits, the real keyless sandbox and three real `next build`s; never CI.
   'tests/live/codex-parity-live.test.mjs': 'BRO-7636',
-  // BRO-5989 RECHECK-AFTER probe: live PostHog data, red until each arm has the pre-registered minimum exposed people.
-  'tests/live/related-shows-ab-sample.test.mjs': 'BRO-5989',
   // BRO-3490 RECHECK-AFTER probe: live data, red until Saturday's deep-research run researches the six stuck closures.
   'scripts/verify-bro-3490-recheck.test.mjs': 'BRO-3490',
   // BRO-5879 RECHECK-AFTER probe: live data, red until the daily Reddit draft job has run the update-email code.
