@@ -18,6 +18,7 @@ const https = require('https');
 require('./gemini-usage-ledger').install(); // BRO-5043: record-only Gemini usage ledger
 const crypto = require('crypto');
 const { GEMINI_FLASH, GPT4O_MINI, VERIFIER_HAIKU, CLAUDE_SONNET } = require('./models');
+const { detectListicle } = require('./listicle-detector');
 const { openaiChatBody, geminiThinkingOff } = require('./llm-batch');
 const { buildMessagesBody } = require('./anthropic-request');
 const { finalResponseText } = require('./anthropic-response-text');
@@ -590,10 +591,23 @@ async function verifyContent({ scrapedText, excerpt, showTitle, outletName, crit
         console.log(`    ⚠ URL-year/publishDate conflict: URL says ${urlYearConflict.urlYear}, publishDate says ${urlYearConflict.publishYear} (${urlYearConflict.gapYears}yr gap)`);
       }
 
+      // BRO-8600: deterministic backstop. A numbered multi-item guide where the show is a blurb
+      // was called a high-confidence review by the LLM; the structure decides, not the model.
+      let listicleIssue = null;
+      const listicle = detectListicle(scrapedText, { showTitle, akaTitles: show && show.akaTitles });
+      if (listicle.isListicle && !(parsed.articleType === 'listicle' && parsed.articleTypeConfidence === 'high')) {
+        console.log(`    ✗ Structural listicle: ${listicle.reason}`);
+        parsed.articleType = 'listicle';
+        parsed.articleTypeConfidence = 'high';
+        parsed.wrongArticle = true;
+        isValid = false;
+        listicleIssue = `Structural listicle (BRO-8600): ${listicle.reason}`;
+      }
+
       return {
         isValid,
         confidence: wpFlag ? wpConfidence : filmTvFlag ? filmTvConfidence : (parsed.confidence || 'medium'),
-        issues: attributionCarve.applied ? attributionCarve.issues : markerCarve.issues,
+        issues: [...(attributionCarve.applied ? attributionCarve.issues : markerCarve.issues), ...(listicleIssue ? [listicleIssue] : [])],
         truncated: markerCarve.truncated,
         sampleMarkerCarveoutApplied: markerCarve.applied,
         attributionAbsenceCarveoutApplied: attributionCarve.applied,
