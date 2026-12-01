@@ -132,3 +132,18 @@ test('gcDue: only 03-05h, at most once per ~day', () => {
   assert.equal(lib.gcDue({ lastGcMs: now - 23 * 3600e3, nowMs: now, localHour: 5 }), true);
   assert.equal(lib.gcDue({ lastGcMs: 0, nowMs: now, localHour: 6 }), false);
 });
+
+test('planStaleLockRemovals: only empty *.lock files >=24h old', () => {
+  const now = Date.now();
+  const old = now - 25 * 3600e3;
+  const c = [
+    { path: '.git/logs/refs/remotes/origin/land/x.lock', size: 0, mtimeMs: old },
+    { path: '.git/worktrees/wt/index.lock', size: 0, mtimeMs: old },
+    { path: '.git/index.lock', size: 0, mtimeMs: now - 3600e3 }, // young main lock kept
+    { path: '.git/logs/a.lock', size: 5, mtimeMs: old },          // non-empty kept
+    { path: '.git/logs/HEAD', size: 0, mtimeMs: old },            // not a lock
+  ];
+  assert.deepEqual(lib.planStaleLockRemovals(c, now).map((x) => x.path),
+    ['.git/logs/refs/remotes/origin/land/x.lock', '.git/worktrees/wt/index.lock']);
+  assert.deepEqual(lib.planStaleLockRemovals(null, now), []);
+});

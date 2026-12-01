@@ -185,6 +185,39 @@ function removeTmpGarbage(repo, nowMs) {
   return removed;
 }
 
+/** BRO-8617: stale empty unheld *.lock files (reflog, worktree index) make gc fail "failed to run reflog". */
+function removeStaleGitLocks(repo, nowMs) {
+  const r = git(repo, ['rev-parse', '--git-common-dir']);
+  if (r.status !== 0) return 0;
+  const gitDir = path.resolve(repo, r.stdout.trim());
+  const cands = [];
+  const walk = (dir, depth) => {
+    let entries = [];
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const e of entries) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory() && depth < 8 && !e.isSymbolicLink()) { walk(p, depth + 1); continue; }
+      if (!e.isFile() || !e.name.endsWith('.lock')) continue;
+      try { const st = fs.statSync(p); cands.push({ path: p, size: st.size, mtimeMs: st.mtimeMs }); } catch { /* raced */ }
+    }
+  };
+  walk(path.join(gitDir, 'logs'), 0);
+  let wts = [];
+  try { wts = fs.readdirSync(path.join(gitDir, 'worktrees'), { withFileTypes: true }); } catch { /* none */ }
+  for (const w of wts) if (w.isDirectory()) walk(path.join(gitDir, 'worktrees', w.name), 0);
+  let removed = 0;
+  for (const c of lib.planStaleLockRemovals(cands, nowMs)) {
+    try {
+      const lo = spawnSync('/usr/sbin/lsof', ['-t', '--', c.path], { encoding: 'utf8', timeout: 10000 });
+      if (lo.status !== 1 || (lo.stdout || '').trim() || (lo.stderr || '').trim()) continue;
+      if (!DRY) fs.unlinkSync(c.path);
+      log(`gc ${repo}: removed stale lock ${c.path}`);
+      removed++;
+    } catch { /* raced */ }
+  }
+  return removed;
+}
+
 /** Machine-wide gc lock via the shared try-lock (stale claim in place, never unlink-then-wx). Returns release or null. */
 function acquireGcLock() {
   fs.mkdirSync(STATE_DIR, { recursive: true });
@@ -241,6 +274,7 @@ async function gcWorker() {
       if (!fs.existsSync(repo)) continue;
       const removed = removeTmpGarbage(repo, Date.now());
       if (removed) log(`gc ${repo}: removed ${removed} stale tmp file(s)`);
+      removeStaleGitLocks(repo, Date.now());
       await runCappedGc(repo);
     }
   } finally {

@@ -196,7 +196,17 @@ function gcDue({ lastGcMs, nowMs, localHour, minGapMs = 20 * HOUR }) {
   return nowMs - lastGcMs >= minGapMs;
 }
 
+const STALE_LOCK_MIN_AGE_MS = 24 * HOUR;
+
+/** BRO-8617: which git *.lock candidates ({path,size,mtimeMs}) are stale: empty and >=24h old. Caller still checks lsof. */
+function planStaleLockRemovals(candidates, nowMs, minAgeMs = STALE_LOCK_MIN_AGE_MS) {
+  return (candidates || []).filter((c) => c && /\.lock$/.test(String(c.path))
+    && c.size === 0 && Number.isFinite(c.mtimeMs) && nowMs - c.mtimeMs >= minAgeMs);
+}
+
 module.exports = {
+  STALE_LOCK_MIN_AGE_MS,
+  planStaleLockRemovals,
   CATCH_UP_JOBS,
   parseEtime,
   parsePs,
