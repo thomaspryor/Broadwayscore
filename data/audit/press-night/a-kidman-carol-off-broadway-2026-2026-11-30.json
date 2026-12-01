@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "showId": "a-kidman-carol-off-broadway-2026",
+  "night": "2026-11-30",
+  "market": "off-broadway",
+  "embargoAt": "2026-12-01T03:00:00.000Z",
+  "embargoSource": "market-default",
+  "probe": {
+    "startedAt": "2026-12-01T02:30:04.682Z",
+    "endedAt": null,
+    "intervalMin": 5,
+    "samples": 30,
+    "failedSamples": 0,
+    "lastSampleAt": "2026-12-01T04:55:29.939Z",
+    "lastOkSampleAt": "2026-12-01T04:55:29.939Z"
+  },
+  "firstLiveAt": "2026-12-01T02:30:04.682Z",
+  "firstLiveBaseline": true,
+  "lastLiveAt": "2026-12-01T03:25:15.276Z",
+  "liveCount": 8,
+  "liveCountAt": {
+    "1h": 8,
+    "2h": null,
+    "6h": null
+  },
+  "liveCountSampleAt": {
+    "1h": "2026-12-01T04:00:21.634Z",
+    "2h": null,
+    "6h": null
+  },
+  "firstOutletPublishAt": {
+    "at": "2026-11-30",
+    "precision": "approx",
+    "source": "prod-rv-publishDate",
+    "tierScope": "T1-T2"
+  },
+  "perReview": [
+    {
+      "key": "vulture|unknown",
+      "outlet": "Vulture",
+      "critic": null,
+      "tier": 1,
+      "publishAt": "2026-11-30",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-01T02:30:04.682Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true
+    },
+    {
+      "key": "purewow|rachel bowie",
+      "outlet": "PureWow",
+      "critic": "Rachel Bowie",
+      "tier": 4,
+      "publishAt": "2026-11-30",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-01T02:30:04.682Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true
+    },
+    {
+      "key": "theatermania|zachary stewart",
+      "outlet": "TheaterMania",
+      "critic": "Zachary Stewart",
+      "tier": 2,
+      "publishAt": "2026-11-30",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-01T03:15:13.041Z",
+      "prevOkSampleAt": "2026-12-01T03:10:11.447Z",
+      "baseline": false,
+      "liveNow": true
+    },
+    {
+      "key": "exeunt magazine|lane williamson",
+      "outlet": "Exeunt Magazine",
+      "critic": "Lane Williamson",
+      "tier": 2,
+      "publishAt": "2026-11-30",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-01T03:25:15.276Z",
+      "prevOkSampleAt": "2026-12-01T03:20:13.699Z",
+      "baseline": false,
+      "liveNow": true
+    },
+    {
+      "key": "thewrap|robert hofler",
+      "outlet": "TheWrap",
+      "critic": "Robert Hofler",
+      "tier": 2,
+      "publishAt": "2026-11-30",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-01T03:25:15.276Z",
+      "prevOkSampleAt": "2026-12-01T03:20:13.699Z",
+      "baseline": false,
+      "liveNow": true
+    },
+    {
+      "key": "new york theatre guide|caroline cao",
+      "outlet": "New York Theatre Guide",
+      "critic": "Caroline Cao",
+      "tier": 2,
+      "publishAt": "2026-11-30",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-01T03:25:15.276Z",
+      "prevOkSampleAt": "2026-12-01T03:20:13.699Z",
+      "baseline": false,
+      "liveNow": true
+    },
+    {
+      "key": "culture sauce|thom geier",
+      "outlet": "Culture Sauce",
+      "critic": "Thom Geier",
+      "tier": 3,
+      "publishAt": "2026-11-30",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-01T03:25:15.276Z",
+      "prevOkSampleAt": "2026-12-01T03:20:13.699Z",
+      "baseline": false,
+      "liveNow": true
+    },
+    {
+      "key": "1 minute critic|ryan leeds",
+      "outlet": "1 Minute Critic",
+      "critic": "Ryan Leeds",
+      "tier": 3,
+      "publishAt": "2026-11-30",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-01T03:25:15.276Z",
+      "prevOkSampleAt": "2026-12-01T03:20:13.699Z",
+      "baseline": false,
+      "liveNow": true
+    }
+  ],
+  "dropped": [],
+  "reference": {
+    "2h": {
+      "status": "complete",
+      "source": [
+        "bww-roundup-live"
+      ],
+      "count": 7,
+      "covered": 7,
+      "coverage": 1,
+      "missing": [],
+      "suppressedMissing": [],
+      "liveCount": 8,
+      "fetchedAt": "2026-12-01T05:00:30.841Z",
+      "censusNote": "archive + live BWW roundup (7 rows): https://www.broadwayworld.com/article/Review-Roundup-A-KIDMAN-CAROL-Opens-Off-Broadway-at-New-World-Stages-20261130"
+    }
+  },
+  "manualActions": [],
+  "publishedBy": {
+    "path": "lane",
+    "method": "lane-only-decision",
+    "holder": "gha-46545563383",
+    "stoodDownSeenAt": "2026-12-01T05:00:30.922Z",
+    "checks": [
+      {
+        "at": "2026-12-01T05:00:30.922Z",
+        "label": "2h",
+        "standDown": true,
+        "reason": "lane gha-46545563383 holds a-kidman-carol-off-broadway-2026 2026-11-30",
+        "holder": "gha-46545563383"
+      }
+    ]
+  },
+  "fileState": {
+    "capturedAt": "2026-12-01T05:00:33.077Z",
+    "files": [
+      {
+        "file": "people--dave-quinn.json",
+        "outletId": "people",
+        "outlet": "People",
+        "critic": "Dave Quinn",
+        "firstSeenAt": "2026-11-30T09:54:52.205Z",
+        "scoredAt": null,
+        "publishDate": "2026-10-07",
+        "url": "people.com/marla-mindelle-and-josh-sharp-a-kidman-carol-returning-for-off-broadway-run-exclusive-12162325",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null
+      },
+      {
+        "file": "purewow--rachel-bowie.json",
+        "outletId": "purewow",
+        "outlet": "PureWow",
+        "critic": "Rachel Bowie",
+        "firstSeenAt": "2026-11-30T21:52:39.666Z",
+        "scoredAt": "2026-11-30T22:07:33.819Z",
+        "publishDate": "2026-11-30",
+        "url": "purewow.com/entertainment/a-kidman-carol-review-marla-mindelle",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
+      },
+      {
+        "file": "vulture--the-editors.json",
+        "outletId": "vulture",
+        "outlet": "Vulture",
+        "critic": "The Editors",
+        "firstSeenAt": "2026-11-30T21:52:39.089Z",
+        "scoredAt": "2026-11-30T22:07:39.249Z",
+        "publishDate": "2026-11-30",
+        "url": "nymag.com/article/best-new-tv-movies-books-music-december-2-16.html",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
+      }
+    ]
+  }
+}
