@@ -53,3 +53,18 @@ test('parity: whatever the scan calls a violation, the restore refuses (cannot d
   assert.equal(scan.isViolation, true);
   assert.equal(isIntentionalClear('wrongProduction', staleLocal(), committedVerdict()), false);
 });
+
+test('a recheck stamp / OB-exempt marker present only on the incoming record still exempts the clear', () => {
+  assert.equal(isIntentionalClear('wrongProduction', staleLocal({ productionVerdictRecheckedAt: '2026-12-01T00:00:00.000Z' }), committedVerdict()), true);
+});
+
+test('restore-protected-fields: a `false` auto-clear over a committed ensemble verdict is restored to true; without a verdict it stays false', async () => {
+  const { reconcileProtectedFields: restoreProtectedFields } = require('./restore-protected-fields.js');
+  assert.equal(typeof restoreProtectedFields, 'function');
+  const local = { ...staleLocal(), wrongProduction: false };
+  const r1 = restoreProtectedFields(local, committedVerdict(), null);
+  assert.equal(local.wrongProduction, true, JSON.stringify(r1));
+  const local2 = { ...staleLocal(), wrongProduction: false };
+  restoreProtectedFields(local2, { wrongProduction: true }, null);
+  assert.equal(local2.wrongProduction, false);
+});

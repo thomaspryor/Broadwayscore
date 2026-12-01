@@ -809,8 +809,20 @@ function _autoClearOverridesCommittedVerdict(d, committed, spec) {
   try {
     const { classifyAutoclearVsEnsemble } = require('./autoclear-vs-ensemble-scan');
     const view = { ...committed, [spec.autoClearedField]: d[spec.autoClearedField], [spec.flagField]: undefined };
+    // Exemption evidence the incoming record may hold that the committed copy lacks
+    // (recheck stamp, OB-exempt marker, URL rewrite + re-fetched text, human override).
+    for (const k of ['productionVerdictRecheckedAt', 'rejectionFlagNotApplied', 'rejectionFlagNotAppliedAt',
+      'urlCorrectedFrom', 'urlUpdatedFrom', '_urlChangedClear', 'urlUpdatedAt', 'textFetchedAt',
+      'wrongProductionManualClear', 'wrongProductionOverride', 'wrongShowManualClear', 'wrongShowOverride',
+      'humanReviewedWrongProduction']) {
+      if (d[k] !== undefined && d[k] !== null) view[k] = d[k];
+    }
     return classifyAutoclearVsEnsemble(view, spec).isViolation === true;
-  } catch { return false; }
+  } catch (e) {
+    // Fail closed: keep the committed flag rather than silently disable the guard.
+    process.stderr.write(`[review-write-guard] autoclear-vs-verdict check failed, keeping committed flag: ${e && e.message}\n`);
+    return true;
+  }
 }
 const _WP_SPEC = { reason: 'wrong_production', autoClearedField: 'wrongProductionAutoCleared', flagField: 'wrongProduction' };
 const _WS_SPEC = { reason: 'wrong_show', autoClearedField: 'wrongShowAutoCleared', flagField: 'wrongShow' };

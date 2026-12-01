@@ -336,7 +336,12 @@ function reconcileProtectedFields(local, remote, ours, opts = {}) {
   //      check above is a no-op even though our own field just got dropped;
   //      ours (ORIG_HEAD) is the only place it still exists.
   for (const field of MANUAL_FIELDS) {
-    if (local[field] !== undefined && local[field] !== null) continue;
+    // BRO-8620: an auto-clear that writes `false` (rebuild's WE/OB URL-year clear)
+    // plus its breadcrumb is an empty verdict too. isIntentionalClear below still
+    // honors it unless a committed unanimous ensemble verdict stands.
+    const _autoClearedFalse = local[field] === false && local[`${field}AutoCleared`]
+      && (field === 'wrongProduction' || field === 'wrongShow');
+    if (local[field] !== undefined && local[field] !== null && !_autoClearedFalse) continue;
 
     let source = null;
     if (remote[field] !== undefined && remote[field] !== null) {
@@ -345,6 +350,7 @@ function reconcileProtectedFields(local, remote, ours, opts = {}) {
       source = ours;
     }
     if (!source) continue;
+    if (_autoClearedFalse && source[field] !== true) continue;
 
     // Intentional-clear exception: if the LOCAL record deliberately
     // cleared this field and carries the canonical breadcrumb (e.g. a
