@@ -146,9 +146,12 @@ function parseGoogleNewsItems(xml) {
 const REVIEW_FREE_POST_DAYS = 2;
 const NON_REVIEW_HEADLINE = /\b(interviews?|previews?|tickets|roundups?|reviews|first[- ]look|photos?|images|pictures|trailer|cast announced|full cast|meet the cast|best shows|to book|what the critics|critics (?:praise|say|react)|box office|grosses|lottery)\b/i;
 
+// Culture guides and listicles (BRO-8597): see listicle-headline.js.
+const { isListicleHeadline } = require('./listicle-headline');
+
 function isReviewHeadline(item, show) {
   if (!headlineNamesShow(item.title, show)) return false;
-  if (NON_REVIEW_HEADLINE.test(item.title)) return false;
+  if (NON_REVIEW_HEADLINE.test(item.title) || isListicleHeadline(item.title)) return false;
   if (/\breview\b/i.test(item.title)) return true;
   return isWithinOpeningWindow(item.pubDate, show.openingDate, 0, REVIEW_FREE_POST_DAYS);
 }
@@ -162,7 +165,7 @@ function isReviewHeadline(item, show) {
 const HEADLINE_FREE_FEATURE = /\b(look at|opening[- ]night|red carpet|will star|to star|stars? in|joins?|cast|casting|tour|concert|announce[sd]?|exclusive|video|watch|listen|podcast|q&a|in conversation)\b/i;
 function isHeadlineFreeCandidate(item, show) {
   return !headlineNamesShow(item.title, show) && !NON_REVIEW_HEADLINE.test(item.title)
-    && !HEADLINE_FREE_FEATURE.test(item.title)
+    && !HEADLINE_FREE_FEATURE.test(item.title) && !isListicleHeadline(item.title)
     && isWithinOpeningWindow(item.pubDate, show.openingDate, 0, REVIEW_FREE_POST_DAYS);
 }
 
@@ -345,4 +348,4 @@ async function discoverGoogleNewsReviews(show, options = {}) {
   return results;
 }
 
-module.exports = { baseSearchTitle, googleNewsRecencyUrl, articleNamesShow, isHeadlineFreeCandidate, searchTitles, headlineNamesShow, headlineNamesPressTitle, discoverGoogleNewsReviews, googleNewsRssUrl, parseGoogleNewsItems, publisherUrlFromPage, isReviewHeadline };
+module.exports = { isListicleHeadline, baseSearchTitle, googleNewsRecencyUrl, articleNamesShow, isHeadlineFreeCandidate, searchTitles, headlineNamesShow, headlineNamesPressTitle, discoverGoogleNewsReviews, googleNewsRssUrl, parseGoogleNewsItems, publisherUrlFromPage, isReviewHeadline };

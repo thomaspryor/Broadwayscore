@@ -394,3 +394,35 @@ test('headline-free review: recency feed on the base title, kept only when the a
   await discoverGoogleNewsReviews({ ...bmg, openingDate: '2026-11-10' }, { now: new Date('2026-11-18T05:00:00Z'), feedImpl: async (url) => { if (/when%3A2d/.test(url)) recencyReads++; return feed(); }, decodeImpl: async () => null, fetchPageImpl: async () => ({ content: '' }) });
   assert.equal(recencyReads, 0);
 });
+
+test('BRO-8597: culture-guide listicles are never taken as reviews, headline-free or not', () => {
+  const { isListicleHeadline, isHeadlineFreeCandidate } = require('./google-news-rss');
+  const kidman = { title: 'A Kidman Carol', openingDate: '2026-11-30', previewsStartDate: '2026-11-16' };
+  const onOpening = (title) => ({ title, pubDate: new Date('2026-11-30T20:00:00Z') });
+  // The real Vulture headline (and its og:title) that was ingested and scored 74.
+  for (const t of ['25 Best New TV Shows, Movies, Music, Books (December 2–16) - Vulture',
+    '25 Notable New Releases Over the Next Two Weeks - Vulture',
+    'Things to do in NYC this week - Time Out', 'What to Watch, Read and See This Weekend',
+    'A Kidman Carol and 11 other holiday shows: our picks - New York Post']) {
+    assert.equal(isListicleHeadline(t), true, t);
+  }
+  assert.equal(isHeadlineFreeCandidate(onOpening('25 Best New TV Shows, Movies, Music, Books (December 2–16) - Vulture'), kidman), false);
+  assert.equal(isReviewHeadline(onOpening('A Kidman Carol and 11 other holiday shows: our picks - New York Post'), kidman), false);
+  // Real reviews stay in, including screen-to-stage headlines naming TV and film.
+  for (const t of ['A Kidman Carol review: a Scrooge for awards season - 1 Minute Critic',
+    "'A Kidman Carol' Off Broadway Review: Nicole and Cate Blanchett Conjure Up 3 Christmas Nightmares in an AMC Theater - TheWrap",
+    'Stranger Things review: TV magic and movie thrills on Broadway',
+    'Kristin Scott Thomas is hypnotic in a riveting Cherry Orchard - The Telegraph',
+    'A Blue Streak of Staleness - The New York Sun']) {
+    assert.equal(isListicleHeadline(t), false, t);
+  }
+});
+
+test('BRO-8597: the RSS feed collector shares the listicle guard, and praise wording stays a review', () => {
+  const { isListicleHeadline } = require('./listicle-headline');
+  const { openingWindowFeedAccepts } = require('./rss-discovery');
+  const item = (title) => ({ title, link: 'https://example.com/x', pubDate: new Date('2026-11-30T20:00:00Z') });
+  assert.equal(openingWindowFeedAccepts(item('25 Best New TV Shows, Movies, Music, Books, including A Kidman Carol'), 'A Kidman Carol', '2026-11-30'), false);
+  assert.equal(openingWindowFeedAccepts(item('A Kidman Carol review: a Scrooge for awards season'), 'A Kidman Carol', '2026-11-30'), true);
+  assert.equal(isListicleHeadline('Review: Maybe Happy Ending is the best new musical of the season'), false);
+});
