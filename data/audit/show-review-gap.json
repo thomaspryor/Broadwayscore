@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-01T10:17:26.813Z",
+  "generatedAt": "2026-12-01T12:33:03.658Z",
   "windowDays": 1095,
   "targets": 179,
-  "auditedThisRun": 27,
-  "carriedForward": 2953,
+  "auditedThisRun": 23,
+  "carriedForward": 2957,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 681,
-    "missingCurrentRun": 1616,
+    "withGap": 680,
+    "missingCurrentRun": 1617,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 844,
+    "totalFlaggedMisses": 842,
     "totalRecoverable": 45,
-    "totalRecovered": 99,
+    "totalRecovered": 100,
     "humanExcluded": 58,
-    "automatedExcluded": 922,
-    "automatedExcludedListed": 665,
-    "priorProductionCitations": 10502
+    "automatedExcluded": 919,
+    "automatedExcludedListed": 663,
+    "priorProductionCitations": 10474
   },
   "results": [
     {
@@ -340,87 +340,19 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"13 Going on 30\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"13 Going on 30\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"13 Going on 30\" review princess",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"13 Going on 30\" Goldsmith review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "13 Going on 30 Princess of Wales Theatre, Toronto, ON review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "13 Going on 30 Princess of Wales Theatre, Toronto, ON review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "13 Going on 30 Princess of Wales Theatre, Toronto, ON review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 110,
+        "count": 99,
         "byReason": {
-          "non-review-host": 28,
-          "bare-host": 1,
           "not-http-url": 5,
+          "non-review-host": 20,
           "aggregator-internal-nav": 58,
           "aggregator-section-root": 4,
           "production-database-listing": 10,
-          "non-stage-review": 2,
-          "no-review-evidence": 2
+          "non-stage-review": 1,
+          "bare-host": 1
         }
       },
       "dedupedVariants": [],
@@ -488,7 +420,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-01T08:36:22.311Z"
+      "computedAt": "2026-12-01T12:33:03.658Z"
     },
     {
       "showId": "1536-off-west-end-2026",
@@ -12327,10 +12259,7 @@
       "previewsStartDate": "2026-11-24",
       "aggregatorArticles": [
         "https://playbill.com/article/what-are-the-reviews-for-a-christmas-carol-starring-michael-cerveris-off-broadway",
-        "https://playbill.com/article/read-reviews-for-jack-thornes-a-christmas-carol-on-broadway",
-        "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol",
-        "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204",
-        "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
+        "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204"
       ],
       "aggregatorListedUrls": [
         "https://1minutecritic.com/michael-cerveris-christmas-carol-pac-nyc-review/",
@@ -12341,49 +12270,21 @@
         "https://therecs.co.uk/a-christmas-carol-pac-nyc/",
         "https://www.theatermania.com/news/review-a-christmas-carol-starring-michael-cerveris-is-tight-as-a-drum-and-pretty-as-a-picture_1814116/",
         "https://www.vulture.com/article/this-christmas-carol-tries-to-put-scrooge-on-the-couch.html",
-        "https://www.thedailybeast.com/a-christmas-carol-on-broadway-is-the-gift-we-need-right-now-with-a-scrooge-who-seems-familiar",
-        "http://deadline.com/2019/11/a-christmas-carol-broadway-review-matthew-warchus-campbell-scott-andrea-martin-lachanze-1202789577/",
-        "https://ew.com/theater-reviews/2019/11/20/christmas-carol-broadway-review-jack-thorne/",
-        "https://www.theguardian.com/stage/2019/nov/20/a-christmas-carol-review-dickens-broadway-lyceum-theatre-new-york",
-        "http://www.hollywoodreporter.com/review/a-christmas-carol-theater-review-1256271",
-        "http://www.vulture.com/2019/11/a-christmas-carol-with-campbell-scott-on-broadway.html",
-        "http://nystagereview.com/2019/11/20/a-christmas-carol-god-blast-ye-merry-gentlemen/",
-        "http://nystagereview.com/2019/11/20/a-christmas-carol-spooked-by-the-past/",
-        "https://www.newyorktheatreguide.com/reviews/review-of-a-christmas-carol-starring-campbell-scott-on-broadway",
-        "http://www.nytimes.com/2019/11/20/theater/a-christmas-carol-review.html",
-        "http://observer.com/2019/11/a-christmas-carol-review-jack-thorne-campbell-scott/",
-        "http://www.timeout.com/newyork/theater/a-christmas-carol-broadway-review",
-        "http://variety.com/2019/legit/reviews/christmas-carol-review-broadway-campbell-scott-1203410701/",
-        "https://deadline.com/2022/11/christmas-carol-jefferson-mays-broadway-review-1235177866/",
-        "https://broadwaynews.com/2022/11/21/broadways-solo-christmas-carol-is-all-dressed-up-with-nowhere-to-go/",
-        "https://cititour.com/NYC_Broadway/A-Christmas-Carol/1112",
-        "https://www.thedailybeast.com/a-christmas-carol-on-broadway-features-one-actor-50-characters-and-super-shocks",
-        "https://didtheylikeit.com/shows/a-christmas-carol-live/in-a-christmas-carol-a-classic-tale-made-to-feel-anew/",
-        "https://www.nydailynews.com/entertainment/broadway/ny-christmas-carol-jefferson-mays-review-20221122-mzkeiz4mr5edvjgpvcwyo572mq-story.html",
-        "https://nypost.com/2022/11/21/a-christmas-carol-review-broadway-revitalizes-an-old-chestnut/",
-        "https://nystagereview.com/2022/11/21/a-christmas-carol-jefferson-mays-gift-wraps-charles-dickens-astonishingly-so/",
-        "https://nystagereview.com/2022/11/21/a-christmas-carol-jefferson-mays-plays-scrooge-and-everyone-else/",
-        "https://newyorktheater.me/2022/11/21/a-christmas-carol-broadway-review-jefferson-mays-as-scrooge-and-49-other-characters/",
-        "https://www.newyorktheatreguide.com/reviews/a-christmas-carol-review-jefferson-mays",
-        "https://www.nytimes.com/2022/11/21/theater/christmas-carol-review.html",
-        "https://www.theatermania.com/broadway/reviews/jefferson-mays-a-christmas-carol_94589.html",
-        "https://www.theatrely.com/post/a-christmas-carol-that-brings-the-thrills-review",
-        "https://www.thewrap.com/christmas-carol-broadway-review-jefferson-mays/",
-        "https://www.vulture.com/2022/11/theater-review-christmas-carol-jefferson-mays-2022.html",
-        "https://variety.com/2022/legit/reviews/a-christmas-carol-review-broadway-jefferson-mays-1235439098/",
-        "https://www.timeout.com/newyork/theater/christmas-carol-broadway-review-jefferson-mays",
-        "https://www.davidcoddon.com/theatre-reviews/stage-west-a-christmas-carol-at-cygnet-theatre8755210",
-        "https://patlauner.com/review/a-christmas-carol-at-cygnet-theatre/",
-        "https://www.yahoo.com/news/christmas-carol-takes-over-cygnet-194835221",
-        "https://patlauner.com/review/a-christmas-carol-cygnet-theatre",
         "https://www.broadwayworld.com/new-hampshire/article/Review-A-CHRISTMAS-CAROL-THE-MUSICAL-at-Seacoast-Repertory-Theatre-20261128",
         "https://musicaltheatrereview.com/a-christmas-carol-theatre-by-the-lake-keswick",
+        "https://fairypoweredproductions.com/a-christmas-carol-review-13/",
+        "https://www.davidcoddon.com/theatre-reviews/stage-west-a-christmas-carol-at-cygnet-theatre8755210",
         "https://patlauner.com/review/a-christmas-carol-at-cygnet-theatre",
+        "https://www.eatmoreartvegas.com/post/ema-review-a-christmas-carol-the-musical-delicious",
+        "http://www.davidcoddon.com/theatre-reviews/a-christmas-carol-at-cygnet-theatre",
+        "https://www.yahoo.com/news/christmas-carol-takes-over-cygnet-194835221",
+        "https://patlauner.com/review/a-christmas-carol-at-cygnet-theatre/",
+        "https://patlauner.com/review/a-christmas-carol-cygnet-theatre",
         "https://www.los-angeles-theatre.com/reviews/a-christmas-carol",
         "https://patlauner.com/review/a-christmas-carol-cygnet-theatre/",
         "https://www.allthatdazzles.co.uk/post/review-a-christmas-carol-the-old-vic-2026"
       ],
-      "dirFiles": 8,
+      "dirFiles": 9,
       "dirClean": 1,
       "inReviewsJson": 1,
       "missing": [
@@ -12512,466 +12413,31 @@
           ]
         },
         {
-          "url": "https://www.thedailybeast.com/a-christmas-carol-on-broadway-is-the-gift-we-need-right-now-with-a-scrooge-who-seems-familiar",
-          "host": "thedailybeast.com",
-          "knownOutletId": "dailybeast",
+          "url": "https://musicaltheatrereview.com/a-christmas-carol-theatre-by-the-lake-keswick",
+          "host": "musicaltheatrereview.com",
+          "knownOutletId": "musical-theatre-review",
+          "serpCensus": true,
           "sources": [
             {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-jack-thornes-a-christmas-carol-on-broadway"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://deadline.com/2019/11/a-christmas-carol-broadway-review-matthew-warchus-campbell-scott-andrea-martin-lachanze-1202789577/",
-          "host": "deadline.com",
-          "knownOutletId": "deadline",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-jack-thornes-a-christmas-carol-on-broadway"
+              "source": "serp-census",
+              "sourceUrl": null
             }
           ]
         },
         {
-          "url": "https://ew.com/theater-reviews/2019/11/20/christmas-carol-broadway-review-jack-thorne/",
-          "host": "ew.com",
-          "knownOutletId": "ew",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
+          "url": "https://fairypoweredproductions.com/a-christmas-carol-review-13/",
+          "host": "fairypoweredproductions.com",
+          "knownOutletId": "fairypoweredproductions",
+          "serpCensus": true,
           "sources": [
             {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-jack-thornes-a-christmas-carol-on-broadway"
+              "source": "serp-census",
+              "sourceUrl": null
             }
           ]
         },
         {
-          "url": "https://www.theguardian.com/stage/2019/nov/20/a-christmas-carol-review-dickens-broadway-lyceum-theatre-new-york",
-          "host": "theguardian.com",
-          "knownOutletId": "guardian",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-jack-thornes-a-christmas-carol-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "http://www.hollywoodreporter.com/review/a-christmas-carol-theater-review-1256271",
-          "host": "hollywoodreporter.com",
-          "knownOutletId": "hollywood-reporter",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-jack-thornes-a-christmas-carol-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "http://www.vulture.com/2019/11/a-christmas-carol-with-campbell-scott-on-broadway.html",
-          "host": "vulture.com",
-          "knownOutletId": "vulture",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-jack-thornes-a-christmas-carol-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "http://nystagereview.com/2019/11/20/a-christmas-carol-god-blast-ye-merry-gentlemen/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-jack-thornes-a-christmas-carol-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "http://nystagereview.com/2019/11/20/a-christmas-carol-spooked-by-the-past/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-jack-thornes-a-christmas-carol-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/review-of-a-christmas-carol-starring-campbell-scott-on-broadway",
-          "host": "newyorktheatreguide.com",
-          "knownOutletId": "nytg",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-jack-thornes-a-christmas-carol-on-broadway"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "http://www.nytimes.com/2019/11/20/theater/a-christmas-carol-review.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-jack-thornes-a-christmas-carol-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "http://observer.com/2019/11/a-christmas-carol-review-jack-thorne-campbell-scott/",
-          "host": "observer.com",
-          "knownOutletId": "observer",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-jack-thornes-a-christmas-carol-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "http://www.timeout.com/newyork/theater/a-christmas-carol-broadway-review",
-          "host": "timeout.com",
-          "knownOutletId": "timeout",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-jack-thornes-a-christmas-carol-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "http://variety.com/2019/legit/reviews/christmas-carol-review-broadway-campbell-scott-1203410701/",
-          "host": "variety.com",
-          "knownOutletId": "variety",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-reviews-for-jack-thornes-a-christmas-carol-on-broadway"
-            }
-          ]
-        },
-        {
-          "url": "https://deadline.com/2022/11/christmas-carol-jefferson-mays-broadway-review-1235177866/",
-          "host": "deadline.com",
-          "knownOutletId": "deadline",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
-            }
-          ]
-        },
-        {
-          "url": "https://broadwaynews.com/2022/11/21/broadways-solo-christmas-carol-is-all-dressed-up-with-nowhere-to-go/",
-          "host": "broadwaynews.com",
-          "knownOutletId": "broadwaynews",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
-            }
-          ]
-        },
-        {
-          "url": "https://cititour.com/NYC_Broadway/A-Christmas-Carol/1112",
-          "host": "cititour.com",
-          "knownOutletId": "cititour",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
-            }
-          ]
-        },
-        {
-          "url": "https://www.thedailybeast.com/a-christmas-carol-on-broadway-features-one-actor-50-characters-and-super-shocks",
-          "host": "thedailybeast.com",
-          "knownOutletId": "dailybeast",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
-            }
-          ]
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/a-christmas-carol-live/in-a-christmas-carol-a-classic-tale-made-to-feel-anew/",
-          "host": "didtheylikeit.com",
-          "knownOutletId": "dtli",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.nydailynews.com/entertainment/broadway/ny-christmas-carol-jefferson-mays-review-20221122-mzkeiz4mr5edvjgpvcwyo572mq-story.html",
-          "host": "nydailynews.com",
-          "knownOutletId": "nydailynews",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
-            }
-          ]
-        },
-        {
-          "url": "https://nypost.com/2022/11/21/a-christmas-carol-review-broadway-revitalizes-an-old-chestnut/",
-          "host": "nypost.com",
-          "knownOutletId": "nypost",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
-            }
-          ]
-        },
-        {
-          "url": "https://nystagereview.com/2022/11/21/a-christmas-carol-jefferson-mays-gift-wraps-charles-dickens-astonishingly-so/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
-            }
-          ]
-        },
-        {
-          "url": "https://nystagereview.com/2022/11/21/a-christmas-carol-jefferson-mays-plays-scrooge-and-everyone-else/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
-            }
-          ]
-        },
-        {
-          "url": "https://newyorktheater.me/2022/11/21/a-christmas-carol-broadway-review-jefferson-mays-as-scrooge-and-49-other-characters/",
-          "host": "newyorktheater.me",
-          "knownOutletId": "nyt-theater",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
-            }
-          ]
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/a-christmas-carol-review-jefferson-mays",
-          "host": "newyorktheatreguide.com",
-          "knownOutletId": "nytg",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
-            }
-          ]
-        },
-        {
-          "url": "https://www.nytimes.com/2022/11/21/theater/christmas-carol-review.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
-            }
-          ]
-        },
-        {
-          "url": "https://www.theatermania.com/broadway/reviews/jefferson-mays-a-christmas-carol_94589.html",
-          "host": "theatermania.com",
-          "knownOutletId": "theatermania",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.theatrely.com/post/a-christmas-carol-that-brings-the-thrills-review",
-          "host": "theatrely.com",
-          "knownOutletId": "theatrely",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
-            }
-          ]
-        },
-        {
-          "url": "https://www.thewrap.com/christmas-carol-broadway-review-jefferson-mays/",
-          "host": "thewrap.com",
-          "knownOutletId": "thewrap",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
-            }
-          ]
-        },
-        {
-          "url": "https://www.vulture.com/2022/11/theater-review-christmas-carol-jefferson-mays-2022.html",
-          "host": "vulture.com",
-          "knownOutletId": "vulture",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://variety.com/2022/legit/reviews/a-christmas-carol-review-broadway-jefferson-mays-1235439098/",
-          "host": "variety.com",
-          "knownOutletId": "variety",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
-            }
-          ]
-        },
-        {
-          "url": "https://www.timeout.com/newyork/theater/christmas-carol-broadway-review-jefferson-mays",
-          "host": "timeout.com",
-          "knownOutletId": "timeout",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol"
-            },
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://patlauner.com/review/a-christmas-carol-at-cygnet-theatre/",
+          "url": "https://patlauner.com/review/a-christmas-carol-at-cygnet-theatre",
           "host": "patlauner.com",
           "knownOutletId": null,
           "serpCensus": true,
@@ -12995,7 +12461,7 @@
           ]
         },
         {
-          "url": "https://patlauner.com/review/a-christmas-carol-cygnet-theatre",
+          "url": "https://patlauner.com/review/a-christmas-carol-at-cygnet-theatre/",
           "host": "patlauner.com",
           "knownOutletId": null,
           "serpCensus": true,
@@ -13007,19 +12473,7 @@
           ]
         },
         {
-          "url": "https://musicaltheatrereview.com/a-christmas-carol-theatre-by-the-lake-keswick",
-          "host": "musicaltheatrereview.com",
-          "knownOutletId": "musical-theatre-review",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://patlauner.com/review/a-christmas-carol-at-cygnet-theatre",
+          "url": "https://patlauner.com/review/a-christmas-carol-cygnet-theatre",
           "host": "patlauner.com",
           "knownOutletId": null,
           "serpCensus": true,
@@ -13082,8 +12536,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
-            "accepted": 0,
+            "results": 5,
+            "accepted": 2,
             "error": null
           },
           {
@@ -13092,8 +12546,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 4,
-            "accepted": 0,
+            "results": 2,
+            "accepted": 1,
             "error": null
           },
           {
@@ -13102,8 +12556,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 5,
-            "accepted": 1,
+            "results": 6,
+            "accepted": 2,
             "error": null
           },
           {
@@ -13122,30 +12576,29 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 7,
+            "results": 5,
             "accepted": 2,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 4,
+        "resultCount": 8,
         "error": null
       },
       "candidatesRejected": {
-        "count": 1044,
+        "count": 414,
         "byReason": {
-          "non-review-host": 138,
-          "roundup-page": 12,
-          "ticketing-reseller": 1,
-          "non-review-path": 2,
-          "aggregator-internal-nav": 653,
-          "not-http-url": 151,
-          "production-database-listing": 44,
-          "aggregator-section-root": 20,
-          "non-stage-review": 5,
-          "no-review-evidence": 5,
-          "podcast-episode": 13
+          "not-http-url": 77,
+          "non-review-host": 56,
+          "aggregator-internal-nav": 254,
+          "aggregator-section-root": 8,
+          "roundup-page": 2,
+          "podcast-episode": 1,
+          "no-review-evidence": 2,
+          "production-database-listing": 10,
+          "non-stage-review": 2,
+          "ticketing-reseller": 2
         }
       },
       "dedupedVariants": [],
@@ -13155,20 +12608,8 @@
           "publishDate": "2025-12-05"
         },
         {
-          "url": "https://playbill.com/article/read-reviews-for-jack-thornes-a-christmas-carol-on-broadway",
-          "publishDate": "2019-11-20"
-        },
-        {
-          "url": "https://playbill.com/article/reviews-critics-are-weighing-in-on-jefferson-mays-a-christmas-carol",
-          "publishDate": "2022-11-21"
-        },
-        {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204",
           "publishDate": "2025-12-04"
-        },
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-Jefferson-Mays-Brings-One-Man-A-CHRISTMAS-CAROL-To-Broadway-20221121",
-          "publishDate": "2022-11-21"
         }
       ],
       "nonReviewCandidates": [
@@ -13179,6 +12620,22 @@
           "serpCensus": true,
           "nonReviewVerdict": "page-date-before-run",
           "nonReviewDetail": "2025-12-13"
+        },
+        {
+          "url": "https://www.eatmoreartvegas.com/post/ema-review-a-christmas-carol-the-musical-delicious",
+          "host": "eatmoreartvegas.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2025-12-02"
+        },
+        {
+          "url": "http://www.davidcoddon.com/theatre-reviews/a-christmas-carol-at-cygnet-theatre",
+          "host": "davidcoddon.com",
+          "knownOutletId": "stage-west",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2017-12-20"
         }
       ],
       "automatedExcludedListed": 0,
@@ -13241,220 +12698,10 @@
           "censusGateOn": true
         },
         {
-          "url": "https://www.thedailybeast.com/a-christmas-carol-on-broadway-is-the-gift-we-need-right-now-with-a-scrooge-who-seems-familiar",
-          "host": "thedailybeast.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://deadline.com/2019/11/a-christmas-carol-broadway-review-matthew-warchus-campbell-scott-andrea-martin-lachanze-1202789577/",
-          "host": "deadline.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://ew.com/theater-reviews/2019/11/20/christmas-carol-broadway-review-jack-thorne/",
-          "host": "ew.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theguardian.com/stage/2019/nov/20/a-christmas-carol-review-dickens-broadway-lyceum-theatre-new-york",
-          "host": "theguardian.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.hollywoodreporter.com/review/a-christmas-carol-theater-review-1256271",
-          "host": "hollywoodreporter.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.vulture.com/2019/11/a-christmas-carol-with-campbell-scott-on-broadway.html",
-          "host": "vulture.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://nystagereview.com/2019/11/20/a-christmas-carol-god-blast-ye-merry-gentlemen/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://nystagereview.com/2019/11/20/a-christmas-carol-spooked-by-the-past/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/review-of-a-christmas-carol-starring-campbell-scott-on-broadway",
-          "host": "newyorktheatreguide.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.nytimes.com/2019/11/20/theater/a-christmas-carol-review.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://observer.com/2019/11/a-christmas-carol-review-jack-thorne-campbell-scott/",
-          "host": "observer.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.timeout.com/newyork/theater/a-christmas-carol-broadway-review",
-          "host": "timeout.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://variety.com/2019/legit/reviews/christmas-carol-review-broadway-campbell-scott-1203410701/",
-          "host": "variety.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://deadline.com/2022/11/christmas-carol-jefferson-mays-broadway-review-1235177866/",
-          "host": "deadline.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://broadwaynews.com/2022/11/21/broadways-solo-christmas-carol-is-all-dressed-up-with-nowhere-to-go/",
-          "host": "broadwaynews.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://cititour.com/NYC_Broadway/A-Christmas-Carol/1112",
-          "host": "cititour.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thedailybeast.com/a-christmas-carol-on-broadway-features-one-actor-50-characters-and-super-shocks",
-          "host": "thedailybeast.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/a-christmas-carol-live/in-a-christmas-carol-a-classic-tale-made-to-feel-anew/",
-          "host": "didtheylikeit.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.nydailynews.com/entertainment/broadway/ny-christmas-carol-jefferson-mays-review-20221122-mzkeiz4mr5edvjgpvcwyo572mq-story.html",
-          "host": "nydailynews.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://nypost.com/2022/11/21/a-christmas-carol-review-broadway-revitalizes-an-old-chestnut/",
-          "host": "nypost.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://nystagereview.com/2022/11/21/a-christmas-carol-jefferson-mays-gift-wraps-charles-dickens-astonishingly-so/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://nystagereview.com/2022/11/21/a-christmas-carol-jefferson-mays-plays-scrooge-and-everyone-else/",
-          "host": "nystagereview.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://newyorktheater.me/2022/11/21/a-christmas-carol-broadway-review-jefferson-mays-as-scrooge-and-49-other-characters/",
-          "host": "newyorktheater.me",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/a-christmas-carol-review-jefferson-mays",
-          "host": "newyorktheatreguide.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.nytimes.com/2022/11/21/theater/christmas-carol-review.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theatermania.com/broadway/reviews/jefferson-mays-a-christmas-carol_94589.html",
-          "host": "theatermania.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.theatrely.com/post/a-christmas-carol-that-brings-the-thrills-review",
-          "host": "theatrely.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thewrap.com/christmas-carol-broadway-review-jefferson-mays/",
-          "host": "thewrap.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.vulture.com/2022/11/theater-review-christmas-carol-jefferson-mays-2022.html",
-          "host": "vulture.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://variety.com/2022/legit/reviews/a-christmas-carol-review-broadway-jefferson-mays-1235439098/",
-          "host": "variety.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.timeout.com/newyork/theater/christmas-carol-broadway-review-jefferson-mays",
-          "host": "timeout.com",
-          "priorRun": true,
-          "reason": "prior-run",
+          "url": "https://patlauner.com/review/a-christmas-carol-at-cygnet-theatre",
+          "host": "patlauner.com",
+          "priorRun": false,
+          "reason": "unregistered-host",
           "censusGateOn": true
         },
         {
@@ -13466,13 +12713,6 @@
         },
         {
           "url": "https://patlauner.com/review/a-christmas-carol-cygnet-theatre",
-          "host": "patlauner.com",
-          "priorRun": false,
-          "reason": "unregistered-host",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://patlauner.com/review/a-christmas-carol-at-cygnet-theatre",
           "host": "patlauner.com",
           "priorRun": false,
           "reason": "unregistered-host",
@@ -13495,19 +12735,19 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.yahoo.com/news/christmas-carol-takes-over-cygnet-194835221",
-          "host": "yahoo.com",
-          "outletId": "yahoo",
+          "url": "https://fairypoweredproductions.com/a-christmas-carol-review-13/",
+          "host": "fairypoweredproductions.com",
+          "outletId": "fairypoweredproductions",
           "provisional": false,
           "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
           "expected": false,
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=yahoo.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=yahoo.com): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for this request. If the issue continues, feel free to email us at info@scrapingdog.com.\",\"help\":\"info@scrapingdog.com\",\"success\":false,\"st\nFetch failed: fetch failed: "
+          "reason": "a-christmas-carol-regional-2026: https://fairypoweredproductions.com/a-christmas-carol-review-13/ is already owned by a-christmas-carol-the-musical-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/a-christmas-carol-the-musical-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
         },
         {
           "url": "https://musicaltheatrereview.com/a-christmas-carol-theatre-by-the-lake-keswick",
@@ -13523,6 +12763,21 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "a-christmas-carol-regional-2026: https://musicaltheatrereview.com/a-christmas-carol-theatre-by-the-lake-keswick has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
+        },
+        {
+          "url": "https://www.yahoo.com/news/christmas-carol-takes-over-cygnet-194835221",
+          "host": "yahoo.com",
+          "outletId": "yahoo",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "spawnSync node ETIMEDOUT | ⚠️  Scrapingdog failed (dynamic=false, domain=yahoo.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=yahoo.com): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for this request. If the issue continues, feel free to email us at info@scrapingdog.com.\",\"help\":\"info@scrapingdog.com\",\"success\":false,\"st"
         },
         {
           "url": "https://www.allthatdazzles.co.uk/post/review-a-christmas-carol-the-old-vic-2026",
@@ -13545,6 +12800,27 @@
         "verdict": "incomplete",
         "missing": [
           {
+            "outletId": "musical-theatre-review",
+            "outlet": "musical-theatre-review",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://musicaltheatrereview.com/a-christmas-carol-theatre-by-the-lake-keswick"
+          },
+          {
+            "outletId": "fairypoweredproductions",
+            "outlet": "fairypoweredproductions",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://fairypoweredproductions.com/a-christmas-carol-review-13/"
+          },
+          {
+            "outletId": "patlauner.com",
+            "outlet": "patlauner.com",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://patlauner.com/review/a-christmas-carol-at-cygnet-theatre"
+          },
+          {
             "outletId": "patlauner.com",
             "outlet": "patlauner.com",
             "critic": "Unknown",
@@ -13557,20 +12833,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://patlauner.com/review/a-christmas-carol-cygnet-theatre"
-          },
-          {
-            "outletId": "musical-theatre-review",
-            "outlet": "musical-theatre-review",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://musicaltheatrereview.com/a-christmas-carol-theatre-by-the-lake-keswick"
-          },
-          {
-            "outletId": "patlauner.com",
-            "outlet": "patlauner.com",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://patlauner.com/review/a-christmas-carol-at-cygnet-theatre"
           },
           {
             "outletId": "los-angeles-theatre.com",
@@ -13603,6 +12865,27 @@
             "firstSeenAt": "2026-11-28T21:44:55.920Z"
           },
           {
+            "url": "https://musicaltheatrereview.com/a-christmas-carol-theatre-by-the-lake-keswick",
+            "outletId": "musical-theatre-review",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-11-24T18:15:09.569Z"
+          },
+          {
+            "url": "https://fairypoweredproductions.com/a-christmas-carol-review-13/",
+            "outletId": "fairypoweredproductions",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-01T12:33:03.658Z"
+          },
+          {
+            "url": "https://patlauner.com/review/a-christmas-carol-at-cygnet-theatre",
+            "outletId": "patlauner.com",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-11-24T18:15:09.569Z"
+          },
+          {
             "url": "https://patlauner.com/review/a-christmas-carol-at-cygnet-theatre/",
             "outletId": "patlauner.com",
             "state": "IN_FLIGHT",
@@ -13615,20 +12898,6 @@
             "state": "IN_FLIGHT",
             "reason": "within-grace",
             "firstSeenAt": "2026-11-25T10:31:59.079Z"
-          },
-          {
-            "url": "https://musicaltheatrereview.com/a-christmas-carol-theatre-by-the-lake-keswick",
-            "outletId": "musical-theatre-review",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
-            "firstSeenAt": "2026-11-24T18:15:09.569Z"
-          },
-          {
-            "url": "https://patlauner.com/review/a-christmas-carol-at-cygnet-theatre",
-            "outletId": "patlauner.com",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
-            "firstSeenAt": "2026-11-24T18:15:09.569Z"
           },
           {
             "url": "https://www.los-angeles-theatre.com/reviews/a-christmas-carol",
@@ -13660,15 +12929,25 @@
             "reason": "page-date-before-run"
           },
           {
+            "url": "https://www.eatmoreartvegas.com/post/ema-review-a-christmas-carol-the-musical-delicious",
+            "host": "eatmoreartvegas.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "http://www.davidcoddon.com/theatre-reviews/a-christmas-carol-at-cygnet-theatre",
+            "host": "davidcoddon.com",
+            "reason": "page-date-before-run"
+          },
+          {
             "url": "https://www.yahoo.com/news/christmas-carol-takes-over-cygnet-194835221",
             "host": "yahoo.com",
             "reason": "syndication-portal"
           }
         ],
         "liveCount": 1,
-        "candidateCount": 5
+        "candidateCount": 6
       },
-      "computedAt": "2026-11-30T23:06:51.317Z"
+      "computedAt": "2026-12-01T12:33:03.658Z"
     },
     {
       "showId": "a-christmas-carol-the-musical-off-broadway-2026",
@@ -14238,18 +13517,17 @@
         "https://www.timeout.com/london/theatre/a-christmas-carol-review-old-vic",
         "https://www.theguardian.com/stage/2022/nov/19/a-christmas-carol-review-david-wenham-is-a-superb-scrooge-for-the-ages",
         "https://www.timeout.com/london/theatre/a-christmas-carol-review-old-vic-review",
+        "https://www.londonboxoffice.co.uk/news/post/a-christmas-carol-the-old-vic-review",
+        "https://www.britishtheatre.com/posts/review-a-christmas-carol-old-vic-theatre",
         "https://www.london-unattached.com/a-christmas-carol-the-old-vic-theatre/",
         "https://www.allthatdazzles.co.uk/post/review-a-christmas-carol-the-old-vic-2026",
-        "https://musicaltheatrereview.com/a-christmas-carol-theatre-by-the-lake-keswick",
         "https://www.jonathanbaz.com/2026/11/a-christmas-carol-review",
-        "https://www.indiependent.co.uk/the-old-vics-a-christmas-carol-is-a-festive-treat-for-the-senses-review/",
         "https://www.londontheatredirect.com/news/event/a-christmas-carol",
         "https://www.thetimes.com/culture/theatre-dance/article/a-christmas-carol-old-vic-review-wzqrlv7k6",
         "https://www.londontheatre.co.uk/reviews/a-christmas-carol-review-old-vic-2026",
         "https://www.thereviewshub.com/a-christmas-carol-old-vic-london/",
         "https://www.whatsonstage.com/news/a-christmas-carol-with-giles-terera-at-the-old-vic-review_1738234/",
         "https://thespyinthestalls.com/2026/11/a-christmas-carol-9",
-        "https://www.londonboxoffice.co.uk/news/post/a-christmas-carol-the-old-vic-review",
         "https://www.broadwayworld.com/westend/article/Review-A-CHRISTMAS-CAROL-Old-Vic-20261124",
         "https://www.westendbestfriend.co.uk/news/review-a-christmas-carol-old-vic-theatre-nov-2026",
         "https://theartsdesk.com/theatre/christmas-carol-old-vic-review-giles-terera-sensational-scrooge-rolls-royce-christmas-show",
@@ -14265,8 +13543,8 @@
         "https://www.britishtheatreguide.info/reviews/a-christmas-car-the-old-vic-the-26237",
         "https://www.telegraph.co.uk/theatre/what-to-see/giles-terera-is-a-terrific-scrooge-in-this-cathartic-christ/"
       ],
-      "dirFiles": 95,
-      "dirClean": 21,
+      "dirFiles": 97,
+      "dirClean": 22,
       "inReviewsJson": 21,
       "missing": [
         {
@@ -15051,39 +14329,6 @@
           "reverify": false
         },
         {
-          "url": "https://musicaltheatrereview.com/a-christmas-carol-theatre-by-the-lake-keswick",
-          "host": "musicaltheatrereview.com",
-          "knownOutletId": "musical-theatre-review",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "musical-theatre-review--ruth-halsey.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://musicaltheatrereview.com/a-christmas-carol-theatre-by-the-lake-keswick/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "ensemble-3-agree"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
-        {
           "url": "https://northernartsreview.co.uk/north-west/review-a-christmas-carol-at-theatre-by-the-lake/",
           "host": "northernartsreview.co.uk",
           "knownOutletId": "northernartsreview",
@@ -15211,8 +14456,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 5,
-            "accepted": 4,
+            "results": 1,
+            "accepted": 1,
             "error": null
           },
           {
@@ -15221,8 +14466,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 2,
-            "accepted": 0,
+            "results": 5,
+            "accepted": 1,
             "error": null
           },
           {
@@ -15231,7 +14476,7 @@
             "page": 1,
             "geo": "gb",
             "ok": true,
-            "results": 1,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -15241,27 +14486,27 @@
             "page": 2,
             "geo": "gb",
             "ok": true,
-            "results": 5,
-            "accepted": 1,
+            "results": 4,
+            "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 4,
         "queriesTotal": 4,
-        "resultCount": 5,
+        "resultCount": 2,
         "error": null
       },
       "candidatesRejected": {
         "count": 311,
         "byReason": {
-          "non-review-host": 32,
-          "no-review-evidence": 1,
-          "aggregator-internal-nav": 194,
           "not-http-url": 72,
+          "non-review-host": 31,
+          "aggregator-internal-nav": 194,
           "aggregator-section-root": 4,
-          "podcast-episode": 1,
           "roundup-page": 2,
-          "stored-date-before-production": 5
+          "podcast-episode": 1,
+          "no-review-evidence": 1,
+          "stored-date-before-production": 6
         }
       },
       "dedupedVariants": [
@@ -15288,12 +14533,12 @@
       ],
       "nonReviewCandidates": [
         {
-          "url": "https://www.indiependent.co.uk/the-old-vics-a-christmas-carol-is-a-festive-treat-for-the-senses-review/",
-          "host": "indiependent.co.uk",
-          "knownOutletId": "indiependent",
+          "url": "https://www.britishtheatre.com/posts/review-a-christmas-carol-old-vic-theatre",
+          "host": "britishtheatre.com",
+          "knownOutletId": "britishtheatrecom",
           "serpCensus": true,
           "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2021-11-27"
+          "nonReviewDetail": "2017-12-07"
         }
       ],
       "automatedExcludedListed": 2,
@@ -15556,6 +14801,12 @@
             "firstSeenAt": "2026-11-25T17:00:44.687Z"
           },
           {
+            "url": "https://www.londonboxoffice.co.uk/news/post/a-christmas-carol-the-old-vic-review",
+            "outletId": "londonboxoffice.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-11-25T13:58:08.241Z"
+          },
+          {
             "url": "https://www.london-unattached.com/a-christmas-carol-the-old-vic-theatre/",
             "outletId": "london-unattached.com",
             "state": "live",
@@ -15606,12 +14857,6 @@
           {
             "url": "https://thespyinthestalls.com/2026/11/a-christmas-carol-9",
             "outletId": "thespyinthestalls.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-25T13:58:08.241Z"
-          },
-          {
-            "url": "https://www.londonboxoffice.co.uk/news/post/a-christmas-carol-the-old-vic-review",
-            "outletId": "londonboxoffice.co.uk",
             "state": "live",
             "firstSeenAt": "2026-11-25T13:58:08.241Z"
           },
@@ -15708,20 +14953,15 @@
         "censusSchema": 4,
         "excluded": [
           {
-            "url": "https://www.indiependent.co.uk/the-old-vics-a-christmas-carol-is-a-festive-treat-for-the-senses-review/",
-            "host": "indiependent.co.uk",
+            "url": "https://www.britishtheatre.com/posts/review-a-christmas-carol-old-vic-theatre",
+            "host": "britishtheatre.com",
             "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://musicaltheatrereview.com/a-christmas-carol-theatre-by-the-lake-keswick",
-            "host": "musicaltheatrereview.com",
-            "reason": "confirmed-non-review"
           }
         ],
         "liveCount": 18,
         "candidateCount": 23
       },
-      "computedAt": "2026-11-30T21:37:42.979Z"
+      "computedAt": "2026-12-01T12:33:03.658Z"
     },
     {
       "showId": "a-christmas-story-regional-2026",
@@ -20244,7 +19484,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 4,
+            "results": 3,
             "accepted": 2,
             "error": null
           },
@@ -20254,8 +19494,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 3,
-            "accepted": 1,
+            "results": 2,
+            "accepted": 0,
             "error": null
           },
           {
@@ -20264,7 +19504,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 5,
+            "results": 2,
             "accepted": 0,
             "error": null
           },
@@ -20274,8 +19514,8 @@
             "page": 1,
             "geo": "gb",
             "ok": true,
-            "results": 3,
-            "accepted": 1,
+            "results": 1,
+            "accepted": 0,
             "error": null
           },
           {
@@ -20284,21 +19524,20 @@
             "page": 2,
             "geo": "gb",
             "ok": true,
-            "results": 3,
+            "results": 1,
             "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 4,
+        "resultCount": 2,
         "error": null
       },
       "candidatesRejected": {
-        "count": 7,
+        "count": 5,
         "byReason": {
-          "non-review-host": 6,
-          "ticket-seller-product-page": 1
+          "non-review-host": 5
         }
       },
       "dedupedVariants": [],
@@ -20487,7 +19726,7 @@
         "liveCount": 14,
         "candidateCount": 17
       },
-      "computedAt": "2026-11-30T23:06:51.317Z"
+      "computedAt": "2026-12-01T12:33:03.658Z"
     },
     {
       "showId": "a-kidman-carol-off-broadway-2026",
@@ -20511,8 +19750,8 @@
         "https://www.boothhistory.com/shows/a-kidman-carol/news"
       ],
       "dirFiles": 11,
-      "dirClean": 7,
-      "inReviewsJson": 7,
+      "dirClean": 8,
+      "inReviewsJson": 8,
       "missing": [
         {
           "url": "https://www.alleyway.com/blog/a-kidman-carol-at-alleyway-theatre",
@@ -20539,73 +19778,26 @@
           ]
         }
       ],
-      "dirOnly": [],
+      "dirOnly": [
+        {
+          "host": "t2conline.com",
+          "count": 1
+        }
+      ],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"A Kidman Carol\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"A Kidman Carol\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "A Kidman Carol New World Stages review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "A Kidman Carol New World Stages review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "A Kidman Carol New World Stages review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 4,
-        "queriesTotal": 4,
-        "resultCount": 1,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 295,
+        "count": 282,
         "byReason": {
-          "non-review-host": 34,
-          "tag-index-page": 1,
-          "non-review-path": 2,
           "not-http-url": 45,
-          "aggregator-internal-nav": 202,
-          "aggregator-section-root": 4,
-          "show-listing-page": 1,
-          "no-review-evidence": 4,
-          "census-junk-host": 2
+          "non-review-host": 32,
+          "aggregator-internal-nav": 201,
+          "aggregator-section-root": 4
         }
       },
       "dedupedVariants": [],
@@ -20711,7 +19903,7 @@
         "liveCount": 7,
         "candidateCount": 9
       },
-      "computedAt": "2026-12-01T08:36:22.311Z"
+      "computedAt": "2026-12-01T12:33:03.658Z"
     },
     {
       "showId": "a-knock-on-the-roof-off-broadway-2025",
@@ -22012,85 +21204,12 @@
         "allSourcesFailed": false
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"A Masked Ball\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"A Masked Ball\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"A Masked Ball\" review opera",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"A Masked Ball\" Verdi review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "A Masked Ball Royal Opera House review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "A Masked Ball Royal Opera House review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "A Masked Ball Royal Opera House review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 7,
-        "byReason": {
-          "non-review-host": 2,
-          "aggregator-internal-nav": 1,
-          "ticketing-reseller": 2,
-          "ticketing-listing": 1,
-          "census-junk-host": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -22104,7 +21223,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-01T08:36:22.311Z"
+      "computedAt": "2026-12-01T12:33:03.658Z"
     },
     {
       "showId": "a-midsummer-night-scream-regional-2026",
@@ -85227,74 +84346,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Big Apple Circus\" Off-Broadway review",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Big Apple Circus\" Off-Broadway review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Big Apple Circus\" review marx",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Big Apple Circus Marx Brothers Playground review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Big Apple Circus Marx Brothers Playground review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Big Apple Circus Marx Brothers Playground review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 2,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 5,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 13,
-        "byReason": {
-          "non-review-host": 4,
-          "ticketing-reseller": 2,
-          "no-review-evidence": 6,
-          "stored-date-before-production": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -85373,9 +84430,9 @@
       ],
       "ingestResults": [
         {
-          "url": "https://motherhoodlater.com/big-apple-circus-review-by-jo-mispel/",
-          "host": "motherhoodlater.com",
-          "outletId": "motherhood-later",
+          "url": "https://stagebuddy.com/theater/theater-review/review-big-apple-circus-grand-tour",
+          "host": "stagebuddy.com",
+          "outletId": "stagebuddy",
           "provisional": false,
           "ok": false,
           "noop": true,
@@ -85385,12 +84442,12 @@
           "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "big-apple-circus-off-broadway-2026: https://motherhoodlater.com/big-apple-circus-review-by-jo-mispel/ dated 2019-11-01, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+          "reason": "big-apple-circus-off-broadway-2026: https://stagebuddy.com/theater/theater-review/review-big-apple-circus-grand-tour dated 2015-10-26, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
-          "url": "https://phindie.com/23240-big-apple-circus-a-dilettante-at-large-review",
-          "host": "phindie.com",
-          "outletId": "phindie",
+          "url": "https://www.picturethispost.com/big-apple-circus-review-thrills-and-then-some",
+          "host": "picturethispost.com",
+          "outletId": "picture-this-post",
           "provisional": false,
           "ok": false,
           "noop": true,
@@ -85400,7 +84457,7 @@
           "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "big-apple-circus-off-broadway-2026: https://phindie.com/23240-big-apple-circus-a-dilettante-at-large-review dated 2022-11-21, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+          "reason": "big-apple-circus-off-broadway-2026: https://www.picturethispost.com/big-apple-circus-review-thrills-and-then-some dated 2025-01-26, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://stagebuddy.com/theater/theater-review/review-big-apple-circus",
@@ -85445,19 +84502,19 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=stagebuddy.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "spawnSync node ETIMEDOUT | ⚠️  Scrapingdog failed (dynamic=false, domain=stagebuddy.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com."
         }
       ],
       "ingestSkippedByCap": [
         {
-          "url": "https://stagebuddy.com/theater/theater-review/review-big-apple-circus-grand-tour",
-          "host": "stagebuddy.com",
-          "outletId": "stagebuddy"
+          "url": "https://motherhoodlater.com/big-apple-circus-review-by-jo-mispel/",
+          "host": "motherhoodlater.com",
+          "outletId": "motherhood-later"
         },
         {
-          "url": "https://www.picturethispost.com/big-apple-circus-review-thrills-and-then-some",
-          "host": "picturethispost.com",
-          "outletId": "picture-this-post"
+          "url": "https://phindie.com/23240-big-apple-circus-a-dilettante-at-large-review",
+          "host": "phindie.com",
+          "outletId": "phindie"
         }
       ],
       "censusVerdict": {
@@ -85710,7 +84767,7 @@
         "liveCount": 0,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-01T06:49:40.657Z"
+      "computedAt": "2026-12-01T12:33:03.658Z"
     },
     {
       "showId": "big-feelings-off-broadway-2026",
@@ -99413,47 +98470,56 @@
       "status": "closed",
       "category": "broadway",
       "previewsStartDate": "2025-05-24",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://playbill.com/article/read-the-reviews-for-jean-smarts-broadway-return-in-call-me-izzy",
+        "https://www.broadwayworld.com/article/Review-Roundup-CALL-ME-IZZY-is-Now-Playing-on-Broadway-20250613"
+      ],
       "aggregatorListedUrls": [
-        "https://www.nytimes.com/2025/06/12/theater/call-me-izzy-review-jean-smart.html",
+        "https://1minutecritic.com/jean-smart-call-me-izzy-broadway-review/",
+        "https://www.chicagotribune.com/2025/06/12/review-call-me-izzy-broadway/",
+        "https://cititour.com/NYC_Broadway/Call-Me-Izzy/1312",
+        "https://culturesauce.com/2025/06/12/jean-smart-call-me-izzy-broadway-review/",
+        "https://www.thedailybeast.com/obsessed/call-me-izzy-jean-smarts-one-woman-play-is-actually-a-bit-of-a-letdown/",
+        "https://deadline.com/2025/06/jean-smart-call-me-izzy-broadway-review-1236427982/",
+        "https://www.digitaljournal.com/entertainment/review-jean-smart-stars-in-call-me-izzy-solo-play-on-broadway/article",
+        "https://exeuntnyc.com/reviews/review-call-me-izzy-at-studio-54/",
+        "https://thefrontrowcenter.com/2025/06/call-me-izzy/",
+        "https://www.theguardian.com/stage/2025/jun/12/call-me-izzy-review-jean-smart-broadway",
+        "https://open.substack.com/pub/newyorknotebook/p/call-me-izzy",
+        "https://nypost.com/2025/06/12/entertainment/call-me-izzy-review-jean-smarts-good-but-broadway-play-is-a-hack-job/",
+        "https://nystagereview.com/2025/06/12/call-me-izzy-jean-smart-extremely-smart-in-smart-jamie-wax-character-study/",
+        "https://nystagereview.com/2025/06/12/call-me-izzy-jean-smart-shines-in-a-dark-new-play/",
+        "https://newyorktheater.me/2025/06/12/call-me-izzy-broadway-review/",
         "https://www.newyorktheatreguide.com/reviews/call-me-izzy-broadway-review-jean-smart",
+        "https://www.nytimes.com/2025/06/12/theater/call-me-izzy-review-jean-smart.html",
+        "https://www.theatermania.com/news/review-jean-smart-delivers-a-riveting-solo-turn-in-domestic-violence-drama-call-me-izzy_1783569/",
+        "http://www.theatrely.com/post/an-indomitable-jean-smart-in-call-me-izzy-review",
+        "https://www.usatoday.com/story/entertainment/music/2025/06/12/call-me-izzy-review-jean-smart/84099288007/",
+        "https://variety.com/2025/legit/reviews/call-me-izzy-review-jean-smart-broadway-1236428572/",
         "https://www.vulture.com/article/jean-smart-call-me-izzy-theater-review.html",
         "https://www.wsj.com/articles/call-me-izzy-review-jean-smart-on-broadway-d8d6cce7",
-        "https://variety.com/2025/legit/reviews/call-me-izzy-review-jean-smart-broadway-1236428572/",
         "https://www.washingtonpost.com/entertainment/theater/2025/06/12/call-me-izzy-angry-alan-jean-smart-john-krasinski/",
-        "https://nypost.com/2025/06/12/entertainment/call-me-izzy-review-jean-smarts-good-but-broadway-play-is-a-hack-job/",
-        "https://www.theatermania.com/news/review-jean-smart-delivers-a-riveting-solo-turn-in-domestic-violence-drama-call-me-izzy_1783569/",
         "http://www.lightingandsoundamerica.com/news/story.asp?ID=NLWE6O",
         "https://www.talkinbroadway.com/page/world/CallMeIzzy.html",
         "https://www.theaterscene.net/plays/broadway-plays/call-me-izzy/joseph-pisano/",
         "https://www.theatrereviews.com/broadway-review-call-me-izzy-at-studio-54-through-sunday-august-17-2025/",
-        "https://newyorktheater.me/2025/06/12/call-me-izzy-broadway-review/",
-        "https://culturesauce.com/2025/06/12/jean-smart-call-me-izzy-broadway-review/",
         "https://twi-ny.com/2025/06/13/call-me-izzy-jean-smart-studio-54/",
         "https://pagesonstages.com/2025/07/13/call-me-izzy/",
-        "https://www.interestedbystander.com/2025/06/theater-reviews-catching-up-with.html",
-        "https://1minutecritic.com/jean-smart-call-me-izzy-broadway-review/",
-        "https://cititour.com/NYC_Broadway/Call-Me-Izzy/1312",
-        "https://www.thedailybeast.com/obsessed/call-me-izzy-jean-smarts-one-woman-play-is-actually-a-bit-of-a-letdown/",
-        "https://www.digitaljournal.com/entertainment/review-jean-smart-stars-in-call-me-izzy-solo-play-on-broadway/article",
-        "https://exeuntnyc.com/reviews/review-call-me-izzy-at-studio-54/",
-        "https://www.theguardian.com/stage/2025/jun/12/call-me-izzy-review-jean-smart-broadway",
-        "https://nystagereview.com/2025/06/12/call-me-izzy-jean-smart-shines-in-a-dark-new-play/",
-        "http://www.theatrely.com/post/an-indomitable-jean-smart-in-call-me-izzy-review",
-        "https://www.usatoday.com/story/entertainment/music/2025/06/12/call-me-izzy-review-jean-smart/84099288007/",
-        "https://open.substack.com/pub/newyorknotebook/p/call-me-izzy",
-        "https://thefrontrowcenter.com/2025/06/call-me-izzy/"
+        "https://www.interestedbystander.com/2025/06/theater-reviews-catching-up-with.html"
       ],
-      "dirFiles": 40,
-      "dirClean": 33,
-      "inReviewsJson": 33,
+      "dirFiles": 41,
+      "dirClean": 36,
+      "inReviewsJson": 36,
       "missing": [
         {
           "url": "https://open.substack.com/pub/newyorknotebook/p/call-me-izzy",
           "host": "open.substack.com",
           "knownOutletId": "new-york-notebook",
-          "serpCensus": true,
           "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-jean-smarts-broadway-return-in-call-me-izzy"
+            },
             {
               "source": "serp-census",
               "sourceUrl": null
@@ -99487,6 +98553,10 @@
           "count": 1
         },
         {
+          "host": "slantmagazine.com",
+          "count": 1
+        },
+        {
           "host": "stagebuddy.com",
           "count": 1
         },
@@ -99497,9 +98567,9 @@
       ],
       "flaggedMisses": [
         {
-          "url": "https://www.washingtonpost.com/entertainment/theater/2025/06/12/call-me-izzy-angry-alan-jean-smart-john-krasinski/",
-          "host": "washingtonpost.com",
-          "knownOutletId": "washpost",
+          "url": "https://www.chicagotribune.com/2025/06/12/review-call-me-izzy-broadway/",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
           "recoverable": false,
           "recoverableFile": null,
           "recoverableOutletId": null,
@@ -99507,28 +98577,67 @@
           "recoverableCount": 0,
           "dirFlags": [
             {
-              "file": "washpost--naveen-kumar.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.washingtonpost.com/entertainment/theater/2025/06/12/call-me-izzy-angry-alan-jean-smart-john-krasinski/"
+              "file": "chicagotribune--chris-jones.json",
+              "flag": "clean",
+              "urlInDir": "https://www.chicagotribune.com/2025/06/12/review-call-me-izzy-broadway/"
             }
           ],
           "exclusion": "automatedExcluded",
           "basis": [
-            "wrongProduction"
+            "crossOutletDuplicate"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "cross-outlet-duplicate-of-held"
+          ],
+          "copyOfLiveReview": true,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-jean-smarts-broadway-return-in-call-me-izzy"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CALL-ME-IZZY-is-Now-Playing-on-Broadway-20250613"
+            }
+          ],
+          "reverify": false
+        },
+        {
+          "url": "https://deadline.com/2025/06/jean-smart-call-me-izzy-broadway-review-1236427982/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "deadline--greg-evans.json",
+              "flag": "nonReview",
+              "urlInDir": "https://deadline.com/2025/06/jean-smart-call-me-izzy-broadway-review-1236427982/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "nonReview"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
           ],
           "sources": [
             {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/broadway-shows/call-me-izzy-broadway"
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-jean-smarts-broadway-return-in-call-me-izzy"
             },
             {
-              "source": "serp-census",
-              "sourceUrl": null
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-CALL-ME-IZZY-is-Now-Playing-on-Broadway-20250613"
             }
           ],
-          "listingDate": "2025-06-12",
-          "listingSource": "show-score",
-          "reverify": true
+          "reverify": false
         },
         {
           "url": "https://www.interestedbystander.com/2025/06/theater-reviews-catching-up-with.html",
@@ -99559,35 +98668,6 @@
           "listingDate": "2025-06-20",
           "listingSource": "show-score",
           "reverify": true
-        },
-        {
-          "url": "https://thefrontrowcenter.com/2025/06/call-me-izzy/",
-          "host": "thefrontrowcenter.com",
-          "knownOutletId": "front-row-center",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "front-row-center--tulis-mccall.json",
-              "flag": "clean",
-              "urlInDir": "https://thefrontrowcenter.com/2025/06/call-me-izzy/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": true
         }
       ],
       "citedNoUrl": [],
@@ -99597,11 +98677,21 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 385,
+        "byReason": {
+          "not-http-url": 47,
+          "non-review-host": 49,
+          "aggregator-internal-nav": 263,
+          "aggregator-section-root": 8,
+          "roundup-page": 2,
+          "podcast-episode": 3,
+          "production-database-listing": 11,
+          "non-stage-review": 1,
+          "bare-host": 1
+        }
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 3,
+      "automatedExcludedListed": 1,
       "unextractable": [],
       "ingestResults": [
         {
@@ -99617,7 +98707,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive fetch failed: All scraping methods failed"
         }
       ],
       "ingestSkippedByCap": [],
@@ -99632,29 +98722,93 @@
             "url": "https://open.substack.com/pub/newyorknotebook/p/call-me-izzy"
           },
           {
-            "outletId": "washpost",
-            "outlet": "washpost",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.washingtonpost.com/entertainment/theater/2025/06/12/call-me-izzy-angry-alan-jean-smart-john-krasinski/"
-          },
-          {
             "outletId": "the-interested-bystander",
             "outlet": "the-interested-bystander",
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.interestedbystander.com/2025/06/theater-reviews-catching-up-with.html"
-          },
-          {
-            "outletId": "front-row-center",
-            "outlet": "front-row-center",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://thefrontrowcenter.com/2025/06/call-me-izzy/"
           }
         ],
         "suppressedMissing": [],
         "candidates": [
+          {
+            "url": "https://1minutecritic.com/jean-smart-call-me-izzy-broadway-review/",
+            "outletId": "1minutecritic.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T12:14:10.381Z"
+          },
+          {
+            "url": "https://cititour.com/NYC_Broadway/Call-Me-Izzy/1312",
+            "outletId": "cititour.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T12:14:10.381Z"
+          },
+          {
+            "url": "https://culturesauce.com/2025/06/12/jean-smart-call-me-izzy-broadway-review/",
+            "outletId": "culturesauce.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T12:14:10.381Z"
+          },
+          {
+            "url": "https://www.thedailybeast.com/obsessed/call-me-izzy-jean-smarts-one-woman-play-is-actually-a-bit-of-a-letdown/",
+            "outletId": "thedailybeast.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T12:14:10.381Z"
+          },
+          {
+            "url": "https://www.digitaljournal.com/entertainment/review-jean-smart-stars-in-call-me-izzy-solo-play-on-broadway/article",
+            "outletId": "digitaljournal.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T12:14:10.381Z"
+          },
+          {
+            "url": "https://exeuntnyc.com/reviews/review-call-me-izzy-at-studio-54/",
+            "outletId": "exeuntnyc.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T12:14:10.381Z"
+          },
+          {
+            "url": "https://thefrontrowcenter.com/2025/06/call-me-izzy/",
+            "outletId": "thefrontrowcenter.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T12:14:10.381Z"
+          },
+          {
+            "url": "https://www.theguardian.com/stage/2025/jun/12/call-me-izzy-review-jean-smart-broadway",
+            "outletId": "theguardian.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T12:14:10.381Z"
+          },
+          {
+            "url": "https://nypost.com/2025/06/12/entertainment/call-me-izzy-review-jean-smarts-good-but-broadway-play-is-a-hack-job/",
+            "outletId": "nypost.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T12:14:10.381Z"
+          },
+          {
+            "url": "https://nystagereview.com/2025/06/12/call-me-izzy-jean-smart-extremely-smart-in-smart-jamie-wax-character-study/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-01T12:33:03.658Z"
+          },
+          {
+            "url": "https://nystagereview.com/2025/06/12/call-me-izzy-jean-smart-shines-in-a-dark-new-play/",
+            "outletId": "nystagereview.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T12:14:10.381Z"
+          },
+          {
+            "url": "https://newyorktheater.me/2025/06/12/call-me-izzy-broadway-review/",
+            "outletId": "newyorktheater.me",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T12:14:10.381Z"
+          },
+          {
+            "url": "https://www.newyorktheatreguide.com/reviews/call-me-izzy-broadway-review-jean-smart",
+            "outletId": "newyorktheatreguide.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T12:14:10.381Z"
+          },
           {
             "url": "https://www.nytimes.com/2025/06/12/theater/call-me-izzy-review-jean-smart.html",
             "outletId": "nytimes.com",
@@ -99662,8 +98816,26 @@
             "firstSeenAt": "2026-08-16T12:14:10.381Z"
           },
           {
-            "url": "https://www.newyorktheatreguide.com/reviews/call-me-izzy-broadway-review-jean-smart",
-            "outletId": "newyorktheatreguide.com",
+            "url": "https://www.theatermania.com/news/review-jean-smart-delivers-a-riveting-solo-turn-in-domestic-violence-drama-call-me-izzy_1783569/",
+            "outletId": "theatermania.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T12:14:10.381Z"
+          },
+          {
+            "url": "http://www.theatrely.com/post/an-indomitable-jean-smart-in-call-me-izzy-review",
+            "outletId": "theatrely.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T12:14:10.381Z"
+          },
+          {
+            "url": "https://www.usatoday.com/story/entertainment/music/2025/06/12/call-me-izzy-review-jean-smart/84099288007/",
+            "outletId": "usatoday.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T12:14:10.381Z"
+          },
+          {
+            "url": "https://variety.com/2025/legit/reviews/call-me-izzy-review-jean-smart-broadway-1236428572/",
+            "outletId": "variety.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T12:14:10.381Z"
           },
@@ -99680,20 +98852,8 @@
             "firstSeenAt": "2026-08-16T12:14:10.381Z"
           },
           {
-            "url": "https://variety.com/2025/legit/reviews/call-me-izzy-review-jean-smart-broadway-1236428572/",
-            "outletId": "variety.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T12:14:10.381Z"
-          },
-          {
-            "url": "https://nypost.com/2025/06/12/entertainment/call-me-izzy-review-jean-smarts-good-but-broadway-play-is-a-hack-job/",
-            "outletId": "nypost.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T12:14:10.381Z"
-          },
-          {
-            "url": "https://www.theatermania.com/news/review-jean-smart-delivers-a-riveting-solo-turn-in-domestic-violence-drama-call-me-izzy_1783569/",
-            "outletId": "theatermania.com",
+            "url": "https://www.washingtonpost.com/entertainment/theater/2025/06/12/call-me-izzy-angry-alan-jean-smart-john-krasinski/",
+            "outletId": "washingtonpost.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T12:14:10.381Z"
           },
@@ -99722,18 +98882,6 @@
             "firstSeenAt": "2026-11-17T06:45:04.230Z"
           },
           {
-            "url": "https://newyorktheater.me/2025/06/12/call-me-izzy-broadway-review/",
-            "outletId": "newyorktheater.me",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T12:14:10.381Z"
-          },
-          {
-            "url": "https://culturesauce.com/2025/06/12/jean-smart-call-me-izzy-broadway-review/",
-            "outletId": "culturesauce.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T12:14:10.381Z"
-          },
-          {
             "url": "https://twi-ny.com/2025/06/13/call-me-izzy-jean-smart-studio-54/",
             "outletId": "twi-ny.com",
             "state": "live",
@@ -99746,69 +98894,8 @@
             "firstSeenAt": "2026-11-01T16:17:39.675Z"
           },
           {
-            "url": "https://1minutecritic.com/jean-smart-call-me-izzy-broadway-review/",
-            "outletId": "1minutecritic.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T12:14:10.381Z"
-          },
-          {
-            "url": "https://cititour.com/NYC_Broadway/Call-Me-Izzy/1312",
-            "outletId": "cititour.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T12:14:10.381Z"
-          },
-          {
-            "url": "https://www.thedailybeast.com/obsessed/call-me-izzy-jean-smarts-one-woman-play-is-actually-a-bit-of-a-letdown/",
-            "outletId": "thedailybeast.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T12:14:10.381Z"
-          },
-          {
-            "url": "https://www.digitaljournal.com/entertainment/review-jean-smart-stars-in-call-me-izzy-solo-play-on-broadway/article",
-            "outletId": "digitaljournal.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T12:14:10.381Z"
-          },
-          {
-            "url": "https://exeuntnyc.com/reviews/review-call-me-izzy-at-studio-54/",
-            "outletId": "exeuntnyc.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T12:14:10.381Z"
-          },
-          {
-            "url": "https://www.theguardian.com/stage/2025/jun/12/call-me-izzy-review-jean-smart-broadway",
-            "outletId": "theguardian.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T12:14:10.381Z"
-          },
-          {
-            "url": "https://nystagereview.com/2025/06/12/call-me-izzy-jean-smart-shines-in-a-dark-new-play/",
-            "outletId": "nystagereview.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T12:14:10.381Z"
-          },
-          {
-            "url": "http://www.theatrely.com/post/an-indomitable-jean-smart-in-call-me-izzy-review",
-            "outletId": "theatrely.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T12:14:10.381Z"
-          },
-          {
-            "url": "https://www.usatoday.com/story/entertainment/music/2025/06/12/call-me-izzy-review-jean-smart/84099288007/",
-            "outletId": "usatoday.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T12:14:10.381Z"
-          },
-          {
             "url": "https://open.substack.com/pub/newyorknotebook/p/call-me-izzy",
             "outletId": "new-york-notebook",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-08-16T12:14:10.381Z"
-          },
-          {
-            "url": "https://www.washingtonpost.com/entertainment/theater/2025/06/12/call-me-izzy-angry-alan-jean-smart-john-krasinski/",
-            "outletId": "washpost",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-08-16T12:14:10.381Z"
@@ -99819,21 +98906,25 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-11-01T16:17:39.675Z"
-          },
-          {
-            "url": "https://thefrontrowcenter.com/2025/06/call-me-izzy/",
-            "outletId": "front-row-center",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-08-16T12:14:10.381Z"
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
-        "liveCount": 24,
+        "excluded": [
+          {
+            "url": "https://www.chicagotribune.com/2025/06/12/review-call-me-izzy-broadway/",
+            "host": "chicagotribune.com",
+            "reason": "confirmed-non-review"
+          },
+          {
+            "url": "https://deadline.com/2025/06/jean-smart-call-me-izzy-broadway-review-1236427982/",
+            "host": "deadline.com",
+            "reason": "confirmed-non-review"
+          }
+        ],
+        "liveCount": 26,
         "candidateCount": 28
       },
-      "computedAt": "2026-11-17T06:45:04.230Z"
+      "computedAt": "2026-12-01T12:33:03.658Z"
     },
     {
       "showId": "camelot-2023",
@@ -100449,19 +99540,19 @@
         "http://www.nytimes.com/2017/01/09/arts/music/review-the-adventures-of-candide-and-of-city-opera.html",
         "http://newyorkclassicalreview.com/2017/01/ny-city-opera-makes-the-best-of-all-possible-cases-for-candide/",
         "https://observer.com/2017/01/old-lady-linda-lavin-animates-nycos-stale-candide/",
-        "https://stageandcinema.com/2026/11/22/candide-la-opera-review",
         "https://www.broadwayworld.com/los-angeles/article/Review-CANDIDE-at-LA-Opera-20261122",
-        "https://www.artsbeatla.com/2026/11/la-opera-candide/",
-        "https://parterre.com/2026/11/27/candide-yams",
-        "https://www.latimes.com/entertainment-arts/story/2026-11-19/scott-bakula-leaps-into-his-la-opera-debut-alongside-patti-lupone-in-candide",
-        "https://www.hollywoodreporter.com/lifestyle-news/candide-opera-1079900",
         "https://www.artsbeatla.com/2026/11/la-opera-candide",
-        "https://parterre.com/2026/11/27/candide-yams/",
+        "https://parterre.com/2026/11/27/candide-yams",
+        "https://www.artsbeatla.com/2026/11/la-opera-candide/",
+        "https://www.latimes.com/arts/la-et-cm-la-opera-candide-review-20180128-story",
+        "https://www.gramophone.co.uk/reviews/bernstein-candide",
+        "https://www.hollywoodreporter.com/lifestyle-news/candide-opera-1079900",
         "https://stageraw.com/stage-raw-review-candide-3",
+        "https://stageandcinema.com/2026/11/22/candide-la-opera-review",
+        "https://parterre.com/2026/11/27/candide-yams/",
         "https://stageraw.com/stage-raw-review-candide-3/",
         "https://weliveentertainment.com/we-live-entertainment/theatre-review-candide-dazzles-senses-struggles-stir-heart/",
         "https://www.los-angeles-theatre.com/reviews/los-angeles-opera-candide",
-        "https://www.latimes.com/arts/la-et-cm-la-opera-candide-review-20180128-story",
         "https://bachtrack.com/review-candide-zambello-kim-picerno-bakula-lupone-la-opera-los-angeles-november-2026",
         "https://www.los-angeles-theatre.com/reviews/customer-reviews/los-angeles-opera-candide",
         "https://laist.com/kpcc-archive/review-in-candide-la-opera-livens-up-bernstein-s-t",
@@ -100512,8 +99603,20 @@
           "priorRunSource": "aggregator-article-date"
         },
         {
-          "url": "https://www.los-angeles-theatre.com/reviews/los-angeles-opera-candide",
-          "host": "los-angeles-theatre.com",
+          "url": "https://www.latimes.com/arts/la-et-cm-la-opera-candide-review-20180128-story",
+          "host": "latimes.com",
+          "knownOutletId": "latimes",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.gramophone.co.uk/reviews/bernstein-candide",
+          "host": "gramophone.co.uk",
           "knownOutletId": null,
           "serpCensus": true,
           "sources": [
@@ -100524,9 +99627,9 @@
           ]
         },
         {
-          "url": "https://www.latimes.com/arts/la-et-cm-la-opera-candide-review-20180128-story",
-          "host": "latimes.com",
-          "knownOutletId": "latimes",
+          "url": "https://www.los-angeles-theatre.com/reviews/los-angeles-opera-candide",
+          "host": "los-angeles-theatre.com",
+          "knownOutletId": null,
           "serpCensus": true,
           "sources": [
             {
@@ -100602,41 +99705,7 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [
-        {
-          "url": "https://www.latimes.com/entertainment-arts/story/2026-11-19/scott-bakula-leaps-into-his-la-opera-debut-alongside-patti-lupone-in-candide",
-          "host": "latimes.com",
-          "knownOutletId": "latimes",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "latimes--jordan-riefe.json",
-              "flag": "clean",
-              "urlInDir": "https://www.latimes.com/entertainment-arts/story/2026-11-19/scott-bakula-leaps-into-his-la-opera-debut-alongside-patti-lupone-in-candide"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "non-review"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
@@ -100650,8 +99719,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
-            "accepted": 1,
+            "results": 4,
+            "accepted": 3,
             "error": null
           },
           {
@@ -100661,7 +99730,7 @@
             "geo": "us",
             "ok": true,
             "results": 5,
-            "accepted": 3,
+            "accepted": 1,
             "error": null
           },
           {
@@ -100680,8 +99749,8 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 5,
-            "accepted": 2,
+            "results": 8,
+            "accepted": 4,
             "error": null
           },
           {
@@ -100690,26 +99759,23 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 1,
             "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 6,
+        "resultCount": 8,
         "error": null
       },
       "candidatesRejected": {
-        "count": 279,
+        "count": 275,
         "byReason": {
-          "non-review-host": 36,
+          "not-http-url": 45,
+          "non-review-host": 35,
           "aggregator-internal-nav": 190,
-          "bare-host": 2,
-          "not-http-url": 43,
           "aggregator-section-root": 4,
-          "podcast-episode": 1,
-          "census-junk-host": 2,
           "tag-index-page": 1
         }
       },
@@ -100752,6 +99818,13 @@
           "host": "observer.com",
           "priorRun": true,
           "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.gramophone.co.uk/reviews/bernstein-candide",
+          "host": "gramophone.co.uk",
+          "priorRun": false,
+          "reason": "unregistered-host",
           "censusGateOn": true
         },
         {
@@ -100843,18 +99916,25 @@
         "verdict": "incomplete",
         "missing": [
           {
-            "outletId": "los-angeles-theatre.com",
-            "outlet": "los-angeles-theatre.com",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.los-angeles-theatre.com/reviews/los-angeles-opera-candide"
-          },
-          {
             "outletId": "latimes",
             "outlet": "latimes",
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.latimes.com/arts/la-et-cm-la-opera-candide-review-20180128-story"
+          },
+          {
+            "outletId": "gramophone.co.uk",
+            "outlet": "gramophone.co.uk",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.gramophone.co.uk/reviews/bernstein-candide"
+          },
+          {
+            "outletId": "los-angeles-theatre.com",
+            "outlet": "los-angeles-theatre.com",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.los-angeles-theatre.com/reviews/los-angeles-opera-candide"
           },
           {
             "outletId": "bachtrack",
@@ -100895,28 +99975,10 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://stageandcinema.com/2026/11/22/candide-la-opera-review",
-            "outletId": "stageandcinema.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-27T15:04:36.714Z"
-          },
-          {
             "url": "https://www.broadwayworld.com/los-angeles/article/Review-CANDIDE-at-LA-Opera-20261122",
             "outletId": "broadwayworld.com",
             "state": "live",
             "firstSeenAt": "2026-11-24T01:33:40.628Z"
-          },
-          {
-            "url": "https://www.artsbeatla.com/2026/11/la-opera-candide/",
-            "outletId": "artsbeatla.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-27T15:04:36.714Z"
-          },
-          {
-            "url": "https://parterre.com/2026/11/27/candide-yams",
-            "outletId": "parterre.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-28T00:00:43.130Z"
           },
           {
             "url": "https://www.artsbeatla.com/2026/11/la-opera-candide",
@@ -100925,16 +99987,34 @@
             "firstSeenAt": "2026-11-24T01:33:40.628Z"
           },
           {
-            "url": "https://parterre.com/2026/11/27/candide-yams/",
+            "url": "https://parterre.com/2026/11/27/candide-yams",
             "outletId": "parterre.com",
             "state": "live",
-            "firstSeenAt": "2026-11-28T08:50:35.853Z"
+            "firstSeenAt": "2026-11-28T00:00:43.130Z"
+          },
+          {
+            "url": "https://www.artsbeatla.com/2026/11/la-opera-candide/",
+            "outletId": "artsbeatla.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-27T15:04:36.714Z"
           },
           {
             "url": "https://stageraw.com/stage-raw-review-candide-3",
             "outletId": "stageraw.com",
             "state": "live",
             "firstSeenAt": "2026-11-24T10:39:26.560Z"
+          },
+          {
+            "url": "https://stageandcinema.com/2026/11/22/candide-la-opera-review",
+            "outletId": "stageandcinema.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-27T15:04:36.714Z"
+          },
+          {
+            "url": "https://parterre.com/2026/11/27/candide-yams/",
+            "outletId": "parterre.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-28T08:50:35.853Z"
           },
           {
             "url": "https://stageraw.com/stage-raw-review-candide-3/",
@@ -100949,18 +100029,25 @@
             "firstSeenAt": "2026-11-25T01:16:10.475Z"
           },
           {
-            "url": "https://www.los-angeles-theatre.com/reviews/los-angeles-opera-candide",
-            "outletId": "los-angeles-theatre.com",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-24T01:33:40.628Z"
-          },
-          {
             "url": "https://www.latimes.com/arts/la-et-cm-la-opera-candide-review-20180128-story",
             "outletId": "latimes",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-11-24T10:39:26.560Z"
+          },
+          {
+            "url": "https://www.gramophone.co.uk/reviews/bernstein-candide",
+            "outletId": "gramophone.co.uk",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-01T12:33:03.658Z"
+          },
+          {
+            "url": "https://www.los-angeles-theatre.com/reviews/los-angeles-opera-candide",
+            "outletId": "los-angeles-theatre.com",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-11-24T01:33:40.628Z"
           },
           {
             "url": "https://bachtrack.com/review-candide-zambello-kim-picerno-bakula-lupone-la-opera-los-angeles-november-2026",
@@ -101004,17 +100091,12 @@
             "url": "https://www.hollywoodreporter.com/lifestyle-news/candide-opera-1079900",
             "host": "hollywoodreporter.com",
             "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://www.latimes.com/entertainment-arts/story/2026-11-19/scott-bakula-leaps-into-his-la-opera-debut-alongside-patti-lupone-in-candide",
-            "host": "latimes.com",
-            "reason": "confirmed-non-review"
           }
         ],
         "liveCount": 6,
-        "candidateCount": 12
+        "candidateCount": 13
       },
-      "computedAt": "2026-11-30T21:37:42.979Z"
+      "computedAt": "2026-12-01T12:33:03.658Z"
     },
     {
       "showId": "cant-pay-wont-pay-regional-2023",
@@ -126839,23 +125921,10 @@
         "https://theartsdesk.com/theatre/cowbois-royal-court-review-fabulously-queer-extravaganza",
         "https://lostintheatreland.co.uk/cowbois-review-royal-court-theatre/"
       ],
-      "dirFiles": 7,
-      "dirClean": 7,
-      "inReviewsJson": 7,
-      "missing": [
-        {
-          "url": "https://lostintheatreland.co.uk/cowbois-review-royal-court-theatre/",
-          "host": "lostintheatreland.co.uk",
-          "knownOutletId": "lost-in-theatreland",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        }
-      ],
+      "dirFiles": 8,
+      "dirClean": 8,
+      "inReviewsJson": 8,
+      "missing": [],
       "dirOnly": [],
       "flaggedMisses": [],
       "citedNoUrl": [],
@@ -126871,35 +125940,9 @@
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
-      "ingestResults": [
-        {
-          "url": "https://lostintheatreland.co.uk/cowbois-review-royal-court-theatre/",
-          "host": "lostintheatreland.co.uk",
-          "outletId": "lost-in-theatreland",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        }
-      ],
-      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "lost-in-theatreland",
-            "outlet": "lost-in-theatreland",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://lostintheatreland.co.uk/cowbois-review-royal-court-theatre/"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
           {
@@ -126946,18 +125989,17 @@
           },
           {
             "url": "https://lostintheatreland.co.uk/cowbois-review-royal-court-theatre/",
-            "outletId": "lost-in-theatreland",
-            "state": "GAP",
-            "reason": "sla-breach",
+            "outletId": "lostintheatreland.co.uk",
+            "state": "live",
             "firstSeenAt": "2026-08-27T01:23:51.910Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 7,
+        "liveCount": 8,
         "candidateCount": 8
       },
-      "computedAt": "2026-11-17T08:43:17.540Z"
+      "computedAt": "2026-12-01T12:33:03.658Z"
     },
     {
       "showId": "cranford-off-west-end-2026",
@@ -152508,11 +151550,10 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.allthatdazzles.co.uk/post/review-dick-whittington-adults-only-king-s-head-theatre",
+        "https://thespyinthestalls.com/2026/11/dick-whittington-and-his-cat-2",
+        "https://www.thereviewshub.com/dick-whittington-adults-only-kings-head-theatre-london/",
         "https://www.westendbestfriend.co.uk/news/review-dick-whittington-and-his-cat-adults-only-kings-head-theatre",
         "https://johnhargreaves.com/index.php/theatre-reviews/dick-whittington/",
-        "https://thespyinthestalls.com/2026/11/dick-whittington-and-his-cat-2",
-        "https://familyaffairsandothermatters.com/dick-whittington-review",
-        "https://www.thereviewshub.com/dick-whittington-adults-only-kings-head-theatre-london/",
         "https://johnhargreaves.com/index.php/theatre-reviews/dick-whittington",
         "https://www.hayleyclapperton.co.uk/the-adult-pantomime-big-dick-whittington",
         "https://theatreandtonic.co.uk/blog/dick-whittington-and-his-cat-at-kings-head-theatre-islington-review"
@@ -152600,7 +151641,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -152630,85 +151672,14 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Dick Whittington: Adults Only\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Dick Whittington: Adults Only\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Dick Whittington: Adults Only\" review king",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Dick Whittington: Adults Only King's Head Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Dick Whittington: Adults Only King's Head Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Dick Whittington: Adults Only King's Head Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 3,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 5,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 8,
-        "byReason": {
-          "non-review-host": 5,
-          "write-path-blocked": 2,
-          "tag-index-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://familyaffairsandothermatters.com/dick-whittington-review",
-          "host": "familyaffairsandothermatters.com",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2023-12-14"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
@@ -152863,17 +151834,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://familyaffairsandothermatters.com/dick-whittington-review",
-            "host": "familyaffairsandothermatters.com",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 3,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-01T06:49:40.657Z"
+      "computedAt": "2026-12-01T12:33:03.658Z"
     },
     {
       "showId": "dick-whittington-and-his-cat-off-west-end-2026",
@@ -180867,8 +179832,6 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://theatreandtonic.co.uk/blog/feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace-london-review",
-        "https://www.allthatdazzles.co.uk/post/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace",
-        "https://broadwaybaby.com/shows/feeling-afraid-as-if-something-terrible-is-going-to-happen/760421",
         "https://theatreweekly.com/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-at-the-other-palace/",
         "https://therecs.co.uk/feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace/",
         "https://www.londontheatre1.com/reviews/feeling-afraid-as-if-something-terrible-is-going-to-happen-2026/",
@@ -180878,6 +179841,7 @@
         "https://www.londonboxoffice.co.uk/news/post/feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace-review",
         "https://ayoungishperspective.co.uk/2026/11/28/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-2/",
         "https://everything-theatre.co.uk/2026/11/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace/",
+        "https://broadwaybaby.com/shows/feeling-afraid-as-if-something-terrible-is-going-to-happen/760421",
         "https://www.whatsonstage.com/news/feeling-afraid-as-if-something-terrible-is-going-to-happen-at-the-bush-theatre-review_1548890/",
         "https://www.standard.co.uk/culture/theatre/feeling-afraid-as-if-something-terrible-is-going-to-happen-bush-theatre-review-marcelo-dos-santos-b1120712.html",
         "https://www.telegraph.co.uk/theatre/what-to-see/feeling-afraid-as-if-something-terrible-is-going-to-happen/",
@@ -180900,42 +179864,13 @@
           ]
         }
       ],
-      "dirOnly": [],
-      "flaggedMisses": [
+      "dirOnly": [
         {
-          "url": "https://www.allthatdazzles.co.uk/post/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace",
           "host": "allthatdazzles.co.uk",
-          "knownOutletId": "all-that-dazzles-uk",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "all-that-dazzles-uk--unknown.json",
-              "flag": "duplicate",
-              "urlInDir": "https://www.allthatdazzles.co.uk/post/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "duplicateOf"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "duplicate-of-held"
-          ],
-          "copyOfLiveReview": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
+          "count": 1
+        }
+      ],
+      "flaggedMisses": [
         {
           "url": "https://www.whatsonstage.com/news/feeling-afraid-as-if-something-terrible-is-going-to-happen-at-the-bush-theatre-review_1548890/",
           "host": "whatsonstage.com",
@@ -181049,7 +179984,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -181088,72 +180024,12 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Feeling Afraid As If Something Terrible Is Going To Happen\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Feeling Afraid As If Something Terrible Is Going To Happen\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Feeling Afraid As If Something Terrible Is Going To Happen\" review other",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Feeling Afraid As If Something Terrible Is Going To Happen The Other Palace - Main Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Feeling Afraid As If Something Terrible Is Going To Happen The Other Palace - Main Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Feeling Afraid As If Something Terrible Is Going To Happen The Other Palace - Main Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 7,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 5,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 7,
-        "byReason": {
-          "non-review-host": 6,
-          "ticketing-listing": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -181264,17 +180140,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.allthatdazzles.co.uk/post/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace",
-            "host": "allthatdazzles.co.uk",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 11,
         "candidateCount": 12
       },
-      "computedAt": "2026-12-01T08:36:22.311Z"
+      "computedAt": "2026-12-01T12:33:03.658Z"
     },
     {
       "showId": "feeling-afraid-as-if-something-terrible-is-going-to-happen-regional-2026",
@@ -262231,88 +261101,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Inter Alia\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Inter Alia\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Inter Alia\" review music",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"Inter Alia\" Miller review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Inter Alia Music Box Theatre review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Inter Alia Music Box Theatre review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Inter Alia Music Box Theatre review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 15,
-        "byReason": {
-          "non-review-host": 6,
-          "venue-production-page": 1,
-          "bare-host": 1,
-          "ticketing-reseller": 3,
-          "production-database-listing": 1,
-          "non-stage-review": 1,
-          "show-listing-page": 1,
-          "no-review-evidence": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -262361,7 +261155,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-01T08:36:22.311Z"
+      "computedAt": "2026-12-01T12:33:03.658Z"
     },
     {
       "showId": "inter-alia-west-end-2025",
@@ -282305,10 +281099,10 @@
       "previewsStartDate": "2026-11-25",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.timeout.com/london/theatre/jumpers-2",
         "https://monstagigz.com/2026/11/28/theatre-review-jumpers-starring-james-corrigan-and-rhea-norwood-at-the-hampstead-theatre/",
         "https://www.complete-review.com/reviews/stoppt/jumpers.htm",
-        "https://hitthetheatre.co.uk/london/shows/jumpers"
+        "https://hitthetheatre.co.uk/london/shows/jumpers",
+        "https://www.timeout.com/london/theatre/jumpers-2"
       ],
       "dirFiles": 4,
       "dirClean": 1,
@@ -282387,8 +281181,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -282418,86 +281211,12 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Jumpers\" West End review",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Jumpers\" West End review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Jumpers\" review hampstead",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"Jumpers\" McIntyre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Jumpers Hampstead Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Jumpers Hampstead Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Jumpers Hampstead Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 12,
-        "byReason": {
-          "non-review-host": 5,
-          "tag-index-page": 2,
-          "venue-production-page": 2,
-          "guide-article": 1,
-          "non-review-path": 1,
-          "bare-host": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -282580,7 +281299,7 @@
         "liveCount": 1,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-01T08:36:22.311Z"
+      "computedAt": "2026-12-01T12:33:03.658Z"
     },
     {
       "showId": "jungle-book-aviva-studios-regional-2024",
@@ -319206,36 +317925,153 @@
       "status": "open",
       "category": "regional",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
-      "dirFiles": 0,
-      "dirClean": 0,
-      "inReviewsJson": 0,
-      "missing": [],
-      "dirOnly": [],
+      "aggregatorListedUrls": [
+        "https://www.theatreinla.com/madam-scrooge-a-christmas-carol-musical"
+      ],
+      "dirFiles": 1,
+      "dirClean": 1,
+      "inReviewsJson": 1,
+      "missing": [
+        {
+          "url": "https://www.theatreinla.com/madam-scrooge-a-christmas-carol-musical",
+          "host": "theatreinla.com",
+          "knownOutletId": "theatreinla",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        }
+      ],
+      "dirOnly": [
+        {
+          "host": "thenerdsofcolor.org",
+          "count": 1
+        }
+      ],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Madam Scrooge: A Christmas Carol Musical\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Madam Scrooge: A Christmas Carol Musical\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Madam Scrooge: A Christmas Carol Musical\" review nocturne",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Madam Scrooge: A Christmas Carol Musical The Nocturne Theater, Glendale, CA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Madam Scrooge: A Christmas Carol Musical The Nocturne Theater, Glendale, CA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Madam Scrooge: A Christmas Carol Musical The Nocturne Theater, Glendale, CA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 11,
+        "byReason": {
+          "non-review-host": 7,
+          "aggregator-internal-nav": 2,
+          "roundup-page": 1,
+          "show-hub": 1
+        }
       },
       "dedupedVariants": [],
+      "automatedExcludedListed": 0,
       "unextractable": [],
+      "ingestResults": [
+        {
+          "url": "https://www.theatreinla.com/madam-scrooge-a-christmas-carol-musical",
+          "host": "theatreinla.com",
+          "outletId": "theatreinla",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theatreinla.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+        }
+      ],
+      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "no-census-yet",
-        "missing": [],
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "theatreinla",
+            "outlet": "theatreinla",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.theatreinla.com/madam-scrooge-a-christmas-carol-musical"
+          }
+        ],
         "suppressedMissing": [],
-        "candidates": [],
+        "candidates": [
+          {
+            "url": "https://www.theatreinla.com/madam-scrooge-a-christmas-carol-musical",
+            "outletId": "theatreinla",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-01T12:33:03.658Z"
+          }
+        ],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 0,
-        "candidateCount": 0
+        "candidateCount": 1
       },
-      "computedAt": "2026-12-01T08:36:22.311Z"
+      "computedAt": "2026-12-01T12:33:03.658Z"
     },
     {
       "showId": "madama-butterfly-off-broadway-2024",
@@ -342981,7 +341817,6 @@
         "https://alwaystimefortheatre.com/miss-julie-new-layers-in-hong-kong-relocation",
         "https://howlround.com/reclaiming-miss-julie",
         "https://limelight-arts.com.au/reviews/miss-julie-company-16-liminal-space",
-        "https://www.allthatdazzles.co.uk/post/review-miss-julie-park-theatre",
         "https://artsandculturetx.com/review-miss-julie/"
       ],
       "dirFiles": 0,
@@ -343077,20 +341912,6 @@
           ]
         },
         {
-          "url": "https://www.allthatdazzles.co.uk/post/review-miss-julie-park-theatre",
-          "host": "allthatdazzles.co.uk",
-          "knownOutletId": "all-that-dazzles-uk",
-          "serpCensus": true,
-          "priorRun": true,
-          "priorRunSource": "pending-file-date:2024-06-12",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
           "url": "https://artsandculturetx.com/review-miss-julie/",
           "host": "artsandculturetx.com",
           "knownOutletId": null,
@@ -343108,74 +341929,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Miss Julie\" Off-Broadway review",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Miss Julie\" Off-Broadway review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Miss Julie\" review space",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Miss Julie The Space at Irondale review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Miss Julie The Space at Irondale review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 7,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Miss Julie The Space at Irondale review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 4,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 8,
-        "byReason": {
-          "non-review-host": 5,
-          "event-listing": 1,
-          "venue-production-page": 1,
-          "other-place": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -343205,13 +341964,6 @@
         {
           "url": "http://www.northjersey.com/arts-and-entertainment/theater/a-chilly-view-of-a-struggle-for-dominance-1.1382246",
           "host": "northjersey.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.allthatdazzles.co.uk/post/review-miss-julie-park-theatre",
-          "host": "allthatdazzles.co.uk",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -343340,7 +342092,7 @@
         "liveCount": 0,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-01T06:49:40.657Z"
+      "computedAt": "2026-12-01T12:33:03.658Z"
     },
     {
       "showId": "miss-julie-regional-2026",
@@ -402344,76 +401096,12 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Pinocchio - Globe\" West End review",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Pinocchio - Globe\" West End review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Pinocchio - Globe\" review globe",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Pinocchio - Globe Globe Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Pinocchio - Globe Globe Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Pinocchio - Globe Globe Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 1,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 11,
-        "byReason": {
-          "non-review-host": 3,
-          "tag-index-page": 1,
-          "bare-host": 1,
-          "ticketing-reseller": 2,
-          "ticketing-listing": 3,
-          "write-path-blocked": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -402577,7 +401265,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-01T08:36:22.311Z"
+      "computedAt": "2026-12-01T12:33:03.658Z"
     },
     {
       "showId": "pippin-regional-2025",
@@ -425624,8 +424312,8 @@
       "aggregatorListedUrls": [
         "https://www.allthatdazzles.co.uk/post/panto-review-robin-hood-and-the-merry-mandem-stratford-east",
         "https://theatreweekly.com/review-robin-hood-and-the-merry-mandem-at-stratford-east/",
-        "https://www.thestage.co.uk/reviews/robin-hood-and-the-merry-mandem-review-theatre-royal-stratford-east-london",
         "https://theatreandtonic.co.uk/blog/robin-hood-and-the-merry-mandem-stratford-east-theatre-review",
+        "https://www.thestage.co.uk/reviews/robin-hood-and-the-merry-mandem-review-theatre-royal-stratford-east-london",
         "https://www.primarytimes.co.uk/east_london/listings/robin-hood-and-the-merry-mandem-612446"
       ],
       "dirFiles": 14,
@@ -425723,73 +424411,12 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Robin Hood and the Merry Mandem\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Robin Hood and the Merry Mandem\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Robin Hood and the Merry Mandem\" review stratford",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Robin Hood and the Merry Mandem Theatre Royal Stratford East review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Robin Hood and the Merry Mandem Theatre Royal Stratford East review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Robin Hood and the Merry Mandem Theatre Royal Stratford East review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 3,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 5,
-        "byReason": {
-          "non-review-host": 3,
-          "venue-production-page": 1,
-          "show-hub": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -425885,7 +424512,7 @@
         "liveCount": 3,
         "candidateCount": 5
       },
-      "computedAt": "2026-12-01T08:36:22.311Z"
+      "computedAt": "2026-12-01T12:33:03.658Z"
     },
     {
       "showId": "robin-hood-west-end-2024",
@@ -429742,7 +428369,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -429769,72 +428397,12 @@
         "allSourcesFailed": false
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Room on the Broom Live On Stage\" West End review",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Room on the Broom Live On Stage\" West End review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Room on the Broom Live On Stage\" review lyric",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Room on the Broom Live On Stage Lyric Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Room on the Broom Live On Stage Lyric Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Room on the Broom Live On Stage Lyric Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 3,
-        "byReason": {
-          "non-review-host": 2,
-          "ticketing-reseller": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -429848,7 +428416,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-01T06:49:40.657Z"
+      "computedAt": "2026-12-01T12:33:03.658Z"
     },
     {
       "showId": "roost-oran-mor-regional-2024",
@@ -498477,14 +497045,20 @@
       "status": "open",
       "category": "off-broadway",
       "previewsStartDate": "2026-11-20",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-THE-CURIOUS-INCIDENT-OF-THE-DOG-IN-THE-NIGHT-TIME-Opens-on-Broadway-Updating-Live-20141005"
+      ],
       "aggregatorListedUrls": [
         "http://www.nytimes.com/2014/10/06/theater/the-curious-incident-of-the-dog-in-the-night-time-opens-on-broadway.html",
+        "http://www.newser.com/article/0f1e0c8dd98a4e2ba33d0b6cdfc378a7/review-broadways-the-curious-incident-of-the-dog-in-the-night-time-is-dazzling-whimsical.html",
         "http://www.timeout.com/newyork/theater/the-curious-incident-of-the-dog-in-the-night-time",
-        "http://www.vulture.com/2014/10/theater-review-curious-incident-of-dog-in-night-time.html",
-        "http://deadline.com/2014/10/broadway-curious-incident-a-brilliant-mash-up-of-billy-elliot-beautiful-mind-846310/",
-        "http://www.nydailynews.com/entertainment/theater-arts/curious-incident-dog-night-time-theater-review-article-1.1962441",
+        "http://www.newsday.com/entertainment/theater/the-curious-incident-of-the-dog-in-night-time-review-1.9464207",
         "http://www.hollywoodreporter.com/review/curious-incident-dog-night-time-738188",
+        "http://www.nydailynews.com/entertainment/theater-arts/curious-incident-dog-night-time-theater-review-article-1.1962441",
+        "http://www.vulture.com/2014/10/theater-review-curious-incident-of-dog-in-night-time.html",
+        "http://www.amny.com/entertainment/the-curious-incident-of-the-dog-in-the-night-time-a-curiously-soaring-success-1.9470883",
+        "http://variety.com/2014/legit/reviews/broadway-review-curious-incident-dog-night-time-1201321871/",
+        "http://deadline.com/2014/10/broadway-curious-incident-a-brilliant-mash-up-of-billy-elliot-beautiful-mind-846310/",
         "http://www.washingtonpost.com/blogs/style-blog/wp/2014/10/05/broadways-bountifully-imaginative-curious-incident/",
         "http://nypost.com/2014/10/05/curious-incident-is-the-most-inventive-new-show-on-broadway/",
         "http://newyorktheater.me/2014/10/05/the-curious-incident-of-the-dog-in-the-night-time-broadway-theater-review/",
@@ -498520,11 +497094,28 @@
           "host": "nytimes.com",
           "knownOutletId": "nytimes",
           "priorRun": true,
-          "priorRunSource": "sibling-held:the-curious-incident-of-the-dog-in-the-nighttime-2014",
+          "priorRunSource": "aggregator-article-date",
           "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-CURIOUS-INCIDENT-OF-THE-DOG-IN-THE-NIGHT-TIME-Opens-on-Broadway-Updating-Live-20141005"
+            },
             {
               "source": "show-score",
               "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-curious-incident-of-the-dog-in-the-night-time"
+            }
+          ]
+        },
+        {
+          "url": "http://www.newser.com/article/0f1e0c8dd98a4e2ba33d0b6cdfc378a7/review-broadways-the-curious-incident-of-the-dog-in-the-night-time-is-dazzling-whimsical.html",
+          "host": "newser.com",
+          "knownOutletId": null,
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-CURIOUS-INCIDENT-OF-THE-DOG-IN-THE-NIGHT-TIME-Opens-on-Broadway-Updating-Live-20141005"
             }
           ]
         },
@@ -498533,8 +497124,12 @@
           "host": "timeout.com",
           "knownOutletId": "timeout",
           "priorRun": true,
-          "priorRunSource": "sibling-held:the-curious-incident-of-the-dog-in-the-nighttime-2014",
+          "priorRunSource": "aggregator-article-date",
           "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-CURIOUS-INCIDENT-OF-THE-DOG-IN-THE-NIGHT-TIME-Opens-on-Broadway-Updating-Live-20141005"
+            },
             {
               "source": "show-score",
               "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-curious-incident-of-the-dog-in-the-night-time"
@@ -498542,25 +497137,29 @@
           ]
         },
         {
-          "url": "http://www.vulture.com/2014/10/theater-review-curious-incident-of-dog-in-night-time.html",
-          "host": "vulture.com",
-          "knownOutletId": "vulture",
+          "url": "http://www.newsday.com/entertainment/theater/the-curious-incident-of-the-dog-in-night-time-review-1.9464207",
+          "host": "newsday.com",
+          "knownOutletId": "newsday",
           "priorRun": true,
-          "priorRunSource": "sibling-held:the-curious-incident-of-the-dog-in-the-nighttime-2014",
+          "priorRunSource": "aggregator-article-date",
           "sources": [
             {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-curious-incident-of-the-dog-in-the-night-time"
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-CURIOUS-INCIDENT-OF-THE-DOG-IN-THE-NIGHT-TIME-Opens-on-Broadway-Updating-Live-20141005"
             }
           ]
         },
         {
-          "url": "http://deadline.com/2014/10/broadway-curious-incident-a-brilliant-mash-up-of-billy-elliot-beautiful-mind-846310/",
-          "host": "deadline.com",
-          "knownOutletId": "deadline",
+          "url": "http://www.hollywoodreporter.com/review/curious-incident-dog-night-time-738188",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
           "priorRun": true,
-          "priorRunSource": "sibling-held:the-curious-incident-of-the-dog-in-the-nighttime-2014",
+          "priorRunSource": "aggregator-article-date",
           "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-CURIOUS-INCIDENT-OF-THE-DOG-IN-THE-NIGHT-TIME-Opens-on-Broadway-Updating-Live-20141005"
+            },
             {
               "source": "show-score",
               "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-curious-incident-of-the-dog-in-the-night-time"
@@ -498572,8 +497171,12 @@
           "host": "nydailynews.com",
           "knownOutletId": "nydailynews",
           "priorRun": true,
-          "priorRunSource": "sibling-held:the-curious-incident-of-the-dog-in-the-nighttime-2014",
+          "priorRunSource": "aggregator-article-date",
           "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-CURIOUS-INCIDENT-OF-THE-DOG-IN-THE-NIGHT-TIME-Opens-on-Broadway-Updating-Live-20141005"
+            },
             {
               "source": "show-score",
               "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-curious-incident-of-the-dog-in-the-night-time"
@@ -498581,9 +497184,52 @@
           ]
         },
         {
-          "url": "http://www.hollywoodreporter.com/review/curious-incident-dog-night-time-738188",
-          "host": "hollywoodreporter.com",
-          "knownOutletId": "hollywood-reporter",
+          "url": "http://www.vulture.com/2014/10/theater-review-curious-incident-of-dog-in-night-time.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-CURIOUS-INCIDENT-OF-THE-DOG-IN-THE-NIGHT-TIME-Opens-on-Broadway-Updating-Live-20141005"
+            },
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-curious-incident-of-the-dog-in-the-night-time"
+            }
+          ]
+        },
+        {
+          "url": "http://www.amny.com/entertainment/the-curious-incident-of-the-dog-in-the-night-time-a-curiously-soaring-success-1.9470883",
+          "host": "amny.com",
+          "knownOutletId": "amny",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-CURIOUS-INCIDENT-OF-THE-DOG-IN-THE-NIGHT-TIME-Opens-on-Broadway-Updating-Live-20141005"
+            }
+          ]
+        },
+        {
+          "url": "http://variety.com/2014/legit/reviews/broadway-review-curious-incident-dog-night-time-1201321871/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-CURIOUS-INCIDENT-OF-THE-DOG-IN-THE-NIGHT-TIME-Opens-on-Broadway-Updating-Live-20141005"
+            }
+          ]
+        },
+        {
+          "url": "http://deadline.com/2014/10/broadway-curious-incident-a-brilliant-mash-up-of-billy-elliot-beautiful-mind-846310/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
           "priorRun": true,
           "priorRunSource": "sibling-held:the-curious-incident-of-the-dog-in-the-nighttime-2014",
           "sources": [
@@ -498932,81 +497578,40 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Curious Incident of the Dog in the Night-Time\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Curious Incident of the Dog in the Night-Time\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Curious Incident of the Dog in the Night-Time\" review york",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Curious Incident of the Dog in the Night-Time A.R.T./New York Theatres review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Curious Incident of the Dog in the Night-Time A.R.T./New York Theatres review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Curious Incident of the Dog in the Night-Time A.R.T./New York Theatres review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 3,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 5,
+        "count": 301,
         "byReason": {
-          "non-review-host": 3,
-          "show-hub": 1,
-          "other-place": 1
+          "not-http-url": 63,
+          "non-review-host": 29,
+          "aggregator-internal-nav": 202,
+          "aggregator-section-root": 4,
+          "roundup-page": 2,
+          "podcast-episode": 1
         }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-THE-CURIOUS-INCIDENT-OF-THE-DOG-IN-THE-NIGHT-TIME-Opens-on-Broadway-Updating-Live-20141005",
+          "publishDate": "2014-10-05"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
         {
           "url": "http://www.nytimes.com/2014/10/06/theater/the-curious-incident-of-the-dog-in-the-night-time-opens-on-broadway.html",
           "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.newser.com/article/0f1e0c8dd98a4e2ba33d0b6cdfc378a7/review-broadways-the-curious-incident-of-the-dog-in-the-night-time-is-dazzling-whimsical.html",
+          "host": "newser.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -499019,15 +497624,15 @@
           "censusGateOn": true
         },
         {
-          "url": "http://www.vulture.com/2014/10/theater-review-curious-incident-of-dog-in-night-time.html",
-          "host": "vulture.com",
+          "url": "http://www.newsday.com/entertainment/theater/the-curious-incident-of-the-dog-in-night-time-review-1.9464207",
+          "host": "newsday.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
         },
         {
-          "url": "http://deadline.com/2014/10/broadway-curious-incident-a-brilliant-mash-up-of-billy-elliot-beautiful-mind-846310/",
-          "host": "deadline.com",
+          "url": "http://www.hollywoodreporter.com/review/curious-incident-dog-night-time-738188",
+          "host": "hollywoodreporter.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -499040,8 +497645,29 @@
           "censusGateOn": true
         },
         {
-          "url": "http://www.hollywoodreporter.com/review/curious-incident-dog-night-time-738188",
-          "host": "hollywoodreporter.com",
+          "url": "http://www.vulture.com/2014/10/theater-review-curious-incident-of-dog-in-night-time.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.amny.com/entertainment/the-curious-incident-of-the-dog-in-the-night-time-a-curiously-soaring-success-1.9470883",
+          "host": "amny.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://variety.com/2014/legit/reviews/broadway-review-curious-incident-dog-night-time-1201321871/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://deadline.com/2014/10/broadway-curious-incident-a-brilliant-mash-up-of-billy-elliot-beautiful-mind-846310/",
+          "host": "deadline.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -499161,9 +497787,9 @@
       ],
       "ingestResults": [
         {
-          "url": "https://artsfuse.org/164841/theater-review-the-curious-incident-of-the-dog-in-the-night-time/",
-          "host": "artsfuse.org",
-          "outletId": "artsfuse",
+          "url": "https://fairypoweredproductions.com/the-curious-incident-of-the-dog-in-the-night-time-review/",
+          "host": "fairypoweredproductions.com",
+          "outletId": "fairypoweredproductions",
           "provisional": false,
           "ok": false,
           "noop": true,
@@ -499173,12 +497799,12 @@
           "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026: https://artsfuse.org/164841/theater-review-the-curious-incident-of-the-dog-in-the-night-time/ dated 2017-10-27, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+          "reason": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026: https://fairypoweredproductions.com/the-curious-incident-of-the-dog-in-the-night-time-review/ dated 2015-08-26, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
-          "url": "https://dallasvoice.com/stage-review-the-curious-incident-dog-night-time/",
-          "host": "dallasvoice.com",
-          "outletId": "dallasvoice",
+          "url": "https://www.artshub.com.au/news/reviews/the-curious-incident-of-the-dog-in-the-night-time-belvoir-st-theatre-2744841/",
+          "host": "artshub.com.au",
+          "outletId": "artshub-au",
           "provisional": false,
           "ok": false,
           "noop": true,
@@ -499188,12 +497814,12 @@
           "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026: https://dallasvoice.com/stage-review-the-curious-incident-dog-night-time/ dated 2017-01-12, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+          "reason": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026: https://www.artshub.com.au/news/reviews/the-curious-incident-of-the-dog-in-the-night-time-belvoir-st-theatre-2744841/ dated 2024-08-26, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
-          "url": "https://www.houstonpress.com/arts/the-curious-incident-of-the-dog-in-the-night-time-creates-a-thrilling-emotional-joy-ride-9139730/",
-          "host": "houstonpress.com",
-          "outletId": "houston-press",
+          "url": "https://medium.com/@Landofthedeadpoets/a-brief-potato-ish-review-of-the-curious-incident-of-the-dog-in-the-night-time-by-mark-haddon-ebcf0ff5ee1c",
+          "host": "medium.com",
+          "outletId": "medium",
           "provisional": false,
           "ok": false,
           "noop": true,
@@ -499203,7 +497829,7 @@
           "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026: https://www.houstonpress.com/arts/the-curious-incident-of-the-dog-in-the-night-time-creates-a-thrilling-emotional-joy-ride-9139730/ dated 2017-01-25, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+          "reason": "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026: https://medium.com/@Landofthedeadpoets/a-brief-potato-ish-review-of-the-curious-incident-of-the-dog-in-the-night-time-by-mark-haddon-ebcf0ff5ee1c dated 2025-04-09, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://www.leagueofcincytheatres.info/review-curious-incident-of-the-dog-in-the-night-time-at-nku/",
@@ -499238,19 +497864,19 @@
       ],
       "ingestSkippedByCap": [
         {
-          "url": "https://fairypoweredproductions.com/the-curious-incident-of-the-dog-in-the-night-time-review/",
-          "host": "fairypoweredproductions.com",
-          "outletId": "fairypoweredproductions"
+          "url": "https://artsfuse.org/164841/theater-review-the-curious-incident-of-the-dog-in-the-night-time/",
+          "host": "artsfuse.org",
+          "outletId": "artsfuse"
         },
         {
-          "url": "https://www.artshub.com.au/news/reviews/the-curious-incident-of-the-dog-in-the-night-time-belvoir-st-theatre-2744841/",
-          "host": "artshub.com.au",
-          "outletId": "artshub-au"
+          "url": "https://dallasvoice.com/stage-review-the-curious-incident-dog-night-time/",
+          "host": "dallasvoice.com",
+          "outletId": "dallasvoice"
         },
         {
-          "url": "https://medium.com/@Landofthedeadpoets/a-brief-potato-ish-review-of-the-curious-incident-of-the-dog-in-the-night-time-by-mark-haddon-ebcf0ff5ee1c",
-          "host": "medium.com",
-          "outletId": "medium"
+          "url": "https://www.houstonpress.com/arts/the-curious-incident-of-the-dog-in-the-night-time-creates-a-thrilling-emotional-joy-ride-9139730/",
+          "host": "houstonpress.com",
+          "outletId": "houston-press"
         }
       ],
       "censusVerdict": {
@@ -499475,7 +498101,7 @@
         "liveCount": 0,
         "candidateCount": 13
       },
-      "computedAt": "2026-12-01T08:36:22.311Z"
+      "computedAt": "2026-12-01T12:33:03.658Z"
     },
     {
       "showId": "the-curious-incident-of-the-dog-in-the-night-time-regional-2024",
@@ -523588,12 +522214,11 @@
         "http://www.ew.com/ew/article/0,,20364394_20713919,00.html",
         "http://www.nwitimes.com/entertainment/columnists/offbeat/offbeat-goodman-jungle-book-a-magnificent-stage-menagerie-musical/article_b38a0838-ccf2-5f7b-b197-3e88f7068ac9.html",
         "http://partially-obstructed-view.blogspot.com/2026/11/theatre-review-jungle-book.html",
-        "https://monstagigz.com/2026/11/21/comment-page-1",
         "https://www.londonboxoffice.co.uk/news/post/the-jungle-book-national-theatre-olivier-review"
       ],
-      "dirFiles": 20,
-      "dirClean": 5,
-      "inReviewsJson": 5,
+      "dirFiles": 25,
+      "dirClean": 10,
+      "inReviewsJson": 10,
       "missing": [
         {
           "url": "http://www.timeoutchicago.com/arts-culture/theater/16327931/the-jungle-book-at-goodman-theatre-theater-review",
@@ -523633,18 +522258,6 @@
           ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://monstagigz.com/2026/11/21/comment-page-1",
-          "host": "monstagigz.com",
-          "knownOutletId": "monstagigz",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
         }
       ],
       "dirOnly": [
@@ -523653,7 +522266,31 @@
           "count": 1
         },
         {
+          "host": "broadwayworld.com",
+          "count": 1
+        },
+        {
           "host": "kiddoadventures.com",
+          "count": 1
+        },
+        {
+          "host": "monstagigz.com",
+          "count": 1
+        },
+        {
+          "host": "telegraph.co.uk",
+          "count": 1
+        },
+        {
+          "host": "thereviewshub.com",
+          "count": 1
+        },
+        {
+          "host": "thestage.co.uk",
+          "count": 1
+        },
+        {
+          "host": "whatsonstage.com",
           "count": 1
         }
       ],
@@ -523740,92 +522377,19 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Jungle Book\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Jungle Book\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Jungle Book\" review national",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"The Jungle Book\" Rubasingham review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Jungle Book National Theatre (Olivier) review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Jungle Book National Theatre (Olivier) review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Jungle Book National Theatre (Olivier) review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 7,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 297,
+        "count": 283,
         "byReason": {
-          "non-review-host": 33,
-          "guide-article": 1,
-          "non-review-path": 1,
           "not-http-url": 53,
+          "non-review-host": 28,
           "aggregator-internal-nav": 195,
           "aggregator-section-root": 4,
-          "ticketing-listing": 2,
-          "write-path-blocked": 1,
-          "production-database-listing": 1,
-          "non-stage-review": 3,
           "podcast-episode": 1,
-          "no-review-evidence": 1,
-          "ticket-seller-product-page": 1
+          "non-stage-review": 1,
+          "write-path-blocked": 1
         }
       },
       "dedupedVariants": [],
@@ -523860,35 +522424,25 @@
           "censusGateOn": true
         }
       ],
-      "ingestResults": [
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
+      "recoveryResults": [
         {
-          "url": "https://monstagigz.com/2026/11/21/comment-page-1",
-          "host": "monstagigz.com",
-          "outletId": "monstagigz",
+          "url": "https://www.standard.co.uk/culture/theatre/the-jungle-book-at-national-theatre-review-b1307154.html",
+          "host": "standard.co.uk",
+          "file": "standard--nick-curtis.json",
+          "recovered": true,
+          "skipped": false,
           "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=monstagigz.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
         }
       ],
-      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "monstagigz",
-            "outlet": "monstagigz",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://monstagigz.com/2026/11/21/comment-page-1"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
           {
@@ -523902,21 +522456,14 @@
             "outletId": "londonboxoffice.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-01T01:31:54.109Z"
-          },
-          {
-            "url": "https://monstagigz.com/2026/11/21/comment-page-1",
-            "outletId": "monstagigz",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-01T08:36:22.311Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 2,
-        "candidateCount": 3
+        "candidateCount": 2
       },
-      "computedAt": "2026-12-01T08:36:22.311Z"
+      "computedAt": "2026-12-01T12:33:03.658Z"
     },
     {
       "showId": "the-karate-kid-the-musical-west-end-2026",
@@ -543424,8 +541971,9 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://mdtheatreguide.com/2026/11/theatre-review-the-old-man-and-the-old-moon-presented-by-constellation-theatre-company-at-atlas-performing-arts-center/",
+        "https://kstreetmagazine.com/old-man-and-the-old-moon",
         "https://www.broadwayworld.com/washington-dc/article/Review-THE-OLD-MAN-AND-THE-OLD-MOON-at-Atlas-Performing-Arts-Center-20261124",
-        "https://kstreetmagazine.com/old-man-and-the-old-moon"
+        "https://stagebuddy.com/theater/theater-review/review-old-man-old-moon"
       ],
       "dirFiles": 5,
       "dirClean": 5,
@@ -543445,14 +541993,87 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Old Man and The Old Moon\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Old Man and The Old Moon\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Old Man and The Old Moon\" review atlas",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Old Man and The Old Moon Atlas Performing Arts Center, Washington, DC review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Old Man and The Old Moon Atlas Performing Arts Center, Washington, DC review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Old Man and The Old Moon Atlas Performing Arts Center, Washington, DC review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 11,
+        "byReason": {
+          "non-review-host": 5,
+          "aggregator-internal-nav": 2,
+          "no-review-evidence": 2,
+          "census-junk-host": 1,
+          "licensing-listing": 1
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://stagebuddy.com/theater/theater-review/review-old-man-old-moon",
+          "host": "stagebuddy.com",
+          "knownOutletId": "stagebuddy",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2014-10-01"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "censusVerdict": {
@@ -543467,24 +542088,30 @@
             "firstSeenAt": "2026-12-01T05:24:32.599Z"
           },
           {
-            "url": "https://www.broadwayworld.com/washington-dc/article/Review-THE-OLD-MAN-AND-THE-OLD-MOON-at-Atlas-Performing-Arts-Center-20261124",
-            "outletId": "broadwayworld.com",
+            "url": "https://kstreetmagazine.com/old-man-and-the-old-moon",
+            "outletId": "kstreetmagazine.com",
             "state": "live",
             "firstSeenAt": "2026-12-01T05:24:32.599Z"
           },
           {
-            "url": "https://kstreetmagazine.com/old-man-and-the-old-moon",
-            "outletId": "kstreetmagazine.com",
+            "url": "https://www.broadwayworld.com/washington-dc/article/Review-THE-OLD-MAN-AND-THE-OLD-MOON-at-Atlas-Performing-Arts-Center-20261124",
+            "outletId": "broadwayworld.com",
             "state": "live",
             "firstSeenAt": "2026-12-01T05:24:32.599Z"
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://stagebuddy.com/theater/theater-review/review-old-man-old-moon",
+            "host": "stagebuddy.com",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 3,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-01T08:36:22.311Z"
+      "computedAt": "2026-12-01T12:33:03.658Z"
     },
     {
       "showId": "the-old-man-and-the-pool-west-end-2023",
@@ -566058,7 +564685,7 @@
         "https://www.manchestereveningnews.co.uk/whats-on/theatre-news/review-snowman-manchester-opera-house-17214659",
         "https://www.timeout.com/london/theatre/the-snowman-1"
       ],
-      "dirFiles": 20,
+      "dirFiles": 21,
       "dirClean": 10,
       "inReviewsJson": 12,
       "missing": [
@@ -566200,8 +564827,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -566231,72 +564857,12 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Snowman\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Snowman\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Snowman\" review peacock",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Snowman Peacock Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Snowman Peacock Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Snowman Peacock Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 6,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 4,
-        "byReason": {
-          "non-review-host": 3,
-          "non-review-path": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -566345,7 +564911,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=voicemag.uk): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=voicemag.uk): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for this request. If the issue continues, feel free to email us at info@scrapingdog.com.\",\"help\":\"info@scrapingdog.com\",\"success\":false,\"st\nFetch failed: fetch fail"
         },
         {
           "url": "https://www.abundantart.net/review/the-snowman-sadlers-wells-review",
@@ -566405,7 +564971,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=voicemag.uk): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=voicemag.uk): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=voicemag.uk): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for this request. If the issue continues, feel free to email us at info@scrapingdog.com.\",\"help\":\"info@scrapingdog.com\",\"success\":false,\"st\nFetch failed: fetch fail"
         }
       ],
       "ingestSkippedByCap": [],
@@ -566559,7 +565125,7 @@
         "liveCount": 8,
         "candidateCount": 13
       },
-      "computedAt": "2026-12-01T08:36:22.311Z"
+      "computedAt": "2026-12-01T12:33:03.658Z"
     },
     {
       "showId": "the-sound-inside-2019",
@@ -632827,30 +631393,29 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-01T10:17:26.813Z",
+    "at": "2026-12-01T12:33:03.658Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "elektra-off-broadway-2026",
-      "purpose-geffen-regional-2026",
-      "rosa-regional-2026",
-      "attention-off-west-end-2026",
-      "much-ado-about-nothing-2026"
+      "a-christmas-carol-west-end-2026",
+      "candide-regional-2026",
+      "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026",
+      "a-christmas-carol-regional-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "becoming-eve-off-broadway-2025",
-      "boop-2025"
+      "call-me-izzy-2025",
+      "cowbois-west-end-2024"
     ],
     "neverAuditedDueAtStart": 13,
     "oldestDueRowAtStart": {
       "showId": "quarter-rican-off-broadway-2026",
       "computedAt": "2026-11-01T00:08:34.874Z",
-      "ageHours": 729.7
+      "ageHours": 732
     },
     "oldestDueRowAfterRun": {
       "showId": "quarter-rican-off-broadway-2026",
       "computedAt": "2026-11-01T00:08:34.874Z",
-      "ageHours": 730.1
+      "ageHours": 732.4
     }
   }
 }

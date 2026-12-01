@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T10:18:00.549Z",
+  "generatedAt": "2026-12-01T12:33:45.312Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -7,6 +7,7 @@
   "clean": 373,
   "defective": 1,
   "byType": {
+    "missing-from-prod": 1,
     "score-drift": 1
   },
   "shows": [
@@ -17,13 +18,20 @@
       "ok": false,
       "defects": [
         {
+          "type": "missing-from-prod",
+          "detail": "2 scored outlet(s) absent from the deployed payload: broadwayworld, telegraph"
+        },
+        {
           "type": "score-drift",
-          "detail": "deployed cs 69.22 vs local 77.38 (Δ8.16)"
+          "detail": "deployed cs 64.01 vs local 68.44 (Δ4.43)"
         }
       ],
-      "missingFromProd": [],
-      "localCount": 6,
-      "deployedCount": 6,
+      "missingFromProd": [
+        "broadwayworld",
+        "telegraph"
+      ],
+      "localCount": 10,
+      "deployedCount": 8,
       "firstDefectAt": "2026-12-01T10:17:56.761Z"
     }
   ],
