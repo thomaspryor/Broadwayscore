@@ -238,10 +238,14 @@ function leasedChanges(repoDir, shows, { undo: doUndo }) {
     const status = entries[i].slice(0, 2);
     const file = entries[i].slice(3);
     const source = (status[0] === 'R' || status[0] === 'C') ? entries[++i] : null; // rename/copy: next token is the old path
-    if (isLeased(file)) undo(file);
-    if (source && isLeased(source)) undo(source);
+    // A rename or copy touching a leased show is undone as a whole (both sides): undoing only the leased side
+    // left the other side's half (a staged delete of a free show's file, or a leftover copy) to be committed.
+    if (isLeased(file) || (source && isLeased(source))) {
+      undo(file);
+      if (source) undo(source);
+    }
   }
-  return found;
+  return [...new Set(found)];
 }
 
 /**
@@ -250,18 +254,28 @@ function leasedChanges(repoDir, shows, { undo: doUndo }) {
  */
 function leaseHeldWrites(reviewTextsDir, guard = module.exports) {
   if (!fs.existsSync(path.join(reviewTextsDir, '.git'))) return [];
+  guard.syncNow(); // the push re-syncs before enforce, so read the same fresh lease set, not the job-start copy
   guard.syncIfMissing();
   const { revert } = guard.revertableShowIds();
   return guard.leasedPendingChanges(reviewTextsDir, revert).map((f) => {
     const seg = f.split('/');
     const show = seg[0] === '_pending' ? seg[1] : seg[0];
-    return `held back: ${f} is under ${show}'s opening-night lease; the push reverts it, so file a new plan once the lane ends`;
+    const why = revert.includes(show) ? `is under ${show}'s opening-night lease` : 'is part of a rename with a leased show';
+    return `held back: ${f} ${why}; the push reverts it, so file a new plan once the lane ends`;
   });
+}
+
+/** On CI, re-sync the lease file now (the same `sync` push-review-texts runs right before enforce). */
+function syncNow({ env = process.env, run } = {}) {
+  if (env.GITHUB_ACTIONS !== 'true') return 'not-ci';
+  const exec = run || (() => require('child_process').execFileSync(process.execPath,
+    [path.join(__dirname, '../../opening-night-lease.js'), 'sync'], { stdio: 'inherit', timeout: 120000, env }));
+  try { exec(); return 'synced'; } catch (e) { console.warn(`::warning::opening-night lease re-sync failed (${String((e && e.message) || e).slice(0, 120)})`); return 'failed'; }
 }
 
 const describe = (l) => `${l.show} leased to ${l.holder}${l.expiresAt ? ` until ${l.expiresAt}` : ''}${l.unknown ? ' (lease store unknown, its press night is tonight and LANE_ONLY_MARKETS covers it, so it waits)' : ''}`;
 
 module.exports = {
   readUnknownMarker, tonightShows, revertableShowIds, DEFAULT_LEASES_FILE, DEFAULT_SHOWS_FILE, leasesFile, showsFile, tonightShowIds, readView,
-  writeBlockedShowIds, leaseSkipReason, partitionLeased, writableShowIds, markUnknown, leasedShowIds, syncIfMissing, revertLeasedChanges, leasedPendingChanges, leaseHeldWrites, describe,
+  writeBlockedShowIds, leaseSkipReason, partitionLeased, writableShowIds, markUnknown, leasedShowIds, syncIfMissing, syncNow, revertLeasedChanges, leasedPendingChanges, leaseHeldWrites, describe,
 };

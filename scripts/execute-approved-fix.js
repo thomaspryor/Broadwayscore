@@ -737,7 +737,8 @@ async function main() {
   // BRO-8597: push-review-texts reverts every review-text write under a show an opening-night lane holds
   // (scripts/opening-night-lease.js enforce). Count those writes as failed now, so the plan reads 'partial'
   // with the reason, never 'applied' for an edit the push is about to throw away.
-  for (const reason of require('./lib/opening-night-lane/lease-guard').leaseHeldWrites(path.join(ROOT, 'data/review-texts'))) {
+  const leaseHeld = require('./lib/opening-night-lane/lease-guard').leaseHeldWrites(path.join(ROOT, 'data/review-texts'));
+  for (const reason of leaseHeld) {
     failed.push(reason);
     console.log(`  FAILED: ${reason}`);
   }
@@ -848,7 +849,9 @@ async function main() {
       console.log('Submitter recovered from issue DIAGNOSIS_JSON');
     }
   }
-  if (planData.submitter.email && applied.length > 0) {
+  // A lease-held write is thrown away at push, so the reader's report is not fixed yet: no "fixed" reply draft.
+  if (leaseHeld.length > 0) console.log(`No reply draft: ${leaseHeld.length} write(s) held back by an opening-night lease`);
+  else if (planData.submitter.email && applied.length > 0) {
     // BRO-7693: never email the reader directly. The owner gets a draft reply
     // (with the reader's original message) and sends it by hand.
     try {

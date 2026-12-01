@@ -21,7 +21,7 @@ function repo() {
   git('add', '.'); git('commit', '-qm', 'init');
   return dir;
 }
-const fake = (shows) => ({ syncIfMissing() {}, revertableShowIds: () => ({ revert: shows }), leasedPendingChanges: guard.leasedPendingChanges });
+const fake = (shows) => ({ syncNow() {}, syncIfMissing() {}, revertableShowIds: () => ({ revert: shows }), leasedPendingChanges: guard.leasedPendingChanges });
 
 test('an edit under a leased show is reported, and left in place', () => {
   const dir = repo();
@@ -58,7 +58,28 @@ test('a rename out of a leased show and a _pending copy are both reported, each 
   fs.mkdirSync(path.join(dir, '_pending/held-show'), { recursive: true });
   fs.writeFileSync(path.join(dir, '_pending/held-show/stub.json'), '{}\n');
   const reasons = guard.leaseHeldWrites(dir, fake(['held-show']));
-  assert.equal(reasons.length, 2);
+  assert.equal(reasons.length, 3);
   assert.ok(reasons.some((r) => r.startsWith("held back: held-show/vulture.json is under held-show's")));
+  assert.ok(reasons.some((r) => r.startsWith('held back: free-show/vulture.json is part of a rename with a leased show')));
   assert.ok(reasons.some((r) => r.startsWith("held back: _pending/held-show/stub.json is under held-show's")));
+});
+
+test('a rename from a free show into a leased show is undone on both sides (no staged delete left behind)', () => {
+  const dir = repo();
+  const git = (...a) => execFileSync('git', a, { cwd: dir, stdio: 'pipe' });
+  git('mv', 'free-show/review.json', 'held-show/review.json');
+  const reverted = guard.revertLeasedChanges(dir, ['held-show']).sort();
+  assert.deepEqual(reverted, ['free-show/review.json', 'held-show/review.json']);
+  assert.equal(fs.readFileSync(path.join(dir, 'free-show/review.json'), 'utf8'), '{}\n');
+  assert.equal(git('status', '--porcelain').toString(), '');
+});
+
+test('leaseHeldWrites re-syncs before reading the lease set', () => {
+  const dir = repo();
+  const order = [];
+  const g = { ...fake(['held-show']), syncNow() { order.push('now'); }, syncIfMissing() { order.push('missing'); } };
+  guard.leaseHeldWrites(dir, g);
+  assert.deepEqual(order, ['now', 'missing']);
+  assert.equal(guard.syncNow({ env: {} }), 'not-ci');
+  assert.equal(guard.syncNow({ env: { GITHUB_ACTIONS: 'true' }, run() { throw new Error('x'); } }), 'failed');
 });
