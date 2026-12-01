@@ -69,6 +69,20 @@
     "queuedAt": "2026-12-01T19:47:24.139Z"
   },
   {
+    "conditionKey": "pending-unrecoverable:a-masked-ball-off-west-end-2026",
+    "title": "1 review(s) for a-masked-ball-off-west-end-2026 stuck in _pending with no text and no byline",
+    "description": "replay-pending-bylines.js could not recover these _pending stubs (no body, no byline, re-fetch gave nothing usable). Rebuild never reads _pending, so they are missing from the site.\n- broadwayworld--50f75ac2.json (broadwayworld): fetch failed: All scraping methods failed https://www.broadwayworld.com/bwwopera/article/Review-UN-BALLO-IN-MASCHERA-Royal-Ballet-and-Opera-20261201",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-01T20:07:10.351Z"
+  },
+  {
     "conditionKey": "land:land/job/linear-BRO-8628-mx53fasy",
     "title": "Landing blocked: unit-tests-node red on land/job/linear-BRO-8628-mx53fasy",
     "description": "land.yml did not land land/job/linear-BRO-8628-mx53fasy: the unit-tests-node gate went red at 5a49a9481f. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46732475846",
