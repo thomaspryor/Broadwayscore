@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8596",
   "planId": "7d59fb22-dae8-42c5-94d5-2b81f3828057",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-01T21:35:17.107Z",
   "submitter": {
     "name": null,
@@ -175,5 +175,124 @@
         "description": "BRO-8596: No text; London Palladium 2025 review url, same review (with text, pd 2025-07-02) kept in evita-2012; the write guard classes it as a sibling production's review. Not in reviews.json."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-01T21:50:25.608Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted a-christmas-carol-off-broadway-2026/buzznews--ken-payne.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted a-christmas-carol-off-broadway-2026/northernartsreview--unknown.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted a-christmas-carol-regional-2026/northernartsreview--unknown.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted a-christmas-carol-west-end-2026/londontheatredirect--london-theatre-direct-limited.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted a-christmas-carol-west-end-2026/northernartsreview--unknown.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted aida-off-broadway-2027/bachtrack--susan-stempleski.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted baby-off-west-end-2026/setlist--unknown.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted baby-off-west-end-2026/tagvenue--danielle-c.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted cats-off-west-end-2026/hollywood-reporter--frank-scheck.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted cats-off-west-end-2026/new-york-city-theatre--unknown.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted cats-off-west-end-2026/wolf-entertainment-guide--william-wolf.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted curtains-off-broadway-2026/theater-scene--unknown.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted cyrano-de-bergerac-west-end-2026/artsdesk--aleks-sierz.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted golden-boy-off-west-end-2026/almeidacouk--clifford.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted harry-potter-and-the-cursed-child-one-part-west-end-2026/curtainup--elyse-sommer.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted harry-potter-and-the-cursed-child-one-part-west-end-2026/wolf-entertainment-guide--william-wolf.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted in-the-heights-off-broadway-2026/bloomberg--john-simon.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted in-the-heights-off-broadway-2026/nypost--clive-barnes.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted in-the-heights-off-broadway-2026/nytheatre--martin-denton.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted in-the-heights-off-broadway-2026/variety--david-rooney.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted ivanov-off-west-end-2026/playbill--unknown.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted a-christmas-carol-west-end-2026/london-theatre--anya-ryan.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted evita-2026/times-uk--clive-davis.json"
+    }
+  ],
+  "executedIn": "ci"
 }
