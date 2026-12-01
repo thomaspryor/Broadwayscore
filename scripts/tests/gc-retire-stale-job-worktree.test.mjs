@@ -92,6 +92,8 @@ function runGc(fx, { dryRun, extraEnv = {} } = {}) {
     WORKTREE_GC_DISK_FLOOR_GB: '0',
     WORKTREE_GC_STALE_DAYS: '3',
     WORKTREE_GC_SCRATCHPAD_STALE_DAYS: '9999',
+    // These tests pin the job-* retire path; the BRO-8621 idle path has its own tests below.
+    WORKTREE_GC_IDLE_REMOVE: '0',
     ...extraEnv,
   };
   const names = execFileSync('node', [REPOS_HELPER, '--list'], { encoding: 'utf8', env })
@@ -105,7 +107,7 @@ function runGc(fx, { dryRun, extraEnv = {} } = {}) {
 }
 
 function decisionFor(out, name) {
-  const re = new RegExp(`^\\[[^\\]]+\\] (WOULD-\\S+|RETIRE|REMOVE|FORCE-REMOVE|SKIP|KEEP)\\s+\\[fx\\] ${name}\\b`);
+  const re = new RegExp(`^\\[[^\\]]+\\] (WOULD-\\S+|RETIRE|REMOVED-IDLE|REMOVE|FORCE-REMOVE|SKIP|KEEP)\\s+\\[fx\\] ${name}\\b`);
   const m = out.split('\n').filter((l) => re.test(l));
   assert.equal(m.length, 1, `expected one decision line for ${name}:\n${out}`);
   return m[0];
@@ -150,5 +152,27 @@ test('WORKTREE_GC_RETIRE_STALE_JOBS=0 turns retiring off', () => {
   for (const n of [...RETIRED, ...KEPT]) {
     assert.match(decisionFor(out, n), /KEEP/, n);
     assert.ok(fs.existsSync(path.join(fx.wtRoot, n)), `${n} must survive with the kill switch`);
+  }
+});
+
+// BRO-8621: idle-remove of clean unmerged worktrees of ANY name (plain remove, branch kept).
+const IDLE_ENV = { WORKTREE_GC_IDLE_REMOVE: '1', WORKTREE_GC_RETIRE_STALE_JOBS: '0' };
+
+test('BRO-8621 dry-run: WOULD-REMOVE-IDLE only for clean, stale worktrees', () => {
+  const fx = buildFixture();
+  const out = runGc(fx, { dryRun: true, extraEnv: IDLE_ENV });
+  for (const n of ['job-stale-clean', 'wt-stale-nonjob']) assert.match(decisionFor(out, n), /WOULD-REMOVE-IDLE/, n);
+  for (const n of ['job-stale-audit', 'job-stale-edit', 'job-fresh']) assert.match(decisionFor(out, n), /KEEP/, n);
+});
+
+test('BRO-8621 real run: removes clean stale worktrees, keeps branches, never touches dirty/fresh/locked', () => {
+  const fx = buildFixture();
+  git(fx.repo, 'worktree', 'lock', path.join(fx.wtRoot, 'job-stale-clean'));
+  const out = runGc(fx, { dryRun: false, extraEnv: IDLE_ENV });
+  assert.match(decisionFor(out, 'wt-stale-nonjob'), /REMOVED-IDLE/);
+  assert.ok(!fs.existsSync(path.join(fx.wtRoot, 'wt-stale-nonjob')));
+  assert.match(git(fx.repo, 'log', '-1', '--format=%s', 'branch-wt-stale-nonjob'), /unlanded wt-stale-nonjob/);
+  for (const n of ['job-stale-clean', 'job-stale-audit', 'job-stale-edit', 'job-fresh']) {
+    assert.ok(fs.existsSync(path.join(fx.wtRoot, n)), `${n} must survive`);
   }
 });
