@@ -326,7 +326,7 @@ function main(argv = process.argv.slice(2)) {
   const out = ids.map((id) => {
     const row = byId.get(id);
     const majorOutletCount = showById.get(id)?.category === 'off-broadway'
-      ? majorOutletCountFor(id, { reviews, ledgerRows: readCrossShowUrlRows({ showId: id }) }) : 0;
+      ? majorOutletCountFor(id, { reviews, ledgerRows: readCrossShowUrlRows({ showId: id }), show: showById.get(id) }) : 0;
     const g = gradeShow(row, live.get(id) || 0, showById.get(id), nowMs, { majorOutletCount, liveUrls: liveUrlsByShow.get(id) || new Set(), reviewsBuiltAt });
     const d = displayGrade(g, nowMs, maxAgeHours);
     const category = showById.get(id)?.category;

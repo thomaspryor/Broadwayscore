@@ -72,3 +72,19 @@ test('freshness: a blind checkpoint entry is not clean, so it keeps the shorter 
   assert.equal(freshnessMsFor(show, clean, { now: NOW }), SLOW_MARKET_DAILY_FRESHNESS_MS);
   assert.ok(freshnessMsFor(show, { ...clean, aggregatorBlind: true }, { now: NOW }) < SLOW_MARKET_DAILY_FRESHNESS_MS);
 });
+
+test('majorOutletCountFor (BRO-8555): a returning run does not count its prior run\'s reviews', () => {
+  // The Dead, 1904 on main 2026-12-01: 2026 return (previews 2026-11-21), live reviews all from the 2024 run.
+  const DEAD = { id: 'the-dead-1904-off-broadway-2026', category: 'off-broadway', previewsStartDate: '2026-11-21', openingDate: '2026-11-24' };
+  const reviews = [
+    { showId: DEAD.id, outletId: 'nysr', publishDate: '2024-11-26' },
+    { showId: DEAD.id, outletId: 'vulture', publishDate: '2024-12-03' },
+    { showId: DEAD.id, outletId: 'nytg', publishDate: '2026-11-25' },
+  ];
+  assert.equal(majorOutletCountFor(DEAD.id, { reviews, registryOutlets: REG }), 3, 'without the show every review counts (old behaviour)');
+  assert.equal(majorOutletCountFor(DEAD.id, { reviews, registryOutlets: REG, show: DEAD }), 1, 'only the 2026 review counts');
+  assert.equal(roundupExpected(DEAD, majorOutletCountFor(DEAD.id, { reviews, registryOutlets: REG, show: DEAD })), false);
+  // Undated reviews and shows without dates keep counting.
+  assert.equal(majorOutletCountFor(DEAD.id, { reviews: [{ showId: DEAD.id, outletId: 'nysr' }], registryOutlets: REG, show: DEAD }), 1);
+  assert.equal(majorOutletCountFor(DEAD.id, { reviews, registryOutlets: REG, show: { id: DEAD.id } }), 3);
+});

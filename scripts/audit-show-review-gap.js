@@ -495,7 +495,7 @@ let _reviewsForBlind = null;
 function blindOutletCount(show, row) {
   if (!show || show.category !== 'off-broadway') return 0;
   if (Array.isArray(row.aggregatorArticles) && row.aggregatorArticles.length) return 0;
-  return majorOutletCountFor(show.id, { reviews: cachedReviews(), ledgerRows: readCrossShowUrlRows({ showId: show.id }) });
+  return majorOutletCountFor(show.id, { reviews: cachedReviews(), ledgerRows: readCrossShowUrlRows({ showId: show.id }), show });
 }
 
 function cachedReviews() {

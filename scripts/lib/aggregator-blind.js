@@ -71,15 +71,35 @@ function loadRegistryOutlets() {
 }
 
 /**
+ * BRO-8555: first day of the show's current run (previewsStartDate, else
+ * openingDate) as YYYY-MM-DD, or null. A review published before it is about
+ * an earlier run (priorRuns re-includes those reviews on the show), so it says
+ * nothing about whether THIS run gets a roundup.
+ */
+function currentRunStart(show) {
+  const d = show && (show.previewsStartDate || show.openingDate);
+  return typeof d === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(0, 10) : null;
+}
+
+/**
  * Tier-1/2 outlets known for a show: its live reviews plus the reviews the
  * cross-show URL guard dropped for it (ledger rows), which are exactly the
- * outlets a blind audit would otherwise never see.
+ * outlets a blind audit would otherwise never see. Pass `show` so reviews
+ * published before the current run started (a returning production's prior-run
+ * reviews, BRO-8555: The Dead, 1904's 2024 reviews made its 2026 return BLIND)
+ * do not count.
  */
-function majorOutletCountFor(showId, { reviews = [], ledgerRows = [], registryOutlets = loadRegistryOutlets() } = {}) {
+function majorOutletCountFor(showId, { reviews = [], ledgerRows = [], registryOutlets = loadRegistryOutlets(), show = null } = {}) {
+  const runStart = currentRunStart(show);
   const ids = [];
-  for (const r of reviews) if (r && r.showId === showId && r.outletId) ids.push(r.outletId);
+  for (const r of reviews) {
+    if (!r || r.showId !== showId || !r.outletId) continue;
+    const pub = typeof r.publishDate === 'string' ? r.publishDate.slice(0, 10) : '';
+    if (runStart && /^\d{4}-\d{2}-\d{2}$/.test(pub) && pub < runStart) continue;
+    ids.push(r.outletId);
+  }
   for (const d of ledgerRows) if (d && d.showId === showId && d.outletId) ids.push(d.outletId);
   return countMajorOutlets(ids, registryOutlets);
 }
 
-module.exports = { isAggregatorBlind, roundupExpected, countMajorOutlets, majorOutletCountFor, BLIND_AFTER_HOURS, BLIND_UNTIL_DAYS, MIN_MAJOR_OUTLETS };
+module.exports = { isAggregatorBlind, roundupExpected, countMajorOutlets, majorOutletCountFor, currentRunStart, BLIND_AFTER_HOURS, BLIND_UNTIL_DAYS, MIN_MAJOR_OUTLETS };
