@@ -13,7 +13,7 @@
  *   tried in round 1 is not retried in round 2) and first lands what an earlier killed
  *   round accepted but never committed (see driver "adopt").
  * - Checkpoints: the driver commits+pushes every <=10 accepted reviews or <=10 minutes.
- * - Stops after two failed pushes, when the spend cap is used up, or when a round attempts nothing.
+ * - Stops after two failed pushes or a round that attempts nothing. A spent paid cap (--bd-cap/--serp-cap) switches later rounds to free-only (REFETCH_FREE,BROWSER_SESSION,ARCHIVE; BRO-8628).
  * - One counts-only summary row per round -> <state dir>/batch-rounds.jsonl (and stdout).
  *
  * Lane spend caps (--bd-cap/--serp-cap) are PER LANE: give each lane its share of the nightly's budget.
@@ -88,8 +88,11 @@ function main() {
     const d = B.stopDecision({ failedPushes, spend, cap: CAP, roundsDone: round - 1, rounds: ROUNDS, lastRoundWork: round === 1 ? 1 : lastWork });
     if (d.stop) { stopWhy = d.why; break; }
     const rem = B.remainingBudget(CAP, spend);
-    // The driver reads BD_REQ_BUDGET/SERP_QUERY_BUDGET=0 as "no cap": a spent budget must stop here, never reach it.
-    if (rem.bd === 0 || rem.serp === 0) { stopWhy = `spend cap reached (BD left ${rem.bd}, SERP left ${rem.serp})`; break; }
+    // The driver reads BD_REQ_BUDGET/SERP_QUERY_BUDGET=0 as "no cap": a spent budget is never passed on.
+    // BRO-8628: it switches the round to free-only strategies instead of stopping the batch.
+    const mode = B.roundMode(CAP, spend);
+    const driverArgs = mode === 'free_only' ? B.freeOnlyArgs(passthrough) : passthrough;
+    if (!driverArgs) { stopWhy = `spend cap reached (BD left ${rem.bd}, SERP left ${rem.serp}) and --strategy has no free route`; break; }
     const sumPath = path.join(STATE_DIR, `batch-${BATCH_ID}-r${round}.json`);
     try { fs.unlinkSync(sumPath); } catch { /* none */ }
     const env = {
@@ -98,14 +101,14 @@ function main() {
       ...(laneOutlets.length ? { GAP_RECOVERY_LANE: '1' } : {}),
       ...(noBrowser ? { GAP_RECOVERY_DISABLE_BROWSER: '1' } : {}),
       TIME_BUDGET_MIN: String(ROUND_BUDGET_MIN),
-      ...(rem.bd != null ? { BD_REQ_BUDGET: String(rem.bd) } : {}),
-      ...(rem.serp != null ? { SERP_QUERY_BUDGET: String(rem.serp) } : {}),
+      ...(rem.bd != null && rem.bd > 0 ? { BD_REQ_BUDGET: String(rem.bd) } : {}),
+      ...(rem.serp != null && rem.serp > 0 ? { SERP_QUERY_BUDGET: String(rem.serp) } : {}),
       ...B.urlFindSpendEnv(rem.serp, process.env), // BRO-8529: the cap must reach URL_FIND's own caps
       ...(ROUND_CEILING ? { GAP_RECOVERY_RUN_CEILING: ROUND_CEILING } : {}),
     };
     const startedAt = new Date().toISOString();
-    log(`round ${round}/${ROUNDS} start (budget ${ROUND_BUDGET_MIN} min${rem.bd != null ? `, BD left ${rem.bd}` : ''}${rem.serp != null ? `, SERP left ${rem.serp}` : ''})`);
-    const r = spawnSync(process.execPath, [path.join(__dirname, 'gap-recovery-driver.js'), `--summary=${sumPath}`, ...passthrough], {
+    log(`round ${round}/${ROUNDS} ${mode} start (budget ${ROUND_BUDGET_MIN} min${rem.bd != null ? `, BD left ${rem.bd}` : ''}${rem.serp != null ? `, SERP left ${rem.serp}` : ''})`);
+    const r = spawnSync(process.execPath, [path.join(__dirname, 'gap-recovery-driver.js'), `--summary=${sumPath}`, ...driverArgs], {
       cwd: path.join(__dirname, '..'), env, stdio: 'inherit', timeout: (ROUND_BUDGET_MIN + 30) * 60000, killSignal: 'SIGTERM',
     });
     const exit = r.status === null ? 1 : r.status;
@@ -117,7 +120,7 @@ function main() {
     lastWork = summary ? (summary.attempted || 0) + (summary.landed || 0) + (summary.adopted || 0) : 1;
     if (!summary) log(`round ${round}: no summary written (exit ${exit}); spend unknown`);
     const post = B.stopDecision({ failedPushes, spend, cap: CAP, roundsDone: round, rounds: ROUNDS, lastRoundWork: lastWork });
-    const row = B.buildRoundRow({ batchId: BATCH_ID, round, startedAt, endedAt: new Date().toISOString(), exit, summary, spendTotal: { ...spend }, stopWhy: post.stop ? post.why : null, adopted: summary ? summary.adopted || 0 : 0, orphansGone: summary ? summary.orphansGone || 0 : 0 });
+    const row = B.buildRoundRow({ mode, batchId: BATCH_ID, round, startedAt, endedAt: new Date().toISOString(), exit, summary, spendTotal: { ...spend }, stopWhy: post.stop ? post.why : null, adopted: summary ? summary.adopted || 0 : 0, orphansGone: summary ? summary.orphansGone || 0 : 0 });
     fs.appendFileSync(ROWS_FILE, JSON.stringify(row) + '\n');
     log(`round ${round} summary: ${JSON.stringify(row)}`);
     if (exit === 3) { stopWhy = 'run lock busy'; break; }

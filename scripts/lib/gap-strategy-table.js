@@ -110,6 +110,9 @@ function browserRouteUsable(flags, runGates) {
  * @param {string|null} [a.only] restrict to one strategy
  * @returns {{strategy: string|null, skipped: Array<{strategy:string, reason:string}>}}
  */
+/** BRO-8628: `only` is one strategy or a comma list (the batch's free-only rounds pass several). */
+function onlyAllows(only, s) { return String(only).split(',').map((x) => x.trim()).includes(s); }
+
 function selectStrategy({ gapClass, hasUrl, hasAdapter, hasAnyAdapter = hasAdapter, freeTierOk = true, paidTierOk = true, recency = null, showAgeDays = null, storedUrlOk = { ok: true, reason: 'not_gated' }, eligible = () => ({ ok: true, reason: 'not_gated' }), runGates = {}, flags = STRATEGY_FLAGS, only = null }) {
   let order = CLASS_STRATEGIES[gapClass] || [];
   // Subscriber outlet (Stage 4): a free refetch of a hard-paywalled page
@@ -144,7 +147,7 @@ function selectStrategy({ gapClass, hasUrl, hasAdapter, hasAnyAdapter = hasAdapt
   if (!hasUrl && order.length && !order.includes('URL_FIND')) order = [...order, 'URL_FIND'];
   const skipped = [];
   for (const s of order) {
-    if (only && s !== only) continue;
+    if (only && !onlyAllows(only, s)) continue;
     const f = flags[s];
     if (!f || !f.enabled) { skipped.push({ strategy: s, reason: 'disabled' }); continue; }
     if (f.historicOnly && recency === 'recent') { skipped.push({ strategy: s, reason: 'disabled_recent' }); continue; }

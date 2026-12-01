@@ -8,7 +8,7 @@
  *  - orphanAccepts: accepted reviews (latest ledger row pending_push) that a killed round
  *    wrote to disk but never committed. The next round adopts and lands them instead of
  *    losing the text or redoing the fetch.
- *  - stopDecision: stop after two failed pushes or when the spend cap is used up.
+ *  - stopDecision: stop after two failed pushes or a round that attempted nothing (BRO-8628: a spent paid cap switches to free-only rounds instead).
  *  - buildRoundRow: one counts-only summary row per round.
  */
 const MAX_ACCEPTS_BETWEEN_CHECKPOINTS = 10;
@@ -50,11 +50,30 @@ function orphanAccepts(pending, io) {
  */
 function stopDecision(s) {
   if (s.failedPushes >= MAX_FAILED_PUSHES) return { stop: true, why: `${s.failedPushes} failed pushes` };
-  if (s.cap && s.cap.bd != null && s.spend.bd >= s.cap.bd) return { stop: true, why: `spend cap: Bright Data ${s.spend.bd}/${s.cap.bd}` };
-  if (s.cap && s.cap.serp != null && s.spend.serp >= s.cap.serp) return { stop: true, why: `spend cap: SERP ${s.spend.serp}/${s.cap.serp}` };
+  // BRO-8628: a spent paid cap no longer stops the batch; the next round runs free-only (see roundMode).
   if (s.roundsDone >= s.rounds) return { stop: true, why: 'rounds complete' };
   if (s.roundsDone > 0 && s.lastRoundWork === 0) return { stop: true, why: 'last round attempted nothing (nothing eligible)' };
   return { stop: false, why: null };
+}
+
+/** Strategies that spend nothing paid (no Bright Data, no SERP). URL_FIND can use paid SERP, so it is out. */
+const FREE_ONLY_STRATEGIES = Object.freeze(['REFETCH_FREE', 'BROWSER_SESSION', 'ARCHIVE']);
+
+/**
+ * BRO-8628: 'paid' while every capped paid lane has budget left, else 'free_only'.
+ * A cap of 0 (or a spent one) is exhausted: the driver reads 0 as unlimited, so it is never passed on.
+ */
+function roundMode(cap, spend) {
+  const gone = (c, u) => c != null && u >= c;
+  return gone(cap.bd, spend.bd) || gone(cap.serp, spend.serp) ? 'free_only' : 'paid';
+}
+
+/** Driver args for a free-only round: replaces any operator --strategy with the free subset it allows. */
+function freeOnlyArgs(passthrough) {
+  const op = (passthrough.find((a) => a.startsWith('--strategy=')) || '').slice(11).split(',').map((x) => x.trim()).filter(Boolean);
+  const keep = op.length ? FREE_ONLY_STRATEGIES.filter((x) => op.includes(x)) : [...FREE_ONLY_STRATEGIES];
+  if (!keep.length) return null; // the operator asked only for paid strategies: nothing free to run
+  return [...passthrough.filter((a) => !a.startsWith('--strategy=')), `--strategy=${keep.join(',')}`];
 }
 
 /** Remaining per-round env budgets from the batch-level cap. */
@@ -63,10 +82,10 @@ function remainingBudget(cap, spend) {
   return { bd: rem(cap.bd, spend.bd, null), serp: rem(cap.serp, spend.serp, null) };
 }
 
-function buildRoundRow({ batchId, round, startedAt, endedAt, exit, summary, spendTotal, stopWhy = null, adopted = 0, orphansGone = 0 }) {
+function buildRoundRow({ mode = 'paid', batchId, round, startedAt, endedAt, exit, summary, spendTotal, stopWhy = null, adopted = 0, orphansGone = 0 }) {
   const s = summary || {};
   return {
-    ts: endedAt, batchId, round, startedAt, endedAt, exit,
+    ts: endedAt, batchId, round, mode, startedAt, endedAt, exit,
     attempted: s.attempted || 0, accepted: s.accepted || 0, landed: s.landed || 0,
     byStrategy: Object.fromEntries(Object.entries(s.byStrategy || {}).map(([k, v]) => [k, { attempted: v.attempted, accepted: v.accepted }])),
     adopted, orphansGone,
@@ -116,4 +135,4 @@ function urlFindSpendEnv(remSerp, env = process.env) {
   return out;
 }
 
-module.exports = { urlFindSpendEnv, roundSpend, outletsFromArgs, checkpointCadence, orphanAccepts, stopDecision, remainingBudget, buildRoundRow, MAX_ACCEPTS_BETWEEN_CHECKPOINTS, MAX_MINUTES_BETWEEN_CHECKPOINTS, MAX_FAILED_PUSHES };
+module.exports = { roundMode, freeOnlyArgs, FREE_ONLY_STRATEGIES, urlFindSpendEnv, roundSpend, outletsFromArgs, checkpointCadence, orphanAccepts, stopDecision, remainingBudget, buildRoundRow, MAX_ACCEPTS_BETWEEN_CHECKPOINTS, MAX_MINUTES_BETWEEN_CHECKPOINTS, MAX_FAILED_PUSHES };

@@ -36,8 +36,9 @@ test('stopDecision: two failed pushes, either spend cap, rounds done, an idle ro
   assert.equal(B.stopDecision(base).stop, false);
   assert.match(B.stopDecision({ ...base, failedPushes: 1 }).why || 'go', /go/);
   assert.match(B.stopDecision({ ...base, failedPushes: 2 }).why, /failed pushes/);
-  assert.match(B.stopDecision({ ...base, spend: { bd: 25, serp: 0 } }).why, /Bright Data/);
-  assert.match(B.stopDecision({ ...base, spend: { bd: 0, serp: 61 } }).why, /SERP/);
+  // BRO-8628: a spent cap no longer stops; roundMode routes it to free-only rounds.
+  assert.equal(B.stopDecision({ ...base, spend: { bd: 25, serp: 0 } }).stop, false);
+  assert.equal(B.roundMode(base.cap, { bd: 0, serp: 61 }), 'free_only');
   assert.match(B.stopDecision({ ...base, roundsDone: 3 }).why, /rounds complete/);
   assert.match(B.stopDecision({ ...base, lastRoundWork: 0 }).why, /nothing eligible/);
   assert.equal(B.stopDecision({ ...base, cap: { bd: null, serp: null }, spend: { bd: 999, serp: 999 } }).stop, false);
@@ -62,8 +63,7 @@ test('orphanAccepts: an equal-length dirty file with a different hash is NOT ado
 test('BRO-7962: a round that is allowed to run never gets a 0 budget (0 means "no cap" to the driver)', () => {
   for (const cb of [null, 0, 1, 25]) for (const cs of [null, 0, 1, 60]) for (const ub of [0, 1, 24, 25, 30]) for (const us of [0, 1, 59, 60, 70]) {
     const cap = { bd: cb, serp: cs }; const spend = { bd: ub, serp: us };
-    const d = B.stopDecision({ failedPushes: 0, spend, cap, roundsDone: 0, rounds: 3, lastRoundWork: 1 });
-    if (d.stop) continue;
+    if (B.roundMode(cap, spend) === 'free_only') continue; // BRO-8628: free-only rounds pass no paid budget at all
     const rem = B.remainingBudget(cap, spend);
     assert.ok(rem.bd !== 0 && rem.serp !== 0, JSON.stringify({ cap, spend, rem }));
   }
