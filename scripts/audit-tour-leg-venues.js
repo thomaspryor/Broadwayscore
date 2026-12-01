@@ -43,7 +43,7 @@ function isUndeclaredTourRejection(d, show) {
   if (!d || d.wrongProduction !== true || d.wrongProductionManualClear) return false;
   if (Array.isArray(show.tourLegs) && show.tourLegs.length) return false;
   if (d.rejectionReason !== 'wrong_production') return false;
-  return /\btour(ing)?\b/i.test(d.rejectionReasoning || '');
+  return /\btour(s|ed|ing)?\b/i.test(d.rejectionReasoning || '');
 }
 
 function audit({ showFilter = null } = {}) {
