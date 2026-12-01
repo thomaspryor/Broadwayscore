@@ -3,7 +3,7 @@
     "postedDetection": "ok",
     "postedDetectionFailingSince": null,
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-12-01T05:26:16.918Z"
+    "lastRun": "2026-12-01T07:15:32.874Z"
   },
   "drafts": {
     "whos-afraid-of-virginia-woolf-west-end-2026": {
@@ -4164,33 +4164,35 @@
       "showTitle": "A Kidman Carol",
       "market": "off-broadway",
       "subreddit": "offbroadwayNYC",
-      "score": 74,
-      "reviewCount": 8,
+      "score": 73,
+      "reviewCount": 7,
       "url": "https://broadwayscorecard.com/show/a-kidman-carol-off-broadway",
-      "notability": 7,
+      "notability": 12,
       "createdAt": "2026-12-01T03:31:09.499Z",
       "status": "ready",
-      "source": "claude-sonnet-5-5",
-      "lintProblems": [],
-      "title": "Reviews are in for A Kidman Carol. 74/100 from 8 critics, and TheaterMania calls it the kind of show for after a boozy dinner on Ninth Avenue",
-      "body": "It opened at New World Stages, and I found 8 reviews: 0 raves, 6 positive, 2 mixed, 0 negative. Audiences are at a B- (across Mezzanine, Show Score, and Theatr).\n\nhttps://broadwayscorecard.com/show/a-kidman-carol-off-broadway\n\nLane Williamson at Exeunt Magazine called it \"a fresh, unique retelling.\" Robert Hofler at TheWrap wrote \"It's a wild ride with Zak's concept often much better than Zak's one-liners.\" And Zachary Stewart at TheaterMania said it's \"still a larf, the kind of show you can enjoy with your friends after a boozy dinner on Ninth Avenue.\"\n\nSo nobody's calling it a masterpiece, but it sounds like a fun, silly time. Which I'm fine with in December. Anyone seen it?\n\nI haven't seen this one yet, and I'm leaning toward going.",
-      "why": "The TheaterMania 'boozy dinner on Ninth Avenue' line gives the 74 a vibe instead of just a number, and the post stays modest about a small, fun holiday show.",
-      "expectedPushback": "Only 8 reviews for a parody show, and a 74 doesn't tell me anything about whether it's actually funny.",
-      "suggestedReply": "Fair, 8 is a small pile, and I mostly wanted to share what the critics actually wrote. The Critic Score is just a weighted average of the published reviews, so the quotes tell you more about whether it's your kind of funny.",
-      "personalLines": [
-        "I haven't seen this one yet, and I'm leaning toward going.",
-        "I haven't seen this one yet, so I'm still undecided on it.",
-        "I haven't seen this one yet. Sounds like a fun one with friends, so I'm curious."
+      "source": "template",
+      "lintProblems": [
+        "body has number 80 that is not in the fact sheet",
+        "body: quote not found in the reviews: \"overstuffs its slender parody like a Christmas turkey that c\""
       ],
-      "submitUrl": "https://www.reddit.com/r/offbroadwayNYC/submit?type=TEXT&title=Reviews+are+in+for+A+Kidman+Carol.+74%2F100+from+8+critics%2C+and+TheaterMania+calls+it+the+kind+of+show+for+after+a+boozy+dinner+on+Ninth+Avenue&text=It+opened+at+New+World+Stages%2C+and+I+found+8+reviews%3A+0+raves%2C+6+positive%2C+2+mixed%2C+0+negative.+Audiences+are+at+a+B-+%28across+Mezzanine%2C+Show+Score%2C+and+Theatr%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fa-kidman-carol-off-broadway%0A%0ALane+Williamson+at+Exeunt+Magazine+called+it+%22a+fresh%2C+unique+retelling.%22+Robert+Hofler+at+TheWrap+wrote+%22It%27s+a+wild+ride+with+Zak%27s+concept+often+much+better+than+Zak%27s+one-liners.%22+And+Zachary+Stewart+at+TheaterMania+said+it%27s+%22still+a+larf%2C+the+kind+of+show+you+can+enjoy+with+your+friends+after+a+boozy+dinner+on+Ninth+Avenue.%22%0A%0ASo+nobody%27s+calling+it+a+masterpiece%2C+but+it+sounds+like+a+fun%2C+silly+time.+Which+I%27m+fine+with+in+December.+Anyone+seen+it%3F%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+leaning+toward+going.",
-      "oldRedditSubmitUrl": "https://old.reddit.com/r/offbroadwayNYC/submit?selftext=true&title=Reviews+are+in+for+A+Kidman+Carol.+74%2F100+from+8+critics%2C+and+TheaterMania+calls+it+the+kind+of+show+for+after+a+boozy+dinner+on+Ninth+Avenue&text=It+opened+at+New+World+Stages%2C+and+I+found+8+reviews%3A+0+raves%2C+6+positive%2C+2+mixed%2C+0+negative.+Audiences+are+at+a+B-+%28across+Mezzanine%2C+Show+Score%2C+and+Theatr%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fa-kidman-carol-off-broadway%0A%0ALane+Williamson+at+Exeunt+Magazine+called+it+%22a+fresh%2C+unique+retelling.%22+Robert+Hofler+at+TheWrap+wrote+%22It%27s+a+wild+ride+with+Zak%27s+concept+often+much+better+than+Zak%27s+one-liners.%22+And+Zachary+Stewart+at+TheaterMania+said+it%27s+%22still+a+larf%2C+the+kind+of+show+you+can+enjoy+with+your+friends+after+a+boozy+dinner+on+Ninth+Avenue.%22%0A%0ASo+nobody%27s+calling+it+a+masterpiece%2C+but+it+sounds+like+a+fun%2C+silly+time.+Which+I%27m+fine+with+in+December.+Anyone+seen+it%3F%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+leaning+toward+going.",
+      "title": "7 reviews are in for A Kidman Carol. 73/100",
+      "body": "It opened at New World Stages, and I found 7 reviews: 6 positive, 1 mixed. That works out to a 73/100.\n\nCritics find *A Kidman Carol* a campy, queer-coded delight, Sharp and Mindelle earn praise, though some feel the pop-culture barrage outstays its welcome.\n\nAudiences are at a B- (across Mezzanine, Show Score, and Theatr).\n\nCulture Sauce is the lone holdout.\n\nI haven't seen it yet. Anyone been?\n\nhttps://broadwayscorecard.com/show/a-kidman-carol-off-broadway",
+      "why": "Template fallback: plain roundup with the score, breakdown and critic consensus.",
+      "expectedPushback": "Someone may say numbers can't capture theater.",
+      "suggestedReply": "Totally fair, the number is just a quick way to see where critics landed. Which review do you think got it most right?",
+      "personalLines": [
+        "I haven't seen it yet, and now I really want to.",
+        "Still undecided on going to this one."
+      ],
+      "submitUrl": "https://www.reddit.com/r/offbroadwayNYC/submit?type=TEXT&title=7+reviews+are+in+for+A+Kidman+Carol.+73%2F100&text=It+opened+at+New+World+Stages%2C+and+I+found+7+reviews%3A+6+positive%2C+1+mixed.+That+works+out+to+a+73%2F100.%0A%0ACritics+find+*A+Kidman+Carol*+a+campy%2C+queer-coded+delight%2C+Sharp+and+Mindelle+earn+praise%2C+though+some+feel+the+pop-culture+barrage+outstays+its+welcome.%0A%0AAudiences+are+at+a+B-+%28across+Mezzanine%2C+Show+Score%2C+and+Theatr%29.%0A%0ACulture+Sauce+is+the+lone+holdout.%0A%0AI+haven%27t+seen+it+yet.+Anyone+been%3F%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fa-kidman-carol-off-broadway",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/offbroadwayNYC/submit?selftext=true&title=7+reviews+are+in+for+A+Kidman+Carol.+73%2F100&text=It+opened+at+New+World+Stages%2C+and+I+found+7+reviews%3A+6+positive%2C+1+mixed.+That+works+out+to+a+73%2F100.%0A%0ACritics+find+*A+Kidman+Carol*+a+campy%2C+queer-coded+delight%2C+Sharp+and+Mindelle+earn+praise%2C+though+some+feel+the+pop-culture+barrage+outstays+its+welcome.%0A%0AAudiences+are+at+a+B-+%28across+Mezzanine%2C+Show+Score%2C+and+Theatr%29.%0A%0ACulture+Sauce+is+the+lone+holdout.%0A%0AI+haven%27t+seen+it+yet.+Anyone+been%3F%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fa-kidman-carol-off-broadway",
       "crosspostSubreddit": "Broadway",
-      "crosspostSubmitUrl": "https://www.reddit.com/r/Broadway/submit?type=TEXT&title=Reviews+are+in+for+A+Kidman+Carol.+74%2F100+from+8+critics%2C+and+TheaterMania+calls+it+the+kind+of+show+for+after+a+boozy+dinner+on+Ninth+Avenue&text=It+opened+at+New+World+Stages%2C+and+I+found+8+reviews%3A+0+raves%2C+6+positive%2C+2+mixed%2C+0+negative.+Audiences+are+at+a+B-+%28across+Mezzanine%2C+Show+Score%2C+and+Theatr%29.%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fa-kidman-carol-off-broadway%0A%0ALane+Williamson+at+Exeunt+Magazine+called+it+%22a+fresh%2C+unique+retelling.%22+Robert+Hofler+at+TheWrap+wrote+%22It%27s+a+wild+ride+with+Zak%27s+concept+often+much+better+than+Zak%27s+one-liners.%22+And+Zachary+Stewart+at+TheaterMania+said+it%27s+%22still+a+larf%2C+the+kind+of+show+you+can+enjoy+with+your+friends+after+a+boozy+dinner+on+Ninth+Avenue.%22%0A%0ASo+nobody%27s+calling+it+a+masterpiece%2C+but+it+sounds+like+a+fun%2C+silly+time.+Which+I%27m+fine+with+in+December.+Anyone+seen+it%3F%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+leaning+toward+going.",
-      "emailedAt": "2026-12-01T04:31:33.095Z",
-      "emailedScore": 74,
-      "emailedReviewCount": 8,
-      "reminderAt": "2026-12-01T04:31:33.095Z",
-      "updateCount": 1
+      "crosspostSubmitUrl": "https://www.reddit.com/r/Broadway/submit?type=TEXT&title=7+reviews+are+in+for+A+Kidman+Carol.+73%2F100&text=It+opened+at+New+World+Stages%2C+and+I+found+7+reviews%3A+6+positive%2C+1+mixed.+That+works+out+to+a+73%2F100.%0A%0ACritics+find+*A+Kidman+Carol*+a+campy%2C+queer-coded+delight%2C+Sharp+and+Mindelle+earn+praise%2C+though+some+feel+the+pop-culture+barrage+outstays+its+welcome.%0A%0AAudiences+are+at+a+B-+%28across+Mezzanine%2C+Show+Score%2C+and+Theatr%29.%0A%0ACulture+Sauce+is+the+lone+holdout.%0A%0AI+haven%27t+seen+it+yet.+Anyone+been%3F%0A%0Ahttps%3A%2F%2Fbroadwayscorecard.com%2Fshow%2Fa-kidman-carol-off-broadway",
+      "emailedAt": "2026-12-01T07:16:39.694Z",
+      "reminderAt": "2026-12-01T07:16:39.694Z",
+      "emailedScore": 73,
+      "emailedReviewCount": 7,
+      "updateCount": 2
     }
   }
 }
