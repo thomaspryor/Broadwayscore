@@ -1,16 +1,15 @@
 {
   "processed": [
-    "the-jungle-book-west-end-2026/nytimes--unknown.json"
+    "other-bodies-off-broadway-2026/off-off-online--unknown.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [],
-    "amp": [],
-    "browserbase": [
-      "data/review-texts/the-jungle-book-west-end-2026/nytimes--unknown.json",
-      "the-jungle-book-west-end-2026/nytimes--unknown.json"
+    "playwright": [
+      "other-bodies-off-broadway-2026/off-off-online--unknown.json"
     ],
+    "amp": [],
+    "browserbase": [],
     "directCookies": [],
     "scrapingdog": [],
     "scrapingbee": [],
@@ -18,19 +17,7 @@
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-01T03:11:09.594Z",
-  "lastProcessed": "the-jungle-book-west-end-2026/nytimes--unknown.json",
-  "log": [
-    {
-      "t": "2026-12-01T03:11:17.617Z",
-      "event": "bb-session",
-      "session": "2207fee7",
-      "url": "https://www.nytimes.com/2026/11/28/theater/jungle-book-national-theatre-indhu-ru"
-    },
-    {
-      "t": "2026-12-01T03:11:17.762Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    }
-  ]
+  "startTime": "2026-12-01T03:15:14.584Z",
+  "lastProcessed": "other-bodies-off-broadway-2026/off-off-online--unknown.json",
+  "log": []
 }
