@@ -35,15 +35,22 @@ test('urlYearsExcludingTitle drops the title year from the real 1972 BWW and Cul
   assert.deepEqual(urlYearsExcludingTitle('https://culturesauce.com/summer-1976-laura-linney-jessica-hecht-review/', { title: 'Summer, 1976' }), []);
   // Without the title, the old behaviour (1972 read as a year) is reproduced.
   assert.deepEqual(urlYearsExcludingTitle('https://x.com/World-Premiere-of-1972-20261105', null), [1972]);
+  // Adjacent years are both read (old match(/g) consumed the shared separator).
+  assert.deepEqual(urlYearsExcludingTitle('https://x.com/review-2019-2020-season/', null), [2019, 2020]);
   // A real date year on a title-year show is still read.
   assert.deepEqual(urlYearsExcludingTitle('https://variety.com/2014/legit/reviews/1984-review/', { title: '1984' }), [2014]);
 });
 
 test('urlYearNoteIsShowTitleYear parses the standalone-guard note', () => {
   const note = 'URL contains year 1972 but show opens in 2026 — likely review of different production';
-  assert.equal(urlYearNoteIsShowTitleYear(note, SHOW_1972), true);
-  assert.equal(urlYearNoteIsShowTitleYear('URL contains year 2014 but show opens in 2026', SHOW_1972), false);
-  assert.equal(urlYearNoteIsShowTitleYear(undefined, SHOW_1972), false);
+  const bww = 'https://www.broadwayworld.com/boston/article/Review-World-Premiere-of-1972-20261105';
+  assert.equal(urlYearNoteIsShowTitleYear(note, SHOW_1972, bww), true);
+  // Note alone is never enough.
+  assert.equal(urlYearNoteIsShowTitleYear(note, SHOW_1972), false);
+  // A real old year elsewhere in the URL keeps the flag (1960 is a genuine signal).
+  assert.equal(urlYearNoteIsShowTitleYear(note, SHOW_1972, 'https://x.com/1960/05/1972-review'), false);
+  assert.equal(urlYearNoteIsShowTitleYear('URL contains year 2014 but show opens in 2026', SHOW_1972, 'https://x.com/2014/a'), false);
+  assert.equal(urlYearNoteIsShowTitleYear(undefined, SHOW_1972, bww), false);
 });
 
 test('shouldAutoClearWrongProductionUrlYear clears a title-year flag in any market, keeps vetoes', () => {

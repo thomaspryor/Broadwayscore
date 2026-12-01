@@ -45,14 +45,19 @@ function isShowTitleYear(year, input) {
 }
 
 /**
- * True when a "URL contains year N ..." wrongProductionNote names a year that
- * is part of the show's title, i.e. the flag came from the title, not the
- * article date.
+ * True when a "URL contains year N but show opens in Y" wrongProductionNote
+ * came only from the show's own title: N is a title year AND, with title
+ * years removed, the URL has no other year more than 2 from Y (the
+ * standalone guard's own threshold). Without `url` the second check cannot
+ * run, so the answer is false (never clear on the note alone).
  */
-function urlYearNoteIsShowTitleYear(note, input) {
-  if (!note || typeof note !== 'string') return false;
-  const m = note.match(/URL contains year (\d{4})/);
-  return !!m && isShowTitleYear(parseInt(m[1], 10), input);
+function urlYearNoteIsShowTitleYear(note, input, url) {
+  if (!note || typeof note !== 'string' || !url) return false;
+  const m = note.match(/URL contains year (\d{4})(?: but show opens in (\d{4}))?/);
+  if (!m || !isShowTitleYear(parseInt(m[1], 10), input)) return false;
+  if (!m[2]) return false;
+  const showYear = parseInt(m[2], 10);
+  return !urlYearsExcludingTitle(url, input).some((y) => Math.abs(y - showYear) > 2);
 }
 
 /**

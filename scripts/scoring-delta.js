@@ -1120,7 +1120,7 @@ function decideInclusion(review, show, guards, filePath) {
   if (!wrongProductionCleared && review.wrongProduction === true
       && review.wrongProductionNote && review.wrongProductionNote.includes('URL contains year')
       && (isLondonMarket(show?.category) || show?.category === 'off-broadway'
-        || urlYearNoteIsShowTitleYear(review.wrongProductionNote, show))
+        || urlYearNoteIsShowTitleYear(review.wrongProductionNote, show, review.url))
       && typeof autoClear.shouldAutoClearWrongProductionUrlYear === 'function') {
     const cvBlocksClear = typeof guards.cvBlocksUkWrongProductionAutoClear === 'function'
       ? guards.cvBlocksUkWrongProductionAutoClear(review.contentVerification)
@@ -1129,7 +1129,7 @@ function decideInclusion(review, show, guards, filePath) {
       || isEvergreenListingUrl(review.url));
     wrongProductionCleared = autoClear.shouldAutoClearWrongProductionUrlYear(review, {
       isLondonOrOffBroadway: isLondonMarket(show?.category) || show?.category === 'off-broadway',
-      urlYearIsShowTitleYear: urlYearNoteIsShowTitleYear(review.wrongProductionNote, show),
+      urlYearIsShowTitleYear: urlYearNoteIsShowTitleYear(review.wrongProductionNote, show, review.url),
       cvBlocksClear,
       isShowListingUrl,
       classA: classAVeto(guards)(review, show),

@@ -3614,7 +3614,7 @@ const processShowBody = (showId) => {
       // by scoring-delta.js; shouldAutoClearWrongProductionUrlYear existed but was dead code.
       // BRO-8591: also self-heals flags whose year came from the show's own title
       // ("URL contains year 1972" on the show "1972"), in every market.
-      const wpUrlYearIsTitleYear = urlYearNoteIsShowTitleYear(data.wrongProductionNote, showById[showId]);
+      const wpUrlYearIsTitleYear = urlYearNoteIsShowTitleYear(data.wrongProductionNote, showById[showId], data.url);
       if (data.wrongProduction === true && data.wrongProductionNote && data.wrongProductionNote.includes('URL contains year')
           && (isLondonMarket(showCat) || showCat === 'off-broadway' || wpUrlYearIsTitleYear)) {
         // Shared with the UK-URL auto-clear below — includes the high-confidence
