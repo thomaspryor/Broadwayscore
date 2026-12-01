@@ -3,6 +3,15 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 const require = createRequire(import.meta.url);
+// BRO-8597: the opening-window helpers read the show registry; point it at a
+// fixture so a bot commit to the live data/shows.json cannot turn this red (BRO-8107).
+const { useShowsFixture } = require('./shows-json-fixture');
+process.on('exit', useShowsFixture([
+  { id: 'catarina-west-end-2026', title: 'Catarina and the Beauty of Killing Fascists', category: 'west-end', openingDate: '2026-09-21' },
+  { id: 'a-kidman-carol-off-broadway-2026', title: 'A Kidman Carol', category: 'off-broadway', openingDate: '2026-11-30' },
+  { id: 'wicked-broadway-2003', title: 'Wicked', category: 'broadway', openingDate: '2003-10-30' },
+  { id: 'the-cherry-orchard-west-end-2026', title: 'The Cherry Orchard', category: 'west-end', venue: 'Harold Pinter Theatre', openingDate: '2026-10-13' },
+]));
 const { googleNewsRssUrl, parseGoogleNewsItems, publisherUrlFromPage, discoverGoogleNewsReviews, isReviewHeadline } = require('./google-news-rss');
 const show = { id: 'catarina-west-end-2026', title: 'Catarina and the Beauty of Killing Fascists', category: 'west-end', openingDate: '2026-09-21', previewsStartDate: '2026-09-19' };
 const now = new Date('2026-09-22T02:00:00Z');
