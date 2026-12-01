@@ -106,7 +106,7 @@ const REGISTERED_FLAGS = [
   },
   // 'related-shows-position' entry removed 2026-12-01 (BRO-5989 conclusion):
   // at the pre-registered 3,140 per arm the compact row after the reviews card
-  // made no difference (control 466/3949 = 11.8%, compact-after-reviews
+  // showed no detectable difference (control 466/3949 = 11.8%, compact-after-reviews
   // 467/3992 = 11.7%, p = 0.89). Owner chose control; RelatedShowsCompactAB and
   // the flag read were deleted from src/, so per this file's convention the
   // entry is deleted outright. The PostHog flag (id 992842) is archived

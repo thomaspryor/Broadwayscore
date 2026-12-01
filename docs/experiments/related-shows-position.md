@@ -30,6 +30,10 @@ Do not change rollout, stop the flag, or declare a winner without the owner (`me
 
 ## Result monitor (BRO-6271)
 
+**Retired 2026-12-01 (BRO-8609).** The commands below were deleted with the
+experiment. To rerun them, check out commit `72a904118f2` (main just before
+removal), where both scripts and their libs still exist.
+
 Readout: `node scripts/analyze-related-shows-ab.js --json`. The cumulative
 query selects each person's first `related_shows_ab_exposed` session after
 the cutover. The denominator is exposed people; the numerator is people
@@ -80,7 +84,14 @@ Read out at the pre-registered stopping n (3,140 per arm), data window
 
 Two-sided z = -0.14, p = 0.89. Flag health ok, 0 people in both arms,
 missing first-session pageviews 3.4% / 3.5% (inside the 10% / 2-point
-limits). No detectable effect.
+limits). No detectable effect: the difference is -0.1 points with a 95%
+confidence interval of about -1.5 to +1.3 points, so an effect smaller than
+roughly 1.5 points either way is not ruled out.
+
+The frozen state file holds the monitor's last snapshot (2026-12-01 03:40Z:
+3,942 / 3,990 exposed, p = 0.871). The table above is a later run of the
+analyzer the same day, so the counts differ slightly; both are past the
+stopping n and agree on the result.
 
 Owner decision (2026-12-01): keep control. `RelatedShowsCompactAB`, the page
 wiring, the monitor step in `monitor-gate-ab.yml`, and the analysis/monitor
@@ -88,3 +99,7 @@ scripts and tests were removed. `data/audit/related-shows-ab-monitor-state.json`
 is kept frozen as the historical readout. The PostHog flag (id 992842) is
 archived (active:false), not deleted, for reproducibility. The bottom
 "Shows You Might Like" sections are unchanged.
+
+Rollback: reverting the removal commit alone is not enough. The flag is
+inactive, so the component would see no variant and stay on control. Revert
+the commit and set flag 992842 back to active with its 50/50 split.

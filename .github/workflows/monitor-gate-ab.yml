@@ -19,8 +19,8 @@ name: Weekly A/B Monitors
 # scripts/lib/ticket-ab-monitor-rules.js.
 #
 # The related-shows-position A/B (BRO-5989, "Step 2" after that) concluded
-# 2026-12-01: at the pre-registered 3,140 people per arm the compact row made no
-# difference (11.8% vs 11.7%, p=0.89) and the owner kept the page without it
+# 2026-12-01: at the pre-registered 3,140 people per arm the compact row showed no
+# detectable difference (11.8% vs 11.7%, p=0.89) and the owner kept the page without it
 # (see docs/experiments/related-shows-position.md "Conclusion"). Its monitor
 # step was removed the same way, along with scripts/monitor-related-shows-ab.js,
 # scripts/analyze-related-shows-ab.js and their rules/analysis libs.
