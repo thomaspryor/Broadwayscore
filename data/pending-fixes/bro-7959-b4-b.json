@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7959-b4-b",
   "planId": "01ec61e5-0c90-4810-9fde-1fd663470519",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-01T01:04:36.347Z",
   "submitter": {
     "name": null,
@@ -233,5 +233,126 @@
         "description": "BRO-7959: Time Out London review dated December 10th, 2025 of the Young Vic run (url https://www.timeout.com/london/theatre/bengal-tiger-at-the-baghdad-zoo-review); falls inside bengal-tiger-at-the-baghdad-zoo-off-west-end-2025 (2025-12-02..2026-01-31), not bengal-tiger-at-the-baghdad-zoo-2011."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-01T03:41:46.618Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added bengal-tiger-at-the-baghdad-zoo-off-west-end-2025"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bengal-tiger-at-the-baghdad-zoo-2011/broadwayworld--franco-milazzo.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bengal-tiger-at-the-baghdad-zoo-2011/broadwayworld--franco-milazzo.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved bengal-tiger-at-the-baghdad-zoo-2011/broadwayworld--franco-milazzo.json → bengal-tiger-at-the-baghdad-zoo-off-west-end-2025/broadwayworld--franco-milazzo.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bengal-tiger-at-the-baghdad-zoo-2011/london-theatre--matt-wolf.json wrongProductionManualClear: true -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bengal-tiger-at-the-baghdad-zoo-2011/london-theatre--matt-wolf.json wrongProduction: true -> false"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved bengal-tiger-at-the-baghdad-zoo-2011/london-theatre--matt-wolf.json → bengal-tiger-at-the-baghdad-zoo-off-west-end-2025/london-theatre--matt-wolf.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bengal-tiger-at-the-baghdad-zoo-2011/standard--nick-curtis.json wrongProductionManualClear: true -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bengal-tiger-at-the-baghdad-zoo-2011/standard--nick-curtis.json wrongProduction: true -> false"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved bengal-tiger-at-the-baghdad-zoo-2011/standard--nick-curtis.json → bengal-tiger-at-the-baghdad-zoo-off-west-end-2025/standard--nick-curtis.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bengal-tiger-at-the-baghdad-zoo-2011/telegraph--dzifa-benson.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bengal-tiger-at-the-baghdad-zoo-2011/telegraph--dzifa-benson.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved bengal-tiger-at-the-baghdad-zoo-2011/telegraph--dzifa-benson.json → bengal-tiger-at-the-baghdad-zoo-off-west-end-2025/telegraph--dzifa-benson.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bengal-tiger-at-the-baghdad-zoo-2011/thestage--siobhan-murphy.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bengal-tiger-at-the-baghdad-zoo-2011/thestage--siobhan-murphy.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved bengal-tiger-at-the-baghdad-zoo-2011/thestage--siobhan-murphy.json → bengal-tiger-at-the-baghdad-zoo-off-west-end-2025/thestage--siobhan-murphy.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bengal-tiger-at-the-baghdad-zoo-2011/whatsonstage--lucinda-everett.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bengal-tiger-at-the-baghdad-zoo-2011/whatsonstage--lucinda-everett.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved bengal-tiger-at-the-baghdad-zoo-2011/whatsonstage--lucinda-everett.json → bengal-tiger-at-the-baghdad-zoo-off-west-end-2025/whatsonstage--lucinda-everett.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bengal-tiger-at-the-baghdad-zoo-2011/timeout-london--andrzej-lukowski.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bengal-tiger-at-the-baghdad-zoo-2011/timeout-london--andrzej-lukowski.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved bengal-tiger-at-the-baghdad-zoo-2011/timeout-london--andrzej-lukowski.json → bengal-tiger-at-the-baghdad-zoo-off-west-end-2025/timeout-london--andrzej-lukowski.json",
+      "cleared": []
+    }
+  ],
+  "executedIn": "ci"
 }
