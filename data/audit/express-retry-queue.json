@@ -44,7 +44,10 @@
       "outletIds": [
         "thestage"
       ],
-      "attempted": false
+      "attempted": true,
+      "skipped": true,
+      "skipReason": "no-truncated-t1",
+      "attemptedAt": "2026-12-01T08:40:42.227Z"
     },
     {
       "showId": "a-masked-ball-off-west-end-2026",
@@ -58,7 +61,8 @@
       "market": "broadway",
       "queuedAt": "2026-11-30T22:07:23.669Z",
       "dueAt": "2026-12-01T00:07:23.669Z",
-      "attempted": false
+      "attempted": true,
+      "attemptedAt": "2026-12-01T08:40:42.227Z"
     }
   ]
 }
