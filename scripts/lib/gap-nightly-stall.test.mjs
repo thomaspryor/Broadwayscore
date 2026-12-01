@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: replays the real bot-written data/audit/gap-recovery-nightly.jsonl (BRO-8627 acceptance: Nov stall window alerts, 11-30/12-01 do not)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
