@@ -313,7 +313,11 @@ function renderDigestLine(rows, nowMs = Date.now()) {
     return `Review texts: the nightly recovery did not run last night${ran ? ` (last ran ${new Date(ran.ts).toISOString().slice(0, 10)})` : ''}. Needs attention: ${missedRunAlert(real, nowMs).text}.`;
   }
   if (last.status === 'disabled') return 'Review texts: the nightly recovery is switched off.';
-  if (last.status === 'busy') return 'Review texts: the nightly recovery was skipped last night because a manual recovery was running.';
+  if (last.status === 'busy') {
+    // BRO-8627: a busy night carries the stall alert (the Nov incident was busy nights); show it.
+    const ba = (last.alerts || []).map((a) => a.text).filter(Boolean);
+    return `Review texts: the nightly recovery was skipped last night because a manual recovery was running.${ba.length ? ` Needs attention: ${ba.join('; ')}.` : ''}`;
+  }
   const bits = [];
   if (Number.isFinite(last.openRecent)) {
     const prev = lastRanRow(real.slice(0, -1));

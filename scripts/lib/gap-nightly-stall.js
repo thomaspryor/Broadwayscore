@@ -45,7 +45,10 @@ function groupNights(rows) {
 function stallAlert(rows, nowMs = Date.now(), { nights = STALL_NIGHTS, staleHours = STALL_STALE_HOURS } = {}) {
   const real = (rows || []).filter(isReal);
   if (!real.length) return null;
-  const last = real[real.length - 1];
+  // A row with an unparseable ts must not mask staleness: judge age on the newest parseable one.
+  const dated = real.filter((r) => Number.isFinite(Date.parse(r.ts)));
+  if (!dated.length) return { key: 'nightly_stalled', text: 'the nightly recovery ledger has no readable timestamps; check the Mac\'s scheduled job' };
+  const last = dated[dated.length - 1];
   const ageH = (nowMs - Date.parse(last.ts)) / 3600e3;
   if (Number.isFinite(ageH) && ageH > staleHours) {
     return { key: 'nightly_stalled', text: `the nightly recovery has not recorded a run in ${Math.floor(ageH)} hours; check the Mac's scheduled job` };

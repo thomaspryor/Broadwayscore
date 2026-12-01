@@ -58,3 +58,14 @@ test('real ledger replay: Nov stall window alerts, 11-30 and 12-01 do not', () =
   for (const d of ['2026-11-26', '2026-11-27', '2026-11-28']) assert.ok(alertOn(d).every(Boolean) && alertOn(d).length, d);
   for (const d of ['2026-11-30', '2026-12-01']) assert.ok(alertOn(d).at(-1) === null, d);
 });
+test('busy-night stall alert is rendered in the digest line (BRO-8627 review)', () => {
+  const prev = [row('2026-11-25T06:30:00Z', 'busy')];
+  const now = at('2026-11-26T06:30:00Z');
+  const r = N.buildNightlyRow({ runId: 'x', status: 'busy', counts: null, prevRows: prev, ceiling: 60, nowMs: now });
+  assert.match(N.renderDigestLine([...prev, r], now + 3600e3), /Needs attention: .*recovered nothing for 2 nights/);
+});
+test('unparseable latest ts does not mask staleness; failed with recovered>0 is not productive (documented)', () => {
+  const rows = [row('2026-11-25T06:30:00Z', 'ran', 9), row('garbage', 'ran', 9)];
+  assert.ok(stallAlert(rows, at('2026-11-30T00:00:00Z')));
+  assert.ok(stallAlert([row('2026-11-25T06:30:00Z', 'failed', 4), row('2026-11-26T06:30:00Z', 'failed', 4)], at('2026-11-26T07:00:00Z')));
+});
