@@ -267,6 +267,35 @@ function extractMorningStarByline(text) {
   return name ? { name, known: true } : null;
 }
 
+// Chicago Theater and Arts (chicagotheaterandarts.com, BRO-8640): editor Jodie Jacobs posts guest
+// reviews under her own WordPress account, so the page author ("Author Jodie Jacobs Posted on ...") is
+// the uploader, not the critic. A guest post is filed under the "Guest Reviewer" category and names the
+// critic there ("Categories Guest Reviewer Reno Lovison , Reviews"), in a sign-off ("Reviewer: Reno
+// Lovison" / "Reno Lovison For more shows visit Theatre in Chicago"), or as its own category
+// ("Categories Guest Reviewer , Musicals , Reno Lovison , Reviews"). Only guest posts get a credit:
+// Jacobs' own reviews carry no "Guest Reviewer" category and are left alone.
+const CTA_CATS_RE = /\bCategories\s+(.+?)(?:\s+Tags\s|$)/u;
+const CTA_CATEGORY_WORDS = /^(?:guest reviewer|reviews?|theat(?:er|re)|musicals?|plays?|comedy|dance|opera|music|concerts?|events?|entertainment|chicago|family|holiday|film|art|arts|museums?|travel|food|uncategorized)$/i;
+const CTA_SIGNOFF_RE = new RegExp(String.raw`(?:\bReviewer:\s*(${PRINTED_NAME})\s+Author\b|(${PRINTED_NAME})\s+For more shows visit\b)`, "u");
+function extractChicagoTheaterAndArtsByline(text) {
+  if (!text) return null;
+  const tail = String(text).slice(-1500).replace(/\s+/g, " ");
+  const cats = CTA_CATS_RE.exec(tail);
+  if (!cats || !/\bGuest Reviewer\b/.test(cats[1])) return null;
+  const list = cats[1].split(/\s*,\s*/).map((c) => c.trim()).filter(Boolean);
+  const own = list.map((c) => /^Guest Reviewer\s+(.+)$/.exec(c)).find(Boolean);
+  let name = own && printedPerson(own[1]);
+  if (!name) {
+    const sign = CTA_SIGNOFF_RE.exec(tail);
+    name = sign && printedPerson(sign[1] || sign[2]);
+  }
+  if (!name) {
+    const people = list.filter((c) => !CTA_CATEGORY_WORDS.test(c) && new RegExp(String.raw`^${PRINTED_NAME}$`, "u").test(c)).map(printedPerson).filter(Boolean);
+    if (people.length === 1) name = people[0];
+  }
+  return name && !/^jodie jacobs$/i.test(name) ? { name, known: true } : null;
+}
+
 const BYLINE_EXTRACTORS = {
   "plays-international": extractPlaysInternationalByline,
   "theater-scene": extractTheaterSceneByline,
@@ -283,6 +312,7 @@ const BYLINE_EXTRACTORS = {
   "islingtontribune": extractIslingtonTribuneByline,
   "sierz-co-uk": extractSierzByline,
   "the-morning-star": extractMorningStarByline,
+  "chicagotheaterandarts": extractChicagoTheaterAndArtsByline,
 };
 
 /**
@@ -299,6 +329,7 @@ const PRINTED_BYLINE_OVERRIDES = new Map([
   ["artsdesk", { requireUrlSlug: false }],
   ["stage-raw", { requireUrlSlug: false }],
   ["the-show-report", { requireUrlSlug: false }],
+  ["chicagotheaterandarts", { requireUrlSlug: false }],
 ]);
 
 const foldName = (n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
@@ -394,6 +425,7 @@ function otherNamedCriticAtOutlet(seenKeys, outletKey, criticKey) {
 }
 
 module.exports = {
+  extractChicagoTheaterAndArtsByline,
   extractMorningStarByline,
   otherNamedCriticAtOutlet,
   tailCreditBelongsToSibling,
