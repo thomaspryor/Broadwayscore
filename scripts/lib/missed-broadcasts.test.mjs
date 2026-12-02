@@ -11,7 +11,6 @@ const {
   wasCoveredByWeeklyRoundup,
   daysSinceOpening,
   hasCompletedBroadcast,
-  DEFAULT_MAX_ALERT_AGE_DAYS,
 } = require('./missed-broadcasts.js');
 const { useShowsFixture } = require('./shows-json-fixture.js');
 // BRO-8107: the two-argument wasCoveredByWeeklyRoundup calls look the opening date up in shows.json; use an empty fixture, not live data.
@@ -44,16 +43,25 @@ test('daysSinceOpening is TZ-independent (bare YYYY-MM-DD parsed as UTC)', () =>
   assert.strictEqual(daysSinceOpening('not-a-date', NOW), null);
 });
 
-test('flags a qualifying show the pipeline silently dropped', () => {
-  const missed = find();
+test('flags a qualifying show the pipeline silently dropped, and pages it on the 8h sweep', () => {
+  const missed = find({ shows: [show({ openingDate: '2026-09-06' })] }); // 1d: first sweep after opening
   assert.strictEqual(missed.length, 1);
   assert.strictEqual(missed[0].id, 'x-2026');
   assert.strictEqual(missed[0].state, 'never-drafted');
   assert.strictEqual(missed[0].alertable, true);
+  assert.strictEqual(missed[0].alertStage, '8h');
 });
 
-test('does NOT flag while the broadcast window is still live', () => {
-  assert.deepStrictEqual(find({ shows: [show({ openingDate: '2026-09-06' })] }), []);
+test('a show that opened in the 6 days before the sweep is reported but no longer pages (BRO-8703)', () => {
+  const missed = find(); // opened 2026-09-01, 6d ago
+  assert.strictEqual(missed.length, 1);
+  assert.strictEqual(missed[0].state, 'never-drafted');
+  assert.strictEqual(missed[0].alertable, false);
+  assert.strictEqual(missed[0].alertStage, null);
+});
+
+test('does NOT flag on the opening day itself (reviews are not out yet)', () => {
+  assert.deepStrictEqual(find({ shows: [show({ openingDate: '2026-09-07' })] }), []);
 });
 
 // --- state classification: the three causes are NOT interchangeable ---
@@ -166,11 +174,11 @@ test('does NOT flag non-broadcast categories, non-open status, opera, or missing
 test('past the alert bound a show stays REPORTED but stops paging', () => {
   // Bounding the report itself would recreate the original bug at a longer
   // horizon: the show would vanish, still never sent, with nobody told.
-  const aged = show({ openingDate: '2026-08-01' }); // 37d — past the 21d alert bound
+  const aged = show({ openingDate: '2026-08-01' }); // 37d, long past the 24h stage
   const missed = find({ shows: [aged] });
   assert.strictEqual(missed.length, 1, 'still reported');
   assert.strictEqual(missed[0].alertable, false, 'but not alertable');
-  assert.ok(missed[0].daysSinceOpening > DEFAULT_MAX_ALERT_AGE_DAYS);
+  assert.ok(missed[0].daysSinceOpening > 2);
 });
 
 test('drops out of the report entirely past the retention bound', () => {
@@ -207,58 +215,33 @@ test('regression: electra-persona-west-end-2026 as it actually was on 2026-09-07
   assert.strictEqual(missed[0].title, 'Electra / Persona');
   assert.strictEqual(missed[0].daysSinceOpening, 6);
   assert.strictEqual(missed[0].state, 'never-drafted');
-  assert.strictEqual(missed[0].alertable, true);
+  // Paged when it was 6 days old (the original bug). Since BRO-8703 that page only exists on days 1 and 2.
+  assert.strictEqual(missed[0].alertable, false);
 });
 
-test('owner decision 2026-09-13: a stuck West End draft stops paging past 7 days, unlike the 21d default', () => {
-  const stuck = show({ openingDate: '2026-08-28' }); // 10d — past WE's 7d bound, well within the 21d default
+test('BRO-8703: a stuck draft on day 3 or later stays reported but does not page, in both markets', () => {
+  for (const category of ['west-end', 'broadway']) {
+    const stuck = show({ id: 'y-2026', category, openingDate: '2026-08-28' }); // 10d
+    const reviews = reviewsFor('y-2026', 20).map((r, i) => (i === 0 ? { ...r, dtliThumb: 'up' } : r));
+    const missed = findMissedBroadcasts({
+      shows: [stuck],
+      sentShows: { 'y-2026': { completed: true, draftStatus: 'draft', sentAt: null, draftId: 'abc' } },
+      reviews,
+      now: NOW,
+    });
+    assert.strictEqual(missed.length, 1, `${category} still reported`);
+    assert.strictEqual(missed[0].state, 'draft-stuck');
+    assert.strictEqual(missed[0].alertable, false, `${category} stops paging after the 24h stage`);
+  }
+});
+
+test('BRO-8703: a stuck draft on day 2 still pages once more (24h stage)', () => {
   const missed = find({
-    shows: [stuck],
+    shows: [show({ openingDate: '2026-09-05' })],
     sentShows: { 'x-2026': { completed: true, draftStatus: 'draft', sentAt: null, draftId: 'abc' } },
   });
-  assert.strictEqual(missed.length, 1, 'still reported');
   assert.strictEqual(missed[0].state, 'draft-stuck');
-  assert.strictEqual(missed[0].alertable, false, 'stops paging past 7d even though draft-stuck normally bypasses roundup suppression');
-});
-
-test('owner decision 2026-09-13: West End 7d boundary — exactly 7d still pages, 8d does not', () => {
-  const at7 = show({ openingDate: '2026-08-31' }); // exactly 7d before NOW
-  const missed7 = find({ shows: [at7] });
-  assert.strictEqual(missed7[0].daysSinceOpening, 7);
-  assert.strictEqual(missed7[0].ageBoundDays, 7);
-  assert.strictEqual(missed7[0].alertable, true, '7d is still within the bound (age <= bound)');
-
-  const at8 = show({ openingDate: '2026-08-30' }); // exactly 8d before NOW
-  const missed8 = find({ shows: [at8] });
-  assert.strictEqual(missed8[0].daysSinceOpening, 8);
-  assert.strictEqual(missed8[0].alertable, false, '8d is one day past the bound');
-});
-
-test('codex review 2026-09-13: westEndMaxAlertAgeDays is caller-overridable, like every other bound', () => {
-  const stuck = show({ openingDate: '2026-08-28' }); // 10d — past the default WE 7d bound
-  const missed = findMissedBroadcasts({
-    shows: [stuck],
-    sentShows: {},
-    reviews: reviewsFor('x-2026', 20),
-    now: NOW,
-    westEndMaxAlertAgeDays: 30, // e.g. incident-recovery override
-  });
-  assert.strictEqual(missed[0].ageBoundDays, 30);
-  assert.strictEqual(missed[0].alertable, true, 'an explicit override must not be silently ignored for West End');
-});
-
-test('owner decision 2026-09-13: Broadway keeps the 21d bound — no equivalent weekly digest safety net', () => {
-  const bway = show({ id: 'y-2026', category: 'broadway', openingDate: '2026-08-28' }); // 10d
-  const withAgg = reviewsFor('y-2026', 20).map((r, i) => (i === 0 ? { ...r, dtliThumb: 'up' } : r));
-  const missed = findMissedBroadcasts({
-    shows: [bway],
-    sentShows: {},
-    reviews: withAgg,
-    now: NOW,
-  });
-  assert.strictEqual(missed.length, 1);
-  assert.strictEqual(missed[0].state, 'never-drafted');
-  assert.strictEqual(missed[0].alertable, true, 'Broadway has no weekly round-up, so it still pages at 10d');
+  assert.strictEqual(missed[0].alertStage, '24h');
 });
 
 // --- BRO-3088: West End Weekly Round-up suppression ---
@@ -297,8 +280,8 @@ test('regression: BRO-3088 — a West End show already in a real west-end-editio
     { weekStart: '2026-08-31', edition: 'west-end', featuredShowIds: ['electra-persona-west-end-2026', 'the-story-west-end-2026', 'a-month-in-the-country-west-end-2026'] },
   ];
   const shows = [
-    show({ id: 'electra-persona-west-end-2026', openingDate: '2026-09-01' }),
-    show({ id: 'the-story-west-end-2026', openingDate: '2026-09-01' }),
+    show({ id: 'electra-persona-west-end-2026', openingDate: '2026-09-05' }),
+    show({ id: 'the-story-west-end-2026', openingDate: '2026-09-05' }),
   ];
   const reviews = [...reviewsFor('electra-persona-west-end-2026', 20), ...reviewsFor('the-story-west-end-2026', 20)];
 
@@ -314,7 +297,7 @@ test('regression: BRO-3088 — a West End show already in a real west-end-editio
 });
 
 test('round-up coverage does not suppress Broadway (no equivalent weekly digest)', () => {
-  const bway = show({ id: 'b-2026', category: 'broadway' });
+  const bway = show({ id: 'b-2026', category: 'broadway', openingDate: '2026-09-05' });
   const withAgg = reviewsFor('b-2026', 20).map((r, i) => (i === 0 ? { ...r, dtliThumb: 'up' } : r));
   const newsletterIssues = [{ weekStart: '2026-08-31', featuredShowIds: ['b-2026'] }];
   const missed = findMissedBroadcasts({ shows: [bway], sentShows: {}, reviews: withAgg, now: NOW, newsletterIssues });
@@ -329,7 +312,7 @@ test('round-up coverage does not mask a genuinely stuck draft (draft-stuck still
   // paper over a state other than never-drafted.
   const record = { completed: true, draftStatus: 'draft', sentAt: null, draftId: 'abc' };
   const newsletterIssues = [{ weekStart: '2026-08-31', featuredShowIds: ['x-2026'] }];
-  const missed = find({ sentShows: { 'x-2026': record }, newsletterIssues });
+  const missed = find({ shows: [show({ openingDate: '2026-09-05' })], sentShows: { 'x-2026': record }, newsletterIssues });
   assert.strictEqual(missed.length, 1);
   assert.strictEqual(missed[0].state, 'draft-stuck');
   assert.strictEqual(missed[0].alertable, true);

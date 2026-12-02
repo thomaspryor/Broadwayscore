@@ -94,13 +94,13 @@ test('findStaleDrafts: a sibling record that saw the send wins (BRO-4474)', () =
   assert.deepEqual(findStaleDrafts(sent, NOW), []);
 });
 
-test('selectPageableStaleDrafts: age cap and no double page with never-sent', () => {
+test('selectPageableStaleDrafts: age cap and no double page with never-sent (cap raised to 30; the default is off since BRO-8703)', () => {
   const s = [
     { draftId: 'x', showIds: ['a'], ageDays: 5 },
     { draftId: 'y', showIds: ['b'], ageDays: 5 },
     { draftId: 'z', showIds: ['c'], ageDays: 31 },
   ];
-  assert.deepEqual(selectPageableStaleDrafts(s, { alertableMissedIds: ['a'] }).map((d) => d.draftId), ['y']);
+  assert.deepEqual(selectPageableStaleDrafts(s, { alertableMissedIds: ['a'], maxAgeDays: 30 }).map((d) => d.draftId), ['y']);
 });
 
 test('selectPageableStaleDrafts: a draft the West End round-up fully covered does not page (BRO-3088)', () => {
@@ -108,7 +108,7 @@ test('selectPageableStaleDrafts: a draft the West End round-up fully covered doe
     { draftId: 'x', showIds: ['a', 'b'], ageDays: 9 },
     { draftId: 'y', showIds: ['c'], ageDays: 9 },
   ];
-  assert.deepEqual(selectPageableStaleDrafts(s, { roundupCoveredIds: ['a', 'b'] }).map((d) => d.draftId), ['y']);
-  assert.deepEqual(selectPageableStaleDrafts(s, { roundupCoveredIds: ['a'] }).map((d) => d.draftId), ['x', 'y'],
+  assert.deepEqual(selectPageableStaleDrafts(s, { roundupCoveredIds: ['a', 'b'], maxAgeDays: 30 }).map((d) => d.draftId), ['y']);
+  assert.deepEqual(selectPageableStaleDrafts(s, { roundupCoveredIds: ['a'], maxAgeDays: 30 }).map((d) => d.draftId), ['x', 'y'],
     'a combo with one uncovered show still pages');
 });

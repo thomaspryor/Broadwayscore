@@ -45,24 +45,22 @@ const { priorRunClassifier } = require('./prior-run-sibling');
 // Off-Broadway / off-West-End subscribers did not opt into those markets.
 const BROADCAST_CATEGORIES = new Set(['broadway', 'west-end']);
 
-// Wait this many days past opening before calling a show missed. The window is
-// 2 days, so 3 means "the pipeline has definitively stopped trying" — never a
-// race against a broadcast that is merely late.
+// Owner decision 2026-12-02 (BRO-8703): a "never reached subscribers" page is only
+// useful while the owner can still act on it. Blue Man Group opened 2026-11-17
+// and was paged on 2026-12-02, after the Sunday round-up had gone out and the
+// owner had chosen not to send it. So a show pages at most twice, the morning
+// after opening (about 8 hours) and one day later (about 24 hours), and never
+// after that. Ages are UTC calendar days since opening (daysSinceOpening); the
+// sweep runs once a day, so these are the first and second sweeps after curtain.
+const ALERT_STAGE_BY_AGE = { 1: '8h', 2: '24h' };
+const ALERT_STAGES = ['8h', '24h'];
+const ALERT_MIN_AGE_DAYS = 1;
+
+// Shows younger than this stay out of the daily health digest: a show that opened
+// yesterday and is still mid-pipeline is not a finding, it is an alert in flight.
+// Older ones stay in the snapshot (and the digest) for DEFAULT_MAX_REPORT_AGE_DAYS
+// without paging, so a missed send can still never vanish silently.
 const DEFAULT_MIN_AGE_DAYS = 3;
-
-// Bounds ALERTING only, never the report. Past this age a show stops paging
-// but stays in the snapshot forever, so it can never go silent the way the
-// original bug did — it just moves from "page" to "digest line". Bounding the
-// report itself would recreate this exact bug at a longer horizon.
-const DEFAULT_MAX_ALERT_AGE_DAYS = 21;
-
-// Owner decision 2026-09-13: West End shows get shared in the Sunday roundup
-// email to all subscribers regardless of whether their own opening-night
-// broadcast ever sends, so a still-unsent West End broadcast past one week is
-// no longer worth paging about — unlike Broadway, which has no equivalent
-// weekly digest safety net (see wasCoveredByWeeklyRoundup's Broadway
-// exclusion above) and keeps the longer default bound.
-const WEST_END_MAX_ALERT_AGE_DAYS = 7;
 
 // The opening-night broadcast pipeline did not exist before this date — the
 // earliest record in opening-night-sent.json is 2026-03-19 (62 records checked
@@ -73,11 +71,10 @@ const WEST_END_MAX_ALERT_AGE_DAYS = 7;
 // fixed date rather than a rolling window.
 const BROADCAST_PIPELINE_EPOCH = '2026-03-19';
 
-// Retention for the unbounded-by-alerting report. Past MAX_ALERT_AGE_DAYS a
-// show stops paging but stays in the snapshot so it cannot vanish silently the
-// way the original bug did; past this it leaves the report too, because a
-// months-old never-sent show is neither actionable nor news. Set well clear of
-// the alert bound so the digest keeps a real backlog visible.
+// Retention for the report. Past the 24h alert stage a show stops paging but
+// stays in the snapshot so it cannot vanish silently the way the original bug
+// did; past this it leaves the report too, because a months-old never-sent show
+// is neither actionable nor news.
 const DEFAULT_MAX_REPORT_AGE_DAYS = 90;
 
 const MS_PER_DAY = 86_400_000;
@@ -360,6 +357,42 @@ function currentRunQualifies(show, shows, showReviews) {
   return evaluateBroadcastReadiness((showReviews || []).filter((r) => !runs.isPrior(r)), show.category).ready;
 }
 
+
+/** '8h' on the first UTC day after opening, '24h' on the second, otherwise null. */
+function alertStageForAge(age) {
+  return Object.prototype.hasOwnProperty.call(ALERT_STAGE_BY_AGE, age) ? ALERT_STAGE_BY_AGE[age] : null;
+}
+
+/** One ledger condition per show AND stage, so the 24h page is not eaten by the 8h cooldown. */
+function neverSentConditionKey(showId, stage) {
+  return `broadcast:never-sent:${showId}:${stage}`;
+}
+
+/**
+ * The alertable shows that should actually page this run. The 8h page is skipped
+ * when the workflow's overdue pager (stamp `overdue-alert:<id>`) already told the
+ * owner about the same show, so one missing email is one page. The 24h page always goes.
+ */
+function stagesToPage(missed, sentShows) {
+  const sent = sentShows || {};
+  return (missed || []).filter((m) => m && m.alertable && m.alertStage
+    && !(m.alertStage === '8h' && sent[`overdue-alert:${m.id}`]));
+}
+
+/** Title and closing line for a stage's page. The body (state, remedy) stays with the caller. */
+function stageAlertCopy(m) {
+  if (m.alertStage === '24h') {
+    return {
+      title: `Opening-night email still not out: ${m.title}`,
+      footer: 'This is the last alert for this show. If you have decided not to send it, no action is needed.',
+    };
+  }
+  return {
+    title: `Opening-night email not out yet: ${m.title}`,
+    footer: 'This is the first of two checks. You get one more check about a day from now, and nothing after that.',
+  };
+}
+
 /**
  * @param {object} args
  * @param {Array}  args.shows     - shows.json `.shows`
@@ -369,7 +402,7 @@ function currentRunQualifies(show, shows, showReviews) {
  * @param {Array}  [args.newsletterIssues] - newsletter-state.json `.issues`
  * @returns {Array<object>} unresolved shows, oldest-opening first. Each carries
  *   `state` (see classifyBroadcastState, plus 'covered-by-roundup') and
- *   `alertable` (within the paging age bound). Empty array is the healthy case.
+ *   `alertable` (true only on the 8h and 24h sweeps). Empty array is the healthy case.
  */
 function findMissedBroadcasts({
   shows,
@@ -377,9 +410,7 @@ function findMissedBroadcasts({
   reviews,
   now,
   newsletterIssues = [],
-  minAgeDays = DEFAULT_MIN_AGE_DAYS,
-  maxAlertAgeDays = DEFAULT_MAX_ALERT_AGE_DAYS,
-  westEndMaxAlertAgeDays = WEST_END_MAX_ALERT_AGE_DAYS,
+  minAgeDays = ALERT_MIN_AGE_DAYS,
   maxReportAgeDays = DEFAULT_MAX_REPORT_AGE_DAYS,
   pipelineEpoch = BROADCAST_PIPELINE_EPOCH,
 } = {}) {
@@ -427,13 +458,7 @@ function findMissedBroadcasts({
       && s.category === 'west-end'
       && wasCoveredByWeeklyRoundup(newsletterIssues, s.id, s.openingDate);
 
-    // West End gets the shorter bound regardless of state (draft-stuck
-    // included) — the Sunday roundup covers it either way. Broadway has no
-    // such safety net, so it keeps the full default window. Both bounds are
-    // caller-overridable (codex adversarial review, 2026-09-13: a caller
-    // passing maxAlertAgeDays for incident recovery/testing was silently
-    // ignored for West End before this param existed).
-    const ageBound = s.category === 'west-end' ? westEndMaxAlertAgeDays : maxAlertAgeDays;
+    const alertStage = roundupCovered ? null : alertStageForAge(age);
 
     missed.push({
       id: s.id,
@@ -444,14 +469,11 @@ function findMissedBroadcasts({
       scoredReviews: verdict.count,
       readiness: verdict.reason,
       state: roundupCovered ? 'covered-by-roundup' : state,
-      // Suppressed regardless of age — the Round-up already sent subscribers
+      // Suppressed regardless of age: the Round-up already sent subscribers
       // this content, so there is nothing left to page about.
-      alertable: roundupCovered ? false : age <= ageBound,
-      // Exposed so callers (alert text, digest summaries) never re-derive the
-      // category rule themselves — the CLI printing a stale "21 days" for a
-      // West End show that actually ages out at 7 was exactly the bug this
-      // field exists to prevent.
-      ageBoundDays: ageBound,
+      alertable: alertStage !== null,
+      // '8h' | '24h' | null. Exposed so callers never re-derive the schedule.
+      alertStage,
       draftUrl: ((sentShows || {})[s.id] || {}).draftUrl || null,
     });
   }
@@ -459,10 +481,12 @@ function findMissedBroadcasts({
   return missed.sort((a, b) => b.daysSinceOpening - a.daysSinceOpening || a.id.localeCompare(b.id));
 }
 
-// BRO-2935 (owner decision 2026-10-11): an unsent draft pages from 3 days old
-// (findStaleDrafts' minAgeDays) until this age. Past it the draft stays in the
-// snapshot/digest, and the remedy is discard-broadcast-draft.yml.
-const STALE_DRAFT_MAX_ALERT_AGE_DAYS = 30;
+// BRO-2935 had an unsent draft page weekly from 3 to 30 days old. Owner decision
+// 2026-12-02 (BRO-8703): late reminders are noise, so the weekly page is off. The
+// draft still shows in the snapshot/digest (and remind-unsent-broadcast-draft.js
+// still sends its early reminders); the remedy is discard-broadcast-draft.yml.
+// Raise this above 0 to bring the weekly page back.
+const STALE_DRAFT_MAX_ALERT_AGE_DAYS = 0;
 
 /**
  * Which stale drafts (broadcast-state.js findStaleDrafts) should page. A draft
@@ -497,9 +521,12 @@ function summarizeMissedForHealth(snap) {
   if (!Array.isArray(snap.missed)) {
     return { uncovered: snap.missedCount || 0, covered: 0, alertable: snap.alertableCount || 0, agedOut: snap.agedOutCount || 0 };
   }
-  const open = snap.missed.filter((m) => !(m && m.state === 'covered-by-roundup'));
+  // A show still inside its 8h/24h alert window is an alert in flight, not a digest finding.
+  const fresh = (m) => m && typeof m.daysSinceOpening === 'number' && m.daysSinceOpening < DEFAULT_MIN_AGE_DAYS;
+  const covered = snap.missed.filter((m) => m && m.state === 'covered-by-roundup').length;
+  const open = snap.missed.filter((m) => !(m && m.state === 'covered-by-roundup') && !fresh(m));
   const alertable = open.filter((m) => m && m.alertable).length;
-  return { uncovered: open.length, covered: snap.missed.length - open.length, alertable, agedOut: open.length - alertable };
+  return { uncovered: open.length, covered, alertable, agedOut: open.length - alertable };
 }
 
 /**
@@ -540,8 +567,12 @@ module.exports = {
   hasCompletedBroadcast,
   BROADCAST_CATEGORIES,
   DEFAULT_MIN_AGE_DAYS,
-  DEFAULT_MAX_ALERT_AGE_DAYS,
-  WEST_END_MAX_ALERT_AGE_DAYS,
+  ALERT_MIN_AGE_DAYS,
+  ALERT_STAGES,
+  alertStageForAge,
+  neverSentConditionKey,
+  stagesToPage,
+  stageAlertCopy,
   DEFAULT_MAX_REPORT_AGE_DAYS,
   BROADCAST_PIPELINE_EPOCH,
 };

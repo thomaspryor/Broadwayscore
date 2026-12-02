@@ -14,6 +14,11 @@
  * exist for the same structural reason: a check that only ever runs inside the
  * opening-night window cannot see anything that ages out of it.
  *
+ * Paging schedule (owner decision 2026-12-02, BRO-8703): a show pages at most twice,
+ * on the first sweep after opening (about 8 hours) and the second (about 24 hours),
+ * and never after that. A late page is noise. Shows past that stay in the snapshot
+ * and the daily health digest, and any older open page is resolved.
+ *
  * Predicate + rationale: scripts/lib/missed-broadcasts.js (pure, unit-tested).
  * This file is I/O and alert routing only (CLAUDE.md §15).
  *
@@ -28,7 +33,7 @@ const fs = require('fs');
 const path = require('path');
 const {
   findMissedBroadcasts, applyLiveBroadcastStatus, selectPageableStaleDrafts, wasCoveredByWeeklyRoundup,
-  STALE_DRAFT_MAX_ALERT_AGE_DAYS,
+  STALE_DRAFT_MAX_ALERT_AGE_DAYS, neverSentConditionKey, stagesToPage, stageAlertCopy,
 } = require('./lib/missed-broadcasts');
 const { findStaleDrafts } = require('./lib/broadcast-state');
 
@@ -100,9 +105,9 @@ function remediationText(m) {
     );
   }
   return (
-    'No Resend draft was ever created, so subscribers received nothing. The automated pipeline will ' +
-    'NOT retry — opening-night-broadcast.yml only considers shows opened within the last 2 days, and ' +
-    'this show is past that window. Acting on this alert is the only remaining path to the send.\n\n' +
+    'No Resend draft exists yet, so subscribers have not been emailed. The automated pipeline keeps ' +
+    'retrying for the first 2 days after opening and will usually create the draft on its next run; ' +
+    'if it does, you will see it in Resend and can ignore this alert. If it stays blocked, you can force it.\n\n' +
     `Check what blocked it:\n${checklist}\n\n` +
     'Then send (force_broadcast=true is required while QA errors remain):\n' +
     `  gh workflow run "Opening Night Broadcast" -f lookback_days=${m.daysSinceOpening + 1} -f force_broadcast=true`
@@ -184,6 +189,8 @@ async function main() {
     missed = live.missed;
   }
 
+  // Only the 8h and 24h sweeps page; the 8h one is skipped when the overdue pager already did.
+  const toPage = stagesToPage(missed, sentRaw.shows);
   const alertable = missed.filter((m) => m.alertable);
   const aged = missed.filter((m) => !m.alertable);
 
@@ -198,8 +205,7 @@ async function main() {
       .map((s) => s.id),
   });
 
-  // The snapshot is UNBOUNDED by age on purpose. Alerting stops at
-  // MAX_ALERT_AGE_DAYS, but dropping aged shows from the record entirely would
+  // The snapshot is long-lived on purpose. Alerting stops after the 24h stage, but dropping aged shows from the record entirely would
   // recreate this sweep's own bug at a longer horizon — health-check.js reads
   // this file for the daily digest, so an aged-out show stays visible there
   // instead of disappearing.
@@ -239,13 +245,9 @@ async function main() {
     return;
   }
 
-  // The alert bound varies by category (West End 7d, Broadway 21d — see
-  // WEST_END_MAX_ALERT_AGE_DAYS in lib/missed-broadcasts.js), so a single
-  // day count here would misstate it for whichever category ISN'T
-  // MAX_ALERT_AGE_DAYS. Each per-show line already carries its own bound.
-  console.log(`Missed opening-night broadcasts (${missed.length}; ${alertable.length} alertable, ${aged.length} aged out):`);
+  console.log(`Missed opening-night broadcasts (${missed.length}; ${alertable.length} in the 8h/24h alert window, ${aged.length} past it):`);
   for (const m of missed) {
-    console.log(`  - ${m.title} (${m.id}) — opened ${m.openingDate}, ${m.daysSinceOpening}d ago, ${m.scoredReviews} scored reviews, ${STATE_LABEL[m.state] || m.state}${m.alertable ? '' : ' [aged out — digest only]'}`);
+    console.log(`  - ${m.title} (${m.id}) — opened ${m.openingDate}, ${m.daysSinceOpening}d ago, ${m.scoredReviews} scored reviews, ${STATE_LABEL[m.state] || m.state}${m.alertable ? ` [alert stage ${m.alertStage}${toPage.includes(m) ? '' : ', not paging: overdue pager already told you'}]` : ' [past the alert window, digest only]'}`);
   }
 
   if (DRY_RUN) {
@@ -253,7 +255,7 @@ async function main() {
     return;
   }
 
-  resolveAll(alertable.map((m) => m.id));
+  resolveAll(toPage.map((m) => neverSentConditionKey(m.id, m.alertStage)));
 
   const { routeAlert } = require('./lib/owner-alert-router');
 
@@ -264,26 +266,22 @@ async function main() {
   // page most days of a week while nothing actually changed. A per-show key
   // means each show pages on its own schedule, and resolving one cannot re-page
   // the others.
-  for (const m of alertable) {
+  for (const m of toPage) {
+    const copy = stageAlertCopy(m);
     const result = await routeAlert({
-      conditionKey: `broadcast:never-sent:${m.id}`,
-      title: `Opening Night Email Never Reached Subscribers — ${m.title}`,
+      conditionKey: neverSentConditionKey(m.id, m.alertStage),
+      title: copy.title,
       description:
-        `${m.title} opened ${m.openingDate} (${m.daysSinceOpening} days ago) and qualified to ` +
-        `broadcast (${m.readiness}), but subscribers were never emailed. ` +
-        `State: ${STATE_LABEL[m.state] || m.state}.\n\n` +
-        `${remediationFor(m, sentRaw.shows)}\n\n` +
-        `If the show is simply too stale to be worth emailing, no action is needed — this alert ` +
-        `stops on its own once the show is more than ${m.ageBoundDays} days past opening.`,
+        `${m.title} opened ${m.openingDate} and qualified to broadcast (${m.readiness}), ` +
+        `but subscribers have not been emailed yet. State: ${STATE_LABEL[m.state] || m.state}.\n\n` +
+        `${remediationFor(m, sentRaw.shows)}\n\n${copy.footer}`,
       severity: 'error',
       disposition: 'human',
-      // Weekly, not daily. The condition is durable and needs a human decision;
-      // re-paging every 24h for something already seen and consciously deferred
-      // is how an alert becomes noise and stops being read.
+      // Each stage pages once. The weekly cooldown is a backstop, not a schedule.
       cooldownHours: 24 * 7,
       fields: [
         { name: 'Show', value: `${m.title} (${m.id})` },
-        { name: 'Opened', value: `${m.openingDate} — ${m.daysSinceOpening} days ago` },
+        { name: 'Opened', value: `${m.openingDate} (${m.alertStage} check)` },
         { name: 'State', value: STATE_LABEL[m.state] || m.state },
         { name: 'Readiness', value: m.readiness },
       ],
@@ -307,8 +305,9 @@ async function main() {
 const DRAFT_UNSENT_PREFIX = 'broadcast:draft-unsent:';
 
 /**
- * Page each unsent Resend draft 3-30 days old (BRO-2935), one condition per
- * draftId, weekly until it is sent or discarded. A live GET first drops any
+ * Unsent Resend drafts (BRO-2935). The weekly page is off since BRO-8703 (STALE_DRAFT_MAX_ALERT_AGE_DAYS = 0):
+ * this lists them, and resolves any open legacy `broadcast:draft-unsent:` condition. If the cap is raised it
+ * pages again, one condition per draftId, weekly until sent or discarded. A live GET first drops any
  * draft Resend already sent (the tracker can lag, BRO-4474); a failed or slow
  * GET pages on tracker state, the same rule as applyLiveBroadcastStatus.
  */
@@ -370,7 +369,7 @@ async function alertStaleDrafts(pageable, allStale) {
         'or, if it is too late to be worth sending, delete it without sending (the owner policy, ' +
         `BRO-2935) with the Discard Broadcast Draft workflow, shows=${d.showIds.join(',')}. ` +
         `Do NOT re-run the broadcast: that makes a second draft. This alert repeats weekly and stops ` +
-        `once the draft is sent, discarded, or more than 30 days old.`,
+        `once the draft is sent or discarded.`,
       severity: 'error',
       disposition: 'human',
       cooldownHours: 24 * 7,
@@ -390,10 +389,10 @@ async function alertStaleDrafts(pageable, allStale) {
 }
 
 /**
- * Close ledger conditions for shows no longer in the alertable set, so a show
- * that gets sent (or ages out) stops reading as an open incident.
+ * Close ledger conditions that are no longer being paged (sent, past the 24h
+ * stage, or the legacy weekly key), so they stop reading as an open incident.
  */
-function resolveAll(stillOpenIds) {
+function resolveAll(stillOpenKeys) {
   let resolveCondition;
   try {
     ({ resolveCondition } = require('./lib/owner-alert-router'));
@@ -401,7 +400,9 @@ function resolveAll(stillOpenIds) {
     return;
   }
   if (typeof resolveCondition !== 'function') return;
-  const keep = new Set(stillOpenIds.map((id) => `broadcast:never-sent:${id}`));
+  // Keys are per show and stage. Legacy `broadcast:never-sent:<id>` conditions
+  // (the old weekly page) are never in this set, so they resolve here.
+  const keep = new Set(stillOpenKeys);
   let ledger;
   try {
     ledger = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'audit', 'alert-ledger.json'), 'utf8'));

@@ -69,6 +69,12 @@ draft looks "handled" to every tracker check. Policy:
   treats them as resolved: the send filter, deadline re-queue, reconcile,
   missed-broadcast check and recreate guard all skip them. `discardedAt` is a
   recency field, so a stale tracker copy cannot resurrect the draft on merge.
-- `check-missed-broadcasts.js` (daily, data-health-check.yml) pages one
-  `broadcast:draft-unsent:<draftId>` alert per draft that is 3 to 30 days old
-  and still `draft` on a live GET, skipping shows already in a never-sent alert.
+- `check-missed-broadcasts.js` (daily, data-health-check.yml) pages a qualifying,
+  unsent show at most twice: on the first sweep after opening (about 8 hours,
+  `broadcast:never-sent:<id>:8h`, skipped when the overdue pager already paged)
+  and the second (about 24 hours, `...:24h`), then never again (owner decision
+  2026-12-02, BRO-8703: late alerts are noise). Later shows stay in the daily
+  health digest, and open legacy `broadcast:never-sent:<id>` pages are resolved.
+  The weekly `broadcast:draft-unsent:<draftId>` page (3 to 30 days) is off
+  (`STALE_DRAFT_MAX_ALERT_AGE_DAYS = 0`); `remind-unsent-broadcast-draft.js` still
+  sends its early reminders.
