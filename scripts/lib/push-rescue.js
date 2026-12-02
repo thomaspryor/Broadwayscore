@@ -366,7 +366,9 @@ function cliRescue([base, head], { what = 'review-texts push failed' } = {}) {
     const headSha = gitOk(['rev-parse', '--verify', `${head}^{commit}`]).trim();
     const adds = recoverableAdds(parseNameStatusZ(gitOk(['diff', '--name-status', '-z', '--no-renames', baseSha, headSha])));
     if (adds.length === 0) return;
-    const ref = rescueRefName({ now: Date.now(), runId: [process.env.GITHUB_RUN_ID, process.env.GITHUB_RUN_ATTEMPT].filter(Boolean).join('.'), base: baseSha });
+    const ref = rescueRefName({ now: Date.now(), // BRO-8664: a random tail so parallel matrix jobs of one run, failing in the same
+    // second from the same base, never target one branch (the second push would be refused).
+    runId: [process.env.GITHUB_RUN_ID, process.env.GITHUB_RUN_ATTEMPT, require('crypto').randomBytes(3).toString('hex')].filter(Boolean).join('.'), base: baseSha });
     const r = git(['push', 'origin', `${headSha}:refs/heads/${ref}`], { timeout: netTimeoutMs() });
     const list = adds.slice(0, 20).join(', ') + (adds.length > 20 ? ` (+${adds.length - 20} more)` : '');
     if (r.status === 0) {

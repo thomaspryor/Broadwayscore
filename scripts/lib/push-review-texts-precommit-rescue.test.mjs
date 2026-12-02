@@ -16,8 +16,10 @@ const { selectRescueFiles } = require('./push-review-texts-precommit-rescue.js')
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const ACTION = path.join(ROOT, '.github/actions/push-review-texts/action.yml');
 
-const TRAP_LINE = fs.readFileSync(ACTION, 'utf8').split('\n')
-  .map((l) => l.trim()).find((l) => l.startsWith("trap '") && l.includes('push-review-texts-precommit-rescue.js'));
+const ACTION_LINES = fs.readFileSync(ACTION, 'utf8').split('\n').map((l) => l.trim());
+const trapAt = ACTION_LINES.findIndex((l) => l.startsWith("trap '") && l.includes('push-review-texts-precommit-rescue.js'));
+// The trap line plus the RESCUE_DIR assignment right above it.
+const TRAP_LINE = trapAt > 0 && ACTION_LINES[trapAt - 1].startsWith('RESCUE_DIR=') ? `${ACTION_LINES[trapAt - 1]}\n${ACTION_LINES[trapAt]}` : null;
 
 const GIT_ENV = {
   GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t',
@@ -71,7 +73,7 @@ test('staging failure in a sparse lane checkout: new files land on a push-rescue
   assert.ok(!r.stdout.includes('unreachable'));
   const refs = rescueRefs(origin);
   assert.equal(refs.length, 1, `expected one rescue ref, got ${refs}; out=${r.stdout} err=${r.stderr}`);
-  assert.match(refs[0], /^push-rescue\/\d{8}T\d{6}Z-46783799214-[0-9a-f]{40}$/);
+  assert.match(refs[0], /^push-rescue\/\d{8}T\d{6}Z-46783799214\.[0-9a-f]{6}-[0-9a-f]{40}$/);
   const files = filesOnRef(origin, refs[0]);
   for (const f of ['the-dead/pagesonstages--new.json', ...[1, 2, 3, 4, 5].map((i) => `_pending/the-dead/held-${i}.json`)]) assert.ok(files.includes(f), `${f} missing from rescue ref`);
   assert.ok(!files.includes('the-dead/screenshot.png'));
@@ -102,7 +104,9 @@ test('died mid-rebase: unpushed local commits (orig-head) ride along', () => {
   write(work, 'the-dead/committed-new.json', review(8));
   git(work, 'add', '-A'); git(work, 'commit', '-qm', 'local');
   // A second local commit the stopped rebase has not replayed yet: only orig-head holds it.
+  // It also enriches commit 1's new file; the stopped rebase leaves commit 1's stub in the work tree.
   write(work, 'the-dead/second-commit-new.json', review(10));
+  write(work, 'the-dead/committed-new.json', { ...review(8), fullText: 'ENRICHED by commit 2' });
   git(work, 'add', '-A'); git(work, 'commit', '-qm', 'local 2');
   write(seed, 'the-dead/existing.json', { ...review(0), fullText: 'upstream edit' });
   git(seed, 'commit', '-qam', 'upstream'); git(seed, 'push', '-q', origin, 'main');
@@ -117,6 +121,7 @@ test('died mid-rebase: unpushed local commits (orig-head) ride along', () => {
   const files = filesOnRef(origin, refs[0]);
   assert.ok(files.includes('the-dead/committed-new.json'), 'local commit lost');
   assert.ok(files.includes('the-dead/second-commit-new.json'), 'not-yet-replayed local commit lost');
+  assert.match(git(origin, 'show', `${refs[0]}:the-dead/committed-new.json`), /ENRICHED by commit 2/, 'stale stub from the work tree overwrote the enriched copy');
   assert.ok(files.includes('the-dead/untracked-new.json'));
   assert.ok(fs.existsSync(path.join(work, '.git/rebase-merge')) || fs.existsSync(path.join(work, '.git/rebase-apply')), 'rebase state must be left as found');
 });
@@ -148,4 +153,33 @@ test('selectRescueFiles keeps valid new review/_pending JSON only', () => {
   const { keep, dropped } = selectRescueFiles(Object.keys(files), (p) => files[p]);
   assert.deepEqual(keep, ['_pending/show/p.json', 'show/a.json']);
   assert.deepEqual(dropped.map((d) => d.path).sort(), ['show/bad.json', 'show/conflict.json']);
+});
+
+test('staged rename: the destination is rescued as an add', () => {
+  const { origin, work } = setup();
+  git(work, 'mv', 'the-dead/existing.json', 'the-dead/renamed.json');
+  assert.equal(runStep(work, 'false').status, 1);
+  const refs = rescueRefs(origin);
+  assert.equal(refs.length, 1);
+  assert.ok(filesOnRef(origin, refs[0]).includes('the-dead/renamed.json'));
+});
+
+test('shallow clone with no merge-base: build on origin/main, never resurrect files main deleted', () => {
+  const { tmp, origin, seed } = setup();
+  const work = path.join(tmp, 'shallow');
+  git(tmp, 'clone', '-q', '--depth=1', `file://${origin}`, work);
+  // main moves on: drains the held stub, then one more commit.
+  git(seed, 'rm', '-q', '_pending/the-dead/held-0.json'); git(seed, 'commit', '-qm', 'drain');
+  write(seed, 'other-show/y.json', review(300)); git(seed, 'add', '-A'); git(seed, 'commit', '-qm', 'more');
+  git(seed, 'push', '-q', origin, 'main');
+  git(work, 'fetch', '-q', '--depth=1', 'origin', '+main:refs/remotes/origin/main');
+  assert.throws(() => git(work, 'merge-base', 'HEAD', 'origin/main'), 'fixture must have no merge-base');
+  write(work, 'the-dead/new-in-shallow.json', review(11));
+  assert.equal(runStep(work, 'false').status, 1);
+  const refs = rescueRefs(origin);
+  assert.equal(refs.length, 1);
+  const files = filesOnRef(origin, refs[0]);
+  assert.ok(files.includes('the-dead/new-in-shallow.json'));
+  assert.ok(!files.includes('_pending/the-dead/held-0.json'), 'drained stub resurrected');
+  assert.equal(git(origin, 'rev-parse', `${refs[0]}^`), git(origin, 'rev-parse', 'main'));
 });

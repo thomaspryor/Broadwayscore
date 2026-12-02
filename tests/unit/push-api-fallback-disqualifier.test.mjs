@@ -124,7 +124,7 @@ test('END TO END: every push to main fails, the new review lands on a rescue bra
     assert.match(out, /new reviews rescued::2 new review file\(s\)/, out.slice(-3000));
     const refs = g(remote, 'for-each-ref', '--format=%(refname:short)', 'refs/heads/push-rescue/').trim().split('\n').filter(Boolean);
     assert.equal(refs.length, 1);
-    assert.match(refs[0], /^push-rescue\/\d{8}T\d{6}Z-777\.2-[0-9a-f]{40}$/);
+    assert.match(refs[0], /^push-rescue\/\d{8}T\d{6}Z-777\.2\.[0-9a-f]{6}-[0-9a-f]{40}$/);
     assert.equal(g(remote, 'show', `${refs[0]}:show-a/sun--jane-doe.json`), review);
 
     // Next hour: main accepts pushes again; replay restores onto a fresh clone.

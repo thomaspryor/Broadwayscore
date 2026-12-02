@@ -69,7 +69,8 @@ runs:
         # (replay-push-rescue.yml restores them). Fail-open, keeps the exit code.
         # RESCUE_DONE: set once a push lands or the 5-failure rescue below ran.
         # scripts/lib/push-review-texts-precommit-rescue.test.mjs runs this exact line.
-        trap 'rc=$?; set +e; if [ "$rc" -ne 0 ] && [ -z "${RESCUE_DONE:-}" ]; then node "${GITHUB_WORKSPACE}/scripts/lib/push-review-texts-precommit-rescue.js" "$PWD" || true; fi; exit "$rc"' EXIT
+        RESCUE_DIR="$PWD"
+        trap 'rc=$?; set +e; if [ "$rc" -ne 0 ] && [ -z "${RESCUE_DONE:-}" ]; then node "${GITHUB_WORKSPACE}/scripts/lib/push-review-texts-precommit-rescue.js" "$RESCUE_DIR" || true; fi; exit "$rc"' EXIT
 
         # SAFETY: Pull remote changes FIRST so we don't overwrite data (e.g., fullText)
         # that was fetched/committed by other processes while local changes were pending.

@@ -90,14 +90,29 @@ function localTip(repoDir) {
  */
 function buildRescueCommit(repoDir, { remoteBranch = 'origin/main' } = {}) {
   const { git, tryGit } = makeGit(repoDir);
-  const { tip, midRebase } = localTip(repoDir);
+  const local = localTip(repoDir);
+  const { midRebase } = local;
   const remote = tryGit(['rev-parse', '--verify', `${remoteBranch}^{commit}`]);
-  const base = (remote && tryGit(['merge-base', tip, remote])) || remote;
+  const mergeBase = remote && tryGit(['merge-base', local.tip, remote]);
+  // No merge-base (shallow clone cut below the fork): carrying the local tree
+  // over origin/main would replay as "adds" every file main has since deleted
+  // or drained. Build on origin/main itself, so the range is just the new files.
+  const tip = mergeBase ? local.tip : remote;
+  const base = mergeBase || remote;
   // New paths: untracked content files, plus new files staged in the real
   // index but never committed (a failure between stage and commit).
   const untracked = git(['ls-files', '-z', '--others', '--exclude-standard']).split('\0').filter(Boolean);
-  const stagedNew = tryGit(['diff', '--cached', '--name-only', '-z', '--diff-filter=A', 'HEAD']).split('\0').filter(Boolean);
-  const { keep, dropped } = selectRescueFiles([...untracked, ...stagedNew], (p) => fs.readFileSync(path.join(repoDir, p), 'utf8'));
+  // --no-renames: a staged rename's destination must show up as an add (push-rescue.js uses the same contract).
+  const stagedNew = tryGit(['diff', '--cached', '--name-only', '-z', '--no-renames', '--diff-filter=A', 'HEAD']).split('\0').filter(Boolean);
+  // A path the tip already holds is already in the rescue range at its committed
+  // content. Never overlay it: mid-rebase, the work tree holds an OLDER commit's
+  // version (commit A's stub while orig-head has commit B's enriched copy).
+  const inTip = new Set();
+  const cand = [...new Set([...untracked, ...stagedNew])];
+  for (let i = 0; i < cand.length; i += 500) {
+    tryGit(['ls-tree', '-r', '--name-only', '-z', tip, '--', ...cand.slice(i, i + 500)]).split('\0').filter(Boolean).forEach((p) => inTip.add(p));
+  }
+  const { keep, dropped } = selectRescueFiles(cand.filter((p) => !inTip.has(p)), (p) => fs.readFileSync(path.join(repoDir, p), 'utf8'));
   const out = { base, commit: null, files: keep, dropped, midRebase, reason: '' };
   if (!base) return { ...out, reason: `no ${remoteBranch} to rescue against` };
   if (keep.length === 0) return base === tip ? { ...out, reason: 'no new review files and no unpushed commits' } : { ...out, commit: tip };
