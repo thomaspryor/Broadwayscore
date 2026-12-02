@@ -196,6 +196,10 @@ jobs:
             # history save is continue-on-error so a push hiccup never causes a
             # duplicate email. 192h = weekly cadence + 24h cron-lag cushion.
             "analyze-traffic-sources.yml|192|Analyze Traffic Sources"
+            # BRO-8688: Monday growth brief to the owner. A green run means Resend
+            # accepted the email (the script exits 1 otherwise; a dry run never
+            # sends but dispatch default is send). 192h = weekly + 24h cushion.
+            "weekly-growth-brief.yml|192|Weekly Growth Brief"
             # BRO-4958: daily r/Broadway digest snapshot + opening-post drafts
             # (emailed to the owner). 36h = daily + 12h cushion. A redispatch
             # rewrites the snapshot (idempotent); drafts are stamped emailedAt

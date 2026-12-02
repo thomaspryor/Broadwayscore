@@ -67,6 +67,8 @@ const SCHEDULED_SENDERS = [
   // allowed (not expected): a legitimate WEEKLY send — never a violation,
   // but its absence on the other six days must not read as "missing"
   // (ship-check QA finding: without this it would alert every Wednesday).
+  // BRO-8688: the Monday growth brief (replaces the traffic and affiliate owner emails). Weekly, so allowed, not expected.
+  { key: 'growth-brief', label: 'Weekly growth brief', script: 'scripts/weekly-growth-brief.js', pattern: /^(?:Partial: )?Weekly growth brief, \d{4}-\d{2}-\d{2} to \d{4}-\d{2}-\d{2}/, allowed: true },
   { key: 'fantasy-weekly', label: 'Fantasy weekly draft notice', script: 'scripts/fantasy-weekly-email.js', pattern: /^\[Action Required\] Fantasy weekly draft ready/, allowed: true },
   { key: 'health-check-digest', label: 'Health check digest (legacy path)', script: 'scripts/health-check.js', pattern: /^BSC (Daily|URGENT)/ },
 ];

@@ -307,7 +307,7 @@ async function phDailyWindow(expr, { startDate, endDate }, extraWhere, query) {
     .filter((r) => r.date >= startDate && r.date <= endDate);
 }
 
-async function fetchPostHog(range) {
+async function fetchPostHog(range, { only } = {}) {
   if (!process.env.POSTHOG_PERSONAL_API_KEY) return { skipped: 'POSTHOG_PERSONAL_API_KEY not set' };
   const specs = {
     // PostHog's own session channel classification (mirrors GA4 channel groups).
@@ -342,6 +342,8 @@ async function fetchPostHog(range) {
   // Kill switch for the highest-cardinality query (referrer × path) without a
   // code change: the report degrades to "referrer data unavailable" sections.
   if (process.env.TRAFFIC_SKIP_REFERRAL_LANDING === '1') delete specs.referralLanding;
+  // BRO-8688: the growth brief needs three of these, not all nine.
+  if (Array.isArray(only)) for (const k of Object.keys(specs)) if (!only.includes(k)) delete specs[k];
   const out = { errors: {} };
   // Sequential on purpose: each query joins sessions + persons over the whole
   // window; six in parallel is how HogQL query timeouts happen.
