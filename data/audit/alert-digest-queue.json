@@ -911,5 +911,59 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-02T12:48:57.937Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/id-year-drift.test.mjs::real shows.json: zero un-reviewed hits [testCodeFailure]",
+    "title": "Test red on main: real shows.json: zero un-reviewed hits [testCodeFailure]",
+    "description": "tests/unit/id-year-drift.test.mjs::real shows.json: zero un-reviewed hits [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-7855-critic-aliases. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46894141117",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/id-year-drift.test.mjs::real shows.json: zero un-reviewed hits [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46894141117"
+      }
+    ],
+    "queuedAt": "2026-12-02T13:59:49.789Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/id-year-drift.test.mjs::ingestion-year stamp (BRO-2829)",
+    "title": "Test red on main: ingestion-year stamp (BRO-2829)",
+    "description": "tests/unit/id-year-drift.test.mjs::ingestion-year stamp (BRO-2829) fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-7855-critic-aliases. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46894141117",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/id-year-drift.test.mjs::ingestion-year stamp (BRO-2829)"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46894141117"
+      }
+    ],
+    "queuedAt": "2026-12-02T13:59:49.816Z"
   }
 ]
