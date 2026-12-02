@@ -9,6 +9,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+// No live data: the chokepoint tests run against an empty shows fixture.
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([]));
 const G = require('./review-text-downgrade-guard.js');
 
 const VOCAB = ['production', 'staging', 'actors', 'director', 'evening', 'score', 'lyrics', 'tension', 'humour', 'design', 'lighting', 'audience', 'ending', 'grief', 'family', 'memory', 'rhythm', 'ensemble', 'portrait', 'conflict', 'scene', 'dialogue', 'silence', 'chorus'];
