@@ -122,8 +122,7 @@ function refusalMessage(identifier, d) {
 function liveHolderOf(issue, { nowMs = Date.now() } = {}) {
   const started = issue && issue.state && issue.state.type === 'started';
   if (!started) return null;
-  const selfRef = process.env.CLAUDE_CODE_SESSION_ID ? `https://claude.ai/code/${process.env.CLAUDE_CODE_SESSION_ID}` : '';
-  const d = claimHolderDecision({ issue, selfRef, nowMs });
+  const d = claimHolderDecision({ issue, selfRef: '', nowMs });
   return d.action === 'refuse' ? d : null;
 }
 
