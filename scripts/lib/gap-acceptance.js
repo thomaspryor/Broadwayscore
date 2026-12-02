@@ -370,6 +370,9 @@ function acceptRecoveredText(existing, candidate, ctx = {}) {
     const sig = require('./serp-non-review-url').interviewTextSignals(text);
     const humanSaysReview = existing.isNonReview === false || existing.nonReviewManualClear === true;
     if (sig.interview && !humanSaysReview) return refuse('non_review_text', `text reads as an interview/feature, not a review (${sig.markers.join(', ')})`);
+    // BRO-8647: a news story / preview feature (lawsuit, closing-night crew piece, rehearsal) has no critic voice.
+    const news = require('./serp-non-review-url').newsFeatureTextSignals(text, newUrl);
+    if (news.news && !humanSaysReview) return refuse('non_review_text', `text reads as a news story/feature, not a review (${news.reporting} reporting terms, ${news.evaluativePer1k.toFixed(2)} evaluative terms per 1k chars)`);
   }
 
   // 3. Not a paywall / login / cookie wall / error page.

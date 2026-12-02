@@ -82,3 +82,31 @@ function interviewTextSignals(text) {
 }
 
 module.exports.interviewTextSignals = interviewTextSignals;
+
+// BRO-8647: a news story or preview feature at a stored review url (WSJ 2026-11-30 re-pilot: a 2016 lawsuit
+// story, a 2023 closing-night feature, a pre-opening rehearsal feature, all accepted as longer novel prose).
+// The prose gives them away the other way round from an interview: no critic voice (almost no evaluative
+// words) plus reporting vocabulary (lawsuit/jury, closing, backstage crew, rehearsal, "opening Sunday").
+// Calibrated on the 73k-file review-texts corpus: catches all 3 shapes, 51 of 1,308 flagged isNonReview, and
+// 0.4% of unflagged files (many visibly news/features that were never flagged). Used only on recovery
+// acceptance, where a refusal just leaves the stored text alone.
+const EVALUATIVE = /\b(?:brilliant\w*|dazzl\w+|stirring|riveting|gripping|moving|charming|witty|hilarious|funny|delightful|joyous|thrilling|powerful|compelling|captivating|engaging|stellar|superb|splendid|marvel\w+|magnificent|masterful|magnetic|luminous|touching|poignant|heartbreaking|electrifying|soaring|sublime|lackluster|dull|tedious|flat|clumsy|muddled|bland|overlong|leaden|uneven|disappoint\w*|forgettable|bloated|sluggish|underwhelming|slack|tepid|shrill|hammy|lifeless|inert|best|worst|finest|strongest|weakest|\w+ly (?:directed|staged|acted|sung|written|paced)|well[- ](?:cast|acted|sung|staged|directed)|stand-?out|highlight|triumph\w*|misfire|mess)\b/gi;
+const REPORTING = /\b(?:lawsuit|sued|jury|liable|infringement|plaintiffs?|defendants?|settlement|final curtain|will (?:soon )?close|announced|head electrician|crew|backstage|rehears\w+|(?:has|have) been working|fine-tune|opening (?:Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|tonight|next week)|takes? a seat)\b/gi;
+const MIN_REPORTING_HITS = 3;
+const MAX_EVALUATIVE_PER_1K = 1;
+
+/**
+ * @param {string} text
+ * @param {string} [url]  a url whose path says review/verdict/stars is never refused
+ * @returns {{news: boolean, reporting: number, evaluativePer1k: number}}
+ */
+function newsFeatureTextSignals(text, url) {
+  const s = String(text || '');
+  const reporting = (s.match(REPORTING) || []).length;
+  const evaluativePer1k = s.length ? (s.match(EVALUATIVE) || []).length / (s.length / 1000) : 0;
+  let reviewUrl = false;
+  try { reviewUrl = /review|verdict|stars?\b/i.test(decodeURIComponent(new URL(url).pathname)); } catch { /* no url */ }
+  return { news: !reviewUrl && reporting >= MIN_REPORTING_HITS && evaluativePer1k < MAX_EVALUATIVE_PER_1K, reporting, evaluativePer1k };
+}
+
+module.exports.newsFeatureTextSignals = newsFeatureTextSignals;
