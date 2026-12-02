@@ -813,9 +813,9 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
         // the other links (this url is skipped from now on).
         // BRO-8691: what the copy says about the stored text (gap-corroborated-complete reads it).
         const copyMatch = r.decision && typeof r.decision.storedCoverage === 'number'
-          ? { storedHash: require('./lib/gap-corroborated-complete').storedHash(readJson(c.filePath).fullText), storedCoverage: r.decision.storedCoverage, fetchedTeaser: r.decision.fetchedTeaser === true }
+          ? { storedHash: r.decision.storedHash, storedCoverage: r.decision.storedCoverage, fetchedTeaser: r.decision.fetchedTeaser === true }
           : {};
-        const detail = { via: got.via, llmAsked: !!r.llmAsked, ...copyMatch, ...(strategy === 'BROWSER_SESSION' ? (() => { const st = readJson(c.filePath).fullText; const { cleanText, stripTrailingJunk } = require('./lib/text-cleaning'); return PO.subscriberReadDetail({ code: r.code, reason: r.reason, storedText: st, storedCleaned: stripTrailingJunk(cleanText(String(st || ''))), fetchedCleaned: r.decision && r.decision.cleanedText }); })() : {}), ...(got.rawText ? { fetchedHash: require('crypto').createHash('sha1').update(String(got.rawText).replace(/\s+/g, ' ').trim()).digest('hex').slice(0, 16) } : {}), ...(urlFindDetail ? { ...urlFindDetail, methods: { ...urlFindDetail.methods, [got.foundBy]: 'found_refused_live' } } : {}) };
+        const detail = { via: got.via, llmAsked: !!r.llmAsked, ...(strategy === 'BROWSER_SESSION' ? (() => { const st = readJson(c.filePath).fullText; const { cleanText, stripTrailingJunk } = require('./lib/text-cleaning'); return PO.subscriberReadDetail({ code: r.code, reason: r.reason, storedText: st, storedCleaned: stripTrailingJunk(cleanText(String(st || ''))), fetchedCleaned: r.decision && r.decision.cleanedText }); })() : {}), ...copyMatch, ...(got.rawText ? { fetchedHash: require('crypto').createHash('sha1').update(String(got.rawText).replace(/\s+/g, ' ').trim()).digest('hex').slice(0, 16) } : {}), ...(urlFindDetail ? { ...urlFindDetail, methods: { ...urlFindDetail.methods, [got.foundBy]: 'found_refused_live' } } : {}) };
         record(c, strategy, { outcome, reason: r.code, ...L.refusalDiagnostics({ c, got, r }), detail });
         continue;
       }

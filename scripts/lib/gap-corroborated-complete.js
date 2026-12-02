@@ -18,25 +18,31 @@
  * stored text was the one on disk now, and its copy matches the stored body:
  *   - new rows carry detail.storedCoverage (share of the stored text's 5-word
  *     runs found in the copy, gap-acceptance) and detail.storedHash; >= 0.9 matches.
- *   - older rows have no coverage: only `not_materially_longer` counts there,
- *     because that refusal comes AFTER the gate's identity checks (show named,
- *     not another article, byline, date) and means the copy is the stored text
- *     plus under the material-gain bar of anything new. A bare `not_longer`
- *     row is refused BEFORE identity and proves nothing (BRO-7997: equal length
- *     alone could be any article).
+ *   - older rows have no coverage: only the gate's "no material new prose"
+ *     refusal counts there. It comes after the identity checks (show named, not
+ *     another article, byline, date) and after a length gain over the stored
+ *     text, and says the copy's prose is the stored prose: the copy is the
+ *     stored text plus page chrome. The other `not_materially_longer` (a gain
+ *     under 3%) and a bare `not_longer` (refused BEFORE identity) carry no body
+ *     overlap check and prove nothing (ship-check 2026-12-02; BRO-7997).
  *
  * Closing needs two independent source families (live free, archive, paid,
- * subscriber browser), or one plus a stored text with no truncation marker at
- * all. Never for a paywall/blocked class, or a stored text that carries a
- * paywall/teaser marker: there every copy may be the same teaser.
+ * subscriber browser). One is enough only with recorded coverage evidence and a
+ * stored text with no truncation marker at all. Never for a paywall/blocked
+ * class, a stored text that carries a paywall/teaser marker (every copy may be
+ * the same teaser), or a review whose latest subscriber read says wrong page.
+ *
+ * The verdict is revocable, never a person's pin: classifyContentTier honours the
+ * breadcrumb only while its storedHash matches the text (content-quality.js), so
+ * any new text, or a severe signal, reclassifies it normally.
  */
-
-const crypto = require('crypto');
 
 const ELIGIBLE_CLASSES = new Set(['TRUNCATED_OTHER', 'SHORT_UNVERIFIED']);
 const NOT_LONGER = new Set(['not_longer', 'not_materially_longer']);
 const FAMILY = Object.freeze({ REFETCH_FREE: 'live', ARCHIVE: 'archive', PAID_FETCH: 'paid', BROWSER_SESSION: 'subscriber' });
 const MIN_STORED_COVERAGE = 0.9;
+// gap-acceptance step 9's refusal text: the copy is longer but adds no new prose.
+const NO_NEW_PROSE_RE = /no material new prose/;
 const NEED_FAMILIES = 2;
 // Signals that a stored text is a wall/teaser, never complete however many copies agree.
 const TAIL_CHARS = 300;
@@ -45,7 +51,7 @@ const TEASER_SIGNALS = new Set(['paywall_or_login_prompt', 'nyt_bot_stub', 'wsj_
 
 /** Same normalisation as gap-plan-order's sha16 (whitespace-collapsed sha1, 16 hex). */
 function storedHash(text) {
-  return crypto.createHash('sha1').update(String(text || '').replace(/\s+/g, ' ').trim()).digest('hex').slice(0, 16);
+  return require('./text-hash').sha16(text);
 }
 
 /**
@@ -88,10 +94,10 @@ function rowCorroborates(r, { review, urlChanged }) {
   }
   if (typeof d.storedCoverage === 'number') {
     if (d.storedCoverage < MIN_STORED_COVERAGE) return { ok: false, why: `copy covers ${d.storedCoverage.toFixed(2)} of the stored text` };
-    return { ok: true, why: `copy covers ${d.storedCoverage.toFixed(2)} of the stored text`, family };
+    return { ok: true, why: `copy covers ${d.storedCoverage.toFixed(2)} of the stored text`, family, measured: true };
   }
-  if (r.reason === 'not_materially_longer') return { ok: true, why: 'identity-checked copy, no material new prose', family };
-  return { ok: false, why: 'not_longer with no body-match evidence' };
+  if (r.reason === 'not_materially_longer' && NO_NEW_PROSE_RE.test(String(r.error || ''))) return { ok: true, why: 'identity-checked copy: stored prose plus chrome', family, measured: false };
+  return { ok: false, why: 'no body-match evidence' };
 }
 
 /**
@@ -106,6 +112,8 @@ function corroboratedComplete(liveRows, { review, gapClass } = {}) {
   if (review.manualContentTier || review._locked === true) return no('owned_record');
   const sig = storedTextSignals(review.fullText, review.outletId);
   if (sig.teaser.length) return no(`stored_teaser_marker:${sig.teaser.join(',')}`);
+  // The latest conclusive subscriber read outranks older copies (gap-plan-order BRO-7997).
+  if (require('./gap-plan-order').subscriberReadProof(liveRows, { reviewUrl: review.url || null, storedText: review.fullText }).kind === 'wrong_page') return no('subscriber_read_wrong_page');
   const { urlCanonicallyChanged } = require('./url-change-invariant');
   const sources = [];
   const seen = new Set();
@@ -114,23 +122,23 @@ function corroboratedComplete(liveRows, { review, gapClass } = {}) {
     if (!v.ok) continue;
     if (seen.has(v.family)) continue;
     seen.add(v.family);
-    sources.push({ strategy: r.strategy, family: v.family, ts: r.ts || null, reason: r.reason, via: (r.detail && r.detail.via) || null, why: v.why });
+    sources.push({ strategy: r.strategy, family: v.family, ts: r.ts || null, reason: r.reason, via: (r.detail && r.detail.via) || null, why: v.why, measured: v.measured });
   }
   if (sources.length >= NEED_FAMILIES) return { ok: true, reason: `${sources.length}_independent_copies`, sources };
-  if (sources.length === 1 && sig.any.length === 0) return { ok: true, reason: 'one_copy_no_truncation_marker', sources };
+  if (sources.length === 1 && sources[0].measured && sig.any.length === 0) return { ok: true, reason: 'one_copy_no_truncation_marker', sources };
+  if (sources.length === 1 && !sources[0].measured) return no('one_unmeasured_copy', sources);
   if (sources.length === 1) return no(`one_copy_and_stored_marker:${sig.any.join(',')}`, sources);
   return no('no_corroborating_copy');
 }
 
 /**
- * The fields the closer writes. manualContentTier pins the tier so the rebuild's
- * classifier keeps it (it still downgrades a pinned complete on severe signals);
- * the breadcrumb names the corroborating copies and the hash it vouches for.
+ * The fields the closer writes. No manualContentTier: that is a person's pin that
+ * every guard defers to and nothing ever revokes. classifyContentTier honours the
+ * breadcrumb while storedHash still matches the text (content-quality.js).
  */
 function corroboratedCompletePatch(review, proof, { nowIso = new Date().toISOString() } = {}) {
   return {
     contentTier: 'complete',
-    manualContentTier: 'complete',
     contentTierReason: `Corroborated complete: ${proof.sources.length} independent ${proof.sources.length === 1 ? 'copy' : 'copies'} (${proof.sources.map((s) => s.strategy).join(', ')}) matched the stored text and were not longer (BRO-8691)`,
     corroboratedComplete: {
       at: nowIso,

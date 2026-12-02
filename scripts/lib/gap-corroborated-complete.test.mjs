@@ -14,7 +14,10 @@ const BODY = Array.from({ length: 12 }, (_, i) => `${SENT} in passage number ${i
 const review = (over = {}) => ({ outletId: 'example-blog', url: URL, fullText: BODY, contentTier: 'truncated', ...over });
 const row = (strategy, reason, over = {}) => ({
   ts: '2026-12-01T06:00:00Z', reviewKey: 'hamlet-2025/example-blog--a-critic.json', strategy, outcome: 'rejected', reason,
-  url: URL, bytesBefore: BODY.length, detail: { via: strategy.toLowerCase() }, ...over,
+  url: URL, bytesBefore: BODY.length, detail: { via: strategy.toLowerCase() },
+  // gap-acceptance step 9's refusal text: the copy is the stored prose plus chrome
+  ...(reason === 'not_materially_longer' ? { error: 'no material new prose (40 chars of new prose, need 300); the gain is page chrome' } : {}),
+  ...over,
 });
 const withCoverage = (strategy, reason, coverage, text = BODY) => row(strategy, reason, { detail: { via: 'x', storedHash: CC.storedHash(text), storedCoverage: coverage, fetchedTeaser: false } });
 
@@ -31,13 +34,26 @@ test('two rows of the same route are one source, not two', () => {
   const rows = [row('REFETCH_FREE', 'not_materially_longer', { bytesBefore: stored.length }), row('REFETCH_FREE', 'not_materially_longer', { bytesBefore: stored.length })];
   const p = CC.corroboratedComplete(rows, { review: r, gapClass: 'TRUNCATED_OTHER' });
   assert.equal(p.ok, false);
-  assert.match(p.reason, /^one_copy_and_stored_marker/);
+  assert.equal(p.sources.length, 1);
 });
 
 test('a bare legacy not_longer (refused before identity checks) proves nothing', () => {
   const p = CC.corroboratedComplete([row('REFETCH_FREE', 'not_longer'), row('PAID_FETCH', 'not_longer')], { review: review(), gapClass: 'TRUNCATED_OTHER' });
   assert.equal(p.ok, false);
   assert.equal(p.reason, 'no_corroborating_copy');
+});
+
+test('a legacy not_materially_longer for a small length gain (no overlap check) proves nothing', () => {
+  const small = (s) => row(s, 'not_materially_longer', { error: 'not materially longer than existing (+12 chars, need 100 or a better tier)' });
+  assert.equal(CC.corroboratedComplete([small('REFETCH_FREE'), small('ARCHIVE')], { review: review(), gapClass: 'TRUNCATED_OTHER' }).ok, false);
+});
+
+test('the latest subscriber read saying wrong page vetoes older matching copies', () => {
+  const rows = [row('REFETCH_FREE', 'not_materially_longer'), row('ARCHIVE', 'not_materially_longer'),
+    row('BROWSER_SESSION', 'show_not_mentioned', { ts: '2026-12-02T06:00:00Z' })];
+  const p = CC.corroboratedComplete(rows, { review: review(), gapClass: 'TRUNCATED_OTHER' });
+  assert.equal(p.ok, false);
+  assert.equal(p.reason, 'subscriber_read_wrong_page');
 });
 
 test('not_longer with body-match coverage counts; low coverage does not', () => {
@@ -47,10 +63,13 @@ test('not_longer with body-match coverage counts; low coverage does not', () => 
   assert.equal(bad.ok, false);
 });
 
-test('one matching copy is enough only when the stored text has no truncation marker', () => {
-  assert.equal(CC.corroboratedComplete([row('ARCHIVE', 'not_materially_longer')], { review: review(), gapClass: 'TRUNCATED_OTHER' }).ok, true);
+test('one copy is enough only with measured coverage and no truncation marker on the stored text', () => {
+  assert.equal(CC.corroboratedComplete([withCoverage('ARCHIVE', 'not_longer', 0.98)], { review: review(), gapClass: 'TRUNCATED_OTHER' }).ok, true);
+  const legacy = CC.corroboratedComplete([row('ARCHIVE', 'not_materially_longer')], { review: review(), gapClass: 'TRUNCATED_OTHER' });
+  assert.equal(legacy.ok, false);
+  assert.equal(legacy.reason, 'one_unmeasured_copy');
   const cut = `${BODY} The second half`;
-  const p = CC.corroboratedComplete([row('ARCHIVE', 'not_materially_longer', { bytesBefore: cut.length })], { review: review({ fullText: cut }), gapClass: 'TRUNCATED_OTHER' });
+  const p = CC.corroboratedComplete([withCoverage('ARCHIVE', 'not_longer', 0.98, cut)], { review: review({ fullText: cut }), gapClass: 'TRUNCATED_OTHER' });
   assert.equal(p.ok, false);
 });
 
@@ -94,16 +113,45 @@ test('a person-owned record is left alone', () => {
   assert.equal(CC.corroboratedComplete(rows, { review: review({ manualContentTier: 'truncated' }), gapClass: 'TRUNCATED_OTHER' }).ok, false);
 });
 
-test('the patch pins complete with a breadcrumb, and the tier classifier keeps it', () => {
+test('the patch is a hash-bound breadcrumb, never a person\'s pin; the tier classifier honours it while the text is unchanged', () => {
+  const cut = `${BODY} And the second act`; // classifies truncated on its own (no ending punctuation)
+  const r = review({ fullText: cut });
+  assert.notEqual(classifyContentTier(r).contentTier, 'complete');
+  const rows = [row('REFETCH_FREE', 'not_materially_longer', { bytesBefore: cut.length }), row('ARCHIVE', 'not_materially_longer', { bytesBefore: cut.length })];
+  const p = CC.corroboratedComplete(rows, { review: r, gapClass: 'TRUNCATED_OTHER' });
+  assert.equal(p.ok, true);
+  const patch = CC.corroboratedCompletePatch(r, p, { nowIso: '2026-12-02T00:00:00Z' });
+  assert.equal(patch.contentTier, 'complete');
+  assert.equal('manualContentTier' in patch, false);
+  const closed = { ...r, ...patch };
+  assert.equal(classifyContentTier(closed).contentTier, 'complete');
+  assert.match(classifyContentTier(closed).tierReason, /^Corroborated complete/);
+  // revocable: new text, a wrong-show flag or a severe paywall signal reclassify normally
+  assert.notEqual(classifyContentTier({ ...closed, fullText: `${cut} more words` }).contentTier, 'complete');
+  assert.equal(classifyContentTier({ ...closed, wrongShow: true }).contentTier, 'invalid');
+  const walled = `Subscribe to continue reading. ${cut}`;
+  assert.notEqual(classifyContentTier({ ...closed, fullText: walled, corroboratedComplete: { ...patch.corroboratedComplete, storedHash: CC.storedHash(walled) } }).contentTier, 'complete');
+});
+
+test('one text fingerprint: the closer, the classifier and the subscriber proof hash alike', () => {
+  const { sha16 } = require('./text-hash.js');
+  assert.equal(CC.storedHash('a  b\n c'), sha16('a b c'));
+});
+
+test('the patch breadcrumb records its evidence', () => {
   const r = review();
   const p = CC.corroboratedComplete([row('REFETCH_FREE', 'not_materially_longer'), row('ARCHIVE', 'not_materially_longer')], { review: r, gapClass: 'TRUNCATED_OTHER' });
   const patch = CC.corroboratedCompletePatch(r, p, { nowIso: '2026-12-02T00:00:00Z' });
-  assert.equal(patch.contentTier, 'complete');
-  assert.equal(patch.manualContentTier, 'complete');
   assert.equal(patch.corroboratedComplete.storedHash, CC.storedHash(BODY));
   assert.deepEqual(patch.corroboratedComplete.sources.map((s) => s.strategy), ['REFETCH_FREE', 'ARCHIVE']);
   assert.equal(patch.corroboratedComplete.at, '2026-12-02T00:00:00Z');
-  assert.equal(classifyContentTier({ ...r, ...patch }).contentTier, 'complete');
+});
+
+test('the breadcrumb is a protected field (a rebase restore keeps it)', () => {
+  const fs = require('fs');
+  for (const f of ['./review-write-guard.js', './restore-protected-fields.js']) {
+    assert.match(fs.readFileSync(new globalThis.URL(f, import.meta.url), 'utf8'), /'corroboratedComplete',/, f);
+  }
 });
 
 test('PAID_FETCH is redundant once a free copy of the same url came back not longer', () => {
@@ -120,6 +168,7 @@ test('the acceptance gate records body-match evidence on a not-longer refusal', 
   assert.equal(same.code, 'not_longer');
   assert.equal(same.storedCoverage, 1);
   assert.equal(same.fetchedTeaser, false);
+  assert.equal(same.storedHash, CC.storedHash(BODY)); // the text this decision judged
   const other = Array.from({ length: 6 }, (_, i) => `An unrelated page about gardening tips and seasonal planting advice for tomatoes, entry ${i}.`).join(' ');
   const diff = GA.acceptRecoveredText(existing, { rawText: other, url: URL }, { showId: 'hamlet-2025' });
   assert.equal(diff.code, 'not_longer');

@@ -2698,6 +2698,22 @@ function classifyContentTier(review) {
   // Now we have fullText with 100+ chars - check if complete or truncated
   const truncation = detectTruncationSignals(fullText, { outletId: review.outletId });
 
+  // BRO-8691: independent copies of the stored url matched this exact text and were no
+  // longer (gap-corroborated-complete.js). Revocable, unlike manualContentTier: it holds
+  // only while the breadcrumb's hash matches the text, and after the invalid/garbage/stub
+  // checks above, never over a severe (paywall/bot-stub) signal or a registration wall.
+  const cc = review.corroboratedComplete;
+  if (cc && typeof cc.storedHash === 'string' && truncation.severeCount === 0
+    && cc.storedHash === require('./text-hash').sha16(review.fullText)
+    && !require('./paywall-detector').isRegistrationWallStub(review.fullText)) {
+    return {
+      contentTier: 'complete',
+      wordCount,
+      truncationSignals: truncation.signals,
+      tierReason: `Corroborated complete: independent copies matched this text (BRO-8691, ${String(cc.at || '').slice(0, 10)})`
+    };
+  }
+
   // T1: COMPLETE - Full review with no truncation issues
   // Check ending - allow URLs, ticket info at end (common footer pattern)
   const trimmed = stripVenueListingsTrailer(fullText.trim(), review.outletId); // BRO-4387: venue/listings trailer is not review prose

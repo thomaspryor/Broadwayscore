@@ -227,7 +227,7 @@ function identicalRefetchProof(liveRows, { need = IDENTICAL_REFETCH_PROOF, revie
 //               same url by any other route reads the same wrong page. Only a
 //               new url (URL_FIND, then the browser on it) can help.
 const SUBSCRIBER_WRONG_PAGE_REASONS = new Set(['show_not_mentioned', 'wrong_article']);
-const sha16 = (t) => require('crypto').createHash('sha1').update(String(t || '').replace(/\s+/g, ' ').trim()).digest('hex').slice(0, 16);
+const { sha16 } = require('./text-hash'); // BRO-8691: one fingerprint shared with the tier classifier
 
 /** True when the gate's not_longer message says both lengths are equal: "(2455 >= 2455)". */
 function equalLengthNotLonger(code, reason) {

@@ -143,6 +143,8 @@ const PROTECTED_FIELDS = [
   // resurrect the retracted score on the next write.
   'adjudicatedScoreInvalidated',
   'manualContentTier',
+  // BRO-8691: the hash-bound corroborated-complete verdict classifyContentTier reads; lost on a rebase, the tier flips back.
+  'corroboratedComplete',
   'originalScore',
   'originalScoreSource',
   'originalScoreNormalized',
@@ -279,6 +281,8 @@ const PROTECTED_FIELDS = [
   'wrongAttribution',
   'wrongAttributionReason',
   'manualContentTier',
+  // BRO-8691: the hash-bound corroborated-complete verdict classifyContentTier reads; lost on a rebase, the tier flips back.
+  'corroboratedComplete',
   'designation',
   'isCriticsPick',
   'duplicateOf',
