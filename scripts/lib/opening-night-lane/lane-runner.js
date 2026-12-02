@@ -270,7 +270,10 @@ async function runLaneNight({
   // BRO-7958: take-downs. A take-down is applied to the file at once and rides the next publish as a removal; it settles
   // only when the live site no longer shows the URL. takenDownKeys: reviews the lane keeps off the site for the night.
   const stagedTakedowns = []; // {key, url, criticName, outletId, entry, stagedAt, tries, inflight}
-  const withdrawing = new Set(); // BRO-8657: copy keys a batch in flight is taking down
+  // BRO-8657: copy key -> seq of the batch whose pushed merge took it down. Only a batch that started before that one
+  // stops awaiting the copy; a later batch that re-queues the same key still verifies it live.
+  const withdrawing = new Map();
+  let batchSeq = 0;
   const takenDownKeys = new Set();
   const TAKEDOWN_ERRORS = 3; // publishes that threw before the correction is reported failed
   const TAKEDOWN_TRIES = 2; // publishes that could not see it gone before the correction is reported failed
@@ -422,9 +425,10 @@ async function runLaneNight({
     // merged or about to be: a copy in flight or re-queued as missing is still on the site when its original scores
     for (const r of batch) livePublished.set(`${criticKey(r.row.criticName)}|${r.row.outletId}`, r);
     const remove = stagedRemovals.filter((x) => batchKeys.has(x.primaryKey));
-    // BRO-8657: an earlier batch still awaiting a copy this merge takes down stops waiting for it (Inter Alia: the
-    // Tribune reprint, removed when the Daily News original published, paged "not live after 30 min").
-    for (const x of remove) withdrawing.add(x.key);
+    // BRO-8657: an earlier batch still awaiting a copy this merge takes down stops waiting for it once the merge is
+    // pushed (Inter Alia: the Tribune reprint, removed when the Daily News original published, paged "not live after 30 min").
+    const mySeq = ++batchSeq;
+    const markWithdrawn = () => { for (const x of remove) withdrawing.set(x.key, mySeq); };
     // BRO-7958: every take-down not already in flight rides this batch (or is the whole batch), and a byline change takes
     // its old row down in the same merge that adds the new one (same URL: nothing to wait for gone).
     const takedowns = stagedTakedowns.filter((t) => !t.inflight);
@@ -435,7 +439,7 @@ async function runLaneNight({
     try {
       const res = await publish.publishLaneReviews({
         show: show.id, night, rows: batch, ...(takedownArg.length ? { takedown: takedownArg } : {}), ...(remove.length ? { remove: remove.map(({ criticName, outletId, primaryOutlet }) => ({ criticName, outletId, primaryOutletId: primaryOutlet })) } : {}), ledgerDir, ports: makePublishPorts ? makePublishPorts(clock) : publishPorts, now: clock.now, sleep: clock.wait,
-        openingDate, dryRun, withdrawn: (k) => withdrawing.has(k), ...(timeZone ? { timeZone } : {}), ...(pollMs ? { pollMs } : {}), ...(publishTimeoutMs ? { timeoutMs: publishTimeoutMs } : {}),
+        openingDate, dryRun, withdrawn: (k) => (withdrawing.get(k) || 0) > mySeq, ...(remove.length ? { onDataPushed: markWithdrawn } : {}), ...(timeZone ? { timeZone } : {}), ...(pollMs ? { pollMs } : {}), ...(publishTimeoutMs ? { timeoutMs: publishTimeoutMs } : {}),
       });
       published.push(res);
       // BRO-7958: take-downs the merge did (and the live site stopped showing) or found nothing to remove: done. One the live
@@ -497,7 +501,6 @@ async function runLaneNight({
       settleHeldCopies();
       pending.push(...batch.filter((r) => missing.has(r.key) && !pending.some((q) => q.key === r.key)).map((r) => ({ ...r, scoredAt: clock.now() })));
     } catch (e) {
-      for (const x of remove) withdrawing.delete(x.key); // the take-down did not land: the copy is still awaited
       errors.push({ adapter: 'publish', error: String((e && e.message) || e).slice(0, 200) });
       pending.unshift(...batch.map((r) => ({ ...r, scoredAt: clock.now() }))); // scored: losing them to a failed push would drop reviews silently
       // A publish that threw (push rejected, deploy refused) counts against each take-down it carried, and waits a pass before the next try.

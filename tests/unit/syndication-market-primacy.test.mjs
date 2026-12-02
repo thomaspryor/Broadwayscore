@@ -99,3 +99,21 @@ test('field-edit flip with no pointer needs a Tribune sibling whose TEXT matches
     assert.equal(syndicationPrimacyFlipApplies(rec, { siblings: ['chicagotribune--chris-jones.json'], dir, folder: 'x' }, NYC), true);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('BRO-8657: fuller-secondary lookup sees lane night files (--on-<night>) on both sides', async () => {
+  const fs = await import('node:fs'); const os = await import('node:os'); const path = await import('node:path');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8657fs-'));
+  const text = 'A full review of the production. '.repeat(60);
+  const ny = { criticName: 'Chris Jones', outletId: 'nydailynews', contentTier: 'excerpt', fullText: 'short', assignedScore: 70 };
+  const tr = { criticName: 'Chris Jones', outletId: 'chicagotribune', contentTier: 'complete', fullText: text, assignedScore: 70, publishDate: '2026-11-19', url: 'https://www.chicagotribune.com/x' };
+  const NY = 'nydailynews--chris-jones--on-2026-11-19.json';
+  const TR = 'chicagotribune--chris-jones--on-2026-11-19-a1b2c3.json';
+  fs.writeFileSync(path.join(dir, NY), JSON.stringify(ny));
+  fs.writeFileSync(path.join(dir, TR), JSON.stringify(tr));
+  try {
+    assert.equal(synd.findFullerSecondaryFile(dir, NY, ny, { show: NYC }), TR);
+    // a second Tribune copy under the canonical name would double count: the lookup must refuse
+    fs.writeFileSync(path.join(dir, 'chicagotribune--chris-jones.json'), JSON.stringify(tr));
+    assert.equal(synd.findFullerSecondaryFile(dir, NY, ny, { show: NYC }), null);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

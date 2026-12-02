@@ -326,7 +326,8 @@ function isRenameCollisionPair(a, b) {
 /**
  * BRO-8657: what may follow `<outlet>--<criticSlug>` in a review file name. A collision copy (`-2`), an ingest URL-hash
  * copy (`-<hex6>`, ingest-collision.versionedReviewFilename; it must hold a digit so a hex-only word such as `-decade`
- * in a longer byline never matches) and the opening-night lane's night file (`--on-YYYY-MM-DD`, optionally URL-hashed,
+ * in a longer byline never matches: the corpus has a real critic `chip-deffaa`, and on 2026-12-02 none of its 35
+ * hashed file names was all letters, so the rare all-letter hash is the cheaper miss) and the opening-night lane's night file (`--on-YYYY-MM-DD`, optionally URL-hashed,
  * trust-model.laneReviewFilename). The syndication matchers once knew only `-<n>`, so on Inter Alia (2026-12-01) the
  * lane's `chicagotribune--chris-jones--on-2026-12-01.json` never found its `nydailynews--...--on-...` primary and the
  * reprint shipped beside the original.
@@ -480,7 +481,7 @@ function findFullerSecondaryFile(showDir, primaryFileName, primaryData, { fileNa
   // must itself be includable by the full rebuild gate chain (else both copies would be dropped).
   // Count EVERY other-outlet file for this critic (publishing-group siblings also ship), not only config.secondary.
   const slug = criticFileSlug(critic);
-  const others = names.filter((f) => f.endsWith('.json') && (f.startsWith('') && new RegExp(`--${slug}(-\\d+)?\\.json$`).test(f)) && !isPrimaryFileFor(f, [config.primary], critic));
+  const others = names.filter((f) => new RegExp(`--${escapeRe(slug)}${REVIEW_FILE_SUFFIX_RE}$`).test(f) && !isPrimaryFileFor(f, [config.primary], critic));
   const secFiles = others.filter((f) => isPrimaryFileFor(f, config.secondary, critic));
   if (others.length !== 1 || secFiles.length !== 1) return null;
   const secPath = path.join(showDir, secFiles[0]);

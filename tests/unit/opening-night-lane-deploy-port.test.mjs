@@ -285,3 +285,60 @@ test('without a withdrawn check, a row the site never shows still times out and 
   assert.equal(res.timedOut, true);
   assert.equal(h.timeoutPages.length, 1);
 });
+
+test('BRO-8657: onDataPushed fires only after the data push succeeds (a failed push never releases a copy)', async () => {
+  const row = { showId: SHOW, outlet: 'Out', criticName: 'C', url: U(1), assignedScore: 80, contentTier: 'complete', productionVerified: 'aggregator', openingNightLane: { show: SHOW, night: '2026-10-30', source: 'aggregator', seenAt: '2026-10-31T00:30:00.000Z' } };
+  const run = async (pushOk) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8657p-'));
+    const order = []; let t = 0;
+    const ports = {
+      updateReviews: async (fn) => { order.push('merge'); return fn({ reviews: [] }) && { applied: [row], added: 1, replaced: 0, kept: 0 }; },
+      pushData: async () => { order.push('push'); return { ok: pushOk, stderr: 'rejected' }; },
+      isLeased: async () => true,
+      regenShow: async () => { order.push('regen'); return { missing: [] }; },
+      deploy: async () => { order.push('deploy'); return {}; },
+      fetchLiveShow: async () => doc(1),
+    };
+    let err = null;
+    try {
+      await pub.publishLaneReviews({ show: SHOW, night: '2026-10-30', rows: [{ key: U(1), row }], ledgerDir: dir, ports, now: () => t, sleep: async (ms) => { t += ms; }, pollMs: 15_000, onDataPushed: () => order.push('signal') });
+    } catch (e) { err = e; }
+    fs.rmSync(dir, { recursive: true, force: true });
+    return { order, err };
+  };
+  const ok = await run(true);
+  assert.equal(ok.err, null);
+  assert.deepEqual(ok.order, ['merge', 'push', 'signal', 'regen', 'deploy']);
+  const bad = await run(false);
+  assert.match(String(bad.err), /pushing core data failed/);
+  assert.deepEqual(bad.order, ['merge', 'push']);
+});
+
+test('BRO-8657 review: a URL already live is not carried into a later dispatch when the trail had to wait for a slot', async () => {
+  let release; let gate = null;
+  const urlsPerCall = [];
+  const { port } = mk({ dispatch: async () => { if (gate) await gate; return { ok: true }; } });
+  port.deploy({ expectedUrls: [U(1)] }); await port.idle();
+  gate = new Promise((r) => { release = r; });
+  port.deploy({ expectedUrls: [U(2)] }); // its dispatch call is still running
+  port.observe(doc(1)); // the first dispatch closes while the second is pending: the trail waits
+  release(); gate = null; await port.idle();
+  port.deploy({ expectedUrls: [U(3)] }); await port.idle(); // the next batch lands before any further poll
+  for (const d of port.dispatches()) urlsPerCall.push(d.urls);
+  assert.deepEqual(urlsPerCall, [[U(1)], [U(2)], [U(3)]], 'U1 was live: no dispatch after its own carries it');
+});
+
+test('BRO-8657 review: a URL riding an in-progress dispatch counts toward MAX_DISPATCHES_PER_URL', async () => {
+  let release; let gate = null;
+  const { port, tick } = mk({ dispatch: async () => { if (gate) await gate; return { ok: true }; } });
+  port.deploy({ expectedUrls: [U(1)] }); await port.idle();
+  for (let i = 0; i < 5; i++) { tick(dp.CEILING_MS + 1); port.observe(doc()); await port.idle(); } // U1 spends its cap
+  const before = port.dispatches().length;
+  gate = new Promise((r) => { release = r; });
+  port.deploy({ expectedUrls: [U(2)] });
+  port.deploy({ expectedUrls: [U(1)] }); // re-queued by the lane: rides U2's pending dispatch
+  release(); gate = null; await port.idle();
+  const last = port.dispatches().slice(before);
+  assert.equal(last.length, 1);
+  assert.deepEqual(last[0].urls, [U(2)], 'capped U1 does not ride (and so is never tracked into more dispatches)');
+});

@@ -133,6 +133,7 @@ function createReviewsFilePort(file, { attempts = 5, beforeWrite = null, beforeR
  *   ledgerDir, ports {updateReviews(fn), pushData?(), isLeased?(showId), regenShow(showId, landedUrls) -> {missing?},
  *   deploy(), fetchLiveShow(showId)}, now?(), sleep?(ms), pollMs, timeoutMs, withdrawn?(reviewKey): true once a later
  *   batch takes that row down (it is then no longer awaited and is reported in `withdrawn`)
+ *   onDataPushed?(): called once the merged data is pushed (dry run: once merged), before regen and deploy
  * @returns {{merge, verified, missing, dropped, withdrawn, timedOut, ms}}
  */
 /**
@@ -149,7 +150,7 @@ function toCalendarDay(row, timeZone) {
   return day ? { ...row, publishDate: day } : row;
 }
 
-async function publishLaneReviews({ show, night, rows, ledgerDir, ports, now = () => Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), pollMs = DEFAULT_POLL_MS, timeoutMs = DEFAULT_TIMEOUT_MS, openingDate, dryRun = false, remove, takedown = [], timeZone, withdrawn } = {}) {
+async function publishLaneReviews({ show, night, rows, ledgerDir, ports, now = () => Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), pollMs = DEFAULT_POLL_MS, timeoutMs = DEFAULT_TIMEOUT_MS, openingDate, dryRun = false, remove, takedown = [], timeZone, withdrawn, onDataPushed } = {}) {
   if (!show || !night || !ledgerDir || !ports) throw new Error('publish: show, night, ledgerDir and ports are required');
   const takedowns = Array.isArray(takedown) ? takedown.filter((x) => x && canonicalUrl(x.url)) : [];
   if (!Array.isArray(rows)) rows = [];
@@ -176,6 +177,8 @@ async function publishLaneReviews({ show, night, rows, ledgerDir, ports, now = (
     const pushed = await ports.pushData();
     if (pushed && pushed.ok === false) throw new Error(`publish: pushing core data failed: ${String(pushed.stderr || '').slice(0, 200)}`);
   }
+  // BRO-8657: the merge (and any removal it carried) is now in the pushed data; a failure after this point does not undo it.
+  if (typeof onDataPushed === 'function') onDataPushed();
   // A port may report landed URLs the generator left out of the show JSON (e.g. its critic dedup uses a different key
   // than the merge). Those rows can never go live, so they are reported as dropped, not awaited and not retried; one bad
   // row must not hold back the rest of the batch.

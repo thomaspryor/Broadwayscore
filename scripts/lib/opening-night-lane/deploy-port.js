@@ -99,8 +99,10 @@ function createDeployPort({ show, night, dispatch, page, now = () => Date.now(),
   function closeAndMaybeTrail(liveSet, slot) {
     if (slot) {
       opens = opens.filter((o) => o !== slot);
-      for (const u of slot.urls) queued.add(u);
-      for (const u of slot.absent || []) queuedAbsent.add(u);
+      // BRO-8657 review: only what the live site still lacks (or still shows, for a take-down) goes round again, so a
+      // trail that has to wait for a slot does not keep URLs that are already live queued for a needless rebuild.
+      for (const u of slot.urls) if (!(liveSet && liveSet.has(u))) queued.add(u);
+      for (const u of slot.absent || []) if (!liveSet || liveSet.has(u)) queuedAbsent.add(u);
     }
     if (opens.some((o) => o.pending) || opens.length >= maxOpen) return null; // the trail waits for a slot
     const rest = new Set([...queued].filter((u) => !(liveSet && liveSet.has(u))));
@@ -119,7 +121,13 @@ function createDeployPort({ show, night, dispatch, page, now = () => Date.now(),
       // A dispatch call still in progress: its build starts after this batch's push, so the batch rides it (and is
       // tracked by it: a URL it misses goes round again when it closes).
       const riding = opens.find((o) => o.pending);
-      if (riding) { for (const u of urls) riding.urls.add(u); for (const u of gone) (riding.absent = riding.absent || new Set()).add(u); return { dispatched: false, coalesced: true }; }
+      if (riding) {
+        // riding counts as a dispatch for each URL, so a URL that keeps missing builds still stops at MAX_DISPATCHES_PER_URL
+        const capOk = (k) => (attempts.get(k) || 0) < MAX_DISPATCHES_PER_URL;
+        for (const u of urls) if (capOk(u)) { attempts.set(u, (attempts.get(u) || 0) + 1); riding.urls.add(u); }
+        for (const u of gone) if (capOk(`absent:${u}`)) { attempts.set(`absent:${u}`, (attempts.get(`absent:${u}`) || 0) + 1); (riding.absent = riding.absent || new Set()).add(u); }
+        return { dispatched: false, coalesced: true };
+      }
       if (opens.length >= maxOpen) { for (const u of urls) queued.add(u); for (const u of gone) queuedAbsent.add(u); return { dispatched: false, coalesced: true }; }
       const all = new Set([...urls, ...queued]); queued = new Set();
       const allGone = new Set([...gone, ...queuedAbsent]); queuedAbsent = new Set();
@@ -128,6 +136,9 @@ function createDeployPort({ show, night, dispatch, page, now = () => Date.now(),
     /** Called with the live show doc after every cache-busted fetch. */
     observe(doc) {
       const live = new Set(((doc && doc.rv) || []).map((x) => canonicalUrl(x && x.u)).filter(Boolean));
+      // a queued URL that is already live (another build or the cron shipped it) needs no dispatch; nor a take-down already gone
+      for (const u of [...queued]) if (live.has(u)) queued.delete(u);
+      for (const u of [...queuedAbsent]) if (!live.has(u)) queuedAbsent.delete(u);
       // anything a closed dispatch covered that is still not live goes round again (closeAndMaybeTrail re-queues it)
       for (const o of opens.filter((x) => !x.pending && (done(x, live) || expired(x)))) closeAndMaybeTrail(live, o);
       // a failed dispatch, or a trail that waited for a slot, left URLs queued: retry them while they are still not live

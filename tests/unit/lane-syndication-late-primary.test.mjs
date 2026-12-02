@@ -113,3 +113,32 @@ test('a copy taken down while its own batch is still waiting is released, not pa
   assert.equal(pages.length, 0, 'no "not live" page for the copy the lane took down');
   assert.ok(Date.now() - t0 < 1400, 'the copy\'s batch stopped waiting instead of running out its timeout');
 });
+
+// BRO-8657 review: the copy is released only once the take-down's merge is pushed. If that push fails the copy is still
+// on the site's data, so the batch awaiting it must keep waiting (and page if it never shows), not drop it silently.
+test('a take-down whose push fails does not release the copy its earlier batch awaits', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8657b-'));
+  let doc = { reviews: [] }; let pass = 0; const pages = [];
+  const outletOf = (u) => (u.includes('nydailynews') ? 'nydailynews' : 'chicagotribune');
+  const t0 = Date.now();
+  const res = await runLaneNight({
+    show: SHOW, night: NIGHT, openingDate: NIGHT, ledgerDir: dir, dryRun: false, maxPasses: 2, passIntervalMs: 0, pollMs: 20, publishTimeoutMs: 600,
+    adapters: [{ name: 'roundup', kind: 'aggregator', phase: 'main', discover: async () => ([[COPY], [ORIG]][pass++] || []).map((url) => ({ url, source: 'aggregator', aggregatorCited: true })) }],
+    fetchText: async () => '',
+    fetchReview: async (a) => ({ outletId: outletOf(a.url), outlet: 'x', criticName: 'Chris Jones', fullText: 'A full review of the production. '.repeat(40), isFullReview: true, publishDate: NIGHT }),
+    scoreReview: async () => 70,
+    publishPorts: {
+      updateReviews: async (fn) => { const out = fn(doc); doc = out.doc; return out; },
+      // the original's merge (which carries the copy's take-down) never reaches the remote
+      pushData: async () => (doc.reviews.some((r) => r.outletId === 'chicagotribune') ? { ok: false, stderr: 'rejected' } : { ok: true }),
+      isLeased: async () => true,
+      regenShow: async () => ({}), deploy: async () => {},
+      fetchLiveShow: async () => ({ rv: [] }),
+      pageLiveTimeout: async (o) => { pages.push(o); },
+    },
+    now: () => Date.now(), wait: (ms) => new Promise((r) => setTimeout(r, ms)),
+  }).finally(() => fs.rmSync(dir, { recursive: true, force: true }));
+  assert.ok(res.errors.some((e) => e.adapter === 'publish'), 'the failed push is reported');
+  assert.equal(pages.length, 1, 'the copy was still awaited and paged when it never showed');
+  assert.ok(Date.now() - t0 >= 550, 'the copy\'s batch ran out its timeout instead of being released');
+});
