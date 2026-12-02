@@ -36,7 +36,8 @@ test('upcoming newsletter mentions do not cancel the opening-night draft deadlin
 
 test('the missed-broadcast audit keeps paging for qualified shows mentioned before opening', () => {
   const reviews = shows.flatMap(s => Array.from({ length: 12 }, () => ({ showId: s.id, assignedScore: 70 })));
-  const missed = findMissedBroadcasts({ shows, reviews, sentShows: {}, newsletterIssues, now: nowMs });
+  // BRO-8703: only the first two days after opening page, so check on the Nov 25 sweep (ages 1, 1 and 2).
+  const missed = findMissedBroadcasts({ shows, reviews, sentShows: {}, newsletterIssues, now: Date.parse('2026-11-25T07:00:00Z') });
   assert.equal(missed.length, 3);
   assert.ok(missed.every(s => s.state === 'never-drafted' && s.alertable));
 });

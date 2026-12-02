@@ -11,8 +11,8 @@
  * draftReminderCount on the draft record and its per-show mirrors; the
  * workflow's commit + push-core-data steps persist that.
  *
- * Complements check-missed-broadcasts.js, which pages for drafts 3 to 30 days
- * old (broadcast:draft-unsent:<draftId>). This covers the first day.
+ * Complements check-missed-broadcasts.js, which pages a show on its 8h and 24h
+ * sweeps only (BRO-8703; the weekly draft-unsent page is off). This covers the first day.
  *
  * RULE 17: one transactional email to OWNER_EMAIL, sent through the shared
  * owner-email path (lib/discord-notify sendEmailAlert, idempotent per draft and

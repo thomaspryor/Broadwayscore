@@ -1877,9 +1877,9 @@ function checkQuality() {
       if (age > 48) {
         return { name, status: 'error', message: `Missed-broadcast snapshot is ${formatAge(age)} old (>48h) — the sweep itself has stopped running, so missed sends are going unreported again`, hint: 'Check the "Missed opening-night broadcast sweep" step in data-health-check.yml' };
       }
-      const { uncovered, covered, alertable, agedOut } = summarizeMissedForHealth(snap);
+      const { uncovered, covered } = summarizeMissedForHealth(snap);
       if (uncovered > 0) {
-        return { name, status: 'warn', message: `${uncovered} show(s) opened and qualified but never emailed subscribers (${alertable} still alertable, ${agedOut} aged out past the paging window${covered ? `; ${covered} more were covered by a weekly round-up` : ''}, ${formatAge(age)} ago)`, hint: 'node scripts/check-missed-broadcasts.js --dry-run to list them with per-show remediation' };
+        return { name, status: 'warn', message: `${uncovered} show(s) opened and qualified but never emailed subscribers (past the 8h/24h alert window, so listed here only${covered ? `; ${covered} more were covered by a weekly round-up` : ''}, ${formatAge(age)} ago)`, hint: 'node scripts/check-missed-broadcasts.js --dry-run to list them with per-show remediation' };
       }
       return { name, status: 'pass', message: covered ? `No qualifying show was missed (${covered} reached subscribers via a weekly round-up rather than their own email, ${formatAge(age)} ago)` : `Every qualifying show reached subscribers (${formatAge(age)} ago)` };
     }),
