@@ -78,17 +78,23 @@ test('sectionRecordKind names both section-record shapes (shared by every fullTe
   assert.equal(sectionRecordKind({ contentVerification: { columnSectionIsolated: true } }), 'column_section');
   assert.equal(sectionRecordKind({ multiShowSplitChild: true }), 'multi_show_split');
   assert.equal(sectionRecordKind({ multiShowSplitParent: true }), 'multi_show_split');
+  assert.equal(sectionRecordKind({ multiShowSectionIsolatedAt: '2026-10-01T00:00:00Z' }), 'trimmed_section');
+  assert.equal(sectionRecordKind({ multiShowTrim: { at: '2026-10-01' } }), 'trimmed_section');
+  assert.equal(sectionRecordKind({ fullTextTrimmed: true }), null, 'page-furniture trim is not a section');
+  assert.equal(sectionRecordKind({ textRecoveryProvenance: { columnSectionIsolated: true } }), 'trimmed_section');
   assert.equal(sectionRecordKind({ contentVerification: { isValid: true } }), null);
   assert.equal(sectionRecordKind(null), null);
 });
 
 // recover-wayback-reviews.js writes fullText itself (not via acceptRecoveredText); it must refuse section records too.
-test('recover-wayback-reviews refuses section records before its length upgrade', () => {
-  const src = fs.readFileSync(new URL('../recover-wayback-reviews.js', import.meta.url), 'utf8');
-  const guard = src.indexOf('sectionRecordKind(data)');
-  assert.ok(guard > 0, 'wayback recovery must call sectionRecordKind');
-  assert.ok(guard < src.indexOf('data.fullText = cleanedText'), 'the section check must run before fullText is replaced');
-});
+for (const script of ['recover-wayback-reviews.js', 'recover-wsj-subscriber.js']) {
+  test(`${script} refuses section records before it replaces fullText`, () => {
+    const src = fs.readFileSync(new URL(`../${script}`, import.meta.url), 'utf8');
+    const guard = src.indexOf('.sectionRecordKind(data)');
+    assert.ok(guard > 0, `${script} must call sectionRecordKind`);
+    assert.ok(guard < src.indexOf('data.fullText = cleanedText'), 'the section check must run before fullText is replaced');
+  });
+}
 
 test('refuses short, paywalled, off-topic and not-longer texts with the old stats phrases', () => {
   const short = acceptRecoveredText(base(), { rawText: 'Joe Turner. Too short.' }, ctx);

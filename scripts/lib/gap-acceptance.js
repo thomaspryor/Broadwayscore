@@ -76,12 +76,16 @@ function deriveShowTitle(showId) {
  * (BRO-8292) or a critic-column section (contentVerification.columnSectionIsolated, BRO-6880). Its short text is
  * not a gap; any recovery that refetches the page would put every show's text back (BRO-8641: WaPo browser
  * recovery did that to The Imaginary Invalid). Every fullText recovery writer must refuse these.
- * @returns {'multi_show_split'|'column_section'|null}
+ * @returns {'multi_show_split'|'column_section'|'trimmed_section'|null}
  */
 function sectionRecordKind(record) {
   if (!record) return null;
   if (record.multiShowSplitParent === true || record.multiShowSplitChild === true) return 'multi_show_split';
   if (record.contentVerification && record.contentVerification.columnSectionIsolated === true) return 'column_section';
+  // The other section markers deliberateTrimMarker (gap-reopen-cause.js) knows. NOT its generic fullTextTrimmed
+  // (page-furniture cleanup, ~4k records incl. ~700 invalid ones that recovery must still reach).
+  if (record.multiShowSectionIsolatedAt || record.multiShowTrim
+      || (record.textRecoveryProvenance && record.textRecoveryProvenance.columnSectionIsolated)) return 'trimmed_section';
   return null;
 }
 
@@ -345,6 +349,7 @@ function acceptRecoveredText(existing, candidate, ctx = {}) {
     const section = sectionRecordKind(existing);
     if (section === 'multi_show_split') return refuse('multi_show_split', 'multi-show split record: its short text is its own section, not a gap');
     if (section === 'column_section') return refuse('column_section', 'critic-column section record: its short text is its own section of a multi-show column, not a gap');
+    if (section === 'trimmed_section') return refuse('trimmed_section', 'text was trimmed on purpose (deliberate-trim marker): shorter than the page by design, not a gap');
   }
   if (ctx.blocklisted) return refuse('blocklisted', `url is in ${showId}/_blocklist.json`);
   // BRO-7569: an interview / opinion / lifestyle / shop page is not the review, whatever it says about the show.
