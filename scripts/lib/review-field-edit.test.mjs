@@ -1226,3 +1226,31 @@ test('duplicateTextOf: a plan may only clear it (BRO-8592)', () => {
   const write = applyReviewFieldEdit({ outletId: 'huffpost' }, { field: 'duplicateTextOf', oldValue: null, newValue: 'x.json' }, stamp);
   assert.equal(write.ok, false);
 });
+
+test('duplicateTextOf and _duplicateOfCleared clears survive the write guard (BRO-8592)', (t) => {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dup-clear-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, 'show'));
+  const url = 'https://www.huffpost.com/steven-suskin/aisle-view-x_b_1.html';
+  const text = 'Review body. '.repeat(60);
+  const keep = 'show/huffpost--steven-suskin.json';
+  const twin = 'show/huffpost--michael-giltz.json';
+  const base = { showId: 'show', outletId: 'huffpost', url, fullText: text, contentTier: 'complete', isFullReview: true };
+  fs.writeFileSync(path.join(root, keep), JSON.stringify({ ...base, criticName: 'Steven Suskin', duplicateTextOf: 'huffpost--michael-giltz.json', _duplicateOfCleared: 'auto:old' }));
+  fs.writeFileSync(path.join(root, twin), JSON.stringify({ ...base, criticName: 'Michael Giltz' }));
+  const { executeReviewFieldEditIn } = require('./review-field-edit.js');
+  const steps = [
+    { file: keep, field: 'duplicateTextOf', oldValue: 'huffpost--michael-giltz.json', newValue: null },
+    { file: twin, field: 'duplicateOf', oldValue: null, newValue: 'huffpost--steven-suskin.json' },
+    { file: keep, field: '_duplicateOfCleared', oldValue: 'auto:old', newValue: null },
+  ];
+  for (const s of steps) { const res = executeReviewFieldEditIn(root, s, stamp); assert.equal(res.ok, true, res.reason); }
+  const k = JSON.parse(fs.readFileSync(path.join(root, keep), 'utf8'));
+  const w = JSON.parse(fs.readFileSync(path.join(root, twin), 'utf8'));
+  assert.equal(k.duplicateTextOf ?? null, null);
+  assert.equal(k._duplicateOfCleared ?? null, null);
+  assert.equal(k.duplicateOf ?? null, null, 'the keep file must not be re-marked as the duplicate');
+  assert.equal(w.duplicateOf, 'huffpost--steven-suskin.json');
+});
