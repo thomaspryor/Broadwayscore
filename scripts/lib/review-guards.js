@@ -302,25 +302,37 @@ function hasDifferentStateProductionSignal(cvIssues, cvReasoning, show) {
   const own = stateCode(String(show.venue).split(',').pop().trim());
   if (!own) return false;
   const notOurs = ownVenueKeys(show.venue).map((k) =>
-    // Up to 3 words between "not" and our venue, none ending a clause ("NOT a Broadway theater; Arena
-    // Stage is ..." must not read as "not Arena Stage").
-    new RegExp('\\bnot\\s+(?:[^\\s.;:,()]+\\s+){0,3}?' + k.split(' ').map(escapeRegExp).join('\\s+') + '\\b'));
+    // "not <our venue>": up to 3 words between, none ending a clause ("NOT a Broadway theater; Arena
+    // Stage is ..." is not "not Arena Stage"); "does not mention Moonlight" is absence, not a verdict
+    // (same exclusion as NOT_THIS_MARKET_RE); key words may have up to two generic words between them
+    // ("Bramble Arts Loft" for key "bramble loft"), as namesKey allows.
+    new RegExp('(?<!\\b(?:does|do|did)\\s)\\bnot\\s+(?!(?:mention|name|reference|cite|identify|specify)\\w*\\b)(?:[^\\s.;:,()]+\\s+){0,3}?'
+      + k.split(' ').map(escapeRegExp).join('(?:\\s+[^\\s.;:,()]+){0,2}?\\s+') + '\\b'));
   if (!notOurs.length) return false;
   const texts = [];
   if (Array.isArray(cvIssues)) texts.push(...cvIssues.map(String));
   if (cvReasoning) texts.push(String(cvReasoning));
+  // Tour / transfer / co-production wording anywhere in the verdict vetoes, as in the NYC branch.
+  if (texts.length === 0 || SAME_PRODUCTION_TRAVEL_RE.test(texts.join(' | '))) return false;
   return texts.some((seg) => {
-    if (SAME_PRODUCTION_TRAVEL_RE.test(seg)) return false;
+    if (!notOurs.some((re) => re.test(fold(seg.replace(/["\u201C\u201D]/g, ''))))) return false;
     const clean = seg.replace(QUOTED_PASSAGE_RE, ' ').replace(OUTLET_CITY_RE, ' ');
-    if (!notOurs.some((re) => re.test(fold(clean)))) return false;
-    // "Arena Stage, Washington, DC": a state NAME followed by ", XX" is a city (Washington, DC), not a state.
     return [...clean.matchAll(TOWN_STATE_RE)].some((m) => {
+      // "Arena Stage, Washington, DC": a state NAME followed by ", XX" is a city, not a state.
       if (m[1].length > 2 && /^,\s*[A-Z]{2}\b/.test(clean.slice(m.index + m[0].length))) return false;
       const st = stateCode(m[1]);
-      return st && st !== own;
+      if (!st || st === own) return false;
+      // The place must locate a theatre ("Seacoast Repertory Theatre is in Portsmouth, NH", "Playhouse
+      // (Tacoma, WA)"), not a byline ("critic Jane Smith, NY"): a venue word in the 50 characters before
+      // it, with our own "not <venue>" clause blanked out so our venue's words cannot supply it.
+      const before = clean.slice(Math.max(0, m.index - 50), m.index)
+        .replace(/\bnot\s+(?:\S+\s+){0,4}/gi, ' ');
+      return REGIONAL_VENUE_WORD_RE.test(before);
     });
   });
 }
+
+const REGIONAL_VENUE_WORD_RE = /\b(?:Theat(?:re|er)s?|Playhouse|Rep(?:ertory)?|Stage|Center|Centre|Hall|Opera House|Arts|Players|Company|Productions|Amphitheat(?:re|er)|Auditorium)\b/i;
 
 function hasStrongDifferentShowSignal(cvIssues, cvReasoning) {
   const texts = [];

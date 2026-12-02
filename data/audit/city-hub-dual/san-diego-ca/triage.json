@@ -46,13 +46,13 @@
    "verdict": "confirmed",
    "status": "fixed",
    "item": "review:a-christmas-carol-regional-2026|https://www.broadwayworld.com/new-hampshire/article/review-a-christmas-carol-the-musical-at-seacoast-repertory-theatre-20261128|dan marois:wrong-production",
-   "reason": "Seacoast Repertory Theatre (Portsmouth, NH) production, not Cygnet Theatre San Diego. Flagged wrongProduction via data/pending-fixes/bro-8643.json. Root cause: BWW /new-hampshire/ hub missing from scripts/lib/bww-hub-city.js HUB_REGIONS (now added). BRO-8643."
+   "reason": "Seacoast Repertory Theatre (Portsmouth, NH) production, not Cygnet Theatre San Diego. Flagged wrongProduction (wrong_city_hub) by the rebuild's scripts/lib/bww-hub-city.js guard once its missing /new-hampshire/ hub row was added; regional different-state CV signal (hasDifferentStateProductionSignal) added for the opening-week net. BRO-8643."
   },
   "review:mean-girls-moonlight-regional-2026|https://www.broadwayworld.com/new-hampshire/article/review-mean-girls-at-seacoast-repertory-theatre-20260615|dan marois:wrong-production": {
    "verdict": "confirmed",
    "status": "fixed",
    "item": "review:mean-girls-moonlight-regional-2026|https://www.broadwayworld.com/new-hampshire/article/review-mean-girls-at-seacoast-repertory-theatre-20260615|dan marois:wrong-production",
-   "reason": "Seacoast Repertory Theatre (Portsmouth, NH) production, not Moonlight Stage Productions (Vista, CA). Flagged wrongProduction via data/pending-fixes/bro-8643.json. Root causes: missing /new-hampshire/ hub row + 30-day CV net had no regional different-state bypass (hasDifferentStateProductionSignal). BRO-8643."
+   "reason": "Seacoast Repertory Theatre (Portsmouth, NH) production, not Moonlight Stage Productions (Vista, CA). Flagged wrongProduction (wrong_city_hub) by the rebuild's scripts/lib/bww-hub-city.js guard once its missing /new-hampshire/ hub row was added; regional different-state CV signal (hasDifferentStateProductionSignal) added for the opening-week net. BRO-8643."
   }
  }
 }

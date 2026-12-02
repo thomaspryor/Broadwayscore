@@ -81,3 +81,28 @@ test('Arena Stage, Washington, DC on its own DC page does not fire', () => {
   ], '', ARENA), false);
   assert.equal(g.hasDifferentStateProductionSignal(['Reviewed at Round House Theatre, Bethesda, MD, not Arena Stage'], '', ARENA), true, 'a real MD venue still fires');
 });
+
+// Ship-check findings (Codex + Claude reviewers).
+test('"does not mention <our venue>" is absence, not a verdict', () => {
+  assert.equal(g.hasDifferentStateProductionSignal(['The critic is from Seacoast Repertory Theatre, Portsmouth, NH; the review does not mention Moonlight Stage Productions'], '', MOONLIGHT), false);
+});
+
+test('tour / transfer wording in ANY issue vetoes the whole verdict', () => {
+  assert.equal(g.hasDifferentStateProductionSignal([SEACOAST[0], 'This is the same touring production'], '', MOONLIGHT), false);
+});
+
+test('venue key words may have generic words between them (Bramble Arts Loft)', () => {
+  const BRAMBLE = { id: 'b-regional-2026', title: 'B', venue: 'Bramble Arts Loft, Chicago, IL', market: 'regional', category: 'regional' };
+  assert.equal(g.hasDifferentStateProductionSignal(['Reviewed at Sharon Playhouse, Sharon, CT, not Bramble Arts Loft'], '', BRAMBLE), true);
+});
+
+test('a byline or list "Name, ST" is not a staging location', () => {
+  for (const s of [
+    'Review is not at Moonlight Stage; critic Jane Smith, NY wrote it',
+    'not Moonlight Stage Productions (reviewer Sam Lee, OR).',
+  ]) assert.equal(g.hasDifferentStateProductionSignal([s], '', MOONLIGHT), false, s);
+});
+
+test('a quoted venue name still reads as "not <our venue>"', () => {
+  assert.equal(g.hasDifferentStateProductionSignal(['Reviewed at Seacoast Repertory Theatre, Portsmouth, NH, NOT "Moonlight Stage Productions"'], '', MOONLIGHT), true);
+});
