@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T14:52:48.352Z",
+  "generatedAt": "2026-12-02T16:45:19.196Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -7,31 +7,26 @@
   "clean": 372,
   "defective": 1,
   "byType": {
-    "missing-from-prod": 1,
-    "score-drift": 1
+    "missing-from-prod": 1
   },
   "shows": [
     {
-      "showId": "aladdin-2014",
-      "title": "Aladdin",
-      "openingDate": "2014-03-20",
+      "showId": "the-jungle-book-west-end-2026",
+      "title": "The Jungle Book",
+      "openingDate": "2026-11-30",
       "ok": false,
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: culturesauce"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 69.55 vs local 69.62 (Δ0.07)"
+          "detail": "1 scored outlet(s) absent from the deployed payload: theupcoming"
         }
       ],
       "missingFromProd": [
-        "culturesauce"
+        "theupcoming"
       ],
-      "localCount": 40,
-      "deployedCount": 39,
-      "firstDefectAt": "2026-12-02T14:12:14.658Z"
+      "localCount": 27,
+      "deployedCount": 26,
+      "firstDefectAt": "2026-12-02T16:45:11.356Z"
     }
   ],
   "persistentDefective": 0,
