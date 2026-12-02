@@ -42,6 +42,7 @@ const { hasHelpFlag } = require('./lib/cli-help');
 const { selectArms } = require('./lib/arm-registry');
 const { dedupeEntries, MS_PER_DAY, toDayKey, todayKey } = require('./lib/arm-yield');
 const { listShowDirs } = require('./lib/list-show-dirs');
+const { workflowYieldDays } = require('./lib/workflow-yield-days');
 
 const REPO_ROOT = path.join(__dirname, '..');
 const DEFAULT_LEDGER = path.join(REPO_ROOT, 'data', 'audit', 'arm-yield-ledger.jsonl');
@@ -53,7 +54,7 @@ const USAGE = `record-arm-yield.js — record per-arm daily yield into the cross
 
 Options:
   --date=YYYY-MM-DD     Record this single day (default: today, UTC)
-  --backfill-days=N     Record the N days ending at --date (default 1)
+  --backfill-days=N     Record N days ending at --date (default 1; workflows revisit at least 8)
   --arms=id,id          Only these registry arm ids (default: all)
   --ledger=PATH         Ledger file (default data/audit/arm-yield-ledger.jsonl)
   --review-texts=PATH   review-texts dir (default data/review-texts)
@@ -308,14 +309,15 @@ function main() {
     }
   }
 
+  const workflowDays = workflowYieldDays(args.date, args.backfillDays);
   for (const arm of arms.filter((a) => a.kind === 'workflow')) {
-    const result = collectWorkflowYield(arm.workflow, days);
+    const result = collectWorkflowYield(arm.workflow, workflowDays);
     if (!result) {
       console.warn(`  ! ${arm.id}: not observable this run — skipped (no rows written)`);
       continue;
     }
     let skipped = 0;
-    for (const day of days) {
+    for (const day of workflowDays) {
       if (day < result.observableFrom) {
         skipped += 1;
         continue;
