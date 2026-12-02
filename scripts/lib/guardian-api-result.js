@@ -130,8 +130,10 @@ function applyGuardianApiDate(data, webPublicationDate) {
   const day = londonDay(webPublicationDate);
   if (!data || !day) return { action: 'none' };
   const { isProvisionalPublishDate } = require('./publish-date-provenance');
-  if (data.publishDate === day) return { action: 'same' };
-  if (!data.publishDate || isProvisionalPublishDate(data)) {
+  const provisional = !data.publishDate || isProvisionalPublishDate(data);
+  // A provisional guess that happens to equal the API day still gets the API's provenance.
+  if (data.publishDate === day && !provisional) return { action: 'same' };
+  if (provisional) {
     const from = data.publishDate || null;
     data.publishDate = day;
     data.dateSource = 'page-guardian-api';
@@ -144,4 +146,17 @@ function applyGuardianApiDate(data, webPublicationDate) {
   return { action: 'candidate', from: data.publishDate, to: day };
 }
 
-module.exports = { guardianContentToResult, applyGuardianApiDate, londonDay, titleHtmlFor, apiHeadlineLeadsWithShow, guardianMentionWaiver };
+/**
+ * BRO-8655 review: a rating-only call that came back not-found or too short must still
+ * record that the date was asked for, or guardian-fetch-eligibility.js (needsApiDate)
+ * re-queues the row on every run. Records webPublicationDate: null once.
+ * @returns {boolean} true when data was changed
+ */
+function markGuardianDateAsked(data, now = new Date()) {
+  if (!data) return false;
+  if (data.guardianApi && 'webPublicationDate' in data.guardianApi) return false;
+  data.guardianApi = { ...(data.guardianApi || {}), webPublicationDate: null, dateAskedAt: now.toISOString() };
+  return true;
+}
+
+module.exports = { guardianContentToResult, applyGuardianApiDate, markGuardianDateAsked, londonDay, titleHtmlFor, apiHeadlineLeadsWithShow, guardianMentionWaiver };

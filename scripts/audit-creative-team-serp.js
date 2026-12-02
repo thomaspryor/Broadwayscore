@@ -67,7 +67,11 @@ const FRESH = args.includes('--fresh');
 const ADJUDICATE = args.includes('--adjudicate');
 const INCLUDE_VERIFIED = args.includes('--include-verified');
 const closedWithinArg = args.find(a => a.startsWith('--closed-within-days='));
-const CLOSED_WITHIN_DAYS = closedWithinArg ? Math.max(0, parseInt(closedWithinArg.split('=')[1], 10) || 0) : 0;
+const CLOSED_WITHIN_DAYS = closedWithinArg ? Number(closedWithinArg.split('=')[1]) : 0;
+if (!Number.isInteger(CLOSED_WITHIN_DAYS) || CLOSED_WITHIN_DAYS < 0) {
+  console.error(`--closed-within-days needs a whole number of days >= 0, got "${closedWithinArg}"`);
+  process.exit(2);
+}
 const limitArg = args.find(a => a.startsWith('--limit='));
 const LIMIT = limitArg ? parseInt(limitArg.split('=')[1], 10) : null;
 const showArg = args.find(a => a.startsWith('--show='));

@@ -1945,7 +1945,7 @@ function validateCreativeTeamQuality(shows) {
 
       // BRO-8655: a performer label ("Starring") is cast, not a creative credit, and
       // a role word is not a name. Advisory first (CLAUDE.md rule 19); flip to
-      // error() once plan bro-8655-b has cleared the 5 existing rows.
+      // error() once plan bro-8655-cast has cleared the 8 existing rows.
       if (isPlaceholderCreditName(member.name)) {
         warn(`Show "${show.title}" (${show.id}) creative team member name "${member.name}" is a role word or placeholder, not a person`);
         issues++;

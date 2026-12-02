@@ -29,3 +29,8 @@ test('fully verified, Broadway/IBDB, or empty teams are not targets', () => {
   assert.equal(isCreativeAuditTarget({ ...interAlia, ibdbUrl: 'u' }, { now, closedWithinDays: 365 }), false);
   assert.equal(isCreativeAuditTarget({ ...interAlia, creativeTeam: [] }, { now, closedWithinDays: 365 }), false);
 });
+
+test('a closed show with a future closingDate is not "closed within" the window', () => {
+  const show = { id: 'x', category: 'west-end', status: 'closed', closingDate: '2027-03-01', creativeTeam: [{ name: 'A', role: 'Director' }] };
+  assert.equal(isCreativeAuditTarget(show, { now: new Date('2026-12-02T00:00:00Z'), closedWithinDays: 365 }), false);
+});

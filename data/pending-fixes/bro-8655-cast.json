@@ -10,7 +10,7 @@
   "plan": {
     "summary": "Remove performer/character and role-word entries from 4 shows' creative teams (BRO-8655 cousins of the Inter Alia 'Starring' credit).",
     "steps": [
-      "Drop two non-person credits: {name:'Playwright', role:'Book Writer'} (a role word as a name) and {name:\"Playwright's Mother\", role:'Performer'} (a character, and performers belong in cast[]; cast already lists Bulbul Chakraborty).",
+      "Drop two non-person credits: {name:'Playwright', role:'Book Writer'} (a role word as a name) and {name:\"Playwright's Mother\", role:'Performer'} (a character, and performers belong in cast[]; cast already lists Bulbul Chakraborty). Credit Chowdhury as Playwright (he wrote and directed it), with no _source so the SERP audit confirms it.",
       "All four entries were character names (Romeo, Casanova, Cyrano de Bergerac, Marquis de Sade) labelled Performer. The actors are already in cast[] (Matt Terry, Dalton Harris, Jaymi Hensley, Joaquin Pedro Valdes, Leonardo Vieira). An empty team lets the guarded auto-fix path refill it.",
       "Only entry was Myra Sands as Performer: the title character, not a creative credit.",
       "Solo show: keep Cat Cohen's writer credit; her Performer entry moves to cast[].",
@@ -43,9 +43,13 @@
             "name": "Shayok Misha Chowdhury",
             "role": "Director",
             "_source": "BRO-5853-reviews"
+          },
+          {
+            "name": "Shayok Misha Chowdhury",
+            "role": "Playwright"
           }
         ],
-        "description": "Drop two non-person credits: {name:'Playwright', role:'Book Writer'} (a role word as a name) and {name:\"Playwright's Mother\", role:'Performer'} (a character, and performers belong in cast[]; cast already lists Bulbul Chakraborty)."
+        "description": "Drop two non-person credits: {name:'Playwright', role:'Book Writer'} (a role word as a name) and {name:\"Playwright's Mother\", role:'Performer'} (a character, and performers belong in cast[]; cast already lists Bulbul Chakraborty). Credit Chowdhury as Playwright (he wrote and directed it), with no _source so the SERP audit confirms it."
       },
       {
         "type": "data-edit",

@@ -27,7 +27,8 @@ function isCreativeAuditTarget(show, { now = new Date(), closedWithinDays = 0, i
   if (closedWithinDays > 0 && show.status === 'closed' && show.closingDate) {
     const closed = new Date(`${show.closingDate}T00:00:00Z`);
     if (isNaN(closed.getTime())) return false;
-    return (now.getTime() - closed.getTime()) / 86400000 <= closedWithinDays;
+    const days = (now.getTime() - closed.getTime()) / 86400000;
+    return days >= 0 && days <= closedWithinDays; // a future closingDate is not 'closed within'
   }
   return false;
 }

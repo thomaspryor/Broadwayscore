@@ -163,3 +163,25 @@ test('applyGuardianApiDate: no API date changes nothing', () => {
   assert.equal(applyGuardianApiDate(data, null).action, 'none');
   assert.equal(data.publishDate, '2025-07-10');
 });
+
+// BRO-8655 review findings.
+test('provisional date equal to the API day is relabelled to the API source', () => {
+  const { applyGuardianApiDate } = require('../../scripts/lib/guardian-api-result.js');
+  const data = { publishDate: '2025-07-24', dateSource: 'llm-scoring', pageDateCandidate: '2025-07-10' };
+  const r = applyGuardianApiDate(data, '2025-07-24T10:00:00Z');
+  assert.equal(r.action, 'set');
+  assert.equal(data.dateSource, 'page-guardian-api');
+  assert.equal(data.pageDateCandidate, undefined);
+});
+
+test('markGuardianDateAsked records the ask once so the row is not re-queued', () => {
+  const { markGuardianDateAsked } = require('../../scripts/lib/guardian-api-result.js');
+  const { guardianFetchEligibility } = require('../../scripts/lib/guardian-fetch-eligibility.js');
+  const data = { url: 'https://www.theguardian.com/stage/2025/jul/24/inter-alia-review', fullText: 'x'.repeat(500),
+    originalScore: '4/5 stars', publishDate: '2025-07-10', dateSource: 'llm-scoring', guardianApi: { starRating: 4 } };
+  assert.equal(guardianFetchEligibility(data).eligible, true);
+  assert.equal(markGuardianDateAsked(data), true);
+  assert.equal(data.guardianApi.starRating, 4);
+  assert.equal(markGuardianDateAsked(data), false);
+  assert.equal(guardianFetchEligibility(data).eligible, false);
+});
