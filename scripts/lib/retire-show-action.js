@@ -180,6 +180,16 @@ function misspeltTitle(kept, row) {
   return /^[a-z]{8,}$/.test(da) && /^[a-z]{8,}$/.test(db) && editDistanceAtMost(da, db, 2);
 }
 
+// BRO-8338: "The Extraordinary Nutcracker" / "Extraordinary Nutcrackers" (city-finder wording of one
+// run): equal once a leading article and a trailing plural s on the last word are dropped. Needs 3+
+// words-worth of text so a short title never matches.
+function articlePluralTitle(kept, row) {
+  const fold = (t) => normalizeTitle(t).replace(/^(the|a|an)\s+/, '').replace(/s$/, '').replace(/[^a-z0-9]/g, '');
+  const a = fold(kept.title);
+  const b = fold(row.title);
+  return a.length >= 16 && a === b && squash(kept.title) !== squash(row.title);
+}
+
 function duplicateRefusal(row, duplicateOf, shows, reviewCount, evidenceUrl) {
   if (typeof duplicateOf !== 'string' || !ID_RE.test(duplicateOf) || duplicateOf === row.id) return 'duplicateOf must name another show id';
   const kept = shows.find(s => s && s.id === duplicateOf);
@@ -189,7 +199,7 @@ function duplicateRefusal(row, duplicateOf, shows, reviewCount, evidenceUrl) {
   const ticketDup = findSharedTicketIdentityDupes([kept, row]).length > 0;
   const evidenceDup = evidenceDuplicate(kept, row, evidenceUrl);
   // isSameRunLeadingTitle: "Honor" / "Honor, An Artist Lecture", same house, same dates (BRO-7156).
-  if (normalizeTitle(kept.title) !== normalizeTitle(row.title) && !isStrictTitleSubset(kept, row) && !isSameRunLeadingTitle(kept, row) && !misspeltTitle(kept, row) && !ticketDup && !evidenceDup) return `title "${row.title}" does not match "${kept.title}"`;
+  if (normalizeTitle(kept.title) !== normalizeTitle(row.title) && !isStrictTitleSubset(kept, row) && !isSameRunLeadingTitle(kept, row) && !misspeltTitle(kept, row) && !articlePluralTitle(kept, row) && !ticketDup && !evidenceDup) return `title "${row.title}" does not match "${kept.title}"`;
   if (!sameHouse(kept.venue, row.venue)) return `venue "${row.venue}" is not the same house as "${kept.venue}"`;
   if ((kept.market || null) !== (row.market || null)) return `market ${row.market} differs from ${kept.market}`;
   if (!evidenceDup && !sameRun(kept, row, ticketDup) && !finderDriftRun(kept, row)) return `run dates do not fall inside ${duplicateOf}'s run (a revival or return run is not a duplicate)`;

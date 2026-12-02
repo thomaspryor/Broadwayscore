@@ -35,3 +35,13 @@ test('still refuses a different show, a far title, another house, or another run
   const r = applyRetireShow([structuredClone(short), { ...structuredClone(short), id: 'hamlet-x', title: 'Hamlat' }], { id: 'hamlet-x', expectTitle: 'Hamlat', duplicateOf: kept.id, reason: 'x' }, { reviewCount: () => 0, retire: () => true });
   assert.equal(r.ok, false, 'short titles never match by distance');
 });
+
+// BRO-8338: leading article plus trailing plural of one run (real rows, Boston, 2026-12-02).
+test('accepts "The X Nutcracker" vs "X Nutcrackers" same house and run, refuses a different title', () => {
+  const k = { id: 'the-extraordinary-nutcracker-regional-2026', title: 'The Extraordinary Nutcracker', venue: 'Arlekin Players Theatre, Boston, MA', market: 'regional', category: 'regional', status: 'upcoming', openingDate: '2026-12-05', discoverySource: 'cityfinder-boston' };
+  const d = { ...k, id: 'extraordinary-nutcrackers-regional-2026', title: 'Extraordinary Nutcrackers' };
+  const rr = (dd) => applyRetireShow([structuredClone(k), structuredClone(dd)], { id: dd.id, expectTitle: dd.title, duplicateOf: k.id, reason: 'x' }, { reviewCount: () => 0, retire: () => true });
+  assert.equal(rr(d).ok, true, rr(d).reason);
+  assert.equal(rr({ ...d, title: 'Extraordinary Nutcrackers Two' }).ok, false, 'different title');
+  assert.equal(rr({ ...d, venue: 'Other House, Boston, MA' }).ok, false, 'other house');
+});
