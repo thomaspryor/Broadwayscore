@@ -1350,5 +1350,36 @@
       }
     ],
     "queuedAt": "2026-12-02T22:42:22.471Z"
+  },
+  {
+    "conditionKey": "land:land/growth-brief-v2",
+    "title": "Landing blocked: unit-tests-node red on land/growth-brief-v2",
+    "description": "land.yml did not land land/growth-brief-v2: the unit-tests-node gate went red at 50477eadbf. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46986292815",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/growth-brief-v2"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "50477eadbfbbca69b487cf073785f435548e4165"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46986292815"
+      }
+    ],
+    "queuedAt": "2026-12-02T22:43:51.845Z"
   }
 ]
