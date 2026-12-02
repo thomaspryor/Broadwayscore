@@ -22,6 +22,8 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 const { gateScrapedSynopsis, truncateAtSentence } = require('./lib/synopsis-fact-check');
 const { setSynopsis } = require('./lib/synopsis-source');
 const { findTicketIdentityHolder } = require('./lib/show-duplicate-detection');
+const { matchUntaggedBatch } = require('./lib/todaytix-untagged-match');
+const { foldDiacritics } = require('./lib/title-match');
 
 const USAGE = `enrich-todaytix-data.js — Enrich shows.json with TodayTix data (all categories: Broadway, OB, WE).
 
@@ -33,7 +35,9 @@ const SHOWS_PATH = path.join(__dirname, '..', 'data', 'shows.json');
 const DRY_RUN = process.argv.includes('--dry-run');
 
 function slugify(text) {
-  return text
+  // Fold accents first: "Amélie" must slug to amelie, not am-lie.
+  // Strip ™/®/© before folding: folding turns "Seussical™" into SeussicalTM.
+  return foldDiacritics(String(text || '').replace(/[™®©]/g, ''))
     .toLowerCase()
     .replace(/['\u2018\u2019]/g, '')
     .replace(/&/g, 'and')
@@ -363,6 +367,21 @@ async function main() {
     enrichShow(show, tt, 2);
   }
 
+  // BRO-8682: listings with no market tag ("Must-See", "Stars on Stage", a
+  // genre, or none) were skipped by both passes above. Pair them one-to-one
+  // on exact title + nested venue names + overlapping run, never onto a row
+  // that holds another TodayTix id (scripts/lib/todaytix-untagged-match.js).
+  console.log('\n=== Untagged listings (exact title + venue) ===');
+  const untagged = [];
+  for (const { list, location } of [{ list: nycShows, location: 1 }, { list: londonShows, location: 2 }]) {
+    for (const tt of list) if (!getTodayTixCategory(tt)) untagged.push({ listing: tt, location });
+  }
+  for (const { listing, location, show } of matchUntaggedBatch(untagged, shows)) {
+    if (enriched.has(show.id)) continue;
+    stats.untaggedMatched = (stats.untaggedMatched || 0) + 1;
+    enrichShow(show, listing, location);
+  }
+
   console.log(`\n=== Summary ===`);
   console.log(`Matched: ${stats.matched}`);
   console.log(`todaytixId set: ${stats.todaytixIdSet}`);
@@ -377,6 +396,7 @@ async function main() {
   console.log(`duplicate rows refused (listing held by another row): ${stats.duplicateIdRefused || 0}`);
   console.log(`Shows mutated: ${stats.mutated || 0}`);
   console.log(`Unmatched TodayTix shows: ${stats.skipped}`);
+  console.log(`Untagged listings matched (exact title + venue): ${stats.untaggedMatched || 0}`);
 
   if (!DRY_RUN && (stats.mutated || 0) > 0) {
     saveShows(showsData);

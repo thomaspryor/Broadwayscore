@@ -14,20 +14,6 @@
     "queuedAt": "2026-12-01T19:24:46.801Z"
   },
   {
-    "conditionKey": "review-gap:opening-window:sophies-surprise-christmas-party-off-west-end-2026",
-    "title": "Review gap — \"Sophie's Surprise Christmas Party\" missing 2 cited review(s)",
-    "description": "Sophie's Surprise Christmas Party (sophies-surprise-christmas-party-off-west-end-2026): 2 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=sophies-surprise-christmas-party-off-west-end-2026 --checkpoint --ingest-missing",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-01T20:13:13.151Z"
-  },
-  {
     "conditionKey": "feedback-outcomes:2026-12-01T19:44:28.091139+00:00",
     "title": "Feedback: 1 submission(s), all handled automatically",
     "description": "1 message from users came in. All of them are being handled automatically. Nothing needs you.\n\nThe Silence and the Noise — Running the auto-fix-feedback-bug.yml workflow. You will get another email when it is live on the site.\n  They wrote: \"The UK Theatre Web review for this show is listed as 70 score but when you open the review it is a 5 star review. A different UK Theatre Web review for another show gets 86 score and it’s a 4 star review. Something seems to be off.\"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1215",
@@ -281,20 +267,6 @@
       }
     ],
     "queuedAt": "2026-12-01T22:59:09.579Z"
-  },
-  {
-    "conditionKey": "review-gap:opening-window:the-good-thief-off-broadway-2026",
-    "title": "Review gap — \"The Good Thief\" missing 1 cited review(s)",
-    "description": "The Good Thief (the-good-thief-off-broadway-2026): 1 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=the-good-thief-off-broadway-2026 --checkpoint --ingest-missing",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-02T00:46:54.644Z"
   },
   {
     "conditionKey": "opening-night-placeholder-synopsis-to-the-playground-off-broadway-2026",
@@ -953,20 +925,6 @@
     "queuedAt": "2026-12-02T13:59:49.816Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-02.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-02T14:52:29.135Z"
-  },
-  {
     "conditionKey": "opening-night-remediation-exhausted-t1-missing:inter-alia-2026",
     "title": "Auto-remediation gave up on inter-alia-2026",
     "description": "t1-outlets-scored keeps failing after 2 automatic attempt(s) in 24h. Remaining fix: gather-reviews.yml {\"shows\":\"inter-alia-2026\"}",
@@ -1010,6 +968,34 @@
       }
     ],
     "queuedAt": "2026-12-02T15:12:00.778Z"
+  },
+  {
+    "conditionKey": "review-gap:opening-window:sophies-surprise-christmas-party-off-west-end-2026",
+    "title": "Review gap — \"Sophie's Surprise Christmas Party\" missing 1 cited review(s)",
+    "description": "Sophie's Surprise Christmas Party (sophies-surprise-christmas-party-off-west-end-2026): 1 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=sophies-surprise-christmas-party-off-west-end-2026 --checkpoint --ingest-missing",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-02T16:44:25.331Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-02.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-02T16:44:51.995Z"
   },
   {
     "conditionKey": "land:land/todaytix-untagged",
@@ -1072,5 +1058,36 @@
       }
     ],
     "queuedAt": "2026-12-02T16:28:44.526Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8680-replay",
+    "title": "Landing blocked: lint-workflows red on land/bro-8680-replay",
+    "description": "land.yml did not land land/bro-8680-replay: the lint-workflows gate went red at 4c69c2b449. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46921811156",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8680-replay"
+      },
+      {
+        "name": "gate",
+        "value": "lint-workflows"
+      },
+      {
+        "name": "tip",
+        "value": "4c69c2b449b246f221d96802e0a26fdf901f3347"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46921811156"
+      }
+    ],
+    "queuedAt": "2026-12-02T16:30:24.544Z"
   }
 ]

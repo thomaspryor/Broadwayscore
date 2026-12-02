@@ -5,6 +5,9 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+import { fileURLToPath } from 'node:url';
+import nodePath from 'node:path';
+const path_dirname = (u) => nodePath.dirname(fileURLToPath(u));
 
 const { runLaneNight } = require('../../scripts/lib/opening-night-lane/lane-runner.js');
 const NIGHT = new Date().toISOString().slice(0, 10); // derived: the lane trusts seenAt only near the night (trust-model SEEN_AFTER_DAYS)
@@ -20,6 +23,7 @@ const outlets = (doc) => doc.reviews.map((r) => r.outletId).sort();
 
 // ---- through the lane: a stale seed re-queues the copy while the original is already in the file ----
 const fs = require('node:fs');
+const __dirname_ = path_dirname(import.meta.url);
 const os = require('node:os');
 const path = require('node:path');
 
@@ -48,4 +52,22 @@ test('lane run: the original is already in reviews.json (unknown to this run), t
     assert.equal(published.refusedCopies.length, 1);
     assert.ok((res.skipped || []).some((s) => /syndicated copy of the nydailynews/.test(s.reason)), 'reported as a held copy, not as published or kept');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+// ---- production-shaped show record: a real show from shows.json through the real merge (BRO-8679 skeptic) ----
+test('real show record from shows.json: Chris Jones primacy holds through mergeShowRows; a partial record never refuses the original', () => {
+  const { mergeShowRows } = require('../../scripts/lib/opening-night-lane/publish.js');
+  const shows = JSON.parse(fs.readFileSync(path.join(__dirname_, '../../data/shows.json'), 'utf8'));
+  const list = Array.isArray(shows) ? shows : shows.shows;
+  const real = list.find((s) => (s.category || s.market) && s.openingDate >= '2024-01-01' && /broadway/i.test(String(s.category || s.market)));
+  assert.ok(real, 'shows.json has a post-2024 Broadway-category show');
+  const mk = (outletId, url) => ({ showId: real.id, outletId, outlet: outletId, criticName: 'Chris Jones', url, assignedScore: 80, contentTier: 'complete', productionVerified: 'aggregator', openingNightLane: { show: real.id, night: NIGHT, source: 'aggregator', seenAt: new Date().toISOString() } });
+  const orig = mk('nydailynews', 'https://www.nydailynews.com/x/review/');
+  const copy = mk('chicagotribune', 'https://www.chicagotribune.com/x/review/');
+  const full = mergeShowRows({ reviews: [orig] }, real.id, [copy], { show: real });
+  assert.equal(full.refusedCopies.length, 1, 'real record: the Tribune copy is refused');
+  assert.deepEqual(full.doc.reviews.map((r) => r.outletId), ['nydailynews']);
+  const partial = mergeShowRows({ reviews: [copy] }, real.id, [orig], { show: { id: real.id } });
+  assert.equal(partial.refusedCopies.length, 0, 'partial record (no market/openingDate): the Daily News original is never refused');
+  assert.ok(partial.doc.reviews.some((r) => r.outletId === 'nydailynews'));
 });
