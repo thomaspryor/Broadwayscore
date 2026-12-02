@@ -1994,4 +1994,30 @@ test('BRO-7356 class guard: every node --test the runner spawns carries a bounde
   const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../scripts/codex/daily-runner.js'), 'utf8');
   assert.doesNotMatch(src, /\[\s*'--test'/, 'daily-runner.js spawns node --test directly: use R.unitBatchArgv');
   assert.match(src, /R\.unitBatchArgv\(files, LAND_TEST_CONCURRENCY\)/);
+  assert.match(src, /exit: R\.tapBatchExit\(r\.code, r\.out\)/, 'unitBatch must judge a cut-off batch as never ran');
+});
+
+test('BRO-7356: the memory limit is read from the process own (nested) cgroup and its ancestors', () => {
+  const v2 = r.cgroupMemoryLimitFiles('0::/kubepods/pod1/c1\n');
+  assert.ok(v2.includes('/sys/fs/cgroup/kubepods/pod1/c1/memory.max'));
+  assert.ok(v2.includes('/sys/fs/cgroup/kubepods/memory.max'));
+  const v1 = r.cgroupMemoryLimitFiles('4:memory:/docker/abc\n3:cpu,cpuacct:/docker/abc\n');
+  assert.ok(v1.includes('/sys/fs/cgroup/memory/docker/abc/memory.limit_in_bytes'));
+  assert.ok(!v1.some((f) => f.includes('cpu')));
+  assert.ok(!r.cgroupMemoryLimitFiles('0::/../etc\n').some((f) => f.includes('..')));
+  // Root says max, the nested cgroup caps at 8 GB: 8 GB wins, not the 64 GB host.
+  const files = { '/proc/self/cgroup': '0::/sess/c1\n', '/sys/fs/cgroup/memory.max': 'max', '/sys/fs/cgroup/sess/c1/memory.max': '8000000000' };
+  const readFile = (f) => { if (f in files) return files[f]; throw new Error('ENOENT'); };
+  const fakeOs = { totalmem: () => 64e9, availableParallelism: () => 16, cpus: () => [] };
+  assert.deepEqual(r.containerResources({ readFile, os: fakeOs }), { cpus: 16, memBytes: 8e9 });
+});
+
+test('BRO-7356: a land batch killed before its TAP summary is judged as never ran (fails closed), not on partial output', () => {
+  const D = require('../../scripts/lib/land-gate-delta.js');
+  assert.equal(r.tapBatchExit(1, 'not ok 1 - a\n# tests 5\n# pass 4\n'), 1);
+  assert.equal(r.tapBatchExit(0, '# tests 5\n# pass 5\n'), 0);
+  assert.equal(r.tapBatchExit(-1, 'not ok 1 - a\n'), null); // spawnSync timeout kill
+  assert.equal(r.tapBatchExit(1, 'not ok 1 - a\n'), null); // no closing count
+  const verdict = D.decideGateDelta({ gate: 'unit-tests-node', base: { exit: 1, text: 'not ok 1 - a\n# tests 1\n', root: '/b' }, branch: { exit: r.tapBatchExit(-1, 'not ok 1 - a\n'), text: 'not ok 1 - a\n', root: '/w' } });
+  assert.equal(verdict.verdict, 'fail');
 });

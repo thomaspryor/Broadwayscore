@@ -1935,12 +1935,39 @@ function landTestConcurrency({ cpus, memBytes }) {
   const byMem = Number.isFinite(memBytes) && memBytes > 0 ? Math.floor((memBytes - LAND_TEST_RESERVE_BYTES) / LAND_TEST_FILE_BYTES) : 2;
   return Math.max(Math.min(2, byCpu), Math.min(byCpu, byMem, LAND_TEST_MAX_CONCURRENCY));
 }
-/** The container's CPUs and memory limit (cgroup v2, then v1, then the host's total). -> { cpus, memBytes } */
+/**
+ * The cgroup memory-limit files that bound this process: its own cgroup (from /proc/self/cgroup) and
+ * every ancestor, v2 (memory.max) and v1 (memory.limit_in_bytes). A nested cgroup's limit is not in
+ * the root file, so reading only /sys/fs/cgroup/memory.max can miss the real cap (ship-check, BRO-7356).
+ */
+function cgroupMemoryLimitFiles(procSelfCgroup) {
+  const out = ['/sys/fs/cgroup/memory.max', '/sys/fs/cgroup/memory/memory.limit_in_bytes'];
+  const up = (rel) => { const parts = String(rel || '/').split('/').filter(Boolean); const dirs = []; for (let i = parts.length; i > 0; i--) dirs.push(parts.slice(0, i).join('/')); return dirs; };
+  for (const line of String(procSelfCgroup || '').split('\n')) {
+    const m = line.match(/^\d+:([^:]*):(\/.*)$/);
+    if (!m || m[2].includes('..')) continue;
+    if (m[1] === '') for (const d of up(m[2])) out.push(`/sys/fs/cgroup/${d}/memory.max`);
+    else if (m[1].split(',').includes('memory')) for (const d of up(m[2])) out.push(`/sys/fs/cgroup/memory/${d}/memory.limit_in_bytes`);
+  }
+  return [...new Set(out)];
+}
+/** The container's CPUs and memory limit (the tightest cgroup limit found, else the host's total). -> { cpus, memBytes } */
 function containerResources({ readFile = (f) => require('fs').readFileSync(f, 'utf8'), os = require('os') } = {}) {
+  let self = '';
+  try { self = readFile('/proc/self/cgroup'); } catch { /* not Linux */ }
   const tryRead = (f) => { try { return parseCgroupMemoryLimit(readFile(f)); } catch { return null; } };
-  const limits = [tryRead('/sys/fs/cgroup/memory.max'), tryRead('/sys/fs/cgroup/memory/memory.limit_in_bytes'), os.totalmem()].filter((n) => Number.isFinite(n) && n > 0);
+  const limits = [...cgroupMemoryLimitFiles(self).map(tryRead), os.totalmem()].filter((n) => Number.isFinite(n) && n > 0);
   const cpus = typeof os.availableParallelism === 'function' ? os.availableParallelism() : os.cpus().length;
   return { cpus, memBytes: limits.length ? Math.min(...limits) : null };
+}
+/**
+ * The exit a node --test TAP batch is judged by: its own code only when it ran to the end
+ * (land-gate-delta's tapRunFinished: exit 0/1 and the closing "# tests N"); else null, which
+ * decideGateDelta reads as "the gate never ran" and fails closed. A batch cut off by its timeout
+ * must not be diffed against base on the failures it printed before it died (ship-check, BRO-7356).
+ */
+function tapBatchExit(code, text) {
+  return require('./land-gate-delta.js').tapRunFinished({ exit: code, text }) ? code : null;
 }
 /** argv for the land batch's `node --test` run: bounded concurrency, the same reporter and file timeout as land-gauntlet.sh. */
 function unitBatchArgv(files, concurrency) {
@@ -2100,6 +2127,8 @@ module.exports = {
   landTestConcurrency,
   parseCgroupMemoryLimit,
   containerResources,
+  cgroupMemoryLimitFiles,
+  tapBatchExit,
   unitBatchArgv,
   containerSummaryNote,
   codexExitTransient,

@@ -674,7 +674,7 @@ function unitBatch(cwd, files) {
   // BRO-7356: bounded by the container's memory, and at low CPU priority, so the batch cannot take the
   // cloud session (and every slot's card with it) down. The lone re-runs of failing files use it too.
   const r = SB.run(cwd, 'nice', ['-n', '10', 'node', ...R.unitBatchArgv(files, LAND_TEST_CONCURRENCY)], { timeoutMs: 40 * 60_000 });
-  return { exit: r.code, text: r.out, root: cwd };
+  return { exit: R.tapBatchExit(r.code, r.out), text: r.out, root: cwd };
 }
 function lintWorkflows(cwd, gauntlet) {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'codex-lw-'));
