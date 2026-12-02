@@ -27,8 +27,17 @@ function fixture() {
   git(seed, 'commit', '-qam', 'two'); git(seed, 'push', '-q', origin, 'HEAD:main');
   return { tmp, home, clone: path.join(home, 'broadway-scorecard-data'), tip: git(seed, 'rev-parse', 'HEAD') };
 }
-const run = (home, env = {}) => spawnSync('bash', [path.join(ROOT, 'scripts/setup-local-data.sh'), '--link-only'], {
-  cwd: ROOT, env: { ...process.env, HOME: home, ...env }, encoding: 'utf8', timeout: 120000,
+// Run a COPY of the script in a throwaway project dir so a fixture run can never write into this checkout's data/.
+function projectCopy(home) {
+  const proj = path.join(home, 'proj');
+  fs.mkdirSync(path.join(proj, 'scripts'), { recursive: true });
+  fs.mkdirSync(path.join(proj, 'data'), { recursive: true });
+  fs.cpSync(path.join(ROOT, 'scripts/lib'), path.join(proj, 'scripts/lib'), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, 'scripts/setup-local-data.sh'), path.join(proj, 'scripts/setup-local-data.sh'));
+  return proj;
+}
+const run = (home, env = {}) => spawnSync('bash', [path.join(projectCopy(home), 'scripts/setup-local-data.sh'), '--link-only'], {
+  cwd: home, env: { ...process.env, HOME: home, ...env }, encoding: 'utf8', timeout: 120000,
 });
 
 test('link-only fast-forwards a clean clone that is behind origin', () => {

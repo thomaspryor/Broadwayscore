@@ -109,20 +109,22 @@ if [ "$LINK_ONLY" = 1 ]; then
       command -v gtimeout >/dev/null 2>&1 && [ -z "$LO_TIMEOUT" ] && LO_TIMEOUT="gtimeout 60"
       # Fetch always (it never touches the working tree) so the STALE check below is current;
       # only the fast-forward is gated on the clone being clean.
-      if (cd "$CORE_DATA_DIR" && $LO_TIMEOUT git fetch origin main >/dev/null 2>&1); then
+      if (cd "$CORE_DATA_DIR" && GIT_TERMINAL_PROMPT=0 $LO_TIMEOUT git fetch origin main >/dev/null 2>&1); then
         LO_FETCHED=1
         if ! core_clone_local_work "$CORE_DATA_DIR" >/dev/null; then
           (cd "$CORE_DATA_DIR" && git merge --ff-only origin/main >/dev/null 2>&1) || true
         fi
       else
-        echo "NOTE: could not reach origin to check the core-data clone for staleness."
+        echo "WARN: could not reach origin to check the core-data clone for staleness; its data may be behind landed fixes."
       fi
     fi
     LO_HEAD="$(git -C "$CORE_DATA_DIR" rev-parse HEAD 2>/dev/null || true)"
     LO_REMOTE="$(git -C "$CORE_DATA_DIR" rev-parse origin/main 2>/dev/null || true)"
-    if [ -n "$LO_HEAD" ] && [ -n "$LO_REMOTE" ] && [ "$LO_HEAD" != "$LO_REMOTE" ] \
-       && git -C "$CORE_DATA_DIR" merge-base --is-ancestor "$LO_HEAD" "$LO_REMOTE" 2>/dev/null; then
-      echo "STALE: core-data clone $CORE_DATA_DIR is at ${LO_HEAD:0:7} but origin/main is ${LO_REMOTE:0:7}; data below may not include landed fixes."
+    if { [ "$LO_FETCHED" = 1 ] || [ "${LINK_ONLY_NO_FETCH:-0}" = 1 ]; } && [ -n "$LO_HEAD" ] && [ -n "$LO_REMOTE" ] && [ "$LO_HEAD" != "$LO_REMOTE" ] \
+       && ! git -C "$CORE_DATA_DIR" merge-base --is-ancestor "$LO_REMOTE" "$LO_HEAD" 2>/dev/null; then
+      LO_WHY="not fast-forwardable (local work, a diverged history, or a shallow boundary)"
+      git -C "$CORE_DATA_DIR" merge-base --is-ancestor "$LO_HEAD" "$LO_REMOTE" 2>/dev/null || LO_WHY="diverged from origin/main"
+      echo "STALE: core-data clone $CORE_DATA_DIR is at ${LO_HEAD:0:7} but origin/main is ${LO_REMOTE:0:7} ($LO_WHY); data below may not include landed fixes."
     fi
   fi
 elif [ -n "${REVIEW_TEXTS_SOURCE:-}" ] && [ -d "$CORE_DATA_DIR/.git" ]; then
