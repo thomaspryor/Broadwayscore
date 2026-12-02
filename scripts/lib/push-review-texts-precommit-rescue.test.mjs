@@ -30,7 +30,7 @@ const write = (dir, rel, obj) => { fs.mkdirSync(path.dirname(path.join(dir, rel)
 const review = (n) => ({ showId: 'the-dead', outletId: `o${n}`, url: `https://x.test/${n}`, fullText: `text ${n}` });
 
 const TMP_DIRS = [];
-test.after(() => { for (const d of TMP_DIRS) fs.rmSync(d, { recursive: true, force: true }); });
+test.after(() => { for (const d of TMP_DIRS) fs.rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); });
 
 /** bare origin with one show + one _pending dir; a sparse clone checking out only the-dead/. */
 function setup() {
@@ -46,6 +46,7 @@ function setup() {
   git(seed, 'add', '-A'); git(seed, 'commit', '-qm', 'seed');
   git(tmp, 'clone', '-q', '--bare', seed, origin);
   git(origin, 'config', 'uploadpack.allowAnySHA1InWant', 'true'); // replay fetches the base by sha
+  for (const [k, v] of [['gc.auto', '0'], ['gc.autoDetach', 'false'], ['maintenance.auto', 'false'], ['receive.autogc', 'false']]) git(origin, 'config', k, v);
   const work = path.join(tmp, 'work');
   git(tmp, 'clone', '-q', '--no-checkout', origin, work);
   git(work, 'sparse-checkout', 'set', '--cone', 'the-dead');

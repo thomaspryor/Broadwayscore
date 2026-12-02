@@ -137,7 +137,7 @@ function buildRescueCommit(repoDir, { remoteBranch = 'origin/main' } = {}) {
       `push-rescue: uncommitted review files from a failed push-review-texts step (BRO-8664)\n\n${keep.length} new file(s)`], env).trim();
     return { ...out, commit };
   } finally {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 }
 
