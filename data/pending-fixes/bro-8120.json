@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8120",
   "planId": "ea16eb26-75cc-43c9-b7e6-1d7a702a6fbb",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-01T23:30:29.394Z",
   "submitter": {
     "name": null,
@@ -264,5 +264,142 @@
         "description": "BRO-8120: WhatsOnStage review dated 2024-12-17 of the Donmar Warehouse run (url https://www.whatsonstage.com/news/natasha-pierre-and-the-great-comet-of-1812-review-infinite-riches-in-dave-malloys-musical_1657954/); falls inside natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (2024-12-09..2025-02-08), not the 2016 Broadway run."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-02T00:11:59.980Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/independent--alice-saville.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/independent--alice-saville.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved natasha-pierre-and-the-great-comet-of-1812-2016/independent--alice-saville.json → natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024/independent--alice-saville.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/observer--susannah-clapp.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/observer--susannah-clapp.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved natasha-pierre-and-the-great-comet-of-1812-2016/observer--susannah-clapp.json → natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024/observer--susannah-clapp.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/standard--nick-curtis.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/standard--nick-curtis.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved natasha-pierre-and-the-great-comet-of-1812-2016/standard--nick-curtis.json → natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024/standard--nick-curtis.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/telegraph--claire-allfree.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/telegraph--claire-allfree.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved natasha-pierre-and-the-great-comet-of-1812-2016/telegraph--claire-allfree.json → natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024/telegraph--claire-allfree.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/thestage--laurie-yule.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/thestage--laurie-yule.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved natasha-pierre-and-the-great-comet-of-1812-2016/thestage--laurie-yule.json → natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024/thestage--laurie-yule.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/timeout-london--andrzej-lukowski.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/timeout-london--andrzej-lukowski.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved natasha-pierre-and-the-great-comet-of-1812-2016/timeout-london--andrzej-lukowski.json → natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024/timeout-london--andrzej-lukowski.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/times-uk--clive-davis.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/times-uk--clive-davis.json wrongProduction: true -> false"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved natasha-pierre-and-the-great-comet-of-1812-2016/times-uk--clive-davis.json → natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024/times-uk--clive-davis.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/whatsonstage--sarah-crompton.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/whatsonstage--sarah-crompton.json wrongProduction: true -> false"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved natasha-pierre-and-the-great-comet-of-1812-2016/whatsonstage--sarah-crompton.json → natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024/whatsonstage--sarah-crompton.json",
+      "cleared": []
+    }
+  ],
+  "executedIn": "ci"
 }
