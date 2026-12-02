@@ -44,7 +44,9 @@ jobs:
           fetch-depth: 1
       # A full-history checkout hung past 18 min on this repo; the cause lines need only the last 10 days of commits.
       - name: Fetch recent history
-        run: git fetch --no-tags --shallow-since="10 days ago" origin main
+        run: |
+          . "${GITHUB_WORKSPACE}/scripts/lib/git-net-timeout.sh" 2>/dev/null || git_net() { shift; git "$@"; }
+          git_net 240 fetch --no-tags --shallow-since="10 days ago" origin main || echo "::warning::recent history unavailable, cause lines will say cause unknown"
       - uses: ./.github/actions/setup-node
       # shows.json gives real show names and opening/closing dates. Optional:
       # the brief falls back to slug-built names and "cause unknown".
