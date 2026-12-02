@@ -311,6 +311,20 @@
     "queuedAt": "2026-12-02T00:20:34.074Z"
   },
   {
+    "conditionKey": "review-gap:opening-window:robin-hood-and-the-merry-mandem-off-west-end-2026",
+    "title": "Review gap — \"Robin Hood and the Merry Mandem\" missing 1 cited review(s)",
+    "description": "Robin Hood and the Merry Mandem (robin-hood-and-the-merry-mandem-off-west-end-2026): 1 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=robin-hood-and-the-merry-mandem-off-west-end-2026 --checkpoint --ingest-missing",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-02T03:25:43.667Z"
+  },
+  {
     "conditionKey": "t1-gaps:needs-manual-recovery",
     "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-02.",
     "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
@@ -322,6 +336,6 @@
     "model": null,
     "tracked": null,
     "fields": [],
-    "queuedAt": "2026-12-02T02:18:30.689Z"
+    "queuedAt": "2026-12-02T03:25:55.278Z"
   }
 ]
