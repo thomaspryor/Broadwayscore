@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: reads data/shows.json and data/critic-registry.json (untracked core data). Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101).
 // BRO-8680: the Inter Alia opening night (2026-12-01, embargo 04:30Z) replayed through the current lane wiring on a virtual
 // clock. Fixture: scripts/lib/lane-recorded-nights/inter-alia-2026.js (real URLs, release times and sources; placeholder text).
 // The bar for the next Broadway opening (Galileo, Dec 6): hands-free, the syndicated copy never beside its original, live
