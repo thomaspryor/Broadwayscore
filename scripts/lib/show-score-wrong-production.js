@@ -90,7 +90,7 @@ function removeWrongProductionShowScore({ showId, url, urlData, showScoreData, a
   const rec = audienceBuzz && audienceBuzz.shows && audienceBuzz.shows[showId];
   if (rec && rec.sources && rec.sources.showScore) {
     removeSourceWithTombstone(rec, 'showScore', `Show Score page ${url || '(unmapped)'} is another production's page (BRO-5866)`);
-    const info = show ? { status: show.status, closingDate: show.closingDate, category: show.category } : undefined;
+    const info = show ? { status: show.status, closingDate: show.closingDate, category: show.category, previewsStartDate: show.previewsStartDate, openingDate: show.openingDate, transferOf: show.transferOf } : undefined;
     const { score } = calculateCombinedScore(rec.sources, info);
     rec.combinedScore = score ?? null;
     rec.designation = score == null ? null : getDesignation(score);

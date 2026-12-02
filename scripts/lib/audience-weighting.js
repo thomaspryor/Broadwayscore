@@ -97,6 +97,11 @@ function isRedditEligible(reddit, showInfo) {
 /** Whether a source contributes to the combined score and its review count. */
 function isSourceActive(name, source, showInfo) {
   if (!source || source.suppressed || source.score == null || !(source.reviewCount > 0)) return false;
+  // BRO-8668: no performances yet = no audience. A title-matched scrape of an
+  // earlier production must never count toward (or grade) an unopened show.
+  // Here, not in calculateCombinedScore, so score, review count and the site
+  // build (src/lib/audience-grade-utils.ts) all share one gate.
+  if (showInfo && isPreFirstPerformance(showInfo, todayISO())) return false;
   switch (name) {
     case 'theatr': return source.reviewCount >= MIN_THEATR_VOTES;
     case 'reddit': return isRedditEligible(source, showInfo);
@@ -118,11 +123,6 @@ function isSourceActive(name, source, showInfo) {
  * @returns {{ score: number|null, weights: object|null }}
  */
 function calculateCombinedScore(sources, showInfo) {
-  // BRO-8668: no performances yet = no audience. Earlier same-title productions'
-  // ratings must never produce a grade for an unopened show.
-  if (showInfo && isPreFirstPerformance(showInfo, todayISO())) {
-    return { score: null, weights: null };
-  }
   const active = [];
 
   if (isSourceActive('showScore', sources.showScore, showInfo)) {

@@ -21,6 +21,7 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const { calculateCombinedScore, getDesignation } = require('./lib/audience-weighting');
+const { isPreFirstPerformance, todayISO } = require('./lib/pre-first-performance');
 const { isLondonMarket, isBroadwayCategory } = require('./lib/venue-classification');
 const { normalizeTitle } = require('./lib/title-match');
 const { matchesAlias } = require('./lib/aka-title-match');
@@ -491,7 +492,7 @@ async function main() {
 
   // 3. Match to our shows
   console.log('Matching to shows.json...');
-  const matches = matchTheatrToShows(theatrShows, showsData.shows);
+  const matches = matchTheatrToShows(theatrShows, showsData.shows.filter(s => !isPreFirstPerformance(s, todayISO()))); // BRO-8668: unopened show = no ratings
   console.log(`Matched ${matches.length} shows\n`);
 
   // Apply filters

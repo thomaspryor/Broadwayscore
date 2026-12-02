@@ -71,6 +71,14 @@ for (const [showId, show] of Object.entries(audienceBuzz.shows)) {
     removeSourceWithTombstone(show, 'reddit', `not a Reddit market (${showData.category})`);
     droppedSource = true;
   }
+  // BRO-8668: once the show has performances, lift OUR tombstones so scrapers and
+  // reconcile may attach its own ratings (tombstones are otherwise permanent).
+  if (showData && !isPreFirstPerformance(showData, today) && show.sourcesRemoved) {
+    for (const [src, why] of Object.entries(show.sourcesRemoved)) {
+      if (String(why).startsWith('BRO-8668')) { delete show.sourcesRemoved[src]; updated++; }
+    }
+    if (Object.keys(show.sourcesRemoved).length === 0) delete show.sourcesRemoved;
+  }
   // BRO-8668: an unopened show has no audience; drop sources a title-matched
   // scraper attached from an earlier production (tombstoned so reconcile and the
   // next scrape's refill don't resurrect them).

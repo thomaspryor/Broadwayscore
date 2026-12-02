@@ -113,9 +113,9 @@ describe('PRE_PREVIEW_RATINGS (BRO-8668)', () => {
   const T = '2026-12-02';
   const src = { score: 90, reviewCount: 200 };
   const shows = [
-    { id: 'unopened-west-end-2027', title: 'Unopened', category: 'west-end', previewsStartDate: '2027-02-12', openingDate: '2027-02-23', status: 'upcoming' },
-    { id: 'transfer-west-end-2027', title: 'Transfer', category: 'west-end', openingDate: '2027-03-01', status: 'upcoming', transferOf: 'transfer-2026' },
-    { id: 'returning-2027', title: 'Returning', category: 'broadway', openingDate: '2027-03-01', status: 'upcoming', priorRuns: [{ id: 'returning-2020' }] },
+    { id: 'unopened-west-end-2027', title: 'Unopened', category: 'west-end', previewsStartDate: '2099-02-12', openingDate: '2099-02-23', status: 'upcoming' },
+    { id: 'transfer-west-end-2027', title: 'Transfer', category: 'west-end', openingDate: '2099-03-01', status: 'upcoming', transferOf: 'transfer-2026' },
+    { id: 'returning-2027', title: 'Returning', category: 'broadway', openingDate: '2099-03-01', status: 'upcoming', priorRuns: [{ id: 'returning-2020' }] },
     { id: 'open-2026', title: 'Open', category: 'west-end', openingDate: '2026-01-01', status: 'open' },
   ];
   const buzz = { shows: Object.fromEntries(shows.map(s => [s.id, { title: s.title, sources: { seatplan: src } }])) };

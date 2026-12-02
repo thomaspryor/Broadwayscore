@@ -14,6 +14,7 @@
  * detail-level data that's too large for the browse file.
  */
 
+const { isPreFirstPerformance, todayISO } = require('./lib/pre-first-performance');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -605,7 +606,8 @@ for (const show of visibleShows) {
 
   // Audience detail
   let audienceDetail = null;
-  if (buzz && buzz.combinedScore != null) {
+  // BRO-8668: an unopened show has no audience; never ship an earlier production's.
+  if (buzz && buzz.combinedScore != null && !isPreFirstPerformance(show, todayISO())) {
     audienceDetail = {
       score: buzz.combinedScore,
       designation: buzz.designation || null,

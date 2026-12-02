@@ -31,6 +31,7 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const { calculateCombinedScore, getDesignation } = require('./lib/audience-weighting');
+const { isPreFirstPerformance, todayISO } = require('./lib/pre-first-performance');
 const { isLondonMarket } = require('./lib/venue-classification');
 const { buildLondonSlugVariants } = require('./lib/show-matching');
 const { batchDiscoverSlugs } = require('./lib/serp-slug-discovery');
@@ -206,7 +207,8 @@ async function main() {
   const showsRaw = JSON.parse(fs.readFileSync(showsPath, 'utf8'));
   const showsObj = showsRaw.shows || showsRaw;
   const allShows = Object.values(showsObj).filter(s => s && s.id);
-  const weShows = allShows.filter(s => isLondonMarket(s.category));
+  // BRO-8668: an unopened show has no ratings; a title match is an earlier production.
+  const weShows = allShows.filter(s => isLondonMarket(s.category) && !isPreFirstPerformance(s, todayISO()));
 
   console.log(`📊 London Theatre Direct Audience Scraper`);
   console.log(`   West End shows: ${weShows.length}`);

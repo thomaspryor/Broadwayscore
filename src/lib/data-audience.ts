@@ -23,7 +23,7 @@ interface AudienceBuzzFile {
 }
 
 const audienceBuzzRaw = audienceBuzzData as unknown as AudienceBuzzFile;
-const rawShows = partitionShowRows(showsData.shows).valid as Array<{ id: string; slug: string; category?: string; status?: string; closingDate?: string | null }>;
+const rawShows = partitionShowRows(showsData.shows).valid as Array<{ id: string; slug: string; category?: string; status?: string; closingDate?: string | null; previewsStartDate?: string | null; openingDate?: string | null; transferOf?: string | null }>;
 const showScoreUrls = (showScoreUrlsData as Record<string, unknown>).shows as Record<string, string> | undefined;
 
 /**
@@ -78,7 +78,7 @@ function stripWrongMarketSources(buzz: AudienceBuzzData, category: string | unde
   };
 }
 
-export interface AudienceShowInfo { category?: string; status?: string; closingDate?: string | null }
+export interface AudienceShowInfo { category?: string; status?: string; closingDate?: string | null; previewsStartDate?: string | null; openingDate?: string | null; transferOf?: string | null }
 
 /**
  * One show's raw audience-buzz.json entry as every reader sees it. Pure: the
@@ -90,7 +90,7 @@ export function normalizeAudienceBuzz(buzz: AudienceBuzzData, showInfo: Audience
 }
 
 // Normalize once at module load so every accessor sees clean sources.
-const showInfoById = new Map(rawShows.map(({ id, category, status, closingDate }) => [id, { category, status, closingDate }]));
+const showInfoById = new Map(rawShows.map(({ id, category, status, closingDate, previewsStartDate, openingDate, transferOf }) => [id, { category, status, closingDate, previewsStartDate, openingDate, transferOf }]));
 const normalizedShows: Record<string, AudienceBuzzData> = {};
 for (const [id, buzz] of Object.entries(audienceBuzzRaw.shows)) {
   normalizedShows[id] = normalizeAudienceBuzz(buzz, showInfoById.get(id));
