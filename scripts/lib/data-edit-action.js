@@ -49,7 +49,11 @@ EDITABLE_DATA_FIELDS['shows.json'] = [...EDITABLE_DATA_FIELDS['shows.json'], 'no
   'akaTitles',
   // BRO-8524: the BWW roundup link cached on a show (bww-roundup-persistence.js). Plan-only so a
   // roundup copied onto a same-titled show in another market can be cleared.
-  'bwwRoundupUrl'];
+  'bwwRoundupUrl',
+  // BRO-8666: a TodayTix id/link or ticket-link list that belongs to another production (Cinderella at
+  // the Palladium carried the English National Ballet listing). Plan-only; a plan can clear the two
+  // TodayTix fields (null) but never set a new id, and may only replace ticketLinks with https entries.
+  'todaytixId', 'todaytixUrl', 'ticketLinks'];
 
 // BRO-6191: plan-only (owner-approved) commercial.json extras with value checks
 // (cleared-field-guard.js planOnlyValueProblem); not offered to the feedback-plan LLM.
@@ -145,6 +149,20 @@ function applyDataEdit(data, action, { root = ROOT } = {}) {
     if (field === 'ibdbUrl' && newValue !== null
         && !(typeof newValue === 'string' && /^https:\/\/www\.ibdb\.com\/broadway-production\/[a-z0-9-]+-\d+$/.test(newValue))) {
       return { ok: false, reason: `ibdbUrl: must be https://www.ibdb.com/broadway-production/<slug>-<id> or null, got ${JSON.stringify(newValue)}` };
+    }
+    if ((field === 'todaytixId' || field === 'todaytixUrl') && newValue !== null) {
+      return { ok: false, reason: `${field}: plans may only clear it (null), never set a new TodayTix value` };
+    }
+    if (field === 'ticketLinks') {
+      const bad = !Array.isArray(newValue) || newValue.some(l => !l || typeof l !== 'object' || Array.isArray(l)
+        || typeof l.platform !== 'string' || !l.platform.trim()
+        || typeof l.url !== 'string' || !/^https:\/\/[^\s]+$/.test(l.url)
+        || (l.priceFrom != null && !(typeof l.priceFrom === 'number' && l.priceFrom >= 0)));
+      if (bad) return { ok: false, reason: 'ticketLinks: newValue must be an array of {platform, url (https), priceFrom?}' };
+      // A plan may not write another production's TodayTix listing: a todaytix.com link must carry this row's own id.
+      const own = shows[idx].todaytixId;
+      const foreign = newValue.find(l => /(^|\.)todaytix\.com\//.test(l.url.replace(/^https:\/\//, '')) && !(own && new RegExp('/' + own + '(-|$|/)').test(l.url)));
+      if (foreign) return { ok: false, reason: `ticketLinks: ${foreign.url} is a TodayTix link that does not carry this show's own todaytixId` };
     }
     if (field === 'statusBackfillSource') {
       if (typeof newValue !== 'string' || newValue.length <= 50) return { ok: false, reason: 'statusBackfillSource: needs a substantive (51+ char) source string' };

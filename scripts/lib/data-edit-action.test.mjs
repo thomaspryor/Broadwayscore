@@ -245,3 +245,26 @@ test('closingExtensions: chain shape and ordering are enforced (BRO-7252)', () =
   assert.equal(applyDataEdit(mk(), act([ev(null, '2027-07-04'), ev(null, '2027-02-14')])).ok, false, 'chain must increase');
   assert.equal(applyDataEdit(mk(), act([{ ...ev(null, '2027-07-04'), extra: 1 }])).ok, false, 'unknown key refused');
 });
+
+test('BRO-8666: a plan can clear a wrong-production TodayTix id/link and replace ticketLinks, nothing looser', () => {
+  const mk = () => ({ shows: [{ id: 'c-2026', todaytixId: 45788, todaytixUrl: 'https://www.todaytix.com/london/shows/45788-x', ticketLinks: [{ platform: 'TodayTix', url: 'https://www.todaytix.com/london/shows/45788-x', priceFrom: 30 }] }] });
+  const d = mk();
+  assert.equal(applyDataEdit(d, { file: 'shows.json', showId: 'c-2026', field: 'todaytixId', oldValue: 45788, newValue: null }).ok, true);
+  assert.equal(applyDataEdit(d, { file: 'shows.json', showId: 'c-2026', field: 'todaytixUrl', oldValue: 'https://www.todaytix.com/london/shows/45788-x', newValue: null }).ok, true);
+  assert.equal(d.shows[0].todaytixId, null);
+  assert.equal(applyDataEdit(mk(), { file: 'shows.json', showId: 'c-2026', field: 'todaytixId', oldValue: 45788, newValue: 99999 }).ok, false, 'never set a new id');
+  const old = mk().shows[0].ticketLinks;
+  const ok = applyDataEdit(d, { file: 'shows.json', showId: 'c-2026', field: 'ticketLinks', oldValue: old, newValue: [{ platform: 'LW Theatres', url: 'https://lwtheatres.co.uk/whats-on/cinderella/' }] });
+  assert.equal(ok.ok, true, ok.reason);
+  assert.equal(applyDataEdit(mk(), { file: 'shows.json', showId: 'c-2026', field: 'ticketLinks', oldValue: old, newValue: [{ platform: 'x', url: 'http://insecure' }] }).ok, false);
+  assert.equal(applyDataEdit(mk(), { file: 'shows.json', showId: 'c-2026', field: 'ticketLinks', oldValue: old, newValue: 'nope' }).ok, false);
+});
+
+test('BRO-8666: ticketLinks refuses a TodayTix link that is not this row\'s own listing, accepts []', () => {
+  const mk = () => ({ shows: [{ id: 'c-2026', todaytixId: 111, ticketLinks: [{ platform: 'TodayTix', url: 'https://www.todaytix.com/london/shows/111-x' }] }] });
+  const base = { file: 'shows.json', showId: 'c-2026', field: 'ticketLinks', oldValue: mk().shows[0].ticketLinks };
+  assert.equal(applyDataEdit(mk(), { ...base, newValue: [{ platform: 'TodayTix', url: 'https://www.todaytix.com/london/shows/45788-ballet' }] }).ok, false);
+  assert.equal(applyDataEdit(mk(), { ...base, newValue: [{ platform: 'TodayTix', url: 'https://www.todaytix.com/london/shows/111-x' }] }).ok, true);
+  assert.equal(applyDataEdit(mk(), { ...base, newValue: [] }).ok, true);
+  assert.equal(applyDataEdit(mk(), { ...base, newValue: [{ platform: 'A', url: 'https://a.example/x', priceFrom: -1 }] }).ok, false);
+});
