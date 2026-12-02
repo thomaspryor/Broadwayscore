@@ -16,3 +16,13 @@ test('BRO-8655: a sample-name part is dropped from a combined credit, not kept w
     { name: 'Joseph Martin', role: 'Director' },
   ]);
 });
+
+test('BRO-8655: what is left after dropping a sample name still gets full validation', () => {
+  const { result, splitCount } = splitCombinedCredits([
+    { name: 'Some Theatre Company and Jane Smith', role: 'Director' },
+    { name: 'Sam Gold, Ab and Jane Smith', role: 'Director' },
+    { name: 'John Doe & Jane Doe', role: 'Playwright' },
+  ]);
+  assert.deepEqual(result, []);
+  assert.equal(splitCount, 0);
+});
