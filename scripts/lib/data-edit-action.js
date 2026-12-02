@@ -49,30 +49,7 @@ EDITABLE_DATA_FIELDS['shows.json'] = [...EDITABLE_DATA_FIELDS['shows.json'], 'no
   'akaTitles',
   // BRO-8524: the BWW roundup link cached on a show (bww-roundup-persistence.js). Plan-only so a
   // roundup copied onto a same-titled show in another market can be cleared.
-  'bwwRoundupUrl',
-  // BRO-8640: the weekly city-hub audit's title-typo fixes (BRO-7291 class 4) were refused here, which
-  // killed the whole auto-plan. Spelling-level only (titleSpellingProblem below): never a rename.
-  'title'];
-
-/**
- * BRO-8640: a plan may correct a title's spelling ("All's Well That End's Well" -> "... Ends Well"),
- * never rename the show. The letters-only skeletons may differ by at most 3 edits (and 20% of the length).
- */
-function titleSpellingProblem(newValue, prevValue) {
-  if (typeof newValue !== 'string' || !newValue.trim() || newValue !== newValue.trim() || newValue.length > 200) {
-    return `title: must be a trimmed non-empty string of at most 200 chars, got ${JSON.stringify(newValue)}`;
-  }
-  const skel = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  const a = skel(prevValue), b = skel(newValue);
-  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
-  for (let j = 1; j <= b.length; j++) dp[0][j] = j;
-  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
-    dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-  }
-  const d = dp[a.length][b.length];
-  if (!a || d > 3 || d > Math.ceil(a.length * 0.2)) return `title: plans fix spelling only, "${prevValue}" -> "${newValue}" is ${d} letter edits (max 3); rename the show by hand`;
-  return null;
-}
+  'bwwRoundupUrl'];
 
 // BRO-6191: plan-only (owner-approved) commercial.json extras with value checks
 // (cleared-field-guard.js planOnlyValueProblem); not offered to the feedback-plan LLM.
@@ -138,11 +115,6 @@ function applyDataEdit(data, action, { root = ROOT } = {}) {
       const { castValueProblem } = require('./feedback-pipeline-fields.js');
       const castProblem = castValueProblem(newValue);
       if (castProblem) return { ok: false, reason: castProblem };
-    }
-
-    if (field === 'title') {
-      const problem = titleSpellingProblem(newValue, prevValue);
-      if (problem) return { ok: false, reason: problem };
     }
 
     if (field === 'akaTitles') {
@@ -283,4 +255,4 @@ function applyDataEdit(data, action, { root = ROOT } = {}) {
   return { ok: false, reason: `Unhandled file: ${file}` };
 }
 
-module.exports = { applyDataEdit, dataEditAllowProblem, EDITABLE_DATA_FIELDS, titleSpellingProblem };
+module.exports = { applyDataEdit, dataEditAllowProblem, EDITABLE_DATA_FIELDS };

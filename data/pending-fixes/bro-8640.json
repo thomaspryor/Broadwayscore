@@ -1,8 +1,8 @@
 {
   "issueNumber": "bro-8640",
-  "planId": "bf211e39-5cca-47c6-9392-14de0761da0d",
+  "planId": "a2b6be9a-cef5-4469-ada7-9dcb8ca07f16",
   "status": "pending",
-  "createdAt": "2026-12-02T05:36:43.789Z",
+  "createdAt": "2026-12-02T05:39:03.475Z",
   "submitter": {
     "name": null,
     "email": null
@@ -16,7 +16,7 @@
       "review-file-op",
       "BRO-8640: category \"Guest Reviewer Mira Temkin\" (sign-off misspells Myra); 5 other files credit Mira Temkin",
       "review-file-op",
-      "BRO-8640: title typo \"End's\"; Chicago Tribune review prints All's Well That Ends Well 3x"
+      "retitle-show"
     ],
     "riskLevel": "low",
     "actions": [
@@ -63,13 +63,11 @@
         "destPath": "gypsy-regional-2023/chicagotheaterandarts--mira-temkin.json"
       },
       {
-        "type": "data-edit",
-        "file": "shows.json",
-        "showId": "alls-well-that-ends-well-regional-2022",
-        "field": "title",
-        "oldValue": "All's Well That End's Well",
-        "newValue": "All's Well That Ends Well",
-        "description": "BRO-8640: title typo \"End's\"; Chicago Tribune review prints All's Well That Ends Well 3x"
+        "type": "retitle-show",
+        "id": "alls-well-that-ends-well-regional-2022",
+        "expectTitle": "All's Well That End's Well",
+        "newTitle": "All's Well That Ends Well",
+        "reason": "BRO-8640: title typo \"End's\"; Chicago Tribune review prints All's Well That Ends Well 3x"
       }
     ]
   }
