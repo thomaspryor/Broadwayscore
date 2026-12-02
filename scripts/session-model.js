@@ -20,7 +20,7 @@
  * (per card in `cards[].routeReason`). On 'codex' it carries `dispatch`, the exact
  * `node scripts/cloud-dispatch.js codex-runner.yml -f ids=BRO-A,BRO-B -f limit=N` to run instead of
  * create_session, and `dispatchNote` (leave the card Todo, check for a queued run first). Rules:
- * scripts/lib/codex-route.js. --no-card and exit 3 print no route.
+ * scripts/lib/codex-route.js. --no-card, exit 3 (NO-DISPATCH) and exit 5 (held by a live session, BRO-8670) print no route.
  * --create-args (BRO-8239): print instead the whole create_session payload (full model id, source_url,
  * title, tags, prompt with BUDGET within that model's cap, MODEL-REASON on Opus, REPORT-BACK), built by
  * scripts/lib/create-session-gate.js buildCreateArgs, so it passes the create_session gate as printed.
@@ -70,6 +70,16 @@ async function main() {
   if (held.length) {
     console.log(JSON.stringify({ refused: held, refusedReason: `${held.join(', ')} carry a NO-DISPATCH line in the description: do not start a worker on them (remove the line to lift the hold)` }, null, 2));
     process.exit(3);
+  }
+  // BRO-8670: a card a live session already holds gets no route and no payload: dispatching it wastes a run
+  // (both Codex slots skip an In Progress card) and the create_session hook refuses the worker anyway. Exit 5.
+  const { liveHolderOf, refusalMessage } = require('./lib/claim-holder-guard.js');
+  const heldBy = issues.map((issue) => (issue ? { id: issue.identifier, d: liveHolderOf(issue) } : null)).filter((h) => h && h.d);
+  if (heldBy.length) {
+    const reason = heldBy.map((h) => `${h.id} held by ${h.d.holder} (claimed ${h.d.claimedAt}, ${h.d.reason})`).join('; ');
+    console.log(JSON.stringify({ held: heldBy.map((h) => h.id), heldReason: `${reason}: do not dispatch or start a worker on it` }, null, 2));
+    console.error(`[session-model] ${heldBy.map((h) => refusalMessage(h.id, h.d)).join('\n')}`);
+    process.exit(5);
   }
   const cards = issues.map((issue, i) => {
     if (!issue) throw new Error(`${ids[i]} not found`);

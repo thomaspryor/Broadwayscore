@@ -51,7 +51,7 @@ git config --global merge.keyed-jsonl.driver 'node "$(git rev-parse --show-tople
 # enables both gh and this private-repo clone — no separate REVIEW_TEXTS_TOKEN needed.
 TOKEN="${REVIEW_TEXTS_TOKEN:-${GH_TOKEN:-}}"
 if [ "$LINK_ONLY" = 1 ]; then
-  echo "Link-only mode: no fetch or clone."
+  echo "Link-only mode: no clone (the core-data clone is fast-forwarded when clean, BRO-8670)."
   AUTH_METHOD="none"
 elif [ -n "$TOKEN" ]; then
   echo "Using token (REVIEW_TEXTS_TOKEN/GH_TOKEN) for authentication..."
@@ -96,6 +96,24 @@ if [ "$LINK_ONLY" = 1 ]; then
   if [ ! -d "$CORE_DATA_DIR" ]; then
     echo "ERROR: --link-only needs an existing $CORE_DATA_DIR (run this script once without flags first)."
     exit 1
+  fi
+  # BRO-8670: link-only used to serve whatever the clone held, so a verifier saw a landed data
+  # fix as unapplied (clone 1.5h behind origin). Fast-forward a CLEAN clone; never reset or touch
+  # one with local work. A fetch failure (offline) is not fatal, but a clone left behind origin
+  # prints a loud STALE line so nobody trusts the data silently. LINK_ONLY_NO_FETCH=1 skips the fetch.
+  if [ -d "$CORE_DATA_DIR/.git" ]; then
+    if [ "${LINK_ONLY_NO_FETCH:-0}" != 1 ]; then
+      if ! LOCAL_WORK_LO="$(core_clone_local_work "$CORE_DATA_DIR")"; then
+        (cd "$CORE_DATA_DIR" && timeout 60 git fetch origin main >/dev/null 2>&1 \
+          && git merge --ff-only FETCH_HEAD >/dev/null 2>&1) || true
+      fi
+    fi
+    LO_HEAD="$(git -C "$CORE_DATA_DIR" rev-parse HEAD 2>/dev/null || true)"
+    LO_REMOTE="$(git -C "$CORE_DATA_DIR" rev-parse FETCH_HEAD 2>/dev/null || git -C "$CORE_DATA_DIR" rev-parse origin/main 2>/dev/null || true)"
+    if [ -n "$LO_HEAD" ] && [ -n "$LO_REMOTE" ] && [ "$LO_HEAD" != "$LO_REMOTE" ] \
+       && git -C "$CORE_DATA_DIR" merge-base --is-ancestor "$LO_HEAD" "$LO_REMOTE" 2>/dev/null; then
+      echo "STALE: core-data clone $CORE_DATA_DIR is at ${LO_HEAD:0:7} but origin/main is ${LO_REMOTE:0:7}; data below may not include landed fixes."
+    fi
   fi
 elif [ -n "${REVIEW_TEXTS_SOURCE:-}" ] && [ -d "$CORE_DATA_DIR/.git" ]; then
   # BRO-5008: review-texts-from-attached-clone mode. The caller (cloud bootstrap)

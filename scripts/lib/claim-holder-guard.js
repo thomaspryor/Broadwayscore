@@ -114,4 +114,16 @@ function refusalMessage(identifier, d) {
     `  Only if you know that session is dead: re-run with --force="<reason, at least 10 characters>".`;
 }
 
-module.exports = { claimHolderDecision, holderLiveness, LANDING_FAILED_QUIET_MS, refusalMessage, latestClaimComment, CHILD_HANDOFF_RE, HOLDER_COMMENT_RE };
+/**
+ * BRO-8670: is this card already held by a live session, as seen by someone about to route or dispatch it?
+ * session-model.js printed route=codex for a card a Mac session had claimed, and the dispatch was wasted. Same
+ * decision as `claim` (no selfRef: the caller is not the holder). Returns the refusing decision, or null.
+ */
+function liveHolderOf(issue, { nowMs = Date.now() } = {}) {
+  const started = issue && issue.state && issue.state.type === 'started';
+  if (!started) return null;
+  const d = claimHolderDecision({ issue, selfRef: '', nowMs });
+  return d.action === 'refuse' ? d : null;
+}
+
+module.exports = { liveHolderOf, claimHolderDecision, holderLiveness, LANDING_FAILED_QUIET_MS, refusalMessage, latestClaimComment, CHILD_HANDOFF_RE, HOLDER_COMMENT_RE };

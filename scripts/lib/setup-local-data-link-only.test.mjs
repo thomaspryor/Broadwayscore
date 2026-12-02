@@ -1,0 +1,55 @@
+// BRO-8670: `setup-local-data.sh --link-only` must not silently serve a core-data clone that is
+// behind origin. A clean clone is fast-forwarded; one that cannot be (fetch skipped) prints STALE.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync, execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const git = (cwd, ...a) => execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd, encoding: 'utf8' }).trim();
+
+function fixture() {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lo-'));
+  const origin = path.join(tmp, 'origin.git');
+  const seed = path.join(tmp, 'seed');
+  fs.mkdirSync(seed);
+  git(seed, 'init', '-q', '-b', 'main');
+  fs.writeFileSync(path.join(seed, 'shows.json'), '[]');
+  git(seed, 'add', '.'); git(seed, 'commit', '-qm', 'one');
+  git(tmp, 'clone', '-q', '--bare', seed, origin);
+  const home = path.join(tmp, 'home');
+  fs.mkdirSync(home);
+  git(tmp, 'clone', '-q', origin, path.join(home, 'broadway-scorecard-data'));
+  fs.writeFileSync(path.join(seed, 'shows.json'), '[1]');
+  git(seed, 'commit', '-qam', 'two'); git(seed, 'push', '-q', origin, 'HEAD:main');
+  return { tmp, home, clone: path.join(home, 'broadway-scorecard-data'), tip: git(seed, 'rev-parse', 'HEAD') };
+}
+const run = (home, env = {}) => spawnSync('bash', [path.join(ROOT, 'scripts/setup-local-data.sh'), '--link-only'], {
+  cwd: ROOT, env: { ...process.env, HOME: home, ...env }, encoding: 'utf8', timeout: 120000,
+});
+
+test('link-only fast-forwards a clean clone that is behind origin', () => {
+  const f = fixture();
+  const out = run(f.home);
+  assert.equal(git(f.clone, 'rev-parse', 'HEAD'), f.tip, `clone fast-forwarded\n${out.stdout.slice(-600)}`);
+  assert.doesNotMatch(out.stdout, /STALE:/);
+});
+
+test('link-only prints STALE when the clone is behind origin and the fetch is skipped', () => {
+  const f = fixture();
+  git(f.clone, 'fetch', '-q', 'origin', 'main');
+  const out = run(f.home, { LINK_ONLY_NO_FETCH: '1' });
+  assert.match(out.stdout, /STALE: core-data clone/);
+  assert.notEqual(git(f.clone, 'rev-parse', 'HEAD'), f.tip);
+});
+
+test('link-only leaves a dirty clone alone (no fast-forward)', () => {
+  const f = fixture();
+  fs.writeFileSync(path.join(f.clone, 'shows.json'), 'local edit');
+  run(f.home);
+  assert.notEqual(git(f.clone, 'rev-parse', 'HEAD'), f.tip);
+  assert.equal(fs.readFileSync(path.join(f.clone, 'shows.json'), 'utf8'), 'local edit');
+});
