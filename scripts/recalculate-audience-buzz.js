@@ -18,6 +18,7 @@ const path = require('path');
 const { calculateCombinedScore, getDesignation, isBroadwayComMarket, isRedditMarket } = require('./lib/audience-weighting');
 const { createAudienceBuzzWriteGuard } = require('./lib/audience-buzz-write-guard');
 const { removeSourceWithTombstone } = require('./lib/reconcile-audience-buzz');
+const { isPreFirstPerformance, todayISO } = require('./lib/pre-first-performance');
 
 // Resolve data dir: --data-dir flag > DATA_DIR env > default
 const cliDataDir = process.argv.find(a => a.startsWith('--data-dir='));
@@ -47,6 +48,7 @@ const audienceBuzz = loadAudienceBuzz();
 const showsFile = JSON.parse(fs.readFileSync(showsPath, 'utf8'));
 const showMap = {};
 for (const s of showsFile.shows) showMap[s.id] = s;
+const today = todayISO();
 
 console.log('Recalculating all Audience Buzz scores with dynamic weighting...\n');
 
@@ -54,7 +56,7 @@ let updated = 0;
 for (const [showId, show] of Object.entries(audienceBuzz.shows)) {
   const oldScore = show.combinedScore;
   const showData = showMap[showId];
-  const showInfo = showData ? { closingDate: showData.closingDate, status: showData.status, category: showData.category } : undefined;
+  const showInfo = showData ? { closingDate: showData.closingDate, status: showData.status, category: showData.category, previewsStartDate: showData.previewsStartDate, openingDate: showData.openingDate, transferOf: showData.transferOf } : undefined;
   // Broadway.com is Broadway only, and a tour shares its parent's Reddit
   // title search: on the wrong market either source is the Broadway
   // production's data (isBroadwayComMarket / isRedditMarket).
@@ -68,6 +70,16 @@ for (const [showId, show] of Object.entries(audienceBuzz.shows)) {
     console.log(`${showId}: dropping Reddit source (${showData.category} show, score ${show.sources.reddit.score})`);
     removeSourceWithTombstone(show, 'reddit', `not a Reddit market (${showData.category})`);
     droppedSource = true;
+  }
+  // BRO-8668: an unopened show has no audience; drop sources a title-matched
+  // scraper attached from an earlier production (tombstoned so reconcile and the
+  // next scrape's refill don't resurrect them).
+  if (showData && isPreFirstPerformance(showData, today)) {
+    for (const src of Object.keys(show.sources || {})) {
+      console.log(`${showId}: dropping ${src} (no performances before ${showData.previewsStartDate || showData.openingDate})`);
+      removeSourceWithTombstone(show, src, 'BRO-8668: show has no performances yet');
+      droppedSource = true;
+    }
   }
   const { score, weights } = calculateCombinedScore(show.sources, showInfo);
   if (droppedSource) {

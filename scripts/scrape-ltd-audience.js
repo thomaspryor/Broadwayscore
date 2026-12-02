@@ -344,7 +344,7 @@ async function main() {
       };
 
       // Recalculate combined score
-      const showInfo = { closingDate: show.closingDate, status: show.status, category: show.category };
+      const showInfo = { closingDate: show.closingDate, status: show.status, category: show.category, previewsStartDate: show.previewsStartDate, openingDate: show.openingDate, transferOf: show.transferOf };
       const combined = calculateCombinedScore(showEntry.sources, showInfo);
       if (combined.score != null) {
         showEntry.combinedScore = combined.score;

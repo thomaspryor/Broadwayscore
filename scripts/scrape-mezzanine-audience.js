@@ -737,7 +737,7 @@ function updateAudienceBuzz(match) {
 
   // Recalculate combined score
   const sd = showMapById[showId];
-  const showInfo = sd ? { closingDate: sd.closingDate, status: sd.status, category: sd.category } : undefined;
+  const showInfo = sd ? { closingDate: sd.closingDate, status: sd.status, category: sd.category, previewsStartDate: sd.previewsStartDate, openingDate: sd.openingDate, transferOf: sd.transferOf } : undefined;
   const { score, weights } = calculateCombinedScore(show.sources, showInfo);
 
   if (score !== null) {
@@ -907,7 +907,7 @@ async function main() {
     // src/app/show/[slug]/page.tsx:366 emit a dead "View on Mezzanine" link
     // for a show with confirmed-zero real data.
     require('./lib/reconcile-audience-buzz').removeSourceWithTombstone(audienceBuzz.shows[s.id], 'mezzanine', 'stale Mezzanine data no longer confirms the current production');
-    const showInfo = { closingDate: s.closingDate, status: s.status, category: s.category };
+    const showInfo = { closingDate: s.closingDate, status: s.status, category: s.category, previewsStartDate: s.previewsStartDate, openingDate: s.openingDate, transferOf: s.transferOf };
     const { score } = calculateCombinedScore(audienceBuzz.shows[s.id].sources, showInfo);
     audienceBuzz.shows[s.id].combinedScore = score;
     audienceBuzz.shows[s.id].designation = score !== null ? getDesignation(score) : null;

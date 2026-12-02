@@ -415,7 +415,7 @@ async function main() {
         ...(usedUrl ? { url: usedUrl } : {}),
       };
 
-      const showInfo = { closingDate: show.closingDate, status: show.status, category: show.category };
+      const showInfo = { closingDate: show.closingDate, status: show.status, category: show.category, previewsStartDate: show.previewsStartDate, openingDate: show.openingDate, transferOf: show.transferOf };
       const combined = calculateCombinedScore(showEntry.sources, showInfo);
       if (combined.score != null) {
         showEntry.combinedScore = combined.score;

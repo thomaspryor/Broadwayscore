@@ -75,6 +75,7 @@ const { closedBeforeTheatr } = require('./lib/theatr-stale-attachment');
 
 const ROOT = path.join(__dirname, '..');
 const BUZZ_FILE = path.join(ROOT, 'data', 'audience-buzz.json');
+const { isPreFirstPerformance, firstPerformanceDate, todayISO } = require('./lib/pre-first-performance');
 const SHOWS_FILE = path.join(ROOT, 'data', 'shows.json');
 
 const SOURCE_NAMES = ['showScore', 'mezzanine', 'reddit', 'theatr', 'broadwayCom'];
@@ -97,6 +98,9 @@ const WARN_SIGNALS = new Set([
   'OTHER_SOURCE_STALE',
   'REDDIT_GENERIC_VOLUME_INFLATION',
   'TITLE_COLLISION_SIBLING_DIVERGENCE',
+  // BRO-8668: ADVISORY first (CLAUDE.md section 19). Promote to FAIL_SIGNALS once
+  // the cleared data has run clean for a week.
+  'PRE_PREVIEW_RATINGS',
 ]);
 
 // TITLE_COLLISION_SIBLING_DIVERGENCE (task #57, 2026-08-03): a show whose title
@@ -206,6 +210,7 @@ function audit({ shows: injectedShows, buzz: injectedBuzz, today } = {}) {
   }
   const issues = [];
   const currentYear = (today ? new Date(today) : new Date()).getFullYear();
+  const todayStr = today || todayISO();
 
   for (const [id, x] of Object.entries(showsMap)) {
     if (!x || typeof x !== 'object') continue;
@@ -219,6 +224,16 @@ function audit({ shows: injectedShows, buzz: injectedBuzz, today } = {}) {
     }
 
     const sources = x.sources || {};
+
+    // BRO-8668: ratings on a show with no performances yet are an earlier
+    // production's (title-matched scrape). Declared returns/transfers are exempt.
+    if (shows && resolvedId) {
+      const sh = showById.get(resolvedId);
+      if (sh && isPreFirstPerformance(sh, todayStr)) {
+        const rated = Object.entries(sources).filter(([, v]) => v && (v.reviewCount || 0) > 0);
+        if (rated.length > 0) flags.push(`PRE_PREVIEW_RATINGS:first=${firstPerformanceDate(sh)},sources=${rated.map(([k]) => k).join('+')}`);
+      }
+    }
     // Each source needs reviewCount >= 10 to count as a comparison anchor.
     // Otherwise a single n=2 score becomes the "median" and produces false
     // divergence (pied-a-terre-off-broadway-2026 case: 117-vote Reddit
@@ -429,7 +444,7 @@ function main() {
       if (!isPreFixReddit(reddit)) continue;
       const show = showById.get(id);
       if (!show) continue; // orphan buzz id (renamed/removed show) — not a live-score backlog
-      const showInfo = { status: show.status, closingDate: show.closingDate, category: show.category };
+      const showInfo = { status: show.status, closingDate: show.closingDate, category: show.category, previewsStartDate: show.previewsStartDate, openingDate: show.openingDate, transferOf: show.transferOf };
       if (isRedditEligible(reddit, showInfo)) backlog++;
     }
     if (backlog > 0) {

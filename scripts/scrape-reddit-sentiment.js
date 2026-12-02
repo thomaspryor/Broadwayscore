@@ -496,7 +496,7 @@ function updateAudienceBuzz(showId, redditData) {
   // Recalculate combined score
   const sources = audienceBuzz.shows[showId].sources;
   const sd = showMapById[showId];
-  const showInfo = sd ? { closingDate: sd.closingDate, status: sd.status, category: sd.category } : undefined;
+  const showInfo = sd ? { closingDate: sd.closingDate, status: sd.status, category: sd.category, previewsStartDate: sd.previewsStartDate, openingDate: sd.openingDate, transferOf: sd.transferOf } : undefined;
   const { score, weights } = calculateCombinedScore(sources, showInfo);
 
   if (score !== null) {

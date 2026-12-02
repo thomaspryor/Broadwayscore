@@ -107,3 +107,47 @@ describe('audit() regression guard — real corpus', () => {
     assert.ok(Array.isArray(issues));
   });
 });
+
+// BRO-8668: unopened shows must not carry earlier productions' audience ratings.
+describe('PRE_PREVIEW_RATINGS (BRO-8668)', () => {
+  const T = '2026-12-02';
+  const src = { score: 90, reviewCount: 200 };
+  const shows = [
+    { id: 'unopened-west-end-2027', title: 'Unopened', category: 'west-end', previewsStartDate: '2027-02-12', openingDate: '2027-02-23', status: 'upcoming' },
+    { id: 'transfer-west-end-2027', title: 'Transfer', category: 'west-end', openingDate: '2027-03-01', status: 'upcoming', transferOf: 'transfer-2026' },
+    { id: 'returning-2027', title: 'Returning', category: 'broadway', openingDate: '2027-03-01', status: 'upcoming', priorRuns: [{ id: 'returning-2020' }] },
+    { id: 'open-2026', title: 'Open', category: 'west-end', openingDate: '2026-01-01', status: 'open' },
+  ];
+  const buzz = { shows: Object.fromEntries(shows.map(s => [s.id, { title: s.title, sources: { seatplan: src } }])) };
+  const flagged = (id) => audit({ shows, buzz, today: T }).find(i => i.id === id)?.flags.some(f => f.startsWith('PRE_PREVIEW_RATINGS'));
+
+  test('flags an unopened show with ratings', () => assert.ok(flagged('unopened-west-end-2027')));
+  test('exempts a declared transfer only; a priorRuns return is still flagged', () => {
+    assert.ok(!flagged('transfer-west-end-2027'));
+    assert.ok(flagged('returning-2027'));
+  });
+  test('does not flag an opened show', () => assert.ok(!flagged('open-2026')));
+  test('is advisory (never severity fail)', () => {
+    const i = audit({ shows, buzz, today: T }).find(x => x.id === 'unopened-west-end-2027');
+    assert.notStrictEqual(i.severity, 'fail');
+  });
+  test('combine step returns no score for an unopened show, a score for an opened one', () => {
+    const { calculateCombinedScore } = require('./lib/audience-weighting.js');
+    const mk = (s) => ({ closingDate: s.closingDate, status: s.status, category: s.category, previewsStartDate: s.previewsStartDate, openingDate: s.openingDate, transferOf: s.transferOf });
+    assert.strictEqual(calculateCombinedScore({ seatplan: { score: 90, reviewCount: 200 } }, mk(shows[0])).score, null);
+    assert.ok(calculateCombinedScore({ seatplan: { score: 90, reviewCount: 200 } }, mk(shows.find(s => s.id === 'open-2026'))).score > 0);
+  });
+  test('class guard: every scraper showInfo literal carries the date fields', () => {
+    const fs = require('node:fs'); const path = require('node:path');
+    const dir = path.dirname(new URL(import.meta.url).pathname);
+    const bad = [];
+    for (const f of fs.readdirSync(dir).filter(n => n.endsWith('.js'))) {
+      const t = fs.readFileSync(path.join(dir, f), 'utf8');
+      if (!t.includes('calculateCombinedScore(')) continue;
+      for (const m of t.matchAll(/showInfo = [^;\n]*closingDate:[^;\n]*/g)) {
+        if (!m[0].includes('previewsStartDate')) bad.push(`${f}: ${m[0].slice(0, 80)}`);
+      }
+    }
+    assert.deepStrictEqual(bad, []);
+  });
+});

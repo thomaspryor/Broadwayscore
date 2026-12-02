@@ -37,7 +37,7 @@ function planStaleTheatrRemoval(buzzShows, shows) {
     if (!closedBeforeTheatr(show)) continue;
     const remaining = { ...rec.sources };
     delete remaining.theatr;
-    const showInfo = { status: show.status, closingDate: show.closingDate, category: show.category };
+    const showInfo = { status: show.status, closingDate: show.closingDate, category: show.category, previewsStartDate: show.previewsStartDate, openingDate: show.openingDate, transferOf: show.transferOf };
     const { score } = calculateCombinedScore(remaining, showInfo);
     plan.push({
       id,

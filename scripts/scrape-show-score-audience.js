@@ -745,7 +745,7 @@ function dropUkShowScoreSource(show, html) {
   // rating scraped earlier from the right page (same proof as purge-uk-show-score-audience.js).
   if (!storedRatingMatchesPage(rec.sources.showScore, pageRatingOf(html))) return;
   removeSourceWithTombstone(rec, 'showScore', 'Show Score page is a UK production page (canonical /uk/london/...) (BRO-5499)');
-  const { score } = calculateCombinedScore(rec.sources, { status: show.status, closingDate: show.closingDate, category: show.category });
+  const { score } = calculateCombinedScore(rec.sources, { status: show.status, closingDate: show.closingDate, category: show.category, previewsStartDate: show.previewsStartDate, openingDate: show.openingDate, transferOf: show.transferOf });
   rec.combinedScore = score ?? null;
   rec.designation = score == null ? null : getDesignation(score);
   console.log(`  Cleared stale Show Score rating for ${show.id}; combinedScore now ${rec.combinedScore}`);
@@ -938,7 +938,7 @@ function updateAudienceBuzz(showId, showTitle, showScoreData) {
   // Recalculate combined score with dynamic weighting
   const sources = audienceBuzz.shows[showId].sources;
   const sd = showMapById[showId];
-  const showInfo = sd ? { closingDate: sd.closingDate, status: sd.status, category: sd.category } : undefined;
+  const showInfo = sd ? { closingDate: sd.closingDate, status: sd.status, category: sd.category, previewsStartDate: sd.previewsStartDate, openingDate: sd.openingDate, transferOf: sd.transferOf } : undefined;
   const { score, weights } = calculateCombinedScore(sources, showInfo);
 
   if (score !== null) {

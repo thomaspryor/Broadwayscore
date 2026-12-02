@@ -104,7 +104,7 @@ function gradeShow(row, liveCount, show = null, nowMs = Date.now(), { majorOutle
     reverify: reverifyRows.length,
     // Census rows that are noise (syndication copies, other-title URLs) are not owed (BRO-6804).
     census: currentRunOnly(row.missing).filter((m) => m && m.serpCensus
-      && !censusExclusionReason(m, 'missing', { show: { title: row.title, category: row.category, venue: row.venue, market: row.market, openingDate: row.openingDate, previewsStartDate: row.previewsStartDate, priorRuns: row.priorRuns }, tokensOf: titleTokens })).length,
+      && !censusExclusionReason(m, 'missing', { show: { title: row.title, category: row.category, venue: row.venue, market: row.market, openingDate: row.openingDate, previewsStartDate: row.previewsStartDate }, tokensOf: titleTokens })).length,
     hiddenAsNonReview: currentRunOnly(row.flaggedMisses).filter((m) => m && m.confirmedNonReview).length,
     auditedAt: row.computedAt || null,
   };

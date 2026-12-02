@@ -49,7 +49,7 @@ function planUkShowScoreRemoval(buzzShows, shows, readArchive) {
     if (!storedRatingMatchesPage(rec.sources.showScore, pageRatingOf(html))) continue;
     const remaining = { ...rec.sources };
     delete remaining.showScore;
-    const { score } = calculateCombinedScore(remaining, { status: show.status, closingDate: show.closingDate, category: show.category });
+    const { score } = calculateCombinedScore(remaining, { status: show.status, closingDate: show.closingDate, category: show.category, previewsStartDate: show.previewsStartDate, openingDate: show.openingDate, transferOf: show.transferOf });
     plan.push({
       id: show.id,
       score: rec.sources.showScore.score,

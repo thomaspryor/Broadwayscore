@@ -20,6 +20,8 @@
 // Inlined from venue-classification.isLondonMarket: requiring that module pulls
 // dynamic data requires into safe-form check scripts' graphs
 // (safe-form-allowlist.test.mjs). Keep the two in sync.
+const { isPreFirstPerformance, todayISO } = require('./pre-first-performance');
+
 const LONDON_CATEGORIES = new Set(['west-end', 'off-west-end']);
 const isLondonMarket = (category) => LONDON_CATEGORIES.has(category);
 
@@ -116,6 +118,11 @@ function isSourceActive(name, source, showInfo) {
  * @returns {{ score: number|null, weights: object|null }}
  */
 function calculateCombinedScore(sources, showInfo) {
+  // BRO-8668: no performances yet = no audience. Earlier same-title productions'
+  // ratings must never produce a grade for an unopened show.
+  if (showInfo && isPreFirstPerformance(showInfo, todayISO())) {
+    return { score: null, weights: null };
+  }
   const active = [];
 
   if (isSourceActive('showScore', sources.showScore, showInfo)) {
