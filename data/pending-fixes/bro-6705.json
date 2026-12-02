@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-6705",
   "planId": "c4e501a8-06b4-43d2-a2e4-f24c66d56b79",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-02T11:44:30.436Z",
   "submitter": {
     "name": null,
@@ -50,5 +50,29 @@
         "description": "other-off-broadway-2025/off-off-online--deirdre-donovan.json: nonReviewManualClear"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-02T12:02:37.388Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "becoming-eve-off-broadway-2025/front-row-center--kendra-jones.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hangmen-off-broadway-2018/frontmezzjunkies--steven-ross.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "in-the-body-of-the-world-off-broadway-2018/theater-life--patrick-christiano.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "other-off-broadway-2025/off-off-online--deirdre-donovan.json nonReviewManualClear: null -> true"
+    }
+  ],
+  "executedIn": "ci"
 }
