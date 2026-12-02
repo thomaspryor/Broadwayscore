@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { aggregateCharges, aggregateDeploys, billingDay, topServices, parseArgs } = require('./vercel-cost-by-day.js');
+const { aggregateCharges, aggregateDeploys, billingDay, previousDays, topServices, parseArgs } = require('./vercel-cost-by-day.js');
 
 const rows = [
   { ChargePeriodStart: '2026-11-19T08:00:00.000Z', ServiceName: 'Build CPU', BilledCost: 3.0, ConsumedQuantity: 2000 },
@@ -58,4 +58,10 @@ test('charges and deploys share Los Angeles billing days across DST', () => {
   assert.deepEqual(d, { '2026-11-20': { READY: 1 }, '2026-11-21': { READY: 1 }, '2026-10-22': { READY: 1 } });
   const c = aggregateCharges([{ ChargePeriodStart: '2026-10-22T07:00:00.000Z', ServiceName: 'X', BilledCost: 1, ConsumedQuantity: 1 }]);
   assert.deepEqual(Object.keys(c), ['2026-10-22']);
+});
+
+test('previousDays is exact across DST and month ends', () => {
+  assert.deepEqual(previousDays('2026-11-02', 3), ['2026-10-30', '2026-10-31', '2026-11-01']);
+  assert.deepEqual(previousDays('2026-03-09', 2), ['2026-03-07', '2026-03-08']);
+  assert.equal(previousDays('2026-12-02', 21).length, 21);
 });

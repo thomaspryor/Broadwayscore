@@ -12,7 +12,9 @@ READY / CANCELED / ERROR production deploys per day. `/v1/usage` rejects every
 date format and `/v1/invoices/upcoming` goes stale mid-cycle, so the charges
 endpoint is the one live per-day source. This account's billing period starts on the 21st (observed); the
 Pro plan's included allowances are used up first, so a service shows zero billed cost for
-the first days of a period without its usage dropping (use `--qty`).
+the first days of a period without its usage dropping (use `--qty`). Deploy
+counts older than about 30 days are incomplete: Vercel's deployment retention
+has already removed most of them (verified 2026-12-02, late October shows almost none).
 
 ## Vercel usage drivers (period 2026-10-21 to 2026-11-21, then daily to 11-30)
 

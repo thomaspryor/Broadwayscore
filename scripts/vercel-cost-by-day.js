@@ -64,6 +64,15 @@ function billingDay(ms) {
   return new Date(ms).toLocaleDateString('en-CA', { timeZone: BILLING_TZ });
 }
 
+/** The n calendar-day labels before `label` (oldest first). Date arithmetic on
+ *  the label itself, so DST's 23h/25h days cannot skip or repeat one. Pure. */
+function previousDays(label, n) {
+  const base = Date.parse(`${label}T12:00:00Z`);
+  const out = [];
+  for (let i = n; i >= 1; i--) out.push(new Date(base - i * 864e5).toISOString().slice(0, 10));
+  return out;
+}
+
 /** Count deployments per billing day per state. Pure. */
 function aggregateDeploys(deployments, sinceMs) {
   const byDay = {};
@@ -142,9 +151,7 @@ async function main() {
     fetchProdDeploys(token, from.getTime()),
   ]);
   const todayLabel = billingDay(now);
-  const keep = new Set();
-  for (let i = 1; keep.size < args.days && i < args.days + 3; i++) keep.add(billingDay(now - i * 864e5));
-  keep.delete(todayLabel);
+  const keep = new Set(previousDays(todayLabel, args.days));
   const pick = (o) => Object.fromEntries(Object.entries(o).filter(([d]) => keep.has(d)));
   const cost = pick(aggregateCharges(rows));
   const dep = pick(aggregateDeploys(deploys, from.getTime()));
@@ -153,7 +160,7 @@ async function main() {
     return 0;
   }
   const svcs = topServices(cost);
-  const days = [...new Set([...Object.keys(cost), ...Object.keys(dep)])].sort();
+  const days = [...keep].sort();
   const head = ['day       ', ' total', 'ready', 'cancl', 'error', ...svcs.map((s) => s.slice(0, 12).padStart(12))];
   console.log(head.join(' '));
   for (const d of days) {
@@ -168,11 +175,12 @@ async function main() {
     console.log([d, (cost[d] ? total.toFixed(2) : 'n/a').padStart(6), String(k.READY || 0).padStart(5), String(k.CANCELED || 0).padStart(5), String(k.ERROR || 0).padStart(5), ...cells].join(' '));
   }
   console.log(`\nTeam ${team()}. Days are Vercel billing days (Los Angeles calendar days); deploys use the same days.`);
+  console.log('Note: deploy counts older than ~30 days are incomplete (Vercel deployment retention removes old and cancelled deploys).');
   console.log('Note: 0.00 early in a billing period (21st) can be the included allowance, not lower usage; use --qty.');
   return 0;
 }
 
-module.exports = { aggregateCharges, aggregateDeploys, billingDay, topServices, parseArgs };
+module.exports = { aggregateCharges, aggregateDeploys, billingDay, previousDays, topServices, parseArgs };
 
 if (require.main === module) {
   main().then((c) => process.exit(c), (e) => { console.error(e.message); process.exit(1); });
