@@ -1,4 +1,6 @@
 'use strict';
+const fs = require('fs');
+const path = require('path');
 /**
  * data-effect-close.js (BRO-8079): the Done gate checked process, not results.
  *
@@ -130,6 +132,24 @@ const DATE_RE = /\b\d{4}-\d{2}-\d{2}(?:T[\d:.]+Z?)?\b/g;
 const CMD_RE = /`\s*(?:node|npm|npx|python3?|sqlite3|jq|gh|curl|bash|sh|wc|grep|find|ls|cat|scripts\/)[^`]*`|\b(?:node|npm|npx|python3?|sqlite3|jq|gh|curl|bash|wc|grep)\s+\S+/;
 const num = (x) => Number(String(x).replace(/[,%\s]/g, ''));
 
+
+// BRO-8665: the CMD_RE shape check accepted `node scripts/check-live-review-count.js` although that file did not
+// exist (BRO-8657). Every backticked `node|bash [flags] scripts/<file>` must be a real file in this checkout
+// (origin/main). Other shapes (npm run, curl, node -e, python) are not checked. PURE (exists is injectable).
+const REPO_ROOT = path.resolve(__dirname, '..', '..');
+const SCRIPT_CMD_RE = /`[^`]*?\b(?:node|bash)\s+((?:-\S+\s+)*)(?:\.\/)?(scripts\/[^\s`;|&$*?<>()]+\.(?:m?js|cjs|sh))[^`]*`/g;
+function missingScriptsIn(value, { root = REPO_ROOT, exists = fs.existsSync } = {}) {
+  const missing = [];
+  try {
+    for (const m of String(value || '').matchAll(SCRIPT_CMD_RE)) {
+      const rel = m[2];
+      if (rel.split('/').includes('..')) continue;
+      if (!exists(path.join(root, rel)) && !missing.includes(rel)) missing.push(rel);
+    }
+  } catch { return []; }
+  return missing;
+}
+
 /** PURE. Is this EFFECT value a measured before -> after with the command that measured it? */
 function effectIsMeasured(value) {
   const v = String(value || '');
@@ -139,6 +159,7 @@ function effectIsMeasured(value) {
   // BRO-7930's own numbers (6,838 -> 6,838) are a measurement that the fix did nothing.
   else if (num(arrow[1]) === num(arrow[2])) notes.push(`the count did not move (${arrow[1].trim()} -> ${arrow[2].trim()}): the card is not done; leave it Paused with RECHECK-AFTER or keep working`);
   if (!CMD_RE.test(v)) notes.push('name the command that measured it, in backticks');
+  for (const f of missingScriptsIn(v)) notes.push(`the command names ${f}, which does not exist on main (land the script first, or name a real one)`);
   let pending = false;
   try { pending = require('./root-cause-close.js').isPendingEffect(v); } catch { /* fail open on the pending check only */ }
   if (pending) notes.push('it says the numbers are pending: measure them now, or leave the card Paused with RECHECK-AFTER');
@@ -238,6 +259,7 @@ module.exports = {
   dataCountPhrase,
   dataCountMatch,
   effectIsMeasured,
+  missingScriptsIn,
   checkDataEffect,
   checkSampleAudit,
   sampleAuditUrls,
