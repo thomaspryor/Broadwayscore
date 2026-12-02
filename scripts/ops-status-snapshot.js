@@ -72,15 +72,21 @@ function localDataShas() {
   return any ? shas : null;
 }
 
-async function gatherSite({ gh }) {
+async function gatherSite({ gh, diffImpl = null }) {
   const { fetchLatestProdDeploy } = require('./check-prod-deploy.js');
   const gate = require('./lib/should-deploy-gate.js');
   const dep = await fetchLatestProdDeploy();
   let code = { state: 'error', files: 0 };
   if (dep.sha) {
-    try {
-      code = ops.codeStateFromCompare(await gh(`repos/${REPO}/compare/${dep.sha}...main`), gate.CODE_PATHS);
-    } catch { /* stays 'error' => "can't tell" */ }
+    // Same tree diff the deploy gate uses (shallow fetch of the live commit). The
+    // compare API lists at most 300 files, and bot data commits fill that almost
+    // every time, which left this check stuck on "can't tell".
+    code = ops.codeStateFromTreeDiff((diffImpl || gate.runDiff)(dep.sha, 'HEAD', gate.CODE_PATHS));
+    if (code.state === 'error') {
+      try {
+        code = ops.codeStateFromCompare(await gh(`repos/${REPO}/compare/${dep.sha}...main`), gate.CODE_PATHS);
+      } catch { /* stays 'error' => "can't tell" */ }
+    }
   }
   const baseline = { ...(dep.reviewsBlobSha ? { reviewsBlobSha: dep.reviewsBlobSha } : {}), ...(dep.showsBlobSha ? { showsBlobSha: dep.showsBlobSha } : {}), ...(dep.blobShas || {}) };
   let dataState = null;

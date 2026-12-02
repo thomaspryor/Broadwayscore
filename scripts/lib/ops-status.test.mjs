@@ -39,6 +39,13 @@ test('code state from compare: only website code paths count', () => {
   assert.equal(ops.codeStateFromCompare({ status: 'ahead', files: many }, CODE_PATHS).state, 'error');
 });
 
+test('code state from the tree diff: clean/dirty pass through, anything else is unknown', () => {
+  assert.deepEqual(ops.codeStateFromTreeDiff({ result: 'clean', files: [] }), { state: 'clean', files: 0 });
+  assert.deepEqual(ops.codeStateFromTreeDiff({ result: 'dirty', files: ['src/a.tsx', 'package.json'] }), { state: 'dirty', files: 2 });
+  assert.deepEqual(ops.codeStateFromTreeDiff({ result: 'dirty', files: [] }), { state: 'dirty', files: 1 });
+  for (const d of [{ result: 'error', files: [] }, null, {}]) assert.equal(ops.codeStateFromTreeDiff(d).state, 'error');
+});
+
 test('reviews: last N days by publish date, grouped by show, bad dates skipped', () => {
   const reviews = [
     { showId: 's1', outlet: 'NYT', publishDate: '2026-12-01' },

@@ -130,6 +130,13 @@ function codeStateFromCompare(cmp, codePaths) {
   return { state: 'clean', files: 0 };
 }
 
+/** Pure: should-deploy-gate runDiff() result -> {state, files}. Its file list is capped at 20. */
+function codeStateFromTreeDiff(d) {
+  if (!d || (d.result !== 'clean' && d.result !== 'dirty')) return { state: 'error', files: 0 };
+  if (d.result === 'clean') return { state: 'clean', files: 0 };
+  return { state: 'dirty', files: Array.isArray(d.files) && d.files.length ? d.files.length : 1 };
+}
+
 // ---------------------------------------------------------------- runs
 function buildRuns(activeRuns, latestByFile) {
   const nameFor = (path) => {
@@ -256,6 +263,6 @@ function shouldWrite(fresh) {
 module.exports = {
   SNAPSHOT_VERSION, SECTION_KEYS, DOC_TITLE, KEY_WORKFLOWS, REVIEW_WINDOW_DAYS,
   section, failedSection, plainError,
-  buildBoard, buildSite, isSiteCodePath, codeStateFromCompare, buildRuns, plainConclusion, plainWorkflowName, buildReviews,
+  buildBoard, buildSite, isSiteCodePath, codeStateFromCompare, codeStateFromTreeDiff, buildRuns, plainConclusion, plainWorkflowName, buildReviews,
   mergeSections, summaryLine, buildSnapshot, renderDocument, parseDocument, shouldWrite,
 };
