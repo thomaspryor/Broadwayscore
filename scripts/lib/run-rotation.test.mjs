@@ -26,8 +26,20 @@ test('deterministic, total and safe on edge input', () => {
   const { ordered } = rotateDaily(items, '2026-12-03', 2);
   assert.deepEqual([...ordered].sort(), items, 'rotation keeps every item once');
   assert.deepEqual(items, ['a', 'b', 'c', 'd', 'e'], 'input not mutated');
-  assert.deepEqual(rotateDaily([], '2026-12-03', 4), { ordered: [], start: 0 });
+  assert.deepEqual(rotateDaily([], '2026-12-03', 4), { ordered: [], start: 0, step: 0 });
   assert.equal(rotateDaily(items, '', 2).start, 0, 'bad date falls back to day 0');
   assert.equal(rotateDaily(items, '2026-12-03', 0).ordered.length, 5, 'bad step falls back to 1');
   assert.equal(rotateDaily(items, '2026-12-03', 99).ordered.length, 5, 'step larger than the list');
+});
+
+test('a run that finishes only one item still reaches every item (review finding, BRO-8698)', () => {
+  // A slow night can finish one show, not four. The start must visit every
+  // position, so the step may not share a factor with n (44 = 4 * 11).
+  for (const n of [43, 44, 42, 2, 1]) {
+    const items = Array.from({ length: n }, (_, i) => i);
+    const starts = new Set(days('2026-12-03', n).map(d => rotateDaily(items, d, 4).ordered[0]));
+    assert.equal(starts.size, n, `n=${n}: some item never starts a run`);
+  }
+  assert.equal(rotateDaily(Array(44).fill(0), '2026-12-03', 4).step, 3);
+  assert.equal(rotateDaily(Array(43).fill(0), '2026-12-03', 4).step, 4);
 });

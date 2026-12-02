@@ -20,7 +20,8 @@ const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 const { rotateDaily } = require('./lib/run-rotation');
 
 // The 4-min nightly budget finishes as few as 4 shows (BRO-8698), so each day
-// starts 4 shows further on and every show is refreshed within ~11 nights.
+// starts ~4 shows further on: every show is near the front within about 11
+// nights, and within one full cycle of the list even on slow nights.
 const DAILY_STEP = 4;
 
 const USAGE = `enrich-stubhub-prices.js — Enrich ticketLinks[].priceFrom for StubHub entries from page scraping.
@@ -59,10 +60,13 @@ async function main() {
   const showsData = loadShows();
   const shows = showsData.shows;
 
-  // Find open/previews shows with StubHub links
+  // Open/previews shows with a StubHub event page. A /search?q= link (the
+  // fallback validate-stubhub-urls.js writes for a broken URL) lists other
+  // events too, so its minimum is not this show's price: skip it (BRO-8698).
+  const isEventPage = l => l.platform === 'StubHub' && l.url && !/stubhub\.com\/search\b/i.test(l.url);
   const candidates = shows.filter(s =>
     (s.status === 'open' || s.status === 'previews') &&
-    s.ticketLinks?.some(l => l.platform === 'StubHub')
+    s.ticketLinks?.some(isEventPage)
   );
 
   console.log(`StubHub-linked open shows: ${candidates.length}`);
@@ -86,7 +90,7 @@ async function main() {
       break;
     }
     const show = toProcess[i];
-    const shLink = show.ticketLinks.find(l => l.platform === 'StubHub');
+    const shLink = show.ticketLinks.find(isEventPage);
     if (!shLink?.url) continue;
 
     try {
