@@ -11,16 +11,30 @@ function sameAddress(requested, location) {
   try { a = new URL(requested); b = new URL(location, requested); } catch { return false; }
   const host = (u) => u.hostname.replace(/^www\./, '');
   const path = (u) => u.pathname.replace(/\/+$/, '') || '/';
-  return host(a) === host(b) && path(a) === path(b);
+  // A page addressed by its query (result.asp?src=...) must keep it; an added tracking query is fine.
+  return host(a) === host(b) && path(a) === path(b) && (!a.search || a.search === b.search);
 }
 
-/** One source's answer: {url, ok, status, movedTo?, error?}. `moved` means the page lives somewhere else now. */
-function classifyProbe(url, { status, location, error } = {}) {
+// A redirect to a consent, captcha or login page is a wall in front of this machine, not a moved section.
+const WALL_PATH = /consent|captcha|challenge|robot|login|signin|sign-in|subscribe|paywall|geo|gdpr|privacy|cookie/i;
+
+/**
+ * One source's answer: {url, ok, status, movedTo?, error?}. `moved` means the page lives somewhere else now.
+ * `strict` sources are the ones the lane fetches directOnly (section pages, extra feeds): fetchPage refuses a
+ * redirect to another path there, so a move is fatal. Other feeds go through the fallback chain, which follows
+ * redirects, so a 3xx there is only noted.
+ */
+function classifyProbe(url, { status, location, error, strict = true } = {}) {
   if (error) return { url, ok: false, kind: 'error', error: String(error) };
   if (status >= 300 && status < 400) {
-    if (!location) return { url, ok: false, kind: 'moved', status, movedTo: null };
+    if (!location) return { url, ok: false, kind: 'redirect-unknown', status, movedTo: null };
     const to = new URL(location, url).toString();
-    return sameAddress(url, to) ? { url, ok: true, status, movedTo: to } : { url, ok: false, kind: 'moved', status, movedTo: to };
+    if (sameAddress(url, to)) return { url, ok: true, status, movedTo: to };
+    if (!strict) return { url, ok: true, status, movedTo: to, followed: true };
+    if (WALL_PATH.test(new URL(to).pathname + new URL(to).search) || new URL(to).hostname.replace(/^www\./, '') !== new URL(url).hostname.replace(/^www\./, '')) {
+      return { url, ok: false, kind: 'redirect-unknown', status, movedTo: to };
+    }
+    return { url, ok: false, kind: 'moved', status, movedTo: to };
   }
   if (status === 404 || status === 410) return { url, ok: false, kind: 'gone', status };
   // 403/429/5xx: often a bot wall or a blip from this machine; the night's own source-health log judges those.
@@ -30,10 +44,10 @@ function classifyProbe(url, { status, location, error } = {}) {
 
 /** The show's section pages and feeds, each probed once. fetchImpl(url, {redirect:'manual'}) -> Response-like. */
 async function probeLaneSources(show, { fetchImpl = fetch, timeoutMs = 15000, concurrency = 8 } = {}) {
-  const urls = [...new Set([
-    ...laneSources.laneSectionIndexes(show).map((o) => o.indexUrl),
-    ...laneSources.laneFeeds(show).map((f) => f.url),
-  ])];
+  const strictByUrl = new Map();
+  for (const o of laneSources.laneSectionIndexes(show)) strictByUrl.set(o.indexUrl, true);
+  for (const f of laneSources.laneFeeds(show)) strictByUrl.set(f.url, strictByUrl.get(f.url) || !!f.directOnly);
+  const urls = [...strictByUrl.keys()];
   const out = [];
   let i = 0;
   const worker = async () => {
@@ -41,7 +55,8 @@ async function probeLaneSources(show, { fetchImpl = fetch, timeoutMs = 15000, co
       const url = urls[i++];
       try {
         const res = await fetchImpl(url, { redirect: 'manual', headers: { 'User-Agent': 'BroadwayScorecard/1.0' }, signal: AbortSignal.timeout(timeoutMs) });
-        out.push(classifyProbe(url, { status: res.status, location: res.headers && res.headers.get ? res.headers.get('location') : null }));
+        out.push(classifyProbe(url, { status: res.status, location: res.headers && res.headers.get ? res.headers.get('location') : null, strict: strictByUrl.get(url) }));
+        try { if (res.body && res.body.cancel) await res.body.cancel(); } catch { /* the status is all we need */ }
       } catch (e) { out.push(classifyProbe(url, { error: e && e.message })); }
     }
   };

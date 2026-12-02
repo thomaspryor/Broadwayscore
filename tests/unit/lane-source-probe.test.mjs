@@ -32,3 +32,12 @@ test('probeLaneSources reads every section page and feed of a Broadway show once
   const bad = out.filter((x) => !x.ok);
   assert.deepEqual(bad.map((x) => x.url), ['https://www.chicagotribune.com/things-to-do/theater/']);
 });
+
+test('a consent wall, a cross-host hop or a missing Location is a warning, not a move; chain-read feeds may redirect', () => {
+  assert.equal(classifyProbe('https://www.nytimes.com/section/theater', { status: 302, location: '/consent?next=x' }).kind, 'redirect-unknown');
+  assert.equal(classifyProbe('https://a.com/theater/', { status: 302, location: 'https://login.b.com/' }).kind, 'redirect-unknown');
+  assert.equal(classifyProbe('https://a.com/theater/', { status: 301 }).kind, 'redirect-unknown');
+  assert.equal(classifyProbe('https://a.com/feed', { status: 301, location: '/rss/all', strict: false }).ok, true);
+  assert.equal(classifyProbe('https://a.com/r.asp?src=1', { status: 301, location: '/r.asp' }).kind, 'moved');
+  assert.equal(classifyProbe('https://a.com/feed/', { status: 301, location: '/feed?utm=x' }).ok, true);
+});
