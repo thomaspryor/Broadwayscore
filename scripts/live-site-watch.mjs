@@ -86,7 +86,7 @@ async function checkPage(browser, vp, spec, shotsDir) {
   const attempts = [];
   for (let n = 1; n <= 2; n++) {
     const context = await newContext(browser, vp.options);
-    const slug = spec.path.replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '') || 'home';
+    const slug = spec.path.split('/').filter(Boolean).join('-') || 'home';
     const shot = shotsDir ? `${shotsDir}/${vp.name}-${slug}-try${n}.png` : null;
     const { page, m } = await collect(context, spec.path);
     const a = judgeAttempt(m, spec);
