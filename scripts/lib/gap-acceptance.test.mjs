@@ -67,6 +67,13 @@ test('refuses multi-show split parents and children (their short text is their s
   assert.equal(acceptRecoveredText(base({ multiShowUnsplitAt: '2026-11-01T00:00:00Z' }), { rawText: GOOD }, ctx).accept, true, 'an undone split is a normal record');
 });
 
+// BRO-8641: WaPo browser recovery put the whole four-show column back over The Imaginary Invalid's
+// verified 137-word column section (contentVerification.columnSectionIsolated, BRO-6880).
+test('refuses critic-column section records (their short text is their section)', () => {
+  assert.equal(acceptRecoveredText(base({ contentVerification: { isValid: true, columnSectionIsolated: true } }), { rawText: GOOD }, ctx).code, 'column_section');
+  assert.equal(acceptRecoveredText(base({ contentVerification: { isValid: true } }), { rawText: GOOD }, ctx).accept, true, 'a whole-page verdict is a normal record');
+});
+
 test('refuses short, paywalled, off-topic and not-longer texts with the old stats phrases', () => {
   const short = acceptRecoveredText(base(), { rawText: 'Joe Turner. Too short.' }, ctx);
   assert.equal(short.code, 'too_short');

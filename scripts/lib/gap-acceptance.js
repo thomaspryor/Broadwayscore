@@ -330,6 +330,11 @@ function acceptRecoveredText(existing, candidate, ctx = {}) {
   if (existing.multiShowSplitParent === true || existing.multiShowSplitChild === true) {
     return refuse('multi_show_split', 'multi-show split record: its short text is its own section, not a gap');
   }
+  // BRO-8641: same for a critic-column section (BRO-6880). The Imaginary Invalid's verified 137-word section of a
+  // Washington Post column read as "truncated", so WaPo browser recovery put the whole four-show column back.
+  if (existing.contentVerification && existing.contentVerification.columnSectionIsolated === true) {
+    return refuse('column_section', 'critic-column section record: its short text is its own section of a multi-show column, not a gap');
+  }
   if (ctx.blocklisted) return refuse('blocklisted', `url is in ${showId}/_blocklist.json`);
   // BRO-7569: an interview / opinion / lifestyle / shop page is not the review, whatever it says about the show.
   {
