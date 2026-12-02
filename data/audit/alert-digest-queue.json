@@ -1041,5 +1041,36 @@
       }
     ],
     "queuedAt": "2026-12-02T16:17:16.055Z"
+  },
+  {
+    "conditionKey": "land:land/call-sheet-rows",
+    "title": "Landing blocked: scripts-lib-tests red on land/call-sheet-rows",
+    "description": "land.yml did not land land/call-sheet-rows: the scripts-lib-tests gate went red at 1a973df1de. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46924696821",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/call-sheet-rows"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "1a973df1de1f0e857edee08db2f2b5ac67b4c0ed"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46924696821"
+      }
+    ],
+    "queuedAt": "2026-12-02T16:28:44.526Z"
   }
 ]
