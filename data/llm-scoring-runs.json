@@ -1,96 +1,5 @@
 [
   {
-    "startedAt": "2026-11-30T15:16:22.395Z",
-    "completedAt": "2026-11-30T15:16:22.469Z",
-    "totalReviews": 0,
-    "processed": 0,
-    "skipped": 0,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 0,
-      "output": 0,
-      "cacheRead": 0,
-      "cacheWrite": 0,
-      "total": 0
-    },
-    "costUsd": 0,
-    "runId": "46447126485",
-    "source": "comparative-rescore",
-    "errorDetails": [],
-    "logKeepsSince": "2026-11-29T00:00:00.000Z"
-  },
-  {
-    "startedAt": "2026-11-30T16:17:07.413Z",
-    "completedAt": "2026-11-30T16:17:13.412Z",
-    "totalReviews": 15,
-    "processed": 157,
-    "skipped": 14,
-    "errors": 10,
-    "tokensUsed": {
-      "input": 990039,
-      "output": 56262,
-      "cacheRead": 623747,
-      "cacheWrite": 48973,
-      "total": 2558695
-    },
-    "costUsd": 1.97880865,
-    "runId": "46459430274",
-    "source": "index",
-    "errorDetails": [
-      {
-        "showId": "p-rn-play-west-end-2025",
-        "outletId": "financialtimes",
-        "error": "resume_input_hash_mismatch"
-      },
-      {
-        "showId": "till-the-stars-come-down-west-end-2025",
-        "outletId": "financialtimes",
-        "error": "resume_input_hash_mismatch"
-      },
-      {
-        "showId": "krapps-last-tape-york-royal-regional-2025",
-        "outletId": "all-that-dazzles-uk",
-        "error": "resume_input_hash_mismatch"
-      },
-      {
-        "showId": "krapps-last-tape-york-royal-regional-2025",
-        "outletId": "times-uk",
-        "error": "resume_input_hash_mismatch"
-      },
-      {
-        "showId": "the-brightening-air-west-end-2025",
-        "outletId": "financialtimes",
-        "error": "resume_input_hash_mismatch"
-      },
-      {
-        "showId": "the-score-west-end-2025",
-        "outletId": "financialtimes",
-        "error": "resume_input_hash_mismatch"
-      },
-      {
-        "showId": "the-lehman-trilogy-west-end-2024",
-        "outletId": "times-uk",
-        "error": "resume_input_hash_mismatch"
-      },
-      {
-        "showId": "for-black-boys-who-have-considered-suicide-when-the-hue-gets-too-heavy-west-end-2024",
-        "outletId": "financialtimes",
-        "error": "resume_input_hash_mismatch"
-      },
-      {
-        "showId": "the-crucible-west-end-2022",
-        "outletId": "times-uk",
-        "error": "resume_input_hash_mismatch"
-      },
-      {
-        "showId": "jerusalem-west-end-2022",
-        "outletId": "financialtimes",
-        "error": "resume_input_hash_mismatch"
-      }
-    ],
-    "logKeepsSince": "2026-11-29T00:00:00.000Z"
-  },
-  {
     "startedAt": "2026-11-30T16:22:12.160Z",
     "completedAt": "2026-11-30T16:22:12.163Z",
     "totalReviews": 0,
@@ -540227,6 +540136,46 @@
     },
     "costUsd": 0,
     "runId": "46781827627",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-01T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-02T01:12:20.391Z",
+    "completedAt": "2026-12-02T01:12:25.371Z",
+    "totalReviews": 38,
+    "processed": 1,
+    "skipped": 37,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 4983,
+      "output": 306,
+      "cacheRead": 3762,
+      "cacheWrite": 0,
+      "total": 13465
+    },
+    "costUsd": 0.0089078,
+    "runId": "46784753859",
+    "source": "index",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-01T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-02T01:17:23.058Z",
+    "completedAt": "2026-12-02T01:17:44.753Z",
+    "totalReviews": 7,
+    "processed": 7,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 19740,
+      "output": 1759,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 21499
+    },
+    "costUsd": 0.037919999999999995,
+    "runId": "46784753859",
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-01T00:00:00.000Z"
