@@ -47,6 +47,8 @@ test('reviews: last N days by publish date, grouped by show, bad dates skipped',
     { showId: 's2', outlet: 'Post', publishDate: '2026-10' },
     { showId: 's3', outlet: 'Future', publishDate: '2026-12-09' },
     { showId: 's4', outlet: 'Blog' },
+    { showId: 's1', outlet: 'Roundup', publishDate: '2026-12-01', isRoundupArticle: true },
+    { showId: 's1', outlet: 'Wrong', publishDate: '2026-12-01', wrongProduction: true },
   ];
   const r = ops.buildReviews(reviews, [{ id: 's1', title: 'Show One' }, { id: 's2', title: 'Show Two' }], NOW);
   assert.equal(r.total, 2);
@@ -127,6 +129,7 @@ test('CLI: the log never contains a card title (public Actions logs)', async () 
   console.error = (...a) => errs.push(a.join(' '));
   let written = null;
   const graphql = async (q, v) => {
+    if (/issues\(/.test(q)) throw new Error('GraphQL: card "SECRET-TITLE-ONE" failed');
     if (/documents\(/.test(q)) return { documents: { nodes: [{ id: 'doc1', title: 'x', content: '' }] } };
     if (/documentUpdate/.test(q)) { written = v.input.content; return { documentUpdate: { success: true } }; }
     throw new Error('unexpected query');

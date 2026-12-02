@@ -97,7 +97,8 @@ async function gatherRuns({ gh }) {
   const latest = {};
   await Promise.all(ops.KEY_WORKFLOWS.map(async (w) => {
     try {
-      const j = await gh(`repos/${REPO}/actions/workflows/${w.file}/runs?per_page=1&exclude_pull_requests=true`);
+      const j = await gh(`repos/${REPO}/actions/workflows/${w.file}/runs?status=completed&per_page=1&exclude_pull_requests=true`);
+      // Last FINISHED run: an in-progress run must not hide the previous failure.
       latest[w.file] = (j.workflow_runs && j.workflow_runs[0]) || null;
     } catch { /* left undefined => "unknown" */ }
   }));
@@ -108,7 +109,12 @@ function gatherReviews({ now }) {
   const { loadReviewsWithBlog } = require('./lib/load-reviews-with-blog.js');
   const showsRaw = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'shows.json'), 'utf8'));
   const shows = Array.isArray(showsRaw) ? showsRaw : showsRaw.shows;
-  return ops.buildReviews(loadReviewsWithBlog(), shows, now);
+  // The loader returns [] for a missing or broken reviews.json; that must fail the
+  // section (keeping the last good count), never read as "0 new reviews".
+  if (!fs.existsSync(path.join(ROOT, 'data', 'reviews.json'))) throw new Error('reviews data is not checked out');
+  const reviews = loadReviewsWithBlog();
+  if (!Array.isArray(reviews) || reviews.length === 0) throw new Error('reviews data is empty or unreadable');
+  return ops.buildReviews(reviews, shows, now);
 }
 
 // ---- Linear document I/O
@@ -164,8 +170,9 @@ async function main(argv = process.argv.slice(2), { graphql = null, now = new Da
     run('reviews', () => gatherReviews({ now })),
   ]);
   const fresh = { board, site, runs, reviews };
-  // Section names and errors only: errors pass through plainError (no links, tokens or titles).
-  for (const k of ops.SECTION_KEYS) log(`[ops-status] ${k}: ${fresh[k].ok ? 'ok' : `FAILED (${fresh[k].error})`}`);
+  // Section names only. Error text can quote upstream messages (Linear GraphQL errors
+  // may carry card text), so it goes into the private document, never the public log.
+  for (const k of ops.SECTION_KEYS) log(`[ops-status] ${k}: ${fresh[k].ok ? 'ok' : 'FAILED (reason is on the dashboard)'}`);
 
   if (!ops.shouldWrite(fresh)) { console.error('[ops-status] every section failed; keeping the previous document'); return 1; }
   const snapshot = ops.buildSnapshot(fresh, prev, now);
@@ -186,7 +193,8 @@ async function main(argv = process.argv.slice(2), { graphql = null, now = new Da
 
 if (require.main === module) {
   main().then((code) => { process.exitCode = code; }).catch((err) => {
-    console.error(`[ops-status] FAILED: ${ops.plainError(err)}`);
+    // Public log: the error class only, never upstream message text.
+    console.error(`[ops-status] FAILED: ${(err && err.name) || 'Error'}`);
     process.exitCode = 1;
   });
 }

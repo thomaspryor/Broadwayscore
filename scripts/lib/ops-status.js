@@ -178,6 +178,8 @@ function buildReviews(reviews, shows, now, days = REVIEW_WINDOW_DAYS) {
   const byShow = new Map();
   let total = 0;
   for (const r of reviews) {
+    // Same exclusions as scoring: reviews of the wrong show/production and roundups don't count.
+    if (r.wrongShow || r.wrongProduction || r.isRoundupArticle) continue;
     const d = typeof r.publishDate === 'string' && /^\d{4}-\d\d-\d\d$/.test(r.publishDate.slice(0, 10)) ? r.publishDate.slice(0, 10) : null;
     if (!d || d < cutoff || d > today) continue;
     total++;
