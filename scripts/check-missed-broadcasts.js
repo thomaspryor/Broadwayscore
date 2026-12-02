@@ -106,8 +106,9 @@ function remediationText(m) {
   }
   return (
     'No Resend draft exists yet, so subscribers have not been emailed. The automated pipeline keeps ' +
-    'retrying for the first 2 days after opening and will usually create the draft on its next run; ' +
-    'if it does, you will see it in Resend and can ignore this alert. If it stays blocked, you can force it.\n\n' +
+    'retrying for the first 2 days after opening (its daily run is mid-morning New York time) and will ' +
+    'usually create the draft then; if it does, you will see it in Resend and can ignore this alert. ' +
+    'If it stays blocked, you can force it.\n\n' +
     `Check what blocked it:\n${checklist}\n\n` +
     'Then send (force_broadcast=true is required while QA errors remain):\n' +
     `  gh workflow run "Opening Night Broadcast" -f lookback_days=${m.daysSinceOpening + 1} -f force_broadcast=true`
@@ -245,7 +246,7 @@ async function main() {
     return;
   }
 
-  console.log(`Missed opening-night broadcasts (${missed.length}; ${alertable.length} in the 8h/24h alert window, ${aged.length} past it):`);
+  console.log(`Missed opening-night broadcasts (${missed.length}; ${alertable.length} in the first-two-days alert window, ${aged.length} past it):`);
   for (const m of missed) {
     console.log(`  - ${m.title} (${m.id}) — opened ${m.openingDate}, ${m.daysSinceOpening}d ago, ${m.scoredReviews} scored reviews, ${STATE_LABEL[m.state] || m.state}${m.alertable ? ` [alert stage ${m.alertStage}${toPage.includes(m) ? '' : ', not paging: overdue pager already told you'}]` : ' [past the alert window, digest only]'}`);
   }
@@ -281,7 +282,7 @@ async function main() {
       cooldownHours: 24 * 7,
       fields: [
         { name: 'Show', value: `${m.title} (${m.id})` },
-        { name: 'Opened', value: `${m.openingDate} (${m.alertStage} check)` },
+        { name: 'Opened', value: `${m.openingDate} (${m.alertStage === '24h' ? 'second' : 'first'} of two checks)` },
         { name: 'State', value: STATE_LABEL[m.state] || m.state },
         { name: 'Readiness', value: m.readiness },
       ],

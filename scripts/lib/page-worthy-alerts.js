@@ -361,7 +361,7 @@ const OWNER_ACTIONS = {
   'press-night:preflight:': 'Top up or renew the account named below before tonight\'s press night (a scraper or AI account is out of credit or its key stopped working).',
   'press-night-clock.yml': 'Nothing is needed from you. You asked to hear when the press-night clock breaks within a day of a Broadway opening; it restarts itself on the next orchestrator tick.',
   'lane-live-timeout:': 'Nothing is needed from you. A worker session is already checking why a new review took too long to reach the show page, and the lane retries it on its own.',
-  'broadcast:never-sent:': 'Send the opening-night email if you still want it out; this is the 8h or 24h check.',
+  'broadcast:never-sent:': 'Send the opening-night email if you still want it out. You get at most two of these per show.',
   // BRO-5477: files a worker card first and emails only when that automatic
   // fix failed or never started.
   'opening-night-orchestrator.yml': 'Nothing is needed from you. The nightly opening-night review collection failed, so tonight\'s reviews may reach the site late.',
