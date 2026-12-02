@@ -406,6 +406,30 @@ function applyUrlEditionCorrection(data, today = new Date().toISOString().slice(
   return fix;
 }
 
+/**
+ * Corpus scan (BRO-8634): every review file whose URL is on ANOTHER registered
+ * outlet's own domain and that publisherDomainCorrection would relabel, i.e. a
+ * misfile the rebuild's outlet-mismatch pass has not healed yet (metro.us URLs
+ * filed under metro-uk). Read-only.
+ * @returns {Array<{ file: string, url: string, from: string|null, to: string, clearsLabelFlag: boolean }>}
+ */
+function scanOutletDomainMismatches({ reviewTextsDir, showDirs }) {
+  const fs = require('fs');
+  const hits = [];
+  for (const sid of showDirs) {
+    const dir = path.join(reviewTextsDir, sid);
+    let files;
+    try { files = fs.readdirSync(dir).filter((f) => f.endsWith('.json')); } catch { continue; }
+    for (const f of files) {
+      let d;
+      try { d = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { continue; }
+      const fix = urlEditionCorrection(d) || publisherDomainCorrection(d);
+      if (fix) hits.push({ file: `${sid}/${f}`, url: d.url, from: fix.from, to: fix.outletId, clearsLabelFlag: !!fix.clearsLabelFlag });
+    }
+  }
+  return hits;
+}
+
 /** Same article on the same publisher, ignoring host prefix (theater. vs www.), scheme and query. */
 function sameArticlePath(a, b) {
   try {
@@ -824,6 +848,7 @@ module.exports = {
   sameArticlePath,
   applyUrlEditionCorrection,
   isLabelDerivedCrossMarketFlag,
+  scanOutletDomainMismatches,
   sameReviewUrl,
   carriesOperatorAssertion,
   siblingsPointingAt,

@@ -58,6 +58,7 @@ const args = process.argv.slice(2);
 // --help/-h before any real work (the review-texts freshness check below runs git fetch).
 if (require('./lib/cli-help.js').hasHelpFlag(args)) {
   console.log('Usage: node scripts/verify-review-recovery.js --show=SHOW_ID [--file=FILE] [--production] [--pre-merge] [--verbose]\n'
+    + '       node scripts/verify-review-recovery.js --check-outlet-domain-mismatch [--show=ID[,ID2]]  (corpus-wide misfiled-outlet scan)\n'
     + 'Exit: 0 pass, 1 check failed, 2 bad args, 3 inconclusive (local review-texts differ from origin).');
   process.exit(0);
 }
@@ -66,6 +67,24 @@ args.forEach(a => {
   const m = a.match(/^--([a-z-]+)(?:=(.+))?$/);
   if (m) flags[m[1]] = m[2] ?? true;
 });
+
+// Corpus-wide outlet/domain mismatch check (BRO-8634): any review whose URL is
+// on another registered outlet's own domain (a metro.us review filed under
+// metro-uk). Exit 1 lists each misfile; the rebuild's outlet-mismatch pass
+// (or scripts/heal-outlet-mismatch.js --apply) relabels them.
+if (flags['check-outlet-domain-mismatch']) {
+  const { resolveReviewTextsDir } = require('./lib/review-texts-dir');
+  const { listShowDirs } = require('./lib/list-show-dirs');
+  const { scanOutletDomainMismatches } = require('./lib/outlet-mismatch-heal');
+  const dir = resolveReviewTextsDir(process.env, process.cwd());
+  const showDirs = flags.show ? String(flags.show).split(',') : listShowDirs(dir);
+  const hits = scanOutletDomainMismatches({ reviewTextsDir: dir, showDirs });
+  for (const h of hits) {
+    console.log(`\x1b[31m✗\x1b[0m ${h.file}: outletId ${h.from} but ${h.url} belongs to ${h.to}${h.clearsLabelFlag ? ' (its cross-market flag came from the wrong label)' : ''}`);
+  }
+  console.log(`${hits.length ? '\x1b[31m✗\x1b[0m' : '\x1b[32m✓\x1b[0m'} outlet/domain mismatch: ${hits.length} misfiled review(s) across ${showDirs.length} show dir(s)${hits.length ? ' — fix: node scripts/heal-outlet-mismatch.js --apply' : ''}`);
+  process.exit(hits.length ? 1 : 0);
+}
 
 const showId = flags.show;
 const specificFile = flags.file;
