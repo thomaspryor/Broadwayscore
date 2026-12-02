@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8668",
   "planId": "e05aac61-37c6-4749-9ba8-285f9f1540eb",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-02T11:06:07.142Z",
   "submitter": {
     "name": null,
@@ -21,5 +21,14 @@
         "args": "--apply"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-02T11:37:28.603Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran purge-pre-first-performance-buzz.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
