@@ -19,6 +19,8 @@ const https = require('https');
 const { loadShows, saveShows } = require('./lib/shows-write-guard');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
+const { isCreativeCreditAllowed } = require('./lib/creative-roles');
+const { isValidCreativeTeamName } = require('./lib/ibdb-dates');
 
 const USAGE = `enrich-wikipedia-creative.js — Enrich shows.json with creative team data from Wikipedia infoboxes.
 
@@ -150,7 +152,9 @@ function buildCreativeTeam(fields, type) {
     }
   }
 
-  return team;
+  // BRO-8655: every credit writer runs the same name gate (placeholders, role
+  // words, stock sample names like "John Doe") before anything is saved.
+  return team.filter(m => isValidCreativeTeamName(m.name) && isCreativeCreditAllowed(m));
 }
 
 async function main() {
@@ -216,4 +220,8 @@ async function main() {
   }
 }
 
-main().catch(e => { console.error(e); process.exit(1); });
+if (require.main === module) {
+  main().catch(e => { console.error(e); process.exit(1); });
+}
+
+module.exports = { buildCreativeTeam };
