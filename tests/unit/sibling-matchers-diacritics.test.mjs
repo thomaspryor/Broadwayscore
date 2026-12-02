@@ -285,7 +285,6 @@ const UNFOLDED_BASELINE_ROOT = new Set([
   'discover-outlet-reviews-serp.js',
   'enrich-official-urls.js',
   'enrich-stubhub-links.js',
-  'enrich-todaytix-data.js',
   'enrich-west-end-dates.js',
   'enrich-west-end-shows.js',
   'fetch-square-images.js',

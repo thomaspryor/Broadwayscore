@@ -23,6 +23,7 @@ const { gateScrapedSynopsis, truncateAtSentence } = require('./lib/synopsis-fact
 const { setSynopsis } = require('./lib/synopsis-source');
 const { findTicketIdentityHolder } = require('./lib/show-duplicate-detection');
 const { matchUntaggedBatch } = require('./lib/todaytix-untagged-match');
+const { foldDiacritics } = require('./lib/title-match');
 
 const USAGE = `enrich-todaytix-data.js — Enrich shows.json with TodayTix data (all categories: Broadway, OB, WE).
 
@@ -34,7 +35,8 @@ const SHOWS_PATH = path.join(__dirname, '..', 'data', 'shows.json');
 const DRY_RUN = process.argv.includes('--dry-run');
 
 function slugify(text) {
-  return text
+  // Fold accents first: "Amélie" must slug to amelie, not am-lie.
+  return foldDiacritics(String(text || ''))
     .toLowerCase()
     .replace(/['\u2018\u2019]/g, '')
     .replace(/&/g, 'and')
