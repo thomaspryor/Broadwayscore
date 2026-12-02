@@ -1205,5 +1205,36 @@
       }
     ],
     "queuedAt": "2026-12-02T19:13:50.767Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8680-probe-ua",
+    "title": "Landing blocked: resolve red on land/bro-8680-probe-ua",
+    "description": "land.yml did not land land/bro-8680-probe-ua: the resolve gate went red at 600cece55b. The branch ref was left in place and nothing was pushed to main. First failure: REFUSED: resolve: branch \"land/bro-8680-probe-ua\" is neither a local branch nor on origin (attempts 0, 3.2s) Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46946521236",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8680-probe-ua"
+      },
+      {
+        "name": "gate",
+        "value": "resolve"
+      },
+      {
+        "name": "tip",
+        "value": "600cece55bc790e952434d5d7154c9a5a643e32f"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46946521236"
+      }
+    ],
+    "queuedAt": "2026-12-02T19:44:46.377Z"
   }
 ]
