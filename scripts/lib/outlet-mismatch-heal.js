@@ -82,7 +82,13 @@ const MIN_CRITIC_OUTLET_REVIEWS = 3;
 const compactId = (id) => String(id || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/gi, '').toLowerCase();
 
 let _criticRegistry;
+// A placeholder byline is no critic: "Unknown" has a record at every outlet,
+// so it must never count as an established critic there (BRO-8634: a
+// metro.us review bylined "Unknown" stayed filed as metro-uk).
+const PLACEHOLDER_CRITIC = /^(?:unknown|staff|staff writer|null|undefined|n\/a|none|anonymous)?$/i;
+
 function criticOutletCount(criticName, outletId) {
+  if (PLACEHOLDER_CRITIC.test(String(criticName || '').trim())) return 0;
   // Tracked view (BRO-8543): one recorded lookup per critic instead of a whole-file hash.
   if (_criticRegistry === undefined) _criticRegistry = require('./critic-registry-reads').criticsView();
   const slug = String(criticName || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -222,10 +228,15 @@ function isGenericLabel(label, parentId) {
  */
 function publisherDomainCorrection(data, { ignoreDuplicateOf = false, ignoreRejection = false } = {}) {
   if (!data || typeof data.url !== 'string' || !data.url || data._locked) return null;
-  if (NOT_A_REVIEW_FLAGS.some((k) => data[k])) return null;
+  // A label-derived cross-market flag is a symptom of the wrong outletId, not a
+  // verdict on the review (BRO-8634), so it does not block the relabel.
+  const labelFlag = isLabelDerivedCrossMarketFlag(data);
+  if (NOT_A_REVIEW_FLAGS.some((k) => data[k] && !(k === 'wrongProduction' && labelFlag))) return null;
   // A script's own duplicateClearReason breadcrumb (e.g. "audit-duplicate-of-url-mismatch.js")
-  // matches the operator-text pattern but records only a pointer edit.
-  if (carriesOperatorAssertion(ignoreDuplicateOf ? withoutScriptBreadcrumb(data) : data)) return null;
+  // matches the operator-text pattern but records only a pointer edit (BRO-8634:
+  // it pinned two metro.us reviews under metro-uk).
+  const { wrongProductionNote: _n, ...unflagged } = data;
+  if (carriesOperatorAssertion(withoutScriptBreadcrumb(labelFlag ? unflagged : data))) return null;
   // Already a pointer-marked duplicate of another file: excluded from scoring,
   // and relabelling it would only detach it from the file it duplicates.
   // BRO-4411: misfileHealPlan() opts in for a duplicateOf whose target is
@@ -257,7 +268,27 @@ function publisherDomainCorrection(data, { ignoreDuplicateOf = false, ignoreReje
     outlet: getOutletDisplayName(owner.outletId) || owner.displayName || owner.outletId,
     from: data.outletId || null,
     reason: 'publisher-domain',
+    ...(labelFlag && !isLondonRegionOutlet(owner.outletId) ? { clearsLabelFlag: true } : {}),
   };
+}
+
+/**
+ * True when wrongProduction is ONLY the rebuild's "Cross-market: London outlet"
+ * stamp: computed from the outletId's region, never from the review's content
+ * or a human decision. Relabelling the outlet removes its basis.
+ */
+function isLabelDerivedCrossMarketFlag(data) {
+  if (!data || data.wrongProduction !== true) return false;
+  if (!String(data.wrongProductionNote || '').startsWith('Cross-market: London outlet')) return false;
+  if (data.wrongProductionOverride || data.wrongProductionManualClear || data.wrongProductionReason) return false;
+  if (data.wrongProductionProvenance === 'content') return false;
+  const { isWrongProductionHeld, hasAdjudicatedNote } = require('./wrong-production-autoclear');
+  return !isWrongProductionHeld(data) && !hasAdjudicatedNote(data);
+}
+
+function isLondonRegionOutlet(outletId) {
+  const info = (require('./review-normalization').loadOutletRegistry().outlets || {})[outletId];
+  return !!(info && /^(london|uk)/i.test(String(info.region || '')));
 }
 
 
@@ -364,6 +395,14 @@ function applyUrlEditionCorrection(data, today = new Date().toISOString().slice(
   data.outletIdCorrectedReason = `${fix.reason}: ${fix.detail || `${data.url} resolves to ${fix.outletId}`} (${today})`;
   data.outletId = fix.outletId;
   data.outlet = fix.outlet;
+  if (fix.clearsLabelFlag) {
+    // The flag named the OLD outlet's region; the rebuild's cross-market guard
+    // re-judges the file under its new outletId (and re-flags it if needed).
+    delete data.wrongProduction;
+    delete data.wrongProductionNote;
+    data.wrongProductionAutoCleared = `outlet relabel ${fix.from} -> ${fix.outletId}: cross-market flag came from the old label (BRO-8634)`;
+    data.wrongProductionAutoClearedAt = today;
+  }
   return fix;
 }
 
@@ -784,6 +823,7 @@ module.exports = {
   excludedTargetSwapAllowed,
   sameArticlePath,
   applyUrlEditionCorrection,
+  isLabelDerivedCrossMarketFlag,
   sameReviewUrl,
   carriesOperatorAssertion,
   siblingsPointingAt,
