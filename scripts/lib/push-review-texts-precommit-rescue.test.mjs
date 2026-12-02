@@ -196,3 +196,16 @@ test('shallow clone with no merge-base: build on origin/main, never resurrect fi
   assert.ok(!files.includes('_pending/the-dead/held-0.json'), 'drained stub resurrected');
   assert.equal(git(origin, 'rev-parse', `${refs[0]}^`), git(origin, 'rev-parse', 'main'));
 });
+
+test('two jobs of one run failing from the same base get two rescue branches, not one refused push', () => {
+  const { origin, work, tmp } = setup();
+  const work2 = path.join(tmp, 'work2');
+  git(tmp, 'clone', '-q', origin, work2);
+  write(work, 'the-dead/shard-1.json', review(21));
+  write(work2, 'the-dead/shard-2.json', review(22));
+  assert.equal(runStep(work, 'false').status, 1);
+  assert.equal(runStep(work2, 'false').status, 1);
+  const refs = rescueRefs(origin);
+  assert.equal(refs.length, 2, refs.join(','));
+  assert.equal(new Set(refs.map((r) => r.split('-').pop())).size, 1, 'same base');
+});
