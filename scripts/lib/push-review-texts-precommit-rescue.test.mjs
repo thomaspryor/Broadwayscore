@@ -29,9 +29,13 @@ const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8',
 const write = (dir, rel, obj) => { fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true }); fs.writeFileSync(path.join(dir, rel), typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2) + '\n'); };
 const review = (n) => ({ showId: 'the-dead', outletId: `o${n}`, url: `https://x.test/${n}`, fullText: `text ${n}` });
 
+const TMP_DIRS = [];
+test.after(() => { for (const d of TMP_DIRS) fs.rmSync(d, { recursive: true, force: true }); });
+
 /** bare origin with one show + one _pending dir; a sparse clone checking out only the-dead/. */
 function setup() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8664-'));
+  TMP_DIRS.push(tmp);
   const seed = path.join(tmp, 'seed');
   const origin = path.join(tmp, 'origin.git');
   fs.mkdirSync(seed);
@@ -41,6 +45,7 @@ function setup() {
   write(seed, 'other-show/x.json', review(200));
   git(seed, 'add', '-A'); git(seed, 'commit', '-qm', 'seed');
   git(tmp, 'clone', '-q', '--bare', seed, origin);
+  git(origin, 'config', 'uploadpack.allowAnySHA1InWant', 'true'); // replay fetches the base by sha
   const work = path.join(tmp, 'work');
   git(tmp, 'clone', '-q', '--no-checkout', origin, work);
   git(work, 'sparse-checkout', 'set', '--cone', 'the-dead');
@@ -85,6 +90,14 @@ test('staging failure in a sparse lane checkout: new files land on a push-rescue
   // Branch untouched; the real index holds only what the failed `git add` itself staged.
   assert.equal(git(work, 'rev-parse', 'HEAD'), git(origin, 'rev-parse', 'main'));
   assert.ok(!git(work, 'diff', '--cached', '--name-only').includes('_pending/'));
+  // End to end: the hourly replay restores every rescued file onto a fresh clone of main.
+  const fresh = path.join(path.dirname(work), 'fresh');
+  git(path.dirname(work), 'clone', '-q', origin, fresh);
+  execFileSync(process.execPath, [path.join(ROOT, 'scripts/lib/push-rescue.js'), 'replay', `--manifest=${path.join(path.dirname(work), 'manifest.json')}`],
+    { cwd: fresh, encoding: 'utf8', env: { ...process.env, ...GIT_ENV, GITHUB_OUTPUT: '' } });
+  for (const f of ['the-dead/pagesonstages--new.json', '_pending/the-dead/held-5.json']) {
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(fresh, f), 'utf8')), JSON.parse(fs.readFileSync(path.join(work, f), 'utf8')), `${f} not restored by replay`);
+  }
 });
 
 test('failure after staging but before commit: staged-new files are rescued', () => {
