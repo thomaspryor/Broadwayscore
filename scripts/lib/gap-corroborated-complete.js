@@ -132,14 +132,13 @@ function corroboratedComplete(liveRows, { review, gapClass } = {}) {
 }
 
 /**
- * The fields the closer writes. No manualContentTier: that is a person's pin that
+ * The breadcrumb the closer writes; the closer then sets the tier through
+ * classifyTierWriteBack, the rebuild's own write-back. No manualContentTier: that is a person's pin that
  * every guard defers to and nothing ever revokes. classifyContentTier honours the
  * breadcrumb while storedHash still matches the text (content-quality.js).
  */
 function corroboratedCompletePatch(review, proof, { nowIso = new Date().toISOString() } = {}) {
   return {
-    contentTier: 'complete',
-    contentTierReason: `Corroborated complete: ${proof.sources.length} independent ${proof.sources.length === 1 ? 'copy' : 'copies'} (${proof.sources.map((s) => s.strategy).join(', ')}) matched the stored text and were not longer (BRO-8691)`,
     corroboratedComplete: {
       at: nowIso,
       rule: proof.reason,

@@ -3,8 +3,9 @@
 /**
  * gap-close-corroborated.js — BRO-8691: close open review-text gaps whose stored
  * text independent copies have already matched (gap-corroborated-complete).
- * Marks the text complete (manualContentTier pin + corroboratedComplete
- * breadcrumb), commits and pushes the review-texts repo. Run by
+ * Writes the corroboratedComplete breadcrumb and sets the tier through the
+ * rebuild's own classifier write-back (complete while the breadcrumb's hash
+ * matches), then commits and pushes the review-texts repo. Run by
  * gap-recovery-nightly.js after the live run; safe to run by hand.
  *
  * Usage:
@@ -74,6 +75,7 @@ function main() {
   const { withReviewTextsLock } = require('./lib/review-texts-lock');
   const { readReviewForUpdate, persistReviewSnapshot } = require('./lib/persist-review-snapshot');
   const { checkpointReviewTexts } = require('./lib/review-texts-checkpoint');
+  const { classifyTierWriteBack, applyTierResultInMemory } = require('./lib/content-tier-reason-sync');
   const written = [];
   const nowIso = new Date().toISOString();
   for (const h of todo) {
@@ -84,6 +86,10 @@ function main() {
       const again = CC.corroboratedComplete(L.liveRows(index.get(h.key) || []), { review: data, gapClass: h.gapClass });
       if (!again.ok) { console.log(`  skip ${h.key}: ${again.reason} on re-read`); return; }
       Object.assign(data, CC.corroboratedCompletePatch(data, again, { nowIso }));
+      // The tier comes from the classifier, exactly as the next rebuild will compute it (it honours the breadcrumb).
+      const { tierResult } = classifyTierWriteBack(data);
+      if (tierResult.contentTier !== 'complete') { console.log(`  skip ${h.key}: classifier says ${tierResult.contentTier} (${tierResult.tierReason})`); return; }
+      applyTierResultInMemory(data, tierResult);
       persistReviewSnapshot({ filePath, data, trailingNewline: true });
       written.push(filePath);
     });

@@ -121,8 +121,7 @@ test('the patch is a hash-bound breadcrumb, never a person\'s pin; the tier clas
   const p = CC.corroboratedComplete(rows, { review: r, gapClass: 'TRUNCATED_OTHER' });
   assert.equal(p.ok, true);
   const patch = CC.corroboratedCompletePatch(r, p, { nowIso: '2026-12-02T00:00:00Z' });
-  assert.equal(patch.contentTier, 'complete');
-  assert.equal('manualContentTier' in patch, false);
+  assert.deepEqual(Object.keys(patch), ['corroboratedComplete']); // never manualContentTier; the classifier sets the tier
   const closed = { ...r, ...patch };
   assert.equal(classifyContentTier(closed).contentTier, 'complete');
   assert.match(classifyContentTier(closed).tierReason, /^Corroborated complete/);
