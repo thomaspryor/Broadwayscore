@@ -16,7 +16,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const {
-  buildVerificationPrompt, buildUserPrompt, applyStrictVerdict, creativesForVerify, formatCreatives, parseResponse,
+  buildVerificationPrompt, buildUserPrompt, venueConflictRule, applyStrictVerdict, creativesForVerify, formatCreatives, parseResponse,
 } = require('./verify-image.js');
 
 const BECKETT = [{ name: 'Samuel Beckett', role: 'Playwright' }];
@@ -157,8 +157,20 @@ test('prompt refuses another playing venue in the same market (Cinderella: Lyric
   assert.match(p, /wrong_production/);
   assert.match(p, /even when both venues are in the same city or market/);
   const u = buildUserPrompt('Cinderella', { market: 'west-end', venue: 'London Palladium', openingDate: '2021-08-25' });
-  assert.match(u, /plays London Palladium\. Art that names a different playing venue/);
+  // The exceptions live in the system rule only: a bare REJECT line in the user prompt would override them.
+  assert.doesNotMatch(u, /different playing venue/);
+  assert.match(p, /originating or co-producing theatre credited as a producer/);
+  assert.match(p, /When unsure whether two names are the same house, ACCEPT/);
   // No known venue: no rule asserted (venue-agnostic rows must not be rejected on venue).
   assert.doesNotMatch(buildVerificationPrompt({ market: 'west-end' }), /DIFFERENT PLAYING VENUE/);
   assert.doesNotMatch(buildUserPrompt('Cinderella', { market: 'west-end' }), /different playing venue/);
+});
+
+test('venue rule skips tour rows and placeholders and trims regional city suffixes', () => {
+  for (const v of ['North American Tour', 'U.S. National Tour (Chicago, Los Angeles)', 'TBA', ' ', null, 'Venue (A, B)']) {
+    assert.equal(venueConflictRule(v), '', String(v));
+  }
+  assert.match(venueConflictRule('Goodman Theatre, Chicago, IL'), /than this production's "Goodman Theatre"\)?/);
+  assert.doesNotMatch(venueConflictRule('Goodman Theatre, Chicago, IL'), /Chicago/);
+  assert.match(venueConflictRule("Apollo Theatre, Shaftesbury Avenue"), /"Apollo Theatre, Shaftesbury Avenue"/);
 });

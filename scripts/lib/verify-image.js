@@ -149,10 +149,20 @@ function resolveMarketSlug(category, market) {
 // SAME market apart. The Lyric Hammersmith Cinderella poster passed for the London
 // Palladium row because both are "London venues". When the row's venue is known, art
 // that names a DIFFERENT playing venue is another production's art.
+// Venue text safe to assert as "the" playing venue, or '' to skip the rule: tour rows,
+// placeholders and multi-venue lists name no single house, and regional strings carry a
+// trailing ", City, ST" the poster never prints.
+function conflictVenue(venue) {
+  let v = String(venue || '').trim();
+  if (!v || /tour|\(|^(tba|tbc|tbd|n\/a|unknown|various)$/i.test(v)) return '';
+  v = v.replace(/,\s*[^,]+,\s*[A-Z]{2}$/, '').trim();
+  return v;
+}
+
 function venueConflictRule(venue) {
-  const v = String(venue || '').trim();
+  const v = conflictVenue(venue);
   if (!v) return '';
-  return `\n- The image names a DIFFERENT PLAYING VENUE than this production's "${v}" (e.g. "at the Lyric Hammersmith", "Now playing at the Gielgud Theatre", "Playing at the Olympia") for a run that is not this one. That is another company's staging of the same title: REJECT it (issues ["wrong_production"]). This applies even when both venues are in the same city or market. NOT a conflict: "${v}" itself; an originating or co-producing theatre credited as a producer (not as where it plays); a tour, transfer or past-run line in small print; a venue named only in a review quote.`;
+  return `\n- The image clearly names a DIFFERENT PLAYING VENUE than this production's "${v}" (for example a poster reading "at the Lyric Hammersmith" for a run that is not this one). That is another company's staging of the same title: REJECT it (issues ["wrong_production"]). This applies even when both venues are in the same city or market. NOT a conflict: "${v}" under another spelling, an inverted or shortened name, or one of its sub-houses; an originating or co-producing theatre credited as a producer (not as where it plays); a tour, transfer or past-run line in small print; a venue named only in a review quote. When unsure whether two names are the same house, ACCEPT.`;
 }
 
 function buildVerificationPrompt({ market, venue, creatives, strict } = {}) {
@@ -466,7 +476,6 @@ function buildUserPrompt(showTitle, options = {}) {
     : `The ${marketLabel} show is: "${showTitle}"${venueSuffix}\nThe title is "${showTitle}". If the image shows a COMPLETELY DIFFERENT show name, REJECT it. But if the image shows "${showTitle}" with added marketing text, subtitles, playwright credits, or taglines — that is still the SAME show. Apply all REJECT/ACCEPT rules.`;
   const creativesLine = formatCreatives(creativesForPrompt(options.creatives, options.strict));
   if (creativesLine) prompt += `\nCreative team: ${creativesLine.replace(/^the stage work by /, '')}.`;
-  if (options.venue) prompt += `\nThis production plays ${options.venue}. Art that names a different playing venue for the same title is another production: REJECT.`;
   if (options.closingDate) prompt += `\nThis production ran ${options.openingDate ? `from ${options.openingDate} ` : ''}to ${options.closingDate}.`;
   if (options.pageDomain || options.pageTitle || options.pageUrl) {
     prompt += `\nThe image was found on: ${[options.pageUrl ? pageRef(options.pageUrl) : options.pageDomain, options.pageTitle ? `"${String(options.pageTitle).slice(0, 160)}"` : null].filter(Boolean).join(' — ')}. Use the source page as evidence of which work and production the image is for.`;
@@ -715,6 +724,7 @@ function createRateLimiter(rpm) {
 
 module.exports = {
   venueConflictRule,
+  conflictVenue,
   verifyImage,
   detectEngagementStamp,
   parseStampResponse,
