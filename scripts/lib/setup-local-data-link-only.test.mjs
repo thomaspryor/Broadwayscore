@@ -62,3 +62,18 @@ test('link-only leaves a dirty clone alone (no fast-forward)', () => {
   assert.notEqual(git(f.clone, 'rev-parse', 'HEAD'), f.tip);
   assert.equal(fs.readFileSync(path.join(f.clone, 'shows.json'), 'utf8'), 'local edit');
 });
+
+test('link-only refreshes a clean depth-1 (cloud-style) clone, where ff-only cannot prove ancestry', () => {
+  const f = fixture();
+  fs.rmSync(f.clone, { recursive: true, force: true });
+  // The fixture pushed commit two after the clone; a fresh shallow clone of one commit back is not possible, so
+  // shallow-clone now, then advance origin once more.
+  git(f.tmp, 'clone', '-q', '--depth', '1', `file://${path.join(f.tmp, 'origin.git')}`, f.clone);
+  const seed = path.join(f.tmp, 'seed');
+  fs.writeFileSync(path.join(seed, 'shows.json'), '[2]');
+  git(seed, 'commit', '-qam', 'three'); git(seed, 'push', '-q', path.join(f.tmp, 'origin.git'), 'HEAD:main');
+  const tip = git(seed, 'rev-parse', 'HEAD');
+  const out = run(f.home);
+  assert.equal(git(f.clone, 'rev-parse', 'HEAD'), tip, out.stdout.slice(-500));
+  assert.doesNotMatch(out.stdout, /STALE:/);
+});

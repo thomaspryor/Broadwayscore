@@ -114,7 +114,10 @@ if [ "$LINK_ONLY" = 1 ]; then
       if (cd "$CORE_DATA_DIR" && GIT_TERMINAL_PROMPT=0 $LO_TIMEOUT git fetch ${LO_DEPTH} origin main >/dev/null 2>&1); then
         LO_FETCHED=1
         if ! core_clone_local_work "$CORE_DATA_DIR" >/dev/null; then
-          (cd "$CORE_DATA_DIR" && git merge --ff-only origin/main >/dev/null 2>&1) || true
+          # A depth-1 clone (cloud) cannot prove ancestry, so ff-only fails there; the guard above says
+          # the clone has no local work or unpushed commits, so a hard reset to origin/main loses nothing.
+          (cd "$CORE_DATA_DIR" && { git merge --ff-only origin/main >/dev/null 2>&1 \
+            || { [ -n "$LO_DEPTH" ] && git reset -q --hard origin/main >/dev/null 2>&1; }; }) || true
         fi
       else
         echo "WARN: could not reach origin to check the core-data clone for staleness; its data may be behind landed fixes."
