@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-02T08:47:04.009Z",
-  "processed": 62,
-  "failed": 39,
-  "successRate": "61.4%",
+  "updatedAt": "2026-12-02T09:21:56.751Z",
+  "processed": 144,
+  "failed": 67,
+  "successRate": "68.2%",
   "tierBreakdown": {
-    "playwright": 49,
+    "playwright": 99,
     "amp": 1,
-    "browserbase": 0,
+    "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 5,
+    "scrapingdog": 14,
     "scrapingbee": 0,
-    "brightdata": 2,
-    "archiveToday": 7,
-    "archive": 6
+    "brightdata": 3,
+    "archiveToday": 12,
+    "archive": 32
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 3,
   "recentActivity": [
     {
       "t": "2026-12-02T08:19:47.130Z",
@@ -26,6 +26,23 @@
       "t": "2026-12-02T08:19:48.047Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-02T09:00:52.388Z",
+      "event": "bb-session",
+      "session": "82518897",
+      "url": "https://deadline.com/2026/09/midnight-madness-revisited-tiff-next-box-office-obs"
+    },
+    {
+      "t": "2026-12-02T09:21:23.946Z",
+      "event": "bb-session",
+      "session": "e497ec66",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-02T09:21:24.797Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
     }
   ]
 }
