@@ -1,0 +1,92 @@
+{
+  "issueNumber": "bro-8643",
+  "planId": "95f302ad-8b83-4ad5-8a72-d5f36a7c1785",
+  "status": "pending",
+  "createdAt": "2026-12-02T06:16:53.116Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-8643 san-diego-ca hub audit: Arcadia (Cygnet) ran to Aug 16 2026 per cygnettheatre.org (July 15 - August 16) and two later reviews; flag 2 BWW New Hampshire Seacoast Rep reviews attached to the Cygnet Christmas Carol and Moonlight Mean Girls, plus an unflagged Keswick stub on Christmas Carol.",
+    "steps": [
+      "shows.json: arcadia-regional-2026.closingDate",
+      "shows.json: arcadia-regional-2026.closingDateSource",
+      "a-christmas-carol-regional-2026/broadwayworld--dan-marois.json: wrongProduction",
+      "a-christmas-carol-regional-2026/broadwayworld--dan-marois.json: wrongProductionReason",
+      "mean-girls-moonlight-regional-2026/broadwayworld--dan-marois.json: wrongProduction",
+      "mean-girls-moonlight-regional-2026/broadwayworld--dan-marois.json: wrongProductionReason",
+      "a-christmas-carol-regional-2026/thereviewshub--unknown.json: wrongProduction",
+      "a-christmas-carol-regional-2026/thereviewshub--unknown.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "arcadia-regional-2026",
+        "field": "closingDate",
+        "oldValue": "2026-08-09",
+        "newValue": "2026-08-16",
+        "description": "shows.json: arcadia-regional-2026.closingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "arcadia-regional-2026",
+        "field": "closingDateSource",
+        "oldValue": "review text \"Through August 9\" (https://theatrereviewskurahashi.wordpress.com/2026/07/19/waltzing-through-time-in-arcadia-cygnet-theatres-arcadia/ ; https://www.broadwayworld.com/san-diego/article/Review-ARCADIA-at-Cygnet-Theatre-20260721)",
+        "newValue": "theatre-show-page: cygnettheatre.org/arcadia \"July 15 - August 16\" + reviews \"through Aug. 16\" (davidcoddon.com, fromanother0.com 2026-07-25); earlier reviews printed the pre-extension Aug 9 (BRO-8643)",
+        "description": "shows.json: arcadia-regional-2026.closingDateSource"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-christmas-carol-regional-2026/broadwayworld--dan-marois.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "a-christmas-carol-regional-2026/broadwayworld--dan-marois.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-christmas-carol-regional-2026/broadwayworld--dan-marois.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-8643: Seacoast Repertory Theatre (Portsmouth, NH) review, not the San Diego-area production",
+        "description": "a-christmas-carol-regional-2026/broadwayworld--dan-marois.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-moonlight-regional-2026/broadwayworld--dan-marois.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mean-girls-moonlight-regional-2026/broadwayworld--dan-marois.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mean-girls-moonlight-regional-2026/broadwayworld--dan-marois.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-8643: Seacoast Repertory Theatre (Portsmouth, NH) review, not the San Diego-area production",
+        "description": "mean-girls-moonlight-regional-2026/broadwayworld--dan-marois.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-christmas-carol-regional-2026/thereviewshub--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "a-christmas-carol-regional-2026/thereviewshub--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-christmas-carol-regional-2026/thereviewshub--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-8643: Theatre by the Lake (Keswick, UK) review, not the Cygnet Theatre San Diego production",
+        "description": "a-christmas-carol-regional-2026/thereviewshub--unknown.json: wrongProductionReason"
+      }
+    ]
+  }
+}

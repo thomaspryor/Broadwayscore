@@ -122,4 +122,4 @@ function showVenueDisagreement(show, reviews, cityVenues = []) {
   return { venue: best.venue, stored: best.stored, outlets: [...best.outlets] };
 }
 
-module.exports = { regionalVenueMismatch, showVenueDisagreement, ownVenueKeys };
+module.exports = { regionalVenueMismatch, showVenueDisagreement, ownVenueKeys, stateCode, TOWN_STATE_RE, fold };

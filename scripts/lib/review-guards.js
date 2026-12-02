@@ -282,6 +282,46 @@ function hasDifferentCityProductionSignal(cvIssues, cvReasoning, show) {
   });
 }
 
+/**
+ * BRO-8643: the US-regional sibling of hasDifferentCityProductionSignal (which is NYC-market only).
+ * A Seacoast Rep (Portsmouth, NH) BWW review of Mean Girls sat on the Moonlight Stage Productions
+ * (Vista, CA) page: CV said "Seacoast Rep (... Portsmouth, NH), NOT Moonlight Stage Productions in
+ * Vista, CA" and the 30-day opening-week net downgraded it, so it scored. The article itself never
+ * prints "Portsmouth, NH", so regionalVenueMismatch (full-text, BRO-7291) could not see it either.
+ *
+ * Fires only when ONE CV issue string both says "not <our venue>" and places the production in a
+ * different US state in "Town, ST" form. Same-city company-vs-building mismatches (a Chicago company
+ * at Theater Wit) never name another state. Tour / transfer / co-production wording vetoes. State
+ * table and venue keys are regional-venue-mismatch.js's, so the two checks agree on what a state and
+ * "our venue" are. Kill switch: REGIONAL_STATE_SIGNAL_DISABLED=1.
+ */
+function hasDifferentStateProductionSignal(cvIssues, cvReasoning, show) {
+  if (process.env.REGIONAL_STATE_SIGNAL_DISABLED === '1') return false;
+  if (!show || show.category !== 'regional' || !show.venue) return false;
+  const { ownVenueKeys, stateCode, TOWN_STATE_RE, fold } = require('./regional-venue-mismatch');
+  const own = stateCode(String(show.venue).split(',').pop().trim());
+  if (!own) return false;
+  const notOurs = ownVenueKeys(show.venue).map((k) =>
+    // Up to 3 words between "not" and our venue, none ending a clause ("NOT a Broadway theater; Arena
+    // Stage is ..." must not read as "not Arena Stage").
+    new RegExp('\\bnot\\s+(?:[^\\s.;:,()]+\\s+){0,3}?' + k.split(' ').map(escapeRegExp).join('\\s+') + '\\b'));
+  if (!notOurs.length) return false;
+  const texts = [];
+  if (Array.isArray(cvIssues)) texts.push(...cvIssues.map(String));
+  if (cvReasoning) texts.push(String(cvReasoning));
+  return texts.some((seg) => {
+    if (SAME_PRODUCTION_TRAVEL_RE.test(seg)) return false;
+    const clean = seg.replace(QUOTED_PASSAGE_RE, ' ').replace(OUTLET_CITY_RE, ' ');
+    if (!notOurs.some((re) => re.test(fold(clean)))) return false;
+    // "Arena Stage, Washington, DC": a state NAME followed by ", XX" is a city (Washington, DC), not a state.
+    return [...clean.matchAll(TOWN_STATE_RE)].some((m) => {
+      if (m[1].length > 2 && /^,\s*[A-Z]{2}\b/.test(clean.slice(m.index + m[0].length))) return false;
+      const st = stateCode(m[1]);
+      return st && st !== own;
+    });
+  });
+}
+
 function hasStrongDifferentShowSignal(cvIssues, cvReasoning) {
   const texts = [];
   if (Array.isArray(cvIssues)) texts.push(...cvIssues.map(String));
@@ -458,6 +498,7 @@ function applyTemporalOverrides(wpFlag, filmTvFlag, wpConfidence, openingDate, p
     !!(cvContext && hasStrongDifferentShowSignal(cvContext.issues, cvContext.reasoning)) ||
     !!(cvContext && hasNamedDifferentDirectorSignal(cvContext.issues, cvContext.reasoning, cvContext.show, cvContext.fullText)) ||
     !!(cvContext && hasDifferentCityProductionSignal(cvContext.issues, cvContext.reasoning, cvContext.show)) ||
+    !!(cvContext && hasDifferentStateProductionSignal(cvContext.issues, cvContext.reasoning, cvContext.show)) ||
     !!(cvContext && hasForeignRoundupUrlSignal(cvContext.bwwRoundupUrl, cvContext.show, cvContext.otherShowTitles));
 
   // In-window + slug-match veto (audit S6-T4, BRO-4204). The 30-day rule
@@ -743,7 +784,8 @@ function hasStrongDifferentProductionSignal(data, show) {
   if (!cv) return false;
   return hasStrongDifferentShowSignal(cv.issues, cv.reasoning)
     || hasNamedDifferentDirectorSignal(cv.issues, cv.reasoning, show, data.fullText)
-    || hasDifferentCityProductionSignal(cv.issues, cv.reasoning, show);
+    || hasDifferentCityProductionSignal(cv.issues, cv.reasoning, show)
+    || hasDifferentStateProductionSignal(cv.issues, cv.reasoning, show);
 }
 
 /**
@@ -7347,6 +7389,7 @@ module.exports = {
   reasoningAssertsDifferentProduction,
   hasStrongDifferentShowSignal,
   hasDifferentCityProductionSignal,
+  hasDifferentStateProductionSignal,
   hasStrongDifferentProductionSignal,
   hasForeignRoundupUrlSignal,
   hasNamedDifferentDirectorSignal,
