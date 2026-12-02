@@ -92,7 +92,10 @@ function undatedStray(a, b) {
   const live = (s) => !!runStart(s) && s.status !== 'closed' && !(s.closingDate && s.closingDate < today);
   // The dateless side must itself be a live listing: a closed or cancelled stub is history too.
   const stub = (s) => noDates(s) && !['closed', 'cancelled', 'canceled', 'archived'].includes(s.status);
-  return (stub(a) && live(b)) || (stub(b) && live(a));
+  // The stub must belong to the live run's year (its id year, when it has one): an undated 2024 row
+  // beside a 2026 run is an older production, not a stray of it.
+  const sameYear = (st, run) => { const m = /-(\d{4})$/.exec(st.id || ''); return !m || m[1] === String(runStart(run) || '').slice(0, 4); };
+  return (stub(a) && live(b) && sameYear(a, b)) || (stub(b) && live(a) && sameYear(b, a));
 }
 
 function rawTitleTokens(show) {

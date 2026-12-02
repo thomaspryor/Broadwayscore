@@ -177,3 +177,11 @@ test('a closed dateless stub is not paired with a live dated run', () => {
   ];
   assert.equal(findTitleFragmentDupes(shows).length, 0);
 });
+
+test('an undated older-year row beside a newer run is a different production, not a stray (uk-regional King Lear)', () => {
+  const shows = [
+    show({ id: 'king-lear-crucible-regional-2026', title: 'The King Lear', venue: 'Crucible Theatre', status: 'upcoming', previewsStartDate: '2026-09-01', openingDate: '2026-09-05', closingDate: '2026-10-10' }),
+    show({ id: 'king-lear-crucible-regional-2024', title: 'King Lear Redux', venue: 'Crucible Theatre', status: 'announced', previewsStartDate: null, openingDate: null, closingDate: null }),
+  ];
+  assert.equal(findTitleFragmentDupes(shows).length, 0);
+});
