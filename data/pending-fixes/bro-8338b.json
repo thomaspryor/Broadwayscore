@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8338b",
   "planId": "f16eb133-a719-4cf4-bd2d-0fe2f579512d",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-02T16:53:53.935Z",
   "submitter": {
     "name": null,
@@ -22,5 +22,14 @@
         "duplicateOf": "the-extraordinary-nutcracker-regional-2026"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-02T17:05:55.750Z",
+  "results": [
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired extraordinary-nutcrackers-regional-2026 (\"Extraordinary Nutcrackers\" @ Arlekin Players Theatre, Boston, MA)"
+    }
+  ],
+  "executedIn": "ci"
 }
