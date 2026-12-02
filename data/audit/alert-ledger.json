@@ -53673,7 +53673,7 @@
       "linearIdentifier": null
     },
     "dependency-audit:GHSA-ghv9-86vm-4v8m": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Security issue in cross-spawn — needs a decision (GHSA-ghv9-86vm-4v8m)",
       "firstSeen": "2026-12-01T22:34:44.883Z",
@@ -53689,7 +53689,9 @@
         "mode": "dispatch-at-filing",
         "runId": "46760800780",
         "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46760800780"
-      }
+      },
+      "resolvedAt": "2026-12-02T03:27:30.470Z",
+      "resolveReason": "audit-dependencies: no longer reported"
     },
     "review-gap:opening-window:the-good-thief-off-broadway-2026": {
       "status": "open",
