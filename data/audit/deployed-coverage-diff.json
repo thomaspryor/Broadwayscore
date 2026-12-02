@@ -1,13 +1,39 @@
 {
-  "generatedAt": "2026-12-02T09:14:04.147Z",
+  "generatedAt": "2026-12-02T10:18:25.193Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 373,
-  "clean": 373,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 372,
+  "defective": 1,
+  "byType": {
+    "missing-from-prod": 1,
+    "score-drift": 1
+  },
+  "shows": [
+    {
+      "showId": "fantasma-off-broadway-2026",
+      "title": "Fantasma",
+      "openingDate": "2026-11-22",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: lighting-and-sound-america"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 82 vs local 81.8 (Δ0.2)"
+        }
+      ],
+      "missingFromProd": [
+        "lighting-and-sound-america"
+      ],
+      "localCount": 7,
+      "deployedCount": 6,
+      "firstDefectAt": "2026-12-02T10:18:15.622Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
