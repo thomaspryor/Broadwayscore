@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T06:51:08.806Z",
+  "generatedAt": "2026-12-02T08:03:38.627Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -157,6 +157,10 @@
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
     {
+      "outletId": "theater-pizzazz",
+      "error": "Timeout fetching https://theaterpizzazz.com/feed/"
+    },
+    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -171,21 +175,20 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "fringereview",
+      "error": "Timeout fetching https://fringereview.co.uk/feed/"
+    },
+    {
+      "outletId": "lighting-and-sound-america",
+      "error": "Timeout fetching https://lightingandsoundamerica.com/news/rss.asp"
     }
   ],
-  "itemsScanned": 992,
-  "matchedGaps": 4,
+  "itemsScanned": 973,
+  "matchedGaps": 3,
   "possibleGaps": 1,
   "gaps": [
-    {
-      "showId": "inter-alia-2026",
-      "title": "Inter Alia",
-      "level": "matched",
-      "outletId": "times-square-chronicles",
-      "url": "https://t2conline.com/inter-alia-rosamund-pike-delivers-a-masterclass-in-the-art-of-acting/",
-      "headline": "Inter Alia: Rosamund Pike Delivers a Masterclass in the Art of Acting",
-      "publishDate": "2026-12-02"
-    },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",
