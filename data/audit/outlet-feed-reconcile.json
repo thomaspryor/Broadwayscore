@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T21:53:50.709Z",
+  "generatedAt": "2026-12-02T23:36:37.035Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -146,34 +146,14 @@
       "reason": "no data/review-texts directory for this show"
     }
   ],
-  "feedsChecked": 96,
+  "feedsChecked": 97,
   "feedsFailed": [
-    {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
     {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
-    },
-    {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
-    },
-    {
-      "outletId": "theartsdispatch",
-      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
-    },
-    {
-      "outletId": "rolandcat",
-      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
-    },
-    {
-      "outletId": "matineemouse",
-      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1018,
+  "itemsScanned": 1053,
   "matchedGaps": 4,
   "possibleGaps": 1,
   "gaps": [

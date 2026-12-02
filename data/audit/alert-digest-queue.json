@@ -216,20 +216,6 @@
     "queuedAt": "2026-12-02T06:09:42.363Z"
   },
   {
-    "conditionKey": "review-gap:opening-window:robin-hood-and-the-merry-mandem-off-west-end-2026",
-    "title": "Review gap — \"Robin Hood and the Merry Mandem\" missing 1 cited review(s)",
-    "description": "Robin Hood and the Merry Mandem (robin-hood-and-the-merry-mandem-off-west-end-2026): 1 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=robin-hood-and-the-merry-mandem-off-west-end-2026 --checkpoint --ingest-missing",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-02T03:25:43.667Z"
-  },
-  {
     "conditionKey": "star-band:regressions",
     "title": "Star-band detector: 12 review(s) flagged for anchored re-score",
     "description": "{\"unanchored\":12} across the whole corpus, by market {\"broadway\":198,\"west-end\":337,\"regional\":84,\"tour\":8}. Each was flagged needsRescore and the normal drain repairs it, no action needed.\n- [unanchored] the-thanksgiving-play-2023/nyt-theater--jonathan-mandell.json A band 89-94\n- [unanchored] my-fair-lady-2018/theatre-reviews-limited--joseph-verlezza.json A band 89-94\n- [unanchored] once-on-this-island-2017/bobs-theater-blog--robert-sholiton.json B+ band 77-82\n- [unanchored] m-butterfly-2017/bobs-theater-blog--robert-sholiton.json C+ band 59-64\n- [unanchored] american-psycho-2016/guardian--alexis-soloski.json 4/5 stars band 71-90\n- [unanchored] what-the-animals-say-off-west-end-2026/uktw--uk-theatre-web.json 4/5 band 71-90\n- [unanchored] the-importance-of-being-oscar-off-west-end-2026/thereviewshub--the-reviews-hub-yorkshire-and-north-east.json 70% band 65-75\n- [unanchored] the-silence-and-the-noise-off-west-end-2026/uktw--uk-theatre-web.json 5/5 band 91-100\n- [unanchored] hex-west-end-2022/express-uk--neil-norman.json 3/5 stars band 51-70\n- [unanchored] mlimas-tale-off-broadway-2018/bobs-theater-blog--robert-sholiton.json B- band 65-70",
@@ -1284,20 +1270,6 @@
     "queuedAt": "2026-12-02T20:46:29.846Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-02.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-02T21:53:30.203Z"
-  },
-  {
     "conditionKey": "land-preexisting:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has it#886b9cdd9d",
     "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
     "description": "tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/seatplan-recheck-slice. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46980840126",
@@ -1443,5 +1415,33 @@
       }
     ],
     "queuedAt": "2026-12-02T23:03:52.316Z"
+  },
+  {
+    "conditionKey": "review-gap:opening-window:robin-hood-and-the-merry-mandem-off-west-end-2026",
+    "title": "Review gap — \"Robin Hood and the Merry Mandem\" missing 1 cited review(s)",
+    "description": "Robin Hood and the Merry Mandem (robin-hood-and-the-merry-mandem-off-west-end-2026): 1 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=robin-hood-and-the-merry-mandem-off-west-end-2026 --checkpoint --ingest-missing",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-02T23:35:53.632Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-02.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-02T23:36:14.006Z"
   }
 ]
