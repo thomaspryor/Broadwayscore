@@ -1,19 +1,31 @@
 {
-  "updatedAt": "2026-12-02T08:20:18.313Z",
-  "processed": 15,
-  "failed": 1,
-  "successRate": "93.8%",
+  "updatedAt": "2026-12-02T08:47:04.009Z",
+  "processed": 62,
+  "failed": 39,
+  "successRate": "61.4%",
   "tierBreakdown": {
-    "playwright": 14,
-    "amp": 0,
+    "playwright": 49,
+    "amp": 1,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 5,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 1
+    "brightdata": 2,
+    "archiveToday": 7,
+    "archive": 6
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 1,
+  "recentActivity": [
+    {
+      "t": "2026-12-02T08:19:47.130Z",
+      "event": "bb-session",
+      "session": "5b9eff1f",
+      "url": "https://www.nytimes.com/1985/04/26/stage-with-huck-finn-on-the-big-river"
+    },
+    {
+      "t": "2026-12-02T08:19:48.047Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }
