@@ -16,19 +16,15 @@
  *
  * Default mode is dry-run — prints the list and exits without writing.
  *
- * Surge guard (card #1610, 2026-08-19): refuses to clear more than
- * FIX_SURGE_THRESHOLD files in one run without --force-bulk. This flag is
- * scheduled weekly (clear-stale-suspected-misattribution-flags.yml) and
- * writes unattended to the private review-texts corpus — a spike this size
- * usually means the critic-registry regressed, not routine catch-up drift.
+ * The scheduled sweep clears at most 25 files per run unless --force-bulk
+ * is supplied; any remaining files are deferred to later runs.
  */
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
+const { selectMisattributionClears } = require('./lib/misattribution-sweep');
 const fs = require('fs');
 const { readReviewForUpdate, persistReviewSnapshot } = require('./lib/persist-review-snapshot');
 const path = require('path');
 const { isLikelyStaleSuspectedMisattribution, getCriticRegistry } = require('./lib/review-guards');
-
-const FIX_SURGE_THRESHOLD = 25;
 
 const args = process.argv.slice(2);
 const APPLY = args.includes('--apply');
@@ -73,10 +69,9 @@ console.log(`Scanned: ${scanned} files`);
 console.log(`suspectedMisattribution=true: ${flagged}`);
 console.log(`Stale (would clear): ${stale}`);
 
-if (APPLY && stale > FIX_SURGE_THRESHOLD && !FORCE_BULK) {
-  console.error(`::error::Refusing to auto-clear ${stale} stale suspectedMisattribution flags (> ${FIX_SURGE_THRESHOLD}). A spike this large usually means the critic-registry regressed, not routine drift — auto-clearing would re-admit a flood of reviews to scoring. Investigate the cause, then re-run with --force-bulk if the clears are legitimate.`);
-  process.exit(1);
-}
+const { apply, deferred } = selectMisattributionClears(cleared, FORCE_BULK);
+console.log(`Selected for this run: ${apply.length}; deferred: ${deferred.length}`);
+if (deferred.length) console.warn(`::warning::${deferred.length} stale flags deferred to later runs; investigate a sudden increase.`);
 
 if (!APPLY) {
   console.log('\nDRY RUN — pass --apply to write changes.');
@@ -84,7 +79,7 @@ if (!APPLY) {
   cleared.slice(0, 20).forEach(c => console.log('  ' + c.rel));
 } else {
   const clearedNote = `[${new Date().toISOString().slice(0, 10)} cleared stale suspectedMisattribution — current critic-registry no longer fires Guard G — Notion 34e637c5-416f-81b8]`;
-  for (const c of cleared) {
+  for (const c of apply) {
     const orig = fs.readFileSync(c.filePath, 'utf8');
     const hadTrailingNewline = orig.endsWith('\n');
     const data = readReviewForUpdate(c.filePath);
@@ -92,5 +87,5 @@ if (!APPLY) {
     data.suspectedMisattributionClearedNote = clearedNote;
     persistReviewSnapshot({ filePath: c.filePath, data: data, trailingNewline: hadTrailingNewline });
   }
-  console.log(`\nAPPLIED — cleared ${stale} files.`);
+  console.log(`\nAPPLIED — cleared ${apply.length} files.`);
 }

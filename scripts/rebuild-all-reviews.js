@@ -6386,8 +6386,17 @@ for (const [excludedShowId, showStats] of Object.entries(stats.byShow)) {
 
 if (leasedShowIds.size && !SHOW_FILTER && fs.existsSync(reviewsJsonPath)) {
   const carried = (JSON.parse(fs.readFileSync(reviewsJsonPath, 'utf8')).reviews || []).filter(r => leasedShowIds.has(r.showId));
-  for (const r of carried) allReviews.push(r);
-  console.log(`  [LEASE CARRY-OVER] ${carried.length} existing review row(s) kept for leased show(s)`);
+  // BRO-8679: a lane copy whose original is among the carried rows is not carried (the Opening Night Express and poller
+  // rebuilds write lane rows through here; the lane's merge refuses the same copy at write time).
+  const { presentPrimaryOf } = require('./lib/opening-night-lane/lane-copy-guard');
+  const showRecordOf = new Map((showsData.shows || []).map(s => [s.id, s]));
+  let carriedCopies = 0;
+  for (const r of carried) {
+    const p = presentPrimaryOf(r, [...carried, ...allReviews.filter(x => x.showId === r.showId)], { show: showRecordOf.get(r.showId) }); // any carried row: the rebuild drops a copy beside its original anyway, and a rebuilt lane row has lost its provenance block
+    if (p) { carriedCopies++; console.log(`  [LEASE CARRY-OVER] dropped syndicated copy ${r.showId} ${r.outletId} (${r.criticName}): original ${p} is present`); continue; }
+    allReviews.push(r);
+  }
+  console.log(`  [LEASE CARRY-OVER] ${carried.length - carriedCopies} existing review row(s) kept for leased show(s)`);
 }
 
 // BRO-7646: lane rows whose texts have not reached review-texts are kept even when this job never
@@ -6409,6 +6418,13 @@ if (!SHOW_FILTER && fs.existsSync(reviewsJsonPath)) {
       return files;
     },
   });
+  // BRO-8679: same invariant as the lease carry-over: a kept lane copy never sits beside its original.
+  const { presentPrimaryOf: floorPrimaryOf } = require('./lib/opening-night-lane/lane-copy-guard');
+  const floorShow = new Map((showsData.shows || []).map(s => [s.id, s]));
+  for (let i = kept.length - 1; i >= 0; i--) {
+    const p = floorPrimaryOf(kept[i], [...allReviews, ...kept], { show: floorShow.get(kept[i].showId) });
+    if (p) { console.log(`  [LANE ROW FLOOR] dropped syndicated copy ${kept[i].showId} ${kept[i].outletId} (${kept[i].criticName}): original ${p} is present`); kept.splice(i, 1); }
+  }
   for (const r of kept) allReviews.push(r);
   if (kept.length) console.log(`  [LANE ROW FLOOR] ${kept.length} lane review row(s) kept, texts not in review-texts yet: ${[...new Set(kept.map(r => r.showId))].join(', ')}`);
 }

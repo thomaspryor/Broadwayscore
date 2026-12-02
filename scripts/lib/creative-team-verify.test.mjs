@@ -217,3 +217,14 @@ test('title anchor is whole-word: the one-letter title "G" does not anchor every
   const real = [{ title: 'G review, Royal Court', snippet: 'G, written by Tife Kusoro, follows three teenagers.' }];
   assert.equal(serpTextConfirms(real, ['written by'], 'Tife Kusoro', { title: 'G' }), true);
 });
+
+test('BRO-8655: sample names and cast roles are rejected before any SERP call', async () => {
+  const { verifyCreativeTeamViaSerp } = require('./creative-team-verify.js');
+  let calls = 0;
+  const serpQuery = async () => { calls++; return { organic: [{ title: 'Curtains', snippet: 'directed by John Doe' }] }; };
+  const out = await verifyCreativeTeamViaSerp({ title: 'Curtains', venue: 'Wyndham\'s Theatre' },
+    [{ name: 'John Doe', role: 'Director' }, { name: 'Jane Smith', role: 'Book Writer' }, { name: 'Ruth Wilson', role: 'Starring' }],
+    '2019', 'x', { serpQuery, sleep: async () => {} });
+  assert.deepEqual(out, []);
+  assert.equal(calls, 0);
+});

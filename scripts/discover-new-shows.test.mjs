@@ -227,7 +227,7 @@ test('applyVerifiedIbdbCreativeTeam: combined names are split before SERP verifi
     return [];
   });
   const show = { id: 'combined-2026', title: 'Combined', openingDate: '2026-01-15' };
-  await applyVerifiedIbdbCreativeTeam(show, [{ name: 'John Doe & Jane Smith', role: 'Director' }]);
+  await applyVerifiedIbdbCreativeTeam(show, [{ name: 'Linus Karp & Joseph Martin', role: 'Director' }]);
   assert.equal(seenProposed.length, 2, 'combined name must be split into individual entries before verification');
-  assert.deepEqual(seenProposed.map(m => m.name).sort(), ['Jane Smith', 'John Doe']);
+  assert.deepEqual(seenProposed.map(m => m.name).sort(), ['Joseph Martin', 'Linus Karp']);
 });

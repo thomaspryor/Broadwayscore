@@ -8,6 +8,7 @@
  */
 
 const { isValidCreativeTeamName } = require('./ibdb-dates');
+const { isSamplePersonName } = require('./creative-roles');
 
 // Roles eligible for splitting into individual entries
 const SPLITTABLE_ROLES = new Set([
@@ -131,24 +132,33 @@ function splitNames(name) {
 
   if (parts.length < 2) return null;
 
+  // BRO-8655: "Sam Gold and Jane Smith" must not survive whole because one part
+  // is a stock sample name. Drop those parts, then validate the rest as usual;
+  // if the rest fails, drop the whole credit ([]) rather than keep it (null).
+  const real = parts.filter(p => !isSamplePersonName(p));
+  const droppedSample = real.length < parts.length;
+  if (droppedSample && real.length === 0) return [];
+  parts = real;
+  const fail = droppedSample ? [] : null;
+
   // Validate each part
   for (const part of parts) {
     // Single word is not a person name (except rare mononyms like "Kamauu")
-    if (part.split(/\s+/).length === 1 && part.length < 4) return null;
+    if (part.split(/\s+/).length === 1 && part.length < 4) return fail;
 
     // Too many words (likely a company/collective)
-    if (part.split(/\s+/).length > 4) return null;
+    if (part.split(/\s+/).length > 4) return fail;
 
     // Starts with lowercase (likely not a person name)
-    if (/^[a-z]/.test(part) && part !== 'dots') return null;
+    if (/^[a-z]/.test(part) && part !== 'dots') return fail;
 
     // Contains company indicators
     for (const indicator of COMPANY_INDICATORS) {
-      if (part.includes(indicator)) return null;
+      if (part.includes(indicator)) return fail;
     }
 
     // Fails name validation
-    if (!isValidCreativeTeamName(part)) return null;
+    if (!isValidCreativeTeamName(part)) return fail;
   }
 
   return parts;
@@ -192,7 +202,7 @@ function splitCombinedCredits(creativeTeam) {
     for (const name of names) {
       result.push({ name, role: entry.role });
     }
-    splitCount++;
+    if (names.length > 0) splitCount++;
   }
 
   return { result, splitCount };

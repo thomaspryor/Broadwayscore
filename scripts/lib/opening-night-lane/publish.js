@@ -24,6 +24,7 @@ const { canonicalUrl } = require('./discovery');
 const { keyOf, urlKeyOf, resolveConflict } = require('../merge-reviews-json');
 const { isLaneReview, calendarDateIn } = require('./trust-model');
 const { criticFileSlug } = require('../syndication-pairs');
+const { presentPrimaryOf } = require('./lane-copy-guard');
 
 const DEFAULT_POLL_MS = 15 * 1000;
 // BRO-7232: the live site build takes 14-23 min on a normal night, so the "not live" page waits past it (30 min). The
@@ -38,12 +39,13 @@ const DEFAULT_TIMEOUT_MS = 30 * 60 * 1000;
  * URL that canonicalises: rows the generator would drop or verification could never see are refused up front.
  * @returns {{doc, added, replaced, kept, applied}} applied = the rows that actually landed (added or replaced)
  */
-function mergeShowRows(doc, showId, incoming, { openingDate, remove, takedown } = {}) {
+function mergeShowRows(doc, showId, incoming, { openingDate, remove, takedown, show } = {}) {
   if (!showId) throw new Error('publish: showId is required');
   const base = doc && typeof doc === 'object' ? doc : {};
   const reviews = Array.isArray(base.reviews) ? base.reviews.slice() : [];
   let added = 0; let replaced = 0; let kept = 0;
   const applied = [];
+  const refusedCopies = []; // BRO-8679: incoming rows refused because their original is already in this show's rows
   // BRO-7238 part 1: a syndicated copy the lane published in an earlier pass whose original has now scored. Only the
   // lane's own rows for this show are removed (a row the regular pipeline wrote is never touched), matched on the
   // rebuild's critic key + outlet, and before the adds so the keys below are built from what remains.
@@ -84,6 +86,11 @@ function mergeShowRows(doc, showId, incoming, { openingDate, remove, takedown } 
     if (!isLaneReview(row, { openingDate })) throw new Error(`publish: row for ${row.url} is not a lane review (missing provenance or aggregator stamp)`);
     if (row.assignedScore == null) throw new Error(`publish: row for ${row.url} has no score; the public JSON would drop it`);
     if (!canonicalUrl(row.url)) throw new Error(`publish: row URL "${row.url}" has no canonical form; it could never be verified live`);
+    // BRO-8679: the write-time invariant. A syndicated copy never lands while its original is among the merged show rows
+    // (the rows that remain after the removals above, plus this batch's other rows), whatever order the batches ran in.
+    // The lane took the Chicago Tribune copy down at 04:51Z on Dec 2 and a later batch put the same row back at 05:12Z.
+    const present = presentPrimaryOf(row, [...reviews, ...incoming.filter((x) => x && x !== row && x.showId === showId)], { show });
+    if (present) { refusedCopies.push({ row, primary: present }); continue; }
     const k = keyOf(row); const u = urlKeyOf(row);
     const at = byPrimary.has(k) ? byPrimary.get(k) : (u && byUrl.has(u) ? byUrl.get(u) : -1);
     if (at < 0) {
@@ -94,7 +101,7 @@ function mergeShowRows(doc, showId, incoming, { openingDate, remove, takedown } 
       reviews[at] = row; replaced++; applied.push(row);
     } else kept++;
   }
-  return { doc: { ...base, reviews }, added, replaced, kept, applied, removed, takedownRemoved };
+  return { doc: { ...base, reviews }, added, replaced, kept, applied, removed, takedownRemoved, refusedCopies };
 }
 
 const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
@@ -150,7 +157,7 @@ function toCalendarDay(row, timeZone) {
   return day ? { ...row, publishDate: day } : row;
 }
 
-async function publishLaneReviews({ show, night, rows, ledgerDir, ports, now = () => Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), pollMs = DEFAULT_POLL_MS, timeoutMs = DEFAULT_TIMEOUT_MS, openingDate, dryRun = false, remove, takedown = [], timeZone, withdrawn, onDataPushed } = {}) {
+async function publishLaneReviews({ show, night, rows, ledgerDir, ports, now = () => Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), pollMs = DEFAULT_POLL_MS, timeoutMs = DEFAULT_TIMEOUT_MS, openingDate, dryRun = false, remove, takedown = [], timeZone, withdrawn, onDataPushed, showRecord } = {}) {
   if (!show || !night || !ledgerDir || !ports) throw new Error('publish: show, night, ledgerDir and ports are required');
   const takedowns = Array.isArray(takedown) ? takedown.filter((x) => x && canonicalUrl(x.url)) : [];
   if (!Array.isArray(rows)) rows = [];
@@ -171,8 +178,11 @@ async function publishLaneReviews({ show, night, rows, ledgerDir, ports, now = (
   const original = new Map(); // published copy -> the lane's row (merge.applied holds the copies)
   const copyOf = new Map(); // lane row -> the copy that is published (calendar-day date)
   const toPublish = rows.map((r) => { const c = toCalendarDay(r.row, timeZone); original.set(c, r.row); copyOf.set(r.row, c); return c; });
-  const merge = await ports.updateReviews((doc) => mergeShowRows(doc, show, toPublish, { openingDate, remove, takedown: takedowns }));
+  const merge = await ports.updateReviews((doc) => mergeShowRows(doc, show, toPublish, { openingDate, remove, takedown: takedowns, show: showRecord }));
   const landed = new Set((merge.applied || []).map((x) => original.get(x) || x));
+  // BRO-8679: rows the merge refused because their original is present; neither landed nor kept, so the runner holds them against it.
+  const refusedRows = new Map((merge.refusedCopies || []).map((x) => [original.get(x.row) || x.row, x.primary]));
+  const refused = rows.filter((r) => refusedRows.has(r.row)).map((r) => ({ key: r.key, primary: refusedRows.get(r.row) }));
   if (ports.pushData) {
     const pushed = await ports.pushData();
     if (pushed && pushed.ok === false) throw new Error(`publish: pushing core data failed: ${String(pushed.stderr || '').slice(0, 200)}`);
@@ -246,7 +256,7 @@ async function publishLaneReviews({ show, night, rows, ledgerDir, ports, now = (
   }
   // BRO-8658: tell the broadcast a batch is live so the Resend draft is made/refreshed within minutes (optional port).
   if ((verified.length || gone.length) && typeof ports.onVerifiedLive === 'function') { try { ports.onVerifiedLive({ show, night, verified }); } catch { /* a missed nudge is covered by the broadcast cron */ } }
-  return { merge: { added: merge.added, replaced: merge.replaced, kept: merge.kept, removed: (merge.removed || []).length }, verified, missing: [...pending.values()], dropped, gone, stillLive: [...pendingGone.values()], notRemoved, withdrawn: withdrawnKeys, timedOut, ms: now() - t0 };
+  return { merge: { added: merge.added, replaced: merge.replaced, kept: merge.kept, removed: (merge.removed || []).length, refusedCopies: (merge.refusedCopies || []).length }, verified, missing: [...pending.values()], dropped, gone, stillLive: [...pendingGone.values()], notRemoved, withdrawn: withdrawnKeys, refused, timedOut, ms: now() - t0 };
 }
 
 // ---- real-world ports (thin; CI wires the deploy) -----------------------------------------------------------------

@@ -19529,7 +19529,7 @@
       "title": "Roundup gaps: 4 listed review(s) not captured across 3 show(s)",
       "firstSeen": "2026-10-16T17:15:04.341Z",
       "incidentOpenedAt": "2026-10-16T17:15:04.341Z",
-      "lastSeen": "2026-12-02T12:48:44.421Z",
+      "lastSeen": "2026-12-02T14:52:18.715Z",
       "lastNotifiedAt": "2026-12-02T11:34:35.412Z",
       "lastSurfacedAt": null,
       "notifyCount": 84,
@@ -19553,7 +19553,7 @@
         "robin-hood-and-the-merry-mandem-off-west-end-2026",
         "sophies-surprise-christmas-party-off-west-end-2026"
       ],
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-5478-land-hold-doc": {
       "status": "resolved",
@@ -39946,7 +39946,7 @@
       "firstSeen": "2026-11-09T03:33:12.490Z",
       "incidentOpenedAt": "2026-12-02T09:03:22.637Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-02T13:42:26.773Z",
+      "lastSeen": "2026-12-02T15:57:07.783Z",
       "lastNotifiedAt": "2026-12-02T09:03:22.637Z",
       "lastSurfacedAt": "2026-12-02T09:03:22.637Z",
       "notifyCount": 22,
@@ -39954,7 +39954,7 @@
       "linearIdentifier": null,
       "notifyCountAtRelease": 16,
       "sweptTracker": "BRO-8225",
-      "silentRefires": 14
+      "silentRefires": 16
     },
     "gap:iphigenie-en-tauride-english-national-opera-west-end-2026/sunday-times--unknown.json": {
       "status": "resolved",
@@ -51859,12 +51859,13 @@
       "title": "Test red on main: real shows.json: zero un-reviewed hits [testCodeFailure]",
       "firstSeen": "2026-11-27T12:14:42.889Z",
       "incidentOpenedAt": "2026-11-27T12:14:42.889Z",
-      "lastSeen": "2026-12-02T13:59:49.788Z",
+      "lastSeen": "2026-12-02T15:47:30.447Z",
       "lastNotifiedAt": "2026-12-02T13:59:49.788Z",
       "lastSurfacedAt": "2026-12-02T13:59:49.788Z",
       "notifyCount": 6,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 4
     },
     "land-preexisting:tests/unit/id-year-drift.test.mjs::ingestion-year stamp (BRO-2829)": {
       "status": "open",
@@ -51872,12 +51873,13 @@
       "title": "Test red on main: ingestion-year stamp (BRO-2829)",
       "firstSeen": "2026-11-27T12:14:42.921Z",
       "incidentOpenedAt": "2026-11-27T12:14:42.921Z",
-      "lastSeen": "2026-12-02T13:59:49.815Z",
+      "lastSeen": "2026-12-02T15:47:30.471Z",
       "lastNotifiedAt": "2026-12-02T13:59:49.815Z",
       "lastSurfacedAt": "2026-12-02T13:59:49.815Z",
       "notifyCount": 6,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 4
     },
     "broadcast:never-sent:a-christmas-carol-west-end-2026": {
       "status": "resolved",
@@ -52564,13 +52566,13 @@
       "title": "Test red on main: hub shows with a closingDate carry a closingDateSource [testCodeFailure]",
       "firstSeen": "2026-11-28T21:35:40.451Z",
       "incidentOpenedAt": "2026-11-28T21:35:40.451Z",
-      "lastSeen": "2026-12-02T13:59:49.763Z",
+      "lastSeen": "2026-12-02T15:47:30.421Z",
       "lastNotifiedAt": "2026-12-01T22:59:09.579Z",
       "lastSurfacedAt": "2026-12-01T22:59:09.579Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 45
+      "silentRefires": 49
     },
     "land:land/bro-8462-void-not-reject": {
       "status": "resolved",
@@ -53295,13 +53297,13 @@
       "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
       "firstSeen": "2026-11-30T22:04:21.311Z",
       "incidentOpenedAt": "2026-11-30T22:04:21.311Z",
-      "lastSeen": "2026-12-02T13:59:49.738Z",
+      "lastSeen": "2026-12-02T15:47:30.393Z",
       "lastNotifiedAt": "2026-12-01T22:30:08.385Z",
       "lastSurfacedAt": "2026-12-01T22:30:08.385Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 46
+      "silentRefires": 50
     },
     "land:land/job/linear-BRO-8574-mx3tfuef": {
       "status": "open",
@@ -53336,13 +53338,13 @@
       "title": "Review gap — \"Sophie's Surprise Christmas Party\" missing 2 cited review(s)",
       "firstSeen": "2026-12-01T00:08:25.224Z",
       "incidentOpenedAt": "2026-12-01T00:08:25.224Z",
-      "lastSeen": "2026-12-02T12:48:44.313Z",
+      "lastSeen": "2026-12-02T14:52:18.631Z",
       "lastNotifiedAt": "2026-12-01T20:13:13.150Z",
       "lastSurfacedAt": "2026-12-01T20:13:13.150Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 12
+      "silentRefires": 13
     },
     "land:land/bro-8461-url-place-acks": {
       "status": "resolved",
@@ -53392,13 +53394,13 @@
       "title": "Placeholder synopsis on A CHRISTMAS CAROL A Musical Ghost Story",
       "firstSeen": "2026-12-01T02:20:08.404Z",
       "incidentOpenedAt": "2026-12-01T02:20:08.404Z",
-      "lastSeen": "2026-12-02T10:48:59.423Z",
+      "lastSeen": "2026-12-02T14:14:06.458Z",
       "lastNotifiedAt": "2026-12-01T02:20:08.404Z",
       "lastSurfacedAt": "2026-12-01T02:20:08.404Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 9
+      "silentRefires": 10
     },
     "arm-yield:pipeline:show-score": {
       "status": "resolved",
@@ -53461,13 +53463,13 @@
       "title": "Test red on main: has ~40-55 draftable shows [testCodeFailure]",
       "firstSeen": "2026-12-01T09:16:09.580Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.580Z",
-      "lastSeen": "2026-12-02T13:59:49.672Z",
+      "lastSeen": "2026-12-02T15:47:30.325Z",
       "lastNotifiedAt": "2026-12-02T09:19:37.624Z",
       "lastSurfacedAt": "2026-12-02T09:19:37.624Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 15
+      "silentRefires": 19
     },
     "land-preexisting:tests/unit/broadway-fantasy-league.test.mjs::draftable show catalog (data/fantasy-league.json)": {
       "status": "open",
@@ -53475,13 +53477,13 @@
       "title": "Test red on main: draftable show catalog (data/fantasy-league.json)",
       "firstSeen": "2026-12-01T09:16:09.614Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.614Z",
-      "lastSeen": "2026-12-02T13:59:49.706Z",
+      "lastSeen": "2026-12-02T15:47:30.359Z",
       "lastNotifiedAt": "2026-12-02T09:19:37.646Z",
       "lastSurfacedAt": "2026-12-02T09:19:37.646Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 15
+      "silentRefires": 19
     },
     "land:land/codex-bro-8568": {
       "status": "open",
@@ -53562,13 +53564,13 @@
       "title": "Auto-remediation gave up on a-christmas-carol-a-musical-ghost-story-regional-2026",
       "firstSeen": "2026-12-01T15:26:03.646Z",
       "incidentOpenedAt": "2026-12-01T15:26:03.646Z",
-      "lastSeen": "2026-12-02T07:51:18.520Z",
+      "lastSeen": "2026-12-02T14:14:06.428Z",
       "lastNotifiedAt": "2026-12-01T15:26:03.646Z",
       "lastSurfacedAt": "2026-12-01T15:26:03.646Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "express-retry-still-thin:a-masked-ball-off-west-end-2026": {
       "status": "open",
@@ -53741,13 +53743,13 @@
       "title": "Review gap — \"The Good Thief\" missing 1 cited review(s)",
       "firstSeen": "2026-12-02T00:46:54.643Z",
       "incidentOpenedAt": "2026-12-02T00:46:54.643Z",
-      "lastSeen": "2026-12-02T12:48:44.337Z",
+      "lastSeen": "2026-12-02T14:52:18.650Z",
       "lastNotifiedAt": "2026-12-02T00:46:54.643Z",
       "lastSurfacedAt": "2026-12-02T00:46:54.643Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 9
+      "silentRefires": 10
     },
     "opening-night-placeholder-synopsis-to-the-playground-off-broadway-2026": {
       "status": "open",
@@ -53755,13 +53757,13 @@
       "title": "Placeholder synopsis on To The Playground",
       "firstSeen": "2026-12-02T00:20:34.073Z",
       "incidentOpenedAt": "2026-12-02T00:20:34.073Z",
-      "lastSeen": "2026-12-02T10:48:59.075Z",
+      "lastSeen": "2026-12-02T14:14:06.403Z",
       "lastNotifiedAt": "2026-12-02T00:20:34.073Z",
       "lastSurfacedAt": "2026-12-02T00:20:34.073Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "opening-night-lane-summary:the-dead-1904-off-broadway-2026:2026-12-01": {
       "status": "open",
@@ -53782,13 +53784,13 @@
       "title": "Review gap — \"Robin Hood and the Merry Mandem\" missing 1 cited review(s)",
       "firstSeen": "2026-12-02T03:25:43.666Z",
       "incidentOpenedAt": "2026-12-02T03:25:43.666Z",
-      "lastSeen": "2026-12-02T12:48:44.288Z",
+      "lastSeen": "2026-12-02T14:52:18.612Z",
       "lastNotifiedAt": "2026-12-02T03:25:43.666Z",
       "lastSurfacedAt": "2026-12-02T03:25:43.666Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "land:land/job/linear-BRO-8646-mx5mb6hu": {
       "status": "resolved",
@@ -53841,13 +53843,13 @@
       "title": "Content mismatch on Inter Alia",
       "firstSeen": "2026-12-02T06:43:52.529Z",
       "incidentOpenedAt": "2026-12-02T06:43:52.529Z",
-      "lastSeen": "2026-12-02T10:48:56.247Z",
+      "lastSeen": "2026-12-02T14:14:06.329Z",
       "lastNotifiedAt": "2026-12-02T06:43:52.529Z",
       "lastSurfacedAt": "2026-12-02T06:43:52.529Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 9
     },
     "broadcast-gate:checklist:inter-alia-2026": {
       "status": "resolved",
@@ -53954,12 +53956,13 @@
       "title": "Auto-remediation gave up on to-the-playground-off-broadway-2026",
       "firstSeen": "2026-12-02T10:48:59.048Z",
       "incidentOpenedAt": "2026-12-02T10:48:59.048Z",
-      "lastSeen": "2026-12-02T10:48:59.048Z",
+      "lastSeen": "2026-12-02T14:14:06.379Z",
       "lastNotifiedAt": "2026-12-02T10:48:59.048Z",
       "lastSurfacedAt": "2026-12-02T10:48:59.048Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "arm-yield:workflow:opening-night-orchestrator": {
       "status": "open",
@@ -54064,6 +54067,33 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-8675"
+    },
+    "opening-night-remediation-exhausted-t1-missing:inter-alia-2026": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Auto-remediation gave up on inter-alia-2026",
+      "firstSeen": "2026-12-02T14:14:06.353Z",
+      "incidentOpenedAt": "2026-12-02T14:14:06.353Z",
+      "lastSeen": "2026-12-02T14:14:06.353Z",
+      "lastNotifiedAt": "2026-12-02T14:14:06.353Z",
+      "lastSurfacedAt": "2026-12-02T14:14:06.353Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/bro-8679": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-8679",
+      "firstSeen": "2026-12-02T15:12:00.777Z",
+      "incidentOpenedAt": "2026-12-02T15:12:00.777Z",
+      "lastSeen": "2026-12-02T15:12:00.777Z",
+      "lastNotifiedAt": "2026-12-02T15:12:00.777Z",
+      "lastSurfacedAt": "2026-12-02T15:12:00.777Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-02T15:40:51.915Z"
     }
   }
 }
