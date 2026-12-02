@@ -448,7 +448,7 @@ async function main() {
     const summary = printPlan(cands);
     {
       const envN = (k, d) => { const n = parseInt(process.env[k] || String(d), 10); return Number.isFinite(n) && n >= 0 ? n : d; };
-      const plan = planUrlFind(cands, envN('GAP_URL_FIND_MAX_PER_RUN', 12), envN('GAP_URL_FIND_FREE_MAX_PER_RUN', 24));
+      const plan = planUrlFind(cands, envN('GAP_URL_FIND_MAX_PER_RUN', 12), envN('GAP_URL_FIND_FREE_MAX_PER_RUN', URL_FIND_FREE_DEFAULT));
       const uf = plan.filter((c) => c.strategy === 'URL_FIND');
       const withStrategy = plan.filter((c) => c.strategy);
       const split = PO.slotSplit(withStrategy);
@@ -475,6 +475,11 @@ async function main() {
   }
   return runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates });
 }
+
+// BRO-8690: free-only URL_FIND slots a run (was 24). Free slots spend no paid
+// search or Bright Data fetch; the time slice (measured, gap-plan-order) and
+// the run-ahead pool bound what they cost. Paid slots stay GAP_URL_FIND_MAX_PER_RUN (12).
+const URL_FIND_FREE_DEFAULT = 120;
 
 /** Tonight's URL_FIND slots over the planned candidates (gap-url-find.planUrlFindWork). */
 function planUrlFind(cands, paidSlots, freeSlots) {
@@ -543,7 +548,7 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
   // within their own caps, keeping their interleaved places; the next
   // GAP_URL_FIND_FREE_MAX_PER_RUN run the free methods only, after the rest.
   const URL_FIND_MAX_PER_RUN = envInt('GAP_URL_FIND_MAX_PER_RUN', 12);
-  const URL_FIND_FREE_MAX_PER_RUN = envInt('GAP_URL_FIND_FREE_MAX_PER_RUN', 24);
+  const URL_FIND_FREE_MAX_PER_RUN = envInt('GAP_URL_FIND_FREE_MAX_PER_RUN', URL_FIND_FREE_DEFAULT);
   const todo = planUrlFind(cands, URL_FIND_MAX_PER_RUN, URL_FIND_FREE_MAX_PER_RUN);
   if (todo.skippedUrlFind) console.log(`  URL_FIND: ${URL_FIND_MAX_PER_RUN} full + ${URL_FIND_FREE_MAX_PER_RUN} free-only slots tonight; ${todo.skippedUrlFind} wait for a later night`);
   // Browser items grouped by adapter: one Chrome launch + auth probe per outlet, not per switch (BRO-7943).
@@ -554,6 +559,24 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
   console.log(`  slots tonight: ${split.retry} retries + ${split.new} new items (of ${work.length}); URL_FIND time slice ${Math.round(PO.urlFindSliceMs(process.env, sliceOpts) / 60000)} min`);
   let urlFindSpentMs = 0;
   let urlFindSliceSkipped = 0;
+  // BRO-8690: the slice is sized from this run's measured loop time per URL_FIND item (gap-plan-order.urlFindSliceMs).
+  const ufMeasured = { items: 0, spentMs: 0 };
+  sliceOpts.measured = ufMeasured;
+  // Links a past URL_FIND run found and the live gate refused are not fetched again.
+  const ufRefusedUrls = (c) => require('./lib/gap-url-find').refusedUrlsFromRows(L.liveRows(L.indexRows(L.readRows(ledgerPath)).get(c.reviewKey) || []));
+  // GAP_URL_FIND_METHODS narrows a bulk run to the methods with measured yield.
+  const ufMethods = process.env.GAP_URL_FIND_METHODS ? process.env.GAP_URL_FIND_METHODS.split(',').map((m) => m.trim()).filter(Boolean) : null;
+  const ufSearch = (c, freeOnly) => S.urlFind(c, { dir, rootDir: ROOT, serpKeys, refusedUrls: ufRefusedUrls(c), methods: ufMethods, freeOnly });
+  // BRO-8690: planned URL_FIND searches (decide-only, no writes) run ahead of
+  // the loop, GAP_URL_FIND_CONCURRENCY at a time (default 6; 0 = one at a time,
+  // as before). The loop still handles each result in its own place. Only
+  // planned items whose slot (paid/free) is fixed by the plan run ahead.
+  const ufPool = require('./lib/gap-url-find-pool').createUrlFindPool(work, {
+    concurrency: require('./lib/gap-url-find-pool').urlFindConcurrency(),
+    eligible: (c) => c.strategy === 'URL_FIND' && typeof c.urlFindFreeOnly === 'boolean' && !earlierPending.has(c.reviewKey),
+    start: (c) => ufSearch(c, c.urlFindFreeOnly),
+  });
+  console.log(`  URL_FIND: ${ufPool.eligibleCount} planned searches, ${require('./lib/gap-url-find-pool').urlFindConcurrency()} at a time ahead of the loop; target ${PO.urlFindTargetPerRun()} a run`);
   console.log(`\n${todo.length} candidates with a strategy; running ${work.length}. ${runCeiling != null ? `Run ceiling ${ceiling}` : `Daily ceiling ${ceiling} (accepted today so far: ${L.acceptedToday(rows)})`}.`);
 
   const stats = { attempted: 0, accepted: 0, byStrategy: {} };
@@ -646,8 +669,12 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
   try {
     for (let i = 0; i < work.length; i++) {
       let c = work[i];
+      ufPool.advance(i);
+      // A search that already finished ahead of the loop costs the slice nothing: it is used, not thrown away.
+      const ufReady = ufPool.state(i) === 'done';
+      if (!ufReady && PO.urlFindSliceExhausted(urlFindSpentMs, process.env, sliceOpts)) ufPool.stop();
       // BRO-8630: a login-url-first row whose URL_FIND cannot run tonight (cap or slice spent) gets its browser read instead.
-      if (c.strategy === 'URL_FIND' && c.loginUrlFirst && ((!c.urlFindFreeOnly && urlFindRuns >= URL_FIND_MAX_PER_RUN) || PO.urlFindSliceExhausted(urlFindSpentMs, process.env, sliceOpts))) {
+      if (c.strategy === 'URL_FIND' && c.loginUrlFirst && !ufReady && ((!c.urlFindFreeOnly && urlFindRuns >= URL_FIND_MAX_PER_RUN) || PO.urlFindSliceExhausted(urlFindSpentMs, process.env, sliceOpts))) {
         const f = require('./lib/gap-login-url-first').noSlotFallback(c);
         if (f) { console.log(`  ${c.reviewKey}: no URL_FIND slot left, ${f.strategy} instead`); c = f; }
       }
@@ -666,7 +693,7 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
       if (earlierPending.has(c.reviewKey) || pendingInfo.has(c.reviewKey)) continue;
       if (c.strategy === 'URL_FIND' && !c.urlFindFreeOnly && urlFindRuns >= URL_FIND_MAX_PER_RUN) continue;
       // BRO-7942: URL_FIND ran ~55 of the 85 nightly minutes for 0/96 accepted: it gets a time slice.
-      if (c.strategy === 'URL_FIND' && PO.urlFindSliceExhausted(urlFindSpentMs, process.env, sliceOpts)) { urlFindSliceSkipped++; continue; }
+      if (c.strategy === 'URL_FIND' && !ufReady && PO.urlFindSliceExhausted(urlFindSpentMs, process.env, sliceOpts)) { urlFindSliceSkipped++; continue; }
       if (c.strategy === 'URL_FIND' && !c.urlFindFreeOnly) urlFindRuns++;
       // Browser preferred but no GUI: record the non-evidence row, then use the next strategy.
       for (const k of c.skipped) {
@@ -703,18 +730,17 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
       else if (strategy === 'URL_REDISCOVER') got = await S.urlRediscover(c, serpKeys);
       else if (strategy === 'PAID_FETCH') got = await S.paidFetch(c);
       else if (strategy === 'URL_FIND') {
-        if (PO.urlFindSliceExhausted(urlFindSpentMs, process.env, sliceOpts)) { urlFindSliceSkipped++; stats.attempted--; continue; } // fallback-reached URL_FIND obeys the slice too
-        // Links a past URL_FIND run found and the live gate refused are not fetched again.
-        const refusedUrls = require('./lib/gap-url-find').refusedUrlsFromRows(L.liveRows(L.indexRows(L.readRows(ledgerPath)).get(c.reviewKey) || []));
-        // GAP_URL_FIND_METHODS narrows a bulk run to the methods with measured yield.
-        const methods = process.env.GAP_URL_FIND_METHODS ? process.env.GAP_URL_FIND_METHODS.split(',').map((m) => m.trim()).filter(Boolean) : null;
+        if (!ufReady && PO.urlFindSliceExhausted(urlFindSpentMs, process.env, sliceOpts)) { urlFindSliceSkipped++; stats.attempted--; continue; } // fallback-reached URL_FIND obeys the slice too
         // A fallback-reached URL_FIND takes a paid slot only while one is left.
         const slot = require('./lib/gap-url-find').fallbackUrlFindSlot({
           plannedStrategy: c.strategy, freeOnly: c.urlFindFreeOnly, paidUsed: urlFindRuns, paidMax: URL_FIND_MAX_PER_RUN,
         });
         urlFindRuns = slot.paidUsed;
         const ufStart = Date.now();
-        try { got = await S.urlFind(c, { dir, rootDir: ROOT, serpKeys, refusedUrls, methods, freeOnly: slot.freeOnly }); } finally { urlFindSpentMs += Date.now() - ufStart; }
+        // The run-ahead search when there is one (same item, same planned slot), else searched here.
+        const pooled = c === work[i] && ufPool.state(i) !== 'none';
+        try { got = await (pooled ? ufPool.take(i) : ufSearch(c, slot.freeOnly)); } finally { urlFindSpentMs += Date.now() - ufStart; ufMeasured.items++; ufMeasured.spentMs = urlFindSpentMs; }
+        if (got) got.waitMs = Date.now() - ufStart;
         // BRO-7962: the link was found but sits behind a paywall or bot check. When this
         // outlet has a logged-in browser tonight, read it there; the text then goes
         // through the same acceptance gate (identity, byline, date) as any URL_FIND find.
@@ -758,7 +784,7 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
       }
 
       const urlFindDetail = got.methods ? { policy: require('./lib/gap-url-find').URL_FIND_POLICY, refusalPolicy: require('./lib/gap-url-find').REFUSAL_POLICY, methods: got.methods, foundBy: got.foundBy || null,
-        refusedCandidates: got.refusedCandidates || [], foundUnreadable: got.foundUnreadable || [], ...(got.methodErrors && Object.keys(got.methodErrors).length ? { methodErrors: got.methodErrors } : {}), ...(got.walledBrowser ? { walledBrowser: got.walledBrowser } : {}) } : undefined;
+        refusedCandidates: got.refusedCandidates || [], foundUnreadable: got.foundUnreadable || [], ...(got.timings ? { ms: got.timings } : {}), ...(Number.isFinite(got.waitMs) ? { waitMs: got.waitMs } : {}), ...(got.methodErrors && Object.keys(got.methodErrors).length ? { methodErrors: got.methodErrors } : {}), ...(got.walledBrowser ? { walledBrowser: got.walledBrowser } : {}) } : undefined;
       if (!got.ok) {
         console.log(`  ✗ ${got.outcome} (${got.reason})${got.methods ? ` ${JSON.stringify(got.methods)}` : ''}`);
         record(c, strategy, { outcome: got.outcome, reason: got.reason, ...L.refusalDiagnostics({ c, got }), ...(urlFindDetail ? { detail: urlFindDetail } : {}) });
@@ -855,11 +881,12 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
       try { flush('after-error'); } catch (e2) { console.error(`  [checkpoint after error] ${e2.message}`); if (e2 instanceof ReviewTextsPushError) runError = e2; }
     }
   } finally {
+    ufPool.stop();
     for (const s of sessions.values()) if (s && s.close) await s.close().catch(() => {});
   }
 
   recordSpend();
-  Object.assign(SUMMARY, { mode: 'live', attempted: stats.attempted, accepted: stats.accepted, landed: landedKeys.size, landedImproved: improvedKeys.size, urlFindSpentMin: Math.round(urlFindSpentMs / 6000) / 10, urlFindSliceSkipped, byStrategy: stats.byStrategy, runId: RUN_ID });
+  Object.assign(SUMMARY, { mode: 'live', attempted: stats.attempted, accepted: stats.accepted, landed: landedKeys.size, landedImproved: improvedKeys.size, urlFindSpentMin: Math.round(urlFindSpentMs / 6000) / 10, urlFindSliceSkipped, urlFindSliceMin: Math.round(PO.urlFindSliceMs(process.env, sliceOpts) / 6000) / 10, urlFindPool: { ...ufPool.stats, concurrency: require('./lib/gap-url-find-pool').urlFindConcurrency() }, urlFindPaidUsed: S.urlFindPaidUsed(), byStrategy: stats.byStrategy, runId: RUN_ID });
   if (runError) {
     SUMMARY.error = String(runError.message).slice(0, 300); SUMMARY.pushFailed = runError instanceof ReviewTextsPushError;
     // BRO-7702: the git/push-with-retry output was captured and dropped, so a failed night said only "exit 1".

@@ -298,12 +298,29 @@ function runBudgetMin(env = process.env) {
  *   that does nothing but URL_FIND has no other strategy to share time with,
  *   so the slice is the whole run.
  */
-function urlFindSliceMs(env = process.env, { only = null } = {}) {
+// BRO-8690: sized from measured cost. Once MEASURE_MIN_ITEMS URL_FIND items
+// have run, the slice is what GAP_URL_FIND_TARGET_PER_RUN (default 100) items
+// cost at this run's measured loop time per item, never below the flat slice
+// above and never above URL_FIND_SLICE_MAX_SHARE of the run. The loop time is
+// what the other strategies wait: searches run ahead concurrently
+// (gap-url-find-pool), so a search finished before the loop reaches it costs ~0.
+const URL_FIND_SLICE_MAX_SHARE = 1 / 3;
+const URL_FIND_MEASURE_MIN_ITEMS = 5;
+function urlFindTargetPerRun(env = process.env) {
+  const n = parseInt(env.GAP_URL_FIND_TARGET_PER_RUN || '100', 10);
+  return Number.isFinite(n) && n >= 0 ? n : 100;
+}
+function urlFindSliceMs(env = process.env, { only = null, measured = null } = {}) {
   const raw = env.GAP_URL_FIND_SLICE_MIN;
   const n = Number(raw);
   if (raw != null && String(raw).trim() !== '' && Number.isFinite(n) && n >= 0) return n * 60000;
   if (only === 'URL_FIND') return runBudgetMin(env) * 60000;
-  return Math.round(Math.min(URL_FIND_SLICE_MAX_MIN, runBudgetMin(env) * URL_FIND_SLICE_SHARE) * 60000);
+  const flat = Math.round(Math.min(URL_FIND_SLICE_MAX_MIN, runBudgetMin(env) * URL_FIND_SLICE_SHARE) * 60000);
+  if (!measured || !(measured.items >= URL_FIND_MEASURE_MIN_ITEMS) || !(measured.spentMs >= 0)) return flat;
+  const perItem = measured.spentMs / measured.items;
+  const want = Math.round(perItem * urlFindTargetPerRun(env));
+  const cap = Math.round(runBudgetMin(env) * URL_FIND_SLICE_MAX_SHARE * 60000);
+  return Math.max(flat, Math.min(want, cap));
 }
 /**
  * The slice opts for a run: URL_FIND gets the whole run when it is all the run
@@ -358,6 +375,6 @@ function groupBrowserSessions(work, adapterNameOf) {
 module.exports = {
   groupBrowserSessions,
   bandOf, attemptFacts, legacyTryFacts, intakeFirst, freshFirst, compareByBand, noGainStreak, backoffHours, backoffGate, identicalRefetchProof, subscriberReadProof, subscriberReadDetail, equalLengthNotLonger,
-  slotSplit, urlFindSliceMs, urlFindSliceExhausted, urlFindSliceOpts, runBudgetMin,
+  slotSplit, urlFindSliceMs, urlFindSliceExhausted, urlFindSliceOpts, runBudgetMin, urlFindTargetPerRun, URL_FIND_SLICE_MAX_SHARE, URL_FIND_MEASURE_MIN_ITEMS,
   BACKOFF_BASE_H, BACKOFF_CAP_H, IDENTICAL_REFETCH_PROOF,
 };
