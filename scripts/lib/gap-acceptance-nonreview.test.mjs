@@ -1,15 +1,15 @@
 // BRO-8647: gap acceptance must not count a news story / preview feature at a
 // review's stored url as the review. Fixtures are placeholder prose in the
 // three shapes the BRO-8629 audit found among WSJ recoveries (db5511fe4c3).
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const TMP = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'gap-nonreview-')));
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
+const TMP = fs.realpathSync(makeTmpDir(after, 'gap-nonreview-'));
 const SHOWS = path.join(TMP, 'shows.json');
 fs.writeFileSync(SHOWS, JSON.stringify([{ id: 'sample-show-2005', title: 'Sample Show', openingDate: '2005-11-06' }]));
 process.env.SHOWS_JSON_PATH = SHOWS;
