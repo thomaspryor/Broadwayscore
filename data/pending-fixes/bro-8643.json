@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8643",
   "planId": "ec9c25e9-988a-43a5-8073-dbf7668e28f6",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-02T06:37:53.049Z",
   "submitter": {
     "name": null,
@@ -52,5 +52,29 @@
         "description": "a-christmas-carol-regional-2026/thereviewshub--unknown.json: wrongProductionReason"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-02T07:19:35.870Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for arcadia-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for arcadia-regional-2026"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-christmas-carol-regional-2026/thereviewshub--unknown.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-christmas-carol-regional-2026/thereviewshub--unknown.json wrongProductionReason: null -> \"BRO-8643: Theatre by the Lake (Keswick, UK) review, not the Cygnet Theatre San Diego production\""
+    }
+  ],
+  "executedIn": "ci"
 }
