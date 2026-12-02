@@ -188,3 +188,15 @@ for (const committed of [false, true]) test(`e2e: upstream score-only rewrite of
     fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 });
+
+test('mirror case: an upstream human override (score, note, manual clear) keeps the upstream copy; scores alone do not', () => {
+  const { upstreamAddedHumanOverride, resolveModifyDelete } = require('../../scripts/lib/resolve-modify-delete.js');
+  const base = rev({ fullText: 'Body.' });
+  assert.equal(upstreamAddedHumanOverride({ baseRaw: base, upstreamRaw: rev({ fullText: 'Body.', humanReviewScore: 70 }) }), true);
+  assert.equal(upstreamAddedHumanOverride({ baseRaw: base, upstreamRaw: rev({ fullText: 'Body.', wrongProductionManualClear: true }) }), true);
+  assert.equal(upstreamAddedHumanOverride({ baseRaw: base, upstreamRaw: rev({ fullText: 'Body.', assignedScore: 75, llmScore: { score: 75 } }) }), false);
+  assert.equal(upstreamAddedHumanOverride({ baseRaw: rev({ fullText: 'Body.', humanReviewScore: 70 }), upstreamRaw: rev({ fullText: 'Body.', humanReviewScore: 70, assignedScore: 75 }) }), false, 'an override already in base is not new');
+  assert.equal(upstreamAddedHumanOverride({ baseRaw: base, upstreamRaw: '{bad' }), false);
+  // Mirror inputs through the shared rule: whitespace-only upstream text change still deletes.
+  assert.equal(resolveModifyDelete({ baseRaw: base, oursRaw: rev({ fullText: '  Body. ' }) }), 'delete');
+});

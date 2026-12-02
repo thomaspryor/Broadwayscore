@@ -71,6 +71,22 @@ function resolveModifyDelete({ baseRaw, oursRaw }) {
   return 'keep';
 }
 
+// Human decisions a workflow deletion must never silently drop (mirror case
+// only: upstream is the side that may have added them). Any *ManualClear /
+// humanReviewed* flag counts too.
+const HUMAN_FIELDS = ['humanReviewScore', 'humanReviewNote', 'adjudicatedScore', 'adjudicationNote', 'manualContentTier'];
+const isHumanField = (k) => HUMAN_FIELDS.includes(k) || /ManualClear$|^humanReviewed/.test(k);
+
+/**
+ * True when upstream's copy adds or changes a human-override field relative
+ * to the base: then a workflow's delete must not win (BRO-8648 review).
+ */
+function upstreamAddedHumanOverride({ baseRaw, upstreamRaw }) {
+  const b = _parse(baseRaw) || {}, u = _parse(upstreamRaw);
+  if (!u) return false;
+  return Object.keys(u).some((k) => isHumanField(k) && JSON.stringify(u[k]) !== JSON.stringify(b[k]));
+}
+
 // Review-text JSON only: sidecars (_blocklist.json, failed-fetches.json, ...)
 // keep their own merge rules in the action.
 const { isReviewTextFile } = require('./review-text-sidecars');
@@ -113,7 +129,10 @@ function main() {
     try {
       // The modifying side: the workflow (3) when upstream deleted, upstream (2) when the workflow did.
       const oursRaw = _stage(kind === 'upstream-deleted' ? 3 : 2, p);
-      const decision = resolveModifyDelete({ baseRaw: _stage(1, p), oursRaw });
+      const baseRaw = _stage(1, p);
+      const decision = kind === 'workflow-deleted' && upstreamAddedHumanOverride({ baseRaw, upstreamRaw: oursRaw })
+        ? 'keep'
+        : resolveModifyDelete({ baseRaw, oursRaw });
       if (decision === 'skip') continue;
       if (decision === 'delete') {
         _git(['rm', '-q', '-f', '--', p]);
@@ -139,4 +158,4 @@ if (require.main === module) {
   try { main(); } catch (e) { console.error(`resolve-modify-delete: ${e.message}`); process.exit(1); }
 }
 
-module.exports = { resolveModifyDelete, modifyDeleteKind };
+module.exports = { resolveModifyDelete, modifyDeleteKind, upstreamAddedHumanOverride };
