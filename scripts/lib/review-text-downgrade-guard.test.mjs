@@ -5,7 +5,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -106,13 +105,14 @@ test('applyTextDowngradeGuard puts the stored text back and strips the transient
   assert.equal(named.fullTextShrunk.reason, 'approved fix: trim to own section');
 });
 
-function tmpShowDir(tag) {
-  return path.join(fs.mkdtempSync(path.join(os.tmpdir(), `bro8646-${tag}-`)), 'some-show-2026');
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
+function tmpShowDir(t, tag) {
+  return path.join(makeTmpDir(t, `bro8646-${tag}-`), 'some-show-2026');
 }
 
-test('safeWriteReview (the shared chokepoint) keeps the stored review against a teaser write', () => {
+test('safeWriteReview (the shared chokepoint) keeps the stored review against a teaser write', (t) => {
   const { safeWriteReview } = require('./review-write-guard.js');
-  const dir = tmpShowDir('safe');
+  const dir = tmpShowDir(t, 'safe');
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, 'example--jane-critic.json');
   const body = prose(40);
@@ -132,9 +132,9 @@ test('safeWriteReview (the shared chokepoint) keeps the stored review against a 
   assert.equal('_allowTextShrink' in disk2, false);
 });
 
-test('persistReviewSnapshot (the collector write path) applies the same rule', () => {
+test('persistReviewSnapshot (the collector write path) applies the same rule', (t) => {
   const { readReviewForUpdate, persistReviewSnapshot } = require('./persist-review-snapshot.js');
-  const dir = tmpShowDir('persist');
+  const dir = tmpShowDir(t, 'persist');
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, 'example--jane-critic.json');
   const body = prose(40);

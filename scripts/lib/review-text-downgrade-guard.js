@@ -49,7 +49,8 @@ const MAX_CAPITALISED_SHARE = 0.45;
 const TEXT_FIELDS = ['contentVerification', 'archivePath', 'fullText', 'contentTier', 'contentTierReason', 'textQuality', 'textStatus', 'textWordCount', 'wordCount', 'isFullReview', 'fetchMethod', 'sourceMethod', 'textFetchedAt', 'incompleteReason', 'incompleteDetail', 'truncationSignals'];
 
 function len(t) { return typeof t === 'string' ? t.trim().length : 0; }
-function norm(t) { return String(t || '').toLowerCase().replace(/-\s*\n\s*/g, '').replace(/[^a-z]+/g, ''); }
+// Accents folded first so "Òran Mór" and "Oran Mor" compare equal.
+function norm(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/-\s*\n\s*/g, '').replace(/[^a-z]+/g, ''); }
 
 /** Sentences of running review text (not boilerplate), as {text, key}. */
 function proseSentences(text) {
