@@ -17,6 +17,11 @@ const { loadShows, saveShows } = require('./lib/shows-write-guard');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
+const { rotateDaily } = require('./lib/run-rotation');
+
+// The 4-min nightly budget finishes as few as 4 shows (BRO-8698), so each day
+// starts 4 shows further on and every show is refreshed within ~11 nights.
+const DAILY_STEP = 4;
 
 const USAGE = `enrich-stubhub-prices.js — Enrich ticketLinks[].priceFrom for StubHub entries from page scraping.
 
@@ -68,7 +73,12 @@ async function main() {
   let failed = 0;
   let consecutiveFailures = 0;
   const MAX_CONSECUTIVE_FAILURES = 5;
-  const toProcess = candidates.slice(0, LIMIT);
+  // Rotate the start daily: the budget stops the run early and the order is
+  // fixed, so without this the same first few shows were refreshed every night
+  // and the rest kept stale prices (BRO-8698).
+  const { ordered, start } = rotateDaily(candidates, new Date().toISOString(), DAILY_STEP);
+  if (start) console.log(`Daily rotation: starting at show ${start + 1} of ${candidates.length}.`);
+  const toProcess = ordered.slice(0, LIMIT);
 
   for (let i = 0; i < toProcess.length; i++) {
     if (!timeBudget.canStartItem(MIN_REMAINING_MS_TO_START)) {
