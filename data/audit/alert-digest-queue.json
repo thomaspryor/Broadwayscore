@@ -519,20 +519,6 @@
     "queuedAt": "2026-12-02T07:17:24.532Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +21 more). Checked 2026-12-02.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-02T08:16:56.073Z"
-  },
-  {
     "conditionKey": "land:land/job/linear-BRO-8648-mx5u257u",
     "title": "Landing blocked: scripts-lib-tests red on land/job/linear-BRO-8648-mx5u257u",
     "description": "land.yml did not land land/job/linear-BRO-8648-mx5u257u: the scripts-lib-tests gate went red at b81ffd922b. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46840316486",
@@ -721,6 +707,20 @@
     "tracked": "BRO-7700",
     "fields": [],
     "queuedAt": "2026-12-02T10:08:42.199Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +21 more). Checked 2026-12-02.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-02T10:52:07.382Z"
   },
   {
     "conditionKey": "opening-night-remediation-exhausted-empty-cast:to-the-playground-off-broadway-2026",
