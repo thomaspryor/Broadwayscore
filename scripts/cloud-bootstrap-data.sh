@@ -67,7 +67,7 @@ CORE_HOME="$HOME/broadway-scorecard-data"
 refresh_core_fetch() {
   local src
   while IFS= read -r src; do
-    GIT_TERMINAL_PROMPT=0 run_bounded 90 git -C "$CORE_HOME" fetch -q --depth 1 "$src" +main:refs/remotes/origin/main 2>/dev/null && return 0
+    GIT_TERMINAL_PROMPT=0 run_bounded 90 git -C "$CORE_HOME" fetch -q --depth 1 "$src" +main:refs/remotes/origin/main 2>/dev/null && return 0  # depth1-fetch-ok: separate core-data clone, reset to FETCH_HEAD (BRO-7789)
   done < <(core_data_fetch_srcs "$CORE_HOME")
   return 1
 }
