@@ -211,7 +211,7 @@ function classifyEntry(entry, nowMs) {
 }
 
 function earliestPass(ledgers, key, nowMs = Date.now(), options = {}) {
-  return computeEarliestPass(ledgers, key, nowMs, { replay: replayOpeningNightCheck, ...options });
+  return computeEarliestPass(ledgers, key, nowMs, { ...options, replay: options.replay === undefined ? replayOpeningNightCheck : options.replay });
 }
 
 /** earliestPass for this script's own argv (scripts/lib/recheck-earliest-pass.js). */

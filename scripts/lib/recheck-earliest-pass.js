@@ -32,7 +32,7 @@ const PROBES = {
 /**
  * @param {string} cmd  a recheck command, e.g. `node scripts/recurrence-detector.js --check-class x --quiet`
  * @param {number} [nowMs]
- * @returns {null | { atMs: number|null, never?: true, why: string }}
+ * @returns {null | { atMs: number|null, never?: true (legacy, not set by earliestPass), why: string }}
  */
 function earliestPassFor(cmd, nowMs = Date.now()) {
   const tokens = String(cmd || '').trim().split(/\s+/);

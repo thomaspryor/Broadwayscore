@@ -74,6 +74,15 @@ function previewRecheckCommand({ issue, reportBody, launchEntries = [], now = ne
   // BRO-8426: a stamp before the check can possibly pass (a quiet window not yet
   // over) makes the nightly recheck fail it and file a card nobody can act on.
   const earliest = cmd ? earliestPass(cmd, Date.parse(now)) : null;
+  // Unknown cadence (atMs null, not never): say we cannot tell, not that waiting is futile (BRO-8568).
+  if (cmd && earliest && earliest.atMs == null && !earliest.never) {
+    const day0 = (ms) => new Date(ms).toISOString().slice(0, 10);
+    return {
+      warn: true,
+      cmd,
+      message: `RECHECK-AFTER ${day0(stampAt)}: ${earliest.why}.\nIf nothing resolves the condition by then, the nightly recheck fails it; post VERIFY (correction): <a check of the live condition> if the stamp is a guess.`,
+    };
+  }
   if (cmd && earliest && (earliest.never || earliest.atMs > stampAt)) {
     const day = (ms) => new Date(ms).toISOString().slice(0, 10);
     const suggest = earliest.never

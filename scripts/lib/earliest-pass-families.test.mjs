@@ -6,16 +6,19 @@ import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const { earliestPass } = require('./earliest-pass.js');
 
-// Every open family, including future additions, must avoid an unsupported
-// claim that an explicit resolution can never happen. Use ledger time so this
-// remains meaningful even when a checkout's ledger is old.
-test('open ledger families do not claim explicit resolution is impossible', () => {
+// Live ledger: every open row must get an honest answer. A scheduled or quiet
+// window has a time; an unknown cadence says so and never claims "never" (BRO-8568).
+test('open ledger families never claim explicit resolution is impossible', () => {
   const { conditions } = JSON.parse(readFileSync(new URL('../../data/audit/alert-ledger.json', import.meta.url)));
   const now = Math.max(...Object.values(conditions).flatMap(row => [Date.parse(row.lastSeen), Date.parse(row.resolvedAt)]).filter(Number.isFinite));
   const ledgers = [{ path: 'ledger', conditions }];
-  const impossible = Object.entries(conditions).filter(([, row]) => row.status === 'open')
-    .filter(([key]) => earliestPass(ledgers, key, now)?.never).map(([key]) => key);
-  assert.deepEqual(impossible, []);
+  const opens = Object.entries(conditions).filter(([, row]) => row.status === 'open');
+  for (const [key] of opens) {
+    const r = earliestPass(ledgers, key, now);
+    if (!r) continue;
+    assert.equal(r.never, undefined, key);
+    assert.ok(r.atMs === null ? /cadence.*unknown|explicit resolve/i.test(r.why) : Number.isFinite(r.atMs), key);
+  }
 });
 
 test('unknown cadence is distinct from a scheduled or quiet window', () => {

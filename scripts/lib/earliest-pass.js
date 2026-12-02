@@ -77,7 +77,7 @@ function scheduledResolverFor(key) {
  * stamped days before their checks could go green). A lower bound: an open
  * row also needs the router's absence sweep to run (and any linked tracker to
  * be Done) before it reads resolved.
- * @returns {null | { atMs: number|null, never?: true, why: string }}
+ * @returns {null | { atMs: number|null, never?: true (legacy, not set by earliestPass), why: string }}
  *   null = no future window known (passes on today's data, or cannot tell).
  */
 function earliestPass(ledgers, key, nowMs = Date.now(), { replay = null, quietHoursFor = defaultQuietHoursFor } = {}) {

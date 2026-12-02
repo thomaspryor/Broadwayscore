@@ -80,4 +80,7 @@ test('a stamp before the check can possibly pass -> warn with the earliest date'
   assert.equal(late.warn, false, 'a stamp after the window is fine');
   const never = previewRecheckCommand({ issue: card, reportBody, launchEntries: [], now: '2026-11-24T10:58:18Z', earliestPass: () => ({ atMs: null, never: true, why: 'needs an explicit resolve' }) });
   assert.match(never.message, /Waiting cannot make it pass/);
+  const unknown = previewRecheckCommand({ issue: card, reportBody, launchEntries: [], now: '2026-11-24T10:58:18Z', earliestPass: () => ({ atMs: null, why: 'cadence is unknown' }) });
+  assert.equal(unknown.warn, true);
+  assert.doesNotMatch(unknown.message, /Waiting cannot make it pass/);
 });
