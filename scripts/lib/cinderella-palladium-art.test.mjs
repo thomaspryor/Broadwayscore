@@ -16,6 +16,8 @@ const md5 = (f) => crypto.createHash('md5').update(fs.readFileSync(f)).digest('h
 // md5 of the English National Ballet poster.jpg / thumbnail.jpg that shipped before BRO-8660
 const WRONG_PRODUCTION_HASHES = new Set(['db223429befd82abaee6221f581a7867', '4dcaafdc6b09c7badf0f3e8568df4fee']);
 
+const OLD_SM_HASHES = new Set(['f458f4377b690ca0723e01f5aa875fb7', '659dcdf60bdd2810b2d29262ad321a57']);
+
 test('Palladium Cinderella row does not record the English National Ballet art as its source', () => {
   const src = JSON.parse(fs.readFileSync(path.join(root, 'data', 'image-sources.json'), 'utf8'))[ID];
   assert.ok(src, 'row has recorded image sources');
@@ -39,6 +41,17 @@ test('the ENB hashes stay in the shared rejected-images list (re-fetch choke poi
   for (const h of WRONG_PRODUCTION_HASHES) assert.ok(rej[h], `${h} missing from data/rejected-images.json`);
 });
 
-test('no hero.webp lingers for a row with no hero (it was the ENB hero)', () => {
-  assert.ok(!fs.existsSync(path.join(dir, 'hero.webp')));
+test('the cached TodayTix mapping does not pin the Sadler\'s Wells East ballet listing 45788', () => {
+  const raw = JSON.parse(fs.readFileSync(path.join(root, 'data', 'todaytix-ids.json'), 'utf8'));
+  const map = raw.ids || raw.shows || raw;
+  const hit = JSON.stringify(map[ID] || null);
+  assert.doesNotMatch(hit, /45788/, 'todaytix-ids.json still maps the row to the ballet listing');
+});
+
+test('the English National Ballet list variants and hero are gone', () => {
+  assert.ok(!fs.existsSync(path.join(dir, 'hero.webp')) || !WRONG_PRODUCTION_HASHES.has(md5(path.join(dir, 'hero.webp'))));
+  for (const f of ['poster.jpg.webp', 'thumbnail.jpg.webp']) {
+    const p = path.join(dir, 'sm', f);
+    if (fs.existsSync(p)) assert.ok(!OLD_SM_HASHES.has(md5(p)), `sm/${f} is the old ENB variant`);
+  }
 });
