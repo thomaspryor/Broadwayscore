@@ -161,3 +161,11 @@ test('a dateless announcement beside a CLOSED run is a new run, not a stray (Fra
   ];
   assert.equal(findTitleFragmentDupes(shows).length, 0);
 });
+
+test('a dateless announcement beside a run whose closing date has passed (status never set closed) is not a stray', () => {
+  const shows = [
+    show({ id: 'old', title: 'Company: In Concert', venue: 'Donmar Warehouse', status: 'open', previewsStartDate: '2024-03-01', openingDate: '2024-03-10', closingDate: '2024-04-20' }),
+    show({ id: 'new', title: 'Company', venue: 'Donmar Warehouse', status: 'announced', previewsStartDate: null, openingDate: null, closingDate: null }),
+  ];
+  assert.equal(findTitleFragmentDupes(shows).length, 0);
+});

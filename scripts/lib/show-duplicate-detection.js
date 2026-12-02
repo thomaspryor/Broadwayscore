@@ -87,7 +87,9 @@ function undatedStray(a, b) {
   const noDates = (s) => !s.previewsStartDate && !s.openingDate && !s.closingDate;
   // A CLOSED dated run is history, so a later announcement is a new run ("Grown-Up Nights!
   // Fraggle Rock" closed in June, the family run is announced), not a stray of it.
-  const live = (s) => !!runStart(s) && s.status !== 'closed';
+  // A run whose closing date has passed is history even if a feed never set status "closed".
+  const today = new Date().toISOString().slice(0, 10);
+  const live = (s) => !!runStart(s) && s.status !== 'closed' && !(s.closingDate && s.closingDate < today);
   return (noDates(a) && live(b)) || (noDates(b) && live(a));
 }
 
