@@ -485,4 +485,8 @@ test('duplicateOf + phantomReturnRun: an empty later "return" row of a one-run s
   assert.equal(go(kept(), ghost({ previewsStartDate: '2026-12-20' })).ok, false, 'overlapping the kept run is not a later return');
   assert.equal(go(kept(), ghost({ title: 'Sacrilegious Live' })).ok, false);
   assert.equal(go(kept(), ghost({ previewsStartDate: '2029-04-03', closingDate: '2029-05-29' })).ok, false, 'a return years later is a real season');
+  assert.equal(go(kept(), ghost({ previewsStartDate: '2027-07-22', closingDate: '2027-08-30' })).ok, true, 'exactly 180 days after the kept run closes is still inside the cap');
+  assert.equal(go(kept(), ghost({ previewsStartDate: '2027-07-23', closingDate: '2027-08-30' })).ok, false, '181 days is over the cap');
+  assert.equal(go(kept(), ghost({ previewsStartDate: null })).ok, false, 'no start date is not provably a later return');
+  assert.equal(go(kept(), ghost({ previewsStartDate: '2027-01-23' })).ok, false, 'starting the day the kept run closes is not after it');
 });
