@@ -2,9 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { parseArgs, verifyBackfill } = require('./verify-data-backfill.js');
+const { parseArgs, verifyBackfill, main } = require('./verify-data-backfill.js');
 
 test('outlet IDs are rejected unless they are also real show IDs', () => {
   const outlets = new Set(['broadwayworld', 'theatermania']);
@@ -24,4 +27,35 @@ test('real show ids, including ones ending in a year, still parse', () => {
   const r = parseArgs(['--show=top-hat-west-end-2012,we-will-rock-you-west-end-2002', '--images']);
   assert.deepStrictEqual(r.showIds, ['top-hat-west-end-2012', 'we-will-rock-you-west-end-2002']);
   assert.equal(r.images, true);
+});
+
+test('unknown show ids are usage errors with a coverage hint', () => {
+  for (const id of ['329', 'almeida', 'youngvic']) {
+    assert.throws(() => verifyBackfill([{ id: 'real-2026' }], [], parseArgs([`--show=${id}`, '--reviews=1'])), /show missing.*ids expected.*coverage command/i);
+  }
+  assert.equal(verifyBackfill([{ id: 'real-2026' }], [], parseArgs(['--show=real-2026']))[0].ok, true);
+});
+
+test('a future show remains an unmet check, not invalid arguments', () => {
+  const [result] = verifyBackfill([{ id: 'real-2026' }], [], parseArgs(['--show=no-such-show-2099', '--reviews=1']));
+  assert.equal(result.ok, false);
+  assert.ok(result.problems.includes('show missing'));
+});
+
+test('CLI returns exit 1 for a future show', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'backfill-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, 'data'));
+  for (const [name, data] of Object.entries({ 'shows.json': { shows: [] }, 'reviews.json': { reviews: [] }, 'outlet-registry.json': { outlets: {} } })) {
+    fs.writeFileSync(path.join(root, 'data', name), JSON.stringify(data));
+  }
+  const messages = [];
+  const log = console.log;
+  console.log = (message) => messages.push(message);
+  try {
+    assert.equal(main(['--show=no-such-show-2099', '--reviews=1'], root), 1);
+    assert.match(messages.join('\n'), /FAIL no-such-show-2099: show missing/);
+  } finally {
+    console.log = log;
+  }
 });

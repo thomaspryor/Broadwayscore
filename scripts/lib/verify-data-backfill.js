@@ -43,6 +43,8 @@ function verifyBackfill(shows, reviews, options, imageCheck = hasRealImage, outl
   const showIds = new Set(shows.map(show => show.id));
   const outlet = options.showIds.find(id => outletIds.has(id) && !showIds.has(id));
   if (outlet) throw new Error(`--show takes explicit show ids; "${outlet}" is an outlet, not a show (check scored review contentTier for that outlet in data/reviews.json)`);
+  const missing = options.showIds.find(id => !showIds.has(id) && !/-\d{4}(?:-|$)/.test(id));
+  if (missing) throw new Error(`show missing: --show ids expected, got ${missing}; did you mean a coverage command?`);
   return options.showIds.map(id => {
     const show = shows.find(s => s.id === id);
     const problems = [];

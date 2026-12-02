@@ -20,16 +20,15 @@ test('backfill probe requires explicit safe IDs and positive review minima', () 
 });
 
 test('backfill probe checks each show and uses the canonical image predicate', () => {
-  const options = parseArgs(['--show=one,two,missing', '--images', '--reviews=1']);
+  const options = parseArgs(['--show=one,two', '--images', '--reviews=1']);
   const results = verifyBackfill([
     { id: 'one', images: { poster: '/images/not-a-real-poster.jpg' } },
     { id: 'two', images: { poster: 'https://example.com/poster.jpg' } },
   ], [
     { showId: 'one', assignedScore: null }, { showId: 'two', assignedScore: 80 },
   ], options);
-  assert.deepEqual(results.map(r => r.ok), [false, true, false]);
+  assert.deepEqual(results.map(r => r.ok), [false, true]);
   assert.deepEqual(results[0].problems, ['usable image missing', 'scored reviews 0 < 1']);
-  assert.ok(results[2].problems.includes('show missing'));
 });
 
 test('backfill CLI fails closed on missing data and unmet expectations, without writes', () => {
@@ -44,7 +43,7 @@ test('backfill CLI fails closed on missing data and unmet expectations, without 
     assert.equal(main(['--show=one'], root), 0);
     assert.equal(main(['--show=one', '--images'], root), 1);
     assert.equal(main(['--show=one', '--reviews=1'], root), 1);
-    assert.equal(main(['--show=missing'], root), 1);
+    assert.equal(main(['--show=missing'], root), 2);
     assert.equal(main(['--show=broadwayworld', '--reviews=1'], root), 2);
     assert.equal(fs.readFileSync(path.join(root, 'data', 'shows.json'), 'utf8'), shows);
     assert.deepEqual(fs.readdirSync(path.join(root, 'data')).sort(), ['outlet-registry.json', 'reviews.json', 'shows.json']);

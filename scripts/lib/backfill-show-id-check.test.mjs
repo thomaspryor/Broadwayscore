@@ -61,6 +61,7 @@ test('resolveCheckPaths refuses only year-less ids; near misses warn at filing; 
   assert.match(r.reason, /cats-west-end-2015/);
   // A near miss may be a new production: dispatch is not refused.
   assert.equal(resolveCheckPaths(near, { repoRoot: root }).ok, true);
+  assert.equal(resolveCheckPaths('node scripts/lib/verify-data-backfill.js --show=brand-new-musical-2027', { repoRoot: root }).ok, true);
   const { armingWarning } = require('./card-arming-warning.js');
   const w = armingWarning(`## Acceptance criteria\n\n\`${near}\``, { repoRoot: root });
   assert.match(String(w), /the-dinosaurs-off-broadway-2026/);
