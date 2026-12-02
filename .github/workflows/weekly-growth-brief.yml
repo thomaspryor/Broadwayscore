@@ -56,6 +56,8 @@ jobs:
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: mkdir -p growth-brief && node scripts/build-social-report.js --out=growth-brief/social-report.json
 
       - name: Build and send the brief
@@ -74,6 +76,11 @@ jobs:
           TO: ${{ inputs.to }}
           FORCE: ${{ inputs.force_resend }}
           CUTOVER: ${{ vars.GROWTH_BRIEF_CUTOVER }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
+          GA_SERVICE_ACCOUNT_KEY: ${{ secrets.GA_SERVICE_ACCOUNT_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         shell: bash
         run: |
           args=(--out=growth-brief --accounts=/tmp/core-data-checkout/analytics/account-dashboard.json --social=growth-brief/social-report.json)

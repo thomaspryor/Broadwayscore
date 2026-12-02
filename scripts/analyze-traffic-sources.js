@@ -308,7 +308,6 @@ async function phDailyWindow(expr, { startDate, endDate }, extraWhere, query) {
 }
 
 async function fetchPostHog(range, { only } = {}) {
-  if (!process.env.POSTHOG_PERSONAL_API_KEY) return { skipped: 'POSTHOG_PERSONAL_API_KEY not set' };
   const specs = {
     // PostHog's own session channel classification (mirrors GA4 channel groups).
     channelType: [`coalesce(session.$channel_type, '(unknown)')`, ''],
@@ -342,13 +341,14 @@ async function fetchPostHog(range, { only } = {}) {
   // Kill switch for the highest-cardinality query (referrer × path) without a
   // code change: the report degrades to "referrer data unavailable" sections.
   if (process.env.TRAFFIC_SKIP_REFERRAL_LANDING === '1') delete specs.referralLanding;
-  // BRO-8688: the growth brief needs three of these, not all nine.
+  // BRO-8688: the growth brief needs three of these, not all nine. Validated before the key check so a bad selector fails everywhere.
   if (only !== undefined) {
     if (!Array.isArray(only) || !only.length) throw new Error('fetchPostHog: only must be a non-empty array of query names');
     const unknown = only.filter((k) => !(k in specs));
     if (unknown.length) throw new Error(`fetchPostHog: unknown query name(s): ${unknown.join(', ')}`);
     for (const k of Object.keys(specs)) if (!only.includes(k)) delete specs[k];
   }
+  if (!process.env.POSTHOG_PERSONAL_API_KEY) return { skipped: 'POSTHOG_PERSONAL_API_KEY not set' };
   const out = { errors: {} };
   // Sequential on purpose: each query joins sessions + persons over the whole
   // window; six in parallel is how HogQL query timeouts happen.
