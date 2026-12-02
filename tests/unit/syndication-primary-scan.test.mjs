@@ -51,3 +51,36 @@ test('no inline copy of the sibling-primary scan remains outside syndication-pai
     assert.doesNotMatch(src, /isLiveSyndicationPrimary\(/, `${f} must use hasLiveSyndicationPrimary`);
   }
 });
+
+// BRO-8657 (Inter Alia, 2026-12-01): the matchers knew only `-<n>`, so the lane's `--on-<night>` files never found
+// their primary and a syndicated reprint went live beside the original. The names come from the real writers, so a
+// future change to either naming scheme fails here instead of silently disabling the dedup.
+const { laneReviewFilename } = require('../../scripts/lib/opening-night-lane/trust-model.js');
+const { versionedReviewFilename } = require('../../scripts/lib/ingest-collision.js');
+const { sameCriticOutletsFrom } = require('../../scripts/lib/syndication-pairs.js');
+
+test('primary files written by the lane and by URL-hash ingest are recognised', () => {
+  const night = '2026-12-01';
+  const url = 'https://www.nydailynews.com/2026/12/01/inter-alia-review/';
+  const lane = laneReviewFilename({ outletId: 'nydailynews', criticName: CRITIC, night, url }).filename;
+  const laneHashed = laneReviewFilename({ outletId: 'nydailynews', criticName: CRITIC, night, url, existing: new Map([[lane, 'https://elsewhere.example/x']]) }).filename;
+  const ingestHashed = versionedReviewFilename('nydailynews--chris-jones.json', url);
+  assert.notEqual(laneHashed, lane);
+  for (const f of [lane, laneHashed, ingestHashed, 'nydailynews--chris-jones.json', 'nydailynews--chris-jones-2.json']) {
+    assert.equal(isPrimaryFileFor(f, ['nydailynews'], CRITIC), true, f);
+  }
+  assert.deepEqual(sameCriticOutletsFrom([lane, laneHashed, ingestHashed], CRITIC), ['nydailynews']);
+});
+
+test('suffix tolerance never matches a longer byline', () => {
+  for (const f of ['nydailynews--chris-jones-decade.json', 'nydailynews--chris-jones-smith.json', 'nydailynews--chris-jonesy--on-2026-12-01.json', 'nydailynews--chris-jones--on-2026-12-01-extra.json']) {
+    assert.equal(isPrimaryFileFor(f, ['nydailynews'], CRITIC), false, f);
+  }
+});
+
+test('a lane-named primary shields its lane-named reprint (live scan)', () => {
+  const body = { criticName: CRITIC, outletId: 'nydailynews', url: 'https://www.nydailynews.com/r', fullText: 'x'.repeat(3000), contentTier: 'complete', llmScore: { score: 70 } };
+  withDir({ 'nydailynews--chris-jones--on-2026-12-01.json': body }, (dir) => {
+    assert.equal(hasLiveSyndicationPrimary(dir, ['nydailynews'], CRITIC), true);
+  });
+});

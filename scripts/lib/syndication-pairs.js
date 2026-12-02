@@ -238,7 +238,7 @@ function getSyndicationPrimaries(criticName, outletId, { sameCriticOutlets, show
 
 /**
  * Outlet prefixes of the same critic's files in a show directory
- * (`<outlet>--<criticSlug>[-n].json`), for the portal rule above. Portal files
+ * (`<outlet>--<criticSlug>` plus any REVIEW_FILE_SUFFIX_RE suffix), for the portal rule above. Portal files
  * (judged on the NORMALIZED prefix, so `yahoo-news--` counts) are left out: a
  * portal copy never defers to another portal, or to itself.
  * @param {string[]} fileNames
@@ -248,7 +248,7 @@ function getSyndicationPrimaries(criticName, outletId, { sameCriticOutlets, show
 function sameCriticOutletsFrom(fileNames, criticName, normalize = (o) => o) {
   const slug = criticFileSlug(criticName);
   if (!slug) return [];
-  const re = new RegExp(`^(.+?)--${slug}(?:-\\d+)?\\.json$`);
+  const re = new RegExp(`^(.+?)--${escapeRe(slug)}${REVIEW_FILE_SUFFIX_RE}$`);
   const out = new Set();
   for (const f of fileNames || []) {
     const m = re.exec(f);
@@ -323,19 +323,30 @@ function isRenameCollisionPair(a, b) {
 }
 
 /** Filename slug for a critic, matching review-texts naming (punctuation -> '-'). */
+/**
+ * BRO-8657: what may follow `<outlet>--<criticSlug>` in a review file name. A collision copy (`-2`), an ingest URL-hash
+ * copy (`-<hex6>`, ingest-collision.versionedReviewFilename; it must hold a digit so a hex-only word such as `-decade`
+ * in a longer byline never matches) and the opening-night lane's night file (`--on-YYYY-MM-DD`, optionally URL-hashed,
+ * trust-model.laneReviewFilename). The syndication matchers once knew only `-<n>`, so on Inter Alia (2026-12-01) the
+ * lane's `chicagotribune--chris-jones--on-2026-12-01.json` never found its `nydailynews--...--on-...` primary and the
+ * reprint shipped beside the original.
+ */
+const REVIEW_FILE_SUFFIX_RE = '(?:-\\d+|-(?=[a-f]*\\d)[0-9a-f]{6})?(?:--on-\\d{4}-\\d{2}-\\d{2}(?:-[0-9a-f]{6})?)?\\.json';
+const escapeRe = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 function criticFileSlug(criticName) {
   return foldDiacritics(String(criticName || '')).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
 /**
  * True when `fileName` is a primary-outlet file for this critic:
- * `<primary>--<criticSlug>.json` (optionally `-<n>` collision suffix). Anchored,
- * so `rob-weinert` never matches `rob-weinert-kendt`.
+ * `<primary>--<criticSlug>.json`, with any suffix REVIEW_FILE_SUFFIX_RE allows (collision `-<n>`, URL-hash
+ * `-<hex6>`, the opening-night lane's `--on-<night>[-<hex6>]`). Anchored, so `rob-weinert` never matches `rob-weinert-kendt`.
  */
 function isPrimaryFileFor(fileName, primaries, criticName) {
   const slug = criticFileSlug(criticName);
   if (!slug) return false;
-  return primaries.some(p => fileName === `${p}--${slug}.json` || new RegExp(`^${p}--${slug}-\\d+\\.json$`).test(fileName));
+  return primaries.some(p => new RegExp(`^${escapeRe(p)}--${escapeRe(slug)}${REVIEW_FILE_SUFFIX_RE}$`).test(fileName));
 }
 
 /**
@@ -486,7 +497,7 @@ function findFullerSecondaryFile(showDir, primaryFileName, primaryData, { fileNa
 }
 
 module.exports = {
-  criticFileSlug, isPrimaryFileFor, isLiveSyndicationPrimary, hasLiveSyndicationPrimary, hasFullerSecondary, findFullerSecondaryFile,
+  criticFileSlug, REVIEW_FILE_SUFFIX_RE, isPrimaryFileFor, isLiveSyndicationPrimary, hasLiveSyndicationPrimary, hasFullerSecondary, findFullerSecondaryFile,
   isSelfSyndicationPointer, isSyndicatedDuplicateActive,
   KNOWN_SYNDICATION_PAIRS, MARKET_PRIMACY_OVERRIDES, marketPrimacyOverride, PUBLISHING_GROUPS, SYNDICATION_PORTAL_OUTLETS, BYLINELESS_PORTAL_OUTLETS, isBylinelessPortalOutlet, portalRank, bylinelessPortalPrimaryFiles, hasLiveBylinelessPortalPrimary, sameCriticOutletsFrom, getSyndicationPrimariesInDir, getSyndicationConfig, isSecondaryOutlet,
   getSyndicationPrimaries, isCrossOutletSyndicationPair, isRenameCollisionPair,
