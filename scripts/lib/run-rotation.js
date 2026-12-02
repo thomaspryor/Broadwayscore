@@ -7,7 +7,7 @@
  * at the same item: enrich-stubhub-prices.js reached only the first 4-11 of
  * 43 shows each night. Day d starts at item d*step mod n. With at least `step`
  * items done per run, every item is near the front within ceil(n / step) days.
- * The step is lowered to share no factor with n, so the start visits every
+ * The step is moved to the nearest value sharing no factor with n, so the start visits every
  * position: even a run that finishes one item reaches all of them within n
  * days. Best effort when n changes between runs (the start jumps).
  *
@@ -24,8 +24,14 @@ function rotateDaily(items, today, step) {
   if (!n) return { ordered: [], start: 0, step: 0 };
   const t = Date.parse(String(today || '').slice(0, 10));
   const day = Number.isFinite(t) ? Math.floor(t / 86400000) : 0;
-  let s = Math.min(n, Math.max(1, Math.floor(Number(step)) || 1));
-  while (s > 1 && gcd(s, n) !== 1) s--;
+  const want = Math.min(n, Math.max(1, Math.floor(Number(step)) || 1));
+  // Nearest step to `want` that shares no factor with n, trying below first:
+  // 36 shows with step 4 gives 5 (3 and 2 share factors with 36), not 1.
+  let s = 1;
+  for (let k = 0; k < n; k++) {
+    const hit = [want - k, want + k].find(c => c >= 2 && c <= n && gcd(c, n) === 1);
+    if (hit) { s = hit; break; }
+  }
   const start = (day * s) % n;
   return { ordered: items.slice(start).concat(items.slice(0, start)), start, step: s };
 }

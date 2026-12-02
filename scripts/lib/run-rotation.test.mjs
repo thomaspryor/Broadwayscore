@@ -42,4 +42,7 @@ test('a run that finishes only one item still reaches every item (review finding
   }
   assert.equal(rotateDaily(Array(44).fill(0), '2026-12-03', 4).step, 3);
   assert.equal(rotateDaily(Array(43).fill(0), '2026-12-03', 4).step, 4);
+  // Today's real list: 36 shows. Lowering alone fell to step 1 (a 36-night cycle).
+  assert.equal(rotateDaily(Array(30).fill(0), '2026-12-03', 4).step, 7);
+  assert.equal(rotateDaily(Array(36).fill(0), '2026-12-03', 4).step, 5);
 });
