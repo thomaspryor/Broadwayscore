@@ -1254,3 +1254,12 @@ test('duplicateTextOf and _duplicateOfCleared clears survive the write guard (BR
   assert.equal(k.duplicateOf ?? null, null, 'the keep file must not be re-marked as the duplicate');
   assert.equal(w.duplicateOf, 'huffpost--steven-suskin.json');
 });
+
+test('unexpectedChanges (BRO-8654): clearing _duplicateOfCleared tolerates the guard stamping a missing duplicateReason', () => {
+  const { unexpectedChanges } = require('./review-field-edit.js');
+  const before = { duplicateOf: 'a.json', _duplicateOfCleared: 'auto:x' };
+  const after = { duplicateOf: 'a.json', duplicateReason: 'url-collision-detected-at-write' };
+  assert.deepEqual(unexpectedChanges(before, after, '_duplicateOfCleared'), []);
+  // a pointer the guard SETS during a clear stays a surprise
+  assert.deepEqual(unexpectedChanges({ _duplicateOfCleared: 'auto:x' }, { duplicateOf: 'a.json', duplicateReason: 'url-collision-detected-at-write' }, '_duplicateOfCleared'), ['duplicateOf']);
+});
