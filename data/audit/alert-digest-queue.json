@@ -1174,5 +1174,36 @@
       }
     ],
     "queuedAt": "2026-12-02T19:05:51.344Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8683-twins",
+    "title": "Landing blocked: resolve red on land/bro-8683-twins",
+    "description": "land.yml did not land land/bro-8683-twins: the resolve gate went red at e0213c21b4. The branch ref was left in place and nothing was pushed to main. First failure: REFUSED: resolve: branch \"land/bro-8683-twins\" is neither a local branch nor on origin (attempts 0, 2.0s) Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46947599796",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8683-twins"
+      },
+      {
+        "name": "gate",
+        "value": "resolve"
+      },
+      {
+        "name": "tip",
+        "value": "e0213c21b46eee51e7ef742984d9a1613b2fecc7"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46947599796"
+      }
+    ],
+    "queuedAt": "2026-12-02T19:13:50.767Z"
   }
 ]
