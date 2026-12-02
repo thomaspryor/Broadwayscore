@@ -220,11 +220,11 @@ function phantomReturnRun(kept, row, evidenceUrl, flag) {
   if (normalizeTitle(kept.title) !== normalizeTitle(row.title)) return false;
   if (!NON_PRODUCTION_STATUSES.has(row.status) || isoOrNull(row.openingDate)) return false;
   if (Array.isArray(row.ticketLinks) && row.ticketLinks.length) return false;
-  if (row.todaytixId) return false;
+  if (row.todaytixId) return false; // isRevival is not checked: the pipeline sets it on any later run of a title, ghost rows included
   const rowStart = isoOrNull(row.previewsStartDate);
   const keptEnd = isoOrNull(kept.closingDate);
-  // A return run years later is a real season, not a ghost of this one: cap the gap.
-  return !!(rowStart && keptEnd && rowStart > keptEnd && (Date.parse(rowStart) - Date.parse(keptEnd)) / 86400000 <= 400);
+  // A return run years later is a real season, not a ghost of this one: cap the gap (180 days, so a yearly return never qualifies).
+  return !!(rowStart && keptEnd && rowStart > keptEnd && (Date.parse(rowStart) - Date.parse(keptEnd)) / 86400000 <= 180);
 }
 
 function duplicateRefusal(row, duplicateOf, shows, reviewCount, evidenceUrl, phantomFlag) {
