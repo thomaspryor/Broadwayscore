@@ -73,6 +73,11 @@ const VENUE_ALIASES = {
     aliases: ['Trafalgar Studios', 'Whitehall Theatre'],
     note: 'Whitehall until 2004, then Trafalgar Studios; restored to single auditorium as Trafalgar Theatre in 2021.',
   },
+  'Hippodrome Casino': {
+    region: 'london',
+    aliases: ['London Hippodrome', 'London Hippodrome (Over 18s Only)'],
+    note: 'The London Hippodrome building, run as the Hippodrome Casino; Magic Mike Live plays its theatre (BRO-8684: SeatPlan names it Hippodrome Casino).',
+  },
   'Tom Stoppard Theatre': {
     region: 'london',
     aliases: ["Duke of York's Theatre"],
