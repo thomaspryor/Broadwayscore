@@ -46,7 +46,9 @@ jobs:
     needs: gate
     if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # First Monday: two 9-min paid steps + SeatPlan (8-min budget + 90s backoff)
+    # + setup can pass 25 min, and a job timeout skips the always() push (BRO-8692).
+    timeout-minutes: 35
     # Shared shows.json writer group (BRO-5803): fix-platform-ticket-links.js,
     # enrich-seatplan-links.js and enrich-official-urls.js all save shows.json.
     # Job-level so the skipped-Monday gate never pends in the group. cancel must
@@ -59,7 +61,7 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           # BRO-2388 (task #466 class): depth 300 keeps push-with-retry.sh's shallow boundary an ancestor
-          # of main for this 25-min job's final ledger commit; depth-1 aborted when churn outran it.
+          # of main for this 35-min job's final ledger commit; depth-1 aborted when churn outran it.
           fetch-depth: 300
 
       - name: Checkout core data

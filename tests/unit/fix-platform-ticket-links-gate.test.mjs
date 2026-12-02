@@ -27,17 +27,30 @@ const ROOT = join(import.meta.dirname, '..', '..');
 const WF = yaml.load(readFileSync(join(ROOT, '.github', 'workflows', 'fix-platform-ticket-links.yml'), 'utf8'));
 const steps = WF.jobs['fix-links'].steps;
 const PAID = "needs.gate.outputs.paid == 'true'";
-const PAID_SECRET = /secrets\.(SCRAPINGBEE_API_KEY|SCRAPINGDOG_API_KEY|BRIGHTDATA_TOKEN|BROWSERBASE_API_KEY)/;
+// Any scraper-vendor secret (BD zone/token, SB, ScrapingDog, ScraperAPI, Browserbase).
+const PAID_SECRET = /secrets\.(SCRAPING|BRIGHTDATA|BROWSERBASE|SCRAPERAPI)/;
+// Scripts that spend through fetchPage / SERP when run here.
+const PAID_SCRIPT = /fix-platform-ticket-links\.js|enrich-official-urls\.js/;
 
 const isPaid = s =>
   PAID_SECRET.test(JSON.stringify(s.env || {})) ||
+  PAID_SCRIPT.test(s.run || '') ||
   /setup-playwright|commit-scraper-spend-ledger/.test(s.uses || '');
 
 describe('fix-platform-ticket-links.yml paid gate (BRO-8692)', () => {
   test('every paid step is gated on paid', () => {
     const paid = steps.filter(isPaid);
     assert.ok(paid.length >= 4, `expected the 4 known paid steps, found ${paid.length}`);
-    for (const s of paid) assert.ok(String(s.if || '').includes(PAID), `${s.name} spends credits but is not gated on paid`);
+    for (const s of paid) {
+      const cond = String(s.if || '');
+      assert.ok(cond.includes(PAID), `${s.name} spends credits but is not gated on paid`);
+      assert.ok(!cond.includes('||'), `${s.name}: an || in the condition can bypass paid`);
+    }
+  });
+
+  test('no scraper secrets at job or workflow level (they would reach every step)', () => {
+    assert.ok(!PAID_SECRET.test(JSON.stringify(WF.env || {})), 'workflow-level env carries a scraper secret');
+    assert.ok(!PAID_SECRET.test(JSON.stringify(WF.jobs['fix-links'].env || {})), 'job-level env carries a scraper secret');
   });
 
   test('SeatPlan runs every Monday, not behind paid', () => {

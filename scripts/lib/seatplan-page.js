@@ -110,20 +110,26 @@ function seatplanPageMatches(html, show, today) {
 }
 
 /**
- * Order the shows to look up: open before upcoming, and within each group a
- * shuffle keyed by the run's date. SeatPlan throttles a run after ~60-130
- * requests, so a fixed order (or one keyed by month, with weekly runs)
- * re-checks the same head of the list every run and never reaches the tail
- * (BRO-8692). Same date, same order, so a dry run matches a real run that day.
+ * Order the shows to look up so weekly runs cover the whole list (BRO-8692).
+ * SeatPlan throttles a run after ~60-130 requests, so a run reaches only part
+ * of the list. Shows get a fixed order (hash of id), split into WEEKLY_SLICES
+ * parts; each week starts at the next part and wraps, so every show is near
+ * the front at least once every WEEKLY_SLICES weeks. No status priority: with
+ * open shows first, the ~3x as many upcoming shows were never reached.
+ * Same date, same order, so a dry run matches a real run that day.
  * @param shows  rows to order (not mutated)
  * @param today  YYYY-MM-DD
  */
+const WEEKLY_SLICES = 6;
 function orderCandidates(shows, today) {
   const crypto = require('crypto');
-  const day = String(today || '').slice(0, 10);
-  const spin = s => crypto.createHash('md5').update(`${s.id}|${day}`).digest('hex');
-  const rank = s => (s.status === 'upcoming' ? 1 : 0);
-  return [...shows].sort((a, b) => rank(a) - rank(b) || (spin(a) < spin(b) ? -1 : spin(a) > spin(b) ? 1 : 0));
+  const key = s => crypto.createHash('md5').update(String(s.id)).digest('hex');
+  const sorted = [...shows].sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
+  const t = Date.parse(String(today || '').slice(0, 10));
+  // +3 days: 1970-01-01 was a Thursday, so this makes weeks start on Monday.
+  const week = Number.isFinite(t) ? Math.floor((t + 3 * 86400000) / (7 * 86400000)) : 0;
+  const start = (week % WEEKLY_SLICES) * Math.ceil(sorted.length / WEEKLY_SLICES);
+  return sorted.slice(start).concat(sorted.slice(0, start));
 }
 
-module.exports = { parseSeatplanPage, seatplanPageMatches, sameVenue, orderCandidates };
+module.exports = { parseSeatplanPage, seatplanPageMatches, sameVenue, orderCandidates, WEEKLY_SLICES };

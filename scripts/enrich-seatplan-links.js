@@ -149,7 +149,9 @@ async function main() {
   //    The time budget covers this pass too; unchecked links are kept.
   let removed = 0, kept = 0, unchecked = 0;
   const removedIds = new Set();
-  const existing = pool.filter(hasSeatplan);
+  // Same weekly rotation as the lookups, so a throttled run leaves a different
+  // tail unchecked each week.
+  const existing = orderCandidates(pool.filter(hasSeatplan), today);
   console.log(`Re-checking ${existing.length} existing SeatPlan link(s)\n`);
   for (const show of existing) {
     const link = show.ticketLinks.find(l => l.platform === 'SeatPlan');
@@ -176,8 +178,8 @@ async function main() {
   //    the page's own event data names our venue and the run hasn't ended.
   // Lookups stop at a time budget or when SeatPlan throttles, and the rest wait
   // for next week's run (fix-platform-ticket-links.yml runs this every Monday).
-  // orderCandidates puts open shows first and reshuffles by date, so each
-  // weekly run reaches a different part of the list (BRO-8692).
+  // orderCandidates starts each week at a different sixth of a fixed order,
+  // so every show is reached within six weekly runs (BRO-8692).
   // A show whose link was just removed is not re-guessed this run (same in a
   // dry run, so its output matches a real run).
   const candidates = orderCandidates(pool.filter(s => !hasSeatplan(s) && !removedIds.has(s.id)), today);
