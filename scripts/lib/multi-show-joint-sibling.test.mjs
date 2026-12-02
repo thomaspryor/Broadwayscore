@@ -266,3 +266,15 @@ test('BRO-8644: a child-only restore re-trims even when the parent\'s short sect
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('BRO-8644: parentWithRestoredText takes the child\'s tier, so a partial child text is never cut (same rule as any partial file)', () => {
+  const { parentWithRestoredText } = require('./multi-show-review-fanout.js');
+  const parent = base({ showId: 'bughouse-x', fullText: 'short', contentTier: 'truncated', textQuality: 'partial', multiShowSplitParent: true });
+  const m = parentWithRestoredText(parent, { fullText: LAVOCE, contentTier: 'complete' });
+  assert.equal(m.contentTier, 'complete');
+  assert.equal(m.textQuality, undefined, 'stale parent field dropped');
+  assert.equal(m.fullText, LAVOCE);
+  assert.equal(parent.contentTier, 'truncated', 'parent object not mutated');
+  const ex = parentWithRestoredText(parent, { fullText: LAVOCE, contentTier: 'excerpt' });
+  assert.equal(planMultiShowFanout(ex, SHOWS, { ownShowId: 'bughouse-x', joint: true }), null);
+});
