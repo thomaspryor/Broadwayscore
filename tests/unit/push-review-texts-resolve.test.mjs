@@ -120,3 +120,71 @@ for (const committed of [false, true]) test(`e2e: stale writer rewriting a file 
     fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 });
+
+// BRO-8648: the mirror race. THIS workflow renamed/deleted a file while upstream
+// (LLM ensemble scoring) rewrote it with scores only. Before the fix the scored
+// copy survived next to the renamed one (Great Comet guardian--unknown.json +
+// guardian--arifa-akbar.json, one url, both scored).
+test('modifyDeleteKind reads which side deleted from the unmerged stages', () => {
+  const { modifyDeleteKind } = require('../../scripts/lib/resolve-modify-delete.js');
+  assert.equal(modifyDeleteKind(new Set(['1', '3'])), 'upstream-deleted');
+  assert.equal(modifyDeleteKind(new Set(['1', '2'])), 'workflow-deleted');
+  assert.equal(modifyDeleteKind(new Set(['1', '2', '3'])), null);
+  assert.equal(modifyDeleteKind(new Set(['2', '3'])), null);
+  assert.equal(modifyDeleteKind(new Set(['2'])), null);
+});
+
+for (const committed of [false, true]) test(`e2e: upstream score-only rewrite of a file this workflow renamed away does not resurrect it (${committed ? 'push-loop rebase' : 'autostash pop'})`, { timeout: 180000 }, () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'push-rt-resolve-mirror-'));
+  try {
+    const origin = path.join(tmp, 'origin.git');
+    const ws = path.join(tmp, 'ws');
+    const rt = path.join(ws, 'data', 'review-texts');
+    fs.mkdirSync(path.join(ws, 'data'), { recursive: true });
+    fs.symlinkSync(path.join(ROOT, 'scripts'), path.join(ws, 'scripts'));
+    git(tmp, 'init', '-q', '--bare', '-b', 'main', origin);
+    const seed = path.join(tmp, 'seed');
+    git(tmp, 'clone', '-q', origin, seed);
+    git(seed, 'config', 'user.email', 't@t'); git(seed, 'config', 'user.name', 't');
+    const dir = path.join(seed, 'show-a');
+    fs.mkdirSync(dir);
+    const body = (o) => JSON.stringify({ outlet: 'o', criticName: 'Unknown', url: 'https://example.com/2024/dec/17/r', fullText: 'Same review body text.', ...o }, null, 2) + '\n';
+    fs.writeFileSync(path.join(dir, 'guardian--unknown.json'), body({}));
+    fs.writeFileSync(path.join(dir, 'refetched.json'), body({}));
+    git(seed, 'add', '-A'); git(seed, 'commit', '-qm', 'base'); git(seed, 'push', '-q', 'origin', 'HEAD:main');
+    git(tmp, 'clone', '-q', '--depth', '1', '--branch', 'main', `file://${origin}`, rt);
+    git(rt, 'config', 'user.email', 't@t'); git(rt, 'config', 'user.name', 't');
+
+    // Upstream writer (scoring) adds scores to one file and re-fetches the other's text, and pushes first.
+    fs.writeFileSync(path.join(dir, 'guardian--unknown.json'), body({ assignedScore: 75, llmScore: { score: 75 } }));
+    fs.writeFileSync(path.join(dir, 'refetched.json'), body({ fullText: 'A genuinely re-fetched, different body.' }));
+    git(seed, 'commit', '-qam', 'scoring'); git(seed, 'push', '-q', 'origin', 'HEAD:main');
+
+    // This workflow (approved fix) renames one away and deletes the other, from its older checkout.
+    const d = path.join(rt, 'show-a');
+    fs.renameSync(path.join(d, 'guardian--unknown.json'), path.join(d, 'guardian--arifa-akbar.json'));
+    fs.writeFileSync(path.join(d, 'guardian--arifa-akbar.json'), body({ criticName: 'Arifa Akbar' }));
+    fs.rmSync(path.join(d, 'refetched.json'));
+    if (committed) { git(rt, 'add', '-A'); git(rt, 'commit', '-qm', 'approved fix: rename'); }
+
+    const out = path.join(tmp, 'gh-output');
+    fs.writeFileSync(out, '');
+    const runnerTemp = path.join(tmp, 'runner-temp');
+    fs.mkdirSync(runnerTemp);
+    const r = spawnSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', SCRIPT], {
+      cwd: rt, encoding: 'utf8', timeout: 170000,
+      env: {
+        ...CLEAN_ENV, GITHUB_WORKSPACE: ws, GITHUB_OUTPUT: out, RUNNER_TEMP: runnerTemp, REVIEW_TEXTS_TOKEN: TOKEN, COMMIT_MSG: 'data: approved fix',
+        GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: `url.file://${origin}.insteadOf`,
+        GIT_CONFIG_VALUE_0: `https://x-access-token:${TOKEN}@github.com/thomaspryor/broadway-review-texts.git`,
+      },
+    });
+    assert.equal(r.status, 0, r.stdout.slice(-3000) + r.stderr.slice(-3000));
+    const tree = git(origin, 'ls-tree', '-r', '--name-only', 'main');
+    assert.doesNotMatch(tree, /show-a\/guardian--unknown\.json/, 'a score-only upstream rewrite must not resurrect a file this workflow renamed away');
+    assert.match(tree, /show-a\/guardian--arifa-akbar\.json/, 'the rename target lands');
+    assert.match(tree, /show-a\/refetched\.json/, 'an upstream real content change is kept');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+  }
+});
