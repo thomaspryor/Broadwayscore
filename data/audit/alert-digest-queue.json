@@ -721,5 +721,19 @@
     "tracked": "BRO-7700",
     "fields": [],
     "queuedAt": "2026-12-02T10:08:42.199Z"
+  },
+  {
+    "conditionKey": "opening-night-remediation-exhausted-empty-cast:to-the-playground-off-broadway-2026",
+    "title": "Auto-remediation gave up on to-the-playground-off-broadway-2026",
+    "description": "empty-cast keeps failing after 2 automatic attempt(s) in 24h. Remaining fix: backfill-cast-web.yml {\"show_filter\":\"to-the-playground-off-broadway-2026\",\"category\":\"off-broadway\",\"force\":\"true\"}",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-02T10:48:59.049Z"
   }
 ]
