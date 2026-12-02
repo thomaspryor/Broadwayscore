@@ -1,23 +1,23 @@
 {
   "issueNumber": "bro-8655-serp",
-  "planId": "3959be35-81c4-4594-968d-2a1f0169047b",
+  "planId": "f22ed405-7627-49eb-bf2b-526a18723e3a",
   "status": "pending",
-  "createdAt": "2026-12-02T15:09:11.926Z",
+  "createdAt": "2026-12-02T15:12:40.092Z",
   "submitter": {
     "name": null,
     "email": null
   },
   "plan": {
-    "summary": "Fix wrong creative credits found by the BRO-8655 closed-show SERP credit audit: sample-name template credits on 5 shows and 15 verified wrong or conflated credits.",
+    "summary": "Fix wrong creative credits found by the BRO-8655 closed-show SERP credit audit: sample-name template credits on 5 shows and wrong or conflated credits on 16 more (21 shows).",
     "steps": [
       "Sample-name template credits (Jane Smith, Bob Johnson, Emily Davis, Sarah Wilson): no source names any of them. Keep the director.",
-      "Every credit is from the sample-name template (John Doe, Jane Smith, Bob Johnson plus a stock lyricist). An empty team lets the guarded auto-fix path refill it.",
-      "Every credit is from the sample-name template (John Doe, Jane Smith, Bob Johnson plus a stock lyricist). An empty team lets the guarded auto-fix path refill it.",
-      "Every credit is from the sample-name template (John Doe, Jane Smith, Bob Johnson plus a stock lyricist). An empty team lets the guarded auto-fix path refill it.",
-      "Every credit is from the sample-name template (John Doe, Jane Smith, Bob Johnson plus a stock lyricist). An empty team lets the guarded auto-fix path refill it.",
+      "Every credit is from the sample-name template (John Doe, Jane Smith, Bob Johnson plus a stock lyricist). No real credit is known, so the team is left empty (closed shows are not auto-refilled; an empty team shows nothing rather than a fake name).",
+      "Every credit is from the sample-name template (John Doe, Jane Smith, Bob Johnson plus a stock lyricist). No real credit is known, so the team is left empty (closed shows are not auto-refilled; an empty team shows nothing rather than a fake name).",
+      "Every credit is from the sample-name template (John Doe, Jane Smith, Bob Johnson plus a stock lyricist). No real credit is known, so the team is left empty (closed shows are not auto-refilled; an empty team shows nothing rather than a fake name).",
+      "Every credit is from the sample-name template (John Doe, Jane Smith, Bob Johnson plus a stock lyricist). No real credit is known, so the team is left empty (closed shows are not auto-refilled; an empty team shows nothing rather than a fake name).",
       "All four credits are conflations: Wildhorn and Murphy wrote the 2011 Broadway musical Wonderland, Woolverton wrote the Disney film, and the Gattelli evidence is about other shows. Nothing ties any of them to this Riverside Studios production.",
       "Tara Holliday is unsupported; the trailer credits the creative duo behind 42 Balloons.",
-      "Venue posts read \"Written by Linus Karp, Directed by Linus Karp & Joseph Martin\": Martin is co-director, not writer.",
+      "Venue posts read \"Written by Linus Karp, Directed by Linus Karp & Joseph Martin\": Martin is co-director, not writer; Karp is writer and co-director.",
       "The show is \"created by Nic Doodson and Andrew Kay\"; Kay is co-creator, not choreographer.",
       "The show is \"created by Nic Doodson and Andrew Kay\"; Kay is co-creator, not choreographer.",
       "The play is by Hannah Moscovitch. Hannah Bos and Paul Thureen (The Debate Society) have no link to it; their search hits are bios only.",
@@ -85,7 +85,7 @@
           }
         ],
         "newValue": [],
-        "description": "Every credit is from the sample-name template (John Doe, Jane Smith, Bob Johnson plus a stock lyricist). An empty team lets the guarded auto-fix path refill it."
+        "description": "Every credit is from the sample-name template (John Doe, Jane Smith, Bob Johnson plus a stock lyricist). No real credit is known, so the team is left empty (closed shows are not auto-refilled; an empty team shows nothing rather than a fake name)."
       },
       {
         "type": "data-edit",
@@ -111,7 +111,7 @@
           }
         ],
         "newValue": [],
-        "description": "Every credit is from the sample-name template (John Doe, Jane Smith, Bob Johnson plus a stock lyricist). An empty team lets the guarded auto-fix path refill it."
+        "description": "Every credit is from the sample-name template (John Doe, Jane Smith, Bob Johnson plus a stock lyricist). No real credit is known, so the team is left empty (closed shows are not auto-refilled; an empty team shows nothing rather than a fake name)."
       },
       {
         "type": "data-edit",
@@ -129,7 +129,7 @@
           }
         ],
         "newValue": [],
-        "description": "Every credit is from the sample-name template (John Doe, Jane Smith, Bob Johnson plus a stock lyricist). An empty team lets the guarded auto-fix path refill it."
+        "description": "Every credit is from the sample-name template (John Doe, Jane Smith, Bob Johnson plus a stock lyricist). No real credit is known, so the team is left empty (closed shows are not auto-refilled; an empty team shows nothing rather than a fake name)."
       },
       {
         "type": "data-edit",
@@ -155,7 +155,7 @@
           }
         ],
         "newValue": [],
-        "description": "Every credit is from the sample-name template (John Doe, Jane Smith, Bob Johnson plus a stock lyricist). An empty team lets the guarded auto-fix path refill it."
+        "description": "Every credit is from the sample-name template (John Doe, Jane Smith, Bob Johnson plus a stock lyricist). No real credit is known, so the team is left empty (closed shows are not auto-refilled; an empty team shows nothing rather than a fake name)."
       },
       {
         "type": "data-edit",
@@ -229,9 +229,13 @@
           {
             "name": "Joseph Martin",
             "role": "Co-Director"
+          },
+          {
+            "name": "Linus Karp",
+            "role": "Co-Director"
           }
         ],
-        "description": "Venue posts read \"Written by Linus Karp, Directed by Linus Karp & Joseph Martin\": Martin is co-director, not writer."
+        "description": "Venue posts read \"Written by Linus Karp, Directed by Linus Karp & Joseph Martin\": Martin is co-director, not writer; Karp is writer and co-director."
       },
       {
         "type": "data-edit",

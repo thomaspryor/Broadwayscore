@@ -127,9 +127,10 @@ const PLACEHOLDER_NAMES = new Set(['tba', 'tbc', 'tbd', 'unknown', 'n/a', 'none'
  * Five closed shows (kenrex, dirty-books, cold-war-choir-practice,
  * it-walks-around-the-house-at-night, roi-return-on-investment) shipped
  * "John Doe: Director" and "Jane Smith: Book Writer". No real credit in
- * shows.json uses any of these, so they are refused outright.
+ * shows.json uses any of these, so they are refused outright. "John Smith" is
+ * left off: it is too common a real name to refuse.
  */
-const SAMPLE_PERSON_NAMES = new Set(['john doe', 'jane doe', 'john smith', 'jane smith', 'bob johnson',
+const SAMPLE_PERSON_NAMES = new Set(['john doe', 'jane doe', 'jane smith', 'bob johnson',
   'joe bloggs', 'jane bloggs', 'richard roe', 'john q. public', 'john q public', 'first last',
   'firstname lastname', 'first name last name', 'name surname']);
 

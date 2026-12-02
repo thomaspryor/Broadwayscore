@@ -14,6 +14,7 @@
 // Pure text helpers live in venue-tokens.js (no network in its require graph,
 // so read-only callers such as tour-stop-carveout can use them).
 const { normalizeForMatch, containsToken, venueTokens } = require('./venue-tokens');
+const { isCreativeCreditAllowed } = require('./creative-roles');
 
 // Canonical role label written into show.creativeTeam. src/lib/data-creative.ts
 // ROLE_TO_CATEGORIES is exact-case — writing "playwright" or "Book writer"
@@ -202,6 +203,12 @@ async function verifyCreativeTeamViaSerp(show, proposed, year, sourceTag, opts =
     const name = String(member.name || '').trim();
     if (!name) {
       console.log(`    ❌ Blank/missing name for role "${member.role}" — rejecting`);
+      continue;
+    }
+    // BRO-8655: performers, role words and stock sample names ("John Doe") never
+    // reach SERP, whichever writer called this gate.
+    if (!isCreativeCreditAllowed({ name, role: member.role })) {
+      console.log(`    ❌ "${name}" (${member.role}) is a placeholder, sample name or cast role — rejecting`);
       continue;
     }
     const role = String(member.role || '').toLowerCase();
