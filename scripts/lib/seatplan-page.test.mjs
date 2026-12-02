@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { parseSeatplanPage, seatplanPageMatches, sameVenue, orderCandidates, WEEKLY_SLICES } = require('./seatplan-page.js');
+const { parseSeatplanPage, seatplanPageMatches, sameVenue, orderCandidates, dueThisWeek, WEEKLY_SLICES } = require('./seatplan-page.js');
 
 const ld = obj => `<script type="application/ld+json">${JSON.stringify(obj)}</script>`;
 const event = (venue, endDate) => ld({ '@type': 'TheaterEvent', name: 'X', location: { '@type': 'PerformingArtsTheater', name: venue }, endDate });
@@ -106,4 +106,15 @@ test('weekly runs reach every show within WEEKLY_SLICES weeks (BRO-8692)', () =>
   assert.equal(shows[0].id, 'show-0-west-end-2026', 'input not mutated');
   assert.equal(orderCandidates([], '2026-12-07').length, 0);
   assert.equal(orderCandidates(shows, '').length, shows.length, 'bad date still orders');
+});
+
+test('existing links are re-checked a sixth a week, all within WEEKLY_SLICES weeks (BRO-8692)', () => {
+  // Run 46975887129: re-checking all 58 links used 59 of ~108 requests before
+  // SeatPlan throttled, leaving ~30 lookups for a ~37-show weekly slice.
+  const linked = Array.from({ length: 58 }, (_, i) => ({ id: `linked-${i}-west-end-2026` }));
+  const mondays = Array.from({ length: WEEKLY_SLICES }, (_, i) => new Date(Date.UTC(2026, 11, 7 + 7 * i)).toISOString().slice(0, 10));
+  const weekly = mondays.map(d => dueThisWeek(linked, d));
+  for (const w of weekly) assert.ok(w.length <= Math.ceil(58 / WEEKLY_SLICES), `re-checks ${w.length} in one week`);
+  assert.equal(new Set(weekly.flat().map(s => s.id)).size, linked.length, 'some link is never re-checked');
+  assert.deepEqual(dueThisWeek([], '2026-12-07'), []);
 });

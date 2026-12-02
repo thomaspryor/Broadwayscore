@@ -17,7 +17,7 @@ const path = require('path');
 const https = require('https');
 const { buildLondonSlugVariants } = require('./lib/show-matching');
 const { loadShows, saveShows } = require('./lib/shows-write-guard');
-const { seatplanPageMatches, orderCandidates } = require('./lib/seatplan-page');
+const { seatplanPageMatches, orderCandidates, dueThisWeek } = require('./lib/seatplan-page');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
@@ -149,10 +149,12 @@ async function main() {
   //    The time budget covers this pass too; unchecked links are kept.
   let removed = 0, kept = 0, unchecked = 0;
   const removedIds = new Set();
-  // Same weekly rotation as the lookups, so a throttled run leaves a different
-  // tail unchecked each week.
-  const existing = orderCandidates(pool.filter(hasSeatplan), today);
-  console.log(`Re-checking ${existing.length} existing SeatPlan link(s)\n`);
+  // One sixth a week (all of them for --show): re-checking every link first
+  // used about half of what SeatPlan allows a run, starving the lookups below.
+  const withLink = pool.filter(hasSeatplan);
+  const existing = SINGLE_SHOW ? withLink : dueThisWeek(withLink, today);
+  const notDue = withLink.length - existing.length;
+  console.log(`Re-checking ${existing.length} of ${withLink.length} existing SeatPlan link(s) (the rest are due in later weeks)\n`);
   for (const show of existing) {
     const link = show.ticketLinks.find(l => l.platform === 'SeatPlan');
     if (!link.url || outOfTime()) { unchecked++; continue; }
@@ -223,7 +225,7 @@ async function main() {
   }
 
   console.log(`\n${'='.repeat(60)}`);
-  console.log(`Existing: kept ${kept}, removed ${removed}, not reached ${unchecked} | New: added ${added}, refused (other production) ${refused}, no page ${notFound}, not reached ${skipped}`);
+  console.log(`Existing: kept ${kept}, removed ${removed}, not reached ${unchecked}, due later ${notDue} | New: added ${added}, refused (other production) ${refused}, no page ${notFound}, not reached ${skipped}`);
   console.log(`SeatPlan HTTP statuses: ${JSON.stringify(statusCounts)}${gaveUp ? ' (stopped early: throttled)' : ''}`);
   if (DRY_RUN) console.log('(DRY RUN — nothing saved)');
 }
