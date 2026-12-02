@@ -62,7 +62,7 @@ test('a missing REVIEW.md is reported, not silently dropped', () => {
   try {
     assert.deepEqual(reviewRulesFor('ship-check', empty), { text: '', status: 'missing' });
   } finally {
-    fs.rmSync(empty, { recursive: true, force: true });
+    fs.rmSync(empty, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 });
 
