@@ -287,6 +287,19 @@ function dateEpoch(d) {
   return Number.isFinite(t) ? t : Infinity;
 }
 
+/** Year of a dated url path (/2024/dec/17/, /2013/01/31/), else null. A bare /2024/ is not a date. */
+function datedPathUrlYear(url) {
+  const m = /\/((?:19|20)\d{2})\/(?:0?[1-9]|1[0-2]|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(?:\/|$)/i.exec(String(url || ''));
+  return m ? parseInt(m[1], 10) : null;
+}
+
+/** |publishDate year - urlYear|, or null when the record has no parseable publishDate. */
+function publishYearOffset(d, urlYear) {
+  const t = dateEpoch(d);
+  if (!Number.isFinite(t)) return null;
+  return Math.abs(new Date(t).getUTCFullYear() - urlYear);
+}
+
 /**
  * Choose the canonical member of a mutual duplicateOf pair. PURE — no I/O.
  * Returns { canonical, loser, reason } where canonical/loser are filenames.
@@ -410,6 +423,24 @@ function chooseCanonical(aName, aData, bName, bData) {
     const aWeb = isWebSearchByline(aData), bWeb = isWebSearchByline(bData);
     if (aWeb && !bWeb && !aNameSeen) return pick(bName, aName, 'byline: web-search-invented byline loses to an independently sourced one');
     if (bWeb && !aWeb && !bNameSeen) return pick(aName, bName, 'byline: web-search-invented byline loses to an independently sourced one');
+  }
+
+  // 2c''. Date attestation (BRO-8648). Two different named critics on one
+  // dated-path url (/stage/2024/dec/17/...): the record whose publishDate
+  // year is the url's own year beats one dated 2+ years away. The far-dated
+  // record is a stub from another article that url rediscovery grafted onto
+  // this url (Great Comet: a 2016 "Jesse Green" stub carrying the 2024 Donmar
+  // Guardian url; Back to the Future: a "Paul Raven" 2026-dated copy of Arifa
+  // Akbar's 2021 Guardian review). Score richness then crowned the stub and
+  // the real byline went duplicateOf it. Ranked with the byline checks: it is
+  // evidence about which record the url belongs to, not about processing.
+  if (!aUnknown && !bUnknown && aSlug !== bSlug) {
+    const urlYear = datedPathUrlYear((aData && aData.url) || (bData && bData.url));
+    if (urlYear) {
+      const aOff = publishYearOffset(aData, urlYear), bOff = publishYearOffset(bData, urlYear);
+      if (aOff === 0 && bOff !== null && bOff >= 2) return pick(aName, bName, 'date: only this publishDate matches the url\'s dated path');
+      if (bOff === 0 && aOff !== null && aOff >= 2) return pick(bName, aName, 'date: only this publishDate matches the url\'s dated path');
+    }
   }
 
   // 2d. Text quality (BRO-3570) — empty fullText loses outright, and a
