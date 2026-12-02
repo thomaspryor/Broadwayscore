@@ -88,3 +88,19 @@ test('isStageableNewPath', () => {
   assert.equal(isStageableNewPath('other/x.gz'), false, 'gz only under lane-recordings/');
   assert.equal(isStageableNewPath('.claude/visual-qa/x.json'), false);
 });
+
+// 2026-12-01 (The Dead, 1904 lane run 46783799214): the lane's review-texts checkout is sparse (just <show>/), but the
+// lane also writes held reviews to _pending/<show>/. Plain `git add` refuses paths outside the sparse cone (exit 1), so
+// the whole push failed and every scored file of the night, published ones included, was lost with the runner.
+test('stages new _pending/<show>/ files in a sparse checkout of just <show>/', () => {
+  const origin = makeRepo();
+  const repo = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stage-rt-sparse-')));
+  git(repo, 'clone', '-q', '--sparse', origin, '.');
+  git(repo, 'sparse-checkout', 'set', 'show-2026');
+  fs.writeFileSync(path.join(repo, 'show-2026', 'pagesonstages--m.json'), '{}\n');
+  fs.mkdirSync(path.join(repo, '_pending', 'show-2026'), { recursive: true });
+  fs.writeFileSync(path.join(repo, '_pending', 'show-2026', 'nysr--s.json'), '{}\n');
+  const { added } = stageReviewTexts(repo);
+  assert.deepEqual(added.sort(), ['_pending/show-2026/nysr--s.json', 'show-2026/pagesonstages--m.json']);
+  assert.deepEqual(staged(repo), ['A\t_pending/show-2026/nysr--s.json', 'A\tshow-2026/pagesonstages--m.json']);
+});

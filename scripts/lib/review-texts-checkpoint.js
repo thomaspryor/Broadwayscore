@@ -423,7 +423,7 @@ function checkpointReviewTexts({ repoDir, paths, expected, deleted, message, onL
     if (!rels.length) return { committed: false, pushed: false, commit: null, landed: [], notLanded: vanished };
     // BRO-8276: what HEAD held before our commit (tells a deletion upstream from our own addition).
     const baseBlobs = new Map(rels.map((rel) => [rel, blobOrNull(repo, 'HEAD', rel)]));
-    git(repo, ['add', '-A', '--', ...rels]);
+    git(repo, ['add', '-A', '--sparse', '--', ...rels]); // --sparse: a path outside a sparse cone (_pending/<show>/) must not fail the add (stage-review-texts.js)
     const hasStagedChanges = !gitOk(repo, ['diff', '--cached', '--quiet', '--', ...rels]);
     let committed = false;
     if (hasStagedChanges) {

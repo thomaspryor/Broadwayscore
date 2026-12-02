@@ -97,7 +97,7 @@ function main() {
         // been touched by an earlier step.
         fs.mkdirSync(path.dirname(p), { recursive: true });
         fs.writeFileSync(p, oursRaw);
-        _git(['add', '--', p]);
+        _git(['add', '--sparse', '--', p]); // --sparse: p may sit outside a sparse lane checkout's cone (_pending/<show>/)
       }
       process.stdout.write(`${p}\t${decision}\n`);
     } catch (e) {
