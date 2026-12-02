@@ -19783,7 +19783,7 @@
       "resolvedAt": "2026-10-16T19:45:39.755Z"
     },
     "imageless-scored-show:still-imageless:all": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "1 show(s) still have no image after repeated self-heal attempts",
       "firstSeen": "2026-10-16T19:08:17.110Z",
@@ -19808,7 +19808,9 @@
         "dolly-partons-smoky-mountain-christmas-carol-tour-2026",
         "marie-and-rosetta-west-end-2025"
       ],
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-02T13:22:27.405Z",
+      "resolveReason": "no imageless show in this state"
     },
     "review-gap:opening-window:jane-eyre-rose-kingston-off-west-end-2026": {
       "status": "resolved",
