@@ -543,3 +543,31 @@ test('a ref with no push run resolves a bounded number of hand dispatches, not a
   assert.equal(got, null);
   assert.equal(resolves, 25, `expected exactly 25 job lookups, made ${resolves}`);
 });
+
+test('BRO-8687: a cancelled older-tip push run listed first must not mask the in-progress run for the current tip', () => {
+  const { readLatestLandRun } = require('./land-run-identity.js');
+  const tip = '2de99d351' + 'a'.repeat(31);
+  const old = 'b'.repeat(40);
+  const mk = (id, sha, status, conclusion, created) => ({ id, event: 'push', head_branch: 'land/seatplan-venue', head_sha: sha, run_attempt: 1, status, conclusion, created_at: created, updated_at: created });
+  // Recorded shape: API returns the older cancelled runs ahead of the current-tip run.
+  const payload = [
+    mk(46933000001, old, 'completed', 'cancelled', '2026-12-02T10:05:00Z'),
+    mk(46933961139, tip, 'in_progress', null, '2026-12-02T10:04:00Z'),
+    mk(46932000000, old, 'completed', 'cancelled', '2026-12-02T10:00:00Z'),
+  ];
+  const read = (e) => (e.includes('event=push') ? { workflow_runs: payload } : { workflow_runs: [] });
+  const got = readLatestLandRun('land/seatplan-venue', { repo: 'o/r', read, readText: () => '', cache: new Map(), tipSha: tip });
+  assert.equal(got.id, 46933961139);
+  assert.equal(got.head_sha, tip);
+  // Without a known tip, falls back to the newest run (unchanged behaviour).
+  const fallback = readLatestLandRun('land/seatplan-venue', { repo: 'o/r', read, readText: () => '', cache: new Map() });
+  assert.equal(fallback.id, 46933000001);
+});
+
+test('BRO-8687: pickPushRun tolerates bad timestamps and falls back to newest when the tip is outside the window', () => {
+  const { pickPushRun } = require('./land-run-identity.js');
+  const runs = [{ id: 5, head_sha: 'a', created_at: 'garbage' }, { id: 9, head_sha: 'b', created_at: '2026-12-02T10:00:00Z' }];
+  assert.equal(pickPushRun(runs, 'zzz').id, 9);
+  assert.equal(pickPushRun(runs, 'a').id, 5);
+  assert.equal(pickPushRun([], 'a'), null);
+});

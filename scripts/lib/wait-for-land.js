@@ -230,8 +230,8 @@ const readGhText = (endpoint) => runGhWithFallback(
   [endpoint], { exec: execFileSync, fallbackToken: process.env.GH_FALLBACK_TOKEN },
 );
 
-function readLatestRun(ref, { read = readGhJson, readText = readGhText, cache = cancellationCache } = {}) {
-  const r = readLatestLandRun(ref, { repo, read, readText, cache, maxUncachedResolves: 25 });
+function readLatestRun(ref, { read = readGhJson, readText = readGhText, cache = cancellationCache, tipSha = null } = {}) {
+  const r = readLatestLandRun(ref, { repo, read, readText, cache, maxUncachedResolves: 25, tipSha });
   if (!r) return null;
   let cancellation;
   let jobsUnread = false;
@@ -532,7 +532,7 @@ async function waitLoop(args, deadline) {
         if (args.prodMin && refSha !== lastSha) siteFiles = branchSiteFiles(refSha);
         lastSha = refSha;
       }
-      run = readLatestRun(args.ref);
+      run = readLatestRun(args.ref, { tipSha: refSha });
       v = landVerdict({ refSha, lastSha, run, nowMs: Date.now() });
       errors = 0;
     } catch (err) {

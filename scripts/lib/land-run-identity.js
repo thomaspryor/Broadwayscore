@@ -81,12 +81,30 @@ function resolveLandRun(run, { repo, read, readText, cache = new Map() }) {
 // Callers that wait interactively pass options.maxUncachedResolves; the default
 // stays unbounded so retry tooling that must find old dispatches is unchanged.
 
+// BRO-8687: per_page=1 trusted the list's first row. A force-pushed land ref has
+// several push runs (older tips cancelled as superseded); when the first row was
+// an older tip the in-progress run for the current tip was masked and
+// wait-for-land.js reported NO RUN for 16+ min. Read a window and, when the
+// caller knows the ref's tip, prefer the newest run for exactly that tip.
+function pickPushRun(runs, tipSha) {
+  const list = (runs || []).filter(Boolean);
+  const ts = (r) => { const t = Date.parse(r.created_at); return Number.isNaN(t) ? 0 : t; };
+  const newestFirst = (a, b) => (ts(b) - ts(a)) || (Number(b.id) - Number(a.id));
+  list.sort(newestFirst);
+  if (tipSha) {
+    const forTip = list.find((r) => r.head_sha === tipSha);
+    if (forTip) return forTip;
+  }
+  return list[0] || null;
+}
+
 function readLatestLandRun(ref, options) {
   const { repo, read } = options;
   const cache = options.cache || new Map();
   const maxUncached = options.maxUncachedResolves ?? Infinity;
   let uncached = 0;
-  let latest = read(`repos/${repo}/actions/workflows/land.yml/runs?branch=${encodeURIComponent(ref)}&event=push&per_page=1`).workflow_runs?.[0] || null;
+  let latest;
+  latest = pickPushRun(read(`repos/${repo}/actions/workflows/land.yml/runs?branch=${encodeURIComponent(ref)}&event=push&per_page=30`).workflow_runs, options.tipSha);
   for (let page = 1; page <= 3; page += 1) {
     const runs = read(`repos/${repo}/actions/workflows/land.yml/runs?event=workflow_dispatch&per_page=100&page=${page}`).workflow_runs || [];
     for (const run of runs) {
@@ -103,4 +121,4 @@ function readLatestLandRun(ref, options) {
   return latest;
 }
 
-module.exports = { landIdentityFromChecks, resolveLandRun, readLatestLandRun };
+module.exports = { landIdentityFromChecks, resolveLandRun, readLatestLandRun, pickPushRun };
