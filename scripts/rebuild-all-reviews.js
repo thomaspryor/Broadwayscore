@@ -1475,7 +1475,7 @@ function finishPullQuote(raw) {
 // re-runs that probe and fails when the prelude touches a field missing here.
 const PULL_QUOTE_TIER_FIELDS = Object.freeze([
   '_authorMismatch', 'aggregatorStars', 'allowCrossMarket', 'allowEarlyDate', 'bwwExcerpt', 'category', 'contentTier',
-  'contentTierReason', 'criticName', 'dtliExcerpt', 'fetchMethod', 'firstSeenAt', 'fullText', 'fullTextRecoveredFrom',
+  'contentTierReason', 'corroboratedComplete', 'criticName', 'dtliExcerpt', 'fetchMethod', 'firstSeenAt', 'fullText', 'fullTextRecoveredFrom',
   'fullTextTrimmed', 'fullTextWrongAuthor', 'garbageFullText', 'garbageFullTextNote', 'garbageReason',
   'humanReviewedWrongProduction', 'isFullReview', 'lboRoundupExcerpt', 'manualContentTier', 'metaExcerpt',
   'multiShowSplitChild', 'multiShowSplitParent', 'nycTheatreExcerpt', 'originalScore', 'originalScoreNormalized',
