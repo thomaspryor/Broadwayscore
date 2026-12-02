@@ -49,9 +49,19 @@ function canonicalVenue(show) {
 // different house that merely starts the same ("Park" / "Park Avenue Armory")
 // never matches. Stricter-by-suffix cousin of retire-show-action.js sameHouse().
 const ROOM_WORDS = new Set(['main', 'stage', 'studio', 'theatre', 'theater', 'house', 'hall', 'room', 'space', 'upstairs', 'downstairs']);
+// BRO-8683: one house, two spellings. "Theatre Royal Haymarket" / "Haymarket, Theatre Royal" is
+// the same words in another order, and the Shaftesbury Theatre is renamed the Judi Dench Theatre
+// from Feb 2027. Either hid London twin pairs from the exact-venue check below.
+const HOUSE_RENAMES = [[/\bjudi dench\b/, 'shaftesbury']];
+function houseWordKey(v) {
+  let k = v;
+  for (const [re, to] of HOUSE_RENAMES) k = k.replace(re, to);
+  return k.split(' ').filter(Boolean).sort().join(' ');
+}
 function sameVenueOrRoom(va, vb) {
   if (!va || !vb || va === 'tba' || vb === 'tba') return false;
   if (va === vb) return true;
+  if (houseWordKey(va) === houseWordKey(vb)) return true;
   const [short, long] = va.length <= vb.length ? [va, vb] : [vb, va];
   if (!long.startsWith(`${short} `)) return false;
   return long.slice(short.length).trim().split(/\s+/).every((w) => ROOM_WORDS.has(w) || /^\d+$|^[a-z]$/.test(w));
@@ -68,6 +78,17 @@ function datesOverlap(a, b) {
   const ae = a.closingDate || as;
   const be = b.closingDate || bs;
   return as <= be && bs <= ae;
+}
+
+// BRO-8683: "Feeling Afraid" (announced, no dates, no ticket link) sat beside the dated "Feeling
+// Afraid As If Something Terrible Is Going To Happen" at the same house. A row with no run date at
+// all cannot overlap anything, so datesOverlap hid it. Only the dateless side of a pair counts.
+function undatedStray(a, b) {
+  const noDates = (s) => !s.previewsStartDate && !s.openingDate && !s.closingDate;
+  // A CLOSED dated run is history, so a later announcement is a new run ("Grown-Up Nights!
+  // Fraggle Rock" closed in June, the family run is announced), not a stray of it.
+  const live = (s) => !!runStart(s) && s.status !== 'closed';
+  return (noDates(a) && live(b)) || (noDates(b) && live(a));
 }
 
 function rawTitleTokens(show) {
@@ -225,7 +246,7 @@ function findTitleFragmentDupes(shows) {
       const b = shows[j];
       const v = canonicalVenue(a);
       if (!sameVenueOrRoom(v, canonicalVenue(b))) continue;
-      if (!datesOverlap(a, b)) continue;
+      if (!datesOverlap(a, b) && !undatedStray(a, b)) continue;
       if (isStrictTitleSubset(a, b)) {
         dupes.push({
           a: a.id,

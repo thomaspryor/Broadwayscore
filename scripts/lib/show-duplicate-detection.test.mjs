@@ -118,3 +118,46 @@ test('an "@ building" venue tail and a leading "the" do not hide a dupe (Going B
     show({ id: 'b', title: 'GOING BACHARACH', venue: 'Theater B @ The West Side Y' }),
   ]).length, 0);
 });
+
+// BRO-8683: the London twin pairs the guard missed. Each case fails with the fix reverted.
+test('same house in another word order is one venue ("Theatre Royal Haymarket" ~ "Haymarket, Theatre Royal")', () => {
+  const shows = [
+    show({ id: 'little-dancer-a-new-musical-west-end-2027', title: 'Little Dancer: A New Musical', venue: 'Theatre Royal Haymarket', previewsStartDate: '2027-02-15', openingDate: null, closingDate: '2027-03-27' }),
+    show({ id: 'little-dancer-off-west-end-2027', title: 'Little Dancer', venue: 'Haymarket, Theatre Royal', previewsStartDate: '2027-02-15', openingDate: '2027-02-18', closingDate: '2027-03-27' }),
+  ];
+  assert.equal(findTitleFragmentDupes(shows).length, 1);
+});
+
+test('the Shaftesbury and its Judi Dench Theatre rename are one venue (The Notebook)', () => {
+  const shows = [
+    show({ id: 'the-notebook-off-west-end-2027', title: 'The Notebook', venue: 'Judi Dench Theatre', previewsStartDate: '2027-03-10', openingDate: '2027-04-13', closingDate: null }),
+    show({ id: 'the-notebook-a-new-musical-west-end-2027', title: 'The Notebook – A New Musical', venue: 'Shaftesbury Theatre', previewsStartDate: '2027-03-10', openingDate: null, closingDate: '2027-12-11' }),
+  ];
+  assert.equal(findTitleFragmentDupes(shows).length, 1);
+});
+
+test('a dateless stray of a dated run at the same house is a duplicate (Feeling Afraid)', () => {
+  const shows = [
+    show({ id: 'feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026', title: 'Feeling Afraid As If Something Terrible Is Going To Happen', venue: 'The Other Palace - Main Theatre', previewsStartDate: '2026-11-19', openingDate: '2026-11-27', closingDate: '2027-01-10' }),
+    show({ id: 'feeling-afraid-off-west-end-2026', title: 'Feeling Afraid', venue: 'The Other Palace', previewsStartDate: null, openingDate: null, closingDate: null }),
+  ];
+  assert.equal(findTitleFragmentDupes(shows).length, 1);
+});
+
+test('different houses with similar words stay distinct, and two dateless rows are not paired', () => {
+  const shows = [
+    show({ id: 'a', title: 'Little Dancer: A New Musical', venue: 'Royal Theatre', previewsStartDate: '2027-02-15', openingDate: null }),
+    show({ id: 'b', title: 'Little Dancer', venue: 'Theatre Royal Haymarket', previewsStartDate: '2027-02-15', openingDate: null }),
+    show({ id: 'c', title: 'Little Dancer: A New Musical', venue: 'Haymarket Theatre', previewsStartDate: null, openingDate: null, closingDate: null }),
+    show({ id: 'd', title: 'Little Dancer', venue: 'Haymarket Theatre', previewsStartDate: null, openingDate: null, closingDate: null }),
+  ];
+  assert.equal(findTitleFragmentDupes(shows).length, 0);
+});
+
+test('a dateless announcement beside a CLOSED run is a new run, not a stray (Fraggle Rock Grown-Up Nights)', () => {
+  const shows = [
+    show({ id: 'grown-up-nights-fraggle', title: "Grown-Up Nights! Fraggle Rock: Back to the Rock LIVE", venue: 'New Victory Theater', status: 'closed', previewsStartDate: '2026-06-12', openingDate: null, closingDate: '2026-06-21' }),
+    show({ id: 'fraggle', title: 'Fraggle Rock: Back to the Rock LIVE', venue: 'New Victory Theater', status: 'announced', previewsStartDate: null, openingDate: null, closingDate: null }),
+  ];
+  assert.equal(findTitleFragmentDupes(shows).length, 0);
+});
