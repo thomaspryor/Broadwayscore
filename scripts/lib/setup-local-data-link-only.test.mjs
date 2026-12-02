@@ -65,7 +65,7 @@ test('link-only leaves a dirty clone alone (no fast-forward)', () => {
 
 test('link-only refreshes a clean depth-1 (cloud-style) clone, where ff-only cannot prove ancestry', () => {
   const f = fixture();
-  fs.rmSync(f.clone, { recursive: true, force: true });
+  fs.rmSync(f.clone, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   // The fixture pushed commit two after the clone; a fresh shallow clone of one commit back is not possible, so
   // shallow-clone now, then advance origin once more.
   git(f.tmp, 'clone', '-q', '--depth', '1', `file://${path.join(f.tmp, 'origin.git')}`, f.clone);
