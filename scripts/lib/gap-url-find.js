@@ -26,6 +26,11 @@ const STOP = new Set(['the', 'and', 'for', 'with', 'from', 'your', 'our', 'a', '
   'musical', 'play', 'new', 'review', 'theatre', 'theater', 'broadway', 'london', 'west', 'end', 'revival', 'tour']);
 
 const METHODS = Object.freeze(['AGG_LINK', 'OUTLET_SITEMAP', 'WAYBACK_CDX', 'COMMON_CRAWL', 'SERP', 'SLUG_GUESS']);
+// BRO-8690: the order a live URL_FIND runs them: local and one-fetch methods
+// first, the slow public indexes next, the paid search last, so a review
+// found cheaply never spends a paid search. METHODS keeps its order (ledger
+// and progress readers iterate it).
+const URL_FIND_RUN_ORDER = Object.freeze(['AGG_LINK', 'OUTLET_SITEMAP', 'SLUG_GUESS', 'WAYBACK_CDX', 'COMMON_CRAWL', 'SERP']);
 
 function asciiFold(s) { return String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, ''); }
 
@@ -360,6 +365,14 @@ function aggregatorFilesFor(showId, archiveDir, deps) {
   return out;
 }
 
+/** Resolve `p`, or `onLate` once the deadline passes (the call itself runs on; its spend is already counted). */
+function withBudget(p, deadlineMs, onLate) {
+  if (deadlineMs == null) return p;
+  let t;
+  const late = new Promise((r) => { t = setTimeout(() => r(onLate), Math.max(0, deadlineMs - Date.now())); if (t.unref) t.unref(); });
+  return Promise.race([p, late]).finally(() => clearTimeout(t));
+}
+
 /**
  * Run one method for one review. Returns {method, candidates[], error?, cost}.
  * `ctx` = { review, show, title, profile, hosts, archiveDir, templates, serpKeys, allowPaid }
@@ -367,6 +380,10 @@ function aggregatorFilesFor(showId, archiveDir, deps) {
 async function runMethod(method, ctx, deps = defaultDeps()) {
   const { review, show, title, profile } = ctx;
   const res = { method, candidates: [], tried: [], error: null, paid: 0 };
+  // BRO-8690: the method's time budget for this review (ctx.budgetMs overrides; 0 = none).
+  const budget = ctx.budgetMs != null ? ctx.budgetMs : methodBudgetMs(method);
+  const deadlineMs = budget > 0 ? Date.now() + budget : null;
+  const outOfTime = () => deadlineMs != null && Date.now() >= deadlineMs - 3000;
   try {
     if (method === 'AGG_LINK') {
       const files = aggregatorFilesFor(review.showId, ctx.archiveDir, deps);
@@ -385,9 +402,10 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
       if (!ad) { res.tried.push('no sitemap adapter for outlet'); return res; }
       const w = dateWindow(review, show);
       for (const day of sitemapDays(w)) {
+        if (outOfTime()) { res.error = `${method} method_time_budget`; break; }
         const u = ad(day);
         res.tried.push(u);
-        let xml; try { xml = await deps.fetchText(u, { timeoutMs: 60000 }); } catch (e) { res.error = `sitemap ${day}: ${e.message}`; continue; }
+        let xml; try { xml = await deps.fetchText(u, { timeoutMs: deadlineMs != null ? Math.max(1000, Math.min(60000, deadlineMs - Date.now())) : 60000 }); } catch (e) { res.error = `sitemap ${day}: ${e.message}`; continue; }
         for (const loc of parseSitemapLocs(xml)) if (slugTitleScore(loc, title) >= 0.5) res.candidates.push({ url: loc.replace('dailymail.com', 'dailymail.co.uk'), via: day });
       }
     } else if (method === 'WAYBACK_CDX' || method === 'COMMON_CRAWL') {
@@ -404,14 +422,16 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
       for (const qs of stages) {
         if (res.blocked) break;
         for (const q of qs) {
+          // BRO-8690: out of time: the rest of the queries are unsearched (counted as errors, so the method stays open).
+          if (outOfTime()) { ran++; errors++; res.error = `${method} method_time_budget`; continue; }
           res.tried.push(q);
           ran++;
           let txt;
-          try { txt = await fetchIndexWithRetry(q, deps, { ...(deps.indexRetry || {}), method }); } catch (e) {
+          try { txt = await fetchIndexWithRetry(q, deps, { ...(deps.indexRetry || {}), method, deadlineMs }); } catch (e) {
             // BRO-8000: auth refusal blocks every query on this route; stop, and never read it as "no capture".
             if (e.kind === 'archive_auth_required') { res.error = 'archive_auth_required'; res.blocked = 'archive_auth_required'; errors++; break; }
             // The Common Crawl index answers 404 for "no captures": an empty result, not an outage.
-            if (method === 'COMMON_CRAWL' && e.status === 404) { txt = ''; } else { errors++; res.error = e.indexDown ? 'index_down_this_run' : `${method} ${e.message}`; continue; }
+            if (method === 'COMMON_CRAWL' && e.status === 404) { txt = ''; } else { errors++; res.error = e.indexDown ? 'index_down_this_run' : e.timeBudget ? `${method} method_time_budget` : `${method} ${e.message}`; continue; }
           }
           res.candidates.push(...(method === 'WAYBACK_CDX' ? parseCdxCandidates(txt, title) : parseCcCandidates(txt, title)));
         }
@@ -425,8 +445,9 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
       const { scrapingBeeKey = '', brightDataKey = '' } = ctx.serpKeys || {};
       if (!scrapingBeeKey && !brightDataKey) { res.error = 'no_serp_key'; return res; }
       res.paid++;
-      const found = await deps.discoverCorrectUrl({ showId: review.showId, outletId: review.outletId, outlet: review.outlet, url: '', criticName: review.criticName, source: review.source }, scrapingBeeKey, { brightDataKey });
+      const found = await withBudget(deps.discoverCorrectUrl({ showId: review.showId, outletId: review.outletId, outlet: review.outlet, url: '', criticName: review.criticName, source: review.source }, scrapingBeeKey, { brightDataKey }), deadlineMs, '__URL_FIND_TIME_BUDGET__');
       res.tried.push('discoverCorrectUrl');
+      if (found === '__URL_FIND_TIME_BUDGET__') { res.error = `${method} method_time_budget`; return res; }
       if (found === '__SERP_UNAVAILABLE__') res.error = 'serp_unavailable';
       else if (found) res.candidates.push({ url: typeof found === 'string' ? found : found.url });
     } else if (method === 'SLUG_GUESS') {
@@ -446,8 +467,32 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
  * with backoff; a final failure is the caller's non-evidence `error`, never a
  * "nothing found".
  */
-let lastIndexCallMs = 0;
 const INDEX_MIN_GAP_MS = 4000;
+// BRO-8690: pacing is per index (Wayback and Common Crawl are different
+// servers; one shared clock made each wait on the other), and a caller
+// reserves its slot before it sleeps, so concurrent URL_FIND searches queue
+// at the gap instead of all waking on the same tick and bursting.
+const nextIndexSlotMs = {};
+function reserveIndexSlot(key, now = Date.now(), gapMs = INDEX_MIN_GAP_MS) {
+  const k = key || '_';
+  const at = Math.max(now, nextIndexSlotMs[k] || 0);
+  nextIndexSlotMs[k] = at + gapMs;
+  return at - now;
+}
+function resetIndexPacing() { for (const k of Object.keys(nextIndexSlotMs)) delete nextIndexSlotMs[k]; }
+// BRO-8690: a method's whole lookup for one review has a time budget. The
+// nightly measured ~2 min per review (2026-12-02: 282s, 238s, 224s) with one
+// Wayback query allowed 90s and retried; a review that runs out its budget
+// leaves the method 'error' (open, retried another night), never "no capture".
+const METHOD_BUDGET_MS = Object.freeze({ OUTLET_SITEMAP: 45000, WAYBACK_CDX: 75000, COMMON_CRAWL: 40000, SERP: 60000 });
+const methodBudgetMs = (m, env = process.env) => {
+  const n = Number(env[`GAP_URL_FIND_${m}_BUDGET_MS`]);
+  return Number.isFinite(n) && n > 0 ? n : (METHOD_BUDGET_MS[m] || 0);
+};
+/** True while `method`'s index breaker is open (fail-fast window): the review skips it with no call at all. */
+function indexBreakerOpen(method, { breaker = defaultIndexBreaker, now = Date.now } = {}) {
+  return (breaker[method] || 0) >= INDEX_BREAKER_LIMIT && now() < (breaker[`${method}:openUntil`] || 0);
+}
 // Circuit breaker: after INDEX_BREAKER_LIMIT consecutive transient failures
 // for a method, its index queries fail fast ('index_down_this_run', an error,
 // so METHOD_DONE never counts it) for a cool-down, then ONE probe query runs:
@@ -468,7 +513,7 @@ function resetIndexBreaker(b = defaultIndexBreaker) { for (const k of Object.key
 const HEAVY_FAILURE_WEIGHT = 0.5;
 const isHeavyFailure = (e) => !!e && (e.status === 504 || e.name === 'TimeoutError' || e.name === 'AbortError' || (!e.status && /aborted|timeout/i.test(String(e.message || ''))));
 function indexDownError() { const e = new Error('index_down_this_run'); e.indexDown = true; return e; }
-async function fetchIndexWithRetry(q, deps, { tries = 2, baseMs = 10000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), method = null, now = Date.now, cooldownMs = INDEX_BREAKER_COOLDOWN_MS, maxCooldownMs = INDEX_BREAKER_MAX_COOLDOWN_MS } = {}) {
+async function fetchIndexWithRetry(q, deps, { tries = 2, baseMs = 10000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), method = null, now = Date.now, cooldownMs = INDEX_BREAKER_COOLDOWN_MS, maxCooldownMs = INDEX_BREAKER_MAX_COOLDOWN_MS, timeoutMs = 90000, deadlineMs = null } = {}) {
   let last;
   const breaker = (deps && deps.indexBreaker) || defaultIndexBreaker;
   const openKey = `${method}:openUntil`;
@@ -484,15 +529,24 @@ async function fetchIndexWithRetry(q, deps, { tries = 2, baseMs = 10000, sleep =
   const n = probing ? 1 : tries;
   for (let i = 0; i < n; i++) {
     // Pace index calls: heavy prefix scans in a burst draw 503s.
-    const wait = lastIndexCallMs + INDEX_MIN_GAP_MS - Date.now();
+    const wait = reserveIndexSlot(method);
     if (wait > 0) await sleep(wait);
-    lastIndexCallMs = Date.now();
+    // BRO-8690: the method's budget for this review caps the query's own time.
+    // Out of time is not an index failure (the breaker is not touched).
+    let tmo = timeoutMs;
+    if (deadlineMs != null) {
+      const left = deadlineMs - Date.now();
+      if (left < 3000) { const e = new Error('method_time_budget'); e.timeBudget = true; throw e; }
+      tmo = Math.min(tmo, left);
+    }
     try {
-      const out = await deps.fetchText(q, { timeoutMs: 90000 });
+      const out = await deps.fetchText(q, { timeoutMs: tmo });
       if (method) { breaker[method] = 0; delete breaker[openKey]; delete breaker[coolKey]; }
       return out;
     } catch (e) {
       last = e;
+      // A timeout our own budget shortened says nothing about the index.
+      if (tmo < timeoutMs && !e.status && isHeavyFailure(e)) { e.timeBudget = true; throw e; }
       const transient = !e.status || [429, 500, 502, 503, 504].includes(e.status);
       if (!transient) throw e;
       const heavy = isHeavyFailure(e);
@@ -979,7 +1033,7 @@ module.exports = {
   fallbackUrlFindSlot,
   probeLedgerRow,
   buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, METHOD_DONE, URL_FIND_POLICY, fetchIndexWithRetry, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes,
-  METHODS, SITEMAP_ADAPTERS, titleTokens, pathWords, slugTitleScore, dateWindow, learnOutletProfile, extractOutboundLinks,
+  METHODS, URL_FIND_RUN_ORDER, METHOD_BUDGET_MS, methodBudgetMs, indexBreakerOpen, reserveIndexSlot, resetIndexPacing, withBudget, INDEX_MIN_GAP_MS, SITEMAP_ADAPTERS, titleTokens, pathWords, slugTitleScore, dateWindow, learnOutletProfile, extractOutboundLinks,
   rankCandidates, cdxFilterToken, waybackQueries, learnTitleStartDirs, titleStartQueries, yearWindow, parseCdxCandidates, learnSlugTemplates, slugify, sitemapDays,
   parseSitemapLocs, aggregatorFilesFor, runMethod, defaultDeps, commonCrawlQueries, parseCcCandidates, setCcCollections,
 };

@@ -298,6 +298,14 @@ let urlFindEnv = null;
 // night's BD_REQ_BUDGET before PAID_FETCH (the paywall route) runs.
 let urlFindBdUsed = 0;
 const urlFindBdLeft = () => { const n = parseInt(process.env.GAP_URL_FIND_BD_MAX || '8', 10); return urlFindBdUsed < (Number.isFinite(n) ? n : 8); };
+// BRO-8690: URL_FIND searches run concurrently, so a paid slot is reserved
+// (checked and counted in one synchronous step) before the await and handed
+// back when it went unused. Check-then-count across an await let N parallel
+// reviews all pass the check and overspend the cap by N-1.
+function reserveUrlFindSerp() { if (urlFindSerpUsed >= urlFindSerpMax()) return false; urlFindSerpUsed++; return true; }
+function reserveUrlFindBd() { if (!urlFindBdLeft()) return false; urlFindBdUsed++; return true; }
+function urlFindPaidUsed() { return { serp: urlFindSerpUsed, bd: urlFindBdUsed }; }
+function resetUrlFindPaid() { urlFindSerpUsed = 0; urlFindBdUsed = 0; }
 const URL_FIND_CANDIDATES_PER_METHOD = 3;
 // Gate refusals that say the page is NOT this review (vs. "is it, but unreadable").
 const URL_IDENTITY_REFUSALS = new Set(['identity_unproven', 'url_change_refused', 'show_not_mentioned', 'wrong_article', 'byline_conflict', 'date_implausible', 'multi_show_no_section', 'blocklisted', 'non_review_url', 'non_review_text']);
@@ -350,6 +358,7 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
   if (!profile.hosts.length) profile.hosts = hosts.slice(0, 2);
   // freeOnly (a free-only URL_FIND slot, BRO-7171 item c): no paid SERP, no
   // Bright Data fetch. SERP then reads 'skipped_paid', which never counts as done.
+  // Paid SERP runs last (URL_FIND_RUN_ORDER); its slot is reserved when it runs.
   const serpLeft = !freeOnly && urlFindSerpUsed < urlFindSerpMax();
   const ctx = { review: { ...review, showId }, show, title, profile, hosts, archiveDir: env.archiveDir, templates: UF.learnSlugTemplates(ce.samples), titleDirs: UF.learnTitleStartDirs(ce.samples), serpKeys, allowPaid: serpLeft };
   const status = {};
@@ -361,11 +370,21 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
   // BRO-7962 review: each method's status if its walled links turn out dead,
   // so a browser 404 never marks a method done that had unread or errored links.
   const methodsIfWalledRefused = {};
-  for (const m of only || UF.METHODS) {
+  // BRO-8690: where each review's time goes (ms per method, candidate fetches included), for the ledger.
+  const timings = {};
+  const order = only ? UF.URL_FIND_RUN_ORDER.filter((m) => only.includes(m)).concat(only.filter((m) => !UF.URL_FIND_RUN_ORDER.includes(m))) : UF.URL_FIND_RUN_ORDER;
+  for (const m of order) {
+    const mStart = Date.now();
+    try {
     if (m === 'SERP' && !serpLeft) { status[m] = 'skipped_paid'; continue; }
+    // BRO-8690: an open index breaker fails every query fast anyway; skip the
+    // method with no call (no collinfo fetch, no pacing slot) while it is open.
+    if ((m === 'WAYBACK_CDX' || m === 'COMMON_CRAWL') && !(ufDeps && ufDeps.indexBreaker) && UF.indexBreakerOpen(m)) { status[m] = 'error'; methodErrors[m] = 'index_down_this_run'; continue; }
     if (m === 'COMMON_CRAWL') { try { await ensureCcCollections(UF); } catch (e) { status[m] = 'error'; methodErrors[m] = `collinfo: ${String(e.message).slice(0, 140)}`; continue; } }
-    const r = await UF.runMethod(m, ctx, ufDeps || undefined);
-    if (m === 'SERP' && r.paid) urlFindSerpUsed++;
+    let serpHeld = false;
+    if (m === 'SERP') { serpHeld = reserveUrlFindSerp(); if (!serpHeld) { status[m] = 'skipped_paid'; continue; } }
+    const r = await UF.runMethod(m, { ...ctx, allowPaid: m === 'SERP' ? serpHeld : ctx.allowPaid }, ufDeps || undefined);
+    if (serpHeld && !r.paid) urlFindSerpUsed--;
     if (r.error) methodErrors[m] = String(r.error).slice(0, 160);
     // A typed blocked route (IA CDX needs auth) is not evidence: its own status, never done.
     if (r.blocked && !r.candidates.length) { status[m] = r.blocked; continue; }
@@ -380,7 +399,10 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
     let walledSeen = false;
     for (const cand of fresh.slice(0, URL_FIND_CANDIDATES_PER_METHOD)) {
       tried.add(cand.url.replace(/\/$/, ''));
-      const got = await UF.fetchCandidateText(cand.url, { allowBd: !freeOnly && urlFindBdLeft(), onPaid: () => { urlFindBdUsed++; }, subscriberOutlet: subscriberOutlet(review.outletId) }, (ufDeps && ufDeps.fetchDeps) || null);
+      const bdHeld = !freeOnly && reserveUrlFindBd();
+      let bdSpent = false;
+      let got;
+      try { got = await UF.fetchCandidateText(cand.url, { allowBd: bdHeld, onPaid: () => { bdSpent = true; }, subscriberOutlet: subscriberOutlet(review.outletId) }, (ufDeps && ufDeps.fetchDeps) || null); } finally { if (bdHeld && !bdSpent) urlFindBdUsed--; }
       if (!got.ok) {
         // Refused only when every route answered with evidence (404, no
         // capture, extractor null); a timeout or budget cap leaves it open.
@@ -397,7 +419,8 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
       });
       if (d.ok || d.code === 'dry_run_needs_llm') {
         status[m] = 'found';
-        return { ok: true, rawText: got.rawText, url: cand.url, html: got.html, via: `url-find:${m}:${got.via}`, methods: status, foundBy: m, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodErrors };
+        timings[m] = Date.now() - mStart;
+        return { ok: true, rawText: got.rawText, url: cand.url, html: got.html, via: `url-find:${m}:${got.via}`, methods: status, foundBy: m, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodErrors, timings };
       }
       if (URL_IDENTITY_REFUSALS.has(d.code)) { refusedCandidates.push(cand.url); continue; }
       // BRO-7986: the record's url is pinned and this link is not a cosmetic
@@ -416,8 +439,9 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
     if (r.error && st === 'candidates_refused') st = 'error';
     if (walledSeen) methodsIfWalledRefused[m] = st;
     status[m] = walledSeen ? 'found_unreadable' : st;
+    } finally { if (!(m in timings)) timings[m] = Date.now() - mStart; }
   }
-  return { ok: false, ...UF.urlFindOutcome(status, foundUnreadable), methods: status, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodErrors };
+  return { ok: false, ...UF.urlFindOutcome(status, foundUnreadable), methods: status, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodErrors, timings };
 }
 
 async function ensureCcCollections(UF) {
@@ -430,4 +454,4 @@ async function ensureCcCollections(UF) {
   ensureCcCollections.done = true;
 }
 
-module.exports = { FREE_TIERS, WALLED_REASONS, URL_IDENTITY_REFUSALS, walledReason, walledFetchError, refetchFree, archive, browserSession, urlRediscover, paidFetch, urlFind, outcomeForFetchError, fromHtml, defaultDeps, deadUrlStampPatch, DEAD_URL_REASONS };
+module.exports = { reserveUrlFindSerp, reserveUrlFindBd, urlFindPaidUsed, resetUrlFindPaid, FREE_TIERS, WALLED_REASONS, URL_IDENTITY_REFUSALS, walledReason, walledFetchError, refetchFree, archive, browserSession, urlRediscover, paidFetch, urlFind, outcomeForFetchError, fromHtml, defaultDeps, deadUrlStampPatch, DEAD_URL_REASONS };
