@@ -97,7 +97,8 @@ async function checkPage(browser, vp, spec, shotsDir) {
   const stats = attempts[attempts.length - 1].stats;
   const neterr = attempts.every((a) => a.neterr);
   const outage = attempts.every((a) => a.verdict === 'outage');
-  return { stats, neterr, outage, label: `${spec.label} (${vp.name})`, path: spec.path, viewport: vp.name, ...final, tries: attempts.length };
+  const retried = attempts.slice(0, -1).flatMap((a) => a.problems);
+  return { stats, neterr, outage, retried, label: `${spec.label} (${vp.name})`, path: spec.path, viewport: vp.name, ...final, tries: attempts.length };
 }
 
 async function recentShowSpec(browser) {
@@ -145,7 +146,7 @@ async function main() {
   } finally { if (browser) await browser.close().catch(() => {}); }
   results = escalateSiteDown(results);
   const code = exitCodeFor(results);
-  for (const r of results) console.log(`${r.verdict.padEnd(12)} ${r.label.padEnd(44)} ${r.problems.join('; ') || (r.stats ? `badges=${r.stats.badges} text=${r.stats.text}` : '')}`);
+  for (const r of results) console.log(`${r.verdict.padEnd(12)} ${r.label.padEnd(44)} ${r.problems.join('; ') || (r.stats ? `badges=${r.stats.badges} text=${r.stats.text}` : '')}${r.retried && r.retried.length ? `  [first try: ${r.retried.join('; ')}]` : ''}`);
   console.log(`exit ${code} (${dry ? 'dry-run' : 'live'})`);
   if (args.json) writeFileSync(String(args.json), JSON.stringify({ checkedAt: new Date().toISOString(), base: BASE, code, results }, null, 2) + '\n');
   if (args['route-alerts'] && !dry) {
