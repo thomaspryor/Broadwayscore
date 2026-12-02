@@ -1,0 +1,57 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { matchUntaggedListing } = require('./todaytix-untagged-match.js');
+
+const row = (id, title, venue, category = 'off-broadway', status = 'upcoming') => ({ id, title, venue, category, status });
+
+// Real listings TodayTix left untagged, Dec 2026 (BRO-8682).
+const rumors = { id: 48409, displayName: "Neil Simon's Rumors", venue: { name: 'Robert W. Wilson MCC Theater Space' } };
+const billy = { id: 48501, displayName: 'We’re Gonna Kill Billy', venue: { name: 'Royal Court' } };
+const apple = { id: 48294, displayName: 'The Apple Boys', venue: { name: 'The Duke on 42nd Street' } };
+
+test('exact title + agreeing venue matches (NYC and London)', () => {
+  const shows = [row('neil-simons-rumors-off-broadway-2027', "Neil Simon's Rumors", 'Robert W. Wilson MCC Theater Space')];
+  assert.equal(matchUntaggedListing(rumors, shows, 1)?.id, 'neil-simons-rumors-off-broadway-2027');
+  const we = [row('were-gonna-kill-billy-off-west-end-2027', 'We’re Gonna Kill Billy', 'Royal Court Theatre Upstairs', 'off-west-end')];
+  assert.equal(matchUntaggedListing(billy, we, 2)?.id, 'were-gonna-kill-billy-off-west-end-2027');
+  const ap = [row('the-apple-boys-off-broadway-2027', 'The Apple Boys', 'Duke on 42nd Street')];
+  assert.equal(matchUntaggedListing(apple, ap, 1)?.id, 'the-apple-boys-off-broadway-2027');
+});
+
+test('same title at a different venue is refused (venue guard)', () => {
+  // TodayTix NYC lists "Little Shop of Horrors" at the Westside Theatre; our
+  // Manchester or Chicago productions must never inherit it.
+  const lsoh = { id: 24608, displayName: 'Little Shop of Horrors', venue: { name: 'Westside Theatre' } };
+  const shows = [row('lsoh-ob-other', 'Little Shop of Horrors', 'Lucille Lortel Theatre')];
+  assert.equal(matchUntaggedListing(lsoh, shows, 1), null);
+});
+
+test('subtitle or partial title is refused (no contains fallback)', () => {
+  const shows = [row('rumors-x', 'Rumors', 'Robert W. Wilson MCC Theater Space')];
+  assert.equal(matchUntaggedListing(rumors, shows, 1), null);
+});
+
+test('wrong market, closed rows and duplicate pairs are refused', () => {
+  const tour = [row('rumors-tour', "Neil Simon's Rumors", 'Robert W. Wilson MCC Theater Space', 'tour')];
+  assert.equal(matchUntaggedListing(rumors, tour, 1), null);
+  const closed = [row('rumors-old', "Neil Simon's Rumors", 'Robert W. Wilson MCC Theater Space', 'off-broadway', 'closed')];
+  assert.equal(matchUntaggedListing(rumors, closed, 1), null);
+  const london = [row('rumors-ldn', "Neil Simon's Rumors", 'Robert W. Wilson MCC Theater Space', 'off-west-end')];
+  assert.equal(matchUntaggedListing(rumors, london, 1), null);
+  const dup = [
+    row('rumors-a', "Neil Simon's Rumors", 'MCC Theater Space'),
+    row('rumors-b', "Neil Simon's Rumors", 'Robert W. Wilson MCC Theater Space'),
+  ];
+  assert.equal(matchUntaggedListing(rumors, dup, 1), null);
+});
+
+test('missing venue on either side is refused; unknown location is refused', () => {
+  const shows = [row('r', "Neil Simon's Rumors", '')];
+  assert.equal(matchUntaggedListing(rumors, shows, 1), null);
+  const noVenue = { ...rumors, venue: null };
+  assert.equal(matchUntaggedListing(noVenue, [row('r', "Neil Simon's Rumors", 'MCC')], 1), null);
+  assert.equal(matchUntaggedListing(rumors, [row('r', "Neil Simon's Rumors", 'Robert W. Wilson MCC Theater Space')], 6), null);
+});
