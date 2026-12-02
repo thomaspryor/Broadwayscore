@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-11-29",
+  "asOf": "2026-11-30",
   "shadow": false,
   "checks": [
     {
@@ -42,39 +42,39 @@
       "key": "affiliate:zero-conversions",
       "label": "7-day zero-conversion ceiling",
       "verdict": "pass",
-      "reason": "36 conversions in trailing 7d"
+      "reason": "35 conversions in trailing 7d"
     },
     {
       "key": "affiliate:click-flow-collapse",
       "label": "Site ticket-click flow",
       "verdict": "pass",
-      "reason": "888/921 = 96% of peak, above the 20% floor"
+      "reason": "892/921 = 97% of peak, above the 20% floor"
     },
     {
       "key": "affiliate:impact-click-collapse",
       "label": "Impact click ingestion",
       "verdict": "pass",
-      "reason": "1912/1917 = 100% of peak, above the 20% floor"
+      "reason": "2067/2067 = 100% of peak, above the 20% floor"
     },
     {
       "key": "affiliate:handoff-break",
       "label": "Click → Impact handoff",
       "verdict": "pass",
-      "reason": "Impact/PostHog click ratio 205% over 3d"
+      "reason": "Impact/PostHog click ratio 269% over 3d"
     },
     {
       "key": "affiliate:bot-divergence",
       "label": "Bot click divergence",
-      "verdict": "pass",
-      "reason": "Impact/PostHog click ratio 2.1x over 3d"
+      "verdict": "warn",
+      "reason": "Impact recorded 578 clicks vs only 215 real PostHog TodayTix clicks over 3d (2.7x, ceiling 2.5x) — likely bots hitting the pxf.io tracking links; dilutes EPC and risks Impact compliance review if sustained"
     },
     {
       "key": "affiliate:payout-anomaly",
       "label": "Payout economics",
       "verdict": "pass",
-      "reason": "take-rate 3.37%, 0 zero-payout; 1 promo-code order(s) at $0 by contract, not counted"
+      "reason": "take-rate 3.08%, 0 zero-payout; 1 promo-code order(s) at $0 by contract, not counted"
     }
   ],
-  "failingCount": 0,
-  "updatedAt": "2026-12-01T19:13:00.116Z"
+  "failingCount": 1,
+  "updatedAt": "2026-12-02T21:25:31.158Z"
 }

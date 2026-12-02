@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T19:13:49.445Z",
+  "generatedAt": "2026-12-02T21:32:53.973Z",
   "complete": true,
   "windowDays": 30,
   "quietDays": 21,
@@ -9,26 +9,26 @@
   "missesFresh": true,
   "share": {
     "thisWeek": {
-      "total": 266,
+      "total": 282,
       "root-cause": 43,
-      "system": 132,
-      "instance": 91,
-      "share": 65.8
+      "system": 143,
+      "instance": 96,
+      "share": 66
     },
     "lastWeek": {
-      "total": 406,
-      "root-cause": 60,
-      "system": 204,
-      "instance": 142,
-      "share": 65
+      "total": 383,
+      "root-cause": 54,
+      "system": 192,
+      "instance": 137,
+      "share": 64.2
     }
   },
-  "recurringCount": 76,
-  "withRootCause": 69,
+  "recurringCount": 77,
+  "withRootCause": 71,
   "preventions": {
-    "claimed": 13,
-    "failed": 8,
-    "unclaimed": 134
+    "claimed": 12,
+    "failed": 7,
+    "unclaimed": 119
   },
   "classes": [
     {
@@ -39,13 +39,13 @@
       "category": "*",
       "outletId": "nytimes",
       "windowDays": 60,
-      "inWindow": 6,
-      "total": 6,
+      "inWindow": 7,
+      "total": 7,
       "reasons": [
-        "6 shows in 60 days"
+        "7 shows in 60 days"
       ],
       "firstSeen": "2026-10-29T21:00:00.000Z",
-      "lastSeen": "2026-11-24T03:00:00.000Z",
+      "lastSeen": "2026-12-01T03:00:00.000Z",
       "rootCause": "BRO-8125",
       "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
@@ -60,7 +60,8 @@
         "msblackforpresident-off-broadway-2026",
         "now-you-see-me-live-2026",
         "blue-man-group-a-new-holiday-surprise-2026",
-        "its-a-wonderful-life-a-live-radio-play-2026"
+        "its-a-wonderful-life-a-live-radio-play-2026",
+        "a-kidman-carol-off-broadway-2026"
       ],
       "shows": [
         {
@@ -104,6 +105,91 @@
           "openedAt": "2026-11-24T03:00:00.000Z",
           "fixedAt": "2026-11-23T20:28:55.000Z",
           "via": "5173bd6a ingest-urls: 1 review(s) for now-you-see-me-live-2026"
+        },
+        {
+          "showId": "a-kidman-carol-off-broadway-2026",
+          "title": "A Kidman Carol",
+          "openedAt": "2026-12-01T03:00:00.000Z",
+          "fixedAt": "2026-12-01T16:05:08.000Z",
+          "via": "1c404658 ingest: audit-aggregator-gap auto-ingested review-texts"
+        }
+      ],
+      "failedPreventions": [],
+      "recurredAfterRootClosed": []
+    },
+    {
+      "key": "missed-at-first-pass:*:timeout-london",
+      "slug": "missed-at-first-pass-timeout-london",
+      "kind": "first-pass-miss",
+      "cause": "discovery-gap",
+      "category": "*",
+      "outletId": "timeout-london",
+      "windowDays": 60,
+      "inWindow": 6,
+      "total": 6,
+      "reasons": [
+        "6 shows in 60 days"
+      ],
+      "firstSeen": "2026-10-29T21:00:00.000Z",
+      "lastSeen": "2026-11-28T21:00:00.000Z",
+      "rootCause": "BRO-8348",
+      "rootCauseState": "backlog",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-11-26T11:00:48.721Z",
+      "rootCauseStartedAt": null,
+      "extraRootCauses": [],
+      "subtypes": {},
+      "example": "timeout-london (all markets)",
+      "instances": [
+        "the-lives-of-others-west-end-2026",
+        "the-bridge-off-west-end-2026",
+        "nine-night-off-west-end-2026",
+        "cinderella-lyric-hammersmith-off-west-end-2026",
+        "robin-hood-and-the-merry-mandem-off-west-end-2026",
+        "fly-you-fools-off-west-end-2026"
+      ],
+      "shows": [
+        {
+          "showId": "the-lives-of-others-west-end-2026",
+          "title": "The Lives of Others",
+          "openedAt": "2026-10-29T21:00:00.000Z",
+          "fixedAt": "2026-11-04T06:38:29.000Z",
+          "via": "6309458c ingest: audit-aggregator-gap auto-ingested review-texts"
+        },
+        {
+          "showId": "the-bridge-off-west-end-2026",
+          "title": "The Bridge",
+          "openedAt": "2026-11-03T21:00:00.000Z",
+          "fixedAt": "2026-11-05T14:47:31.000Z",
+          "via": "ad950c2d ingest: audit-aggregator-gap auto-ingested review-texts"
+        },
+        {
+          "showId": "nine-night-off-west-end-2026",
+          "title": "Nine Night",
+          "openedAt": "2026-11-20T22:00:00.000Z",
+          "fixedAt": "2026-11-23T14:44:30.000Z",
+          "via": "bb38a4d8 ingest: audit-aggregator-gap auto-ingested review-texts"
+        },
+        {
+          "showId": "cinderella-lyric-hammersmith-off-west-end-2026",
+          "title": "Cinderella",
+          "openedAt": "2026-11-21T21:00:00.000Z",
+          "fixedAt": "2026-11-26T03:23:21.000Z",
+          "via": "b09dadf5 ingest: audit-aggregator-gap auto-ingested review-texts"
+        },
+        {
+          "showId": "robin-hood-and-the-merry-mandem-off-west-end-2026",
+          "title": "Robin Hood and the Merry Mandem",
+          "openedAt": "2026-11-27T22:00:00.000Z",
+          "fixedAt": "2026-12-01T18:08:38.000Z",
+          "via": "2d6cc5bf ingest: audit-aggregator-gap auto-ingested review-texts"
+        },
+        {
+          "showId": "fly-you-fools-off-west-end-2026",
+          "title": "Fly You Fools",
+          "openedAt": "2026-11-28T21:00:00.000Z",
+          "fixedAt": "2026-11-30T14:55:55.000Z",
+          "via": "2d079687 ingest: audit-aggregator-gap auto-ingested review-texts"
         }
       ],
       "failedPreventions": [],
@@ -174,76 +260,6 @@
           "openedAt": "2026-11-28T21:00:00.000Z",
           "fixedAt": "2026-11-30T23:06:57.000Z",
           "via": "9bb3a5be ingest: audit-aggregator-gap auto-ingested review-texts"
-        }
-      ],
-      "failedPreventions": [],
-      "recurredAfterRootClosed": []
-    },
-    {
-      "key": "missed-at-first-pass:*:timeout-london",
-      "slug": "missed-at-first-pass-timeout-london",
-      "kind": "first-pass-miss",
-      "cause": "discovery-gap",
-      "category": "*",
-      "outletId": "timeout-london",
-      "windowDays": 60,
-      "inWindow": 5,
-      "total": 5,
-      "reasons": [
-        "5 shows in 60 days"
-      ],
-      "firstSeen": "2026-10-29T21:00:00.000Z",
-      "lastSeen": "2026-11-28T21:00:00.000Z",
-      "rootCause": "BRO-8348",
-      "rootCauseState": "backlog",
-      "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-11-26T11:00:48.721Z",
-      "rootCauseStartedAt": null,
-      "extraRootCauses": [],
-      "subtypes": {},
-      "example": "timeout-london (all markets)",
-      "instances": [
-        "the-lives-of-others-west-end-2026",
-        "the-bridge-off-west-end-2026",
-        "nine-night-off-west-end-2026",
-        "cinderella-lyric-hammersmith-off-west-end-2026",
-        "fly-you-fools-off-west-end-2026"
-      ],
-      "shows": [
-        {
-          "showId": "the-lives-of-others-west-end-2026",
-          "title": "The Lives of Others",
-          "openedAt": "2026-10-29T21:00:00.000Z",
-          "fixedAt": "2026-11-04T06:38:29.000Z",
-          "via": "6309458c ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "showId": "the-bridge-off-west-end-2026",
-          "title": "The Bridge",
-          "openedAt": "2026-11-03T21:00:00.000Z",
-          "fixedAt": "2026-11-05T14:47:31.000Z",
-          "via": "ad950c2d ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "showId": "nine-night-off-west-end-2026",
-          "title": "Nine Night",
-          "openedAt": "2026-11-20T22:00:00.000Z",
-          "fixedAt": "2026-11-23T14:44:30.000Z",
-          "via": "bb38a4d8 ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "showId": "cinderella-lyric-hammersmith-off-west-end-2026",
-          "title": "Cinderella",
-          "openedAt": "2026-11-21T21:00:00.000Z",
-          "fixedAt": "2026-11-26T03:23:21.000Z",
-          "via": "b09dadf5 ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "showId": "fly-you-fools-off-west-end-2026",
-          "title": "Fly You Fools",
-          "openedAt": "2026-11-28T21:00:00.000Z",
-          "fixedAt": "2026-11-30T14:55:55.000Z",
-          "via": "2d079687 ingest: audit-aggregator-gap auto-ingested review-texts"
         }
       ],
       "failedPreventions": [],
@@ -398,6 +414,76 @@
       "recurredAfterRootClosed": []
     },
     {
+      "key": "missed-at-first-pass:off-west-end:timeout-london",
+      "slug": "missed-at-first-pass-off-west-end-timeout-london",
+      "kind": "first-pass-miss",
+      "cause": "discovery-gap",
+      "category": "off-west-end",
+      "outletId": "timeout-london",
+      "windowDays": 30,
+      "inWindow": 5,
+      "total": 5,
+      "reasons": [
+        "5 shows in 30 days"
+      ],
+      "firstSeen": "2026-11-03T21:00:00.000Z",
+      "lastSeen": "2026-11-28T21:00:00.000Z",
+      "rootCause": "BRO-8348",
+      "rootCauseState": "backlog",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-11-26T11:00:48.721Z",
+      "rootCauseStartedAt": null,
+      "extraRootCauses": [],
+      "subtypes": {},
+      "example": "timeout-london (Off-West End)",
+      "instances": [
+        "the-bridge-off-west-end-2026",
+        "nine-night-off-west-end-2026",
+        "cinderella-lyric-hammersmith-off-west-end-2026",
+        "robin-hood-and-the-merry-mandem-off-west-end-2026",
+        "fly-you-fools-off-west-end-2026"
+      ],
+      "shows": [
+        {
+          "showId": "the-bridge-off-west-end-2026",
+          "title": "The Bridge",
+          "openedAt": "2026-11-03T21:00:00.000Z",
+          "fixedAt": "2026-11-05T14:47:31.000Z",
+          "via": "ad950c2d ingest: audit-aggregator-gap auto-ingested review-texts"
+        },
+        {
+          "showId": "nine-night-off-west-end-2026",
+          "title": "Nine Night",
+          "openedAt": "2026-11-20T22:00:00.000Z",
+          "fixedAt": "2026-11-23T14:44:30.000Z",
+          "via": "bb38a4d8 ingest: audit-aggregator-gap auto-ingested review-texts"
+        },
+        {
+          "showId": "cinderella-lyric-hammersmith-off-west-end-2026",
+          "title": "Cinderella",
+          "openedAt": "2026-11-21T21:00:00.000Z",
+          "fixedAt": "2026-11-26T03:23:21.000Z",
+          "via": "b09dadf5 ingest: audit-aggregator-gap auto-ingested review-texts"
+        },
+        {
+          "showId": "robin-hood-and-the-merry-mandem-off-west-end-2026",
+          "title": "Robin Hood and the Merry Mandem",
+          "openedAt": "2026-11-27T22:00:00.000Z",
+          "fixedAt": "2026-12-01T18:08:38.000Z",
+          "via": "2d6cc5bf ingest: audit-aggregator-gap auto-ingested review-texts"
+        },
+        {
+          "showId": "fly-you-fools-off-west-end-2026",
+          "title": "Fly You Fools",
+          "openedAt": "2026-11-28T21:00:00.000Z",
+          "fixedAt": "2026-11-30T14:55:55.000Z",
+          "via": "2d079687 ingest: audit-aggregator-gap auto-ingested review-texts"
+        }
+      ],
+      "failedPreventions": [],
+      "recurredAfterRootClosed": []
+    },
+    {
       "key": "text-missed-at-first-pass:off-west-end:thestage",
       "slug": "text-missed-at-first-pass-off-west-end-thestage",
       "kind": "first-pass-miss",
@@ -546,68 +632,6 @@
       "recurredAfterRootClosed": []
     },
     {
-      "key": "missed-at-first-pass:*:new-york-sun",
-      "slug": "missed-at-first-pass-new-york-sun",
-      "kind": "first-pass-miss",
-      "cause": "discovery-gap",
-      "category": "*",
-      "outletId": "new-york-sun",
-      "windowDays": 60,
-      "inWindow": 4,
-      "total": 4,
-      "reasons": [
-        "4 shows in 60 days"
-      ],
-      "firstSeen": "2026-10-30T02:00:00.000Z",
-      "lastSeen": "2026-11-25T03:00:00.000Z",
-      "rootCause": "BRO-8189",
-      "rootCauseState": "backlog",
-      "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-11-23T20:35:24.493Z",
-      "rootCauseStartedAt": null,
-      "extraRootCauses": [],
-      "subtypes": {},
-      "example": "new-york-sun (all markets)",
-      "instances": [
-        "a-few-good-men-2026",
-        "222-a-ghost-story-off-broadway-2026",
-        "blue-man-group-a-new-holiday-surprise-2026",
-        "the-dead-1904-off-broadway-2026"
-      ],
-      "shows": [
-        {
-          "showId": "a-few-good-men-2026",
-          "title": "A Few Good Men",
-          "openedAt": "2026-10-30T02:00:00.000Z",
-          "fixedAt": "2026-10-30T08:42:13.000Z",
-          "via": "17203104 ingest-urls: 1 review(s) for a-few-good-men-2026"
-        },
-        {
-          "showId": "222-a-ghost-story-off-broadway-2026",
-          "title": "2:22 - A Ghost Story",
-          "openedAt": "2026-11-06T03:00:00.000Z",
-          "fixedAt": "2026-11-06T16:57:43.000Z",
-          "via": "f515cff3 ingest-urls: 1 review(s) for 222-a-ghost-story-off-broadway-2026"
-        },
-        {
-          "showId": "blue-man-group-a-new-holiday-surprise-2026",
-          "title": "Blue Man Group “A New Holiday Surprise”",
-          "openedAt": "2026-11-18T03:00:00.000Z",
-          "fixedAt": "2026-11-18T05:00:25.000Z",
-          "via": "6a7de4b1 ingest-urls: 1 review(s) for blue-man-group-a-new-holiday-surprise-2026"
-        },
-        {
-          "showId": "the-dead-1904-off-broadway-2026",
-          "title": "The Dead, 1904",
-          "openedAt": "2026-11-25T03:00:00.000Z",
-          "fixedAt": "2026-11-25T20:53:01.000Z",
-          "via": "22ea6528 ingest: audit-aggregator-gap auto-ingested review-texts"
-        }
-      ],
-      "failedPreventions": [],
-      "recurredAfterRootClosed": []
-    },
-    {
       "key": "missed-at-first-pass:*:theatermania",
       "slug": "missed-at-first-pass-theatermania",
       "kind": "first-pass-miss",
@@ -726,68 +750,6 @@
           "openedAt": "2026-11-06T03:00:00.000Z",
           "fixedAt": "2026-11-12T11:58:59.000Z",
           "via": "599b46db ingest: audit-aggregator-gap auto-ingested review-texts"
-        }
-      ],
-      "failedPreventions": [],
-      "recurredAfterRootClosed": []
-    },
-    {
-      "key": "missed-at-first-pass:off-west-end:timeout-london",
-      "slug": "missed-at-first-pass-off-west-end-timeout-london",
-      "kind": "first-pass-miss",
-      "cause": "discovery-gap",
-      "category": "off-west-end",
-      "outletId": "timeout-london",
-      "windowDays": 30,
-      "inWindow": 4,
-      "total": 4,
-      "reasons": [
-        "4 shows in 30 days"
-      ],
-      "firstSeen": "2026-11-03T21:00:00.000Z",
-      "lastSeen": "2026-11-28T21:00:00.000Z",
-      "rootCause": "BRO-8348",
-      "rootCauseState": "backlog",
-      "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-11-26T11:00:48.721Z",
-      "rootCauseStartedAt": null,
-      "extraRootCauses": [],
-      "subtypes": {},
-      "example": "timeout-london (Off-West End)",
-      "instances": [
-        "the-bridge-off-west-end-2026",
-        "nine-night-off-west-end-2026",
-        "cinderella-lyric-hammersmith-off-west-end-2026",
-        "fly-you-fools-off-west-end-2026"
-      ],
-      "shows": [
-        {
-          "showId": "the-bridge-off-west-end-2026",
-          "title": "The Bridge",
-          "openedAt": "2026-11-03T21:00:00.000Z",
-          "fixedAt": "2026-11-05T14:47:31.000Z",
-          "via": "ad950c2d ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "showId": "nine-night-off-west-end-2026",
-          "title": "Nine Night",
-          "openedAt": "2026-11-20T22:00:00.000Z",
-          "fixedAt": "2026-11-23T14:44:30.000Z",
-          "via": "bb38a4d8 ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "showId": "cinderella-lyric-hammersmith-off-west-end-2026",
-          "title": "Cinderella",
-          "openedAt": "2026-11-21T21:00:00.000Z",
-          "fixedAt": "2026-11-26T03:23:21.000Z",
-          "via": "b09dadf5 ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "showId": "fly-you-fools-off-west-end-2026",
-          "title": "Fly You Fools",
-          "openedAt": "2026-11-28T21:00:00.000Z",
-          "fixedAt": "2026-11-30T14:55:55.000Z",
-          "via": "2d079687 ingest: audit-aggregator-gap auto-ingested review-texts"
         }
       ],
       "failedPreventions": [],
@@ -1034,6 +996,60 @@
       "recurredAfterRootClosed": []
     },
     {
+      "key": "missed-at-first-pass:*:new-york-sun",
+      "slug": "missed-at-first-pass-new-york-sun",
+      "kind": "first-pass-miss",
+      "cause": "discovery-gap",
+      "category": "*",
+      "outletId": "new-york-sun",
+      "windowDays": 60,
+      "inWindow": 3,
+      "total": 3,
+      "reasons": [
+        "3 shows in 60 days"
+      ],
+      "firstSeen": "2026-10-30T02:00:00.000Z",
+      "lastSeen": "2026-11-18T03:00:00.000Z",
+      "rootCause": "BRO-8189",
+      "rootCauseState": "backlog",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-11-23T20:35:24.493Z",
+      "rootCauseStartedAt": null,
+      "extraRootCauses": [],
+      "subtypes": {},
+      "example": "new-york-sun (all markets)",
+      "instances": [
+        "a-few-good-men-2026",
+        "222-a-ghost-story-off-broadway-2026",
+        "blue-man-group-a-new-holiday-surprise-2026"
+      ],
+      "shows": [
+        {
+          "showId": "a-few-good-men-2026",
+          "title": "A Few Good Men",
+          "openedAt": "2026-10-30T02:00:00.000Z",
+          "fixedAt": "2026-10-30T08:42:13.000Z",
+          "via": "17203104 ingest-urls: 1 review(s) for a-few-good-men-2026"
+        },
+        {
+          "showId": "222-a-ghost-story-off-broadway-2026",
+          "title": "2:22 - A Ghost Story",
+          "openedAt": "2026-11-06T03:00:00.000Z",
+          "fixedAt": "2026-11-06T16:57:43.000Z",
+          "via": "f515cff3 ingest-urls: 1 review(s) for 222-a-ghost-story-off-broadway-2026"
+        },
+        {
+          "showId": "blue-man-group-a-new-holiday-surprise-2026",
+          "title": "Blue Man Group “A New Holiday Surprise”",
+          "openedAt": "2026-11-18T03:00:00.000Z",
+          "fixedAt": "2026-11-18T05:00:25.000Z",
+          "via": "6a7de4b1 ingest-urls: 1 review(s) for blue-man-group-a-new-holiday-surprise-2026"
+        }
+      ],
+      "failedPreventions": [],
+      "recurredAfterRootClosed": []
+    },
+    {
       "key": "text-missed-at-first-pass:off-broadway:nytimes",
       "slug": "text-missed-at-first-pass-off-broadway-nytimes",
       "kind": "first-pass-miss",
@@ -1150,6 +1166,60 @@
       "recurredAfterRootClosed": []
     },
     {
+      "key": "missed-at-first-pass:off-broadway:nytimes",
+      "slug": "missed-at-first-pass-off-broadway-nytimes",
+      "kind": "first-pass-miss",
+      "cause": "discovery-gap",
+      "category": "off-broadway",
+      "outletId": "nytimes",
+      "windowDays": 30,
+      "inWindow": 3,
+      "total": 3,
+      "reasons": [
+        "3 shows in 30 days"
+      ],
+      "firstSeen": "2026-11-03T03:00:00.000Z",
+      "lastSeen": "2026-12-01T03:00:00.000Z",
+      "rootCause": "BRO-8125",
+      "rootCauseState": "backlog",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-11-23T10:48:24.680Z",
+      "rootCauseStartedAt": null,
+      "extraRootCauses": [],
+      "subtypes": {},
+      "example": "nytimes (Off-Broadway)",
+      "instances": [
+        "clifford-odets-waiting-for-lefty-off-broadway-2026",
+        "msblackforpresident-off-broadway-2026",
+        "a-kidman-carol-off-broadway-2026"
+      ],
+      "shows": [
+        {
+          "showId": "clifford-odets-waiting-for-lefty-off-broadway-2026",
+          "title": "Clifford Odets’ Waiting for Lefty",
+          "openedAt": "2026-11-03T03:00:00.000Z",
+          "fixedAt": "2026-11-03T23:57:55.000Z",
+          "via": "df764e2e ingest: audit-aggregator-gap auto-ingested review-texts"
+        },
+        {
+          "showId": "msblackforpresident-off-broadway-2026",
+          "title": "Ms. Blakk for President",
+          "openedAt": "2026-11-09T03:00:00.000Z",
+          "fixedAt": "2026-11-10T10:54:28.000Z",
+          "via": "8bfa68e5 ingest: audit-aggregator-gap auto-ingested review-texts"
+        },
+        {
+          "showId": "a-kidman-carol-off-broadway-2026",
+          "title": "A Kidman Carol",
+          "openedAt": "2026-12-01T03:00:00.000Z",
+          "fixedAt": "2026-12-01T16:05:08.000Z",
+          "via": "1c404658 ingest: audit-aggregator-gap auto-ingested review-texts"
+        }
+      ],
+      "failedPreventions": [],
+      "recurredAfterRootClosed": []
+    },
+    {
       "key": "missed-at-first-pass:off-west-end:redbuslondinium",
       "slug": "missed-at-first-pass-off-west-end-redbuslondinium",
       "kind": "first-pass-miss",
@@ -1219,9 +1289,9 @@
       "firstSeen": "2026-11-03T22:00:00.000Z",
       "lastSeen": "2026-11-26T22:00:00.000Z",
       "rootCause": "BRO-8618",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-01T19:14:32.047Z",
+      "rootCauseCreatedAt": "2026-12-01T19:14:30.964Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -1327,9 +1397,9 @@
       "firstSeen": "2026-11-06T22:00:00.000Z",
       "lastSeen": "2026-11-26T22:00:00.000Z",
       "rootCause": "BRO-8619",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-01T19:14:32.662Z",
+      "rootCauseCreatedAt": "2026-12-01T19:14:32.230Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -1380,10 +1450,10 @@
       ],
       "firstSeen": "2026-11-09T21:00:00.000Z",
       "lastSeen": "2026-11-25T22:00:00.000Z",
-      "rootCause": null,
-      "rootCauseState": null,
-      "rootCauseStartedNow": false,
-      "rootCauseCreatedAt": null,
+      "rootCause": "BRO-8695",
+      "rootCauseState": "unstarted",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-12-02T21:33:44.578Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
@@ -1816,6 +1886,50 @@
       "recurredAfterRootClosed": []
     },
     {
+      "key": "text-missed-at-first-pass:*:times-uk",
+      "slug": "text-missed-at-first-pass-times-uk",
+      "kind": "first-pass-miss",
+      "cause": "text-gap",
+      "category": "*",
+      "outletId": "times-uk",
+      "windowDays": 60,
+      "inWindow": 2,
+      "total": 2,
+      "reasons": [],
+      "firstSeen": "2026-11-10T22:00:00.000Z",
+      "lastSeen": "2026-11-30T21:00:00.000Z",
+      "rootCause": "BRO-8491",
+      "rootCauseState": "backlog",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-11-29T14:56:17.923Z",
+      "rootCauseStartedAt": null,
+      "extraRootCauses": [],
+      "subtypes": {},
+      "example": "times-uk (all markets)",
+      "instances": [
+        "cloud-9-west-end-2026",
+        "the-jungle-book-west-end-2026"
+      ],
+      "shows": [
+        {
+          "showId": "cloud-9-west-end-2026",
+          "title": "Cloud 9",
+          "openedAt": "2026-11-10T22:00:00.000Z",
+          "fixedAt": "2026-11-15T22:59:21.000Z",
+          "via": "5ffda775 feat: gap-recovery driver checkpoint 1 - 1 accepted (card Stage 2)"
+        },
+        {
+          "showId": "the-jungle-book-west-end-2026",
+          "title": "The Jungle Book",
+          "openedAt": "2026-11-30T21:00:00.000Z",
+          "fixedAt": "2026-12-02T06:54:37.000Z",
+          "via": "e61ede30 feat: gap-recovery driver checkpoint 11 - 11 accepted (card Stage 2)"
+        }
+      ],
+      "failedPreventions": [],
+      "recurredAfterRootClosed": []
+    },
+    {
       "key": "text-missed-at-first-pass:*:all-that-dazzles-uk",
       "slug": "text-missed-at-first-pass-all-that-dazzles-uk",
       "kind": "first-pass-miss",
@@ -1846,42 +1960,6 @@
           "openedAt": "2026-11-10T22:00:00.000Z",
           "fixedAt": "2026-11-14T20:58:15.000Z",
           "via": "eafdcc69 ingest-urls: 6 review(s) for cloud-9-west-end-2026"
-        }
-      ],
-      "failedPreventions": [],
-      "recurredAfterRootClosed": []
-    },
-    {
-      "key": "text-missed-at-first-pass:*:times-uk",
-      "slug": "text-missed-at-first-pass-times-uk",
-      "kind": "first-pass-miss",
-      "cause": "text-gap",
-      "category": "*",
-      "outletId": "times-uk",
-      "windowDays": 60,
-      "inWindow": 1,
-      "total": 1,
-      "reasons": [],
-      "firstSeen": "2026-11-10T22:00:00.000Z",
-      "lastSeen": "2026-11-10T22:00:00.000Z",
-      "rootCause": "BRO-8491",
-      "rootCauseState": "backlog",
-      "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-11-29T14:56:17.923Z",
-      "rootCauseStartedAt": null,
-      "extraRootCauses": [],
-      "subtypes": {},
-      "example": "times-uk (all markets)",
-      "instances": [
-        "cloud-9-west-end-2026"
-      ],
-      "shows": [
-        {
-          "showId": "cloud-9-west-end-2026",
-          "title": "Cloud 9",
-          "openedAt": "2026-11-10T22:00:00.000Z",
-          "fixedAt": "2026-11-15T22:59:21.000Z",
-          "via": "5ffda775 feat: gap-recovery driver checkpoint 1 - 1 accepted (card Stage 2)"
         }
       ],
       "failedPreventions": [],
@@ -1924,59 +2002,6 @@
       "recurredAfterRootClosed": []
     },
     {
-      "key": "unit tests run",
-      "slug": "unit-tests-run",
-      "inWindow": 8,
-      "total": 29,
-      "reasons": [
-        "8 cards in 30 days"
-      ],
-      "firstSeen": "2026-10-26T06:00:39.473Z",
-      "lastSeen": "2026-11-07T10:30:12.358Z",
-      "rootCause": "BRO-3425",
-      "rootCauseState": "completed",
-      "rootCauseStartedNow": false,
-      "rootCauseStartedAt": "2026-11-22T16:58:54.072Z",
-      "extraRootCauses": [],
-      "subtypes": {
-        "no-data-dependency": 1
-      },
-      "example": "main test.yml red: Unit Tests / Run unit tests (no-data-dependency) — \"reconcileAnswered: a replayed visual approval writes the missing signed approval comment, once\"",
-      "instances": [
-        "BRO-6297",
-        "BRO-6307",
-        "BRO-6328",
-        "BRO-6334",
-        "BRO-6344",
-        "BRO-6466",
-        "BRO-6472",
-        "BRO-6505",
-        "BRO-6557",
-        "BRO-6587",
-        "BRO-6598",
-        "BRO-6600",
-        "BRO-6627",
-        "BRO-6660",
-        "BRO-6683",
-        "BRO-6740",
-        "BRO-6748",
-        "BRO-6776",
-        "BRO-6777",
-        "BRO-6780",
-        "BRO-6784",
-        "BRO-6821",
-        "BRO-6875",
-        "BRO-6967",
-        "BRO-6975",
-        "BRO-6979",
-        "BRO-7045",
-        "BRO-7056",
-        "BRO-7066"
-      ],
-      "failedPreventions": [],
-      "recurredAfterRootClosed": []
-    },
-    {
       "key": "reviews will score paywall truncated text",
       "slug": "reviews-will-score-paywall-truncated-text",
       "inWindow": 7,
@@ -2003,6 +2028,54 @@
         "BRO-7908",
         "BRO-8270",
         "BRO-8390"
+      ],
+      "failedPreventions": [],
+      "recurredAfterRootClosed": []
+    },
+    {
+      "key": "unit tests run",
+      "slug": "unit-tests-run",
+      "inWindow": 7,
+      "total": 24,
+      "reasons": [
+        "7 cards in 30 days"
+      ],
+      "firstSeen": "2026-10-28T13:30:45.860Z",
+      "lastSeen": "2026-11-07T10:30:12.358Z",
+      "rootCause": "BRO-3425",
+      "rootCauseState": "completed",
+      "rootCauseStartedNow": false,
+      "rootCauseStartedAt": "2026-11-22T16:58:54.072Z",
+      "extraRootCauses": [],
+      "subtypes": {
+        "no-data-dependency": 1
+      },
+      "example": "main test.yml red: Unit Tests / Run unit tests (no-data-dependency) — \"reconcileAnswered: a replayed visual approval writes the missing signed approval comment, once\"",
+      "instances": [
+        "BRO-6466",
+        "BRO-6472",
+        "BRO-6505",
+        "BRO-6557",
+        "BRO-6587",
+        "BRO-6598",
+        "BRO-6600",
+        "BRO-6627",
+        "BRO-6660",
+        "BRO-6683",
+        "BRO-6740",
+        "BRO-6748",
+        "BRO-6776",
+        "BRO-6777",
+        "BRO-6780",
+        "BRO-6784",
+        "BRO-6821",
+        "BRO-6875",
+        "BRO-6967",
+        "BRO-6975",
+        "BRO-6979",
+        "BRO-7045",
+        "BRO-7056",
+        "BRO-7066"
       ],
       "failedPreventions": [],
       "recurredAfterRootClosed": []
@@ -2156,6 +2229,62 @@
       "recurredAfterRootClosed": []
     },
     {
+      "key": "real data byte identical art across unrelated unlinked",
+      "slug": "real-data-byte-identical-art-across-unrelated-unlinked",
+      "inWindow": 4,
+      "total": 4,
+      "reasons": [
+        "4 cards in 30 days"
+      ],
+      "firstSeen": "2026-11-03T12:31:42.094Z",
+      "lastSeen": "2026-12-01T21:30:52.673Z",
+      "rootCause": "BRO-7390",
+      "rootCauseState": "started",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-11-11T23:27:06.392Z",
+      "rootCauseStartedAt": "2026-11-11T23:34:35.405Z",
+      "extraRootCauses": [],
+      "subtypes": {
+        "tests/unit/duplicate-images-live-data.test.mjs": 4
+      },
+      "example": "Live-data test failing: real data: no byte-identical art across unrelated, unlinked shows (tests/unit/duplicate-images-live-data.test.mjs)",
+      "instances": [
+        "BRO-6892",
+        "BRO-7020",
+        "BRO-7070",
+        "BRO-8635"
+      ],
+      "failedPreventions": [],
+      "recurredAfterRootClosed": []
+    },
+    {
+      "key": "real review servers cannot fetch",
+      "slug": "real-review-servers-cannot-fetch",
+      "inWindow": 4,
+      "total": 4,
+      "reasons": [
+        "4 cards in 30 days"
+      ],
+      "firstSeen": "2026-11-13T09:37:43.851Z",
+      "lastSeen": "2026-12-01T19:25:44.939Z",
+      "rootCause": "BRO-8696",
+      "rootCauseState": "unstarted",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-12-02T21:33:45.059Z",
+      "rootCauseStartedAt": null,
+      "extraRootCauses": [],
+      "subtypes": {},
+      "example": "fiddler-on-the-roof-melbourne-regional-2026: 1 real review(s) the servers cannot fetch",
+      "instances": [
+        "BRO-7440",
+        "BRO-8193",
+        "BRO-8625",
+        "BRO-8626"
+      ],
+      "failedPreventions": [],
+      "recurredAfterRootClosed": []
+    },
+    {
       "key": "mirror gitlab yml running time should",
       "slug": "mirror-gitlab-yml-running-time-should",
       "inWindow": 4,
@@ -2210,33 +2339,6 @@
       "recurredAfterRootClosed": []
     },
     {
-      "key": "stale announced shows",
-      "slug": "stale-announced-shows",
-      "inWindow": 4,
-      "total": 4,
-      "reasons": [
-        "4 cards in 30 days"
-      ],
-      "firstSeen": "2026-11-02T09:31:27.103Z",
-      "lastSeen": "2026-11-23T12:45:59.770Z",
-      "rootCause": "BRO-7277",
-      "rootCauseState": "started",
-      "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-11-10T09:47:36.649Z",
-      "rootCauseStartedAt": "2026-11-23T20:37:09.846Z",
-      "extraRootCauses": [],
-      "subtypes": {},
-      "example": "BSC Daily: Data quality: stale announced shows",
-      "instances": [
-        "BRO-6815",
-        "BRO-7216",
-        "BRO-8049",
-        "BRO-8144"
-      ],
-      "failedPreventions": [],
-      "recurredAfterRootClosed": []
-    },
-    {
       "key": "archive coverage 2026q2 2026q3 baseline",
       "slug": "archive-coverage-2026q2-2026q3-baseline",
       "inWindow": 4,
@@ -2266,62 +2368,91 @@
       "recurredAfterRootClosed": []
     },
     {
-      "key": "cross outlet attribution drift",
-      "slug": "cross-outlet-attribution-drift",
-      "inWindow": 4,
-      "total": 4,
+      "key": "fulltext mentions show lifetime sweep",
+      "slug": "fulltext-mentions-show-lifetime-sweep",
+      "inWindow": 3,
+      "total": 3,
       "reasons": [
-        "4 cards in 30 days"
+        "3 cards in 30 days"
       ],
-      "firstSeen": "2026-11-02T21:18:49.433Z",
-      "lastSeen": "2026-11-22T09:58:59.423Z",
-      "rootCause": "BRO-7391",
-      "rootCauseState": "backlog",
+      "firstSeen": "2026-11-13T12:39:54.496Z",
+      "lastSeen": "2026-12-02T12:53:28.442Z",
+      "rootCause": "BRO-8697",
+      "rootCauseState": "unstarted",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-11-11T23:27:06.973Z",
+      "rootCauseCreatedAt": "2026-12-02T21:33:45.455Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
-      "example": "BSC Daily: Data quality: cross-outlet attribution drift",
+      "example": "BSC Daily: Data quality: fulltext-mentions-show lifetime sweep",
       "instances": [
-        "BRO-6860",
-        "BRO-6976",
-        "BRO-7038",
-        "BRO-8038"
+        "BRO-7452",
+        "BRO-7666",
+        "BRO-8676"
       ],
       "failedPreventions": [],
       "recurredAfterRootClosed": []
     },
     {
-      "key": "show need review",
-      "slug": "show-need-review",
-      "inWindow": 4,
-      "total": 4,
+      "key": "unreviewed cross outlet attribution suspects remain",
+      "slug": "unreviewed-cross-outlet-attribution-suspects-remain",
+      "inWindow": 3,
+      "total": 3,
       "reasons": [
-        "4 cards in 30 days"
+        "3 cards in 30 days"
       ],
-      "firstSeen": "2026-11-01T19:30:02.362Z",
-      "lastSeen": "2026-11-18T21:41:58.170Z",
-      "rootCause": "BRO-7275",
-      "rootCauseState": "backlog",
-      "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-11-10T09:47:35.816Z",
+      "firstSeen": "2026-11-13T12:36:43.899Z",
+      "lastSeen": "2026-12-01T22:59:05.077Z",
+      "rootCause": null,
+      "rootCauseState": null,
+      "rootCauseStartedNow": false,
+      "rootCauseCreatedAt": null,
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {
-        "2026-11-18": 1,
-        "2026-11-09": 1,
-        "2026-11-07": 1,
-        "2026-11-01": 1
+        "scripts/audit-cross-outlet-attributions.test.mjs": 3
       },
-      "example": "Closing date audit: 1 show need review (2026-11-18)",
+      "example": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
       "instances": [
-        "BRO-6792",
-        "BRO-7093",
-        "BRO-7255",
-        "BRO-7801"
+        "BRO-7449",
+        "BRO-7973",
+        "BRO-8639"
       ],
       "failedPreventions": [],
+      "recurredAfterRootClosed": []
+    },
+    {
+      "key": "revival unverified lifetime sweep",
+      "slug": "revival-unverified-lifetime-sweep",
+      "inWindow": 3,
+      "total": 5,
+      "reasons": [
+        "3 cards in 30 days"
+      ],
+      "firstSeen": "2026-10-29T09:02:04.564Z",
+      "lastSeen": "2026-12-01T19:21:24.881Z",
+      "rootCause": "BRO-7354",
+      "rootCauseState": "backlog",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-11-11T09:23:41.948Z",
+      "rootCauseStartedAt": null,
+      "extraRootCauses": [],
+      "subtypes": {},
+      "example": "BSC Daily: Data quality: revival-unverified lifetime sweep",
+      "instances": [
+        "BRO-6509",
+        "BRO-6706",
+        "BRO-7336",
+        "BRO-8352",
+        "BRO-8622"
+      ],
+      "failedPreventions": [
+        {
+          "card": "BRO-7336",
+          "claim": "scripts/lib/opening-night-completeness-regional.test.mjs",
+          "recurredAs": "BRO-8352"
+        }
+      ],
       "recurredAfterRootClosed": []
     },
     {
@@ -2335,7 +2466,7 @@
       "firstSeen": "2026-10-29T17:40:38.783Z",
       "lastSeen": "2026-11-30T21:51:00.727Z",
       "rootCause": "BRO-7118",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-11-08T09:03:49.995Z",
       "rootCauseStartedAt": null,
@@ -2369,9 +2500,9 @@
       "firstSeen": "2026-11-20T17:01:56.862Z",
       "lastSeen": "2026-11-30T18:46:36.255Z",
       "rootCause": "BRO-8620",
-      "rootCauseState": "unstarted",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-12-01T19:14:33.210Z",
+      "rootCauseCreatedAt": "2026-12-01T19:14:32.861Z",
       "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {
@@ -2660,28 +2791,28 @@
       "recurredAfterRootClosed": []
     },
     {
-      "key": "opening date review dates",
-      "slug": "opening-date-review-dates",
+      "key": "stale announced shows",
+      "slug": "stale-announced-shows",
       "inWindow": 3,
       "total": 4,
       "reasons": [
         "3 cards in 30 days"
       ],
-      "firstSeen": "2026-10-31T08:29:17.924Z",
-      "lastSeen": "2026-11-24T12:52:29.338Z",
-      "rootCause": "BRO-7895",
-      "rootCauseState": "backlog",
+      "firstSeen": "2026-11-02T09:31:27.103Z",
+      "lastSeen": "2026-11-23T12:45:59.770Z",
+      "rootCause": "BRO-7277",
+      "rootCauseState": "started",
       "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-11-20T10:07:16.354Z",
-      "rootCauseStartedAt": null,
+      "rootCauseCreatedAt": "2026-11-10T09:47:36.649Z",
+      "rootCauseStartedAt": "2026-11-23T20:37:09.846Z",
       "extraRootCauses": [],
       "subtypes": {},
-      "example": "BSC Daily: Quality: opening date vs review dates",
+      "example": "BSC Daily: Data quality: stale announced shows",
       "instances": [
-        "BRO-6697",
-        "BRO-6823",
-        "BRO-7823",
-        "BRO-8252"
+        "BRO-6815",
+        "BRO-7216",
+        "BRO-8049",
+        "BRO-8144"
       ],
       "failedPreventions": [],
       "recurredAfterRootClosed": []
@@ -2747,32 +2878,6 @@
       "recurredAfterRootClosed": []
     },
     {
-      "key": "replay push rescue",
-      "slug": "replay-push-rescue",
-      "inWindow": 3,
-      "total": 3,
-      "reasons": [
-        "3 cards in 30 days"
-      ],
-      "firstSeen": "2026-11-02T21:15:49.246Z",
-      "lastSeen": "2026-11-22T18:55:21.244Z",
-      "rootCause": "BRO-8244",
-      "rootCauseState": "backlog",
-      "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-11-24T12:29:40.907Z",
-      "rootCauseStartedAt": null,
-      "extraRootCauses": [],
-      "subtypes": {},
-      "example": "Cron stale 3+ consecutive days: Replay Push Rescue",
-      "instances": [
-        "BRO-6859",
-        "BRO-7493",
-        "BRO-8063"
-      ],
-      "failedPreventions": [],
-      "recurredAfterRootClosed": []
-    },
-    {
       "key": "published scores outside critic rating",
       "slug": "published-scores-outside-critic-rating",
       "inWindow": 3,
@@ -2794,6 +2899,33 @@
         "BRO-7577",
         "BRO-8039",
         "BRO-8048"
+      ],
+      "failedPreventions": [],
+      "recurredAfterRootClosed": []
+    },
+    {
+      "key": "cross outlet attribution drift",
+      "slug": "cross-outlet-attribution-drift",
+      "inWindow": 3,
+      "total": 4,
+      "reasons": [
+        "3 cards in 30 days"
+      ],
+      "firstSeen": "2026-11-02T21:18:49.433Z",
+      "lastSeen": "2026-11-22T09:58:59.423Z",
+      "rootCause": "BRO-7391",
+      "rootCauseState": "backlog",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-11-11T23:27:06.973Z",
+      "rootCauseStartedAt": null,
+      "extraRootCauses": [],
+      "subtypes": {},
+      "example": "BSC Daily: Data quality: cross-outlet attribution drift",
+      "instances": [
+        "BRO-6860",
+        "BRO-6976",
+        "BRO-7038",
+        "BRO-8038"
       ],
       "failedPreventions": [],
       "recurredAfterRootClosed": []
@@ -2842,11 +2974,11 @@
       "key": "e2e tests run",
       "slug": "e2e-tests-run",
       "inWindow": 3,
-      "total": 5,
+      "total": 4,
       "reasons": [
         "3 cards in 30 days"
       ],
-      "firstSeen": "2026-10-26T02:30:04.985Z",
+      "firstSeen": "2026-10-28T05:14:29.856Z",
       "lastSeen": "2026-11-21T20:28:45.581Z",
       "rootCause": "BRO-3425",
       "rootCauseState": "completed",
@@ -2856,7 +2988,6 @@
       "subtypes": {},
       "example": "main test.yml red: E2E Tests / Run E2E tests — \"tests/e2e/smoke.spec.ts › Post-deploy smoke tests › signed-out visitor can open the sign-in options at 1280px\"",
       "instances": [
-        "BRO-6281",
         "BRO-6452",
         "BRO-7201",
         "BRO-7268",
@@ -2953,6 +3084,38 @@
       "recurredAfterRootClosed": []
     },
     {
+      "key": "show need review",
+      "slug": "show-need-review",
+      "inWindow": 3,
+      "total": 4,
+      "reasons": [
+        "3 cards in 30 days"
+      ],
+      "firstSeen": "2026-11-01T19:30:02.362Z",
+      "lastSeen": "2026-11-18T21:41:58.170Z",
+      "rootCause": "BRO-7275",
+      "rootCauseState": "backlog",
+      "rootCauseStartedNow": true,
+      "rootCauseCreatedAt": "2026-11-10T09:47:35.816Z",
+      "rootCauseStartedAt": null,
+      "extraRootCauses": [],
+      "subtypes": {
+        "2026-11-18": 1,
+        "2026-11-09": 1,
+        "2026-11-07": 1,
+        "2026-11-01": 1
+      },
+      "example": "Closing date audit: 1 show need review (2026-11-18)",
+      "instances": [
+        "BRO-6792",
+        "BRO-7093",
+        "BRO-7255",
+        "BRO-7801"
+      ],
+      "failedPreventions": [],
+      "recurredAfterRootClosed": []
+    },
+    {
       "key": "silent review gaps",
       "slug": "silent-review-gaps",
       "inWindow": 3,
@@ -3032,49 +3195,6 @@
       "recurredAfterRootClosed": []
     },
     {
-      "key": "approved plans cannot flag locked review non",
-      "slug": "approved-plans-cannot-flag-locked-review-non",
-      "mergedFrom": [
-        "plan review edits miss files same run outlet",
-        "restore url corrupted review files via pending plan"
-      ],
-      "inWindow": 3,
-      "total": 3,
-      "reasons": [
-        "3 cards in 30 days"
-      ],
-      "firstSeen": "2026-11-10T20:47:21.558Z",
-      "lastSeen": "2026-11-27T17:37:24.740Z",
-      "rootCause": null,
-      "rootCauseState": null,
-      "rootCauseStartedNow": false,
-      "rootCauseCreatedAt": null,
-      "rootCauseStartedAt": null,
-      "extraRootCauses": [],
-      "subtypes": {
-        "magic mike live guardian feature still scored": 1
-      },
-      "example": "Fix-plan review edits miss files the same run's outlet heal renames",
-      "instances": [
-        "BRO-7326",
-        "BRO-7605",
-        "BRO-8409"
-      ],
-      "failedPreventions": [
-        {
-          "card": "BRO-7326",
-          "claim": "scripts/lib/review-field-edit.test.mjs",
-          "recurredAs": "BRO-7605"
-        },
-        {
-          "card": "BRO-7605",
-          "claim": "[scripts/lib/review-field-edit.test.mjs](/home/user/Broadwayscore/.claude/worktrees/codex-runner/scripts/lib/review-field-edit.test.mjs:99)",
-          "recurredAs": "BRO-8409"
-        }
-      ],
-      "recurredAfterRootClosed": []
-    },
-    {
       "key": "stuck pipeline items",
       "slug": "stuck-pipeline-items",
       "inWindow": 3,
@@ -3129,79 +3249,9 @@
       ],
       "failedPreventions": [],
       "recurredAfterRootClosed": []
-    },
-    {
-      "key": "real data byte identical art across unrelated unlinked",
-      "slug": "real-data-byte-identical-art-across-unrelated-unlinked",
-      "inWindow": 3,
-      "total": 3,
-      "reasons": [
-        "3 cards in 30 days"
-      ],
-      "firstSeen": "2026-11-03T12:31:42.094Z",
-      "lastSeen": "2026-11-07T12:31:39.837Z",
-      "rootCause": "BRO-7390",
-      "rootCauseState": "started",
-      "rootCauseStartedNow": true,
-      "rootCauseCreatedAt": "2026-11-11T23:27:06.392Z",
-      "rootCauseStartedAt": "2026-11-11T23:34:35.405Z",
-      "extraRootCauses": [],
-      "subtypes": {
-        "tests/unit/duplicate-images-live-data.test.mjs": 3
-      },
-      "example": "BSC Daily: Live-data test failing: real data: no byte-identical art across unrelated, unlinked shows (tests/unit/duplicate-images-live-data.test.mjs)",
-      "instances": [
-        "BRO-6892",
-        "BRO-7020",
-        "BRO-7070"
-      ],
-      "failedPreventions": [],
-      "recurredAfterRootClosed": []
-    },
-    {
-      "key": "unit tests run scripts lib",
-      "slug": "unit-tests-run-scripts-lib",
-      "inWindow": 3,
-      "total": 13,
-      "reasons": [
-        "3 cards in 30 days"
-      ],
-      "firstSeen": "2026-10-26T15:11:22.664Z",
-      "lastSeen": "2026-11-04T02:13:42.030Z",
-      "rootCause": "BRO-3425",
-      "rootCauseState": "completed",
-      "rootCauseStartedNow": false,
-      "rootCauseStartedAt": "2026-11-22T16:58:54.072Z",
-      "extraRootCauses": [],
-      "subtypes": {
-        "visual-qa transcript-scan etc.": 1
-      },
-      "example": "main test.yml red: Unit Tests / Run scripts/lib tests (visual-qa transcript-scan etc.) — \"REGRESSION: every real tracked *.jsonl (repo-wide) is either merge=union or a documented exemption\"",
-      "instances": [
-        "BRO-6345",
-        "BRO-6350",
-        "BRO-6353",
-        "BRO-6418",
-        "BRO-6421",
-        "BRO-6483",
-        "BRO-6522",
-        "BRO-6601",
-        "BRO-6603",
-        "BRO-6679",
-        "BRO-6798",
-        "BRO-6952",
-        "BRO-6955"
-      ],
-      "failedPreventions": [],
-      "recurredAfterRootClosed": []
     }
   ],
   "expected": [
-    {
-      "key": "needs manual check",
-      "inWindow": 9,
-      "reason": "one card per parked reader submission (file-review-submission-card.js, BRO-7606): count is queue size, not a recurring defect (BRO-8036)"
-    },
     {
       "key": "touch data audit canary marker",
       "inWindow": 25,
@@ -3213,46 +3263,63 @@
       "reason": "scheduled per-night opening-night audit/watch log card"
     },
     {
+      "key": "chore bump all updates group across directory",
+      "inWindow": 4,
+      "reason": "dependabot landing, one per bump"
+    },
+    {
+      "key": "needs manual check",
+      "inWindow": 9,
+      "reason": "one card per parked reader submission (file-review-submission-card.js, BRO-7606): count is queue size, not a recurring defect (BRO-8036)"
+    },
+    {
       "key": "done claims longer hold main",
       "inWindow": 9,
       "reason": "nightly recheck-route batch (recheck-route.js): one card per night of distinct failed Done claims (BRO-7654)"
     },
     {
       "key": "tech scorecard weekly port",
-      "inWindow": 5,
+      "inWindow": 4,
       "reason": "weekly porting routine (tech-scorecard docs/PORTING.md) files one dated card per week on purpose (BRO-7334)"
     },
     {
       "key": "done claim longer hold main",
       "inWindow": 7,
       "reason": "nightly recheck-route batch (recheck-route.js): one card per night of distinct failed Done claims (BRO-7654)"
-    },
-    {
-      "key": "chore bump all updates group across directory",
-      "inWindow": 3,
-      "reason": "dependabot landing, one per bump"
     }
   ],
   "instances": {
-    "BRO-6297": {
-      "rootCause": "BRO-3425",
-      "classKey": "unit tests run"
+    "BRO-6655": {
+      "rootCause": "BRO-7757",
+      "classKey": "reviews will score paywall truncated text"
     },
-    "BRO-6307": {
-      "rootCause": "BRO-3425",
-      "classKey": "unit tests run"
+    "BRO-7599": {
+      "rootCause": "BRO-7757",
+      "classKey": "reviews will score paywall truncated text"
     },
-    "BRO-6328": {
-      "rootCause": "BRO-3425",
-      "classKey": "unit tests run"
+    "BRO-7717": {
+      "rootCause": "BRO-7757",
+      "classKey": "reviews will score paywall truncated text"
     },
-    "BRO-6334": {
-      "rootCause": "BRO-3425",
-      "classKey": "unit tests run"
+    "BRO-7718": {
+      "rootCause": "BRO-7757",
+      "classKey": "reviews will score paywall truncated text"
     },
-    "BRO-6344": {
-      "rootCause": "BRO-3425",
-      "classKey": "unit tests run"
+    "BRO-7719": {
+      "rootCause": "BRO-7757",
+      "classKey": "reviews will score paywall truncated text"
+    },
+    "BRO-7908": {
+      "rootCause": "BRO-7757",
+      "classKey": "reviews will score paywall truncated text"
+    },
+    "BRO-8270": {
+      "rootCause": "BRO-7757",
+      "classKey": "reviews will score paywall truncated text"
+    },
+    "BRO-8390": {
+      "rootCause": "BRO-7757",
+      "classKey": "reviews will score paywall truncated text"
     },
     "BRO-6466": {
       "rootCause": "BRO-3425",
@@ -3349,38 +3416,6 @@
     "BRO-7066": {
       "rootCause": "BRO-3425",
       "classKey": "unit tests run"
-    },
-    "BRO-6655": {
-      "rootCause": "BRO-7757",
-      "classKey": "reviews will score paywall truncated text"
-    },
-    "BRO-7599": {
-      "rootCause": "BRO-7757",
-      "classKey": "reviews will score paywall truncated text"
-    },
-    "BRO-7717": {
-      "rootCause": "BRO-7757",
-      "classKey": "reviews will score paywall truncated text"
-    },
-    "BRO-7718": {
-      "rootCause": "BRO-7757",
-      "classKey": "reviews will score paywall truncated text"
-    },
-    "BRO-7719": {
-      "rootCause": "BRO-7757",
-      "classKey": "reviews will score paywall truncated text"
-    },
-    "BRO-7908": {
-      "rootCause": "BRO-7757",
-      "classKey": "reviews will score paywall truncated text"
-    },
-    "BRO-8270": {
-      "rootCause": "BRO-7757",
-      "classKey": "reviews will score paywall truncated text"
-    },
-    "BRO-8390": {
-      "rootCause": "BRO-7757",
-      "classKey": "reviews will score paywall truncated text"
     },
     "BRO-7164": {
       "rootCause": "BRO-3425",
@@ -3506,6 +3541,38 @@
       "rootCause": "BRO-8191",
       "classKey": "score gate undecided"
     },
+    "BRO-6892": {
+      "rootCause": "BRO-7390",
+      "classKey": "real data byte identical art across unrelated unlinked"
+    },
+    "BRO-7020": {
+      "rootCause": "BRO-7390",
+      "classKey": "real data byte identical art across unrelated unlinked"
+    },
+    "BRO-7070": {
+      "rootCause": "BRO-7390",
+      "classKey": "real data byte identical art across unrelated unlinked"
+    },
+    "BRO-8635": {
+      "rootCause": "BRO-7390",
+      "classKey": "real data byte identical art across unrelated unlinked"
+    },
+    "BRO-7440": {
+      "rootCause": "BRO-8696",
+      "classKey": "real review servers cannot fetch"
+    },
+    "BRO-8193": {
+      "rootCause": "BRO-8696",
+      "classKey": "real review servers cannot fetch"
+    },
+    "BRO-8625": {
+      "rootCause": "BRO-8696",
+      "classKey": "real review servers cannot fetch"
+    },
+    "BRO-8626": {
+      "rootCause": "BRO-8696",
+      "classKey": "real review servers cannot fetch"
+    },
     "BRO-8371": {
       "rootCause": "BRO-8612",
       "classKey": "mirror gitlab yml running time should"
@@ -3538,22 +3605,6 @@
       "rootCause": "BRO-8228",
       "classKey": "run data validation"
     },
-    "BRO-6815": {
-      "rootCause": "BRO-7277",
-      "classKey": "stale announced shows"
-    },
-    "BRO-7216": {
-      "rootCause": "BRO-7277",
-      "classKey": "stale announced shows"
-    },
-    "BRO-8049": {
-      "rootCause": "BRO-7277",
-      "classKey": "stale announced shows"
-    },
-    "BRO-8144": {
-      "rootCause": "BRO-7277",
-      "classKey": "stale announced shows"
-    },
     "BRO-7454": {
       "rootCause": "BRO-8127",
       "classKey": "archive coverage 2026q2 2026q3 baseline"
@@ -3570,37 +3621,49 @@
       "rootCause": "BRO-8127",
       "classKey": "archive coverage 2026q2 2026q3 baseline"
     },
-    "BRO-6860": {
-      "rootCause": "BRO-7391",
-      "classKey": "cross outlet attribution drift"
+    "BRO-7452": {
+      "rootCause": "BRO-8697",
+      "classKey": "fulltext mentions show lifetime sweep"
     },
-    "BRO-6976": {
-      "rootCause": "BRO-7391",
-      "classKey": "cross outlet attribution drift"
+    "BRO-7666": {
+      "rootCause": "BRO-8697",
+      "classKey": "fulltext mentions show lifetime sweep"
     },
-    "BRO-7038": {
-      "rootCause": "BRO-7391",
-      "classKey": "cross outlet attribution drift"
+    "BRO-8676": {
+      "rootCause": "BRO-8697",
+      "classKey": "fulltext mentions show lifetime sweep"
     },
-    "BRO-8038": {
-      "rootCause": "BRO-7391",
-      "classKey": "cross outlet attribution drift"
+    "BRO-7449": {
+      "rootCause": null,
+      "classKey": "unreviewed cross outlet attribution suspects remain"
     },
-    "BRO-6792": {
-      "rootCause": "BRO-7275",
-      "classKey": "show need review"
+    "BRO-7973": {
+      "rootCause": null,
+      "classKey": "unreviewed cross outlet attribution suspects remain"
     },
-    "BRO-7093": {
-      "rootCause": "BRO-7275",
-      "classKey": "show need review"
+    "BRO-8639": {
+      "rootCause": null,
+      "classKey": "unreviewed cross outlet attribution suspects remain"
     },
-    "BRO-7255": {
-      "rootCause": "BRO-7275",
-      "classKey": "show need review"
+    "BRO-6509": {
+      "rootCause": "BRO-7354",
+      "classKey": "revival unverified lifetime sweep"
     },
-    "BRO-7801": {
-      "rootCause": "BRO-7275",
-      "classKey": "show need review"
+    "BRO-6706": {
+      "rootCause": "BRO-7354",
+      "classKey": "revival unverified lifetime sweep"
+    },
+    "BRO-7336": {
+      "rootCause": "BRO-7354",
+      "classKey": "revival unverified lifetime sweep"
+    },
+    "BRO-8352": {
+      "rootCause": "BRO-7354",
+      "classKey": "revival unverified lifetime sweep"
+    },
+    "BRO-8622": {
+      "rootCause": "BRO-7354",
+      "classKey": "revival unverified lifetime sweep"
     },
     "BRO-6540": {
       "rootCause": "BRO-7118",
@@ -3758,21 +3821,21 @@
       "rootCause": "BRO-8382",
       "classKey": "opening night orchestrator failed"
     },
-    "BRO-6697": {
-      "rootCause": "BRO-7895",
-      "classKey": "opening date review dates"
+    "BRO-6815": {
+      "rootCause": "BRO-7277",
+      "classKey": "stale announced shows"
     },
-    "BRO-6823": {
-      "rootCause": "BRO-7895",
-      "classKey": "opening date review dates"
+    "BRO-7216": {
+      "rootCause": "BRO-7277",
+      "classKey": "stale announced shows"
     },
-    "BRO-7823": {
-      "rootCause": "BRO-7895",
-      "classKey": "opening date review dates"
+    "BRO-8049": {
+      "rootCause": "BRO-7277",
+      "classKey": "stale announced shows"
     },
-    "BRO-8252": {
-      "rootCause": "BRO-7895",
-      "classKey": "opening date review dates"
+    "BRO-8144": {
+      "rootCause": "BRO-7277",
+      "classKey": "stale announced shows"
     },
     "BRO-7222": {
       "rootCause": "BRO-8217",
@@ -3798,18 +3861,6 @@
       "rootCause": "BRO-8229",
       "classKey": "audit review contamination"
     },
-    "BRO-6859": {
-      "rootCause": "BRO-8244",
-      "classKey": "replay push rescue"
-    },
-    "BRO-7493": {
-      "rootCause": "BRO-8244",
-      "classKey": "replay push rescue"
-    },
-    "BRO-8063": {
-      "rootCause": "BRO-8244",
-      "classKey": "replay push rescue"
-    },
     "BRO-7577": {
       "rootCause": "BRO-8245",
       "classKey": "published scores outside critic rating"
@@ -3822,6 +3873,22 @@
       "rootCause": "BRO-8245",
       "classKey": "published scores outside critic rating"
     },
+    "BRO-6860": {
+      "rootCause": "BRO-7391",
+      "classKey": "cross outlet attribution drift"
+    },
+    "BRO-6976": {
+      "rootCause": "BRO-7391",
+      "classKey": "cross outlet attribution drift"
+    },
+    "BRO-7038": {
+      "rootCause": "BRO-7391",
+      "classKey": "cross outlet attribution drift"
+    },
+    "BRO-8038": {
+      "rootCause": "BRO-7391",
+      "classKey": "cross outlet attribution drift"
+    },
     "BRO-7726": {
       "rootCause": "BRO-8383",
       "classKey": "ugcerror ugc insert reviews failed"
@@ -3833,10 +3900,6 @@
     "BRO-8031": {
       "rootCause": "BRO-8383",
       "classKey": "ugcerror ugc insert reviews failed"
-    },
-    "BRO-6281": {
-      "rootCause": "BRO-3425",
-      "classKey": "e2e tests run"
     },
     "BRO-6452": {
       "rootCause": "BRO-3425",
@@ -3894,6 +3957,22 @@
       "rootCause": null,
       "classKey": "much ado about nothing"
     },
+    "BRO-6792": {
+      "rootCause": "BRO-7275",
+      "classKey": "show need review"
+    },
+    "BRO-7093": {
+      "rootCause": "BRO-7275",
+      "classKey": "show need review"
+    },
+    "BRO-7255": {
+      "rootCause": "BRO-7275",
+      "classKey": "show need review"
+    },
+    "BRO-7801": {
+      "rootCause": "BRO-7275",
+      "classKey": "show need review"
+    },
     "BRO-7364": {
       "rootCause": "BRO-7472",
       "classKey": "silent review gaps"
@@ -3934,18 +4013,6 @@
       "rootCause": "BRO-7504",
       "classKey": "sync cast coverage"
     },
-    "BRO-7326": {
-      "rootCause": null,
-      "classKey": "approved plans cannot flag locked review non"
-    },
-    "BRO-7605": {
-      "rootCause": null,
-      "classKey": "approved plans cannot flag locked review non"
-    },
-    "BRO-8409": {
-      "rootCause": null,
-      "classKey": "approved plans cannot flag locked review non"
-    },
     "BRO-6432": {
       "rootCause": "BRO-7276",
       "classKey": "stuck pipeline items"
@@ -3985,73 +4052,77 @@
     "BRO-7095": {
       "rootCause": "BRO-7116",
       "classKey": "review gap missing cited"
-    },
-    "BRO-6892": {
-      "rootCause": "BRO-7390",
-      "classKey": "real data byte identical art across unrelated unlinked"
-    },
-    "BRO-7020": {
-      "rootCause": "BRO-7390",
-      "classKey": "real data byte identical art across unrelated unlinked"
-    },
-    "BRO-7070": {
-      "rootCause": "BRO-7390",
-      "classKey": "real data byte identical art across unrelated unlinked"
-    },
-    "BRO-6345": {
-      "rootCause": "BRO-3425",
-      "classKey": "unit tests run scripts lib"
-    },
-    "BRO-6350": {
-      "rootCause": "BRO-3425",
-      "classKey": "unit tests run scripts lib"
-    },
-    "BRO-6353": {
-      "rootCause": "BRO-3425",
-      "classKey": "unit tests run scripts lib"
-    },
-    "BRO-6418": {
-      "rootCause": "BRO-3425",
-      "classKey": "unit tests run scripts lib"
-    },
-    "BRO-6421": {
-      "rootCause": "BRO-3425",
-      "classKey": "unit tests run scripts lib"
-    },
-    "BRO-6483": {
-      "rootCause": "BRO-3425",
-      "classKey": "unit tests run scripts lib"
-    },
-    "BRO-6522": {
-      "rootCause": "BRO-3425",
-      "classKey": "unit tests run scripts lib"
-    },
-    "BRO-6601": {
-      "rootCause": "BRO-3425",
-      "classKey": "unit tests run scripts lib"
-    },
-    "BRO-6603": {
-      "rootCause": "BRO-3425",
-      "classKey": "unit tests run scripts lib"
-    },
-    "BRO-6679": {
-      "rootCause": "BRO-3425",
-      "classKey": "unit tests run scripts lib"
-    },
-    "BRO-6798": {
-      "rootCause": "BRO-3425",
-      "classKey": "unit tests run scripts lib"
-    },
-    "BRO-6952": {
-      "rootCause": "BRO-3425",
-      "classKey": "unit tests run scripts lib"
-    },
-    "BRO-6955": {
-      "rootCause": "BRO-3425",
-      "classKey": "unit tests run scripts lib"
     }
   },
   "lastSeenByKey": {
+    "setup local data update path ignores token": "2026-12-02T21:13:45.128Z",
+    "live status dashboard artifact owner": "2026-12-02T21:11:47.020Z",
+    "seatplan link job runs monthly though free run": "2026-12-02T20:21:58.335Z",
+    "review texts already complete retried forever close them": "2026-12-02T20:20:02.466Z",
+    "review text link search lane does items night": "2026-12-02T20:16:46.713Z",
+    "screenshot key pages alert owner only breakage": "2026-12-02T19:33:29.751Z",
+    "one explained report charts replaces four": "2026-12-02T19:32:25.001Z",
+    "wait land reports run while push triggered progress": "2026-12-02T17:45:53.810Z",
+    "product quality rules checked every code reviewer": "2026-12-02T17:27:32.177Z",
+    "duplicate regional nutcracker shows": "2026-12-02T17:20:42.510Z",
+    "seatplan job links wrong productions": "2026-12-02T16:39:25.579Z",
+    "productions split across two ids": "2026-12-02T16:32:10.591Z",
+    "todaytix job skips listings forgot tag": "2026-12-02T16:09:47.797Z",
+    "daily refresh session links owner decisions": "2026-12-02T15:57:05.497Z",
+    "replay inter alia night through current lane make": "2026-12-02T15:27:03.167Z",
+    "lane published tribune reprint after taking down": "2026-12-02T14:29:41.112Z",
+    "reviews whose llm quote rejected too long ship": "2026-12-02T14:20:17.671Z",
+    "fulltext mentions show lifetime sweep": "2026-12-02T12:53:28.442Z",
+    "opening digest did arrive": "2026-12-02T12:51:45.255Z",
+    "collect review texts yml running time should": "2026-12-02T12:50:32.785Z",
+    "includability predicate counts humanreviewedwrongproduction false clear rebuild does": "2026-12-02T12:25:05.516Z",
+    "feed census urls lane inbox give roundup adapter": "2026-12-02T12:09:53.681Z",
+    "link only serves stale core data copy session": "2026-12-02T11:46:00.223Z",
+    "opening night miss inter alia": "2026-12-02T10:49:22.918Z",
+    "unopened shows show audience scores from earlier productions": "2026-12-02T10:06:11.723Z",
+    "skeptic gap answers reject real test run names": "2026-12-02T09:22:06.855Z",
+    "cinderella row shows json carries english national ballet": "2026-12-02T09:16:26.709Z",
+    "done gate accepts effect line whose measuring command": "2026-12-02T08:30:52.831Z",
+    "rescue uncommitted review files when staging commit fails": "2026-12-02T08:22:35.203Z",
+    "review texts push fails pending show sparse checkout": "2026-12-02T08:15:14.230Z",
+    "regional venue mismatch misses other state productions non": "2026-12-02T08:13:58.853Z",
+    "cinderella row ships english national ballet art fetch": "2026-12-02T08:06:21.568Z",
+    "image verifier accepted another production art": "2026-12-02T07:14:04.434Z",
+    "opening night email draft live reviews auto updated": "2026-12-02T05:30:45.654Z",
+    "lane missed reviews slow inbox publish opaque reprint": "2026-12-02T05:24:56.093Z",
+    "lane publish inter alia live after min": "2026-12-02T05:10:45.936Z",
+    "creative team guardian review date": "2026-12-02T04:39:14.211Z",
+    "two review files carry both duplicateof pointer stale": "2026-12-02T04:38:01.919Z",
+    "recheck star score health row cleared": "2026-12-02T04:36:52.266Z",
+    "confirm broadway reviews collected after late press drop": "2026-12-02T04:20:25.236Z",
+    "cards filed defective verify data backfill command": "2026-12-02T01:33:53.938Z",
+    "tourcitypicker poster slot skips hero fallback rest site": "2026-12-02T01:32:51.738Z",
+    "ios nightly e2e failing": "2026-12-02T01:29:33.211Z",
+    "add promotable candidates left after bro": "2026-12-02T01:16:00.389Z",
+    "gap acceptance lets wsj news features review stored": "2026-12-02T00:34:53.753Z",
+    "full review texts overwritten shorter fetches outside gap": "2026-12-02T00:33:43.983Z",
+    "login url first spends one find shot even": "2026-12-02T00:07:43.003Z",
+    "city hub audit boston w49 new finding": "2026-12-01T23:38:38.679Z",
+    "city hub audit san diego w49 new finding": "2026-12-01T23:37:15.378Z",
+    "city hub audit los angeles w49 new finding": "2026-12-01T23:35:29.370Z",
+    "city hub audit washington w49 new finding": "2026-12-01T23:32:44.601Z",
+    "city hub audit chicago w49 new finding": "2026-12-01T23:30:49.413Z",
+    "unreviewed cross outlet attribution suspects remain": "2026-12-01T22:59:05.077Z",
+    "security issue cross spawn needs decision": "2026-12-01T22:34:49.967Z",
+    "inter alia opening night readiness check": "2026-12-01T22:28:02.505Z",
+    "repair aggregator url review files batch": "2026-12-01T22:14:03.787Z",
+    "real data byte identical art across unrelated unlinked": "2026-12-01T21:30:52.673Z",
+    "metro reviews filed get flagged cross market wrongproduction": "2026-12-01T21:28:44.302Z",
+    "wrong score theatre web review silence noise": "2026-12-01T19:49:47.354Z",
+    "recovered review texts lost reopened per night find": "2026-12-01T19:27:10.971Z",
+    "paid serp link finding yield measured starved sample": "2026-12-01T19:27:08.969Z",
+    "wapo new yorker login recovery fetches stale urls": "2026-12-01T19:27:06.635Z",
+    "wsj owner login recovery adapter clear enable bar": "2026-12-01T19:27:04.010Z",
+    "gap recovery batch halts exhausted paid caps instead": "2026-12-01T19:27:02.403Z",
+    "gap recovery nightly stall alert": "2026-12-01T19:27:00.498Z",
+    "real review servers cannot fetch": "2026-12-01T19:25:44.939Z",
+    "revival unverified lifetime sweep": "2026-12-01T19:21:24.881Z",
+    "remove clean idle unmerged worktrees after days": "2026-12-01T19:16:09.414Z",
     "sweep stale unheld git lock files before nightly": "2026-12-01T18:45:05.458Z",
     "maestro show regional yaml failing app suite": "2026-12-01T18:20:37.035Z",
     "baselined hits left after priorruns": "2026-12-01T16:45:09.139Z",
@@ -4080,8 +4151,6 @@
     "opening night express yml swallows retry queue failures": "2026-12-01T02:06:43.077Z",
     "workers stall after landing approvals owner gives through": "2026-11-30T23:47:15.890Z",
     "add truncation guard before letting excerpt sourced scores": "2026-11-30T23:37:27.051Z",
-    "art west end artshub singapore arts hub article": "2026-11-30T23:37:27.051Z",
-    "stale promoted isnonreview survives url correction refetch": "2026-11-30T23:37:27.051Z",
     "schedule recover pending subscriber browser": "2026-11-30T23:25:10.454Z",
     "shipped review missing publishdate cloud": "2026-11-30T22:29:53.123Z",
     "content mismatch cloud": "2026-11-30T22:29:51.306Z",
@@ -4189,7 +4258,6 @@
     "walkthrough drops new dead control finding duplicate older": "2026-11-28T16:22:46.289Z",
     "collection gaps from nov openings audit": "2026-11-28T15:04:09.548Z",
     "opening dates stamped from single early review correct": "2026-11-28T15:01:58.552Z",
-    "stored opening nov but critics reviewed plus spend": "2026-11-28T15:01:58.552Z",
     "audit provisional venues yml red": "2026-11-28T14:51:56.010Z",
     "commercial broadway journal sweep yml red": "2026-11-28T14:50:52.472Z",
     "clear stale suspected misattribution flags yml refuses": "2026-11-28T14:49:50.732Z",
@@ -4219,6 +4287,7 @@
     "ugcerror ugc auth email send code failed": "2026-11-27T21:22:54.526Z",
     "add australia market dropdown": "2026-11-27T21:02:30.496Z",
     "retry drain failed show refresh revalidations": "2026-11-27T18:09:57.803Z",
+    "plan review edits miss files same run outlet": "2026-11-27T17:37:24.740Z",
     "six more scripts mint rows through save guard": "2026-11-27T15:20:54.155Z",
     "promoter crashes whole run title fragment duplicate": "2026-11-27T14:09:34.595Z",
     "review flagged anchored score": "2026-11-27T13:04:41.647Z",
@@ -4241,7 +4310,6 @@
     "opening night readiness check failed dick whittington adults": "2026-11-26T18:33:25.648Z",
     "build refuses splice without form files unless formd": "2026-11-26T14:23:09.515Z",
     "live build yields season deep dive prompts shows": "2026-11-26T14:23:03.951Z",
-    "collect review texts yml running time should": "2026-11-26T13:11:59.359Z",
     "rescued reviews waiting owner pick": "2026-11-26T13:11:08.777Z",
     "run data validation fails duplicate vulture url death": "2026-11-26T13:09:57.916Z",
     "show score gap": "2026-11-26T13:08:38.187Z",
@@ -4249,7 +4317,6 @@
     "lint workflows red": "2026-11-26T12:50:49.635Z",
     "tour automation stopped reporting": "2026-11-26T12:40:26.724Z",
     "review need decision": "2026-11-26T11:09:39.571Z",
-    "revival unverified lifetime sweep": "2026-11-26T11:05:51.126Z",
     "season share cards": "2026-11-26T11:05:47.807Z",
     "opening night express retry found thin review coverage": "2026-11-26T10:59:03.676Z",
     "duplicate flag leaks": "2026-11-26T06:34:05.134Z",
@@ -4288,6 +4355,7 @@
     "digest rows listed days": "2026-11-25T12:39:16.816Z",
     "armed but vacuous backlog cards": "2026-11-25T12:38:08.952Z",
     "opening night miss dead": "2026-11-25T12:17:06.868Z",
+    "treat remounts only older year aggregator reviews applicable": "2026-11-25T11:55:19.617Z",
     "spend guard circuit breaker web unlocker2 cap drift": "2026-11-25T11:39:44.547Z",
     "opening night orchestrator failed": "2026-11-25T11:09:45.989Z",
     "correct stale open previews statuses off broadway london": "2026-11-25T09:57:12.467Z",
@@ -4369,7 +4437,6 @@
     "auto date past run announced rows dates but": "2026-11-23T20:44:21.610Z",
     "link paywalled need logged browser path fetchable": "2026-11-23T20:42:34.303Z",
     "pending drains deleted stubs trace look like real": "2026-11-23T20:42:15.664Z",
-    "real review servers cannot fetch": "2026-11-23T20:40:49.723Z",
     "bww roundup discovery misses near opening": "2026-11-23T20:39:17.269Z",
     "missed reviews systemic": "2026-11-23T20:23:09.792Z",
     "opening night readiness check failed wonderful life live": "2026-11-23T20:13:01.038Z",
@@ -4447,7 +4514,6 @@
     "times subscriber browser reads real review urls longer": "2026-11-23T01:54:33.448Z",
     "review checker splits commands inside quotes": "2026-11-23T01:10:43.515Z",
     "bro plus live probe etimedout land floor": "2026-11-23T00:55:57.897Z",
-    "gate arming audit misses new hard error checks": "2026-11-23T00:55:57.897Z",
     "bro plus live autoclear ensemble violation": "2026-11-23T00:54:55.540Z",
     "root cause audit gap recovery fixes from session": "2026-11-23T00:53:53.940Z",
     "chained checkpointed subscriber outlets via logged browser": "2026-11-23T00:53:52.581Z",
@@ -4499,7 +4565,6 @@
     "session record files force full min check extend": "2026-11-22T04:23:06.111Z",
     "cut vercel deploy frequency day": "2026-11-22T02:16:21.763Z",
     "full merged tree check runs suite twice hits": "2026-11-22T01:34:07.392Z",
-    "landings refused zero failing tests": "2026-11-22T01:34:07.392Z",
     "heredoc shell edit counts every path inside body": "2026-11-22T00:29:56.303Z",
     "repeat outlets spread across markets reach class": "2026-11-22T00:11:15.628Z",
     "rider red merged tree rides every train until": "2026-11-21T23:24:01.606Z",
@@ -4535,7 +4600,6 @@
     "confirm new closing candidates via press search before": "2026-11-21T14:58:23.975Z",
     "add confirmed final dates white rabbit red titanique": "2026-11-21T14:55:38.287Z",
     "sessions test their own changes prove without owner": "2026-11-21T14:53:05.353Z",
-    "ios nightly e2e failing": "2026-11-21T14:50:08.438Z",
     "real simulator e2e offline bookmark": "2026-11-21T14:49:29.300Z",
     "sort filter controls now playing list": "2026-11-21T14:45:28.090Z",
     "gemini repo reading code reviewer plan review ship": "2026-11-21T14:45:20.235Z",
@@ -4548,13 +4612,11 @@
     "pull quote combined multi show columns can come": "2026-11-21T12:50:03.698Z",
     "coverage adversarial probe": "2026-11-21T12:49:22.937Z",
     "unit tests node red": "2026-11-21T12:48:39.937Z",
-    "unreviewed cross outlet attribution suspects remain": "2026-11-21T12:46:04.400Z",
     "quality dmarc deliverability": "2026-11-21T12:45:46.425Z",
     "merged tree tests red": "2026-11-21T12:43:55.448Z",
     "serp census recall": "2026-11-21T12:40:35.417Z",
     "replay pending bylines reads all shows json per": "2026-11-21T12:13:00.856Z",
-    "census reads wrong production show score archives": "2026-11-25T11:55:19.617Z",
-    "treat remounts only older year aggregator reviews applicable": "2026-11-25T11:55:19.617Z",
+    "census reads wrong production show score archives": "2026-11-21T11:56:40.904Z",
     "per run circuit breaker when wayback common crawl": "2026-11-21T11:56:39.857Z",
     "opening night miss elektra": "2026-11-21T11:14:36.722Z",
     "streetcar named desire bam reviews sit unplaced pending": "2026-11-21T11:08:20.600Z",
@@ -4567,7 +4629,9 @@
     "owner judgment cards without notification": "2026-11-21T09:57:00.073Z",
     "review gate fixup drift accepts verdict recorded main": "2026-11-21T09:01:52.142Z",
     "surface tests fail both branch base": "2026-11-21T08:57:58.022Z",
+    "gate arming audit misses new hard error checks": "2026-11-21T08:55:42.740Z",
     "push review texts owed commits test red every": "2026-11-21T08:46:50.490Z",
+    "landings refused zero failing tests": "2026-11-21T08:32:18.305Z",
     "one shared helper voiceover actions can drift from": "2026-11-21T07:58:58.865Z",
     "scored includable reviews dropped rebuild pending drain fetches": "2026-11-21T07:37:02.442Z",
     "wrongproductionoverride ignored chained checkpointed batch runner missed run": "2026-11-21T06:57:19.272Z",
@@ -4679,7 +4743,6 @@
     "land fast fail selection misses undriven rebase lint": "2026-11-19T04:32:45.150Z",
     "nacho ate spiderman broadwayworld": "2026-11-19T04:22:08.908Z",
     "dan rubins review missing audit other gaps root": "2026-11-19T03:41:05.775Z",
-    "false positive classes teeth duplicate show ambiguity": "2026-11-19T03:41:05.775Z",
     "landunchecked stop gate fires every turn land refs": "2026-11-19T03:15:00.116Z",
     "prompt session retro record land time instead": "2026-11-19T03:10:14.758Z",
     "drop truncated chunk syntaxerrors": "2026-11-19T03:01:46.488Z",
@@ -4798,7 +4861,6 @@
     "scrape new aggregators yml last succeeded days ago": "2026-11-17T12:38:21.628Z",
     "unverified revival": "2026-11-17T12:38:18.887Z",
     "outlet heartbeat red flags": "2026-11-17T12:35:40.940Z",
-    "fulltext mentions show lifetime sweep": "2026-11-17T12:35:00.956Z",
     "sync cast coverage": "2026-11-17T12:34:23.363Z",
     "headless dispatch success rate": "2026-11-17T12:34:13.787Z",
     "fantasticks phantom new york daily news row cross": "2026-11-17T12:00:13.379Z",
@@ -4807,7 +4869,6 @@
     "fails from blocked host fetch failures": "2026-11-17T10:52:17.127Z",
     "stop hooks block every mid lane turn end": "2026-11-17T09:49:09.990Z",
     "land local check leaves temp checkouts when killed": "2026-11-17T09:48:46.816Z",
-    "npm run build ooms default heap running dev": "2026-11-17T09:48:46.816Z",
     "sided neither adjudications possessive stars extraction miss left": "2026-11-17T08:10:03.313Z",
     "rebuild self syncs opening night lease when job": "2026-11-17T08:04:34.011Z",
     "visual regression show hero 24px taller": "2026-11-17T07:25:22.267Z",
@@ -4849,16 +4910,13 @@
     "plan verifier fails correct value corrections": "2026-11-16T16:54:14.928Z",
     "one show errors block every other draft": "2026-11-16T16:05:58.593Z",
     "review submissions labelled needs manual park": "2026-11-16T15:44:43.943Z",
-    "approved plans cannot flag locked review non": "2026-11-27T17:37:24.740Z",
-    "plan review edits miss files same run outlet": "2026-11-27T17:37:24.740Z",
-    "restore url corrupted review files via pending plan": "2026-11-27T17:37:24.740Z",
+    "approved plans cannot flag locked review non": "2026-11-16T15:41:59.345Z",
     "serp discovery attaches thr review closed show": "2026-11-16T15:24:45.735Z",
     "gap audit counts prior production news urls missing": "2026-11-16T14:32:52.051Z",
     "feedback unscoped": "2026-11-16T14:29:36.324Z",
     "wsj review held paywall teaser": "2026-11-16T14:25:25.677Z",
     "clear parked reader feedback reports stop new ones": "2026-11-16T14:22:13.795Z",
     "lane critic name junk duplicate files wsj late": "2026-11-16T14:17:06.380Z",
-    "reject context dependent openers truncated aggregator blurbs extract": "2026-11-16T14:17:06.380Z",
     "clear owner blocked mac todos via studio remote": "2026-11-16T14:06:44.403Z",
     "switch subscription automatically once owner token stored": "2026-11-16T13:58:20.373Z",
     "find what floods board cards": "2026-11-16T13:55:57.578Z",
@@ -4942,6 +5000,7 @@
     "scheduled scoring scores nothing while one vendor batch": "2026-11-14T16:55:48.789Z",
     "owner alert router incident clock restarts after 96h": "2026-11-14T14:04:23.835Z",
     "digest autofix filed cards rows": "2026-11-14T13:39:47.278Z",
+    "stored opening nov but critics reviewed plus spend": "2026-11-14T13:39:38.454Z",
     "show page bundle over 330kb cap ugc visual": "2026-11-14T13:39:15.858Z",
     "review well see off broadway stuck pending text": "2026-11-14T13:13:55.186Z",
     "plain wording visitor facing health check shows raw": "2026-11-14T12:42:19.925Z",
@@ -4965,6 +5024,7 @@
     "model repo uses retirement registry": "2026-11-13T09:38:09.314Z",
     "scrapingbee smoke check fails": "2026-11-13T07:45:14.973Z",
     "shared ibdburl three days rain error": "2026-11-13T06:42:08.905Z",
+    "npm run build ooms default heap running dev": "2026-11-13T05:25:06.292Z",
     "likely range under forecast readers average tile": "2026-11-13T04:45:19.960Z",
     "unrelated same title works listed productions show": "2026-11-13T04:39:05.884Z",
     "check off broadway opening dates against venue own": "2026-11-13T04:36:10.903Z",
@@ -5030,10 +5090,12 @@
     "review stuck 24h cottage theatermania": "2026-11-11T01:42:28.917Z",
     "move off openai models shutting down dec": "2026-11-11T01:23:27.791Z",
     "reddit fetching failing sitewide since utc pilot buzz": "2026-11-11T00:20:08.497Z",
+    "stale promoted isnonreview survives url correction refetch": "2026-11-10T23:03:24.060Z",
     "count code stop blocks over two weeks cut": "2026-11-10T22:31:37.088Z",
     "record dated forecast per upcoming broadway opening preview": "2026-11-10T22:26:58.976Z",
     "signed users predict show critic score before opening": "2026-11-10T22:22:53.454Z",
     "theatre scene complete unflagged but missing from live": "2026-11-10T20:50:43.619Z",
+    "restore url corrupted review files via pending plan": "2026-11-10T20:47:21.558Z",
     "skill redaction check off cloud four duplicate memory": "2026-11-10T20:20:11.556Z",
     "shard gauntlet unit test batch speed three slowest": "2026-11-10T20:19:47.370Z",
     "lint workflows audit submitter pii committed data files": "2026-11-10T19:56:25.868Z",
@@ -5154,7 +5216,6 @@
     "route unexplained findings worker": "2026-11-09T01:27:06.822Z",
     "alarm when repo hooks silently stop firing cloud": "2026-11-09T01:22:20.429Z",
     "alert unexplained drift": "2026-11-09T01:18:57.564Z",
-    "audit approved fixes longer hold add recurring drift": "2026-11-09T01:18:57.564Z",
     "main checkout node modules lags package json": "2026-11-09T00:07:13.527Z",
     "multi repo cloud sessions ran broadwayscore hook once": "2026-11-09T00:02:41.556Z",
     "opening night poller dry run writes backoff roundup": "2026-11-08T23:48:05.664Z",
@@ -5177,6 +5238,7 @@
     "susan elkin review held without text": "2026-11-08T21:41:23.012Z",
     "backfill outlet from sitemap clears count hands": "2026-11-08T21:35:14.225Z",
     "type last untyped off broadway venue stubs before": "2026-11-08T21:35:09.743Z",
+    "audit approved fixes longer hold add recurring drift": "2026-11-08T21:29:44.764Z",
     "short captions clip show names chars before dropping": "2026-11-08T21:22:18.000Z",
     "morning digest coverage line counts other productions known": "2026-11-08T20:52:41.952Z",
     "move repeat passes out session sleep loop": "2026-11-08T20:52:12.873Z",
@@ -5251,7 +5313,6 @@
     "tappable star row like app": "2026-11-07T14:33:58.617Z",
     "infra disk space": "2026-11-07T12:35:43.831Z",
     "most known real instances flagged across full corpus": "2026-11-07T12:31:43.390Z",
-    "real data byte identical art across unrelated unlinked": "2026-11-07T12:31:39.837Z",
     "check corpus drift": "2026-11-07T12:30:51.367Z",
     "unit tests run": "2026-11-07T10:30:12.358Z",
     "archive coverage 2025q4 2026q2 baseline": "2026-11-07T09:08:00.777Z",
@@ -5395,68 +5456,11 @@
     "run opening night lane past broadway nights grade": "2026-11-02T23:10:41.188Z",
     "list only capitalization figures published inside month": "2026-11-02T23:07:00.895Z",
     "group rows plain words duplicate stuck tile stale": "2026-11-02T23:05:14.694Z",
-    "one categorizer owner exclusive overlapping counts always add": "2026-11-02T23:05:14.694Z",
     "work app repo cards": "2026-11-02T23:03:43.210Z",
     "stop weekly false critical email rewrite plain english": "2026-11-02T22:35:50.269Z",
     "browserbase cost week find what drove": "2026-11-02T22:35:49.006Z",
     "scraper workflows failed times week find cause": "2026-11-02T22:35:46.763Z",
     "actually move idle started cards give iphone app": "2026-11-02T21:40:46.793Z",
-    "capture scoring time night workflow runs watchdog replays": "2026-11-02T21:28:10.425Z",
-    "special key from bwayrush scraper shown": "2026-11-02T21:27:18.674Z",
-    "cloud notes reaching mac": "2026-11-02T21:18:56.074Z",
-    "old path watchdog fast owner alert fresh embargo": "2026-11-02T20:38:28.989Z",
-    "prose date waits resume codex bounce loop cards": "2026-11-02T20:29:22.329Z",
-    "stale progress cards broken waiting you tile other": "2026-11-02T20:29:20.977Z",
-    "los angeles city hub from theatre short history": "2026-11-02T20:28:00.918Z",
-    "multi source review finder short history": "2026-11-02T20:27:49.431Z",
-    "date passed row mislabeled recheck reaches due cards": "2026-11-02T20:25:44.591Z",
-    "claude decides releases": "2026-11-02T20:25:30.837Z",
-    "question style faq answers show pages": "2026-11-02T20:23:28.159Z",
-    "wrong production date errors carmen don giovanni off": "2026-11-02T19:16:12.063Z",
-    "scripts lib test files run": "2026-11-02T19:11:24.925Z",
-    "observer reviews filed guardian": "2026-11-02T19:11:14.762Z",
-    "straight line crazy": "2026-11-02T18:15:15.361Z",
-    "missing show love dies": "2026-11-02T18:15:15.052Z",
-    "missing show alice heart": "2026-11-02T18:15:14.731Z",
-    "above fold promo only tracked placement mid lower": "2026-11-02T18:15:14.389Z",
-    "rage clicks shows page button likely broken interaction": "2026-11-02T18:15:12.333Z",
-    "audit review contamination gate fails": "2026-11-02T18:05:23.975Z",
-    "weekly visibility tracker": "2026-11-02T17:33:27.635Z",
-    "registrabledomain review normalization keeps own cctld regex use": "2026-11-02T17:31:56.724Z",
-    "report only rows covered differently titled work read": "2026-11-02T17:30:47.606Z",
-    "allow training crawlers": "2026-11-02T17:27:58.654Z",
-    "false automatic confirmed rows root fixes": "2026-11-02T16:50:59.724Z",
-    "live show carry art another work": "2026-11-02T16:07:32.051Z",
-    "show saved showtime seat diary entries only inside": "2026-11-02T15:31:57.111Z",
-    "reviews per show scoreable shows year boston bay": "2026-11-02T13:54:36.508Z",
-    "one registry entry adds city": "2026-11-02T13:38:27.030Z",
-    "unit tests tsx red": "2026-11-02T12:32:18.512Z",
-    "cron latest run failed test suite": "2026-11-02T12:31:59.264Z",
-    "outlet invalid content rate": "2026-11-02T12:31:00.103Z",
-    "opening night miss tosca": "2026-11-02T09:52:49.290Z",
-    "check single old reviews shows wrong run dates": "2026-11-02T09:40:57.720Z",
-    "test suite summary check results": "2026-11-02T09:31:24.459Z",
-    "test suite data validation audit review contamination": "2026-11-02T09:31:22.538Z",
-    "main test yml red confirmed green run": "2026-11-02T09:29:29.664Z",
-    "past run opera reviews mixed into live met": "2026-11-02T06:39:25.575Z",
-    "read embargo data before each kick use sleepplan": "2026-11-02T05:19:28.017Z",
-    "cards thumbnail webp before falling back": "2026-11-02T04:56:00.973Z",
-    "next city hub decision from chicago app usage": "2026-11-02T04:53:21.573Z",
-    "othello whatsonstage review links haymarket article": "2026-11-02T04:31:15.611Z",
-    "show regional tryout tour chicago openings": "2026-11-02T04:13:20.507Z",
-    "false missing reviews hide real misses": "2026-11-02T04:13:10.424Z",
-    "sfo monkey king unscored review files score them": "2026-11-02T03:56:50.988Z",
-    "broadway press night race failing lane cutover stalled": "2026-11-02T02:41:43.581Z",
-    "make owe press night search actually fire prove": "2026-11-02T02:37:33.530Z",
-    "opera hub page text names only met royal": "2026-11-02T02:06:39.945Z",
-    "llm classifier prompt says every opera met": "2026-11-02T02:06:28.917Z",
-    "find missing reviews unrated shows": "2026-11-01T23:48:09.167Z",
-    "city hubs label local chicago productions tryout": "2026-11-01T23:44:55.788Z",
-    "backfill missing critic bylines null publish dates": "2026-11-01T23:35:44.314Z",
-    "audited older shows blocked host fetch failures": "2026-11-01T21:27:36.705Z",
-    "find more reviews retire": "2026-11-01T20:15:06.742Z",
-    "site header amber social kit rose red": "2026-11-01T19:23:40.027Z",
-    "add opera assets brand page download zip": "2026-11-01T19:23:21.861Z",
     "missed-at-first-pass:west-end:all-that-dazzles-uk": "2026-11-06T21:00:00.000Z",
     "missed-at-first-pass:*:all-that-dazzles-uk": "2026-11-06T21:00:00.000Z",
     "missed-at-first-pass:west-end:artsdesk": "2026-11-24T21:00:00.000Z",
@@ -5464,7 +5468,7 @@
     "missed-at-first-pass:west-end:financialtimes": "2026-11-28T21:00:00.000Z",
     "missed-at-first-pass:*:financialtimes": "2026-11-28T21:00:00.000Z",
     "missed-at-first-pass:*:londontheatre1": "2026-11-03T21:00:00.000Z",
-    "missed-at-first-pass:*:nytimes": "2026-11-24T03:00:00.000Z",
+    "missed-at-first-pass:*:nytimes": "2026-12-01T03:00:00.000Z",
     "missed-at-first-pass:*:plays-international": "2026-11-20T22:00:00.000Z",
     "missed-at-first-pass:west-end:thestage": "2026-11-10T22:00:00.000Z",
     "missed-at-first-pass:*:thestage": "2026-11-10T22:00:00.000Z",
@@ -5484,7 +5488,7 @@
     "missed-at-first-pass:*:theupcoming": "2026-11-20T22:00:00.000Z",
     "missed-at-first-pass:off-west-end:whatsonstage": "2026-11-27T22:00:00.000Z",
     "missed-at-first-pass:broadway:new-york-sun": "2026-11-18T03:00:00.000Z",
-    "missed-at-first-pass:*:new-york-sun": "2026-11-25T03:00:00.000Z",
+    "missed-at-first-pass:*:new-york-sun": "2026-11-18T03:00:00.000Z",
     "text-missed-at-first-pass:off-broadway:nytg": "2026-11-21T03:00:00.000Z",
     "text-missed-at-first-pass:*:nytg": "2026-11-21T03:00:00.000Z",
     "text-missed-at-first-pass:off-broadway:nytimes": "2026-11-09T03:00:00.000Z",
@@ -5496,7 +5500,6 @@
     "missed-at-first-pass:off-broadway:theatermania": "2026-11-23T03:00:00.000Z",
     "missed-at-first-pass:*:theatermania": "2026-11-23T03:00:00.000Z",
     "missed-at-first-pass:*:theatrely": "2026-11-09T03:00:00.000Z",
-    "missed-at-first-pass:off-broadway:pages-on-stages": "2026-11-02T03:00:00.000Z",
     "missed-at-first-pass:*:pages-on-stages": "2026-11-16T03:00:00.000Z",
     "missed-at-first-pass:off-broadway:adriandimanlig": "2026-11-24T03:00:00.000Z",
     "missed-at-first-pass:*:adriandimanlig": "2026-11-24T03:00:00.000Z",
@@ -5504,7 +5507,7 @@
     "missed-at-first-pass:*:cititour": "2026-11-20T03:00:00.000Z",
     "missed-at-first-pass:off-broadway:front-row-center": "2026-11-20T03:00:00.000Z",
     "missed-at-first-pass:*:front-row-center": "2026-11-24T03:00:00.000Z",
-    "missed-at-first-pass:off-broadway:nytimes": "2026-11-09T03:00:00.000Z",
+    "missed-at-first-pass:off-broadway:nytimes": "2026-12-01T03:00:00.000Z",
     "missed-at-first-pass:off-broadway:theater-pizzazz": "2026-11-03T03:00:00.000Z",
     "missed-at-first-pass:*:theater-pizzazz": "2026-11-03T03:00:00.000Z",
     "missed-at-first-pass:off-broadway:timeout": "2026-11-03T03:00:00.000Z",
@@ -5554,7 +5557,7 @@
     "missed-at-first-pass:*:gramilano": "2026-11-05T22:00:00.000Z",
     "missed-at-first-pass:off-west-end:seeing-dance": "2026-11-12T21:00:00.000Z",
     "missed-at-first-pass:*:seeing-dance": "2026-11-12T21:00:00.000Z",
-    "missed-at-first-pass:off-broadway:new-york-sun": "2026-11-25T03:00:00.000Z",
+    "missed-at-first-pass:off-broadway:new-york-sun": "2026-11-06T03:00:00.000Z",
     "missed-at-first-pass:off-broadway:wsj": "2026-11-06T03:00:00.000Z",
     "missed-at-first-pass:*:wsj": "2026-11-06T03:00:00.000Z",
     "text-missed-at-first-pass:off-broadway:theater-pizzazz": "2026-11-06T03:00:00.000Z",
@@ -5609,8 +5612,8 @@
     "text-missed-at-first-pass:west-end:the-spy-in-the-stalls": "2026-11-10T22:00:00.000Z",
     "text-missed-at-first-pass:*:the-spy-in-the-stalls": "2026-11-28T21:00:00.000Z",
     "text-missed-at-first-pass:west-end:theatreandtonic": "2026-11-10T22:00:00.000Z",
-    "text-missed-at-first-pass:west-end:times-uk": "2026-11-10T22:00:00.000Z",
-    "text-missed-at-first-pass:*:times-uk": "2026-11-10T22:00:00.000Z",
+    "text-missed-at-first-pass:west-end:times-uk": "2026-11-30T21:00:00.000Z",
+    "text-missed-at-first-pass:*:times-uk": "2026-11-30T21:00:00.000Z",
     "text-missed-at-first-pass:off-west-end:thestage": "2026-11-27T21:00:00.000Z",
     "missed-at-first-pass:west-end:readaboutstuff": "2026-11-11T22:00:00.000Z",
     "text-missed-at-first-pass:off-broadway:airmail": "2026-11-12T03:00:00.000Z",
@@ -5698,8 +5701,6 @@
     "text-missed-at-first-pass:*:londonpubtheatres": "2026-11-24T21:00:00.000Z",
     "missed-at-first-pass:off-west-end:theatre-south-east": "2026-11-24T22:00:00.000Z",
     "missed-at-first-pass:*:theatre-south-east": "2026-11-24T22:00:00.000Z",
-    "text-missed-at-first-pass:off-broadway:amny": "2026-11-25T03:00:00.000Z",
-    "text-missed-at-first-pass:*:amny": "2026-11-25T03:00:00.000Z",
     "missed-at-first-pass:off-west-end:beyondthecurtain": "2026-11-25T22:00:00.000Z",
     "missed-at-first-pass:*:beyondthecurtain": "2026-11-25T22:00:00.000Z",
     "missed-at-first-pass:off-west-end:operationlivetheatre": "2026-11-25T22:00:00.000Z",
@@ -5709,6 +5710,8 @@
     "missed-at-first-pass:off-west-end:jolienstheatrediary": "2026-11-25T22:00:00.000Z",
     "missed-at-first-pass:*:jolienstheatrediary": "2026-11-25T22:00:00.000Z",
     "text-missed-at-first-pass:off-west-end:londontheatredirect": "2026-11-26T22:00:00.000Z",
+    "missed-at-first-pass:off-west-end:thelivereview": "2026-11-26T22:00:00.000Z",
+    "missed-at-first-pass:*:thelivereview": "2026-11-26T22:00:00.000Z",
     "missed-at-first-pass:off-west-end:lovelondonloveculture": "2026-11-26T22:00:00.000Z",
     "missed-at-first-pass:*:lovelondonloveculture": "2026-11-26T22:00:00.000Z",
     "text-missed-at-first-pass:off-west-end:british-theatre": "2026-11-27T21:00:00.000Z",
@@ -5728,10 +5731,16 @@
     "missed-at-first-pass:off-west-end:curtain-call-reviews": "2026-11-28T21:00:00.000Z",
     "missed-at-first-pass:*:curtain-call-reviews": "2026-11-28T21:00:00.000Z",
     "text-missed-at-first-pass:off-west-end:the-spy-in-the-stalls": "2026-11-28T21:00:00.000Z",
+    "missed-at-first-pass:off-west-end:uktw": "2026-11-28T22:00:00.000Z",
+    "missed-at-first-pass:*:uktw": "2026-11-28T22:00:00.000Z",
     "missed-at-first-pass:off-west-end:kiddoadventures": "2026-11-28T22:00:00.000Z",
     "missed-at-first-pass:*:kiddoadventures": "2026-11-28T22:00:00.000Z",
     "missed-at-first-pass:off-west-end:london-unattached": "2026-11-28T22:00:00.000Z",
-    "missed-at-first-pass:*:london-unattached": "2026-11-28T22:00:00.000Z"
+    "missed-at-first-pass:*:london-unattached": "2026-11-28T22:00:00.000Z",
+    "missed-at-first-pass:west-end:i-paper": "2026-11-30T21:00:00.000Z",
+    "missed-at-first-pass:*:i-paper": "2026-11-30T21:00:00.000Z",
+    "missed-at-first-pass:west-end:stagedtheatre": "2026-11-30T21:00:00.000Z",
+    "missed-at-first-pass:*:stagedtheatre": "2026-11-30T21:00:00.000Z"
   },
   "knownKeys": [
     "approved plans cannot flag locked review non",
@@ -5754,6 +5763,7 @@
     "e2e tests run unit",
     "early publish dates awaiting page date recheck",
     "full merged tree check runs suite twice hits",
+    "fulltext mentions show lifetime sweep",
     "headless dispatch success rate",
     "landings refused zero failing tests",
     "ledger explains only billed",
@@ -5775,6 +5785,7 @@
     "missed-at-first-pass:broadway:nytimes",
     "missed-at-first-pass:off-broadway:front-row-center",
     "missed-at-first-pass:off-broadway:lighting-and-sound-america",
+    "missed-at-first-pass:off-broadway:nytimes",
     "missed-at-first-pass:off-broadway:one-minute-critic",
     "missed-at-first-pass:off-broadway:theater-scene",
     "missed-at-first-pass:off-broadway:theatermania",
@@ -5809,6 +5820,7 @@
     "published scores outside critic rating",
     "raw date parse wrong production autoclear trade heal",
     "real data byte identical art across unrelated unlinked",
+    "real review servers cannot fetch",
     "reddit post ready",
     "replay push rescue",
     "replay push rescue yml running time should",
@@ -5861,16 +5873,17 @@
     "unit tests run reviews mamma mia party",
     "unit tests run scripts lib",
     "unit tests scripts lib matchslugtoshow real fixtures bro",
+    "unreviewed cross outlet attribution suspects remain",
     "update lottery rush",
     "wrongproduction lifetime sweep"
   ],
-  "pendingRootCards": 7,
+  "pendingRootCards": 6,
   "sample": {
-    "generatedAt": "2026-11-26T10:52:57.878Z",
+    "generatedAt": "2026-12-02T21:25:41.217Z",
     "graded": 8,
-    "rootCause": 8,
-    "spot": 0,
-    "share": 100,
-    "calibrationOk": true
+    "rootCause": 7,
+    "spot": 1,
+    "share": 87.5,
+    "calibrationOk": false
   }
 }
