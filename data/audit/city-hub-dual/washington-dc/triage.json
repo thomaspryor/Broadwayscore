@@ -767,6 +767,18 @@
    "status": "",
    "item": "image:les-miserables-regional-2026",
    "reason": "BRO-8528 triage, images opened 2026-11-30. The flag (no poster) is stale: images.poster now exists (public/images/shows/les-miserables-regional-2026/poster.webp, hero.webp), sourced from the Olney Theatre Center's own page banner OTC_LesMis_1600x1000 (data/image-sources.json). Opened: Les Miserables flag-and-barricade key art, correct show and company page."
+  },
+  "review:hanukkah-spectacular-regional-2026|https://www.washingtonpost.com/entertainment/theater/2026/11/24/hanukkah-spectacular-is-valentine-messiness-making-theater|celia wren:non-review:roundup": {
+   "verdict": "false-positive",
+   "status": "",
+   "item": "review:hanukkah-spectacular-regional-2026|https://www.washingtonpost.com/entertainment/theater/2026/11/24/hanukkah-spectacular-is-valentine-messiness-making-theater|celia wren:non-review:roundup",
+   "reason": "Celia Wren own Washington Post review: Hanukkah Spectacular is the headline and lead subject (full review, verdict, Woolly Mammoth run details); My English Persian Kitchen and Les Miserables are separate short reviews appended under \"Here are reviews of two more shows\". Not a quote roundup; score 79 reasons only on the Hanukkah section. Same shape as the Sally & Tom precedent. BRO-8641."
+  },
+  "show:the-elaborate-entrance-of-chad-deity-regional-2026:page-not-this-production": {
+   "verdict": "confirmed",
+   "status": "fixed",
+   "item": "show:the-elaborate-entrance-of-chad-deity-regional-2026:page-not-this-production",
+   "reason": "officialUrl was the NextStop Theatre homepage; set to the production page https://www.nextstoptheatre.org/elaborate-entrance-of-chad-diety (title, Nov 5-29 2026 run, Kristoffer Diaz) via fix plan bro-8641. BRO-8641."
   }
  }
 }
