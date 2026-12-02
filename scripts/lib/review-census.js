@@ -115,7 +115,9 @@ function parseBwwRoundup(content, showId) { // eslint-disable-line no-unused-var
   for (const m of scripts) {
     let json;
     try { json = JSON.parse(m[1].replace(/[\x00-\x1F\x7F]/g, ' ')); } catch (_) { continue; }
-    const arr = Array.isArray(json) ? json : [json];
+    // BRO-8672: also BWW's live-blog roundups (one BlogPosting per review under a LiveBlogPosting); missed, the parser
+    // fell back to articleBody and the census had no review URLs (Inter Alia 2026-12-01).
+    const arr = require('./bww-roundup-jsonld').roundupBlogPostings(json);
     for (const j of arr) {
       if (!j || j['@type'] !== 'BlogPosting' || !j.author) continue;
       const authorName = Array.isArray(j.author) ? j.author[0] && j.author[0].name : j.author.name;

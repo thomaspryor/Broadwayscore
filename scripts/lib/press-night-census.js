@@ -18,9 +18,29 @@ function withTimeout(p, ms, what) {
 }
 
 /**
+ * BRO-8672: the review links a BWW roundup cites, each with the outlet its URL resolves to. The roundup's JSON-LD (what
+ * parseBwwRoundup reads) names outlets and critics but usually carries no review URL (Inter Alia 2026-12-01: 13 rows,
+ * 0 URLs), so the lane watchdog takes each missing outlet's URL from here. Read with the lane's own roundup-body link
+ * extractor, so these are the links the lane would admit from the same page. Never throws ([] on any failure).
+ * @returns {Array<{url:string, outletId:string}>}
+ */
+function roundupLinksOf(html, pageUrl) {
+  try {
+    const { storyCitedLinks } = require('./opening-night-lane/discovery');
+    const { resolveOutletFromUrl } = require('./review-normalization');
+    return storyCitedLinks(html, pageUrl, BWW_ROUNDUP_STORY)
+      .map((l) => ({ url: l.url, outletId: (resolveOutletFromUrl(l.url) || {}).outletId || null }))
+      .filter((l) => l.outletId);
+  } catch (_) { return []; }
+}
+// The story-body selector of a BWW roundup (opening-night-lane/discovery.js BWW_STORY).
+const BWW_ROUNDUP_STORY = '.disnep-area';
+
+/**
  * @param {{showId:string, market?:string, show:object|null, bwwUrl?:string|null, noFetch?:boolean, timeoutMs?:number}} input
  *   bwwUrl: a roundup URL already known (skips discovery). timeoutMs bounds discovery and the page fetch each.
- * @returns {Promise<{census:object, note:string}>}  census.bwwRoundupUrl is set when the live roundup was merged.
+ * @returns {Promise<{census:object, note:string}>}  census.bwwRoundupUrl (and census.roundupLinks, BRO-8672) are set when
+ *   the live roundup was merged.
  */
 async function buildPressNightCensus({ showId, market = 'broadway', show, bwwUrl = null, noFetch = false, timeoutMs = 0 }) {
   const { buildCensusFromArchives, unionCensus, parseBwwRoundup } = require('./review-census');
@@ -47,10 +67,11 @@ async function buildPressNightCensus({ showId, market = 'broadway', show, bwwUrl
     const merged = unionCensus([{ source: 'archive', reviews: archive.entries }, { source: 'bww-roundup-live', reviews: rows }], { dropLegacyArchive: true });
     merged.sourcesPresent = [...archive.sourcesPresent, 'bww-roundup-live'];
     merged.bwwRoundupUrl = url;
+    merged.roundupLinks = roundupLinksOf(html, url);
     return { census: merged, note: `archive + live BWW roundup (${rows.length} rows): ${url}` };
   } catch (e) {
     return { census: archive, note: `BWW roundup fetch failed: ${String(e.message || e).slice(0, 160)}` };
   }
 }
 
-module.exports = { buildPressNightCensus, withTimeout };
+module.exports = { buildPressNightCensus, withTimeout, roundupLinksOf };

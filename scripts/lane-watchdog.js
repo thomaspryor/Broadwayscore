@@ -91,13 +91,27 @@ function createObserver(show, night, { embargoMs }) {
     const { deployedOutletIds } = require('./lib/deployed-coverage-diff');
     const v = censusVerdict(cache.census, deployedOutletIds(prod), { suppressed: CI_UNFETCHABLE_OUTLETS });
     // missingRows (BRO-8672): the same entries with their review URLs, for the lane inbox feed. Not kept in progress.
-    return { liveCount, census: { count: cache.census.count, missing: v.missing.map((e) => e.outletId), missingRows: missingRowsOf(v.missing) } };
+    return { liveCount, census: { count: cache.census.count, missing: v.missing.map((e) => e.outletId), missingRows: missingRowsOf(v.missing, cache.census.roundupLinks) } };
   };
 }
 
-/** The census entries the live site lacks, as {outletId, url, critic} (url '' when no source listed one). */
-function missingRowsOf(missing) {
-  return (missing || []).map((e) => ({ outletId: e.outletId, url: e.url || '', critic: e.critic || '' }));
+/**
+ * The census entries the live site lacks, one row per review URL: {outletId, url, critic}. URLs come from the entry
+ * itself (a source that listed one) and from the live roundup's cited links for that outlet (BRO-8672: the roundup's
+ * JSON-LD names outlets without URLs). An entry with no URL anywhere gives one row with url '' (the feed skips it).
+ */
+function missingRowsOf(missing, roundupLinks = []) {
+  const { outletVariants } = require('./lib/review-census');
+  const rows = [];
+  for (const e of missing || []) {
+    const ids = new Set(outletVariants(e.outletId));
+    const urls = [...new Set([...(e.urls || []), ...(e.url ? [e.url] : []),
+      ...(roundupLinks || []).filter((l) => l && ids.has(l.outletId)).map((l) => l.url)])].filter(Boolean);
+    const critic = e.critic && e.critic !== 'Unknown' ? e.critic : '';
+    if (!urls.length) rows.push({ outletId: e.outletId, url: '', critic });
+    for (const url of urls) rows.push({ outletId: e.outletId, url, critic: urls.length > 1 ? '' : critic });
+  }
+  return rows;
 }
 
 /**

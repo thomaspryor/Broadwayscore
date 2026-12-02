@@ -10,6 +10,7 @@ const path = require('path');
 const { isPublishedTooEarly } = require('./lib/review-date-checks');
 const { normalizeOutlet: canonicalNormalizeOutlet, getOutletDisplayName, normalizePublishDate } = require('./lib/review-normalization');
 const { parseArticleBodyReviews, roundupLabelOverride } = require('./lib/bww-roundup-parser');
+const { roundupBlogPostings } = require('./lib/bww-roundup-jsonld');
 const { roundupEntryDateFields } = require('./lib/publish-date-provenance');
 const { invalidateWrongProductionAutoClear } = require('./lib/review-write-guard');
 const { checkArchiveCategory } = require('./lib/archive-cache-guard');
@@ -116,10 +117,12 @@ function extractFromBlogPostings(content, showId) {
     try {
       // Remove control characters that break JSON parsing
       const cleanedJson = scriptMatch[1].replace(/[\x00-\x1F\x7F]/g, ' ');
-      const json = JSON.parse(cleanedJson);
+      const parsed = JSON.parse(cleanedJson);
 
-      // Check if this is a BlogPosting (individual review)
-      if (json['@type'] === 'BlogPosting' && json.author) {
+      // Each BlogPosting is one review: top-level blocks, or (BRO-8672) the liveBlogUpdate entries of a live-blog
+      // roundup, which come back with author.name "Outlet - Critic" too.
+      for (const json of roundupBlogPostings(parsed)) {
+      if (json.author) {
         const authorName = Array.isArray(json.author) ? json.author[0]?.name : json.author?.name;
         if (!authorName) continue;
 
@@ -151,6 +154,7 @@ function extractFromBlogPostings(content, showId) {
           pullQuote: quote.substring(0, 300) + (quote.length > 300 ? '...' : ''),
           source: 'bww-roundup'
         });
+      }
       }
     } catch (e) {
       // Skip invalid JSON

@@ -172,3 +172,47 @@ test('B: a lookup that throws is a quiet miss, not an adapter error', async () =
   const adapter = d.bwwRoundupAdapter({ discoverUrl: async () => { throw new Error('boom'); } });
   assert.deepEqual(await adapter.discover({ show: SHOW, fetchText: fetchFrom({ [HOME]: '' }) }), []);
 });
+
+// ---- the census and ingestion read BWW's live-blog roundups (the root of "census rows with no URL") -------------
+
+const rc = require('../../scripts/lib/review-census.js');
+const { roundupBlogPostings } = require('../../scripts/lib/bww-roundup-jsonld.js');
+const { missingRowsOf } = require('../../scripts/lane-watchdog.js');
+const fs = require('node:fs');
+const path = require('node:path');
+const LIVE_BLOG = JSON.parse(fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '../fixtures/bww-roundup-live-blog/inter-alia-2026-jsonld.json'), 'utf8'));
+const liveBlogPage = `<html><script type="application/ld+json">${JSON.stringify({ '@type': 'NewsArticle', headline: 'Review Roundup', articleBody: 'Helen Shaw, The New York Times: Blazing.' })}</script>`
+  + `<script type="application/ld+json">${JSON.stringify(LIVE_BLOG)}</script></html>`;
+
+test('census: a live-blog roundup gives one row per review with outlet, critic and URL', () => {
+  const rows = rc.parseBwwRoundup(liveBlogPage, 'inter-alia-2026');
+  assert.deepEqual(rows.map((r) => [r.outlet, r.critic, r.url]), LIVE_BLOG.liveBlogUpdate.map((u) => [u.headline.split(' - ')[0], u.author.name, u.url]));
+  const census = rc.unionCensus([{ source: 'bww-roundup-live', reviews: rows }]);
+  assert.ok(census.entries.every((e) => e.url), 'every census entry carries its review URL');
+});
+
+test('roundupBlogPostings: top-level BlogPostings pass through unchanged; live-blog updates take "Outlet - Critic"', () => {
+  const top = { '@type': 'BlogPosting', author: { name: 'The Guardian - Arifa Akbar' }, url: 'https://www.theguardian.com/x' };
+  assert.deepEqual(roundupBlogPostings(top), [top]);
+  assert.deepEqual(roundupBlogPostings([{ '@type': 'NewsArticle' }]), []);
+  const got = roundupBlogPostings(LIVE_BLOG);
+  assert.equal(got.length, LIVE_BLOG.liveBlogUpdate.length);
+  assert.equal(got[0].author.name, `${LIVE_BLOG.liveBlogUpdate[0].headline.split(' - ')[0]} - ${LIVE_BLOG.liveBlogUpdate[0].author.name}`);
+  assert.equal(got[0].url, LIVE_BLOG.liveBlogUpdate[0].url);
+  // An update without "Outlet - " in its headline names no outlet: skipped, never guessed.
+  assert.deepEqual(roundupBlogPostings({ '@type': 'LiveBlogPosting', liveBlogUpdate: [{ '@type': 'BlogPosting', headline: 'Untitled', author: { name: 'X' } }] }), []);
+});
+
+test('watchdog: a missing outlet with no URL of its own takes the roundup\'s cited links for it (two for a two-critic outlet)', () => {
+  const nysr1 = 'https://nystagereview.com/2026/12/01/inter-alia-a-great-performance-beyond-a-reasonable-doubt';
+  const nysr2 = 'https://nystagereview.com/2026/12/01/inter-alia-rosamund-pike-tour-de-forces-like-a-banshee';
+  const rows = missingRowsOf(
+    [{ outletId: 'nysr', critic: 'David Finkle', url: '' }, { outletId: 'deadline', critic: 'Greg Evans', url: '' }, { outletId: 'wsj', critic: 'Unknown', url: '' }],
+    [{ outletId: 'nysr', url: nysr1 }, { outletId: 'nysr', url: nysr2 }, { outletId: 'deadline', url: 'https://deadline.com/2026/12/inter-alia-review/' }, { outletId: 'nytimes', url: 'https://www.nytimes.com/x' }],
+  );
+  assert.deepEqual(rows, [
+    { outletId: 'nysr', url: nysr1, critic: '' }, { outletId: 'nysr', url: nysr2, critic: '' },
+    { outletId: 'deadline', url: 'https://deadline.com/2026/12/inter-alia-review/', critic: 'Greg Evans' },
+    { outletId: 'wsj', url: '', critic: '' },
+  ]);
+});

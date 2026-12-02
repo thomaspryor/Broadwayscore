@@ -12,6 +12,7 @@
  */
 
 const fs = require('fs');
+const { roundupBlogPostings } = require('./lib/bww-roundup-jsonld');
 const path = require('path');
 const { makeArchiveShowChecker } = require('./lib/archive-cache-guard');
 const https = require('https');
@@ -217,9 +218,9 @@ function reExtractBWW() {
     for (const scriptMatch of scriptMatches) {
       try {
         const cleanedJson = scriptMatch[1].replace(/[\x00-\x1F\x7F]/g, ' ');
-        const json = JSON.parse(cleanedJson);
-
-        if (json['@type'] === 'BlogPosting' && json.author) {
+        // BRO-8672: also the LiveBlogPosting shape (reviews under liveBlogUpdate[]).
+        for (const json of roundupBlogPostings(JSON.parse(cleanedJson))) {
+        if (json.author) {
           // Shared with gather-reviews.js (BRO-3345): one parser, no phantom outlets.
           const { outletRaw, criticName } = parseBwwPostingAuthor(json);
           if (!outletRaw) continue;
@@ -240,6 +241,7 @@ function reExtractBWW() {
             bwwExcerpt: quote.substring(0, 300) + (quote.length > 300 ? '...' : ''),
             source: 'bww-roundup',
           });
+        }
         }
       } catch (e) { /* skip */ }
     }
