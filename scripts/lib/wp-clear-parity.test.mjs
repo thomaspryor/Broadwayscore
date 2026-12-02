@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: corpus parity test reads the local review-texts clone, data/shows.json and data/reviews.json (skips when absent)
 // BRO-8673: includability predicate and rebuild must agree on wrongProduction clears.
 // A stale humanReviewedWrongProduction:false (stamped by ingest, then re-flagged by an audit remediation) must not
 // clear the flag, and the rebuild's pre-window date gate must also be in the verifier's predicate.
