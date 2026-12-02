@@ -293,10 +293,21 @@ function fixMojibake(text) {
     .replace(/Ã /g, 'à');
 }
 
+const MONTH_RE_SRC = '(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\.?';
+const DATE_RUN_ON_RE = new RegExp(
+  `((?:\\b${MONTH_RE_SRC}\\s+\\d{1,2},?\\s+|\\b\\d{1,2}(?:st|nd|rd|th)?\\s+${MONTH_RE_SRC}\\s+|\\b(?:circa|c\\.)\\s*)\\d{4})\\s+([A-Z][a-z])`,
+  'g'
+);
+
 function fixMissingPeriods(text) {
   if (!text) return text;
   let result = text;
-  result = result.replace(/(\d{4})\s+([A-Z][a-z])/g, '$1. $2');
+  // A date run into the next line ("December 1, 2026 The play", "28 March
+  // 2026 Read", "circa 1915 There"). BRO-8671: the old rule fired after ANY
+  // 4-digit year, so a year used as a modifier got a period mid-sentence ("its
+  // 2026. West End transfer", "the 1933. Warner Bros film"): 158 live pull
+  // quotes on 2026-12-02. Only a year that closes a date or "circa" counts now.
+  result = result.replace(DATE_RUN_ON_RE, '$1. $2');
   result = result.replace(/No Comment\s*(BY\s)/i, 'No Comment. $1');
   result = result.replace(/\)([A-Z][a-z])/g, '). $1');
   result = result.replace(/Darkness([A-Z][a-z])/g, 'Darkness. $1');

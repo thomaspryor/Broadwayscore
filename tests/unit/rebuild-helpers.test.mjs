@@ -694,6 +694,19 @@ describe('fixMissingPeriods', () => {
     assert.strictEqual(fixMissingPeriods('circa 1915 There'), 'circa 1915. There');
   });
 
+  test('BRO-8671: a year used as a modifier gets no period', () => {
+    for (const s of [
+      'its 2026 West End transfer',
+      'this 1980 adaptation of the 1933 Warner Bros. film',
+      'the wildly clever 2022 Broadway musical',
+      'Tony Kushner’s 1993 Angels in America',
+    ]) assert.strictEqual(fixMissingPeriods(s), s);
+    assert.strictEqual(fixMissingPeriods('the 2019 The Band’s Visit and the 2019 A.R.T. production'), 'the 2019 The Band’s Visit and the 2019 A.R.T. production');
+    assert.strictEqual(fixMissingPeriods('August 20, 2026 Jed Ryan'), 'August 20, 2026. Jed Ryan');
+    assert.strictEqual(fixMissingPeriods('December 1, 2026 The play opens'), 'December 1, 2026. The play opens');
+    assert.strictEqual(fixMissingPeriods('Review 28 March 2026 Read more'), 'Review 28 March 2026. Read more');
+  });
+
   test('parenthetical + Capital gets period', () => {
     assert.strictEqual(fixMissingPeriods('(Joan Marcus)Listen'), '(Joan Marcus). Listen');
   });
