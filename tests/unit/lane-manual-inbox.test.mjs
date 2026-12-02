@@ -187,6 +187,17 @@ test('an inbox URL dated far from the night is rejected and recorded, not publis
   assert.ok(m && /night-window/.test(m.reason), JSON.stringify(marks));
 });
 
+// BRO-8672: a census-fed link the lane rejects carries its addedBy into the mark, so the alert stays quiet for it.
+test('a census-fed inbox URL the lane rejects is marked with its addedBy and raises no alert', async () => {
+  const { doc, marks } = await laneNight({ entries: [entry({ addedBy: 'lane-watchdog-census' })], fetchDate: '2019-03-01' });
+  assert.equal(doc.reviews.length, 0);
+  const m = marks.find((x) => x.status === 'rejected');
+  assert.ok(m && m.addedBy === 'lane-watchdog-census', JSON.stringify(marks));
+  assert.equal(inbox.inboxAlertFor(m), null);
+  const own = (await laneNight({ entries: [entry()], fetchDate: '2019-03-01' })).marks.find((x) => x.status === 'rejected');
+  assert.ok(own && inbox.inboxAlertFor(own), 'a person\'s rejected link still alerts');
+});
+
 test('force publishes an off-date page; an undated page takes the inbox add date', async () => {
   const forced = await laneNight({ entries: [entry({ force: true })], fetchDate: '2019-03-01' });
   assert.equal(forced.doc.reviews.length, 1, JSON.stringify({ m: forced.marks, u: forced.res.unpublished, i: forced.res.inbox }));
