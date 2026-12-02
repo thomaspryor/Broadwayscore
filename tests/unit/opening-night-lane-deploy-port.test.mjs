@@ -55,13 +55,55 @@ test('the open dispatch ends when its URLs are seen live; queued URLs not yet li
   assert.equal(calls.length, 2);
 });
 
-test('queued URLs already live need no trailing dispatch', async () => {
+test('a batch that rode an in-progress dispatch needs no dispatch of its own once live', async () => {
   const { port, calls } = mk();
-  port.deploy({ expectedUrls: [U(1)] }); await port.idle();
-  port.deploy({ expectedUrls: [U(2)] });
+  port.deploy({ expectedUrls: [U(1)] });
+  assert.equal(port.deploy({ expectedUrls: [U(2)] }).coalesced, true); // the gh call has not returned yet
+  await port.idle();
   port.observe(doc(1, 2)); await port.idle();
   assert.equal(calls.length, 1);
   assert.equal(port.isOpen(), false);
+});
+
+test('a batch that rode a dispatch whose build missed it goes round again when that dispatch closes', async () => {
+  const { port, calls, tick } = mk();
+  port.deploy({ expectedUrls: [U(1)] });
+  port.deploy({ expectedUrls: [U(2)] });
+  await port.idle();
+  tick(dp.CEILING_MS + 1);
+  port.observe(doc(1)); await port.idle(); // ceiling passed, U2 still not live
+  assert.equal(calls.length, 2);
+});
+
+// BRO-8657 Inter Alia 2026-12-01: 15 reviews pushed at 04:40:42Z queued behind the 04:38:13 dispatch until it was seen
+// live (04:50:38), though that build had pulled core data before their push and could never carry them.
+test('BRO-8657: a batch landing after the open dispatch returned is dispatched at once, not after that build goes live', async () => {
+  const { port, calls, tick } = mk();
+  port.deploy({ expectedUrls: [U('tb')] }); await port.idle(); // 04:38:13
+  tick(149_000); // 04:40:42
+  assert.equal(port.deploy({ expectedUrls: [U(1), U(2), U(3)] }).dispatched, true);
+  await port.idle();
+  assert.deepEqual(calls, [0, 149_000]);
+  port.observe(doc('tb')); await port.idle(); // the first build goes live: nothing trails, the second is still open
+  assert.equal(calls.length, 2);
+  assert.equal(port.isOpen(), true);
+  port.observe(doc('tb', 1, 2, 3)); await port.idle();
+  assert.equal(port.isOpen(), false);
+  assert.equal(calls.length, 2);
+});
+
+test('past MAX_OPEN open dispatches a batch queues, and trails once a slot frees', async () => {
+  const { port, calls } = mk({ maxOpen: 2 });
+  port.deploy({ expectedUrls: [U(1)] }); await port.idle();
+  port.deploy({ expectedUrls: [U(2)] }); await port.idle();
+  assert.equal(port.deploy({ expectedUrls: [U(3)] }).coalesced, true);
+  await port.idle();
+  assert.equal(calls.length, 2);
+  port.observe(doc(1)); await port.idle(); // the first closes: the queued batch trails
+  assert.equal(calls.length, 3);
+  port.observe(doc(1, 2, 3)); await port.idle();
+  assert.equal(port.isOpen(), false);
+  assert.equal(calls.length, 3);
 });
 
 test('a batch with nothing landed dispatches nothing', async () => {
