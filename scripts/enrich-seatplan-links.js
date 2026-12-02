@@ -5,8 +5,8 @@
  * SeatPlan URLs follow a predictable pattern: seatplan.com/london/{slug}-tickets/
  * We construct candidate slugs, fetch the page, and add the link only when the
  * page's event data names our venue (scripts/lib/seatplan-page.js, BRO-8684).
- * Existing SeatPlan links are re-checked each run and removed on proof they
- * sell another production.
+ * Existing SeatPlan links are re-checked (a due sixth first, the rest after the
+ * lookups while budget lasts) and removed on proof they sell another production.
  *
  * Usage:
  *   node scripts/enrich-seatplan-links.js [--dry-run] [--show SLUG]
@@ -149,32 +149,40 @@ async function main() {
   //    The time budget covers this pass too; unchecked links are kept.
   let removed = 0, kept = 0, unchecked = 0;
   const removedIds = new Set();
-  // One sixth a week (all of them for --show): re-checking every link first
-  // used about half of what SeatPlan allows a run, starving the lookups below.
-  const withLink = pool.filter(hasSeatplan);
-  const existing = SINGLE_SHOW ? withLink : dueThisWeek(withLink, today);
-  const notDue = withLink.length - existing.length;
-  console.log(`Re-checking ${existing.length} of ${withLink.length} existing SeatPlan link(s) (the rest are due in later weeks)\n`);
-  for (const show of existing) {
-    const link = show.ticketLinks.find(l => l.platform === 'SeatPlan');
-    if (!link.url || outOfTime()) { unchecked++; continue; }
-    const { status, body } = await fetchSeatplan(link.url);
-    if (status === -1) { unchecked++; continue; }
-    let reason = null;
-    if (status === 404 || status === 410) reason = `page gone (${status})`;
-    else if (status === 200) {
-      const v = seatplanPageMatches(body, show, today);
-      const where = `SeatPlan: ${v.venues.join(' / ') || 'none'}; ours: ${venueText(show)}`;
-      if (removes(v)) reason = `${v.reason}${v.daysPastEnd ? ` ${v.daysPastEnd}d ago` : ''} (${where})`;
-      else if (!v.ok) console.log(`  KEEP (unsure, ${v.reason}${v.daysPastEnd != null ? ` ${v.daysPastEnd}d ago` : ''}): ${show.id} → ${link.url} (${where})`);
+  async function recheck(list) {
+    for (const show of list) {
+      const link = show.ticketLinks.find(l => l.platform === 'SeatPlan');
+      if (!link.url || outOfTime()) { unchecked++; continue; }
+      const { status, body } = await fetchSeatplan(link.url);
+      if (status === -1) { unchecked++; continue; }
+      let reason = null;
+      if (status === 404 || status === 410) reason = `page gone (${status})`;
+      else if (status === 200) {
+        const v = seatplanPageMatches(body, show, today);
+        const where = `SeatPlan: ${v.venues.join(' / ') || 'none'}; ours: ${venueText(show)}`;
+        if (removes(v)) reason = `${v.reason}${v.daysPastEnd ? ` ${v.daysPastEnd}d ago` : ''} (${where})`;
+        else if (!v.ok) console.log(`  KEEP (unsure, ${v.reason}${v.daysPastEnd != null ? ` ${v.daysPastEnd}d ago` : ''}): ${show.id} → ${link.url} (${where})`);
+      }
+      if (reason) {
+        console.log(`  REMOVE: ${show.id} → ${link.url}: ${reason}`);
+        if (!DRY_RUN) show.ticketLinks = show.ticketLinks.filter(l => l.platform !== 'SeatPlan');
+        removedIds.add(show.id);
+        removed++;
+      } else kept++;
     }
-    if (reason) {
-      console.log(`  REMOVE: ${show.id} → ${link.url}: ${reason}`);
-      if (!DRY_RUN) show.ticketLinks = show.ticketLinks.filter(l => l.platform !== 'SeatPlan');
-      removedIds.add(show.id);
-      removed++;
-    } else kept++;
   }
+  // This week's sixth goes first (all of them for --show). Re-checking every
+  // link first used about half of what SeatPlan allows a run, starving the
+  // lookups below (BRO-8692). The other links are re-checked after the
+  // lookups (step 3) while budget lasts, so an unthrottled run still checks
+  // all of them; a throttled run still checks each link within six weeks.
+  const withLink = pool.filter(hasSeatplan);
+  const due = SINGLE_SHOW ? withLink : dueThisWeek(withLink, today);
+  const dueIds = new Set(due.map(s => s.id));
+  const later = SINGLE_SHOW ? [] : orderCandidates(withLink, today).filter(s => !dueIds.has(s.id));
+  console.log(`Re-checking ${due.length} of ${withLink.length} existing SeatPlan link(s) now, the rest after the lookups if budget allows\n`);
+  await recheck(due);
+  const dueUnchecked = unchecked;
 
   // 2. Look for links on shows without one. Accept a guessed URL only when
   //    the page's own event data names our venue and the run hasn't ended.
@@ -220,12 +228,18 @@ async function main() {
     }
   }
 
+  // 3. Leftover budget: re-check the rest of the existing links.
+  unchecked = 0;
+  if (later.length) console.log(`\nRe-checking the other ${later.length} existing SeatPlan link(s) with the budget left\n`);
+  await recheck(later);
+  const laterUnchecked = unchecked;
+
   if (!DRY_RUN && (added > 0 || removed > 0)) {
     saveShows(showsData);
   }
 
   console.log(`\n${'='.repeat(60)}`);
-  console.log(`Existing: kept ${kept}, removed ${removed}, not reached ${unchecked}, due later ${notDue} | New: added ${added}, refused (other production) ${refused}, no page ${notFound}, not reached ${skipped}`);
+  console.log(`Existing: kept ${kept}, removed ${removed}, not reached ${dueUnchecked} due + ${laterUnchecked} other | New: added ${added}, refused (other production) ${refused}, no page ${notFound}, not reached ${skipped}`);
   console.log(`SeatPlan HTTP statuses: ${JSON.stringify(statusCounts)}${gaveUp ? ' (stopped early: throttled)' : ''}`);
   if (DRY_RUN) console.log('(DRY RUN — nothing saved)');
 }
