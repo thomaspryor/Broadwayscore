@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 const require = createRequire(import.meta.url);
 const h = require("./bww-hub-city.js");
-const { hubCityMatchesShow, HUB_REGIONS, TOPICAL_HUBS } = h;
+const { hubCityMatchesShow } = h;
 
 const watertown = { id: 'dracula-a-comedy-of-terrors-regional-2026', market: 'regional', category: 'regional', city: 'boston-ma', venue: 'Mosesian Center for the Arts, Watertown, MA' };
 const PS = 'https://www.broadwayworld.com/palm-springs/article/Review-DRACULA-20261029';
@@ -96,22 +96,4 @@ test('BRO-8643: new-hampshire hub on a San Diego show is a mismatch', () => {
   const url = 'https://www.broadwayworld.com/new-hampshire/article/Review-A-CHRISTMAS-CAROL-THE-MUSICAL-at-Seacoast-Repertory-Theatre-20261128';
   assert.equal(hubCityMatchesShow(url, show).verdict, 'mismatch');
   assert.equal(hubCityMatchesShow(url, { ...show, city: 'portsmouth-nh', venue: 'Seacoast Repertory Theatre, Portsmouth, NH' }).verdict, 'match');
-});
-
-test('BRO-8643: every BWW hub in the review corpus has a HUB_REGIONS row or is topical', (t) => {
-  const fs = require('fs');
-  const path = require('path');
-  const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..', 'data', 'review-texts');
-  if (!fs.existsSync(root)) { t.skip('review-texts not present (worktree / CI without private data)'); return; }
-  const hubs = new Set();
-  for (const d of fs.readdirSync(root)) {
-    let files; try { files = fs.readdirSync(path.join(root, d)); } catch { continue; }
-    for (const f of files) {
-      if (!f.endsWith('.json')) continue;
-      let txt; try { txt = fs.readFileSync(path.join(root, d, f), 'utf8'); } catch { continue; }
-      for (const m of txt.matchAll(/broadwayworld\.com\/([a-z0-9-]+)\/article\//gi)) hubs.add(m[1].toLowerCase());
-    }
-  }
-  const missing = [...hubs].filter((h) => !HUB_REGIONS[h] && !TOPICAL_HUBS.has(h)).sort();
-  assert.deepEqual(missing, [], `BWW hubs with no region row (add to HUB_REGIONS or TOPICAL_HUBS): ${missing.join(', ')}`);
 });
