@@ -338,6 +338,17 @@ const OUTLET_STRATEGY_CONFIG = {
   // unrelated site and /feed/ 404s) serves its reviews as RSS at /all-reviews?format=rss.
   // pageConfirmAll: mixed feed (concerts, opera) and venue addresses name other shows ("Swiss Cottage" matched The Cottage).
   reviewsgate:               { strategy: 'rss', url: 'https://www.reviewsgate.co.uk/all-reviews?format=rss', pageConfirmAll: true },
+  // BRO-8695: Once A Week Theatre (WordPress, Edward Lukes) had no listing strategy, so it was
+  // SERP-only: skipped by the opening-window runs, never surfaced by SERP. Dogstar, Relative Motion
+  // and Are You Even Indian? all arrived days late via audit-aggregator-gap. /feed/ lists the
+  // latest 10 posts, every one a review titled "“Show” at the Venue".
+  onceaweektheatre:          { strategy: 'rss', url: 'https://onceaweektheatre.com/feed/' },
+  // BRO-8695 cousin: FT (tier 1, paywalled) was SERP-only too; The Lives of Others, Cloud 9,
+  // Desire Under the Elms and Eurotrash all came in via audit-aggregator-gap. The free
+  // /theatre?format=rss section feed lists reviews ("Show — verdict") beside features and obits.
+  // titleLedReviews: only items whose headline reads as a review of the matched show are filed
+  // (pageConfirmAll is useless here, the article page is paywalled).
+  financialtimes:            { strategy: 'rss', url: 'https://www.ft.com/theatre?format=rss', titleLedReviews: true },
   'partially-obstructed-view': { strategy: 'rss', url: 'https://partially-obstructed-view.blogspot.com/feeds/posts/default' },
   stagebuddy:                { strategy: 'rss', url: 'https://stagebuddy.com/feed', pageConfirmAll: true },
   'the-knockturnal':         { strategy: 'rss', url: 'https://theknockturnal.com/feed/', pageConfirmAll: true },
