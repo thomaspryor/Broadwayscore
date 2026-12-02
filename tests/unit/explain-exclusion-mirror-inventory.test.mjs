@@ -71,6 +71,8 @@ const INVENTORY = {
   // writes its own auto-clears to disk as wrongProduction=false, so a file
   // still flagged true with a fresh auto-clear stamp was re-flagged after the
   // clear. Measured 2026-10-12: 0 such files in the corpus.
+  // BRO-8673: the one rule for 'is humanReviewedWrongProduction:false a real clear'; the rebuild's wrongProduction gate calls it too.
+  humanClearsWrongProduction: 'live',
   isFreshWpAutoCleared: 'mirror-only: rebuild auto-clears by writing the flag false on disk; 0 files carry flag=true with a fresh stamp (2026-10-12)',
   // The rebuild clears stale wrongShow flags through
   // shouldAutoClearWrongShow / shouldAutoClearWrongShowUkUrl and the
