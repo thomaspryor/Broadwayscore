@@ -1,22 +1,61 @@
 {
-  "generatedAt": "2026-12-01T20:01:20.859Z",
-  "total": 522,
-  "armedCount": 515,
-  "refusedCount": 7,
+  "generatedAt": "2026-12-02T00:13:16.418Z",
+  "total": 519,
+  "armedCount": 507,
+  "refusedCount": 12,
   "byKind": {
-    "no-section": 1,
-    "shape": 4,
+    "shape": 10,
     "no-command": 1,
     "mutating-flag": 1
   },
   "refused": [
     {
-      "id": "BRO-8571",
-      "name": "Missing show: Romeo & Juliet",
+      "id": "BRO-8644",
+      "name": "City hub audit boston-ma 2026-W49: 4 new finding(s)",
       "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8571/missing-show-romeo-and-juliet",
-      "reason": "card has no acceptance-criteria section or VERIFY line",
-      "kind": "no-section"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8644/city-hub-audit-boston-ma-2026-w49-4-new-findings",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/city-hub-weekly-audit.js --city=boston-ma --no-llm --dry-run --open)",
+      "kind": "shape"
+    },
+    {
+      "id": "BRO-8643",
+      "name": "City hub audit san-diego-ca 2026-W49: 3 new finding(s)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8643/city-hub-audit-san-diego-ca-2026-w49-3-new-findings",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/city-hub-weekly-audit.js --city=san-diego-ca --no-llm --dry-run --open)",
+      "kind": "shape"
+    },
+    {
+      "id": "BRO-8642",
+      "name": "City hub audit los-angeles-ca 2026-W49: 4 new finding(s)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8642/city-hub-audit-los-angeles-ca-2026-w49-4-new-findings",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/city-hub-weekly-audit.js --city=los-angeles-ca --no-llm --dry-run --open)",
+      "kind": "shape"
+    },
+    {
+      "id": "BRO-8641",
+      "name": "City hub audit washington-dc 2026-W49: 2 new finding(s)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8641/city-hub-audit-washington-dc-2026-w49-2-new-findings",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/city-hub-weekly-audit.js --city=washington-dc --no-llm --dry-run --open)",
+      "kind": "shape"
+    },
+    {
+      "id": "BRO-8640",
+      "name": "City hub audit chicago-il 2026-W49: 2 new finding(s)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8640/city-hub-audit-chicago-il-2026-w49-2-new-findings",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/city-hub-weekly-audit.js --city=chicago-il --no-llm --dry-run --open)",
+      "kind": "shape"
+    },
+    {
+      "id": "BRO-8636",
+      "name": "Repair aggregator-url review files, batch 2+ (353 left after BRO-8593 batch 1)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8636/repair-aggregator-url-review-files-batch-2-353-left-after-bro-8593",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/audit-coverage-slot-drops.js --dir=data/review-texts | grep -c ^aggregator-url)",
+      "kind": "shape"
     },
     {
       "id": "BRO-8521",
@@ -68,8 +107,8 @@
     }
   ],
   "ownerJudgmentLimbo": {
-    "total": 350,
-    "checked": 350,
+    "total": 347,
+    "checked": 347,
     "complete": true,
     "cards": []
   },
@@ -93,75 +132,12 @@
       ]
     },
     {
-      "id": "BRO-8631",
-      "name": "P2: paid SERP link-finding yield measured on a starved sample; build a corrected yield report",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8631/p2-paid-serp-link-finding-yield-measured-on-a-starved-sample-build-a",
-      "cmd": "node --test scripts/lib/url-find-yield-report.test.mjs",
-      "missingPaths": [
-        "scripts/lib/url-find-yield-report.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-8630",
-      "name": "P2: WaPo/New Yorker login recovery fetches stale URLs; find the right link first",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8630/p2-waponew-yorker-login-recovery-fetches-stale-urls-find-the-right",
-      "cmd": "node --test scripts/lib/gap-login-url-first.test.mjs",
-      "missingPaths": [
-        "scripts/lib/gap-login-url-first.test.mjs"
-      ]
-    },
-    {
       "id": "BRO-8629",
       "name": "P2: WSJ owner-login recovery 4/16, fix adapter to clear the enable bar",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8629/p2-wsj-owner-login-recovery-416-fix-adapter-to-clear-the-enable-bar",
       "cmd": "node --test scripts/lib/wsj-browser-extract.test.mjs",
       "missingPaths": [
         "scripts/lib/wsj-browser-extract.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-8628",
-      "name": "P2: gap-recovery batch halts on exhausted paid caps instead of continuing free-only rounds",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8628/p2-gap-recovery-batch-halts-on-exhausted-paid-caps-instead-of",
-      "cmd": "node --test scripts/gap-recovery-batch-freeonly.test.mjs",
-      "missingPaths": [
-        "scripts/gap-recovery-batch-freeonly.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-8627",
-      "name": "P2: gap-recovery nightly has no stall alert (3 silent blocked nights in Nov)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8627/p2-gap-recovery-nightly-has-no-stall-alert-3-silent-blocked-nights-in",
-      "cmd": "node --test scripts/lib/gap-nightly-stall.test.mjs",
-      "missingPaths": [
-        "scripts/lib/gap-nightly-stall.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-8621",
-      "name": "worktree GC: remove clean idle unmerged worktrees after 7 days (branch kept)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8621/worktree-gc-remove-clean-idle-unmerged-worktrees-after-7-days-branch",
-      "cmd": "node --test scripts/lib/worktree-idle-remove.test.mjs",
-      "missingPaths": [
-        "scripts/lib/worktree-idle-remove.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-8607",
-      "name": "test-review-submission.js validates a stale copy of the submission prompt",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8607/test-review-submissionjs-validates-a-stale-copy-of-the-submission",
-      "cmd": "node --test scripts/lib/submission-prompt.test.mjs",
-      "missingPaths": [
-        "scripts/lib/submission-prompt.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-8600",
-      "name": "Content verifier called a 25-item Vulture To-Do listicle a review (articleType review, high)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8600/content-verifier-called-a-25-item-vulture-to-do-listicle-a-review",
-      "cmd": "node --test tests/unit/listicle-detector.test.mjs",
-      "missingPaths": [
-        "tests/unit/listicle-detector.test.mjs"
       ]
     },
     {
@@ -315,15 +291,6 @@
       "cmd": "node --test scripts/e2e-gate.test.mjs",
       "missingPaths": [
         "scripts/e2e-gate.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-8002",
-      "name": "Check the 2026-11-22 Maestro nightly passed the Home Browse-all flows (BRO-7988 follow-up)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8002/check-the-2026-11-22-maestro-nightly-passed-the-home-browse-all-flows",
-      "cmd": "node --test tests/unit/home-list.test.mjs",
-      "missingPaths": [
-        "tests/unit/home-list.test.mjs"
       ]
     },
     {
