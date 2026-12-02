@@ -366,5 +366,36 @@
     "testId": "tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source",
     "fields": [],
     "queuedAt": "2026-12-02T04:49:13.342Z"
+  },
+  {
+    "conditionKey": "land:land/job/linear-BRO-8646-mx5mb6hu",
+    "title": "Landing blocked: unit-tests-node red on land/job/linear-BRO-8646-mx5mb6hu",
+    "description": "land.yml did not land land/job/linear-BRO-8646-mx5mb6hu: the unit-tests-node gate went red at cd09ad2f32. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46812388957",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/job/linear-BRO-8646-mx5mb6hu"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "cd09ad2f322947ba75515982f8c035b19bcc6c6d"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46812388957"
+      }
+    ],
+    "queuedAt": "2026-12-02T05:06:14.409Z"
   }
 ]
