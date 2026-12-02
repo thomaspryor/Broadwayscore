@@ -115,7 +115,7 @@ export default function HomePage() {
   const featuredPosterUrls = bestRecentShows
     .slice(0, 1)
     .map(s => {
-      const img = s.images?.poster || s.images?.thumbnail;
+      const img = s.images?.poster || s.images?.thumbnail || s.images?.hero;
       if (!img) return null;
       const href = getOptimizedImageUrl(img, 'card');
       // Match the <img> srcset/sizes in FeaturedRowServer so the browser preloads the file it will use.

@@ -104,9 +104,9 @@ function RushShowCard({ show, rushData, index }: RushShowCardProps) {
     >
       {/* Poster with score overlay */}
       <div className="relative flex-shrink-0 w-24 sm:w-28 aspect-[2/3] sm:aspect-square sm:h-28 rounded-lg overflow-hidden bg-surface-overlay">
-        {(show.images?.poster || show.images?.thumbnail) ? (
+        {(show.images?.poster || show.images?.thumbnail || show.images?.hero) ? (
           <img
-            src={getOptimizedImageUrl((show.images.poster || show.images.thumbnail)!, 'thumbnail')}
+            src={getOptimizedImageUrl((show.images.poster || show.images.thumbnail || show.images.hero)!, 'thumbnail')}
             alt={`${show.title} ${getMarketLabel(show.category)} ${show.type}`}
             loading={index < 6 ? "eager" : "lazy"}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
