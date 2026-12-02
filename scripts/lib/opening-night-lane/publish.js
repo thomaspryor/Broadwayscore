@@ -131,8 +131,10 @@ function createReviewsFilePort(file, { attempts = 5, beforeWrite = null, beforeR
  * @param {object} args
  *   show, night, rows [{key, row}] (key = the discovery canonical URL; row = the reviews.json record),
  *   ledgerDir, ports {updateReviews(fn), pushData?(), isLeased?(showId), regenShow(showId, landedUrls) -> {missing?},
- *   deploy(), fetchLiveShow(showId)}, now?(), sleep?(ms), pollMs, timeoutMs
- * @returns {{merge, verified, missing, dropped, timedOut, ms}}
+ *   deploy(), fetchLiveShow(showId)}, now?(), sleep?(ms), pollMs, timeoutMs, withdrawn?(reviewKey): true once a later
+ *   batch takes that row down (it is then no longer awaited and is reported in `withdrawn`)
+ *   onDataPushed?(): called once the merged data is pushed (dry run: once merged), before regen and deploy
+ * @returns {{merge, verified, missing, dropped, withdrawn, timedOut, ms}}
  */
 /**
  * BRO-7884: rows reach reviews.json without the rebuild's date normaliser, so a page's full timestamp
@@ -148,7 +150,7 @@ function toCalendarDay(row, timeZone) {
   return day ? { ...row, publishDate: day } : row;
 }
 
-async function publishLaneReviews({ show, night, rows, ledgerDir, ports, now = () => Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), pollMs = DEFAULT_POLL_MS, timeoutMs = DEFAULT_TIMEOUT_MS, openingDate, dryRun = false, remove, takedown = [], timeZone } = {}) {
+async function publishLaneReviews({ show, night, rows, ledgerDir, ports, now = () => Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), pollMs = DEFAULT_POLL_MS, timeoutMs = DEFAULT_TIMEOUT_MS, openingDate, dryRun = false, remove, takedown = [], timeZone, withdrawn, onDataPushed } = {}) {
   if (!show || !night || !ledgerDir || !ports) throw new Error('publish: show, night, ledgerDir and ports are required');
   const takedowns = Array.isArray(takedown) ? takedown.filter((x) => x && canonicalUrl(x.url)) : [];
   if (!Array.isArray(rows)) rows = [];
@@ -175,6 +177,8 @@ async function publishLaneReviews({ show, night, rows, ledgerDir, ports, now = (
     const pushed = await ports.pushData();
     if (pushed && pushed.ok === false) throw new Error(`publish: pushing core data failed: ${String(pushed.stderr || '').slice(0, 200)}`);
   }
+  // BRO-8657: the merge (and any removal it carried) is now in the pushed data; a failure after this point does not undo it.
+  if (typeof onDataPushed === 'function') onDataPushed();
   // A port may report landed URLs the generator left out of the show JSON (e.g. its critic dedup uses a different key
   // than the merge). Those rows can never go live, so they are reported as dropped, not awaited and not retried; one bad
   // row must not hold back the rest of the batch.
@@ -213,6 +217,7 @@ async function publishLaneReviews({ show, night, rows, ledgerDir, ports, now = (
   const pendingGone = new Map(absentWanted.map((x) => [canonicalUrl(x.url), x.key]));
   const gone = [];
   const verified = [];
+  const withdrawnKeys = [];
   let timedOut = false;
   for (;;) {
     let live = null;
@@ -220,6 +225,8 @@ async function publishLaneReviews({ show, night, rows, ledgerDir, ports, now = (
     const liveUrls = new Set(((live && live.rv) || []).map((x) => canonicalUrl(x && x.u)).filter(Boolean));
     const liveScore = new Map(((live && live.rv) || []).map((x) => [canonicalUrl(x && x.u), x && x.s]));
     const liveEntry = new Map(((live && live.rv) || []).map((x) => [canonicalUrl(x && x.u), x]));
+    // BRO-8657: a row a later batch took down (a syndicated copy whose original scored) will never show; stop awaiting it.
+    if (typeof withdrawn === 'function') for (const [url, key] of [...pending]) if (withdrawn(key)) { withdrawnKeys.push(key); pending.delete(url); }
     for (const [url, key] of [...pending]) {
       if (!liveUrls.has(url)) continue;
       if (wantScore.has(url) && liveScore.get(url) !== wantScore.get(url)) continue; // live, but still the old score
@@ -239,7 +246,7 @@ async function publishLaneReviews({ show, night, rows, ledgerDir, ports, now = (
   }
   // BRO-8658: tell the broadcast a batch is live so the Resend draft is made/refreshed within minutes (optional port).
   if ((verified.length || gone.length) && typeof ports.onVerifiedLive === 'function') { try { ports.onVerifiedLive({ show, night, verified }); } catch { /* a missed nudge is covered by the broadcast cron */ } }
-  return { merge: { added: merge.added, replaced: merge.replaced, kept: merge.kept, removed: (merge.removed || []).length }, verified, missing: [...pending.values()], dropped, gone, stillLive: [...pendingGone.values()], notRemoved, timedOut, ms: now() - t0 };
+  return { merge: { added: merge.added, replaced: merge.replaced, kept: merge.kept, removed: (merge.removed || []).length }, verified, missing: [...pending.values()], dropped, gone, stillLive: [...pendingGone.values()], notRemoved, withdrawn: withdrawnKeys, timedOut, ms: now() - t0 };
 }
 
 // ---- real-world ports (thin; CI wires the deploy) -----------------------------------------------------------------

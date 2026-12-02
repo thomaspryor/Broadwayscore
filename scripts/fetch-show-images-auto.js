@@ -39,10 +39,10 @@ const { loadShows, saveShows } = require('./lib/shows-write-guard');
 const { getMarketSearchKeyword } = require('./lib/market-label');
 const { todaytixMarket, todaytixSearchUrl, extractTodaytixShowLink, todaytixSerpQuery, todaytixShowUrl } = require('./lib/todaytix-market');
 const { unconfirmedArtReason } = require('./lib/unconfirmed-art-policy');
-const { normalizeMezzTitle, buildMezzIndex, pickMezzanineCandidate, theatrEligible, isRejectedImage, thumbnailFallbackAction, ibdbEligible, venuesMatch, buildVenueCityIndex, keepExistingImage, refusedSourceReason, freshSourceFor, fileSourceUrls, recordFileSources, recordedSourceFor, imagePathOwner } = require('./lib/image-source-match');
+const { pinnedListingConflict, normalizeMezzTitle, buildMezzIndex, pickMezzanineCandidate, theatrEligible, isRejectedImage, thumbnailFallbackAction, ibdbEligible, venuesMatch, buildVenueCityIndex, keepExistingImage, refusedSourceReason, freshSourceFor, fileSourceUrls, recordFileSources, recordedSourceFor, imagePathOwner } = require('./lib/image-source-match');
 const { findContentOwner } = require('./lib/duplicate-images');
 const { isStrictGoogleShow, noArtOutcome, buildNoReliableArtMarker } = require('./lib/no-reliable-art');
-const { selectShowsToFetch, todaytixApiArtEligible } = require('./lib/image-fetch-selection');
+const { selectShowsToFetch, restrictToHero, todaytixApiArtEligible } = require('./lib/image-fetch-selection');
 const { recordImageFetchOutcome, imageFetchRunHealth } = require('./lib/image-fetch-outcome');
 const { loadImageSources, saveImageSources } = require('./lib/image-sources-store');
 const { buildSourceIndex, addToSourceIndex, sourceConflict, stripConflictingSources, showScoreArtEligible, todaytixIdOwner, isOwnSiteSource, isShoppingSource } = require('./lib/shared-image-source');
@@ -980,6 +980,17 @@ async function fetchAllTodayTixShows() {
   lookup._byId = byId;
   lookup._byMarket = byMarket;
   return lookup;
+}
+
+// BRO-8657: a TodayTix listing's theater name from its detail page, or null (not in the catalogue list response).
+async function fetchTodayTixTheater(id) {
+  try {
+    const r = await fetch(`https://api.todaytix.com/api/v2/shows/${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(15000) });
+    if (!r.ok) return null;
+    const d = (await r.json()).data || {};
+    const t = d.theater && typeof d.theater === 'object' ? d.theater.name : d.theater;
+    return typeof t === 'string' && t.trim() ? t.trim() : null;
+  } catch { return null; }
 }
 
 // Match our show title against the TodayTix API lookup map
@@ -2383,6 +2394,12 @@ async function processOneShowInner(show, apiLookup, todayTixIds, badImagesOnly, 
     // Try matching against TodayTix API data (instant, no HTTP call)
     const market = todaytixMarket(show);
     apiData = matchTodayTixShow(show.title, apiLookup, show.todaytixId, market, show);
+    // BRO-8657: the row's pinned listing is off sale and the title found another one: take it only when it plays the
+    // row's venue (the catalogue list carries no theater, so this asks the listing's own page, rarely: 2 of 409 rows).
+    if (apiData && show.todaytixId && String(apiData.id) !== String(show.todaytixId)) {
+      const why = pinnedListingConflict(show, apiData.id, await fetchTodayTixTheater(apiData.id));
+      if (why) { console.log(`   ✗ TodayTix "${apiData.displayName}" skipped: ${why}`); apiData = null; }
+    }
 
     // Cache API-discovered TodayTix ID
     if (apiData && apiData.id) {
@@ -2634,6 +2651,7 @@ const describeSharedSource = (d) => `${d.format} source is ${d.reason === 'place
 // data/image-sources.json, loaded by main for real runs (null in dry runs):
 // applyImages reads it to decide what to keep and records the files it writes.
 let imageSourcesForApply = null;
+let heroOnlyIds = new Set(); // BRO-8657: rows the --missing sweep picked only for a hero (selectShowsToFetch)
 
 // Apply fetched images to a show object, preserving existing local images
 // when the new fetch doesn't provide a replacement.
@@ -2643,6 +2661,7 @@ function applyImages(show, images) {
   // their New York banners when a re-fetch found a poster but no hero).
   const sources = imageSourcesForApply || {};
   const before = { ...(show.images || {}) };
+  if (heroOnlyIds.has(show.id)) restrictToHero(show, images, { discard: discardStaged });
   const existingThumb = show.images?.thumbnail;
   const hasLocalThumb = existingThumb && existingThumb.startsWith('/images/');
   const newThumbIsNative = isNativeSquareUrl(images.thumbnail);
@@ -3208,7 +3227,9 @@ async function main() {
       }
 
       // Try TodayTix API match
-      const apiData = matchTodayTixShow(show.title, apiLookup, show.todaytixId, todaytixMarket(show), show);
+      let apiData = matchTodayTixShow(show.title, apiLookup, show.todaytixId, todaytixMarket(show), show);
+      if (apiData && show.todaytixId && String(apiData.id) !== String(show.todaytixId)
+        && pinnedListingConflict(show, apiData.id, await fetchTodayTixTheater(apiData.id))) apiData = null; // BRO-8657
       if (apiData) {
         const hero = apiData.hero || apiData.headerImage || null;
         if (hero && !/coming.?soon/i.test(hero) && !/NORAM/i.test(hero) && !isRejectedImage({ hero }, show)) {
@@ -3229,7 +3250,7 @@ async function main() {
   }
 
   // --missing filter + the noReliableArt skip (BRO-5022), in lib so tests run it.
-  ({ shows } = selectShowsToFetch(shows, {
+  ({ shows, heroOnly: heroOnlyIds } = selectShowsToFetch(shows, {
     onlyMissing,
     includeClosed: args.includes('--include-closed'),
     retryNoArt,

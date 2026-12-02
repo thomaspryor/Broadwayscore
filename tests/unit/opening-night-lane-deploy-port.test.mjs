@@ -1,6 +1,7 @@
 // BRO-6649 (plan v2 Step 3): the lane's deploy port. Real functions only (CLAUDE.md section 15); the dispatcher and pager are stubs,
 // so nothing here starts a Vercel deploy.
-// synthetic show JSON and urls only; no real data is read or pinned.
+// LIVE-DATA-LANE: one test checks isBroadwayLaneShow against the real data/shows.json when core data is checked out (skipped
+// otherwise) and against tmp <dir>/data/shows.json fixtures, since it takes a repo dir; every other test uses synthetic urls only.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,6 +10,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([{ id: 'test-show-2026', title: 'Test Show', category: 'broadway', market: 'broadway', openingDate: '2026-12-01' }])); // BRO-8107: no live shows.json
 const dp = require('../../scripts/lib/opening-night-lane/deploy-port.js');
 const pub = require('../../scripts/lib/opening-night-lane/publish.js');
 
@@ -55,13 +57,55 @@ test('the open dispatch ends when its URLs are seen live; queued URLs not yet li
   assert.equal(calls.length, 2);
 });
 
-test('queued URLs already live need no trailing dispatch', async () => {
+test('a batch that rode an in-progress dispatch needs no dispatch of its own once live', async () => {
   const { port, calls } = mk();
-  port.deploy({ expectedUrls: [U(1)] }); await port.idle();
-  port.deploy({ expectedUrls: [U(2)] });
+  port.deploy({ expectedUrls: [U(1)] });
+  assert.equal(port.deploy({ expectedUrls: [U(2)] }).coalesced, true); // the gh call has not returned yet
+  await port.idle();
   port.observe(doc(1, 2)); await port.idle();
   assert.equal(calls.length, 1);
   assert.equal(port.isOpen(), false);
+});
+
+test('a batch that rode a dispatch whose build missed it goes round again when that dispatch closes', async () => {
+  const { port, calls, tick } = mk();
+  port.deploy({ expectedUrls: [U(1)] });
+  port.deploy({ expectedUrls: [U(2)] });
+  await port.idle();
+  tick(dp.CEILING_MS + 1);
+  port.observe(doc(1)); await port.idle(); // ceiling passed, U2 still not live
+  assert.equal(calls.length, 2);
+});
+
+// BRO-8657 Inter Alia 2026-12-01: 15 reviews pushed at 04:40:42Z queued behind the 04:38:13 dispatch until it was seen
+// live (04:50:38), though that build had pulled core data before their push and could never carry them.
+test('BRO-8657: a batch landing after the open dispatch returned is dispatched at once, not after that build goes live', async () => {
+  const { port, calls, tick } = mk();
+  port.deploy({ expectedUrls: [U('tb')] }); await port.idle(); // 04:38:13
+  tick(149_000); // 04:40:42
+  assert.equal(port.deploy({ expectedUrls: [U(1), U(2), U(3)] }).dispatched, true);
+  await port.idle();
+  assert.deepEqual(calls, [0, 149_000]);
+  port.observe(doc('tb')); await port.idle(); // the first build goes live: nothing trails, the second is still open
+  assert.equal(calls.length, 2);
+  assert.equal(port.isOpen(), true);
+  port.observe(doc('tb', 1, 2, 3)); await port.idle();
+  assert.equal(port.isOpen(), false);
+  assert.equal(calls.length, 2);
+});
+
+test('past MAX_OPEN open dispatches a batch queues, and trails once a slot frees', async () => {
+  const { port, calls } = mk({ maxOpen: 2 });
+  port.deploy({ expectedUrls: [U(1)] }); await port.idle();
+  port.deploy({ expectedUrls: [U(2)] }); await port.idle();
+  assert.equal(port.deploy({ expectedUrls: [U(3)] }).coalesced, true);
+  await port.idle();
+  assert.equal(calls.length, 2);
+  port.observe(doc(1)); await port.idle(); // the first closes: the queued batch trails
+  assert.equal(calls.length, 3);
+  port.observe(doc(1, 2, 3)); await port.idle();
+  assert.equal(port.isOpen(), false);
+  assert.equal(calls.length, 3);
 });
 
 test('a batch with nothing landed dispatches nothing', async () => {
@@ -106,7 +150,7 @@ test('ghDispatcher dispatches vercel-deploy.yml with the press-night source and 
   assert.equal((await bad()).ok, false);
 });
 
-function publishWith(live, { timeoutMs = 60_000 } = {}) {
+function publishWith(live, { timeoutMs = 60_000, withdrawn } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro6649-'));
   let t = 0; const deployed = []; const timeoutPages = [];
   const row = { showId: SHOW, outlet: 'Out', criticName: 'C', url: U(1), assignedScore: 80, contentTier: 'complete', productionVerified: 'aggregator', openingNightLane: { show: SHOW, night: '2026-10-30', source: 'aggregator', seenAt: '2026-10-31T00:30:00.000Z' } };
@@ -117,7 +161,7 @@ function publishWith(live, { timeoutMs = 60_000 } = {}) {
     fetchLiveShow: async () => live(t),
     pageLiveTimeout: async (o) => { timeoutPages.push(o); },
   };
-  return { dir, deployed, timeoutPages, run: () => pub.publishLaneReviews({ show: SHOW, night: '2026-10-30', rows: [{ key: U(1), row }], ledgerDir: dir, ports, dryRun: true, now: () => t, sleep: async (ms) => { t += ms; }, pollMs: 15_000, timeoutMs }) };
+  return { dir, deployed, timeoutPages, run: () => pub.publishLaneReviews({ show: SHOW, night: '2026-10-30', rows: [{ key: U(1), row }], ledgerDir: dir, ports, dryRun: true, now: () => t, sleep: async (ms) => { t += ms; }, pollMs: 15_000, timeoutMs, withdrawn }) };
 }
 
 test('publish hands the deploy port the batch URLs; verified-live comes from the site fetch', async () => {
@@ -222,4 +266,81 @@ test('BRO-7235: isBroadwayLaneShow fails open, says no only for a known non-Broa
     assert.equal(real.isBroadwayLaneShow(other.id, root), false);
   }
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+// BRO-8657 / BRO-8656: a syndicated copy that a later batch takes down never reaches the site. Waiting for it ran the
+// full 30-min timeout on Inter Alia (2026-12-01) and paged "not live" for a row removed on purpose.
+test('a row withdrawn by a later batch is not awaited and never pages as not live', async () => {
+  let asked = 0;
+  const h = publishWith(() => ({ rv: [] }), { withdrawn: (k) => { asked++; return k === U(1); } });
+  const res = await h.run();
+  assert.equal(res.timedOut, false);
+  assert.deepEqual(res.withdrawn, [U(1)]);
+  assert.deepEqual(res.missing, []);
+  assert.equal(h.timeoutPages.length, 0);
+  assert.ok(asked >= 1);
+});
+
+test('without a withdrawn check, a row the site never shows still times out and pages', async () => {
+  const h = publishWith(() => ({ rv: [] }));
+  const res = await h.run();
+  assert.equal(res.timedOut, true);
+  assert.equal(h.timeoutPages.length, 1);
+});
+
+test('BRO-8657: onDataPushed fires only after the data push succeeds (a failed push never releases a copy)', async () => {
+  const row = { showId: SHOW, outlet: 'Out', criticName: 'C', url: U(1), assignedScore: 80, contentTier: 'complete', productionVerified: 'aggregator', openingNightLane: { show: SHOW, night: '2026-10-30', source: 'aggregator', seenAt: '2026-10-31T00:30:00.000Z' } };
+  const run = async (pushOk) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8657p-'));
+    const order = []; let t = 0;
+    const ports = {
+      updateReviews: async (fn) => { order.push('merge'); return fn({ reviews: [] }) && { applied: [row], added: 1, replaced: 0, kept: 0 }; },
+      pushData: async () => { order.push('push'); return { ok: pushOk, stderr: 'rejected' }; },
+      isLeased: async () => true,
+      regenShow: async () => { order.push('regen'); return { missing: [] }; },
+      deploy: async () => { order.push('deploy'); return {}; },
+      fetchLiveShow: async () => doc(1),
+    };
+    let err = null;
+    try {
+      await pub.publishLaneReviews({ show: SHOW, night: '2026-10-30', rows: [{ key: U(1), row }], ledgerDir: dir, ports, now: () => t, sleep: async (ms) => { t += ms; }, pollMs: 15_000, onDataPushed: () => order.push('signal') });
+    } catch (e) { err = e; }
+    fs.rmSync(dir, { recursive: true, force: true });
+    return { order, err };
+  };
+  const ok = await run(true);
+  assert.equal(ok.err, null);
+  assert.deepEqual(ok.order, ['merge', 'push', 'signal', 'regen', 'deploy']);
+  const bad = await run(false);
+  assert.match(String(bad.err), /pushing core data failed/);
+  assert.deepEqual(bad.order, ['merge', 'push']);
+});
+
+test('BRO-8657 review: a URL already live is not carried into a later dispatch when the trail had to wait for a slot', async () => {
+  let release; let gate = null;
+  const urlsPerCall = [];
+  const { port } = mk({ dispatch: async () => { if (gate) await gate; return { ok: true }; } });
+  port.deploy({ expectedUrls: [U(1)] }); await port.idle();
+  gate = new Promise((r) => { release = r; });
+  port.deploy({ expectedUrls: [U(2)] }); // its dispatch call is still running
+  port.observe(doc(1)); // the first dispatch closes while the second is pending: the trail waits
+  release(); gate = null; await port.idle();
+  port.deploy({ expectedUrls: [U(3)] }); await port.idle(); // the next batch lands before any further poll
+  for (const d of port.dispatches()) urlsPerCall.push(d.urls);
+  assert.deepEqual(urlsPerCall, [[U(1)], [U(2)], [U(3)]], 'U1 was live: no dispatch after its own carries it');
+});
+
+test('BRO-8657 review: a URL riding an in-progress dispatch counts toward MAX_DISPATCHES_PER_URL', async () => {
+  let release; let gate = null;
+  const { port, tick } = mk({ dispatch: async () => { if (gate) await gate; return { ok: true }; } });
+  port.deploy({ expectedUrls: [U(1)] }); await port.idle();
+  for (let i = 0; i < 5; i++) { tick(dp.CEILING_MS + 1); port.observe(doc()); await port.idle(); } // U1 spends its cap
+  const before = port.dispatches().length;
+  gate = new Promise((r) => { release = r; });
+  port.deploy({ expectedUrls: [U(2)] });
+  port.deploy({ expectedUrls: [U(1)] }); // re-queued by the lane: rides U2's pending dispatch
+  release(); gate = null; await port.idle();
+  const last = port.dispatches().slice(before);
+  assert.equal(last.length, 1);
+  assert.deepEqual(last[0].urls, [U(2)], 'capped U1 does not ride (and so is never tracked into more dispatches)');
 });

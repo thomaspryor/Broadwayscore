@@ -4,7 +4,11 @@
  * require() it: the fetcher runs main() at load.
  *
  * - --missing: drop closed rows unless includeClosed, then keep rows missing
- *   a poster or thumbnail on disk.
+ *   a poster or thumbnail on disk, plus (BRO-8657) a non-tour row that opens
+ *   within HERO_LEAD_DAYS and has no hero on disk. Inter Alia reached its
+ *   2026-12-01 opening with no banner: it had a poster and thumbnail since
+ *   April, so every Mon/Thu --missing sweep skipped it, and only the T-1
+ *   readiness check (a WARN) noticed.
  * - every mode: skip rows marked noReliableArt (BRO-5022) unless retryNoArt.
  *   That includes --show= batches, which is how the imageless self-heal
  *   dispatches; without this the self-heal refilled a blanked row with the
@@ -13,9 +17,29 @@
  */
 
 const { partitionNoReliableArt } = require('./no-reliable-art');
+const { isTourShow } = require('./tour-family');
+
+// The Mon/Thu sweep sees an upcoming show at least five times in this window.
+const HERO_LEAD_DAYS = 21;
+// The opening-night markets (lane, broadcast). Fringe rows (40+ a month) would
+// slow the sweep and re-fetch posters nobody curated for a banner few see.
+const HERO_CATEGORIES = new Set(['broadway', 'west-end']);
+
+/** BRO-8657: an upcoming Broadway or West End row (not closed) opening within the lead window with no hero on disk. Pure. */
+function needsPreOpeningHero(show, { imageOnDisk, now = Date.now(), leadDays = HERO_LEAD_DAYS } = {}) {
+  if (!show || show.status === 'closed' || isTourShow(show) || !HERO_CATEGORIES.has(show.category)) return false;
+  const opens = Date.parse(show.openingDate || '');
+  if (!Number.isFinite(opens)) return false;
+  const DAY = 86400000;
+  // Opening day counts through opening night in New York or London: the date parses as UTC midnight, and a one-day
+  // window would end at 7pm New York time, before the reviews and the opening-night email (BRO-8657 review).
+  if (opens + 2 * DAY <= now || opens - now > leadDays * DAY) return false;
+  return !imageOnDisk(show.images?.hero);
+}
 
 function selectShowsToFetch(shows, { onlyMissing = false, includeClosed = false, retryNoArt = false, imageOnDisk, log = () => {}, now = Date.now() } = {}) {
   let out = shows || [];
+  const heroOnly = new Set();
   if (onlyMissing) {
     // Closed shows are excluded by default: there are 2000+ and most will
     // never have images online (3+ hours instead of ~25 min). --include-closed
@@ -28,7 +52,13 @@ function selectShowsToFetch(shows, { onlyMissing = false, includeClosed = false,
     // imageOnDisk() is the shared predicate (scripts/lib/show-images.js): a path
     // in shows.json counts only when the file exists AND is not a known
     // placeholder (the-gin-game-2026 phantom-path class, 2026-07-31).
-    out = out.filter(s => !imageOnDisk(s.images?.poster) || !imageOnDisk(s.images?.thumbnail));
+    const hasBoth = (s) => imageOnDisk(s.images?.poster) && imageOnDisk(s.images?.thumbnail);
+    out = out.filter(s => {
+      if (!hasBoth(s)) return true;
+      if (!needsPreOpeningHero(s, { imageOnDisk, now })) return false;
+      heroOnly.add(s.id); // picked for the hero alone: its poster and thumbnail stay as they are (restrictToHero)
+      return true;
+    });
     log(`Processing only shows with missing images: ${out.length}`);
   }
   let skippedNoArt = [];
@@ -40,7 +70,22 @@ function selectShowsToFetch(shows, { onlyMissing = false, includeClosed = false,
     out = kept;
     skippedNoArt = skipped;
   }
-  return { shows: out, skippedNoArt };
+  return { shows: out, skippedNoArt, heroOnly };
+}
+
+/**
+ * BRO-8657 review: a row the --missing sweep picked only for its hero keeps the poster and thumbnail it already has
+ * on disk; the fetch may fill the hero and nothing else (the full fetch otherwise replaces a curated poster with
+ * whatever it finds). Mutates `images`; `discard(staged, format)` drops a staged candidate file. Pure otherwise.
+ */
+function restrictToHero(show, images, { discard = () => false } = {}) {
+  for (const format of ['poster', 'thumbnail']) {
+    const existing = show && show.images && show.images[format];
+    if (!existing || images[format] === existing) continue;
+    images[format] = existing;
+    if (discard(images._staged, format) && images._fileSources) delete images._fileSources[format];
+  }
+  return images;
 }
 
 /**
@@ -59,4 +104,4 @@ function todaytixApiArtEligible(show, now = Date.now()) {
   return now - closed <= TODAYTIX_RECENT_CLOSE_DAYS * 86400000;
 }
 
-module.exports = { selectShowsToFetch, todaytixApiArtEligible, TODAYTIX_RECENT_CLOSE_DAYS };
+module.exports = { selectShowsToFetch, restrictToHero, todaytixApiArtEligible, TODAYTIX_RECENT_CLOSE_DAYS, needsPreOpeningHero, HERO_LEAD_DAYS };

@@ -270,6 +270,10 @@ async function runLaneNight({
   // BRO-7958: take-downs. A take-down is applied to the file at once and rides the next publish as a removal; it settles
   // only when the live site no longer shows the URL. takenDownKeys: reviews the lane keeps off the site for the night.
   const stagedTakedowns = []; // {key, url, criticName, outletId, entry, stagedAt, tries, inflight}
+  // BRO-8657: copy key -> seq of the batch whose pushed merge took it down. Only a batch that started before that one
+  // stops awaiting the copy; a later batch that re-queues the same key still verifies it live.
+  const withdrawing = new Map();
+  let batchSeq = 0;
   const takenDownKeys = new Set();
   const TAKEDOWN_ERRORS = 3; // publishes that threw before the correction is reported failed
   const TAKEDOWN_TRIES = 2; // publishes that could not see it gone before the correction is reported failed
@@ -421,6 +425,10 @@ async function runLaneNight({
     // merged or about to be: a copy in flight or re-queued as missing is still on the site when its original scores
     for (const r of batch) livePublished.set(`${criticKey(r.row.criticName)}|${r.row.outletId}`, r);
     const remove = stagedRemovals.filter((x) => batchKeys.has(x.primaryKey));
+    // BRO-8657: an earlier batch still awaiting a copy this merge takes down stops waiting for it once the merge is
+    // pushed (Inter Alia: the Tribune reprint, removed when the Daily News original published, paged "not live after 30 min").
+    const mySeq = ++batchSeq;
+    const markWithdrawn = () => { for (const x of remove) withdrawing.set(x.key, mySeq); };
     // BRO-7958: every take-down not already in flight rides this batch (or is the whole batch), and a byline change takes
     // its old row down in the same merge that adds the new one (same URL: nothing to wait for gone).
     const takedowns = stagedTakedowns.filter((t) => !t.inflight);
@@ -431,7 +439,7 @@ async function runLaneNight({
     try {
       const res = await publish.publishLaneReviews({
         show: show.id, night, rows: batch, ...(takedownArg.length ? { takedown: takedownArg } : {}), ...(remove.length ? { remove: remove.map(({ criticName, outletId, primaryOutlet }) => ({ criticName, outletId, primaryOutletId: primaryOutlet })) } : {}), ledgerDir, ports: makePublishPorts ? makePublishPorts(clock) : publishPorts, now: clock.now, sleep: clock.wait,
-        openingDate, dryRun, ...(timeZone ? { timeZone } : {}), ...(pollMs ? { pollMs } : {}), ...(publishTimeoutMs ? { timeoutMs: publishTimeoutMs } : {}),
+        openingDate, dryRun, withdrawn: (k) => (withdrawing.get(k) || 0) > mySeq, ...(remove.length ? { onDataPushed: markWithdrawn } : {}), ...(timeZone ? { timeZone } : {}), ...(pollMs ? { pollMs } : {}), ...(publishTimeoutMs ? { timeoutMs: publishTimeoutMs } : {}),
       });
       published.push(res);
       // BRO-7958: take-downs the merge did (and the live site stopped showing) or found nothing to remove: done. One the live
@@ -464,7 +472,8 @@ async function runLaneNight({
       const missing = new Set(res.missing);
       // never went live: try again with the next batch. A re-queued row restarts its mid-pass wait, or the 30 s timer
       // below would retry a failing publish every 30 s instead of about once a pass (BRO-7159 review).
-      for (const r of batch) if (!missing.has(r.key)) livePublished.set(`${criticKey(r.row.criticName)}|${r.row.outletId}`, r);
+      const withdrawnKeys = new Set(res.withdrawn || []); // taken down by a later batch: settled by that batch's removal
+      for (const r of batch) if (!missing.has(r.key) && !withdrawnKeys.has(r.key)) livePublished.set(`${criticKey(r.row.criticName)}|${r.row.outletId}`, r);
       // BRO-7891: only a verified-live row is on the site. A dropped row (landed in reviews.json, not in the show JSON)
       // is in neither `missing` nor `verified`: it is not published, and its inbox entry is left to fail and alert.
       const verified = new Set(res.verified || []);
@@ -476,13 +485,14 @@ async function runLaneNight({
         settleCorrections(r.key, 'published', dryRun ? 'dry run' : null, r.row);
       }
       const droppedKeys = new Set(res.dropped || []);
-      for (const r of batch) if (!verified.has(r.key) && !missing.has(r.key) && !droppedKeys.has(r.key)) keptKeys.add(r.key);
+      for (const r of batch) if (!verified.has(r.key) && !missing.has(r.key) && !droppedKeys.has(r.key) && !withdrawnKeys.has(r.key)) keptKeys.add(r.key);
       for (const r of batch) {
+        if (withdrawnKeys.has(r.key)) continue;
         if (droppedKeys.has(r.key)) settleCorrections(r.key, 'failed', 'landed in reviews.json but not in the regenerated show JSON', r.row);
         else if (!verified.has(r.key) && !missing.has(r.key)) settleCorrections(r.key, 'failed', 'the merge kept the site\'s own row for this review', r.row);
       }
       for (const r of batch) {
-        if (!manualByKey.has(r.key) || verified.has(r.key) || missing.has(r.key)) continue;
+        if (!manualByKey.has(r.key) || verified.has(r.key) || missing.has(r.key) || withdrawnKeys.has(r.key)) continue;
         // dropped: never goes live; else the merge kept the site's own row (same outlet+critic, or same URL)
         if (droppedKeys.has(r.key)) noteInbox(manualByKey.get(r.key), 'failed', 'landed in reviews.json but not in the regenerated show JSON');
         // The merge matches on outlet+critic first, then URL (publish.js mergeShowRows), so the kept row may be another URL.

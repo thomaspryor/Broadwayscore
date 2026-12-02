@@ -48,7 +48,9 @@ const redact = (text) => String(text || '').replace(/\/\/[^@\s/]+@/g, '//***@').
 function isBroadwayLaneShow(showId, repoDir) {
   if (/-(off-broadway|west-end|off-west-end)-\d{4}$/.test(String(showId || ''))) return false;
   try {
-    const doc = JSON.parse(fs.readFileSync(path.join(repoDir, 'data', 'shows.json'), 'utf8'));
+    // BRO-8107: the repo's own shows.json goes through the shared path (a test fixture via SHOWS_JSON_PATH); another repoDir is read as given
+    const showsPath = path.resolve(repoDir) === path.resolve(__dirname, '..', '..', '..') ? require('../shows-json-path').showsJsonPath() : path.join(repoDir, 'data', 'shows.json');
+    const doc = JSON.parse(fs.readFileSync(showsPath, 'utf8'));
     const list = Array.isArray(doc) ? doc : (doc && doc.shows) || [];
     const rec = list.find((x) => x && x.id === showId);
     if (rec && rec.category && rec.category !== 'broadway') return false;

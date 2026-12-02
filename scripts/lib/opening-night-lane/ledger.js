@@ -49,7 +49,16 @@ function appendEvent(dir, input) {
   const ev = buildEvent(input);
   fs.mkdirSync(dir, { recursive: true });
   fs.appendFileSync(ledgerPath(dir, ev.show, ev.night), `${JSON.stringify(ev)}\n`);
+  // BRO-8657: the ledger file lives on the runner and is gone after the night, so on Inter Alia nobody could tell where
+  // 18 minutes between "found" and "deployed" went. Every stage also goes to the job log, one line each.
+  if (echoEnabled()) console.log(`[lane-ledger] ${ev.at} ${ev.stage} ${ev.reviewKey}`);
   return ev;
+}
+
+/** In CI (the night job, the rehearsals), never under node --test, and LANE_LEDGER_ECHO=0 turns it off. */
+function echoEnabled(env = process.env) {
+  if (env.LANE_LEDGER_ECHO === '0' || env.NODE_TEST_CONTEXT) return false;
+  return env.LANE_LEDGER_ECHO === '1' || env.GITHUB_ACTIONS === 'true';
 }
 
 /** Parse ledger text. Corrupt lines are counted, never thrown on: a half-written last line must not hide the rest. */
@@ -151,4 +160,4 @@ function rehearsalVerdict(events, { expectedKeys, maxMs = DEFAULT_MAX_MS, corrup
   return { pass: failures.length === 0, failures, checked: expectedKeys.length };
 }
 
-module.exports = { STAGES, DEFAULT_MAX_MS, ledgerPath, buildEvent, appendEvent, parseLedger, readLedger, reviewStates, summarize, rehearsalVerdict };
+module.exports = { STAGES, DEFAULT_MAX_MS, ledgerPath, buildEvent, appendEvent, echoEnabled, parseLedger, readLedger, reviewStates, summarize, rehearsalVerdict };

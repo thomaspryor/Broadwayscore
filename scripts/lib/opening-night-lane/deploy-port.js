@@ -11,9 +11,15 @@
  *
  * deploy() never blocks: publish.js polls the live site for the batch's URLs anyway. "In flight" means a dispatch is
  * open until the URLs it covers are seen live through observe() (fed by the cache-busted live fetch) or CEILING_MS
- * passes. A batch that arrives while one is open only queues its URLs; when the open dispatch ends, one trailing
- * dispatch goes out if any queued URL is still not live (a build already running may have pulled core data before
- * that batch's push). Waiting inside deploy() would spend the batch's 20 minute verify budget, so it does not.
+ * passes. Waiting inside deploy() would spend the batch's 20 minute verify budget, so it does not.
+ *
+ * BRO-8657: a batch that lands after the open dispatch's `gh workflow run` returned gets its OWN dispatch at once (up to
+ * MAX_OPEN open at a time). It used to queue behind the open one until that build was seen live: on Inter Alia
+ * (2026-12-01) 15 reviews pushed at 04:40:42Z waited for the 04:38 build, dispatched at 04:50:38 and went live ~05:04.
+ * That build had pulled core data before their push, so it could never carry them, and vercel-deploy.yml runs each
+ * dispatch in its own concurrency group (the 04:50 and 04:56 builds overlapped and both shipped in 12-14 minutes).
+ * A batch arriving while a dispatch call is still in progress rides that dispatch (its build has not started); past
+ * MAX_OPEN a batch queues, and when an open dispatch ends one trailing dispatch goes out for queued URLs still not live.
  */
 const { execFileSync } = require('child_process');
 const { canonicalUrl } = require('./discovery');
@@ -21,6 +27,7 @@ const { canonicalUrl } = require('./discovery');
 const WORKFLOW = 'vercel-deploy.yml';
 const SOURCE = 'lane-press-night';
 const CEILING_MS = 13 * 60 * 1000; // a Vercel build is ~9 minutes (vercel-deploy.yml)
+const MAX_OPEN = 3; // open dispatches per show; a burst beyond this queues for the trailing dispatch
 const MAX_DISPATCHES_PER_URL = 3; // a URL that is still not live after this many builds is not a deploy problem; the live-timeout page covers it
 const EXEC_TIMEOUT_MS = 30 * 1000; // execFileSync blocks the event loop (and the lease heartbeat); never let gh hang it
 const BACKOFF_MS = [5000, 15000, 45000]; // same shape as scripts/lib/dispatch-with-retry.sh (4 attempts)
@@ -49,9 +56,9 @@ function ghDispatcher({ exec = execFileSync, sleep = (ms) => new Promise((r) => 
  * @param {{show:string, night?:string, dispatch:()=>Promise<{ok:boolean,error?:string}>, page?:(o:object)=>any,
  *          now?:()=>number, ceilingMs?:number, log?:(m:string)=>void}} o
  */
-function createDeployPort({ show, night, dispatch, page, now = () => Date.now(), ceilingMs = CEILING_MS, log = (m) => console.warn(m) } = {}) {
+function createDeployPort({ show, night, dispatch, page, now = () => Date.now(), ceilingMs = CEILING_MS, maxOpen = MAX_OPEN, log = (m) => console.warn(m) } = {}) {
   if (!show || typeof dispatch !== 'function') throw new Error('deploy-port: show and dispatch are required');
-  let open = null; // {at, urls:Set, pending:boolean}; pending = the dispatch call itself is still running
+  let opens = []; // [{at, urls:Set, absent:Set, pending:boolean}]; pending = the dispatch call itself is still running
   let queuedAbsent = new Set(); // BRO-7958: URLs a take-down removed that still must be seen gone (the mirror of `queued`)
   let queued = new Set(); // URLs from batches that arrived while a dispatch was open, or whose dispatch failed
   const attempts = new Map(); // url -> dispatches that covered it
@@ -63,7 +70,7 @@ function createDeployPort({ show, night, dispatch, page, now = () => Date.now(),
     try { await page({ conditionKey: `lane-deploy-dispatch:${show}:${night || 'night'}`, disposition: 'digest', title, description }); } catch (e) { log(`deploy-port: page failed (${String((e && e.message) || e).slice(0, 120)})`); } // paging must not break a publish
   };
 
-  /** Start a dispatch for `urls`. `open` is set before the call so an overlapping batch queues instead of dispatching too. */
+  /** Start a dispatch for `urls`. The slot is open before the call, so a batch arriving during the call queues instead. */
   function fire(urls, absentUrls = new Set()) {
     const cover = new Set([...urls].filter((u) => (attempts.get(u) || 0) < MAX_DISPATCHES_PER_URL));
     const absent = new Set([...absentUrls].filter((u) => (attempts.get(`absent:${u}`) || 0) < MAX_DISPATCHES_PER_URL));
@@ -71,13 +78,13 @@ function createDeployPort({ show, night, dispatch, page, now = () => Date.now(),
     for (const u of cover) attempts.set(u, (attempts.get(u) || 0) + 1);
     for (const u of absent) attempts.set(`absent:${u}`, (attempts.get(`absent:${u}`) || 0) + 1);
     const slot = { at: now(), urls: cover, absent, pending: true };
-    open = slot;
+    opens.push(slot);
     running = running.then(async () => {
       let res;
       try { res = await dispatch(); } catch (e) { res = { ok: false, error: String((e && e.message) || e) }; }
       dispatches.push({ at: now(), urls: [...cover], ...(absent.size ? { absent: [...absent] } : {}), ok: !!(res && res.ok) });
       if (res && res.ok) { slot.pending = false; slot.at = now(); log(`deploy dispatched (${cover.size + absent.size} url(s))`); return; }
-      if (open === slot) open = null;
+      opens = opens.filter((o) => o !== slot);
       for (const u of cover) queued.add(u);
       for (const u of absent) queuedAbsent.add(u); // a failed dispatch still counts toward the per-URL cap, so the retry on the next batch or poll is bounded
       await pageSafe(`Lane deploy dispatch failed for ${show}`, `gh workflow run ${WORKFLOW} failed: ${(res && res.error) || 'unknown'}. The 5-minute deploy cron still ships the data; the live poll keeps running.`);
@@ -85,10 +92,19 @@ function createDeployPort({ show, night, dispatch, page, now = () => Date.now(),
     return { dispatched: true };
   }
 
-  const expired = () => open && !open.pending && now() - open.at >= ceilingMs;
+  const expired = (o) => !o.pending && now() - o.at >= ceilingMs;
+  const done = (o, live) => [...o.urls].every((u) => live.has(u)) && [...(o.absent || [])].every((u) => !live.has(u));
 
-  function closeAndMaybeTrail(liveSet) {
-    open = null;
+  /** Close `slot` (its URLs not seen live go round again), then fire one trailing dispatch for what is still queued. */
+  function closeAndMaybeTrail(liveSet, slot) {
+    if (slot) {
+      opens = opens.filter((o) => o !== slot);
+      // BRO-8657 review: only what the live site still lacks (or still shows, for a take-down) goes round again, so a
+      // trail that has to wait for a slot does not keep URLs that are already live queued for a needless rebuild.
+      for (const u of slot.urls) if (!(liveSet && liveSet.has(u))) queued.add(u);
+      for (const u of slot.absent || []) if (!liveSet || liveSet.has(u)) queuedAbsent.add(u);
+    }
+    if (opens.some((o) => o.pending) || opens.length >= maxOpen) return null; // the trail waits for a slot
     const rest = new Set([...queued].filter((u) => !(liveSet && liveSet.has(u))));
     const restAbsent = new Set([...queuedAbsent].filter((u) => !liveSet || liveSet.has(u))); // still live: the removal has not shipped
     queued = new Set(); queuedAbsent = new Set();
@@ -101,8 +117,18 @@ function createDeployPort({ show, night, dispatch, page, now = () => Date.now(),
       if (n) night = n;
       const urls = new Set(expectedUrls.map(canonicalUrl).filter(Boolean));
       const gone = new Set(absentUrls.map(canonicalUrl).filter(Boolean));
-      if (expired()) { for (const u of open.urls) queued.add(u); for (const u of open.absent || []) queuedAbsent.add(u); closeAndMaybeTrail(null); }
-      if (open) { for (const u of urls) queued.add(u); for (const u of gone) queuedAbsent.add(u); return { dispatched: false, coalesced: true }; }
+      for (const o of opens.filter(expired)) closeAndMaybeTrail(null, o);
+      // A dispatch call still in progress: its build starts after this batch's push, so the batch rides it (and is
+      // tracked by it: a URL it misses goes round again when it closes).
+      const riding = opens.find((o) => o.pending);
+      if (riding) {
+        // riding counts as a dispatch for each URL, so a URL that keeps missing builds still stops at MAX_DISPATCHES_PER_URL
+        const capOk = (k) => (attempts.get(k) || 0) < MAX_DISPATCHES_PER_URL;
+        for (const u of urls) if (capOk(u)) { attempts.set(u, (attempts.get(u) || 0) + 1); riding.urls.add(u); }
+        for (const u of gone) if (capOk(`absent:${u}`)) { attempts.set(`absent:${u}`, (attempts.get(`absent:${u}`) || 0) + 1); (riding.absent = riding.absent || new Set()).add(u); }
+        return { dispatched: false, coalesced: true };
+      }
+      if (opens.length >= maxOpen) { for (const u of urls) queued.add(u); for (const u of gone) queuedAbsent.add(u); return { dispatched: false, coalesced: true }; }
       const all = new Set([...urls, ...queued]); queued = new Set();
       const allGone = new Set([...gone, ...queuedAbsent]); queuedAbsent = new Set();
       return fire(all, allGone);
@@ -110,22 +136,19 @@ function createDeployPort({ show, night, dispatch, page, now = () => Date.now(),
     /** Called with the live show doc after every cache-busted fetch. */
     observe(doc) {
       const live = new Set(((doc && doc.rv) || []).map((x) => canonicalUrl(x && x.u)).filter(Boolean));
-      if (!open) { // a failed dispatch left URLs queued: retry them on the next poll while they are still not live
-        if ([...queued].some((u) => !live.has(u)) || [...queuedAbsent].some((u) => live.has(u))) closeAndMaybeTrail(live);
-        return;
-      }
-      if (open.pending) return;
-      if (([...open.urls].every((u) => live.has(u)) && [...(open.absent || [])].every((u) => !live.has(u))) || expired()) {
-        for (const u of open.urls) queued.add(u); // anything the open dispatch covered that is still not live goes round again
-        for (const u of open.absent || []) queuedAbsent.add(u);
-        closeAndMaybeTrail(live);
-      }
+      // a queued URL that is already live (another build or the cron shipped it) needs no dispatch; nor a take-down already gone
+      for (const u of [...queued]) if (live.has(u)) queued.delete(u);
+      for (const u of [...queuedAbsent]) if (!live.has(u)) queuedAbsent.delete(u);
+      // anything a closed dispatch covered that is still not live goes round again (closeAndMaybeTrail re-queues it)
+      for (const o of opens.filter((x) => !x.pending && (done(x, live) || expired(x)))) closeAndMaybeTrail(live, o);
+      // a failed dispatch, or a trail that waited for a slot, left URLs queued: retry them while they are still not live
+      if ([...queued].some((u) => !live.has(u)) || [...queuedAbsent].some((u) => live.has(u))) closeAndMaybeTrail(live);
     },
     /** Resolves when every dispatch started so far has finished (tests, shutdown). */
     idle: async () => { let p; do { p = running; await p; } while (p !== running); },
-    isOpen: () => !!open,
+    isOpen: () => opens.length > 0,
     dispatches: () => dispatches.slice(),
   };
 }
 
-module.exports = { WORKFLOW, SOURCE, CEILING_MS, MAX_DISPATCHES_PER_URL, ghDispatcher, createDeployPort };
+module.exports = { WORKFLOW, SOURCE, CEILING_MS, MAX_OPEN, MAX_DISPATCHES_PER_URL, ghDispatcher, createDeployPort };

@@ -433,7 +433,23 @@ function buildMezzIndex(records) {
   return byNormTitle;
 }
 
+/**
+ * BRO-8657: is a TodayTix catalogue title match another production's listing? Only asked when the row is pinned to
+ * a different TodayTix id (that listing is off sale, so the title found another). `theater` is the matched listing's
+ * theater from its detail page; unknown counts as a conflict. Cinderella at the London Palladium (pinned 45788)
+ * title-matched the Lyric Hammersmith Cinderella (46954); Wild Rose's relisting (46615 -> 48493) is the same run.
+ * @returns {string|null} why the match is refused, or null to accept it
+ */
+function pinnedListingConflict(show, matchedId, theater) {
+  const pinned = show && show.todaytixId;
+  if (!pinned || matchedId == null || String(matchedId) === String(pinned)) return null;
+  if (!theater) return `listing ${matchedId} is not the pinned ${pinned} and its theater is unknown`;
+  if (!show.venue || !venuesMatch(theater, show.venue)) return `listing ${matchedId} plays ${theater}, not ${show.venue || 'an unknown venue'}`;
+  return null;
+}
+
 module.exports = {
+  pinnedListingConflict,
   freshSourceFor,
   normalizeMezzTitle,
   buildMezzIndex,
