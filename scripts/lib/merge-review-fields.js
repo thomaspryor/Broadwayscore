@@ -206,12 +206,28 @@ function isExclusionFlagged(data) {
  * @returns {{ action: 'merged'|'skip-flagged-source'|'skip-protected-source', changed: boolean }}
  *   Any action other than 'merged' → target untouched; caller must NOT delete the source.
  */
+/**
+ * BRO-8555: an excluded target (a wrongShow/wrongProduction tombstone) holding a DIFFERENT
+ * article than the clean source. Folding would delete the only live copy of the source's
+ * review and record its url in the tombstone's mergedDuplicateUrls, which every writer then
+ * refuses to re-adopt: robin-hood-and-the-merry-mandem-off-west-end-2026 lost Paul Vale's
+ * 5-star Stage review into his flagged London Palladium review of another Robin Hood.
+ * A source with no url, or the same article under another url form, still merges.
+ */
+function flaggedTargetHoldsOtherArticle(target, source) {
+  if (!isExclusionFlagged(target) || !source || !source.url || !target || !target.url) return false;
+  return !require('./review-url-collision').sameArticleUrl(target.url, source.url);
+}
+
 function mergeUniqueReviewFields(target, source) {
   if (isExclusionFlagged(source)) {
     return { action: 'skip-flagged-source', changed: false };
   }
   if (hasOperatorAssertion(source)) {
     return { action: 'skip-protected-source', changed: false };
+  }
+  if (flaggedTargetHoldsOtherArticle(target, source)) {
+    return { action: 'skip-flagged-target', changed: false };
   }
   let changed = adoptNewerFetchedText(target, source);
   for (const [key, val] of Object.entries(source || {})) {

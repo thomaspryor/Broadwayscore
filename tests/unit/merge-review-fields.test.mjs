@@ -43,6 +43,31 @@ describe('mergeUniqueReviewFields', () => {
     assert.strictEqual(target.rejectionReason, undefined);
   });
 
+  test('BRO-8555: a clean review of another article never folds into a wrong-show tombstone', () => {
+    // robin-hood-and-the-merry-mandem-off-west-end-2026: the --unknown rename pass folded Paul Vale's
+    // live Stage review of this production into his flagged London Palladium review and deleted it.
+    const target = {
+      outletId: 'thestage', criticName: 'Paul Vale', wrongShow: true, wrongProduction: true, contentTier: 'invalid',
+      url: 'https://www.thestage.co.uk/reviews/robin-hood-review-london-palladium-michael-harrison-julian-clary',
+    };
+    const source = {
+      outletId: 'thestage', criticName: 'Paul Vale', contentTier: 'complete', publishDate: '2026-11-30',
+      url: 'https://thestage.co.uk/reviews/robin-hood-and-the-merry-mandem-review-theatre-royal-stratford-east-london',
+      fullText: 'body', originalScore: '5/5 stars',
+    };
+    const r = mergeUniqueReviewFields(target, source);
+    assert.strictEqual(r.action, 'skip-flagged-target');
+    assert.strictEqual(target.publishDate, undefined);
+    assert.strictEqual(target.mergedDuplicateUrls, undefined);
+  });
+
+  test('BRO-8555: the same article under another url form still folds into a flagged target', () => {
+    const target = { outletId: 'x', wrongShow: true, url: 'https://www.x.test/reviews/some-review' };
+    const r = mergeUniqueReviewFields(target, { outletId: 'x', url: 'https://x.test/reviews/some-review/', publishDate: '2026-01-01' });
+    assert.strictEqual(r.action, 'merged');
+    assert.strictEqual(target.publishDate, '2026-01-01');
+  });
+
   test('rejectedAt-only tombstone (rejectionReason later cleared) is still refused', () => {
     const target = { outletId: 'x', url: null };
     const r = mergeUniqueReviewFields(target, {
