@@ -41,3 +41,9 @@ test('a consent wall, a cross-host hop or a missing Location is a warning, not a
   assert.equal(classifyProbe('https://a.com/r.asp?src=1', { status: 301, location: '/r.asp' }).kind, 'moved');
   assert.equal(classifyProbe('https://a.com/feed/', { status: 301, location: '/feed?utm=x' }).ok, true);
 });
+
+test('a real move whose path merely contains a wall word still fails', () => {
+  assert.equal(classifyProbe('https://a.com/theater/', { status: 301, location: '/georgia/theater/' }).kind, 'moved');
+  assert.equal(classifyProbe('https://a.com/theater/', { status: 301, location: '/arts/privacy-plays/' }).kind, 'moved');
+  assert.equal(classifyProbe('https://a.com/theater/', { status: 302, location: '/geo/block?x=1' }).kind, 'redirect-unknown');
+});

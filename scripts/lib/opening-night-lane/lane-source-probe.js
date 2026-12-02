@@ -16,7 +16,8 @@ function sameAddress(requested, location) {
 }
 
 // A redirect to a consent, captcha or login page is a wall in front of this machine, not a moved section.
-const WALL_PATH = /consent|captcha|challenge|robot|login|signin|sign-in|subscribe|paywall|geo|gdpr|privacy|cookie/i;
+// Matched per path segment or query, so a real move to /georgia/theater/ is not mistaken for a geo wall.
+const WALL_PATH = /(^|\/)(consent|captcha|challenge|robots?|login|signin|sign-in|subscribe|paywall|geo|geoblock|gdpr|privacy|cookies?)(\.[a-z]+)?(\/|\?|$)/i;
 
 /**
  * One source's answer: {url, ok, status, movedTo?, error?}. `moved` means the page lives somewhere else now.

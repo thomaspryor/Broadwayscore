@@ -38,8 +38,8 @@ test('the Chicago Tribune copy never coexists with the Daily News original, in p
   const r = await replay();
   assert.deepEqual(r.coexist, []);
   assert.ok(r.firstLive.has(canon(night.U.dailynews)), 'the original went live');
-  const last = r.versions ? r.versions.at(-1) : null;
-  if (last) assert.ok(!last.rows.some((x) => canon(x.url) === canon(night.U.tribune)));
+  assert.ok(r.versions && r.versions.length, 'replay returns the pushed data versions');
+  assert.ok(!r.versions.at(-1).rows.some((x) => canon(x.url) === canon(night.U.tribune)), 'the Tribune copy is gone from the final push');
 });
 
 test('publish-to-live is within one modelled build (~12 min) for every review', async () => {

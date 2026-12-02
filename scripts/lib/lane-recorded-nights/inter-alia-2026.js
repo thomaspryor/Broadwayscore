@@ -261,7 +261,7 @@ async function replay(opts = {}) {
     const rec = grade.replayToPressNightRecord({ show: SHOW, night: NIGHT, embargoAt: EMBARGO, live, ledgerDir, reviewTextsDir, censusOutletIds, startedAt: T0, closedAt });
     const graded = grade.gradeReplay(rec, res);
     return {
-      ...res, graded, live, firstLive, pushedAt, coexist, deploys: deployer.dispatches(), builds: site.builds.slice(), broadcasts, draftAt: draft ? draft.at : null, draft, tenthLiveAt,
+      ...res, graded, live, firstLive, pushedAt, coexist, deploys: deployer.dispatches(), builds: site.builds.slice(), versions: site.versions.slice(), broadcasts, draftAt: draft ? draft.at : null, draft, tenthLiveAt,
       reads: pages.reads, end,
     };
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
