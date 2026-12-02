@@ -305,6 +305,19 @@ const urlFindBdLeft = () => { const n = parseInt(process.env.GAP_URL_FIND_BD_MAX
 function reserveUrlFindSerp() { if (urlFindSerpUsed >= urlFindSerpMax()) return false; urlFindSerpUsed++; return true; }
 function reserveUrlFindBd() { if (!urlFindBdLeft()) return false; urlFindBdUsed++; return true; }
 function urlFindPaidUsed() { return { serp: urlFindSerpUsed, bd: urlFindBdUsed }; }
+// Candidate page fetches across concurrent searches share one scraper (and its
+// Playwright browser, which a single hung page's timeout resets for everyone):
+// at most GAP_URL_FIND_FETCH_CONCURRENCY (default 3) at a time. The index
+// lookups, where the time goes, are not limited by this.
+function semaphore(maxFn) {
+  let active = 0; const q = [];
+  return {
+    acquire() { if (active < maxFn()) { active++; return Promise.resolve(); } return new Promise((r) => q.push(r)); },
+    release() { const n = q.shift(); if (n) n(); else active--; },
+    get active() { return active; },
+  };
+}
+const fetchSlot = semaphore(() => { const n = parseInt(process.env.GAP_URL_FIND_FETCH_CONCURRENCY || '3', 10); return Number.isFinite(n) && n > 0 ? n : 3; });
 function resetUrlFindPaid() { urlFindSerpUsed = 0; urlFindBdUsed = 0; }
 const URL_FIND_CANDIDATES_PER_METHOD = 3;
 // Gate refusals that say the page is NOT this review (vs. "is it, but unreadable").
@@ -399,10 +412,10 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
     let walledSeen = false;
     for (const cand of fresh.slice(0, URL_FIND_CANDIDATES_PER_METHOD)) {
       tried.add(cand.url.replace(/\/$/, ''));
-      const bdHeld = !freeOnly && reserveUrlFindBd();
-      let bdSpent = false;
+      // The Bright Data slot is reserved at the moment of paying (fetchCandidateText), never held through the free tiers.
       let got;
-      try { got = await UF.fetchCandidateText(cand.url, { allowBd: bdHeld, onPaid: () => { bdSpent = true; }, subscriberOutlet: subscriberOutlet(review.outletId) }, (ufDeps && ufDeps.fetchDeps) || null); } finally { if (bdHeld && !bdSpent) urlFindBdUsed--; }
+      await fetchSlot.acquire();
+      try { got = await UF.fetchCandidateText(cand.url, { allowBd: freeOnly ? false : reserveUrlFindBd, subscriberOutlet: subscriberOutlet(review.outletId) }, (ufDeps && ufDeps.fetchDeps) || null); } finally { fetchSlot.release(); }
       if (!got.ok) {
         // Refused only when every route answered with evidence (404, no
         // capture, extractor null); a timeout or budget cap leaves it open.
@@ -454,4 +467,4 @@ async function ensureCcCollections(UF) {
   ensureCcCollections.done = true;
 }
 
-module.exports = { reserveUrlFindSerp, reserveUrlFindBd, urlFindPaidUsed, resetUrlFindPaid, FREE_TIERS, WALLED_REASONS, URL_IDENTITY_REFUSALS, walledReason, walledFetchError, refetchFree, archive, browserSession, urlRediscover, paidFetch, urlFind, outcomeForFetchError, fromHtml, defaultDeps, deadUrlStampPatch, DEAD_URL_REASONS };
+module.exports = { reserveUrlFindSerp, reserveUrlFindBd, urlFindPaidUsed, resetUrlFindPaid, semaphore, FREE_TIERS, WALLED_REASONS, URL_IDENTITY_REFUSALS, walledReason, walledFetchError, refetchFree, archive, browserSession, urlRediscover, paidFetch, urlFind, outcomeForFetchError, fromHtml, defaultDeps, deadUrlStampPatch, DEAD_URL_REASONS };

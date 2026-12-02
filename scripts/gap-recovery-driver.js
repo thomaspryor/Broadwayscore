@@ -567,14 +567,16 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
   // GAP_URL_FIND_METHODS narrows a bulk run to the methods with measured yield.
   const ufMethods = process.env.GAP_URL_FIND_METHODS ? process.env.GAP_URL_FIND_METHODS.split(',').map((m) => m.trim()).filter(Boolean) : null;
   const ufSearch = (c, freeOnly) => S.urlFind(c, { dir, rootDir: ROOT, serpKeys, refusedUrls: ufRefusedUrls(c), methods: ufMethods, freeOnly });
-  // BRO-8690: planned URL_FIND searches (decide-only, no writes) run ahead of
-  // the loop, GAP_URL_FIND_CONCURRENCY at a time (default 6; 0 = one at a time,
-  // as before). The loop still handles each result in its own place. Only
-  // planned items whose slot (paid/free) is fixed by the plan run ahead.
+  // BRO-8690: planned free-only URL_FIND searches (decide-only, no writes, no
+  // paid search or Bright Data) run ahead of the loop, GAP_URL_FIND_CONCURRENCY
+  // at a time (default 8; 0 = one at a time, as before). The loop still handles
+  // each result in its own place. Paid-slot items (at most 12) search in place
+  // as before, so a run that stops early never throws away paid spend and the
+  // run's spend summary is final when the loop ends.
   const ufPool = require('./lib/gap-url-find-pool').createUrlFindPool(work, {
     concurrency: require('./lib/gap-url-find-pool').urlFindConcurrency(),
-    eligible: (c) => c.strategy === 'URL_FIND' && typeof c.urlFindFreeOnly === 'boolean' && !earlierPending.has(c.reviewKey),
-    start: (c) => ufSearch(c, c.urlFindFreeOnly),
+    eligible: (c) => c.strategy === 'URL_FIND' && c.urlFindFreeOnly === true && !earlierPending.has(c.reviewKey),
+    start: (c) => ufSearch(c, true),
   });
   console.log(`  URL_FIND: ${ufPool.eligibleCount} planned searches, ${require('./lib/gap-url-find-pool').urlFindConcurrency()} at a time ahead of the loop; target ${PO.urlFindTargetPerRun()} a run`);
   console.log(`\n${todo.length} candidates with a strategy; running ${work.length}. ${runCeiling != null ? `Run ceiling ${ceiling}` : `Daily ceiling ${ceiling} (accepted today so far: ${L.acceptedToday(rows)})`}.`);
@@ -750,7 +752,9 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
           hasAdapter: adapterUsable(c.outletId, { explicitOutlets: OPTS.outlets }),
           outletId: c.outletId, // BRO-8630: a teaser read of the found link also goes to the login (washpost/newyorker)
         });
-        if (walled) {
+        // A search finished ahead of the loop skips the slice check above; its browser read does not (ship-check).
+        if (walled && PO.urlFindSliceExhausted(urlFindSpentMs, process.env, sliceOpts)) console.log(`  walled link ${walled.url} (${walled.code}): URL_FIND slice spent, browser read waits for another night`);
+        else if (walled) {
           const ad = adapterFor(c.outletId);
           const s = await sessionFor(ad);
           const bStart = Date.now();
@@ -758,7 +762,7 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
           try { b = s.failed ? { ok: false, outcome: s.failed.outcome, reason: s.failed.reason } : await S.browserSession({ ...c, url: walled.url }, s); } finally { urlFindSpentMs += Date.now() - bStart; } // part of the URL_FIND slice
           await markSessionLost(ad, s, b);
           console.log(`  walled link ${walled.url} (${walled.code}) -> browser: ${b.ok ? `read ${b.rawText.length} chars` : `${b.outcome} (${b.reason})`}`);
-          if (b.ok) got = { ...b, url: walled.url, via: `url-find:${walled.method || '?'}:browser`, methods: { ...got.methods, [walled.method]: 'found' }, foundBy: walled.method || null, refusedCandidates: got.refusedCandidates, foundUnreadable: got.foundUnreadable, methodErrors: got.methodErrors };
+          if (b.ok) got = { ...b, url: walled.url, via: `url-find:${walled.method || '?'}:browser`, methods: { ...got.methods, [walled.method]: 'found' }, foundBy: walled.method || null, refusedCandidates: got.refusedCandidates, foundUnreadable: got.foundUnreadable, methodErrors: got.methodErrors, timings: got.timings, waitMs: got.waitMs };
           else got = require('./lib/gap-url-find').applyWalledBrowserResult(got, walled, b);
         }
       }

@@ -365,14 +365,6 @@ function aggregatorFilesFor(showId, archiveDir, deps) {
   return out;
 }
 
-/** Resolve `p`, or `onLate` once the deadline passes (the call itself runs on; its spend is already counted). */
-function withBudget(p, deadlineMs, onLate) {
-  if (deadlineMs == null) return p;
-  let t;
-  const late = new Promise((r) => { t = setTimeout(() => r(onLate), Math.max(0, deadlineMs - Date.now())); if (t.unref) t.unref(); });
-  return Promise.race([p, late]).finally(() => clearTimeout(t));
-}
-
 /**
  * Run one method for one review. Returns {method, candidates[], error?, cost}.
  * `ctx` = { review, show, title, profile, hosts, archiveDir, templates, serpKeys, allowPaid }
@@ -384,7 +376,7 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
   const budget = ctx.budgetMs != null ? ctx.budgetMs : methodBudgetMs(method);
   // Mutable: time spent queued behind the archive pacing is added back (the
   // budget is the method's own time; concurrent reviews share one index queue).
-  const clock = { deadlineMs: budget > 0 ? Date.now() + budget : null };
+  const clock = { deadlineMs: budget > 0 ? Date.now() + budget : null, maxDeadlineMs: budget > 0 ? Date.now() + 3 * budget : null };
   const outOfTime = () => clock.deadlineMs != null && Date.now() >= clock.deadlineMs - 3000;
   try {
     if (method === 'AGG_LINK') {
@@ -447,9 +439,8 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
       const { scrapingBeeKey = '', brightDataKey = '' } = ctx.serpKeys || {};
       if (!scrapingBeeKey && !brightDataKey) { res.error = 'no_serp_key'; return res; }
       res.paid++;
-      const found = await withBudget(deps.discoverCorrectUrl({ showId: review.showId, outletId: review.outletId, outlet: review.outlet, url: '', criticName: review.criticName, source: review.source }, scrapingBeeKey, { brightDataKey }), clock.deadlineMs, '__URL_FIND_TIME_BUDGET__');
+      const found = await deps.discoverCorrectUrl({ showId: review.showId, outletId: review.outletId, outlet: review.outlet, url: '', criticName: review.criticName, source: review.source }, scrapingBeeKey, { brightDataKey });
       res.tried.push('discoverCorrectUrl');
-      if (found === '__URL_FIND_TIME_BUDGET__') { res.error = `${method} method_time_budget`; return res; }
       if (found === '__SERP_UNAVAILABLE__') res.error = 'serp_unavailable';
       else if (found) res.candidates.push({ url: typeof found === 'string' ? found : found.url });
     } else if (method === 'SLUG_GUESS') {
@@ -489,7 +480,9 @@ function resetIndexPacing() { for (const k of Object.keys(nextIndexSlotMs)) dele
 // Sized 2026-12-02: the real queue averages 2.9 Wayback queries a review
 // (median 2, p90 6) and archive.org answered a narrow CDX query in ~60s that
 // day, so 200s is one slow round of a typical review's queries.
-const METHOD_BUDGET_MS = Object.freeze({ OUTLET_SITEMAP: 45000, WAYBACK_CDX: 200000, COMMON_CRAWL: 60000, SERP: 60000 });
+// SERP has none: its paid call cannot be cancelled, so a local timeout would
+// abandon a search that keeps spending (ship-check 2026-12-02).
+const METHOD_BUDGET_MS = Object.freeze({ OUTLET_SITEMAP: 45000, WAYBACK_CDX: 200000, COMMON_CRAWL: 60000 });
 const methodBudgetMs = (m, env = process.env) => {
   const n = Number(env[`GAP_URL_FIND_${m}_BUDGET_MS`]);
   return Number.isFinite(n) && n > 0 ? n : (METHOD_BUDGET_MS[m] || 0);
@@ -535,15 +528,23 @@ async function fetchIndexWithRetry(q, deps, { tries = 2, baseMs = 10000, sleep =
   }
   const n = probing ? 1 : tries;
   for (let i = 0; i < n; i++) {
+    // BRO-8690: the method's budget for this review caps the query's own time.
+    // Out of time is not an index failure (the breaker is not touched; a
+    // probe that never asked hands the probe back). Checked before taking a
+    // pacing slot, so a dead query never holds a place in the queue.
+    const outOfBudget = () => { if (probing) breaker[openKey] = now(); const e = new Error('method_time_budget'); e.timeBudget = true; return e; };
+    if (clock.deadlineMs != null && clock.deadlineMs - Date.now() < 3000) throw outOfBudget();
     // Pace index calls: heavy prefix scans in a burst draw 503s.
     const wait = reserveIndexSlot(method);
-    if (wait > 0) { await sleep(wait); if (clock.deadlineMs != null) clock.deadlineMs += wait; }
-    // BRO-8690: the method's budget for this review caps the query's own time.
-    // Out of time is not an index failure (the breaker is not touched).
+    if (wait > 0) {
+      await sleep(wait);
+      // Queue time is not the method's own time (capped at 3x the budget overall).
+      if (clock.deadlineMs != null) clock.deadlineMs = clock.maxDeadlineMs != null ? Math.min(clock.deadlineMs + wait, clock.maxDeadlineMs) : clock.deadlineMs + wait;
+    }
     let tmo = timeoutMs;
     if (clock.deadlineMs != null) {
       const left = clock.deadlineMs - Date.now();
-      if (left < 3000) { const e = new Error('method_time_budget'); e.timeBudget = true; throw e; }
+      if (left < 3000) throw outOfBudget();
       tmo = Math.min(tmo, left);
     }
     try {
@@ -553,7 +554,7 @@ async function fetchIndexWithRetry(q, deps, { tries = 2, baseMs = 10000, sleep =
     } catch (e) {
       last = e;
       // A timeout our own budget shortened says nothing about the index.
-      if (tmo < timeoutMs && !e.status && isHeavyFailure(e)) { e.timeBudget = true; throw e; }
+      if (tmo < timeoutMs && !e.status && isHeavyFailure(e)) { if (probing) breaker[openKey] = now(); e.timeBudget = true; throw e; }
       const transient = !e.status || [429, 500, 502, 503, 504].includes(e.status);
       if (!transient) throw e;
       const heavy = isHeavyFailure(e);
@@ -860,7 +861,10 @@ async function fetchCandidateText(url, { allowBd = false, minChars = 1500, onPai
   // is what routes the link to the browser instead of leaving the method open.
   const walledFree = subscriberOutlet && !best && walledFetchReason(tried);
   if (walledFree && allowBd) tried.push(`brightdata:skipped/subscriber_walled_free_${walledFree}`);
-  if (allowBd && !dead && !walledFree && (!best || best.rawText.length < minChars)) {
+  // BRO-8690: allowBd may be a function that reserves a paid slot; it is asked
+  // only here, at the moment of paying, so a slot is never held through the
+  // free tiers while concurrent reviews are refused one.
+  if (allowBd && !dead && !walledFree && (!best || best.rawText.length < minChars) && (typeof allowBd !== 'function' || allowBd())) {
     paid++;
     if (onPaid) onPaid();
     try {
@@ -1040,7 +1044,7 @@ module.exports = {
   fallbackUrlFindSlot,
   probeLedgerRow,
   buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, METHOD_DONE, URL_FIND_POLICY, fetchIndexWithRetry, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes,
-  METHODS, URL_FIND_RUN_ORDER, METHOD_BUDGET_MS, methodBudgetMs, indexBreakerOpen, reserveIndexSlot, resetIndexPacing, withBudget, INDEX_MIN_GAP_MS, SITEMAP_ADAPTERS, titleTokens, pathWords, slugTitleScore, dateWindow, learnOutletProfile, extractOutboundLinks,
+  METHODS, URL_FIND_RUN_ORDER, METHOD_BUDGET_MS, methodBudgetMs, indexBreakerOpen, reserveIndexSlot, resetIndexPacing, INDEX_MIN_GAP_MS, SITEMAP_ADAPTERS, titleTokens, pathWords, slugTitleScore, dateWindow, learnOutletProfile, extractOutboundLinks,
   rankCandidates, cdxFilterToken, waybackQueries, learnTitleStartDirs, titleStartQueries, yearWindow, parseCdxCandidates, learnSlugTemplates, slugify, sitemapDays,
   parseSitemapLocs, aggregatorFilesFor, runMethod, defaultDeps, commonCrawlQueries, parseCcCandidates, setCcCollections,
 };

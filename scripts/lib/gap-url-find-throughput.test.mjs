@@ -159,7 +159,9 @@ test('run order: local/one-fetch methods first, slow indexes next, paid SERP las
   assert.equal(UF.URL_FIND_RUN_ORDER[UF.URL_FIND_RUN_ORDER.length - 1], 'SERP');
   assert.ok(UF.URL_FIND_RUN_ORDER.indexOf('SLUG_GUESS') < UF.URL_FIND_RUN_ORDER.indexOf('WAYBACK_CDX'));
   assert.deepEqual(UF.METHODS, ['AGG_LINK', 'OUTLET_SITEMAP', 'WAYBACK_CDX', 'COMMON_CRAWL', 'SERP', 'SLUG_GUESS']);
-  for (const m of ['WAYBACK_CDX', 'COMMON_CRAWL', 'SERP', 'OUTLET_SITEMAP']) assert.ok(UF.methodBudgetMs(m, {}) > 0 && UF.methodBudgetMs(m, {}) <= 240000, m);
+  for (const m of ['WAYBACK_CDX', 'COMMON_CRAWL', 'OUTLET_SITEMAP']) assert.ok(UF.methodBudgetMs(m, {}) > 0 && UF.methodBudgetMs(m, {}) <= 240000, m);
+  // the paid search cannot be cancelled, so no local timeout abandons a search that keeps spending
+  assert.equal(UF.methodBudgetMs('SERP', {}), 0);
   assert.equal(UF.methodBudgetMs('WAYBACK_CDX', { GAP_URL_FIND_WAYBACK_CDX_BUDGET_MS: '5000' }), 5000);
 });
 
@@ -195,5 +197,41 @@ test('time queued behind the index pacing is not charged to the method budget (6
   assert.equal(out, 'ok', 'answered, not refused for time');
   assert.ok(slept[0] > 15000, 'it did queue');
   assert.ok(clock.deadlineMs - Date.now() > 20000, 'the queue wait was added back to the budget');
+  UF.resetIndexPacing();
+});
+
+test('Bright Data is reserved at the moment of paying, never held through the free tiers', async () => {
+  const calls = [];
+  const deps = {
+    // free tier: fails slowly; archive: nothing; Bright Data: answers
+    fetchPage: async (_u, { tiers }) => { calls.push(tiers.join()); return { content: '<html><body><article>' + 'x '.repeat(2000) + '</article></body></html>' }; },
+  };
+  let reserved = 0;
+  const reserve = () => { reserved++; return false; }; // cap reached: refuse
+  const S2 = require('./gap-strategies.js');
+  const origFree = S2.refetchFree; const origArch = S2.archive;
+  S2.refetchFree = async () => { assert.equal(reserved, 0, 'no slot taken during the free tier'); return { ok: false, outcome: 'no_evidence', reason: 'fetch_error' }; };
+  S2.archive = async () => ({ ok: false, outcome: 'no_evidence', reason: 'archive_empty' });
+  try {
+    const got = await UF.fetchCandidateText('https://example.com/r', { allowBd: reserve }, deps);
+    assert.equal(reserved, 1, 'asked once, at the paid step');
+    assert.equal(got.ok, false);
+    assert.ok(!calls.includes('brightdata'), 'a refused reservation pays nothing');
+  } finally { S2.refetchFree = origFree; S2.archive = origArch; }
+});
+
+test('candidate fetch semaphore: never more than the limit at once, queued callers all run', async () => {
+  const sem = S.semaphore(() => 2);
+  let live = 0; let peak = 0;
+  await Promise.all(Array.from({ length: 7 }, async () => { await sem.acquire(); live++; peak = Math.max(peak, live); await delay(3); live--; sem.release(); }));
+  assert.equal(peak, 2); assert.equal(sem.active, 0);
+});
+
+test('a breaker probe that runs out of budget hands the probe back (no stuck open breaker)', async () => {
+  UF.resetIndexPacing();
+  let t = 10_000;
+  const b = { WAYBACK_CDX: UF.INDEX_BREAKER_LIMIT, 'WAYBACK_CDX:openUntil': 5_000, 'WAYBACK_CDX:cooldownMs': 600000 };
+  await assert.rejects(UF.fetchIndexWithRetry('q', { indexBreaker: b, fetchText: async () => 'ok' }, { method: 'WAYBACK_CDX', now: () => t, sleep: async () => {}, budget: { deadlineMs: Date.now() + 100 } }), (e) => e.timeBudget === true);
+  assert.equal(b['WAYBACK_CDX:openUntil'], t, 'the next review may probe at once');
   UF.resetIndexPacing();
 });
