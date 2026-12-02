@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * rescue-abandoned-reviews.js (BRO-7131) — retry, then escalate, real reviews that were found but whose fetch was
+ * rescue-abandoned-reviews.js (BRO-7131) — retry, then escalate, possible reviews that were found but whose fetch was
  * abandoned. Decisions live in scripts/lib/abandoned-review-rescue.js (read its header for the why).
  *
  *   node scripts/rescue-abandoned-reviews.js                  # report only: what it would retry or escalate
@@ -127,7 +127,7 @@ async function main() {
           conditionKey: `abandoned-review-rescue:${showId}`,
           title: `${showId}: ${list.length} real review(s) the servers cannot fetch`,
           description: `${list.map((r) => `- ${r.file} (${r.bucket}): ${r.url}`).join('\n')}\n\n`
-            + `Each URL names the show and is a review, and the ingest-urls.yml retries failed from GitHub. `
+            + `These records need verification, and the ingest-urls.yml retries failed from GitHub. `
             + 'From this session (outside GitHub), for each URL: open it and confirm it is this production\'s review; then '
             + '`node scripts/make-html-handoff-plan.js --plan=bro-N --show=ID --url=URL --outlet=ID --critic="Name" --publish-date=YYYY-MM-DD`, '
             + 'land the plan and run execute-approved-fix.yml. A URL that is not this production\'s review: flag the file wrongProduction or isNonReview through the same plan.',

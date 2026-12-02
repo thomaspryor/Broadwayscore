@@ -8,11 +8,10 @@
  * outlets. November 2026 found real reviews stuck this way on London openings (Bachtrack's Tosca, Medea and Parsifal;
  * a block page or a JS shell recorded as url_content_mismatch).
  *
- * The URL itself is the precision signal. A file whose URL slug carries every distinctive word of the show's title and
- * the word "review" is the show's review, whatever the fetcher recorded; a url_content_mismatch on any other URL is
- * usually a real mismatch (Bachtrack's site search filed reviews of other operas under Tosca). So:
- *   1. candidate()   a recent show's A row, a retryable failure, a slug that names the show, and no review from the
- *                    same outlet already counted (a second URL for a counted review is a duplicate, not a gap)
+ * Candidate selection uses stored record evidence and exclusion verdicts, never URL words. A manually
+ * sourced record can lack a byline or date, so it remains eligible for human verification.
+ *   1. candidate()   a recent show's A row with a retryable failure and sufficient stored evidence,
+ *                    excluding known non-reviews and outlets already counted
  *   2. decide()      retry it through ingest-urls.yml (which bypasses the abandonment gate) at most MAX_ATTEMPTS
  *                    times, RETRY_SPACING_DAYS apart; after that, escalate to a worker card (some sites only serve a
  *                    machine outside GitHub: make-html-handoff-plan.js), never drop it silently
@@ -29,27 +28,7 @@ function maxAttemptsFor(bucket) { return SINGLE_RETRY_BUCKETS.has(bucket) ? 1 : 
 const RETRY_SPACING_DAYS = 3;
 const MIN_TIER = 3; // tier 1-2 belong to audit-t1-silent-gaps.js, which already recovers and alerts
 
-// Words a title shares with every slug, or that slugs drop.
-const STOP = new Set(['the', 'and', 'of', 'a', 'an', 'at', 'in', 'on', 'to', 'for', 'with', 'or', 'by', 'is', 'from', 'musical', 'play', 'opera', 'new', 'off', 'west', 'end', 'broadway', 'tour', 'regional', 'london']);
-
-function titleTokens(title) {
-  return String(title || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
-    .replace(/['’‘]/g, '').split(/[^a-z0-9]+/).filter((t) => t.length >= 3 && !STOP.has(t));
-}
-
-function slugWords(url) {
-  let p;
-  try { p = new URL(url).pathname; } catch { return []; }
-  return p.toLowerCase().replace(/['’‘]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
-}
-
-/** The URL slug names the show (every distinctive title word) and says it is a review. */
-function slugNamesShowReview(url, title) {
-  const toks = titleTokens(title);
-  if (!toks.length) return false;
-  const words = new Set(slugWords(url));
-  return words.has('review') || words.has('reviews') ? toks.every((t) => words.has(t)) : false;
-}
+const EXCLUDED_FLAGS = ['isNonReview', 'isNotReview', 'nonReviewFlag', 'isRoundupArticle', 'wrongShow', 'wrongProduction', 'fabricatedEntry', 'duplicateOf'];
 
 /**
  * @param {object} p
@@ -67,7 +46,14 @@ function candidate({ row, data, show, tier, countedOutlets }) {
   if (!data.url) return { reason: 'no-url' };
   if (tier != null && tier < MIN_TIER) return { reason: 'tier-1-2-has-own-sweep' };
   if (countedOutlets && countedOutlets.has(row.outletId)) return { reason: 'outlet-already-counted' };
-  if (!slugNamesShowReview(data.url, show.title)) return { reason: 'slug-does-not-name-show' };
+  if (EXCLUDED_FLAGS.some((flag) => data[flag])) return { reason: 'excluded-record' };
+  const headline = [data.title, data.headline].filter((v) => typeof v === 'string').join(' ');
+  if (/\b(?:reviews?\s+(?:index|archive|directory)|(?:index|archive|directory)\s+of\s+(?:film\s+)?reviews|link\s+card)\b/i.test(headline)) return { reason: 'index-or-link-card' };
+  const outlet = String(data.outlet || row.outletId || '').trim();
+  const critic = String(data.criticName || '').trim();
+  const hasByline = critic && !/^(unknown|anonymous|n\/?a)$/i.test(critic);
+  const dated = typeof data.publishDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.publishDate) && Number.isFinite(Date.parse(data.publishDate));
+  if (!outlet || (!(hasByline && dated) && data.ingestOrigin !== 'manual')) return { reason: 'insufficient-evidence' };
   return null;
 }
 
@@ -91,4 +77,4 @@ function recordAttempt(ledger, key, meta, now) {
   return ledger[key];
 }
 
-module.exports = { RETRYABLE_BUCKETS, MAX_ATTEMPTS, maxAttemptsFor, RETRY_SPACING_DAYS, MIN_TIER, titleTokens, slugNamesShowReview, candidate, decide, recordAttempt };
+module.exports = { RETRYABLE_BUCKETS, MAX_ATTEMPTS, maxAttemptsFor, RETRY_SPACING_DAYS, MIN_TIER, candidate, decide, recordAttempt };

@@ -10,19 +10,19 @@ const show = { id: 'tosca-x', title: 'Tosca' };
 const row = { file: 'tosca-x/bachtrack--a.json', show: 'tosca-x', outletId: 'bachtrack', recent: true, bucket: 'url_content_mismatch' };
 const good = 'https://bachtrack.com/review-tosca-miskimmon-english-national-opera-london-october-2026';
 
-test('a slug naming the show and "review" is a candidate', () => {
-  assert.equal(r.candidate({ row, data: { url: good }, show, tier: 3, countedOutlets: new Set() }), null);
+test('stored non-review verdicts exclude link cards and film indexes', () => {
+  const linkCard = { url: good, outlet: 'OpeningNight.Online', criticName: 'Edward A Kliszus', publishDate: '2026-10-16', isNonReview: true };
+  const filmIndex = { url: 'https://example.com/wuthering-heights-reviews', outlet: 'letterboxd', criticName: 'Unknown', isNonReview: true };
+  for (const data of [linkCard, filmIndex, { ...linkCard, isNonReview: false, headline: 'Film reviews index' }, { ...linkCard, isNonReview: false, wrongProduction: true }]) {
+    assert.notEqual(r.candidate({ row, data, show, tier: 3 }), null);
+  }
 });
 
-test('a review of another opera on the same site is not (Bachtrack site-search noise)', () => {
-  const other = 'https://bachtrack.com/review-la-boheme-royal-opera-london-october-2026';
-  assert.equal(r.candidate({ row, data: { url: other }, show, tier: 3 }).reason, 'slug-does-not-name-show');
-});
-
-test('every distinctive title word must appear', () => {
-  assert.equal(r.slugNamesShowReview('https://x.com/review-golden-hour-2026', 'Golden Boy'), false);
-  assert.equal(r.slugNamesShowReview('https://x.com/golden-boy-review-2026', 'Golden Boy'), true);
-  assert.equal(r.slugNamesShowReview('https://x.com/golden-boy-interview', 'Golden Boy'), false);
+test('a real blocked review with stored metadata, or a manually sourced record, remains eligible', () => {
+  const review = { url: 'https://example.com/opaque', outlet: 'Bachtrack', criticName: 'Roy Westbrook', publishDate: '2026-11-30' };
+  assert.equal(r.candidate({ row, data: review, show, tier: 3 }), null);
+  assert.equal(r.candidate({ row, data: { url: good, outlet: 'Weekend Notes', criticName: 'Unknown', ingestOrigin: 'manual' }, show, tier: 3 }), null);
+  assert.notEqual(r.candidate({ row, data: { url: good, outlet: 'site', criticName: 'Unknown' }, show, tier: 3 }), null);
 });
 
 test('tier 1-2, counted outlets, old shows and dead URLs are left to other paths', () => {
