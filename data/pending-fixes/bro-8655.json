@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8655",
   "planId": "d1628989-b434-4f1c-9182-a33876a2b0de",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-02T05:14:02.572Z",
   "submitter": {
     "name": null,
@@ -68,5 +68,24 @@
         "description": "Relabel provenance: the corrected date comes from the Guardian dated URL path, not the LLM guess."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-02T05:25:24.927Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for inter-alia-west-end-2026"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "inter-alia-west-end-2025/guardian--emma-john.json publishDate: \"2025-07-10\" -> \"2025-07-24\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "inter-alia-west-end-2025/guardian--emma-john.json dateSource: \"llm-scoring\" -> \"url\""
+    }
+  ],
+  "executedIn": "ci"
 }
