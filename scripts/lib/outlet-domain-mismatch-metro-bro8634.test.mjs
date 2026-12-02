@@ -73,6 +73,14 @@ test('a human or content wrongProduction verdict still blocks the relabel', () =
   }
 });
 
+test('an ensemble wrong-production consensus or a high-confidence content verdict keeps the flag', () => {
+  const consensus = { ...unknownByline(), rejectionReason: 'wrong_production', rejectedBy: 'ensemble-scoreability-check', rejectionAgreeCount: 3 };
+  assert.equal(isLabelDerivedCrossMarketFlag(consensus), false);
+  const cv = { ...unknownByline(), contentVerification: { wrongProduction: true, confidence: 'high' } };
+  assert.equal(isLabelDerivedCrossMarketFlag(cv), false);
+  assert.equal(publisherDomainCorrection(cv), null);
+});
+
 test('a human duplicateClearReason is still an operator assertion', () => {
   const d = { ...scriptBreadcrumb(), duplicateClearReason: 'manual: confirmed this is the Metro London piece' };
   assert.equal(publisherDomainCorrection(d), null);
@@ -89,14 +97,17 @@ test('scanOutletDomainMismatches reports the misfile and passes once relabelled'
     fs.mkdirSync(path.join(root, '1984-2017'));
     const file = path.join(root, '1984-2017', 'metro-uk--unknown.json');
     fs.writeFileSync(file, JSON.stringify(unknownByline()));
-    const hits = scanOutletDomainMismatches({ reviewTextsDir: root, showDirs: ['1984-2017'] });
+    fs.writeFileSync(path.join(root, '1984-2017', 'broken.json'), '{not json');
+    const { hits, errors, scanned } = scanOutletDomainMismatches({ reviewTextsDir: root, showDirs: ['1984-2017', 'no-such-show'] });
+    assert.equal(scanned, 1);
+    assert.equal(errors.length, 2, 'unreadable file and missing dir are reported, not skipped');
     assert.equal(hits.length, 1);
     assert.equal(hits[0].from, 'metro-uk');
     assert.equal(hits[0].to, 'metro-us');
     const fixed = unknownByline();
     applyUrlEditionCorrection(fixed, '2026-12-01');
     fs.writeFileSync(file, JSON.stringify(fixed));
-    assert.equal(scanOutletDomainMismatches({ reviewTextsDir: root, showDirs: ['1984-2017'] }).length, 0);
+    assert.equal(scanOutletDomainMismatches({ reviewTextsDir: root, showDirs: ['1984-2017'] }).hits.length, 0);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

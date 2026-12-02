@@ -268,7 +268,8 @@ function publisherDomainCorrection(data, { ignoreDuplicateOf = false, ignoreReje
     outlet: getOutletDisplayName(owner.outletId) || owner.displayName || owner.outletId,
     from: data.outletId || null,
     reason: 'publisher-domain',
-    ...(labelFlag && !isLondonRegionOutlet(owner.outletId) ? { clearsLabelFlag: true } : {}),
+    ...(labelFlag && !isLondonRegionOutlet(owner.outletId) && !require('./venue-classification').isUkOutletUrl(data.url)
+      ? { clearsLabelFlag: true } : {}),
   };
 }
 
@@ -282,13 +283,19 @@ function isLabelDerivedCrossMarketFlag(data) {
   if (!String(data.wrongProductionNote || '').startsWith('Cross-market: London outlet')) return false;
   if (data.wrongProductionOverride || data.wrongProductionManualClear || data.wrongProductionReason) return false;
   if (data.wrongProductionProvenance === 'content') return false;
-  const { isWrongProductionHeld, hasAdjudicatedNote } = require('./wrong-production-autoclear');
-  return !isWrongProductionHeld(data) && !hasAdjudicatedNote(data);
+  const { isWrongProductionHeld, hasAdjudicatedNote, hasEnsembleConsensus } = require('./wrong-production-autoclear');
+  if (isWrongProductionHeld(data) || hasAdjudicatedNote(data)) return false;
+  // A content verdict agreeing it is the wrong production is evidence beyond the label.
+  if (hasEnsembleConsensus(data, 'wrong_production')) return false;
+  return !require('./review-guards').cvBlocksUkWrongProductionAutoClear(data.contentVerification);
 }
 
+/** The cross-market guard's own notion of a London outlet (outlet-region-map.js: west-end market defaults to london). */
 function isLondonRegionOutlet(outletId) {
   const info = (require('./review-normalization').loadOutletRegistry().outlets || {})[outletId];
-  return !!(info && /^(london|uk)/i.test(String(info.region || '')));
+  if (!info) return false;
+  const region = info.region || (info.market === 'west-end' ? 'london' : null);
+  return require('./cross-market-guard').UK_MARKET_REGIONS.has(region);
 }
 
 
@@ -411,23 +418,27 @@ function applyUrlEditionCorrection(data, today = new Date().toISOString().slice(
  * outlet's own domain and that publisherDomainCorrection would relabel, i.e. a
  * misfile the rebuild's outlet-mismatch pass has not healed yet (metro.us URLs
  * filed under metro-uk). Read-only.
- * @returns {Array<{ file: string, url: string, from: string|null, to: string, clearsLabelFlag: boolean }>}
+ * Unreadable dirs/files are returned in `errors` (never silently skipped).
+ * @returns {{ hits: Array<{ file: string, url: string, from: string|null, to: string, clearsLabelFlag: boolean }>, errors: string[], scanned: number }}
  */
 function scanOutletDomainMismatches({ reviewTextsDir, showDirs }) {
   const fs = require('fs');
   const hits = [];
+  const errors = [];
+  let scanned = 0;
   for (const sid of showDirs) {
     const dir = path.join(reviewTextsDir, sid);
     let files;
-    try { files = fs.readdirSync(dir).filter((f) => f.endsWith('.json')); } catch { continue; }
+    try { files = fs.readdirSync(dir).filter((f) => f.endsWith('.json')); } catch (e) { errors.push(`${sid}: ${e.code || e.message}`); continue; }
     for (const f of files) {
       let d;
-      try { d = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { continue; }
+      try { d = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch (e) { errors.push(`${sid}/${f}: ${e.code || 'unparseable JSON'}`); continue; }
+      scanned++;
       const fix = urlEditionCorrection(d) || publisherDomainCorrection(d);
       if (fix) hits.push({ file: `${sid}/${f}`, url: d.url, from: fix.from, to: fix.outletId, clearsLabelFlag: !!fix.clearsLabelFlag });
     }
   }
-  return hits;
+  return { hits, errors, scanned };
 }
 
 /** Same article on the same publisher, ignoring host prefix (theater. vs www.), scheme and query. */

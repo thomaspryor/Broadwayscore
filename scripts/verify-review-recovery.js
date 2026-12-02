@@ -76,14 +76,18 @@ if (flags['check-outlet-domain-mismatch']) {
   const { resolveReviewTextsDir } = require('./lib/review-texts-dir');
   const { listShowDirs } = require('./lib/list-show-dirs');
   const { scanOutletDomainMismatches } = require('./lib/outlet-mismatch-heal');
+  if (flags.show === true) { console.error('--show needs a value: --show=ID[,ID2]'); process.exit(2); }
   const dir = resolveReviewTextsDir(process.env, process.cwd());
-  const showDirs = flags.show ? String(flags.show).split(',') : listShowDirs(dir);
-  const hits = scanOutletDomainMismatches({ reviewTextsDir: dir, showDirs });
+  // Holding dirs (_pending etc.) are not show dirs: the heal pass never touches them.
+  const showDirs = flags.show ? String(flags.show).split(',').filter(Boolean) : listShowDirs(dir, { skipHolding: true });
+  const { hits, errors, scanned } = scanOutletDomainMismatches({ reviewTextsDir: dir, showDirs });
+  for (const e of errors) console.log(`\x1b[33m!\x1b[0m unreadable: ${e}`);
+  if (!scanned) { console.error(`inconclusive: scanned 0 review files under ${dir}`); process.exit(3); }
   for (const h of hits) {
     console.log(`\x1b[31m✗\x1b[0m ${h.file}: outletId ${h.from} but ${h.url} belongs to ${h.to}${h.clearsLabelFlag ? ' (its cross-market flag came from the wrong label)' : ''}`);
   }
-  console.log(`${hits.length ? '\x1b[31m✗\x1b[0m' : '\x1b[32m✓\x1b[0m'} outlet/domain mismatch: ${hits.length} misfiled review(s) across ${showDirs.length} show dir(s)${hits.length ? ' — fix: node scripts/heal-outlet-mismatch.js --apply' : ''}`);
-  process.exit(hits.length ? 1 : 0);
+  console.log(`${hits.length ? '\x1b[31m✗\x1b[0m' : '\x1b[32m✓\x1b[0m'} outlet/domain mismatch: ${hits.length} misfiled review(s) in ${scanned} file(s) across ${showDirs.length} show dir(s)${errors.length ? `, ${errors.length} unreadable` : ''}${hits.length ? ' — fix: node scripts/heal-outlet-mismatch.js --apply' : ''}`);
+  process.exit(hits.length ? 1 : errors.length ? 3 : 0);
 }
 
 const showId = flags.show;
