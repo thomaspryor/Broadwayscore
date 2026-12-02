@@ -153,10 +153,13 @@ test('shared plan checks: a handoff plan with no committed key fails, a stale ki
   assert.deepEqual(handoffPlanProblems('bro-1.json', [{ type: 'data-edit' }], { publicKeyPath: pem }), []);
 });
 
-test('extractionProblem: refuses a page the article extractor reads as 0 chars (BRO-8626)', () => {
-  const u = 'https://reviews.example.org/some-show-review/';
-  assert.equal(h.extractionProblem(page(u), u), null);
-  const bare = `<html><body><div>${'Bare text with no paragraph markup. '.repeat(40)}</div></body></html>`;
-  assert.match(h.extractionProblem(bare, u), /returned 0 chars/);
-  assert.match(h.extractionProblem(page(u), u, { extract: () => { throw new Error('boom'); } }), /threw: boom/);
+test('ingestDryRunProblem runs the exact CI ingest args plus --dry-run (BRO-8626)', () => {
+  const a = { showId: 's-2026', url: 'https://x.example/r/', outlet: 'o', critic: 'A B', publishDate: '2026-01-02' };
+  let seen;
+  assert.equal(h.ingestDryRunProblem(a, '/tmp/p.html', { run: (args) => { seen = args; return { status: 0 }; } }), null);
+  assert.deepEqual(seen, [...h.ingestArgs(a, '/tmp/p.html'), '--dry-run', '--caller=html-handoff-precheck']);
+  const msg = h.ingestDryRunProblem(a, '/tmp/p.html', { run: () => ({ status: 3, stdout: 'Domain collision on x\nArticle extraction returned 0 chars', stderr: '' }) });
+  assert.match(msg, /exit 3.*Article extraction returned 0 chars/);
+  assert.doesNotMatch(msg, /Domain collision/);
+  assert.match(h.ingestDryRunProblem(a, '/tmp/p.html', { run: () => ({ status: null, error: new Error('ETIMEDOUT') }) }), /ETIMEDOUT/);
 });

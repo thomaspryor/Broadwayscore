@@ -18,7 +18,8 @@
  *   --dry-run       fetch, check and encrypt, but write nothing.
  *
  * Refuses a page whose canonical/og:url does not name --url (CI re-checks),
- * or whose article text the extractor cannot read (BRO-8626; CI would fail too).
+ * or that the CI ingest (ingest-review-from-url.js, same args, --dry-run) refuses
+ * (BRO-8626). --skip-ingest-check skips that dry run.
  * Then `git add -f` the plan (pending-fixes is gitignored), preflight it, land
  * it (git push origin HEAD:refs/heads/land/<name>) and dispatch
  * execute-approved-fix.yml with issue_number=<plan>, plan_id=<printed planId>.
@@ -34,6 +35,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const crypto = require('crypto');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const handoff = require('./lib/html-handoff');
@@ -90,8 +92,6 @@ async function main() {
   const html = htmlFile ? fs.readFileSync(htmlFile, 'utf8') : await fetchWithPlaywright(url);
   const problem = handoff.htmlUrlProblem(html, url);
   if (problem) { console.error(`Refusing: ${problem}`); return 1; }
-  const extractProblem = handoff.extractionProblem(html, url);
-  if (extractProblem) { console.error(`Refusing: ${extractProblem}`); return 1; }
 
   const action = handoff.buildAction({
     showId, url, html,
@@ -99,6 +99,12 @@ async function main() {
     description: arg('description'),
     publicKeyPem: handoff.loadPublicKey(),
   });
+  if (!process.argv.includes('--skip-ingest-check')) {
+    let file = htmlFile;
+    if (!file) { file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'html-handoff-')), 'page.html'); fs.writeFileSync(file, html); }
+    const ingestProblem = handoff.ingestDryRunProblem(action, file);
+    if (ingestProblem) { console.error(`Refusing: ${ingestProblem}\n(override with --skip-ingest-check only if the failure is local-only)`); return 1; }
+  }
   // Round-trip proof that the envelope is well formed is CI's job (only CI holds the key);
   // here we can only re-check the shape.
   const shapeProblem = handoff.actionProblem(action);
@@ -112,7 +118,7 @@ async function main() {
   if (summary) plan.plan.summary = summary;
   else if (!plan.plan.summary) plan.plan.summary = `HTML handoff (BRO-5886): ingest review pages CI runners cannot fetch`;
 
-  console.log(`Page ok: ${html.length} chars, canonical matches ${url}, article text extracts`);
+  console.log(`Page ok: ${html.length} chars, canonical matches ${url}, CI ingest dry run passes`);
   console.log(`Envelope: ${action.html.ct.length} base64 chars, key ${action.html.kid}`);
   if (arg('dry-run') !== null || process.argv.includes('--dry-run')) { console.log('Dry run: nothing written'); return 0; }
   fs.mkdirSync(path.dirname(file), { recursive: true });

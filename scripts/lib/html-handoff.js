@@ -126,17 +126,22 @@ function htmlUrlProblem(html, url, { verify = require('./scraper').verifyFetched
 }
 
 /**
- * BRO-8626: the CI ingest runs the article extractor on this HTML and fails on
- * 0 chars ("Article extraction returned 0 chars"). Run the same extractor here
- * so a page with no matching pattern is refused before a land + execute cycle,
- * not after it.
+ * BRO-8626: run the exact ingest CI will run (ingestArgs, the same args
+ * executeHandoff passes) with --dry-run, so a page CI would refuse (0 chars
+ * extracted, multi-show isolation failure, ...) is refused before a land +
+ * execute cycle, and a page CI would accept (star-only fallback, critic-hinted
+ * extraction) is never refused. --dry-run writes nothing.
+ * @returns {string|null} the refusal, or null when the dry run succeeded
  */
-function extractionProblem(html, url, { extract = require('./article-extractor').extractArticleTextFromUrl, minChars = 300 } = {}) {
-  let text = null;
-  try { text = extract(html, url); } catch (e) { return `article extractor threw: ${e.message}`; }
-  const n = (text || '').length;
-  if (n < minChars) return `article extractor returned ${n} chars for ${url}; add a pattern for this outlet in scripts/lib/article-extractor.js (PATTERNS) first, or CI will fail the same way`;
-  return null;
+function ingestDryRunProblem(a, htmlFile, { run } = {}) {
+  const exec = run || ((args) => require('child_process').spawnSync(process.execPath, args, {
+    cwd: path.join(__dirname, '..', '..'), encoding: 'utf8', timeout: 180000, maxBuffer: 16 * 1024 * 1024,
+  }));
+  const r = exec([...ingestArgs(a, htmlFile), '--dry-run', '--caller=html-handoff-precheck']);
+  if (r && r.status === 0) return null;
+  const out = `${(r && r.stdout) || ''}\n${(r && r.stderr) || ''}`.split('\n')
+    .filter((l) => l.trim() && !/Domain collision/.test(l)).slice(-3).join(' | ');
+  return `the CI ingest dry run failed (exit ${r ? r.status : 'none'}${r && r.error ? `, ${r.error.message}` : ''}): ${out}`;
 }
 
 const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
@@ -244,6 +249,6 @@ module.exports = {
   isScrubbed, takePrivateKey, PRIVATE_KEY_FILE_ENV,
   ACTION_TYPE, ALG, PUBLIC_KEY_PATH, PRIVATE_KEY_ENV, MAX_HTML_BYTES, MAX_CIPHERTEXT_B64, MAX_PLAN_CIPHERTEXT_B64,
   keyId, loadPublicKey, generateKeyPair, encryptHtml, decryptHtml, envelopeProblem,
-  htmlUrlProblem, extractionProblem, actionProblem, ingestArgs, buildAction, executeHandoff,
+  htmlUrlProblem, ingestDryRunProblem, actionProblem, ingestArgs, buildAction, executeHandoff,
   planHandoffProblems, scrubAction,
 };
