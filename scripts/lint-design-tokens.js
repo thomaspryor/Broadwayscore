@@ -12,6 +12,11 @@
  * time because nothing enforced this. Without a gate, drift reappears in ~2 weeks.
  *
  * Exemption: add `// design-lint-ok: <reason>` on the same line for legit one-offs.
+ *
+ * Advisory rules (`advisory: true`) print warnings and never change the exit code. New rules
+ * land advisory first (CLAUDE.md section 19); flip one to blocking once its baseline is cleared.
+ * BRO-8686 moved the greppable REVIEW.md rules (hardcoded hex colors) here instead of asking an
+ * AI reviewer to remember them.
  */
 const fs = require('fs');
 const path = require('path');
@@ -47,7 +52,18 @@ const RULES = [
     pattern: /\b(ring|divide|outline|from|to|via|decoration|caret|accent|shadow|fill|stroke|placeholder)-(slate|zinc)-\d{2,3}\b/g,
     fix: 'Use a design-system token. Same neutrals ban applies to ring/divide/outline/gradient/shadow prefixes.',
   },
+  {
+    id: 'arbitrary-hex',
+    advisory: true,
+    // Tailwind arbitrary hex values such as bg-[#1a1a2e] or text-[#FFD700]. Brand colors belong in
+    // src/config/branding.ts, surfaces in the bg-surface-* tokens, score colors in score-buckets.ts.
+    pattern: /\b(bg|text|border|ring|from|to|via|fill|stroke|divide|outline|shadow|decoration|placeholder)-\[#[0-9a-fA-F]{3,8}\]/g,
+    fix: 'Use a design token, a score-buckets.ts color, or a src/config/branding.ts value instead of a hardcoded hex.',
+  },
 ];
+
+// Files that define the palette itself.
+const ADVISORY_SKIP = new Set(['src/config/branding.ts', 'src/config/score-buckets.ts']);
 
 // Exemption format: `// design-lint-ok[rule-id,rule-id]: reason text`
 // - rule ids in brackets are required; an exemption without them is ignored
@@ -81,6 +97,7 @@ function lintFile(file) {
     const exempt = parseExemption(line);
     for (const rule of RULES) {
       if (exempt && exempt.has(rule.id)) continue;
+      if (rule.advisory && ADVISORY_SKIP.has(path.relative(path.join(SRC_DIR, '..'), file).split(path.sep).join('/'))) continue;
       rule.pattern.lastIndex = 0;
       let m;
       while ((m = rule.pattern.exec(line)) !== null) {
@@ -91,6 +108,20 @@ function lintFile(file) {
   return violations;
 }
 
+function report(list, stream) {
+  const byRule = new Map();
+  for (const v of list) {
+    if (!byRule.has(v.rule.id)) byRule.set(v.rule.id, []);
+    byRule.get(v.rule.id).push(v);
+  }
+  for (const [id, vs] of byRule) {
+    const rule = RULES.find((r) => r.id === id);
+    stream(`[${id}] ${rule.fix}`);
+    for (const v of vs) stream(`  ${path.relative(process.cwd(), v.file)}:${v.lineNo}  ${v.match}`);
+    stream('');
+  }
+}
+
 function main() {
   if (!fs.existsSync(SRC_DIR)) {
     console.error(`Source directory not found: ${SRC_DIR}`);
@@ -99,32 +130,28 @@ function main() {
   const files = walk(SRC_DIR);
   const all = [];
   for (const f of files) all.push(...lintFile(f));
+  const blocking = all.filter((v) => !v.rule.advisory);
+  const advisory = all.filter((v) => v.rule.advisory);
 
-  if (all.length === 0) {
+  if (advisory.length > 0) {
+    console.log(`Design-token advisory warnings (do not fail the build): ${advisory.length}`);
+    if (process.argv.includes('--verbose')) report(advisory, console.log);
+    else console.log('  Run with --verbose to list them.');
+  }
+
+  if (blocking.length === 0) {
     console.log(`Design-token lint clean — scanned ${files.length} files under src/.`);
     return;
   }
 
-  const byRule = new Map();
-  for (const v of all) {
-    if (!byRule.has(v.rule.id)) byRule.set(v.rule.id, []);
-    byRule.get(v.rule.id).push(v);
-  }
-
-  console.error(`Design-token drift detected — ${all.length} violation(s) across ${files.length} files.\n`);
-  for (const [id, vs] of byRule) {
-    const rule = RULES.find((r) => r.id === id);
-    console.error(`[${id}] ${rule.fix}`);
-    for (const v of vs) {
-      const rel = path.relative(process.cwd(), v.file);
-      console.error(`  ${rel}:${v.lineNo}  ${v.match}`);
-    }
-    console.error('');
-  }
+  console.error(`Design-token drift detected — ${blocking.length} violation(s) across ${files.length} files.\n`);
+  report(blocking, console.error);
   console.error('Fix violations or add `// design-lint-ok[<rule-id>]: <reason>` to the offending line.');
-  console.error('Rule ids: ' + RULES.map((r) => r.id).join(', '));
+  console.error('Rule ids: ' + RULES.filter((r) => !r.advisory).map((r) => r.id).join(', '));
   console.error('See memory/design-system.md for the canonical token list.');
   process.exit(1);
 }
 
-main();
+if (require.main === module) main();
+
+module.exports = { RULES, lintFile };
