@@ -31,6 +31,7 @@ import {
 } from './lib/live-site-watch.mjs';
 
 const require = createRequire(import.meta.url);
+const { exitFlushed } = require('./lib/exit-flushed.js');
 const args = Object.fromEntries(process.argv.slice(2).map((a) => {
   const [k, ...v] = a.replace(/^--/, '').split('=');
   return [k, v.length ? v.join('=') : true];
@@ -164,4 +165,4 @@ async function main() {
   return code;
 }
 
-if (isMainModule(import.meta.url)) main().then((c) => process.exit(c), (e) => { console.error(`live-site-watch crashed: ${e && e.stack || e}`); process.exit(3); });
+if (isMainModule(import.meta.url)) main().then((c) => exitFlushed(c), (e) => { console.error(`live-site-watch crashed: ${e && e.stack || e}`); exitFlushed(3); });
