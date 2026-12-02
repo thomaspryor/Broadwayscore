@@ -268,3 +268,26 @@ test('BRO-8666: ticketLinks refuses a TodayTix link that is not this row\'s own 
   assert.equal(applyDataEdit(mk(), { ...base, newValue: [] }).ok, true);
   assert.equal(applyDataEdit(mk(), { ...base, newValue: [{ platform: 'A', url: 'https://a.example/x', priceFrom: -1 }] }).ok, false);
 });
+
+test('BRO-8666: ticketLinks TodayTix host check parses the URL (case, port, query tricks)', () => {
+  const mk = () => ({ shows: [{ id: 'c-2026', todaytixId: 111, ticketLinks: [] }] });
+  const base = { file: 'shows.json', showId: 'c-2026', field: 'ticketLinks', oldValue: [] };
+  const tt = (url) => applyDataEdit(mk(), { ...base, newValue: [{ platform: 'TodayTix', url }] }).ok;
+  assert.equal(tt('https://WWW.TODAYTIX.COM/london/shows/45788-x'), false);
+  assert.equal(tt('https://www.todaytix.com:443/london/shows/45788-x'), false);
+  assert.equal(tt('https://www.todaytix.com?x=1'), false);
+  assert.equal(tt('https://www.todaytix.com/london/shows/45788-x?return=/111-x'), false);
+  assert.equal(tt('https://www.todaytix.com/london/shows/1111-x'), false);
+  assert.equal(tt('https://www.todaytix.com/london/shows/111-x?utm_source=a#b'), true);
+  assert.equal(tt('https://partner.example/r?dest=show.todaytix.com/'), true);
+});
+
+test('BRO-8666: a rejected TodayTix id is never re-pinned by the enrichers (findTicketIdentityHolder)', () => {
+  const { findTicketIdentityHolder } = require('./show-duplicate-detection.js');
+  const row = { id: 'cinderella-west-end-2026', title: 'Cinderella', todaytixId: null, todaytixRejectedIds: [45788] };
+  assert.ok(findTicketIdentityHolder([row], row, 45788), 'rejected id reads as held');
+  assert.equal(findTicketIdentityHolder([row], row, 99999), null);
+  const d = { shows: [{ id: 'c-2026' }] };
+  assert.equal(applyDataEdit(d, { file: 'shows.json', showId: 'c-2026', field: 'todaytixRejectedIds', oldValue: null, newValue: [45788] }).ok, true);
+  assert.equal(applyDataEdit(d, { file: 'shows.json', showId: 'c-2026', field: 'todaytixRejectedIds', oldValue: [45788], newValue: ['x'] }).ok, false);
+});

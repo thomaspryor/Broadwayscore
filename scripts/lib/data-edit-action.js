@@ -53,7 +53,9 @@ EDITABLE_DATA_FIELDS['shows.json'] = [...EDITABLE_DATA_FIELDS['shows.json'], 'no
   // BRO-8666: a TodayTix id/link or ticket-link list that belongs to another production (Cinderella at
   // the Palladium carried the English National Ballet listing). Plan-only; a plan can clear the two
   // TodayTix fields (null) but never set a new id, and may only replace ticketLinks with https entries.
-  'todaytixId', 'todaytixUrl', 'ticketLinks'];
+  'todaytixId', 'todaytixUrl', 'ticketLinks',
+  // BRO-8666: TodayTix listing ids that belong to another production; findTicketIdentityHolder refuses to re-pin them.
+  'todaytixRejectedIds'];
 
 // BRO-6191: plan-only (owner-approved) commercial.json extras with value checks
 // (cleared-field-guard.js planOnlyValueProblem); not offered to the feedback-plan LLM.
@@ -159,10 +161,18 @@ function applyDataEdit(data, action, { root = ROOT } = {}) {
         || typeof l.url !== 'string' || !/^https:\/\/[^\s]+$/.test(l.url)
         || (l.priceFrom != null && !(typeof l.priceFrom === 'number' && l.priceFrom >= 0)));
       if (bad) return { ok: false, reason: 'ticketLinks: newValue must be an array of {platform, url (https), priceFrom?}' };
-      // A plan may not write another production's TodayTix listing: a todaytix.com link must carry this row's own id.
-      const own = shows[idx].todaytixId;
-      const foreign = newValue.find(l => /(^|\.)todaytix\.com\//.test(l.url.replace(/^https:\/\//, '')) && !(own && new RegExp('/' + own + '(-|$|/)').test(l.url)));
-      if (foreign) return { ok: false, reason: `ticketLinks: ${foreign.url} is a TodayTix link that does not carry this show's own todaytixId` };
+      // A plan may not write another production's TodayTix link: parse the host, and require the row's own id in /shows/<id>.
+      for (const l of newValue) {
+        let u; try { u = new URL(l.url); } catch { return { ok: false, reason: `ticketLinks: ${l.url} is not a valid URL` }; }
+        const host = u.hostname.toLowerCase();
+        if (host !== 'todaytix.com' && !host.endsWith('.todaytix.com')) continue;
+        const own = shows[idx].todaytixId;
+        const m = u.pathname.match(/\/shows\/(\d+)(?:-|\/|$)/);
+        if (!own || !m || m[1] !== String(own)) return { ok: false, reason: `ticketLinks: ${l.url} is a TodayTix link that does not carry this show's own todaytixId` };
+      }
+    }
+    if (field === 'todaytixRejectedIds' && !(Array.isArray(newValue) && newValue.every(n => Number.isInteger(n) && n > 0))) {
+      return { ok: false, reason: 'todaytixRejectedIds: newValue must be an array of positive integers' };
     }
     if (field === 'statusBackfillSource') {
       if (typeof newValue !== 'string' || newValue.length <= 50) return { ok: false, reason: 'statusBackfillSource: needs a substantive (51+ char) source string' };
