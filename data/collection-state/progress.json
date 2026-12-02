@@ -1,11 +1,40 @@
 {
   "processed": [
-    "the-dead-1904-off-broadway-2026/front-row-center--unknown.json"
+    "the-dead-1904-off-broadway-2026/front-row-center--unknown.json",
+    "a-kidman-carol-off-broadway-2026/people--yamillah-hurtado.json",
+    "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--alix-cohen.json",
+    "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+    "fantasma-off-broadway-2026/the-100-word-review--unknown.json",
+    "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json",
+    "much-ado-about-nothing-2026/npr--unknown.json",
+    "much-ado-about-nothing-2026/pages-on-stages--mason-pilevsky.json",
+    "the-good-thief-off-broadway-2026/the-100-word-review--unknown.json",
+    "blue-man-group-a-new-holiday-surprise-2026/culturesauce--thom-geier.json",
+    "the-good-thief-off-broadway-2026/theater-pizzazz--alix-cohen.json",
+    "now-you-see-me-live-2026/new-york-city-theatre--unknown.json",
+    "now-you-see-me-live-2026/culturesauce--thom-geier.json",
+    "now-you-see-me-live-2026/culturesauce--unknown.json",
+    "downstate-2026/pages-on-stages--mason-pilevsky.json",
+    "traitorz-the-unauthorized-musical-parody-off-broadway-2026/the-recs--randall-david-cook.json"
   ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "the-dead-1904-off-broadway-2026/front-row-center--unknown.json"
+      "the-dead-1904-off-broadway-2026/front-row-center--unknown.json",
+      "a-kidman-carol-off-broadway-2026/people--yamillah-hurtado.json",
+      "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--alix-cohen.json",
+      "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+      "fantasma-off-broadway-2026/the-100-word-review--unknown.json",
+      "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json",
+      "much-ado-about-nothing-2026/pages-on-stages--mason-pilevsky.json",
+      "the-good-thief-off-broadway-2026/the-100-word-review--unknown.json",
+      "blue-man-group-a-new-holiday-surprise-2026/culturesauce--thom-geier.json",
+      "the-good-thief-off-broadway-2026/theater-pizzazz--alix-cohen.json",
+      "now-you-see-me-live-2026/new-york-city-theatre--unknown.json",
+      "now-you-see-me-live-2026/culturesauce--thom-geier.json",
+      "now-you-see-me-live-2026/culturesauce--unknown.json",
+      "downstate-2026/pages-on-stages--mason-pilevsky.json",
+      "traitorz-the-unauthorized-musical-parody-off-broadway-2026/the-recs--randall-david-cook.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -19,15 +48,35 @@
       "data/review-texts/inter-alia-2026/thewrap--unknown.json",
       "data/review-texts/the-jungle-book-west-end-2026/nytimes--unknown.json",
       "data/review-texts/pride-bridge-theatre-off-west-end-2026/stagetopage--unknown.json",
-      "data/review-texts/peter-pan-off-west-end-2026/timeandleisure--lucy-kane.json"
+      "data/review-texts/peter-pan-off-west-end-2026/timeandleisure--lucy-kane.json",
+      "data/review-texts/seven-guitars-off-broadway-2026/bobs-theater-blog--unknown.json",
+      "data/review-texts/the-good-thief-off-broadway-2026/talkinbroadway--unknown.json"
     ],
     "archive": [
       "the-afronauts-west-end-2026/theupcoming--sophia-moss.json",
       "nine-night-off-west-end-2026/islingtontribune--lucy-popescu.json",
-      "nine-night-off-west-end-2026/islingtontribune--unknown.json"
+      "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+      "much-ado-about-nothing-2026/npr--unknown.json"
     ]
   },
   "startTime": "2026-12-02T18:44:25.343Z",
-  "lastProcessed": "the-dead-1904-off-broadway-2026/front-row-center--unknown.json",
-  "log": []
+  "lastProcessed": "traitorz-the-unauthorized-musical-parody-off-broadway-2026/the-recs--randall-david-cook.json",
+  "log": [
+    {
+      "t": "2026-12-02T19:22:45.757Z",
+      "event": "bb-session",
+      "session": "47b105b1",
+      "url": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2655953"
+    },
+    {
+      "t": "2026-12-02T19:22:45.889Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    }
+  ],
+  "failed": [
+    "seven-guitars-off-broadway-2026/bobs-theater-blog--unknown.json",
+    "the-good-thief-off-broadway-2026/theatermania--linda-buchwald.json",
+    "the-good-thief-off-broadway-2026/talkinbroadway--unknown.json"
+  ]
 }
