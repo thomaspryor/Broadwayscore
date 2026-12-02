@@ -39,4 +39,12 @@ async function findEarlierSend({ subjectNeedle, to, apiKey = process.env.RESEND_
   } catch { return null; }
 }
 
-module.exports = { sendOwnerEmail, findEarlierSend, FROM };
+/** Delivery status of one email (best effort): the last_event string or null. */
+async function getEmailStatus(id, { apiKey = process.env.RESEND_API_KEY, fetchFn = fetch } = {}) {
+  try {
+    const res = await fetchFn(`https://api.resend.com/emails/${id}`, { headers: { Authorization: `Bearer ${apiKey}` }, signal: AbortSignal.timeout(15000) });
+    return (await res.json()).last_event || null;
+  } catch { return null; }
+}
+
+module.exports = { sendOwnerEmail, findEarlierSend, getEmailStatus, FROM };

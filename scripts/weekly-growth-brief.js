@@ -26,7 +26,7 @@ const { fetchPostHog } = require('./analyze-traffic-sources');
 const { pageName, sourceName, isOwnTooling, isDirect, loadShows } = require('./lib/traffic-report-human');
 const { getAffiliateStats } = require('./lib/affiliate-stats');
 const T = require('./lib/traffic-report-email');
-const { sendOwnerEmail, findEarlierSend } = require('./lib/owner-email-send');
+const { sendOwnerEmail, findEarlierSend, getEmailStatus } = require('./lib/owner-email-send');
 
 const args = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => { const [k, v] = a.slice(2).split('='); return [k, v ?? true]; }));
 
@@ -173,10 +173,7 @@ async function main() {
   const payloadHash = args['force-resend'] ? Date.now().toString(36) : '';
   const r = await sendOwnerEmail({ subject: brief.subject, html, attachments, to, keyPrefix: 'growth-brief', weekKey: win.start, payloadHash });
   console.log(`SENT: Resend id ${r.id}`);
-  try {
-    const res = await fetch(`https://api.resend.com/emails/${r.id}`, { headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}` }, signal: AbortSignal.timeout(15000) });
-    const j = await res.json(); console.log(`Resend status: last_event=${j.last_event}`);
-  } catch (e) { console.log(`Resend status lookup skipped: ${e.message}`); }
+  console.log(`Resend status: last_event=${await getEmailStatus(r.id)}`);
 }
 
 if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });

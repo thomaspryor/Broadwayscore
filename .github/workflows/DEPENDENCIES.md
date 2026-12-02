@@ -8,7 +8,7 @@ writer needs a known place in this graph.
 
 | Repo | Role | Workflows | Reached from this repo via |
 |---|---|---|---|
-| `thomaspryor/Broadwayscore` (main) | code + all pipelines (337 workflows here) | this directory | n/a |
+| `thomaspryor/Broadwayscore` (main) | code + all pipelines (338 workflows here) | this directory | n/a |
 | `thomaspryor/broadway-scorecard-data` (private) | core data: shows.json, reviews.json, commercial.json | `submit-indexnow.yml`, `theatr-review-discovery.yml` (own repo) | `checkout-core-data` (read), `push-core-data` (write) |
 | `thomaspryor/broadway-review-texts` (private) | review texts + aggregator archive | none checked in locally | `checkout-review-texts`/`checkout-aggregator-archive` (read), `push-review-texts`/`push-aggregator-archive` (write) |
 
@@ -370,7 +370,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `COOKIES_BUNDLE_7` | 18 cross-repo writers (of 21 workflows using it) |
 | `COOKIES_BUNDLE_8` | 18 cross-repo writers (of 21 workflows using it) |
 | `COOKIES_BUNDLE_9` | 18 cross-repo writers (of 21 workflows using it) |
-| `DISCORD_WEBHOOK_ALERTS` | 110 cross-repo writers (of 202 workflows using it) |
+| `DISCORD_WEBHOOK_ALERTS` | 110 cross-repo writers (of 203 workflows using it) |
 | `FORMSPREE_FOLLOW_API_KEY` | 3 cross-repo writers (of 4 workflows using it): `opening-night-broadcast.yml`, `send-follow-notifications.yml`, `sync-followers.yml` |
 | `FORMSPREE_FOLLOW_FORM_ID` | 3 cross-repo writers (of 4 workflows using it): `opening-night-broadcast.yml`, `send-follow-notifications.yml`, `sync-followers.yml` |
 | `FORMSPREE_SUBSCRIBER_API_KEY` | 3 cross-repo writers (of 6 workflows using it): `opening-night-broadcast.yml`, `send-follow-notifications.yml`, `sync-followers.yml` |
@@ -387,11 +387,11 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `GMAIL_CLIENT_ID` | 1 cross-repo writers (of 4 workflows using it): `reddit-engagement-digest.yml` |
 | `GMAIL_CLIENT_SECRET` | 1 cross-repo writers (of 3 workflows using it): `reddit-engagement-digest.yml` |
 | `GMAIL_REFRESH_TOKEN` | 1 cross-repo writers (of 2 workflows using it): `reddit-engagement-digest.yml` |
-| `GOOGLE_INDEXING_KEY` | 2 cross-repo writers (of 6 workflows using it): `opening-night-broadcast.yml`, `update-show-status.yml` |
+| `GOOGLE_INDEXING_KEY` | 2 cross-repo writers (of 7 workflows using it): `opening-night-broadcast.yml`, `update-show-status.yml` |
 | `GUARDIAN_API_KEY` | 12 cross-repo writers (of 14 workflows using it) |
 | `HTML_HANDOFF_PRIVATE_KEY` | 1 cross-repo writers (of 2 workflows using it): `execute-approved-fix.yml` |
-| `IMPACT_ACCOUNT_SID` | 1 cross-repo writers (of 5 workflows using it): `data-health-check.yml` |
-| `IMPACT_AUTH_TOKEN` | 1 cross-repo writers (of 5 workflows using it): `data-health-check.yml` |
+| `IMPACT_ACCOUNT_SID` | 1 cross-repo writers (of 6 workflows using it): `data-health-check.yml` |
+| `IMPACT_AUTH_TOKEN` | 1 cross-repo writers (of 6 workflows using it): `data-health-check.yml` |
 | `LANE_RECORDING_KEY` | 1 cross-repo writers (of 2 workflows using it): `opening-night-lane-live.yml` |
 | `LINEAR_API_KEY` | 37 cross-repo writers (of 102 workflows using it) |
 | `MEZZANINE_APP_ID` | 2 cross-repo writers (of 3 workflows using it): `fetch-all-image-formats.yml`, `update-mezzanine.yml` |
@@ -411,14 +411,14 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `NYT_PASSWORD` | 1 cross-repo writers (of 1 workflows using it): `process-review-submission.yml` |
 | `OPENAI_API_KEY` | 36 cross-repo writers (of 58 workflows using it) |
 | `OPENROUTER_API_KEY` | 12 cross-repo writers (of 16 workflows using it) |
-| `OWNER_EMAIL` | 73 cross-repo writers (of 162 workflows using it) |
-| `POSTHOG_PERSONAL_API_KEY` | 1 cross-repo writers (of 17 workflows using it): `data-health-check.yml` |
-| `POSTHOG_PROJECT_ID` | 1 cross-repo writers (of 6 workflows using it): `data-health-check.yml` |
+| `OWNER_EMAIL` | 73 cross-repo writers (of 163 workflows using it) |
+| `POSTHOG_PERSONAL_API_KEY` | 1 cross-repo writers (of 18 workflows using it): `data-health-check.yml` |
+| `POSTHOG_PROJECT_ID` | 1 cross-repo writers (of 7 workflows using it): `data-health-check.yml` |
 | `REDDIT_CLIENT_ID` | 4 cross-repo writers (of 5 workflows using it) |
 | `REDDIT_CLIENT_SECRET` | 4 cross-repo writers (of 5 workflows using it) |
-| `RESEND_API_KEY` | 76 cross-repo writers (of 167 workflows using it) |
+| `RESEND_API_KEY` | 76 cross-repo writers (of 168 workflows using it) |
 | `RESEND_WE_AUDIENCE_ID` | 2 cross-repo writers (of 2 workflows using it): `opening-night-broadcast.yml`, `recreate-broadcast-draft.yml` |
-| `REVIEW_TEXTS_TOKEN` | 143 cross-repo writers (of 263 workflows using it) |
+| `REVIEW_TEXTS_TOKEN` | 143 cross-repo writers (of 264 workflows using it) |
 | `SCRAPINGBEE_API_KEY` | 82 cross-repo writers (of 111 workflows using it) |
 | `SCRAPINGDOG_API_KEY` | 85 cross-repo writers (of 114 workflows using it) |
 | `SHOW_REFRESH_REVALIDATE_SECRET` | 1 cross-repo writers (of 3 workflows using it): `rebuild-fast.yml` |
