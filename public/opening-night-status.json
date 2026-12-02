@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T08:23:13.863Z",
+  "generatedAt": "2026-12-02T09:00:00.192Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -1134,24 +1134,24 @@
       "liveScore": 89,
       "scoreDrift": null,
       "belowThreshold": true,
-      "reviewsNeeded": 2,
+      "reviewsNeeded": 1,
       "siteFileExists": true,
-      "total": 1,
+      "total": 2,
       "t1": 0,
       "t2": 1,
-      "t3": 0,
-      "positive": 1,
+      "t3": 1,
+      "positive": 2,
       "mixed": 0,
       "negative": 0,
       "readiness": {
         "ready": false,
         "reasons": [
-          "1/12 total",
+          "2/12 total",
           "T1:0/3",
           "T2:1/3",
-          "hi-conf:1/8"
+          "hi-conf:2/8"
         ],
-        "highConfidence": 1,
+        "highConfidence": 2,
         "thresholds": {
           "minReviews": 12,
           "minT1": 3,
@@ -1611,6 +1611,18 @@
           "m": 0,
           "n": 0,
           "bc": "waiting"
+        },
+        {
+          "t": "2026-12-02T09:00:00.192Z",
+          "rc": 2,
+          "s": 89,
+          "t1": 0,
+          "t2": 1,
+          "t3": 1,
+          "p": 2,
+          "m": 0,
+          "n": 0,
+          "bc": "waiting"
         }
       ]
     },
@@ -1649,8 +1661,8 @@
         }
       },
       "broadcast": {
-        "state": "waiting",
-        "detail": "Ready — awaiting send"
+        "state": "complete",
+        "detail": "Broadcast sent at 12/2/2026, 5:24:50 AM"
       },
       "missingT1": [
         {
@@ -3999,6 +4011,45 @@
       "status": "upcoming",
       "slug": "the-extraordinary-nutcracker-regional-2026",
       "thumbnail": "/images/shows/the-extraordinary-nutcracker-regional-2026/thumbnail.jpg",
+      "daysUntil": 3,
+      "readinessChecks": {
+        "wrongProduction": {
+          "pass": true,
+          "detail": "No pre-existing score files"
+        },
+        "dtliSlug": {
+          "pass": false,
+          "detail": "No DTLI slug mapped — run discover-dtli-slugs.js"
+        },
+        "bwwRoundup": {
+          "pass": null,
+          "detail": "Not yet archived — bww-rr-discover.js will auto-fetch within minutes of publication",
+          "warn": true
+        },
+        "talkingBroadway": {
+          "pass": null,
+          "detail": "Not yet archived — tb-direct-url.js will discover at poll time",
+          "warn": true
+        }
+      },
+      "readinessSummary": {
+        "failures": 2,
+        "warnings": 2,
+        "unknowns": 4,
+        "total": 7
+      },
+      "preflight": false
+    },
+    {
+      "id": "extraordinary-nutcrackers-regional-2026",
+      "title": "Extraordinary Nutcrackers",
+      "market": "broadway",
+      "category": "regional",
+      "type": "play",
+      "openingDate": "2026-12-05",
+      "status": "upcoming",
+      "slug": "extraordinary-nutcrackers-regional-2026",
+      "thumbnail": null,
       "daysUntil": 3,
       "readinessChecks": {
         "wrongProduction": {
