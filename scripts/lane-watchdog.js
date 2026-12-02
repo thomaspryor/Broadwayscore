@@ -90,8 +90,26 @@ function createObserver(show, night, { embargoMs }) {
     const { censusVerdict, CI_UNFETCHABLE_OUTLETS } = require('./lib/review-census');
     const { deployedOutletIds } = require('./lib/deployed-coverage-diff');
     const v = censusVerdict(cache.census, deployedOutletIds(prod), { suppressed: CI_UNFETCHABLE_OUTLETS });
-    return { liveCount, census: { count: cache.census.count, missing: v.missing.map((e) => e.outletId) } };
+    // missingRows (BRO-8672): the same entries with their review URLs, for the lane inbox feed. Not kept in progress.
+    return { liveCount, census: { count: cache.census.count, missing: v.missing.map((e) => e.outletId), missingRows: missingRowsOf(v.missing) } };
   };
+}
+
+/** The census entries the live site lacks, as {outletId, url, critic} (url '' when no source listed one). */
+function missingRowsOf(missing) {
+  return (missing || []).map((e) => ({ outletId: e.outletId, url: e.url || '', critic: e.critic || '' }));
+}
+
+/**
+ * BRO-8672: after a tick that left a lane holding the lease (no fallback), hand the census reviews the live site lacks
+ * to the lane's manual inbox, each URL once per night (scripts/lib/census-inbox-feed.js).
+ */
+function feedCensusAfterTick({ show, r, obs, fallbackDone, dryRun, ports, log = console.log }) {
+  const laneHoldsLease = Boolean(r && r.leaseLive && r.action !== 'fallback' && !r.dispatched && !fallbackDone);
+  const missing = (obs && obs.census && obs.census.missingRows) || [];
+  if (!laneHoldsLease || !missing.length) return { added: 0, skipped: laneHoldsLease ? 'nothing missing' : 'no lane holds the lease' };
+  const feed = require('./lib/census-inbox-feed');
+  return feed.feedCensusToInbox({ show, laneHoldsLease, missing, dryRun, ports: ports || feed.realInboxPorts({ repoDir: process.cwd() }), log });
 }
 
 /** Fast-forward the job's data/review-texts checkout (the workflow's sparse clone) to the lane's latest writes. */
@@ -189,12 +207,15 @@ async function watchdog() {
   for (;;) {
     const nowMs = oneTickAt ? Date.parse(oneTickAt) : Date.now();
     // Observe first, then decide once (BRO-6669). Nothing to observe before lane start or after the fallback.
+    let obs = null;
     if (observe && !fallbackDone && nowMs >= times.laneStartMs && nowMs < times.watchEndMs) {
-      progress = af.updateProgress(progress, await observe(nowMs), nowMs);
+      obs = await observe(nowMs);
+      progress = af.updateProgress(progress, obs, nowMs);
       const c = progress.census;
       console.log(`observed: live ${progress.liveCount ?? '?'}${c ? `, census ${c.count}, missing ${c.missing.length}` : ', no census yet'}`);
     }
     const r = af.runWatchdogTick({ show, night, now: oneTickAt || undefined, sinceMs, fallbackDone, leaseSeen, holder, claimFailures, progress, preembargo }, ports);
+    feedCensusAfterTick({ show, r, obs, fallbackDone, dryRun });
     if (r.dispatched) fallbackDone = true;
     if (r.leaseLive) leaseSeen = true;
     if (typeof r.claimFailures === 'number') claimFailures = r.claimFailures;
@@ -238,4 +259,8 @@ async function page(d, { id, night, runUrl, dryRun }) {
   } catch (e) { console.log(`::warning::digest row failed (${String(e.message).slice(0, 120)}); the red run still reports it`); }
 }
 
-watchdog().then((code) => process.exit(code), (e) => { console.log(`::error::lane-watchdog: ${e && e.message}`); process.exit(1); });
+if (require.main === module) {
+  watchdog().then((code) => process.exit(code), (e) => { console.log(`::error::lane-watchdog: ${e && e.message}`); process.exit(1); });
+}
+
+module.exports = { feedCensusAfterTick, missingRowsOf };

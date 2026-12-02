@@ -500,23 +500,71 @@ function requireKnownOutletLinks(links, pageUrl, name) {
   return links;
 }
 
-function bwwRoundupAdapter({ homeUrl = 'https://www.broadwayworld.com/' } = {}) {
+// BRO-8672: how many passes a miss of the census's own roundup lookup (discoverBwwRoundupUrl) stands before it is asked
+// again, and how many of its candidates are read per try.
+const BWW_DISCOVER_RETRY_PASSES = 3;
+const BWW_DISCOVER_MAX_PAGES = 2;
+const BWW_REVIEWS_LISTING_URL = 'https://www.broadwayworld.com/reviews/';
+
+function bwwRoundupAdapter({ homeUrl = 'https://www.broadwayworld.com/', discoverUrl = null } = {}) {
   const refusedStored = new Set();
+  // BRO-8672 (Inter Alia 2026-12-01): the homepage did not link the roundup and the show had no stored URL, so the lane
+  // never read it, while the watchdog census found it at 04:49Z through discoverBwwRoundupUrl (the BWW section page,
+  // then the cheap /reviews/ listing). The adapter now asks the same lookup, through the lane's own fetch (recorded and
+  // bounded; the paid Browserbase tier is never used), at most once per BWW_DISCOVER_RETRY_PASSES passes until a page
+  // dated at this opening is found. A page dated elsewhere is refused for the night; an undated body stays retryable.
+  const discover = discoverUrl || ((show, opts) => require('../bww-rr-discover').discoverBwwRoundupUrl(show, opts));
+  let found = null; let missesSince = 0; let asked = false; const refused = new Set();
+  const fromLookup = async (show, fetchText, homeHtml) => {
+    if (found) return found;
+    if (asked && ++missesSince < BWW_DISCOVER_RETRY_PASSES) return null;
+    asked = true; missesSince = 0;
+    const { extractRoundupAnchors } = require('../bww-homepage-scan');
+    const { sectionUrlForShow } = require('../bww-rr-discover');
+    const anchorsAt = async (url) => {
+      if (url === homeUrl && homeHtml) return extractRoundupAnchors(homeHtml);
+      try { return extractRoundupAnchors(await fetchText(url)); } catch { return []; }
+    };
+    let res = null;
+    try {
+      res = await discover(show, {
+        fetchSectionAnchors: (s) => anchorsAt(sectionUrlForShow(s)),
+        fetchCheapAnchors: () => anchorsAt(BWW_REVIEWS_LISTING_URL),
+        skipReviewsPhp: true, paidCanary: false,
+      });
+    } catch { res = null; }
+    const urls = res ? [res.url, ...((res.candidates || []).map((c) => c && c.url))] : [];
+    const pages = [...new Set(urls.filter((u) => typeof u === 'string' && /^https:\/\/(?:www\.)?broadwayworld\.com\//i.test(u)))];
+    for (const page of pages.filter((p) => !refused.has(p)).slice(0, BWW_DISCOVER_MAX_PAGES)) {
+      let html = '';
+      try { html = await fetchText(page); } catch { continue; }
+      if (pageDatedNear(html, show.openingDate)) { found = { page, html }; return found; }
+      if (html && extractPublishDate(html)) refused.add(page);
+    }
+    return null;
+  };
   return {
     name: 'bww-roundup', kind: 'aggregator', phase: 'cheap',
     async discover({ show, fetchText, timeZone }) {
       // The homepage only lists the last few days. A show that has scrolled off (a busy week, a layout change, any replay
-      // older than a few days) falls back to the roundup URL the show already has on record (BRO-6872).
-      let roundup = findBWWRoundupLinkOnHomepage(await fetchText(homeUrl), show.title, { openingDate: show.openingDate, showId: show.id });
+      // older than a few days) falls back to the roundup URL the show already has on record (BRO-6872), then to the
+      // census's lookup (BRO-8672).
+      const homeHtml = await fetchText(homeUrl);
+      let roundup = findBWWRoundupLinkOnHomepage(homeHtml, show.title, { openingDate: show.openingDate, showId: show.id });
       let html = null;
       if (!roundup) {
         // The stored URL is trusted only when the page itself is dated at this opening: a stored value can belong to
         // another production (a copied record, a revival), and the links it cites skip the night window.
         const stored = storedBwwRoundup(show);
-        if (!stored || refusedStored.has(stored)) return [];
-        html = await fetchText(stored);
-        if (!pageDatedNear(html, show.openingDate)) { refusedStored.add(stored); return []; }
-        roundup = stored;
+        if (stored && !refusedStored.has(stored)) {
+          const storedHtml = await fetchText(stored);
+          if (pageDatedNear(storedHtml, show.openingDate)) { roundup = stored; html = storedHtml; } else refusedStored.add(stored);
+        }
+      }
+      if (!roundup) {
+        const hit = await fromLookup(show, fetchText, homeHtml);
+        if (!hit) return [];
+        roundup = hit.page; html = hit.html;
       }
       const pageHtml = html || await fetchText(roundup);
       const links = requireKnownOutletLinks(storyCitedLinks(pageHtml, roundup, BWW_STORY), roundup, 'bww-roundup');
@@ -1791,7 +1839,7 @@ function recordDiscovered(ledgerDir, { show, night, admitted, now = Date.now() }
 module.exports = {
   SERP_AFTER_MS, SERP_COOLDOWN_MS, SERP_NIGHT_MAX, defaultLaneMissingOutlets, defaultLaneSectionIndexes, laneMissingOutlets,
   NON_REVIEW_HOSTS, WRAPPER_HOSTS, canonicalUrl, bodyScope, playbillArticleBody, bwwRoundupBody, storyCitedLinks, extractAnchors, citedExcerpts, extractCitedLinks, extractPublishDate, roundupPageDate, MAX_FEEDS_PER_PASS, MAX_DIRECT_FEEDS_PER_PASS, looksReviewLike,
-  nonReviewReason, nearMissFind, SECTION_INDEX_PARSERS, pageTagsSayReview, pageTagDecides, PAGE_TAGGED_REVIEW_HOSTS, headlineIsShowTitle, hasReviewSignal, hostSignalsReview, REVIEW_WITHOUT_WORD_HOSTS, pageDatedNear, dtliSitemapPages, defaultLaneFeeds, bwwRoundupAdapter, dtliAdapter, rssAdapter, PAID_FEED_REST_PASSES, PAID_FEED_MAX_FAILS, PAID_FEED_RUN_MAX, CHAIN_FEED_MAX_FAILS, CHAIN_FEED_REST_PASSES, unreachableFromRunner, sectionIndexAdapter, showScoreAdapter, playbillVerdictAdapter, googleNewsAdapter, googleNewsSiteQueries, GOOGLE_NEWS_SITE_QUERY_HOSTS, GOOGLE_NEWS_FETCH_TIMEOUT_MS, GOOGLE_NEWS_SEARCH_TIMEOUT_MS, GOOGLE_NEWS_MIN_UNWRAP_MS, GOOGLE_NEWS_UNWRAP_CONCURRENCY, talkinBroadwayAdapter, TB_PROBE_BATCH, TB_MAX_CARRIES, tbFetchWasBlocked, serpAdapter,
+  nonReviewReason, nearMissFind, SECTION_INDEX_PARSERS, pageTagsSayReview, pageTagDecides, PAGE_TAGGED_REVIEW_HOSTS, headlineIsShowTitle, hasReviewSignal, hostSignalsReview, REVIEW_WITHOUT_WORD_HOSTS, pageDatedNear, dtliSitemapPages, defaultLaneFeeds, bwwRoundupAdapter, BWW_DISCOVER_RETRY_PASSES, dtliAdapter, rssAdapter, PAID_FEED_REST_PASSES, PAID_FEED_MAX_FAILS, PAID_FEED_RUN_MAX, CHAIN_FEED_MAX_FAILS, CHAIN_FEED_REST_PASSES, unreachableFromRunner, sectionIndexAdapter, showScoreAdapter, playbillVerdictAdapter, googleNewsAdapter, googleNewsSiteQueries, GOOGLE_NEWS_SITE_QUERY_HOSTS, GOOGLE_NEWS_FETCH_TIMEOUT_MS, GOOGLE_NEWS_SEARCH_TIMEOUT_MS, GOOGLE_NEWS_MIN_UNWRAP_MS, GOOGLE_NEWS_UNWRAP_CONCURRENCY, talkinBroadwayAdapter, TB_PROBE_BATCH, TB_MAX_CARRIES, tbFetchWasBlocked, serpAdapter,
   publisherUrlFromWrapperPage, parseFeedEntries, fetchTextFrom, serpAllowed, memoPath, loadMemo, saveMemo,
   runDiscoveryPass, LATE_DATE_CHECK_STARTS, loadSeen, recordDiscovered, PREFETCHED_PAGE,
 };
