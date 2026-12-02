@@ -514,9 +514,12 @@ function bwwRoundupAdapter({ homeUrl = 'https://www.broadwayworld.com/', discove
   // bounded; the paid Browserbase tier is never used), at most once per BWW_DISCOVER_RETRY_PASSES passes until a page
   // dated at this opening is found. A page dated elsewhere is refused for the night; an undated body stays retryable.
   const discover = discoverUrl || ((show, opts) => require('../bww-rr-discover').discoverBwwRoundupUrl(show, opts));
-  let found = null; let missesSince = 0; let asked = false; const refused = new Set();
+  // `found` keeps the URL only: the roundup is a live page that gains reviews all night, so every later pass re-reads it.
+  // `skipSection` sends the next try straight to the /reviews/ listing when every section candidate failed the date
+  // check (the section can list only older roundups of the same title, which would otherwise hide tonight's).
+  let found = null; let missesSince = 0; let asked = false; let skipSection = false; const refused = new Set();
   const fromLookup = async (show, fetchText, homeHtml) => {
-    if (found) return found;
+    if (found) return { page: found, html: null };
     if (asked && ++missesSince < BWW_DISCOVER_RETRY_PASSES) return null;
     asked = true; missesSince = 0;
     const { extractRoundupAnchors } = require('../bww-homepage-scan');
@@ -528,7 +531,7 @@ function bwwRoundupAdapter({ homeUrl = 'https://www.broadwayworld.com/', discove
     let res = null;
     try {
       res = await discover(show, {
-        fetchSectionAnchors: (s) => anchorsAt(sectionUrlForShow(s)),
+        fetchSectionAnchors: (s) => (skipSection ? Promise.resolve([]) : anchorsAt(sectionUrlForShow(s))),
         fetchCheapAnchors: () => anchorsAt(BWW_REVIEWS_LISTING_URL),
         skipReviewsPhp: true, paidCanary: false,
       });
@@ -538,9 +541,10 @@ function bwwRoundupAdapter({ homeUrl = 'https://www.broadwayworld.com/', discove
     for (const page of pages.filter((p) => !refused.has(p)).slice(0, BWW_DISCOVER_MAX_PAGES)) {
       let html = '';
       try { html = await fetchText(page); } catch { continue; }
-      if (pageDatedNear(html, show.openingDate)) { found = { page, html }; return found; }
+      if (pageDatedNear(html, show.openingDate)) { found = page; return { page, html }; }
       if (html && extractPublishDate(html)) refused.add(page);
     }
+    skipSection = !skipSection && !!res && res.via === 'section';
     return null;
   };
   return {

@@ -115,6 +115,16 @@ test('A: census rows with no URL, the roundup page itself, and repeats are skipp
   ]);
 });
 
+test('A: the lane rejecting a census-fed link alerts nobody; a census link that failed, or a person\'s rejected link, still alerts', () => {
+  const inbox = require('../../scripts/lib/opening-night-lane/manual-inbox.js');
+  const feed = require('../../scripts/lib/census-inbox-feed.js');
+  assert.equal(inbox.CENSUS_ADDED_BY, feed.ADDED_BY);
+  const base = { id: 'inter-alia-2026|x', addedAt: '2026-12-02T04:00:00Z', url: 'https://x.example/r', show: 'inter-alia-2026' };
+  assert.equal(inbox.inboxAlertFor({ ...base, status: 'rejected', addedBy: feed.ADDED_BY }), null);
+  assert.ok(inbox.inboxAlertFor({ ...base, status: 'failed', addedBy: feed.ADDED_BY }));
+  assert.ok(inbox.inboxAlertFor({ ...base, status: 'rejected', addedBy: 'cli:someone' }));
+});
+
 test('A: an inbox that cannot be read or written never throws out of the watchdog tick', () => {
   const logs = [];
   const bad = { readInbox: () => { throw new Error('git fetch failed'); }, addInbox: () => { throw new Error('unreachable'); } };
@@ -166,6 +176,33 @@ test('B: a roundup dated at another opening is refused, and a miss is not re-ask
   for (let i = 0; i < 4; i++) assert.deepEqual(await adapter.discover({ show: SHOW, fetchText: fetchFrom(map, asked) }), []);
   assert.equal(calls, 2, `asked on pass 1 and again after ${d.BWW_DISCOVER_RETRY_PASSES} passes`);
   assert.equal(asked.filter((u) => u === old).length, 1, 'a page dated elsewhere is not fetched again');
+});
+
+test('B: once found, the live roundup is re-read every pass, so a review BWW adds later is picked up (review fix)', async () => {
+  const adapter = d.bwwRoundupAdapter({ discoverUrl: async () => ({ url: ROUNDUP, candidates: [], via: 'reviews.php-cheap' }) });
+  const map = { [HOME]: '', [ROUNDUP]: ROUNDUP_HTML };
+  assert.equal((await adapter.discover({ show: SHOW, fetchText: fetchFrom(map), timeZone: 'America/New_York' })).length, 3);
+  const later = MISSING.slice(0, 4).map((m) => `<p>${m.critic}, <a href="${m.url}">${m.outletId}:</a> Later.</p>`).join('');
+  map[ROUNDUP] = dated('2026-12-01T23:45:00-05:00', `<div class="disnep-area">${later}</div>`);
+  const asked = [];
+  const out = await adapter.discover({ show: SHOW, fetchText: fetchFrom(map, asked), timeZone: 'America/New_York' });
+  assert.equal(out.length, 4, 'the fourth review added after the first read is found');
+  assert.ok(asked.includes(ROUNDUP), 'the roundup itself is fetched again');
+});
+
+test('B: when the section lists only older roundups, the next try goes to the /reviews/ listing (review fix)', async () => {
+  const old = 'https://www.broadwayworld.com/article/Review-Roundup-INTER-ALIA-West-End-20250723';
+  const sectionSeen = [];
+  const adapter = d.bwwRoundupAdapter({ discoverUrl: async (show, opts) => {
+    const sec = await opts.fetchSectionAnchors(show); sectionSeen.push(sec.length);
+    return sec.length ? { url: old, candidates: [{ url: old, score: 30 }], via: 'section' } : { url: ROUNDUP, candidates: [], via: 'reviews.php-cheap' };
+  } });
+  const map = { [HOME]: '<a href="https://www.broadwayworld.com/article/Review-Roundup-Some-Other-Show-20250101">x</a>', [old]: dated('2025-07-23T22:00:00+01:00', '<div class="disnep-area"></div>'), [ROUNDUP]: ROUNDUP_HTML };
+  const results = [];
+  for (let i = 0; i < d.BWW_DISCOVER_RETRY_PASSES + 1; i++) results.push((await adapter.discover({ show: SHOW, fetchText: fetchFrom(map), timeZone: 'America/New_York' })).length);
+  assert.equal(results[0], 0);
+  assert.equal(results[results.length - 1], 3, 'tonight\'s roundup is found on the retry');
+  assert.deepEqual(sectionSeen.map((n) => n > 0), [true, false], 'the retry skips the section that only had the old roundup');
 });
 
 test('B: a lookup that throws is a quiet miss, not an adapter error', async () => {

@@ -236,6 +236,7 @@ async function runLaneNight({
     if (status === 'queued') { if (manualQueued.has(gen(entry))) return; manualQueued.add(gen(entry)); } else manualClosed.add(gen(entry));
     // url/show ride along for the driver's failed/rejected alert (markStatus ignores them).
     inboxUpdates.push({ id: entry.id, ...(entry.addedAt ? { addedAt: entry.addedAt } : {}), status, ...(reason ? { reason: String(reason).slice(0, 300) } : {}), url: entry.url, show: show.id,
+      ...(entry.addedBy ? { addedBy: entry.addedBy } : {}),
       ...(entry.kind ? { kind: entry.kind, field: entry.field } : {}) });
   };
   // BRO-7891: an inbox entry for a syndicated copy whose original is only queued tonight stays 'queued' until the

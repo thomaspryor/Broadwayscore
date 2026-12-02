@@ -137,6 +137,8 @@ jobs:
         timeout-minutes: 270
         env:
           LANE_PREEMBARGO_DIRECT_ONLY: ${{ vars.LANE_PREEMBARGO_DIRECT_ONLY }}
+          # BRO-8672: kill switch for the census-to-inbox feed (repo variable; 'true' stops new additions).
+          OPENING_NIGHT_LANE_CENSUS_FEED_DISABLED: ${{ vars.OPENING_NIGHT_LANE_CENSUS_FEED_DISABLED }}
           SHOW: ${{ inputs.show }}
           NIGHT: ${{ inputs.night }}
           SINCE: ${{ inputs.since }}

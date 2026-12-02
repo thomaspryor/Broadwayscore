@@ -34,6 +34,8 @@ const ENTRY_TTL_MS = 72 * 60 * 60 * 1000;
 const FINAL_STATUSES = Object.freeze(['published', 'failed', 'rejected', 'already-in', 'held-copy', 'drained']);
 // BRO-7891: outcomes a person must hear about the same night (their link did not go live).
 const ALERT_STATUSES = Object.freeze(['failed', 'rejected']);
+// The addedBy of the lane watchdog's census feed (scripts/lib/census-inbox-feed.js ADDED_BY, pinned equal by its test).
+const CENSUS_ADDED_BY = 'lane-watchdog-census';
 const STATUSES = Object.freeze(['queued', ...FINAL_STATUSES]);
 const GIT_TIMEOUT_MS = 20000;
 const CORRECTION_KIND = 'correction';
@@ -180,6 +182,9 @@ function entriesFor(state, show) {
  */
 function inboxAlertFor(update) {
   if (!update || !ALERT_STATUSES.includes(update.status)) return null;
+  // BRO-8672: the watchdog feeds census links unattended. The lane refusing one (wrong night, not a review) is its guard
+  // working, not a person's link lost, so it alerts nobody. A census link that FAILED to publish still alerts.
+  if (update.status === 'rejected' && update.addedBy === CENSUS_ADDED_BY) return null;
   const show = update.show || String(update.id || '').split('|')[0];
   const url = update.url || update.id;
   const why = update.reason ? `: ${String(update.reason).slice(0, 300)}` : '';
@@ -259,6 +264,6 @@ async function readForShow({ repoDir, remote = 'origin', show }) {
 }
 
 module.exports = {
-  INBOX_BRANCH, INBOX_FILE, HOLDER, ENTRY_TTL_MS, FINAL_STATUSES, STATUSES, ALERT_STATUSES, CORRECTION_KIND, LANE_CORRECTION_FIELDS, TAKEDOWN_FIELDS, laneValueError,
+  INBOX_BRANCH, INBOX_FILE, HOLDER, ENTRY_TTL_MS, FINAL_STATUSES, STATUSES, ALERT_STATUSES, CENSUS_ADDED_BY, CORRECTION_KIND, LANE_CORRECTION_FIELDS, TAKEDOWN_FIELDS, laneValueError,
   normalizeUrl, entryId, addEntries, addCorrections, isCorrection, markStatus, entriesFor, isOpen, inboxAlertFor, addSync, addCorrectionsSync, markSync, readSync, readForShow,
 };
