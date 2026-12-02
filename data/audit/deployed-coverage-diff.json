@@ -1,13 +1,70 @@
 {
-  "generatedAt": "2026-12-02T18:55:40.936Z",
+  "generatedAt": "2026-12-02T19:32:42.654Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 373,
-  "clean": 373,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 370,
+  "defective": 3,
+  "byType": {
+    "missing-from-prod": 3
+  },
+  "shows": [
+    {
+      "showId": "the-dead-1904-off-broadway-2026",
+      "title": "The Dead, 1904",
+      "openingDate": "2026-12-01",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: front-row-center"
+        }
+      ],
+      "missingFromProd": [
+        "front-row-center"
+      ],
+      "localCount": 3,
+      "deployedCount": 2,
+      "firstDefectAt": "2026-12-02T19:32:40.830Z"
+    },
+    {
+      "showId": "fly-you-fools-off-west-end-2026",
+      "title": "Fly You Fools",
+      "openingDate": "2026-11-28",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: londonpubtheatres"
+        }
+      ],
+      "missingFromProd": [
+        "londonpubtheatres"
+      ],
+      "localCount": 22,
+      "deployedCount": 21,
+      "firstDefectAt": "2026-12-02T19:32:40.830Z"
+    },
+    {
+      "showId": "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026",
+      "title": "Feeling Afraid As If Something Terrible Is Going To Happen",
+      "openingDate": "2026-11-27",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: west-end-best-friend"
+        }
+      ],
+      "missingFromProd": [
+        "west-end-best-friend"
+      ],
+      "localCount": 13,
+      "deployedCount": 12,
+      "firstDefectAt": "2026-12-02T19:32:40.830Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
