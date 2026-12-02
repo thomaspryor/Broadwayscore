@@ -147,7 +147,7 @@ async function updateDoc(graphql, id, content) {
   if (!d.documentUpdate || !d.documentUpdate.success) throw new Error('documentUpdate failed');
 }
 
-async function main(argv = process.argv.slice(2), { graphql = null, now = new Date(), gh = ghCli, log = console.log } = {}) {
+async function main(argv = process.argv.slice(2), { graphql = null, now = new Date(), gh = ghCli, log = console.log, reviewsSource = gatherReviews } = {}) {
   const args = parseArgs(argv);
   if (args.help) { log('Usage: node scripts/ops-status-snapshot.js [--out=FILE] [--create]'); return 0; }
   if (args.error) { console.error(args.error); return 2; }
@@ -167,7 +167,7 @@ async function main(argv = process.argv.slice(2), { graphql = null, now = new Da
     run('board', () => gatherBoard({ graphql: gql, now })),
     run('site', () => gatherSite({ gh })),
     run('runs', () => gatherRuns({ gh })),
-    run('reviews', () => gatherReviews({ now })),
+    run('reviews', () => reviewsSource({ now })),
   ]);
   const fresh = { board, site, runs, reviews };
   // Section names only. Error text can quote upstream messages (Linear GraphQL errors

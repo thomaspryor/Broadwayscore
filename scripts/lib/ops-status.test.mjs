@@ -140,7 +140,8 @@ test('CLI: the log never contains a card title (public Actions logs)', async () 
   const savedToken = process.env.VERCEL_TOKEN;
   delete process.env.VERCEL_TOKEN;
   try {
-    const code = await cli.main([], { graphql, now: NOW, gh, log: (m) => lines.push(m) });
+    // Reviews are injected so this test never reads the live core data files.
+    const code = await cli.main([], { graphql, now: NOW, gh, log: (m) => lines.push(m), reviewsSource: () => ops.buildReviews([], [], NOW) });
     assert.equal(code, 0);
   } finally {
     console.error = origErr;
