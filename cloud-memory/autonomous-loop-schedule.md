@@ -184,7 +184,7 @@ Because :00 / :17 / :37 fire every hour, the largest possible distance from a su
 | 16:00 | daily (Apr–Jun) | update-tony-awards.yml | Tony awards update |
 | 16:00 | Sun | update-broadway-com.yml | Broadway.com update |
 | 16:00 | Sun | update-ltd.yml | LTD update |
-| 16:00 | 1st Mon of month | fix-platform-ticket-links.yml | platform ticket link fix |
+| 16:00 | Mon (paid steps 1st Mon only) | fix-platform-ticket-links.yml | SeatPlan weekly; Telecharge/Ticketmaster + official URLs monthly |
 | 17:00 | daily (Apr–May) | update-precursor-awards.yml | precursor awards (season) |
 | 17:00 | Mon | update-precursor-awards.yml | precursor awards (catch-up) |
 | 17:00 | Sun | scrape-westendtheatre.yml | WestEndTheatre scrape |

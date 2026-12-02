@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { parseSeatplanPage, seatplanPageMatches, sameVenue } = require('./seatplan-page.js');
+const { parseSeatplanPage, seatplanPageMatches, sameVenue, orderCandidates } = require('./seatplan-page.js');
 
 const ld = obj => `<script type="application/ld+json">${JSON.stringify(obj)}</script>`;
 const event = (venue, endDate) => ld({ '@type': 'TheaterEvent', name: 'X', location: { '@type': 'PerformingArtsTheater', name: venue }, endDate });
@@ -85,4 +85,23 @@ test('renamed venues and all-stopword names still match (live false alarms, BRO-
   // Equality never widens to unrelated names.
   assert.equal(sameVenue('Playhouse Theatre', 'Soho Playhouse'), false);
   assert.equal(sameVenue('London Palladium', 'Aldwych Theatre'), false);
+});
+
+test('candidate order changes week to week within a month (BRO-8692)', () => {
+  // SeatPlan throttles each run after ~60-130 lookups, so weekly runs only help
+  // if each one starts at a different place. A month key gave the same order
+  // on every Monday of a month.
+  const shows = Array.from({ length: 200 }, (_, i) => ({ id: `show-${i}-west-end-2026`, status: i % 5 ? 'open' : 'upcoming' }));
+  const head = day => orderCandidates(shows, day).slice(0, 60).map(s => s.id);
+  const mondays = ['2026-12-07', '2026-12-14', '2026-12-21', '2026-12-28'];
+  const heads = mondays.map(head);
+  for (let i = 1; i < heads.length; i++) assert.notDeepEqual(heads[i], heads[0], `${mondays[i]} repeats ${mondays[0]}`);
+  // Four weekly runs of 60 reach well past the first 60 between them.
+  const reached = new Set(heads.flat());
+  assert.ok(reached.size > 120, `only ${reached.size} distinct shows reached in a month`);
+  // Same day, same order (a dry run matches the real run that day); open before upcoming.
+  assert.deepEqual(head('2026-12-07'), heads[0]);
+  const order = orderCandidates(shows, '2026-12-07');
+  assert.ok(order.findIndex(s => s.status === 'upcoming') > order.findLastIndex(s => s.status === 'open'));
+  assert.equal(shows[0].id, 'show-0-west-end-2026', 'input not mutated');
 });

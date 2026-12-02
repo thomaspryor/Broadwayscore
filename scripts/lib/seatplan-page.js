@@ -109,4 +109,21 @@ function seatplanPageMatches(html, show, today) {
   return verdict(false, 'ended', { daysPastEnd });
 }
 
-module.exports = { parseSeatplanPage, seatplanPageMatches, sameVenue };
+/**
+ * Order the shows to look up: open before upcoming, and within each group a
+ * shuffle keyed by the run's date. SeatPlan throttles a run after ~60-130
+ * requests, so a fixed order (or one keyed by month, with weekly runs)
+ * re-checks the same head of the list every run and never reaches the tail
+ * (BRO-8692). Same date, same order, so a dry run matches a real run that day.
+ * @param shows  rows to order (not mutated)
+ * @param today  YYYY-MM-DD
+ */
+function orderCandidates(shows, today) {
+  const crypto = require('crypto');
+  const day = String(today || '').slice(0, 10);
+  const spin = s => crypto.createHash('md5').update(`${s.id}|${day}`).digest('hex');
+  const rank = s => (s.status === 'upcoming' ? 1 : 0);
+  return [...shows].sort((a, b) => rank(a) - rank(b) || (spin(a) < spin(b) ? -1 : spin(a) > spin(b) ? 1 : 0));
+}
+
+module.exports = { parseSeatplanPage, seatplanPageMatches, sameVenue, orderCandidates };

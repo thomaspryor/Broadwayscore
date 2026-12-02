@@ -92,7 +92,7 @@ fantasy-weekly.yml  # weekly fantasy pipeline, off-season most of the year; its 
 fetch-guardian-reviews.yml  # weekly Guardian API pull; opening-night discovery covers new reviews
 finance-ingest.yml  # daily Gmail ingest for /biz; a missed day is re-read by the next run
 fix-circular-duplicate-pairs.yml  # daily data repair; a missed day leaves rare circular pairs one more day
-fix-platform-ticket-links.yml  # monthly link repair; a stale month leaves broken ticket links a month longer
+fix-platform-ticket-links.yml  # weekly SeatPlan + monthly paid link repair; a stale week leaves London shows without SeatPlan links a week longer
 fix-todaytix-links.yml  # weekly link repair; a stale week leaves broken TodayTix links a week longer
 generate-guide-editorials.yml  # weekly editorial refresh; stale copy stays readable
 generate-related-shows.yml  # monthly related-shows refresh; stale lists stay valid

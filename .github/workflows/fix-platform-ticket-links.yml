@@ -2,9 +2,12 @@ name: Fix Platform Ticket Links
 
 on:
   schedule:
-    # Monthly on 1st Monday at 4 PM UTC (11 AM EST). Cron ORs day-of-month with
-    # day-of-week, so the old '0 16 1-7 * 1' fired on days 1-7 AND every Monday
-    # (~11 paid BD/SB runs a month). Fire every Monday; the gate job keeps day 1-7.
+    # Every Monday at 4 PM UTC (11 AM EST). SeatPlan (free direct fetches) runs
+    # weekly: it throttles a run after ~60-130 requests, so a monthly run never
+    # reached most London shows (BRO-8692). The paid BD/SB steps stay monthly:
+    # the gate sets paid=true only on the first Monday (day 1-7) or a dispatch.
+    # (Cron ORs day-of-month with day-of-week, so '0 16 1-7 * 1' would fire on
+    # days 1-7 AND every Monday; the gate does the day check instead.)
     - cron: '0 16 * * 1'
   workflow_dispatch:
     inputs:
@@ -23,15 +26,20 @@ jobs:
     timeout-minutes: 2
     outputs:
       run: ${{ steps.g.outputs.run }}
+      # paid gates every step that spends BD/SB/ScrapingDog credits. Any new
+      # paid step in fix-links must carry `if: needs.gate.outputs.paid == 'true'`.
+      paid: ${{ steps.g.outputs.paid }}
     steps:
       - id: g
         run: |
-          # Scheduled runs: first Monday of the month only (day 1-7). Cron lag is
-          # at most ~3h from 16:00 UTC, so the UTC date is still the scheduled one.
+          # Every Monday runs (SeatPlan is free). Paid steps: first Monday of the
+          # month (day 1-7) or a manual dispatch. Cron lag is at most ~3h from
+          # 16:00 UTC, so the UTC date is still the scheduled one.
+          echo "run=true" >> "$GITHUB_OUTPUT"
           if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%-d)" -gt 7 ]; then
-            echo "run=false" >> "$GITHUB_OUTPUT"; echo "Not the first Monday; skipping."
+            echo "paid=false" >> "$GITHUB_OUTPUT"; echo "Not the first Monday; SeatPlan only."
           else
-            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "paid=true" >> "$GITHUB_OUTPUT"
           fi
 
   fix-links:
@@ -66,11 +74,15 @@ jobs:
       - name: Install dependencies
         run: npm ci || npm install
 
+      # Paid steps carry `needs.gate.outputs.paid == 'true'` (monthly); the
+      # SeatPlan step and the push/deploy steps run every Monday.
       - name: Setup Playwright
+        if: needs.gate.outputs.paid == 'true'
         uses: ./.github/actions/setup-playwright
 
       - name: Validate Telecharge and Ticketmaster links
         id: fix
+        if: needs.gate.outputs.paid == 'true'
         env:
           SCRAPINGBEE_API_KEY: ${{ vars.SCRAPINGBEE_DISABLED != '1' && secrets.SCRAPINGBEE_API_KEY || '' }}
           SCRAPINGBEE_DISABLED: ${{ vars.SCRAPINGBEE_DISABLED }}
@@ -89,11 +101,13 @@ jobs:
           node scripts/fix-platform-ticket-links.js --time-budget-min="$TB"
 
       - name: Enrich SeatPlan links (West End)
+        if: ${{ !cancelled() }}
         run: node scripts/enrich-seatplan-links.js
         continue-on-error: true
 
       - name: Enrich missing official site URLs (Broadway)
         id: official
+        if: needs.gate.outputs.paid == 'true'
         env:
           SCRAPINGBEE_API_KEY: ${{ vars.SCRAPINGBEE_DISABLED != '1' && secrets.SCRAPINGBEE_API_KEY || '' }}
           SCRAPINGBEE_DISABLED: ${{ vars.SCRAPINGBEE_DISABLED }}
@@ -118,7 +132,7 @@ jobs:
         uses: ./.github/actions/dispatch-deploy
 
       - name: Commit scraper-spend ledger
-        if: always()
+        if: always() && needs.gate.outputs.paid == 'true'
         continue-on-error: true
         uses: ./.github/actions/commit-scraper-spend-ledger
         with:

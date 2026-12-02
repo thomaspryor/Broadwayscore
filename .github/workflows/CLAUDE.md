@@ -662,8 +662,9 @@ gh workflow run "Rebuild Reviews Data" -f reason="Post bulk import sync"
 - **CLI:** `node scripts/fix-todaytix-links.js [--dry-run]`
 
 ## `fix-platform-ticket-links.yml`
-- **Runs:** Monthly (1st Monday at 4 PM UTC), or manually
+- **Runs:** Every Monday at 4 PM UTC, or manually. The gate job's `paid` output is true only on the first Monday (day 1-7) or a dispatch; every BD/SB/ScrapingDog step (Playwright setup, Telecharge/Ticketmaster, official URLs, spend ledger) carries `if: needs.gate.outputs.paid == 'true'`, so paid spend stays monthly. A new paid step needs that condition (`tests/unit/fix-platform-ticket-links-gate.test.mjs` fails otherwise).
 - **Does:** Validates Telecharge/Ticketmaster links (separate from TodayTix). Telecharge: verifies URL matches deterministic construction from title. Ticketmaster: re-verifies via SERP. Removes stale links for closed shows. Also runs official URL enrichment for Broadway shows.
+- **SeatPlan (weekly, BRO-8692):** `scripts/enrich-seatplan-links.js` (free direct fetches) re-checks existing SeatPlan links against the page's venue and dates and adds venue-checked ones (BRO-8684). SeatPlan throttles a run after ~60-130 requests, so `orderCandidates` (`scripts/lib/seatplan-page.js`) puts open shows first and reshuffles by run date: each Monday reaches a different part of the list. Budget `SEATPLAN_BUDGET_MIN` (default 8).
 - **Scripts:** `scripts/fix-platform-ticket-links.js`, `scripts/enrich-official-urls.js --category=broadway`
 - **Requires:** SCRAPINGBEE_API_KEY (for Ticketmaster SERP + official URL SERP)
 - **Note:** Neither Telecharge (Akamai queue-it → 302) nor Ticketmaster (requires JS) can be HTTP-verified. Validation uses URL construction matching and SERP re-verification respectively.

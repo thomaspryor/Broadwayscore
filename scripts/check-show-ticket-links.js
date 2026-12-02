@@ -5,7 +5,7 @@
  * carry (or no longer carry) a ticket link for one platform in shows.json.
  *
  * Link jobs run on a schedule (TodayTix daily in update-show-status.yml,
- * SeatPlan monthly in fix-platform-ticket-links.yml), so a fix to one of them
+ * SeatPlan every Monday in fix-platform-ticket-links.yml), so a fix to one of them
  * shows its effect only after the next run. A card stamps this as its
  * RECHECK-AFTER command (BRO-8682, BRO-8684). Logic: scripts/lib/ticket-link-check.js.
  *
