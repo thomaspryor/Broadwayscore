@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8577",
   "planId": "0da04d97-ea3f-449a-80e8-5d913799b843",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-01T16:55:17.458Z",
   "submitter": {
     "name": null,
@@ -32,5 +32,19 @@
         "description": "other-desert-cities-2026/frontmezzjunkies--ross-california.json: criticName"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-02T12:09:06.751Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "rope-off-broadway-2026/frontmezzjunkies--ross-two.json criticName: \"Ross Two\" -> \"Ross\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "other-desert-cities-2026/frontmezzjunkies--ross-california.json criticName: \"Ross California\" -> \"Ross\""
+    }
+  ],
+  "executedIn": "ci"
 }
