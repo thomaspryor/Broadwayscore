@@ -7,7 +7,7 @@
  * Link jobs run on a schedule (TodayTix daily in update-show-status.yml,
  * SeatPlan monthly in fix-platform-ticket-links.yml), so a fix to one of them
  * shows its effect only after the next run. A card stamps this as its
- * RECHECK-AFTER command (BRO-8682, BRO-8684).
+ * RECHECK-AFTER command (BRO-8682, BRO-8684). Logic: scripts/lib/ticket-link-check.js.
  *
  *   node scripts/check-show-ticket-links.js --show=ID[,ID] --platform=NAME [--absent]
  *
@@ -16,6 +16,8 @@
  */
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { loadShows } = require('./lib/shows-write-guard');
+const { checkTicketLinks } = require('./lib/ticket-link-check');
+const { exitFlushed } = require('./lib/exit-flushed');
 
 const USAGE = `check-show-ticket-links.js: check named shows have (or, with --absent, lack) a platform's ticket link.
 
@@ -23,17 +25,6 @@ Usage:
   node scripts/check-show-ticket-links.js --show=ID[,ID] --platform=NAME [--absent]
   node scripts/check-show-ticket-links.js --help, -h
 `;
-
-function checkTicketLinks(shows, ids, platform, absent) {
-  const want = String(platform).toLowerCase();
-  return ids.map(id => {
-    const show = shows.find(s => s.id === id);
-    if (!show) return { id, ok: false, unknown: true, detail: 'unknown show id' };
-    const link = (show.ticketLinks || []).find(l => String(l.platform || '').toLowerCase() === want);
-    const ok = absent ? !link : !!(link && link.url);
-    return { id, ok, detail: link ? `has ${link.platform}: ${link.url}` : `no ${platform} link` };
-  });
-}
 
 function main(argv) {
   if (hasHelpFlag(argv)) { console.log(USAGE); return 0; }
@@ -50,5 +41,4 @@ function main(argv) {
   return bad ? 1 : 0;
 }
 
-if (require.main === module) process.exit(main(process.argv.slice(2)));
-module.exports = { checkTicketLinks };
+if (require.main === module) exitFlushed(main(process.argv.slice(2)));

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { checkTicketLinks } = require('./check-show-ticket-links.js');
+const { checkTicketLinks } = require('./ticket-link-check.js');
 
 const shows = [
   { id: 'a', ticketLinks: [{ platform: 'TodayTix', url: 'https://www.todaytix.com/x' }, { platform: 'SeatPlan', url: 'https://seatplan.com/london/a-tickets/' }] },
