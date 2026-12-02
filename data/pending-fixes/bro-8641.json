@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8641",
   "planId": "2fea08e5-7178-471e-a3b0-773f9852364f",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-02T05:41:29.519Z",
   "submitter": {
     "name": null,
@@ -24,5 +24,14 @@
         "description": "shows.json: the-elaborate-entrance-of-chad-deity-regional-2026.officialUrl"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-02T06:39:44.217Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for the-elaborate-entrance-of-chad-deity-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
