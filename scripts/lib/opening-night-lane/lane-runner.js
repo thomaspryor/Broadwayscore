@@ -439,7 +439,7 @@ async function runLaneNight({
     for (const k of batchKeys) inflightKeys.add(k);
     try {
       const res = await publish.publishLaneReviews({
-        show: show.id, night, rows: batch, ...(takedownArg.length ? { takedown: takedownArg } : {}), ...(remove.length ? { remove: remove.map(({ criticName, outletId, primaryOutlet }) => ({ criticName, outletId, primaryOutletId: primaryOutlet })) } : {}), ledgerDir, ports: makePublishPorts ? makePublishPorts(clock) : publishPorts, now: clock.now, sleep: clock.wait,
+        show: show.id, showRecord: show, night, rows: batch, ...(takedownArg.length ? { takedown: takedownArg } : {}), ...(remove.length ? { remove: remove.map(({ criticName, outletId, primaryOutlet }) => ({ criticName, outletId, primaryOutletId: primaryOutlet })) } : {}), ledgerDir, ports: makePublishPorts ? makePublishPorts(clock) : publishPorts, now: clock.now, sleep: clock.wait,
         openingDate, dryRun, withdrawn: (k) => (withdrawing.get(k) || 0) > mySeq, ...(remove.length ? { onDataPushed: markWithdrawn } : {}), ...(timeZone ? { timeZone } : {}), ...(pollMs ? { pollMs } : {}), ...(publishTimeoutMs ? { timeoutMs: publishTimeoutMs } : {}),
       });
       published.push(res);
@@ -474,7 +474,18 @@ async function runLaneNight({
       // never went live: try again with the next batch. A re-queued row restarts its mid-pass wait, or the 30 s timer
       // below would retry a failing publish every 30 s instead of about once a pass (BRO-7159 review).
       const withdrawnKeys = new Set(res.withdrawn || []); // taken down by a later batch: settled by that batch's removal
-      for (const r of batch) if (!missing.has(r.key) && !withdrawnKeys.has(r.key)) livePublished.set(`${criticKey(r.row.criticName)}|${r.row.outletId}`, r);
+      // BRO-8679: the merge refused these as copies of an original already in the show's rows. Not published, not kept: held
+      // against that original like a copy skipped at scoring time (it comes back if the original is later taken down).
+      const refusedKeys = new Set((res.refused || []).map((x) => x.key));
+      for (const x of res.refused || []) {
+        const r = batch.find((b) => b.key === x.key); if (!r) continue;
+        const takenKey = `${criticKey(r.row.criticName)}|${x.primary}`;
+        seen.add(x.key); awaiting.delete(x.key);
+        skipped.push({ key: x.key, reason: `syndicated copy of the ${x.primary} review by ${r.row.criticName} (refused at merge)` });
+        copySkipped.set(x.key, { takenKey, primary: x.primary, criticName: r.row.criticName });
+        if (manualByKey.has(x.key)) { const e = manualByKey.get(x.key); manualByKey.delete(x.key); holdCopy(e, takenKey, x.primary, r.row.criticName); }
+      }
+      for (const r of batch) if (!missing.has(r.key) && !withdrawnKeys.has(r.key) && !refusedKeys.has(r.key)) livePublished.set(`${criticKey(r.row.criticName)}|${r.row.outletId}`, r);
       // BRO-7891: only a verified-live row is on the site. A dropped row (landed in reviews.json, not in the show JSON)
       // is in neither `missing` nor `verified`: it is not published, and its inbox entry is left to fail and alert.
       const verified = new Set(res.verified || []);
@@ -486,14 +497,14 @@ async function runLaneNight({
         settleCorrections(r.key, 'published', dryRun ? 'dry run' : null, r.row);
       }
       const droppedKeys = new Set(res.dropped || []);
-      for (const r of batch) if (!verified.has(r.key) && !missing.has(r.key) && !droppedKeys.has(r.key) && !withdrawnKeys.has(r.key)) keptKeys.add(r.key);
+      for (const r of batch) if (!verified.has(r.key) && !missing.has(r.key) && !droppedKeys.has(r.key) && !withdrawnKeys.has(r.key) && !refusedKeys.has(r.key)) keptKeys.add(r.key);
       for (const r of batch) {
-        if (withdrawnKeys.has(r.key)) continue;
+        if (withdrawnKeys.has(r.key) || refusedKeys.has(r.key)) continue;
         if (droppedKeys.has(r.key)) settleCorrections(r.key, 'failed', 'landed in reviews.json but not in the regenerated show JSON', r.row);
         else if (!verified.has(r.key) && !missing.has(r.key)) settleCorrections(r.key, 'failed', 'the merge kept the site\'s own row for this review', r.row);
       }
       for (const r of batch) {
-        if (!manualByKey.has(r.key) || verified.has(r.key) || missing.has(r.key) || withdrawnKeys.has(r.key)) continue;
+        if (!manualByKey.has(r.key) || verified.has(r.key) || missing.has(r.key) || withdrawnKeys.has(r.key) || refusedKeys.has(r.key)) continue;
         // dropped: never goes live; else the merge kept the site's own row (same outlet+critic, or same URL)
         if (droppedKeys.has(r.key)) noteInbox(manualByKey.get(r.key), 'failed', 'landed in reviews.json but not in the regenerated show JSON');
         // The merge matches on outlet+critic first, then URL (publish.js mergeShowRows), so the kept row may be another URL.
