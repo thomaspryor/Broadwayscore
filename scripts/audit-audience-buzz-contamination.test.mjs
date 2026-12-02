@@ -151,3 +151,28 @@ describe('PRE_PREVIEW_RATINGS (BRO-8668)', () => {
     assert.deepStrictEqual(bad, []);
   });
 });
+
+describe('purgePreFirstPerformance (BRO-8668)', () => {
+  const { purgePreFirstPerformance } = require('./lib/pre-first-performance.js');
+  const shows = [
+    { id: 'a', openingDate: '2099-01-01' },
+    { id: 'b', openingDate: '2099-01-01', transferOf: 'x' },
+    { id: 'c', openingDate: '2020-01-01' },
+  ];
+  const mk = () => ({ sources: { seatplan: { score: 90, reviewCount: 5 } }, combinedScore: 90, designation: 'Loving', weights: { seatplan: 100 } });
+  test('clears only unopened non-transfer shows, drops grade', () => {
+    const buzz = { a: mk(), b: mk(), c: mk() };
+    const changed = purgePreFirstPerformance(buzz, shows, '2026-12-02');
+    assert.deepStrictEqual(changed.map(c => c.id), ['a']);
+    assert.deepStrictEqual(buzz.a.sources, {});
+    assert.strictEqual(buzz.a.sourcesRemoved, undefined, 'no permanent tombstone');
+    assert.strictEqual(buzz.a.combinedScore, undefined);
+    assert.strictEqual(buzz.b.combinedScore, 90);
+    assert.strictEqual(buzz.c.combinedScore, 90);
+  });
+  test('idempotent', () => {
+    const buzz = { a: mk() };
+    purgePreFirstPerformance(buzz, shows, '2026-12-02');
+    assert.strictEqual(purgePreFirstPerformance(buzz, shows, '2026-12-02').length, 0);
+  });
+});

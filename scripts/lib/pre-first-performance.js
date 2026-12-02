@@ -29,4 +29,24 @@ function todayISO() {
   return new Date().toISOString().slice(0, 10);
 }
 
-module.exports = { firstPerformanceDate, isPreFirstPerformance, todayISO };
+/**
+ * Drop every audience source and the derived grade from buzz records of
+ * unopened shows. Mutates `buzzShows`; returns [{id, sources}] for what changed.
+ */
+function purgePreFirstPerformance(buzzShows, shows, today) {
+  const changed = [];
+  for (const sh of shows) {
+    const rec = buzzShows && buzzShows[sh.id];
+    if (!rec || !isPreFirstPerformance(sh, today)) continue;
+    const srcs = Object.keys(rec.sources || {});
+    if (srcs.length === 0 && rec.combinedScore == null) continue;
+    // Plain delete, no sourcesRemoved tombstone: tombstones are permanent and would block this
+    // show's OWN ratings once it opens. The ratings scrapers skip unopened shows, so nothing refills these.
+    rec.sources = {};
+    delete rec.combinedScore; delete rec.designation; delete rec.weights;
+    changed.push({ id: sh.id, sources: srcs });
+  }
+  return changed;
+}
+
+module.exports = { firstPerformanceDate, isPreFirstPerformance, todayISO, purgePreFirstPerformance };

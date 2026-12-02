@@ -4,6 +4,8 @@
 // lands, instead of CI refusing it after (BRO-6742: plan g named
 // "scripts/ingest-review-from-url.js" and both actions were refused in CI).
 const ALLOWED_SCRIPTS = [
+  // BRO-8668: drop audience sources/grade an unopened show got from an earlier same-title production. Needs --apply in args.
+  'purge-pre-first-performance-buzz.js',
   // BRO-5582: stamp wrongProductionLegacyAudit on legacy wrongProduction flags with no trail.
   // Needs --apply --expect=N in args.
   'backfill-wrongproduction-legacy-audit.js',

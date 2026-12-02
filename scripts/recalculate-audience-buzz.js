@@ -18,7 +18,7 @@ const path = require('path');
 const { calculateCombinedScore, getDesignation, isBroadwayComMarket, isRedditMarket } = require('./lib/audience-weighting');
 const { createAudienceBuzzWriteGuard } = require('./lib/audience-buzz-write-guard');
 const { removeSourceWithTombstone } = require('./lib/reconcile-audience-buzz');
-const { isPreFirstPerformance, todayISO } = require('./lib/pre-first-performance');
+const { isPreFirstPerformance, purgePreFirstPerformance, todayISO } = require('./lib/pre-first-performance');
 
 // Resolve data dir: --data-dir flag > DATA_DIR env > default
 const cliDataDir = process.argv.find(a => a.startsWith('--data-dir='));
@@ -71,23 +71,10 @@ for (const [showId, show] of Object.entries(audienceBuzz.shows)) {
     removeSourceWithTombstone(show, 'reddit', `not a Reddit market (${showData.category})`);
     droppedSource = true;
   }
-  // BRO-8668: once the show has performances, lift OUR tombstones so scrapers and
-  // reconcile may attach its own ratings (tombstones are otherwise permanent).
-  if (showData && !isPreFirstPerformance(showData, today) && show.sourcesRemoved) {
-    for (const [src, why] of Object.entries(show.sourcesRemoved)) {
-      if (String(why).startsWith('BRO-8668')) { delete show.sourcesRemoved[src]; updated++; }
-    }
-    if (Object.keys(show.sourcesRemoved).length === 0) delete show.sourcesRemoved;
-  }
-  // BRO-8668: an unopened show has no audience; drop sources a title-matched
-  // scraper attached from an earlier production (tombstoned so reconcile and the
-  // next scrape's refill don't resurrect them).
-  if (showData && isPreFirstPerformance(showData, today)) {
-    for (const src of Object.keys(show.sources || {})) {
-      console.log(`${showId}: dropping ${src} (no performances before ${showData.previewsStartDate || showData.openingDate})`);
-      removeSourceWithTombstone(show, src, 'BRO-8668: show has no performances yet');
-      droppedSource = true;
-    }
+  // BRO-8668: an unopened show has no audience (shared purge: empties sources, drops the grade).
+  if (showData && isPreFirstPerformance(showData, today) && purgePreFirstPerformance({ [showId]: show }, [showData], today).length) {
+    console.log(`${showId}: dropped audience sources (no performances before ${showData.previewsStartDate || showData.openingDate})`);
+    droppedSource = true;
   }
   const { score, weights } = calculateCombinedScore(show.sources, showInfo);
   if (droppedSource) {
