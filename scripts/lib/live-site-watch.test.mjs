@@ -72,3 +72,13 @@ test('a mix of 5xx outages and timeouts across all pages escalates', () => {
   const down = escalateSiteDown([{ verdict: 'broken', outage: true, problems: ['5xx'] }, { verdict: 'inconclusive', neterr: true, problems: ['t'] }, { verdict: 'broken', outage: true, problems: ['5xx'] }, { verdict: 'inconclusive', neterr: true, problems: ['t'] }]);
   assert.equal(exitCodeFor(down), 1);
 });
+
+test('a bot-challenge page served with HTTP 200 is inconclusive, not broken', () => {
+  const r = j({ status: 200, titleText: 'Just a moment...', badgeCount: 0, textLength: 40 });
+  assert.equal(r.verdict, 'inconclusive');
+});
+test('mixed 5xx and no-answer on every page escalates to a site-down break', () => {
+  const mk = (i) => ({ label: `p${i}`, verdict: 'inconclusive', problems: ['x'], neterr: false, outage: true });
+  const out = escalateSiteDown([1, 2, 3, 4].map(mk));
+  assert.ok(out.every((r) => r.verdict === 'broken'));
+});

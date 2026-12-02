@@ -42,7 +42,7 @@ export function judgeAttempt(metrics, spec) {
   if (metrics.navError) return { verdict: 'inconclusive', neterr: true, problems: [`could not load the page (${metrics.navError})`] };
   const s = metrics.status;
   if (s === 403 || s === 429) return { verdict: 'inconclusive', problems: [`the site answered HTTP ${s}, which looks like a bot block rather than breakage`] };
-  if (BOT_BLOCK.test(metrics.titleText || '') && s !== 200) return { verdict: 'inconclusive', problems: ['a bot-challenge page was served'] };
+  if (BOT_BLOCK.test(metrics.titleText || '')) return { verdict: 'inconclusive', problems: ['a bot-challenge page was served'] };
   if (s >= 500) return { verdict: 'outage', problems: [`the site answered HTTP ${s}`] };
   if (s !== 200) return { verdict: 'broken', problems: [`the page answered HTTP ${s} instead of 200`] };
 

@@ -99,7 +99,7 @@ async function checkPage(browser, vp, spec, shotsDir) {
   const final = combineAttempts(attempts);
   const stats = attempts[attempts.length - 1].stats;
   const neterr = attempts.every((a) => a.neterr);
-  const outage = attempts.every((a) => a.verdict === 'outage');
+  const outage = attempts.every((a) => a.verdict === 'outage' || a.neterr); // any mix of 5xx and no-answer counts as down
   const retried = attempts.slice(0, -1).flatMap((a) => a.problems);
   return { stats, neterr, outage, retried, label: `${spec.label} (${vp.name})`, path: spec.path, viewport: vp.name, ...final, tries: attempts.length };
 }
@@ -138,8 +138,8 @@ async function main() {
   const shotsDir = args.shots ? String(args.shots) : null;
   if (shotsDir) mkdirSync(shotsDir, { recursive: true });
   let browser; let results = [];
+  browser = await launchChromium(); // a launch failure is a broken watcher: let it crash (exit 3) so the workflow fails loudly
   try {
-    browser = await launchChromium();
     const specs = PAGE_SPECS.filter((s) => !args.only || s.path === args.only).slice();
     if (!args.only) { const recent = await recentShowSpec(browser); if (recent && !specs.some((s) => s.path === recent.path)) specs.push(recent); }
     if (args['fixture-broken']) specs.push({ path: '/show/live-site-watch-fixture-does-not-exist', label: 'Fixture (must 404)', minBadges: 0, minText: 0 });
