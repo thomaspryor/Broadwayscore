@@ -1,15 +1,15 @@
 {
   "system": "codex runner",
-  "status": "pass",
-  "lastChecked": "2026-12-01T19:20:17.453Z",
+  "status": "warn",
+  "lastChecked": "2026-12-02T21:37:45.970Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
   "details": [
     {
       "name": "Codex runner: landing cards",
-      "status": "pass",
-      "message": "37 run(s), 3 card(s) landed, 1 crashed mid-card, Claude check $3.75 ($1.25 per landed card) in the last 24h."
+      "status": "warn",
+      "message": "Codex runner crashed on 6 cards: 26 run(s), 4 card(s) landed, 6 crashed mid-card, Claude check $6.31 ($1.58 per landed card) in the last 24h."
     }
   ]
 }
