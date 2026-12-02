@@ -36,6 +36,8 @@ const args = Object.fromEntries(process.argv.slice(2).map((a) => {
   return [k, v.length ? v.join('=') : true];
 }));
 const BASE = String(args['base-url'] || 'https://broadwayscorecard.com').replace(/\/$/, '');
+const STARTED = Date.now();
+const DEADLINE_MS = Number(args['deadline-ms'] ?? 13 * 60 * 1000); // leaves room to route the alert inside the 20-min job limit
 const RETRY_GAP_MS = Number(args['retry-gap-ms'] ?? 60000);
 const BLOCKED_HOSTS = /(^|\.)posthog\.com$|(^|\.)google-analytics\.com$|(^|\.)googletagmanager\.com$|(^|\.)sentry\.io$|(^|\.)clarity\.ms$/;
 const VIEWPORTS = [
@@ -58,8 +60,9 @@ async function collect(context, path) {
     if (isBadSubresource({ sameOrigin, status: r.status(), url: r.url() }) && r.request().resourceType() !== 'document') m.badSubresources.push(`${r.status()} ${r.url().replace(BASE, '')}`);
   });
   try {
-    const resp = await page.goto(BASE + path, { waitUntil: 'networkidle', timeout: 45000 });
+    const resp = await page.goto(BASE + path, { waitUntil: 'load', timeout: 40000 });
     m.status = resp ? resp.status() : 0;
+    await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {}); // a slow idle is not an outage
     m.titleText = await page.title().catch(() => '');
     if (m.status === 200) {
       const dom = await page.evaluate(() => {
@@ -140,9 +143,14 @@ async function main() {
     const specs = PAGE_SPECS.filter((s) => !args.only || s.path === args.only).slice();
     if (!args.only) { const recent = await recentShowSpec(browser); if (recent && !specs.some((s) => s.path === recent.path)) specs.push(recent); }
     if (args['fixture-broken']) specs.push({ path: '/show/live-site-watch-fixture-does-not-exist', label: 'Fixture (must 404)', minBadges: 0, minText: 0 });
-    for (const vp of VIEWPORTS) for (const spec of specs) results.push(await checkPage(browser, vp, spec, shotsDir));
+    for (const vp of VIEWPORTS) for (const spec of specs) {
+      const label = `${spec.label} (${vp.name})`;
+      if (Date.now() - STARTED > DEADLINE_MS) { results.push({ label, path: spec.path, viewport: vp.name, verdict: 'inconclusive', problems: ['skipped: the run hit its time budget before reaching this page'], tries: 0 }); continue; }
+      try { results.push(await checkPage(browser, vp, spec, shotsDir)); }
+      catch (e) { results.push({ label, path: spec.path, viewport: vp.name, verdict: 'inconclusive', problems: [`the check itself failed: ${String(e && e.message || e).slice(0, 160)}`], tries: 0 }); }
+    }
   } catch (e) {
-    results = [{ label: 'check', path: '', viewport: '', verdict: 'inconclusive', problems: [`the check itself failed: ${String(e && e.message || e).slice(0, 160)}`], tries: 0 }];
+    results.push({ label: 'check', path: '', viewport: '', verdict: 'inconclusive', problems: [`the check itself failed: ${String(e && e.message || e).slice(0, 160)}`], tries: 0 });
   } finally { if (browser) await browser.close().catch(() => {}); }
   results = escalateSiteDown(results);
   const code = exitCodeFor(results);
