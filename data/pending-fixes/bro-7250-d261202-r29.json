@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7250-d261202-r29",
   "planId": "72b515ff-ebe3-4443-8594-a96a2bf04054",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-02T08:36:17.717Z",
   "submitter": {
     "name": null,
@@ -92,5 +92,24 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-02T08:41:27.792Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added tuck-everlasting-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added extraordinary-nutcrackers-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added finding-neverland-regional-2027"
+    }
+  ],
+  "executedIn": "ci"
 }
