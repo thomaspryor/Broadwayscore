@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8648-cousins",
   "planId": "80709cc2-92ef-45dc-8782-e0777d82013e",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-02T08:09:26.489351Z",
   "submitter": {
     "name": null,
@@ -55,5 +55,34 @@
         "description": "BRO-8648: url rediscovery (google-serp) swapped this 2024 Broadway stub's url for Peter Marks's 2013 Washington Post review of the Ford's Theatre Our Town (text and url are the DC production); not in reviews.json. The Post's 2024 Broadway review is washpost--naveen-kumar.json."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-02T09:25:18.320Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "back-to-the-future-west-end-2021/guardian--arifa-akbar.json duplicateClearReason: write guard kept null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "clearing duplicateOf needs a duplicateClearReason edit first (else the write guard restores it)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "back-to-the-future-west-end-2021/guardian--arifa-akbar.json duplicateTextOf: \"guardian--paul-raven.json\" -> null"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted back-to-the-future-west-end-2021/guardian--paul-raven.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted our-town-2024/washpost--peter-marks.json"
+    }
+  ],
+  "executedIn": "ci"
 }
