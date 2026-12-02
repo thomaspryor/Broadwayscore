@@ -424,6 +424,12 @@ if (reviewsData) {
       // Rebuild SAME-ARTICLE TWIN keeps the first near-identical file per outlet (BRO-5726).
       inReviews++;
       info(`${file} — deduped by the rebuild (same text as another file at ${data.outletId})`);
+    } else if (data.duplicateTextOf && parsed.get(data.duplicateTextOf) && fileInReviews(parsed.get(data.duplicateTextOf))) {
+      // Rebuild skips a duplicateTextOf file whose target is included
+      // (skippedDuplicateText, duplicate-of-exclusion.js); the review is live
+      // under the target (BRO-8646: the-ferryman df-reviews -> reclining-standards).
+      inReviews++;
+      info(`${file} — deduped by the rebuild (duplicateTextOf ${data.duplicateTextOf}, which is in reviews.json)`);
     } else {
       fail(`${file} — scored but MISSING from reviews.json (rebuild needed)`);
       missingFromReviews++;
