@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8592",
   "planId": "72e37931-746a-4a3d-8556-6b4507aef063",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-02T03:03:59.478Z",
   "submitter": {
     "name": null,
@@ -77,5 +77,44 @@
         "description": "back-to-the-future-west-end-2021/timeout-london--andrzej-lukowski.json: _duplicateOfCleared"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-02T04:23:32.774Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-audience-2015/huffpost--steven-suskin.json duplicateTextOf: \"huffpost--michael-giltz.json\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "back-to-the-future-west-end-2021/timeout-london--andrzej-lukowski.json duplicateTextOf: \"timeout-london--adam-feldman.json\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-audience-2015/huffpost--michael-giltz.json duplicateOf: null -> \"huffpost--steven-suskin.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "back-to-the-future-west-end-2021/timeout-london--adam-feldman.json duplicateOf: null -> \"timeout-london--andrzej-lukowski.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-snow-geese-2013/huffpost--steven-suskin.json _duplicateOfCleared: \"auto:2026-04-12 different critics (steven suskin vs danny groner)\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-audience-2015/huffpost--steven-suskin.json _duplicateOfCleared: \"auto:2026-04-12 different critics (steven suskin vs michael giltz)\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "back-to-the-future-west-end-2021/timeout-london--andrzej-lukowski.json _duplicateOfCleared: \"auto:2026-04-12 reference file missing\" -> null"
+    }
+  ],
+  "executedIn": "ci"
 }

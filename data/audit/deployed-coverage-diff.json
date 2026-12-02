@@ -1,13 +1,64 @@
 {
-  "generatedAt": "2026-12-02T03:26:11.662Z",
+  "generatedAt": "2026-12-02T06:51:08.445Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 369,
-  "clean": 369,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "checked": 373,
+  "clean": 370,
+  "defective": 3,
+  "byType": {
+    "score-drift": 3
+  },
+  "shows": [
+    {
+      "showId": "inter-alia-2026",
+      "title": "Inter Alia",
+      "openingDate": "2026-12-01",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 74.66 vs local 74.47 (Δ0.19)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 19,
+      "deployedCount": 19,
+      "firstDefectAt": "2026-12-02T05:16:09.522Z"
+    },
+    {
+      "showId": "a-masked-ball-off-west-end-2026",
+      "title": "A Masked Ball",
+      "openingDate": "2026-11-30",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 72 vs local 71.67 (Δ0.33)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 3,
+      "deployedCount": 3,
+      "firstDefectAt": "2026-12-02T06:50:57.322Z"
+    },
+    {
+      "showId": "sophies-surprise-christmas-party-off-west-end-2026",
+      "title": "Sophie's Surprise Christmas Party",
+      "openingDate": "2026-11-13",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 84.25 vs local 83.67 (Δ0.58)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 10,
+      "deployedCount": 12,
+      "firstDefectAt": "2026-12-02T06:50:57.322Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

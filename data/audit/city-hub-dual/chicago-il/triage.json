@@ -53,6 +53,18 @@
    "status": "",
    "item": "show:hayward-regional-2026:closing-date",
    "reason": "Already corrected before triage: shows.json closingDate is 2026-11-22 (closingDateUpdatedAt 2026-11-18, sourced from steppenwolf.org), matching the page; the audit saw the stale 2026-11-15 snapshot. BRO-7677."
+  },
+  "review:a-chorus-line-regional-2023|https://chicagotheaterandarts.com/2023/09/11/for-the-love-of-dance|jodie jacobs:byline": {
+   "verdict": "confirmed",
+   "status": "fixed",
+   "item": "review:a-chorus-line-regional-2023|https://chicagotheaterandarts.com/2023/09/11/for-the-love-of-dance|jodie jacobs:byline",
+   "reason": "Post footer: sign-off and category name Reno Lovison (Guest Reviewer); Jodie Jacobs is the editor account that posted it. Re-credited by pending-fix plan bro-8640; byline-from-text.js now reads the guest credit for this outlet. BRO-8640."
+  },
+  "show:alls-well-that-ends-well-regional-2022:title-spelling": {
+   "verdict": "confirmed",
+   "status": "fixed",
+   "item": "show:alls-well-that-ends-well-regional-2022:title-spelling",
+   "reason": "Chicago Tribune review prints \"All's Well That Ends Well\"; retitled by pending-fix plan bro-8640 (retitle-show). The weekly audit's own title fixes now plan as retitle-show (they were refused as data-edits, so the W49 auto-plan was never written). BRO-8640."
   }
  }
 }

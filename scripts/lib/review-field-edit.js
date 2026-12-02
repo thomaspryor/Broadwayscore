@@ -747,6 +747,12 @@ function unexpectedChanges(before, after, field, expectedKeys = []) {
   if (field === 'duplicateClearReason' && after && after[field] != null) {
     for (const k of ['duplicateOf', 'duplicateReason']) if (after[k] == null) expected.add(k);
   }
+  // BRO-8654: clearing the stale _duplicateOfCleared note on a file that still points at its same-url
+  // sibling makes the guard stamp the pointer's own reason when it had none (value-aware, like above).
+  if (field === '_duplicateOfCleared' && after && after[field] == null && after.duplicateOf != null
+    && (before || {}).duplicateReason == null && after.duplicateReason === 'url-collision-detected-at-write') {
+    expected.add('duplicateReason');
+  }
   if (field === 'duplicateOf' && after && after[field] != null) {
     if (after.duplicateReason === 'url-collision-detected-at-write') expected.add('duplicateReason');
     if (after.duplicateClearReason == null) expected.add('duplicateClearReason');

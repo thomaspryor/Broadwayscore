@@ -81,6 +81,7 @@ function main() {
       const d = chromeRollbackDecision({ current: data, prior }); // re-decide under the lock
       if (!d.ok) { bump(`skipped_${d.reason}`); return; }
       Object.assign(data, d.patch);
+      data._allowTextShrink = 'gap-recovery rollback: the accepted text gained only page chrome'; // BRO-8646
       const w = persistReviewViaSafeWrite({ filePath, data, trailingNewline: true });
       const disk = JSON.parse(fs.readFileSync(filePath, 'utf8'));
       if (!w.wrote || disk.fullText !== prior.fullText) { bump(`refused_${w.skipped || 'text_not_restored'}`); return; }

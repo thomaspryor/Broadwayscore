@@ -69,7 +69,7 @@ const MARKET = MARKET_ARG ? MARKET_ARG.split('=')[1] : 'broadway'; // 'broadway'
 const SEND_TO_ARG = process.argv.find(a => a.startsWith('--send-to='));
 const SEND_TO = SEND_TO_ARG ? SEND_TO_ARG.split('=')[1] : null; // Preview mode: send to single email only
 // --shows=ID1,ID2,... — restrict broadcast to this exact set of show IDs.
-// Used by opening-night-broadcast.yml to enforce its readiness gate (15+ reviews) which is
+// Used by opening-night-broadcast.yml to enforce its readiness gate (Broadway 10+ reviews) which is
 // stricter than this script's internal MIN_REVIEWS. Without this allow-list, a workflow run
 // triggered for one ready show would re-discover and broadcast every other recently-opened
 // show in the same market that meets only the looser internal threshold.
@@ -120,7 +120,7 @@ const SITE_NAME = siteNameForMarket(MARKET);
 // Readiness floors live in scripts/lib/score-confidence-gate.js (BRO-6242), shared
 // with the social autopost so "the reviews are in" means the same thing everywhere.
 const { evaluateScoreConfidence, getConfidenceFloors, draftMayProceed } = require('./lib/score-confidence-gate');
-const { evaluateBroadcastReadiness } = require('./lib/broadcast-readiness');
+const { evaluateBroadcastReadiness, BROADWAY_MIN, WEST_END_MIN } = require('./lib/broadcast-readiness');
 
 
 function loadJSON(filePath) {
@@ -221,7 +221,7 @@ function selectCandidateShows(showsList, sentShows, { updateUnsent, lookbackDays
   let shows = findRecentlyOpenedShows(showsList, lookbackDays);
   if (shows.length === 0) return { shows, emptyReason: 'No recently opened shows — nothing to broadcast' };
   // Apply --shows allow-list (if provided). The workflow uses this to enforce its
-  // stricter readiness gate (15+ scored reviews) — see SHOWS_ARG comment above.
+  // stricter readiness gate (Broadway 10+ scored reviews) — see SHOWS_ARG comment above.
   if (!allowedIds) return { shows, emptyReason: '' };
   const before = shows.length;
   shows = shows.filter(s => allowedIds.has(s.id || s.slug));
@@ -552,7 +552,7 @@ async function main() {
 
   if (readyShows.length === 0) {
     const f = getConfidenceFloors(MARKET);
-    console.log(`\nNo shows are ready for broadcast (a draft needs the readiness gate: Broadway 15+ scored reviews and an aggregator, West End 12+; a preview or a returning production also needs ${f.total}+ reviews, ${f.t1}+ T1, ${f.t2}+ T2, ${f.highConfidence}+ high-confidence)`);
+    console.log(`\nNo shows are ready for broadcast (a draft needs the readiness gate: Broadway ${BROADWAY_MIN}+ scored reviews and an aggregator, West End ${WEST_END_MIN}+; a preview or a returning production also needs ${f.total}+ reviews, ${f.t1}+ T1, ${f.t2}+ T2, ${f.highConfidence}+ high-confidence)`);
     process.exit(0);
   }
 

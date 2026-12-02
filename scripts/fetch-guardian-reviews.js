@@ -38,6 +38,7 @@ const https = require('https');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { setExtractedScore } = require('./lib/score-routing');
 const { isArticleOutsideProductionWindow } = require('./lib/date-guard');
+const { applyGuardianApiDate, markGuardianDateAsked } = require('./lib/guardian-api-result');
 const { shouldSkipWrongProductionAudit } = require('./lib/review-guards');
 const { invalidateWrongProductionAutoClear } = require('./lib/review-write-guard');
 const { guardianFetchEligibility, shouldFailRun } = require('./lib/guardian-fetch-eligibility');
@@ -358,8 +359,12 @@ function updateReviewFile(review, apiResult) {
     standfirst: apiResult.standfirst,
     starRating: apiResult.starRating,
     webUrl: apiResult.webUrl,
+    webPublicationDate: apiResult.webPublicationDate || null,
     fetchedAt: new Date().toISOString(),
   };
+  // BRO-8655: the API's own date replaces an empty or provisional publishDate.
+  const dateChange = applyGuardianApiDate(data, apiResult.webPublicationDate);
+  if (dateChange.action === 'set') console.log(`  📅 publishDate ${dateChange.from || '(none)'} -> ${dateChange.to} (Guardian API)`);
   applyGuardianPublication(data, apiResult.publication);
   // BRO-7593: the Guardian filed it as a feature/news/comment, not a review.
   const toneReason = applyGuardianTone(data, { tags: apiResult.tags || [], starRating: apiResult.starRating });
@@ -367,6 +372,18 @@ function updateReviewFile(review, apiResult) {
 
   if (!CLI.dryRun) {
     persistReviewSnapshot({ filePath: review.filePath, data: data });
+  }
+}
+
+/**
+ * BRO-8655 review: a rating-only row whose API call returned no usable article records
+ * that its date was asked, so needsApiDate does not re-queue it every run. Transient API
+ * errors are not recorded (they retry).
+ */
+function recordDateAsked(review) {
+  if (review.mode !== 'rating-only' || !review.existingData) return;
+  if (markGuardianDateAsked(review.existingData) && !CLI.dryRun) {
+    persistReviewSnapshot({ filePath: review.filePath, data: review.existingData });
   }
 }
 
@@ -443,11 +460,12 @@ async function main() {
         } else {
           console.log(`  WARNING: Text too short (${result.text.length} chars)`);
           stats.failed++;
+          recordDateAsked(review);
         }
       } else {
         console.log(`  FAILED: ${result.error}`);
         stats.failed++;
-        if (/could not be found/i.test(result.error || '')) stats.notFound++;
+        if (/could not be found/i.test(result.error || '')) { stats.notFound++; recordDateAsked(review); }
         else stats.apiErrors++;
       }
     } catch (e) {

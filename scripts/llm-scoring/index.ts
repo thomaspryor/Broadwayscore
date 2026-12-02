@@ -2294,7 +2294,13 @@ async function main(): Promise<void> {
     // BRO-4430: the selection stripped trailing site chrome (booking calendar,
     // "Latest News") from the stored text; score that, not the raw page.
     const strippedSelection = strippedFullTextSelection(reviewFile, scorableText);
-    if (strippedSelection) reviewFile.fullText = strippedSelection;
+    // BRO-8646: scored only. saveReviewFile puts the stored body back (the
+    // same __preTrimFullText path the multi-show trim uses, BRO-5294): a
+    // scoring run never changes fullText.
+    if (strippedSelection) {
+      if (typeof (reviewFile as any).__preTrimFullText !== 'string') (reviewFile as any).__preTrimFullText = reviewFile.fullText;
+      reviewFile.fullText = strippedSelection;
+    }
     if (scorableText && reviewFile.fullText && reviewFile.fullText.length >= 100) {
       // Use the REAL show title from shows.json (not a hyphens-to-spaces synthesis
       // of the showId). This mirrors the call in getScorableText() a few lines up.

@@ -199,7 +199,7 @@ function _cli() {
       const base = have.has('1') ? show(1, p) : null;
       const { merged, winner, conflicts, groupFrom } = mergeReviewJson(base, show(upStage, p), show(wfStage, p), { tie });
       fs.writeFileSync(p, JSON.stringify(merged, null, 2) + '\n');
-      git(['add', '--', p]);
+      git(['add', '--sparse', '--', p]); // --sparse: p may sit outside a sparse lane checkout's cone (_pending/<show>/)
       process.stderr.write(`  three-way merged ${p} (conflicts -> ${winner}: ${conflicts.join(', ') || 'none'}`
         + `${groupFrom ? `; text state from ${groupFrom}` : ''})\n`);
       process.stdout.write(p + '\n');

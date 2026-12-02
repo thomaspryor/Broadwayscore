@@ -30,14 +30,14 @@
  */
 
 // Broadway floors out around 13 scored reviews; median ~29. West End median is
-// ~16 with a long tail of legit 8-15-review straight plays. 12 catches every
+// ~16 with a long tail of legit 8-12-review straight plays. 12 catches every
 // major WE opening (Beetlejuice 29, Sinatra 29, War Horse 26, Glengarry 26,
 // Les Liaisons 25, John Proctor 18, Teeth 'n' Smiles 21) while filtering the
 // thin 2-11-review fringe. The script's 3 T1 / 2 T2 / 6 hi-conf gate is the
 // real quality floor; this count is just a coarse "enough has landed" pre-check.
 const { isLaneReview } = require('./opening-night-lane/trust-model');
 
-const BROADWAY_MIN = 15;
+const BROADWAY_MIN = 10; // BRO-8658 (owner 2026-12-02): the opening-night draft is made at 10 live scored reviews
 const WEST_END_MIN = 12;
 
 /** A scored row the opening-night lane found through an aggregator roundup (BRO-6623). */

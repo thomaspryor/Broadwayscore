@@ -31,7 +31,7 @@
  * scheduled run.
  *
  * Usage:
- *   node scripts/audit-creative-team-serp.js [--limit=N] [--show=ID] [--fix] [--adjudicate] [--include-verified]
+ *   node scripts/audit-creative-team-serp.js [--limit=N] [--show=ID] [--closed-within-days=N] [--fix] [--adjudicate] [--include-verified]
  *
  * Checkpoints to data/audit/creative-team-serp-audit.json every 5 shows —
  * safe to interrupt and re-run; already-audited members are skipped via the
@@ -49,6 +49,7 @@ const { loadShows, saveShows } = require('./lib/shows-write-guard');
 const { serpCensusPreflight } = require('./lib/serp-census-preflight');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
+const { isCreativeAuditTarget } = require('./lib/creative-team-audit-targets');
 
 const USAGE = `audit-creative-team-serp.js — Retro-audit creativeTeam entries that predate the 2026-05-26 SERP guard.
 
@@ -65,13 +66,17 @@ const FIX = args.includes('--fix');
 const FRESH = args.includes('--fresh');
 const ADJUDICATE = args.includes('--adjudicate');
 const INCLUDE_VERIFIED = args.includes('--include-verified');
+const closedWithinArg = args.find(a => a.startsWith('--closed-within-days='));
+const CLOSED_WITHIN_DAYS = closedWithinArg ? Number(closedWithinArg.split('=')[1]) : 0;
+if (!Number.isInteger(CLOSED_WITHIN_DAYS) || CLOSED_WITHIN_DAYS < 0) {
+  console.error(`--closed-within-days needs a whole number of days >= 0, got "${closedWithinArg}"`);
+  process.exit(2);
+}
 const limitArg = args.find(a => a.startsWith('--limit='));
 const LIMIT = limitArg ? parseInt(limitArg.split('=')[1], 10) : null;
 const showArg = args.find(a => a.startsWith('--show='));
 const SHOW_ID = showArg ? showArg.split('=')[1] : null;
 
-const ACTIVE = new Set(['open', 'previews', 'upcoming', 'announced']);
-const NON_IBDB_CATEGORIES = new Set(['off-broadway', 'west-end', 'off-west-end']);
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -234,14 +239,10 @@ async function main() {
   const showsData = loadShows();
   const checkpoint = loadCheckpoint();
 
-  let targets = showsData.shows.filter(s =>
-    ACTIVE.has(s.status) &&
-    NON_IBDB_CATEGORIES.has(s.category) &&
-    !s.ibdbUrl &&
-    (s.creativeTeam || []).length > 0 &&
-    (INCLUDE_VERIFIED || !s.creativeTeam.every(m => m._source))
-  );
-  if (SHOW_ID) targets = targets.filter(s => s.id === SHOW_ID || s.slug === SHOW_ID);
+  // BRO-8655: closed shows too, when --closed-within-days=N (or --show) asks.
+  let targets = showsData.shows.filter(s => isCreativeAuditTarget(s, {
+    closedWithinDays: CLOSED_WITHIN_DAYS, includeVerified: INCLUDE_VERIFIED, showId: SHOW_ID,
+  }));
   if (LIMIT) targets = targets.slice(0, LIMIT);
 
   console.log(`Auditing ${targets.length} shows (${targets.reduce((n, s) => n + s.creativeTeam.length, 0)} members)\n`);

@@ -16,7 +16,9 @@
  *      content contract: review files, _pending/ files, failed-fetches.json),
  *      or lane-recordings/ .gz/.jsonl recordings.
  * Untracked new files are listed with `ls-files --others --exclude-standard`,
- * so a sparse checkout's skip-worktree entries are never touched.
+ * so a sparse checkout's skip-worktree entries are never touched; new files
+ * outside the sparse cone (_pending/<show>/ beside a <show>/ checkout) are
+ * staged with --sparse.
  *
  * Writers that know exactly which files they wrote stage those paths instead
  * (review-texts-checkpoint.checkpointReviewTexts).
@@ -48,7 +50,9 @@ function stageReviewTexts(repoDir) {
   const untracked = git(['ls-files', '-z', '--others', '--exclude-standard']).split('\0').filter(Boolean);
   const added = untracked.filter(isStageableNewPath);
   const skipped = untracked.filter((p) => !isStageableNewPath(p));
-  for (let i = 0; i < added.length; i += 500) git(['add', '--', ...added.slice(i, i + 500)]);
+  // --sparse: a lane checkout is sparse (just <show>/) but also writes _pending/<show>/; without it git refuses every
+  // path outside the cone and the whole push fails (The Dead, 1904 lane, 2026-12-01). A no-op in a full checkout.
+  for (let i = 0; i < added.length; i += 500) git(['add', '--sparse', '--', ...added.slice(i, i + 500)]);
   return { added, skipped };
 }
 

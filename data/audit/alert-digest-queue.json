@@ -160,20 +160,6 @@
     "queuedAt": "2026-12-01T20:40:19.035Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 25 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +19 more). Checked 2026-12-01.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-01T22:41:10.451Z"
-  },
-  {
     "conditionKey": "live-data-test:tests/unit/duplicate-images-live-data.test.mjs::real data: no byte-identical art across unrelated, unlinked shows",
     "title": "Live-data test failing: real data: no byte-identical art across unrelated, unlinked shows (tests/unit/duplicate-images-live-data.test.mjs) — still happening after 3 days",
     "description": "Filed BRO-8635: this has been happening for 3+ days without clearing.\n\ncheck-corpus-drift.yml \"Live-data assertions\" step: node:test \"real data: no byte-identical art across unrelated, unlinked shows\" in tests/unit/duplicate-images-live-data.test.mjs is red against the live corpus.\n\nExpected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'a-christmas-story-regional-2026 | jesus-christ-superstar-regional-2027 (/images/shows/a-christmas-story-regional-2026/thumbnail.webp, /images/shows/jesus-christ-superstar-regional-2027/thumbnail.webp)',\n+   'a-christmas-story-regional-2026 | jesus-christ-superstar-regional-2027 (/images/shows/a-christmas-story-regional-2026/poster.webp, /images/shows/jesus-christ-superstar-regional-2027/poster.webp)'\n+ ]\n- []\n",
@@ -256,6 +242,20 @@
     "queuedAt": "2026-12-01T22:27:48.046Z"
   },
   {
+    "conditionKey": "opening-night-lane-summary:inter-alia-2026:2026-12-01",
+    "title": "Opening-night lane for inter-alia-2026: 0 unpublished, 4 failed, 43 errors",
+    "description": "passes 125, admitted 19\nfailed: https://1minutecritic.com/a-kidman-carol-off-broadway-review (score failed for good after 1 attempt(s): scorer rejected the review: wrong_show)\nfailed: https://playbill.com/article/reviews-what-do-the-critics-think-of-inter-alia-on-broadway (score failed for good after 1 attempt(s): not a review: roundup page (Playbill critics-think-of roundup))\nfailed: https://nysun.com/article/schumer-defeats-van-hollen-in-leadership-skirmish-guaranteeing-return-as-majority-leader (score failed for good after 1 attempt(s): scorer rejected the review: wrong_show)\nfailed: https://broadwayworld.com/article/Review-Roundup-Rosamund-Pike-Stars-in-INTER-ALIA-on-Broadway-20261201 (score failed for good after 1 attempt(s): not a review: roundup page (BroadwayWorld Review-Roundup article (multi-outlet quote compilation)))\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed",
+    "severity": "warn",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-02T06:10:09.846Z"
+  },
+  {
     "conditionKey": "land-preexisting:tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSou#ad3822e302",
     "title": "Test red on main: hub shows with a closingDate carry a closingDateSource [testCodeFailure]",
     "description": "tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSource [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/job/linear-BRO-8638-mx5a0g4g. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46761677286",
@@ -311,6 +311,20 @@
     "queuedAt": "2026-12-02T00:20:34.074Z"
   },
   {
+    "conditionKey": "opening-night-lane-summary:the-dead-1904-off-broadway-2026:2026-12-01",
+    "title": "Opening-night lane for the-dead-1904-off-broadway-2026: 0 unpublished, 12 failed, 829 errors",
+    "description": "passes 96, admitted 3\nfailed: https://adriandimanlig.com/the-hangover-report-irish-reps-immersive-the-dead-1904-gently-and-richly-engages-all-the-senses (incomplete card (no criticName, publishDate), attempt 3/3; held from publish)\nfailed: https://cititour.com/NYC_Broadway/The-Dead-1904/924 (incomplete card (no publishDate), attempt 3/3; held from publish)\nfailed: https://northjersey.com/story/entertainment/theater/2016/12/09/theater-review-home-dead/95105558 (incomplete card (no criticName), attempt 3/3; held from publish)\nfailed: https://hollywoodreporter.com/review/dead-1904-954670 (fetch failed for good after 5 attempt(s): All scraping methods failed)\nfailed: https://amny.com/entertainment/the-dead-1904-review-a-fun-immersive-production-1.12724987 (fetch failed for good after 5 attempt(s): All scraping methods failed)\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: show-score: https://nytimes.com/2016/12/08/theater/the-dead-1904-review.html: fetch deferred (pre-embargo direct-only window), retry at 2026-12-02T01:34:40.111Z: Direct fetch failed: 403\nerror: show-score: https://timeout.com/newyork/blog/theater-review-the-dead-1904-invites-audiences-to-a-joycean-party-120816: lane writer: write refused (date_implausible)\nerror: show-score: https://hollywoodreporter.com/review/dead-1904-954670: fetch deferred (pre-embargo direct-only window), retry at 2026-12-02T01:34:47.697Z: Direct fetch returned wrong page\nerror: show-score: https://amny.com/entertainment/the-dead-1904-review-a-fun-immersive-production-1.12724987: fetch deferred (pre-embargo direct-only window), retry at 2026-12-02T01:34:48.405Z: Direct fetch returned wrong page",
+    "severity": "warn",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-02T06:09:42.363Z"
+  },
+  {
     "conditionKey": "review-gap:opening-window:robin-hood-and-the-merry-mandem-off-west-end-2026",
     "title": "Review gap — \"Robin Hood and the Merry Mandem\" missing 1 cited review(s)",
     "description": "Robin Hood and the Merry Mandem (robin-hood-and-the-merry-mandem-off-west-end-2026): 1 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=robin-hood-and-the-merry-mandem-off-west-end-2026 --checkpoint --ingest-missing",
@@ -325,20 +339,6 @@
     "queuedAt": "2026-12-02T03:25:43.667Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-02.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-02T03:25:55.278Z"
-  },
-  {
     "conditionKey": "star-band:regressions",
     "title": "Star-band detector: 12 review(s) flagged for anchored re-score",
     "description": "{\"unanchored\":12} across the whole corpus, by market {\"broadway\":198,\"west-end\":337,\"regional\":84,\"tour\":8}. Each was flagged needsRescore and the normal drain repairs it, no action needed.\n- [unanchored] the-thanksgiving-play-2023/nyt-theater--jonathan-mandell.json A band 89-94\n- [unanchored] my-fair-lady-2018/theatre-reviews-limited--joseph-verlezza.json A band 89-94\n- [unanchored] once-on-this-island-2017/bobs-theater-blog--robert-sholiton.json B+ band 77-82\n- [unanchored] m-butterfly-2017/bobs-theater-blog--robert-sholiton.json C+ band 59-64\n- [unanchored] american-psycho-2016/guardian--alexis-soloski.json 4/5 stars band 71-90\n- [unanchored] what-the-animals-say-off-west-end-2026/uktw--uk-theatre-web.json 4/5 band 71-90\n- [unanchored] the-importance-of-being-oscar-off-west-end-2026/thereviewshub--the-reviews-hub-yorkshire-and-north-east.json 70% band 65-75\n- [unanchored] the-silence-and-the-noise-off-west-end-2026/uktw--uk-theatre-web.json 5/5 band 91-100\n- [unanchored] hex-west-end-2022/express-uk--neil-norman.json 3/5 stars band 51-70\n- [unanchored] mlimas-tale-off-broadway-2018/bobs-theater-blog--robert-sholiton.json B- band 65-70",
@@ -351,5 +351,143 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-02T03:42:33.525Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source",
+    "title": "Live-data test failing: each current or upcoming off-West-End venue has its own source (tests/unit/london-venue-source-coverage.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"each current or upcoming off-West-End venue has its own source\" in tests/unit/london-venue-source-coverage.test.mjs is red against the live corpus.\n\nMissing venue sources: Underbelly Boulevard\n+ actual - expected\n\n+ [\n+   'Underbelly Boulevard'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source",
+    "fields": [],
+    "queuedAt": "2026-12-02T04:49:13.342Z"
+  },
+  {
+    "conditionKey": "land:land/job/linear-BRO-8646-mx5mb6hu",
+    "title": "Landing blocked: unit-tests-node red on land/job/linear-BRO-8646-mx5mb6hu",
+    "description": "land.yml did not land land/job/linear-BRO-8646-mx5mb6hu: the unit-tests-node gate went red at cd09ad2f32. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46812388957",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/job/linear-BRO-8646-mx5mb6hu"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "cd09ad2f322947ba75515982f8c035b19bcc6c6d"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46812388957"
+      }
+    ],
+    "queuedAt": "2026-12-02T05:06:14.409Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8658",
+    "title": "Landing blocked: lint-workflows red on land/bro-8658",
+    "description": "land.yml did not land land/bro-8658: the lint-workflows gate went red at c7a1396126. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46819707905",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8658"
+      },
+      {
+        "name": "gate",
+        "value": "lint-workflows"
+      },
+      {
+        "name": "tip",
+        "value": "c7a139612699f1eee0dcd0d6796a0b577d29fd33"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46819707905"
+      }
+    ],
+    "queuedAt": "2026-12-02T06:20:32.490Z"
+  },
+  {
+    "conditionKey": "pending-unrecoverable:the-dead-1904-off-broadway-2026",
+    "title": "1 review(s) for the-dead-1904-off-broadway-2026 stuck in _pending with no text and no byline",
+    "description": "replay-pending-bylines.js could not recover these _pending stubs (no body, no byline, re-fetch gave nothing usable). Rebuild never reads _pending, so they are missing from the site.\n- talkinbroadway--57577fc1.json (talkinbroadway): fetch failed: All scraping methods failed https://www.talkinbroadway.com/page/ob/12_01_26.html",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-02T06:53:17.931Z"
+  },
+  {
+    "conditionKey": "opening-night-fulltext-mentions-show:inter-alia-2026",
+    "title": "Content mismatch on Inter Alia",
+    "description": "bobs-theater-blog/Unknown (bobs-theater-blog--unknown.json) SHIPPED but fullText never mentions 'Inter Alia' (2538 chars): https://gotham-playgoer.blogspot.com/2026/11/inter-alia.html",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-02T06:43:52.529Z"
+  },
+  {
+    "conditionKey": "broadcast-gate:checklist:inter-alia-2026",
+    "title": "Opening-night email draft on hold: a quality check flagged a review",
+    "description": "The opening-night email draft is on hold because the automatic quality check flagged at least one review (for example, a review of a different production). Nothing is sent while it is on hold. If the draft has not been made by 10am ET the day after opening, it is made anyway then and you get an email listing which reviews to check before you press Send.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Show",
+        "value": "Inter Alia"
+      }
+    ],
+    "queuedAt": "2026-12-02T06:43:52.800Z"
+  },
+  {
+    "conditionKey": "corpus-drift:orphan-production-clusters",
+    "title": "Corpus drift: wrongProduction reviews of a production missing from shows.json (cluster baseline-diff)",
+    "description": "check-corpus-drift.js audit \"orphan-production-clusters\" (node scripts/cluster-orphan-productions.js --gate) has been drifting. Latest output:\n\norphan wrongProduction reviews: 532; clusters: 381; clusters >=3: 32 (124 reviews)\nFAIL: 1 orphan production cluster(s) new or grown vs baseline (a production is missing from shows.json):\n  wonderfultown|broadway count=4 baseline=3 hosts=wonderful-town-2003",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-02T06:54:24.273Z"
   }
 ]

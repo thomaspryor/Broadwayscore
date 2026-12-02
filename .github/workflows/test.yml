@@ -2826,7 +2826,7 @@ on:
       # 18 live instances while wiring BRO-2647. scripts/audit-test-yml-manifest-paths.js
       # is now a BLOCKING gate so this list can never silently drift again.
       - 'scripts/llm-scoring/openai-leg-model.test.mjs'
-      # Market-aware broadcast readiness gate (Broadway 15+agg, West End 12) + its
+      # Market-aware broadcast readiness gate (Broadway 10+agg, West End 12) + its
       # colocated test (runs in the scripts/lib/*.test.mjs glob step). Path-listed
       # so an edit triggers CI per feedback_test_yml_push_path_allowlist.
       - 'scripts/fantasy-weekly-email.js'

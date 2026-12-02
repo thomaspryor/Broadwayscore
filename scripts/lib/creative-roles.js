@@ -102,4 +102,39 @@ function getCategoriesForRole(role) {
   return [];
 }
 
-module.exports = { ROLE_TO_CATEGORIES, EXCLUDED_DIRECTOR_ROLES, getCategoriesForRole };
+/**
+ * BRO-8655: performer labels that belong in show.cast, never show.creativeTeam.
+ * Inter Alia (Wyndham's 2026) shipped "Rosamund Pike: Starring" as a creative
+ * credit. "Casting" / "Casting Director" are crew and are not matched.
+ */
+const CAST_ROLE_RE = /^(?:starring|stars?|co-?starring|cast|full cast|featuring|with|lead|leads|lead actor|lead actress|actor|actress|performer|performers|performed by)$/i;
+
+/** True when a creativeTeam role is a performer label (see CAST_ROLE_RE). */
+function isCastRole(role) {
+  return CAST_ROLE_RE.test(String(role || '').trim());
+}
+
+/**
+ * BRO-8655: a credit whose "name" is a role word or a placeholder (Rheology
+ * Off-Broadway 2026 shipped {name: "Playwright", role: "Book Writer"}).
+ * "Various" stays legal: jukebox shows credit "Music & Lyrics: Various".
+ */
+const PLACEHOLDER_NAMES = new Set(['tba', 'tbc', 'tbd', 'unknown', 'n/a', 'none', 'creative team', 'performer',
+  'performers', 'starring', 'cast', 'producer', 'producers', ...Object.keys(ROLE_TO_CATEGORIES).map((r) => r.toLowerCase())]);
+
+/** True when a creativeTeam member's name is a role word or placeholder, not a person. */
+function isPlaceholderCreditName(name) {
+  return PLACEHOLDER_NAMES.has(String(name || '').trim().toLowerCase());
+}
+
+/**
+ * BRO-8655: write-time gate for a creativeTeam row. Refuses performers (cast[] holds them)
+ * and role words or placeholders in the name slot, the shapes validate-data.js warns about.
+ * Pair with ibdb-dates.js isValidCreativeTeamName for junk-name checks.
+ */
+function isCreativeCreditAllowed(member) {
+  if (!member || typeof member.name !== 'string') return false;
+  return !isCastRole(member.role) && !isPlaceholderCreditName(member.name);
+}
+
+module.exports = { ROLE_TO_CATEGORIES, EXCLUDED_DIRECTOR_ROLES, getCategoriesForRole, isCastRole, isPlaceholderCreditName, isCreativeCreditAllowed };

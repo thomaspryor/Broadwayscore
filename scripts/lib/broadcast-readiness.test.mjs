@@ -44,10 +44,15 @@ test('Broadway: below BROADWAY_MIN fails even with an aggregator', () => {
   assert.match(v.reason, /scored reviews/);
 });
 
-test('West End threshold (12) is looser than Broadway (15) — distribution-driven', () => {
-  // A 13-review WE play is ready; the same 13-review count on Broadway is not.
-  assert.equal(evaluateBroadcastReadiness(scored(13), 'west-end').ready, true);
-  assert.equal(evaluateBroadcastReadiness(scored(13, { dtliThumb: 'up' }), 'broadway').ready, false);
+test('Broadway floor is 10 (BRO-8658, owner 2026-12-02): a 10-review lane night with one aggregator row is ready', () => {
+  assert.equal(BROADWAY_MIN, 10);
+  assert.equal(evaluateBroadcastReadiness(scored(10, { dtliThumb: 'up' }), 'broadway').ready, true);
+  assert.equal(evaluateBroadcastReadiness(scored(9, { dtliThumb: 'up' }), 'broadway').ready, false);
+  // Inter Alia 2026-12-01 shape: lane rows only, one carries the lane aggregator stamp.
+  const lane = scored(10).map((r, i) => (i === 0 ? { ...r, laneSource: 'aggregator' } : r));
+  assert.equal(evaluateBroadcastReadiness(lane, 'broadway').ready, true);
+  // Ten rows and no aggregator signal still waits.
+  assert.equal(evaluateBroadcastReadiness(scored(10), 'broadway').ready, false);
 });
 
 test('Off-West-End is NOT treated as West End — must not slip through on the WE threshold', () => {

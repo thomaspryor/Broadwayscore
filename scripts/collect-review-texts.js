@@ -4798,6 +4798,14 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
     delete data.contentVerification.isValid;
   }
 
+  // BRO-8641: columnSectionIsolated says the stored text is one column section. New text this run's
+  // verdict did not mark as a section is not one, so the flag must not survive onto it (the text-recovery
+  // writers refuse section records: a stale flag would freeze a whole-page text).
+  if (data.contentVerification && data.contentVerification.columnSectionIsolated && data.fullText !== cleanedText
+      && !(contentVerification && contentVerification.columnSectionIsolated)) {
+    delete data.contentVerification.columnSectionIsolated;
+  }
+
   // When LLM verification was skipped this run (e.g. word count < 200), fall back to existing
   // contentVerification from the JSON file. This prevents heuristics from wiping fullText on
   // paywalled/truncated pages where a prior run already verified the content is legitimate.
@@ -6117,7 +6125,14 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
   }
   // Raw HTML still carries the Jetpack wall after the body has been cleaned.
   require('./lib/paywall-detector').stampSubscriberPaywall(data, html, data.url, cleanedText);
-  persistReviewSnapshot({ filePath: review.filePath, data: data });
+  // BRO-8646: persistReviewSnapshot refuses a shorter text that drops the
+  // stored review's prose. A forced refetch (stored page judged wrong) or a
+  // corrected url is meant to replace it: say so, on this write only (the
+  // guard strips the field, so it never reaches disk or a later write).
+  if (review._forceRefetch === true) data._allowTextShrink = 'forced refetch';
+  else if (urlCorrectedBefore) data._allowTextShrink = 'url corrected';
+  const persisted = persistReviewSnapshot({ filePath: review.filePath, data: data });
+  if (persisted && persisted.textDowngradeRefused) console.log(`    [PROTECTED] kept stored text: ${persisted.textDowngradeRefused}`);
 
   // BRO-4431: a multi-show article (photo-caption sections, capsule round-ups
   // split by a rule, or a column that introduces each show in turn) is filed
