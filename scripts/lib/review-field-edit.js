@@ -141,6 +141,15 @@ const REVIEW_TEXT_EDITABLE_FIELDS = [
   // stars then anchor the score. Only stars with no aggregatorStarsSource may be cleared; the
   // edit queues the file for a normal rescore (see applyReviewFieldEdit).
   'aggregatorStars',
+  // _duplicateOfCleared (BRO-8592): CLEAR ONLY (null). The legacy "auto:... different critics"
+  // breadcrumb has zero readers in inclusion/scoring; only the write guard's url-collision
+  // heuristic reads it, and a stale one makes the guard refuse a real duplicateOf pointer on the
+  // sibling. A plan may drop it; it may never write one.
+  '_duplicateOfCleared',
+  // duplicateTextOf (BRO-8592): CLEAR ONLY (null). The keep file of a same-url pair can still point
+  // its text-duplicate pointer at the wrong-byline twin; the cycle walk follows that edge, so the
+  // twin's duplicateOf back at the keep file is refused until it is dropped.
+  'duplicateTextOf',
   // scoreProvenance (BRO-6052): 'page-parsed' ONLY, on a body-less file an LLM method label
   // (llm-v6, anchored-v6) relabelled before BRO-5055. The label hid that the star was read off the
   // outlet's own page, so the rebuild treats it as aggregator-relayed and drops it. The plan's
@@ -431,6 +440,8 @@ const FIELD_VALUE_CHECKS = {
       ? 'aggregatorStars: carries an aggregatorStarsSource (stars read from a page); only sourceless stars may be cleared'
       : null;
   },
+  duplicateTextOf: (v) => (v === null ? null : 'duplicateTextOf: a plan may only clear it (newValue must be null)'),
+  _duplicateOfCleared: (v) => (v === null ? null : '_duplicateOfCleared: a plan may only clear it (newValue must be null)'),
   scoreProvenance: (v, record) => {
     if (v !== 'page-parsed') return "scoreProvenance: a plan may only write 'page-parsed'";
     if (record.scoreProvenance) return 'scoreProvenance: already stamped';
@@ -916,7 +927,7 @@ function executeReviewFieldEditIn(reviewTextsDir, action, stamp) {
   // attempt already stamped its breadcrumb. Only the requested field may
   // bypass that stale-payload check; collision and lock guards still run.
   const writeOptions = action.field === 'url' ? { approvedUrlRepair: true } : {};
-  if (action.field === 'aggregatorStars' && action.newValue === null) writeOptions.merge = false;
+  if (['aggregatorStars', '_duplicateOfCleared', 'duplicateTextOf'].includes(action.field) && action.newValue === null) writeOptions.merge = false;
   if (record._locked === true) writeOptions.approvedLockedNonReviewField = action.field;
   if (action.field === 'duplicateOf' && action.newValue === null) {
     writeOptions.approvedFieldClear = action.field;

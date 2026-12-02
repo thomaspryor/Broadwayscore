@@ -1208,3 +1208,21 @@ test('url repair: a TB dated page held by another show may move to the same-day 
   // padded and unpadded months are separate pages
   assert.equal(isTbSameDaySuffixRepair('https://www.talkinbroadway.com/page/ob/09_29_26.html', 'https://www.talkinbroadway.com/page/ob/9_29_26a.html'), false);
 });
+
+test('_duplicateOfCleared: a plan may only clear the legacy breadcrumb (BRO-8592)', () => {
+  const crumb = 'auto:2026-04-12 different critics (steven suskin vs michael giltz)';
+  const ok = applyReviewFieldEdit({ outletId: 'huffpost', _duplicateOfCleared: crumb }, { field: '_duplicateOfCleared', oldValue: crumb, newValue: null }, stamp);
+  assert.equal(ok.ok, true, ok.reason);
+  assert.equal(ok.record._duplicateOfCleared, null);
+  const write = applyReviewFieldEdit({ outletId: 'huffpost' }, { field: '_duplicateOfCleared', oldValue: null, newValue: 'auto:x' }, stamp);
+  assert.equal(write.ok, false);
+  assert.match(write.reason, /only clear/);
+});
+
+test('duplicateTextOf: a plan may only clear it (BRO-8592)', () => {
+  const ok = applyReviewFieldEdit({ outletId: 'huffpost', duplicateTextOf: 'huffpost--michael-giltz.json' }, { field: 'duplicateTextOf', oldValue: 'huffpost--michael-giltz.json', newValue: null }, stamp);
+  assert.equal(ok.ok, true, ok.reason);
+  assert.equal(ok.record.duplicateTextOf, null);
+  const write = applyReviewFieldEdit({ outletId: 'huffpost' }, { field: 'duplicateTextOf', oldValue: null, newValue: 'x.json' }, stamp);
+  assert.equal(write.ok, false);
+});
