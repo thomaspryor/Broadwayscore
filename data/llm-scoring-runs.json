@@ -703390,5 +703390,56 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-01T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-02T17:47:24.111Z",
+    "completedAt": "2026-12-02T17:49:52.451Z",
+    "totalReviews": 87092,
+    "processed": 33,
+    "skipped": 87057,
+    "errors": 2,
+    "tokensUsed": {
+      "input": 185439,
+      "output": 10947,
+      "cacheRead": 79287,
+      "cacheWrite": 45170,
+      "total": 477257
+    },
+    "costUsd": 0.2496849,
+    "runId": "46934215540",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "messy-white-gays-off-broadway-2025",
+        "outletId": "new-york-notebook",
+        "error": "input_validation_failed:body_too_short"
+      },
+      {
+        "showId": "yellow-face-2024",
+        "outletId": "aaartsalliance",
+        "error": "Review text too short or missing"
+      }
+    ],
+    "logKeepsSince": "2026-12-01T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-02T17:50:09.620Z",
+    "completedAt": "2026-12-02T17:52:41.329Z",
+    "totalReviews": 23,
+    "processed": 23,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 60439,
+      "output": 5289,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 65728
+    },
+    "costUsd": 0.056717649999999994,
+    "runId": "46934215540",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-01T00:00:00.000Z"
   }
 ]
