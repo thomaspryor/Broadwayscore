@@ -1207,6 +1207,37 @@
     "queuedAt": "2026-12-02T19:13:50.767Z"
   },
   {
+    "conditionKey": "land:land/bro-8670-link-only-held",
+    "title": "Landing blocked: unit-tests-node red on land/bro-8670-link-only-held",
+    "description": "land.yml did not land land/bro-8670-link-only-held: the unit-tests-node gate went red at 3810b70998. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46954103005",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8670-link-only-held"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "3810b70998f272a2e95772603823441751ed1955"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46954103005"
+      }
+    ],
+    "queuedAt": "2026-12-02T19:45:03.405Z"
+  },
+  {
     "conditionKey": "land:land/bro-8680-probe-ua",
     "title": "Landing blocked: resolve red on land/bro-8680-probe-ua",
     "description": "land.yml did not land land/bro-8680-probe-ua: the resolve gate went red at 600cece55b. The branch ref was left in place and nothing was pushed to main. First failure: REFUSED: resolve: branch \"land/bro-8680-probe-ua\" is neither a local branch nor on origin (attempts 0, 3.2s) Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46946521236",
