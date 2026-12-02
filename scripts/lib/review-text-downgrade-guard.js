@@ -138,6 +138,10 @@ function textDowngrade(existing, incoming, opts = {}) {
   if (storedTextJudgedWrong(existing)) return { ...none, allowedBy: 'stored text judged wrong' };
   const marker = newTrimMarker(existing, incoming);
   if (marker) return { ...none, allowedBy: `trim marker ${marker}` };
+  // A split parent whose whole article regrew under its split marker, cut back
+  // to the section length the split recorded (BRO-8292 re-trims).
+  const splitLen = Number(incoming.multiShowSplitTextLength);
+  if (splitLen > 0 && Math.abs(incoming.fullText.length - splitLen) <= splitLen * 0.1) return { ...none, allowedBy: 're-trim to recorded split section' };
   if (incoming.contentTier === 'complete' && PARTIAL_TIERS.has(existing.contentTier)) return { ...none, allowedBy: `tier ${existing.contentTier} -> complete` };
   if (isRecoveredText(existing)) {
     const g = recoveredTextDowngrade(existing, incoming.fullText);

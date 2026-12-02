@@ -1807,6 +1807,10 @@ function safeWriteReview(filePath, newData, options = {}) {
   }
   const preserved = [];
   let lockedSkipped = false;
+  // BRO-8646: explicit permission to store a shorter text (review-text-downgrade-guard).
+  const allowTextShrink = options.allowTextShrink || (newData && newData._allowTextShrink) || null;
+  if (newData && typeof newData === 'object') delete newData._allowTextShrink;
+  let textDowngradeRefused = null;
   // Set true by the date-plausibility/cross-market write-time guard (card
   // #1678) when it silently added wrongProduction to what the caller thought
   // was a plain write — surfaced on the return value so a caller that cares
@@ -2497,6 +2501,19 @@ function safeWriteReview(filePath, newData, options = {}) {
           }
         }
       }
+
+      // BRO-8646: a same-url write may not replace the stored review with a
+      // shorter text that drops review prose (a paywall teaser, a lede-only
+      // re-fetch, a section the scorer chose). The stored text and the fields
+      // describing it are kept; the rest of the write goes through. A writer
+      // that means to cut passes options.allowTextShrink or _allowTextShrink.
+      if (!lockedOverride) {
+        const tg = require('./review-text-downgrade-guard').applyTextDowngradeGuard(existing, newData, { reason: allowTextShrink });
+        if (tg.block) {
+          textDowngradeRefused = tg.reason;
+          console.warn(`[review-write-guard] ${path.basename(filePath)}: kept stored text: ${tg.reason}`);
+        }
+      }
     }
   }
 
@@ -3041,7 +3058,7 @@ function safeWriteReview(filePath, newData, options = {}) {
   if (!fs.existsSync(filePath)) require('./review-provenance').stampIngestOrigin(newData);
 
   writeReviewFileAtomic(filePath, JSON.stringify(newData, null, 2) + '\n');
-  return { wrote: true, preserved, lockedSkipped, ...(autoFlaggedWrongProduction ? { autoFlaggedWrongProduction: true } : {}) };
+  return { wrote: true, preserved, lockedSkipped, ...(autoFlaggedWrongProduction ? { autoFlaggedWrongProduction: true } : {}), ...(textDowngradeRefused ? { textDowngradeRefused } : {}) };
 }
 
 /**

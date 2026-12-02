@@ -4785,6 +4785,11 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
       return { skipped: true, reason: recoveredGate.reason };
     }
   }
+  // BRO-8646: persistReviewSnapshot refuses a shorter text that drops the
+  // stored review's prose. A forced refetch (stored page judged wrong) or a
+  // corrected url is meant to replace it: say so.
+  if (review._forceRefetch === true) data._allowTextShrink = 'forced refetch';
+  else if (urlCorrectedBefore) data._allowTextShrink = 'url corrected';
 
   // Clear stale contentVerification when fullText changes (prevents wrongArticle from blocking valid new text)
   if (data.contentVerification && data.contentVerification.wrongArticle && data.fullText !== cleanedText) {

@@ -141,6 +141,15 @@ function persistReviewSnapshot(review, log = console.log) {
   try { priorOnDisk = JSON.parse(fs.readFileSync(review.filePath, 'utf8')); } catch { /* new file */ }
   const guard = require('./review-write-guard');
   guard.flagSiblingEraDateOnPersist(review.filePath, priorOnDisk, merged);
+  // BRO-8646: same shorter-text rule safeWriteReview applies (the collector
+  // writes here): keep the stored review when the new text drops its prose.
+  if (priorOnDisk && priorOnDisk._locked !== true) {
+    const tg = require('./review-text-downgrade-guard').applyTextDowngradeGuard(priorOnDisk, merged);
+    if (tg.block) {
+      result.textDowngradeRefused = tg.reason;
+      log(`    [persist] ${review.filePath}: kept stored text: ${tg.reason}`);
+    }
+  } else if (merged) delete merged._allowTextShrink;
   // Atomic (BRO-7171): a crash mid-write must never leave a torn review file.
   guard.writeReviewFileAtomic(review.filePath, JSON.stringify(merged, null, 2) + (review.trailingNewline ? '\n' : ''));
   adoptSnapshot(review, merged);
