@@ -88,3 +88,16 @@ test('two listings competing for one row: neither is used', () => {
   const one = matchUntaggedBatch([{ listing: rumors, location: 1 }, { listing: apple, location: 1 }], [s]);
   assert.deepEqual(one.map(p => [p.listing.id, p.show.id]), [[48409, 'r']]);
 });
+
+test('malformed or sparse listings and rows are refused, never throw', () => {
+  const s = row('r', "Neil Simon's Rumors", 'Robert W. Wilson MCC Theater Space');
+  for (const bad of [{}, { id: 1 }, { id: 1, displayName: null, name: null, venue: { name: 'MCC' } },
+    { ...rumors, venue: {} }, { ...rumors, venue: { name: null } }, { ...rumors, venue: 'Robert W. Wilson MCC Theater Space, New York' }]) {
+    const got = matchUntaggedListing(bad, [s], 1);
+    assert.ok(got === null || got.id === 'r');
+  }
+  assert.equal(matchUntaggedListing({ ...rumors, venue: {} }, [s], 1), null);
+  assert.equal(matchUntaggedListing(rumors, [{ ...s, title: null }, { id: 'x' }, { ...s, id: 'v', venue: null }], 1), null);
+  assert.equal(matchUntaggedListing(rumors, [s], undefined), null);
+  assert.deepEqual(matchUntaggedBatch([], [s]), []);
+});
