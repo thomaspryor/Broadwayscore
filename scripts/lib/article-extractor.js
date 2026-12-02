@@ -858,6 +858,36 @@ function extractNubNewsBody(html) {
 }
 
 /**
+ * WeekendNotes (weekendnotes.com / weekendnotes.co.uk, OatLabs CMS; BRO-8626).
+ * The body is bare text split by <br> straight inside the post container, with
+ * no <p>, <article>, <main> or content class, so every generic fallback
+ * returned 0 chars and the Fiddler Melbourne review could never be ingested.
+ * Start after the "Posted YYYY-MM-DD by <writer>" byline div (skipping the UK
+ * site's <h3> run-dates line), stop at the "<id> - <timestamp>" footer div,
+ * and drop image/caption blocks and the trailing %city / #tag footer.
+ */
+function extractWeekendNotesBody(html) {
+  const src = String(html || '').replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/gi, '');
+  const posted = src.match(/Posted\s+\d{4}-\d{2}-\d{2}\s+by[\s\S]*?<\/div>/i);
+  if (!posted) return null;
+  let body = src.slice(posted.index + posted[0].length);
+  const end = body.search(/<div[^>]*class="[^"]*\bw3-margin-top\s+w3-small\b[^"]*"/i);
+  if (end < 0) return null;
+  body = body.slice(0, end)
+    .replace(/^\s*<h3>[\s\S]*?<\/h3>/i, '')
+    .replace(/<div\b[^>]*>(?:(?!<div\b)[\s\S])*?<img\b[\s\S]*?<\/div>\s*<\/div>/gi, ' ');
+  const chunks = body.split(/<br\s*\/?>/i);
+  // The footer (%city / #tag links, UK "!date" and broken "RATING: &;" glyph
+  // lines) begins at the first chunk carrying a %/# link; the prose never does.
+  const footer = chunks.findIndex((chunk) => /<a\b[^>]*>\s*[%#][^<]*<\/a>/i.test(chunk));
+  const text = (footer < 0 ? chunks : chunks.slice(0, footer))
+    .map((chunk) => stripHtml(chunk))
+    .filter((t) => t && /[a-z]/i.test(t))
+    .join('\n\n');
+  return text.length >= 300 ? text : null;
+}
+
+/**
  * theartsdesk.com (Drupal, rebuilt autumn 2026, BRO-7061). The review body sits in the article-body block as two
  * fields (#unsubscribed_summary lede + #pico rest) with <article class="media"> image figures between paragraphs.
  * The generic fallback grabbed the site's "Help keep arts journalism alive" support banner (a separate body field
@@ -1008,6 +1038,9 @@ const PATTERNS = [
   ['toledoblade.com', extractToledoBladeBody, 300],
   // Nub News: id-anchored body, see extractNubNewsBody (BRO-5219).
   ['nub.news', extractNubNewsBody, 300],
+  // WeekendNotes: <br>-split bare text, see extractWeekendNotesBody (BRO-8626).
+  ['weekendnotes.com', extractWeekendNotesBody, 300],
+  ['weekendnotes.co.uk', extractWeekendNotesBody, 300],
   // Telegraph — never had an extractor pattern (task #720 added it to WE
   // discovery but extraction was never built), so every telegraph.co.uk
   // review silently saved as a stub even though the free cookie-plain fetch
@@ -1832,4 +1865,4 @@ function isExclusiveExtractorHost(urlOrHost) {
   return /(?:^|\.)theartsdesk\.com$/i.test(h);
 }
 
-module.exports = { extractAllBalancedDivsByClass, hasOutletExtractor, effectiveHost, OUTLET_BRANCH_HOSTS, isExclusiveExtractorHost, isDedicatedExtractorHost, extractArticleText, extractStandfirst, extractArticleTextFromUrl, extractPublishDate, stripHtml, stripHtmlKeepParagraphs, extractLsaByline, extractZoxNewsBody, extractVarietyBody, extractNubNewsBody, extractLondonTheatreBody, extractArtsDeskBody, extractToledoBladeBody, extractCurtainUpBody, extractDailyMailBody, dailyMailVerdictValues, extractArcFusionBody, extractStageBody, extractBritishTheatreBody };
+module.exports = { extractAllBalancedDivsByClass, hasOutletExtractor, effectiveHost, OUTLET_BRANCH_HOSTS, isExclusiveExtractorHost, isDedicatedExtractorHost, extractArticleText, extractStandfirst, extractArticleTextFromUrl, extractPublishDate, stripHtml, stripHtmlKeepParagraphs, extractLsaByline, extractZoxNewsBody, extractVarietyBody, extractNubNewsBody, extractWeekendNotesBody, extractLondonTheatreBody, extractArtsDeskBody, extractToledoBladeBody, extractCurtainUpBody, extractDailyMailBody, dailyMailVerdictValues, extractArcFusionBody, extractStageBody, extractBritishTheatreBody };
