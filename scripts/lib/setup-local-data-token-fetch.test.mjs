@@ -72,7 +72,7 @@ test('token auth: an existing clone with a tokenless origin is updated through t
 
 test('a failed update never prints the token', () => {
   const f = fixture();
-  fs.rmSync(f.origin, { recursive: true, force: true });
+  fs.rmSync(f.origin, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   const out = run(f, [], { token: path.join(f.tmp, 'gone.git') });
   assert.match(out.stdout, /Failed to update existing/);
   assert.doesNotMatch(out.stdout + out.stderr, new RegExp(TOKEN));
