@@ -127,4 +127,14 @@ function isPlaceholderCreditName(name) {
   return PLACEHOLDER_NAMES.has(String(name || '').trim().toLowerCase());
 }
 
-module.exports = { ROLE_TO_CATEGORIES, EXCLUDED_DIRECTOR_ROLES, getCategoriesForRole, isCastRole, isPlaceholderCreditName };
+/**
+ * BRO-8655: write-time gate for a creativeTeam row. Refuses performers (cast[] holds them)
+ * and role words or placeholders in the name slot, the shapes validate-data.js warns about.
+ * Pair with ibdb-dates.js isValidCreativeTeamName for junk-name checks.
+ */
+function isCreativeCreditAllowed(member) {
+  if (!member || typeof member.name !== 'string') return false;
+  return !isCastRole(member.role) && !isPlaceholderCreditName(member.name);
+}
+
+module.exports = { ROLE_TO_CATEGORIES, EXCLUDED_DIRECTOR_ROLES, getCategoriesForRole, isCastRole, isPlaceholderCreditName, isCreativeCreditAllowed };

@@ -22,3 +22,13 @@ test('role words and placeholders are not person names; Various and real names a
   for (const n of ['Playwright', 'director', ' TBA ', 'Performer', 'Book Writer']) assert.equal(isPlaceholderCreditName(n), true, n);
   for (const n of ['Various', 'Suzie Miller', 'Justin Martin', '', null]) assert.equal(isPlaceholderCreditName(n), false, String(n));
 });
+
+test('isCreativeCreditAllowed: write-time gate refuses performers and role-word names', () => {
+  const { isCreativeCreditAllowed } = require('./creative-roles.js');
+  assert.equal(isCreativeCreditAllowed({ name: 'Romeo', role: 'Performer' }), false);
+  assert.equal(isCreativeCreditAllowed({ name: 'Ruth Wilson', role: 'Starring' }), false);
+  assert.equal(isCreativeCreditAllowed({ name: 'Playwright', role: 'Book Writer' }), false);
+  assert.equal(isCreativeCreditAllowed({ name: 'Justin Martin', role: 'Director' }), true);
+  assert.equal(isCreativeCreditAllowed({ name: 'Various', role: 'Orchestrations' }), true);
+  assert.equal(isCreativeCreditAllowed({ name: 'Jane Doe', role: 'Lead Producer' }), true);
+});

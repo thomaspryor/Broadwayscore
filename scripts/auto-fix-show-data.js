@@ -27,6 +27,7 @@ const { groundSynopsis } = require('./lib/synopsis-grounding');
 const { fetchProductionPageText } = require('./lib/production-page-text');
 const { gateScrapedSynopsis } = require('./lib/synopsis-fact-check');
 const { isValidCreativeTeamName, lookupIBDBDates } = require('./lib/ibdb-dates');
+const { isCreativeCreditAllowed } = require('./lib/creative-roles'); // BRO-8655
 const { serpQuery } = require('./lib/url-discovery');
 const { verifyCreativeTeamViaSerp: verifyCreativeTeamViaSerpLib } = require('./lib/creative-team-verify');
 const { CLAUDE_HAIKU, CLAUDE_OPUS } = require('./lib/models');
@@ -217,7 +218,7 @@ function extractCreativeTeamFromHtml(html) {
   // See tests/unit/creative-team-validator.test.mjs for the junk-name lock-in.
 
   // Filter JSON-LD results through the shared validator to catch any residual junk
-  const filtered = creativeTeam.filter(c => isValidCreativeTeamName(c.name));
+  const filtered = creativeTeam.filter(c => isValidCreativeTeamName(c.name) && isCreativeCreditAllowed(c));
   return filtered.length > 0 ? filtered : null;
 }
 
@@ -632,7 +633,7 @@ Return ONLY the JSON array, no other text. Example:
   try {
     const jsonMatch = response.match(/\[[\s\S]*\]/);
     if (!jsonMatch) return null;
-    proposed = JSON.parse(jsonMatch[0]).filter(t => t.name && t.role && isValidCreativeTeamName(t.name));
+    proposed = JSON.parse(jsonMatch[0]).filter(t => t.name && t.role && isValidCreativeTeamName(t.name) && isCreativeCreditAllowed(t));
   } catch {
     return null;
   }
@@ -708,7 +709,7 @@ async function fixCreativeTeam(show, todayTixIds) {
   let creativeTeam = await fetchCreativeTeamFromTodayTix(show, todayTixInfo);
 
   if (creativeTeam && creativeTeam.length >= 2) {
-    creativeTeam = creativeTeam.filter(m => isValidCreativeTeamName(m.name));
+    creativeTeam = creativeTeam.filter(m => isValidCreativeTeamName(m.name) && isCreativeCreditAllowed(m));
     if (creativeTeam.length >= 2) {
       show.creativeTeam = creativeTeam;
       return `Fetched creative team from TodayTix for ${show.title} (${creativeTeam.length} members)`;
