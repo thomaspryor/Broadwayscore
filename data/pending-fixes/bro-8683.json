@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8683",
   "planId": "24453a01-4e1e-4161-9568-1c7b98297c54",
-  "status": "pending",
+  "status": "superseded",
   "createdAt": "2026-12-02T18:49:13.888Z",
   "submitter": {
     "name": null,
@@ -150,5 +150,7 @@
         "reason": "Short-title listing of the Other Palace run already held by the long-title row (TodayTix 47411) (BRO-8683)"
       }
     ]
-  }
+  },
+  "supersededAt": "2026-12-02",
+  "supersededReason": "Apply run failed at the first action: the venue edits tripped shows-write-guard (a new duplicate pair). Replaced by bro-8683b, which needs no venue edits (BRO-8683)."
 }

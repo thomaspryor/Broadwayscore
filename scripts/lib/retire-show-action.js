@@ -55,11 +55,16 @@ function houseKey(v) {
   // ("The Old Globe (Donald and Darlene Shiley Stage)"), BRO-7080.
   return normalizeVenueName(String(v || '').replace(/\s*\([^)]*\)/g, '').replace(/\s*@.*$/, '').replace(/^\s*the\s+/i, ''));
 }
+// A house renamed for a run that spans the change names one building (BRO-8683: the
+// Shaftesbury Theatre becomes the Judi Dench Theatre in Feb 2027). Keep this list short and sourced.
+const HOUSE_ALIASES = { 'judi dench': 'shaftesbury' };
+// Word order is formatting: "Haymarket, Theatre Royal" is "Theatre Royal Haymarket" (BRO-8683).
+function sortedWords(k) { return k.split(/[^a-z0-9]+/).filter(Boolean).sort().join(' '); }
 function sameHouse(a, b) {
-  const ka = houseKey(a);
-  const kb = houseKey(b);
+  const ka = HOUSE_ALIASES[houseKey(a)] || houseKey(a);
+  const kb = HOUSE_ALIASES[houseKey(b)] || houseKey(b);
   if (!ka || !kb) return false;
-  if (ka === kb) return true;
+  if (ka === kb || sortedWords(ka) === sortedWords(kb)) return true;
   const [short, long] = ka.length <= kb.length ? [ka, kb] : [kb, ka];
   if (!long.startsWith(`${short} `)) return false;
   // A single-letter room tail is a room of the same house ("59E59 Theaters Theater B").
@@ -120,7 +125,13 @@ function evidenceDuplicate(kept, row, evidenceUrl) {
   if (typeof evidenceUrl !== 'string' || !/^https:\/\/[^\s/]+\.[^\s]+$/.test(evidenceUrl)) return false;
   if (!NON_PRODUCTION_STATUSES.has(row.status) || isoOrNull(row.openingDate) || isoOrNull(row.previewsStartDate)) return false;
   if (kept.status !== 'open' || !isoOrNull(kept.openingDate)) return false;
-  if (!isoOrNull(row.closingDate) || row.closingDate !== kept.closingDate) return false;
+  // BRO-8683: a stray with no dates at all and no ticket listing of its own (a bare "announced" row
+  // minted from a venue page) names the kept run when the kept run is dated; it states nothing that
+  // could differ. A stray that carries a closing date still has to match the kept row's.
+  const bareStray = !isoOrNull(row.closingDate) && !isoOrNull(row.openingDate) && !isoOrNull(row.previewsStartDate)
+    && !(Array.isArray(row.ticketLinks) && row.ticketLinks.length) && !row.todaytixId
+    && !!isoOrNull(kept.closingDate) && isStrictTitleSubset(kept, row);
+  if (!bareStray && (!isoOrNull(row.closingDate) || row.closingDate !== kept.closingDate)) return false;
   // Rep houses close several productions on one date: the titles must still share a word.
   const kw = titleStems(kept.title);
   return [...titleStems(row.title)].some(w => kw.has(w));
@@ -190,7 +201,24 @@ function articlePluralTitle(kept, row) {
   return a.length >= 16 && a === b && squash(kept.title) !== squash(row.title);
 }
 
-function duplicateRefusal(row, duplicateOf, shows, reviewCount, evidenceUrl) {
+// BRO-8683: a "return run" row the venue's own page does not show (Sacrilegious: one Riverside run
+// 5 Dec 2026 to 23 Jan 2027, plus an Apr-May 2027 row minted from one inconsistent ticket listing).
+// Needs the plan to say so (`phantomReturnRun: true`) and cite the venue/season page, and the row to
+// be unmistakably empty: same title and house as the kept row, never opened, no ticket listing of its
+// own, starting after the kept run closed. Reviews and market are checked by the caller.
+function phantomReturnRun(kept, row, evidenceUrl, flag) {
+  if (flag !== true) return false;
+  if (typeof evidenceUrl !== 'string' || !/^https:\/\/[^\s/]+\.[^\s]+$/.test(evidenceUrl)) return false;
+  if (normalizeTitle(kept.title) !== normalizeTitle(row.title)) return false;
+  if (!NON_PRODUCTION_STATUSES.has(row.status) || isoOrNull(row.openingDate)) return false;
+  if (Array.isArray(row.ticketLinks) && row.ticketLinks.length) return false;
+  if (row.todaytixId) return false;
+  const rowStart = isoOrNull(row.previewsStartDate);
+  const keptEnd = isoOrNull(kept.closingDate);
+  return !!(rowStart && keptEnd && rowStart > keptEnd);
+}
+
+function duplicateRefusal(row, duplicateOf, shows, reviewCount, evidenceUrl, phantomFlag) {
   if (typeof duplicateOf !== 'string' || !ID_RE.test(duplicateOf) || duplicateOf === row.id) return 'duplicateOf must name another show id';
   const kept = shows.find(s => s && s.id === duplicateOf);
   if (!kept) return `duplicateOf "${duplicateOf}" is not in shows.json`;
@@ -202,7 +230,7 @@ function duplicateRefusal(row, duplicateOf, shows, reviewCount, evidenceUrl) {
   if (normalizeTitle(kept.title) !== normalizeTitle(row.title) && !isStrictTitleSubset(kept, row) && !isSameRunLeadingTitle(kept, row) && !misspeltTitle(kept, row) && !articlePluralTitle(kept, row) && !ticketDup && !evidenceDup) return `title "${row.title}" does not match "${kept.title}"`;
   if (!sameHouse(kept.venue, row.venue)) return `venue "${row.venue}" is not the same house as "${kept.venue}"`;
   if ((kept.market || null) !== (row.market || null)) return `market ${row.market} differs from ${kept.market}`;
-  if (!evidenceDup && !sameRun(kept, row, ticketDup) && !finderDriftRun(kept, row)) return `run dates do not fall inside ${duplicateOf}'s run (a revival or return run is not a duplicate)`;
+  if (!evidenceDup && !phantomReturnRun(kept, row, evidenceUrl, phantomFlag) && !sameRun(kept, row, ticketDup) && !finderDriftRun(kept, row)) return `run dates do not fall inside ${duplicateOf}'s run (a revival or return run is not a duplicate)`;
   if (typeof reviewCount !== 'function') return 'review count unavailable';
   const n = reviewCount(row.id);
   if (n !== 0) return `${row.id} has ${n} review(s): move them before retiring`;
@@ -308,7 +336,7 @@ function applyRetireShow(shows, action, { retire, now, reviewCount, isRetired } 
     // same house) and has no reviews; it is retired id-only, never with a
     // title+venue block, since the kept row shares both.
     if (a.blockTitleVenue === true) return { ok: false, reason: `retire-show ${a.id}: a duplicate is retired id-only (blockTitleVenue would refuse the kept show's own listing)` };
-    const why = duplicateRefusal(row, a.duplicateOf, shows, reviewCount, a.evidenceUrl);
+    const why = duplicateRefusal(row, a.duplicateOf, shows, reviewCount, a.evidenceUrl, a.phantomReturnRun);
     if (why) return { ok: false, reason: `retire-show ${a.id}: ${why}` };
   } else if (row.provisional !== true) {
     return { ok: false, reason: `retire-show ${a.id}: only provisional (automated, uncorroborated) rows can be retired by a plan, a duplicate named with duplicateOf, or a non-production named with nonProduction + evidenceUrl, or a regional non-production named with regionalNonProduction + kind + evidenceUrl` };

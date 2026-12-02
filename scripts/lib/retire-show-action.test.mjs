@@ -432,3 +432,54 @@ test('BRO-8467: a one-night event and a never-opened wrong-year row retire', () 
   assert.equal(applyRetireShow(shows, { id: k.id, expectTitle: k.title, reason: 'x', regionalNonProduction: true, kind: 'wrong-year', evidenceUrl: 'https://artsemerson.org/2025/01' }, { retire, reviewCount: none }).ok, true);
   assert.equal(shows.length, 0);
 });
+
+// BRO-8683: London twin rows. Word-order venue variants, a renamed house and a bare undated stray.
+const twin = (id, title, venue, extra = {}) => ({ id, title, venue, market: 'west-end', category: 'off-west-end', status: 'upcoming', ...extra });
+const dupAction = (r, kept, extra = {}) => ({ id: r.id, expectTitle: r.title, reason: 'twin row', duplicateOf: kept.id, ...extra });
+
+test('duplicateOf: "Haymarket, Theatre Royal" is "Theatre Royal Haymarket" (word order is formatting)', () => {
+  const { retire } = scratch();
+  const kept = twin('little-dancer-a-new-musical-west-end-2027', 'Little Dancer: A New Musical', 'Theatre Royal Haymarket', { previewsStartDate: '2027-02-15', closingDate: '2027-03-27' });
+  const dup = twin('little-dancer-off-west-end-2027', 'Little Dancer', 'Haymarket, Theatre Royal', { previewsStartDate: '2027-02-15', closingDate: '2027-03-27' });
+  const shows = [kept, dup];
+  const r = applyRetireShow(shows, dupAction(dup, kept), { retire, reviewCount: none });
+  assert.equal(r.ok, true, r.reason);
+  assert.deepEqual(kept.aliases, ['little-dancer-off-west-end-2027']);
+});
+
+test('duplicateOf: Shaftesbury Theatre and its renamed Judi Dench Theatre are one house; a different house still refuses', () => {
+  const { retire } = scratch();
+  const kept = twin('the-notebook-off-west-end-2027', 'The Notebook', 'Judi Dench Theatre', { previewsStartDate: '2027-03-10', openingDate: '2027-04-13' });
+  const dup = twin('the-notebook-a-new-musical-west-end-2027', 'The Notebook – A New Musical', 'Shaftesbury Theatre', { previewsStartDate: '2027-03-10', closingDate: '2027-12-11' });
+  const other = twin('the-notebook-a-new-musical-west-end-2027', 'The Notebook – A New Musical', 'Apollo Theatre', { previewsStartDate: '2027-03-10' });
+  assert.equal(applyRetireShow([kept, { ...dup }], dupAction(dup, kept), { retire, reviewCount: none }).ok, true);
+  const refused = applyRetireShow([kept, other], dupAction(other, kept), { retire, reviewCount: none });
+  assert.equal(refused.ok, false);
+  assert.match(refused.reason, /not the same house/);
+});
+
+test('duplicateOf + evidenceUrl: a bare undated stray (no dates, no ticket link) of a dated open run retires; dated, linked or closing-date-less kept refuse', () => {
+  const ev = 'https://www.todaytix.com/london/shows/47411-feeling-afraid-as-if-something-terrible-is-going-to-happen';
+  const kept = () => twin('feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026', 'Feeling Afraid As If Something Terrible Is Going To Happen', 'The Other Palace - Main Theatre', { status: 'open', openingDate: '2026-11-27', previewsStartDate: '2026-11-19', closingDate: '2027-01-10' });
+  const stray = (extra = {}) => twin('feeling-afraid-off-west-end-2026', 'Feeling Afraid', 'The Other Palace', { status: 'announced', ...extra });
+  const go = (k, s, evidenceUrl = ev) => applyRetireShow([k, s], dupAction(s, k, { evidenceUrl }), { retire: scratch().retire, reviewCount: none });
+  assert.equal(go(kept(), stray()).ok, true);
+  assert.equal(go(kept(), stray({ closingDate: '2027-02-01' })).ok, false, 'a stray with its own different closing date is a run of its own');
+  assert.equal(go(kept(), stray({ ticketLinks: [{ platform: 'TodayTix', url: 'https://x.example/1' }] })).ok, false);
+  assert.equal(go({ ...kept(), closingDate: null }, stray()).ok, false);
+  assert.equal(go(kept(), stray(), null).ok, false, 'no evidenceUrl, no retire');
+});
+
+test('duplicateOf + phantomReturnRun: an empty later "return" row of a one-run show retires only with the flag, a venue page and no ticket listing (BRO-8683)', () => {
+  const ev = 'https://mainstageseason.com/';
+  const kept = () => twin('sacrilegious-off-west-end-2026', 'Sacrilegious', 'Riverside Studios', { previewsStartDate: '2026-12-05', closingDate: '2027-01-23', ticketLinks: [{ platform: 'TodayTix', url: 'https://x.example/1' }] });
+  const ghost = (extra = {}) => twin('sacrilegious-off-west-end-2027', 'Sacrilegious', 'Riverside Studios', { previewsStartDate: '2027-04-03', closingDate: '2027-05-29', isRevival: true, ...extra });
+  const go = (k, g, over = {}) => applyRetireShow([k, g], dupAction(g, k, { phantomReturnRun: true, evidenceUrl: ev, ...over }), { retire: scratch().retire, reviewCount: none });
+  assert.equal(go(kept(), ghost()).ok, true);
+  assert.equal(go(kept(), ghost(), { phantomReturnRun: undefined }).ok, false, 'without the flag a later run is a return run, not a duplicate');
+  assert.equal(go(kept(), ghost(), { evidenceUrl: undefined }).ok, false);
+  assert.equal(go(kept(), ghost({ ticketLinks: [{ platform: 'TodayTix', url: 'https://x.example/2' }] })).ok, false, 'a ticket listing of its own makes it a real run');
+  assert.equal(go(kept(), ghost({ openingDate: '2027-04-10' })).ok, false);
+  assert.equal(go(kept(), ghost({ previewsStartDate: '2026-12-20' })).ok, false, 'overlapping the kept run is not a later return');
+  assert.equal(go(kept(), ghost({ title: 'Sacrilegious Live' })).ok, false);
+});
