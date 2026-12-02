@@ -1,4 +1,3 @@
-// LIVE-DATA-LANE: drives runLaneNight end to end, which resolves outlets through data/critic-registry.json (core data).
 // BRO-8672: a census-fed inbox link the lane rejects carries its addedBy into the mark, so the owner is not alerted for it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
