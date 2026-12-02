@@ -311,20 +311,6 @@
     "queuedAt": "2026-12-02T03:25:43.667Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-02.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-02T03:25:55.278Z"
-  },
-  {
     "conditionKey": "star-band:regressions",
     "title": "Star-band detector: 12 review(s) flagged for anchored re-score",
     "description": "{\"unanchored\":12} across the whole corpus, by market {\"broadway\":198,\"west-end\":337,\"regional\":84,\"tour\":8}. Each was flagged needsRescore and the normal drain repairs it, no action needed.\n- [unanchored] the-thanksgiving-play-2023/nyt-theater--jonathan-mandell.json A band 89-94\n- [unanchored] my-fair-lady-2018/theatre-reviews-limited--joseph-verlezza.json A band 89-94\n- [unanchored] once-on-this-island-2017/bobs-theater-blog--robert-sholiton.json B+ band 77-82\n- [unanchored] m-butterfly-2017/bobs-theater-blog--robert-sholiton.json C+ band 59-64\n- [unanchored] american-psycho-2016/guardian--alexis-soloski.json 4/5 stars band 71-90\n- [unanchored] what-the-animals-say-off-west-end-2026/uktw--uk-theatre-web.json 4/5 band 71-90\n- [unanchored] the-importance-of-being-oscar-off-west-end-2026/thereviewshub--the-reviews-hub-yorkshire-and-north-east.json 70% band 65-75\n- [unanchored] the-silence-and-the-noise-off-west-end-2026/uktw--uk-theatre-web.json 5/5 band 91-100\n- [unanchored] hex-west-end-2022/express-uk--neil-norman.json 3/5 stars band 51-70\n- [unanchored] mlimas-tale-off-broadway-2018/bobs-theater-blog--robert-sholiton.json B- band 65-70",
@@ -351,6 +337,20 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-02T04:28:38.054Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-02.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-02T05:12:35.427Z"
   },
   {
     "conditionKey": "live-data-test:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source",

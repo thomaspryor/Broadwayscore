@@ -1,13 +1,34 @@
 {
-  "generatedAt": "2026-12-02T03:26:11.662Z",
+  "generatedAt": "2026-12-02T05:16:19.063Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 369,
-  "clean": 369,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "checked": 373,
+  "clean": 372,
+  "defective": 1,
+  "byType": {
+    "missing-from-prod": 1
+  },
+  "shows": [
+    {
+      "showId": "inter-alia-2026",
+      "title": "Inter Alia",
+      "openingDate": "2026-12-01",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: chicagotribune"
+        }
+      ],
+      "missingFromProd": [
+        "chicagotribune"
+      ],
+      "localCount": 16,
+      "deployedCount": 16,
+      "firstDefectAt": "2026-12-02T05:16:09.522Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
