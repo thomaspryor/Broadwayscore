@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8648",
   "planId": "8486e8a7-f76a-475a-98a2-c21cb7517489",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-02T08:04:35.391Z",
   "submitter": {
     "name": null,
@@ -156,5 +156,34 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-02T08:20:22.468Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added 23-5-hours-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added richard-ii-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added ben-and-imo-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dealers-choice-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-frogs-off-west-end-2025"
+    }
+  ],
+  "executedIn": "ci"
 }
