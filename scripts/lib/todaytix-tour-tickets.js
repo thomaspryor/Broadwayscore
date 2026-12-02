@@ -239,4 +239,4 @@ function mergeRegional(prev, fresh, failedLocations) {
   return Object.fromEntries(Object.keys(out).sort().map(k => [k, out[k]]));
 }
 
-module.exports = { TOUR_LOCATIONS, REGIONAL_CITY_LOCATION, MATCH_DAYS, normTitle, venuesAgree, matchTourTickets, mergeTickets, matchRegionalTickets, mergeRegional };
+module.exports = { TOUR_LOCATIONS, REGIONAL_CITY_LOCATION, MATCH_DAYS, normTitle, venueWords, matchTourTickets, mergeTickets, matchRegionalTickets, mergeRegional };

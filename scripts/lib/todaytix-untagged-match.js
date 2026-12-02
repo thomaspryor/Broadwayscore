@@ -1,7 +1,7 @@
 'use strict';
 /**
- * Match a TodayTix NYC/London listing that carries no market tag
- * (Broadway / Off-Broadway / West End / Off West End) to one of our rows.
+ * Match TodayTix NYC/London listings that carry no market tag
+ * (Broadway / Off-Broadway / West End / Off West End) to our rows.
  *
  * TodayTix tags many real listings only with "Must-See", "Stars on Stage",
  * a genre, or nothing at all (Neil Simon's Rumors, The Apple Boys, We're
@@ -9,16 +9,25 @@
  * them, so on-sale shows showed no paid TodayTix button (BRO-8682).
  *
  * With no tag to vouch for the market, the bar is higher than the tagged
- * passes: the title slug must be EXACTLY equal (no "contains" fallback) and
- * the venue names must agree. Exactly one of our rows may qualify; two
- * (a duplicate pair) means we don't guess.
+ * passes. All of these must hold:
+ *   - title slugs are EXACTLY equal (no "contains" fallback);
+ *   - venue: every distinctive word of one name appears in the other
+ *     ("Royal Court" ⊂ "Royal Court Theatre Upstairs"). Unlike the tour
+ *     matcher's venuesAgree, one shared word ("Lyric" vs "Lyric Hammersmith")
+ *     is not enough, and a name with no distinctive word ("Playhouse") never
+ *     matches;
+ *   - market (NYC → broadway/off-broadway, London → WE/OWE), row not closed;
+ *   - the listing's run overlaps ours when both have dates;
+ *   - the row holds no other TodayTix id;
+ *   - one row per listing AND one listing per row: any tie is dropped.
  */
-const { venuesAgree } = require('./todaytix-tour-tickets');
+const { venueWords } = require('./todaytix-tour-tickets');
 
 const MARKETS = {
   1: ['broadway', 'off-broadway'],
   2: ['west-end', 'off-west-end'],
 };
+const ISO = /^\d{4}-\d{2}-\d{2}/;
 
 function slugify(text) {
   return String(text || '')
@@ -35,20 +44,64 @@ function venueOf(v) {
   return String(name || '').split(',')[0].trim();
 }
 
-/** @returns the single agreeing row, or null. */
-function matchUntaggedListing(listing, shows, location) {
+/** Every distinctive word of the smaller name is in the other. */
+function venuesNest(a, b) {
+  const x = venueWords(a);
+  const y = venueWords(b);
+  if (!x.size || !y.size) return false;
+  const [small, big] = x.size <= y.size ? [x, y] : [y, x];
+  return [...small].every(w => big.has(w));
+}
+
+function runsOverlap(listing, show) {
+  const lStart = ISO.test(String(listing.startDate)) ? String(listing.startDate).slice(0, 10) : null;
+  const lEnd = ISO.test(String(listing.endDate)) ? String(listing.endDate).slice(0, 10) : null;
+  const sStart = [show.previewsStartDate, show.openingDate].find(d => ISO.test(String(d)));
+  const sEnd = ISO.test(String(show.closingDate)) ? show.closingDate : null;
+  if (lEnd && sStart && lEnd < String(sStart).slice(0, 10)) return false;
+  if (lStart && sEnd && lStart > String(sEnd).slice(0, 10)) return false;
+  return true;
+}
+
+/** Every row this listing could be, before the uniqueness checks. */
+function candidateRows(listing, shows, location) {
   const markets = MARKETS[location];
-  if (!markets) return null;
+  if (!markets) return [];
   const ttSlug = slugify(listing.displayName || listing.name);
   const ttVenue = venueOf(listing.venue);
-  if (!ttSlug || !ttVenue) return null;
-  const hits = shows.filter(s =>
+  if (!ttSlug || !ttVenue) return [];
+  return shows.filter(s =>
     s.status !== 'closed'
     && markets.includes(s.category || 'broadway')
     && slugify(s.title) === ttSlug
-    && venueOf(s.venue) !== ''
-    && venuesAgree(ttVenue, venueOf(s.venue)));
-  return hits.length === 1 ? hits[0] : null;
+    && venuesNest(ttVenue, venueOf(s.venue))
+    && runsOverlap(listing, s));
 }
 
-module.exports = { matchUntaggedListing, MARKETS };
+/** @returns the single agreeing row for one listing, or null. */
+function matchUntaggedListing(listing, shows, location) {
+  const hits = candidateRows(listing, shows, location);
+  if (hits.length !== 1) return null;
+  const s = hits[0];
+  if (s.todaytixId != null && String(s.todaytixId) !== String(listing.id)) return null;
+  return s;
+}
+
+/**
+ * Pair a batch of untagged listings with rows, one-to-one.
+ * @param listings [{ listing, location }]
+ * @returns [{ listing, location, show }]
+ */
+function matchUntaggedBatch(listings, shows) {
+  const pairs = [];
+  const perRow = new Map();
+  for (const { listing, location } of listings) {
+    const show = matchUntaggedListing(listing, shows, location);
+    if (!show) continue;
+    pairs.push({ listing, location, show });
+    perRow.set(show.id, (perRow.get(show.id) || 0) + 1);
+  }
+  return pairs.filter(p => perRow.get(p.show.id) === 1);
+}
+
+module.exports = { matchUntaggedListing, matchUntaggedBatch, venuesNest, MARKETS };

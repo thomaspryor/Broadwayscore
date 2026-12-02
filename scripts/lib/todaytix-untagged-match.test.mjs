@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { matchUntaggedListing } = require('./todaytix-untagged-match.js');
+const { matchUntaggedListing, matchUntaggedBatch, venuesNest } = require('./todaytix-untagged-match.js');
 
 const row = (id, title, venue, category = 'off-broadway', status = 'upcoming') => ({ id, title, venue, category, status });
 
@@ -54,4 +54,37 @@ test('missing venue on either side is refused; unknown location is refused', () 
   const noVenue = { ...rumors, venue: null };
   assert.equal(matchUntaggedListing(noVenue, [row('r', "Neil Simon's Rumors", 'MCC')], 1), null);
   assert.equal(matchUntaggedListing(rumors, [row('r', "Neil Simon's Rumors", 'Robert W. Wilson MCC Theater Space')], 6), null);
+});
+
+test('one shared word is not a venue match; nested names are (code review)', () => {
+  assert.equal(venuesNest('Royal Court', 'Royal Court Theatre Upstairs'), true);
+  assert.equal(venuesNest('The Duke on 42nd Street', 'Duke on 42nd Street'), true);
+  assert.equal(venuesNest('Lyric Theatre', 'Lyric Hammersmith Theatre'), true); // {lyric} nests: refused below by title/run, not venue
+  assert.equal(venuesNest('Royal Court', 'Royal Exchange'), false);
+  assert.equal(venuesNest('Lyric Hammersmith', 'Lyric Shaftesbury'), false);
+  // A name with no distinctive word never matches (no substring fallback).
+  assert.equal(venuesNest('Playhouse', 'Soho Playhouse'), false);
+  assert.equal(venuesNest('', 'Soho Playhouse'), false);
+});
+
+test('listing run that cannot overlap ours is refused', () => {
+  const later = { ...rumors, startDate: '2027-09-01', endDate: '2027-10-01' };
+  const s = { ...row('r', "Neil Simon's Rumors", 'Robert W. Wilson MCC Theater Space'), previewsStartDate: '2027-01-09', closingDate: '2027-04-21' };
+  assert.equal(matchUntaggedListing(later, [s], 1), null);
+  const inside = { ...rumors, startDate: '2027-01-09', endDate: '2027-04-21' };
+  assert.equal(matchUntaggedListing(inside, [s], 1)?.id, 'r');
+});
+
+test('row already holding a different TodayTix id is refused; same id is fine', () => {
+  const s = row('r', "Neil Simon's Rumors", 'Robert W. Wilson MCC Theater Space');
+  assert.equal(matchUntaggedListing(rumors, [{ ...s, todaytixId: 99999 }], 1), null);
+  assert.equal(matchUntaggedListing(rumors, [{ ...s, todaytixId: 48409 }], 1)?.id, 'r');
+});
+
+test('two listings competing for one row: neither is used', () => {
+  const s = row('r', "Neil Simon's Rumors", 'Robert W. Wilson MCC Theater Space');
+  const twin = { ...rumors, id: 50000 };
+  assert.equal(matchUntaggedBatch([{ listing: rumors, location: 1 }, { listing: twin, location: 1 }], [s]).length, 0);
+  const one = matchUntaggedBatch([{ listing: rumors, location: 1 }, { listing: apple, location: 1 }], [s]);
+  assert.deepEqual(one.map(p => [p.listing.id, p.show.id]), [[48409, 'r']]);
 });
