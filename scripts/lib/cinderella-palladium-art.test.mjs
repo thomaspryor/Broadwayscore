@@ -49,7 +49,8 @@ test('the cached TodayTix mapping does not pin the Sadler\'s Wells East ballet l
 });
 
 test('the English National Ballet list variants and hero are gone', () => {
-  assert.ok(!fs.existsSync(path.join(dir, 'hero.webp')) || !WRONG_PRODUCTION_HASHES.has(md5(path.join(dir, 'hero.webp'))));
+  const hero = path.join(dir, 'hero.webp');
+  assert.ok(!fs.existsSync(hero) || md5(hero) !== '80df8408b788f1a627957a53a0de19b1', 'the ENB hero is back');
   for (const f of ['poster.jpg.webp', 'thumbnail.jpg.webp']) {
     const p = path.join(dir, 'sm', f);
     if (fs.existsSync(p)) assert.ok(!OLD_SM_HASHES.has(md5(p)), `sm/${f} is the old ENB variant`);
