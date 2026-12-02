@@ -452,3 +452,14 @@ test('archive-show-images routes local paths through localImageAction (class gua
   assert.match(src, /localImageAction\(url, \{ force/);
   assert.doesNotMatch(src, /url\.startsWith\('\/images\/'\) && !force/);
 });
+
+test('BRO-8657: a title match to another TodayTix listing is refused unless it plays the row\'s venue', () => {
+  const { pinnedListingConflict } = require('./image-source-match.js');
+  const cinderella = { todaytixId: 45788, venue: 'London Palladium' };
+  assert.match(pinnedListingConflict(cinderella, 46954, 'Lyric Hammersmith Theatre'), /Lyric Hammersmith/);
+  assert.match(pinnedListingConflict(cinderella, 46954, null), /unknown/);
+  const wildRose = { todaytixId: 46615, venue: 'New York Theatre Workshop' };
+  assert.equal(pinnedListingConflict(wildRose, 48493, 'New York Theatre Workshop'), null, 'a relisting of the same run is kept');
+  assert.equal(pinnedListingConflict(cinderella, 45788, null), null, 'the pinned listing itself needs no check');
+  assert.equal(pinnedListingConflict({ venue: 'London Palladium' }, 46954, 'Lyric Hammersmith Theatre'), null, 'no pin: unchanged');
+});

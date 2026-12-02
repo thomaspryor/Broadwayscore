@@ -39,7 +39,7 @@ const { loadShows, saveShows } = require('./lib/shows-write-guard');
 const { getMarketSearchKeyword } = require('./lib/market-label');
 const { todaytixMarket, todaytixSearchUrl, extractTodaytixShowLink, todaytixSerpQuery, todaytixShowUrl } = require('./lib/todaytix-market');
 const { unconfirmedArtReason } = require('./lib/unconfirmed-art-policy');
-const { normalizeMezzTitle, buildMezzIndex, pickMezzanineCandidate, theatrEligible, isRejectedImage, thumbnailFallbackAction, ibdbEligible, venuesMatch, buildVenueCityIndex, keepExistingImage, refusedSourceReason, freshSourceFor, fileSourceUrls, recordFileSources, recordedSourceFor, imagePathOwner } = require('./lib/image-source-match');
+const { pinnedListingConflict, normalizeMezzTitle, buildMezzIndex, pickMezzanineCandidate, theatrEligible, isRejectedImage, thumbnailFallbackAction, ibdbEligible, venuesMatch, buildVenueCityIndex, keepExistingImage, refusedSourceReason, freshSourceFor, fileSourceUrls, recordFileSources, recordedSourceFor, imagePathOwner } = require('./lib/image-source-match');
 const { findContentOwner } = require('./lib/duplicate-images');
 const { isStrictGoogleShow, noArtOutcome, buildNoReliableArtMarker } = require('./lib/no-reliable-art');
 const { selectShowsToFetch, restrictToHero, todaytixApiArtEligible } = require('./lib/image-fetch-selection');
@@ -980,6 +980,17 @@ async function fetchAllTodayTixShows() {
   lookup._byId = byId;
   lookup._byMarket = byMarket;
   return lookup;
+}
+
+// BRO-8657: a TodayTix listing's theater name from its detail page, or null (not in the catalogue list response).
+async function fetchTodayTixTheater(id) {
+  try {
+    const r = await fetch(`https://api.todaytix.com/api/v2/shows/${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(15000) });
+    if (!r.ok) return null;
+    const d = (await r.json()).data || {};
+    const t = d.theater && typeof d.theater === 'object' ? d.theater.name : d.theater;
+    return typeof t === 'string' && t.trim() ? t.trim() : null;
+  } catch { return null; }
 }
 
 // Match our show title against the TodayTix API lookup map
@@ -2383,6 +2394,12 @@ async function processOneShowInner(show, apiLookup, todayTixIds, badImagesOnly, 
     // Try matching against TodayTix API data (instant, no HTTP call)
     const market = todaytixMarket(show);
     apiData = matchTodayTixShow(show.title, apiLookup, show.todaytixId, market, show);
+    // BRO-8657: the row's pinned listing is off sale and the title found another one: take it only when it plays the
+    // row's venue (the catalogue list carries no theater, so this asks the listing's own page, rarely: 2 of 409 rows).
+    if (apiData && show.todaytixId && String(apiData.id) !== String(show.todaytixId)) {
+      const why = pinnedListingConflict(show, apiData.id, await fetchTodayTixTheater(apiData.id));
+      if (why) { console.log(`   ✗ TodayTix "${apiData.displayName}" skipped: ${why}`); apiData = null; }
+    }
 
     // Cache API-discovered TodayTix ID
     if (apiData && apiData.id) {
@@ -3210,7 +3227,9 @@ async function main() {
       }
 
       // Try TodayTix API match
-      const apiData = matchTodayTixShow(show.title, apiLookup, show.todaytixId, todaytixMarket(show), show);
+      let apiData = matchTodayTixShow(show.title, apiLookup, show.todaytixId, todaytixMarket(show), show);
+      if (apiData && show.todaytixId && String(apiData.id) !== String(show.todaytixId)
+        && pinnedListingConflict(show, apiData.id, await fetchTodayTixTheater(apiData.id))) apiData = null; // BRO-8657
       if (apiData) {
         const hero = apiData.hero || apiData.headerImage || null;
         if (hero && !/coming.?soon/i.test(hero) && !/NORAM/i.test(hero) && !isRejectedImage({ hero }, show)) {
