@@ -125,6 +125,20 @@ function htmlUrlProblem(html, url, { verify = require('./scraper').verifyFetched
   return null;
 }
 
+/**
+ * BRO-8626: the CI ingest runs the article extractor on this HTML and fails on
+ * 0 chars ("Article extraction returned 0 chars"). Run the same extractor here
+ * so a page with no matching pattern is refused before a land + execute cycle,
+ * not after it.
+ */
+function extractionProblem(html, url, { extract = require('./article-extractor').extractArticleTextFromUrl, minChars = 300 } = {}) {
+  let text = null;
+  try { text = extract(html, url); } catch (e) { return `article extractor threw: ${e.message}`; }
+  const n = (text || '').length;
+  if (n < minChars) return `article extractor returned ${n} chars for ${url}; add a pattern for this outlet in scripts/lib/article-extractor.js (PATTERNS) first, or CI will fail the same way`;
+  return null;
+}
+
 const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const CRITIC_RE = /^[\p{L}\p{M}][\p{L}\p{M} .'’-]{0,79}$/u;
@@ -230,6 +244,6 @@ module.exports = {
   isScrubbed, takePrivateKey, PRIVATE_KEY_FILE_ENV,
   ACTION_TYPE, ALG, PUBLIC_KEY_PATH, PRIVATE_KEY_ENV, MAX_HTML_BYTES, MAX_CIPHERTEXT_B64, MAX_PLAN_CIPHERTEXT_B64,
   keyId, loadPublicKey, generateKeyPair, encryptHtml, decryptHtml, envelopeProblem,
-  htmlUrlProblem, actionProblem, ingestArgs, buildAction, executeHandoff,
+  htmlUrlProblem, extractionProblem, actionProblem, ingestArgs, buildAction, executeHandoff,
   planHandoffProblems, scrubAction,
 };

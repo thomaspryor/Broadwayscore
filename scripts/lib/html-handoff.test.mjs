@@ -152,3 +152,11 @@ test('shared plan checks: a handoff plan with no committed key fails, a stale ki
   assert.match(handoffPlanProblems('bro-1.json', [a], { publicKeyPath: pem })[0], /committed key/);
   assert.deepEqual(handoffPlanProblems('bro-1.json', [{ type: 'data-edit' }], { publicKeyPath: pem }), []);
 });
+
+test('extractionProblem: refuses a page the article extractor reads as 0 chars (BRO-8626)', () => {
+  const u = 'https://reviews.example.org/some-show-review/';
+  assert.equal(h.extractionProblem(page(u), u), null);
+  const bare = `<html><body><div>${'Bare text with no paragraph markup. '.repeat(40)}</div></body></html>`;
+  assert.match(h.extractionProblem(bare, u), /returned 0 chars/);
+  assert.match(h.extractionProblem(page(u), u, { extract: () => { throw new Error('boom'); } }), /threw: boom/);
+});
