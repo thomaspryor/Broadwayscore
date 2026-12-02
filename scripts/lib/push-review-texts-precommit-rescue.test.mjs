@@ -60,7 +60,7 @@ const filesOnRef = (origin, ref) => git(origin, 'ls-tree', '-r', '--name-only', 
 /** Run `body` under the action's trap, exactly as the composite step shell would. */
 function runStep(work, body, env = {}) {
   return spawnSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', `${TRAP_LINE}\n${body}`], {
-    cwd: work, encoding: 'utf8', env: { ...process.env, ...GIT_ENV, GITHUB_WORKSPACE: ROOT, GITHUB_RUN_ID: '46783799214', ...env },
+    cwd: work, encoding: 'utf8', env: { ...process.env, ...GIT_ENV, GITHUB_WORKSPACE: ROOT, GITHUB_RUN_ID: '46783799214', GITHUB_RUN_ATTEMPT: '1', ...env },
   });
 }
 
@@ -79,7 +79,7 @@ test('staging failure in a sparse lane checkout: new files land on a push-rescue
   assert.ok(!r.stdout.includes('unreachable'));
   const refs = rescueRefs(origin);
   assert.equal(refs.length, 1, `expected one rescue ref, got ${refs}; out=${r.stdout} err=${r.stderr}`);
-  assert.match(refs[0], /^push-rescue\/\d{8}T\d{6}Z-46783799214\.[0-9a-f]{6}-[0-9a-f]{40}$/);
+  assert.match(refs[0], /^push-rescue\/\d{8}T\d{6}Z-46783799214\.1\.[0-9a-f]{6}-[0-9a-f]{40}$/);
   const files = filesOnRef(origin, refs[0]);
   for (const f of ['the-dead/pagesonstages--new.json', ...[1, 2, 3, 4, 5].map((i) => `_pending/the-dead/held-${i}.json`)]) assert.ok(files.includes(f), `${f} missing from rescue ref`);
   assert.ok(!files.includes('the-dead/screenshot.png'));
