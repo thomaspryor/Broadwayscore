@@ -15,10 +15,35 @@
     "now-you-see-me-live-2026/culturesauce--thom-geier.json",
     "now-you-see-me-live-2026/culturesauce--unknown.json",
     "downstate-2026/pages-on-stages--mason-pilevsky.json",
-    "traitorz-the-unauthorized-musical-parody-off-broadway-2026/the-recs--randall-david-cook.json"
+    "traitorz-the-unauthorized-musical-parody-off-broadway-2026/the-recs--randall-david-cook.json",
+    "the-jungle-book-west-end-2026/londonlivinglarge--unknown.json",
+    "fly-you-fools-off-west-end-2026/curtain-call-reviews--unknown.json",
+    "fly-you-fools-off-west-end-2026/reviewsgate--william-russell.json",
+    "dick-whittington-and-his-cat-off-west-end-2026/harry-theatre-life--harry-brogan.json",
+    "dick-whittington-and-his-cat-off-west-end-2026/thestage--paul-vale.json",
+    "fly-you-fools-off-west-end-2026/north-west-end--prateek-sonny.json",
+    "the-silence-and-the-noise-off-west-end-2026/uktw--uk-theatre-web.json",
+    "ebony-scrooge-off-west-end-2026/afridiziak-theatre-news--ronke-lawal.json",
+    "ebony-scrooge-off-west-end-2026/whatsonstage--unknown.json",
+    "club-nvrlnd-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
+    "santas-first-christmas-off-west-end-2026/primarytimes--unknown.json",
+    "pride-bridge-theatre-off-west-end-2026/bestoftheatre--milo-garth.json",
+    "pride-bridge-theatre-off-west-end-2026/theatre-weekly--greg-stewart.json",
+    "the-afronauts-west-end-2026/londonlivinglarge--unknown.json",
+    "the-afronauts-west-end-2026/theupcoming--sophia-moss.json",
+    "eurotrash-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
+    "eurotrash-off-west-end-2026/west-end-wilma--westendwilma.json",
+    "nine-night-off-west-end-2026/islingtontribune--lucy-popescu.json",
+    "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+    "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/londontheatredirect--michael-worsley.json",
+    "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/west-end-wilma--westendwilma.json"
   ],
   "failed": [
-    "the-good-thief-off-broadway-2026/theatermania--linda-buchwald.json"
+    "the-good-thief-off-broadway-2026/theatermania--linda-buchwald.json",
+    "the-jungle-book-west-end-2026/nytimes--unknown.json",
+    "the-jungle-book-west-end-2026/sunday-times--clive-davis.json",
+    "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/telegraph--claire-allfree.json",
+    "peter-pan-off-west-end-2026/timeandleisure--lucy-kane.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -37,20 +62,58 @@
       "now-you-see-me-live-2026/culturesauce--thom-geier.json",
       "now-you-see-me-live-2026/culturesauce--unknown.json",
       "downstate-2026/pages-on-stages--mason-pilevsky.json",
-      "traitorz-the-unauthorized-musical-parody-off-broadway-2026/the-recs--randall-david-cook.json"
+      "traitorz-the-unauthorized-musical-parody-off-broadway-2026/the-recs--randall-david-cook.json",
+      "the-jungle-book-west-end-2026/londonlivinglarge--unknown.json",
+      "fly-you-fools-off-west-end-2026/curtain-call-reviews--unknown.json",
+      "fly-you-fools-off-west-end-2026/reviewsgate--william-russell.json",
+      "dick-whittington-and-his-cat-off-west-end-2026/harry-theatre-life--harry-brogan.json",
+      "dick-whittington-and-his-cat-off-west-end-2026/thestage--paul-vale.json",
+      "fly-you-fools-off-west-end-2026/north-west-end--prateek-sonny.json",
+      "the-silence-and-the-noise-off-west-end-2026/uktw--uk-theatre-web.json",
+      "ebony-scrooge-off-west-end-2026/afridiziak-theatre-news--ronke-lawal.json",
+      "ebony-scrooge-off-west-end-2026/whatsonstage--unknown.json",
+      "club-nvrlnd-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
+      "pride-bridge-theatre-off-west-end-2026/bestoftheatre--milo-garth.json",
+      "pride-bridge-theatre-off-west-end-2026/theatre-weekly--greg-stewart.json",
+      "the-afronauts-west-end-2026/londonlivinglarge--unknown.json",
+      "the-afronauts-west-end-2026/theupcoming--sophia-moss.json",
+      "eurotrash-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
+      "eurotrash-off-west-end-2026/west-end-wilma--westendwilma.json",
+      "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/londontheatredirect--michael-worsley.json",
+      "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/west-end-wilma--westendwilma.json"
     ],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "santas-first-christmas-off-west-end-2026/primarytimes--unknown.json"
+    ],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
+    "archiveToday": [
+      "data/review-texts/the-jungle-book-west-end-2026/nytimes--unknown.json",
+      "data/review-texts/the-jungle-book-west-end-2026/sunday-times--clive-davis.json",
+      "data/review-texts/peter-pan-off-west-end-2026/timeandleisure--lucy-kane.json"
+    ],
     "archive": [
-      "much-ado-about-nothing-2026/npr--unknown.json"
+      "much-ado-about-nothing-2026/npr--unknown.json",
+      "nine-night-off-west-end-2026/islingtontribune--lucy-popescu.json",
+      "nine-night-off-west-end-2026/islingtontribune--unknown.json"
     ]
   },
   "startTime": "2026-12-02T21:02:34.596Z",
-  "lastProcessed": "traitorz-the-unauthorized-musical-parody-off-broadway-2026/the-recs--randall-david-cook.json",
-  "log": []
+  "lastProcessed": "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/west-end-wilma--westendwilma.json",
+  "log": [
+    {
+      "t": "2026-12-02T21:59:19.795Z",
+      "event": "bb-session",
+      "session": "d11a7366",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-02T21:59:20.472Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }
