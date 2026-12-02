@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T10:18:25.575Z",
+  "generatedAt": "2026-12-02T11:38:06.075Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -149,6 +149,10 @@
   "feedsChecked": 91,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
@@ -169,8 +173,8 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1002,
-  "matchedGaps": 3,
+  "itemsScanned": 991,
+  "matchedGaps": 4,
   "possibleGaps": 1,
   "gaps": [
     {
@@ -199,6 +203,15 @@
       "url": "https://www.britishtheatreguide.info/reviews/jack-and-the-be-theatre-royal-26258",
       "headline": "Jack and the Beanstalk",
       "publishDate": "2026-11-30"
+    },
+    {
+      "showId": "the-jungle-book-west-end-2026",
+      "title": "The Jungle Book",
+      "level": "matched",
+      "outletId": "plays-international",
+      "url": "https://playsinternational.org.uk/the-jungle-book-olivier-national-theatre/",
+      "headline": "“The Jungle Book” at the Olivier, National Theatre",
+      "publishDate": "2026-12-02"
     },
     {
       "showId": "dick-whittington-and-his-cat-off-west-end-2026",

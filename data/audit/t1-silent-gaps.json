@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T10:18:00.040Z",
+  "generatedAt": "2026-12-02T11:34:56.521Z",
   "windowDays": 45,
   "showsScanned": 285,
   "gaps": [
@@ -18,9 +18,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 555.2638980555555,
+      "fileAgeHours": 556.5461813888888,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 532.7154833333333,
+      "nonTerminalAgeHours": 533.9978391666667,
       "needsManualRecovery": true
     },
     {
@@ -38,9 +38,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=the-heart-off-broadway-2026 --url=https://www.usatoday.com/2026/11/23/ann-wilson-cancer-heart-documentary --outlet=usatoday   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-26T20:12:59.222Z",
-      "fileAgeHours": 134.08339805555556,
+      "fileAgeHours": 135.36571,
       "gapSeenAt": "2026-11-29T18:24:17.761Z",
-      "nonTerminalAgeHours": 63.8950775,
+      "nonTerminalAgeHours": 65.17743333333334,
       "needsManualRecovery": false
     },
     {
@@ -58,9 +58,9 @@
       "forumLinkRecoveryCount": 10,
       "fix": "node scripts/recover-talkinbroadway-forum-links.js --show=rope-off-broadway-2026   # follows the thread's Link to the real review page",
       "firstSeen": "2026-11-10T13:48:14.823Z",
-      "fileAgeHours": 524.4957711111111,
+      "fileAgeHours": 525.7780933333333,
       "gapSeenAt": "2026-11-10T14:56:56.302Z",
-      "nonTerminalAgeHours": 523.3510383333333,
+      "nonTerminalAgeHours": 524.6333941666667,
       "needsManualRecovery": true
     },
     {
@@ -78,32 +78,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=cinderella-lyric-hammersmith-off-west-end-2026 --url=https://www.theguardian.com/northern-ballet-cinderella-review-norwich-theatre --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-28T23:11:09.005Z",
-      "fileAgeHours": 83.11406333333333,
+      "fileAgeHours": 84.39638777777778,
       "gapSeenAt": "2026-11-29T00:41:29.852Z",
-      "nonTerminalAgeHours": 81.60838555555556,
-      "needsManualRecovery": false
-    },
-    {
-      "showId": "romeo-and-juliet-time-enough-for-love-regional-2026",
-      "title": "Romeo and Juliet: Time Enough for Love",
-      "openingDate": "2026-11-17",
-      "file": "london-theatre--unknown.json",
-      "outletId": "london-theatre",
-      "tier": 2,
-      "type": "empty-body",
-      "recoverable": true,
-      "url": "https://www.londontheatre.co.uk/reviews/romeo-and-juliet-at-shakespeares-globe",
-      "recovery": {
-        "attempted": false,
-        "reason": "circuit-breaker:daily-global-cap"
-      },
-      "recoveryCount": 0,
-      "forumLinkRecoveryCount": 0,
-      "fix": "node scripts/ingest-review-from-url.js --show=romeo-and-juliet-time-enough-for-love-regional-2026 --url=https://www.londontheatre.co.uk/reviews/romeo-and-juliet-at-shakespeares-globe --outlet=london-theatre   # run LOCALLY (cookie jar lives on the Mac)",
-      "firstSeen": "2026-12-02T08:24:33.303Z",
-      "fileAgeHours": 1.8907547222222223,
-      "gapSeenAt": "2026-12-02T09:13:38.895Z",
-      "nonTerminalAgeHours": 1.0725402777777777,
+      "nonTerminalAgeHours": 82.89074138888888,
       "needsManualRecovery": false
     }
   ],
