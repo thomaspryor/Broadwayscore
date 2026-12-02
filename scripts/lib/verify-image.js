@@ -154,8 +154,11 @@ function resolveMarketSlug(category, market) {
 // trailing ", City, ST" the poster never prints.
 function conflictVenue(venue) {
   let v = String(venue || '').trim();
-  if (!v || /tour|\(|^(tba|tbc|tbd|n\/a|unknown|various)$/i.test(v)) return '';
+  const PLACEHOLDER = /^(tba|tbc|tbd|n\/a|unknown|various)$/i;
+  if (!v || /\btour\b/i.test(v) || /\([^)]*,[^)]*\)/.test(v) || /\s\/\s|[^\s]\/[^\s]/.test(v)) return '';
+  v = v.replace(/\s*\([^)]*\)\s*/g, ' ').trim(); // "Theatre Row (Theatre 5)" -> base house name
   v = v.replace(/,\s*[^,]+,\s*[A-Z]{2}$/, '').trim();
+  if (!v || PLACEHOLDER.test(v)) return '';
   return v;
 }
 

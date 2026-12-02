@@ -167,10 +167,12 @@ test('prompt refuses another playing venue in the same market (Cinderella: Lyric
 });
 
 test('venue rule skips tour rows and placeholders and trims regional city suffixes', () => {
-  for (const v of ['North American Tour', 'U.S. National Tour (Chicago, Los Angeles)', 'TBA', ' ', null, 'Venue (A, B)']) {
+  for (const v of ['North American Tour', 'U.S. National Tour (Chicago, Los Angeles)', 'TBA', 'TBA, Chicago, IL', ' ', null, 'Venue (A, B)', 'The Public Theater/Newman Theater']) {
     assert.equal(venueConflictRule(v), '', String(v));
   }
   assert.match(venueConflictRule('Goodman Theatre, Chicago, IL'), /than this production's "Goodman Theatre"\)?/);
   assert.doesNotMatch(venueConflictRule('Goodman Theatre, Chicago, IL'), /Chicago/);
+  assert.match(venueConflictRule('Theatre Row (Theatre 5)'), /"Theatre Row"/);
+  assert.match(venueConflictRule('Detour Theatre'), /"Detour Theatre"/);
   assert.match(venueConflictRule("Apollo Theatre, Shaftesbury Avenue"), /"Apollo Theatre, Shaftesbury Avenue"/);
 });
