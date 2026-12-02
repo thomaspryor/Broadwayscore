@@ -22,6 +22,7 @@
  *   - one row per listing AND one listing per row: any tie is dropped.
  */
 const { venueWords } = require('./todaytix-tour-tickets');
+const { foldDiacritics } = require('./title-match');
 
 const MARKETS = {
   1: ['broadway', 'off-broadway'],
@@ -30,7 +31,8 @@ const MARKETS = {
 const ISO = /^\d{4}-\d{2}-\d{2}/;
 
 function slugify(text) {
-  return String(text || '')
+  // Fold accents first, so "Les Misérables" slugs to les-miserables, not les-mis-rables.
+  return foldDiacritics(String(text || ''))
     .toLowerCase()
     .replace(/['‘’]/g, '')
     .replace(/&/g, 'and')

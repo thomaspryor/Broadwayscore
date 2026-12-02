@@ -101,3 +101,9 @@ test('malformed or sparse listings and rows are refused, never throw', () => {
   assert.equal(matchUntaggedListing(rumors, [s], undefined), null);
   assert.deepEqual(matchUntaggedBatch([], [s]), []);
 });
+
+test('accented titles match their unaccented spelling (diacritics folded)', () => {
+  const amelie = { id: 7, displayName: 'Amélie', venue: { name: 'The Other Palace' } };
+  const shows = [row('amelie-owe', 'Amelie', 'The Other Palace', 'off-west-end')];
+  assert.equal(matchUntaggedListing(amelie, shows, 2)?.id, 'amelie-owe');
+});
