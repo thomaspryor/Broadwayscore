@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-12-01T20:23:39.410Z",
-  "scanned": 5034,
-  "showsWithViolations": 196,
-  "totalViolations": 218,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2026-12-02T22:06:52.162Z",
+  "scanned": 5078,
+  "showsWithViolations": 194,
+  "totalViolations": 216,
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "fortunes-fool-2002::http://theater.nytimes.com/mem/theater/treview.html?res=9d0ce1dd133af930a35757c0a9649c8b63"
+  ],
   "actionableViolations": 3,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -82,9 +84,9 @@
     "imaginary-friends-2002::https://theater.nytimes.com/mem/theater/treview.html?html_title=&tols_title=IMAGINARY%20FRIENDS%20%28PLAY%29&pdate=20021213&byline=By%20BEN%20BRANTLEY&id=1077011430338&scp=2&sq=cherry%20jones%20%22kurtz%22&st=cse",
     "take-me-out-2003::http://theater.nytimes.com/mem/theater/treview.html?res=9c04e3d9123cf93ba15751c0a9659c8b63",
     "urban-cowboy-2003::https://theater.nytimes.com/mem/theater/treview.html?res=9c06e3d71e30f93ba15750c0a9659c8b63",
+    "fortunes-fool-2002::http://theater.nytimes.com/mem/theater/treview.html?res=9d0ce1dd133af930a35757c0a9649c8b63",
     "six-dance-lessons-in-six-weeks-2003::https://theater.nytimes.com/mem/theater/treview.html?res=9506e5dd1730f933a05753c1a9659c8b63",
     "proof-2000::https://www.newspapers.com/image/480401075",
-    "design-for-living-2001::http://theater.nytimes.com/mem/theater/treview.html?_r=1&res=9804EEDE173DF935A25750C0A9679C8B63&oref=slogin",
     "an-ark-off-broadway-2026::https://abcnews.go.com/Entertainment/wirestory?id=11999698&page=1%20%20",
     "giulia-the-poison-queen-of-palermo-off-broadway-2026::https://www.interestedbystander.com/2026/07/reviews-teens-born-with-empathy-try-to.html",
     "all-my-sons-west-end-2025::https://www.telegraph.co.uk/theatre/what-to-see/breaking-bads-bryan-cranstonwest-end/",
@@ -113,7 +115,6 @@
     "speed-the-plow-west-end-2014::http://www.dailymail.co.uk/tvshowbiz/article-2778716/Yes-Lindsay-Lohan-s-acting-not-specially-gifted-schoolgirl-director-ashamed-putting-travesty-art-QUENTIN-LETTS-reviews-Speed-Plow.html",
     "monty-pythons-spamalot-west-end-2012::https://westendwilma.com/spamalotplay/",
     "the-tailor-made-man-west-end-2013::https://theartsdesk.com/theatre/tailor-made-man-arts-theatre",
-    "the-streets-of-new-york-off-broadway-2021::https://www.curtainup.com/streetsofnewyork.html",
     "flare-path-west-end-2011::https://www.thetimes.co.uk/tto/arts/firstnightreviews/article2944987.ece",
     "studio3-tron-regional-2025::https://www.thestage.co.uk/reviews/studio3-alright-sunshine-fleg-and-fruitcake-review-at-tron-theatre-glasgow-isla-cowan-meghan-tyler-and-frances-poet",
     "the-lifespan-of-a-fact-regional-2023::https://www.chicagotheatrereview.com/2023/11/a-can-of-worms/",
@@ -232,7 +233,6 @@
     "motherfreakinghood-regional-2023::https://www.chicagotheatrereview.com/2023/05/from-baby-phase-to-empty-nest/",
     "purpose-lajolla-regional-2026::https://www.sandiegoreader.com/news/2026/may/21/theater-review-empurposeem-at-la-jolla-playhouse/",
     "les-miserables-regional-2026::https://morristheatredc.com/reviews/les-miz-olney",
-    "destiny-of-desire-regional-2026::https://ticketholdersla.com/current-reviews/",
     "its-a-wonderful-life-a-live-radio-play-regional-2025::https://www.talkinbroadway.com/page/world/"
   ],
   "hits": [
@@ -1107,6 +1107,21 @@
       ]
     },
     {
+      "showId": "fortunes-fool-2002",
+      "title": "Fortune's Fool",
+      "openingDate": "2002-04-02",
+      "message": "Review URL for nytimes/Ben Brantley does not mention show slug (checked: fortunes-fool-2002, fortunes-fool, fortune-s-fool, fortunes, fool, fortunesfool): http://theater.nytimes.com/mem/theater/treview.html?res=9d0ce1dd133af930a35757c0a9649c8b63",
+      "violations": [
+        {
+          "outletId": "nytimes",
+          "criticName": "Ben Brantley",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9d0ce1dd133af930a35757c0a9649c8b63",
+          "urlSlug": "mem theater treview",
+          "namesOtherShow": null
+        }
+      ]
+    },
+    {
       "showId": "six-dance-lessons-in-six-weeks-2003",
       "title": "Six Dance Lessons in Six Weeks",
       "openingDate": "2003-10-29",
@@ -1132,21 +1147,6 @@
           "criticName": "David Kaufman",
           "url": "https://www.newspapers.com/image/480401075",
           "urlSlug": "image 480401075",
-          "namesOtherShow": null
-        }
-      ]
-    },
-    {
-      "showId": "design-for-living-2001",
-      "title": "Design For Living",
-      "openingDate": "2001-03-15",
-      "message": "Review URL for nytimes/Ben Brantley does not mention show slug (checked: design-for-living-2001, design-for-living, design, living, designliving, designforliving): http://theater.nytimes.com/mem/theater/treview.html?_r=1&res=9804EEDE173DF935A25750C0A9679C8B63&oref=slogin",
-      "violations": [
-        {
-          "outletId": "nytimes",
-          "criticName": "Ben Brantley",
-          "url": "http://theater.nytimes.com/mem/theater/treview.html?_r=1&res=9804EEDE173DF935A25750C0A9679C8B63&oref=slogin",
-          "urlSlug": "mem theater treview",
           "namesOtherShow": null
         }
       ]
@@ -1551,21 +1551,6 @@
           "criticName": null,
           "url": "https://theartsdesk.com/theatre/tailor-made-man-arts-theatre",
           "urlSlug": "theatre tailor-made-man-arts-theatre",
-          "namesOtherShow": null
-        }
-      ]
-    },
-    {
-      "showId": "the-streets-of-new-york-off-broadway-2021",
-      "title": "The Streets of New York",
-      "openingDate": "2021-12-14",
-      "message": "Review URL for curtainup/Brad Bradley does not mention show slug (checked: the-streets-of-new-york-off-broadway-2021, the-streets-of-new-york, the-streets-of-new-york-off-broadway, streets, york, streetsyork, thestreetsofnewyork): https://www.curtainup.com/streetsofnewyork.html",
-      "violations": [
-        {
-          "outletId": "curtainup",
-          "criticName": "Brad Bradley",
-          "url": "https://www.curtainup.com/streetsofnewyork.html",
-          "urlSlug": "streetsofnewyork",
           "namesOtherShow": null
         }
       ]
@@ -3296,21 +3281,6 @@
           "criticName": "Drew Morris",
           "url": "https://morristheatredc.com/reviews/les-miz-olney",
           "urlSlug": "reviews les-miz-olney",
-          "namesOtherShow": null
-        }
-      ]
-    },
-    {
-      "showId": "destiny-of-desire-regional-2026",
-      "title": "Destiny of Desire",
-      "openingDate": "2026-11-16",
-      "message": "Review URL for ticketholdersla/Travis Michael Holder does not mention show slug (checked: destiny-of-desire-regional-2026, destiny-of-desire, destiny-of-desire-regional, destiny, desire, destinydesire, destinyofdesire): https://ticketholdersla.com/current-reviews/",
-      "violations": [
-        {
-          "outletId": "ticketholdersla",
-          "criticName": "Travis Michael Holder",
-          "url": "https://ticketholdersla.com/current-reviews/",
-          "urlSlug": "current-reviews",
           "namesOtherShow": null
         }
       ]

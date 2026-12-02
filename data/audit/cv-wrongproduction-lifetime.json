@@ -1,16 +1,16 @@
 {
-  "updatedAt": "2026-12-01T20:21:00.367Z",
-  "scanned": 5034,
-  "showsWithViolations": 123,
-  "totalViolations": 152,
+  "updatedAt": "2026-12-02T22:03:43.923Z",
+  "scanned": 5078,
+  "showsWithViolations": 122,
+  "totalViolations": 151,
   "newSinceLastRun": 0,
   "handled": {
-    "not-shipped": 65,
-    "temporal-override-low-confidence": 1014,
-    "duplicate-not-shipped": 55,
-    "rebuild-skip-audit": 32,
+    "not-shipped": 64,
+    "temporal-override-low-confidence": 1015,
+    "duplicate-not-shipped": 56,
+    "rebuild-skip-audit": 31,
     "manual-clear-reason": 12,
-    "self-healed": 76,
+    "self-healed": 75,
     "prior-run-or-tour-leg": 56
   },
   "newViolationKeys": [],
@@ -23,7 +23,6 @@
     "hells-kitchen-2024::theater-life--samuel-l-leiter.json",
     "appropriate-2023::pages-on-stages--mason-pilevsky.json",
     "the-sign-in-sidney-brusteins-window-2023::nytg--brian-scott-lipton.json",
-    "a-dolls-house-2023::talkinbroadway--matthew-murray.json",
     "between-riverside-and-crazy-2022::vulture--jackson-mchenry.json",
     "funny-girl-2022::theatermania--hayley-levitt.json",
     "the-rose-tattoo-2019::broadwayworld--michael-dale.json",
@@ -329,27 +328,6 @@
           "cvIssues": [
             "Review describes a production running through July 2, but expected Broadway opening was April 27, 2023, with review publish date of October 12, 2023 — these dates do not align (July 2 would be mid-run if opening was April 27, but review is published in October after the show would have closed)",
             "The text explicitly states the production was 'transferred from the Brooklyn Academy of Music at the last minute to earn Tony Award nominations' — this indicates a pre-Broadway or out-of-town engagement at BAM before the Broadway transfer, suggesting this review may be of the BAM production or the transitional period"
-          ]
-        }
-      ]
-    },
-    {
-      "showId": "a-dolls-house-2023",
-      "title": "A Doll's House",
-      "openingDate": "2023-03-09",
-      "message": "talkinbroadway/Matthew Murray (talkinbroadway--matthew-murray.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: [OVERRIDE: review within 6d of opening, likely correct production] This is a valid theater review of the Hudson Theatre  — https://www.talkinbroadway.com/page/world/ADollsHouse.html",
-      "violations": [
-        {
-          "filename": "talkinbroadway--matthew-murray.json",
-          "url": "https://www.talkinbroadway.com/page/world/ADollsHouse.html",
-          "outletId": "talkinbroadway",
-          "criticName": "Matthew Murray",
-          "matchedBy": "url",
-          "cvConfidence": "low",
-          "cvReasoning": "[OVERRIDE: review within 6d of opening, likely correct production] This is a valid theater review of the Hudson Theatre ",
-          "cvIssues": [
-            "Critic name mismatch: scraped review is by Howard Miller, expected Matthew Murray from Talkin' Broadway",
-            "Review publish date is opening night (March 9, 2023), not March 15, 2023 as expected"
           ]
         }
       ]
@@ -924,7 +902,7 @@
       "showId": "shadowlands-west-end-2026",
       "title": "Shadowlands",
       "openingDate": "2026-02-12",
-      "message": "islingtontribune/Lucy Popescu (islingtontribune--lucy-popescu.json) SHIPPED with CV.wrongProduction=true (high confidence) and no clear flag; reasoning: This is a review of the Chichester Festival Theatre's 2019 production, not a review of the West End run at Aldwych Theat — https://www.islingtontribune.co.uk/article/review-shadowlands-at-aldwych-theatre",
+      "message": "islingtontribune/Lucy Popescu (islingtontribune--lucy-popescu.json) SHIPPED with CV.wrongProduction=true (high confidence) and no clear flag; reasoning: This is a valid theater review with sound critical assessment, but it reviews the Chichester Festival Theatre's 2019 pro — https://www.islingtontribune.co.uk/article/review-shadowlands-at-aldwych-theatre",
       "violations": [
         {
           "filename": "islingtontribune--lucy-popescu.json",
@@ -933,10 +911,10 @@
           "criticName": "Lucy Popescu",
           "matchedBy": "url",
           "cvConfidence": "high",
-          "cvReasoning": "This is a review of the Chichester Festival Theatre's 2019 production, not a review of the West End run at Aldwych Theat",
+          "cvReasoning": "This is a valid theater review with sound critical assessment, but it reviews the Chichester Festival Theatre's 2019 pro",
           "cvIssues": [
-            "Review evaluates the Chichester Festival Theatre 2019 production, not the West End run at Aldwych Theatre",
-            "Opening sentence explicitly states this is a transfer: 'CHICHESTER Festival Theatre's 2019 production of Shadowlands arrives at the Aldwych for a limited run'"
+            "Review evaluates the 2019 Chichester Festival Theatre production, not the West End production opening 2026-02-12",
+            "Opening paragraph explicitly states: 'CHICHESTER Festival Theatre's 2019 production of Shadowlands arrives at the Aldwych for a limited run' — the critic is reviewing the transferred Chichester production"
           ]
         }
       ]
