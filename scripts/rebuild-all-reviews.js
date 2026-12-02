@@ -36,6 +36,7 @@ const rebuildStartedAt = Date.now();
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const { hasExcerpt: hasAnyExcerpt, getExcerpts } = require('./lib/excerpt-fields');
 const { parseVerdictTierId, verdictAppliesToSource } = require('./lib/score-tiers');
+const { constrainStarVerdict, ratingForVerdict } = require('./lib/ensemble-verdict-star-band');
 const { dropWrongProductionProvenance } = require('./lib/wrongproduction-provenance');
 const fs = require('fs');
 const path = require('path');
@@ -6131,6 +6132,9 @@ const processShowBody = (showId) => {
       // Build review object — normalize outletId to canonical form
       // ALWAYS use directory showId — file's showId field is unreliable (can be stale from cross-production flagging)
       const canonicalOutletId = normalizeOutletCanonical(data.outletId || data.outlet);
+      const originalRating = displayedOriginalRating(source, data);
+      const ensembleVerdict = verdictAppliesToSource(source)
+        ? constrainStarVerdict(parseVerdictTierId(data.ensembleData?.modelAgreement), ratingForVerdict(data, originalRating)) : null;
       const review = {
         showId,
         outletId: canonicalOutletId,
@@ -6217,7 +6221,7 @@ const processShowBody = (showId) => {
           scoreDelta: data.ensembleData.scoreDelta || 0,
           modelAgreement: data.ensembleData.modelAgreement || null,
           // BRO-6686: the critic's verdict (ensemble majority bucket) for the breakdown bar; only where the score is the ensemble's (stars, adjudicated and human scores keep their band).
-          ...(verdictAppliesToSource(source) && parseVerdictTierId(data.ensembleData.modelAgreement) ? { verdict: parseVerdictTierId(data.ensembleData.modelAgreement) } : {}),
+          ...(ensembleVerdict ? { verdict: ensembleVerdict } : {}),
           needsReview: data.ensembleData.needsReview || false,
           // Emergency flag: 1-of-N models succeeded — excluded from compositeScore by engine.ts
           ...(data.ensembleData.singleModelEmergency ? { singleModelEmergency: true } : {}),
