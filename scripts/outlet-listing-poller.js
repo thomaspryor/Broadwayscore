@@ -286,6 +286,12 @@ const OUTLET_STRATEGY_CONFIG = {
   // SERP never surfaced them (The Bridge, Goblin, Attention all arrived via audit-aggregator-gap).
   // /feed/ lists the latest 10 posts; reviews carry "/review-" in the slug, pantomime/news posts do not.
   redbuslondinium:           { strategy: 'rss', url: 'https://redbuslondinium.uk/feed/', urlFilter: /\/review-/i },
+  // BRO-8521: previously SERP-only. Mixed feeds require page confirmation.
+  stagetopage:               { strategy: 'rss', url: 'https://www.stagetopage.co.uk/feeds/posts/default', pageConfirmAll: true },
+  cherylmarkosky:            { strategy: 'rss', url: 'https://cherylmarkosky.com/feed/', pageConfirmAll: true },
+  adriandimanlig:            { strategy: 'rss', url: 'https://www.adriandimanlig.com/feed/', pageConfirmAll: true },
+  'seeing-dance':            { strategy: 'rss', url: 'https://www.seeingdance.com/feed/', pageConfirmAll: true },
+  'sierz-co-uk':             { strategy: 'rss', url: 'https://sierz.co.uk/reviews/feed/' },
   'the-spy-in-the-stalls':   { strategy: 'rss', url: 'https://thespyinthestalls.com/feed/' },
   liamodell:                 { strategy: 'rss', url: 'https://liamodell.com/feed/' },
   readaboutstuff:            { strategy: 'rss', url: 'https://readaboutstuff.com/feed/' },
