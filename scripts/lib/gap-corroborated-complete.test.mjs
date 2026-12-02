@@ -187,7 +187,11 @@ test('a breadcrumb the current rule no longer supports is revoked; a sound one h
 
 test('a withdrawn verdict or pin is an intentional clear; a later re-close is not', () => {
   const { isIntentionalClear } = require('./review-write-guard.js');
-  const local = { fullText: 'x', corroboratedCompleteClearReason: { at: '2026-12-02T21:00:00.000Z', reason: 'stored_teaser_marker' } };
+  const local = { fullText: 'x', corroboratedCompleteClearReason: { at: '2026-12-02T21:00:00.000Z', reason: 'stored_teaser_marker', pinCleared: true } };
+  // a stamp that removed no pin never suppresses a person's pin, nor does a missing committed copy
+  assert.equal(isIntentionalClear('manualContentTier', { ...local, corroboratedCompleteClearReason: { ...local.corroboratedCompleteClearReason, pinCleared: false } }, { manualContentTier: 'complete' }), false);
+  assert.equal(isIntentionalClear('manualContentTier', local, undefined), false);
+  assert.equal(isIntentionalClear('corroboratedComplete', local, { corroboratedComplete: { storedHash: 'h' } }), false, 'an undated breadcrumb is restored');
   const older = { corroboratedComplete: { at: '2026-12-02T20:33:23.037Z' }, manualContentTier: 'complete' };
   assert.equal(isIntentionalClear('corroboratedComplete', local, older), true);
   assert.equal(isIntentionalClear('manualContentTier', local, older), true);
@@ -198,7 +202,7 @@ test('a withdrawn verdict or pin is an intentional clear; a later re-close is no
 
 test('restore-protected-fields keeps a withdrawn verdict withdrawn', () => {
   const { reconcileProtectedFields } = require('./restore-protected-fields.js');
-  const local = { fullText: 'x', contentTier: 'truncated', corroboratedCompleteClearReason: { at: '2026-12-02T21:00:00.000Z', reason: 'r' } };
+  const local = { fullText: 'x', contentTier: 'truncated', corroboratedCompleteClearReason: { at: '2026-12-02T21:00:00.000Z', reason: 'r', pinCleared: true } };
   const remote = { fullText: 'x', contentTier: 'complete', manualContentTier: 'complete', corroboratedComplete: { at: '2026-12-02T20:33:23.037Z', storedHash: 'h' } };
   reconcileProtectedFields(local, remote, remote);
   assert.equal(local.manualContentTier, undefined);

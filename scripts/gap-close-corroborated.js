@@ -97,7 +97,7 @@ function main() {
   const nowIso = new Date().toISOString();
   for (const h of todo) {
     const filePath = path.join(dir, h.key);
-    withReviewTextsLock(`gap-close-corroborated:${h.key}`, () => {
+    try { withReviewTextsLock(`gap-close-corroborated:${h.key}`, () => {
       const data = readReviewForUpdate(filePath);
       // Fresh read under the lock: the proof must still hold for the text on disk now.
       const again = CC.corroboratedComplete(L.liveRows(index.get(h.key) || []), { review: data, gapClass: h.gapClass });
@@ -109,22 +109,26 @@ function main() {
       applyTierResultInMemory(data, tierResult);
       persistReviewSnapshot({ filePath, data, trailingNewline: true });
       written.push(filePath);
-    });
+    }); } catch (e) { console.log(`  skip ${h.key}: ${e.message}`); }
   }
   let revoked = 0;
   for (const r of revokes) {
     const filePath = path.join(dir, r.key);
-    withReviewTextsLock(`gap-close-corroborated:revoke:${r.key}`, () => {
+    try { withReviewTextsLock(`gap-close-corroborated:revoke:${r.key}`, () => {
       const data = readReviewForUpdate(filePath);
       if (!CC.breadcrumbToRevoke(data).revoke) return;
       delete data.corroboratedComplete;
-      // The withdrawal stamp keeps a rebase restore from putting it back (review-write-guard CLEAR_BREADCRUMBS).
-      data.corroboratedCompleteClearReason = { at: nowIso, reason: r.reason };
+      // A 'complete' pin beside a breadcrumb is the closer's own first-version pin (an owned record is
+      // never closed), so it goes too. The withdrawal stamp keeps a rebase restore from putting either
+      // back (review-write-guard CLEAR_BREADCRUMBS).
+      const pinCleared = data.manualContentTier === 'complete';
+      if (pinCleared) delete data.manualContentTier;
+      data.corroboratedCompleteClearReason = { at: nowIso, reason: r.reason, pinCleared };
       applyTierResultInMemory(data, classifyTierWriteBack(data).tierResult);
       persistReviewSnapshot({ filePath, data, trailingNewline: true });
       written.push(filePath);
       revoked++;
-    });
+    }); } catch (e) { console.log(`  skip revoke ${r.key}: ${e.message}`); }
   }
   console.log(`  wrote ${written.length} file(s) (${revoked} revoked)`);
   if (!written.length) return 0;
