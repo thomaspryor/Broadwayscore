@@ -155,8 +155,17 @@ elif [ -d "$CORE_DATA_DIR/.git" ]; then
   # eat that budget and get killed before ever printing the diagnostic below.
   UPDATE_OK=0
   UPDATE_ERR=""
+  # BRO-8694: the clone's origin URL carries no token (clones made through the cloud
+  # proxy, or tokens stripped). With token auth, a plain `git fetch origin` then has no
+  # credential (cloud: data repo not attached) and dies on "could not read Username",
+  # which aborted the whole setup, review texts included. Fetch from the token URL into
+  # origin's tracking ref instead; origin's stored URL stays tokenless.
+  FETCH_SRC="origin"
+  if [ "$AUTH_METHOD" = "token" ]; then
+    FETCH_SRC="https://x-access-token:${TOKEN}@github.com/thomaspryor/broadway-scorecard-data.git"
+  fi
   for attempt in 1 2 3; do
-    if UPDATE_ERR="$(cd "$CORE_DATA_DIR" && { git fetch origin main --depth 1 && git reset --hard origin/main; } 2>&1)"; then  # depth1-fetch-ok: separate core-data clone, reset to origin/main
+    if UPDATE_ERR="$(cd "$CORE_DATA_DIR" && { GIT_TERMINAL_PROMPT=0 git fetch "$FETCH_SRC" +main:refs/remotes/origin/main --depth 1 && git reset --hard origin/main; } 2>&1)"; then  # depth1-fetch-ok: separate core-data clone, reset to origin/main
       UPDATE_OK=1
       break
     fi
@@ -167,6 +176,7 @@ elif [ -d "$CORE_DATA_DIR/.git" ]; then
   done
   if [ "$UPDATE_OK" -ne 1 ]; then
     echo "ERROR: Failed to update existing $CORE_DATA_DIR after 3 attempts:"
+    UPDATE_ERR="$(printf '%s' "$UPDATE_ERR" | sed -E 's#(https?://)[^/@[:space:]]*@#\1***@#g')"
     echo "    ${UPDATE_ERR//$'\n'/$'\n    '}"
     echo "Delete it and re-run if this isn't transient lock contention."
     exit 1
