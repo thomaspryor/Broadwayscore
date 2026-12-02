@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-23T05:59:17.971Z",
+  "generatedAt": "2026-12-02T08:01:00.038Z",
   "season": "2024-2025",
   "sources": [
     "wos-listing",
@@ -9,12 +9,12 @@
   ],
   "counts": {
     "listings": 265,
-    "promotable": 47,
+    "promotable": 46,
     "notPromotable": {
       "run of 4 days < 14": 4,
       "no review signal": 67,
       "run of 3 days < 14": 4,
-      "already in shows.json": 67,
+      "already in shows.json": 68,
       "run of 0 days < 14": 6,
       "non-theatre genre": 63,
       "run of 10 days < 14": 1,
@@ -1910,11 +1910,11 @@
         "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/natasha-pierre-the-great-comet-of-1812_196868004/",
         "wosReview": "https://www.whatsonstage.com/news/natasha-pierre-and-the-great-comet-of-1812-review-infinite-riches-in-dave-malloys-musical_1657954/"
       },
-      "inShowsJson": null,
+      "inShowsJson": "natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024",
       "decision": {
-        "promotable": true,
+        "promotable": false,
         "persistent": true,
-        "reason": "signals: wos-review, olivier-2025"
+        "reason": "already in shows.json: natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024"
       }
     },
     {
@@ -4193,7 +4193,7 @@
         "wos-review"
       ],
       "sourceUrls": {
-        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/the-brightening-air_209283952/",
+        "wos": "https://www.whatsonstage.com/shows/west-end-theatre-2/the-brightening-air_209283952/",
         "wosReview": "https://www.whatsonstage.com/news/the-brightening-air-with-chris-odowd-at-the-old-vic-review_1674981/"
       },
       "inShowsJson": "the-brightening-air-west-end-2025",
@@ -4404,7 +4404,7 @@
         "wos-review"
       ],
       "sourceUrls": {
-        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/my-master-builder_1656194/",
+        "wos": "https://www.whatsonstage.com/shows/west-end-theatre-2/my-master-builder_1656194/",
         "wosReview": "https://www.whatsonstage.com/news/my-master-builder-review-ewan-mcgregors-ibsen-spin-off-is-ill-constructed_1675621/"
       },
       "inShowsJson": "my-master-builder-west-end-2025",
