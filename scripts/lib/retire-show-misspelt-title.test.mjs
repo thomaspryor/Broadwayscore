@@ -45,3 +45,13 @@ test('accepts "The X Nutcracker" vs "X Nutcrackers" same house and run, refuses 
   assert.equal(rr({ ...d, title: 'Extraordinary Nutcrackers Two' }).ok, false, 'different title');
   assert.equal(rr({ ...d, venue: 'Other House, Boston, MA' }).ok, false, 'other house');
 });
+
+// BRO-8338 edge cases: the article+plural rule must stay narrow.
+test('article+plural rule: short, non-article and different-word titles are refused', () => {
+  const base = { id: 'k', title: 'The Extraordinary Nutcracker', venue: 'Arlekin Players Theatre, Boston, MA', market: 'regional', category: 'regional', status: 'upcoming', openingDate: '2026-12-05', discoverySource: 'cityfinder-boston' };
+  const rr = (kt, dt) => applyRetireShow([{ ...structuredClone(base), title: kt }, { ...structuredClone(base), id: 'd', title: dt }], { id: 'd', expectTitle: dt, duplicateOf: 'k', reason: 'x' }, { reviewCount: () => 0, retire: () => true });
+  assert.equal(rr('The Cats', 'Cat').ok, false, 'short title');
+  assert.equal(rr('The Extraordinary Nutcracker', 'Extraordinary Nutcracker Gala').ok, false, 'extra word');
+  assert.equal(rr('The Extraordinary Nutcracker', 'Remarkable Nutcrackers').ok, false, 'different word');
+  assert.equal(rr('Extraordinary Nutcracker Tales', 'Extraordinary Nutcracker Tale').ok, true, 'plural of last word, same run');
+});
