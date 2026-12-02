@@ -1,31 +1,19 @@
 {
-  "updatedAt": "2026-12-02T03:07:25.916Z",
-  "processed": 1,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-02T03:39:00.969Z",
+  "processed": 27,
+  "failed": 4,
+  "successRate": "87.1%",
   "tierBreakdown": {
-    "playwright": 1,
+    "playwright": 23,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 1,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 1,
-    "archive": 2
+    "archiveToday": 4,
+    "archive": 5
   },
-  "browserbaseSessions": 1,
-  "recentActivity": [
-    {
-      "t": "2026-12-02T03:04:44.455Z",
-      "event": "bb-session",
-      "session": "7f79eb29",
-      "url": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2655953"
-    },
-    {
-      "t": "2026-12-02T03:04:44.776Z",
-      "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    }
-  ]
+  "browserbaseSessions": 0,
+  "recentActivity": []
 }
