@@ -8,7 +8,7 @@ writer needs a known place in this graph.
 
 | Repo | Role | Workflows | Reached from this repo via |
 |---|---|---|---|
-| `thomaspryor/Broadwayscore` (main) | code + all pipelines (338 workflows here) | this directory | n/a |
+| `thomaspryor/Broadwayscore` (main) | code + all pipelines (339 workflows here) | this directory | n/a |
 | `thomaspryor/broadway-scorecard-data` (private) | core data: shows.json, reviews.json, commercial.json | `submit-indexnow.yml`, `theatr-review-discovery.yml` (own repo) | `checkout-core-data` (read), `push-core-data` (write) |
 | `thomaspryor/broadway-review-texts` (private) | review texts + aggregator archive | none checked in locally | `checkout-review-texts`/`checkout-aggregator-archive` (read), `push-review-texts`/`push-aggregator-archive` (write) |
 
@@ -351,7 +351,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 |---|---|
 | `ALERT_TOKEN_SECRET` | 1 cross-repo writers (of 2 workflows using it): `data-health-check.yml` |
 | `ANTHROPIC_API_KEY` | 44 cross-repo writers (of 73 workflows using it) |
-| `APPROVAL_HMAC_SECRET` | 4 cross-repo writers (of 12 workflows using it) |
+| `APPROVAL_HMAC_SECRET` | 4 cross-repo writers (of 13 workflows using it) |
 | `BLOOMBERG_EMAIL` | 3 cross-repo writers (of 3 workflows using it): `bulk-collect-review-texts.yml`, `collect-hard-paywall.yml`, `collect-review-texts.yml` |
 | `BLOOMBERG_PASSWORD` | 3 cross-repo writers (of 3 workflows using it): `bulk-collect-review-texts.yml`, `collect-hard-paywall.yml`, `collect-review-texts.yml` |
 | `BRIGHTDATA_SERP_ZONE` | 1 cross-repo writers (of 2 workflows using it): `commercial-rss-poll.yml` |
@@ -393,7 +393,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `IMPACT_ACCOUNT_SID` | 1 cross-repo writers (of 6 workflows using it): `data-health-check.yml` |
 | `IMPACT_AUTH_TOKEN` | 1 cross-repo writers (of 6 workflows using it): `data-health-check.yml` |
 | `LANE_RECORDING_KEY` | 1 cross-repo writers (of 2 workflows using it): `opening-night-lane-live.yml` |
-| `LINEAR_API_KEY` | 37 cross-repo writers (of 102 workflows using it) |
+| `LINEAR_API_KEY` | 37 cross-repo writers (of 103 workflows using it) |
 | `MEZZANINE_APP_ID` | 2 cross-repo writers (of 3 workflows using it): `fetch-all-image-formats.yml`, `update-mezzanine.yml` |
 | `MEZZANINE_SESSION_TOKEN` | 2 cross-repo writers (of 3 workflows using it): `fetch-all-image-formats.yml`, `update-mezzanine.yml` |
 | `NEW_YORKER_EMAIL` | 4 cross-repo writers (of 4 workflows using it) |
@@ -418,7 +418,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `REDDIT_CLIENT_SECRET` | 4 cross-repo writers (of 5 workflows using it) |
 | `RESEND_API_KEY` | 76 cross-repo writers (of 168 workflows using it) |
 | `RESEND_WE_AUDIENCE_ID` | 2 cross-repo writers (of 2 workflows using it): `opening-night-broadcast.yml`, `recreate-broadcast-draft.yml` |
-| `REVIEW_TEXTS_TOKEN` | 143 cross-repo writers (of 264 workflows using it) |
+| `REVIEW_TEXTS_TOKEN` | 143 cross-repo writers (of 265 workflows using it) |
 | `SCRAPINGBEE_API_KEY` | 82 cross-repo writers (of 111 workflows using it) |
 | `SCRAPINGDOG_API_KEY` | 85 cross-repo writers (of 114 workflows using it) |
 | `SHOW_REFRESH_REVALIDATE_SECRET` | 1 cross-repo writers (of 3 workflows using it): `rebuild-fast.yml` |
@@ -426,7 +426,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `THEATR_REFRESH_TOKEN` | 1 cross-repo writers (of 1 workflows using it): `update-theatr.yml` |
 | `TR_EMAIL` | 1 cross-repo writers (of 6 workflows using it): `review-refresh.yml` |
 | `TR_PASSWORD` | 1 cross-repo writers (of 6 workflows using it): `review-refresh.yml` |
-| `VERCEL_TOKEN` | 3 cross-repo writers (of 15 workflows using it): `data-health-check.yml`, `opening-night-poller.yml`, `test.yml` |
+| `VERCEL_TOKEN` | 3 cross-repo writers (of 16 workflows using it): `data-health-check.yml`, `opening-night-poller.yml`, `test.yml` |
 | `VULTURE_COOKIES` | 1 cross-repo writers (of 1 workflows using it): `opening-night-express.yml` |
 | `VULTURE_COOKIES_META` | 1 cross-repo writers (of 1 workflows using it): `opening-night-express.yml` |
 | `VULTURE_EMAIL` | 8 cross-repo writers (of 9 workflows using it) |
