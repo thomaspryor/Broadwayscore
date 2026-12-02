@@ -188,10 +188,12 @@ async function runSimulatedNight({ keep = false, log = () => {}, only = null } =
   // The dead feed is one EVERY show's lane reads, so "exactly once per show" holds for each of them.
   const feedSets = gd.shows.map((show) => new Set((discovery.defaultLaneFeeds(show) || []).map((f) => f && f.url).filter(Boolean)));
   const deadSource = [...(feedSets[0] || [])].filter((u) => feedSets.every((fs) => fs.has(u)) && neverServed(u)).sort()[0] || null;
+  const feedUrls = new Set(feedSets.flatMap((fs) => [...fs]));
   const pageOrQuiet = (u, t) => {
     const html = gd.page(u, t);
     if (html !== undefined || u === deadSource || !neverServed(u)) return html;
-    return /feed|rss|\.xml\b/i.test(u) ? '<?xml version="1.0"?><rss version="2.0"><channel><title>quiet</title></channel></rss>' : '<html><body><main></main></body></html>';
+    // A known lane feed is a feed whatever its address says (HuffPost's is .../vertical/entertainment, BRO-8680).
+    return (feedUrls.has(u) || /feed|rss|\.xml\b/i.test(u)) ? '<?xml version="1.0"?><rss version="2.0"><channel><title>quiet</title></channel></rss>' : '<html><body><main></main></body></html>';
   };
   const outlets = await startOutletServer(pageOrQuiet);
   const capture = await startCaptureServer();
