@@ -23,6 +23,7 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 const { TERMINAL_STATE_TYPES } = require('./lib/linear-state-types.js');
 const { findOwnerDecisions } = require('./lib/owner-decision-notify.js');
 const { findAskingSessionUrl } = require('./lib/owner-decision-session-link.js');
+const { exitFlushed } = require('./lib/exit-flushed.js');
 const { holdReason } = require('./lib/owner-decision-quiet-period.js');
 const crypto = require('crypto');
 
@@ -131,6 +132,6 @@ async function main(argv = process.argv.slice(2)) {
   return 0;
 }
 
-if (require.main === module) main().then((code) => process.exit(code), (err) => { console.error(err); process.exit(1); });
+if (require.main === module) main().then((code) => exitFlushed(code), (err) => { console.error(err); exitFlushed(1); });
 
 module.exports = { buildRows, rowId, revisionOf, deepenComments, fetchOpenIssues, main };
