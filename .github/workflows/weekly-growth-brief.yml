@@ -76,20 +76,26 @@ jobs:
           CUTOVER: ${{ vars.GROWTH_BRIEF_CUTOVER }}
         shell: bash
         run: |
-          args=(--out=growth-brief --shows=/tmp/core-data-checkout/data/shows.json --accounts=/tmp/core-data-checkout/analytics/account-dashboard.json --social=growth-brief/social-report.json)
+          args=(--out=growth-brief --accounts=/tmp/core-data-checkout/analytics/account-dashboard.json --social=growth-brief/social-report.json)
           [ "$SEND" != "false" ] && args+=(--send)
           [ -n "$TO" ] && args+=("--to=$TO")
           [ "$FORCE" = "true" ] && args+=(--force-resend)
           [ "$CUTOVER" = "done" ] && args+=(--cutover=done)
+          set +e
           node scripts/weekly-growth-brief.js "${args[@]}" | tee growth-brief/run.log
+          rc=${PIPESTATUS[0]}
+          set -e
           { echo '### Weekly growth brief'; echo '```'; sed -n '1,60p' growth-brief/run.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
 
       - name: Upload brief + charts
         if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:
           name: growth-brief-${{ github.run_id }}
-          path: growth-brief/
+          path: |
+            growth-brief/*.png
+            growth-brief/growth-brief.md
           retention-days: 14
           if-no-files-found: warn
 

@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 const require = createRequire(import.meta.url);
 const G = require('./growth-brief.js');
-const { sendOwnerEmail } = require('./owner-email-send.js');
+const { sendOwnerEmail, findEarlierSend } = require('./owner-email-send.js');
 
 const win = G.lastFullWeek(new Date('2026-12-02T12:00:00Z'));
 const ok = { ok: true, windowLabel: 'x' };
@@ -82,4 +82,39 @@ test('class guard: growth brief sources never touch the broadcasts endpoint', ()
     const src = fs.readFileSync(new URL(f, import.meta.url), 'utf8');
     assert.ok(!/\/broadcasts/.test(src), `${f} mentions /broadcasts`);
   }
+});
+
+test('partial source (ok with a reason) is listed as missing and prefixes the subject', () => {
+  const b = G.buildBrief({ win, movements: [], sources: { posthog: { ok: true, reason: 'some PostHog lists failed (landing: x)' }, affiliate: ok, gsc: ok }, totals: { sessions: 100 } });
+  assert.match(b.subject, /^Partial: /); assert.match(b.markdown, /landing: x/); assert.equal(b.canSend, true);
+});
+
+test('search items carry their own unit and never reach the visits movers chart', () => {
+  const items = G.gscItems([{ keys: ['https://x/a'], clicks: 50, impressions: 9000 }], [], {});
+  assert.deepEqual(items.map((i) => i.unit).sort(), ['clicks', 'impressions']);
+  const c = G.chartConfigs({ win, weeklyTotals: [], movements: [{ label: 'v', delta: 5 }, ...items.map((i) => ({ ...i, delta: 1 }))], secondary: null });
+  assert.equal(c.movers.data.labels.length, 1);
+});
+
+test('attachCauses ignores short generic show titles in commit subjects', () => {
+  const shows = new Map([['cats', { title: 'Cats', openingDate: '2020-01-01' }]]);
+  const m = { key: '/show/cats', section: 'page' };
+  const causes = G.attachCauses(m, win, { shows, commits: [{ date: '2026-11-25', subject: 'Fix concatenation of cats and dogs' }] });
+  assert.deepEqual(causes, ['cause unknown']);
+});
+
+test('fetchPostHog only: rejects empty and unknown selectors before any query', async () => {
+  const { fetchPostHog } = require('../analyze-traffic-sources.js');
+  await assert.rejects(fetchPostHog({ startDate: '2026-11-01', endDate: '2026-11-07' }, { only: [] }), /non-empty array/);
+  await assert.rejects(fetchPostHog({ startDate: '2026-11-01', endDate: '2026-11-07' }, { only: ['nope'] }), /unknown query name/);
+});
+
+test('findEarlierSend: finds a delivered brief for the week, ignores bounced and other recipients, null on failure', async () => {
+  const list = (data) => async () => ({ ok: true, json: async () => ({ data }) });
+  const n = 'Weekly growth brief, 2026-11-23 to 2026-11-29';
+  const args = { subjectNeedle: n, to: 'Me@x.co', apiKey: 'k' };
+  assert.equal((await findEarlierSend({ ...args, fetchFn: list([{ id: 'e1', subject: `${n}: 7,959 visits`, to: ['me@x.co'], last_event: 'delivered' }]) })).id, 'e1');
+  assert.equal(await findEarlierSend({ ...args, fetchFn: list([{ id: 'e2', subject: n, to: ['me@x.co'], last_event: 'bounced' }]) }), null);
+  assert.equal(await findEarlierSend({ ...args, fetchFn: list([{ id: 'e3', subject: n, to: ['other@x.co'], last_event: 'delivered' }]) }), null);
+  assert.equal(await findEarlierSend({ ...args, fetchFn: async () => { throw new Error('down'); } }), null);
 });

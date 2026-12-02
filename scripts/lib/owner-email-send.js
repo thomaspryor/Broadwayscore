@@ -22,4 +22,21 @@ async function sendOwnerEmail({ subject, html, attachments = [], to, keyPrefix, 
   return { id: res.id, key };
 }
 
-module.exports = { sendOwnerEmail, FROM };
+/**
+ * Per-week send ledger without new state: Resend's own email list. Resend dedupes
+ * an Idempotency-Key for only 24h, so a re-dispatch days later would mail a second
+ * copy. Returns the earlier email { id, last_event } or null (also null when the
+ * lookup fails, in which case the caller proceeds and the 24h key still guards).
+ */
+async function findEarlierSend({ subjectNeedle, to, apiKey = process.env.RESEND_API_KEY, fetchFn = fetch }) {
+  try {
+    const res = await fetchFn('https://api.resend.com/emails?limit=100', { headers: { Authorization: `Bearer ${apiKey}` }, signal: AbortSignal.timeout(15000) });
+    if (!res.ok) return null;
+    const list = (await res.json()).data || [];
+    const bad = new Set(['bounced', 'failed', 'canceled', 'suppressed']);
+    const hit = list.find((e) => String(e.subject || '').includes(subjectNeedle) && (e.to || []).map((t) => String(t).toLowerCase()).includes(String(to).toLowerCase()) && !bad.has(e.last_event));
+    return hit ? { id: hit.id, last_event: hit.last_event } : null;
+  } catch { return null; }
+}
+
+module.exports = { sendOwnerEmail, findEarlierSend, FROM };

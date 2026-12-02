@@ -80,7 +80,7 @@ function attachCauses(m, win, { shows = new Map(), commits = [] } = {}) {
     if (show.openingDate && show.openingDate >= from && show.openingDate <= win.end) causes.push(`possible link: ${show.title} opened on ${show.openingDate}`);
     if (show.closingDate && show.closingDate >= from && show.closingDate <= win.end) causes.push(`possible link: ${show.title} closed on ${show.closingDate}`);
   }
-  const words = show ? [slugMatch[1], String(show.title || '').toLowerCase()] : [];
+  const words = show ? [slugMatch[1], String(show.title || '').toLowerCase()].filter((w) => w.length >= 6) : [];
   const seo = m.section === 'search';
   for (const c of commits) {
     if (c.date < win.start || c.date > win.end) continue;
@@ -111,7 +111,7 @@ function describe(m) {
  * email would be a traffic report with nothing explained.
  */
 function completeness(sources) {
-  const missing = Object.entries(sources).filter(([, s]) => !s || !s.ok).map(([k, s]) => `${k}: ${(s && s.reason) || 'not run'}`);
+  const missing = Object.entries(sources).filter(([, s]) => !s || !s.ok || s.reason).map(([k, s]) => `${k}: ${(s && s.reason) || 'not run'}`);
   const core = sources.posthog && sources.posthog.ok;
   const secondary = ['affiliate', 'gsc'].filter((k) => sources[k] && sources[k].ok).length;
   return { canSend: Boolean(core && secondary >= 1), partial: missing.length > 0, missing };
@@ -161,7 +161,7 @@ function chartConfigs({ win, weeklyTotals, movements, secondary }) {
       options: { plugins: { legend: { display: false }, title: { display: true, text: 'Visits per week (blue = last full week)' } } },
     };
   }
-  const visit = movements.filter((m) => m.unit !== 'usd');
+  const visit = movements.filter((m) => !m.unit);
   if (visit.length) {
     charts.movers = {
       type: 'bar',
@@ -191,7 +191,7 @@ function gscItems(thisRows, baseRows, { baseWeeks = 4, pathOf = (u) => u } = {})
     const cur = total(thisRows, field);
     const base = total(baseRows, field);
     for (const k of new Set([...Object.keys(cur), ...Object.keys(base)])) {
-      out.push({ section: 'search', key: k, label: `Search ${field}, ${k}`, current: cur[k] || 0, baseline: (base[k] || 0) / baseWeeks });
+      out.push({ section: 'search', unit: field, key: k, label: `Search ${field}, ${k}`, current: cur[k] || 0, baseline: (base[k] || 0) / baseWeeks });
     }
   }
   return out;

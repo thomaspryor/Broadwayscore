@@ -26,9 +26,12 @@ const { fetchPostHog } = require('./analyze-traffic-sources');
 const { pageName, sourceName, isOwnTooling, isDirect, loadShows } = require('./lib/traffic-report-human');
 const { getAffiliateStats } = require('./lib/affiliate-stats');
 const T = require('./lib/traffic-report-email');
-const { sendOwnerEmail } = require('./lib/owner-email-send');
+const { sendOwnerEmail, findEarlierSend } = require('./lib/owner-email-send');
 
 const args = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => { const [k, v] = a.slice(2).split('='); return [k, v ?? true]; }));
+
+// Units never compete on raw size (impressions dwarf visits): money first, then visits, clicks, impressions.
+const UNIT_ORDER = (m) => ({ usd: 0, clicks: 2, impressions: 3 }[m.unit] ?? 1);
 
 async function gatherPostHog(win, shows) {
   const range = { startDate: win.baselineStart, endDate: win.end };
@@ -49,6 +52,7 @@ async function gatherPostHog(win, shows) {
     ...(ph.errors && ph.errors.landing ? [] : G.itemsFromSeries(G.weeklyByKey(rows('landing')), win, { section: 'page', label: (k) => `Page: ${pageName(k, shows)}`, include: (k) => k !== '(none)' })),
     ...(ph.errors && ph.errors.referringDomain ? [] : G.itemsFromSeries(G.weeklyByKey(rows('referringDomain')), win, { section: 'referrer', label: (k) => `Referrer: ${sourceName(k)}`, include: (k) => !isOwnTooling(k) && !isDirect(k) })),
   ];
+  if (!cur && !base) return { status: { ok: false, reason: 'PostHog returned no visits for the last five weeks' } };
   const partialErr = Object.entries(ph.errors || {}).map(([k, v]) => `${k}: ${String(v).slice(0, 60)}`);
   return {
     items, weeklyTotals,
@@ -63,8 +67,13 @@ async function gatherAffiliate(win) {
     // One Monday-to-Sunday Pacific week: now = the Monday after the window, 7:30am Pacific.
     const stats = await getAffiliateStats({ days: 7, includeWoW: true, completeDays: true, retry: true, now: new Date(`${G.addDays(win.end, 1)}T15:30:00Z`) });
     const f = stats.funnel || {};
-    const base = stats.context && stats.context.baseline && stats.context.baseline.baselinePerDay ? stats.context.baseline.baselinePerDay.payout * 7 : (stats.wowDelta ? stats.wowDelta.priorCommission : null);
-    if (f.commission == null || base == null) return { status: { ok: false, reason: `affiliate data incomplete (${(stats.errors || []).map((e) => String(e).slice(0, 50)).join('; ') || 'no commission or baseline'})` } };
+    const hasBaseline = Boolean(stats.context && stats.context.baseline && stats.context.baseline.baselinePerDay);
+    const base = hasBaseline ? stats.context.baseline.baselinePerDay.payout * 7 : null;
+    // A provider error makes commission a partial sum that reads as a real drop: treat it as missing.
+    const bad = (stats.errors || []).filter((e) => /impact|partnerize/.test(String(e.provider || e)));
+    if (f.commission == null || base == null || bad.length || (stats.context && stats.context.partial)) {
+      return { status: { ok: false, reason: `affiliate data incomplete (${bad.map((e) => `${e.provider}: ${String(e.message || e).slice(0, 40)}`).join('; ') || (base == null ? 'no 4-week baseline' : 'partial data')})` } };
+    }
     const w = stats.window || {};
     return {
       items: [{ section: 'affiliate', unit: 'usd', key: 'commission', label: 'Affiliate commission', current: f.commission, baseline: base }],
@@ -74,13 +83,13 @@ async function gatherAffiliate(win) {
   } catch (e) { return { status: { ok: false, reason: `affiliate error: ${e.message.split('\n')[0].slice(0, 100)}` } }; }
 }
 
-async function gatherGsc(win) {
+async function gatherGsc(win, today) {
   if (!process.env.GOOGLE_INDEXING_KEY) return { status: { ok: false, reason: 'Search Console key not available in this run' } };
   try {
     const sub = require('./submit-google-indexing');
     const token = await sub.getAccessToken(sub.loadServiceAccount(), sub.SCOPE_WEBMASTERS);
     // Search Console trails by ~3 days: use the 7 days ending 3 days before today vs the 28 days before that.
-    const end = G.addDays(new Date().toISOString().slice(0, 10), -3);
+    const end = G.addDays(today, -3);
     const start = G.addDays(end, -6);
     const baseEnd = G.addDays(start, -1);
     const baseStart = G.addDays(baseEnd, -27);
@@ -100,7 +109,7 @@ async function gatherGsc(win) {
 
 function recentCommits(win) {
   try {
-    const out = execFileSync('git', ['log', `--since=${win.start}T00:00:00Z`, `--until=${G.addDays(win.end, 1)}T00:00:00Z`, '--format=%as|%an|%s', '--', 'src', 'data/shows.json'], { encoding: 'utf8' });
+    const out = execFileSync('git', ['log', `--since=${win.start}T00:00:00Z`, `--until=${G.addDays(win.end, 1)}T00:00:00Z`, '--format=%as|%an|%s', '--', 'src', 'public', 'scripts', 'next.config.js', 'data/shows.json'], { encoding: 'utf8' });
     return out.split('\n').filter(Boolean).map((l) => { const [date, author, ...s] = l.split('|'); return { date, author, subject: s.join('|') }; }).filter((c) => !/\[bot\]|github-actions/i.test(c.author));
   } catch { return []; }
 }
@@ -111,19 +120,20 @@ async function main() {
   const win = G.lastFullWeek(now);
   const out = typeof args.out === 'string' ? args.out : 'growth-brief';
   fs.mkdirSync(out, { recursive: true });
-  const showsPath = typeof args.shows === 'string' ? args.shows : [path.join(__dirname, '..', 'data', 'shows.json'), '/tmp/core-data-checkout/shows.json'].find((p) => fs.existsSync(p));
+  const showsPath = typeof args.shows === 'string' ? args.shows : [path.join(__dirname, '..', 'data', 'shows.json'), '/tmp/core-data-checkout/data/shows.json', '/tmp/core-data-checkout/shows.json'].find((p) => fs.existsSync(p));
   const shows = loadShows(showsPath);
   gatherGsc.shows = shows;
   console.log(`Week ${win.start}..${win.end}, baseline ${win.baselineStart}..${win.baselineEnd}, shows=${shows.size}`);
 
-  const [ph, aff, gsc] = [await gatherPostHog(win, shows), await gatherAffiliate(win), await gatherGsc(win)];
+  const [ph, aff, gsc] = [await gatherPostHog(win, shows), await gatherAffiliate(win), await gatherGsc(win, now.toISOString().slice(0, 10))];
   const sources = { posthog: ph.status, affiliate: aff.status, gsc: gsc.status };
   const commits = recentCommits(win);
   const ranked = [
     ...G.rankMovements(ph.items || [], { minVolume: 30, topN: 5 }),
-    ...G.rankMovements(gsc.items || [], { minVolume: 15, topN: 3 }),
+    ...G.rankMovements((gsc.items || []).filter((m) => m.unit === 'clicks'), { minVolume: 15, topN: 3 }),
+    ...G.rankMovements((gsc.items || []).filter((m) => m.unit === 'impressions'), { minVolume: 200, topN: 1 }),
     ...G.rankMovements(aff.items || [], { minVolume: 5, topN: 1 }),
-  ].sort((a, b) => (b.unit === 'usd' ? 1e9 : 0) - (a.unit === 'usd' ? 1e9 : 0) || Math.abs(b.delta) - Math.abs(a.delta)).slice(0, 8)
+  ].sort((a, b) => UNIT_ORDER(a) - UNIT_ORDER(b) || Math.abs(b.delta) - Math.abs(a.delta)).slice(0, 8)
     .map((m) => ({ ...m, causes: G.attachCauses(m, win, { shows, commits }) }));
 
   const brief = G.buildBrief({ win, movements: ranked, sources, totals: ph.totals || {} });
@@ -156,9 +166,13 @@ async function main() {
   if (!send) { console.log('DRY RUN: nothing sent.'); return; }
   if (!brief.canSend) { console.error('NOT SENT: core data missing (needs PostHog plus affiliate or Search Console).'); process.exit(1); }
   const to = typeof args.to === 'string' ? args.to : process.env.OWNER_EMAIL;
+  if (!args['force-resend']) {
+    const earlier = await findEarlierSend({ subjectNeedle: `Weekly growth brief, ${win.start} to ${win.end}`, to });
+    if (earlier) { console.log(`ALREADY SENT for this week (Resend id ${earlier.id}, ${earlier.last_event}); not sending again. Use --force-resend to override.`); return; }
+  }
   const payloadHash = args['force-resend'] ? Date.now().toString(36) : '';
   const r = await sendOwnerEmail({ subject: brief.subject, html, attachments, to, keyPrefix: 'growth-brief', weekKey: win.start, payloadHash });
-  console.log(`SENT: Resend id ${r.id} (idempotency key ${r.key})`);
+  console.log(`SENT: Resend id ${r.id}`);
   try {
     const res = await fetch(`https://api.resend.com/emails/${r.id}`, { headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}` }, signal: AbortSignal.timeout(15000) });
     const j = await res.json(); console.log(`Resend status: last_event=${j.last_event}`);
