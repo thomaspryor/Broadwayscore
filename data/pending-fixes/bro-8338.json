@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8338",
   "planId": "359019ae-82d3-40e2-afd2-1a0c33ed1c61",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-02T15:04:37.809Z",
   "submitter": {
     "name": null,
@@ -22,5 +22,14 @@
         "duplicateOf": "the-extraordinary-nutcracker-regional-2026"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-02T15:14:49.926Z",
+  "results": [
+    {
+      "action": "retire-show",
+      "ok": false,
+      "reason": "retire-show extraordinary-nutcrackers-regional-2026: title \"Extraordinary Nutcrackers\" does not match \"The Extraordinary Nutcracker\""
+    }
+  ],
+  "executedIn": "ci"
 }
