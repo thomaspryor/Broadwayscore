@@ -1,12 +1,19 @@
 {
   "processed": [
-    "a-christmas-carol-west-end-2026/stagetopage--unknown.json"
+    "the-jungle-book-west-end-2026/londonlivinglarge--unknown.json",
+    "the-jungle-book-west-end-2026/plays-international--unknown.json",
+    "the-jungle-book-west-end-2026/west-end-wilma--unknown.json"
+  ],
+  "failed": [
+    "the-jungle-book-west-end-2026/sunday-times--clive-davis.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "a-christmas-carol-west-end-2026/stagetopage--unknown.json"
+      "the-jungle-book-west-end-2026/londonlivinglarge--unknown.json",
+      "the-jungle-book-west-end-2026/plays-international--unknown.json",
+      "the-jungle-book-west-end-2026/west-end-wilma--unknown.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -14,10 +21,12 @@
     "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
+    "archiveToday": [
+      "data/review-texts/the-jungle-book-west-end-2026/sunday-times--clive-davis.json"
+    ],
     "archive": []
   },
-  "startTime": "2026-12-02T12:29:45.257Z",
-  "lastProcessed": "a-christmas-carol-west-end-2026/stagetopage--unknown.json",
+  "startTime": "2026-12-02T12:29:57.927Z",
+  "lastProcessed": "the-jungle-book-west-end-2026/west-end-wilma--unknown.json",
   "log": []
 }
