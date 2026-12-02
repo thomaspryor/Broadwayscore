@@ -1,34 +1,13 @@
 {
-  "generatedAt": "2026-12-02T08:03:38.179Z",
+  "generatedAt": "2026-12-02T09:14:04.147Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 373,
-  "clean": 372,
-  "defective": 1,
-  "byType": {
-    "missing-from-prod": 1
-  },
-  "shows": [
-    {
-      "showId": "frozen-regional-2026",
-      "title": "Frozen",
-      "openingDate": "2026-11-27",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: rachelsreviewstheatre"
-        }
-      ],
-      "missingFromProd": [
-        "rachelsreviewstheatre"
-      ],
-      "localCount": 2,
-      "deployedCount": 1,
-      "firstDefectAt": "2026-12-02T08:03:34.020Z"
-    }
-  ],
+  "clean": 373,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

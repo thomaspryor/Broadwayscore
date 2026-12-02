@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T08:03:38.627Z",
+  "generatedAt": "2026-12-02T09:14:04.600Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -149,16 +149,8 @@
   "feedsChecked": 91,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
-    },
-    {
-      "outletId": "theater-pizzazz",
-      "error": "Timeout fetching https://theaterpizzazz.com/feed/"
     },
     {
       "outletId": "cote-notices",
@@ -177,15 +169,15 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     },
     {
-      "outletId": "fringereview",
-      "error": "Timeout fetching https://fringereview.co.uk/feed/"
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     },
     {
-      "outletId": "lighting-and-sound-america",
-      "error": "Timeout fetching https://lightingandsoundamerica.com/news/rss.asp"
+      "outletId": "the-knockturnal",
+      "error": "HTTP 403 for https://theknockturnal.com/feed/"
     }
   ],
-  "itemsScanned": 973,
+  "itemsScanned": 987,
   "matchedGaps": 3,
   "possibleGaps": 1,
   "gaps": [
@@ -193,10 +185,19 @@
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",
       "level": "matched",
-      "outletId": "rhombus-rota",
-      "url": "https://rhombusrota.co.uk/2026/12/01/jack-and-the-beanstalk-at-the-arts-theatre-cambridge-review/?utm_source=rss&#038;utm_medium=rss&#038;utm_campaign=jack-and-the-beanstalk-at-the-arts-theatre-cambridge-review",
-      "headline": "Jack and the Beanstalk at The Arts Theatre Cambridge Review",
-      "publishDate": "2026-12-01"
+      "outletId": "theatreandtonic",
+      "url": "https://theatreandtonic.co.uk/blog/jack-and-the-beanstalk-at-theatre-royal-nottingham-review",
+      "headline": "Jack and The Beanstalk at Theatre Royal Nottingham Review",
+      "publishDate": "2026-11-30"
+    },
+    {
+      "showId": "jack-and-the-beanstalk-off-west-end-2026",
+      "title": "Jack and The Beanstalk",
+      "level": "matched",
+      "outletId": "the-spy-in-the-stalls",
+      "url": "https://thespyinthestalls.com/2026/12/jack-and-the-beanstalk-3/",
+      "headline": "JACK AND THE BEANSTALK★★★★Cambridge Arts Theatre",
+      "publishDate": "2026-12-02"
     },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
@@ -206,15 +207,6 @@
       "url": "https://www.britishtheatreguide.info/reviews/jack-and-the-be-theatre-royal-26258",
       "headline": "Jack and the Beanstalk",
       "publishDate": "2026-11-30"
-    },
-    {
-      "showId": "madam-scrooge-a-christmas-carol-musical-regional-2026",
-      "title": "Madam Scrooge: A Christmas Carol Musical",
-      "level": "matched",
-      "outletId": "stageandcinema",
-      "url": "https://stageandcinema.com/2026/11/29/madam-scrooge-nocturne-theatre-review/",
-      "headline": "Theater Review: MADAM SCROOGE: A CHRISTMAS CAROL MUSICAL (The Nocturne Theatre / Glendale)",
-      "publishDate": "2026-11-29"
     },
     {
       "showId": "dick-whittington-and-his-cat-off-west-end-2026",
