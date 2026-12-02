@@ -23,6 +23,8 @@
 // workflows' "rc > 1 = crash" guard. Registered before the requires below.
 process.on('uncaughtException', (err) => {
   console.error('opening-night-checklist crashed:', err && err.stack ? err.stack : err);
+  // BRO-8657: a fresh cloud worktree has no node_modules; name the one command that fixes it.
+  try { const hint = require('./lib/readiness-guards').missingPackageHint(err); if (hint) console.error(`FIX: ${hint}`); } catch { /* the hint is optional */ }
   process.exit(2);
 });
 
@@ -632,5 +634,6 @@ async function main() {
 
 main().catch(err => {
   console.error('opening-night-checklist fatal error:', err.message);
+  try { const hint = require('./lib/readiness-guards').missingPackageHint(err); if (hint) console.error(`FIX: ${hint}`); } catch { /* the hint is optional */ }
   process.exit(2); // crash, not the designed exit 1 (BRO-5427)
 });

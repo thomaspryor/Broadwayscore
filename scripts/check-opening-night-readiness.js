@@ -25,7 +25,8 @@ const { sbCreditVerdict } = require('./lib/sb-credit-verdict');
 const { readinessMarket, isWestEndReadinessMarket } = require('./lib/readiness-market');
 const { spawnSync } = require('child_process');
 const { readinessVerdict } = require('./lib/outlet-feed-reconcile');
-const { posterReadiness, preExistingReviewsReadiness, parseImageAuditLine, describeSpawnFailure } = require('./lib/readiness-guards');
+const { posterReadiness, preExistingReviewsReadiness, parseImageAuditLine, describeSpawnFailure, coreDataReadiness } = require('./lib/readiness-guards');
+const coreFreshness = require('./lib/core-data-freshness');
 const RL = require('./lib/readiness-lane'); // lane / embargo / recent-change checks (BRO-7548)
 
 // --- CLI args ---
@@ -81,6 +82,15 @@ try {
 } catch (e) {
   console.error('Cannot load shows.json:', e.message);
   process.exit(1);
+}
+
+// BRO-8657: every check reads the local data copy; say first when that copy is behind the core data clone
+// (before the show lookup, so a stale copy that lacks a new show still names the refresh).
+{
+  let verdict = null, err = null;
+  try { verdict = coreFreshness.coreDataVerdict(coreFreshness.readCoreDataStamp({ root: DATA_DIR }), Date.now()); } catch (e) { err = e; }
+  const cd = coreDataReadiness(verdict, err);
+  if (cd.status !== 'skip') report(cd.status === 'pass' ? PASS : FAIL, 'Local core data', cd.detail);
 }
 
 if (!show) {

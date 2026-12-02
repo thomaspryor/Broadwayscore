@@ -89,7 +89,40 @@ function preExistingReviewsReadiness({ openingDate, today, dirExists, fileCount,
   };
 }
 
+// BRO-8657 (Inter Alia, 2026-12-01): a cloud session ran the press-night checks in a fresh worktree with no
+// node_modules (the checklist crashed on a missing package) and on data/*.json copies older than the core data
+// clone. Both are one-command fixes, so say which command instead of a bare stack trace or a quiet stale read.
+
+/** A one-line fix for a crash caused by a package missing from this checkout, or null for any other crash. */
+function missingPackageHint(err) {
+  const code = err && err.code;
+  if (code !== 'MODULE_NOT_FOUND' && code !== 'ERR_MODULE_NOT_FOUND') return null;
+  const m = String((err && err.message) || '').match(/Cannot find (?:module|package) '([^']+)'/);
+  if (!m) return null; // an unrecognised message: say nothing rather than guess
+  const name = m[1];
+  // a repo file (relative, absolute or Windows path) is a code problem, not an install problem
+  if (/^[./\\]/.test(name) || /^[A-Za-z]:[\\/]/.test(name) || name.startsWith('node:')) return null;
+  const pkg = name.startsWith('@') ? name.split('/').slice(0, 2).join('/') : name.split('/')[0];
+  return `${pkg} is not installed in this checkout (a fresh worktree has no node_modules). Run: node scripts/cloud-doctor.js --fix --quick (or npm ci), then run this again.`;
+}
+
+const REFRESH = 'bash scripts/setup-local-data.sh --link-only';
+
+/**
+ * Readiness line for the local core data copy: { status: 'pass'|'fail'|'skip', detail }.
+ * verdict = core-data-freshness coreDataVerdict(); error = what reading the stamp threw, if it threw.
+ * A stale cloud copy is a fail: every later check reads it, so their passes prove nothing (Codex review, BRO-8657).
+ */
+function coreDataReadiness(verdict, error) {
+  if (error) return { status: 'fail', detail: `core data freshness could not be checked (${String((error && error.message) || error).slice(0, 160)}), so the checks below may read a stale copy. Refresh: ${REFRESH}` };
+  if (!verdict || /unstamped/.test(verdict.line || '')) return { status: 'skip', detail: 'core data is not a cloud copy (CI or linked clone)' };
+  if (verdict.ok) return { status: 'pass', detail: verdict.line };
+  return { status: 'fail', detail: `${verdict.line}. Every check below reads this copy, so its results are stale. Refresh: ${REFRESH}, then run this again.` };
+}
+
 module.exports = {
+  missingPackageHint,
+  coreDataReadiness,
   IMAGE_AUDIT_MARKER,
   formatImageAuditLine,
   parseImageAuditLine,
