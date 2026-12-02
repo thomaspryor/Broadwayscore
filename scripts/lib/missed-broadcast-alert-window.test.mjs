@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const {
   findMissedBroadcasts, stagesToPage, neverSentConditionKey, stageAlertCopy,
-  alertStageForAge, selectPageableStaleDrafts, STALE_DRAFT_MAX_ALERT_AGE_DAYS,
+  alertStageForAge, selectPageableStaleDrafts, STALE_DRAFT_MAX_ALERT_AGE_DAYS, countInFlightMissed,
 } = require('./missed-broadcasts.js');
 const { isPageWorthy } = require('./page-worthy-alerts.js');
 const { useShowsFixture } = require('./shows-json-fixture.js');
@@ -131,4 +131,21 @@ test('the stage ages assume ONE sweep per day: data-health-check.yml keeps a sin
   const crons = [...yml.matchAll(/^\s*- cron: '([^']+)'/gm)].map((m) => m[1]);
   assert.equal(crons.length, 1, 'a second schedule would add sweeps and a stage page per sweep would double');
   assert.match(crons[0], /^\d+ \d+ \* \* \*$/, 'daily, not hourly or weekly');
+});
+
+test('the 8h page is skipped when a draft is already waiting (the first-day reminders cover it); 24h still pages', () => {
+  const stuck = { 'x-2026': { completed: true, draftStatus: 'draft', sentAt: null, draftId: 'abc' } };
+  const eight = find({ shows: [show({ openingDate: dateDaysAgo(1) })], sentShows: stuck });
+  const twentyFour = find({ shows: [show({ openingDate: dateDaysAgo(2) })], sentShows: stuck });
+  assert.equal(eight[0].state, 'draft-stuck');
+  assert.deepEqual(stagesToPage(eight, stuck), []);
+  assert.equal(stagesToPage(twentyFour, stuck).length, 1);
+});
+
+test('the digest does not say "all reached subscribers" over a show that is still inside its alert window', () => {
+  const missed = find({ shows: [show({ openingDate: dateDaysAgo(1) })] });
+  assert.equal(countInFlightMissed({ missed }), 1);
+  assert.equal(countInFlightMissed({ missed: find({ shows: [show({ openingDate: dateDaysAgo(5) })] }) }), 0);
+  assert.equal(countInFlightMissed(null), 0);
+  assert.equal(countInFlightMissed({ missedCount: 2 }), 0, 'older snapshot format');
 });

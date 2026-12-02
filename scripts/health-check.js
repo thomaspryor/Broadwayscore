@@ -42,7 +42,7 @@ const { computeCommercialModelDriftStatus } = require('./lib/commercial-model-dr
 const { checkBizOgCoverage, RENDER_HINT: BIZ_OG_RENDER_HINT } = require('./lib/audit-biz-og-coverage');
 const { fitCheckStatus: waltzFitCheckStatus } = require('./lib/waltz-model-fit');
 const { revisitBarStatus } = require('./lib/recoupment-timing-report');
-const { summarizeMissedForHealth } = require('./lib/missed-broadcasts');
+const { summarizeMissedForHealth, countInFlightMissed } = require('./lib/missed-broadcasts');
 const { approvedFixDriftResults } = require('./lib/approved-fix-drift-health');
 const { selectUnroutedVisitorRows } = require('./lib/start-now-filing.js');
 const { playbookWorkerHint, hasPlaybookAction, ownerDigestInstruction } = require('./lib/playbook-copy.js');
@@ -1878,8 +1878,13 @@ function checkQuality() {
         return { name, status: 'error', message: `Missed-broadcast snapshot is ${formatAge(age)} old (>48h) — the sweep itself has stopped running, so missed sends are going unreported again`, hint: 'Check the "Missed opening-night broadcast sweep" step in data-health-check.yml' };
       }
       const { uncovered, covered } = summarizeMissedForHealth(snap);
+      const inFlight = countInFlightMissed(snap);
+      const inFlightNote = inFlight ? `; ${inFlight} opened in the last 2 days and not emailed yet (inside their alert window)` : '';
       if (uncovered > 0) {
-        return { name, status: 'warn', message: `${uncovered} show(s) opened and qualified but never emailed subscribers (past the first two days after opening, so listed here only${covered ? `; ${covered} more were covered by a weekly round-up` : ''}, ${formatAge(age)} ago)`, hint: 'node scripts/check-missed-broadcasts.js --dry-run to list them with per-show remediation' };
+        return { name, status: 'warn', message: `${uncovered} show(s) opened and qualified but never emailed subscribers (past the first two days after opening, so listed here only${covered ? `; ${covered} more were covered by a weekly round-up` : ''}${inFlightNote}, ${formatAge(age)} ago)`, hint: 'node scripts/check-missed-broadcasts.js --dry-run to list them with per-show remediation' };
+      }
+      if (inFlight) {
+        return { name, status: 'warn', message: `${inFlight} show(s) opened in the last 2 days and are not emailed yet (inside their alert window${covered ? `; ${covered} more were covered by a weekly round-up` : ''}, ${formatAge(age)} ago)`, hint: 'node scripts/check-missed-broadcasts.js --dry-run to list them' };
       }
       return { name, status: 'pass', message: covered ? `No qualifying show was missed (${covered} reached subscribers via a weekly round-up rather than their own email, ${formatAge(age)} ago)` : `Every qualifying show reached subscribers (${formatAge(age)} ago)` };
     }),
