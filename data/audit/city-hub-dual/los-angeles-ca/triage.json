@@ -875,6 +875,30 @@
       "status": "",
       "item": "image:recent-alien-abductions-regional-2026",
       "reason": "BRO-8528 triage, images opened 2026-11-30. Flag is no-poster (no images.poster field), not a wrong image. thumbnail.jpg is the production's BroadwayWorld promo card with the title (Recent Alien Abductions, Lynn Adrianna Freedman as Patria), 400x500. It is a single-cast-member card, so weak key art, but it is the only image any listing carries and the show title is on it, so it stays as is."
+    },
+    "review:candide-regional-2026|https://www.sfcv.org/articles/review/la-operas-candide-joy-not-perfect|region:byline": {
+      "verdict": "confirmed",
+      "status": "fixed",
+      "item": "review:candide-regional-2026|https://www.sfcv.org/articles/review/la-operas-candide-joy-not-perfect|region:byline",
+      "reason": "sfcv.org page: \"Region\" is the nav heading <h5>By Region</h5>; the article author bio and /author/jim-farber link name Jim Farber. criticName -> Jim Farber (file renamed) via data/pending-fixes/bro-8642.json. Root cause: byline-extraction INLINE_BY_RE read nav facet headings; facet words now rejected (scripts/lib/byline-extraction.js PROSE_NOT_A_NAME_RE). Same 2026 LA Opera run (70 years after the 1956 premiere). BRO-8642."
+    },
+    "review:destiny-of-desire-regional-2026|https://ticketholdersla.com/current-reviews|travis michael holder:wrong-production": {
+      "verdict": "confirmed",
+      "status": "fixed",
+      "item": "review:destiny-of-desire-regional-2026|https://ticketholdersla.com/current-reviews|travis michael holder:wrong-production",
+      "reason": "ticketholdersla.com/current-reviews/ is a rolling reviews page; stored text (40k chars) reviews Nacho Ate Spiderman (Nocturne Theatre) and Unassisted Residency and never names Destiny of Desire. wrongShow via data/pending-fixes/bro-8642.json; rebuild now excludes rolling review-section roots (scripts/lib/non-review-url-patterns.js LISTING_PAGE_URL_PATTERNS review-index-page). BRO-8642."
+    },
+    "review:destiny-of-desire-regional-2026|https://ticketholdersla.com/current-reviews|travis michael holder:non-review:roundup": {
+      "verdict": "confirmed",
+      "status": "fixed",
+      "item": "review:destiny-of-desire-regional-2026|https://ticketholdersla.com/current-reviews|travis michael holder:non-review:roundup",
+      "reason": "ticketholdersla.com/current-reviews/ is a rolling reviews page; stored text (40k chars) reviews Nacho Ate Spiderman (Nocturne Theatre) and Unassisted Residency and never names Destiny of Desire. wrongShow via data/pending-fixes/bro-8642.json; rebuild now excludes rolling review-section roots (scripts/lib/non-review-url-patterns.js LISTING_PAGE_URL_PATTERNS review-index-page). BRO-8642."
+    },
+    "review:little-women-regional-2026|https://www.theatrebloom.com/2026/10/little-women-at-mad|jaki demarest and alan duda:wrong-production": {
+      "verdict": "confirmed",
+      "status": "fixed",
+      "item": "review:little-women-regional-2026|https://www.theatrebloom.com/2026/10/little-women-at-mad|jaki demarest and alan duda:wrong-production",
+      "reason": "Theatre Bloom reviews Goddard's Music and Drama Club (MAD), Greenbelt, MD, not the Carpenter Performing Arts Center Long Beach production. wrongProduction via data/pending-fixes/bro-8642.json. BRO-8642."
     }
   }
 }
