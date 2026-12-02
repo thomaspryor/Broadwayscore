@@ -33,7 +33,7 @@ const unknownByline = () => ({
   wrongProduction: true, wrongProductionNote: CROSS,
 });
 const scriptBreadcrumb = () => ({
-  showId: 'machinal-2014', outletId: 'metro-uk', outlet: 'Metro', criticName: 'T. Michelle Murphy',
+  showId: 'machinal-2014', outletId: 'metro-uk', outlet: 'Metro', criticName: 'Unknown', // placeholder: no critic-registry read
   url: 'https://www.metro.us/newyork/entertainment/arts/2014/01/16/theater-rebecca-hall-will-make-or-break-machinal/',
   source: 'bww-reviews', wrongProduction: true, wrongProductionNote: CROSS, duplicateOf: null,
   duplicateClearReason: 'audit-duplicate-of-url-mismatch.js (--fix) on 2026-05-25: sibling metro--michelle-murphy.json no longer exists',
