@@ -37,9 +37,9 @@ test('slice consensus + audience normalize to the build getters for every show',
     const slice = sliceFor(row.id, index);
     assert.ok(slice, row.id);
     n++;
-    const { category, status, closingDate } = slice.row;
+    const { category, status, closingDate, previewsStartDate, openingDate, transferOf } = slice.row;
     assert.deepEqual(normalizeCriticConsensus(slice.consensus), getCriticConsensus(row.id), `consensus ${row.id}`);
-    const buzz = slice.audienceBuzz ? normalizeAudienceBuzz(slice.audienceBuzz, { category, status, closingDate }) : undefined;
+    const buzz = slice.audienceBuzz ? normalizeAudienceBuzz(slice.audienceBuzz, { category, status, closingDate, previewsStartDate, openingDate, transferOf }) : undefined;
     assert.deepEqual(buzz, getAudienceBuzz(row.id), `audience ${row.id}`);
     if (slice.consensus) withConsensus++;
     if (slice.audienceBuzz) withAudience++;

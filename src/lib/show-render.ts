@@ -86,12 +86,12 @@ export function renderFromSlice(slice: PublishedSlice, buildInstant: number, rev
   // Stricter than the build's held rule (computeShowTBD): a slice that yields no
   // score at all also renders the build.
   if (isShowScoreTBD(show, buildInstant)) return null;
-  const { category, status, closingDate } = slice.row as unknown as { category: string; status: string; closingDate?: string | null };
+  const { category, status, closingDate, previewsStartDate, openingDate, transferOf } = slice.row as unknown as { category: string; status: string; closingDate?: string | null; previewsStartDate?: string | null; openingDate?: string | null; transferOf?: string | null };
   return {
     show,
     consensus: normalizeCriticConsensus(slice.consensus as CriticConsensus | null),
     audienceBuzz: slice.audienceBuzz
-      ? normalizeAudienceBuzz(slice.audienceBuzz as AudienceBuzzData, { category, status, closingDate } as Parameters<typeof normalizeAudienceBuzz>[1])
+      ? normalizeAudienceBuzz(slice.audienceBuzz as AudienceBuzzData, { category, status, closingDate, previewsStartDate, openingDate, transferOf } as Parameters<typeof normalizeAudienceBuzz>[1])
       : undefined,
     rev,
   };
