@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "postedDetection": "ok",
-    "postedDetectionFailingSince": null,
+    "postedDetection": "skipped",
+    "postedDetectionFailingSince": "2026-12-02T12:20:11.742Z",
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-12-02T11:18:35.534Z"
+    "lastRun": "2026-12-02T12:20:24.583Z"
   },
   "drafts": {
     "slam-frank-off-broadway-2026": {
@@ -3939,32 +3939,35 @@
       "market": "off-west-end",
       "subreddit": "TheWestEnd",
       "score": 83,
-      "reviewCount": 13,
+      "reviewCount": 14,
       "url": "https://westendscorecard.com/show/the-snowman-west-end",
       "notability": 27,
       "createdAt": "2026-11-30T11:35:19.281Z",
       "status": "ready",
       "source": "claude-sonnet-5-5",
       "lintProblems": [],
-      "title": "Reviews are in for The Snowman at the Peacock. 83/100 from 13 critics, and zero negative reviews",
-      "body": "It opened at the Peacock Theatre, and I found 13 reviews: 6 raves, 6 positive, 1 mixed, zero negative. Audiences are at an A (across Seatplan, London Box Office, and Mezzanine).\n\nhttps://westendscorecard.com/show/the-snowman-west-end\n\nTerry Eastham at LondonTheatre1 wrote that it \"has rightfully taken its place among our Christmas theatrical traditions.\" Phoebe Taplin at The Reviews Hub called it \"an enchanting seasonal spectacle.\" The one mixed review, from Daz Gale at All That Dazzles, said \"the critic in my head had to battle the inner child in me.\" Which I GET.\n\nI haven't seen this one yet, and I'm pretty tempted. Anyone been?",
-      "why": "Leads with the score plus the zero-negatives hook, then lets two warm rave quotes and the funny 'critic vs inner child' line from the lone mixed review carry it, ending with a real question.",
-      "expectedPushback": "It's The Snowman, a kids' Christmas show, of course it's going to get nice reviews, who cares about a score?",
-      "suggestedReply": "Ha, fair, a family Christmas show isn't really about the number. I just like putting what the critics actually wrote in one place, and the quotes are the fun part.",
+      "title": "Reviews are in for The Snowman at the Peacock. 83/100 from 14 critics, with zero negative reviews",
+      "body": "I found 14 reviews: 6 raves, 7 positive, 1 mixed, zero negative. Audiences are at an A (across Seatplan, London Box Office, and Mezzanine).\n\nhttps://westendscorecard.com/show/the-snowman-west-end\n\nTerry Eastham at LondonTheatre1 wrote that it \"has rightfully taken its place among our Christmas theatrical traditions.\" Meanwhile Phoebe Taplin at The Reviews Hub called it \"an enchanting seasonal spectacle.\"\n\nThe one mixed review is from Daz Gale at All That Dazzles, who wrote about a \"conflicted and inconsistent experience for me, personally,\" with the inner child battling the critic in their head. Which I kind of GET.\n\nI haven't seen this one yet, but I'm leaning towards going. Anyone seen it?",
+      "why": "A festive family classic with zero negative reviews and an A from audiences is an easy, warm hook, and the lone mixed review (the inner child vs. the critic) gives it a human, slightly funny detail.",
+      "expectedPushback": "It's The Snowman at Christmas, of course nobody's going to pan it, and do we really need a number for a family show?",
+      "suggestedReply": "Ha, fair, a score for The Snowman is a bit silly. I mostly just like reading what everyone wrote, and the inner child vs. critic line made me smile.",
       "personalLines": [
-        "I haven't seen this one yet, and I'm pretty tempted.",
-        "Still undecided on this one, though the reviews are making it harder to say no.",
-        "I haven't seen it yet. Not sure it's for me, but the reviews are very warm."
+        "I haven't seen this one yet, but I'm leaning towards going.",
+        "I haven't seen this one yet, and I think the reviews just put it on my list.",
+        "Still undecided on this one, but the audience A is nudging me."
       ],
-      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Reviews+are+in+for+The+Snowman+at+the+Peacock.+83%2F100+from+13+critics%2C+and+zero+negative+reviews&text=It+opened+at+the+Peacock+Theatre%2C+and+I+found+13+reviews%3A+6+raves%2C+6+positive%2C+1+mixed%2C+zero+negative.+Audiences+are+at+an+A+%28across+Seatplan%2C+London+Box+Office%2C+and+Mezzanine%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fthe-snowman-west-end%0A%0ATerry+Eastham+at+LondonTheatre1+wrote+that+it+%22has+rightfully+taken+its+place+among+our+Christmas+theatrical+traditions.%22+Phoebe+Taplin+at+The+Reviews+Hub+called+it+%22an+enchanting+seasonal+spectacle.%22+The+one+mixed+review%2C+from+Daz+Gale+at+All+That+Dazzles%2C+said+%22the+critic+in+my+head+had+to+battle+the+inner+child+in+me.%22+Which+I+GET.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+pretty+tempted.+Anyone+been%3F",
-      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+The+Snowman+at+the+Peacock.+83%2F100+from+13+critics%2C+and+zero+negative+reviews&text=It+opened+at+the+Peacock+Theatre%2C+and+I+found+13+reviews%3A+6+raves%2C+6+positive%2C+1+mixed%2C+zero+negative.+Audiences+are+at+an+A+%28across+Seatplan%2C+London+Box+Office%2C+and+Mezzanine%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fthe-snowman-west-end%0A%0ATerry+Eastham+at+LondonTheatre1+wrote+that+it+%22has+rightfully+taken+its+place+among+our+Christmas+theatrical+traditions.%22+Phoebe+Taplin+at+The+Reviews+Hub+called+it+%22an+enchanting+seasonal+spectacle.%22+The+one+mixed+review%2C+from+Daz+Gale+at+All+That+Dazzles%2C+said+%22the+critic+in+my+head+had+to+battle+the+inner+child+in+me.%22+Which+I+GET.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+pretty+tempted.+Anyone+been%3F",
+      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Reviews+are+in+for+The+Snowman+at+the+Peacock.+83%2F100+from+14+critics%2C+with+zero+negative+reviews&text=I+found+14+reviews%3A+6+raves%2C+7+positive%2C+1+mixed%2C+zero+negative.+Audiences+are+at+an+A+%28across+Seatplan%2C+London+Box+Office%2C+and+Mezzanine%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fthe-snowman-west-end%0A%0ATerry+Eastham+at+LondonTheatre1+wrote+that+it+%22has+rightfully+taken+its+place+among+our+Christmas+theatrical+traditions.%22+Meanwhile+Phoebe+Taplin+at+The+Reviews+Hub+called+it+%22an+enchanting+seasonal+spectacle.%22%0A%0AThe+one+mixed+review+is+from+Daz+Gale+at+All+That+Dazzles%2C+who+wrote+about+a+%22conflicted+and+inconsistent+experience+for+me%2C+personally%2C%22+with+the+inner+child+battling+the+critic+in+their+head.+Which+I+kind+of+GET.%0A%0AI+haven%27t+seen+this+one+yet%2C+but+I%27m+leaning+towards+going.+Anyone+seen+it%3F",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+The+Snowman+at+the+Peacock.+83%2F100+from+14+critics%2C+with+zero+negative+reviews&text=I+found+14+reviews%3A+6+raves%2C+7+positive%2C+1+mixed%2C+zero+negative.+Audiences+are+at+an+A+%28across+Seatplan%2C+London+Box+Office%2C+and+Mezzanine%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Fthe-snowman-west-end%0A%0ATerry+Eastham+at+LondonTheatre1+wrote+that+it+%22has+rightfully+taken+its+place+among+our+Christmas+theatrical+traditions.%22+Meanwhile+Phoebe+Taplin+at+The+Reviews+Hub+called+it+%22an+enchanting+seasonal+spectacle.%22%0A%0AThe+one+mixed+review+is+from+Daz+Gale+at+All+That+Dazzles%2C+who+wrote+about+a+%22conflicted+and+inconsistent+experience+for+me%2C+personally%2C%22+with+the+inner+child+battling+the+critic+in+their+head.+Which+I+kind+of+GET.%0A%0AI+haven%27t+seen+this+one+yet%2C+but+I%27m+leaning+towards+going.+Anyone+seen+it%3F",
       "crosspostSubreddit": null,
       "crosspostSubmitUrl": null,
       "emailedAt": "2026-12-01T18:46:27.658Z",
       "reminderAt": "2026-12-01T18:46:27.658Z",
       "emailedScore": 83,
       "emailedReviewCount": 13,
-      "updateCount": 3
+      "updateCount": 3,
+      "refreshedAt": "2026-12-02T12:20:24.583Z",
+      "previousScore": 83,
+      "previousReviewCount": 13
     },
     "santas-first-christmas-off-west-end-2026": {
       "showId": "santas-first-christmas-off-west-end-2026",
