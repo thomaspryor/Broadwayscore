@@ -100,7 +100,7 @@ const ENTERTAINMENT_FEEDS = [
   { url: 'https://feeds.washingtonpost.com/rss/entertainment', outletId: 'washpost', name: 'WashPost Entertainment', needsFilter: true },
   { url: 'https://www.newyorker.com/feed/culture', outletId: 'newyorker', name: 'New Yorker Culture', needsFilter: true },
   { url: 'https://www.nbcnewyork.com/entertainment/?rss=y', outletId: 'nbcny', name: 'NBC New York', needsFilter: true },
-  { url: 'https://www.huffpost.com/section/entertainment/feed', outletId: 'huffpost', name: 'HuffPost Entertainment', needsFilter: true },
+  { url: 'https://chaski.huffpost.com/us/auto/vertical/entertainment', outletId: 'huffpost', name: 'HuffPost Entertainment', needsFilter: true },
   { url: 'https://www.slantmagazine.com/feed/', outletId: 'slantmagazine', name: 'Slant Magazine', needsFilter: true },
   // Added April 2026 — verified working, expand non-SERP coverage for opening nights
   { url: 'https://nypost.com/entertainment/feed/', outletId: 'nypost', name: 'NY Post Entertainment', needsFilter: true },

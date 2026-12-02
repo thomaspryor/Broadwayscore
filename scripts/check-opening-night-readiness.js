@@ -425,6 +425,25 @@ async function runChecks() {
     report(WARN, 'Orchestrator CRITICAL_CRONS check', `Could not read check-cron-health.yml: ${e.message}`);
   }
 
+  // 9c. Lane sources answer at their own address (BRO-8680: the Tribune section page moved and failed all 97 night reads).
+  try {
+    const { probeLaneSources } = require('./lib/opening-night-lane/lane-source-probe');
+    const probes = await probeLaneSources(show);
+    const moved = probes.filter((x) => !x.ok && x.kind === 'moved');
+    const gone = probes.filter((x) => !x.ok && x.kind !== 'moved');
+    // A moved page only blocks a show the lane publishes (same ledger read as the lane checks below).
+    let laneOn = false;
+    try {
+      const rows = fs.readFileSync(path.join(DATA_DIR, 'data', 'audit', 'lane-switch.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+      laneOn = RL.laneAppliesTo(RL.replayLaneVars(rows), show).applies;
+    } catch { /* no ledger: lane covers nothing */ }
+    if (moved.length) report(laneOn ? FAIL : WARN, 'Lane sources: moved pages', `${moved.map((x) => `${x.url} -> ${x.movedTo || '(no location)'}`).join('; ')} (update lane-sources.js)`);
+    if (gone.length) report(WARN, 'Lane sources: not answering', gone.map((x) => `${x.url} ${x.status || x.error}`).join('; '));
+    if (!moved.length && !gone.length) report(PASS, 'Lane sources', `${probes.length} section pages and feeds answer at their own address`);
+  } catch (e) {
+    report(WARN, 'Lane sources', `probe failed: ${e.message}`);
+  }
+
   // 10. ScrapingBee credits
   //
   // BRO-3032: this block used to fetch /usage itself and read `usage.used` —

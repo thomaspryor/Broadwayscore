@@ -53,7 +53,7 @@ const LANE_SECTION_INDEXES = {
   'lighting-and-sound-america': 'http://www.lightingandsoundamerica.com/news/result.asp?src=theatre+in+review',
   'the-100-word-review': 'https://www.the100wordreview.com/broadway',
   independent: 'https://www.the-independent.com/arts-entertainment/theatre-dance/reviews',
-  chicagotribune: 'https://www.chicagotribune.com/entertainment/theater/',
+  chicagotribune: 'https://www.chicagotribune.com/things-to-do/theater/',
   // No usable feed (site RSS has no arts items, arts category feed empty; probed 2026-11-21). Section page: 200 with
   // /arts-and-culture/2026/11/... review links (e.g. review-fish-story-..., 2026-11-11).
   columbiaspectator: 'https://www.columbiaspectator.com/arts-and-culture/',
@@ -68,7 +68,7 @@ const LANE_FEEDS = [
   { url: 'https://www.thewrap.com/creative-content/theater/feed/', outletId: 'thewrap', name: 'TheWrap Theater' },
   { url: 'https://pagesonstages.com/feed', outletId: 'pages-on-stages', name: 'Pages on Stages' },
   { url: 'https://theaterlife.com/feed', outletId: 'theater-life', name: 'Theater Life' },
-  { url: 'https://www.amny.com/category/entertainment/theater/feed/', outletId: 'amny', name: 'amNY Theater' },
+  { url: 'https://www.amny.com/entertainment/theater/feed/', outletId: 'amny', name: 'amNY Theater' },
   { url: 'https://theaterpizzazz.com/feed/', outletId: 'theater-pizzazz', name: 'Theater Pizzazz' },
   { url: 'https://frontmezzjunkies.com/feed/', outletId: 'frontmezzjunkies', name: 'Front Mezz Junkies' },
   { url: 'https://www.theatrereviews.com/feed/', outletId: 'theatre-reviews-limited', name: 'Theatre Reviews Limited' },
