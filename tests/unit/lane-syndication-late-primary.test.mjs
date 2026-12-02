@@ -84,3 +84,32 @@ test('a removal names its original: the copy only comes down in a merge that app
   assert.equal(withIt.removed.length, 1);
   assert.deepEqual(withIt.doc.reviews.map((r) => r.outletId), ['chicagotribune']);
 });
+
+// BRO-8657 / BRO-8656 (Inter Alia, 2026-12-01): the copy's batch was still waiting for its deploy when the original's
+// batch took the copy down. The copy never reached the site, so the first batch waited out its timeout and paged
+// "not live after 30 min" for a row the lane removed on purpose.
+test('a copy taken down while its own batch is still waiting is released, not paged as not live', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8657-'));
+  let doc = { reviews: [] }; let pass = 0; const pages = [];
+  const outletOf = (u) => (u.includes('nydailynews') ? 'nydailynews' : 'chicagotribune');
+  const t0 = Date.now();
+  const res = await runLaneNight({
+    show: SHOW, night: NIGHT, openingDate: NIGHT, ledgerDir: dir, dryRun: true, maxPasses: 2, passIntervalMs: 0, pollMs: 20, publishTimeoutMs: 1500,
+    adapters: [{ name: 'roundup', kind: 'aggregator', phase: 'main', discover: async () => ([[COPY], [ORIG]][pass++] || []).map((url) => ({ url, source: 'aggregator', aggregatorCited: true })) }],
+    fetchText: async () => '',
+    fetchReview: async (a) => ({ outletId: outletOf(a.url), outlet: 'x', criticName: 'Chris Jones', fullText: 'A full review of the production. '.repeat(40), isFullReview: true, publishDate: NIGHT }),
+    scoreReview: async () => 70,
+    publishPorts: {
+      updateReviews: async (fn) => { const out = fn(doc); doc = out.doc; return out; },
+      regenShow: async () => ({}), deploy: async () => {},
+      // the copy's deploy never lands before the original's merge takes it down
+      fetchLiveShow: async () => ({ rv: doc.reviews.filter((r) => r.outletId !== 'nydailynews').map((r) => ({ u: r.url })) }),
+      pageLiveTimeout: async (o) => { pages.push(o); },
+    },
+    now: () => Date.now(), wait: (ms) => new Promise((r) => setTimeout(r, ms)),
+  }).finally(() => fs.rmSync(dir, { recursive: true, force: true }));
+  assert.deepEqual(outlets(doc), ['chicagotribune'], 'original in, copy out');
+  assert.equal(res.removedCopies.length, 1);
+  assert.equal(pages.length, 0, 'no "not live" page for the copy the lane took down');
+  assert.ok(Date.now() - t0 < 1400, 'the copy\'s batch stopped waiting instead of running out its timeout');
+});

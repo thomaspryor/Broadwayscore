@@ -148,7 +148,7 @@ test('ghDispatcher dispatches vercel-deploy.yml with the press-night source and 
   assert.equal((await bad()).ok, false);
 });
 
-function publishWith(live, { timeoutMs = 60_000 } = {}) {
+function publishWith(live, { timeoutMs = 60_000, withdrawn } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro6649-'));
   let t = 0; const deployed = []; const timeoutPages = [];
   const row = { showId: SHOW, outlet: 'Out', criticName: 'C', url: U(1), assignedScore: 80, contentTier: 'complete', productionVerified: 'aggregator', openingNightLane: { show: SHOW, night: '2026-10-30', source: 'aggregator', seenAt: '2026-10-31T00:30:00.000Z' } };
@@ -159,7 +159,7 @@ function publishWith(live, { timeoutMs = 60_000 } = {}) {
     fetchLiveShow: async () => live(t),
     pageLiveTimeout: async (o) => { timeoutPages.push(o); },
   };
-  return { dir, deployed, timeoutPages, run: () => pub.publishLaneReviews({ show: SHOW, night: '2026-10-30', rows: [{ key: U(1), row }], ledgerDir: dir, ports, dryRun: true, now: () => t, sleep: async (ms) => { t += ms; }, pollMs: 15_000, timeoutMs }) };
+  return { dir, deployed, timeoutPages, run: () => pub.publishLaneReviews({ show: SHOW, night: '2026-10-30', rows: [{ key: U(1), row }], ledgerDir: dir, ports, dryRun: true, now: () => t, sleep: async (ms) => { t += ms; }, pollMs: 15_000, timeoutMs, withdrawn }) };
 }
 
 test('publish hands the deploy port the batch URLs; verified-live comes from the site fetch', async () => {
@@ -264,4 +264,24 @@ test('BRO-7235: isBroadwayLaneShow fails open, says no only for a known non-Broa
     assert.equal(real.isBroadwayLaneShow(other.id, root), false);
   }
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+// BRO-8657 / BRO-8656: a syndicated copy that a later batch takes down never reaches the site. Waiting for it ran the
+// full 30-min timeout on Inter Alia (2026-12-01) and paged "not live" for a row removed on purpose.
+test('a row withdrawn by a later batch is not awaited and never pages as not live', async () => {
+  let asked = 0;
+  const h = publishWith(() => ({ rv: [] }), { withdrawn: (k) => { asked++; return k === U(1); } });
+  const res = await h.run();
+  assert.equal(res.timedOut, false);
+  assert.deepEqual(res.withdrawn, [U(1)]);
+  assert.deepEqual(res.missing, []);
+  assert.equal(h.timeoutPages.length, 0);
+  assert.ok(asked >= 1);
+});
+
+test('without a withdrawn check, a row the site never shows still times out and pages', async () => {
+  const h = publishWith(() => ({ rv: [] }));
+  const res = await h.run();
+  assert.equal(res.timedOut, true);
+  assert.equal(h.timeoutPages.length, 1);
 });
