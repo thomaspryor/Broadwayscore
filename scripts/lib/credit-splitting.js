@@ -8,6 +8,7 @@
  */
 
 const { isValidCreativeTeamName } = require('./ibdb-dates');
+const { isSamplePersonName } = require('./creative-roles');
 
 // Roles eligible for splitting into individual entries
 const SPLITTABLE_ROLES = new Set([
@@ -130,6 +131,15 @@ function splitNames(name) {
   parts = parts.filter(p => p.length > 0);
 
   if (parts.length < 2) return null;
+
+  // BRO-8655: "Sam Gold and Jane Smith" must not survive whole because one part
+  // is a stock sample name. Drop those parts; the rest are validated below.
+  const real = parts.filter(p => !isSamplePersonName(p));
+  if (real.length < parts.length) {
+    if (real.length === 0) return [];
+    parts = real;
+    if (parts.length === 1) return isValidCreativeTeamName(parts[0]) ? parts : [];
+  }
 
   // Validate each part
   for (const part of parts) {
