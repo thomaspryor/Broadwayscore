@@ -1,0 +1,106 @@
+{
+  "issueNumber": "bro-8615",
+  "planId": "af87272c-dad5-439d-b7c8-809822bb2b98",
+  "status": "pending",
+  "createdAt": "2026-12-02T17:04:00.279Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Declare the 1536 Almeida prior run and protect review exclusions",
+    "steps": [
+      "Exclude Ambassadors transfer review from the earlier Almeida run",
+      "Exclude Ambassadors transfer review from the earlier Almeida run",
+      "1536-west-end-2026/guardian--miriam-gillinson.json: wrongProductionReason",
+      "1536-west-end-2026/timeout-london--andrzej-lukowski.json: wrongProductionReason",
+      "1536-west-end-2026/times-uk--clive-davis.json: wrongProductionReason",
+      "1536-west-end-2026/london-theatre--marianka-swain.json: wrongProductionReason",
+      "1536-west-end-2026/theatre-weekly--greg-stewart.json: wrongProductionReason",
+      "1536-west-end-2026/londontheatre1--chris-omaweng.json: wrongProductionReason",
+      "shows.json: 1536-west-end-2026.priorRuns"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "1536-off-west-end-2026/telegraph--dominic-cavendish.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Exclude Ambassadors transfer review from the earlier Almeida run"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "1536-off-west-end-2026/artsdesk--helen-hawkins.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Exclude Ambassadors transfer review from the earlier Almeida run"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "1536-west-end-2026/guardian--miriam-gillinson.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Manual review: conflicting prior-run date or mixed review content; retain exclusion pending verification",
+        "description": "1536-west-end-2026/guardian--miriam-gillinson.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "1536-west-end-2026/timeout-london--andrzej-lukowski.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Manual review: conflicting prior-run date or mixed review content; retain exclusion pending verification",
+        "description": "1536-west-end-2026/timeout-london--andrzej-lukowski.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "1536-west-end-2026/times-uk--clive-davis.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Manual review: conflicting prior-run date or mixed review content; retain exclusion pending verification",
+        "description": "1536-west-end-2026/times-uk--clive-davis.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "1536-west-end-2026/london-theatre--marianka-swain.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Manual review: conflicting prior-run date or mixed review content; retain exclusion pending verification",
+        "description": "1536-west-end-2026/london-theatre--marianka-swain.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "1536-west-end-2026/theatre-weekly--greg-stewart.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Manual review: conflicting prior-run date or mixed review content; retain exclusion pending verification",
+        "description": "1536-west-end-2026/theatre-weekly--greg-stewart.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "1536-west-end-2026/londontheatre1--chris-omaweng.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Manual review: conflicting prior-run date or mixed review content; retain exclusion pending verification",
+        "description": "1536-west-end-2026/londontheatre1--chris-omaweng.json: wrongProductionReason"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "1536-west-end-2026",
+        "field": "priorRuns",
+        "oldValue": null,
+        "newValue": [
+          {
+            "venue": "Almeida Theatre",
+            "openingDate": "2025-05-13",
+            "closingDate": "2025-06-07"
+          }
+        ],
+        "description": "shows.json: 1536-west-end-2026.priorRuns"
+      }
+    ]
+  }
+}
