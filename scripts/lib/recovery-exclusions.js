@@ -50,11 +50,11 @@ function reverseCrossMarketExclusion({ data, show, canonicalOutlet, rawOutlet, o
 // or the verifier calls a file includable that the site (correctly) drops. `allShows` is optional: with it, priorRuns
 // housed by a sibling entry are dropped exactly like the rebuild's preWindowPriorRuns.
 function preWindowExclusion(data, show, allShows) {
-  if (!data || !show || !data.publishDate || data.allowEarlyDate || data.routedFromShowId) return false;
+  // Rebuild's SECOND pre-window gate ("DATE GUARD", skippedDateMismatch) exempts only allowEarlyDate, so routed and
+  // long-running shows are not exempt in effect (the first gate's exemptions are moot).
+  if (!data || !show || !data.publishDate || data.allowEarlyDate) return false;
   const { earliestShowDate, evaluatePreWindowInclusion, guardPublishDate } = require('./date-guard');
-  const { isLongRunningProduction } = require('./long-runner-registry');
   const { isLondonMarket } = require('./venue-classification');
-  if (isLongRunningProduction(show)) return false;
   const earliest = earliestShowDate(show);
   if (!earliest) return false;
   const cat = show.category || 'broadway';

@@ -1316,7 +1316,7 @@ function decideInclusion(review, show, guards, filePath) {
   // rebuild-all-reviews.js:3558 and explainExclusion. Without it every
   // wrongProduction:true + wrongProductionManualClear file replayed as excluded.
   const wpHumanCleared = review.wrongProductionManualClear === true || review.wrongProductionOverride === true
-    || humanClearsWrongProduction(review);
+    || (typeof guards.humanClearsWrongProduction === 'function' ? guards.humanClearsWrongProduction(review) : review.humanReviewedWrongProduction === false); // baseline keeps its own rule (BRO-8673)
   if (review.wrongProduction === true && !wpHumanCleared && !wrongProductionCleared && !inWindowVetoed('wrongProduction') && !laneOk('wrongProduction')) return { included: false, reason: 'wrongProduction' };
   // Collected-before-previews HOLD (BRO-4855) — mirrors the rebuild's flag pass
   // (pre-opening loop, dateless branch): same skip gates (wpAuditOpen, url-

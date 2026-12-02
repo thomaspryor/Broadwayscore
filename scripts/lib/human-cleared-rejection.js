@@ -22,7 +22,7 @@ function productionOrShowCleared(d) {
     d.wrongProductionOverride === true ||
     d.wrongShowManualClear === true ||
     d.wrongShowOverride === true ||
-    d.humanReviewedWrongProduction === false ||
+    require('./review-guards').humanClearsWrongProduction(d) ||
     d.isCombinedReview === true ||
     d.wrongProductionCleared === true ||
     d.wrongShowCleared === true ||

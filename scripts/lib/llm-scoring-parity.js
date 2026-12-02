@@ -12,6 +12,7 @@ const {
   isFullTextWrongAuthorActive,
   getBodyStubExclusionReason,
   isCvPartialWindowAdvisory,
+  humanClearsWrongProduction,
 } = require('./review-guards');
 const { laneBypasses } = require('./opening-night-lane/trust-model');
 const { hasExcerpt } = require('./excerpt-fields');
@@ -19,7 +20,7 @@ const { hasExcerpt } = require('./excerpt-fields');
 const wpClearedFlags = (data) =>
   data.wrongProductionManualClear === true ||
   data.wrongProductionOverride === true ||
-  data.humanReviewedWrongProduction === false;
+  humanClearsWrongProduction(data);
 
 /**
  * Returns the first firing exclusion reason on the rebuild side, or '' if

@@ -101,7 +101,7 @@ function hubCityMatchesShow(url, show) {
 
 /** Human decisions the guard never overrides (same set shouldSkipWrongProductionAudit reads). */
 function isHumanCleared(d) {
-  return !!d && (d.humanReviewedWrongProduction === false || d.wrongProductionManualClear === true
+  return !!d && (require('./review-guards').humanClearsWrongProduction(d) || d.wrongProductionManualClear === true
     || d.wrongProductionOverride === true || d.allowCrossMarket === true);
 }
 

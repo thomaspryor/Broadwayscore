@@ -246,7 +246,7 @@ function run() {
           isMultiProductionTitle: multiProductionTitleIds.has(showDir),
           show,
         });
-        if (verdict.flag && data.humanReviewedWrongProduction !== false) {
+        if (verdict.flag && !require('./lib/review-guards').humanClearsWrongProduction(data)) {
           if (shouldSkipWrongProductionAudit(data)) {
             overrideClearSkipped++;
             overrideClearDetails.push({ showId: showDir, file, date: '(none)', issue: 'dateless_revival' });

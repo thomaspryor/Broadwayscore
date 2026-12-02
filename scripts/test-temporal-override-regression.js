@@ -94,7 +94,7 @@ function isEligible(review, show) {
   if (cv.confidence !== 'high') return false;
   // Skip already-cleared cases (manual review)
   if (review.wrongProductionManualClear === true) return false;
-  if (review.humanReviewedWrongProduction === false) return false;
+  if (require('./lib/review-guards').humanClearsWrongProduction(review)) return false;
   if (review.wrongProductionOverride === true) return false;
   // Must be within 30 days
   const opening = new Date(show.openingDate);
