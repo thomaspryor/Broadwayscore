@@ -1443,5 +1443,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-02T23:36:14.006Z"
+  },
+  {
+    "conditionKey": "land:land/codex-bro-8696",
+    "title": "Landing blocked: toplevel-regression red on land/codex-bro-8696",
+    "description": "land.yml did not land land/codex-bro-8696: the toplevel-regression gate went red at 2864e94b92. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46995391184",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/codex-bro-8696"
+      },
+      {
+        "name": "gate",
+        "value": "toplevel-regression"
+      },
+      {
+        "name": "tip",
+        "value": "2864e94b920fc521028185f5b86f677ed1c08500"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46995391184"
+      }
+    ],
+    "queuedAt": "2026-12-02T23:57:38.521Z"
   }
 ]
