@@ -735,5 +735,166 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-02T10:48:59.049Z"
+  },
+  {
+    "conditionKey": "arm-yield:workflow:opening-night-orchestrator",
+    "title": "Opening Night Orchestrator has stopped updating (3 days)",
+    "description": "A scheduled job that keeps the site up to date has stopped succeeding. Nothing new since 2026-11-29, 3 days ago. It has never before gone quiet for more than 1 day(s), so this is not its normal rhythm. Nothing is fixing this automatically — it needs a look.\n\n(Detail: threshold 3d, from 28 productive day(s) / 114 item(s) between 2026-10-31 and 2026-11-29.)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Last yield",
+        "value": "2026-11-29"
+      },
+      {
+        "name": "Silent for",
+        "value": "3 days (threshold 3)"
+      }
+    ],
+    "queuedAt": "2026-12-02T11:03:47.924Z"
+  },
+  {
+    "conditionKey": "arm-yield:workflow:opening-night-completeness-check",
+    "title": "opening-night-completeness-check has stopped updating (3 days)",
+    "description": "A scheduled job that keeps the site up to date has stopped succeeding. Nothing new since 2026-11-29, 3 days ago. It has never before gone quiet for more than 1 day(s), so this is not its normal rhythm. Nothing is fixing this automatically — it needs a look.\n\n(Detail: threshold 3d, from 29 productive day(s) / 99 item(s) between 2026-10-31 and 2026-11-29.)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Last yield",
+        "value": "2026-11-29"
+      },
+      {
+        "name": "Silent for",
+        "value": "3 days (threshold 3)"
+      }
+    ],
+    "queuedAt": "2026-12-02T11:03:47.987Z"
+  },
+  {
+    "conditionKey": "arm-yield:workflow:check-opening-night-drift",
+    "title": "check-opening-night-drift has stopped updating (3 days)",
+    "description": "A scheduled job that keeps the site up to date has stopped succeeding. Nothing new since 2026-11-29, 3 days ago. It has never before gone quiet for more than 1 day(s), so this is not its normal rhythm. Nothing is fixing this automatically — it needs a look.\n\n(Detail: threshold 3d, from 26 productive day(s) / 84 item(s) between 2026-10-31 and 2026-11-29.)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Last yield",
+        "value": "2026-11-29"
+      },
+      {
+        "name": "Silent for",
+        "value": "3 days (threshold 3)"
+      }
+    ],
+    "queuedAt": "2026-12-02T11:03:48.031Z"
+  },
+  {
+    "conditionKey": "arm-yield:workflow:refresh-show-score-opening-night",
+    "title": "refresh-show-score-opening-night has stopped updating (3 days)",
+    "description": "A scheduled job that keeps the site up to date has stopped succeeding. Nothing new since 2026-11-29, 3 days ago. It has never before gone quiet for more than 1 day(s), so this is not its normal rhythm. Nothing is fixing this automatically — it needs a look.\n\n(Detail: threshold 3d, from 29 productive day(s) / 29 item(s) between 2026-10-31 and 2026-11-29.)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Last yield",
+        "value": "2026-11-29"
+      },
+      {
+        "name": "Silent for",
+        "value": "3 days (threshold 3)"
+      }
+    ],
+    "queuedAt": "2026-12-02T11:03:48.054Z"
+  },
+  {
+    "conditionKey": "arm-yield:workflow:outlet-listing-poller-window",
+    "title": "outlet-listing-poller-window has stopped updating (3 days)",
+    "description": "A scheduled job that keeps the site up to date has stopped succeeding. Nothing new since 2026-11-29, 3 days ago. It has never before gone quiet for more than 1 day(s), so this is not its normal rhythm. Nothing is fixing this automatically — it needs a look.\n\n(Detail: threshold 3d, from 22 productive day(s) / 59 item(s) between 2026-10-31 and 2026-11-29.)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Last yield",
+        "value": "2026-11-29"
+      },
+      {
+        "name": "Silent for",
+        "value": "3 days (threshold 3)"
+      }
+    ],
+    "queuedAt": "2026-12-02T11:03:48.098Z"
+  },
+  {
+    "conditionKey": "arm-yield:workflow:discover-tour-stop-reviews",
+    "title": "discover-tour-stop-reviews has stopped updating (3 days)",
+    "description": "A scheduled job that keeps the site up to date has stopped succeeding. Nothing new since 2026-11-29, 3 days ago. It has never before gone quiet for more than 1 day(s), so this is not its normal rhythm. Nothing is fixing this automatically — it needs a look.\n\n(Detail: threshold 3d, from 29 productive day(s) / 29 item(s) between 2026-10-31 and 2026-11-29.)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Last yield",
+        "value": "2026-11-29"
+      },
+      {
+        "name": "Silent for",
+        "value": "3 days (threshold 3)"
+      }
+    ],
+    "queuedAt": "2026-12-02T11:03:48.192Z"
+  },
+  {
+    "conditionKey": "arm-yield:workflow:audit-aggregator-gap",
+    "title": "audit-aggregator-gap has stopped updating (3 days)",
+    "description": "A scheduled job that keeps the site up to date has stopped succeeding. Nothing new since 2026-11-29, 3 days ago. It has never before gone quiet for more than 1 day(s), so this is not its normal rhythm. Nothing is fixing this automatically — it needs a look.\n\n(Detail: threshold 3d, from 19 productive day(s) / 49 item(s) between 2026-10-31 and 2026-11-29.)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Last yield",
+        "value": "2026-11-29"
+      },
+      {
+        "name": "Silent for",
+        "value": "3 days (threshold 3)"
+      }
+    ],
+    "queuedAt": "2026-12-02T11:03:48.215Z"
   }
 ]
