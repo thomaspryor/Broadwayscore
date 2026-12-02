@@ -4785,11 +4785,6 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
       return { skipped: true, reason: recoveredGate.reason };
     }
   }
-  // BRO-8646: persistReviewSnapshot refuses a shorter text that drops the
-  // stored review's prose. A forced refetch (stored page judged wrong) or a
-  // corrected url is meant to replace it: say so.
-  if (review._forceRefetch === true) data._allowTextShrink = 'forced refetch';
-  else if (urlCorrectedBefore) data._allowTextShrink = 'url corrected';
 
   // Clear stale contentVerification when fullText changes (prevents wrongArticle from blocking valid new text)
   if (data.contentVerification && data.contentVerification.wrongArticle && data.fullText !== cleanedText) {
@@ -6122,7 +6117,14 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
   }
   // Raw HTML still carries the Jetpack wall after the body has been cleaned.
   require('./lib/paywall-detector').stampSubscriberPaywall(data, html, data.url, cleanedText);
-  persistReviewSnapshot({ filePath: review.filePath, data: data });
+  // BRO-8646: persistReviewSnapshot refuses a shorter text that drops the
+  // stored review's prose. A forced refetch (stored page judged wrong) or a
+  // corrected url is meant to replace it: say so, on this write only (the
+  // guard strips the field, so it never reaches disk or a later write).
+  if (review._forceRefetch === true) data._allowTextShrink = 'forced refetch';
+  else if (urlCorrectedBefore) data._allowTextShrink = 'url corrected';
+  const persisted = persistReviewSnapshot({ filePath: review.filePath, data: data });
+  if (persisted && persisted.textDowngradeRefused) console.log(`    [PROTECTED] kept stored text: ${persisted.textDowngradeRefused}`);
 
   // BRO-4431: a multi-show article (photo-caption sections, capsule round-ups
   // split by a rule, or a column that introduces each show in turn) is filed

@@ -46,7 +46,7 @@ const BOILERPLATE_RE = /\b(cookies?|consent|privacy|partners|advertis\w*|subscri
 const LISTING_RE = /\(\d{1,2}\/\d{1,2}\s*-\s*\d{1,2}\/\d{1,2}\)/;
 const MAX_CAPITALISED_SHARE = 0.45;
 
-const TEXT_FIELDS = ['fullText', 'contentTier', 'contentTierReason', 'textQuality', 'textStatus', 'textWordCount', 'wordCount', 'isFullReview', 'fetchMethod', 'sourceMethod', 'textFetchedAt', 'incompleteReason', 'incompleteDetail', 'truncationSignals'];
+const TEXT_FIELDS = ['contentVerification', 'archivePath', 'fullText', 'contentTier', 'contentTierReason', 'textQuality', 'textStatus', 'textWordCount', 'wordCount', 'isFullReview', 'fetchMethod', 'sourceMethod', 'textFetchedAt', 'incompleteReason', 'incompleteDetail', 'truncationSignals'];
 
 function len(t) { return typeof t === 'string' ? t.trim().length : 0; }
 function norm(t) { return String(t || '').toLowerCase().replace(/-\s*\n\s*/g, '').replace(/[^a-z]+/g, ''); }
@@ -88,7 +88,10 @@ function lostProse(oldText, newText) {
 }
 
 function sameUrl(existing, incoming) {
-  if (!existing.url || !incoming.url) return existing.url === incoming.url || !incoming.url;
+  // Only two real, different urls make a different article: a missing url on
+  // either side is the same record (a lede-only re-fetch that also fills a
+  // missing url must not slip through as "url changed").
+  if (!existing.url || !incoming.url) return true;
   try { return !require('./url-change-invariant').urlCanonicallyChanged(existing.url, incoming.url); } catch { return existing.url === incoming.url; }
 }
 
@@ -142,11 +145,13 @@ function textDowngrade(existing, incoming, opts = {}) {
   // to the section length the split recorded (BRO-8292 re-trims).
   const splitLen = Number(incoming.multiShowSplitTextLength);
   if (splitLen > 0 && Math.abs(incoming.fullText.length - splitLen) <= splitLen * 0.1) return { ...none, allowedBy: 're-trim to recorded split section' };
-  if (incoming.contentTier === 'complete' && PARTIAL_TIERS.has(existing.contentTier)) return { ...none, allowedBy: `tier ${existing.contentTier} -> complete` };
   if (isRecoveredText(existing)) {
     const g = recoveredTextDowngrade(existing, incoming.fullText);
     return g.skip ? { block: true, reason: g.reason } : none;
   }
+  // Not for recovered texts (above) and not for a drop below 30%: a teaser the
+  // classifier calls complete must not authorise itself.
+  if (incoming.contentTier === 'complete' && PARTIAL_TIERS.has(existing.contentTier) && got >= have * 0.3) return { ...none, allowedBy: `tier ${existing.contentTier} -> complete` };
   if (have < MIN_PROTECTED_CHARS || got >= have * MAX_FREE_SHRINK_RATIO) return none;
   const lp = lostProse(existing.fullText, incoming.fullText);
   if (lp.lostChars >= MIN_LOST_PROSE_CHARS && lp.lostChars >= lp.oldProseChars * MIN_LOST_PROSE_SHARE) {

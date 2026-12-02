@@ -2479,6 +2479,19 @@ function safeWriteReview(filePath, newData, options = {}) {
         }
       }
 
+      // BRO-8646: a same-url write may not replace the stored review with a
+      // shorter text that drops review prose (a paywall teaser, a lede-only
+      // re-fetch, a section the scorer chose). The stored text and the fields
+      // describing it are kept; the rest of the write goes through. A writer
+      // that means to cut passes options.allowTextShrink or _allowTextShrink.
+      if (!lockedOverride) {
+        const tg = require('./review-text-downgrade-guard').applyTextDowngradeGuard(existing, newData, { reason: allowTextShrink });
+        if (tg.block) {
+          textDowngradeRefused = tg.reason;
+          console.warn(`[review-write-guard] ${path.basename(filePath)}: kept stored text: ${tg.reason}`);
+        }
+      }
+
       // BRO-2770: same url, different article. A body swapped in place with a
       // byline dated days away from the old body's keeps the old article's
       // publishDate/stars/scores unless they are cleared here, after the
@@ -2499,19 +2512,6 @@ function safeWriteReview(filePath, newData, options = {}) {
           if (cleared.includes('llmScore')) {
             require('./url-change-invariant').removeLlmScoreSidecar(filePath);
           }
-        }
-      }
-
-      // BRO-8646: a same-url write may not replace the stored review with a
-      // shorter text that drops review prose (a paywall teaser, a lede-only
-      // re-fetch, a section the scorer chose). The stored text and the fields
-      // describing it are kept; the rest of the write goes through. A writer
-      // that means to cut passes options.allowTextShrink or _allowTextShrink.
-      if (!lockedOverride) {
-        const tg = require('./review-text-downgrade-guard').applyTextDowngradeGuard(existing, newData, { reason: allowTextShrink });
-        if (tg.block) {
-          textDowngradeRefused = tg.reason;
-          console.warn(`[review-write-guard] ${path.basename(filePath)}: kept stored text: ${tg.reason}`);
         }
       }
     }

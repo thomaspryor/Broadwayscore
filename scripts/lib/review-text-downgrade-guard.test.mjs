@@ -64,7 +64,7 @@ test('allowed: different url, stored text judged wrong, explicit reason, tier up
   assert.equal(G.textDowngrade(record(body, { contentTier: 'invalid' }), record(lede)).block, false);
   assert.equal(G.textDowngrade(record(body, { contentVerification: { wrongArticle: true } }), record(lede)).block, false);
   assert.equal(G.textDowngrade(record(body), record(lede), { reason: 'forced refetch' }).block, false);
-  assert.equal(G.textDowngrade(record(body, { contentTier: 'truncated' }), record(lede, { contentTier: 'complete' })).block, false);
+  assert.equal(G.textDowngrade(record(body, { contentTier: 'truncated' }), record(body.slice(0, Math.floor(body.length * 0.5)), { contentTier: 'complete' })).block, false);
 });
 
 test('a write that sets or changes a trim marker is a deliberate cut', () => {
@@ -160,4 +160,23 @@ test('the scorer never stores its chrome-stripped selection (BRO-8646 cause 3)',
   const src = fs.readFileSync(new URL('../llm-scoring/index.ts', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /if \(strippedSelection\) reviewFile\.fullText = strippedSelection;/);
   assert.match(src, /__preTrimFullText = reviewFile\.fullText;\s*\n\s*reviewFile\.fullText = strippedSelection;/);
+});
+
+test('ship-check: a missing stored url is the same record, not "url changed"', () => {
+  const body = prose(40);
+  assert.equal(G.textDowngrade({ ...record(body), url: null }, record(body.slice(0, 1200))).block, true);
+});
+
+test('ship-check: a "complete" teaser cannot authorise itself over a recovered or much longer text', () => {
+  const body = prose(40);
+  assert.equal(G.textDowngrade(record(body, { contentTier: 'truncated', fetchMethod: 'wayback-recovery' }), record(body.slice(0, 1200), { contentTier: 'complete' })).block, true);
+  assert.equal(G.textDowngrade(record(body, { contentTier: 'truncated' }), record(body.slice(0, Math.floor(body.length * 0.2)), { contentTier: 'complete' })).block, true);
+});
+
+test('ship-check: a refused write keeps the stored text\'s own verification', () => {
+  const body = prose(40);
+  const existing = record(body, { contentVerification: { isValid: true, truncated: false } });
+  const incoming = record(body.slice(0, 1200), { contentVerification: { isValid: true, truncated: true } });
+  assert.equal(G.applyTextDowngradeGuard(existing, incoming).block, true);
+  assert.deepEqual(incoming.contentVerification, { isValid: true, truncated: false });
 });
