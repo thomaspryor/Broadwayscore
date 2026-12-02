@@ -38,6 +38,14 @@ function main() {
   const ks = L.killSwitchActive();
   if (ks.active && APPLY) { console.log(`gap-close-corroborated: kill switch active (${ks.why}); nothing done.`); return 0; }
   const dir = process.env.REVIEW_TEXTS_DIR || require('./lib/review-texts-dir').resolveReviewTextsDir();
+  // Judge the texts origin holds now (same fast-forward-only sync the driver runs before planning):
+  // a stale clone could vouch for a text another job already replaced.
+  if (APPLY) {
+    const { syncCheckoutToOrigin } = require('./lib/review-texts-checkpoint');
+    const sync = require('./lib/review-texts-lock').withReviewTextsLock('gap-close-corroborated:sync', () => syncCheckoutToOrigin(fs.realpathSync(dir)));
+    console.log(`  review-texts sync: ${sync.ok ? 'up to date with origin/main' : `refused (${sync.reason})`}`);
+    if (!sync.ok) return 1;
+  }
   const ledgerPath = arg('ledger') || L.ledgerPathDefault();
   const index = L.indexRows(L.readRows(ledgerPath));
   const regRaw = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'outlet-registry.json'), 'utf8'));

@@ -18,6 +18,7 @@
  *      the free strategies still run.
  *   4b. recover-pending-subscriber-browser.js (BRO-8580): drains paywalled _pending stubs through
  *      the logged-in browser, under the same lock and time budget; skipped in --dry-run, fail-soft
+ *   4c. gap-close-corroborated.js --apply (BRO-8691): closes texts independent copies already matched
  *   5. driver --dry-run --json: open-gap counts for the digest line
  *   6. one summary row (gap-recovery-nightly.buildNightlyRow) and publish both
  *      ledgers to origin/main by plumbing (gap-recovery-publish), never by
@@ -208,6 +209,15 @@ function main() {
     });
     log(`pending subscriber drain: exit ${pr.status === null ? 'killed' : pr.status}${pr.error ? ` (${pr.error.message})` : ''}`);
   } else if (!DRY) log('pending subscriber drain skipped: time budget spent');
+  // BRO-8691: texts independent copies already matched are complete; close them so no route retries them.
+  // Ledger-only (no fetch), so it runs whatever the time budget. Never fails the night.
+  if (!DRY) {
+    const cc = spawnSync(process.execPath, [path.join(__dirname, 'gap-close-corroborated.js'), '--apply', `--ledger=${runLedger}`], {
+      cwd: ROOT, env: { ...process.env, ...env }, encoding: 'utf8', timeout: 10 * 60000, killSignal: 'SIGTERM',
+    });
+    const out = String(cc.stdout || '').split('\n').filter((l) => /^gap-close-corroborated|^\s+(wrote|\[checkpoint\])/.test(l)).map((l) => l.trim());
+    log(`corroborated-complete closer: exit ${cc.status === null ? 'killed' : cc.status}; ${out.join(' | ').slice(0, 500)}${cc.status ? ` ${String(cc.stderr || '').slice(-300)}` : ''}`);
+  }
   const planExit = driver(['--dry-run', `--json=${planPath}`], env, 20);
   const plan = readJsonSafe(planPath);
   const counts = plan ? N.planCounts(plan.candidates) : null;
