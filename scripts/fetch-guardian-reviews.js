@@ -466,7 +466,11 @@ async function main() {
         console.log(`  FAILED: ${result.error}`);
         stats.failed++;
         if (/could not be found/i.test(result.error || '')) { stats.notFound++; recordDateAsked(review); }
-        else stats.apiErrors++;
+        else {
+          stats.apiErrors++;
+          // A tier refusal is permanent for this key: record the ask so the row is not re-queued weekly.
+          if (/not permitted to access/i.test(result.error || '')) recordDateAsked(review);
+        }
       }
     } catch (e) {
       console.log(`  ERROR: ${e.message}`);
