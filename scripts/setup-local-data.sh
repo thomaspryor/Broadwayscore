@@ -109,6 +109,7 @@ if [ "$LINK_ONLY" = 1 ]; then
       [ "$(git -C "$CORE_DATA_DIR" rev-parse --is-shallow-repository 2>/dev/null)" = true ] && LO_DEPTH="--depth 1"
       command -v timeout >/dev/null 2>&1 && LO_TIMEOUT="timeout 60"
       command -v gtimeout >/dev/null 2>&1 && [ -z "$LO_TIMEOUT" ] && LO_TIMEOUT="gtimeout 60"
+      # unbounded-fetch-ok: the separate core-data clone, never a workflow checkout; LO_DEPTH adds --depth 1 when that clone is shallow, and the 60s timeout bounds the rest
       # Fetch always (it never touches the working tree) so the STALE check below is current;
       # only the fast-forward is gated on the clone being clean.
       if (cd "$CORE_DATA_DIR" && GIT_TERMINAL_PROMPT=0 $LO_TIMEOUT git fetch ${LO_DEPTH} origin main >/dev/null 2>&1); then
