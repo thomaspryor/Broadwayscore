@@ -46,3 +46,15 @@ test('a run that finishes only one item still reaches every item (review finding
   assert.equal(rotateDaily(Array(30).fill(0), '2026-12-03', 4).step, 7);
   assert.equal(rotateDaily(Array(36).fill(0), '2026-12-03', 4).step, 5);
 });
+
+test('takeDaily: a cap smaller than the pool reaches every item across days (BRO-8702, audit-opening-dates)', async () => {
+  const { takeDaily } = require('./run-rotation.js');
+  const items = Array.from({ length: 10 }, (_, i) => `show-${i}`);
+  const cap = 8;
+  assert.equal(takeDaily(items, '2026-12-03', cap).length, cap);
+  const seen = new Set();
+  for (const d of days('2026-12-03', Math.ceil(items.length / cap) + 1)) takeDaily(items, d, cap).forEach(x => seen.add(x));
+  assert.equal(seen.size, items.length, 'the tail never gets a turn');
+  assert.notDeepEqual(takeDaily(items, '2026-12-03', cap), takeDaily(items, '2026-12-04', cap));
+  assert.deepEqual(takeDaily(items.slice(0, 3), '2026-12-03', cap).sort(), items.slice(0, 3), 'pool under cap: all items');
+});

@@ -42,6 +42,7 @@ const { discoverAnnouncedDate } = require('./lib/closing-date-discovery');
 const { cleanup } = require('./lib/scraper');
 const { triageOpeningFinding } = require('./lib/opening-date-triage');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
+const { takeDaily } = require('./lib/run-rotation');
 
 const SHOWS_FILE = path.join(__dirname, '..', 'data', 'shows.json');
 const AUDIT_FILE = path.join(__dirname, '..', 'data', 'audit', 'opening-date-discrepancies.json');
@@ -180,7 +181,10 @@ async function main() {
   }
 
   const data = JSON.parse(fs.readFileSync(SHOWS_FILE, 'utf8'));
-  const candidates = data.shows.filter(s => {
+  // BRO-8702: rotate by day before the cap so a pool larger than
+  // MAX_DISCOVERY_ATTEMPTS reaches its tail (the old head slice re-audited the
+  // same 8 shows every run). A --shows filter is an explicit pick: no rotation.
+  const pool = data.shows.filter(s => {
     if (s.category !== 'broadway') return false;
     if (OPEN_RUN_SKIP.has(s.id)) return false;
     if (AMBIGUOUS_ALLOWLIST_IDS.has(s.id)) return false;
@@ -191,7 +195,8 @@ async function main() {
     if (s.status === 'previews') return true;
     if (s.status === 'open' && isWithinWindow(s.openingDate, TODAY, OPENING_WINDOW_DAYS)) return true;
     return false;
-  }).slice(0, MAX_DISCOVERY_ATTEMPTS);
+  });
+  const candidates = SHOWS_FILTER.length ? pool.slice(0, MAX_DISCOVERY_ATTEMPTS) : takeDaily(pool, TODAY, MAX_DISCOVERY_ATTEMPTS);
 
   console.log(`Auditing ${candidates.length} candidate show(s) (cap ${MAX_DISCOVERY_ATTEMPTS}/run)...`);
   console.log('');

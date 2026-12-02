@@ -36,4 +36,14 @@ function rotateDaily(items, today, step) {
   return { ordered: items.slice(start).concat(items.slice(0, start)), start, step: s };
 }
 
-module.exports = { rotateDaily };
+/**
+ * The day's batch for a script with a fixed per-run cap (BRO-8702): rotate
+ * first, then take `cap`. A bare `.slice(0, cap)` re-audits the same head every
+ * run and never reaches the tail. The step is the cap, since the run finishes
+ * `cap` items.
+ */
+function takeDaily(items, today, cap) {
+  return rotateDaily(items, today, cap).ordered.slice(0, cap);
+}
+
+module.exports = { rotateDaily, takeDaily };
