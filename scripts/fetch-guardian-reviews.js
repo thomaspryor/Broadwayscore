@@ -38,6 +38,7 @@ const https = require('https');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { setExtractedScore } = require('./lib/score-routing');
 const { isArticleOutsideProductionWindow } = require('./lib/date-guard');
+const { applyGuardianApiDate } = require('./lib/guardian-api-result');
 const { shouldSkipWrongProductionAudit } = require('./lib/review-guards');
 const { invalidateWrongProductionAutoClear } = require('./lib/review-write-guard');
 const { guardianFetchEligibility, shouldFailRun } = require('./lib/guardian-fetch-eligibility');
@@ -358,8 +359,12 @@ function updateReviewFile(review, apiResult) {
     standfirst: apiResult.standfirst,
     starRating: apiResult.starRating,
     webUrl: apiResult.webUrl,
+    webPublicationDate: apiResult.webPublicationDate || null,
     fetchedAt: new Date().toISOString(),
   };
+  // BRO-8655: the API's own date replaces an empty or provisional publishDate.
+  const dateChange = applyGuardianApiDate(data, apiResult.webPublicationDate);
+  if (dateChange.action === 'set') console.log(`  📅 publishDate ${dateChange.from || '(none)'} -> ${dateChange.to} (Guardian API)`);
   applyGuardianPublication(data, apiResult.publication);
   // BRO-7593: the Guardian filed it as a feature/news/comment, not a review.
   const toneReason = applyGuardianTone(data, { tags: apiResult.tags || [], starRating: apiResult.starRating });

@@ -132,3 +132,34 @@ test('the mention waiver applies only to guardian-api results with a review head
   assert.equal(guardianMentionWaiver(null, 'King Lear'), false);
   assert.equal(titleHtmlFor({ html: '', pageTitle: 'Five shows to see this autumn: King Lear and more' }), null, 'roundup headline never relaxes the check');
 });
+
+// BRO-8655: fetch-guardian-reviews.js dropped webPublicationDate, so a placeholder date stuck.
+const { applyGuardianApiDate } = require('../../scripts/lib/guardian-api-result.js');
+
+test('applyGuardianApiDate replaces an llm-scoring placeholder with the London day of the API date', () => {
+  const data = { publishDate: '2025-07-10', dateSource: 'llm-scoring', pageDateCandidate: 'x', pageDateCandidateSource: 'y' };
+  const r = applyGuardianApiDate(data, '2025-07-23T23:30:00Z'); // 00:30 BST on the 24th
+  assert.deepEqual(r, { action: 'set', from: '2025-07-10', to: '2025-07-24' });
+  assert.equal(data.publishDate, '2025-07-24');
+  assert.equal(data.dateSource, 'page-guardian-api');
+  assert.equal(data.pageDateCandidate, undefined);
+});
+
+test('applyGuardianApiDate fills an empty date', () => {
+  const data = {};
+  assert.equal(applyGuardianApiDate(data, '2018-07-19T06:00:00Z').action, 'set');
+  assert.equal(data.publishDate, '2018-07-19');
+});
+
+test('applyGuardianApiDate keeps a non-provisional date and records the API day as a candidate', () => {
+  const data = { publishDate: '2018-07-18', dateSource: 'html-jsonld' };
+  assert.equal(applyGuardianApiDate(data, '2018-07-19T06:00:00Z').action, 'candidate');
+  assert.equal(data.publishDate, '2018-07-18');
+  assert.equal(data.pageDateCandidate, '2018-07-19');
+});
+
+test('applyGuardianApiDate: no API date changes nothing', () => {
+  const data = { publishDate: '2025-07-10', dateSource: 'llm-scoring' };
+  assert.equal(applyGuardianApiDate(data, null).action, 'none');
+  assert.equal(data.publishDate, '2025-07-10');
+});

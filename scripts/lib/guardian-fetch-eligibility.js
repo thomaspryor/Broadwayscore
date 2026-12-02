@@ -11,6 +11,8 @@
  * a file with text and a rating is skipped; a file with no text is eligible when it has a URL.
  */
 
+const { isProvisionalPublishDate } = require('./publish-date-provenance');
+
 const has = (v) => v !== null && v !== undefined && v !== '';
 
 /** True when the review file already carries the outlet's own rating in any field the pipeline reads. */
@@ -27,7 +29,12 @@ function hasRecordedRating(data) {
 function guardianFetchEligibility(data, { minTextLength = 200 } = {}) {
   const hasText = !!(data.fullText && data.fullText.length > minTextLength);
   if (data.wrongProduction || data.wrongShow || data.duplicateOf) return { eligible: false, reason: 'excluded-row' };
-  if (hasText && hasRecordedRating(data)) return { eligible: false, reason: 'has-text-and-rating' };
+  // BRO-8655: a placeholder date (llm-scoring, roundup-article, ...) on a file the API never
+  // dated: one rating-only call reads webPublicationDate, which replaces it. Once the API has
+  // answered (guardianApi.webPublicationDate recorded) the row is not asked again.
+  const needsApiDate = !(data.guardianApi && 'webPublicationDate' in data.guardianApi)
+    && (!data.publishDate || isProvisionalPublishDate(data));
+  if (hasText && hasRecordedRating(data) && !needsApiDate) return { eligible: false, reason: 'has-text-and-rating' };
   if (!data.url) return { eligible: false, reason: 'no-url' };
   // BRO-7446: a Guardian review URL always carries /yyyy/mon/dd/. A dateless stub
   // (serp-discovery: .../stage/2026/nov/ms-blakk-for-president-play, sibling of the real
@@ -36,7 +43,7 @@ function guardianFetchEligibility(data, { minTextLength = 200 } = {}) {
   // Rating-only: the API already answered "no star" for this row. Do not ask again every run.
   // BRO-7593: unless the tone tags were never recorded; one more fetch reads them, so a
   // feature API-fetched before the tone check still gets flagged.
-  if (hasText && data.guardianApi && data.guardianApi.fetchedAt && !data.guardianApi.starRating
+  if (hasText && !needsApiDate && data.guardianApi && data.guardianApi.fetchedAt && !data.guardianApi.starRating
     && (Array.isArray(data.guardianApi.tones) || data.isNonReview === true)) {
     return { eligible: false, reason: 'api-has-no-star' };
   }

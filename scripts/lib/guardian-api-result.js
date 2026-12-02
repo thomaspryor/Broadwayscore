@@ -111,4 +111,37 @@ function guardianContentToResult(content, { show = null } = {}) {
   };
 }
 
-module.exports = { guardianContentToResult, londonDay, titleHtmlFor, apiHeadlineLeadsWithShow, guardianMentionWaiver };
+/**
+ * BRO-8655: write the Content API's webPublicationDate onto a review file fetched by
+ * fetch-guardian-reviews.js. That script read the date for its stale-slug guard and then
+ * dropped it, so a Guardian file whose date was a placeholder kept it for good (Inter Alia
+ * NT 2025: an LLM guess equal to the first preview, 2025-07-10, for a review published
+ * 2025-07-24, and the date recheck had no free source for theguardian.com).
+ *
+ * Same precedence as collect-review-texts.js's Guardian path: an empty or provisional
+ * date (isProvisionalPublishDate: llm-scoring, roundup-article, ...) is replaced; a date
+ * from any other source stays and a different API day is kept as pageDateCandidate.
+ *
+ * @param {object} data  review-texts file contents (mutated)
+ * @param {string|null} webPublicationDate  ISO timestamp from the API
+ * @returns {{action: 'set'|'candidate'|'same'|'none', from?: string|null, to?: string}}
+ */
+function applyGuardianApiDate(data, webPublicationDate) {
+  const day = londonDay(webPublicationDate);
+  if (!data || !day) return { action: 'none' };
+  const { isProvisionalPublishDate } = require('./publish-date-provenance');
+  if (data.publishDate === day) return { action: 'same' };
+  if (!data.publishDate || isProvisionalPublishDate(data)) {
+    const from = data.publishDate || null;
+    data.publishDate = day;
+    data.dateSource = 'page-guardian-api';
+    delete data.pageDateCandidate;
+    delete data.pageDateCandidateSource;
+    return { action: 'set', from, to: day };
+  }
+  data.pageDateCandidate = day;
+  data.pageDateCandidateSource = 'page-guardian-api';
+  return { action: 'candidate', from: data.publishDate, to: day };
+}
+
+module.exports = { guardianContentToResult, applyGuardianApiDate, londonDay, titleHtmlFor, apiHeadlineLeadsWithShow, guardianMentionWaiver };
