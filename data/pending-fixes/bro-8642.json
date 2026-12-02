@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8642",
   "planId": "2080daf6-ef50-463f-b546-d5b9b795d8df",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-02T07:20:38.971Z",
   "submitter": {
     "name": null,
@@ -57,5 +57,35 @@
         "description": "little-women wrongProductionReason"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-02T08:10:16.778Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "candide-regional-2026/sf-classical-voice--region.json criticName: \"Region\" -> \"Jim Farber\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved candide-regional-2026/sf-classical-voice--region.json → candide-regional-2026/sf-classical-voice--jim-farber.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "destiny-of-desire-regional-2026/ticketholdersla--travis-michael-holder.json wrongShow: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "little-women-regional-2026/theatrebloom--jaki-demarest-and-alan-duda.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "little-women-regional-2026/theatrebloom--jaki-demarest-and-alan-duda.json wrongProductionReason: null -> \"BRO-8642: Goddard's Music and Drama Club (MAD), Greenbelt, MD production, not the Long Beach, CA production\""
+    }
+  ],
+  "executedIn": "ci"
 }
