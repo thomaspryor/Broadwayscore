@@ -183,3 +183,16 @@ test('slice: flat 15 min until measured, then sized for the target from measured
   assert.equal(PO.urlFindSliceMs({ ...env, GAP_URL_FIND_SLICE_MIN: '5' }, { measured: { items: 10, spentMs: 1 } }), 5 * 60000);
   assert.equal(PO.urlFindTargetPerRun({}), 100);
 });
+
+test('time queued behind the index pacing is not charged to the method budget (6 reviews share one Wayback queue)', async () => {
+  UF.resetIndexPacing();
+  // The queue is already 20s deep; the query itself answers at once.
+  UF.reserveIndexSlot('WAYBACK_CDX', Date.now(), 20000);
+  const clock = { deadlineMs: Date.now() + 10000 }; // 10s of own time left
+  const slept = [];
+  const out = await UF.fetchIndexWithRetry('q', { indexBreaker: {}, fetchText: async () => 'ok' }, { method: 'WAYBACK_CDX', sleep: async (ms) => { slept.push(ms); }, budget: clock });
+  assert.equal(out, 'ok', 'answered, not refused for time');
+  assert.ok(slept[0] > 15000, 'it did queue');
+  assert.ok(clock.deadlineMs - Date.now() > 20000, 'the queue wait was added back to the budget');
+  UF.resetIndexPacing();
+});
