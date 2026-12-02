@@ -674,7 +674,10 @@ function unitBatch(cwd, files) {
   // BRO-7356: bounded by the container's memory, and at low CPU priority, so the batch cannot take the
   // cloud session (and every slot's card with it) down. The lone re-runs of failing files use it too.
   const r = SB.run(cwd, 'nice', ['-n', '10', 'node', ...R.unitBatchArgv(files, LAND_TEST_CONCURRENCY)], { timeoutMs: 40 * 60_000 });
-  return { exit: R.tapBatchExit(r.code, r.out), text: r.out, root: cwd };
+  // A batch cut off by its timeout (no closing "# tests N") is "never ran" (null exit), which the delta
+  // fails closed, never diffed against base on the failures it printed before it died (ship-check, BRO-7356).
+  const finished = require(path.join(ROOT, 'scripts/lib/land-gate-delta.js')).tapRunFinished({ exit: r.code, text: r.out });
+  return { exit: finished ? r.code : null, text: r.out, root: cwd };
 }
 function lintWorkflows(cwd, gauntlet) {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'codex-lw-'));

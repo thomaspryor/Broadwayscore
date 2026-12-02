@@ -1960,15 +1960,6 @@ function containerResources({ readFile = (f) => require('fs').readFileSync(f, 'u
   const cpus = typeof os.availableParallelism === 'function' ? os.availableParallelism() : os.cpus().length;
   return { cpus, memBytes: limits.length ? Math.min(...limits) : null };
 }
-/**
- * The exit a node --test TAP batch is judged by: its own code only when it ran to the end
- * (land-gate-delta's tapRunFinished: exit 0/1 and the closing "# tests N"); else null, which
- * decideGateDelta reads as "the gate never ran" and fails closed. A batch cut off by its timeout
- * must not be diffed against base on the failures it printed before it died (ship-check, BRO-7356).
- */
-function tapBatchExit(code, text) {
-  return require('./land-gate-delta.js').tapRunFinished({ exit: code, text }) ? code : null;
-}
 /** argv for the land batch's `node --test` run: bounded concurrency, the same reporter and file timeout as land-gauntlet.sh. */
 function unitBatchArgv(files, concurrency) {
   return ['--test', `--test-concurrency=${Math.max(1, Math.floor(Number(concurrency) || 1))}`, '--test-reporter=tap', '--test-timeout', '300000', ...files];
@@ -2128,7 +2119,6 @@ module.exports = {
   parseCgroupMemoryLimit,
   containerResources,
   cgroupMemoryLimitFiles,
-  tapBatchExit,
   unitBatchArgv,
   containerSummaryNote,
   codexExitTransient,

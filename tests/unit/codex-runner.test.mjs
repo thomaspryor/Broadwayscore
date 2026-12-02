@@ -1994,7 +1994,7 @@ test('BRO-7356 class guard: every node --test the runner spawns carries a bounde
   const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../scripts/codex/daily-runner.js'), 'utf8');
   assert.doesNotMatch(src, /\[\s*'--test'/, 'daily-runner.js spawns node --test directly: use R.unitBatchArgv');
   assert.match(src, /R\.unitBatchArgv\(files, LAND_TEST_CONCURRENCY\)/);
-  assert.match(src, /exit: R\.tapBatchExit\(r\.code, r\.out\)/, 'unitBatch must judge a cut-off batch as never ran');
+  assert.match(src, /tapRunFinished\(\{ exit: r\.code, text: r\.out \}\)[\s\S]{0,80}exit: finished \? r\.code : null/, 'unitBatch must judge a cut-off batch as never ran');
 });
 
 test('BRO-7356: the memory limit is read from the process own (nested) cgroup and its ancestors', () => {
@@ -2014,10 +2014,11 @@ test('BRO-7356: the memory limit is read from the process own (nested) cgroup an
 
 test('BRO-7356: a land batch killed before its TAP summary is judged as never ran (fails closed), not on partial output', () => {
   const D = require('../../scripts/lib/land-gate-delta.js');
-  assert.equal(r.tapBatchExit(1, 'not ok 1 - a\n# tests 5\n# pass 4\n'), 1);
-  assert.equal(r.tapBatchExit(0, '# tests 5\n# pass 5\n'), 0);
-  assert.equal(r.tapBatchExit(-1, 'not ok 1 - a\n'), null); // spawnSync timeout kill
-  assert.equal(r.tapBatchExit(1, 'not ok 1 - a\n'), null); // no closing count
-  const verdict = D.decideGateDelta({ gate: 'unit-tests-node', base: { exit: 1, text: 'not ok 1 - a\n# tests 1\n', root: '/b' }, branch: { exit: r.tapBatchExit(-1, 'not ok 1 - a\n'), text: 'not ok 1 - a\n', root: '/w' } });
+  const exitOf = (code, text) => (D.tapRunFinished({ exit: code, text }) ? code : null); // unitBatch's rule (source-checked below)
+  assert.equal(exitOf(1, 'not ok 1 - a\n# tests 5\n# pass 4\n'), 1);
+  assert.equal(exitOf(0, '# tests 5\n# pass 5\n'), 0);
+  assert.equal(exitOf(-1, 'not ok 1 - a\n'), null); // spawnSync timeout kill
+  assert.equal(exitOf(1, 'not ok 1 - a\n'), null); // no closing count
+  const verdict = D.decideGateDelta({ gate: 'unit-tests-node', base: { exit: 1, text: 'not ok 1 - a\n# tests 1\n', root: '/b' }, branch: { exit: exitOf(-1, 'not ok 1 - a\n'), text: 'not ok 1 - a\n', root: '/w' } });
   assert.equal(verdict.verdict, 'fail');
 });
