@@ -1,13 +1,39 @@
 {
-  "generatedAt": "2026-12-02T12:49:20.910Z",
+  "generatedAt": "2026-12-02T14:12:24.065Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 373,
-  "clean": 373,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 372,
+  "defective": 1,
+  "byType": {
+    "missing-from-prod": 1,
+    "score-drift": 1
+  },
+  "shows": [
+    {
+      "showId": "aladdin-2014",
+      "title": "Aladdin",
+      "openingDate": "2014-03-20",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: culturesauce"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 69.55 vs local 69.62 (Δ0.07)"
+        }
+      ],
+      "missingFromProd": [
+        "culturesauce"
+      ],
+      "localCount": 40,
+      "deployedCount": 39,
+      "firstDefectAt": "2026-12-02T14:12:14.658Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
