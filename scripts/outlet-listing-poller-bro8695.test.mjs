@@ -10,9 +10,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { useShowsFixture } = require('./lib/shows-json-fixture.js');
+const { useShowsFixture: withShowsFixture } = require('./lib/shows-json-fixture.js');
 const shows = JSON.parse(fs.readFileSync(new URL('./fixtures/bro8695-shows.json', import.meta.url), 'utf8'));
-process.on('exit', useShowsFixture(shows));
+process.on('exit', withShowsFixture(shows));
 const poller = require('./outlet-listing-poller.js');
 const { parseRssFeed, findMatchingShows, findPageConfirmCandidates, itemReadsAsReview } = require('./lib/outlet-listing-helpers');
 
