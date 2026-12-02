@@ -1,40 +1,31 @@
 {
-  "generatedAt": "2026-12-01T20:19:40.997Z",
+  "generatedAt": "2026-12-02T21:57:39.201Z",
   "apply": true,
-  "auditGeneratedAt": "2026-12-01T20:14:14.116Z",
+  "auditGeneratedAt": "2026-12-02T21:50:50.012Z",
   "counts": {
-    "bounce:recent-activity": 4,
-    "bounce:recheck-after-pending": 1,
-    "bounced": 1,
+    "skip:command-shared-with-another-card": 1,
+    "bounce:recheck-after-pending": 2,
+    "bounce:recent-activity": 2,
+    "bounced": 3,
     "recent-activity": 5,
-    "gate-refused": 1,
-    "no-commit-naming-card-touched-test": 1,
+    "no-commit-naming-card-touched-test": 2,
     "recheck-after-pending": 2,
+    "state-changed-since-audit": 1,
+    "gate-refused": 1,
     "sweep:eligible": 0,
-    "backlog:skip:not-a-single-test-file": 2,
-    "backlog:state-Paused": 2
+    "backlog:skip:not-a-single-test-file": 6,
+    "backlog:state-Paused": 2,
+    "backlog:recheck-stamped": 1
   },
   "rows": [
     {
-      "id": "BRO-8616",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-8583",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-8555",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
       "id": "BRO-7471",
+      "state": "In Review",
+      "action": "leave",
+      "reason": "recheck-after-pending"
+    },
+    {
+      "id": "BRO-7390",
       "state": "In Review",
       "action": "leave",
       "reason": "recent-activity"
@@ -46,39 +37,25 @@
       "reason": "recheck-after-pending"
     },
     {
-      "id": "BRO-6571",
+      "id": "BRO-8690",
+      "state": "In Review",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-8616",
       "state": "In Review",
       "action": "bounced"
     },
     {
-      "id": "BRO-8609",
-      "state": "In Progress",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-8591",
-      "state": "In Progress",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-8565",
+      "id": "BRO-8583",
       "state": "In Review",
-      "action": "leave",
-      "reason": "recent-activity"
+      "action": "bounced"
     },
     {
-      "id": "BRO-8466",
-      "state": "In Progress",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-8465",
+      "id": "BRO-8555",
       "state": "In Review",
-      "action": "gate-refused",
-      "reason": " To move it anyway, pass --force \"<reason ≥10 chars>\", or set LINEAR_DONE_GATE_DISABLED=1 for automation that must not block."
+      "action": "bounced"
     },
     {
       "id": "BRO-8417",
@@ -93,22 +70,70 @@
       "reason": "no-commit-naming-card-touched-test"
     },
     {
-      "id": "BRO-7390",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "recheck-after-pending"
-    },
-    {
       "id": "BRO-7102",
       "state": "In Review",
       "action": "leave",
       "reason": "recheck-after-pending"
     },
     {
-      "id": "BRO-8542",
+      "id": "BRO-8692",
+      "state": "In Progress",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-8651",
+      "state": "In Progress",
+      "action": "leave",
+      "reason": "state-changed-since-audit"
+    },
+    {
+      "id": "BRO-8632",
+      "state": "In Review",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-8625",
+      "state": "In Review",
+      "action": "leave",
+      "reason": "recheck-after-pending"
+    },
+    {
+      "id": "BRO-8609",
+      "state": "In Progress",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-8565",
+      "state": "In Review",
+      "action": "leave",
+      "reason": "no-commit-naming-card-touched-test"
+    },
+    {
+      "id": "BRO-8466",
+      "state": "In Progress",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-8465",
+      "state": "In Review",
+      "action": "gate-refused",
+      "reason": " To move it anyway, pass --force \"<reason ≥10 chars>\", or set LINEAR_DONE_GATE_DISABLED=1 for automation that must not block."
+    },
+    {
+      "id": "BRO-8658",
       "state": "Paused",
       "action": "backlog-leave",
       "reason": "state-Paused"
+    },
+    {
+      "id": "BRO-8542",
+      "state": "Todo",
+      "action": "backlog-leave",
+      "reason": "recheck-stamped"
     },
     {
       "id": "BRO-8523",
@@ -117,5 +142,5 @@
       "reason": "state-Paused"
     }
   ],
-  "backlogSweepGeneratedAt": "2026-12-01T20:13:11.613Z"
+  "backlogSweepGeneratedAt": "2026-12-02T21:50:36.207Z"
 }
