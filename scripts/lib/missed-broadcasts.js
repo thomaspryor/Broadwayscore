@@ -538,7 +538,7 @@ function summarizeMissedForHealth(snap) {
   if (!Array.isArray(snap.missed)) {
     return { uncovered: snap.missedCount || 0, covered: 0, alertable: snap.alertableCount || 0, agedOut: snap.agedOutCount || 0 };
   }
-  // A show still inside its 8h/24h alert window is an alert in flight, not a digest finding.
+  // A show still inside its first-two-days alert window (stages "8h" and "24h") is an alert in flight, not a digest finding.
   const fresh = isInFlight;
   const covered = snap.missed.filter((m) => m && m.state === 'covered-by-roundup').length;
   const open = snap.missed.filter((m) => !(m && m.state === 'covered-by-roundup') && !fresh(m));
