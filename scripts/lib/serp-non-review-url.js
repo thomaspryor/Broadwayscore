@@ -90,7 +90,7 @@ module.exports.interviewTextSignals = interviewTextSignals;
 // Calibrated on the 73k-file review-texts corpus: catches all 3 shapes, 51 of 1,308 flagged isNonReview, and
 // 0.4% of unflagged files (many visibly news/features that were never flagged). Used only on recovery
 // acceptance, where a refusal just leaves the stored text alone.
-const EVALUATIVE = /\b(?:brilliant\w*|dazzl\w+|stirring|riveting|gripping|moving|charming|witty|hilarious|funny|delightful|joyous|thrilling|powerful|compelling|captivating|engaging|stellar|superb|splendid|marvel\w+|magnificent|masterful|magnetic|luminous|touching|poignant|heartbreaking|electrifying|soaring|sublime|lackluster|dull|tedious|flat|clumsy|muddled|bland|overlong|leaden|uneven|disappoint\w*|forgettable|bloated|sluggish|underwhelming|slack|tepid|shrill|hammy|lifeless|inert|best|worst|finest|strongest|weakest|\w+ly (?:directed|staged|acted|sung|written|paced)|well[- ](?:cast|acted|sung|staged|directed)|stand-?out|highlight|triumph\w*|misfire|mess)\b/gi;
+const EVALUATIVE = /\b(?:brilliant\w*|dazzl\w+|stirring|riveting|gripping|moving|charming|witty|hilarious|funny|delightful|joyous|thrilling|powerful|compelling|captivating|engaging|stellar|superb|splendid|marvel\w+|magnificent|masterful|magnetic|luminous|touching|poignant|heartbreaking|electrifying|soaring|sublime|lackluster|dull|tedious|flat|clumsy|muddled|bland|overlong|leaden|uneven|disappoint\w*|forgettable|bloated|sluggish|underwhelming|slack|tepid|shrill|hammy|lifeless|inert|best|worst|finest|strongest|weakest|\w+ly (?:directed|staged|acted|sung|written|paced)|well[- ](?:cast|acted|sung|staged|directed)|stand-?out|highlight|triumph\w*|misfire|mess|terrific|fine(?!-tune)|wonderful|excellent|beautiful|great|winning|assured|rousing|inventive|vivid|elegant|sharp|smart|lovely|impressive|disappointing)\b/gi;
 const REPORTING = /\b(?:lawsuit|sued|jury|liable|infringement|plaintiffs?|defendants?|settlement|final curtain|will (?:soon )?close|announced|head electrician|crew|backstage|rehears\w+|(?:has|have) been working|fine-tune|opening (?:Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|tonight|next week)|takes? a seat)\b/gi;
 const MIN_REPORTING_HITS = 3;
 const MAX_EVALUATIVE_PER_1K = 1;
@@ -102,10 +102,11 @@ const MAX_EVALUATIVE_PER_1K = 1;
  */
 function newsFeatureTextSignals(text, url) {
   const s = String(text || '');
-  const reporting = (s.match(REPORTING) || []).length;
+  // DISTINCT terms: a courtroom plot repeats "jury" and a backstage comedy repeats "rehearsal".
+  const reporting = new Set((s.match(REPORTING) || []).map((w) => w.toLowerCase().replace(/\s+/g, ' '))).size;
   const evaluativePer1k = s.length ? (s.match(EVALUATIVE) || []).length / (s.length / 1000) : 0;
   let reviewUrl = false;
-  try { reviewUrl = /review|verdict|stars?\b/i.test(decodeURIComponent(new URL(url).pathname)); } catch { /* no url */ }
+  try { reviewUrl = /(?:^|[^a-z])(?:reviews?|stars?)(?:[^a-z]|$)/i.test(decodeURIComponent(new URL(url).pathname)); } catch { /* no url */ }
   return { news: !reviewUrl && reporting >= MIN_REPORTING_HITS && evaluativePer1k < MAX_EVALUATIVE_PER_1K, reporting, evaluativePer1k };
 }
 

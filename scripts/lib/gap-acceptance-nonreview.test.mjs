@@ -53,3 +53,17 @@ test('a human-cleared record (isNonReview:false) is trusted', () => {
   const d = acceptRecoveredText({ ...rec(NOREVIEW_URL), isNonReview: false }, { rawText: LAWSUIT }, ctx);
   assert.notEqual(d.code, 'non_review_text');
 });
+
+test('a preview url does not count as a review url (codex: "review" inside "preview")', () => {
+  assert.equal(newsFeatureTextSignals(LAWSUIT, 'https://www.wsj.com/articles/sample-show-preview-1480551104').news, true);
+});
+
+test('a courtroom-plot review repeating one reporting term is not news (distinct terms)', () => {
+  const t = rep('The jury returns, the jury hesitates, and the jury delivers; the direction is superb and the staging is powerful.', 12);
+  assert.equal(newsFeatureTextSignals(t, NOREVIEW_URL).news, false);
+});
+
+test('nonReviewManualClear is trusted too', () => {
+  const d = acceptRecoveredText({ ...rec(NOREVIEW_URL), nonReviewManualClear: true }, { rawText: LAWSUIT }, ctx);
+  assert.equal(d.accept, true, d.reason);
+});
