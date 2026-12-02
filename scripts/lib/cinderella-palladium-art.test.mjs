@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: guards the live data files (image-sources, rejected-images, todaytix-ids) for this one row; a bot data commit that restores the ballet art should fail the corpus lane, not block main
 // BRO-8660: the Cinderella (London Palladium panto, French & Saunders) row shipped English National Ballet's
 // "My First Ballet: Cinderella" art (TodayTix 45788 is Sadler's Wells East, not the Palladium). Tracked-file guard:
 // the row's recorded art source and files must not be the ENB image. verify-image (venue London Palladium) rejects
