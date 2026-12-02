@@ -7,14 +7,14 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 
 const { runLaneNight } = require('../../scripts/lib/opening-night-lane/lane-runner.js');
-const NIGHT = '2026-12-01';
+const NIGHT = new Date().toISOString().slice(0, 10); // derived: the lane trusts seenAt only near the night (trust-model SEEN_AFTER_DAYS)
 const SHOW_ID = 'inter-alia-2026';
 const DN_URL = 'https://www.nydailynews.com/2026/12/01/review-inter-alia-broadway/';
 const TRIB_URL = 'https://www.chicagotribune.com/2026/12/01/review-inter-alia-broadway/';
 const dn = () => ({
   showId: SHOW_ID, outletId: 'nydailynews', outlet: 'nydailynews', criticName: 'Chris Jones', url: DN_URL, assignedScore: 80, contentTier: 'complete',
   productionVerified: 'aggregator',
-  openingNightLane: { show: SHOW_ID, night: NIGHT, source: 'aggregator', seenAt: '2026-12-02T04:30:00.000Z' },
+  openingNightLane: { show: SHOW_ID, night: NIGHT, source: 'aggregator', seenAt: new Date().toISOString() },
 });
 const outlets = (doc) => doc.reviews.map((r) => r.outletId).sort();
 
