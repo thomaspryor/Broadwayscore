@@ -121,6 +121,11 @@ function titleStems(t) {
   return new Set(normalizeTitle(t).split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !GENERIC_TITLE_WORDS.has(w)).map(w => w.replace(/s$/, '')));
 }
 
+function evidenceNamesKept(kept, url) {
+  const links = (Array.isArray(kept.ticketLinks) ? kept.ticketLinks : []).map(l => l && l.url).filter(Boolean);
+  return !!((kept.todaytixId && String(url).includes('/' + kept.todaytixId + '-')) || links.includes(url));
+}
+
 function evidenceDuplicate(kept, row, evidenceUrl) {
   if (typeof evidenceUrl !== 'string' || !/^https:\/\/[^\s/]+\.[^\s]+$/.test(evidenceUrl)) return false;
   if (!NON_PRODUCTION_STATUSES.has(row.status) || isoOrNull(row.openingDate) || isoOrNull(row.previewsStartDate)) return false;
@@ -130,7 +135,10 @@ function evidenceDuplicate(kept, row, evidenceUrl) {
   // could differ. A stray that carries a closing date still has to match the kept row's.
   const bareStray = !isoOrNull(row.closingDate) && !isoOrNull(row.openingDate) && !isoOrNull(row.previewsStartDate)
     && !(Array.isArray(row.ticketLinks) && row.ticketLinks.length) && !row.todaytixId
-    && !!isoOrNull(kept.closingDate) && isStrictTitleSubset(kept, row);
+    && !!isoOrNull(kept.closingDate) && isStrictTitleSubset(kept, row)
+    // The evidence must be the kept run's own listing (its TodayTix id or a stored ticket link), and a
+    // stray flagged as a revival may be a later season of the same title: refuse that (review, BRO-8683).
+    && row.isRevival !== true && evidenceNamesKept(kept, evidenceUrl);
   if (!bareStray && (!isoOrNull(row.closingDate) || row.closingDate !== kept.closingDate)) return false;
   // Rep houses close several productions on one date: the titles must still share a word.
   const kw = titleStems(kept.title);
@@ -215,7 +223,8 @@ function phantomReturnRun(kept, row, evidenceUrl, flag) {
   if (row.todaytixId) return false;
   const rowStart = isoOrNull(row.previewsStartDate);
   const keptEnd = isoOrNull(kept.closingDate);
-  return !!(rowStart && keptEnd && rowStart > keptEnd);
+  // A return run years later is a real season, not a ghost of this one: cap the gap.
+  return !!(rowStart && keptEnd && rowStart > keptEnd && (Date.parse(rowStart) - Date.parse(keptEnd)) / 86400000 <= 400);
 }
 
 function duplicateRefusal(row, duplicateOf, shows, reviewCount, evidenceUrl, phantomFlag) {

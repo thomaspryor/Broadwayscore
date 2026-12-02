@@ -460,7 +460,7 @@ test('duplicateOf: Shaftesbury Theatre and its renamed Judi Dench Theatre are on
 
 test('duplicateOf + evidenceUrl: a bare undated stray (no dates, no ticket link) of a dated open run retires; dated, linked or closing-date-less kept refuse', () => {
   const ev = 'https://www.todaytix.com/london/shows/47411-feeling-afraid-as-if-something-terrible-is-going-to-happen';
-  const kept = () => twin('feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026', 'Feeling Afraid As If Something Terrible Is Going To Happen', 'The Other Palace - Main Theatre', { status: 'open', openingDate: '2026-11-27', previewsStartDate: '2026-11-19', closingDate: '2027-01-10' });
+  const kept = () => twin('feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026', 'Feeling Afraid As If Something Terrible Is Going To Happen', 'The Other Palace - Main Theatre', { status: 'open', openingDate: '2026-11-27', previewsStartDate: '2026-11-19', closingDate: '2027-01-10', todaytixId: 47411 });
   const stray = (extra = {}) => twin('feeling-afraid-off-west-end-2026', 'Feeling Afraid', 'The Other Palace', { status: 'announced', ...extra });
   const go = (k, s, evidenceUrl = ev) => applyRetireShow([k, s], dupAction(s, k, { evidenceUrl }), { retire: scratch().retire, reviewCount: none });
   assert.equal(go(kept(), stray()).ok, true);
@@ -468,6 +468,8 @@ test('duplicateOf + evidenceUrl: a bare undated stray (no dates, no ticket link)
   assert.equal(go(kept(), stray({ ticketLinks: [{ platform: 'TodayTix', url: 'https://x.example/1' }] })).ok, false);
   assert.equal(go({ ...kept(), closingDate: null }, stray()).ok, false);
   assert.equal(go(kept(), stray(), null).ok, false, 'no evidenceUrl, no retire');
+  assert.equal(go(kept(), stray(), 'https://example.com/anything').ok, false, 'evidence must be the kept listing');
+  assert.equal(go(kept(), stray({ isRevival: true })).ok, false, 'a revival-flagged stray may be a later season');
 });
 
 test('duplicateOf + phantomReturnRun: an empty later "return" row of a one-run show retires only with the flag, a venue page and no ticket listing (BRO-8683)', () => {
@@ -482,4 +484,5 @@ test('duplicateOf + phantomReturnRun: an empty later "return" row of a one-run s
   assert.equal(go(kept(), ghost({ openingDate: '2027-04-10' })).ok, false);
   assert.equal(go(kept(), ghost({ previewsStartDate: '2026-12-20' })).ok, false, 'overlapping the kept run is not a later return');
   assert.equal(go(kept(), ghost({ title: 'Sacrilegious Live' })).ok, false);
+  assert.equal(go(kept(), ghost({ previewsStartDate: '2029-04-03', closingDate: '2029-05-29' })).ok, false, 'a return years later is a real season');
 });
