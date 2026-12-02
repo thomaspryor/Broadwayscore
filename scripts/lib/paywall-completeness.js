@@ -477,6 +477,7 @@ function shouldKeepStoredText({ storedText, newText, url, criticName, category, 
 }
 
 module.exports = {
+  PAYWALL_TAIL_RE,
   SOFT_PAYWALL_MIN_CHARS,
   HARD_PAYWALL_FLOORS,
   HARD_PAYWALL_DOMAINS,

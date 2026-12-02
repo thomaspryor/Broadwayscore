@@ -1,0 +1,94 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * gap-close-corroborated.js — BRO-8691: close open review-text gaps whose stored
+ * text independent copies have already matched (gap-corroborated-complete).
+ * Marks the text complete (manualContentTier pin + corroboratedComplete
+ * breadcrumb), commits and pushes the review-texts repo. Run by
+ * gap-recovery-nightly.js after the live run; safe to run by hand.
+ *
+ * Usage:
+ *   node scripts/gap-close-corroborated.js            # dry run: lists what would close
+ *   node scripts/gap-close-corroborated.js --apply    # writes + commits + pushes
+ *   [--limit=N] [--show=ID] [--ledger=PATH] [--json=PATH]
+ */
+require('./lib/cli-help').exitOnHelp(module);
+
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const CC = require('./lib/gap-corroborated-complete');
+const L = require('./lib/gap-recovery-ledger');
+
+const argv = process.argv.slice(2);
+const arg = (n) => { const h = argv.find((a) => a.startsWith(`--${n}=`)); return h ? h.slice(n.length + 3) : null; };
+const APPLY = argv.includes('--apply');
+const LIMIT = parseInt(arg('limit') || '0', 10) || 0;
+const ROOT = path.join(__dirname, '..');
+
+function showsMap() {
+  const local = path.join(ROOT, 'data', 'shows.json');
+  const p = process.env.SHOWS_JSON_PATH || (fs.existsSync(local) ? local : path.join(os.homedir(), 'broadway-scorecard-data', 'shows.json'));
+  const raw = JSON.parse(fs.readFileSync(p, 'utf8'));
+  return new Map((Array.isArray(raw) ? raw : raw.shows || []).filter((s) => s && s.id).map((s) => [s.id, s]));
+}
+
+function main() {
+  require('./lib/load-env').loadEnv(ROOT);
+  const ks = L.killSwitchActive();
+  if (ks.active && APPLY) { console.log(`gap-close-corroborated: kill switch active (${ks.why}); nothing done.`); return 0; }
+  const dir = process.env.REVIEW_TEXTS_DIR || require('./lib/review-texts-dir').resolveReviewTextsDir();
+  const ledgerPath = arg('ledger') || L.ledgerPathDefault();
+  const index = L.indexRows(L.readRows(ledgerPath));
+  const regRaw = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'outlet-registry.json'), 'utf8'));
+  const { scanCorpus } = require('./lib/text-gap-metric');
+  const scan = scanCorpus({ dir, shows: showsMap(), outlets: regRaw.outlets || regRaw, nowMs: Date.now(), showFilter: arg('show') });
+  const hits = [];
+  const why = {};
+  for (const row of scan.rows) {
+    if (!row.open || !CC.ELIGIBLE_CLASSES.has(row.gapClass)) continue;
+    const key = `${row.showId}/${row.file}`;
+    const rows = index.get(key);
+    if (!rows) continue;
+    let review;
+    try { review = JSON.parse(fs.readFileSync(path.join(dir, row.showId, row.file), 'utf8')); } catch { continue; }
+    const proof = CC.corroboratedComplete(L.liveRows(rows), { review, gapClass: row.gapClass });
+    const k = proof.ok ? `close:${proof.reason}` : proof.reason.split(':')[0];
+    why[k] = (why[k] || 0) + 1;
+    if (proof.ok) hits.push({ key, gapClass: row.gapClass, proof });
+  }
+  const todo = LIMIT ? hits.slice(0, LIMIT) : hits;
+  console.log(`gap-close-corroborated ${APPLY ? 'APPLY' : 'DRY RUN'}: ${hits.length} corroborated complete (${todo.length} this run); ${JSON.stringify(why)}`);
+  for (const h of todo.slice(0, 40)) console.log(`  ${h.key}  ${h.gapClass}  ${h.proof.reason}  ${h.proof.sources.map((s) => s.strategy).join('+')}`);
+  if (arg('json')) fs.writeFileSync(arg('json'), JSON.stringify({ total: hits.length, why, items: todo.map((h) => ({ key: h.key, gapClass: h.gapClass, rule: h.proof.reason, sources: h.proof.sources })) }, null, 2));
+  if (!APPLY || !todo.length) return 0;
+
+  const { withReviewTextsLock } = require('./lib/review-texts-lock');
+  const { readReviewForUpdate, persistReviewSnapshot } = require('./lib/persist-review-snapshot');
+  const { checkpointReviewTexts } = require('./lib/review-texts-checkpoint');
+  const written = [];
+  const nowIso = new Date().toISOString();
+  for (const h of todo) {
+    const filePath = path.join(dir, h.key);
+    withReviewTextsLock(`gap-close-corroborated:${h.key}`, () => {
+      const data = readReviewForUpdate(filePath);
+      // Fresh read under the lock: the proof must still hold for the text on disk now.
+      const again = CC.corroboratedComplete(L.liveRows(index.get(h.key) || []), { review: data, gapClass: h.gapClass });
+      if (!again.ok) { console.log(`  skip ${h.key}: ${again.reason} on re-read`); return; }
+      Object.assign(data, CC.corroboratedCompletePatch(data, again, { nowIso }));
+      persistReviewSnapshot({ filePath, data, trailingNewline: true });
+      written.push(filePath);
+    });
+  }
+  console.log(`  wrote ${written.length} file(s)`);
+  if (!written.length) return 0;
+  const res = checkpointReviewTexts({
+    repoDir: dir, paths: written,
+    message: `data: close ${written.length} corroborated-complete review texts (BRO-8691)`,
+    meta: { source: 'gap-close-corroborated' },
+  });
+  console.log(`  [checkpoint] committed ${res.committed} pushed ${res.pushed}; ${res.landed.length} landed, ${res.notLanded.length} not landed`);
+  return res.notLanded.length ? 1 : 0;
+}
+
+try { process.exitCode = main(); } catch (e) { console.error(`gap-close-corroborated: ${e.stack || e.message}`); process.exitCode = 1; }

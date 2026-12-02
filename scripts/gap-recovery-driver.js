@@ -47,6 +47,7 @@ const path = require('path');
 
 const L = require('./lib/gap-recovery-ledger');
 const PO = require('./lib/gap-plan-order');
+const CC = require('./lib/gap-corroborated-complete');
 const { STRATEGY_FLAGS, selectStrategy, compareCandidates, storedUrlWorthRetry, collectorRefetchGate } = require('./lib/gap-strategy-table');
 
 function arg(name, def = null) {
@@ -149,6 +150,10 @@ function planCandidates({ dir, shows, outlets, ledgerIndex, runGates }) {
         const proof = PO.identicalRefetchProof(live, { reviewUrl: review.url || null });
         if (proof.ok) return { ok: false, reason: 'identical_refetch_complete' };
       }
+      // BRO-8691: independent copies matched the stored text and were no longer: it is complete.
+      // gap-close-corroborated.js closes it; until then no route retries it (paid scraper included).
+      if (CC.corroboratedComplete(live, { review, gapClass: row.gapClass }).ok) return { ok: false, reason: 'corroborated_complete' };
+      if (strategy === 'PAID_FETCH' && CC.paidFetchRedundant(live, { review, gapClass: row.gapClass })) return { ok: false, reason: 'free_copy_not_longer' };
       // BRO-7997: a logged-in subscriber read settles what the other routes would only guess at.
       const sp = PO.subscriberReadProof(live, { reviewUrl: review.url || null, storedText: review.fullText });
       if (sp.kind === 'complete') return { ok: false, reason: 'subscriber_read_complete' };
@@ -806,7 +811,11 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
         // URL_FIND: the found link was refused by the live gate (LLM identity
         // check included); its method stays un-done so the next night tries
         // the other links (this url is skipped from now on).
-        const detail = { via: got.via, llmAsked: !!r.llmAsked, ...(strategy === 'BROWSER_SESSION' ? (() => { const st = readJson(c.filePath).fullText; const { cleanText, stripTrailingJunk } = require('./lib/text-cleaning'); return PO.subscriberReadDetail({ code: r.code, reason: r.reason, storedText: st, storedCleaned: stripTrailingJunk(cleanText(String(st || ''))), fetchedCleaned: r.decision && r.decision.cleanedText }); })() : {}), ...(got.rawText ? { fetchedHash: require('crypto').createHash('sha1').update(String(got.rawText).replace(/\s+/g, ' ').trim()).digest('hex').slice(0, 16) } : {}), ...(urlFindDetail ? { ...urlFindDetail, methods: { ...urlFindDetail.methods, [got.foundBy]: 'found_refused_live' } } : {}) };
+        // BRO-8691: what the copy says about the stored text (gap-corroborated-complete reads it).
+        const copyMatch = r.decision && typeof r.decision.storedCoverage === 'number'
+          ? { storedHash: require('./lib/gap-corroborated-complete').storedHash(readJson(c.filePath).fullText), storedCoverage: r.decision.storedCoverage, fetchedTeaser: r.decision.fetchedTeaser === true }
+          : {};
+        const detail = { via: got.via, llmAsked: !!r.llmAsked, ...copyMatch, ...(strategy === 'BROWSER_SESSION' ? (() => { const st = readJson(c.filePath).fullText; const { cleanText, stripTrailingJunk } = require('./lib/text-cleaning'); return PO.subscriberReadDetail({ code: r.code, reason: r.reason, storedText: st, storedCleaned: stripTrailingJunk(cleanText(String(st || ''))), fetchedCleaned: r.decision && r.decision.cleanedText }); })() : {}), ...(got.rawText ? { fetchedHash: require('crypto').createHash('sha1').update(String(got.rawText).replace(/\s+/g, ' ').trim()).digest('hex').slice(0, 16) } : {}), ...(urlFindDetail ? { ...urlFindDetail, methods: { ...urlFindDetail.methods, [got.foundBy]: 'found_refused_live' } } : {}) };
         record(c, strategy, { outcome, reason: r.code, ...L.refusalDiagnostics({ c, got, r }), detail });
         continue;
       }

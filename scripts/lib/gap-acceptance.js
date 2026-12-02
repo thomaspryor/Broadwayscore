@@ -54,6 +54,19 @@ function sharedShingles(normPage, normPrior) {
   return { shared: n, coverage: b.size ? n / b.size : 0 };
 }
 
+/**
+ * BRO-8691: on a not-longer refusal, how much of the STORED text the copy holds
+ * (share of its 5-word runs) and whether the copy itself is a teaser. The ledger
+ * keeps both; gap-corroborated-complete closes a review whose independent copies
+ * match it. Pure.
+ */
+function copyMatchEvidence(storedText, copyText) {
+  const { normText } = require('./cloned-excerpt-guard');
+  const { coverage } = sharedShingles(normText(String(copyText || '')), normText(String(storedText || '')));
+  const { storedTextSignals } = require('./gap-corroborated-complete');
+  return { storedCoverage: Math.round(coverage * 1000) / 1000, fetchedTeaser: storedTextSignals(copyText).teaser.length > 0 };
+}
+
 function sha256(text) {
   return crypto.createHash('sha256').update(String(text == null ? '' : text)).digest('hex');
 }
@@ -385,7 +398,7 @@ function acceptRecoveredText(existing, candidate, ctx = {}) {
   // 4. Strictly longer than what is stored, both cleaned the same way.
   const priorLen = cleanedLength(existing.fullText);
   if (priorLen >= text.length) {
-    return refuse('not_longer', `not longer than existing (${priorLen} >= ${text.length})`);
+    return refuse('not_longer', `not longer than existing (${priorLen} >= ${text.length})`, copyMatchEvidence(existing.fullText, text));
   }
 
   // 5. Identity: show named, not a different article, byline not contradicted,
@@ -467,7 +480,7 @@ function acceptRecoveredText(existing, candidate, ctx = {}) {
   }
   const minGain = Math.max(MIN_MATERIAL_GAIN_CHARS, Math.ceil(priorLen * MIN_MATERIAL_GAIN_FRAC));
   if (priorLen > 0 && !tierUp && text.length - priorLen < minGain) {
-    return refuse('not_materially_longer', `not materially longer than existing (+${text.length - priorLen} chars, need ${minGain} or a better tier)`);
+    return refuse('not_materially_longer', `not materially longer than existing (+${text.length - priorLen} chars, need ${minGain} or a better tier)`, copyMatchEvidence(existing.fullText, text));
   }
   // 9. The gain must be new prose, not page chrome (Stage 4). A tier-up is no
   //    exemption: chrome that ends in a full stop (a cookie banner, a booking
@@ -476,7 +489,7 @@ function acceptRecoveredText(existing, candidate, ctx = {}) {
   if (priorLen > 0) {
     const v = novelProseVerdict(existing.fullText, text);
     if (!v.ok) {
-      return refuse('not_materially_longer', `no material new prose (${v.novel} chars of new prose, need ${v.need}); the gain is page chrome`);
+      return refuse('not_materially_longer', `no material new prose (${v.novel} chars of new prose, need ${v.need}); the gain is page chrome`, copyMatchEvidence(existing.fullText, text));
     }
   }
 
@@ -909,6 +922,7 @@ async function recoverReviewTextVerified({ filePath, rawText, url, headline = nu
 }
 
 module.exports = {
+  copyMatchEvidence,
   sectionRecordKind,
   fabricatedFlagClearDecision,
   surnameOf,
