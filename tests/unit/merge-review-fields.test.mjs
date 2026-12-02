@@ -56,9 +56,26 @@ describe('mergeUniqueReviewFields', () => {
       fullText: 'body', originalScore: '5/5 stars',
     };
     const r = mergeUniqueReviewFields(target, source);
-    assert.strictEqual(r.action, 'skip-flagged-target');
+    assert.strictEqual(r.action, 'skip-other-article-target');
     assert.strictEqual(target.publishDate, undefined);
     assert.strictEqual(target.mergedDuplicateUrls, undefined);
+  });
+
+  test('BRO-8555: an unflagged target holding the critic\'s review of an earlier run is not a merge target', () => {
+    const target = { outletId: 'all-that-dazzles-uk', criticName: 'Sam Waite', contentTier: 'complete',
+      url: 'https://www.allthatdazzles.co.uk/post/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-bush-theatre' };
+    const source = { outletId: 'all-that-dazzles-uk', criticName: 'Sam Waite', publishDate: '2026-11-30',
+      url: 'https://www.allthatdazzles.co.uk/post/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace' };
+    assert.strictEqual(mergeUniqueReviewFields(target, source).action, 'skip-other-article-target');
+    assert.strictEqual(target.publishDate, undefined);
+  });
+
+  test('BRO-8555: a critic url still folds into an aggregator-cited stub', () => {
+    const target = { outletId: 'nytimes', criticName: 'Jesse Green', aggregatorStars: '4/5',
+      url: 'https://www.didtheylikeit.com/shows/some-show/' };
+    const r = mergeUniqueReviewFields(target, { outletId: 'nytimes', criticName: 'Jesse Green',
+      url: 'https://www.nytimes.com/2026/01/01/theater/some-show-review.html', fullText: 'body' });
+    assert.strictEqual(r.action, 'merged');
   });
 
   test('BRO-8555: the same article under another url form still folds into a flagged target', () => {
