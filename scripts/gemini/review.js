@@ -45,8 +45,13 @@ const RULES_FILE = 'REVIEW.md';
 /** The REVIEW.md preamble for a caller: { text, status } where status is REVIEW.md | missing | n/a. */
 function reviewRulesFor(caller, cwd = process.cwd()) {
   if (!RULES_CALLERS.has(caller)) return { text: '', status: 'n/a' };
+  // Read from the repo root, as review-bundle.js does, so a run from a subdirectory still finds it.
+  let root = cwd;
+  try {
+    root = require('child_process').execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || cwd;
+  } catch { /* not a git checkout: use cwd */ }
   let body = '';
-  try { body = fs.readFileSync(require('path').join(cwd, RULES_FILE), 'utf8').trim(); } catch { /* missing */ }
+  try { body = fs.readFileSync(require('path').join(root, RULES_FILE), 'utf8').trim(); } catch { /* missing */ }
   if (!body) return { text: '', status: 'missing' };
   return {
     text: `PROJECT REVIEW RULES (${RULES_FILE}): check the change against every "Always check" rule, do not report the "Do not report" items, and rank findings by "What Important means here".\n\n${body}\n\n---\n\n`,
@@ -188,6 +193,7 @@ async function main() {
 
   const red = redactSecretDiffs(prompt);
   const rules = reviewRulesFor(caller);
+  if (rules.status === 'missing') process.stderr.write(`WARNING: ${RULES_FILE} not found at the repo root; this review ran without the project rules.\n`);
   const r = await review({ text: `${rules.text}${red.text.trimEnd()}\n\n${bundle.text}`, model, key, deadline, thinking, onFailedCall });
   if (r.fail) return done(1, `${r.empty ? 'EMPTY' : 'FAILED'}: ${r.fail}`);
 

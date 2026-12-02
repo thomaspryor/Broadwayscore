@@ -53,6 +53,10 @@ test('Gemini ship-check reviews get REVIEW.md; plan reviews do not', () => {
   assert.deepEqual(plan, { text: '', status: 'n/a' });
 });
 
+test('a run from a subdirectory still finds REVIEW.md at the repo root', () => {
+  assert.equal(reviewRulesFor('ship-check', path.join(ROOT, 'scripts', 'gemini')).status, 'REVIEW.md');
+});
+
 test('a missing REVIEW.md is reported, not silently dropped', () => {
   const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'review-md-'));
   try {

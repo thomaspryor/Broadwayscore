@@ -289,10 +289,10 @@ Launch reviewers 1 to 4 simultaneously. Save the screenshots to files that can b
 
      THE DIFF TO REVIEW:
      PROMPT_HEAD
-       git diff "$BASE"...HEAD -- src/ scripts/ public/ data/ tests/ .github/ .claude/ package.json CLAUDE.md 2>/dev/null | awk 'NR<=2000; NR==2001{print "=== DIFF CUT AT 2000 LINES ==="}'
+       git diff "$BASE"...HEAD -- src/ scripts/ public/ data/ tests/ .github/ .claude/ package.json CLAUDE.md REVIEW.md 2>/dev/null | awk 'NR<=2000; NR==2001{print "=== DIFF CUT AT 2000 LINES ==="}'
        echo
        echo "=== UNCOMMITTED CHANGES ==="
-       git diff HEAD -- src/ scripts/ public/ data/ tests/ .github/ .claude/ package.json CLAUDE.md 2>/dev/null | awk 'NR<=1000; NR==1001{print "=== DIFF CUT AT 1000 LINES ==="}'
+       git diff HEAD -- src/ scripts/ public/ data/ tests/ .github/ .claude/ package.json CLAUDE.md REVIEW.md 2>/dev/null | awk 'NR<=1000; NR==1001{print "=== DIFF CUT AT 1000 LINES ==="}'
      } | ${CLAUDE_CODE_REMOTE:+timeout 1500} codex exec --sandbox read-only -c model_reasoning_effort=high --skip-git-repo-check --color never -C "$PWD" -o "$CODEX_OUT" >/dev/null 2>"$CODEX_OUT.log"
      CODEX_RC=$?
      # A failed exec is never a review, even if it left text behind: empty the file so Step 2 reports CODEX_EMPTY.
@@ -352,9 +352,9 @@ Launch reviewers 1 to 4 simultaneously. Save the screenshots to files that can b
 
    THE DIFF TO REVIEW:
    PROMPT_HEAD
-   git diff "$BASE"...HEAD -- src/ scripts/ public/ data/ tests/ .github/ .claude/ package.json CLAUDE.md 2>/dev/null | awk 'NR<=2000; NR==2001{print "=== DIFF CUT AT 2000 LINES ==="}'
+   git diff "$BASE"...HEAD -- src/ scripts/ public/ data/ tests/ .github/ .claude/ package.json CLAUDE.md REVIEW.md 2>/dev/null | awk 'NR<=2000; NR==2001{print "=== DIFF CUT AT 2000 LINES ==="}'
    echo; echo "=== UNCOMMITTED CHANGES ==="
-   git diff HEAD -- src/ scripts/ public/ data/ tests/ .github/ .claude/ package.json CLAUDE.md 2>/dev/null | awk 'NR<=1000; NR==1001{print "=== DIFF CUT AT 1000 LINES ==="}'
+   git diff HEAD -- src/ scripts/ public/ data/ tests/ .github/ .claude/ package.json CLAUDE.md REVIEW.md 2>/dev/null | awk 'NR<=1000; NR==1001{print "=== DIFF CUT AT 1000 LINES ==="}'
    } | node scripts/gemini/review.js --caller=ship-check --base="$BASE" > "$GEMINI_OUT"
    GEMINI_RC=$?
    cat "$GEMINI_OUT"; rm -f "$GEMINI_OUT"; echo "GEMINI_RC=$GEMINI_RC"
