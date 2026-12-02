@@ -242,6 +242,20 @@
     "queuedAt": "2026-12-01T22:27:48.046Z"
   },
   {
+    "conditionKey": "opening-night-lane-summary:inter-alia-2026:2026-12-01",
+    "title": "Opening-night lane for inter-alia-2026: 0 unpublished, 4 failed, 43 errors",
+    "description": "passes 125, admitted 19\nfailed: https://1minutecritic.com/a-kidman-carol-off-broadway-review (score failed for good after 1 attempt(s): scorer rejected the review: wrong_show)\nfailed: https://playbill.com/article/reviews-what-do-the-critics-think-of-inter-alia-on-broadway (score failed for good after 1 attempt(s): not a review: roundup page (Playbill critics-think-of roundup))\nfailed: https://nysun.com/article/schumer-defeats-van-hollen-in-leadership-skirmish-guaranteeing-return-as-majority-leader (score failed for good after 1 attempt(s): scorer rejected the review: wrong_show)\nfailed: https://broadwayworld.com/article/Review-Roundup-Rosamund-Pike-Stars-in-INTER-ALIA-on-Broadway-20261201 (score failed for good after 1 attempt(s): not a review: roundup page (BroadwayWorld Review-Roundup article (multi-outlet quote compilation)))\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed",
+    "severity": "warn",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-02T06:10:09.846Z"
+  },
+  {
     "conditionKey": "land-preexisting:tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSou#ad3822e302",
     "title": "Test red on main: hub shows with a closingDate carry a closingDateSource [testCodeFailure]",
     "description": "tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSource [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/job/linear-BRO-8638-mx5a0g4g. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46761677286",
