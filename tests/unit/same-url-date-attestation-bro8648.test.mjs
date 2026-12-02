@@ -54,3 +54,39 @@ test('rule stays out of the way: 1-year drift, undated url, missing publishDate'
   const noDate = rec('Paul Raven', undefined);
   assert.doesNotMatch(chooseCanonical('guardian--paul-raven.json', noDate, 'guardian--arifa-akbar.json', real).reason, /^date:/);
 });
+
+// Ship-check findings (Claude panelist, Codex, Gemini): each shape below must NOT fire the date rule.
+const DATE = /^date:/;
+const stubOf = (extra) => rec('Paul Raven', '2026-01-23', { assignedScore: 60, llmScore: { score: 60 }, ...extra });
+
+test('different urls on the two records: no date verdict, so argument order cannot pick the winner', () => {
+  const a = stubOf({ url: 'https://www.theguardian.com/stage/2026/jan/23/back-to-the-future-tour-review' });
+  const b = rec('Arifa Akbar', '2021-09-13', { originalScore: '3/5 stars' });
+  assert.doesNotMatch(chooseCanonical('a.json', a, 'b.json', b).reason, DATE);
+  assert.doesNotMatch(chooseCanonical('b.json', b, 'a.json', a).reason, DATE);
+});
+
+test('year only in the query string, or a /YYYY/MM/ path with no day, is not a dated path', () => {
+  for (const url of ['https://example.com/reviews/bttf?from=/2021/09/13/', 'https://example.com/archive/2021/09/bttf-review']) {
+    const a = stubOf({ url }), b = rec('Arifa Akbar', '2021-09-13', { url, originalScore: '3/5 stars' });
+    assert.doesNotMatch(chooseCanonical('a.json', a, 'b.json', b).reason, DATE, url);
+  }
+});
+
+test('a publishDate with no written year never counts as off-year (Date.parse would say 2001)', () => {
+  const a = rec('Paul Raven', 'September 13', { assignedScore: 60, llmScore: { score: 60 } });
+  const b = rec('Arifa Akbar', '2021-09-13', { originalScore: '3/5 stars' });
+  assert.doesNotMatch(chooseCanonical('a.json', a, 'b.json', b).reason, DATE);
+});
+
+test('an empty in-year copy does not beat the far-dated full article (text quality ranks first)', () => {
+  const a = stubOf({});
+  const b = rec('Arifa Akbar', '2021-09-13', { originalScore: '3/5 stars', fullText: '' });
+  assert.equal(chooseCanonical('a.json', a, 'b.json', b).canonical, 'a.json');
+});
+
+test('a far-dated record whose critic the article text names is not demoted by date', () => {
+  const text = `${TEXT} Review by Paul Raven.`;
+  const a = stubOf({ fullText: text }), b = rec('Arifa Akbar', '2021-09-13', { originalScore: '3/5 stars', fullText: text });
+  assert.doesNotMatch(chooseCanonical('a.json', a, 'b.json', b).reason, DATE);
+});

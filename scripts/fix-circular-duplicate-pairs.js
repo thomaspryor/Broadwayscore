@@ -287,17 +287,27 @@ function dateEpoch(d) {
   return Number.isFinite(t) ? t : Infinity;
 }
 
-/** Year of a dated url path (/2024/dec/17/, /2013/01/31/), else null. A bare /2024/ is not a date. */
+/**
+ * Year of a dated url PATH (/2024/dec/17/, /2013/01/31/), else null. Year,
+ * month and day segments are all required, so a bare /2024/ or /2024/10/ (an
+ * id, an archive bucket) is not a date; the query string and fragment are
+ * never read.
+ */
 function datedPathUrlYear(url) {
-  const m = /\/((?:19|20)\d{2})\/(?:0?[1-9]|1[0-2]|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(?:\/|$)/i.exec(String(url || ''));
+  let pathname;
+  try { pathname = new URL(String(url || '')).pathname; } catch { return null; }
+  const m = /\/((?:19|20)\d{2})\/(?:0?[1-9]|1[0-2]|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\/(?:0?[1-9]|[12]\d|3[01])(?:\/|$)/i.exec(pathname);
   return m ? parseInt(m[1], 10) : null;
 }
 
-/** |publishDate year - urlYear|, or null when the record has no parseable publishDate. */
+/**
+ * |publishDate year - urlYear|, or null. The year is read as the 4-digit year
+ * written in publishDate itself: Date.parse would invent one for "December 17"
+ * (2001) and shifts "January 1, 2021" into 2020 east of UTC.
+ */
 function publishYearOffset(d, urlYear) {
-  const t = dateEpoch(d);
-  if (!Number.isFinite(t)) return null;
-  return Math.abs(new Date(t).getUTCFullYear() - urlYear);
+  const m = /\b((?:19|20)\d{2})\b/.exec(String((d && d.publishDate) || ''));
+  return m ? Math.abs(parseInt(m[1], 10) - urlYear) : null;
 }
 
 /**
@@ -425,24 +435,6 @@ function chooseCanonical(aName, aData, bName, bData) {
     if (bWeb && !aWeb && !bNameSeen) return pick(aName, bName, 'byline: web-search-invented byline loses to an independently sourced one');
   }
 
-  // 2c''. Date attestation (BRO-8648). Two different named critics on one
-  // dated-path url (/stage/2024/dec/17/...): the record whose publishDate
-  // year is the url's own year beats one dated 2+ years away. The far-dated
-  // record is a stub from another article that url rediscovery grafted onto
-  // this url (Great Comet: a 2016 "Jesse Green" stub carrying the 2024 Donmar
-  // Guardian url; Back to the Future: a "Paul Raven" 2026-dated copy of Arifa
-  // Akbar's 2021 Guardian review). Score richness then crowned the stub and
-  // the real byline went duplicateOf it. Ranked with the byline checks: it is
-  // evidence about which record the url belongs to, not about processing.
-  if (!aUnknown && !bUnknown && aSlug !== bSlug) {
-    const urlYear = datedPathUrlYear((aData && aData.url) || (bData && bData.url));
-    if (urlYear) {
-      const aOff = publishYearOffset(aData, urlYear), bOff = publishYearOffset(bData, urlYear);
-      if (aOff === 0 && bOff !== null && bOff >= 2) return pick(aName, bName, 'date: only this publishDate matches the url\'s dated path');
-      if (bOff === 0 && aOff !== null && aOff >= 2) return pick(bName, aName, 'date: only this publishDate matches the url\'s dated path');
-    }
-  }
-
   // 2d. Text quality (BRO-3570) — empty fullText loses outright, and a
   // record that visibly cuts off exactly where the sibling's fuller capture
   // continues is a truncated preview and loses too. Ranked above score
@@ -467,6 +459,25 @@ function chooseCanonical(aName, aData, bName, bData) {
   }
   if (bIsPreview && !aIsPreview) {
     return pick(aName, bName, 'text quality: this member is a truncated preview of the sibling capture');
+  }
+
+  // 2e. Date attestation (BRO-8648). Two different named critics on one
+  // dated-path url (/stage/2024/dec/17/...): the record whose publishDate
+  // year is the url's own year beats one dated 2+ years away. The far-dated
+  // record is a stub from another article that url rediscovery grafted onto
+  // this url (Great Comet: a 2016 "Jesse Green" stub carrying the 2024 Donmar
+  // Guardian url; Back to the Future: a "Paul Raven" 2026-dated copy of Arifa
+  // Akbar's 2021 Guardian review). Score richness then crowned the stub and
+  // the real byline went duplicateOf it. Below text quality, so an empty or
+  // truncated in-year copy never beats the full article; same demotion bar as
+  // 2c, so a loser whose name either copy prints is never suppressed here.
+  if (!aUnknown && !bUnknown && aSlug !== bSlug && aData && bData && aData.url && aData.url === bData.url) {
+    const urlYear = datedPathUrlYear(aData.url);
+    if (urlYear) {
+      const aOff = publishYearOffset(aData, urlYear), bOff = publishYearOffset(bData, urlYear);
+      if (aOff === 0 && bOff !== null && bOff >= 2 && !bNameSeen) return pick(aName, bName, 'date: only this publishDate matches the url\'s dated path');
+      if (bOff === 0 && aOff !== null && aOff >= 2 && !aNameSeen) return pick(bName, aName, 'date: only this publishDate matches the url\'s dated path');
+    }
   }
 
   // 3. Score richness.
