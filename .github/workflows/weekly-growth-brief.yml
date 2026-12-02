@@ -80,7 +80,7 @@ jobs:
           SEND: ${{ inputs.send }}
           TO: ${{ inputs.to }}
           FORCE: ${{ inputs.force_resend }}
-          CUTOVER: ${{ vars.GROWTH_BRIEF_CUTOVER }}
+          KEEP_OLD: ${{ vars.GROWTH_BRIEF_KEEP_OLD_EMAILS }}
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
           GA_SERVICE_ACCOUNT_KEY: ${{ secrets.GA_SERVICE_ACCOUNT_KEY }}
@@ -92,7 +92,7 @@ jobs:
           [ "$SEND" != "false" ] && args+=(--send)
           [ -n "$TO" ] && args+=("--to=$TO")
           [ "$FORCE" = "true" ] && args+=(--force-resend)
-          [ "$CUTOVER" = "done" ] && args+=(--cutover=done)
+          [ "$KEEP_OLD" != "true" ] && args+=(--cutover=done)
           set +e
           node scripts/weekly-growth-brief.js "${args[@]}" | tee growth-brief/run.log
           rc=${PIPESTATUS[0]}

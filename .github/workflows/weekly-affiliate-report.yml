@@ -52,8 +52,8 @@ jobs:
           cat /tmp/report-stderr.txt
 
       - name: Send email via Resend
-        # BRO-8688: replaced by the weekly growth brief once GROWTH_BRIEF_CUTOVER is 'done'.
-        if: vars.GROWTH_BRIEF_CUTOVER != 'done'
+        # BRO-8688: replaced by the weekly growth brief (cut over 2026-12-02); set repo variable GROWTH_BRIEF_KEEP_OLD_EMAILS=true to revert.
+        if: vars.GROWTH_BRIEF_KEEP_OLD_EMAILS == 'true'
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
         run: |
