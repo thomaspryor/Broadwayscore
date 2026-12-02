@@ -122,9 +122,25 @@ function isCastRole(role) {
 const PLACEHOLDER_NAMES = new Set(['tba', 'tbc', 'tbd', 'unknown', 'n/a', 'none', 'creative team', 'performer',
   'performers', 'starring', 'cast', 'producer', 'producers', ...Object.keys(ROLE_TO_CATEGORIES).map((r) => r.toLowerCase())]);
 
-/** True when a creativeTeam member's name is a role word or placeholder, not a person. */
+/**
+ * BRO-8655: stock sample names an LLM writes when it has no real answer.
+ * Five closed shows (kenrex, dirty-books, cold-war-choir-practice,
+ * it-walks-around-the-house-at-night, roi-return-on-investment) shipped
+ * "John Doe: Director" and "Jane Smith: Book Writer". No real credit in
+ * shows.json uses any of these, so they are refused outright.
+ */
+const SAMPLE_PERSON_NAMES = new Set(['john doe', 'jane doe', 'john smith', 'jane smith', 'bob johnson',
+  'joe bloggs', 'jane bloggs', 'richard roe', 'john q. public', 'john q public', 'first last',
+  'firstname lastname', 'first name last name', 'name surname']);
+
+/** True when a name is a stock sample name (SAMPLE_PERSON_NAMES), not a real person. */
+function isSamplePersonName(name) {
+  return SAMPLE_PERSON_NAMES.has(String(name || '').replace(/\s+/g, ' ').trim().toLowerCase());
+}
+
+/** True when a creativeTeam member's name is a role word, placeholder or sample name, not a person. */
 function isPlaceholderCreditName(name) {
-  return PLACEHOLDER_NAMES.has(String(name || '').trim().toLowerCase());
+  return PLACEHOLDER_NAMES.has(String(name || '').trim().toLowerCase()) || isSamplePersonName(name);
 }
 
 /**
@@ -137,4 +153,4 @@ function isCreativeCreditAllowed(member) {
   return !isCastRole(member.role) && !isPlaceholderCreditName(member.name);
 }
 
-module.exports = { ROLE_TO_CATEGORIES, EXCLUDED_DIRECTOR_ROLES, getCategoriesForRole, isCastRole, isPlaceholderCreditName, isCreativeCreditAllowed };
+module.exports = { ROLE_TO_CATEGORIES, EXCLUDED_DIRECTOR_ROLES, getCategoriesForRole, isCastRole, isPlaceholderCreditName, isSamplePersonName, isCreativeCreditAllowed };

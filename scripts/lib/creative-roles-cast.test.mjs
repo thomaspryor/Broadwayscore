@@ -30,5 +30,20 @@ test('isCreativeCreditAllowed: write-time gate refuses performers and role-word 
   assert.equal(isCreativeCreditAllowed({ name: 'Playwright', role: 'Book Writer' }), false);
   assert.equal(isCreativeCreditAllowed({ name: 'Justin Martin', role: 'Director' }), true);
   assert.equal(isCreativeCreditAllowed({ name: 'Various', role: 'Orchestrations' }), true);
-  assert.equal(isCreativeCreditAllowed({ name: 'Jane Doe', role: 'Lead Producer' }), true);
+  assert.equal(isCreativeCreditAllowed({ name: 'Sonia Friedman', role: 'Lead Producer' }), true);
+});
+
+test('BRO-8655: stock sample names (John Doe, Jane Smith) are refused at every write gate', () => {
+  const { isSamplePersonName, isCreativeCreditAllowed } = require('./creative-roles.js');
+  const { isValidCreativeTeamName } = require('./ibdb-dates.js');
+  for (const n of ['John Doe', 'jane  smith', ' Bob Johnson ', 'Joe Bloggs', 'John Q. Public']) {
+    assert.equal(isSamplePersonName(n), true, n);
+    assert.equal(isPlaceholderCreditName(n), true, n);
+    assert.equal(isCreativeCreditAllowed({ name: n, role: 'Director' }), false, n);
+    assert.equal(isValidCreativeTeamName(n), false, n);
+  }
+  for (const n of ['Johnny Doe', 'Jane Smithson', 'Emily Davis', 'Mark Thompson', 'Ed Stambollouian']) {
+    assert.equal(isSamplePersonName(n), false, n);
+    assert.equal(isValidCreativeTeamName(n), true, n);
+  }
 });

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 const { maxPlausibleYear } = require('./date-utils');
+const { isSamplePersonName } = require('./creative-roles');
 /**
  * IBDB Date Lookup Module
  *
@@ -225,6 +226,9 @@ function isValidCreativeTeamName(name) {
   // truncated parse that kept only "An"/"A"/"The" (BRO-4993: "An" was stored
   // as the director of the-people-versus-lenny-bruce-off-broadway-2026).
   if (/^(tba|tbd|tbc|n\/?a|unknown|anonymous|none|an?|the)$/i.test(normalized)) return false;
+  // BRO-8655: stock sample names ("John Doe", "Jane Smith") an LLM writes when
+  // it has no real answer. Every writer that calls this validator refuses them.
+  if (isSamplePersonName(normalized)) return false;
 
   // Reject multi-word names that start with lowercase (sentence fragments like "of Disney")
   // Single-word lowercase names are allowed (e.g. "dots" scenic-design collective, "beyoncé")
