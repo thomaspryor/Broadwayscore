@@ -358,7 +358,7 @@ function retryFetch(args, opts, { attempts = 3, backoffMs = 2000, run = gitOk, s
 const netTimeoutMs = () => (Number(process.env.GIT_NET_TIMEOUT_SEC) || 60) * 1000;
 const annotate = (s) => String(s).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
 
-function cliRescue([base, head]) {
+function cliRescue([base, head], { what = 'review-texts push failed' } = {}) {
   if (process.env.PUSH_RESCUE_DISABLE === '1') return;
   try {
     if (!base || !head) throw new Error('usage: rescue <base> <head>');
@@ -370,9 +370,9 @@ function cliRescue([base, head]) {
     const r = git(['push', 'origin', `${headSha}:refs/heads/${ref}`], { timeout: netTimeoutMs() });
     const list = adds.slice(0, 20).join(', ') + (adds.length > 20 ? ` (+${adds.length - 20} more)` : '');
     if (r.status === 0) {
-      console.log(`::error title=review-texts push failed; new reviews rescued::${annotate(`${adds.length} new review file(s) did not reach main. Saved to branch ${ref}; replay-push-rescue.yml restores them through the ownership gate within the hour: ${list}`)}`);
+      console.log(`::error title=${what}; new reviews rescued::${annotate(`${adds.length} new review file(s) did not reach main. Saved to branch ${ref}; replay-push-rescue.yml restores them through the ownership gate within the hour: ${list}`)}`);
     } else {
-      console.log(`::error title=review-texts push failed; rescue ALSO failed::${annotate(`${adds.length} new review file(s) are lost with this runner (rescue push to ${ref} failed: ${(r.stderr || r.error || '').toString().trim().slice(0, 300)}): ${list}`)}`);
+      console.log(`::error title=${what}; rescue ALSO failed::${annotate(`${adds.length} new review file(s) are lost with this runner (rescue push to ${ref} failed: ${(r.stderr || r.error || '').toString().trim().slice(0, 300)}): ${list}`)}`);
     }
   } catch (e) {
     // Fail-open: the caller is already failing; this must never mask its rc.
@@ -554,7 +554,7 @@ function waitingForPerson(manifest) {
   return (manifest.refs || []).filter((r) => r.keepForHuman);
 }
 
-module.exports = { waitingForPerson, RESCUE_PREFIX, isRecoverablePath, parseNameStatusZ, recoverableAdds, rescueRefName, parseRescueRef, replayPlan, prunable, mainSupersedesRescue, parseMainWins, mainWinsFor, onlyMainConflicts, MAIN_CONFLICT_WHY, AUTO_MAIN_WHY, describeReviewFile, reviewFacts, settleConflict, retryFetch, isTransientGitError };
+module.exports = { cliRescue, waitingForPerson, RESCUE_PREFIX, isRecoverablePath, parseNameStatusZ, recoverableAdds, rescueRefName, parseRescueRef, replayPlan, prunable, mainSupersedesRescue, parseMainWins, mainWinsFor, onlyMainConflicts, MAIN_CONFLICT_WHY, AUTO_MAIN_WHY, describeReviewFile, reviewFacts, settleConflict, retryFetch, isTransientGitError };
 
 if (require.main === module) {
   const [cmd, ...rest] = process.argv.slice(2);
