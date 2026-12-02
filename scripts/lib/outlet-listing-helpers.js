@@ -526,8 +526,6 @@ const REVIEW_KICKER = `(?:[^:${Q_ANY}]{1,40}:\\s*)?`;
 const LEAD_QUOTED_RE = new RegExp(`^${REVIEW_KICKER}${POSSESSIVE}[${Q_OPEN}](${QUOTED_BODY}{2,80})['"\u2019\u201D]`, 'i');
 const LEAD_COLON_RE = new RegExp(`^${POSSESSIVE}([^:${Q_ANY}]{2,80}?)\\s*:\\s`);
 const LEAD_COLON_WHOLE_RE = /^([^:]{2,100}?)\s*:\s/;
-// BRO-8695: "Eurotrash — Ben Whishaw and Kathryn Hunter lead ..." (FT): title, a spaced em/en dash, then the verdict.
-const LEAD_DASH_RE = /^([^\u2014\u2013]{2,80}?)\s+[\u2014\u2013]\s+\S/;
 // Title-led news: "Hamlet: Cast Announced for Spring", "Phyl Extends at the Mint".
 const NEWS_WORD_RE = /\b(?:news|cast(?:ing)?\s+(?:announced|set|change|update)|announce[ds]?|extends?|extension|tickets?|on sale|first look|photos?|video|trailer|clos(?:es|ing)|dies|died|obituary|transfers?|tour|lottery|rush|sets? (?:opening|dates?)|will (?:open|star|return)|to star|joins?|premieres? (?:date|set))\b/i;
 function headlineLooksLikeNews(headline) {
@@ -542,7 +540,7 @@ function titleLedHeadline(headline, forms) {
   // dropTitlesInsideLongerMatch keeps only the longer one.
   const whole = LEAD_COLON_WHOLE_RE.exec(h);
   if (whole && forms.includes(spaced(whole[1]))) return true;
-  for (const re of [LEAD_QUOTED_RE, LEAD_COLON_RE, LEAD_DASH_RE]) {
+  for (const re of [LEAD_QUOTED_RE, LEAD_COLON_RE]) {
     const m = re.exec(h);
     if (m && forms.includes(spaced(m[1]))) return true;
   }

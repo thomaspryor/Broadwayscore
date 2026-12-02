@@ -343,12 +343,6 @@ const OUTLET_STRATEGY_CONFIG = {
   // and Are You Even Indian? all arrived days late via audit-aggregator-gap. /feed/ lists the
   // latest 10 posts, every one a review titled "“Show” at the Venue".
   onceaweektheatre:          { strategy: 'rss', url: 'https://onceaweektheatre.com/feed/' },
-  // BRO-8695 cousin: FT (tier 1, paywalled) was SERP-only too; The Lives of Others, Cloud 9,
-  // Desire Under the Elms and Eurotrash all came in via audit-aggregator-gap. The free
-  // /theatre?format=rss section feed lists reviews ("Show — verdict") beside features and obits.
-  // titleLedReviews: only items whose headline reads as a review of the matched show are filed
-  // (pageConfirmAll is useless here, the article page is paywalled).
-  financialtimes:            { strategy: 'rss', url: 'https://www.ft.com/theatre?format=rss', titleLedReviews: true },
   'partially-obstructed-view': { strategy: 'rss', url: 'https://partially-obstructed-view.blogspot.com/feeds/posts/default' },
   stagebuddy:                { strategy: 'rss', url: 'https://stagebuddy.com/feed', pageConfirmAll: true },
   'the-knockturnal':         { strategy: 'rss', url: 'https://theknockturnal.com/feed/', pageConfirmAll: true },
@@ -1553,7 +1547,7 @@ if (require.main === module) {
 // Exported for scripts/probe-outlet-feeds.js (lists SERP-only outlets) and tests.
 module.exports = {
   configFeedUrls, extraFeedConfig,
-  SKIP_OUTLETS, OUTLET_STRATEGY_CONFIG, WP_API_CONFIG, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
+  SKIP_OUTLETS, OUTLET_STRATEGY_CONFIG, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
   // feed fetchers, reused by scripts/outlet-feed-reconcile.js (BRO-5358)
   fetchViaRss, fetchViaWpApi, fetchViaSitemap, fetchViaListingHtml, fetchViaListingConfig, fetchXmlWithProxyRetry,
   confirmOnPage, loadUnconfirmedCache, isUnconfirmedCached,

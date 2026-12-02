@@ -329,6 +329,7 @@ function firstPassCoverageLine(outletId, poller) {
   if (!p || !p.OUTLET_STRATEGY_CONFIG || !p.WP_API_CONFIG) return null;
   if (p.SKIP_OUTLETS && p.SKIP_OUTLETS.has(id)) return `First-pass coverage: outlet-listing-poller.js skips \`${id}\` on purpose (SKIP_OUTLETS); another first-pass script must own it.`;
   if (p.WP_API_CONFIG[id]) return `First-pass coverage: outlet-listing-poller.js reads \`${id}\` through the WordPress API (${p.WP_API_CONFIG[id].apiBase || 'WP_API_CONFIG'}); check why that read missed these shows.`;
+  if (p.PER_SHOW_SERP_OUTLETS && p.PER_SHOW_SERP_OUTLETS.has(id)) return `First-pass coverage: outlet-listing-poller.js searches \`${id}\` once per show (PER_SHOW_SERP_OUTLETS); check whether the per-show SERP ran for these shows and what it returned.`;
   const sc = p.OUTLET_STRATEGY_CONFIG[id];
   if (sc) return `First-pass coverage: outlet-listing-poller.js reads \`${id}\` by ${sc.strategy} (${sc.url || 'configured'}); check why that read missed these shows (filters, page confirm, feed depth).`;
   return `First-pass coverage: outlet-listing-poller.js has NO feed/listing/WP strategy for \`${id}\`, so it is SERP-only and the opening-window runs skip it. Likely fix: find its feed (\`node scripts/probe-outlet-feeds.js --outlets ${id}\`) and add an OUTLET_STRATEGY_CONFIG entry.`;

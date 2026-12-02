@@ -12,6 +12,7 @@ const det = require('./recurrence-detector.js');
 const fakePoller = {
   SKIP_OUTLETS: new Set(['broadwayworld']),
   WP_API_CONFIG: { 'everything-theatre': { apiBase: 'https://everything-theatre.co.uk/wp-json/wp/v2/posts' } },
+  PER_SHOW_SERP_OUTLETS: new Set(['financialtimes']),
   OUTLET_STRATEGY_CONFIG: { onceaweektheatre: { strategy: 'rss', url: 'https://onceaweektheatre.com/feed/' } },
 };
 const cls = (outletId, cause = 'discovery-gap') => ({
@@ -32,11 +33,12 @@ test('configured / WP / skipped outlets get the matching coverage line', () => {
   assert.match(det.firstPassCoverageLine('onceaweektheatre', fakePoller), /reads `onceaweektheatre` by rss \(https:\/\/onceaweektheatre\.com\/feed\/\)/);
   assert.match(det.firstPassCoverageLine('everything-theatre', fakePoller), /WordPress API/);
   assert.match(det.firstPassCoverageLine('broadwayworld', fakePoller), /SKIP_OUTLETS/);
+  assert.match(det.firstPassCoverageLine('financialtimes', fakePoller), /once per show/);
 });
 
-test('real poller config: onceaweektheatre is no longer SERP-only', () => {
+test('real poller config: onceaweektheatre has a feed, financialtimes has per-show SERP', () => {
   assert.doesNotMatch(det.firstPassCoverageLine('onceaweektheatre'), /NO feed/);
-  assert.doesNotMatch(det.firstPassCoverageLine('financialtimes'), /NO feed/);
+  assert.match(det.firstPassCoverageLine('financialtimes'), /once per show/);
 });
 
 test('text-gap cards carry no coverage line; no BRO ids leak into the body', () => {
