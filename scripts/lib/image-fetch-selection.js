@@ -31,13 +31,15 @@ function needsPreOpeningHero(show, { imageOnDisk, now = Date.now(), leadDays = H
   const opens = Date.parse(show.openingDate || '');
   if (!Number.isFinite(opens)) return false;
   const DAY = 86400000;
-  // Opening day counts (the UTC midnight of the date is "today" until the day ends).
-  if (opens + DAY <= now || opens - now > leadDays * DAY) return false;
+  // Opening day counts through opening night in New York or London: the date parses as UTC midnight, and a one-day
+  // window would end at 7pm New York time, before the reviews and the opening-night email (BRO-8657 review).
+  if (opens + 2 * DAY <= now || opens - now > leadDays * DAY) return false;
   return !imageOnDisk(show.images?.hero);
 }
 
 function selectShowsToFetch(shows, { onlyMissing = false, includeClosed = false, retryNoArt = false, imageOnDisk, log = () => {}, now = Date.now() } = {}) {
   let out = shows || [];
+  const heroOnly = new Set();
   if (onlyMissing) {
     // Closed shows are excluded by default: there are 2000+ and most will
     // never have images online (3+ hours instead of ~25 min). --include-closed
@@ -50,8 +52,13 @@ function selectShowsToFetch(shows, { onlyMissing = false, includeClosed = false,
     // imageOnDisk() is the shared predicate (scripts/lib/show-images.js): a path
     // in shows.json counts only when the file exists AND is not a known
     // placeholder (the-gin-game-2026 phantom-path class, 2026-07-31).
-    out = out.filter(s => !imageOnDisk(s.images?.poster) || !imageOnDisk(s.images?.thumbnail)
-      || needsPreOpeningHero(s, { imageOnDisk, now }));
+    const hasBoth = (s) => imageOnDisk(s.images?.poster) && imageOnDisk(s.images?.thumbnail);
+    out = out.filter(s => {
+      if (!hasBoth(s)) return true;
+      if (!needsPreOpeningHero(s, { imageOnDisk, now })) return false;
+      heroOnly.add(s.id); // picked for the hero alone: its poster and thumbnail stay as they are (restrictToHero)
+      return true;
+    });
     log(`Processing only shows with missing images: ${out.length}`);
   }
   let skippedNoArt = [];
@@ -63,7 +70,22 @@ function selectShowsToFetch(shows, { onlyMissing = false, includeClosed = false,
     out = kept;
     skippedNoArt = skipped;
   }
-  return { shows: out, skippedNoArt };
+  return { shows: out, skippedNoArt, heroOnly };
+}
+
+/**
+ * BRO-8657 review: a row the --missing sweep picked only for its hero keeps the poster and thumbnail it already has
+ * on disk; the fetch may fill the hero and nothing else (the full fetch otherwise replaces a curated poster with
+ * whatever it finds). Mutates `images`; `discard(staged, format)` drops a staged candidate file. Pure otherwise.
+ */
+function restrictToHero(show, images, { discard = () => false } = {}) {
+  for (const format of ['poster', 'thumbnail']) {
+    const existing = show && show.images && show.images[format];
+    if (!existing || images[format] === existing) continue;
+    images[format] = existing;
+    if (discard(images._staged, format) && images._fileSources) delete images._fileSources[format];
+  }
+  return images;
 }
 
 /**
@@ -82,4 +104,4 @@ function todaytixApiArtEligible(show, now = Date.now()) {
   return now - closed <= TODAYTIX_RECENT_CLOSE_DAYS * 86400000;
 }
 
-module.exports = { selectShowsToFetch, todaytixApiArtEligible, TODAYTIX_RECENT_CLOSE_DAYS, needsPreOpeningHero, HERO_LEAD_DAYS };
+module.exports = { selectShowsToFetch, restrictToHero, todaytixApiArtEligible, TODAYTIX_RECENT_CLOSE_DAYS, needsPreOpeningHero, HERO_LEAD_DAYS };

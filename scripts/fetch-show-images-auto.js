@@ -42,7 +42,7 @@ const { unconfirmedArtReason } = require('./lib/unconfirmed-art-policy');
 const { normalizeMezzTitle, buildMezzIndex, pickMezzanineCandidate, theatrEligible, isRejectedImage, thumbnailFallbackAction, ibdbEligible, venuesMatch, buildVenueCityIndex, keepExistingImage, refusedSourceReason, freshSourceFor, fileSourceUrls, recordFileSources, recordedSourceFor, imagePathOwner } = require('./lib/image-source-match');
 const { findContentOwner } = require('./lib/duplicate-images');
 const { isStrictGoogleShow, noArtOutcome, buildNoReliableArtMarker } = require('./lib/no-reliable-art');
-const { selectShowsToFetch, todaytixApiArtEligible } = require('./lib/image-fetch-selection');
+const { selectShowsToFetch, restrictToHero, todaytixApiArtEligible } = require('./lib/image-fetch-selection');
 const { recordImageFetchOutcome, imageFetchRunHealth } = require('./lib/image-fetch-outcome');
 const { loadImageSources, saveImageSources } = require('./lib/image-sources-store');
 const { buildSourceIndex, addToSourceIndex, sourceConflict, stripConflictingSources, showScoreArtEligible, todaytixIdOwner, isOwnSiteSource, isShoppingSource } = require('./lib/shared-image-source');
@@ -2634,6 +2634,7 @@ const describeSharedSource = (d) => `${d.format} source is ${d.reason === 'place
 // data/image-sources.json, loaded by main for real runs (null in dry runs):
 // applyImages reads it to decide what to keep and records the files it writes.
 let imageSourcesForApply = null;
+let heroOnlyIds = new Set(); // BRO-8657: rows the --missing sweep picked only for a hero (selectShowsToFetch)
 
 // Apply fetched images to a show object, preserving existing local images
 // when the new fetch doesn't provide a replacement.
@@ -2643,6 +2644,7 @@ function applyImages(show, images) {
   // their New York banners when a re-fetch found a poster but no hero).
   const sources = imageSourcesForApply || {};
   const before = { ...(show.images || {}) };
+  if (heroOnlyIds.has(show.id)) restrictToHero(show, images, { discard: discardStaged });
   const existingThumb = show.images?.thumbnail;
   const hasLocalThumb = existingThumb && existingThumb.startsWith('/images/');
   const newThumbIsNative = isNativeSquareUrl(images.thumbnail);
@@ -3229,7 +3231,7 @@ async function main() {
   }
 
   // --missing filter + the noReliableArt skip (BRO-5022), in lib so tests run it.
-  ({ shows } = selectShowsToFetch(shows, {
+  ({ shows, heroOnly: heroOnlyIds } = selectShowsToFetch(shows, {
     onlyMissing,
     includeClosed: args.includes('--include-closed'),
     retryNoArt,
