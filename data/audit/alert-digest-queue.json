@@ -430,10 +430,10 @@
     "queuedAt": "2026-12-02T06:20:32.490Z"
   },
   {
-    "conditionKey": "corpus-drift:orphan-production-clusters",
-    "title": "Corpus drift: wrongProduction reviews of a production missing from shows.json (cluster baseline-diff)",
-    "description": "check-corpus-drift.js audit \"orphan-production-clusters\" (node scripts/cluster-orphan-productions.js --gate) has been drifting. Latest output:\n\norphan wrongProduction reviews: 532; clusters: 381; clusters >=3: 32 (124 reviews)\nFAIL: 1 orphan production cluster(s) new or grown vs baseline (a production is missing from shows.json):\n  wonderfultown|broadway count=4 baseline=3 hosts=wonderful-town-2003",
-    "severity": "error",
+    "conditionKey": "pending-unrecoverable:the-dead-1904-off-broadway-2026",
+    "title": "1 review(s) for the-dead-1904-off-broadway-2026 stuck in _pending with no text and no byline",
+    "description": "replay-pending-bylines.js could not recover these _pending stubs (no body, no byline, re-fetch gave nothing usable). Rebuild never reads _pending, so they are missing from the site.\n- talkinbroadway--57577fc1.json (talkinbroadway): fetch failed: All scraping methods failed https://www.talkinbroadway.com/page/ob/12_01_26.html",
+    "severity": "warning",
     "url": null,
     "decision": false,
     "info": false,
@@ -441,21 +441,7 @@
     "model": null,
     "tracked": null,
     "fields": [],
-    "queuedAt": "2026-12-02T06:54:24.273Z"
-  },
-  {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-02.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-02T06:54:24.739Z"
+    "queuedAt": "2026-12-02T06:53:17.931Z"
   },
   {
     "conditionKey": "opening-night-fulltext-mentions-show:inter-alia-2026",
@@ -489,5 +475,19 @@
       }
     ],
     "queuedAt": "2026-12-02T06:43:52.800Z"
+  },
+  {
+    "conditionKey": "corpus-drift:orphan-production-clusters",
+    "title": "Corpus drift: wrongProduction reviews of a production missing from shows.json (cluster baseline-diff)",
+    "description": "check-corpus-drift.js audit \"orphan-production-clusters\" (node scripts/cluster-orphan-productions.js --gate) has been drifting. Latest output:\n\norphan wrongProduction reviews: 532; clusters: 381; clusters >=3: 32 (124 reviews)\nFAIL: 1 orphan production cluster(s) new or grown vs baseline (a production is missing from shows.json):\n  wonderfultown|broadway count=4 baseline=3 hosts=wonderful-town-2003",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-02T06:54:24.273Z"
   }
 ]
