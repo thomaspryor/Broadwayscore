@@ -34,7 +34,7 @@ function flatten(node, out) {
 
 /**
  * @returns {{ venues: string[], latestEnd: string|null, events: number,
- *             list: { venue: string|null, end: string|null }[] }}
+ *             list: { place: string|null, end: string|null }[] }}
  * end is the event's endDate only: a missing endDate means an open-ended run,
  * so a past startDate never makes a running show look ended.
  */
@@ -53,7 +53,7 @@ function parseSeatplanPage(html) {
       if (name) venues.add(String(name));
       const end = ISO.test(String(item.endDate || '')) ? String(item.endDate).slice(0, 10) : null;
       if (end && (!latestEnd || end > latestEnd)) latestEnd = end;
-      list.push({ venue: name ? String(name) : null, end });
+      list.push({ place: name ? String(name) : null, end });
     }
   }
   return { venues: [...venues], latestEnd, events: list.length, list };
@@ -100,7 +100,7 @@ function seatplanPageMatches(html, show, today) {
   if (!page.events) return verdict(false, 'no-event');
   const ours = ourVenue(show);
   if (!ours || !page.venues.length) return verdict(false, 'no-venue');
-  const atOurs = page.list.filter(e => e.venue && sameVenue(e.venue, ours));
+  const atOurs = page.list.filter(e => e.place && sameVenue(e.place, ours));
   if (!atOurs.length) return verdict(false, 'wrong-venue');
   const day = String(today || '').slice(0, 10);
   if (!day || atOurs.some(e => !e.end || e.end >= day)) return verdict(true, 'match');
