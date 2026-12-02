@@ -62,3 +62,40 @@ test('a card naming no session gets a null sessionUrl, not a guess', () => {
 test('row ids match the ids already on the Call Sheet', () => {
   assert.equal(rowId('BRO-8526'), 'c-bro-8526');
 });
+
+const { revisionOf, deepenComments, fetchOpenIssues } = require('./call-sheet-rows.js');
+
+test('a short owner reply after the question flags the row as maybe answered', () => {
+  const now = Date.parse('2026-11-02T03:00:00Z');
+  const answered = { ...decisionCard, comments: { nodes: [
+    ...decisionCard.comments.nodes.slice(0, 2),
+    { id: 'c9', createdAt: '2026-11-02T02:00:00Z', body: 'A' },
+  ] } };
+  assert.equal(buildRows([answered], { now })[0].maybeAnswered, true);
+  assert.equal(buildRows([decisionCard], { now })[0].maybeAnswered, false);
+});
+
+test('the revision changes when the card asks a new question', () => {
+  const [a] = buildRows([decisionCard]);
+  const changed = { ...decisionCard, description: decisionCard.description.replace('Which sign-in design', 'Which colour') };
+  const [b] = buildRows([changed]);
+  assert.equal(a.revision, revisionOf({ question: a.question }));
+  assert.notEqual(a.revision, b.revision);
+});
+
+test('a decision card with a full comment page is re-read whole; other cards are left alone', async () => {
+  const many = Array.from({ length: 100 }, (_, n) => ({ id: `x${n}`, createdAt: '2026-11-05T00:00:00Z', body: 'noise' }));
+  const busy = { ...decisionCard, comments: { nodes: many } };
+  const busyPlain = { ...plainCard, comments: { nodes: many } };
+  const asked = [];
+  const out = await deepenComments([busy, busyPlain], async (ids) => { asked.push(...ids); return new Map([['BRO-1', decisionCard.comments.nodes]]); }, 'BRO');
+  assert.deepEqual(asked, ['BRO-1']);
+  assert.equal(buildRows(out)[0].sessionUrl, 'https://claude.ai/code/session_01BBB');
+});
+
+test('open issues are read across pages, and a runaway list is refused rather than cut short', async () => {
+  let call = 0;
+  const two = await fetchOpenIssues(async () => ({ issues: { nodes: [{ identifier: `BRO-${++call}` }], pageInfo: { hasNextPage: call < 2, endCursor: 'c' } } }), 'BRO');
+  assert.deepEqual(two.map((i) => i.identifier), ['BRO-1', 'BRO-2']);
+  await assert.rejects(fetchOpenIssues(async () => ({ issues: { nodes: [], pageInfo: { hasNextPage: true, endCursor: 'c' } } }), 'BRO'), /too many open issues/);
+});

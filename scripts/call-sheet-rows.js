@@ -23,9 +23,12 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 const { TERMINAL_STATE_TYPES } = require('./lib/linear-state-types.js');
 const { findOwnerDecisions } = require('./lib/owner-decision-notify.js');
 const { findAskingSessionUrl } = require('./lib/owner-decision-session-link.js');
+const { holdReason } = require('./lib/owner-decision-quiet-period.js');
+const crypto = require('crypto');
 
 const USAGE = 'Usage: node scripts/call-sheet-rows.js [--json]';
 const MAX_PAGES = 40;
+const COMMENTS_PER_ISSUE = 100; // Linear pages comments newest first; a full card is re-read whole.
 
 const QUERY = `query($teamKey: String!, $after: String) {
   issues(first: 25, after: $after, filter: {
@@ -34,21 +37,36 @@ const QUERY = `query($teamKey: String!, $after: String) {
   }) {
     pageInfo { hasNextPage endCursor }
     nodes { identifier title description priority url createdAt updatedAt labels { nodes { id name } }
-            comments(first: 100) { nodes { id body createdAt } } }
+            comments(first: ${COMMENTS_PER_ISSUE}) { nodes { id body createdAt } } }
   }
 }`;
 
 /** Doc id the Call Sheet uses for a board card. */
 function rowId(identifier) { return `c-${String(identifier).toLowerCase()}`; }
 
-/** Open issues (with comments) → Call Sheet rows, most urgent first. Pure. */
-function buildRows(issues) {
+/**
+ * Changes whenever the card asks something new, so the sync can reopen a row
+ * the owner ticked Done for an earlier question on the same card.
+ */
+function revisionOf(d) {
+  return crypto.createHash('sha256').update(String(d.question || d.title || '')).digest('hex').slice(0, 12);
+}
+
+/**
+ * Open issues (with comments) → Call Sheet rows, most urgent first. Pure.
+ * Same hold rule as the morning digest: a decision already recorded as answered
+ * is dropped, and one with a comment that may answer it is kept but flagged.
+ */
+function buildRows(issues, { secret = process.env.APPROVAL_HMAC_SECRET, now = Date.now() } = {}) {
   const byId = new Map((issues || []).filter((i) => i && i.identifier).map((i) => [i.identifier, i]));
-  return findOwnerDecisions(issues).map((d) => {
+  const rows = [];
+  for (const d of findOwnerDecisions(issues)) {
     const issue = byId.get(d.identifier) || {};
+    const hold = holdReason(issue, d, { secret, now });
+    if (hold && hold.reason === 'answered') continue;
     const comments = (issue.comments && issue.comments.nodes) || [];
     const card = d.card || {};
-    return {
+    rows.push({
       id: rowId(d.identifier),
       card: d.identifier,
       title: d.title,
@@ -63,8 +81,22 @@ function buildRows(issues) {
       priority: d.priority,
       createdAt: d.createdAt,
       updatedAt: issue.updatedAt || null,
-    };
-  });
+      revision: revisionOf(d),
+      maybeAnswered: Boolean(hold && hold.reason === 'maybe-answered'),
+    });
+  }
+  return rows;
+}
+
+/** Cards whose comment page was full: re-read them whole so an older asking-session comment is not missed. */
+async function deepenComments(issues, listIssueComments, teamKey) {
+  const full = issues.filter((i) => ((i.comments && i.comments.nodes) || []).length >= COMMENTS_PER_ISSUE);
+  if (!full.length) return issues;
+  const decisionIds = new Set(findOwnerDecisions(full).map((d) => d.identifier));
+  const ids = full.map((i) => i.identifier).filter((id) => decisionIds.has(id));
+  if (!ids.length) return issues;
+  const byId = await listIssueComments(ids, teamKey);
+  return issues.map((i) => (byId.has(i.identifier) ? { ...i, comments: { nodes: byId.get(i.identifier) } } : i));
 }
 
 async function fetchOpenIssues(graphql, teamKey) {
@@ -83,11 +115,16 @@ async function main(argv = process.argv.slice(2)) {
   if (hasHelpFlag(argv)) { console.log(USAGE); return 0; }
   const linear = require('./lib/linear-client');
   let issues;
-  try { issues = await fetchOpenIssues(linear.graphql, linear.TEAM_KEY); } catch (err) {
+  try {
+    issues = await fetchOpenIssues(linear.graphql, linear.TEAM_KEY);
+    issues = await deepenComments(issues, linear.listIssueComments, linear.TEAM_KEY);
+  } catch (err) {
     console.error(`[call-sheet-rows] could not read Linear: ${err.message}`);
     return 3;
   }
   const rows = buildRows(issues);
+  // A zero-row JSON run still says how many open cards it read, so "nothing waiting" is distinguishable from a broken filter.
+  console.error(`[call-sheet-rows] ${rows.length} row(s) from ${issues.length} open card(s)`);
   if (argv.includes('--json')) { console.log(JSON.stringify(rows, null, 1)); return 0; }
   console.log(`[call-sheet-rows] ${rows.length} open owner decision(s) on ${issues.length} open card(s); ${rows.filter((r) => r.sessionUrl).length} with a session link`);
   for (const r of rows) console.log(`- ${r.card} ${r.question || r.title}\n  card: ${r.cardUrl}\n  session: ${r.sessionUrl || '(none named on the card)'}`);
@@ -96,4 +133,4 @@ async function main(argv = process.argv.slice(2)) {
 
 if (require.main === module) main().then((code) => process.exit(code), (err) => { console.error(err); process.exit(1); });
 
-module.exports = { buildRows, rowId, fetchOpenIssues, main };
+module.exports = { buildRows, rowId, revisionOf, deepenComments, fetchOpenIssues, main };
