@@ -98,3 +98,40 @@ test('the readiness script and the audit script are wired to these helpers', () 
   assert.match(audit, /formatImageAuditLine/);
   assert.match(audit, /--no-write/);
 });
+
+// BRO-8657: press-night checks in a fresh cloud worktree crashed on a missing package and read stale data copies.
+const missing = (message, code = 'MODULE_NOT_FOUND') => Object.assign(new Error(message), { code });
+
+test('missingPackageHint names the package to install, and only for a missing package', () => {
+  assert.match(g.missingPackageHint(missing("Cannot find module 'cheerio'\nRequire stack:")), /^cheerio is not installed.*cloud-doctor\.js --fix --quick/);
+  assert.match(g.missingPackageHint(missing("Cannot find package 'undici' imported from x", 'ERR_MODULE_NOT_FOUND')), /^undici /);
+  assert.match(g.missingPackageHint(missing("Cannot find module 'cheerio/lib/x'")), /^cheerio is not installed/, 'subpath: name the package root');
+  assert.match(g.missingPackageHint(missing("Cannot find package '@scope/pkg/sub' imported from y", 'ERR_MODULE_NOT_FOUND')), /^@scope\/pkg is not installed/);
+  for (const repoFile of ['./lib/gone.js', '../x', '/abs/x.js', 'C:\\x\\y.js', '..\\x', 'node:nope']) {
+    assert.equal(g.missingPackageHint(missing(`Cannot find module '${repoFile}'`)), null, repoFile);
+  }
+  assert.equal(g.missingPackageHint(missing('weird loader message')), null, 'an unrecognised message gets no guess');
+  assert.equal(g.missingPackageHint(new TypeError('x is not a function')), null);
+  assert.equal(g.missingPackageHint(null), null);
+});
+
+test('coreDataReadiness fails a copy behind the clone, fails a check that threw, and stays quiet in CI', () => {
+  const freshness = require('./core-data-freshness.js');
+  const now = Date.now();
+  const stale = g.coreDataReadiness(freshness.coreDataVerdict({ sha: 'bec5b861', committedAtMs: now, files: { head: '8a9b6b68', mismatched: ['shows.json'], missing: [] } }, now));
+  assert.equal(stale.status, 'fail');
+  assert.match(stale.detail, /shows\.json.*setup-local-data\.sh --link-only/);
+  assert.doesNotMatch(stale.detail, /grade again/, 'one remedy, not the grader\'s');
+  assert.equal(g.coreDataReadiness(freshness.coreDataVerdict({ sha: 'deadbeef', committedAtMs: null }, now)).status, 'fail', 'age unknown');
+  assert.match(g.coreDataReadiness(null, new Error('EACCES data/.core-data-sha')).detail, /could not be checked \(EACCES/);
+  assert.equal(g.coreDataReadiness(freshness.coreDataVerdict(null, now)).status, 'skip');
+  const fresh = freshness.coreDataVerdict({ sha: '8a9b6b68', committedAtMs: now, isCloneHead: true, files: { head: '8a9b6b68', mismatched: [], missing: [] } }, now);
+  assert.equal(g.coreDataReadiness(fresh).status, 'pass');
+});
+
+test('the readiness script checks core data before the show lookup, and both checklist crash paths print the hint', () => {
+  const ready = fs.readFileSync(path.join(root, 'scripts/check-opening-night-readiness.js'), 'utf8');
+  assert.ok(ready.indexOf('coreDataReadiness(verdict, err)') > 0 && ready.indexOf('coreDataReadiness(verdict, err)') < ready.indexOf("report(FAIL, 'Show exists'"));
+  const checklist = fs.readFileSync(path.join(root, 'scripts/opening-night-checklist.js'), 'utf8');
+  assert.equal((checklist.match(/missingPackageHint\(err\)/g) || []).length, 2, 'uncaughtException and main().catch');
+});
