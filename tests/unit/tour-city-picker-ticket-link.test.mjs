@@ -17,7 +17,7 @@ Module._resolveFilename = function (id, ...args) {
   return resolve.call(this, id.startsWith('@/')
     ? fileURLToPath(new URL(`../../src/${id.slice(2)}`, import.meta.url)) : id, ...args);
 };
-const show = { id: 'test-tour', slug: 'test-tour', title: 'Test Tour', status: 'open', category: 'tour', type: 'musical', images: {} };
+const show = { id: 'test-tour', slug: 'test-tour', title: 'Test Tour', status: 'open', category: 'tour', type: 'musical', images: { hero: '/hero-only.jpg' } };
 const closedShow = { ...show, id: 'closed-tour', status: 'closed' };
 const shows = [show, closedShow];
 const stops = [
@@ -94,6 +94,7 @@ test('selecting Chicago renders real TicketLink anchors in Playing now and Comin
   });
   await act(async () => root.render(React.createElement(Picker, { cities: props.tourCities, shows: props.shows })));
   await act(async () => document.querySelector('a[href="/tours/chicago-il"]').dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true })));
+  assert.ok(document.querySelector('img[src*="hero-only"]'), 'hero-only show renders its image');
   const links = [...document.querySelectorAll('a')].filter(a => a.textContent === 'Tickets ↗');
   assert.equal(links.length, 2);
   assert.match(document.body.textContent, /Playing now/);

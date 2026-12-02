@@ -52,7 +52,7 @@ function writeSaved(slug: string | null) {
 }
 
 function StopRow({ stop, show }: { stop: CityAgendaStop; show: BrowseShow }) {
-  const img = show.images?.poster || show.images?.thumbnail;
+  const img = show.images?.poster || show.images?.thumbnail || show.images?.hero;
   return (
     <li className="flex items-center gap-3 sm:gap-4 py-3 border-b border-white/5 last:border-b-0">
       <div className="w-[5.75rem] sm:w-32 flex-shrink-0 whitespace-nowrap text-[13px] sm:text-base font-semibold text-white tabular-nums">
