@@ -1,0 +1,34 @@
+// BRO-8680: a lane section page or feed that moved is flagged before the night (the Chicago Tribune case).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { sameAddress, classifyProbe, probeLaneSources } = require('../../scripts/lib/opening-night-lane/lane-source-probe.js');
+
+test('the Tribune move is flagged; trailing-slash and www redirects are not', () => {
+  const tribune = classifyProbe('https://www.chicagotribune.com/entertainment/theater/', { status: 301, location: '/things-to-do/theater/' });
+  assert.equal(tribune.ok, false);
+  assert.equal(tribune.movedTo, 'https://www.chicagotribune.com/things-to-do/theater/');
+  assert.equal(classifyProbe('https://deadline.com/feed', { status: 301, location: 'https://deadline.com/feed/' }).ok, true);
+  assert.equal(classifyProbe('https://nypost.com/x/', { status: 302, location: 'https://www.nypost.com/x' }).ok, true);
+  assert.equal(sameAddress('https://a.com/x/', 'https://b.com/x/'), false);
+  assert.equal(classifyProbe('https://a.com/f', { status: 404 }).kind, 'gone');
+  assert.equal(classifyProbe('https://a.com/f', { status: 403 }).ok, true);
+  assert.equal(classifyProbe('https://a.com/f', { error: 'ETIMEDOUT' }).kind, 'error');
+});
+
+test('probeLaneSources reads every section page and feed of a Broadway show once, without following redirects', async () => {
+  const seen = [];
+  const fetchImpl = async (url, opts) => {
+    seen.push(url);
+    assert.equal(opts.redirect, 'manual');
+    const moved = url === 'https://www.chicagotribune.com/things-to-do/theater/';
+    return { status: moved ? 301 : 200, headers: { get: () => (moved ? '/somewhere-else/' : null) } };
+  };
+  const out = await probeLaneSources({ id: 'x-2026', title: 'X', category: 'broadway', market: 'broadway' }, { fetchImpl });
+  assert.equal(new Set(seen).size, seen.length);
+  assert.ok(seen.length >= 20, `only ${seen.length} sources`);
+  const bad = out.filter((x) => !x.ok);
+  assert.deepEqual(bad.map((x) => x.url), ['https://www.chicagotribune.com/things-to-do/theater/']);
+});

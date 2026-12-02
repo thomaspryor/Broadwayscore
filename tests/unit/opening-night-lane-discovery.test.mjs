@@ -1030,7 +1030,7 @@ test('own-host section index and feed finds are vetted to their outlet: TheaterM
   const TM_INDEX = 'https://www.theatermania.com/news/?categories=reviews';
   const TM = 'https://www.theatermania.com/news/review-other-desert-cities-returns-to-broadway_1830001/';
   const TM_NEWS = 'https://www.theatermania.com/news/other-desert-cities-extends-run_1830002/';
-  const AMNY_FEED = 'https://www.amny.com/category/entertainment/theater/feed/';
+  const AMNY_FEED = 'https://www.amny.com/entertainment/theater/feed/';
   const AMNY = 'https://www.amny.com/news/review-other-desert-cities-broadway/';
   const dated = '<html><head><meta property="article:published_time" content="2026-10-18T23:00:00Z"></head><body>x</body></html>';
   const feed = `<?xml version="1.0"?><rss><channel><item><title>Review: Other Desert Cities</title><link>${AMNY}</link><pubDate>Sun, 18 Oct 2026 23:30:00 GMT</pubDate></item></channel></rss>`;

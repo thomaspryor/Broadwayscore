@@ -185,7 +185,7 @@ const OUTLET_STRATEGY_CONFIG = {
   // with a lastmod (BRO-6340). Year-independent URL, so fetchViaSitemap fetches it once.
   observer:            { strategy: 'sitemap', urlTemplate: () => 'https://observer.co.uk/sitemap.xml', urlFilter: /\/culture\/theatre\/article\// },
   // amNewYork theater category RSS; reviews use /review- slug prefix
-  amny:                { strategy: 'rss', url: 'https://www.amny.com/category/entertainment/theater/feed/', urlFilter: /\/review-/ },
+  amny:                { strategy: 'rss', url: 'https://www.amny.com/entertainment/theater/feed/', urlFilter: /\/review-/ },
   // TheatreCat: UK theater review aggregator; pure review content, no filter needed
   theatrecat:          { strategy: 'rss', url: 'https://theatrecat.com/feed/' },
   // Theater Pizzazz: NYC/Broadway review site; pure theater content, no filter needed

@@ -68,7 +68,7 @@ const LANE_FEEDS = [
   { url: 'https://www.thewrap.com/creative-content/theater/feed/', outletId: 'thewrap', name: 'TheWrap Theater' },
   { url: 'https://pagesonstages.com/feed', outletId: 'pages-on-stages', name: 'Pages on Stages' },
   { url: 'https://theaterlife.com/feed', outletId: 'theater-life', name: 'Theater Life' },
-  { url: 'https://www.amny.com/category/entertainment/theater/feed/', outletId: 'amny', name: 'amNY Theater' },
+  { url: 'https://www.amny.com/entertainment/theater/feed/', outletId: 'amny', name: 'amNY Theater' },
   { url: 'https://theaterpizzazz.com/feed/', outletId: 'theater-pizzazz', name: 'Theater Pizzazz' },
   { url: 'https://frontmezzjunkies.com/feed/', outletId: 'frontmezzjunkies', name: 'Front Mezz Junkies' },
   { url: 'https://www.theatrereviews.com/feed/', outletId: 'theatre-reviews-limited', name: 'Theatre Reviews Limited' },
