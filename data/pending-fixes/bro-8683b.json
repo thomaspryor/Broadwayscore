@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8683b",
   "planId": "fbcd834b-1fc5-455c-91bd-74988360d56a",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-02T19:23:47.853Z",
   "submitter": {
     "name": null,
@@ -93,5 +93,49 @@
         "evidenceUrl": "https://www.todaytix.com/london/shows/47411-feeling-afraid-as-if-something-terrible-is-going-to-happen"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-02T20:15:20.619Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for little-dancer-a-new-musical-west-end-2027"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired little-dancer-off-west-end-2027 (\"Little Dancer\" @ Haymarket, Theatre Royal)"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for death-note-the-musical-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for death-note-the-musical-off-west-end-2026"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired sacrilegious-off-west-end-2027 (\"Sacrilegious\" @ Riverside Studios)"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for the-notebook-off-west-end-2027"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired the-notebook-a-new-musical-west-end-2027 (\"The Notebook – A New Musical\" @ Shaftesbury Theatre)"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired feeling-afraid-off-west-end-2026 (\"Feeling Afraid\" @ The Other Palace)"
+    }
+  ],
+  "executedIn": "ci"
 }
