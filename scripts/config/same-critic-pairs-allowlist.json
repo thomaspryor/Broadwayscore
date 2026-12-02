@@ -39,15 +39,6 @@
     },
     {
       "showId": "aladdin-2014",
-      "critic": "Thom Geier",
-      "outlets": [
-        "culturesauce",
-        "ew"
-      ],
-      "reason": "separate reviews written for each outlet (different urls, text similarity under 0.1)"
-    },
-    {
-      "showId": "aladdin-2014",
       "critic": "Elysa Gardner",
       "outlets": [
         "nysr",
@@ -97,15 +88,6 @@
       "outlets": [
         "guardian",
         "timeout"
-      ],
-      "reason": "separate reviews written for each outlet (different urls, text similarity under 0.1)"
-    },
-    {
-      "showId": "big-fish-2013",
-      "critic": "Thom Geier",
-      "outlets": [
-        "culturesauce",
-        "ew"
       ],
       "reason": "separate reviews written for each outlet (different urls, text similarity under 0.1)"
     },
@@ -540,6 +522,24 @@
         "times-uk"
       ],
       "reason": "BRO-7207: Separate reviews with different text (under 7% shared 5-word runs): https://www.thetimes.com/article/51bc03b7-bdf2-4856-97be-6fb7aa5a7e9b (Menier, Dec 2024) and https://www.thetimes.com/culture/theatre-dance/article/the-producers-review-a-five-star-show-for-our-turbulent-times-lmkt79vkw (West End transfer, Sep 2025)"
+    },
+    {
+      "showId": "betty-blue-eyes-west-end-2011",
+      "critic": "Mark Shenton",
+      "outlets": [
+        "express-uk",
+        "thestage"
+      ],
+      "reason": "BRO-7207: Separate reviews with different text (8% shared 5-word runs; different openings, a few reused sentences): https://www.thestage.co.uk/reviews/betty-blue-eyes-review-at-novello-london (Apr 14) and https://www.express.co.uk/entertainment/theatre/241255/Theatre-Review-Betty-Blue-Eyes-Bed-and-Sofa-Thrill-me-and-Iolanthe (Sunday Express round-up, Apr 17)"
+    },
+    {
+      "showId": "two-strangers-carry-a-cake-across-new-york-west-end-2024",
+      "critic": "Marianka Swain",
+      "outlets": [
+        "london-theatre",
+        "telegraph"
+      ],
+      "reason": "BRO-7207: Separate reviews with different text (2% shared 5-word runs): https://www.telegraph.co.uk/theatre/what-to-see/two-strangers-carry-a-cake-across-new-york-kiln-theatre/ (Kiln run) and https://www.londontheatre.co.uk/reviews/two-strangers-carry-a-cake-across-new-york-review-criterion-theatre (Criterion transfer)"
     }
   ]
 }
