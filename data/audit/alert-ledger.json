@@ -51862,13 +51862,13 @@
       "title": "Test red on main: real shows.json: zero un-reviewed hits [testCodeFailure]",
       "firstSeen": "2026-11-27T12:14:42.889Z",
       "incidentOpenedAt": "2026-11-27T12:14:42.889Z",
-      "lastSeen": "2026-12-02T19:44:46.522Z",
+      "lastSeen": "2026-12-02T19:55:57.032Z",
       "lastNotifiedAt": "2026-12-02T13:59:49.788Z",
       "lastSurfacedAt": "2026-12-02T13:59:49.788Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 15
+      "silentRefires": 16
     },
     "land-preexisting:tests/unit/id-year-drift.test.mjs::ingestion-year stamp (BRO-2829)": {
       "status": "open",
@@ -51876,13 +51876,13 @@
       "title": "Test red on main: ingestion-year stamp (BRO-2829)",
       "firstSeen": "2026-11-27T12:14:42.921Z",
       "incidentOpenedAt": "2026-11-27T12:14:42.921Z",
-      "lastSeen": "2026-12-02T19:44:46.548Z",
+      "lastSeen": "2026-12-02T19:55:57.050Z",
       "lastNotifiedAt": "2026-12-02T13:59:49.815Z",
       "lastSurfacedAt": "2026-12-02T13:59:49.815Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 15
+      "silentRefires": 16
     },
     "broadcast:never-sent:a-christmas-carol-west-end-2026": {
       "status": "resolved",
@@ -52569,13 +52569,13 @@
       "title": "Test red on main: hub shows with a closingDate carry a closingDateSource [testCodeFailure]",
       "firstSeen": "2026-11-28T21:35:40.451Z",
       "incidentOpenedAt": "2026-11-28T21:35:40.451Z",
-      "lastSeen": "2026-12-02T19:44:46.492Z",
+      "lastSeen": "2026-12-02T19:55:57.012Z",
       "lastNotifiedAt": "2026-12-01T22:59:09.579Z",
       "lastSurfacedAt": "2026-12-01T22:59:09.579Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 60
+      "silentRefires": 61
     },
     "land:land/bro-8462-void-not-reject": {
       "status": "resolved",
@@ -53300,13 +53300,13 @@
       "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
       "firstSeen": "2026-11-30T22:04:21.311Z",
       "incidentOpenedAt": "2026-11-30T22:04:21.311Z",
-      "lastSeen": "2026-12-02T19:44:46.635Z",
+      "lastSeen": "2026-12-02T19:55:57.094Z",
       "lastNotifiedAt": "2026-12-01T22:30:08.385Z",
       "lastSurfacedAt": "2026-12-01T22:30:08.385Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 61
+      "silentRefires": 62
     },
     "land:land/job/linear-BRO-8574-mx3tfuef": {
       "status": "open",
@@ -53466,13 +53466,13 @@
       "title": "Test red on main: has ~40-55 draftable shows [testCodeFailure]",
       "firstSeen": "2026-12-01T09:16:09.580Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.580Z",
-      "lastSeen": "2026-12-02T19:44:46.591Z",
+      "lastSeen": "2026-12-02T19:55:57.065Z",
       "lastNotifiedAt": "2026-12-02T09:19:37.624Z",
       "lastSurfacedAt": "2026-12-02T09:19:37.624Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 30
+      "silentRefires": 31
     },
     "land-preexisting:tests/unit/broadway-fantasy-league.test.mjs::draftable show catalog (data/fantasy-league.json)": {
       "status": "open",
@@ -53480,13 +53480,13 @@
       "title": "Test red on main: draftable show catalog (data/fantasy-league.json)",
       "firstSeen": "2026-12-01T09:16:09.614Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.614Z",
-      "lastSeen": "2026-12-02T19:44:46.612Z",
+      "lastSeen": "2026-12-02T19:55:57.079Z",
       "lastNotifiedAt": "2026-12-02T09:19:37.646Z",
       "lastSurfacedAt": "2026-12-02T09:19:37.646Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 30
+      "silentRefires": 31
     },
     "land:land/codex-bro-8568": {
       "status": "open",
@@ -54155,7 +54155,7 @@
       "silentRefires": 2
     },
     "land:land/review-md": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/review-md",
       "firstSeen": "2026-12-02T18:23:00.460Z",
@@ -54165,7 +54165,8 @@
       "lastSurfacedAt": "2026-12-02T18:23:00.460Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-02T19:55:56.926Z"
     },
     "land:land/bro-8680-cost": {
       "status": "open",
