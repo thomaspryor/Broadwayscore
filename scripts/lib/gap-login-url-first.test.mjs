@@ -40,6 +40,10 @@ test('urlFindTried: only an evidence outcome uses up the one shot', () => {
   assert.equal(LUF.urlFindTried([{ strategy: 'URL_FIND', outcome: 'non_evidence' }]), false); // index outage
   assert.equal(LUF.urlFindTried([{ strategy: 'BROWSER_SESSION', outcome: 'no_evidence' }]), false);
   for (const outcome of ['no_evidence', 'rejected', 'recovered', 'pending_push']) assert.equal(LUF.urlFindTried([{ strategy: 'URL_FIND', outcome }]), true);
+  // BRO-8645: no_evidence while Wayback/Common Crawl errored is an index outage, not a shot
+  for (const m of [{ WAYBACK_CDX: 'error', COMMON_CRAWL: 'ok' }, { WAYBACK_CDX: 'ok', COMMON_CRAWL: 'error' }, { WAYBACK_CDX: 'error', COMMON_CRAWL: 'error' }])
+    assert.equal(LUF.urlFindTried([{ strategy: 'URL_FIND', outcome: 'no_evidence', detail: { methods: m } }]), false);
+  assert.equal(LUF.urlFindTried([{ strategy: 'URL_FIND', outcome: 'no_evidence', detail: { methods: { WAYBACK_CDX: 'ok', COMMON_CRAWL: 'ok' } } }]), true);
 });
 
 // The driver plan itself (gap-strategy-table.selectStrategy), as the driver calls it.

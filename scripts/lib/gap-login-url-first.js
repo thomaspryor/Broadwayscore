@@ -23,9 +23,15 @@ const LOGIN_URL_FIRST_OUTLETS = Object.freeze(['washpost', 'newyorker']);
 // A URL_FIND row that counts as its one shot (not an index outage or a vanished file).
 const URL_FIND_TRY_OUTCOMES = new Set(['no_evidence', 'rejected', 'recovered', 'pending_push']);
 
+// BRO-8645: a free index (Wayback / Common Crawl) that errored means the search never really ran.
+function indexErrored(r) {
+  const m = r && r.detail && r.detail.methods;
+  return !!m && (m.WAYBACK_CDX === 'error' || m.COMMON_CRAWL === 'error');
+}
+
 /** Has URL_FIND already made a real try for this review? Pure. */
 function urlFindTried(liveRows) {
-  return (liveRows || []).some((r) => r && r.strategy === 'URL_FIND' && URL_FIND_TRY_OUTCOMES.has(r.outcome));
+  return (liveRows || []).some((r) => r && r.strategy === 'URL_FIND' && URL_FIND_TRY_OUTCOMES.has(r.outcome) && !indexErrored(r));
 }
 
 /**
