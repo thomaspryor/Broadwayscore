@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T05:16:19.423Z",
+  "generatedAt": "2026-12-02T06:51:08.806Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -84,6 +84,11 @@
       "openingDate": "2026-11-27"
     },
     {
+      "id": "diana-the-untold-and-untrue-story-off-broadway-2026",
+      "title": "Diana: The Untold and Untrue Story",
+      "openingDate": "2026-12-02"
+    },
+    {
       "id": "ebony-scrooge-off-west-end-2026",
       "title": "Ebony Scrooge",
       "openingDate": "2026-11-27"
@@ -114,11 +119,6 @@
       "openingDate": "2026-11-27"
     },
     {
-      "id": "the-old-man-and-the-old-moon-regional-2026",
-      "title": "The Old Man and The Old Moon",
-      "openingDate": "2026-11-26"
-    },
-    {
       "id": "madam-scrooge-a-christmas-carol-musical-regional-2026",
       "title": "Madam Scrooge: A Christmas Carol Musical",
       "openingDate": "2026-11-29"
@@ -131,6 +131,10 @@
     },
     {
       "showId": "kilgallen-off-broadway-2026",
+      "reason": "no data/review-texts directory for this show"
+    },
+    {
+      "showId": "sacrifices-the-musical-off-broadway-2026",
       "reason": "no data/review-texts directory for this show"
     },
     {
@@ -167,16 +171,21 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 985,
-  "matchedGaps": 3,
+  "itemsScanned": 992,
+  "matchedGaps": 4,
   "possibleGaps": 1,
   "gaps": [
+    {
+      "showId": "inter-alia-2026",
+      "title": "Inter Alia",
+      "level": "matched",
+      "outletId": "times-square-chronicles",
+      "url": "https://t2conline.com/inter-alia-rosamund-pike-delivers-a-masterclass-in-the-art-of-acting/",
+      "headline": "Inter Alia: Rosamund Pike Delivers a Masterclass in the Art of Acting",
+      "publishDate": "2026-12-02"
+    },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",
