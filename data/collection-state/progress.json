@@ -1,25 +1,24 @@
 {
-  "processed": [
-    "a-christmas-carol-west-end-2026/front-row-center--unknown.json",
-    "a-christmas-carol-west-end-2026/stagetopage--unknown.json"
+  "processed": [],
+  "failed": [
+    "inter-alia-2026/thewrap--unknown.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [
-      "a-christmas-carol-west-end-2026/front-row-center--unknown.json",
-      "a-christmas-carol-west-end-2026/stagetopage--unknown.json"
-    ],
+    "playwright": [],
     "amp": [],
     "browserbase": [],
     "directCookies": [],
     "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
+    "archiveToday": [
+      "data/review-texts/inter-alia-2026/thewrap--unknown.json"
+    ],
     "archive": []
   },
-  "startTime": "2026-12-02T18:27:06.282Z",
-  "lastProcessed": "a-christmas-carol-west-end-2026/stagetopage--unknown.json",
+  "startTime": "2026-12-02T18:30:33.531Z",
+  "lastProcessed": "inter-alia-2026/thewrap--unknown.json",
   "log": []
 }
