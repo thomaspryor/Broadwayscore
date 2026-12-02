@@ -242,6 +242,20 @@
     "queuedAt": "2026-12-01T22:27:48.046Z"
   },
   {
+    "conditionKey": "opening-night-lane-summary:inter-alia-2026:2026-12-01",
+    "title": "Opening-night lane for inter-alia-2026: 0 unpublished, 4 failed, 43 errors",
+    "description": "passes 125, admitted 19\nfailed: https://1minutecritic.com/a-kidman-carol-off-broadway-review (score failed for good after 1 attempt(s): scorer rejected the review: wrong_show)\nfailed: https://playbill.com/article/reviews-what-do-the-critics-think-of-inter-alia-on-broadway (score failed for good after 1 attempt(s): not a review: roundup page (Playbill critics-think-of roundup))\nfailed: https://nysun.com/article/schumer-defeats-van-hollen-in-leadership-skirmish-guaranteeing-return-as-majority-leader (score failed for good after 1 attempt(s): scorer rejected the review: wrong_show)\nfailed: https://broadwayworld.com/article/Review-Roundup-Rosamund-Pike-Stars-in-INTER-ALIA-on-Broadway-20261201 (score failed for good after 1 attempt(s): not a review: roundup page (BroadwayWorld Review-Roundup article (multi-outlet quote compilation)))\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed",
+    "severity": "warn",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-02T06:10:09.846Z"
+  },
+  {
     "conditionKey": "land-preexisting:tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSou#ad3822e302",
     "title": "Test red on main: hub shows with a closingDate carry a closingDateSource [testCodeFailure]",
     "description": "tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSource [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/job/linear-BRO-8638-mx5a0g4g. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46761677286",
@@ -297,6 +311,20 @@
     "queuedAt": "2026-12-02T00:20:34.074Z"
   },
   {
+    "conditionKey": "opening-night-lane-summary:the-dead-1904-off-broadway-2026:2026-12-01",
+    "title": "Opening-night lane for the-dead-1904-off-broadway-2026: 0 unpublished, 12 failed, 829 errors",
+    "description": "passes 96, admitted 3\nfailed: https://adriandimanlig.com/the-hangover-report-irish-reps-immersive-the-dead-1904-gently-and-richly-engages-all-the-senses (incomplete card (no criticName, publishDate), attempt 3/3; held from publish)\nfailed: https://cititour.com/NYC_Broadway/The-Dead-1904/924 (incomplete card (no publishDate), attempt 3/3; held from publish)\nfailed: https://northjersey.com/story/entertainment/theater/2016/12/09/theater-review-home-dead/95105558 (incomplete card (no criticName), attempt 3/3; held from publish)\nfailed: https://hollywoodreporter.com/review/dead-1904-954670 (fetch failed for good after 5 attempt(s): All scraping methods failed)\nfailed: https://amny.com/entertainment/the-dead-1904-review-a-fun-immersive-production-1.12724987 (fetch failed for good after 5 attempt(s): All scraping methods failed)\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: show-score: https://nytimes.com/2016/12/08/theater/the-dead-1904-review.html: fetch deferred (pre-embargo direct-only window), retry at 2026-12-02T01:34:40.111Z: Direct fetch failed: 403\nerror: show-score: https://timeout.com/newyork/blog/theater-review-the-dead-1904-invites-audiences-to-a-joycean-party-120816: lane writer: write refused (date_implausible)\nerror: show-score: https://hollywoodreporter.com/review/dead-1904-954670: fetch deferred (pre-embargo direct-only window), retry at 2026-12-02T01:34:47.697Z: Direct fetch returned wrong page\nerror: show-score: https://amny.com/entertainment/the-dead-1904-review-a-fun-immersive-production-1.12724987: fetch deferred (pre-embargo direct-only window), retry at 2026-12-02T01:34:48.405Z: Direct fetch returned wrong page",
+    "severity": "warn",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-02T06:09:42.363Z"
+  },
+  {
     "conditionKey": "review-gap:opening-window:robin-hood-and-the-merry-mandem-off-west-end-2026",
     "title": "Review gap — \"Robin Hood and the Merry Mandem\" missing 1 cited review(s)",
     "description": "Robin Hood and the Merry Mandem (robin-hood-and-the-merry-mandem-off-west-end-2026): 1 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=robin-hood-and-the-merry-mandem-off-west-end-2026 --checkpoint --ingest-missing",
@@ -323,20 +351,6 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-02T03:42:33.525Z"
-  },
-  {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-02.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-02T04:28:38.054Z"
   },
   {
     "conditionKey": "t1-gaps:needs-manual-recovery",
@@ -397,5 +411,50 @@
       }
     ],
     "queuedAt": "2026-12-02T05:06:14.409Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-02.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-02T06:16:25.346Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8658",
+    "title": "Landing blocked: lint-workflows red on land/bro-8658",
+    "description": "land.yml did not land land/bro-8658: the lint-workflows gate went red at c7a1396126. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46819707905",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8658"
+      },
+      {
+        "name": "gate",
+        "value": "lint-workflows"
+      },
+      {
+        "name": "tip",
+        "value": "c7a139612699f1eee0dcd0d6796a0b577d29fd33"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46819707905"
+      }
+    ],
+    "queuedAt": "2026-12-02T06:20:32.490Z"
   }
 ]

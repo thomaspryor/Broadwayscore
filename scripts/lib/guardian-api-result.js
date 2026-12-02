@@ -111,4 +111,52 @@ function guardianContentToResult(content, { show = null } = {}) {
   };
 }
 
-module.exports = { guardianContentToResult, londonDay, titleHtmlFor, apiHeadlineLeadsWithShow, guardianMentionWaiver };
+/**
+ * BRO-8655: write the Content API's webPublicationDate onto a review file fetched by
+ * fetch-guardian-reviews.js. That script read the date for its stale-slug guard and then
+ * dropped it, so a Guardian file whose date was a placeholder kept it for good (Inter Alia
+ * NT 2025: an LLM guess equal to the first preview, 2025-07-10, for a review published
+ * 2025-07-24, and the date recheck had no free source for theguardian.com).
+ *
+ * Same precedence as collect-review-texts.js's Guardian path: an empty or provisional
+ * date (isProvisionalPublishDate: llm-scoring, roundup-article, ...) is replaced; a date
+ * from any other source stays and a different API day is kept as pageDateCandidate.
+ *
+ * @param {object} data  review-texts file contents (mutated)
+ * @param {string|null} webPublicationDate  ISO timestamp from the API
+ * @returns {{action: 'set'|'candidate'|'same'|'none', from?: string|null, to?: string}}
+ */
+function applyGuardianApiDate(data, webPublicationDate) {
+  const day = londonDay(webPublicationDate);
+  if (!data || !day) return { action: 'none' };
+  const { isProvisionalPublishDate } = require('./publish-date-provenance');
+  const provisional = !data.publishDate || isProvisionalPublishDate(data);
+  // A provisional guess that happens to equal the API day still gets the API's provenance.
+  if (data.publishDate === day && !provisional) return { action: 'same' };
+  if (provisional) {
+    const from = data.publishDate || null;
+    data.publishDate = day;
+    data.dateSource = 'page-guardian-api';
+    delete data.pageDateCandidate;
+    delete data.pageDateCandidateSource;
+    return { action: 'set', from, to: day };
+  }
+  data.pageDateCandidate = day;
+  data.pageDateCandidateSource = 'page-guardian-api';
+  return { action: 'candidate', from: data.publishDate, to: day };
+}
+
+/**
+ * BRO-8655 review: a rating-only call that came back not-found or too short must still
+ * record that the date was asked for, or guardian-fetch-eligibility.js (needsApiDate)
+ * re-queues the row on every run. Records webPublicationDate: null once.
+ * @returns {boolean} true when data was changed
+ */
+function markGuardianDateAsked(data, now = new Date()) {
+  if (!data) return false;
+  if (data.guardianApi && 'webPublicationDate' in data.guardianApi) return false;
+  data.guardianApi = { ...(data.guardianApi || {}), webPublicationDate: null, dateAskedAt: now.toISOString() };
+  return true;
+}
+
+module.exports = { guardianContentToResult, applyGuardianApiDate, markGuardianDateAsked, londonDay, titleHtmlFor, apiHeadlineLeadsWithShow, guardianMentionWaiver };

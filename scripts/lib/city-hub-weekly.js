@@ -64,6 +64,12 @@ function planActions(findings) {
   const out = [];
   for (const f of findings) {
     if (!f.fix || f.kind !== 'show' || !f.models.includes('local')) continue;
+    // BRO-8640: `title` is an identity field no data-edit may write (new-fix-plan refused it, so the whole
+    // weekly plan was dropped). A typo goes through retitle-show, which checks the change is cosmetic.
+    if (f.fix.field === 'title') {
+      out.push({ type: 'retitle-show', id: f.id, expectTitle: f.label, newTitle: f.fix.value, reason: `${CLASS_NAME[f.cls]}: ${f.detail}`.slice(0, 300) });
+      continue;
+    }
     out.push({ type: 'data-edit', file: 'shows.json', showId: f.id, field: f.fix.field, newValue: f.fix.value, description: `shows.json: ${f.id}.${f.fix.field} (${CLASS_NAME[f.cls]}: ${f.detail})`.slice(0, 300) });
     if (f.fix.sourceField && f.fix.source) out.push({ type: 'data-edit', file: 'shows.json', showId: f.id, field: f.fix.sourceField, newValue: f.fix.source, description: `shows.json: ${f.id}.${f.fix.sourceField}` });
   }

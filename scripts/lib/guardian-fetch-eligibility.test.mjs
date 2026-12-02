@@ -15,7 +15,7 @@ test('BRO-6964: text but no rating is eligible for a rating-only API call (Billy
 
 test('text and a recorded rating is skipped', () => {
   for (const f of [{ originalScore: '3/5 stars' }, { originalRating: '3/5' }, { starRating: 3 }]) {
-    const r = guardianFetchEligibility({ fullText: TEXT, url: URL_, ...f }, { minTextLength: 500 });
+    const r = guardianFetchEligibility({ fullText: TEXT, url: URL_, publishDate: '2026-10-21', dateSource: 'html-jsonld', ...f }, { minTextLength: 500 });
     assert.equal(r.eligible, false, JSON.stringify(f));
   }
 });
@@ -46,7 +46,7 @@ test('excluded rows and api-has-no-star rows are not fetched again (BRO-6964 rev
   assert.equal(guardianFetchEligibility({ fullText: text, url: 'u', wrongProduction: true }).eligible, false);
   assert.equal(guardianFetchEligibility({ fullText: text, url: 'u', wrongShow: true }).eligible, false);
   assert.equal(guardianFetchEligibility({ fullText: text, url: 'u', duplicateOf: 'a.json' }).eligible, false);
-  const r = guardianFetchEligibility({ fullText: text, url: URL_, guardianApi: { fetchedAt: '2026-01-01', starRating: null, tones: ['tone/reviews'] } });
+  const r = guardianFetchEligibility({ fullText: text, url: URL_, publishDate: '2026-10-21', dateSource: 'html-jsonld', guardianApi: { fetchedAt: '2026-01-01', starRating: null, tones: ['tone/reviews'] } });
   assert.equal(r.eligible, false);
   assert.equal(r.reason, 'api-has-no-star');
 });
@@ -77,4 +77,25 @@ test('BRO-7446: only 404s with nothing fetched does not fail the run; real failu
   assert.equal(shouldFailRun({ fetched: 0, failed: 1, notFound: 1 }), false);
   assert.equal(shouldFailRun({ fetched: 0, failed: 2, notFound: 1 }), true);
   assert.equal(shouldFailRun({ fetched: 1, failed: 3, notFound: 0 }), false);
+});
+
+// BRO-8655: a placeholder date on a file the API never dated gets one rating-only call.
+test('text + rating + llm-scoring date the API never dated: eligible rating-only (reads webPublicationDate)', () => {
+  const data = { url: 'https://www.theguardian.com/stage/2025/jul/24/inter-alia-review', fullText: 'x'.repeat(500),
+    originalScore: '4/5 stars', publishDate: '2025-07-10', dateSource: 'llm-scoring',
+    guardianApi: { fetchedAt: '2026-01-01T00:00:00Z', starRating: 4 } };
+  assert.deepEqual(guardianFetchEligibility(data), { eligible: true, mode: 'rating-only' });
+});
+
+test('placeholder date but the API already answered (webPublicationDate key recorded): not asked again', () => {
+  const data = { url: 'https://www.theguardian.com/stage/2025/jul/24/inter-alia-review', fullText: 'x'.repeat(500),
+    originalScore: '4/5 stars', publishDate: '2025-07-10', dateSource: 'llm-scoring',
+    guardianApi: { fetchedAt: '2026-01-01T00:00:00Z', starRating: 4, webPublicationDate: null } };
+  assert.equal(guardianFetchEligibility(data).eligible, false);
+});
+
+test('text + rating + a page-read date: still skipped', () => {
+  const data = { url: 'https://www.theguardian.com/stage/2025/jul/24/inter-alia-review', fullText: 'x'.repeat(500),
+    originalScore: '4/5 stars', publishDate: '2025-07-24', dateSource: 'html-jsonld' };
+  assert.deepEqual(guardianFetchEligibility(data), { eligible: false, reason: 'has-text-and-rating' });
 });

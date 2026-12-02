@@ -1352,6 +1352,14 @@ async function processRecoveredText(candidate, text, html, archiveData) {
     data = JSON.parse(fs.readFileSync(candidate.filePath, 'utf8'));
   }
 
+  // BRO-8641: a section record's short text is its own section of a multi-show page; the archived
+  // page is the whole page, so "longer" here means other shows' reviews.
+  const sectionKind = require('./lib/gap-acceptance').sectionRecordKind(data);
+  if (sectionKind) {
+    console.log(`    ${sectionKind} record: its text is one section of a multi-show page, not upgrading from the archive`);
+    return false;
+  }
+
   // Length guard for incomplete mode — only accept if meaningfully longer
   if (CONFIG.sourceMode === 'incomplete' && data.fullText) {
     const existingLen = data.fullText.length;

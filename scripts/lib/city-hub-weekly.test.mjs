@@ -53,6 +53,18 @@ test('plan actions: only local show findings with an exact fix, with the source 
   for (const x of a) { assert.equal(x.type, 'data-edit'); assert.equal(x.file, 'shows.json'); assert.ok(!('oldValue' in x)); }
 });
 
+// BRO-8640: the chicago-il W49 title finding. As a data-edit of `title` it was refused by new-fix-plan
+// (identity field), which dropped the whole weekly plan; it must be a retitle-show action instead.
+test('plan actions: a title typo becomes a retitle-show action, never a data-edit of title', () => {
+  const ALLS = { kind: 'show', id: 'alls-well-that-ends-well-regional-2022', label: "All's Well That End's Well", model: 'local', code: 'title-spelling', detail: 'ours "All\'s Well That End\'s Well" (0x) / reviews print "All\'s Well that Ends Well" 3x in 1 texts', fix: { field: 'title', value: "All's Well that Ends Well" } };
+  const a = W.planActions(W.findingsFromFlags([ALLS, OCTET]));
+  assert.equal(a.filter((x) => x.type === 'data-edit' && x.field === 'title').length, 0);
+  const r = a.find((x) => x.type === 'retitle-show');
+  assert.deepEqual({ id: r.id, expectTitle: r.expectTitle, newTitle: r.newTitle }, { id: ALLS.id, expectTitle: "All's Well That End's Well", newTitle: "All's Well that Ends Well" });
+  const { dataEditAllowProblem } = require('./data-edit-action.js');
+  for (const x of a.filter((y) => y.type === 'data-edit')) assert.equal(dataEditAllowProblem(x), null, `${x.field} must be plan-editable`);
+});
+
 test('iso week: one card per city per week', () => {
   assert.equal(W.isoWeek('2026-11-10'), '2026-W46');
   assert.equal(W.isoWeek('2027-01-01'), '2026-W53');

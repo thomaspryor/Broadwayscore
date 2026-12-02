@@ -342,6 +342,13 @@ function processRecoveredText(candidate, text) {
   // Read current source file
   const data = JSON.parse(fs.readFileSync(candidate.filePath, 'utf8'));
 
+  // BRO-8641: a section record's short text is one show's section of a multi-show page, not a gap.
+  const sectionKind = require('./lib/gap-acceptance').sectionRecordKind(data);
+  if (sectionKind) {
+    console.log(`    ${sectionKind} record: its text is one section of a multi-show page, skip`);
+    return false;
+  }
+
   // Length guard — only accept if meaningfully longer than existing
   if (data.fullText && data.fullText.length > 0) {
     const existingLen = data.fullText.length;
