@@ -1,32 +1,21 @@
 {
-  "updatedAt": "2026-12-02T14:08:05.234Z",
-  "processed": 446,
-  "failed": 215,
-  "successRate": "67.5%",
+  "updatedAt": "2026-12-02T14:38:59.769Z",
+  "processed": 542,
+  "failed": 233,
+  "successRate": "69.9%",
   "tierBreakdown": {
-    "playwright": 280,
+    "playwright": 330,
     "amp": 1,
-    "browserbase": 8,
+    "browserbase": 10,
     "directCookies": 0,
-    "scrapingdog": 29,
+    "scrapingdog": 31,
     "scrapingbee": 0,
-    "brightdata": 16,
-    "archiveToday": 35,
-    "archive": 126
+    "brightdata": 19,
+    "archiveToday": 40,
+    "archive": 162
   },
-  "browserbaseSessions": 9,
+  "browserbaseSessions": 11,
   "recentActivity": [
-    {
-      "t": "2026-12-02T10:47:19.398Z",
-      "event": "bb-cookie-inject",
-      "domain": "variety.com"
-    },
-    {
-      "t": "2026-12-02T10:54:03.790Z",
-      "event": "bb-session",
-      "session": "9ed892ad",
-      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
-    },
     {
       "t": "2026-12-02T10:54:04.250Z",
       "event": "bb-cookie-inject",
@@ -128,6 +117,18 @@
       "t": "2026-12-02T14:04:45.065Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-02T14:12:19.289Z",
+      "event": "bb-session",
+      "session": "d92b1422",
+      "url": "https://www.thetimes.co.uk/culture/film/article/jack-ryan-ghost-war-review-john-"
+    },
+    {
+      "t": "2026-12-02T14:17:55.652Z",
+      "event": "bb-session",
+      "session": "869593f8",
+      "url": "https://deadline.com/2026/02/jake-shane-broadway-all-out-comedy-about-ambition-1"
     }
   ]
 }
