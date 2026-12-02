@@ -192,6 +192,8 @@ const EXCLUDED_FILES = new Set([
   'scripts/lib/review-guards.js',
   'scripts/lib/critic-registry-reads.js', // BRO-8543: on the scoring inclusion watchlist
   'scripts/lib/single-verdict-guard.js', // BRO-7050: holds an aggregator-listed review against one classifier verdict
+  'scripts/lib/bww-hub-city.js', // BRO-8643: on the scoring inclusion watchlist
+  'scripts/lib/regional-venue-mismatch.js', // BRO-8643: on the scoring inclusion watchlist
   'scripts/rebuild-all-reviews.js',
   'scripts/lib/date-guard.js',
   'scripts/lib/wrong-production-autoclear.js',
