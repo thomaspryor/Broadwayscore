@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T03:15:57.069Z",
+  "generatedAt": "2026-12-02T03:44:02.494Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -3125,24 +3125,23 @@
       "status": "open",
       "slug": "a-masked-ball-off-west-end-2026",
       "thumbnail": "/images/shows/a-masked-ball-off-west-end-2026/thumbnail.webp",
-      "siteScore": null,
-      "liveScore": 68,
-      "scoreDrift": null,
-      "belowThreshold": true,
-      "reviewsNeeded": 1,
+      "siteScore": 71.67,
+      "liveScore": 72,
+      "scoreDrift": 0.3299999999999983,
+      "belowThreshold": false,
+      "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 2,
-      "t1": 2,
+      "total": 3,
+      "t1": 3,
       "t2": 0,
       "t3": 0,
-      "positive": 2,
+      "positive": 3,
       "mixed": 0,
       "negative": 0,
       "readiness": {
         "ready": false,
         "reasons": [
-          "2/8 total",
-          "T1:2/3",
+          "3/8 total",
           "T2:0/2",
           "hi-conf:2/6"
         ],
@@ -3287,6 +3286,18 @@
           "t2": 0,
           "t3": 0,
           "p": 2,
+          "m": 0,
+          "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-02T03:44:02.494Z",
+          "rc": 3,
+          "s": 71.67,
+          "t1": 3,
+          "t2": 0,
+          "t3": 0,
+          "p": 3,
           "m": 0,
           "n": 0,
           "bc": "waiting"
