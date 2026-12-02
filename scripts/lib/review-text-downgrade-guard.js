@@ -28,7 +28,7 @@
  * named shrink from a silent one.
  * All functions are pure.
  */
-const { recoveredTextDowngrade, isRecoveredText, deliberateTrimMarker } = require('./gap-reopen-cause');
+const { recoveredTextDowngrade, isRecoveredText, deliberateTrimMarker } = require('./recovered-text-rules');
 
 // Below this the stored body is too short for the shrink to be a lost review.
 const MIN_PROTECTED_CHARS = 1000;
