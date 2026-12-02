@@ -90,7 +90,9 @@ jobs:
       - name: Email the report to the owner
         # Scheduled runs have no inputs (empty != 'false' → send); a manual
         # run can pass send_email=false to check a change without a send.
-        if: always() && inputs.send_email != 'false'
+        # BRO-8688: the weekly growth brief replaces this owner email once the repo
+        # variable GROWTH_BRIEF_CUTOVER is 'done'. Reports, history and artifacts keep running.
+        if: always() && inputs.send_email != 'false' && vars.GROWTH_BRIEF_CUTOVER != 'done'
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
