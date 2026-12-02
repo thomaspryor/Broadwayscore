@@ -44,6 +44,35 @@ function reverseCrossMarketExclusion({ data, show, canonicalOutlet, rawOutlet, o
   return { exclude: !cvSaysCorrect && priorRun.shouldFlag, urlIsUK };
 }
 
+// BRO-8673: the rebuild's pre-window date gate (rebuild-all-reviews.js "Skip pre-opening reviews", skippedPreOpening).
+// It runs on publishDate alone, independent of wrongProduction, so a stale humanReviewedWrongProduction:false that
+// hides the flag from explainExclusion cannot hide the exclusion from the rebuild. The predicate must apply it too,
+// or the verifier calls a file includable that the site (correctly) drops. `allShows` is optional: with it, priorRuns
+// housed by a sibling entry are dropped exactly like the rebuild's preWindowPriorRuns.
+function preWindowExclusion(data, show, allShows) {
+  if (!data || !show || !data.publishDate || data.allowEarlyDate || data.routedFromShowId) return false;
+  const { earliestShowDate, evaluatePreWindowInclusion, guardPublishDate } = require('./date-guard');
+  const { isLongRunningProduction } = require('./long-runner-registry');
+  const { isLondonMarket } = require('./venue-classification');
+  if (isLongRunningProduction(show)) return false;
+  const earliest = earliestShowDate(show);
+  if (!earliest) return false;
+  const cat = show.category || 'broadway';
+  const { preWindowExemptPriorRuns } = require('./prior-run-sibling');
+  const verdict = evaluatePreWindowInclusion({
+    pubDate: parseDate(guardPublishDate(data, show).publishDate),
+    showEarliest: new Date(earliest),
+    isFlexCategory: cat === 'off-broadway' || isLondonMarket(cat),
+    priorRuns: Array.isArray(allShows) ? preWindowExemptPriorRuns(show, allShows) : show.priorRuns,
+    tourLegs: show.tourLegs,
+  });
+  if (!verdict.exclude) return false;
+  const { hold, corrob } = require('./date-guard-hold').rebuildPreWindowHold({ review: data, show });
+  // rebuild: a hold excludes too, except cv-affirms-production which includes.
+  if (hold && corrob.signals.includes('cv-affirms-production')) return false;
+  return true;
+}
+
 // The verifier's includable list drives BOTH the scoring and rebuild checks.
 // Use the real rebuild gates in addition to the canonical per-file predicate.
 function explainRecoveryExclusion(data, show, filePath, marketContext) {
@@ -56,6 +85,7 @@ function explainRecoveryExclusion(data, show, filePath, marketContext) {
   if (data.url && !data.humanReviewScore && !data.manualContentTier
       && require('./cross-production-guards').isEvergreenListingUrl(data.url)) return 'listingPageUrl';
   const { normalizeOutlet } = require('./review-normalization');
+  if (preWindowExclusion(data, show, marketContext && marketContext.allShows)) return 'preWindowDate';
   const rawOutlet = (data.outletId || data.outlet || '').toLowerCase();
   if (reverseCrossMarketExclusion({
     data, show, rawOutlet, canonicalOutlet: normalizeOutlet(rawOutlet), ...marketContext,
@@ -63,4 +93,4 @@ function explainRecoveryExclusion(data, show, filePath, marketContext) {
   return null;
 }
 
-module.exports = { resolveRelativeReviewUrl, reverseCrossMarketExclusion, explainRecoveryExclusion };
+module.exports = { preWindowExclusion, resolveRelativeReviewUrl, reverseCrossMarketExclusion, explainRecoveryExclusion };

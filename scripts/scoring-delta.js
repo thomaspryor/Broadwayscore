@@ -39,6 +39,7 @@
 
 'use strict';
 
+const { humanClearsWrongProduction } = require('./lib/review-guards'); // BRO-8673
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const fs = require('fs');
 const path = require('path');
@@ -1066,7 +1067,7 @@ function decideInclusion(review, show, guards, filePath) {
     if (!wrongProductionCleared && review.wrongProduction === true
         && isDatedNote
         && !review.wrongProductionManualClear
-        && review.humanReviewedWrongProduction !== false
+        && !humanClearsWrongProduction(review)
         && !review.allowEarlyDate
         && typeof autoClear.shouldAutoClearStaleDateGuard === 'function'
         && typeof guards.__dateGuard?.evaluateDateGuard === 'function') {
@@ -1085,7 +1086,7 @@ function decideInclusion(review, show, guards, filePath) {
     if (!wrongProductionCleared && review.wrongProduction === true
         && review.wrongProductionReason === 'anticipatory_pre_opening_post'
         && !review.wrongProductionManualClear
-        && review.humanReviewedWrongProduction !== false
+        && !humanClearsWrongProduction(review)
         && !review.allowEarlyDate
         && show?.openingDate
         && typeof autoClear.shouldAutoClearAnticipatoryGrace === 'function') {
@@ -1315,7 +1316,7 @@ function decideInclusion(review, show, guards, filePath) {
   // rebuild-all-reviews.js:3558 and explainExclusion. Without it every
   // wrongProduction:true + wrongProductionManualClear file replayed as excluded.
   const wpHumanCleared = review.wrongProductionManualClear === true || review.wrongProductionOverride === true
-    || review.humanReviewedWrongProduction === false;
+    || humanClearsWrongProduction(review);
   if (review.wrongProduction === true && !wpHumanCleared && !wrongProductionCleared && !inWindowVetoed('wrongProduction') && !laneOk('wrongProduction')) return { included: false, reason: 'wrongProduction' };
   // Collected-before-previews HOLD (BRO-4855) — mirrors the rebuild's flag pass
   // (pre-opening loop, dateless branch): same skip gates (wpAuditOpen, url-
@@ -1327,7 +1328,7 @@ function decideInclusion(review, show, guards, filePath) {
       && review.wrongShow !== true
       && typeof guards.__dateGuard?.shouldFlagCollectedBeforePreviews === 'function'
       && !review.wrongProductionCleared
-      && review.humanReviewedWrongProduction !== false
+      && !humanClearsWrongProduction(review)
       && !guards.shouldSkipWrongProductionAudit(review)
       && !laneOk('wrongProduction')
       && !review.routedFromShowId
@@ -1486,7 +1487,7 @@ function decideInclusion(review, show, guards, filePath) {
     const wpCleared = (wrongProductionCleared
       || review.wrongProductionManualClear === true
       || review.wrongProductionOverride === true
-      || review.humanReviewedWrongProduction === false) && wpLifts;
+      || humanClearsWrongProduction(review)) && wpLifts;
     // BRO-5130: a human clear of the wrongShow / not-a-review verdict that
     // stamped the tier lifts it too. Optional so the baseline guards (which
     // predate the helper) still load.
@@ -1521,7 +1522,7 @@ function decideInclusion(review, show, guards, filePath) {
   // Mirrors rebuild's shouldSkipWrongProductionAudit() + allowCrossMarket/allowEarlyDate semantics.
   const manuallyCleared =
     review.wrongProductionManualClear === true ||
-    review.humanReviewedWrongProduction === false ||
+    humanClearsWrongProduction(review) ||
     review.wrongProductionOverride === true ||
     review.allowCrossMarket === true ||
     review.allowEarlyDate === true;

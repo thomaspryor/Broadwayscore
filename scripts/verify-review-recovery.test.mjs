@@ -14,7 +14,7 @@ const marketContext = {
 const review = {
   outletId: 'london-theatre', criticName: 'Unknown',
   url: 'https://www.londontheatre.co.uk/reviews/review-uncle-vanya',
-  publishDate: '2020-01-24', fullText: 'A review of the acting and direction. '.repeat(30),
+  publishDate: '2024-05-01', fullText: 'A review of the acting and direction. '.repeat(30),
   contentTier: 'complete', wrongProduction: true,
   humanReviewedWrongProduction: false,
   contentVerification: { wrongProduction: false, wrongArticle: false },
@@ -80,7 +80,7 @@ test('dual-market outlets, early-date overrides and non-NYC shows retain exempti
 });
 
 test('a declared prior UK run bypasses the reverse market gate', () => {
-  assert.equal(reverse(review, { ...show, priorRuns: [{
+  assert.equal(reverse({ ...review, publishDate: '2020-01-24' }, { ...show, priorRuns: [{
     venue: 'Harold Pinter Theatre, London', openingDate: '2020-01-01', closingDate: '2020-03-01',
   }] }).exclude, false);
 });

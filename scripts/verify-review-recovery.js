@@ -287,11 +287,13 @@ const includable = [];
 // that symlinks review-texts but NOT shows.json, and without the show record
 // the predicate's show-dependent guards (premature-pre-opening, stale
 // wrongShow) silently no-op and diverge from the real rebuild.
+let allShowsForRecovery; // BRO-8673: the rebuild's preWindowPriorRuns needs every show (sibling-housed priorRuns)
 const showRecord = (() => {
   for (const dir of [ROOT, path.join(__dirname, '..')]) {
     try {
       const j = JSON.parse(fs.readFileSync(path.join(dir, 'data', 'shows.json'), 'utf8'));
-      return (j.shows || j).find(s => s.id === showId);
+      allShowsForRecovery = j.shows || j;
+      return allShowsForRecovery.find(s => s.id === showId);
     } catch { /* try next location */ }
   }
   return undefined;
@@ -304,7 +306,7 @@ for (const [id, outlet] of Object.entries(outletRegistry.outlets)) {
   dualMarketOutlets.add(id);
   for (const alias of outlet.aliases || []) dualMarketOutlets.add(alias.toLowerCase());
 }
-const marketContext = { outletRegionMap: buildOutletRegionMap(outletRegistry), dualMarketOutlets };
+const marketContext = { outletRegionMap: buildOutletRegionMap(outletRegistry), dualMarketOutlets, allShows: allShowsForRecovery };
 
 for (const [file, data] of parsed) {
   const filepath = path.join(REVIEW_TEXTS_DIR, file);

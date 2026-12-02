@@ -89,7 +89,7 @@ const { displayedOriginalRating } = require('./lib/displayed-original-rating');
 const { regionalVenueMismatch } = require('./lib/regional-venue-mismatch');
 const { isNycRoundupExcerptOnLocalShow } = require('./lib/regional-roundup-excerpt-guard');
 const { otherFitsReviewYearBetter, showRunYears } = require('./lib/url-cross-production');
-const { shouldPromoteViaStaleCvReasonFallback, decideEarlyFileExclusion, isRoundupUrl, isLikelyStaleRoundupFlag, isLikelyStaleSuspectedMisattribution, getCriticRegistry, isVenueMismatch, shouldSkipWrongProductionAudit, shouldSkipCrossShowUrlFlag, multiShowSplitGroup, isMultiShowSplitSibling, shouldSkipRoundupAudit, isRoundupPageAsReview, isQuotingRoundupHostUrl, cvBlocksUkWrongProductionAutoClear, buildShowKeywordSet, findShowKeywordInText, checkLlmVerificationAgainstKeywords, pickRerouteTarget, buildMultiProdYearGuard, isIncludableForRebuild, hasIncludableSyndicationPrimary, isRejectedByReasonExclusion, isFullTextWrongAuthorActive, isRejectedAtExclusion, isRegistrationWallStubExclusion, duplicateOfInheritedFlag, duplicateOfRefIsCopy, hasStrongDifferentShowSignal, hasHighConfidenceLlmScore, canonicalizeUrlForDedup, areSameCriticFuzzy, isStaleCvPromotedWrongProduction, isStaleCvPromotedWrongShow, isMisFamilyCvPromotedWrongShow, isStaleGenericHomepageWrongShow, isStaleBulkTitleWrongShow, computeCvIsStale, applyVenueClassificationCarveout, cvWrongProductionIsVenueCarveout, isVenueCarveoutPersistedWrongProduction, isOwnCastEvidencePersistedWrongProduction, isEnsembleCategoryQuibbleRejection, isReviewWithinOwnProductionWindow, isPrematureReviewForUnopenedShow, isNonReviewDemotedByFreshCV, isReviewContentTrustworthy, cvFlagVetoedInWindow, soloVerdictHeld, isNamedNonReviewUrlRecord, isRefusedSubmissionUrlRecord, isCancelledBeforeOpeningShow, isUnverifiableWebSearchRow, isPreviewFirstLookPiece, isCombinedReviewOfOtherMemberOnly, isBodylessAggregatorScoreUncorroborated, cvNonReviewHumanCleared, cvWrongArticleFamily, cvArticleTypeNonReview, cvArticleTypeVerdictIsPartialWindow, cvWrongArticlePromotion, wrongShowCleared, wrongShowExplicitlyCleared, evaluateLateDateGuard, evaluateUrlYearGuard, evaluateDirectorGuard } = require('./lib/review-guards');
+const { humanClearsWrongProduction, shouldPromoteViaStaleCvReasonFallback, decideEarlyFileExclusion, isRoundupUrl, isLikelyStaleRoundupFlag, isLikelyStaleSuspectedMisattribution, getCriticRegistry, isVenueMismatch, shouldSkipWrongProductionAudit, shouldSkipCrossShowUrlFlag, multiShowSplitGroup, isMultiShowSplitSibling, shouldSkipRoundupAudit, isRoundupPageAsReview, isQuotingRoundupHostUrl, cvBlocksUkWrongProductionAutoClear, buildShowKeywordSet, findShowKeywordInText, checkLlmVerificationAgainstKeywords, pickRerouteTarget, buildMultiProdYearGuard, isIncludableForRebuild, hasIncludableSyndicationPrimary, isRejectedByReasonExclusion, isFullTextWrongAuthorActive, isRejectedAtExclusion, isRegistrationWallStubExclusion, duplicateOfInheritedFlag, duplicateOfRefIsCopy, hasStrongDifferentShowSignal, hasHighConfidenceLlmScore, canonicalizeUrlForDedup, areSameCriticFuzzy, isStaleCvPromotedWrongProduction, isStaleCvPromotedWrongShow, isMisFamilyCvPromotedWrongShow, isStaleGenericHomepageWrongShow, isStaleBulkTitleWrongShow, computeCvIsStale, applyVenueClassificationCarveout, cvWrongProductionIsVenueCarveout, isVenueCarveoutPersistedWrongProduction, isOwnCastEvidencePersistedWrongProduction, isEnsembleCategoryQuibbleRejection, isReviewWithinOwnProductionWindow, isPrematureReviewForUnopenedShow, isNonReviewDemotedByFreshCV, isReviewContentTrustworthy, cvFlagVetoedInWindow, soloVerdictHeld, isNamedNonReviewUrlRecord, isRefusedSubmissionUrlRecord, isCancelledBeforeOpeningShow, isUnverifiableWebSearchRow, isPreviewFirstLookPiece, isCombinedReviewOfOtherMemberOnly, isBodylessAggregatorScoreUncorroborated, cvNonReviewHumanCleared, cvWrongArticleFamily, cvArticleTypeNonReview, cvArticleTypeVerdictIsPartialWindow, cvWrongArticlePromotion, wrongShowCleared, wrongShowExplicitlyCleared, evaluateLateDateGuard, evaluateUrlYearGuard, evaluateDirectorGuard } = require('./lib/review-guards');
 const { urlYearsExcludingTitle, urlYearNoteIsShowTitleYear } = require('./lib/show-title-years');
 const { ownShowTextEvidence } = require('./lib/own-show-text-evidence');
 const { canonicalizeCritic } = require('./lib/critic-canonicalization');
@@ -2127,7 +2127,7 @@ const crossShowFingerprints = new Map();
         // Akbar, held by a long-gone 2025-07-01 date).
         if (reviewDate && d.wrongProduction === true &&
             isDatedGuardNote(d.wrongProductionNote) &&
-            !d.wrongProductionManualClear && d.humanReviewedWrongProduction !== false &&
+            !d.wrongProductionManualClear && !humanClearsWrongProduction(d) &&
             !d.allowEarlyDate) {
           // Current run only: a date inside a priorRun/tourLeg is cleared by
           // the prior-run block above, which refuses operator reasons and
@@ -2169,7 +2169,7 @@ const crossShowFingerprints = new Map();
         // just above, so an operator's explicit call is never overridden.
         if (reviewDate && showOpeningDateMap[sid] && d.wrongProduction === true &&
             d.wrongProductionReason === 'anticipatory_pre_opening_post' &&
-            !d.wrongProductionManualClear && d.humanReviewedWrongProduction !== false &&
+            !d.wrongProductionManualClear && !humanClearsWrongProduction(d) &&
             !d.allowEarlyDate) {
           const anticipRecheck = isAnticipatoryPreviewPost(
             reviewDate.toISOString().slice(0, 10),
@@ -2271,7 +2271,7 @@ const crossShowFingerprints = new Map();
         // operator-cleared record now falls through to the manual-clear
         // handling below rather than being skipped here.
         // Gates every content-independent wrongProduction guard below shares.
-        const wpAuditOpen = !d.wrongProductionCleared && d.humanReviewedWrongProduction !== false && !shouldSkipWrongProductionAudit(d) && !laneHolds(d, 'wrongProduction');
+        const wpAuditOpen = !d.wrongProductionCleared && !humanClearsWrongProduction(d) && !shouldSkipWrongProductionAudit(d) && !laneHolds(d, 'wrongProduction');
         // BRO-5015 other-production url guard (flag path); urlOnly skips the
         // publishDate-reading class-G rule for a file whose date is known stale.
         const flagOtherProductionUrl = (rec, opts) => {
@@ -2375,7 +2375,7 @@ const crossShowFingerprints = new Map();
         // the earliest show date is implausible for every market, and the 21d/35d
         // standalone flagger (flag-wrong-production-by-date.js) stays the
         // fine-grained layer with its own UK grace machinery.
-        if (reviewDate && !d.wrongProductionCleared && d.humanReviewedWrongProduction !== false && !shouldSkipWrongProductionAudit(d)) {
+        if (reviewDate && !d.wrongProductionCleared && !humanClearsWrongProduction(d) && !shouldSkipWrongProductionAudit(d)) {
           const preWindow = evaluatePreWindowInclusion({
             pubDate: reviewDate,
             showEarliest,
@@ -2410,7 +2410,7 @@ const crossShowFingerprints = new Map();
               if (safeWriteReview(fp, d)?.wrote !== false) preOpenFlagged++;
             }
           }
-        } else if (!reviewDate && !d.wrongProductionCleared && d.humanReviewedWrongProduction !== false && !shouldSkipWrongProductionAudit(d)) {
+        } else if (!reviewDate && !d.wrongProductionCleared && !humanClearsWrongProduction(d) && !shouldSkipWrongProductionAudit(d)) {
           // Dateless-revival guard: a review with NO usable date escapes every
           // dated guard above and defaults to includable. On a multi-production
           // (revival) title that has NOT yet opened, that is necessarily a
@@ -4163,7 +4163,7 @@ const processShowBody = (showId) => {
       // of what earlier passes may have done in memory.
       // humanReviewedWrongProduction===false means "human verified this IS the correct production"
       // — equivalent to wrongProductionManualClear but used by opening-night correction sessions.
-      if (data.wrongProductionManualClear || data.wrongProductionOverride || data.humanReviewedWrongProduction === false) {
+      if (data.wrongProductionManualClear || data.wrongProductionOverride || humanClearsWrongProduction(data)) {
         data.wrongProduction = false;
       }
       const laneOk = (guard) => laneBypasses(data, guard, { openingDate: showById[showId] && showById[showId].openingDate });
@@ -4177,7 +4177,7 @@ const processShowBody = (showId) => {
         stats.singleVerdictHeld = (stats.singleVerdictHeld || 0) + 1;
       }
       if (data.wrongProduction === true && !laneOk('wrongProduction')) {
-        if (data.wrongProductionManualClear || data.wrongProductionOverride || data.humanReviewedWrongProduction === false) {
+        if (data.wrongProductionManualClear || data.wrongProductionOverride || humanClearsWrongProduction(data)) {
           console.log(`  [NUCLEAR GUARD FAILURE] ${showId}/${file}: wrongProduction=true despite manual clear — FORCING false`);
           data.wrongProduction = false;
         } else if (cvFlagVetoedInWindow(data, showById[showId], 'wrongProduction', {

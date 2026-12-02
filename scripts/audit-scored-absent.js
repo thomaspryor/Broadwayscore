@@ -36,7 +36,7 @@ function run({ root = path.join(__dirname, '..'), argv = process.argv.slice(2), 
     if (!o.isDualMarket) continue;
     dual.add(id); for (const a of o.aliases || []) dual.add(a.toLowerCase());
   }
-  const marketContext = { outletRegionMap: buildOutletRegionMap(registry), dualMarketOutlets: dual };
+  const marketContext = { outletRegionMap: buildOutletRegionMap(registry), dualMarketOutlets: dual, allShows: Array.isArray(shows) ? shows : shows.shows || [] };
   const explain = (d, s, p) => explainRecoveryExclusion(d, s, p, marketContext);
   const textsDir = textsDirOpt || resolveReviewTextsDir();
   const rows = [];

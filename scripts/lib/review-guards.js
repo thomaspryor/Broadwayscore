@@ -962,7 +962,7 @@ function isPrematureReviewForUnopenedShow(data, show, nowMs = Date.now()) {
   if (
     data.wrongProductionManualClear === true ||
     data.wrongProductionOverride === true ||
-    data.humanReviewedWrongProduction === false ||
+    humanClearsWrongProduction(data) ||
     data.allowEarlyDate === true ||
     data.allowCrossMarket === true
   ) return false;
@@ -1003,7 +1003,7 @@ function oldProductionReviewReason(review, show) {
   if (Array.isArray(show.tourLegs) && show.tourLegs.some(l => l && (l.startDate || l.endDate))) return null;
   if (
     review.wrongProductionManualClear === true || review.wrongProductionOverride === true ||
-    review.humanReviewedWrongProduction === false || review.allowEarlyDate === true ||
+    humanClearsWrongProduction(review) || review.allowEarlyDate === true ||
     review.humanReviewedEarlyPublish === true || review.allowCrossMarket === true
   ) return null;
   const du = require('./date-utils');
@@ -2514,7 +2514,7 @@ function wrongShowCleared(data) {
     data.wrongShowOverride === true ||
     data.wrongProductionManualClear === true ||
     data.wrongProductionOverride === true ||
-    data.humanReviewedWrongProduction === false
+    humanClearsWrongProduction(data)
   );
 }
 
@@ -2588,7 +2588,7 @@ function rejectedAtHumanCleared(data) {
   if (
     data.wrongProductionManualClear === true ||
     data.wrongProductionOverride === true ||
-    data.humanReviewedWrongProduction === false
+    humanClearsWrongProduction(data)
   ) return true;
   return wrongShowExplicitlyCleared(data) && _rejectionWasWrongShow(data);
 }
@@ -2770,7 +2770,7 @@ function isLikelyStaleWrongProduction(data, show) {
   // Already manually cleared — don't double-process; the sweep would be a no-op.
   if (data.wrongProductionManualClear === true) return false;
   if (data.wrongProductionOverride === true) return false;
-  if (data.humanReviewedWrongProduction === false) return false;
+  if (humanClearsWrongProduction(data)) return false;
   // Url-proven other production (rebuild BRO-5015 guard): body text cannot
   // refute it, and an LLM clear would exempt the file from the guard for good.
   if (data.wrongProductionReason === 'other-production-url') return false;
@@ -2943,7 +2943,7 @@ function isStaleCvPromotedWrongProduction(data, cvIsStale) {
   // Never re-touch a human/manual decision (and avoid no-op churn).
   if (data.wrongProductionManualClear === true) return false;
   if (data.wrongProductionOverride === true) return false;
-  if (data.humanReviewedWrongProduction === false) return false;
+  if (humanClearsWrongProduction(data)) return false;
 
   // Don't override stronger sibling guards.
   if (data.wrongShow === true) return false;
@@ -3783,6 +3783,19 @@ function isWrongShowUnknownLocked(existing, incoming) {
 }
 
 /**
+ * BRO-8673: is `humanReviewedWrongProduction: false` a REAL human clear?
+ * A later audit remediation (wrongProductionReason `audit-YYYY-MM-DD-prior-production-contamination`) re-sets
+ * wrongProduction:true on files whose ingest had stamped operator-override fields (the stamp IS the contamination).
+ * That stale `false` must not win; only wrongProductionManualClear / wrongProductionOverride (checked separately by
+ * every caller) can clear such a file. One predicate for every site that reads the field, rebuild included.
+ */
+const AUDIT_REMEDIATION_WP_REASON = /^audit-\d{4}-\d{2}-\d{2}-prior-production-contamination$/;
+function humanClearsWrongProduction(data) {
+  if (!data || data.humanReviewedWrongProduction !== false) return false;
+  return !(data.wrongProduction === true && AUDIT_REMEDIATION_WP_REASON.test(String(data.wrongProductionReason || '')));
+}
+
+/**
  * Centralized check for whether the wrong-production audit should skip a review file.
  *
  * Returns true if any of the three "human-verified positive" overrides is set:
@@ -3804,7 +3817,7 @@ function isWrongShowUnknownLocked(existing, incoming) {
 function shouldSkipWrongProductionAudit(data) {
   if (!data || typeof data !== 'object') return false;
   return (
-    data.humanReviewedWrongProduction === false ||
+    humanClearsWrongProduction(data) ||
     data.wrongProductionManualClear === true ||
     data.wrongProductionOverride === true ||
     data.allowCrossMarket === true
@@ -4948,7 +4961,7 @@ function isEligibleForStaleWrongProductionRecovery(data, show) {
   // A human already adjudicated this file — don't second-guess.
   if (data.wrongProductionManualClear === true) return false;
   if (data.wrongProductionOverride === true) return false;
-  if (data.humanReviewedWrongProduction === false) return false;
+  if (humanClearsWrongProduction(data)) return false;
 
   // Recovery already ran (found the current review, or exhausted retries).
   if (data.staleWrongProductionRecovered === true) return false;
@@ -5637,7 +5650,7 @@ function evaluateUrlYearGuard(data, show, guardEntry) {
  * @returns {null | {dirName:string, newerId:string}}
  */
 function evaluateDirectorGuard(data, show, directorMap) {
-  if (!data || !directorMap || data.routedFromShowId || data.humanReviewedWrongProduction === false) return null;
+  if (!data || !directorMap || data.routedFromShowId || humanClearsWrongProduction(data)) return null;
   if (wrongProductionLaneBypass(data, show)) return null;
   const text = (data.fullText || require('./excerpt-fields').getExcerpts(data)[0] || '').toLowerCase();
   if (text.length < 30) return null;
@@ -5999,7 +6012,7 @@ function explainExclusion(data, show, filePath, opts) {
     const placeholderCleared =
       data.wrongProductionManualClear === true ||
       data.wrongProductionOverride === true ||
-      data.humanReviewedWrongProduction === false ||
+      humanClearsWrongProduction(data) ||
       data.humanReviewScore != null ||
       !!(data.llmScore && data.llmScore.score != null);
     if (!placeholderCleared) return 'previewPlaceholder';
@@ -6054,7 +6067,7 @@ function explainExclusion(data, show, filePath, opts) {
     const cleared =
       data.wrongProductionManualClear === true ||
       data.wrongProductionOverride === true ||
-      data.humanReviewedWrongProduction === false ||
+      humanClearsWrongProduction(data) ||
       isFreshWpAutoCleared(data);
     if (!cleared && !cvFlagVetoedInWindow(data, show, 'wrongProduction')) return 'wrongProduction';
   }
@@ -6472,7 +6485,7 @@ function explainExclusion(data, show, filePath, opts) {
     const wpCleared =
       data.wrongProductionManualClear === true ||
       data.wrongProductionOverride === true ||
-      data.humanReviewedWrongProduction === false ||
+      humanClearsWrongProduction(data) ||
       isFreshWpAutoCleared(data);
     const wpBlocking = data.wrongProduction === true && !wpCleared;
     if ((data.wrongShow && !wrongShowExplicitlyCleared(data)) || wpBlocking) return 'wrongContentFlagsUncleared';
@@ -6490,7 +6503,7 @@ function explainExclusion(data, show, filePath, opts) {
     const wpCleared =
       data.wrongProductionManualClear === true ||
       data.wrongProductionOverride === true ||
-      data.humanReviewedWrongProduction === false ||
+      humanClearsWrongProduction(data) ||
       isFreshWpAutoCleared(data);
     const wpLifts = wpCleared && wrongProductionClearLiftsInvalidTier(data);
     if (!wpLifts && !invalidTierClearedByHuman(data)) return 'contentTierInvalid';
@@ -7352,6 +7365,7 @@ function isSyndicatedDuplicateActive(data, filePath) {
 }
 
 module.exports = {
+  humanClearsWrongProduction,
   urlNamesOtherArticle,
   isSyndicatedDuplicateActive,
   isUrlCorrectedAwaitingFreshScore,
