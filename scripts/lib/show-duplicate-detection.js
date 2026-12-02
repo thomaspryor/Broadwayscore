@@ -90,7 +90,9 @@ function undatedStray(a, b) {
   // A run whose closing date has passed is history even if a feed never set status "closed".
   const today = new Date().toISOString().slice(0, 10);
   const live = (s) => !!runStart(s) && s.status !== 'closed' && !(s.closingDate && s.closingDate < today);
-  return (noDates(a) && live(b)) || (noDates(b) && live(a));
+  // The dateless side must itself be a live listing: a closed or cancelled stub is history too.
+  const stub = (s) => noDates(s) && !['closed', 'cancelled', 'canceled', 'archived'].includes(s.status);
+  return (stub(a) && live(b)) || (stub(b) && live(a));
 }
 
 function rawTitleTokens(show) {

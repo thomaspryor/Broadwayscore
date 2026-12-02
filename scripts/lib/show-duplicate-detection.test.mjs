@@ -169,3 +169,11 @@ test('a dateless announcement beside a run whose closing date has passed (status
   ];
   assert.equal(findTitleFragmentDupes(shows).length, 0);
 });
+
+test('a closed dateless stub is not paired with a live dated run', () => {
+  const shows = [
+    show({ id: 'run', title: 'Feeling Afraid As If Something Terrible', venue: 'The Other Palace', status: 'open', previewsStartDate: '2099-11-19', openingDate: '2099-11-27', closingDate: '2099-12-30' }),
+    show({ id: 'old-stub', title: 'Feeling Afraid', venue: 'The Other Palace', status: 'closed', previewsStartDate: null, openingDate: null, closingDate: null }),
+  ];
+  assert.equal(findTitleFragmentDupes(shows).length, 0);
+});
