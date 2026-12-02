@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8626",
   "planId": "f4e9a74d-e6b1-4eec-bbe8-65cba9fbe1dd",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-02T09:00:50.762Z",
   "submitter": {
     "name": null,
@@ -34,5 +34,14 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-02T09:12:24.750Z",
+  "results": [
+    {
+      "action": "ingest-html-handoff",
+      "ok": false,
+      "reason": "ingest-html-handoff: ingest failed (Command failed: /opt/hostedtoolcache/node/22.23.5/x64/bin/node scripts/ingest-review-from-url.js --show=fiddler-on-the-roof-melbourne-regional-2026 --url=https://www.weekendnotes.com/fiddler-on-the-roof-her-majestys-theatre-review/ --html-file=/home/runner/work/_temp/html-handoff-EnShcE/page.html --outlet=weekend-notes --critic=Cate Altamura --publish-date=2026-11-07)"
+    }
+  ],
+  "executedIn": "ci"
 }
