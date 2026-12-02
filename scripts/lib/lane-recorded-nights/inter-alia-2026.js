@@ -120,6 +120,8 @@ function nightNetwork(now, { tribuneSection = laneSources.LANE_SECTION_INDEXES.c
 }
 
 const FULL = 'The courtroom drama turns on a mother\'s conscience, and the central performance carries the evening. '.repeat(30);
+/** A review page as the outlet serves it: dated (article:published_time), body a placeholder. */
+const reviewPage = (k) => `<html><head><meta property="article:published_time" content="${new Date(RELEASE.get(k)).toISOString()}"><title>${headline(k)}</title></head><body><article><h1>${headline(k)}</h1><p>${FULL}</p></article></body></html>`;
 const TB_PAGE = `<html><head><title>Talkin' Broadway Review: Inter Alia</title></head><body><h1>Inter Alia</h1>
   <p>Theatre Review by Howard Miller - December 1, 2026</p><p>${FULL}</p></body></html>`;
 
@@ -132,7 +134,7 @@ function nightPages(now, opts) {
       return { content: TB_PAGE };
     }
     const key = Object.keys(NIGHT_REVIEWS).find((k) => d.canonicalUrl(U[k]) === d.canonicalUrl(url));
-    if (key) { if (now() < RELEASE.get(key)) throw new Error(`404 not found: ${url}`); return { content: FULL }; }
+    if (key) { if (now() < RELEASE.get(key)) throw new Error(`404 not found: ${url}`); return { content: reviewPage(key) }; }
     const out = await net.fetchText(url, o);
     return typeof out === 'string' ? { content: out } : out;
   };
@@ -200,7 +202,12 @@ async function replay(opts = {}) {
   const ledgerDir = path.join(dir, 'ledger');
   const pushedAt = new Map();
   const timers = [];
-  const runTimers = (t) => { for (const x of timers.filter((y) => !y.done && y.at <= t)) { x.done = true; x.fn(); } };
+  const runTimers = (t) => {
+    // A trailing broadcast fires at its own due time, whichever timeline's clock carried past it.
+    for (const x of timers.filter((y) => !y.done && y.at <= t).sort((p, q) => p.at - q.at)) {
+      x.done = true; const prev = cur; cur = { now: () => x.at }; try { x.fn(); } finally { cur = prev; }
+    }
+  };
   const broadcasts = [];
   const deployer = deployPort.createDeployPort({ show: SHOW.id, night: NIGHT, dispatch: async () => site.dispatch(), now: nowAny, log: () => {} });
   const broadcaster = createBroadcastDispatcher({
@@ -239,7 +246,7 @@ async function replay(opts = {}) {
       scoreText: async (text) => ({ score: text ? 70 : 55, extra: {} }),
       makePublishPorts, forkClock, now: () => clock, wait: async (ms) => { clock += ms; runTimers(clock); },
       reviewTextsDir, onDiskUrls: [], onDiskRows: [], showScoreGuards: { urlMap: {}, allShows: [SHOW] }, search: async () => [], decodeImpl: null,
-      tuning: { maxPasses: opts.passes || 50, startedAt: T0, latency: { fetchMs: 3000, scoreMs: 6000 } },
+      tuning: { maxPasses: opts.passes || 50, startedAt: T0, latency: { fetchMs: 3000, scoreMs: 6000 }, ...(opts.maxInflight ? { maxInflight: opts.maxInflight } : {}) },
     });
     const res = await runNight();
     const end = Math.max(clock, ...site.builds.map((b) => b.liveAt)) + MIN;

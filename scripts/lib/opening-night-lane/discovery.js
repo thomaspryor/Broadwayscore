@@ -1212,6 +1212,11 @@ function tbNamedReviewPage(pathname) {
   return /^\/page\/world\/[^/?#]+\.html$/i.test(pathname) && require('../talkinbroadway-index').isReviewHref(`https://www.talkinbroadway.com${pathname}`);
 }
 const TB_DIRECT_PROBE_EVERY_MS = 15 * 60 * 1000;
+// BRO-8680: in the lane's first 75 minutes (it starts just before the embargo) the named pages are probed every 5 minutes.
+// Inter Alia 2026-12-01: the 04:27 probe got a 404, the review was filed minutes later and the next probe, 04:44, was the
+// first to find it, so it went live ~14 minutes after it could have. About 8 extra probes a night, all in the hour that counts.
+const TB_HOT_PROBE_EVERY_MS = 5 * 60 * 1000;
+const TB_HOT_WINDOW_MS = 75 * 60 * 1000;
 // TB is read through Browserbase (BRO-6073): navigation plus the Cloudflare challenge wait runs past 45 s; still under
 // the 90 s pass deadline, which caps it either way.
 const TB_FETCH_TIMEOUT_MS = 75000;
@@ -1241,15 +1246,19 @@ function talkinBroadwayAdapter({
   // Broadway reviews are listed on /page/world/past.html, the page collect-talkinbroadway-index.js reads.
   indexUrls = ['https://www.talkinbroadway.com/page/ob/index.html', 'https://www.talkinbroadway.com/page/world/past.html'],
   directProbeEveryMs = TB_DIRECT_PROBE_EVERY_MS, now = Date.now, fetchTimeoutMs = TB_FETCH_TIMEOUT_MS,
+  hotProbeEveryMs = TB_HOT_PROBE_EVERY_MS, hotWindowMs = TB_HOT_WINDOW_MS,
 } = {}) {
   let lastProbeAt = -Infinity;
+  let firstProbeAt = null; // the lane's first probe: the hot window runs from here
   let found = null; // the verified named page, once one is found
   let cursor = 0; // where the rotation resumes in the name list, when there are more names than TB_PROBE_BATCH
   const blockedCount = new Map(); // name -> blocked fetches so far (never reset, so the cap holds)
   const carryNext = new Set(); // names blocked last time, fetched first at the next probe
   async function probeNamedPages(show, fetchText) {
     if (found) return [found];
-    if (now() - lastProbeAt < directProbeEveryMs) return [];
+    if (firstProbeAt == null) firstProbeAt = now();
+    const every = now() - firstProbeAt < hotWindowMs ? Math.min(hotProbeEveryMs, directProbeEveryMs) : directProbeEveryMs;
+    if (now() - lastProbeAt < every) return [];
     lastProbeAt = now();
     const { buildTbCandidateUrls, verifyTbPage } = require('../tb-direct-url');
     const year = String(show.openingDate || '').slice(0, 4);
