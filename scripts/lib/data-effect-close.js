@@ -137,14 +137,25 @@ const num = (x) => Number(String(x).replace(/[,%\s]/g, ''));
 // exist (BRO-8657). Every backticked `node|bash [flags] scripts/<file>` must be a real file in this checkout
 // (origin/main). Other shapes (npm run, curl, node -e, python) are not checked. PURE (exists is injectable).
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
-const SCRIPT_CMD_RE = /`[^`]*?\b(?:node|bash)\s+((?:-\S+\s+)*)(?:\.\/)?(scripts\/[^\s`;|&$*?<>()]+\.(?:m?js|cjs|sh))[^`]*`/g;
-function missingScriptsIn(value, { root = REPO_ROOT, exists = fs.existsSync } = {}) {
+// Bare or backticked: CMD_RE accepts both shapes, so this must too (Codex ship-check). Globs, ${VAR} and {a,b} are skipped.
+const SCRIPT_CMD_RE = /\b(?:node|bash)\s+((?:-\S+\s+)*)(?:\.\/)?(scripts\/[^\s`;|&$*?<>(){}"']+\.(?:m?js|cjs|sh))/g;
+// Present if it is on disk, OR on the local origin/main ref (a stale worktree must not refuse a landed script),
+// OR gitignored (private/generated scripts exist only in some checkouts). Unresolved git errors count as present.
+function scriptExists(rel, root = REPO_ROOT) {
+  if (fs.existsSync(path.join(root, rel))) return true;
+  try {
+    if (require('./origin-main-path-check.js').pathExistsOnOriginMain(rel, { repo: root }) !== false) return true;
+    require('child_process').execFileSync('git', ['check-ignore', '-q', rel], { cwd: root, stdio: 'ignore', timeout: 10000 });
+    return true; // exit 0 = ignored
+  } catch { return false; }
+}
+function missingScriptsIn(value, { root = REPO_ROOT, exists = (rel) => scriptExists(rel, root) } = {}) {
   const missing = [];
   try {
     for (const m of String(value || '').matchAll(SCRIPT_CMD_RE)) {
       const rel = m[2];
       if (rel.split('/').includes('..')) continue;
-      if (!exists(path.join(root, rel)) && !missing.includes(rel)) missing.push(rel);
+      if (!exists(rel) && !missing.includes(rel)) missing.push(rel);
     }
   } catch { return []; }
   return missing;

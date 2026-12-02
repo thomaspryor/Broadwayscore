@@ -544,3 +544,11 @@ test('BRO-8665: an EFFECT naming a scripts/ file that does not exist is refused;
   assert.equal(gate.allowed, false);
   assert.equal(gate.verdict, 'data-effect-unmeasured');
 });
+
+test('BRO-8665: bare (non-backticked) commands are checked; globs, braces, gitignored and main-only scripts are not wrongly refused', () => {
+  const { missingScriptsIn } = require(path.join(REPO, 'scripts/lib/data-effect-close.js'));
+  assert.deepEqual(missingScriptsIn('1 -> 19 via node scripts/missing-bare.js'), ['scripts/missing-bare.js']);
+  assert.deepEqual(missingScriptsIn('`node scripts/{a,b}.js` `node $ROOT/scripts/x.js` `node scripts/*.js`'), []);
+  assert.deepEqual(missingScriptsIn('`node scripts/scrape-mezzanine-reviews.js`'), []); // gitignored
+  assert.deepEqual(missingScriptsIn('`node scripts/only-on-main.js`', { exists: () => true }), []);
+});
