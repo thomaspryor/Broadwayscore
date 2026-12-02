@@ -86,6 +86,7 @@ function earliestPass(ledgers, key, nowMs = Date.now(), { replay = null, quietHo
   if (replay && replay(key)) return null;
   if (ledgerIsStale(ledgers, nowMs)) return null;
   let latest = null;
+  let unknown = null;
   for (const [k, { entry }] of matchingRows(ledgers, key)) {
     if (!entry || entry.status !== 'open') continue;
     const lastSeen = ts(entry.lastSeen);
@@ -98,12 +99,15 @@ function earliestPass(ledgers, key, nowMs = Date.now(), { replay = null, quietHo
       continue;
     }
     if (quietHours == null) {
-      return { atMs: null, why: `"${k}" is open and needs an explicit resolve; producer cadence is unknown, so no earliest pass time is known` };
+      // Keep scanning: a sibling row's known window is a real lower bound and must not be dropped.
+      unknown = unknown || { atMs: null, why: `"${k}" is open and needs an explicit resolve; producer cadence is unknown, so no earliest pass time is known` };
+      continue;
     }
     const atMs = lastSeen + quietHours * 36e5;
     if (!latest || atMs > latest.atMs) latest = { atMs, why: `"${k}" last fired ${entry.lastSeen}; the router resolves it no earlier than ${quietHours}h after that` };
   }
-  return latest && latest.atMs > nowMs ? latest : null;
+  if (latest && latest.atMs > nowMs) return latest;
+  return unknown;
 }
 
 module.exports = { earliestPass, matchingRows, ledgerIsStale, newestActivity, ts, LEDGER_MAX_AGE_H };
