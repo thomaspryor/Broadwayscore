@@ -37,7 +37,7 @@ function projectCopy(home) {
   return proj;
 }
 const run = (home, env = {}) => spawnSync('bash', [path.join(projectCopy(home), 'scripts/setup-local-data.sh'), '--link-only'], {
-  cwd: home, env: { ...process.env, HOME: home, ...env }, encoding: 'utf8', timeout: 120000,
+  cwd: home, env: { ...process.env, HOME: home, REVIEW_TEXTS_TOKEN: '', GH_TOKEN: '', ...env }, encoding: 'utf8', timeout: 120000,
 });
 
 test('link-only fast-forwards a clean clone that is behind origin', () => {

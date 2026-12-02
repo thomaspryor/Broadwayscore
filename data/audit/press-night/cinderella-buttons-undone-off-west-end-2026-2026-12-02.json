@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "showId": "cinderella-buttons-undone-off-west-end-2026",
+  "night": "2026-12-02",
+  "market": "off-west-end",
+  "embargoAt": "2026-12-02T21:00:00.000Z",
+  "embargoSource": "market-default",
+  "probe": {
+    "startedAt": "2026-12-02T20:30:06.446Z",
+    "endedAt": null,
+    "intervalMin": 5,
+    "samples": 30,
+    "failedSamples": 0,
+    "lastSampleAt": "2026-12-02T22:55:33.739Z",
+    "lastOkSampleAt": "2026-12-02T22:55:33.739Z"
+  },
+  "firstLiveAt": null,
+  "firstLiveBaseline": false,
+  "lastLiveAt": null,
+  "liveCount": 0,
+  "liveCountAt": {
+    "1h": 0,
+    "2h": null,
+    "6h": null
+  },
+  "liveCountSampleAt": {
+    "1h": "2026-12-02T22:00:23.761Z",
+    "2h": null,
+    "6h": null
+  },
+  "firstOutletPublishAt": {
+    "at": null,
+    "precision": "unknown",
+    "source": "prod-rv-publishDate",
+    "tierScope": null
+  },
+  "perReview": [],
+  "dropped": [],
+  "reference": {
+    "2h": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 0,
+      "fetchedAt": "2026-12-02T23:00:24.823Z",
+      "censusNote": "archive only"
+    }
+  },
+  "manualActions": [],
+  "publishedBy": {
+    "path": "regular",
+    "method": "lane-only-decision",
+    "checks": [
+      {
+        "at": "2026-12-02T23:00:24.922Z",
+        "label": "2h",
+        "standDown": false,
+        "reason": "market not lane-only"
+      }
+    ]
+  },
+  "fileState": {
+    "capturedAt": "2026-12-02T23:00:25.596Z",
+    "files": [
+      {
+        "file": "ew--emlyn-travis.json",
+        "outletId": "ew",
+        "outlet": "Entertainment Weekly",
+        "critic": "Emlyn Travis",
+        "firstSeenAt": "2026-09-20T17:04:24.295Z",
+        "scoredAt": null,
+        "publishDate": "2023-03-24",
+        "url": "ew.com/theater/theater-reviews/bad-cinderella-review-andrew-lloyd-webber-musical",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true
+      },
+      {
+        "file": "londontheatredirect--london-theatre-direct-limited.json",
+        "outletId": "londontheatredirect",
+        "outlet": "London Theatre Direct",
+        "critic": "London Theatre Direct Limited",
+        "firstSeenAt": "2026-12-02T01:57:27.207Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-23",
+        "url": "londontheatredirect.com/pantomime/cinderella-buttons-undone-tickets",
+        "includable": false,
+        "reason": "rejectionReason",
+        "syndicatedUnder": null,
+        "rejectionKind": "not_a_review"
+      },
+      {
+        "file": "observer--david-cote.json",
+        "outletId": "observer",
+        "outlet": "Observer",
+        "critic": "David Cote",
+        "firstSeenAt": "2026-09-20T17:04:24.272Z",
+        "scoredAt": null,
+        "publishDate": "2023-03-24",
+        "url": "observer.com/2023/03/review-bad-cinderellas-glass-slipper-more-like-a-moldy-croc",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true
+      },
+      {
+        "file": "theatre-weekly--unknown.json",
+        "outletId": "theatre-weekly",
+        "outlet": "Theatre Weekly",
+        "critic": "Staff Writer",
+        "firstSeenAt": "2026-12-02T01:57:21.604Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-30",
+        "url": "theatreweekly.com/first-look-production-images-released-for-cinderella-buttons-undone-at-charing-cross-theatre",
+        "includable": false,
+        "reason": "rejectionReason",
+        "syndicatedUnder": null,
+        "rejectionKind": "not_a_review"
+      },
+      {
+        "file": "theatreandtonic--eleanor-bywater.json",
+        "outletId": "theatreandtonic",
+        "outlet": "Theatre and Tonic",
+        "critic": "Eleanor Bywater",
+        "firstSeenAt": "2026-12-02T14:48:08.208Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-25",
+        "url": "theatreandtonic.co.uk/blog/cinderella-at-new-wolsey-theatre-ipswich-review",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null
+      },
+      {
+        "file": "whatsonstage--unknown.json",
+        "outletId": "whatsonstage",
+        "outlet": "WhatsOnStage",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-02T06:10:42.858Z",
+        "scoredAt": null,
+        "publishDate": "2026-08-11",
+        "url": "whatsonstage.com/shows/london-theatre/off-west-end-theatre/cinderella-buttons-undone_1729229",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true
+      }
+    ]
+  }
+}

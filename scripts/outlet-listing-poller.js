@@ -338,6 +338,11 @@ const OUTLET_STRATEGY_CONFIG = {
   // unrelated site and /feed/ 404s) serves its reviews as RSS at /all-reviews?format=rss.
   // pageConfirmAll: mixed feed (concerts, opera) and venue addresses name other shows ("Swiss Cottage" matched The Cottage).
   reviewsgate:               { strategy: 'rss', url: 'https://www.reviewsgate.co.uk/all-reviews?format=rss', pageConfirmAll: true },
+  // BRO-8695: Once A Week Theatre (WordPress, Edward Lukes) had no listing strategy, so it was
+  // SERP-only: skipped by the opening-window runs, never surfaced by SERP. Dogstar, Relative Motion
+  // and Are You Even Indian? all arrived days late via audit-aggregator-gap. /feed/ lists the
+  // latest 10 posts, every one a review titled "“Show” at the Venue".
+  onceaweektheatre:          { strategy: 'rss', url: 'https://onceaweektheatre.com/feed/' },
   'partially-obstructed-view': { strategy: 'rss', url: 'https://partially-obstructed-view.blogspot.com/feeds/posts/default' },
   stagebuddy:                { strategy: 'rss', url: 'https://stagebuddy.com/feed', pageConfirmAll: true },
   'the-knockturnal':         { strategy: 'rss', url: 'https://theknockturnal.com/feed/', pageConfirmAll: true },
@@ -1542,7 +1547,7 @@ if (require.main === module) {
 // Exported for scripts/probe-outlet-feeds.js (lists SERP-only outlets) and tests.
 module.exports = {
   configFeedUrls, extraFeedConfig,
-  SKIP_OUTLETS, OUTLET_STRATEGY_CONFIG, WP_API_CONFIG, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
+  SKIP_OUTLETS, OUTLET_STRATEGY_CONFIG, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
   // feed fetchers, reused by scripts/outlet-feed-reconcile.js (BRO-5358)
   fetchViaRss, fetchViaWpApi, fetchViaSitemap, fetchViaListingHtml, fetchViaListingConfig, fetchXmlWithProxyRetry,
   confirmOnPage, loadUnconfirmedCache, isUnconfirmedCached,

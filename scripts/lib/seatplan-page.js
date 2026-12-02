@@ -132,4 +132,16 @@ function orderCandidates(shows, today) {
   return sorted.slice(start).concat(sorted.slice(0, start));
 }
 
-module.exports = { parseSeatplanPage, seatplanPageMatches, sameVenue, orderCandidates, WEEKLY_SLICES };
+/**
+ * This week's sixth of `shows`, in rotation order (BRO-8692). Used for the
+ * re-check of links we already show: re-checking all of them first spent ~59
+ * of a run's ~108 requests before SeatPlan throttled, so only ~30 new shows
+ * were tried against a ~37-show weekly slice and a slice's tail never got a
+ * turn. With a fixed list each link is due once every WEEKLY_SLICES weeks (about that
+ * when links are added or removed, since the slice edges move).
+ */
+function dueThisWeek(shows, today) {
+  return orderCandidates(shows, today).slice(0, Math.ceil(shows.length / WEEKLY_SLICES));
+}
+
+module.exports = { parseSeatplanPage, seatplanPageMatches, sameVenue, orderCandidates, dueThisWeek, WEEKLY_SLICES };

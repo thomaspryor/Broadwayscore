@@ -47,3 +47,22 @@ core_clone_local_work() {
   fi
   return 1
 }
+
+# BRO-8694: the fetch sources for the core-data clone, one per line, best first.
+# The clone's stored origin URL carries no token (proxy clones, stripped tokens). In a cloud
+# session with GH_TOKEN set but the data repo not attached, `git fetch origin` has no
+# credential and dies on "could not read Username", so the clone never refreshed and
+# setup-local-data.sh exited 1 before cloning review texts. With a token set AND origin
+# pointing at the GitHub data repo, the token URL comes first; origin always follows, so a
+# stale token on the Mac still falls back to the keychain/gh credential, and a clone whose
+# origin is a mirror or fork is never refreshed from a different repository.
+# Callers fetch with refspec +main:refs/remotes/origin/main, so origin's URL stays tokenless.
+# Usage: while IFS= read -r src; do git -C "$dir" fetch "$src" +main:refs/remotes/origin/main && break; done < <(core_data_fetch_srcs "$dir")
+core_data_fetch_srcs() {
+  local dir="$1" token="${REVIEW_TEXTS_TOKEN:-${GH_TOKEN:-}}" url
+  url="$(git -C "$dir" config --get remote.origin.url 2>/dev/null || true)"
+  if [ -n "$token" ] && [[ "$url" =~ ^(https://([^@/]*@)?github\.com/|git@github\.com:)thomaspryor/broadway-scorecard-data(\.git)?/?$ ]]; then
+    echo "https://x-access-token:${token}@github.com/thomaspryor/broadway-scorecard-data.git"
+  fi
+  echo origin
+}

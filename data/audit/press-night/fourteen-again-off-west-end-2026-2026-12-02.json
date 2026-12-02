@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "showId": "fourteen-again-off-west-end-2026",
+  "night": "2026-12-02",
+  "market": "off-west-end",
+  "embargoAt": "2026-12-02T21:00:00.000Z",
+  "embargoSource": "market-default",
+  "probe": {
+    "startedAt": "2026-12-02T20:30:06.576Z",
+    "endedAt": null,
+    "intervalMin": 5,
+    "samples": 30,
+    "failedSamples": 0,
+    "lastSampleAt": "2026-12-02T22:55:33.839Z",
+    "lastOkSampleAt": "2026-12-02T22:55:33.839Z"
+  },
+  "firstLiveAt": "2026-12-02T20:30:06.576Z",
+  "firstLiveBaseline": true,
+  "lastLiveAt": "2026-12-02T20:30:06.576Z",
+  "liveCount": 1,
+  "liveCountAt": {
+    "1h": 1,
+    "2h": null,
+    "6h": null
+  },
+  "liveCountSampleAt": {
+    "1h": "2026-12-02T22:00:24.113Z",
+    "2h": null,
+    "6h": null
+  },
+  "firstOutletPublishAt": {
+    "at": null,
+    "precision": "unknown",
+    "source": "prod-rv-publishDate",
+    "tierScope": null
+  },
+  "perReview": [
+    {
+      "key": "monstagigz|mrmonstagigz",
+      "outlet": "Monstagigz",
+      "critic": "mrmonstagigz",
+      "tier": 4,
+      "publishAt": "2026-11-24",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-02T20:30:06.576Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true
+    }
+  ],
+  "dropped": [],
+  "reference": {
+    "2h": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 1,
+      "fetchedAt": "2026-12-02T23:00:29.576Z",
+      "censusNote": "archive only"
+    }
+  },
+  "manualActions": [],
+  "publishedBy": {
+    "path": "regular",
+    "method": "lane-only-decision",
+    "checks": [
+      {
+        "at": "2026-12-02T23:00:29.632Z",
+        "label": "2h",
+        "standDown": false,
+        "reason": "market not lane-only"
+      }
+    ]
+  },
+  "fileState": {
+    "capturedAt": "2026-12-02T23:00:30.137Z",
+    "files": [
+      {
+        "file": "monstagigz--mrmonstagigz.json",
+        "outletId": "monstagigz",
+        "outlet": "Monstagigz",
+        "critic": "mrmonstagigz",
+        "firstSeenAt": "2026-11-24T10:15:01.174Z",
+        "scoredAt": "2026-11-24T10:26:44.900Z",
+        "publishDate": "2026-11-24",
+        "url": "monstagigz.com/2026/11/24/theatre-review-fourteen-again-starring-sally-ann-triplett-ria-jones-and-neil-morrissey-at-the-menier-chocolate-factory",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null
+      },
+      {
+        "file": "theatre-weekly--unknown.json",
+        "outletId": "theatre-weekly",
+        "outlet": "Theatre Weekly",
+        "critic": "Staff Writer",
+        "firstSeenAt": "2026-11-28T10:59:27.858Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-27",
+        "url": "theatreweekly.com/first-look-production-images-released-for-victoria-wood-musical-fourteen-again-at-menier-chocolate-factory",
+        "includable": false,
+        "reason": "rejectionReason",
+        "syndicatedUnder": null,
+        "rejectionKind": "not_a_review"
+      },
+      {
+        "file": "west-end-best-friend--laura-lott.json",
+        "outletId": "west-end-best-friend",
+        "outlet": "West End Best Friend",
+        "critic": "Laura Lott",
+        "firstSeenAt": "2026-11-25T20:40:14.522Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-24",
+        "url": "westendbestfriend.co.uk/news/interview-ria-jones-fourteen-again-menier-chocolate-factory",
+        "includable": false,
+        "reason": "rejectionReason",
+        "syndicatedUnder": null,
+        "rejectionKind": "not_a_review"
+      },
+      {
+        "file": "whatsonstage--alex-wood.json",
+        "outletId": "whatsonstage",
+        "outlet": "WhatsOnStage",
+        "critic": "Alex Wood",
+        "firstSeenAt": "2026-11-26T17:31:33.521Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-26",
+        "url": "whatsonstage.com/news/victoria-wood-and-tom-macraes-fourteen-again-musical-first-look_1738334",
+        "includable": false,
+        "reason": "wrongShow",
+        "syndicatedUnder": null
+      }
+    ]
+  }
+}
