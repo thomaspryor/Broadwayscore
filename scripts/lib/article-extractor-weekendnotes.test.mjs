@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { extractArticleTextFromUrl, extractWeekendNotesBody } = require('./article-extractor.js');
+const { extractArticleTextFromUrl, extractWeekendNotesBody, hasOutletExtractor, isExclusiveExtractorHost } = require('./article-extractor.js');
 
 const prose = (lead) => `${lead} synthetic sentence about a touring musical, its cast and its staging. `.repeat(3).trim();
 
@@ -50,11 +50,37 @@ test('AU page: extracts the <br>-split prose and nothing else', () => {
   assert.doesNotMatch(t, /Posted|follow|%wn|#theatre|Unrelated|Related teaser|Home|<\w/);
 });
 
-test('UK page: drops run-dates h3, image caption, rating glyphs and tag footer', () => {
+test('UK page: drops run-dates h3, image caption and tag footer; keeps the star rating', () => {
   const t = extractArticleTextFromUrl(ukPage, 'https://www.weekendnotes.co.uk/x-review/');
   assert.match(t, /^Opening para/);
-  assert.match(t, /Closing para[^]*staging\.$/);
+  assert.match(t, /Closing para[^]*staging\.\n\nRating: 1\/1 stars$/);
   assert.doesNotMatch(t, /Feb 2019|Photo caption|RATING|-reviews|!date|%wn|#\d/);
+});
+
+test('star line counts filled (9733) vs empty (9734) stars', () => {
+  const stars = '<a href="/x/9733/">#9733</a> ;&amp; '.repeat(4) + '<a href="/x/9734/">#9734</a> ;';
+  const t = extractWeekendNotesBody(ukPage.replace(/RATING: &amp; <a[^]*?;<br>/, `RATING: &amp; ${stars}<br>`));
+  assert.match(t, /Rating: 4\/5 stars$/);
+});
+
+test('an inline #tag link mid-review does not truncate the body (ship-check BRO-8626)', () => {
+  const html = auPage.replace(/(<br>\s*<br>\s*)(Second para)/, '$1See <a href="/t/">#Fiddler</a> news.<br><br>$2');
+  const t = extractWeekendNotesBody(html);
+  assert.match(t, /#Fiddler news/);
+  assert.match(t, /Second para/);
+});
+
+test('a w3-small photo credit mid-body is not taken for the footer', () => {
+  const html = auPage.replace(/(<br>\s*<br>\s*)(Second para)/, '$1<div class="w3-small w3-margin-top">Photo: Jeff Busby</div><br>$2');
+  assert.match(extractWeekendNotesBody(html), /Second para/);
+});
+
+test('WeekendNotes is an outlet + exclusive host (generic pass saved the cookie wall)', () => {
+  for (const u of ['https://www.weekendnotes.com/a/', 'https://www.weekendnotes.co.uk/b/']) {
+    assert.equal(hasOutletExtractor(u), true);
+    assert.equal(isExclusiveExtractorHost(u), true);
+  }
+  assert.equal(isExclusiveExtractorHost('https://notweekendnotes.com/a/'), false);
 });
 
 test('returns null without the byline or footer anchors', () => {

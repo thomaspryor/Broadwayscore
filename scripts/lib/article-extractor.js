@@ -864,24 +864,43 @@ function extractNubNewsBody(html) {
  * returned 0 chars and the Fiddler Melbourne review could never be ingested.
  * Start after the "Posted YYYY-MM-DD by <writer>" byline div (skipping the UK
  * site's <h3> run-dates line), stop at the "<id> - <timestamp>" footer div,
- * and drop image/caption blocks and the trailing %city / #tag footer.
+ * and drop image/caption blocks and the trailing %city / #tag footer. The UK
+ * star line (HTML-entity stars) is kept as "Rating: N/M stars". Exclusive host
+ * (isExclusiveExtractorHost): the generic pass stored the .co.uk cookie-consent
+ * wall as a "complete" review, so a miss here is a failed extraction.
  */
 function extractWeekendNotesBody(html) {
   const src = String(html || '').replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/gi, '');
   const posted = src.match(/Posted\s+\d{4}-\d{2}-\d{2}\s+by[\s\S]*?<\/div>/i);
   if (!posted) return null;
   let body = src.slice(posted.index + posted[0].length);
-  const end = body.search(/<div[^>]*class="[^"]*\bw3-margin-top\s+w3-small\b[^"]*"/i);
+  // Footer anchor: a w3-small div holding "<post id> - <YYYY-MM-DD hh:mm:ss>"
+  // (content-checked, so a w3-small photo credit mid-body is not mistaken for it).
+  const end = body.search(/<div\b[^>]*\bclass="[^"]*\bw3-small\b[^"]*"[^>]*>\s*\d+\s*-\s*\d{4}-\d{2}-\d{2}\b/i);
   if (end < 0) return null;
   body = body.slice(0, end)
     .replace(/^\s*<h3>[\s\S]*?<\/h3>/i, '')
-    .replace(/<div\b[^>]*>(?:(?!<div\b)[\s\S])*?<img\b[\s\S]*?<\/div>\s*<\/div>/gi, ' ');
+    .replace(/<div\b[^>]*>(?:(?!<div\b)[\s\S])*?<img\b[^>]*>(?:(?!<div\b)[\s\S])*?(?:<div\b[^>]*>(?:(?!<\/?div\b)[\s\S])*<\/div>\s*)?<\/div>/gi, ' ');
   const chunks = body.split(/<br\s*\/?>/i);
-  // The footer (%city / #tag links, UK "!date" and broken "RATING: &;" glyph
-  // lines) begins at the first chunk carrying a %/# link; the prose never does.
-  const footer = chunks.findIndex((chunk) => /<a\b[^>]*>\s*[%#][^<]*<\/a>/i.test(chunk));
-  const text = (footer < 0 ? chunks : chunks.slice(0, footer))
-    .map((chunk) => stripHtml(chunk))
+  const tagLink = /<a\b[^>]*>\s*[%#][^<]*<\/a>/i;
+  // UK star line: "RATING: &amp; <a>#9733</a> ;" per star, filled U+2605 (9733) vs empty U+2606 (9734).
+  const ratingOf = (chunk) => {
+    if (!/^\s*RATING:/i.test(stripHtml(chunk))) return null;
+    const full = (chunk.match(/>#9733</g) || []).length;
+    const empty = (chunk.match(/>#9734</g) || []).length;
+    return full + empty ? `Rating: ${full}/${full + empty} stars` : null;
+  };
+  // Footer = the trailing run of chunks that are only %city/#tag links, the
+  // UK "!date" / "-reviews" tag residue, or blank. An inline #link mid-review
+  // is followed by prose, so it is not trailing and never truncates the body.
+  const isFooter = (chunk) => {
+    const t = stripHtml(chunk.replace(new RegExp(tagLink.source, 'gi'), ' ')).trim();
+    return !t || /^!date\b/i.test(t) || /^-?\s*reviews$/i.test(t) || (ratingOf(chunk) !== null);
+  };
+  let cut = chunks.length;
+  while (cut > 0 && isFooter(chunks[cut - 1])) cut--;
+  const text = chunks.slice(0, cut).concat(chunks.slice(cut).filter((c) => ratingOf(c)))
+    .map((chunk) => ratingOf(chunk) || stripHtml(chunk))
     .filter((t) => t && /[a-z]/i.test(t))
     .join('\n\n');
   return text.length >= 300 ? text : null;
@@ -1862,7 +1881,7 @@ function isExclusiveExtractorHost(urlOrHost) {
   const raw = String(urlOrHost || '').trim();
   let h = raw;
   try { h = new URL(/^[a-z]+:\/\//i.test(raw) ? raw : `https://${raw}`).hostname; } catch { /* keep raw */ }
-  return /(?:^|\.)theartsdesk\.com$/i.test(h);
+  return /(?:^|\.)(?:theartsdesk\.com|weekendnotes\.com|weekendnotes\.co\.uk)$/i.test(h);
 }
 
 module.exports = { extractAllBalancedDivsByClass, hasOutletExtractor, effectiveHost, OUTLET_BRANCH_HOSTS, isExclusiveExtractorHost, isDedicatedExtractorHost, extractArticleText, extractStandfirst, extractArticleTextFromUrl, extractPublishDate, stripHtml, stripHtmlKeepParagraphs, extractLsaByline, extractZoxNewsBody, extractVarietyBody, extractNubNewsBody, extractWeekendNotesBody, extractLondonTheatreBody, extractArtsDeskBody, extractToledoBladeBody, extractCurtainUpBody, extractDailyMailBody, dailyMailVerdictValues, extractArcFusionBody, extractStageBody, extractBritishTheatreBody };
