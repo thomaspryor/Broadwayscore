@@ -18,6 +18,9 @@
  * stderr: one status line: `GEMINI-REVIEW: ok|partial|no-reads model=M reads=N partial=N unbundled=N ...`
  *         (reads = files attached, whole or in part), or `MISSING: <why>`, `EMPTY: <why>`, `FAILED: <why>`
  * Exit:   0 review printed | 3 MISSING (fall back) | 1 EMPTY/FAILED
+ * Rules:  for --caller=ship-check the repo-root REVIEW.md (BRO-8686) is
+ *         prepended to the prompt and the status line carries rules=REVIEW.md (or rules=missing).
+ *         Other callers (plan-review) are unchanged and print rules=n/a.
  * Env:    GEMINI_API_KEY (required), GEMINI_REVIEW_MODEL, GEMINI_REVIEW_THINKING (low|medium|high)
  * Never prints the API key.
  */
@@ -33,6 +36,23 @@ const MAX_OUTPUT_TOKENS = 32768; // thinking counts against this; 8192 truncated
 const API = 'https://generativelanguage.googleapis.com/v1beta/models';
 const RETRY_STATUS = new Set([429, 500, 502, 503, 504]);
 const NO_READS_HEADER = 'NOTE: Gemini opened no repository files in this review; treat every file:line claim below as unverified.';
+
+// BRO-8686: code reviews (not plan reviews) check the diff against REVIEW.md. Gemini has no file
+// access, so the text goes into the prompt; Claude and Codex reviewers read the file themselves.
+const RULES_CALLERS = new Set(['ship-check']);
+const RULES_FILE = 'REVIEW.md';
+
+/** The REVIEW.md preamble for a caller: { text, status } where status is REVIEW.md | missing | n/a. */
+function reviewRulesFor(caller, cwd = process.cwd()) {
+  if (!RULES_CALLERS.has(caller)) return { text: '', status: 'n/a' };
+  let body = '';
+  try { body = fs.readFileSync(require('path').join(cwd, RULES_FILE), 'utf8').trim(); } catch { /* missing */ }
+  if (!body) return { text: '', status: 'missing' };
+  return {
+    text: `PROJECT REVIEW RULES (${RULES_FILE}): check the change against every "Always check" rule, do not report the "Do not report" items, and rank findings by "What Important means here".\n\n${body}\n\n---\n\n`,
+    status: RULES_FILE,
+  };
+}
 
 /** The generateContent body. thinking=null leaves thinking at the model default. */
 function buildRequest(text, { thinking = DEFAULT_THINKING, maxOutputTokens = MAX_OUTPUT_TOKENS } = {}) {
@@ -167,7 +187,8 @@ async function main() {
   const onFailedCall = () => { try { if (ledger) ledger.logSessionCall({ provider: 'gemini', model, response: {}, caller }); } catch { /* record only */ } };
 
   const red = redactSecretDiffs(prompt);
-  const r = await review({ text: `${red.text.trimEnd()}\n\n${bundle.text}`, model, key, deadline, thinking, onFailedCall });
+  const rules = reviewRulesFor(caller);
+  const r = await review({ text: `${rules.text}${red.text.trimEnd()}\n\n${bundle.text}`, model, key, deadline, thinking, onFailedCall });
   if (r.fail) return done(1, `${r.empty ? 'EMPTY' : 'FAILED'}: ${r.fail}`);
 
   const parsed = { reads: bundle.given.length + bundle.partial.length, ...r.parsed };
@@ -181,8 +202,8 @@ async function main() {
   const missedChanged = bundle.omitted.filter((o) => !/^untracked|^past the first/.test(o.why)).length;
   const status = parsed.reads === 0 ? 'no-reads' : (truncated || missedChanged > parsed.reads ? 'partial' : 'ok');
   process.stdout.write((parsed.reads === 0 ? NO_READS_HEADER + '\n\n' : '') + parsed.text + cut + '\n');
-  return done(0, `GEMINI-REVIEW: ${status} model=${model} reads=${parsed.reads} partial=${bundle.partial.length} unbundled=${bundle.omitted.length} callers=${bundle.callerLines} tokens=${u.prompt + u.output} usd=${usd == null ? 'unknown' : usd.toFixed(4)} thinking=${r.thinking}${red.dropped.length ? ` withheld=${red.dropped.length}` : ''}`);
+  return done(0, `GEMINI-REVIEW: ${status} model=${model} reads=${parsed.reads} partial=${bundle.partial.length} unbundled=${bundle.omitted.length} callers=${bundle.callerLines} tokens=${u.prompt + u.output} usd=${usd == null ? 'unknown' : usd.toFixed(4)} thinking=${r.thinking} rules=${rules.status}${red.dropped.length ? ` withheld=${red.dropped.length}` : ''}`);
 }
 
-module.exports = { buildRequest, parseResponse, review, redactSecretDiffs, NO_READS_HEADER, DEFAULT_THINKING, MAX_OUTPUT_TOKENS };
+module.exports = { buildRequest, parseResponse, review, redactSecretDiffs, reviewRulesFor, RULES_CALLERS, NO_READS_HEADER, DEFAULT_THINKING, MAX_OUTPUT_TOKENS };
 if (require.main === module) main().catch((e) => { process.stderr.write(`FAILED: ${String((e && e.stack) || e).split('\n')[0].slice(0, 300)}\n`); process.exit(1); });

@@ -38,6 +38,8 @@ on:
       - '.agents/**'
       - '.codex/**'
       - 'scripts/codex/**'
+      # BRO-8686: tests/unit/review-md.test.mjs guards the reviewer rules file
+      - 'REVIEW.md'
       # BRO-7987/BRO-8160: tests/unit/gemini-review.test.mjs requires scripts/gemini/review.js and review-bundle.js
       - 'scripts/gemini/**'
       # scripts/lib/** — single push-path glob covering every file under

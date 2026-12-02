@@ -114,6 +114,8 @@ Launch a single Claude agent (subagent_type "review-panelist") with this prompt:
 >
 > **VERDICT:** Pick ONE — "Ready to implement" / "Fix N correctness blockers first" / "Fix N design blockers first" / "Rethink approach (correctness AND design problems)"
 >
+> If what you are reviewing is code already written (a diff or changed files) rather than a plan, also read `REVIEW.md` at the repo root: check the change against each "Always check" rule, do not report its "Do not report" items, and rank findings by its "What Important means here" (BRO-8686).
+>
 > Under 650 words. Be specific — reference actual file paths, function names, and line numbers. For design issues, ALWAYS quote the existing pattern that the plan should match. Vague advice ("consider maintainability") is not allowed.
 >
 > THE PLAN:

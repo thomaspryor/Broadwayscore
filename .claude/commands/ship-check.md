@@ -203,6 +203,9 @@ Launch reviewers 1 to 4 simultaneously. Save the screenshots to files that can b
    > 8. Did any shared component get modified? If so, check 2-3 other pages that use it — did they break?
    > 9. Are there any new TypeScript `any` types, suppressed errors, or TODO comments that indicate shortcuts?
    >
+   > **PROJECT RULES (BRO-8686):**
+   > 10. Read `REVIEW.md` at the repo root. Check the diff against each "Always check" rule, do not report its "Do not report" items, and rank findings by its "What Important means here".
+   >
    > Reference specific files and line numbers. Under 500 words. Bullet points only.
    >
    > WHAT WAS BUILT: [describe the feature and list key files]
@@ -278,6 +281,8 @@ Launch reviewers 1 to 4 simultaneously. Save the screenshots to files that can b
      6. Backwards compatibility: does this break any existing data, route, query, or API consumer? Search for callers/readers/writers of anything the diff changed.
      7. Failure modes: list 3 concrete scenarios where this code does the wrong thing silently. (Not crashes — silent wrongness.) For each, what would the user see?
 
+     **PROJECT RULES (BRO-8686):** read REVIEW.md at the repo root. Check the diff against each "Always check" rule, do not report its "Do not report" items, and rank findings by its "What Important means here".
+
      Reference specific files (path:line) for every finding. No generic advice. Under 600 words. Bullet points only.
 
      If the diff below ends at the cut marker, it was truncated: the attached files (with their changed lines named) show the rest.
@@ -319,7 +324,7 @@ Launch reviewers 1 to 4 simultaneously. Save the screenshots to files that can b
      rm -f "$CODEX_OUT" "$CODEX_OUT.log"
      ```
      If `CODEX_EMPTY` or `CODEX_REFUSED`: this is a coverage FAILURE, not a pass with nothing to say — do NOT report Codex as having run. Fall through to the exact same gpt-5.4-mini fallback used for MISSING below, and record in the coverage banner that Codex was READY but returned unusable output — `CODEX_EMPTY` means the CLI produced no text (task #1081, flaky-empty-output, not a missing CLI); `CODEX_REFUSED` means Codex explicitly declined to review (task #1320, e.g. blocked by a failed data preflight) — print the `$CODEX_REASON` in the banner either way so it's clear WHY coverage degraded.
-   - MISSING (NOT expected anywhere, cloud included, since BRO-7927; print `ensure-cli.sh`'s reason in the coverage banner as a degraded-review line, e.g. `Codex: MISSING (<reason>), gpt-5.4-mini ran instead`): do NOT drop to a Claude reviewer, which would leave **zero** non-Claude adversarial review. Instead run this SAME adversarial prompt + diff against **gpt-5.4-mini via `api.openai.com`** — reuse reviewer 2's curl mechanics, including its `log-llm-call.js` tee (write `PROMPT_HEAD` + the diff to a temp file, send it as the `user` message, `model: "gpt-5.4-mini"`, check `jq -e '.error'` and surface any error). This preserves a real GPT-family adversarial reviewer. Only if `OPENAI_API_KEY` is also unavailable, fall back to a Claude agent (subagent_type "review-panelist"). Record which reviewer actually ran (Codex / gpt-5.4-mini / Claude) in the coverage banner.
+   - MISSING (NOT expected anywhere, cloud included, since BRO-7927; print `ensure-cli.sh`'s reason in the coverage banner as a degraded-review line, e.g. `Codex: MISSING (<reason>), gpt-5.4-mini ran instead`): do NOT drop to a Claude reviewer, which would leave **zero** non-Claude adversarial review. Instead run this SAME adversarial prompt + diff against **gpt-5.4-mini via `api.openai.com`** — reuse reviewer 2's curl mechanics, including its `log-llm-call.js` tee (write `PROMPT_HEAD` + the diff to a temp file, then append `cat REVIEW.md` to it, because gpt-5.4-mini cannot open repo files (BRO-8686), send it as the `user` message, `model: "gpt-5.4-mini"`, check `jq -e '.error'` and surface any error). This preserves a real GPT-family adversarial reviewer. Only if `OPENAI_API_KEY` is also unavailable, fall back to a Claude agent (subagent_type "review-panelist"). Record which reviewer actually ran (Codex / gpt-5.4-mini / Claude) in the coverage banner.
    **This reviewer challenges the design from a different model family. It reads the diff and the surrounding code, then questions whether the chosen approach is right — not whether it's correct.**
 
 4. **Gemini (with the code attached) — Correctness review (BRO-7987, BRO-8160)** — Run via Bash. A third model family that sees the code: `scripts/gemini/review.js` sends your prompt plus a packed bundle (every changed file's current text with its changed lines named, windows around the changes in a file too big to send whole, and the lines elsewhere that use names the change defines) in one request to models.js GEMINI_REVIEW (gemini-3.8-flash), and logs the spend. Anything that does not fit its budget is listed to the model as OMITTED, which it must name under NOT CHECKED. It replaced an agentic CLI that browsed the repo with file tools and cost about $190 a day (BRO-8160). Codex challenges the design; this one hunts correctness bugs, so the two overlap little.
