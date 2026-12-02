@@ -707,6 +707,19 @@ describe('isContextDependentQuote', () => {
     assert.strictEqual(isContextDependentQuote('That is emphatically not the case with Skylight, thrillingly revived.', { showTitle: 'Skylight' }), false);
     assert.strictEqual(isContextDependentQuote('Despite this elaborate choreography, Arden’s production works only intermittently.', { showTitle: 'A Few Good Men' }), true);
   });
+  test('BRO-8671: "in that" / "which is" back-references', () => {
+    for (const q of [
+      'And in that it thoroughly succeeds.',
+      'In that, he succeeds as no one has before.',
+      'In that respect, the play seems like too much of an anomaly for our age.',
+      'Which is one of the dullest I have seen this year.',
+    ]) assert.strictEqual(isContextDependentQuote(q), true, q);
+    for (const q of [
+      'But in that famous sparkly red dress, she looks right at home on Broadway.',
+      'In that moment, Pike is electrifying.',
+    ]) assert.strictEqual(isContextDependentQuote(q), false, q);
+    assert.strictEqual(isContextDependentQuote('Which is pretty much how you are likely to feel after seeing “Waitress.”', { showTitle: 'Waitress' }), false);
+  });
   test('review fixes: FPs, possessive and common-word titles, real sentence-end "Dec."', () => {
     assert.strictEqual(isContextDependentQuote('This is true artistry, a revival for the ages.'), false);
     assert.strictEqual(isContextDependentQuote('This is exactly the kind of musical Broadway needs.'), false);

@@ -249,6 +249,14 @@ const CONTEXT_DEPENDENT_PATTERNS = [
   /^even\s+(?:his|her|their)\s/i,
   // An earlier-named pair: "the verdict rests with the former."
   /\bthe (?:latter|former)(?=\s*[.,;:!?—–]|\s+(?:is|was|are|were|has|had|proves|wins|works)\b)/i,
+  // BRO-8671: "And in that it thoroughly succeeds." (Theater Life, Inter Alia,
+  // shipped 2026-12-01) and "In that respect, ..." point at an aim stated in
+  // the sentence before. Requires a pronoun/article right after, so "But in
+  // that famous sparkly red dress, ..." stays a standalone line.
+  /^(?:and\s+)?in that(?:\s+(?:respect|regard|framework))?\s*,?\s+(?:it|its|she|he|they|this|the)\b/i,
+  // A relative clause opening the quote: "Which is one of the dullest I have
+  // seen this year." A quote that names the show is still kept (namesShowTitle).
+  /^which\s+(?:is|was|means|meant|makes|made)\b/i,
 ];
 
 // A quote that names the show stands on its own even with a back-reference:
