@@ -41,7 +41,10 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          fetch-depth: 0   # git log --since for the "possible cause" lines
+          fetch-depth: 1
+      # A full-history checkout hung past 18 min on this repo; the cause lines need only the last 10 days of commits.
+      - name: Fetch recent history
+        run: git fetch --no-tags --shallow-since="10 days ago" origin main
       - uses: ./.github/actions/setup-node
       # shows.json gives real show names and opening/closing dates. Optional:
       # the brief falls back to slug-built names and "cause unknown".
