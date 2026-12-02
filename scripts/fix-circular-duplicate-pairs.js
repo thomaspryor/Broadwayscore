@@ -115,6 +115,7 @@ function _defaultCriticFor(outletId) {
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { isBylineAttestedInText, normalizeForAttestation } = require('./lib/byline-attestation');
+const { datedPathYear } = require('./lib/show-title-years');
 
 const USAGE = `fix-circular-duplicate-pairs.js — Repairs the circular-duplicateOf class: fileA.duplicateOf=fileB AND.
 
@@ -285,19 +286,6 @@ function dateEpoch(d) {
   if (!raw) return Infinity;
   const t = Date.parse(raw);
   return Number.isFinite(t) ? t : Infinity;
-}
-
-/**
- * Year of a dated url PATH (/2024/dec/17/, /2013/01/31/), else null. Year,
- * month and day segments are all required, so a bare /2024/ or /2024/10/ (an
- * id, an archive bucket) is not a date; the query string and fragment are
- * never read.
- */
-function datedPathUrlYear(url) {
-  let pathname;
-  try { pathname = new URL(String(url || '')).pathname; } catch { return null; }
-  const m = /\/((?:19|20)\d{2})\/(?:0?[1-9]|1[0-2]|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\/(?:0?[1-9]|[12]\d|3[01])(?:\/|$)/i.exec(pathname);
-  return m ? parseInt(m[1], 10) : null;
 }
 
 /**
@@ -472,7 +460,7 @@ function chooseCanonical(aName, aData, bName, bData) {
   // truncated in-year copy never beats the full article; same demotion bar as
   // 2c, so a loser whose name either copy prints is never suppressed here.
   if (!aUnknown && !bUnknown && aSlug !== bSlug && aData && bData && aData.url && aData.url === bData.url) {
-    const urlYear = datedPathUrlYear(aData.url);
+    const urlYear = datedPathYear(aData.url);
     if (urlYear) {
       const aOff = publishYearOffset(aData, urlYear), bOff = publishYearOffset(bData, urlYear);
       if (aOff === 0 && bOff !== null && bOff >= 2 && !bNameSeen) return pick(aName, bName, 'date: only this publishDate matches the url\'s dated path');

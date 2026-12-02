@@ -137,7 +137,21 @@ function urlYearNoteIsShowTitleYear(note, input, url) {
   return !years.some((y) => Math.abs(y - showYear) > 2);
 }
 
+/**
+ * Year of a fully dated url PATH (/stage/2024/dec/17/, /2013/01/31/), else
+ * null (BRO-8648). Year, month and day segments are all required, so a title
+ * year (/1984/), an archive bucket (/2024/10/) or an id is never a date; the
+ * query string and fragment are never read.
+ */
+function datedPathYear(url) {
+  let pathname;
+  try { pathname = new URL(String(url || '')).pathname; } catch { return null; }
+  const m = new RegExp(`/((?:19|20)\\d{2})/${MONTH_TOKEN}/(?:0?[1-9]|[12]\\d|3[01])(?:/|$)`, 'i').exec(pathname);
+  return m ? parseInt(m[1], 10) : null;
+}
+
 module.exports = {
+  datedPathYear,
   showTitleYears,
   isShowTitleYear,
   urlYearNoteIsShowTitleYear,

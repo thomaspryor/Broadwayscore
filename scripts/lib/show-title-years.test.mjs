@@ -151,3 +151,14 @@ test('standalone-guard years: a skipped title year falls back to the YYYYMMDD su
   // Non-title shows: suffix still not read (unchanged behaviour).
   assert.deepEqual(urlYearsExcludingTitle('https://www.broadwayworld.com/article/Review-Hamilton-20141105', 'Hamilton'), []);
 });
+
+test('datedPathYear: only a year/month/day path is a date (BRO-8648)', () => {
+  const { datedPathYear } = require('./show-title-years.js');
+  assert.equal(datedPathYear('https://www.theguardian.com/stage/2024/dec/17/natasha-review'), 2024);
+  assert.equal(datedPathYear('https://www.washingtonpost.com/entertainment/x/2013/01/31'), 2013);
+  assert.equal(datedPathYear('https://e.com/2021/sept/13/x'), 2021);
+  assert.equal(datedPathYear('https://e.com/archive/2021/09/x'), null, 'no day segment');
+  assert.equal(datedPathYear('https://e.com/1984/review'), null, 'title year');
+  assert.equal(datedPathYear('https://e.com/r?from=/2021/09/13/'), null, 'query string is not the path');
+  assert.equal(datedPathYear('not a url'), null);
+});
