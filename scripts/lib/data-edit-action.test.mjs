@@ -245,3 +245,18 @@ test('closingExtensions: chain shape and ordering are enforced (BRO-7252)', () =
   assert.equal(applyDataEdit(mk(), act([ev(null, '2027-07-04'), ev(null, '2027-02-14')])).ok, false, 'chain must increase');
   assert.equal(applyDataEdit(mk(), act([{ ...ev(null, '2027-07-04'), extra: 1 }])).ok, false, 'unknown key refused');
 });
+
+// BRO-8640: the weekly city-hub audit emits title-typo fixes as plan actions; "title" was not editable,
+// so new-fix-plan refused the action and the whole auto-plan was never written.
+test('a plan can fix a title typo but not rename the show (BRO-8640)', () => {
+  assert.equal(dataEditAllowProblem({ file: 'shows.json', field: 'title' }), null);
+  const data = { shows: [{ id: 'alls-well-2022', title: "All's Well That End's Well" }] };
+  const fix = { file: 'shows.json', showId: 'alls-well-2022', field: 'title', oldValue: "All's Well That End's Well", newValue: "All's Well That Ends Well" };
+  const r = applyDataEdit(data, fix);
+  assert.equal(r.ok, true, r.reason);
+  assert.equal(data.shows[0].title, "All's Well That Ends Well");
+  const rename = { shows: [{ id: 'x-2022', title: 'Hamlet' }] };
+  assert.equal(applyDataEdit(rename, { file: 'shows.json', showId: 'x-2022', field: 'title', oldValue: 'Hamlet', newValue: 'Macbeth' }).ok, false);
+  assert.equal(applyDataEdit(rename, { file: 'shows.json', showId: 'x-2022', field: 'title', oldValue: 'Hamlet', newValue: ' Hamlet' }).ok, false);
+  assert.equal(applyDataEdit(rename, { file: 'shows.json', showId: 'x-2022', field: 'title', oldValue: 'Hamlet', newValue: '' }).ok, false);
+});
