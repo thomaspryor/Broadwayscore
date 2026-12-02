@@ -482,11 +482,14 @@ function reserveIndexSlot(key, now = Date.now(), gapMs = INDEX_MIN_GAP_MS) {
   return at - now;
 }
 function resetIndexPacing() { for (const k of Object.keys(nextIndexSlotMs)) delete nextIndexSlotMs[k]; }
-// BRO-8690: a method's whole lookup for one review has a time budget. The
-// nightly measured ~2 min per review (2026-12-02: 282s, 238s, 224s) with one
-// Wayback query allowed 90s and retried; a review that runs out its budget
+// BRO-8690: a method's whole lookup for one review has a time budget (its own
+// time: queueing behind the pacing is added back). The nightly measured ~2 min
+// per review (2026-12-02: 282s, 238s, 224s); a review that runs out its budget
 // leaves the method 'error' (open, retried another night), never "no capture".
-const METHOD_BUDGET_MS = Object.freeze({ OUTLET_SITEMAP: 45000, WAYBACK_CDX: 75000, COMMON_CRAWL: 40000, SERP: 60000 });
+// Sized 2026-12-02: the real queue averages 2.9 Wayback queries a review
+// (median 2, p90 6) and archive.org answered a narrow CDX query in ~60s that
+// day, so 200s is one slow round of a typical review's queries.
+const METHOD_BUDGET_MS = Object.freeze({ OUTLET_SITEMAP: 45000, WAYBACK_CDX: 200000, COMMON_CRAWL: 60000, SERP: 60000 });
 const methodBudgetMs = (m, env = process.env) => {
   const n = Number(env[`GAP_URL_FIND_${m}_BUDGET_MS`]);
   return Number.isFinite(n) && n > 0 ? n : (METHOD_BUDGET_MS[m] || 0);

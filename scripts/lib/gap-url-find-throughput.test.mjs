@@ -70,7 +70,7 @@ test('pool: items the loop already passed are never started', async () => {
 });
 
 test('throughput: 100 searches run ahead of a loop at the default concurrency take ~1/6 of serial time', async () => {
-  assert.equal(urlFindConcurrency({}), 6);
+  assert.equal(urlFindConcurrency({}), 8);
   assert.equal(urlFindConcurrency({ GAP_URL_FIND_CONCURRENCY: '0' }), 0);
   assert.equal(urlFindConcurrency({ GAP_URL_FIND_CONCURRENCY: '50' }), 12);
   // 100 URL_FIND items interleaved with 100 quick other items; each search waits 20ms on "the network".
@@ -87,7 +87,7 @@ test('throughput: 100 searches run ahead of a loop at the default concurrency ta
     return { wall: Date.now() - t0, blocked, done };
   };
   const serial = await run(0);
-  const pooled = await run(6);
+  const pooled = await run(urlFindConcurrency({}));
   assert.equal(serial.done, 100); assert.equal(pooled.done, 100);
   assert.ok(serial.wall >= 100 * SEARCH_MS * 0.9, `serial ${serial.wall}ms`);
   assert.ok(pooled.wall < serial.wall / 3, `pooled ${pooled.wall}ms vs serial ${serial.wall}ms`);
@@ -159,7 +159,7 @@ test('run order: local/one-fetch methods first, slow indexes next, paid SERP las
   assert.equal(UF.URL_FIND_RUN_ORDER[UF.URL_FIND_RUN_ORDER.length - 1], 'SERP');
   assert.ok(UF.URL_FIND_RUN_ORDER.indexOf('SLUG_GUESS') < UF.URL_FIND_RUN_ORDER.indexOf('WAYBACK_CDX'));
   assert.deepEqual(UF.METHODS, ['AGG_LINK', 'OUTLET_SITEMAP', 'WAYBACK_CDX', 'COMMON_CRAWL', 'SERP', 'SLUG_GUESS']);
-  for (const m of ['WAYBACK_CDX', 'COMMON_CRAWL', 'SERP', 'OUTLET_SITEMAP']) assert.ok(UF.methodBudgetMs(m, {}) > 0 && UF.methodBudgetMs(m, {}) <= 90000, m);
+  for (const m of ['WAYBACK_CDX', 'COMMON_CRAWL', 'SERP', 'OUTLET_SITEMAP']) assert.ok(UF.methodBudgetMs(m, {}) > 0 && UF.methodBudgetMs(m, {}) <= 240000, m);
   assert.equal(UF.methodBudgetMs('WAYBACK_CDX', { GAP_URL_FIND_WAYBACK_CDX_BUDGET_MS: '5000' }), 5000);
 });
 

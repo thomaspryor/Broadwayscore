@@ -26,10 +26,10 @@
  * @param {object} o
  * @param {(c:object)=>boolean} o.eligible  which items to search ahead
  * @param {(c:object)=>Promise<any>} o.start  start one search (never rejects into the pool: errors become a result)
- * @param {number} [o.concurrency=6]
+ * @param {number} [o.concurrency=8]
  * @param {number} [o.lookahead]          default 3 x concurrency
  */
-function createUrlFindPool(work, { eligible, start, concurrency = 6, lookahead = null }) {
+function createUrlFindPool(work, { eligible, start, concurrency = 8, lookahead = null }) {
   const conc = Math.max(0, Math.floor(concurrency) || 0);
   const ahead = Math.max(conc, lookahead == null ? conc * 3 : Math.floor(lookahead));
   const idx = [];
@@ -80,11 +80,16 @@ function createUrlFindPool(work, { eligible, start, concurrency = 6, lookahead =
   };
 }
 
-/** Bounded concurrency from env (GAP_URL_FIND_CONCURRENCY, default 6, 0 = serial as before, max 12). Pure. */
+/**
+ * Bounded concurrency from env (GAP_URL_FIND_CONCURRENCY, default 8, 0 = serial
+ * as before, max 12). 8: a review's Wayback lookup is ~3 queries of up to ~60s
+ * (2026-12-02), so 8 in flight is ~8 queries a minute, under the 15 a minute
+ * the index pacing has always allowed, and ~100 reviews in ~40 min. Pure.
+ */
 function urlFindConcurrency(env = process.env) {
   const raw = env.GAP_URL_FIND_CONCURRENCY;
   const n = Number(raw);
-  if (raw == null || String(raw).trim() === '' || !Number.isFinite(n) || n < 0) return 6;
+  if (raw == null || String(raw).trim() === '' || !Number.isFinite(n) || n < 0) return 8;
   return Math.min(12, Math.floor(n));
 }
 
