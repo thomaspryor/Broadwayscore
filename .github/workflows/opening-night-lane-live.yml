@@ -310,6 +310,8 @@ jobs:
           LANE_COMPARATIVE_SETTLE_ENABLED: ${{ vars.LANE_COMPARATIVE_SETTLE_ENABLED }}
           # BRO-6649: each publish batch dispatches the deploy itself (deploy-port.js); gh needs a token for it.
           OPENING_NIGHT_LANE_DEPLOY_DISPATCH: '1'
+          # BRO-8658: each verified-live batch nudges opening-night-broadcast.yml (coalesced, draft only; scripts/lib/broadcast-dispatch.js).
+          OPENING_NIGHT_LANE_BROADCAST_DISPATCH: '1'
           # Per-call and per-review LLM budgets, the poller's values (opening-night-poller.yml, BRO-6549). Without them
           # llm-call-budget.js allows 300s per call and no review budget, so one hung model call stalls every review
           # behind it for up to 5 min on press night (Wanted 2026-11-08 pre-flight review).

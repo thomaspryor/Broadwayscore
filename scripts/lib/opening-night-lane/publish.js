@@ -237,6 +237,8 @@ async function publishLaneReviews({ show, night, rows, ledgerDir, ports, now = (
     }
     await sleep(pollMs);
   }
+  // BRO-8658: tell the broadcast a batch is live so the Resend draft is made/refreshed within minutes (optional port).
+  if ((verified.length || gone.length) && typeof ports.onVerifiedLive === 'function') { try { ports.onVerifiedLive({ show, night, verified }); } catch { /* a missed nudge is covered by the broadcast cron */ } }
   return { merge: { added: merge.added, replaced: merge.replaced, kept: merge.kept, removed: (merge.removed || []).length }, verified, missing: [...pending.values()], dropped, gone, stillLive: [...pendingGone.values()], notRemoved, timedOut, ms: now() - t0 };
 }
 

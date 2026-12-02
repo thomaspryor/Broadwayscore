@@ -158,7 +158,7 @@ function outletName(i) {
  * @param {object|null} p.redditDraft reddit-post-drafts.json drafts[showId]
  * @param {function} p.readNumbers   showId -> {score, reviewCount} as the site shows them, or null
  * @param {function} [p.readReadiness] (showId, market) -> {ready} from broadcast-readiness.js on the show's scored reviews
- *   (West End 12 / Broadway 15 AND an aggregator); absent, the review count alone stands in for it
+ *   (West End 12 / Broadway 10 AND an aggregator); absent, the review count alone stands in for it
  * @param {number} p.nowMs
  */
 function gradeEmails({ show, sentShows = {}, redditDraft = null, readNumbers, readReadiness = null, nowMs }) {
@@ -199,7 +199,7 @@ function gradeEmails({ show, sentShows = {}, redditDraft = null, readNumbers, re
       } else out.push({ kind: 'broadcast', status: 'ok', text: 'opening-night email draft ready' });
     } else if (!due) out.push({ kind: 'broadcast', status: 'pending', text: `opening-night email draft not due until ${dueText}` });
     else {
-      // The draft waits for the workflow's readiness gate (broadcast-readiness.js: West End 12, Broadway 15
+      // The draft waits for the workflow's readiness gate (broadcast-readiness.js: West End 12, Broadway 10
       // scored reviews; BRO-8188 waived the finer score-confidence floors for drafts). Below it no draft is
       // owed yet, so the gap is in the reviews, not the email. Using the finer floor here graded a West End
       // show at 10 reviews a miss while the workflow rightly held it (BRO-8329).

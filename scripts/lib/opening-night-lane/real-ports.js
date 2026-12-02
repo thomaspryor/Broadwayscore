@@ -125,6 +125,9 @@ function createRealPublishPorts({
   // build-deps: ../auto-fix-first.js
   const autoFixGate = autoFixFirstGate || ((o) => require(['..', 'auto-fix-first'].join('/')).gate(o));
   const deployer = dispatcher ? deployPort.createDeployPort({ show, night, dispatch: dispatcher, page: pageAlert, now }) : null;
+  // BRO-8658: opt-in nudge of opening-night-broadcast.yml after each verified-live batch (draft only, coalesced).
+  // build-deps: ../broadcast-dispatch.js
+  const broadcaster = env.OPENING_NIGHT_LANE_BROADCAST_DISPATCH === '1' ? require(['..', 'broadcast-dispatch'].join('/')).createBroadcastDispatcher({ exec, now }) : null;
   const liveFetch = publish.fetchLiveShowFrom(baseUrl, fetchImpl ? { fetchImpl } : {});
 
   return {
@@ -149,6 +152,7 @@ function createRealPublishPorts({
       const present = new Set((doc.rv || []).map((x) => canonicalUrl(x && x.u)).filter(Boolean));
       return { missing: landedUrls.filter((u) => !present.has(canonicalUrl(u))) };
     },
+    onVerifiedLive(info) { if (broadcaster) broadcaster.trigger(info); },
     async deploy(args) { return deployer ? deployer.deploy(args) : { shippedBy: 'core-data push (deploy gate data-changed path)' }; },
     async fetchLiveShow(s) {
       const doc = await liveFetch(s);

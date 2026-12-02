@@ -5,7 +5,7 @@ You are the 3 AM monitor for {{SHOW_ID}} opening night on the Mac Studio. FULL a
    ls data/review-texts/{{SHOW_ID}}/ 2>/dev/null | wc -l
    node -e "const r=require('./data/reviews.json'); const a=Array.isArray(r)?r:(r.reviews||[]); const s=a.filter(x=>x.showId==='{{SHOW_ID}}'&&x.assignedScore!=null); console.log(s.length+' scored of '+a.filter(x=>x.showId==='{{SHOW_ID}}').length+' total')"
 
-   We need 15+ scored with DTLI+BWW for morning broadcast.
+   We need 10+ scored with at least one aggregator (DTLI or BWW) for morning broadcast.
 
 2. Aggregator coverage — run:
    node -e "const r=require('./data/reviews.json'); const a=Array.isArray(r)?r:(r.reviews||[]); const s=a.filter(x=>x.showId==='{{SHOW_ID}}'); console.log('DTLI:', s.filter(x=>x.dtliThumb).length, 'BWW:', s.filter(x=>x.bwwThumb).length)"

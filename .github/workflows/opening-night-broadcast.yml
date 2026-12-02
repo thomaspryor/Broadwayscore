@@ -9,7 +9,7 @@ on:
   #   1. Daily cron at 12:30 UTC (8:30 AM EDT / 7:30 AM EST) — same path as a
   #      create_draft=true dispatch. Creates the Resend draft AND emails the owner a preview so
   #      they can review and hit Send from Resend. All existing gates still apply
-  #      (time ≥ 7 AM ET, readiness ≥ 15 reviews + aggregator, checklist clean).
+  #      (time ≥ 7 AM ET, readiness: Broadway ≥ 10 reviews + aggregator, checklist clean).
   #   2. update-show-status.yml dispatches when a show transitions to open (preview only)
   #   3. Auto-retries after scoring completes (pipeline: gather → rebuild → score → broadcast)
   #   4. Manual dispatch for testing or re-sends
@@ -260,12 +260,12 @@ jobs:
             echo "Time gate passed: $ET_HOUR ET (7 AM ET or later)"
           fi
 
-      - name: Readiness gate — market-aware (Broadway 15+agg, West End 12)
+      - name: Readiness gate — market-aware (Broadway 10+agg, West End 12)
         if: steps.find.outputs.has_shows == 'true' && steps.time_gate.outputs.blocked != 'true'
         id: readiness_gate
         run: |
           # Market-aware readiness gate (scripts/lib/broadcast-readiness.js):
-          #   - Broadway: 15+ scored reviews AND >=1 aggregator (DTLI, BWW, or a lane aggregator row, BRO-6623).
+          #   - Broadway: 10+ scored reviews AND >=1 aggregator (DTLI, BWW, or a lane aggregator row, BRO-6623).
           #   - West End: 12+ scored reviews, NO aggregator requirement (WE reviews
           #     are LLM-scored and never carry DTLI/BWW thumbs; the old Broadway-only
           #     aggregator gate silently excluded every WE show — 2026-06-29).
@@ -427,7 +427,7 @@ jobs:
 
             # Split PENDING (post-readiness-gate) by market for the broadcast/push steps.
             # CRITICAL: must derive from PENDING — not from steps.find.outputs.{broadway,westend} —
-            # otherwise shows that failed the workflow's stricter 15-review readiness gate
+            # otherwise shows that failed the workflow's stricter 10-review readiness gate
             # would still get broadcast via the script's looser internal MIN_REVIEWS=8 (WE).
             node -e "
               const shows = require('./data/shows.json').shows;

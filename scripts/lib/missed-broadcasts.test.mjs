@@ -112,7 +112,7 @@ test('uses the real readiness gate: West End floor is 12', () => {
   assert.strictEqual(find({ reviews: reviewsFor('x-2026', 12) }).length, 1);
 });
 
-test('uses the real readiness gate: Broadway needs 15 AND an aggregator', () => {
+test('uses the real readiness gate: Broadway needs 10 AND an aggregator', () => {
   const bway = show({ id: 'b-2026', category: 'broadway' });
   const plain = reviewsFor('b-2026', 20);
   // 20 scored reviews but no DTLI/BWW aggregator — never qualified, so
@@ -127,8 +127,8 @@ test('uses the real readiness gate: Broadway needs 15 AND an aggregator', () => 
     findMissedBroadcasts({ shows: [bway], sentShows: {}, reviews: withAgg, now: NOW }).length,
     1
   );
-  // ...but 14 reviews + aggregator is still under the Broadway floor of 15.
-  const under = reviewsFor('b-2026', 14).map((r, i) => (i === 0 ? { ...r, dtliThumb: 'up' } : r));
+  // ...but 9 reviews + aggregator is still under the Broadway floor of 10.
+  const under = reviewsFor('b-2026', 9).map((r, i) => (i === 0 ? { ...r, dtliThumb: 'up' } : r));
   assert.deepStrictEqual(
     findMissedBroadcasts({ shows: [bway], sentShows: {}, reviews: under, now: NOW }),
     []
