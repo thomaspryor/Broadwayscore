@@ -582,7 +582,7 @@
     "title": "Data audit failing: Run data validation",
     "description": "The \"Run data validation\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
     "severity": "warning",
-    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46844445558",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46846018771",
     "decision": false,
     "info": false,
     "decisionPrompt": null,
@@ -599,10 +599,10 @@
       },
       {
         "name": "Run",
-        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/46844445558)"
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/46846018771)"
       }
     ],
-    "queuedAt": "2026-12-02T08:56:40.378Z"
+    "queuedAt": "2026-12-02T09:03:22.640Z"
   },
   {
     "conditionKey": "land:land/job/linear-BRO-8664-mx5uzylx",
