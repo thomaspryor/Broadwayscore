@@ -94,7 +94,9 @@ const INLINE_BY_RE = />[Bb]y:?\s+([A-Z][A-Za-z](?:[A-Za-z .'’-]|&rsquo;|&#8217
 const REVIEW_BY_NAME_WORD = String.raw`[A-ZÀ-Þ](?:[A-Za-zÀ-ɏ'’-]|&#8217;|&#x2019;|&rsquo;|&#39;|\.(?=[A-Z]))*\.?`;
 const REVIEW_BY_PARA_RE = new RegExp(String.raw`<p\b[^>]*>[ \t\n]{0,10}Review by[ \t\n]{1,5}(${REVIEW_BY_NAME_WORD}(?:[ \t\n]{1,5}${REVIEW_BY_NAME_WORD}){1,3}?)[ \t\n]{0,5}(?:(?:\.[ \t]{0,3}){2,5}|…|&#8230;|&hellip;)?[ \t\n]{0,10}<`);
 const SIGN_OFF_RE = /<b>\s*(?:--|—)\s*([A-Z][A-Za-z.'’ -]{3,40}?)\s*<\/b>/;
-const PROSE_NOT_A_NAME_RE = /\b(?:date|dates|numbers?|name|title|category|categories|price|popularity|rating|ratings|recommended|highly|stars?|sunday|monday|tuesday|wednesday|thursday|friday|saturday|january|february|march|april|june|july|august|september|october|november|december)\b/i;
+// Browse-menu facets ("<h5>By Region</h5>" in sfcv.org's nav read as critic "Region", BRO-8642;
+// stored "Genre"/"Neighborhood" bylines are the same shape) sit beside the sort words.
+const PROSE_NOT_A_NAME_RE = /\b(?:regions?|genres?|topics?|disciplines?|locations?|venues?|neighbou?rhoods?|boroughs?|sections?|subjects?|date|dates|numbers?|name|title|category|categories|price|popularity|rating|ratings|recommended|highly|stars?|sunday|monday|tuesday|wednesday|thursday|friday|saturday|january|february|march|april|june|july|august|september|october|november|december)\b/i;
 function looksLikeProseName(name) {
   if (NOT_A_PERSON_RE.test(name) || PROSE_NOT_A_NAME_RE.test(name)) return false;
   const words = name.split(/\s+/).filter(Boolean);

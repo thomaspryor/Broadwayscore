@@ -762,6 +762,18 @@ const LISTING_PAGE_URL_PATTERNS = [
   // Ground News /article/ pages summarise other outlets' reviews; the review
   // is the original outlet's URL. 7 counted rows on 2026-11-03, none original.
   { host: /(^|\.)ground\.news$/, path: /^\/article\//i, reason: 'news-aggregator-repost' },
+  // standardtopic.com /story/ pages are AI-generated summaries "from the
+  // reporting listed under Coverage", not reviews (BRO-8642: one filed as an
+  // Evening Standard review of The Music Man tour, byline "Standard Topic").
+  { host: /(^|\.)standardtopic\.com$/, path: /^\/story\//i, reason: 'news-aggregator-repost' },
+  // An outlet's rolling reviews section (/current-reviews/, /reviews/) shows
+  // whatever it reviewed lately, so the stored text is someone else's show by
+  // the next fetch (BRO-8642: ticketholdersla.com/current-reviews/ filed under
+  // Destiny of Desire held Nacho Ate Spiderman and Unassisted Residency,
+  // scored 92). Section root only: /reviews/<slug> stays a review (the any-host
+  // BRO-4956 hub rule below needs a segment before the hub word). A
+  // whole-corpus scan (2026-12-02) found 3 such rows, none a real review.
+  { host: /./, path: /^\/(?:(?:current|latest|recent|new)-)?reviews\/?$/i, reason: 'review-index-page' },
   { host: /(^|\.)proboards\.com$/, path: /./, reason: 'forum-thread' },
   { host: /^forum\.broadwayworld\.com$/, path: /^\/(thread|forum|newcsd)/i, reason: 'forum-thread' },
   { host: /(^|\.)balletcoforum\.com$/, path: /^\/(topic|forum)\b/i, reason: 'forum-thread' },

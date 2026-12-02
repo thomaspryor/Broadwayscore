@@ -73,6 +73,15 @@ test('listingPageUrlReason names every live listing shape with a short reason', 
   assert.ok(listingPageUrlReason('https://www.show-score.com/off-broadway-shows/hamlet'));
   assert.ok(listingPageUrlReason('https://www.show-score.com/shows/hamlet'));
   assert.equal(listingPageUrlReason('https://deadline.com/'), 'bare-host');
+  // BRO-8642: rolling reviews-section roots and AI story summaries.
+  assert.equal(listingPageUrlReason('https://ticketholdersla.com/current-reviews/'), 'review-index-page');
+  assert.equal(listingPageUrlReason('https://www.ticketholdersla.com/current-reviews'), 'review-index-page');
+  assert.equal(listingPageUrlReason('https://www.britishtheatreguide.info/reviews?q=blue+mist'), 'review-index-page');
+  assert.equal(listingPageUrlReason('https://www.standardtopic.com/story/7768/ahmanson-theatre-music-man-review'), 'news-aggregator-repost');
+  // ...but a review under a /reviews/ section, or a slug ending in -review, is not.
+  assert.equal(listingPageUrlReason('https://www.whatsonstage.com/reviews/war-horse-review_1712500/'), null);
+  assert.equal(listingPageUrlReason('https://1minutecritic.com/a-few-good-men-broadway-revival-review/'), null);
+  assert.equal(listingPageUrlReason('https://example.com/2026/11/latest-reviews-roundup/'), null);
   assert.equal(listingPageUrlReason('https://deadline.com'), 'bare-host');
 });
 

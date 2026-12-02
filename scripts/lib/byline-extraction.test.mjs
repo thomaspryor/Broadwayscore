@@ -250,3 +250,16 @@ test('a paragraph that is only "Review by Name . . ." is the byline on Theater P
   assert.equal(extractByline(page('Review by Ken Ludwig')), null);
   assert.equal(extractByline(page('Review by Ken Ludwig'), { outletId: 'broadwayworld' }), null);
 });
+
+// BRO-8642: sfcv.org's browse menu heading "<h5>By Region</h5>" was stored as the
+// critic of an LA Opera Candide review (real critic Jim Farber). Stored bylines
+// "Genre" and "Neighborhood" are the same nav-facet shape.
+test('browse-menu facet headings are not bylines', () => {
+  for (const facet of ['Region', 'Genre', 'Topic', 'Discipline', 'Neighborhood', 'Venue', 'Location', 'Section']) {
+    assert.equal(extractByline(`<li><span class="nav-link"><h5>By ${facet}</h5></span></li>`), null, facet);
+  }
+  // A real inline byline still reads.
+  assert.equal(extractByline('<p>By Jim Farber</p>'), 'Jim Farber');
+  // The facet heading must not mask a later real byline.
+  assert.equal(extractByline('<h5>By Region</h5><p class="byline">By Jim Farber</p>'), 'Jim Farber');
+});
