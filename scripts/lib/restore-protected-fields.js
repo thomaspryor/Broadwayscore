@@ -65,6 +65,7 @@ const MANUAL_FIELDS = [
   'manualContentTier',
   // BRO-8691: the hash-bound corroborated-complete verdict classifyContentTier reads; lost on a rebase, the tier flips back.
   'corroboratedComplete',
+  'corroboratedCompleteClearReason',
   'wrongProductionManualClear',
   'wrongArticleManualClear',
   'wrongShowManualClear',

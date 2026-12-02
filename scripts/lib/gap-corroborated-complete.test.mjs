@@ -100,7 +100,8 @@ test('paywall/blocked classes and teaser stored texts are never closed', () => {
     assert.equal(CC.corroboratedComplete(rows, { review: review(), gapClass }).ok, false, gapClass);
   }
   // hand probe 2026-12-02: american-son-2018/nyt-theater--jonathan-mandell ends "Full review on DC Theatre Scene"
-  for (const tail of [' Full review on DC Theatre Scene', ' Subscribe now to continue reading.', ' Read more...']) {
+  // and therese-raquin-2015 / the-visit-2015 end "Full review in DC Theatre Scene" (post-migration sweep).
+  for (const tail of [' Full review on DC Theatre Scene', ' Full review in DC Theatre Scene', ' Read the full review in Variety', ' Subscribe now to continue reading.', ' Read more...']) {
     const t = `${BODY}${tail}`;
     const p = CC.corroboratedComplete(rows.map((r) => ({ ...r, bytesBefore: t.length })), { review: review({ fullText: t }), gapClass: 'TRUNCATED_OTHER' });
     assert.equal(p.ok, false, tail);
@@ -172,4 +173,37 @@ test('the acceptance gate records body-match evidence on a not-longer refusal', 
   const diff = GA.acceptRecoveredText(existing, { rawText: other, url: URL }, { showId: 'hamlet-2025' });
   assert.equal(diff.code, 'not_longer');
   assert.ok(diff.storedCoverage < 0.1, `coverage ${diff.storedCoverage}`);
+});
+
+test('a breadcrumb the current rule no longer supports is revoked; a sound one holds', () => {
+  const body = 'Nobody applauds the star when she first appears on stage in this staging. '.repeat(6).trim();
+  const mk = (text) => ({ fullText: text, outletId: 'x', corroboratedComplete: { storedHash: CC.storedHash(text) } });
+  assert.equal(CC.breadcrumbToRevoke(mk(body)).revoke, false);
+  const teaser = mk(`${body} Full review in DC Theatre Scene`);
+  assert.equal(CC.breadcrumbToRevoke(teaser).revoke, true);
+  // a stale hash is the classifier's job, not a revoke
+  assert.equal(CC.breadcrumbToRevoke({ ...teaser, fullText: `${teaser.fullText} more` }).revoke, false);
+});
+
+test('a withdrawn verdict or pin is an intentional clear; a later re-close is not', () => {
+  const { isIntentionalClear } = require('./review-write-guard.js');
+  const local = { fullText: 'x', corroboratedCompleteClearReason: { at: '2026-12-02T21:00:00.000Z', reason: 'stored_teaser_marker' } };
+  const older = { corroboratedComplete: { at: '2026-12-02T20:33:23.037Z' }, manualContentTier: 'complete' };
+  assert.equal(isIntentionalClear('corroboratedComplete', local, older), true);
+  assert.equal(isIntentionalClear('manualContentTier', local, older), true);
+  assert.equal(isIntentionalClear('corroboratedComplete', local, { corroboratedComplete: { at: '2026-12-03T03:00:00.000Z' } }), false);
+  assert.equal(isIntentionalClear('corroboratedComplete', { fullText: 'x' }, older), false);
+  assert.equal(isIntentionalClear('manualContentTier', { fullText: 'x' }, older), false);
+});
+
+test('restore-protected-fields keeps a withdrawn verdict withdrawn', () => {
+  const { reconcileProtectedFields } = require('./restore-protected-fields.js');
+  const local = { fullText: 'x', contentTier: 'truncated', corroboratedCompleteClearReason: { at: '2026-12-02T21:00:00.000Z', reason: 'r' } };
+  const remote = { fullText: 'x', contentTier: 'complete', manualContentTier: 'complete', corroboratedComplete: { at: '2026-12-02T20:33:23.037Z', storedHash: 'h' } };
+  reconcileProtectedFields(local, remote, remote);
+  assert.equal(local.manualContentTier, undefined);
+  assert.equal(local.corroboratedComplete, undefined);
+  const bare = { fullText: 'x' };
+  reconcileProtectedFields(bare, remote, remote);
+  assert.equal(bare.manualContentTier, 'complete', 'without the stamp a lost pin is still restored');
 });

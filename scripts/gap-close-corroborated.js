@@ -66,11 +66,28 @@ function main() {
     why[k] = (why[k] || 0) + 1;
     if (proof.ok) hits.push({ key, gapClass: row.gapClass, proof });
   }
+  // Re-check breadcrumbs already written: a tightened rule withdraws earlier closes.
+  const revokes = [];
+  const { listShowDirs } = require('./lib/list-show-dirs');
+  for (const show of listShowDirs(dir, { silent: true })) {
+    if (arg('show') && show !== arg('show')) continue;
+    let files = [];
+    try { files = fs.readdirSync(path.join(dir, show)).filter((f) => f.endsWith('.json')); } catch { continue; }
+    for (const f of files) {
+      let review;
+      try { review = JSON.parse(fs.readFileSync(path.join(dir, show, f), 'utf8')); } catch { continue; }
+      if (!review || !review.corroboratedComplete) continue;
+      const v = CC.breadcrumbToRevoke(review);
+      if (v.revoke) revokes.push({ key: `${show}/${f}`, reason: v.reason });
+    }
+  }
+  if (revokes.length) console.log(`  revoke ${revokes.length} earlier close(s):`);
+  for (const r of revokes.slice(0, 40)) console.log(`  revoke ${r.key}  ${r.reason}`);
   const todo = LIMIT ? hits.slice(0, LIMIT) : hits;
   console.log(`gap-close-corroborated ${APPLY ? 'APPLY' : 'DRY RUN'}: ${hits.length} corroborated complete (${todo.length} this run); ${JSON.stringify(why)}`);
   for (const h of todo.slice(0, 40)) console.log(`  ${h.key}  ${h.gapClass}  ${h.proof.reason}  ${h.proof.sources.map((s) => s.strategy).join('+')}`);
   if (arg('json')) fs.writeFileSync(arg('json'), JSON.stringify({ total: hits.length, why, items: todo.map((h) => ({ key: h.key, gapClass: h.gapClass, rule: h.proof.reason, sources: h.proof.sources })) }, null, 2));
-  if (!APPLY || !todo.length) return 0;
+  if (!APPLY || (!todo.length && !revokes.length)) return 0;
 
   const { withReviewTextsLock } = require('./lib/review-texts-lock');
   const { readReviewForUpdate, persistReviewSnapshot } = require('./lib/persist-review-snapshot');
@@ -94,11 +111,26 @@ function main() {
       written.push(filePath);
     });
   }
-  console.log(`  wrote ${written.length} file(s)`);
+  let revoked = 0;
+  for (const r of revokes) {
+    const filePath = path.join(dir, r.key);
+    withReviewTextsLock(`gap-close-corroborated:revoke:${r.key}`, () => {
+      const data = readReviewForUpdate(filePath);
+      if (!CC.breadcrumbToRevoke(data).revoke) return;
+      delete data.corroboratedComplete;
+      // The withdrawal stamp keeps a rebase restore from putting it back (review-write-guard CLEAR_BREADCRUMBS).
+      data.corroboratedCompleteClearReason = { at: nowIso, reason: r.reason };
+      applyTierResultInMemory(data, classifyTierWriteBack(data).tierResult);
+      persistReviewSnapshot({ filePath, data, trailingNewline: true });
+      written.push(filePath);
+      revoked++;
+    });
+  }
+  console.log(`  wrote ${written.length} file(s) (${revoked} revoked)`);
   if (!written.length) return 0;
   const res = checkpointReviewTexts({
     repoDir: dir, paths: written,
-    message: `data: close ${written.length} corroborated-complete review texts (BRO-8691)`,
+    message: `data: close ${written.length - revoked} / revoke ${revoked} corroborated-complete review texts (BRO-8691)`,
     meta: { source: 'gap-close-corroborated' },
   });
   console.log(`  [checkpoint] committed ${res.committed} pushed ${res.pushed}; ${res.landed.length} landed, ${res.notLanded.length} not landed`);

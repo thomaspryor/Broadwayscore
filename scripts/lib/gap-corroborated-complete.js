@@ -46,7 +46,7 @@ const NO_NEW_PROSE_RE = /no material new prose/;
 const NEED_FAMILIES = 2;
 // Signals that a stored text is a wall/teaser, never complete however many copies agree.
 const TAIL_CHARS = 300;
-const TAIL_POINTER_RE = /read (?:my|the|our) (?:full|complete|entire) [^.]{0,40}review|(?:full|complete) review (?:is )?(?:here|at|on)\b|read (?:my|the|our) (?:full |complete )?review (?:here|at|on)\b|click here to read/i;
+const TAIL_POINTER_RE = /read (?:my|the|our) (?:full|complete|entire) [^.]{0,40}review|(?:full|complete|entire) review (?:is )?(?:here|at|on|in)\b|read (?:my|the|our) (?:full |complete )?review (?:here|at|on|in)\b|click here to read/i;
 const TEASER_SIGNALS = new Set(['paywall_or_login_prompt', 'nyt_bot_stub', 'wsj_paywall_cta']);
 
 /** Same normalisation as gap-plan-order's sha16 (whitespace-collapsed sha1, 16 hex). */
@@ -151,6 +151,21 @@ function corroboratedCompletePatch(review, proof, { nowIso = new Date().toISOStr
 }
 
 /**
+ * Re-check a breadcrumb already on disk against today's stored-text rule. The
+ * closer runs this every night, so tightening the teaser rule withdraws earlier
+ * closes too (therese-raquin-2015 "Full review in DC Theatre Scene", 2026-12-02).
+ * A changed text needs nothing here: the classifier ignores a stale hash.
+ * @returns {{revoke:boolean, reason:string}}
+ */
+function breadcrumbToRevoke(review) {
+  const cc = review && review.corroboratedComplete;
+  if (!cc || !review.fullText || cc.storedHash !== storedHash(review.fullText)) return { revoke: false, reason: 'no_live_breadcrumb' };
+  const sig = storedTextSignals(review.fullText, review.outletId);
+  if (sig.teaser.length) return { revoke: true, reason: `stored_teaser_marker:${sig.teaser.join(',')}` };
+  return { revoke: false, reason: 'holds' };
+}
+
+/**
  * BRO-8691: a paid fetch of the stored url adds nothing once a free copy of the
  * same url (free refetch or archive) already came back no longer than the stored
  * text. Paywalled classes keep it (the free copy there is the teaser).
@@ -163,6 +178,6 @@ function paidFetchRedundant(liveRows, { review, gapClass } = {}) {
 }
 
 module.exports = {
-  corroboratedComplete, corroboratedCompletePatch, rowCorroborates, paidFetchRedundant, storedHash, storedTextSignals,
+  corroboratedComplete, corroboratedCompletePatch, breadcrumbToRevoke, rowCorroborates, paidFetchRedundant, storedHash, storedTextSignals,
   ELIGIBLE_CLASSES, MIN_STORED_COVERAGE, NEED_FAMILIES,
 };

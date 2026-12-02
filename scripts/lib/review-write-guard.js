@@ -145,6 +145,8 @@ const PROTECTED_FIELDS = [
   'manualContentTier',
   // BRO-8691: the hash-bound corroborated-complete verdict classifyContentTier reads; lost on a rebase, the tier flips back.
   'corroboratedComplete',
+  // and its withdrawal stamp (CLEAR_BREADCRUMBS): lost, a restore resurrects the withdrawn verdict/pin.
+  'corroboratedCompleteClearReason',
   'originalScore',
   'originalScoreSource',
   'originalScoreNormalized',
@@ -283,6 +285,8 @@ const PROTECTED_FIELDS = [
   'manualContentTier',
   // BRO-8691: the hash-bound corroborated-complete verdict classifyContentTier reads; lost on a rebase, the tier flips back.
   'corroboratedComplete',
+  // and its withdrawal stamp (CLEAR_BREADCRUMBS): lost, a restore resurrects the withdrawn verdict/pin.
+  'corroboratedCompleteClearReason',
   'designation',
   'isCriticsPick',
   'duplicateOf',
@@ -1129,7 +1133,25 @@ function _textRecoveredFresh(d, committed) {
   return !Number.isFinite(priorAt) || at > priorAt;
 }
 
+// BRO-8691: a corroborated-complete verdict (or the manualContentTier pin its first
+// version wrote) withdrawn by gap-close-corroborated.js. It stamps
+// corroboratedCompleteClearReason {at, reason}; only a copy written no later
+// than that stamp is the withdrawn one. A later re-close (newer `at`) restores
+// normally. Without this a rebuild that rebased over the withdrawal put back
+// 424 pins (review-texts c1378988086, 2026-12-02).
+function _corroboratedCompleteCleared(field) {
+  return (d, c) => {
+    const stamp = d && d.corroboratedCompleteClearReason;
+    if (!stamp || typeof stamp.at !== 'string') return false;
+    if (field === 'manualContentTier') return !c || c.manualContentTier === 'complete';
+    const at = c && c.corroboratedComplete && c.corroboratedComplete.at;
+    return !at || String(at) <= stamp.at;
+  };
+}
+
 const CLEAR_BREADCRUMBS = {
+  corroboratedComplete: _corroboratedCompleteCleared('corroboratedComplete'),
+  manualContentTier: _corroboratedCompleteCleared('manualContentTier'),
   duplicateOf: (d) => !_isEmptyValue(d.duplicateClearReason),
   // duplicateTextOf (task #1624, found by ship-check codebase review): the
   // content-fingerprint dedup pointer shares duplicateClearReason with
