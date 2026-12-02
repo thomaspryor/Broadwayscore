@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { aggregateCharges, aggregateDeploys, billingDayOffsetHours, topServices, parseArgs } = require('./vercel-cost-by-day.js');
+const { aggregateCharges, aggregateDeploys, billingDay, topServices, parseArgs } = require('./vercel-cost-by-day.js');
 
 const rows = [
   { ChargePeriodStart: '2026-11-19T08:00:00.000Z', ServiceName: 'Build CPU', BilledCost: 3.0, ConsumedQuantity: 2000 },
@@ -29,12 +29,12 @@ test('topServices orders by total cost', () => {
   assert.deepEqual(topServices(aggregateCharges(rows), 2), ['Build CPU', 'ISR Writes']);
 });
 
-test('aggregateDeploys counts by UTC day and state, ignoring older ones', () => {
+test('aggregateDeploys counts by billing day and state, ignoring older ones', () => {
   const since = Date.parse('2026-11-20T00:00:00Z');
   const d = aggregateDeploys([
-    { createdAt: Date.parse('2026-11-21T01:00:00Z'), state: 'READY' },
-    { createdAt: Date.parse('2026-11-21T23:59:00Z'), state: 'READY' },
-    { createdAt: Date.parse('2026-11-21T05:00:00Z'), state: 'CANCELED' },
+    { createdAt: Date.parse('2026-11-21T09:00:00Z'), state: 'READY' },
+    { createdAt: Date.parse('2026-11-22T07:59:00Z'), state: 'READY' },
+    { createdAt: Date.parse('2026-11-21T12:00:00Z'), state: 'CANCELED' },
     { createdAt: Date.parse('2026-11-19T05:00:00Z'), state: 'READY' },
     { state: 'READY' },
   ], since);
@@ -46,13 +46,16 @@ test('parseArgs', () => {
   assert.equal(parseArgs(['--days=x']).days, 21);
 });
 
-test('deploys bucket on the billing-day boundary, not UTC midnight', () => {
-  assert.equal(billingDayOffsetHours(rows), 8);
-  assert.equal(billingDayOffsetHours([{ ChargePeriodStart: '2026-10-22T07:00:00.000Z' }]), 7);
-  assert.equal(billingDayOffsetHours([]), 8);
+test('charges and deploys share Los Angeles billing days across DST', () => {
+  // A charge row's start (LA midnight) labels as its own day in both seasons.
+  assert.equal(billingDay(Date.parse('2026-11-19T08:00:00Z')), '2026-11-19'); // PST
+  assert.equal(billingDay(Date.parse('2026-10-22T07:00:00Z')), '2026-10-22'); // PDT
   const d = aggregateDeploys([
-    { createdAt: Date.parse('2026-11-21T03:00:00Z'), state: 'READY' }, // before 08Z -> billing day 11-20
-    { createdAt: Date.parse('2026-11-21T09:00:00Z'), state: 'READY' }, // after 08Z  -> billing day 11-21
-  ], 0, 8);
-  assert.deepEqual(d, { '2026-11-20': { READY: 1 }, '2026-11-21': { READY: 1 } });
+    { createdAt: Date.parse('2026-11-21T03:00:00Z'), state: 'READY' }, // 19:00 PT 11-20
+    { createdAt: Date.parse('2026-11-21T09:00:00Z'), state: 'READY' }, // 01:00 PT 11-21
+    { createdAt: Date.parse('2026-10-22T07:30:00Z'), state: 'READY' }, // 00:30 PDT 10-22
+  ], 0);
+  assert.deepEqual(d, { '2026-11-20': { READY: 1 }, '2026-11-21': { READY: 1 }, '2026-10-22': { READY: 1 } });
+  const c = aggregateCharges([{ ChargePeriodStart: '2026-10-22T07:00:00.000Z', ServiceName: 'X', BilledCost: 1, ConsumedQuantity: 1 }]);
+  assert.deepEqual(Object.keys(c), ['2026-10-22']);
 });

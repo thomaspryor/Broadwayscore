@@ -23,7 +23,11 @@
  */
 'use strict';
 
-const TEAM = process.env.VERCEL_TEAM_ID || 'team_zvgatcxkXdPbfhtHQMOnjpXo';
+const DEFAULT_TEAM = 'team_zvgatcxkXdPbfhtHQMOnjpXo';
+const team = () => process.env.VERCEL_TEAM_ID || DEFAULT_TEAM;
+// Vercel's billing day is a Los Angeles calendar day (00:00 PT, so 08:00Z in
+// winter and 07:00Z in summer). Deploys are labelled the same way.
+const BILLING_TZ = 'America/Los_Angeles';
 
 function parseArgs(argv) {
   const out = { days: 21, qty: false, json: false };
@@ -41,7 +45,9 @@ function aggregateCharges(rows) {
   const byDay = {};
   for (const r of rows) {
     if (!r || !r.ChargePeriodStart || !r.ServiceName) continue;
-    const day = String(r.ChargePeriodStart).slice(0, 10);
+    const t = Date.parse(r.ChargePeriodStart);
+    if (!Number.isFinite(t)) continue;
+    const day = billingDay(t);
     const svc = r.ServiceName;
     byDay[day] = byDay[day] || {};
     const cell = (byDay[day][svc] = byDay[day][svc] || { cost: 0, qty: 0 });
@@ -51,24 +57,19 @@ function aggregateCharges(rows) {
   return byDay;
 }
 
-/** Hour (UTC) at which Vercel's billing day starts, from the charge rows
- *  (08 under PST, 07 under PDT). Defaults to 8. Pure. */
-function billingDayOffsetHours(rows) {
-  for (const r of rows || []) {
-    const m = r && /T(\d{2}):/.exec(String(r.ChargePeriodStart || ''));
-    if (m) return Number(m[1]);
-  }
-  return 8;
+/** Billing-day label (YYYY-MM-DD, Los Angeles calendar day) for an instant.
+ *  A charge row's ChargePeriodStart is LA midnight, so its own label is the
+ *  same function of that instant. Pure. */
+function billingDay(ms) {
+  return new Date(ms).toLocaleDateString('en-CA', { timeZone: BILLING_TZ });
 }
 
-/** Count deployments per billing day per state. A billing day labelled D runs
- *  from D at offsetHours UTC to D+1 at offsetHours UTC, the same window as the
- *  charge row labelled D, so cost and deploys line up on one row. Pure. */
-function aggregateDeploys(deployments, sinceMs, offsetHours = 0) {
+/** Count deployments per billing day per state. Pure. */
+function aggregateDeploys(deployments, sinceMs) {
   const byDay = {};
   for (const d of deployments) {
     if (!d || typeof d.createdAt !== 'number' || d.createdAt < sinceMs) continue;
-    const day = new Date(d.createdAt - offsetHours * 3600e3).toISOString().slice(0, 10);
+    const day = billingDay(d.createdAt);
     byDay[day] = byDay[day] || {};
     byDay[day][d.state] = (byDay[day][d.state] || 0) + 1;
   }
@@ -86,7 +87,7 @@ function topServices(byDay, n = 8) {
 
 async function vercelGet(path, token) {
   const sep = path.includes('?') ? '&' : '?';
-  const res = await fetch(`https://api.vercel.com${path}${sep}teamId=${TEAM}`, {
+  const res = await fetch(`https://api.vercel.com${path}${sep}teamId=${team()}`, {
     headers: { Authorization: `Bearer ${token}` },
     signal: AbortSignal.timeout(90000),
   });
@@ -102,19 +103,20 @@ async function fetchCharges(token, fromIso, toIso) {
 
 async function fetchProdDeploys(token, sinceMs) {
   const all = [];
-  let until = Date.now();
-  const MAX_PAGES = 300;
+  let until = '';
+  const MAX_PAGES = 400;
   let page = 0;
-  for (; page < MAX_PAGES && until > sinceMs; page++) {
-    const res = await vercelGet(`/v6/deployments?limit=100&target=production&until=${until}`, token);
+  let more = true;
+  for (; page < MAX_PAGES && more; page++) {
+    const res = await vercelGet(`/v6/deployments?limit=100&target=production&since=${sinceMs}${until}`, token);
     const j = await res.json();
     const ds = j.deployments || [];
-    if (!ds.length) break;
     all.push(...ds);
-    until = ds[ds.length - 1].createdAt - 1;
+    more = Boolean(j.pagination && j.pagination.next && ds.length);
+    if (more) until = `&until=${j.pagination.next}`;
   }
-  if (page >= MAX_PAGES && until > sinceMs) {
-    console.error(`WARNING: stopped at ${MAX_PAGES} deploy pages; counts before ${new Date(until).toISOString()} are incomplete. Use a smaller --days.`);
+  if (more) {
+    throw new Error(`stopped at ${MAX_PAGES} deploy pages with more remaining; use a smaller --days`);
   }
   return all;
 }
@@ -131,23 +133,23 @@ async function main() {
     console.error('VERCEL_TOKEN not set');
     return 2;
   }
-  // Whole billing days only: probe the offset from a 2-day sample, then align
-  // both ends of the window to it so no first/last row is partial.
+  // Whole billing days only: fetch one extra day of slack, then keep the
+  // --days complete billing days before today's (still open) one.
   const now = Date.now();
-  const probe = await fetchCharges(token, new Date(now - 3 * 864e5).toISOString(), new Date(now - 864e5).toISOString());
-  const off = billingDayOffsetHours(probe);
-  const today = new Date(now - off * 3600e3);
-  const to = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate(), off));
-  const from = new Date(to.getTime() - args.days * 864e5);
-  const [rows, deploysAll] = await Promise.all([
-    fetchCharges(token, from.toISOString(), to.toISOString()),
+  const from = new Date(now - (args.days + 2) * 864e5);
+  const [rows, deploys] = await Promise.all([
+    fetchCharges(token, from.toISOString(), new Date(now).toISOString()),
     fetchProdDeploys(token, from.getTime()),
   ]);
-  const deploys = deploysAll.filter((d) => d.createdAt < to.getTime());
-  const cost = aggregateCharges(rows);
-  const dep = aggregateDeploys(deploys, from.getTime(), billingDayOffsetHours(rows));
+  const todayLabel = billingDay(now);
+  const keep = new Set();
+  for (let i = 1; keep.size < args.days && i < args.days + 3; i++) keep.add(billingDay(now - i * 864e5));
+  keep.delete(todayLabel);
+  const pick = (o) => Object.fromEntries(Object.entries(o).filter(([d]) => keep.has(d)));
+  const cost = pick(aggregateCharges(rows));
+  const dep = pick(aggregateDeploys(deploys, from.getTime()));
   if (args.json) {
-    console.log(JSON.stringify({ from: from.toISOString(), to: to.toISOString(), cost, deploys: dep }, null, 2));
+    console.log(JSON.stringify({ team: team(), days: [...keep].sort(), cost, deploys: dep }, null, 2));
     return 0;
   }
   const svcs = topServices(cost);
@@ -165,12 +167,12 @@ async function main() {
     });
     console.log([d, (cost[d] ? total.toFixed(2) : 'n/a').padStart(6), String(k.READY || 0).padStart(5), String(k.CANCELED || 0).padStart(5), String(k.ERROR || 0).padStart(5), ...cells].join(' '));
   }
-  console.log(`\nDays run ${String(off).padStart(2, '0')}:00Z to ${String(off).padStart(2, '0')}:00Z (Vercel billing day); deploys use the same window.`);
+  console.log(`\nTeam ${team()}. Days are Vercel billing days (Los Angeles calendar days); deploys use the same days.`);
   console.log('Note: 0.00 early in a billing period (21st) can be the included allowance, not lower usage; use --qty.');
   return 0;
 }
 
-module.exports = { aggregateCharges, aggregateDeploys, billingDayOffsetHours, topServices, parseArgs };
+module.exports = { aggregateCharges, aggregateDeploys, billingDay, topServices, parseArgs };
 
 if (require.main === module) {
   main().then((c) => process.exit(c), (e) => { console.error(e.message); process.exit(1); });

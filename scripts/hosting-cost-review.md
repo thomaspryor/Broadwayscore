@@ -10,8 +10,8 @@ This file records the usage drivers, the evidence and how to re-measure.
 Daily cost per Vercel service (from `GET /v1/billing/charges`, FOCUS JSONL) next to
 READY / CANCELED / ERROR production deploys per day. `/v1/usage` rejects every
 date format and `/v1/invoices/upcoming` goes stale mid-cycle, so the charges
-endpoint is the one live per-day source. Billing periods start on the 21st; the
-Pro plan's included allowances are used up first, so a service reads 0.00 for
+endpoint is the one live per-day source. This account's billing period starts on the 21st (observed); the
+Pro plan's included allowances are used up first, so a service shows zero billed cost for
 the first days of a period without its usage dropping (use `--qty`).
 
 ## Vercel usage drivers (period 2026-10-21 to 2026-11-21, then daily to 11-30)
@@ -19,9 +19,9 @@ the first days of a period without its usage dropping (use `--qty`).
 | Line | Period quantity | Driver | Deploy-driven? |
 |---|---|---|---|
 | CDN (edge) requests | 40.1M (prior periods 20.9M, 12.9M) | Site traffic, incl. crawlers. 0.7M-2.2M/day | Partly: 1.7-2.2M/day on heavy deploy days, 0.7-0.9M after deploys fell |
-| Build CPU | 51.7k min (prior 20.0k) | One full build per production deploy | Yes |
+| Build CPU | 51.7k min (prior 20.0k) | Scales with production deploys: about 8 CPU-min per READY deploy in both windows below, although the site is built in CI and uploaded prebuilt (`vercel-deploy.yml`), so this is Vercel-side deploy processing | Yes |
 | Fluid active CPU | 227 h (prior 81 h) | ISR renders and API routes | Partly |
-| ISR writes | 6.6M | First visit to each page after a deploy, plus revalidate timers (12h cast/critic, 24h show) | Weakly: fell ~25% when deploys fell ~80%, so mostly long-tail crawling |
+| ISR writes | 6.6M | First visit to each page after a deploy, plus revalidate timers (12h cast/critic, 24h show) | Weakly: fell ~25% when deploys fell ~85%. Hypothesis (no log drain to confirm): mostly first-visit renders of long-tail pages by crawlers |
 | Fast origin transfer | 358 GB | ISR/function responses | Partly |
 | ISR reads, function invocations, Web Analytics, image optimization | small | | |
 
