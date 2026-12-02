@@ -47,3 +47,19 @@ test('a real move whose path merely contains a wall word still fails', () => {
   assert.equal(classifyProbe('https://a.com/theater/', { status: 301, location: '/arts/privacy-plays/' }).kind, 'moved');
   assert.equal(classifyProbe('https://a.com/theater/', { status: 302, location: '/geo/block?x=1' }).kind, 'redirect-unknown');
 });
+
+test('a page that walls our UA is asked again as a plain client, so a move behind the wall is still found', async () => {
+  const vulture = 'https://www.vulture.com/theater/';
+  const guardian = 'https://www.theguardian.com/stage';
+  const fetchImpl = async (url, opts) => {
+    const bot = opts.headers['User-Agent'].startsWith('BroadwayScorecard');
+    if (url === vulture) return { status: bot ? 403 : 301, headers: { get: () => (bot ? null : '/culture/theater-moved/') } };
+    if (url === guardian) return { status: bot ? 403 : 200, headers: { get: () => null } };
+    return { status: 200, headers: { get: () => null } };
+  };
+  const out = await probeLaneSources({ id: 'x-2026', title: 'X', category: 'broadway', market: 'broadway' }, { fetchImpl });
+  const v = out.find((x) => x.url === vulture);
+  assert.equal(v.ok, false); assert.equal(v.kind, 'moved'); assert.equal(v.blockedFirst, 403);
+  const g = out.find((x) => x.url === guardian);
+  assert.equal(g.ok, true); assert.equal(g.blocked, true); assert.equal(g.recheck, 200);
+});

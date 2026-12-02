@@ -43,6 +43,15 @@ function classifyProbe(url, { status, location, error, strict = true } = {}) {
   return { url, ok: true, status };
 }
 
+const PROBE_UA = 'BroadwayScorecard/1.0'; // the lane's direct-fetch UA (scraper.js DIRECT_USER_AGENT)
+const PLAIN_UA = 'curl/8.5.0';
+
+async function probeOnce(fetchImpl, url, ua, timeoutMs, strict) {
+  const res = await fetchImpl(url, { redirect: 'manual', headers: { 'User-Agent': ua }, signal: AbortSignal.timeout(timeoutMs) });
+  try { if (res.body && res.body.cancel) await res.body.cancel(); } catch { /* the status is all we need */ }
+  return { status: res.status, location: res.headers && res.headers.get ? res.headers.get('location') : null, strict };
+}
+
 /** The show's section pages and feeds, each probed once. fetchImpl(url, {redirect:'manual'}) -> Response-like. */
 async function probeLaneSources(show, { fetchImpl = fetch, timeoutMs = 15000, concurrency = 8 } = {}) {
   const strictByUrl = new Map();
@@ -55,9 +64,14 @@ async function probeLaneSources(show, { fetchImpl = fetch, timeoutMs = 15000, co
     while (i < urls.length) {
       const url = urls[i++];
       try {
-        const res = await fetchImpl(url, { redirect: 'manual', headers: { 'User-Agent': 'BroadwayScorecard/1.0' }, signal: AbortSignal.timeout(timeoutMs) });
-        out.push(classifyProbe(url, { status: res.status, location: res.headers && res.headers.get ? res.headers.get('location') : null, strict: strictByUrl.get(url) }));
-        try { if (res.body && res.body.cancel) await res.body.cancel(); } catch { /* the status is all we need */ }
+        let r = classifyProbe(url, await probeOnce(fetchImpl, url, PROBE_UA, timeoutMs, strictByUrl.get(url)));
+        // A bot wall (403/429) to our UA hides whether the page moved: ask again as a plain client so a move
+        // behind the wall still shows. The wall itself stays a note (the night falls back to the chain).
+        if (r.blocked) {
+          const again = classifyProbe(url, await probeOnce(fetchImpl, url, PLAIN_UA, timeoutMs, strictByUrl.get(url)));
+          r = again.ok ? { ...r, recheck: again.status } : { ...again, blockedFirst: r.status };
+        }
+        out.push(r);
       } catch (e) { out.push(classifyProbe(url, { error: e && e.message })); }
     }
   };
