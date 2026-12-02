@@ -30,7 +30,28 @@ test('another production of the same title is refused (venue guard)', () => {
 
 test('a past run at the right venue is refused', () => {
   // robin-hood-tickets is the Palladium's 2024 panto, last show 2025-01-12.
-  assert.equal(seatplanPageMatches(page(event('London Palladium', '2025-01-12')), row('London Palladium'), TODAY).reason, 'ended');
+  const v = seatplanPageMatches(page(event('London Palladium', '2025-01-12')), row('London Palladium'), TODAY);
+  assert.equal(v.reason, 'ended');
+  assert.equal(v.daysPastEnd, 689);
+});
+
+test('dates are judged per event at our venue (review findings, BRO-8684)', () => {
+  // An open-ended run has no endDate: a past startDate must not read as ended.
+  const open = ld({ '@type': 'TheaterEvent', location: { name: 'Apollo Victoria Theatre' }, startDate: '2016-06-07' });
+  assert.equal(seatplanPageMatches(page(open), row('Apollo Victoria Theatre'), TODAY).reason, 'match');
+  // An old run at our venue plus a current run elsewhere is not our production.
+  const mixed = page(event('Polka Theatre', '2024-01-05'), event('National Theatre - Olivier', '2027-01-10'));
+  assert.equal(seatplanPageMatches(mixed, row('Polka Theatre'), TODAY).reason, 'ended');
+});
+
+test('a comma or a place name never widens a venue match', () => {
+  // Cutting "Theatre Royal, Haymarket" at the comma used to leave a bare "Theatre Royal".
+  assert.equal(seatplanPageMatches(page(event('Theatre Royal Drury Lane', '2027-01-10')), row('Theatre Royal, Haymarket'), TODAY).reason, 'wrong-venue');
+  assert.equal(seatplanPageMatches(page(event('Apollo Theatre', '2027-01-10')), row('Apollo Theatre, Shaftesbury Avenue'), TODAY).ok, true);
+  assert.equal(seatplanPageMatches(page(event('Theatre Royal Haymarket', '2027-01-10')), row('Haymarket, Theatre Royal'), TODAY).ok, true);
+  // Lyric Theatre (Shaftesbury Avenue) is not the Lyric Hammersmith.
+  assert.equal(sameVenue('Lyric Theatre', 'Lyric Hammersmith'), false);
+  assert.equal(sameVenue('Lyric Hammersmith Theatre', 'Lyric Hammersmith'), true);
 });
 
 test('news or FAQ page with no event is refused', () => {
@@ -49,7 +70,7 @@ test('malformed JSON-LD, @graph and array forms are handled', () => {
     ld({ '@graph': [{ '@type': 'TheaterEvent', location: { name: 'Garrick Theatre' }, endDate: '2027-02-01' }] }),
     ld([{ '@type': ['TheaterEvent'], location: 'Garrick Theatre', startDate: '2027-03-01' }]));
   const p = parseSeatplanPage(html);
-  assert.deepEqual(p, { venues: ['Garrick Theatre'], latestEnd: '2027-03-01', events: 2 });
+  assert.deepEqual({ ...p, list: undefined }, { venues: ['Garrick Theatre'], latestEnd: '2027-02-01', events: 2, list: undefined });
   assert.equal(seatplanPageMatches(html, row({ name: 'Garrick Theatre, London' }), TODAY).ok, true);
 });
 

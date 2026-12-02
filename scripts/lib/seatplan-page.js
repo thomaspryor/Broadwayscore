@@ -11,10 +11,10 @@
  * The page's JSON-LD TheaterEvent blocks name the venue and dates. A page
  * counts only when:
  *   - it has at least one TheaterEvent (a news/FAQ page has none);
- *   - one event's venue is ours: same name once known renames are applied
+ *   - an event's venue is ours: same name once known renames are applied
  *     (venue-aliases: Duke of York's = Tom Stoppard Theatre), or nested names
  *     (venuesNest: every distinctive word of one name is in the other);
- *   - its latest event has not ended before today.
+ *   - that same event has no endDate, or one on or after today.
  * Pure: takes HTML, returns a verdict. The enricher does the fetching.
  */
 const { venuesNest } = require('./todaytix-untagged-match');
@@ -32,58 +32,81 @@ function flatten(node, out) {
   return out;
 }
 
-/** @returns {{ venues: string[], latestEnd: string|null, events: number }} */
+/**
+ * @returns {{ venues: string[], latestEnd: string|null, events: number,
+ *             list: { venue: string|null, end: string|null }[] }}
+ * end is the event's endDate only: a missing endDate means an open-ended run,
+ * so a past startDate never makes a running show look ended.
+ */
 function parseSeatplanPage(html) {
   const venues = new Set();
+  const list = [];
   let latestEnd = null;
-  let events = 0;
   for (const m of String(html || '').matchAll(LD_JSON)) {
     let data;
     try { data = JSON.parse(m[1]); } catch { continue; }
     for (const item of flatten(data, [])) {
       const type = [].concat(item['@type'] || []);
       if (!type.includes('TheaterEvent')) continue;
-      events++;
       const loc = item.location;
       const name = loc && typeof loc === 'object' ? loc.name : loc;
       if (name) venues.add(String(name));
-      const end = [item.endDate, item.startDate].find(d => ISO.test(String(d || '')));
-      if (end && (!latestEnd || String(end).slice(0, 10) > latestEnd)) latestEnd = String(end).slice(0, 10);
+      const end = ISO.test(String(item.endDate || '')) ? String(item.endDate).slice(0, 10) : null;
+      if (end && (!latestEnd || end > latestEnd)) latestEnd = end;
+      list.push({ venue: name ? String(name) : null, end });
     }
   }
-  return { venues: [...venues], latestEnd, events };
+  return { venues: [...venues], latestEnd, events: list.length, list };
 }
 
 const flat = v => foldDiacritics(String(findCanonical(v) || '')).toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, '');
 
+// Outer-London places that tell two same-named venues apart: "Lyric Theatre"
+// (Shaftesbury Avenue) is not the "Lyric Hammersmith". Nesting alone would
+// match them, so a place word on one side only means a different venue.
+const PLACES = ['hammersmith', 'richmond', 'wimbledon', 'stratford', 'greenwich', 'kingston', 'bromley', 'croydon', 'wembley', 'ealing', 'watford', 'windsor'];
+const placesOf = v => PLACES.filter(p => foldDiacritics(String(v || '')).toLowerCase().includes(p)).join(',');
+
 /** Same venue: identical after aliases ("Playhouse Theatre" has no distinctive word), or nested names. */
 function sameVenue(a, b) {
   const x = flat(a);
-  return (!!x && x === flat(b)) || venuesNest(findCanonical(a), findCanonical(b));
+  if (!!x && x === flat(b)) return true;
+  if (placesOf(a) !== placesOf(b)) return false;
+  return venuesNest(findCanonical(a), findCanonical(b));
 }
 
+// The whole name: cutting at a comma turned "Theatre Royal, Haymarket" into a
+// bare "Theatre Royal" that nests inside every Theatre Royal.
 function ourVenue(show) {
   const v = show && show.venue;
   const name = v && typeof v === 'object' ? v.name : v;
-  return String(name || '').split(',')[0].trim();
+  return String(name || '').trim();
 }
+
+const DAY = 86400000;
 
 /**
  * @param html   SeatPlan page body
  * @param show   our shows.json row
  * @param today  YYYY-MM-DD
- * @returns {{ ok: boolean, reason: string, venues: string[] }}
+ * @returns {{ ok: boolean, reason: string, venues: string[], daysPastEnd?: number }}
  *   reason: 'match' | 'no-event' | 'no-venue' | 'wrong-venue' | 'ended'
+ * Venue and dates are judged per event, so an old run at our venue plus a
+ * current run elsewhere is 'ended', never a match.
  */
 function seatplanPageMatches(html, show, today) {
   const page = parseSeatplanPage(html);
-  const verdict = (ok, reason) => ({ ok, reason, venues: page.venues });
+  const verdict = (ok, reason, extra) => ({ ok, reason, venues: page.venues, ...extra });
   if (!page.events) return verdict(false, 'no-event');
   const ours = ourVenue(show);
   if (!ours || !page.venues.length) return verdict(false, 'no-venue');
-  if (!page.venues.some(v => sameVenue(v, ours))) return verdict(false, 'wrong-venue');
-  if (page.latestEnd && today && page.latestEnd < String(today).slice(0, 10)) return verdict(false, 'ended');
-  return verdict(true, 'match');
+  const atOurs = page.list.filter(e => e.venue && sameVenue(e.venue, ours));
+  if (!atOurs.length) return verdict(false, 'wrong-venue');
+  const day = String(today || '').slice(0, 10);
+  if (!day || atOurs.some(e => !e.end || e.end >= day)) return verdict(true, 'match');
+  const lastEnd = atOurs.map(e => e.end).sort().pop();
+  const daysPastEnd = Math.round((Date.parse(day) - Date.parse(lastEnd)) / DAY);
+  return verdict(false, 'ended', { daysPastEnd });
 }
 
 module.exports = { parseSeatplanPage, seatplanPageMatches, sameVenue };
