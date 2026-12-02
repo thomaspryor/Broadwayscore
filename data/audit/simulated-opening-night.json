@@ -1,9 +1,11 @@
 {
-  "at": "2026-12-02T17:04:33.895Z",
-  "sha": "2233d3e531f451bcc90f936ce83a504043a97352",
-  "pass": true,
+  "at": "2026-12-02T17:11:04.416Z",
+  "sha": "b9c47ae2c80f414799c739a6ddc634a786a76a86",
+  "pass": false,
   "checks": 26,
-  "failed": [],
+  "failed": [
+    "alerts: no stray alarm (each names the dead feed or a staged review)"
+  ],
   "watch": 2,
   "foundToLiveMedianMin": 8,
   "reviews": 13
