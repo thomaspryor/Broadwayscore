@@ -1879,7 +1879,7 @@ function checkQuality() {
       }
       const { uncovered, covered } = summarizeMissedForHealth(snap);
       if (uncovered > 0) {
-        return { name, status: 'warn', message: `${uncovered} show(s) opened and qualified but never emailed subscribers (past the 8h/24h alert window, so listed here only${covered ? `; ${covered} more were covered by a weekly round-up` : ''}, ${formatAge(age)} ago)`, hint: 'node scripts/check-missed-broadcasts.js --dry-run to list them with per-show remediation' };
+        return { name, status: 'warn', message: `${uncovered} show(s) opened and qualified but never emailed subscribers (past the first two days after opening, so listed here only${covered ? `; ${covered} more were covered by a weekly round-up` : ''}, ${formatAge(age)} ago)`, hint: 'node scripts/check-missed-broadcasts.js --dry-run to list them with per-show remediation' };
       }
       return { name, status: 'pass', message: covered ? `No qualifying show was missed (${covered} reached subscribers via a weekly round-up rather than their own email, ${formatAge(age)} ago)` : `Every qualifying show reached subscribers (${formatAge(age)} ago)` };
     }),

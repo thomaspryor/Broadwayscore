@@ -70,9 +70,9 @@ draft looks "handled" to every tracker check. Policy:
   missed-broadcast check and recreate guard all skip them. `discardedAt` is a
   recency field, so a stale tracker copy cannot resurrect the draft on merge.
 - `check-missed-broadcasts.js` (daily, data-health-check.yml) pages a qualifying,
-  unsent show at most twice: on the first sweep after opening (about 8 hours,
+  unsent show at most twice: on the first sweep after opening (the morning after, nominal "8h",
   `broadcast:never-sent:<id>:8h`, skipped when the overdue pager already paged)
-  and the second (about 24 hours, `...:24h`), then never again (owner decision
+  and the second (a day later, nominal "24h", `...:24h`), then never again (owner decision
   2026-12-02, BRO-8703: late alerts are noise). Later shows stay in the daily
   health digest, and open legacy `broadcast:never-sent:<id>` pages are resolved.
   The weekly `broadcast:draft-unsent:<draftId>` page (3 to 30 days) is off

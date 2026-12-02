@@ -124,3 +124,11 @@ test('the sweep script pages through the stage helpers, never a per-show weekly 
   assert.doesNotMatch(src, /`broadcast:never-sent:\$\{/, 'no hand-built unstaged condition key');
   assert.doesNotMatch(src, /ageBoundDays|stops on its own/, 'no age-bound footer');
 });
+
+test('the stage ages assume ONE sweep per day: data-health-check.yml keeps a single daily cron', async () => {
+  const { readFileSync } = await import('node:fs');
+  const yml = readFileSync(new URL('../../.github/workflows/data-health-check.yml', import.meta.url), 'utf8');
+  const crons = [...yml.matchAll(/^\s*- cron: '([^']+)'/gm)].map((m) => m[1]);
+  assert.equal(crons.length, 1, 'a second schedule would add sweeps and a stage page per sweep would double');
+  assert.match(crons[0], /^\d+ \d+ \* \* \*$/, 'daily, not hourly or weekly');
+});

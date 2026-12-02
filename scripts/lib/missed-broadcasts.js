@@ -51,7 +51,11 @@ const BROADCAST_CATEGORIES = new Set(['broadway', 'west-end']);
 // owner had chosen not to send it. So a show pages at most twice, the morning
 // after opening (about 8 hours) and one day later (about 24 hours), and never
 // after that. Ages are UTC calendar days since opening (daysSinceOpening); the
-// sweep runs once a day, so these are the first and second sweeps after curtain.
+// sweep runs once a day (cron 02:15 UTC, which GitHub starts anywhere from 02:15 to
+// about 09:00), so these are the first and second sweeps after curtain: roughly 2 to 9
+// hours and 26 to 33 hours after a 7pm ET opening. '8h' and '24h' are nominal stage
+// names, never shown to the owner as exact times. The first sweep usually runs BEFORE
+// the pipeline's 12:30 UTC draft run, so its page is a heads-up the draft may follow.
 const ALERT_STAGE_BY_AGE = { 1: '8h', 2: '24h' };
 const ALERT_STAGES = ['8h', '24h'];
 const ALERT_MIN_AGE_DAYS = 1;
@@ -389,7 +393,7 @@ function stageAlertCopy(m) {
   }
   return {
     title: `Opening-night email not out yet: ${m.title}`,
-    footer: 'This is the first of two checks. You get one more check about a day from now, and nothing after that.',
+    footer: 'This is the first of two checks, run the morning after opening. You get one more check about a day from now, and nothing after that.',
   };
 }
 
