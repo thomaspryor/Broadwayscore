@@ -375,12 +375,14 @@ function neverSentConditionKey(showId, stage) {
 /**
  * The alertable shows that should actually page this run. The 8h page is skipped
  * when the workflow's overdue pager (stamp `overdue-alert:<id>`) already told the
- * owner about the same show, so one missing email is one page. The 24h page always goes.
+ * owner about the same show, or when a draft is already waiting (draft-stuck:
+ * remind-unsent-broadcast-draft.js is nagging about it), so one missing email is
+ * one notice. The 24h page always goes.
  */
 function stagesToPage(missed, sentShows) {
   const sent = sentShows || {};
   return (missed || []).filter((m) => m && m.alertable && m.alertStage
-    && !(m.alertStage === '8h' && sent[`overdue-alert:${m.id}`]));
+    && !(m.alertStage === '8h' && (sent[`overdue-alert:${m.id}`] || m.state === 'draft-stuck')));
 }
 
 /** Title and closing line for a stage's page. The body (state, remedy) stays with the caller. */
@@ -520,13 +522,24 @@ function selectPageableStaleDrafts(staleDrafts, {
  * falls back to its raw counts.
  * @returns {{uncovered:number, covered:number, alertable:number, agedOut:number}}
  */
+// A show still inside its alert window (age < DEFAULT_MIN_AGE_DAYS) is an alert in flight.
+function isInFlight(m) {
+  return !!m && typeof m.daysSinceOpening === 'number' && m.daysSinceOpening < DEFAULT_MIN_AGE_DAYS
+    && m.state !== 'covered-by-roundup';
+}
+
+/** Shows opened in the last two days that are not emailed yet, so the digest never says "all reached subscribers" over them. */
+function countInFlightMissed(snap) {
+  return Array.isArray(snap && snap.missed) ? snap.missed.filter(isInFlight).length : 0;
+}
+
 function summarizeMissedForHealth(snap) {
   if (!snap) return { uncovered: 0, covered: 0, alertable: 0, agedOut: 0 };
   if (!Array.isArray(snap.missed)) {
     return { uncovered: snap.missedCount || 0, covered: 0, alertable: snap.alertableCount || 0, agedOut: snap.agedOutCount || 0 };
   }
   // A show still inside its 8h/24h alert window is an alert in flight, not a digest finding.
-  const fresh = (m) => m && typeof m.daysSinceOpening === 'number' && m.daysSinceOpening < DEFAULT_MIN_AGE_DAYS;
+  const fresh = isInFlight;
   const covered = snap.missed.filter((m) => m && m.state === 'covered-by-roundup').length;
   const open = snap.missed.filter((m) => !(m && m.state === 'covered-by-roundup') && !fresh(m));
   const alertable = open.filter((m) => m && m.alertable).length;
@@ -556,6 +569,7 @@ module.exports = {
   skipReasonForRecord,
   STALE_DRAFT_MAX_ALERT_AGE_DAYS,
   summarizeMissedForHealth,
+  countInFlightMissed,
   selectPageableStaleDrafts,
   findMissedBroadcasts,
   currentRunQualifies,

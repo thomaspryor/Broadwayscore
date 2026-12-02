@@ -66,7 +66,7 @@ function fileExists(file) {
 // owner decides the email will not go out. --no-draft for the states with no
 // Resend draft to delete; the default mode deletes a waiting draft first.
 function wontSendLine(m, sentShows) {
-  return `\n\nWon't send it? Record that, and this alert stops:\n  ${wontSendCommand(sentShows, m.id, m.state)}`;
+  return `\n\nWon't send it? Record that, and the next check is skipped:\n  ${wontSendCommand(sentShows, m.id, m.state)}`;
 }
 
 const { wontSendCommand } = require('./lib/broadcast-dismiss');
@@ -116,7 +116,7 @@ function remediationText(m) {
 }
 
 const STATE_LABEL = {
-  'never-drafted': 'no draft ever created',
+  'never-drafted': 'no draft created yet',
   'draft-stuck': 'draft created but never sent',
   'draft-unknown': 'draft 404s in Resend — may or may not have sent',
   'covered-by-roundup': 'already covered by the West End Weekly Round-up — no send needed',
@@ -248,7 +248,7 @@ async function main() {
 
   console.log(`Missed opening-night broadcasts (${missed.length}; ${alertable.length} in the first-two-days alert window, ${aged.length} past it):`);
   for (const m of missed) {
-    console.log(`  - ${m.title} (${m.id}) — opened ${m.openingDate}, ${m.daysSinceOpening}d ago, ${m.scoredReviews} scored reviews, ${STATE_LABEL[m.state] || m.state}${m.alertable ? ` [alert stage ${m.alertStage}${toPage.includes(m) ? '' : ', not paging: overdue pager already told you'}]` : ' [past the alert window, digest only]'}`);
+    console.log(`  - ${m.title} (${m.id}) — opened ${m.openingDate}, ${m.daysSinceOpening}d ago, ${m.scoredReviews} scored reviews, ${STATE_LABEL[m.state] || m.state}${m.alertable ? ` [alert stage ${m.alertStage}${toPage.includes(m) ? '' : ', not paging: you are already being told about this one'}]` : ' [past the alert window, digest only]'}`);
   }
 
   if (DRY_RUN) {
@@ -282,7 +282,7 @@ async function main() {
       cooldownHours: 24 * 7,
       fields: [
         { name: 'Show', value: `${m.title} (${m.id})` },
-        { name: 'Opened', value: `${m.openingDate} (${m.alertStage === '24h' ? 'second' : 'first'} of two checks)` },
+        { name: 'Opened', value: `${m.openingDate} (${m.alertStage === '24h' ? 'final check' : 'first check'})` },
         { name: 'State', value: STATE_LABEL[m.state] || m.state },
         { name: 'Readiness', value: m.readiness },
       ],
