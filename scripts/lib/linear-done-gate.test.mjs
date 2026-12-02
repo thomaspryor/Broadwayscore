@@ -251,7 +251,7 @@ test('BRO-8079: the same card is ALLOWED with a measured EFFECT before -> after 
     identifier: 'BRO-7930',
     title: BRO_7930_TITLE,
     description: 'VERIFY: node --test scripts/lib/pending-drain.test.mjs',
-    commentText: 'Outcome: drain fixed.\nEFFECT: _pending queue 6,838 -> 412 after one drain, measured by `node scripts/count-pending.js`',
+    commentText: 'Outcome: drain fixed.\nEFFECT: _pending queue 6,838 -> 412 after one drain, measured by `node scripts/query.js`',
     verifyCmdEvidence: passingVerify,
     env: {},
   });
@@ -262,7 +262,7 @@ test('BRO-8079: an EFFECT with no numbers, no command, or "pending" is still ref
   for (const effect of [
     'EFFECT: the queue drains now',
     'EFFECT: 6,838 -> 412',
-    'EFFECT: 6,838 -> numbers pending, `node scripts/count-pending.js`',
+    'EFFECT: 6,838 -> numbers pending, `node scripts/query.js`',
   ]) {
     const gate = checkLinearDoneTransition({
       targetStateType: 'completed', title: BRO_7930_TITLE, description: 'VERIFY: node --test scripts/lib/x.test.mjs',
@@ -276,7 +276,7 @@ test('BRO-8079: an EFFECT with no numbers, no command, or "pending" is still ref
 test('BRO-8079: an EFFECT line written into the card DESCRIPTION is a wish, not a measurement', () => {
   const gate = checkLinearDoneTransition({
     targetStateType: 'completed', title: BRO_7930_TITLE,
-    description: 'VERIFY: node --test scripts/lib/x.test.mjs\nEFFECT: 6,838 -> 0 via `node scripts/count-pending.js`',
+    description: 'VERIFY: node --test scripts/lib/x.test.mjs\nEFFECT: 6,838 -> 0 via `node scripts/query.js`',
     verifyCmdEvidence: passingVerify, env: {},
   });
   assert.equal(gate.allowed, false);
@@ -342,8 +342,8 @@ test('BRO-8079 part 2: a job-stranded row produces a wake for the dispatching se
 
 test('BRO-8079 ship-check: unchanged counts, date spans and non-command backticks are not a measurement', () => {
   for (const effect of [
-    'EFFECT: _pending queue 6,838 -> 6,838, measured by `node scripts/count-pending.js`',
-    'EFFECT: measured from 2026-11-21 to 2026-11-22 via `node scripts/count-pending.js`',
+    'EFFECT: _pending queue 6,838 -> 6,838, measured by `node scripts/query.js`',
+    'EFFECT: measured from 2026-11-21 to 2026-11-22 via `node scripts/query.js`',
     'EFFECT: 6,838 -> 412 `looks good now`',
   ]) {
     const gate = checkLinearDoneTransition({
@@ -372,7 +372,7 @@ test('BRO-8079 ship-check: ordinary titles are not data-count cards; weak count 
 test('BRO-8079 ship-check: the nightly recheck auto-close of a Paused RECHECK-AFTER card is warned, not refused', () => {
   const gate = checkLinearDoneTransition({
     targetStateType: 'completed', title: BRO_7930_TITLE, description: 'VERIFY: node scripts/slow-market-grade.js --opened-from=2025-09-01 --opened-to=2026-06-01 --check-gaps\nRECHECK-AFTER: 2026-11-25',
-    commentText: 'Auto-closed by the nightly acceptance re-check: `node scripts/count-pending.js --max=500` passed on main.',
+    commentText: 'Auto-closed by the nightly acceptance re-check: `node scripts/query.js --max=500` passed on main.',
     verifyCmdEvidence: passingVerify, env: {},
   });
   assert.equal(gate.allowed, true, gate.reason);
@@ -425,7 +425,7 @@ test('BRO-8079 reopen: the same five cards are ALLOWED with a measured EFFECT li
   for (const [id, card] of Object.entries(REAL_CARDS)) {
     const gate = checkLinearDoneTransition({
       targetStateType: 'completed', identifier: id, title: card.title, description: card.description,
-      commentText: 'Outcome: fixed.\nEFFECT: open candidates 946 -> 120, measured by `node scripts/count-pending.js --by-era`\nNO-SAMPLE-AUDIT: fixture, no rate claimed here',
+      commentText: 'Outcome: fixed.\nEFFECT: open candidates 946 -> 120, measured by `node scripts/query.js --by-era`\nNO-SAMPLE-AUDIT: fixture, no rate claimed here',
       verifyCmdEvidence: passingVerify, env: {},
     });
     assert.equal(gate.allowed, true, `${id}: ${gate.verdict} ${gate.reason}`);
@@ -497,7 +497,7 @@ test('BRO-8079 reopen dry-run: CLI flags, year ranges, connectives and line brea
 test('BRO-8079 Gemini ship-check: a quoted refusal (fenced, blockquoted or indented example) never satisfies the EFFECT requirement', () => {
   const { checkDataEffect, dataEffectMessage } = require(path.join(REPO, 'scripts/lib/data-effect-close.js'));
   const refusal = dataEffectMessage('BRO-7930', { phrase: 'promotes 0', notes: [] });
-  for (const quoted of ['```\n' + refusal + '\n```', refusal.split('\n').map((l) => `> ${l}`).join('\n'), refusal, '    EFFECT: queue 6,838 -> 412 via `node scripts/count.js`']) {
+  for (const quoted of ['```\n' + refusal + '\n```', refusal.split('\n').map((l) => `> ${l}`).join('\n'), refusal, '    EFFECT: queue 6,838 -> 412 via `node scripts/query.js`']) {
     const r = checkDataEffect({ title: BRO_7930_TITLE, description: '', texts: [quoted] });
     assert.equal(r.ok, false, quoted.slice(0, 60));
   }
@@ -526,4 +526,21 @@ test('BRO-8079 Gemini ship-check: original strong phrases stay blocking under DA
   assert.equal(Boolean(m.inferred), false);
   assert.equal(dataCountMatch({ title: 'P1: ~500-600 real 2025-26 reviews in _pending' }).strong, true);
   assert.equal(dataCountMatch({ title: 'Repair reviews: 2000' }).strong, true);
+});
+
+test('BRO-8665: an EFFECT naming a scripts/ file that does not exist is refused; a real one passes', () => {
+  const { effectIsMeasured, missingScriptsIn } = require(path.join(REPO, 'scripts/lib/data-effect-close.js'));
+  const fake = 'live reviews 1 -> 19, measured by `node scripts/check-live-review-count.js inter-alia-2026`';
+  const real = 'live reviews 1 -> 19, measured by `node scripts/query.js "SELECT 1"`';
+  assert.equal(effectIsMeasured(fake).ok, false);
+  assert.match(effectIsMeasured(fake).notes.join(' '), /check-live-review-count\.js/);
+  assert.equal(effectIsMeasured(real).ok, true, effectIsMeasured(real).notes.join(';'));
+  assert.deepEqual(missingScriptsIn('`node --env-file=x ./scripts/nope-a.js --max=5` and `bash scripts/nope-b.sh`'), ['scripts/nope-a.js', 'scripts/nope-b.sh']);
+  assert.deepEqual(missingScriptsIn('`npm run nope` `curl https://x/scripts/y.js` `node scripts/../x.js`'), []);
+  const gate = checkLinearDoneTransition({
+    targetStateType: 'completed', title: BRO_7930_TITLE, description: 'VERIFY: node --test scripts/lib/x.test.mjs',
+    commentText: `EFFECT: ${fake}`, verifyCmdEvidence: passingVerify, env: {},
+  });
+  assert.equal(gate.allowed, false);
+  assert.equal(gate.verdict, 'data-effect-unmeasured');
 });
