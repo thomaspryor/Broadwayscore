@@ -374,6 +374,8 @@ on:
       - 'scripts/lane-code-freeze-check.js'
       # BRO-6532: bulk-dispatch cap CLI, required by scripts/lib/workflow-queue-cap.test.mjs.
       - 'scripts/capped-workflow-dispatch.js'
+      # BRO-8693: owner status snapshot CLI, required by scripts/lib/ops-status.test.mjs.
+      - 'scripts/ops-status-snapshot.js'
       # BRO-3375: same gap shape — a top-level scripts/ file outside the
       # scripts/lib/** glob, so a solo edit would trigger ZERO CI. Its decision
       # logic deliberately lives OUTSIDE this repo, in
