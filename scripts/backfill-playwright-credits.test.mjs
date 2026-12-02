@@ -73,9 +73,9 @@ test('verifyAndMergePlaywright: a combined Playwright credit is split before SER
     return [];
   });
   const show = fakeShow();
-  await verifyAndMergePlaywright(show, [{ name: 'John Doe & Jane Smith', role: 'Playwright' }], '2026');
+  await verifyAndMergePlaywright(show, [{ name: 'Linus Karp & Joseph Martin', role: 'Playwright' }], '2026');
   assert.equal(seenProposed.length, 2, 'combined name must be split into individual entries before verification');
-  assert.deepEqual(seenProposed.map(m => m.name).sort(), ['Jane Smith', 'John Doe']);
+  assert.deepEqual(seenProposed.map(m => m.name).sort(), ['Joseph Martin', 'Linus Karp']);
 });
 
 test('verifyAndMergePlaywright: role already present -> mergeCreativeTeam no-ops even if verified', async () => {
