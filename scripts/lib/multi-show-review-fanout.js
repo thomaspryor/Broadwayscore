@@ -1418,6 +1418,23 @@ function fanoutMovesText(fan) {
   return !!(fan && fan.applied && (fan.trimOnly || fan.children.some((c) => c.action === 'create' || c.action === 'fill' || c.action === 'held' || c.action === 'held-trim')));
 }
 
+/**
+ * The parent re-planned over the whole article a split CHILD got back (BRO-7052 path). The parent's
+ * own text-quality fields describe its trimmed section, not this article: a short last section the
+ * classifier called "truncated" made the planner refuse every re-trim, so the child kept scoring the
+ * whole article (BRO-8644: WBUR 1972 child carried The Wash's pull quote). The child's tier is the
+ * one that describes the text being planned.
+ */
+const TEXT_TIER_FIELDS = ['contentTier', 'contentTierReason', 'textQuality', 'textStatus', 'isFullReview'];
+function parentWithRestoredText(parent, child) {
+  const out = { ...parent, fullText: child.fullText };
+  for (const k of TEXT_TIER_FIELDS) {
+    if (child[k] !== undefined) out[k] = child[k];
+    else delete out[k];
+  }
+  return out;
+}
+
 function trimHeldSibling(childPath, existing, sec, otherShowIds, now) {
   const trimmed = rewriteParent(existing, sec, otherShowIds, now);
   // A restored child of this split stays a child, not a second parent.
@@ -1454,7 +1471,7 @@ function applyMultiShowFanoutToFile(filePath, opts = {}) {
     if (parent.multiShowSplitParent !== true || parent.multiShowSplitChild
       || !parent.multiShowSplitChildShowIds?.includes(ownShowId)
       || !data.url || !parent.url || urlKey(data.url) !== urlKey(parent.url)) return result;
-    const parentPlan = planMultiShowFanout({ ...parent, fullText: data.fullText }, shows, { ownShowId: parentShowId, joint: opts.joint });
+    const parentPlan = planMultiShowFanout(parentWithRestoredText(parent, data), shows, { ownShowId: parentShowId, joint: opts.joint });
     const sec = parentPlan && parentPlan.otherSections.find((s) => s.showId === ownShowId);
     if (!sec || !heldSiblingNeedsTrim(data, sec, parentShowId)) return result;
     const { loadBlocklist, findBlockedEntry } = require('./poller-blocklist');
@@ -1659,6 +1676,7 @@ module.exports = {
   splitSourceComplete,
   fanoutMovesText,
   heldSiblingNeedsTrim,
+  parentWithRestoredText,
   isHumanJudged,
   verdictNamesOtherSection,
   urlKey,

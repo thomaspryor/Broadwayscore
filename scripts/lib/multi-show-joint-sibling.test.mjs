@@ -239,3 +239,30 @@ test('BRO-7044: splitParentRegrew lets a re-collected split parent past the proc
   assert.equal(splitParentRegrew({ ...trimmed, multiShowSplitParent: false, fullText: 'a'.repeat(5592) }), false);
   assert.equal(splitParentRegrew(null), false);
 });
+
+test('BRO-8644: a child-only restore re-trims even when the parent\'s short section is classed truncated', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8644-'));
+  try {
+    for (const s of ['bughouse-x', 'silver-manhattan-x', 'burnout-paradise-x']) fs.mkdirSync(path.join(dir, s));
+    const fp = path.join(dir, 'bughouse-x', 'la-voce--jk.json');
+    fs.writeFileSync(fp, JSON.stringify(base({ showId: 'bughouse-x', fullText: LAVOCE })));
+    assert.ok(applyMultiShowFanoutToFile(fp, { shows: SHOWS, reviewTextsDir: dir, joint: true }).applied);
+    // The parent's trimmed section is later classified "truncated" (its tier describes ITS section).
+    const parent = JSON.parse(fs.readFileSync(fp, 'utf8'));
+    fs.writeFileSync(fp, JSON.stringify({ ...parent, contentTier: 'truncated' }));
+    // A re-collect puts the whole article back into ONLY the child (WBUR 1972 shape).
+    const childPath = path.join(dir, 'silver-manhattan-x', 'la-voce--jk.json');
+    const child = JSON.parse(fs.readFileSync(childPath, 'utf8'));
+    fs.writeFileSync(childPath, JSON.stringify({ ...child, fullText: LAVOCE, contentTier: 'complete' }));
+    const res = applyMultiShowFanoutToFile(childPath, { shows: SHOWS, reviewTextsDir: dir, joint: true });
+    assert.ok(res.applied, 'child re-planned with its own text tier, not the parent\'s');
+    assert.equal(res.children[0].action, 'held-trim');
+    const after = JSON.parse(fs.readFileSync(childPath, 'utf8'));
+    assert.match(after.fullText, /^Silver Manhattan \*\*\*\*/);
+    assert.doesNotMatch(after.fullText, /Bughouse \*\*|Burnout Paradise \*\*\*/);
+    assert.equal(after.multiShowSplitChild, true);
+    assert.equal(JSON.parse(fs.readFileSync(fp, 'utf8')).contentTier, 'truncated', 'parent file untouched');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
