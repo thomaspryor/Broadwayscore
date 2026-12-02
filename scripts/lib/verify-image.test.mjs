@@ -147,3 +147,18 @@ test('non-strict verdict keeps legacy fail-open behaviour', () => {
   assert.equal(applyStrictVerdict({ match: false, confidence: 'low', issues: [] }).accept, true);
   assert.equal(applyStrictVerdict({ match: true, confidence: 'low', issues: ['api_error'] }).accept, true);
 });
+
+// BRO-8659: the Lyric Hammersmith Cinderella art was accepted for the London Palladium row,
+// because the prompt only knew the market (both are London venues). The verifier must be told
+// the row's own venue and to refuse art naming a different playing venue.
+test('prompt refuses another playing venue in the same market (Cinderella: Lyric Hammersmith vs Palladium)', () => {
+  const p = buildVerificationPrompt({ market: 'west-end', venue: 'London Palladium' });
+  assert.match(p, /DIFFERENT PLAYING VENUE than this production's "London Palladium"/);
+  assert.match(p, /wrong_production/);
+  assert.match(p, /even when both venues are in the same city or market/);
+  const u = buildUserPrompt('Cinderella', { market: 'west-end', venue: 'London Palladium', openingDate: '2021-08-25' });
+  assert.match(u, /plays London Palladium\. Art that names a different playing venue/);
+  // No known venue: no rule asserted (venue-agnostic rows must not be rejected on venue).
+  assert.doesNotMatch(buildVerificationPrompt({ market: 'west-end' }), /DIFFERENT PLAYING VENUE/);
+  assert.doesNotMatch(buildUserPrompt('Cinderella', { market: 'west-end' }), /different playing venue/);
+});

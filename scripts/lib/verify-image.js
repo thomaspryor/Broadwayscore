@@ -145,6 +145,16 @@ function resolveMarketSlug(category, market) {
  * @param {string} [opts.venue] the production's venue name, when known
  * @returns {string}
  */
+// BRO-8659: market-level venue rules cannot tell two same-title productions in the
+// SAME market apart. The Lyric Hammersmith Cinderella poster passed for the London
+// Palladium row because both are "London venues". When the row's venue is known, art
+// that names a DIFFERENT playing venue is another production's art.
+function venueConflictRule(venue) {
+  const v = String(venue || '').trim();
+  if (!v) return '';
+  return `\n- The image names a DIFFERENT PLAYING VENUE than this production's "${v}" (e.g. "at the Lyric Hammersmith", "Now playing at the Gielgud Theatre", "Playing at the Olympia") for a run that is not this one. That is another company's staging of the same title: REJECT it (issues ["wrong_production"]). This applies even when both venues are in the same city or market. NOT a conflict: "${v}" itself; an originating or co-producing theatre credited as a producer (not as where it plays); a tour, transfer or past-run line in small print; a venue named only in a review quote.`;
+}
+
 function buildVerificationPrompt({ market, venue, creatives, strict } = {}) {
   const profile = getMarketProfile(market);
   const label = getMarketLabel(market, venue);
@@ -181,7 +191,7 @@ REJECT (match=false) only when you see POSITIVE EVIDENCE of these problems:
   * A SHORTER form of the title, without a generic word our listing adds ("AMAZE" or "Jamie Allan's AMAZE" for "AMAZE Magic", "Mamma Mia!" for "Mamma Mia! The Musical")
   * Marketing taglines or slogans (e.g., "Journey to the past", "Every Buddy's Favorite Holiday Musical", "A Great Big Broadway Show") — these are promotional text, not title changes
   Only reject when the added words create a genuinely DIFFERENT show (a separate production with different creative team, story, or concept).
-${venueRejectRule}${tourRule}
+${venueRejectRule}${venueConflictRule(venue)}${tourRule}
 - Community theater markers: school names, "Community Players", "Youth Production", amateur company logos
 - A school, college or university production (a university theatre department, student company, campus news site or high-school drama club), even of the right play. Issue: community_theater
 - Artwork for a FILM, TV series, book cover, video game, album or any other NON-STAGE work that shares the title (e.g. the "Avengers: Endgame" movie poster when the show is Samuel Beckett's play "Endgame"; a novel's cover when the show is a stage adaptation with its own key art). Issue: non_theatre_work. (A filmed or streamed version OF this staging is not a different work: see ACCEPT.)
@@ -456,6 +466,7 @@ function buildUserPrompt(showTitle, options = {}) {
     : `The ${marketLabel} show is: "${showTitle}"${venueSuffix}\nThe title is "${showTitle}". If the image shows a COMPLETELY DIFFERENT show name, REJECT it. But if the image shows "${showTitle}" with added marketing text, subtitles, playwright credits, or taglines — that is still the SAME show. Apply all REJECT/ACCEPT rules.`;
   const creativesLine = formatCreatives(creativesForPrompt(options.creatives, options.strict));
   if (creativesLine) prompt += `\nCreative team: ${creativesLine.replace(/^the stage work by /, '')}.`;
+  if (options.venue) prompt += `\nThis production plays ${options.venue}. Art that names a different playing venue for the same title is another production: REJECT.`;
   if (options.closingDate) prompt += `\nThis production ran ${options.openingDate ? `from ${options.openingDate} ` : ''}to ${options.closingDate}.`;
   if (options.pageDomain || options.pageTitle || options.pageUrl) {
     prompt += `\nThe image was found on: ${[options.pageUrl ? pageRef(options.pageUrl) : options.pageDomain, options.pageTitle ? `"${String(options.pageTitle).slice(0, 160)}"` : null].filter(Boolean).join(' — ')}. Use the source page as evidence of which work and production the image is for.`;
@@ -703,6 +714,7 @@ function createRateLimiter(rpm) {
 }
 
 module.exports = {
+  venueConflictRule,
   verifyImage,
   detectEngagementStamp,
   parseStampResponse,
