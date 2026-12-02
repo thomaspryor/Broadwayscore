@@ -319,9 +319,25 @@ function missCardTitle(cls) {
     : `Root cause: first pass keeps missing ${cls.outletId} reviews (${market}, ${cls.inWindow} shows in ${cls.windowDays || WINDOW_DAYS} days)`;
 }
 
+// BRO-8695: onceaweektheatre, reviewsgate, redbuslondinium, theatreandtonic and londonlivinglarge
+// were all filed here while the outlet-listing-poller had no strategy for them (SERP-only, so the
+// opening-window runs skipped them). Say so on the card, so the worker starts from the likely cause.
+function firstPassCoverageLine(outletId, poller) {
+  let p = poller;
+  if (!p) { try { p = require('./outlet-listing-poller.js'); } catch { return null; } }
+  const id = String(outletId || '');
+  if (!p || !p.OUTLET_STRATEGY_CONFIG || !p.WP_API_CONFIG) return null;
+  if (p.SKIP_OUTLETS && p.SKIP_OUTLETS.has(id)) return `First-pass coverage: outlet-listing-poller.js skips \`${id}\` on purpose (SKIP_OUTLETS); another first-pass script must own it.`;
+  if (p.WP_API_CONFIG[id]) return `First-pass coverage: outlet-listing-poller.js reads \`${id}\` through the WordPress API (${p.WP_API_CONFIG[id].apiBase || 'WP_API_CONFIG'}); check why that read missed these shows.`;
+  const sc = p.OUTLET_STRATEGY_CONFIG[id];
+  if (sc) return `First-pass coverage: outlet-listing-poller.js reads \`${id}\` by ${sc.strategy} (${sc.url || 'configured'}); check why that read missed these shows (filters, page confirm, feed depth).`;
+  return `First-pass coverage: outlet-listing-poller.js has NO feed/listing/WP strategy for \`${id}\`, so it is SERP-only and the opening-window runs skip it. Likely fix: find its feed (\`node scripts/probe-outlet-feeds.js --outlets ${id}\`) and add an OUTLET_STRATEGY_CONFIG entry.`;
+}
+
 // No card ids anywhere in this text: rootCards() reads every id in a root
 // card's description as one of its cases (BRO-7375 plan review).
-function missCardDescription(cls) {
+function missCardDescription(cls, opts = {}) {
+  let coverage = null;
   const market = MARKET_WORDS[cls.category] || cls.category;
   const text = cls.cause === 'text-gap';
   const shows = (cls.shows || []).slice(-25).map((s) => `- ${s.title} (\`${s.showId}\`, opened ${String(s.openedAt).slice(0, 10)}): fixed ${s.fixedAt ? String(s.fixedAt).slice(0, 16).replace('T', ' ') + ' UTC' : 'later'} by ${s.via || 'a later path'}`).join('\n');
@@ -336,6 +352,7 @@ function missCardDescription(cls) {
     '',
     `Class: \`${cls.key}\`. Outlet: \`${cls.outletId}\`. Market: ${MARKET_WORDS[cls.category] || cls.category}.`,
     '',
+    ...((!text && (coverage = firstPassCoverageLine(cls.outletId, opts.poller))) ? [coverage, ''] : []),
     'Shows (the "by" part is the commit that fixed it, i.e. the path a later find came in by):',
     shows,
     '',
@@ -893,4 +910,4 @@ if (require.main === module) {
 
 module.exports = {
   earlySnapshot, applyRefusal, fetchCards, fetchRootCards, loadFilesById, fixCardFiles, ROOT_LOOKUP_SINCE,
-  sample, alreadyNoted, freshCaseIds, statusComment, buildSnapshot, missesFromGrades, missCardTitle, missCardDescription, backtest, rootCardTitle, rootCardDescription, slugOf, checkClass, checkAll, earliestClassPass, earliestPassForArgv };
+  sample, alreadyNoted, freshCaseIds, statusComment, buildSnapshot, missesFromGrades, missCardTitle, missCardDescription, firstPassCoverageLine, backtest, rootCardTitle, rootCardDescription, slugOf, checkClass, checkAll, earliestClassPass, earliestPassForArgv };
