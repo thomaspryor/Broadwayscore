@@ -688,5 +688,24 @@
       }
     ],
     "queuedAt": "2026-12-02T09:19:37.647Z"
+  },
+  {
+    "conditionKey": "cron-health-failed:Sweep WE Aggregators",
+    "title": "Cron's latest run failed (not yet stale): Sweep WE Aggregators",
+    "description": "Sweep WE Aggregators: Latest run failed (last success 4h ago). Not stale yet; fix it before it is.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46855737201",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/46855737201)"
+      }
+    ],
+    "queuedAt": "2026-12-02T09:57:41.776Z"
   }
 ]

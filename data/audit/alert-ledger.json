@@ -37971,7 +37971,7 @@
       "resolvedAt": "2026-11-05T18:50:18.196Z"
     },
     "cron-health-failed:Enrich Off-Broadway Dates": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Cron's latest run failed (not yet stale): Enrich Off-Broadway Dates",
       "firstSeen": "2026-11-05T19:19:28.467Z",
@@ -37981,7 +37981,9 @@
       "lastSurfacedAt": "2026-11-27T20:32:37.603Z",
       "notifyCount": 7,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-02T09:57:41.818Z",
+      "resolveReason": "latest run no longer failing"
     },
     "opening-night-cv-wrongproduction-unhandled-king-lear-off-broadway-2026": {
       "status": "resolved",
@@ -53922,6 +53924,19 @@
       "cardId": null,
       "linearIdentifier": null,
       "resolvedAt": "2026-12-02T09:34:48.492Z"
+    },
+    "cron-health-failed:Sweep WE Aggregators": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Cron's latest run failed (not yet stale): Sweep WE Aggregators",
+      "firstSeen": "2026-12-02T09:57:41.775Z",
+      "incidentOpenedAt": "2026-12-02T09:57:41.775Z",
+      "lastSeen": "2026-12-02T09:57:41.775Z",
+      "lastNotifiedAt": "2026-12-02T09:57:41.775Z",
+      "lastSurfacedAt": "2026-12-02T09:57:41.775Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }
