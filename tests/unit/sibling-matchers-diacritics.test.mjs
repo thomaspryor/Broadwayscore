@@ -33,6 +33,10 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const require = createRequire(import.meta.url);
+// Matcher libs below read shows.json at load; point them at a fixture so a bot
+// data commit can never turn this blocking test red (BRO-8107).
+const { useShowsFixture } = require('../../scripts/lib/shows-json-fixture');
+process.on('exit', useShowsFixture([{ id: 'amelie-test', title: 'Amélie', slug: 'amelie-test', type: 'musical', venue: 'Test Theatre', openingDate: '2026-01-01', status: 'open' }]));
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const LIB = path.join(REPO, 'scripts/lib');
 const SCRIPTS_ROOT = path.join(REPO, 'scripts');
