@@ -110,7 +110,7 @@ async function gatherGsc(win, today) {
 
 function recentCommits(win) {
   try {
-    const out = execFileSync('git', ['log', `--since=${win.start}T00:00:00Z`, `--until=${G.addDays(win.end, 1)}T00:00:00Z`, '--format=%as|%an|%s', '--', 'src', 'public', 'scripts', 'next.config.js', 'data/shows.json'], { encoding: 'utf8' });
+    const out = execFileSync('git', ['log', `--since=${win.start}T00:00:00Z`, `--until=${G.addDays(win.end, 1)}T00:00:00Z`, '--format=%as|%an|%s', '--', 'src', 'public', 'scripts', 'next.config.js', 'data/shows.json'], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
     return out.split('\n').filter(Boolean).map((l) => { const [date, author, ...s] = l.split('|'); return { date, author, subject: s.join('|') }; }).filter((c) => !/\[bot\]|github-actions/i.test(c.author));
   } catch { return []; }
 }
