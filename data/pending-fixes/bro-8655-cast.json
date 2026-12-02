@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8655-cast",
   "planId": "7bff832b-7f28-4102-bba0-1dc215b7a53d",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-02T05:36:11.769Z",
   "submitter": {
     "name": null,
@@ -132,5 +132,34 @@
         "description": "Performer credit moved here from creativeTeam (solo show)."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-02T06:23:15.281Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for rheology-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for worlds-greatest-lover-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for myras-story-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for cat-cohen-broad-strokes-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for cat-cohen-broad-strokes-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
