@@ -29,6 +29,30 @@
       "status": "fixed",
       "item": "show:in-old-age-regional-2026:venue",
       "reason": "ArtsEmerson is the presenter, not a building: all 7 reviews name the Emerson Paramount Center (Jackie Liebergott Black Box). Venue set to \"Emerson Paramount Center, Boston, MA\" via data/pending-fixes/bro-8259.json. BRO-8259."
+    },
+    "show:buyer-and-cellar-hub-regional-2026:venue": {
+      "verdict": "confirmed",
+      "status": "fixed",
+      "item": "show:buyer-and-cellar-hub-regional-2026:venue",
+      "reason": "Venue is Club Café (Hub Theatre Company of Boston is the producer); BWW, Stage and Cinema, NETheatreGeek, clubcafe.com event page. Fixed by pending-fix plan bro-8644. BRO-8644."
+    },
+    "review:frozen-regional-2026|https://rachelsreviewstheatre.com/2026/11/27/frozen-becomes-alive-with-dance-at-the-ruth-review|:wrong-production": {
+      "verdict": "confirmed",
+      "status": "fixed",
+      "item": "review:frozen-regional-2026|https://rachelsreviewstheatre.com/2026/11/27/frozen-becomes-alive-with-dance-at-the-ruth-review|:wrong-production",
+      "reason": "Utah blog reviewing The Ruth and Nathan Hale Theater Frozen (Pleasant Grove UT, dir. Jennifer Hill-Barlow). Flagged wrongProduction by pending-fix plan bro-8644. BRO-8644."
+    },
+    "review:1972-regional-2026|https://www.wbur.org/news/2026/11/06/women-who-fought-back-take-center-stage-in-the-wash-1972-and-the-getaway-driver|jacquinn sinclair:non-review:roundup": {
+      "verdict": "false-positive",
+      "status": "",
+      "item": "review:1972-regional-2026|https://www.wbur.org/news/2026/11/06/women-who-fought-back-take-center-stage-in-the-wash-1972-and-the-getaway-driver|jacquinn sinclair:non-review:roundup",
+      "reason": "Joint WBUR review with a dedicated paragraph-length section per show (The Wash, 1972, The Getaway Driver), each tracked; filed per show by the multi-show split. The 1972 child had been holding the whole article (pull quote from The Wash) because the re-trim used the parent's truncated tier; fixed in multi-show-review-fanout.js and the child re-trimmed to its 1972 section. BRO-8644."
+    },
+    "review:in-old-age-regional-2026|https://www.theatermirror.net/two-couples-each-on-the-verge-of-connection-take-different-paths-in-in-old-age-and-frankie-johnny-in-the-clair-de-lune|shelley a sackett:non-review:roundup": {
+      "verdict": "false-positive",
+      "status": "",
+      "item": "review:in-old-age-regional-2026|https://www.theatermirror.net/two-couples-each-on-the-verge-of-connection-take-different-paths-in-in-old-age-and-frankie-johnny-in-the-clair-de-lune|shelley a sackett:non-review:roundup",
+      "reason": "Two-play critic review (In Old Age; Frankie & Johnny at Plaza Black Box, untracked) with a full dedicated In Old Age section: credits, plot, performances, verdict. One critic reviewing this production, not an aggregator roundup; pull quote is about In Old Age. Same call as the musical-theatre-report 1972 entry. BRO-8644."
     }
   }
 }
