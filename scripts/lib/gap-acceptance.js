@@ -71,6 +71,20 @@ function deriveShowTitle(showId) {
     .replace(/-/g, ' ');
 }
 
+/**
+ * A record whose stored text is deliberately ONE show's section of a multi-show page: a split parent/child
+ * (BRO-8292) or a critic-column section (contentVerification.columnSectionIsolated, BRO-6880). Its short text is
+ * not a gap; any recovery that refetches the page would put every show's text back (BRO-8641: WaPo browser
+ * recovery did that to The Imaginary Invalid). Every fullText recovery writer must refuse these.
+ * @returns {'multi_show_split'|'column_section'|null}
+ */
+function sectionRecordKind(record) {
+  if (!record) return null;
+  if (record.multiShowSplitParent === true || record.multiShowSplitChild === true) return 'multi_show_split';
+  if (record.contentVerification && record.contentVerification.columnSectionIsolated === true) return 'column_section';
+  return null;
+}
+
 /** cleanText + trailer strip + multi-show isolation. */
 function cleanCandidateText(rawText, { url, showId }) {
   const { cleanText, stripTrailingJunk } = require('./text-cleaning');
@@ -327,13 +341,10 @@ function acceptRecoveredText(existing, candidate, ctx = {}) {
   // the page puts the whole multi-show article back under split markers with no fan-out
   // to re-trim it (Plaza Suite, All the World's a Stage), and the next rescore scores
   // every show's text as this one. collect-review-texts force: refetches re-run the split.
-  if (existing.multiShowSplitParent === true || existing.multiShowSplitChild === true) {
-    return refuse('multi_show_split', 'multi-show split record: its short text is its own section, not a gap');
-  }
-  // BRO-8641: same for a critic-column section (BRO-6880). The Imaginary Invalid's verified 137-word section of a
-  // Washington Post column read as "truncated", so WaPo browser recovery put the whole four-show column back.
-  if (existing.contentVerification && existing.contentVerification.columnSectionIsolated === true) {
-    return refuse('column_section', 'critic-column section record: its short text is its own section of a multi-show column, not a gap');
+  {
+    const section = sectionRecordKind(existing);
+    if (section === 'multi_show_split') return refuse('multi_show_split', 'multi-show split record: its short text is its own section, not a gap');
+    if (section === 'column_section') return refuse('column_section', 'critic-column section record: its short text is its own section of a multi-show column, not a gap');
   }
   if (ctx.blocklisted) return refuse('blocklisted', `url is in ${showId}/_blocklist.json`);
   // BRO-7569: an interview / opinion / lifestyle / shop page is not the review, whatever it says about the show.
@@ -890,6 +901,7 @@ async function recoverReviewTextVerified({ filePath, rawText, url, headline = nu
 }
 
 module.exports = {
+  sectionRecordKind,
   fabricatedFlagClearDecision,
   surnameOf,
   pagePublishDate,

@@ -22,7 +22,7 @@ process.env.SHOWS_JSON_PATH = SHOWS;
 process.env.REVIEW_TEXTS_LOCK_PATH = path.join(TMP, 'review-texts.lock');
 
 const gate = require('./gap-acceptance.js');
-const { acceptRecoveredText, landedAsRecovered, llmIdentityVerdict, deriveShowTitle } = gate;
+const { acceptRecoveredText, landedAsRecovered, llmIdentityVerdict, deriveShowTitle, sectionRecordKind } = gate;
 
 const SHOW_ID = 'joe-turners-come-and-gone-2026';
 const GOOD = `Joe Turner's Come and Gone returned to the stage this week in a production that finds new urgency in August Wilson's text. `.repeat(30);
@@ -72,6 +72,22 @@ test('refuses multi-show split parents and children (their short text is their s
 test('refuses critic-column section records (their short text is their section)', () => {
   assert.equal(acceptRecoveredText(base({ contentVerification: { isValid: true, columnSectionIsolated: true } }), { rawText: GOOD }, ctx).code, 'column_section');
   assert.equal(acceptRecoveredText(base({ contentVerification: { isValid: true } }), { rawText: GOOD }, ctx).accept, true, 'a whole-page verdict is a normal record');
+});
+
+test('sectionRecordKind names both section-record shapes (shared by every fullText recovery writer)', () => {
+  assert.equal(sectionRecordKind({ contentVerification: { columnSectionIsolated: true } }), 'column_section');
+  assert.equal(sectionRecordKind({ multiShowSplitChild: true }), 'multi_show_split');
+  assert.equal(sectionRecordKind({ multiShowSplitParent: true }), 'multi_show_split');
+  assert.equal(sectionRecordKind({ contentVerification: { isValid: true } }), null);
+  assert.equal(sectionRecordKind(null), null);
+});
+
+// recover-wayback-reviews.js writes fullText itself (not via acceptRecoveredText); it must refuse section records too.
+test('recover-wayback-reviews refuses section records before its length upgrade', () => {
+  const src = fs.readFileSync(new URL('../recover-wayback-reviews.js', import.meta.url), 'utf8');
+  const guard = src.indexOf('sectionRecordKind(data)');
+  assert.ok(guard > 0, 'wayback recovery must call sectionRecordKind');
+  assert.ok(guard < src.indexOf('data.fullText = cleanedText'), 'the section check must run before fullText is replaced');
 });
 
 test('refuses short, paywalled, off-topic and not-longer texts with the old stats phrases', () => {

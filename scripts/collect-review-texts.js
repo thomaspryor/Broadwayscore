@@ -4798,6 +4798,14 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
     delete data.contentVerification.isValid;
   }
 
+  // BRO-8641: columnSectionIsolated says the stored text is one column section. New text this run's
+  // verdict did not mark as a section is not one, so the flag must not survive onto it (the text-recovery
+  // writers refuse section records: a stale flag would freeze a whole-page text).
+  if (data.contentVerification && data.contentVerification.columnSectionIsolated && data.fullText !== cleanedText
+      && !(contentVerification && contentVerification.columnSectionIsolated)) {
+    delete data.contentVerification.columnSectionIsolated;
+  }
+
   // When LLM verification was skipped this run (e.g. word count < 200), fall back to existing
   // contentVerification from the JSON file. This prevents heuristics from wiping fullText on
   // paywalled/truncated pages where a prior run already verified the content is legitimate.
