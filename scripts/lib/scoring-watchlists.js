@@ -59,6 +59,8 @@ const INCLUSION_FILES = [
   // content-quality.js is classified in scoring-watchlists.test.mjs.
   'scripts/lib/trailer-signatures.js',
   'scripts/lib/paywall-detector.js',
+  // BRO-8691: classifyContentTier honours a corroboratedComplete breadcrumb only while this hash matches.
+  'scripts/lib/text-hash.js',
   // BRO-5373: buildMultiProdDirectorGuard here builds the map the rebuild's
   // director guard excludes by (production order, earliest newer start), and
   // findPriorRunSiblings/preWindowExemptPriorRuns feed inclusion the same way.
