@@ -2,15 +2,14 @@
 // (gap-acceptance.js sectionRecordKind) must never be overwritten by a text-recovery writer.
 // WaPo browser recovery put the whole four-show Washington Post column back over The Imaginary
 // Invalid's verified 137-word column section (contentVerification.columnSectionIsolated, BRO-6880).
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const TMP = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'section-record-')));
+const TMP = fs.realpathSync(require('./tmpdir-for-tests.js').makeTmpDir(after, 'section-record-'));
 const SHOWS = path.join(TMP, 'shows.json');
 fs.writeFileSync(SHOWS, JSON.stringify([
   { id: 'joe-turners-come-and-gone-2026', title: "Joe Turner's Come and Gone", previewsStartDate: '2026-03-01', openingDate: '2026-03-15' },
