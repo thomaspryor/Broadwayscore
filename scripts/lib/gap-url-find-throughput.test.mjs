@@ -146,7 +146,8 @@ test('fetchIndexWithRetry: a timeout our own budget shortened is a time-budget e
   const deps = { indexBreaker: breaker, fetchText: () => { const e = new Error('aborted'); e.name = 'TimeoutError'; return Promise.reject(e); } };
   await assert.rejects(UF.fetchIndexWithRetry('q', deps, { method: 'WAYBACK_CDX', sleep: async () => {}, deadlineMs: Date.now() + 10000 }), (e) => e.timeBudget === true);
   assert.equal(breaker.WAYBACK_CDX || 0, 0);
-  // no budget left at all: fails before any fetch
+  // no budget left at all (and no queue to wait in): fails before any fetch
+  UF.resetIndexPacing();
   let calls = 0;
   await assert.rejects(UF.fetchIndexWithRetry('q', { indexBreaker: {}, fetchText: async () => { calls++; return ''; } }, { method: 'WAYBACK_CDX', sleep: async () => {}, deadlineMs: Date.now() + 100 }), (e) => e.timeBudget === true);
   assert.equal(calls, 0);
