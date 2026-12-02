@@ -107,3 +107,9 @@ test('accented titles match their unaccented spelling (diacritics folded)', () =
   const shows = [row('amelie-owe', 'Amelie', 'The Other Palace', 'off-west-end')];
   assert.equal(matchUntaggedListing(amelie, shows, 2)?.id, 'amelie-owe');
 });
+
+test('trademark signs are dropped, not folded to "tm"', () => {
+  const seuss = { id: 8, displayName: 'Seussical™', venue: { name: 'Lucille Lortel Theatre' } };
+  const shows = [row('seussical-ob', 'Seussical', 'Lucille Lortel Theatre')];
+  assert.equal(matchUntaggedListing(seuss, shows, 1)?.id, 'seussical-ob');
+});

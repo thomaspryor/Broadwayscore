@@ -32,7 +32,8 @@ const ISO = /^\d{4}-\d{2}-\d{2}/;
 
 function slugify(text) {
   // Fold accents first, so "Les Misérables" slugs to les-miserables, not les-mis-rables.
-  return foldDiacritics(String(text || ''))
+  // Strip ™/®/© before folding: folding turns "Seussical™" into SeussicalTM.
+  return foldDiacritics(String(text || '').replace(/[™®©]/g, ''))
     .toLowerCase()
     .replace(/['‘’]/g, '')
     .replace(/&/g, 'and')

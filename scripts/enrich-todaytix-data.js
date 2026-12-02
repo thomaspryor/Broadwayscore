@@ -36,7 +36,8 @@ const DRY_RUN = process.argv.includes('--dry-run');
 
 function slugify(text) {
   // Fold accents first: "Amélie" must slug to amelie, not am-lie.
-  return foldDiacritics(String(text || ''))
+  // Strip ™/®/© before folding: folding turns "Seussical™" into SeussicalTM.
+  return foldDiacritics(String(text || '').replace(/[™®©]/g, ''))
     .toLowerCase()
     .replace(/['\u2018\u2019]/g, '')
     .replace(/&/g, 'and')
