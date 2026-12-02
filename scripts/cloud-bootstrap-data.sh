@@ -103,7 +103,7 @@ cloud_core_copies() {
     # Kill switch: undo an earlier conversion (setup-local-data.sh relinks when the marker is there).
     [ -f data/.core-data-sha ] || return 0
     run_bounded 120 bash "$SCRIPT_DIR/setup-local-data.sh" --link-only 2>&1 \
-      | grep -E 'Linked|WARN|ERROR' | sed 's/^/[setup-local-data] /' || true
+      | grep -E 'Linked|WARN|ERROR|STALE' | sed 's/^/[setup-local-data] /' || true
     return 0
   fi
   local head have linked
@@ -121,7 +121,7 @@ cloud_core_copies() {
     *) [ -n "$linked" ] || [ "$head" != "$have" ] || return 0 ;;
   esac
   run_bounded 120 bash "$SCRIPT_DIR/setup-local-data.sh" --link-only 2>&1 \
-    | grep -E 'Core data:|WARN|ERROR' | sed 's/^/[setup-local-data] /' || true
+    | grep -E 'Core data:|WARN|ERROR|STALE' | sed 's/^/[setup-local-data] /' || true
 }
 refresh_core_data
 cloud_core_copies
