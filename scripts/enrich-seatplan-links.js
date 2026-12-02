@@ -15,6 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const https = require('https');
+const crypto = require('crypto');
 const { buildLondonSlugVariants } = require('./lib/show-matching');
 const { loadShows, saveShows } = require('./lib/shows-write-guard');
 const { seatplanPageMatches } = require('./lib/seatplan-page');
@@ -176,10 +177,15 @@ async function main() {
   //    the page's own event data names our venue and the run hasn't ended.
   // Open shows first: the step shares fix-platform-ticket-links.yml's 25-minute
   // job with other steps, so lookups stop at a time budget and the rest wait a week.
+  // Within each group the order rotates monthly (hash of id + month): SeatPlan
+  // throttles a run after ~130 requests, so a fixed order re-checked the same
+  // pageless shows first every month and never reached the tail.
+  const month = today.slice(0, 7);
+  const spin = s => crypto.createHash('md5').update(`${s.id}|${month}`).digest('hex');
   const rank = s => (s.status === 'upcoming' ? 1 : 0);
   // A show whose link was just removed is not re-guessed this run (same in a
   // dry run, so its output matches a real run).
-  const candidates = pool.filter(s => !hasSeatplan(s) && !removedIds.has(s.id)).sort((a, b) => rank(a) - rank(b));
+  const candidates = pool.filter(s => !hasSeatplan(s) && !removedIds.has(s.id)).sort((a, b) => rank(a) - rank(b) || (spin(a) < spin(b) ? -1 : 1));
   console.log(`\nCandidates: ${candidates.length} London shows without a SeatPlan link (budget ${BUDGET_MIN} min)\n`);
 
   let added = 0, notFound = 0, refused = 0;
