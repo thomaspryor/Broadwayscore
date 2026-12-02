@@ -1909,6 +1909,47 @@ function worktreeSummaryLine({ mode, bytes, fullBytes = null }) {
   const pct = Number.isFinite(fullBytes) && fullBytes > 0 ? `, ${Math.round((bytes / fullBytes) * 100)}% of a full tree (${(fullBytes / 1e9).toFixed(2)} GB)` : '';
   return `${mode} checkout, ${(bytes / 1e9).toFixed(2)} GB measured on disk${pct}`;
 }
+// BRO-7356: the land checks' node unit batch (~2,500 files) ran at node --test's default concurrency
+// (one process per CPU) inside the shared cloud container, beside the other slots' Codex sessions.
+// 36 of the 43 "Recovered stopped session" lines on BRO-4745 (2026-10-06..12-02) were the whole
+// session killed with no signal in the land-checks phase, each counting every slot's card as
+// "crashed mid-card". Size the batch to the container's memory instead of its CPU count.
+const LAND_TEST_FILE_BYTES = 1e9; // headroom per test process (a test that loads shows.json/reviews.json)
+const LAND_TEST_RESERVE_BYTES = 6e9; // the other slots' Codex sessions, the runner, the cloud session itself
+const LAND_TEST_MAX_CONCURRENCY = 8;
+/** A cgroup memory limit file's text -> bytes, or null for "max" / unreadable / the v1 "unlimited" sentinel. */
+function parseCgroupMemoryLimit(text) {
+  const t = String(text == null ? '' : text).trim();
+  if (!/^\d+$/.test(t)) return null;
+  const n = Number(t);
+  return n > 0 && n < 2 ** 60 ? n : null;
+}
+/**
+ * How many test files the land batch runs at once: what the memory left after the reserve holds at
+ * LAND_TEST_FILE_BYTES each, never more than cpus-1 or LAND_TEST_MAX_CONCURRENCY. Floor 2 when there are
+ * 3+ CPUs: one at a time would push the batch (~14 min at 3 on a GHA runner) past unitBatch's 40-min timeout.
+ * memBytes is the smaller of the cgroup limit and the host's total (containerResources reads both).
+ */
+function landTestConcurrency({ cpus, memBytes }) {
+  const byCpu = Math.max(1, (Number.isFinite(cpus) ? Math.floor(cpus) : 2) - 1);
+  const byMem = Number.isFinite(memBytes) && memBytes > 0 ? Math.floor((memBytes - LAND_TEST_RESERVE_BYTES) / LAND_TEST_FILE_BYTES) : 2;
+  return Math.max(Math.min(2, byCpu), Math.min(byCpu, byMem, LAND_TEST_MAX_CONCURRENCY));
+}
+/** The container's CPUs and memory limit (cgroup v2, then v1, then the host's total). -> { cpus, memBytes } */
+function containerResources({ readFile = (f) => require('fs').readFileSync(f, 'utf8'), os = require('os') } = {}) {
+  const tryRead = (f) => { try { return parseCgroupMemoryLimit(readFile(f)); } catch { return null; } };
+  const limits = [tryRead('/sys/fs/cgroup/memory.max'), tryRead('/sys/fs/cgroup/memory/memory.limit_in_bytes'), os.totalmem()].filter((n) => Number.isFinite(n) && n > 0);
+  const cpus = typeof os.availableParallelism === 'function' ? os.availableParallelism() : os.cpus().length;
+  return { cpus, memBytes: limits.length ? Math.min(...limits) : null };
+}
+/** argv for the land batch's `node --test` run: bounded concurrency, the same reporter and file timeout as land-gauntlet.sh. */
+function unitBatchArgv(files, concurrency) {
+  return ['--test', `--test-concurrency=${Math.max(1, Math.floor(Number(concurrency) || 1))}`, '--test-reporter=tap', '--test-timeout', '300000', ...files];
+}
+/** The run summary's container note: what the land batch was sized against. */
+function containerSummaryNote({ cpus, memBytes }, concurrency) {
+  return `container ${cpus} CPU(s), ${Number.isFinite(memBytes) ? `${(memBytes / 1e9).toFixed(1)} GB` : 'unknown'} memory; land tests ${concurrency} at a time`;
+}
 /** Is this worktree in slim (sparse-checkout) mode right now? */
 function isSlimTree(dir) {
   const r = require('child_process').spawnSync('git', ['-C', dir, 'config', '--get', 'core.sparseCheckout'], { encoding: 'utf8', timeout: 10_000 });
@@ -2056,6 +2097,11 @@ module.exports = {
   STAND_DOWN_CLASSES, standDownNote, parseStandDownNote, lockStartedMs,
   runnerSummaryFacts, runnerSummaryText, codexLadderAccess, reviewTextsPlan, ladderSkip,
   runnerHealth,
+  landTestConcurrency,
+  parseCgroupMemoryLimit,
+  containerResources,
+  unitBatchArgv,
+  containerSummaryNote,
   codexExitTransient,
   stripHookNoise,
   codexCardFit,

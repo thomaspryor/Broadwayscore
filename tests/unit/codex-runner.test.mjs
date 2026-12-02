@@ -1951,3 +1951,47 @@ test('BRO-7097 class guard: the cloud disk reserve is three full worktrees in re
   assert.equal(LANES.cloud.diskReserveBytes, 3 * r.FULL_WORKTREE_BYTES);
   assert.ok(LANES.cloud.diskReserveBytes > 3 * 1.77e9);
 });
+
+// BRO-7356: the land batch ran ~2,500 test files at one process per CPU in the shared cloud container;
+// 36 of 43 recovered stopped sessions died there with no signal, each counting every slot's card as crashed.
+test('BRO-7356: land test concurrency is sized by memory, capped by CPUs, floored at 2', () => {
+  // A many-CPU cloud container: memory, not the CPU count, decides.
+  assert.equal(r.landTestConcurrency({ cpus: 16, memBytes: 16e9 }), 8);
+  assert.equal(r.landTestConcurrency({ cpus: 16, memBytes: 10e9 }), 4);
+  assert.equal(r.landTestConcurrency({ cpus: 64, memBytes: 256e9 }), 8);
+  // A GHA runner (4 CPU, 16 GB): unchanged from node's default of cpus-1.
+  assert.equal(r.landTestConcurrency({ cpus: 4, memBytes: 16e9 }), 3);
+  // Tiny memory: never 1 (the batch would outrun its 40-min timeout), never 0.
+  assert.equal(r.landTestConcurrency({ cpus: 16, memBytes: 4e9 }), 2);
+  assert.equal(r.landTestConcurrency({ cpus: 2, memBytes: 4e9 }), 1);
+  assert.equal(r.landTestConcurrency({ cpus: 1, memBytes: 64e9 }), 1);
+  assert.equal(r.landTestConcurrency({ cpus: 16, memBytes: null }), 2);
+});
+
+test('BRO-7356: cgroup memory limit parsing and the container read', () => {
+  assert.equal(r.parseCgroupMemoryLimit('17179869184\n'), 17179869184);
+  assert.equal(r.parseCgroupMemoryLimit('max\n'), null);
+  assert.equal(r.parseCgroupMemoryLimit('9223372036854771712'), null); // cgroup v1 "unlimited"
+  assert.equal(r.parseCgroupMemoryLimit(''), null);
+  const fakeOs = { totalmem: () => 64e9, availableParallelism: () => 16, cpus: () => [] };
+  const files = { '/sys/fs/cgroup/memory.max': '12000000000\n' };
+  const readFile = (f) => { if (f in files) return files[f]; throw new Error('ENOENT'); };
+  assert.deepEqual(r.containerResources({ readFile, os: fakeOs }), { cpus: 16, memBytes: 12e9 });
+  // No cgroup limit: the host total.
+  assert.deepEqual(r.containerResources({ readFile: () => 'max', os: fakeOs }), { cpus: 16, memBytes: 64e9 });
+  const live = r.containerResources();
+  assert.ok(live.cpus >= 1 && live.memBytes > 0);
+  assert.match(r.containerSummaryNote({ cpus: 16, memBytes: 12e9 }, 6), /^container 16 CPU\(s\), 12\.0 GB memory; land tests 6 at a time$/);
+});
+
+test('BRO-7356 class guard: every node --test the runner spawns carries a bounded --test-concurrency', () => {
+  const argv = r.unitBatchArgv(['a.test.mjs', 'b.test.mjs'], 6);
+  assert.deepEqual(argv.slice(0, 2), ['--test', '--test-concurrency=6']);
+  assert.deepEqual(argv.slice(-2), ['a.test.mjs', 'b.test.mjs']);
+  assert.ok(argv.includes('--test-timeout'));
+  assert.equal(r.unitBatchArgv([], 0)[1], '--test-concurrency=1');
+  // The runner's source builds no node --test argv of its own (it would run at one process per CPU).
+  const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../scripts/codex/daily-runner.js'), 'utf8');
+  assert.doesNotMatch(src, /\[\s*'--test'/, 'daily-runner.js spawns node --test directly: use R.unitBatchArgv');
+  assert.match(src, /R\.unitBatchArgv\(files, LAND_TEST_CONCURRENCY\)/);
+});

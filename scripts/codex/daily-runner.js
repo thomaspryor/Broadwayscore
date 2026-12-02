@@ -667,9 +667,13 @@ function commitAttempt(card, attempt, message = null) {
 // what fails on the branch re-runs on main, so the base side is cheap. Run without the review
 // texts, like land.yml. Returns null when clean, else the failure text.
 const BASE_WT = path.join(ROOT, '.claude/worktrees', SLOT_NAMES.base);
+const CONTAINER = R.containerResources();
+const LAND_TEST_CONCURRENCY = R.landTestConcurrency(CONTAINER);
 function unitBatch(cwd, files) {
   // As the sandbox (the caller hands it the tree): the file list and tests come from Codex's branch.
-  const r = SB.run(cwd, 'node', ['--test', '--test-reporter=tap', '--test-timeout', '300000', ...files], { timeoutMs: 40 * 60_000 });
+  // BRO-7356: bounded by the container's memory, and at low CPU priority, so the batch cannot take the
+  // cloud session (and every slot's card with it) down. The lone re-runs of failing files use it too.
+  const r = SB.run(cwd, 'nice', ['-n', '10', 'node', ...R.unitBatchArgv(files, LAND_TEST_CONCURRENCY)], { timeoutMs: 40 * 60_000 });
   return { exit: r.code, text: r.out, root: cwd };
 }
 function lintWorkflows(cwd, gauntlet) {
@@ -1906,7 +1910,7 @@ async function runLocked(startedMs) {
     weeklyPct: weeklyPct(),
     checkCount, checkSpentUsd, checkByModel,
     slotShortfall: process.env.CODEX_SLOT_SHORTFALL,
-    worktreeLine: R.worktreeSummaryLine({ mode: treeMode, bytes: R.measureTreeBytes(WT), fullBytes: Number(process.env.CODEX_FULL_TREE_BYTES) || null }),
+    worktreeLine: [R.worktreeSummaryLine({ mode: treeMode, bytes: R.measureTreeBytes(WT), fullBytes: Number(process.env.CODEX_FULL_TREE_BYTES) || null }), R.containerSummaryNote(CONTAINER, LAND_TEST_CONCURRENCY)].filter(Boolean).join('; '),
     landedPerLane: SLOT === 0 ? landedPerLane() : null,
     ladderLine: ladderLine(),
   });
