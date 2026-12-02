@@ -183,5 +183,6 @@ async function main() {
 module.exports = { aggregateCharges, aggregateDeploys, billingDay, previousDays, topServices, parseArgs };
 
 if (require.main === module) {
-  main().then((c) => process.exit(c), (e) => { console.error(e.message); process.exit(1); });
+  const { exitFlushed } = require('./lib/exit-flushed');
+  main().then((c) => exitFlushed(c), (e) => { console.error(e.message); exitFlushed(1); });
 }
