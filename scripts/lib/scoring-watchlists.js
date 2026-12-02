@@ -16,6 +16,10 @@ const INCLUSION_FILES = [
   'scripts/lib/review-guards.js',
   'scripts/lib/critic-registry-reads.js', // BRO-8543: every registry answer (outlet resolution, affiliation guards, bylines) reaches the rebuild through it
   'scripts/lib/single-verdict-guard.js',  // BRO-7050: holds an aggregator-listed review against one classifier verdict
+  // BRO-8643: rebuild flags/releases wrong-city BWW hub reviews and other-state venue reviews from these;
+  // a missing hub row silently kept two New Hampshire reviews on San Diego pages.
+  'scripts/lib/bww-hub-city.js',
+  'scripts/lib/regional-venue-mismatch.js',
   // BRO-3963: the replay and rebuild share these dedup decisions.
   'scripts/lib/duplicate-of-exclusion.js',
   'scripts/lib/duplicate-cycle.js',
