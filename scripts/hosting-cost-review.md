@@ -38,8 +38,8 @@ integration off), measured with the tool above:
 
 | Window | READY prod deploys/day | CANCELED/day | Build CPU min/day |
 |---|---|---|---|
-| 2026-11-16 to 11-20 (press nights) | 194-405 | 1,464-2,127 | 1,660-3,444 |
-| 2026-11-26 to 11-30 | 42-72 | 0 | 356-660 (quiet week 11-13/14 before any change: ~1,200) |
+| 2026-11-18 to 11-20 (press nights) | 316-415 | 1,508-2,199 | 2,620-3,444 |
+| 2026-11-26 to 11-30 | 43-75 | 0 | 356-660 (quiet week 11-13/14 before any change: ~1,200) |
 
 Broadway path untouched: the replay at landing showed 0 Broadway verdict
 changes across 4,438 ranges.

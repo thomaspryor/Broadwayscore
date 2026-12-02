@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { aggregateCharges, aggregateDeploys, topServices, parseArgs } = require('./vercel-cost-by-day.js');
+const { aggregateCharges, aggregateDeploys, billingDayOffsetHours, topServices, parseArgs } = require('./vercel-cost-by-day.js');
 
 const rows = [
   { ChargePeriodStart: '2026-11-19T08:00:00.000Z', ServiceName: 'Build CPU', BilledCost: 3.0, ConsumedQuantity: 2000 },
@@ -44,4 +44,15 @@ test('aggregateDeploys counts by UTC day and state, ignoring older ones', () => 
 test('parseArgs', () => {
   assert.deepEqual(parseArgs(['--days=7', '--qty']), { days: 7, qty: true, json: false });
   assert.equal(parseArgs(['--days=x']).days, 21);
+});
+
+test('deploys bucket on the billing-day boundary, not UTC midnight', () => {
+  assert.equal(billingDayOffsetHours(rows), 8);
+  assert.equal(billingDayOffsetHours([{ ChargePeriodStart: '2026-10-22T07:00:00.000Z' }]), 7);
+  assert.equal(billingDayOffsetHours([]), 8);
+  const d = aggregateDeploys([
+    { createdAt: Date.parse('2026-11-21T03:00:00Z'), state: 'READY' }, // before 08Z -> billing day 11-20
+    { createdAt: Date.parse('2026-11-21T09:00:00Z'), state: 'READY' }, // after 08Z  -> billing day 11-21
+  ], 0, 8);
+  assert.deepEqual(d, { '2026-11-20': { READY: 1 }, '2026-11-21': { READY: 1 } });
 });

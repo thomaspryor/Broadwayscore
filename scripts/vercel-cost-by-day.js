@@ -51,12 +51,24 @@ function aggregateCharges(rows) {
   return byDay;
 }
 
-/** Count deployments per UTC day per state. Pure. */
-function aggregateDeploys(deployments, sinceMs) {
+/** Hour (UTC) at which Vercel's billing day starts, from the charge rows
+ *  (08 under PST, 07 under PDT). Defaults to 8. Pure. */
+function billingDayOffsetHours(rows) {
+  for (const r of rows || []) {
+    const m = r && /T(\d{2}):/.exec(String(r.ChargePeriodStart || ''));
+    if (m) return Number(m[1]);
+  }
+  return 8;
+}
+
+/** Count deployments per billing day per state. A billing day labelled D runs
+ *  from D at offsetHours UTC to D+1 at offsetHours UTC, the same window as the
+ *  charge row labelled D, so cost and deploys line up on one row. Pure. */
+function aggregateDeploys(deployments, sinceMs, offsetHours = 0) {
   const byDay = {};
   for (const d of deployments) {
     if (!d || typeof d.createdAt !== 'number' || d.createdAt < sinceMs) continue;
-    const day = new Date(d.createdAt).toISOString().slice(0, 10);
+    const day = new Date(d.createdAt - offsetHours * 3600e3).toISOString().slice(0, 10);
     byDay[day] = byDay[day] || {};
     byDay[day][d.state] = (byDay[day][d.state] || 0) + 1;
   }
@@ -91,13 +103,18 @@ async function fetchCharges(token, fromIso, toIso) {
 async function fetchProdDeploys(token, sinceMs) {
   const all = [];
   let until = Date.now();
-  for (let page = 0; page < 300 && until > sinceMs; page++) {
+  const MAX_PAGES = 300;
+  let page = 0;
+  for (; page < MAX_PAGES && until > sinceMs; page++) {
     const res = await vercelGet(`/v6/deployments?limit=100&target=production&until=${until}`, token);
     const j = await res.json();
     const ds = j.deployments || [];
     if (!ds.length) break;
     all.push(...ds);
     until = ds[ds.length - 1].createdAt - 1;
+  }
+  if (page >= MAX_PAGES && until > sinceMs) {
+    console.error(`WARNING: stopped at ${MAX_PAGES} deploy pages; counts before ${new Date(until).toISOString()} are incomplete. Use a smaller --days.`);
   }
   return all;
 }
@@ -114,15 +131,21 @@ async function main() {
     console.error('VERCEL_TOKEN not set');
     return 2;
   }
-  const now = new Date();
-  const to = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  // Whole billing days only: probe the offset from a 2-day sample, then align
+  // both ends of the window to it so no first/last row is partial.
+  const now = Date.now();
+  const probe = await fetchCharges(token, new Date(now - 3 * 864e5).toISOString(), new Date(now - 864e5).toISOString());
+  const off = billingDayOffsetHours(probe);
+  const today = new Date(now - off * 3600e3);
+  const to = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate(), off));
   const from = new Date(to.getTime() - args.days * 864e5);
-  const [rows, deploys] = await Promise.all([
+  const [rows, deploysAll] = await Promise.all([
     fetchCharges(token, from.toISOString(), to.toISOString()),
     fetchProdDeploys(token, from.getTime()),
   ]);
+  const deploys = deploysAll.filter((d) => d.createdAt < to.getTime());
   const cost = aggregateCharges(rows);
-  const dep = aggregateDeploys(deploys, from.getTime());
+  const dep = aggregateDeploys(deploys, from.getTime(), billingDayOffsetHours(rows));
   if (args.json) {
     console.log(JSON.stringify({ from: from.toISOString(), to: to.toISOString(), cost, deploys: dep }, null, 2));
     return 0;
@@ -142,11 +165,12 @@ async function main() {
     });
     console.log([d, (cost[d] ? total.toFixed(2) : 'n/a').padStart(6), String(k.READY || 0).padStart(5), String(k.CANCELED || 0).padStart(5), String(k.ERROR || 0).padStart(5), ...cells].join(' '));
   }
-  console.log('\nNote: 0.00 early in a billing period (21st) can be the included allowance, not lower usage; use --qty.');
+  console.log(`\nDays run ${String(off).padStart(2, '0')}:00Z to ${String(off).padStart(2, '0')}:00Z (Vercel billing day); deploys use the same window.`);
+  console.log('Note: 0.00 early in a billing period (21st) can be the included allowance, not lower usage; use --qty.');
   return 0;
 }
 
-module.exports = { aggregateCharges, aggregateDeploys, topServices, parseArgs };
+module.exports = { aggregateCharges, aggregateDeploys, billingDayOffsetHours, topServices, parseArgs };
 
 if (require.main === module) {
   main().then((c) => process.exit(c), (e) => { console.error(e.message); process.exit(1); });
