@@ -115,6 +115,17 @@ test('corpus-scan guard messages classify as private-texts-absent, a real drift 
   assert.equal(envCauseOf('[audit-critic-consensus-contamination] 1 fail, 0 warn\n  [fail] x\n     REVIEWCOUNT_DRIFT:consensus=25,actual=36,diff=11'), null);
 });
 
+test('missing review-texts diagnostics are classified without hiding warnings or test failures', () => {
+  for (const message of [
+    'FAIL: review-texts not found at /tmp/main/data/review-texts',
+    'review-texts dir not found: /tmp/corpus',
+    'ERROR: review-texts checkout not found at /tmp/corpus',
+    'review-texts directory not found (private repo not checked out)',
+  ]) assert.equal(envCauseOf(message)?.key, 'private-texts-absent', message);
+  assert.equal(envCauseOf('WARNING: data/review-texts not found — checking registry only\nFAIL: registry drift'), null);
+  assert.equal(envCauseOf('AssertionError: expected "review-texts not found at /tmp/corpus"'), null);
+});
+
 // BRO-7622: the BRO-5989 live probe failed every night on main with this exact line
 // (recheck ledger, 2026-11-16, c046572d0fc3) because checksEnv withholds PostHog keys.
 test('"X_API_KEY and Y are required" is a withheld credential, not a regression', () => {
