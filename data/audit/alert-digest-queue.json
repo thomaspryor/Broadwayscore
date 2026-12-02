@@ -1010,5 +1010,36 @@
       }
     ],
     "queuedAt": "2026-12-02T15:12:00.778Z"
+  },
+  {
+    "conditionKey": "land:land/todaytix-untagged",
+    "title": "Landing blocked: unit-tests-node red on land/todaytix-untagged",
+    "description": "land.yml did not land land/todaytix-untagged: the unit-tests-node gate went red at 8a785d0df4. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46923262751",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/todaytix-untagged"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "8a785d0df41ce189923ec06742e4eecc76ee08ee"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46923262751"
+      }
+    ],
+    "queuedAt": "2026-12-02T16:17:16.055Z"
   }
 ]
