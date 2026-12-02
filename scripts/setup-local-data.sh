@@ -112,7 +112,12 @@ if [ "$LINK_ONLY" = 1 ]; then
       # unbounded-fetch-ok: the separate core-data clone, never a workflow checkout; LO_DEPTH adds --depth 1 when that clone is shallow, and the 60s timeout bounds the rest
       # Fetch always (it never touches the working tree) so the STALE check below is current;
       # only the fast-forward is gated on the clone being clean.
-      if (cd "$CORE_DATA_DIR" && GIT_TERMINAL_PROMPT=0 $LO_TIMEOUT git fetch ${LO_DEPTH} origin main >/dev/null 2>&1); then
+      # BRO-8694: token URL first when set (tokenless origin), then origin; see core_data_fetch_srcs.
+      LO_FETCH_OK=1
+      while IFS= read -r LO_SRC; do
+        (cd "$CORE_DATA_DIR" && GIT_TERMINAL_PROMPT=0 $LO_TIMEOUT git fetch ${LO_DEPTH} "$LO_SRC" +main:refs/remotes/origin/main >/dev/null 2>&1) && { LO_FETCH_OK=0; break; }
+      done < <(core_data_fetch_srcs "$CORE_DATA_DIR")
+      if [ "$LO_FETCH_OK" = 0 ]; then
         LO_FETCHED=1
         if ! core_clone_local_work "$CORE_DATA_DIR" >/dev/null; then
           # A depth-1 clone (cloud) cannot prove ancestry, so ff-only fails there; the guard above says
@@ -155,20 +160,15 @@ elif [ -d "$CORE_DATA_DIR/.git" ]; then
   # eat that budget and get killed before ever printing the diagnostic below.
   UPDATE_OK=0
   UPDATE_ERR=""
-  # BRO-8694: the clone's origin URL carries no token (clones made through the cloud
-  # proxy, or tokens stripped). With token auth, a plain `git fetch origin` then has no
-  # credential (cloud: data repo not attached) and dies on "could not read Username",
-  # which aborted the whole setup, review texts included. Fetch from the token URL into
-  # origin's tracking ref instead; origin's stored URL stays tokenless.
-  FETCH_SRC="origin"
-  if [ "$AUTH_METHOD" = "token" ]; then
-    FETCH_SRC="https://x-access-token:${TOKEN}@github.com/thomaspryor/broadway-scorecard-data.git"
-  fi
   for attempt in 1 2 3; do
-    if UPDATE_ERR="$(cd "$CORE_DATA_DIR" && { GIT_TERMINAL_PROMPT=0 git fetch "$FETCH_SRC" +main:refs/remotes/origin/main --depth 1 && git reset --hard origin/main; } 2>&1)"; then  # depth1-fetch-ok: separate core-data clone, reset to origin/main
-      UPDATE_OK=1
-      break
-    fi
+    # BRO-8694: token URL first when set (tokenless origin), then origin; see core_data_fetch_srcs.
+    while IFS= read -r FETCH_SRC; do
+      if UPDATE_ERR="$(cd "$CORE_DATA_DIR" && { GIT_TERMINAL_PROMPT=0 git fetch "$FETCH_SRC" +main:refs/remotes/origin/main --depth 1 && git reset --hard origin/main; } 2>&1)"; then  # depth1-fetch-ok: separate core-data clone, reset to origin/main
+        UPDATE_OK=1
+        break
+      fi
+    done < <(core_data_fetch_srcs "$CORE_DATA_DIR")
+    [ "$UPDATE_OK" = 1 ] && break
     if [ "$attempt" -lt 3 ]; then
       echo "  Attempt $attempt failed, retrying in ${attempt}s..."
       sleep "$attempt"

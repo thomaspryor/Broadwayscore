@@ -13,6 +13,8 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const git = (cwd, ...a) => execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd, encoding: 'utf8' }).trim();
 const TOKEN = 'testtoken123';
 const TOKEN_URL = `https://x-access-token:${TOKEN}@github.com/thomaspryor/broadway-scorecard-data.git`;
+const PLAIN_URL = 'https://github.com/thomaspryor/broadway-scorecard-data.git';
+const GUARD = path.join(ROOT, 'scripts/lib/core-data-clone-guard.sh');
 
 function fixture() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tf-'));
@@ -27,11 +29,11 @@ function fixture() {
   fs.mkdirSync(home);
   const clone = path.join(home, 'broadway-scorecard-data');
   git(tmp, 'clone', '-q', origin, clone);
-  // The stored origin URL is tokenless and unreachable without the proxy's credential.
-  git(clone, 'remote', 'set-url', 'origin', path.join(tmp, 'no-credential.git'));
+  // The stored origin URL is the tokenless GitHub URL; the env below makes it unreachable (no credential).
+  git(clone, 'remote', 'set-url', 'origin', PLAIN_URL);
   fs.writeFileSync(path.join(seed, 'shows.json'), '[1]');
   git(seed, 'commit', '-qam', 'two'); git(seed, 'push', '-q', origin, 'HEAD:main');
-  return { home, clone, origin, tip: git(seed, 'rev-parse', 'HEAD') };
+  return { tmp, home, clone, origin, tip: git(seed, 'rev-parse', 'HEAD') };
 }
 function projectCopy(home) {
   const proj = path.join(home, 'proj');
@@ -41,16 +43,23 @@ function projectCopy(home) {
   fs.copyFileSync(path.join(ROOT, 'scripts/setup-local-data.sh'), path.join(proj, 'scripts/setup-local-data.sh'));
   return proj;
 }
-const run = (f) => spawnSync('bash', [path.join(projectCopy(f.home), 'scripts/setup-local-data.sh')], {
-  cwd: f.home,
-  encoding: 'utf8',
-  timeout: 120000,
-  env: {
-    ...process.env, HOME: f.home, REVIEW_TEXTS_TOKEN: TOKEN, GH_TOKEN: '', CLAUDE_CODE_REMOTE: '',
-    // Route the token URL to the local bare repo, so only a fetch that uses the token URL succeeds.
-    GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: `url.${f.origin}.insteadOf`, GIT_CONFIG_VALUE_0: TOKEN_URL,
-  },
-});
+// routes: where the token URL and the plain origin URL really go (a path, or a dead path = no credential).
+const run = (f, args = [], routes = {}) => {
+  const dead = path.join(f.tmp, 'no-credential.git');
+  const tokenTo = routes.token ?? f.origin;
+  const plainTo = routes.plain ?? dead;
+  return spawnSync('bash', [path.join(projectCopy(f.home), 'scripts/setup-local-data.sh'), ...args], {
+    cwd: f.home,
+    encoding: 'utf8',
+    timeout: 120000,
+    env: {
+      ...process.env, HOME: f.home, REVIEW_TEXTS_TOKEN: routes.noToken ? '' : TOKEN, GH_TOKEN: '', CLAUDE_CODE_REMOTE: '',
+      GIT_CONFIG_COUNT: '2',
+      GIT_CONFIG_KEY_0: `url.${tokenTo}.insteadOf`, GIT_CONFIG_VALUE_0: TOKEN_URL,
+      GIT_CONFIG_KEY_1: `url.${plainTo}.insteadOf`, GIT_CONFIG_VALUE_1: PLAIN_URL,
+    },
+  });
+};
 
 test('token auth: an existing clone with a tokenless origin is updated through the token URL', () => {
   const f = fixture();
@@ -64,7 +73,36 @@ test('token auth: an existing clone with a tokenless origin is updated through t
 test('a failed update never prints the token', () => {
   const f = fixture();
   fs.rmSync(f.origin, { recursive: true, force: true });
-  const out = run(f);
+  const out = run(f, [], { token: path.join(f.tmp, 'gone.git') });
   assert.match(out.stdout, /Failed to update existing/);
   assert.doesNotMatch(out.stdout + out.stderr, new RegExp(TOKEN));
+});
+
+test('token set, --link-only: a clean clone with a tokenless origin is fast-forwarded, no STALE', () => {
+  const f = fixture();
+  const out = run(f, ['--link-only']);
+  assert.equal(git(f.clone, 'rev-parse', 'HEAD'), f.tip, `clone fast-forwarded\n${out.stdout.slice(-800)}`);
+  assert.doesNotMatch(out.stdout, /could not reach origin|STALE:/);
+});
+
+test('a stale token falls back to the working origin credential (owner Mac case)', () => {
+  const f = fixture();
+  const out = run(f, [], { token: path.join(f.tmp, 'bad-token.git'), plain: f.origin });
+  assert.equal(git(f.clone, 'rev-parse', 'HEAD'), f.tip, out.stdout.slice(-800));
+  assert.doesNotMatch(out.stdout, /Failed to update existing/);
+});
+
+test('core_data_fetch_srcs: token URL only when origin is the GitHub data repo', () => {
+  const f = fixture();
+  const srcs = (env) => execFileSync('bash', ['-c', `source "${GUARD}"; core_data_fetch_srcs "$1"`, '_', f.clone],
+    { encoding: 'utf8', env: { ...process.env, REVIEW_TEXTS_TOKEN: '', GH_TOKEN: '', ...env } }).trim().split('\n');
+  assert.deepEqual(srcs({ GH_TOKEN: TOKEN }), [TOKEN_URL, 'origin']);
+  assert.deepEqual(srcs({}), ['origin']);
+  git(f.clone, 'remote', 'set-url', 'origin', 'git@github.com:thomaspryor/broadway-scorecard-data.git');
+  assert.deepEqual(srcs({ GH_TOKEN: TOKEN }), [TOKEN_URL, 'origin']);
+  // A mirror, fork or local origin is never swapped for the GitHub repo.
+  for (const u of [f.origin, 'https://github.com/someone-else/broadway-scorecard-data.git', 'https://github.com/thomaspryor/broadway-scorecard-data-mirror.git']) {
+    git(f.clone, 'remote', 'set-url', 'origin', u);
+    assert.deepEqual(srcs({ GH_TOKEN: TOKEN }), ['origin'], u);
+  }
 });

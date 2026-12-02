@@ -62,6 +62,15 @@ warn_if_no_review_texts() {
 # repos attached to the session, so a fetch works whenever the owner attached
 # broadway-scorecard-data. Only our own clean clone on main is ever reset.
 CORE_HOME="$HOME/broadway-scorecard-data"
+# BRO-8694: token URL first when GH_TOKEN/REVIEW_TEXTS_TOKEN is set (the repo need not be
+# attached), then plain origin through the proxy; see core_data_fetch_srcs.
+refresh_core_fetch() {
+  local src
+  while IFS= read -r src; do
+    GIT_TERMINAL_PROMPT=0 run_bounded 90 git -C "$CORE_HOME" fetch -q --depth 1 "$src" +main:refs/remotes/origin/main 2>/dev/null && return 0
+  done < <(core_data_fetch_srcs "$CORE_HOME")
+  return 1
+}
 refresh_core_data() {
   [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] || return 0
   [ -d "$CORE_HOME/.git" ] && [ ! -L "$CORE_HOME" ] || return 0
@@ -69,8 +78,7 @@ refresh_core_data() {
   if why="$(core_clone_local_work "$CORE_HOME")"; then
     log "not refreshing the core data clone: $why"
   # depth1-fetch-ok: separate core-data clone, reset to FETCH_HEAD (BRO-7789)
-  elif run_bounded 90 git -C "$CORE_HOME" fetch -q --depth 1 origin main 2>/dev/null \
-       && git -C "$CORE_HOME" reset -q --hard FETCH_HEAD 2>/dev/null; then
+  elif refresh_core_fetch && git -C "$CORE_HOME" reset -q --hard FETCH_HEAD 2>/dev/null; then
     :
   else
     log "WARN: could not refresh core data (broadway-scorecard-data not attached to this session?)"
