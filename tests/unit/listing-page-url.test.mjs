@@ -82,6 +82,7 @@ test('listingPageUrlReason names every live listing shape with a short reason', 
   assert.equal(listingPageUrlReason('https://www.whatsonstage.com/reviews/war-horse-review_1712500/'), null);
   assert.equal(listingPageUrlReason('https://1minutecritic.com/a-few-good-men-broadway-revival-review/'), null);
   assert.equal(listingPageUrlReason('https://example.com/2026/11/latest-reviews-roundup/'), null);
+  assert.equal(listingPageUrlReason('https://example.com/reviews?id=123'), null);
   assert.equal(listingPageUrlReason('https://deadline.com'), 'bare-host');
 });
 

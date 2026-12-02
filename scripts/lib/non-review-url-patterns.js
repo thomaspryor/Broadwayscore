@@ -773,7 +773,8 @@ const LISTING_PAGE_URL_PATTERNS = [
   // scored 92). Section root only: /reviews/<slug> stays a review (the any-host
   // BRO-4956 hub rule below needs a segment before the hub word). A
   // whole-corpus scan (2026-12-02) found 3 such rows, none a real review.
-  { host: /./, path: /^\/(?:(?:current|latest|recent|new)-)?reviews\/?$/i, reason: 'review-index-page' },
+  // No query, or a site-search one: /reviews?id=123 could be one review.
+  { host: /./, path: /^\/(?:(?:current|latest|recent|new)-)?reviews\/?$/i, query: /^$|[?&](?:q|s|search)=/i, reason: 'review-index-page' },
   { host: /(^|\.)proboards\.com$/, path: /./, reason: 'forum-thread' },
   { host: /^forum\.broadwayworld\.com$/, path: /^\/(thread|forum|newcsd)/i, reason: 'forum-thread' },
   { host: /(^|\.)balletcoforum\.com$/, path: /^\/(topic|forum)\b/i, reason: 'forum-thread' },
@@ -928,6 +929,7 @@ function listingPageUrlReason(url) {
   for (const p of LISTING_PAGE_URL_PATTERNS) {
     if (!p.host.test(host)) continue;
     if (!p.path.test(pathname)) continue;
+    if (p.query && !p.query.test(u.search)) continue;
     if (p.exceptHosts && p.exceptHosts.test(host)) continue;
     return p.reason;
   }
