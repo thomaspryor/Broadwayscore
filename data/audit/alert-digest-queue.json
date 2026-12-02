@@ -723,20 +723,6 @@
     "queuedAt": "2026-12-02T10:48:59.049Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-02.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-02T11:34:56.522Z"
-  },
-  {
     "conditionKey": "live-data-test:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold",
     "title": "Live-data test failing: regression guard: current mobile-shows.json + reviews.json stay within threshold (tests/unit/mobile-shows.test.mjs)",
     "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"regression guard: current mobile-shows.json + reviews.json stay within threshold\" in tests/unit/mobile-shows.test.mjs is red against the live corpus.\n\nmobile-shows.json has 6 closed shows without scored reviews (max 5): fly-more-than-you-fall-off-west-end-2024, the-lonely-londoners-off-west-end-2025, the-double-act-off-west-end-2025, lavender-hyacinth-violet-yew-off-west-end-2025, midnight-cowboy-off-west-end-2025, speed-off-west-end-2025",
@@ -911,5 +897,19 @@
       }
     ],
     "queuedAt": "2026-12-02T11:03:48.215Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-02.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-02T12:48:57.937Z"
   }
 ]
