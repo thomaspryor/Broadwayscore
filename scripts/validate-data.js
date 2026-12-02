@@ -18,6 +18,7 @@
  */
 
 const { hasWikiMarkup } = require('./lib/wikitext-clean');
+const { isCastRole, isPlaceholderCreditName } = require('./lib/creative-roles');
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const { ibdbUrlRejectReason } = require('./lib/ibdb-year-guard');
 const { castDisjointFromBilling } = require('./lib/cast-billing-overlap');
@@ -1939,6 +1940,18 @@ function validateCreativeTeamQuality(shows) {
 
       if (/^(The |A |An )/.test(member.name)) {
         warn(`Show "${show.title}" (${show.id}) creative team member "${member.name}" starts with an article`);
+        issues++;
+      }
+
+      // BRO-8655: a performer label ("Starring") is cast, not a creative credit, and
+      // a role word is not a name. Advisory first (CLAUDE.md rule 19); flip to
+      // error() once plan bro-8655-b has cleared the 5 existing rows.
+      if (isPlaceholderCreditName(member.name)) {
+        warn(`Show "${show.title}" (${show.id}) creative team member name "${member.name}" is a role word or placeholder, not a person`);
+        issues++;
+      }
+      if (isCastRole(member.role)) {
+        warn(`Show "${show.title}" (${show.id}) creative team lists "${member.name}" as "${member.role}": performers belong in cast[], not creativeTeam`);
         issues++;
       }
 
