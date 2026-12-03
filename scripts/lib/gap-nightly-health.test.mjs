@@ -39,7 +39,11 @@ test('trigger: launchd at the calendar time is scheduled; kickstart in the eveni
 test('trigger: legacy ledger rows are inferred from their start time (real ledger)', () => {
   if (!rows.length) return;
   const manual = rows.filter((r) => H.rowTrigger(r) === 'manual').map((r) => r.runId);
-  assert.deepEqual(manual, ['nightly-2026-11-09T0453-29229', 'nightly-2026-11-25T0322-4381', 'nightly-2026-11-30T0131-78163']);
+  const known = ['nightly-2026-11-09T0453-29229', 'nightly-2026-11-25T0322-4381', 'nightly-2026-11-30T0131-78163'];
+  assert.deepEqual(manual.filter((id) => id < 'nightly-2026-12-03T07'), known);
+  // the 2026-12-03 20:39Z kickstart, once published, is manual too
+  const kick = rows.find((r) => /^nightly-2026-12-03T2039-/.test(r.runId));
+  if (kick) assert.equal(H.rowTrigger(kick), 'manual');
   assert.equal(H.rowTrigger({ trigger: 'manual', runId: 'nightly-2026-12-03T0630-1' }), 'manual');
 });
 
