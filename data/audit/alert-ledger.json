@@ -50526,19 +50526,17 @@
       "resolveReason": "absent"
     },
     "pending-drain-growth": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
-      "title": "_pending grew by 51 files over 4 sweeps",
+      "title": "_pending grew by 85 files over 4 sweeps",
       "firstSeen": "2026-11-24T14:40:05.916Z",
-      "incidentOpenedAt": "2026-11-27T01:00:48.079Z",
-      "lastSeen": "2026-11-27T01:00:48.079Z",
-      "lastNotifiedAt": "2026-11-27T01:00:48.079Z",
-      "lastSurfacedAt": "2026-11-27T01:00:48.079Z",
-      "notifyCount": 2,
+      "incidentOpenedAt": "2026-12-03T13:05:31.596Z",
+      "lastSeen": "2026-12-03T13:05:31.596Z",
+      "lastNotifiedAt": "2026-12-03T13:05:31.596Z",
+      "lastSurfacedAt": "2026-12-03T13:05:31.596Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-11-27T14:30:03.134Z",
-      "resolveReason": "drain healthy on the latest sweep"
+      "linearIdentifier": null
     },
     "pending-drain-zero-promote": {
       "status": "resolved",
