@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T22:52:17.171Z",
+  "generatedAt": "2026-12-03T23:50:37.912Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -7,49 +7,43 @@
   "clean": 374,
   "defective": 2,
   "byType": {
-    "missing-from-prod": 2,
-    "score-drift": 1
+    "score-drift": 1,
+    "missing-from-prod": 1
   },
   "shows": [
     {
-      "showId": "frozen-marriott-regional-2026",
-      "title": "Frozen",
-      "openingDate": "2026-12-02",
+      "showId": "dick-whittington-and-his-cat-off-west-end-2026",
+      "title": "Dick Whittington And His Cat",
+      "openingDate": "2026-11-28",
       "ok": false,
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: broadwayworld"
+          "detail": "1 scored outlet(s) absent from the deployed payload: jupiterhadley"
         }
       ],
       "missingFromProd": [
-        "broadwayworld"
+        "jupiterhadley"
       ],
-      "localCount": 2,
-      "deployedCount": 1,
-      "firstDefectAt": "2026-12-03T22:52:07.196Z"
+      "localCount": 8,
+      "deployedCount": 7,
+      "firstDefectAt": "2026-12-03T23:50:31.395Z"
     },
     {
-      "showId": "wilderness-generation-regional-2026",
-      "title": "Wilderness Generation",
+      "showId": "inter-alia-2026",
+      "title": "Inter Alia",
       "openingDate": "2026-12-01",
       "ok": false,
       "defects": [
         {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: dc-theater-arts"
-        },
-        {
           "type": "score-drift",
-          "detail": "deployed payload has no numeric cs (local 73.68)"
+          "detail": "deployed cs 73.27 vs local 72.86 (Δ0.41)"
         }
       ],
-      "missingFromProd": [
-        "dc-theater-arts"
-      ],
-      "localCount": 3,
-      "deployedCount": 2,
-      "firstDefectAt": "2026-12-03T22:52:07.196Z"
+      "missingFromProd": [],
+      "localCount": 24,
+      "deployedCount": 25,
+      "firstDefectAt": "2026-12-03T23:50:31.395Z"
     }
   ],
   "persistentDefective": 0,

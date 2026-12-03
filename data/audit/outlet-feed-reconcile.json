@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T22:52:17.548Z",
+  "generatedAt": "2026-12-03T23:50:38.202Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -160,6 +160,10 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
@@ -180,8 +184,8 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1019,
-  "matchedGaps": 7,
+  "itemsScanned": 1011,
+  "matchedGaps": 8,
   "possibleGaps": 5,
   "gaps": [
     {
@@ -194,6 +198,15 @@
       "publishDate": "2026-12-03"
     },
     {
+      "showId": "fourteen-again-off-west-end-2026",
+      "title": "Fourteen Again",
+      "level": "matched",
+      "outletId": "londonlivinglarge",
+      "url": "https://www.londonlivinglarge.com/2026/12/fourteen-again-menier-chocolate-factory.html",
+      "headline": "Fourteen Again ★★★★★ Menier Chocolate Factory | Nov 21, 2026 - Feb 27, 2027",
+      "publishDate": "2026-12-03"
+    },
+    {
       "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026",
       "title": "It’s a Wonderful Life: A Live Radio Play",
       "level": "matched",
@@ -201,15 +214,6 @@
       "url": "https://exeuntnyc.com/reviews/review-its-a-wonderful-life-a-live-radio-play-at-the-broadhurst-theatre/",
       "headline": "Review: It&#8217;s a Wonderful Life: A Live Radio Play at the Broadhurst Theatre",
       "publishDate": "2026-11-24"
-    },
-    {
-      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026",
-      "title": "It’s a Wonderful Life: A Live Radio Play",
-      "level": "matched",
-      "outletId": "theater-life",
-      "url": "https://theaterlife.com/downstate-its-a-wonderful-life-a-live-radio-play/",
-      "headline": "Downstate *****, It’s a Wonderful Life: A Live Radio Play ***",
-      "publishDate": "2026-11-28"
     },
     {
       "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026",
@@ -246,6 +250,15 @@
       "url": "https://operawire.com/metropolitan-opera-2026-27-review-samson-et-dalila/",
       "headline": "Metropolitan Opera 2026-27 Review: Samson et Dalila",
       "publishDate": "2026-12-03"
+    },
+    {
+      "showId": "the-silence-and-the-noise-off-west-end-2026",
+      "title": "The Silence And The Noise",
+      "level": "matched",
+      "outletId": "partially-obstructed-view",
+      "url": "http://partially-obstructed-view.blogspot.com/2026/12/theatre-review-silence-and-noise.html",
+      "headline": "Theatre review: The Silence and the Noise",
+      "publishDate": "2026-12-01"
     },
     {
       "showId": "dick-whittington-and-his-cat-off-west-end-2026",
