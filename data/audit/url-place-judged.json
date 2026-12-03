@@ -1,6 +1,10 @@
 {
   "_doc": "BRO-8449: included reviews whose url names another place, judged by reading the text to be the SAME production (a transfer, the home run, or a roundup that covers it). Key: <show>/<file>. Value: {why, url} where url is the article url judged (a changed url voids the ack; a bare string is a legacy ack with no url). No review text.",
   "judged": {
+    "hamnet-west-end-2023/thestage--sam-marlowe.json": {
+      "why": "RSC Swan Theatre production transferred directly to the Garrick with Madeleine Mantock and Tom Varey; see https://www.rsc.org.uk/press/releases/hamnet-to-transfer-to-the-west-end-s-garrick-theatre-this-autumn",
+      "url": "https://www.thestage.co.uk/reviews/hamnet-review-swan-theatre-stratford-upon-avon-maggie-ofarrell-lolita-chakrabarti-erica-whyman-william-shakespeare-rsc"
+    },
     "dog-man-the-musical-off-west-end-2026/all-that-dazzles-uk--jack-casson.json": {
       "why": "Southbank Centre run, the show itself",
       "url": "https://www.allthatdazzles.co.uk/post/review-dog-man-the-musical-southbank-centre---uk-tour"
