@@ -84,6 +84,13 @@ const candidateKey = c => {
   return base && c.segmentStart ? `${base}:${c.segmentStart}` : base;
 };
 
+// A title collision needs one investigation for the schedule, independent of
+// how many seasonal segments discovery finds. Keep the URL as an opaque ID.
+const hasAmbiguousTourWork = c => c.source === 'tourstoyou' && !!candidateParentId(c) && !!c.url
+  && /names \d+ different Broadway works \(.*\); which one tours is not clear$/.test(c.createReason || '');
+const tourCandidateAlertKey = c => hasAmbiguousTourWork(c)
+  ? `${candidateBaseKey(c)}:ambiguous:${encodeURIComponent(c.url)}` : candidateKey(c);
+
 function hasOpenTour(matched, shows, { predecessorEnds = null, segmentStart = null, segmentEnd = null } = {}) {
   const title = sameTitleKey(matched.title);
   const byId = new Map((shows || []).map(s => [s.id, s]));
@@ -312,7 +319,8 @@ function resolveStaleTourCandidateConditions(openKeys, ledger, router, candidate
     if ([...open].some(o => o.startsWith(id + ':'))) continue;
     const rejected = candidates.find(c => c.createOutcome === 'skip-duplicate-schedule'
       && (candidateKey(c) === id || candidateBaseKey(c) === id));
-    const reason = rejected
+    const ambiguous = candidates.find(c => hasAmbiguousTourWork(c) && candidateKey(c) === id);
+    const reason = ambiguous ? 'Tour candidate moved to a standing ambiguous-production investigation' : rejected
       ? `Tour candidate rejected: ${rejected.createReason || 'schedule duplicates another tour'}`
       : 'Tour candidate is settled: a tour entry now exists';
     const keys = [key, `digest-needs-you:${cond.title}`];
@@ -415,4 +423,4 @@ function sortForCreate(candidates) {
   return [...candidates].sort((a, b) => rank(a) - rank(b));
 }
 
-module.exports = { candidateKey, candidateBaseKey, sortForCreate, isNationalTourRoundupSlug, roundupMatchPool, isTourParentCategory, roundupDateFromSlug, roundupOnlyCandidate, hasOpenTour, candidateParentId, tourCandidateFor, recordTourCandidates, openTourCandidates, retiredTourCandidateId, resolveRetiredTourCandidates, resolveStaleTourCandidateConditions, tourCandidateTitle, applyTourCreationResults, shouldRouteTourCandidate, TOUR_CANDIDATE_ROUTING };
+module.exports = { candidateKey, candidateBaseKey, tourCandidateAlertKey, hasAmbiguousTourWork, sortForCreate, isNationalTourRoundupSlug, roundupMatchPool, isTourParentCategory, roundupDateFromSlug, roundupOnlyCandidate, hasOpenTour, candidateParentId, tourCandidateFor, recordTourCandidates, openTourCandidates, retiredTourCandidateId, resolveRetiredTourCandidates, resolveStaleTourCandidateConditions, tourCandidateTitle, applyTourCreationResults, shouldRouteTourCandidate, TOUR_CANDIDATE_ROUTING };

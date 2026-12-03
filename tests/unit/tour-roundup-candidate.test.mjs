@@ -627,3 +627,18 @@ test('stale-condition sweep keeps a legacy parent-only key while a candidate of 
   assert.equal(resolveStaleTourCandidateConditions(['come-from-away-2017:2026-09-20'], ledger, router), 1);
   assert.ok(resolved.every(k => !k.includes('come-from-away')));
 });
+
+test('ambiguous works share one standing alert per parent and schedule (BRO-8522)', () => {
+  const { tourCandidateAlertKey, resolveStaleTourCandidateConditions } = require('../../scripts/lib/tour-roundup-candidate');
+  const base = { parentId: 'a-christmas-carol-2022', source: 'tourstoyou', url: 'https://tourstoyou.org/shows/a-christmas-carol-1/', createReason: '"A Christmas Carol" names 2 different Broadway works (a / b); which one tours is not clear' };
+  const rows = ['2024-11-30', '2025-11-29', '2026-11-28', '2026-11-29'].map(segmentStart => ({ ...base, segmentStart }));
+  const keys = rows.map(tourCandidateAlertKey);
+  assert.equal(new Set(keys).size, 1);
+  assert.notEqual(keys[0], tourCandidateAlertKey({ ...rows[0], url: 'https://example.org/another' }));
+  assert.notEqual(keys[0], tourCandidateAlertKey({ ...rows[0], parentId: 'other' }));
+  assert.equal(tourCandidateAlertKey({ ...rows[0], createReason: 'other reason' }), 'a-christmas-carol-2022:2024-11-30');
+  const resolved = [];
+  const ledger = { conditions: Object.fromEntries(rows.map(r => [`tour-candidate:${r.parentId}:${r.segmentStart}`, { status: 'open' }])) };
+  resolveStaleTourCandidateConditions(keys, ledger, { resolveCondition: key => resolved.push(key), removeDigestLines() {} }, rows);
+  assert.equal(resolved.length, 4);
+});

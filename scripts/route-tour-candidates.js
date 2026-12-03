@@ -21,7 +21,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { openTourCandidates, candidateParentId, candidateKey, candidateBaseKey, resolveRetiredTourCandidates, resolveStaleTourCandidateConditions, tourCandidateTitle, applyTourCreationResults, shouldRouteTourCandidate, TOUR_CANDIDATE_ROUTING } = require('./lib/tour-roundup-candidate');
+const { openTourCandidates, candidateParentId, candidateKey, candidateBaseKey, tourCandidateAlertKey, hasAmbiguousTourWork, resolveRetiredTourCandidates, resolveStaleTourCandidateConditions, tourCandidateTitle, applyTourCreationResults, shouldRouteTourCandidate, TOUR_CANDIDATE_ROUTING } = require('./lib/tour-roundup-candidate');
 const { routeAlert, resolveCondition, removeDigestLines, loadLedger } = require('./lib/owner-alert-router');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
@@ -47,7 +47,7 @@ async function main() {
   try { results = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'audit', 'tour-autocreate.json'), 'utf8')).results || []; }
   catch (e) { if (e.code !== 'ENOENT') throw e; }
   const decisionsChanged = applyTourCreationResults(rows.filter(c => !c.createOutcome),
-    results.filter(r => r.outcome === 'skip-duplicate-schedule'));
+    results.filter(r => r.outcome === 'skip-duplicate-schedule' || /names \d+ different Broadway works \(.*\); which one tours is not clear$/.test(r.skip || '')));
   const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'shows.json'), 'utf8'));
   const shows = Array.isArray(raw) ? raw : raw.shows;
   if (!dryRun) resolveRetiredTourCandidates(rows, shows, { resolveCondition, removeDigestLines });
@@ -60,16 +60,20 @@ async function main() {
   // rows are resolved below (resolveStaleTourCandidateConditions skips only
   // routable keys); a routable one is routed again as a worker card.
   for (const c of open) {
-    if (c.notifiedAt && c.routing !== TOUR_CANDIDATE_ROUTING && shouldRouteTourCandidate(c)) {
+    if (c.notifiedAt && c.routing !== TOUR_CANDIDATE_ROUTING && shouldRouteTourCandidate(c) && !hasAmbiguousTourWork(c)) {
       if (!dryRun) { for (const k of new Set([candidateKey(c), candidateBaseKey(c)])) resolveCondition(`tour-candidate:${k}`, { reason: 'Re-routed to a worker card, not an owner decision' }); removeDigestLines([`tour-candidate:${candidateKey(c)}`, `digest-needs-you:${tourCandidateTitle(c)}`]); }
       delete c.notifiedAt;
     }
   }
+  const standing = new Set();
+  const ledger = loadLedger();
   for (const c of open) {
     if (dryRun && c.createOutcome === 'skip-duplicate-schedule') {
       console.log(`[dry-run] not suggesting: ${c.title} (${candidateKey(c)}): ${c.createReason}`);
     }
-    if (c.notifiedAt) continue;
+    const ambiguousWork = hasAmbiguousTourWork(c);
+    const key = tourCandidateAlertKey(c);
+    if (!ambiguousWork && c.notifiedAt) continue;
     if (!shouldRouteTourCandidate(c)) continue;
     // A tour found running on Tours To You (BRO-4325) gets two weeks for
     // create-tour-entries.js to confirm it (a launch next week, a Wikipedia
@@ -78,7 +82,11 @@ async function main() {
     if (found && Date.now() - Date.parse(c.firstSeen || 0) < 14 * 86400000) continue;
     // Not launched yet: create-tour-entries.js decides it once it has.
     if (found && c.segmentStart && c.segmentStart > new Date().toISOString().slice(0, 10)) continue;
-    const key = candidateKey(c);
+    if (ambiguousWork) {
+      if (standing.has(key)) continue;
+      standing.add(key);
+      if (ledger.conditions?.[`tour-candidate:${key}`]?.status === 'open') continue;
+    }
     const parentId = candidateParentId(c);
     console.log(`${dryRun ? '[dry-run] would suggest' : 'suggesting'}: ${c.title} (${key}) ← ${c.url}`);
     if (dryRun) continue;
@@ -94,7 +102,7 @@ async function main() {
         cardAction: 'Investigate',
         decision: false,
         url: c.url,
-        description: `${c.needsClassification
+        description: ambiguousWork ? `The ${c.title} schedule matches multiple distinct works. Identify which production tours from independent evidence before adding a tour entry and running node scripts/sweep-tour-reviews.js --tour=<id>. ${c.createReason}` : `${c.needsClassification
           ? `Tours To You lists ${c.title} touring since ${c.segmentStart}, but it matches no tracked production and Wikipedia doesn't say it is a musical or play, so it wasn't added automatically. Add it to data/tour-page-classes.json as slug ${c.tourScheduleSlug} (class production with title and type, or event/aggregator to stop asking).`
           : found
           ? (c.ambiguous
@@ -114,7 +122,7 @@ async function main() {
   // pairing step; they are not suggestions here but must survive the rewrite (BRO-4931).
   const keep = rows.filter(r => (!r.broadwayShowId && !r.key) || String(r.key || '').startsWith('roundup:') || open.includes(r));
   // Rejected duplicate schedules and ended tours also close old conditions.
-  if (!dryRun) resolveStaleTourCandidateConditions(open.filter(shouldRouteTourCandidate).map(candidateKey), loadLedger(), { resolveCondition, removeDigestLines }, open);
+  if (!dryRun) resolveStaleTourCandidateConditions(open.filter(shouldRouteTourCandidate).map(tourCandidateAlertKey), loadLedger(), { resolveCondition, removeDigestLines }, open);
   if (!dryRun && (sent > 0 || decisionsChanged || keep.length !== rows.length)) {
     fs.writeFileSync(FILE, JSON.stringify(keep, null, 2) + '\n');
     if (keep.length !== rows.length) console.log(`Dropped ${rows.length - keep.length} candidate(s) with tracked or retired tours, or no longer eligible.`);
