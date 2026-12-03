@@ -32,6 +32,10 @@ delete process.env.SERP_OPAQUE_RESOLVE;
 delete process.env.SERP_OPAQUE_RESOLVE_MAX;
 
 const require = createRequire(import.meta.url);
+// Fixture shows.json (never the live file): the chain looks the show up by id.
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([
+  { id: 'leopoldstadt-2022', title: 'Leopoldstadt', slug: 'leopoldstadt-2022', venue: 'Longacre Theatre', openingDate: '2022-10-02', closingDate: '2023-07-02', previewsStartDate: '2022-09-14', status: 'closed', type: 'play', season: '2022-2023', isRevival: false, category: 'broadway', market: 'broadway', cast: [{ name: 'Jesse Aaronson', role: 'Aaron' }], creativeTeam: [{ name: 'Patrick Marber', role: 'Director' }, { name: 'Tom Stoppard', role: 'Playwright' }] },
+]));
 const axios = require('axios');
 const R = require('./serp-opaque-resolve');
 const ud = require('./url-discovery');

@@ -69,7 +69,9 @@ function _loadCategories() {
   if (_categoryById) return _categoryById;
   const map = new Map();
   try {
-    const d = JSON.parse(fs.readFileSync(_showsPath, 'utf8'));
+    // SHOWS_JSON_PATH (tests' fixture) stands in for the default path.
+    const file = _showsPath === DEFAULT_SHOWS_PATH && process.env.SHOWS_JSON_PATH ? require('./shows-json-path').showsJsonPath() : _showsPath;
+    const d = JSON.parse(fs.readFileSync(file, 'utf8'));
     for (const s of (d.shows || d)) if (s && s.id) map.set(s.id, s.category || null);
   } catch (_) { /* unreadable: empty map => every lookup is null => fail open */ }
   _categoryById = map;

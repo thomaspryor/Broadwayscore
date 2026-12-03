@@ -146,7 +146,8 @@ function knownWrongProductionReason(showId, url) {
 function _loadShowsJson() {
   if (_showsJsonCache) return _showsJsonCache;
   try {
-    const p = path.join(process.cwd(), 'data/shows.json');
+    // SHOWS_JSON_PATH (tests' fixture) wins; otherwise the cwd copy, as before.
+    const p = process.env.SHOWS_JSON_PATH ? require('./shows-json-path').showsJsonPath() : path.join(process.cwd(), 'data/shows.json');
     _showsJsonCache = JSON.parse(fs.readFileSync(p, 'utf8'));
   } catch (e) {
     _showsJsonCache = { shows: [] };

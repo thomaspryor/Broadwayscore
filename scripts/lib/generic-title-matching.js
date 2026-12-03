@@ -51,7 +51,7 @@ let _dfCache = null;
 function getTokenDocFreq() {
   if (!_dfCache) {
     try {
-      const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '../../data/shows.json'), 'utf8'));
+      const raw = JSON.parse(fs.readFileSync(require('./shows-json-path').showsJsonPath(), 'utf8'));
       _dfCache = buildTokenDocFreq(Array.isArray(raw) ? raw : raw.shows);
     } catch (e) {
       console.warn(`[generic-title-matching] shows.json unreadable (${e.message}); gate inactive`);

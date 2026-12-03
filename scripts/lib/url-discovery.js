@@ -233,7 +233,9 @@ function resetTryoutRejectionStats() {
 function getShowInfo(showId) {
   try {
     if (!_showsJsonCache) {
-      _showsJsonCache = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data/shows.json'), 'utf8'));
+      // SHOWS_JSON_PATH (tests' fixture) wins; otherwise the cwd copy, as before.
+      const showsPath = process.env.SHOWS_JSON_PATH ? require('./shows-json-path').showsJsonPath() : path.join(process.cwd(), 'data/shows.json');
+      _showsJsonCache = JSON.parse(fs.readFileSync(showsPath, 'utf8'));
     }
     const showEntry = _showsJsonCache.shows.find(s => s.id === showId);
     if (showEntry) {
