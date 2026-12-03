@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * weekly-growth-brief.js (BRO-8688): one explained weekly email that replaces
- * the traffic and affiliate owner reports. Last full Mon-Sun week vs the mean
+ * weekly-growth-brief.js (BRO-8688): one explained weekly email that sits beside
+ * the traffic and affiliate owner reports (the owner decides if it replaces them). Last full Mon-Sun week vs the mean
  * of the four weeks before it; biggest movements, possible causes, up to 3 charts.
  *
  * Usage:
@@ -9,7 +9,7 @@
  *   node scripts/weekly-growth-brief.js --send [--to=a@b.c] [--force-resend]
  * Flags: --now=YYYY-MM-DD (pretend today), --out=DIR, --shows=PATH,
  *   --accounts=PATH --social=PATH (sections carried over from the old traffic
- *   email), --cutover=pending|done (one line telling the owner about the old emails).
+ *   email).
  *
  * Sources: PostHog sessions (core; no PostHog, no brief), affiliate stats,
  * Search Console (needs GOOGLE_INDEXING_KEY). A source that fails is named in
@@ -101,10 +101,21 @@ async function gatherGsc(win, today) {
       return (await res.json()).rows || [];
     };
     const [cur, base] = [await q(start, end), await q(baseStart, baseEnd)];
+    // Site-wide totals (no dimension) for the demand-vs-ranking diagnosis; failure here must not sink the page items.
+    const qt = async (startDate, endDate) => {
+      const res = await fetch(url, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ startDate, endDate }), signal: AbortSignal.timeout(60000) });
+      if (!res.ok) throw new Error(`GSC ${res.status}`);
+      return ((await res.json()).rows || [])[0] || null;
+    };
+    let totals = null;
+    try {
+      const [tc, tb] = [await qt(start, end), await qt(baseStart, baseEnd)];
+      if (tc && tb) totals = { current: { clicks: tc.clicks, impressions: tc.impressions, position: tc.position }, baseline: { clicks: tb.clicks / 4, impressions: tb.impressions / 4, position: tb.position } };
+    } catch { totals = null; }
     if (!cur.length && !base.length) return { status: { ok: false, reason: 'Search Console returned no rows' } };
     const pathOf = (u) => { try { return new URL(u).pathname; } catch { return u; } };
     const items = G.gscItems(cur, base, { pathOf }).map((m) => ({ ...m, label: m.label.replace(/, (\/\S*)$/, (_, p) => `, ${pageName(p, gatherGsc.shows || new Map())}`) }));
-    return { items, status: { ok: true, windowLabel: `${start} to ${end}, trailing 3 days (search data lags)` } };
+    return { items, totals, status: { ok: true, windowLabel: `${start} to ${end}, trailing 3 days (search data lags)` } };
   } catch (e) { return { status: { ok: false, reason: `Search Console error: ${e.message.split('\n')[0].slice(0, 100)}` } }; }
 }
 
@@ -130,9 +141,14 @@ async function main() {
   ].sort((a, b) => UNIT_ORDER(a) - UNIT_ORDER(b) || Math.abs(b.delta) - Math.abs(a.delta)).slice(0, 8)
     .map((m) => ({ ...m, causes: G.attachCauses(m, win, { shows, commits }) }));
 
-  const brief = G.buildBrief({ win, movements: ranked, sources, totals: ph.totals || {} });
-  const note = args.cutover === 'done' ? 'This email replaces the weekly traffic and affiliate reports.' : 'This email will replace the weekly traffic and affiliate reports once you have had a chance to check it.';
-  const markdown = `${brief.markdown}\n\n_${note} Site problems from the SEO health check still arrive as separate alerts._\n`;
+  const explain = [
+    ...G.calendarContext(win),
+    G.concentration((ph.items || []).filter((m) => m.section === 'page')),
+    G.searchDiagnosis(gsc.totals),
+  ].filter(Boolean);
+  const brief = G.buildBrief({ win, movements: ranked, sources, totals: ph.totals || {}, explain, holiday: G.calendarContext(win).some((l) => l.startsWith('Last week')) });
+  // BRO-8715: the old traffic and affiliate emails keep arriving; the owner decides if and when this one replaces them.
+  const markdown = `${brief.markdown}\n\n_The weekly traffic and affiliate emails still arrive separately. Site problems from the SEO health check still arrive as separate alerts._\n`;
 
   // Charts (max 3). QuickChart down -> the email says so rather than dropping them silently.
   const configs = G.chartConfigs({ win, weeklyTotals: ph.weeklyTotals, movements: ranked, secondary: null });
