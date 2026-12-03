@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * gap-recovery-opening-window.js (BRO-7389): NYT (New York) and The Stage (UK) subscriber text recovery for
- * shows in their opening window, run every 20 min by launchd
+ * gap-recovery-opening-window.js (BRO-7389, BRO-8731): subscriber text recovery (every unattended
+ * browser-adapter outlet of the show's market: NYT for New York; The Stage, Times, Sunday Times,
+ * Telegraph and FT for London) for shows in their opening window, run every 20 min by launchd
  * (scripts/launchd/com.broadwayscore.gap-recovery-opening-window.plist).
  * Same driver, kill switch, run lock and ceilings as the nightly; it only
  * narrows to the market's subscriber outlet + shows opened in the last few days. Cheap when there is
- * nothing to do (no window shows, or no open NYT gap: the driver exits fast).
+ * nothing to do (no window shows, or no open subscriber gap: the driver exits fast).
  *
  * Usage: node scripts/gap-recovery-opening-window.js [--dry-run] [--list]
  */
@@ -16,7 +17,7 @@ require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { selectOpeningWindowShows, driverArgsFor, inNightlyWindow } = require('./lib/gap-recovery-opening-window');
+const { selectOpeningWindowShows, driverArgsFor, inNightlyWindow, runWouldReachNightly } = require('./lib/gap-recovery-opening-window');
 
 const ROOT = path.join(__dirname, '..');
 const log = (m) => console.log(`[gap-opening ${new Date().toISOString()}] ${m}`);
@@ -32,7 +33,7 @@ function main() {
   if (process.argv.includes('--list')) return 0;
   let worst = 0;
   for (const id of ids) {
-    if (inNightlyWindow() && !dry) { log('entered the nightly window: stopping so the nightly never finds the lock held'); break; }
+    if (!dry && runWouldReachNightly(new Date(), Number(process.env.TIME_BUDGET_MIN || 15))) { log('a run started now could still hold the lock at 01:20: stopping so the nightly never finds it held'); break; }
     const args = [path.join(__dirname, 'gap-recovery-driver.js'), ...driverArgsFor(id, catOf.get(id)), ...(dry ? ['--dry-run'] : [])];
     const r = spawnSync(process.execPath, args, {
       cwd: ROOT, env: { ...process.env, TIME_BUDGET_MIN: process.env.TIME_BUDGET_MIN || '15' },

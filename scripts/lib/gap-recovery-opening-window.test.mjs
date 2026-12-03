@@ -6,7 +6,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { selectOpeningWindowShows, driverArgsFor, inNightlyWindow } = require('./gap-recovery-opening-window.js');
+const { selectOpeningWindowShows, driverArgsFor, inNightlyWindow, runWouldReachNightly, subscriberOutletsFor } = require('./gap-recovery-opening-window.js');
+const { ADAPTERS } = require('./browser-outlet-adapters.js');
+const REGISTRY = (r => r.outlets || r)(require('../../data/outlet-registry.json'));
+const outletsOf = (args) => args.find((a) => a.startsWith('--outlet=')).slice('--outlet='.length).split(',');
 const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 
 const SHOWS = [
@@ -36,7 +39,7 @@ test('a show whose window passed drops out (4 days)', () => {
   assert.ok(!ids.includes('the-verge-off-broadway-2026'));
 });
 
-test('driver runs nytimes only for the show', () => {
+test('a New York show runs NYT (the only unattended NY subscriber adapter today), live, for the show', () => {
   assert.deepEqual(driverArgsFor('x', 'broadway'), ['--show=x', '--outlet=nytimes', '--recent-only']);
   assert.throws(() => driverArgsFor('x'), /no subscriber outlet/);
 });
@@ -65,11 +68,60 @@ test('BRO-8215: off-west-end / west-end openings recover thestage text in the wi
   const ids = selectOpeningWindowShows(uk, { nowMs: Date.parse('2026-11-12T03:00:00Z') });
   assert.ok(ids.includes('act-of-god-off-west-end-2026'));
   assert.ok(ids.includes('cloud-9-west-end-2026'));
-  assert.deepEqual(driverArgsFor('act-of-god-off-west-end-2026', 'off-west-end'), ['--show=act-of-god-off-west-end-2026', '--outlet=thestage', '--recent-only']);
-  assert.deepEqual(driverArgsFor('x', 'west-end'), ['--show=x', '--outlet=thestage', '--recent-only']);
-  assert.deepEqual(driverArgsFor('y', 'off-broadway'), ['--show=y', '--outlet=nytimes', '--recent-only']);
+  assert.ok(outletsOf(driverArgsFor('act-of-god-off-west-end-2026', 'off-west-end')).includes('thestage'));
+  assert.ok(outletsOf(driverArgsFor('x', 'west-end')).includes('thestage'));
+  assert.deepEqual(outletsOf(driverArgsFor('y', 'off-broadway')), ['nytimes']);
 });
 
 test('regional shows are still not selected', () => {
   assert.deepEqual(selectOpeningWindowShows([{ id: 'r', category: 'regional', openingDate: '2026-11-08', status: 'open' }], { nowMs: Date.parse('2026-11-09T03:00:00Z') }), []);
+});
+
+// BRO-8731 class guard: the window recovered ONE subscriber outlet per market, so the Times review of
+// Fourteen Again (off-west-end, 2026-12-02) sat as a paywall stub 23:42Z to 03:00Z waiting for the
+// nightly. Every unattended browser adapter's outlet must reach its home market's openings.
+test('BRO-8731: a London opening recovers every unattended London subscriber outlet', () => {
+  const uk = outletsOf(driverArgsFor('fourteen-again-off-west-end-2026', 'off-west-end'));
+  for (const id of ['thestage', 'times-uk', 'sunday-times', 'telegraph', 'sunday-telegraph', 'financialtimes']) assert.ok(uk.includes(id), `${id} missing from ${uk}`);
+  assert.deepEqual(outletsOf(driverArgsFor('x', 'west-end')), uk);
+  assert.ok(!uk.includes('nytimes'), 'home region only: a show scores only its own country\'s reviews');
+});
+
+test('BRO-8731: every unattended adapter outlet is in the registry and routed to exactly one market', () => {
+  const ny = subscriberOutletsFor('broadway');
+  const uk = subscriberOutletsFor('west-end');
+  for (const a of Object.values(ADAPTERS)) {
+    if (a.nightly === false) continue;
+    for (const id of a.outletIds) {
+      assert.ok(REGISTRY[id], `${id} not in outlet-registry.json`);
+      assert.equal(Number(ny.includes(id)) + Number(uk.includes(id)), 1, `${id} must be routed to exactly one market`);
+    }
+  }
+});
+
+test('BRO-8731: a low-yield adapter (nightly: false) is never named, since naming it would opt it in', () => {
+  const off = Object.values(ADAPTERS).filter((a) => a.nightly === false).flatMap((a) => a.outletIds);
+  assert.ok(off.length > 0, 'fixture: some adapter is nightly:false today');
+  for (const cat of ['broadway', 'off-broadway', 'west-end', 'off-west-end']) {
+    for (const id of off) assert.ok(!subscriberOutletsFor(cat).includes(id), `${id} named for ${cat}`);
+  }
+  const fake = { a: { nightly: false, outletIds: ['times-uk'] }, b: { outletIds: ['thestage'] } };
+  assert.deepEqual(subscriberOutletsFor('west-end', { adapters: fake, registry: REGISTRY }), ['thestage']);
+});
+
+test('BRO-8731: the outlet list is sorted, so argv is deterministic', () => {
+  const uk = subscriberOutletsFor('off-west-end');
+  assert.deepEqual(uk, [...uk].sort());
+});
+
+test('BRO-8731: an adapter outlet missing from the registry fails loudly, never silently drops', () => {
+  assert.throws(() => subscriberOutletsFor('west-end', { adapters: { z: { outletIds: ['no-such-outlet'] } }, registry: REGISTRY }), /not in outlet-registry/);
+});
+
+test('BRO-8731 review: a run that could still hold the lock at 01:20 is not started', () => {
+  assert.equal(runWouldReachNightly(new Date(2026, 11, 3, 1, 10), 15), true);  // 01:10 + 15 = 01:25
+  assert.equal(runWouldReachNightly(new Date(2026, 11, 3, 1, 0), 15), false);  // 01:00 + 15 = 01:15
+  assert.equal(runWouldReachNightly(new Date(2026, 11, 3, 2, 0), 15), true);   // inside the window
+  assert.equal(runWouldReachNightly(new Date(2026, 11, 3, 3, 15), 15), false); // after it
+  assert.equal(runWouldReachNightly(new Date(2026, 11, 3, 23, 50), 15), false);
 });

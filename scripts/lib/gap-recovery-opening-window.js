@@ -1,7 +1,8 @@
 'use strict';
 /**
- * gap-recovery-opening-window.js (BRO-7389): which shows get NYT subscriber
- * text recovery during their opening window, instead of waiting for the
+ * gap-recovery-opening-window.js (BRO-7389, BRO-8215, BRO-8731): which shows get
+ * subscriber text recovery (every unattended browser-adapter outlet of the
+ * show's market) during their opening window, instead of waiting for the
  * 01:30 nightly.
  *
  * Why: the first pass (CI: ScrapingBee / Browserbase, no subscriber session)
@@ -18,17 +19,53 @@
 const DAY_MS = 86400000;
 const WINDOW_DAYS = 4; // press night plus the stragglers; matches opening-grade's window shape
 
-// Subscriber-browser outlet recovered per market. NYT reviews New York theatre only; The Stage
-// (paywalled, cookie/browser session only) reviews UK theatre. BRO-8215: the window was NYT-only, so
-// every off-west-end opening (Act of God, Eurotrash, The Ugly One) got The Stage's review URL on the
-// first pass but its text only from the 01:30 nightly (text-gap, 3 shows in 30 days).
-const MARKET_OUTLETS = Object.freeze({
-  broadway: 'nytimes',
-  'off-broadway': 'nytimes',
-  'west-end': 'thestage',
-  'off-west-end': 'thestage',
+// Subscriber-browser outlets recovered per market. BRO-8215 added The Stage beside NYT, but the map
+// still held ONE outlet per market, so the Times, Sunday Times, Telegraph and FT reviews of London
+// openings waited for the 01:30 nightly (BRO-8731: Fourteen Again 2026-12-02, the Times review was a
+// paywall stub from 23:42Z to 03:00Z; 117 such >2h text lags since 2026-09-01). The list is now
+// derived: every outlet of every browser adapter that runs unattended (nightly !== false, so a
+// low-yield adapter is never switched on by being named in --outlet: adapterUsable treats an explicit
+// outlet as opt-in), whose outlet-registry home region is the show's market. Home region only: a
+// show's score uses only its own country's reviews (owner decision 2026-12-03). The driver opens a
+// browser session lazily, so an outlet with no open gap for the show costs nothing.
+const CATEGORY_MARKET = Object.freeze({
+  broadway: 'ny',
+  'off-broadway': 'ny',
+  'west-end': 'uk',
+  'off-west-end': 'uk',
 });
-const MARKETS = new Set(Object.keys(MARKET_OUTLETS));
+const MARKETS = new Set(Object.keys(CATEGORY_MARKET));
+
+/** Home market of a registry outlet: 'uk' for region london, else 'ny'. Pure. */
+function outletHomeMarket(registryEntry) {
+  return registryEntry && registryEntry.region === 'london' ? 'uk' : 'ny';
+}
+
+/**
+ * Sorted registry outlet ids the opening-window job recovers for a category. Pure given its inputs.
+ * @param {string} category
+ * @param {{adapters?: Object, registry?: Object}} [deps] defaults: browser-outlet-adapters ADAPTERS, data/outlet-registry.json
+ */
+function subscriberOutletsFor(category, { adapters, registry } = {}) {
+  const market = CATEGORY_MARKET[category];
+  if (!market) return [];
+  const A = adapters || require('./browser-outlet-adapters').ADAPTERS;
+  const R = registry || loadRegistry();
+  const out = new Set();
+  for (const a of Object.values(A)) {
+    if (a.nightly === false) continue;
+    for (const id of a.outletIds) {
+      if (!R[id]) throw new Error(`subscriberOutletsFor: adapter outlet ${id} is not in outlet-registry.json`);
+      if (outletHomeMarket(R[id]) === market) out.add(id);
+    }
+  }
+  return [...out].sort();
+}
+
+function loadRegistry() {
+  const raw = require('../../data/outlet-registry.json');
+  return raw.outlets || raw;
+}
 
 /** Shows whose opening night is within the last `days` (and not in the future by more than 1 day). */
 function selectOpeningWindowShows(shows, { nowMs = Date.now(), days = WINDOW_DAYS } = {}) {
@@ -43,11 +80,11 @@ function selectOpeningWindowShows(shows, { nowMs = Date.now(), days = WINDOW_DAY
   }).map((s) => s.id);
 }
 
-/** argv for one driver run: this market's subscriber outlet only, live, this show. */
-function driverArgsFor(showId, category) {
-  const outlet = MARKET_OUTLETS[category];
-  if (!outlet) throw new Error(`driverArgsFor(${showId}): no subscriber outlet for category ${category}`); // no silent NYT default (BRO-8215)
-  return [`--show=${showId}`, `--outlet=${outlet}`, '--recent-only'];
+/** argv for one driver run: this market's subscriber outlets, live, this show. */
+function driverArgsFor(showId, category, deps) {
+  const outlets = subscriberOutletsFor(category, deps);
+  if (!outlets.length) throw new Error(`driverArgsFor(${showId}): no subscriber outlet for category ${category}`); // no silent NYT default (BRO-8215)
+  return [`--show=${showId}`, `--outlet=${outlets.join(',')}`, '--recent-only'];
 }
 
 // The 01:30 nightly takes the whole recovery lock for up to 90 min and records
@@ -57,4 +94,15 @@ function inNightlyWindow(date = new Date()) {
   return m >= 80 && m < 190;
 }
 
-module.exports = { MARKET_OUTLETS, selectOpeningWindowShows, driverArgsFor, inNightlyWindow, WINDOW_DAYS };
+// A driver run started now may last its whole TIME_BUDGET_MIN; starting one that would still be
+// running at 01:20 lets the nightly find the lock held and record 'busy' with no retry (BRO-8731
+// review: more outlets per run makes full-budget runs likelier). True if [now, now+budget] touches
+// the nightly window.
+function runWouldReachNightly(date = new Date(), budgetMin = 15) {
+  if (inNightlyWindow(date)) return true;
+  const m = date.getHours() * 60 + date.getMinutes();
+  const end = m + Math.max(0, Number(budgetMin) || 0);
+  return (m < 80 && end >= 80) || end >= 1440 + 80;
+}
+
+module.exports = { CATEGORY_MARKET, subscriberOutletsFor, outletHomeMarket, selectOpeningWindowShows, driverArgsFor, inNightlyWindow, runWouldReachNightly, WINDOW_DAYS };
