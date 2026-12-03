@@ -1,8 +1,16 @@
 {
-  "timestamp": "2026-12-03T05:21:02.714Z",
-  "totalDrifted": 5,
+  "timestamp": "2026-12-03T05:53:43.729Z",
+  "totalDrifted": 9,
   "threshold": 20,
   "reviews": [
+    {
+      "showId": "the-cher-show-2018",
+      "outlet": "Vulture",
+      "critic": "Sara Holdren",
+      "oldScore": 24,
+      "newScore": 42,
+      "delta": 18
+    },
     {
       "showId": "paranormal-activity-chicago-regional-2025",
       "outlet": "BroadwayWorld",
@@ -10,6 +18,22 @@
       "oldScore": 58,
       "newScore": 75,
       "delta": 17
+    },
+    {
+      "showId": "the-purists-off-west-end-2024",
+      "outlet": "London Theatre",
+      "critic": "Matt Wolf",
+      "oldScore": 80,
+      "newScore": 63,
+      "delta": 17
+    },
+    {
+      "showId": "our-countrys-good-off-west-end-2024",
+      "outlet": "West End Best Friend",
+      "critic": "Stephanie Osztreicher",
+      "oldScore": 78,
+      "newScore": 63,
+      "delta": 15
     },
     {
       "showId": "working-girl-la-jolla-regional-2025",
@@ -41,6 +65,14 @@
       "critic": null,
       "oldScore": 78,
       "newScore": 89,
+      "delta": 11
+    },
+    {
+      "showId": "the-ferryman-2018",
+      "outlet": "Vulture",
+      "critic": "Sara Holdren",
+      "oldScore": 64,
+      "newScore": 75,
       "delta": 11
     }
   ]

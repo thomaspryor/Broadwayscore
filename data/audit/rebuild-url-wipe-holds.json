@@ -1,9 +1,33 @@
 {
-  "generatedAt": "2026-11-28T14:12:05.263Z",
-  "heldCount": 0,
-  "held": [],
+  "generatedAt": "2026-12-03T05:53:43.332Z",
+  "heldCount": 2,
+  "held": [
+    {
+      "showId": "groundhog-day-2017",
+      "file": "washpost--peter-marks.json",
+      "outletId": "washpost",
+      "criticName": "Peter Marks",
+      "assignedScore": 78,
+      "clearedAt": "2026-12-03T05:22:15.350Z",
+      "needsRefetch": false,
+      "expiresAt": "2026-12-08T05:22:15.350Z",
+      "expiringSoon": false
+    },
+    {
+      "showId": "sweeney-todd-west-end-2012",
+      "file": "thestage--lisa-martland.json",
+      "outletId": "thestage",
+      "criticName": "Lisa Martland",
+      "assignedScore": 87,
+      "clearedAt": "2026-12-03T05:20:49.754Z",
+      "needsRefetch": false,
+      "expiresAt": "2026-12-08T05:20:49.754Z",
+      "expiringSoon": false
+    }
+  ],
   "notHeld": {
-    "no-source-file": 72,
-    "no-url-change-stamp": 5
+    "no-source-file": 68,
+    "has-score-signal": 1,
+    "no-url-change-stamp": 1
   }
 }
