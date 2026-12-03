@@ -413,6 +413,8 @@ function buildNightlyRow({ runId, status, summary, counts, reopened = 0, superse
       H.plistDriftAlert(plistDrift),
       H.browserLoginAlert(hist),
     ].filter(Boolean);
+    // The file list replaces the count-only stuck line (one sentence per problem); a push failure keeps its own line.
+    if (extra.some((a) => a.key === 'pending_push_stuck_files') && !row.pushFailed) row.alerts = row.alerts.filter((a) => a.key !== 'pending_push_stuck');
     for (const a of extra) row.alerts.push({ key: a.key, text: a.text });
     // A busy-streak alert already says why nothing was recovered and names the holder.
     const st = busy ? null : require('./gap-nightly-stall').stallAlert(hist, nowMs);

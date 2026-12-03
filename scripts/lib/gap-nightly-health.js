@@ -19,7 +19,7 @@
 
 const SCHEDULE_DEFAULT = { hour: 1, minute: 30 };
 // A scheduled run starts at the calendar time; launchd fires a missed one on wake, so allow a window.
-const SCHEDULE_WINDOW_MIN = 8 * 60;
+const SCHEDULE_WINDOW_MIN = 4 * 60;
 const LEGACY_TZ = 'America/New_York'; // the Mac's zone; legacy rows carry no trigger
 const PROGRESS_DAYS = 7;
 const PROGRESS_MIN_DROP = 0.03;
@@ -116,12 +116,14 @@ function progressAlert(rows, nowMs = Date.now(), { days = PROGRESS_DAYS, minDrop
   const since = nowMs - days * 86400e3;
   const nights = scheduledNights(rows).filter((n) => n.rows.some((r) => Date.parse(r.ts) > since && Date.parse(r.ts) <= nowMs));
   if (nights.length < minNights) return null;
-  const counted = nights.flatMap((n) => n.rows).filter((r) => Date.parse(r.ts) > since && Number.isFinite(openOf(r)) && openOf(r) > 0);
+  const counted = nights.flatMap((n) => n.rows).filter((r) => Date.parse(r.ts) > since && Number.isFinite(openOf(r)) && openOf(r) >= 0);
   if (counted.length < 2) return null;
   const first = counted[0];
   const last = counted[counted.length - 1];
-  // Tonight's count must be fresh: a busy/failed night carries no count, and the busy-streak/stall alerts cover it.
-  if (nowMs - Date.parse(last.ts) > 36 * 3600e3) return null;
+  // Judged only on tonight's own scheduled row with a fresh count: a busy/failed/manual row carries no
+  // new count (the busy-streak/stall alerts cover those), and must not repeat yesterday's verdict.
+  if (last !== (rows || [])[(rows || []).length - 1]) return null;
+  if (!(openOf(first) > 0)) return null;
   const drop = (openOf(first) - openOf(last)) / openOf(first);
   if (drop >= minDrop) return null;
   const reopened = nights.flatMap((n) => n.rows).reduce((s, r) => s + Math.max(0, Number(r.reopened || 0) - Number(r.superseded || 0)), 0);
@@ -137,6 +139,9 @@ function progressAlert(rows, nowMs = Date.now(), { days = PROGRESS_DAYS, minDrop
 
 /** Rule 4: the last BUSY_STREAK_NIGHTS+ scheduled nights were all busy; names the lock holder. */
 function busyStreakAlert(rows, { nights = BUSY_STREAK_NIGHTS } = {}) {
+  // About tonight only: an old busy streak must not mask a later missed or stalled schedule.
+  const tonight = (rows || [])[(rows || []).length - 1];
+  if (!tonight || tonight.status !== 'busy' || !isScheduled(tonight)) return null;
   const ns = scheduledNights(rows);
   let streak = 0;
   for (let i = ns.length - 1; i >= 0 && ns[i].rows.every((r) => r.status === 'busy'); i--) streak++;
@@ -182,6 +187,8 @@ function browserLoginAlert(rows) {
   const runs = (rows || []).filter((r) => (r.status === 'ran' || r.status === 'failed') && isScheduled(r));
   if (!runs.length) return null;
   const last = runs[runs.length - 1];
+  // Only tonight's own scheduled run row: a busy/manual row tonight must not repeat yesterday's alert.
+  if (last !== rows[rows.length - 1]) return null;
   const b = browserBlocked(last);
   if (!b.blocked) return null;
   if (runs.length > 1 && browserBlocked(runs[runs.length - 2]).blocked) return null;

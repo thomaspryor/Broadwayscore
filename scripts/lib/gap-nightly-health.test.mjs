@@ -238,3 +238,44 @@ test('lockHolderInfo reads the holder command with ps (this process as the holde
   assert.equal(H.lockHolderInfo({ pid: 999999999 }, () => '').command, null);
   assert.equal(H.lockHolderInfo(null), null);
 });
+
+test('review fixes: busy/manual rows do not repeat yesterday\'s progress or browser alert; one stuck-upload line', () => {
+  const mk = (d, extra = {}) => ({ ts: `2026-12-0${d}T06:45:00Z`, runId: `nightly-2026-12-0${d}T0630-1`, status: 'ran', openTotal: 1000, recovered: 5, trigger: 'scheduled', ...extra });
+  const five = [mk(1), mk(2), mk(3), mk(4), mk(5)];
+  assert.ok(H.progressAlert(five, at('2026-12-05T07:00:00Z')));
+  const busyTonight = [...five, { ts: '2026-12-06T06:30:00Z', status: 'busy', trigger: 'scheduled' }];
+  assert.equal(H.progressAlert(busyTonight, at('2026-12-06T06:31:00Z')), null);
+  const down = { byStrategy: { BROWSER_SESSION: { outcomes: { 'browser_unavailable:gui': 4 } } } };
+  const h = [mk(1), mk(2, down)];
+  assert.ok(H.browserLoginAlert(h));
+  assert.equal(H.browserLoginAlert([...h, { ts: '2026-12-03T06:30:00Z', status: 'busy', trigger: 'scheduled' }]), null);
+  // a manual credit does not make a busy night productive
+  const { stallAlert } = require('./gap-nightly-stall.js');
+  assert.ok(stallAlert([
+    { ts: '2026-12-03T06:30:00Z', status: 'busy', trigger: 'scheduled' },
+    { ts: '2026-12-03T20:39:00Z', status: 'ran', recovered: 30, trigger: 'manual' },
+    { ts: '2026-12-04T06:30:00Z', status: 'busy', trigger: 'scheduled' },
+  ], at('2026-12-04T07:00:00Z')));
+  const ledgerRows = [{ ts: '2026-12-01T06:00:00Z', reviewKey: 'a/x.json', strategy: 'ARCHIVE', outcome: 'pending_push' }];
+  const r = N.buildNightlyRow({ runId: 'nightly-2026-12-03T0630-1', status: 'ran', summary: {}, counts: null, ledgerRows, prevRows: [], ceiling: 200, nowMs: at('2026-12-03T07:00:00Z'), trigger: 'scheduled' });
+  assert.deepEqual(r.alerts.filter((a) => /pending_push/.test(a.key)).map((a) => a.key), ['pending_push_stuck_files']);
+  // window is 4h: a 06:00 local kickstart is manual
+  assert.equal(H.decideTrigger({ env: { XPC_SERVICE_NAME: H.LAUNCHD_LABEL }, startMs: at('2026-12-03T11:00:00Z'), tz: 'America/New_York' }), 'manual');
+});
+
+test('codex review: old busy streak does not mask a later outage; manual credit expires after 36h', () => {
+  const { stallAlert } = require('./gap-nightly-stall.js');
+  const hist = [
+    { ts: '2026-12-01T06:30:00Z', status: 'busy', trigger: 'scheduled' },
+    { ts: '2026-12-02T06:30:00Z', status: 'busy', trigger: 'scheduled' },
+    { ts: '2026-12-08T20:00:00Z', status: 'ran', recovered: 9, trigger: 'manual' },
+  ];
+  assert.equal(H.busyStreakAlert(hist), null);
+  assert.match(stallAlert(hist, at('2026-12-08T20:00:00Z')).text, /has not recorded a run/);
+  const credit = [
+    { ts: '2026-12-01T20:00:00Z', status: 'ran', recovered: 9, trigger: 'manual' },
+    { ts: '2026-12-07T06:45:00Z', status: 'ran', recovered: 0, trigger: 'scheduled' },
+    { ts: '2026-12-08T06:45:00Z', status: 'ran', recovered: 0, trigger: 'scheduled' },
+  ];
+  assert.ok(stallAlert(credit, at('2026-12-08T07:00:00Z')), 'a week-old manual recovery is no credit');
+});

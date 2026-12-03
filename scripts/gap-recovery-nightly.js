@@ -226,7 +226,10 @@ function main() {
     summary = readJsonSafe(runSum);
     if (runExit === 3) {
       log('driver reported the run lock busy');
-      return finishRow(N.buildNightlyRow({ ...base, status: 'busy' }), nightlyPath, ledgerPath);
+      // The nightly holds the whole-run lock itself here, so the blocker is a live outlet lane (BRO-8288).
+      let lane = null;
+      try { lane = require('./lib/recovery-run-lock').readLaneHolders().find((h) => h.alive) || null; } catch { /* none */ }
+      return finishRow(N.buildNightlyRow({ ...base, status: 'busy', busyHolder: require('./lib/gap-nightly-health').lockHolderInfo(lane) }), nightlyPath, ledgerPath);
     }
   }
   // BRO-7702: a bare push failure (nothing else went wrong: pushOnlyFailure) is

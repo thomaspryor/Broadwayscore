@@ -24,6 +24,7 @@
 
 const STALL_NIGHTS = 2;
 const STALL_STALE_HOURS = 30;
+const MANUAL_CREDIT_HOURS = 36;
 
 const { isScheduled } = require('./gap-nightly-health');
 
@@ -34,14 +35,17 @@ const productive = (r) => r.status === 'ran' && Number(r.recovered) > 0;
 /** @returns {Array<{day:string, productive:boolean, statuses:string[]}>} oldest first */
 function groupNights(rows) {
   const byDay = new Map();
-  let manualCredit = false; // a manual run recovered something since the last scheduled row
+  let manualCredit = NaN; // ts of a manual run that recovered something since the last scheduled row
   for (const r of (rows || []).filter(isReal)) {
-    if (!isScheduled(r)) { if (productive(r)) manualCredit = true; continue; }
+    if (!isScheduled(r)) { if (productive(r)) manualCredit = Date.parse(r.ts); continue; }
     const d = dayOf(r);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
     const n = byDay.get(d) || { day: d, productive: false, statuses: [] };
-    n.productive = n.productive || productive(r) || manualCredit;
-    manualCredit = false;
+    // The credit is for a night that RAN but found the manual run's reviews backed off; a busy night stays unproductive.
+    // Credit expires with the ~36h retry backoff it compensates for.
+    const credited = r.status === 'ran' && Date.parse(r.ts) - manualCredit <= MANUAL_CREDIT_HOURS * 3600e3;
+    n.productive = n.productive || productive(r) || credited;
+    manualCredit = NaN;
     n.statuses.push(r.status);
     byDay.set(d, n);
   }
