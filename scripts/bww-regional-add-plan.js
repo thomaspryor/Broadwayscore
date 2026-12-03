@@ -152,7 +152,11 @@ async function main() {
           try {
             const buf = await downloadImage(img, url);
             const meta = await require('sharp')(buf).metadata();
-            if ((meta.width || 0) >= 300 && (meta.height || 0) >= 200 && !/logo|placeholder|default/i.test(img)) show.images = await writeArt(show.id, buf);
+            if ((meta.width || 0) >= 300 && (meta.height || 0) >= 200 && !/logo|placeholder|default/i.test(img)) {
+              // BRO-8701: null = these bytes are already another show's art (a shared banner); add without art.
+              const images = await writeArt(show.id, buf, { shows: [...shows, ...pending], log: (why) => out.noArt.push(why) });
+              if (images) show.images = images;
+            }
           } catch (e) { out.noArt.push(`${show.id}: ${String(e.message).slice(0, 60)}`); }
         }
         const trial = applyAddShow(work, { type: 'add-show', show }, { root: ROOT });

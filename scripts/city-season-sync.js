@@ -121,12 +121,35 @@ async function findArt(row, getPage) {
   return null;
 }
 
-async function writeArt(id, buf) {
+/**
+ * Render and write a new show's poster + thumbnail. BRO-8701: refuses (returns null, writes nothing) when the
+ * rendered bytes are already served by an unrelated show. planArt only catches a banner shared within one run;
+ * a theatre's site-wide banner fetched on two different days (San Diego Musical Theatre's SDMT banner on
+ * A Christmas Story 11-28 and Jesus Christ Superstar 11-29) slipped past it and turned the live-data
+ * duplicate-art test red. Same byte-level guard fetch-show-images-auto.js applies (BRO-7390).
+ * @param {object} [opts] { shows: every show (incl. pending plan rows) to compare against; default data/shows.json,
+ *   publicDir, log: called with the refusal reason }
+ * @returns {Promise<{poster:string,thumbnail:string}|null>}
+ */
+async function writeArt(id, buf, opts = {}) {
   const sharp = require('sharp');
-  const dir = path.join(ROOT, 'public', 'images', 'shows', id);
+  const { findContentOwner } = require('./lib/duplicate-images');
+  const publicDir = opts.publicDir || path.join(ROOT, 'public');
+  const shows = opts.shows || JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'shows.json'), 'utf8')).shows;
+  const poster = await sharp(buf).resize(480, 720, { fit: 'cover', position: 'attention' }).webp({ quality: 82 }).toBuffer();
+  const thumbnail = await sharp(buf).resize(300, 450, { fit: 'cover', position: 'attention' }).webp({ quality: 80 }).toBuffer();
+  for (const [format, bytes] of [['poster', poster], ['thumbnail', thumbnail]]) {
+    const owner = findContentOwner(id, bytes, shows, publicDir);
+    if (owner) {
+      const why = `${id}: ${format} is byte-identical to ${owner}'s art (a shared site-wide banner), added without art`;
+      if (opts.log) opts.log(why); else console.log(`   ✗ ${why}`);
+      return null;
+    }
+  }
+  const dir = path.join(publicDir, 'images', 'shows', id);
   fs.mkdirSync(dir, { recursive: true });
-  await sharp(buf).resize(480, 720, { fit: 'cover', position: 'attention' }).webp({ quality: 82 }).toFile(path.join(dir, 'poster.webp'));
-  await sharp(buf).resize(300, 450, { fit: 'cover', position: 'attention' }).webp({ quality: 80 }).toFile(path.join(dir, 'thumbnail.webp'));
+  fs.writeFileSync(path.join(dir, 'poster.webp'), poster);
+  fs.writeFileSync(path.join(dir, 'thumbnail.webp'), thumbnail);
   return { poster: `/images/shows/${id}/poster.webp`, thumbnail: `/images/shows/${id}/thumbnail.webp` };
 }
 
@@ -188,8 +211,12 @@ async function main() {
     const show = S.buildShow(c.row, { id: c.id, hubSlug, hub, city, today });
     if (!artPlan[i].withArt) {
       report.noArt = [...(report.noArt || []), `${c.row.title}: ${artPlan[i].note}, added without art`];
+    } else if (flag('apply')) {
+      const images = await writeArt(c.id, c.art, { shows: [...shows, ...pending], log: (why) => log.push(why) });
+      if (images) show.images = images;
+      else report.noArt = [...(report.noArt || []), `${c.row.title}: image already served by another show (site-wide banner), added without art`];
     } else {
-      show.images = flag('apply') ? await writeArt(c.id, c.art) : { poster: `/images/shows/${c.id}/poster.webp`, thumbnail: `/images/shows/${c.id}/thumbnail.webp` };
+      show.images = { poster: `/images/shows/${c.id}/poster.webp`, thumbnail: `/images/shows/${c.id}/thumbnail.webp` };
     }
     actions.push({ type: 'add-show', show, description: `add ${c.id}` });
     report.added.push({ id: c.id, title: c.row.title, theatre: c.row.theatre, venue: show.venue, start: c.row.start, end: c.row.end, sources: c.row.sources }); // venue-write-guard-ok: report row only, show.venue was already sanitized by buildShow
