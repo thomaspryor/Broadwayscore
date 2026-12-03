@@ -338,33 +338,6 @@
     "queuedAt": "2026-12-02T23:03:52.161Z"
   },
   {
-    "conditionKey": "land-preexisting:tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSou#ad3822e302",
-    "title": "Test red on main: hub shows with a closingDate carry a closingDateSource [testCodeFailure]",
-    "description": "tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSource [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/email-timing-stages. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46986890036",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "test",
-        "value": "tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSource [testCodeFailure]"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46986890036"
-      }
-    ],
-    "queuedAt": "2026-12-02T23:03:52.316Z"
-  },
-  {
     "conditionKey": "opening-night-lane-summary:diana-the-untold-and-untrue-story-off-broadway-2026:2026-12-02",
     "title": "Opening-night lane for diana-the-untold-and-untrue-story-off-broadway-2026: 0 unpublished, 0 failed, 27 errors",
     "description": "passes 128, admitted 0\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed",
@@ -793,5 +766,32 @@
       }
     ],
     "queuedAt": "2026-12-03T22:56:09.143Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSou#ad3822e302",
+    "title": "Test red on main: hub shows with a closingDate carry a closingDateSource [testCodeFailure]",
+    "description": "tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSource [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-8718-conditional-yes. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47221357463",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSource [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47221357463"
+      }
+    ],
+    "queuedAt": "2026-12-03T23:10:10.709Z"
   }
 ]
