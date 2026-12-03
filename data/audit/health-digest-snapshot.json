@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-02T21:37:50.545Z",
-  "subject": "BSC URGENT (day 133): 2 unresolved errors",
-  "bannerText": "2 errors, 23 warnings",
-  "consecutiveErrorDays": 133,
+  "generatedAt": "2026-12-03T00:40:23.608Z",
+  "subject": "BSC Daily: 2 known issues (unchanged, day 134)",
+  "bannerText": "2 errors, 24 warnings",
+  "consecutiveErrorDays": 134,
   "errors": [
     {
       "name": "SEO: health",
@@ -11,25 +11,25 @@
     },
     {
       "name": "Push-retry deadman",
-      "message": "19 push-retry failure(s) in the last 7d across Broadwayscore:main [Opening Night Poller x8, Collect Review Texts x7, Rebuild Reviews (Fast) x1, LLM Ensemble Score Reviews x1, Collect WE/OB Review Texts x1, Recover Explicit Ratings x1]. Most recent reason: retries-exhausted(deadline). 209 committed file(s) discarded across 19 run(s). 30 autostash-conflict(s) (an uncommitted edit lost to an upstream change after the push; see the run's ::error:: line).",
+      "message": "20 push-retry failure(s) in the last 7d across Broadwayscore:main [Opening Night Poller x9, Collect Review Texts x7, Rebuild Reviews (Fast) x1, LLM Ensemble Score Reviews x1, Collect WE/OB Review Texts x1, Recover Explicit Ratings x1]. Most recent reason: retries-exhausted(deadline). 216 committed file(s) discarded across 20 run(s). 30 autostash-conflict(s) (an uncommitted edit lost to an upstream change after the push; see the run's ::error:: line).",
       "firstSeen": "1970-01-01T00:00:00.000Z"
     }
   ],
   "warns": [
     {
-      "name": "Revenue: affiliate health",
-      "message": "1 anomaly: Bot click divergence",
-      "firstSeen": "2026-12-02T21:37:45.964Z"
-    },
-    {
       "name": "Data quality: fulltext-mentions-show lifetime sweep",
-      "message": "1 unmatched review(s) with contamination evidence open (0 new since last run; 691 total across 507 show(s), 1d ago)",
+      "message": "1 unmatched review(s) with contamination evidence open (0 new since last run; 701 total across 512 show(s), 2h ago)",
       "firstSeen": "1970-01-01T00:00:00.000Z"
     },
     {
       "name": "Data quality: revival-unverified lifetime sweep",
-      "message": "1 unverified revival flag(s) with a same-title earlier production open (0 new since last run; 3 total across 3 show(s), 1d ago)",
+      "message": "1 unverified revival flag(s) with a same-title earlier production open (1 new since last run; 4 total across 4 show(s), 2h ago)",
       "firstSeen": "2026-11-23T20:39:11.051Z"
+    },
+    {
+      "name": "Data quality: missed opening-night broadcasts",
+      "message": "2 show(s) opened and qualified but never emailed subscribers (past the first two days after opening, so listed here only; 7 more were covered by a weekly round-up, 2h ago)",
+      "firstSeen": "2026-11-14T09:07:36.576Z"
     },
     {
       "name": "Coverage: SERP census recall",
@@ -47,8 +47,13 @@
       "firstSeen": "2026-11-22T09:54:48.949Z"
     },
     {
+      "name": "Quality: expected critics missing",
+      "message": "3 usual-critic review(s) the automatic search could not settle (15 more still being searched for automatically): New York Post on It’s A Wonderful Life: A Live Radio Play: no review on the site, and the automatic search has stopped running. Theatrely on It’s A Wonderful Life: A Live Radio Play: no review on the site, and the automatic search has stopped running. Variety on It’s A Wonderful Life: A Live Radio Play: no review on the site, and the automatic search has stopped running.",
+      "firstSeen": "2026-11-09T09:53:09.444Z"
+    },
+    {
       "name": "Commercial model: stored vs fresh run",
-      "message": "13 of 483 records differ from a fresh run (12 same-day, 0 drift, 1 method): hadestown [same-day] run 2026-12-02 stored 383%, same inputs give 385.8%; mj [same-day] run 2026-12-02 stored 108.6%, same inputs give 110.7%; six [same-day] run 2026-12-02 stored 1230.6%, same inputs give 1228.1%; harry-potter [same-day] run 2026-12-02 stored 420.8%, same inputs give 421.9%; oh-mary [same-day] run 2026-12-02 stored 1157%, same inputs give 1160%",
+      "message": "1 of 483 records differ from a fresh run (0 same-day, 0 drift, 1 method): other-desert-cities [method] stored ai-estimated, a run now uses weekly-model",
       "firstSeen": "2026-11-18T10:17:10.370Z"
     },
     {
@@ -58,12 +63,12 @@
     },
     {
       "name": "Cron: failing every scheduled run",
-      "message": "4 of 146 scheduled workflow(s) failed their last scheduled runs (3 in a row, 2 for weekly crons): check-corpus-drift.yml (5+ in a row, last 2026-12-02); clear-stale-suspected-misattribution-flags.yml (4+ in a row, last 2026-11-25); drain-not-attempted.yml (3+ in a row, last 2026-12-02); promote-owe-venue-candidates.yml (5+ in a row, last 2026-12-02).",
+      "message": "4 of 147 scheduled workflow(s) failed their last scheduled runs (3 in a row, 2 for weekly crons): check-corpus-drift.yml (5+ in a row, last 2026-12-02); clear-stale-suspected-misattribution-flags.yml (4+ in a row, last 2026-11-25); drain-not-attempted.yml (3+ in a row, last 2026-12-02); promote-owe-venue-candidates.yml (5+ in a row, last 2026-12-02).",
       "firstSeen": "1970-01-01T00:00:00.000Z"
     },
     {
       "name": "Codex runner: landing cards",
-      "message": "Codex runner crashed on 6 cards: 26 run(s), 4 card(s) landed, 6 crashed mid-card, Claude check $6.31 ($1.58 per landed card) in the last 24h.",
+      "message": "Codex runner crashed on 6 cards: 29 run(s), 5 card(s) landed, 6 crashed mid-card, Claude check $6.06 ($1.21 per landed card) in the last 24h.",
       "firstSeen": "2026-12-02T21:37:45.964Z"
     },
     {
@@ -78,21 +83,26 @@
     },
     {
       "name": "Data: review coverage holes",
-      "message": "93 review(s) with no usable text, 47 rejected although verified as a review, 25 never scored, 17 with a blocked URL (0 published on the site), across 815 current shows",
+      "message": "90 review(s) with no usable text, 47 rejected although verified as a review, 19 never scored, 17 with a blocked URL (0 published on the site), across 817 current shows",
       "firstSeen": "1970-01-01T00:00:00.000Z"
     },
     {
       "name": "Data: published scores outside the critic's rating",
-      "message": "1 published review score(s) contradict the critic's own rating or every model's verdict (0 more already queued for rescore), of 52646 checked",
+      "message": "1 published review score(s) contradict the critic's own rating or every model's verdict (0 more already queued for rescore), of 52992 checked",
       "firstSeen": "2026-12-01T15:54:05.603Z"
     },
     {
       "name": "Workflow coverage: never-run",
-      "message": "6 workflow(s) registered on GitHub Actions with ZERO lifetime runs (>30d old): get-gpt-plan-review.yml, llm-evaluate.yml, review-sprint-plan.yml, test-model-consistency.yml, test-review-validation.yml, verify-reviews.yml",
+      "message": "7 workflow(s) registered on GitHub Actions with ZERO lifetime runs (>30d old): get-gpt-plan-review.yml, llm-evaluate.yml, review-sprint-plan.yml, test-model-consistency.yml, test-paywalled-access.yml, test-review-validation.yml, verify-reviews.yml",
       "firstSeen": "2026-11-30T02:57:52.499Z"
     }
   ],
   "cleared": {
+    "Revenue: affiliate health": {
+      "at": "2026-12-03T00:40:14.395Z",
+      "firstSeen": "2026-12-02T21:37:45.964Z",
+      "status": "warn"
+    },
     "Quality: star-vs-score mismatch": {
       "at": "2026-12-02T21:37:45.964Z",
       "firstSeen": "2026-11-21T09:56:54.807Z",
@@ -131,11 +141,6 @@
     "Data quality: cross-outlet attribution drift": {
       "at": "2026-11-30T11:38:14.949Z",
       "firstSeen": "2026-11-19T10:27:03.024Z",
-      "status": "warn"
-    },
-    "Data quality: missed opening-night broadcasts": {
-      "at": "2026-11-30T02:57:52.499Z",
-      "firstSeen": "2026-11-14T09:07:36.576Z",
       "status": "warn"
     },
     "Data: national tours added automatically": {
@@ -223,11 +228,6 @@
       "firstSeen": "2026-11-24T00:27:18.079Z",
       "status": "warn"
     },
-    "Quality: expected critics missing": {
-      "at": "2026-11-26T11:05:42.922Z",
-      "firstSeen": "2026-11-09T09:53:09.444Z",
-      "status": "warn"
-    },
     "Cron: Update Show Score": {
       "at": "2026-11-26T11:05:42.922Z",
       "firstSeen": "2026-11-22T09:54:48.949Z",
@@ -236,11 +236,11 @@
   },
   "queued": [
     {
-      "conditionKey": "cookie-renew:probe-vacuous:newyorker",
-      "title": "Cookie renew: newyorker probe URL is no longer walled",
-      "description": "https://www.newyorker.com/magazine/2026/11/02/other-desert-cities-theatre-review-a-bright-room-called-day shows the full article to a browser with no session. Pick a recent walled article in scripts/lib/cookie-probes.js.",
-      "severity": "error",
-      "url": "https://www.newyorker.com/magazine/2026/11/02/other-desert-cities-theatre-review-a-bright-room-called-day",
+      "conditionKey": "bd-circuit-breaker-web_unlocker2",
+      "title": "Bright Data daily breaker keeps tripping: web_unlocker2 (8 of last 14 days)",
+      "description": "Zone web_unlocker2 billed 2169 requests today against a ceiling of 1750.\nBulk Bright Data calls are now skipped for the rest of the UTC day; opening-night flows keep their own allowance.\n25 show(s) are in an active opening window (tonight-focused) — bulk review collection for them is capped.\nTop attributed BD callers today: opening-night-poller.js (794), opening-night-lane.js (765), audit-show-review-gap.js (343).",
+      "severity": "critical",
+      "url": null,
       "decision": false,
       "info": false,
       "decisionPrompt": null,
@@ -249,35 +249,9 @@
       "fields": []
     },
     {
-      "conditionKey": "feedback-outcomes:2026-12-01T19:44:28.091139+00:00",
-      "title": "Feedback: 1 submission(s), all handled automatically",
-      "description": "1 message from users came in. All of them are being handled automatically. Nothing needs you.\n\nThe Silence and the Noise — Running the auto-fix-feedback-bug.yml workflow. You will get another email when it is live on the site.\n  They wrote: \"The UK Theatre Web review for this show is listed as 70 score but when you open the review it is a 5 star review. A different UK Theatre Web review for another show gets 86 score and it’s a 4 star review. Something seems to be off.\"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1215",
-      "severity": "info",
-      "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46729737247",
-      "decision": false,
-      "info": true,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [
-        {
-          "name": "Submissions",
-          "value": "1"
-        },
-        {
-          "name": "Need you",
-          "value": "0"
-        },
-        {
-          "name": "Pipeline status",
-          "value": "success"
-        }
-      ]
-    },
-    {
-      "conditionKey": "pending-unrecoverable:a-masked-ball-off-west-end-2026",
-      "title": "1 review(s) for a-masked-ball-off-west-end-2026 stuck in _pending with no text and no byline",
-      "description": "replay-pending-bylines.js could not recover these _pending stubs (no body, no byline, re-fetch gave nothing usable). Rebuild never reads _pending, so they are missing from the site.\n- broadwayworld--50f75ac2.json (broadwayworld): fetch failed: All scraping methods failed https://www.broadwayworld.com/bwwopera/article/Review-UN-BALLO-IN-MASCHERA-Royal-Ballet-and-Opera-20261201",
+      "conditionKey": "coverage-holes:jumpers-off-west-end-2026",
+      "title": "jumpers-off-west-end-2026: 1 review(s) need a decision (rejected real review, score outside the critic's rating, or a teaser double-counting a critic)",
+      "description": "- rejected as not-a-review, verification says review: jumpers-off-west-end-2026/timeout-london--unknown.json\n\nRead each text. Genuine review: clear isNonReview / rejectionReason (and rejectedAt/rejectedBy from the same verdict) with nonReviewManualClear via data/pending-fixes (model: bro-4838-b.json). Out-of-band score: store the outlet's own rating as originalScore if it is real, else correct the rating. Teaser: confirm the text only points to the full review, then set isNonReviewReason \"manual (not a review): teaser linking to <twin>\" and isNonReview true (model: bro-7131c.json).",
       "severity": "warning",
       "url": null,
       "decision": false,
@@ -288,9 +262,9 @@
       "fields": []
     },
     {
-      "conditionKey": "land:land/job/linear-BRO-8628-mx53fasy",
-      "title": "Landing blocked: unit-tests-node red on land/job/linear-BRO-8628-mx53fasy",
-      "description": "land.yml did not land land/job/linear-BRO-8628-mx53fasy: the unit-tests-node gate went red at 5a49a9481f. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46732475846",
+      "conditionKey": "land:land/bro-8693-status-dash",
+      "title": "Landing blocked: unit-tests-node red on land/bro-8693-status-dash",
+      "description": "land.yml did not land land/bro-8693-status-dash: the unit-tests-node gate went red at f68c01fc77. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46976880866",
       "severity": "error",
       "url": null,
       "decision": false,
@@ -301,7 +275,7 @@
       "fields": [
         {
           "name": "branch",
-          "value": "land/job/linear-BRO-8628-mx53fasy"
+          "value": "land/bro-8693-status-dash"
         },
         {
           "name": "gate",
@@ -309,11 +283,11 @@
         },
         {
           "name": "tip",
-          "value": "5a49a9481ff802aead91f1b5cd8f2238a1a4b84f"
+          "value": "f68c01fc7703a68059aa3ce53998342da0941a8e"
         },
         {
           "name": "run",
-          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46732475846"
+          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46976880866"
         }
       ]
     },
@@ -401,32 +375,6 @@
       "fields": []
     },
     {
-      "conditionKey": "land-preexisting:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has it#886b9cdd9d",
-      "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
-      "description": "tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/job/linear-BRO-8600-mx583gli. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46755945039",
-      "severity": "warning",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [
-        {
-          "name": "gate",
-          "value": "unit-tests-node"
-        },
-        {
-          "name": "test",
-          "value": "tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source [testCodeFailure]"
-        },
-        {
-          "name": "run",
-          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46755945039"
-        }
-      ]
-    },
-    {
       "conditionKey": "direct-push:ec421acf9bb71fdf6f71caa3121649f6df5998e2",
       "title": "Direct push to main: ec421acf9b by thomaspryor",
       "description": "ec421acf9b reached main WITHOUT going through land.yml (no row in data/audit/landings.jsonl). Pushed by thomaspryor (committer Tom Pryor). Head commit: Merge remote-tracking branch 'origin/main' into job/linear-BRO-8595-mx57bh84 Direct pushes skip the delta-vs-base gates; sessions must land via scripts/merge-worktree-to-main.sh (BRO-3425). Compare: https://github.com/thomaspryor/Broadwayscore/compare/69164eba43fd342eafebe975712a97a50f581b38...ec421acf9bb71fdf6f71caa3121649f6df5998e2 Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46758339944",
@@ -466,32 +414,6 @@
       "fields": []
     },
     {
-      "conditionKey": "land-preexisting:tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSou#ad3822e302",
-      "title": "Test red on main: hub shows with a closingDate carry a closingDateSource [testCodeFailure]",
-      "description": "tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSource [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/job/linear-BRO-8638-mx5a0g4g. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46761677286",
-      "severity": "warning",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [
-        {
-          "name": "gate",
-          "value": "unit-tests-node"
-        },
-        {
-          "name": "test",
-          "value": "tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSource [testCodeFailure]"
-        },
-        {
-          "name": "run",
-          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46761677286"
-        }
-      ]
-    },
-    {
       "conditionKey": "opening-night-placeholder-synopsis-to-the-playground-off-broadway-2026",
       "title": "Placeholder synopsis on To The Playground",
       "description": "synopsis for to-the-playground-off-broadway-2026 is empty — write a specific 2-3 sentence synopsis from the show's press materials",
@@ -509,19 +431,6 @@
       "title": "Opening-night lane for the-dead-1904-off-broadway-2026: 0 unpublished, 12 failed, 829 errors",
       "description": "passes 96, admitted 3\nfailed: https://adriandimanlig.com/the-hangover-report-irish-reps-immersive-the-dead-1904-gently-and-richly-engages-all-the-senses (incomplete card (no criticName, publishDate), attempt 3/3; held from publish)\nfailed: https://cititour.com/NYC_Broadway/The-Dead-1904/924 (incomplete card (no publishDate), attempt 3/3; held from publish)\nfailed: https://northjersey.com/story/entertainment/theater/2016/12/09/theater-review-home-dead/95105558 (incomplete card (no criticName), attempt 3/3; held from publish)\nfailed: https://hollywoodreporter.com/review/dead-1904-954670 (fetch failed for good after 5 attempt(s): All scraping methods failed)\nfailed: https://amny.com/entertainment/the-dead-1904-review-a-fun-immersive-production-1.12724987 (fetch failed for good after 5 attempt(s): All scraping methods failed)\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: show-score: https://nytimes.com/2016/12/08/theater/the-dead-1904-review.html: fetch deferred (pre-embargo direct-only window), retry at 2026-12-02T01:34:40.111Z: Direct fetch failed: 403\nerror: show-score: https://timeout.com/newyork/blog/theater-review-the-dead-1904-invites-audiences-to-a-joycean-party-120816: lane writer: write refused (date_implausible)\nerror: show-score: https://hollywoodreporter.com/review/dead-1904-954670: fetch deferred (pre-embargo direct-only window), retry at 2026-12-02T01:34:47.697Z: Direct fetch returned wrong page\nerror: show-score: https://amny.com/entertainment/the-dead-1904-review-a-fun-immersive-production-1.12724987: fetch deferred (pre-embargo direct-only window), retry at 2026-12-02T01:34:48.405Z: Direct fetch returned wrong page",
       "severity": "warn",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": []
-    },
-    {
-      "conditionKey": "review-gap:opening-window:robin-hood-and-the-merry-mandem-off-west-end-2026",
-      "title": "Review gap — \"Robin Hood and the Merry Mandem\" missing 1 cited review(s)",
-      "description": "Robin Hood and the Merry Mandem (robin-hood-and-the-merry-mandem-off-west-end-2026): 1 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=robin-hood-and-the-merry-mandem-off-west-end-2026 --checkpoint --ingest-missing",
-      "severity": "warning",
       "url": null,
       "decision": false,
       "info": false,
@@ -1157,19 +1066,6 @@
       ]
     },
     {
-      "conditionKey": "review-gap:opening-window:sophies-surprise-christmas-party-off-west-end-2026",
-      "title": "Review gap — \"Sophie's Surprise Christmas Party\" missing 1 cited review(s)",
-      "description": "Sophie's Surprise Christmas Party (sophies-surprise-christmas-party-off-west-end-2026): 1 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=sophies-surprise-christmas-party-off-west-end-2026 --checkpoint --ingest-missing",
-      "severity": "warning",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": []
-    },
-    {
       "conditionKey": "land:land/todaytix-untagged",
       "title": "Landing blocked: unit-tests-node red on land/todaytix-untagged",
       "description": "land.yml did not land land/todaytix-untagged: the unit-tests-node gate went red at 8a785d0df4. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46923262751",
@@ -1432,19 +1328,6 @@
       ]
     },
     {
-      "conditionKey": "t1-gaps:needs-manual-recovery",
-      "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-02.",
-      "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-      "severity": "info",
-      "url": null,
-      "decision": false,
-      "info": true,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": []
-    },
-    {
       "conditionKey": "land:land/growth-brief",
       "title": "Landing blocked: unit-tests-node red on land/growth-brief",
       "description": "land.yml did not land land/growth-brief: the unit-tests-node gate went red at 3a62994788. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46958363791",
@@ -1565,9 +1448,151 @@
       ]
     },
     {
-      "conditionKey": "affiliate:bot-divergence",
-      "title": "Affiliate revenue: Bot click divergence — anomaly",
-      "description": "The affiliate ticket-revenue pipeline (the site's only revenue stream) tripped its \"Bot click divergence\" check as of 2026-11-30. Impact recorded 578 clicks vs only 215 real PostHog TodayTix clicks over 3d (2.7x, ceiling 2.5x) — likely bots hitting the pxf.io tracking links; dilutes EPC and risks Impact compliance review if sustained\n\nReplay: node scripts/check-affiliate-health.js --dry-run",
+      "conditionKey": "land-preexisting:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has it#886b9cdd9d",
+      "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
+      "description": "tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/seatplan-recheck-slice. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46980840126",
+      "severity": "warning",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [
+        {
+          "name": "gate",
+          "value": "unit-tests-node"
+        },
+        {
+          "name": "test",
+          "value": "tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source [testCodeFailure]"
+        },
+        {
+          "name": "run",
+          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46980840126"
+        }
+      ]
+    },
+    {
+      "conditionKey": "land:land/growth-brief-v2",
+      "title": "Landing blocked: unit-tests-node red on land/growth-brief-v2",
+      "description": "land.yml did not land land/growth-brief-v2: the unit-tests-node gate went red at 50477eadbf. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46986292815",
+      "severity": "error",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [
+        {
+          "name": "branch",
+          "value": "land/growth-brief-v2"
+        },
+        {
+          "name": "gate",
+          "value": "unit-tests-node"
+        },
+        {
+          "name": "tip",
+          "value": "50477eadbfbbca69b487cf073785f435548e4165"
+        },
+        {
+          "name": "run",
+          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46986292815"
+        }
+      ]
+    },
+    {
+      "conditionKey": "land:land/job/linear-BRO-7356-mx6obk4b",
+      "title": "Landing blocked: unit-tests-node red on land/job/linear-BRO-7356-mx6obk4b",
+      "description": "land.yml did not land land/job/linear-BRO-7356-mx6obk4b: the unit-tests-node gate went red at 62fc784067. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46985568339",
+      "severity": "error",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [
+        {
+          "name": "branch",
+          "value": "land/job/linear-BRO-7356-mx6obk4b"
+        },
+        {
+          "name": "gate",
+          "value": "unit-tests-node"
+        },
+        {
+          "name": "tip",
+          "value": "62fc78406729a36422e2b59b64044968c1109aa5"
+        },
+        {
+          "name": "run",
+          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46985568339"
+        }
+      ]
+    },
+    {
+      "conditionKey": "land:land/email-timing-stages",
+      "title": "Landing blocked: e2e-local red on land/email-timing-stages",
+      "description": "land.yml did not land land/email-timing-stages: the e2e-local gate went red at eb09c0f49b. The branch ref was left in place and nothing was pushed to main. First failure: land/email-timing-stages was NOT landed — e2e-local: its browser E2E did not reach a verdict (job result: failure; crashed, timed out or cancelled). The failing tests are in the 'E2E on a local build' job's summary and annotations (artifact e2e-local-46986890036). Fix the UI or the stale spec, then push again. Kill switch: repo variable LAND_E2E_BROWSER_BLOCKING. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46986890036",
+      "severity": "error",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [
+        {
+          "name": "branch",
+          "value": "land/email-timing-stages"
+        },
+        {
+          "name": "gate",
+          "value": "e2e-local"
+        },
+        {
+          "name": "tip",
+          "value": "eb09c0f49bb03d170c9cbae55bebd08ef59d6e82"
+        },
+        {
+          "name": "run",
+          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46986890036"
+        }
+      ]
+    },
+    {
+      "conditionKey": "land-preexisting:tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSou#ad3822e302",
+      "title": "Test red on main: hub shows with a closingDate carry a closingDateSource [testCodeFailure]",
+      "description": "tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSource [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/email-timing-stages. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46986890036",
+      "severity": "warning",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [
+        {
+          "name": "gate",
+          "value": "unit-tests-node"
+        },
+        {
+          "name": "test",
+          "value": "tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSource [testCodeFailure]"
+        },
+        {
+          "name": "run",
+          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46986890036"
+        }
+      ]
+    },
+    {
+      "conditionKey": "review-gap:opening-window:robin-hood-and-the-merry-mandem-off-west-end-2026",
+      "title": "Review gap — \"Robin Hood and the Merry Mandem\" missing 1 cited review(s)",
+      "description": "Robin Hood and the Merry Mandem (robin-hood-and-the-merry-mandem-off-west-end-2026): 1 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=robin-hood-and-the-merry-mandem-off-west-end-2026 --checkpoint --ingest-missing",
       "severity": "warning",
       "url": null,
       "decision": false,
@@ -1576,9 +1601,52 @@
       "model": null,
       "tracked": null,
       "fields": []
+    },
+    {
+      "conditionKey": "t1-gaps:needs-manual-recovery",
+      "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-02.",
+      "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+      "severity": "info",
+      "url": null,
+      "decision": false,
+      "info": true,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": []
+    },
+    {
+      "conditionKey": "land:land/codex-bro-8696",
+      "title": "Landing blocked: toplevel-regression red on land/codex-bro-8696",
+      "description": "land.yml did not land land/codex-bro-8696: the toplevel-regression gate went red at 2864e94b92. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/46995391184",
+      "severity": "error",
+      "url": null,
+      "decision": false,
+      "info": false,
+      "decisionPrompt": null,
+      "model": null,
+      "tracked": null,
+      "fields": [
+        {
+          "name": "branch",
+          "value": "land/codex-bro-8696"
+        },
+        {
+          "name": "gate",
+          "value": "toplevel-regression"
+        },
+        {
+          "name": "tip",
+          "value": "2864e94b920fc521028185f5b86f677ed1c08500"
+        },
+        {
+          "name": "run",
+          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/46995391184"
+        }
+      ]
     }
   ],
   "autoFixedCount": 2,
-  "passedCount": 129,
+  "passedCount": 128,
   "totalCount": 159
 }
