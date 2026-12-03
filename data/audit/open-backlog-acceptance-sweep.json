@@ -1,18 +1,18 @@
 {
-  "generatedAt": "2026-12-02T21:50:36.207Z",
+  "generatedAt": "2026-12-03T01:27:27.691Z",
   "shadow": true,
-  "checkoutSha": "08fd4efeff6e5c8bc4d731cf78e7646d879be7f6",
-  "totalCandidates": 514,
-  "eligibleCandidates": 180,
+  "checkoutSha": "94c0d9b70f74ae5f59fe280289b83701cd734a06",
+  "totalCandidates": 511,
+  "eligibleCandidates": 183,
   "checked": 30,
   "truncated": true,
   "fetchError": null,
   "counts": {
-    "pass": 9,
-    "fail": 17,
-    "unverifiable": 4,
+    "pass": 10,
+    "fail": 15,
+    "unverifiable": 5,
     "generic": 1,
-    "prepassed": 2
+    "prepassed": 5
   },
   "genericVerify": [
     {
@@ -23,6 +23,21 @@
     }
   ],
   "prepassed": [
+    {
+      "id": "BRO-8712",
+      "name": "Check the first scheduled Monday growth brief run (BRO-8688 follow-up)",
+      "verifyCmd": "node --test tests/unit/growth-brief-commits.test.mjs"
+    },
+    {
+      "id": "BRO-8698",
+      "name": "StubHub price refresh only reaches the first 4-11 of 43 shows (fixed order + 4-min budget)",
+      "verifyCmd": "node --test scripts/lib/run-rotation.test.mjs"
+    },
+    {
+      "id": "BRO-8692",
+      "name": "SeatPlan link job runs monthly though it is free; run it weekly",
+      "verifyCmd": "node --test scripts/lib/seatplan-page.test.mjs"
+    },
     {
       "id": "BRO-8684",
       "name": "SeatPlan job links wrong productions (guesses page from title, never checks venue)",
@@ -35,6 +50,24 @@
     }
   ],
   "alreadyDone": [
+    {
+      "id": "BRO-8712",
+      "name": "Check the first scheduled Monday growth brief run (BRO-8688 follow-up)",
+      "verifyCmd": "node --test tests/unit/growth-brief-commits.test.mjs",
+      "detail": null
+    },
+    {
+      "id": "BRO-8698",
+      "name": "StubHub price refresh only reaches the first 4-11 of 43 shows (fixed order + 4-min budget)",
+      "verifyCmd": "node --test scripts/lib/run-rotation.test.mjs",
+      "detail": null
+    },
+    {
+      "id": "BRO-8692",
+      "name": "SeatPlan link job runs monthly though it is free; run it weekly",
+      "verifyCmd": "node --test scripts/lib/seatplan-page.test.mjs",
+      "detail": null
+    },
     {
       "id": "BRO-8684",
       "name": "SeatPlan job links wrong productions (guesses page from title, never checks venue)",
@@ -54,15 +87,15 @@
       "detail": null
     },
     {
-      "id": "BRO-8649",
-      "name": "iOS nightly E2E failing",
-      "verifyCmd": "npx tsc --noEmit",
+      "id": "BRO-8651",
+      "name": "Cards filed with a defective verify-data-backfill command (venue names or counts passed as --show)",
+      "verifyCmd": "node --test scripts/lib/verify-data-backfill.test.mjs",
       "detail": null
     },
     {
-      "id": "BRO-8626",
-      "name": "fiddler-on-the-roof-melbourne-regional-2026: 1 real review(s) the servers cannot fetch",
-      "verifyCmd": "node scripts/check-alert-condition-absent.js --key-b64 YWJhbmRvbmVkLXJldmlldy1yZXNjdWU6ZmlkZGxlci1vbi10aGUtcm9vZi1tZWxib3VybmUtcmVnaW9uYWwtMjAyNg",
+      "id": "BRO-8649",
+      "name": "iOS nightly E2E failing",
+      "verifyCmd": "npx tsc --noEmit",
       "detail": null
     },
     {
@@ -76,21 +109,15 @@
       "name": "P2: gap-recovery Wayback CDX link-finding trips index_down on archive.org slowness most nights (510/510 runs errored 2026-11-30)",
       "verifyCmd": "node --test scripts/lib/gap-url-find-breaker.test.mjs",
       "detail": null
-    },
-    {
-      "id": "BRO-8523",
-      "name": "Format pill says PLAY for dance shows (Matthew Bourne's Cinderella, 11 dance-genre shows) in newsletter and site",
-      "verifyCmd": "node --test tests/unit/show-format-coverage.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-8510",
-      "name": "Root cause: first pass keeps getting no full text from a-youngish-perspective (all markets, 3 shows in 60 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class text-missed-at-first-pass-a-youngish-perspective --quiet",
-      "detail": null
     }
   ],
   "failing": [
+    {
+      "id": "BRO-8711",
+      "name": "OnWord Theatre (San Diego): confirm non-professional and retire its 2 hub rows, or flip pro flag (BRO-8455 item 5 rest)",
+      "verifyCmd": "node scripts/audit-us-local-hubs.js --require-review-texts",
+      "detail": "(node:16690) SecurityWarning: The flag --allow-child-process must be used with extreme caution. It could invalidate the permission model.\n(Use `node --trace-warnings ...` to show where the warning was created)"
+    },
     {
       "id": "BRO-8701",
       "name": "Recheck 2026-12-02: 1 done claim no longer hold on main",
@@ -104,16 +131,16 @@
       "detail": "FAIL: last case 0d ago, needs 21\n"
     },
     {
-      "id": "BRO-8696",
-      "name": "Root cause: \"fiddler-on-the-roof-melbourne-regional-: real review the servers cannot fetch\" keeps coming back (4 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class real-review-servers-cannot-fetch --quiet",
-      "detail": "FAIL: last case 1d ago, needs 21\n"
+      "id": "BRO-8695",
+      "name": "Root cause: first pass keeps missing onceaweektheatre reviews (Off-West End, 3 shows in 30 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-off-west-end-onceaweektheatre --quiet",
+      "detail": "FAIL: last case 7d ago, needs 21\n"
     },
     {
       "id": "BRO-8666",
       "name": "Cinderella (London Palladium) row in shows.json still carries English National Ballet data (todaytixId 45788, ticket link, runtime, synopsis)",
       "verifyCmd": "node scripts/validate-show-venue.js --show=cinderella-west-end-2026",
-      "detail": "(node:17538) SecurityWarning: The flag --allow-child-process must be used with extreme caution. It could invalidate the permission model.\n(Use `node --trace-warnings ...` to show where the warning was created)\nFatal: Error: Access to this API has been restricted. Use --allow-fs-write to manage permissions.\n    at Object.mkdirSync (node:fs:1370:26)\n    at main (/tmp/open-backlog-sweep-CVx4wC/main/s"
+      "detail": "(node:16785) SecurityWarning: The flag --allow-child-process must be used with extreme caution. It could invalidate the permission model.\n(Use `node --trace-warnings ...` to show where the warning was created)\nFatal: Error: Access to this API has been restricted. Use --allow-fs-write to manage permissions.\n    at Object.mkdirSync (node:fs:1370:26)\n    at main (/tmp/open-backlog-sweep-n0OtFi/main/s"
     },
     {
       "id": "BRO-8620",
@@ -125,13 +152,19 @@
       "id": "BRO-8619",
       "name": "Root cause: first pass keeps missing london-theatre-reviews reviews (Off-West End, 3 shows in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-off-west-end-london-theatre-reviews --quiet",
-      "detail": "FAIL: last case 5d ago, needs 21\n"
+      "detail": "FAIL: last case 6d ago, needs 21\n"
     },
     {
       "id": "BRO-8618",
       "name": "Root cause: first pass keeps missing theatre-weekly reviews (Off-West End, 3 shows in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-off-west-end-theatre-weekly --quiet",
-      "detail": "FAIL: last case 5d ago, needs 21\n"
+      "detail": "FAIL: last case 6d ago, needs 21\n"
+    },
+    {
+      "id": "BRO-8616",
+      "name": "P1: fix .maestro/show/au-regional.yaml failing in app Maestro suite (holds app ships)",
+      "verifyCmd": "node scripts/check-workflow-run-status.js --workflow=eas-build.yml --expect=success",
+      "detail": "gh not authenticated and public API fallback failed: GET https://api.github.com/repos/thomaspryor/Broadwayscore/actions/workflows/eas-build.yml/runs?per_page=12&status=completed -> HTTP 404"
     },
     {
       "id": "BRO-8612",
@@ -149,7 +182,7 @@
       "id": "BRO-8610",
       "name": "Root cause: first pass keeps missing reviewsgate reviews (all markets, 3 shows in 60 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-reviewsgate --quiet",
-      "detail": "FAIL: last case 14d ago, needs 21\n"
+      "detail": "FAIL: last case 15d ago, needs 21\n"
     },
     {
       "id": "BRO-8547",
@@ -168,30 +201,6 @@
       "name": "Root cause: first pass keeps getting no full text from thereviewshub (Off-West End, 3 shows in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class text-missed-at-first-pass-off-west-end-thereviewshub --quiet",
       "detail": "FAIL: last case 5d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8534",
-      "name": "Recheck 2026-11-30: 3 done claims no longer hold on main",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class shows-missing-poster-synopsis-tickets --quiet",
-      "detail": "FAIL: last case 9d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8511",
-      "name": "Root cause: \"Untracked scrapingbee spend: ledger explains only %, % of billed\" keeps coming back (3 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class ledger-explains-only-billed --quiet",
-      "detail": "FAIL: last case 4d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8509",
-      "name": "Root cause: first pass keeps missing londonlivinglarge reviews (all markets, 3 shows in 60 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-londonlivinglarge --quiet",
-      "detail": "FAIL: last case 9d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8504",
-      "name": "Ingest cannot file a second review by the same critic of a sibling run; clear last 9 backfill FAILs",
-      "verifyCmd": "node scripts/slow-market-grade.js --opened-from=2025-10-31 --opened-to=2026-10-31 --check-gaps",
-      "detail": "gap audit generated 2026-12-02T20:28:55.409Z\nSTALE    the-lost-boys-2026: 42 live, 0 cited not live; info: 0 census candidate(s), 1 exclusion(s) confirmed correct; audited 2026-11-23T05:39:36.074Z (stale: 232.2h old)\n         frequent outlets with nothing for this show: front-row-center, theater-life, stagebuddy\nSTALE    joe-turners-come-and-gone-2026: 36 live, 0 cited not live; info: 0 census can"
     }
   ],
   "unverifiable": [
@@ -206,6 +215,12 @@
       "name": "Repair other-critic-url review files flagged by audit-coverage-slot-drops (~215, BRO-5415 split)",
       "verifyCmd": "node scripts/audit-coverage-slot-drops.js --dir=data/review-texts",
       "detail": "could not run here (private-texts-absent): review-texts dir not found: data/review-texts (needs the full checkout)"
+    },
+    {
+      "id": "BRO-8583",
+      "name": "lint-workflow-guards fails on main: opening-night-express.yml swallows express-retry-queue.js failures",
+      "verifyCmd": "node --test scripts/lib/lint-workflow-guards-clean.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/lint-workflow-guards-clean.test.mjs"
     },
     {
       "id": "BRO-8574",
@@ -229,11 +244,11 @@
       "landedAt": "2026-12-02T07:32:15.636Z"
     },
     {
-      "id": "BRO-8626",
-      "name": "fiddler-on-the-roof-melbourne-regional-2026: 1 real review(s) the servers cannot fetch",
-      "branch": "land/bro-8626-r4",
-      "sha": "40dace5ec42b24f2a69b20fc9b6bc7e1b8e96ef5",
-      "landedAt": "2026-12-02T10:38:12.233Z"
+      "id": "BRO-8651",
+      "name": "Cards filed with a defective verify-data-backfill command (venue names or counts passed as --show)",
+      "branch": "land/codex-bro-8651",
+      "sha": "15bb784de959fa107aa2623c637441a1cf579b7e",
+      "landedAt": "2026-12-02T21:53:37.024Z"
     },
     {
       "id": "BRO-8598",
@@ -248,20 +263,6 @@
       "branch": "land/job/linear-BRO-8542-mx2z4vn1",
       "sha": "2f329f11a1f56367bc9ce345c6955843f7f6655b",
       "landedAt": "2026-11-30T08:40:08.634Z"
-    },
-    {
-      "id": "BRO-8523",
-      "name": "Format pill says PLAY for dance shows (Matthew Bourne's Cinderella, 11 dance-genre shows) in newsletter and site",
-      "branch": "land/bro-8523-genre-format-pill",
-      "sha": "bc17c8f63bf330e767ededcb5d3f8aa9a250f665",
-      "landedAt": "2026-12-01T06:33:40.027Z"
-    },
-    {
-      "id": "BRO-8510",
-      "name": "Root cause: first pass keeps getting no full text from a-youngish-perspective (all markets, 3 shows in 60 days)",
-      "branch": "land/job/linear-BRO-8510-mx2lxbbp",
-      "sha": "5cf6ca5f23d9acf0805cb49bb6ecccc30ca389c1",
-      "landedAt": "2026-11-30T02:34:21.129Z"
     }
   ]
 }
