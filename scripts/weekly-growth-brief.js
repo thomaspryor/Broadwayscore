@@ -23,6 +23,7 @@ require('./lib/cli-help').exitOnHelp(module);
 require('./lib/load-env').loadEnv();
 
 const G = require('./lib/growth-brief');
+const { recentCommits } = require('./lib/growth-brief-commits');
 const { fetchPostHog } = require('./analyze-traffic-sources');
 const { pageName, sourceName, isOwnTooling, isDirect, loadShows } = require('./lib/traffic-report-human');
 const { getAffiliateStats } = require('./lib/affiliate-stats');
@@ -108,13 +109,6 @@ async function gatherGsc(win, today) {
   } catch (e) { return { status: { ok: false, reason: `Search Console error: ${e.message.split('\n')[0].slice(0, 100)}` } }; }
 }
 
-function recentCommits(win) {
-  try {
-    const out = execFileSync('git', ['log', `--since=${win.start}T00:00:00Z`, `--until=${G.addDays(win.end, 1)}T00:00:00Z`, '--format=%as|%an|%s', '--', 'src', 'public', 'scripts', 'next.config.js', 'data/shows.json'], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
-    return out.split('\n').filter(Boolean).map((l) => { const [date, author, ...s] = l.split('|'); return { date, author, subject: s.join('|') }; }).filter((c) => !/\[bot\]|github-actions/i.test(c.author));
-  } catch { return []; }
-}
-
 async function main() {
   const send = Boolean(args.send);
   const now = args.now && args.now !== true ? new Date(`${args.now}T12:00:00Z`) : new Date();
@@ -128,7 +122,7 @@ async function main() {
 
   const [ph, aff, gsc] = [await gatherPostHog(win, shows), await gatherAffiliate(win), await gatherGsc(win, now.toISOString().slice(0, 10))];
   const sources = { posthog: ph.status, affiliate: aff.status, gsc: gsc.status };
-  const commits = recentCommits(win);
+  const commits = await recentCommits(win);
   const ranked = [
     ...G.rankMovements(ph.items || [], { minVolume: 30, topN: 5 }),
     ...G.rankMovements((gsc.items || []).filter((m) => m.unit === 'clicks'), { minVolume: 15, topN: 3 }),
