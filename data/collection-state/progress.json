@@ -1,12 +1,19 @@
 {
   "processed": [
-    "a-christmas-carol-regional-2026/north-west-end--unknown.json"
+    "a-christmas-carol-regional-2026/north-west-end--unknown.json",
+    "jack-and-the-beanstalk-off-west-end-2026/east-midlands-theatre--philiplowe.json"
   ],
-  "failed": [],
+  "failed": [
+    "jack-and-the-beanstalk-off-west-end-2026/northernartsreview--unknown.json",
+    "jack-and-the-beanstalk-off-west-end-2026/elementaltheatre--unknown.json",
+    "jack-and-the-beanstalk-off-west-end-2026/theatreandtonic--unknown.json",
+    "jack-and-the-beanstalk-off-west-end-2026/whatsonstage--alex-wood.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "a-christmas-carol-regional-2026/north-west-end--unknown.json"
+      "a-christmas-carol-regional-2026/north-west-end--unknown.json",
+      "jack-and-the-beanstalk-off-west-end-2026/east-midlands-theatre--philiplowe.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -14,10 +21,12 @@
     "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
+    "archiveToday": [
+      "data/review-texts/jack-and-the-beanstalk-off-west-end-2026/northernartsreview--unknown.json"
+    ],
     "archive": []
   },
   "startTime": "2026-12-03T08:20:57.595Z",
-  "lastProcessed": "a-christmas-carol-regional-2026/north-west-end--unknown.json",
+  "lastProcessed": "jack-and-the-beanstalk-off-west-end-2026/whatsonstage--alex-wood.json",
   "log": []
 }
