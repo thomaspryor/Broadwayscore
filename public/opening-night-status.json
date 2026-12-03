@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T20:27:37.610Z",
+  "generatedAt": "2026-12-03T20:55:32.163Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -1588,26 +1588,23 @@
       "status": "open",
       "slug": "fourteen-again-off-west-end",
       "thumbnail": "/images/shows/fourteen-again-off-west-end-2026/thumbnail.webp",
-      "siteScore": 62.87,
-      "liveScore": 63,
-      "scoreDrift": 0.13000000000000256,
+      "siteScore": 61.04,
+      "liveScore": 61,
+      "scoreDrift": -0.03999999999999915,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 6,
+      "total": 9,
       "t1": 3,
-      "t2": 1,
-      "t3": 2,
-      "positive": 3,
-      "mixed": 2,
-      "negative": 1,
+      "t2": 3,
+      "t3": 3,
+      "positive": 4,
+      "mixed": 3,
+      "negative": 2,
       "readiness": {
-        "ready": false,
-        "reasons": [
-          "6/8 total",
-          "T2:1/2"
-        ],
-        "highConfidence": 6,
+        "ready": true,
+        "reasons": [],
+        "highConfidence": 9,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -1617,7 +1614,7 @@
       },
       "broadcast": {
         "state": "waiting",
-        "detail": "Not yet broadcast-ready"
+        "detail": "Ready — awaiting send"
       },
       "missingT1": [
         {
@@ -1671,20 +1668,12 @@
           "isDualMarket": true
         },
         {
-          "name": "BroadwayWorld",
-          "isDualMarket": true
-        },
-        {
           "name": "New York Theatre Guide",
           "isDualMarket": true
         },
         {
           "name": "WhatsOnStage",
           "isDualMarket": true
-        },
-        {
-          "name": "The Arts Desk",
-          "isDualMarket": false
         },
         {
           "name": "British Theatre Guide",
@@ -1794,6 +1783,18 @@
           "p": 3,
           "m": 2,
           "n": 1,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-03T20:55:32.163Z",
+          "rc": 9,
+          "s": 61.04,
+          "t1": 3,
+          "t2": 3,
+          "t3": 3,
+          "p": 4,
+          "m": 3,
+          "n": 2,
           "bc": "waiting"
         }
       ]
@@ -3599,10 +3600,6 @@
         },
         {
           "name": "The New Yorker",
-          "isDualMarket": false
-        },
-        {
-          "name": "The Wall Street Journal",
           "isDualMarket": false
         },
         {
