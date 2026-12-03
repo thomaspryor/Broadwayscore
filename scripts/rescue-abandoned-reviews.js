@@ -60,6 +60,9 @@ function collect(now) {
     try { tier = getTier(row.outletId, { showCategory: show && show.category }); } catch { tier = null; }
     const skip = rescue.candidate({ row, data, show, tier, countedOutlets: counted.get(row.show) });
     if (!skip) rows.push({ ...row, url: data.url, title: show.title });
+    // BRO-8696: a row with no stored show evidence stays an A row in audit-coverage-holes.js; name it here so it is
+    // never silently invisible (it is not retried or escalated: the URL alone cannot say it is this show's review).
+    else if (skip.reason === 'no-show-evidence') console.log(`unverified ${row.file} (${row.bucket}) ${data.url}: no stored evidence it is this show's review`);
   }
   return rows;
 }

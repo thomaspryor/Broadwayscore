@@ -18,11 +18,37 @@ test('stored non-review verdicts exclude link cards and film indexes', () => {
   }
 });
 
-test('a real blocked review with stored metadata, or a manually sourced record, remains eligible', () => {
-  const review = { url: 'https://example.com/opaque', outlet: 'Bachtrack', criticName: 'Roy Westbrook', publishDate: '2026-11-30' };
-  assert.equal(r.candidate({ row, data: review, show, tier: 3 }), null);
+test('a real blocked review with stored metadata and show evidence, or a manually sourced record, remains eligible', () => {
+  const review = { url: 'https://example.com/opaque', outlet: 'Bachtrack', criticName: 'Roy Westbrook', publishDate: '2026-11-30', source: 'google-news-rss' };
+  assert.equal(r.candidate({ row, data: review, show, tier: 3 }).reason, 'no-show-evidence');
+  for (const evidence of [{ outletHeadline: 'Tosca review: Miskimmon\'s ENO staging' }, { dtliExcerpt: 'A gripping night.' }, { sources: ['site-search', 'westendtheatre'] },
+    { incompleteDetail: 'show mentioned 0× (below 1 threshold for 1049-char text, titleMatch=true)' }]) {
+    assert.equal(r.candidate({ row, data: { ...review, ...evidence }, show, tier: 3 }), null, JSON.stringify(evidence));
+  }
   assert.equal(r.candidate({ row, data: { url: good, outlet: 'Weekend Notes', criticName: 'Unknown', ingestOrigin: 'manual' }, show, tier: 3 }), null);
   assert.notEqual(r.candidate({ row, data: { url: good, outlet: 'site', criticName: 'Unknown' }, show, tier: 3 }), null);
+});
+
+// BRO-8696: the cards kept coming because nothing tied a search hit to the show but URL words.
+test('a blocked URL for another production from the same outlet is never retried (Bachtrack site-search noise)', () => {
+  const other = {
+    url: 'https://bachtrack.com/review-nozze-figaro-pountney-conta-bucharest-national-opera-october-2026',
+    outlet: 'Bachtrack', criticName: 'Peter Quantrill', publishDate: '2026-10-20', source: 'site-search',
+    fullText: 'Le nozze di Figaro in Bucharest: Pountney stages the Mozart comedy with wit and a sure ensemble.',
+  };
+  assert.equal(r.candidate({ row, data: other, show, tier: 3 }).reason, 'no-show-evidence');
+  const otherTitle = { ...other, incompleteDetail: 'show mentioned 0× (below 3 threshold for 3057-char text)' };
+  assert.equal(r.candidate({ row, data: otherTitle, show, tier: 3 }).reason, 'no-show-evidence');
+  // Even a slug that names the show is not evidence: unflagged link cards and film review indexes stay out.
+  const linkCard = { url: good, outlet: 'OpeningNight.Online', criticName: 'Edward A Kliszus', publishDate: '2026-10-16', source: 'opening-night-discovery' };
+  assert.equal(r.candidate({ row, data: linkCard, show, tier: 3 }).reason, 'no-show-evidence');
+});
+
+test('showEvidence ignores wrong-text fields and names what it found', () => {
+  assert.equal(r.showEvidence({ wrongFullText: 'Tosca at ENO', garbageFullText: 'Tosca' }, show), null);
+  assert.equal(r.showEvidence({ ingestOrigin: 'manual' }, show), 'manual');
+  assert.equal(r.showEvidence({ fullText: 'ENO revives Tosca.' }, show), 'text:fullText');
+  assert.equal(r.showEvidence({ source: 'playbill-verdict' }, show), 'aggregator:playbill-verdict');
 });
 
 test('tier 1-2, counted outlets, old shows and dead URLs are left to other paths', () => {
