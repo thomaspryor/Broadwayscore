@@ -54671,7 +54671,7 @@
       "linearIdentifier": null
     },
     "test-yml:red:Unit Test Shard:eebd776c": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "main test.yml red: Unit Test Shard (4) / Run scripts/lib tests shard — \"every reviewed-art entry still points at a real file (stale entries must not linger)\"",
       "firstSeen": "2026-12-03T10:11:12.806Z",
@@ -54681,7 +54681,9 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-8723"
+      "linearIdentifier": "BRO-8723",
+      "resolvedAt": "2026-12-03T11:05:26.359Z",
+      "resolveReason": "job-green"
     },
     "land-preexisting:scripts/lib/live-art-audit.test.mjs::every reviewed-art entry still points at a real file (stale ent#0a7028e22c": {
       "status": "open",
