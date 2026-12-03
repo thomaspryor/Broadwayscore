@@ -1389,6 +1389,14 @@ function getBestScore(data, siblingRating = null) {
 // (previously fine since nothing exported depended on it — the other
 // show*Map builders below still are CLI-only and unaffected).
 const showsData = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'shows.json'), 'utf8'));
+// BRO-8714: a prior run in another country (a London run before an Off-Broadway
+// transfer) inherits no reviews unless its entry says inheritReviews: true.
+// Applied here, before showById, so every guard below that honors
+// inheritReviews:false follows it.
+const crossCountryPriorRunsOptedOut = require('./lib/prior-run-market').applyCrossCountryPriorRunPolicy(showsData.shows);
+if (crossCountryPriorRunsOptedOut.length && require.main === module) {
+  console.log(`Cross-country priorRuns opted out of review inheritance (BRO-8714): ${crossCountryPriorRunsOptedOut.map(c => `${c.showId} <- ${c.venue} (${c.runCountry})`).join('; ')}`);
+}
 const showById = {};
 for (const s of showsData.shows) {
   showById[s.id] = s;

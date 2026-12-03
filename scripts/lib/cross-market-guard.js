@@ -434,7 +434,8 @@ function evaluateForwardCrossMarketGuard({
   // show.priorRuns nowhere at all before this fix.
   const { findMatchingPriorRun } = require('./wrong-production-autoclear');
   const matchedPriorRun = findMatchingPriorRun(reviewDate, priorRuns);
-  if (matchedPriorRun && isUsVenueString(matchedPriorRun.venue)) {
+  // BRO-8714: an inheritReviews:false run is declared but inherits nothing.
+  if (matchedPriorRun && matchedPriorRun.inheritReviews !== false && isUsVenueString(matchedPriorRun.venue)) {
     return { shouldFlag: false, reason: null, exemptedByPriorRun: true };
   }
 
@@ -544,7 +545,7 @@ function evaluateReverseLondonCrossMarketGuard({ outletIsLondon, reviewDate, pri
   if (!outletIsLondon) return { shouldFlag: false, exemptedByPriorRun: false, matchedVenue: null };
   const { findMatchingPriorRun } = require('./wrong-production-autoclear');
   const match = findMatchingPriorRun(reviewDate, priorRuns);
-  if (match && isUkVenueString(match.venue)) {
+  if (match && match.inheritReviews !== false && isUkVenueString(match.venue)) {
     return { shouldFlag: false, exemptedByPriorRun: true, matchedVenue: match.venue };
   }
   return { shouldFlag: true, exemptedByPriorRun: false, matchedVenue: null };
@@ -581,7 +582,7 @@ function evaluateUrlPathCrossMarketGuard({ urlPathImpliesOppositeMarket, opposit
   if (!urlPathImpliesOppositeMarket) return { shouldFlag: false, exemptedByPriorRun: false, matchedVenue: null };
   const { findMatchingPriorRun } = require('./wrong-production-autoclear');
   const match = findMatchingPriorRun(reviewDate, priorRuns);
-  const venueMatches = match && (oppositeMarket === 'us' ? isUsVenueString(match.venue) : isUkVenueString(match.venue));
+  const venueMatches = match && match.inheritReviews !== false && (oppositeMarket === 'us' ? isUsVenueString(match.venue) : isUkVenueString(match.venue));
   if (venueMatches) {
     return { shouldFlag: false, exemptedByPriorRun: true, matchedVenue: match.venue };
   }
