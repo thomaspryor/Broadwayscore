@@ -24,6 +24,7 @@ const MAX_RUN_DAYS = 150;
 const OPEN_ENDED_DAYS = 60;
 const KINDS = ['professional', 'community', 'school', 'touring', 'not-theatre'];
 const TYPES = ['play', 'musical', 'opera'];
+const ONE_PERFORMANCE_RE = /\b(?:one|single)[- ](?:performance|night)[- ]only\b|\bfor one (?:night|performance) only\b|\bone-off (?:concert|performance)\b/i;
 const STATES = new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' '));
 
 function buildPrompt({ headline, text, reviewDate }) {
@@ -102,7 +103,10 @@ function checkReading(reading, { text, today, headline }) {
     if (!inHeadline(words(title)) && !inHeadline(normWords(title))) return { ok: false, reason: `read "${title}", the headline is "${headline}"` };
   }
   const facts = { ...r, title, type: TYPES.includes(r.type) ? r.type : null };
-  if (r.kind !== 'professional') return { ok: true, facts };
+  // BRO-8455: the model read Washington National Opera's one-performance concert "We the People" as a professional
+  // opera run, and the row sat in Now playing. A text that says the run was a single performance is not a hub run.
+  if (r.kind === 'professional' && ONE_PERFORMANCE_RE.test(String(text || ''))) facts.kind = 'not-theatre';
+  if (facts.kind !== 'professional') return { ok: true, facts };
   const theatre = String(r.theatre || r.company || '').trim();
   if (!theatre) return { ok: false, reason: 'no theatre named' };
   if (!printedIn(t, theatre, { minLen: 2 })) return { ok: false, reason: `theatre "${theatre}" not in the text` };
@@ -210,4 +214,4 @@ function worthRereading(checked) {
   return /^unknown kind "undefined"$/.test(checked.reason || '') || /^theatre ".*" not in the text$/.test(checked.reason || '');
 }
 
-module.exports = { unwrapReading, printedIn, worthRereading, buildPrompt, checkReading, datePrinted, placeFor, buildShow, existingRow, KINDS, MAX_RUN_DAYS, OPEN_ENDED_DAYS };
+module.exports = { ONE_PERFORMANCE_RE, unwrapReading, printedIn, worthRereading, buildPrompt, checkReading, datePrinted, placeFor, buildShow, existingRow, KINDS, MAX_RUN_DAYS, OPEN_ENDED_DAYS };
