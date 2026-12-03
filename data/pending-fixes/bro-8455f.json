@@ -1,0 +1,108 @@
+{
+  "issueNumber": "bro-8455f",
+  "planId": "165536b4-367a-4ad4-81a2-a7a7bfb05401",
+  "status": "pending",
+  "createdAt": "2026-12-03T00:31:53.224Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-8455 items 7-8: Dracula (ASP, Mosesian) opening 2026-10-13 per Boston Globe review date, run Oct 9-Nov 1 (actorsshakespeareproject.org/dracula); To Kill a Mockingbird (Huntington) opening 2026-10-15 per Globe review date, run Oct 8-Nov 8; We the People (WNO concert) was one performance 2026-11-22 per the BWW review text, closed",
+    "steps": [
+      "shows.json: dracula-a-comedy-of-terrors-regional-2026.openingDate",
+      "shows.json: dracula-a-comedy-of-terrors-regional-2026.openingDateSource",
+      "shows.json: to-kill-a-mockingbird-regional-2026.openingDate",
+      "shows.json: to-kill-a-mockingbird-regional-2026.openingDateSource",
+      "shows.json: we-the-people-regional-2026.status",
+      "shows.json: we-the-people-regional-2026.openingDate",
+      "shows.json: we-the-people-regional-2026.openingDateSource",
+      "shows.json: we-the-people-regional-2026.closingDate",
+      "shows.json: we-the-people-regional-2026.closingDateSource"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "dracula-a-comedy-of-terrors-regional-2026",
+        "field": "openingDate",
+        "oldValue": "2026-10-29",
+        "newValue": "2026-10-13",
+        "description": "shows.json: dracula-a-comedy-of-terrors-regional-2026.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "dracula-a-comedy-of-terrors-regional-2026",
+        "field": "openingDateSource",
+        "oldValue": "human-correction",
+        "newValue": "earliest-review-date (bostonglobe.com 2026-10-13; run Oct 9-Nov 1 per actorsshakespeareproject.org/dracula)",
+        "description": "shows.json: dracula-a-comedy-of-terrors-regional-2026.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "to-kill-a-mockingbird-regional-2026",
+        "field": "openingDate",
+        "oldValue": "2026-10-17",
+        "newValue": "2026-10-15",
+        "description": "shows.json: to-kill-a-mockingbird-regional-2026.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "to-kill-a-mockingbird-regional-2026",
+        "field": "openingDateSource",
+        "oldValue": "human-correction",
+        "newValue": "earliest-review-date (bostonglobe.com 2026-10-15; run Oct 8-Nov 8 per huntingtontheatre.org)",
+        "description": "shows.json: to-kill-a-mockingbird-regional-2026.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "we-the-people-regional-2026",
+        "field": "status",
+        "oldValue": "open",
+        "newValue": "closed",
+        "description": "shows.json: we-the-people-regional-2026.status"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "we-the-people-regional-2026",
+        "field": "openingDate",
+        "oldValue": "2026-11-23",
+        "newValue": "2026-11-22",
+        "description": "shows.json: we-the-people-regional-2026.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "we-the-people-regional-2026",
+        "field": "openingDateSource",
+        "oldValue": "human-correction",
+        "newValue": "bww-review-text: one-performance-only engagement, November 22, 2026",
+        "description": "shows.json: we-the-people-regional-2026.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "we-the-people-regional-2026",
+        "field": "closingDate",
+        "oldValue": null,
+        "newValue": "2026-11-22",
+        "description": "shows.json: we-the-people-regional-2026.closingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "we-the-people-regional-2026",
+        "field": "closingDateSource",
+        "oldValue": null,
+        "newValue": "bww-review-text: one-performance-only engagement in Constitution Hall, November 22, 2026 (broadwayworld.com/washington-dc Review-WE-THE-PEOPLE-at-Constitution-Hall-20261123)",
+        "description": "shows.json: we-the-people-regional-2026.closingDateSource"
+      }
+    ]
+  }
+}

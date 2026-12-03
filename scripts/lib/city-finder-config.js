@@ -144,7 +144,8 @@ const SEASON_SOURCES = {
   'Cygnet Theatre': { pages: ['https://www.cygnettheatre.com/shows/'] },
   'North Coast Repertory Theatre': { pages: ['https://northcoastrep.org/'], venues: ['north coast repertory'] },
   'Moxie Theatre': { pages: ['https://moxietheatre.com/'] },
-  "Lamb's Players Theatre": { pages: ['https://www.lambsplayers.org/shows'], venues: ['lamb s players', 'lambs players theatre'] },
+  // BRO-8455: /shows is a 404 and the home page lists no season; the season lives on <year>-season pages.
+  "Lamb's Players Theatre": { pages: ['https://www.lambsplayers.org/', 'https://www.lambsplayers.org/2027-season'], venues: ['lamb s players', 'lambs players theatre'] },
   'Diversionary Theatre': { pages: ['https://diversionary.org/'] },
   'New Village Arts': { pages: ['https://www.newvillagearts.org/shows'] },
   'Backyard Renaissance': { pages: ['https://backyardrenaissance.com/'] },
@@ -157,10 +158,12 @@ const SEASON_SOURCES = {
   'SpeakEasy Stage Company': { pages: ['https://www.speakeasystage.com/shows'], venues: [] },
   'Central Square Theater': { pages: ['https://www.centralsquaretheater.org/'] },
   'ArtsEmerson': { pages: ['https://artsemerson.org/whats-on/'], venues: [] },
-  'Greater Boston Stage Company': { pages: ['https://www.greaterbostonstage.org/shows'] },
+  // BRO-8455: /shows is a nav page (4 rows read, 0 kept); the main-stage list is the production index.
+  'Greater Boston Stage Company': { pages: ['https://www.greaterbostonstage.org/shows-tickets/mainstage/'] },
   'North Shore Music Theatre': { pages: ['https://nsmt.org/'] },
   'Merrimack Repertory Theatre': { pages: ['https://mrt.org/'] },
-  'Gloucester Stage Company': { pages: ['https://www.gloucesterstage.com/'] },
+  // BRO-8455: the home page carries no season rows; upcoming-events is the season list.
+  'Gloucester Stage Company': { pages: ['https://gloucesterstage.com/upcoming-events/'] },
   'Commonwealth Shakespeare Company': { pages: ['https://commshakes.org/'] },
   'Company One Theatre': { pages: ['https://companyone.org/'] },
   "Actors' Shakespeare Project": { pages: ['https://actorsshakespeareproject.org/'] },

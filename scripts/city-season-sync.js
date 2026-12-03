@@ -52,21 +52,24 @@ async function bwwRows(city, getPage) {
   return rows;
 }
 
-async function pageRows(city, getPage, log) {
+async function pageRows(city, getPage, log, pageStats = []) {
   const out = [];
   for (const t of city.theatres) {
     const src = SEASON_SOURCES[t.name];
     for (const url of (src && src.pages) || []) {
       try {
         const r = await getPage(url);
-        if (!r) { log.push(`page unreachable: ${t.name} ${url}`); continue; }
+        if (!r) { log.push(`page unreachable: ${t.name} ${url}`); pageStats.push({ theatre: t.name, url, read: 0, kept: 0, error: 'unreachable' }); continue; }
         const { text, links } = pageToText(r.content, r.finalUrl);
-        if (text.length < 300) { log.push(`page too short: ${t.name} ${url}`); continue; }
+        if (text.length < 300) { log.push(`page too short: ${t.name} ${url}`); pageStats.push({ theatre: t.name, url, read: 0, kept: 0, error: 'too-short' }); continue; }
         const llm = await readSeasonPage({ theatre: t.name, city: t.city || city.defaultCity, today, horizon: F.addDays(today, S.HORIZON_DAYS), text });
         const kept = S.fromPageRows(llm, { theatre: t, pageText: text, pageLinks: links, pageUrl: r.finalUrl, today });
         log.push(`${t.name}: ${llm.length} read, ${kept.length} kept`);
+        // BRO-8455: a 404 or nav-only season URL (Lamb's, Greater Boston Stage) read 0 rows for weeks unnoticed;
+        // per-page counts land in the report so scripts/audit-us-local-hubs.js can name dead season sources.
+        pageStats.push({ theatre: t.name, url, read: llm.length, kept: kept.length });
         out.push(...kept);
-      } catch (e) { log.push(`page failed: ${t.name} ${url}: ${String(e.message).slice(0, 120)}`); }
+      } catch (e) { log.push(`page failed: ${t.name} ${url}: ${String(e.message).slice(0, 120)}`); pageStats.push({ theatre: t.name, url, read: 0, kept: 0, error: 'failed' }); }
     }
   }
   return out;
@@ -153,11 +156,12 @@ async function main() {
   const bwwAll = await bwwRows(city, getPage);
   if (!bwwAll.length) log.push('WARN: BroadwayWorld listing returned no rows');
   const bww = S.fromBwwRows(bwwAll, city, today);
-  const pages = await pageRows(city, getPage, log);
+  const pageStats = [];
+  const pages = await pageRows(city, getPage, log, pageStats);
   const rows = S.mergeSeason([bww, pages]);
 
   const actions = [];
-  const report = { city: city.key, today, read: { bww: bww.length, pages: pages.length }, added: [], existing: [], skipped: [] };
+  const report = { city: city.key, today, read: { bww: bww.length, pages: pages.length }, pageStats, added: [], existing: [], skipped: [] };
   const cands = [];
   for (const merged of rows) {
     const { row, held } = await settleDates(merged, getPage);
