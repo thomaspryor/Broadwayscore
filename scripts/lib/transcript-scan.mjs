@@ -328,8 +328,9 @@ export function queryUiEditsWithoutVerdict(events) {
 // a visual push, and exactly one Option line for the letter whose name and downside carry a yes and no stop word.
 const BARE_OPTION_RE = /^\s*(?:option\s+)?([A-Za-z])\s*[.!)]?\s*$/i;
 const OPTION_YES_RE = /\b(?:yes|ship|put it live|go live|approve|land)\b/i;
-const OPTION_STOP_RE = /\b(?:no|not|don't|dont|hold|wait|redo|change|cancel|skip|later|never)\b/i;
-const OPTION_TOPIC_RE = /\b(?:visual|screenshots?|verdict|design change|ui change)\b/i;
+const OPTION_STOP_RE = /\b(?:no|not|don't|dont|hold|wait|redo|change|cancel|skip|later|never|revert|undo|roll ?back|discard|delete|drop|migration)\b/i;
+const OPTION_TOPIC_RE = /\b(?:visual|screenshots?|verdict)\b/i;
+const OPTION_PUSH_RE = /\b(?:push|live|ship|deploy|land|release|publish)\b/i;
 export function isBareOptionLetter(text) { return typeof text === 'string' && BARE_OPTION_RE.test(text); }
 function optionLetterApproves(events, idx, after) {
   const e = events[idx];
@@ -345,12 +346,25 @@ function optionLetterApproves(events, idx, after) {
     if (!(Date.parse(p.ts || '') >= Date.parse(after))) return false;
     const at = p.text.lastIndexOf('DECISION NEEDED');
     if (at < 0) return false;
+    if (!(Date.parse(p.ts || '') <= t)) return false;
     const block = p.text.slice(at);
-    // Topic is judged on the block with its Option lines removed, so a yes word in an option cannot supply it.
-    if (!OPTION_TOPIC_RE.test(p.text.slice(0, at) + block.replace(/^.*\bOption\s+[A-Za-z]\b.*$/gim, ''))) return false;
-    const lines = [...block.matchAll(/^[ \t]*(?:[-*][ \t]*)?[*`]{0,2}Option[ \t]+([A-Za-z])[ \t]*[—–-][ \t]*([^:\n]+):([^\n]*)/gim)].filter((x) => x[1].toUpperCase() === letter);
-    if (lines.length !== 1) return false;
-    const [, , name, rest] = lines[0];
+    const OPT_LINE = /^[ \t]*(?:[-*][ \t]*)?[*`]{0,2}Option[ \t]+([A-Za-z])[ \t]*[—–-][ \t]*([^:\n]+):/gim;
+    const opts = [...block.matchAll(OPT_LINE)];
+    if (!opts.length) return false;
+    // Topic is the decision's own question (DECISION NEEDED up to its first Option line), never text before it
+    // and never an option line, so an unrelated decision cannot borrow "screenshots are attached".
+    const question = block.slice(0, opts[0].index);
+    if (!OPTION_TOPIC_RE.test(question) || !OPTION_PUSH_RE.test(question)) return false;
+    const mine = opts.filter((x) => x[1].toUpperCase() === letter);
+    if (mine.length !== 1) return false;
+    const k = opts.indexOf(mine[0]);
+    // The option's text runs to the next Option line or the recommendation/default footer, so a continuation
+    // line ("Do not deploy until revised") counts too.
+    let end = k + 1 < opts.length ? opts[k + 1].index : block.length;
+    const foot = block.slice(mine[0].index, end).search(/\n[ \t]*(?:My recommendation|Default)\b/i);
+    if (foot >= 0) end = mine[0].index + foot;
+    const name = mine[0][2];
+    const rest = block.slice(mine[0].index + mine[0][0].length, end);
     return OPTION_YES_RE.test(name) && !OPTION_STOP_RE.test(name) && !OPTION_STOP_RE.test(rest);
   }
   return false;

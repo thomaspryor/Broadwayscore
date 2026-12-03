@@ -39,6 +39,13 @@ test('an unrelated Ship/Land decision is not a visual approval; bold options sti
   assert.equal(ok(conv('DECISION NEEDED: go live?\nOption A — Go live with X: fast / risk', 'A')).approved, false);
   assert.equal(ok(conv(block('**Option A — Yes, put it live**: owner sees it today / none'), 'A')).approved, true);
 });
+test('adversarial: borrowed topic, revert option, and a continuation line never approve', () => {
+  assert.equal(ok(conv('Screenshots are attached.\nDECISION NEEDED: deploy the database migration?\nOption A — Yes, put it live: fast / risk', 'A')).approved, false);
+  assert.equal(ok(conv(block('Option A — Yes, revert the visual design: restores prior layout / extra work'), 'A')).approved, false);
+  assert.equal(ok(conv(block('Option A — Yes, put it live: owner sees it today\n  Do not deploy until revised.'), 'A')).approved, false);
+  assert.equal(ok(conv(block(A_YES), 'A', { aTs: '2026-12-03T10:07:00Z' })).approved, false);
+  assert.equal(ok(conv('DECISION NEEDED: should the visual tweak use a bigger font?\nOption A — Yes, approve it: clearer / larger', 'A')).approved, false);
+});
 test('a non-bare reply or a newer owner message in between does not use the letter path', () => {
   assert.equal(ok(conv(block(A_YES), 'A, but wait')).approved, false);
   const ev = [
