@@ -52670,7 +52670,7 @@
       "resolvedAt": "2026-11-28T23:52:18.288Z"
     },
     "tour-candidate:a-christmas-carol-2022:2026-11-28": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Tour candidate: A Christmas Carol national tour",
       "firstSeen": "2026-11-28T22:25:33.564Z",
@@ -52680,7 +52680,9 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-8464"
+      "linearIdentifier": "BRO-8464",
+      "resolvedAt": "2026-12-03T17:24:43.848Z",
+      "resolveReason": "Tour candidate moved to a standing ambiguous-production investigation"
     },
     "test-yml:red:Unit Test Shard:2fc0fd9c": {
       "status": "resolved",
@@ -53011,7 +53013,7 @@
       "linearIdentifier": null
     },
     "tour-candidate:a-christmas-carol-2022:2026-11-29": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Tour candidate: A Christmas Carol national tour",
       "firstSeen": "2026-11-29T23:25:40.541Z",
@@ -53021,7 +53023,9 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-8522"
+      "linearIdentifier": "BRO-8522",
+      "resolvedAt": "2026-12-03T17:24:43.947Z",
+      "resolveReason": "Tour candidate moved to a standing ambiguous-production investigation"
     },
     "land:land/bro-8524-slow-market": {
       "status": "open",
@@ -54764,6 +54768,19 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
+    },
+    "tour-candidate:a-christmas-carol-2022:ambiguous:https%3A%2F%2Ftourstoyou.org%2Fshows%2Fa-christmas-carol-1%2F": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "Tour candidate: A Christmas Carol national tour",
+      "firstSeen": "2026-12-03T17:23:41.706Z",
+      "incidentOpenedAt": "2026-12-03T17:23:41.706Z",
+      "lastSeen": "2026-12-03T17:23:41.706Z",
+      "lastNotifiedAt": "2026-12-03T17:23:41.706Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-8734"
     }
   }
 }
