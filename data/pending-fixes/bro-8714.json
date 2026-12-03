@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8714",
   "planId": "129e7be3-7aa8-4b0a-a970-b348dc524375",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-03T02:03:09.541Z",
   "submitter": {
     "name": null,
@@ -133,5 +133,34 @@
         "description": "shows.json: a-streetcar-named-desire-off-broadway-2025.priorRuns"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-03T03:07:11.504Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: priorRuns updated for evita-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: priorRuns updated for rosie-odonnell-common-knowledge-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: priorRuns updated for much-ado-about-nothing-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: priorRuns updated for bigfoot-ripped-my-dog-in-half-i-saw-it-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: priorRuns updated for a-streetcar-named-desire-off-broadway-2025"
+    }
+  ],
+  "executedIn": "ci"
 }
