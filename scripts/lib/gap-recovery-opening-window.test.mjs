@@ -6,9 +6,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { selectOpeningWindowShows, driverArgsFor, inNightlyWindow, runWouldReachNightly, subscriberOutletsFor, outletHomeMarket, NIGHTLY_GUARD_MARGIN_MIN } = require('./gap-recovery-opening-window.js');
+const { selectOpeningWindowShows, driverArgsFor, inNightlyWindow, runWouldReachNightly, subscriberOutletsFor, outletHomeMarket, loadRegistry, NIGHTLY_GUARD_MARGIN_MIN } = require('./gap-recovery-opening-window.js');
 const { ADAPTERS } = require('./browser-outlet-adapters.js');
-const REGISTRY = (r => r.outlets || r)(require('../../data/outlet-registry.json'));
+// The tracked outlet registry, loaded the way the module loads it (a code-reviewed config table, BRO-7101).
+const REGISTRY = loadRegistry();
 const outletsOf = (args) => args.find((a) => a.startsWith('--outlet=')).slice('--outlet='.length).split(',');
 const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 

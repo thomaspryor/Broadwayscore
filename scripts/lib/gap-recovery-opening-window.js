@@ -115,4 +115,4 @@ function runWouldReachNightly(date = new Date(), budgetMin = 15) {
   return (m < 80 && end >= 80) || end >= 1440 + 80;
 }
 
-module.exports = { CATEGORY_MARKET, REGION_MARKET, NIGHTLY_GUARD_MARGIN_MIN, subscriberOutletsFor, outletHomeMarket, selectOpeningWindowShows, driverArgsFor, inNightlyWindow, runWouldReachNightly, WINDOW_DAYS };
+module.exports = { CATEGORY_MARKET, REGION_MARKET, NIGHTLY_GUARD_MARGIN_MIN, subscriberOutletsFor, outletHomeMarket, loadRegistry, selectOpeningWindowShows, driverArgsFor, inNightlyWindow, runWouldReachNightly, WINDOW_DAYS };
