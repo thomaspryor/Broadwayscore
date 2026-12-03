@@ -1,7 +1,12 @@
 {
-  "generatedAt": "2026-12-02T21:50:50.012Z",
-  "bannerText": "139/154 Done(14d) verified on main · 3 FAILED · 0 vacuous · 12 stuck-but-done",
+  "generatedAt": "2026-12-03T01:27:58.515Z",
+  "bannerText": "125/141 Done(14d) verified on main · 3 FAILED · 0 vacuous · 11 stuck-but-done",
   "items": [
+    {
+      "title": "FAILED BRO-8422 — BSC Daily: Data quality: missed opening-night broadcasts",
+      "detail": "[check-health-row-absent] FAIL: \"Data quality: missed opening-night broadcasts\" still listed in the 2026-12-03T00:40:23.608Z health snapshot",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8422/bsc-daily-data-quality-missed-opening-night-broadcasts"
+    },
     {
       "title": "FAILED BRO-7855 — Live-data test failing: reviews.json: no NEW critic page split by a byline spelling variant (tests/unit/critic-spelling-duplicates-live-data.test.mjs)",
       "detail": "not ok: reviews.json: no NEW critic page split by a byline spelling… | first failure: Expected values to be strictly deep-equal:",
@@ -9,39 +14,34 @@
     },
     {
       "title": "FAILED BRO-7610 — Corpus drift: one Show Score URL mapped to 2+ showIds (baseline-diff)",
-      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:show-score-urls\" still firing — open, last fired 2026-12-02T10:52:07.182Z (11.0h ago, within 168h)",
+      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:show-score-urls\" still firing — open, last fired 2026-12-02T10:52:07.182Z (14.6h ago, within 168h)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-7610/corpus-drift-one-show-score-url-mapped-to-2-showids-baseline-diff"
     },
     {
-      "title": "FAILED BRO-8524 — Clear the 6 remaining slow-market FAIL rows (dracula, grace-pervades, memoirs, fear-of-13, christmas-carol, purple-rain)",
-      "detail": "(node:31861) SecurityWarning: The flag --allow-child-process must be used with extreme caution. It could invalidate the permission model. (Use `node --trace-warnings ...` to show …",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8524/clear-the-6-remaining-slow-market-fail-rows-dracula-grace-pervades"
+      "title": "STUCK BRO-8625 — adriana-mater-english-national-opera-west-end-2026: 1 real review(s) the servers cannot fetch",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8625/adriana-mater-english-national-opera-west-end-2026-1-real-reviews-the"
     },
     {
-      "title": "STUCK BRO-8417 — Footer: link the Australian Theatre page next to UK Regional",
+      "title": "STUCK BRO-8609 — Conclude related-shows-position A/B: owner chose control, remove row + monitor",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8417/footer-link-the-australian-theatre-page-next-to-uk-regional"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8609/conclude-related-shows-position-ab-owner-chose-control-remove-row"
     },
     {
-      "title": "STUCK BRO-8237 — Land push with [skip ci] in the commit message never starts land.yml; wait-for-land waits silently",
+      "title": "STUCK BRO-8565 — Data audit failing: Run autoclear-vs-ensemble corpus test (needs review-texts)",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8237/land-push-with-skip-ci-in-the-commit-message-never-starts-landyml-wait"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8565/data-audit-failing-run-autoclear-vs-ensemble-corpus-test-needs-review"
     },
     {
-      "title": "STUCK BRO-7102 — Main stays red too long: escalation that dispatches, auto-revert of breaking landings, per-spec E2E signatures, deduped filing, cause tags",
+      "title": "STUCK BRO-8466 — commercial-pending-indecent-2017 — recoupment claim needs review",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7102/main-stays-red-too-long-escalation-that-dispatches-auto-revert-of"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8466/commercial-pending-indecent-2017-recoupment-claim-needs-review"
     },
     {
-      "title": "STUCK BRO-8692 — SeatPlan link job runs monthly though it is free; run it weekly",
+      "title": "STUCK BRO-8465 — commercial-pending-moulin-rouge — recoupment claim needs review",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8692/seatplan-link-job-runs-monthly-though-it-is-free-run-it-weekly"
-    },
-    {
-      "title": "STUCK BRO-8651 — Cards filed with a defective verify-data-backfill command (venue names or counts passed as --show)",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8651/cards-filed-with-a-defective-verify-data-backfill-command-venue-names"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8465/commercial-pending-moulin-rouge-recoupment-claim-needs-review"
     }
   ],
-  "moreCount": 7
+  "moreCount": 6
 }
