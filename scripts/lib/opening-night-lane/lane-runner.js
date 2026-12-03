@@ -12,7 +12,8 @@
  *   live waits, while the deploy port already allows 3 open builds):
  *   the rehearsal showed that strictly one-at-a-time makes a straggler wait out TWO publish cycles, which breaks the
  *   20-minute bar when one cycle is already ~10 minutes. Overlap is safe: merge-by-key, and the later deploy carries
- *   every earlier row anyway.
+ *   every earlier row anyway. BRO-8669: a batch holds its slot from merge to deploy dispatch only; its live wait runs
+ *   outside the slot (the deploy port bounds open builds), so a ~12-minute build no longer holds the next wave unpushed.
  *
  * Time is injected. Production passes real `now`/`wait`, no `forkClock`: a batch publishes in the background and the
  * loop never waits for it. The rehearsal passes a virtual clock plus `forkClock(startMs)`, which gives each publish its
@@ -170,7 +171,7 @@ function loadDone(ledgerDir, show, night, onDiskUrls = []) {
  */
 async function runLaneNight({
   show, night, openingDate, timeZone, adapters, fetchText, ledgerDir, fetchReview, scoreReview, publishPorts, makePublishPorts, dryRun = false,
-  onDiskUrls = [], onDiskRows = [], maxInflight = 3, midPassPublishAfterMs = 5 * 60 * 1000, midPassTickMs = Math.min(midPassPublishAfterMs, 30 * 1000), now, wait, forkClock, latency = {}, passIntervalMs = 2 * 60 * 1000, maxPasses = 1000, windowMs = 6 * 60 * 60 * 1000,
+  onDiskUrls = [], onDiskRows = [], maxInflight = 3, midPassPublishAfterMs = 3 * 60 * 1000 /* BRO-8669: was 5 min, see maybePublish */, midPassTickMs = Math.min(midPassPublishAfterMs, 30 * 1000), now, wait, forkClock, latency = {}, passIntervalMs = 2 * 60 * 1000, maxPasses = 1000, windowMs = 6 * 60 * 60 * 1000,
   startedAt, serpClockStartMs, onAdmitted, publishTimeoutMs, pollMs, reviewTextsDir, shouldStop = () => false, abandonPending = () => false, missingOutlets = [], settleComparative = null, settleMaxRuns = 25,
   onPressSignals = null, claimSourceAlarm = null, allShows = [], adaptersConfig = {},
   readInbox = null, markInbox = null,
@@ -198,7 +199,11 @@ async function runLaneNight({
   const removedCopies = []; // copies published in an earlier pass and taken down when their original scored
   const skipped = []; // deliberately not published (a syndicated copy whose primary is live), with the reason
   const pending = []; // rows scored but not yet published (or sent back by a failed batch)
-  const inflight = new Set(); // real mode: batches publishing now
+  const inflight = new Set(); // real mode: batches publishing now, live wait included (the window-end flush waits for them)
+  // BRO-8669: real mode's publish slots. A batch holds one from its merge until its deploy is dispatched, not through the
+  // ~12-minute live wait: on Inter Alia (2026-12-01) the wave scored 04:32-04:35Z sat until 04:40:42 because both slots
+  // were held by earlier batches waiting to be seen live. Build capacity is the deploy port's (MAX_OPEN, trailing queue).
+  const pushing = new Set(); // {done: Promise, free()}
   const busyUntil = []; // virtual mode: end of each batch's timeline
   // `${critic}|${outletId}` of every row on the site or queued tonight, for the syndication check below. Seeded from
   // reviews.json: a primary the regular pipeline already published must still stop the lane publishing its copy.
@@ -422,7 +427,7 @@ async function runLaneNight({
     passCorrections = [];
   };
 
-  const publishBatch = async (batch, clock) => {
+  const publishBatch = async (batch, clock, onDeployed) => {
     // Only removals whose original rides in THIS batch: the copy never leaves the site before its original is in.
     const batchKeys = new Set(batch.map((r) => r.key));
     // merged or about to be: a copy in flight or re-queued as missing is still on the site when its original scores
@@ -442,7 +447,7 @@ async function runLaneNight({
     try {
       const res = await publish.publishLaneReviews({
         show: show.id, showRecord: show, night, rows: batch, ...(takedownArg.length ? { takedown: takedownArg } : {}), ...(remove.length ? { remove: remove.map(({ criticName, outletId, primaryOutlet }) => ({ criticName, outletId, primaryOutletId: primaryOutlet })) } : {}), ledgerDir, ports: makePublishPorts ? makePublishPorts(clock) : publishPorts, now: clock.now, sleep: clock.wait,
-        openingDate, dryRun, withdrawn: (k) => (withdrawing.get(k) || 0) > mySeq, ...(remove.length ? { onDataPushed: markWithdrawn } : {}), ...(timeZone ? { timeZone } : {}), ...(pollMs ? { pollMs } : {}), ...(publishTimeoutMs ? { timeoutMs: publishTimeoutMs } : {}),
+        openingDate, dryRun, withdrawn: (k) => (withdrawing.get(k) || 0) > mySeq, ...(remove.length ? { onDataPushed: markWithdrawn } : {}), ...(onDeployed ? { onDeployed } : {}), ...(timeZone ? { timeZone } : {}), ...(pollMs ? { pollMs } : {}), ...(publishTimeoutMs ? { timeoutMs: publishTimeoutMs } : {}),
       });
       published.push(res);
       // BRO-7958: take-downs the merge did (and the live site stopped showing) or found nothing to remove: done. One the live
@@ -536,11 +541,18 @@ async function runLaneNight({
     return batch;
   };
   // midPass (inside a pass): only once the oldest queued row has waited `midPassPublishAfterMs`, never with a possible
-  // syndicated copy, and leaving one slot free for the end-of-pass batch. Two deploy slots are the whole capacity: a
-  // mid-pass batch in an ordinary 4-minute burst pass spends the second slot, and a straggler found two minutes later
-  // then waits a full deploy cycle (rehearsal: 18.6 -> 24.7 minutes with per-row publish, 22.7 with a 3-minute bar).
-  // So an ordinary pass still publishes once at its end; only a pass that runs long (slow or hung scoring) publishes
-  // what it already has after 5 minutes instead of holding it for the whole pass.
+  // syndicated copy, and leaving one slot free for the end-of-pass batch. The bar was 5 minutes when two slots were the
+  // whole deploy capacity and a slot stayed busy until its batch was seen live (a mid-pass batch then made a straggler
+  // wait a full deploy cycle). Since BRO-8657 (each batch gets its own build, MAX_OPEN in deploy-port.js) and BRO-8669
+  // (a slot frees at deploy dispatch) that cost is gone, and on a long pass the 5-minute hold was pure delay: the Inter
+  // Alia replay with the night's 8-10 minute passes put Exeunt and 1 Minute Critic live at 04:57 with 5 minutes, 04:55
+  // with 3 (2 minutes: 04:54:45 but 13 builds instead of 7; 3 minutes: 11). An ordinary short pass still publishes once.
+  const takeSlot = () => {
+    let resolve;
+    const slot = { done: new Promise((r) => { resolve = r; }), free: () => { if (pushing.delete(slot)) resolve(); } };
+    pushing.add(slot);
+    return slot;
+  };
   const maybePublish = async ({ midPass = false } = {}) => {
     if ((!pending.length && !stagedTakedowns.some((t) => !t.inflight)) || abandonPending()) return;
     if (midPass && !pending.some((r) => now() - r.scoredAt >= midPassPublishAfterMs) && !stagedTakedowns.some((t) => !t.inflight && now() - t.stagedAt >= midPassPublishAfterMs)) return;
@@ -550,12 +562,14 @@ async function runLaneNight({
       const batch = takeBatch(midPass);
       if (!batch.length && !stagedTakedowns.some((t) => !t.inflight)) return;
       const clock = forkClock(now());
-      await publishBatch(batch, clock);
-      busyUntil.push(clock.now());
-    } else if (inflight.size < slots) {
+      let freedAt = null; // BRO-8669: the slot is busy until the deploy is dispatched, not until the batch is seen live
+      await publishBatch(batch, clock, () => { freedAt = clock.now(); });
+      busyUntil.push(freedAt != null ? freedAt : clock.now());
+    } else if (pushing.size < slots) {
       const batch = takeBatch(midPass);
       if (!batch.length && !stagedTakedowns.some((t) => !t.inflight)) return;
-      const p = publishBatch(batch, { now, wait }).finally(() => inflight.delete(p));
+      const slot = takeSlot();
+      const p = publishBatch(batch, { now, wait }, slot.free).finally(() => { inflight.delete(p); slot.free(); });
       inflight.add(p);
     }
   };
@@ -817,8 +831,8 @@ async function runLaneNight({
     const errorsBefore = publishErrors();
     const publishable = () => (pending.length > 0 || stagedTakedowns.some((t) => !t.inflight)) && !abandonPending() && publishErrors() - errorsBefore < 3;
     while ((inflight.size || publishable()) && guard++ < 40) {
-      if (publishable() && inflight.size < maxInflight) await maybePublish();
-      else await Promise.race(inflight);
+      if (publishable() && pushing.size < maxInflight) await maybePublish();
+      else await Promise.race(publishable() && pushing.size ? [...pushing].map((x) => x.done) : [...inflight]);
     }
   }
   await Promise.allSettled([...alerting]);

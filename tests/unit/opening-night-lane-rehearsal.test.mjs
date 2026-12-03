@@ -221,10 +221,14 @@ test('CLI: --rehearse writes a passing synthetic record that does not arm; a rec
   } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); }
 });
 
-test('strictly one publish at a time cannot meet the 20-minute bar for a straggler (the rehearsal finding); overlap does', async () => {
+// The rehearsal finding was that strictly one publish at a time (a slot held through the live wait) made the straggler
+// wait out two publish cycles and miss the 20-minute bar. BRO-8669: a slot is now held only until the deploy is
+// dispatched, so even a single slot no longer makes the retried straggler wait out the previous batch's live wait
+// (discovery-to-live passes). One slot still leaves no mid-pass slot, so page-to-live can miss; production runs 3.
+test('one publish slot: the retried straggler no longer waits out a live wait (BRO-8669); the default passes', async () => {
   const one = await rh.runRehearsal({ fixture: buildSyntheticFixture(), maxInflight: 1 });
-  assert.equal(one.pass, false);
-  assert.ok(one.verdict.failures.some((f) => f.reason === 'too-slow'), 'the retried review waits out two publish cycles');
+  assert.equal(one.verdict.pass, true, JSON.stringify(one.verdict.failures));
+  assert.ok(!one.verdict.failures.some((f) => f.reason === 'too-slow'));
   const two = await rh.runRehearsal({ fixture: buildSyntheticFixture() });
   assert.equal(two.pass, true);
 });

@@ -141,6 +141,8 @@ function createReviewsFilePort(file, { attempts = 5, beforeWrite = null, beforeR
  *   deploy(), fetchLiveShow(showId)}, now?(), sleep?(ms), pollMs, timeoutMs, withdrawn?(reviewKey): true once a later
  *   batch takes that row down (it is then no longer awaited and is reported in `withdrawn`)
  *   onDataPushed?(): called once the merged data is pushed (dry run: once merged), before regen and deploy
+ *   onDeployed?(): called once the deploy is dispatched, before the live wait (BRO-8669: the runner frees the batch's
+ *   publish slot here, so a ~12-minute live wait no longer holds the next scored wave off the site)
  * @returns {{merge, verified, missing, dropped, withdrawn, timedOut, ms}}
  */
 /**
@@ -157,7 +159,7 @@ function toCalendarDay(row, timeZone) {
   return day ? { ...row, publishDate: day } : row;
 }
 
-async function publishLaneReviews({ show, night, rows, ledgerDir, ports, now = () => Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), pollMs = DEFAULT_POLL_MS, timeoutMs = DEFAULT_TIMEOUT_MS, openingDate, dryRun = false, remove, takedown = [], timeZone, withdrawn, onDataPushed, showRecord } = {}) {
+async function publishLaneReviews({ show, night, rows, ledgerDir, ports, now = () => Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), pollMs = DEFAULT_POLL_MS, timeoutMs = DEFAULT_TIMEOUT_MS, openingDate, dryRun = false, remove, takedown = [], timeZone, withdrawn, onDataPushed, onDeployed, showRecord } = {}) {
   if (!show || !night || !ledgerDir || !ports) throw new Error('publish: show, night, ledgerDir and ports are required');
   const takedowns = Array.isArray(takedown) ? takedown.filter((x) => x && canonicalUrl(x.url)) : [];
   if (!Array.isArray(rows)) rows = [];
@@ -208,6 +210,7 @@ async function publishLaneReviews({ show, night, rows, ledgerDir, ports, now = (
   const notRemoved = absentWanted.filter((x) => !removedNow.has(canonicalUrl(x.url))).map((x) => x.key); // informational: this merge had no lane row for it
   await ports.deploy({ show, night, expectedUrls: rows.filter((r) => landed.has(r.row)).map((r) => r.row.url), ...(absentWanted.length ? { absentUrls: absentWanted.map((x) => x.url) } : {}) }); // real ports dispatch the press-night deploy without blocking; see deploy-port.js
   for (const r of rows) if (landed.has(r.row)) log(r.key, 'deployed');
+  if (typeof onDeployed === 'function') { try { onDeployed(); } catch { /* slot bookkeeping must not fail a pushed batch */ } }
 
   // Only rows that actually landed are awaited: a row the merge kept out (a manual correction won) will never show up.
   const pending = new Map(rows.filter((r) => landed.has(r.row)).map((r) => [canonicalUrl(r.row.url), r.key]));

@@ -67,3 +67,16 @@ test('the Tribune section page is read at its current address and the old one is
   const r = await replay();
   assert.ok(r.reads.some((x) => x.url === LANE_SECTION_INDEXES.chicagotribune));
 });
+
+// BRO-8669: the night's real passes ran 8-10 minutes (slow fetches, one 9-minute DTLI read), not the 3 s fetches modelled
+// above. With 30 s fetches and 20 s scores every review the grade missed (out 04:31:30-04:34:30) must still be live by
+// 05:00Z, the morning grade's mark (embargo 03:00Z market default + 2h). Before the fix: 04:57:15 with 5-minute holds.
+test('slow passes: the seven reviews the morning grade missed are live by 05:00Z, with a margin', async () => {
+  const r = await night.replay({ latency: { fetchMs: 30000, scoreMs: 20000 } });
+  for (const k of ['culturesauce', 'deadline', 'exeunt', 'nypost', 'nytg', 'oneMinute', 'theatermania']) {
+    const live = r.firstLive.get(canon(night.U[k]));
+    assert.ok(live, `${k} never live`);
+    assert.ok(live.at <= Date.parse('2026-12-02T04:56:00Z'), `${k}: live ${hm(live.at)}`);
+  }
+  assert.equal(r.graded.verdict, 'PASS', JSON.stringify(r.graded).slice(0, 400));
+});

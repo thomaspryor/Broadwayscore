@@ -189,6 +189,7 @@ function liveTimeline(site, { until, stepMs = 15 * 1000 } = {}) {
  *   firstLive (url -> {at}), pushedAt (url -> first push carrying it), coexist (Tribune + Daily News together),
  *   deploys (the deploy port's dispatches), broadcasts ([{at, liveCount, pushedCount, ready, reason}]), draftAt.
  */
+// opts.latency: per-candidate fetch/score time (default 3 s / 6 s). BRO-8669: the real night's passes ran 8-10 minutes.
 async function replay(opts = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8680-ia-'));
   let clock = T0;
@@ -246,7 +247,7 @@ async function replay(opts = {}) {
       scoreText: async (text) => ({ score: text ? 70 : 55, extra: {} }),
       makePublishPorts, forkClock, now: () => clock, wait: async (ms) => { clock += ms; runTimers(clock); },
       reviewTextsDir, onDiskUrls: [], onDiskRows: [], showScoreGuards: { urlMap: {}, allShows: [SHOW] }, search: async () => [], decodeImpl: null,
-      tuning: { maxPasses: opts.passes || 50, startedAt: T0, latency: { fetchMs: 3000, scoreMs: 6000 }, ...(opts.maxInflight ? { maxInflight: opts.maxInflight } : {}) },
+      tuning: { maxPasses: opts.passes || 50, startedAt: T0, latency: opts.latency || { fetchMs: 3000, scoreMs: 6000 }, ...(opts.maxInflight ? { maxInflight: opts.maxInflight } : {}) },
     });
     const res = await runNight();
     const end = Math.max(clock, ...site.builds.map((b) => b.liveAt)) + MIN;
