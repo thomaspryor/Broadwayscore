@@ -78,7 +78,7 @@ function sweep({ root = ROOT, days = 120, only = null, now = Date.now(), recentD
       if (r && r.showId && r.url) published.set(`${r.showId}|${normUrl(r.url)}`, r);
     }
   } catch { /* none readable: published counts stay 0 */ }
-  const out = { shows: shows.length, files: 0, unreadable: 0, showsAffected: 0, recentShows: [], staleDecisions: [] };
+  const out = { shows: shows.length, files: 0, unreadable: 0, showsAffected: 0, recentShows: [], scannedShows: [], staleDecisions: [] };
   for (const k of CLASSES) out[k] = [];
   const affected = new Set();
   for (const show of shows) {
@@ -88,6 +88,7 @@ function sweep({ root = ROOT, days = 120, only = null, now = Date.now(), recentD
     const dir = path.join(root, 'data', 'review-texts', show.id);
     if (!fs.existsSync(dir)) continue;
     const entries = [];
+    const unreadableBefore = out.unreadable;
     for (const f of fs.readdirSync(dir)) {
       if (!isReviewTextFile(f)) continue; // sidecars (_blocklist.json), not reviews
       const filePath = path.join(dir, f);
@@ -96,6 +97,7 @@ function sweep({ root = ROOT, days = 120, only = null, now = Date.now(), recentD
       out.files++;
       entries.push({ f, filePath, d });
     }
+    if (out.unreadable === unreadableBefore) out.scannedShows.push(show.id); // BRO-8250: only a fully read show can be called clean
     // G pairs files, so it needs the show's included set before the per-file pass (BRO-7131).
     const included = entries.filter((e) => !excludedBy(e.d, show, e.filePath))
       .map((e) => ({ file: e.f, outletId: e.d.outletId || null, criticName: e.d.criticName || null, teaser: holes.isTeaserPointer(e.d) }));
@@ -171,21 +173,23 @@ function countsReport(out, now = Date.now()) {
  * BRO-8250: open `coverage-holes:<show>` conditions to resolve for shows that are no longer in `recentShows`.
  * The loop below only visits recent shows, so a condition raised while a show was recent was never resolved once
  * the show aged out of the window (even after its rows were fixed), and its card stayed unverifiable forever.
- * A key is returned only when nothing needs a person for that show any more.
+ * A key is returned only when the sweep fully read that show (a show outside --days, removed, or with an
+ * unreadable file is never called clean) and nothing needs a person for it any more.
  */
 function agedOutResolvable(openKeys, out) {
   const recent = new Set(out.recentShows);
+  const scanned = new Set(out.scannedShows || []);
   const prefix = 'coverage-holes:';
   return (openKeys || [])
     .filter((k) => typeof k === 'string' && k.startsWith(prefix))
-    .filter((k) => !recent.has(k.slice(prefix.length)) && needsPerson(out, k.slice(prefix.length)).length === 0);
+    .filter((k) => !recent.has(k.slice(prefix.length)) && scanned.has(k.slice(prefix.length)) && needsPerson(out, k.slice(prefix.length)).length === 0);
 }
 
 async function alert(out, { only } = {}) {
   const { routeAlert, resolveCondition, loadLedger } = require('./lib/owner-alert-router.js');
   let raised = 0;
   let failed = 0;
-  if (!only) { // a --show run did not scan the other shows, so it cannot say they are clean
+  if (!only) { // a --show run scanned one show only (scannedShows also guards a narrow --days)
     try {
       const open = Object.entries(loadLedger().conditions || {}).filter(([, c]) => c && c.status === 'open').map(([k]) => k);
       for (const key of agedOutResolvable(open, out)) resolveCondition(key, { reason: 'show aged out of the recent window and no row needs a person any more (BRO-8250)' });
