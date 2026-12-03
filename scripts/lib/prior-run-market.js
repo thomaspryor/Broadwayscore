@@ -2,21 +2,18 @@
 /**
  * BRO-8714: a show's score uses reviews of its own country's runs only.
  *
- * A declared priorRuns window re-includes reviews of an earlier run. That is
- * right for a same-country return (a West End revival of a West End run), but
- * it also pulled a London Soho Theatre review onto the Off-Broadway
- * Bigfoot Ripped My Dog In Half I Saw It page, and two Edinburgh Fringe
- * reviews onto an Off-Broadway show: the guards that would have excluded them
- * (CV wrongProduction, reverse cross-market) all yield to an in-window
- * prior run. Owner decision 2026-12-03: a New York score uses New York
- * reviews only.
+ * A declared priorRuns window re-includes reviews of an earlier run. Right for
+ * a same-country return (a West End revival of a West End run), wrong across
+ * countries: it pulled a London Soho Theatre review onto the Off-Broadway
+ * Bigfoot Ripped My Dog In Half I Saw It page, and two Edinburgh Fringe reviews
+ * onto an Off-Broadway show, because every guard that would have excluded them
+ * yields to an in-window prior run. Owner decision 2026-12-03: a New York score
+ * uses New York reviews only.
  *
- * The policy: a prior run whose country differs from the show's own country
- * does not inherit reviews unless the entry says `inheritReviews: true`
- * explicitly. It is applied once to the loaded shows, so every guard that
- * already honors `inheritReviews: false` (isWithinPriorRun and the rest)
- * follows it with no per-guard edit. A run whose country cannot be told is
- * left alone.
+ * The decision lives in the data (`inheritReviews: false` on the run, which
+ * about 25 readers already honor). This module only tells which runs cross a
+ * country line: validate-data warns on an unflagged one, and add-show-action
+ * writes the flag when it links two shows in different countries.
  */
 
 const { getRegionalCountry } = require('./market-label');
@@ -84,26 +81,30 @@ function isCrossCountryPriorRun(show, run, venueIndex) {
 }
 
 /**
- * Mark every cross-country prior run that does not opt in explicitly as
- * `inheritReviews: false`. Mutates and returns `shows`. Returns the list of
- * changes on `shows`' side via the second element for logging.
- * @returns {Array<{showId:string, venue:string, showCountry:string, runCountry:string}>}
+ * Cross-country prior runs that carry no explicit inheritReviews decision.
+ * Pure. An unflagged one inherits reviews from another country's run.
+ * @returns {Array<{showId:string, index:number, venue:string, showCountry:string, runCountry:string}>}
  */
-function applyCrossCountryPriorRunPolicy(shows) {
-  const changed = [];
+function crossCountryRunsMissingFlag(shows) {
+  const out = [];
   const idx = buildVenueCountryIndex(shows);
   for (const s of shows || []) {
     if (!s || !Array.isArray(s.priorRuns)) continue;
-    for (const run of s.priorRuns) {
-      if (!run || typeof run !== 'object') continue;
-      if (run.inheritReviews === true || run.inheritReviews === false) continue;
-      if (!isCrossCountryPriorRun(s, run, idx)) continue;
-      run.inheritReviews = false;
-      run.inheritReviewsReason = 'cross-country prior run (BRO-8714)';
-      changed.push({ showId: s.id, venue: run.venue, showCountry: showCountry(s), runCountry: priorRunCountry(run, idx) });
-    }
+    s.priorRuns.forEach((run, i) => {
+      if (!run || typeof run !== 'object') return;
+      if (run.inheritReviews === true || run.inheritReviews === false) return;
+      if (!isCrossCountryPriorRun(s, run, idx)) return;
+      out.push({ showId: s.id, index: i, venue: run.venue, showCountry: showCountry(s), runCountry: priorRunCountry(run, idx) });
+    });
   }
-  return changed;
+  return out;
+}
+
+/** True when two show entries are in different, known countries. */
+function isCrossCountryShowPair(a, b) {
+  const ca = showCountry(a);
+  const cb = showCountry(b);
+  return !!(ca && cb && ca !== cb);
 }
 
 module.exports = {
@@ -111,5 +112,6 @@ module.exports = {
   buildVenueCountryIndex,
   priorRunCountry,
   isCrossCountryPriorRun,
-  applyCrossCountryPriorRunPolicy,
+  crossCountryRunsMissingFlag,
+  isCrossCountryShowPair,
 };

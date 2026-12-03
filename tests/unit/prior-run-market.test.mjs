@@ -1,11 +1,11 @@
-// BRO-8714: a prior run in another country inherits no reviews by default.
+// BRO-8714: a prior run in another country must not carry its reviews onto a show.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const {
-  applyCrossCountryPriorRunPolicy,
+  crossCountryRunsMissingFlag,
   priorRunCountry,
   buildVenueCountryIndex,
 } = require('../../scripts/lib/prior-run-market.js');
@@ -15,6 +15,7 @@ const {
   evaluateUrlPathCrossMarketGuard,
   evaluateForwardCrossMarketGuard,
 } = require('../../scripts/lib/cross-market-guard.js');
+const { applyAddShow } = require('../../scripts/lib/add-show-action.js');
 
 // Shapes copied from shows.json on 2026-12-03.
 function fixture() {
@@ -48,33 +49,41 @@ function fixture() {
   ];
 }
 
-test('London prior run on an Off-Broadway show stops inheriting reviews (Bigfoot)', () => {
-  const shows = fixture();
-  const bigfoot = shows[0];
-  // Before the policy the Sep 10 London review sits inside the prior-run window,
-  // which is what suppressed the CV wrongProduction verdict.
-  assert.equal(isWithinPriorRun('2026-09-10', bigfoot.priorRuns), true);
-  const changed = applyCrossCountryPriorRunPolicy(shows);
-  assert.deepEqual(changed.map((c) => c.showId), [bigfoot.id]);
-  assert.equal(bigfoot.priorRuns[0].inheritReviews, false);
-  assert.equal(isWithinPriorRun('2026-09-10', bigfoot.priorRuns), false);
+test('finds the unflagged London run on the Off-Broadway Bigfoot entry, and only that', () => {
+  const hits = crossCountryRunsMissingFlag(fixture());
+  assert.deepEqual(hits.map((h) => [h.showId, h.runCountry]), [['bigfoot-ripped-my-dog-in-half-i-saw-it-off-broadway-2026', 'UK']]);
 });
 
-test('same-country prior runs, explicit opt-ins and ambiguous venues are left alone', () => {
-  const shows = fixture();
-  applyCrossCountryPriorRunPolicy(shows);
-  const byId = Object.fromEntries(shows.map((s) => [s.id, s]));
-  assert.equal(byId['othello-bedlam-off-broadway-2026'].priorRuns[0].inheritReviews, undefined, 'NYC "West End Theatre" is a US venue');
-  assert.equal(byId['tkam-west-end-2026'].priorRuns[0].inheritReviews, undefined);
-  assert.equal(byId['opt-in-transfer-off-broadway'].priorRuns[0].inheritReviews, true);
-  assert.equal(byId['palace-ambiguous'].priorRuns[0].inheritReviews, undefined);
+test('the inheritReviews:false flag is what keeps the London review out', () => {
+  const run = fixture()[0].priorRuns[0];
+  // The Sep 10 London review sits inside the window: this suppressed the CV verdict.
+  assert.equal(isWithinPriorRun('2026-09-10', [run]), true);
+  assert.equal(isWithinPriorRun('2026-09-10', [{ ...run, inheritReviews: false }]), false);
 });
 
-test('priorRunCountry: explicit market field wins, keyword fallback works', () => {
+test('priorRunCountry: NYC "West End Theatre" is US, explicit market wins, ambiguous is null', () => {
   const idx = buildVenueCountryIndex(fixture());
+  assert.equal(priorRunCountry({ venue: 'West End Theatre' }, idx), 'US');
   assert.equal(priorRunCountry({ venue: 'Palace Theatre', market: 'west-end' }, idx), 'UK');
   assert.equal(priorRunCountry({ venue: 'Edinburgh Festival Fringe (Assembly)' }, idx), 'UK');
   assert.equal(priorRunCountry({ venue: 'Palace Theatre' }, idx), null);
+});
+
+test('add-show links across countries are written inheritReviews:false unless the plan opts in', () => {
+  const noRetired = { isRetired: () => false };
+  const london = { id: 'show-west-end-2026', slug: 'show-west-end-2026', market: 'west-end', venue: 'Soho Theatre', openingDate: '2026-09-07', closingDate: '2026-09-26' };
+  const nyc = () => ({ id: 'show-off-broadway-2026', title: 'Show', slug: 'show-off-broadway-2026', venue: 'SoHo Playhouse', status: 'open',
+    type: 'play', category: 'off-broadway', market: 'broadway', openingDate: '2026-11-20' });
+  let shows = [{ ...london }];
+  assert.equal(applyAddShow(shows, { show: nyc(), priorRunOf: london.id }, noRetired).ok, true);
+  assert.equal(shows[1].priorRuns[0].inheritReviews, false);
+  shows = [{ ...london }];
+  applyAddShow(shows, { show: nyc(), priorRunOf: london.id, inheritReviews: true }, noRetired);
+  assert.equal(shows[1].priorRuns[0].inheritReviews, undefined);
+  // Same-country link stays inheriting.
+  shows = [{ ...london, market: 'broadway', venue: 'Playwrights Horizons' }];
+  applyAddShow(shows, { show: nyc(), priorRunOf: london.id }, noRetired);
+  assert.equal(shows[1].priorRuns[0].inheritReviews, undefined);
 });
 
 test('cross-market guards do not let an opted-out run excuse a review', () => {

@@ -15,6 +15,7 @@ const { sanitizeVenueForWrite, isBroadwayCategory } = require('./venue-classific
 const { MARKET_BEFORE_TOUR_RE } = require('./tour-family');
 const { marketSuffixMismatch } = require('./show-id-market-suffix');
 const { setSynopsis } = require('./synopsis-source');
+const { isCrossCountryShowPair } = require('./prior-run-market');
 
 const REQUIRED = ['id', 'title', 'slug', 'venue', 'status', 'type', 'category', 'market'];
 const ALLOWED = new Set([
@@ -197,7 +198,8 @@ function applyAddShow(shows, action, { isRetired, root } = {}) {
     // BRO-8133: previews open the prior run's review window (wrong-production-autoclear priorRunWindow).
     if (prior.previewsStartDate) run.previewsStartDate = prior.previewsStartDate;
     // Opera (or an explicit action.inheritReviews:false): the earlier run is a separate past-run entry (BRO-6811).
-    if (action.inheritReviews === false || added.type === 'opera') run.inheritReviews = false;
+    // BRO-8714: an earlier run in another country (London before an Off-Broadway transfer) stays out of the score.
+    if (action.inheritReviews === false || added.type === 'opera' || (action.inheritReviews !== true && isCrossCountryShowPair(added, prior))) run.inheritReviews = false;
     added.priorRuns = [run];
   }
   shows.push(added);
@@ -211,7 +213,7 @@ function applyAddShow(shows, action, { isRetired, root } = {}) {
       // The new entry is the EARLIER run linked from a later one. For an opera revival it must stay a
       // separate past run: without inheritReviews:false the rebuild copies its reviews onto the revival
       // (Tosca 2026 scored on 2018 reviews, BRO-6811).
-      if (action.inheritReviews === false || from.type === 'opera' || show.type === 'opera') run.inheritReviews = false;
+      if (action.inheritReviews === false || from.type === 'opera' || show.type === 'opera' || (action.inheritReviews !== true && isCrossCountryShowPair(from, show))) run.inheritReviews = false;
       from.priorRuns.push(run);
     }
   }

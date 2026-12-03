@@ -2112,8 +2112,6 @@ function main() {
   }
   const showsRaw = JSON.parse(fs.readFileSync(SHOWS_FILE, 'utf8'));
   const shows = Array.isArray(showsRaw) ? showsRaw : showsRaw.shows || [];
-  // BRO-8714: same cross-country prior-run policy the rebuild applies.
-  require('./lib/prior-run-market').applyCrossCountryPriorRunPolicy(shows);
   ALL_SHOWS_RAW = shows;
   const showById = new Map();
   for (const s of shows) {

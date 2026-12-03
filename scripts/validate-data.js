@@ -1148,6 +1148,12 @@ function validateOperaPriorRunFlags(shows) {
   for (const b of bad) warn(`Opera ${b.showId}: priorRuns link to ${b.runId} has no inheritReviews flag (unflagged links carry the earlier staging's reviews; owner rule BRO-6767 says opera past runs stay separate)`);
 }
 
+/** BRO-8714: advisory. A priorRuns run in another country with no inheritReviews flag carries that country's reviews onto this show. */
+function validateCrossCountryPriorRunFlags(shows) {
+  const bad = require('./lib/prior-run-market').crossCountryRunsMissingFlag(shows);
+  for (const b of bad) warn(`${b.showId}: priorRuns[${b.index}] (${b.venue}, ${b.runCountry}) is in another country from the show (${b.showCountry}) and has no inheritReviews flag; set inheritReviews:false so its reviews stay off this show's score (BRO-8714), or true to count them on purpose`);
+}
+
 function validateSlugs(shows) {
   info('Checking slug formats...');
   const slugRegex = /^[a-z0-9-]+$/;
@@ -5763,6 +5769,7 @@ function runValidation() {
   validateCastRolePlaceholders(shows);
   validateTourLegs(shows);
   validateOperaPriorRunFlags(shows);
+  validateCrossCountryPriorRunFlags(shows);
   validateReviewEmbargoAt(shows);
   validateSlugs(shows);
   validateImageUrls(shows);
