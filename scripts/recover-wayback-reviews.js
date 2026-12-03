@@ -1064,7 +1064,7 @@ async function main() {
     let recovered = false;
     const maxTries = Math.min(snapshots.length, CONFIG.maxSnapshotsToTry);
 
-    for (let j = 0; j < maxTries; j++) {
+    for (let j = 0; j < maxTries && !c._notAnUpgrade; j++) {
       const snapshot = snapshots[j];
       console.log(`  → Trying snapshot ${snapshot.timestamp}...`);
 
@@ -1117,7 +1117,10 @@ async function main() {
       }
     }
 
-    if (!recovered && !CONFIG.dryRun) {
+    if (!recovered && !CONFIG.dryRun && c._notAnUpgrade) {
+      // The archive holds this review but no better copy than the stored one: done, never re-fetched.
+      exhaustedUrls[c.url] = { reason: 'not_an_upgrade', lastAttempt: new Date().toISOString(), retryable: false };
+    } else if (!recovered && !CONFIG.dryRun) {
       // Try archive.today as last resort
       console.log(`  → All snapshots failed, trying archive.today...`);
       await sleep(CONFIG.archiveTodayDelayMs);
@@ -1287,7 +1290,8 @@ async function recoverAndRecord(candidate, text, html, archiveData) {
   if (ok) {
     try { RUN_WRITES.expected.set(candidate.filePath, require('./lib/review-texts-checkpoint').landingKey(JSON.parse(fs.readFileSync(candidate.filePath, 'utf8')))); } catch { /* checkpoint falls back to content */ }
     WL.recordAccepted(candidate, { bytesBefore, via: archiveData && archiveData.source });
-  } else WL.recordRefusal(candidate, { outcome: 'non_evidence', reason: 'wayback_text_refused', bytesBefore, error: `refused by processRecoveredText (${archiveData && archiveData.source || 'archive'}, ${String(text || '').length} chars fetched)` });
+  } else if (candidate._notAnUpgrade) WL.recordRefusal(candidate, { outcome: 'non_evidence', reason: 'not_an_upgrade', bytesBefore, error: `archive copy (${archiveData && archiveData.source || 'archive'}) no better than the stored text` });
+  else WL.recordRefusal(candidate, { outcome: 'non_evidence', reason: 'wayback_text_refused', bytesBefore, error: `refused by processRecoveredText (${archiveData && archiveData.source || 'archive'}, ${String(text || '').length} chars fetched)` });
   return ok;
 }
 
@@ -1369,11 +1373,8 @@ async function processRecoveredText(candidate, text, html, archiveData) {
     }
     console.log(`    Upgrading: ${existingLen} -> ${cleanedText.length} chars (+${Math.round((cleanedText.length / existingLen - 1) * 100)}%)`);
   }
-  // Every mode: a copy no longer than a stored text that is not judged wrong is not a recovery.
-  if (require('./lib/review-text-downgrade-guard').notAnUpgrade(data, cleanedText.length)) {
-    console.log(`    Archive text (${cleanedText.length}) not longer than stored (${String(data.fullText).trim().length}), skip`);
-    return false;
-  }
+  // Snapshot of the stored record, for the not-an-upgrade check after tier classification below.
+  const storedBefore = { fullText: data.fullText, contentTier: data.contentTier, needsRefetch: data.needsRefetch, wrongArticle: data.wrongArticle, contentVerification: data.contentVerification };
 
   // Update with recovered text
   data.fullText = cleanedText;
@@ -1408,6 +1409,15 @@ async function processRecoveredText(candidate, text, html, archiveData) {
   const tierResult = classifyContentTier(data);
   data.contentTier = tierResult.contentTier || tierResult.tier;
   data.contentTierReason = tierResult.tierReason || tierResult.reason || 'Recovered from Wayback Machine';
+
+  // Every mode (2026-12-03): a copy no longer than a stored text that is not judged wrong is not a
+  // recovery, unless it is a complete copy replacing a partial one (the shared downgrade-guard policy).
+  // Nothing is written yet; every caller's failure path records the url in wayback-exhausted.json.
+  if (require('./lib/review-text-downgrade-guard').notAnUpgrade(storedBefore, cleanedText.length, data.contentTier)) {
+    console.log(`    Archive text (${cleanedText.length}, ${data.contentTier}) not longer than stored (${String(storedBefore.fullText).trim().length}, ${storedBefore.contentTier}), skip`);
+    candidate._notAnUpgrade = true; // stops the snapshot loop + archive.today; labels the refusal
+    return false;
+  }
 
   // Score extraction from recovered HTML via LLM
   if (html || cleanedText) {
@@ -1449,7 +1459,7 @@ async function processRecoveredText(candidate, text, html, archiveData) {
 // Entry point
 // ============================================================================
 
-module.exports = { extractTextFromHtml, showMetaFor };
+module.exports = { extractTextFromHtml, showMetaFor, processRecoveredText };
 
 if (require.main === module) {
   // --help/-h checked BEFORE any candidate loading or network/fs work (cousin

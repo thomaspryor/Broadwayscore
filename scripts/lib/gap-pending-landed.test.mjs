@@ -10,13 +10,22 @@ const NOW = Date.parse('2026-12-03T22:30:00Z');
 const pendingRow = (key, ts, extra = {}) => ({ ts, reviewKey: key, strategy: 'ARCHIVE', outcome: 'pending_push', reason: 'accepted', url: extra.url || `https://theaterlife.com/${key}/`, bytesBefore: 2228, bytesAfter: extra.bytesAfter ?? 2210, runId: 'wayback-2872', detail: { via: 'archive.org' } });
 
 // before: origin/main as of the pending row's ts (default: file absent then)
-function run(rows, origin, { dirty = [], before = {} } = {}) { // dirty: local copy differs from origin
+// Mirrors review-texts-checkpoint findSuccessor's url rule (same outlet prefix, same url incl. query); one match only.
+function successorIn(origin) {
+  return (key, info) => {
+    const dir = key.split('/')[0]; const outlet = key.split('/')[1].split('--')[0];
+    const m = Object.keys(origin).filter((k) => k !== key && k.startsWith(`${dir}/${outlet}--`) && String(origin[k].url).replace(/\/$/, '') === String(info.url).replace(/\/$/, ''));
+    return m.length === 1 ? m[0] : null;
+  };
+}
+function run(rows, origin, { dirty = [], before = {}, journal = [] } = {}) { // dirty: local copy differs from origin
   return PL.closeLandedPendings({
     pending: PL.latestPending(rows),
     readOrigin: (k) => origin[k] || null,
     readOriginBefore: (k) => (k in before ? before[k] : null),
     hashText: PL.sha256Text,
-    listOriginDir: (d) => Object.keys(origin).filter((k) => k.startsWith(`${d}/`)),
+    findSuccessor: successorIn(origin),
+    inCheckpointJournal: (k) => journal.includes(k),
     localDiffers: (k) => dirty.includes(k),
     nowMs: NOW,
   });
@@ -110,7 +119,7 @@ test('REVIEWER CASE: two critics sharing one url is ambiguous, not a rename', ()
     'roundup-show-2020/outlet--critic-a.json': { url, fullText: 'a'.repeat(3000) },
     'roundup-show-2020/outlet--critic-b.json': { url, fullText: 'b'.repeat(3000) },
   });
-  assert.deepEqual(r.left, [{ key: old, why: 'ambiguous_rename' }]);
+  assert.deepEqual(r.left, [{ key: old, why: 'not_on_origin' }]);
   assert.equal(r.rows.length, 0);
 });
 
@@ -149,5 +158,49 @@ test('REVIEWER CASE: unreadable origin history (git rev-list failed) never close
   const key = 'show-u-2020/o--c.json';
   const r = run([pendingRow(key, '2026-12-01T00:00:00Z')], { [key]: { url: 'x', fullText: 'n'.repeat(2300) } }, { before: { [key]: undefined } });
   assert.deepEqual(r.left, [{ key, why: 'origin_history_unreadable' }]);
+  assert.equal(r.rows.length, 0);
+});
+
+test('CODEX CASE: a union merge appending an older pending row last does not make a fresh accept look old', () => {
+  const key = 'show-m-2020/o--c.json';
+  const rows = [pendingRow(key, '2026-12-03T22:00:00Z'), pendingRow(key, '2026-11-01T00:00:00Z')];
+  const r = run(rows, { [key]: { url: 'x', fullText: 'o'.repeat(2228) } }, { before: { [key]: { fullText: 'o'.repeat(2228) } } });
+  assert.deepEqual(r.left, [{ key, why: 'too_recent' }]);
+  assert.equal(r.rows.length, 0);
+});
+
+test('CODEX CASE: a path a checkpoint journal still holds stays pending (the journal may restore and push it)', () => {
+  const key = 'show-j-2020/o--c.json'; const old = { url: 'x', fullText: 'o'.repeat(2228) };
+  const r = run([pendingRow(key, '2026-12-01T00:00:00Z')], { [key]: old }, { before: { [key]: old }, journal: [key] });
+  assert.deepEqual(r.left, [{ key, why: 'in_checkpoint_journal' }]);
+});
+
+test('CODEX CASE: legacy row, origin replaced by a much longer unrelated text is not counted recovered', () => {
+  const key = 'show-l-2020/o--c.json';
+  const r = run([pendingRow(key, '2026-12-01T00:00:00Z')], { [key]: { url: 'x', fullText: 'z'.repeat(9000) } }, { before: { [key]: { fullText: 'o'.repeat(2228) } } });
+  assert.equal(r.rows.some((x) => x.outcome === 'recovered'), false);
+  assert.deepEqual(r.closed, [{ key, how: 'undone', why: 'origin_copy_much_longer' }]);
+});
+
+test('CODEX CASE: urls differing only by query string are different articles, no rename', () => {
+  const old = 'show-q-2020/outlet--unknown.json';
+  const r = run([pendingRow(old, '2026-12-01T00:00:00Z', { url: 'https://e.com/review?id=1', bytesAfter: 2000 })], {
+    'show-q-2020/outlet--someone.json': { url: 'https://e.com/review?id=2', fullText: 'a'.repeat(2100) },
+  });
+  assert.deepEqual(r.left, [{ key: old, why: 'not_on_origin' }]);
+});
+
+test('CODEX CASE: notAnUpgrade lets a shorter COMPLETE copy replace a partial stored text (shared guard policy)', () => {
+  const G = require('./review-text-downgrade-guard.js');
+  assert.equal(G.notAnUpgrade({ fullText: 'x'.repeat(3000), contentTier: 'truncated' }, 2500, 'complete'), false);
+  assert.equal(G.notAnUpgrade({ fullText: 'x'.repeat(3000), contentTier: 'truncated' }, 2500, 'truncated'), true);
+  assert.equal(G.notAnUpgrade({ fullText: 'x'.repeat(3000), contentTier: 'complete' }, 2500, 'complete'), true);
+});
+
+test('CLAUDE REVIEW CASE: missing evidence (empty origin text, no accepted length) stays pending, never closed as undone', () => {
+  const a = 'show-e-2020/o--c.json'; const b = 'show-n-2020/o--c.json';
+  const rows = [pendingRow(a, '2026-12-01T00:00:00Z'), pendingRow(b, '2026-12-01T00:00:00Z', { bytesAfter: 0 })];
+  const r = run(rows, { [a]: { url: 'x', fullText: '' }, [b]: { url: 'x', fullText: 'n'.repeat(2000) } }, { before: { [b]: { fullText: 'o'.repeat(1000) } } });
+  assert.deepEqual(r.left.sort((x, y) => x.key.localeCompare(y.key)), [{ key: a, why: 'origin_empty' }, { key: b, why: 'no_accepted_length' }]);
   assert.equal(r.rows.length, 0);
 });

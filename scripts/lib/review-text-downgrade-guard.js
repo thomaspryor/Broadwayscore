@@ -193,10 +193,13 @@ function applyTextDowngradeGuard(existing, incoming, opts = {}) {
  * pending_push rows that never landed (a later writer put the longer text back).
  * @returns {boolean} true when the write should be skipped
  */
-function notAnUpgrade(existing, incomingLen) {
+function notAnUpgrade(existing, incomingLen, incomingTier = null) {
   if (!existing || typeof existing.fullText !== 'string') return false;
   const have = len(existing.fullText);
-  return have > 0 && Number(incomingLen) <= have && !storedTextJudgedWrong(existing);
+  if (!(have > 0 && Number(incomingLen) <= have) || storedTextJudgedWrong(existing)) return false;
+  // Same exception textDowngrade makes: a complete copy may replace a partial stored text (>= 30% of it).
+  if (incomingTier === 'complete' && PARTIAL_TIERS.has(existing.contentTier) && Number(incomingLen) >= have * 0.3) return false;
+  return true;
 }
 
 module.exports = { notAnUpgrade, TRIM_MARKERS, textDowngrade, applyTextDowngradeGuard, lostProse, proseSentences, TEXT_FIELDS, MIN_PROTECTED_CHARS, MIN_LOST_PROSE_CHARS };
