@@ -55,7 +55,9 @@ EDITABLE_DATA_FIELDS['shows.json'] = [...EDITABLE_DATA_FIELDS['shows.json'], 'no
   // TodayTix fields (null) but never set a new id, and may only replace ticketLinks with https entries.
   'todaytixId', 'todaytixUrl', 'ticketLinks',
   // BRO-8666: TodayTix listing ids that belong to another production; findTicketIdentityHolder refuses to re-pin them.
-  'todaytixRejectedIds'];
+  'todaytixRejectedIds',
+  // BRO-8709: the city-hub flag a regional show was staged without (Gloucester Stage 2026 shows). Plan-only, boolean-checked below.
+  'localOnly'];
 
 // BRO-6191: plan-only (owner-approved) commercial.json extras with value checks
 // (cleared-field-guard.js planOnlyValueProblem); not offered to the feedback-plan LLM.
@@ -143,7 +145,7 @@ function applyDataEdit(data, action, { root = ROOT } = {}) {
       if (newValue !== true) return { ok: false, reason: `${field}: plans may only set true` };
     }
     // Read as a boolean by the site and syncRevivalTags; "true" would pass every other guard.
-    if ((field === 'isRevival' || field === 'revivalVerifiedNot') && typeof newValue !== 'boolean') {
+    if ((field === 'isRevival' || field === 'revivalVerifiedNot' || field === 'localOnly') && typeof newValue !== 'boolean') {
       return { ok: false, reason: `${field}: must be true or false, got ${JSON.stringify(newValue)}` };
     }
     // BRO-6279: a wrong-production IBDB link (e.g. the 1964 page on a 2020 revival) is

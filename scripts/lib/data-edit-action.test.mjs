@@ -231,6 +231,18 @@ test('noReviewsExpected pair is plan-editable but not offered to feedback writes
   assert.equal(data.shows[0].noReviewsExpected, true);
 });
 
+// BRO-8709: three Gloucester Stage regional shows were staged without localOnly; a plan sets it, booleans only.
+test('localOnly is plan-editable as a boolean only (BRO-8709)', () => {
+  const { FEEDBACK_EDITABLE_FIELDS } = require('./feedback-pipeline-fields');
+  const data = { shows: [{ id: 'betrayal-regional-2026', status: 'closed' }] };
+  const act = (newValue) => ({ file: 'shows.json', showId: 'betrayal-regional-2026', field: 'localOnly', oldValue: null, newValue });
+  assert.equal(dataEditAllowProblem(act(true)), null);
+  assert.equal(FEEDBACK_EDITABLE_FIELDS['shows.json'].includes('localOnly'), false);
+  assert.equal(applyDataEdit(data, act('true')).ok, false);
+  assert.equal(applyDataEdit(data, act(true)).ok, true);
+  assert.equal(data.shows[0].localOnly, true);
+});
+
 test('closingExtensions: chain shape and ordering are enforced (BRO-7252)', () => {
   const ev = (from, to) => ({ announcedAt: '2026-05-12', from, to, source: 'press' });
   const mk = () => ({ shows: [{ id: 'm-2025', status: 'open', closingDate: '2027-07-04' }] });
