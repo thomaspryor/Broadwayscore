@@ -154,3 +154,9 @@ test('a West End offer with no currency is not shown under a pound sign; an arra
   const bw = page({ events: [{ ...ev('Chicago', 'New York', 80), '@type': ['TheaterEvent', 'Event'], offers: { lowPrice: 80 } }] });
   assert.equal(extractShowPrice(bw, 'broadway', 'Ambassador Theatre').price, 80);
 });
+
+test('a recycled performer id serving another act is refused even with the same id', () => {
+  const stored = 'https://www.stubhub.com/hadestown-tickets/performer/1504051';
+  const html = page({ canonical: 'https://www.stubhub.com/some-band-tickets/performer/1504051' });
+  assert.equal(classifyStubhubPage({ storedUrl: stored, title: 'Hadestown', html }).verdict, 'other-act');
+});

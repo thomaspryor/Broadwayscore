@@ -94,7 +94,9 @@ function classifyStubhubPage({ storedUrl, title, html, finalUrl }) {
   if (served.path.replace(/\/$/, '') === stored.path.replace(/\/$/, '')) {
     return { ok: true, verdict: 'same-page', servedUrl };
   }
-  if (served.id === stored.id || slugMatchesTitle(servedUrl, title)) {
+  // The slug must name this show even when the id is unchanged: StubHub
+  // recycles performer ids after a show closes (validate-stubhub-urls.js).
+  if (slugMatchesTitle(servedUrl, title)) {
     return { ok: true, verdict: 'redirect-same-show', servedUrl };
   }
   return { ok: false, verdict: 'other-act', servedUrl };
