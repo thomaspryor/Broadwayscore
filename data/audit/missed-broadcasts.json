@@ -1,20 +1,20 @@
 {
-  "generatedAt": "2026-12-02T22:07:20.369Z",
-  "missedCount": 9,
-  "alertableCount": 2,
-  "agedOutCount": 7,
+  "generatedAt": "2026-12-03T01:43:22.433Z",
+  "missedCount": 10,
+  "alertableCount": 0,
+  "agedOutCount": 10,
   "missed": [
     {
       "id": "the-standard-of-living-west-end-2026",
       "title": "The Standard Of Living",
       "category": "west-end",
       "openingDate": "2026-09-29",
-      "daysSinceOpening": 64,
+      "daysSinceOpening": 65,
       "scoredReviews": 35,
       "readiness": "35 scored reviews (West End — no aggregator gate)",
       "state": "covered-by-roundup",
       "alertable": false,
-      "ageBoundDays": 7,
+      "alertStage": null,
       "draftUrl": null
     },
     {
@@ -22,12 +22,12 @@
       "title": "Who’s Afraid of Virginia Woolf?",
       "category": "west-end",
       "openingDate": "2026-09-30",
-      "daysSinceOpening": 63,
+      "daysSinceOpening": 64,
       "scoredReviews": 40,
       "readiness": "40 scored reviews (West End — no aggregator gate)",
       "state": "covered-by-roundup",
       "alertable": false,
-      "ageBoundDays": 7,
+      "alertStage": null,
       "draftUrl": null
     },
     {
@@ -35,12 +35,12 @@
       "title": "Hay Fever",
       "category": "west-end",
       "openingDate": "2026-10-01",
-      "daysSinceOpening": 62,
+      "daysSinceOpening": 63,
       "scoredReviews": 42,
       "readiness": "42 scored reviews (West End — no aggregator gate)",
       "state": "covered-by-roundup",
       "alertable": false,
-      "ageBoundDays": 7,
+      "alertStage": null,
       "draftUrl": null
     },
     {
@@ -48,12 +48,12 @@
       "title": "Rent",
       "category": "west-end",
       "openingDate": "2026-10-08",
-      "daysSinceOpening": 55,
+      "daysSinceOpening": 56,
       "scoredReviews": 37,
       "readiness": "37 scored reviews (West End — no aggregator gate)",
       "state": "covered-by-roundup",
       "alertable": false,
-      "ageBoundDays": 7,
+      "alertStage": null,
       "draftUrl": null
     },
     {
@@ -61,12 +61,12 @@
       "title": "The Cherry Orchard",
       "category": "west-end",
       "openingDate": "2026-10-13",
-      "daysSinceOpening": 50,
+      "daysSinceOpening": 51,
       "scoredReviews": 50,
       "readiness": "50 scored reviews (West End — no aggregator gate)",
       "state": "covered-by-roundup",
       "alertable": false,
-      "ageBoundDays": 7,
+      "alertStage": null,
       "draftUrl": null
     },
     {
@@ -74,12 +74,12 @@
       "title": "The Lives of Others",
       "category": "west-end",
       "openingDate": "2026-10-29",
-      "daysSinceOpening": 34,
+      "daysSinceOpening": 35,
       "scoredReviews": 35,
       "readiness": "35 scored reviews (West End — no aggregator gate)",
       "state": "covered-by-roundup",
       "alertable": false,
-      "ageBoundDays": 7,
+      "alertStage": null,
       "draftUrl": null
     },
     {
@@ -87,12 +87,12 @@
       "title": "Now You See Me Live",
       "category": "broadway",
       "openingDate": "2026-11-16",
-      "daysSinceOpening": 16,
+      "daysSinceOpening": 17,
       "scoredReviews": 11,
       "readiness": "11 scored reviews, aggregators: BWW",
       "state": "never-drafted",
-      "alertable": true,
-      "ageBoundDays": 21,
+      "alertable": false,
+      "alertStage": null,
       "draftUrl": null
     },
     {
@@ -100,12 +100,12 @@
       "title": "Blue Man Group “A New Holiday Surprise”",
       "category": "broadway",
       "openingDate": "2026-11-17",
-      "daysSinceOpening": 15,
+      "daysSinceOpening": 16,
       "scoredReviews": 11,
       "readiness": "11 scored reviews, aggregators: BWW",
       "state": "never-drafted",
-      "alertable": true,
-      "ageBoundDays": 21,
+      "alertable": false,
+      "alertStage": null,
       "draftUrl": null
     },
     {
@@ -113,13 +113,26 @@
       "title": "The Afronauts",
       "category": "west-end",
       "openingDate": "2026-11-23",
-      "daysSinceOpening": 9,
+      "daysSinceOpening": 10,
       "scoredReviews": 31,
       "readiness": "31 scored reviews (West End — no aggregator gate)",
       "state": "covered-by-roundup",
       "alertable": false,
-      "ageBoundDays": 7,
+      "alertStage": null,
       "draftUrl": null
+    },
+    {
+      "id": "the-jungle-book-west-end-2026",
+      "title": "The Jungle Book",
+      "category": "west-end",
+      "openingDate": "2026-11-30",
+      "daysSinceOpening": 3,
+      "scoredReviews": 27,
+      "readiness": "27 scored reviews (West End — no aggregator gate)",
+      "state": "draft-stuck",
+      "alertable": false,
+      "alertStage": null,
+      "draftUrl": "https://resend.com/broadcasts/b16d7ba3-721b-46d5-8dea-38cef0367ae7"
     }
   ],
   "staleDrafts": [
