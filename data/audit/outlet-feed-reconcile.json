@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T07:22:21.723Z",
+  "generatedAt": "2026-12-03T08:48:53.606Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -130,6 +130,10 @@
       "reason": "no data/review-texts directory for this show"
     },
     {
+      "showId": "a-christmas-carol-a-musical-ghost-story-regional-2026",
+      "reason": "no data/review-texts directory for this show"
+    },
+    {
       "showId": "sacrifices-the-musical-off-broadway-2026",
       "reason": "no data/review-texts directory for this show"
     },
@@ -163,11 +167,15 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1025,
+  "itemsScanned": 1020,
   "matchedGaps": 4,
-  "possibleGaps": 1,
+  "possibleGaps": 2,
   "gaps": [
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
@@ -213,6 +221,15 @@
       "url": "https://www.thereviewshub.com/dick-whittington-adults-only-kings-head-theatre-london/",
       "headline": "Dick Whittington: Adults Only – King’s Head Theatre, London",
       "publishDate": "2026-11-28"
+    },
+    {
+      "showId": "jack-and-the-beanstalk-off-west-end-2026",
+      "title": "Jack and The Beanstalk",
+      "level": "possible",
+      "outletId": "guardian",
+      "url": "https://www.theguardian.com/stage/2026/dec/03/pantomime-cows-jack-beanstalk-hackney-empire-mercury-theatre-colchester",
+      "headline": "‘Have you ever been inside a cow before?’: my crash course in becoming a pantomime animal",
+      "publishDate": "2026-12-03"
     }
   ]
 }
