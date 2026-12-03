@@ -1064,7 +1064,7 @@ async function main() {
     let recovered = false;
     const maxTries = Math.min(snapshots.length, CONFIG.maxSnapshotsToTry);
 
-    for (let j = 0; j < maxTries && !c._notAnUpgrade; j++) {
+    for (let j = 0; j < maxTries; j++) {
       const snapshot = snapshots[j];
       console.log(`  → Trying snapshot ${snapshot.timestamp}...`);
 
@@ -1117,10 +1117,7 @@ async function main() {
       }
     }
 
-    if (!recovered && !CONFIG.dryRun && c._notAnUpgrade) {
-      // The archive holds this review but no better copy than the stored one: done, never re-fetched.
-      exhaustedUrls[c.url] = { reason: 'not_an_upgrade', lastAttempt: new Date().toISOString(), retryable: false };
-    } else if (!recovered && !CONFIG.dryRun) {
+    if (!recovered && !CONFIG.dryRun) {
       // Try archive.today as last resort
       console.log(`  → All snapshots failed, trying archive.today...`);
       await sleep(CONFIG.archiveTodayDelayMs);
@@ -1144,13 +1141,17 @@ async function main() {
             lastCheckpointTime = Date.now();
           }
         } else {
-          exhaustedUrls[c.url] = { reason: 'content_quality_failed', lastAttempt: new Date().toISOString(), retryable: false };
+          // A copy no better than the stored text was seen: label it so, not as a quality failure.
+          exhaustedUrls[c.url] = { reason: c._notAnUpgradeSeen ? 'not_an_upgrade' : 'content_quality_failed', lastAttempt: new Date().toISOString(), retryable: false };
           domainFailures[c.domain] = (domainFailures[c.domain] || 0) + 1;
           if (circuitBreakerEnabled && domainFailures[c.domain] >= 5 && !skippedDomains.has(c.domain)) {
             skippedDomains.add(c.domain);
             console.log(`  ⚠ Domain ${c.domain} circuit-broken after ${domainFailures[c.domain]} consecutive failures`);
           }
         }
+      } else if (c._notAnUpgradeSeen) {
+        // Every usable snapshot was no better than the stored text: done, never re-fetched (not a coverage gap).
+        exhaustedUrls[c.url] = { reason: 'not_an_upgrade', lastAttempt: new Date().toISOString(), retryable: false };
       } else {
         if (!CONFIG.dryRun) WL.recordRefusal(c, { outcome: 'non_evidence', reason: 'snapshots_unusable', bytesBefore: WL.snapshotBefore(c), error: 'archive.org snapshots found but none usable; archive.today had no copy' });
         exhaustedUrls[c.url] = { reason: 'snapshots_paywalled', lastAttempt: new Date().toISOString(), retryable: false };
@@ -1296,6 +1297,7 @@ async function recoverAndRecord(candidate, text, html, archiveData) {
 }
 
 async function processRecoveredText(candidate, text, html, archiveData) {
+  delete candidate._notAnUpgrade; // per copy: a later snapshot may be the fuller one
   // Clean the text
   let cleanedText = cleanText(text);
   cleanedText = stripTrailingJunk(cleanedText, candidate.outletId);
@@ -1415,7 +1417,8 @@ async function processRecoveredText(candidate, text, html, archiveData) {
   // Nothing is written yet; every caller's failure path records the url in wayback-exhausted.json.
   if (require('./lib/review-text-downgrade-guard').notAnUpgrade(storedBefore, cleanedText.length, data.contentTier)) {
     console.log(`    Archive text (${cleanedText.length}, ${data.contentTier}) not longer than stored (${String(storedBefore.fullText).trim().length}, ${storedBefore.contentTier}), skip`);
-    candidate._notAnUpgrade = true; // stops the snapshot loop + archive.today; labels the refusal
+    candidate._notAnUpgrade = true; // labels this refusal
+    candidate._notAnUpgradeSeen = true; // labels the url's exhausted entry once every copy failed
     return false;
   }
 
