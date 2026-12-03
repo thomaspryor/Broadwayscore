@@ -53464,13 +53464,13 @@
       "title": "Placeholder synopsis on A CHRISTMAS CAROL A Musical Ghost Story",
       "firstSeen": "2026-12-01T02:20:08.404Z",
       "incidentOpenedAt": "2026-12-01T02:20:08.404Z",
-      "lastSeen": "2026-12-03T04:38:03.310Z",
+      "lastSeen": "2026-12-03T08:19:42.913Z",
       "lastNotifiedAt": "2026-12-01T02:20:08.404Z",
       "lastSurfacedAt": "2026-12-01T02:20:08.404Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 15
+      "silentRefires": 16
     },
     "arm-yield:pipeline:show-score": {
       "status": "resolved",
@@ -53830,13 +53830,13 @@
       "title": "Placeholder synopsis on To The Playground",
       "firstSeen": "2026-12-02T00:20:34.073Z",
       "incidentOpenedAt": "2026-12-02T00:20:34.073Z",
-      "lastSeen": "2026-12-03T04:38:03.266Z",
+      "lastSeen": "2026-12-03T08:19:42.549Z",
       "lastNotifiedAt": "2026-12-02T00:20:34.073Z",
       "lastSurfacedAt": "2026-12-02T00:20:34.073Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 9
     },
     "opening-night-lane-summary:the-dead-1904-off-broadway-2026:2026-12-01": {
       "status": "open",
@@ -54477,13 +54477,13 @@
       "title": "Placeholder synopsis on The Extraordinary Nutcracker",
       "firstSeen": "2026-12-03T00:53:00.244Z",
       "incidentOpenedAt": "2026-12-03T00:53:00.244Z",
-      "lastSeen": "2026-12-03T04:38:03.328Z",
+      "lastSeen": "2026-12-03T08:19:43.295Z",
       "lastNotifiedAt": "2026-12-03T00:53:00.244Z",
       "lastSurfacedAt": "2026-12-03T00:53:00.244Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "express-retry-still-thin:global-majority-off-west-end-2026": {
       "status": "open",
@@ -54568,7 +54568,7 @@
       "silentRefires": 5
     },
     "opening-night-sla:pages-stuck:jack-and-the-beanstalk-off-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Opening-night reviews stuck ≥60 min: jack-and-the-beanstalk-off-west-end-2026 (1)",
       "firstSeen": "2026-12-03T04:38:04.217Z",
@@ -54578,7 +54578,8 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-8720"
+      "linearIdentifier": "BRO-8720",
+      "resolvedAt": "2026-12-03T08:19:44.226Z"
     },
     "opening-night-lane-summary:sacrifices-the-musical-off-broadway-2026:2026-12-02": {
       "status": "open",
@@ -54602,6 +54603,19 @@
       "lastSeen": "2026-12-03T06:11:03.175Z",
       "lastNotifiedAt": "2026-12-03T06:11:03.175Z",
       "lastSurfacedAt": "2026-12-03T06:11:03.175Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "opening-night-sla:warnings-delayed": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Opening Night SLA Warning — 1 review(s) delayed",
+      "firstSeen": "2026-12-03T08:19:44.192Z",
+      "incidentOpenedAt": "2026-12-03T08:19:44.192Z",
+      "lastSeen": "2026-12-03T08:19:44.192Z",
+      "lastNotifiedAt": "2026-12-03T08:19:44.192Z",
+      "lastSurfacedAt": "2026-12-03T08:19:44.192Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
