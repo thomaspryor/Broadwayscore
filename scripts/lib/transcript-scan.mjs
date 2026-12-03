@@ -328,7 +328,7 @@ export function queryUiEditsWithoutVerdict(events) {
 // a visual push, and exactly one Option line for the letter whose name and downside carry a yes and no stop word.
 const BARE_OPTION_RE = /^\s*(?:option\s+)?([A-Za-z])\s*[.!)]?\s*$/i;
 const OPTION_YES_RE = /\b(?:yes|ship|put it live|go live|approve|land)\b/i;
-const OPTION_STOP_RE = /\b(?:no|not|don't|dont|hold|wait|redo|change|cancel|skip|later|never|revert|undo|roll ?back|discard|delete|drop|migration)\b/i;
+const OPTION_STOP_RE = /\b(?:no|not|don't|dont|hold|wait|redo|change|cancel|skip|later|never|revert|undo|roll ?back|discard|delete|drop|migration|ask|before|until|unless|first|once|if|needs?|requires?|pending|confirm\w*|approval|after)\b/i;
 const OPTION_TOPIC_RE = /\b(?:visual|screenshots?|verdict)\b/i;
 const OPTION_PUSH_RE = /\b(?:push|live|ship|deploy|land|release|publish)\b/i;
 export function isBareOptionLetter(text) { return typeof text === 'string' && BARE_OPTION_RE.test(text); }
