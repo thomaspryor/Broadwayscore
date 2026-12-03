@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: lane-runner loads data/shows.json and data/critic-registry.json (untracked core data) via the syndication check; runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101).
 // BRO-8669 (Inter Alia, 2026-12-01): seven reviews scored at 04:32-04:35Z went live at 05:05, past the 05:00 bar. The wave
 // sat until 04:40:42 because every publish slot was held by an earlier batch waiting ~12 minutes to be SEEN live, after its
 // data was already pushed and its deploy dispatched. A batch now holds a slot only until its deploy is dispatched, so a
