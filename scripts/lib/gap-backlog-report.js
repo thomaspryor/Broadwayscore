@@ -31,7 +31,7 @@ const PARKED_LABEL = Object.freeze({
   probably_complete: 'probably complete already (flag check)',
   excluded: 'wrong show or production on file',
   adapter_off: 'logged-in browser switched off for this outlet',
-  recheck_recent: 'every way tried, re-checked monthly (recent show)',
+  recheck_recent: 'every way tried, kept open (recent show, never written off)',
   given_up_historic: 'every way tried, waiting for your decision (older show)',
 });
 const REASON = {
@@ -173,7 +173,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}.callout{backgr
 </style>
 <div class="wrap">
 <header><h1>Review Text Backlog</h1><p class="muted">Every review the nightly text-recovery job has worked on or still has open, and where each stands. Updated ${esc(generatedAt.slice(0, 16).replace('T', ' '))} UTC from the job's own logs${planRunId ? ` (plan ${esc(planRunId)})` : ''}.</p></header>
-<section class="callout"><b>Still being worked on: ${num(S.openLive)}</b> reviews have a way left to try (${num(S.actionable - S.waiting)} can be tried now, ${num(S.waiting)} are waiting for a retry timer). Each way gives up after a few clean tries that find nothing.<br>Recent shows with every way tried: <b>${num(S.openRecentRecheck)}</b> (never written off, tried again once a month). Older shows with every way tried, waiting for your yes or no: <b>${num(S.openAwaitingOwner)}</b>.${Number.isFinite(terminal) ? ` Already marked as text we cannot get: <b>${num(terminal)}</b>.` : ''}${S.parked - S.openRecentRecheck - S.openAwaitingOwner > 0 ? ` Parked for other reasons: ${num(S.parked - S.openRecentRecheck - S.openAwaitingOwner)}.` : ''}</section>
+<section class="callout"><b>Still being worked on: ${num(S.openLive)}</b> reviews have a way left to try (${num(S.actionable - S.waiting)} can be tried now, ${num(S.waiting)} are waiting for a retry timer). Each way gives up after a few clean tries that find nothing.<br>Recent shows with every way tried: <b>${num(S.openRecentRecheck)}</b> (never written off; a search or fetch that gave up is tried again after a month). Older shows with every way tried, waiting for your yes or no: <b>${num(S.openAwaitingOwner)}</b>.${Number.isFinite(terminal) ? ` Already marked as text we cannot get: <b>${num(terminal)}</b>.` : ''}${S.parked - S.openRecentRecheck - S.openAwaitingOwner > 0 ? ` Parked for other reasons: ${num(S.parked - S.openRecentRecheck - S.openAwaitingOwner)}.` : ''}</section>
 <section><h2>Where all ${num(S.total)} stand</h2><div class="bar" role="img" aria-label="status split">${seg}</div><div class="legend">${leg}</div></section>
 <section><h2>Night by night</h2>${tab(['Night', 'Result', '#Open', '#Left to try', '#Tried', '#Recovered'], nightRows)}</section>
 <div class="grid">

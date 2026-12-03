@@ -163,3 +163,41 @@ test('backlog report: headline splits live / recent re-check / awaiting owner', 
   assert.match(html, /Still being worked on: 1<\/b>/);
   assert.match(html, /Already marked as text we cannot get: <b>4<\/b>/);
 });
+
+test('ship-check: SERP not_applicable is not an answer; a found link restarts the count; old refusals are untrusted', () => {
+  assert.equal(RE.cleanAttempt(uf(1, { ...allAnswered, SERP: 'not_applicable' })).clean, false);
+  const found = uf(4, { ...allAnswered, WAYBACK_CDX: 'found_unreadable' }, { reason: 'url_found_unreadable' });
+  assert.equal(RE.routeExhaustion([uf(9), uf(8), uf(7), found, uf(1)], 'URL_FIND').exhausted, false);
+  const oldRefusal = { ...uf(1, { ...allAnswered, SLUG_GUESS: 'candidates_refused' }) };
+  oldRefusal.detail = { ...oldRefusal.detail, refusalPolicy: 0 };
+  assert.equal(RE.cleanAttempt(oldRefusal).clean, false);
+});
+
+test('ship-check: no write-off while a route could run after a switch/credential fix, on lifecycle caps alone, or for paywalls', () => {
+  const key = 'old-show-2010/outlet--critic.json';
+  const tries = [uf(9), uf(5), uf(1)];
+  const base = { reviewKey: key, gapClass: 'TRUNCATED_OTHER', recency: 'historic', strategy: null, url: 'https://x.com/r', outletId: 'x' };
+  const g = (skipped, gapClass = base.gapClass, t = tries) => GT.groupTerminalCandidates([{ ...base, gapClass, skipped }], new Map([[key, t]]));
+  assert.equal(g([{ strategy: 'URL_FIND', reason: 'route_exhausted' }, { strategy: 'BROWSER_SESSION', reason: 'adapter_nightly_off' }]).owner.NOT_FINDABLE.length, 0);
+  assert.equal(g([{ strategy: 'URL_FIND', reason: 'route_exhausted' }, { strategy: 'PAID_FETCH', reason: 'no_paid_tier' }]).owner.NOT_FINDABLE.length, 0);
+  assert.equal(g([{ strategy: 'REFETCH_FREE', reason: 'abandoned' }, { strategy: 'ARCHIVE', reason: 'abandoned' }], 'TRUNCATED_OTHER', []).owner.NOT_FINDABLE.length, 0);
+  assert.equal(g([{ strategy: 'URL_FIND', reason: 'route_exhausted' }], 'PAYWALL_TRUNCATED').owner.NOT_FINDABLE.length, 0);
+  assert.equal(g([{ strategy: 'URL_FIND', reason: 'route_exhausted' }, { strategy: 'REFETCH_FREE', reason: 'abandoned' }]).owner.NOT_FINDABLE.length, 1);
+  assert.equal(PERMANENT_SKIPS.test('no_paid_tier'), false); // a missing Bright Data token is an outage, not a spent route
+});
+
+test('ship-check: an exhausted free refetch counts as spent, so URL_FIND is not blocked on refetch_not_spent', () => {
+  const T = require('./gap-strategy-table.js');
+  const elig = (s) => (s === 'REFETCH_FREE' ? { ok: false, reason: 'route_exhausted' } : { ok: true, reason: 'ok' });
+  const r = T.selectStrategy({ gapClass: 'TRUNCATED_OTHER', hasUrl: true, hasAdapter: false, paidTierOk: false, showAgeDays: 10, eligible: (s) => (s === 'ARCHIVE' ? { ok: false, reason: 'show_too_new' } : elig(s)) });
+  assert.equal(r.strategy, 'URL_FIND');
+});
+
+test('ship-check: terminal records carry the exhaustion policy version in their route fingerprint', () => {
+  assert.match(GT.routeFingerprint(null), /exhaustion=v\d+/);
+});
+
+test('ship-check: openLive leaves out every parked row, as the backlog report does', () => {
+  const c = N.planCounts([{ recency: 'historic', strategy: null, gapClass: 'FALSE_TRUNCATION_SUSPECT', skipped: [] }, { recency: 'historic', strategy: 'URL_FIND', skipped: [] }]);
+  assert.equal(c.openLive, 1);
+});

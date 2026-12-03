@@ -55,7 +55,9 @@ function routeFingerprint(outletId) {
     // minShowAgeDays is left out: terminal rows are historic shows, far past any minimum age.
     .map(([k, f]) => `${k}${f.historicOnly ? '@historic' : ''}`)
     .sort().join(',');
-  return `adapter=${ad ? `${ad.name}:${adapterUsable(outletId) ? 'nightly' : 'manual'}` : 'none'};flags=${flags}`;
+  // BRO-8736: owner write-offs now rest on route exhaustion; a policy bump voids them like a flag flip.
+  const exh = require('./gap-route-exhaustion').ROUTE_EXHAUSTION_VERSION;
+  return `adapter=${ad ? `${ad.name}:${adapterUsable(outletId) ? 'nightly' : 'manual'}` : 'none'};flags=${flags};exhaustion=v${exh}`;
 }
 
 /**
@@ -126,21 +128,25 @@ function paywallRouteEvidence(tries, routes) {
   return { evidence, missing };
 }
 
+// Skip reasons where the route would run again after a switch or a credential comes back: never a write-off.
+const REOPENABLE_SKIPS = new Set(['adapter_nightly_off', 'no_paid_tier', 'no_free_tier', 'browser_unavailable']);
 // Skip reasons that mean the route was actually run until a rule stopped it (not config).
 const TRIED_TO_THE_END = new Set(['route_exhausted', 'url_find_exhausted', 'abandoned', 'max_retries_reached', 'collector_abandoned', 'collector_max_retries_reached']);
 
 /**
  * BRO-8736: evidence lines for a row whose every route is spent. Pure.
- * @returns {{tried:boolean, exhausted:Set<string>, evidence:string[]}}
+ * @returns {{tried:boolean, exhausted:Set<string>, reopenable:string[], evidence:string[]}}
  */
 function spentRouteEvidence(row, tries, skips) {
   const RE = require('./gap-route-exhaustion');
   const evidence = [];
   const exhausted = new Set();
+  const reopenable = [];
   let tried = false;
   for (const k of skips) {
     if (!k || k.strategy === 'ANY') continue;
     const reason = String(k.reason || '');
+    if (REOPENABLE_SKIPS.has(reason)) reopenable.push(`${k.strategy}:${reason}`);
     if (!TRIED_TO_THE_END.has(reason)) { evidence.push(`${k.strategy}: not available (${reason})`); continue; }
     tried = true;
     const ex = RE.routeExhaustion(tries, k.strategy, { reviewUrl: row.url || null });
@@ -152,7 +158,7 @@ function spentRouteEvidence(row, tries, skips) {
       evidence.push(`${k.strategy}: given up (${reason})${last ? `, last try ${String(last.ts || '').slice(0, 10)} ${last.outcome} (${last.reason || '?'}) run ${last.runId || '?'}` : ''}`);
     }
   }
-  return { tried, exhausted, evidence };
+  return { tried, exhausted, reopenable, evidence };
 }
 
 /**
@@ -216,7 +222,10 @@ function groupTerminalCandidates(planRows, attemptsByKey, { deadHosts = new Map(
     // (K clean attempts, gap-route-exhaustion, or the fetch-lifecycle cap). A dead link whose
     // archive route is exhausted is B; every other class is C.
     const spent = spentRouteEvidence(row, tries, skips);
-    if (spent.tried) {
+    // Write-off only when (ship-check): at least one route was tried to the end by the clean-attempt
+    // rule (a fetch-lifecycle cap built from errors is not enough on its own), no skipped route could
+    // still work after a config/credential fix, and the row is not a paywall (group A owns those).
+    if (spent.exhausted.size && !spent.reopenable.length && !PAYWALL_CLASSES.has(row.gapClass)) {
       const ver = `route-exhaustion policy v${require('./gap-route-exhaustion').ROUTE_EXHAUSTION_VERSION}`;
       if (row.gapClass === 'URL_DEAD' && spent.exhausted.has('ARCHIVE')) {
         owner.URL_DEAD_NO_ARCHIVE.push({ row, evidence: [`url dead (${row.subclass || 'url_dead'})`, ...spent.evidence, ver] });

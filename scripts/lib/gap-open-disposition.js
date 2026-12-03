@@ -14,12 +14,13 @@
 // 1,000+ historic gaps sat "waiting on retry" forever:
 //   abandoned / max_retries_reached (+ collector_*)  the fetch-lifecycle cap; only a reopen resets it
 //   superseded_at_url / lost_loop_at_url              another writer's text stands at this url
-//   no_free_tier / no_paid_tier                       no scraper tier serves this host (config)
 //   subscriber_read_wrong_page                        a logged-in read proved the stored url is another page
 //   free_copy_not_longer                              paid fetch would read the copy the free route already read
+// no_free_tier / no_paid_tier are NOT here: no_paid_tier is what a missing Bright Data token looks
+// like (scraper.paidTierAvailable), a credential outage, not a spent route (ship-check).
 // Complete-text proofs (identical_refetch_complete, corroborated_complete, subscriber_read_complete)
 // are NOT here: gap-close-corroborated closes those, they must never reach the owner as unfindable.
-const ROUTE_SPENT_SKIPS = Object.freeze(['abandoned', 'max_retries_reached', 'collector_abandoned', 'collector_max_retries_reached', 'superseded_at_url', 'lost_loop_at_url', 'no_free_tier', 'no_paid_tier', 'subscriber_read_wrong_page', 'free_copy_not_longer', 'route_exhausted']);
+const ROUTE_SPENT_SKIPS = Object.freeze(['abandoned', 'max_retries_reached', 'collector_abandoned', 'collector_max_retries_reached', 'superseded_at_url', 'lost_loop_at_url', 'subscriber_read_wrong_page', 'free_copy_not_longer', 'route_exhausted']);
 const PERMANENT_SKIPS = new RegExp(`^(?:disabled|disabled_recent|no_url|no_adapter|adapter_nightly_off|url_names_other_(?:show|venue)|url_find_exhausted|${ROUTE_SPENT_SKIPS.join('|')})$`);
 
 /**

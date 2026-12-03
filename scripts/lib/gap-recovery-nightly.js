@@ -179,7 +179,7 @@ function planCounts(candidates, { terminal = null } = {}) {
     openTotal++;
     if (d.disposition === 'recheck_recent') openRecentRecheck++;
     else if (d.disposition === 'given_up_historic') { openAwaitingOwner++; needsDecision++; }
-    else openLive++;
+    else if (!d.parked) openLive++; // same rule as gap-backlog-report summarize
     if (c.recency === 'recent') openRecent++;
   }
   return { openTotal, openRecent, needsDecision, excludedRecords, openActionable, openWaiting, parked, openLive, openRecentRecheck, openAwaitingOwner, terminal: Number.isFinite(terminal) ? terminal : null };

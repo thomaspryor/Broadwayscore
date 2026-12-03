@@ -46,6 +46,7 @@ const NOT_ROUTE_ANSWERS = new Set(['rolled_back_chrome_gain', 'excluded_record']
 const URL_FIND_NOT_FOUND = new Set(['url_not_found', 'url_not_found_all_methods']);
 const STORED_URL_ROUTES = new Set(['REFETCH_FREE', 'ARCHIVE', 'PAID_FETCH']);
 const GAIN = new Set(['recovered', 'pending_push']);
+const URL_FIND_FOUND = new Set(['found', 'found_unreadable', 'more_candidates']);
 
 const ms = (v) => { const t = Date.parse(v || ''); return Number.isFinite(t) ? t : 0; };
 
@@ -68,7 +69,9 @@ function cleanAttempt(row) {
     const d = r.detail || {};
     if (d.policy !== UF.URL_FIND_POLICY) return no;
     const m = d.methods || {};
-    if (!UF.METHOD_DONE.has(m.SERP)) return no; // the paid search must have answered (skipped_paid / error never count)
+    if (m.SERP !== 'no_candidates' && m.SERP !== 'candidates_refused') return no; // the paid search must have run and answered
+    // a refusal judged under an older refusal policy is not trusted evidence (gap-url-find refusalTrusted)
+    if (Object.values(m).includes('candidates_refused') && !UF.refusalTrusted(r)) return no;
     const freeAnswered = UF.METHODS.some((k) => k !== 'SERP' && (m[k] === 'no_candidates' || m[k] === 'candidates_refused'));
     if (!freeAnswered) return no;
     // A search answered under an older SERP_POLICY (before the BRO-8721 fix) still counts toward K,
@@ -95,8 +98,11 @@ function routeExhaustion(liveRows, strategy, { reviewUrl = null } = {}) {
   if (!cfg) return { tracked: false, exhausted: false, clean: 0, k: null, lastCleanTs: null, evidence: [] };
   const mine = (liveRows || []).filter((r) => r && r.strategy === strategy);
   // A gain on this route restarts the count (the next try may extend it again).
+  // URL_FIND: a pass that FOUND a link (found / found_unreadable / more_candidates) restarts it
+  // too: the earlier empty passes are contradicted, the row waits on that link (login, cooldown).
+  const foundLink = (r) => strategy === 'URL_FIND' && Object.values((r.detail && r.detail.methods) || {}).some((st) => URL_FIND_FOUND.has(st));
   let start = 0;
-  mine.forEach((r, i) => { if (GAIN.has(r.outcome)) start = i + 1; });
+  mine.forEach((r, i) => { if (GAIN.has(r.outcome) || foundLink(r)) start = i + 1; });
   const changed = (u) => {
     if (!reviewUrl || !u || !STORED_URL_ROUTES.has(strategy)) return false;
     return require('./url-change-invariant').urlCanonicallyChanged(u, reviewUrl);

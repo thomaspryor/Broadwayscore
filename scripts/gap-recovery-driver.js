@@ -147,14 +147,9 @@ function planCandidates({ dir, shows, outlets, ledgerIndex, runGates }) {
       // The permanent / policy reasons come first so backoff never hides them (BRO-7942).
       const e = baseEligible(strategy);
       if (!e.ok && PERMANENT_SKIPS.test(String(e.reason || ''))) return e;
-      // BRO-8736: a route tried K times cleanly with nothing found is not planned again
-      // (historic), or re-checked monthly (recent). Ahead of cooldowns, so an exhausted
-      // route reads as exhausted, not as waiting.
-      const ex = RE.exhaustionGate(live, strategy, { recency: row.dateKnown === false ? null : row.recency, reviewUrl: review.url || null });
-      if (!ex.ok) return ex;
-      if (!e.ok) return e;
-      // BRO-7942: per-review, per-strategy exponential backoff after no gain; two
-      // identical refetches prove the text is complete (no third one).
+      // BRO-7942: two identical refetches prove the text is complete (no third one).
+      // The complete-text proofs come before route exhaustion (BRO-8736 ship-check): a text that
+      // is already whole is closed by gap-close-corroborated, never sent to the owner as unfindable.
       if (strategy === 'REFETCH_FREE') {
         const proof = PO.identicalRefetchProof(live, { reviewUrl: review.url || null });
         if (proof.ok) return { ok: false, reason: 'identical_refetch_complete' };
@@ -167,6 +162,13 @@ function planCandidates({ dir, shows, outlets, ledgerIndex, runGates }) {
       const sp = PO.subscriberReadProof(live, { reviewUrl: review.url || null, storedText: review.fullText });
       if (sp.kind === 'complete') return { ok: false, reason: 'subscriber_read_complete' };
       if (sp.kind === 'wrong_page' && strategy !== 'BROWSER_SESSION' && ['REFETCH_FREE', 'ARCHIVE', 'PAID_FETCH'].includes(strategy)) return { ok: false, reason: 'subscriber_read_wrong_page' };
+      // BRO-8736: a route tried K times cleanly with nothing found is not planned again
+      // (historic), or re-checked monthly (recent). Ahead of cooldowns and backoff, so an
+      // exhausted route reads as exhausted, not as waiting.
+      const ex = RE.exhaustionGate(live, strategy, { recency: row.dateKnown === false ? null : row.recency, reviewUrl: review.url || null });
+      if (!ex.ok) return ex;
+      if (!e.ok) return e;
+      // BRO-7942: per-review, per-strategy exponential backoff after no gain.
       const bo = PO.backoffGate(live, strategy, { reviewUrl: review.url || null, baseH: Number(process.env.GAP_BACKOFF_BASE_H) || undefined });
       if (!bo.ok) return { ok: false, reason: bo.reason };
       return e;
