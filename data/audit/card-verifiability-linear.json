@@ -1,68 +1,27 @@
 {
-  "generatedAt": "2026-12-02T00:13:16.418Z",
-  "total": 519,
-  "armedCount": 507,
-  "refusedCount": 12,
+  "generatedAt": "2026-12-03T02:51:00.522Z",
+  "total": 514,
+  "armedCount": 510,
+  "refusedCount": 4,
   "byKind": {
-    "shape": 10,
-    "no-command": 1,
-    "mutating-flag": 1
+    "shape": 3,
+    "no-command": 1
   },
   "refused": [
     {
-      "id": "BRO-8644",
-      "name": "City hub audit boston-ma 2026-W49: 4 new finding(s)",
+      "id": "BRO-8704",
+      "name": "Recurring session friction: hook:pre:Bash",
       "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8644/city-hub-audit-boston-ma-2026-w49-4-new-findings",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/city-hub-weekly-audit.js --city=boston-ma --no-llm --dry-run --open)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8704/recurring-session-friction-hookprebash",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/lib/session-retro.js --rollup --days=7)",
       "kind": "shape"
     },
     {
-      "id": "BRO-8643",
-      "name": "City hub audit san-diego-ca 2026-W49: 3 new finding(s)",
+      "id": "BRO-8678",
+      "name": "Pull quotes: 23 reviews whose LLM quote was rejected too-long ship a fallback line (Inter Alia Talkin' Broadway showed plot summary)",
       "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8643/city-hub-audit-san-diego-ca-2026-w49-3-new-findings",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/city-hub-weekly-audit.js --city=san-diego-ca --no-llm --dry-run --open)",
-      "kind": "shape"
-    },
-    {
-      "id": "BRO-8642",
-      "name": "City hub audit los-angeles-ca 2026-W49: 4 new finding(s)",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8642/city-hub-audit-los-angeles-ca-2026-w49-4-new-findings",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/city-hub-weekly-audit.js --city=los-angeles-ca --no-llm --dry-run --open)",
-      "kind": "shape"
-    },
-    {
-      "id": "BRO-8641",
-      "name": "City hub audit washington-dc 2026-W49: 2 new finding(s)",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8641/city-hub-audit-washington-dc-2026-w49-2-new-findings",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/city-hub-weekly-audit.js --city=washington-dc --no-llm --dry-run --open)",
-      "kind": "shape"
-    },
-    {
-      "id": "BRO-8640",
-      "name": "City hub audit chicago-il 2026-W49: 2 new finding(s)",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8640/city-hub-audit-chicago-il-2026-w49-2-new-findings",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/city-hub-weekly-audit.js --city=chicago-il --no-llm --dry-run --open)",
-      "kind": "shape"
-    },
-    {
-      "id": "BRO-8636",
-      "name": "Repair aggregator-url review files, batch 2+ (353 left after BRO-8593 batch 1)",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8636/repair-aggregator-url-review-files-batch-2-353-left-after-bro-8593",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/audit-coverage-slot-drops.js --dir=data/review-texts | grep -c ^aggregator-url)",
-      "kind": "shape"
-    },
-    {
-      "id": "BRO-8521",
-      "name": "Probe feeds for outlets that keep missing the first pass and have no listing entry (BRO-8509 cousins)",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8521/probe-feeds-for-outlets-that-keep-missing-the-first-pass-and-have-no",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node --test scripts/outlet-listing-poller\\*.test.mjs)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8678/pull-quotes-23-reviews-whose-llm-quote-was-rejected-too-long-ship-a",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node -e \"const fs=require('fs');let n=0;for(const d of fs.readdirSync('data/review-texts')){try{for(const f of fs.readdi)",
       "kind": "shape"
     },
     {
@@ -74,79 +33,46 @@
       "kind": "no-command"
     },
     {
-      "id": "BRO-8444",
-      "name": "Fix scheduled run: commercial-broadway-journal-sweep.yml red (HTTP 400 from broadwayjournal.com archive API)",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8444/fix-scheduled-run-commercial-broadway-journal-sweepyml-red-http-400",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node --test scripts/*broadway-journal*.test.\\* 2>&1 | tail -3)",
-      "kind": "shape"
-    },
-    {
-      "id": "BRO-8443",
-      "name": "Fix scheduled run: clear-stale-suspected-misattribution-flags.yml refuses 55 flags (>25 cap)",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8443/fix-scheduled-run-clear-stale-suspected-misattribution-flagsyml",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node --test scripts/lib/*misattribution*.test.\\* 2>&1 | tail -3)",
-      "kind": "shape"
-    },
-    {
       "id": "BRO-8442",
       "name": "Fix scheduled run: check-corpus-drift.yml red (gen-batches: 1 gap row fits no prompt group)",
       "priority": null,
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8442/fix-scheduled-run-check-corpus-driftyml-red-gen-batches-1-gap-row-fits",
       "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node --test scripts/research-prompts/ 2>&1 | tail -3)",
       "kind": "shape"
-    },
-    {
-      "id": "BRO-6705",
-      "name": "Recover 24 real reviews hidden by a wrong LLM not_a_review verdict (BRO-6689 sweep)",
-      "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-6705/recover-24-real-reviews-hidden-by-a-wrong-llm-not-a-review-verdict-bro",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/audit-show-review-gap.js --help)",
-      "kind": "mutating-flag"
     }
   ],
   "ownerJudgmentLimbo": {
-    "total": 347,
-    "checked": 347,
+    "total": 342,
+    "checked": 342,
     "complete": true,
     "cards": []
   },
   "missingCheckPaths": [
     {
-      "id": "BRO-8633",
-      "name": "Wrong score for UK Theatre Web review on The Silence and the Noise (5 stars shown as 70)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8633/wrong-score-for-uk-theatre-web-review-on-the-silence-and-the-noise-5",
-      "cmd": "node scripts/audit-star-score-bands.js",
+      "id": "BRO-8716",
+      "name": "StubHub price refresh: 8 of 15 shows fail on redirected links; Oliver link points at a band",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8716/stubhub-price-refresh-8-of-15-shows-fail-on-redirected-links-oliver",
+      "cmd": "node --test scripts/lib/stubhub-redirect-guard.test.mjs",
       "missingPaths": [
-        "scripts/audit-star-score-bands.js"
+        "scripts/lib/stubhub-redirect-guard.test.mjs"
       ]
     },
     {
-      "id": "BRO-8632",
-      "name": "P2: ~22 recovered review texts lost and reopened per night; find and fix what overwrites them",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8632/p2-22-recovered-review-texts-lost-and-reopened-per-night-find-and-fix",
-      "cmd": "node --test scripts/lib/gap-reopen-cause.test.mjs",
+      "id": "BRO-8714",
+      "name": "Cross-market priorRuns leak other-country reviews onto US shows (Bigfoot London BWW review)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8714/cross-market-priorruns-leak-other-country-reviews-onto-us-shows",
+      "cmd": "node --test tests/unit/prior-run-market.test.mjs",
       "missingPaths": [
-        "scripts/lib/gap-reopen-cause.test.mjs"
+        "tests/unit/prior-run-market.test.mjs"
       ]
     },
     {
-      "id": "BRO-8629",
-      "name": "P2: WSJ owner-login recovery 4/16, fix adapter to clear the enable bar",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8629/p2-wsj-owner-login-recovery-416-fix-adapter-to-clear-the-enable-bar",
-      "cmd": "node --test scripts/lib/wsj-browser-extract.test.mjs",
+      "id": "BRO-8713",
+      "name": "Actors Shakespeare Project season page returns a 4 KB JS shell to every fetch tier",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8713/actors-shakespeare-project-season-page-returns-a-4-kb-js-shell-to",
+      "cmd": "node --test scripts/lib/asp-season-source.test.mjs",
       "missingPaths": [
-        "scripts/lib/wsj-browser-extract.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-8577",
-      "name": "Byline data cleanup: Ross Two, Anton Chekhov, blog defaultCritic (split from BRO-8564)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8577/byline-data-cleanup-ross-two-anton-chekhov-blog-defaultcritic-split",
-      "cmd": "node --test tests/unit/byline-data-cleanup.test.mjs",
-      "missingPaths": [
-        "tests/unit/byline-data-cleanup.test.mjs"
+        "scripts/lib/asp-season-source.test.mjs"
       ]
     },
     {
@@ -165,15 +91,6 @@
       "cmd": "node --test scripts/search-zero-results-rate.test.mjs",
       "missingPaths": [
         "scripts/search-zero-results-rate.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-8568",
-      "name": "Earliest-pass probe says 'never' for alert families resolved by their own scheduled producer (land, coverage-holes, cron-fire-rate, corpus-drift, ...)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8568/earliest-pass-probe-says-never-for-alert-families-resolved-by-their",
-      "cmd": "node --test scripts/lib/earliest-pass-families.test.mjs",
-      "missingPaths": [
-        "scripts/lib/earliest-pass-families.test.mjs"
       ]
     },
     {
@@ -219,15 +136,6 @@
       "cmd": "test -f scripts/lib/isabella-weekly-job.test.mjs",
       "missingPaths": [
         "scripts/lib/isabella-weekly-job.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-8281",
-      "name": "Cost review: hosting and small tools (Vercel, Resend, Expo, others)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8281/cost-review-hosting-and-small-tools-vercel-resend-expo-others",
-      "cmd": "test -f scripts/hosting-cost-review.md",
-      "missingPaths": [
-        "scripts/hosting-cost-review.md"
       ]
     },
     {
@@ -291,6 +199,15 @@
       "cmd": "node --test scripts/e2e-gate.test.mjs",
       "missingPaths": [
         "scripts/e2e-gate.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8002",
+      "name": "Check the 2026-11-22 Maestro nightly passed the Home Browse-all flows (BRO-7988 follow-up)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8002/check-the-2026-11-22-maestro-nightly-passed-the-home-browse-all-flows",
+      "cmd": "node --test tests/unit/home-list.test.mjs",
+      "missingPaths": [
+        "tests/unit/home-list.test.mjs"
       ]
     },
     {
