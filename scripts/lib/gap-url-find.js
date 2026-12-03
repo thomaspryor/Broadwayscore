@@ -369,6 +369,12 @@ function aggregatorFilesFor(showId, archiveDir, deps) {
  * Run one method for one review. Returns {method, candidates[], error?, cost}.
  * `ctx` = { review, show, title, profile, hosts, archiveDir, templates, serpKeys, allowPaid }
  */
+// BRO-8721: URL_FIND's SERP retry queries (url-discovery urlFindVariantQuery).
+// GAP_URL_FIND_SERP_VARIANTS=0 turns them off.
+function serpQueryVariants(env = process.env) {
+  return String(env.GAP_URL_FIND_SERP_VARIANTS || '1').trim() === '0' ? [] : ['surname', 'bare'];
+}
+
 async function runMethod(method, ctx, deps = defaultDeps()) {
   const { review, show, title, profile } = ctx;
   const res = { method, candidates: [], tried: [], error: null, paid: 0 };
@@ -439,8 +445,17 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
       const { scrapingBeeKey = '', brightDataKey = '' } = ctx.serpKeys || {};
       if (!scrapingBeeKey && !brightDataKey) { res.error = 'no_serp_key'; return res; }
       res.paid++;
-      const found = await deps.discoverCorrectUrl({ showId: review.showId, outletId: review.outletId, outlet: review.outlet, url: '', criticName: review.criticName, source: review.source }, scrapingBeeKey, { brightDataKey });
+      const target = { showId: review.showId, outletId: review.outletId, outlet: review.outlet, url: '', criticName: review.criticName, source: review.source };
+      // BRO-8721: urlFind resolves Google's opaque result links; when the first
+      // search finds nothing usable, retry without "review"/"Broadway"/year
+      // (title + critic surname, then the title alone). First hit wins.
+      let found = await deps.discoverCorrectUrl(target, scrapingBeeKey, { brightDataKey, urlFind: true });
       res.tried.push('discoverCorrectUrl');
+      for (const queryVariant of serpQueryVariants()) {
+        if (found) break;
+        found = await deps.discoverCorrectUrl(target, scrapingBeeKey, { brightDataKey, urlFind: true, queryVariant });
+        res.tried.push(`discoverCorrectUrl:${queryVariant}`);
+      }
       if (found === '__SERP_UNAVAILABLE__') res.error = 'serp_unavailable';
       else if (found) res.candidates.push({ url: typeof found === 'string' ? found : found.url });
     } else if (method === 'SLUG_GUESS') {
@@ -1039,7 +1054,7 @@ function recommendUrlFindBudget({ backlog, serpYield, minSample = 40, floor = 0.
 
 module.exports = {
   stripDefaultPort, urlFindSerpYield, recommendUrlFindBudget, URL_FIND_BASE_BUDGET,
-  urlFindPriority,
+  urlFindPriority, serpQueryVariants,
   planUrlFindWork,
   fallbackUrlFindSlot,
   probeLedgerRow,

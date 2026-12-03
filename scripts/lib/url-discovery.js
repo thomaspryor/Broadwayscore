@@ -540,19 +540,35 @@ async function _serpViaScrapingdog(query, log, dateRange, geo, preferSpeed, page
       // token now. Recover the page URL from the result's other fields, else
       // drop it and report the count so the chain does not take an all-token
       // answer as "Google found nothing".
-      const out = [];
+      // BRO-8721: with resolveOpaque (URL_FIND only) the tokens are kept in
+      // place and resolved by a paced GET (serp-opaque-resolve.js); the ones
+      // left unresolved are dropped as before.
+      let rows = [];
       for (const r of organic.slice(0, 10)) {
         const resolved = resolveSerpLink(r);
-        if (!resolved) { callAttempt.opaque = (callAttempt.opaque || 0) + 1; continue; }
+        const base = { title: r.title || '', snippet: r.description || r.snippet || '' };
+        if (!resolved) {
+          const token = r.link || r.url || r.redirect_link || '';
+          if (callAttempt.resolveOpaque && token) rows.push({ ...base, url: token, displayed_link: r.displayed_link || '', _token: true });
+          else callAttempt.opaque = (callAttempt.opaque || 0) + 1;
+          continue;
+        }
         if (resolved.url !== (r.link || r.url)) callAttempt.recovered = (callAttempt.recovered || 0) + 1;
-        out.push({
-          url: resolved.url,
-          title: r.title || '',
-          snippet: r.description || r.snippet || '',
-          ...(resolved.reconstructed ? { urlReconstructed: true } : {}),
-        });
+        rows.push({ ...base, url: resolved.url, ...(resolved.reconstructed ? { urlReconstructed: true } : {}) });
       }
-      if (callAttempt.opaque || callAttempt.recovered) log(`    ⚠ Scrapingdog SERP: opaque Google redirect links: ${callAttempt.recovered || 0} recovered, ${callAttempt.opaque || 0} dropped (no recoverable target)`);
+      if (rows.some((x) => x._token)) {
+        const rr = await require('./serp-opaque-resolve').resolveOpaqueResults(rows, query);
+        callAttempt.tokenResolved = (callAttempt.tokenResolved || 0) + rr.resolved;
+        callAttempt.unresolvedWorth = (callAttempt.unresolvedWorth || 0) + rr.unresolvedWorth;
+        rows = rr.results;
+      }
+      const out = [];
+      for (const x of rows) {
+        if (x._token && !x.tokenResolved) { callAttempt.opaque = (callAttempt.opaque || 0) + 1; continue; }
+        const { _token, displayed_link, ...row } = x; // eslint-disable-line no-unused-vars
+        out.push(row);
+      }
+      if (callAttempt.opaque || callAttempt.recovered || callAttempt.tokenResolved) log(`    ⚠ Scrapingdog SERP: opaque Google redirect links: ${callAttempt.recovered || 0} recovered, ${callAttempt.tokenResolved || 0} resolved by redirect, ${callAttempt.opaque || 0} dropped (no recoverable target)`);
       return out;
     } catch (error) {
       lastError = error;
@@ -986,6 +1002,12 @@ async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRan
   const secondOpinion = !(chainOpts && chainOpts.secondOpinion === false);
   // BRO-8323: gather-reviews' non-Broadway press-night passes use the 2.5h gather store; everything else the poller's 45-min one.
   const _negStore = chainOpts && chainOpts.negativeCacheStore === 'gather' ? _serpGatherNegativeCache : _serpNegativeCache;
+  // BRO-8721: resolve Google's opaque click tokens (paced GETs). Opt-in (URL_FIND),
+  // and never on a fast or press-night flow, which must not wait on pacing.
+  const _resolveOpaque = !!(chainOpts && chainOpts.resolveOpaque) && !preferSpeed && emptyAuthoritative !== false;
+  // Relevant tokens left unresolved (breaker/cap/busy): the answer is
+  // incomplete, so it is never written to the 24h cache.
+  let _unresolvedWorth = 0;
   // BRO-7531: on emptyAuthoritative:false flows a `site:` answer with zero
   // on-domain results is Google's "no exact match" filler, i.e. an empty in
   // disguise. Never serve it from, or write it to, the 24h cache there.
@@ -1010,6 +1032,8 @@ async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRan
   const cacheOpts = {
     geo: resolvedGeo,
     ...(_marketSkips.size ? { nosb: '1' } : {}),
+    // BRO-8721: answers with resolved tokens hold more results; keep them apart.
+    ...(_resolveOpaque ? { ro: '1' } : {}),
     dateMin: dateRange ? dateRange.dateMin.toISOString().split('T')[0] : '',
     dateMax: dateRange ? _weeklyBucket(dateRange.dateMax) : '',
     // Page MUST be part of the key or page 2/3 of a paginated sweep returns
@@ -1090,7 +1114,7 @@ async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRan
   // BRO-6867: Scrapingdog's request went out and came back (any readable shape).
   let _sdAnswered = false;
   if (USE_SCRAPINGDOG && SCRAPINGDOG_API_KEY && !_skips.has('scrapingdog')) {
-    let sdAttempt = {};
+    let sdAttempt = { resolveOpaque: _resolveOpaque };
     let sdResults = await _serpViaScrapingdog(query, log, dateRange, resolvedGeo, preferSpeed, page, sdAttempt);
     // BRO-7531: one same-vendor re-ask (5 credits, same yield as a first ask) in
     // two cases. (1) Scrapingdog ignored the site: filter (roughly 1 ask in 3)
@@ -1103,7 +1127,7 @@ async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRan
     const _reaskEmpty = !_reaskIgnored && shouldReaskEmptyWithoutSecondOpinion(sdResults, emptyAuthoritative, secondOpinion, sdAttempt.opaque);
     if (_reaskIgnored || _reaskEmpty) {
       const why = _reaskIgnored ? 'site: filter was ignored (all results off-domain)' : '0 results and no second opinion for this market';
-      const reAttempt = {};
+      const reAttempt = { resolveOpaque: _resolveOpaque };
       const again = await _serpViaScrapingdog(query, log, dateRange, resolvedGeo, preferSpeed, page, reAttempt);
       if (preferReaskAnswer(query, again, domainMatchesExpected)) {
         log(`    ↻ Scrapingdog SERP: ${why} — re-ask returned ${_reaskIgnored ? 'on-domain ' : ''}results`);
@@ -1116,7 +1140,7 @@ async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRan
     }
     if (sdResults && sdResults.length > 0) {
       if (!_offDomainOnly(sdResults)) {
-        _serpCache.set(query, cacheOpts, { results: sdResults, provider: 'scrapingdog' });
+        if (!(sdAttempt.unresolvedWorth > 0)) _serpCache.set(query, cacheOpts, { results: sdResults, provider: 'scrapingdog' });
         return { results: sdResults, provider: 'scrapingdog' };
       }
       if (!shouldEscalateOffDomainAnswer(true, emptyAuthoritative, secondOpinion)) {
@@ -1194,13 +1218,18 @@ async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRan
   // Tokens dropped here make an empty answer "unreadable", not "nothing found",
   // so such an empty answer is never cached (see shouldCache below).
   let _tokensDropped = 0;
-  const _readable = (rs) => {
+  const _readable = async (rs) => {
     if (!Array.isArray(rs)) return rs;
+    if (_resolveOpaque) {
+      const rr = await require('./serp-opaque-resolve').resolveOpaqueResults(rs, query);
+      _unresolvedWorth += rr.unresolvedWorth;
+      rs = rr.results;
+    }
     const d = dropUnresolvableSerpResults(rs);
     _tokensDropped += d.dropped;
     return d.results;
   };
-  let results = _readable(await withSpendFallback(_fallbackFrom, () => _withGeo(primary.fn)(query, primary.key, log, dateRange)));
+  let results = await _readable(await withSpendFallback(_fallbackFrom, () => _withGeo(primary.fn)(query, primary.key, log, dateRange)));
   let provider = primary.name;
   // BRO-7531, widened by BRO-6867 (owner option A): on a press-night flow, when
   // Scrapingdog answered at all (empty, filler or opaque links) and
@@ -1219,7 +1248,7 @@ async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRan
   const _auditThird = _skipThird && shouldAuditThirdOpinion();
   const _thirdSkipped = !!fallback && _skipThird && !_auditThird;
   if (fallback && _primaryEmpty && (!_skipThird || _auditThird)) {
-    const fbResults = _readable(await withSpendFallback(primary.key ? primary.name : _fallbackFrom, () => _withGeo(fallback.fn)(query, fallback.key, log, dateRange)));
+    const fbResults = await _readable(await withSpendFallback(primary.key ? primary.name : _fallbackFrom, () => _withGeo(fallback.fn)(query, fallback.key, log, dateRange)));
     if (fbResults && fbResults.length > 0) {
       if (_auditThird && !_offDomainOnly(fbResults)) {
         console.warn(`THIRD-OPINION-HIT [${fallback.name}] found ${fbResults.length} result(s) after Scrapingdog and ${primary.name} answered with nothing: ${query}`);
@@ -1254,6 +1283,7 @@ async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRan
   // run's SB fallback for the cache TTL (cache poisoning across modes).
   const _resultsOffDomainOnly = results !== null && _offDomainOnly(results);
   const shouldCache = results !== null
+    && !(_unresolvedWorth > 0)
     && !_resultsOffDomainOnly
     && !(_tokensDropped > 0 && results.length === 0)
     && !(emptyAuthoritative === false && results.length === 0)
@@ -1302,6 +1332,37 @@ async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRan
  * @param {boolean} [options.secondOpinion] - Default true. Set false (with emptyAuthoritative:false) to accept a clean Scrapingdog empty for this call without re-asking ScrapingBee/Bright Data; the empty is still never written to the 24h cache. Policy: scripts/lib/serp-second-opinion-policy.js (BRO-7531).
  * @returns {string|null|'__SERP_UNAVAILABLE__'|{url: string, serpTitle: string}} - Discovered URL (or object if returnMetadata)
  */
+/**
+ * BRO-8721: URL_FIND's retry queries after the first finds nothing usable.
+ * 'surname': site + quoted title + critic surname; 'bare': site + quoted title.
+ * Neither carries "review" / "Broadway" / the year. Pure; null = not applicable.
+ */
+function urlFindVariantQuery(variant, { siteClause = '', serpTitle, outletName = '', criticName = '' }) {
+  if (!serpTitle) return null;
+  const scope = siteClause ? `${siteClause} "${serpTitle}"` : `"${serpTitle}" "${outletName}"`;
+  if (variant === 'surname') {
+    const surname = String(criticName || '').trim().split(/\s+/).pop();
+    return surname && surname.length >= 2 ? `${scope} ${surname}` : null;
+  }
+  if (variant === 'bare') return scope;
+  return null;
+}
+const URL_FIND_VARIANTS = Object.freeze(['surname', 'bare']);
+
+/**
+ * BRO-8721 (urlFind only): the result's snippet says it is a review: a theatre
+ * review word, or the critic's full name ("..., Helen Shaw writes."). The New
+ * Yorker's "Tom Stoppard Resurrects the Past in Leopoldstadt" at /magazine/
+ * carries none in its title or URL. Pure.
+ */
+function snippetSignalsReview(snippet, criticName) {
+  const s = String(snippet || '').toLowerCase();
+  if (!s) return false;
+  if (/\b(?:review|reviewed|theat(?:er|re)|stage[sd]?|staging|musical|broadway|west end|playwright|production|revival|directed by|performance)\b/.test(s)) return true;
+  const name = String(criticName || '').trim().toLowerCase();
+  return name.includes(' ') && s.includes(name);
+}
+
 async function discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
   // Attribute every query variant and provider attempt to the requested outlet
   // and show. The shared async context also preserves fallback_from and keeps
@@ -1334,7 +1395,12 @@ async function _discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
   const emptyAuthoritative = options.emptyAuthoritative !== false;
   const negativeCacheTtlMs = options.negativeCacheTtlMs || null;
   // BRO-7531: see serp-second-opinion-policy.js. Default keeps the second opinion.
-  const chainOpts = { secondOpinion: options.secondOpinion !== false, negativeCacheStore: options.negativeCacheStore || null };
+  // BRO-8721 urlFind (gap-recovery URL_FIND, whose fetch + acceptance gate
+  // proves every candidate): resolve opaque Google tokens, read all 10
+  // results, and take a review signal from the snippet too.
+  const urlFindMode = options.urlFind === true;
+  const queryVariant = urlFindMode ? (options.queryVariant || null) : null;
+  const chainOpts = { secondOpinion: options.secondOpinion !== false, negativeCacheStore: options.negativeCacheStore || null, resolveOpaque: urlFindMode };
 
   if (!scrapingBeeKey && !brightDataKey) return '__SERP_UNAVAILABLE__';
 
@@ -1424,7 +1490,15 @@ async function _discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
   const serpTitle = showInfo.title.replace(/\s*&\s*/g, ' and ');
 
   let query;
-  if (domain) {
+  if (queryVariant) {
+    // BRO-8721: headlines at the New Yorker, NYT, Times etc. rarely say
+    // "review", "Broadway" or the year, so URL_FIND retries without them.
+    query = urlFindVariantQuery(queryVariant, { siteClause: domain ? buildSiteClause(domain) : '', serpTitle, outletName, criticName });
+    if (!query) return null;
+    // Google's date filter misses old articles (see Fallback 3): none for a show closed >3y.
+    const closed = showInfo.closingDate ? new Date(showInfo.closingDate) : null;
+    if (closed && (Date.now() - closed.getTime()) > 3 * 365 * 24 * 3600 * 1000) dateRange = null;
+  } else if (domain) {
     query = `${buildSiteClause(domain)} "${serpTitle}"${leadActorClause} ${marketTerm}${yearClause}${criticClause}`;
   } else {
     query = `"${serpTitle}"${leadActorClause} ${marketTerm}${yearClause} "${outletName}"${criticClause}`;
@@ -1453,6 +1527,11 @@ async function _discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
   results = _dropOffDomainOnly(query, results);
 
   // oldDomain computed above (before the eligibility gate) — reused here.
+  // A URL_FIND variant is itself the retry: no fallback queries behind it (BRO-8721).
+  if (!results.length && queryVariant) {
+    log('    ✗ No search results found');
+    return null;
+  }
   if (!results.length) {
     // Fallback 1: retry with stripped title (e.g., "The Tempest" instead of "The Tempest - Globe")
     // Reviewers omit venue/subtitle suffixes, causing 0 SERP hits for the full title
@@ -1521,7 +1600,7 @@ async function _discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
   // Filter and match results
   const targetDomain = domain || oldDomain;
 
-  for (const result of results.slice(0, 5)) {
+  for (const result of results.slice(0, urlFindMode ? 10 : 5)) {
     const url = result.url || result.link;
     if (!url) continue;
 
@@ -1661,7 +1740,8 @@ async function _discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
 
     if (!titleHasShow && !urlHasShow) continue;
     const isTimeoutListing = urlDomain.includes('timeout.com') && urlLower.includes('/theater/');
-    if (!titleHasReview && !urlHasReview && !isTimeoutListing) continue;
+    const snippetHasReview = urlFindMode && snippetSignalsReview(result.snippet, criticName);
+    if (!titleHasReview && !urlHasReview && !isTimeoutListing && !snippetHasReview) continue;
 
     // Generic-title disambiguation gate (Sting 2026 incident). For a single-word /
     // ambiguous title, a bare-title substring match isn't enough proof — the result
@@ -2331,6 +2411,9 @@ module.exports = {
   scrapingdogSerpFailureDetail,
   imagesSerpChainOrder,
   serpChainOrder,
+  urlFindVariantQuery,
+  URL_FIND_VARIANTS,
+  snippetSignalsReview,
   bdSerpAsyncFallbackEnabled,
   shouldAcceptEmptyScrapingdogSerp,
   consecutiveFailureBreakerBlocked,

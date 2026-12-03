@@ -44,6 +44,8 @@ function _normOpts(opts = {}) {
     // BRO-8323: chain without ScrapingBee (non-Broadway); its empties must not answer a full chain.
     // (only when set, so every existing key is unchanged)
     ...(opts.nosb ? { nosb: '1' } : {}),
+    // BRO-8721: answers whose opaque Google tokens were resolved (URL_FIND).
+    ...(opts.ro ? { ro: '1' } : {}),
   };
 }
 
