@@ -418,9 +418,9 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
         if (w) stages.push(waybackQueries({ profile, title, window: w }));
       } else if (w) stages.push(commonCrawlQueries({ profile, title, window: w }));
       if (!stages.length) { res.tried.push('no date to anchor the search'); return res; }
-      let errors = 0; let ran = 0;
+      let errors = 0; let ran = 0; let breakerErr = null; let indexStop = false;
       for (const qs of stages) {
-        if (res.blocked) break;
+        if (res.blocked || indexStop) break;
         for (const q of qs) {
           // BRO-8690: out of time: the rest of the queries are unsearched (counted as errors, so the method stays open).
           if (outOfTime()) { ran++; errors++; res.error = `${method} method_time_budget`; continue; }
@@ -431,7 +431,13 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
             // BRO-8000: auth refusal blocks every query on this route; stop, and never read it as "no capture".
             if (e.kind === 'archive_auth_required') { res.error = 'archive_auth_required'; res.blocked = 'archive_auth_required'; errors++; break; }
             // The Common Crawl index answers 404 for "no captures": an empty result, not an outage.
-            if (method === 'COMMON_CRAWL' && e.status === 404) { txt = ''; } else { errors++; res.error = e.indexDown ? (e.breakerSkip ? 'index_down_this_run' : `${method} ${e.message} (index_down_this_run)`) : e.timeBudget ? `${method} method_time_budget` : `${method} ${e.message}`; continue; }
+            if (method === 'COMMON_CRAWL' && e.status === 404) { txt = ''; } else if (e.indexDown) {
+              // BRO-8542: the breaker is open: the rest of this review's queries would only skip. The FIRST real failure
+              // (the one that opened it, or a failed probe) is the label, never overwritten by a later bare skip or a
+              // 'partial' summary, so the method alert still sees it. Tag first so the 160-char slice keeps it.
+              errors++; if (!e.breakerSkip && !breakerErr) breakerErr = indexDownLabel(method, e);
+              res.error = breakerErr || INDEX_SKIP_LABEL; indexStop = true; break;
+            } else { errors++; res.error = e.timeBudget ? `${method} method_time_budget` : `${method} ${e.message}`; continue; }
           }
           res.candidates.push(...(method === 'WAYBACK_CDX' ? parseCdxCandidates(txt, title) : parseCcCandidates(txt, title)));
         }
@@ -439,7 +445,7 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
       // Some queries answered: the method ran, the errors are reported but
       // the method only counts as done when every query answered.
       if (!ran) res.tried.push(method === 'COMMON_CRAWL' ? 'no crawl covers the review dates' : 'no date to anchor the search');
-      if (errors && errors < ran && !res.blocked) res.error = `${method} partial: ${errors}/${ran} queries failed`;
+      if (errors && errors < ran && !res.blocked && !breakerErr) res.error = `${method} partial: ${errors}/${ran} queries failed`;
     } else if (method === 'SERP') {
       if (!ctx.allowPaid) { res.tried.push('paid search not allowed this run'); return res; }
       const { scrapingBeeKey = '', brightDataKey = '' } = ctx.serpKeys || {};
@@ -526,6 +532,9 @@ function resetIndexBreaker(b = defaultIndexBreaker) { for (const k of Object.key
 // (the same scan 504s again, and the retry doubled each slow query's cost).
 const HEAVY_FAILURE_WEIGHT = 0.5;
 const isHeavyFailure = (e) => !!e && (e.status === 504 || e.name === 'TimeoutError' || e.name === 'AbortError' || (!e.status && /aborted|timeout/i.test(String(e.message || ''))));
+const INDEX_SKIP_LABEL = 'index_down_this_run';
+/** Ledger label for the failure that opened the breaker or a failed cool-down probe (a real failed lookup, not a skip). */
+function indexDownLabel(method, e) { return `[${INDEX_SKIP_LABEL}] ${method} ${e.message}`; }
 function indexDownError() { const e = new Error('index_down_this_run'); e.indexDown = true; e.breakerSkip = true; return e; }
 async function fetchIndexWithRetry(q, deps, { tries = 2, baseMs = 10000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), method = null, now = Date.now, cooldownMs = INDEX_BREAKER_COOLDOWN_MS, maxCooldownMs = INDEX_BREAKER_MAX_COOLDOWN_MS, timeoutMs = 90000, deadlineMs = null, budget = null } = {}) {
   // budget: {deadlineMs} shared with the caller, extended by our pacing wait.
@@ -1068,7 +1077,7 @@ module.exports = {
   planUrlFindWork,
   fallbackUrlFindSlot,
   probeLedgerRow,
-  buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, METHOD_DONE, URL_FIND_POLICY, SERP_POLICY, fetchIndexWithRetry, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes,
+  buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, METHOD_DONE, URL_FIND_POLICY, SERP_POLICY, fetchIndexWithRetry, indexDownLabel, INDEX_SKIP_LABEL, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes,
   METHODS, URL_FIND_RUN_ORDER, METHOD_BUDGET_MS, methodBudgetMs, indexBreakerOpen, reserveIndexSlot, resetIndexPacing, INDEX_MIN_GAP_MS, SITEMAP_ADAPTERS, titleTokens, pathWords, slugTitleScore, dateWindow, learnOutletProfile, extractOutboundLinks,
   rankCandidates, cdxFilterToken, waybackQueries, learnTitleStartDirs, titleStartQueries, yearWindow, parseCdxCandidates, learnSlugTemplates, slugify, sitemapDays,
   parseSitemapLocs, aggregatorFilesFor, runMethod, defaultDeps, commonCrawlQueries, parseCcCandidates, setCcCollections,

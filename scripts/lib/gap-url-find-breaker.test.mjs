@@ -154,24 +154,28 @@ test('urlFindMethodErrorRates: reviews skipped while the breaker is open are not
   assert.equal(out[0].errored, 6); assert.equal(out[0].runs, 6); assert.equal(out[0].breakerSkipped, 139);
 });
 
-// Reviewer finding: the failure that opens the breaker and each failed probe must NOT read as a skip, or a sustained outage never alerts.
-test('breaker-opening and failed-probe errors reach the method alert; open-window skips do not', async () => {
-  const slow = () => { const e = new Error('HTTP 504'); e.status = 504; return e; };
+// Reviewer findings (Codex, Gemini, Claude): drive the REAL runMethod into a dead index and feed its own ledger
+// strings to the alert. Opener, failed probe and skips must each be classified right, nothing overwritten by a later skip.
+test('runMethod into a dead index: opener and probe stay real failures, skips are exempt, the alert still fires', async () => {
   let t = 0; const breaker = {};
-  const mk = (fail) => ({ indexBreaker: breaker, fetchText: async () => { if (fail) throw slow(); return ''; } });
-  const run = async (fail) => { try { await UF.fetchIndexWithRetry('q', mk(fail), { method: 'WAYBACK_CDX', now: () => t, sleep: async () => {}, tries: 1 }); return null; } catch (e) { return e; } };
-  const errs = [];
-  for (let i = 0; i < 8; i++) { const e = await run(true); if (e) errs.push(e); }
-  const label = (e) => e.indexDown ? (e.breakerSkip ? 'index_down_this_run' : `WAYBACK_CDX ${e.message} (index_down_this_run)`) : `WAYBACK_CDX ${e.message}`;
-  const opener = errs.find((e) => e.indexDown && !e.breakerSkip);
-  const skip = errs.find((e) => e.breakerSkip);
-  assert.ok(opener, 'the failure that opens the breaker is not a skip');
-  assert.ok(skip, 'later reviews in the cool-down window are skips');
-  t += 11 * 60000; // cool-down over: the probe fails and reopens
-  const probe = await run(true);
-  assert.ok(probe.indexDown && !probe.breakerSkip, 'a failed probe is a real failure');
-  const row = (e) => ({ strategy: 'URL_FIND', ts: '2026-12-03T06:00:00Z', detail: { methods: { WAYBACK_CDX: 'error' }, methodErrors: { WAYBACK_CDX: label(e) } } });
-  const rows = [...Array(6)].map(() => row(opener)).concat([...Array(100)].map(() => row(skip)));
-  const out = urlFindMethodErrorRates(rows, { nowMs: Date.parse('2026-12-03T07:00:00Z') });
-  assert.equal(out.length, 1); assert.equal(out[0].errored, 6); assert.equal(out[0].breakerSkipped, 100);
+  const deps = { fetchText: async () => { const e = new Error('HTTP 503'); e.status = 503; throw e; }, indexBreaker: breaker, indexRetry: { baseMs: 0, sleep: async () => {}, now: () => t } };
+  const ctx = { review: { showId: 'julie-west-end-2018', outletId: 'telegraph', publishDate: '2018-06-08' }, show: null, title: 'Julie',
+    profile: { hosts: ['telegraph.co.uk'], prefixes: ['telegraph.co.uk/theatre'] }, hosts: ['telegraph.co.uk'], titleDirs: [] };
+  const labels = [];
+  for (let i = 0; i < 4; i++) labels.push((await UF.runMethod('WAYBACK_CDX', ctx, deps)).error);
+  const opener = labels.find((l) => l && l.startsWith('[')); // earlier reviews fail plainly ('WAYBACK_CDX HTTP 503') until one opens it
+  assert.match(opener, /^\[index_down_this_run\] WAYBACK_CDX /, 'the review that opens the breaker keeps its real failure label');
+  assert.ok(labels.includes(UF.INDEX_SKIP_LABEL), 'later reviews in the cool-down window are bare skips');
+  const row = (err) => ({ strategy: 'URL_FIND', ts: '2026-12-03T06:00:00Z', detail: { methods: { WAYBACK_CDX: 'error' }, methodErrors: { WAYBACK_CDX: err } } });
+  const now = Date.parse('2026-12-03T07:00:00Z');
+  // one real failure + 100 skips (a short dead-index night: fewer than minRuns real rows) still alerts
+  const out = urlFindMethodErrorRates([row(opener), ...Array(100).fill(row(UF.INDEX_SKIP_LABEL))], { nowMs: now });
+  assert.equal(out.length, 1); assert.equal(out[0].errored, 1); assert.equal(out[0].breakerSkipped, 100);
+  // skips with real lookups that mostly worked (the 2026-12-03 night) do not
+  const okRows = [...Array(30)].map(() => ({ ...row(''), detail: { methods: { WAYBACK_CDX: 'no_candidates' }, methodErrors: {} } }));
+  assert.deepEqual(urlFindMethodErrorRates([row(opener), ...okRows, ...Array(100).fill(row(UF.INDEX_SKIP_LABEL))], { nowMs: now }), []);
+  // cool-down over: the probe fails, reopens, and its review carries the real label too
+  t += 11 * 60000;
+  const probe = (await UF.runMethod('WAYBACK_CDX', ctx, deps)).error;
+  assert.match(probe, /^\[index_down_this_run\] WAYBACK_CDX /);
 });

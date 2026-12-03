@@ -392,7 +392,7 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
     if (m === 'SERP' && !serpLeft) { status[m] = 'skipped_paid'; continue; }
     // BRO-8690: an open index breaker fails every query fast anyway; skip the
     // method with no call (no collinfo fetch, no pacing slot) while it is open.
-    if ((m === 'WAYBACK_CDX' || m === 'COMMON_CRAWL') && !(ufDeps && ufDeps.indexBreaker) && UF.indexBreakerOpen(m)) { status[m] = 'error'; methodErrors[m] = 'index_down_this_run'; continue; }
+    if ((m === 'WAYBACK_CDX' || m === 'COMMON_CRAWL') && !(ufDeps && ufDeps.indexBreaker) && UF.indexBreakerOpen(m)) { status[m] = 'error'; methodErrors[m] = UF.INDEX_SKIP_LABEL; continue; }
     if (m === 'COMMON_CRAWL') { try { await ensureCcCollections(UF); } catch (e) { status[m] = 'error'; methodErrors[m] = `collinfo: ${String(e.message).slice(0, 140)}`; continue; } }
     let serpHeld = false;
     if (m === 'SERP') { serpHeld = reserveUrlFindSerp(); if (!serpHeld) { status[m] = 'skipped_paid'; continue; } }

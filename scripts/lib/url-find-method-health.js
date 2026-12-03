@@ -28,8 +28,8 @@ function isMostlyAnswered(err) { const m = PARTIAL_RE.exec(String(err || '')); r
 // slow night writes hundreds of skip rows and the alert reads 85% "failed"
 // after the breaker did its job (2026-12-03 nightly: 166/195).
 // A true outage still alerts: the failure that opens the breaker and every failed probe are written as
-// '<METHOD> <message> (index_down_this_run)' (gap-url-find.js runMethod), which this anchored match leaves counted as errored.
-const isBreakerSkip = (err) => /^index_down_this_run\b/.test(String(err || ''));
+// '[index_down_this_run] <METHOD> <message>' (gap-url-find.js indexDownLabel), which this anchored match leaves counted as errored.
+const isBreakerSkip = (err) => String(err || '') === 'index_down_this_run'; // = gap-url-find INDEX_SKIP_LABEL (this file has no requires)
 function urlFindMethodErrorRates(rows, { nowMs = Date.now(), hours = 24, threshold = 0.5, minRuns = 5 } = {}) {
   const since = nowMs - hours * 3600000;
   const by = {};
@@ -51,7 +51,9 @@ function urlFindMethodErrorRates(rows, { nowMs = Date.now(), hours = 24, thresho
   }
   return Object.values(by).map((b) => ({ ...b, rate: b.runs ? b.errored / b.runs : 0 }))
     // The 403 is per publisher, so a typed block can sit under 50% across all hosts: any 5+ typed blocks a day alert too.
-    .filter((b) => b.runs >= minRuns && (b.rate > threshold || b.blocked >= minRuns)).sort((a, b) => b.rate - a.rate);
+    // A short dead-index run writes few real rows (opener + a probe per cool-down) but many skips: skips alongside
+    // all-failed real lookups prove the outage, so they stand in for the missing runs (reviewer finding, BRO-8542).
+    .filter((b) => (b.runs >= minRuns || (b.runs > 0 && b.errored === b.runs && b.breakerSkipped >= minRuns)) && (b.rate > threshold || b.blocked >= minRuns)).sort((a, b) => b.rate - a.rate);
 }
 
 
