@@ -4,7 +4,7 @@
     "audit-star-bands.js": {
       "bucket": "a",
       "rank": 1,
-      "reason": "CLAUDE.md \u00a73 star-band invariant; core data only; live run today shows 1 review out of band (scoreSource originalScore-priority0)"
+      "reason": "CLAUDE.md §3 star-band invariant; core data only; live run today shows 1 review out of band (scoreSource originalScore-priority0)"
     },
     "audit-announced-cast.js": {
       "bucket": "a",
@@ -497,6 +497,11 @@
       "bucket": "b",
       "rank": 0,
       "reason": "BRO-8326 corpus sweep for stored quotes from another show's passage; needs the private review-texts corpus; the CI class guard is scripts/lib/pull-quote-other-show.test.mjs and the rebuild enforces the rule itself"
+    },
+    "audit-us-local-hubs.js": {
+      "bucket": "b",
+      "rank": 0,
+      "reason": "BRO-8455 read-only US city-hub hygiene audit (roundup excerpts, open runs, non-pro rows, season pages); needs the private review-texts corpus, run on demand and as the BRO-8455 acceptance check. Logic is covered by scripts/lib/us-local-hub-audit.test.mjs, which CI runs."
     }
   }
 }

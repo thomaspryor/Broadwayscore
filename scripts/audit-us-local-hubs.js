@@ -13,6 +13,7 @@ require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 const A = require('./lib/us-local-hub-audit');
+const { isReviewTextFile } = require('./lib/review-text-sidecars');
 
 const ROOT = path.join(__dirname, '..');
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
@@ -31,7 +32,7 @@ if (fs.existsSync(rtDir)) {
     const d = path.join(rtDir, s.id);
     if (!fs.existsSync(d)) continue;
     for (const f of fs.readdirSync(d)) {
-      if (!f.endsWith('.json') || f === 'failed-fetches.json') continue;
+      if (!isReviewTextFile(f)) continue;
       try { files.push({ showId: s.id, file: f, filePath: path.join(d, f), data: JSON.parse(fs.readFileSync(path.join(d, f), 'utf8')) }); } catch { /* unreadable file: other audits own it */ }
     }
   }
