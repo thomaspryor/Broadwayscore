@@ -1,47 +1,29 @@
 {
-  "updatedAt": "2026-12-03T11:24:00.645Z",
-  "processed": 52,
-  "failed": 38,
-  "successRate": "57.8%",
+  "updatedAt": "2026-12-03T11:37:32.362Z",
+  "processed": 2,
+  "failed": 3,
+  "successRate": "40.0%",
   "tierBreakdown": {
-    "playwright": 43,
+    "playwright": 2,
     "amp": 0,
-    "browserbase": 5,
+    "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 4,
+    "scrapingdog": 0,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 21,
-    "archive": 6
+    "archiveToday": 2,
+    "archive": 0
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
-      "t": "2026-12-03T11:02:52.689Z",
+      "t": "2026-12-03T11:35:45.866Z",
       "event": "bb-session",
-      "session": "bba61d16",
-      "url": "https://broadwaybaby.com/shows/kate-allie-and-the-86-mets/830220"
+      "session": "c004b50d",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
     },
     {
-      "t": "2026-12-03T11:06:24.685Z",
-      "event": "bb-session",
-      "session": "1c43bd65",
-      "url": "https://broadwaybaby.com/shows/the-second-best-school-shooting/836812"
-    },
-    {
-      "t": "2026-12-03T11:13:44.515Z",
-      "event": "bb-session",
-      "session": "d98b7b2e",
-      "url": "http://www.publictheater.org/"
-    },
-    {
-      "t": "2026-12-03T11:16:29.962Z",
-      "event": "bb-session",
-      "session": "e8192c5b",
-      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
-    },
-    {
-      "t": "2026-12-03T11:16:30.081Z",
+      "t": "2026-12-03T11:35:46.713Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }
