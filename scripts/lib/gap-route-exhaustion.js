@@ -15,7 +15,8 @@
  *   ARCHIVE       2  archive_empty, or a copy the gate refused
  *   REFETCH_FREE  3  the page answered and the gate refused it
  *   PAID_FETCH    2  same
- * URL_FIND also needs every method (Wayback, Common Crawl, ...) to have answered on at least one pass.
+ * URL_FIND also needs every method (Wayback, Common Crawl, ...) to have answered on at least one pass,
+ * or (archive indexes only) to have failed on 4+ nights spread over 14+ days (INDEX_UNAVAILABLE_*).
  * Routes not listed (BROWSER_SESSION, URL_REDISCOVER, AGG_LINK) are never exhausted here.
  *
  * Config changes re-open a route for ONE more pass (like BRO-7943 route fingerprints
@@ -29,7 +30,7 @@
  * on a recent show is re-checked at most every RECENT_RECHECK_DAYS days.
  */
 
-const ROUTE_EXHAUSTION_VERSION = 1;
+const ROUTE_EXHAUSTION_VERSION = 2; // 2: a long-failing archive index counts as unavailable (2026-12-03)
 const ROUTE_EXHAUSTION = Object.freeze({
   URL_FIND: Object.freeze({ k: 3, since: '2026-11-09' }),
   ARCHIVE: Object.freeze({ k: 2, since: '2026-11-09' }),
@@ -47,6 +48,18 @@ const URL_FIND_NOT_FOUND = new Set(['url_not_found', 'url_not_found_all_methods'
 const STORED_URL_ROUTES = new Set(['REFETCH_FREE', 'ARCHIVE', 'PAID_FETCH']);
 const GAIN = new Set(['recovered', 'pending_push']);
 const URL_FIND_FOUND = new Set(['found', 'found_unreadable', 'more_candidates']);
+// An archive index (Wayback CDX, Common Crawl) that failed on INDEX_UNAVAILABLE_MIN_NIGHTS
+// different nights spread over INDEX_UNAVAILABLE_SPAN_DAYS days is unavailable for this
+// review, not unanswered: since 2026-11-14 the Internet Archive refuses some publishers
+// outright (archive-cdx.js) and answers others with 503 "Temporarily Offline" for days.
+// Measured 2026-12-03: 1,419 of 2,685 historic URL_FIND reviews sit on outlets whose
+// Wayback lookup never answered once, so "every method answered" kept them open forever.
+// Outages seen so far lasted <= 5 days (11-26..11-30), hence two weeks. The review still
+// goes to the owner batch (gap-terminal NOT_FINDABLE) with this stated in its evidence.
+const INDEX_METHODS = new Set(['WAYBACK_CDX', 'COMMON_CRAWL']);
+const INDEX_FAILED = new Set(['error', 'archive_auth_required']);
+const INDEX_UNAVAILABLE_MIN_NIGHTS = 4;
+const INDEX_UNAVAILABLE_SPAN_DAYS = 14;
 
 const ms = (v) => { const t = Date.parse(v || ''); return Number.isFinite(t) ? t : 0; };
 
@@ -110,8 +123,16 @@ function routeExhaustion(liveRows, strategy, { reviewUrl = null } = {}) {
   let clean = 0; let current = 0; let lastCleanTs = null;
   const evidence = [];
   const answered = new Set(); // URL_FIND: methods that answered on at least one clean pass
+  const failedDays = new Map(); // URL_FIND: index method -> UTC days its lookup failed
   for (const r of mine.slice(start)) {
     if (changed(r.url)) continue; // attempts on a url the review no longer carries prove nothing about this one
+    if (strategy === 'URL_FIND') {
+      for (const [m, st] of Object.entries((r.detail && r.detail.methods) || {})) {
+        if (!INDEX_METHODS.has(m) || !INDEX_FAILED.has(st) || !ms(r.ts)) continue;
+        if (!failedDays.has(m)) failedDays.set(m, new Set());
+        failedDays.get(m).add(String(r.ts).slice(0, 10));
+      }
+    }
     const a = cleanAttempt(r);
     if (!a.clean) continue;
     clean++;
@@ -123,9 +144,20 @@ function routeExhaustion(liveRows, strategy, { reviewUrl = null } = {}) {
   // URL_FIND: every method must have answered on at least one of the passes. Replay of the
   // ledger (2026-12-03): every link found after an earlier failed search came on a night the
   // Wayback / Common Crawl index had errored on the earlier passes.
-  const unanswered = strategy === 'URL_FIND' ? urlFindLib().METHODS.filter((m) => !answered.has(m)) : [];
+  const unavailable = [];
+  const unavailableEvidence = [];
+  if (strategy === 'URL_FIND') {
+    for (const m of urlFindLib().METHODS) {
+      const days = [...(failedDays.get(m) || [])].sort();
+      if (answered.has(m) || days.length < INDEX_UNAVAILABLE_MIN_NIGHTS) continue;
+      if (ms(days[days.length - 1]) - ms(days[0]) < INDEX_UNAVAILABLE_SPAN_DAYS * 864e5) continue;
+      unavailable.push(m);
+      unavailableEvidence.push(`${m}: unavailable, its lookup failed on ${days.length} nights from ${days[0]} to ${days[days.length - 1]} (archive refused or offline)`);
+    }
+  }
+  const unanswered = strategy === 'URL_FIND' ? urlFindLib().METHODS.filter((m) => !answered.has(m) && !unavailable.includes(m)) : [];
   const exhausted = clean >= cfg.k && current >= 1 && !unanswered.length;
-  return { tracked: true, exhausted, clean, k: cfg.k, lastCleanTs, unanswered, evidence: evidence.slice(-cfg.k) };
+  return { tracked: true, exhausted, clean, k: cfg.k, lastCleanTs, unanswered, unavailable, evidence: [...evidence.slice(-cfg.k), ...unavailableEvidence] };
 }
 
 /**
@@ -145,4 +177,4 @@ function exhaustionGate(liveRows, strategy, { recency = null, reviewUrl = null, 
   return { ok: false, reason: RECHECK_REASON };
 }
 
-module.exports = { ROUTE_EXHAUSTION_VERSION, ROUTE_EXHAUSTION, RECENT_RECHECK_DAYS, EXHAUSTED_REASON, RECHECK_REASON, cleanAttempt, routeExhaustion, exhaustionGate };
+module.exports = { INDEX_UNAVAILABLE_MIN_NIGHTS, INDEX_UNAVAILABLE_SPAN_DAYS, ROUTE_EXHAUSTION_VERSION, ROUTE_EXHAUSTION, RECENT_RECHECK_DAYS, EXHAUSTED_REASON, RECHECK_REASON, cleanAttempt, routeExhaustion, exhaustionGate };

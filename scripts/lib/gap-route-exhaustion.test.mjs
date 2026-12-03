@@ -52,6 +52,33 @@ test('URL_FIND: an index that was down on every pass keeps the route open (repla
   assert.equal(RE.routeExhaustion([uf(9, cdxDown), uf(5), uf(1, cdxDown)], 'URL_FIND').exhausted, true);
 });
 
+test('URL_FIND: an archive index that failed on 4+ nights over 14+ days is unavailable, not unanswered (2026-12-03 IA refusals/outages)', () => {
+  const cdxDown = { ...allAnswered, WAYBACK_CDX: 'error' };
+  const cdxAuth = { ...allAnswered, WAYBACK_CDX: 'archive_auth_required' };
+  // 4 nights spread over 15 days: unavailable, the route is spent, evidence says so
+  const long = RE.routeExhaustion([uf(16, cdxDown), uf(11, cdxAuth), uf(6, cdxDown), uf(1, cdxDown)], 'URL_FIND');
+  assert.equal(long.exhausted, true);
+  assert.deepEqual(long.unavailable, ['WAYBACK_CDX']);
+  assert.deepEqual(long.unanswered, []);
+  assert.ok(long.evidence.some((e) => /WAYBACK_CDX: unavailable, its lookup failed on 4 nights/.test(e)));
+  // 4 nights inside one outage (<14 days apart): still open (every later find came after an outage)
+  const short = RE.routeExhaustion([uf(9, cdxDown), uf(7, cdxDown), uf(4, cdxDown), uf(1, cdxDown)], 'URL_FIND');
+  assert.equal(short.exhausted, false);
+  assert.deepEqual(short.unanswered, ['WAYBACK_CDX']);
+  // 3 nights over 20 days: too few nights
+  assert.equal(RE.routeExhaustion([uf(20, cdxDown), uf(10, cdxDown), uf(1, cdxDown)], 'URL_FIND').exhausted, false);
+  // two passes on the same night count once
+  assert.equal(RE.routeExhaustion([uf(16, cdxDown), uf(15.9, cdxDown), uf(15.8, cdxDown), uf(1, cdxDown)], 'URL_FIND').exhausted, false);
+  // only archive indexes: a paid search or the outlet's own sitemap never becomes "unavailable"
+  const serpDown = { ...allAnswered, OUTLET_SITEMAP: 'error' };
+  const s = RE.routeExhaustion([uf(16, serpDown), uf(11, serpDown), uf(6, serpDown), uf(1, serpDown)], 'URL_FIND');
+  assert.equal(s.exhausted, false);
+  assert.deepEqual(s.unanswered, ['OUTLET_SITEMAP']);
+  // failures before a gain on the route do not count (the count restarts)
+  const gain = { strategy: 'URL_FIND', outcome: 'recovered', reason: 'landed_on_origin_main', ts: ts(8), runId: 'g' };
+  assert.equal(RE.routeExhaustion([uf(30, cdxDown), uf(25, cdxDown), uf(20, cdxDown), uf(15, cdxDown), gain, uf(6, cdxDown), uf(4, cdxDown), uf(1, cdxDown)], 'URL_FIND').exhausted, false);
+});
+
 test('URL_FIND: a found-but-unreadable link or an older evidence policy is not a clean empty pass', () => {
   assert.equal(RE.cleanAttempt(uf(1, allAnswered, { reason: 'url_found_unreadable' })).clean, false);
   assert.equal(RE.cleanAttempt({ ...uf(1), detail: { ...uf(1).detail, policy: UF.URL_FIND_POLICY - 1 } }).clean, false);
@@ -122,7 +149,7 @@ test('gap-terminal: historic row with every route spent goes to the owner with p
   assert.equal(g.owner.NOT_FINDABLE.length, 1);
   const ev = g.owner.NOT_FINDABLE[0].evidence.join('\n');
   assert.match(ev, /URL_FIND: tried 3 times cleanly/);
-  assert.match(ev, /route-exhaustion policy v1/);
+  assert.match(ev, /route-exhaustion policy v2/);
   // dead link + exhausted archive -> B
   const dead = { ...noUrl, gapClass: 'URL_DEAD', url: 'https://x.com/r', skipped: [{ strategy: 'ARCHIVE', reason: 'route_exhausted' }, { strategy: 'URL_FIND', reason: 'route_exhausted' }] };
   const arch = [fetchRow('ARCHIVE', 'rejected', 'archive_thin_copy', 6), fetchRow('ARCHIVE', 'rejected', 'not_longer', 2)];
