@@ -2,18 +2,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { sweep, agedOutResolvable } = require('../audit-coverage-holes.js');
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 
 const NOW = Date.parse('2026-12-03T00:00:00Z');
 const review = () => ({ outletId: 'x', url: 'https://example.com/a', fullText: 'text', isFullReview: true });
 
-function tree({ badFile = false, badReviewsJson = false } = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cov-holes-'));
+function tree(t, { badFile = false, badReviewsJson = false } = {}) {
+  const root = makeTmpDir(t, 'cov-holes-');
   fs.mkdirSync(path.join(root, 'data', 'review-texts', 'old-clean'), { recursive: true });
   fs.mkdirSync(path.join(root, 'data', 'review-texts', 'old-bad'), { recursive: true });
   const show = (id) => ({ id, title: id, status: 'open', openingDate: '2026-09-01', category: 'broadway' });
@@ -26,19 +26,19 @@ function tree({ badFile = false, badReviewsJson = false } = {}) {
 
 const keys = ['coverage-holes:old-clean', 'coverage-holes:old-bad'];
 
-test('real sweep: fully read aged-out shows with no rows resolve', () => {
-  const out = sweep({ root: tree(), now: NOW, recentDays: 14 });
+test('real sweep: fully read aged-out shows with no rows resolve', (t) => {
+  const out = sweep({ root: tree(t), now: NOW, recentDays: 14 });
   assert.deepEqual(out.recentShows, []);
   assert.deepEqual(agedOutResolvable(keys, out).sort(), ['coverage-holes:old-bad', 'coverage-holes:old-clean']);
 });
 
-test('real sweep: a show with an unreadable review file stays open, its sibling still resolves', () => {
-  const out = sweep({ root: tree({ badFile: true }), now: NOW, recentDays: 14 });
+test('real sweep: a show with an unreadable review file stays open, its sibling still resolves', (t) => {
+  const out = sweep({ root: tree(t, { badFile: true }), now: NOW, recentDays: 14 });
   assert.ok(out.unreadable >= 1);
   assert.deepEqual(agedOutResolvable(keys, out), ['coverage-holes:old-clean']);
 });
 
-test('real sweep: an unreadable reviews.json resolves nothing', () => {
-  const out = sweep({ root: tree({ badReviewsJson: true }), now: NOW, recentDays: 14 });
+test('real sweep: an unreadable reviews.json resolves nothing', (t) => {
+  const out = sweep({ root: tree(t, { badReviewsJson: true }), now: NOW, recentDays: 14 });
   assert.deepEqual(agedOutResolvable(keys, out), []);
 });
