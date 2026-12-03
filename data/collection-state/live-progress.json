@@ -1,19 +1,81 @@
 {
-  "updatedAt": "2026-12-03T09:34:41.846Z",
-  "processed": 2,
-  "failed": 4,
-  "successRate": "33.3%",
+  "updatedAt": "2026-12-03T09:57:01.276Z",
+  "processed": 23,
+  "failed": 9,
+  "successRate": "71.9%",
   "tierBreakdown": {
-    "playwright": 2,
+    "playwright": 13,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 4,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 1,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 1,
-    "archive": 0
+    "brightdata": 1,
+    "archiveToday": 4,
+    "archive": 8
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 6,
+  "recentActivity": [
+    {
+      "t": "2026-12-03T09:42:36.666Z",
+      "event": "bb-session",
+      "session": "1f4aa5de",
+      "url": "https://variety.com/2009/legit/reviews/irving-berlins-white-christmas-1200476543"
+    },
+    {
+      "t": "2026-12-03T09:42:36.890Z",
+      "event": "bb-cookie-inject",
+      "domain": "variety.com"
+    },
+    {
+      "t": "2026-12-03T09:42:44.750Z",
+      "event": "bb-session",
+      "session": "686033e0",
+      "url": "https://variety.com/2009/legit/reviews/irving-berlins-white-christmas-1200476543"
+    },
+    {
+      "t": "2026-12-03T09:42:44.924Z",
+      "event": "bb-cookie-inject",
+      "domain": "variety.com"
+    },
+    {
+      "t": "2026-12-03T09:43:40.380Z",
+      "event": "bb-session",
+      "session": "5f231dda",
+      "url": "https://www.curtainup.com/deuce.html"
+    },
+    {
+      "t": "2026-12-03T09:48:33.520Z",
+      "event": "bb-session",
+      "session": "33d7698c",
+      "url": "https://www.wsj.com/articles/assassins-stephen-sondheim-john-weidman-charles-gui"
+    },
+    {
+      "t": "2026-12-03T09:48:33.699Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-03T09:54:41.796Z",
+      "event": "bb-session",
+      "session": "0c6d62e1",
+      "url": "https://www.nytimes.com/1985/09/02/theater/arms-and-the-man-closes"
+    },
+    {
+      "t": "2026-12-03T09:54:42.014Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-03T09:55:57.649Z",
+      "event": "bb-session",
+      "session": "278b884e",
+      "url": "http://www.nytimes.com/2016/10/25/theater/a-life-review.html?_r=0"
+    },
+    {
+      "t": "2026-12-03T09:55:57.836Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }
