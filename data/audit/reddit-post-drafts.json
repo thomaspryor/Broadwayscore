@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "postedDetection": "ok",
-    "postedDetectionFailingSince": null,
+    "postedDetection": "skipped",
+    "postedDetectionFailingSince": "2026-12-03T20:29:28.904Z",
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-12-03T17:32:34.070Z"
+    "lastRun": "2026-12-03T20:29:40.422Z"
   },
   "drafts": {
     "slam-frank-off-broadway-2026": {
@@ -4012,25 +4012,28 @@
       "status": "ready",
       "source": "claude-sonnet-5-5",
       "lintProblems": [],
-      "title": "Reviews are in for Feeling Afraid As If Something Terrible Is Going To Happen. 85/100 from 13 critics, and it's all about Steven Webb",
-      "body": "It opened at The Other Palace, and I found 13 reviews: 9 raves, 3 positive, 1 mixed, zero negative. Audiences are at a B+ (across Mezzanine and Seatplan).\n\nhttps://westendscorecard.com/show/feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end\n\nThe reviews keep coming back to Steven Webb. Rebecca Clifton at the British Theatre Guide wrote \"Steven Webb is brilliant as The Comedian.\" Scott Matthewman at The Reviews Hub said \"A genuine stand-up comedian would be hard-pressed to deliver a set as propulsively compelling, as hilarious, and as heartbreaking as Webb achieves.\"\n\nThe one mixed review is Matthew Plampton at Theatre Weekly, who called it \"an entertaining comedy elevated by an exceptional central performance, but a less compelling exploration of queer intimacy.\" So even the dissent is mostly into Webb.\n\nAnyone seen it?\n\nI haven't seen this one yet, and the reviews have me wanting to go.",
-      "why": "The hook is that nearly every review, even the lone mixed one, centers on Steven Webb's performance, which gives the 85 a concrete reason and mirrors the Every Brilliant Thing post that did well.",
-      "expectedPushback": "Someone will say a one-man show about online dating and anxiety sounds exhausting, or that 13 reviews from mostly smaller outlets doesn't tell you much.",
-      "suggestedReply": "Ha, fair, a solo show about dating and anxiety isn't for everyone. I just read what the critics wrote and picked a few lines, and I'm curious how it plays for people who've actually seen it.",
+      "title": "Reviews are in for Feeling Afraid As If Something Terrible Is Going To Happen. 85/100 from 13 critics, and a lot of it is about Steven Webb",
+      "body": "It opened at The Other Palace, and I found 13 reviews: 9 raves, 3 positive, 1 mixed, zero negative. Audiences are at a B (across Mezzanine and Seatplan), a little under the critics, though it's only 27 ratings so far.\n\nhttps://westendscorecard.com/show/feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end\n\nRebecca Clifton at the British Theatre Guide kept it short: \"Steven Webb is brilliant as The Comedian.\" Scott Matthewman at The Reviews Hub wrote \"A genuine stand-up comedian would be hard-pressed to deliver a set as propulsively compelling, as hilarious, and as heartbreaking as Webb achieves.\"\n\nThe mixed one is Matthew Plampton at Theatre Weekly, who still liked Webb but called the play \"an entertaining comedy elevated by an exceptional central performance, but a less compelling exploration of queer intimacy.\"\n\nI haven't seen this one yet, and I'm leaning toward wanting to go. Anyone seen it?",
+      "why": "It leads with the number and review count, then lets the quotes show that nearly every review, even the mixed one, points at Webb's solo performance, with a short honest 'haven't seen it' close and a real question.",
+      "expectedPushback": "Someone saying a one-person show about online dating isn't their thing, or that reducing a play to an 85 is silly.",
+      "suggestedReply": "Ha, fair, a solo dating comedy isn't for everyone, and I'm still figuring out if it's for me. I just like seeing what the critics actually wrote, and the number is only a rough average of that.",
       "personalLines": [
-        "I haven't seen this one yet, and the reviews have me wanting to go.",
-        "I haven't seen this one yet. Still undecided, but Webb's reviews are making it harder to say no.",
-        "I haven't seen this one yet, and I'm not sure it's for me, but I'm curious."
+        "I haven't seen this one yet, and I'm leaning toward wanting to go.",
+        "Still undecided on this one, but Webb's reviews are making it tempting.",
+        "I haven't seen it yet, and I'm pretty curious now. Would you go for a solo show?"
       ],
-      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Reviews+are+in+for+Feeling+Afraid+As+If+Something+Terrible+Is+Going+To+Happen.+85%2F100+from+13+critics%2C+and+it%27s+all+about+Steven+Webb&text=It+opened+at+The+Other+Palace%2C+and+I+found+13+reviews%3A+9+raves%2C+3+positive%2C+1+mixed%2C+zero+negative.+Audiences+are+at+a+B%2B+%28across+Mezzanine+and+Seatplan%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Ffeeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end%0A%0AThe+reviews+keep+coming+back+to+Steven+Webb.+Rebecca+Clifton+at+the+British+Theatre+Guide+wrote+%22Steven+Webb+is+brilliant+as+The+Comedian.%22+Scott+Matthewman+at+The+Reviews+Hub+said+%22A+genuine+stand-up+comedian+would+be+hard-pressed+to+deliver+a+set+as+propulsively+compelling%2C+as+hilarious%2C+and+as+heartbreaking+as+Webb+achieves.%22%0A%0AThe+one+mixed+review+is+Matthew+Plampton+at+Theatre+Weekly%2C+who+called+it+%22an+entertaining+comedy+elevated+by+an+exceptional+central+performance%2C+but+a+less+compelling+exploration+of+queer+intimacy.%22+So+even+the+dissent+is+mostly+into+Webb.%0A%0AAnyone+seen+it%3F%0A%0AI+haven%27t+seen+this+one+yet%2C+and+the+reviews+have+me+wanting+to+go.",
-      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+Feeling+Afraid+As+If+Something+Terrible+Is+Going+To+Happen.+85%2F100+from+13+critics%2C+and+it%27s+all+about+Steven+Webb&text=It+opened+at+The+Other+Palace%2C+and+I+found+13+reviews%3A+9+raves%2C+3+positive%2C+1+mixed%2C+zero+negative.+Audiences+are+at+a+B%2B+%28across+Mezzanine+and+Seatplan%29.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Ffeeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end%0A%0AThe+reviews+keep+coming+back+to+Steven+Webb.+Rebecca+Clifton+at+the+British+Theatre+Guide+wrote+%22Steven+Webb+is+brilliant+as+The+Comedian.%22+Scott+Matthewman+at+The+Reviews+Hub+said+%22A+genuine+stand-up+comedian+would+be+hard-pressed+to+deliver+a+set+as+propulsively+compelling%2C+as+hilarious%2C+and+as+heartbreaking+as+Webb+achieves.%22%0A%0AThe+one+mixed+review+is+Matthew+Plampton+at+Theatre+Weekly%2C+who+called+it+%22an+entertaining+comedy+elevated+by+an+exceptional+central+performance%2C+but+a+less+compelling+exploration+of+queer+intimacy.%22+So+even+the+dissent+is+mostly+into+Webb.%0A%0AAnyone+seen+it%3F%0A%0AI+haven%27t+seen+this+one+yet%2C+and+the+reviews+have+me+wanting+to+go.",
+      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Reviews+are+in+for+Feeling+Afraid+As+If+Something+Terrible+Is+Going+To+Happen.+85%2F100+from+13+critics%2C+and+a+lot+of+it+is+about+Steven+Webb&text=It+opened+at+The+Other+Palace%2C+and+I+found+13+reviews%3A+9+raves%2C+3+positive%2C+1+mixed%2C+zero+negative.+Audiences+are+at+a+B+%28across+Mezzanine+and+Seatplan%29%2C+a+little+under+the+critics%2C+though+it%27s+only+27+ratings+so+far.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Ffeeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end%0A%0ARebecca+Clifton+at+the+British+Theatre+Guide+kept+it+short%3A+%22Steven+Webb+is+brilliant+as+The+Comedian.%22+Scott+Matthewman+at+The+Reviews+Hub+wrote+%22A+genuine+stand-up+comedian+would+be+hard-pressed+to+deliver+a+set+as+propulsively+compelling%2C+as+hilarious%2C+and+as+heartbreaking+as+Webb+achieves.%22%0A%0AThe+mixed+one+is+Matthew+Plampton+at+Theatre+Weekly%2C+who+still+liked+Webb+but+called+the+play+%22an+entertaining+comedy+elevated+by+an+exceptional+central+performance%2C+but+a+less+compelling+exploration+of+queer+intimacy.%22%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+leaning+toward+wanting+to+go.+Anyone+seen+it%3F",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+Feeling+Afraid+As+If+Something+Terrible+Is+Going+To+Happen.+85%2F100+from+13+critics%2C+and+a+lot+of+it+is+about+Steven+Webb&text=It+opened+at+The+Other+Palace%2C+and+I+found+13+reviews%3A+9+raves%2C+3+positive%2C+1+mixed%2C+zero+negative.+Audiences+are+at+a+B+%28across+Mezzanine+and+Seatplan%29%2C+a+little+under+the+critics%2C+though+it%27s+only+27+ratings+so+far.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Ffeeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end%0A%0ARebecca+Clifton+at+the+British+Theatre+Guide+kept+it+short%3A+%22Steven+Webb+is+brilliant+as+The+Comedian.%22+Scott+Matthewman+at+The+Reviews+Hub+wrote+%22A+genuine+stand-up+comedian+would+be+hard-pressed+to+deliver+a+set+as+propulsively+compelling%2C+as+hilarious%2C+and+as+heartbreaking+as+Webb+achieves.%22%0A%0AThe+mixed+one+is+Matthew+Plampton+at+Theatre+Weekly%2C+who+still+liked+Webb+but+called+the+play+%22an+entertaining+comedy+elevated+by+an+exceptional+central+performance%2C+but+a+less+compelling+exploration+of+queer+intimacy.%22%0A%0AI+haven%27t+seen+this+one+yet%2C+and+I%27m+leaning+toward+wanting+to+go.+Anyone+seen+it%3F",
       "crosspostSubreddit": null,
       "crosspostSubmitUrl": null,
       "emailedAt": "2026-12-03T00:18:39.973Z",
       "reminderAt": "2026-12-03T00:18:39.973Z",
       "emailedScore": 85,
       "emailedReviewCount": 13,
-      "updateCount": 3
+      "updateCount": 3,
+      "refreshedAt": "2026-12-03T20:29:40.422Z",
+      "previousScore": 85,
+      "previousReviewCount": 13
     },
     "adriana-mater-english-national-opera-west-end-2026": {
       "showId": "adriana-mater-english-national-opera-west-end-2026",
