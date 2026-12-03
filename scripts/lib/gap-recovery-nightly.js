@@ -71,6 +71,78 @@ function nightlyCeiling(env = process.env) {
   return /^\d+$/.test(s) ? Number(s) : DEFAULT_NIGHTLY_CEILING;
 }
 
+// BRO-8735: a ceiling that keeps binding raises itself. The ceiling limits recovered reviews,
+// not spend (SERP_QUERY_BUDGET / BD_REQ_BUDGET cap that), so a binding ceiling is lost throughput.
+// Nov 22 - Dec 3 2026 it bound 5 of 8 run nights at 60 with only a passive digest line.
+const CEILING_AUTO_FACTOR = 1.5;
+const CEILING_AUTO_WINDOW = 3; // last N run nights ...
+const CEILING_AUTO_HITS = 2; // ... of which this many hit the ceiling
+const DEFAULT_CEILING_MAX = 1000;
+// Headroom over the fastest observed accept rate when sizing what TIME_BUDGET_MIN allows.
+const TIME_CAP_HEADROOM = 2;
+
+/** Hard max for the auto-raised ceiling (GAP_RECOVERY_NIGHTLY_CEILING_MAX, default 1000). */
+function nightlyCeilingMax(env = process.env) {
+  const s = String(env.GAP_RECOVERY_NIGHTLY_CEILING_MAX || '').trim();
+  return /^\d+$/.test(s) && Number(s) > 0 ? Number(s) : DEFAULT_CEILING_MAX;
+}
+
+/** Run start from a runId like "nightly-2026-12-03T0630-92923" (UTC), else NaN. */
+function runStartMs(runId) {
+  const m = /^nightly-(\d{4}-\d{2}-\d{2})T(\d{2})(\d{2})-/.exec(String(runId || ''));
+  return m ? Date.parse(`${m[1]}T${m[2]}:${m[3]}:00Z`) : NaN;
+}
+
+/**
+ * Most accepted reviews TIME_BUDGET_MIN allows: the fastest observed accepts/minute over the
+ * recent run rows (accepted / (row ts - run start)), times TIME_CAP_HEADROOM, times the budget.
+ * Infinity when no row gives a usable rate (no evidence = no time cap). Pure.
+ */
+function ceilingTimeCap(runRows, timeBudgetMin) {
+  const budget = Number(timeBudgetMin);
+  if (!(budget > 0)) return Infinity;
+  let best = 0;
+  for (const r of runRows || []) {
+    const mins = (Date.parse(r.ts) - runStartMs(r.runId)) / 60000;
+    const acc = Number(r.accepted);
+    if (Number.isFinite(mins) && mins >= 1 && acc > 0) best = Math.max(best, acc / mins);
+  }
+  return best > 0 ? Math.floor(best * TIME_CAP_HEADROOM * budget) : Infinity;
+}
+
+/**
+ * BRO-8735: tonight's effective ceiling. When the ceiling was hit on CEILING_AUTO_HITS of the
+ * last CEILING_AUTO_WINDOW run nights (status ran/failed; busy/disabled/dry are not runs), at
+ * the CURRENT level, raise it x1.5, up to `max` and what `timeBudgetMin` allows. The raise is
+ * sticky in `state` ({base, effective}) until the owner changes the configured base (a changed
+ * base resets it, so a deliberate lower setting is respected). Pure.
+ * @returns {{effective:number, state:{base:number,effective:number}, ceilingAuto:{from,to,why}|null, atMax:boolean, hits:number}}
+ */
+function decideCeilingAuto({ base, state = null, prevRows = [], max = DEFAULT_CEILING_MAX, timeBudgetMin = null }) {
+  const b = Number(base) > 0 ? Number(base) : DEFAULT_NIGHTLY_CEILING;
+  const carried = state && Number(state.base) === b && Number(state.effective) > b ? Number(state.effective) : b;
+  const current = Math.min(carried, Math.max(b, max));
+  const runs = (prevRows || []).filter((r) => r.status === 'ran' || r.status === 'failed');
+  const recent = runs.slice(-CEILING_AUTO_WINDOW);
+  // A hit at a lower level (before an earlier raise) says nothing about the current one.
+  const hits = recent.filter((r) => r.ceilingHit && Number(r.ceiling) >= current).length;
+  const out = { effective: current, state: { base: b, effective: current }, ceilingAuto: null, atMax: false, hits };
+  if (hits < CEILING_AUTO_HITS) return out;
+  const timeCap = ceilingTimeCap(runs.slice(-14), timeBudgetMin);
+  const limit = Math.min(max, timeCap);
+  const to = Math.min(Math.ceil(current * CEILING_AUTO_FACTOR), limit);
+  if (to > current) {
+    const capped = to < Math.ceil(current * CEILING_AUTO_FACTOR) ? (to === max ? ' (hard max)' : ' (time budget limit)') : '';
+    out.effective = to;
+    out.state = { base: b, effective: to };
+    out.ceilingAuto = { from: current, to, why: `ceiling hit on ${hits} of the last ${recent.length} run nights${capped}` };
+    return out;
+  }
+  out.atMax = true;
+  out.limitWhy = limit === max ? `hard max ${max}` : `time budget limit ${Number.isFinite(timeCap) ? timeCap : '?'}`;
+  return out;
+}
+
 /**
  * Counts from the driver's dry-run plan (candidates of every open gap).
  * needsDecision = gaps on historic shows (>2y) with no automatic strategy
@@ -198,7 +270,7 @@ function missedRunAlert(rows, nowMs = Date.now(), hours = STALE_ROW_HOURS) {
  * reopening recovered reviews, the nightly ceiling hit, the run failing.
  * @returns {Array<{key:string, text:string}>} plain-English, owner-readable
  */
-function decideAlerts({ authFailedStreak = 0, authOutlets = [], pendingStuck = 0, pushFailed = false, reopened = 0, ceilingHit = false, ceiling = DEFAULT_NIGHTLY_CEILING, runFailed = false, runError = '', timeBudgetHit = false, zeroStrategies = [], methodErrorRates = [] }) {
+function decideAlerts({ authFailedStreak = 0, authOutlets = [], pendingStuck = 0, pushFailed = false, reopened = 0, ceilingHit = false, ceiling = DEFAULT_NIGHTLY_CEILING, ceilingAuto = null, ceilingAtMax = false, runFailed = false, runError = '', timeBudgetHit = false, zeroStrategies = [], methodErrorRates = [] }) {
   const out = [];
   if (authFailedStreak >= AUTH_STREAK_ALERT) {
     const who = authOutlets.length ? authOutlets.join(', ') : 'a subscriber site';
@@ -210,7 +282,10 @@ function decideAlerts({ authFailedStreak = 0, authOutlets = [], pendingStuck = 0
       : `${pendingStuck} recovered text${pendingStuck === 1 ? ' has' : 's have'} waited more than a day to upload` });
   }
   if (reopened > 0) out.push({ key: 'reconcile_reopened', text: `${reopened} review${reopened === 1 ? '' : 's'} marked recovered had lost the recovered text and ${reopened === 1 ? 'was' : 'were'} reopened` });
-  if (ceilingHit) out.push({ key: 'ceiling_hit', text: `the nightly limit of ${ceiling} recovered reviews was reached, so more are waiting for the next night` });
+  // BRO-8735: binding at the max is the only ceiling state that needs a person (ACTION alert);
+  // an automatic raise needs nothing, so it is recorded on the row (ceilingAuto), not alerted.
+  if (ceilingAtMax) out.push({ key: 'ceiling_at_max', text: `the nightly limit of ${ceiling} recovered reviews keeps being reached and cannot rise on its own any more; raise GAP_RECOVERY_NIGHTLY_CEILING_MAX or TIME_BUDGET_MIN in the Mac's nightly job` });
+  else if (ceilingHit && !ceilingAuto) out.push({ key: 'ceiling_hit', text: `the nightly limit of ${ceiling} recovered reviews was reached, so more are waiting for the next night` });
   if (timeBudgetHit) out.push({ key: 'time_budget_hit', text: 'the nightly run stopped because it used up its time budget before finishing the plan' });
   if (zeroStrategies.length) out.push({ key: 'strategy_zero_yield', text: `${zeroStrategies.join(', ')} recovered nothing for ${ZERO_YIELD_NIGHTS} nights in a row while being tried` });
   if (methodErrorRates.length) {
@@ -231,7 +306,7 @@ function decideAlerts({ authFailedStreak = 0, authOutlets = [], pendingStuck = 0
  * @param {Array} a.ledgerRows all ledger rows after the run
  * @param {Array} a.prevRows earlier nightly rows
  */
-function buildNightlyRow({ runId, status, summary, counts, reopened = 0, superseded = 0, ledgerRows = [], prevRows = [], ceiling, nowMs = Date.now(), driverExit = 0, ownerBatch = null }) {
+function buildNightlyRow({ runId, status, summary, counts, reopened = 0, superseded = 0, ledgerRows = [], prevRows = [], ceiling, ceilingAuto = null, ceilingAtMax = false, nowMs = Date.now(), driverExit = 0, ownerBatch = null }) {
   const s = summary || {};
   // Streaks carry across busy/disabled/dry nights and count failed nights too.
   const base = summary ? lastSummaryRow(prevRows) : null;
@@ -272,6 +347,9 @@ function buildNightlyRow({ runId, status, summary, counts, reopened = 0, superse
     authFailedOutlets,
     ceiling,
     ceilingHit: !!s.ceilingHit,
+    // BRO-8735: the automatic raise applied tonight ({from, to, why}), and whether it is stuck at its max.
+    ceilingAuto: ceilingAuto || null,
+    ceilingAtMax: !!ceilingAtMax,
     timeBudgetHit: !!s.timeBudgetHit,
     pushFailed: !!s.pushFailed,
     // Stage 4: an unanswered owner batch (gap-terminal.js --owner-batch): count + file name only.
@@ -284,7 +362,7 @@ function buildNightlyRow({ runId, status, summary, counts, reopened = 0, superse
   row.alerts = status === 'dry_run' || status === 'disabled' ? [] : decideAlerts({
     timeBudgetHit: row.timeBudgetHit, zeroStrategies: row.zeroYieldStrategies,
     authFailedStreak, authOutlets: authFailedOutlets, pendingStuck, pushFailed: row.pushFailed,
-    methodErrorRates: row.urlFindMethodErrors, reopened: Math.max(0, reopened - superseded), ceilingHit: row.ceilingHit, ceiling, runFailed, runError: s.error,
+    methodErrorRates: row.urlFindMethodErrors, reopened: Math.max(0, reopened - superseded), ceilingHit: row.ceilingHit, ceiling, ceilingAuto, ceilingAtMax: !!ceilingAtMax, runFailed, runError: s.error,
   });
   // BRO-8627: 2 nights of nothing recovered (busy/failed/zero) or a stale ledger. Judged on the
   // history including tonight's row; skipped for dry runs and the kill switch (alerts stay []).
@@ -381,6 +459,11 @@ module.exports = {
   readNightlyRows,
   appendNightlyRow,
   nightlyCeiling,
+  nightlyCeilingMax,
+  ceilingTimeCap,
+  decideCeilingAuto,
+  CEILING_AUTO_FACTOR,
+  DEFAULT_CEILING_MAX,
   planCounts,
   pendingStuckCount,
   lastRanRow,

@@ -37,3 +37,9 @@ test('worst-case nightly search spend stays within the approved budget', () => {
   const monthly = (n('SERP_QUERY_BUDGET') * 10 * 0.00009 + n('BD_REQ_BUDGET') * 0.0015) * 30;
   assert.ok(monthly <= 15, `worst case $${monthly.toFixed(2)}/month exceeds the ~$10/month approval`);
 });
+
+test('auto-raise hard max (BRO-8735), when set, is not below the configured ceiling', () => {
+  if (env.GAP_RECOVERY_NIGHTLY_CEILING_MAX == null) return;
+  assert.ok(n('GAP_RECOVERY_NIGHTLY_CEILING_MAX') >= n('GAP_RECOVERY_NIGHTLY_CEILING'),
+    `GAP_RECOVERY_NIGHTLY_CEILING_MAX ${env.GAP_RECOVERY_NIGHTLY_CEILING_MAX} < GAP_RECOVERY_NIGHTLY_CEILING ${env.GAP_RECOVERY_NIGHTLY_CEILING}`);
+});
