@@ -107,6 +107,7 @@ function calendarEvents(from, to) {
     const thanks = nthWeekday(y, 10, 4, 4);
     out.push({ date: thanks, name: 'Thanksgiving', note: 'holiday weeks usually run differently from ordinary weeks (travel, shopping, family plans)' });
     out.push({ date: `${y}-12-25`, name: 'Christmas', note: 'holiday weeks swing both ways: fewer people plan ahead, more visitors look for shows' });
+    out.push({ date: `${y}-01-01`, name: 'New Year', note: 'holiday weeks swing both ways: fewer people plan ahead, more visitors look for shows' });
     out.push({ date: `${y}-12-31`, name: 'New Year', note: 'holiday weeks swing both ways: fewer people plan ahead, more visitors look for shows' });
     out.push({ date: nthWeekday(y, 8, 1, 1), name: 'Labor Day', note: 'a holiday weekend usually softens traffic' });
     out.push({ date: `${y}-07-04`, name: 'July 4th', note: 'a holiday weekend usually softens traffic' });
@@ -120,8 +121,8 @@ function calendarContext(win) {
   const inWeek = calendarEvents(win.start, win.end);
   const inBase = calendarEvents(win.baselineStart, win.baselineEnd);
   const parts = [];
-  if (inWeek.length) parts.push(`Last week included ${inWeek.map((e) => e.name).join(' and ')}: ${inWeek[0].note}. A dip this week may be calendar, not the site.`);
-  if (inBase.length && !inWeek.length) parts.push(`The comparison weeks included ${inBase.map((e) => e.name).join(' and ')}, which can make a normal week look like growth.`);
+  if (inWeek.length) parts.push(`Last week included ${[...new Set(inWeek.map((e) => e.name))].join(' and ')}: ${inWeek[0].note}. A dip this week may be calendar, not the site.`);
+  if (inBase.length && !inWeek.length) parts.push(`The comparison weeks included ${[...new Set(inBase.map((e) => e.name))].join(' and ')}, which can make a normal week look like growth.`);
   return parts;
 }
 
@@ -140,25 +141,26 @@ function concentration(pageItems, { pageLabel = (m) => m.label.replace(/^Page: /
   const share = sameSum ? Math.round((top.reduce((t, m) => t + Math.abs(m.current - m.baseline), 0) / sameSum) * 100) : 0;
   const dir = sign < 0 ? 'loss' : 'gain';
   const names = top.map((m) => pageLabel(m)).join(', ');
-  if (share >= 50) return `The ${dir} in visits landing on pages is concentrated: ${names} account for ${share}% of it. Check those pages first.`;
-  return `The ${dir} in visits landing on pages is spread across ${same.length} pages (the top three, ${names}, are only ${share}% of it), which points to something site-wide or seasonal, not one page.`;
+  if (share >= 50) return `The ${dir} in visits landing on pages is concentrated: ${names} account for ${share}% of the ${dir} across pages that moved that way. Check those pages first.`;
+  return `The ${dir} in visits landing on pages is spread across ${same.length} pages (the top three, ${names}, are only ${share}% of the ${dir} across pages that moved that way), which points to something site-wide or seasonal, not one page.`;
 }
 
 /** Search Console totals ({clicks,impressions,position}) this week vs weekly baseline -> demand-or-ranking sentence. */
 function searchDiagnosis(t) {
   if (!t || !t.current || !t.baseline || !t.baseline.impressions) return null;
   const c = t.current; const b = t.baseline;
-  const pct = (x, y) => (y ? Math.round(((x - y) / y) * 100) : 0);
+  const pct = (x, y) => (y ? Math.round(((x - y) / y) * 100) : null);
   const imp = pct(c.impressions, b.impressions); const clk = pct(c.clicks, b.clicks);
+  const chg = (v) => (v === null ? 'new, no clicks in the comparison weeks' : `${v >= 0 ? 'up' : 'down'} ${Math.abs(v)}%`);
   const pos = c.position - b.position; // higher number = lower ranking
   const ctrC = c.impressions ? (c.clicks / c.impressions) * 100 : 0; const ctrB = (b.clicks / b.impressions) * 100;
-  const facts = `Google showed the site ${fmtN(c.impressions)} times (${imp >= 0 ? 'up' : 'down'} ${Math.abs(imp)}%), got ${fmtN(c.clicks)} clicks (${clk >= 0 ? 'up' : 'down'} ${Math.abs(clk)}%), average position ${c.position.toFixed(1)} vs ${b.position.toFixed(1)}.`;
+  const facts = `Google showed the site ${fmtN(c.impressions)} times (${chg(imp)}), got ${fmtN(c.clicks)} clicks (${chg(clk)}), average position ${c.position.toFixed(1)} vs ${b.position.toFixed(1)}${t.window ? `, search data for ${t.window}` : ''}.`;
   let verdict;
-  if (Math.abs(clk) < 8 && Math.abs(imp) < 8) verdict = 'Search itself was steady.';
+  if (clk !== null && Math.abs(clk) < 8 && Math.abs(imp) < 8) verdict = 'Search itself was steady.';
   else if (imp <= -8 && Math.abs(pos) < 1) verdict = 'Fewer people searched for what we rank for while rankings held, so this looks like lower demand, not a ranking problem.';
   else if (pos >= 1) verdict = 'Our average ranking slipped, so part of this is Google ranking us lower.';
-  else if (imp >= 8 && clk < 0) verdict = `People saw us more but clicked less (click rate ${ctrC.toFixed(1)}% vs ${ctrB.toFixed(1)}%), so titles or snippets are the place to look.`;
-  else if (clk >= 8) verdict = 'More search clicks than usual.';
+  else if (imp >= 8 && clk !== null && clk < 0) verdict = `People saw us more but clicked less (click rate ${ctrC.toFixed(1)}% vs ${ctrB.toFixed(1)}%), so titles or snippets are the place to look.`;
+  else if (clk === null || clk >= 8) verdict = 'More search clicks than usual.';
   else verdict = 'Rankings held, so the change looks driven by how many people searched.';
   return `${facts} ${verdict}`;
 }

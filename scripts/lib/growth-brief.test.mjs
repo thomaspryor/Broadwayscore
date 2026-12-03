@@ -162,3 +162,21 @@ test('unexplainedLine: holiday week with only some movements unexplained does no
   assert.match(G.unexplainedLine(2, 5, true), /^2 of these have no link to a show date/);
   assert.match(G.unexplainedLine(3, 3, true), /^None of these tie to a show date/);
 });
+
+test('searchDiagnosis: zero-click baseline reads as new, names the search window', () => {
+  const s = G.searchDiagnosis({ window: '2026-11-26 to 2026-12-02', current: { clicks: 5, impressions: 1000, position: 12 }, baseline: { clicks: 0, impressions: 900, position: 12 } });
+  assert.match(s, /new, no clicks in the comparison weeks/);
+  assert.ok(!/up 0%/.test(s));
+  assert.match(s, /search data for 2026-11-26 to 2026-12-02/);
+});
+
+test('calendarEvents: Jan 1 flags New Year once even when Dec 31 and Jan 1 share a week', () => {
+  assert.equal(G.calendarEvents('2027-01-01', '2027-01-07')[0].name, 'New Year');
+  const ctx = G.calendarContext({ start: '2026-12-28', end: '2027-01-03', baselineStart: '2026-11-30', baselineEnd: '2026-12-27' });
+  assert.equal((ctx[0].match(/New Year/g) || []).length, 1);
+});
+
+test('concentration: wording says share of movement among pages that moved that way, not net', () => {
+  const items = [{ label: 'Page: /a', current: 0, baseline: 1000 }, { label: 'Page: /b', current: 800, baseline: 0 }, { label: 'Page: /c', current: 50, baseline: 150 }];
+  assert.match(G.concentration(items), /across pages that moved that way/);
+});

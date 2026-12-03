@@ -110,12 +110,13 @@ async function gatherGsc(win, today) {
     let totals = null;
     try {
       const [tc, tb] = [await qt(start, end), await qt(baseStart, baseEnd)];
-      if (tc && tb) totals = { current: { clicks: tc.clicks, impressions: tc.impressions, position: tc.position }, baseline: { clicks: tb.clicks / 4, impressions: tb.impressions / 4, position: tb.position } };
+      if (tc && tb) totals = { window: `${start} to ${end}`, current: { clicks: tc.clicks, impressions: tc.impressions, position: tc.position }, baseline: { clicks: tb.clicks / 4, impressions: tb.impressions / 4, position: tb.position } };
     } catch { totals = null; }
+    const totalsNote = totals ? '' : '; site-wide search totals were unavailable, so the search diagnosis is left out';
     if (!cur.length && !base.length) return { status: { ok: false, reason: 'Search Console returned no rows' } };
     const pathOf = (u) => { try { return new URL(u).pathname; } catch { return u; } };
     const items = G.gscItems(cur, base, { pathOf }).map((m) => ({ ...m, label: m.label.replace(/, (\/\S*)$/, (_, p) => `, ${pageName(p, gatherGsc.shows || new Map())}`) }));
-    return { items, totals, status: { ok: true, windowLabel: `${start} to ${end}, trailing 3 days (search data lags)` } };
+    return { items, totals, status: { ok: true, windowLabel: `${start} to ${end}, trailing 3 days (search data lags)${totalsNote}` } };
   } catch (e) { return { status: { ok: false, reason: `Search Console error: ${e.message.split('\n')[0].slice(0, 100)}` } }; }
 }
 
