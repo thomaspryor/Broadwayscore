@@ -237,7 +237,7 @@ async function alert(out, { only } = {}) {
   return raised;
 }
 
-module.exports = { agedOutResolvable, sweep, summary, countsReport, needsPerson, normUrl, loadDecisions, scorerVerdict, LEDGER };
+module.exports = { alert, agedOutResolvable, sweep, summary, countsReport, needsPerson, normUrl, loadDecisions, scorerVerdict, LEDGER };
 
 if (require.main === module) {
   (async () => {
