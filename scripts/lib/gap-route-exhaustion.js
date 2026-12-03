@@ -57,7 +57,21 @@ const URL_FIND_FOUND = new Set(['found', 'found_unreadable', 'more_candidates'])
 // Outages seen so far lasted <= 5 days (11-26..11-30), hence two weeks. The review still
 // goes to the owner batch (gap-terminal NOT_FINDABLE) with this stated in its evidence.
 const INDEX_METHODS = new Set(['WAYBACK_CDX', 'COMMON_CRAWL']);
-const INDEX_FAILED = new Set(['error', 'archive_auth_required']);
+/**
+ * Was this review's index lookup really SENT and refused/failed? Pure. Not: a breaker skip
+ * ('index_down_this_run' exactly: no query was sent), our own time budget running out (the
+ * query was too heavy, not the archive down), or a "partial" where most queries answered
+ * (url-find-method-health isMostlyAnswered). The failure that opened the breaker and failed
+ * probes ('[index_down_this_run] METHOD msg') are real and count (ship-check review 2026-12-03).
+ */
+function indexLookupFailed(status, err) {
+  if (status === 'archive_auth_required') return true;
+  if (status !== 'error') return false;
+  const H = require('./url-find-method-health');
+  const e = String(err || '');
+  if (H.isBreakerSkip(e) || /method_time_budget/.test(e) || H.isMostlyAnswered(e)) return false;
+  return true;
+}
 const INDEX_UNAVAILABLE_MIN_NIGHTS = 4;
 const INDEX_UNAVAILABLE_SPAN_DAYS = 14;
 
@@ -123,14 +137,17 @@ function routeExhaustion(liveRows, strategy, { reviewUrl = null } = {}) {
   let clean = 0; let current = 0; let lastCleanTs = null;
   const evidence = [];
   const answered = new Set(); // URL_FIND: methods that answered on at least one clean pass
-  const failedDays = new Map(); // URL_FIND: index method -> UTC days its lookup failed
+  const failedDays = new Map(); // URL_FIND: index method -> UTC days its lookup was really sent and failed
+  const answeredAny = new Set(); // URL_FIND: methods that answered on ANY pass (clean or not): never "unavailable"
   for (const r of mine.slice(start)) {
     if (changed(r.url)) continue; // attempts on a url the review no longer carries prove nothing about this one
     if (strategy === 'URL_FIND') {
+      const errs = (r.detail && r.detail.methodErrors) || {};
       for (const [m, st] of Object.entries((r.detail && r.detail.methods) || {})) {
-        if (!INDEX_METHODS.has(m) || !INDEX_FAILED.has(st) || !ms(r.ts)) continue;
+        if (urlFindLib().METHOD_DONE.has(st)) answeredAny.add(m);
+        if (!INDEX_METHODS.has(m) || !ms(r.ts) || !indexLookupFailed(st, errs[m])) continue;
         if (!failedDays.has(m)) failedDays.set(m, new Set());
-        failedDays.get(m).add(String(r.ts).slice(0, 10));
+        failedDays.get(m).add(new Date(ms(r.ts)).toISOString().slice(0, 10));
       }
     }
     const a = cleanAttempt(r);
@@ -149,7 +166,7 @@ function routeExhaustion(liveRows, strategy, { reviewUrl = null } = {}) {
   if (strategy === 'URL_FIND') {
     for (const m of urlFindLib().METHODS) {
       const days = [...(failedDays.get(m) || [])].sort();
-      if (answered.has(m) || days.length < INDEX_UNAVAILABLE_MIN_NIGHTS) continue;
+      if (answered.has(m) || answeredAny.has(m) || days.length < INDEX_UNAVAILABLE_MIN_NIGHTS) continue;
       if (ms(days[days.length - 1]) - ms(days[0]) < INDEX_UNAVAILABLE_SPAN_DAYS * 864e5) continue;
       unavailable.push(m);
       unavailableEvidence.push(`${m}: unavailable, its lookup failed on ${days.length} nights from ${days[0]} to ${days[days.length - 1]} (archive refused or offline)`);

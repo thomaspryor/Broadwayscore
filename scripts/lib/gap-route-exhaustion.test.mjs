@@ -74,6 +74,18 @@ test('URL_FIND: an archive index that failed on 4+ nights over 14+ days is unava
   const s = RE.routeExhaustion([uf(16, serpDown), uf(11, serpDown), uf(6, serpDown), uf(1, serpDown)], 'URL_FIND');
   assert.equal(s.exhausted, false);
   assert.deepEqual(s.unanswered, ['OUTLET_SITEMAP']);
+  // only lookups really SENT and failed count (review): a breaker skip, our time budget, a mostly-answered partial do not
+  const withErr = (d, msg) => { const r = uf(d, cdxDown); r.detail.methodErrors = { WAYBACK_CDX: msg }; return r; };
+  for (const msg of ['index_down_this_run', 'method_time_budget', 'WAYBACK_CDX partial: 1/2 queries failed']) {
+    assert.equal(RE.routeExhaustion([withErr(16, msg), withErr(11, msg), withErr(6, msg), withErr(1, msg)], 'URL_FIND').exhausted, false, msg);
+  }
+  // the failure that opened the breaker, a failed probe, an HTTP 503 and a mostly-failed partial are real failures
+  const real = [withErr(16, '[index_down_this_run] WAYBACK_CDX HTTP 503'), withErr(11, 'WAYBACK_CDX HTTP 503'), withErr(6, 'WAYBACK_CDX partial: 5/6 queries failed'), withErr(1, '[index_down_this_run] WAYBACK_CDX HTTP 504')];
+  assert.equal(RE.routeExhaustion(real, 'URL_FIND').exhausted, true);
+  // a method that answered on a pass that was not clean (paid search skipped) did answer: never "unavailable"
+  const answeredDirty = uf(8, { ...allAnswered, SERP: 'skipped_paid' });
+  const d = RE.routeExhaustion([uf(16, cdxDown), uf(11, cdxDown), answeredDirty, uf(6, cdxDown), uf(1, cdxDown)], 'URL_FIND');
+  assert.deepEqual(d.unavailable, []);
   // failures before a gain on the route do not count (the count restarts)
   const gain = { strategy: 'URL_FIND', outcome: 'recovered', reason: 'landed_on_origin_main', ts: ts(8), runId: 'g' };
   assert.equal(RE.routeExhaustion([uf(30, cdxDown), uf(25, cdxDown), uf(20, cdxDown), uf(15, cdxDown), gain, uf(6, cdxDown), uf(4, cdxDown), uf(1, cdxDown)], 'URL_FIND').exhausted, false);
