@@ -24,7 +24,7 @@ const DEFAULT_WARN_RATIO = 0.8;
 const ALERT_KEY = 'step-timeout-headroom:near-cap';
 
 // Steps whose own budget sits near the cap on purpose: flagged only once a run
-// actually reaches the cap (ratio >= 1), not at warnRatio. Keep the reason
+// reaches the cap (maxMin >= capMin - 0.5, see nearCap), not at warnRatio. Keep the reason
 // pointing at the budget so a reader can re-check it when the cap moves.
 const BY_DESIGN_NEAR_CAP = {
   'opening-night-poller.yml': {

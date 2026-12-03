@@ -149,5 +149,5 @@ test('BRO-8130: SERP discovery step is exempt at 92% only while its loop deadlin
   const yml = fs.readFileSync(path.join(ROOT, '.github/workflows/opening-night-reviews.yml'), 'utf8');
   const deadline = Number((yml.match(/LOOP_DEADLINE=\$\(\( \$\(date \+%s\) \+ (\d+) \)\)/) || [])[1]);
   const cap = h.parseWorkflowCaps(yml).flatMap((j) => j.steps).find((s) => s.name === step).timeoutMin;
-  assert.ok(deadline && deadline / 60 < cap, `loop deadline ${deadline}s must stay under the ${cap}-min cap, or the exemption is false`);
+  assert.ok(deadline && deadline / 60 <= cap - 0.5, `loop deadline ${deadline}s must stay at least 0.5 min under the ${cap}-min cap, or the exemption is false`);
 });
