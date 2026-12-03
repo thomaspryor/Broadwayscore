@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T15:01:16.604Z",
+  "updatedAt": "2026-12-03T15:14:12.307Z",
   "shows": {
     "samson-et-dalila-off-broadway-2026": {
       "openingDate": "2026-11-27",
@@ -1295,7 +1295,14 @@
     },
     "frozen-marriott-regional-2026": {
       "openingDate": "2026-12-02",
-      "snapshot": [],
+      "snapshot": [
+        {
+          "outletId": "chicagoonstage",
+          "criticName": "Kelly MacBlane",
+          "url": "https://chicagoonstage.com/the-magic-of-frozen-at-the-marriott-will-melt-even-the-coldest-of-frozen-hearts/",
+          "scored": true
+        }
+      ],
       "lastAlertAt": "2026-12-03T14:38:55.992Z"
     },
     "wilderness-generation-regional-2026": {
@@ -1305,6 +1312,12 @@
           "outletId": "broadwayworld",
           "criticName": "Roger Catlin",
           "url": "https://www.broadwayworld.com/washington-dc/article/Review-WILDERNESS-GENERATION-at-Studio-Theatre-20261201",
+          "scored": true
+        },
+        {
+          "outletId": "washingtoncitypaper",
+          "criticName": "Serena Zets",
+          "url": "https://washingtoncitypaper.com/article/797473/wilderness-generation-captures-the-complexity-of-family/",
           "scored": true
         }
       ],
