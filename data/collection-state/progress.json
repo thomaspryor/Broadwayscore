@@ -1,14 +1,20 @@
 {
   "processed": [
     "fourteen-again-off-west-end-2026/timeout-london--unknown.json",
-    "fourteen-again-off-west-end-2026/south-london--unknown.json"
+    "fourteen-again-off-west-end-2026/south-london--unknown.json",
+    "jack-and-the-beanstalk-off-west-end-2026/rhombus-rota--unknown.json"
   ],
-  "failed": [],
+  "failed": [
+    "jack-and-the-beanstalk-off-west-end-2026/elementaltheatre--unknown.json",
+    "jack-and-the-beanstalk-off-west-end-2026/theatreandtonic--eleanor-bywater.json",
+    "jack-and-the-beanstalk-off-west-end-2026/whatsonstage--alex-wood.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
       "fourteen-again-off-west-end-2026/timeout-london--unknown.json",
-      "fourteen-again-off-west-end-2026/south-london--unknown.json"
+      "fourteen-again-off-west-end-2026/south-london--unknown.json",
+      "jack-and-the-beanstalk-off-west-end-2026/rhombus-rota--unknown.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -20,6 +26,6 @@
     "archive": []
   },
   "startTime": "2026-12-03T17:30:16.778Z",
-  "lastProcessed": "fourteen-again-off-west-end-2026/south-london--unknown.json",
+  "lastProcessed": "jack-and-the-beanstalk-off-west-end-2026/whatsonstage--alex-wood.json",
   "log": []
 }
