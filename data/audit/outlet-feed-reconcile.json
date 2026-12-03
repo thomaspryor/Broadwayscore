@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T20:50:59.827Z",
+  "generatedAt": "2026-12-03T22:52:17.548Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -168,10 +168,6 @@
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
-      "outletId": "viewfromthegods",
-      "error": "Timeout fetching https://viewfromthegods.co.uk/feed/"
-    },
-    {
       "outletId": "theartsdispatch",
       "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
     },
@@ -182,16 +178,21 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1013,
-  "matchedGaps": 6,
-  "possibleGaps": 4,
+  "itemsScanned": 1019,
+  "matchedGaps": 7,
+  "possibleGaps": 5,
   "gaps": [
+    {
+      "showId": "fourteen-again-off-west-end-2026",
+      "title": "Fourteen Again",
+      "level": "matched",
+      "outletId": "musical-theatre-review",
+      "url": "https://musicaltheatrereview.com/fourteen-again-menier-chocolate-factory/",
+      "headline": "Fourteen Again – Menier Chocolate Factory",
+      "publishDate": "2026-12-03"
+    },
     {
       "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026",
       "title": "It’s a Wonderful Life: A Live Radio Play",
@@ -272,6 +273,15 @@
       "url": "https://newyorktheatreguide.com/reviews/its-a-wonderful-life-a-live-radio-play-broadway-review",
       "headline": "‘It’s a Wonderful Life: A Live Radio Play’ Broadway review — starry show puts a new spin on a holiday chestnut",
       "publishDate": null
+    },
+    {
+      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026",
+      "title": "It’s a Wonderful Life: A Live Radio Play",
+      "level": "possible",
+      "outletId": "stagebuddy",
+      "url": "https://stagebuddy.com/theater/theater-review/wonderful-life-live-radio-play",
+      "headline": "It&#8217;s A Wonderful Life: A Live Radio Play",
+      "publishDate": "2026-11-24"
     },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",

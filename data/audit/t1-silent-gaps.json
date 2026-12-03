@@ -1,32 +1,8 @@
 {
-  "generatedAt": "2026-12-03T20:50:35.441Z",
+  "generatedAt": "2026-12-03T22:49:03.246Z",
   "windowDays": 45,
   "showsScanned": 283,
   "gaps": [
-    {
-      "showId": "inter-alia-2026",
-      "title": "Inter Alia",
-      "openingDate": "2026-12-01",
-      "file": "wsj--unknown.json",
-      "outletId": "wsj",
-      "tier": 1,
-      "type": "empty-body",
-      "recoverable": true,
-      "url": "https://www.wsj.com/articles/inter-alia-review-rosamund-pikes-dilemma-of-law-and-morality-4bd69863",
-      "recovery": {
-        "attempted": true,
-        "ok": false,
-        "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
-      },
-      "recoveryCount": 0,
-      "forumLinkRecoveryCount": 0,
-      "fix": "node scripts/ingest-review-from-url.js --show=inter-alia-2026 --url=https://www.wsj.com/articles/inter-alia-review-rosamund-pikes-dilemma-of-law-and-morality-4bd69863 --outlet=wsj   # run LOCALLY (cookie jar lives on the Mac)",
-      "firstSeen": "2026-12-03T20:00:42.362Z",
-      "fileAgeHours": 0.8310102777777778,
-      "gapSeenAt": "2026-12-03T20:50:35.441Z",
-      "nonTerminalAgeHours": 0,
-      "needsManualRecovery": false
-    },
     {
       "showId": "msblackforpresident-off-broadway-2026",
       "title": "Ms. Blakk for President",
@@ -42,9 +18,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 589.8069875,
+      "fileAgeHours": 591.7814466666666,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 567.2586502777777,
+      "nonTerminalAgeHours": 569.2330402777778,
       "needsManualRecovery": true
     },
     {
@@ -62,9 +38,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=the-heart-off-broadway-2026 --url=https://www.usatoday.com/2026/11/23/ann-wilson-cancer-heart-documentary --outlet=usatoday   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-26T20:12:59.222Z",
-      "fileAgeHours": 168.62651333333332,
+      "fileAgeHours": 170.60094694444444,
       "gapSeenAt": "2026-11-29T18:24:17.761Z",
-      "nonTerminalAgeHours": 98.43824444444445,
+      "nonTerminalAgeHours": 100.41263444444445,
       "needsManualRecovery": true
     },
     {
@@ -82,9 +58,9 @@
       "forumLinkRecoveryCount": 10,
       "fix": "node scripts/recover-talkinbroadway-forum-links.js --show=rope-off-broadway-2026   # follows the thread's Link to the real review page",
       "firstSeen": "2026-11-10T13:48:14.823Z",
-      "fileAgeHours": 559.0388911111111,
+      "fileAgeHours": 561.0133152777778,
       "gapSeenAt": "2026-11-10T14:56:56.302Z",
-      "nonTerminalAgeHours": 557.8942052777778,
+      "nonTerminalAgeHours": 559.8685952777778,
       "needsManualRecovery": true
     },
     {
@@ -102,9 +78,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=cinderella-lyric-hammersmith-off-west-end-2026 --url=https://www.theguardian.com/northern-ballet-cinderella-review-norwich-theatre --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-28T23:11:09.005Z",
-      "fileAgeHours": 117.65718527777777,
+      "fileAgeHours": 119.6316075,
       "gapSeenAt": "2026-11-29T00:41:29.852Z",
-      "nonTerminalAgeHours": 116.1515525,
+      "nonTerminalAgeHours": 118.1259425,
       "needsManualRecovery": false
     }
   ],

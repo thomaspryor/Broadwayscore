@@ -1,13 +1,57 @@
 {
-  "generatedAt": "2026-12-03T20:50:59.380Z",
+  "generatedAt": "2026-12-03T22:52:17.171Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 376,
-  "clean": 376,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 374,
+  "defective": 2,
+  "byType": {
+    "missing-from-prod": 2,
+    "score-drift": 1
+  },
+  "shows": [
+    {
+      "showId": "frozen-marriott-regional-2026",
+      "title": "Frozen",
+      "openingDate": "2026-12-02",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: broadwayworld"
+        }
+      ],
+      "missingFromProd": [
+        "broadwayworld"
+      ],
+      "localCount": 2,
+      "deployedCount": 1,
+      "firstDefectAt": "2026-12-03T22:52:07.196Z"
+    },
+    {
+      "showId": "wilderness-generation-regional-2026",
+      "title": "Wilderness Generation",
+      "openingDate": "2026-12-01",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: dc-theater-arts"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed payload has no numeric cs (local 73.68)"
+        }
+      ],
+      "missingFromProd": [
+        "dc-theater-arts"
+      ],
+      "localCount": 3,
+      "deployedCount": 2,
+      "firstDefectAt": "2026-12-03T22:52:07.196Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
