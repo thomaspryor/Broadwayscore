@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7683-d261203-r30",
   "planId": "01564945-b6e8-48ae-ad6d-4496c8a788ec",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-03T13:07:47.533Z",
   "submitter": {
     "name": null,
@@ -73,5 +73,19 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-03T13:12:12.235Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added frozen-marriott-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added wilderness-generation-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
