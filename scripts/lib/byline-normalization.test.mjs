@@ -129,3 +129,22 @@ test('BRO-8143: strips The Recs outlet+initials prefix from a critic name', () =
   assert.equal(sanitizeCriticName('Erik Gunther'), 'Erik Gunther');
   assert.equal(sanitizeCriticName('The Recs Team - Staff'), 'The Recs Team - Staff');
 });
+
+test('BRO-8143: Recs prefix rule on real byline variants and near-misses', () => {
+  // every decorated shape seen in data/review-texts (initials of 1-3 letters)
+  assert.equal(sanitizeCriticName('The Recs EM - Erin Muldoon'), 'Erin Muldoon');
+  assert.equal(sanitizeCriticName('The Recs NB - Nicola Berry'), 'Nicola Berry');
+  assert.equal(sanitizeCriticName('The Recs AG - Arlene Getz'), 'Arlene Getz');
+  assert.equal(sanitizeCriticName('The Recs E - Ann Lee'), 'Ann Lee');
+  // en dash, em dash, accented first letter
+  assert.equal(sanitizeCriticName('The Recs EG – Éric Gunther'), 'Éric Gunther');
+  assert.equal(sanitizeCriticName('The Recs EG — Erik Gunther'), 'Erik Gunther');
+  // initials-only and malformed shapes stay as written (no name to recover)
+  assert.equal(sanitizeCriticName('The Recs SW'), 'The Recs SW');
+  assert.equal(sanitizeCriticName('The Recs - Erik Gunther'), 'The Recs - Erik Gunther');
+  assert.equal(sanitizeCriticName('The Recs eg - Erik Gunther'), 'The Recs eg - Erik Gunther');
+  // other outlets and names are never touched
+  assert.equal(sanitizeCriticName('The Reckoning AB - Sam Jones'), 'The Reckoning AB - Sam Jones');
+  assert.equal(sanitizeCriticName('Theo Recs EG - Sam Jones'), 'Theo Recs EG - Sam Jones');
+  assert.equal(sanitizeCriticName('Steve Coats-Dennis'), 'Steve Coats-Dennis');
+});
