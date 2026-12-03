@@ -37,10 +37,27 @@
     "sophies-surprise-christmas-party-off-west-end-2026/rhombus-rota--max.json",
     "hamlet-hail-to-the-thief-off-west-end-2026/rolandcat--roviews.json",
     "hamlet-hail-to-the-thief-off-west-end-2026/shinylife--unknown.json",
-    "jack-and-the-beanstalk-off-west-end-2026/east-midlands-theatre--philiplowe.json"
+    "jack-and-the-beanstalk-off-west-end-2026/east-midlands-theatre--philiplowe.json",
+    "inter-alia-2026/wsj--charles-isherwood.json",
+    "inter-alia-2026/wsj--unknown.json",
+    "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+    "other-bodies-off-broadway-2026/adriandimanlig--unknown.json",
+    "fantasma-off-broadway-2026/the-100-word-review--unknown.json",
+    "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json",
+    "much-ado-about-nothing-2026/npr--unknown.json",
+    "much-ado-about-nothing-2026/pages-on-stages--mason-pilevsky.json",
+    "blue-man-group-a-new-holiday-surprise-2026/timeout--adam-feldman.json",
+    "the-good-thief-off-broadway-2026/the-100-word-review--unknown.json",
+    "blue-man-group-a-new-holiday-surprise-2026/culturesauce--thom-geier.json",
+    "now-you-see-me-live-2026/new-york-city-theatre--unknown.json",
+    "now-you-see-me-live-2026/culturesauce--thom-geier.json",
+    "now-you-see-me-live-2026/culturesauce--unknown.json",
+    "downstate-2026/pages-on-stages--mason-pilevsky.json",
+    "traitorz-the-unauthorized-musical-parody-off-broadway-2026/the-recs--randall-david-cook.json"
   ],
   "failed": [
-    "jack-and-the-beanstalk-off-west-end-2026/theatreandtonic--eleanor-bywater.json"
+    "jack-and-the-beanstalk-off-west-end-2026/theatreandtonic--eleanor-bywater.json",
+    "the-good-thief-off-broadway-2026/theatermania--linda-buchwald.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -74,10 +91,28 @@
       "sophies-surprise-christmas-party-off-west-end-2026/rhombus-rota--max.json",
       "hamlet-hail-to-the-thief-off-west-end-2026/rolandcat--roviews.json",
       "hamlet-hail-to-the-thief-off-west-end-2026/shinylife--unknown.json",
-      "jack-and-the-beanstalk-off-west-end-2026/east-midlands-theatre--philiplowe.json"
+      "jack-and-the-beanstalk-off-west-end-2026/east-midlands-theatre--philiplowe.json",
+      "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+      "other-bodies-off-broadway-2026/adriandimanlig--unknown.json",
+      "fantasma-off-broadway-2026/the-100-word-review--unknown.json",
+      "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json",
+      "much-ado-about-nothing-2026/pages-on-stages--mason-pilevsky.json",
+      "blue-man-group-a-new-holiday-surprise-2026/timeout--adam-feldman.json",
+      "the-good-thief-off-broadway-2026/the-100-word-review--unknown.json",
+      "blue-man-group-a-new-holiday-surprise-2026/culturesauce--thom-geier.json",
+      "now-you-see-me-live-2026/new-york-city-theatre--unknown.json",
+      "now-you-see-me-live-2026/culturesauce--thom-geier.json",
+      "now-you-see-me-live-2026/culturesauce--unknown.json",
+      "downstate-2026/pages-on-stages--mason-pilevsky.json",
+      "traitorz-the-unauthorized-musical-parody-off-broadway-2026/the-recs--randall-david-cook.json"
     ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/inter-alia-2026/wsj--charles-isherwood.json",
+      "inter-alia-2026/wsj--charles-isherwood.json",
+      "data/review-texts/inter-alia-2026/wsj--unknown.json",
+      "inter-alia-2026/wsj--unknown.json"
+    ],
     "directCookies": [],
     "scrapingdog": [
       "santas-first-christmas-off-west-end-2026/primarytimes--unknown.json"
@@ -96,11 +131,12 @@
       "nine-night-off-west-end-2026/islingtontribune--unknown.json",
       "desire-under-the-elms-off-west-end-2026/islingtontribune--lucy-popescu.json",
       "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
-      "desire-under-the-elms-off-west-end-2026/westminsterextra--unknown.json"
+      "desire-under-the-elms-off-west-end-2026/westminsterextra--unknown.json",
+      "much-ado-about-nothing-2026/npr--unknown.json"
     ]
   },
   "startTime": "2026-12-03T21:52:08.244Z",
-  "lastProcessed": "jack-and-the-beanstalk-off-west-end-2026/theatreandtonic--eleanor-bywater.json",
+  "lastProcessed": "traitorz-the-unauthorized-musical-parody-off-broadway-2026/the-recs--randall-david-cook.json",
   "log": [
     {
       "t": "2026-12-03T21:52:59.911Z",
@@ -123,6 +159,28 @@
       "t": "2026-12-03T22:52:21.070Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-03T23:14:28.980Z",
+      "event": "bb-session",
+      "session": "aeb8f3ff",
+      "url": "https://www.wsj.com/articles/inter-alia-review-rosamund-pikes-dilemma-of-law-and"
+    },
+    {
+      "t": "2026-12-03T23:14:29.634Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-03T23:14:47.721Z",
+      "event": "bb-session",
+      "session": "bc573104",
+      "url": "https://www.wsj.com/articles/inter-alia-review-rosamund-pikes-dilemma-of-law-and"
+    },
+    {
+      "t": "2026-12-03T23:14:48.382Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
     }
   ]
 }

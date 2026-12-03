@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-03T23:10:17.170Z",
-  "processed": 38,
-  "failed": 1,
-  "successRate": "97.4%",
+  "updatedAt": "2026-12-03T23:19:43.026Z",
+  "processed": 54,
+  "failed": 2,
+  "successRate": "96.4%",
   "tierBreakdown": {
-    "playwright": 30,
+    "playwright": 43,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 4,
     "directCookies": 0,
     "scrapingdog": 1,
     "scrapingbee": 0,
     "brightdata": 2,
     "archiveToday": 2,
-    "archive": 5
+    "archive": 6
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 2,
   "recentActivity": [
     {
       "t": "2026-12-03T21:52:59.911Z",
@@ -37,6 +37,28 @@
       "t": "2026-12-03T22:52:21.070Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-03T23:14:28.980Z",
+      "event": "bb-session",
+      "session": "aeb8f3ff",
+      "url": "https://www.wsj.com/articles/inter-alia-review-rosamund-pikes-dilemma-of-law-and"
+    },
+    {
+      "t": "2026-12-03T23:14:29.634Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-03T23:14:47.721Z",
+      "event": "bb-session",
+      "session": "bc573104",
+      "url": "https://www.wsj.com/articles/inter-alia-review-rosamund-pikes-dilemma-of-law-and"
+    },
+    {
+      "t": "2026-12-03T23:14:48.382Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
     }
   ]
 }
