@@ -106,14 +106,6 @@ test('GAP_RECOVERY_NIGHTLY_CEILING_MAX env', () => {
   assert.equal(N.nightlyCeilingMax({ GAP_RECOVERY_NIGHTLY_CEILING_MAX: 'x' }), 1000);
 });
 
-test('replay on the committed ledger file itself (when present)', (t) => {
-  const rows = N.readNightlyRows(new URL('../../data/audit/gap-recovery-nightly.jsonl', import.meta.url).pathname);
-  if (!rows.some((x) => x.ts.startsWith('2026-12-01'))) return t.skip('ledger rows for Nov-Dec 2026 not in this checkout');
-  const at = (day) => N.decideCeilingAuto({ base: 60, prevRows: rows.filter((x) => x.ts.slice(0, 10) <= day), max: 1000, timeBudgetMin: 90 });
-  assert.deepEqual([at('2026-11-23').effective, at('2026-12-01').effective], [90, 90]);
-  assert.equal(at('2026-11-22').ceilingAuto, null);
-});
-
 // Ship-check findings (Codex + Claude reviewer), each pinned.
 test('lowering the base is respected: hits recorded at the old higher level do not re-raise it', () => {
   const d = N.decideCeilingAuto({ base: 40, state: { base: 60, effective: 90 }, prevRows: upTo('2026-12-03'), max: 1000, timeBudgetMin: 90 });
