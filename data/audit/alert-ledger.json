@@ -53463,13 +53463,13 @@
       "title": "Placeholder synopsis on A CHRISTMAS CAROL A Musical Ghost Story",
       "firstSeen": "2026-12-01T02:20:08.404Z",
       "incidentOpenedAt": "2026-12-01T02:20:08.404Z",
-      "lastSeen": "2026-12-03T00:52:59.904Z",
+      "lastSeen": "2026-12-03T04:38:03.310Z",
       "lastNotifiedAt": "2026-12-01T02:20:08.404Z",
       "lastSurfacedAt": "2026-12-01T02:20:08.404Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 14
+      "silentRefires": 15
     },
     "arm-yield:pipeline:show-score": {
       "status": "resolved",
@@ -53632,13 +53632,13 @@
       "title": "Auto-remediation gave up on a-christmas-carol-a-musical-ghost-story-regional-2026",
       "firstSeen": "2026-12-01T15:26:03.646Z",
       "incidentOpenedAt": "2026-12-01T15:26:03.646Z",
-      "lastSeen": "2026-12-03T00:52:59.888Z",
+      "lastSeen": "2026-12-03T04:38:03.291Z",
       "lastNotifiedAt": "2026-12-01T15:26:03.646Z",
       "lastSurfacedAt": "2026-12-01T15:26:03.646Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 9
+      "silentRefires": 10
     },
     "express-retry-still-thin:a-masked-ball-off-west-end-2026": {
       "status": "open",
@@ -53829,13 +53829,13 @@
       "title": "Placeholder synopsis on To The Playground",
       "firstSeen": "2026-12-02T00:20:34.073Z",
       "incidentOpenedAt": "2026-12-02T00:20:34.073Z",
-      "lastSeen": "2026-12-03T00:52:59.866Z",
+      "lastSeen": "2026-12-03T04:38:03.266Z",
       "lastNotifiedAt": "2026-12-02T00:20:34.073Z",
       "lastSurfacedAt": "2026-12-02T00:20:34.073Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "opening-night-lane-summary:the-dead-1904-off-broadway-2026:2026-12-01": {
       "status": "open",
@@ -54029,13 +54029,13 @@
       "title": "Auto-remediation gave up on to-the-playground-off-broadway-2026",
       "firstSeen": "2026-12-02T10:48:59.048Z",
       "incidentOpenedAt": "2026-12-02T10:48:59.048Z",
-      "lastSeen": "2026-12-02T21:24:48.049Z",
+      "lastSeen": "2026-12-03T04:38:03.240Z",
       "lastNotifiedAt": "2026-12-02T10:48:59.048Z",
       "lastSurfacedAt": "2026-12-02T10:48:59.048Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "arm-yield:workflow:opening-night-orchestrator": {
       "status": "open",
@@ -54463,12 +54463,13 @@
       "title": "Placeholder synopsis on The Extraordinary Nutcracker",
       "firstSeen": "2026-12-03T00:53:00.244Z",
       "incidentOpenedAt": "2026-12-03T00:53:00.244Z",
-      "lastSeen": "2026-12-03T00:53:00.244Z",
+      "lastSeen": "2026-12-03T04:38:03.328Z",
       "lastNotifiedAt": "2026-12-03T00:53:00.244Z",
       "lastSurfacedAt": "2026-12-03T00:53:00.244Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "express-retry-still-thin:global-majority-off-west-end-2026": {
       "status": "open",
@@ -54550,6 +54551,19 @@
       "cardId": null,
       "linearIdentifier": null,
       "silentRefires": 2
+    },
+    "opening-night-sla:pages-stuck:jack-and-the-beanstalk-off-west-end-2026": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "Opening-night reviews stuck ≥60 min: jack-and-the-beanstalk-off-west-end-2026 (1)",
+      "firstSeen": "2026-12-03T04:38:04.217Z",
+      "incidentOpenedAt": "2026-12-03T04:38:04.217Z",
+      "lastSeen": "2026-12-03T04:38:04.217Z",
+      "lastNotifiedAt": "2026-12-03T04:38:04.217Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-8720"
     }
   }
 }
