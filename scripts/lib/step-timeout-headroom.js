@@ -129,7 +129,9 @@ function nearCap(measured, warnRatio = DEFAULT_WARN_RATIO, workflow = null, byDe
   const designed = (workflow && byDesign[workflow]) || {};
   return (measured || [])
     .map((r) => ({ ...r, ratio: r.capMin ? r.maxMin / r.capMin : 0 }))
-    .filter((r) => r.ratio >= (r.kind === 'step' && designed[r.step] ? 1 : warnRatio))
+    // A by-design step flags once it reaches its cap. API timestamps have 1s resolution, so a step killed
+    // at the cap can read a few seconds short: count anything within 0.5 min of the cap as reaching it.
+    .filter((r) => (r.kind === 'step' && designed[r.step] ? r.maxMin >= r.capMin - 0.5 : r.ratio >= warnRatio))
     .sort((a, b) => b.ratio - a.ratio);
 }
 
