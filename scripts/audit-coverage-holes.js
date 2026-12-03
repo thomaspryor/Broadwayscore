@@ -73,11 +73,12 @@ function sweep({ root = ROOT, days = 120, only = null, now = Date.now(), recentD
   // reviews.json is the source of truth for what the site shows: D rows that are PUBLISHED are the ones doing harm,
   // and F is judged on the published score.
   const published = new Map();
+  let publishedUnreadable = false;
   try {
     for (const r of JSON.parse(fs.readFileSync(path.join(root, 'data', 'reviews.json'), 'utf8')).reviews || []) {
       if (r && r.showId && r.url) published.set(`${r.showId}|${normUrl(r.url)}`, r);
     }
-  } catch { /* none readable: published counts stay 0 */ }
+  } catch { publishedUnreadable = true; /* none readable: published counts stay 0 */ }
   const out = { shows: shows.length, files: 0, unreadable: 0, showsAffected: 0, recentShows: [], scannedShows: [], staleDecisions: [] };
   for (const k of CLASSES) out[k] = [];
   const affected = new Set();
@@ -97,7 +98,8 @@ function sweep({ root = ROOT, days = 120, only = null, now = Date.now(), recentD
       out.files++;
       entries.push({ f, filePath, d });
     }
-    if (out.unreadable === unreadableBefore) out.scannedShows.push(show.id); // BRO-8250: only a fully read show can be called clean
+    // BRO-8250: only a show whose review files all parsed, that has at least one, and whose published list was readable can be called clean
+    if (out.unreadable === unreadableBefore && entries.length > 0 && !publishedUnreadable) out.scannedShows.push(show.id);
     // G pairs files, so it needs the show's included set before the per-file pass (BRO-7131).
     const included = entries.filter((e) => !excludedBy(e.d, show, e.filePath))
       .map((e) => ({ file: e.f, outletId: e.d.outletId || null, criticName: e.d.criticName || null, teaser: holes.isTeaserPointer(e.d) }));
@@ -176,13 +178,18 @@ function countsReport(out, now = Date.now()) {
  * A key is returned only when the sweep fully read that show (a show outside --days, removed, or with an
  * unreadable file is never called clean) and nothing needs a person for it any more.
  */
+// Any B/F/G row at all, queued or covered by a decision included: those are temporary states, not a fix.
+function hasAnyRow(out, showId) {
+  return ['B', 'F', 'G'].some((c) => (out[c] || []).some((r) => r.show === showId));
+}
+
 function agedOutResolvable(openKeys, out) {
   const recent = new Set(out.recentShows);
   const scanned = new Set(out.scannedShows || []);
   const prefix = 'coverage-holes:';
   return (openKeys || [])
     .filter((k) => typeof k === 'string' && k.startsWith(prefix))
-    .filter((k) => !recent.has(k.slice(prefix.length)) && scanned.has(k.slice(prefix.length)) && needsPerson(out, k.slice(prefix.length)).length === 0);
+    .filter((k) => !recent.has(k.slice(prefix.length)) && scanned.has(k.slice(prefix.length)) && !hasAnyRow(out, k.slice(prefix.length)));
 }
 
 async function alert(out, { only } = {}) {
@@ -190,10 +197,16 @@ async function alert(out, { only } = {}) {
   let raised = 0;
   let failed = 0;
   if (!only) { // a --show run scanned one show only (scannedShows also guards a narrow --days)
-    try {
-      const open = Object.entries(loadLedger().conditions || {}).filter(([, c]) => c && c.status === 'open').map(([k]) => k);
-      for (const key of agedOutResolvable(open, out)) resolveCondition(key, { reason: 'show aged out of the recent window and no row needs a person any more (BRO-8250)' });
-    } catch (err) { console.error(`[coverage-holes] aged-out resolve failed: ${err.message}`); }
+    let open = [];
+    try { open = Object.entries(loadLedger().conditions || {}).filter(([, c]) => c && c.status === 'open').map(([k]) => k); } catch (err) { console.error(`[coverage-holes] ledger read failed: ${err.message}`); }
+    let resolved = 0;
+    for (const key of agedOutResolvable(open, out)) {
+      try {
+        if (resolveCondition(key, { reason: 'show aged out of the recent window and has no B/F/G row (BRO-8250)' })) resolved++;
+        else console.error(`[coverage-holes] could not resolve ${key} (ledger write failed); retried next run`);
+      } catch (err) { console.error(`[coverage-holes] resolve ${key} failed: ${err.message}`); }
+    }
+    if (resolved) console.log(`[coverage-holes] resolved ${resolved} aged-out condition(s)`);
   }
   for (const showId of out.recentShows) {
     const key = `coverage-holes:${showId}`;
