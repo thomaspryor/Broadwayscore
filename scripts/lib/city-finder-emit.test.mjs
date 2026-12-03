@@ -10,12 +10,17 @@ const { FINDERS } = require('./city-finder-config.js');
 const today = '2026-11-28';
 const rev = (n) => Array.from({ length: n }, (_, i) => ({ url: `https://x.test/${i}` }));
 
-test('item 5: pro:false companies are never emitted (OnStage, Scripps Ranch, OnWord, Oceanside)', () => {
-  for (const t of ['OnStage Playhouse', 'Scripps Ranch Theatre', 'OnWord Theatre', 'Oceanside Theatre Company']) {
+test('item 5: pro:false companies are never emitted (OnStage, Scripps Ranch, Oceanside)', () => {
+  for (const t of ['OnStage Playhouse', 'Scripps Ranch Theatre', 'Oceanside Theatre Company']) {
     const cfg = [...FINDERS['san-diego'].theatres, ...FINDERS.boston.theatres].find((x) => x.name === t);
     assert.equal(cfg.pro, false, t);
     assert.equal(emitDecision({ title: 'Anything', pro: cfg.pro, start: '2026-10-01', end: '2026-10-20', reviews: rev(5) }, { today }).emit, false, t);
   }
+});
+test('BRO-8711: OnWord is professional and eligible for emission', () => {
+  const cfg = FINDERS['san-diego'].theatres.find((x) => x.name === 'OnWord Theatre');
+  assert.equal(cfg.pro, true);
+  assert.equal(emitDecision({ title: '9 Circles', pro: cfg.pro, start: '2026-11-05', end: '2026-11-22', reviews: rev(4) }, { today }).emit, true);
 });
 test('item 5: a one-night variety night is not a production (ted talks and talks)', () => {
   assert.equal(emitDecision({ title: 'TED Talks and Talks', pro: true, start: '2026-11-16', end: '2026-11-17', reviews: rev(4) }, { today }).emit, false);

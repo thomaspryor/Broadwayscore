@@ -66,7 +66,9 @@ const FINDERS = {
       { name: 'Oceanside Theatre Company', city: 'Oceanside', aliases: ['sunshine brooks theatre', 'brooks theatre'], pro: false },
       { name: 'Scripps Ranch Theatre', city: 'San Diego', pro: false },
       { name: 'OnStage Playhouse', city: 'Chula Vista', pro: false },
-      { name: 'OnWord Theatre', city: 'San Diego', pro: false },
+      // BRO-8711: its Beauty's Daughter was nominated for a San Diego professional theatre award:
+      // https://static1.squarespace.com/static/66e325dd88abd45701b2882e/t/69569a0b99c9830913c7ad4a/1767283211922/Craig%2BNoel%2BAwards%2B2025%2BNominations%2BPress%2Brelease.pdf
+      { name: 'OnWord Theatre', city: 'San Diego', pro: true },
       { name: 'Coronado Playhouse', city: 'Coronado', pro: false },
     ],
   },
@@ -181,6 +183,8 @@ const SEASON_SOURCES = {
  */
 const SEASON_SOURCE_OPT_OUT = new Set([
   'Ion Theatre', 'Intrepid Shakespeare Company', 'The Roustabouts Theatre Co', 'Welk Resort Theatre',
+  // BRO-8711: the home page has no dated upcoming season; use the regional listing until one is published.
+  'OnWord Theatre',
   'Emerson Colonial Theatre', 'Apollinaire Theatre Company', 'Arlekin Players Theatre', 'Hub Theatre Company of Boston', 'Sullivan Rep',
 ]);
 

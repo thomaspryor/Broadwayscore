@@ -2,7 +2,7 @@
 /**
  * BRO-8455: the decisions city-finder-stage.js `emit` makes about a staged production, as pure functions
  * (CLAUDE.md section 15). Fixes three silent drops/mis-types found in the San Diego + Boston audit:
- *  - non-professional companies (pro:false in city-finder-config) were emitted (OnStage, Scripps Ranch, OnWord, Sullivan Rep);
+ *  - companies marked pro:false in city-finder-config were emitted (e.g. OnStage and Scripps Ranch);
  *  - the review floor (3, or 2 when open) dropped real productions with 1-2 reviews without a trace;
  *  - the musical regex listed San Diego titles only, so Boston musicals were typed "play".
  */

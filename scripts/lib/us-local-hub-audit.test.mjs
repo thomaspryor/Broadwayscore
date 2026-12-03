@@ -27,8 +27,8 @@ test('openRuns fails an open hub run with no closing date or source', () => {
 
 test('nonPro fails new rows at a pro:false company and only warns on legacy ones', () => {
   const r = A.nonPro([
-    { id: 'new', ...hub, venue: 'OnWord Theatre, San Diego, CA', discoveredAt: A.NONPRO_GUARD_DATE },
-    { id: 'old', ...hub, venue: 'OnWord Theatre, San Diego, CA', discoveredAt: '2026-11-02' },
+    { id: 'new', ...hub, venue: 'OnStage Playhouse, Chula Vista, CA', discoveredAt: A.NONPRO_GUARD_DATE },
+    { id: 'old', ...hub, venue: 'OnStage Playhouse, Chula Vista, CA', discoveredAt: '2026-11-02' },
     { id: 'pro', ...hub, venue: 'The Old Globe, San Diego, CA', discoveredAt: '2026-12-01' },
   ]);
   assert.equal(r.fail.length, 1); assert.match(r.fail[0], /^new /);
