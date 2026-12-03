@@ -313,6 +313,23 @@ async function runReconcile({ dir, ledgerPath }) {
       SUMMARY.staleCloneSkipped = dropped.length;
     } catch (e) { console.log(`  origin re-check skipped: ${String(e.message).slice(0, 200)}`); }
   }
+  // 2026-12-03: pending_push rows whose text another writer already landed on origin/main
+  // (recover-wayback-reviews accepts committed by a later checkpoint) never get their
+  // recovered row and read as stuck uploads forever. Close them from origin/main.
+  try {
+    const CP = require('./lib/review-texts-checkpoint');
+    const { execFileSync } = require('child_process');
+    const repo = fs.realpathSync(dir);
+    if (!CP.refreshOrigin(repo)) throw new Error('git fetch origin main failed');
+    const readOrigin = (key) => { const s = CP.showOrNull(repo, 'origin/main', key); if (s == null) return null; try { return JSON.parse(s); } catch { return null; } };
+    const listOriginDir = (d) => { try { return execFileSync('git', ['-C', repo, 'ls-tree', '--name-only', 'origin/main', `${d}/`], { encoding: 'utf8' }).split('\n').filter((n) => n.endsWith('.json')); } catch { return null; } };
+    const isDirty = (k) => { try { return execFileSync('git', ['-C', repo, 'status', '--porcelain', '--', k], { encoding: 'utf8' }).trim().length > 0; } catch { return true; } };
+    const PL = require('./lib/gap-pending-landed');
+    const res = PL.closeLandedPendings({ pending: PL.latestPending(rows), readOrigin, listOriginDir, isDirty });
+    for (const c of res.closed) console.log(`  pending closed ${c.key}: ${c.how === 'renamed' ? `landed as ${c.to}` : 'text is on origin/main'}`);
+    if (!OPTS.dryRun && res.rows.length) L.appendRows(res.rows, ledgerPath);
+    SUMMARY.pendingClosedLanded = res.closed.length;
+  } catch (e) { console.log(`  pending-landed check skipped: ${String(e.message).slice(0, 200)}`); }
   console.log(`reconcile: ${rows.length} ledger rows, ${reopen.length} recovered review(s) whose recovered text is no longer on disk`);
   for (const r of reopen) console.log(`  reopen ${r.reviewKey} (${r.reason}, tier ${r.detail.tier})`);
   if (!OPTS.dryRun && reopen.length) L.appendRows(reopen, ledgerPath);
