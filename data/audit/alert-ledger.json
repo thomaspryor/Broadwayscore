@@ -54151,7 +54151,7 @@
       "resolvedAt": "2026-12-03T15:13:13.224Z"
     },
     "scheduled-email-missing:opening-digest:2026-12-01": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Opening digest did not arrive on 2026-12-01",
       "firstSeen": "2026-12-02T12:50:42.975Z",
@@ -54161,7 +54161,9 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-8675"
+      "linearIdentifier": "BRO-8675",
+      "resolvedAt": "2026-12-03T17:00:05.245Z",
+      "resolveReason": "BRO-6157: opening-digest delivered again on 2026-12-02"
     },
     "opening-night-remediation-exhausted-t1-missing:inter-alia-2026": {
       "status": "open",
