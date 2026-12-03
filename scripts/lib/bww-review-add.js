@@ -24,7 +24,12 @@ const MAX_RUN_DAYS = 150;
 const OPEN_ENDED_DAYS = 60;
 const KINDS = ['professional', 'community', 'school', 'touring', 'not-theatre'];
 const TYPES = ['play', 'musical', 'opera'];
-const ONE_PERFORMANCE_RE = /\b(?:one|single)[- ](?:performance|night)[- ]only\b|\bfor one (?:night|performance) only\b|\bone-off (?:concert|performance)\b/i;
+// BRO-8455 dry run over 383 BWW texts on hub rows: a bare "one night only" hit a Dreamgirls song title and
+// "stays with you for more than one night only", so the night form needs an event noun after it.
+// Body-text cousin of city-finder-emit EVENT_TITLE_RE (titles): both mean "a one-night event, not a production".
+const ONE_PERFORMANCE_RE = /\b(?:one|single)[- ]performance[- ]only\b|\bfor (?:one|a single) (?:night|performance) only\b(?! ?\w*\s*(?:song|number))|\b(?:one|single)[- ]night[- ]only (?:engagement|concert|event|performance|show|gala)\b|\bone-off (?:concert|performance)\b/i;
+// A run range in the text ("through December 20", "runs until") means a real run that merely mentions a one-night extra.
+const RUN_RANGE_RE = /\b(?:runs?|running|plays?|playing|continues|performances?|on stage)\b[^.]{0,40}\b(?:through|thru|until)\b|\bthrough (?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b/i;
 const STATES = new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' '));
 
 function buildPrompt({ headline, text, reviewDate }) {
@@ -105,7 +110,7 @@ function checkReading(reading, { text, today, headline }) {
   const facts = { ...r, title, type: TYPES.includes(r.type) ? r.type : null };
   // BRO-8455: the model read Washington National Opera's one-performance concert "We the People" as a professional
   // opera run, and the row sat in Now playing. A text that says the run was a single performance is not a hub run.
-  if (r.kind === 'professional' && ONE_PERFORMANCE_RE.test(String(text || ''))) facts.kind = 'not-theatre';
+  if (r.kind === 'professional' && ONE_PERFORMANCE_RE.test(String(text || '')) && !RUN_RANGE_RE.test(String(text || ''))) facts.kind = 'not-theatre';
   if (facts.kind !== 'professional') return { ok: true, facts };
   const theatre = String(r.theatre || r.company || '').trim();
   if (!theatre) return { ok: false, reason: 'no theatre named' };
@@ -214,4 +219,4 @@ function worthRereading(checked) {
   return /^unknown kind "undefined"$/.test(checked.reason || '') || /^theatre ".*" not in the text$/.test(checked.reason || '');
 }
 
-module.exports = { ONE_PERFORMANCE_RE, unwrapReading, printedIn, worthRereading, buildPrompt, checkReading, datePrinted, placeFor, buildShow, existingRow, KINDS, MAX_RUN_DAYS, OPEN_ENDED_DAYS };
+module.exports = { ONE_PERFORMANCE_RE, RUN_RANGE_RE, unwrapReading, printedIn, worthRereading, buildPrompt, checkReading, datePrinted, placeFor, buildShow, existingRow, KINDS, MAX_RUN_DAYS, OPEN_ENDED_DAYS };

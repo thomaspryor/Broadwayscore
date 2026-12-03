@@ -48,7 +48,7 @@ test('a hyphenated theatre of short pieces is not vacuously "printed" (Gemini sh
 });
 
 test('BRO-8455: a text that says the run was one performance only is not a professional hub run (We the People)', () => {
-  const text = `The Washington National Opera called We the People a celebration, and the concert at Constitution Hall delivered. ${FILLER} We the People was a one-performance-only engagement in Constitution Hall, November 22, 2026.`;
+  const text = `The Washington National Opera called We the People a celebration, and the concert at Constitution Hall delivered. ${'The soprano and the baritone sang with real warmth. '.repeat(8)} We the People was a one-performance-only engagement in Constitution Hall, November 22, 2026.`;
   const reading = { title: 'We the People', kind: 'professional', type: 'opera', theatre: 'Constitution Hall', company: 'Washington National Opera', town: 'Washington', state: 'DC' };
   const r = A.checkReading(reading, { text, today, headline: 'Review: WE THE PEOPLE at Constitution Hall' });
   assert.equal(r.ok, true, r.reason);
@@ -57,5 +57,10 @@ test('BRO-8455: a text that says the run was one performance only is not a profe
   const run = A.checkReading({ ...reading, title: 'Betrayal', theatre: 'Gloucester Stage Company' }, { text: `Betrayal at Gloucester Stage Company runs through August 1. ${FILLER}`, today });
   assert.equal(run.facts.kind, 'professional');
   for (const s of ['for one night only', 'a one-night-only gala', 'a single-performance-only event']) assert.ok(A.ONE_PERFORMANCE_RE.test(s), s);
+  // real false hits from the dry run: a song title and a figure of speech
+  for (const s of ['C.C. writes a song for Effie called One Night Only', 'will stick with you for more than one night only']) assert.ok(!A.ONE_PERFORMANCE_RE.test(s), s);
   assert.ok(!A.ONE_PERFORMANCE_RE.test('one performance a night, eight shows a week'));
+  // a normal run that mentions a one-night extra stays professional
+  const gala = A.checkReading({ ...reading, title: 'Betrayal', theatre: 'Gloucester Stage Company' }, { text: `Betrayal at Gloucester Stage Company runs through August 1, with a one-night-only gala on July 20. ${FILLER}`, today });
+  assert.equal(gala.facts.kind, 'professional');
 });
