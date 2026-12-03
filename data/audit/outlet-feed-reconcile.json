@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T01:19:09.468Z",
+  "generatedAt": "2026-12-03T02:37:47.735Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -7,11 +7,6 @@
       "id": "the-dead-1904-off-broadway-2026",
       "title": "The Dead, 1904",
       "openingDate": "2026-12-01"
-    },
-    {
-      "id": "imitation-of-life-off-broadway-2026",
-      "title": "Imitation of Life",
-      "openingDate": "2026-12-03"
     },
     {
       "id": "the-snowman-off-west-end-2026",
@@ -126,6 +121,10 @@
   ],
   "skipped": [
     {
+      "showId": "imitation-of-life-off-broadway-2026",
+      "reason": "no data/review-texts directory for this show"
+    },
+    {
       "showId": "sacrifices-the-musical-off-broadway-2026",
       "reason": "no data/review-texts directory for this show"
     },
@@ -140,10 +139,6 @@
   ],
   "feedsChecked": 97,
   "feedsFailed": [
-    {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
     {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
@@ -165,19 +160,10 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1025,
-  "matchedGaps": 4,
+  "itemsScanned": 1035,
+  "matchedGaps": 3,
   "possibleGaps": 1,
   "gaps": [
-    {
-      "showId": "jack-and-the-beanstalk-off-west-end-2026",
-      "title": "Jack and The Beanstalk",
-      "level": "matched",
-      "outletId": "theatreandtonic",
-      "url": "https://theatreandtonic.co.uk/blog/jack-and-the-beanstalk-at-theatre-royal-nottingham-review",
-      "headline": "Jack and The Beanstalk at Theatre Royal Nottingham Review",
-      "publishDate": "2026-11-30"
-    },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",
