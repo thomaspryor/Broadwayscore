@@ -200,13 +200,6 @@ function isExclusionFlagged(data) {
 }
 
 /**
- * Merge source's fields into target (mutating target) where target lacks them
- * (null/undefined; explicit false/0/'' on the target are preserved).
- *
- * @returns {{ action: 'merged'|'skip-flagged-source'|'skip-protected-source', changed: boolean }}
- *   Any action other than 'merged' → target untouched; caller must NOT delete the source.
- */
-/**
  * BRO-8555: the target holds a DIFFERENT article than the source. Folding would delete the only
  * copy of the source's review and record its url in the target's mergedDuplicateUrls, which every
  * writer then refuses to re-adopt. On 2026-11-30 the --unknown rename pass did this twice in one
@@ -230,6 +223,13 @@ function targetHoldsOtherArticle(target, source) {
   return !isAggregatorPageUrl(target.url) && !isAggregatorPageUrl(source.url);
 }
 
+/**
+ * Merge source's fields into target (mutating target) where target lacks them
+ * (null/undefined; explicit false/0/'' on the target are preserved).
+ *
+ * @returns {{ action: 'merged'|'skip-flagged-source'|'skip-protected-source'|'skip-other-article-target', changed: boolean }}
+ *   Any action other than 'merged' → target untouched; caller must NOT delete the source.
+ */
 function mergeUniqueReviewFields(target, source) {
   if (isExclusionFlagged(source)) {
     return { action: 'skip-flagged-source', changed: false };
