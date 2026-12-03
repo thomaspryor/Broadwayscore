@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 'use strict';
+const { slugCollision } = require('./lib/slug-collision');
 /**
  * Off-West End venue-page promotion (BRO-4204 S4-T11) — the OWE analogue of
  * promote-we-aggregator-candidates.js (West End, aggregator listings) and
@@ -1034,12 +1035,6 @@ async function fetchVenueListings(candidates, opts = {}) {
   return listings;
 }
 
-/** BRO-8432: the row already holding this entry's slug under a different id, or null. */
-function slugCollision(pool, entry) {
-  if (!entry || !entry.slug) return null;
-  return pool.find(s => s && s.slug === entry.slug && s.id !== entry.id) || null;
-}
-
 /**
  * Per-candidate evaluation loop (mirrors promote-we-aggregator-candidates.js's
  * evaluateCandidates, CLAUDE.md §15): dedup → retired-id registry → S4-T6
@@ -1206,16 +1201,6 @@ async function evaluateCandidates(candidates, ctx) {
         continue;
       }
 
-      // BRO-8432: the minted slug carries no year, so a 2027 run of a title already
-      // catalogued for 2026 (a panto) gets a fresh id but the SAME slug. validate-data
-      // refuses duplicate slugs, so the whole run failed daily and push-core-data refused
-      // every promotion. Hold it (it stays staged) instead of minting the clash.
-      const slugClash = slugCollision([...allShows, ...promoted.map(p => p.entry)], entry);
-      if (slugClash) {
-        hold(c, 'skip-slug-collision', `slug ${entry.slug} already used by ${slugClash.id}; a second row would fail validate-data`, { id: entry.id });
-        continue;
-      }
-
       const duplicate = duplicateOfCandidate([...allShows, ...promoted.map(p => p.entry)], entry);
       if (duplicate) {
         prune(c, 'skip-duplicate', `exists as ${duplicate.existing.id}`, { id: entry.id });
@@ -1231,6 +1216,11 @@ async function evaluateCandidates(candidates, ctx) {
         prune(c, 'skip-duplicate', `exists as ${fragment.existing.id} (${fragment.reason})`, { id: entry.id });
         continue;
       }
+
+      // BRO-8432 (mirrors promote-ob BRO-2026): the minted slug has no year, so a later run of a
+      // title already catalogued gets a new id but the SAME slug, and validate-data refuses duplicate
+      // slugs (promote-owe-venue-candidates.yml failed every run). The NEW row takes its year-scoped id.
+      if (slugCollision([...allShows, ...promoted.map(p => p.entry)], entry)) entry.slug = entry.id;
 
       if (promoted.length >= maxPromote) {
         hold(c, 'skip-cap-deferred', `confirmed, but --max-promote=${maxPromote} reached this run — held for the next run`);
@@ -1571,7 +1561,6 @@ module.exports = {
   titleCompletionFor,
   listingRunDates,
   evaluateCandidates,
-  slugCollision,
   stageGuardianRows,
   main,
   MAX_PROMOTE_PER_RUN,

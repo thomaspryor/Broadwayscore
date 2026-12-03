@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 'use strict';
+const { slugCollision } = require('./lib/slug-collision');
 // venue-write-guard-ok: the log/rejection/summary objects and the dedup pool copy candidate or existing-row venues for reporting only; the one shows.json write goes through buildWestEndAggregatorShowEntry + the shows write guard, unchanged by S4-T9/T10.
 /**
  * West End aggregator-roundup auto-promotion backstop (task #1466 — the WE
@@ -492,6 +493,8 @@ async function evaluateCandidates(candidates, ctx) {
         reject(c, 'skip-duplicate', `exists as ${fragDup.existing.id} (${fragDup.reason})`, { id: entry.id });
         continue;
       }
+      // BRO-8432: year-less slug clash with a catalogued title; the new row takes its year-scoped id.
+      if (slugCollision([...allShows, ...promoted.map(p => p.entry)], entry)) entry.slug = entry.id;
       promoted.push({ candidate: c, entry, confirmationReason: r.reason });
       existingIds.add(entry.id);
       existingCandidates.push({ id: entry.id, title: entry.title, venue: entry.venue, category: entry.category });
