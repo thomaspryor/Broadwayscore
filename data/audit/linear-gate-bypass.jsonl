@@ -76,3 +76,4 @@
 {"at":"2026-12-02T23:56:44.878Z","identifier":"BRO-8281","gate":"done","mechanism":"force","reason":"gate deferred on disk pressure; same test -f plus both test suites passed on a fresh origin/main worktree this session","targetState":"Done"}
 {"at":"2026-12-03T01:23:47.587Z","identifier":"BRO-8007","gate":"done","mechanism":"force","reason":"acceptance verified by hand on iOS repo main; gate re-run deferred by disk pressure and targets the web repo","targetState":"Done"}
 {"at":"2026-12-03T01:35:32.470Z","identifier":"BRO-8455","gate":"done","mechanism":"force","reason":"done-gate re-check deferred for disk space (20.3 GiB free), not failed; validate-data and audit-us-local-hubs both exit 0 on landed data","targetState":"Done"}
+{"at":"2026-12-03T03:27:06.857Z","identifier":"BRO-8635","gate":"done","mechanism":"force","reason":"fixed on main c6d5d5eda04 via BRO-8701; live test passed on full origin/main checkout","targetState":"Done"}
