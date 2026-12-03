@@ -18,7 +18,6 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
 require('./lib/cli-help').exitOnHelp(module);
 require('./lib/load-env').loadEnv();
 
