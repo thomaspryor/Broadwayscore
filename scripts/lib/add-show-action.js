@@ -200,6 +200,8 @@ function applyAddShow(shows, action, { isRetired, root } = {}) {
     // Opera (or an explicit action.inheritReviews:false): the earlier run is a separate past-run entry (BRO-6811).
     // BRO-8714: an earlier run in another country (London before an Off-Broadway transfer) stays out of the score.
     if (action.inheritReviews === false || added.type === 'opera' || (action.inheritReviews !== true && isCrossCountryShowPair(added, prior))) run.inheritReviews = false;
+    // An explicit cross-country opt-in is recorded, so validate-data sees a decision, not an unflagged run.
+    else if (action.inheritReviews === true && isCrossCountryShowPair(added, prior)) run.inheritReviews = true;
     added.priorRuns = [run];
   }
   shows.push(added);
@@ -214,6 +216,7 @@ function applyAddShow(shows, action, { isRetired, root } = {}) {
       // separate past run: without inheritReviews:false the rebuild copies its reviews onto the revival
       // (Tosca 2026 scored on 2018 reviews, BRO-6811).
       if (action.inheritReviews === false || from.type === 'opera' || show.type === 'opera' || (action.inheritReviews !== true && isCrossCountryShowPair(from, show))) run.inheritReviews = false;
+      else if (action.inheritReviews === true && isCrossCountryShowPair(from, show)) run.inheritReviews = true;
       from.priorRuns.push(run);
     }
   }

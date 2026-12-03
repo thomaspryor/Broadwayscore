@@ -19,22 +19,28 @@
 const { getRegionalCountry } = require('./market-label');
 const { isUkVenueString, isUsVenueString } = require('./cross-market-guard');
 
+const CANADA_RE = /\b(toronto|canada|ontario|montr[eé]al|vancouver|calgary|ottawa|stratford festival|shaw festival|mirvish)\b/i;
+
 const EXPLICIT_MARKET = {
   us: 'US', usa: 'US', broadway: 'US', 'off-broadway': 'US',
   uk: 'UK', 'west-end': 'UK', london: 'UK',
-  au: 'AU',
+  au: 'AU', ca: 'CA', canada: 'CA',
 };
 
 function normVenue(v) {
   return String(v || '').toLowerCase().replace(/^the\s+/, '').replace(/\s+/g, ' ').trim();
 }
 
-/** Country of a show: 'US' | 'UK' | 'AU' | null (tours and unknown markets). */
+/** Country of a show: 'US' | 'UK' | 'AU' | 'CA' | null (tours and unknown markets: never flagged). */
 function showCountry(show) {
   if (!show) return null;
   if (show.market === 'broadway') return 'US';
   if (show.market === 'west-end') return 'UK';
-  if (show.market === 'regional') return getRegionalCountry(show.venue);
+  if (show.market === 'regional') {
+    // getRegionalCountry defaults to US; a Canadian house is its own country.
+    if (CANADA_RE.test(String(show.venue || '')) || CANADA_RE.test(String(show.city || ''))) return 'CA';
+    return getRegionalCountry(show.venue);
+  }
   return null;
 }
 

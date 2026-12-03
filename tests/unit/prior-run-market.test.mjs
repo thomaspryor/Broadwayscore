@@ -79,7 +79,8 @@ test('add-show links across countries are written inheritReviews:false unless th
   assert.equal(shows[1].priorRuns[0].inheritReviews, false);
   shows = [{ ...london }];
   applyAddShow(shows, { show: nyc(), priorRunOf: london.id, inheritReviews: true }, noRetired);
-  assert.equal(shows[1].priorRuns[0].inheritReviews, undefined);
+  assert.equal(shows[1].priorRuns[0].inheritReviews, true);
+  assert.deepEqual(crossCountryRunsMissingFlag(shows), []);
   // Same-country link stays inheriting.
   shows = [{ ...london, market: 'broadway', venue: 'Playwrights Horizons' }];
   applyAddShow(shows, { show: nyc(), priorRunOf: london.id }, noRetired);
@@ -99,4 +100,33 @@ test('cross-market guards do not let an opted-out run excuse a review', () => {
     reviewDate: '2025-01-15', priorRuns: usRun,
   });
   assert.equal(fwd.exemptedByPriorRun, false);
+});
+
+test('an opted-out run does not shadow an overlapping inheriting run', () => {
+  const runs = [
+    { venue: 'Edinburgh Festival Fringe (Assembly)', openingDate: '2025-08-01', closingDate: '2025-08-30', inheritReviews: false },
+    { venue: 'Royal Court Theatre, London', openingDate: '2025-08-10', closingDate: '2025-09-10' },
+  ];
+  const r = evaluateReverseLondonCrossMarketGuard({ outletIsLondon: true, reviewDate: '2025-08-15', priorRuns: runs });
+  assert.equal(r.shouldFlag, false);
+  assert.equal(r.matchedVenue, 'Royal Court Theatre, London');
+});
+
+test('same-country opt-outs keep their old guard result (no London outlet exemption came from them)', () => {
+  const sameCountryOptOut = [{ venue: 'Gielgud Theatre', openingDate: '2022-03-01', closingDate: '2023-05-31', inheritReviews: false }];
+  // A London outlet on a West End show is not cross-market at all; the forward guard never exempted via a non-US run.
+  const fwd = evaluateForwardCrossMarketGuard({
+    outletRegionMap: { nyt: 'us' }, registeredOutletIds: new Set(['nyt']), internationalTradeOutlets: new Set(),
+    canonicalOutlet: 'nyt', rawOutlet: 'nyt', url: 'https://www.nytimes.com/x', contentVerification: null,
+    reviewDate: '2022-06-01', priorRuns: sameCountryOptOut,
+  });
+  assert.equal(fwd.exemptedByPriorRun, false);
+});
+
+test('a Toronto regional show is Canada, so a Broadway prior run counts as cross-country', () => {
+  const shows = [
+    { id: 'x-toronto-regional-2026', market: 'regional', venue: 'Ed Mirvish Theatre, Toronto',
+      priorRuns: [{ venue: 'Palace Theatre (Broadway)', market: 'broadway', openingDate: '2024-01-01', closingDate: '2024-06-01' }] },
+  ];
+  assert.deepEqual(crossCountryRunsMissingFlag(shows).map((h) => [h.showCountry, h.runCountry]), [['CA', 'US']]);
 });

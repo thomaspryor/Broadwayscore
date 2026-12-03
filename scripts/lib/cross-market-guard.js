@@ -389,6 +389,11 @@ function isUkUrl(url) {
   }
 }
 
+/** BRO-8714: prior runs that carry reviews (an inheritReviews:false run carries none). */
+function inheritingPriorRuns(priorRuns) {
+  return Array.isArray(priorRuns) ? priorRuns.filter((r) => !(r && typeof r === 'object' && r.inheritReviews === false)) : priorRuns;
+}
+
 /**
  * @param {object} params
  * @param {object} params.outletRegionMap - from buildOutletRegionMap()
@@ -433,9 +438,10 @@ function evaluateForwardCrossMarketGuard({
   // (evaluateReverseLondonCrossMarketGuard, BRO-222) — this guard consulted
   // show.priorRuns nowhere at all before this fix.
   const { findMatchingPriorRun } = require('./wrong-production-autoclear');
-  const matchedPriorRun = findMatchingPriorRun(reviewDate, priorRuns);
-  // BRO-8714: an inheritReviews:false run is declared but inherits nothing.
-  if (matchedPriorRun && matchedPriorRun.inheritReviews !== false && isUsVenueString(matchedPriorRun.venue)) {
+  // BRO-8714: an inheritReviews:false run is declared but inherits nothing. Drop it
+  // before matching so it cannot shadow an overlapping inheriting run.
+  const matchedPriorRun = findMatchingPriorRun(reviewDate, inheritingPriorRuns(priorRuns));
+  if (matchedPriorRun && isUsVenueString(matchedPriorRun.venue)) {
     return { shouldFlag: false, reason: null, exemptedByPriorRun: true };
   }
 
@@ -544,8 +550,8 @@ function isUsVenueString(venue) {
 function evaluateReverseLondonCrossMarketGuard({ outletIsLondon, reviewDate, priorRuns }) {
   if (!outletIsLondon) return { shouldFlag: false, exemptedByPriorRun: false, matchedVenue: null };
   const { findMatchingPriorRun } = require('./wrong-production-autoclear');
-  const match = findMatchingPriorRun(reviewDate, priorRuns);
-  if (match && match.inheritReviews !== false && isUkVenueString(match.venue)) {
+  const match = findMatchingPriorRun(reviewDate, inheritingPriorRuns(priorRuns));
+  if (match && isUkVenueString(match.venue)) {
     return { shouldFlag: false, exemptedByPriorRun: true, matchedVenue: match.venue };
   }
   return { shouldFlag: true, exemptedByPriorRun: false, matchedVenue: null };
@@ -581,8 +587,8 @@ function evaluateReverseLondonCrossMarketGuard({ outletIsLondon, reviewDate, pri
 function evaluateUrlPathCrossMarketGuard({ urlPathImpliesOppositeMarket, oppositeMarket, reviewDate, priorRuns }) {
   if (!urlPathImpliesOppositeMarket) return { shouldFlag: false, exemptedByPriorRun: false, matchedVenue: null };
   const { findMatchingPriorRun } = require('./wrong-production-autoclear');
-  const match = findMatchingPriorRun(reviewDate, priorRuns);
-  const venueMatches = match && match.inheritReviews !== false && (oppositeMarket === 'us' ? isUsVenueString(match.venue) : isUkVenueString(match.venue));
+  const match = findMatchingPriorRun(reviewDate, inheritingPriorRuns(priorRuns));
+  const venueMatches = match && (oppositeMarket === 'us' ? isUsVenueString(match.venue) : isUkVenueString(match.venue));
   if (venueMatches) {
     return { shouldFlag: false, exemptedByPriorRun: true, matchedVenue: match.venue };
   }
