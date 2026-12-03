@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { selectOpeningWindowShows, driverArgsFor, inNightlyWindow, runWouldReachNightly, subscriberOutletsFor } = require('./gap-recovery-opening-window.js');
+const { selectOpeningWindowShows, driverArgsFor, inNightlyWindow, runWouldReachNightly, subscriberOutletsFor, outletHomeMarket, NIGHTLY_GUARD_MARGIN_MIN } = require('./gap-recovery-opening-window.js');
 const { ADAPTERS } = require('./browser-outlet-adapters.js');
 const REGISTRY = (r => r.outlets || r)(require('../../data/outlet-registry.json'));
 const outletsOf = (args) => args.find((a) => a.startsWith('--outlet=')).slice('--outlet='.length).split(',');
@@ -118,10 +118,31 @@ test('BRO-8731: an adapter outlet missing from the registry fails loudly, never 
   assert.throws(() => subscriberOutletsFor('west-end', { adapters: { z: { outletIds: ['no-such-outlet'] } }, registry: REGISTRY }), /not in outlet-registry/);
 });
 
-test('BRO-8731 review: a run that could still hold the lock at 01:20 is not started', () => {
-  assert.equal(runWouldReachNightly(new Date(2026, 11, 3, 1, 10), 15), true);  // 01:10 + 15 = 01:25
-  assert.equal(runWouldReachNightly(new Date(2026, 11, 3, 1, 0), 15), false);  // 01:00 + 15 = 01:15
+test('BRO-8731 review: a run that could still hold the lock at 01:20 (budget + margin) is not started', () => {
+  assert.equal(NIGHTLY_GUARD_MARGIN_MIN, 10);
+  assert.equal(runWouldReachNightly(new Date(2026, 11, 3, 1, 0), 15), true);   // 01:00 + 15 + 10 = 01:25
+  assert.equal(runWouldReachNightly(new Date(2026, 11, 3, 0, 50), 15), false); // 00:50 + 25 = 01:15
+  assert.equal(runWouldReachNightly(new Date(2026, 11, 3, 0, 54), 15), false); // 00:54 + 25 = 01:19
+  assert.equal(runWouldReachNightly(new Date(2026, 11, 3, 0, 55), 15), true);  // 00:55 + 25 = 01:20
   assert.equal(runWouldReachNightly(new Date(2026, 11, 3, 2, 0), 15), true);   // inside the window
   assert.equal(runWouldReachNightly(new Date(2026, 11, 3, 3, 15), 15), false); // after it
   assert.equal(runWouldReachNightly(new Date(2026, 11, 3, 23, 50), 15), false);
+  assert.equal(runWouldReachNightly(new Date(2026, 11, 3, 23, 50), 100), true); // wraps past midnight into 01:20
+});
+
+test('BRO-8731 review: registry regions map explicitly; an unmapped region throws instead of defaulting to New York', () => {
+  assert.equal(outletHomeMarket({ region: 'london' }), 'uk');
+  assert.equal(outletHomeMarket({ region: 'uk' }), 'uk');
+  assert.equal(outletHomeMarket({}), 'ny');
+  assert.equal(outletHomeMarket({ region: 'nyc' }), 'ny');
+  assert.throws(() => outletHomeMarket({ region: 'dual' }, 'x'), /maps to no market/);
+  assert.throws(() => outletHomeMarket({ region: 'chicago' }, 'x'), /maps to no market/);
+});
+
+test('BRO-8731 review: the launcher keeps going past one bad show and turns paid fetch off for its driver runs', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'scripts/gap-recovery-opening-window.js'), 'utf8');
+  assert.match(src, /GAP_RECOVERY_DISABLE_PAID: '1'/);
+  assert.match(src, /try \{ driverArgs = driverArgsFor\(/);
+  const driver = fs.readFileSync(path.join(ROOT, 'scripts/gap-recovery-driver.js'), 'utf8');
+  assert.match(driver, /GAP_RECOVERY_DISABLE_PAID === '1'\) runGates\.PAID_FETCH = \{ ok: false/);
 });

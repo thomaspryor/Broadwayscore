@@ -36,9 +36,17 @@ const CATEGORY_MARKET = Object.freeze({
 });
 const MARKETS = new Set(Object.keys(CATEGORY_MARKET));
 
-/** Home market of a registry outlet: 'uk' for region london, else 'ny'. Pure. */
-function outletHomeMarket(registryEntry) {
-  return registryEntry && registryEntry.region === 'london' ? 'uk' : 'ny';
+// Registry regions per market. A region outside both (dual, chicago, ...) throws for an adapter
+// outlet rather than defaulting to New York, so a future adapter is never silently misrouted.
+const REGION_MARKET = Object.freeze({ london: 'uk', uk: 'uk', nyc: 'ny', us: 'ny' });
+
+/** Home market of a registry outlet ('uk' | 'ny'); no region means a New York outlet (nytimes has none). Pure. */
+function outletHomeMarket(registryEntry, id = '?') {
+  const region = registryEntry && registryEntry.region;
+  if (region === undefined || region === null) return 'ny';
+  const m = REGION_MARKET[region];
+  if (!m) throw new Error(`outletHomeMarket: subscriber outlet ${id} has registry region "${region}", which maps to no market (add it to REGION_MARKET)`);
+  return m;
 }
 
 /**
@@ -56,7 +64,7 @@ function subscriberOutletsFor(category, { adapters, registry } = {}) {
     if (a.nightly === false) continue;
     for (const id of a.outletIds) {
       if (!R[id]) throw new Error(`subscriberOutletsFor: adapter outlet ${id} is not in outlet-registry.json`);
-      if (outletHomeMarket(R[id]) === market) out.add(id);
+      if (outletHomeMarket(R[id], id) === market) out.add(id);
     }
   }
   return [...out].sort();
@@ -94,15 +102,17 @@ function inNightlyWindow(date = new Date()) {
   return m >= 80 && m < 190;
 }
 
-// A driver run started now may last its whole TIME_BUDGET_MIN; starting one that would still be
-// running at 01:20 lets the nightly find the lock held and record 'busy' with no retry (BRO-8731
-// review: more outlets per run makes full-budget runs likelier). True if [now, now+budget] touches
-// the nightly window.
+// A driver run started now may last its whole TIME_BUDGET_MIN, and more: the driver starts that clock
+// after planning and pending pushes and checkpoints after it (gap-recovery-driver.js). Starting one that
+// could still run at 01:20 lets the nightly find the lock held and record 'busy' with no retry (BRO-8731
+// review: more outlets per run makes full-budget runs likelier). True if [now, now+budget+margin]
+// touches the nightly window.
+const NIGHTLY_GUARD_MARGIN_MIN = 10;
 function runWouldReachNightly(date = new Date(), budgetMin = 15) {
   if (inNightlyWindow(date)) return true;
   const m = date.getHours() * 60 + date.getMinutes();
-  const end = m + Math.max(0, Number(budgetMin) || 0);
+  const end = m + Math.max(0, Number(budgetMin) || 0) + NIGHTLY_GUARD_MARGIN_MIN;
   return (m < 80 && end >= 80) || end >= 1440 + 80;
 }
 
-module.exports = { CATEGORY_MARKET, subscriberOutletsFor, outletHomeMarket, selectOpeningWindowShows, driverArgsFor, inNightlyWindow, runWouldReachNightly, WINDOW_DAYS };
+module.exports = { CATEGORY_MARKET, REGION_MARKET, NIGHTLY_GUARD_MARGIN_MIN, subscriberOutletsFor, outletHomeMarket, selectOpeningWindowShows, driverArgsFor, inNightlyWindow, runWouldReachNightly, WINDOW_DAYS };

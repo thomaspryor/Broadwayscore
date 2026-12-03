@@ -34,9 +34,13 @@ function main() {
   let worst = 0;
   for (const id of ids) {
     if (!dry && runWouldReachNightly(new Date(), Number(process.env.TIME_BUDGET_MIN || 15))) { log('a run started now could still hold the lock at 01:20: stopping so the nightly never finds it held'); break; }
-    const args = [path.join(__dirname, 'gap-recovery-driver.js'), ...driverArgsFor(id, catOf.get(id)), ...(dry ? ['--dry-run'] : [])];
+    let driverArgs;
+    // One show's bad outlet list (a registry gap) must not stop the other shows' recovery (BRO-8731 review).
+    try { driverArgs = driverArgsFor(id, catOf.get(id)); } catch (e) { log(`${id}: no driver run: ${e.message}`); worst = Math.max(worst, 1); continue; }
+    const args = [path.join(__dirname, 'gap-recovery-driver.js'), ...driverArgs, ...(dry ? ['--dry-run'] : [])];
     const r = spawnSync(process.execPath, args, {
-      cwd: ROOT, env: { ...process.env, TIME_BUDGET_MIN: process.env.TIME_BUDGET_MIN || '15' },
+      // GAP_RECOVERY_DISABLE_PAID: no paid fetch from this 20-min lane (BRO-8731; paid cannot read subscriber pages).
+      cwd: ROOT, env: { ...process.env, TIME_BUDGET_MIN: process.env.TIME_BUDGET_MIN || '15', GAP_RECOVERY_DISABLE_PAID: '1' },
       stdio: 'inherit', timeout: 20 * 60000, killSignal: 'SIGTERM',
     });
     if (r.error) log(`${id}: driver error: ${r.error.message}`);

@@ -418,6 +418,10 @@ async function main() {
   if (!gui.available) runGates.BROWSER_SESSION = { ok: false, reason: `browser_unavailable:${gui.reason}` };
   if (process.env.GAP_RECOVERY_DISABLE_BROWSER === '1' && !runGates.BROWSER_SESSION) runGates.BROWSER_SESSION = { ok: false, reason: 'browser_unavailable:another_lane_owns_browser' };
   if (!serpKeys.scrapingBeeKey && !serpKeys.brightDataKey) runGates.URL_REDISCOVER = { ok: false, reason: 'no_serp_key' };
+  // BRO-8731: the opening-window lane runs every 20 min over every subscriber outlet of a market. Bright Data
+  // cannot log in (0/19 on subscriber outlets, BRO-7997), so with the browser unusable (screen locked) a paid
+  // fetch there buys a paywall page each tick. That lane sets this; the nightly does not.
+  if (process.env.GAP_RECOVERY_DISABLE_PAID === '1') runGates.PAID_FETCH = { ok: false, reason: 'paid_off:opening_window_lane' };
   const env = require('./lib/gap-strategy-table').liveEnvironmentGates({
     showsJsonReadable: (() => { try { fs.accessSync(path.join(ROOT, 'data', 'shows.json'), fs.constants.R_OK); return true; } catch { return false; } })(),
     cookieJarExists: fs.existsSync(require('./lib/cookie-loader').COOKIE_DIR),
