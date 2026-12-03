@@ -56,20 +56,6 @@
     "queuedAt": "2026-12-03T01:43:07.742Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-03.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-03T02:34:28.384Z"
-  },
-  {
     "conditionKey": "land:land/bro-8714-prior-run-country",
     "title": "Landing blocked: unit-tests-node red on land/bro-8714-prior-run-country",
     "description": "land.yml did not land land/bro-8714-prior-run-country: the unit-tests-node gate went red at 2f33eb546c. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47019374580",
@@ -130,5 +116,33 @@
       }
     ],
     "queuedAt": "2026-12-03T02:46:16.798Z"
+  },
+  {
+    "conditionKey": "review-gap:opening-window:pinocchio-globe-off-west-end-2026",
+    "title": "Review gap — \"Pinocchio - Globe\" missing 1 cited review(s)",
+    "description": "Pinocchio - Globe (pinocchio-globe-off-west-end-2026): 1 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=pinocchio-globe-off-west-end-2026 --checkpoint --ingest-missing",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-03T03:44:54.782Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 2 (Ms. Blakk for President (guardian), Rope (talkinbroadway)). Checked 2026-12-03.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-03T03:45:19.734Z"
   }
 ]
