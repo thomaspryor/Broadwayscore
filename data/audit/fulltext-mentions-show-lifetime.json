@@ -1,25 +1,10 @@
 {
-  "updatedAt": "2026-12-02T22:04:26.704Z",
+  "updatedAt": "2026-12-03T01:40:45.300Z",
   "scanned": 5078,
   "showsWithViolations": 512,
   "totalViolations": 701,
-  "newSinceLastRun": 14,
-  "newViolationKeys": [
-    "honeymoon-in-vegas-2015::metrosource--matt-gurry.json",
-    "13-2008::playbill--andrew-gans.json",
-    "grease-2007::metro-us--michelle-murphy.json",
-    "fortunes-fool-2002::nytimes--ben-brantley.json",
-    "1536-west-end-2026::standard--nick-curtis.json",
-    "inter-alia-2026::bobs-theater-blog--unknown.json",
-    "fly-you-fools-off-west-end-2026::londonpubtheatres--paul-maidment.json",
-    "fly-you-fools-off-west-end-2026::reviewsgate--william-russell.json",
-    "why-am-i-so-single-west-end-2024::sunday-times--dominic-maxwell.json",
-    "the-winslow-boy-west-end-2013::thestage--george-hall.json",
-    "fly-more-than-you-fall-off-west-end-2024::guardian--arifa-akbar.json",
-    "marriage-material-off-west-end-2025::standard--nick-curtis.json",
-    "maiden-voyage-off-west-end-2025::guardian--unknown.json",
-    "juniper-blood-off-west-end-2025::guardian--arifa-akbar.json"
-  ],
+  "newSinceLastRun": 0,
+  "newViolationKeys": [],
   "actionableViolations": 10,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -7013,11 +6998,11 @@
           "haystackLength": 584,
           "textIssuesFlag": false,
           "triage": {
-            "bucket": "unresolved",
+            "bucket": "truncated",
             "evidence": [
-              "no-conclusive-triage-metadata"
+              "contentTier=truncated"
             ],
-            "nextStep": "read-article-and-verify-title-and-production",
+            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           }
         },
@@ -16061,8 +16046,8 @@
     "counts": {
       "excerpt": 140,
       "wrong-production": 10,
-      "unresolved": 515,
-      "truncated": 36
+      "unresolved": 514,
+      "truncated": 37
     },
     "outletPlans": [
       {
@@ -19238,17 +19223,17 @@
         "outletId": "littlelondonwhispers",
         "total": 1,
         "counts": {
-          "unresolved": 1
+          "truncated": 1
         },
         "requiresArticleReview": true,
         "candidates": [
           {
             "file": "hay-fever-west-end-2026/littlelondonwhispers--little-london-whispers.json",
-            "bucket": "unresolved",
+            "bucket": "truncated",
             "evidence": [
-              "no-conclusive-triage-metadata"
+              "contentTier=truncated"
             ],
-            "nextStep": "read-article-and-verify-title-and-production",
+            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           }
         ]
