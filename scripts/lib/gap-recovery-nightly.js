@@ -187,6 +187,11 @@ function planCounts(candidates, { terminal = null } = {}) {
 
 /** Reviews whose latest ledger row is pending_push and older than PENDING_STUCK_HOURS. */
 function pendingStuckCount(ledgerRows, nowMs = Date.now()) {
+  return pendingStuckKeys(ledgerRows, nowMs).length;
+}
+
+/** BRO-8737: the review files behind pendingStuckCount (sorted), so the alert can name them. */
+function pendingStuckKeys(ledgerRows, nowMs = Date.now()) {
   const latest = new Map();
   for (const r of ledgerRows || []) {
     if (INERT.has(r.strategy)) continue; // read-only probe, never resolves a push
@@ -194,11 +199,11 @@ function pendingStuckCount(ledgerRows, nowMs = Date.now()) {
     const prev = latest.get(r.reviewKey);
     if (!prev || t >= prev.t) latest.set(r.reviewKey, { t, outcome: r.outcome });
   }
-  let n = 0;
-  for (const v of latest.values()) {
-    if (v.outcome === 'pending_push' && Number.isFinite(v.t) && nowMs - v.t > PENDING_STUCK_HOURS * 3600e3) n++;
+  const out = [];
+  for (const [k, v] of latest) {
+    if (v.outcome === 'pending_push' && Number.isFinite(v.t) && nowMs - v.t > PENDING_STUCK_HOURS * 3600e3) out.push(String(k));
   }
-  return n;
+  return out.sort();
 }
 
 /** Last row that actually ran the live driver (not dry-run/disabled/busy). */
@@ -321,7 +326,7 @@ function decideAlerts({ authFailedStreak = 0, authOutlets = [], pendingStuck = 0
  * @param {Array} a.ledgerRows all ledger rows after the run
  * @param {Array} a.prevRows earlier nightly rows
  */
-function buildNightlyRow({ runId, status, summary, counts, reopened = 0, superseded = 0, ledgerRows = [], prevRows = [], ceiling, ceilingAuto = null, ceilingAtMax = false, nowMs = Date.now(), driverExit = 0, ownerBatch = null }) {
+function buildNightlyRow({ runId, status, summary, counts, reopened = 0, superseded = 0, ledgerRows = [], prevRows = [], ceiling, ceilingAuto = null, ceilingAtMax = false, nowMs = Date.now(), driverExit = 0, ownerBatch = null, trigger = null, busyHolder = null, plistDrift = null }) {
   const s = summary || {};
   // Streaks carry across busy/disabled/dry nights and count failed nights too.
   const base = summary ? lastSummaryRow(prevRows) : null;
@@ -330,13 +335,16 @@ function buildNightlyRow({ runId, status, summary, counts, reopened = 0, superse
     : { ...((lastSummaryRow(prevRows) || {}).authFailedStreaks || {}) };
   const authFailedStreak = Object.values(authFailedStreaks).reduce((m, v) => Math.max(m, v), 0);
   const authFailedOutlets = Object.keys(authFailedStreaks).filter((k) => authFailedStreaks[k] >= AUTH_STREAK_ALERT).sort();
-  const pendingStuck = pendingStuckCount(ledgerRows, nowMs);
+  const stuckKeys = pendingStuckKeys(ledgerRows, nowMs);
+  const pendingStuck = stuckKeys.length;
   // A push failure has its own alert; it is not also a "run failed".
   const runFailed = (status === 'failed' || driverExit !== 0) && !s.pushFailed;
   const row = {
     ts: new Date(nowMs).toISOString(),
     runId,
     status,
+    // BRO-8737: 'scheduled' (launchd at the calendar time) | 'manual'; stall/progress rules read scheduled rows only.
+    trigger: trigger === 'scheduled' || trigger === 'manual' ? trigger : null,
     openTotal: counts ? counts.openTotal : null,
     openRecent: counts ? counts.openRecent : null,
     needsDecision: counts ? counts.needsDecision : null,
@@ -362,6 +370,7 @@ function buildNightlyRow({ runId, status, summary, counts, reopened = 0, superse
     // stands (gap-recovery-ledger SUPERSEDED_REASON). Not a loss, no alert.
     superseded,
     pendingStuck,
+    pendingStuckFiles: stuckKeys.slice(0, 20),
     authFailedStreak,
     authFailedStreaks,
     authFailedOutlets,
@@ -377,6 +386,9 @@ function buildNightlyRow({ runId, status, summary, counts, reopened = 0, superse
       ? { count: Number(ownerBatch.count), date: ownerBatch.date || null, file: ownerBatch.file ? path.basename(String(ownerBatch.file)) : null }
       : null,
   };
+  if (busyHolder) row.busyHolder = busyHolder;
+  if (plistDrift && plistDrift.length) row.plistDrift = plistDrift;
+  if (row.trigger === null) delete row.trigger; // legacy callers: rowTrigger infers it from the runId
   row.zeroYieldStrategies = status === 'ran' ? zeroYieldStrategies(prevRows, row.byStrategy) : [];
   row.urlFindMethodErrors = status === 'ran' ? require('./url-find-method-health').urlFindMethodErrorRates(ledgerRows, { nowMs }) : [];
   row.alerts = status === 'dry_run' || status === 'disabled' ? [] : decideAlerts({
@@ -387,7 +399,21 @@ function buildNightlyRow({ runId, status, summary, counts, reopened = 0, superse
   // BRO-8627: 2 nights of nothing recovered (busy/failed/zero) or a stale ledger. Judged on the
   // history including tonight's row; skipped for dry runs and the kill switch (alerts stay []).
   if (status !== 'dry_run' && status !== 'disabled') {
-    const st = require('./gap-nightly-stall').stallAlert([...(prevRows || []), row], nowMs);
+    const H = require('./gap-nightly-health');
+    const hist = [...(prevRows || []), row];
+    // BRO-8737 health rules (ACTION alerts; see gap-nightly-health.js header).
+    const busy = H.busyStreakAlert(hist);
+    const extra = [
+      busy,
+      H.progressAlert(hist, nowMs),
+      // pendingStuck is judged after the run, whose first step retried every pending push.
+      pendingStuck > 0 && status !== 'busy' ? H.pendingStuckFilesAlert(stuckKeys) : null,
+      H.plistDriftAlert(plistDrift),
+      H.browserLoginAlert(hist),
+    ].filter(Boolean);
+    for (const a of extra) row.alerts.push({ key: a.key, text: a.text });
+    // A busy-streak alert already says why nothing was recovered and names the holder.
+    const st = busy ? null : require('./gap-nightly-stall').stallAlert(hist, nowMs);
     if (st) row.alerts.push(st);
   }
   return row;
@@ -487,6 +513,7 @@ module.exports = {
   DEFAULT_CEILING_MAX,
   planCounts,
   pendingStuckCount,
+  pendingStuckKeys,
   lastRanRow,
   lastSummaryRow,
   nextAuthStreak,

@@ -11,6 +11,12 @@
  * Stall = the last 2 nights are both unproductive (busy, failed, ran with 0),
  * or the latest real row is older than STALL_STALE_HOURS.
  *
+ * BRO-8737: nights are SCHEDULED rows only (gap-nightly-health.rowTrigger). A manual
+ * (kickstart) run is not a night; but its recoveries back off the same reviews for ~36h, so a
+ * manual row that recovered something makes the NEXT scheduled night count as productive
+ * instead of letting that quiet night read as a stall. Staleness is judged on scheduled rows too:
+ * a hand run proves nothing about the 01:30 job.
+ *
  * The alert rides on the nightly row's `alerts` (shown in the morning digest
  * every day the condition holds; see gap-recovery-nightly.js header), and
  * scripts/check-gap-nightly-stall.js runs it standalone.
@@ -19,6 +25,8 @@
 const STALL_NIGHTS = 2;
 const STALL_STALE_HOURS = 30;
 
+const { isScheduled } = require('./gap-nightly-health');
+
 const isReal = (r) => r && r.status !== 'dry_run' && r.status !== 'disabled';
 const dayOf = (r) => String(r.ts || '').slice(0, 10);
 const productive = (r) => r.status === 'ran' && Number(r.recovered) > 0;
@@ -26,11 +34,14 @@ const productive = (r) => r.status === 'ran' && Number(r.recovered) > 0;
 /** @returns {Array<{day:string, productive:boolean, statuses:string[]}>} oldest first */
 function groupNights(rows) {
   const byDay = new Map();
+  let manualCredit = false; // a manual run recovered something since the last scheduled row
   for (const r of (rows || []).filter(isReal)) {
+    if (!isScheduled(r)) { if (productive(r)) manualCredit = true; continue; }
     const d = dayOf(r);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
     const n = byDay.get(d) || { day: d, productive: false, statuses: [] };
-    n.productive = n.productive || productive(r);
+    n.productive = n.productive || productive(r) || manualCredit;
+    manualCredit = false;
     n.statuses.push(r.status);
     byDay.set(d, n);
   }
@@ -43,7 +54,7 @@ function groupNights(rows) {
  * @returns {{key:string, text:string}|null}
  */
 function stallAlert(rows, nowMs = Date.now(), { nights = STALL_NIGHTS, staleHours = STALL_STALE_HOURS } = {}) {
-  const real = (rows || []).filter(isReal);
+  const real = (rows || []).filter((r) => isReal(r) && isScheduled(r));
   if (!real.length) return null;
   // A row with an unparseable ts must not mask staleness: judge age on the newest parseable one.
   const dated = real.filter((r) => Number.isFinite(Date.parse(r.ts)));

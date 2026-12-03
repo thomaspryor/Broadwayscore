@@ -46,9 +46,11 @@ test('dry_run and disabled rows are ignored; empty/never-run is quiet', () => {
 test('buildNightlyRow carries the stall alert on a busy night', () => {
   const prevRows = [row('2026-11-25T06:30:00Z', 'busy')];
   const r = N.buildNightlyRow({ runId: 'x', status: 'busy', counts: null, prevRows, ceiling: 60, nowMs: at('2026-11-26T06:30:00Z') });
-  assert.ok(r.alerts.some((a) => a.key === 'nightly_stalled'));
+  // BRO-8737: all-busy nights carry nightly_busy_streak (names the lock holder) instead of the generic stall.
+  const stalled = (x) => x.alerts.some((a) => a.key === 'nightly_stalled' || a.key === 'nightly_busy_streak');
+  assert.ok(stalled(r));
   const ok = N.buildNightlyRow({ runId: 'x', status: 'busy', counts: null, prevRows: [row('2026-11-25T06:30:00Z', 'ran', 5)], ceiling: 60, nowMs: at('2026-11-26T06:30:00Z') });
-  assert.ok(!ok.alerts.some((a) => a.key === 'nightly_stalled'));
+  assert.ok(!stalled(ok));
 });
 test('real ledger replay: Nov stall window alerts, 11-30 and 12-01 do not', () => {
   const f = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'data', 'audit', 'gap-recovery-nightly.jsonl');
@@ -63,7 +65,7 @@ test('busy-night stall alert is rendered in the digest line (BRO-8627 review)', 
   const prev = [row('2026-11-25T06:30:00Z', 'busy')];
   const now = at('2026-11-26T06:30:00Z');
   const r = N.buildNightlyRow({ runId: 'x', status: 'busy', counts: null, prevRows: prev, ceiling: 60, nowMs: now });
-  assert.match(N.renderDigestLine([...prev, r], now + 3600e3), /Needs attention: .*recovered nothing for 2 nights/);
+  assert.match(N.renderDigestLine([...prev, r], now + 3600e3), /Needs attention: .*skipped 2 scheduled nights in a row because another recovery run held the lock/);
 });
 test('unparseable latest ts does not mask staleness; failed with recovered>0 is not productive (documented)', () => {
   const rows = [row('2026-11-25T06:30:00Z', 'ran', 9), row('garbage', 'ran', 9)];
