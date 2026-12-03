@@ -19,6 +19,7 @@
 const { getRegionalCountry } = require('./market-label');
 const { isUkVenueString, isUsVenueString } = require('./cross-market-guard');
 
+// venue-write-guard-ok: crossCountryRunsMissingFlag returns a read-only report, it never writes shows.json.
 const CANADA_RE = /\b(toronto|canada|ontario|montr[eé]al|vancouver|calgary|ottawa|stratford festival|shaw festival|mirvish)\b/i;
 
 const EXPLICIT_MARKET = {
