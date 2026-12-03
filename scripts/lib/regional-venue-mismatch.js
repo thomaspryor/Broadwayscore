@@ -87,24 +87,29 @@ function regionalVenueMismatch(review, show, opts = {}) {
       if (st) return { venue: top.venue, mentions: top.mentions, state: st };
     }
   }
-  {
-    const keys = ownVenueKeys(show.venue);
-    if (!keys.length || keys.some((k) => namesKey(fold(text), k))) return null;
-    const parts = show.venue.split(',');
-    const town = parts.length >= 3 ? fold(parts[parts.length - 2].trim()) : '';
-    if (!town || namesKey(fold(text), town)) return null;
-    for (const m of text.matchAll(TOWN_STATE_RE)) {
-      const state = stateCode(m[1]);
-      if (!state || state === own) continue;
-      // A state-like word can be part of a publication or theatre name, not a location.
-      if (/^\s+(?:Times|Rep(?:ertory)?|DC)\b/.test(text.slice(m.index + m[0].length))) continue;
-      const before = text.slice(Math.max(0, m.index - 150), m.index);
-      const venue = [...before.matchAll(/\b(?:Club|Center|Centre|Hall|Church|School)\b/g)].pop();
-      const zip = /^\s+\d{5}(?:-\d{4})?\b/.test(text.slice(m.index + m[0].length)) && !/\bP\.?\s*O\.?\s+Box\s+\d+[^.]{0,60}$/i.test(before);
-      if (venue || zip) return { venue: venue ? venue[0] : m[0], mentions: 1, state };
-    }
-    return null;
+  // Unlike the repeated-theatre path, this path needs a known home town too: without it
+  // we cannot exclude prose that names the town but omits the building.
+  const keys = ownVenueKeys(show.venue);
+  const hay = fold(text);
+  if (!keys.length || keys.some((k) => namesKey(hay, k))) return null;
+  const parts = show.venue.split(',');
+  const town = parts.length >= 3 ? fold(parts[parts.length - 2].trim()) : '';
+  if (!town || namesKey(hay, town)) return null;
+  for (const m of text.matchAll(TOWN_STATE_RE)) {
+    const state = stateCode(m[1]);
+    if (!state || state === own) continue;
+    if (/^\s+(?:Times|Rep(?:ertory)?|DC)\b/.test(text.slice(m.index + m[0].length))) continue;
+    const before = text.slice(Math.max(0, m.index - 150), m.index);
+    // Bios often mention a school or hall before a person's home town.
+    if (/\b(?:from|grew up in|born in)\s*$/i.test(before)) continue;
+    const venue = [...before.matchAll(/\b(?:Club|Center|Centre|Hall|Church|School)\b/g)].pop();
+    const between = venue ? before.slice(venue.index + venue[0].length) : '';
+    const addressContinuation = between.replace(/\b(St|Rd|Ave|Blvd|[A-Z])\./g, '$1').replace(/\.\s+The (?:theatre|theater|venue) is located at\b/i, ' located at');
+    const nearbyVenue = venue && !/[.!?](?:\s+[A-Z]|\s*$)/.test(addressContinuation);
+    const zip = /^\s+\d{5}(?:-\d{4})?\b/.test(text.slice(m.index + m[0].length)) && /\b\d+\s+[A-Za-z]/.test(before) && !/\bP\.?\s*O\.?\s+Box\s+\d+[^.]{0,60}$/i.test(before);
+    if (nearbyVenue || zip) return { venue: nearbyVenue ? venue[0] : m[0], mentions: 1, state };
   }
+  return null;
 }
 
 /**

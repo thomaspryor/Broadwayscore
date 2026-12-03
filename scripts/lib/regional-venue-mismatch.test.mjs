@@ -91,3 +91,19 @@ test('an unrelated church mention or publication PO box does not establish the p
   assert.equal(regionalVenueMismatch(review(['Performances at 120 Main Street, Greenbelt, MD 20771.']), show)?.state, 'MD');
   assert.equal(regionalVenueMismatch(review(['Raven Theatre.', 'Raven Theatre.', 'Raven Theatre.', 'At the Rec Center in Greenbelt, MD.']), show)?.state, 'MD');
 });
+
+// Real corpus shapes: a venue address, a venue without a theatre noun, and an address in a listing.
+test('regional address evidence distinguishes production locations from bios and unrelated landmarks', () => {
+  const show = { localOnly: true, venue: 'Carpenter Performing Arts Center, Long Beach, CA' };
+  for (const line of [
+    'At Barney & Bea Rec Center, 9998 Good Luck Rd, in Greenbelt, MD 20771.',
+    'Performances are held at The Stacks, 101 V Street SW, Washington, DC 20024.',
+    'At the Black Box Theater, Fine and Performing Arts Center, Bowie State University, 14000 Jericho Park Road, Bowie, MD.',
+  ]) assert.ok(regionalVenueMismatch(review([line]), show), line);
+  for (const line of [
+    'The actor trained at Carnegie Hall. She is from Pittsburgh, PA.',
+    'An actor attended School of Drama and grew up in Pittsburgh, PA.',
+    'Tickets are available in New York, NY 10036.',
+  ]) assert.equal(regionalVenueMismatch(review([line]), show), null, line);
+  assert.equal(regionalVenueMismatch(review(['At the Rec Center in Greenbelt, MD.']), { localOnly: true, venue: 'Unknown Venue, CA' }), null);
+});
