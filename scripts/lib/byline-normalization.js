@@ -235,6 +235,10 @@ function looksLikeUrlCriticName(raw) {
 // left alone.
 const BRACKET_TAG = /\s*\((?:she|he|they|ze|xe)\s*\/\s*(?:her|him|them|hers|his|theirs|zir|xem)(?:\s*\/\s*\w+)?\)|\s*\((?:critic|reviewer|writer|ms|mr|mrs|miss|dr)\.?\)/gi;
 const ROLE_SUFFIX = /,\s*(?:(?:chief|senior|deputy|associate|contributing|lead|head|principal|executive|managing|arts|theatre|theater|dance|music|fiction|culture|features|film|opera)\s+)*(?:critic|editor|reviewer|writer|correspondent|editor-in-chief)\b.*$/i;
+// BRO-8143: The Recs prints its byline as "The Recs EG - Erik Gunther" (outlet + the
+// writer's initials + dash). The prefix is not part of the name and splits the critic's
+// page in two ("The Recs CS - Carl Sullivan" did the same).
+const THE_RECS_INITIALS_PREFIX = /^the\s+recs\s+[A-Z]{1,4}\s*[-–—]\s*(?=\p{L})/iu;
 function stripCriticNameDecoration(raw) {
   if (!raw || typeof raw !== 'string') return raw;
   let s = raw
@@ -243,7 +247,8 @@ function stripCriticNameDecoration(raw) {
     .replace(/&(?:amp|middot|nbsp|bull);?/gi, (m) => (/^&amp/i.test(m) ? '&' : ' '))
     .replace(BRACKET_TAG, '')
     .replace(ROLE_SUFFIX, '')
-    .replace(/\s+[•·|]\s+.*$/, '');
+    .replace(/\s+[•·|]\s+.*$/, '')
+    .replace(THE_RECS_INITIALS_PREFIX, '');
   const inner = s.match(/^[^(]+\(([A-Z][\p{L}'’.-]+(?:\s+[A-Z][\p{L}'’.-]+)+)\)\s*$/u);
   if (inner) s = inner[1];
   s = s.replace(/[\s·•>~^_:;,|]+$/u, '').replace(/^[\s,;:·•]+/u, '').replace(/\s+/g, ' ').trim();

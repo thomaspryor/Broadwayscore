@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { normalizeBylineCapture, leadingPersonName } = require('./byline-normalization.js');
+const { normalizeBylineCapture, leadingPersonName, sanitizeCriticName } = require('./byline-normalization.js');
 
 test('strips a leading job-title prefix from a byline capture', () => {
   assert.equal(normalizeBylineCapture('Senior Editor Jane Doe'), 'Jane Doe');
@@ -120,4 +120,10 @@ test('sanitizeCriticName strips pronoun tags, role titles, HTML, escapes and OCR
   for (const keep of ['Ben Brantley (Pt. 2)', 'Barbara Siegel & Scott Siegel', 'nick730', "Holly O'Mahony", 'J. Kelly Nestruck', 'Unknown', 'Theatre Bee (UK)'])
     assert.equal(sanitizeCriticName(keep), keep, keep);
   assert.equal(sanitizeCriticName('https://www.example.com/author/jane-doe'), sanitizeCriticName('https://www.example.com/author/jane-doe'));
+});
+
+test('BRO-8143: strips The Recs outlet+initials prefix from a critic name', () => {
+  assert.equal(sanitizeCriticName('The Recs EG - Erik Gunther'), 'Erik Gunther');
+  assert.equal(sanitizeCriticName('The Recs CS - Carl Sullivan'), 'Carl Sullivan');
+  assert.equal(sanitizeCriticName('Erik Gunther'), 'Erik Gunther');
 });

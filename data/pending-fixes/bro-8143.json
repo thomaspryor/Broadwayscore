@@ -1,0 +1,27 @@
+{
+  "issueNumber": "bro-8143",
+  "planId": "a7f27d4a-fe84-4431-bdfe-71479b36447f",
+  "status": "pending",
+  "createdAt": "2026-12-03T17:05:55.889Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Strip 'The Recs EG - ' outlet+initials prefix from one critic name so Erik Gunther is one critic page (BRO-8143)",
+    "steps": [
+      "fly-you-fools-off-west-end-2026/the-recs--the-recs-eg-erik-gunther.json: criticName"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "fly-you-fools-off-west-end-2026/the-recs--the-recs-eg-erik-gunther.json",
+        "field": "criticName",
+        "oldValue": "The Recs EG - Erik Gunther",
+        "newValue": "Erik Gunther",
+        "description": "fly-you-fools-off-west-end-2026/the-recs--the-recs-eg-erik-gunther.json: criticName"
+      }
+    ]
+  }
+}
