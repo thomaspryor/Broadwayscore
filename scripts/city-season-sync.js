@@ -128,14 +128,18 @@ async function findArt(row, getPage) {
  * A Christmas Story 11-28 and Jesus Christ Superstar 11-29) slipped past it and turned the live-data
  * duplicate-art test red. Same byte-level guard fetch-show-images-auto.js applies (BRO-7390).
  * @param {object} [opts] { shows: every show (incl. pending plan rows) to compare against; default data/shows.json,
- *   publicDir, log: called with the refusal reason }
+ *   show: the row being added (its title lets a same-title production legitimately share art), publicDir,
+ *   log: called with the refusal reason }
  * @returns {Promise<{poster:string,thumbnail:string}|null>}
  */
 async function writeArt(id, buf, opts = {}) {
   const sharp = require('sharp');
   const { findContentOwner } = require('./lib/duplicate-images');
   const publicDir = opts.publicDir || path.join(ROOT, 'public');
-  const shows = opts.shows || JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'shows.json'), 'utf8')).shows;
+  const base = opts.shows || JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'shows.json'), 'utf8')).shows;
+  // findContentOwner skips the candidate's own row but needs it to judge relatedness (same title, priorRuns).
+  const shows = opts.show && !base.some((s) => s && s.id === id) ? [...base, { ...opts.show, id, images: undefined }] : base;
+  const dir = path.join(publicDir, 'images', 'shows', id);
   const poster = await sharp(buf).resize(480, 720, { fit: 'cover', position: 'attention' }).webp({ quality: 82 }).toBuffer();
   const thumbnail = await sharp(buf).resize(300, 450, { fit: 'cover', position: 'attention' }).webp({ quality: 80 }).toBuffer();
   for (const [format, bytes] of [['poster', poster], ['thumbnail', thumbnail]]) {
@@ -143,10 +147,12 @@ async function writeArt(id, buf, opts = {}) {
     if (owner) {
       const why = `${id}: ${format} is byte-identical to ${owner}'s art (a shared site-wide banner), added without art`;
       if (opts.log) opts.log(why); else console.log(`   ✗ ${why}`);
+      // A leftover from an earlier refused or failed run under this new id would be staged by plan-art-paths
+      // and re-attached by the disk fallback (heal-shows), defeating the refusal.
+      for (const f of ['poster.webp', 'thumbnail.webp', 'sm/poster.webp.webp', 'sm/thumbnail.webp.webp']) fs.rmSync(path.join(dir, f), { force: true });
       return null;
     }
   }
-  const dir = path.join(publicDir, 'images', 'shows', id);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'poster.webp'), poster);
   fs.writeFileSync(path.join(dir, 'thumbnail.webp'), thumbnail);
@@ -212,8 +218,8 @@ async function main() {
     if (!artPlan[i].withArt) {
       report.noArt = [...(report.noArt || []), `${c.row.title}: ${artPlan[i].note}, added without art`];
     } else if (flag('apply')) {
-      const images = await writeArt(c.id, c.art, { shows: [...shows, ...pending], log: (why) => log.push(why) });
-      if (images) show.images = images;
+      const images = await writeArt(c.id, c.art, { shows: [...shows, ...pending], show, log: (why) => log.push(why) });
+      if (images) { show.images = images; pending.push(show); } // later candidates in this run compare against it
       else report.noArt = [...(report.noArt || []), `${c.row.title}: image already served by another show (site-wide banner), added without art`];
     } else {
       show.images = { poster: `/images/shows/${c.id}/poster.webp`, thumbnail: `/images/shows/${c.id}/thumbnail.webp` };

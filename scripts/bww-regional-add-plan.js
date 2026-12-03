@@ -154,7 +154,7 @@ async function main() {
             const meta = await require('sharp')(buf).metadata();
             if ((meta.width || 0) >= 300 && (meta.height || 0) >= 200 && !/logo|placeholder|default/i.test(img)) {
               // BRO-8701: null = these bytes are already another show's art (a shared banner); add without art.
-              const images = await writeArt(show.id, buf, { shows: [...shows, ...pending], log: (why) => out.noArt.push(why) });
+              const images = await writeArt(show.id, buf, { shows: [...shows, ...pending], show, log: (why) => out.noArt.push(why) });
               if (images) show.images = images;
             }
           } catch (e) { out.noArt.push(`${show.id}: ${String(e.message).slice(0, 60)}`); }

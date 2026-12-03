@@ -43,3 +43,22 @@ test('re-writing the same show its own art is not a refusal', async () => {
   const shows = [show('a-christmas-story-regional-2026', 'A Christmas Story')];
   assert.ok(await writeArt('a-christmas-story-regional-2026', await banner(), { shows, publicDir, log: () => {} }));
 });
+
+test('a same-title production may share art (related, not a banner)', async () => {
+  const publicDir = tmpPublic();
+  await writeArt('a-christmas-story-regional-2026', await banner(), { shows: [], publicDir, log: () => {} });
+  const shows = [show('a-christmas-story-regional-2026', 'A Christmas Story')];
+  const res = await writeArt('a-christmas-story-regional-2027', await banner(), { shows, show: { title: 'A Christmas Story' }, publicDir, log: () => {} });
+  assert.ok(res, 'same-title production keeps the art');
+});
+
+test('a refusal removes leftover art an earlier run left under the new id', async () => {
+  const publicDir = tmpPublic();
+  await writeArt('a-christmas-story-regional-2026', await banner(), { shows: [], publicDir, log: () => {} });
+  const stale = path.join(publicDir, 'images/shows/jesus-christ-superstar-regional-2027');
+  fs.mkdirSync(path.join(stale, 'sm'), { recursive: true });
+  for (const f of ['poster.webp', 'thumbnail.webp', 'sm/poster.webp.webp']) fs.writeFileSync(path.join(stale, f), 'old');
+  const shows = [show('a-christmas-story-regional-2026', 'A Christmas Story')];
+  assert.equal(await writeArt('jesus-christ-superstar-regional-2027', await banner(), { shows, show: { title: 'Jesus Christ Superstar' }, publicDir, log: () => {} }), null);
+  for (const f of ['poster.webp', 'thumbnail.webp', 'sm/poster.webp.webp']) assert.equal(fs.existsSync(path.join(stale, f)), false, f);
+});
