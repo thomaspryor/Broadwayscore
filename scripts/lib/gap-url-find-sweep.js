@@ -14,8 +14,14 @@
  *  - shardBudgets: split what is left of the sweep-wide caps across N shards;
  *    the shard slices never sum to more than the remainder (the driver's own
  *    per-process SERP_QUERY_BUDGET / BD_REQ_BUDGET enforce each slice).
- *  - stopDecision: stop at the cap, after maxPasses, after a pass that
- *    attempted nothing, or after two failed pushes.
+ *  - stopDecision: stop at the cap, after maxPasses, after two passes in a
+ *    row that attempted nothing, or (as a failure, never "finished") after
+ *    two failed pushes or two rounds with a failed shard.
+ *  - rounds: a pass is 60-minute rounds; the run lock is held one round at a
+ *    time, rounds never overlap the nightly's lock window, and with a show in
+ *    its opening window the sweep yields 20 minutes between rounds.
+ *  - reconcileInFlight: a round is reserved in the checkpoint before it
+ *    starts, so a crash books its spend (summary, else whole slice) on resume.
  *  - passGapHours: when the next pass may start. The driver's per-review
  *    backoff (gap-plan-order backoffGate) doubles after every no-gain pass, so
  *    pass k+1 starts baseH * 2^(k-1) after pass k ENDED (12h, then 24h): every
@@ -32,10 +38,11 @@ const DEFAULTS = Object.freeze({
   bdMax: 300,
   maxPasses: 4, // 3 clean passes + one for a pass an index outage spoiled
   passGapBaseH: 12,
-  passBudgetMin: 600,
+  roundMin: 60, // the run lock is held one round at a time (opening-window lane and nightly get it between)
   acceptMax: 400,
 });
 const MAX_FAILED_PUSHES = 2;
+const MAX_FAILED_ROUNDS = 2;
 const LIMITS = Object.freeze({ concurrency: 16 });
 
 /** Stable shard index 0..n-1 for a reviewKey (sha1, first 8 hex digits). */
@@ -73,8 +80,10 @@ function shardBudgets(caps, spent, n) {
   const split = (total) => Array.from({ length: n }, (_, i) => Math.floor(total / n) + (i < total % n ? 1 : 0));
   const serp = split(left(caps.serp, spent.serp));
   const bd = split(left(caps.bd, spent.bd));
-  // A clean URL_FIND pass needs the paid search: a shard with no SERP left cannot make one.
-  return serp.map((s, i) => ({ serp: s, bd: bd[i], runnable: s > 0 }));
+  // A clean URL_FIND pass needs the paid search: a shard with no SERP left cannot make one. A shard
+  // with no Bright Data left does not run either: the driver reads BD_REQ_BUDGET=0 as unlimited and a
+  // floor of 1 per shard could overrun the cap by N (ship-check).
+  return serp.map((s, i) => ({ serp: s, bd: bd[i], runnable: s > 0 && bd[i] > 0 }));
 }
 
 /**
@@ -88,17 +97,55 @@ function shardSpend(summary, slice) {
 
 /**
  * @param {{spent:{serp:number,bd:number}, caps:{serp:number,bd:number}, passesDone:number, maxPasses:number,
- *          lastPassAttempted:number|null, failedPushes:number, limited?:boolean}} s
- * @returns {{stop:boolean, why:string|null}}
+ *          idlePasses:number, failedPushes:number, failedRounds?:number, limited?:boolean}} s
+ * @returns {{stop:boolean, why:string|null, failure:boolean}} failure: stopped on an error, never "finished"
  */
 function stopDecision(s) {
-  if (s.failedPushes >= MAX_FAILED_PUSHES) return { stop: true, why: `${s.failedPushes} failed pushes` };
-  if (s.spent.serp >= s.caps.serp) return { stop: true, why: `SERP cap reached (${s.spent.serp}/${s.caps.serp}); raise SWEEP_SERP_MAX to continue` };
-  if (s.spent.bd >= s.caps.bd) return { stop: true, why: `Bright Data cap reached (${s.spent.bd}/${s.caps.bd}); raise SWEEP_BD_MAX to continue` };
-  if (s.limited && s.passesDone >= 1) return { stop: true, why: 'SWEEP_LIMIT run: one bounded pass' };
-  if (s.passesDone >= s.maxPasses) return { stop: true, why: `${s.maxPasses} passes done` };
-  if (s.passesDone > 0 && s.lastPassAttempted === 0) return { stop: true, why: 'last pass attempted nothing (every review searched 3 times, found, or waiting)' };
-  return { stop: false, why: null };
+  const out = (why, failure = false) => ({ stop: true, why, failure });
+  if (s.failedPushes >= MAX_FAILED_PUSHES) return out(`${s.failedPushes} failed pushes`, true);
+  if ((s.failedRounds || 0) >= MAX_FAILED_ROUNDS) return out(`${s.failedRounds} rounds with a failed shard in a row`, true);
+  if (s.spent.serp >= s.caps.serp) return out(`SERP cap reached (${s.spent.serp}/${s.caps.serp}); raise SWEEP_SERP_MAX to continue`);
+  if (s.spent.bd >= s.caps.bd) return out(`Bright Data cap reached (${s.spent.bd}/${s.caps.bd}); raise SWEEP_BD_MAX to continue`);
+  if (s.limited && s.passesDone >= 1) return out('SWEEP_LIMIT run: one bounded pass');
+  if (s.passesDone >= s.maxPasses) return out(`${s.maxPasses} passes done`);
+  // One idle pass can be reviews still inside a longer backoff (an older no-gain streak): two in a row cannot.
+  if ((s.idlePasses || 0) >= 2) return out('two passes in a row attempted nothing (every review searched 3 times, found, or parked)');
+  return { stop: false, why: null, failure: false };
+}
+
+/**
+ * A round's shard results: failed when a shard exited non-zero for any reason other than our own
+ * SIGTERM, or its summary carries an error. A failed shard's attempted=0 must never read as "idle".
+ */
+function roundFailed(shards, { stopping = false } = {}) {
+  return shards.some((x) => !x.skipped && ((x.exit !== 0 && !(stopping && x.exit === 143)) || (x.summary && x.summary.error && !(stopping && /SIGTERM/.test(x.summary.error)))));
+}
+
+/**
+ * Minutes a round may run now so its shards end before the nightly's lock window (the nightly records
+ * 'busy' and skips the night if it finds the lock held). 0 = wait. overheadMin covers planning before the
+ * driver's clock starts and checkpoints after it.
+ */
+function roundBudgetMin(roundMin, { now = new Date(), overheadMin = 15, wouldReach = require('./gap-recovery-opening-window').runWouldReachNightly } = {}) {
+  for (let b = roundMin; b >= 10; b -= 5) if (!wouldReach(now, b + overheadMin)) return b;
+  return 0;
+}
+
+/**
+ * Book a round a crash interrupted (state.inFlight written before the shards started): a shard summary
+ * on disk gives its real spend, a missing one its whole slice. Pure apart from readSummary.
+ */
+function reconcileInFlight(state, readSummary) {
+  const f = state.inFlight;
+  if (!f) return null;
+  const booked = { serp: 0, bd: 0 };
+  for (const sh of f.shards || []) {
+    const used = shardSpend(readSummary(sh.summaryPath), sh.slice);
+    booked.serp += used.serp; booked.bd += used.bd;
+  }
+  state.spent.serp += booked.serp; state.spent.bd += booked.bd;
+  state.inFlight = null;
+  return booked;
 }
 
 /** Hours between the END of pass k (1-based, just finished) and the start of pass k+1: the driver's per-review backoff. */
@@ -128,8 +175,7 @@ function shardEnv({ slice, parentPid, budgetMin, backoffBaseH, acceptMax, n }) {
     GAP_URL_FIND_SERP_MAX: String(slice.serp),
     GAP_URL_FIND_MAX_PER_RUN: String(slice.serp), // every item a full (paid-search) slot: only those make a clean pass
     GAP_URL_FIND_FREE_MAX_PER_RUN: '0',
-    // A 0 BD slice must still cap (the driver reads 0 as unlimited): 1 is the floor.
-    BD_REQ_BUDGET: String(Math.max(1, slice.bd)),
+    BD_REQ_BUDGET: String(slice.bd), // > 0: shardBudgets never runs a shard with a 0 slice
     GAP_URL_FIND_BD_MAX: String(Math.max(0, slice.bd)),
     GAP_URL_FIND_COOLDOWN_H: String(backoffBaseH),
     GAP_BACKOFF_BASE_H: String(backoffBaseH),
@@ -178,7 +224,7 @@ function progressLine(p, { pass, spent }) {
 }
 
 function emptyState(id, caps) {
-  return { sweepId: id, startedAt: new Date().toISOString(), caps, spent: { serp: 0, bd: 0 }, passes: [], failedPushes: 0, done: false, stopWhy: null };
+  return { sweepId: id, startedAt: new Date().toISOString(), caps, spent: { serp: 0, bd: 0 }, passes: [], failedPushes: 0, failedRounds: 0, idlePasses: 0, inFlight: null, done: false, stopWhy: null };
 }
 
 function loadState(file) {
@@ -209,13 +255,14 @@ function config(env = process.env) {
     limit: envInt(env, 'SWEEP_LIMIT', 0),
     maxPasses: envInt(env, 'SWEEP_MAX_PASSES', DEFAULTS.maxPasses),
     passGapBaseH: envInt(env, 'SWEEP_PASS_GAP_H', DEFAULTS.passGapBaseH),
-    passBudgetMin: envInt(env, 'SWEEP_PASS_BUDGET_MIN', DEFAULTS.passBudgetMin),
+    roundMin: Math.max(10, envInt(env, 'SWEEP_ROUND_MIN', DEFAULTS.roundMin)),
+    openingYieldMin: envInt(env, 'SWEEP_OPENING_YIELD_MIN', 20),
     acceptMax: envInt(env, 'SWEEP_ACCEPT_MAX', DEFAULTS.acceptMax),
   };
 }
 
 module.exports = {
-  DEFAULTS, LIMITS, MAX_FAILED_PUSHES,
-  shardOf, parseShard, inShard, shardBudgets, shardSpend, stopDecision, passGapHours, nextPassAt,
+  DEFAULTS, LIMITS, MAX_FAILED_PUSHES, MAX_FAILED_ROUNDS,
+  shardOf, parseShard, inShard, shardBudgets, shardSpend, stopDecision, roundFailed, roundBudgetMin, reconcileInFlight, passGapHours, nextPassAt,
   shardEnv, shardArgs, progress, progressLine, emptyState, loadState, saveState, config,
 };

@@ -753,11 +753,21 @@ function urlFindProgress(tries, methods = METHODS) {
 
 const URL_FIND_MAX_COMPLETE_PASSES = 6;
 
-/** Route exhausted (K clean passes), or the evidence-pass ceiling reached. Pure. */
+/**
+ * Route exhausted (K clean passes), or the ceiling of COMPLETE passes (every method has a status, SERP
+ * answered) since the last pass that found a link. Pure.
+ */
 function urlFindDone(tries) {
   if (require('./gap-route-exhaustion').routeExhaustion(tries, 'URL_FIND').exhausted) return true;
-  const evidencePasses = (tries || []).filter((t) => t && t.strategy === 'URL_FIND' && URL_FIND_EVIDENCE.has(t.outcome) && (t.detail && t.detail.policy) === URL_FIND_POLICY).length;
-  return evidencePasses >= URL_FIND_MAX_COMPLETE_PASSES;
+  const uf = (tries || []).filter((t) => t && t.strategy === 'URL_FIND');
+  let complete = 0;
+  for (const t of uf) {
+    const m = (t.detail && t.detail.methods) || {};
+    if (Object.values(m).some((st) => METHOD_FOUND.has(st))) { complete = 0; continue; } // a found link restarts the count
+    if (!URL_FIND_EVIDENCE.has(t.outcome) || (t.detail && t.detail.policy) !== URL_FIND_POLICY) continue;
+    if (METHOD_DONE.has(m.SERP) && METHODS.every((k) => k in m)) complete++;
+  }
+  return complete >= URL_FIND_MAX_COMPLETE_PASSES;
 }
 
 /**
@@ -794,14 +804,15 @@ function hasAdapterWait(tries, { loginReader = false, missing = [] } = {}) {
   return false;
 }
 
-function urlFindEligibility(tries, { nowMs = Date.now(), cooldownH = 20, loginReader = false } = {}) {
+function urlFindEligibility(tries, { nowMs = Date.now(), cooldownH = 20, loginReader = false, gapClass = null } = {}) {
   const prog = urlFindProgress(tries);
   // BRO-8739: every method answering once is not enough. gap-terminal writes a review off only
   // when the route is exhausted (gap-route-exhaustion: K=3 clean passes); stopping at one
   // complete pass left non-NO_URL rows "given up" yet never closable. Keep searching until K
   // clean passes, with a ceiling (URL_FIND_MAX_COMPLETE_PASSES evidence passes) so passes that
   // can never count as clean (untrusted refusals) do not repeat forever.
-  if (!prog.missing.length && urlFindDone(tries)) return { ok: false, reason: 'url_find_exhausted' };
+  // NO_URL keeps the one-complete-pass rule: gap-terminal closes those as NOT_FINDABLE on urlFindProgress alone.
+  if (!prog.missing.length && (gapClass === 'NO_URL' || urlFindDone(tries))) return { ok: false, reason: 'url_find_exhausted' };
   // BRO-7962 review: found, behind a wall, unread twice -> wait for a login (not permanent, not "not findable").
   // A login reader keeps trying (URL_FIND hands it the link, weekly cooldown) until it too fails twice.
   if (hasAdapterWait(tries, { loginReader, missing: prog.missing })) return { ok: false, reason: 'url_find_walled_waiting_login' };

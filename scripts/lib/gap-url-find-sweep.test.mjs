@@ -45,7 +45,9 @@ test('shardBudgets: slices never sum past what is left of the cap; 0-SERP shards
   const odd = W.shardBudgets(caps, { serp: 2995, bd: 299 }, 4);
   assert.equal(odd.reduce((n, x) => n + x.serp, 0), 5);
   assert.equal(odd.reduce((n, x) => n + x.bd, 0), 1);
-  assert.deepEqual(odd.map((x) => x.runnable), [true, true, true, true]);
+  // a shard with no Bright Data left does not run (BD_REQ_BUDGET=0 would mean unlimited)
+  assert.deepEqual(odd.map((x) => x.runnable), [true, false, false, false]);
+  for (const x of odd.filter((y) => y.runnable)) assert.ok(Number(W.shardEnv({ slice: x, parentPid: 1, budgetMin: 60, backoffBaseH: 12, acceptMax: 400, n: 4 }).BD_REQ_BUDGET) > 0);
   const tail = W.shardBudgets(caps, { serp: 2998, bd: 0 }, 4);
   assert.deepEqual(tail.map((x) => x.serp), [1, 1, 0, 0]);
   assert.deepEqual(tail.map((x) => x.runnable), [true, true, false, false]);
@@ -59,14 +61,15 @@ test('shardSpend: a killed shard (no summary) is booked at its whole slice', () 
 });
 
 test('shardEnv: every URL_FIND cap gets the slice; never a 0 the driver reads as unlimited; runs under the parent lock', () => {
-  const e = W.shardEnv({ slice: { serp: 750, bd: 0 }, parentPid: 4242, budgetMin: 600, backoffBaseH: 12, acceptMax: 400, n: 4 });
+  const e = W.shardEnv({ slice: { serp: 750, bd: 75 }, parentPid: 4242, budgetMin: 60, backoffBaseH: 12, acceptMax: 400, n: 4 });
   assert.equal(e.GAP_RECOVERY_RUN_LOCK_PARENT, '4242');
   assert.equal(e.GAP_RECOVERY_LANE, '1');
   assert.equal(e.GAP_RECOVERY_DISABLE_BROWSER, '1');
   assert.equal(e.SERP_QUERY_BUDGET, '750');
   assert.equal(e.GAP_URL_FIND_SERP_MAX, '750');
-  assert.equal(e.BD_REQ_BUDGET, '1'); // 0 would mean unlimited to scraper.js
-  assert.equal(e.GAP_URL_FIND_BD_MAX, '0');
+  assert.equal(e.BD_REQ_BUDGET, '75');
+  assert.equal(e.GAP_URL_FIND_BD_MAX, '75');
+  assert.equal(e.TIME_BUDGET_MIN, '60');
   assert.equal(e.GAP_URL_FIND_FREE_MAX_PER_RUN, '0');
   assert.equal(e.GAP_RECOVERY_RUN_CEILING, '100');
   // 4 shards pace archive.org 4x slower each: together no faster than one nightly process
@@ -79,23 +82,55 @@ test('shardEnv: every URL_FIND cap gets the slice; never a 0 the driver reads as
   assert.ok(!W.shardArgs({ i: 0, n: 4, limit: 0, summaryPath: 'x' }).some((a) => a.startsWith('--limit')));
 });
 
-test('stopDecision: cap, failed pushes, passes, idle pass, bounded run', () => {
-  const base = { spent: { serp: 0, bd: 0 }, caps: { serp: 3000, bd: 300 }, passesDone: 0, maxPasses: 4, lastPassAttempted: null, failedPushes: 0 };
+test('stopDecision: cap, failures (never "finished"), passes, two idle passes, bounded run', () => {
+  const base = { spent: { serp: 0, bd: 0 }, caps: { serp: 3000, bd: 300 }, passesDone: 0, maxPasses: 4, idlePasses: 0, failedPushes: 0, failedRounds: 0 };
   assert.equal(W.stopDecision(base).stop, false);
   assert.match(W.stopDecision({ ...base, spent: { serp: 3000, bd: 0 } }).why, /SERP cap/);
+  assert.equal(W.stopDecision({ ...base, spent: { serp: 3000, bd: 0 } }).failure, false);
   assert.match(W.stopDecision({ ...base, spent: { serp: 10, bd: 300 } }).why, /Bright Data cap/);
-  assert.match(W.stopDecision({ ...base, failedPushes: 2 }).why, /failed pushes/);
-  assert.match(W.stopDecision({ ...base, passesDone: 4, lastPassAttempted: 5 }).why, /4 passes/);
-  assert.match(W.stopDecision({ ...base, passesDone: 2, lastPassAttempted: 0 }).why, /attempted nothing/);
-  assert.equal(W.stopDecision({ ...base, passesDone: 2, lastPassAttempted: 3 }).stop, false);
-  assert.match(W.stopDecision({ ...base, limited: true, passesDone: 1, lastPassAttempted: 40 }).why, /SWEEP_LIMIT/);
+  assert.equal(W.stopDecision({ ...base, failedPushes: 2 }).failure, true);
+  assert.equal(W.stopDecision({ ...base, failedRounds: 2 }).failure, true);
+  assert.equal(W.stopDecision({ ...base, failedRounds: 1 }).stop, false);
+  assert.match(W.stopDecision({ ...base, passesDone: 4 }).why, /4 passes/);
+  // one idle pass can be reviews in a longer backoff; two cannot
+  assert.equal(W.stopDecision({ ...base, passesDone: 2, idlePasses: 1 }).stop, false);
+  assert.match(W.stopDecision({ ...base, passesDone: 3, idlePasses: 2 }).why, /attempted nothing/);
+  assert.match(W.stopDecision({ ...base, limited: true, passesDone: 1 }).why, /SWEEP_LIMIT/);
   assert.equal(W.stopDecision({ ...base, limited: true }).stop, false);
+});
+
+test('roundFailed: a crashed or refused shard is a failure, never an idle round; our own SIGTERM is not', () => {
+  const ok = { i: 0, exit: 0, summary: { attempted: 0, error: null } };
+  assert.equal(W.roundFailed([ok, { ...ok, i: 1 }]), false);
+  assert.equal(W.roundFailed([ok, { i: 1, exit: 2, summary: { attempted: 0 } }]), true); // refused live env
+  assert.equal(W.roundFailed([ok, { i: 1, exit: 0, summary: { attempted: 0, error: 'git conflict' } }]), true);
+  assert.equal(W.roundFailed([ok, { i: 1, exit: 1, summary: null }]), true);
+  assert.equal(W.roundFailed([{ i: 0, exit: 143, summary: { error: 'terminated (SIGTERM)' } }], { stopping: true }), false);
+  assert.equal(W.roundFailed([{ i: 0, exit: 143, summary: { error: 'terminated (SIGTERM)' } }]), true);
+});
+
+test('roundBudgetMin: rounds never reach the nightly lock window (the real opening-window rule)', () => {
+  const at = (h, m) => new Date(2026, 11, 4, h, m);
+  assert.equal(W.roundBudgetMin(60, { now: at(12, 0) }), 60);
+  assert.equal(W.roundBudgetMin(60, { now: at(0, 20) }), 30); // 00:20 + 30 + 15 overhead + 10 margin < 01:20 (35 would touch it)
+  assert.equal(W.roundBudgetMin(60, { now: at(1, 0) }), 0);   // too close: wait
+  assert.equal(W.roundBudgetMin(60, { now: at(2, 0) }), 0);   // inside the nightly window
+  assert.equal(W.roundBudgetMin(60, { now: at(3, 15) }), 60);
+});
+
+test('reconcileInFlight: a crash mid-round books its spend on resume (summary, else whole slice)', () => {
+  const state = { spent: { serp: 100, bd: 10 }, inFlight: { pass: 1, round: 2, shards: [{ summaryPath: 'a', slice: { serp: 700, bd: 70 } }, { summaryPath: 'b', slice: { serp: 700, bd: 70 } }] } };
+  const booked = W.reconcileInFlight(state, (p) => (p === 'a' ? { spend: { serp: 40, bd: 2 } } : null));
+  assert.deepEqual(booked, { serp: 740, bd: 72 });
+  assert.deepEqual(state.spent, { serp: 840, bd: 82 });
+  assert.equal(state.inFlight, null);
+  assert.equal(W.reconcileInFlight(state, () => null), null);
 });
 
 test('pass spacing matches the driver backoff: every review of pass k is due when pass k+1 starts', () => {
   assert.deepEqual([1, 2, 3].map((k) => W.passGapHours(k, 12)), [12, 24, 48]);
   const endedAt = '2026-12-04T06:00:00.000Z';
-  const state = { passes: [{ startedAt: '2026-12-04T00:00:00.000Z', endedAt }] };
+  const state = { passes: [{ startedAt: '2026-12-04T00:00:00.000Z', endedAt }] }; // pass end = last round end
   const at = W.nextPassAt(state, 12);
   assert.equal(at, Date.parse(endedAt) + 12 * 3600e3);
   // A review tried at the very end of pass 1 (no gain): out of backoff exactly when pass 2 starts.
@@ -119,6 +154,17 @@ test('URL_FIND stays eligible until 3 clean passes (one complete pass is not exh
   assert.equal(UF.urlFindEligibility([r('2026-12-04T00:00:00Z')], { nowMs: now }).ok, true);
   assert.equal(UF.urlFindEligibility([r('2026-12-04T00:00:00Z'), r('2026-12-05T00:00:00Z')], { nowMs: now }).ok, true);
   assert.equal(UF.urlFindEligibility([r('2026-12-04T00:00:00Z'), r('2026-12-05T00:00:00Z'), r('2026-12-06T00:00:00Z')], { nowMs: now }).reason, 'url_find_exhausted');
+  // NO_URL keeps the one-complete-pass rule gap-terminal closes on (no SERP spent re-searching a closable row)
+  assert.equal(UF.urlFindEligibility([r('2026-12-04T00:00:00Z')], { nowMs: now, gapClass: 'NO_URL' }).reason, 'url_find_exhausted');
+  // the ceiling counts complete passes only, and a found link restarts it
+  const partial = (ts) => ({ ...r(ts), detail: { ...r(ts).detail, methods: { AGG_LINK: 'no_candidates', SERP: 'skipped_paid' } } });
+  const sixPartial = Array.from({ length: 6 }, (_, i) => partial(`2026-11-2${i}T00:00:00Z`));
+  assert.equal(UF.urlFindDone(sixPartial), false);
+  const untrusted = (ts) => ({ ...r(ts), detail: { ...r(ts).detail, refusalPolicy: -1, methods: { ...all, SERP: 'candidates_refused' } } });
+  const sixComplete = Array.from({ length: 6 }, (_, i) => untrusted(`2026-11-2${i}T00:00:00Z`));
+  assert.equal(UF.urlFindDone(sixComplete), true);
+  const found = { ...r('2026-11-23T12:00:00Z'), outcome: 'rejected', detail: { ...r('x').detail, methods: { ...all, SERP: 'found_unreadable' } } };
+  assert.equal(UF.urlFindDone([...sixComplete.slice(0, 3), found, ...sixComplete.slice(3)]), false);
 });
 
 test('progress: counts, clean passes, serp lower bound, concurrent duplicates', () => {
