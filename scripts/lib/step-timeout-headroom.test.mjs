@@ -139,3 +139,14 @@ test('every BY_DESIGN_NEAR_CAP step still exists with a cap in its workflow', ()
     }
   }
 });
+
+test('BRO-8130: SERP discovery step is exempt at 92% only while its loop deadline stays under the cap', () => {
+  const step = 'Discover reviews via SERP (scheduled days, heavy ticks only)';
+  const m = [{ kind: 'step', job: 'check-and-trigger', step, capMin: 65, maxMin: 60.0, samples: 15, worstRun: { runId: 1 } }];
+  assert.deepEqual(h.nearCap(m, 0.8, 'opening-night-reviews.yml'), [], 'self-bounded 60-min loop in a 65-min cap is by design');
+  assert.equal(h.nearCap([{ ...m[0], maxMin: 65.1 }], 0.8, 'opening-night-reviews.yml').length, 1, 'reaching the cap still flags');
+  const yml = fs.readFileSync(path.join(ROOT, '.github/workflows/opening-night-reviews.yml'), 'utf8');
+  const deadline = Number((yml.match(/LOOP_DEADLINE=\$\(\( \$\(date \+%s\) \+ (\d+) \)\)/) || [])[1]);
+  const cap = h.parseWorkflowCaps(yml).flatMap((j) => j.steps).find((s) => s.name === step).timeoutMin;
+  assert.ok(deadline && deadline / 60 < cap, `loop deadline ${deadline}s must stay under the ${cap}-min cap, or the exemption is false`);
+});

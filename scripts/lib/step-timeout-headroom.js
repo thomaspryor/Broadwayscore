@@ -31,6 +31,11 @@ const BY_DESIGN_NEAR_CAP = {
     'Wait for deploy to go live (fast_path)': 'check-prod-deploy.js --wait=480 inside a 9-min cap',
     'Collect full text inline': 'MAX_DURATION_MS=540000 plus one in-flight review (~3 min) inside a 12-min cap',
   },
+  // BRO-7117/BRO-8130: the SERP loop stops starting shows at LOOP_DEADLINE (60 min) and caps each
+  // `timeout` at the time left, so it ends at ~60.0 min whatever the SERP vendors do, inside a 65-min cap.
+  'opening-night-reviews.yml': {
+    'Discover reviews via SERP (scheduled days, heavy ticks only)': 'LOOP_DEADLINE=3600s with per-show timeout capped at the time left, inside a 65-min cap',
+  },
 };
 
 function minutes(v) {
