@@ -3,11 +3,11 @@
 /**
  * BRO-8455: audit the US city hubs' live data (checks in scripts/lib/us-local-hub-audit.js).
  *
- *   node scripts/audit-us-local-hubs.js [--today=YYYY-MM-DD] [--review-texts=<dir>] [--json]
+ *   node scripts/audit-us-local-hubs.js [--today=YYYY-MM-DD] [--review-texts=<dir>] [--require-review-texts] [--json]
  *
  * Exit 1 when any check fails; warnings print but do not fail. The roundup-excerpt check reads
- * data/review-texts (private repo); when it is absent the check is skipped and says so (exit 0 is then
- * not proof for that check).
+ * data/review-texts (private repo); when it is absent the check is skipped and says so, or fails with
+ * --require-review-texts (use that form as an acceptance check).
  */
 require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
@@ -32,11 +32,13 @@ if (fs.existsSync(rtDir)) {
     if (!fs.existsSync(d)) continue;
     for (const f of fs.readdirSync(d)) {
       if (!f.endsWith('.json') || f === 'failed-fetches.json') continue;
-      try { files.push({ showId: s.id, file: f, data: JSON.parse(fs.readFileSync(path.join(d, f), 'utf8')) }); } catch { /* unreadable file: other audits own it */ }
+      try { files.push({ showId: s.id, file: f, filePath: path.join(d, f), data: JSON.parse(fs.readFileSync(path.join(d, f), 'utf8')) }); } catch { /* unreadable file: other audits own it */ }
     }
   }
   results.roundupExcerpts = A.roundupExcerpts(files, showById);
   results.roundupExcerpts.scanned = files.length;
+} else if (process.argv.includes('--require-review-texts')) {
+  results.roundupExcerpts = { fail: [`no review-texts at ${rtDir} (--require-review-texts)`], warn: [] };
 } else {
   results.roundupExcerpts = { fail: [], warn: [`SKIPPED: no review-texts at ${rtDir}`] };
 }
@@ -45,9 +47,9 @@ results.nonPro = A.nonPro(shows);
 results.musicalTyping = A.musicalTyping(shows);
 const reports = [];
 for (const f of fs.readdirSync(path.join(ROOT, 'data', 'audit')).filter((x) => /^city-season-.+\.json$/.test(x))) {
-  try { reports.push(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'audit', f), 'utf8'))); } catch { /* skip */ }
+  try { reports.push(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'audit', f), 'utf8'))); } catch (e) { reports.push({ city: f, today: '?', unreadable: String(e.message).slice(0, 80) }); }
 }
-results.deadSeasonPages = A.deadSeasonPages(reports);
+results.deadSeasonPages = A.deadSeasonPages(reports, { today });
 
 let failed = 0;
 if (process.argv.includes('--json')) console.log(JSON.stringify(results, null, 1));
