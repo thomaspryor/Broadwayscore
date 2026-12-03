@@ -1,13 +1,39 @@
 {
-  "generatedAt": "2026-12-03T12:37:03.023Z",
+  "generatedAt": "2026-12-03T14:58:20.267Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 373,
-  "clean": 373,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "checked": 376,
+  "clean": 375,
+  "defective": 1,
+  "byType": {
+    "missing-from-prod": 1,
+    "score-drift": 1
+  },
+  "shows": [
+    {
+      "showId": "my-fair-lady-regional-2026",
+      "title": "My Fair Lady",
+      "openingDate": "2026-11-20",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: financialtimes"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 87.33 vs local 86.12 (Δ1.21)"
+        }
+      ],
+      "missingFromProd": [
+        "financialtimes"
+      ],
+      "localCount": 12,
+      "deployedCount": 11,
+      "firstDefectAt": "2026-12-03T14:58:15.918Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

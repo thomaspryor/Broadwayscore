@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T12:37:03.470Z",
+  "generatedAt": "2026-12-03T14:58:20.754Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -122,6 +122,21 @@
       "id": "madam-scrooge-a-christmas-carol-musical-regional-2026",
       "title": "Madam Scrooge: A Christmas Carol Musical",
       "openingDate": "2026-11-29"
+    },
+    {
+      "id": "its-a-wonderful-life-a-live-radio-play-regional-2026",
+      "title": "It’s a Wonderful Life: A Live Radio Play",
+      "openingDate": "2026-11-27"
+    },
+    {
+      "id": "frozen-marriott-regional-2026",
+      "title": "Frozen",
+      "openingDate": "2026-12-02"
+    },
+    {
+      "id": "wilderness-generation-regional-2026",
+      "title": "Wilderness Generation",
+      "openingDate": "2026-12-01"
     }
   ],
   "skipped": [
@@ -169,10 +184,37 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1021,
-  "matchedGaps": 4,
-  "possibleGaps": 2,
+  "itemsScanned": 1023,
+  "matchedGaps": 6,
+  "possibleGaps": 5,
   "gaps": [
+    {
+      "showId": "fourteen-again-off-west-end-2026",
+      "title": "Fourteen Again",
+      "level": "matched",
+      "outletId": "theatre-weekly",
+      "url": "https://theatreweekly.com/review-fourteen-again-at-the-menier-chocolate-factory/",
+      "headline": "Review: Fourteen Again at the Menier Chocolate Factory",
+      "publishDate": "2026-12-02"
+    },
+    {
+      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026",
+      "title": "It’s a Wonderful Life: A Live Radio Play",
+      "level": "matched",
+      "outletId": "exeunt-magazine",
+      "url": "https://exeuntnyc.com/reviews/review-its-a-wonderful-life-a-live-radio-play-at-the-broadhurst-theatre/",
+      "headline": "Review: It&#8217;s a Wonderful Life: A Live Radio Play at the Broadhurst Theatre",
+      "publishDate": "2026-11-24"
+    },
+    {
+      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026",
+      "title": "It’s a Wonderful Life: A Live Radio Play",
+      "level": "matched",
+      "outletId": "totaltheater1",
+      "url": "https://totaltheater1.wordpress.com/2026/11/27/its-a-wonderful-life-a-live-radio-play/",
+      "headline": "It’s a Wonderful Life: A Live Radio Play",
+      "publishDate": "2026-11-27"
+    },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",
@@ -201,15 +243,6 @@
       "publishDate": "2026-11-30"
     },
     {
-      "showId": "the-jungle-book-west-end-2026",
-      "title": "The Jungle Book",
-      "level": "matched",
-      "outletId": "west-end-best-friend",
-      "url": "https://www.westendbestfriend.co.uk/news/review-the-jungle-book-national-theatre",
-      "headline": "Review: THE JUNGLE BOOK, National Theatre",
-      "publishDate": "2026-12-03"
-    },
-    {
       "showId": "dick-whittington-and-his-cat-off-west-end-2026",
       "title": "Dick Whittington And His Cat",
       "level": "possible",
@@ -217,6 +250,33 @@
       "url": "https://www.thereviewshub.com/dick-whittington-adults-only-kings-head-theatre-london/",
       "headline": "Dick Whittington: Adults Only – King’s Head Theatre, London",
       "publishDate": "2026-11-28"
+    },
+    {
+      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026",
+      "title": "It’s a Wonderful Life: A Live Radio Play",
+      "level": "possible",
+      "outletId": "frontmezzjunkies",
+      "url": "https://frontmezzjunkies.com/2026/11/29/every-time-a-bell-rings-an-understudy-gets-its-wings/",
+      "headline": "“Every Time a Bell Rings, An Understudy Gets Its Wings”",
+      "publishDate": "2026-11-29"
+    },
+    {
+      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026",
+      "title": "It’s a Wonderful Life: A Live Radio Play",
+      "level": "possible",
+      "outletId": "nytg",
+      "url": "https://newyorktheatreguide.com/reviews/its-a-wonderful-life-a-live-radio-play-broadway-review",
+      "headline": "‘It’s a Wonderful Life: A Live Radio Play’ Broadway review — starry show puts a new spin on a holiday chestnut",
+      "publishDate": null
+    },
+    {
+      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026",
+      "title": "It’s a Wonderful Life: A Live Radio Play",
+      "level": "possible",
+      "outletId": "stagebuddy",
+      "url": "https://stagebuddy.com/theater/theater-review/wonderful-life-live-radio-play",
+      "headline": "It&#8217;s A Wonderful Life: A Live Radio Play",
+      "publishDate": "2026-11-24"
     },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
