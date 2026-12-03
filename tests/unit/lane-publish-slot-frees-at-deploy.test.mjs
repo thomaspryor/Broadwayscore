@@ -19,29 +19,25 @@ const SHOW = { id: 'test-show-2026', title: 'Test Show', openingDate: NIGHT };
 const ONE = 'https://www.nytimes.com/2026/11/09/theater/test-show-review.html';
 const TWO = 'https://variety.com/2026/legit/reviews/test-show-review-1236000000/';
 const THREE = 'https://www.vulture.com/article/theater-review-test-show.html';
-const OUTLET = (u) => (u.includes('nytimes') ? 'nytimes' : u.includes('variety') ? 'variety' : 'vulture');
-const CRITIC = (u) => ({ nytimes: 'Critic One', variety: 'Critic Two', vulture: 'Critic Three' })[OUTLET(u)];
+const META = new Map([[ONE, { outletId: 'nytimes', criticName: 'Critic One' }], [TWO, { outletId: 'variety', criticName: 'Critic Two' }], [THREE, { outletId: 'vulture', criticName: 'Critic Three' }]]);
 const tick = () => new Promise((r) => setTimeout(r, 5));
 
-test('a batch waiting to be seen live does not hold the next scored row off the deploy port', async () => {
+// Three passes, one new review each (end-of-pass batches; mid-pass is off here); the site shows nothing live, so the
+// first two batches sit in their live wait. With maxInflight 2 both slots used to stay held through that wait and the
+// third review waited for a build to go live; now it goes out at the end of its pass.
+test('two batches waiting to be seen live do not hold the next pass\'s batch off the deploy port', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8669-slot-'));
   let doc = { reviews: [] };
-  const deployed = []; const order = [];
-  let siteLive = false; // the first build is slow: nothing shows live until the test says so
-  let releaseThird; const third = new Promise((r) => { releaseThird = r; });
+  const deployed = [];
+  let siteLive = false;
+  let pass = 0;
   const run = runLaneNight({
-    show: SHOW, night: NIGHT, openingDate: NIGHT, ledgerDir: dir, dryRun: true, maxPasses: 1, passIntervalMs: 0,
-    // maxInflight 2 leaves ONE mid-pass slot (one is kept for the end-of-pass batch), the Inter Alia night's setting.
-    maxInflight: 2, midPassPublishAfterMs: 20, midPassTickMs: 10, pollMs: 10, publishTimeoutMs: 60 * 1000,
-    adapters: [{ name: 'roundup', kind: 'aggregator', phase: 'main', discover: async () => [ONE, TWO, THREE].map((url) => ({ url, source: 'aggregator', aggregatorCited: true })) }],
+    show: SHOW, night: NIGHT, openingDate: NIGHT, ledgerDir: dir, dryRun: true, maxPasses: 3, passIntervalMs: 0,
+    maxInflight: 2, midPassPublishAfterMs: 60 * 60 * 1000, pollMs: 10, publishTimeoutMs: 60 * 1000,
+    adapters: [{ name: 'roundup', kind: 'aggregator', phase: 'main', discover: async () => { pass++; return [ONE, TWO, THREE].slice(0, pass).map((url) => ({ url, source: 'aggregator', aggregatorCited: true })); } }],
     fetchText: async () => '',
-    fetchReview: async (a) => ({ outletId: OUTLET(a.url), outlet: 'x', criticName: CRITIC(a.url), fullText: 'A full review of the production. '.repeat(40), publishDate: NIGHT }),
-    // row 1 scores, row 2 scores after row 1 has gone out, row 3 hangs (the pass runs long, as on the night)
-    scoreReview: async (row) => {
-      order.push(row.url);
-      if (order.length === 2) { for (let i = 0; i < 400 && !deployed.length; i++) await tick(); return 72; }
-      return order.length === 3 ? third.then(() => 75) : 70;
-    },
+    fetchReview: async (a) => ({ ...META.get(a.url), outlet: 'x', fullText: 'A full review of the production. '.repeat(40), publishDate: NIGHT }),
+    scoreReview: async () => 70,
     publishPorts: {
       updateReviews: async (fn) => { const out = fn(doc); doc = out.doc; return out; },
       regenShow: async () => ({}),
@@ -51,12 +47,11 @@ test('a batch waiting to be seen live does not hold the next scored row off the 
     now: () => Date.now(), wait: (ms) => new Promise((r) => setTimeout(r, ms)),
   });
   try {
-    for (let i = 0; i < 600 && deployed.length < 2; i++) await tick();
-    assert.equal(order.length, 3, 'row 3 is being scored (and hangs)');
-    assert.equal(deployed.length, 2, `row 2 must reach the deploy port while row 1's batch still waits to be seen live (deployed: ${JSON.stringify(deployed)})`);
-    assert.deepEqual(deployed, order.slice(0, 2));
+    for (let i = 0; i < 300 && deployed.length < 3; i++) await tick();
+    assert.equal(pass, 3, 'three passes ran');
+    assert.deepEqual(deployed, [ONE, TWO, THREE], 'the third review reached the deploy port while two batches still wait to be seen live');
   } finally {
-    siteLive = true; releaseThird();
+    siteLive = true;
     const res = await run.finally(() => fs.rmSync(dir, { recursive: true, force: true }));
     assert.deepEqual(res.unpublished, []);
     assert.deepEqual([...new Set(deployed)].sort(), [ONE, TWO, THREE].sort());

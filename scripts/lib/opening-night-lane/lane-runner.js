@@ -204,7 +204,7 @@ async function runLaneNight({
   // ~12-minute live wait: on Inter Alia (2026-12-01) the wave scored 04:32-04:35Z sat until 04:40:42 because both slots
   // were held by earlier batches waiting to be seen live. Build capacity is the deploy port's (MAX_OPEN, trailing queue).
   const pushing = new Set(); // {done: Promise, free()}
-  const busyUntil = []; // virtual mode: end of each batch's timeline
+  const busyUntil = []; // virtual mode: when each batch's slot freed (its deploy dispatched; BRO-8669), else its timeline's end
   // `${critic}|${outletId}` of every row on the site or queued tonight, for the syndication check below. Seeded from
   // reviews.json: a primary the regular pipeline already published must still stop the lane publishing its copy.
   const taken = new Set(onDiskRows.filter((r) => r && r.criticName && r.outletId).map((r) => `${criticKey(r.criticName)}|${r.outletId}`));
@@ -541,12 +541,10 @@ async function runLaneNight({
     return batch;
   };
   // midPass (inside a pass): only once the oldest queued row has waited `midPassPublishAfterMs`, never with a possible
-  // syndicated copy, and leaving one slot free for the end-of-pass batch. The bar was 5 minutes when two slots were the
-  // whole deploy capacity and a slot stayed busy until its batch was seen live (a mid-pass batch then made a straggler
-  // wait a full deploy cycle). Since BRO-8657 (each batch gets its own build, MAX_OPEN in deploy-port.js) and BRO-8669
-  // (a slot frees at deploy dispatch) that cost is gone, and on a long pass the 5-minute hold was pure delay: the Inter
-  // Alia replay with the night's 8-10 minute passes put Exeunt and 1 Minute Critic live at 04:57 with 5 minutes, 04:55
-  // with 3 (2 minutes: 04:54:45 but 13 builds instead of 7; 3 minutes: 11). An ordinary short pass still publishes once.
+  // syndicated copy, and leaving one slot (one open build) free for the end-of-pass batch, so a straggler found two
+  // minutes later does not wait a full deploy cycle. BRO-8669: the bar was 5 minutes; on a long pass (the Inter Alia
+  // night's ran 8-10 minutes) that hold was pure delay. 3 minutes in the replay with those passes: Exeunt and 1 Minute
+  // Critic live ~2 minutes sooner. An ordinary short pass still publishes once, at its end.
   const takeSlot = () => {
     let resolve;
     const slot = { done: new Promise((r) => { resolve = r; }), free: () => { if (pushing.delete(slot)) resolve(); } };
@@ -566,6 +564,10 @@ async function runLaneNight({
       await publishBatch(batch, clock, () => { freedAt = clock.now(); });
       busyUntil.push(freedAt != null ? freedAt : clock.now());
     } else if (pushing.size < slots) {
+      // BRO-8669: slots count batches not yet dispatched, mid-pass included. Counting batches still awaiting live for
+      // mid-pass (to keep an open build for an end-of-pass straggler) put the slow-pass Inter Alia replay's Exeunt live at
+      // 04:59, worse than before: a wave held behind live waits is the failure this fixes. Past MAX_OPEN builds the
+      // deploy port queues and sends one trailing dispatch, so a straggler waits at most one build cycle.
       const batch = takeBatch(midPass);
       if (!batch.length && !stagedTakedowns.some((t) => !t.inflight)) return;
       const slot = takeSlot();
@@ -831,7 +833,7 @@ async function runLaneNight({
     const errorsBefore = publishErrors();
     const publishable = () => (pending.length > 0 || stagedTakedowns.some((t) => !t.inflight)) && !abandonPending() && publishErrors() - errorsBefore < 3;
     while ((inflight.size || publishable()) && guard++ < 40) {
-      if (publishable() && pushing.size < maxInflight) await maybePublish();
+      if (publishable() && pushing.size < Math.max(1, maxInflight)) await maybePublish();
       else await Promise.race(publishable() && pushing.size ? [...pushing].map((x) => x.done) : [...inflight]);
     }
   }
