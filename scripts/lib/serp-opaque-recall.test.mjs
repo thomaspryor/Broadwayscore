@@ -62,15 +62,9 @@ globalThis.fetch = fakeFetch;
 const noSleep = { fetchImpl: fakeFetch, sleep: async () => {} };
 
 let sdOrganic = [];
-let requeryOrganic = null;
 const sdQueries = [];
 axios.get = async (url, cfg) => {
-  if (String(url).includes('scrapingdog')) {
-    const q = cfg && cfg.params && cfg.params.query;
-    sdQueries.push(q);
-    if (requeryOrganic && /^site:newyorker\.com "Tom Stoppard/.test(q)) return { status: 200, data: { organic_results: requeryOrganic } };
-    return { status: 200, data: { organic_results: sdOrganic } };
-  }
+  if (String(url).includes('scrapingdog')) { sdQueries.push(cfg && cfg.params && cfg.params.query); return { status: 200, data: { organic_results: sdOrganic } }; }
   return { status: 200, data: { organic_results: [] } };
 };
 axios.post = async () => ({ status: 200, data: { organic: [] } });
@@ -81,7 +75,6 @@ beforeEach(() => {
   gets.length = 0;
   sdQueries.length = 0;
   sdOrganic = SD_ORGANIC;
-  requeryOrganic = null;
   fs.rmSync(path.join(tmp, 'serp-cache'), { recursive: true, force: true });
 });
 
@@ -198,41 +191,4 @@ test('runMethod SERP: an outage stops the variants (never three paid asks into a
   const res = await UF.runMethod('SERP', { review: { showId: 'x-2022', outletId: 'newyorker' }, title: 'X', profile: { hosts: ['newyorker.com'], prefixes: [] }, hosts: [], allowPaid: true, serpKeys: { scrapingBeeKey: 'sb' } }, deps);
   assert.deepEqual(calls, ['primary']);
   assert.equal(res.error, 'serp_unavailable');
-});
-
-// ---- title re-query fallback (redirect throttled) -------------------------
-test('titleRequeryFor / pickRequeryMatch: exact title on its own site', () => {
-  const plan = R.titleRequeryFor({ title: SD_ORGANIC[1].title, displayed_link: SD_ORGANIC[1].displayed_link });
-  assert.equal(plan.query, 'site:newyorker.com "Tom Stoppard Resurrects the Past in “Leopoldstadt”"');
-  assert.equal(R.titleRequeryFor({ title: 'Leopoldstadt', displayed_link: 'https://www.newyorker.com › x' }), null, 'too generic');
-  assert.equal(R.titleRequeryFor({ title: 'A long enough title here', displayed_link: '' }), null, 'no host');
-  assert.equal(R.titleRequeryFor({ title: 'Tom Stoppard Resurrects the Past in ...', displayed_link: 'newyorker.com' }).query, 'site:newyorker.com "Tom Stoppard Resurrects the Past in"', 'ellipsis dropped');
-  const rows = [
-    { title: 'Tom Stoppard Resurrects the Past in “Leopoldstadt” | The New Yorker', url: tok(9) },
-    { title: 'Tom Stoppard Resurrects the Past in “Leopoldstadt”', url: 'https://example.com/copy' },
-    { title: 'Tom Stoppard Resurrects the Past in “Leopoldstadt” | The New Yorker', url: REVIEW },
-  ];
-  assert.equal(R.pickRequeryMatch(plan, rows), REVIEW, 'skips tokens and other sites');
-  assert.equal(R.pickRequeryMatch(plan, [{ title: 'Something else', url: REVIEW }]), null);
-});
-
-test('throttled redirect: one title re-query recovers the review, counted against its cap', async () => {
-  googleMode = '200';
-  requeryOrganic = [{ title: 'Tom Stoppard Resurrects the Past in “Leopoldstadt” | The New Yorker', displayed_link: 'https://www.newyorker.com › magazine', link: REVIEW }];
-  assert.equal(await ud.discoverCorrectUrl(LEO, 'sb', { ...quiet, urlFind: true }), REVIEW);
-  assert.ok(sdQueries.some((q) => /^site:newyorker\.com "Tom Stoppard/.test(q)));
-  R.resetOpaqueResolveState();
-  process.env.SERP_OPAQUE_REQUERY_MAX = '0';
-  fs.rmSync(path.join(tmp, 'serp-cache'), { recursive: true, force: true });
-  try {
-    sdQueries.length = 0;
-    assert.notEqual(await ud.discoverCorrectUrl(LEO, 'sb', { ...quiet, urlFind: true }), REVIEW);
-    assert.ok(!sdQueries.some((q) => /^site:newyorker\.com "Tom Stoppard/.test(q)), 'cap 0 = no re-query');
-  } finally { delete process.env.SERP_OPAQUE_REQUERY_MAX; }
-});
-
-test('no title re-query without urlFind', async () => {
-  googleMode = '200';
-  await ud.discoverCorrectUrl(LEO, 'sb', { ...quiet });
-  assert.ok(!sdQueries.some((q) => /^site:newyorker\.com "Tom Stoppard/.test(q)));
 });

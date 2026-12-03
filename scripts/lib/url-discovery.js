@@ -562,23 +562,6 @@ async function _serpViaScrapingdog(query, log, dateRange, geo, preferSpeed, page
         callAttempt.unresolvedWorth = (callAttempt.unresolvedWorth || 0) + rr.unresolvedWorth;
         if (rr.unresolvedWorth) log(`    ⚠ opaque Google links not resolved: ${JSON.stringify(rr.misses)}`);
         rows = rr.results;
-        // Redirect throttled: re-search the first relevant unresolved result's
-        // exact title on its own site (one paid call, never from a re-query).
-        if (rr.unresolvedWorth && !callAttempt.isRequery) {
-          const ores = require('./serp-opaque-resolve');
-          const idx = rows.findIndex((x) => x._token && !x.tokenResolved && ores.worthResolving(x, query) && ores.titleRequeryFor(x));
-          const plan = idx >= 0 ? ores.titleRequeryFor(rows[idx]) : null;
-          if (plan && ores.takeRequery()) {
-            const rq = await _serpViaScrapingdog(plan.query, () => {}, null, geo, preferSpeed, 0, { isRequery: true }).catch(() => null);
-            const hit = ores.pickRequeryMatch(plan, rq);
-            log(`    ↻ title re-query ${plan.query}: ${hit || 'no match'}`);
-            if (hit) {
-              rows[idx] = { ...rows[idx], url: hit, tokenResolved: true };
-              callAttempt.tokenResolved = (callAttempt.tokenResolved || 0) + 1;
-              callAttempt.unresolvedWorth = Math.max(0, (callAttempt.unresolvedWorth || 0) - 1);
-            }
-          }
-        }
       }
       const out = [];
       for (const x of rows) {

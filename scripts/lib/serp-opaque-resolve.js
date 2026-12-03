@@ -21,11 +21,7 @@
  * Opt-in per call (url-discovery chainOpts.resolveOpaque, set by URL_FIND only):
  * press-night flows must never wait on pacing.
  *
- * When the redirect is throttled, one relevant unresolved result per search is
- * re-searched by its exact title on its own site (titleRequeryFor; one paid
- * Scrapingdog call, SERP_OPAQUE_REQUERY_MAX per process, default 300).
- *
- * Env: SERP_OPAQUE_RESOLVE=0 kill switch (both paths); SERP_OPAQUE_RESOLVE_MAX per-process cap (default 1500).
+ * Env: SERP_OPAQUE_RESOLVE=0 kill switch; SERP_OPAQUE_RESOLVE_MAX per-process cap (default 1500).
  */
 
 const { isOpaqueGoogleRedirect, isUnresolvableRedirectUrl } = require('./unresolvable-url');
@@ -44,7 +40,6 @@ const TIMEOUT_MS = 8000;
 const state = { nextSlotMs: 0, strikes: 0, openUntil: 0, used: 0, memo: new Map() };
 function resetOpaqueResolveState() {
   state.nextSlotMs = 0; state.strikes = 0; state.openUntil = 0; state.used = 0; state.memo.clear();
-  requeryState.used = 0;
 }
 
 /** An unreadable google /url or /goto token (no http target inside). Pure. */
@@ -167,57 +162,7 @@ async function resolveOpaqueResults(results, query, deps = {}) {
   return { results: out, resolved, unresolvedWorth, misses };
 }
 
-/**
- * Fallback when the redirect is throttled: search the opaque result's own title
- * on its own site, which usually returns the same article with a real link.
- * Returns null when the row has no usable title or host. Pure.
- * @returns {{query:string, host:string, titleKey:string}|null}
- */
-function titleRequeryFor(row) {
-  if (!row) return null;
-  const m = String(row.displayed_link || row.displayedLink || '').match(/^(?:https?:\/\/)?([a-z0-9.-]+\.[a-z]{2,})/i);
-  if (!m) return null;
-  const host = m[1].toLowerCase().replace(/^www\./, '');
-  if (/(^|\.)google\./.test(host)) return null;
-  // Drop a truncation ellipsis and a trailing " - Outlet" / " | Outlet" suffix.
-  let title = String(row.title || '').replace(/\s*(?:\.\.\.|…)\s*$/, '').trim();
-  title = title.replace(/\s+[|–—-]\s+[^|–—-]{2,40}$/, '').trim();
-  const titleKey = titleKeyOf(title);
-  if (titleKey.split(' ').length < 3) return null; // too generic to be a precise match
-  return { query: `site:${host} "${title.replace(/"/g, '')}"`, host, titleKey };
-}
-
-function titleKeyOf(s) {
-  return fold(s).replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
-}
-
-/** Pick the re-query result that is the same article: same site, title starts with the key. Pure. */
-function pickRequeryMatch(plan, results) {
-  if (!plan || !Array.isArray(results)) return null;
-  for (const r of results) {
-    if (!r || !r.url || isOpaqueToken(r.url) || !acceptableTarget(r.url)) continue;
-    let h;
-    try { h = new URL(r.url).hostname.toLowerCase().replace(/^www\./, ''); } catch { continue; }
-    if (h !== plan.host && !h.endsWith(`.${plan.host}`)) continue;
-    if (titleKeyOf(r.title).startsWith(plan.titleKey)) return r.url;
-  }
-  return null;
-}
-
-function requeryCap(env = process.env) {
-  const n = parseInt(env.SERP_OPAQUE_REQUERY_MAX || '300', 10);
-  return Number.isFinite(n) && n >= 0 ? n : 300;
-}
-const requeryState = { used: 0 };
-/** Claim one title re-query from the per-process budget. */
-function takeRequery(env = process.env) {
-  if (!enabled(env) || requeryState.used >= requeryCap(env)) return false;
-  requeryState.used++;
-  return true;
-}
-
 module.exports = {
-  titleRequeryFor, pickRequeryMatch, takeRequery,
   resolveOpaqueResults, resolveToken, worthResolving, queryTerms, isOpaqueToken, tokenFetchUrl, acceptableTarget,
   resetOpaqueResolveState, PER_SEARCH_MAX, GAP_MS, MAX_WAIT_MS, BREAKER_BASE_MS, BREAKER_MAX_MS,
 };
