@@ -1,7 +1,7 @@
 {
   "system": "data",
   "status": "warn",
-  "lastChecked": "2026-12-02T21:37:45.966Z",
+  "lastChecked": "2026-12-03T00:40:14.397Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -94,17 +94,17 @@
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "93 review(s) with no usable text, 47 rejected although verified as a review, 25 never scored, 17 with a blocked URL (0 published on the site), across 815 current shows"
+      "message": "90 review(s) with no usable text, 47 rejected although verified as a review, 19 never scored, 17 with a blocked URL (0 published on the site), across 817 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "warn",
-      "message": "1 published review score(s) contradict the critic's own rating or every model's verdict (0 more already queued for rescore), of 52646 checked"
+      "message": "1 published review score(s) contradict the critic's own rating or every model's verdict (0 more already queued for rescore), of 52992 checked"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "11 early publish date(s) awaiting recheck (limit 40); 242 already attempted and not yet confirmed"
+      "message": "7 early publish date(s) awaiting recheck (limit 40); 242 already attempted and not yet confirmed"
     },
     {
       "name": "Data: approved-fix drift",

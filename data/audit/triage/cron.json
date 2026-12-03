@@ -1,7 +1,7 @@
 {
   "system": "cron",
   "status": "warn",
-  "lastChecked": "2026-12-02T21:37:45.969Z",
+  "lastChecked": "2026-12-03T00:40:14.400Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,12 +9,12 @@
     {
       "name": "Cron: Update Show Status",
       "status": "pass",
-      "message": "17h ago, success"
+      "message": "19h ago, success"
     },
     {
       "name": "Cron: Rebuild Reviews",
       "status": "pass",
-      "message": "0h ago, success"
+      "message": "1h ago, success"
     },
     {
       "name": "Cron: Collect Review Texts",
@@ -34,7 +34,7 @@
     {
       "name": "Cron: Opening Night Broadcast",
       "status": "pass",
-      "message": "1h ago, success (newest run in progress)"
+      "message": "0h ago, success"
     },
     {
       "name": "Cron: Update Lottery/Rush",
@@ -44,17 +44,17 @@
     {
       "name": "Cron: Weekly Grosses",
       "status": "pass",
-      "message": "9h ago, success"
+      "message": "12h ago, success"
     },
     {
       "name": "Cron: Update Show Score",
       "status": "pass",
-      "message": "0h ago, success"
+      "message": "3h ago, success"
     },
     {
       "name": "Cron: Update Mezzanine",
       "status": "pass",
-      "message": "0h ago, success"
+      "message": "3h ago, success"
     },
     {
       "name": "Cron: Update Cast Changes",
@@ -64,7 +64,7 @@
     {
       "name": "Cron: NYT Critics Picks",
       "status": "pass",
-      "message": "22h ago, success"
+      "message": "1d ago, success"
     },
     {
       "name": "Cron: Weekly Video Reviews",
@@ -79,12 +79,12 @@
     {
       "name": "Cron: Reverse Discovery",
       "status": "pass",
-      "message": "13h ago, success"
+      "message": "16h ago, success"
     },
     {
       "name": "Cron: Cron Health Watchdog",
       "status": "pass",
-      "message": "12h ago, ran (failure; liveness-only check)"
+      "message": "15h ago, ran (failure; liveness-only check)"
     },
     {
       "name": "Cron: Affiliate Link Integrity",
@@ -94,17 +94,17 @@
     {
       "name": "Cron: Cloud Memory Reconcile",
       "status": "pass",
-      "message": "18h ago, success"
+      "message": "21h ago, success"
     },
     {
       "name": "Cron: exempt-cron liveness",
       "status": "warn",
-      "message": "6 of 142 exempt scheduled workflow(s) stopped starting: audit-cross-production-weekly.yml (last start 410h ago, limit 192h); audit-time-bomb-tests.yml (last start 719h ago, limit 192h); check-push-ledger.yml (last start 34h ago, limit 24h); detect-revivals-ibdb.yml (no scheduled start in last 5 runs, limit 192h); rebuild-fast.yml (last start 42h ago, limit 28h); vercel-deploy.yml (last start 60h ago, limit 24h)."
+      "message": "5 of 142 exempt scheduled workflow(s) stopped starting: audit-cross-production-weekly.yml (last start 413h ago, limit 192h); audit-time-bomb-tests.yml (last start 722h ago, limit 192h); check-push-ledger.yml (last start 37h ago, limit 24h); detect-revivals-ibdb.yml (no scheduled start in last 5 runs, limit 192h); vercel-deploy.yml (last start 63h ago, limit 24h)."
     },
     {
       "name": "Cron: failing every scheduled run",
       "status": "warn",
-      "message": "4 of 146 scheduled workflow(s) failed their last scheduled runs (3 in a row, 2 for weekly crons): check-corpus-drift.yml (5+ in a row, last 2026-12-02); clear-stale-suspected-misattribution-flags.yml (4+ in a row, last 2026-11-25); drain-not-attempted.yml (3+ in a row, last 2026-12-02); promote-owe-venue-candidates.yml (5+ in a row, last 2026-12-02)."
+      "message": "4 of 147 scheduled workflow(s) failed their last scheduled runs (3 in a row, 2 for weekly crons): check-corpus-drift.yml (5+ in a row, last 2026-12-02); clear-stale-suspected-misattribution-flags.yml (4+ in a row, last 2026-11-25); drain-not-attempted.yml (3+ in a row, last 2026-12-02); promote-owe-venue-candidates.yml (5+ in a row, last 2026-12-02)."
     }
   ]
 }

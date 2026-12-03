@@ -1,7 +1,7 @@
 {
   "system": "commercial model",
   "status": "warn",
-  "lastChecked": "2026-12-02T21:37:45.968Z",
+  "lastChecked": "2026-12-03T00:40:14.400Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,7 +9,7 @@
     {
       "name": "Commercial model: stored vs fresh run",
       "status": "warn",
-      "message": "13 of 483 records differ from a fresh run (12 same-day, 0 drift, 1 method): hadestown [same-day] run 2026-12-02 stored 383%, same inputs give 385.8%; mj [same-day] run 2026-12-02 stored 108.6%, same inputs give 110.7%; six [same-day] run 2026-12-02 stored 1230.6%, same inputs give 1228.1%; harry-potter [same-day] run 2026-12-02 stored 420.8%, same inputs give 421.9%; oh-mary [same-day] run 2026-12-02 stored 1157%, same inputs give 1160%"
+      "message": "1 of 483 records differ from a fresh run (0 same-day, 0 drift, 1 method): other-desert-cities [method] stored ai-estimated, a run now uses weekly-model"
     },
     {
       "name": "Commercial model: Boring Waltz fit",
