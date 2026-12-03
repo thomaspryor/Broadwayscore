@@ -57,6 +57,7 @@ function originHoldsAccepted(rec, before, info, hashText) {
   const want = Number(info.bytesAfter);
   if (!Number.isFinite(want) || want <= 0) return 'no_accepted_length';
   if (rec.fullText.length < Math.floor(want * LENGTH_SLACK)) return 'origin_copy_shorter';
+  if (before === undefined) return 'origin_history_unreadable';
   if (before && before.fullText === rec.fullText) return 'origin_unchanged_since_accept';
   return null;
 }
@@ -66,7 +67,7 @@ function originHoldsAccepted(rec, before, info, hashText) {
  * @param {Array<{key,ts,info}>} a.pending   from latestPending(rows)
  * @param {(key:string)=>object|null} a.readOrigin  parsed origin/main copy or null
  * @param {(showDir:string)=>string[]|null} a.listOriginDir  review keys in that show folder on origin/main
- * @param {(key:string, ts:string)=>object|null} a.readOriginBefore  origin/main copy as of ts (null: absent)
+ * @param {(key:string, ts:string)=>object|null|undefined} a.readOriginBefore  origin/main copy as of ts (null: absent, undefined: history unreadable -> stays pending)
  * @param {(key:string)=>boolean} a.localDiffers  local working copy differs from origin/main's (uncommitted or unpushed)
  * @param {(text:string)=>string} a.hashText  sha256 hex, the driver's acceptedHash recipe
  * @returns {{rows:object[], closed:{key,how,to?}[], left:{key,why}[]}}
@@ -81,6 +82,7 @@ function closeLandedPendings({ pending, readOrigin, readOriginBefore, listOrigin
     if (rec) {
       const why = originHoldsAccepted(rec, readOriginBefore(key, ts), info, hashText);
       if (!why) { rows.push(...L.landingRows({ path: key }, info)); closed.push({ key, how: 'on_origin' }); }
+      else if (why === 'origin_history_unreadable') left.push({ key, why });
       else { rows.push(undoneRow(key, info, why, rec)); closed.push({ key, how: 'undone', why }); }
       continue;
     }

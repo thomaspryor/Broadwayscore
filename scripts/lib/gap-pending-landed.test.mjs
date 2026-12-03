@@ -14,7 +14,7 @@ function run(rows, origin, { dirty = [], before = {} } = {}) { // dirty: local c
   return PL.closeLandedPendings({
     pending: PL.latestPending(rows),
     readOrigin: (k) => origin[k] || null,
-    readOriginBefore: (k) => before[k] || null,
+    readOriginBefore: (k) => (k in before ? before[k] : null),
     hashText: PL.sha256Text,
     listOriginDir: (d) => Object.keys(origin).filter((k) => k.startsWith(`${d}/`)),
     localDiffers: (k) => dirty.includes(k),
@@ -143,4 +143,11 @@ test('notAnUpgrade: the 8 real theater-life accepts (archive 18-24 chars shorter
   assert.equal(G.notAnUpgrade({ fullText: 'x'.repeat(2000), wrongArticle: true }, 1500), false, 'stored text judged wrong may be replaced');
   assert.equal(G.notAnUpgrade({ fullText: '' }, 1500), false, 'empty stored text');
   assert.equal(G.notAnUpgrade(null, 1500), false, 'new file');
+});
+
+test('REVIEWER CASE: unreadable origin history (git rev-list failed) never closes, stays pending', () => {
+  const key = 'show-u-2020/o--c.json';
+  const r = run([pendingRow(key, '2026-12-01T00:00:00Z')], { [key]: { url: 'x', fullText: 'n'.repeat(2300) } }, { before: { [key]: undefined } });
+  assert.deepEqual(r.left, [{ key, why: 'origin_history_unreadable' }]);
+  assert.equal(r.rows.length, 0);
 });

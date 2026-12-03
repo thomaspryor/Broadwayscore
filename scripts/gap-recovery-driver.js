@@ -326,7 +326,8 @@ async function runReconcile({ dir, ledgerPath }) {
     const revAt = new Map();
     const readOriginBefore = (key, ts) => {
       if (!revAt.has(ts)) { let rev = ''; try { rev = execFileSync('git', ['-C', repo, 'rev-list', '-1', `--before=${ts}`, 'origin/main'], { encoding: 'utf8' }).trim(); } catch { rev = ''; } revAt.set(ts, rev); }
-      const rev = revAt.get(ts); if (!rev) return null;
+      // No revision (git failed): unknown, never "absent before" (that would pass the changed-since check).
+      const rev = revAt.get(ts); if (!rev) return undefined;
       const s = CP.showOrNull(repo, rev, key); if (s == null) return null; try { return JSON.parse(s); } catch { return null; }
     };
     // Uncommitted OR committed-but-unpushed: compare the working copy with origin/main's bytes.
