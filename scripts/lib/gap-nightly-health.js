@@ -69,7 +69,8 @@ function rowTrigger(r) {
 const isScheduled = (r) => rowTrigger(r) === 'scheduled';
 const isReal = (r) => r && r.status !== 'dry_run' && r.status !== 'disabled';
 const dayOf = (r) => String(r.ts || '').slice(0, 10);
-const openOf = (r) => (Number.isFinite(r.openLive) ? r.openLive : r.openTotal);
+// openLive (BRO-8736) once both ends of the window carry it; a mixed window compares openTotal to openTotal.
+const openOf = (r, field = 'openTotal') => r[field];
 
 /** Scheduled real rows grouped one per UTC date: [{day, rows}] oldest first. */
 function scheduledNights(rows) {
@@ -116,20 +117,24 @@ function progressAlert(rows, nowMs = Date.now(), { days = PROGRESS_DAYS, minDrop
   const since = nowMs - days * 86400e3;
   const nights = scheduledNights(rows).filter((n) => n.rows.some((r) => Date.parse(r.ts) > since && Date.parse(r.ts) <= nowMs));
   if (nights.length < minNights) return null;
-  const counted = nights.flatMap((n) => n.rows).filter((r) => Date.parse(r.ts) > since && Number.isFinite(openOf(r)) && openOf(r) >= 0);
+  const inWin = nights.flatMap((n) => n.rows).filter((r) => Date.parse(r.ts) > since);
+  const has = (f) => (r) => Number.isFinite(r[f]) && r[f] >= 0;
+  const withTotal = inWin.filter(has('openTotal'));
+  const field = withTotal.length && withTotal.every(has('openLive')) ? 'openLive' : 'openTotal';
+  const counted = inWin.filter(has(field));
   if (counted.length < 2) return null;
   const first = counted[0];
   const last = counted[counted.length - 1];
   // Judged only on tonight's own scheduled row with a fresh count: a busy/failed/manual row carries no
   // new count (the busy-streak/stall alerts cover those), and must not repeat yesterday's verdict.
   if (last !== (rows || [])[(rows || []).length - 1]) return null;
-  if (!(openOf(first) > 0)) return null;
-  const drop = (openOf(first) - openOf(last)) / openOf(first);
+  if (!(openOf(first, field) > 0)) return null;
+  const drop = (openOf(first, field) - openOf(last, field)) / openOf(first, field);
   if (drop >= minDrop) return null;
   const reopened = nights.flatMap((n) => n.rows).reduce((s, r) => s + Math.max(0, Number(r.reopened || 0) - Number(r.superseded || 0)), 0);
   const recovered = nights.flatMap((n) => n.rows).reduce((s, r) => s + Number(r.recovered || 0), 0);
   const b = biggestBucket(last, reopened);
-  const moved = openOf(last) <= openOf(first) ? `went from ${fmt(openOf(first))} to ${fmt(openOf(last))}` : `grew from ${fmt(openOf(first))} to ${fmt(openOf(last))}`;
+  const moved = openOf(last, field) <= openOf(first, field) ? `went from ${fmt(openOf(first, field))} to ${fmt(openOf(last, field))}` : `grew from ${fmt(openOf(first, field))} to ${fmt(openOf(last, field))}`;
   return {
     key: 'backlog_not_shrinking',
     text: `the reviews still missing full text ${moved} over the last ${days} days (${nights.length} scheduled nights; less than a ${Math.round(minDrop * 100)}% drop) although ${fmt(recovered)} were recovered${b ? `; the biggest blocker is ${fmt(b.count)} ${b.label}` : ''}`,

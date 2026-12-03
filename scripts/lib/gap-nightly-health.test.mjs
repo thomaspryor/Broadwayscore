@@ -97,6 +97,9 @@ test('progress: needs 5 scheduled nights in the window; manual rows do not count
   // openLive wins once the exhaustion card adds it
   const live = five.map((r, i) => ({ ...r, openLive: 1000 - i * 20 }));
   assert.equal(H.progressAlert(live, at('2026-12-05T07:00:00Z')), null);
+  // a window where only the newest rows carry openLive compares openTotal (no false "shrinking")
+  const mixed = five.map((r, i) => (i >= 3 ? { ...r, openLive: 400 } : r));
+  assert.ok(H.progressAlert(mixed, at('2026-12-05T07:00:00Z')));
 });
 
 // ---- rule 4: busy streak -------------------------------------------------------
