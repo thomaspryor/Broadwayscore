@@ -15,6 +15,7 @@
  *   ARCHIVE       2  archive_empty, or a copy the gate refused
  *   REFETCH_FREE  3  the page answered and the gate refused it
  *   PAID_FETCH    2  same
+ * URL_FIND also needs every method (Wayback, Common Crawl, ...) to have answered on at least one pass.
  * Routes not listed (BROWSER_SESSION, URL_REDISCOVER, AGG_LINK) are never exhausted here.
  *
  * Config changes re-open a route for ONE more pass (like BRO-7943 route fingerprints
@@ -87,7 +88,7 @@ function cleanAttempt(row) {
  * @param {object[]} liveRows the review's live ledger rows (gap-recovery-ledger liveRows)
  * @param {string} strategy
  * @param {{reviewUrl?: string|null}} [o]
- * @returns {{tracked:boolean, exhausted:boolean, clean:number, k:number|null, lastCleanTs:string|null, evidence:string[]}}
+ * @returns {{tracked:boolean, exhausted:boolean, clean:number, k:number|null, lastCleanTs:string|null, unanswered?:string[], evidence:string[]}}
  */
 function routeExhaustion(liveRows, strategy, { reviewUrl = null } = {}) {
   const cfg = ROUTE_EXHAUSTION[strategy];
@@ -102,17 +103,23 @@ function routeExhaustion(liveRows, strategy, { reviewUrl = null } = {}) {
   };
   let clean = 0; let current = 0; let lastCleanTs = null;
   const evidence = [];
+  const answered = new Set(); // URL_FIND: methods that answered on at least one clean pass
   for (const r of mine.slice(start)) {
     if (changed(r.url)) continue; // attempts on a url the review no longer carries prove nothing about this one
     const a = cleanAttempt(r);
     if (!a.clean) continue;
     clean++;
+    if (strategy === 'URL_FIND') for (const [m, st] of Object.entries((r.detail && r.detail.methods) || {})) if (urlFindLib().METHOD_DONE.has(st)) answered.add(m);
     if (a.current) current++;
     if (!lastCleanTs || ms(r.ts) > ms(lastCleanTs)) lastCleanTs = r.ts;
     evidence.push(`${strategy}: ${r.outcome} (${r.reason || '?'}) ${String(r.ts || '').slice(0, 10)} run ${r.runId || '?'}`);
   }
-  const exhausted = clean >= cfg.k && current >= 1;
-  return { tracked: true, exhausted, clean, k: cfg.k, lastCleanTs, evidence: evidence.slice(-cfg.k) };
+  // URL_FIND: every method must have answered on at least one of the passes. Replay of the
+  // ledger (2026-12-03): every link found after an earlier failed search came on a night the
+  // Wayback / Common Crawl index had errored on the earlier passes.
+  const unanswered = strategy === 'URL_FIND' ? urlFindLib().METHODS.filter((m) => !answered.has(m)) : [];
+  const exhausted = clean >= cfg.k && current >= 1 && !unanswered.length;
+  return { tracked: true, exhausted, clean, k: cfg.k, lastCleanTs, unanswered, evidence: evidence.slice(-cfg.k) };
 }
 
 /**

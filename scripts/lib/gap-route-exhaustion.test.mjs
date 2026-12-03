@@ -1,0 +1,150 @@
+// BRO-8736: a recovery route gives up after K clean, empty attempts, so the
+// review-text backlog can reach its unrecoverable core instead of cycling forever.
+// Run: node --test scripts/lib/gap-route-exhaustion.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const RE = require('./gap-route-exhaustion.js');
+const UF = require('./gap-url-find.js');
+const { openDisposition, PERMANENT_SKIPS } = require('./gap-open-disposition.js');
+const GT = require('./gap-terminal.js');
+const N = require('./gap-recovery-nightly.js');
+
+const DAY = 864e5;
+const NOW = Date.parse('2026-12-03T12:00:00Z');
+const ts = (daysAgo) => new Date(NOW - daysAgo * DAY).toISOString();
+
+// A URL_FIND pass where the paid search and every free index answered and found nothing.
+const allAnswered = { AGG_LINK: 'no_candidates', OUTLET_SITEMAP: 'not_applicable', WAYBACK_CDX: 'no_candidates', COMMON_CRAWL: 'no_candidates', SERP: 'no_candidates', SLUG_GUESS: 'not_applicable' };
+const uf = (daysAgo, methods = allAnswered, over = {}) => ({
+  strategy: 'URL_FIND', outcome: 'no_evidence', reason: 'url_not_found', ts: ts(daysAgo), runId: `r${daysAgo}`,
+  detail: { policy: UF.URL_FIND_POLICY, refusalPolicy: UF.REFUSAL_POLICY, serpPolicy: UF.SERP_POLICY, methods }, ...over,
+});
+const fetchRow = (strategy, outcome, reason, daysAgo, url = 'https://x.com/r') => ({ strategy, outcome, reason, ts: ts(daysAgo), url, runId: `r${daysAgo}` });
+
+test('URL_FIND: exhausted after 3 clean passes, not after 2', () => {
+  assert.equal(RE.routeExhaustion([uf(9), uf(5)], 'URL_FIND').exhausted, false);
+  const ex = RE.routeExhaustion([uf(9), uf(5), uf(1)], 'URL_FIND');
+  assert.equal(ex.exhausted, true);
+  assert.equal(ex.clean, 3);
+  assert.equal(ex.evidence.length, 3);
+});
+
+test('URL_FIND: a pass whose paid search was skipped or errored never counts', () => {
+  const skipped = { ...allAnswered, SERP: 'skipped_paid' };
+  const errored = { ...allAnswered, SERP: 'error' };
+  assert.equal(RE.routeExhaustion([uf(9, skipped), uf(5, errored), uf(3, skipped), uf(1)], 'URL_FIND').exhausted, false);
+});
+
+test('URL_FIND: a pass where no free method answered never counts', () => {
+  const onlySerp = { AGG_LINK: 'error', OUTLET_SITEMAP: 'not_applicable', WAYBACK_CDX: 'error', COMMON_CRAWL: 'error', SERP: 'no_candidates', SLUG_GUESS: 'not_applicable' };
+  assert.equal(RE.cleanAttempt(uf(1, onlySerp)).clean, false);
+});
+
+test('URL_FIND: an index that was down on every pass keeps the route open (replay: every later find came that way)', () => {
+  const cdxDown = { ...allAnswered, WAYBACK_CDX: 'error' };
+  const ex = RE.routeExhaustion([uf(9, cdxDown), uf(5, cdxDown), uf(1, cdxDown)], 'URL_FIND');
+  assert.equal(ex.exhausted, false);
+  assert.deepEqual(ex.unanswered, ['WAYBACK_CDX']);
+  // answered once is enough
+  assert.equal(RE.routeExhaustion([uf(9, cdxDown), uf(5), uf(1, cdxDown)], 'URL_FIND').exhausted, true);
+});
+
+test('URL_FIND: a found-but-unreadable link or an older evidence policy is not a clean empty pass', () => {
+  assert.equal(RE.cleanAttempt(uf(1, allAnswered, { reason: 'url_found_unreadable' })).clean, false);
+  assert.equal(RE.cleanAttempt({ ...uf(1), detail: { ...uf(1).detail, policy: UF.URL_FIND_POLICY - 1 } }).clean, false);
+});
+
+test('a search fix re-opens exhausted items for ONE more pass (old-policy SERP counts toward K, not as current)', () => {
+  const old = (d) => ({ ...uf(d), detail: { ...uf(d).detail, serpPolicy: undefined } });
+  // three passes, all under the search code before BRO-8721: not exhausted yet
+  assert.equal(RE.routeExhaustion([old(9), old(5), old(3)], 'URL_FIND').exhausted, false);
+  // one pass under today's search code makes it exhausted (not three more)
+  assert.equal(RE.routeExhaustion([old(9), old(5), old(3), uf(1)], 'URL_FIND').exhausted, true);
+});
+
+test('errored / outage / budget / auth attempts never count; rejections and archive_empty do', () => {
+  assert.equal(RE.cleanAttempt(fetchRow('REFETCH_FREE', 'no_evidence', 'fetch_error', 1)).clean, false);
+  assert.equal(RE.cleanAttempt(fetchRow('PAID_FETCH', 'non_evidence', 'budget_capped', 1)).clean, false);
+  assert.equal(RE.cleanAttempt(fetchRow('ARCHIVE', 'non_evidence', 'archive_unavailable: HTTP 503', 1)).clean, false);
+  assert.equal(RE.cleanAttempt(fetchRow('BROWSER_SESSION', 'auth_failed', 'no_cookies', 1)).clean, false);
+  assert.equal(RE.cleanAttempt(fetchRow('REFETCH_FREE', 'rejected', 'rolled_back_chrome_gain', 1)).clean, false);
+  assert.equal(RE.cleanAttempt(fetchRow('REFETCH_FREE', 'rejected', 'not_longer', 1)).clean, true);
+  assert.equal(RE.cleanAttempt(fetchRow('ARCHIVE', 'no_evidence', 'archive_empty', 1)).clean, true);
+});
+
+test('K per route: ARCHIVE 2, PAID_FETCH 2, REFETCH_FREE 3; untracked routes never exhaust', () => {
+  const two = (s, reason) => [fetchRow(s, 'rejected', reason, 5), fetchRow(s, 'rejected', reason, 1)];
+  assert.equal(RE.routeExhaustion([fetchRow('ARCHIVE', 'no_evidence', 'archive_empty', 5), fetchRow('ARCHIVE', 'rejected', 'archive_thin_copy', 1)], 'ARCHIVE').exhausted, true);
+  assert.equal(RE.routeExhaustion(two('PAID_FETCH', 'not_longer'), 'PAID_FETCH').exhausted, true);
+  assert.equal(RE.routeExhaustion(two('REFETCH_FREE', 'not_longer'), 'REFETCH_FREE').exhausted, false);
+  assert.equal(RE.routeExhaustion([...two('REFETCH_FREE', 'not_longer'), fetchRow('REFETCH_FREE', 'rejected', 'garbage', 0)], 'REFETCH_FREE').exhausted, true);
+  assert.equal(RE.routeExhaustion(two('BROWSER_SESSION', 'not_longer'), 'BROWSER_SESSION').tracked, false);
+});
+
+test('a gain on the route, or a new url on file, restarts the count', () => {
+  const rows = [fetchRow('PAID_FETCH', 'rejected', 'not_longer', 9), fetchRow('PAID_FETCH', 'recovered', 'landed_on_origin_main', 8), fetchRow('PAID_FETCH', 'rejected', 'not_longer', 1)];
+  assert.equal(RE.routeExhaustion(rows, 'PAID_FETCH').clean, 1);
+  const two = [fetchRow('PAID_FETCH', 'rejected', 'not_longer', 5), fetchRow('PAID_FETCH', 'rejected', 'not_longer', 1)];
+  assert.equal(RE.routeExhaustion(two, 'PAID_FETCH', { reviewUrl: 'https://x.com/r' }).exhausted, true);
+  assert.equal(RE.routeExhaustion(two, 'PAID_FETCH', { reviewUrl: 'https://x.com/other-review' }).exhausted, false);
+});
+
+test('planner gate: historic never re-planned; recent re-checked at most every 30 days', () => {
+  const rows = [uf(20), uf(18), uf(16)];
+  assert.deepEqual(RE.exhaustionGate(rows, 'URL_FIND', { recency: 'historic', nowMs: NOW }), { ok: false, reason: 'route_exhausted' });
+  assert.equal(RE.exhaustionGate(rows, 'URL_FIND', { recency: 'recent', nowMs: NOW + 15 * DAY }).ok, true); // last clean try 31 days ago: due
+  const fresh = [uf(20), uf(10), uf(2)];
+  assert.deepEqual(RE.exhaustionGate(fresh, 'URL_FIND', { recency: 'recent', nowMs: NOW }), { ok: false, reason: 'route_exhausted_recheck' });
+  assert.deepEqual(RE.exhaustionGate(fresh, 'URL_FIND', { recency: null, nowMs: NOW }), { ok: false, reason: 'route_exhausted_recheck' }); // undated = recent
+  assert.equal(RE.exhaustionGate([uf(2)], 'URL_FIND', { recency: 'historic', nowMs: NOW }).ok, true);
+});
+
+test('dispositions: exhausted and lifecycle-capped routes are spent, not waiting', () => {
+  const sk = (...reasons) => reasons.map((reason, i) => ({ strategy: `S${i}`, reason }));
+  assert.equal(PERMANENT_SKIPS.test('route_exhausted'), true);
+  assert.equal(PERMANENT_SKIPS.test('route_exhausted_recheck'), false);
+  assert.equal(openDisposition({ strategy: null, recency: 'historic', skipped: sk('route_exhausted', 'abandoned', 'no_adapter') }).disposition, 'given_up_historic');
+  assert.equal(openDisposition({ strategy: null, recency: 'recent', skipped: sk('route_exhausted_recheck', 'abandoned') }).disposition, 'recheck_recent');
+  assert.equal(openDisposition({ strategy: null, recency: 'historic', skipped: sk('route_exhausted', 'cooldown') }).disposition, 'waiting');
+  // text-is-complete proofs are a different closer, never "given up"
+  assert.equal(openDisposition({ strategy: null, recency: 'historic', skipped: sk('route_exhausted', 'corroborated_complete') }).disposition, 'waiting');
+});
+
+test('gap-terminal: historic row with every route spent goes to the owner with per-attempt evidence', () => {
+  const key = 'old-show-2010/outlet--critic.json';
+  const tries = [uf(9), uf(5), uf(1)];
+  const noUrl = { reviewKey: key, gapClass: 'TRUNCATED_OTHER', recency: 'historic', strategy: null, url: null, outletId: 'x',
+    skipped: [{ strategy: 'URL_FIND', reason: 'route_exhausted' }, { strategy: 'BROWSER_SESSION', reason: 'no_adapter' }] };
+  const g = GT.groupTerminalCandidates([noUrl], new Map([[key, tries]]));
+  assert.equal(g.owner.NOT_FINDABLE.length, 1);
+  const ev = g.owner.NOT_FINDABLE[0].evidence.join('\n');
+  assert.match(ev, /URL_FIND: tried 3 times cleanly/);
+  assert.match(ev, /route-exhaustion policy v1/);
+  // dead link + exhausted archive -> B
+  const dead = { ...noUrl, gapClass: 'URL_DEAD', url: 'https://x.com/r', skipped: [{ strategy: 'ARCHIVE', reason: 'route_exhausted' }, { strategy: 'URL_FIND', reason: 'route_exhausted' }] };
+  const arch = [fetchRow('ARCHIVE', 'rejected', 'archive_thin_copy', 6), fetchRow('ARCHIVE', 'rejected', 'not_longer', 2)];
+  assert.equal(GT.groupTerminalCandidates([dead], new Map([[key, [...arch, ...tries]]])).owner.URL_DEAD_NO_ARCHIVE.length, 1);
+  // only config-unavailable routes, nothing actually tried: stays open
+  const untried = { ...noUrl, skipped: [{ strategy: 'BROWSER_SESSION', reason: 'no_adapter' }, { strategy: 'URL_REDISCOVER', reason: 'disabled' }] };
+  assert.deepEqual(GT.groupTerminalCandidates([untried], new Map()).open, { 'no_evidence_yet:TRUNCATED_OTHER': 1 });
+  // a recent show is never a candidate, it is in the monthly re-check state
+  const recent = { ...noUrl, recency: 'recent', skipped: [{ strategy: 'URL_FIND', reason: 'route_exhausted_recheck' }] };
+  assert.deepEqual(GT.groupTerminalCandidates([recent], new Map([[key, tries]])).open, { recent_recheck_monthly: 1 });
+});
+
+test('nightly counts: openLive is the owner-facing number; spent rows split out', () => {
+  const c = N.planCounts([
+    { recency: 'historic', strategy: 'URL_FIND', skipped: [] },
+    { recency: 'historic', strategy: null, skipped: [{ strategy: 'ARCHIVE', reason: 'cooldown' }] },
+    { recency: 'historic', strategy: null, skipped: [{ strategy: 'URL_FIND', reason: 'route_exhausted' }] },
+    { recency: 'recent', strategy: null, skipped: [{ strategy: 'URL_FIND', reason: 'route_exhausted_recheck' }] },
+  ], { terminal: 7 });
+  assert.deepEqual({ openLive: c.openLive, openRecentRecheck: c.openRecentRecheck, openAwaitingOwner: c.openAwaitingOwner, terminal: c.terminal, openTotal: c.openTotal },
+    { openLive: 2, openRecentRecheck: 1, openAwaitingOwner: 1, terminal: 7, openTotal: 4 });
+  const row = N.buildNightlyRow({ runId: 'x', status: 'dry_run', summary: null, counts: c, nowMs: NOW });
+  assert.equal(row.openLive, 2);
+  assert.equal(row.openAwaitingOwner, 1);
+});
