@@ -187,4 +187,16 @@ function applyTextDowngradeGuard(existing, incoming, opts = {}) {
   return verdict;
 }
 
-module.exports = { TRIM_MARKERS, textDowngrade, applyTextDowngradeGuard, lostProse, proseSentences, TEXT_FIELDS, MIN_PROTECTED_CHARS, MIN_LOST_PROSE_CHARS };
+/**
+ * 2026-12-03: an archive/refetch copy no longer than a stored text that is not
+ * judged wrong gains nothing. Writing it anyway left 8 recover-wayback-reviews
+ * pending_push rows that never landed (a later writer put the longer text back).
+ * @returns {boolean} true when the write should be skipped
+ */
+function notAnUpgrade(existing, incomingLen) {
+  if (!existing || typeof existing.fullText !== 'string') return false;
+  const have = len(existing.fullText);
+  return have > 0 && Number(incomingLen) <= have && !storedTextJudgedWrong(existing);
+}
+
+module.exports = { notAnUpgrade, TRIM_MARKERS, textDowngrade, applyTextDowngradeGuard, lostProse, proseSentences, TEXT_FIELDS, MIN_PROTECTED_CHARS, MIN_LOST_PROSE_CHARS };

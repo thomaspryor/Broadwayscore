@@ -17,6 +17,11 @@ function textLen(filePath) {
   try { return String(JSON.parse(fs.readFileSync(filePath, 'utf8')).fullText || '').length; } catch { return null; }
 }
 
+/** sha256 of the file's fullText (the driver's acceptedHash recipe), or null. */
+function fullTextHash(filePath) {
+  try { return require('crypto').createHash('sha256').update(String(JSON.parse(fs.readFileSync(filePath, 'utf8')).fullText || '')).digest('hex'); } catch { return null; }
+}
+
 /** @returns {number|null} the file's current fullText length, taken BEFORE the write */
 function snapshotBefore(candidate) { return textLen(candidate.filePath); }
 
@@ -34,7 +39,8 @@ function recordAccepted(candidate, { bytesBefore = null, url = null, via = 'arch
     const key = L.reviewKeyOf(candidate.filePath);
     const info = { reviewKey: key, gapClass: candidate.gapClass || null, strategy: 'ARCHIVE', url: url || candidate.url || null, bytesBefore, bytesAfter: textLen(candidate.filePath), runId: `wayback-${process.pid}` };
     PENDING.set(key, info);
-    L.appendRows([{ ...info, outcome: 'pending_push', reason: 'accepted', detail: { via } }], ledgerPath);
+    // acceptedHash lets reconcile prove origin/main holds THIS text when another writer pushes it (2026-12-03).
+    L.appendRows([{ ...info, outcome: 'pending_push', reason: 'accepted', detail: { via, acceptedHash: fullTextHash(candidate.filePath) } }], ledgerPath);
     return info;
   });
 }

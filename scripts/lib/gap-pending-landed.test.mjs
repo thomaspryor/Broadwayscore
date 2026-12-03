@@ -9,19 +9,23 @@ const PL = require('./gap-pending-landed.js');
 const NOW = Date.parse('2026-12-03T22:30:00Z');
 const pendingRow = (key, ts, extra = {}) => ({ ts, reviewKey: key, strategy: 'ARCHIVE', outcome: 'pending_push', reason: 'accepted', url: extra.url || `https://theaterlife.com/${key}/`, bytesBefore: 2228, bytesAfter: extra.bytesAfter ?? 2210, runId: 'wayback-2872', detail: { via: 'archive.org' } });
 
-function run(rows, origin, { dirty = [] } = {}) {
+// before: origin/main as of the pending row's ts (default: file absent then)
+function run(rows, origin, { dirty = [], before = {} } = {}) { // dirty: local copy differs from origin
   return PL.closeLandedPendings({
     pending: PL.latestPending(rows),
     readOrigin: (k) => origin[k] || null,
+    readOriginBefore: (k) => before[k] || null,
+    hashText: PL.sha256Text,
     listOriginDir: (d) => Object.keys(origin).filter((k) => k.startsWith(`${d}/`)),
-    isDirty: (k) => dirty.includes(k),
+    localDiffers: (k) => dirty.includes(k),
     nowMs: NOW,
   });
 }
 
 test('a wayback accept already on origin/main closes as recovered (the-treasurer case)', () => {
   const key = 'the-treasurer-off-broadway-2017/theater-life--isa-goldberg.json';
-  const r = run([pendingRow(key, '2026-12-02T18:34:48Z')], { [key]: { url: 'x', fullText: 'a'.repeat(2228) } });
+  // Real shape: bytesAfter (2210) < bytesBefore (2228); the old text was a different 2228 chars.
+  const r = run([pendingRow(key, '2026-12-02T18:34:48Z')], { [key]: { url: 'x', fullText: 'n'.repeat(2210) } }, { before: { [key]: { fullText: 'o'.repeat(2228) } } });
   assert.deepEqual(r.closed, [{ key, how: 'on_origin' }]);
   assert.equal(r.rows.length, 1);
   assert.equal(r.rows[0].outcome, 'recovered');
@@ -48,17 +52,22 @@ test('a real stuck upload stays pending: not on origin, no sibling', () => {
   assert.equal(r.rows.length, 0);
 });
 
-test('origin copy shorter than the accepted text stays pending (the upload did not land)', () => {
+test('origin copy shorter than the accepted text: pending while the local copy differs, undone (not recovered) once local equals origin', () => {
   const key = 'some-show-2020/outlet--critic.json';
-  const r = run([pendingRow(key, '2026-12-01T00:00:00Z', { bytesAfter: 4000 })], { [key]: { url: 'x', fullText: 'a'.repeat(900) } });
-  assert.deepEqual(r.left, [{ key, why: 'origin_copy_shorter' }]);
+  const rows = [pendingRow(key, '2026-12-01T00:00:00Z', { bytesAfter: 4000 })];
+  const origin = { [key]: { url: 'x', fullText: 'a'.repeat(900) } };
+  assert.deepEqual(run(rows, origin, { dirty: [key] }).left, [{ key, why: 'local_differs_from_origin' }]);
+  const r = run(rows, origin);
+  assert.deepEqual(r.closed, [{ key, how: 'undone', why: 'origin_copy_shorter' }]);
+  assert.equal(r.rows[0].outcome, 'non_evidence');
+  assert.equal(r.rows[0].reason, 'accepted_write_undone');
 });
 
 test('uncommitted locally or accepted in the last 6h stays pending (still in flight)', () => {
   const a = 'show-a-2020/o--c.json'; const b = 'show-b-2020/o--c.json';
   const origin = { [a]: { url: 'x', fullText: 'a'.repeat(3000) }, [b]: { url: 'x', fullText: 'a'.repeat(3000) } };
   const r = run([pendingRow(a, '2026-12-01T00:00:00Z'), pendingRow(b, '2026-12-03T20:00:00Z')], origin, { dirty: [a] });
-  assert.deepEqual(r.left.sort((x, y) => x.key.localeCompare(y.key)), [{ key: a, why: 'uncommitted_locally' }, { key: b, why: 'too_recent' }]);
+  assert.deepEqual(r.left.sort((x, y) => x.key.localeCompare(y.key)), [{ key: a, why: 'local_differs_from_origin' }, { key: b, why: 'too_recent' }]);
 });
 
 test('a key whose latest row is already recovered is not touched', () => {
@@ -67,4 +76,71 @@ test('a key whose latest row is already recovered is not touched', () => {
   const r = run(rows, { [key]: { url: 'x', fullText: 'a'.repeat(3000) } });
   assert.equal(r.rows.length, 0);
   assert.equal(r.closed.length, 0);
+});
+
+test('REVIEWER CASE (the real treasurer row): origin still holds the OLD text, so it is never counted recovered', () => {
+  const key = 'the-treasurer-off-broadway-2017/theater-life--isa-goldberg.json';
+  const old = { url: 'x', fullText: 'o'.repeat(2228) };
+  const rows = [pendingRow(key, '2026-12-02T18:34:48Z')];
+  // local copy still holds the accepted text, unpushed: a real stuck upload, stays pending
+  assert.deepEqual(run(rows, { [key]: old }, { before: { [key]: old }, dirty: [key] }).left, [{ key, why: 'local_differs_from_origin' }]);
+  // local copy equals origin: the accepted write was undone; closed, not recovered
+  const r = run(rows, { [key]: old }, { before: { [key]: old } });
+  assert.deepEqual(r.closed, [{ key, how: 'undone', why: 'origin_unchanged_since_accept' }]);
+  assert.equal(r.rows.some((x) => x.outcome === 'recovered'), false);
+});
+
+test('a row with acceptedHash closes only when origin holds exactly that text', () => {
+  const key = 'show-h-2020/o--c.json';
+  const accepted = 'accepted review text '.repeat(150);
+  const row = { ...pendingRow(key, '2026-12-01T00:00:00Z', { bytesAfter: accepted.length }), detail: { via: 'archive.org', acceptedHash: PL.sha256Text(accepted) } };
+  const ok = run([row], { [key]: { url: 'x', fullText: accepted } });
+  assert.deepEqual(ok.closed, [{ key, how: 'on_origin' }]);
+  const other = 'some other text of equal or greater length '.repeat(80);
+  const bad = run([row], { [key]: { url: 'x', fullText: other } }, { dirty: [key] });
+  assert.deepEqual(bad.left, [{ key, why: 'local_differs_from_origin' }]);
+  const gone = run([row], { [key]: { url: 'x', fullText: other } });
+  assert.deepEqual(gone.closed, [{ key, how: 'undone', why: 'origin_hash_differs' }]);
+});
+
+test('REVIEWER CASE: two critics sharing one url is ambiguous, not a rename', () => {
+  const old = 'roundup-show-2020/outlet--unknown.json';
+  const url = 'https://example.com/roundup';
+  const r = run([pendingRow(old, '2026-12-01T00:00:00Z', { url, bytesAfter: 2000 })], {
+    'roundup-show-2020/outlet--critic-a.json': { url, fullText: 'a'.repeat(3000) },
+    'roundup-show-2020/outlet--critic-b.json': { url, fullText: 'b'.repeat(3000) },
+  });
+  assert.deepEqual(r.left, [{ key: old, why: 'ambiguous_rename' }]);
+  assert.equal(r.rows.length, 0);
+});
+
+test('a renamed sibling that already existed unchanged before the accept is not a rename', () => {
+  const old = 'show-r-2020/outlet--unknown.json'; const sib = 'show-r-2020/outlet--named.json';
+  const url = 'https://example.com/r'; const same = { url, fullText: 's'.repeat(3000) };
+  const r = run([pendingRow(old, '2026-12-01T00:00:00Z', { url, bytesAfter: 2900 })], { [sib]: same }, { before: { [sib]: same } });
+  assert.deepEqual(r.left, [{ key: old, why: 'rename_origin_unchanged_since_accept' }]);
+});
+
+test('wayback recordAccepted now writes detail.acceptedHash (root cause: legacy rows carried no proof)', async () => {
+  const fs = require('fs'); const os = require('os'); const path = require('path');
+  const W = require('./wayback-ledger.js');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'wb-'));
+  const f = path.join(d, 'some-show-2020', 'o--c.json'); fs.mkdirSync(path.dirname(f));
+  fs.writeFileSync(f, JSON.stringify({ fullText: 'hello review' }));
+  const ledger = path.join(d, 'attempts.jsonl');
+  W.recordAccepted({ filePath: f, url: 'https://x' }, { bytesBefore: 0, ledgerPath: ledger });
+  const row = JSON.parse(fs.readFileSync(ledger, 'utf8').trim().split('\n').pop());
+  assert.equal(row.outcome, 'pending_push');
+  assert.equal(row.detail.acceptedHash, PL.sha256Text('hello review'));
+  fs.rmSync(d, { recursive: true, force: true });
+});
+
+test('notAnUpgrade: the 8 real theater-life accepts (archive 18-24 chars shorter than stored) are skipped at the source', () => {
+  const G = require('./review-text-downgrade-guard.js');
+  const real = [[2156, 2132], [2860, 2838], [2361, 2343], [3042, 3024], [2228, 2210], [3075, 3057], [2815, 2793], [1205, 1187]];
+  for (const [have, got] of real) assert.equal(G.notAnUpgrade({ fullText: 'x'.repeat(have), contentTier: 'complete' }, got), true, `${have}->${got}`);
+  assert.equal(G.notAnUpgrade({ fullText: 'x'.repeat(2000) }, 2500), false, 'longer copy is an upgrade');
+  assert.equal(G.notAnUpgrade({ fullText: 'x'.repeat(2000), wrongArticle: true }, 1500), false, 'stored text judged wrong may be replaced');
+  assert.equal(G.notAnUpgrade({ fullText: '' }, 1500), false, 'empty stored text');
+  assert.equal(G.notAnUpgrade(null, 1500), false, 'new file');
 });

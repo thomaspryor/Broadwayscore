@@ -1369,6 +1369,11 @@ async function processRecoveredText(candidate, text, html, archiveData) {
     }
     console.log(`    Upgrading: ${existingLen} -> ${cleanedText.length} chars (+${Math.round((cleanedText.length / existingLen - 1) * 100)}%)`);
   }
+  // Every mode: a copy no longer than a stored text that is not judged wrong is not a recovery.
+  if (require('./lib/review-text-downgrade-guard').notAnUpgrade(data, cleanedText.length)) {
+    console.log(`    Archive text (${cleanedText.length}) not longer than stored (${String(data.fullText).trim().length}), skip`);
+    return false;
+  }
 
   // Update with recovered text
   data.fullText = cleanedText;

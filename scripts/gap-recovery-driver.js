@@ -323,10 +323,18 @@ async function runReconcile({ dir, ledgerPath }) {
     if (!CP.refreshOrigin(repo)) throw new Error('git fetch origin main failed');
     const readOrigin = (key) => { const s = CP.showOrNull(repo, 'origin/main', key); if (s == null) return null; try { return JSON.parse(s); } catch { return null; } };
     const listOriginDir = (d) => { try { return execFileSync('git', ['-C', repo, 'ls-tree', '--name-only', 'origin/main', `${d}/`], { encoding: 'utf8' }).split('\n').filter((n) => n.endsWith('.json')); } catch { return null; } };
-    const isDirty = (k) => { try { return execFileSync('git', ['-C', repo, 'status', '--porcelain', '--', k], { encoding: 'utf8' }).trim().length > 0; } catch { return true; } };
+    const revAt = new Map();
+    const readOriginBefore = (key, ts) => {
+      if (!revAt.has(ts)) { let rev = ''; try { rev = execFileSync('git', ['-C', repo, 'rev-list', '-1', `--before=${ts}`, 'origin/main'], { encoding: 'utf8' }).trim(); } catch { rev = ''; } revAt.set(ts, rev); }
+      const rev = revAt.get(ts); if (!rev) return null;
+      const s = CP.showOrNull(repo, rev, key); if (s == null) return null; try { return JSON.parse(s); } catch { return null; }
+    };
+    // Uncommitted OR committed-but-unpushed: compare the working copy with origin/main's bytes.
+    const localDiffers = (k) => { try { const loc = fs.existsSync(path.join(repo, k)) ? fs.readFileSync(path.join(repo, k), 'utf8') : null; const o = CP.showOrNull(repo, 'origin/main', k); return loc !== o; } catch { return true; } };
     const PL = require('./lib/gap-pending-landed');
-    const res = PL.closeLandedPendings({ pending: PL.latestPending(rows), readOrigin, listOriginDir, isDirty });
-    for (const c of res.closed) console.log(`  pending closed ${c.key}: ${c.how === 'renamed' ? `landed as ${c.to}` : 'text is on origin/main'}`);
+    const res = PL.closeLandedPendings({ pending: PL.latestPending(rows), readOrigin, readOriginBefore, listOriginDir, localDiffers, hashText: PL.sha256Text });
+    for (const l of res.left) if (l.why !== 'too_recent') console.log(`  pending kept ${l.key}: ${l.why}`);
+    for (const c of res.closed) console.log(`  pending closed ${c.key}: ${c.how === 'renamed' ? `landed as ${c.to}` : c.how === 'undone' ? `accepted write undone (${c.why}), not recovered` : 'text is on origin/main'}`);
     if (!OPTS.dryRun && res.rows.length) L.appendRows(res.rows, ledgerPath);
     SUMMARY.pendingClosedLanded = res.closed.length;
   } catch (e) { console.log(`  pending-landed check skipped: ${String(e.message).slice(0, 200)}`); }
