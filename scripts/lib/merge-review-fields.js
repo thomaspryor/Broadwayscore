@@ -207,20 +207,14 @@ function isExclusionFlagged(data) {
  * folded into his wrongShow London Palladium review, and Sam Waite's Other Palace review of
  * feeling-afraid-...-off-west-end-2026 folded into his (unflagged) Bush Theatre review of the
  * earlier run, which then went live with the new review's date.
- * Different article = both urls on the same site (www folded), not the same article under another
- * url form, and neither is a round-up page. A url on another host (an aggregator citation such as a
- * DTLI page, a syndication copy) still merges as before. An excluded target only needs the source
- * url to differ from its own.
+ * Scope: an EXCLUDED target only. An unflagged target can hold the same article under a renamed
+ * slug (culturesauce BRO-4414, pinned in merged-duplicate-urls.test.mjs), which url shape alone
+ * cannot tell apart from the feeling-afraid case, so unflagged targets still merge.
  */
 function targetHoldsOtherArticle(target, source) {
   if (!source || !source.url || !target || !target.url) return false;
-  if (require('./review-url-collision').sameArticleUrl(target.url, source.url)) return false;
-  if (isExclusionFlagged(target)) return true;
-  const host = (u) => { try { return new URL(u).hostname.toLowerCase().replace(/^www\./, ''); } catch { return null; } };
-  const h = host(target.url);
-  if (!h || h !== host(source.url)) return false;
-  const { isAggregatorPageUrl } = require('./review-slot-guards');
-  return !isAggregatorPageUrl(target.url) && !isAggregatorPageUrl(source.url);
+  if (!isExclusionFlagged(target)) return false;
+  return !require('./review-url-collision').sameArticleUrl(target.url, source.url);
 }
 
 /**

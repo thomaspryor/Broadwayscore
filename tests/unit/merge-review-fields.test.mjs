@@ -61,20 +61,9 @@ describe('mergeUniqueReviewFields', () => {
     assert.strictEqual(target.mergedDuplicateUrls, undefined);
   });
 
-  test('BRO-8555: an unflagged target holding the critic\'s review of an earlier run is not a merge target', () => {
-    const target = { outletId: 'all-that-dazzles-uk', criticName: 'Sam Waite', contentTier: 'complete',
-      url: 'https://www.allthatdazzles.co.uk/post/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-bush-theatre' };
-    const source = { outletId: 'all-that-dazzles-uk', criticName: 'Sam Waite', publishDate: '2026-11-30',
-      url: 'https://www.allthatdazzles.co.uk/post/review-feeling-afraid-as-if-something-terrible-is-going-to-happen-the-other-palace' };
-    assert.strictEqual(mergeUniqueReviewFields(target, source).action, 'skip-other-article-target');
-    assert.strictEqual(target.publishDate, undefined);
-  });
-
-  test('BRO-8555: a critic url still folds into an aggregator-cited stub', () => {
-    const target = { outletId: 'nytimes', criticName: 'Jesse Green', aggregatorStars: '4/5',
-      url: 'https://www.didtheylikeit.com/shows/some-show/' };
-    const r = mergeUniqueReviewFields(target, { outletId: 'nytimes', criticName: 'Jesse Green',
-      url: 'https://www.nytimes.com/2026/01/01/theater/some-show-review.html', fullText: 'body' });
+  test('BRO-8555: an unflagged target still absorbs a renamed-slug copy (BRO-4414 culturesauce)', () => {
+    const target = { outletId: 'culturesauce', criticName: 'Thom Geier', url: 'https://culturesauce.com/a-long-slug-review/' };
+    const r = mergeUniqueReviewFields(target, { outletId: 'culturesauce', criticName: 'Unknown', url: 'https://culturesauce.com/a-short-review/' });
     assert.strictEqual(r.action, 'merged');
   });
 
