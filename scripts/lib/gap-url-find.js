@@ -431,7 +431,7 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
             // BRO-8000: auth refusal blocks every query on this route; stop, and never read it as "no capture".
             if (e.kind === 'archive_auth_required') { res.error = 'archive_auth_required'; res.blocked = 'archive_auth_required'; errors++; break; }
             // The Common Crawl index answers 404 for "no captures": an empty result, not an outage.
-            if (method === 'COMMON_CRAWL' && e.status === 404) { txt = ''; } else { errors++; res.error = e.indexDown ? 'index_down_this_run' : e.timeBudget ? `${method} method_time_budget` : `${method} ${e.message}`; continue; }
+            if (method === 'COMMON_CRAWL' && e.status === 404) { txt = ''; } else { errors++; res.error = e.indexDown ? (e.breakerSkip ? 'index_down_this_run' : `${method} ${e.message} (index_down_this_run)`) : e.timeBudget ? `${method} method_time_budget` : `${method} ${e.message}`; continue; }
           }
           res.candidates.push(...(method === 'WAYBACK_CDX' ? parseCdxCandidates(txt, title) : parseCcCandidates(txt, title)));
         }
@@ -526,7 +526,7 @@ function resetIndexBreaker(b = defaultIndexBreaker) { for (const k of Object.key
 // (the same scan 504s again, and the retry doubled each slow query's cost).
 const HEAVY_FAILURE_WEIGHT = 0.5;
 const isHeavyFailure = (e) => !!e && (e.status === 504 || e.name === 'TimeoutError' || e.name === 'AbortError' || (!e.status && /aborted|timeout/i.test(String(e.message || ''))));
-function indexDownError() { const e = new Error('index_down_this_run'); e.indexDown = true; return e; }
+function indexDownError() { const e = new Error('index_down_this_run'); e.indexDown = true; e.breakerSkip = true; return e; }
 async function fetchIndexWithRetry(q, deps, { tries = 2, baseMs = 10000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), method = null, now = Date.now, cooldownMs = INDEX_BREAKER_COOLDOWN_MS, maxCooldownMs = INDEX_BREAKER_MAX_COOLDOWN_MS, timeoutMs = 90000, deadlineMs = null, budget = null } = {}) {
   // budget: {deadlineMs} shared with the caller, extended by our pacing wait.
   const clock = budget || { deadlineMs };

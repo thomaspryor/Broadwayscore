@@ -95,7 +95,7 @@ test('index circuit breaker: a 503-everywhere index costs at most 3 fetches per 
   assert.match(r1.error, /503|index_down_this_run/);
   const r2 = await UF.runMethod('WAYBACK_CDX', ctx, deps);
   assert.ok(n.c <= UF.INDEX_BREAKER_LIMIT, `fetches ${n.c}`);
-  assert.equal(r2.error, 'index_down_this_run');
+  assert.match(r2.error, /index_down_this_run/); // the review whose fetch opens the breaker carries the real failure (BRO-8542)
   // later gaps in the same run make no further fetches for that method
   const after2 = n.c;
   const r3 = await UF.runMethod('WAYBACK_CDX', ctx, deps);

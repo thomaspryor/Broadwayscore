@@ -27,7 +27,8 @@ function isMostlyAnswered(err) { const m = PARTIAL_RE.exec(String(err || '')); r
 // so these skips are `breakerSkipped`, outside runs/errored/rate: otherwise one
 // slow night writes hundreds of skip rows and the alert reads 85% "failed"
 // after the breaker did its job (2026-12-03 nightly: 166/195).
-// A true outage still alerts: the opening failures and every failed probe are real errored runs.
+// A true outage still alerts: the failure that opens the breaker and every failed probe are written as
+// '<METHOD> <message> (index_down_this_run)' (gap-url-find.js runMethod), which this anchored match leaves counted as errored.
 const isBreakerSkip = (err) => /^index_down_this_run\b/.test(String(err || ''));
 function urlFindMethodErrorRates(rows, { nowMs = Date.now(), hours = 24, threshold = 0.5, minRuns = 5 } = {}) {
   const since = nowMs - hours * 3600000;

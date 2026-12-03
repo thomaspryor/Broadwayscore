@@ -153,3 +153,25 @@ test('urlFindMethodErrorRates: reviews skipped while the breaker is open are not
   assert.equal(out.length, 1);
   assert.equal(out[0].errored, 6); assert.equal(out[0].runs, 6); assert.equal(out[0].breakerSkipped, 139);
 });
+
+// Reviewer finding: the failure that opens the breaker and each failed probe must NOT read as a skip, or a sustained outage never alerts.
+test('breaker-opening and failed-probe errors reach the method alert; open-window skips do not', async () => {
+  const slow = () => { const e = new Error('HTTP 504'); e.status = 504; return e; };
+  let t = 0; const breaker = {};
+  const mk = (fail) => ({ indexBreaker: breaker, fetchText: async () => { if (fail) throw slow(); return ''; } });
+  const run = async (fail) => { try { await UF.fetchIndexWithRetry('q', mk(fail), { method: 'WAYBACK_CDX', now: () => t, sleep: async () => {}, tries: 1 }); return null; } catch (e) { return e; } };
+  const errs = [];
+  for (let i = 0; i < 8; i++) { const e = await run(true); if (e) errs.push(e); }
+  const label = (e) => e.indexDown ? (e.breakerSkip ? 'index_down_this_run' : `WAYBACK_CDX ${e.message} (index_down_this_run)`) : `WAYBACK_CDX ${e.message}`;
+  const opener = errs.find((e) => e.indexDown && !e.breakerSkip);
+  const skip = errs.find((e) => e.breakerSkip);
+  assert.ok(opener, 'the failure that opens the breaker is not a skip');
+  assert.ok(skip, 'later reviews in the cool-down window are skips');
+  t += 11 * 60000; // cool-down over: the probe fails and reopens
+  const probe = await run(true);
+  assert.ok(probe.indexDown && !probe.breakerSkip, 'a failed probe is a real failure');
+  const row = (e) => ({ strategy: 'URL_FIND', ts: '2026-12-03T06:00:00Z', detail: { methods: { WAYBACK_CDX: 'error' }, methodErrors: { WAYBACK_CDX: label(e) } } });
+  const rows = [...Array(6)].map(() => row(opener)).concat([...Array(100)].map(() => row(skip)));
+  const out = urlFindMethodErrorRates(rows, { nowMs: Date.parse('2026-12-03T07:00:00Z') });
+  assert.equal(out.length, 1); assert.equal(out[0].errored, 6); assert.equal(out[0].breakerSkipped, 100);
+});
