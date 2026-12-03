@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-02T06:39:21.019Z",
+  "generatedAt": "2026-12-03T11:02:20.874Z",
   "summary": {
-    "reviewsJsonLastUpdated": "2026-12-02T06:27:27.105Z",
+    "reviewsJsonLastUpdated": "2026-12-03T10:52:21.178Z",
     "reviewsJsonAgeHours": 0.2,
     "freshnessBreach": false,
     "showsScanned": 27,
-    "allShowsScanned": 5032,
-    "filesScanned": 86364,
+    "allShowsScanned": 5077,
+    "filesScanned": 86738,
     "showsOverThreshold": 0,
     "newOffenders": 0,
     "blindShows": 26,
@@ -50,7 +50,7 @@
     {
       "showDir": "a-kidman-carol-off-broadway-2026",
       "actual": 10,
-      "scanned": 13,
+      "scanned": 14,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
@@ -65,24 +65,16 @@
     },
     {
       "showDir": "adriana-mater-english-national-opera-west-end-2026",
-      "actual": 14,
-      "scanned": 18,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "club-nvrlnd-off-west-end-2026",
-      "actual": 16,
-      "scanned": 26,
+      "actual": 15,
+      "scanned": 19,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "dick-whittington-adults-only-off-west-end-2026",
-      "actual": 3,
-      "scanned": 8,
+      "actual": 4,
+      "scanned": 9,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
@@ -98,31 +90,31 @@
     {
       "showDir": "ebony-scrooge-off-west-end-2026",
       "actual": 7,
-      "scanned": 11,
+      "scanned": 12,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026",
-      "actual": 12,
-      "scanned": 19,
+      "actual": 13,
+      "scanned": 22,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "fly-you-fools-off-west-end-2026",
-      "actual": 21,
-      "scanned": 25,
+      "actual": 23,
+      "scanned": 27,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "fourteen-again-off-west-end-2026",
-      "actual": 1,
-      "scanned": 4,
+      "actual": 3,
+      "scanned": 7,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
@@ -130,30 +122,30 @@
     {
       "showDir": "frozen-regional-2026",
       "actual": 2,
-      "scanned": 8,
+      "scanned": 9,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "inter-alia-2026",
-      "actual": 20,
-      "scanned": 20,
+      "actual": 25,
+      "scanned": 28,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "madam-scrooge-a-christmas-carol-musical-regional-2026",
-      "actual": 1,
-      "scanned": 2,
+      "actual": 2,
+      "scanned": 3,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "robin-hood-and-the-merry-mandem-off-west-end-2026",
-      "actual": 8,
+      "actual": 9,
       "scanned": 16,
       "suppressedCount": 1,
       "suppressed": [
@@ -176,25 +168,17 @@
       "overThreshold": false
     },
     {
-      "showDir": "santas-first-christmas-off-west-end-2026",
-      "actual": 9,
-      "scanned": 14,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
       "showDir": "the-dead-1904-off-broadway-2026",
       "actual": 3,
-      "scanned": 6,
+      "scanned": 10,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "the-jungle-book-west-end-2026",
-      "actual": 23,
-      "scanned": 45,
+      "actual": 27,
+      "scanned": 43,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
@@ -202,17 +186,25 @@
     {
       "showDir": "the-silence-and-the-noise-off-west-end-2026",
       "actual": 15,
-      "scanned": 17,
+      "scanned": 19,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "the-snowman-off-west-end-2026",
-      "actual": 13,
-      "scanned": 21,
-      "suppressedCount": 0,
-      "suppressed": [],
+      "actual": 14,
+      "scanned": 23,
+      "suppressedCount": 1,
+      "suppressed": [
+        {
+          "file": "london-theatre--unknown.json",
+          "outletId": "london-theatre",
+          "criticName": "Unknown",
+          "publishDate": "2026-12-01",
+          "url": "https://www.londontheatre.co.uk/reviews/the-snowman-review"
+        }
+      ],
       "overThreshold": false
     }
   ]
