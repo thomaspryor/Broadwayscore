@@ -1957,13 +1957,13 @@
       "title": "New York Stage Review (reviews collected) has stopped updating (4 days)",
       "firstSeen": "2026-08-24T13:26:25.720Z",
       "incidentOpenedAt": "2026-12-01T02:40:13.710Z",
-      "lastSeen": "2026-12-02T11:03:47.963Z",
+      "lastSeen": "2026-12-03T15:13:11.304Z",
       "lastNotifiedAt": "2026-12-01T02:40:13.710Z",
       "lastSurfacedAt": "2026-12-01T02:40:13.710Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "gap:as-you-like-it-globe-west-end-2026/thestage--unknown.json": {
       "status": "resolved",
@@ -47941,13 +47941,13 @@
     "cron-fire-rate:opening-night-completeness-check.yml": {
       "status": "open",
       "disposition": "digest",
-      "title": "opening-night-completeness-check.yml is running 43% of the time it should",
+      "title": "opening-night-completeness-check.yml is running 47% of the time it should",
       "firstSeen": "2026-11-21T19:35:58.155Z",
       "incidentOpenedAt": "2026-11-21T19:35:58.155Z",
-      "lastSeen": "2026-12-02T11:05:09.466Z",
-      "lastNotifiedAt": "2026-12-02T11:05:09.466Z",
+      "lastSeen": "2026-12-03T15:14:18.605Z",
+      "lastNotifiedAt": "2026-12-03T15:14:18.605Z",
       "lastSurfacedAt": "2026-12-01T02:42:47.224Z",
-      "notifyCount": 8,
+      "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": "BRO-8586"
     },
@@ -47971,13 +47971,13 @@
     "cron-fire-rate:evidence-review-catchup.yml": {
       "status": "open",
       "disposition": "digest",
-      "title": "evidence-review-catchup.yml is running 21% of the time it should",
+      "title": "evidence-review-catchup.yml is running 20% of the time it should",
       "firstSeen": "2026-11-21T19:35:58.216Z",
       "incidentOpenedAt": "2026-11-21T19:35:58.216Z",
-      "lastSeen": "2026-12-02T11:05:09.419Z",
-      "lastNotifiedAt": "2026-12-02T11:05:09.419Z",
+      "lastSeen": "2026-12-03T15:14:18.559Z",
+      "lastNotifiedAt": "2026-12-03T15:14:18.559Z",
       "lastSurfacedAt": "2026-11-29T20:46:46.384Z",
-      "notifyCount": 8,
+      "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": "BRO-8516"
     },
@@ -48018,26 +48018,26 @@
     "cron-fire-rate:audit-reverse-discovery.yml": {
       "status": "open",
       "disposition": "digest",
-      "title": "audit-reverse-discovery.yml is running 52% of the time it should",
+      "title": "audit-reverse-discovery.yml is running 48% of the time it should",
       "firstSeen": "2026-11-21T19:35:58.362Z",
       "incidentOpenedAt": "2026-11-21T19:35:58.362Z",
-      "lastSeen": "2026-12-02T11:05:09.510Z",
-      "lastNotifiedAt": "2026-12-02T11:05:09.510Z",
+      "lastSeen": "2026-12-03T15:14:18.645Z",
+      "lastNotifiedAt": "2026-12-03T15:14:18.645Z",
       "lastSurfacedAt": "2026-12-01T02:42:51.082Z",
-      "notifyCount": 8,
+      "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": "BRO-8587"
     },
     "cron-fire-rate:enrich-reviews.yml": {
       "status": "open",
       "disposition": "digest",
-      "title": "enrich-reviews.yml is running 53% of the time it should",
+      "title": "enrich-reviews.yml is running 50% of the time it should",
       "firstSeen": "2026-11-21T19:35:58.392Z",
       "incidentOpenedAt": "2026-11-21T19:35:58.392Z",
-      "lastSeen": "2026-12-02T11:05:09.551Z",
-      "lastNotifiedAt": "2026-12-02T11:05:09.551Z",
+      "lastSeen": "2026-12-03T15:14:18.684Z",
+      "lastNotifiedAt": "2026-12-03T15:14:18.684Z",
       "lastSurfacedAt": "2026-12-01T02:42:52.672Z",
-      "notifyCount": 8,
+      "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": "BRO-8588"
     },
@@ -48983,7 +48983,7 @@
       "resolveReason": "absent"
     },
     "arm-yield:workflow:scrape-bww-reviews": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "scrape-bww-reviews has stopped updating (37 days)",
       "firstSeen": "2026-11-22T19:54:13.165Z",
@@ -48994,18 +48994,19 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": "BRO-8512",
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-03T15:13:12.694Z"
     },
     "discovery-caller-missing": {
       "status": "open",
       "disposition": "digest",
-      "title": "116 review files were ingested with no caller recorded",
+      "title": "127 review files were ingested with no caller recorded",
       "firstSeen": "2026-11-22T19:55:07.367Z",
       "incidentOpenedAt": "2026-11-22T19:55:07.367Z",
-      "lastSeen": "2026-12-02T11:05:15.782Z",
-      "lastNotifiedAt": "2026-12-02T11:05:15.782Z",
+      "lastSeen": "2026-12-03T15:14:24.764Z",
+      "lastNotifiedAt": "2026-12-03T15:14:24.764Z",
       "lastSurfacedAt": "2026-11-29T20:46:57.336Z",
-      "notifyCount": 7,
+      "notifyCount": 8,
       "cardId": null,
       "linearIdentifier": "BRO-8518"
     },
@@ -50171,16 +50172,16 @@
       "title": "opening-night-stage-alert has stopped updating (5 days)",
       "firstSeen": "2026-11-24T00:07:52.141Z",
       "incidentOpenedAt": "2026-11-29T20:45:36.177Z",
-      "lastSeen": "2026-12-02T11:03:48.009Z",
+      "lastSeen": "2026-12-03T15:13:11.337Z",
       "lastNotifiedAt": "2026-11-29T20:45:36.177Z",
       "lastSurfacedAt": "2026-11-29T20:45:36.177Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "arm-yield:workflow:collect-talkinbroadway-index": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "collect-talkinbroadway-index has stopped updating (5 days)",
       "firstSeen": "2026-11-24T00:07:52.173Z",
@@ -50191,10 +50192,11 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-03T15:13:12.540Z"
     },
     "arm-yield:workflow:scrape-dtli-show-score": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "scrape-dtli-show-score has stopped updating (16 days)",
       "firstSeen": "2026-11-24T00:07:52.228Z",
@@ -50205,10 +50207,11 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": "BRO-8585",
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-03T15:13:12.737Z"
     },
     "arm-yield:workflow:promote-we-aggregator": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "promote-we-aggregator has stopped updating (5 days)",
       "firstSeen": "2026-11-24T00:07:52.253Z",
@@ -50219,7 +50222,8 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-03T15:13:13.017Z"
     },
     "arm-yield:workflow:discover-opera-shows": {
       "status": "resolved",
@@ -54049,7 +54053,7 @@
       "silentRefires": 5
     },
     "arm-yield:workflow:opening-night-orchestrator": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Opening Night Orchestrator has stopped updating (3 days)",
       "firstSeen": "2026-12-02T11:03:47.923Z",
@@ -54059,10 +54063,11 @@
       "lastSurfacedAt": "2026-12-02T11:03:47.923Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-03T15:13:11.365Z"
     },
     "arm-yield:workflow:opening-night-completeness-check": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "opening-night-completeness-check has stopped updating (3 days)",
       "firstSeen": "2026-12-02T11:03:47.987Z",
@@ -54072,10 +54077,11 @@
       "lastSurfacedAt": "2026-12-02T11:03:47.987Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-03T15:13:12.309Z"
     },
     "arm-yield:workflow:check-opening-night-drift": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "check-opening-night-drift has stopped updating (3 days)",
       "firstSeen": "2026-12-02T11:03:48.031Z",
@@ -54085,10 +54091,11 @@
       "lastSurfacedAt": "2026-12-02T11:03:48.031Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-03T15:13:12.424Z"
     },
     "arm-yield:workflow:refresh-show-score-opening-night": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "refresh-show-score-opening-night has stopped updating (3 days)",
       "firstSeen": "2026-12-02T11:03:48.053Z",
@@ -54098,10 +54105,11 @@
       "lastSurfacedAt": "2026-12-02T11:03:48.053Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-03T15:13:12.467Z"
     },
     "arm-yield:workflow:outlet-listing-poller-window": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "outlet-listing-poller-window has stopped updating (3 days)",
       "firstSeen": "2026-12-02T11:03:48.098Z",
@@ -54111,10 +54119,11 @@
       "lastSurfacedAt": "2026-12-02T11:03:48.098Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-03T15:13:12.583Z"
     },
     "arm-yield:workflow:discover-tour-stop-reviews": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "discover-tour-stop-reviews has stopped updating (3 days)",
       "firstSeen": "2026-12-02T11:03:48.191Z",
@@ -54124,10 +54133,11 @@
       "lastSurfacedAt": "2026-12-02T11:03:48.191Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-03T15:13:13.120Z"
     },
     "arm-yield:workflow:audit-aggregator-gap": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "audit-aggregator-gap has stopped updating (3 days)",
       "firstSeen": "2026-12-02T11:03:48.214Z",
@@ -54137,7 +54147,8 @@
       "lastSurfacedAt": "2026-12-02T11:03:48.214Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-03T15:13:13.224Z"
     },
     "scheduled-email-missing:opening-digest:2026-12-01": {
       "status": "open",
@@ -54709,6 +54720,19 @@
       "lastSeen": "2026-12-03T12:11:13.771Z",
       "lastNotifiedAt": "2026-12-03T12:11:13.771Z",
       "lastSurfacedAt": "2026-12-03T12:11:13.771Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "arm-yield:outlet:hollywood-reporter": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Hollywood Reporter (reviews collected) has stopped updating (4 days)",
+      "firstSeen": "2026-12-03T15:13:11.273Z",
+      "incidentOpenedAt": "2026-12-03T15:13:11.273Z",
+      "lastSeen": "2026-12-03T15:13:11.273Z",
+      "lastNotifiedAt": "2026-12-03T15:13:11.273Z",
+      "lastSurfacedAt": "2026-12-03T15:13:11.273Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
