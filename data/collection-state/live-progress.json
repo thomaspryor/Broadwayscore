@@ -1,19 +1,49 @@
 {
-  "updatedAt": "2026-12-03T10:26:18.695Z",
-  "processed": 4,
-  "failed": 5,
-  "successRate": "44.4%",
+  "updatedAt": "2026-12-03T10:28:39.289Z",
+  "processed": 91,
+  "failed": 59,
+  "successRate": "60.7%",
   "tierBreakdown": {
-    "playwright": 4,
+    "playwright": 64,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 5,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 4,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 1,
-    "archive": 0
+    "brightdata": 4,
+    "archiveToday": 22,
+    "archive": 17
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 4,
+  "recentActivity": [
+    {
+      "t": "2026-12-03T10:06:35.594Z",
+      "event": "bb-session",
+      "session": "4c92588c",
+      "url": "https://broadwaybaby.com/shows/kate-allie-and-the-86-mets/830220"
+    },
+    {
+      "t": "2026-12-03T10:11:31.421Z",
+      "event": "bb-session",
+      "session": "69e2a099",
+      "url": "https://broadwaybaby.com/shows/the-second-best-school-shooting/836812"
+    },
+    {
+      "t": "2026-12-03T10:21:06.416Z",
+      "event": "bb-session",
+      "session": "ef364ae5",
+      "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2026-12-03T10:24:12.238Z",
+      "event": "bb-session",
+      "session": "a56de8d3",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-03T10:24:12.418Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }
