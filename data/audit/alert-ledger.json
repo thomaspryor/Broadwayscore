@@ -9993,12 +9993,13 @@
       "title": "Overdue P0/P1 queue: 7 P0 older than 24h, 94 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-02T21:41:14.715Z",
+      "lastSeen": "2026-12-03T00:45:12.668Z",
       "lastNotifiedAt": "2026-12-02T21:41:14.715Z",
       "lastSurfacedAt": "2026-12-01T15:55:54.942Z",
       "notifyCount": 60,
       "cardId": null,
-      "linearIdentifier": "BRO-5613"
+      "linearIdentifier": "BRO-5613",
+      "silentRefires": 1
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -17846,19 +17847,17 @@
       "resolvedAt": "2026-10-25T07:44:10.475Z"
     },
     "guard-audit:bd-web_unlocker2": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Spend guard bd-circuit-breaker-web_unlocker2: cap drift",
       "firstSeen": "2026-10-14T02:46:56.661Z",
-      "incidentOpenedAt": "2026-12-01T16:03:54.874Z",
-      "lastSeen": "2026-12-01T20:05:32.539Z",
-      "lastNotifiedAt": "2026-12-01T16:03:54.874Z",
-      "lastSurfacedAt": "2026-11-25T11:39:42.895Z",
-      "notifyCount": 8,
+      "incidentOpenedAt": "2026-12-03T01:15:09.079Z",
+      "lastSeen": "2026-12-03T01:15:09.079Z",
+      "lastNotifiedAt": "2026-12-03T01:15:09.079Z",
+      "lastSurfacedAt": "2026-12-03T01:15:09.079Z",
+      "notifyCount": 9,
       "cardId": null,
-      "linearIdentifier": "BRO-8305",
-      "silentRefires": 1,
-      "resolvedAt": "2026-12-02T21:46:19.556Z"
+      "linearIdentifier": "BRO-8305"
     },
     "land:land/bro-5261-s5-retro-fixes": {
       "status": "resolved",
@@ -40365,12 +40364,13 @@
       "title": "Same-critic outlet pairs: 1 show/critic pair counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-11-09T09:57:37.244Z",
-      "lastSeen": "2026-12-02T21:42:27.286Z",
+      "lastSeen": "2026-12-03T00:45:51.951Z",
       "lastNotifiedAt": "2026-12-02T21:42:27.286Z",
       "lastSurfacedAt": null,
       "notifyCount": 24,
       "cardId": null,
-      "linearIdentifier": "BRO-7207"
+      "linearIdentifier": "BRO-7207",
+      "silentRefires": 1
     },
     "default-critic-diversity:unflagged": {
       "status": "resolved",
@@ -42887,14 +42887,15 @@
       "title": "Star-band drift: 1 published score outside the critic's own rating",
       "firstSeen": "2026-11-12T10:00:07.652Z",
       "incidentOpenedAt": "2026-11-30T11:44:59.666Z",
-      "lastSeen": "2026-12-02T21:42:18.767Z",
+      "lastSeen": "2026-12-03T00:45:47.552Z",
       "lastNotifiedAt": "2026-12-02T21:42:18.767Z",
       "lastSurfacedAt": null,
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": "BRO-8552",
       "notifyCountAtRelease": 6,
-      "sweptTracker": "BRO-7956"
+      "sweptTracker": "BRO-7956",
+      "silentRefires": 1
     },
     "land:land/job/linear-BRO-7401-mwdddk9w": {
       "status": "resolved",
@@ -49436,12 +49437,13 @@
       "title": "Opening-night timeout headroom: 1 step near its timeout cap",
       "firstSeen": "2026-11-23T10:59:47.139Z",
       "incidentOpenedAt": "2026-11-23T10:59:47.139Z",
-      "lastSeen": "2026-12-02T21:43:15.105Z",
+      "lastSeen": "2026-12-03T00:46:36.844Z",
       "lastNotifiedAt": "2026-12-02T21:43:15.105Z",
       "lastSurfacedAt": null,
       "notifyCount": 10,
       "cardId": null,
-      "linearIdentifier": "BRO-8130"
+      "linearIdentifier": "BRO-8130",
+      "silentRefires": 1
     },
     "provider-spend:attribution-gap:scrapingbee": {
       "status": "open",
@@ -53245,12 +53247,13 @@
       "title": "1 included review whose url names another place have no fresh content verdict",
       "firstSeen": "2026-11-30T11:45:07.860Z",
       "incidentOpenedAt": "2026-11-30T11:45:07.860Z",
-      "lastSeen": "2026-12-02T21:42:26.220Z",
+      "lastSeen": "2026-12-03T00:45:51.508Z",
       "lastNotifiedAt": "2026-12-02T21:42:26.220Z",
       "lastSurfacedAt": null,
       "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": "BRO-8553"
+      "linearIdentifier": "BRO-8553",
+      "silentRefires": 1
     },
     "url-place-included:contradicted": {
       "status": "open",
@@ -53258,12 +53261,13 @@
       "title": "3 included reviews judged \"right production\" while the url names another place",
       "firstSeen": "2026-11-30T11:45:11.173Z",
       "incidentOpenedAt": "2026-11-30T11:45:11.173Z",
-      "lastSeen": "2026-12-02T21:42:26.443Z",
+      "lastSeen": "2026-12-03T00:45:51.526Z",
       "lastNotifiedAt": "2026-12-02T21:42:26.443Z",
       "lastSurfacedAt": null,
       "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": "BRO-8554"
+      "linearIdentifier": "BRO-8554",
+      "silentRefires": 1
     },
     "land:land/bro-8561-newsletter-owner-edits": {
       "status": "resolved",
@@ -54356,12 +54360,13 @@
       "title": "jumpers-off-west-end-2026: 1 review(s) need a decision (rejected real review, score outside the critic's rating, or a teaser double-counting a critic)",
       "firstSeen": "2026-12-02T21:41:34.688Z",
       "incidentOpenedAt": "2026-12-02T21:41:34.688Z",
-      "lastSeen": "2026-12-02T21:41:34.688Z",
+      "lastSeen": "2026-12-03T00:45:23.005Z",
       "lastNotifiedAt": "2026-12-02T21:41:34.688Z",
       "lastSurfacedAt": "2026-12-02T21:41:34.688Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/bro-8693-status-dash": {
       "status": "resolved",

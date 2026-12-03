@@ -1,9 +1,9 @@
 {
-  "checkedAt": "2026-11-27T13:06:56.195Z",
+  "checkedAt": "2026-12-03T01:16:02.231Z",
   "checked": 76,
-  "same": 64,
+  "same": 63,
   "drift": 0,
-  "unreachable": 12,
+  "unreachable": 13,
   "results": [
     {
       "outletId": "4columns",
@@ -162,7 +162,7 @@
       "url": "https://ew.com/wanted-review-gunslinging-sisters-take-broadway-by-storm-in-powerhouse-musical-12243698",
       "expected": "Shania Russell",
       "live": null,
-      "error": "Direct fetch failed: 403",
+      "error": "Direct fetch failed: 402",
       "verdict": "unreachable"
     },
     {
@@ -386,7 +386,7 @@
       "url": "https://people.com/billy-crystal-860-broadway-review-12187320",
       "expected": "Dave Quinn",
       "live": null,
-      "error": "Direct fetch failed: 403",
+      "error": "Direct fetch failed: 402",
       "verdict": "unreachable"
     },
     {
@@ -457,9 +457,9 @@
       "outletId": "theater-life",
       "url": "https://theaterlife.com/now-you-see-me-live",
       "expected": "Ellis Nassour",
-      "live": "Ellis Nassour",
-      "error": null,
-      "verdict": "same"
+      "live": null,
+      "error": "The operation was aborted due to timeout",
+      "verdict": "unreachable"
     },
     {
       "outletId": "theater-scene",

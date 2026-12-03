@@ -14,6 +14,20 @@
     "queuedAt": "2026-12-03T00:13:51.859Z"
   },
   {
+    "conditionKey": "guard-audit:bd-web_unlocker2",
+    "title": "Spend guard bd-circuit-breaker-web_unlocker2: cap drift (still open — BRO-8305)",
+    "description": "Still firing after 9 notifications since it was filed. Tracked at BRO-8305.\n\nbd-circuit-breaker-web_unlocker2 ceiling 1750 (opening-window-reserve) is below 1.5x the 14-day median demand 2164. A guard that trips more than 2 days a week is mis-sized (or its provider needs an owner-accepted exemption in scripts/config/provider-spend-thresholds.json acceptedDailyTrip). Rerouted spend on trip days: $0.00.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-8305",
+    "fields": [],
+    "queuedAt": "2026-12-03T01:15:09.080Z"
+  },
+  {
     "conditionKey": "opening-night-placeholder-synopsis-the-extraordinary-nutcracker-regional-2026",
     "title": "Placeholder synopsis on The Extraordinary Nutcracker",
     "description": "synopsis for the-extraordinary-nutcracker-regional-2026 is empty — write a specific 2-3 sentence synopsis from the show's press materials",
