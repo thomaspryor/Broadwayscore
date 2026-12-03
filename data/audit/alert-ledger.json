@@ -51938,7 +51938,7 @@
       "title": "Test red on main: real shows.json: zero un-reviewed hits [testCodeFailure]",
       "firstSeen": "2026-11-27T12:14:42.889Z",
       "incidentOpenedAt": "2026-11-27T12:14:42.889Z",
-      "lastSeen": "2026-12-03T03:20:27.925Z",
+      "lastSeen": "2026-12-03T03:25:30.924Z",
       "lastNotifiedAt": "2026-12-02T13:59:49.788Z",
       "lastSurfacedAt": "2026-12-02T13:59:49.788Z",
       "notifyCount": 6,
@@ -51952,7 +51952,7 @@
       "title": "Test red on main: ingestion-year stamp (BRO-2829)",
       "firstSeen": "2026-11-27T12:14:42.921Z",
       "incidentOpenedAt": "2026-11-27T12:14:42.921Z",
-      "lastSeen": "2026-12-03T03:20:27.947Z",
+      "lastSeen": "2026-12-03T03:25:30.941Z",
       "lastNotifiedAt": "2026-12-02T13:59:49.815Z",
       "lastSurfacedAt": "2026-12-02T13:59:49.815Z",
       "notifyCount": 6,
@@ -52645,7 +52645,7 @@
       "title": "Test red on main: hub shows with a closingDate carry a closingDateSource [testCodeFailure]",
       "firstSeen": "2026-11-28T21:35:40.451Z",
       "incidentOpenedAt": "2026-11-28T21:35:40.451Z",
-      "lastSeen": "2026-12-03T03:20:27.904Z",
+      "lastSeen": "2026-12-03T03:25:30.908Z",
       "lastNotifiedAt": "2026-12-02T23:03:52.316Z",
       "lastSurfacedAt": "2026-12-02T23:03:52.316Z",
       "notifyCount": 5,
@@ -53376,7 +53376,7 @@
       "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
       "firstSeen": "2026-11-30T22:04:21.311Z",
       "incidentOpenedAt": "2026-11-30T22:04:21.311Z",
-      "lastSeen": "2026-12-03T03:20:27.972Z",
+      "lastSeen": "2026-12-03T03:25:30.849Z",
       "lastNotifiedAt": "2026-12-02T22:35:35.914Z",
       "lastSurfacedAt": "2026-12-02T22:35:35.914Z",
       "notifyCount": 3,
@@ -53542,7 +53542,7 @@
       "title": "Test red on main: has ~40-55 draftable shows [testCodeFailure]",
       "firstSeen": "2026-12-01T09:16:09.580Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.580Z",
-      "lastSeen": "2026-12-03T03:20:27.849Z",
+      "lastSeen": "2026-12-03T03:25:30.872Z",
       "lastNotifiedAt": "2026-12-02T09:19:37.624Z",
       "lastSurfacedAt": "2026-12-02T09:19:37.624Z",
       "notifyCount": 2,
@@ -53556,7 +53556,7 @@
       "title": "Test red on main: draftable show catalog (data/fantasy-league.json)",
       "firstSeen": "2026-12-01T09:16:09.614Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.614Z",
-      "lastSeen": "2026-12-03T03:20:27.878Z",
+      "lastSeen": "2026-12-03T03:25:30.892Z",
       "lastNotifiedAt": "2026-12-02T09:19:37.646Z",
       "lastSurfacedAt": "2026-12-02T09:19:37.646Z",
       "notifyCount": 2,
@@ -54509,7 +54509,7 @@
       "resolvedAt": "2026-12-03T02:59:41.843Z"
     },
     "land:land/job/linear-BRO-8701-mx6xmbyp": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: scripts-lib-tests red on land/job/linear-BRO-8701-mx6xmbyp",
       "firstSeen": "2026-12-03T02:46:16.797Z",
@@ -54519,7 +54519,8 @@
       "lastSurfacedAt": "2026-12-03T02:46:16.797Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-03T03:25:30.736Z"
     }
   }
 }
