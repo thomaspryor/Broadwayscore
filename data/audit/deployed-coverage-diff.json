@@ -1,34 +1,13 @@
 {
-  "generatedAt": "2026-12-03T03:45:46.633Z",
+  "generatedAt": "2026-12-03T05:03:32.009Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 367,
-  "clean": 366,
-  "defective": 1,
-  "byType": {
-    "missing-from-prod": 1
-  },
-  "shows": [
-    {
-      "showId": "bigfoot-ripped-my-dog-in-half-i-saw-it-off-broadway-2026",
-      "title": "Bigfoot Ripped My Dog In Half I Saw It",
-      "openingDate": "2026-11-20",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: broadwayworld"
-        }
-      ],
-      "missingFromProd": [
-        "broadwayworld"
-      ],
-      "localCount": 1,
-      "deployedCount": 0,
-      "firstDefectAt": "2026-12-03T03:45:38.236Z"
-    }
-  ],
+  "checked": 371,
+  "clean": 371,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

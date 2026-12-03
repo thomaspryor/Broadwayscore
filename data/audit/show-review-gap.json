@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-03T03:44:54.040Z",
+  "generatedAt": "2026-12-03T05:02:42.925Z",
   "windowDays": 1095,
-  "targets": 260,
-  "auditedThisRun": 18,
-  "carriedForward": 2995,
+  "targets": 256,
+  "auditedThisRun": 29,
+  "carriedForward": 2986,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 679,
+    "withGap": 681,
     "missingCurrentRun": 1663,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 849,
+    "totalFlaggedMisses": 847,
     "totalRecoverable": 45,
-    "totalRecovered": 109,
-    "humanExcluded": 64,
-    "automatedExcluded": 925,
-    "automatedExcludedListed": 665,
-    "priorProductionCitations": 10543
+    "totalRecovered": 110,
+    "humanExcluded": 61,
+    "automatedExcluded": 928,
+    "automatedExcludedListed": 666,
+    "priorProductionCitations": 10576
   },
   "results": [
     {
@@ -340,19 +340,89 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"13 Going on 30\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"13 Going on 30\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"13 Going on 30\" review princess",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"13 Going on 30\" Goldsmith review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "13 Going on 30 Princess of Wales Theatre, Toronto, ON review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "13 Going on 30 Princess of Wales Theatre, Toronto, ON review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "13 Going on 30 Princess of Wales Theatre, Toronto, ON review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 102,
+        "count": 120,
         "byReason": {
-          "aggregator-internal-nav": 58,
+          "non-review-host": 33,
+          "aggregator-internal-nav": 61,
           "not-http-url": 5,
           "production-database-listing": 10,
           "aggregator-section-root": 4,
-          "non-review-host": 23,
           "non-stage-review": 1,
-          "bare-host": 1
+          "bare-host": 1,
+          "no-review-evidence": 2,
+          "non-review-path": 1,
+          "show-hub": 2
         }
       },
       "dedupedVariants": [],
@@ -420,7 +490,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-02T23:35:53.088Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "1536-off-west-end-2026",
@@ -15684,13 +15754,11 @@
         "http://www.nypost.com/p/entertainment/theater/christmas_story_has_legs_wxsp36WOCdGtaNPFcmZNNP",
         "http://www.newsday.com/entertainment/theater/a-christmas-story-is-offbeat-on-target-1.4235897",
         "https://www.sandiegouniontribune.com/2026/11/19/young-carmel-valley-actress-set-to-star-in-a-christmas-story-at-san-diego-musical-theatre/",
-        "https://www.metrmag.com/latest-reviews/a-christmas-story-the-musical-by-joseph-robinette-benj-pasek-and-justin-paul-calliope-productions-boylston-ma-review",
-        "https://hotchka.com/a-christmas-story-tour-review",
-        "https://www.broadstreetreview.com/articles/a-christmas-story-the-musical-at-walnut-street-theatre",
         "https://patlauner.com/review/a-christmas-story-at-san-diego-musical-theatre/",
-        "https://www.los-angeles-theatre.com/reviews/a-christmas-story"
+        "https://www.los-angeles-theatre.com/reviews/a-christmas-story",
+        "https://www.metrmag.com/latest-reviews/a-christmas-story-the-musical-by-joseph-robinette-benj-pasek-and-justin-paul-calliope-productions-boylston-ma-review"
       ],
-      "dirFiles": 2,
+      "dirFiles": 3,
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [
@@ -15968,18 +16036,6 @@
           "priorRunSource": "aggregator-article-date"
         },
         {
-          "url": "https://www.sandiegouniontribune.com/2026/11/19/young-carmel-valley-actress-set-to-star-in-a-christmas-story-at-san-diego-musical-theatre/",
-          "host": "sandiegouniontribune.com",
-          "knownOutletId": "san-diego-union-tribune",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
           "url": "https://patlauner.com/review/a-christmas-story-at-san-diego-musical-theatre/",
           "host": "patlauner.com",
           "knownOutletId": null,
@@ -16006,6 +16062,39 @@
       ],
       "dirOnly": [],
       "flaggedMisses": [
+        {
+          "url": "https://www.sandiegouniontribune.com/2026/11/19/young-carmel-valley-actress-set-to-star-in-a-christmas-story-at-san-diego-musical-theatre/",
+          "host": "sandiegouniontribune.com",
+          "knownOutletId": "san-diego-union-tribune",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "san-diego-union-tribune--madison-beveridge.json",
+              "flag": "clean",
+              "urlInDir": "https://www.sandiegouniontribune.com/2026/11/19/young-carmel-valley-actress-set-to-star-in-a-christmas-story-at-san-diego-musical-theatre/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "rejectionReason"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        },
         {
           "url": "https://www.metrmag.com/latest-reviews/a-christmas-story-the-musical-by-joseph-robinette-benj-pasek-and-justin-paul-calliope-productions-boylston-ma-review",
           "host": "metrmag.com",
@@ -16039,73 +16128,16 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"A Christmas Story\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"A Christmas Story\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"A Christmas Story\" review diego",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "A Christmas Story San Diego Musical Theatre, San Diego, CA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "A Christmas Story San Diego Musical Theatre, San Diego, CA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "A Christmas Story San Diego Musical Theatre, San Diego, CA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 4,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 880,
+        "count": 871,
         "byReason": {
-          "aggregator-internal-nav": 606,
+          "non-review-host": 83,
+          "aggregator-internal-nav": 604,
           "not-http-url": 164,
           "aggregator-section-root": 12,
-          "non-review-host": 90,
           "roundup-page": 4,
           "podcast-episode": 3,
           "unparseable-url": 1
@@ -16124,24 +16156,6 @@
         {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-A-CHRISTMAS-STORY-THE-MUSICAL-Opens-on-Broadway-Updating-LIVE-20121119",
           "publishDate": "2012-11-19"
-        }
-      ],
-      "nonReviewCandidates": [
-        {
-          "url": "https://hotchka.com/a-christmas-story-tour-review",
-          "host": "hotchka.com",
-          "knownOutletId": "hotchka",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2016-12-07"
-        },
-        {
-          "url": "https://www.broadstreetreview.com/articles/a-christmas-story-the-musical-at-walnut-street-theatre",
-          "host": "broadstreetreview.com",
-          "knownOutletId": "broadstreetreview",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2015-11-24"
         }
       ],
       "automatedExcludedListed": 1,
@@ -16309,34 +16323,11 @@
           "censusGateOn": true
         }
       ],
-      "ingestResults": [
-        {
-          "url": "https://www.sandiegouniontribune.com/2026/11/19/young-carmel-valley-actress-set-to-star-in-a-christmas-story-at-san-diego-musical-theatre/",
-          "host": "sandiegouniontribune.com",
-          "outletId": "san-diego-union-tribune",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        }
-      ],
+      "ingestResults": [],
       "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "san-diego-union-tribune",
-            "outlet": "san-diego-union-tribune",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.sandiegouniontribune.com/2026/11/19/young-carmel-valley-actress-set-to-star-in-a-christmas-story-at-san-diego-musical-theatre/"
-          },
           {
             "outletId": "patlauner.com",
             "outlet": "patlauner.com",
@@ -16362,13 +16353,6 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.sandiegouniontribune.com/2026/11/19/young-carmel-valley-actress-set-to-star-in-a-christmas-story-at-san-diego-musical-theatre/",
-            "outletId": "san-diego-union-tribune",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-03T01:18:21.596Z"
-          },
-          {
             "url": "https://patlauner.com/review/a-christmas-story-at-san-diego-musical-theatre/",
             "outletId": "patlauner.com",
             "state": "GAP",
@@ -16393,20 +16377,15 @@
         "censusSchema": 4,
         "excluded": [
           {
-            "url": "https://hotchka.com/a-christmas-story-tour-review",
-            "host": "hotchka.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://www.broadstreetreview.com/articles/a-christmas-story-the-musical-at-walnut-street-theatre",
-            "host": "broadstreetreview.com",
-            "reason": "page-date-before-run"
+            "url": "https://www.sandiegouniontribune.com/2026/11/19/young-carmel-valley-actress-set-to-star-in-a-christmas-story-at-san-diego-musical-theatre/",
+            "host": "sandiegouniontribune.com",
+            "reason": "confirmed-non-review"
           }
         ],
         "liveCount": 0,
-        "candidateCount": 4
+        "candidateCount": 3
       },
-      "computedAt": "2026-12-03T01:18:21.596Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "a-christmas-story-the-musical-tour-2026",
@@ -20538,10 +20517,10 @@
         "https://www.thewrap.com/creative-content/theater/a-kidman-carol-off-broadway-review-cate-blanchett-nicole-amc-ad/",
         "https://www.purewow.com/entertainment/a-kidman-carol-review-marla-mindelle",
         "https://www.theatermania.com/news/review-in-a-kidman-carol-cate-blanchett-learns-the-true-meaning-of-awards-season_1860981/",
+        "https://www.alleyway.com/blog/a-kidman-carol-at-alleyway-theatre",
         "https://culturesauce.com/a-kidman-carol-cate-blanchett-off-broadway-review",
         "https://1minutecritic.com/a-kidman-carol-off-broadway-review",
         "https://www.nytimes.com/theater/a-kidman-carol-review-marla-mindelle",
-        "https://www.alleyway.com/blog/a-kidman-carol-at-alleyway-theatre",
         "https://www.boothhistory.com/shows/a-kidman-carol/news"
       ],
       "dirFiles": 14,
@@ -20583,20 +20562,71 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"A Kidman Carol\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"A Kidman Carol\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "A Kidman Carol New World Stages review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "A Kidman Carol New World Stages review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "A Kidman Carol New World Stages review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 2,
+            "error": null
+          }
+        ],
+        "queriesOk": 4,
+        "queriesTotal": 4,
+        "resultCount": 6,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 403,
+        "count": 413,
         "byReason": {
+          "non-review-host": 59,
+          "census-junk-host": 2,
           "aggregator-internal-nav": 240,
           "not-http-url": 88,
           "production-database-listing": 6,
           "aggregator-section-root": 9,
-          "non-review-host": 56,
-          "non-stage-review": 1,
+          "non-stage-review": 2,
+          "roundup-page": 2,
           "bare-host": 1,
-          "roundup-page": 2
+          "no-review-evidence": 2,
+          "show-listing-page": 1,
+          "ticketing-reseller": 1
         }
       },
       "dedupedVariants": [],
@@ -20732,7 +20762,7 @@
         "liveCount": 9,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-03T01:18:21.596Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "a-knock-on-the-roof-off-broadway-2025",
@@ -21983,12 +22013,27 @@
       "category": "off-west-end",
       "previewsStartDate": "2026-11-30",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
-      "dirFiles": 0,
-      "dirClean": 0,
-      "inReviewsJson": 0,
+      "aggregatorListedUrls": [
+        "https://playstosee.com/reviews/opera-reviews/un-ballo-in-maschera-a-masked-ball-2/"
+      ],
+      "dirFiles": 4,
+      "dirClean": 3,
+      "inReviewsJson": 3,
       "missing": [],
-      "dirOnly": [],
+      "dirOnly": [
+        {
+          "host": "theguardian.com",
+          "count": 1
+        },
+        {
+          "host": "standard.co.uk",
+          "count": 1
+        },
+        {
+          "host": "telegraph.co.uk",
+          "count": 1
+        }
+      ],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": {
@@ -22006,8 +22051,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -22031,17 +22075,101 @@
             "passive": true
           }
         },
-        "allSourcesFailed": false
+        "allSourcesFailed": false,
+        "currentRunRows": 0,
+        "corroborated": 0,
+        "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"A Masked Ball\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"A Masked Ball\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"A Masked Ball\" review opera",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"A Masked Ball\" Verdi review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "A Masked Ball Royal Opera House review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "A Masked Ball Royal Opera House review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "A Masked Ball Royal Opera House review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 2,
+        "byReason": {
+          "non-review-host": 1,
+          "census-junk-host": 1
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://playstosee.com/reviews/opera-reviews/un-ballo-in-maschera-a-masked-ball-2/",
+          "host": "playstosee.com",
+          "knownOutletId": "plays-to-see",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2019-06-08"
+        }
+      ],
+      "automatedExcludedListed": 0,
       "unextractable": [],
       "censusVerdict": {
         "verdict": "no-census-yet",
@@ -22049,11 +22177,17 @@
         "suppressedMissing": [],
         "candidates": [],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://playstosee.com/reviews/opera-reviews/un-ballo-in-maschera-a-masked-ball-2/",
+            "host": "playstosee.com",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-02T23:35:53.088Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "a-midsummer-night-scream-regional-2026",
@@ -111262,13 +111396,63 @@
       "category": "off-west-end",
       "previewsStartDate": "2026-11-21",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
-      "dirFiles": 0,
+      "aggregatorListedUrls": [
+        "https://www.londontheatredirect.com/pantomime/cinderella-buttons-undone-tickets",
+        "https://www.theatremonkey.com/show/cinderella-buttons-undone"
+      ],
+      "dirFiles": 6,
       "dirClean": 0,
       "inReviewsJson": 0,
-      "missing": [],
+      "missing": [
+        {
+          "url": "https://www.theatremonkey.com/show/cinderella-buttons-undone",
+          "host": "theatremonkey.com",
+          "knownOutletId": "theatremonkey",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        }
+      ],
       "dirOnly": [],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://www.londontheatredirect.com/pantomime/cinderella-buttons-undone-tickets",
+          "host": "londontheatredirect.com",
+          "knownOutletId": "londontheatredirect",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "londontheatredirect--london-theatre-direct-limited.json",
+              "flag": "clean",
+              "urlInDir": "https://www.londontheatredirect.com/pantomime/cinderella-buttons-undone-tickets"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "rejectionReason"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": {
         "rowCount": 0,
@@ -111309,29 +111493,137 @@
             "passive": true
           }
         },
-        "allSourcesFailed": false
+        "allSourcesFailed": false,
+        "currentRunRows": 0,
+        "corroborated": 0,
+        "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Cinderella: Buttons Undone!\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Cinderella: Buttons Undone!\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Cinderella: Buttons Undone!\" review charing",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Cinderella: Buttons Undone! Charing Cross Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Cinderella: Buttons Undone! Charing Cross Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Cinderella: Buttons Undone! Charing Cross Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 2,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 16,
+        "byReason": {
+          "non-review-host": 10,
+          "no-review-evidence": 1,
+          "ticketing-reseller": 1,
+          "venue-production-page": 2,
+          "ticketing-listing": 1,
+          "ticket-seller-product-page": 1
+        }
       },
       "dedupedVariants": [],
+      "automatedExcludedListed": 0,
       "unextractable": [],
+      "ingestResults": [
+        {
+          "url": "https://www.theatremonkey.com/show/cinderella-buttons-undone",
+          "host": "theatremonkey.com",
+          "outletId": "theatremonkey",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "publish-date-unresolved",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "cinderella-buttons-undone-off-west-end-2026: https://www.theatremonkey.com/show/cinderella-buttons-undone has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
+        }
+      ],
+      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "no-census-yet",
-        "missing": [],
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "theatremonkey",
+            "outlet": "theatremonkey",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.theatremonkey.com/show/cinderella-buttons-undone"
+          }
+        ],
         "suppressedMissing": [],
-        "candidates": [],
+        "candidates": [
+          {
+            "url": "https://www.theatremonkey.com/show/cinderella-buttons-undone",
+            "outletId": "theatremonkey",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-03T05:02:42.925Z"
+          }
+        ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.londontheatredirect.com/pantomime/cinderella-buttons-undone-tickets",
+            "host": "londontheatredirect.com",
+            "reason": "confirmed-non-review"
+          }
+        ],
         "liveCount": 0,
-        "candidateCount": 0
+        "candidateCount": 1
       },
-      "computedAt": "2026-12-03T01:18:21.596Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "cinderella-chichester-festival-regional-2024",
@@ -134178,7 +134470,7 @@
       "showId": "dead-girls-quinceanera-regional-2026",
       "title": "Dead Girl's Quinceanera",
       "openingDate": "2026-10-05",
-      "status": "open",
+      "status": "closed",
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [],
@@ -134205,11 +134497,12 @@
         "missing": [],
         "suppressedMissing": [],
         "candidates": [],
-        "censusSchema": 3,
+        "censusSchema": 4,
+        "excluded": [],
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-11-01T00:22:16.175Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "dead-girls-quinceanera-st-regional-2026",
@@ -152118,7 +152411,7 @@
       "showId": "dial-m-for-murder-regional-2026",
       "title": "Dial M For Murder",
       "openingDate": "2026-10-04",
-      "status": "open",
+      "status": "closed",
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [],
@@ -152145,11 +152438,12 @@
         "missing": [],
         "suppressedMissing": [],
         "candidates": [],
-        "censusSchema": 3,
+        "censusSchema": 4,
+        "excluded": [],
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-11-01T00:22:16.175Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "diana-regional-2025",
@@ -152776,85 +153070,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Diana: The Untold and Untrue Story\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Diana: The Untold and Untrue Story\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Diana: The Untold and Untrue Story\" review soho",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"Diana: The Untold and Untrue Story\" Karp review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Diana: The Untold and Untrue Story SoHo Playhouse review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Diana: The Untold and Untrue Story SoHo Playhouse review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Diana: The Untold and Untrue Story SoHo Playhouse review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 13,
-        "byReason": {
-          "aggregator-internal-nav": 1,
-          "non-review-host": 9,
-          "write-path-blocked": 1,
-          "non-review-path": 1,
-          "show-hub": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -152870,21 +153091,6 @@
       ],
       "ingestResults": [
         {
-          "url": "https://fairypoweredproductions.com/diana-the-untold-and-untrue-story-review-3/",
-          "host": "fairypoweredproductions.com",
-          "outletId": "fairypoweredproductions",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "diana-the-untold-and-untrue-story-off-broadway-2026: https://fairypoweredproductions.com/diana-the-untold-and-untrue-story-review-3/ dated 2025-07-10, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
-        {
           "url": "https://ilovemanchester.com/diana-untold-untrue-story-theatre-celebration",
           "host": "ilovemanchester.com",
           "outletId": "ilovemanchester",
@@ -152898,6 +153104,21 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "diana-the-untold-and-untrue-story-off-broadway-2026: https://ilovemanchester.com/diana-untold-untrue-story-theatre-celebration dated 2023-10-05, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+        },
+        {
+          "url": "https://fairypoweredproductions.com/diana-the-untold-and-untrue-story-review-3/",
+          "host": "fairypoweredproductions.com",
+          "outletId": "fairypoweredproductions",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "diana-the-untold-and-untrue-story-off-broadway-2026: https://fairypoweredproductions.com/diana-the-untold-and-untrue-story-review-3/ dated 2025-07-10, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://theatreandtonic.co.uk/blog/diana-the-untold-and-untrue-story-review",
@@ -152998,7 +153219,7 @@
         "liveCount": 0,
         "candidateCount": 5
       },
-      "computedAt": "2026-12-03T01:18:21.596Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "dick-whittington-adults-only-off-west-end-2026",
@@ -153609,8 +153830,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -153640,74 +153860,12 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Dick Whittington And His Cat\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Dick Whittington And His Cat\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Dick Whittington And His Cat\" review king",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Dick Whittington And His Cat King's Head Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Dick Whittington And His Cat King's Head Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Dick Whittington And His Cat King's Head Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 4,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 5,
-        "byReason": {
-          "non-review-host": 2,
-          "bare-host": 1,
-          "write-path-blocked": 1,
-          "non-review-path": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -153817,7 +153975,7 @@
         "liveCount": 5,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-03T01:18:21.596Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "dilaria-off-broadway-2025",
@@ -184871,7 +185029,10 @@
       "category": "regional",
       "aggregatorArticles": [
         "https://playbill.com/article/reviews-what-did-critics-think-of-fiddler-on-the-roof-at-regents-park-open-air-theatre",
-        "https://playbill.com/article/read-the-reviews-for-off-broadways-yiddish-language-fiddler-on-the-roof"
+        "https://playbill.com/article/read-the-reviews-for-off-broadways-yiddish-language-fiddler-on-the-roof",
+        "https://playbill.com/article/read-reviews-for-west-ends-new-fiddler-on-the-roof-starring-judy-kuhn-and-andy-nyman",
+        "https://www.broadwayworld.com/article/Review-Roundup-FIDDLER-ON-THE-ROOF-Starring-Jason-Alexander-at-La-Mirada-Theatre-20241115",
+        "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-FIDDLER-ON-THE-ROOF-What-Do-the-Critics-Think-20191118"
       ],
       "aggregatorListedUrls": [
         "https://www.standard.co.uk/culture/theatre/fiddler-on-the-roof-at-regent-s-park-open-air-theatre-review-b1175124.html",
@@ -184885,10 +185046,26 @@
         "http://www.amny.com/entertainment/fiddler-on-the-roof-yiddish-review-1.19846570",
         "http://www.thedailybeast.com/fiddler-on-the-roof-in-yiddish-is-a-moving-triumph",
         "http://www.nytimes.com/2018/07/17/theater/review-yiddish-fiddler-on-the-roof.html",
+        "https://theartsdesk.com/theatre/fiddler-roof-playhouse-theatre-review-%E2%80%93-energetic-production-whips-emotional-storm",
+        "https://standard.co.uk/go/london/theatre/fiddler-on-the-roof-review-west-end-playhouse-theatre-a4102936.html",
+        "https://londontheatre.co.uk/reviews/review-fiddler-on-the-roof-at-the-playhouse-theatre",
+        "https://thestage.co.uk/reviews/2019/fiddler-roof-review-playhouse-theatre-london/",
+        "https://thetimes.co.uk/article/review-fiddler-on-the-roof-at-the-playhouse-theatre-wc2-kmzpck9qg",
+        "https://laexcites.com/2024/11/10/review-jason-alexander-la-mirada-theatre-fiddler-on-the-roof/",
+        "https://stageandcinema.com/2024/11/11/fiddler-on-the-roof-jason-alexander-la-mirada-theatre/",
+        "https://getboulder.com/theater-review-fiddler-on-the-roof/",
+        "https://www.tulsaworld.com/entertainment/review-fiddler-on-the-roof-at-the-tulsa-pac-is/article_d3a7024c-69f2-5421-813f-4ae1904f3715.html",
+        "https://twincitiesarts.com/2019/07/31/review-energetic-fiddler-on-the-roof-arrives-orpheum-theatre-hennepin-theatre-trust/",
+        "http://www.theaterjones.com/ntx/reviews/20190810152012/2019-08-10/Dallas-Summer-Musicals/Fiddler-on-the-Roof",
+        "https://krld.radio.com/blogs/review-dallas-summer-musicals-fiddler-roof",
+        "https://oklahoman.com/article/5642343/theater-review-national-tour-of-fiddler-on-the-roof-dances-off-with-hearts-of-music-theater-devotees",
+        "https://www.nuvo.net/arts/performing/fiddler-on-the-roof-heartily-embraced-as-broadway-in-indianapolis/article_5f1348ba-e889-11e9-877d-cfd03d0afdf7.html",
         "https://www.broadwayworld.com/los-angeles/article/Review-FIDDLER-ON-THE-ROOF-at-GEM-Theatre-20261119",
+        "https://artsreview.com.au/fiddler-on-the-roof-3",
         "https://www.theatreinla.com/fiddler-on-the-roof",
         "https://www.ladancechronicle.com/review-fiddler-on-the-roof-at-the-soraya",
         "https://secretstagereviews.co.uk/reviews/fiddler-on-the-roof",
+        "https://www.goodtimes.sc/review-cabrillo-stages-fiddler-roof",
         "https://www.san-jose-theater.com/reviews/customer-reviews/fiddler-on-the-roof",
         "https://saintjosephsquare.com/student-life/fiddler-on-the-roof-review",
         "https://www.fandango.com/fiddler-on-the-roof-live-129798/movie-reviews",
@@ -184900,8 +185077,7 @@
         "https://aroundthetownchicago.com/theatre-reviews/fiddler-on-the-roof-6/",
         "https://theoc.kidsoutandabout.com/content/fiddler-roof-%E2%80%93-family-friendly-musical-rose-center-theater",
         "https://www.metrmag.com/latest-reviews/fiddler-on-the-roof-by-joseph-stein-sheldon-harnick-jerry-bock-gateway-players-southbridge-ma-review",
-        "https://www.latimes.com/tn-wknd-et-tom-titus-fiddler-on-roof-20190508-story",
-        "https://artsreview.com.au/fiddler-on-the-roof-3"
+        "https://www.latimes.com/tn-wknd-et-tom-titus-fiddler-on-roof-20190508-story"
       ],
       "dirFiles": 5,
       "dirClean": 1,
@@ -185032,6 +185208,188 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-off-broadways-yiddish-language-fiddler-on-the-roof"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://theartsdesk.com/theatre/fiddler-roof-playhouse-theatre-review-%E2%80%93-energetic-production-whips-emotional-storm",
+          "host": "theartsdesk.com",
+          "knownOutletId": "artsdesk",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-west-ends-new-fiddler-on-the-roof-starring-judy-kuhn-and-andy-nyman"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://standard.co.uk/go/london/theatre/fiddler-on-the-roof-review-west-end-playhouse-theatre-a4102936.html",
+          "host": "standard.co.uk",
+          "knownOutletId": "standard",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-west-ends-new-fiddler-on-the-roof-starring-judy-kuhn-and-andy-nyman"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://londontheatre.co.uk/reviews/review-fiddler-on-the-roof-at-the-playhouse-theatre",
+          "host": "londontheatre.co.uk",
+          "knownOutletId": "london-theatre",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-west-ends-new-fiddler-on-the-roof-starring-judy-kuhn-and-andy-nyman"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://thestage.co.uk/reviews/2019/fiddler-roof-review-playhouse-theatre-london/",
+          "host": "thestage.co.uk",
+          "knownOutletId": "thestage",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-west-ends-new-fiddler-on-the-roof-starring-judy-kuhn-and-andy-nyman"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://thetimes.co.uk/article/review-fiddler-on-the-roof-at-the-playhouse-theatre-wc2-kmzpck9qg",
+          "host": "thetimes.co.uk",
+          "knownOutletId": "sunday-times",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-west-ends-new-fiddler-on-the-roof-starring-judy-kuhn-and-andy-nyman"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://laexcites.com/2024/11/10/review-jason-alexander-la-mirada-theatre-fiddler-on-the-roof/",
+          "host": "laexcites.com",
+          "knownOutletId": "la-excites",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FIDDLER-ON-THE-ROOF-Starring-Jason-Alexander-at-La-Mirada-Theatre-20241115"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://stageandcinema.com/2024/11/11/fiddler-on-the-roof-jason-alexander-la-mirada-theatre/",
+          "host": "stageandcinema.com",
+          "knownOutletId": "stageandcinema",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FIDDLER-ON-THE-ROOF-Starring-Jason-Alexander-at-La-Mirada-Theatre-20241115"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://getboulder.com/theater-review-fiddler-on-the-roof/",
+          "host": "getboulder.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-FIDDLER-ON-THE-ROOF-What-Do-the-Critics-Think-20191118"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.tulsaworld.com/entertainment/review-fiddler-on-the-roof-at-the-tulsa-pac-is/article_d3a7024c-69f2-5421-813f-4ae1904f3715.html",
+          "host": "tulsaworld.com",
+          "knownOutletId": "tulsa-world",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-FIDDLER-ON-THE-ROOF-What-Do-the-Critics-Think-20191118"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://twincitiesarts.com/2019/07/31/review-energetic-fiddler-on-the-roof-arrives-orpheum-theatre-hennepin-theatre-trust/",
+          "host": "twincitiesarts.com",
+          "knownOutletId": "twin-cities-arts-reader",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-FIDDLER-ON-THE-ROOF-What-Do-the-Critics-Think-20191118"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.theaterjones.com/ntx/reviews/20190810152012/2019-08-10/Dallas-Summer-Musicals/Fiddler-on-the-Roof",
+          "host": "theaterjones.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-FIDDLER-ON-THE-ROOF-What-Do-the-Critics-Think-20191118"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://krld.radio.com/blogs/review-dallas-summer-musicals-fiddler-roof",
+          "host": "radio.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-FIDDLER-ON-THE-ROOF-What-Do-the-Critics-Think-20191118"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://oklahoman.com/article/5642343/theater-review-national-tour-of-fiddler-on-the-roof-dances-off-with-hearts-of-music-theater-devotees",
+          "host": "oklahoman.com",
+          "knownOutletId": "oklahoman",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-FIDDLER-ON-THE-ROOF-What-Do-the-Critics-Think-20191118"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.nuvo.net/arts/performing/fiddler-on-the-roof-heartily-embraced-as-broadway-in-indianapolis/article_5f1348ba-e889-11e9-877d-cfd03d0afdf7.html",
+          "host": "nuvo.net",
+          "knownOutletId": "nuvo",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-FIDDLER-ON-THE-ROOF-What-Do-the-Critics-Think-20191118"
             }
           ],
           "priorRun": true,
@@ -185269,8 +185627,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
-            "accepted": 1,
+            "results": 4,
+            "accepted": 2,
             "error": null
           },
           {
@@ -185279,7 +185637,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 1,
             "accepted": 0,
             "error": null
           },
@@ -185289,7 +185647,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 6,
             "accepted": 1,
             "error": null
           },
@@ -185309,27 +185667,31 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 4,
-            "accepted": 2,
+            "results": 6,
+            "accepted": 3,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 4,
+        "resultCount": 6,
         "error": null
       },
       "candidatesRejected": {
-        "count": 238,
+        "count": 989,
         "byReason": {
-          "aggregator-internal-nav": 135,
-          "not-http-url": 11,
-          "production-database-listing": 26,
-          "aggregator-section-root": 8,
-          "non-review-host": 54,
-          "non-stage-review": 2,
-          "bare-host": 1,
-          "census-junk-host": 1
+          "non-review-host": 139,
+          "census-junk-host": 1,
+          "aggregator-internal-nav": 598,
+          "not-http-url": 176,
+          "production-database-listing": 41,
+          "aggregator-section-root": 20,
+          "non-stage-review": 3,
+          "roundup-page": 4,
+          "bare-host": 2,
+          "podcast-episode": 1,
+          "no-review-evidence": 3,
+          "show-hub": 1
         }
       },
       "dedupedVariants": [],
@@ -185341,6 +185703,18 @@
         {
           "url": "https://playbill.com/article/read-the-reviews-for-off-broadways-yiddish-language-fiddler-on-the-roof",
           "publishDate": "2018-07-16"
+        },
+        {
+          "url": "https://playbill.com/article/read-reviews-for-west-ends-new-fiddler-on-the-roof-starring-judy-kuhn-and-andy-nyman",
+          "publishDate": "2019-03-28"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-FIDDLER-ON-THE-ROOF-Starring-Jason-Alexander-at-La-Mirada-Theatre-20241115",
+          "publishDate": "2024-11-15"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-National-Tour-of-FIDDLER-ON-THE-ROOF-What-Do-the-Critics-Think-20191118",
+          "publishDate": "2019-11-18"
         }
       ],
       "nonReviewCandidates": [
@@ -185359,6 +185733,14 @@
           "serpCensus": true,
           "nonReviewVerdict": "page-date-before-run",
           "nonReviewDetail": "2024-08-27"
+        },
+        {
+          "url": "https://www.goodtimes.sc/review-cabrillo-stages-fiddler-roof",
+          "host": "goodtimes.sc",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2016-07-26"
         }
       ],
       "automatedExcludedListed": 1,
@@ -185435,6 +185817,104 @@
           "censusGateOn": true
         },
         {
+          "url": "https://theartsdesk.com/theatre/fiddler-roof-playhouse-theatre-review-%E2%80%93-energetic-production-whips-emotional-storm",
+          "host": "theartsdesk.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://standard.co.uk/go/london/theatre/fiddler-on-the-roof-review-west-end-playhouse-theatre-a4102936.html",
+          "host": "standard.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://londontheatre.co.uk/reviews/review-fiddler-on-the-roof-at-the-playhouse-theatre",
+          "host": "londontheatre.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://thestage.co.uk/reviews/2019/fiddler-roof-review-playhouse-theatre-london/",
+          "host": "thestage.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://thetimes.co.uk/article/review-fiddler-on-the-roof-at-the-playhouse-theatre-wc2-kmzpck9qg",
+          "host": "thetimes.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://laexcites.com/2024/11/10/review-jason-alexander-la-mirada-theatre-fiddler-on-the-roof/",
+          "host": "laexcites.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://stageandcinema.com/2024/11/11/fiddler-on-the-roof-jason-alexander-la-mirada-theatre/",
+          "host": "stageandcinema.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://getboulder.com/theater-review-fiddler-on-the-roof/",
+          "host": "getboulder.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.tulsaworld.com/entertainment/review-fiddler-on-the-roof-at-the-tulsa-pac-is/article_d3a7024c-69f2-5421-813f-4ae1904f3715.html",
+          "host": "tulsaworld.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://twincitiesarts.com/2019/07/31/review-energetic-fiddler-on-the-roof-arrives-orpheum-theatre-hennepin-theatre-trust/",
+          "host": "twincitiesarts.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.theaterjones.com/ntx/reviews/20190810152012/2019-08-10/Dallas-Summer-Musicals/Fiddler-on-the-Roof",
+          "host": "theaterjones.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://krld.radio.com/blogs/review-dallas-summer-musicals-fiddler-roof",
+          "host": "radio.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://oklahoman.com/article/5642343/theater-review-national-tour-of-fiddler-on-the-roof-dances-off-with-hearts-of-music-theater-devotees",
+          "host": "oklahoman.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nuvo.net/arts/performing/fiddler-on-the-roof-heartily-embraced-as-broadway-in-indianapolis/article_5f1348ba-e889-11e9-877d-cfd03d0afdf7.html",
+          "host": "nuvo.net",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
           "url": "https://www.san-jose-theater.com/reviews/customer-reviews/fiddler-on-the-roof",
           "host": "san-jose-theater.com",
           "priorRun": false,
@@ -185458,9 +185938,24 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.theatreinla.com/fiddler-on-the-roof",
-          "host": "theatreinla.com",
-          "outletId": "theatreinla",
+          "url": "https://www.fandango.com/fiddler-on-the-roof-live-129798/movie-reviews",
+          "host": "fandango.com",
+          "outletId": "fandango",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "publish-date-unresolved",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "fiddler-on-the-roof-regional-2026: https://www.fandango.com/fiddler-on-the-roof-live-129798/movie-reviews has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
+        },
+        {
+          "url": "https://www.latimes.com/la-et-cm-fiddler-roof-pantages-review-20190424-story",
+          "host": "latimes.com",
+          "outletId": "latimes",
           "provisional": false,
           "ok": false,
           "noop": false,
@@ -185470,12 +185965,12 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theatreinla.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=latimes.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: no usable HTML (187 chars); no archive.org capture"
         },
         {
-          "url": "https://www.fandango.com/fiddler-on-the-roof-2836/critic-reviews",
-          "host": "fandango.com",
-          "outletId": "fandango",
+          "url": "https://revuewm.com/arts/review-barn-theatre-demonstrates-with-talent-and-passion-why-fiddler-on-the-roof-endures",
+          "host": "revuewm.com",
+          "outletId": "revue",
           "provisional": false,
           "ok": false,
           "noop": true,
@@ -185485,79 +185980,64 @@
           "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "fiddler-on-the-roof-regional-2026: https://www.fandango.com/fiddler-on-the-roof-2836/critic-reviews dated 2023-05-17, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
-        {
-          "url": "https://aroundthetownchicago.com/theatre-reviews/fiddler-on-the-roof-6",
-          "host": "aroundthetownchicago.com",
-          "outletId": "around-the-town-chicago",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "publish-date-unresolved",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "fiddler-on-the-roof-regional-2026: https://aroundthetownchicago.com/theatre-reviews/fiddler-on-the-roof-6 has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
-        },
-        {
-          "url": "https://aroundthetownchicago.com/theatre-reviews/fiddler-on-the-roof-6/",
-          "host": "aroundthetownchicago.com",
-          "outletId": "around-the-town-chicago",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "publish-date-unresolved",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "fiddler-on-the-roof-regional-2026: https://aroundthetownchicago.com/theatre-reviews/fiddler-on-the-roof-6/ has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
-        },
-        {
-          "url": "https://www.metrmag.com/latest-reviews/fiddler-on-the-roof-by-joseph-stein-sheldon-harnick-jerry-bock-gateway-players-southbridge-ma-review",
-          "host": "metrmag.com",
-          "outletId": "metrmag",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "publish-date-unresolved",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "fiddler-on-the-roof-regional-2026: https://www.metrmag.com/latest-reviews/fiddler-on-the-roof-by-joseph-stein-sheldon-harnick-jerry-bock-gateway-players-southbridge-ma-review has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
-        }
-      ],
-      "ingestSkippedByCap": [
-        {
-          "url": "https://www.fandango.com/fiddler-on-the-roof-live-129798/movie-reviews",
-          "host": "fandango.com",
-          "outletId": "fandango"
-        },
-        {
-          "url": "https://www.latimes.com/la-et-cm-fiddler-roof-pantages-review-20190424-story",
-          "host": "latimes.com",
-          "outletId": "latimes"
-        },
-        {
-          "url": "https://revuewm.com/arts/review-barn-theatre-demonstrates-with-talent-and-passion-why-fiddler-on-the-roof-endures",
-          "host": "revuewm.com",
-          "outletId": "revue"
+          "reason": "fiddler-on-the-roof-regional-2026: https://revuewm.com/arts/review-barn-theatre-demonstrates-with-talent-and-passion-why-fiddler-on-the-roof-endures dated 2024-06-19, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://theoc.kidsoutandabout.com/content/fiddler-roof-%E2%80%93-family-friendly-musical-rose-center-theater",
           "host": "kidsoutandabout.com",
-          "outletId": "kidsoutandabout"
+          "outletId": "kidsoutandabout",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "publish-date-unresolved",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "fiddler-on-the-roof-regional-2026: https://theoc.kidsoutandabout.com/content/fiddler-roof-%E2%80%93-family-friendly-musical-rose-center-theater has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
         },
         {
           "url": "https://www.latimes.com/tn-wknd-et-tom-titus-fiddler-on-roof-20190508-story",
           "host": "latimes.com",
-          "outletId": "latimes"
+          "outletId": "latimes",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=latimes.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: no usable HTML (187 chars); no archive.org capture"
+        }
+      ],
+      "ingestSkippedByCap": [
+        {
+          "url": "https://www.theatreinla.com/fiddler-on-the-roof",
+          "host": "theatreinla.com",
+          "outletId": "theatreinla"
+        },
+        {
+          "url": "https://www.fandango.com/fiddler-on-the-roof-2836/critic-reviews",
+          "host": "fandango.com",
+          "outletId": "fandango"
+        },
+        {
+          "url": "https://aroundthetownchicago.com/theatre-reviews/fiddler-on-the-roof-6",
+          "host": "aroundthetownchicago.com",
+          "outletId": "around-the-town-chicago"
+        },
+        {
+          "url": "https://aroundthetownchicago.com/theatre-reviews/fiddler-on-the-roof-6/",
+          "host": "aroundthetownchicago.com",
+          "outletId": "around-the-town-chicago"
+        },
+        {
+          "url": "https://www.metrmag.com/latest-reviews/fiddler-on-the-roof-by-joseph-stein-sheldon-harnick-jerry-bock-gateway-players-southbridge-ma-review",
+          "host": "metrmag.com",
+          "outletId": "metrmag"
         }
       ],
       "censusVerdict": {
@@ -185780,12 +186260,17 @@
             "url": "https://secretstagereviews.co.uk/reviews/fiddler-on-the-roof",
             "host": "secretstagereviews.co.uk",
             "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://www.goodtimes.sc/review-cabrillo-stages-fiddler-roof",
+            "host": "goodtimes.sc",
+            "reason": "page-date-before-run"
           }
         ],
         "liveCount": 1,
         "candidateCount": 12
       },
-      "computedAt": "2026-12-02T16:44:24.556Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "figures-in-extinction-aviva-studios-regional-2025",
@@ -190982,12 +191467,13 @@
       "previewsStartDate": "2026-11-21",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://www.whatsonstage.com/news/victoria-wood-and-tom-macraes-fourteen-again-musical-first-look_1738334/",
         "https://monstagigz.com/2026/11/24/theatre-review-fourteen-again-starring-sally-ann-triplett-ria-jones-and-neil-morrissey-at-the-menier-chocolate-factory/",
         "https://hitthetheatre.co.uk/london/shows/fourteen-again"
       ],
       "dirFiles": 5,
-      "dirClean": 1,
-      "inReviewsJson": 1,
+      "dirClean": 2,
+      "inReviewsJson": 2,
       "missing": [
         {
           "url": "https://hitthetheatre.co.uk/london/shows/fourteen-again",
@@ -191002,8 +191488,47 @@
           ]
         }
       ],
-      "dirOnly": [],
-      "flaggedMisses": [],
+      "dirOnly": [
+        {
+          "host": "thetimes.com",
+          "count": 1
+        }
+      ],
+      "flaggedMisses": [
+        {
+          "url": "https://www.whatsonstage.com/news/victoria-wood-and-tom-macraes-fourteen-again-musical-first-look_1738334/",
+          "host": "whatsonstage.com",
+          "knownOutletId": "whatsonstage",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "whatsonstage--alex-wood.json",
+              "flag": "wrongShow",
+              "urlInDir": "https://www.whatsonstage.com/news/victoria-wood-and-tom-macraes-fourteen-again-musical-first-look_1738334/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongShow"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": {
         "rowCount": 0,
@@ -191050,12 +191575,74 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Fourteen Again\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Fourteen Again\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Fourteen Again\" review menier",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Fourteen Again Menier Chocolate Factory review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Fourteen Again Menier Chocolate Factory review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Fourteen Again Menier Chocolate Factory review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 2,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 13,
+        "byReason": {
+          "non-review-host": 10,
+          "aggregator-internal-nav": 1,
+          "non-review-path": 1,
+          "tag-index-page": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -191071,20 +191658,6 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
-      "recoveryResults": [
-        {
-          "url": "https://www.thetimes.com/culture/theatre-dance/article/fourteen-again-review-victoria-wood-rwnbrp8n3",
-          "host": "thetimes.com",
-          "file": "times-uk--dominic-maxwell.json",
-          "recovered": false,
-          "skipped": false,
-          "provisional": false,
-          "starFallback": false,
-          "reason": "Article extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS.",
-          "recoveryCount": 1,
-          "uncited": true
-        }
-      ],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -191113,11 +191686,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.whatsonstage.com/news/victoria-wood-and-tom-macraes-fourteen-again-musical-first-look_1738334/",
+            "host": "whatsonstage.com",
+            "reason": "confirmed-non-review"
+          }
+        ],
         "liveCount": 1,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-03T01:18:21.596Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "frankenstein-leeds-regional-2024",
@@ -254230,12 +254809,73 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"\"HUMAN\"\" Off-Broadway review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"\"HUMAN\"\" Off-Broadway review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"\"HUMAN\"\" review fisher",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "\"HUMAN\" BAM Fisher (Fishman Space) review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "\"HUMAN\" BAM Fisher (Fishman Space) review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "\"HUMAN\" BAM Fisher (Fishman Space) review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 4,
+        "byReason": {
+          "non-review-host": 2,
+          "non-stage-review": 1,
+          "write-path-blocked": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -254277,7 +254917,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-03T01:18:21.596Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "human-things-off-broadway-2026",
@@ -264287,8 +264927,8 @@
         "https://www.theatrely.com/post/a-searing-broadway-debut-for-rosamund-pike-in-inter-alia-review",
         "https://www.thewrap.com/creative-content/theater/inter-alia-broadway-review-rosamund-pike-suzie-miller/",
         "https://newyorktheater.me/2026/12/01/inter-alia-broadway-review",
-        "https://mildconcern.substack.com/theatre-reviews-inter-alia-the-constant",
         "https://www.nytimes.com/2026/12/01/theater/inter-alia-review-rosamund-pike",
+        "https://mildconcern.substack.com/theatre-reviews-inter-alia-the-constant",
         "https://www.usefanpath.com/events/inter-alia-2026-11-30-68dd39"
       ],
       "dirFiles": 27,
@@ -264388,89 +265028,20 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Inter Alia\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Inter Alia\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Inter Alia\" review music",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"Inter Alia\" Miller review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Inter Alia Music Box Theatre review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Inter Alia Music Box Theatre review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Inter Alia Music Box Theatre review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 5,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 410,
+        "count": 401,
         "byReason": {
-          "aggregator-internal-nav": 241,
+          "non-review-host": 53,
+          "aggregator-internal-nav": 239,
           "not-http-url": 87,
-          "production-database-listing": 10,
+          "production-database-listing": 9,
           "aggregator-section-root": 9,
-          "non-review-host": 58,
           "non-stage-review": 1,
-          "bare-host": 1,
-          "no-review-evidence": 1,
-          "show-listing-page": 1,
-          "review-hub-page": 1
+          "roundup-page": 2,
+          "bare-host": 1
         }
       },
       "dedupedVariants": [],
@@ -264669,7 +265240,7 @@
         "liveCount": 17,
         "candidateCount": 19
       },
-      "computedAt": "2026-12-02T23:35:53.088Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "inter-alia-west-end-2025",
@@ -271060,7 +271631,7 @@
         "https://www.dailymail.co.uk/tvshowbiz/article-11544195/I-say-bean-sauced-panto-right-treat-VERONICA-LEE-reviews-Jack-Beanstalk.html",
         "https://www.londonboxoffice.co.uk/news/post/review-jack-and-the-beanstalk-kings-head-theatre"
       ],
-      "dirFiles": 31,
+      "dirFiles": 32,
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [
@@ -271485,6 +272056,20 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "recoveryResults": [
+        {
+          "url": "https://theatreandtonic.co.uk/blog/jack-and-the-beanstalk-at-theatre-royal-nottingham-review",
+          "host": "theatreandtonic.co.uk",
+          "file": "theatreandtonic--unknown.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        }
+      ],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -271595,7 +272180,7 @@
         "liveCount": 0,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-03T02:34:07.091Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "jack-and-the-beanstalk-theatre-on-kew-off-west-end-2026",
@@ -321775,75 +322360,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Madam Scrooge: A Christmas Carol Musical\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Madam Scrooge: A Christmas Carol Musical\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Madam Scrooge: A Christmas Carol Musical\" review nocturne",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Madam Scrooge: A Christmas Carol Musical The Nocturne Theater, Glendale, CA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Madam Scrooge: A Christmas Carol Musical The Nocturne Theater, Glendale, CA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Madam Scrooge: A Christmas Carol Musical The Nocturne Theater, Glendale, CA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 1,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 11,
-        "byReason": {
-          "aggregator-internal-nav": 1,
-          "non-review-host": 7,
-          "roundup-page": 1,
-          "show-hub": 1,
-          "non-review-path": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -321874,7 +322396,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-02T23:35:53.088Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "madama-butterfly-off-broadway-2024",
@@ -332814,17 +333336,41 @@
       "previewsStartDate": "2026-12-01",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://ilovemanchester.com/matthew-bourne-cinderella-lowry-theatre-review",
+        "https://jadar.uk/2026/11/26/review-matthew-bournes-cinderella",
+        "https://www.ballet.co.uk/dec10/ip_rev_matthew_bourne_cinderella_1110",
         "https://www.theatrereviewsnorth.com/post/matthew-bourne-s-cinderella"
       ],
       "dirFiles": 7,
       "dirClean": 3,
       "inReviewsJson": 3,
-      "missing": [],
-      "dirOnly": [
+      "missing": [
         {
-          "host": "jadar.uk",
-          "count": 1
+          "url": "https://ilovemanchester.com/matthew-bourne-cinderella-lowry-theatre-review",
+          "host": "ilovemanchester.com",
+          "knownOutletId": "ilovemanchester",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
         },
+        {
+          "url": "https://www.ballet.co.uk/dec10/ip_rev_matthew_bourne_cinderella_1110",
+          "host": "ballet.co.uk",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        }
+      ],
+      "dirOnly": [
         {
           "host": "timeout.com",
           "count": 1
@@ -332878,34 +333424,156 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Matthew Bourne's Cinderella\" West End review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Matthew Bourne's Cinderella\" West End review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Matthew Bourne's Cinderella\" review sadler",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Matthew Bourne's Cinderella Sadler's Wells review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Matthew Bourne's Cinderella Sadler's Wells review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Matthew Bourne's Cinderella Sadler's Wells review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 5,
+        "byReason": {
+          "non-review-host": 4,
+          "non-review-path": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://www.ballet.co.uk/dec10/ip_rev_matthew_bourne_cinderella_1110",
+          "host": "ballet.co.uk",
+          "priorRun": false,
+          "reason": "unregistered-host",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [
+        {
+          "url": "https://ilovemanchester.com/matthew-bourne-cinderella-lowry-theatre-review",
+          "host": "ilovemanchester.com",
+          "outletId": "ilovemanchester",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        }
+      ],
+      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "complete",
-        "missing": [],
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "ilovemanchester",
+            "outlet": "ilovemanchester",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://ilovemanchester.com/matthew-bourne-cinderella-lowry-theatre-review"
+          },
+          {
+            "outletId": "ballet.co.uk",
+            "outlet": "ballet.co.uk",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.ballet.co.uk/dec10/ip_rev_matthew_bourne_cinderella_1110"
+          }
+        ],
         "suppressedMissing": [],
         "candidates": [
+          {
+            "url": "https://jadar.uk/2026/11/26/review-matthew-bournes-cinderella",
+            "outletId": "jadar.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-03T05:02:42.925Z"
+          },
           {
             "url": "https://www.theatrereviewsnorth.com/post/matthew-bourne-s-cinderella",
             "outletId": "theatrereviewsnorth.com",
             "state": "live",
             "firstSeenAt": "2026-12-02T06:50:13.435Z"
+          },
+          {
+            "url": "https://ilovemanchester.com/matthew-bourne-cinderella-lowry-theatre-review",
+            "outletId": "ilovemanchester",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-03T05:02:42.925Z"
+          },
+          {
+            "url": "https://www.ballet.co.uk/dec10/ip_rev_matthew_bourne_cinderella_1110",
+            "outletId": "ballet.co.uk",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-03T05:02:42.925Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 1,
-        "candidateCount": 1
+        "liveCount": 2,
+        "candidateCount": 4
       },
-      "computedAt": "2026-12-02T23:35:53.088Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "maybe-happy-ending-2024",
@@ -345777,6 +346445,8 @@
       "previewsStartDate": "2026-12-02",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://colinthomas.ca/bennet-christmas-pemberley",
+        "https://www.britishtheatreguide.info/listings/8000",
         "https://www.timeout.com/london/theatre/miss-bennet-christmas-at-pemberley"
       ],
       "dirFiles": 2,
@@ -345785,6 +346455,35 @@
       "missing": [],
       "dirOnly": [],
       "flaggedMisses": [
+        {
+          "url": "https://colinthomas.ca/bennet-christmas-pemberley",
+          "host": "colinthomas.ca",
+          "knownOutletId": "colin-thomas",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "colin-thomas--lauren-gunderson.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://colinthomas.ca/bennet-christmas-pemberley"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": true
+        },
         {
           "url": "https://www.timeout.com/london/theatre/miss-bennet-christmas-at-pemberley",
           "host": "timeout.com",
@@ -345862,19 +346561,88 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Miss Bennet Christmas At Pemberley\" West End review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Miss Bennet Christmas At Pemberley\" West End review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Miss Bennet Christmas At Pemberley Park Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Miss Bennet Christmas At Pemberley Park Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Miss Bennet Christmas At Pemberley Park Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 4,
+        "queriesTotal": 4,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 6,
+        "byReason": {
+          "non-review-host": 2,
+          "non-stage-review": 1,
+          "no-review-evidence": 1,
+          "ticketing-reseller": 2
+        }
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 1,
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.britishtheatreguide.info/listings/8000",
+          "host": "britishtheatreguide.info",
+          "knownOutletId": "british-theatre",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2026-10-29"
+        }
+      ],
+      "automatedExcludedListed": 2,
       "unextractable": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "colin-thomas",
+            "outlet": "colin-thomas",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://colinthomas.ca/bennet-christmas-pemberley"
+          },
           {
             "outletId": "timeout-london",
             "outlet": "timeout-london",
@@ -345886,6 +346654,13 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://colinthomas.ca/bennet-christmas-pemberley",
+            "outletId": "colin-thomas",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-03T05:02:42.925Z"
+          },
+          {
             "url": "https://www.timeout.com/london/theatre/miss-bennet-christmas-at-pemberley",
             "outletId": "timeout-london",
             "state": "IN_FLIGHT",
@@ -345894,11 +346669,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.britishtheatreguide.info/listings/8000",
+            "host": "britishtheatreguide.info",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 0,
-        "candidateCount": 1
+        "candidateCount": 2
       },
-      "computedAt": "2026-12-03T01:18:21.596Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "miss-bennet-christmas-at-pemberley-regional-2023",
@@ -360673,6 +361454,7 @@
       "aggregatorArticles": [
         "https://playbill.com/article/read-reviews-for-broadways-latest-revival-of-my-fair-lady-starring-lauren-ambrose",
         "https://playbill.com/article/what-do-critics-think-of-the-julie-andrews-helmed-my-fair-lady",
+        "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady",
         "https://www.broadwayworld.com/article/Review-Roundup-Did-the-New-Cast-of-MY-FAIR-LADY-Have-a-Little-Bit-of-Luck-with-the-Critics-20190128",
         "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
       ],
@@ -360699,6 +361481,22 @@
         "http://www.dailytelegraph.com.au/entertainment/arts/julie-andrewsdirected-fair-lady-longshot-pays-off-with-a-little-bit-of-luck/news-story/4e2880ae5bbc9b7a8dfb73aaacfc7ce6",
         "https://www.theguardian.com/stage/2016/sep/09/my-fair-lady-review-julie-andrews-recreates-classic-original-with-a-show-that-truly-sings",
         "http://www.smh.com.au/entertainment/stage/my-fair-lady-review-20160907-grap5y.html",
+        "https://theartsdesk.com/theatre/my-fair-lady-london-coliseum-review-tasteful-revival-powered-stirring-performances",
+        "https://britishtheatre.com/review-my-fair-lady-london-coliseum/",
+        "https://www.culturewhisper.com/r/theatre/my_fair_lady_london_coliseum_review/16738",
+        "https://www.dailymail.co.uk/tvshowbiz/article-10831289/Diamond-diva-sparkles-Eliza-PATRICK-MARMION-reviews-Fair-Lady.html",
+        "https://www.standard.co.uk/culture/theatre/my-fair-lady-london-coliseum-amara-okereke-bartlett-sher-lincoln-center-b1000979.html",
+        "https://www.theguardian.com/stage/2022/may/18/my-fair-lady-review-coliseum-london",
+        "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/my-fair-lady-review-colisem-amara-okereke-b2082781.html",
+        "https://inews.co.uk/culture/arts/my-fair-lady-london-coliseum-the-breach-rambert-the-best-of-the-weeks-live-reviews-1639966",
+        "https://www.londontheatre.co.uk/reviews/my-fair-lady-london-coliseum-review",
+        "https://www.thestage.co.uk/reviews/my-fair-lady-review-london-coliseum-2022-amara-okereke-and-harry-hadden-paton-vanessa-redgrave-bartlett-sher-stephen-k-amos",
+        "https://www.tatler.com/article/my-fair-lady-london-coliseum-bartlett-sher-review",
+        "https://www.telegraph.co.uk/theatre/what-to-see/fair-lady-coliseum-review-watershed-production-not-benchmark/",
+        "https://theatreweekly.com/review-my-fair-lady-at-the-london-coliseum/",
+        "https://www.timeout.com/london/theatre/my-fair-lady-review",
+        "https://www.thetimes.co.uk/article/my-fair-lady-review-a-bit-more-power-and-it-would-be-really-lovely-gr3sdmnnv",
+        "https://www.theupcoming.co.uk/2022/05/20/my-fair-lady-at-the-london-coliseum-theatre-review/",
         "https://www.nytimes.com/2019/01/27/theater/my-fair-lady-review.html",
         "https://www.thewrap.com/my-fair-lady-laura-benantis-broadway-review-eliza-suffers-midlife-crisis/",
         "http://nystagereview.com/2019/01/27/my-fair-lady-benanti-and-burstein-enhance-the-enchantment-of-lerner-and-loewe-classic/",
@@ -360734,26 +361532,25 @@
         "https://www.clickondetroit.com/entertainment/2022/07/14/review-my-fair-lady-a-loverly-golden-age-musical-for-the-modern-age/",
         "https://www.memphisflyer.com/reimagined-my-fair-lady-brings-feminism-to-the-fore",
         "https://littlevillagemag.com/my-fair-lady-a-problematic-classic-with-amazing-production-comes-to-des-moines/",
-        "https://simonparrismaninchair.com/2026/11/20/opera-australia-my-fair-lady-review-melbourne-2026/",
         "https://theatreandtonic.co.uk/blog/my-fair-lady-pitlochry-festival-theatre-review",
-        "https://theatrethoughtsaus.online/my-fair-lady-review-melbourne",
         "https://theatrematters.com.au/Reviews/my-fair-lady",
-        "https://www.timeout.com/melbourne/theatre/my-fair-lady",
-        "https://www.thetimes.com/culture/theatre-dance/article/my-fair-lady-review-pitlochry-2d82p36vh",
-        "https://list.co.uk/news/my-fair-lady-theatre-review-glorious-production-49430",
+        "https://simonparrismaninchair.com/2026/11/20/opera-australia-my-fair-lady-review-melbourne-2026/",
+        "https://theatrethoughtsaus.online/my-fair-lady-review-melbourne",
         "https://www.noise11.com/news/my-fair-lady-melbourne-review-20261120",
-        "https://www.aussietheatre.com.au/reviews/fair-lady-melbourne-season",
         "https://artsreview.com.au/my-fair-lady-4",
         "https://lilithia.net/my-fair-lady-melbourne-2026",
         "https://ayoungishperspective.co.uk/2026/11/28/review-my-fair-lady",
         "https://artsreview.com.au/my-fair-lady",
         "https://thescoop.au/review-my-fair-lady-is-musical-theatre-at-its-most-magnificent/",
         "https://artsreview.com.au/my-fair-lady-2",
+        "https://www.timeout.com/melbourne/theatre/my-fair-lady",
+        "https://www.thetimes.com/culture/theatre-dance/article/my-fair-lady-review-pitlochry-2d82p36vh",
+        "https://list.co.uk/news/my-fair-lady-theatre-review-glorious-production-49430",
         "https://therogersrevue.com/my-fair-lady",
         "https://theblurb.com.au/fair-lady-regent-theatre-review",
-        "https://limelight-arts.com.au/reviews/my-fair-lady-john-frost-opera-australia",
         "https://travelswithjb.com.au/my-fair-lady-review-melbourne",
-        "https://theatreflections.com/review/my-fair-lady"
+        "https://theatreflections.com/review/my-fair-lady",
+        "https://limelight-arts.com.au/reviews/my-fair-lady-john-frost-opera-australia"
       ],
       "dirFiles": 31,
       "dirClean": 11,
@@ -361027,6 +361824,201 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/what-do-critics-think-of-the-julie-andrews-helmed-my-fair-lady"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://theartsdesk.com/theatre/my-fair-lady-london-coliseum-review-tasteful-revival-powered-stirring-performances",
+          "host": "theartsdesk.com",
+          "knownOutletId": "artsdesk",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ]
+        },
+        {
+          "url": "https://britishtheatre.com/review-my-fair-lady-london-coliseum/",
+          "host": "britishtheatre.com",
+          "knownOutletId": "britishtheatrecom",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.culturewhisper.com/r/theatre/my_fair_lady_london_coliseum_review/16738",
+          "host": "culturewhisper.com",
+          "knownOutletId": "culture-whisper",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.dailymail.co.uk/tvshowbiz/article-10831289/Diamond-diva-sparkles-Eliza-PATRICK-MARMION-reviews-Fair-Lady.html",
+          "host": "dailymail.co.uk",
+          "knownOutletId": "mail-on-sunday",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ]
+        },
+        {
+          "url": "https://www.standard.co.uk/culture/theatre/my-fair-lady-london-coliseum-amara-okereke-bartlett-sher-lincoln-center-b1000979.html",
+          "host": "standard.co.uk",
+          "knownOutletId": "standard",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2022/may/18/my-fair-lady-review-coliseum-london",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ]
+        },
+        {
+          "url": "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/my-fair-lady-review-colisem-amara-okereke-b2082781.html",
+          "host": "independent.co.uk",
+          "knownOutletId": "independent",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ]
+        },
+        {
+          "url": "https://inews.co.uk/culture/arts/my-fair-lady-london-coliseum-the-breach-rambert-the-best-of-the-weeks-live-reviews-1639966",
+          "host": "inews.co.uk",
+          "knownOutletId": "i-paper",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/my-fair-lady-review-london-coliseum-2022-amara-okereke-and-harry-hadden-paton-vanessa-redgrave-bartlett-sher-stephen-k-amos",
+          "host": "thestage.co.uk",
+          "knownOutletId": "thestage",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ]
+        },
+        {
+          "url": "https://www.tatler.com/article/my-fair-lady-london-coliseum-bartlett-sher-review",
+          "host": "tatler.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.telegraph.co.uk/theatre/what-to-see/fair-lady-coliseum-review-watershed-production-not-benchmark/",
+          "host": "telegraph.co.uk",
+          "knownOutletId": "sunday-telegraph",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ]
+        },
+        {
+          "url": "https://theatreweekly.com/review-my-fair-lady-at-the-london-coliseum/",
+          "host": "theatreweekly.com",
+          "knownOutletId": "theatre-weekly",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ]
+        },
+        {
+          "url": "https://www.timeout.com/london/theatre/my-fair-lady-review",
+          "host": "timeout.com",
+          "knownOutletId": "timeout-london",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thetimes.co.uk/article/my-fair-lady-review-a-bit-more-power-and-it-would-be-really-lovely-gr3sdmnnv",
+          "host": "thetimes.co.uk",
+          "knownOutletId": "sunday-times",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theupcoming.co.uk/2022/05/20/my-fair-lady-at-the-london-coliseum-theatre-review/",
+          "host": "theupcoming.co.uk",
+          "knownOutletId": "theupcoming",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
             }
           ],
           "priorRun": true,
@@ -361548,18 +362540,6 @@
           ]
         },
         {
-          "url": "https://travelswithjb.com.au/my-fair-lady-review-melbourne",
-          "host": "travelswithjb.com.au",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
           "url": "https://theatreflections.com/review/my-fair-lady",
           "host": "theatreflections.com",
           "knownOutletId": null,
@@ -361576,13 +362556,39 @@
         {
           "host": "theage.com.au",
           "count": 1
-        },
-        {
-          "host": "thestage.co.uk",
-          "count": 1
         }
       ],
       "flaggedMisses": [
+        {
+          "url": "https://www.londontheatre.co.uk/reviews/my-fair-lady-london-coliseum-review",
+          "host": "londontheatre.co.uk",
+          "knownOutletId": "london-theatre",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "london-theatre--marianka-swain.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.londontheatre.co.uk/reviews/my-fair-lady-london-coliseum-review"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "reverify": false
+        },
         {
           "url": "https://theatreandtonic.co.uk/blog/my-fair-lady-pitlochry-festival-theatre-review",
           "host": "theatreandtonic.co.uk",
@@ -361694,8 +362700,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 6,
-            "accepted": 4,
+            "results": 2,
+            "accepted": 2,
             "error": null
           },
           {
@@ -361704,8 +362710,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 4,
-            "accepted": 1,
+            "results": 3,
+            "accepted": 0,
             "error": null
           },
           {
@@ -361714,8 +362720,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
-            "accepted": 2,
+            "results": 0,
+            "accepted": 0,
             "error": null
           },
           {
@@ -361725,7 +362731,7 @@
             "geo": "us",
             "ok": true,
             "results": 4,
-            "accepted": 2,
+            "accepted": 0,
             "error": null
           },
           {
@@ -361734,7 +362740,7 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 2,
             "accepted": 0,
             "error": null
           },
@@ -361751,22 +362757,23 @@
         ],
         "queriesOk": 6,
         "queriesTotal": 6,
-        "resultCount": 9,
+        "resultCount": 2,
         "error": null
       },
       "candidatesRejected": {
-        "count": 958,
+        "count": 1099,
         "byReason": {
-          "aggregator-internal-nav": 533,
-          "not-http-url": 207,
-          "production-database-listing": 32,
-          "aggregator-section-root": 16,
-          "non-review-host": 113,
-          "non-stage-review": 2,
-          "bare-host": 2,
-          "roundup-page": 51,
-          "write-path-blocked": 1,
-          "podcast-episode": 1
+          "non-review-host": 133,
+          "aggregator-internal-nav": 581,
+          "not-http-url": 214,
+          "production-database-listing": 42,
+          "aggregator-section-root": 20,
+          "non-stage-review": 3,
+          "roundup-page": 99,
+          "write-path-blocked": 2,
+          "bare-host": 3,
+          "podcast-episode": 1,
+          "no-review-evidence": 1
         }
       },
       "dedupedVariants": [],
@@ -361780,6 +362787,10 @@
           "publishDate": "2016-09-12"
         },
         {
+          "url": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady",
+          "publishDate": "2022-05-23"
+        },
+        {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-Did-the-New-Cast-of-MY-FAIR-LADY-Have-a-Little-Bit-of-Luck-with-the-Critics-20190128",
           "publishDate": "2019-01-28"
         },
@@ -361790,9 +362801,9 @@
       ],
       "nonReviewCandidates": [
         {
-          "url": "https://www.aussietheatre.com.au/reviews/fair-lady-melbourne-season",
-          "host": "aussietheatre.com.au",
-          "knownOutletId": "aussie-theatre",
+          "url": "https://travelswithjb.com.au/my-fair-lady-review-melbourne",
+          "host": "travelswithjb.com.au",
+          "knownOutletId": null,
           "serpCensus": true,
           "nonReviewVerdict": "page-date-before-run",
           "nonReviewDetail": "2017-05-18"
@@ -361944,6 +362955,111 @@
         {
           "url": "http://www.smh.com.au/entertainment/stage/my-fair-lady-review-20160907-grap5y.html",
           "host": "smh.com.au",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://theartsdesk.com/theatre/my-fair-lady-london-coliseum-review-tasteful-revival-powered-stirring-performances",
+          "host": "theartsdesk.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://britishtheatre.com/review-my-fair-lady-london-coliseum/",
+          "host": "britishtheatre.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.culturewhisper.com/r/theatre/my_fair_lady_london_coliseum_review/16738",
+          "host": "culturewhisper.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.dailymail.co.uk/tvshowbiz/article-10831289/Diamond-diva-sparkles-Eliza-PATRICK-MARMION-reviews-Fair-Lady.html",
+          "host": "dailymail.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.standard.co.uk/culture/theatre/my-fair-lady-london-coliseum-amara-okereke-bartlett-sher-lincoln-center-b1000979.html",
+          "host": "standard.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2022/may/18/my-fair-lady-review-coliseum-london",
+          "host": "theguardian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/my-fair-lady-review-colisem-amara-okereke-b2082781.html",
+          "host": "independent.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://inews.co.uk/culture/arts/my-fair-lady-london-coliseum-the-breach-rambert-the-best-of-the-weeks-live-reviews-1639966",
+          "host": "inews.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/my-fair-lady-review-london-coliseum-2022-amara-okereke-and-harry-hadden-paton-vanessa-redgrave-bartlett-sher-stephen-k-amos",
+          "host": "thestage.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.tatler.com/article/my-fair-lady-london-coliseum-bartlett-sher-review",
+          "host": "tatler.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.telegraph.co.uk/theatre/what-to-see/fair-lady-coliseum-review-watershed-production-not-benchmark/",
+          "host": "telegraph.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://theatreweekly.com/review-my-fair-lady-at-the-london-coliseum/",
+          "host": "theatreweekly.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.timeout.com/london/theatre/my-fair-lady-review",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thetimes.co.uk/article/my-fair-lady-review-a-bit-more-power-and-it-would-be-really-lovely-gr3sdmnnv",
+          "host": "thetimes.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theupcoming.co.uk/2022/05/20/my-fair-lady-at-the-london-coliseum-theatre-review/",
+          "host": "theupcoming.co.uk",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -362201,13 +363317,6 @@
           "censusGateOn": true
         },
         {
-          "url": "https://travelswithjb.com.au/my-fair-lady-review-melbourne",
-          "host": "travelswithjb.com.au",
-          "priorRun": false,
-          "reason": "unregistered-host",
-          "censusGateOn": true
-        },
-        {
           "url": "https://theatreflections.com/review/my-fair-lady",
           "host": "theatreflections.com",
           "priorRun": false,
@@ -362216,6 +363325,21 @@
         }
       ],
       "ingestResults": [
+        {
+          "url": "https://www.timeout.com/melbourne/theatre/my-fair-lady",
+          "host": "timeout.com",
+          "outletId": "timeout-sydney",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "timeout-edition-mismatch",
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "my-fair-lady-regional-2026: https://www.timeout.com/melbourne/theatre/my-fair-lady is a Time Out city edition with no registered outlet, so it was not filed as Time Out New York/London — register that city's outlet in data/outlet-registry.json and TIMEOUT_CITY_OUTLETS (scripts/lib/review-normalization.js)."
+        },
         {
           "url": "https://www.thetimes.com/culture/theatre-dance/article/my-fair-lady-review-pitlochry-2d82p36vh",
           "host": "thetimes.com",
@@ -362229,7 +363353,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": true,
-          "reason": "⚠️  Bright Data failed: Bright Data HTTP 500: auth_agent_token timeout\n⚠️  outletId drift detected — operator input \"sunday-times\" resolved to \"sunday-times\" but URL domain maps to canonical \"times-uk\". Using URL-derived canonical.\nArticle extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
+          "reason": "⚠️  outletId drift detected — operator input \"sunday-times\" resolved to \"sunday-times\" but URL domain maps to canonical \"times-uk\". Using URL-derived canonical.\nArticle extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
         },
         {
           "url": "https://list.co.uk/news/my-fair-lady-theatre-review-glorious-production-49430",
@@ -362245,21 +363369,6 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "my-fair-lady-regional-2026: https://list.co.uk/news/my-fair-lady-theatre-review-glorious-production-49430 has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
-        },
-        {
-          "url": "https://www.timeout.com/melbourne/theatre/my-fair-lady",
-          "host": "timeout.com",
-          "outletId": "timeout-sydney",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "timeout-edition-mismatch",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "my-fair-lady-regional-2026: https://www.timeout.com/melbourne/theatre/my-fair-lady is a Time Out city edition with no registered outlet, so it was not filed as Time Out New York/London — register that city's outlet in data/outlet-registry.json and TIMEOUT_CITY_OUTLETS (scripts/lib/review-normalization.js)."
         },
         {
           "url": "https://theblurb.com.au/fair-lady-regent-theatre-review",
@@ -362315,13 +363424,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://theblurb.com.au/fair-lady-regent-theatre-review"
-          },
-          {
-            "outletId": "travelswithjb.com.au",
-            "outlet": "travelswithjb.com.au",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://travelswithjb.com.au/my-fair-lady-review-melbourne"
           },
           {
             "outletId": "theatreflections.com",
@@ -362443,13 +363545,6 @@
             "firstSeenAt": "2026-11-30T00:32:59.475Z"
           },
           {
-            "url": "https://travelswithjb.com.au/my-fair-lady-review-melbourne",
-            "outletId": "travelswithjb.com.au",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-02T00:46:53.770Z"
-          },
-          {
             "url": "https://theatreflections.com/review/my-fair-lady",
             "outletId": "theatreflections.com",
             "state": "GAP",
@@ -362474,8 +363569,8 @@
         "censusSchema": 4,
         "excluded": [
           {
-            "url": "https://www.aussietheatre.com.au/reviews/fair-lady-melbourne-season",
-            "host": "aussietheatre.com.au",
+            "url": "https://travelswithjb.com.au/my-fair-lady-review-melbourne",
+            "host": "travelswithjb.com.au",
             "reason": "page-date-before-run"
           },
           {
@@ -362485,9 +363580,9 @@
           }
         ],
         "liveCount": 8,
-        "candidateCount": 17
+        "candidateCount": 16
       },
-      "computedAt": "2026-12-02T16:44:24.556Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "my-first-ex-husband-off-broadway-2025",
@@ -408217,6 +409312,45 @@
       "computedAt": "2026-10-31T17:07:08.919Z"
     },
     {
+      "showId": "playhouse-creatures-off-west-end-2025",
+      "title": "Playhouse Creatures",
+      "openingDate": null,
+      "status": "closed",
+      "category": "off-west-end",
+      "previewsStartDate": "2025-03-15",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-03T05:02:42.925Z"
+    },
+    {
       "showId": "playing-shylock-off-broadway-2025",
       "title": "Playing Shylock",
       "openingDate": "2025-10-25",
@@ -436430,74 +437564,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"SACRIFICES: The Musical\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"SACRIFICES: The Musical\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"SACRIFICES: The Musical\" review angel",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "SACRIFICES: The Musical Angel Orensanz Foundation review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "SACRIFICES: The Musical Angel Orensanz Foundation review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "SACRIFICES: The Musical Angel Orensanz Foundation review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 5,
-        "byReason": {
-          "aggregator-internal-nav": 1,
-          "non-review-host": 2,
-          "non-stage-review": 1,
-          "bare-host": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -436511,7 +437583,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-03T01:18:21.596Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "sacrilegious-off-west-end-2026",
@@ -437347,7 +438419,6 @@
         "https://observer.com/2018/09/samson-et-dalila-review-met-orgy-still-boring/",
         "http://operawire.com/metropolitan-opera-2018-19-review-samson-et-dalila/",
         "https://www.broadwayworld.com/bwwopera/article/Review-Big-Voices-Raise-Temperature-of-Mets-SAMSON-ET-DALILA-20261129",
-        "https://www.fandango.com/critic-reviews",
         "https://newyorkclassicalreview.com/2026/11/powerful-singing-visual-spectacle-overcomes-staging-lapses-in-mets-samson-et-dalila-revival/",
         "https://aftercurtain.com/shows/operas/samson-et-dalila",
         "https://bachtrack.com/review-samson-dalila-hilley-akhmetshina-metropolitan-opera-new-york-november-2026",
@@ -437395,18 +438466,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/read-the-reviews-for-the-metropolitan-operas-new-samson-et-dalila"
-            }
-          ]
-        },
-        {
-          "url": "https://www.fandango.com/critic-reviews",
-          "host": "fandango.com",
-          "knownOutletId": "fandango",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
             }
           ]
         },
@@ -437494,81 +438553,18 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Samson et Dalila\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Samson et Dalila\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Samson et Dalila\" review metropolitan",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Samson et Dalila Metropolitan Opera House review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Samson et Dalila Metropolitan Opera House review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Samson et Dalila Metropolitan Opera House review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 126,
+        "count": 112,
         "byReason": {
+          "non-review-host": 23,
           "aggregator-internal-nav": 63,
           "not-http-url": 9,
           "production-database-listing": 12,
           "aggregator-section-root": 4,
-          "non-review-host": 28,
-          "non-stage-review": 2,
-          "bare-host": 3,
-          "no-review-evidence": 1,
-          "show-listing-page": 1,
-          "census-junk-host": 1,
-          "ticketing-listing": 1,
-          "stored-date-before-production": 1
+          "non-stage-review": 1
         }
       },
       "dedupedVariants": [],
@@ -437611,21 +438607,6 @@
         }
       ],
       "ingestResults": [
-        {
-          "url": "https://www.fandango.com/critic-reviews",
-          "host": "fandango.com",
-          "outletId": "fandango",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=fandango.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
-        },
         {
           "url": "https://bachtrack.com/review-samson-dalila-hilley-akhmetshina-metropolitan-opera-new-york-november-2026",
           "host": "bachtrack.com",
@@ -437677,13 +438658,6 @@
         "verdict": "incomplete",
         "missing": [
           {
-            "outletId": "fandango",
-            "outlet": "fandango",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.fandango.com/critic-reviews"
-          },
-          {
             "outletId": "aftercurtain.com",
             "outlet": "aftercurtain.com",
             "critic": "Unknown",
@@ -437734,13 +438708,6 @@
             "firstSeenAt": "2026-11-29T00:39:01.940Z"
           },
           {
-            "url": "https://www.fandango.com/critic-reviews",
-            "outletId": "fandango",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-03T01:18:21.596Z"
-          },
-          {
             "url": "https://aftercurtain.com/shows/operas/samson-et-dalila",
             "outletId": "aftercurtain.com",
             "state": "GAP",
@@ -437779,9 +438746,9 @@
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 2,
-        "candidateCount": 7
+        "candidateCount": 6
       },
-      "computedAt": "2026-12-03T01:18:21.596Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "sandra-off-broadway-2022",
@@ -484897,6 +485864,45 @@
       "computedAt": "2026-11-08T05:22:49.209Z"
     },
     {
+      "showId": "thanks-for-having-me-off-west-end-2025",
+      "title": "Thanks For Having Me",
+      "openingDate": null,
+      "status": "closed",
+      "category": "off-west-end",
+      "previewsStartDate": "2025-04-07",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-03T05:02:42.925Z"
+    },
+    {
       "showId": "that-bastard-puccini-off-west-end-2025",
       "title": "That Bastard, Puccini!",
       "openingDate": "2025-07-15",
@@ -505627,8 +506633,13 @@
           "venue": "American Irish Historical Society"
         }
       ],
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-THE-DEAD-1904-at-the-Irish-Rep-20241127"
+      ],
       "aggregatorListedUrls": [
+        "https://nystagereview.com/2024/11/26/the-dead-1904-james-joyce-and-the-living-2024/",
+        "https://nystagereview.com/2024/11/26/the-dead-1904-irish-rep-brings-james-joyce-adaptation-home-to-new-york-for-the-holidays/",
+        "https://culturesauce.com/2024/11/26/the-dead-1904-joyce-off-broadway-review-irish-rep/",
         "https://pagesonstages.com/2026/12/01/the-dead-1904/",
         "http://www.nytimes.com/2016/12/08/theater/the-dead-1904-review.html",
         "https://www.timeout.com/newyork/blog/theater-review-the-dead-1904-invites-audiences-to-a-joycean-party-120816",
@@ -505638,12 +506649,9 @@
         "http://www.theatermania.com/off-broadway/reviews/the-dead-1904_83329.html",
         "https://www.theatermania.com/off-broadway/reviews/a-holiday-party-turns-political-in-the-dead-1904_87180.html",
         "http://www.talkinbroadway.com/page/ob/12_09_16.html",
-        "https://nystagereview.com/2024/11/26/the-dead-1904-james-joyce-and-the-living-2024/",
         "http://nystagereview.com/2018/11/29/the-dead-1904-dubliner-sisters-invite-you-to-an-immersive-christmas-dinner/",
-        "https://nystagereview.com/2024/11/26/the-dead-1904-irish-rep-brings-james-joyce-adaptation-home-to-new-york-for-the-holidays/",
         "https://stagebuddy.com/theater/theater-review/review-dead-1904",
         "https://cititour.com/NYC_Broadway/The-Dead-1904/924",
-        "https://culturesauce.com/2024/11/26/the-dead-1904-joyce-off-broadway-review-irish-rep/",
         "http://www.northjersey.com/story/entertainment/theater/2016/12/09/theater-review-home-dead/95105558/",
         "https://www.theepochtimes.com/theater-review-the-dead-1904_2377184.html",
         "http://www.adriandimanlig.com/the-hangover-report-irish-reps-immersive-the-dead-1904-gently-and-richly-engages-all-the-senses/",
@@ -505651,6 +506659,8 @@
         "http://www.villagevoice.com/arts/better-off-read-immersive-theater-and-joyce-make-for-odd-bedfellows-9453852",
         "https://www.metro.us/things-to-do/new-york/review-the-dead-1904-immersive-theater",
         "https://noproscenium.com/a-gentle-reawakening-of-christmas-past-in-the-dead-1904-review-8147d416e517",
+        "https://www.talkinbroadway.com/page/ob/12_01_26.html",
+        "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670",
         "https://airmail.news/arts-intel/events/the-dead-1904",
         "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
         "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/dead-1904-954670/",
@@ -505658,7 +506668,6 @@
         "https://didtheylikeit.com/shows/review-39/the-dead-1904-brings-existential-unease-to-the-party/",
         "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep/",
         "https://www.noproscenium.com/a-gentle-reawakening-of-christmas-past-in-the-dead-1904-review/",
-        "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670",
         "https://exeuntnyc.com/reviews/review-dead-1904-irish-rep/",
         "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-2"
       ],
@@ -505791,6 +506800,10 @@
             {
               "source": "show-score",
               "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-dead-1904"
+            },
+            {
+              "source": "serp-census",
+              "sourceUrl": null
             }
           ],
           "priorRun": true,
@@ -505901,6 +506914,18 @@
           "priorRunSource": "show-score-tile-date"
         },
         {
+          "url": "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
           "url": "https://airmail.news/arts-intel/events/the-dead-1904",
           "host": "airmail.news",
           "knownOutletId": "airmail",
@@ -505985,18 +507010,6 @@
           ]
         },
         {
-          "url": "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670",
-          "host": "hollywoodreporter.com",
-          "knownOutletId": "hollywood-reporter",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
           "url": "https://exeuntnyc.com/reviews/review-dead-1904-irish-rep/",
           "host": "exeuntnyc.com",
           "knownOutletId": "exeunt-magazine",
@@ -506050,10 +507063,20 @@
           ],
           "sources": [
             {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-DEAD-1904-at-the-Irish-Rep-20241127"
+            },
+            {
               "source": "show-score",
               "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-dead-1904"
+            },
+            {
+              "source": "serp-census",
+              "sourceUrl": null
             }
           ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "reverify": false
         },
         {
@@ -506078,10 +507101,16 @@
           ],
           "sources": [
             {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-DEAD-1904-at-the-Irish-Rep-20241127"
+            },
+            {
               "source": "show-score",
               "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-dead-1904"
             }
           ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "reverify": false
         },
         {
@@ -506106,24 +507135,113 @@
           ],
           "sources": [
             {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-DEAD-1904-at-the-Irish-Rep-20241127"
+            },
+            {
               "source": "show-score",
               "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-dead-1904"
             }
           ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "reverify": false
         }
       ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Dead, 1904\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Dead, 1904\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Dead, 1904\" review american",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"The Dead, 1904\" Muldoon review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Dead, 1904 American Irish Historical Society review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Dead, 1904 American Irish Historical Society review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Dead, 1904 American Irish Historical Society review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 292,
+        "byReason": {
+          "non-review-host": 32,
+          "aggregator-internal-nav": 200,
+          "not-http-url": 50,
+          "aggregator-section-root": 4,
+          "non-stage-review": 1,
+          "roundup-page": 2,
+          "bare-host": 1,
+          "podcast-episode": 1,
+          "show-listing-page": 1
+        }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-THE-DEAD-1904-at-the-Irish-Rep-20241127",
+          "publishDate": "2024-11-27"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
@@ -506263,24 +507381,39 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/dead-1904-954670/",
-          "host": "hollywoodreporter.com",
-          "outletId": "hollywood-reporter",
+          "url": "https://airmail.news/arts-intel/events/the-dead-1904",
+          "host": "airmail.news",
+          "outletId": "airmail",
           "provisional": false,
           "ok": false,
           "noop": true,
           "conflict": false,
           "conflictReason": null,
           "expected": true,
-          "expectedReason": "pre-opening-non-review",
+          "expectedReason": "publish-date-unresolved",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "the-dead-1904-off-broadway-2026: https://www.hollywoodreporter.com/lifestyle/lifestyle-news/dead-1904-954670/ is dated before this show's opening on a review outlet and its URL has no review/critic word, so it was read as a pre-opening news, feature or interview page (BRO-6588, non-review-url-patterns.js preOpeningNonReviewReason). Expected rejection; if it IS an early-published review, ingest it with --allow-non-review-url."
+          "reason": "the-dead-1904-off-broadway-2026: https://airmail.news/arts-intel/events/the-dead-1904 has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
         },
         {
-          "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
-          "host": "culturesauce.com",
-          "outletId": "culturesauce",
+          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-5",
+          "host": "newyorker.com",
+          "outletId": "newyorker",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "publish-date-unresolved",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "the-dead-1904-off-broadway-2026: https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-5 has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
+        },
+        {
+          "url": "https://didtheylikeit.com/shows/review-39/the-dead-1904-brings-existential-unease-to-the-party/",
+          "host": "didtheylikeit.com",
+          "outletId": "dtli",
           "provisional": false,
           "ok": false,
           "noop": false,
@@ -506290,12 +507423,12 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "❌ Refusing to ingest — collision with culturesauce--thom-geier.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://culturesauce.com/2024/11/26/the-dead-1904-joyce-off-broadway-review-irish-rep/\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongProductionAutoCleared\": false\n  },\n  \"existingPublishDate\": \"2024-11-26\",\n  \"incomingUrl\": \"https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep\",\n  \"incomingPublishDate\": \"2024-11-26\"\n}\n\nManual remediation required: rename or clear the existing file."
+          "reason": "[review-write-guard] date-implausible: the-dead-1904-off-broadway-2026/dtli--unknown.json → quarantined to _pending/the-dead-1904-off-broadway-2026/dtli--unknown.json (3634d before earliest date, not within priorRuns)\n\n❌ Write-guard refused the write — nothing changed on disk (date_implausible)\n   quarantined to: /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/_pending/the-dead-1904-off-broadway-2026/dtli--unknown.json"
         },
         {
-          "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep/",
-          "host": "culturesauce.com",
-          "outletId": "culturesauce",
+          "url": "https://exeuntnyc.com/reviews/review-dead-1904-irish-rep/",
+          "host": "exeuntnyc.com",
+          "outletId": "exeunt-magazine",
           "provisional": false,
           "ok": false,
           "noop": false,
@@ -506305,7 +507438,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "❌ Refusing to ingest — collision with culturesauce--thom-geier.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://culturesauce.com/2024/11/26/the-dead-1904-joyce-off-broadway-review-irish-rep/\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongProductionAutoCleared\": false\n  },\n  \"existingPublishDate\": \"2024-11-26\",\n  \"incomingUrl\": \"https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep/\",\n  \"incomingPublishDate\": \"2024-11-26\"\n}\n\nManual remediation required: rename or clear the existing file."
+          "reason": "[review-write-guard] date-implausible: the-dead-1904-off-broadway-2026/exeunt-magazine--cameron-kelsall.json → quarantined to _pending/the-dead-1904-off-broadway-2026/exeunt-magazine--cameron-kelsall.json (2871d before earliest date, not within priorRuns)\n\n❌ Write-guard refused the write — nothing changed on disk (date_implausible)\n   quarantined to: /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/_pending/the-dead-1904-off-broadway-2026/exeunt-magazine--cameron-kelsall.json"
         },
         {
           "url": "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670",
@@ -506321,48 +507454,40 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
-        },
-        {
-          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-2",
-          "host": "newyorker.com",
-          "outletId": "newyorker",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "publish-date-unresolved",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "the-dead-1904-off-broadway-2026: https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-2 has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
         }
       ],
       "ingestSkippedByCap": [
         {
-          "url": "https://airmail.news/arts-intel/events/the-dead-1904",
-          "host": "airmail.news",
-          "outletId": "airmail"
+          "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
+          "host": "culturesauce.com",
+          "outletId": "culturesauce"
         },
         {
-          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-5",
+          "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/dead-1904-954670/",
+          "host": "hollywoodreporter.com",
+          "outletId": "hollywood-reporter"
+        },
+        {
+          "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep/",
+          "host": "culturesauce.com",
+          "outletId": "culturesauce"
+        },
+        {
+          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-2",
           "host": "newyorker.com",
           "outletId": "newyorker"
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/review-39/the-dead-1904-brings-existential-unease-to-the-party/",
-          "host": "didtheylikeit.com",
-          "outletId": "dtli"
-        },
-        {
-          "url": "https://exeuntnyc.com/reviews/review-dead-1904-irish-rep/",
-          "host": "exeuntnyc.com",
-          "outletId": "exeunt-magazine"
         }
       ],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "hollywood-reporter",
+            "outlet": "hollywood-reporter",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670"
+          },
           {
             "outletId": "airmail",
             "outlet": "airmail",
@@ -506406,13 +507531,6 @@
             "url": "https://www.noproscenium.com/a-gentle-reawakening-of-christmas-past-in-the-dead-1904-review/"
           },
           {
-            "outletId": "hollywood-reporter",
-            "outlet": "hollywood-reporter",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670"
-          },
-          {
             "outletId": "exeunt-magazine",
             "outlet": "exeunt-magazine",
             "critic": "Unknown",
@@ -506442,6 +507560,19 @@
             "outletId": "pagesonstages.com",
             "state": "live",
             "firstSeenAt": "2026-12-02T12:48:43.523Z"
+          },
+          {
+            "url": "https://www.talkinbroadway.com/page/ob/12_01_26.html",
+            "outletId": "talkinbroadway.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-03T05:02:42.925Z"
+          },
+          {
+            "url": "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670",
+            "outletId": "hollywood-reporter",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-11-25T20:52:54.376Z"
           },
           {
             "url": "https://airmail.news/arts-intel/events/the-dead-1904",
@@ -506493,13 +507624,6 @@
             "firstSeenAt": "2026-11-26T17:54:49.955Z"
           },
           {
-            "url": "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670",
-            "outletId": "hollywood-reporter",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-25T20:52:54.376Z"
-          },
-          {
             "url": "https://exeuntnyc.com/reviews/review-dead-1904-irish-rep/",
             "outletId": "exeunt-magazine",
             "state": "GAP",
@@ -506515,27 +507639,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://nystagereview.com/2024/11/26/the-dead-1904-james-joyce-and-the-living-2024/",
-            "host": "nystagereview.com",
-            "reason": "collected-and-excluded"
-          },
-          {
-            "url": "https://nystagereview.com/2024/11/26/the-dead-1904-irish-rep-brings-james-joyce-adaptation-home-to-new-york-for-the-holidays/",
-            "host": "nystagereview.com",
-            "reason": "collected-and-excluded"
-          },
-          {
-            "url": "https://culturesauce.com/2024/11/26/the-dead-1904-joyce-off-broadway-review-irish-rep/",
-            "host": "culturesauce.com",
-            "reason": "collected-and-excluded"
-          }
-        ],
-        "liveCount": 1,
-        "candidateCount": 8
+        "excluded": [],
+        "liveCount": 2,
+        "candidateCount": 9
       },
-      "computedAt": "2026-12-02T23:35:53.088Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "the-deep-blue-sea-west-end-2025",
@@ -515129,19 +516237,20 @@
         "https://www.talkinbroadway.com/page/ob/11_17_26.html",
         "https://www.offoffonline.com/offoffonline/2026/11/13/the-good-thief",
         "https://www.irishcentral.com/opinion/others/the-good-thief-irish-rep",
+        "https://variety.com/legit/reviews/the-good-thief-1200467893",
+        "https://theaterscene.com/reviews/the-good-thief",
         "https://thefrontrowcenter.com/2026/11/the-good-thief",
-        "https://www.nytimes.com/theater/exhibitionist-good-thief-review-hiller",
         "https://theaterpizzazz.com/the-good-thief-a-tour-de-force",
         "https://synthesizer-accordion-e2w3.squarespace.com/the-good-thief-at-irish-rep",
         "https://theaterpizzazz.com/the-good-thief-a-tour-de-force/",
         "https://www.theatermania.com/news/the-good-thief_1288/",
-        "https://variety.com/legit/reviews/the-good-thief-1200467893",
         "https://variety.com/legit/reviews/the-good-thief-4-1200552978",
         "https://variety.com/legit/reviews/the-good-thief-2-1200543605",
         "https://www.flyonthewalltheatre.ca/the-good-thief-20192022",
         "https://www.houstonpress.com/arts/the-good-thief-a-powerful-one-man-drama-when-predator-becomes-prey-6392759/",
         "https://flixrec.tv/movies/details/the-good-thief-6016",
-        "https://www.theatermania.com/news/christopher-fitzgerald-to-star-in-the-good-thief-as-part-of-irish-rep-season_1845279/"
+        "https://www.theatermania.com/news/christopher-fitzgerald-to-star-in-the-good-thief-as-part-of-irish-rep-season_1845279/",
+        "https://www.nytimes.com/theater/exhibitionist-good-thief-review-hiller"
       ],
       "dirFiles": 17,
       "dirClean": 12,
@@ -515244,10 +516353,6 @@
         {
           "host": "tawkofnewyawk.com",
           "count": 1
-        },
-        {
-          "host": "theaterscene.com",
-          "count": 1
         }
       ],
       "flaggedMisses": [
@@ -515275,10 +516380,6 @@
             {
               "source": "show-score",
               "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-good-thief"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
             }
           ],
           "listingDate": "2026-11-17",
@@ -515328,8 +516429,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 4,
-            "accepted": 3,
+            "results": 3,
+            "accepted": 0,
             "error": null
           },
           {
@@ -515338,7 +516439,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 2,
             "accepted": 2,
             "error": null
           },
@@ -515348,8 +516449,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 4,
-            "accepted": 2,
+            "results": 2,
+            "accepted": 0,
             "error": null
           },
           {
@@ -515358,8 +516459,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 5,
-            "accepted": 0,
+            "results": 6,
+            "accepted": 1,
             "error": null
           },
           {
@@ -515369,7 +516470,7 @@
             "geo": "us",
             "ok": true,
             "results": 4,
-            "accepted": 0,
+            "accepted": 2,
             "error": null
           },
           {
@@ -515385,22 +516486,23 @@
         ],
         "queriesOk": 6,
         "queriesTotal": 6,
-        "resultCount": 7,
+        "resultCount": 5,
         "error": null
       },
       "candidatesRejected": {
-        "count": 293,
+        "count": 299,
         "byReason": {
-          "aggregator-internal-nav": 197,
+          "non-review-host": 34,
+          "census-junk-host": 2,
+          "aggregator-internal-nav": 199,
           "not-http-url": 52,
           "aggregator-section-root": 4,
-          "non-review-host": 31,
-          "non-stage-review": 1,
-          "roundup-page": 2,
+          "roundup-page": 3,
           "podcast-episode": 1,
+          "no-review-evidence": 1,
           "review-index-page": 1,
-          "show-listing-page": 3,
-          "static-asset": 1
+          "tag-index-page": 1,
+          "licensing-listing": 1
         }
       },
       "dedupedVariants": [],
@@ -515424,21 +516526,6 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.theatermania.com/news/christopher-fitzgerald-to-star-in-the-good-thief-as-part-of-irish-rep-season_1845279/",
-          "host": "theatermania.com",
-          "outletId": "theatermania",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "⊘ url kept: dropping fullText merged from refused https://www.theatermania.com/news/christopher-fitzgerald-to-star-in-the-good-thief-as-part-of-irish-rep-season_1845279/ on /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/the-good-thief-off-broadway-2026/theatermania--linda-buchwald.json\n  ⊘ url kept: dropping textFetchedAt merged from refused https://www.theatermania.com/news/christopher-fitzgerald-to-star-in-the-good-thief-as-part-of-irish-rep-season_1845279/ on /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/the-good-thief-off-broadway-2026/theatermania--linda"
-        },
-        {
           "url": "https://variety.com/legit/reviews/the-good-thief-1200467893",
           "host": "variety.com",
           "outletId": "variety",
@@ -515451,7 +516538,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\n⚠️  Bright Data failed: Bright Data HTTP 500: auth_agent_token timeout\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         },
         {
           "url": "https://variety.com/legit/reviews/the-good-thief-4-1200552978",
@@ -515497,6 +516584,21 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "the-good-thief-off-broadway-2026: https://www.houstonpress.com/arts/the-good-thief-a-powerful-one-man-drama-when-predator-becomes-prey-6392759/ dated 2014-01-31, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+        },
+        {
+          "url": "https://www.theatermania.com/news/christopher-fitzgerald-to-star-in-the-good-thief-as-part-of-irish-rep-season_1845279/",
+          "host": "theatermania.com",
+          "outletId": "theatermania",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "⊘ url kept: dropping fullText merged from refused https://www.theatermania.com/news/christopher-fitzgerald-to-star-in-the-good-thief-as-part-of-irish-rep-season_1845279/ on /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/the-good-thief-off-broadway-2026/theatermania--linda-buchwald.json\n  ⊘ url kept: dropping textFetchedAt merged from refused https://www.theatermania.com/news/christopher-fitzgerald-to-star-in-the-good-thief-as-part-of-irish-rep-season_1845279/ on /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/the-good-thief-off-broadway-2026/theatermania--linda"
         }
       ],
       "ingestSkippedByCap": [],
@@ -515614,6 +516716,12 @@
             "firstSeenAt": "2026-11-21T21:34:55.343Z"
           },
           {
+            "url": "https://theaterscene.com/reviews/the-good-thief",
+            "outletId": "theaterscene.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-03T05:02:42.925Z"
+          },
+          {
             "url": "https://thefrontrowcenter.com/2026/11/the-good-thief",
             "outletId": "thefrontrowcenter.com",
             "state": "live",
@@ -515709,10 +516817,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 8,
-        "candidateCount": 15
+        "liveCount": 9,
+        "candidateCount": 16
       },
-      "computedAt": "2026-12-02T16:44:24.556Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "the-goodbye-girl-off-broadway-2023",
@@ -529996,8 +531104,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -530040,16 +531147,86 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Jungle Book\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Jungle Book\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Jungle Book\" review national",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"The Jungle Book\" Rubasingham review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Jungle Book National Theatre (Olivier) review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Jungle Book National Theatre (Olivier) review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Jungle Book National Theatre (Olivier) review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 282,
+        "count": 297,
         "byReason": {
-          "aggregator-internal-nav": 202,
-          "not-http-url": 47,
+          "non-review-host": 38,
+          "aggregator-internal-nav": 200,
+          "not-http-url": 51,
           "aggregator-section-root": 4,
-          "non-review-host": 29
+          "roundup-page": 2,
+          "bare-host": 1,
+          "no-review-evidence": 1
         }
       },
       "dedupedVariants": [],
@@ -530180,7 +531357,7 @@
         "liveCount": 18,
         "candidateCount": 18
       },
-      "computedAt": "2026-12-02T23:35:53.088Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "the-karate-kid-the-musical-west-end-2026",
@@ -571331,9 +572508,6 @@
         "https://theatreandtonic.co.uk/blog/the-silence-and-the-noise-park-theatre-london-review",
         "https://liamodell.com/2026/11/28/the-silence-and-the-noise-review-park-theatre-finsbury-london-papatango-tom-powell/",
         "https://www.allthatdazzles.co.uk/post/review-the-silence-and-the-noise-park-theatre",
-        "https://theatreandtonic.co.uk/blog/review-the-silence-and-the-noise-by-tom-powell",
-        "https://www.timeout.com/london/theatre/the-silence-and-the-noise",
-        "https://www.theartsdispatch.com/the-silence-and-the-noise-review",
         "https://www.thestage.co.uk/reviews/the-silence-and-the-noise-review-park-theatre-london-tom-powell",
         "https://www.broadwayworld.com/westend/article/Review-THE-SILENCE-AND-THE-NOISE-Park-Theatre-20261127",
         "https://www.londontheatre1.com/reviews/the-silence-and-the-noise-park-theatre/",
@@ -571396,40 +572570,6 @@
       ],
       "flaggedMisses": [
         {
-          "url": "https://www.theartsdispatch.com/the-silence-and-the-noise-review",
-          "host": "theartsdispatch.com",
-          "knownOutletId": "theartsdispatch",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "theartsdispatch--unknown.json",
-              "flag": "duplicate",
-              "urlInDir": "https://www.theartsdispatch.com/the-silence-and-the-noise-review"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "duplicateOf"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "duplicate-of-held"
-          ],
-          "copyOfLiveReview": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
-        {
           "url": "https://www.bristol247.com/culture/theatre/review-the-silence-and-the-noise-the-weston-studio-bristol-old-vic-sharp-and-well-paced-but-lacks-some-subtlety/",
           "host": "bristol247.com",
           "knownOutletId": "bristol247",
@@ -571475,8 +572615,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -571511,83 +572650,14 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Silence And The Noise\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Silence And The Noise\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Silence And The Noise Park Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Silence And The Noise Park Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Silence And The Noise Park Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 3,
-            "error": null
-          }
-        ],
-        "queriesOk": 4,
-        "queriesTotal": 4,
-        "resultCount": 7,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 6,
-        "byReason": {
-          "non-review-host": 3,
-          "roundup-page": 1,
-          "tag-index-page": 1,
-          "census-junk-host": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.timeout.com/london/theatre/the-silence-and-the-noise",
-          "host": "timeout.com",
-          "knownOutletId": "timeout-london",
-          "nonReviewVerdict": "timeout-listing-blurb",
-          "nonReviewDetail": "unauthored-and-pre-opening"
-        },
-        {
-          "url": "https://theatreandtonic.co.uk/blog/review-the-silence-and-the-noise-by-tom-powell",
-          "host": "theatreandtonic.co.uk",
-          "knownOutletId": "theatreandtonic",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2023-11-27"
-        }
-      ],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "weIngestBlocked": [
@@ -571769,27 +572839,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.timeout.com/london/theatre/the-silence-and-the-noise",
-            "host": "timeout.com",
-            "reason": "timeout-listing-blurb"
-          },
-          {
-            "url": "https://theatreandtonic.co.uk/blog/review-the-silence-and-the-noise-by-tom-powell",
-            "host": "theatreandtonic.co.uk",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://www.theartsdispatch.com/the-silence-and-the-noise-review",
-            "host": "theartsdispatch.com",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 13,
         "candidateCount": 16
       },
-      "computedAt": "2026-12-03T01:18:21.596Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "the-singularity-play-regional-2024",
@@ -572667,14 +573721,17 @@
       "previewsStartDate": "2026-11-21",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.london-unattached.com/the-snowman-2026-peacock-theatre/",
-        "https://thespyinthestalls.com/2026/11/the-snowman-4",
-        "https://www.londontheatre1.com/reviews/the-snowman-2026-peacock-theatre",
         "https://www.allthatdazzles.co.uk/post/review-the-snowman-peacock-theatre",
+        "https://www.theguardian.com/stage/2026/nov/29/the-snowman-raymond-briggs-peacock-theatre-london",
+        "https://thespyinthestalls.com/2026/11/the-snowman-4",
+        "https://www.pinkprincetheatre.com/post/review-the-snowman-the-peacock-theatre",
+        "https://www.londontheatre1.com/reviews/childrenstheatre/5-star-review-the-snowman-peacock-theatre/",
+        "https://www.timewellspentmag.com/post/review-the-snowman-peacock-theatre",
+        "https://theatreandtonic.co.uk/blog/the-snowman-peacock-theatre-review",
+        "https://www.london-unattached.com/the-snowman-2026-peacock-theatre/",
+        "https://www.londontheatre1.com/reviews/the-snowman-2026-peacock-theatre",
         "https://www.thereviewshub.com/2026-the-snowman-peacock-theatre-london-2/",
         "https://www.londontheatre.co.uk/reviews/the-snowman-review-peacock-theatre-2026",
-        "https://www.londontheatre1.com/reviews/childrenstheatre/5-star-review-the-snowman-peacock-theatre/",
-        "https://www.theguardian.com/stage/2026/nov/29/the-snowman-raymond-briggs-peacock-theatre-london",
         "https://ayoungishperspective.co.uk/2026/11/28/review-the-snowman-2",
         "https://kiddoadventures.com/2026/11/28/the-snowman-peacock-theatre-london-new-production-2026-review/",
         "https://www.indielondon.co.uk/Theatre-Review/the-snowman-peacock-theatre-review/",
@@ -572833,8 +573890,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -572864,14 +573920,100 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Snowman\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Snowman\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Snowman\" review peacock",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Snowman Peacock Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 6,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Snowman Peacock Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 6,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Snowman Peacock Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 7,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 6,
+        "byReason": {
+          "non-review-host": 5,
+          "stored-date-before-production": 1
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.pinkprincetheatre.com/post/review-the-snowman-the-peacock-theatre",
+          "host": "pinkprincetheatre.com",
+          "knownOutletId": "pinkprincetheatre",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2023-11-26"
+        },
+        {
+          "url": "https://www.timewellspentmag.com/post/review-the-snowman-peacock-theatre",
+          "host": "timewellspentmag.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2025-11-23"
+        },
+        {
+          "url": "https://theatreandtonic.co.uk/blog/the-snowman-peacock-theatre-review",
+          "host": "theatreandtonic.co.uk",
+          "knownOutletId": "theatreandtonic",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2023-11-19"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
@@ -572926,14 +574068,14 @@
           "outletId": "abundantart",
           "provisional": false,
           "ok": false,
-          "noop": false,
+          "noop": true,
           "conflict": false,
           "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=abundantart.net): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "the-snowman-off-west-end-2026: https://www.abundantart.net/review/the-snowman-sadlers-wells-review dated 2021-12-14, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://www.islingtontribune.co.uk/article/review-the-snowman-at-peacock-theatre",
@@ -573031,8 +574173,14 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.london-unattached.com/the-snowman-2026-peacock-theatre/",
-            "outletId": "london-unattached.com",
+            "url": "https://www.allthatdazzles.co.uk/post/review-the-snowman-peacock-theatre",
+            "outletId": "allthatdazzles.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-11-29T09:43:59.702Z"
+          },
+          {
+            "url": "https://www.theguardian.com/stage/2026/nov/29/the-snowman-raymond-briggs-peacock-theatre-london",
+            "outletId": "theguardian.com",
             "state": "live",
             "firstSeenAt": "2026-11-29T23:09:04.155Z"
           },
@@ -573043,16 +574191,22 @@
             "firstSeenAt": "2026-11-29T23:09:04.155Z"
           },
           {
+            "url": "https://www.londontheatre1.com/reviews/childrenstheatre/5-star-review-the-snowman-peacock-theatre/",
+            "outletId": "londontheatre1.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-01T08:36:22.311Z"
+          },
+          {
+            "url": "https://www.london-unattached.com/the-snowman-2026-peacock-theatre/",
+            "outletId": "london-unattached.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-29T23:09:04.155Z"
+          },
+          {
             "url": "https://www.londontheatre1.com/reviews/the-snowman-2026-peacock-theatre",
             "outletId": "londontheatre1.com",
             "state": "live",
             "firstSeenAt": "2026-11-30T11:19:13.822Z"
-          },
-          {
-            "url": "https://www.allthatdazzles.co.uk/post/review-the-snowman-peacock-theatre",
-            "outletId": "allthatdazzles.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-11-29T09:43:59.702Z"
           },
           {
             "url": "https://www.thereviewshub.com/2026-the-snowman-peacock-theatre-london-2/",
@@ -573065,18 +574219,6 @@
             "outletId": "londontheatre.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-01T00:08:24.510Z"
-          },
-          {
-            "url": "https://www.londontheatre1.com/reviews/childrenstheatre/5-star-review-the-snowman-peacock-theatre/",
-            "outletId": "londontheatre1.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-01T08:36:22.311Z"
-          },
-          {
-            "url": "https://www.theguardian.com/stage/2026/nov/29/the-snowman-raymond-briggs-peacock-theatre-london",
-            "outletId": "theguardian.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-29T23:09:04.155Z"
           },
           {
             "url": "https://ayoungishperspective.co.uk/2026/11/28/review-the-snowman-2",
@@ -573134,11 +574276,27 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.pinkprincetheatre.com/post/review-the-snowman-the-peacock-theatre",
+            "host": "pinkprincetheatre.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://www.timewellspentmag.com/post/review-the-snowman-peacock-theatre",
+            "host": "timewellspentmag.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://theatreandtonic.co.uk/blog/the-snowman-peacock-theatre-review",
+            "host": "theatreandtonic.co.uk",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 9,
         "candidateCount": 14
       },
-      "computedAt": "2026-12-03T01:18:21.596Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "the-sound-inside-2019",
@@ -596157,7 +597315,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-03T01:18:21.596Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "toc-toc-off-broadway-2026",
@@ -601725,75 +602883,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Trilogies: Triathlon\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Trilogies: Triathlon\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Trilogies: Triathlon\" review culture",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Trilogies: Triathlon Culture Club review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Trilogies: Triathlon Culture Club review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Trilogies: Triathlon Culture Club review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 12,
-        "byReason": {
-          "aggregator-internal-nav": 3,
-          "non-review-host": 6,
-          "bare-host": 1,
-          "venue-production-page": 1,
-          "census-junk-host": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -601835,7 +602930,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-03T01:18:21.596Z"
+      "computedAt": "2026-12-03T05:02:42.925Z"
     },
     {
       "showId": "tristan-and-yseult-off-broadway-2026",
@@ -639698,28 +640793,30 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-03T03:44:54.039Z",
+    "at": "2026-12-03T05:02:42.924Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "potus-off-broadway-2026",
-      "cinderella-lyric-hammersmith-off-west-end-2026",
-      "the-lion-king-regional-2026"
+      "my-fair-lady-regional-2026",
+      "the-good-thief-off-broadway-2026",
+      "fiddler-on-the-roof-regional-2026",
+      "dead-girls-quinceanera-regional-2026",
+      "dial-m-for-murder-regional-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "speed-off-west-end-2025",
-      "ghosts-off-west-end-2025"
+      "thanks-for-having-me-off-west-end-2025",
+      "playhouse-creatures-off-west-end-2025"
     ],
-    "neverAuditedDueAtStart": 36,
+    "neverAuditedDueAtStart": 34,
     "oldestDueRowAtStart": {
       "showId": "dead-girls-quinceanera-regional-2026",
       "computedAt": "2026-11-01T00:22:16.175Z",
-      "ageHours": 771
+      "ageHours": 772.3
     },
     "oldestDueRowAfterRun": {
-      "showId": "dead-girls-quinceanera-regional-2026",
-      "computedAt": "2026-11-01T00:22:16.175Z",
-      "ageHours": 771.4
+      "showId": "monsters-of-the-villa-diodati-regional-2026",
+      "computedAt": "2026-11-02T03:05:16.434Z",
+      "ageHours": 746
     }
   }
 }
