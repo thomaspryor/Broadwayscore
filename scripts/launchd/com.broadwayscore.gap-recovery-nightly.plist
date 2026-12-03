@@ -24,8 +24,9 @@
          && so a refused sync never runs stale code (the digest then says the
          job did not run).
 
-         Ceilings (first week, plan item 8): 60 accepted reviews per night,
-         25 Bright Data requests, 60 searches, 90-minute budget. Edit the
+         Ceilings (raised 2026-12-03 from the first-week 60/25/60): 200 accepted
+         reviews per night, 25 Bright Data requests, 500 searches (owner-approved
+         ~$10/month), 90-minute budget. Edit the
          EnvironmentVariables below and re-install to change them.
          Kill switch: touch ~/.broadwayscore-state/gap-recovery-disabled
          (or set GAP_RECOVERY_DISABLED=1 below).
@@ -53,7 +54,7 @@
         <string>200</string>
         <key>BD_REQ_BUDGET</key>
         <string>25</string>
-        <!-- 2026-12-03 owner-approved: ~500 paid searches a night (~$10/month). The URL_FIND caps below default to 15 searches / 12 paid slots, so they are raised with it. -->
+        <!-- 2026-12-03 owner-approved: ~500 paid searches a night (~$10/month). The URL_FIND caps below default to 15 searches / 12 paid slots, so they are raised with it. They are ceilings: the URL_FIND time slice (gap-plan-order.js urlFindSliceMs, at most 1/3 of the run) decides how many actually run. -->
         <key>SERP_QUERY_BUDGET</key>
         <string>500</string>
         <key>GAP_URL_FIND_SERP_MAX</key>
