@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8709",
   "planId": "aa0c8b3d-7d61-4a97-a14a-817519554ab5",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-03T19:08:33.364Z",
   "submitter": {
     "name": null,
@@ -44,5 +44,14 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-03T19:45:44.490Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added american-rhythm-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
