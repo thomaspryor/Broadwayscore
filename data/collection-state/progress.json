@@ -1,12 +1,24 @@
 {
   "processed": [
-    "fourteen-again-off-west-end-2026/london-theatre--unknown.json"
+    "fourteen-again-off-west-end-2026/london-theatre--unknown.json",
+    "jack-and-the-beanstalk-off-west-end-2026/east-midlands-theatre--philiplowe.json",
+    "jack-and-the-beanstalk-off-west-end-2026/rhombus-rota--unknown.json",
+    "inter-alia-2026/aussie-theatre--james-kennedy.json"
   ],
-  "failed": [],
+  "failed": [
+    "jack-and-the-beanstalk-off-west-end-2026/northernartsreview--unknown.json",
+    "jack-and-the-beanstalk-off-west-end-2026/elementaltheatre--unknown.json",
+    "jack-and-the-beanstalk-off-west-end-2026/theatreandtonic--unknown.json",
+    "jack-and-the-beanstalk-off-west-end-2026/whatsonstage--alex-wood.json",
+    "fourteen-again-off-west-end-2026/standard--nick-curtis.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "fourteen-again-off-west-end-2026/london-theatre--unknown.json"
+      "fourteen-again-off-west-end-2026/london-theatre--unknown.json",
+      "jack-and-the-beanstalk-off-west-end-2026/east-midlands-theatre--philiplowe.json",
+      "jack-and-the-beanstalk-off-west-end-2026/rhombus-rota--unknown.json",
+      "inter-alia-2026/aussie-theatre--james-kennedy.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -14,10 +26,12 @@
     "scrapingdog": [],
     "scrapingbee": [],
     "brightdata": [],
-    "archiveToday": [],
+    "archiveToday": [
+      "data/review-texts/jack-and-the-beanstalk-off-west-end-2026/northernartsreview--unknown.json"
+    ],
     "archive": []
   },
   "startTime": "2026-12-03T10:20:00.727Z",
-  "lastProcessed": "fourteen-again-off-west-end-2026/london-theatre--unknown.json",
+  "lastProcessed": "inter-alia-2026/aussie-theatre--james-kennedy.json",
   "log": []
 }
