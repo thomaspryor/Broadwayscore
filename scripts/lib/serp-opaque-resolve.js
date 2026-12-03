@@ -68,10 +68,23 @@ function queryTerms(query) {
 // Breadcrumbs of index pages: never a review.
 const INDEX_CRUMB = /›\s*(?:tag|tags|topic|topics|category|categories|author|authors|contributors?|people|search)\b/i;
 
+/** The site: hosts a query is limited to (lower-case, no www.). Pure. */
+function siteHosts(query) {
+  return [...String(query || '').matchAll(/\bsite:([a-z0-9.-]+)/gi)].map((m) => m[1].toLowerCase().replace(/^www\./, ''));
+}
+
 /** Should this opaque result be resolved for this query? Pure. */
 function worthResolving(result, query) {
   if (!result) return false;
-  if (INDEX_CRUMB.test(String(result.displayed_link || result.displayedLink || ''))) return false;
+  const crumb = String(result.displayed_link || result.displayedLink || '');
+  if (INDEX_CRUMB.test(crumb)) return false;
+  // The provider sometimes ignores site:; an off-site result is not worth a Google slot.
+  const sites = siteHosts(query);
+  const m = crumb.match(/^(?:https?:\/\/)?([a-z0-9.-]+\.[a-z]{2,})/i);
+  if (sites.length && m) {
+    const h = m[1].toLowerCase().replace(/^www\./, '');
+    if (!sites.some((s) => h === s || h.endsWith(`.${s}`))) return false;
+  }
   const hay = fold(`${result.title || ''} ${result.snippet || result.description || ''} ${result.displayed_link || ''}`)
     .replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ');
   const { phrases, words } = queryTerms(query);
@@ -169,6 +182,6 @@ async function resolveOpaqueResults(results, query, deps = {}) {
 
 module.exports = {
   __test: { openFor(t, ms) { state.openUntil = t + ms; } },
-  resolveOpaqueResults, resolveToken, worthResolving, queryTerms, isOpaqueToken, tokenFetchUrl, acceptableTarget,
+  resolveOpaqueResults, resolveToken, worthResolving, siteHosts, queryTerms, isOpaqueToken, tokenFetchUrl, acceptableTarget,
   resetOpaqueResolveState, PER_SEARCH_MAX, GAP_MS, MAX_WAIT_MS, BREAKER_BASE_MS, BREAKER_MAX_MS,
 };

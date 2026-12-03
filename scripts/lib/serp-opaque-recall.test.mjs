@@ -228,3 +228,11 @@ test('chain: Scrapingdog tokens left unresolved keep the fallback answer out of 
   assert.equal(await ud.discoverCorrectUrl(LEO, 'sb', { ...quiet, urlFind: true }), REVIEW);
   assert.ok(sdQueries.length > n, 'asked live again');
 });
+
+test('worthResolving: off-site results are skipped when the query has site: (provider ignored the filter)', () => {
+  const q = 'site:newyorker.com "Leopoldstadt" Broadway review 2022';
+  assert.equal(R.worthResolving({ title: "Report From New York: Stoppard's Leopoldstadt", displayed_link: 'https://floridatheateronstage.com › report' }, q), false);
+  assert.equal(R.worthResolving({ title: 'Leopoldstadt review', displayed_link: 'newyorker.com › magazine' }, q), true, 'bare host crumb');
+  assert.equal(R.worthResolving({ title: 'Leopoldstadt review', displayed_link: 'https://floridatheateronstage.com › x' }, '"Leopoldstadt" review'), true, 'no site: = no host limit');
+  assert.deepEqual(R.siteHosts('(site:www.ft.com OR site:thetimes.co.uk) "X"'), ['ft.com', 'thetimes.co.uk']);
+});
