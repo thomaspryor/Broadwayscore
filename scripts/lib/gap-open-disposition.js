@@ -7,7 +7,20 @@
 // browser_unavailable, no_serp_key, url_find_cooldown, ...) is waiting.
 // adapter_nightly_off (BRO-8529) is a config switch like `disabled`: permanent until the
 // adapter's flag flips, and routeFingerprint (adapter=name:manual) voids a record when it does.
-const PERMANENT_SKIPS = /^(?:disabled|disabled_recent|no_url|no_adapter|adapter_nightly_off|url_names_other_(?:show|venue)|url_find_exhausted)$/;
+// route_exhausted (BRO-8736, gap-route-exhaustion): tried K times cleanly on a historic show;
+// a ROUTE_EXHAUSTION `since` bump re-opens it for one more pass.
+// BRO-8736: the route-spent reasons below never expire on their own either, and were read as
+// "waiting" here while gap-recovery-nightly kept its own separate list (EXHAUSTED_REASONS), so
+// 1,000+ historic gaps sat "waiting on retry" forever:
+//   abandoned / max_retries_reached (+ collector_*)  the fetch-lifecycle cap; only a reopen resets it
+//   superseded_at_url / lost_loop_at_url              another writer's text stands at this url
+//   no_free_tier / no_paid_tier                       no scraper tier serves this host (config)
+//   subscriber_read_wrong_page                        a logged-in read proved the stored url is another page
+//   free_copy_not_longer                              paid fetch would read the copy the free route already read
+// Complete-text proofs (identical_refetch_complete, corroborated_complete, subscriber_read_complete)
+// are NOT here: gap-close-corroborated closes those, they must never reach the owner as unfindable.
+const ROUTE_SPENT_SKIPS = Object.freeze(['abandoned', 'max_retries_reached', 'collector_abandoned', 'collector_max_retries_reached', 'superseded_at_url', 'lost_loop_at_url', 'no_free_tier', 'no_paid_tier', 'subscriber_read_wrong_page', 'free_copy_not_longer', 'route_exhausted']);
+const PERMANENT_SKIPS = new RegExp(`^(?:disabled|disabled_recent|no_url|no_adapter|adapter_nightly_off|url_names_other_(?:show|venue)|url_find_exhausted|${ROUTE_SPENT_SKIPS.join('|')})$`);
 
 /**
  * BRO-8529: the ONE answer to "is this open gap actionable?", shared by the nightly
@@ -33,7 +46,9 @@ function openDisposition(row) {
   // subscriber_outlet_paid_blind is not a timer: paid fetch is skipped because the login adapter is the route,
   // so with the adapter off and everything else spent the row is adapter_off, not waiting (ship-check).
   // Kept out of PERMANENT_SKIPS so terminal marking is unchanged.
-  const blocking = (k) => !PERMANENT_SKIPS.test(String(k.reason || '')) && k.reason !== 'subscriber_outlet_paid_blind';
+  // route_exhausted_recheck (BRO-8736): a recent show's spent route, re-tried monthly; it is the
+  // recheck_recent state, not a short wait.
+  const blocking = (k) => !PERMANENT_SKIPS.test(String(k.reason || '')) && k.reason !== 'subscriber_outlet_paid_blind' && k.reason !== 'route_exhausted_recheck';
   if (skips.some(blocking)) return { parked: false, disposition: 'waiting' };
   if (skips.some((k) => k.reason === 'adapter_nightly_off')) return { parked: true, disposition: 'adapter_off' };
   return { parked: true, disposition: r.recency === 'historic' ? 'given_up_historic' : 'recheck_recent' };
@@ -41,4 +56,4 @@ function openDisposition(row) {
 
 openDisposition.PARKED = new Set(['excluded', 'probably_complete', 'adapter_off', 'recheck_recent', 'given_up_historic']);
 
-module.exports = { PERMANENT_SKIPS, openDisposition };
+module.exports = { PERMANENT_SKIPS, ROUTE_SPENT_SKIPS, openDisposition };

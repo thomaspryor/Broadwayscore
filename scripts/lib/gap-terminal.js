@@ -126,6 +126,35 @@ function paywallRouteEvidence(tries, routes) {
   return { evidence, missing };
 }
 
+// Skip reasons that mean the route was actually run until a rule stopped it (not config).
+const TRIED_TO_THE_END = new Set(['route_exhausted', 'url_find_exhausted', 'abandoned', 'max_retries_reached', 'collector_abandoned', 'collector_max_retries_reached']);
+
+/**
+ * BRO-8736: evidence lines for a row whose every route is spent. Pure.
+ * @returns {{tried:boolean, exhausted:Set<string>, evidence:string[]}}
+ */
+function spentRouteEvidence(row, tries, skips) {
+  const RE = require('./gap-route-exhaustion');
+  const evidence = [];
+  const exhausted = new Set();
+  let tried = false;
+  for (const k of skips) {
+    if (!k || k.strategy === 'ANY') continue;
+    const reason = String(k.reason || '');
+    if (!TRIED_TO_THE_END.has(reason)) { evidence.push(`${k.strategy}: not available (${reason})`); continue; }
+    tried = true;
+    const ex = RE.routeExhaustion(tries, k.strategy, { reviewUrl: row.url || null });
+    if (ex.exhausted) {
+      exhausted.add(k.strategy);
+      evidence.push(`${k.strategy}: tried ${ex.clean} times cleanly, nothing found`, ...ex.evidence.map((e) => `  ${e}`));
+    } else {
+      const last = [...tries].reverse().find((t) => t.strategy === k.strategy);
+      evidence.push(`${k.strategy}: given up (${reason})${last ? `, last try ${String(last.ts || '').slice(0, 10)} ${last.outcome} (${last.reason || '?'}) run ${last.runId || '?'}` : ''}`);
+    }
+  }
+  return { tried, exhausted, evidence };
+}
+
 /**
  * Sort the driver's no-route rows into terminal candidates. Pure.
  * Only HISTORIC rows the driver has nothing left to try are considered; a row
@@ -142,7 +171,7 @@ function groupTerminalCandidates(planRows, attemptsByKey, { deadHosts = new Map(
   const open = {};
   const bump = (k) => { open[k] = (open[k] || 0) + 1; };
   for (const row of planRows) {
-    if (row.recency === 'recent' || row.recency == null) { bump('recent_never_terminal'); continue; }
+    if (row.recency === 'recent' || row.recency == null) { bump(openDisposition(row).disposition === 'recheck_recent' ? 'recent_recheck_monthly' : 'recent_never_terminal'); continue; }
     if (row.strategy) { bump('route_left_to_try'); continue; }
     // "Nothing to try right now" is not "nothing left": a cooldown, a missing
     // browser or key, or a record another owner holds keeps the row open.
@@ -183,9 +212,23 @@ function groupTerminalCandidates(planRows, attemptsByKey, { deadHosts = new Map(
         continue;
       }
     }
+    // BRO-8736: every route this row has is spent, and at least one was really tried to the end
+    // (K clean attempts, gap-route-exhaustion, or the fetch-lifecycle cap). A dead link whose
+    // archive route is exhausted is B; every other class is C.
+    const spent = spentRouteEvidence(row, tries, skips);
+    if (spent.tried) {
+      const ver = `route-exhaustion policy v${require('./gap-route-exhaustion').ROUTE_EXHAUSTION_VERSION}`;
+      if (row.gapClass === 'URL_DEAD' && spent.exhausted.has('ARCHIVE')) {
+        owner.URL_DEAD_NO_ARCHIVE.push({ row, evidence: [`url dead (${row.subclass || 'url_dead'})`, ...spent.evidence, ver] });
+        continue;
+      }
+      const note = row.url ? `url on file: ${row.url} (${row.gapClass}${row.subclass ? `:${row.subclass}` : ''})` : `no url on file (${row.subclass || row.gapClass})`;
+      owner.NOT_FINDABLE.push({ row, evidence: [note, ...spent.evidence, ver] });
+      continue;
+    }
     bump(`no_evidence_yet:${row.gapClass}`);
   }
   return { auto, owner, open };
 }
 
-module.exports = { openDisposition, PERMANENT_SKIPS, routeFingerprint, PAYWALL_ACCESS_ROUTES, paywallRouteEvidence, groupTerminalCandidates, TERMINAL_POLICY_VERSION, AUTO_REASONS, OWNER_REASONS, TERMINAL_REASONS, validateTerminal, buildTerminalRecord };
+module.exports = { openDisposition, PERMANENT_SKIPS, spentRouteEvidence, routeFingerprint, PAYWALL_ACCESS_ROUTES, paywallRouteEvidence, groupTerminalCandidates, TERMINAL_POLICY_VERSION, AUTO_REASONS, OWNER_REASONS, TERMINAL_REASONS, validateTerminal, buildTerminalRecord };

@@ -42,7 +42,8 @@ const ZERO_YIELD_NIGHTS = 3;
 // shouldRetryFetch / shouldRetryUrlDiscovery), as opposed to a cooldown.
 // superseded_at_url: another writer's newer text at this url stands (gap-recovery-ledger).
 // lost_loop_at_url: our free-fetch accepts at this url keep being undone (BRO-7171).
-const EXHAUSTED_REASONS = new Set(['abandoned', 'max_retries_reached', 'collector_abandoned', 'collector_max_retries_reached', 'superseded_at_url', 'lost_loop_at_url']);
+// BRO-8736: one list, owned by gap-open-disposition (it used to be a second, narrower copy here).
+const EXHAUSTED_REASONS = new Set(require('./gap-open-disposition').ROUTE_SPENT_SKIPS);
 
 function nightlyPathDefault(root = path.join(__dirname, '..', '..')) {
   return process.env.GAP_RECOVERY_NIGHTLY_PATH || path.join(root, NIGHTLY_REL);
@@ -158,11 +159,16 @@ function decideCeilingAuto({ base, state = null, prevRows = [], max = DEFAULT_CE
  * left because every try was used up: the batch the owner will be asked to
  * close (revised plan item 7; recent shows are never in it).
  */
-function planCounts(candidates) {
+function planCounts(candidates, { terminal = null } = {}) {
   let openTotal = 0; let openRecent = 0; let needsDecision = 0; let excludedRecords = 0;
   // BRO-8529: openTotal keeps its meaning (alerts key on it); openActionable leaves out the
   // parked rows (gap-terminal.openDisposition), which are listed by reason, never hidden.
   let openActionable = 0; let openWaiting = 0; const parked = {};
+  // BRO-8736: the owner-facing split. openLive = still has a route that is not exhausted
+  // (actionable tonight or waiting on a timer); openRecentRecheck = recent show, every route
+  // spent, re-checked monthly; openAwaitingOwner = historic show, every route spent (the
+  // gap-terminal owner batch material); terminal = already marked text-unrecoverable.
+  let openLive = 0; let openRecentRecheck = 0; let openAwaitingOwner = 0;
   for (const c of candidates || []) {
     const d = require('./gap-open-disposition').openDisposition(c);
     if (d.parked) parked[d.disposition] = (parked[d.disposition] || 0) + 1;
@@ -171,12 +177,12 @@ function planCounts(candidates) {
     // before looking at text); 483 of them inflated openTotal. Reported on their own.
     if ((c.skipped || []).some((k) => k.strategy === 'ANY' && k.reason === 'excluded_record')) { excludedRecords++; continue; }
     openTotal++;
-    if (c.recency === 'recent') { openRecent++; continue; }
-    if (c.strategy) continue;
-    const reasons = (c.skipped || []).map((k) => String(k.reason));
-    if (reasons.some((r) => EXHAUSTED_REASONS.has(r)) && !reasons.some((r) => r === 'cooldown' || r === 'collector_cooldown')) needsDecision++;
+    if (d.disposition === 'recheck_recent') openRecentRecheck++;
+    else if (d.disposition === 'given_up_historic') { openAwaitingOwner++; needsDecision++; }
+    else openLive++;
+    if (c.recency === 'recent') openRecent++;
   }
-  return { openTotal, openRecent, needsDecision, excludedRecords, openActionable, openWaiting, parked };
+  return { openTotal, openRecent, needsDecision, excludedRecords, openActionable, openWaiting, parked, openLive, openRecentRecheck, openAwaitingOwner, terminal: Number.isFinite(terminal) ? terminal : null };
 }
 
 /** Reviews whose latest ledger row is pending_push and older than PENDING_STUCK_HOURS. */
@@ -334,6 +340,11 @@ function buildNightlyRow({ runId, status, summary, counts, reopened = 0, superse
     openTotal: counts ? counts.openTotal : null,
     openRecent: counts ? counts.openRecent : null,
     needsDecision: counts ? counts.needsDecision : null,
+    // BRO-8736: openLive is the owner-facing number (gaps that still have a route to try).
+    openLive: counts && Number.isFinite(counts.openLive) ? counts.openLive : null,
+    openRecentRecheck: counts && Number.isFinite(counts.openRecentRecheck) ? counts.openRecentRecheck : null,
+    openAwaitingOwner: counts && Number.isFinite(counts.openAwaitingOwner) ? counts.openAwaitingOwner : null,
+    terminal: counts && Number.isFinite(counts.terminal) ? counts.terminal : null,
     attempted: s.attempted || 0,
     accepted: s.accepted || 0,
     // BRO-7942: recovered = landed AND the tier went up; landed-without-gain is reported apart.

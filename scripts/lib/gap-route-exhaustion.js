@@ -1,0 +1,135 @@
+'use strict';
+/**
+ * gap-route-exhaustion.js — BRO-8736: the ONE definition of "this recovery route
+ * has been tried enough for this review". Pure (ledger rows in, verdict out).
+ *
+ * Before this, URL_FIND (paid search, ~2% yield) and the retry backoff never gave
+ * up, so every open gap always had a route "left to try" and gap-terminal found 0
+ * candidates of ~4,900: the backlog could never fall below its unrecoverable core.
+ *
+ * A route is EXHAUSTED for a review after K attempts that each ran cleanly and found
+ * nothing (the method answered; an outage, index_down, auth failure, budget skip or
+ * fetch error never counts), counted from the review's live ledger rows (a reopen
+ * resets them) and since the route's last gain.
+ *   URL_FIND      3  each with a trusted SERP answer AND at least one free method answering
+ *   ARCHIVE       2  archive_empty, or a copy the gate refused
+ *   REFETCH_FREE  3  the page answered and the gate refused it
+ *   PAID_FETCH    2  same
+ * Routes not listed (BROWSER_SESSION, URL_REDISCOVER, AGG_LINK) are never exhausted here.
+ *
+ * Config changes re-open a route for ONE more pass (like BRO-7943 route fingerprints
+ * void terminal records): each route has a `since` date, and an exhausted verdict
+ * needs at least one clean attempt on or after it. A search fix (e.g. BRO-8721) bumps
+ * URL_FIND.since (and ROUTE_EXHAUSTION_VERSION); every exhausted review gets one more
+ * try under the fixed code. URL_FIND rows also count as current only when they carry
+ * a status for every method in gap-url-find METHODS, so adding a method re-opens too.
+ *
+ * Recent shows (owner rule: never terminal) are not written off: an exhausted route
+ * on a recent show is re-checked at most every RECENT_RECHECK_DAYS days.
+ */
+
+const ROUTE_EXHAUSTION_VERSION = 1;
+const ROUTE_EXHAUSTION = Object.freeze({
+  URL_FIND: Object.freeze({ k: 3, since: '2026-11-09' }),
+  ARCHIVE: Object.freeze({ k: 2, since: '2026-11-09' }),
+  REFETCH_FREE: Object.freeze({ k: 3, since: '2026-11-09' }),
+  PAID_FETCH: Object.freeze({ k: 2, since: '2026-11-09' }),
+});
+const RECENT_RECHECK_DAYS = 30;
+// Skip reasons the planner writes (gap-open-disposition PERMANENT_SKIPS has the first).
+const EXHAUSTED_REASON = 'route_exhausted';
+const RECHECK_REASON = 'route_exhausted_recheck';
+
+// Rejections that say nothing about the route's reach (engine-side bookkeeping).
+const NOT_ROUTE_ANSWERS = new Set(['rolled_back_chrome_gain', 'excluded_record']);
+const URL_FIND_NOT_FOUND = new Set(['url_not_found', 'url_not_found_all_methods']);
+const STORED_URL_ROUTES = new Set(['REFETCH_FREE', 'ARCHIVE', 'PAID_FETCH']);
+const GAIN = new Set(['recovered', 'pending_push']);
+
+const ms = (v) => { const t = Date.parse(v || ''); return Number.isFinite(t) ? t : 0; };
+
+function urlFindLib() { return require('./gap-url-find'); }
+
+/**
+ * Did this one ledger row run its route cleanly and find nothing? Pure.
+ * @param {object} row ledger row
+ * @returns {{clean:boolean, current:boolean}} current = also counts under today's config
+ */
+function cleanAttempt(row) {
+  const r = row || {};
+  const no = { clean: false, current: false };
+  const cfg = ROUTE_EXHAUSTION[r.strategy];
+  if (!cfg) return no;
+  const sinceOk = ms(r.ts) >= ms(cfg.since);
+  if (r.strategy === 'URL_FIND') {
+    if (r.outcome !== 'no_evidence' || !URL_FIND_NOT_FOUND.has(r.reason)) return no;
+    const UF = urlFindLib();
+    const d = r.detail || {};
+    if (d.policy !== UF.URL_FIND_POLICY) return no;
+    const m = d.methods || {};
+    if (!UF.METHOD_DONE.has(m.SERP)) return no; // the paid search must have answered (skipped_paid / error never count)
+    const freeAnswered = UF.METHODS.some((k) => k !== 'SERP' && (m[k] === 'no_candidates' || m[k] === 'candidates_refused'));
+    if (!freeAnswered) return no;
+    // A search answered under an older SERP_POLICY (before the BRO-8721 fix) still counts toward K,
+    // but only a pass under today's search code makes the verdict current: one more pass after a fix.
+    return { clean: true, current: sinceOk && UF.serpEvidenceTrusted(r) && UF.METHODS.every((k) => k in m) };
+  }
+  if (r.outcome === 'rejected') {
+    if (NOT_ROUTE_ANSWERS.has(r.reason)) return no;
+    return { clean: true, current: sinceOk };
+  }
+  if (r.strategy === 'ARCHIVE' && r.outcome === 'no_evidence' && /^archive_empty/.test(String(r.reason || ''))) return { clean: true, current: sinceOk };
+  return no; // fetch_error, soft_404, *_unavailable, budget_capped, auth_failed, browser_unavailable ...
+}
+
+/**
+ * Is `strategy` exhausted for a review? Pure.
+ * @param {object[]} liveRows the review's live ledger rows (gap-recovery-ledger liveRows)
+ * @param {string} strategy
+ * @param {{reviewUrl?: string|null}} [o]
+ * @returns {{tracked:boolean, exhausted:boolean, clean:number, k:number|null, lastCleanTs:string|null, evidence:string[]}}
+ */
+function routeExhaustion(liveRows, strategy, { reviewUrl = null } = {}) {
+  const cfg = ROUTE_EXHAUSTION[strategy];
+  if (!cfg) return { tracked: false, exhausted: false, clean: 0, k: null, lastCleanTs: null, evidence: [] };
+  const mine = (liveRows || []).filter((r) => r && r.strategy === strategy);
+  // A gain on this route restarts the count (the next try may extend it again).
+  let start = 0;
+  mine.forEach((r, i) => { if (GAIN.has(r.outcome)) start = i + 1; });
+  const changed = (u) => {
+    if (!reviewUrl || !u || !STORED_URL_ROUTES.has(strategy)) return false;
+    return require('./url-change-invariant').urlCanonicallyChanged(u, reviewUrl);
+  };
+  let clean = 0; let current = 0; let lastCleanTs = null;
+  const evidence = [];
+  for (const r of mine.slice(start)) {
+    if (changed(r.url)) continue; // attempts on a url the review no longer carries prove nothing about this one
+    const a = cleanAttempt(r);
+    if (!a.clean) continue;
+    clean++;
+    if (a.current) current++;
+    if (!lastCleanTs || ms(r.ts) > ms(lastCleanTs)) lastCleanTs = r.ts;
+    evidence.push(`${strategy}: ${r.outcome} (${r.reason || '?'}) ${String(r.ts || '').slice(0, 10)} run ${r.runId || '?'}`);
+  }
+  const exhausted = clean >= cfg.k && current >= 1;
+  return { tracked: true, exhausted, clean, k: cfg.k, lastCleanTs, evidence: evidence.slice(-cfg.k) };
+}
+
+/**
+ * Planner gate. Historic shows: an exhausted route is never planned again
+ * (route_exhausted, permanent). Recent or undated shows: re-checked once its last
+ * clean try is RECENT_RECHECK_DAYS old (route_exhausted_recheck until then). Pure.
+ * @param {object[]} liveRows
+ * @param {string} strategy
+ * @param {{recency?: string|null, reviewUrl?: string|null, nowMs?: number, recheckDays?: number}} [o]
+ * @returns {{ok:boolean, reason:string}}
+ */
+function exhaustionGate(liveRows, strategy, { recency = null, reviewUrl = null, nowMs = Date.now(), recheckDays = RECENT_RECHECK_DAYS } = {}) {
+  const ex = routeExhaustion(liveRows, strategy, { reviewUrl });
+  if (!ex.exhausted) return { ok: true, reason: ex.tracked ? 'route_not_exhausted' : 'route_untracked' };
+  if (recency === 'historic') return { ok: false, reason: EXHAUSTED_REASON };
+  if (nowMs - ms(ex.lastCleanTs) >= recheckDays * 864e5) return { ok: true, reason: 'route_recheck_due' };
+  return { ok: false, reason: RECHECK_REASON };
+}
+
+module.exports = { ROUTE_EXHAUSTION_VERSION, ROUTE_EXHAUSTION, RECENT_RECHECK_DAYS, EXHAUSTED_REASON, RECHECK_REASON, cleanAttempt, routeExhaustion, exhaustionGate };

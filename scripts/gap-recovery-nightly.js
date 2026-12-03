@@ -242,7 +242,7 @@ function main() {
   }
   const planExit = driver(['--dry-run', `--json=${planPath}`], env, 20);
   const plan = readJsonSafe(planPath);
-  const counts = plan ? N.planCounts(plan.candidates) : null;
+  const counts = plan ? N.planCounts(plan.candidates, { terminal: plan.terminal }) : null;
   if (!plan) log(`plan unavailable (driver exit ${planExit}); counts left empty`);
 
   const status = DRY ? 'dry_run' : (runExit !== 0 || recExit !== 0) ? 'failed' : 'ran';

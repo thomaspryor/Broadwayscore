@@ -40,7 +40,7 @@ const GROUP_LETTER = { PAYWALL_NO_ACCESS: 'A', URL_DEAD_NO_ARCHIVE: 'B', NOT_FIN
 const GROUP_PLAIN = {
   PAYWALL_NO_ACCESS: 'Paywalled reviews that every way in failed to open (plain fetch with our saved login, paid scraper, subscriber browser where we have one, Internet Archive)',
   URL_DEAD_NO_ARCHIVE: 'Reviews whose web page is gone and the Internet Archive never saved a copy',
-  NOT_FINDABLE: 'Older reviews we only know from a quote, where every search for the original link came up empty (review-roundup links, the outlet\'s own sitemap, Internet Archive, Common Crawl, Google, guessed addresses)',
+  NOT_FINDABLE: 'Older reviews where every way we have to get the full text came up empty, each tried several times: searching for the original link (review-roundup links, the outlet\'s own sitemap, Internet Archive, Common Crawl, Google, guessed addresses), downloading it again, the Internet Archive, and the paid scraper',
 };
 
 function readJson(p) { return JSON.parse(fs.readFileSync(p, 'utf8')); }

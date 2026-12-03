@@ -48,6 +48,8 @@ const path = require('path');
 const L = require('./lib/gap-recovery-ledger');
 const PO = require('./lib/gap-plan-order');
 const CC = require('./lib/gap-corroborated-complete');
+const RE = require('./lib/gap-route-exhaustion');
+const { PERMANENT_SKIPS } = require('./lib/gap-open-disposition');
 const { STRATEGY_FLAGS, selectStrategy, compareCandidates, storedUrlWorthRetry, collectorRefetchGate } = require('./lib/gap-strategy-table');
 
 function arg(name, def = null) {
@@ -113,6 +115,7 @@ function planCandidates({ dir, shows, outlets, ledgerIndex, runGates }) {
   const ff = loadFailedFetches(dir);
   const scan = scanCorpus({ dir, shows, outlets, nowMs: Date.now(), outletFilter: OPTS.outlets, showFilter: OPTS.show });
   const out = [];
+  PLAN_TERMINAL = scan.rows.filter((r) => r.gapClass === 'TERMINAL').length; // BRO-8736: the nightly row's `terminal`
   for (const row of scan.rows) {
     if (!row.open) continue;
     if (OPTS.classes && !OPTS.classes.has(row.gapClass)) continue;
@@ -143,6 +146,12 @@ function planCandidates({ dir, shows, outlets, ledgerIndex, runGates }) {
     const eligible = (strategy) => {
       // The permanent / policy reasons come first so backoff never hides them (BRO-7942).
       const e = baseEligible(strategy);
+      if (!e.ok && PERMANENT_SKIPS.test(String(e.reason || ''))) return e;
+      // BRO-8736: a route tried K times cleanly with nothing found is not planned again
+      // (historic), or re-checked monthly (recent). Ahead of cooldowns, so an exhausted
+      // route reads as exhausted, not as waiting.
+      const ex = RE.exhaustionGate(live, strategy, { recency: row.dateKnown === false ? null : row.recency, reviewUrl: review.url || null });
+      if (!ex.ok) return ex;
       if (!e.ok) return e;
       // BRO-7942: per-review, per-strategy exponential backoff after no gain; two
       // identical refetches prove the text is complete (no third one).
@@ -258,6 +267,7 @@ function printPlan(cands) {
 
 /** Stats for --summary (nightly reads it; never a review file). */
 let DRY_WORK_ORDER = null;
+let PLAN_TERMINAL = null;
 const STALE_PINS = [];
 let RUN_LEDGER = null; // set in main(); a live manual run publishes it at exit
 const SUMMARY = { mode: null, attempted: 0, accepted: 0, landed: 0, byStrategy: {}, ceilingHit: false, timeBudgetHit: false, pushFailed: false, authFailedOutlets: [], authOkOutlets: [], reopened: 0, superseded: 0, error: null };
@@ -472,7 +482,7 @@ async function main() {
       // A plan report from --json=, never a review file (read from argv
       // directly so review-write-safety's taint scan does not follow OPTS).
       const planReportPath = arg('json');
-      fs.writeFileSync(planReportPath, JSON.stringify({ runId: RUN_ID, summary, workOrder: DRY_WORK_ORDER, candidates: cands.map(({ show, ...c }) => c) }, null, 2));
+      fs.writeFileSync(planReportPath, JSON.stringify({ runId: RUN_ID, summary, terminal: PLAN_TERMINAL, workOrder: DRY_WORK_ORDER, candidates: cands.map(({ show, ...c }) => c) }, null, 2));
       console.log(`plan written to ${OPTS.jsonOut}`);
     }
     return 0;
