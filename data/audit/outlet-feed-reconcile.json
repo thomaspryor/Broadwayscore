@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T18:58:49.184Z",
+  "generatedAt": "2026-12-03T20:50:59.827Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -160,16 +160,16 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
     {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+    },
+    {
+      "outletId": "viewfromthegods",
+      "error": "Timeout fetching https://viewfromthegods.co.uk/feed/"
     },
     {
       "outletId": "theartsdispatch",
@@ -182,21 +182,16 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1017,
+  "itemsScanned": 1013,
   "matchedGaps": 6,
-  "possibleGaps": 5,
+  "possibleGaps": 4,
   "gaps": [
-    {
-      "showId": "fourteen-again-off-west-end-2026",
-      "title": "Fourteen Again",
-      "level": "matched",
-      "outletId": "theatre-weekly",
-      "url": "https://theatreweekly.com/review-fourteen-again-at-the-menier-chocolate-factory/",
-      "headline": "Review: Fourteen Again at the Menier Chocolate Factory",
-      "publishDate": "2026-12-02"
-    },
     {
       "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026",
       "title": "It’s a Wonderful Life: A Live Radio Play",
@@ -205,6 +200,15 @@
       "url": "https://exeuntnyc.com/reviews/review-its-a-wonderful-life-a-live-radio-play-at-the-broadhurst-theatre/",
       "headline": "Review: It&#8217;s a Wonderful Life: A Live Radio Play at the Broadhurst Theatre",
       "publishDate": "2026-11-24"
+    },
+    {
+      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026",
+      "title": "It’s a Wonderful Life: A Live Radio Play",
+      "level": "matched",
+      "outletId": "theater-life",
+      "url": "https://theaterlife.com/downstate-its-a-wonderful-life-a-live-radio-play/",
+      "headline": "Downstate *****, It’s a Wonderful Life: A Live Radio Play ***",
+      "publishDate": "2026-11-28"
     },
     {
       "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026",
@@ -268,15 +272,6 @@
       "url": "https://newyorktheatreguide.com/reviews/its-a-wonderful-life-a-live-radio-play-broadway-review",
       "headline": "‘It’s a Wonderful Life: A Live Radio Play’ Broadway review — starry show puts a new spin on a holiday chestnut",
       "publishDate": null
-    },
-    {
-      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026",
-      "title": "It’s a Wonderful Life: A Live Radio Play",
-      "level": "possible",
-      "outletId": "stagebuddy",
-      "url": "https://stagebuddy.com/theater/theater-review/wonderful-life-live-radio-play",
-      "headline": "It&#8217;s A Wonderful Life: A Live Radio Play",
-      "publishDate": "2026-11-24"
     },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
