@@ -572,5 +572,86 @@
     "testId": "tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source",
     "fields": [],
     "queuedAt": "2026-12-03T08:41:41.274Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/broadway-fantasy-league.test.mjs::has ~40-55 draftable shows [testCodeFailure]",
+    "title": "Test red on main: has ~40-55 draftable shows [testCodeFailure]",
+    "description": "tests/unit/broadway-fantasy-league.test.mjs::has ~40-55 draftable shows [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-8432-owe-slug-collision. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47076489179",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/broadway-fantasy-league.test.mjs::has ~40-55 draftable shows [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47076489179"
+      }
+    ],
+    "queuedAt": "2026-12-03T09:54:03.956Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/broadway-fantasy-league.test.mjs::draftable show catalog (data/fantasy-league.json)",
+    "title": "Test red on main: draftable show catalog (data/fantasy-league.json)",
+    "description": "tests/unit/broadway-fantasy-league.test.mjs::draftable show catalog (data/fantasy-league.json) fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-8432-owe-slug-collision. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47076489179",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/broadway-fantasy-league.test.mjs::draftable show catalog (data/fantasy-league.json)"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47076489179"
+      }
+    ],
+    "queuedAt": "2026-12-03T09:54:03.994Z"
+  },
+  {
+    "conditionKey": "land-preexisting:scripts/lib/live-art-audit.test.mjs::every reviewed-art entry still points at a real file (stale ent#0a7028e22c",
+    "title": "Test red on main: every reviewed-art entry still points at a real file (stale entries must not linger) [testCodeFailure]",
+    "description": "scripts/lib/live-art-audit.test.mjs::every reviewed-art entry still points at a real file (stale entries must not linger) [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-8432-owe-slug-collision. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47076489179",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "test",
+        "value": "scripts/lib/live-art-audit.test.mjs::every reviewed-art entry still points at a real file (stale entries must not linger) [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47076489179"
+      }
+    ],
+    "queuedAt": "2026-12-03T09:54:04.110Z"
   }
 ]
