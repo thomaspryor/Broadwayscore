@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "showId": "inter-alia-2026",
+  "openingDate": "2026-12-01",
+  "detectedAt": "2026-12-03T23:11:58.330Z",
+  "windowDays": 7,
+  "orphans": [
+    {
+      "file": "wsj--unknown.json",
+      "outletId": "wsj",
+      "criticName": "Unknown",
+      "url": "https://www.wsj.com/articles/inter-alia-review-rosamund-pikes-dilemma-of-law-and-morality-4bd69863",
+      "fullTextLen": 578,
+      "dispatchActionable": false,
+      "skipReason": "terminal_text_gate_block",
+      "rescoreBlockedReason": "thin_text_not_a_review:not_a_review",
+      "humanReviewScore": null,
+      "adjudicatedScore": null,
+      "originalScore": null,
+      "originalScoreNormalized": null,
+      "llmScore": null,
+      "contentTier": "truncated",
+      "eligibilityReason": null
+    }
+  ],
+  "orphanCount": 1,
+  "dispatchableOrphanCount": 0,
+  "blockedOrphanCount": 1,
+  "blockBroadcast": true,
+  "lastDispatch": "suppressed-no-actionable-orphans",
+  "lastDispatchAt": null
+}
