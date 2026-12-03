@@ -72,3 +72,22 @@ test('TheatreIn<City> review listings and production pages are roundups, article
   assert.equal(isRoundupUrl('https://www.theatreinchicago.com/reviewlistings.php').isRoundup, false);
   assert.equal(isRoundupUrl('https://chicagoreader.com/arts/reviews/123/').isRoundup, false);
 });
+
+test('a club and rec center in another state is caught, unless the home venue or town is named', () => {
+  const show = { localOnly: true, venue: 'Carpenter Performing Arts Center, Long Beach, CA' };
+  const lines = ["Goddard's Music and Drama Club presents Little Women.", 'At Barney & Bea Rec Center, 9998 Good Luck Rd, Greenbelt, MD 20771.'];
+  assert.equal(regionalVenueMismatch(review(lines), show)?.state, 'MD');
+  assert.equal(regionalVenueMismatch(review([...lines, 'Long Beach audiences loved it.']), show), null);
+  assert.equal(regionalVenueMismatch(review([...lines, 'Carpenter Performing Arts Center presents it.']), show), null);
+  assert.equal(regionalVenueMismatch(review(['At the Rec Center in Greenbelt, MD.']), show)?.state, 'MD');
+  assert.equal(regionalVenueMismatch(review(['At the Rec Center in Greenbelt, CA.']), show), null);
+});
+
+test('an unrelated church mention or publication PO box does not establish the production venue', () => {
+  const show = { localOnly: true, venue: 'Central Square Theater, Cambridge, MA' };
+  assert.equal(regionalVenueMismatch(review(['A church serves the community. A man from Robinson Township, Pennsylvania, was interviewed.']), show), null);
+  assert.equal(regionalVenueMismatch(review(['Contact the magazine at P.O. Box 11559 Washington, DC 20008.']), show), null);
+  assert.equal(regionalVenueMismatch(review(['Signature Center & Theatre Row, NY Times Critic’s Pick.']), show), null);
+  assert.equal(regionalVenueMismatch(review(['Performances at 120 Main Street, Greenbelt, MD 20771.']), show)?.state, 'MD');
+  assert.equal(regionalVenueMismatch(review(['Raven Theatre.', 'Raven Theatre.', 'Raven Theatre.', 'At the Rec Center in Greenbelt, MD.']), show)?.state, 'MD');
+});

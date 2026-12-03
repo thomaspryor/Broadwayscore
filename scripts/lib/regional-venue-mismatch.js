@@ -6,8 +6,8 @@
  * carried berkshireonstage.blog's review of the Sharon Playhouse (CT) production, which names Sharon
  * Playhouse eight times and North Shore never. Pure; no I/O.
  *
- * Fires only when the text (1) never names our venue or its town, (2) names one other theatre at least twice
- * and (3) places the production in another state ("Sharon, CT") while never naming ours. The state test is
+ * Detects repeated names of another theatre near an out-of-state town, or an out-of-state address near a
+ * club or similar venue (or with a ZIP), when neither our venue nor town is named. The state test is
  * what separates a different production from the usual company-vs-building naming (Impostors Theatre
  * performing at The Den Theatre, both in Chicago): a sweep of 6,662 hub reviews without it hit 33 such
  * same-city false positives.
@@ -75,18 +75,36 @@ function regionalVenueMismatch(review, show, opts = {}) {
   const own = stateCode(String(show.venue).split(',').pop().trim());
   if (!own) return null;
   const top = otherVenueNamed(text, review.url, show, opts.minMentions || 3);
-  if (!top) return null;
   // The other theatre must be placed in another state in the same breath ("at the Sharon Playhouse, 44
   // Amenia Road in Sharon, CT"); a state named elsewhere (the play is set in Westport, CT) does not count.
   const states = new Set([...text.matchAll(TOWN_STATE_RE)].map((m) => stateCode(m[1])).filter(Boolean));
   if (states.has(own)) return null;
-  const venueRe = new RegExp(top.venue.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
-  for (const v of text.matchAll(venueRe)) {
-    const near = text.slice(v.index, v.index + v[0].length + 150);
-    const st = [...near.matchAll(TOWN_STATE_RE)].map((m) => stateCode(m[1])).find((c) => c && c !== own);
-    if (st) return { venue: top.venue, mentions: top.mentions, state: st };
+  if (top) {
+    const venueRe = new RegExp(top.venue.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+    for (const v of text.matchAll(venueRe)) {
+      const near = text.slice(v.index, v.index + v[0].length + 150);
+      const st = [...near.matchAll(TOWN_STATE_RE)].map((m) => stateCode(m[1])).find((c) => c && c !== own);
+      if (st) return { venue: top.venue, mentions: top.mentions, state: st };
+    }
   }
-  return null;
+  {
+    const keys = ownVenueKeys(show.venue);
+    if (!keys.length || keys.some((k) => namesKey(fold(text), k))) return null;
+    const parts = show.venue.split(',');
+    const town = parts.length >= 3 ? fold(parts[parts.length - 2].trim()) : '';
+    if (!town || namesKey(fold(text), town)) return null;
+    for (const m of text.matchAll(TOWN_STATE_RE)) {
+      const state = stateCode(m[1]);
+      if (!state || state === own) continue;
+      // A state-like word can be part of a publication or theatre name, not a location.
+      if (/^\s+(?:Times|Rep(?:ertory)?|DC)\b/.test(text.slice(m.index + m[0].length))) continue;
+      const before = text.slice(Math.max(0, m.index - 150), m.index);
+      const venue = [...before.matchAll(/\b(?:Club|Center|Centre|Hall|Church|School)\b/g)].pop();
+      const zip = /^\s+\d{5}(?:-\d{4})?\b/.test(text.slice(m.index + m[0].length)) && !/\bP\.?\s*O\.?\s+Box\s+\d+[^.]{0,60}$/i.test(before);
+      if (venue || zip) return { venue: venue ? venue[0] : m[0], mentions: 1, state };
+    }
+    return null;
+  }
 }
 
 /**
