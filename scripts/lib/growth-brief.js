@@ -90,7 +90,77 @@ function attachCauses(m, win, { shows = new Map(), commits = [] } = {}) {
     if (named || indexing) causes.push(`possible link: change on ${c.date} ("${String(c.subject).slice(0, 80)}")`);
     if (causes.length >= 3) break;
   }
-  return causes.length ? causes : ['cause unknown'];
+  return causes;
+}
+
+// ---- Explain layer (BRO-8715): say WHY with evidence we hold, in plain sentences. ----
+
+const nthWeekday = (year, month, weekday, n) => { // month 0-11, weekday 0=Sun; n-th occurrence
+  const first = new Date(Date.UTC(year, month, 1)).getUTCDay();
+  return new Date(Date.UTC(year, month, 1 + ((weekday - first + 7) % 7) + (n - 1) * 7)).toISOString().slice(0, 10);
+};
+
+/** Calendar facts that move Broadway traffic. Returns [{date,name,note}] falling in [from,to]. */
+function calendarEvents(from, to) {
+  const y0 = Number(from.slice(0, 4)); const out = [];
+  for (const y of [y0, y0 + 1]) {
+    const thanks = nthWeekday(y, 10, 4, 4);
+    out.push({ date: thanks, name: 'Thanksgiving', note: 'holiday weeks usually run differently from ordinary weeks (travel, shopping, family plans)' });
+    out.push({ date: `${y}-12-25`, name: 'Christmas', note: 'holiday weeks swing both ways: fewer people plan ahead, more visitors look for shows' });
+    out.push({ date: `${y}-12-31`, name: 'New Year', note: 'holiday weeks swing both ways: fewer people plan ahead, more visitors look for shows' });
+    out.push({ date: nthWeekday(y, 8, 1, 1), name: 'Labor Day', note: 'a holiday weekend usually softens traffic' });
+    out.push({ date: `${y}-07-04`, name: 'July 4th', note: 'a holiday weekend usually softens traffic' });
+    out.push({ date: new Date(Date.UTC(y, 4, 31 - ((new Date(Date.UTC(y, 4, 31)).getUTCDay() + 6) % 7))).toISOString().slice(0, 10), name: 'Memorial Day', note: 'a holiday weekend usually softens traffic' });
+  }
+  return out.filter((e) => e.date >= from && e.date <= to);
+}
+
+/** One line when the last week or the baseline weeks held a holiday. */
+function calendarContext(win) {
+  const inWeek = calendarEvents(win.start, win.end);
+  const inBase = calendarEvents(win.baselineStart, win.baselineEnd);
+  const parts = [];
+  if (inWeek.length) parts.push(`Last week included ${inWeek.map((e) => e.name).join(' and ')}: ${inWeek[0].note}. A dip this week may be calendar, not the site.`);
+  if (inBase.length && !inWeek.length) parts.push(`The comparison weeks included ${inBase.map((e) => e.name).join(' and ')}, which can make a normal week look like growth.`);
+  return parts;
+}
+
+/**
+ * Is a drop (or gain) in outside-referred landing pages spread out or driven by a few pages?
+ * pageItems: itemsFromSeries items for section 'page'. Returns a sentence or null.
+ */
+function concentration(pageItems, { pageLabel = (m) => m.label.replace(/^Page: /, '') } = {}) {
+  const items = (pageItems || []).filter((m) => m.baseline >= 10 || m.current >= 10);
+  const total = items.reduce((t, m) => t + (m.current - m.baseline), 0);
+  if (Math.abs(total) < 100) return null;
+  const sign = total < 0 ? -1 : 1;
+  const same = items.filter((m) => Math.sign(m.current - m.baseline) === sign).sort((a, b) => Math.abs(b.current - b.baseline) - Math.abs(a.current - a.baseline));
+  const sameSum = same.reduce((t, m) => t + Math.abs(m.current - m.baseline), 0);
+  const top = same.slice(0, 3);
+  const share = sameSum ? Math.round((top.reduce((t, m) => t + Math.abs(m.current - m.baseline), 0) / sameSum) * 100) : 0;
+  const dir = sign < 0 ? 'loss' : 'gain';
+  const names = top.map((m) => pageLabel(m)).join(', ');
+  if (share >= 50) return `The ${dir} in visits landing on pages is concentrated: ${names} account for ${share}% of it. Check those pages first.`;
+  return `The ${dir} in visits landing on pages is spread across ${same.length} pages (the top three, ${names}, are only ${share}% of it), which points to something site-wide or seasonal, not one page.`;
+}
+
+/** Search Console totals ({clicks,impressions,position}) this week vs weekly baseline -> demand-or-ranking sentence. */
+function searchDiagnosis(t) {
+  if (!t || !t.current || !t.baseline || !t.baseline.impressions) return null;
+  const c = t.current; const b = t.baseline;
+  const pct = (x, y) => (y ? Math.round(((x - y) / y) * 100) : 0);
+  const imp = pct(c.impressions, b.impressions); const clk = pct(c.clicks, b.clicks);
+  const pos = c.position - b.position; // higher number = lower ranking
+  const ctrC = c.impressions ? (c.clicks / c.impressions) * 100 : 0; const ctrB = (b.clicks / b.impressions) * 100;
+  const facts = `Google showed the site ${fmtN(c.impressions)} times (${imp >= 0 ? 'up' : 'down'} ${Math.abs(imp)}%), got ${fmtN(c.clicks)} clicks (${clk >= 0 ? 'up' : 'down'} ${Math.abs(clk)}%), average position ${c.position.toFixed(1)} vs ${b.position.toFixed(1)}.`;
+  let verdict;
+  if (Math.abs(clk) < 8 && Math.abs(imp) < 8) verdict = 'Search itself was steady.';
+  else if (imp <= -8 && Math.abs(pos) < 1) verdict = 'Fewer people searched for what we rank for while rankings held, so this looks like lower demand, not a ranking problem.';
+  else if (pos >= 1) verdict = 'Our average ranking slipped, so part of this is Google ranking us lower.';
+  else if (imp >= 8 && clk < 0) verdict = `People saw us more but clicked less (click rate ${ctrC.toFixed(1)}% vs ${ctrB.toFixed(1)}%), so titles or snippets are the place to look.`;
+  else if (clk >= 8) verdict = 'More search clicks than usual.';
+  else verdict = 'Rankings held, so the change looks driven by how many people searched.';
+  return `${facts} ${verdict}`;
 }
 
 const fmtN = (n) => Math.round(n).toLocaleString('en-US');
@@ -101,7 +171,7 @@ function describe(m) {
   const f = money ? fmtUsd : fmtN;
   const dir = m.delta > 0 ? 'up' : 'down';
   const change = m.isNew ? 'new this week' : `${dir} ${Math.abs(m.pct)}%`;
-  return `${m.label}: ${f(m.current)} vs ${f(m.baseline)} a typical week (${change}). ${m.causes.join('; ')}.`;
+  return `${m.label}: ${f(m.current)} vs ${f(m.baseline)} a typical week (${change}).${m.causes && m.causes.length ? ` ${m.causes.join('; ')}.` : ''}`;
 }
 
 /**
@@ -117,6 +187,13 @@ function completeness(sources) {
   return { canSend: Boolean(core && secondary >= 1), partial: missing.length > 0, missing };
 }
 
+function unexplainedLine(n, total, holiday = false) {
+  if (!n) return '';
+  if (holiday) return `${n === total ? 'None' : n} of these tie to a show date or a site change. The holiday is the most likely reason, so wait for next week before reading anything into them.`;
+  if (n === total) return 'None of these tie to a show opening or closing, a site change, or the calendar, so treat them as ordinary week-to-week variation unless they repeat next week.';
+  return `${n} of these have no link to a show date, a site change or the calendar, so treat them as ordinary variation unless they repeat.`;
+}
+
 function countWords(s) { return String(s).trim().split(/\s+/).filter(Boolean).length; }
 
 /**
@@ -124,7 +201,7 @@ function countWords(s) { return String(s).trim().split(/\s+/).filter(Boolean).le
  * capped at MAX_PROSE_WORDS by dropping the lowest-ranked movements first.
  * movements: ranked items with .causes. sections: { posthog, affiliate, gsc } status.
  */
-function buildBrief({ win, movements, sources, totals = {} }) {
+function buildBrief({ win, movements, sources, totals = {}, explain = [], holiday = false }) {
   const label = `${win.start} to ${win.end}`;
   const status = completeness(sources);
   const title = `# Weekly growth brief, ${label}`;
@@ -139,14 +216,18 @@ function buildBrief({ win, movements, sources, totals = {} }) {
   let kept = movements.slice();
   let lines;
   let words;
+  let unexplained = 0;
   do {
     lines = kept.map((m) => `- ${describe(m)}`);
-    words = countWords([intro, ...lines, ...notes].join(' '));
+    unexplained = kept.filter((m) => !m.causes || !m.causes.length).length;
+    words = countWords([intro, ...explain, ...lines, unexplainedLine(unexplained, kept.length, holiday), ...notes].join(' '));
     if (words <= MAX_PROSE_WORDS || kept.length <= 1) break;
     kept = kept.slice(0, -1);
   } while (true);
 
-  const body = [title, '', intro, '', '## What moved', '', lines.length ? lines.join('\n') : 'Nothing moved enough to report.', '', ...notes.map((n) => `_${n}_`)].join('\n');
+  const why = explain.length ? ['## What probably explains it', '', ...explain.map((e) => `- ${e}`), ''] : [];
+  const gap = unexplainedLine(unexplained, kept.length, holiday);
+  const body = [title, '', intro, '', ...why, '## What moved', '', lines.length ? lines.join('\n') : 'Nothing moved enough to report.', ...(gap ? ['', gap] : []), '', ...notes.map((n) => `_${n}_`)].join('\n');
   const subject = `${status.partial ? 'Partial: ' : ''}Weekly growth brief, ${label}${totals.sessions != null ? `: ${fmtN(totals.sessions)} visits` : ''}`;
   return { subject, markdown: body, words, shown: kept.length, canSend: status.canSend, missing: status.missing };
 }
@@ -181,7 +262,7 @@ function chartConfigs({ win, weeklyTotals, movements, secondary }) {
 
 const CHART_META = { weekly: ['growth-weekly', 'Visits per week'], movers: ['growth-movers', 'Biggest movers'], secondary: ['growth-secondary', 'Second trend'] };
 
-module.exports = { lastFullWeek, weeklyByKey, itemsFromSeries, rankMovements, attachCauses, completeness, buildBrief, chartConfigs, countWords, addDays, mondayOf, MAX_PROSE_WORDS, CHART_META };
+module.exports = { lastFullWeek, weeklyByKey, itemsFromSeries, rankMovements, attachCauses, calendarContext, calendarEvents, concentration, searchDiagnosis, completeness, buildBrief, chartConfigs, countWords, addDays, mondayOf, MAX_PROSE_WORDS, CHART_META };
 
 /** Search Console rows ({keys:[page], clicks, impressions}) -> items; baseline is per-week mean. */
 function gscItems(thisRows, baseRows, { baseWeeks = 4, pathOf = (u) => u } = {}) {

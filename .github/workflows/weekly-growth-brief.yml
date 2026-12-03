@@ -2,7 +2,7 @@ name: Weekly Growth Brief
 
 # BRO-8688: one explained Monday email to the owner (last full week vs the
 # four weeks before it: biggest movements, possible causes, up to 3 charts).
-# Replaces the traffic and affiliate owner emails; their data jobs keep running.
+# Sent beside the traffic and affiliate owner emails, which keep arriving until the owner says otherwise.
 # Transactional send to OWNER_EMAIL only, never a broadcast. A run is green only
 # when Resend accepted the email (the script exits 1 otherwise), so this
 # workflow's conclusion can be watched by check-cron-health.
@@ -81,7 +81,6 @@ jobs:
           SEND: ${{ inputs.send }}
           TO: ${{ inputs.to }}
           FORCE: ${{ inputs.force_resend }}
-          KEEP_OLD: ${{ vars.GROWTH_BRIEF_KEEP_OLD_EMAILS }}
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
           GA_SERVICE_ACCOUNT_KEY: ${{ secrets.GA_SERVICE_ACCOUNT_KEY }}
@@ -93,7 +92,6 @@ jobs:
           [ "$SEND" != "false" ] && args+=(--send)
           [ -n "$TO" ] && args+=("--to=$TO")
           [ "$FORCE" = "true" ] && args+=(--force-resend)
-          [ "$KEEP_OLD" != "true" ] && args+=(--cutover=done)
           set +e
           node scripts/weekly-growth-brief.js "${args[@]}" | tee growth-brief/run.log
           rc=${PIPESTATUS[0]}

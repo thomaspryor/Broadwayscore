@@ -25,13 +25,13 @@ test('rankMovements: ranks by absolute change, new sources have no percent', () 
   assert.equal(r[0].isNew, true); assert.equal(r[0].pct, null); assert.equal(r[1].pct, -67);
 });
 
-test('attachCauses: show opening is a possible link, otherwise cause unknown', () => {
+test('attachCauses: show opening is a possible link, otherwise no cause', () => {
   const shows = new Map([['x-show', { title: 'X Show', openingDate: '2026-11-25' }]]);
   assert.match(G.attachCauses({ key: '/show/x-show', section: 'page' }, win, { shows })[0], /possible link: X Show opened on 2026-11-25/);
-  assert.deepEqual(G.attachCauses({ key: '/show/other', section: 'page' }, win, { shows }), ['cause unknown']);
+  assert.deepEqual(G.attachCauses({ key: '/show/other', section: 'page' }, win, { shows }), []);
   const commits = [{ date: '2026-11-26', subject: 'fix sitemap for hamilton' }];
   assert.match(G.attachCauses({ key: '/', section: 'search' }, win, { commits })[0], /possible link: change on 2026-11-26/);
-  assert.deepEqual(G.attachCauses({ key: '/', section: 'page' }, win, { commits }), ['cause unknown']);
+  assert.deepEqual(G.attachCauses({ key: '/', section: 'page' }, win, { commits }), []);
 });
 
 test('buildBrief: prose stays under the 250-word cap even with many long movements', () => {
@@ -51,7 +51,7 @@ test('buildBrief: missing source is named, subject says Partial; no PostHog mean
 });
 
 test('buildBrief: em dashes never appear in generated copy', () => {
-  const b = G.buildBrief({ win, movements: [{ label: 'L', current: 5, baseline: 50, delta: -45, pct: -90, causes: ['cause unknown'] }], sources: { posthog: ok, affiliate: ok, gsc: { ok: false, reason: 'r' } }, totals: { sessions: 5, sessionsPct: -3 } });
+  const b = G.buildBrief({ win, movements: [{ label: 'L', current: 5, baseline: 50, delta: -45, pct: -90, causes: [] }], sources: { posthog: ok, affiliate: ok, gsc: { ok: false, reason: 'r' } }, totals: { sessions: 5, sessionsPct: -3 } });
   assert.ok(!b.markdown.includes('—')); assert.ok(!b.subject.includes('—'));
 });
 
@@ -100,7 +100,7 @@ test('attachCauses ignores short generic show titles in commit subjects', () => 
   const shows = new Map([['cats', { title: 'Cats', openingDate: '2020-01-01' }]]);
   const m = { key: '/show/cats', section: 'page' };
   const causes = G.attachCauses(m, win, { shows, commits: [{ date: '2026-11-25', subject: 'Fix concatenation of cats and dogs' }] });
-  assert.deepEqual(causes, ['cause unknown']);
+  assert.deepEqual(causes, []);
 });
 
 test('fetchPostHog only: rejects empty and unknown selectors before any query', async () => {
@@ -117,4 +117,43 @@ test('findEarlierSend: finds a delivered brief for the week, ignores bounced and
   assert.equal(await findEarlierSend({ ...args, fetchFn: list([{ id: 'e2', subject: n, to: ['me@x.co'], last_event: 'bounced' }]) }), null);
   assert.equal(await findEarlierSend({ ...args, fetchFn: list([{ id: 'e3', subject: n, to: ['other@x.co'], last_event: 'delivered' }]) }), null);
   assert.equal(await findEarlierSend({ ...args, fetchFn: async () => { throw new Error('down'); } }), null);
+});
+
+test('explain layer: holiday context names Thanksgiving week and the comparison-week effect', () => {
+  assert.match(G.calendarContext(win)[0], /Thanksgiving/);
+  assert.match(G.calendarContext(G.lastFullWeek(new Date('2026-12-09T12:00:00Z')))[0], /comparison weeks included Thanksgiving/);
+  assert.deepEqual(G.calendarContext(G.lastFullWeek(new Date('2026-11-04T12:00:00Z'))), []);
+});
+
+test('explain layer: concentration separates a few pages from a broad drop', () => {
+  const few = [{ label: 'Page: A', current: 0, baseline: 400 }, { label: 'Page: B', current: 90, baseline: 100 }, ...Array.from({ length: 6 }, (_, i) => ({ label: `Page: P${i}`, current: 95, baseline: 100 }))];
+  assert.match(G.concentration(few), /concentrated: A/);
+  const broad = Array.from({ length: 20 }, (_, i) => ({ label: `Page: P${i}`, current: 50, baseline: 100 }));
+  assert.match(G.concentration(broad), /spread across 20 pages/);
+  assert.equal(G.concentration([{ label: 'Page: A', current: 10, baseline: 12 }]), null);
+});
+
+test('explain layer: search diagnosis tells demand from ranking', () => {
+  const b = { clicks: 1000, impressions: 20000, position: 10 };
+  assert.match(G.searchDiagnosis({ current: { clicks: 800, impressions: 15000, position: 10.2 }, baseline: b }), /lower demand/);
+  assert.match(G.searchDiagnosis({ current: { clicks: 800, impressions: 19000, position: 12.5 }, baseline: b }), /ranking us lower/);
+  assert.match(G.searchDiagnosis({ current: { clicks: 1010, impressions: 20100, position: 10 }, baseline: b }), /steady/);
+  assert.equal(G.searchDiagnosis(null), null);
+});
+
+test('buildBrief: explanations are counted in the word cap and unexplained movements get one closing line', () => {
+  const movements = Array.from({ length: 8 }, (_, i) => ({ label: `Channel: C${i}`, current: 100, baseline: 200, delta: -100, pct: -50, causes: [] }));
+  const explain = ['Last week included Thanksgiving: holiday weeks usually run differently from ordinary weeks (travel, shopping, family plans). A dip this week may be calendar, not the site.'];
+  const b = G.buildBrief({ win, movements, sources: { posthog: ok, affiliate: ok, gsc: ok }, totals: { sessions: 5000, sessionsPct: -10 }, explain });
+  assert.ok(b.words <= G.MAX_PROSE_WORDS, `words=${b.words}`);
+  assert.match(b.markdown, /What probably explains it/);
+  assert.equal((b.markdown.match(/None of these tie to a show/g) || []).length, 1);
+  assert.ok(!/cause unknown/.test(b.markdown));
+});
+
+test('buildBrief: holiday week closing line points at the holiday, not "ordinary variation"', () => {
+  const movements = [{ label: 'Channel: X', current: 100, baseline: 200, delta: -100, pct: -50, causes: [] }];
+  const b = G.buildBrief({ win, movements, sources: { posthog: ok, affiliate: ok, gsc: ok }, totals: { sessions: 5000, sessionsPct: -10 }, holiday: true });
+  assert.match(b.markdown, /holiday is the most likely reason/);
+  assert.ok(!/ordinary week-to-week variation/.test(b.markdown));
 });

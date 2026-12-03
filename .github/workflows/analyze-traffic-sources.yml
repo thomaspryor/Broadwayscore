@@ -90,9 +90,8 @@ jobs:
       - name: Email the report to the owner
         # Scheduled runs have no inputs (empty != 'false' → send); a manual
         # run can pass send_email=false to check a change without a send.
-        # BRO-8688: the weekly growth brief replaces this owner email (cut over 2026-12-02,
-        # after one verified delivery). Set repo variable GROWTH_BRIEF_KEEP_OLD_EMAILS=true to turn it back on. Reports, history and artifacts keep running.
-        if: always() && inputs.send_email != 'false' && vars.GROWTH_BRIEF_KEEP_OLD_EMAILS == 'true'
+        # BRO-8715: this email keeps sending. The weekly growth brief runs beside it; only the owner decides if it replaces this one.
+        if: always() && inputs.send_email != 'false'
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
