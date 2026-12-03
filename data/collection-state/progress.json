@@ -1,53 +1,23 @@
 {
   "processed": [
-    "frozen-marriott-regional-2026/broadwayworld--tina-st-angelo.json",
-    "13-going-on-30-toronto-regional-2026/broadwayworld--michael-major.json",
-    "wilderness-generation-regional-2026/dc-theater-arts--marc-fjor.json",
-    "a-kidman-carol-off-broadway-2026/people--yamillah-hurtado.json",
-    "jack-and-the-beanstalk-off-west-end-2026/east-midlands-theatre--philiplowe.json",
-    "jack-and-the-beanstalk-off-west-end-2026/rhombus-rota--unknown.json"
+    "a-christmas-carol-west-end-2026/stagetopage--unknown.json"
   ],
-  "failed": [
-    "wilderness-generation-regional-2026/washpost--thomas-floyd.json",
-    "jack-and-the-beanstalk-off-west-end-2026/elementaltheatre--unknown.json",
-    "jack-and-the-beanstalk-off-west-end-2026/theatreandtonic--eleanor-bywater.json",
-    "jack-and-the-beanstalk-off-west-end-2026/whatsonstage--alex-wood.json"
-  ],
+  "failed": [],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "wilderness-generation-regional-2026/dc-theater-arts--marc-fjor.json",
-      "a-kidman-carol-off-broadway-2026/people--yamillah-hurtado.json",
-      "jack-and-the-beanstalk-off-west-end-2026/east-midlands-theatre--philiplowe.json",
-      "jack-and-the-beanstalk-off-west-end-2026/rhombus-rota--unknown.json"
+      "a-christmas-carol-west-end-2026/stagetopage--unknown.json"
     ],
     "amp": [],
-    "browserbase": [
-      "data/review-texts/wilderness-generation-regional-2026/washpost--thomas-floyd.json"
-    ],
+    "browserbase": [],
     "directCookies": [],
     "scrapingdog": [],
     "scrapingbee": [],
-    "brightdata": [
-      "frozen-marriott-regional-2026/broadwayworld--tina-st-angelo.json",
-      "13-going-on-30-toronto-regional-2026/broadwayworld--michael-major.json"
-    ],
+    "brightdata": [],
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-03T21:52:08.244Z",
-  "lastProcessed": "jack-and-the-beanstalk-off-west-end-2026/theatreandtonic--eleanor-bywater.json",
-  "log": [
-    {
-      "t": "2026-12-03T21:52:59.911Z",
-      "event": "bb-session",
-      "session": "6093038e",
-      "url": "https://www.washingtonpost.com/entertainment/theater/2026/12/02/cult-love-round-"
-    },
-    {
-      "t": "2026-12-03T21:53:00.562Z",
-      "event": "bb-cookie-inject",
-      "domain": "washingtonpost.com"
-    }
-  ]
+  "startTime": "2026-12-03T22:55:27.146Z",
+  "lastProcessed": "a-christmas-carol-west-end-2026/stagetopage--unknown.json",
+  "log": []
 }
