@@ -142,12 +142,13 @@ async function main() {
   ].sort((a, b) => UNIT_ORDER(a) - UNIT_ORDER(b) || Math.abs(b.delta) - Math.abs(a.delta)).slice(0, 8)
     .map((m) => ({ ...m, causes: G.attachCauses(m, win, { shows, commits }) }));
 
+  const cal = G.calendarContext(win);
   const explain = [
-    ...G.calendarContext(win),
+    ...cal,
     G.concentration((ph.items || []).filter((m) => m.section === 'page')),
     G.searchDiagnosis(gsc.totals),
   ].filter(Boolean);
-  const brief = G.buildBrief({ win, movements: ranked, sources, totals: ph.totals || {}, explain, holiday: G.calendarContext(win).some((l) => l.startsWith('Last week')) });
+  const brief = G.buildBrief({ win, movements: ranked, sources, totals: ph.totals || {}, explain, holiday: cal.some((l) => l.startsWith('Last week')) ? true : (cal.length ? 'baseline' : false) });
   // BRO-8715: the old traffic and affiliate emails keep arriving; the owner decides if and when this one replaces them.
   const markdown = `${brief.markdown}\n\n_The weekly traffic and affiliate emails still arrive separately. Site problems from the SEO health check still arrive as separate alerts._\n`;
 

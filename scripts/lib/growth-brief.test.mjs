@@ -180,3 +180,9 @@ test('concentration: wording says share of movement among pages that moved that 
   const items = [{ label: 'Page: /a', current: 0, baseline: 1000 }, { label: 'Page: /b', current: 800, baseline: 0 }, { label: 'Page: /c', current: 50, baseline: 150 }];
   assert.match(G.concentration(items), /across pages that moved that way/);
 });
+
+test('unexplainedLine: baseline-only holiday does not say nothing ties to the calendar', () => {
+  const l = G.unexplainedLine(3, 3, 'baseline');
+  assert.match(l, /comparison weeks included a holiday/);
+  assert.ok(!/calendar/.test(l));
+});

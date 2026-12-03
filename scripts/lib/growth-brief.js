@@ -191,6 +191,7 @@ function completeness(sources) {
 
 function unexplainedLine(n, total, holiday = false) {
   if (!n) return '';
+  if (holiday === 'baseline') return `${n === total ? 'None' : n} of these ${n === total ? 'tie' : 'have no link'} to a show opening or closing or a site change. The comparison weeks included a holiday, which may explain part of the gap, so wait for next week before reading anything into them.`;
   if (holiday) return `${n === total ? 'None' : n} of these ${n === total ? 'tie' : 'have no link'} to a show date or a site change. The holiday is the most likely reason, so wait for next week before reading anything into them.`;
   if (n === total) return 'None of these tie to a show opening or closing, a site change, or the calendar, so treat them as ordinary week-to-week variation unless they repeat next week.';
   return `${n} of these have no link to a show date, a site change or the calendar, so treat them as ordinary variation unless they repeat.`;
