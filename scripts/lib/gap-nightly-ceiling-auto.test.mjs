@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const N = require('./gap-recovery-nightly.js');
 
 const r = (ts, runId, status, accepted, ceilingHit, ceiling = 60) => ({ ts, runId, status, accepted, ceilingHit, ceiling });
-// Copied from data/audit/gap-recovery-nightly.jsonl (fields the decision reads).
+// Copied from the committed nightly ledger rows of those dates (fields the decision reads).
 const REAL = [
   r('2026-11-18T08:00:00.000Z', 'nightly-2026-11-18T0730-1', 'ran', 11, false),
   r('2026-11-19T08:00:00.000Z', 'nightly-2026-11-19T0730-1', 'ran', 50, false),
