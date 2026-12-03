@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T14:58:20.754Z",
+  "generatedAt": "2026-12-03T16:17:37.343Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -160,10 +160,6 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
@@ -184,10 +180,28 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1023,
-  "matchedGaps": 6,
+  "itemsScanned": 1028,
+  "matchedGaps": 9,
   "possibleGaps": 5,
   "gaps": [
+    {
+      "showId": "dick-whittington-and-his-cat-off-west-end-2026",
+      "title": "Dick Whittington And His Cat",
+      "level": "matched",
+      "outletId": "plays-to-see",
+      "url": "https://playstosee.com/reviews/dick-whittington-and-his-cat-adult-version/?utm_source=rss&#038;utm_medium=rss&#038;utm_campaign=dick-whittington-and-his-cat-adult-version",
+      "headline": "Dick Whittington and his Cat – Adult Version",
+      "publishDate": "2026-11-29"
+    },
+    {
+      "showId": "fourteen-again-off-west-end-2026",
+      "title": "Fourteen Again",
+      "level": "matched",
+      "outletId": "south-london",
+      "url": "https://southlondon.co.uk/area/southwark/review-fourteen-again-menier-chocolate-factory/",
+      "headline": "Review: Fourteen Again &#8211; Menier Chocolate Factory",
+      "publishDate": "2026-12-03"
+    },
     {
       "showId": "fourteen-again-off-west-end-2026",
       "title": "Fourteen Again",
@@ -205,6 +219,15 @@
       "url": "https://exeuntnyc.com/reviews/review-its-a-wonderful-life-a-live-radio-play-at-the-broadhurst-theatre/",
       "headline": "Review: It&#8217;s a Wonderful Life: A Live Radio Play at the Broadhurst Theatre",
       "publishDate": "2026-11-24"
+    },
+    {
+      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026",
+      "title": "It’s a Wonderful Life: A Live Radio Play",
+      "level": "matched",
+      "outletId": "theater-life",
+      "url": "https://theaterlife.com/downstate-its-a-wonderful-life-a-live-radio-play/",
+      "headline": "Downstate *****, It’s a Wonderful Life: A Live Radio Play ***",
+      "publishDate": "2026-11-28"
     },
     {
       "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026",
