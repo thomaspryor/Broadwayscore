@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-03T11:07:58.420Z",
-  "processed": 42,
-  "failed": 38,
-  "successRate": "52.5%",
+  "updatedAt": "2026-12-03T11:22:07.220Z",
+  "processed": 89,
+  "failed": 61,
+  "successRate": "59.3%",
   "tierBreakdown": {
-    "playwright": 34,
+    "playwright": 57,
     "amp": 0,
-    "browserbase": 4,
+    "browserbase": 5,
     "directCookies": 0,
-    "scrapingdog": 1,
+    "scrapingdog": 4,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 21,
-    "archive": 5
+    "brightdata": 4,
+    "archiveToday": 22,
+    "archive": 22
   },
-  "browserbaseSessions": 2,
+  "browserbaseSessions": 4,
   "recentActivity": [
     {
       "t": "2026-12-03T11:02:52.689Z",
@@ -27,6 +27,23 @@
       "event": "bb-session",
       "session": "1c43bd65",
       "url": "https://broadwaybaby.com/shows/the-second-best-school-shooting/836812"
+    },
+    {
+      "t": "2026-12-03T11:13:44.515Z",
+      "event": "bb-session",
+      "session": "d98b7b2e",
+      "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2026-12-03T11:16:29.962Z",
+      "event": "bb-session",
+      "session": "e8192c5b",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-03T11:16:30.081Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
