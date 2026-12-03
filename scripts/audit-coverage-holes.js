@@ -167,10 +167,30 @@ function countsReport(out, now = Date.now()) {
   return { generatedAt: new Date(now).toISOString(), shows: out.shows, files: out.files, unreadable: out.unreadable, showsAffected: out.showsAffected, counts };
 }
 
-async function alert(out) {
-  const { routeAlert, resolveCondition } = require('./lib/owner-alert-router.js');
+/**
+ * BRO-8250: open `coverage-holes:<show>` conditions to resolve for shows that are no longer in `recentShows`.
+ * The loop below only visits recent shows, so a condition raised while a show was recent was never resolved once
+ * the show aged out of the window (even after its rows were fixed), and its card stayed unverifiable forever.
+ * A key is returned only when nothing needs a person for that show any more.
+ */
+function agedOutResolvable(openKeys, out) {
+  const recent = new Set(out.recentShows);
+  const prefix = 'coverage-holes:';
+  return (openKeys || [])
+    .filter((k) => typeof k === 'string' && k.startsWith(prefix))
+    .filter((k) => !recent.has(k.slice(prefix.length)) && needsPerson(out, k.slice(prefix.length)).length === 0);
+}
+
+async function alert(out, { only } = {}) {
+  const { routeAlert, resolveCondition, loadLedger } = require('./lib/owner-alert-router.js');
   let raised = 0;
   let failed = 0;
+  if (!only) { // a --show run did not scan the other shows, so it cannot say they are clean
+    try {
+      const open = Object.entries(loadLedger().conditions || {}).filter(([, c]) => c && c.status === 'open').map(([k]) => k);
+      for (const key of agedOutResolvable(open, out)) resolveCondition(key, { reason: 'show aged out of the recent window and no row needs a person any more (BRO-8250)' });
+    } catch (err) { console.error(`[coverage-holes] aged-out resolve failed: ${err.message}`); }
+  }
   for (const showId of out.recentShows) {
     const key = `coverage-holes:${showId}`;
     const rows = needsPerson(out, showId);
@@ -200,7 +220,7 @@ async function alert(out) {
   return raised;
 }
 
-module.exports = { sweep, summary, countsReport, needsPerson, normUrl, loadDecisions, scorerVerdict, LEDGER };
+module.exports = { agedOutResolvable, sweep, summary, countsReport, needsPerson, normUrl, loadDecisions, scorerVerdict, LEDGER };
 
 if (require.main === module) {
   (async () => {
@@ -214,7 +234,7 @@ if (require.main === module) {
     if (process.env.GITHUB_STEP_SUMMARY) {
       try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Coverage holes\n\`\`\`\n${text}\n\`\`\`\n`); } catch { /* cosmetic */ }
     }
-    if (process.argv.includes('--alert')) console.log(`alert: ${await alert(out)} recently opened show(s) routed to the digest`);
+    if (process.argv.includes('--alert')) console.log(`alert: ${await alert(out, { only: arg('show') })} recently opened show(s) routed to the digest`);
     // D only counts when published: a blocked URL the rebuild already drops is hygiene, not a leak.
     if (process.argv.includes('--strict') && (out.A.length || out.B.length || out.C.length || out.D.some((r) => r.published) || out.unreadable)) process.exit(1);
   })().catch((err) => { console.error(`[coverage-holes] ${err.stack || err.message}`); process.exitCode = 1; });
