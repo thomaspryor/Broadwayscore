@@ -47,7 +47,7 @@ test('adversarial: borrowed topic, revert option, and a continuation line never 
   assert.equal(ok(conv('DECISION NEEDED: should the visual tweak use a bigger font?\nOption A — Yes, approve it: clearer / larger', 'A')).approved, false);
 });
 test('a conditional or deferred yes never approves (Codex cross-check, BRO-8718)', () => {
-  for (const opt of ['Option A — Yes, ask me again before going live: needs final approval / extra time', 'Option A — Yes, put it live once the build is green: safe / slower', 'Option A — Yes, put it live: owner sees it / needs a second look first']) {
+  for (const opt of ['Option A — Yes, ask me again before going live: needs final approval / extra time', 'Option A — Yes, put it live once the build is green: safe / slower', 'Option A — Yes, put it live: owner sees it / needs a second look first', 'Option A — Yes, put it live tentatively: fast / risk', 'Option A — Yes, put it live: fast / depends on CI', 'Option A — Yes, put it live: fast / subject to QA', 'Option A — Yes, put it live when ready: fast / none', 'Option A — Yes, put it live: fast / provided CI passes']) {
     assert.equal(ok(conv(block(opt), 'A')).approved, false, opt);
   }
 });
