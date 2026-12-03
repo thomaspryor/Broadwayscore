@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "showId": "diana-the-untold-and-untrue-story-off-broadway-2026",
+  "night": "2026-12-02",
+  "market": "off-broadway",
+  "embargoAt": "2026-12-03T03:00:00.000Z",
+  "embargoSource": "market-default",
+  "probe": {
+    "startedAt": "2026-12-03T02:30:04.653Z",
+    "endedAt": null,
+    "intervalMin": 5,
+    "samples": 30,
+    "failedSamples": 0,
+    "lastSampleAt": "2026-12-03T04:55:28.592Z",
+    "lastOkSampleAt": "2026-12-03T04:55:28.592Z"
+  },
+  "firstLiveAt": null,
+  "firstLiveBaseline": false,
+  "lastLiveAt": null,
+  "liveCount": 0,
+  "liveCountAt": {
+    "1h": 0,
+    "2h": null,
+    "6h": null
+  },
+  "liveCountSampleAt": {
+    "1h": "2026-12-03T04:00:19.716Z",
+    "2h": null,
+    "6h": null
+  },
+  "firstOutletPublishAt": {
+    "at": null,
+    "precision": "unknown",
+    "source": "prod-rv-publishDate",
+    "tierScope": null
+  },
+  "perReview": [],
+  "dropped": [],
+  "reference": {
+    "2h": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 0,
+      "fetchedAt": "2026-12-03T05:00:28.518Z",
+      "censusNote": "no BWW roundup found"
+    }
+  },
+  "manualActions": [],
+  "publishedBy": {
+    "path": "lane",
+    "method": "lane-only-decision",
+    "holder": "gha-46995395538",
+    "stoodDownSeenAt": "2026-12-03T05:00:28.618Z",
+    "checks": [
+      {
+        "at": "2026-12-03T05:00:28.618Z",
+        "label": "2h",
+        "standDown": true,
+        "reason": "lane gha-46995395538 holds diana-the-untold-and-untrue-story-off-broadway-2026 2026-12-02",
+        "holder": "gha-46995395538"
+      }
+    ]
+  },
+  "fileState": {
+    "capturedAt": "2026-12-03T05:00:33.811Z",
+    "files": [
+      {
+        "file": "broadway-baby--unknown.json",
+        "outletId": "broadway-baby",
+        "outlet": "Broadway Baby",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-02T11:22:16.815Z",
+        "scoredAt": null,
+        "publishDate": "2026-08-28",
+        "url": "broadwaybaby.com/shows/diana-the-untold-and-untrue-story/836208",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null
+      },
+      {
+        "file": "curtain-call-reviews--unknown.json",
+        "outletId": "curtain-call-reviews",
+        "outlet": "Curtain Call Reviews",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-02T11:22:08.056Z",
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "curtaincallreviews.co.uk/diana-the-untold-and-untrue-story",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null
+      },
+      {
+        "file": "timeout--helen-shaw.json",
+        "outletId": "timeout",
+        "outlet": "Time Out New York",
+        "critic": "Helen Shaw",
+        "firstSeenAt": "2026-09-30T02:26:21.629Z",
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "timeout.com/newyork/theater/my-lingerie-play-2017-the-concert-and-call-to-arms-the-final-installation",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null
+      }
+    ]
+  }
+}
