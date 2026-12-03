@@ -168,7 +168,8 @@ const SEASON_SOURCES = {
   'Gloucester Stage Company': { pages: ['https://gloucesterstage.com/upcoming-events/'] },
   'Commonwealth Shakespeare Company': { pages: ['https://commshakes.org/'] },
   'Company One Theatre': { pages: ['https://companyone.org/'] },
-  "Actors' Shakespeare Project": { pages: ['https://actorsshakespeareproject.org/'] },
+  // The season is a client-rendered app; the HTML shell has no production dates.
+  "Actors' Shakespeare Project": { pages: ['https://actorsshakespeareproject.org/'], fetchOptions: { preferPlaywright: true, renderJs: true } },
   "Boston Playwrights' Theatre": { venues: ['boston playwrights theatre'] },
   // BRO-8476: both were pro-allowlisted with no season source, so Finding Nemo (Wheelock) and Jagged Little Pill
   // (The Company Theatre) could only ever come from BroadwayWorld's listing.
@@ -226,4 +227,8 @@ function companyForVenue(venue) {
   return null;
 }
 
-module.exports = { companyForVenue, companyVenueNames, MULTI_HOUSE_COMPANIES, SEASON_SOURCES, SEASON_SOURCE_OPT_OUT, FINDERS, getFinder, registryId, REGISTRY_ID, monthsBetween, slug };
+function seasonFetchOptions(url) {
+  return Object.values(SEASON_SOURCES).find((source) => source.pages?.includes(url))?.fetchOptions || {};
+}
+
+module.exports = { companyForVenue, companyVenueNames, MULTI_HOUSE_COMPANIES, SEASON_SOURCES, SEASON_SOURCE_OPT_OUT, seasonFetchOptions, FINDERS, getFinder, registryId, REGISTRY_ID, monthsBetween, slug };

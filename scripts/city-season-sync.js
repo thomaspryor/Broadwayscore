@@ -19,7 +19,7 @@ const crypto = require('crypto');
 const { fetchPage, cleanup } = require('./lib/scraper');
 const F = require('./lib/city-review-finder');
 const S = require('./lib/city-season');
-const { getFinder, SEASON_SOURCES, MULTI_HOUSE_COMPANIES } = require('./lib/city-finder-config');
+const { getFinder, SEASON_SOURCES, MULTI_HOUSE_COMPANIES, seasonFetchOptions } = require('./lib/city-finder-config');
 const { pageToText, readSeasonPage } = require('./lib/season-page-reader');
 
 const ROOT = path.join(__dirname, '..');
@@ -35,7 +35,7 @@ function makeFetch(cacheDir) {
     const f = cacheDir && path.join(cacheDir, crypto.createHash('sha1').update(url).digest('hex') + '.json');
     if (f && fs.existsSync(f)) return JSON.parse(fs.readFileSync(f, 'utf8'));
     let r = null;
-    try { const p = await fetchPage(url, { skipVerify: true }); r = p && p.content ? { content: p.content, finalUrl: p.finalUrl || p.url || url } : null; } catch { r = null; }
+    try { const p = await fetchPage(url, { skipVerify: true, ...seasonFetchOptions(url) }); r = p && p.content ? { content: p.content, finalUrl: p.finalUrl || p.url || url } : null; } catch { r = null; }
     if (f && r) fs.writeFileSync(f, JSON.stringify(r));
     return r;
   }
