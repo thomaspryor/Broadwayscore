@@ -72,16 +72,57 @@ const monthIn = (text, iso) => {
  * (with a day number) shows up within MONTH_WINDOW chars of any occurrence of the title in the page text.
  */
 const MONTH_WINDOW = 400;
-function monthNearTitle(pageText, title, row) {
+function* titleWindows(pageText, title) {
   const words = String(title).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-  if (!words.length) return false;
+  if (!words.length) return;
   const text = String(pageText || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
   const re = new RegExp(`(?<![\\p{L}\\p{N}])${words.join('[^\\p{L}\\p{N}]+')}(?![\\p{L}\\p{N}])`, 'giu');
   for (let m = re.exec(text); m; m = re.exec(text)) {
-    const win = text.slice(Math.max(0, m.index - MONTH_WINDOW), m.index + m[0].length + MONTH_WINDOW);
+    const from = Math.max(0, m.index - MONTH_WINDOW);
+    yield { text: text.slice(from, m.index + m[0].length + MONTH_WINDOW), start: m.index - from, end: m.index + m[0].length - from };
+  }
+}
+
+function monthNearTitle(pageText, title, row) {
+  for (const { text: win } of titleWindows(pageText, title)) {
     if (monthIn(win, row.start) || monthIn(win, row.end)) return true;
   }
   return false;
+}
+
+/**
+ * BRO-8717: a season page can print a past run even when the reader returns a future year.
+ * Check here too: without a production link, settleRunDates cannot corroborate it later.
+ * No fallback year: only explicitly dated ranges can contradict the reader. Annual shows
+ * that also print a current run survive, as do unrelated dates and year-less listings.
+ */
+function wrongYearNearTitle(pageText, title, row) {
+  const runs = [];
+  for (const { text, start, end } of titleWindows(pageText, title)) {
+    const matches = [...text.matchAll(new RegExp(RANGE_RE.source, RANGE_RE.flags))];
+    const associated = [];
+    for (let i = 0; i < matches.length; i++) {
+      const m = matches[i];
+      const after = m.index + m[0].length;
+      const between = after <= start ? text.slice(after, start) : m.index >= end ? text.slice(end, m.index) : null;
+      if (between === null) continue;
+      // Only dates and date labels may connect the title to its run. Another title or
+      // prose breaks that association, even when it sits inside the 400-char window.
+      const labels = norm(between.replace(new RegExp(RANGE_RE.source, RANGE_RE.flags), ' '));
+      if (!/^(?:(?:past event|(?:last|this|next|previous) season|dates?|performances?|from|and)\s*)*$/.test(labels)) continue;
+      associated.push({ index: m.index, end: matches[i + 1]?.index, following: m.index >= end });
+    }
+    // The title's own following dates, even year-less ones, take precedence over
+    // a preceding listing's dates. Date-before-title headers still work on their own.
+    const following = associated.filter((match) => match.following);
+    for (const match of following.length ? following : associated) {
+      // Retain the opening line after this range, but not a following production's range.
+      const range = runRangeFromShowPage(text.slice(match.index, match.end));
+      if (range) runs.push(range);
+    }
+  }
+  return runs.some((run) => sameRunOtherYear(row, run))
+    && !runs.some((run) => run.first <= row.end && run.end >= row.start);
 }
 
 /**
@@ -115,6 +156,7 @@ function fromPageRows(rows, { theatre, pageText, pageLinks = [], pageUrl, today,
     const row = { title, theatre: theatre.name, city: theatre.city, start: r.start, end: r.end, source: 'theatre-season-page', type: r.type, pageUrl: links.has(r.url) ? r.url : pageUrl, image: null };
     if (!usableWindow(row, today, horizonDays)) continue;
     if (!monthNearTitle(pageText, title, row) && !monthNearTitle(pageText, r.title, row)) continue;
+    if (wrongYearNearTitle(pageText, r.title, row)) continue;
     out.push(row);
   }
   return out;
