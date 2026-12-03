@@ -1,0 +1,192 @@
+'use strict';
+/**
+ * StubHub link guard for the nightly price refresh (BRO-8716).
+ *
+ * StubHub redirects many stored links (a dropped /london-city/4031 suffix, a
+ * performer page folded into a /grouping/ page). The scraper's url_mismatch
+ * guard refused every such page and then retried four more providers for a
+ * redirect that is deterministic: 40-60s and paid calls per show, so only 5-6
+ * shows fit the 4-minute budget. One stored link (oliver-west-end-2024) even
+ * pointed at a different act ("oliver-hazard").
+ *
+ * This module decides, from the page StubHub actually served, whether it is
+ * still this show's event page. The price script fetches once without the
+ * generic guard and asks classifyStubhubPage() instead: a same-show redirect
+ * is priced, anything else fails that show with no provider cascade.
+ */
+
+// Words StubHub adds to event slugs that are not part of a show's title.
+const GENERIC_SLUG_WORDS = new Set([
+  'tickets', 'the', 'musical', 'play', 'london', 'broadway', 'nyc', 'new', 'york',
+  'on', 'stage', 'show', 'a', 'an', 'and', 'of', 's', 'live', 'theatre', 'theater',
+]);
+
+// Path kinds that are one event family (not search, not a venue, not home).
+const EVENT_KINDS = new Set(['performer', 'grouping', 'category', 'event']);
+
+function words(text) {
+  return String(text || '')
+    .normalize('NFKD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+/**
+ * Parse a StubHub event URL: `/<slug>-tickets/<kind>/<id>[/...]`.
+ * @returns {{slug: string, kind: string, id: string, path: string} | null}
+ */
+function parseStubhubEventUrl(url) {
+  let u;
+  try { u = new URL(url, 'https://www.stubhub.com'); } catch { return null; }
+  if (!/(^|\.)stubhub\.(com|co\.uk)$/i.test(u.hostname)) return null;
+  const m = u.pathname.match(/^\/([a-z0-9-]+)-tickets\/([a-z]+)\/(\d+)(?:\/|$)/i);
+  if (!m || !EVENT_KINDS.has(m[2].toLowerCase())) return null;
+  return { slug: m[1].toLowerCase(), kind: m[2].toLowerCase(), id: m[3], path: u.pathname };
+}
+
+/**
+ * True when every distinctive word of the URL's slug appears in the show title.
+ * "oliver-hazard" vs "Oliver!" fails on "hazard"; "juliet" vs "& Juliet" passes.
+ */
+function slugMatchesTitle(url, title) {
+  const parsed = parseStubhubEventUrl(url);
+  if (!parsed) return false;
+  const titleWords = new Set(words(title));
+  const slugWords = words(parsed.slug.replace(/-/g, ' ')).filter(w => !GENERIC_SLUG_WORDS.has(w));
+  if (slugWords.length === 0) return false;
+  return slugWords.every(w => titleWords.has(w));
+}
+
+/** The canonical (or og:url) address the served page declares, or null. */
+function servedPageUrl(html) {
+  const s = String(html || '');
+  const m = s.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i)
+    || s.match(/<link[^>]+href=["']([^"']+)["'][^>]+rel=["']canonical["']/i)
+    || s.match(/<meta[^>]+property=["']og:url["'][^>]+content=["']([^"']+)["']/i)
+    || s.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:url["']/i);
+  if (!m) return null;
+  try { return new URL(m[1].replace(/&amp;/g, '&'), 'https://www.stubhub.com').href; } catch { return null; }
+}
+
+/**
+ * Decide whether a fetched StubHub page can be priced for this show.
+ *
+ * @param {{storedUrl: string, title: string, html?: string, finalUrl?: string}} input
+ * @returns {{ok: boolean, verdict: 'same-page'|'redirect-same-show'|'no-canonical'|'stored-link-other-act'|'other-act'|'not-event-page', servedUrl: string|null}}
+ */
+function classifyStubhubPage({ storedUrl, title, html, finalUrl }) {
+  if (!slugMatchesTitle(storedUrl, title)) {
+    return { ok: false, verdict: 'stored-link-other-act', servedUrl: null };
+  }
+  const servedUrl = servedPageUrl(html) || finalUrl || null;
+  if (!servedUrl) return { ok: true, verdict: 'no-canonical', servedUrl: null };
+  const stored = parseStubhubEventUrl(storedUrl);
+  const served = parseStubhubEventUrl(servedUrl);
+  if (!served) return { ok: false, verdict: 'not-event-page', servedUrl };
+  if (served.path.replace(/\/$/, '') === stored.path.replace(/\/$/, '')) {
+    return { ok: true, verdict: 'same-page', servedUrl };
+  }
+  if (served.id === stored.id || slugMatchesTitle(servedUrl, title)) {
+    return { ok: true, verdict: 'redirect-same-show', servedUrl };
+  }
+  return { ok: false, verdict: 'other-act', servedUrl };
+}
+
+// Where each market's shows play and the currency the site shows the price
+// in. The site labels a West End price with £, so only a GBP price may be
+// stored for a West End show. StubHub serves our (US) fetches in USD, and a
+// GB-pinned fetch failed 6 of 8 tries at 12-20s each (2026-12-03), so in
+// practice West End StubHub links carry no "from" price rather than a dollar
+// figure under a pound sign (BRO-8716).
+const MARKET_EVENTS = {
+  broadway: { city: /^(new york|new york city|manhattan)$/i, currency: 'USD' },
+  'west-end': { city: /^london$/i, currency: 'GBP' },
+};
+
+/** "His Majesty's Theatre" matches "His Majesty's Theatre (formerly ...)". */
+function venueMatches(showVenue, eventVenue) {
+  const a = words(showVenue).filter(w => !['the', 'theatre', 'theater'].includes(w));
+  if (!a.length || !eventVenue) return false;
+  const b = new Set(words(eventVenue));
+  return a.every(w => b.has(w));
+}
+
+function ldJsonEvents(html) {
+  const events = [];
+  const visit = (node) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { node.forEach(visit); return; }
+    const type = [].concat(node['@type'] || []).join(',');
+    if (/Event\b/.test(type)) events.push(node);
+    if (node['@graph']) visit(node['@graph']);
+  };
+  for (const m of String(html || '').matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
+    try { visit(JSON.parse(m[1])); } catch { /* malformed block: skip it */ }
+  }
+  return events;
+}
+
+/**
+ * This show's lowest StubHub price from the page's per-event JSON-LD.
+ *
+ * A performer page lists the next events of every production with that name:
+ * the Kansas City tour and "PARKING PASSES ONLY" listings on Phantom's London
+ * page, Vienna and Oslo on Chicago's, a metal band on The Devil Wears Prada's.
+ * The old rule took the minimum "lowPrice" anywhere on the page (Phantom
+ * London $10 = a Kansas City parking pass). Only theatre events in the show's
+ * city, in the market's currency, and not parking count (BRO-8716).
+ * A MusicEvent (ABBA Voyage, but also The Devil Wears Prada the band) counts
+ * only at the show's own venue; a page whose every event is a music event
+ * somewhere else is another act's page (reason 'other-act-events').
+ *
+ * @param {string} html
+ * @param {string} market - shows.json `market` ('broadway' | 'west-end')
+ * @param {string} [venue] - shows.json `venue`
+ * @returns {{price: number|null, events: number, matched: number, reason: string}}
+ */
+function extractShowPrice(html, market, venue) {
+  const rule = MARKET_EVENTS[market];
+  const events = ldJsonEvents(html);
+  if (!rule) return { price: null, events: events.length, matched: 0, reason: 'unknown-market' };
+  const prices = [];
+  let matched = 0;
+  let otherCurrency = 0;
+  let musicElsewhere = 0;
+  for (const e of events) {
+    const type = [].concat(e['@type'] || []).join(',');
+    const atVenue = venueMatches(venue, e.location?.name);
+    if (type === 'MusicEvent' && !atVenue) musicElsewhere++;
+    if (!/^(TheaterEvent|Event)$/.test(type) && !(type === 'MusicEvent' && atVenue)) continue;
+    if (/parking/i.test(String(e.name || ''))) continue;
+    const city = String(e.location?.address?.addressLocality || '').trim();
+    if (!rule.city.test(city)) continue;
+    matched++;
+    for (const offer of [].concat(e.offers || [])) {
+      const low = Number(offer?.lowPrice);
+      if (!(Number.isFinite(low) && low > 0 && low < 5000)) continue;
+      if (offer?.priceCurrency && offer.priceCurrency !== rule.currency) { otherCurrency++; continue; }
+      prices.push(low);
+    }
+  }
+  if (prices.length) return { price: Math.ceil(Math.min(...prices)), events: events.length, matched, reason: 'priced' };
+  return { price: null, events: events.length, matched, reason: events.length === 0 ? 'no-events' : musicElsewhere === events.length ? 'other-act-events' : matched === 0 ? 'no-event-in-city' : otherCurrency ? 'wrong-currency' : 'no-priced-event' };
+}
+
+/** The fallback validate-stubhub-urls.js writes for a broken link: a search the user can pick from. */
+function stubhubSearchUrl(title) {
+  return `https://www.stubhub.com/search?q=${encodeURIComponent(title)}`;
+}
+
+module.exports = {
+  MARKET_EVENTS,
+  stubhubSearchUrl,
+  extractShowPrice,
+  parseStubhubEventUrl,
+  slugMatchesTitle,
+  servedPageUrl,
+  classifyStubhubPage,
+};

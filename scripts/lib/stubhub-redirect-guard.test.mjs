@@ -1,0 +1,128 @@
+// BRO-8716: StubHub price refresh. A redirected stored link must be judged by
+// the StubHub guard (no paid-provider cascade), a link or page for another act
+// must be refused, and the price must come only from this show's city,
+// currency and real performances (not parking, not other productions).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const {
+  slugMatchesTitle, classifyStubhubPage, extractShowPrice, parseStubhubEventUrl,
+} = require('./stubhub-redirect-guard.js');
+
+const page = ({ canonical, events = [] }) => `<html><head>
+${canonical ? `<link rel="canonical" href="${canonical}">` : ''}
+<script type="application/ld+json">${JSON.stringify({ '@context': 'http://schema.org', '@graph': events })}</script>
+</head><body>${'x'.repeat(1200)}</body></html>`;
+
+const ev = (name, city, low, { type = 'TheaterEvent', currency = 'USD', venue = 'Some Theatre' } = {}) => ({
+  '@type': type,
+  name,
+  location: { '@type': 'Place', name: venue, address: { addressLocality: city } },
+  offers: low == null ? undefined : { '@type': 'AggregateOffer', priceCurrency: currency, lowPrice: low },
+});
+
+test('a stored link for a different act is refused before any fetch (oliver-hazard for "Oliver!")', () => {
+  const url = 'https://www.stubhub.com/oliver-hazard-tickets/performer/100276382/london-city/4031';
+  assert.equal(slugMatchesTitle(url, 'Oliver!'), false);
+  assert.equal(classifyStubhubPage({ storedUrl: url, title: 'Oliver!', html: '' }).verdict, 'stored-link-other-act');
+});
+
+test('real show slugs match their titles (generic words like the/musical/tickets ignored)', () => {
+  for (const [url, title] of [
+    ['https://www.stubhub.com/juliet-tickets/category/50030115', '& Juliet'],
+    ['https://www.stubhub.com/jaja-s-african-hair-braiding-tickets/performer/150099007/london-city/4031', "Jaja's African Hair Braiding"],
+    ['https://www.stubhub.com/the-mousetrap-london-tickets/performer/712207', 'The Mousetrap'],
+    ['https://www.stubhub.com/stranger-things-the-first-shadow-tickets/performer/150063590', 'Stranger Things: The First Shadow'],
+    ['https://www.stubhub.com/mamma-mia-the-musical-tickets/grouping/43394', 'Mamma Mia!'],
+  ]) assert.equal(slugMatchesTitle(url, title), true, url);
+});
+
+test('a same-show redirect (dropped city suffix, grouping page) is accepted as one fetch', () => {
+  const stored = 'https://www.stubhub.com/wicked-the-musical-tickets/performer/150289950/london-city/4031';
+  const html = page({ canonical: 'https://www.stubhub.com/wicked-the-musical-tickets/grouping/43992/london-city/4031' });
+  const v = classifyStubhubPage({ storedUrl: stored, title: 'Wicked', html });
+  assert.equal(v.ok, true);
+  assert.equal(v.verdict, 'redirect-same-show');
+});
+
+test('a redirect to another act is refused (just-in-time -> just-in-time-oldies)', () => {
+  const stored = 'https://www.stubhub.com/just-in-time-tickets/performer/150427956';
+  const html = page({ canonical: 'https://www.stubhub.com/just-in-time-oldies-tickets/performer/150281261' });
+  const v = classifyStubhubPage({ storedUrl: stored, title: 'Just in Time', html });
+  assert.equal(v.ok, false);
+  assert.equal(v.verdict, 'other-act');
+});
+
+test('a redirect off the event pages (search, home) is refused', () => {
+  const stored = 'https://www.stubhub.com/hadestown-tickets/performer/1504051';
+  const v = classifyStubhubPage({ storedUrl: stored, title: 'Hadestown', html: page({ canonical: 'https://www.stubhub.com/' }) });
+  assert.equal(v.verdict, 'not-event-page');
+  assert.equal(v.ok, false);
+});
+
+test('price ignores parking passes and other cities (Phantom London was a Kansas City parking pass)', () => {
+  const html = page({ events: [
+    ev('The Phantom of the Opera', 'Kansas City', 17.52),
+    ev('PARKING PASSES ONLY The Phantom of the Opera', 'Kansas City', 9.4),
+    ev('The Phantom of the Opera', 'London', null),
+  ] });
+  const r = extractShowPrice(html, 'west-end', "His Majesty's Theatre");
+  assert.equal(r.price, null);
+  assert.equal(r.reason, 'no-priced-event');
+});
+
+test('Broadway price is the lowest New York performance, not Oslo or parking', () => {
+  const html = page({ events: [
+    ev('Chicago The Musical', 'New York', 113.84),
+    ev('PARKING PASSES ONLY Chicago The Musical', 'New York', 20),
+    ev('Chicago', 'Oslo', 95.06),
+    ev('Chicago The Musical', 'New York', 135.28),
+  ] });
+  assert.equal(extractShowPrice(html, 'broadway', 'Ambassador Theatre').price, 114);
+});
+
+test('a West End price must be GBP: a USD figure is never shown under a pound sign', () => {
+  const usd = page({ events: [ev('Matilda the Musical', 'London', 215.75)] });
+  assert.equal(extractShowPrice(usd, 'west-end', 'Cambridge Theatre').reason, 'wrong-currency');
+  const gbp = page({ events: [ev('Matilda the Musical', 'London', 215.62, { currency: 'GBP' })] });
+  assert.equal(extractShowPrice(gbp, 'west-end', 'Cambridge Theatre').price, 216);
+});
+
+test('a music event counts only at the show venue (ABBA Voyage yes, The Devil Wears Prada band no)', () => {
+  const abba = page({ events: [ev('ABBA Voyage', 'London', 95, { type: 'MusicEvent', currency: 'GBP', venue: 'ABBA Arena' })] });
+  assert.equal(extractShowPrice(abba, 'west-end', 'ABBA Arena').price, 95);
+  const band = page({ events: [ev('THE DEVIL WEARS PRADA with special guests', 'London', 40, { type: 'MusicEvent', currency: 'GBP', venue: 'O2 Academy Brixton' })] });
+  assert.equal(extractShowPrice(band, 'west-end', 'Dominion Theatre').price, null);
+});
+
+test('parseStubhubEventUrl rejects search pages and other hosts', () => {
+  assert.equal(parseStubhubEventUrl('https://www.stubhub.com/search?q=Hamilton'), null);
+  assert.equal(parseStubhubEventUrl('https://example.com/x-tickets/performer/1'), null);
+  assert.equal(parseStubhubEventUrl('https://www.stubhub.com/six-the-musical-tickets/grouping/50022276').kind, 'grouping');
+});
+
+test('the price script fetches once and judges with this guard (no url_mismatch provider cascade)', () => {
+  const src = readFileSync(new URL('../enrich-stubhub-prices.js', import.meta.url), 'utf8');
+  assert.match(src, /fetchPage\(shLink\.url, \{ skipVerify: true \}\)/, 'fetch must skip the generic url_mismatch guard that cascades to paid providers');
+  assert.match(src, /classifyStubhubPage\(/);
+  assert.match(src, /extractShowPrice\(html, show\.market, show\.venue\)/);
+  assert.doesNotMatch(src, /"lowPrice"\[:\\s\]/, 'the any-event minimum price rule must not come back');
+});
+
+test('a page listing only another act\'s music events is another act (The Devil Wears Prada band)', () => {
+  const html = page({ events: [ev('THE DEVIL WEARS PRADA with special guests FUTURE PALACE', 'Newstead', null, { type: 'MusicEvent', venue: 'The Triffid' })] });
+  assert.equal(extractShowPrice(html, 'west-end', 'Dominion Theatre').reason, 'other-act-events');
+});
+
+test('the price script replaces a wrong link with a StubHub search, never re-fetching it', () => {
+  const src = readFileSync(new URL('../enrich-stubhub-prices.js', import.meta.url), 'utf8');
+  assert.match(src, /link\.url = stubhubSearchUrl\(show\.title\)/);
+  assert.match(src, /reason === 'other-act-events'/);
+  const { stubhubSearchUrl } = require('./stubhub-redirect-guard.js');
+  assert.equal(stubhubSearchUrl('Oliver!'), 'https://www.stubhub.com/search?q=Oliver!');
+  // The repaired link is a search page, which the script never prices or fetches again.
+  assert.match(src, /stubhub\\\.com\\\/search\\b/);
+});

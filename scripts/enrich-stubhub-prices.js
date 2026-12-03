@@ -2,8 +2,10 @@
 /**
  * Enrich ticketLinks[].priceFrom for StubHub entries from page scraping.
  *
- * Fetches each StubHub performer/category page via Bright Data,
- * extracts lowPrice values from embedded JSON-LD/state, takes the minimum.
+ * Fetches each StubHub performer/category page once (no provider cascade on
+ * a redirect), checks it is still this show's page, and takes the lowest
+ * JSON-LD event price in the show's city and currency (BRO-8716; see
+ * scripts/lib/stubhub-redirect-guard.js).
  *
  * Usage: node scripts/enrich-stubhub-prices.js [--dry-run] [--limit N]
  *
@@ -18,6 +20,7 @@ const { loadShows, saveShows } = require('./lib/shows-write-guard');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 const { rotateDaily } = require('./lib/run-rotation');
+const { classifyStubhubPage, slugMatchesTitle, extractShowPrice, stubhubSearchUrl } = require('./lib/stubhub-redirect-guard');
 
 // The 4-min nightly budget finishes as few as 4 shows (BRO-8698), so each day
 // starts ~4 shows further on: every show is near the front within about 11
@@ -46,14 +49,6 @@ const timeBudget = createRunBudget(parseTimeBudgetMin(process.argv.slice(2)));
 // tier deadline).
 const MIN_REMAINING_MS_TO_START = 2.5 * 60_000;
 
-function extractMinPrice(html) {
-  // StubHub embeds lowPrice in JSON-LD and page state across event listings
-  const matches = [...html.matchAll(/"lowPrice"[:\s]*"?([0-9.]+)/g)];
-  const prices = matches.map(m => parseFloat(m[1])).filter(p => p > 0 && p < 5000);
-  if (prices.length === 0) return null;
-  return Math.ceil(Math.min(...prices)); // Round up to nearest dollar
-}
-
 async function main() {
   // --help/-h checked before any real work (cousin of #260/#263/#264/#266 — see scripts/lib/cli-help.js).
   if (hasHelpFlag(process.argv.slice(2))) { console.log(USAGE); return; }
@@ -76,6 +71,22 @@ async function main() {
   let skipped = 0;
   let failed = 0;
   let consecutiveFailures = 0;
+  let cleared = 0;
+  let repaired = 0;
+  let noPrice = 0;
+  const redirects = [];
+  const wrongLinks = [];
+  // A link for another act is replaced by a StubHub search for the title (the
+  // fallback validate-stubhub-urls.js uses: the button stays, the user picks
+  // the right show) and its price dropped (BRO-8716).
+  const repairWrongLink = (show, link, servedUrl) => {
+    wrongLinks.push({ id: show.id, url: link.url, servedUrl });
+    if (!DRY_RUN) {
+      link.url = stubhubSearchUrl(show.title);
+      delete link.priceFrom;
+    }
+    repaired++;
+  };
   const MAX_CONSECUTIVE_FAILURES = 5;
   // Rotate the start daily: the budget stops the run early and the order is
   // fixed, so without this the same first few shows were refreshed every night
@@ -93,10 +104,35 @@ async function main() {
     const shLink = show.ticketLinks.find(isEventPage);
     if (!shLink?.url) continue;
 
+    // A stored link whose slug names another act (oliver-hazard for "Oliver!")
+    // is never fetched: no page it serves is this show's price (BRO-8716).
+    if (!slugMatchesTitle(shLink.url, show.title)) {
+      console.log(`[${i + 1}/${toProcess.length}] ${show.id}...\n  ✗ Stored link names another act, not fetched: ${shLink.url}`);
+      repairWrongLink(show, shLink, null);
+      failed++;
+      continue;
+    }
+
     try {
       console.log(`[${i + 1}/${toProcess.length}] ${show.id}...`);
-      const result = await fetchPage(shLink.url);
+      // skipVerify: StubHub redirects many stored links (a dropped city suffix,
+      // a performer page folded into a grouping). The generic url_mismatch
+      // guard refused each one and retried every paid provider for the same
+      // deterministic redirect. Take the first page served and judge it with
+      // the StubHub guard instead: no provider cascade (BRO-8716).
+      const result = await fetchPage(shLink.url, { skipVerify: true });
       const html = typeof result === 'string' ? result : result?.content || '';
+      const verdict = classifyStubhubPage({ storedUrl: shLink.url, title: show.title, html, finalUrl: result?.finalUrl });
+      if (!verdict.ok) {
+        console.log(`  ✗ Served page is not this show (${verdict.verdict}: ${verdict.servedUrl}), no retry`);
+        repairWrongLink(show, shLink, verdict.servedUrl);
+        failed++;
+        continue;
+      }
+      if (verdict.verdict === 'redirect-same-show') {
+        console.log(`  ↪ Redirected to ${verdict.servedUrl}`);
+        redirects.push({ id: show.id, url: shLink.url, servedUrl: verdict.servedUrl });
+      }
 
       if (!html || html.length < 1000) {
         console.log(`  ⚠ Empty or blocked response (${html.length} bytes)`);
@@ -109,14 +145,33 @@ async function main() {
         continue;
       }
 
-      const price = extractMinPrice(html);
-      if (price == null) {
-        console.log(`  ⚠ No prices found in page`);
+      const { price, events, matched, reason } = extractShowPrice(html, show.market, show.venue);
+      if (price == null && reason === 'other-act-events') {
+        console.log(`  ✗ Page lists only another act's music events (${events}), not this show`);
+        repairWrongLink(show, shLink, verdict.servedUrl);
         failed++;
-        consecutiveFailures++;
-        if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
-          console.log(`\n⚠ ${MAX_CONSECUTIVE_FAILURES} consecutive failures — scraping provider likely down. Aborting early.`);
-          break;
+        continue;
+      }
+      if (price == null) {
+        // The page loaded and listed events, but none is a priced performance
+        // in this show's city: a stored price came from another city's (or a
+        // parking) listing, so clear it rather than keep a wrong number.
+        const clearable = events > 0 && reason !== 'unknown-market' && shLink.priceFrom != null;
+        console.log(`  ⚠ No ${show.market} price on page (${reason}; ${events} events, ${matched} in city)${clearable ? `, clearing stale ${shLink.priceFrom}` : ''}`);
+        if (clearable) {
+          if (!DRY_RUN) delete shLink.priceFrom;
+          cleared++;
+        }
+        if (events === 0) {
+          failed++;
+          consecutiveFailures++;
+          if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
+            console.log(`\n⚠ ${MAX_CONSECUTIVE_FAILURES} consecutive failures — scraping provider likely down. Aborting early.`);
+            break;
+          }
+        } else {
+          noPrice++;
+          consecutiveFailures = 0;
         }
         continue;
       }
@@ -153,9 +208,16 @@ async function main() {
   console.log(`\n=== Summary ===`);
   console.log(`Updated: ${updated}`);
   console.log(`Unchanged: ${skipped}`);
+  console.log(`No price in city: ${noPrice} (stale prices cleared: ${cleared})`);
+  console.log(`Wrong links replaced by a StubHub search: ${repaired}`);
   console.log(`Failed: ${failed}`);
+  // Stored links StubHub redirects (update the link to the served URL) and
+  // links that are not this show (remove them). One line each so the nightly
+  // log is the audit list (BRO-8716).
+  for (const r of redirects) console.log(`REDIRECT ${r.id}: ${r.url} -> ${r.servedUrl}`);
+  for (const w of wrongLinks) console.log(`WRONG-LINK ${w.id}: ${w.url}${w.servedUrl ? ' -> ' + w.servedUrl : ''}`);
 
-  if (!DRY_RUN && updated > 0) {
+  if (!DRY_RUN && (updated > 0 || cleared > 0 || repaired > 0)) {
     saveShows(showsData);
     console.log(`\nshows.json updated.`);
   } else if (DRY_RUN) {
