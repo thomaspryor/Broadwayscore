@@ -765,5 +765,33 @@
       }
     ],
     "queuedAt": "2026-12-03T15:13:11.274Z"
+  },
+  {
+    "conditionKey": "opening-night-placeholder-synopsis-frozen-marriott-regional-2026",
+    "title": "Placeholder synopsis on Frozen",
+    "description": "synopsis for frozen-marriott-regional-2026 is empty — write a specific 2-3 sentence synopsis from the show's press materials",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-03T15:52:16.034Z"
+  },
+  {
+    "conditionKey": "opening-night-publish-date-pre-opening:frozen-marriott-regional-2026",
+    "title": "Pre-opening publishDate on Frozen",
+    "description": "chicagoonstage/Kelly MacBlane SHIPPED with publishDate 2026-11-18 (14d before openingDate 2026-12-02): https://chicagoonstage.com/the-magic-of-frozen-at-the-marriott-will-melt-even-the-coldest-of-frozen-hearts/",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-03T15:52:16.058Z"
   }
 ]
