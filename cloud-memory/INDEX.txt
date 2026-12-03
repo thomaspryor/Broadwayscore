@@ -689,7 +689,7 @@ reference_mac_studio_tcp_tuning.md | reference | Mac Studio has non-standard TCP
 reference_paywall_subscriptions_status.md | reference | Which outlet subscriptions the owner pays for (cost, renewal, login renewal mode) vs cancelled/free, as of 2026-11-14 — check before advising on paywall recovery, cookie re-login, or subscriptions
 reference_resend_broadcast_scheduling.md | reference | Resend dashboard has NO schedule option for broadcasts (only slide-to-send); scheduling exists solely via API scheduled_at on the send call, which rule-17 hooks block without explicit per-turn user authorization
 reference_theatre_record.md | reference | Paid UK review archive £53/yr; extraction script; wired into refresh pipeline.
-reference_vercel_billing_api.md | reference | How to pull Vercel invoices/usage via API + 2026-07 cost-driver findings (deploy frequency drives ~$67/mo of usage); also covers the Vercel DNS records API
+reference_vercel_billing_api.md | reference | How to pull Vercel invoices and per-day costs (/v1/billing/charges, scripts/vercel-cost-by-day.js) via API + cost-driver findings; also covers the Vercel DNS records API
 repo_layout.md | project | Three repos (web, iOS app, data) with their GitHub names and local directory paths
 social-media-guide.md | reference [archived] | Brand palette, badge specs, typography, Buffer post templates.
 user_social_tab_is_a_reading_bucket.md | user | Owner 2026-07-26: the Gmail Social tab's ~5,400 newsletters are a deliberate 'maybe I'll read' browse bucket — never propose or perform cleanup there; inbox-cleanup asks mean the alert/bot tabs only

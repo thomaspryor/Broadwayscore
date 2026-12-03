@@ -1,11 +1,11 @@
 ---
 name: reference-vercel-billing-api
-description: How to pull Vercel invoices/usage via API + 2026-07 cost-driver findings (deploy frequency drives ~$67/mo of usage); also covers the Vercel DNS records API
+description: How to pull Vercel invoices and per-day costs (/v1/billing/charges, scripts/vercel-cost-by-day.js) via API + cost-driver findings; also covers the Vercel DNS records API
 metadata: 
   node_type: memory
   type: reference
   originSessionId: 7eb56e93-0b3f-45ba-9f4a-0e817b217c32
-  modified: 2026-09-29T18:54:14.220Z
+  modified: 2026-12-02T23:33:26.221Z
 ---
 
 **Vercel billing via API** (VERCEL_TOKEN in .env, team `team_zvgatcxkXdPbfhtHQMOnjpXo`):
@@ -15,6 +15,8 @@ metadata:
 - `GET /v6/deployments?teamId=&limit=100&until=<ms>` — paginate with `pagination.next`/last `createdAt`.
 - `GET /v1/invoices?teamId=<team>&limit=N` — closed/paid invoices (past periods), full per-line-item `amount` (dollars) per `billableItem`. Reliable for trend analysis across months.
 - **2026-09-25:** `/v1/invoices/upcoming` no longer reliably reflects in-progress-period usage — it returned only a stale Pro-flat-fee entry (`amountDue: "20.00"`, no usage line items) mid-cycle, contradicting the 2026-07 note above that it mirrors the dashboard's "current charges." Don't trust it for a live cost check; use `/v1/invoices` (closed periods only) instead and accept that the current in-progress period isn't visible until it closes.
+
+**Per-day cost (2026-12-02, BRO-8281): `GET /v1/billing/charges?teamId=&from=ISO&to=ISO`** returns FOCUS JSONL, one row per service per LA calendar day (ChargePeriodStart = 00:00 PT), with BilledCost + ConsumedQuantity + Tags.ProjectName + RegionName. Wrapped by `node scripts/vercel-cost-by-day.js --days=N [--qty]` (cost per service next to prod deploys per day). Gotchas: allowance days bill 0.00 at period start (21st) while usage continues; `/v6/deployments` only retains ~30 days.
 
 **2026-07-19 findings:** usage $22→$37→$75/mo (Mar→Jun periods); driver is ~139 READY production builds/day (5-min cron gate only checks HEAD-moved; ~1,000 bookkeeping commits/day means it always passes; only 7% of commits are site-relevant). Each build = ~2,473 ISR writes + 7.4 CPU-min + edge-cache invalidation. ISR Writes/Fast Origin Transfer/Build CPU ≈ $67 of $69 usage. Fix direction: content-aware should-deploy gate (diff site-relevant paths vs last-deployed SHA) — task #161. Also: git integration creates ~680 canceled phantom deployments/day (cost $0, ignored-build-step `exit 0`). Full writeup: ~/Documents/claude-outputs/vercel-cost-analysis-2026-07-19.md
 
