@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7250-d261203-r30",
   "planId": "2e6ca2b8-e809-48c1-83c0-cfa36c81f59f",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-03T13:06:52.409Z",
   "submitter": {
     "name": null,
@@ -152,5 +152,35 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-03T13:11:48.129Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": false,
+      "duplicateOf": "lambs-festival-of-christmas-regional-2026",
+      "reason": "add-show: \"festival-of-christmas-regional-2026\" duplicates existing \"lambs-festival-of-christmas-regional-2026\" (\"festival-of-christmas-regional-2026\" and \"lambs-festival-of-christmas-regional-2026\" share a venue + overlapping dates and one title is a fragment of the other); if it is a genuinely distinct production list \"lambs-festival-of-christmas-regional-2026\" in the action's distinctFrom"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added godspell-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added bandstand-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added its-a-wonderful-life-a-live-radio-play-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added websters-bitch-regional-2027"
+    }
+  ],
+  "executedIn": "ci"
 }
