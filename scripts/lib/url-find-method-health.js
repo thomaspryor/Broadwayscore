@@ -21,6 +21,14 @@ const METHOD_FAIL_STATUS = new Set(['error', 'archive_auth_required']);
 // Only "mostly answered" (at most half the queries failed) is partial; 5/6 failed is a failed run.
 const PARTIAL_RE = /\bpartial: (\d+)\/(\d+) queries failed/;
 function isMostlyAnswered(err) { const m = PARTIAL_RE.exec(String(err || '')); return !!m && Number(m[1]) * 2 <= Number(m[2]); }
+// BRO-8542 (second half): a review skipped because the method's breaker is OPEN
+// (error 'index_down_this_run') never asked the index anything. The breaker
+// already counted the real failures that opened it (and each cooled-down probe),
+// so these skips are `breakerSkipped`, outside runs/errored/rate: otherwise one
+// slow night writes hundreds of skip rows and the alert reads 85% "failed"
+// after the breaker did its job (2026-12-03 nightly: 166/195).
+// A true outage still alerts: the opening failures and every failed probe are real errored runs.
+const isBreakerSkip = (err) => /^index_down_this_run\b/.test(String(err || ''));
 function urlFindMethodErrorRates(rows, { nowMs = Date.now(), hours = 24, threshold = 0.5, minRuns = 5 } = {}) {
   const since = nowMs - hours * 3600000;
   const by = {};
@@ -32,9 +40,10 @@ function urlFindMethodErrorRates(rows, { nowMs = Date.now(), hours = 24, thresho
     const errs = (r.detail && r.detail.methodErrors) || {};
     for (const [m, st] of Object.entries(ms)) {
       if (st === 'skipped_paid' || st === 'not_run') continue;
-      const b = by[m] || (by[m] = { method: m, runs: 0, errored: 0, partial: 0, blocked: 0, lastError: null });
-      b.runs++;
+      const b = by[m] || (by[m] = { method: m, runs: 0, errored: 0, partial: 0, blocked: 0, breakerSkipped: 0, lastError: null });
       const failed = METHOD_FAIL_STATUS.has(st) || (errs[m] && !METHOD_DONE.has(st));
+      if (failed && isBreakerSkip(errs[m])) { b.breakerSkipped++; continue; }
+      b.runs++;
       if (failed && st !== 'archive_auth_required' && isMostlyAnswered(errs[m])) { b.partial++; continue; }
       if (failed) { b.errored++; if (st === 'archive_auth_required' || /^archive_auth_required/.test(String(errs[m] || ''))) b.blocked = (b.blocked || 0) + 1; b.lastError = errs[m] || st; }
     }
@@ -45,4 +54,4 @@ function urlFindMethodErrorRates(rows, { nowMs = Date.now(), hours = 24, thresho
 }
 
 
-module.exports = { urlFindMethodErrorRates, METHOD_FAIL_STATUS, isMostlyAnswered };
+module.exports = { urlFindMethodErrorRates, isBreakerSkip, METHOD_FAIL_STATUS, isMostlyAnswered };

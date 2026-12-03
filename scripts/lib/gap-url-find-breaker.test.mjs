@@ -127,7 +127,7 @@ test('urlFindMethodErrorRates: partial runs are counted apart and do not trip th
   const ok = [row('no_candidates'), row('no_candidates')];
   assert.deepEqual(urlFindMethodErrorRates([...partial, ...ok], { nowMs: now }), []);
   // fully failed runs still alert, and the partial count is reported alongside
-  const down = [...Array(6)].map(() => row('error', 'index_down_this_run'));
+  const down = [...Array(6)].map(() => row('error', 'WAYBACK_CDX HTTP 504'));
   const out = urlFindMethodErrorRates([...down, ...partial.slice(0, 2), ...ok], { nowMs: now });
   assert.equal(out.length, 1);
   assert.equal(out[0].errored, 6); assert.equal(out[0].partial, 2); assert.equal(out[0].runs, 10);
@@ -137,4 +137,19 @@ test('urlFindMethodErrorRates: partial runs are counted apart and do not trip th
   // a typed auth block is never "partial"
   const blocked = [...Array(5)].map(() => row('archive_auth_required', 'archive_auth_required'));
   assert.equal(urlFindMethodErrorRates([...blocked, ...ok, ...ok, ...ok, ...ok], { nowMs: now })[0].blocked, 5);
+});
+
+// BRO-8542 (second half): the 2026-12-03 nightly read 166/195 errored although the breaker cooled down and
+// probed as designed; the rows were reviews skipped while it was open. They are skips, not failed lookups.
+test('urlFindMethodErrorRates: reviews skipped while the breaker is open are not failed lookups', () => {
+  const now = Date.parse('2026-12-03T07:00:00Z');
+  const row = (st, err) => ({ strategy: 'URL_FIND', ts: '2026-12-03T06:00:00Z', detail: { methods: { WAYBACK_CDX: st }, methodErrors: err ? { WAYBACK_CDX: err } : {} } });
+  const skips = [...Array(139)].map(() => row('error', 'index_down_this_run'));
+  const ok = [...Array(10)].map(() => row('no_candidates'));
+  assert.deepEqual(urlFindMethodErrorRates([...skips, ...ok], { nowMs: now }), []);
+  // a real outage still alerts: the opening failures plus failed probes are real errored runs, skips ride along
+  const real = [...Array(6)].map(() => row('error', 'WAYBACK_CDX HTTP 504'));
+  const out = urlFindMethodErrorRates([...real, ...skips], { nowMs: now });
+  assert.equal(out.length, 1);
+  assert.equal(out[0].errored, 6); assert.equal(out[0].runs, 6); assert.equal(out[0].breakerSkipped, 139);
 });
