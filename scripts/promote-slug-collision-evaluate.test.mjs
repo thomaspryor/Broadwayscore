@@ -1,14 +1,17 @@
+// LIVE-DATA-LANE: evaluateCandidates reads the core retired-show-ids registry, which is untracked core data.
 // BRO-8432: drive the real WE evaluateCandidates with a candidate whose year-less slug
 // is already used by a catalogued row (different year). The new row must take its id as slug.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('./lib/shows-json-fixture.js');
+process.on('exit', useShowsFixture([]));
+const { WEST_END_VENUES } = require('./lib/venue-classification');
 const we = require('./promote-we-aggregator-candidates.js');
 
 test('WE promoter: slug clash with a catalogued row gives the new row its year-scoped id as slug', async () => {
-  const shows = require('../data/shows.json').shows;
-  const venue = shows.find((s) => s.category === 'west-end' && s.venue)?.venue;
+  const venue = [...WEST_END_VENUES][0];
   const now = new Date();
   const published = new Date(now.getTime() - 2 * 86400000).toISOString();
   const year = published.slice(0, 4);
