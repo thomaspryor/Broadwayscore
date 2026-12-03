@@ -49,7 +49,11 @@ function collect(now) {
     counted.get(r.showId).add(r.outletId);
   }
   const { getTier } = require('./lib/outlet-tiers');
+  // failed-fetches.json keeps each failed fetch's page <title> (htmlTitle): stored evidence of which show it is.
+  const failures = new Map();
+  for (const f of readJson(path.join(ROOT, 'data', 'review-texts', 'failed-fetches.json'), [])) if (f && f.reviewId) failures.set(f.reviewId, f);
   const rows = [];
+  rows.disqualified = new Set(); // A rows that are no longer rescue candidates (BRO-8696)
   rows.allA = new Set(out.A.map((r) => r.file));
   rows.sweptFiles = out.files;
   rows.sweptShows = new Set([...shows.values()].filter((s) => isCurrentShow(s, now, days)).map((s) => s.id));
@@ -58,11 +62,15 @@ function collect(now) {
     const data = readJson(path.join(ROOT, 'data', 'review-texts', row.file), null);
     let tier = null;
     try { tier = getTier(row.outletId, { showCategory: show && show.category }); } catch { tier = null; }
-    const skip = rescue.candidate({ row, data, show, tier, countedOutlets: counted.get(row.show) });
+    const skip = rescue.candidate({ row, data, show, tier, countedOutlets: counted.get(row.show), fetchFailure: failures.get(row.file) });
     if (!skip) rows.push({ ...row, url: data.url, title: show.title });
-    // BRO-8696: a row with no stored show evidence stays an A row in audit-coverage-holes.js; name it here so it is
-    // never silently invisible (it is not retried or escalated: the URL alone cannot say it is this show's review).
-    else if (skip.reason === 'no-show-evidence') console.log(`unverified ${row.file} (${row.bucket}) ${data.url}: no stored evidence it is this show's review`);
+    else if (['no-show-evidence', 'insufficient-evidence', 'excluded-record', 'index-or-link-card'].includes(skip.reason)) {
+      // Without failed-fetches.json (a partial checkout) the page-title evidence is unknown: never prune on that.
+      if (failures.size > 0 || skip.reason !== 'no-show-evidence') rows.disqualified.add(row.file);
+      // BRO-8696: it stays an A row in audit-coverage-holes.js; name it here so it is never silently invisible. It is
+      // not retried or escalated: nothing stored says it is this show's review (the URL alone never does).
+      if (row.recent) console.log(`unverified ${row.file} (${row.bucket}, ${skip.reason}) ${data && data.url}`);
+    }
   }
   return rows;
 }
@@ -97,7 +105,9 @@ async function main() {
     for (const [file, e] of Object.entries(ledger)) {
       const showId = e.show || file.split('/')[0];
       // A show that left the sweep (closed, past the window) says nothing about its files: keep the entry.
-      if (!rows.sweptShows.has(showId) || rows.allA.has(file)) continue;
+      // BRO-8696: a file that no longer qualifies (no stored show evidence, flagged as a non-review) leaves the ledger
+      // too, so a card filed for it under the old URL-word rule resolves instead of staying open forever.
+      if (!rows.sweptShows.has(showId) || (rows.allA.has(file) && !rows.disqualified.has(file))) continue;
       if (e.escalatedAt) prunedEscalated.add(showId);
       delete ledger[file];
     }

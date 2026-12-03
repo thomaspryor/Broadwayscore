@@ -22,9 +22,18 @@ test('a real blocked review with stored metadata and show evidence, or a manuall
   const review = { url: 'https://example.com/opaque', outlet: 'Bachtrack', criticName: 'Roy Westbrook', publishDate: '2026-11-30', source: 'google-news-rss' };
   assert.equal(r.candidate({ row, data: review, show, tier: 3 }).reason, 'no-show-evidence');
   for (const evidence of [{ outletHeadline: 'Tosca review: Miskimmon\'s ENO staging' }, { dtliExcerpt: 'A gripping night.' }, { sources: ['site-search', 'westendtheatre'] },
-    { incompleteDetail: 'show mentioned 0× (below 1 threshold for 1049-char text, titleMatch=true)' }]) {
+  ]) {
     assert.equal(r.candidate({ row, data: { ...review, ...evidence }, show, tier: 3 }), null, JSON.stringify(evidence));
   }
+  // A paywall shell: the failed fetch recorded the page <title> (failed-fetches.json htmlTitle).
+  const fetchFailure = { htmlTitle: 'A village hall Tosca at English National Opera | Bachtrack' };
+  assert.equal(r.candidate({ row, data: review, show, tier: 3, fetchFailure }), null);
+  // An aggregator listing needs no byline or date; a page title does.
+  assert.equal(r.candidate({ row, data: { url: good, outlet: 'Bachtrack', criticName: 'Unknown', dtliExcerpt: 'x' }, show, tier: 3 }), null);
+  assert.equal(r.candidate({ row, data: { url: good, outlet: 'Bachtrack', criticName: 'Unknown' }, show, tier: 3, fetchFailure }).reason, 'insufficient-evidence');
+  // A source tag alone does not waive the byline (a theater's own production page tagged playbill-verdict).
+  const productionPage = { url: 'https://publictheater.org/productions/season/2627/tosca/', outlet: 'Public Theater', criticName: 'Unknown', sources: ['outlet-listing-poller', 'playbill-verdict'] };
+  assert.equal(r.candidate({ row, data: productionPage, show, tier: 3 }).reason, 'insufficient-evidence');
   assert.equal(r.candidate({ row, data: { url: good, outlet: 'Weekend Notes', criticName: 'Unknown', ingestOrigin: 'manual' }, show, tier: 3 }), null);
   assert.notEqual(r.candidate({ row, data: { url: good, outlet: 'site', criticName: 'Unknown' }, show, tier: 3 }), null);
 });
@@ -37,18 +46,33 @@ test('a blocked URL for another production from the same outlet is never retried
     fullText: 'Le nozze di Figaro in Bucharest: Pountney stages the Mozart comedy with wit and a sure ensemble.',
   };
   assert.equal(r.candidate({ row, data: other, show, tier: 3 }).reason, 'no-show-evidence');
-  const otherTitle = { ...other, incompleteDetail: 'show mentioned 0× (below 3 threshold for 3057-char text)' };
-  assert.equal(r.candidate({ row, data: otherTitle, show, tier: 3 }).reason, 'no-show-evidence');
+  // Its fetch recorded titleMatch=true (a loose substring test on any showId word): never evidence. Its real page
+  // <title> names Figaro, not Tosca.
+  const loose = { ...other, incompleteDetail: 'show mentioned 0× (below 1 threshold for 1049-char text, titleMatch=true)' };
+  const figaroTitle = { htmlTitle: 'An elegantly updated Figaro at the Bucharest National Opera | Bachtrack' };
+  assert.equal(r.candidate({ row, data: loose, show, tier: 3, fetchFailure: figaroTitle }).reason, 'no-show-evidence');
+  // A body that mentions the show once in passing is not this show's review.
+  assert.equal(r.candidate({ row, data: { ...other, fullText: `${'Le nozze di Figaro in Bucharest, a sure ensemble. '.repeat(6)} Unlike last month's Tosca.` }, show, tier: 3 }).reason, 'no-show-evidence');
   // Even a slug that names the show is not evidence: unflagged link cards and film review indexes stay out.
   const linkCard = { url: good, outlet: 'OpeningNight.Online', criticName: 'Edward A Kliszus', publishDate: '2026-10-16', source: 'opening-night-discovery' };
   assert.equal(r.candidate({ row, data: linkCard, show, tier: 3 }).reason, 'no-show-evidence');
+  assert.equal(r.candidate({ row, data: { ...linkCard, outletHeadline: 'Tosca link card' }, show, tier: 3 }).reason, 'index-or-link-card');
+  const filmIndex = { htmlTitle: 'Reviews of Tosca (2026) • Letterboxd' };
+  assert.equal(r.candidate({ row, data: linkCard, show, tier: 3, fetchFailure: filmIndex }).reason, 'no-show-evidence');
 });
 
 test('showEvidence ignores wrong-text fields and names what it found', () => {
   assert.equal(r.showEvidence({ wrongFullText: 'Tosca at ENO', garbageFullText: 'Tosca' }, show), null);
+  assert.equal(r.showEvidence({ incompleteDetail: 'show mentioned 0× (titleMatch=true)' }, show), null);
   assert.equal(r.showEvidence({ ingestOrigin: 'manual' }, show), 'manual');
-  assert.equal(r.showEvidence({ fullText: 'ENO revives Tosca.' }, show), 'text:fullText');
+  assert.equal(r.showEvidence({ fullText: `ENO revives Tosca. ${'Puccini at the Coliseum, Tosca sung with fire. '.repeat(4)}` }, show), 'text:fullText');
   assert.equal(r.showEvidence({ source: 'playbill-verdict' }, show), 'aggregator:playbill-verdict');
+});
+
+test('a wrongProduction a person overrode does not exclude the record', () => {
+  const base = { url: good, outlet: 'Bachtrack', criticName: 'Roy Westbrook', publishDate: '2026-11-30', dtliExcerpt: 'x', wrongProduction: true };
+  assert.equal(r.candidate({ row, data: base, show, tier: 3 }).reason, 'excluded-record');
+  assert.equal(r.candidate({ row, data: { ...base, wrongProductionManualClear: true }, show, tier: 3 }), null);
 });
 
 test('tier 1-2, counted outlets, old shows and dead URLs are left to other paths', () => {
