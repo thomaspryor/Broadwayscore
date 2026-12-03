@@ -721,6 +721,53 @@ test('BRO-7872: weak answers are refused', () => {
   assert.equal(evaluateCoverage(early).unansweredGaps.length, 2);
 });
 
+test('BRO-8667: a successful matching test file answers a source-file gap', () => {
+  const sk = skepticCall();
+  const report = 'SKEPTIC REVIEW: 1 material gap(s).\n1. linear-done-gate.js needs coverage. (x)\n   check: inspect scripts/lib/linear-done-gate.js';
+  const command = 'node --test scripts/lib/linear-done-gate.test.mjs';
+  const run = tool('Bash', { command });
+  const events = [...ev(skill(), agent(), curl()), sk, res(sk, report), run, res(run, '# pass 36\n# fail 0')];
+  assert.deepEqual(evaluateCoverage([...events, text(`GAP 1: ran ${command}`)]).unansweredGaps, []);
+  const other = 'node --test scripts/lib/made-up.test.mjs';
+  const wrong = tool('Bash', { command: other });
+  assert.match(evaluateCoverage([...events, wrong, res(wrong), text(`GAP 1: ran ${other}`)]).unansweredGaps[0].why, /names none of the files/);
+  assert.match(evaluateCoverage([...events, text('GAP 1: ran node --test scripts/lib/linear-done-gate.test.mjs --invented')]).unansweredGaps[0].why, /no successful command/);
+});
+
+test('BRO-8667: --record accepts the matching test answer and rejects an unrelated one', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rc-stem-'));
+  try {
+    const lib = path.join(dir, 'scripts', 'lib');
+    fs.cpSync(path.join(ROOT, 'scripts', 'lib'), lib, {
+      recursive: true,
+      filter: (src) => !/\.test\.[cm]?[jt]sx?$/.test(src),
+    });
+    fs.cpSync(path.join(ROOT, 'scripts', 'gemini'), path.join(dir, 'scripts', 'gemini'), { recursive: true });
+    const sk = skepticCall();
+    const report = 'SKEPTIC REVIEW: 1 material gap(s).\n1. linear-done-gate.js needs coverage. (x)\n   check: inspect scripts/lib/linear-done-gate.js';
+    const command = 'node --test scripts/lib/linear-done-gate.test.mjs';
+    const run = tool('Bash', { command });
+    const events = [...ev(skill(), agent(), curl()), sk, res(sk, report), run, res(run, '# pass 36\n# fail 0')];
+    const rows = events.map((e) => e.kind === 'assistant_tool_use'
+      ? { type: 'assistant', message: { content: [{ type: 'tool_use', name: e.name, id: e.id, input: e.input }] } }
+      : { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: e.tool_use_id, content: e.content }] } });
+    const transcript = path.join(dir, 'session.jsonl');
+    fs.writeFileSync(transcript, rows.map((row) => JSON.stringify(row)).join('\n') + '\n');
+    const record = (answer) => spawnSync('node', [path.join(lib, 'review-coverage.mjs'), '--record', `--transcript=${transcript}`, `--answer=GAP 1: ran ${answer}`], {
+      cwd: dir, encoding: 'utf8', env: { ...process.env, REVIEW_COVERAGE_SKEPTIC_FROM: '9999-12-31' },
+    });
+    const good = record(command);
+    assert.equal(good.status, 0, good.stderr);
+    // The isolated directory has no git history, so it cannot write a real verdict.
+    assert.match(good.stdout, /"recorded":false/);
+    const bad = record('node --test scripts/lib/made-up.test.mjs');
+    assert.equal(bad.status, 3, bad.stderr);
+    assert.match(bad.stderr, /names none of the files/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+  }
+});
+
 test('BRO-7872: count from the header when the list is cut; re-run credits commands since the first skeptic run', () => {
   const s = skepticCall('node scripts/lib/skeptic-review-stop.mjs --ship-check 2>&1 | tail -3');
   const cut = [...ev(skill(), agent(), curl()), s, res(s, 'SKEPTIC REVIEW: 3 material gap(s).\n1. a (b)\n   check: node scripts/a.js')];

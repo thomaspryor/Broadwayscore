@@ -95,9 +95,15 @@ function answerLines(texts) {
 
 const { splitUnquoted } = require('./shell-split-unquoted.js');
 const norm = (s) => String(s || '').replace(/`/g, '').replace(/\s+/g, ' ').trim();
-const PATH_TOKEN_RE = /(?:[\w.-]+\/)*[\w-]+\.(?:m?[jt]sx?|cjs|sh|py|json|ya?ml|sql)\b/g;
+const PATH_TOKEN_RE = /(?:[\w.-]+\/)*[\w.-]+\.(?:m?[jt]sx?|cjs|sh|py|json|ya?ml|sql)\b/g;
 /** File basenames a text names (`scripts/lib/x.mjs` -> `x.mjs`). */
 function fileNames(text) { return new Set([...String(text || '').matchAll(PATH_TOKEN_RE)].map((m) => m[0].split('/').pop())); }
+// A colocated test can prove a named source file without naming it literally.
+function namesWantedFile(file, wanted) {
+  if (wanted.has(file)) return true;
+  const test = /^(.*)\.test\.(?:m?[jt]sx?|cjs)$/.exec(file);
+  return !!test && [...wanted].some((name) => /\.(?:m?[jt]sx?|cjs)$/.test(name) && name.replace(/\.(?:m?[jt]sx?|cjs)$/, '') === test[1]);
+}
 /** Command segments of a shell command (split on && || ; |), each trimmed, a leading `cd x` dropped. */
 function segments(cmd) {
   const t = norm(cmd);
@@ -127,7 +133,7 @@ function verifyRan(claimed, gap, events, from) {
   if (PLACEHOLDER_RE.test(c)) return { ok: false, why: 'it is the template, not a command' };
   if (READ_ONLY_RE.test(c)) return { ok: false, why: `"${c.slice(0, 40)}" reads a file, it does not run the check` };
   const wanted = fileNames(`${gap.check} ${gap.what}`);
-  if (wanted.size && ![...fileNames(c)].some((f) => wanted.has(f))) return { ok: false, why: `the command names none of the files the check names (${[...wanted].slice(0, 3).join(', ')})` };
+  if (wanted.size && ![...fileNames(c)].some((f) => namesWantedFile(f, wanted))) return { ok: false, why: `the command names none of the files the check names (${[...wanted].slice(0, 3).join(', ')})` };
   const results = new Map();
   for (const e of events) if (e.kind === 'tool_result') results.set(e.tool_use_id, e);
   // Latest qualifying run (BRO-7887): `at` is what the ran-before-last-edit check compares against later edits.
@@ -202,7 +208,7 @@ function answerInstructions(unanswered) {
     'Answer each one after the skeptic report, as an argument to the record command (chat text can be missing from the transcript):',
     '  node scripts/lib/review-coverage.mjs --record --answer=\'GAP 1: ...\' --answer=\'GAP 2: ...\'',
     'Each answer is one of:',
-    '  GAP <n>: ran <the command you ran>             (it must have succeeded and name a file the check names)',
+    '  GAP <n>: ran <the command you ran>             (it must have succeeded and name a file the check names, or its matching test file)',
     '  GAP <n>: cannot run here: <concrete reason>    (real email, real money, the owner\'s device; not "next cron run")',
     '  GAP <n>: not a gap: <why the reviewer is wrong>',
   ].join('\n');
