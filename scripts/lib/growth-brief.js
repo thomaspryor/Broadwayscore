@@ -189,7 +189,7 @@ function completeness(sources) {
 
 function unexplainedLine(n, total, holiday = false) {
   if (!n) return '';
-  if (holiday) return `${n === total ? 'None' : n} of these tie to a show date or a site change. The holiday is the most likely reason, so wait for next week before reading anything into them.`;
+  if (holiday) return `${n === total ? 'None' : n} of these ${n === total ? 'tie' : 'have no link'} to a show date or a site change. The holiday is the most likely reason, so wait for next week before reading anything into them.`;
   if (n === total) return 'None of these tie to a show opening or closing, a site change, or the calendar, so treat them as ordinary week-to-week variation unless they repeat next week.';
   return `${n} of these have no link to a show date, a site change or the calendar, so treat them as ordinary variation unless they repeat.`;
 }
@@ -262,7 +262,7 @@ function chartConfigs({ win, weeklyTotals, movements, secondary }) {
 
 const CHART_META = { weekly: ['growth-weekly', 'Visits per week'], movers: ['growth-movers', 'Biggest movers'], secondary: ['growth-secondary', 'Second trend'] };
 
-module.exports = { lastFullWeek, weeklyByKey, itemsFromSeries, rankMovements, attachCauses, calendarContext, calendarEvents, concentration, searchDiagnosis, completeness, buildBrief, chartConfigs, countWords, addDays, mondayOf, MAX_PROSE_WORDS, CHART_META };
+module.exports = { lastFullWeek, weeklyByKey, itemsFromSeries, rankMovements, attachCauses, calendarContext, calendarEvents, unexplainedLine, concentration, searchDiagnosis, completeness, buildBrief, chartConfigs, countWords, addDays, mondayOf, MAX_PROSE_WORDS, CHART_META };
 
 /** Search Console rows ({keys:[page], clicks, impressions}) -> items; baseline is per-week mean. */
 function gscItems(thisRows, baseRows, { baseWeeks = 4, pathOf = (u) => u } = {}) {

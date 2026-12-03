@@ -157,3 +157,8 @@ test('buildBrief: holiday week closing line points at the holiday, not "ordinary
   assert.match(b.markdown, /holiday is the most likely reason/);
   assert.ok(!/ordinary week-to-week variation/.test(b.markdown));
 });
+
+test('unexplainedLine: holiday week with only some movements unexplained does not claim they tie to a show', () => {
+  assert.match(G.unexplainedLine(2, 5, true), /^2 of these have no link to a show date/);
+  assert.match(G.unexplainedLine(3, 3, true), /^None of these tie to a show date/);
+});
