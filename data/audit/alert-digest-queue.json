@@ -695,5 +695,19 @@
     "tracked": "BRO-8724",
     "fields": [],
     "queuedAt": "2026-12-03T10:50:33.420Z"
+  },
+  {
+    "conditionKey": "opening-night-remediation-exhausted-empty-cast:the-extraordinary-nutcracker-regional-2026",
+    "title": "Auto-remediation gave up on the-extraordinary-nutcracker-regional-2026",
+    "description": "empty-cast keeps failing after 2 automatic attempt(s) in 24h. Remaining fix: backfill-cast-web.yml {\"show_filter\":\"the-extraordinary-nutcracker-regional-2026\",\"category\":\"regional\",\"force\":\"true\"}",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-03T12:11:13.772Z"
   }
 ]
