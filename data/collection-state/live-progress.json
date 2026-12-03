@@ -1,19 +1,32 @@
 {
-  "updatedAt": "2026-12-03T10:57:21.460Z",
-  "processed": 0,
-  "failed": 4,
-  "successRate": "0%",
+  "updatedAt": "2026-12-03T11:07:58.420Z",
+  "processed": 42,
+  "failed": 38,
+  "successRate": "52.5%",
   "tierBreakdown": {
-    "playwright": 0,
+    "playwright": 34,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 4,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 1,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 1,
-    "archive": 0
+    "archiveToday": 21,
+    "archive": 5
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 2,
+  "recentActivity": [
+    {
+      "t": "2026-12-03T11:02:52.689Z",
+      "event": "bb-session",
+      "session": "bba61d16",
+      "url": "https://broadwaybaby.com/shows/kate-allie-and-the-86-mets/830220"
+    },
+    {
+      "t": "2026-12-03T11:06:24.685Z",
+      "event": "bb-session",
+      "session": "1c43bd65",
+      "url": "https://broadwaybaby.com/shows/the-second-best-school-shooting/836812"
+    }
+  ]
 }
