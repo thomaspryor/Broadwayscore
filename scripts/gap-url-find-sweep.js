@@ -46,6 +46,19 @@ const LOG_FILE = path.join(os.homedir(), 'Library', 'Logs', 'broadwayscore', 'ga
 const STATE_DIR = process.env.GAP_RECOVERY_STATE_DIR || path.join(os.homedir(), '.broadwayscore-state', 'gap-recovery');
 const log = (m) => console.log(`[url-find-sweep ${new Date().toISOString()}] ${m}`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// SIGTERM/SIGINT: forward to the shards (each writes its summary and stops), record the partial
+// pass, release the lock and exit resumable (state.done stays false).
+const LIVE = new Set();
+let STOPPING = null;
+for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP']) {
+  process.on(sig, () => {
+    if (STOPPING) return;
+    STOPPING = sig;
+    log(`${sig}: stopping ${LIVE.size} shard(s); the checkpoint stays resumable`);
+    for (const c of LIVE) { try { c.kill('SIGTERM'); } catch { /* gone */ } }
+    if (!LIVE.size) process.exit(143);
+  });
+}
 
 function statePath(cfg) {
   if (process.env.SWEEP_STATE_PATH) return process.env.SWEEP_STATE_PATH;
@@ -84,10 +97,12 @@ function runShard({ i, n, slice, cfg, pass, sweepTag }) {
   log(`shard ${i}/${n} start: serp<=${slice.serp} bd<=${slice.bd} ${args.join(' ')}`);
   return new Promise((resolve) => {
     const child = spawn(process.execPath, [path.join(__dirname, 'gap-recovery-driver.js'), ...args], { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
+    LIVE.add(child);
     const pipe = (s) => { let buf = ''; s.on('data', (d) => { buf += d; const lines = buf.split('\n'); buf = lines.pop(); for (const l of lines) process.stdout.write(`  [s${i}] ${l}\n`); }); };
     pipe(child.stdout); pipe(child.stderr);
     const killer = setTimeout(() => { log(`shard ${i}: over its budget by 30 min, SIGTERM`); child.kill('SIGTERM'); }, (cfg.passBudgetMin + 30) * 60e3);
     child.on('exit', (code, sig) => {
+      LIVE.delete(child);
       clearTimeout(killer);
       let summary = null; try { summary = JSON.parse(fs.readFileSync(summaryPath, 'utf8')); } catch { /* killed before writing */ }
       resolve({ i, exit: code === null ? (sig ? 143 : 1) : code, summary, slice });
@@ -99,11 +114,12 @@ async function runPass(state, cfg, pass, sweepTag) {
   const startedAt = new Date().toISOString();
   const sinceMs = Date.parse(startedAt);
   const budgets = W.shardBudgets(state.caps, state.spent, cfg.concurrency);
+  const spentBefore = { ...state.spent };
   const lp = L.ledgerPathDefault();
   let reported = 0;
   const poll = setInterval(() => {
     const p = W.progress(L.readRows(lp), sinceMs);
-    if (Math.floor(p.items / 100) > Math.floor(reported / 100)) log(W.progressLine(p, { pass, spent: state.spent }));
+    if (Math.floor(p.items / 100) > Math.floor(reported / 100)) log(W.progressLine(p, { pass, spent: spentBefore }));
     reported = p.items;
   }, 60e3);
   const shards = await Promise.all(budgets.map((slice, i) => (slice.runnable ? runShard({ i, n: cfg.concurrency, slice, cfg, pass, sweepTag }) : Promise.resolve({ i, exit: 0, summary: null, slice, skipped: true }))));
@@ -116,16 +132,20 @@ async function runPass(state, cfg, pass, sweepTag) {
     if (s.summary && (s.summary.pushFailed || s.summary.pushRetryFailed)) state.failedPushes++;
     attempted += s.summary ? (s.summary.attempted || 0) : 1; // no summary: work unknown, never read as idle
   }
+  // A SIGTERM'd driver writes attempted=0 whatever it did: the ledger is the truth for "did this pass work".
+  attempted = Math.max(attempted, W.progress(L.readRows(lp), sinceMs).items);
   // Lanes skip pending-push retry: land whatever a shard accepted but could not push.
-  const rp = spawnSync(process.execPath, [path.join(__dirname, 'gap-recovery-driver.js'), '--retry-pending'], { cwd: ROOT, env: { ...process.env, GAP_RECOVERY_RUN_LOCK_PARENT: String(process.pid), GAP_RECOVERY_NO_PUBLISH: '1' }, stdio: 'inherit', timeout: 30 * 60e3 });
-  if (rp.status !== 0) log(`retry-pending exit ${rp.status}`);
+  if (!STOPPING) {
+    const rp = spawnSync(process.execPath, [path.join(__dirname, 'gap-recovery-driver.js'), '--retry-pending'], { cwd: ROOT, env: { ...process.env, GAP_RECOVERY_RUN_LOCK_PARENT: String(process.pid), GAP_RECOVERY_NO_PUBLISH: '1' }, stdio: 'inherit', timeout: 30 * 60e3 });
+    if (rp.status !== 0) log(`retry-pending exit ${rp.status}`);
+  }
   const p = W.progress(L.readRows(lp), sinceMs);
   const row = {
-    pass, startedAt, endedAt: new Date().toISOString(), attempted,
+    pass, startedAt, endedAt: new Date().toISOString(), attempted, interrupted: STOPPING || null,
     progress: p, spentTotal: { ...state.spent },
     shards: shards.map((s) => ({ i: s.i, exit: s.exit, skipped: !!s.skipped, slice: s.slice, attempted: s.summary ? s.summary.attempted : null, accepted: s.summary ? s.summary.accepted : null, landed: s.summary ? s.summary.landed : null, spend: s.summary ? s.summary.spend : null, error: s.summary ? s.summary.error || null : 'no summary' })),
   };
-  log(W.progressLine(p, { pass, spent: state.spent }));
+  log(`pass ${pass} measured spend: serp ${state.spent.serp} bd ${state.spent.bd} (sweep total)`);
   log(`pass ${pass} done: ${JSON.stringify({ attempted, spent: state.spent, dupConcurrent: p.dupConcurrent, shards: row.shards.map((s) => `${s.i}:exit${s.exit}/att${s.attempted}`) })}`);
   return row;
 }
@@ -143,7 +163,8 @@ async function main() {
   const cfg = W.config(process.env);
   const sp = statePath(cfg);
   if (flag('status')) {
-    console.log(JSON.stringify(W.loadState(sp), null, 2) || `no checkpoint at ${sp}`);
+    const st = W.loadState(sp);
+    console.log(st ? JSON.stringify(st, null, 2) : `no checkpoint at ${sp}`);
     spawnSync(process.execPath, [path.join(__dirname, 'lib', 'recovery-run-lock.js'), 'status'], { stdio: 'inherit' });
     return 0;
   }
@@ -178,6 +199,8 @@ async function main() {
     if (!release) { state.stopWhy = 'run lock never free'; W.saveState(sp, state); return 3; }
     let row;
     try { row = await runPass(state, cfg, pass, state.sweepId); } finally { release(); }
+    // An interrupted pass is not a pass: the next run redoes it (the ledger skips what it finished).
+    if (row.interrupted) { state.interrupted = (state.interrupted || []).concat([row]); state.stopWhy = `interrupted (${STOPPING})`; W.saveState(sp, state); publishLedger(`${state.sweepId} pass ${pass} (interrupted)`); return 143; }
     state.passes.push(row);
     W.saveState(sp, state);
     publishLedger(`${state.sweepId} pass ${pass}`);

@@ -69,6 +69,11 @@ test('shardEnv: every URL_FIND cap gets the slice; never a 0 the driver reads as
   assert.equal(e.GAP_URL_FIND_BD_MAX, '0');
   assert.equal(e.GAP_URL_FIND_FREE_MAX_PER_RUN, '0');
   assert.equal(e.GAP_RECOVERY_RUN_CEILING, '100');
+  // 4 shards pace archive.org 4x slower each: together no faster than one nightly process
+  assert.equal(Number(e.GAP_URL_FIND_INDEX_GAP_MS), UF.INDEX_MIN_GAP_MS * 4);
+  assert.equal(UF.indexGapMs({ GAP_URL_FIND_INDEX_GAP_MS: e.GAP_URL_FIND_INDEX_GAP_MS }), UF.INDEX_MIN_GAP_MS * 4);
+  assert.equal(UF.indexGapMs({}), UF.INDEX_MIN_GAP_MS);
+  assert.equal(UF.indexGapMs({ GAP_URL_FIND_INDEX_GAP_MS: '10' }), UF.INDEX_MIN_GAP_MS); // never faster than the nightly
   for (const [k, v] of Object.entries(e)) assert.notEqual(v, undefined, k);
   assert.deepEqual(W.shardArgs({ i: 1, n: 4, limit: 40, summaryPath: '/tmp/s.json' }), ['--historic-only', '--strategy=URL_FIND', '--shard=1/4', '--summary=/tmp/s.json', '--limit=10']);
   assert.ok(!W.shardArgs({ i: 0, n: 4, limit: 0, summaryPath: 'x' }).some((a) => a.startsWith('--limit')));

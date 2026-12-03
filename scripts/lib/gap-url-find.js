@@ -488,7 +488,14 @@ const INDEX_MIN_GAP_MS = 4000;
 // reserves its slot before it sleeps, so concurrent URL_FIND searches queue
 // at the gap instead of all waking on the same tick and bursting.
 const nextIndexSlotMs = {};
-function reserveIndexSlot(key, now = Date.now(), gapMs = INDEX_MIN_GAP_MS) {
+// BRO-8739: the full-backlog sweep runs N driver processes, each with its own
+// pacing clock; it sets GAP_URL_FIND_INDEX_GAP_MS = N x 4000 so all N together
+// ask archive.org / Common Crawl no faster than one nightly process does.
+function indexGapMs(env = process.env) {
+  const n = Number(env.GAP_URL_FIND_INDEX_GAP_MS);
+  return Number.isFinite(n) && n >= INDEX_MIN_GAP_MS ? n : INDEX_MIN_GAP_MS;
+}
+function reserveIndexSlot(key, now = Date.now(), gapMs = indexGapMs()) {
   const k = key || '_';
   const at = Math.max(now, nextIndexSlotMs[k] || 0);
   nextIndexSlotMs[k] = at + gapMs;
@@ -1092,7 +1099,7 @@ module.exports = {
   fallbackUrlFindSlot,
   probeLedgerRow,
   buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, urlFindDone, URL_FIND_MAX_COMPLETE_PASSES, METHOD_DONE, URL_FIND_POLICY, SERP_POLICY, serpEvidenceTrusted, refusalTrusted, fetchIndexWithRetry, indexDownLabel, INDEX_SKIP_LABEL, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes,
-  METHODS, URL_FIND_RUN_ORDER, METHOD_BUDGET_MS, methodBudgetMs, indexBreakerOpen, reserveIndexSlot, resetIndexPacing, INDEX_MIN_GAP_MS, SITEMAP_ADAPTERS, titleTokens, pathWords, slugTitleScore, dateWindow, learnOutletProfile, extractOutboundLinks,
+  METHODS, URL_FIND_RUN_ORDER, METHOD_BUDGET_MS, methodBudgetMs, indexBreakerOpen, reserveIndexSlot, resetIndexPacing, INDEX_MIN_GAP_MS, indexGapMs, SITEMAP_ADAPTERS, titleTokens, pathWords, slugTitleScore, dateWindow, learnOutletProfile, extractOutboundLinks,
   rankCandidates, cdxFilterToken, waybackQueries, learnTitleStartDirs, titleStartQueries, yearWindow, parseCdxCandidates, learnSlugTemplates, slugify, sitemapDays,
   parseSitemapLocs, aggregatorFilesFor, runMethod, defaultDeps, commonCrawlQueries, parseCcCandidates, setCcCollections,
 };
