@@ -1,65 +1,5 @@
 [
   {
-    "startedAt": "2026-12-01T16:27:15.432Z",
-    "completedAt": "2026-12-01T16:27:15.463Z",
-    "totalReviews": 0,
-    "processed": 0,
-    "skipped": 0,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 0,
-      "output": 0,
-      "cacheRead": 0,
-      "cacheWrite": 0,
-      "total": 0
-    },
-    "costUsd": 0,
-    "runId": "46689863841",
-    "source": "comparative-rescore",
-    "errorDetails": [],
-    "logKeepsSince": "2026-11-30T00:00:00.000Z"
-  },
-  {
-    "startedAt": "2026-12-01T17:16:37.621Z",
-    "completedAt": "2026-12-01T17:16:42.739Z",
-    "totalReviews": 17,
-    "processed": 1,
-    "skipped": 16,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 5728,
-      "output": 315,
-      "cacheRead": 0,
-      "cacheWrite": 3807,
-      "total": 14713
-    },
-    "costUsd": 0.02355515,
-    "runId": "46700530911",
-    "source": "index",
-    "errorDetails": [],
-    "logKeepsSince": "2026-11-30T00:00:00.000Z"
-  },
-  {
-    "startedAt": "2026-12-01T17:21:39.818Z",
-    "completedAt": "2026-12-01T17:21:39.832Z",
-    "totalReviews": 0,
-    "processed": 0,
-    "skipped": 0,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 0,
-      "output": 0,
-      "cacheRead": 0,
-      "cacheWrite": 0,
-      "total": 0
-    },
-    "costUsd": 0,
-    "runId": "46700530911",
-    "source": "comparative-rescore",
-    "errorDetails": [],
-    "logKeepsSince": "2026-11-30T00:00:00.000Z"
-  },
-  {
     "startedAt": "2026-12-01T18:22:58.565Z",
     "completedAt": "2026-12-01T18:22:58.598Z",
     "totalReviews": 0,
@@ -596842,6 +596782,83 @@
     },
     "costUsd": 0,
     "runId": "47030043643",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-02T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-03T04:13:02.741Z",
+    "completedAt": "2026-12-03T04:16:51.417Z",
+    "totalReviews": 87135,
+    "processed": 41,
+    "skipped": 87089,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 259506,
+      "output": 14409,
+      "cacheRead": 136870,
+      "cacheWrite": 33893,
+      "total": 661798
+    },
+    "costUsd": 0.294277875,
+    "runId": "47032683757",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "yellow-face-2024",
+        "outletId": "aaartsalliance",
+        "error": "Review text too short or missing"
+      }
+    ],
+    "logKeepsSince": "2026-12-02T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-03T04:17:35.846Z",
+    "completedAt": "2026-12-03T04:21:36.596Z",
+    "totalReviews": 87135,
+    "processed": 195,
+    "skipped": 86749,
+    "errors": 2,
+    "tokensUsed": {
+      "input": 1047003,
+      "output": 63574,
+      "cacheRead": 669528,
+      "cacheWrite": 79063,
+      "total": 2766849
+    },
+    "costUsd": 1.1171469500000002,
+    "runId": "47032683757",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "ruthless-the-musical-regional-2026",
+        "outletId": "chicagotheaterandarts",
+        "error": "input_validation_failed:body_too_short"
+      },
+      {
+        "showId": "yellow-face-2024",
+        "outletId": "aaartsalliance",
+        "error": "Review text too short or missing"
+      }
+    ],
+    "logKeepsSince": "2026-12-02T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-03T04:22:42.734Z",
+    "completedAt": "2026-12-03T04:26:03.739Z",
+    "totalReviews": 131,
+    "processed": 131,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 328987,
+      "output": 29488,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 358475
+    },
+    "costUsd": 0.31331225000000007,
+    "runId": "47032683757",
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-02T00:00:00.000Z"
