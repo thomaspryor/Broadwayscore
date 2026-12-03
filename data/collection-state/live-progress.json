@@ -1,27 +1,21 @@
 {
-  "updatedAt": "2026-12-03T14:39:33.030Z",
-  "processed": 307,
-  "failed": 180,
-  "successRate": "63.0%",
+  "updatedAt": "2026-12-03T15:12:09.468Z",
+  "processed": 379,
+  "failed": 200,
+  "successRate": "65.5%",
   "tierBreakdown": {
-    "playwright": 208,
+    "playwright": 257,
     "amp": 0,
-    "browserbase": 5,
+    "browserbase": 6,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 22,
     "scrapingbee": 0,
     "brightdata": 10,
-    "archiveToday": 39,
-    "archive": 69
+    "archiveToday": 44,
+    "archive": 89
   },
-  "browserbaseSessions": 9,
+  "browserbaseSessions": 10,
   "recentActivity": [
-    {
-      "t": "2026-12-03T13:34:28.186Z",
-      "event": "bb-session",
-      "session": "69be0dc5",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
-    },
     {
       "t": "2026-12-03T13:38:14.900Z",
       "event": "bb-session",
@@ -127,6 +121,12 @@
       "event": "bb-session",
       "session": "5cc7599a",
       "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
+    },
+    {
+      "t": "2026-12-03T15:06:16.506Z",
+      "event": "bb-session",
+      "session": "036b870c",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
     }
   ]
 }
