@@ -32,12 +32,12 @@ function main() {
   const plan = JSON.parse(fs.readFileSync(planPath, 'utf8'));
   if (!plan || !Array.isArray(plan.candidates)) throw new Error(`${planPath}: no candidates array`);
   const items = R.buildItems({ plan, ledgerRows: readJsonl(ledgerPath) });
-  const html = R.renderHtml({ items, nightlyRows: readJsonl(nightlyPath), generatedAt: new Date().toISOString(), planRunId: plan.runId || '' });
+  const html = R.renderHtml({ items, nightlyRows: readJsonl(nightlyPath), generatedAt: new Date().toISOString(), planRunId: plan.runId || '', terminal: Number.isFinite(plan.terminal) ? plan.terminal : null });
   fs.mkdirSync(outDir, { recursive: true });
   writeAtomic(path.join(outDir, 'review-text-backlog.html'), html);
   writeAtomic(path.join(outDir, 'all-items.csv'), R.toCsv(items));
   const s = R.summarize(items);
-  console.log(`wrote ${path.join(outDir, 'review-text-backlog.html')}: ${s.total} reviews, ${s.actionable} open with a route left, ${s.parked} parked; ${JSON.stringify(s.byStatus)}`);
+  console.log(`wrote ${path.join(outDir, 'review-text-backlog.html')}: ${s.total} reviews, openLive ${s.openLive}, openRecentRecheck ${s.openRecentRecheck}, openAwaitingOwner ${s.openAwaitingOwner}, ${s.parked} parked; ${JSON.stringify(s.byStatus)}`);
 }
 
 try { main(); } catch (e) { console.error(`gap-backlog-report: ${e.message}`); process.exitCode = 1; }

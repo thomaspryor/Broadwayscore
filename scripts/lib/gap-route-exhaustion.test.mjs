@@ -148,3 +148,18 @@ test('nightly counts: openLive is the owner-facing number; spent rows split out'
   assert.equal(row.openLive, 2);
   assert.equal(row.openAwaitingOwner, 1);
 });
+
+test('backlog report: headline splits live / recent re-check / awaiting owner', () => {
+  const R = require('./gap-backlog-report.js');
+  const plan = { candidates: [
+    { reviewKey: 'a/x.json', recency: 'historic', strategy: 'URL_FIND', skipped: [] },
+    { reviewKey: 'b/x.json', recency: 'historic', strategy: null, skipped: [{ strategy: 'URL_FIND', reason: 'route_exhausted' }] },
+    { reviewKey: 'c/x.json', recency: 'recent', strategy: null, skipped: [{ strategy: 'URL_FIND', reason: 'route_exhausted_recheck' }] },
+  ] };
+  const items = R.buildItems({ plan, ledgerRows: [] });
+  const s = R.summarize(items);
+  assert.deepEqual({ openLive: s.openLive, openRecentRecheck: s.openRecentRecheck, openAwaitingOwner: s.openAwaitingOwner }, { openLive: 1, openRecentRecheck: 1, openAwaitingOwner: 1 });
+  const html = R.renderHtml({ items, generatedAt: '2026-12-03T00:00:00Z', terminal: 4 });
+  assert.match(html, /Still being worked on: 1<\/b>/);
+  assert.match(html, /Already marked as text we cannot get: <b>4<\/b>/);
+});

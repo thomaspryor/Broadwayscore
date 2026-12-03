@@ -31,8 +31,8 @@ const PARKED_LABEL = Object.freeze({
   probably_complete: 'probably complete already (flag check)',
   excluded: 'wrong show or production on file',
   adapter_off: 'logged-in browser switched off for this outlet',
-  recheck_recent: 'nothing left to try now, re-checked nightly (recent show)',
-  given_up_historic: 'nothing left to try (older show)',
+  recheck_recent: 'every way tried, re-checked monthly (recent show)',
+  given_up_historic: 'every way tried, waiting for your decision (older show)',
 });
 const REASON = {
   'rejected:not_longer': 'Found a copy, but it was no longer than what we have',
@@ -114,7 +114,13 @@ function summarize(items) {
   // split the open ones exactly as planCounts does (a recovered-but-still-short review can be parked or waiting too)
   const parked = open.filter((i) => i.disposition && require('./gap-open-disposition').openDisposition.PARKED.has(i.disposition)).length;
   const waiting = open.filter((i) => i.disposition === 'waiting').length;
-  return { total: items.length, byStatus: s, open: open.length, parked, actionable: open.length - parked, waiting };
+  // BRO-8736: the owner-facing split (same buckets as gap-recovery-nightly planCounts).
+  // openLive: a route is left that has not been tried to the end; openRecentRecheck: recent
+  // show, every route spent, re-checked monthly; openAwaitingOwner: older show, every route spent.
+  const openRecentRecheck = open.filter((i) => i.disposition === 'recheck_recent').length;
+  const openAwaitingOwner = open.filter((i) => i.disposition === 'given_up_historic').length;
+  const openLive = open.filter((i) => !i.disposition || !require('./gap-open-disposition').openDisposition.PARKED.has(i.disposition)).length;
+  return { total: items.length, byStatus: s, open: open.length, parked, actionable: open.length - parked, waiting, openLive, openRecentRecheck, openAwaitingOwner };
 }
 
 /** CSV text (RFC 4180 quoting). */
@@ -128,7 +134,7 @@ function toCsv(items) {
  * @param {{items:Array, nightlyRows?:Array, generatedAt:string, planRunId?:string}} a
  * @returns {string} html
  */
-function renderHtml({ items, nightlyRows = [], generatedAt, planRunId = '' }) {
+function renderHtml({ items, nightlyRows = [], generatedAt, planRunId = '', terminal = null }) {
   const S = summarize(items);
   const tot = S.total || 1;
   const seg = STATUS_ORDER.map((st) => `<span class="${STATUS_CSS[st]}" style="width:${(100 * S.byStatus[st] / tot).toFixed(2)}%"></span>`).join('');
@@ -146,7 +152,7 @@ function renderHtml({ items, nightlyRows = [], generatedAt, planRunId = '' }) {
   const topOutlets = [...outl.entries()].sort((a, b) => left(b[1]) - left(a[1])).slice(0, 20);
   const nights = nightlyRows.filter((n) => n && n.ts).slice(-30).reverse();
   const statusWord = { ran: 'Ran', failed: 'Stopped early', busy: 'Skipped (batch running)', dry_run: 'Dry run', disabled: 'Off' };
-  const nightRows = nights.map((n) => tr([String(n.ts).slice(0, 10), statusWord[n.status] || n.status, [n.openTotal != null ? num(n.openTotal) : '–'], [n.openActionable != null ? num(n.openActionable) : '–'], [n.attempted || 0], [n.recovered || 0]]));
+  const nightRows = nights.map((n) => tr([String(n.ts).slice(0, 10), statusWord[n.status] || n.status, [n.openTotal != null ? num(n.openTotal) : '–'], [n.openLive != null ? num(n.openLive) : (n.openActionable != null ? num(n.openActionable) : '–')], [n.attempted || 0], [n.recovered || 0]]));
   const data = JSON.stringify(items.map((i) => [i.show, i.outlet, i.critic, i.problem, i.status, i.why, i.tries, i.nextRoute, i.lastTry]));
   const opts = STATUS_ORDER.map((s) => `<option>${esc(s)}</option>`).join('');
   return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Review Text Backlog</title>
@@ -167,7 +173,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}.callout{backgr
 </style>
 <div class="wrap">
 <header><h1>Review Text Backlog</h1><p class="muted">Every review the nightly text-recovery job has worked on or still has open, and where each stands. Updated ${esc(generatedAt.slice(0, 16).replace('T', ' '))} UTC from the job's own logs${planRunId ? ` (plan ${esc(planRunId)})` : ''}.</p></header>
-<section class="callout"><b>Still open: ${num(S.actionable)}</b> with something left to try (${num(S.actionable - S.waiting)} can be tried now, ${num(S.waiting)} are waiting for a retry timer), plus <b>${num(S.parked)}</b> parked (nothing left to try right now; parked reviews stay listed and are re-checked every night, and reviews of recent shows are never written off).</section>
+<section class="callout"><b>Still being worked on: ${num(S.openLive)}</b> reviews have a way left to try (${num(S.actionable - S.waiting)} can be tried now, ${num(S.waiting)} are waiting for a retry timer). Each way gives up after a few clean tries that find nothing.<br>Recent shows with every way tried: <b>${num(S.openRecentRecheck)}</b> (never written off, tried again once a month). Older shows with every way tried, waiting for your yes or no: <b>${num(S.openAwaitingOwner)}</b>.${Number.isFinite(terminal) ? ` Already marked as text we cannot get: <b>${num(terminal)}</b>.` : ''}${S.parked - S.openRecentRecheck - S.openAwaitingOwner > 0 ? ` Parked for other reasons: ${num(S.parked - S.openRecentRecheck - S.openAwaitingOwner)}.` : ''}</section>
 <section><h2>Where all ${num(S.total)} stand</h2><div class="bar" role="img" aria-label="status split">${seg}</div><div class="legend">${leg}</div></section>
 <section><h2>Night by night</h2>${tab(['Night', 'Result', '#Open', '#Left to try', '#Tried', '#Recovered'], nightRows)}</section>
 <div class="grid">
