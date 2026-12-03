@@ -1,24 +1,5 @@
 [
   {
-    "recordedAt": "2026-11-29T14:10:00.373Z",
-    "showId": "a-christmas-carol-west-end-2026",
-    "newFile": "standard--nick-curtis.json",
-    "ok": false,
-    "file": "standard--nick-curtis.json",
-    "reason": "stale-flag-on-existing-file",
-    "detail": {
-      "existingUrl": "https://www.standard.co.uk/culture/theatre/a-christmas-carol-at-the-old-vic-2025-b1259843.html",
-      "existingFlags": {
-        "wrongProduction": true,
-        "wrongShow": false,
-        "wrongProductionAutoCleared": false
-      },
-      "existingPublishDate": "2025-11-26",
-      "incomingUrl": "https://www.standard.co.uk/culture/theatre/a-christmas-carol-review-old-vics-festive-tradition-feels-more-hard-hitting-this-year-a4305846.html",
-      "incomingPublishDate": null
-    }
-  },
-  {
     "recordedAt": "2026-11-29T14:10:00.582Z",
     "showId": "a-christmas-carol-west-end-2026",
     "newFile": "standard--nick-curtis.json",
@@ -9417,6 +9398,25 @@
       "diffDays": 553,
       "existingUrl": "https://www.timeout.com/london/news/hamlet-hail-to-the-thief-barbican-review-111226",
       "incomingUrl": "https://www.timeout.com/uk/news/review-hamlet-hail-to-the-thief-at-factory-international-manchester-050825"
+    }
+  },
+  {
+    "recordedAt": "2026-12-03T06:25:26.805Z",
+    "showId": "pinocchio-globe-off-west-end-2026",
+    "newFile": "thestage--unknown.json",
+    "ok": false,
+    "file": "thestage--fergus-morgan.json",
+    "reason": "stale-flag-on-existing-file",
+    "detail": {
+      "existingUrl": "https://www.thestage.co.uk/reviews/pinocchio-review-kings-theatre-edinburgh",
+      "existingFlags": {
+        "wrongProduction": true,
+        "wrongShow": false,
+        "wrongProductionAutoCleared": false
+      },
+      "existingPublishDate": "2026-12-02",
+      "incomingUrl": "https://www.thestage.co.uk/reviews/pinocchio-review-globe-theatre-shakespeares-globe-london",
+      "incomingPublishDate": null
     }
   }
 ]
