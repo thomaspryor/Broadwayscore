@@ -24,6 +24,7 @@
  *          --verbose (dry run: one line per candidate)  --json=PATH (dry run: plan to a file outside the repo)
  *          --summary=PATH (run stats as JSON, read by scripts/gap-recovery-nightly.js)
  *          --fresh-first (BRO-8277: gaps with no try of any kind, ledger or pre-ledger, before every retry)
+ *          --shard=i/N (BRO-8739: only reviews whose reviewKey hashes to shard i; used by gap-url-find-sweep.js)
  * Exit codes: 0 ok, 1 failed (incl. push failure), 2 refused live env, 3 another recovery run holds the run lock.
  * Env:
  *   GAP_RECOVERY_DISABLED=1 (or ~/.broadwayscore-state/gap-recovery-disabled)  kill switch
@@ -77,6 +78,9 @@ const OPTS = {
   recentOnly: flag('recent-only'),
   historicOnly: flag('historic-only'),
   freshFirst: flag('fresh-first'), // BRO-8277: never-tried gaps before every retry, across bands
+  // BRO-8739: --shard=i/N plans only the reviews whose reviewKey hashes to shard i (gap-url-find-sweep.js
+  // runs N of these side by side; disjoint shards = no two processes on one review file).
+  shard: require('./lib/gap-url-find-sweep').parseShard(arg('shard')),
   jsonOut: arg('json'),
   summaryOut: arg('summary'),
   timeBudgetMs: PO.runBudgetMin() * 60000, // same reader as the URL_FIND slice (BRO-7986)
@@ -122,6 +126,7 @@ function planCandidates({ dir, shows, outlets, ledgerIndex, runGates }) {
     if (OPTS.recentOnly && row.recency !== 'recent') continue;
     if (OPTS.historicOnly && row.recency === 'recent') continue;
     const reviewKey = `${row.showId}/${row.file}`;
+    if (!require('./lib/gap-url-find-sweep').inShard(reviewKey, OPTS.shard)) continue;
     const filePath = path.join(dir, row.showId, row.file);
     let review;
     try { review = readJson(filePath); } catch { continue; }

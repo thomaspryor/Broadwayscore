@@ -744,9 +744,18 @@ function urlFindProgress(tries, methods = METHODS) {
   return { done, missing, evidence };
 }
 
+const URL_FIND_MAX_COMPLETE_PASSES = 6;
+
+/** Route exhausted (K clean passes), or the evidence-pass ceiling reached. Pure. */
+function urlFindDone(tries) {
+  if (require('./gap-route-exhaustion').routeExhaustion(tries, 'URL_FIND').exhausted) return true;
+  const evidencePasses = (tries || []).filter((t) => t && t.strategy === 'URL_FIND' && URL_FIND_EVIDENCE.has(t.outcome) && (t.detail && t.detail.policy) === URL_FIND_POLICY).length;
+  return evidencePasses >= URL_FIND_MAX_COMPLETE_PASSES;
+}
+
 /**
  * Driver eligibility for URL_FIND. Pure.
- *   every method done                 -> url_find_exhausted (permanent)
+ *   every method done AND route exhausted (3 clean passes, or 6 evidence passes) -> url_find_exhausted (permanent)
  *   last attempt under cooldownH ago  -> url_find_cooldown (waiting)
  */
 // A review whose last try found its link but could not read it (paywall, too
@@ -780,7 +789,12 @@ function hasAdapterWait(tries, { loginReader = false, missing = [] } = {}) {
 
 function urlFindEligibility(tries, { nowMs = Date.now(), cooldownH = 20, loginReader = false } = {}) {
   const prog = urlFindProgress(tries);
-  if (!prog.missing.length) return { ok: false, reason: 'url_find_exhausted' };
+  // BRO-8739: every method answering once is not enough. gap-terminal writes a review off only
+  // when the route is exhausted (gap-route-exhaustion: K=3 clean passes); stopping at one
+  // complete pass left non-NO_URL rows "given up" yet never closable. Keep searching until K
+  // clean passes, with a ceiling (URL_FIND_MAX_COMPLETE_PASSES evidence passes) so passes that
+  // can never count as clean (untrusted refusals) do not repeat forever.
+  if (!prog.missing.length && urlFindDone(tries)) return { ok: false, reason: 'url_find_exhausted' };
   // BRO-7962 review: found, behind a wall, unread twice -> wait for a login (not permanent, not "not findable").
   // A login reader keeps trying (URL_FIND hands it the link, weekly cooldown) until it too fails twice.
   if (hasAdapterWait(tries, { loginReader, missing: prog.missing })) return { ok: false, reason: 'url_find_walled_waiting_login' };
@@ -1077,7 +1091,7 @@ module.exports = {
   planUrlFindWork,
   fallbackUrlFindSlot,
   probeLedgerRow,
-  buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, METHOD_DONE, URL_FIND_POLICY, SERP_POLICY, serpEvidenceTrusted, refusalTrusted, fetchIndexWithRetry, indexDownLabel, INDEX_SKIP_LABEL, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes,
+  buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, urlFindDone, URL_FIND_MAX_COMPLETE_PASSES, METHOD_DONE, URL_FIND_POLICY, SERP_POLICY, serpEvidenceTrusted, refusalTrusted, fetchIndexWithRetry, indexDownLabel, INDEX_SKIP_LABEL, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes,
   METHODS, URL_FIND_RUN_ORDER, METHOD_BUDGET_MS, methodBudgetMs, indexBreakerOpen, reserveIndexSlot, resetIndexPacing, INDEX_MIN_GAP_MS, SITEMAP_ADAPTERS, titleTokens, pathWords, slugTitleScore, dateWindow, learnOutletProfile, extractOutboundLinks,
   rankCandidates, cdxFilterToken, waybackQueries, learnTitleStartDirs, titleStartQueries, yearWindow, parseCdxCandidates, learnSlugTemplates, slugify, sitemapDays,
   parseSitemapLocs, aggregatorFilesFor, runMethod, defaultDeps, commonCrawlQueries, parseCcCandidates, setCcCollections,
