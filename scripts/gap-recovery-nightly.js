@@ -28,7 +28,7 @@
  *   node scripts/gap-recovery-nightly.js            # the real run
  *   node scripts/gap-recovery-nightly.js --dry-run  # reconcile + plan only, writes and publishes nothing
  * Env (all optional; defaults are the conservative first-week values):
- *   GAP_RECOVERY_NIGHTLY_CEILING (60 accepted reviews)  BD_REQ_BUDGET (25)  SERP_QUERY_BUDGET (60)
+ *   GAP_RECOVERY_NIGHTLY_CEILING (60 accepted reviews; the plist sets 200)  BD_REQ_BUDGET (25)  SERP_QUERY_BUDGET (60; the plist sets 500)
  *   TIME_BUDGET_MIN (90)  GAP_RECOVERY_STATE_DIR (~/.broadwayscore-state/gap-recovery)
  *   GAP_RECOVERY_NIGHTLY_DRY_RUN=1 (same as --dry-run), or touch <state dir>/dry-run-once for one kickstarted dry run
  */

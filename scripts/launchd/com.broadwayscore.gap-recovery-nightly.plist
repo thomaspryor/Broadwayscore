@@ -48,12 +48,18 @@
     <dict>
         <key>PATH</key>
         <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/Users/tompryor/.local/bin</string>
+        <!-- 2026-12-03: 60 -> 200. On 12-03 the run hit 60 after 71 tries (85% accepted), so the limit, not the routes, capped recovery. -->
         <key>GAP_RECOVERY_NIGHTLY_CEILING</key>
-        <string>60</string>
+        <string>200</string>
         <key>BD_REQ_BUDGET</key>
         <string>25</string>
+        <!-- 2026-12-03 owner-approved: ~500 paid searches a night (~$10/month). The URL_FIND caps below default to 15 searches / 12 paid slots, so they are raised with it. -->
         <key>SERP_QUERY_BUDGET</key>
-        <string>60</string>
+        <string>500</string>
+        <key>GAP_URL_FIND_SERP_MAX</key>
+        <string>500</string>
+        <key>GAP_URL_FIND_MAX_PER_RUN</key>
+        <string>300</string>
         <key>TIME_BUDGET_MIN</key>
         <string>90</string>
     </dict>
