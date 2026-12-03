@@ -112,7 +112,7 @@ test('index circuit breaker: a 503-everywhere index costs at most 3 fetches per 
 
 test('url-find progress: union of live rows, errors and paid skips do not count; eligibility cools down', () => {
   const all = Object.fromEntries(UF.METHODS.map((m) => [m, 'no_candidates']));
-  const row = (methods, ts, outcome = 'no_evidence') => ({ strategy: 'URL_FIND', outcome, ts, runId: 'r', detail: { policy: UF.URL_FIND_POLICY, refusalPolicy: UF.REFUSAL_POLICY, methods } });
+  const row = (methods, ts, outcome = 'no_evidence') => ({ strategy: 'URL_FIND', outcome, ts, runId: 'r', detail: { policy: UF.URL_FIND_POLICY, refusalPolicy: UF.REFUSAL_POLICY, serpPolicy: UF.SERP_POLICY, methods } });
   // a row written under older evidence rules (no policy) never counts as done
   assert.equal(UF.urlFindProgress([{ strategy: 'URL_FIND', outcome: 'no_evidence', ts: '2026-11-09T01:00:00Z', detail: { methods: Object.fromEntries(UF.METHODS.map((m) => [m, 'no_candidates'])) } }]).missing.length, UF.METHODS.length);
   const now = Date.parse('2026-11-10T12:00:00Z');

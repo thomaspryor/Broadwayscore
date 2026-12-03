@@ -114,7 +114,12 @@ async function resolveToken(token, { fetchImpl = globalThis.fetch, now = Date.no
   if (slot - t > MAX_WAIT_MS) return { url: null, why: 'busy' };
   state.nextSlotMs = slot + GAP_MS;
   state.used++;
-  if (slot > t) await sleep(slot - t);
+  if (slot > t) {
+    await sleep(slot - t);
+    // Another search may have tripped the pause or resolved this token while we waited.
+    if (state.memo.has(token)) return { url: state.memo.get(token), why: 'memo' };
+    if (state.openUntil > now()) return { url: null, why: 'breaker' };
+  }
   let res;
   try {
     res = await fetchImpl(tokenFetchUrl(token), { redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT_MS) });
@@ -163,6 +168,7 @@ async function resolveOpaqueResults(results, query, deps = {}) {
 }
 
 module.exports = {
+  __test: { openFor(t, ms) { state.openUntil = t + ms; } },
   resolveOpaqueResults, resolveToken, worthResolving, queryTerms, isOpaqueToken, tokenFetchUrl, acceptableTarget,
   resetOpaqueResolveState, PER_SEARCH_MAX, GAP_MS, MAX_WAIT_MS, BREAKER_BASE_MS, BREAKER_MAX_MS,
 };

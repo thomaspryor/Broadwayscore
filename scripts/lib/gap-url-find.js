@@ -453,6 +453,7 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
       res.tried.push('discoverCorrectUrl');
       for (const queryVariant of serpQueryVariants()) {
         if (found) break;
+        res.paid++; // each variant is its own paid search
         found = await deps.discoverCorrectUrl(target, scrapingBeeKey, { brightDataKey, urlFind: true, queryVariant });
         res.tried.push(`discoverCorrectUrl:${queryVariant}`);
       }
@@ -638,6 +639,14 @@ const REFUSAL_POLICY = 1;
 function refusalTrusted(row) {
   return ((row && row.detail && row.detail.refusalPolicy) || 0) >= REFUSAL_POLICY;
 }
+// BRO-8721: SERP "nothing found" written before SERP_POLICY 1 came from a search
+// that dropped Google's opaque result links and asked one strict query. Only the
+// SERP method re-runs (capped per night by GAP_URL_FIND_SERP_MAX); the free
+// methods' evidence stands.
+const SERP_POLICY = 1;
+function serpEvidenceTrusted(row) {
+  return ((row && row.detail && row.detail.serpPolicy) || 0) >= SERP_POLICY;
+}
 
 /**
  * Links earlier URL_FIND tries found and refused on trusted evidence, from a
@@ -717,7 +726,8 @@ function urlFindProgress(tries, methods = METHODS) {
     for (const [m, status] of Object.entries(ms)) {
       if (METHOD_FOUND.has(status)) done.delete(m);
       else if (METHOD_DONE.has(status) && URL_FIND_EVIDENCE.has(t.outcome) && (t.detail && t.detail.policy) === URL_FIND_POLICY
-        && (status !== 'candidates_refused' || refusalTrusted(t))) done.set(m, { status, ts: t.ts, runId: t.runId });
+        && (status !== 'candidates_refused' || refusalTrusted(t))
+        && (m !== 'SERP' || serpEvidenceTrusted(t))) done.set(m, { status, ts: t.ts, runId: t.runId });
     }
   }
   const missing = methods.filter((m) => !done.has(m));
@@ -1058,7 +1068,7 @@ module.exports = {
   planUrlFindWork,
   fallbackUrlFindSlot,
   probeLedgerRow,
-  buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, METHOD_DONE, URL_FIND_POLICY, fetchIndexWithRetry, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes,
+  buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, METHOD_DONE, URL_FIND_POLICY, SERP_POLICY, fetchIndexWithRetry, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes,
   METHODS, URL_FIND_RUN_ORDER, METHOD_BUDGET_MS, methodBudgetMs, indexBreakerOpen, reserveIndexSlot, resetIndexPacing, INDEX_MIN_GAP_MS, SITEMAP_ADAPTERS, titleTokens, pathWords, slugTitleScore, dateWindow, learnOutletProfile, extractOutboundLinks,
   rankCandidates, cdxFilterToken, waybackQueries, learnTitleStartDirs, titleStartQueries, yearWindow, parseCdxCandidates, learnSlugTemplates, slugify, sitemapDays,
   parseSitemapLocs, aggregatorFilesFor, runMethod, defaultDeps, commonCrawlQueries, parseCcCandidates, setCcCollections,

@@ -1139,6 +1139,9 @@ async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRan
         log(`    ↻ Scrapingdog SERP: ${why} — re-ask ${again === null ? 'failed' : again.length === 0 ? 'came back empty' : 'was off-domain again'}, keeping the first answer`);
       }
     }
+    // Relevant results Scrapingdog hid behind unresolved tokens: the chain's
+    // answer is incomplete whichever provider ends up answering (no cache).
+    _unresolvedWorth += sdAttempt.unresolvedWorth || 0;
     if (sdResults && sdResults.length > 0) {
       if (!_offDomainOnly(sdResults)) {
         if (!(sdAttempt.unresolvedWorth > 0)) _serpCache.set(query, cacheOpts, { results: sdResults, provider: 'scrapingdog' });

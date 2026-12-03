@@ -192,3 +192,39 @@ test('runMethod SERP: an outage stops the variants (never three paid asks into a
   assert.deepEqual(calls, ['primary']);
   assert.equal(res.error, 'serp_unavailable');
 });
+
+// ---- review-fix follow-ups (ship-check) -----------------------------------
+test('SERP "nothing found" written before SERP_POLICY re-runs SERP only; new rows stand', () => {
+  const methods = { SERP: 'no_candidates', SLUG_GUESS: 'no_candidates' };
+  const row = (detail) => ({ strategy: 'URL_FIND', outcome: 'no_evidence', ts: '2026-12-03T00:00:00Z', runId: 'r', detail: { policy: UF.URL_FIND_POLICY, refusalPolicy: UF.REFUSAL_POLICY, methods, ...detail } });
+  const old = UF.urlFindProgress([row({})], ['SERP', 'SLUG_GUESS']);
+  assert.deepEqual(old.missing, ['SERP']);
+  const fresh = UF.urlFindProgress([row({ serpPolicy: UF.SERP_POLICY })], ['SERP', 'SLUG_GUESS']);
+  assert.deepEqual(fresh.missing, []);
+});
+
+test('runMethod SERP counts every variant as a paid search', async () => {
+  const deps = { discoverCorrectUrl: async () => null };
+  const res = await UF.runMethod('SERP', { review: { showId: 'x-2022', outletId: 'newyorker', criticName: 'A B' }, title: 'X', profile: { hosts: ['newyorker.com'], prefixes: [] }, hosts: [], allowPaid: true, serpKeys: { scrapingBeeKey: 'sb' } }, deps);
+  assert.equal(res.paid, 3);
+});
+
+test('resolveToken: a pause opened while a search waited for its slot is honoured (no GET, no strike)', async () => {
+  let t = 5000000;
+  const deps = { fetchImpl: fakeFetch, now: () => t, sleep: async (ms) => { t += ms; if (ms > 0) R.__test.openFor(t, 60000); } };
+  await R.resolveToken(`${tok(1)}&a`, deps); // takes the free slot
+  const before = gets.length;
+  assert.equal((await R.resolveToken(`${tok(1)}&b`, deps)).why, 'breaker');
+  assert.equal(gets.length, before);
+});
+
+test('chain: Scrapingdog tokens left unresolved keep the fallback answer out of the cache', async () => {
+  googleMode = '200';
+  sdOrganic = SD_ORGANIC.slice(1, 2); // only the hidden review: unresolved
+  await ud.discoverCorrectUrl(LEO, 'sb', { ...quiet, urlFind: true });
+  R.resetOpaqueResolveState();
+  googleMode = '302';
+  const n = sdQueries.length;
+  assert.equal(await ud.discoverCorrectUrl(LEO, 'sb', { ...quiet, urlFind: true }), REVIEW);
+  assert.ok(sdQueries.length > n, 'asked live again');
+});

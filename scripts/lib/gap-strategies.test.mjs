@@ -506,7 +506,7 @@ test('urlFind freeOnly: no paid SERP, no Bright Data, SERP left open', async () 
     const prog = UF.urlFindProgress([old]);
     _a62.ok(prog.missing.includes('SERP'), 'old candidates_refused reopens');
     _a62.ok(!prog.missing.includes('SLUG_GUESS'), 'old no_candidates still done');
-    const fresh = { ...old, detail: { ...old.detail, refusalPolicy: UF.REFUSAL_POLICY } };
+    const fresh = { ...old, detail: { ...old.detail, refusalPolicy: UF.REFUSAL_POLICY, serpPolicy: UF.SERP_POLICY } };
     _a62.deepEqual([...UF.refusedUrlsFromRows([fresh])], ['https://www.thetimes.com/right']);
     _a62.ok(!UF.urlFindProgress([fresh]).missing.includes('SERP'));
     // a gate refusal of a READ link (outcome rejected + url) stays refused whatever the policy
@@ -541,7 +541,7 @@ test('urlFind freeOnly: no paid SERP, no Bright Data, SERP left open', async () 
   });
   _t62('walled park: 2 unread nights + every missing method already found the wall; a login reader parks only after failing twice', () => {
     const row = (ts, { methods = { SERP: 'found_unreadable' }, walledBrowser = null } = {}) => ({ strategy: 'URL_FIND', outcome: 'no_evidence', reason: 'url_found_unreadable', ts,
-      detail: { policy: UF.URL_FIND_POLICY, refusalPolicy: UF.REFUSAL_POLICY, methods, foundUnreadable: [{ url: 'https://x/w', code: 'paywalled', method: 'SERP' }], ...(walledBrowser ? { walledBrowser } : {}) } });
+      detail: { policy: UF.URL_FIND_POLICY, refusalPolicy: UF.REFUSAL_POLICY, serpPolicy: UF.SERP_POLICY, methods, foundUnreadable: [{ url: 'https://x/w', code: 'paywalled', method: 'SERP' }], ...(walledBrowser ? { walledBrowser } : {}) } });
     const now = Date.parse('2026-12-30T00:00:00Z');
     const doneElse = Object.fromEntries(UF.METHODS.filter((m) => m !== 'SERP').map((m) => [m, 'no_candidates']));
     const full = { methods: { ...doneElse, SERP: 'found_unreadable' } };
