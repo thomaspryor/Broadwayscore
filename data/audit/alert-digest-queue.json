@@ -640,20 +640,6 @@
     "queuedAt": "2026-12-03T09:54:04.110Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-03.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-03T10:36:05.312Z"
-  },
-  {
     "conditionKey": "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain",
     "title": "Live-data test failing: no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
     "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain\" in scripts/audit-cross-outlet-attributions.test.mjs is red against the live corpus.\n\nunreviewed T1/T2 fullText-present cross-outlet suspects remain (first 5): [\n{\n\"file\": \"festen-2006/theater-scene--simon-saltzman.json\",\n\"criticName\": \"Simon Saltzman\",\n\"defaultCriticOf\": [\n\"simon-seez\"\n],\n\"source\": \"serp-discovery\",\n\"url\": \"https://www.theaterscene.net/plays/broadway-plays/festen/simon-saltzman/\",\n\"mode\": \"fulltext\"\n},\n{\n\"file\": \"little-women-2005/theater-scene--simon-saltzman.json\",\n\"criticName\": \"Simon Saltzman\",\n\"defaultCriticOf\": [\n\"simon-seez\"\n],\n\"source\": \"serp-discovery\",\n\"url\": \"https://www.theaterscene.net/musicals/little-women/archive/\",\n\"mode\": \"fulltext\"\n}\n]\n\n2 !== 0\n",
@@ -742,6 +728,20 @@
       }
     ],
     "queuedAt": "2026-12-03T14:18:36.651Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-03.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-03T14:47:01.127Z"
   },
   {
     "conditionKey": "bd-circuit-breaker-web_unlocker2",
