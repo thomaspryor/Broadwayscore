@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { sweep, agedOutResolvable } = require('../audit-coverage-holes.js');
 const { makeTmpDir } = require('./tmpdir-for-tests.js');
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([]));
 
 const NOW = Date.parse('2026-12-03T00:00:00Z');
 const review = () => ({ outletId: 'x', url: 'https://example.com/a', fullText: 'text', isFullReview: true });
