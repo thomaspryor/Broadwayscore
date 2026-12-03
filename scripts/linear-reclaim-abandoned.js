@@ -111,7 +111,7 @@ function localSessionView() {
   const path = require('path');
   const { readLiveSessionIds } = require('./lib/scratchpad-retention.js');
   const hostNames = [os.hostname()];
-  try { hostNames.push(execFileSync('scutil', ['--get', 'LocalHostName'], { encoding: 'utf8', timeout: 5000 }).trim()); } catch { /* not macOS */ }
+  try { hostNames.push(execFileSync(require('fs').existsSync('/usr/sbin/scutil') ? '/usr/sbin/scutil' : 'scutil', ['--get', 'LocalHostName'], { encoding: 'utf8', timeout: 5000 }).trim()); } catch { /* not macOS */ }
   let psText = '';
   try { psText = execFileSync('ps', ['-axo', 'args='], { encoding: 'utf8', timeout: 10000, maxBuffer: 32 * 1024 * 1024 }); } catch { psText = null; }
   const projects = path.join(os.homedir(), '.claude', 'projects');

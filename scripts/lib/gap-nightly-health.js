@@ -120,6 +120,8 @@ function progressAlert(rows, nowMs = Date.now(), { days = PROGRESS_DAYS, minDrop
   if (counted.length < 2) return null;
   const first = counted[0];
   const last = counted[counted.length - 1];
+  // Tonight's count must be fresh: a busy/failed night carries no count, and the busy-streak/stall alerts cover it.
+  if (nowMs - Date.parse(last.ts) > 36 * 3600e3) return null;
   const drop = (openOf(first) - openOf(last)) / openOf(first);
   if (drop >= minDrop) return null;
   const reopened = nights.flatMap((n) => n.rows).reduce((s, r) => s + Math.max(0, Number(r.reopened || 0) - Number(r.superseded || 0)), 0);
@@ -128,7 +130,7 @@ function progressAlert(rows, nowMs = Date.now(), { days = PROGRESS_DAYS, minDrop
   const moved = openOf(last) <= openOf(first) ? `went from ${fmt(openOf(first))} to ${fmt(openOf(last))}` : `grew from ${fmt(openOf(first))} to ${fmt(openOf(last))}`;
   return {
     key: 'backlog_not_shrinking',
-    text: `the reviews still missing full text ${moved} over the last ${nights.length} scheduled nights (less than a ${Math.round(minDrop * 100)}% drop) although ${fmt(recovered)} were recovered${b ? `; the biggest blocker is ${fmt(b.count)} ${b.label}` : ''}`,
+    text: `the reviews still missing full text ${moved} over the last ${days} days (${nights.length} scheduled nights; less than a ${Math.round(minDrop * 100)}% drop) although ${fmt(recovered)} were recovered${b ? `; the biggest blocker is ${fmt(b.count)} ${b.label}` : ''}`,
     bucket: b ? b.bucket : null,
   };
 }
@@ -157,13 +159,19 @@ function pendingStuckFilesAlert(files) {
 
 /** Browser-route attempts that could not start a browser (no GUI session, ioreg, no cookie jar). */
 function browserUnavailableCount(row) {
+  return browserBlocked(row).count;
+}
+
+/** {blocked, count}: the run's browser gate was shut (row.browserGate) or attempts recorded browser_unavailable. */
+function browserBlocked(row) {
+  const gate = !!(row && row.browserGate);
   const o = ((row && row.byStrategy) || {}).BROWSER_SESSION;
   let n = 0;
   for (const [k, v] of Object.entries((o && o.outcomes) || {})) {
     // cookie_renew_lock_held is another process renewing cookies for a moment, not a missing session.
     if (k.startsWith('browser_unavailable') && !k.includes('cookie_renew_lock_held')) n += Number(v) || 0;
   }
-  return n;
+  return { blocked: gate || n > 0, count: n };
 }
 
 /**
@@ -174,10 +182,25 @@ function browserLoginAlert(rows) {
   const runs = (rows || []).filter((r) => (r.status === 'ran' || r.status === 'failed') && isScheduled(r));
   if (!runs.length) return null;
   const last = runs[runs.length - 1];
-  const n = browserUnavailableCount(last);
-  if (!n) return null;
-  if (runs.length > 1 && browserUnavailableCount(runs[runs.length - 2]) > 0) return null;
-  return { key: 'browser_login_needed', text: `the Mac needs a logged-in session for the browser route: ${fmt(n)} subscriber review${n === 1 ? '' : 's'} could not be tried tonight (this is shown once until it recovers)` };
+  const b = browserBlocked(last);
+  if (!b.blocked) return null;
+  if (runs.length > 1 && browserBlocked(runs[runs.length - 2]).blocked) return null;
+  const n = b.count;
+  return { key: 'browser_login_needed', text: `the Mac needs a logged-in session for the browser route${n ? `: ${fmt(n)} subscriber review${n === 1 ? '' : 's'} could not be tried tonight` : ', so tonight no subscriber review could be tried'} (shown once until it recovers)` };
+}
+
+/**
+ * pid/label/since of the run-lock holder (RunLockBusyError.holder) plus its command line, for the
+ * busy-streak alert. IO via `ps` (built-in child_process only); `run` is injectable for tests.
+ */
+function lockHolderInfo(h, run) {
+  if (!h || !h.pid) return null;
+  let command = null;
+  try {
+    const exec = run || ((pid) => require('child_process').spawnSync('/bin/ps', ['-o', 'command=', '-p', String(pid)], { encoding: 'utf8', timeout: 5000 }).stdout);
+    command = String(exec(h.pid) || '').trim().slice(0, 200) || null;
+  } catch { /* gone */ }
+  return { pid: h.pid, label: h.label || null, since: h.acquiredAt || null, command };
 }
 
 /** EnvironmentVariables of a launchd plist (string values only). Pure. */
@@ -239,7 +262,9 @@ module.exports = {
   busyStreakAlert,
   pendingStuckFilesAlert,
   browserUnavailableCount,
+  browserBlocked,
   browserLoginAlert,
+  lockHolderInfo,
   plistEnv,
   plistSchedule,
   plistDrift,

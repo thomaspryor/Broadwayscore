@@ -64,7 +64,7 @@ function stallAlert(rows, nowMs = Date.now(), { nights = STALL_NIGHTS, staleHour
   if (Number.isFinite(ageH) && ageH > staleHours) {
     return { key: 'nightly_stalled', text: `the nightly recovery has not recorded a run in ${Math.floor(ageH)} hours; check the Mac's scheduled job` };
   }
-  const ns = groupNights(real);
+  const ns = groupNights(rows); // all rows: manual recoveries credit the next scheduled night
   if (ns.length < nights) return null;
   const tail = ns.slice(-nights);
   if (tail.some((n) => n.productive)) return null;

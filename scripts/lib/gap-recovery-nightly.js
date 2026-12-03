@@ -381,6 +381,8 @@ function buildNightlyRow({ runId, status, summary, counts, reopened = 0, superse
     ceilingAtMax: !!(ceilingAtMax && s.ceilingHit),
     timeBudgetHit: !!s.timeBudgetHit,
     pushFailed: !!s.pushFailed,
+    // BRO-8737: why the browser route could not start tonight (gui-session reason), null when it could.
+    browserGate: s.browserGate ? String(s.browserGate).slice(0, 120) : null,
     // Stage 4: an unanswered owner batch (gap-terminal.js --owner-batch): count + file name only.
     ownerBatchPending: ownerBatch && Number.isFinite(Number(ownerBatch.count))
       ? { count: Number(ownerBatch.count), date: ownerBatch.date || null, file: ownerBatch.file ? path.basename(String(ownerBatch.file)) : null }

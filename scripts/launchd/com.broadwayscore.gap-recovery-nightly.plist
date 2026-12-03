@@ -63,6 +63,9 @@
         <string>300</string>
         <key>TIME_BUDGET_MIN</key>
         <string>90</string>
+        <!-- BRO-8737: marks rows launched by this calendar job; a kickstart at another time still records 'manual'. Each run compares these values with the repo copy (plist_drift alert). -->
+        <key>GAP_NIGHTLY_TRIGGER</key>
+        <string>scheduled</string>
     </dict>
     <key>StartCalendarInterval</key>
     <dict>

@@ -35,11 +35,15 @@ function parseIoregConsole(text, user) {
   return { available: true, reason: 'gui_ok' };
 }
 
+// BRO-8737: absolute path. A run whose PATH lacked /usr/sbin (the 2026-11-25 batch) failed every
+// browser attempt with "spawnSync ioreg ENOENT" (303 browser_unavailable rows) while a session was there.
+const IOREG = require('fs').existsSync('/usr/sbin/ioreg') ? '/usr/sbin/ioreg' : 'ioreg';
+
 /** IO: is a headed browser usable now on this machine? */
 function guiSessionAvailable({ platform = process.platform, run } = {}) {
   if (process.env.GAP_RECOVERY_ASSUME_GUI === '1') return { available: true, reason: 'assumed (GAP_RECOVERY_ASSUME_GUI=1)' };
   if (platform !== 'darwin') return { available: false, reason: `platform_${platform}` };
-  const exec = run || (() => require('child_process').execFileSync('ioreg', ['-n', 'Root', '-d1'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
+  const exec = run || (() => require('child_process').execFileSync(IOREG, ['-n', 'Root', '-d1'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
   let text;
   try { text = exec(); } catch (e) { return { available: false, reason: `ioreg_failed: ${e.message.split('\n')[0]}` }; }
   return parseIoregConsole(text, require('os').userInfo().username);

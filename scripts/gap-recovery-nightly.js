@@ -55,6 +55,7 @@ const DRY = process.argv.includes('--dry-run') || process.env.GAP_RECOVERY_NIGHT
   try { fs.unlinkSync(DRY_ONCE); return true; } catch { return false; }
 })();
 const LEDGER_REL = path.join('data', 'audit', 'gap-recovery-attempts.jsonl');
+const RUN_START_MS = Date.now();
 const RUN_ID = `nightly-${new Date().toISOString().replace(/[:.]/g, '').slice(0, 15)}-${process.pid}`;
 
 const log = (m) => console.log(`[gap-nightly ${new Date().toISOString()}] ${m}`);
@@ -99,6 +100,22 @@ function outletFloorVerdict(ledger) {
   }
 }
 
+const PLIST_REL = path.join('scripts', 'launchd', 'com.broadwayscore.gap-recovery-nightly.plist');
+
+/**
+ * BRO-8737: trigger (scheduled vs manual) and plist drift for tonight, from the repo plist.
+ * Fail-soft: an unreadable plist means default schedule and no drift verdict.
+ */
+function runContext() {
+  const H = require('./lib/gap-nightly-health');
+  let text = '';
+  try { text = fs.readFileSync(path.join(ROOT, PLIST_REL), 'utf8'); } catch { /* none */ }
+  const trigger = H.decideTrigger({ env: process.env, startMs: RUN_START_MS, schedule: H.plistSchedule(text) });
+  const plistDrift = text ? H.plistDrift(text, process.env) : [];
+  log(`trigger ${trigger}${plistDrift.length ? `; PLIST DRIFT ${plistDrift.map((d) => `${d.key}=${d.got} (repo ${d.want})`).join(', ')}` : ''}`);
+  return { trigger, plistDrift };
+}
+
 function finishRow(row, nightlyPath, ledgerPath) {
   log(`summary row: ${JSON.stringify(row)}`);
   if (DRY) { log('dry run: row not recorded, nothing published'); return 0; }
@@ -135,7 +152,7 @@ function main() {
   const runLedger = DRY ? path.join(os.tmpdir(), `gap-nightly-dry-${process.pid}.jsonl`) : ledgerPath;
   // Early exits (kill switch, busy) read the state rows unseeded: seeding
   // rewrites the file (tmp + rename) and must only happen under the run lock.
-  const early = { runId: RUN_ID, prevRows: N.readNightlyRows(nightlyPath), ceiling, ceilingAtMax: ca.atMax && ca.limitWhy, counts: null };
+  const early = { runId: RUN_ID, prevRows: N.readNightlyRows(nightlyPath), ceiling, ceilingAtMax: ca.atMax && ca.limitWhy, counts: null, ...runContext() };
 
   const ks = L.killSwitchActive();
   if (ks.active) {
@@ -148,7 +165,7 @@ function main() {
     try { acquireRunLock('gap-recovery-nightly'); } catch (e) {
       if (!(e instanceof RunLockBusyError)) throw e;
       log(e.message);
-      return finishRow(N.buildNightlyRow({ ...early, status: 'busy' }), nightlyPath, ledgerPath);
+      return finishRow(N.buildNightlyRow({ ...early, status: 'busy', busyHolder: require('./lib/gap-nightly-health').lockHolderInfo(e.holder) }), nightlyPath, ledgerPath);
     }
     seedStateFile({ repoDir: ROOT, rel: N.NIGHTLY_REL, localPath: nightlyPath });
     ca = decideCeiling();

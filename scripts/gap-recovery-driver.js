@@ -425,6 +425,8 @@ async function main() {
   }
 
   const gui = require('./lib/gui-session').guiSessionAvailable();
+  // BRO-8737: the nightly row's browser_login_needed alert reads this (no GUI login = no browser route).
+  SUMMARY.browserGate = gui.available ? null : String(gui.reason || 'unavailable');
   const serpKeys = { scrapingBeeKey: process.env.SCRAPINGBEE_API_KEY || '', brightDataKey: process.env.BRIGHTDATA_TOKEN || '' };
   const runGates = {};
   if (!gui.available) runGates.BROWSER_SESSION = { ok: false, reason: `browser_unavailable:${gui.reason}` };
