@@ -323,6 +323,39 @@ export function queryUiEditsWithoutVerdict(events) {
   return { hasUiEdit: false };
 }
 
+// BRO-8718: a bare option letter ("A") answering a DECISION NEEDED block whose Option A is the yes.
+// Fails toward asking: needs `after`, a block that is the LAST assistant text, newer than the verdict and about
+// a visual push, and exactly one Option line for the letter whose name and downside carry a yes and no stop word.
+const BARE_OPTION_RE = /^\s*(?:option\s+)?([A-Za-z])\s*[.!)]?\s*$/i;
+const OPTION_YES_RE = /\b(?:yes|ship|put it live|go live|approve|land)\b/i;
+const OPTION_STOP_RE = /\b(?:no|not|don't|dont|hold|wait|redo|change|cancel|skip|later|never)\b/i;
+const OPTION_TOPIC_RE = /\b(?:visual|screenshots?|verdict|design change|ui change)\b/i;
+export function isBareOptionLetter(text) { return typeof text === 'string' && BARE_OPTION_RE.test(text); }
+function optionLetterApproves(events, idx, after) {
+  const e = events[idx];
+  const m = BARE_OPTION_RE.exec(e.text || '');
+  if (!m || after == null) return false;
+  const t = Date.parse(e.ts || '');
+  if (!(t >= Date.parse(after))) return false;
+  const letter = m[1].toUpperCase();
+  for (let i = idx - 1; i >= 0; i--) {
+    const p = events[i];
+    if (p.kind === 'user_text' && !p.synthetic) return false;
+    if (p.kind !== 'assistant_text') continue;
+    if (!(Date.parse(p.ts || '') >= Date.parse(after))) return false;
+    const at = p.text.lastIndexOf('DECISION NEEDED');
+    if (at < 0) return false;
+    const block = p.text.slice(at);
+    // Topic is judged on the block with its Option lines removed, so a yes word in an option cannot supply it.
+    if (!OPTION_TOPIC_RE.test(p.text.slice(0, at) + block.replace(/^.*\bOption\s+[A-Za-z]\b.*$/gim, ''))) return false;
+    const lines = [...block.matchAll(/^[ \t]*(?:[-*][ \t]*)?[*`]{0,2}Option[ \t]+([A-Za-z])[ \t]*[—–-][ \t]*([^:\n]+):([^\n]*)/gim)].filter((x) => x[1].toUpperCase() === letter);
+    if (lines.length !== 1) return false;
+    const [, , name, rest] = lines[0];
+    return OPTION_YES_RE.test(name) && !OPTION_STOP_RE.test(name) && !OPTION_STOP_RE.test(rest);
+  }
+  return false;
+}
+
 export function queryApprovalOf(events, hash, { after = null } = {}) {
   const re = approvalRe(hash);
   if (!re) return { approved: false, reason: 'invalid hash' };
@@ -335,7 +368,8 @@ export function queryApprovalOf(events, hash, { after = null } = {}) {
     if (e.kind === 'user_text' && !e.synthetic) {
       const exact = re.test(e.text);
       const plain = isPlainApproval(e.text);
-      let approved = exact || plain;
+      const viaLetter = !exact && !plain && optionLetterApproves(events, i, after);
+      let approved = exact || plain || viaLetter;
       let reason;
       // Freshness: a plain yes must come after the verdict it approves was
       // written, so an old yes cannot green-light a newer verdict now that
@@ -346,13 +380,14 @@ export function queryApprovalOf(events, hash, { after = null } = {}) {
       }
       // BRO-7873: a reply the rules did not approve MAY go to the judge, but only if it passed the
       // shape checks and is newer than the verdict, and only when it is gray (never a hard stop).
-      const tier = rejectedByShape(e.text) ? 'hard-stop' : classifyOwnerReplyTier(e.text);
+      // BRO-8718: the judge has no decision context, so a bare letter is never gray.
+      const tier = (rejectedByShape(e.text) || isBareOptionLetter(e.text)) ? 'hard-stop' : classifyOwnerReplyTier(e.text);
       // Freshness applies to the judge too: no timestamp, or a reply older than the verdict, is never judged.
       const fresh = after == null || Date.parse(e.ts || '') >= Date.parse(after);
       const judgeCandidate = !approved && !reason && fresh && tier === 'gray';
       return {
         approved,
-        via: approved ? (exact ? 'hash' : 'plain-affirmative') : null,
+        via: approved ? (exact ? 'hash' : viaLetter ? 'option-letter' : 'plain-affirmative') : null,
         lastUserText: e.text.slice(0, 200),
         matchedHash: hash,
         tier,
