@@ -126,3 +126,17 @@ test('the price script replaces a wrong link with a StubHub search, never re-fet
   // The repaired link is a search page, which the script never prices or fetches again.
   assert.match(src, /stubhub\\\.com\\\/search\\b/);
 });
+
+test('a slug with part/edition words still matches its title (no unattended rewrite of a good link)', () => {
+  assert.equal(slugMatchesTitle('https://www.stubhub.com/harry-potter-and-the-cursed-child-parts-one-and-two-tickets/performer/1', 'Harry Potter and the Cursed Child'), true);
+});
+
+test('only deterministic evidence repairs a link; a failed or soft-blocked page and a no-price day keep link and price', () => {
+  const src = readFileSync(new URL('../enrich-stubhub-prices.js', import.meta.url), 'utf8');
+  // not-event-page (home/queue/error page) must not rewrite the link
+  assert.match(src, /if \(verdict\.verdict === 'other-act'\) repairWrongLink\(/);
+  // only a currency mismatch clears a stored price (no night-to-night flapping)
+  assert.match(src, /const clearable = reason === 'wrong-currency' && shLink\.priceFrom != null;/);
+  // a bounded number of rewrites per run
+  assert.match(src, /const MAX_REPAIRS_PER_RUN = \d+;/);
+});

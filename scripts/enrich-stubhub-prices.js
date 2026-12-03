@@ -79,8 +79,15 @@ async function main() {
   // A link for another act is replaced by a StubHub search for the title (the
   // fallback validate-stubhub-urls.js uses: the button stays, the user picks
   // the right show) and its price dropped (BRO-8716).
+  // Only deterministic evidence repairs a link (a stored slug naming another
+  // act, a served event page for another act, a page of another act's music
+  // events), never a page that merely failed to load. At most
+  // MAX_REPAIRS_PER_RUN per night, so a StubHub layout change cannot rewrite
+  // every link at once: the rest are logged as WRONG-LINK only.
   const repairWrongLink = (show, link, servedUrl) => {
-    wrongLinks.push({ id: show.id, url: link.url, servedUrl });
+    const applied = repaired < MAX_REPAIRS_PER_RUN;
+    wrongLinks.push({ id: show.id, url: link.url, servedUrl, applied });
+    if (!applied) return;
     if (!DRY_RUN) {
       link.url = stubhubSearchUrl(show.title);
       delete link.priceFrom;
@@ -88,6 +95,7 @@ async function main() {
     repaired++;
   };
   const MAX_CONSECUTIVE_FAILURES = 5;
+  const MAX_REPAIRS_PER_RUN = 3;
   // Rotate the start daily: the budget stops the run early and the order is
   // fixed, so without this the same first few shows were refreshed every night
   // and the rest kept stale prices (BRO-8698).
@@ -124,8 +132,11 @@ async function main() {
       const html = typeof result === 'string' ? result : result?.content || '';
       const verdict = classifyStubhubPage({ storedUrl: shLink.url, title: show.title, html, finalUrl: result?.finalUrl });
       if (!verdict.ok) {
+        // 'other-act' is a parsed StubHub event page for a different act: the
+        // link is wrong. Anything else (home, queue, error or login page) may be
+        // transient: fail this show, keep the link and its price.
         console.log(`  ✗ Served page is not this show (${verdict.verdict}: ${verdict.servedUrl}), no retry`);
-        repairWrongLink(show, shLink, verdict.servedUrl);
+        if (verdict.verdict === 'other-act') repairWrongLink(show, shLink, verdict.servedUrl);
         failed++;
         continue;
       }
@@ -154,9 +165,11 @@ async function main() {
       }
       if (price == null) {
         // The page loaded and listed events, but none is a priced performance
-        // in this show's city: a stored price came from another city's (or a
-        // parking) listing, so clear it rather than keep a wrong number.
-        const clearable = events > 0 && reason !== 'unknown-market' && shLink.priceFrom != null;
+        // in this show's city. Only a currency mismatch is permanent (a West
+        // End page served in USD): clear that price. A day whose next listed
+        // events happen to be elsewhere or unpriced keeps the stored price, so
+        // it does not vanish and come back night to night.
+        const clearable = reason === 'wrong-currency' && shLink.priceFrom != null;
         console.log(`  ⚠ No ${show.market} price on page (${reason}; ${events} events, ${matched} in city)${clearable ? `, clearing stale ${shLink.priceFrom}` : ''}`);
         if (clearable) {
           if (!DRY_RUN) delete shLink.priceFrom;
@@ -215,7 +228,7 @@ async function main() {
   // links that are not this show (remove them). One line each so the nightly
   // log is the audit list (BRO-8716).
   for (const r of redirects) console.log(`REDIRECT ${r.id}: ${r.url} -> ${r.servedUrl}`);
-  for (const w of wrongLinks) console.log(`WRONG-LINK ${w.id}: ${w.url}${w.servedUrl ? ' -> ' + w.servedUrl : ''}`);
+  for (const w of wrongLinks) console.log(`WRONG-LINK ${w.id}${w.applied ? '' : ' (not replaced: repair cap reached)'}: ${w.url}${w.servedUrl ? ' -> ' + w.servedUrl : ''}`);
 
   if (!DRY_RUN && (updated > 0 || cleared > 0 || repaired > 0)) {
     saveShows(showsData);

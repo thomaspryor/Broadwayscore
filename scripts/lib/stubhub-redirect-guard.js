@@ -19,6 +19,9 @@
 const GENERIC_SLUG_WORDS = new Set([
   'tickets', 'the', 'musical', 'play', 'london', 'broadway', 'nyc', 'new', 'york',
   'on', 'stage', 'show', 'a', 'an', 'and', 'of', 's', 'live', 'theatre', 'theater',
+  // Part/edition words ("...-cursed-child-parts-one-and-two" for the title
+  // "Harry Potter and the Cursed Child") must not read as another act.
+  'part', 'parts', 'one', 'two', '1', '2', 'tour', 'production', 'revival',
 ]);
 
 // Path kinds that are one event family (not search, not a venue, not home).

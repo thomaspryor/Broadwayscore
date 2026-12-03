@@ -28,6 +28,7 @@
 const fs = require('fs');
 const { execSync } = require('child_process');
 const { loadShows, saveShows } = require('./lib/shows-write-guard');
+const { stubhubSearchUrl } = require('./lib/stubhub-redirect-guard');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
@@ -241,8 +242,7 @@ async function main() {
         if (link.platform !== 'StubHub') continue;
         const key = `${show.id}::${link.url}`;
         if (!brokenByUrl.has(key)) continue;
-        const query = encodeURIComponent(show.title);
-        link.url = `https://www.stubhub.com/search?q=${query}`;
+        link.url = stubhubSearchUrl(show.title);
         // Drop priceFrom since the search page doesn't guarantee that specific price
         delete link.priceFrom;
         replaced++;
