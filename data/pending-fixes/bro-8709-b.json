@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8709-b",
   "planId": "da60ac64-136f-4ee6-91ef-a5c1f381b752",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-03T21:01:14.936Z",
   "submitter": {
     "name": null,
@@ -44,5 +44,24 @@
         "description": "shows.json: moon-man-walk-regional-2026.localOnly"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-03T22:07:23.662Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: localOnly updated for betrayal-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: localOnly updated for dalloway-first-love-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: localOnly updated for moon-man-walk-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
