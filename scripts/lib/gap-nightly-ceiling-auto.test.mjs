@@ -113,3 +113,45 @@ test('replay on the committed ledger file itself (when present)', (t) => {
   assert.deepEqual([at('2026-11-23').effective, at('2026-12-01').effective], [90, 90]);
   assert.equal(at('2026-11-22').ceilingAuto, null);
 });
+
+// Ship-check findings (Codex + Claude reviewer), each pinned.
+test('lowering the base is respected: hits recorded at the old higher level do not re-raise it', () => {
+  const d = N.decideCeilingAuto({ base: 40, state: { base: 60, effective: 90 }, prevRows: upTo('2026-12-03'), max: 1000, timeBudgetMin: 90 });
+  assert.equal(d.effective, 40);
+  assert.equal(d.ceilingAuto, null);
+});
+
+test('an explicit 0 ceiling is kept, never auto-raised', () => {
+  const d = N.decideCeilingAuto({ base: 0, prevRows: upTo('2026-12-03'), max: 1000 });
+  assert.equal(d.effective, 0);
+  assert.equal(d.ceilingAuto, null);
+});
+
+test('two runs on the same date are one night', () => {
+  const rows = [r('2026-12-02T07:00:00Z', 'nightly-2026-12-02T0630-1', 'ran', 60, true), r('2026-12-02T15:00:00Z', 'nightly-2026-12-02T1430-1', 'ran', 60, true)];
+  assert.equal(N.decideCeilingAuto({ base: 60, prevRows: rows, max: 1000 }).ceilingAuto, null);
+});
+
+test('a carried raise is clamped by a lowered time budget (never below base)', () => {
+  const rows = [r('2026-12-01T07:00:00Z', 'nightly-2026-12-01T0630-1', 'ran', 60, false)];
+  const d = N.decideCeilingAuto({ base: 60, state: { base: 60, effective: 500 }, prevRows: rows, max: 1000, timeBudgetMin: 20 });
+  assert.equal(d.effective, 80); // 2/min x2 x20
+  const floor = N.decideCeilingAuto({ base: 60, state: { base: 60, effective: 500 }, prevRows: rows, max: 1000, timeBudgetMin: 5 });
+  assert.equal(floor.effective, 60);
+});
+
+test('ceiling_at_max only alerts on a night that actually hit the ceiling, and names the limit', () => {
+  const quiet = N.buildNightlyRow({ runId: 'r', status: 'ran', summary: { accepted: 10, ceilingHit: false }, counts: null, prevRows: [], ceiling: 1000, ceilingAtMax: 'hard max 1000' });
+  assert.ok(!quiet.alerts.some((a) => a.key === 'ceiling_at_max'));
+  const busy = N.buildNightlyRow({ runId: 'b', status: 'busy', summary: null, counts: null, prevRows: [], ceiling: 1000, ceilingAtMax: 'hard max 1000' });
+  assert.ok(!busy.alerts.some((a) => a.key === 'ceiling_at_max'));
+  const hit = N.buildNightlyRow({ runId: 'r', status: 'ran', summary: { accepted: 1000, ceilingHit: true }, counts: null, prevRows: [], ceiling: 1000, ceilingAtMax: 'hard max 1000' });
+  const a = hit.alerts.find((x) => x.key === 'ceiling_at_max');
+  assert.match(a.text, /hard max 1000/);
+});
+
+test('the morning digest says when the limit rose on its own', () => {
+  const ceilingAuto = { from: 60, to: 90, why: 'x' };
+  const row = N.buildNightlyRow({ runId: 'r', status: 'ran', summary: { accepted: 50 }, counts: null, prevRows: [], ceiling: 90, ceilingAuto });
+  assert.match(N.renderDigestLine([row], Date.parse(row.ts)), /rose on its own from 60 to 90/);
+});

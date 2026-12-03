@@ -122,18 +122,20 @@ function main() {
   // ceiling-auto.json, reset when the configured base changes), up to GAP_RECOVERY_NIGHTLY_CEILING_MAX
   // and what TIME_BUDGET_MIN allows. Spend caps are untouched. Persisted only when the run goes ahead.
   const ceilingStatePath = path.join(STATE_DIR, 'ceiling-auto.json');
-  const ca = N.decideCeilingAuto({
+  const decideCeiling = () => N.decideCeilingAuto({
     base: N.nightlyCeiling(), state: readJsonSafe(ceilingStatePath), prevRows: N.readNightlyRows(nightlyPath),
     max: N.nightlyCeilingMax(), timeBudgetMin: parseInt(process.env.TIME_BUDGET_MIN || '90', 10) || 90,
   });
-  const ceiling = ca.effective;
+  // Early-exit rows use this read; a run that goes ahead re-decides under the lock after seeding.
+  let ca = decideCeiling();
+  let ceiling = ca.effective;
   log(`${DRY ? 'DRY RUN' : 'LIVE'} ${RUN_ID}; checkout ${ROOT}; ceiling ${ceiling} (configured ${N.nightlyCeiling()}${ca.ceilingAuto ? `; raised ${ca.ceilingAuto.from}->${ca.ceilingAuto.to}: ${ca.ceilingAuto.why}` : ''}${ca.atMax ? `; binding at its limit (${ca.limitWhy})` : ''})`);
   const { seedStateFile } = require('./lib/gap-recovery-publish');
   // A dry run reads a scratch copy so it never creates or touches the machine ledger.
   const runLedger = DRY ? path.join(os.tmpdir(), `gap-nightly-dry-${process.pid}.jsonl`) : ledgerPath;
   // Early exits (kill switch, busy) read the state rows unseeded: seeding
   // rewrites the file (tmp + rename) and must only happen under the run lock.
-  const early = { runId: RUN_ID, prevRows: N.readNightlyRows(nightlyPath), ceiling, ceilingAtMax: ca.atMax, counts: null };
+  const early = { runId: RUN_ID, prevRows: N.readNightlyRows(nightlyPath), ceiling, ceilingAtMax: ca.atMax && ca.limitWhy, counts: null };
 
   const ks = L.killSwitchActive();
   if (ks.active) {
@@ -149,10 +151,19 @@ function main() {
       return finishRow(N.buildNightlyRow({ ...early, status: 'busy' }), nightlyPath, ledgerPath);
     }
     seedStateFile({ repoDir: ROOT, rel: N.NIGHTLY_REL, localPath: nightlyPath });
+    ca = decideCeiling();
+    ceiling = ca.effective;
+    log(`ceiling under lock: ${ceiling}${ca.ceilingAuto ? ` (raised ${ca.ceilingAuto.from}->${ca.ceilingAuto.to})` : ''}${ca.atMax ? ` (binding at ${ca.limitWhy})` : ''}`);
     // Raise recorded only for a night that runs: a busy night re-decides the same raise next time.
-    try { fs.writeFileSync(ceilingStatePath, JSON.stringify({ ...ca.state, ts: new Date().toISOString(), why: ca.ceilingAuto ? ca.ceilingAuto.why : null }) + '\n'); } catch (e) { log(`ceiling state not saved: ${e.message}`); }
+    if (ca.state) {
+      try {
+        const tmp = `${ceilingStatePath}.${process.pid}.tmp`;
+        fs.writeFileSync(tmp, JSON.stringify({ ...ca.state, ts: new Date().toISOString(), why: ca.ceilingAuto ? ca.ceilingAuto.why : null }) + '\n');
+        fs.renameSync(tmp, ceilingStatePath);
+      } catch (e) { log(`ceiling state not saved: ${e.message}`); }
+    }
   }
-  const base = { ...early, ceilingAuto: ca.ceilingAuto, prevRows: N.readNightlyRows(nightlyPath) };
+  const base = { ...early, ceiling, ceilingAuto: ca.ceilingAuto, ceilingAtMax: ca.atMax && ca.limitWhy, prevRows: N.readNightlyRows(nightlyPath) };
   if (DRY && fs.existsSync(ledgerPath)) fs.copyFileSync(ledgerPath, runLedger);
   const n = seedStateFile({ repoDir: ROOT, rel: LEDGER_REL, localPath: runLedger });
   log(`ledger ${runLedger}: ${n} rows after seeding`);
