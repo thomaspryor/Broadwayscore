@@ -38107,13 +38107,13 @@
       "firstSeen": "2026-11-06T04:56:22.650Z",
       "incidentOpenedAt": "2026-11-30T15:32:44.971Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-03T08:41:40.988Z",
+      "lastSeen": "2026-12-03T10:50:27.106Z",
       "lastNotifiedAt": "2026-12-03T04:10:30.886Z",
       "lastSurfacedAt": "2026-11-30T15:32:44.971Z",
       "notifyCount": 19,
       "cardId": null,
       "linearIdentifier": "BRO-7855",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -45795,21 +45795,18 @@
       "resolveReason": "finding cleared"
     },
     "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
       "firstSeen": "2026-11-18T13:11:44.559Z",
-      "incidentOpenedAt": "2026-11-27T16:45:18.814Z",
+      "incidentOpenedAt": "2026-12-03T10:50:27.062Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T01:25:29.686Z",
-      "lastNotifiedAt": "2026-11-29T17:41:20.185Z",
-      "lastSurfacedAt": "2026-11-29T17:41:20.185Z",
-      "notifyCount": 9,
+      "lastSeen": "2026-12-03T10:50:27.062Z",
+      "lastNotifiedAt": "2026-12-03T10:50:27.062Z",
+      "lastSurfacedAt": "2026-12-03T10:50:27.062Z",
+      "notifyCount": 10,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 3,
-      "resolvedAt": "2026-11-30T05:45:57.280Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": null
     },
     "opening-night-remediation-exhausted-t1-missing:the-good-thief-off-broadway-2026": {
       "status": "resolved",
@@ -49544,13 +49541,13 @@
       "firstSeen": "2026-11-23T14:53:31.566Z",
       "incidentOpenedAt": "2026-11-23T14:53:31.566Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-03T08:41:41.328Z",
+      "lastSeen": "2026-12-03T10:50:33.462Z",
       "lastNotifiedAt": "2026-12-03T04:10:31.105Z",
       "lastSurfacedAt": "2026-12-03T04:10:31.105Z",
       "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": "BRO-8344",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-8150-fn-size-guard": {
       "status": "resolved",
@@ -52735,13 +52732,13 @@
       "firstSeen": "2026-11-29T01:27:33.964Z",
       "incidentOpenedAt": "2026-11-29T01:27:33.964Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-03T08:41:41.017Z",
+      "lastSeen": "2026-12-03T10:50:27.124Z",
       "lastNotifiedAt": "2026-12-03T04:10:30.905Z",
       "lastSurfacedAt": "2026-12-01T15:13:18.959Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": "BRO-8608",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "live-data-test:tests/unit/tour-runtime-coverage.test.mjs::every national tour has a runtime, or is a documented gap": {
       "status": "resolved",
@@ -53319,17 +53316,17 @@
     },
     "live-data-test:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source": {
       "status": "open",
-      "disposition": "digest",
+      "disposition": "auto",
       "title": "Live-data test failing: each current or upcoming off-West-End venue has its own source (tests/unit/london-venue-source-coverage.test.mjs)",
       "firstSeen": "2026-11-30T21:59:24.931Z",
       "incidentOpenedAt": "2026-11-30T21:59:24.931Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-03T08:41:41.273Z",
-      "lastNotifiedAt": "2026-12-03T08:41:41.273Z",
-      "lastSurfacedAt": "2026-12-03T08:41:41.273Z",
-      "notifyCount": 3,
+      "lastSeen": "2026-12-03T10:50:27.410Z",
+      "lastNotifiedAt": "2026-12-03T10:50:27.410Z",
+      "lastSurfacedAt": "2026-12-03T10:50:27.410Z",
+      "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": "BRO-8724"
     },
     "tour-page-audit:stops-after-closing": {
       "status": "resolved",
@@ -53587,13 +53584,13 @@
       "firstSeen": "2026-12-01T11:13:53.851Z",
       "incidentOpenedAt": "2026-12-01T11:13:53.851Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-03T08:41:40.956Z",
+      "lastSeen": "2026-12-03T10:50:27.086Z",
       "lastNotifiedAt": "2026-12-03T04:10:30.866Z",
       "lastSurfacedAt": "2026-12-03T04:10:30.866Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "pending-unrecoverable:the-jungle-book-west-end-2026": {
       "status": "resolved",
@@ -54559,13 +54556,13 @@
       "firstSeen": "2026-12-03T04:10:31.087Z",
       "incidentOpenedAt": "2026-12-03T04:10:31.087Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-03T08:41:41.302Z",
+      "lastSeen": "2026-12-03T10:50:33.443Z",
       "lastNotifiedAt": "2026-12-03T04:10:31.087Z",
       "lastSurfacedAt": "2026-12-03T04:10:31.087Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land-preexisting:tests/unit/serp-discovery-backfill.test.mjs::rosie-odonnell-common-knowledge-off-broadway-2026 keeps#3449a5b695": {
       "status": "open",

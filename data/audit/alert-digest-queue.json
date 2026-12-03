@@ -559,21 +559,6 @@
     "queuedAt": "2026-12-03T08:19:44.193Z"
   },
   {
-    "conditionKey": "live-data-test:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source",
-    "title": "Live-data test failing: each current or upcoming off-West-End venue has its own source (tests/unit/london-venue-source-coverage.test.mjs)",
-    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"each current or upcoming off-West-End venue has its own source\" in tests/unit/london-venue-source-coverage.test.mjs is red against the live corpus.\n\nMissing venue sources: Gracepoint, Underbelly Boulevard\n+ actual - expected\n\n+ [\n+   'Gracepoint',\n+   'Underbelly Boulevard'\n+ ]\n- []\n",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "testId": "tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source",
-    "fields": [],
-    "queuedAt": "2026-12-03T08:41:41.274Z"
-  },
-  {
     "conditionKey": "land-preexisting:tests/unit/broadway-fantasy-league.test.mjs::has ~40-55 draftable shows [testCodeFailure]",
     "title": "Test red on main: has ~40-55 draftable shows [testCodeFailure]",
     "description": "tests/unit/broadway-fantasy-league.test.mjs::has ~40-55 draftable shows [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-8432-owe-slug-collision. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47076489179",
@@ -681,5 +666,34 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-03T10:36:05.312Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain",
+    "title": "Live-data test failing: no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain\" in scripts/audit-cross-outlet-attributions.test.mjs is red against the live corpus.\n\nunreviewed T1/T2 fullText-present cross-outlet suspects remain (first 5): [\n{\n\"file\": \"festen-2006/theater-scene--simon-saltzman.json\",\n\"criticName\": \"Simon Saltzman\",\n\"defaultCriticOf\": [\n\"simon-seez\"\n],\n\"source\": \"serp-discovery\",\n\"url\": \"https://www.theaterscene.net/plays/broadway-plays/festen/simon-saltzman/\",\n\"mode\": \"fulltext\"\n},\n{\n\"file\": \"little-women-2005/theater-scene--simon-saltzman.json\",\n\"criticName\": \"Simon Saltzman\",\n\"defaultCriticOf\": [\n\"simon-seez\"\n],\n\"source\": \"serp-discovery\",\n\"url\": \"https://www.theaterscene.net/musicals/little-women/archive/\",\n\"mode\": \"fulltext\"\n}\n]\n\n2 !== 0\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed T1/T2 fullText-present cross-outlet attribution suspects remain",
+    "fields": [],
+    "queuedAt": "2026-12-03T10:50:27.063Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source",
+    "title": "Live-data test failing: each current or upcoming off-West-End venue has its own source (tests/unit/london-venue-source-coverage.test.mjs) — still happening after 3 days",
+    "description": "Filed BRO-8724: this has been happening for 3+ days without clearing.\n\ncheck-corpus-drift.yml \"Live-data assertions\" step: node:test \"each current or upcoming off-West-End venue has its own source\" in tests/unit/london-venue-source-coverage.test.mjs is red against the live corpus.\n\nMissing venue sources: Gracepoint, Underbelly Boulevard\n+ actual - expected\n\n+ [\n+   'Gracepoint',\n+   'Underbelly Boulevard'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-8724",
+    "fields": [],
+    "queuedAt": "2026-12-03T10:50:33.420Z"
   }
 ]
