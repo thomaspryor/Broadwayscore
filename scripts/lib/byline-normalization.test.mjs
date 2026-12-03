@@ -125,5 +125,7 @@ test('sanitizeCriticName strips pronoun tags, role titles, HTML, escapes and OCR
 test('BRO-8143: strips The Recs outlet+initials prefix from a critic name', () => {
   assert.equal(sanitizeCriticName('The Recs EG - Erik Gunther'), 'Erik Gunther');
   assert.equal(sanitizeCriticName('The Recs CS - Carl Sullivan'), 'Carl Sullivan');
+  assert.equal(sanitizeCriticName('The Recs RDC - Randall David Cook'), 'Randall David Cook');
   assert.equal(sanitizeCriticName('Erik Gunther'), 'Erik Gunther');
+  assert.equal(sanitizeCriticName('The Recs Team - Staff'), 'The Recs Team - Staff');
 });

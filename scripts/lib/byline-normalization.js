@@ -238,7 +238,7 @@ const ROLE_SUFFIX = /,\s*(?:(?:chief|senior|deputy|associate|contributing|lead|h
 // BRO-8143: The Recs prints its byline as "The Recs EG - Erik Gunther" (outlet + the
 // writer's initials + dash). The prefix is not part of the name and splits the critic's
 // page in two ("The Recs CS - Carl Sullivan" did the same).
-const THE_RECS_INITIALS_PREFIX = /^the\s+recs\s+[A-Z]{1,4}\s*[-–—]\s*(?=\p{L})/iu;
+const THE_RECS_INITIALS_PREFIX = /^[Tt]he\s+[Rr]ecs\s+[A-Z]{1,4}\s*[-–—]\s*(?=\p{L})/u;
 function stripCriticNameDecoration(raw) {
   if (!raw || typeof raw !== 'string') return raw;
   let s = raw
