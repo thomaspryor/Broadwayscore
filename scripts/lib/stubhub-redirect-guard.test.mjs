@@ -121,6 +121,7 @@ test('the price script replaces a wrong link with a StubHub search, never re-fet
   const src = readFileSync(new URL('../enrich-stubhub-prices.js', import.meta.url), 'utf8');
   assert.match(src, /link\.url = stubhubSearchUrl\(show\.title\)/);
   assert.match(src, /reason === 'other-act-events'/);
+  assert.doesNotMatch(src, /other-act-events[\s\S]{0,400}repairWrongLink\(/, 'a tour-only music page must not rewrite the link');
   const { stubhubSearchUrl } = require('./stubhub-redirect-guard.js');
   assert.equal(stubhubSearchUrl('Oliver!'), 'https://www.stubhub.com/search?q=Oliver!');
   // The repaired link is a search page, which the script never prices or fetches again.
@@ -139,4 +140,17 @@ test('only deterministic evidence repairs a link; a failed or soft-blocked page 
   assert.match(src, /const clearable = reason === 'wrong-currency' && shLink\.priceFrom != null;/);
   // a bounded number of rewrites per run
   assert.match(src, /const MAX_REPAIRS_PER_RUN = \d+;/);
+});
+
+test('an apostrophe title matches either slug spelling (hells-kitchen, hell-s-kitchen)', () => {
+  for (const slug of ['hells-kitchen', 'hell-s-kitchen']) {
+    assert.equal(slugMatchesTitle(`https://www.stubhub.com/${slug}-tickets/performer/1`, "Hell's Kitchen"), true, slug);
+  }
+});
+
+test('a West End offer with no currency is not shown under a pound sign; an array @type still counts', () => {
+  const noCur = page({ events: [{ ...ev('Matilda', 'London', 50), offers: { lowPrice: 50 } }] });
+  assert.equal(extractShowPrice(noCur, 'west-end', 'Cambridge Theatre').price, null);
+  const bw = page({ events: [{ ...ev('Chicago', 'New York', 80), '@type': ['TheaterEvent', 'Event'], offers: { lowPrice: 80 } }] });
+  assert.equal(extractShowPrice(bw, 'broadway', 'Ambassador Theatre').price, 80);
 });

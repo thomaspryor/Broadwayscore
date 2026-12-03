@@ -58,7 +58,8 @@ function parseStubhubEventUrl(url) {
 function slugMatchesTitle(url, title) {
   const parsed = parseStubhubEventUrl(url);
   if (!parsed) return false;
-  const titleWords = new Set(words(title));
+  // "Hell's Kitchen" may be slugged hells-kitchen or hell-s-kitchen: accept both.
+  const titleWords = new Set([...words(title), ...words(String(title || '').replace(/['’]/g, ''))]);
   const slugWords = words(parsed.slug.replace(/-/g, ' ')).filter(w => !GENERIC_SLUG_WORDS.has(w));
   if (slugWords.length === 0) return false;
   return slugWords.every(w => titleWords.has(w));
@@ -160,10 +161,12 @@ function extractShowPrice(html, market, venue) {
   let otherCurrency = 0;
   let musicElsewhere = 0;
   for (const e of events) {
-    const type = [].concat(e['@type'] || []).join(',');
+    const types = [].concat(e['@type'] || []);
+    const isTheatre = types.some(t => t === 'TheaterEvent' || t === 'Event');
+    const isMusic = !isTheatre && types.includes('MusicEvent');
     const atVenue = venueMatches(venue, e.location?.name);
-    if (type === 'MusicEvent' && !atVenue) musicElsewhere++;
-    if (!/^(TheaterEvent|Event)$/.test(type) && !(type === 'MusicEvent' && atVenue)) continue;
+    if (isMusic && !atVenue) musicElsewhere++;
+    if (!isTheatre && !(isMusic && atVenue)) continue;
     if (/parking/i.test(String(e.name || ''))) continue;
     const city = String(e.location?.address?.addressLocality || '').trim();
     if (!rule.city.test(city)) continue;
@@ -171,7 +174,10 @@ function extractShowPrice(html, market, venue) {
     for (const offer of [].concat(e.offers || [])) {
       const low = Number(offer?.lowPrice);
       if (!(Number.isFinite(low) && low > 0 && low < 5000)) continue;
-      if (offer?.priceCurrency && offer.priceCurrency !== rule.currency) { otherCurrency++; continue; }
+      // Our fetches are served in USD, so an offer with no currency is only
+      // trusted for a USD market: a West End price must say GBP.
+      const currency = offer?.priceCurrency || null;
+      if (currency ? currency !== rule.currency : rule.currency !== 'USD') { otherCurrency++; continue; }
       prices.push(low);
     }
   }

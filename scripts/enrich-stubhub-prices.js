@@ -158,8 +158,15 @@ async function main() {
 
       const { price, events, matched, reason } = extractShowPrice(html, show.market, show.venue);
       if (price == null && reason === 'other-act-events') {
-        console.log(`  ✗ Page lists only another act's music events (${events}), not this show`);
-        repairWrongLink(show, shLink, verdict.servedUrl);
+        // Every event is a music event away from this show's venue: none is a
+        // price for this show, so drop a stored one. The link itself is only
+        // logged (a music show on tour looks the same), not rewritten.
+        console.log(`  ✗ Page lists only music events away from ${show.venue} (${events}), no price for this show`);
+        wrongLinks.push({ id: show.id, url: shLink.url, servedUrl: verdict.servedUrl, applied: false, suspect: true });
+        if (shLink.priceFrom != null) {
+          if (!DRY_RUN) delete shLink.priceFrom;
+          cleared++;
+        }
         failed++;
         continue;
       }
@@ -228,7 +235,7 @@ async function main() {
   // links that are not this show (remove them). One line each so the nightly
   // log is the audit list (BRO-8716).
   for (const r of redirects) console.log(`REDIRECT ${r.id}: ${r.url} -> ${r.servedUrl}`);
-  for (const w of wrongLinks) console.log(`WRONG-LINK ${w.id}${w.applied ? '' : ' (not replaced: repair cap reached)'}: ${w.url}${w.servedUrl ? ' -> ' + w.servedUrl : ''}`);
+  for (const w of wrongLinks) console.log(`WRONG-LINK ${w.id}${w.applied ? '' : w.suspect ? ' (suspect, not replaced: check by hand)' : ' (not replaced: repair cap reached)'}: ${w.url}${w.servedUrl ? ' -> ' + w.servedUrl : ''}`);
 
   if (!DRY_RUN && (updated > 0 || cleared > 0 || repaired > 0)) {
     saveShows(showsData);
