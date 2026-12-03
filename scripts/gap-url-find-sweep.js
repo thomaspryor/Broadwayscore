@@ -71,7 +71,7 @@ function statePath(cfg) {
 
 function publishLedger(tag) {
   const lp = L.ledgerPathDefault();
-  if (!L.manualRunShouldPublish({ dryRun: false, ledgerPath: lp, env: { ...process.env, GAP_RECOVERY_RUN_LOCK_PARENT: '', GAP_RECOVERY_NO_PUBLISH: '' } })) return;
+  if (!L.manualRunShouldPublish({ dryRun: false, ledgerPath: lp, env: { ...process.env, GAP_RECOVERY_RUN_LOCK_PARENT: '' } })) return; // an operator's GAP_RECOVERY_NO_PUBLISH=1 still wins
   try {
     const p = require('./lib/gap-recovery-publish').publishLedgers({ repoDir: ROOT, files: [{ rel: path.join('data', 'audit', 'gap-recovery-attempts.jsonl'), localPath: lp }], message: `data: gap-recovery url-find sweep ledger (${tag}) [skip ci]\n\nBRO-8739 sweep rows, published by plumbing.`, attempts: 3, log });
     log(p.pushed ? `ledger published ${p.commit}` : 'ledger already on origin/main');
@@ -175,7 +175,7 @@ async function roundSlot(cfg) {
 
 function openingWindowActive() {
   try {
-    const showsPath = fs.existsSync(path.join(ROOT, 'data', 'shows.json')) ? path.join(ROOT, 'data', 'shows.json') : path.join(os.homedir(), 'broadway-scorecard-data', 'shows.json');
+    const showsPath = process.env.SHOWS_JSON_PATH || (fs.existsSync(path.join(ROOT, 'data', 'shows.json')) ? path.join(ROOT, 'data', 'shows.json') : path.join(os.homedir(), 'broadway-scorecard-data', 'shows.json'));
     const raw = JSON.parse(fs.readFileSync(showsPath, 'utf8'));
     return require('./lib/gap-recovery-opening-window').selectOpeningWindowShows(Array.isArray(raw) ? raw : raw.shows || []).length > 0;
   } catch { return false; }
