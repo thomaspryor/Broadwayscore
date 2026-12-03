@@ -4448,6 +4448,8 @@ function validateReviewTextQuality(shows) {
           issues++;
           continue;
         }
+        // kind 'opted-out-run' (BRO-8714): inside an inheritReviews:false run the
+        // rebuild excludes, so no CHECK 0 error; CHECK 1+ still run.
       }
 
       const critic = (data.criticName || '').trim();

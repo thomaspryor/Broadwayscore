@@ -130,3 +130,19 @@ test('a Toronto regional show is Canada, so a Broadway prior run counts as cross
   ];
   assert.deepEqual(crossCountryRunsMissingFlag(shows).map((h) => [h.showCountry, h.runCountry]), [['CA', 'US']]);
 });
+
+test('validate-data date backstop: a review inside an opted-out run is accounted for, not a leak', () => {
+  const { classifyDateGuardBackstop } = require('../../scripts/lib/date-guard-hold.js');
+  // Shape of rosie-odonnell-common-knowledge-off-broadway-2026 on 2026-12-03.
+  const run = { openingDate: '2025-08-01', closingDate: '2025-08-10', venue: 'Edinburgh Festival Fringe (Assembly)' };
+  const show = (runs) => ({ id: 'r-off-broadway-2026', title: 'R', category: 'off-broadway', market: 'broadway',
+    previewsStartDate: '2026-07-22', openingDate: '2026-07-25', closingDate: '2026-08-08', priorRuns: runs });
+  const review = { publishDate: '2025-08-07', fullText: 'A review of R at the Fringe.' };
+  assert.equal(classifyDateGuardBackstop({ review, show: show([{ ...run, inheritReviews: false }]) }).kind, 'opted-out-run');
+  assert.equal(classifyDateGuardBackstop({ review, show: show([run]) }).kind, 'ok');
+  assert.equal(classifyDateGuardBackstop({ review, show: show([]) }).kind, 'error');
+  // The rebuild skips its pre-window guard for these, so they would be scored: stay an error.
+  const opted = show([{ ...run, inheritReviews: false }]);
+  assert.equal(classifyDateGuardBackstop({ review: { ...review, allowEarlyDate: true }, show: opted }).kind, 'error');
+  assert.equal(classifyDateGuardBackstop({ review: { ...review, routedFromShowId: 'other' }, show: opted }).kind, 'error');
+});

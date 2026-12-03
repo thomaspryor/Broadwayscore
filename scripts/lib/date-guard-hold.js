@@ -124,18 +124,36 @@ function rebuildPreWindowHold({ review, show }) {
   return { hold: shouldHoldDateGuardFlag({ corrob, implausible }), corrob };
 }
 
+/** BRO-8714: the inheritReviews:false run a review falls in, when the rebuild excludes it. */
+function optedOutRunFor(review, show) {
+  const runs = (show && Array.isArray(show.priorRuns) ? show.priorRuns : []).filter((r) => r && typeof r === 'object' && r.inheritReviews === false);
+  if (!runs.length || !review || !review.publishDate) return null;
+  // Only where the rebuild's pre-window guard runs, so the review really is excluded
+  // (it skips allowEarlyDate, routedFromShowId and long-running WE productions).
+  if (review.allowEarlyDate || review.routedFromShowId) return null;
+  if (show && isLongRunningProduction(show)) return null;
+  const { findMatchingPriorRun } = require('./wrong-production-autoclear');
+  return findMatchingPriorRun(String(review.publishDate).slice(0, 10), runs) || null;
+}
+
 /**
  * validate-data.js CHECK 0 decision.
  *   'ok'    — date plausible for this show (or exempt: priorRun, wrongProduction, ...)
  *   'held'  — implausible, but a valid flagger hold is on file → warning, routed to review
  *   'error' — implausible and not held → blocks the push, as before
+ *   'opted-out-run' — implausible, inside an inheritReviews:false run the rebuild excludes (BRO-8714)
  *
- * @returns {{kind: 'ok'|'held'|'error', verdict: object}}
+ * @returns {{kind: 'ok'|'held'|'error'|'opted-out-run', verdict: object}}
  */
 function classifyDateGuardBackstop({ review, show }) {
   const verdict = evaluateDatePlausibility({ review, show });
   if (!verdict.implausible) return { kind: 'ok', verdict };
   if (isDateGuardHeld({ review, show, implausible: true })) return { kind: 'held', verdict };
+  // BRO-8714: inside a declared run marked inheritReviews:false (another country's
+  // run, an opera's earlier staging) the review is a known other production and
+  // carries no score, so it is accounted for, not a leak.
+  const optedOut = optedOutRunFor(review, show);
+  if (optedOut) return { kind: 'opted-out-run', verdict, run: optedOut };
   return { kind: 'error', verdict };
 }
 
