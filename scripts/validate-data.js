@@ -4626,6 +4626,16 @@ function validateRuntimeFormats(shows) {
   }
 }
 
+// BRO-8455 item 8: an open city-hub run with no closing date and no closingDateSource stays in "Now playing"
+// forever. Advisory (warn-level, rule 19); the writers stamp 'estimated' since BRO-8455, so this should stay 0.
+function validateHubOpenRuns(shows) {
+  info('Checking city-hub open runs for a closing date...');
+  const { openRunsWithoutClosing } = require('./lib/hub-open-run-guard');
+  const bad = openRunsWithoutClosing(shows, new Date().toISOString().slice(0, 10));
+  if (bad.length === 0) ok('Every open city-hub run has a closing date or closingDateSource');
+  else warn(`[hub-open-run-no-closing] ${bad.length} open city-hub run(s) have no closing date or closingDateSource (stuck in Now playing): ${bad.slice(0, 10).map((s) => s.id).join(', ')}${bad.length > 10 ? ', ...' : ''}`);
+}
+
 // BRO-7917: the iOS reminder and Stats use each show's runtime. Advisory
 // (warn-level, rule 19) count of live shows that have none.
 function validateLiveRuntimeCoverage(shows) {
@@ -5812,6 +5822,7 @@ function runValidation() {
   console.log('');
   validateRuntimeFormats(shows);
   validateLiveRuntimeCoverage(shows);
+  validateHubOpenRuns(shows);
   console.log('');
   validateCreativeTeamDuplicateNames(shows);
   console.log('');
