@@ -68,5 +68,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-03T01:43:07.742Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8714-prior-run-country",
+    "title": "Landing blocked: unit-tests-node red on land/bro-8714-prior-run-country",
+    "description": "land.yml did not land land/bro-8714-prior-run-country: the unit-tests-node gate went red at 2f33eb546c. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47019374580",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8714-prior-run-country"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "2f33eb546c2d17a34d18c57263d3a83b14e28b90"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47019374580"
+      }
+    ],
+    "queuedAt": "2026-12-03T02:31:43.474Z"
   }
 ]
