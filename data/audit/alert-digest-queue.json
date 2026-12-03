@@ -475,6 +475,20 @@
     "queuedAt": "2026-12-03T07:23:48.139Z"
   },
   {
+    "conditionKey": "star-band:regressions",
+    "title": "Star-band detector: 12 review(s) flagged for anchored re-score",
+    "description": "{\"unanchored\":12} across the whole corpus, by market {\"broadway\":218,\"west-end\":344,\"regional\":85,\"tour\":8}. Each was flagged needsRescore and the normal drain repairs it, no action needed.\n- [unanchored] the-thanksgiving-play-2023/nyt-theater--jonathan-mandell.json A band 89-94\n- [unanchored] my-fair-lady-2018/theatre-reviews-limited--joseph-verlezza.json A band 89-94\n- [unanchored] once-on-this-island-2017/bobs-theater-blog--robert-sholiton.json B+ band 77-82\n- [unanchored] m-butterfly-2017/bobs-theater-blog--robert-sholiton.json C+ band 59-64\n- [unanchored] fourteen-again-off-west-end-2026/times-uk--dominic-maxwell.json 4/5 stars band 71-90\n- [unanchored] gang-of-three-off-west-end-2026/plays-international--jeremy-malies.json 3/5 stars band 51-70\n- [unanchored] mlimas-tale-off-broadway-2018/bobs-theater-blog--robert-sholiton.json B- band 65-70\n- [unanchored] everybody-off-broadway-2017/bobs-theater-blog--robert-sholiton.json C- band 47-52\n- [unanchored] henry-iv-off-broadway-2015/huffpost--michael-giltz.json A band 89-94\n- [unanchored] dealers-choice-off-west-end-2025/london-theatre--marianka-swain.json 4/5 band 71-90",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-03T08:24:13.122Z"
+  },
+  {
     "conditionKey": "corpus-drift:orphan-production-clusters",
     "title": "Corpus drift: wrongProduction reviews of a production missing from shows.json (cluster baseline-diff)",
     "description": "check-corpus-drift.js audit \"orphan-production-clusters\" (node scripts/cluster-orphan-productions.js --gate) has been drifting. Latest output:\n\norphan wrongProduction reviews: 527; clusters: 380; clusters >=3: 31 (120 reviews)\nFAIL: 1 orphan production cluster(s) new or grown vs baseline (a production is missing from shows.json):\n  wonderfultown|broadway count=4 baseline=3 hosts=wonderful-town-2003",
@@ -501,20 +515,6 @@
     "tracked": "BRO-6280",
     "fields": [],
     "queuedAt": "2026-12-03T08:20:34.366Z"
-  },
-  {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-03.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-03T08:20:34.682Z"
   },
   {
     "conditionKey": "opening-night-sla:warnings-delayed",
