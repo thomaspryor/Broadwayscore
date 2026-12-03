@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8455f",
   "planId": "025b60e7-c2b4-47f9-adf8-021b372130b8",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-03T00:41:05.893Z",
   "submitter": {
     "name": null,
@@ -104,5 +104,54 @@
         "description": "shows.json: we-the-people-regional-2026.closingDateSource"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-03T01:33:13.394Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for dracula-a-comedy-of-terrors-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for dracula-a-comedy-of-terrors-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for to-kill-a-mockingbird-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for to-kill-a-mockingbird-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for we-the-people-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for we-the-people-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for we-the-people-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for we-the-people-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for we-the-people-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
