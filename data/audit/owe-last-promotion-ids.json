@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T13:11:29.863Z",
+  "generatedAt": "2026-12-03T11:42:55.458Z",
   "promoted": [
     {
       "id": "jack-and-the-beanstalk-off-west-end-2027",
@@ -15,6 +15,11 @@
       "id": "one-man-two-guvnors-off-west-end-2027",
       "source": "venue-page:menier-chocolate-factory",
       "sourceUrl": "https://www.menierchocolatefactory.com/tickets/one-man-two-guvnors/"
+    },
+    {
+      "id": "an-ode-to-the-casting-director-off-west-end-2026",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": "https://theotherpalace.co.uk/whats-on/"
     },
     {
       "id": "quartet-in-autumn-off-west-end-2026",
@@ -512,8 +517,8 @@
       "venue": "The Other Palace",
       "source": "venue-page:the-other-palace",
       "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as feeling-afraid-off-west-end-2026 (normalized-equal)"
+      "kind": "skip-retired",
+      "reason": "matches retired feeling-afraid-off-west-end-2026 by id — never re-add (data/retired-show-ids.json)"
     },
     {
       "title": "Taken The Unofficial Musical",
@@ -1098,6 +1103,14 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as we-have-always-lived-in-the-castle-off-west-end-2027 (normalized-equal)"
+    },
+    {
+      "title": "YL: BBCF: Black British Classical Foundation Youth Choir [SPRING 2027]",
+      "venue": "Lyric Hammersmith",
+      "source": "venue-page:lyric-hammersmith",
+      "sourceUrl": null,
+      "kind": "skip-unconfirmed",
+      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-01-16))"
     },
     {
       "title": "A Hunger Artist",
