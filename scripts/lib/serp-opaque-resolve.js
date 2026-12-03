@@ -11,8 +11,12 @@
  * Probe 2026-12-03: a plain GET on either token (redirect: manual) answers
  * 302 with the article in `Location`. Back-to-back GETs (~4 in a second) get a
  * 200 JavaScript interstitial for a few minutes instead (what the 2026-11-09
- * probe saw); one GET per 2s resolved 13/13. So: resolve only results that look
- * like they answer the query, a few per search, paced, with a breaker.
+ * probe saw) and every token answers that way for ~3 minutes; one GET per
+ * 2-8s resolved 19/19. So: resolve only results that look like they answer the
+ * query, a few per search, one GET per 3s, and pause on the first interstitial.
+ * No paid route exists: Scrapingdog refuses google.com URLs and Bright Data
+ * answers "this endpoint is not supported" for /url and /goto in API and proxy
+ * mode alike (probed 2026-12-03).
  *
  * Opt-in per call (url-discovery chainOpts.resolveOpaque, set by URL_FIND only):
  * press-night flows must never wait on pacing.
@@ -23,12 +27,14 @@
 const { isOpaqueGoogleRedirect, isUnresolvableRedirectUrl } = require('./unresolvable-url');
 
 const PER_SEARCH_MAX = 3;
-const GAP_MS = 2000;
+const GAP_MS = 3000;
 // A slot further out than this is skipped, not queued: concurrent URL_FIND
 // searches must not stall behind each other (second-opinion review).
 const MAX_WAIT_MS = 10000;
-const BREAKER_STRIKES = 3;
-const BREAKER_COOLDOWN_MS = 10 * 60 * 1000;
+// The throttle is per IP and lifts in ~3 minutes (probe 2026-12-03), so any
+// miss pauses resolution: 3 min, doubling per consecutive miss, at most 20.
+const BREAKER_BASE_MS = 3 * 60 * 1000;
+const BREAKER_MAX_MS = 20 * 60 * 1000;
 const TIMEOUT_MS = 8000;
 
 const state = { nextSlotMs: 0, strikes: 0, openUntil: 0, used: 0, memo: new Map() };
@@ -129,21 +135,21 @@ async function resolveToken(token, { fetchImpl = globalThis.fetch, now = Date.no
 
 function strike(t) {
   state.strikes++;
-  if (state.strikes >= BREAKER_STRIKES) { state.openUntil = t + BREAKER_COOLDOWN_MS; state.strikes = 0; }
+  state.openUntil = t + Math.min(BREAKER_BASE_MS * 2 ** (state.strikes - 1), BREAKER_MAX_MS);
 }
 
 /**
  * Replace opaque-token results with their real URLs where worth it. Order is
  * kept; a token left unresolved stays in place (the caller drops it as before).
  * @param {Array<{url:string,title?:string,snippet?:string,displayed_link?:string}>} results
- * @returns {Promise<{results:Array, resolved:number, unresolvedWorth:number}>}
+ * @returns {Promise<{results:Array, resolved:number, unresolvedWorth:number, misses:Object<string,number>}>}
  *   unresolvedWorth: tokens that looked relevant but were not resolved (breaker,
  *   cap, busy, failure): the answer is incomplete and must not be cached.
  */
 async function resolveOpaqueResults(results, query, deps = {}) {
-  if (!Array.isArray(results)) return { results, resolved: 0, unresolvedWorth: 0 };
+  if (!Array.isArray(results)) return { results, resolved: 0, unresolvedWorth: 0, misses: {} };
   const out = results.slice();
-  let resolved = 0; let unresolvedWorth = 0; let tries = 0;
+  let resolved = 0; let unresolvedWorth = 0; let tries = 0; const misses = {};
   for (let i = 0; i < out.length; i++) {
     const r = out[i];
     if (!r || !isOpaqueToken(r.url) || !worthResolving(r, query)) continue;
@@ -151,12 +157,12 @@ async function resolveOpaqueResults(results, query, deps = {}) {
     if (tries >= PER_SEARCH_MAX) continue;
     tries++;
     const got = await resolveToken(r.url, deps);
-    if (got.url) { out[i] = { ...r, url: got.url, tokenResolved: true }; resolved++; } else unresolvedWorth++;
+    if (got.url) { out[i] = { ...r, url: got.url, tokenResolved: true }; resolved++; } else { unresolvedWorth++; misses[got.why] = (misses[got.why] || 0) + 1; }
   }
-  return { results: out, resolved, unresolvedWorth };
+  return { results: out, resolved, unresolvedWorth, misses };
 }
 
 module.exports = {
   resolveOpaqueResults, resolveToken, worthResolving, queryTerms, isOpaqueToken, tokenFetchUrl, acceptableTarget,
-  resetOpaqueResolveState, PER_SEARCH_MAX, GAP_MS, MAX_WAIT_MS, BREAKER_STRIKES,
+  resetOpaqueResolveState, PER_SEARCH_MAX, GAP_MS, MAX_WAIT_MS, BREAKER_BASE_MS, BREAKER_MAX_MS,
 };

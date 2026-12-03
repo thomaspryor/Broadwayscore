@@ -560,6 +560,7 @@ async function _serpViaScrapingdog(query, log, dateRange, geo, preferSpeed, page
         const rr = await require('./serp-opaque-resolve').resolveOpaqueResults(rows, query);
         callAttempt.tokenResolved = (callAttempt.tokenResolved || 0) + rr.resolved;
         callAttempt.unresolvedWorth = (callAttempt.unresolvedWorth || 0) + rr.unresolvedWorth;
+        if (rr.unresolvedWorth) log(`    ⚠ opaque Google links not resolved: ${JSON.stringify(rr.misses)}`);
         rows = rr.results;
       }
       const out = [];
@@ -1813,7 +1814,7 @@ async function _discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
       continue;
     }
 
-    log(`    ✓ Found via ${provider}: ${url}`);
+    log(`    ✓ Found via ${provider}${queryVariant ? ` (query variant: ${queryVariant})` : ''}${result.tokenResolved ? ' (opaque Google link resolved)' : ''}: ${url}`);
     return returnMetadata ? { url, serpTitle: result.title || '' } : url;
   }
 
