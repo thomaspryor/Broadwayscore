@@ -408,7 +408,12 @@
     "ruthless-the-musical-regional-2026/splash-magazines--mira-temkin.json",
     "planet-omar-leeds-regional-2026/observer--clare-brennan.json",
     "dear-jack-dear-louise-off-west-end-2026/londonpubtheatres--phoebe-constantine.json",
-    "death-of-a-salesman-2026/parade--janice-kaplan.json"
+    "death-of-a-salesman-2026/parade--janice-kaplan.json",
+    "rent-west-end-2026/theatrebookings--unknown.json",
+    "blood-of-the-lamb-regional-2026/peopleandplaces--cate-hessel.json",
+    "kimberly-akimbo-off-west-end-2026/londontheatredirect--audrey-damazer.json",
+    "holy-fool-off-west-end-2026/londonpubtheatres--namoo-chae-lee.json",
+    "always-patsy-cline-regional-2026/peopleandplaces--cate-hessel.json"
   ],
   "failed": [
     "medea-off-broadway-2026/express-uk--neil-norman.json",
@@ -597,9 +602,6 @@
     "the-attic-regional-2026/chicagotribune--chris-jones.json",
     "man-to-man-west-end-2026/latimes--alexandra-del-rosario.json",
     "man-to-man-west-end-2026/plays-to-see--tim-hochstrasser.json",
-    "blood-of-the-lamb-regional-2026/peopleandplaces--cate-hessel.json",
-    "kimberly-akimbo-off-west-end-2026/londontheatredirect--audrey-damazer.json",
-    "holy-fool-off-west-end-2026/londonpubtheatres--namoo-chae-lee.json",
     "jeeves-takes-charge-off-west-end-2026/ground--unknown.json",
     "twelfth-night-off-west-end-2026/london-box-office--stuart-king.json",
     "ha-ha-ha-ha-ha-ha-ha-regional-2026/deadline--greg-evans.json",
@@ -619,7 +621,6 @@
     "pippin-regional-2026/morris-theatre-dc--unknown.json",
     "equus-off-west-end-2026/standard--nick-curtis.json",
     "end-of-the-rainbow-off-west-end-2026/philadelphia-inquirer--howard-shapiro.json",
-    "always-patsy-cline-regional-2026/peopleandplaces--cate-hessel.json",
     "loki-the-end-of-the-world-tour-regional-2026/chicagostageandscreen--angela-allyn.json",
     "the-price-off-west-end-2026/wsj--unknown.json",
     "the-price-off-west-end-2026/times-uk--unknown.json",
@@ -903,9 +904,15 @@
       "joe-turners-come-and-gone-2026/ny1--spectrum-news-staff.json",
       "beaches-2026/theater-life--paulanne-simmons.json",
       "ruthless-the-musical-regional-2026/chicagotheaterandarts--jodie-jacobs.json",
-      "ruthless-the-musical-regional-2026/splash-magazines--mira-temkin.json"
+      "ruthless-the-musical-regional-2026/splash-magazines--mira-temkin.json",
+      "rent-west-end-2026/theatrebookings--unknown.json",
+      "blood-of-the-lamb-regional-2026/peopleandplaces--cate-hessel.json",
+      "holy-fool-off-west-end-2026/londonpubtheatres--namoo-chae-lee.json",
+      "always-patsy-cline-regional-2026/peopleandplaces--cate-hessel.json"
     ],
-    "amp": [],
+    "amp": [
+      "data/review-texts/ha-ha-ha-ha-ha-ha-ha-regional-2026/deadline--greg-evans.json"
+    ],
     "browserbase": [
       "data/review-texts/the-gin-game-off-broadway-2026/nytimes--laura-collins-hughes.json",
       "data/review-texts/the-great-gatsby-2024/deadline--greg-evans.json",
@@ -1005,7 +1012,9 @@
       "data/review-texts/trainspotting-the-musical-west-end-2026/daily-echo--unknown.json",
       "data/review-texts/precarious-regional-2026/morris-theatre-dc--unknown.json",
       "data/review-texts/pippin-regional-2026/morris-theatre-dc--unknown.json",
-      "data/review-texts/death-of-a-salesman-2026/broadway-and-me--janice-c-simpson.json"
+      "data/review-texts/death-of-a-salesman-2026/broadway-and-me--janice-c-simpson.json",
+      "data/review-texts/macbeth-off-broadway-2026/thewrap--robert-hofler.json",
+      "data/review-texts/the-price-off-west-end-2026/times-uk--unknown.json"
     ],
     "archive": [
       "little-shop-of-horrors-off-broadway-2019/broadwaynews--jeremy-gerard.json",
@@ -1295,5 +1304,11 @@
       "session": "036b870c",
       "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
     }
+  ],
+  "recoveredAfterFailure": [
+    "blood-of-the-lamb-regional-2026/peopleandplaces--cate-hessel.json",
+    "kimberly-akimbo-off-west-end-2026/londontheatredirect--audrey-damazer.json",
+    "holy-fool-off-west-end-2026/londonpubtheatres--namoo-chae-lee.json",
+    "always-patsy-cline-regional-2026/peopleandplaces--cate-hessel.json"
   ]
 }
