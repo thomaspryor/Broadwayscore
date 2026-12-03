@@ -153,6 +153,21 @@ function retiredJobBranchCheckout(cwd) {
   } catch { return null; }
 }
 
+/**
+ * BRO-8726: tool-written append-only audit ledgers (data/audit/*.jsonl, e.g.
+ * linear-gate-bypass.jsonl written by `linear-session.js report --force`) get
+ * dirtied by the job's OWN bookkeeping after it landed its real work. Counting
+ * them as "unlanded work" stranded the 2026-12-02 canary job although its
+ * marker was on origin/main. Only non-ledger changes count as dirt.
+ */
+function hasMeaningfulDirt(porcelain) {
+  return String(porcelain || '').split('\n').some((line) => {
+    if (!line.trim()) return false;
+    const file = line.slice(3).trim().replace(/^"|"$/g, '');
+    return !/^data\/audit\/[^/]+\.jsonl$/.test(file);
+  });
+}
+
 /** Re-create a retired job worktree from its kept branch. Returns the branch name, or null. */
 function restoreRetiredJobWorktree(cwd) {
   const retired = retiredJobBranchCheckout(cwd);
@@ -189,7 +204,7 @@ function detectJobLanding({ cwd } = {}) {
     const porcelain = execFileSync('git', ['-C', cwd, 'status', '--porcelain'], {
       encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
     });
-    dirty = porcelain.trim().length > 0;
+    dirty = hasMeaningfulDirt(porcelain);
   } catch { dirty = false; }
   let sha = null;
   try {
@@ -441,5 +456,6 @@ module.exports = {
   classifyJobDoneLanding,
   resolveLandedVerdict,
   detectJobLanding,
+  hasMeaningfulDirt,
   findUnlandedJobDoneEntries,
 };
