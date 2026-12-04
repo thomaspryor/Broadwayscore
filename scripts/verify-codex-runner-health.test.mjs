@@ -14,6 +14,9 @@ test('runnerId names the session and pid', () => {
   assert.equal(id, 'cse_abc/42');
   assert.equal(r.runnerId({ GITHUB_RUN_ID: '9' }, 'host1', 7), 'gha-9/7');
   assert.equal(r.runnerId({}, 'host1', 7), 'host1/7');
+  assert.equal(r.runnerId({ CLAUDE_CODE_REMOTE_SESSION_ID: 's', GITHUB_RUN_ID: '9' }, 'h', 1), 's/1');
+  assert.equal(r.runnerId({ CLAUDE_CODE_REMOTE_SESSION_ID: 'a b/c' }, 'h', 1), 'abc/1');
+  assert.equal(r.runnerId({ CLAUDE_CODE_REMOTE_SESSION_ID: 'x'.repeat(200) }, 'h', 1), 'x'.repeat(80) + '/1');
 });
 
 test('lock body carries Run: and lockRun reads it back; old stamps give empty', () => {
@@ -27,17 +30,26 @@ test('failed lock push: own tip is not lost, a foreign tip is', () => {
   assert.equal(r.lockTipVerdict({ tip: 'aaa', ownShas: own }), 'ours');
   assert.equal(r.lockTipVerdict({ tip: 'bbb', ownShas: own }), 'lost');
   assert.equal(r.lockTipVerdict({ tip: '', ownShas: own }), 'retry');
+  assert.equal(r.lockTipVerdict({ tip: 'aaa', ownShas: null }), 'lost');
 });
 
 test('a stamp that may go stale before the next block stops the run', () => {
   const staleMs = 30 * 60_000;
   assert.equal(r.lockStampTooOld({ lastStampOkMs: NaN, nowMs: 0, staleMs }), true);
   assert.equal(r.lockStampTooOld({ lastStampOkMs: 0, nowMs: 60_000, staleMs }), false);
-  assert.equal(r.lockStampTooOld({ lastStampOkMs: 0, nowMs: 26 * 60_000, staleMs }), true);
+  assert.equal(r.lockStampTooOld({ lastStampOkMs: 0, nowMs: 25 * 60_000, staleMs }), true);
+  assert.equal(r.lockStampTooOld({ lastStampOkMs: 0, nowMs: 25 * 60_000 - 1, staleMs }), false);
+  assert.equal(r.lockStampTooOld({ lastStampOkMs: 0, nowMs: 60_000, staleMs, nextBlockMs: 25 * 60_000 }), true);
 });
 
 test('board-workers doc checks the lock anywhere before starting Codex', () => {
   const doc = fs.readFileSync(new URL('../docs/cloud-routines/board-workers.md', import.meta.url), 'utf8');
-  assert.match(doc, /--lock-status/);
-  assert.match(doc, /pgrep -f scripts\/codex\/daily-runner\.js/);
+  assert.match(doc, /Skip this lane if[\s\S]*?pgrep -f scripts\/codex\/daily-runner\.js[\s\S]*?--lock-status[\s\S]*?exits 3/);
+});
+
+test('the daily runner still uses the lock helpers', () => {
+  const src = fs.readFileSync(new URL('./codex/daily-runner.js', import.meta.url), 'utf8');
+  for (const fn of ['runnerId', 'runnerLockBody', 'lockTipVerdict', 'lockStampTooOld']) {
+    assert.match(src, new RegExp(`R\\.${fn}\\(`), `daily-runner.js no longer calls ${fn}`);
+  }
 });
