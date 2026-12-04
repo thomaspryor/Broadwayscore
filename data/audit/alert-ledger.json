@@ -54732,19 +54732,23 @@
       "resolvedAt": "2026-12-03T12:11:15.061Z"
     },
     "test-yml:red:Unit Test Shard:eebd776c": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
-      "title": "main test.yml red: Unit Test Shard (4) / Run scripts/lib tests shard — \"every reviewed-art entry still points at a real file (stale entries must not linger)\"",
+      "title": "main test.yml red: Unit Test Shard (2) / Run scripts/lib tests shard — \"every reviewed-art entry still points at a real file (stale entries must not linger)\"",
       "firstSeen": "2026-12-03T10:11:12.806Z",
-      "incidentOpenedAt": "2026-12-03T10:11:12.806Z",
-      "lastSeen": "2026-12-03T10:11:12.806Z",
-      "lastNotifiedAt": "2026-12-03T10:11:12.806Z",
+      "incidentOpenedAt": "2026-12-04T08:27:00.681Z",
+      "lastSeen": "2026-12-04T08:27:00.681Z",
+      "lastNotifiedAt": "2026-12-04T08:27:00.681Z",
       "lastSurfacedAt": null,
-      "notifyCount": 1,
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": "BRO-8723",
-      "resolvedAt": "2026-12-03T11:05:26.359Z",
-      "resolveReason": "job-green"
+      "linearIdentifier": "BRO-8762",
+      "dispatch": {
+        "requestedAt": "2026-12-04T08:27:00.681Z",
+        "mode": "dispatch-at-filing",
+        "runId": "47295626034",
+        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47295626034"
+      }
     },
     "land-preexisting:scripts/lib/live-art-audit.test.mjs::every reviewed-art entry still points at a real file (stale ent#0a7028e22c": {
       "status": "open",
