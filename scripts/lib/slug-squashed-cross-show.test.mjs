@@ -143,3 +143,20 @@ test('BRO-8441: a scored index-url record carrying a merged-duplicate tombstone 
   assert.equal(maybeUpgradeUrl(rec, permalink, 'tb-index', { showTitle: 'The Good Thief' }), false);
   assert.equal(rec.url, 'https://www.talkinbroadway.com/page/ob/index.html');
 });
+
+test('BRO-8441: a tombstoned url on another outlet host is not adopted on a listing slot', () => {
+  const other = 'https://www.nytimes.com/2026/11/20/theater/the-good-thief.html';
+  const rec = {
+    outletId: 'talkinbroadway', url: 'https://www.talkinbroadway.com/page/ob/index.html',
+    fullText: 'x', contentTier: 'complete', needsRefetch: true, mergedDuplicateUrls: [other],
+  };
+  assert.equal(maybeUpgradeUrl(rec, other, 'x', { showTitle: 'The Good Thief' }), false);
+});
+
+test('BRO-8441: listing-slot upgrade also works when judged on a preMergeSnapshot', () => {
+  const permalink = 'https://www.talkinbroadway.com/page/ob/11_17_26.html';
+  const snap = { outletId: 'talkinbroadway', url: 'https://www.talkinbroadway.com/page/ob/index.html', fullText: '', needsRefetch: true };
+  const rec = { ...snap, fullText: 'merged', contentTier: 'complete', mergedDuplicateUrls: [permalink] };
+  assert.equal(maybeUpgradeUrl(rec, permalink, 'tb-index', { showTitle: 'The Good Thief', preMergeSnapshot: snap }), true);
+  assert.equal(rec.url, permalink);
+});

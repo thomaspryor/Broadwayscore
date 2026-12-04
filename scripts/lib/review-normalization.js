@@ -2946,6 +2946,10 @@ function canUpgradeListingUrl(file) {
  * True when `existing` sits under a replaceable listing url and `newUrl` is
  * not itself a listing page. Pure; BRO-8441.
  */
+function sameHost(a, b) {
+  try { return new URL(a).hostname.replace(/^www\./, '') === new URL(b).hostname.replace(/^www\./, ''); } catch { return false; }
+}
+
 function isListingUrlSlot(existing, newUrl) {
   if (!canUpgradeListingUrl(existing)) return false;
   return !require('./non-review-url-patterns').listingPageUrlReason(newUrl);
@@ -3095,7 +3099,8 @@ function maybeUpgradeUrl(existingData, newUrl, source, opts = {}) {
   // merge folded its own permalink into (mergedDuplicateUrls) has that permalink
   // as the correct address, not a duplicate: refusing it left the stub on
   // index.html and the TB collector red (The Good Thief, Dec 2026).
-  const listingMove = !interviewMove && isListingUrlSlot(opts.preMergeSnapshot || existingData, newUrl);
+  const listingMove = !interviewMove && isListingUrlSlot(opts.preMergeSnapshot || existingData, newUrl)
+    && sameHost((opts.preMergeSnapshot || existingData).url, newUrl);
   if (!interviewMove && !listingMove && require('./merged-duplicate-urls').isMergedDuplicateUrl(existingData, newUrl)) return false;
   // Manual URL decisions win — mirrors review-write-guard.js's own
   // locked/urlVerified/urlManualOverride check. Without this, a manually
