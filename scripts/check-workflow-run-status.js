@@ -234,13 +234,25 @@ function proxyAwareFetch(env = process.env) {
 // forever everywhere else (the recheck, the done-gate). This script now reads
 // THIS repo only: gh is pinned with -R, and a workflow FILE name that is not
 // in this repo's .github/workflows is refused up front (exit 2) with a reason
-// instead of a confusing 404. Display names are not checked here (the list
-// API resolves them and fails closed with "not found").
+// instead of a confusing 404. A display name must match some workflow file's
+// top-level `name:`.
 const WORKFLOWS_DIR = require('path').join(__dirname, '..', '.github', 'workflows');
 
 /** PURE-ish. null when ok; a reason string when `workflow` is a .yml file absent from this repo. */
 function workflowNotInRepo(workflow, { dir = WORKFLOWS_DIR, exists = require('fs').existsSync } = {}) {
-  if (!/\.ya?ml$/.test(workflow)) return null;
+  if (!/\.ya?ml$/.test(workflow)) {
+    // Display name: some workflow's top-level `name:` must equal it.
+    const fs = require('fs');
+    let files = [];
+    try { files = fs.readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)); } catch { return null; }
+    const names = files.map((f) => {
+      const m = /^name:\s*(.+?)\s*$/m.exec(fs.readFileSync(require('path').join(dir, f), 'utf8'));
+      return m ? m[1].replace(/^(['"])(.*)\1$/, '$2') : null;
+    });
+    if (names.includes(workflow)) return null;
+    return `no workflow in ${PUBLIC_REPO} has the display name '${workflow}' (no .github/workflows file has that top-level name:). `
+      + 'This check only reads this repo; use the workflow file name or a workflow that lives here.';
+  }
   if (workflow.includes('/') || workflow.includes('\\')) return `--workflow must be a bare file name (e.g. test.yml), not a path: ${workflow}`;
   if (exists(require('path').join(dir, workflow))) return null;
   return `${workflow} is not a workflow in ${PUBLIC_REPO} (.github/workflows has no such file). `

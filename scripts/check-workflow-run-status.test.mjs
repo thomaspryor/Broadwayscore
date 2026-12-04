@@ -270,7 +270,8 @@ test('BRO-8010: REST runs carry id, attempt and timestamps', () => {
 test('BRO-8748: a workflow file not in this repo is refused, a real one is accepted', () => {
   const { workflowNotInRepo } = require('./check-workflow-run-status.js');
   assert.equal(workflowNotInRepo('test.yml'), null);
-  assert.equal(workflowNotInRepo('Deploy to Vercel'), null, 'display names resolve through the API');
+  assert.equal(workflowNotInRepo('Deploy to Vercel'), null, 'a display name of a workflow here');
+  assert.match(workflowNotInRepo('Build iOS App'), /no workflow in thomaspryor\/Broadwayscore has the display name/);
   assert.match(workflowNotInRepo('eas-build.yml'), /not a workflow in thomaspryor\/Broadwayscore/);
   assert.match(workflowNotInRepo('../x.yml'), /bare file name/);
 });
@@ -290,6 +291,7 @@ test('BRO-8748: resolveCheckPaths refuses arming a VERIFY on another repo\'s wor
   const bad = resolveCheckPaths('node scripts/check-workflow-run-status.js --workflow=eas-build.yml --expect=success');
   assert.equal(bad.ok, false);
   assert.match(bad.reason, /eas-build\.yml is not a workflow/);
+  assert.equal(resolveCheckPaths("node scripts/check-workflow-run-status.js --workflow='eas-build.yml' --expect=success").ok, false);
   assert.equal(resolveCheckPaths('node scripts/check-workflow-run-status.js --workflow=test.yml --expect=success').ok, true);
   assert.equal(resolveCheckPaths('node scripts/check-workflow-run-status.js --workflow="Deploy to Vercel" --expect=success').ok, true);
 });
