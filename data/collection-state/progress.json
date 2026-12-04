@@ -1,12 +1,19 @@
 {
   "processed": [
-    "elektra-off-broadway-2026/theater-scene--unknown.json"
+    "eurotrash-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
+    "eurotrash-off-west-end-2026/west-end-extra--unknown.json",
+    "eurotrash-off-west-end-2026/west-end-wilma--westendwilma.json"
+  ],
+  "failed": [
+    "eurotrash-off-west-end-2026/nytimes--unknown.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "elektra-off-broadway-2026/theater-scene--unknown.json"
+      "eurotrash-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
+      "eurotrash-off-west-end-2026/west-end-extra--unknown.json",
+      "eurotrash-off-west-end-2026/west-end-wilma--westendwilma.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -17,7 +24,19 @@
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-04T08:25:10.199Z",
-  "lastProcessed": "elektra-off-broadway-2026/theater-scene--unknown.json",
-  "log": []
+  "startTime": "2026-12-04T08:24:39.935Z",
+  "lastProcessed": "eurotrash-off-west-end-2026/west-end-wilma--westendwilma.json",
+  "log": [
+    {
+      "t": "2026-12-04T08:24:46.586Z",
+      "event": "bb-session",
+      "session": "4fb3be7e",
+      "url": "https://www.nytimes.com/theater/eurotrash-young-vic-london-review"
+    },
+    {
+      "t": "2026-12-04T08:24:47.286Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }
