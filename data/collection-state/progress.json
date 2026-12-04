@@ -387,10 +387,8 @@
     "you-got-older-off-broadway-2026/new-york-city-theatre--unknown.json",
     "admissions-regional-2026/chicagotheaterandarts--jodie-jacobs.json",
     "dear-evan-hansen-regional-2026/chicagotribune--pete-zimmerman.json",
-    "cinderella-buttons-undone-off-west-end-2026/north-west-end--zain-russell.json",
-    "pride-bridge-theatre-off-west-end-2026/london-box-office--stuart-king.json",
-    "nine-night-off-west-end-2026/islingtontribune--unknown.json",
-    "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
+    "destiny-of-desire-regional-2026/latimes--unknown.json",
+    "return-to-the-forest-off-west-end-2026/bachtrack--maggie-foyer.json"
   ],
   "failed": [
     "flashdance-the-musical-west-end-2010/britishtheatrecom--douglas-mayo.json",
@@ -585,7 +583,6 @@
     "this-is-rambert-off-west-end-2026/voice-magazine--moni-fernandez.json",
     "high-society-off-west-end-2026/theatrecat--libby-purves-and-friends.json",
     "david-copperfield-59e59-theaters-off-broadway-2026/theater-life--alix-cohen.json",
-    "return-to-the-forest-off-west-end-2026/bachtrack--maggie-foyer.json",
     "small-off-broadway-2026/washpost--unknown.json",
     "the-maids-off-broadway-2026/ew--unknown.json",
     "the-maids-off-broadway-2026/nydailynews--unknown.json",
@@ -622,7 +619,8 @@
     "spread-off-broadway-2026/whatsonstage--michael-coveney.json",
     "bigfoot-off-broadway-2026/theater-life--paulanne-simmons.json",
     "bigfoot-off-broadway-2026/whatsonstage--unknown.json",
-    "jack-and-the-beanstalk-off-west-end-2026/whatsonstage--alex-wood.json"
+    "cinderella-buttons-undone-off-west-end-2026/north-west-end--zain-russell.json",
+    "annie-off-broadway-2026/axs-com--deb-flomberg.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -902,10 +900,11 @@
       "tristan-und-isolde-off-broadway-2026/nytimes--elisabeth-vincentelli.json",
       "night-side-songs-off-broadway-2026/timeout--tim-teeman.json",
       "dear-evan-hansen-regional-2026/chicagotribune--pete-zimmerman.json",
-      "cinderella-buttons-undone-off-west-end-2026/north-west-end--zain-russell.json",
-      "pride-bridge-theatre-off-west-end-2026/london-box-office--stuart-king.json"
+      "cinderella-buttons-undone-off-west-end-2026/north-west-end--zain-russell.json"
     ],
-    "amp": [],
+    "amp": [
+      "data/review-texts/ha-ha-ha-ha-ha-ha-ha-regional-2026/deadline--greg-evans.json"
+    ],
     "browserbase": [
       "data/review-texts/the-jungle-book-west-end-2026/nytimes--unknown.json",
       "data/review-texts/jersey-boys-2005/nytimes--unknown.json",
@@ -996,7 +995,8 @@
       "data/review-texts/this-is-rambert-off-west-end-2026/voice-magazine--moni-fernandez.json",
       "data/review-texts/pippin-regional-2026/morris-theatre-dc--unknown.json",
       "data/review-texts/hamlet-off-broadway-2026/here--unknown.json",
-      "data/review-texts/the-price-off-west-end-2026/times-uk--unknown.json"
+      "data/review-texts/the-price-off-west-end-2026/times-uk--unknown.json",
+      "data/review-texts/annie-off-broadway-2026/axs-com--deb-flomberg.json"
     ],
     "archive": [
       "the-lives-of-others-west-end-2026/lsbo--unknown.json",
@@ -1073,12 +1073,12 @@
       "someones-knockin-at-the-door-oran-mor-regional-2026/broadwayworld--natalie-odonoghue.json",
       "you-got-older-off-broadway-2026/new-york-city-theatre--unknown.json",
       "admissions-regional-2026/chicagotheaterandarts--jodie-jacobs.json",
-      "nine-night-off-west-end-2026/islingtontribune--unknown.json",
-      "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
+      "destiny-of-desire-regional-2026/latimes--unknown.json",
+      "return-to-the-forest-off-west-end-2026/bachtrack--maggie-foyer.json"
     ]
   },
   "startTime": "2026-12-04T18:19:50.802Z",
-  "lastProcessed": "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
+  "lastProcessed": "small-off-broadway-2026/washpost--unknown.json",
   "log": [
     {
       "t": "2026-12-04T18:21:41.962Z",
@@ -1292,6 +1292,7 @@
   ],
   "recoveredAfterFailure": [
     "high-school-musical-off-west-end-2026/whatsonstage--hang-yuen.json",
-    "chicago-1996/nydailynews--howard-kissel.json"
+    "chicago-1996/nydailynews--howard-kissel.json",
+    "return-to-the-forest-off-west-end-2026/bachtrack--maggie-foyer.json"
   ]
 }
