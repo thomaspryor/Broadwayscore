@@ -74,11 +74,21 @@ test('URL_FIND: an archive index that failed on 4+ nights over 14+ days is unava
   const s = RE.routeExhaustion([uf(16, serpDown), uf(11, serpDown), uf(6, serpDown), uf(1, serpDown)], 'URL_FIND');
   assert.equal(s.exhausted, false);
   assert.deepEqual(s.unanswered, ['OUTLET_SITEMAP']);
-  // only lookups really SENT and failed count (review): a breaker skip, our time budget, a mostly-answered partial do not
+  // our time budget and a mostly-answered partial never count; breaker skips alone (no lookup ever sent) do not either
   const withErr = (d, msg) => { const r = uf(d, cdxDown); r.detail.methodErrors = { WAYBACK_CDX: msg }; return r; };
   for (const msg of ['index_down_this_run', 'method_time_budget', 'WAYBACK_CDX partial: 1/2 queries failed']) {
     assert.equal(RE.routeExhaustion([withErr(16, msg), withErr(11, msg), withErr(6, msg), withErr(1, msg)], 'URL_FIND').exhausted, false, msg);
   }
+  // v3 (2026-12-04 sweep): index-down (breaker-skip) nights count once this review had one real refusal
+  const downNights = [withErr(16, 'WAYBACK_CDX HTTP 503'), withErr(11, 'index_down_this_run'), withErr(6, 'index_down_this_run'), withErr(1, 'index_down_this_run')];
+  const dn = RE.routeExhaustion(downNights, 'URL_FIND');
+  assert.equal(dn.exhausted, true);
+  assert.deepEqual(dn.unavailable, ['WAYBACK_CDX']);
+  // ...but time-budget / partial nights still do not, and a down night inside 14 days still does not
+  assert.equal(RE.routeExhaustion([withErr(16, 'WAYBACK_CDX HTTP 503'), withErr(11, 'method_time_budget'), withErr(6, 'index_down_this_run'), withErr(1, 'index_down_this_run')], 'URL_FIND').exhausted, false);
+  assert.equal(RE.routeExhaustion([withErr(9, 'WAYBACK_CDX HTTP 503'), withErr(7, 'index_down_this_run'), withErr(4, 'index_down_this_run'), withErr(1, 'index_down_this_run')], 'URL_FIND').exhausted, false);
+  // an answer on any pass still wins over down nights
+  assert.deepEqual(RE.routeExhaustion([...downNights.slice(0, 2), uf(8, { ...allAnswered, SERP: 'skipped_paid' }), ...downNights.slice(2)], 'URL_FIND').unavailable, []);
   // the failure that opened the breaker, a failed probe, an HTTP 503 and a mostly-failed partial are real failures
   const real = [withErr(16, '[index_down_this_run] WAYBACK_CDX HTTP 503'), withErr(11, 'WAYBACK_CDX HTTP 503'), withErr(6, 'WAYBACK_CDX partial: 5/6 queries failed'), withErr(1, '[index_down_this_run] WAYBACK_CDX HTTP 504')];
   assert.equal(RE.routeExhaustion(real, 'URL_FIND').exhausted, true);
@@ -161,7 +171,7 @@ test('gap-terminal: historic row with every route spent goes to the owner with p
   assert.equal(g.owner.NOT_FINDABLE.length, 1);
   const ev = g.owner.NOT_FINDABLE[0].evidence.join('\n');
   assert.match(ev, /URL_FIND: tried 3 times cleanly/);
-  assert.match(ev, /route-exhaustion policy v2/);
+  assert.match(ev, /route-exhaustion policy v3/);
   // dead link + exhausted archive -> B
   const dead = { ...noUrl, gapClass: 'URL_DEAD', url: 'https://x.com/r', skipped: [{ strategy: 'ARCHIVE', reason: 'route_exhausted' }, { strategy: 'URL_FIND', reason: 'route_exhausted' }] };
   const arch = [fetchRow('ARCHIVE', 'rejected', 'archive_thin_copy', 6), fetchRow('ARCHIVE', 'rejected', 'not_longer', 2)];

@@ -30,7 +30,7 @@
  * on a recent show is re-checked at most every RECENT_RECHECK_DAYS days.
  */
 
-const ROUTE_EXHAUSTION_VERSION = 2; // 2: a long-failing archive index counts as unavailable (2026-12-03)
+const ROUTE_EXHAUSTION_VERSION = 3; // 2: a long-failing archive index counts as unavailable (2026-12-03); 3: breaker-skip (index down) nights count too, given one real refusal (2026-12-04)
 const ROUTE_EXHAUSTION = Object.freeze({
   URL_FIND: Object.freeze({ k: 3, since: '2026-11-09' }),
   ARCHIVE: Object.freeze({ k: 2, since: '2026-11-09' }),
@@ -58,19 +58,23 @@ const URL_FIND_FOUND = new Set(['found', 'found_unreadable', 'more_candidates'])
 // goes to the owner batch (gap-terminal NOT_FINDABLE) with this stated in its evidence.
 const INDEX_METHODS = new Set(['WAYBACK_CDX', 'COMMON_CRAWL']);
 /**
- * Was this review's index lookup really SENT and refused/failed? Pure. Not: a breaker skip
- * ('index_down_this_run' exactly: no query was sent), our own time budget running out (the
- * query was too heavy, not the archive down), or a "partial" where most queries answered
- * (url-find-method-health isMostlyAnswered). The failure that opened the breaker and failed
- * probes ('[index_down_this_run] METHOD msg') are real and count (ship-check review 2026-12-03).
+ * How did this review's index lookup fail on this pass? Pure. 'sent': the lookup was really
+ * SENT and refused/failed (incl. the failure that opened the breaker and failed probes,
+ * '[index_down_this_run] METHOD msg'). 'down': a breaker skip ('index_down_this_run'
+ * exactly): no query was sent because the index had just failed 8 lookups in a row that run,
+ * so the index was down that night. null: not a failure (answered, our own time budget ran
+ * out, or a "partial" where most queries answered, url-find-method-health isMostlyAnswered).
+ * v3 (2026-12-04 sweep): 65 of 88 Common Crawl and 58 of 75 Wayback failures in the first
+ * sweep hour were breaker skips; excluding them meant a review could never qualify while the
+ * archive stayed down. Down nights count, but only for a review with at least one 'sent' night.
  */
 function indexLookupFailed(status, err) {
-  if (status === 'archive_auth_required') return true;
-  if (status !== 'error') return false;
+  if (status === 'archive_auth_required') return 'sent';
+  if (status !== 'error') return null;
   const H = require('./url-find-method-health');
   const e = String(err || '');
-  if (H.isBreakerSkip(e) || /method_time_budget/.test(e) || H.isMostlyAnswered(e)) return false;
-  return true;
+  if (/method_time_budget/.test(e) || H.isMostlyAnswered(e)) return null;
+  return H.isBreakerSkip(e) ? 'down' : 'sent';
 }
 const INDEX_UNAVAILABLE_MIN_NIGHTS = 4;
 const INDEX_UNAVAILABLE_SPAN_DAYS = 14;
@@ -138,6 +142,7 @@ function routeExhaustion(liveRows, strategy, { reviewUrl = null } = {}) {
   const evidence = [];
   const answered = new Set(); // URL_FIND: methods that answered on at least one clean pass
   const failedDays = new Map(); // URL_FIND: index method -> UTC days its lookup was really sent and failed
+  const sentFailed = new Set(); // URL_FIND: index methods with at least one lookup really sent and refused (a down night alone is not enough)
   const answeredAny = new Set(); // URL_FIND: methods that answered on ANY pass (clean or not): never "unavailable"
   for (const r of mine.slice(start)) {
     if (changed(r.url)) continue; // attempts on a url the review no longer carries prove nothing about this one
@@ -145,9 +150,11 @@ function routeExhaustion(liveRows, strategy, { reviewUrl = null } = {}) {
       const errs = (r.detail && r.detail.methodErrors) || {};
       for (const [m, st] of Object.entries((r.detail && r.detail.methods) || {})) {
         if (urlFindLib().METHOD_DONE.has(st)) answeredAny.add(m);
-        if (!INDEX_METHODS.has(m) || !ms(r.ts) || !indexLookupFailed(st, errs[m])) continue;
+        const how = INDEX_METHODS.has(m) && ms(r.ts) ? indexLookupFailed(st, errs[m]) : null;
+        if (!how) continue;
         if (!failedDays.has(m)) failedDays.set(m, new Set());
         failedDays.get(m).add(new Date(ms(r.ts)).toISOString().slice(0, 10));
+        if (how === 'sent') sentFailed.add(m);
       }
     }
     const a = cleanAttempt(r);
@@ -166,10 +173,10 @@ function routeExhaustion(liveRows, strategy, { reviewUrl = null } = {}) {
   if (strategy === 'URL_FIND') {
     for (const m of urlFindLib().METHODS) {
       const days = [...(failedDays.get(m) || [])].sort();
-      if (answered.has(m) || answeredAny.has(m) || days.length < INDEX_UNAVAILABLE_MIN_NIGHTS) continue;
+      if (answered.has(m) || answeredAny.has(m) || !sentFailed.has(m) || days.length < INDEX_UNAVAILABLE_MIN_NIGHTS) continue;
       if (ms(days[days.length - 1]) - ms(days[0]) < INDEX_UNAVAILABLE_SPAN_DAYS * 864e5) continue;
       unavailable.push(m);
-      unavailableEvidence.push(`${m}: unavailable, its lookup failed on ${days.length} nights from ${days[0]} to ${days[days.length - 1]} (archive refused or offline)`);
+      unavailableEvidence.push(`${m}: unavailable, its lookup failed on ${days.length} nights from ${days[0]} to ${days[days.length - 1]} (archive refused or down)`);
     }
   }
   const unanswered = strategy === 'URL_FIND' ? urlFindLib().METHODS.filter((m) => !answered.has(m) && !unavailable.includes(m)) : [];
