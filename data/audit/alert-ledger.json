@@ -19528,7 +19528,7 @@
       "title": "Roundup gaps: 3 listed review(s) not captured across 2 show(s)",
       "firstSeen": "2026-10-16T17:15:04.341Z",
       "incidentOpenedAt": "2026-10-16T17:15:04.341Z",
-      "lastSeen": "2026-12-04T09:46:08.230Z",
+      "lastSeen": "2026-12-04T11:04:57.907Z",
       "lastNotifiedAt": "2026-12-04T02:01:19.622Z",
       "lastSurfacedAt": null,
       "notifyCount": 87,
@@ -19554,7 +19554,7 @@
         "inter-alia-2026",
         "peter-pan-off-west-end-2026"
       ],
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "land:land/bro-5478-land-hold-doc": {
       "status": "resolved",
@@ -52492,7 +52492,7 @@
       "linearIdentifier": null
     },
     "review-gap:opening-window:its-a-wonderful-life-off-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Review gap — \"It’s a Wonderful Life\" missing 8 cited review(s)",
       "firstSeen": "2026-11-28T16:39:36.486Z",
@@ -52503,7 +52503,9 @@
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-04T11:04:57.720Z",
+      "resolveReason": "review-gap: no uncollected cited reviews on the latest audit, only SERP-census gaps, or show id retired"
     },
     "live-data-test:scripts/newsletter/editorial-overrides.generate.test.mjs::West End 2026-11-09 features Pride under its plain title with a \"moved\" editorial note": {
       "status": "resolved",
@@ -54598,13 +54600,13 @@
       "title": "Review gap — \"Pinocchio - Globe\" missing 1 cited review(s)",
       "firstSeen": "2026-12-03T03:44:54.781Z",
       "incidentOpenedAt": "2026-12-03T03:44:54.781Z",
-      "lastSeen": "2026-12-04T09:46:08.131Z",
+      "lastSeen": "2026-12-04T11:04:57.801Z",
       "lastNotifiedAt": "2026-12-03T23:50:05.915Z",
       "lastSurfacedAt": "2026-12-03T23:50:05.915Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "live-data-test:tests/unit/serp-discovery-backfill.test.mjs::rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4)": {
       "status": "open",

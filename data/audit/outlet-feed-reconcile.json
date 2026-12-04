@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T09:46:49.990Z",
+  "generatedAt": "2026-12-04T11:05:45.118Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -7,6 +7,11 @@
       "id": "the-dead-1904-off-broadway-2026",
       "title": "The Dead, 1904",
       "openingDate": "2026-12-01"
+    },
+    {
+      "id": "imitation-of-life-off-broadway-2026",
+      "title": "Imitation of Life",
+      "openingDate": "2026-12-03"
     },
     {
       "id": "the-snowman-off-west-end-2026",
@@ -101,10 +106,6 @@
   ],
   "skipped": [
     {
-      "showId": "imitation-of-life-off-broadway-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
       "showId": "a-christmas-carol-a-musical-ghost-story-regional-2026",
       "reason": "no data/review-texts directory for this show"
     },
@@ -115,10 +116,6 @@
   ],
   "feedsChecked": 97,
   "feedsFailed": [
-    {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
     {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
@@ -144,17 +141,17 @@
       "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1002,
+  "itemsScanned": 1011,
   "matchedGaps": 4,
   "possibleGaps": 2,
   "gaps": [
     {
-      "showId": "jack-and-the-beanstalk-off-west-end-2026",
-      "title": "Jack and The Beanstalk",
+      "showId": "cinderella-buttons-undone-off-west-end-2026",
+      "title": "Cinderella: Buttons Undone!",
       "level": "matched",
       "outletId": "the-spy-in-the-stalls",
-      "url": "https://thespyinthestalls.com/2026/12/jack-and-the-beanstalk-4/",
-      "headline": "JACK AND THE BEANSTALK★★★★Hackney Empire",
+      "url": "https://thespyinthestalls.com/2026/12/cinderella-buttons-undone/",
+      "headline": "CINDERELLA: BUTTONS UNDONE★★★★Charing Cross Theatre",
       "publishDate": "2026-12-04"
     },
     {
