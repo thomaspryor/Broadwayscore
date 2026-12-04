@@ -292,6 +292,28 @@ function isLegacyArchiveUrl(url) {
 }
 
 /**
+ * BRO-8241: a census row whose only URL is the production's own venue or box-office page, a ticket seller or
+ * tracking junk is not a review. Playbill's Verdict for Imitation of Life (2026-12-03) had no reviews yet and linked
+ * The Shed's program page; the census counted "theshedorg" as a review the site lacked, the lane watchdog called the
+ * lane stuck (live 0 of census 1) and pulled it off the night onto the slow path, and the press-night grade failed.
+ * Reuses the canonical URL policy (classifyReviewUrl), limited to its HOST verdicts (venue .org hosts, ticketing,
+ * census junk, content farms), and only when the host is no registered critic outlet (dctheaterarts.org, 4columns.org
+ * and wnyc.org are .org critics) and the path never says "review" (old AP wire hosts). Dry run over all 1,767 shows
+ * with archives (2026-12-04): 51 of 22,331 rows dropped, 0 of them a URL in reviews.json.
+ */
+const NON_REVIEW_HOST_REASONS = new Set(['non-review-host', 'census-junk-host', 'ticketing-reseller', 'content-farm-lookalike', 'non-stage-review']);
+function isNonReviewCensusUrl(url) {
+  if (!url || typeof url !== 'string') return false;
+  let pathPart;
+  try { const u = new URL(url); pathPart = `${u.pathname}${u.search}`; } catch (_) { return false; }
+  if (/review/i.test(pathPart)) return false;
+  const { classifyReviewUrl } = require('./non-review-url-patterns');
+  const v = classifyReviewUrl(url);
+  if (v.ok || !NON_REVIEW_HOST_REASONS.has(v.reason)) return false;
+  return !resolveOutletFromUrl(url);
+}
+
+/**
  * Union per-source review arrays into a deduped census keyed by normalized outlet.
  * Keeps the entry with a URL; merges the source list. Pure — testable.
  * @param {Array<{source:string, reviews:Array}>} perSource
@@ -305,6 +327,9 @@ function unionCensus(perSource, opts = {}) {
     sourcesPresent.push(source);
     for (const r of reviews) {
       if (opts.dropLegacyArchive && isLegacyArchiveUrl(r.url)) continue;
+      // BRO-8241: every URL this row carries is a venue/ticket/junk page, so it names no review.
+      const rowUrls = Array.isArray(r.urls) && r.urls.length ? r.urls : (r.url ? [r.url] : []);
+      if (rowUrls.length && rowUrls.every(isNonReviewCensusUrl)) continue;
       // A source's own r.outletId always wins when present — some sources (e.g.
       // theatre-reviews) resolve shared-domain edition splits (telegraph vs
       // sunday-telegraph, timeout vs timeout-london) via byline/section text that
@@ -612,7 +637,7 @@ function censusVerdict(census, coveredScoredOutlets, opts = {}) {
 }
 
 module.exports = {
-  buildCensusFromArchives, publishedRoundupWithoutArchive, unionCensus, isLegacyArchiveUrl, censusVerdict, CI_UNFETCHABLE_OUTLETS,
+  buildCensusFromArchives, publishedRoundupWithoutArchive, unionCensus, isLegacyArchiveUrl, isNonReviewCensusUrl, censusVerdict, CI_UNFETCHABLE_OUTLETS,
   sourceExtractors, parseBwwRoundup, parseDtli, parsePlaybillVerdict, parseShowScore,
   standingOutletsSource, candidateStatesFor, outletVariants, outletInSet, wetArchiveRejected,
 };
