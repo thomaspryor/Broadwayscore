@@ -38,10 +38,13 @@ test('extractor finds the strict-audit-alerts hint fields (not vacuous)', () => 
   const fields = new Set(extractHintFields(source).map((h) => h.field));
   assert.ok(fields.has('heldOutFlagStands'), 'set heldOutFlagStands=true hint not extracted');
   assert.ok(fields.has('wrongProduction'), 'review-edit=<file>:wrongProduction hint not extracted');
-  const top = fs.readFileSync(path.join(ROOT, 'scripts/audit-cross-show-url-flags.js'), 'utf8');
-  assert.ok(extractHintFields(top).some((h) => h.field === 'wrongProduction'), 'top-level script hint not extracted');
   const via = fs.readFileSync(path.join(ROOT, 'scripts/lib/url-place-included-alert.js'), 'utf8');
   assert.ok(extractHintFields(via).some((h) => h.field === 'wrongProduction'), '"set <field> via a pending-fix plan" hint not extracted');
+});
+
+test('the repo scan reaches hints in top-level scripts/ CLIs too (not vacuous)', () => {
+  const topLevel = scriptSources().filter((f) => path.dirname(f.file) === 'scripts');
+  assert.ok(topLevel.some((f) => extractHintFields(f.source).length > 0), 'no fix-plan hint found in any top-level script');
 });
 
 test('every field a fix-plan hint names is in REVIEW_TEXT_EDITABLE_FIELDS', () => {
