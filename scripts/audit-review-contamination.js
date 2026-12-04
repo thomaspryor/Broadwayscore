@@ -12,6 +12,9 @@
  *      guards. (Strict: catches new false positives from guard regressions.)
  *   C. Domain/outlet mismatch — URL domain doesn't match the filename outlet
  *      and the registry resolves the URL domain to a different outletId.
+ *   C3. Look-alike outlet (report-only, BRO-7702) — unregistered URL host that
+ *       imitates or extends the filed outlet's own domain, or a row written under
+ *       another outlet id and later re-normalized into a registered one.
  *   C2. Same URL attributed to multiple critics at the same outlet, with
  *       identical fullText (byline scrape error). Excludes already-flagged
  *       wrongAttribution files. (Strict: catches new byline errors.)
@@ -108,6 +111,8 @@ const { buildLiveScoredIndex, isGenuineDoubleCount } = require('./lib/c2-live-sc
 const { buildWpLiveIndex, isLiveScored } = require('./lib/wp-live-scored-check');
 const { olderProductionLiveReason } = require('./lib/older-production-live-guard');
 const { urlNamesOtherShow } = require('./lib/url-names-other-show');
+const { findLookalikeHost, collapsedOutletProvenance } = require('./lib/outlet-lookalike-guard');
+const { hostMatchesOutletDomain } = require('./lib/outlet-domain-validation');
 
 // BRO-74: ground truth for "is this URL actually double-counted by the
 // scoring engine right now" — read directly from the rebuild's own output
@@ -362,6 +367,9 @@ const hits = {
   B_false_positive_wp: [],
   C_domain_mismatch: [],
   C2_url_multi_critic: [],
+  // C3 (BRO-7702): unregistered look-alike host / outlet collapsed after write. REPORT-ONLY
+  // ('C3' is not in STRICT_CLASSES) until a corpus cycle shows its count (CLAUDE.md rule 19).
+  C3_lookalike_outlet: [],
   D_pre_opening_feature: [],
   E_unflagged_roundup: [],
   F_empty_unknown: [],
@@ -512,7 +520,7 @@ for (const showId of showDirs) {
     // "ibj" → "indianapolis-business-journal") resolve correctly. Without this,
     // a single stranded file with a legacy outletId would re-trip the audit even
     // though the registry already knows the canonical mapping.
-    if (shouldRunClass('C') && !alreadyFlagged && d.url) {
+    if ((shouldRunClass('C') || shouldRunClass('C3')) && !alreadyFlagged && d.url) {
       const domain = parseDomain(d.url);
       if (domain && !AMBIGUOUS_DOMAINS.has(domain) && !ARCHIVE_MIRROR_DOMAINS.has(domain)
           && !AGGREGATOR_ROUNDUP_DOMAINS.has(domain)) {
@@ -523,10 +531,22 @@ for (const showId of showDirs) {
         // wire-service syndication and aggregator ROUNDUP URLs (shared across every
         // real outlet the roundup covers — e.g. a Telegraph star-stub carrying the
         // westendtheatre.com WET roundup URL). See that helper for full rationale.
-        if (isOutletDomainMismatch(expected, internalOutlet, { wireOutlets: WIRE_OUTLETS })) {
+        if (shouldRunClass('C') && isOutletDomainMismatch(expected, internalOutlet, { wireOutlets: WIRE_OUTLETS })) {
           hits.C_domain_mismatch.push({
             showId, file: f, internalOutlet, rawInternalOutlet, expected, domain,
           });
+        }
+        // C3 (BRO-7702): an UNREGISTERED host (class C cannot see it) filed under a
+        // registered outlet it only resembles, or a row written under another outlet
+        // id that a later pass re-normalized into this one. Report-only.
+        // hostMatchesOutletDomain is the writer's own ownership check (registry hosts plus
+        // verified extra publishing domains, e.g. marquee -> marqueebymarquis.com, BRO-5547).
+        if (!expected && shouldRunClass('C3') && hostMatchesOutletDomain(d.url, internalOutlet, registry) !== true) {
+          const look = findLookalikeHost(internalOutlet, d.url, registry);
+          const coll = collapsedOutletProvenance(d, registry);
+          if (look.lookalike || coll.collapsed) {
+            hits.C3_lookalike_outlet.push({ showId, file: f, internalOutlet, domain, reason: coll.collapsed ? coll.reason : look.reason });
+          }
         }
       }
     }

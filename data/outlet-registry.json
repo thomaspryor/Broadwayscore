@@ -1,9 +1,9 @@
 {
   "_meta": {
     "description": "Canonical outlet registry - ALL scripts must use this for outlet normalization",
-    "lastUpdated": "2026-12-04T12:25:48.087Z",
+    "lastUpdated": "2026-12-04T19:02:34.282Z",
     "version": "2.1.0",
-    "lastChange": "BRO-6610: coverageExpectation re-decided latimes"
+    "lastChange": "BRO-7702: register standardtopic, deadline-detroit, asbury-park-press, whatsonlive (were collapsed into standard/deadline/ap/whatsonstage); move alias \"app\" from ap to asbury-park-press"
   },
   "outlets": {
     "guide4moms": {
@@ -279,7 +279,6 @@
         "ap news",
         "apnews",
         "assocoiated-press",
-        "app",
         "associated-press-mark-kennedy",
         "mark-kennedy"
       ],
@@ -16424,6 +16423,56 @@
         "thisisallthings"
       ],
       "domain": "thisisallthings.com"
+    },
+    "standardtopic": {
+      "displayName": "Standard Topic",
+      "tier": 4,
+      "aliases": [
+        "standardtopic",
+        "standard topic",
+        "standard-topic",
+        "standardtopic.com"
+      ],
+      "accessModel": "free",
+      "domain": "standardtopic.com"
+    },
+    "deadline-detroit": {
+      "displayName": "Deadline Detroit",
+      "tier": 3,
+      "aliases": [
+        "deadline-detroit",
+        "deadline detroit",
+        "deadlinedetroit",
+        "deadlinedetroit.com"
+      ],
+      "accessModel": "free",
+      "domain": "deadlinedetroit.com"
+    },
+    "asbury-park-press": {
+      "displayName": "Asbury Park Press",
+      "tier": 3,
+      "aliases": [
+        "asbury-park-press",
+        "asbury park press",
+        "asburyparkpress",
+        "app.com",
+        "app"
+      ],
+      "domain": "app.com",
+      "region": "nj"
+    },
+    "whatsonlive": {
+      "displayName": "What's On (Birmingham)",
+      "tier": 4,
+      "aliases": [
+        "whatsonlive",
+        "whats on live",
+        "what's on live",
+        "whatsonlive.co.uk"
+      ],
+      "accessModel": "free",
+      "domain": "whatsonlive.co.uk",
+      "region": "uk"
     }
   },
   "_aliasIndex": {
@@ -16929,7 +16978,6 @@
     "timecom": "time",
     "ny-observer": "observer",
     "ny-newsday": "newsday",
-    "app": "ap",
     "uk-guardian": "guardian",
     "theartsdeskcom": "artsdesk",
     "londontheatreuk": "london-theatre",

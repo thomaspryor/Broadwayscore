@@ -97,14 +97,50 @@ function findLookalikeHost(outletId, url, registry) {
         reason: `host "${host}" imitates "${normalizeHost(d)}" (outlet "${outletId}") but is not owned by it`,
       };
     }
+    // BRO-7702: a host whose label EXTENDS the outlet's own label is a different
+    // publication (standardtopic.com is not standard.co.uk, deadlinedetroit.com is
+    // not deadline.com). normalizeOutlet's outlet+critic prefix rule collapses such
+    // names into the registered outlet, so the row scores at the wrong tier.
+    if (label.length >= own.length + 3 && label.startsWith(own)) {
+      return {
+        lookalike: true, host, imitates: normalizeHost(d),
+        reason: `host "${host}" extends "${normalizeHost(d)}" (outlet "${outletId}") but is a different site`,
+      };
+    }
   }
   return { lookalike: false };
+}
+
+/**
+ * BRO-7702: the row was WRITTEN under another outlet id (the write-time
+ * domain check recorded it in domainUnvalidatedReason) and now carries an
+ * outletId whose registered hosts do not include the URL host: a later pass
+ * re-normalized the name into a registered outlet ("standardtopic" ->
+ * "standard", "whatsonlive" -> "whatsonstage"). Pure.
+ * @param {object} data review-text record
+ * @param {object} registry loaded outlet-registry.json ({ outlets })
+ * @returns {{ collapsed: boolean, from?: string, host?: string, reason?: string }}
+ */
+function collapsedOutletProvenance(data, registry) {
+  const m = /no registered domain for outlet "([^"]+)"/.exec((data && data.domainUnvalidatedReason) || '');
+  const current = String((data && data.outletId) || '').toLowerCase();
+  if (!m || !current || m[1].toLowerCase() === current) return { collapsed: false };
+  const host = extractHost(data.url);
+  const outlet = registry && registry.outlets && registry.outlets[current];
+  if (!host || !outlet) return { collapsed: false };
+  const owned = [outlet.domain, ...(Array.isArray(outlet.domainAliases) ? outlet.domainAliases : [])].filter(Boolean);
+  if (owned.length === 0 || owned.some((d) => hostMatches(host, d))) return { collapsed: false };
+  return {
+    collapsed: true, from: m[1], host,
+    reason: `written as outlet "${m[1]}" (host ${host}), now outletId "${current}" which does not own that host`,
+  };
 }
 
 module.exports = {
   LOOKALIKE_CONTENT_FARM_DOMAINS,
   isLookalikeContentFarmUrl,
   findLookalikeHost,
+  collapsedOutletProvenance,
   hostLabel,
   editDistance,
 };
