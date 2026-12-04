@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// shared-art-guard-ok: writes config and watermark JSON only (BRO-7390 coverage test)
 /**
  * Pre-deploy data integrity check.
  * Runs before every Vercel build to catch data problems that would cause

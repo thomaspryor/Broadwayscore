@@ -1,3 +1,4 @@
+// shared-art-guard-ok: restores a show's own prior bytes after a failed fetch (BRO-7390 coverage test)
 /**
  * Canonical "does this show actually have a usable image?" predicate.
  *

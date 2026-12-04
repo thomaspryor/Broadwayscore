@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// shared-art-guard-ok: writes a /tmp report only (BRO-7390 coverage test)
 // Audit: find all multi-production shows where productions share image files (md5 collision)
 const fs = require('fs');
 const path = require('path');

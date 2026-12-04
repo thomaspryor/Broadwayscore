@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// shared-art-guard-ok: clears bad art; writes JSON only (BRO-7390 coverage test)
 /**
  * fix-contaminated-images.js
  *

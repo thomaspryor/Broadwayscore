@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 'use strict';
+// shared-art-guard-ok: its art goes through city-season-sync.js writeArt, which runs findContentOwner (BRO-8701) (BRO-7390 coverage test)
 /**
  * BRO-7683: turn the productions scripts/bww-regional-coverage.js reports missing into add-show actions.
  *

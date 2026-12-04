@@ -1,4 +1,5 @@
 'use strict';
+// shared-art-guard-ok: finalizes candidates the caller already checked (fetch-show-images-auto.js runs findContentOwner first) (BRO-7390 coverage test)
 /**
  * Hold unverified image candidates in memory (BRO-179, BRO-4906).
  *

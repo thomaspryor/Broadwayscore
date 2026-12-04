@@ -1,4 +1,5 @@
 'use strict';
+// shared-art-guard-ok: writes data/image-sources.json only (BRO-7390 coverage test)
 /**
  * The one reader/writer for data/image-sources.json: show id -> { poster,
  * thumbnail, hero } source of the file each format serves (a CDN URL, or

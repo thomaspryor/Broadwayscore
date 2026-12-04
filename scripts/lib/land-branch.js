@@ -1,3 +1,4 @@
+// shared-art-guard-ok: writes logs and markers only (BRO-7390 coverage test)
 /**
  * land-branch.js — the ONE landing actor: branch → origin/main (BRO-3873, step 2).
  *

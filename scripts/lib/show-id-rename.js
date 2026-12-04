@@ -1,4 +1,5 @@
 'use strict';
+// shared-art-guard-ok: moves a show's own files to its new id (BRO-7390 coverage test)
 
 /**
  * Show-id rename: plan + apply (2026 data audit, Sprint 5 / S5-T6 + S5-T8).

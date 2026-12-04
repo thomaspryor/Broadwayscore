@@ -1,4 +1,5 @@
 'use strict';
+// shared-art-guard-ok: writes run-control files only (BRO-7390 coverage test)
 /**
  * codex-runner.js — pure helpers for the daily unattended Codex card runner
  * (scripts/codex/daily-runner.js, BRO-4745). No I/O here, so every decision

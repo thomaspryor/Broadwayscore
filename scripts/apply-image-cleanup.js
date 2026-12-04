@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// shared-art-guard-ok: copies art it removes into an archive folder; never writes new show art (BRO-7390 coverage test)
 /**
  * apply-image-cleanup.js
  *

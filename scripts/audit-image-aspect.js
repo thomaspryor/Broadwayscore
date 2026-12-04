@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// shared-art-guard-ok: moves rejected files out to an archive; writes a JSON report (BRO-7390 coverage test)
 /**
  * audit-image-aspect.js
  *

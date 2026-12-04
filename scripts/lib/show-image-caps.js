@@ -1,3 +1,4 @@
+// shared-art-guard-ok: writes sm/ variants derived from a show's own file (BRO-7390 coverage test)
 /**
  * Maximum pixel widths for the per-show images in public/images/shows (BRO-5990).
  * Cards render posters at 112-176 CSS px and thumbnails at 96-112 CSS px, so

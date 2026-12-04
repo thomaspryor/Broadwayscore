@@ -1,3 +1,4 @@
+// shared-art-guard-ok: writes a JSON report only (BRO-7390 coverage test)
 /**
  * BRO-8214 (BRO-8056 plan v14-final §1.5): the show-refresh publisher.
  * --dry-run (default) plans what it would publish and writes a report; it

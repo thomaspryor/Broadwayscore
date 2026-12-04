@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// shared-art-guard-ok: deletes art; writes JSON only (BRO-7390 coverage test)
 
 /**
  * Cleanup bad TodayTix mappings and wrong images.

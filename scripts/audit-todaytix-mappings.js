@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// shared-art-guard-ok: writes a JSON report only (BRO-7390 coverage test)
 
 /**
  * Audit TodayTix mappings for mismatches.

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// shared-art-guard-ok: archives files it rejects; writes a JSON report (BRO-7390 coverage test)
 /**
  * audit-images-llm.js
  *

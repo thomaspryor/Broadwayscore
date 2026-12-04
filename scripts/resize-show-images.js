@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// shared-art-guard-ok: re-encodes a show's own file in place (BRO-7390 coverage test)
 /**
  * Right-size per-show images in place (BRO-5990).
  *

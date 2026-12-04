@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// shared-art-guard-ok: writes ledgers and reports only (BRO-7390 coverage test)
 
 /**
  * Fetches feedback submissions from Formspree, categorizes them using AI,

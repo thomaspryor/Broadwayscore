@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// shared-art-guard-ok: writes JSON only (BRO-7390 coverage test)
 /**
  * validate-data.js
  *

@@ -170,3 +170,70 @@ test('findContentOwner refuses bytes an unrelated show already serves, allows re
   assert.equal(findContentOwner('hangman-regional-2026', venuePhoto, shows, dir, opts), null, 'own file is not a conflict');
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+// ---- BRO-7390: the class guard. The live-data duplicate-art test went red four times
+// (BRO-6892/7020/7070, BRO-8635) because the byte check lived only in the writer that
+// had last failed. Every writer of show art now refuses through sharedArtRefusal.
+
+test('sharedArtRefusal: refuses an unrelated show\'s bytes (buffer or staged path), allows related and fresh art', () => {
+  const { sharedArtRefusal } = require('./duplicate-images.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro-7390-'));
+  try {
+    const banner = Buffer.from('SDMT site-wide banner bytes');
+    fs.mkdirSync(path.join(dir, 'images', 'shows', 'a-christmas-story-regional-2026'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'images', 'shows', 'a-christmas-story-regional-2026', 'poster.webp'), banner);
+    const shows = [
+      { id: 'a-christmas-story-regional-2026', title: 'A Christmas Story', images: { poster: '/images/shows/a-christmas-story-regional-2026/poster.webp' } },
+      { id: 'jesus-christ-superstar-regional-2027', title: 'Jesus Christ Superstar' },
+      { id: 'a-christmas-story-2012', title: 'A Christmas Story' },
+    ];
+    const opts = { shows, publicDir: dir, allowlist: [], sharedAllowlist: {} };
+    assert.match(sharedArtRefusal('jesus-christ-superstar-regional-2027', banner, opts), /a-christmas-story-regional-2026/);
+    const staged = path.join(dir, 'staged.incoming');
+    fs.writeFileSync(staged, banner);
+    assert.match(sharedArtRefusal('jesus-christ-superstar-regional-2027', [Buffer.from('fresh'), staged], opts), /byte-identical/);
+    assert.equal(sharedArtRefusal('a-christmas-story-2012', banner, opts), null, 'same title is one show');
+    assert.equal(sharedArtRefusal('jesus-christ-superstar-regional-2027', Buffer.from('fresh art'), opts), null);
+    assert.equal(sharedArtRefusal('jesus-christ-superstar-regional-2027', path.join(dir, 'missing.webp'), opts), null);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('writeRegionalFormats writes nothing when the rendered art is an unrelated show\'s (venue photo case)', async () => {
+  const sharp = require('sharp');
+  const { writeRegionalFormats } = require('./regional-key-art.js');
+  const pub = fs.mkdtempSync(path.join(os.tmpdir(), 'bro-7390-'));
+  try {
+    const venuePhoto = await sharp({ create: { width: 900, height: 600, channels: 3, background: '#556677' } }).png().toBuffer();
+    const shows = [
+      { id: 'hangman-regional-2026', title: 'Hangman', images: { poster: '/images/shows/hangman-regional-2026/poster.webp', thumbnail: '/images/shows/hangman-regional-2026/thumbnail.webp', hero: '/images/shows/hangman-regional-2026/hero.webp' } },
+      { id: 'a-dolls-house-part-2-regional-2026', title: "A Doll's House, Part 2" },
+    ];
+    const opts = { shows, publicDir: pub, allowlist: [], sharedAllowlist: {} };
+    const first = path.join(pub, 'images', 'shows', 'hangman-regional-2026');
+    assert.equal(await writeRegionalFormats(sharp, venuePhoto, first, undefined, undefined, opts), null);
+    const second = path.join(pub, 'images', 'shows', 'a-dolls-house-part-2-regional-2026');
+    assert.match(await writeRegionalFormats(sharp, venuePhoto, second, undefined, undefined, opts), /hangman-regional-2026/);
+    assert.equal(fs.existsSync(second), false, 'refused art leaves no files behind');
+  } finally { fs.rmSync(pub, { recursive: true, force: true }); }
+});
+
+test('coverage: every script that writes into public/images/shows refuses shared art or says why it need not', () => {
+  // A new art writer without the check is how this class came back each time. Writers that
+  // re-encode a show's own bytes, delete, archive, or write JSON carry a marker with a reason.
+  const ART_DIR = /images\/shows|['"]images['"]\s*,\s*['"]shows['"]/;
+  const WRITES = /writeFileSync\(|\.toFile\(|copyFileSync\(|renameSync\(|createWriteStream\(|promises\.writeFile\(|writeFile\(/;
+  const GUARDED = /sharedArtRefusal\(|findContentOwner\(|writeRegionalFormats\(|shared-art-guard-ok: \S/;
+  const walk = (d, out = []) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      if (e.name === 'node_modules' || e.name.startsWith('.')) continue;
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p, out);
+      else if (/\.(c?js|mjs|ts)$/.test(e.name) && !/\.(test|spec)\./.test(e.name)) out.push(p);
+    }
+    return out;
+  };
+  const writers = walk(path.join(ROOT, 'scripts')).filter((p) => { const s = fs.readFileSync(p, 'utf8'); return ART_DIR.test(s) && WRITES.test(s); });
+  assert.ok(writers.length >= 10, `scan found only ${writers.length} art-dir writers; the patterns no longer match the code`);
+  const unguarded = writers.filter((p) => !GUARDED.test(fs.readFileSync(p, 'utf8'))).map((p) => path.relative(ROOT, p));
+  assert.deepEqual(unguarded, [], 'call sharedArtRefusal() (scripts/lib/duplicate-images.js) before writing show art, or add `// shared-art-guard-ok: <reason>` if the file never writes new art');
+});

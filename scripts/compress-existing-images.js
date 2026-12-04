@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// shared-art-guard-ok: re-encodes a show's own file in place (BRO-7390 coverage test)
 /**
  * One-time script to compress existing oversized images in public/images/shows/.
  * Targets: thumbnail ≤50KB, poster ≤150KB, hero ≤300KB.
