@@ -97,3 +97,66 @@ test('BRO-3317: the ledger-commit step runs with if: always() (upstream reconcil
   assert.match(step.bodyText, /if:\s*always\(\)/,
     'every sibling apiFallbackSafe/apiFallbackMerge commit step in this job runs unconditionally — a crash in the write step must not skip committing whatever DID get written');
 });
+
+// ── BRO-8758: a local run must not write the CI-single-writer aggregates, and
+// a dirty local copy origin moved must not block the Mac's code sync. ───────
+import { createRequire } from 'node:module';
+import { execFileSync, spawnSync } from 'node:child_process';
+import os from 'node:os';
+const require = createRequire(import.meta.url);
+const { ledgerWriteMode } = require('../lib/provider-spend-core.js');
+const { providerSpendLedgerResult } = require('../health-check.js');
+
+test('BRO-8758: outside GitHub Actions a bare run is read-only', () => {
+  assert.deepEqual(ledgerWriteMode({ argv: ['node', 'x'], env: {} }), { write: false, reason: 'local-read-only' });
+  assert.deepEqual(ledgerWriteMode({ argv: ['node', 'x'], env: { GITHUB_ACTIONS: 'false' } }).write, false);
+});
+
+test('BRO-8758: CI writes; --write-local opts in locally; --dry-run always wins', () => {
+  assert.deepEqual(ledgerWriteMode({ argv: [], env: { GITHUB_ACTIONS: 'true' } }), { write: true, reason: 'ci' });
+  assert.deepEqual(ledgerWriteMode({ argv: ['--write-local'], env: {} }), { write: true, reason: 'write-local' });
+  assert.equal(ledgerWriteMode({ argv: ['--dry-run'], env: { GITHUB_ACTIONS: 'true' } }).write, false);
+  assert.equal(ledgerWriteMode({ argv: ['--dry-run', '--write-local'], env: {} }).write, false);
+});
+
+test('BRO-8758: check-provider-spend.js derives DRY_RUN from ledgerWriteMode, not --dry-run alone', () => {
+  const src = fs.readFileSync(path.join(REPO, 'scripts', 'check-provider-spend.js'), 'utf8');
+  assert.match(src, /ledgerWriteMode\(\{ argv: process\.argv, env: process\.env \}\)/);
+  assert.doesNotMatch(src, /const DRY_RUN = process\.argv\.includes\('--dry-run'\)/);
+});
+
+test('BRO-8758: the health-check hint never suggests a bare (writing) run', () => {
+  const res = providerSpendLedgerResult(null);
+  assert.equal(res.hint, 'node scripts/check-provider-spend.js --dry-run');
+});
+
+test('BRO-8758: dirty provider-spend-daily.jsonl + origin moved it -> sync fast-forwards', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bro8758-'));
+  try {
+    const origin = path.join(tmp, 'o'); const clone = path.join(tmp, 'c'); const via = path.join(tmp, 'v');
+    const git = (cwd, ...a) => execFileSync('git', ['-C', cwd, ...a], { stdio: 'pipe' }).toString().trim();
+    execFileSync('git', ['init', '-q', '--bare', origin]);
+    execFileSync('git', ['init', '-q', '-b', 'main', clone]);
+    git(clone, 'config', 'user.email', 't@t.t'); git(clone, 'config', 'user.name', 't');
+    const ledger = 'data/audit/provider-spend-daily.jsonl';
+    fs.mkdirSync(path.join(clone, 'data', 'audit'), { recursive: true });
+    fs.writeFileSync(path.join(clone, ledger), '{"day":"2026-12-01"}\n');
+    git(clone, 'add', '-A'); git(clone, 'commit', '-q', '-m', 'init');
+    git(clone, 'remote', 'add', 'origin', origin); git(clone, 'push', '-q', 'origin', 'main');
+    execFileSync('git', ['clone', '-q', '-b', 'main', origin, via]);
+    git(via, 'config', 'user.email', 'ci@ci.ci'); git(via, 'config', 'user.name', 'ci');
+    fs.appendFileSync(path.join(via, ledger), '{"day":"2026-12-02","ci":true}\n');
+    git(via, 'commit', '-q', '-am', 'ci'); git(via, 'push', '-q', 'origin', 'main');
+    fs.appendFileSync(path.join(clone, ledger), '{"day":"2026-12-02","local":true}\n');
+    const r = spawnSync('bash', [path.join(REPO, 'scripts', 'lib', 'sync-audit-checkout.sh'), clone],
+      { env: { ...process.env, SYNC_TAG: 'bro8758' }, encoding: 'utf8' });
+    assert.equal(r.status, 0, `sync refused:\n${r.stdout}\n${r.stderr}`);
+    assert.equal(git(clone, 'rev-parse', 'HEAD'), git(clone, 'rev-parse', 'origin/main'));
+    assert.equal(git(clone, 'status', '--porcelain'), '');
+    assert.match(fs.readFileSync(path.join(clone, ledger), 'utf8'), /"ci":true/);
+    const bak = path.join(clone, '.git', 'sync-ledger-backups', 'data%audit%provider-spend-daily.jsonl.last-discarded');
+    assert.match(fs.readFileSync(bak, 'utf8'), /"local":true/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});

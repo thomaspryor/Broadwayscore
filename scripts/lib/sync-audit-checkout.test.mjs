@@ -1077,3 +1077,42 @@ test('BRO-5085: a refused sync does not run the post step and keeps exit 1', () 
     assert.ok(!fs.existsSync(path.join(clone, 'post-ran.marker')));
   });
 });
+
+// ── BRO-8758: CI-single-writer aggregates reset instead of refusing ─────────
+{
+  const { ciAggregateResetPaths } = require(path.join(HERE, 'sync-audit-decision.js'));
+  const { CI_SINGLE_WRITER_AGGREGATES, EXEMPT_LEDGERS } = require(path.join(HERE, 'audit-ledger-merge-attrs.js'));
+  const { CORE_DATA_MERGE_REGISTRY } = require(path.join(HERE, 'core-data-merge-registry.js'));
+  const SPEND = 'data/audit/provider-spend-daily.jsonl';
+  const AGG = 'data/audit/scraper-spend-daily-agg.jsonl';
+
+  test('BRO-8758: both check-provider-spend.js aggregates are flagged', () => {
+    assert.deepEqual([...CI_SINGLE_WRITER_AGGREGATES].sort(), [SPEND, AGG].sort());
+  });
+
+  test('BRO-8758: every flagged aggregate is a non-union, CI single-writer data/audit .jsonl', () => {
+    const exempt = new Set(EXEMPT_LEDGERS.map((e) => e.file));
+    for (const f of CI_SINGLE_WRITER_AGGREGATES) {
+      assert.ok(f.startsWith('data/audit/') && f.endsWith('.jsonl'), f);
+      assert.ok(exempt.has(f), `${f} must be in EXEMPT_LEDGERS (not merge=union)`);
+      const reg = CORE_DATA_MERGE_REGISTRY.find((r) => `data/${r.file}` === f);
+      assert.ok(reg && reg.status === 'single-writer', `${f} must be single-writer in core-data-merge-registry.js`);
+    }
+  });
+
+  test('BRO-8758: dirty + tracked + origin-moved aggregate is reset', () => {
+    assert.deepEqual(ciAggregateResetPaths({
+      dirtyPaths: [SPEND, 'data/audit/score-history.jsonl'],
+      originChangedPaths: [SPEND, 'data/audit/score-history.jsonl'],
+      aggregatePaths: CI_SINGLE_WRITER_AGGREGATES,
+    }), [SPEND]);
+  });
+
+  test('BRO-8758: an aggregate origin did not move, or an untracked one, is left alone', () => {
+    assert.deepEqual(ciAggregateResetPaths({
+      dirtyPaths: [SPEND, AGG], untrackedPaths: [AGG], originChangedPaths: [AGG],
+      aggregatePaths: CI_SINGLE_WRITER_AGGREGATES,
+    }), []);
+    assert.deepEqual(ciAggregateResetPaths({ dirtyPaths: [SPEND], originChangedPaths: [SPEND] }), []);
+  });
+}
