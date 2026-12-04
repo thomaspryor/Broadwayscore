@@ -170,7 +170,7 @@ For the recommended approach, write one row per choice that a user or the owner 
 
 Then:
 1. All OWNER CALL rows go into the single DECISION NEEDED block in Phase 6, each with your recommendation. Never split them across messages.
-2. DEFAULT rows are not hidden. Name the ones a reader would notice to the owner in one plain line, `Choices I made for you: <a>, <b>, <c>.`, so they can overrule without being asked.
+2. DEFAULT rows are not hidden. Name the ones a reader would notice to the owner in one plain line, `Choices I made for you: <a>, <b>, <c>.`, so they can overrule without being asked. Phrase each as a decision already taken ("month grouping"), never as pending ("waiting on you", "needs your call"): a pending-sounding default reads as an open question.
 3. Zero OWNER CALL rows is the normal outcome. Do not promote a DEFAULT to an owner question to be safe; the owner wants technical and reversible calls made for them.
 
 Save the table to `$PROB_FILE` so `/plan-review` can reuse it.
