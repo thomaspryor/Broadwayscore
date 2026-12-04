@@ -182,9 +182,10 @@
       "acquiredAt": "2026-12-04T01:38:34.722Z",
       "heartbeatAt": "2026-12-04T01:38:34.722Z",
       "expiresAt": "2026-12-07T01:38:34.722Z",
-      "status": "failed",
-      "statusAt": "2026-12-04T01:43:43.960Z",
-      "reason": "fetch deferred (pre-embargo direct-only window), retry at 2026-12-04T01:44:13.575Z: short page (0 chars) fetched direct-only"
+      "status": "drained",
+      "statusAt": "2026-12-04T03:55:07.451Z",
+      "reason": "sent to ingest-urls after the lane ended",
+      "drainCount": 1
     }
   }
 }
