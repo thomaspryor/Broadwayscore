@@ -335,33 +335,6 @@
     "queuedAt": "2026-12-03T15:52:16.058Z"
   },
   {
-    "conditionKey": "land-preexisting:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has it#886b9cdd9d",
-    "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
-    "description": "tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/job/linear-BRO-8737-mx83nrnb. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47218387739",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "test",
-        "value": "tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source [testCodeFailure]"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47218387739"
-      }
-    ],
-    "queuedAt": "2026-12-03T22:56:09.143Z"
-  },
-  {
     "conditionKey": "land-preexisting:tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSou#ad3822e302",
     "title": "Test red on main: hub shows with a closingDate carry a closingDateSource [testCodeFailure]",
     "description": "tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSource [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-8718-conditional-yes. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47221357463",
@@ -1358,5 +1331,63 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-04T22:14:11.386Z"
+  },
+  {
+    "conditionKey": "land:land/codex-bro-8770",
+    "title": "Landing blocked: lint-workflows red on land/codex-bro-8770",
+    "description": "land.yml did not land land/codex-bro-8770: the lint-workflows gate went red at e1495a8e6f. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47441989696",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/codex-bro-8770"
+      },
+      {
+        "name": "gate",
+        "value": "lint-workflows"
+      },
+      {
+        "name": "tip",
+        "value": "e1495a8e6f9bf32ebc23aedeafa7d03b2cb2bc8c"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47441989696"
+      }
+    ],
+    "queuedAt": "2026-12-04T23:14:48.466Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has it#886b9cdd9d",
+    "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
+    "description": "tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/codex-bro-8770. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47441989696",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47441989696"
+      }
+    ],
+    "queuedAt": "2026-12-04T23:14:48.997Z"
   }
 ]
