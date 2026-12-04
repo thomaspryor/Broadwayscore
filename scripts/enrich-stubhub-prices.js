@@ -20,7 +20,7 @@ const { loadShows, saveShows } = require('./lib/shows-write-guard');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 const { rotateDaily } = require('./lib/run-rotation');
-const { classifyStubhubPage, slugMatchesTitle, extractShowPrice, stubhubSearchUrl, redirectRewrite, withDeadline, FETCH_DEADLINE_MS, STUBHUB_FETCH_TIERS, MIN_REMAINING_MS_TO_START } = require('./lib/stubhub-redirect-guard');
+const { classifyStubhubPage, slugMatchesTitle, extractShowPrice, stubhubSearchUrl, redirectRewrite, clearsStoredPrice, withDeadline, FETCH_DEADLINE_MS, STUBHUB_FETCH_TIERS, MIN_REMAINING_MS_TO_START } = require('./lib/stubhub-redirect-guard');
 
 // The 4-min nightly budget finishes as few as 4 shows (BRO-8698), so each day
 // starts ~4 shows further on: every show is near the front within about 11
@@ -182,7 +182,7 @@ async function main() {
         // End page served in USD): clear that price. A day whose next listed
         // events happen to be elsewhere or unpriced keeps the stored price, so
         // it does not vanish and come back night to night.
-        const clearable = reason === 'wrong-currency' && shLink.priceFrom != null;
+        const clearable = clearsStoredPrice(show.market, reason) && shLink.priceFrom != null;
         log(`⚠ No ${show.market} price on page (${reason}; ${events} events, ${matched} in city)${clearable ? `, clearing stale ${shLink.priceFrom}` : ''}`);
         if (clearable) {
           if (!DRY_RUN) delete shLink.priceFrom;

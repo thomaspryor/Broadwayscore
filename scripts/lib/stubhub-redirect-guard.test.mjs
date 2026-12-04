@@ -221,3 +221,16 @@ test('a fetch that outlives its deadline fails that show instead of the whole ru
   const src = readFileSync(new URL('../enrich-stubhub-prices.js', import.meta.url), 'utf8');
   assert.match(src, /withDeadline\(fetchPage\(/);
 });
+
+test('a West End page with no GBP price drops the stored price; a Broadway page with none keeps it', () => {
+  assert.equal(guard.clearsStoredPrice('west-end', 'no-priced-event'), true);
+  assert.equal(guard.clearsStoredPrice('west-end', 'wrong-currency'), true);
+  assert.equal(guard.clearsStoredPrice('broadway', 'wrong-currency'), true);
+  assert.equal(guard.clearsStoredPrice('broadway', 'no-priced-event'), false);
+  // a page that did not show this city's events is no evidence either way
+  for (const r of ['no-events', 'no-event-in-city', 'other-act-events']) {
+    assert.equal(guard.clearsStoredPrice('west-end', r), false, r);
+  }
+  const src = readFileSync(new URL('../enrich-stubhub-prices.js', import.meta.url), 'utf8');
+  assert.match(src, /const clearable = clearsStoredPrice\(show\.market, reason\)/);
+});

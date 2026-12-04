@@ -229,6 +229,24 @@ function redirectRewrite(pageVerdict, priceReason) {
 }
 
 /**
+ * Should a stored price be dropped when the page loaded but gave no price?
+ * A currency mismatch always: the stored figure is in the wrong currency.
+ * For a non-USD market (West End) also a page with events in the city but no
+ * priced offer: StubHub serves our fetches in USD, so this script can never
+ * store a GBP price, and any stored one dates from the old rule that took the
+ * lowest price anywhere on the page (Phantom London "22" was a Kansas City
+ * parking pass). Mamma Mia's "8" and Wicked's "20" sat on the site because
+ * only 'wrong-currency' cleared (BRO-8716).
+ * @param {string} market - shows.json `market`
+ * @param {string} reason - extractShowPrice() reason
+ */
+function clearsStoredPrice(market, reason) {
+  if (reason === 'wrong-currency') return true;
+  const rule = MARKET_EVENTS[market];
+  return !!rule && rule.currency !== 'USD' && reason === 'no-priced-event';
+}
+
+/**
  * Resolve `promise`, or reject after `ms`. The providers' 45s timeouts are
  * socket-idle timeouts, so a response that trickles can run past them; a
  * show must still end inside MIN_REMAINING_MS_TO_START or the 5-minute step
@@ -251,6 +269,7 @@ module.exports = {
   FETCH_DEADLINE_MS,
   withDeadline,
   redirectRewrite,
+  clearsStoredPrice,
   MARKET_EVENTS,
   stubhubSearchUrl,
   extractShowPrice,
