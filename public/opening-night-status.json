@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T14:41:39.936Z",
+  "generatedAt": "2026-12-04T15:15:41.121Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -1904,25 +1904,25 @@
       "status": "open",
       "slug": "cinderella-buttons-undone-off-west-end",
       "thumbnail": "/images/shows/cinderella-buttons-undone-off-west-end-2026/thumbnail.webp",
-      "siteScore": null,
-      "liveScore": 84,
-      "scoreDrift": null,
-      "belowThreshold": true,
-      "reviewsNeeded": 3,
+      "siteScore": 92.3,
+      "liveScore": 92,
+      "scoreDrift": -0.29999999999999716,
+      "belowThreshold": false,
+      "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 2,
+      "total": 4,
       "t1": 0,
-      "t2": 0,
-      "t3": 2,
-      "positive": 2,
+      "t2": 1,
+      "t3": 3,
+      "positive": 4,
       "mixed": 0,
       "negative": 0,
       "readiness": {
         "ready": false,
         "reasons": [
-          "2/8 total",
+          "4/8 total",
           "T1:0/3",
-          "T2:0/2",
+          "T2:1/2",
           "hi-conf:2/6"
         ],
         "highConfidence": 2,
@@ -2029,10 +2029,6 @@
           "isDualMarket": false
         },
         {
-          "name": "The Reviews Hub",
-          "isDualMarket": false
-        },
-        {
           "name": "London Theatre",
           "isDualMarket": false
         },
@@ -2069,6 +2065,18 @@
           "m": 0,
           "n": 0,
           "bc": "waiting"
+        },
+        {
+          "t": "2026-12-04T15:15:41.121Z",
+          "rc": 4,
+          "s": 92.3,
+          "t1": 0,
+          "t2": 1,
+          "t3": 3,
+          "p": 4,
+          "m": 0,
+          "n": 0,
+          "bc": "waiting"
         }
       ]
     },
@@ -2082,23 +2090,23 @@
       "status": "open",
       "slug": "fourteen-again-off-west-end",
       "thumbnail": "/images/shows/fourteen-again-off-west-end-2026/thumbnail.webp",
-      "siteScore": 64.02,
-      "liveScore": 64,
-      "scoreDrift": -0.01999999999999602,
+      "siteScore": 65.49,
+      "liveScore": 65,
+      "scoreDrift": -0.4899999999999949,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 13,
+      "total": 15,
       "t1": 3,
       "t2": 3,
-      "t3": 7,
-      "positive": 7,
+      "t3": 9,
+      "positive": 9,
       "mixed": 3,
       "negative": 3,
       "readiness": {
         "ready": true,
         "reasons": [],
-        "highConfidence": 12,
+        "highConfidence": 14,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -2323,6 +2331,18 @@
           "t2": 3,
           "t3": 7,
           "p": 7,
+          "m": 3,
+          "n": 3,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-04T15:15:41.121Z",
+          "rc": 15,
+          "s": 65.49,
+          "t1": 3,
+          "t2": 3,
+          "t3": 9,
+          "p": 9,
           "m": 3,
           "n": 3,
           "bc": "waiting"
@@ -4099,23 +4119,23 @@
       "status": "open",
       "slug": "inter-alia",
       "thumbnail": "/images/shows/inter-alia-2026/thumbnail.webp",
-      "siteScore": 73.71,
-      "liveScore": 74,
-      "scoreDrift": 0.29000000000000625,
+      "siteScore": 73.17,
+      "liveScore": 73,
+      "scoreDrift": -0.1700000000000017,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 27,
+      "total": 26,
       "t1": 4,
       "t2": 15,
-      "t3": 8,
-      "positive": 21,
+      "t3": 7,
+      "positive": 20,
       "mixed": 3,
       "negative": 3,
       "readiness": {
         "ready": true,
         "reasons": [],
-        "highConfidence": 27,
+        "highConfidence": 26,
         "thresholds": {
           "minReviews": 12,
           "minT1": 3,
@@ -4512,6 +4532,18 @@
           "t2": 15,
           "t3": 8,
           "p": 21,
+          "m": 3,
+          "n": 3,
+          "bc": "complete"
+        },
+        {
+          "t": "2026-12-04T15:15:41.121Z",
+          "rc": 26,
+          "s": 73.17,
+          "t1": 4,
+          "t2": 15,
+          "t3": 7,
+          "p": 20,
           "m": 3,
           "n": 3,
           "bc": "complete"
