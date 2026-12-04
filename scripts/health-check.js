@@ -1879,7 +1879,8 @@ function checkQuality() {
       if (age > 48) {
         return { name, status: 'error', message: `Missed-broadcast snapshot is ${formatAge(age)} old (>48h) — the sweep itself has stopped running, so missed sends are going unreported again`, hint: 'Check the "Missed opening-night broadcast sweep" step in data-health-check.yml' };
       }
-      const { uncovered, covered } = summarizeMissedForHealth(snap);
+      const { uncovered, covered, agedOut } = summarizeMissedForHealth(snap);
+      const agedNote = agedOut ? `${agedOut} more past the two-day alert window were not sent on their own, per owner policy (the Sunday round-up carries them)` : '';
       const inFlight = countInFlightMissed(snap);
       const inFlightNote = inFlight ? `; ${inFlight} opened in the last 2 days and not emailed yet (inside their alert window)` : '';
       if (uncovered > 0) {
@@ -1888,7 +1889,7 @@ function checkQuality() {
       if (inFlight) {
         return { name, status: 'warn', message: `${inFlight} show(s) opened in the last 2 days and are not emailed yet (inside their alert window${covered ? `; ${covered} more were covered by a weekly round-up` : ''}, ${formatAge(age)} ago)`, hint: 'node scripts/check-missed-broadcasts.js --dry-run to list them' };
       }
-      return { name, status: 'pass', message: covered ? `No qualifying show was missed (${covered} reached subscribers via a weekly round-up rather than their own email, ${formatAge(age)} ago)` : `Every qualifying show reached subscribers (${formatAge(age)} ago)` };
+      return { name, status: 'pass', message: (covered ? `No qualifying show was missed (${covered} reached subscribers via a weekly round-up rather than their own email` : agedOut ? 'No show inside its alert window was missed (' : `Every qualifying show reached subscribers (`) + (agedNote ? `${covered ? '; ' : ''}${agedNote}` : '') + `, ${formatAge(age)} ago)` };
     }),
 
     // Stale announced-shows audit (BRO-2620, BRO-93). audit-stale-announced-

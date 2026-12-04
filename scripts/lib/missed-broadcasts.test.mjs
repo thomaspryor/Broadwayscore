@@ -419,7 +419,7 @@ test('summarizeMissedForHealth: round-up covered shows do not count as unreached
     { id: 'b', state: 'covered-by-roundup' },
     { id: 'c', state: 'never-drafted' },
   ] };
-  assert.deepStrictEqual(summarizeMissedForHealth(snap), { uncovered: 0, covered: 3, alertable: 0, agedOut: 1 }, 'a show past its alert window is round-up territory, never an open finding (BRO-8767)');
+  assert.deepStrictEqual(summarizeMissedForHealth(snap), { uncovered: 0, covered: 2, alertable: 0, agedOut: 1 }, 'a show past its alert window is round-up territory, never an open finding (BRO-8767)');
   assert.deepStrictEqual(summarizeMissedForHealth({ missedCount: 2, missed: [{ state: 'covered-by-roundup' }, { state: 'covered-by-roundup' }] }), { uncovered: 0, covered: 2, alertable: 0, agedOut: 0 });
   assert.deepStrictEqual(summarizeMissedForHealth({ missedCount: 4 }), { uncovered: 4, covered: 0, alertable: 0, agedOut: 0 }, 'older snapshot without a missed array keeps the raw count');
   assert.deepStrictEqual(summarizeMissedForHealth(null), { uncovered: 0, covered: 0, alertable: 0, agedOut: 0 });
@@ -432,7 +432,7 @@ test('summarizeMissedForHealth: counts alertable only over uncovered shows', () 
     { state: 'never-drafted', alertable: false },
     { state: 'covered-by-roundup', alertable: false },
   ] };
-  assert.deepStrictEqual(summarizeMissedForHealth(snap), { uncovered: 1, covered: 2, alertable: 1, agedOut: 1 });
+  assert.deepStrictEqual(summarizeMissedForHealth(snap), { uncovered: 1, covered: 1, alertable: 1, agedOut: 1 });
 });
 
 // --- BRO-5447: returning productions owe an email only if THIS run qualified ---
