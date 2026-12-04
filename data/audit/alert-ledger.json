@@ -42505,12 +42505,13 @@
       "firstSeen": "2026-11-11T15:05:44.026Z",
       "incidentOpenedAt": "2026-12-04T17:33:56.314Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-04T17:33:56.314Z",
+      "lastSeen": "2026-12-04T21:27:20.138Z",
       "lastNotifiedAt": "2026-12-04T17:33:56.314Z",
       "lastSurfacedAt": "2026-12-04T17:33:56.314Z",
       "notifyCount": 8,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/bro-7373-cost": {
       "status": "open",
@@ -45563,7 +45564,7 @@
       "linearIdentifier": null
     },
     "live-data-test:tests/unit/hub-closing-dates-live-data.test.mjs::open hub shows are not past a sourced closing date": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: open hub shows are not past a sourced closing date (tests/unit/hub-closing-dates-live-data.test.mjs)",
       "firstSeen": "2026-11-18T03:32:27.712Z",
@@ -45575,7 +45576,9 @@
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 3,
+      "resolvedAt": "2026-12-04T21:27:20.337Z",
+      "resolveReason": "live-data test green"
     },
     "pending-unrecoverable:the-good-thief-off-broadway-2026": {
       "status": "resolved",
@@ -49572,12 +49575,13 @@
       "firstSeen": "2026-11-23T14:53:31.566Z",
       "incidentOpenedAt": "2026-11-23T14:53:31.566Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-04T17:33:56.355Z",
+      "lastSeen": "2026-12-04T21:27:20.177Z",
       "lastNotifiedAt": "2026-12-04T17:33:56.355Z",
       "lastSurfacedAt": "2026-12-04T17:33:56.355Z",
       "notifyCount": 11,
       "cardId": null,
-      "linearIdentifier": "BRO-8344"
+      "linearIdentifier": "BRO-8344",
+      "silentRefires": 1
     },
     "land:land/bro-8150-fn-size-guard": {
       "status": "resolved",
@@ -52774,7 +52778,7 @@
       "resolvedAt": "2026-11-29T02:30:34.986Z"
     },
     "live-data-test:tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSource": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: hub shows with a closingDate carry a closingDateSource (tests/unit/hub-closing-dates-live-data.test.mjs)",
       "firstSeen": "2026-11-29T01:27:33.964Z",
@@ -52785,7 +52789,9 @@
       "lastSurfacedAt": "2026-12-01T15:13:18.959Z",
       "notifyCount": 6,
       "cardId": null,
-      "linearIdentifier": "BRO-8608"
+      "linearIdentifier": "BRO-8608",
+      "resolvedAt": "2026-12-04T21:27:20.354Z",
+      "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/tour-runtime-coverage.test.mjs::every national tour has a runtime, or is a documented gap": {
       "status": "resolved",
@@ -53375,12 +53381,13 @@
       "firstSeen": "2026-11-30T21:59:24.931Z",
       "incidentOpenedAt": "2026-11-30T21:59:24.931Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-04T17:33:56.097Z",
+      "lastSeen": "2026-12-04T21:27:19.962Z",
       "lastNotifiedAt": "2026-12-04T17:33:56.097Z",
       "lastSurfacedAt": "2026-12-03T10:50:27.410Z",
       "notifyCount": 5,
       "cardId": null,
-      "linearIdentifier": "BRO-8724"
+      "linearIdentifier": "BRO-8724",
+      "silentRefires": 1
     },
     "tour-page-audit:stops-after-closing": {
       "status": "resolved",
@@ -53638,12 +53645,13 @@
       "firstSeen": "2026-12-01T11:13:53.851Z",
       "incidentOpenedAt": "2026-12-01T11:13:53.851Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-04T17:33:49.301Z",
+      "lastSeen": "2026-12-04T21:27:19.624Z",
       "lastNotifiedAt": "2026-12-04T17:33:49.301Z",
       "lastSurfacedAt": "2026-12-04T17:33:49.301Z",
       "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": "BRO-8777"
+      "linearIdentifier": "BRO-8777",
+      "silentRefires": 1
     },
     "pending-unrecoverable:the-jungle-book-west-end-2026": {
       "status": "resolved",
@@ -54622,12 +54630,13 @@
       "firstSeen": "2026-12-03T04:10:31.087Z",
       "incidentOpenedAt": "2026-12-03T04:10:31.087Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-04T17:33:56.334Z",
+      "lastSeen": "2026-12-04T21:27:20.156Z",
       "lastNotifiedAt": "2026-12-04T17:33:56.334Z",
       "lastSurfacedAt": "2026-12-04T17:33:56.334Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land-preexisting:tests/unit/serp-discovery-backfill.test.mjs::rosie-odonnell-common-knowledge-off-broadway-2026 keeps#3449a5b695": {
       "status": "open",
@@ -54997,13 +55006,13 @@
       "firstSeen": "2026-12-04T05:49:35.336Z",
       "incidentOpenedAt": "2026-12-04T05:49:35.336Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-04T17:33:49.279Z",
+      "lastSeen": "2026-12-04T21:27:19.599Z",
       "lastNotifiedAt": "2026-12-04T05:49:35.336Z",
       "lastSurfacedAt": "2026-12-04T05:49:35.336Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land:land/codex-bro-8750": {
       "status": "open",
