@@ -63,6 +63,11 @@ on:
         required: false
         type: string
         default: ''
+      embargo_shot:
+        description: 'BRO-8772: dispatched by the press-night clock at the embargo; runs in its own concurrency group so it does not queue behind a running poller'
+        required: false
+        type: boolean
+        default: false
       fast_path:
         description: 'Inline rebuild+deploy after scoring (skips separate rebuild-reviews.yml dispatch)'
         required: false
@@ -97,7 +102,10 @@ concurrency:
   # 36511035811's "dropped _pending stubs" abort was a rename-detection false
   # positive in the survival check (fixed there with --no-renames), not a
   # lost write.
-  group: opening-night-poller-${{ inputs.show_id || inputs.market || 'auto-discovery' }}
+  # BRO-8772: the embargo shot (one per show-night, from press-night-clock.yml) gets its own group so it starts at the
+  # embargo instead of queueing ~58 min behind the orchestrator's poller. At most two pollers per show then; pushes go
+  # through push-with-retry.sh like every other concurrent writer.
+  group: opening-night-poller-${{ inputs.show_id || inputs.market || 'auto-discovery' }}${{ inputs.embargo_shot && '-embargo-shot' || '' }}
   cancel-in-progress: false
 
 jobs:

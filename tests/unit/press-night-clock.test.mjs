@@ -129,10 +129,10 @@ test('workflow uses the CLI sleep plan, chunked sleeps and a bounded replan loop
 
 test('BRO-6858: a Broadway night plans preflights at -24h and -3h, each with its own key and late bound', () => {
   const ev = noSweep(planKicks(SHOWS, T('2026-11-07T12:00:00Z'))).filter((x) => x.showId === 'a-nov8');
-  // BRO-7779: plus the early (ek, -4h30) and tail (tk, +1h50) orchestrator runs.
+  // BRO-7779: plus the early (ek, -4h30) and tail (tk, +1h50) orchestrator runs; BRO-8772: and the embargo shot (es1, -1 min).
   assert.deepEqual(ev.map((x) => [x.kind, new Date(x.kickAtMs).toISOString()]), [
     ['pf24', '2026-11-08T03:00:00.000Z'], ['ek', '2026-11-08T22:30:00.000Z'], ['pf3', '2026-11-09T00:00:00.000Z'],
-    ['kick', '2026-11-09T01:00:00.000Z'], ['tk', '2026-11-09T04:50:00.000Z'],
+    ['kick', '2026-11-09T01:00:00.000Z'], ['es1', '2026-11-09T02:59:00.000Z'], ['tk', '2026-11-09T04:50:00.000Z'],
   ]);
   // A fired preflight never suppresses the kick (the reviewer's blocker: one shared key would have).
   const fired = [kickKey('a-nov8', '2026-11-08', 'pf24'), kickKey('a-nov8', '2026-11-08', 'pf3'), kickKey('a-nov8', '2026-11-08', 'ek')];
@@ -140,11 +140,11 @@ test('BRO-6858: a Broadway night plans preflights at -24h and -3h, each with its
   // A clock re-seeded at -2h does not run the stale -24h preflight, only the -3h one (still inside its bound).
   // ek is past its bound (-2h40) by then: the kick covers that stretch.
   const late = noSweep(planKicks(SHOWS.slice(1, 2), T('2026-11-09T01:00:00Z'))).map((x) => x.kind);
-  assert.deepEqual(late, ['pf3', 'kick', 'tk']);
-  assert.deepEqual(noSweep(planKicks(SHOWS.slice(1, 2), T('2026-11-09T02:30:00Z'))).map((x) => x.kind), ['kick', 'tk']);
+  assert.deepEqual(late, ['pf3', 'kick', 'es1', 'tk']);
+  assert.deepEqual(noSweep(planKicks(SHOWS.slice(1, 2), T('2026-11-09T02:30:00Z'))).map((x) => x.kind), ['kick', 'es1', 'tk']);
   // BRO-7779: Off-Broadway gets the same night plan (it had the kick only).
   assert.deepEqual(noSweep(planKicks([show('ob', '2026-11-04', 'off-broadway')], T('2026-11-03T12:00:00Z'), { categories: ['off-broadway'] })).map((x) => x.kind),
-    ['pf24', 'ek', 'pf3', 'kick', 'tk']);
+    ['pf24', 'ek', 'pf3', 'kick', 'es1', 'tk']);
 });
 
 test('BRO-6858: confirmKick also matches the kind, so a woken preflight never fires the kick or the reverse', () => {

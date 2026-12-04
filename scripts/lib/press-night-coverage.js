@@ -44,6 +44,8 @@ function collectorsFor(show, { preembargo = false, laneRuns = true, categories =
       if (clock.dedupedBy(k.kind, k.kickAtMs, starts)) continue;
       intervals.push({ fromMs: k.kickAtMs, toMs: k.kickAtMs + clock.runMinutes(k.kind, t.embargoMs, k.kickAtMs) * MIN, who: `orchestrator:${k.kind}` });
     }
+    // BRO-8772: 'embargo-shot' adds no interval on purpose: it is one extra poller run at the embargo, on top of the
+    // orchestrator coverage, and must never mask a gap in that coverage.
     else if (a.action === 'sweep') intervals.push({ fromMs: k.kickAtMs, toMs: k.kickAtMs + SWEEP_RUN_MIN * MIN, who: `sweep:${k.kind}` });
   }
   if (laneRuns) {
