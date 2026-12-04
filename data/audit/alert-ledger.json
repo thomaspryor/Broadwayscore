@@ -9988,16 +9988,15 @@
     "priority-queue:overdue": {
       "status": "open",
       "disposition": "digest",
-      "title": "Overdue P0/P1 queue: 7 P0 older than 24h, 94 P1 older than 7d",
+      "title": "Overdue P0/P1 queue: 8 P0 older than 24h, 95 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-03T00:45:12.668Z",
-      "lastNotifiedAt": "2026-12-02T21:41:14.715Z",
+      "lastSeen": "2026-12-04T02:58:01.462Z",
+      "lastNotifiedAt": "2026-12-04T02:58:01.462Z",
       "lastSurfacedAt": "2026-12-01T15:55:54.942Z",
-      "notifyCount": 60,
+      "notifyCount": 61,
       "cardId": null,
-      "linearIdentifier": "BRO-5613",
-      "silentRefires": 1
+      "linearIdentifier": "BRO-5613"
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -17848,7 +17847,7 @@
       "resolvedAt": "2026-10-25T07:44:10.475Z"
     },
     "guard-audit:bd-web_unlocker2": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Spend guard bd-circuit-breaker-web_unlocker2: cap drift",
       "firstSeen": "2026-10-14T02:46:56.661Z",
@@ -17858,7 +17857,8 @@
       "lastSurfacedAt": "2026-12-03T01:15:09.079Z",
       "notifyCount": 9,
       "cardId": null,
-      "linearIdentifier": "BRO-8305"
+      "linearIdentifier": "BRO-8305",
+      "resolvedAt": "2026-12-04T03:31:30.109Z"
     },
     "land:land/bro-5261-s5-retro-fixes": {
       "status": "resolved",
@@ -30229,7 +30229,7 @@
       "resolveReason": "no rejected-but-verified review and no unqueued out-of-band score"
     },
     "coverage-holes:dog-mom-off-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "dog-mom-off-west-end-2026: 1 review(s) need a decision (rejected real review or score outside the critic's rating)",
       "firstSeen": "2026-10-29T09:06:41.586Z",
@@ -30239,7 +30239,9 @@
       "lastSurfacedAt": "2026-10-30T08:42:28.455Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-04T02:59:19.805Z",
+      "resolveReason": "show aged out of the recent window and has no B/F/G row (BRO-8250)"
     },
     "land:land/bro-6208-rekey-fix": {
       "status": "resolved",
@@ -35282,7 +35284,7 @@
       "resolveReason": "health-check row passing"
     },
     "coverage-holes:tosca-off-broadway-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "tosca-off-broadway-2026: 1 review(s) need a decision (rejected real review, score outside the critic's rating, or a teaser double-counting a critic)",
       "firstSeen": "2026-11-01T14:15:28.863Z",
@@ -35292,7 +35294,9 @@
       "lastSurfacedAt": "2026-11-14T09:08:13.733Z",
       "notifyCount": 14,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-04T02:59:19.834Z",
+      "resolveReason": "show aged out of the recent window and has no B/F/G row (BRO-8250)"
     },
     "land:land/bro-6737-video-clean": {
       "status": "resolved",
@@ -39392,9 +39396,11 @@
       "lastSurfacedAt": "2026-12-03T04:10:30.541Z",
       "notifyCount": 15,
       "cardId": null,
-      "linearIdentifier": "BRO-8639",
+      "linearIdentifier": null,
       "resolvedAt": "2026-12-03T08:41:41.523Z",
-      "resolveReason": "live-data test green"
+      "resolveReason": "live-data test green",
+      "sweptTracker": "BRO-8639",
+      "notifyCountAtRelease": 15
     },
     "live-data-test:tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its raw name (BRO-7047)": {
       "status": "resolved",
@@ -40379,13 +40385,12 @@
       "title": "Same-critic outlet pairs: 1 show/critic pair counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-11-09T09:57:37.244Z",
-      "lastSeen": "2026-12-03T00:45:51.951Z",
-      "lastNotifiedAt": "2026-12-02T21:42:27.286Z",
+      "lastSeen": "2026-12-04T03:00:11.766Z",
+      "lastNotifiedAt": "2026-12-04T03:00:11.766Z",
       "lastSurfacedAt": null,
-      "notifyCount": 24,
+      "notifyCount": 25,
       "cardId": null,
-      "linearIdentifier": "BRO-7207",
-      "silentRefires": 1
+      "linearIdentifier": "BRO-7207"
     },
     "default-critic-diversity:unflagged": {
       "status": "resolved",
@@ -42904,15 +42909,14 @@
       "title": "Star-band drift: 1 published score outside the critic's own rating",
       "firstSeen": "2026-11-12T10:00:07.652Z",
       "incidentOpenedAt": "2026-11-30T11:44:59.666Z",
-      "lastSeen": "2026-12-03T00:45:47.552Z",
-      "lastNotifiedAt": "2026-12-02T21:42:18.767Z",
+      "lastSeen": "2026-12-04T03:00:02.869Z",
+      "lastNotifiedAt": "2026-12-04T03:00:02.869Z",
       "lastSurfacedAt": null,
-      "notifyCount": 9,
+      "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": "BRO-8552",
       "notifyCountAtRelease": 6,
-      "sweptTracker": "BRO-7956",
-      "silentRefires": 1
+      "sweptTracker": "BRO-7956"
     },
     "land:land/job/linear-BRO-7401-mwdddk9w": {
       "status": "resolved",
@@ -45032,7 +45036,7 @@
       "resolveReason": "absent"
     },
     "coverage-holes:hamlet-hail-to-the-thief-off-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "hamlet-hail-to-the-thief-off-west-end-2026: 1 review(s) need a decision (rejected real review, score outside the critic's rating, or a teaser double-counting a critic)",
       "firstSeen": "2026-11-17T10:50:10.404Z",
@@ -45042,7 +45046,9 @@
       "lastSurfacedAt": "2026-11-24T12:35:22.820Z",
       "notifyCount": 9,
       "cardId": null,
-      "linearIdentifier": "BRO-8250"
+      "linearIdentifier": "BRO-8250",
+      "resolvedAt": "2026-12-04T02:59:19.861Z",
+      "resolveReason": "show aged out of the recent window and has no B/F/G row (BRO-8250)"
     },
     "feedback-outcomes:2026-11-17T02:54:55.352846+00:00": {
       "status": "resolved",
@@ -49417,7 +49423,7 @@
       "resolveReason": "absent"
     },
     "coverage-holes:jenufa-off-broadway-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "jenufa-off-broadway-2026: 1 review(s) need a decision (rejected real review, score outside the critic's rating, or a teaser double-counting a critic)",
       "firstSeen": "2026-11-23T10:58:32.528Z",
@@ -49428,7 +49434,9 @@
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-04T02:59:19.887Z",
+      "resolveReason": "show aged out of the recent window and has no B/F/G row (BRO-8250)"
     },
     "coverage-holes:fantasma-off-broadway-2026": {
       "status": "resolved",
@@ -49446,7 +49454,7 @@
       "resolveReason": "no rejected-but-verified review, no unqueued out-of-band score and no double-counted teaser"
     },
     "step-timeout-headroom:near-cap": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Opening-night timeout headroom: 1 step near its timeout cap",
       "firstSeen": "2026-11-23T10:59:47.139Z",
@@ -49457,7 +49465,9 @@
       "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": "BRO-8130",
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-04T03:01:05.516Z",
+      "resolveReason": "every opening-night step is under its headroom threshold"
     },
     "provider-spend:attribution-gap:scrapingbee": {
       "status": "open",
@@ -53271,7 +53281,7 @@
       "silentRefires": 2
     },
     "url-place-included:unjudged": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "1 included review whose url names another place have no fresh content verdict",
       "firstSeen": "2026-11-30T11:45:07.860Z",
@@ -53281,8 +53291,12 @@
       "lastSurfacedAt": null,
       "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": "BRO-8553",
-      "silentRefires": 1
+      "linearIdentifier": null,
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-04T03:00:10.711Z",
+      "resolveReason": "every url-place hit has a fresh verdict",
+      "sweptTracker": "BRO-8553",
+      "notifyCountAtRelease": 3
     },
     "url-place-included:contradicted": {
       "status": "open",
@@ -53290,13 +53304,12 @@
       "title": "3 included reviews judged \"right production\" while the url names another place",
       "firstSeen": "2026-11-30T11:45:11.173Z",
       "incidentOpenedAt": "2026-11-30T11:45:11.173Z",
-      "lastSeen": "2026-12-03T00:45:51.526Z",
-      "lastNotifiedAt": "2026-12-02T21:42:26.443Z",
+      "lastSeen": "2026-12-04T03:00:10.739Z",
+      "lastNotifiedAt": "2026-12-04T03:00:10.739Z",
       "lastSurfacedAt": null,
-      "notifyCount": 3,
+      "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": "BRO-8554",
-      "silentRefires": 1
+      "linearIdentifier": "BRO-8554"
     },
     "land:land/bro-8561-newsletter-owner-edits": {
       "status": "resolved",
@@ -54184,9 +54197,11 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-8675",
+      "linearIdentifier": null,
       "resolvedAt": "2026-12-03T17:00:05.245Z",
-      "resolveReason": "BRO-6157: opening-digest delivered again on 2026-12-02"
+      "resolveReason": "BRO-6157: opening-digest delivered again on 2026-12-02",
+      "sweptTracker": "BRO-8675",
+      "notifyCountAtRelease": 1
     },
     "opening-night-remediation-exhausted-t1-missing:inter-alia-2026": {
       "status": "open",
@@ -54398,13 +54413,12 @@
       "title": "jumpers-off-west-end-2026: 1 review(s) need a decision (rejected real review, score outside the critic's rating, or a teaser double-counting a critic)",
       "firstSeen": "2026-12-02T21:41:34.688Z",
       "incidentOpenedAt": "2026-12-02T21:41:34.688Z",
-      "lastSeen": "2026-12-03T00:45:23.005Z",
-      "lastNotifiedAt": "2026-12-02T21:41:34.688Z",
-      "lastSurfacedAt": "2026-12-02T21:41:34.688Z",
-      "notifyCount": 1,
+      "lastSeen": "2026-12-04T02:59:20.088Z",
+      "lastNotifiedAt": "2026-12-04T02:59:20.088Z",
+      "lastSurfacedAt": "2026-12-04T02:59:20.088Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 1
+      "linearIdentifier": null
     },
     "land:land/bro-8693-status-dash": {
       "status": "resolved",
@@ -54625,8 +54639,10 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-8720",
-      "resolvedAt": "2026-12-03T08:19:44.226Z"
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-03T08:19:44.226Z",
+      "sweptTracker": "BRO-8720",
+      "notifyCountAtRelease": 1
     },
     "opening-night-lane-summary:sacrifices-the-musical-off-broadway-2026:2026-12-02": {
       "status": "open",
@@ -54812,6 +54828,32 @@
       "lastSeen": "2026-12-04T01:46:02.603Z",
       "lastNotifiedAt": "2026-12-04T01:46:02.603Z",
       "lastSurfacedAt": "2026-12-04T01:46:02.603Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "coverage-holes:dick-whittington-and-his-cat-off-west-end-2026": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "dick-whittington-and-his-cat-off-west-end-2026: 1 review(s) need a decision (rejected real review, score outside the critic's rating, or a teaser double-counting a critic)",
+      "firstSeen": "2026-12-04T02:59:20.304Z",
+      "incidentOpenedAt": "2026-12-04T02:59:20.304Z",
+      "lastSeen": "2026-12-04T02:59:20.304Z",
+      "lastNotifiedAt": "2026-12-04T02:59:20.304Z",
+      "lastSurfacedAt": "2026-12-04T02:59:20.304Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "coverage-holes:other-bodies-off-broadway-2026": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "other-bodies-off-broadway-2026: 1 review(s) need a decision (rejected real review, score outside the critic's rating, or a teaser double-counting a critic)",
+      "firstSeen": "2026-12-04T02:59:20.438Z",
+      "incidentOpenedAt": "2026-12-04T02:59:20.438Z",
+      "lastSeen": "2026-12-04T02:59:20.438Z",
+      "lastNotifiedAt": "2026-12-04T02:59:20.438Z",
+      "lastSurfacedAt": "2026-12-04T02:59:20.438Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
