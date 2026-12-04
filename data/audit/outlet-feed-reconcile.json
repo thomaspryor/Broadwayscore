@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T06:17:25.629Z",
+  "generatedAt": "2026-12-04T07:12:31.425Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -116,10 +116,6 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
@@ -138,9 +134,13 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1006,
+  "itemsScanned": 1012,
   "matchedGaps": 3,
   "possibleGaps": 2,
   "gaps": [
