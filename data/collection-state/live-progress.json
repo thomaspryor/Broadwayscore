@@ -1,19 +1,70 @@
 {
-  "updatedAt": "2026-12-04T19:29:11.636Z",
-  "processed": 2,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-04T19:54:17.427Z",
+  "processed": 157,
+  "failed": 103,
+  "successRate": "60.4%",
   "tierBreakdown": {
-    "playwright": 2,
+    "playwright": 125,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 3,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 17,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "archiveToday": 10,
+    "archive": 12
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 3,
+  "recentActivity": [
+    {
+      "t": "2026-12-04T18:21:41.962Z",
+      "event": "bb-session",
+      "session": "b69b3c0f",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-04T18:21:42.849Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-04T18:22:01.965Z",
+      "event": "bb-session",
+      "session": "da58d908",
+      "url": "https://www.nytimes.com/2026/11/28/theater/jungle-book-national-theatre-indhu-ru"
+    },
+    {
+      "t": "2026-12-04T18:22:02.793Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-04T19:24:30.747Z",
+      "event": "bb-session",
+      "session": "fe89b219",
+      "url": "http://theater2.nytimes.com/2005/11/07/theater/reviews/07jers.html"
+    },
+    {
+      "t": "2026-12-04T19:24:31.656Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-04T19:27:53.629Z",
+      "event": "bb-session",
+      "session": "fc4929ef",
+      "url": "https://bachtrack.com/de_DE/review-samson-dalila-hilley-akhmetshina-metropolitan"
+    },
+    {
+      "t": "2026-12-04T19:53:43.039Z",
+      "event": "bb-session",
+      "session": "aed4c23d",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-04T19:53:43.883Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    }
+  ]
 }
