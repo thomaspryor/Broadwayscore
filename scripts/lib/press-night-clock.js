@@ -52,6 +52,9 @@ const KINDS = {
   // BRO-7160 post-lane review sweep (scripts/lib/post-lane-sweep.js SWEEP_SLOTS/VERIFY_SLOT): after the lane releases
   // at about +4h, one targeted poller run at +4h15, +5h15 and +6h15, then a verify at +7h30. Negative lead = after
   // embargo. Each slot stays fireable until the next one is due; the last sweep and the verify until about +12h.
+  // BRO-8772: the embargo shot. One targeted poller run at embargo -1 min (embargo_shot=true, its own concurrency group) so
+  // reviews are ingested within minutes of the drop instead of at the next orchestrator poller start. Fires up to +9 min.
+  es1: { leadMin: 1, lateMin: 10, categories: null },
   sw1: { leadMin: -255, lateMin: 60, categories: null },
   sw2: { leadMin: -315, lateMin: 60, categories: null },
   sw3: { leadMin: -375, lateMin: 345, categories: null },
@@ -67,6 +70,7 @@ const KINDS = {
 function kindAction(kind, category) {
   if (/^sw/.test(kind)) return { action: 'sweep', market: null };
   if (/^pf/.test(kind)) return { action: 'preflight', market: null };
+  if (kind === 'es1') return MARKET_FOR[category] ? { action: 'embargo-shot', market: MARKET_FOR[category] } : { action: 'none', market: null };
   if ((kind === 'kick' || kind === 'ek' || kind === 'tk') && MARKET_FOR[category]) {
     return { action: 'orchestrator', market: MARKET_FOR[category] };
   }
