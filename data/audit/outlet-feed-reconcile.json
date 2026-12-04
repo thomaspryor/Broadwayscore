@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T08:45:26.174Z",
+  "generatedAt": "2026-12-04T09:46:49.990Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -116,14 +116,47 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
+    },
+    {
+      "outletId": "cote-notices",
+      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+    },
+    {
+      "outletId": "theartsdispatch",
+      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+    },
+    {
+      "outletId": "rolandcat",
+      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+    },
+    {
+      "outletId": "matineemouse",
+      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1034,
-  "matchedGaps": 3,
+  "itemsScanned": 1002,
+  "matchedGaps": 4,
   "possibleGaps": 2,
   "gaps": [
+    {
+      "showId": "jack-and-the-beanstalk-off-west-end-2026",
+      "title": "Jack and The Beanstalk",
+      "level": "matched",
+      "outletId": "the-spy-in-the-stalls",
+      "url": "https://thespyinthestalls.com/2026/12/jack-and-the-beanstalk-4/",
+      "headline": "JACK AND THE BEANSTALK★★★★Hackney Empire",
+      "publishDate": "2026-12-04"
+    },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",
