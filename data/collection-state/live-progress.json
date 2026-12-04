@@ -1,37 +1,31 @@
 {
-  "updatedAt": "2026-12-04T07:38:45.780Z",
-  "processed": 48,
-  "failed": 7,
-  "successRate": "87.3%",
+  "updatedAt": "2026-12-04T08:13:18.585Z",
+  "processed": 3,
+  "failed": 4,
+  "successRate": "42.9%",
   "tierBreakdown": {
-    "playwright": 40,
+    "playwright": 2,
     "amp": 0,
     "browserbase": 1,
     "directCookies": 0,
-    "scrapingdog": 2,
+    "scrapingdog": 0,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 2,
-    "archive": 8
+    "brightdata": 1,
+    "archiveToday": 0,
+    "archive": 0
   },
-  "browserbaseSessions": 2,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
-      "t": "2026-12-04T06:35:19.315Z",
+      "t": "2026-12-04T08:13:07.568Z",
       "event": "bb-session",
-      "session": "7b40aa53",
-      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+      "session": "38e4355b",
+      "url": "https://www.washingtonpost.com/entertainment/theater/2026/12/02/cult-love-round-"
     },
     {
-      "t": "2026-12-04T06:35:20.188Z",
+      "t": "2026-12-04T08:13:08.540Z",
       "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-04T07:33:40.515Z",
-      "event": "bb-session",
-      "session": "d6c7d4a9",
-      "url": "https://bachtrack.com/de_DE/review-samson-dalila-hilley-akhmetshina-metropolitan"
+      "domain": "washingtonpost.com"
     }
   ]
 }
