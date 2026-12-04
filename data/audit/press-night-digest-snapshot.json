@@ -1,30 +1,32 @@
 {
-  "generatedAt": "2026-12-04T05:44:37.823Z",
+  "generatedAt": "2026-12-04T09:59:43.435Z",
   "night": "2026-12-03",
   "counts": {
     "total": 3,
     "passed": 0,
-    "failed": 0,
-    "notGraded": 3
+    "failed": 1,
+    "notGraded": 2
   },
   "lines": [
+    {
+      "verdict": "FAIL",
+      "line": "Imitation of Life: published by the regular pipeline; no reviews held to the night. Failed."
+    },
     {
       "verdict": "UNKNOWN",
       "line": "Jack and The Beanstalk: not graded, no reviews were published overnight."
     },
     {
-      "verdict": "PENDING",
-      "line": "Imitation of Life: not graded yet, still being checked."
-    },
-    {
-      "verdict": "PENDING",
-      "line": "Kilgallen: not graded yet, still being checked."
+      "verdict": "UNKNOWN",
+      "line": "Kilgallen: published by the new lane; 3 of 3 reviews live by 12:00am. Not graded: could not check the critics list at the 2-hour mark or which reviews came in that night."
     }
   ],
   "scoreboard": {
-    "graded": 31,
+    "graded": 32,
     "passed": 6,
     "passedOnOwn": 4
   },
-  "missFirstSeen": {}
+  "missFirstSeen": {
+    "imitation-of-life-off-broadway-2026|2026-12-03|review:other": "2026-12-04T09:59:43.435Z"
+  }
 }
