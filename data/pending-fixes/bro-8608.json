@@ -1,0 +1,28 @@
+{
+  "issueNumber": "bro-8608",
+  "planId": "de815e1f-11b7-49b9-a8bf-26fbde829338",
+  "status": "pending",
+  "createdAt": "2026-12-04T17:00:02.698Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Source August Rush closing date to the Old Globe production page",
+    "steps": [
+      "shows.json: august-rush-regional-2027.closingDateSource"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "august-rush-regional-2027",
+        "field": "closingDateSource",
+        "oldValue": null,
+        "newValue": "The Old Globe production page (https://www.theoldglobe.org/pdp/27-season/august-rush/)",
+        "description": "shows.json: august-rush-regional-2027.closingDateSource"
+      }
+    ]
+  }
+}
