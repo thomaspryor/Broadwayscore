@@ -1,51 +1,13 @@
 {
-  "generatedAt": "2026-12-03T23:50:37.912Z",
+  "generatedAt": "2026-12-04T02:01:52.261Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 376,
-  "clean": 374,
-  "defective": 2,
-  "byType": {
-    "score-drift": 1,
-    "missing-from-prod": 1
-  },
-  "shows": [
-    {
-      "showId": "dick-whittington-and-his-cat-off-west-end-2026",
-      "title": "Dick Whittington And His Cat",
-      "openingDate": "2026-11-28",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: jupiterhadley"
-        }
-      ],
-      "missingFromProd": [
-        "jupiterhadley"
-      ],
-      "localCount": 8,
-      "deployedCount": 7,
-      "firstDefectAt": "2026-12-03T23:50:31.395Z"
-    },
-    {
-      "showId": "inter-alia-2026",
-      "title": "Inter Alia",
-      "openingDate": "2026-12-01",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 73.27 vs local 72.86 (Δ0.41)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 24,
-      "deployedCount": 25,
-      "firstDefectAt": "2026-12-03T23:50:31.395Z"
-    }
-  ],
+  "checked": 372,
+  "clean": 372,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
