@@ -1,47 +1,23 @@
 {
   "processed": [
-    "jack-and-the-beanstalk-off-west-end-2026/thestage--the-stage.json",
-    "fourteen-again-off-west-end-2026/londonlivinglarge--unknown.json",
-    "13-going-on-30-toronto-regional-2026/broadwayworld--michael-major.json"
+    "elektra-off-broadway-2026/theater-scene--unknown.json"
   ],
-  "failed": [
-    "jack-and-the-beanstalk-off-west-end-2026/elementaltheatre--unknown.json",
-    "jack-and-the-beanstalk-off-west-end-2026/theatreandtonic--eleanor-bywater.json",
-    "jack-and-the-beanstalk-off-west-end-2026/whatsonstage--alex-wood.json",
-    "wilderness-generation-regional-2026/washpost--thomas-floyd.json"
-  ],
+  "failed": [],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "jack-and-the-beanstalk-off-west-end-2026/thestage--the-stage.json",
-      "fourteen-again-off-west-end-2026/londonlivinglarge--unknown.json"
+      "elektra-off-broadway-2026/theater-scene--unknown.json"
     ],
     "amp": [],
-    "browserbase": [
-      "data/review-texts/wilderness-generation-regional-2026/washpost--thomas-floyd.json"
-    ],
+    "browserbase": [],
     "directCookies": [],
     "scrapingdog": [],
     "scrapingbee": [],
-    "brightdata": [
-      "13-going-on-30-toronto-regional-2026/broadwayworld--michael-major.json"
-    ],
+    "brightdata": [],
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-04T08:11:09.408Z",
-  "lastProcessed": "wilderness-generation-regional-2026/washpost--thomas-floyd.json",
-  "log": [
-    {
-      "t": "2026-12-04T08:13:07.568Z",
-      "event": "bb-session",
-      "session": "38e4355b",
-      "url": "https://www.washingtonpost.com/entertainment/theater/2026/12/02/cult-love-round-"
-    },
-    {
-      "t": "2026-12-04T08:13:08.540Z",
-      "event": "bb-cookie-inject",
-      "domain": "washingtonpost.com"
-    }
-  ]
+  "startTime": "2026-12-04T08:25:10.199Z",
+  "lastProcessed": "elektra-off-broadway-2026/theater-scene--unknown.json",
+  "log": []
 }
