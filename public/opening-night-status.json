@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T21:35:47.377Z",
+  "generatedAt": "2026-12-04T22:40:54.120Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -1285,28 +1285,28 @@
       "status": "open",
       "slug": "jack-and-the-beanstalk-off-west-end",
       "thumbnail": "/images/shows/jack-and-the-beanstalk-off-west-end-2026/thumbnail.webp",
-      "siteScore": 70.42,
-      "liveScore": 70,
-      "scoreDrift": -0.4200000000000017,
+      "siteScore": 84.49,
+      "liveScore": 84,
+      "scoreDrift": -0.4899999999999949,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 4,
+      "total": 6,
       "t1": 0,
       "t2": 1,
-      "t3": 3,
-      "positive": 3,
+      "t3": 5,
+      "positive": 6,
       "mixed": 0,
-      "negative": 1,
+      "negative": 0,
       "readiness": {
         "ready": false,
         "reasons": [
-          "4/8 total",
+          "6/8 total",
           "T1:0/3",
           "T2:1/2",
-          "hi-conf:3/6"
+          "hi-conf:4/6"
         ],
-        "highConfidence": 3,
+        "highConfidence": 4,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -1565,6 +1565,18 @@
           "p": 3,
           "m": 0,
           "n": 1,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-04T22:40:54.120Z",
+          "rc": 6,
+          "s": 84.49,
+          "t1": 0,
+          "t2": 1,
+          "t3": 5,
+          "p": 6,
+          "m": 0,
+          "n": 0,
           "bc": "waiting"
         }
       ]
