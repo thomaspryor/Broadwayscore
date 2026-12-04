@@ -66,7 +66,9 @@ const INDEX_METHODS = new Set(['WAYBACK_CDX', 'COMMON_CRAWL']);
  * out, or a "partial" where most queries answered, url-find-method-health isMostlyAnswered).
  * v3 (2026-12-04 sweep): 65 of 88 Common Crawl and 58 of 75 Wayback failures in the first
  * sweep hour were breaker skips; excluding them meant a review could never qualify while the
- * archive stayed down. Down nights count, but only for a review with at least one 'sent' night.
+ * archive stayed down. Down nights count, but only for a review refused on INDEX_MIN_SENT_NIGHTS
+ * different nights itself: the breaker is global per method, so a down night alone says
+ * nothing about this outlet (review 2026-12-04).
  */
 function indexLookupFailed(status, err) {
   if (status === 'archive_auth_required') return 'sent';
@@ -78,6 +80,7 @@ function indexLookupFailed(status, err) {
 }
 const INDEX_UNAVAILABLE_MIN_NIGHTS = 4;
 const INDEX_UNAVAILABLE_SPAN_DAYS = 14;
+const INDEX_MIN_SENT_NIGHTS = 2; // v3: own refusals needed before index-down nights count
 
 const ms = (v) => { const t = Date.parse(v || ''); return Number.isFinite(t) ? t : 0; };
 
@@ -142,7 +145,7 @@ function routeExhaustion(liveRows, strategy, { reviewUrl = null } = {}) {
   const evidence = [];
   const answered = new Set(); // URL_FIND: methods that answered on at least one clean pass
   const failedDays = new Map(); // URL_FIND: index method -> UTC days its lookup was really sent and failed
-  const sentFailed = new Set(); // URL_FIND: index methods with at least one lookup really sent and refused (a down night alone is not enough)
+  const sentDays = new Map(); // URL_FIND: index method -> UTC days its own lookup was really sent and refused (down nights need 2 of these)
   const answeredAny = new Set(); // URL_FIND: methods that answered on ANY pass (clean or not): never "unavailable"
   for (const r of mine.slice(start)) {
     if (changed(r.url)) continue; // attempts on a url the review no longer carries prove nothing about this one
@@ -154,7 +157,7 @@ function routeExhaustion(liveRows, strategy, { reviewUrl = null } = {}) {
         if (!how) continue;
         if (!failedDays.has(m)) failedDays.set(m, new Set());
         failedDays.get(m).add(new Date(ms(r.ts)).toISOString().slice(0, 10));
-        if (how === 'sent') sentFailed.add(m);
+        if (how === 'sent') { if (!sentDays.has(m)) sentDays.set(m, new Set()); sentDays.get(m).add(new Date(ms(r.ts)).toISOString().slice(0, 10)); }
       }
     }
     const a = cleanAttempt(r);
@@ -173,10 +176,10 @@ function routeExhaustion(liveRows, strategy, { reviewUrl = null } = {}) {
   if (strategy === 'URL_FIND') {
     for (const m of urlFindLib().METHODS) {
       const days = [...(failedDays.get(m) || [])].sort();
-      if (answered.has(m) || answeredAny.has(m) || !sentFailed.has(m) || days.length < INDEX_UNAVAILABLE_MIN_NIGHTS) continue;
+      if (answered.has(m) || answeredAny.has(m) || (sentDays.get(m) || new Set()).size < INDEX_MIN_SENT_NIGHTS || days.length < INDEX_UNAVAILABLE_MIN_NIGHTS) continue;
       if (ms(days[days.length - 1]) - ms(days[0]) < INDEX_UNAVAILABLE_SPAN_DAYS * 864e5) continue;
       unavailable.push(m);
-      unavailableEvidence.push(`${m}: unavailable, its lookup failed on ${days.length} nights from ${days[0]} to ${days[days.length - 1]} (archive refused or down)`);
+      unavailableEvidence.push(`${m}: unavailable, its lookup failed on ${days.length} nights from ${days[0]} to ${days[days.length - 1]} (refused on ${sentDays.get(m).size}, archive down on the rest)`);
     }
   }
   const unanswered = strategy === 'URL_FIND' ? urlFindLib().METHODS.filter((m) => !answered.has(m) && !unavailable.includes(m)) : [];
@@ -201,4 +204,4 @@ function exhaustionGate(liveRows, strategy, { recency = null, reviewUrl = null, 
   return { ok: false, reason: RECHECK_REASON };
 }
 
-module.exports = { INDEX_UNAVAILABLE_MIN_NIGHTS, INDEX_UNAVAILABLE_SPAN_DAYS, ROUTE_EXHAUSTION_VERSION, ROUTE_EXHAUSTION, RECENT_RECHECK_DAYS, EXHAUSTED_REASON, RECHECK_REASON, cleanAttempt, routeExhaustion, exhaustionGate };
+module.exports = { INDEX_MIN_SENT_NIGHTS, INDEX_UNAVAILABLE_MIN_NIGHTS, INDEX_UNAVAILABLE_SPAN_DAYS, ROUTE_EXHAUSTION_VERSION, ROUTE_EXHAUSTION, RECENT_RECHECK_DAYS, EXHAUSTED_REASON, RECHECK_REASON, cleanAttempt, routeExhaustion, exhaustionGate };
