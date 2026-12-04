@@ -306,3 +306,17 @@ test('traceWritesToRestore: only data/ files that were clean before; never code 
   const after = new Set(['data/audit/a.jsonl', 'data/audit/stage-latency.jsonl', 'scripts/x.js', 'scripts/y.js']);
   assert.deepEqual(L.traceWritesToRestore(before, after), ['data/audit/stage-latency.jsonl']);
 });
+
+// BRO-8757: test.yml pipes the --filter output into mapfile. The scripts/lib list
+// passed 64 KB and process.exit() after stdout.write cut it at 65,536 bytes, so
+// node --test ran a truncated path ("scripts") and main went red. Over a real pipe,
+// every line must arrive whole.
+test('--filter over a pipe: output past 64 KB is never truncated (BRO-8757)', () => {
+  const files = Array.from({ length: 3000 }, (_, i) => `scripts/lib/bro-8757-nonexistent-pipe-flush-fixture-${String(i).padStart(5, '0')}.test.mjs`);
+  const input = files.join('\n') + '\n';
+  assert.ok(input.length > 128 * 1024, 'fixture must exceed the 64 KB pipe buffer');
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/live-data-lane.js'), '--filter=blocking'], { cwd: ROOT, input, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stdout.length, input.length, `got ${r.stdout.length} of ${input.length} bytes; last line ${JSON.stringify(r.stdout.slice(-40))}`);
+  assert.ok(r.stdout === input, 'every line arrives whole and in order');
+});

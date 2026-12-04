@@ -358,33 +358,37 @@ module.exports = { NOT_VERIFIED, notVerifiedLine, traceEnv, traceWritesToRestore
 
 const USAGE = 'Usage: live-data-lane.js --filter=blocking|live [files] | --classify|--check|--mark <trace.jsonl>... | --verify-changed [--base=<sha>]';
 
-if (require.main === module) {
+// BRO-8757: main() returns its exit code and the caller sets process.exitCode.
+// Never process.exit() after a large stdout write: on a pipe Node drops all but
+// the first 64 KB (the scripts/lib test list hit 65,536 bytes and CI ran a
+// truncated path 'scripts' as a test file).
+function main() {
   const args = process.argv.slice(2);
-  if (hasHelpFlag(args)) { console.log(USAGE); process.exit(0); }
+  if (hasHelpFlag(args)) { console.log(USAGE); return 0; }
   const opt = (k) => { const a = args.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : null; };
   const positional = args.filter((a) => !a.startsWith('--'));
-  if (args.includes('--verify-changed')) process.exit(verifyChanged(args));
+  if (args.includes('--verify-changed')) return verifyChanged(args);
   const lane = opt('filter');
   if (lane) {
-    if (!['blocking', 'live'].includes(lane)) { console.error('--filter must be blocking or live'); process.exit(2); }
+    if (!['blocking', 'live'].includes(lane)) { console.error('--filter must be blocking or live'); return 2; }
     const files = positional.length ? positional : fs.readFileSync(0, 'utf8').split('\n').map((s) => s.trim()).filter(Boolean);
     const kept = filterLane(files, lane);
     if (kept.length) process.stdout.write(kept.join('\n') + '\n');
-    process.exit(0);
+    return 0;
   }
   const mode = ['--classify', '--check', '--mark'].find((m) => args.includes(m));
   if (!mode || positional.length === 0) {
     console.error(USAGE);
-    process.exit(2);
+    return 2;
   }
   const verdicts = classify(readTrace(positional), gitIndex());
   if (mode === '--classify') {
     const rows = [...verdicts].sort(([a], [b]) => a.localeCompare(b));
-    if (args.includes('--json')) { console.log(JSON.stringify(Object.fromEntries(rows), null, 2)); process.exit(0); }
+    if (args.includes('--json')) { console.log(JSON.stringify(Object.fromEntries(rows), null, 2)); return 0; }
     for (const [t, v] of rows) console.log(`${v.live ? 'LIVE ' : 'clean'}\t${t}\t${v.reasons.join('; ')}`);
     const n = rows.filter(([, v]) => v.live).length;
     console.error(`${rows.length} traced test files read data/; ${n} live by the rule.`);
-    process.exit(0);
+    return 0;
   }
   const scope = opt('files') ? opt('files').split(',').filter(Boolean) : null;
   const { undeclared, stale } = check(verdicts, (t) => declaredFile(t), scope);
@@ -396,12 +400,14 @@ if (require.main === module) {
       console.log(`marked ${u.test}`);
     }
     console.error(`${undeclared.length} file(s) marked live.`);
-    process.exit(0);
+    return 0;
   }
   for (const s of stale) console.log(`::warning::${s} is declared LIVE-DATA-LANE but read no live data this run; if that holds, drop the marker so it blocks again.`);
   for (const u of undeclared) {
     console.log(`::error::${u.test} reads live data (${u.reasons.join('; ')}) but is in the blocking unit batch. Fix: assert on a fixture instead, or add "// ${MARKER} <why>" to its first 40 lines so it runs in check-corpus-drift.yml.`);
   }
   console.log(`live-data-lane check: ${undeclared.length} undeclared live test(s), ${stale.length} stale marker(s).`);
-  process.exit(undeclared.length && !args.includes('--advisory') ? 1 : 0);
+  return undeclared.length && !args.includes('--advisory') ? 1 : 0;
 }
+
+if (require.main === module) process.exitCode = main();
