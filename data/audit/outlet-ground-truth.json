@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T06:17:05.381Z",
+  "generatedAt": "2026-12-04T13:03:37.987Z",
   "phase": "done",
   "days": 21,
   "shows": 72,
@@ -11,7 +11,7 @@
     },
     "whatsonstage": {
       "queries": 40,
-      "listed": 11,
+      "listed": 14,
       "errors": 0
     },
     "nysr": {
@@ -36,11 +36,21 @@
     }
   },
   "listingTruncated": false,
-  "listed": 77,
+  "listed": 80,
   "ingested": [
     {
       "showId": "kevin-off-broadway-2026",
       "url": "https://www.theatermania.com/news/review-in-a-kidman-carol-cate-blanchett-learns-the-true-meaning-of-awards-season_1860981/",
+      "ok": true
+    },
+    {
+      "showId": "a-christmas-carol-west-end-2026",
+      "url": "https://www.whatsonstage.com/news/a-christmas-carol-at-the-royal-lyceum-theatre-in-edinburgh-review_1738876/",
+      "ok": true
+    },
+    {
+      "showId": "global-majority-off-west-end-2026",
+      "url": "https://www.whatsonstage.com/news/global-majority-at-bush-theatre-review_1738881/",
       "ok": true
     },
     {
@@ -56,6 +66,13 @@
       "outletId": "theatermania",
       "url": "https://www.theatermania.com/news/review-in-a-kidman-carol-cate-blanchett-learns-the-true-meaning-of-awards-season_1860981/",
       "date": "2026-11-30"
+    },
+    {
+      "source": "whatsonstage",
+      "showId": "a-christmas-carol-west-end-2026",
+      "outletId": "whatsonstage",
+      "url": "https://www.whatsonstage.com/news/a-christmas-carol-at-the-royal-lyceum-theatre-in-edinburgh-review_1738876/",
+      "date": "2026-12-04"
     },
     {
       "source": "nysr",

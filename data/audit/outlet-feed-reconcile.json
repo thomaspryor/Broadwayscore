@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T11:05:45.118Z",
+  "generatedAt": "2026-12-04T13:04:01.602Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -135,23 +135,28 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1011,
-  "matchedGaps": 4,
+  "itemsScanned": 1016,
+  "matchedGaps": 5,
   "possibleGaps": 2,
   "gaps": [
     {
       "showId": "cinderella-buttons-undone-off-west-end-2026",
       "title": "Cinderella: Buttons Undone!",
       "level": "matched",
-      "outletId": "the-spy-in-the-stalls",
-      "url": "https://thespyinthestalls.com/2026/12/cinderella-buttons-undone/",
-      "headline": "CINDERELLA: BUTTONS UNDONE★★★★Charing Cross Theatre",
+      "outletId": "west-end-best-friend",
+      "url": "https://www.westendbestfriend.co.uk/news/review-cinderella-buttons-undone-charing-cross-theatre",
+      "headline": "Review: CINDERELLA: BUTTONS UNDONE!, Charing Cross Theatre",
+      "publishDate": "2026-12-04"
+    },
+    {
+      "showId": "fourteen-again-off-west-end-2026",
+      "title": "Fourteen Again",
+      "level": "matched",
+      "outletId": "theatreandtonic",
+      "url": "https://theatreandtonic.co.uk/blog/fourteen-again-at-menier-chocolate-factory-review",
+      "headline": "Fourteen Again at Menier Chocolate Factory Review",
       "publishDate": "2026-12-04"
     },
     {

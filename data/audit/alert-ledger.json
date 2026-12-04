@@ -19533,7 +19533,7 @@
       "title": "Roundup gaps: 3 listed review(s) not captured across 2 show(s)",
       "firstSeen": "2026-10-16T17:15:04.341Z",
       "incidentOpenedAt": "2026-10-16T17:15:04.341Z",
-      "lastSeen": "2026-12-04T11:04:57.907Z",
+      "lastSeen": "2026-12-04T12:57:43.177Z",
       "lastNotifiedAt": "2026-12-04T02:01:19.622Z",
       "lastSurfacedAt": null,
       "notifyCount": 87,
@@ -19559,7 +19559,7 @@
         "inter-alia-2026",
         "peter-pan-off-west-end-2026"
       ],
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "land:land/bro-5478-land-hold-doc": {
       "status": "resolved",
@@ -54608,13 +54608,13 @@
       "title": "Review gap — \"Pinocchio - Globe\" missing 1 cited review(s)",
       "firstSeen": "2026-12-03T03:44:54.781Z",
       "incidentOpenedAt": "2026-12-03T03:44:54.781Z",
-      "lastSeen": "2026-12-04T11:04:57.801Z",
+      "lastSeen": "2026-12-04T12:57:43.054Z",
       "lastNotifiedAt": "2026-12-03T23:50:05.915Z",
       "lastSurfacedAt": "2026-12-03T23:50:05.915Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 9
     },
     "live-data-test:tests/unit/serp-discovery-backfill.test.mjs::rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4)": {
       "status": "open",
@@ -54969,12 +54969,13 @@
       "title": "Missing review from a tracked outlet: kevin-off-broadway-2026 — theatermania",
       "firstSeen": "2026-12-04T06:17:05.353Z",
       "incidentOpenedAt": "2026-12-04T06:17:05.353Z",
-      "lastSeen": "2026-12-04T06:17:05.353Z",
+      "lastSeen": "2026-12-04T13:03:37.856Z",
       "lastNotifiedAt": "2026-12-04T06:17:05.353Z",
       "lastSurfacedAt": "2026-12-04T06:17:05.353Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "outlet-ground-truth:a-christmas-carol-off-broadway-2026:https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/": {
       "status": "open",
@@ -54982,12 +54983,13 @@
       "title": "Missing review from a tracked outlet: a-christmas-carol-off-broadway-2026 — nysr",
       "firstSeen": "2026-12-04T06:17:05.373Z",
       "incidentOpenedAt": "2026-12-04T06:17:05.373Z",
-      "lastSeen": "2026-12-04T06:17:05.373Z",
+      "lastSeen": "2026-12-04T13:03:37.971Z",
       "lastNotifiedAt": "2026-12-04T06:17:05.373Z",
       "lastSurfacedAt": "2026-12-04T06:17:05.373Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "live-data-test:scripts/lib/bww-hub-city-corpus.test.mjs::every BWW hub in the review corpus has a HUB_REGIONS row or is topical": {
       "status": "open",
@@ -55106,6 +55108,19 @@
       "lastSeen": "2026-12-04T09:59:15.798Z",
       "lastNotifiedAt": "2026-12-04T09:59:15.798Z",
       "lastSurfacedAt": "2026-12-04T09:59:15.798Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "outlet-ground-truth:a-christmas-carol-west-end-2026:https://www.whatsonstage.com/news/a-christmas-carol-at-the-royal-lyceum-theatre-in-edinburgh-review_1738876/": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Missing review from a tracked outlet: a-christmas-carol-west-end-2026 — whatsonstage",
+      "firstSeen": "2026-12-04T13:03:37.909Z",
+      "incidentOpenedAt": "2026-12-04T13:03:37.909Z",
+      "lastSeen": "2026-12-04T13:03:37.909Z",
+      "lastNotifiedAt": "2026-12-04T13:03:37.909Z",
+      "lastSurfacedAt": "2026-12-04T13:03:37.909Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
