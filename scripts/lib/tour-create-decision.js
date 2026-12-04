@@ -101,7 +101,9 @@ function decideTourCreation({
   if (!decision.problem && tooFewStops(decision.segmentRows)) { decision.problem = `only ${decision.segmentRows.length} engagements: a regional co-production or a limited run, not a national tour`; kind = 'skip-too-few-stops'; }
   const knownEnds = found ? (cand.predecessorEnds || null) : null;
   const standalone = parent ? {} : { title: cand.title, type: PRODUCTION_TYPES.includes(cand.type) ? cand.type : null };
-  let built = buildTourEntry({ parent, ...standalone, allowStandaloneOverExisting, shows, decision, roundupUrl, scheduleUrl, retiredIds, knownEnds, now });
+  const pin = cand.tourScheduleSlug && (overrides || {})[cand.tourScheduleSlug];
+  const parentPinned = !!parent && !!pin && pin.class === 'production' && pin.parentId === parent.id;
+  let built = buildTourEntry({ parent, parentPinned, ...standalone, allowStandaloneOverExisting, shows, decision, roundupUrl, scheduleUrl, retiredIds, knownEnds, now });
   if (built.entry) {
     const thin = nonBroadwayEvidenceProblem(parent, decision);
     if (thin) built = { skip: thin };

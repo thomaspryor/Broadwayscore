@@ -322,7 +322,7 @@ function resolveStaleTourCandidateConditions(openKeys, ledger, router, candidate
     const ambiguous = candidates.find(c => hasAmbiguousTourWork(c) && candidateKey(c) === id);
     const reason = ambiguous ? 'Tour candidate moved to a standing ambiguous-production investigation' : rejected
       ? `Tour candidate rejected: ${rejected.createReason || 'schedule duplicates another tour'}`
-      : 'Tour candidate is settled: a tour entry now exists';
+      : 'Tour candidate is settled: a tour entry now exists, or a page override in data/tour-page-classes.json decided it';
     const keys = [key, `digest-needs-you:${cond.title}`];
     router.resolveCondition(key, { reason });
     if (cond.title) router.resolveCondition(keys[1], { reason });
@@ -330,6 +330,24 @@ function resolveStaleTourCandidateConditions(openKeys, ledger, router, candidate
     n++;
   }
   return n;
+}
+
+/**
+ * A Tours To You row recorded before a person's call on its page
+ * (data/tour-page-classes.json) and contradicted by it: the page is not a
+ * production, or the override names a different parent (or none: a standalone
+ * tour) than the row carries. Discovery records the corrected row under a new
+ * key but never removes the old one, so without this the old row stayed open
+ * and re-filed its card each time its alert key changed (A Christmas Carol:
+ * three cards in 30 days, BRO-8751). Pure.
+ */
+function supersededByPageOverride(row, overrides) {
+  if (!row || row.source !== 'tourstoyou' || !row.tourScheduleSlug) return false;
+  const slug = String(row.tourScheduleSlug);
+  const o = (overrides || {})[slug] || (overrides || {})[slug.toLowerCase()];
+  if (!o || typeof o !== 'object') return false;
+  if (o.class !== 'production') return true;
+  return (o.parentId || null) !== (candidateParentId(row) || null);
 }
 
 /**
@@ -342,10 +360,14 @@ function resolveStaleTourCandidateConditions(openKeys, ledger, router, candidate
  * rows (key roundup:..., no page yet) are not suggestions: they wait for a
  * Tours To You page to pair with.
  */
-function openTourCandidates(rows, shows, options) {
+function openTourCandidates(rows, shows, options = {}) {
   const byId = new Map((shows || []).map(s => [s.id, s]));
+  // Every caller gets the page overrides, or a row a person already settled
+  // keeps routing (BRO-8751). Tests pass their own map.
+  const overrides = options.overrides || require('./tour-page-class').loadTourPageClasses();
   return (rows || []).filter(r => {
     if (retiredTourCandidateId(r, shows, options)) return false;
+    if (supersededByPageOverride(r, overrides)) return false;
     if (r.createdTourId) return false; // create-tour-entries.js made its entry (BRO-4262)
     if (String(r.key || '').startsWith('roundup:')) return false;
     // create-tour-entries.js read the page's Wikipedia infobox and found it is no stage production.
@@ -423,4 +445,4 @@ function sortForCreate(candidates) {
   return [...candidates].sort((a, b) => rank(a) - rank(b));
 }
 
-module.exports = { candidateKey, candidateBaseKey, tourCandidateAlertKey, hasAmbiguousTourWork, sortForCreate, isNationalTourRoundupSlug, roundupMatchPool, isTourParentCategory, roundupDateFromSlug, roundupOnlyCandidate, hasOpenTour, candidateParentId, tourCandidateFor, recordTourCandidates, openTourCandidates, retiredTourCandidateId, resolveRetiredTourCandidates, resolveStaleTourCandidateConditions, tourCandidateTitle, applyTourCreationResults, shouldRouteTourCandidate, TOUR_CANDIDATE_ROUTING };
+module.exports = { supersededByPageOverride, candidateKey, candidateBaseKey, tourCandidateAlertKey, hasAmbiguousTourWork, sortForCreate, isNationalTourRoundupSlug, roundupMatchPool, isTourParentCategory, roundupDateFromSlug, roundupOnlyCandidate, hasOpenTour, candidateParentId, tourCandidateFor, recordTourCandidates, openTourCandidates, retiredTourCandidateId, resolveRetiredTourCandidates, resolveStaleTourCandidateConditions, tourCandidateTitle, applyTourCreationResults, shouldRouteTourCandidate, TOUR_CANDIDATE_ROUTING };

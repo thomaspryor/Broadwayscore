@@ -71,6 +71,8 @@ function tourEntryId(parent, title, openingDate) {
  * @param {object} args
  * @param {object|null} args.parent production the tour descends from (any TOUR_PARENT_CATEGORIES category),
  *   or null for a standalone tour (BRO-4931), which also needs title, type and a Tours To You scheduleUrl
+ * @param {boolean} [args.parentPinned] a person named this parent for the page (tour-page-classes.json
+ *   parentId), so a title shared by different works is not a reason to refuse
  * @param {string} [args.title] standalone tour only
  * @param {string} [args.type] standalone tour only (musical, play, special, opera)
  * @param {boolean} [args.allowStandaloneOverExisting] a standalone tour is refused when a same-title
@@ -85,7 +87,7 @@ function tourEntryId(parent, title, openingDate) {
  * @param {Date} [args.now]
  * @returns {{entry: object} | {skip: string}}
  */
-function buildTourEntry({ parent = null, title: standaloneTitle = null, type: standaloneType = null, allowStandaloneOverExisting = false, shows, decision, roundupUrl, scheduleUrl, retiredIds = null, knownEnds = null, now = new Date() }) {
+function buildTourEntry({ parent = null, parentPinned = false, title: standaloneTitle = null, type: standaloneType = null, allowStandaloneOverExisting = false, shows, decision, roundupUrl, scheduleUrl, retiredIds = null, knownEnds = null, now = new Date() }) {
   let title;
   let type;
   if (parent) {
@@ -97,7 +99,9 @@ function buildTourEntry({ parent = null, title: standaloneTitle = null, type: st
     // tours, and a wrong parent hands the tour the wrong cast and images.
     // Only works of the parent's kind compete: the Frozen musical is not mistaken
     // for the 2004 play (BRO-4724 ship-check).
-    const works = distinctWorksOfTitle(parent.title, shows, parent.type);
+    // A person who named the parent in data/tour-page-classes.json has
+    // answered that question; refusing anyway left the card unclosable (BRO-8751).
+    const works = parentPinned ? [] : distinctWorksOfTitle(parent.title, shows, parent.type);
     if (works.length > 1) return { skip: `"${parent.title}" names ${works.length} different Broadway works (${works.map(g => g.join('+')).join(' / ')}); which one tours is not clear` };
   } else {
     // A standalone tour (BRO-4931): no tracked production to inherit from, so
