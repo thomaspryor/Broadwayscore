@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-04T16:40:34.359Z",
-  "heldCount": 3,
+  "generatedAt": "2026-12-04T16:50:59.406Z",
+  "heldCount": 4,
   "held": [
     {
       "showId": "fire-and-air-off-broadway-2018",
@@ -25,6 +25,17 @@
       "expiringSoon": false
     },
     {
+      "showId": "springsteen-on-broadway-2017",
+      "file": "newsday--glenn-gamboa.json",
+      "outletId": "newsday",
+      "criticName": "Glenn Gamboa",
+      "assignedScore": 90,
+      "clearedAt": "2026-12-04T16:38:16.912Z",
+      "needsRefetch": false,
+      "expiresAt": "2026-12-09T16:38:16.912Z",
+      "expiringSoon": false
+    },
+    {
       "showId": "the-normal-heart-2011",
       "file": "nydailynews--joe-dziemianowicz.json",
       "outletId": "nydailynews",
@@ -37,6 +48,6 @@
     }
   ],
   "notHeld": {
-    "no-source-file": 69
+    "no-source-file": 70
   }
 }
