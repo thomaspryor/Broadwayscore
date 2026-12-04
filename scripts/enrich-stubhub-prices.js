@@ -20,7 +20,7 @@ const { loadShows, saveShows } = require('./lib/shows-write-guard');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 const { rotateDaily } = require('./lib/run-rotation');
-const { classifyStubhubPage, slugMatchesTitle, extractShowPrice, stubhubSearchUrl } = require('./lib/stubhub-redirect-guard');
+const { classifyStubhubPage, slugMatchesTitle, extractShowPrice, stubhubSearchUrl, redirectRewrite, STUBHUB_FETCH_TIERS, MIN_REMAINING_MS_TO_START } = require('./lib/stubhub-redirect-guard');
 
 // The 4-min nightly budget finishes as few as 4 shows (BRO-8698), so each day
 // starts ~4 shows further on: every show is near the front within about 11
@@ -44,10 +44,8 @@ const LIMIT = (() => {
 })();
 const timeBudget = createRunBudget(parseTimeBudgetMin(process.argv.slice(2)));
 // BRO-3340: update-show-status.yml caps this step at 5 min with
-// --time-budget-min=4 (1 min slack). Each show is one fetchPage(); a
-// fetchPage() chain can take ~2.5 min (provider timeouts + the 90s Playwright
-// tier deadline).
-const MIN_REMAINING_MS_TO_START = 2.5 * 60_000;
+// --time-budget-min=4 (1 min slack). Each show is one fetchPage() limited to
+// STUBHUB_FETCH_TIERS, so it ends within MIN_REMAINING_MS_TO_START (BRO-8716).
 
 async function main() {
   // --help/-h checked before any real work (cousin of #260/#263/#264/#266 — see scripts/lib/cli-help.js).
@@ -74,6 +72,7 @@ async function main() {
   let cleared = 0;
   let repaired = 0;
   let noPrice = 0;
+  let linksUpdated = 0;
   const redirects = [];
   const wrongLinks = [];
   // A link for another act is replaced by a StubHub search for the title (the
@@ -128,7 +127,7 @@ async function main() {
       // guard refused each one and retried every paid provider for the same
       // deterministic redirect. Take the first page served and judge it with
       // the StubHub guard instead: no provider cascade (BRO-8716).
-      const result = await fetchPage(shLink.url, { skipVerify: true });
+      const result = await fetchPage(shLink.url, { skipVerify: true, tiers: STUBHUB_FETCH_TIERS });
       const html = typeof result === 'string' ? result : result?.content || '';
       const verdict = classifyStubhubPage({ storedUrl: shLink.url, title: show.title, html, finalUrl: result?.finalUrl });
       if (!verdict.ok) {
@@ -157,6 +156,12 @@ async function main() {
       }
 
       const { price, events, matched, reason } = extractShowPrice(html, show.market, show.venue);
+      const rewriteTo = redirectRewrite(verdict, reason);
+      if (rewriteTo && rewriteTo !== shLink.url) {
+        if (!DRY_RUN) shLink.url = rewriteTo;
+        linksUpdated++;
+        redirects[redirects.length - 1].applied = true;
+      }
       if (price == null && reason === 'other-act-events') {
         // Every event is a music event away from this show's venue: none is a
         // price for this show, so drop a stored one. The link itself is only
@@ -230,14 +235,15 @@ async function main() {
   console.log(`Unchanged: ${skipped}`);
   console.log(`No price in city: ${noPrice} (stale prices cleared: ${cleared})`);
   console.log(`Wrong links replaced by a StubHub search: ${repaired}`);
+  console.log(`Redirected links updated to the served page: ${linksUpdated}`);
   console.log(`Failed: ${failed}`);
   // Stored links StubHub redirects (update the link to the served URL) and
   // links that are not this show (remove them). One line each so the nightly
   // log is the audit list (BRO-8716).
-  for (const r of redirects) console.log(`REDIRECT ${r.id}: ${r.url} -> ${r.servedUrl}`);
+  for (const r of redirects) console.log(`REDIRECT ${r.id}${r.applied ? ' (link updated)' : ''}: ${r.url} -> ${r.servedUrl}`);
   for (const w of wrongLinks) console.log(`WRONG-LINK ${w.id}${w.applied ? '' : w.suspect ? ' (suspect, not replaced: check by hand)' : ' (not replaced: repair cap reached)'}: ${w.url}${w.servedUrl ? ' -> ' + w.servedUrl : ''}`);
 
-  if (!DRY_RUN && (updated > 0 || cleared > 0 || repaired > 0)) {
+  if (!DRY_RUN && (updated > 0 || cleared > 0 || repaired > 0 || linksUpdated > 0)) {
     saveShows(showsData);
     console.log(`\nshows.json updated.`);
   } else if (DRY_RUN) {

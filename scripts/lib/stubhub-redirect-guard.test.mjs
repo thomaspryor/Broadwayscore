@@ -106,7 +106,7 @@ test('parseStubhubEventUrl rejects search pages and other hosts', () => {
 
 test('the price script fetches once and judges with this guard (no url_mismatch provider cascade)', () => {
   const src = readFileSync(new URL('../enrich-stubhub-prices.js', import.meta.url), 'utf8');
-  assert.match(src, /fetchPage\(shLink\.url, \{ skipVerify: true \}\)/, 'fetch must skip the generic url_mismatch guard that cascades to paid providers');
+  assert.match(src, /fetchPage\(shLink\.url, \{ skipVerify: true[,}]/, 'fetch must skip the generic url_mismatch guard that cascades to paid providers');
   assert.match(src, /classifyStubhubPage\(/);
   assert.match(src, /extractShowPrice\(html, show\.market, show\.venue\)/);
   assert.doesNotMatch(src, /"lowPrice"\[:\\s\]/, 'the any-event minimum price rule must not come back');
@@ -159,4 +159,42 @@ test('a recycled performer id serving another act is refused even with the same 
   const stored = 'https://www.stubhub.com/hadestown-tickets/performer/1504051';
   const html = page({ canonical: 'https://www.stubhub.com/some-band-tickets/performer/1504051' });
   assert.equal(classifyStubhubPage({ storedUrl: stored, title: 'Hadestown', html }).verdict, 'other-act');
+});
+
+// ── Budget reach + redirect write-back (BRO-8716 follow-up) ──
+const guard = require('./stubhub-redirect-guard.js');
+
+test('the nightly fetch never falls through to Playwright or Scrapingdog, and its worst case fits the start threshold', () => {
+  assert.deepEqual(guard.STUBHUB_FETCH_TIERS, ['brightdata', 'scrapingbee']);
+  // A 4-min budget must leave real time for starting shows, not 1.5 min.
+  assert.ok(guard.MIN_REMAINING_MS_TO_START <= 120_000, `threshold ${guard.MIN_REMAINING_MS_TO_START}ms`);
+  const src = readFileSync(new URL('../enrich-stubhub-prices.js', import.meta.url), 'utf8');
+  assert.match(src, /fetchPage\(shLink\.url, \{[^}]*skipVerify: true[^}]*tiers: STUBHUB_FETCH_TIERS/);
+  assert.doesNotMatch(src, /const MIN_REMAINING_MS_TO_START\s*=/, 'script must use the lib threshold');
+});
+
+test('a same-show redirect is written back to the served page so the next run skips the slow redirect', () => {
+  const v = classifyStubhubPage({
+    storedUrl: 'https://www.stubhub.com/mamma-mia-tickets/performer/150575167/london-city/4030',
+    title: 'Mamma Mia!',
+    html: page({ canonical: 'https://www.stubhub.com/mamma-mia-the-musical-tickets/grouping/43394/' }),
+  });
+  assert.equal(v.verdict, 'redirect-same-show');
+  assert.equal(guard.redirectRewrite(v, 'no-priced-event'), 'https://www.stubhub.com/mamma-mia-the-musical-tickets/grouping/43394');
+});
+
+test('no write-back for the same page, another act, or a page of another act\'s music events', () => {
+  const stored = 'https://www.stubhub.com/wicked-tickets/performer/1/london-city/4031';
+  const same = classifyStubhubPage({ storedUrl: stored, title: 'Wicked', html: page({ canonical: stored }) });
+  assert.equal(guard.redirectRewrite(same, 'priced'), null);
+  const other = classifyStubhubPage({ storedUrl: stored, title: 'Wicked', html: page({ canonical: 'https://www.stubhub.com/oliver-hazard-tickets/performer/100276382' }) });
+  assert.equal(other.verdict, 'other-act');
+  assert.equal(guard.redirectRewrite(other, 'priced'), null);
+  const prada = classifyStubhubPage({
+    storedUrl: 'https://www.stubhub.com/the-devil-wears-prada-tickets/performer/150445777/london-city/4031',
+    title: 'The Devil Wears Prada',
+    html: page({ canonical: 'https://www.stubhub.com/the-devil-wears-prada-tickets/performer/150445777' }),
+  });
+  assert.equal(prada.verdict, 'redirect-same-show');
+  assert.equal(guard.redirectRewrite(prada, 'other-act-events'), null);
 });

@@ -192,7 +192,39 @@ function stubhubSearchUrl(title) {
   return `https://www.stubhub.com/search?q=${encodeURIComponent(title)}`;
 }
 
+// The fetch tiers the nightly refresh may use, and the time one show can take.
+// The full chain (Scrapingdog, Bright Data, ScrapingBee, Playwright: 45s +
+// 45s + 45s + ~90s) let one bad page eat the whole 4-minute budget, so the
+// script stopped starting shows with 2.5 min left and reached 5-7 shows a
+// night. Bright Data serves StubHub in ~1-20s; ScrapingBee is the one backup.
+// Playwright and Scrapingdog never priced a StubHub page here (BRO-8716).
+const STUBHUB_FETCH_TIERS = ['brightdata', 'scrapingbee'];
+const TIER_TIMEOUT_MS = 45_000;
+// Start a show only with this much budget left: the worst case of
+// STUBHUB_FETCH_TIERS plus 15s for parsing and the 2s spacing.
+const MIN_REMAINING_MS_TO_START = STUBHUB_FETCH_TIERS.length * TIER_TIMEOUT_MS + 15_000;
+
+/**
+ * The URL to store after a fetch, or null to keep the stored link.
+ * A redirect to this show's own page is written back so the next run fetches
+ * it directly (a redirected fetch took 18-24s vs ~1s, every night). Not when
+ * the page listed only another act's music events (The Devil Wears Prada's
+ * performer page is shared with the band): that link needs a human (BRO-8716).
+ * @param {{verdict: string, servedUrl: string|null}} pageVerdict - classifyStubhubPage() result
+ * @param {string} [priceReason] - extractShowPrice() reason
+ */
+function redirectRewrite(pageVerdict, priceReason) {
+  if (!pageVerdict || pageVerdict.verdict !== 'redirect-same-show') return null;
+  if (priceReason === 'other-act-events') return null;
+  const parsed = parseStubhubEventUrl(pageVerdict.servedUrl);
+  if (!parsed) return null;
+  return `https://www.stubhub.com${parsed.path.replace(/\/$/, '')}`;
+}
+
 module.exports = {
+  STUBHUB_FETCH_TIERS,
+  MIN_REMAINING_MS_TO_START,
+  redirectRewrite,
   MARKET_EVENTS,
   stubhubSearchUrl,
   extractShowPrice,
