@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-04T18:57:15.518Z",
-  "processed": 82,
-  "failed": 51,
-  "successRate": "61.7%",
+  "updatedAt": "2026-12-04T18:56:59.200Z",
+  "processed": 94,
+  "failed": 56,
+  "successRate": "62.7%",
   "tierBreakdown": {
-    "playwright": 66,
+    "playwright": 77,
     "amp": 0,
     "browserbase": 1,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 8,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 3,
+    "archiveToday": 4,
     "archive": 7
   },
   "browserbaseSessions": 0,
@@ -36,7 +36,7 @@
     {
       "t": "2026-12-04T18:22:02.793Z",
       "event": "bb-cookie-inject",
-      "domain": "washingtonpost.com"
+      "domain": "nytimes.com"
     }
   ]
 }
