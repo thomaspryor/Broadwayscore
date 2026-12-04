@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-03T01:43:22.646Z",
+  "generatedAt": "2026-12-04T03:56:20.195Z",
   "staleDaysThreshold": 30,
   "reviewTextsAvailable": true,
-  "flaggedCount": 4,
+  "flaggedCount": 2,
   "flagged": [
     {
-      "id": "a-christmas-carol-the-musical-off-broadway-2026",
-      "title": "A Christmas Carol the Musical",
-      "venue": "The Players Theatre",
+      "id": "saigon-off-broadway-2026",
+      "title": "Saigon",
+      "venue": "St. Ann's Warehouse",
       "category": "off-broadway",
       "status": "previews",
-      "previewsStartDate": "2026-11-29",
+      "previewsStartDate": "2026-12-03",
       "openingDate": null,
-      "todaytixId": 41429,
+      "todaytixId": 47281,
       "reasons": [
         "status 'previews' with no openingDate, but data/review-texts/ has collected review file(s)"
       ],
-      "firstFlaggedAt": "2026-11-29T21:08:54.358Z"
+      "firstFlaggedAt": "2026-12-04T03:56:20.195Z"
     },
     {
       "id": "annie-off-broadway-2026",
@@ -31,41 +31,9 @@
         "status 'previews' with no openingDate, but data/review-texts/ has collected review file(s)"
       ],
       "firstFlaggedAt": "2026-12-02T22:07:20.948Z"
-    },
-    {
-      "id": "pinocchio-globe-off-west-end-2026",
-      "title": "Pinocchio - Globe",
-      "venue": "Globe Theatre",
-      "category": "off-west-end",
-      "status": "previews",
-      "previewsStartDate": "2026-11-28",
-      "openingDate": null,
-      "todaytixId": 44741,
-      "reasons": [
-        "status 'previews' with no openingDate, but data/review-texts/ has collected review file(s)"
-      ],
-      "firstFlaggedAt": "2026-12-02T22:07:20.948Z"
-    },
-    {
-      "id": "big-apple-circus-off-broadway-2026",
-      "title": "Big Apple Circus",
-      "venue": "Marx Brothers Playground",
-      "category": "off-broadway",
-      "status": "previews",
-      "previewsStartDate": "2026-11-27",
-      "openingDate": null,
-      "todaytixId": 48544,
-      "reasons": [
-        "status 'previews' with no openingDate, but data/review-texts/ has collected review file(s)"
-      ],
-      "firstFlaggedAt": "2026-12-01T20:24:58.169Z"
     }
   ],
   "firstFlaggedHistory": {
-    "the-curious-incident-of-the-dog-in-the-night-time-off-broadway-2026": {
-      "firstFlaggedAt": "2026-11-26T12:10:23.437Z",
-      "lastSeenAt": "2026-11-26T18:44:25.128Z"
-    },
     "a-christmas-carol-off-broadway-2026": {
       "firstFlaggedAt": "2026-11-25T12:04:31.470Z",
       "lastSeenAt": "2026-11-27T12:09:26.983Z"
@@ -105,6 +73,18 @@
     "sophies-surprise-christmas-party-off-west-end-2026": {
       "firstFlaggedAt": "2026-12-01T16:36:15.514Z",
       "lastSeenAt": "2026-12-01T20:24:58.169Z"
+    },
+    "a-christmas-carol-the-musical-off-broadway-2026": {
+      "firstFlaggedAt": "2026-11-29T21:08:54.358Z",
+      "lastSeenAt": "2026-12-03T01:43:22.646Z"
+    },
+    "pinocchio-globe-off-west-end-2026": {
+      "firstFlaggedAt": "2026-12-02T22:07:20.948Z",
+      "lastSeenAt": "2026-12-03T01:43:22.646Z"
+    },
+    "big-apple-circus-off-broadway-2026": {
+      "firstFlaggedAt": "2026-12-01T20:24:58.169Z",
+      "lastSeenAt": "2026-12-03T01:43:22.646Z"
     }
   },
   "postponedCount": 0,
