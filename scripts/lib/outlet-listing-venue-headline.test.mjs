@@ -61,3 +61,15 @@ test('closed shows and items without a publish date never match', () => {
   assert.deepEqual(ids('Fly, You Fool – Southwark Playhouse ★★★★', [{ ...flyYouFools, status: 'closed' }], '2026-11-29'), []);
   assert.deepEqual(ids('Speculations – Marylebone Theatre ★★★★★', [speculations], null), []);
 });
+
+test('RSS and Atom headlines arrive entity-decoded (The Recs writes the dash as &#8211;)', () => {
+  const { parseRssFeed } = require('./outlet-listing-helpers.js');
+  const rss = `<rss><channel><item><title>Fly, You Fool &#8211; Southwark Playhouse ★★★★</title><link>https://therecs.co.uk/fly-you-fool-southwark-playhouse/</link><pubDate>Sun, 29 Nov 2026 16:24:32 +0000</pubDate></item>
+<item><title>We&#8217;ll See &amp; Hear</title><link>https://therecs.co.uk/x/</link><pubDate>Sun, 29 Nov 2026 16:24:32 +0000</pubDate></item></channel></rss>`;
+  const items = parseRssFeed(rss, '2026-11-01');
+  assert.equal(items[0].headline, 'Fly, You Fool – Southwark Playhouse ★★★★');
+  assert.equal(items[1].headline, 'We’ll See & Hear');
+  assert.deepEqual(ids(items[0].headline, [flyYouFools], items[0].publishDate), [flyYouFools.id]);
+  const atom = `<feed><entry><title>Dogstar &#8211; Hampstead Theatre</title><link rel="alternate" href="https://x.example/d/"/><published>2026-11-10T08:16:59Z</published></entry></feed>`;
+  assert.equal(parseRssFeed(atom, '2026-11-01')[0].headline, 'Dogstar – Hampstead Theatre');
+});

@@ -861,7 +861,9 @@ function parseRssFeed(xml, cutoff) {
     const dateMatch = body.match(/<pubDate>([^<]+)<\/pubDate>/i) || body.match(/<published>([^<]+)<\/published>/i);
     if (!urlMatch) continue;
     const url = urlMatch[1].trim();
-    const headline = titleMatch ? titleMatch[1].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim() : '';
+    // BRO-8743: decode every entity, not just &amp;/&lt;/&gt;. WordPress feeds write the dash as &#8211; and the
+    // apostrophe as &#8217;: "Fly, You Fool &#8211; Southwark Playhouse" never read as "<Show> – <Venue>".
+    const headline = titleMatch ? decodeEntities(titleMatch[1]).trim() : '';
     const pubDate = parseFeedDate(dateMatch);
     if (pubDate && pubDate < cutoff) continue;
     if (!url.startsWith('http')) continue;
@@ -879,7 +881,7 @@ function parseRssFeed(xml, cutoff) {
     const dateMatch = body.match(/<published>([^<]+)<\/published>/i) || body.match(/<updated>([^<]+)<\/updated>/i);
     if (!urlMatch) continue;
     const url = urlMatch[1].trim();
-    const headline = titleMatch ? titleMatch[1].replace(/&amp;/g, '&').trim() : '';
+    const headline = titleMatch ? decodeEntities(titleMatch[1]).trim() : ''; // BRO-8743: all entities, as above
     const pubDate = parseFeedDate(dateMatch);
     if (pubDate && pubDate < cutoff) continue;
     if (!url.startsWith('http')) continue;
