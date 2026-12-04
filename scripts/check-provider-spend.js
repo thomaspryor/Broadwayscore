@@ -65,7 +65,8 @@ if (require.main === module && hasHelpFlag(process.argv)) {
     + 'Writes data/audit/provider-spend-daily.jsonl + provider-spend-snapshot.json\n'
     + '+ scraper-spend-daily-agg.jsonl ONLY in GitHub Actions. Outside CI it is\n'
     + 'read-only (as --dry-run) unless --write-local is passed (BRO-8758: a local\n'
-    + 'write blocks every Mac launchd job\'s code sync).');
+    + 'write blocks every Mac launchd job\'s code sync). A --write-local result is\n'
+    + 'discarded by the next sync once CI moves the file; commit it first to keep it.');
   process.exit(0);
 }
 

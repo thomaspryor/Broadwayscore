@@ -154,8 +154,10 @@ test('BRO-8758: dirty provider-spend-daily.jsonl + origin moved it -> sync fast-
     assert.equal(git(clone, 'rev-parse', 'HEAD'), git(clone, 'rev-parse', 'origin/main'));
     assert.equal(git(clone, 'status', '--porcelain'), '');
     assert.match(fs.readFileSync(path.join(clone, ledger), 'utf8'), /"ci":true/);
-    const bak = path.join(clone, '.git', 'sync-ledger-backups', 'data%audit%provider-spend-daily.jsonl.last-discarded');
-    assert.match(fs.readFileSync(bak, 'utf8'), /"local":true/);
+    const bakDir = path.join(clone, '.git', 'sync-ledger-backups');
+    const baks = fs.readdirSync(bakDir).filter((n) => n.startsWith('data%audit%provider-spend-daily.jsonl.') && n.endsWith('.discarded'));
+    assert.equal(baks.length, 1, `expected one backup, got ${baks}`);
+    assert.match(fs.readFileSync(path.join(bakDir, baks[0]), 'utf8'), /"local":true/);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

@@ -130,7 +130,7 @@ if [ -z "${SYNC_SELF_UPDATED:-}" ] && git rev-parse -q --verify origin/main >/de
   _fresh_ok=0
   if [ -n "$_fresh_dir" ]; then
     _fresh_ok=1
-    for _f in sync-audit-checkout.sh push-mutex.sh sync-audit-decision.js; do
+    for _f in sync-audit-checkout.sh push-mutex.sh sync-audit-decision.js audit-ledger-merge-attrs.js; do
       git show "origin/main:scripts/lib/$_f" > "$_fresh_dir/$_f" 2>/dev/null || { _fresh_ok=0; break; }
     done
     if [ "$_fresh_ok" -eq 1 ] && ! bash -n "$_fresh_dir/sync-audit-checkout.sh" 2>/dev/null; then
@@ -154,6 +154,22 @@ fi
 # rebase it exists to block (BRO-7713 review). Use the checkout's copy then.
 SMART_LIB_PATH="$SCRIPT_DIR/smart-ledger-merge.js"
 [ -f "$SMART_LIB_PATH" ] || SMART_LIB_PATH="$(pwd)/scripts/lib/smart-ledger-merge.js"
+# audit-ledger-merge-attrs.js (BRO-8758, dependency-free) joined the
+# self-update bundle above, but an OLDER copy of this script copies only three
+# files before exec'ing origin/main's, so on that first hop it is missing from
+# $SCRIPT_DIR. The checkout's copy would be the stale pre-fix one, so read
+# origin/main's instead; if even that fails the CI-aggregate reset below just
+# warns and skips.
+ATTRS_LIB_PATH="$SCRIPT_DIR/audit-ledger-merge-attrs.js"
+# Written into SYNC_FRESH_DIR, which the EXIT trap already removes.
+if [ ! -f "$ATTRS_LIB_PATH" ]; then
+  if [ -n "${SYNC_FRESH_DIR:-}" ] && [ -d "$SYNC_FRESH_DIR" ] \
+     && git show "origin/main:scripts/lib/audit-ledger-merge-attrs.js" > "$SYNC_FRESH_DIR/audit-ledger-merge-attrs.js" 2>/dev/null; then
+    ATTRS_LIB_PATH="$SYNC_FRESH_DIR/audit-ledger-merge-attrs.js"
+  else
+    ATTRS_LIB_PATH="$(pwd)/scripts/lib/audit-ledger-merge-attrs.js"
+  fi
+fi
 
 # shellcheck source=scripts/lib/push-mutex.sh
 source "$SCRIPT_DIR/push-mutex.sh"
@@ -667,7 +683,7 @@ if [ -z "$CI_AGG_JSONL_GONE" ]; then
   CI_AGG_RESET=$(DIRTY="$( (git diff --name-only; git diff --cached --name-only) | sort -u)" \
     UNTRACKED="$(git ls-files --others --exclude-standard 2>/dev/null)" \
     OCHANGED="$(git diff --name-only HEAD origin/main 2>/dev/null)" \
-    DECISION_LIB="$SCRIPT_DIR/sync-audit-decision.js" ATTRS_LIB="$SCRIPT_DIR/audit-ledger-merge-attrs.js" node -e '
+    DECISION_LIB="$SCRIPT_DIR/sync-audit-decision.js" ATTRS_LIB="$ATTRS_LIB_PATH" node -e '
       const { ciAggregateResetPaths } = require(process.env.DECISION_LIB);
       const { CI_SINGLE_WRITER_AGGREGATES } = require(process.env.ATTRS_LIB);
       const split = (v) => (v || "").split("\n").filter(Boolean);
@@ -678,10 +694,17 @@ if [ -z "$CI_AGG_JSONL_GONE" ]; then
     echo "$CI_AGG_RESET" | sed "s/^/[$TAG]   /"
     while IFS= read -r f; do
       [ -n "$f" ] || continue
-      mkdir -p "$LEDGER_BACKUP_DIR" 2>/dev/null
-      cp "$f" "$LEDGER_BACKUP_DIR/$(printf '%s' "$f" | tr '/' '%').last-discarded" 2>/dev/null \
-        && echo "[$TAG]   discarded copy kept at $LEDGER_BACKUP_DIR/$(printf '%s' "$f" | tr '/' '%').last-discarded"
-      git checkout HEAD -- "$f" || echo "::error::[$TAG] could not reset $f to HEAD"
+      # Unique per run (UTC stamp + pid), unlike the lockfile block's single
+      # .last-discarded: a second concurrent tick must not overwrite the only
+      # copy with an already-reset file. Never "*.bak", which the union drain
+      # above would replay. Reset ONLY after the backup succeeded.
+      _agg_bak="$LEDGER_BACKUP_DIR/$(printf '%s' "$f" | tr '/' '%').$(date -u +%Y%m%dT%H%M%SZ).$$.discarded"
+      if mkdir -p "$LEDGER_BACKUP_DIR" 2>/dev/null && cp "$f" "$_agg_bak" 2>/dev/null; then
+        echo "[$TAG]   discarded copy kept at $_agg_bak"
+        git checkout HEAD -- "$f" || echo "::error::[$TAG] could not reset $f to HEAD"
+      else
+        echo "::error::[$TAG] could not back up $f to $_agg_bak — leaving it dirty (sync will refuse)"
+      fi
     done <<EOF
 $CI_AGG_RESET
 EOF

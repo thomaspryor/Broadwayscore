@@ -483,7 +483,7 @@ publish_lib_to_origin() {
   git -C "$via" fetch -q origin main
   git -C "$via" checkout -q main
   mkdir -p "$via/scripts/lib"
-  cp "$SCRIPT_DIR/push-mutex.sh" "$SCRIPT_DIR/sync-audit-decision.js" "$via/scripts/lib/"
+  cp "$SCRIPT_DIR/push-mutex.sh" "$SCRIPT_DIR/sync-audit-decision.js" "$SCRIPT_DIR/audit-ledger-merge-attrs.js" "$via/scripts/lib/"
   awk -v m="$marker_line" '{print} /^set -uo pipefail$/ && !done {print m; done=1}' "$LIB" > "$via/scripts/lib/sync-audit-checkout.sh"
   git -C "$via" add -A
   git -C "$via" commit -q -m "ci: newer sync script"
@@ -561,7 +561,7 @@ printf '{"day":"2026-12-01","total":1}\n{"day":"2026-12-02","total":2}\n' > "$V1
 git -C "$V18" commit -q -am "ci: spend"; git -C "$V18" push -q origin main; rm -rf "$V18"
 printf '{"day":"2026-12-01","total":1}\n{"day":"2026-12-02","total":999,"local":true}\n' > "$C18/data/audit/provider-spend-daily.jsonl"
 out18=$(SYNC_TAG=case18 bash "$LIB" "$C18" 2>&1); rc18=$?
-bak18="$C18/.git/sync-ledger-backups/data%audit%provider-spend-daily.jsonl.last-discarded"
+bak18=$(ls "$C18"/.git/sync-ledger-backups/data%audit%provider-spend-daily.jsonl.*.discarded 2>/dev/null | head -1)
 if [ "$rc18" -ne 0 ]; then
   echo "FAIL[18]: expected recovery, got $rc18. Output:"; echo "$out18"; fail=1
 elif [ "$(git -C "$C18" rev-parse HEAD)" != "$(git -C "$C18" rev-parse origin/main)" ]; then
@@ -594,6 +594,33 @@ elif ! grep -q '"local":true' "$C18b/data/audit/provider-spend-daily.jsonl"; the
   echo "FAIL[18b]: expected the local aggregate left untouched"; fail=1
 else
   echo "PASS[18b]: a staged .jsonl deletion blocks the aggregate reset ($rc18b)"
+fi
+
+# --- Case 18c (BRO-8758 ship-check P1): the FIRST self-update hop comes from an
+# OLDER script that copies only three files, so audit-ledger-merge-attrs.js is
+# missing from the fresh dir. The new script must read origin/main's copy and
+# still reset the aggregate. ---
+O18c="$TMP/o18c"; C18c="$TMP/c18c"; F18c="$TMP/fresh18c"
+setup_pair "$O18c" "$C18c"
+printf '{"day":"2026-12-01"}\n' > "$C18c/data/audit/provider-spend-daily.jsonl"
+mkdir -p "$C18c/scripts/lib" && cp "$SCRIPT_DIR/audit-ledger-merge-attrs.js" "$C18c/scripts/lib/"
+git -C "$C18c" add -A && git -C "$C18c" commit -q -m "track agg + attrs" && git -C "$C18c" push -q origin main
+V18c="$TMP/via18c"; git clone -q -b main "$O18c" "$V18c"
+git -C "$V18c" config user.email ci@ci.ci; git -C "$V18c" config user.name ci
+printf '{"day":"2026-12-02","ci":true}\n' >> "$V18c/data/audit/provider-spend-daily.jsonl"
+git -C "$V18c" commit -q -am "ci: spend"; git -C "$V18c" push -q origin main; rm -rf "$V18c"
+git -C "$C18c" fetch -q origin main
+printf '{"day":"2026-12-02","local":true}\n' >> "$C18c/data/audit/provider-spend-daily.jsonl"
+mkdir -p "$F18c" && cp "$LIB" "$SCRIPT_DIR/push-mutex.sh" "$SCRIPT_DIR/sync-audit-decision.js" "$F18c/"
+out18c=$(SYNC_SELF_UPDATED=1 SYNC_FRESH_DIR="$F18c" SYNC_TAG=case18c bash "$F18c/sync-audit-checkout.sh" "$C18c" 2>&1); rc18c=$?
+if [ "$rc18c" -ne 0 ]; then
+  echo "FAIL[18c]: expected recovery on the first self-update hop, got $rc18c. Output:"; echo "$out18c"; fail=1
+elif [ "$(git -C "$C18c" rev-parse HEAD)" != "$(git -C "$C18c" rev-parse origin/main)" ]; then
+  echo "FAIL[18c]: expected HEAD at origin/main"; fail=1
+elif [ -e "$F18c" ]; then
+  echo "FAIL[18c]: fresh dir not cleaned up"; fail=1
+else
+  echo "PASS[18c]: missing attrs lib on the first self-update hop is read from origin/main ($rc18c)"
 fi
 
 if [ "$fail" -ne 0 ]; then
