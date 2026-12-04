@@ -2011,7 +2011,9 @@ test('OPENWORK: handing work to the worker queue + SAFE TO ARCHIVE → BLOCKED; 
   ]) {
     assertOpenwork(runHook(t, `${line}\n\nSAFE TO ARCHIVE`), line);
   }
-  assertAllowed(runHook(t, 'Filed a low-priority card for the typo; the board worker can take it.\nBACKLOG-OK: cosmetic typo on an archive page, fine to wait weeks\n\nSAFE TO ARCHIVE'), 'BACKLOG-OK is the escape for work that can wait');
+  assertAllowed(runHook(t, 'Filed a card for the redesign; the board worker can take it.\nBACKLOG-OK: owner-call, the new layout is a taste choice the owner has not made\n\nSAFE TO ARCHIVE'), 'BACKLOG-OK with a blocker class is the escape');
+  // BRO-8773: "it can wait" is not a blocker; the escape is ignored and the gate fires.
+  assertOpenwork(runHook(t, 'Filed a low-priority card for the typo; the board worker can take it.\nBACKLOG-OK: cosmetic typo on an archive page, fine to wait weeks\n\nSAFE TO ARCHIVE'), 'a reason with no blocker class is ignored');
   assertAllowed(runHook(t, 'The automatic worker has the card.\n\nKEEP OPEN — the fix is not done yet.'), 'KEEP OPEN is honest');
   fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
@@ -2151,8 +2153,79 @@ test('LOOSEENDS: the honest rewrites pass (NOT SAFE, BACKLOG-OK for deferrals) b
   const dir = makeTmpDir('loose-allow');
   const t = writeTranscript(dir, [LINEAR_CLOSEOUT_DONE]);
   assertAllowed(runHook(t, 'Want me to also clean up the old rows?\n\nKEEP OPEN — waiting on your answer.', LE_ON), 'NOT SAFE is not gated by LOOSEENDS');
-  assertAllowed(runHook(t, 'Left three minor review notes for later on their own card.\nBACKLOG-OK: cosmetic wording, fine to wait\n\nSAFE TO ARCHIVE', LE_ON), 'carded deferral');
+  assertAllowed(runHook(t, 'Left three minor review notes for later on their own card.\nBACKLOG-OK: blocked-by BRO-9000, the page they touch is being rewritten there\n\nSAFE TO ARCHIVE', LE_ON), 'carded deferral with a blocker class');
+  assertLoose(runHook(t, 'Left three minor review notes for later on their own card.\nBACKLOG-OK: cosmetic wording, fine to wait\n\nSAFE TO ARCHIVE', LE_ON), 'BRO-8773: "fine to wait" is not a blocker');
   assertLoose(runHook(t, 'Want me to also clean up the old rows?\nBACKLOG-OK: cosmetic\n\nSAFE TO ARCHIVE', LE_ON), 'an offer is never backlog');
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+});
+
+// ─── BRO-8773: BACKLOG-OK must name a blocker class (owner 2026-12-04) ─────
+// Owner: "When did we start filing cards for work you could just do now?"
+test('BRO-8773: BACKLOG-OK counts only with a blocker class; the real lazy closing is BLOCKED', skipNoRepoHook, () => {
+  const dir = makeTmpDir('backlog-class');
+  const t = writeTranscript(dir, [LINEAR_CLOSEOUT_DONE]);
+  const ON = { ...LE_ON, OPENWORK_GATE_DISABLE: '0' };
+  // The real closing from the 2026-12-04 session that carded doable work (verbatim body, trimmed of the numbered list).
+  const real = 'Two of the five tips fit your project, and both are now on the board for the worker queue to pick up.\n\n'
+    + 'The other three don\'t fit.\n\n'
+    + 'BACKLOG-OK: both are improvements, nothing is broken, and the worker queue can take them in normal order.\n\n'
+    + 'Nothing is still running.\nNothing needed from you.\n\nSAFE TO ARCHIVE \u2014 question answered and both ideas are on the board.';
+  const r = runHook(t, real, ON);
+  assertBlocked(r, 'the real lazy closing');
+  assert.match(r.stderr, /BACKLOG-OK ignored/, `expected the ignored-reason note, got: ${r.stderr.slice(0, 400)}`);
+  const deferral = 'Left the copy tweak for later on its own card.';
+  for (const reason of [
+    'nothing is broken, can wait',
+    'improvement, fine to wait weeks',
+    'not urgent',
+    'owner-call',                          // a class alone, with no detail
+    'owner-calls are fine here',           // not the class token
+    'needs-mac-later is how I see it',
+    '`owner-call` the doc says',            // backticked span is stripped as code
+    'low priority. owner-call',            // class not first
+  ]) {
+    assertBlocked(runHook(t, `${deferral}\nBACKLOG-OK: ${reason}\n\nSAFE TO ARCHIVE`, ON), `weak: ${reason}`);
+  }
+  for (const reason of [
+    'owner-call: the new hero copy is a taste choice',
+    'needs-mac, the Xcode simulator only runs on the owner\'s Mac Studio',
+    'needs-access (no Ticketmaster API key in this environment)',
+    'over-budget \u2014 a 3-day backfill of 900 shows',
+    'blocked-by BRO-9001, which rewrites the same file',
+    'not-before 2026-12-20, the show opens that night',
+    'owned-by BRO-9002, already In Progress in another session',
+    'no-data: grosses for the week are published Tuesday',
+    'OWNER-CALL: case does not matter',
+  ]) {
+    assertAllowed(runHook(t, `${deferral}\nBACKLOG-OK: ${reason}\n\nSAFE TO ARCHIVE`, ON), `valid: ${reason}`);
+  }
+  // Ship-check findings (2026-12-04): each was a real false pass or false block.
+  for (const reason of [
+    'over-budget, it can wait',            // class + the refused excuse
+    'owner-call but honestly low priority',
+  ]) {
+    assertBlocked(runHook(t, `${deferral}\nBACKLOG-OK: ${reason}\n\nSAFE TO ARCHIVE`, ON), `class + weak detail: ${reason}`);
+  }
+  assertBlocked(runHook(t, `${deferral}\nbacklog-ok: can wait\n\nSAFE TO ARCHIVE`, ON), 'lower-case token is still read');
+  assertBlocked(runHook(t, `${deferral}\nBACKLOG-OK: needs-mac, the simulator is Mac-only\nBACKLOG-OK: nothing is broken, can wait\n\nSAFE TO ARCHIVE`, ON),
+    'one valid line does not cover a second, weak one');
+  assertAllowed(runHook(t, `${deferral}\nBACKLOG-OK: owner-call:\nthe colour pick is a taste choice\n\nSAFE TO ARCHIVE`, ON), 'detail on the next line');
+  for (const msg of [
+    'Card is now on the board as Done; the fix landed and is verified.',
+    'The bug is on the backlog already, owned by another session, and this one is landed.',
+    'Nothing was left on the backlog; everything landed.',
+    'The fix is on the board-report page now and verified live.',
+    'Updated the docs. The rule now reads:\n- BACKLOG-OK: <class> <detail> only for work this session cannot do.\nLanded and verified.',
+  ]) {
+    assertAllowed(runHook(t, `${msg}\n\nSAFE TO ARCHIVE`, ON), `finished closing: ${msg.slice(0, 50)}`);
+  }
+  // Bold markdown around the token still parses.
+  assertAllowed(runHook(t, `${deferral}\n**BACKLOG-OK:** blocked-by BRO-9001 rewriting that page\n\nSAFE TO ARCHIVE`, ON), 'bold token');
+  // Escapes and non-SAFE closings are untouched.
+  assertAllowed(runHook(t, `${deferral}\nBACKLOG-OK: can wait\nNO-VERIFY: owner asked to park it\n\nSAFE TO ARCHIVE`, ON), 'NO-VERIFY bypass');
+  assertAllowed(runHook(t, `${deferral}\nBACKLOG-OK: can wait\n\nKEEP OPEN \u2014 the build session reports back here`, ON), 'KEEP OPEN not gated');
+  // A finished closing that only mentions the token in prose with no deferral is not blocked.
+  assertAllowed(runHook(t, 'Landed and verified on main.\n\nSAFE TO ARCHIVE', ON), 'no BACKLOG-OK, nothing deferred');
   fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
