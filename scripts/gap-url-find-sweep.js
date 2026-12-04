@@ -246,7 +246,7 @@ async function main() {
   process.once('exit', () => { try { releaseSweep(); } catch { /* gone */ } });
 
   let state = cfg.limit ? null : W.loadState(sp); // loaded under the sweep lock; a bounded run always starts fresh
-  const capStop = (st) => /cap reached/.test(String(st.stopWhy || ''));
+  const capStop = (st) => W.isCapStop(st.stopWhy);
   if (state && state.done && !flag('reset') && !(capStop(state) && (cfg.caps.serp > state.caps.serp || cfg.caps.bd > state.caps.bd))) { log(`sweep ${state.sweepId} already finished (${state.stopWhy}); raise the cap that stopped it, or --reset starts a new one`); return 0; }
   if (state && flag('reset') && state.inFlight) { log('--reset refused: the checkpoint has a round in flight; resume it first'); return 1; }
   if (!state || flag('reset')) state = W.emptyState(`sweep-${new Date().toISOString().replace(/[:.]/g, '').slice(0, 15)}-${process.pid}`, cfg.caps);
