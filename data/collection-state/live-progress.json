@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-04T21:48:42.248Z",
-  "processed": 311,
-  "failed": 174,
-  "successRate": "64.1%",
+  "updatedAt": "2026-12-04T22:05:32.549Z",
+  "processed": 357,
+  "failed": 205,
+  "successRate": "63.5%",
   "tierBreakdown": {
-    "playwright": 235,
+    "playwright": 263,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 6,
     "directCookies": 0,
-    "scrapingdog": 32,
+    "scrapingdog": 36,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 29,
-    "archive": 43
+    "archiveToday": 35,
+    "archive": 58
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 10,
   "recentActivity": [
     {
       "t": "2026-12-04T20:04:00.958Z",
@@ -118,15 +118,16 @@
       "domain": "northjersey.com"
     },
     {
-      "t": "2026-12-04T21:47:11.096Z",
+      "t": "2026-12-04T21:36:25.923Z",
       "event": "bb-session",
-      "session": "e7429a5d",
-      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+      "session": "eb7c846d",
+      "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
     },
     {
-      "t": "2026-12-04T21:47:12.007Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
+      "t": "2026-12-04T21:43:07.906Z",
+      "event": "bb-session",
+      "session": "18cea5fe",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
     }
   ]
 }
