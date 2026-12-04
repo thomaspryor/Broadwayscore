@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-02T22:04:19.349Z",
+  "generatedAt": "2026-12-04T03:53:18.105Z",
   "linearIssue": "BRO-80",
-  "scannedShows": 6288,
-  "flaggedShows": 38,
-  "flaggedFiles": 111,
+  "scannedShows": 6313,
+  "flaggedShows": 37,
+  "flaggedFiles": 108,
   "readmissionRiskFiles": 2,
   "readmissionRisks": [
     {
@@ -23,7 +23,7 @@
   "unevaluated": [],
   "unreadableFiles": 0,
   "byVerdict": {
-    "likely-contamination": 19,
+    "likely-contamination": 18,
     "needs-human-review": 19
   },
   "shows": [
@@ -837,7 +837,7 @@
       "showId": "stick-man-off-west-end-2026",
       "title": "Stick Man",
       "market": "west-end",
-      "status": "upcoming",
+      "status": "previews",
       "venue": "Bloomsbury Theatre",
       "previewsStartDate": "2026-12-03",
       "openingDate": null,
@@ -1329,70 +1329,6 @@
           "criticName": "Sass MacDonald",
           "publishDate": "2025-08-14",
           "url": null,
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        }
-      ]
-    },
-    {
-      "showId": "jack-and-the-beanstalk-off-west-end-2026",
-      "title": "Jack and The Beanstalk",
-      "market": "west-end",
-      "status": "previews",
-      "venue": "Hackney Empire",
-      "previewsStartDate": "2026-11-21",
-      "openingDate": "2026-12-03",
-      "verdict": "likely-contamination",
-      "reasoning": "3/3 files already carry wrongProduction/wrongShow flags — the temporal gate is corroborating an existing contamination finding, not surfacing a new prior run. wrongProduction has a known ~15% false-positive rate, so a quick spot-check is still worthwhile before treating this as closed.",
-      "stats": {
-        "count": 3,
-        "distinctYears": [
-          2015,
-          2022,
-          2023
-        ],
-        "spanDays": 2920,
-        "flaggedCount": 3,
-        "venueMentionCount": 1
-      },
-      "suggestedPriorRun": null,
-      "reviews": [
-        {
-          "file": "guardian--brian-logan.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "guardian",
-          "criticName": "Brian Logan",
-          "publishDate": "2022-11-28",
-          "url": "https://www.theguardian.com/stage/2022/nov/28/jack-and-the-beanstalk-review-lyric-hammersmith",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "telegraph--claire-allfree.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "telegraph",
-          "criticName": "Claire Allfree",
-          "publishDate": "2015-11-29",
-          "url": "https://www.telegraph.co.uk/theatre/what-to-see/jack-and-the-beanstalk-hackney-empire-review/",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        },
-        {
-          "file": "times-uk--rachel-halliburton.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "times-uk",
-          "criticName": "Rachel Halliburton",
-          "publishDate": "2023-11-27",
-          "url": "https://www.thetimes.com/uk/article/jack-and-the-beanstalk-review-not-enough-sparkle-in-this-london-panto-ktqjmgzf0?eafs_enabled=false",
           "wrongProduction": true,
           "wrongShow": false,
           "evaluationError": null
@@ -2254,7 +2190,7 @@
       "showId": "the-little-match-girl-off-west-end-2026",
       "title": "The Little Match Girl",
       "market": "west-end",
-      "status": "upcoming",
+      "status": "previews",
       "venue": "Wilton's Music Hall",
       "previewsStartDate": "2026-12-03",
       "openingDate": null,

@@ -1,7 +1,7 @@
 {
   "system": "quality",
   "status": "warn",
-  "lastChecked": "2026-12-03T00:40:14.398Z",
+  "lastChecked": "2026-12-04T02:50:59.886Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -14,22 +14,22 @@
     {
       "name": "Quality: star-vs-score mismatch",
       "status": "pass",
-      "message": "No new star/score contradictions (24 known/baselined)"
+      "message": "No new star/score contradictions (24 known/baselined); 50 ack(s) expire within 7d (a-christmas-story-the-musical-2012/ew--tanner-stransky.json#B+, allegiance-2015/nytg--jane-dentinger.json#D, anastasia-2017/thestage--mark-shenton.json#2/5 stars, be-more-chill-2019/dctheatrescene--deb-miller.json#D, blackbird-2016/guardian--alexis-soloski.json#5/5 stars, …) — re-triage, then `node scripts/audit-star-score-mismatch.js --renew-baseline=<key>` per key (bare flag renews all)"
     },
     {
       "name": "Quality: scored review ratio",
       "status": "pass",
-      "message": "98.9% scored (54712/55315)"
+      "message": "99.0% scored (54867/55418)"
     },
     {
       "name": "Quality: corpus drift",
       "status": "pass",
-      "message": "34 audit(s) drifting, each reported on its own card or the digest FYI line (14h ago)"
+      "message": "35 audit(s) drifting, each reported on its own card or the digest FYI line (12h ago)"
     },
     {
       "name": "Quality: DMARC deliverability",
       "status": "pass",
-      "message": "29710 messages, 6 auth failures (p=reject)"
+      "message": "30445 messages, 6 auth failures (p=reject)"
     },
     {
       "name": "Quality: missing contentTier",
@@ -39,7 +39,7 @@
     {
       "name": "Quality: outlet domain moves",
       "status": "pass",
-      "message": "No probable domain moves in 486 unregistered host(s)"
+      "message": "No probable domain moves in 488 unregistered host(s)"
     },
     {
       "name": "Quality: Show Score gap",
@@ -49,12 +49,12 @@
     {
       "name": "Quality: outlet stub rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1943 outlet(s), 86661 review(s)"
+      "message": "No broken-extractor signature in 1944 outlet(s), 86840 review(s)"
     },
     {
       "name": "Quality: outlet invalid-content rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1943 outlet(s), 86661 review(s)"
+      "message": "No broken-extractor signature in 1944 outlet(s), 86840 review(s)"
     },
     {
       "name": "Quality: standingCoverage drift",
@@ -64,7 +64,7 @@
     {
       "name": "Quality: expected critics missing",
       "status": "warn",
-      "message": "3 usual-critic review(s) the automatic search could not settle (15 more still being searched for automatically): New York Post on It’s A Wonderful Life: A Live Radio Play: no review on the site, and the automatic search has stopped running. Theatrely on It’s A Wonderful Life: A Live Radio Play: no review on the site, and the automatic search has stopped running. Variety on It’s A Wonderful Life: A Live Radio Play: no review on the site, and the automatic search has stopped running."
+      "message": "2 usual-critic review(s) the automatic search could not settle (9 more still being searched for automatically): The Stage on A Christmas Carol: no review on the site, and the automatic search has stopped running. Time Out London on A Christmas Carol: no review on the site, and the automatic search has stopped running."
     },
     {
       "name": "Quality: coverageExpectation drift",
@@ -74,12 +74,12 @@
     {
       "name": "Quality: outlet-heartbeat red flags",
       "status": "pass",
-      "message": "153 outlet×market rows checked, none NEW silent 2+ consecutive weeks (15 known/baselined, 31 dormant 1y+, 2d ago)"
+      "message": "153 outlet×market rows checked, none NEW silent 2+ consecutive weeks (15 known/baselined, 31 dormant 1y+, 3d ago)"
     },
     {
       "name": "Quality: outlet feed staleness",
       "status": "pass",
-      "message": "97 feed(s) checked, none stale or failing"
+      "message": "98 feed(s) checked, none stale or failing"
     }
   ]
 }
