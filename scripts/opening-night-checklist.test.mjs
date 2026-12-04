@@ -546,7 +546,7 @@ describe('empty-cast dispatch inputs are accepted by the workflow (BRO-5754)', (
     it(`category=${category}: every input exists and every choice value is allowed`, () => {
       const result = emptyCast.run({ id: 'x-2026', title: 'X', status: 'upcoming', category, cast: [] }, makeContext());
       const [action] = collectRemediations(asShowResults(result, 'empty-cast'));
-      const wf = yaml.load(fs.readFileSync(path.join(process.cwd(), '.github', 'workflows', action.workflow), 'utf8'));
+      const wf = yaml.load(fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '..', '.github', 'workflows', action.workflow), 'utf8'));
       const declared = (wf.on || wf[true]).workflow_dispatch.inputs;
       for (const [name, value] of Object.entries(action.inputs)) {
         assert.ok(declared[name], `${action.workflow} has no input "${name}"`);
