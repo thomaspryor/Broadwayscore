@@ -1,137 +1,124 @@
 {
-  "generatedAt": "2026-12-01T01:54:34.271Z",
+  "generatedAt": "2026-12-04T09:20:53.588Z",
   "days": 45,
   "pages": 1,
   "sample": [
-    "frozen-regional-2026",
-    "dear-evan-hansen-la-regional-2026",
-    "cinderella-lyric-hammersmith-off-west-end-2026",
-    "stoker-wilde-off-west-end-2026",
-    "takes-all-kinds-regional-2026"
+    "phyl-off-broadway-2026",
+    "other-bodies-off-broadway-2026",
+    "the-morbs-off-broadway-2026",
+    "hospital-hour-off-broadway-2026",
+    "the-steel-man-off-broadway-2026"
   ],
   "settlingSkipped": 5,
   "shows": [
     {
-      "showId": "frozen-regional-2026",
-      "title": "Frozen",
-      "openingDate": "2026-11-27",
+      "showId": "phyl-off-broadway-2026",
+      "title": "Phyl",
+      "openingDate": "2026-10-22",
       "sampleState": "measured",
-      "sampleReason": "opened 3d ago",
-      "naiveQuery": "Frozen The Company Theatre, Norwell, MA review",
+      "sampleReason": "opened 42d ago",
+      "naiveQuery": "Phyl Theatre Row review",
       "candidates": [],
       "queries": [
         {
           "ok": true,
-          "raw": 5
+          "raw": 2
+        }
+      ],
+      "onDiskCount": 16
+    },
+    {
+      "showId": "other-bodies-off-broadway-2026",
+      "title": "Other Bodies",
+      "openingDate": "2026-11-23",
+      "sampleState": "measured",
+      "sampleReason": "opened 10d ago",
+      "naiveQuery": "Other Bodies The Barrow Group review",
+      "candidates": [
+        {
+          "url": "http://www.lightingandsoundamerica.com/news/story.asp?ID=TP10ZD",
+          "state": "live",
+          "reason": null
+        }
+      ],
+      "queries": [
+        {
+          "ok": true,
+          "raw": 3
         }
       ],
       "onDiskCount": 8
     },
     {
-      "showId": "dear-evan-hansen-la-regional-2026",
-      "title": "Dear Evan Hansen",
+      "showId": "the-morbs-off-broadway-2026",
+      "title": "The Morbs",
       "openingDate": "2026-11-02",
       "sampleState": "measured",
-      "sampleReason": "opened 28d ago",
-      "naiveQuery": "Dear Evan Hansen La Mirada Theatre for the Performing Arts, La Mirada, CA review",
-      "candidates": [
-        {
-          "url": "https://www.broadwayworld.com/los-angeles/article/Review-DEAR-EVAN-HANSEN-at-La-Mirada-Theatre-20261109",
-          "state": "live",
-          "reason": null
-        },
-        {
-          "url": "https://www.theatreinla.com/dear-evan-hansen",
-          "state": "excluded",
-          "reason": "dead-url: HTTP 404 (stale search result, nothing to ingest)"
-        }
-      ],
-      "queries": [
-        {
-          "ok": true,
-          "raw": 5
-        }
-      ],
-      "onDiskCount": 14
-    },
-    {
-      "showId": "cinderella-lyric-hammersmith-off-west-end-2026",
-      "title": "Cinderella",
-      "openingDate": "2026-11-21",
-      "sampleState": "measured",
-      "sampleReason": "opened 9d ago",
-      "naiveQuery": "Cinderella Lyric Hammersmith Theatre review",
-      "candidates": [
-        {
-          "url": "https://www.thestage.co.uk/reviews/cinderella-review-at-lyric-hammersmith-london1",
-          "state": "excluded",
-          "reason": "quarantined: date_implausible"
-        },
-        {
-          "url": "https://www.ayoungertheatre.com/review-cinderella-lyric-hammersmith",
-          "state": "gap",
-          "reason": null
-        }
-      ],
-      "queries": [
-        {
-          "ok": true,
-          "raw": 4
-        }
-      ],
-      "onDiskCount": 54
-    },
-    {
-      "showId": "stoker-wilde-off-west-end-2026",
-      "title": "Stoker Wilde",
-      "openingDate": "2026-10-30",
-      "sampleState": "measured",
       "sampleReason": "opened 31d ago",
-      "naiveQuery": "Stoker Wilde Wilton's Music Hall review",
+      "naiveQuery": "The Morbs Jeffrey and Paula Gural Theatre at A.R.T./New York Theatres review",
       "candidates": [
         {
-          "url": "https://www.londonboxoffice.co.uk/news/post/review-stoker-wilde-wiltons-music-hall",
+          "url": "https://exeuntnyc.com/reviews/review-the-morbs-at-a-r-t-new-york-theatres-jeffrey-and-paula-gural-theatre/",
           "state": "live",
           "reason": null
         },
         {
-          "url": "https://maninlondon.com/stoker-wilde-musical-review/",
-          "state": "gap",
+          "url": "https://www.talkinbroadway.com/page/ob/11_02_26b.html",
+          "state": "live",
           "reason": null
         }
       ],
       "queries": [
         {
           "ok": true,
-          "raw": 5
+          "raw": 2
         }
       ],
-      "onDiskCount": 9
+      "onDiskCount": 8
     },
     {
-      "showId": "takes-all-kinds-regional-2026",
-      "title": "Takes All Kinds",
-      "openingDate": "2026-11-16",
+      "showId": "hospital-hour-off-broadway-2026",
+      "title": "Hospital Hour",
+      "openingDate": "2026-10-26",
       "sampleState": "measured",
-      "sampleReason": "opened 14d ago",
-      "naiveQuery": "Takes All Kinds Spooky Action Theater, Washington, DC review",
+      "sampleReason": "opened 38d ago",
+      "naiveQuery": "Hospital Hour The Night Egg at the Culture Club review",
       "candidates": [],
       "queries": [
         {
           "ok": true,
-          "raw": 8
+          "raw": 5
         }
       ],
-      "onDiskCount": 1
+      "onDiskCount": 7
+    },
+    {
+      "showId": "the-steel-man-off-broadway-2026",
+      "title": "The Steel Man",
+      "openingDate": "2026-11-08",
+      "sampleState": "measured",
+      "sampleReason": "opened 25d ago",
+      "naiveQuery": "The Steel Man 59E59 Theaters review",
+      "candidates": [
+        {
+          "url": "https://www.theaterscene.net/plays/offbway-plays/the-steel-man/tony-marinelli/",
+          "state": "live",
+          "reason": null
+        }
+      ],
+      "queries": [
+        {
+          "ok": true,
+          "raw": 2
+        }
+      ],
+      "onDiskCount": 8
     }
   ],
   "summary": {
-    "verdict": "gaps-found",
+    "verdict": "clean",
     "measured": 5,
-    "gapCount": 2,
-    "gapShows": [
-      "cinderella-lyric-hammersmith-off-west-end-2026",
-      "stoker-wilde-off-west-end-2026"
-    ]
+    "gapCount": 0,
+    "gapShows": []
   }
 }
