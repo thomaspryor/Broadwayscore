@@ -202,7 +202,7 @@ async function main() {
     saveAttempts();
   };
   // Last resort for a tour whose search found nothing: the parent's archived key art.
-  const useParentArt = (tour) => {
+  const applyParentArt = (tour) => {
     const fb = tourFallbackArt(tour, shows.find(s => s.id === tour.tourOf));
     if (!fb || tourImageProblems({ ...tour, images: fb }, shows).length) return false;
     if (!dryRun) { tour.images = fb; saveShows(snapshot); }
@@ -217,7 +217,7 @@ async function main() {
     // search is up to ~30 Gemini calls (code review).
     if (!only && !retryDue(attempts[tour.id], now)) {
       // Already searched with nothing found: it still gets the parent's art today, not after the backoff.
-      if (useParentArt(tour)) { report.push({ id: tour.id, result: 'parent-art', why: `backoff; using ${tour.tourOf} key art` }); changed++; continue; }
+      if (applyParentArt(tour)) { report.push({ id: tour.id, result: 'parent-art', why: `backoff; using ${tour.tourOf} key art` }); changed++; continue; }
       report.push({ id: tour.id, result: 'backoff', why: `no art found ${attempts[tour.id].triedAt.slice(0, 10)}; next try after ${RETRY_DAYS} days` }); continue; }
     const need = rolesNeeded(tour, exists);
     ctx.transient = false;
@@ -256,7 +256,7 @@ async function main() {
       settle(tour.id, { need, searched: stops.length > 0, result: 'none' });
       // A real search found nothing: borrow the parent's key art rather than
       // leave the tour page imageless (BRO-4877, tour-page-audit poster-missing).
-      if (stops.length > 0 && useParentArt(tour)) {
+      if (stops.length > 0 && applyParentArt(tour)) {
         report.push({ id: tour.id, result: 'parent-art', why: `no verified own art; using ${tour.tourOf} key art` });
         changed++;
         continue;

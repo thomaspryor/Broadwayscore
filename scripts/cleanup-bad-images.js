@@ -25,8 +25,8 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import showsWriteGuardPkg from './lib/shows-write-guard.js';
-const { loadShows, saveShows } = showsWriteGuardPkg;
 import { hasHelpFlag } from './lib/cli-help.js';
+const { loadShows, saveShows } = showsWriteGuardPkg;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
