@@ -114,24 +114,23 @@ function urlFindLookahead(env = process.env, { concurrency = urlFindConcurrency(
 }
 
 /**
- * Index-method budgets for a search the loop runs IN PLACE (paid-capable
- * slots, or any search when the pool is off): the loop blocks on it, so its
- * free index lookups get a shorter budget than a pooled search. Measured
- * 2026-12-03: five in-place searches spent 157-284 s each in Wayback CDX
- * (~23 of the 30 slice minutes); their paid SERP took 2-28 s. A method out of
- * time stays 'error' (open, searched again on a free night), never "no
- * capture". GAP_URL_FIND_INPLACE_<METHOD>_BUDGET_MS overrides; 0 = the
- * method's normal budget. Pure.
+ * Optional index-method budgets for a search the loop runs IN PLACE
+ * (paid-capable slots, or every search when the pool is off): the loop blocks
+ * on it. Measured 2026-12-03: five in-place searches spent 157-284 s each in
+ * Wayback CDX (~23 of 30 slice minutes). OFF by default (ship-check: a shorter
+ * budget cuts the BRO-8740 retry, moves top-priority reviews to paid SERP with
+ * less free coverage, and pacing add-back makes it no hard cap anyway); the
+ * run-ahead lookahead above is what lifts throughput. Opt in per method with
+ * GAP_URL_FIND_INPLACE_<METHOD>_BUDGET_MS (ms, > 0). Pure.
  */
-const IN_PLACE_BUDGET_MS = Object.freeze({ WAYBACK_CDX: 60000, COMMON_CRAWL: 30000 });
+const IN_PLACE_METHODS = Object.freeze(['OUTLET_SITEMAP', 'WAYBACK_CDX', 'COMMON_CRAWL']);
 function inPlaceMethodBudgets(env = process.env) {
   const out = {};
-  for (const [m, def] of Object.entries(IN_PLACE_BUDGET_MS)) {
-    const raw = env[`GAP_URL_FIND_INPLACE_${m}_BUDGET_MS`];
-    const n = Number(raw);
-    if (raw != null && String(raw).trim() !== '' && Number.isFinite(n) && n >= 0) { if (n > 0) out[m] = n; } else out[m] = def;
+  for (const m of IN_PLACE_METHODS) {
+    const n = Number(env[`GAP_URL_FIND_INPLACE_${m}_BUDGET_MS`]);
+    if (Number.isFinite(n) && n > 0) out[m] = n;
   }
-  return out;
+  return Object.keys(out).length ? out : null;
 }
 
-module.exports = { createUrlFindPool, urlFindConcurrency, urlFindLookahead, inPlaceMethodBudgets, IN_PLACE_BUDGET_MS };
+module.exports = { createUrlFindPool, urlFindConcurrency, urlFindLookahead, inPlaceMethodBudgets };

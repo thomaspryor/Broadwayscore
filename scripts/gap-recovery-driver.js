@@ -638,7 +638,7 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
     eligible: ufEligible,
     start: (c) => ufSearch(c, true),
   });
-  // BRO-8690: a search the loop runs in place blocks it, so its index lookups get shorter budgets.
+  // BRO-8690: optional shorter index budgets for a search the loop blocks on (off unless GAP_URL_FIND_INPLACE_*_BUDGET_MS is set).
   const ufInPlaceBudgets = UFP.inPlaceMethodBudgets();
   console.log(`  URL_FIND: ${ufPool.eligibleCount} planned searches, ${UFP.urlFindConcurrency()} at a time, up to ${ufLookahead} ahead of the loop; target ${PO.urlFindTargetPerRun()} a run`);
   console.log(`\n${todo.length} candidates with a strategy; running ${work.length}. ${runCeiling != null ? `Run ceiling ${ceiling}` : `Daily ceiling ${ceiling} (accepted today so far: ${L.acceptedToday(rows)})`}.`);

@@ -271,13 +271,11 @@ test('throughput (12-03 shape): 120 free searches at the end of a long loop are 
   assert.ok(now >= 100, `new lookahead: ${now} of 120 ready when the loop arrives (cost the slice nothing)`);
 });
 
-test('in-place budgets: shorter index budgets for a search the loop blocks on; env override; 0 = normal budget', () => {
-  const d = inPlaceMethodBudgets({});
-  assert.equal(d.WAYBACK_CDX, 60000);
-  assert.equal(d.COMMON_CRAWL, 30000);
-  assert.ok(d.WAYBACK_CDX < UF.methodBudgetMs('WAYBACK_CDX', {}), 'shorter than a pooled search');
-  assert.equal(inPlaceMethodBudgets({ GAP_URL_FIND_INPLACE_WAYBACK_CDX_BUDGET_MS: '90000' }).WAYBACK_CDX, 90000);
-  assert.ok(!('WAYBACK_CDX' in inPlaceMethodBudgets({ GAP_URL_FIND_INPLACE_WAYBACK_CDX_BUDGET_MS: '0' })), '0 = the method keeps its normal budget');
+test('in-place budgets: off by default (normal budgets, operator env wins); opt-in per method via env', () => {
+  assert.equal(inPlaceMethodBudgets({}), null);
+  assert.equal(inPlaceMethodBudgets({ GAP_URL_FIND_INPLACE_WAYBACK_CDX_BUDGET_MS: '0' }), null);
+  assert.equal(inPlaceMethodBudgets({ GAP_URL_FIND_INPLACE_WAYBACK_CDX_BUDGET_MS: 'x' }), null);
+  assert.deepEqual(inPlaceMethodBudgets({ GAP_URL_FIND_INPLACE_WAYBACK_CDX_BUDGET_MS: '60000' }), { WAYBACK_CDX: 60000 });
 });
 
 test('urlFind passes per-method budgets to runMethod (in place), and none when not given (pooled)', async () => {
@@ -292,7 +290,7 @@ test('urlFind passes per-method budgets to runMethod (in place), and none when n
   UF.runMethod = async (m, ctx) => { seen.push([m, ctx.budgetMs]); return { candidates: [], tried: [], error: null }; };
   try {
     const opts = { dir: tmp, rootDir: root, methods: ['WAYBACK_CDX', 'SLUG_GUESS'], freeOnly: true };
-    await S.urlFind({ filePath: fp, showId: 'julie-west-end-2018' }, { ...opts, budgets: inPlaceMethodBudgets({}) }, { indexBreaker: {}, gate: async () => ({ ok: false }) });
+    await S.urlFind({ filePath: fp, showId: 'julie-west-end-2018' }, { ...opts, budgets: inPlaceMethodBudgets({ GAP_URL_FIND_INPLACE_WAYBACK_CDX_BUDGET_MS: '60000' }) }, { indexBreaker: {}, gate: async () => ({ ok: false }) });
     assert.deepEqual(Object.fromEntries(seen.splice(0)), { WAYBACK_CDX: 60000, SLUG_GUESS: undefined });
     await S.urlFind({ filePath: fp, showId: 'julie-west-end-2018' }, opts, { indexBreaker: {}, gate: async () => ({ ok: false }) });
     assert.deepEqual(Object.fromEntries(seen.splice(0)), { WAYBACK_CDX: undefined, SLUG_GUESS: undefined });
