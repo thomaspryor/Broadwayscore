@@ -22,6 +22,7 @@ const showsWriteGuard = require('./lib/shows-write-guard');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { recordImageSource } = require('./lib/image-sources-store');
+const { sharedArtRefusal } = require('./lib/duplicate-images');
 
 const USAGE = `fetch-opera-images.js — Downloads production images for Met Opera shows from metopera.org season pages.
 
@@ -216,20 +217,22 @@ async function fetchAndSaveImage(showId, imageUrl) {
     return false;
   }
 
-  if (!fs.existsSync(showDir)) fs.mkdirSync(showDir, { recursive: true });
+  // Render first: nothing is written when any file is an unrelated show's art (BRO-7390).
+  const files = {};
+  if (needsPoster) files.poster = await compressImage(await cropForPoster(buffer), 'poster');
+  if (needsHero) files.hero = await compressImage(buffer, 'hero');
+  if (needsThumbnail) files.thumbnail = await compressImage(await cropForThumbnail(buffer), 'thumbnail');
+  const sharedWhy = sharedArtRefusal(showId, Object.values(files));
+  if (sharedWhy) {
+    console.warn(`    ✗ ${sharedWhy}`);
+    return false;
+  }
 
+  if (!fs.existsSync(showDir)) fs.mkdirSync(showDir, { recursive: true });
   const saved = [];
-  if (needsPoster) {
-    fs.writeFileSync(path.join(showDir, 'poster.webp'), await compressImage(await cropForPoster(buffer), 'poster'));
-    saved.push('poster');
-  }
-  if (needsHero) {
-    fs.writeFileSync(path.join(showDir, 'hero.webp'), await compressImage(buffer, 'hero'));
-    saved.push('hero');
-  }
-  if (needsThumbnail) {
-    fs.writeFileSync(path.join(showDir, 'thumbnail.webp'), await compressImage(await cropForThumbnail(buffer), 'thumbnail'));
-    saved.push('thumbnail');
+  for (const [format, bytes] of Object.entries(files)) {
+    fs.writeFileSync(path.join(showDir, `${format}.webp`), bytes);
+    saved.push(format);
   }
 
   recordImageSource(showId, saved, imageUrl); // BRO-4901: the map must describe the new files

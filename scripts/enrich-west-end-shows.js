@@ -11,6 +11,7 @@ const path = require('path');
 const https = require('https');
 const { checkFile } = require('./check-image-aspect');
 const { stagedPathFor } = require('./lib/image-candidate-staging');
+const { sharedArtRefusal } = require('./lib/duplicate-images');
 const { loadShows, saveShows } = require('./lib/shows-write-guard');
 
 const { isLondonMarket, sanitizeVenueForWrite } = require('./lib/venue-classification');
@@ -89,6 +90,9 @@ async function downloadImage(url, destPath, download = downloadImageUnchecked) {
     const role = path.basename(destPath).split('.')[0];
     const result = await checkFile(candidate, role);
     if (!result || !result.ok) throw new Error(result?.reason || 'Unknown image role');
+    // BRO-7390: bytes an unrelated show already serves (a site-wide banner) never replace live art.
+    const sharedWhy = sharedArtRefusal(path.basename(path.dirname(destPath)), candidate);
+    if (sharedWhy) throw new Error(sharedWhy);
     fs.renameSync(candidate, destPath);
   } finally {
     try { fs.unlinkSync(candidate); } catch { /* absent after rename or failed download */ }

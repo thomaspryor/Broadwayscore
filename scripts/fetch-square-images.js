@@ -26,6 +26,7 @@ const { fetchPage, cleanup: cleanupScraper } = require('./lib/scraper');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { recordImageSource } = require('./lib/image-sources-store');
+const { sharedArtRefusal } = require('./lib/duplicate-images');
 const { isOwnSiteSource, isShoppingSource } = require('./lib/shared-image-source');
 
 const USAGE = `fetch-square-images.js — Fetches native square (1080x1080) promotional images from Google Images.
@@ -163,6 +164,16 @@ async function tryDownloadImage(imageUrl, minSize = 400) {
   }
 }
 
+// BRO-7390: sips re-encodes, so the check runs on the written file. This only fills
+// missing thumbnails, so removing a refused file never removes earlier art.
+function keptUnlessShared(showId, filePath) {
+  const why = sharedArtRefusal(showId, filePath);
+  if (!why) return true;
+  console.log(`   ✗ ${why}`);
+  try { fs.unlinkSync(filePath); } catch {}
+  return false;
+}
+
 // Center-crop and resize image to square JPEG using sips (macOS)
 function resizeAndSave(inputBuffer, outputPath, size = 540, cropFirst = false) {
   const tmpInput = `/tmp/broadway-convert-${Date.now()}.tmp`;
@@ -282,6 +293,7 @@ async function processShow(show) {
 
             if (!dryRun) {
               resizeAndSave(img.buffer, thumbPath, 540); // writes the file on every path, even when it returns false
+              if (!keptUnlessShared(show.id, thumbPath)) continue;
               recordImageSource(show.id, ['thumbnail'], img.url); // BRO-4901
               console.log(`   Saved: ${thumbPath}`);
 
@@ -313,6 +325,7 @@ async function processShow(show) {
 
     if (!dryRun) {
       resizeAndSave(bestFallback.buffer, thumbPath, 540, true); // writes the file on every path
+      if (!keptUnlessShared(show.id, thumbPath)) { console.log('   ❌ No usable image'); return false; }
       recordImageSource(show.id, ['thumbnail'], bestFallback.url); // BRO-4901
       console.log(`   Saved (cropped): ${thumbPath}`);
 

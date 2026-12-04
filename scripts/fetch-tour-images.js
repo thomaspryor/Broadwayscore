@@ -34,6 +34,7 @@ const { TOUR_LOCATIONS } = require('./lib/todaytix-tour-tickets');
 const { todaytixArt, stopEventPages, pageImageUrls, rolesForSize, rolesNeeded, archivedUnreferenced, attemptAction, landscapeCroppable, cropAllowed, descriptionNamesTitle, retryDue, RETRY_DAYS } = require('./lib/tour-art');
 const { fetchSchedule } = require('./lib/tours-to-you');
 const { isPlaceholderFile } = require('./lib/show-images');
+const { sharedArtRefusal } = require('./lib/duplicate-images');
 
 const ROOT = path.join(__dirname, '..');
 const SCHEDULES_PATH = path.join(ROOT, 'data', 'tour-schedules.json');
@@ -123,6 +124,9 @@ async function archive(tour, role, buffer, ctx) {
   const tmp = `${abs}.tmp`;
   await ctx.sharp(buffer).resize({ width: IMAGE_WIDTH_CAPS[role] || IMAGE_WIDTH_CAPS.poster, withoutEnlargement: true }).webp({ quality: 85 }).toFile(tmp);
   if (isPlaceholderFile(tmp)) { fs.unlinkSync(tmp); return null; }
+  // BRO-7390: bytes an unrelated show already serves (a stop's house banner) are refused like a placeholder.
+  const sharedWhy = sharedArtRefusal(tour.id, tmp, { shows: ctx.shows });
+  if (sharedWhy) { console.log(`    ${role}: ${sharedWhy}`); fs.unlinkSync(tmp); return null; }
   fs.renameSync(tmp, abs);
   return rel;
 }
@@ -143,6 +147,7 @@ async function main() {
 
   const snapshot = loadShows();
   const shows = snapshot.shows;
+  ctx.shows = shows; // sharedArtRefusal compares against this run's rows (BRO-7390)
   const schedules = fs.existsSync(SCHEDULES_PATH) ? JSON.parse(fs.readFileSync(SCHEDULES_PATH, 'utf8')).tours || {} : {};
   const exists = p => fs.existsSync(path.join(PUBLIC_DIR, p));
   const open = shows.filter(s => isTourShow(s) && (only ? s.id === only : s.status !== 'closed'))

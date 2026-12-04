@@ -191,6 +191,48 @@ function findContentOwner(showId, bytes, shows, publicDir, opts = {}) {
   return null;
 }
 
+const REPO_ROOT = path.join(__dirname, '..', '..');
+let showsCache = null;
+/** data/shows.json's shows, re-read only when the file changes (a writer may save mid-run). */
+function loadRepoShows() {
+  const file = path.join(REPO_ROOT, 'data', 'shows.json');
+  let st;
+  try { st = fs.statSync(file); } catch { return []; }
+  if (!showsCache || showsCache.mtimeMs !== st.mtimeMs || showsCache.size !== st.size) {
+    showsCache = { mtimeMs: st.mtimeMs, size: st.size, shows: JSON.parse(fs.readFileSync(file, 'utf8')).shows || [] };
+  }
+  return showsCache.shows;
+}
+
+/**
+ * BRO-7390 class guard: THE check every writer of show art runs before bytes
+ * land in public/images/shows/<id>/. The duplicate-art live-data test kept
+ * going red (BRO-6892/7020/7070, then BRO-8635) because the byte check lived
+ * only in the writer that last failed: a regional adder saved a theatre's
+ * venue photo, then a site-wide banner, as art for two unrelated shows.
+ * Every art writer now calls this; sharedArtGuardCoverage (unit test) fails a
+ * script that writes into public/images/shows with neither this call nor a
+ * `shared-art-guard-ok: <reason>` marker (re-encoders of the show's own bytes,
+ * deleters, JSON-only writers).
+ * @param {string} showId  show about to receive the art
+ * @param {Buffer|string|Array<Buffer|string>} candidates  bytes, or absolute paths of staged files
+ * @param {object} [opts]  shows (in-memory rows, so art written earlier in this run counts; default
+ *   data/shows.json), publicDir (default repo public/), plus makeRelated's allowlist options
+ * @returns {string|null}  refusal reason naming the unrelated show, or null when the art is safe to write
+ */
+function sharedArtRefusal(showId, candidates, opts = {}) {
+  const shows = opts.shows || loadRepoShows();
+  const publicDir = opts.publicDir || path.join(REPO_ROOT, 'public');
+  for (const c of [].concat(candidates || [])) {
+    let bytes = c;
+    if (typeof c === 'string') { try { bytes = fs.readFileSync(c); } catch { continue; } }
+    if (!Buffer.isBuffer(bytes)) continue;
+    const owner = findContentOwner(showId, bytes, shows, publicDir, opts);
+    if (owner) return `${showId}: art is byte-identical to ${owner}'s (an unrelated show), refused (BRO-7390)`;
+  }
+  return null;
+}
+
 /** Convenience: hash then group. */
 function auditDuplicateImages(shows, publicDir, opts = {}) {
   const { files, missing } = hashShowImageFiles(shows, publicDir);
@@ -296,6 +338,8 @@ module.exports = {
   makeRelated,
   findDuplicateImageGroups,
   findContentOwner,
+  sharedArtRefusal,
+  loadRepoShows,
   hashShowImageFiles,
   auditDuplicateImages,
 };

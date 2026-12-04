@@ -39,6 +39,7 @@ const { checkFile: checkAspect } = require('./check-image-aspect');
 // archived here as if they were real key art (2026-07-31 review). Import it,
 // never re-declare it.
 const { isPlaceholderFile } = require('./lib/show-images');
+const { sharedArtRefusal } = require('./lib/duplicate-images');
 const { canReuseArchivedFile, missingFileRedownload, localImageAction, imagePathOwner } = require('./lib/image-source-match');
 const { IMAGE_SOURCES_PATH: SOURCES_PATH, loadImageSources, saveImageSources } = require('./lib/image-sources-store');
 const { buildSourceIndex, addToSourceIndex, sourceConflict } = require('./lib/shared-image-source');
@@ -268,8 +269,15 @@ async function main() {
           // The source URL can produce a wrong-shape file (Evita case) — fall through
           // to fetch-show-images-auto on the next run rather than persisting bad shape.
           const aspect = await checkAspect(tmpPath, format);
+          // BRO-7390: the source now serves bytes an unrelated show already uses (a shared banner).
+          const sharedWhy = aspect.ok ? sharedArtRefusal(show.id, tmpPath, { shows: showsData.shows }) : null;
           if (!aspect.ok) {
             console.warn(`  ⚠ ${show.title} ${format}: re-download failed aspect check (${aspect.reason}) — ${fs.existsSync(localPath) ? 'keeping the existing file' : 'leaving null'}`);
+            try { fs.unlinkSync(tmpPath); } catch {}
+            if (!fs.existsSync(localPath)) { show.images[format] = null; showChanged = true; }
+            totalFailed++;
+          } else if (sharedWhy) {
+            console.warn(`  ⚠ ${sharedWhy} — ${fs.existsSync(localPath) ? 'keeping the existing file' : 'leaving null'}`);
             try { fs.unlinkSync(tmpPath); } catch {}
             if (!fs.existsSync(localPath)) { show.images[format] = null; showChanged = true; }
             totalFailed++;
@@ -350,6 +358,15 @@ async function main() {
         const aspect = await checkAspect(tmpPath, format);
         if (!aspect.ok) {
           console.warn(`  ⚠ ${show.title} ${format}: Downloaded image has wrong aspect (${aspect.reason}) — rejecting`);
+          fs.unlinkSync(tmpPath);
+          totalFailed++;
+          continue;
+        }
+
+        // BRO-7390: refuse bytes an unrelated show already serves (a theatre's site-wide banner).
+        const sharedWhy = sharedArtRefusal(show.id, tmpPath, { shows: showsData.shows });
+        if (sharedWhy) {
+          console.warn(`  ⚠ ${show.title} ${format}: ${sharedWhy}`);
           fs.unlinkSync(tmpPath);
           totalFailed++;
           continue;

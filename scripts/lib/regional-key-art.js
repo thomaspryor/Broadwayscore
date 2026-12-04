@@ -20,6 +20,7 @@
 // by 17% ("No Exit" -> "o Exit", Kaiju's credits) and turned every portrait
 // poster into a hero strip of its middle. Otherwise the whole art is
 // letterboxed over a blurred, darkened fill of itself.
+const { sharedArtRefusal } = require('./duplicate-images');
 const KEEP_WIDER = 0.925; // source wider than the card: keep >= 92.5% of its width
 const KEEP_NARROWER = 0.8; // source narrower than the card: keep >= 80% of its height
 
@@ -65,12 +66,24 @@ function regionalLocalPaths(showId) {
   };
 }
 
-/** Write poster (480x720), thumbnail (300x450) and hero (1600x1000) webp files into dir. */
-async function writeRegionalFormats(sharpLib, buffer, dir, fsImpl = require('fs'), pathImpl = require('path')) {
+/**
+ * Write poster (480x720), thumbnail (300x450) and hero (1600x1000) webp files into dir.
+ * BRO-7390: renders first and writes nothing when any rendered file is byte-identical to
+ * an unrelated show's art (a theatre's site-wide banner or venue photo).
+ * @param {object} [opts] showId (default: dir's basename), shows/publicDir for sharedArtRefusal
+ * @returns {Promise<string|null>} the refusal reason, or null when the three files were written
+ */
+async function writeRegionalFormats(sharpLib, buffer, dir, fsImpl = require('fs'), pathImpl = require('path'), opts = {}) {
+  const files = {
+    'poster.webp': await portraitCardFromKeyArt(sharpLib, buffer, 480, 720, 82),
+    'thumbnail.webp': await portraitCardFromKeyArt(sharpLib, buffer, 300, 450, 80),
+    'hero.webp': await fitCard(sharpLib, buffer, 1600, 1000, 82, { trim: false }),
+  };
+  const refused = sharedArtRefusal(opts.showId || pathImpl.basename(dir), Object.values(files), opts);
+  if (refused) return refused;
   fsImpl.mkdirSync(dir, { recursive: true });
-  fsImpl.writeFileSync(pathImpl.join(dir, 'poster.webp'), await portraitCardFromKeyArt(sharpLib, buffer, 480, 720, 82));
-  fsImpl.writeFileSync(pathImpl.join(dir, 'thumbnail.webp'), await portraitCardFromKeyArt(sharpLib, buffer, 300, 450, 80));
-  fsImpl.writeFileSync(pathImpl.join(dir, 'hero.webp'), await fitCard(sharpLib, buffer, 1600, 1000, 82, { trim: false }));
+  for (const [name, bytes] of Object.entries(files)) fsImpl.writeFileSync(pathImpl.join(dir, name), bytes);
+  return null;
 }
 
 const KEY_ART_CATEGORIES = ['regional', 'off-west-end'];

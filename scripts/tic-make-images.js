@@ -13,6 +13,7 @@ require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
+const { sharedArtRefusal, loadRepoShows } = require('./lib/duplicate-images');
 
 async function compose(buf, w, h) {
   const bg = await sharp(buf).resize(w, h, { fit: 'cover' }).blur(30).modulate({ brightness: 0.55 }).toBuffer();
@@ -25,6 +26,8 @@ async function main() {
   const manifest = JSON.parse(fs.readFileSync(arg('manifest'), 'utf8'));
   const only = arg('only') ? new Set(arg('only').split(',')) : null;
   let made = 0, skipped = 0;
+  // Rows staged earlier in this run count too: two new shows must not share one banner (BRO-7390).
+  const written = [];
   for (const rec of Object.values(manifest.staged)) {
     const id = rec.show.id;
     if (only && !only.has(id)) continue;
@@ -36,15 +39,18 @@ async function main() {
       const res = await fetch(rec.poster.startsWith('http') ? rec.poster : `https://www.theatreinchicago.com${rec.poster}`, { signal: AbortSignal.timeout(30000) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const buf = Buffer.from(await res.arrayBuffer());
+      const files = { 'poster.webp': await compose(buf, 480, 720), 'thumbnail.webp': await compose(buf, 300, 450), 'hero.webp': await compose(buf, 1600, 1000) };
+      // BRO-7390: an unrelated show already serves these bytes (a site-wide stock image): add without art.
+      const sharedWhy = sharedArtRefusal(id, Object.values(files), { shows: [...loadRepoShows(), ...written, rec.show] });
+      if (sharedWhy) { console.log(sharedWhy); skipped++; continue; }
       fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(path.join(dir, 'poster.webp'), await compose(buf, 480, 720));
-      fs.writeFileSync(path.join(dir, 'thumbnail.webp'), await compose(buf, 300, 450));
-      fs.writeFileSync(path.join(dir, 'hero.webp'), await compose(buf, 1600, 1000));
+      for (const [name, bytes] of Object.entries(files)) fs.writeFileSync(path.join(dir, name), bytes);
       rec.show.images = {
         poster: `/images/shows/${id}/poster.webp`,
         thumbnail: `/images/shows/${id}/thumbnail.webp`,
         hero: `/images/shows/${id}/hero.webp`,
       };
+      written.push(rec.show);
       made++;
     } catch (e) {
       console.log(`${id}: poster failed (${e.message})`);

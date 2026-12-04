@@ -69,7 +69,9 @@ async function main(argv = process.argv.slice(2)) {
       const meta = await sharp(buffer).metadata();
       if (!meta.width || meta.width < MIN_WIDTH) throw new Error(`image too small (${meta.width}px < ${MIN_WIDTH})`);
       if (!dryRun) {
-        await writeRegionalFormats(sharp, buffer, path.join(ROOT, 'public', 'images', 'shows', show.id));
+        // BRO-7390: refused (nothing written) when these bytes are an unrelated show's art.
+        const sharedWhy = await writeRegionalFormats(sharp, buffer, path.join(ROOT, 'public', 'images', 'shows', show.id), undefined, undefined, { showId: show.id, shows });
+        if (sharedWhy) throw new Error(sharedWhy);
         recordImageSource(show.id, ['poster', 'thumbnail', 'hero'], entry.page);
       }
       const action = imagesAction(show, entry.note);

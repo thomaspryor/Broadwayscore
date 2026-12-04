@@ -33,6 +33,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { loadShows, saveShows } = require('./lib/shows-write-guard');
+const { sharedArtRefusal } = require('./lib/duplicate-images');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { normalizeMezzTitle, buildMezzIndex } = require('./lib/image-source-match');
@@ -183,6 +184,9 @@ async function downloadImage(url, filepath) {
       if (resized.length < buffer.length) buffer = resized;
     }
   } catch { /* unreadable here: keep raw bytes */ }
+  // BRO-7390: the "correct" production's poster must not be bytes an unrelated show serves.
+  const sharedWhy = sharedArtRefusal(path.basename(path.dirname(filepath)), buffer);
+  if (sharedWhy) throw new Error(sharedWhy);
   fs.mkdirSync(path.dirname(filepath), { recursive: true });
   fs.writeFileSync(filepath, buffer);
   return buffer.length;

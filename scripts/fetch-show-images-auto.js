@@ -338,7 +338,9 @@ async function fetchFromRegionalVenue(show, verifyCtx) {
       // Honor --dry-run exactly like the other local-write paths. (ship-check P1)
       const outputBase = dryRunMode ? DRY_RUN_DIR : IMAGES_DIR;
       const dir = path.join(outputBase, show.id);
-      await writeRegionalFormats(sharpLib, buffer, dir);
+      // BRO-7390: refuses (writes nothing) when the art is an unrelated show's bytes (a shared venue banner).
+      const sharedWhy = await writeRegionalFormats(sharpLib, buffer, dir, undefined, undefined, { showId: show.id });
+      if (sharedWhy) { console.log(`   ✗ ${src.label}: ${sharedWhy}`); continue; }
       console.log(`   ✓ regional images written (poster/thumbnail/hero) from ${src.label}${dryRunMode ? ' [dry-run dir]' : ''}`);
       const _fileSources = {};
       for (const format of ['poster', 'thumbnail', 'hero']) _fileSources[format] = { path: localPaths[format], source: ogImage };
