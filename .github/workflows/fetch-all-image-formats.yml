@@ -260,6 +260,11 @@ jobs:
           node scripts/check-image-aspect.js --staged --quarantine
           # BRO-6277: list-size variants (sm/) for the art that survived quarantine, staged with it.
           node scripts/resize-show-images.js --variants --staged || echo "::warning::sm/ variant generation failed; check-variants will flag it"
+          # BRO-8762: replaced art leaves its md5 in the reviewed-art allowlist, which
+          # reddened main 4 times (live-art-audit.test.mjs). Prune it in this same commit,
+          # after the quarantine has restored any rejected replacement.
+          node scripts/prune-live-art-reviewed.js --write || echo "::warning::reviewed-art prune skipped"
+          git add scripts/lib/live-art-reviewed.json
 
           git commit -m "chore: Auto-fetch and archive show images
 

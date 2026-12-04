@@ -4,8 +4,10 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { selectLiveShows, artFilesToAudit, collapseRowsByShow, AUDITED_FORMATS, classifyResult, buildReport, buildLiveArtAlert, isReviewedArt } = require('./live-art-audit.js');
 const reviewed = require('./live-art-reviewed.json');
+const { findStaleReviewedArt, pruneReviewedArt, pruneLooksSafe } = require('./live-art-reviewed-stale.js');
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 
 test('selectLiveShows keeps live statuses with a thumbnail or poster', () => {
   const shows = [
@@ -141,13 +143,37 @@ test('isReviewedArt matches only the exact show id + file md5 a human confirmed 
 
 test('every reviewed-art entry still points at a real file (stale entries must not linger)', () => {
   const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
-  const hash = (f) => require('node:crypto').createHash('md5').update(fs.readFileSync(f)).digest('hex');
-  let found = 0;
-  for (const [id, md5s] of Object.entries(reviewed)) {
-    if (id.startsWith('_')) continue;
-    const dir = path.join(root, 'public', 'images', 'shows', id);
-    const have = new Set(fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /^(thumbnail|poster|hero)\./.test(f)).map(f => hash(path.join(dir, f))) : []);
-    for (const m of Object.keys(md5s)) { assert.ok(have.has(m), `${id}: reviewed md5 ${m} matches no served file (image replaced? remove its entry from scripts/lib/live-art-reviewed.json, or re-review the new art)`); found++; }
-  }
-  assert.ok(found > 0);
+  if (!fs.existsSync(path.join(root, 'public', 'images', 'shows'))) return; // sparse checkout without images
+  const { stale, checked } = findStaleReviewedArt(reviewed, root);
+  assert.deepEqual(stale, [], `reviewed art no longer served (image replaced? run node scripts/prune-live-art-reviewed.js --write, or re-review the new art)`);
+  assert.ok(checked > 0);
+});
+
+test('findStaleReviewedArt / pruneReviewedArt drop only replaced art (BRO-8762)', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'live-art-'));
+  const dir = path.join(root, 'public', 'images', 'shows', 'a');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'thumbnail.webp'), 'kept');
+  fs.mkdirSync(path.join(dir, 'sm'));
+  const keptMd5 = require('node:crypto').createHash('md5').update('kept').digest('hex');
+  const list = { _comment: 'x', a: { [keptMd5]: 'thumbnail', deadbeefdeadbeefdeadbeefdeadbeef: 'poster' }, gone: { cafebabecafebabecafebabecafebabe: 'hero' } };
+  const result = findStaleReviewedArt(list, root);
+  assert.equal(result.checked, 3);
+  assert.deepEqual(result.stale, [{ id: 'a', md5: 'deadbeefdeadbeefdeadbeefdeadbeef' }, { id: 'gone', md5: 'cafebabecafebabecafebabecafebabe' }]);
+  assert.deepEqual(pruneReviewedArt(list, result.stale), { _comment: 'x', a: { [keptMd5]: 'thumbnail' } });
+  assert.equal(pruneLooksSafe(result, { root }), false, '2/3 stale means images are missing, not replaced');
+  assert.equal(pruneLooksSafe({ stale: [result.stale[0]], checked: 3 }, { root }), true);
+  assert.equal(pruneLooksSafe({ stale: [], checked: 0 }, { root: path.join(root, 'nope') }), false, 'no images dir at all');
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test('the image bot prunes replaced reviewed art in the commit that replaces it (BRO-8762)', () => {
+  const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+  const wf = fs.readFileSync(path.join(root, '.github', 'workflows', 'fetch-all-image-formats.yml'), 'utf8');
+  const quarantine = wf.indexOf('check-image-aspect.js --staged --quarantine');
+  const prune = wf.indexOf('node scripts/prune-live-art-reviewed.js --write');
+  const stage = wf.indexOf('git add scripts/lib/live-art-reviewed.json');
+  const commit = wf.indexOf('git commit -m "chore: Auto-fetch and archive show images');
+  assert.ok(quarantine > 0 && prune > quarantine, 'prune must run after the aspect quarantine restores any rejected replacement');
+  assert.ok(stage > prune && commit > stage, 'the pruned allowlist must be staged before the image commit');
 });
