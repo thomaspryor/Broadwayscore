@@ -1,8 +1,32 @@
 {
-  "generatedAt": "2026-12-04T16:11:46.126Z",
+  "generatedAt": "2026-12-04T18:47:18.610Z",
   "windowDays": 45,
   "showsScanned": 285,
   "gaps": [
+    {
+      "showId": "the-jungle-book-west-end-2026",
+      "title": "The Jungle Book",
+      "openingDate": "2026-11-30",
+      "file": "nytimes--unknown.json",
+      "outletId": "nytimes",
+      "tier": 2,
+      "type": "empty-body",
+      "recoverable": true,
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham",
+      "recovery": {
+        "attempted": true,
+        "ok": false,
+        "reason": "Article extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
+      },
+      "recoveryCount": 0,
+      "forumLinkRecoveryCount": 0,
+      "fix": "node scripts/ingest-review-from-url.js --show=the-jungle-book-west-end-2026 --url=https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham --outlet=nytimes   # run LOCALLY (cookie jar lives on the Mac)",
+      "firstSeen": "2026-12-02T15:47:28.342Z",
+      "fileAgeHours": 50.99697805555556,
+      "gapSeenAt": "2026-12-04T18:47:18.609Z",
+      "nonTerminalAgeHours": 0,
+      "needsManualRecovery": false
+    },
     {
       "showId": "msblackforpresident-off-broadway-2026",
       "title": "Ms. Blakk for President",
@@ -18,9 +42,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 609.1599869444444,
+      "fileAgeHours": 611.7523858333333,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 586.6116183333334,
+      "nonTerminalAgeHours": 589.2039747222223,
       "needsManualRecovery": true
     },
     {
@@ -38,9 +62,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=the-heart-off-broadway-2026 --url=https://www.usatoday.com/2026/11/23/ann-wilson-cancer-heart-documentary --outlet=usatoday   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-26T20:12:59.222Z",
-      "fileAgeHours": 187.97944444444445,
+      "fileAgeHours": 190.57183444444445,
       "gapSeenAt": "2026-11-29T18:24:17.761Z",
-      "nonTerminalAgeHours": 117.7912125,
+      "nonTerminalAgeHours": 120.38356888888889,
       "needsManualRecovery": true
     },
     {
@@ -58,9 +82,9 @@
       "forumLinkRecoveryCount": 10,
       "fix": "node scripts/recover-talkinbroadway-forum-links.js --show=rope-off-broadway-2026   # follows the thread's Link to the real review page",
       "firstSeen": "2026-11-10T13:48:14.823Z",
-      "fileAgeHours": 578.3918202777778,
+      "fileAgeHours": 580.9842036111111,
       "gapSeenAt": "2026-11-10T14:56:56.302Z",
-      "nonTerminalAgeHours": 577.2471733333333,
+      "nonTerminalAgeHours": 579.8395297222222,
       "needsManualRecovery": true
     },
     {
@@ -78,9 +102,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=cinderella-lyric-hammersmith-off-west-end-2026 --url=https://www.theguardian.com/northern-ballet-cinderella-review-norwich-theatre --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-28T23:11:09.005Z",
-      "fileAgeHours": 137.01011444444444,
+      "fileAgeHours": 139.60249611111112,
       "gapSeenAt": "2026-11-29T00:41:29.852Z",
-      "nonTerminalAgeHours": 135.50452055555556,
+      "nonTerminalAgeHours": 138.09687694444443,
       "needsManualRecovery": false
     }
   ],
