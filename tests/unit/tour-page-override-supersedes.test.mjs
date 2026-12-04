@@ -27,6 +27,8 @@ const SHOWS = [
   { id: 'carol-mays-2022', title: 'A Christmas Carol', type: 'play', category: 'broadway', creativeTeam: [{ role: 'Adapted by', name: 'Jefferson Mays' }] },
   { id: 'carol-thorne-2019', title: 'A Christmas Carol', type: 'play', category: 'broadway', creativeTeam: [{ role: 'Playwright', name: 'Jack Thorne' }] },
 ];
+// Fixture retired-id registry: the real one is untracked core data (live-data-lane).
+const NO_RETIRED = { has: () => false };
 const ROW = {
   key: 'carol-mays-2022:2026-11-29', parentId: 'carol-mays-2022', broadwayShowId: 'carol-mays-2022',
   title: 'A Christmas Carol', type: 'play', source: 'tourstoyou', pageClass: 'production',
@@ -45,8 +47,8 @@ test('a page override that contradicts a row supersedes it', () => {
 });
 
 test('openTourCandidates drops a row its page override settled', () => {
-  assert.equal(openTourCandidates([ROW], SHOWS, { overrides: {} }).length, 1, 'open without the override');
-  assert.equal(openTourCandidates([ROW], SHOWS, { overrides: { 'carol-page': { class: 'production', title: 'Some Carol', type: 'play' } } }).length, 0);
+  assert.equal(openTourCandidates([ROW], SHOWS, { overrides: {}, retiredIds: NO_RETIRED }).length, 1, 'open without the override');
+  assert.equal(openTourCandidates([ROW], SHOWS, { overrides: { 'carol-page': { class: 'production', title: 'Some Carol', type: 'play' } }, retiredIds: NO_RETIRED }).length, 0);
 });
 
 test('a parent pinned by a person is not refused for sharing its title with another work', () => {
@@ -69,14 +71,14 @@ test('the real override file is valid and settles the A Christmas Carol page row
   // The ledger rows had the guessed parent a-christmas-carol-2022 (fixture copy, not the live ledger).
   const shows = [{ id: 'a-christmas-carol-2022', title: 'A Christmas Carol', type: 'play', category: 'broadway' }];
   const row = { ...ROW, key: 'a-christmas-carol-2022:2026-11-29', parentId: 'a-christmas-carol-2022', broadwayShowId: 'a-christmas-carol-2022', tourScheduleSlug: 'a-christmas-carol-1' };
-  assert.equal(openTourCandidates([row], shows, { overrides: {} }).length, 1);
-  assert.equal(openTourCandidates([row], shows, { overrides }).length, 0);
+  assert.equal(openTourCandidates([row], shows, { overrides: {}, retiredIds: NO_RETIRED }).length, 1);
+  assert.equal(openTourCandidates([row], shows, { overrides, retiredIds: NO_RETIRED }).length, 0);
 });
 
 test('an override naming an untracked parent keeps the old row (no replacement could be found)', () => {
   const o = { 'carol-page': { class: 'production', parentId: 'typo-2099' } };
   assert.equal(supersededByPageOverride(ROW, o, SHOWS), false);
-  assert.equal(openTourCandidates([ROW], SHOWS, { overrides: o }).length, 1);
+  assert.equal(openTourCandidates([ROW], SHOWS, { overrides: o, retiredIds: NO_RETIRED }).length, 1);
 });
 
 test('the write-time recheck pins the same parent the decision did', () => {
