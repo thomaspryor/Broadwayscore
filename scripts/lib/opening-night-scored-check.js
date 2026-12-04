@@ -93,11 +93,27 @@ function findMissingScored(openingShows, scoredSet) {
 // openingDayShowIds (optional, from reviews.json): when given, a non-zero 'rebuilt' count only
 // counts for shows holding a review published on/after opening day. A preview-period blog
 // review alone is not an opening-night review awaiting a score (BRO-6653, The Lives of Others).
+// Identity of the article a stage row refers to: the URL inside reviewKey when present
+// (outlet:critic:URL, critic part varies in casing/slug), else the lowercased key.
+function articleKey(e) {
+  const rk = e && e.reviewKey;
+  if (!rk || typeof rk !== 'string') return null;
+  const i = rk.search(/https?:\/\//i);
+  return (i >= 0 ? rk.slice(i) : rk).toLowerCase().replace(/[\s]+/g, '-');
+}
+
 function reviewedShowIds(latencyLines, openingDayShowIds) {
   const set = new Set();
+  // Count distinct ARTICLES, not rows: one article emits review-first-seen AND review-text-collected
+  // (and reviewKey casing differs between them), but only one `excluded` row (BRO-8778).
   const collected = new Map();
   const excluded = new Map();
-  const bump = (m, id) => m.set(id, (m.get(id) || 0) + 1);
+  const bump = (m, id, e) => {
+    const k = articleKey(e);
+    const slot = m.get(id) || { keys: new Set(), keyless: 0 };
+    if (k) slot.keys.add(k); else slot.keyless += 1;
+    m.set(id, slot);
+  };
   for (const line of latencyLines) {
     if (!line) continue;
     try {
@@ -105,13 +121,17 @@ function reviewedShowIds(latencyLines, openingDayShowIds) {
       if (e.stage === 'scored') set.add(e.showId);
       else if (e.stage === 'rebuilt' && e.metadata && e.metadata.reviewCount > 0
         && (!openingDayShowIds || openingDayShowIds.has(e.showId))) set.add(e.showId);
-      else if (e.stage === 'review-text-collected' || e.stage === 'review-first-seen') bump(collected, e.showId);
-      else if (e.stage === 'excluded') bump(excluded, e.showId);
+      else if (e.stage === 'review-text-collected' || e.stage === 'review-first-seen') bump(collected, e.showId, e);
+      else if (e.stage === 'excluded') bump(excluded, e.showId, e);
     } catch { /* skip malformed line */ }
   }
   // Collected text that never reached a rebuild is the stalled-scorer signature this alert
   // exists for, unless exclusions account for it (jest-to-impress: 2 collected, 9 excluded).
-  for (const [id, n] of collected) if (n > (excluded.get(id) || 0)) set.add(id);
+  for (const [id, c] of collected) {
+    const x = excluded.get(id) || { keys: new Set(), keyless: 0 };
+    const unexcludedKeyed = [...c.keys].some((k) => !x.keys.has(k));
+    if (unexcludedKeyed || c.keyless > x.keyless) set.add(id);
+  }
   return set;
 }
 

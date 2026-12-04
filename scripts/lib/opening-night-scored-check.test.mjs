@@ -119,3 +119,19 @@ test('a preview-only review does not make a show "reviewed" for the overdue aler
   // without reviews.json the old behaviour (any rebuilt count) is kept
   assert.equal(reviewedShowIds(lines).has('preview-only'), true);
 });
+
+test('BRO-8778: one excluded roundup (first-seen + text-collected + excluded, differing reviewKey casing) is not "reviewed"', async () => {
+  const { reviewedShowIds, findOverdueMissingScored } = await import('./opening-night-scored-check.js');
+  const u = 'https://www.broadwayworld.com/article/Wake-Up-20261204';
+  const lines = [
+    { showId: 'roundup-only', stage: 'review-first-seen', reviewKey: `broadwayworld:stephi-wild:${u}` },
+    { showId: 'roundup-only', stage: 'review-text-collected', reviewKey: `broadwayworld:Stephi Wild:${u}` },
+    { showId: 'roundup-only', stage: 'excluded', reviewKey: `broadwayworld:stephi-wild:${u}` },
+    { showId: 'real-stalled', stage: 'review-first-seen', reviewKey: 'nyt:a:https://nyt.com/x' },
+    { showId: 'real-stalled', stage: 'review-text-collected', reviewKey: 'nyt:A:https://nyt.com/x' },
+    { showId: 'real-stalled', stage: 'excluded', reviewKey: `broadwayworld:stephi-wild:${u}` },
+  ].map((e) => JSON.stringify(e));
+  const shows = ['roundup-only', 'real-stalled'].map((id) => ({ id, openingDate: '2026-12-03', category: 'off-broadway' }));
+  const missing = findOverdueMissingScored(shows, new Set(), reviewedShowIds(lines), '2026-12-04').map((s) => s.id);
+  assert.deepEqual(missing, ['real-stalled']);
+});
