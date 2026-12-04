@@ -1,20 +1,20 @@
 {
   "schemaVersion": 4,
-  "generatedAt": "2026-12-03T12:12:40.514Z",
+  "generatedAt": "2026-12-04T08:50:09.867Z",
   "generator": "scripts/grade-openings.js (BRO-7082)",
-  "from": "2026-11-19",
-  "to": "2026-12-03",
+  "from": "2026-11-20",
+  "to": "2026-12-04",
   "windowHours": {
     "before": 72,
     "after": 168
   },
-  "historyFrom": "2026-11-08T12:17:05.000Z",
-  "commitsScanned": 1625,
+  "historyFrom": "2026-11-09T08:58:10.000Z",
+  "commitsScanned": 1657,
   "summary": {
     "broadway": {
-      "openings": 3,
+      "openings": 2,
       "onItsOwn": 1,
-      "neededHands": 2,
+      "neededHands": 1,
       "neededHandsIngestOnly": 0,
       "incomplete": 0,
       "noReviews": 0,
@@ -27,9 +27,9 @@
       "onItsOwn": 4,
       "neededHands": 2,
       "neededHandsIngestOnly": 0,
-      "incomplete": 3,
-      "noReviews": 9,
-      "noReviewsClosed": 4,
+      "incomplete": 4,
+      "noReviews": 8,
+      "noReviewsClosed": 3,
       "coverageUnknown": 0,
       "notGradable": 0
     },
@@ -45,26 +45,26 @@
       "notGradable": 0
     },
     "off-west-end": {
-      "openings": 29,
-      "onItsOwn": 12,
-      "neededHands": 9,
+      "openings": 27,
+      "onItsOwn": 11,
+      "neededHands": 10,
       "neededHandsIngestOnly": 0,
-      "incomplete": 3,
+      "incomplete": 2,
       "noReviews": 3,
       "noReviewsClosed": 1,
-      "coverageUnknown": 2,
+      "coverageUnknown": 1,
       "notGradable": 0
     }
   },
   "grades": [
     {
-      "showId": "imitation-of-life-off-broadway-2026",
-      "title": "Imitation of Life",
+      "showId": "to-the-playground-off-broadway-2026",
+      "title": "To The Playground",
       "category": "off-broadway",
-      "openingDate": "2026-12-03",
-      "embargoAt": "2026-12-04T03:00:00.000Z",
+      "openingDate": "2026-12-04",
+      "embargoAt": "2026-12-05T03:00:00.000Z",
       "embargoFrom": "22:00 local estimate",
-      "windowEnd": "2026-12-11T03:00:00.000Z",
+      "windowEnd": "2026-12-12T03:00:00.000Z",
       "windowClosed": false,
       "live": 0,
       "lateLive": 0,
@@ -80,20 +80,42 @@
       "expectedMissing": null
     },
     {
-      "showId": "jack-and-the-beanstalk-off-west-end-2026",
-      "title": "Jack and The Beanstalk",
-      "category": "off-west-end",
+      "showId": "imitation-of-life-off-broadway-2026",
+      "title": "Imitation of Life",
+      "category": "off-broadway",
       "openingDate": "2026-12-03",
-      "embargoAt": "2026-12-03T22:00:00.000Z",
-      "embargoFrom": "22:00 local estimate",
-      "windowEnd": "2026-12-10T22:00:00.000Z",
+      "embargoAt": "2026-12-04T03:00:00.000Z",
+      "embargoFrom": "press-night record",
+      "windowEnd": "2026-12-11T03:00:00.000Z",
       "windowClosed": false,
       "live": 0,
       "lateLive": 0,
       "openingWeekLive": 0,
       "known": 0,
       "missing": 0,
-      "censusCandidates": 6,
+      "censusCandidates": 1,
+      "hoursToLive": null,
+      "verdict": "no-reviews",
+      "onlyIngestDispatches": false,
+      "signals": [],
+      "historyCovers": true,
+      "expectedMissing": null
+    },
+    {
+      "showId": "jack-and-the-beanstalk-off-west-end-2026",
+      "title": "Jack and The Beanstalk",
+      "category": "off-west-end",
+      "openingDate": "2026-12-03",
+      "embargoAt": "2026-12-03T21:00:00.000Z",
+      "embargoFrom": "press-night record",
+      "windowEnd": "2026-12-10T21:00:00.000Z",
+      "windowClosed": false,
+      "live": 0,
+      "lateLive": 0,
+      "openingWeekLive": 0,
+      "known": 0,
+      "missing": 0,
+      "censusCandidates": 7,
       "hoursToLive": null,
       "verdict": "no-reviews",
       "onlyIngestDispatches": false,
@@ -107,17 +129,17 @@
       "category": "off-broadway",
       "openingDate": "2026-12-03",
       "embargoAt": "2026-12-04T03:00:00.000Z",
-      "embargoFrom": "22:00 local estimate",
+      "embargoFrom": "press-night record",
       "windowEnd": "2026-12-11T03:00:00.000Z",
       "windowClosed": false,
-      "live": 0,
+      "live": 3,
       "lateLive": 0,
-      "openingWeekLive": 0,
-      "known": 0,
+      "openingWeekLive": 3,
+      "known": 3,
       "missing": 0,
-      "censusCandidates": 0,
+      "censusCandidates": 1,
       "hoursToLive": null,
-      "verdict": "no-reviews",
+      "verdict": "on-its-own",
       "onlyIngestDispatches": false,
       "signals": [],
       "historyCovers": true,
@@ -176,12 +198,12 @@
       "embargoFrom": "press-night record",
       "windowEnd": "2026-12-09T21:00:00.000Z",
       "windowClosed": false,
-      "live": 4,
+      "live": 12,
       "lateLive": 0,
-      "openingWeekLive": 4,
-      "known": 4,
+      "openingWeekLive": 12,
+      "known": 12,
       "missing": 0,
-      "censusCandidates": 2,
+      "censusCandidates": 9,
       "hoursToLive": null,
       "verdict": "on-its-own",
       "onlyIngestDispatches": false,
@@ -230,12 +252,12 @@
       "embargoFrom": "press-night record",
       "windowEnd": "2026-12-09T03:00:00.000Z",
       "windowClosed": false,
-      "live": 25,
+      "live": 26,
       "lateLive": 0,
-      "openingWeekLive": 25,
-      "known": 25,
+      "openingWeekLive": 26,
+      "known": 26,
       "missing": 0,
-      "censusCandidates": 23,
+      "censusCandidates": 24,
       "hoursToLive": 2.1,
       "verdict": "on-its-own",
       "onlyIngestDispatches": false,
@@ -270,12 +292,12 @@
       "embargoFrom": "press-night record",
       "windowEnd": "2026-12-09T03:00:00.000Z",
       "windowClosed": false,
-      "live": 3,
+      "live": 4,
       "lateLive": 0,
-      "openingWeekLive": 3,
-      "known": 3,
+      "openingWeekLive": 4,
+      "known": 4,
       "missing": 0,
-      "censusCandidates": 8,
+      "censusCandidates": 12,
       "hoursToLive": 4.9,
       "verdict": "needed-hands",
       "onlyIngestDispatches": false,
@@ -329,6 +351,16 @@
           "fields": [
             "wrongProduction"
           ]
+        }
+      ],
+      "sweepFinds": [
+        {
+          "kind": "sweep-find",
+          "at": "2026-12-03T12:36:27.000Z",
+          "outletId": "new-york-sun",
+          "cause": "discovery-gap",
+          "fileChange": "added",
+          "source": "c3976927 ingest: audit-aggregator-gap auto-ingested review-texts"
         }
       ],
       "historyCovers": true,
@@ -397,12 +429,12 @@
       "embargoFrom": "press-night record",
       "windowEnd": "2026-12-07T21:00:00.000Z",
       "windowClosed": false,
-      "live": 27,
+      "live": 28,
       "lateLive": 0,
-      "openingWeekLive": 27,
-      "known": 27,
+      "openingWeekLive": 28,
+      "known": 28,
       "missing": 0,
-      "censusCandidates": 18,
+      "censusCandidates": 20,
       "hoursToLive": 4.9,
       "verdict": "on-its-own",
       "onlyIngestDispatches": false,
@@ -498,7 +530,16 @@
         }
       ],
       "historyCovers": true,
-      "expectedMissing": null
+      "expectedMissing": [
+        {
+          "outletId": "timeout-london",
+          "name": "Time Out London"
+        },
+        {
+          "outletId": "whatsonstage",
+          "name": "WhatsOnStage"
+        }
+      ]
     },
     {
       "showId": "dick-whittington-and-his-cat-off-west-end-2026",
@@ -509,16 +550,25 @@
       "embargoFrom": "22:00 local estimate",
       "windowEnd": "2026-12-05T22:00:00.000Z",
       "windowClosed": false,
-      "live": 8,
+      "live": 9,
       "lateLive": 0,
-      "openingWeekLive": 8,
-      "known": 8,
+      "openingWeekLive": 9,
+      "known": 9,
       "missing": 0,
-      "censusCandidates": 7,
+      "censusCandidates": 8,
       "hoursToLive": null,
-      "verdict": "on-its-own",
+      "verdict": "needed-hands",
       "onlyIngestDispatches": false,
-      "signals": [],
+      "signals": [
+        {
+          "kind": "hand-commit",
+          "at": "2026-12-03T22:13:13.000Z",
+          "outletId": "thestage",
+          "cause": "other",
+          "source": "094644c7 data: close 11 / revoke 0 corroborated-complete review texts (BRO-8691)",
+          "fileChange": "modified"
+        }
+      ],
       "historyCovers": true,
       "expectedMissing": null
     },
@@ -536,7 +586,7 @@
       "openingWeekLive": 23,
       "known": 23,
       "missing": 0,
-      "censusCandidates": 23,
+      "censusCandidates": 24,
       "hoursToLive": 1.9,
       "verdict": "needed-hands",
       "onlyIngestDispatches": false,
@@ -596,10 +646,10 @@
       "embargoFrom": "22:00 local estimate",
       "windowEnd": "2026-12-05T22:00:00.000Z",
       "windowClosed": false,
-      "live": 15,
+      "live": 16,
       "lateLive": 0,
-      "openingWeekLive": 15,
-      "known": 15,
+      "openingWeekLive": 16,
+      "known": 16,
       "missing": 0,
       "censusCandidates": 17,
       "hoursToLive": null,
@@ -644,6 +694,14 @@
       "sweepFinds": [
         {
           "kind": "sweep-find",
+          "at": "2026-12-02T16:44:30.000Z",
+          "outletId": "bristol247",
+          "cause": "discovery-gap",
+          "fileChange": "added",
+          "source": "b723df71 ingest: audit-aggregator-gap auto-ingested review-texts"
+        },
+        {
+          "kind": "sweep-find",
           "at": "2026-12-01T15:55:31.000Z",
           "outletId": "uktw",
           "cause": "discovery-gap",
@@ -668,7 +726,7 @@
       "openingWeekLive": 14,
       "known": 14,
       "missing": 0,
-      "censusCandidates": 14,
+      "censusCandidates": 15,
       "hoursToLive": null,
       "verdict": "on-its-own",
       "onlyIngestDispatches": false,
@@ -874,10 +932,10 @@
       "embargoFrom": "press-night record",
       "windowEnd": "2026-12-05T03:00:00.000Z",
       "windowClosed": false,
-      "live": 2,
+      "live": 3,
       "lateLive": 0,
-      "openingWeekLive": 2,
-      "known": 2,
+      "openingWeekLive": 3,
+      "known": 3,
       "missing": 0,
       "censusCandidates": 6,
       "hoursToLive": null,
@@ -917,7 +975,7 @@
       "embargoAt": "2026-11-26T22:00:00.000Z",
       "embargoFrom": "22:00 local estimate",
       "windowEnd": "2026-12-03T22:00:00.000Z",
-      "windowClosed": false,
+      "windowClosed": true,
       "live": 17,
       "lateLive": 0,
       "openingWeekLive": 17,
@@ -981,7 +1039,7 @@
       "embargoAt": "2026-11-26T22:00:00.000Z",
       "embargoFrom": "22:00 local estimate",
       "windowEnd": "2026-12-03T22:00:00.000Z",
-      "windowClosed": false,
+      "windowClosed": true,
       "live": 10,
       "lateLive": 0,
       "openingWeekLive": 10,
@@ -1021,7 +1079,7 @@
       "missing": 0,
       "censusCandidates": 13,
       "hoursToLive": null,
-      "verdict": "coverage-unknown",
+      "verdict": "on-its-own",
       "onlyIngestDispatches": false,
       "signals": [],
       "sweepFinds": [
@@ -1097,7 +1155,7 @@
       "openingWeekLive": 1,
       "known": 1,
       "missing": 0,
-      "censusCandidates": 6,
+      "censusCandidates": 5,
       "hoursToLive": null,
       "verdict": "on-its-own",
       "onlyIngestDispatches": false,
@@ -1114,12 +1172,12 @@
       "embargoFrom": "22:00 local estimate",
       "windowEnd": "2026-12-02T22:00:00.000Z",
       "windowClosed": true,
-      "live": 27,
-      "lateLive": 1,
+      "live": 28,
+      "lateLive": 2,
       "openingWeekLive": 26,
       "known": 26,
       "missing": 0,
-      "censusCandidates": 25,
+      "censusCandidates": 27,
       "hoursToLive": null,
       "verdict": "incomplete",
       "onlyIngestDispatches": false,
@@ -1181,7 +1239,7 @@
       "openingWeekLive": 21,
       "known": 21,
       "missing": 0,
-      "censusCandidates": 23,
+      "censusCandidates": 24,
       "hoursToLive": 5.5,
       "verdict": "needed-hands",
       "onlyIngestDispatches": false,
@@ -1232,7 +1290,16 @@
         }
       ],
       "historyCovers": true,
-      "expectedMissing": null
+      "expectedMissing": [
+        {
+          "outletId": "thestage",
+          "name": "The Stage"
+        },
+        {
+          "outletId": "timeout-london",
+          "name": "Time Out London"
+        }
+      ]
     },
     {
       "showId": "attention-off-west-end-2026",
@@ -1297,9 +1364,9 @@
       "openingWeekLive": 4,
       "known": 4,
       "missing": 0,
-      "censusCandidates": 3,
+      "censusCandidates": 5,
       "hoursToLive": null,
-      "verdict": "coverage-unknown",
+      "verdict": "on-its-own",
       "onlyIngestDispatches": false,
       "signals": [],
       "historyCovers": true,
@@ -1353,7 +1420,7 @@
       "missing": 0,
       "censusCandidates": 1,
       "hoursToLive": null,
-      "verdict": "on-its-own",
+      "verdict": "coverage-unknown",
       "onlyIngestDispatches": false,
       "signals": [],
       "historyCovers": true,
@@ -1569,12 +1636,12 @@
       "embargoFrom": "22:00 local estimate",
       "windowEnd": "2026-11-30T22:00:00.000Z",
       "windowClosed": true,
-      "live": 7,
-      "lateLive": 0,
+      "live": 9,
+      "lateLive": 2,
       "openingWeekLive": 7,
       "known": 7,
       "missing": 0,
-      "censusCandidates": 19,
+      "censusCandidates": 21,
       "hoursToLive": null,
       "verdict": "needed-hands",
       "onlyIngestDispatches": false,
@@ -1678,12 +1745,12 @@
       "embargoFrom": "press-night record",
       "windowEnd": "2026-11-30T21:00:00.000Z",
       "windowClosed": true,
-      "live": 31,
-      "lateLive": 4,
+      "live": 33,
+      "lateLive": 6,
       "openingWeekLive": 27,
       "known": 27,
       "missing": 0,
-      "censusCandidates": 28,
+      "censusCandidates": 29,
       "hoursToLive": null,
       "verdict": "incomplete",
       "onlyIngestDispatches": false,
@@ -1830,7 +1897,7 @@
       "openingWeekLive": 17,
       "known": 17,
       "missing": 0,
-      "censusCandidates": 23,
+      "censusCandidates": 24,
       "hoursToLive": null,
       "verdict": "on-its-own",
       "onlyIngestDispatches": false,
@@ -1913,14 +1980,14 @@
       "embargoFrom": "press-night record",
       "windowEnd": "2026-11-28T03:00:00.000Z",
       "windowClosed": true,
-      "live": 0,
-      "lateLive": 0,
+      "live": 1,
+      "lateLive": 1,
       "openingWeekLive": 0,
       "known": 0,
       "missing": 0,
       "censusCandidates": 4,
       "hoursToLive": null,
-      "verdict": "no-reviews",
+      "verdict": "incomplete",
       "onlyIngestDispatches": false,
       "signals": [],
       "historyCovers": true,
@@ -2186,8 +2253,8 @@
       "embargoFrom": "22:00 local estimate",
       "windowEnd": "2026-11-27T22:00:00.000Z",
       "windowClosed": true,
-      "live": 9,
-      "lateLive": 0,
+      "live": 10,
+      "lateLive": 1,
       "openingWeekLive": 9,
       "known": 9,
       "missing": 0,
@@ -2221,343 +2288,6 @@
           "cause": "discovery-gap",
           "fileChange": "added",
           "source": "7a54f8c9 ingest: audit-aggregator-gap auto-ingested review-texts"
-        }
-      ],
-      "historyCovers": true,
-      "expectedMissing": null
-    },
-    {
-      "showId": "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026",
-      "title": "A Homo Alone 2: Yikes, We Did It Again!",
-      "category": "off-west-end",
-      "openingDate": "2026-11-19",
-      "embargoAt": "2026-11-19T21:00:00.000Z",
-      "embargoFrom": "press-night record",
-      "windowEnd": "2026-11-26T21:00:00.000Z",
-      "windowClosed": true,
-      "live": 15,
-      "lateLive": 0,
-      "openingWeekLive": 15,
-      "known": 15,
-      "missing": 0,
-      "censusCandidates": 17,
-      "hoursToLive": 1.3,
-      "verdict": "on-its-own",
-      "onlyIngestDispatches": false,
-      "signals": [],
-      "sweepFinds": [
-        {
-          "kind": "sweep-find",
-          "at": "2026-11-24T00:41:10.000Z",
-          "outletId": "cineramafilm",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "05812375 ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "kind": "sweep-find",
-          "at": "2026-11-22T02:20:40.000Z",
-          "outletId": "stagetopage",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "887d2971 ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "kind": "sweep-find",
-          "at": "2026-11-20T03:06:37.000Z",
-          "outletId": "the-spy-in-the-stalls",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "511a2e8d ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "kind": "sweep-find",
-          "at": "2026-11-20T03:06:37.000Z",
-          "outletId": "theatreandtonic",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "511a2e8d ingest: audit-aggregator-gap auto-ingested review-texts"
-        }
-      ],
-      "historyCovers": true,
-      "expectedMissing": null
-    },
-    {
-      "showId": "goblin-off-west-end-2026",
-      "title": "Goblin",
-      "category": "off-west-end",
-      "openingDate": "2026-11-19",
-      "embargoAt": "2026-11-19T22:00:00.000Z",
-      "embargoFrom": "22:00 local estimate",
-      "windowEnd": "2026-11-26T22:00:00.000Z",
-      "windowClosed": true,
-      "live": 7,
-      "lateLive": 1,
-      "openingWeekLive": 6,
-      "known": 6,
-      "missing": 0,
-      "censusCandidates": 11,
-      "hoursToLive": null,
-      "verdict": "incomplete",
-      "onlyIngestDispatches": false,
-      "signals": [],
-      "sweepFinds": [
-        {
-          "kind": "sweep-find",
-          "at": "2026-11-22T16:45:36.000Z",
-          "outletId": "redbuslondinium",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "5077ee67 ingest: audit-aggregator-gap auto-ingested review-texts"
-        },
-        {
-          "kind": "sweep-find",
-          "at": "2026-11-20T04:10:51.000Z",
-          "outletId": "broadwayworld",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "8edfbabb ingest: audit-aggregator-gap auto-ingested review-texts"
-        }
-      ],
-      "historyCovers": true,
-      "expectedMissing": null
-    },
-    {
-      "showId": "much-ado-about-nothing-2026",
-      "title": "Much Ado About Nothing",
-      "category": "broadway",
-      "openingDate": "2026-11-19",
-      "embargoAt": "2026-11-20T03:00:00.000Z",
-      "embargoFrom": "press-night record",
-      "windowEnd": "2026-11-27T03:00:00.000Z",
-      "windowClosed": true,
-      "live": 27,
-      "lateLive": 3,
-      "openingWeekLive": 24,
-      "known": 24,
-      "missing": 0,
-      "censusCandidates": 32,
-      "hoursToLive": 0.3,
-      "verdict": "needed-hands",
-      "onlyIngestDispatches": false,
-      "signals": [
-        {
-          "kind": "approved-fix",
-          "at": "2026-11-20T06:59:44.756Z",
-          "file": "much-ado-about-nothing-2026/chicagotribune--chris-jones.json",
-          "outletId": "chicagotribune",
-          "cause": "date-guard",
-          "fields": [
-            "publishDate"
-          ]
-        },
-        {
-          "kind": "hand-created-file",
-          "at": "2026-11-20T06:46:09.807Z",
-          "file": "much-ado-about-nothing-2026/columbiaspectator--light-dohrn.json",
-          "outletId": "columbiaspectator",
-          "cause": "discovery-gap",
-          "by": "execute-approved-fix"
-        },
-        {
-          "kind": "approved-fix",
-          "at": "2026-11-20T06:59:44.874Z",
-          "file": "much-ado-about-nothing-2026/culturesauce--thom-geier.json",
-          "outletId": "culturesauce",
-          "cause": "date-guard",
-          "fields": [
-            "publishDate"
-          ]
-        },
-        {
-          "kind": "approved-fix",
-          "at": "2026-11-20T06:59:45.027Z",
-          "file": "much-ado-about-nothing-2026/deadline--greg-evans.json",
-          "outletId": "deadline",
-          "cause": "date-guard",
-          "fields": [
-            "publishDate"
-          ]
-        },
-        {
-          "kind": "approved-fix",
-          "at": "2026-11-20T06:59:45.031Z",
-          "file": "much-ado-about-nothing-2026/ew--shania-russell.json",
-          "outletId": "ew",
-          "cause": "date-guard",
-          "fields": [
-            "publishDate"
-          ]
-        },
-        {
-          "kind": "approved-fix",
-          "at": "2026-11-20T06:59:45.036Z",
-          "file": "much-ado-about-nothing-2026/nypost--johnny-oleksinski.json",
-          "outletId": "nypost",
-          "cause": "date-guard",
-          "fields": [
-            "publishDate"
-          ]
-        },
-        {
-          "kind": "approved-fix",
-          "at": "2026-11-20T06:59:45.041Z",
-          "file": "much-ado-about-nothing-2026/nysr--frank-scheck.json",
-          "outletId": "nysr",
-          "cause": "date-guard",
-          "fields": [
-            "publishDate"
-          ]
-        },
-        {
-          "kind": "approved-fix",
-          "at": "2026-11-20T06:59:45.045Z",
-          "file": "much-ado-about-nothing-2026/nysr--melissa-rose-bernardo.json",
-          "outletId": "nysr",
-          "cause": "date-guard",
-          "fields": [
-            "publishDate"
-          ]
-        },
-        {
-          "kind": "approved-fix",
-          "at": "2026-11-20T06:59:45.049Z",
-          "file": "much-ado-about-nothing-2026/nyt-theater--jonathan-mandell.json",
-          "outletId": "nyt-theater",
-          "cause": "date-guard",
-          "fields": [
-            "publishDate"
-          ]
-        },
-        {
-          "kind": "approved-fix",
-          "at": "2026-11-20T06:59:45.053Z",
-          "file": "much-ado-about-nothing-2026/nytg--joe-dziemianowicz.json",
-          "outletId": "nytg",
-          "cause": "date-guard",
-          "fields": [
-            "publishDate"
-          ]
-        },
-        {
-          "kind": "approved-fix",
-          "at": "2026-11-20T06:59:45.058Z",
-          "file": "much-ado-about-nothing-2026/nytimes--helen-shaw.json",
-          "outletId": "nytimes",
-          "cause": "date-guard",
-          "fields": [
-            "publishDate"
-          ]
-        },
-        {
-          "kind": "approved-fix",
-          "at": "2026-11-20T06:59:45.062Z",
-          "file": "much-ado-about-nothing-2026/slantmagazine--dan-rubins--on-2026-11-19.json",
-          "outletId": "slantmagazine",
-          "cause": "date-guard",
-          "fields": [
-            "publishDate"
-          ]
-        },
-        {
-          "kind": "approved-fix",
-          "at": "2026-11-20T06:59:45.067Z",
-          "file": "much-ado-about-nothing-2026/theatermania--pete-hempstead.json",
-          "outletId": "theatermania",
-          "cause": "date-guard",
-          "fields": [
-            "publishDate"
-          ]
-        },
-        {
-          "kind": "approved-fix",
-          "at": "2026-11-20T06:59:45.070Z",
-          "file": "much-ado-about-nothing-2026/thewrap--robert-hofler.json",
-          "outletId": "thewrap",
-          "cause": "date-guard",
-          "fields": [
-            "publishDate"
-          ]
-        },
-        {
-          "kind": "approved-fix",
-          "at": "2026-11-20T06:59:45.074Z",
-          "file": "much-ado-about-nothing-2026/timeout--adam-feldman.json",
-          "outletId": "timeout",
-          "cause": "date-guard",
-          "fields": [
-            "publishDate"
-          ]
-        },
-        {
-          "kind": "approved-fix",
-          "at": "2026-11-20T06:59:45.078Z",
-          "file": "much-ado-about-nothing-2026/vulture--sara-holdren.json",
-          "outletId": "vulture",
-          "cause": "date-guard",
-          "fields": [
-            "publishDate"
-          ]
-        },
-        {
-          "kind": "approved-fix",
-          "at": "2026-11-20T06:59:45.085Z",
-          "file": "much-ado-about-nothing-2026/wsj--charles-isherwood.json",
-          "outletId": "wsj",
-          "cause": "date-guard",
-          "fields": [
-            "publishDate"
-          ]
-        }
-      ],
-      "sweepFinds": [
-        {
-          "kind": "sweep-find",
-          "at": "2026-11-25T17:21:25.000Z",
-          "outletId": "hercampus",
-          "cause": "text-gap",
-          "fileChange": "modified",
-          "source": "f92f6ae4 feat: gap-recovery driver checkpoint 5 - 5 accepted (BRO-7171 Stage 2)"
-        },
-        {
-          "kind": "sweep-find",
-          "at": "2026-11-20T17:07:15.000Z",
-          "outletId": "cititour",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "fa39ddbc ingest: audit-aggregator-gap auto-ingested review-texts"
-        }
-      ],
-      "historyCovers": true,
-      "expectedMissing": null
-    },
-    {
-      "showId": "wuthering-heights-off-broadway-2026",
-      "title": "Wuthering Heights",
-      "category": "off-broadway",
-      "openingDate": "2026-11-19",
-      "embargoAt": "2026-11-20T03:00:00.000Z",
-      "embargoFrom": "22:00 local estimate",
-      "windowEnd": "2026-11-27T03:00:00.000Z",
-      "windowClosed": true,
-      "live": 2,
-      "lateLive": 0,
-      "openingWeekLive": 2,
-      "known": 2,
-      "missing": 0,
-      "censusCandidates": 15,
-      "hoursToLive": null,
-      "verdict": "on-its-own",
-      "onlyIngestDispatches": false,
-      "signals": [],
-      "sweepFinds": [
-        {
-          "kind": "sweep-find",
-          "at": "2026-11-26T01:14:28.000Z",
-          "outletId": "front-row-center",
-          "cause": "discovery-gap",
-          "fileChange": "added",
-          "source": "8eed1d2d ingest: audit-aggregator-gap auto-ingested review-texts"
         }
       ],
       "historyCovers": true,
@@ -5509,6 +5239,17 @@
     },
     {
       "category": "off-west-end",
+      "outletId": "bristol247",
+      "showId": "the-silence-and-the-noise-off-west-end-2026",
+      "title": "The Silence And The Noise",
+      "embargoAt": "2026-11-28T22:00:00.000Z",
+      "cause": "discovery-gap",
+      "at": "2026-12-02T16:44:30.000Z",
+      "via": "b723df71 ingest: audit-aggregator-gap auto-ingested review-texts",
+      "by": "sweep"
+    },
+    {
+      "category": "off-west-end",
       "outletId": "the-morning-star",
       "showId": "the-silence-and-the-noise-off-west-end-2026",
       "title": "The Silence And The Noise",
@@ -5614,6 +5355,17 @@
       "cause": "discovery-gap",
       "at": "2026-12-02T16:44:30.000Z",
       "via": "b723df71 ingest: audit-aggregator-gap auto-ingested review-texts",
+      "by": "sweep"
+    },
+    {
+      "category": "off-broadway",
+      "outletId": "new-york-sun",
+      "showId": "the-dead-1904-off-broadway-2026",
+      "title": "The Dead, 1904",
+      "embargoAt": "2026-12-02T03:00:00.000Z",
+      "cause": "discovery-gap",
+      "at": "2026-12-03T12:36:27.000Z",
+      "via": "c3976927 ingest: audit-aggregator-gap auto-ingested review-texts",
       "by": "sweep"
     },
     {
