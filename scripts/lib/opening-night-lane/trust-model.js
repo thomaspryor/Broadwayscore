@@ -61,8 +61,8 @@ const SEEN_AFTER_DAYS = 3;
  * True only for a review carrying a well-formed provenance block AND the aggregator production stamp, for the show
  * (manual-inbox rows carry the stamp too, so the lane can publish them; guards use isAggregatorVerifiedLaneReview)
  * the file belongs to (showId is required: a file with no showId cannot prove the stamp is for it).
- * ctx.openingDate (the show's openingDate from shows.json, YYYY-MM-DD) is optional but the guard-wiring callers
- * should always pass it: when given, the stamped night must be that opening night.
+ * The show context is optional but guard-wiring callers should always pass it. The stamped night must
+ * match its effective press night, including a validated later embargo; production dates stay unchanged.
  *
  * Nothing here can prove the stamp was written by the lane (that is the write side's job: only the lane writer may
  * emit productionVerified:"aggregator" or the provenance block, and every other writer must strip them). This
@@ -79,7 +79,8 @@ function isLaneReview(review, ctx = {}) {
   const nightMs = Date.parse(`${p.night}T00:00:00Z`);
   const seenMs = Date.parse(p.seenAt);
   if (seenMs < nightMs - SEEN_BEFORE_DAYS * DAY_MS || seenMs >= nightMs + (SEEN_AFTER_DAYS + 1) * DAY_MS) return false;
-  if (ctx.openingDate != null && String(ctx.openingDate).slice(0, 10) !== p.night) return false;
+  const night = ctx.reviewEmbargoAt == null ? ctx.openingDate : require('../press-night-record').pressNightDate(ctx);
+  if (night != null && String(night).slice(0, 10) !== p.night) return false;
   return true;
 }
 

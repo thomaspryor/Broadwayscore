@@ -57,7 +57,7 @@ function detectPreOpeningInterviewFeature(data, show) {
   // Plain string compare is only valid for ISO dates; anything else is inert.
   if (!/^\d{4}-\d{2}-\d{2}/.test(String(data.publishDate)) || !/^\d{4}-\d{2}-\d{2}/.test(String(opening))) return none('non_iso_date');
   // Opening-night lane reviews are aggregator-verified: heuristics stand down (never for a manual-inbox row, BRO-7741).
-  if (isAggregatorVerifiedLaneReview(data, { openingDate: opening })) return none('lane_review');
+  if (isAggregatorVerifiedLaneReview(data, show || {})) return none('lane_review');
   if (String(data.publishDate).slice(0, 10) > String(opening).slice(0, 10)) return none('published_after_opening');
 
   const n = countNamedAttributions(data.fullText);

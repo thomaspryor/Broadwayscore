@@ -41,6 +41,7 @@ const DEFAULT_TIMEOUT_MS = 30 * 60 * 1000;
  */
 function mergeShowRows(doc, showId, incoming, { openingDate, remove, takedown, show } = {}) {
   if (!showId) throw new Error('publish: showId is required');
+  const laneContext = openingDate == null ? {} : { ...show, openingDate };
   const base = doc && typeof doc === 'object' ? doc : {};
   const reviews = Array.isArray(base.reviews) ? base.reviews.slice() : [];
   let added = 0; let replaced = 0; let kept = 0;
@@ -58,7 +59,7 @@ function mergeShowRows(doc, showId, incoming, { openingDate, remove, takedown, s
       .map((x) => `${criticFileSlug(x.criticName)}|${x.outletId}`));
     for (let i = reviews.length - 1; i >= 0; i--) {
       const r = reviews[i];
-      if (!r || r.showId !== showId || !r.criticName || !gone.has(`${criticFileSlug(r.criticName)}|${r.outletId}`) || !isLaneReview(r, { openingDate })) continue;
+      if (!r || r.showId !== showId || !r.criticName || !gone.has(`${criticFileSlug(r.criticName)}|${r.outletId}`) || !isLaneReview(r, laneContext)) continue;
       removed.push(r); reviews.splice(i, 1);
     }
   }
@@ -70,7 +71,7 @@ function mergeShowRows(doc, showId, incoming, { openingDate, remove, takedown, s
     const urls = new Set(takedown.map((x) => canonicalUrl(x && x.url)).filter(Boolean));
     for (let i = reviews.length - 1; i >= 0; i--) {
       const r = reviews[i];
-      if (!r || r.showId !== showId || !isLaneReview(r, { openingDate }) || !urls.has(canonicalUrl(r.url))) continue;
+      if (!r || r.showId !== showId || !isLaneReview(r, laneContext) || !urls.has(canonicalUrl(r.url))) continue;
       removed.push(r); takedownRemoved.push(canonicalUrl(r.url)); reviews.splice(i, 1);
     }
   }
@@ -83,7 +84,7 @@ function mergeShowRows(doc, showId, incoming, { openingDate, remove, takedown, s
   });
   for (const row of incoming || []) {
     if (!row || row.showId !== showId) throw new Error(`publish: row for "${row && row.showId}" in a "${showId}" publish`);
-    if (!isLaneReview(row, { openingDate })) throw new Error(`publish: row for ${row.url} is not a lane review (missing provenance or aggregator stamp)`);
+    if (!isLaneReview(row, laneContext)) throw new Error(`publish: row for ${row.url} is not a lane review (missing provenance or aggregator stamp)`);
     if (row.assignedScore == null) throw new Error(`publish: row for ${row.url} has no score; the public JSON would drop it`);
     if (!canonicalUrl(row.url)) throw new Error(`publish: row URL "${row.url}" has no canonical form; it could never be verified live`);
     // BRO-8679: the write-time invariant. A syndicated copy never lands while its original is among the merged show rows

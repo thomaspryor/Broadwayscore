@@ -38,7 +38,7 @@ function readShows(file) {
 /** Shows whose openingDate press-night window (lane-only-markets inPressNightWindow) contains `now`. */
 function tonightShows(shows, now) {
   const nowMs = now === undefined ? Date.now() : new Date(now).getTime();
-  return (shows || []).filter((s) => s && s.id && s.openingDate && laneOnlyMarkets().inPressNightWindow(s, s.openingDate, nowMs));
+  return (shows || []).filter((s) => s && s.id && s.openingDate && laneOnlyMarkets().inPressNightWindow(s, require('../press-night-record').pressNightDate(s), nowMs));
 }
 
 /** Show ids whose press night is tonight. Unreadable shows.json = []. */

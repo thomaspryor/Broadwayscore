@@ -24,7 +24,7 @@ function laneRowsToKeep(existingRows, rebuiltRows, ctx) {
   const { isLaneReview, PROVENANCE_KEY } = require('./trust-model');
   const nowMs = ctx.now === undefined ? Date.now() : new Date(ctx.now).getTime();
   const leased = ctx.leasedShowIds || new Set();
-  const openingDate = new Map((ctx.shows || []).map(s => [s.id, s.openingDate]));
+  const shows = new Map((ctx.shows || []).map(s => [s.id, s]));
   const key = (showId, url) => `${showId}|${ctx.canonicalUrl(url || '')}`;
   const rebuilt = new Set((rebuiltRows || []).filter(r => r && r.url).map(r => key(r.showId, r.url)));
   // A text file at the same URL, or from the same outlet (a variant URL the canonicaliser does not merge),
@@ -45,8 +45,8 @@ function laneRowsToKeep(existingRows, rebuiltRows, ctx) {
   const seen = new Set();
   for (const r of existingRows || []) {
     if (!r || !r.showId || !r.url || leased.has(r.showId)) continue;
-    if (!openingDate.has(r.showId)) continue; // show removed from shows.json: let it go
-    if (!isLaneReview(r, { openingDate: openingDate.get(r.showId) })) continue;
+    if (!shows.has(r.showId)) continue; // show removed from shows.json: let it go
+    if (!isLaneReview(r, shows.get(r.showId))) continue;
     const nightMs = Date.parse(`${r[PROVENANCE_KEY].night}T00:00:00Z`);
     if (!(nowMs <= nightMs + (FLOOR_DAYS_AFTER_NIGHT + 1) * 86400000)) continue;
     const k = key(r.showId, r.url);

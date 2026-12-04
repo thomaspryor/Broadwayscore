@@ -25,7 +25,7 @@
 const fs = require('fs');
 const path = require('path');
 const { parseStanddown, tokensMatchShow, standsDown } = require('./standdown');
-const { defaultEmbargoAt, marketEmbargoAt, embargoInfo } = require('../press-night-record');
+const { defaultEmbargoAt, marketEmbargoAt, embargoInfo, pressNightDate } = require('../press-night-record');
 
 const VARIABLE = 'LANE_ONLY_MARKETS';
 const WINDOW_BEFORE_MIN = 180;
@@ -58,7 +58,7 @@ function liveLeaseFor(leaseState, show, nowMs) {
 /** ISO embargo for `night`: the show's own (override included) on its opening night, else the market hour. */
 function embargoForNight(show, night) {
   try {
-    if (show.openingDate === night) return defaultEmbargoAt(show);
+    if (pressNightDate(show) === night) return defaultEmbargoAt(show);
     return marketEmbargoAt({ ...show, openingDate: night });
   } catch { return null; }
 }
@@ -66,7 +66,7 @@ function embargoForNight(show, night) {
 /** BRO-7740: {at, assumed} for `night`. assumed is true unless the show's own embargo is set (override) for its opening night. */
 function embargoInfoForNight(show, night) {
   try {
-    if (show.openingDate === night) { const i = embargoInfo(show); return { at: i.at, assumed: !!i.assumed, source: i.source }; }
+    if (pressNightDate(show) === night) { const i = embargoInfo(show); return { at: i.at, assumed: !!i.assumed, source: i.source }; }
     const at = marketEmbargoAt({ ...show, openingDate: night });
     return { at, assumed: !!at, source: at ? 'market-default' : null };
   } catch { return { at: null, assumed: false, source: null }; }

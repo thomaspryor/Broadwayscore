@@ -138,7 +138,7 @@ test('rebuild-all-reviews.js: each lane-bypassed inline gate calls laneOk(<guard
     }
   }
   // CV promotion and the OB-transfer sweep PERSIST wrongProduction/wrongShow/isNonReview flags to disk: never onto a lane file.
-  const promotionGuards = src.match(/laneBypasses\((?:data|d), 'wrongProduction', \{ openingDate/g) || [];
+  const promotionGuards = src.match(/laneBypasses\((?:data|d), 'wrongProduction', (?:ob|showById\[[^\]]+\]) \|\| \{\}/g) || [];
   assert.ok(promotionGuards.length >= 3, `CV pre-pass, CV main loop and OB-transfer sweep must skip lane files (found ${promotionGuards.length})`);
   // Per-guard minimum call counts, so a gate that loses its own bypass is caught even when a neighbour still has one.
   const MIN_CALLS = { wrongProduction: 9, nonReview: 3, scraperGarbage: 2, headlineBackstop: 1, roundupUrlSwap: 3, tourCrossMarket: 5 };

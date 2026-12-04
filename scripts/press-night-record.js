@@ -290,7 +290,7 @@ async function main() {
     if (arg('first-live-within')) gates.firstLiveWithinMin = Number(arg('first-live-within'));
     if (arg('coverage2h')) gates.coverage2h = Number(arg('coverage2h'));
     if (Object.values(gates).some((v) => !Number.isFinite(v))) { console.error('[press-night] --first-live-within and --coverage2h must be numbers'); return 2; }
-    const result = lib.evaluateCheck(rec, gates);
+    const result = lib.evaluateCheck(rec, { ...gates, show: loadShow(showId), night });
     printVerdict(result, has('json'), rec);
     return result.verdict === 'PASS' ? 0 : 1;
   }
@@ -298,13 +298,12 @@ async function main() {
   if (has('probe')) {
     const { decodeSlimShow } = require('./show-status');
     const show = loadShow(showId);
-    const embargoAt = arg('embargo-at') || (show && show.openingDate === night ? lib.defaultEmbargoAt(show) : null);
+    const { at: embargoAt, source: embargoSource } = lib.probeEmbargo(show, night, arg('embargo-at'));
     let rec = readRecord(file);
     if (!rec) {
-      if (!embargoAt) { console.error('[press-night] no --embargo-at, and shows.json has no entry opening on --night to derive one'); return 2; }
+      if (!embargoAt) { console.error('[press-night] no --embargo-at, and shows.json has no entry with a press night on --night to derive one'); return 2; }
       const market = arg('market') || (show ? show.category : null);
       if (!market) { console.error('[press-night] market unknown: pass --market=broadway|west-end'); return 2; }
-      const embargoSource = show && show.openingDate === night ? lib.classifyEmbargo(show, embargoAt) : 'manual';
       rec = lib.emptyRecord({ showId, night, market, embargoAt, embargoSource, intervalMin: Number(arg('interval-min', 5)) });
     } else if (arg('embargo-at') && new Date(arg('embargo-at')).getTime() !== new Date(rec.embargoAt).getTime()) {
       console.error(`[press-night] record already has embargo ${rec.embargoAt}; refusing to resume with --embargo-at=${arg('embargo-at')}`);
@@ -480,7 +479,7 @@ async function main() {
     else delete rec.probe.incompleteReason;
     rec.firstOutletPublishAt = lib.firstOutletPublish(rec);
     writeRecord(file, rec);
-    printVerdict(lib.evaluateCheck(rec), has('json'), rec);
+    printVerdict(lib.evaluateCheck(rec, { show: loadShow(showId), night }), has('json'), rec);
     return 0;
   }
 

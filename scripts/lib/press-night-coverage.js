@@ -31,7 +31,7 @@ const AFTER_EMBARGO_MIN = 360; // ... to embargo + 6h
  *        (not armed, stood down, not in LANE_ONLY_MARKETS): the old path must cover alone.
  */
 function collectorsFor(show, { preembargo = false, laneRuns = true, categories = clock.DEFAULT_CATEGORIES } = {}) {
-  const night = show && show.openingDate;
+  const night = require('./press-night-record').pressNightDate(show);
   const t = show && af.nightTimes(show, night, { preembargo });
   if (!t) return { times: null, intervals: [] };
   const kicks = clock.planKicks([show], t.embargoMs - 2 * 24 * 60 * MIN, { categories });

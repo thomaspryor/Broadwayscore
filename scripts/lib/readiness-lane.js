@@ -10,7 +10,7 @@
 //
 // Statuses are the strings the readiness script prints: 'pass' | 'warn' | 'fail' | 'skip'.
 
-const { defaultEmbargoAt, embargoInfo } = require('./press-night-record.js');
+const { defaultEmbargoAt, embargoInfo, pressNightDate } = require('./press-night-record.js');
 const { coversShow } = require('./opening-night-lane/lane-only-markets');
 const { standsDown } = require('./opening-night-lane/standdown');
 
@@ -123,7 +123,7 @@ function embargoVerdict(show, nowMs) {
   if (info.assumed && hrs <= 36 && hrs > 0) {
     // BRO-7786: the same start the lane itself uses (nightTimes), so this text can never disagree with the lane.
     const af = require('./opening-night-lane/auto-fallback');
-    const nt = af.nightTimes(show, show.openingDate, { preembargo: false });
+    const nt = af.nightTimes(show, pressNightDate(show), { preembargo: false });
     const guardFromMs = nt ? nt.laneStartMs : e.embargoMs - 90 * 60000;
     const guardFrom = new Date(guardFromMs).toISOString();
     const basisText = nt ? ` (${af.guardStartText(nt)})` : '';
@@ -260,7 +260,7 @@ function lateEmbargoVerdict(show, reviews, nowMs, { tierOf } = {}) {
   if (!show || !show.openingDate) return { status: 'skip', detail: 'No opening date.' };
   // Only open Broadway shows: the lane covers nothing else, and a closed show's stray rows are not a press night.
   if ((show.category || 'broadway') !== 'broadway' || (show.status && !['open', 'previews'].includes(show.status))) return { status: 'skip', detail: 'Not an open Broadway show.' };
-  const openMs = Date.parse(`${show.openingDate}T12:00:00Z`);
+  const openMs = Date.parse(`${pressNightDate(show)}T12:00:00Z`);
   if (!Number.isFinite(openMs) || nowMs - openMs <= LATE_EMBARGO_MIN_DAYS * 24 * HOUR) return { status: 'skip', detail: 'Press night is not more than 2 days old.' };
   const recentFrom = nowMs - LATE_EMBARGO_RECENT_DAYS * 24 * HOUR;
   const byDay = {};
@@ -288,7 +288,7 @@ function lateEmbargoVerdict(show, reviews, nowMs, { tierOf } = {}) {
   if (!hot && !roundup) return { status: 'skip', detail: 'No burst of new reviews after a long-past press night.' };
   const day = hot ? hot[0] : roundup;
   const why = hot ? `${hot[1]} reviews dated ${day}` : `a review roundup dated ${day}`;
-  return { status: 'fail', detail: `Recorded press night ${show.openingDate} is over, but ${why} just landed: the real embargo lifted later than openingDate, so no lane night or watchdog was set up. Alert the coordinator to start a lane night now (reviewEmbargoAt cannot fix this: it must fall on the openingDate night, press-night-record.embargoOverrideProblem) (BRO-7808).` };
+  return { status: 'fail', detail: `Recorded press night ${show.openingDate} is over, but ${why} just landed: the real embargo lifted later than openingDate, so no lane night or watchdog was set up. Alert the coordinator to start a lane night now (set reviewEmbargoAt from published date or confirmed embargo evidence) (BRO-7808).` };
 }
 
 module.exports = {

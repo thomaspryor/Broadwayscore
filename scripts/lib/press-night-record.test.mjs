@@ -679,16 +679,16 @@ test('reviewEmbargoAt absent: identical to the market-hour formula for every sho
   }
 });
 
-test('reviewEmbargoAt: a typo cannot move the night (wrong day, no offset, junk) and is ignored with a reason', () => {
+test('reviewEmbargoAt: an earlier date, missing offset or junk cannot move the night and is ignored with a reason', () => {
   const show = { id: 'afgm', category: 'broadway', openingDate: '2026-10-29' };
-  for (const bad of ['2026-10-31T03:00:00Z', '2026-10-29T03:00:00Z', '2026-10-30T03:00:00', '23:00', 1730257200000, '2026-13-30T03:00:00Z', '2026-10-29T25:00:00Z']) {
+  for (const bad of ['2026-10-29T03:00:00Z', '2026-10-30T03:00:00', '23:00', 1730257200000, '2026-13-30T03:00:00Z', '2026-10-29T25:00:00Z']) {
     const s = { ...show, reviewEmbargoAt: bad };
     assert.ok(lib.embargoOverrideProblem(s), `accepted ${bad}`);
     assert.equal(lib.defaultEmbargoAt(s), '2026-10-30T02:00:00.000Z', `${bad} moved the embargo`);
   }
   assert.equal(lib.embargoOverrideProblem(show), null);
   assert.equal(lib.embargoOverrideProblem({ ...show, reviewEmbargoAt: '2026-10-30T07:59:00Z' }), null); // 03:59 ET next day
-  assert.ok(lib.embargoOverrideProblem({ ...show, reviewEmbargoAt: '2026-10-30T08:00:00Z' })); // 04:00 ET is the next day
+  assert.equal(lib.embargoOverrideProblem({ ...show, reviewEmbargoAt: '2026-10-30T08:00:00Z' }), null); // 04:00 ET starts a later date
   assert.ok(lib.embargoOverrideProblem({ id: 't', category: 'tour', openingDate: '2026-10-29', reviewEmbargoAt: '2026-10-30T02:00:00Z' }));
   // Date.parse rolls an impossible date into the night (Feb 29 2026 -> Mar 1); it must still be rejected.
   const mar = { id: 'm', category: 'broadway', openingDate: '2026-03-01' };

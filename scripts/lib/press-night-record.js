@@ -29,10 +29,10 @@ const OFFSET_HOURS = [1, 2, 6];
 
 // Press embargo lifts, local hour on opening day. Broadway ~22:00 ET (860 and ODC
 // postmortem), West End ~21:00 UK. A show's `reviewEmbargoAt` (ISO UTC, shows.json) wins over the
-// market hour when it is on the opening night (BRO-6614: A Few Good Men's reviews came out ~23:00 ET).
+// market hour on its press night. A date-only override keeps the market hour explicitly assumed.
 const EMBARGO_HOUR_LOCAL = { broadway: 22, 'off-broadway': 22, 'west-end': 21, 'off-west-end': 21 };
 
-// A reviewEmbargoAt counts as the opening night when it falls in [openingDate 12:00, next day 04:00) local.
+// Same-night overrides start at opening-day noon. Before 04:00 belongs to the preceding night.
 const OVERRIDE_NIGHT_FROM_HOUR = 12;
 const OVERRIDE_NIGHT_TO_HOUR_NEXT_DAY = 4;
 // The orchestrator dispatches the probe once per run, and its evening crons fire about an hour before the
@@ -62,12 +62,20 @@ function marketEmbargoAt(show) {
 
 /**
  * Why a show's reviewEmbargoAt cannot be used, or null when it is absent or valid. It must be an ISO time
- * with Z or an explicit offset, on the show's opening night in the market's time zone, so a typo cannot
- * move the night.
+ * with Z or an explicit offset, or a calendar date when only the day is known.
+ * Earlier dates and impossible dates cannot move the night.
  */
 function embargoOverrideProblem(show) {
   if (!show || show.reviewEmbargoAt == null) return null;
   const v = show.reviewEmbargoAt;
+  if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
+    const ms = Date.parse(`${v}T12:00:00Z`);
+    if (!Number.isFinite(ms) || new Date(ms).toISOString().slice(0, 10) !== v) return `reviewEmbargoAt ${v} does not parse`;
+    // Date evidence says which night, never which hour. Validate the market-hour instant too.
+    const at = marketEmbargoAt({ ...show, openingDate: v });
+    if (!at) return 'reviewEmbargoAt has no press-night market';
+    return embargoOverrideProblem({ ...show, reviewEmbargoAt: at });
+  }
   if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/.test(v)) {
     return `reviewEmbargoAt ${JSON.stringify(v)} is not an ISO time with Z or an offset`;
   }
@@ -78,14 +86,13 @@ function embargoOverrideProblem(show) {
   if (!Number.isFinite(ms) || f.getUTCFullYear() !== y || f.getUTCMonth() !== mo - 1 || f.getUTCDate() !== d || f.getUTCHours() !== h || f.getUTCMinutes() !== mi) {
     return `reviewEmbargoAt ${v} does not parse`;
   }
-  const { MARKET_TZ, utcFromZoned, nextDay } = require('./opening-night-windows');
+  const { MARKET_TZ, utcFromZoned } = require('./opening-night-windows');
   const tz = MARKET_TZ[show.category];
   if (!tz) return `reviewEmbargoAt set on a show whose category ${show.category || '(none)'} has no press-night market`;
   if (!show.openingDate || !/^\d{4}-\d{2}-\d{2}$/.test(show.openingDate)) return 'reviewEmbargoAt set but openingDate is missing';
   const from = utcFromZoned(show.openingDate, OVERRIDE_NIGHT_FROM_HOUR, 0, tz).getTime();
-  const to = utcFromZoned(nextDay(show.openingDate), OVERRIDE_NIGHT_TO_HOUR_NEXT_DAY, 0, tz).getTime();
-  if (ms < from || ms >= to) {
-    return `reviewEmbargoAt ${v} is not on the opening night of ${show.openingDate} (${tz} ${OVERRIDE_NIGHT_FROM_HOUR}:00 to ${OVERRIDE_NIGHT_TO_HOUR_NEXT_DAY}:00 next day)`;
+  if (ms < from) {
+    return `reviewEmbargoAt ${v} is not on or after the opening night of ${show.openingDate} (${tz}, starting at ${OVERRIDE_NIGHT_FROM_HOUR}:00)`;
   }
   return null;
 }
@@ -96,9 +103,11 @@ function embargoOverrideProblem(show) {
  */
 function embargoOverrideReachWarning(show) {
   if (!show || show.reviewEmbargoAt == null || embargoOverrideProblem(show)) return null;
-  const def = marketEmbargoAt(show);
+  // The punctual clock schedules the later date directly, independent of opening-day crons.
+  if (pressNightDate(show) > show.openingDate) return null;
+  const def = marketEmbargoAt({ ...show, openingDate: pressNightDate(show) });
   if (!def) return null;
-  const diffMin = (Date.parse(show.reviewEmbargoAt) - Date.parse(def)) / MIN;
+  const diffMin = (Date.parse(defaultEmbargoAt(show)) - Date.parse(def)) / MIN;
   if (diffMin < -OVERRIDE_REACH_MIN.before || diffMin > OVERRIDE_REACH_MIN.after) {
     return `reviewEmbargoAt ${show.reviewEmbargoAt} is ${Math.round(diffMin)} min from the market default ${def}; no scheduled orchestrator run starts the probe for it, dispatch press-night-probe.yml by hand`;
   }
@@ -109,7 +118,9 @@ function embargoOverrideReachWarning(show) {
 function embargoInfo(show) {
   const problem = embargoOverrideProblem(show);
   if (show && show.reviewEmbargoAt != null && !problem) {
-    return { at: new Date(show.reviewEmbargoAt).toISOString(), source: 'override', assumed: false, problem: null };
+    const assumed = /^\d{4}-\d{2}-\d{2}$/.test(show.reviewEmbargoAt);
+    const at = assumed ? marketEmbargoAt({ ...show, openingDate: show.reviewEmbargoAt }) : new Date(show.reviewEmbargoAt).toISOString();
+    return { at, source: 'override', assumed, problem: null };
   }
   const at = show ? marketEmbargoAt(show) : null;
   // BRO-7740: the market hour is a guess, never a fact. Every consumer that times anything off the embargo must
@@ -122,20 +133,34 @@ function embargoAssumed(show) {
   return !!embargoInfo(show).assumed;
 }
 
+/** The market-local press night, separate from the first-performance/opening-party date. */
+function pressNightDate(show) {
+  if (!show) return null;
+  if (show.reviewEmbargoAt == null) return show.openingDate || null;
+  const info = embargoInfo(show);
+  if (info.source !== 'override') return show.openingDate || null;
+  const { MARKET_TZ } = require('./opening-night-windows');
+  const tz = MARKET_TZ[show.category];
+  const at = new Date(info.at);
+  const day = require('./local-date').localDateString(at, tz);
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', hourCycle: 'h23' }).format(at));
+  return hour < OVERRIDE_NIGHT_TO_HOUR_NEXT_DAY ? shiftDay(day, -1) : day;
+}
+
 function defaultEmbargoAt(show) {
   return embargoInfo(show).at;
 }
 
 /**
  * Where a record's embargo came from, by comparison: the probe workflow always passes --embargo-at, so the
- * CLI cannot see whether the default was used. 'override' when it equals the show's valid override,
+ * CLI cannot see whether the default was used. 'override' when it equals the show's exact override, 'override-date' for an assumed hour,
  * 'market-default' when it equals the market hour, 'manual' otherwise (an operator's explicit time).
  */
 function classifyEmbargo(show, embargoAt) {
   const ms = Date.parse(embargoAt);
   if (!show || !Number.isFinite(ms)) return 'manual';
   const info = embargoInfo(show);
-  if (info.source === 'override' && Date.parse(info.at) === ms) return 'override';
+  if (info.source === 'override' && Date.parse(info.at) === ms) return info.assumed ? 'override-date' : 'override';
   const def = marketEmbargoAt(show);
   if (def && Date.parse(def) === ms) return 'market-default';
   return 'manual';
@@ -143,7 +168,7 @@ function classifyEmbargo(show, embargoAt) {
 
 /**
  * Is this show's press night close enough for the orchestrator to start the probe now?
- * Only the opening-day embargo counts (night = openingDate), and the dispatch window is
+ * The effective press-night embargo counts, and the dispatch window is
  * [embargo - leadMin, embargo + lateMin]. Wide on purpose: the orchestrator marks later runs
  * of the same market redundant, so the one run that fires first must catch the night even
  * with GitHub's cron delay; a late start still yields a (baseline-flagged) record. The embargo is the
@@ -156,7 +181,14 @@ function probeDue(show, nowMs, { leadMin = 150, lateMin = 180 } = {}) {
   if (!embargoAt) return null;
   const embMs = new Date(embargoAt).getTime();
   if (nowMs < embMs - leadMin * MIN || nowMs > embMs + lateMin * MIN) return null;
-  return { showId: show.id || show.slug, night: show.openingDate, market: show.category, embargoAt };
+  return { showId: show.id || show.slug, night: pressNightDate(show), market: show.category, embargoAt };
+}
+
+/** Shared record-construction inputs for the probe CLI, including explicit workflow timestamps. */
+function probeEmbargo(show, night, explicitAt = null) {
+  const ownNight = show && pressNightDate(show) === night;
+  const at = explicitAt || (ownNight ? defaultEmbargoAt(show) : null);
+  return { at, source: ownNight && at ? classifyEmbargo(show, at) : 'manual' };
 }
 
 function recordPath(dir, showId, night) {
@@ -858,6 +890,13 @@ function gate(name, status, detail, required = true) {
  * Anything that cannot be established is 'unknown', never 'pass'.
  */
 function evaluateCheck(rec, opts = {}) {
+  const show = opts.show;
+  const night = rec ? rec.night : opts.night;
+  const later = pressNightDate(show);
+  if (show && night === show.openingDate && later > night && (!rec || rec.showId === (show.id || show.slug))) {
+    return { verdict: 'EMBARGO-LATER', gates: [{ name: 'embargo-later', status: 'info', required: false,
+      detail: `Reviews are embargoed to ${later}; ${night} was the opening date. Grade the ${later} press-night record instead.` }] };
+  }
   const result = gradeNight(rec, { ...DEFAULT_GATES, ...opts });
   const rel = rec ? observedRelease(rec) : null;
   if (!rel) return result;
@@ -1145,8 +1184,8 @@ function probeIncompleteReason(rec) {
 module.exports = {
   probeIncompleteReason, PROBE_FULL_WINDOW_SLACK_MIN,
   SCHEMA_VERSION, OFFSET_HOURS, DEFAULT_GATES, EMBARGO_HOUR_LOCAL, PROBE_LEAD_MIN, LATE_RELEASE_MIN,
-  defaultEmbargoAt, marketEmbargoAt, embargoInfo, embargoAssumed, embargoOverrideProblem, embargoOverrideReachWarning, classifyEmbargo,
-  observedRelease, releaseSourceLabel, observedRecord, observedCoverage2h, probeDue, recordPath, emptyRecord, reviewKey, applySample, firstOutletPublish,
+  defaultEmbargoAt, pressNightDate, marketEmbargoAt, embargoInfo, embargoAssumed, embargoOverrideProblem, embargoOverrideReachWarning, classifyEmbargo,
+  observedRelease, releaseSourceLabel, observedRecord, observedCoverage2h, probeDue, probeEmbargo, recordPath, emptyRecord, reviewKey, applySample, firstOutletPublish,
   runProbe, referenceFrom, evaluateCheck, isNightReview, firstNightLive, laneShadowFrom, coverageAt,
   filterCensus, sameNightCheck, outletLiveMs,
   publishPath, stampPublishedBy, addManualAction, nightManualActions,

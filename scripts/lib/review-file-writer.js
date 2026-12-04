@@ -477,8 +477,7 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
   // BRO-4807: a lane review (provenance + productionVerified:"aggregator") is already production-verified by an
   // aggregator, so the corpus guards below stand down for it, and only for it. laneBypasses is the single predicate.
   const laneHolds = (guard) => {
-    const openingDate = (_getShowById(showId) || {}).openingDate;
-    return laneBypasses({ ...input, ...fields, showId }, guard, openingDate ? { openingDate } : {});
+    return laneBypasses({ ...input, ...fields, showId }, guard, _getShowById(showId) || {});
   };
   // Set below when a write is kept under its TRUE outlet on an aggregator URL,
   // either because it carries a preservable score OR because the write is
@@ -2053,7 +2052,7 @@ function _preOpeningNewsRefusal(showId, outletId, input, fields) {
     || hasPreservableAggregatorScore(fields) || fields.allowNonReviewUrl === true || input.allowNonReviewUrl) return null;
   const show = _getShowById(showId);
   // Same lane predicate as createOrMergeReviewFile's laneHolds('nonReview').
-  if (laneBypasses({ ...input, ...fields, showId }, 'nonReview', show && show.openingDate ? { openingDate: show.openingDate } : {})) return null;
+  if (laneBypasses({ ...input, ...fields, showId }, 'nonReview', show || {})) return null;
   const publishDate = fields.publishDate || input.publishDate || null;
   const reason = require('./non-review-url-patterns').preOpeningNonReviewReason(input.url, {
     publishDate,

@@ -57,7 +57,7 @@ EDITABLE_DATA_FIELDS['shows.json'] = [...EDITABLE_DATA_FIELDS['shows.json'], 'no
   // BRO-8666: TodayTix listing ids that belong to another production; findTicketIdentityHolder refuses to re-pin them.
   'todaytixRejectedIds',
   // BRO-8709: the city-hub flag a regional show was staged without (Gloucester Stage 2026 shows). Plan-only, boolean-checked below.
-  'localOnly'];
+  'localOnly', 'reviewEmbargoAt'];
 
 // BRO-6191: plan-only (owner-approved) commercial.json extras with value checks
 // (cleared-field-guard.js planOnlyValueProblem); not offered to the feedback-plan LLM.
@@ -99,6 +99,10 @@ function applyDataEdit(data, action, { root = ROOT } = {}) {
     }
     // Validators that diff against the old value see what is stored, not the stale plan value.
     const prevValue = already ? currentVal : oldValue;
+    if (field === 'reviewEmbargoAt') {
+      const problem = require('./press-night-record').embargoOverrideProblem({ ...shows[idx], reviewEmbargoAt: newValue });
+      if (problem) return { ok: false, reason: problem };
+    }
     if (field === 'images') {
       const { crossShowImageProblems } = require('./cross-show-images.js');
       if (!newValue || typeof newValue !== 'object' || Array.isArray(newValue)) {

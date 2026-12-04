@@ -211,7 +211,7 @@ let awaitingRefetchFlagSkipped = 0;
 // corpus guard; laneBypasses is the one predicate (trust-model.js), this only supplies the show's openingDate.
 function laneHolds(d, guard) {
   const show = d && showById[d.showId];
-  return laneBypasses(d, guard, show && show.openingDate ? { openingDate: show.openingDate } : {});
+  return laneBypasses(d, guard, show || {});
 }
 function skipStaleFlagWrite(d) {
   if (laneHolds(d, 'wrongProduction')) return true;
@@ -1937,7 +1937,7 @@ const crossShowFingerprints = new Map();
             if (d.wrongProduction || d.wrongProductionManualClear) continue;
             if (!d.url) continue;
             if (shouldSkipWrongProductionAudit(d)) continue; // [GUARD:OB-BW-TRANSFER]
-            if (laneBypasses(d, 'wrongProduction', { openingDate: ob.openingDate })) continue; // BRO-4806: never flag a lane review
+            if (laneBypasses(d, 'wrongProduction', ob || {})) continue; // BRO-4806: never flag a lane review
             const norm = normalizeUrlForDedup(d.url);
             if (norm && bwUrls.has(norm)) {
               // [GUARD:OB-BW-TRANSFER-483] INSIDE the URL match, not before it.
@@ -2721,7 +2721,7 @@ const crossShowFingerprints = new Map();
         const cv = d.contentVerification;
         if (!cv) continue;
         // BRO-4806: the CV pre-pass persists wrongProduction/wrongShow flags; never onto a lane review.
-        if (laneBypasses(d, 'wrongProduction', { openingDate: showById[sid] && showById[sid].openingDate })) continue;
+        if (laneBypasses(d, 'wrongProduction', showById[sid] || {})) continue;
         // Schmigadoon 2026-04-21 bypass: CV rows with confidence='low' AND explicit
         // "completely different show" markers are treated as eligible for promotion.
         // The temporal override downgraded them, but the CV.issues evidence is definitive.
@@ -3665,7 +3665,7 @@ const processShowBody = (showId) => {
       // below) onto a lane review; the gates further down stand down for it, and a flag on disk would mislead every
       // reader that does not call laneBypasses.
       if (data.contentVerification && (data.contentVerification.confidence === 'high' || data.contentVerification.confidence === 'medium' || cvLowButStrong)
-          && !laneBypasses(data, 'wrongProduction', { openingDate: showById[showId] && showById[showId].openingDate })) {
+          && !laneBypasses(data, 'wrongProduction', showById[showId] || {})) {
         const cv = data.contentVerification;
 
         // Staleness check: if text was fetched after verification, skip promotion
@@ -4167,7 +4167,7 @@ const processShowBody = (showId) => {
       if (data.wrongProductionManualClear || data.wrongProductionOverride || humanClearsWrongProduction(data)) {
         data.wrongProduction = false;
       }
-      const laneOk = (guard) => laneBypasses(data, guard, { openingDate: showById[showId] && showById[showId].openingDate });
+      const laneOk = (guard) => laneBypasses(data, guard, showById[showId] || {});
       // BRO-7050: log every file a lone classifier verdict would have hidden (the hold itself lives in
       // review-guards.js soloVerdictHeld, read by the vetoes the gates below already call).
       for (const svKind of ['nonReview', 'wrongProduction', 'wrongShow', 'rejection']) {
@@ -6235,7 +6235,7 @@ const processShowBody = (showId) => {
         ...(laneOk('scraperGarbage') && data.scoreConfidence === 'low' ? { scoreConfidence: 'low' } : {}),
         // BRO-6623: keep how the lane found this review (aggregator roundup vs outlet index). The lane never writes
         // dtliThumb/bwwThumb, so broadcast-readiness.js reads this as the Broadway aggregator signal after a rebuild.
-        ...((src) => (src ? { laneSource: src } : {}))(laneRowSource(data, { openingDate: showById[showId] && showById[showId].openingDate }))
+        ...((src) => (src ? { laneSource: src } : {}))(laneRowSource(data, showById[showId] || {}))
       };
 
       // Sanitize display fields: decode HTML entities in outlet, pullQuote

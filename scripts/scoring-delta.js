@@ -1307,7 +1307,7 @@ function decideInclusion(review, show, guards, filePath) {
   // excluded by these guards. Same predicate the real gates call.
   // The stamp fields are read here as a cheap pre-filter (and so FLAG_FIELDS coverage stays honest); the decision is laneBypasses.
   const laneOk = (guard) => !!review.openingNightLane && !!review.productionVerified
-    && require('./lib/opening-night-lane/trust-model').laneBypasses(review, guard, { openingDate: show && show.openingDate });
+    && require('./lib/opening-night-lane/trust-model').laneBypasses(review, guard, show || {});
   // BRO-4317: mirrors the rebuild — a clear aimed at wrongShow admits the file. Through guards (typeof) so the
   // baseline side keeps the baseline's rule and the delta shows the flip.
   const wsExplicitlyCleared = typeof guards.wrongShowExplicitlyCleared === 'function' && guards.wrongShowExplicitlyCleared(review);

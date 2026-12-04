@@ -18,7 +18,7 @@
  * its Linear calls injected and finds earlier cards by their key line, so a re-run never files twice (fileFixCards).
  */
 
-const { evaluateCheck, observedRecord, sameNightCheck, firstNightLive, DEFAULT_GATES, publishPath, nightManualActions } = require('./press-night-record');
+const { evaluateCheck, pressNightDate, observedRecord, sameNightCheck, firstNightLive, DEFAULT_GATES, publishPath, nightManualActions } = require('./press-night-record');
 const { draftBaseline, draftChanged } = require('./broadcast-refresh');
 const { draftDeadlineAt } = require('./broadcast-deadline');
 const { SUBREDDIT_BY_MARKET, MIN_REVIEWS, emailedNumbers } = require('./reddit-opening-post');
@@ -46,7 +46,9 @@ const GATE_WORDS = {
  * The reviews half of a show's grade.
  * @returns {{verdict, finalized, release, embargoAt, items, firstLive, why}}
  */
-function gradeReviews(rec, nowMs = Date.now()) {
+function gradeReviews(rec, nowMs = Date.now(), { show, night } = {}) {
+  const deferred = evaluateCheck(null, { show: !rec || rec.showId === show?.id ? show : null, night: rec ? rec.night : night });
+  if (deferred.verdict === 'EMBARGO-LATER') return { verdict: deferred.verdict, finalized: false, why: deferred.gates[0].detail, items: [] };
   if (!rec) return { verdict: 'UNKNOWN', finalized: false, why: 'the overnight check did not run', items: [] };
   if (!rec.probe || !rec.probe.endedAt) {
     // The probe runs to +6h in two jobs (early to +2h, late from that checkpoint), so a quiet record between
@@ -166,7 +168,7 @@ function gradeEmails({ show, sentShows = {}, redditDraft = null, readNumbers, re
   const market = show.category || show.market;
   const id = show.id;
   const live = readNumbers(id);
-  const deadline = draftDeadlineAt(show.openingDate);
+  const deadline = draftDeadlineAt(pressNightDate(show));
   const due = !deadline || nowMs >= deadline.getTime();
   const dueText = deadline ? etTime(deadline.toISOString()) : '10:00am';
   const nums = (n) => (n && n.score != null ? `score ${n.score} from ${plural(n.reviewCount, 'review', 'reviews')}` : plural(n && n.reviewCount, 'review', 'reviews'));
@@ -251,6 +253,7 @@ function emailParts(emails) {
 }
 
 function buildShowLine({ title, reviews, emails = [] }) {
+  if (reviews.verdict === 'EMBARGO-LATER') return { verdict: reviews.verdict, line: `${title}: ${reviews.why}`, misses: [] };
   if (!reviews.finalized) {
     // The emails are graded on their own: a stopped probe must not hide a missing draft.
     const em = emailParts(emails);
@@ -336,17 +339,24 @@ function buildSection({ night, records, shows, sentShows = {}, redditDrafts = {}
     if (seen.has(showId)) return;
     seen.add(showId);
     const show = byId.get(showId) || { id: showId, title: showId, category: rec && rec.market, openingDate: night };
-    const reviews = gradeReviews(rec, nowMs);
+    const reviews = gradeReviews(rec, nowMs, { show, night });
     const emails = gradeEmails({ show, sentShows, redditDraft: redditDrafts[showId] || null, readNumbers, readReadiness, nowMs });
     const { verdict, line, misses } = buildShowLine({ title: show.title || showId, reviews, emails });
     entries.push({ showId, night, title: show.title || showId, verdict, line, misses });
   };
   for (const { showId, rec } of records) add(showId, rec);
-  for (const s of shows) if (s.openingDate === night && BROADCAST_MARKETS.has(s.category)) add(s.id, null);
-  const rank = { FAIL: 0, UNKNOWN: 1, PENDING: 2, PASS: 3 };
+  for (const s of shows) if ((s.openingDate === night || pressNightDate(s) === night) && BROADCAST_MARKETS.has(s.category)) add(s.id, null);
+  const rank = { FAIL: 0, UNKNOWN: 1, PENDING: 2, 'EMBARGO-LATER': 3, PASS: 4 };
   entries.sort((a, b) => rank[a.verdict] - rank[b.verdict] || a.title.localeCompare(b.title));
   return { generatedAt: new Date(nowMs).toISOString(), night, entries };
 }
+
+function sectionCounts(section) {
+  const count = verdict => section.entries.filter(e => e.verdict === verdict).length;
+  return { total: section.entries.length, passed: count('PASS'), failed: count('FAIL'),
+    notGraded: count('UNKNOWN') + count('PENDING') + count('EMBARGO-LATER') };
+}
+
 
 /**
  * BRO-6652: every finished press-night record's reviews grade, counted. "Passed on their own" is a pass
@@ -355,12 +365,13 @@ function buildSection({ night, records, shows, sentShows = {}, redditDrafts = {}
  * @param {{showId, rec}[]} records  all records, any night
  * @returns {{graded:number, passed:number, passedOnOwn:number}}
  */
-function scoreboard(records, nowMs = Date.now()) {
+function scoreboard(records, nowMs = Date.now(), shows = []) {
+  const byId = new Map(shows.map(s => [s.id, s]));
   const out = { graded: 0, passed: 0, passedOnOwn: 0 };
   for (const { rec } of records) {
     let r;
     // One malformed past record must not break the morning snapshot.
-    try { r = gradeReviews(rec, nowMs); } catch { continue; }
+    try { r = gradeReviews(rec, nowMs, { show: rec && byId.get(rec.showId) }); } catch { continue; }
     if (!r.finalized || r.verdict === 'UNKNOWN' || r.verdict === 'PENDING') continue;
     out.graded += 1;
     if (r.verdict !== 'PASS') continue;
@@ -505,7 +516,7 @@ async function fileFixCards({ section, lookupCards, createCard, commentCard }) {
 }
 
 module.exports = {
-  etTime, etDate, lastNight, gradeReviews, gradeEmails, buildShowLine, buildSection, scoreboard,
+  etTime, etDate, lastNight, gradeReviews, gradeEmails, buildShowLine, buildSection, scoreboard, sectionCounts,
   EMAIL_MISS_GRACE_MIN, missFirstSeen, settledMisses,
   KEY_LINE_PREFIX, MISS_LINE_PREFIX, MAX_NEW_CARDS_PER_RUN, slug, cardKeyOf, listedMisses,
   cardTitle, cardNotes, fileFixCards, outletName, renderPressNightBlock, scoreboardLine, PAYWALLED_OUTLETS,

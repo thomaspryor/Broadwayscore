@@ -19,7 +19,7 @@ function resolveRelativeReviewUrl(url) {
 function reverseCrossMarketExclusion({ data, show, canonicalOutlet, rawOutlet, outletRegionMap, dualMarketOutlets }) {
   if (!show || !['broadway', 'off-broadway'].includes(show.category || 'broadway')
       || data.allowEarlyDate || data.allowCrossMarket
-      || laneBypasses(data, 'tourCrossMarket', { openingDate: show.openingDate })
+      || laneBypasses(data, 'tourCrossMarket', show || {})
       || dualMarketOutlets.has(canonicalOutlet) || dualMarketOutlets.has(rawOutlet)) {
     return { exclude: false };
   }

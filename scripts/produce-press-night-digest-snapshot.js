@@ -75,11 +75,10 @@ function loadInputs(night) {
 
 /** Snapshot shape for the renderer: the lines plus counts. Names only, no ids (the owner reads it). */
 function toSnapshot(section, firstSeen = {}, board = null) {
-  const count = (v) => section.entries.filter((e) => e.verdict === v).length;
   return {
     generatedAt: section.generatedAt,
     night: section.night,
-    counts: { total: section.entries.length, passed: count('PASS'), failed: count('FAIL'), notGraded: count('UNKNOWN') + count('PENDING') },
+    counts: D.sectionCounts(section),
     lines: section.entries.map((e) => ({ verdict: e.verdict, line: e.line })),
     // Every finished night so far (BRO-6652): passed, and passed with no hand fix.
     ...(board ? { scoreboard: board } : {}),
@@ -126,7 +125,8 @@ async function main() {
   const night = arg('night') || D.lastNight(nowMs);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(night)) { console.error('--night must be YYYY-MM-DD'); return 2; }
 
-  const section = D.buildSection({ night, nowMs, ...loadInputs(night) });
+  const inputs = loadInputs(night);
+  const section = D.buildSection({ night, nowMs, ...inputs });
   const checkId = arg('check');
   if (checkId) {
     const e = section.entries.find((x) => x.showId === checkId);
@@ -138,7 +138,7 @@ async function main() {
   }
   const previous = readJson(SNAPSHOT, {}) || {};
   const firstSeen = D.missFirstSeen(section, previous.missFirstSeen, new Date(nowMs).toISOString());
-  const snap = toSnapshot(section, firstSeen, D.scoreboard(loadAllRecords(), nowMs));
+  const snap = toSnapshot(section, firstSeen, D.scoreboard(loadAllRecords(), nowMs, inputs.shows));
   console.log(`Last night's openings (${night}):`);
   for (const l of snap.lines) console.log(`  [${l.verdict}] ${l.line}`);
   if (!snap.lines.length) console.log('  (no press nights)');

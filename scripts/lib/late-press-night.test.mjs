@@ -19,7 +19,7 @@ test('live BWW roundup for an unwatched show routes to the coordinator, marker i
   assert.equal(d.day, '2026-11-18');
   assert.equal(d.marker, 'late-press-night:now-you-see-me-live-2026:2026-11-18');
   assert.match(L.alertText(show, d), /opening-night-lane-live\.yml/);
-  assert.doesNotMatch(L.alertText(show, d), /set reviewEmbargoAt/i);
+  assert.match(L.alertText(show, d), /set reviewEmbargoAt/i);
 });
 
 test('three tier 1/2 reviews on one recent day, including a full timestamp, route; the same three blog posts do not', () => {

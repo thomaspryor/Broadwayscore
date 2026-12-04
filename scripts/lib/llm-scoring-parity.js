@@ -29,7 +29,7 @@ const wpClearedFlags = (data) =>
 function classifyRebuildExclusion(data, show, filePath) {
   if (!data) return 'noData';
   // BRO-4806: opening-night lane reviews are exempt from the six lane-bypassed guards (trust-model laneBypasses).
-  const laneOk = (guard) => laneBypasses(data, guard, { openingDate: show && show.openingDate });
+  const laneOk = (guard) => laneBypasses(data, guard, show || {});
 
   if (data.wrongProduction === true && !wpClearedFlags(data) && !laneOk('wrongProduction')) return 'wrongProduction';
   if (data.wrongShow === true && !wrongShowCleared(data) && !isLikelyStaleWrongShow(data, show) && !laneOk('wrongProduction')) return 'wrongShow';
@@ -101,7 +101,7 @@ function classifyRebuildExclusion(data, show, filePath) {
 function classifyLlmExclusion(data, show /* unused criticRegistry now */, filePath) {
   const rebuildReason = classifyRebuildExclusion(data, show, filePath);
   if (rebuildReason) return rebuildReason;
-  const laneOk = (guard) => laneBypasses(data, guard, { openingDate: show && show.openingDate });
+  const laneOk = (guard) => laneBypasses(data, guard, show || {});
   if (data.incompleteReason === 'scraper_garbage' && !laneOk('scraperGarbage')) return 'scraper_garbage';
   if (data.showNotMentioned && !hasExcerpt(data) && !laneOk('headlineBackstop')) return 'showNotMentioned_noExcerpt';
   return '';

@@ -12,6 +12,7 @@
  * Routing only: the coordinator (BRO-5955) owns press night, so this never starts a lane itself.
  */
 const RL = require('./readiness-lane');
+const { pressNightDate } = require('./press-night-record');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MIN_PRESS_NIGHT_AGE_DAYS = 2;
@@ -39,7 +40,7 @@ function decideLatePressNight({ show, reviews = [], roundupUrl = null, lease = n
   const none = (reason) => ({ action: 'none', signal: null, day: null, reason, marker: null });
   if (!show || !show.openingDate) return none('no opening date');
   if ((show.category || 'broadway') !== 'broadway' || (show.status && !['open', 'previews'].includes(show.status))) return none('not an open Broadway show (the lane covers nothing else)');
-  const openMs = Date.parse(`${show.openingDate}T12:00:00Z`);
+  const openMs = Date.parse(`${pressNightDate(show)}T12:00:00Z`);
   if (!Number.isFinite(openMs) || nowMs - openMs <= MIN_PRESS_NIGHT_AGE_DAYS * DAY_MS) return none('recorded press night is not more than 2 days old, the normal press-night clock owns it');
   if (lease && lease.unknown) return none('lease store unreadable: cannot tell whether a lane is watching, nothing sent');
   if (lease) return none(`a lane lease is active (${lease.holder || 'lane'}): the show is watched`);
@@ -60,14 +61,14 @@ function decideLatePressNight({ show, reviews = [], roundupUrl = null, lease = n
   return none(v.detail);
 }
 
-/** The Linear/Discord text for a routed decision. The remedy is a lane night, never reviewEmbargoAt (it cannot cover a later night). */
+/** The coordinator records the later embargo and starts collection for a release already in progress. */
 function alertText(show, decision) {
   const title = show.title || show.id;
   return [
     `${decision.marker}`,
     `Late press night: ${title} (${show.id}) is unwatched but shows a press-night signal (${decision.signal}, ${decision.day}).`,
     decision.reason,
-    `The recorded press night ${show.openingDate} was the first performance, so there is no lane lease, night run or watchdog. A lane night is needed now: dispatch opening-night-lane-live.yml (mode=night, show=${show.id}) or ingest the missing reviews by hand (logged as manual).`,
+    `The recorded press night ${show.openingDate} was the first performance, so there is no lane lease, night run or watchdog. Set reviewEmbargoAt from published-date or confirmed embargo evidence. A lane night is needed now: dispatch opening-night-lane-live.yml (mode=night, show=${show.id}) or ingest the missing reviews by hand (logged as manual).`,
     'Posted by the late press-night watch (BRO-7808).',
   ].join('\n');
 }

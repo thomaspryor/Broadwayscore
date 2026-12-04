@@ -14,7 +14,7 @@ function createLaneReviewWriter({ reviewTextsDir, show, night } = {}) {
   if (path.dirname(dir) !== root) throw new Error('lane writer: show id must name one directory');
   return (row) => {
     if (!row || row.showId !== show.id || row.openingNightLane?.night !== night
-        || !trust.isLaneReview(row, { openingDate: show.openingDate })
+        || !trust.isLaneReview(row, show || {})
         || !Number.isFinite(row.assignedScore) || row.assignedScore < 0 || row.assignedScore > 100) {
       throw new Error('lane writer: expected a scored lane review for this show and night');
     }

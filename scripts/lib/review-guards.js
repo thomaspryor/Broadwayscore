@@ -5561,7 +5561,7 @@ function isFreshWpAutoCleared(d) {
  */
 function wrongProductionLaneBypass(data, show) {
   const { laneBypasses } = require('./opening-night-lane/trust-model');
-  return laneBypasses(data, 'wrongProduction', { openingDate: show && show.openingDate });
+  return laneBypasses(data, 'wrongProduction', show || {});
 }
 
 /**
@@ -5987,7 +5987,7 @@ function explainExclusion(data, show, filePath, opts) {
   // trust-model LANE_BYPASSED_GUARDS and from nothing else. One predicate, called per guard; rebuild-all-reviews.js's
   // inline gates call the same one.
   const { laneBypasses } = require('./opening-night-lane/trust-model');
-  const laneOk = (guard) => laneBypasses(data, guard, { openingDate: show && show.openingDate });
+  const laneOk = (guard) => laneBypasses(data, guard, show || {});
 
   // BRO-931 #3 — preview-period scraping poisons opening night dedup.
   // isPreviewPlaceholder is stamped by gather-reviews.js (while show.status is

@@ -658,7 +658,7 @@ function laneHeld(rec, guard) {
     try { rec = JSON.parse(fs.readFileSync(rec.filePath, 'utf8')); } catch (e) { return false; }
   }
   const show = rec && _showsJsonCache && _showsJsonCache.shows && _showsJsonCache.shows.find((x) => x.id === rec.showId);
-  return laneBypasses(rec, guard, show && show.openingDate ? { openingDate: show.openingDate } : {});
+  return laneBypasses(rec, guard, show || {});
 }
 
 // BRO-4058 follow-up (2026-09-22): outlets whose <title>/og:title tag is

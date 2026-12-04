@@ -76,7 +76,7 @@ function claimSource(state, { night, url, now }) {
 
 function affectedShows(shows, night, health, config = {}) {
   const discovery = require('./discovery');
-  return shows.filter((show) => show.openingDate === night && show.status !== 'closed' && require('../press-night-clock').DEFAULT_CATEGORIES.includes(show.category) && (health.adapter === 'rss'
+  return shows.filter((show) => require('../press-night-record').pressNightDate(show) === night && show.status !== 'closed' && require('../press-night-clock').DEFAULT_CATEGORIES.includes(show.category) && (health.adapter === 'rss'
     ? (config.feeds || discovery.defaultLaneFeeds(show)).some((f) => f.url === health.url)
     : health.adapter === 'section-index' && (config.outlets ?? discovery.defaultLaneSectionIndexes(show)).some((o) => o.indexUrl === health.url)))
     .map((show) => show.id).sort();

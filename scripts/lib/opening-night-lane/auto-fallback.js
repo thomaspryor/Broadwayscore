@@ -115,7 +115,7 @@ function planNightStart({ show, now, onlyMarkets, standdown, armed, seenTitles, 
   const nowMs = toMs(now);
   const no = (reason) => ({ start: false, reason });
   if (!show || !show.id || !/^\d{4}-\d{2}-\d{2}$/.test(String(show.openingDate || ''))) return no('no opening night');
-  const night = show.openingDate;
+  const night = require('../press-night-record').pressNightDate(show);
   const t = nightTimes(show, night, { dropProfiles });
   if (!t) return no('embargo unknown');
   if (nowMs < t.embargoMs - START_BEFORE_MIN * MIN) return no('before the start window');

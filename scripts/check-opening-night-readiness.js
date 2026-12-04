@@ -584,7 +584,7 @@ async function runChecks() {
   const toStatus = (v) => ({ pass: PASS, warn: WARN, fail: FAIL, skip: SKIP }[v.status]);
   const emit = (name, v) => report(toStatus(v), name, v.detail);
   const nowMs = Date.now();
-  const night = show.openingDate;
+  const night = require('./lib/press-night-record').pressNightDate(show);
   emit('Embargo (reviews open)', RL.embargoVerdict(show, nowMs));
   // BRO-7808: embargo lifted days after the recorded openingDate; runs before any early return so it is never skipped.
   try {

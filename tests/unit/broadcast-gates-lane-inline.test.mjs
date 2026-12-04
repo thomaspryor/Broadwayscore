@@ -167,7 +167,7 @@ test('paywall fallback lane rows (aggregator thumb or stars, no LLM score) pass 
 test('wiring: the rebuild stamps laneSource from laneRowSource, and the workflow and missed-broadcasts use the readiness gate, the poller check uses rowConfidence', () => {
   const rebuild = fs.readFileSync(path.join(ROOT, 'scripts', 'rebuild-all-reviews.js'), 'utf8');
   assert.match(rebuild, /laneSource: src/);
-  assert.match(rebuild, /laneRowSource\(data, \{ openingDate/);
+  assert.match(rebuild, /laneRowSource\(data, showById\[showId\] \|\| \{\}/);
   const wf = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'opening-night-broadcast.yml'), 'utf8');
   assert.match(wf, /evaluateBroadcastReadiness\(/);
   const missed = fs.readFileSync(path.join(ROOT, 'scripts', 'lib', 'missed-broadcasts.js'), 'utf8');

@@ -606,7 +606,7 @@ async function main() {
       const reviewData = JSON.parse(fs.readFileSync(filePath, 'utf8'));
       // BRO-4807: an opening-night lane review is never flagged or moved by this classifier.
       const laneShow = showById.get(reviewData.showId);
-      if (laneBypasses(reviewData, 'wrongProduction', laneShow && laneShow.openingDate ? { openingDate: laneShow.openingDate } : {})) {
+      if (laneBypasses(reviewData, 'wrongProduction', laneShow || {})) {
         console.log(`  [LANE-SKIP] ${result.showId}/${result.file}: opening-night lane review`);
         continue;
       }

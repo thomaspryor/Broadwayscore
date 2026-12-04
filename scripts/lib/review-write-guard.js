@@ -2072,7 +2072,7 @@ function safeWriteReview(filePath, newData, options = {}) {
         // review, task #1678.
         const stampWrongProductionFromGuard = (note) => {
           // BRO-4807: a lane review is never flagged by a corpus guard (laneBypasses is the one predicate).
-          if (laneBypasses(newData, 'wrongProduction', show && show.openingDate ? { openingDate: show.openingDate } : {})) return;
+          if (laneBypasses(newData, 'wrongProduction', show || {})) return;
           newData = { ...newData, wrongProduction: true, wrongProductionNote: note };
           invalidateWrongProductionAutoClear(newData);
           alreadyFlaggedThisWrite = true;
@@ -2199,7 +2199,7 @@ function safeWriteReview(filePath, newData, options = {}) {
       try { onDiskForArticle = JSON.parse(fs.readFileSync(filePath, 'utf-8')); } catch { /* new/unreadable file */ }
       const textArriving = !onDiskForArticle || onDiskForArticle.fullText !== newData.fullText;
       const humanDecided = onDiskForArticle && (onDiskForArticle._locked === true || _wrongShowCleared(onDiskForArticle) || _freshWrongShowAutoClear(onDiskForArticle));
-      if (show && textArriving && !humanDecided && !laneBypasses(newData, 'wrongProduction', show.openingDate ? { openingDate: show.openingDate } : {})) {
+      if (show && textArriving && !humanDecided && !laneBypasses(newData, 'wrongProduction', show || {})) {
         const verdict = require('./wrong-article-screen').screenWrongArticle(newData.fullText, show);
         if (verdict.applicable && !verdict.sparseIdentity && verdict.suspect && verdict.titleMentions === 0) {
           newData = {
@@ -3033,7 +3033,7 @@ function safeWriteReview(filePath, newData, options = {}) {
     const { isExcerptCandidate, rejectedShowScoreExcerptReason } = require('./rejected-show-score-excerpt');
     if (isExcerptCandidate(newData)) {
       const show = _getShowById(path.basename(path.dirname(filePath)));
-      if (show && !laneBypasses(newData, 'wrongProduction', { openingDate: show.openingDate })) {
+      if (show && !laneBypasses(newData, 'wrongProduction', show || {})) {
         const reason = rejectedShowScoreExcerptReason(
           newData, show, [..._showsByIdCache.values()], path.dirname(path.dirname(filePath))
         );
@@ -4372,7 +4372,7 @@ function flagSiblingEraDateOnPersist(filePath, priorRecord, record) {
   const xv = classify(record.publishDate);
   if (!xv.isClassA) return none;
   if (priorRecord && priorRecord.publishDate && classify(priorRecord.publishDate).isClassA) return none;
-  if (laneBypasses(record, 'wrongProduction', { openingDate: show.openingDate })) return none;
+  if (laneBypasses(record, 'wrongProduction', show || {})) return none;
   const detail = `publishDate ${record.publishDate} is ${Math.round(xv.sibDiff)}d from a same-title sibling production's opening but ${Math.round(xv.thisDiff)}d from this show's, so it belongs to the sibling`;
   record.wrongProduction = true;
   record.wrongProductionNote = `Auto-flagged (cross-market): ${detail}`;

@@ -26,7 +26,7 @@ const { laneBypasses } = require('./opening-night-lane/trust-model');
  */
 function incomingCrossProductionReason(reviewData, show) {
   if (!reviewData || !show || !reviewData.url) return null;
-  if (laneBypasses(reviewData, 'wrongProduction', { openingDate: show.openingDate })) return null;
+  if (laneBypasses(reviewData, 'wrongProduction', show || {})) return null;
   return getWrongProductionReasonForUnknownCritic(reviewData, show)
     || getWrongProductionReasonForBww(reviewData, show)
     || null;

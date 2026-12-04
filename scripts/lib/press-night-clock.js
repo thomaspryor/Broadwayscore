@@ -17,7 +17,7 @@
 // press-night-preflight.yml. Each kind has its own key (the kick keeps the bare show:night key so a chain started
 // before this change carries over) and its own late bound, so a re-seed at -2h never runs the stale -24h check.
 
-const { defaultEmbargoAt } = require('./press-night-record.js');
+const { defaultEmbargoAt, pressNightDate } = require('./press-night-record.js');
 
 const MIN = 60000;
 const KICK_LEAD_MIN = 120; // kick at embargo -2h: the probe window opens at -2.5h and the lane night run sleeps to -30 min itself
@@ -107,13 +107,14 @@ function planKicks(shows, nowMs, { categories = DEFAULT_CATEGORIES, fired = [], 
     const embMs = Date.parse(embargoAt);
     if (!Number.isFinite(embMs)) continue;
     const showId = show.id || show.slug;
+    const night = pressNightDate(show);
     for (const [kind, k] of Object.entries(KINDS)) {
       if (k.categories && !k.categories.includes(show.category)) continue;
       const kickAtMs = embMs - k.leadMin * MIN;
       if (nowMs > kickAtMs + k.lateMin * MIN) continue;
       if (kickAtMs - nowMs > horizonDays * 24 * 60 * MIN) continue;
-      if (done.has(kickKey(showId, show.openingDate, kind))) continue;
-      out.push({ showId, night: show.openingDate, category: show.category, embargoAt, kickAtMs, kind });
+      if (done.has(kickKey(showId, night, kind))) continue;
+      out.push({ showId, night, category: show.category, embargoAt, kickAtMs, kind });
     }
   }
   return out.sort((a, b) => a.kickAtMs - b.kickAtMs || a.showId.localeCompare(b.showId) || a.kind.localeCompare(b.kind));
