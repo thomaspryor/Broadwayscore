@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+// Keep the blocking batch off live core data (scanReviewTexts' readers resolve shows.json).
+const { useShowsFixture } = require('./shows-json-fixture.js');
+process.on('exit', useShowsFixture([]));
 const { evaluateReview, isExcludedReview, keyOf, scanReviewTexts, DEFAULT_THRESHOLD } = require('./star-score-mismatch.js');
 
 test('DEFAULT_THRESHOLD is 30', () => {
