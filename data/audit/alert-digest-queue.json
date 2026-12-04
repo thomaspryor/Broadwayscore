@@ -1141,5 +1141,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-04T14:44:40.938Z"
+  },
+  {
+    "conditionKey": "land:land/embargo-shot",
+    "title": "Landing blocked: unit-tests-node red on land/embargo-shot",
+    "description": "land.yml did not land land/embargo-shot: the unit-tests-node gate went red at 823a78b29f. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47357682382",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/embargo-shot"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "823a78b29f7e339bf0ed183c1fcad24a90a49f49"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47357682382"
+      }
+    ],
+    "queuedAt": "2026-12-04T14:55:06.431Z"
   }
 ]
