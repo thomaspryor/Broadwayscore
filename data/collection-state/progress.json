@@ -386,7 +386,11 @@
     "someones-knockin-at-the-door-oran-mor-regional-2026/broadwayworld--natalie-odonoghue.json",
     "you-got-older-off-broadway-2026/new-york-city-theatre--unknown.json",
     "admissions-regional-2026/chicagotheaterandarts--jodie-jacobs.json",
-    "dear-evan-hansen-regional-2026/chicagotribune--pete-zimmerman.json"
+    "dear-evan-hansen-regional-2026/chicagotribune--pete-zimmerman.json",
+    "cinderella-buttons-undone-off-west-end-2026/north-west-end--zain-russell.json",
+    "pride-bridge-theatre-off-west-end-2026/london-box-office--stuart-king.json",
+    "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+    "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
   ],
   "failed": [
     "flashdance-the-musical-west-end-2010/britishtheatrecom--douglas-mayo.json",
@@ -617,7 +621,8 @@
     "silver-manhattan-off-broadway-2026/theatermania--unknown.json",
     "spread-off-broadway-2026/whatsonstage--michael-coveney.json",
     "bigfoot-off-broadway-2026/theater-life--paulanne-simmons.json",
-    "bigfoot-off-broadway-2026/whatsonstage--unknown.json"
+    "bigfoot-off-broadway-2026/whatsonstage--unknown.json",
+    "jack-and-the-beanstalk-off-west-end-2026/whatsonstage--alex-wood.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -896,7 +901,9 @@
       "public-charge-off-broadway-2026/timeout--unknown.json",
       "tristan-und-isolde-off-broadway-2026/nytimes--elisabeth-vincentelli.json",
       "night-side-songs-off-broadway-2026/timeout--tim-teeman.json",
-      "dear-evan-hansen-regional-2026/chicagotribune--pete-zimmerman.json"
+      "dear-evan-hansen-regional-2026/chicagotribune--pete-zimmerman.json",
+      "cinderella-buttons-undone-off-west-end-2026/north-west-end--zain-russell.json",
+      "pride-bridge-theatre-off-west-end-2026/london-box-office--stuart-king.json"
     ],
     "amp": [],
     "browserbase": [
@@ -1065,11 +1072,13 @@
       "broken-glass-off-west-end-2026/theatre-weekly--unknown.json",
       "someones-knockin-at-the-door-oran-mor-regional-2026/broadwayworld--natalie-odonoghue.json",
       "you-got-older-off-broadway-2026/new-york-city-theatre--unknown.json",
-      "admissions-regional-2026/chicagotheaterandarts--jodie-jacobs.json"
+      "admissions-regional-2026/chicagotheaterandarts--jodie-jacobs.json",
+      "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+      "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
     ]
   },
   "startTime": "2026-12-04T18:19:50.802Z",
-  "lastProcessed": "dear-evan-hansen-regional-2026/chicagotribune--pete-zimmerman.json",
+  "lastProcessed": "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
   "log": [
     {
       "t": "2026-12-04T18:21:41.962Z",
@@ -1268,6 +1277,17 @@
       "event": "bb-session",
       "session": "18cea5fe",
       "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2026-12-04T22:35:01.515Z",
+      "event": "bb-session",
+      "session": "49291a81",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-04T22:35:02.171Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ],
   "recoveredAfterFailure": [
