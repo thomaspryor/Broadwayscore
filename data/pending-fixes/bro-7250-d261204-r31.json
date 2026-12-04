@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7250-d261204-r31",
   "planId": "d4110d4b-e8df-4ae4-9f61-aabe3bf4e4ee",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-04T19:43:21.926Z",
   "submitter": {
     "name": null,
@@ -40,5 +40,15 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-04T19:47:44.037Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": false,
+      "duplicateOf": "finding-nemo-regional-2026",
+      "reason": "add-show: \"disneys-finding-nemo-a-60-minute-family-m-regional-2026\" duplicates existing \"finding-nemo-regional-2026\" (\"disneys-finding-nemo-a-60-minute-family-m-regional-2026\" and \"finding-nemo-regional-2026\" share a venue + overlapping dates and one title is a fragment of the other); if it is a genuinely distinct production list \"finding-nemo-regional-2026\" in the action's distinctFrom"
+    }
+  ],
+  "executedIn": "ci"
 }
