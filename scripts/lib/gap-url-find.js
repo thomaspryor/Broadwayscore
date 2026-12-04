@@ -511,7 +511,10 @@ function resetIndexPacing() { for (const k of Object.keys(nextIndexSlotMs)) dele
 // day, so 200s is one slow round of a typical review's queries.
 // SERP has none: its paid call cannot be cancelled, so a local timeout would
 // abandon a search that keeps spending (ship-check 2026-12-02).
-const METHOD_BUDGET_MS = Object.freeze({ OUTLET_SITEMAP: 45000, WAYBACK_CDX: 200000, COMMON_CRAWL: 60000 });
+// BRO-8740: widened for the retries below (a review's typical 3 Wayback queries
+// can each need a second try after a 60s 504; Common Crawl fails fast, 2-10s,
+// but a review asks up to 6 crawl/host queries with up to 4 tries each).
+const METHOD_BUDGET_MS = Object.freeze({ OUTLET_SITEMAP: 45000, WAYBACK_CDX: 300000, COMMON_CRAWL: 120000 });
 const methodBudgetMs = (m, env = process.env) => {
   const n = Number(env[`GAP_URL_FIND_${m}_BUDGET_MS`]);
   return Number.isFinite(n) && n > 0 ? n : (METHOD_BUDGET_MS[m] || 0);
@@ -527,7 +530,15 @@ function indexBreakerOpen(method, { breaker = defaultIndexBreaker, now = Date.no
 // Any success resets everything. BRO-7966; BRO-8542: the old breaker never
 // reopened, so three slow archive.org answers early in a night skipped Wayback
 // for all ~500 reviews after them (510/510 errored 2026-11-30).
-const INDEX_BREAKER_LIMIT = 3;
+// BRO-8740: 3 opened it all night long. Probed 2026-12-04 from the Mac: the SAME
+// tiny CDX query answered 200 (18-44s), 503 "Temporarily Offline" (5s) and 504
+// (60s) on back-to-back tries, and Common Crawl alternated 502/504/answer, so
+// failures are random load-shedding, not an outage. Three in a row happen many
+// times a night at that rate; each opening skipped every in-flight review for
+// 10+ min (2,358 of 2,702 WAYBACK_CDX errors since 11-26 were those skips).
+// Eight consecutive failed tries (a dead index reaches it in two queries) is
+// ~1 in 250 at a 50% try failure rate.
+const INDEX_BREAKER_LIMIT = 8;
 const INDEX_BREAKER_COOLDOWN_MS = 10 * 60000;
 const INDEX_BREAKER_MAX_COOLDOWN_MS = 60 * 60000;
 const defaultIndexBreaker = {};
@@ -535,15 +546,22 @@ function resetIndexBreaker(b = defaultIndexBreaker) { for (const k of Object.key
 // A query that ran out its time (our timeout, or the archive's own 60s cutoff,
 // a 504) was too heavy, not proof the index is down: narrow queries answered in
 // 17-48s on 2026-11-30 while section-wide regex scans 504'd at exactly 60s
-// (BRO-8542 probe). It counts half toward the breaker and is never retried
-// (the same scan 504s again, and the retry doubled each slow query's cost).
+// (BRO-8542 probe). It counts half toward the breaker. BRO-8740: it is retried
+// ONCE (HEAVY_TRIES): the same tiny query also 504s at random (2026-12-04 probe),
+// and its second try usually answers; a truly heavy scan costs one extra minute.
 const HEAVY_FAILURE_WEIGHT = 0.5;
+const HEAVY_TRIES = 2;
+// BRO-8740: tries for a fast transient failure (503 "Temporarily Offline", 502,
+// 429, fetch failed): these cost seconds, and a retry a few seconds later
+// usually answers. Was 2.
+const INDEX_TRIES = 4;
+const INDEX_RETRY_BASE_MS = 5000;
 const isHeavyFailure = (e) => !!e && (e.status === 504 || e.name === 'TimeoutError' || e.name === 'AbortError' || (!e.status && /aborted|timeout/i.test(String(e.message || ''))));
 const INDEX_SKIP_LABEL = 'index_down_this_run';
 /** Ledger label for the failure that opened the breaker or a failed cool-down probe (a real failed lookup, not a skip). */
 function indexDownLabel(method, e) { return `[${INDEX_SKIP_LABEL}] ${method} ${e.message}`; }
 function indexDownError() { const e = new Error('index_down_this_run'); e.indexDown = true; e.breakerSkip = true; return e; }
-async function fetchIndexWithRetry(q, deps, { tries = 2, baseMs = 10000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), method = null, now = Date.now, cooldownMs = INDEX_BREAKER_COOLDOWN_MS, maxCooldownMs = INDEX_BREAKER_MAX_COOLDOWN_MS, timeoutMs = 90000, deadlineMs = null, budget = null } = {}) {
+async function fetchIndexWithRetry(q, deps, { tries = INDEX_TRIES, heavyTries = HEAVY_TRIES, baseMs = INDEX_RETRY_BASE_MS, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), method = null, now = Date.now, cooldownMs = INDEX_BREAKER_COOLDOWN_MS, maxCooldownMs = INDEX_BREAKER_MAX_COOLDOWN_MS, timeoutMs = 90000, deadlineMs = null, budget = null } = {}) {
   // budget: {deadlineMs} shared with the caller, extended by our pacing wait.
   const clock = budget || { deadlineMs };
   let last;
@@ -559,6 +577,7 @@ async function fetchIndexWithRetry(q, deps, { tries = 2, baseMs = 10000, sleep =
     breaker[openKey] = now() + (breaker[coolKey] || cooldownMs);
   }
   const n = probing ? 1 : tries;
+  let heavySeen = 0;
   for (let i = 0; i < n; i++) {
     // BRO-8690: the method's budget for this review caps the query's own time.
     // Out of time is not an index failure (the breaker is not touched; a
@@ -597,7 +616,7 @@ async function fetchIndexWithRetry(q, deps, { tries = 2, baseMs = 10000, sleep =
         breaker[openKey] = now() + cool;
         last.indexDown = true; throw last;
       }
-      if (heavy) throw e;
+      if (heavy && ++heavySeen >= heavyTries) throw e;
       if (i < n - 1) await sleep(baseMs * (i + 1) * (i + 1));
     }
   }
@@ -1109,7 +1128,7 @@ module.exports = {
   planUrlFindWork,
   fallbackUrlFindSlot,
   probeLedgerRow,
-  buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, urlFindDone, URL_FIND_MAX_COMPLETE_PASSES, METHOD_DONE, URL_FIND_POLICY, SERP_POLICY, serpEvidenceTrusted, refusalTrusted, fetchIndexWithRetry, indexDownLabel, INDEX_SKIP_LABEL, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes,
+  buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, urlFindDone, URL_FIND_MAX_COMPLETE_PASSES, METHOD_DONE, URL_FIND_POLICY, SERP_POLICY, serpEvidenceTrusted, refusalTrusted, fetchIndexWithRetry, indexDownLabel, INDEX_SKIP_LABEL, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes, INDEX_TRIES, HEAVY_TRIES,
   METHODS, URL_FIND_RUN_ORDER, METHOD_BUDGET_MS, methodBudgetMs, indexBreakerOpen, reserveIndexSlot, resetIndexPacing, INDEX_MIN_GAP_MS, indexGapMs, SITEMAP_ADAPTERS, titleTokens, pathWords, slugTitleScore, dateWindow, learnOutletProfile, extractOutboundLinks,
   rankCandidates, cdxFilterToken, waybackQueries, learnTitleStartDirs, titleStartQueries, yearWindow, parseCdxCandidates, learnSlugTemplates, slugify, sitemapDays,
   parseSitemapLocs, aggregatorFilesFor, runMethod, defaultDeps, commonCrawlQueries, parseCcCandidates, setCcCollections,
