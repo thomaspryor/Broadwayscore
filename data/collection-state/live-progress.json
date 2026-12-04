@@ -1,98 +1,31 @@
 {
-  "updatedAt": "2026-12-04T17:17:58.295Z",
-  "processed": 89,
-  "failed": 61,
-  "successRate": "59.3%",
+  "updatedAt": "2026-12-04T17:31:42.912Z",
+  "processed": 7,
+  "failed": 0,
+  "successRate": "100.0%",
   "tierBreakdown": {
-    "playwright": 74,
+    "playwright": 3,
     "amp": 0,
-    "browserbase": 7,
-    "directCookies": 2,
-    "scrapingdog": 1,
+    "browserbase": 2,
+    "directCookies": 0,
+    "scrapingdog": 0,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 7,
-    "archive": 7
+    "archiveToday": 0,
+    "archive": 3
   },
-  "browserbaseSessions": 8,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
-      "t": "2026-12-04T16:56:06.986Z",
+      "t": "2026-12-04T17:30:48.878Z",
       "event": "bb-session",
-      "session": "2574aa02",
-      "url": "https://www.nytimes.com/2026/04/01/arts/music/tristan-und-isolde-met-opera.html"
+      "session": "ca903977",
+      "url": "https://www.wsj.com/articles/well-ill-let-you-go-review-a-drama-of-disorienting-"
     },
     {
-      "t": "2026-12-04T16:56:07.262Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-04T16:57:36.469Z",
-      "event": "bb-session",
-      "session": "ae022194",
-      "url": "http://online.wsj.com/article/SB10001424052748704471504574443522232262350.html"
-    },
-    {
-      "t": "2026-12-04T16:57:36.780Z",
+      "t": "2026-12-04T17:30:49.208Z",
       "event": "bb-cookie-inject",
       "domain": "wsj.com"
-    },
-    {
-      "t": "2026-12-04T16:58:11.554Z",
-      "event": "bb-session",
-      "session": "f83d5eff",
-      "url": "https://archive.nytimes.com/artsbeat.blogs.nytimes.com/2009/04/29/david-hyde-pie"
-    },
-    {
-      "t": "2026-12-04T16:58:11.819Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-04T16:58:35.597Z",
-      "event": "bb-session",
-      "session": "2e5482d5",
-      "url": "https://www.newsday.com/entertainment/theater/somewhere-fun-review-not-so-much-c"
-    },
-    {
-      "t": "2026-12-04T16:59:02.882Z",
-      "event": "bb-session",
-      "session": "bce951ce",
-      "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/top-girls-theater-rev"
-    },
-    {
-      "t": "2026-12-04T17:01:23.511Z",
-      "event": "bb-session",
-      "session": "263028d8",
-      "url": "https://www.nytimes.com/2006/04/20/theater/reviews/enough-said-about-three-days-"
-    },
-    {
-      "t": "2026-12-04T17:01:23.964Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-04T17:03:58.187Z",
-      "event": "bb-session",
-      "session": "682de127",
-      "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-rivals-2"
-    },
-    {
-      "t": "2026-12-04T17:03:58.475Z",
-      "event": "bb-cookie-inject",
-      "domain": "newyorker.com"
-    },
-    {
-      "t": "2026-12-04T17:07:02.604Z",
-      "event": "bb-session",
-      "session": "b04c5ee5",
-      "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-government-inspector-"
-    },
-    {
-      "t": "2026-12-04T17:07:02.880Z",
-      "event": "bb-cookie-inject",
-      "domain": "newyorker.com"
     }
   ]
 }
