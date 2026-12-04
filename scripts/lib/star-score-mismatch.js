@@ -170,7 +170,18 @@ function evaluateReview(review, opts = {}) {
   const adj = typeof review.adjudicatedScore === 'number' ? review.adjudicatedScore : null;
   const adjSidesWithStar = adj !== null && Math.abs(adj - expected) <= threshold;
   if (!adjSidesWithStar && isUncorroboratedGenericStar(review, expected)) return null;
-  const llm = review.llmScore && typeof review.llmScore.score === 'number' ? review.llmScore.score : null;
+  const llmFinal = review.llmScore && typeof review.llmScore.score === 'number' ? review.llmScore.score : null;
+  // BRO-6130: an anchored llmScore (llmScore.band set) is pulled into the stored
+  // star's band, so it agrees with a misread star by construction (The Recs
+  // Kilgallen: stored 5/5, llmScore 91 in band 91-100, both models' raw reads 55).
+  // The raw per-model reads in ensembleData are the independent check then.
+  const rawModels = review.ensembleData
+    ? ['claudeScore', 'openaiScore', 'geminiScore', 'kimiScore'].map((k) => review.ensembleData[k]).filter((v) => typeof v === 'number')
+    : [];
+  const anchored = !!(review.llmScore && review.llmScore.band);
+  const llm = anchored && rawModels.length
+    ? Math.round(rawModels.reduce((a, b) => a + b, 0) / rawModels.length)
+    : llmFinal;
   const assigned = typeof review.assignedScore === 'number' ? review.assignedScore : null;
   if (llm === null && assigned === null) return null;
 

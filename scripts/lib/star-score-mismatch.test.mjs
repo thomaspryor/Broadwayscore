@@ -189,3 +189,22 @@ test('BRO-6779: syndicated secondary is skipped only while its primary ships', a
   assert.equal(scanReviewTexts(root).findings.length, 0, 'non-canonical outletId still finds its primary');
   fs.rmSync(root, { recursive: true, force: true });
 });
+
+// BRO-6130: an anchored llmScore sits inside the misread star's band; the raw model reads expose it.
+test('anchored llmScore: raw ensemble reads catch a misread star (The Recs Kilgallen shape)', () => {
+  const review = {
+    originalScore: '5/5 stars', originalScoreSource: 'unicode-stars', scoreSource: 'anchored-v6',
+    assignedScore: 91,
+    llmScore: { score: 91, confidence: 'high', band: { floor: 91, ceiling: 100, fraction: 1 } },
+    ensembleData: { claudeScore: 55, openaiScore: null, geminiScore: 55 },
+    fullText: 'Drama Kilgallen ★★★★★ ... the mark ★★★ 3 stars',
+  };
+  const f = evaluateReview(review);
+  assert.ok(f, 'expected a finding');
+  assert.equal(f.llm, 55);
+  assert.ok(f.starWonHidingContradiction);
+});
+test('unanchored llmScore keeps using llmScore.score', () => {
+  const review = { originalScore: '5/5 stars', assignedScore: 95, llmScore: { score: 92, confidence: 'high' }, ensembleData: { claudeScore: 40, geminiScore: 40 }, fullText: 'x' };
+  assert.equal(evaluateReview(review), null);
+});
