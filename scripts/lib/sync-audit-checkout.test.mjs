@@ -1213,3 +1213,22 @@ test('BRO-8760: a non-numeric retry cap falls back to the default instead of ret
     assert.equal((r.out.match(/ref-lock race/g) || []).length, 2, `default cap of 3 tries = 2 retries:\n${r.out}`);
   });
 });
+
+test('BRO-8760: a fetch killed by the per-try deadline is NOT retried and refuses fetch-failed promptly', () => {
+  withTmp((root) => {
+    const { clone } = setupPair(root, 'deadline');
+    // A remote whose transport hangs: the perl alarm must kill it.
+    git(clone, 'config', 'protocol.ext.allow', 'always');
+    git(clone, 'remote', 'set-url', 'origin', 'ext::sh -c sleep% 30');
+    const t0 = realNowMs();
+    const r = trySync(clone, 'deadline', {
+      SYNC_FETCH_DEADLINE_SEC: '2', SYNC_FETCH_LOCK_SLEEP_MIN: '0', SYNC_FETCH_LOCK_SLEEP_MAX: '0',
+    });
+    const elapsed = realNowMs() - t0;
+    assert.notEqual(r.code, 0, r.out);
+    assert.match(r.out, /git fetch origin main failed/);
+    assert.doesNotMatch(r.out, /ref-lock race/);
+    assert.ok(elapsed < 8000, `a 2s deadline must not be stretched or retried (took ${elapsed}ms)`);
+    assert.ok(fs.existsSync(path.join(clone, 'data/audit/sync-refused-deadline.json')), 'refusal snapshot written');
+  });
+});
