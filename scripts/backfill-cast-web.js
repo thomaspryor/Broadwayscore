@@ -32,6 +32,7 @@ const { serpQuery } = require('./lib/url-discovery');
 const { isLondonMarket } = require('./lib/venue-classification');
 const {
   castWebSkipReason,
+  castSearchLocation,
   validateCastSourceUrl,
   validateCastPageContext,
   validateCastExtraction,
@@ -112,7 +113,7 @@ async function searchCast(show, shows) {
   const { title, category } = show;
   const year = (show.openingDate || show.previewsStartDate || '').slice(0, 4);
   const isWestEnd = isLondonMarket(category);
-  const location = isWestEnd ? 'west end london' : 'off-broadway new york';
+  const location = castSearchLocation(show, isWestEnd);
 
   // Broad query — no site: filters (they eliminate too many valid results for OB/WE)
   const query = `"${title}" cast ${year || ''} ${location}`.trim();

@@ -19532,7 +19532,7 @@
       "title": "Roundup gaps: 3 listed review(s) not captured across 2 show(s)",
       "firstSeen": "2026-10-16T17:15:04.341Z",
       "incidentOpenedAt": "2026-10-16T17:15:04.341Z",
-      "lastSeen": "2026-12-04T14:21:31.238Z",
+      "lastSeen": "2026-12-04T16:11:13.233Z",
       "lastNotifiedAt": "2026-12-04T14:21:31.238Z",
       "lastSurfacedAt": null,
       "notifyCount": 88,
@@ -19557,7 +19557,8 @@
         "sophies-surprise-christmas-party-off-west-end-2026",
         "inter-alia-2026",
         "peter-pan-off-west-end-2026"
-      ]
+      ],
+      "silentRefires": 1
     },
     "land:land/bro-5478-land-hold-doc": {
       "status": "resolved",
@@ -23988,12 +23989,13 @@
       "title": "1 user request(s) stuck — not live after 3 days",
       "firstSeen": "2026-10-22T07:05:54.815Z",
       "incidentOpenedAt": "2026-10-22T07:05:54.815Z",
-      "lastSeen": "2026-12-04T07:27:13.888Z",
+      "lastSeen": "2026-12-04T16:16:43.922Z",
       "lastNotifiedAt": "2026-12-04T07:27:13.888Z",
       "lastSurfacedAt": "2026-12-04T07:27:13.888Z",
       "notifyCount": 7,
       "cardId": null,
-      "linearIdentifier": "BRO-8388"
+      "linearIdentifier": "BRO-8388",
+      "silentRefires": 1
     },
     "reddit-sentiment:stale": {
       "status": "resolved",
@@ -50991,17 +50993,17 @@
     },
     "land-preexisting:tests/unit/opening-night-lane-sources.test.mjs::last 10 Broadway openings (when data/reviews.json is#4468752443": {
       "status": "open",
-      "disposition": "digest",
+      "disposition": "auto",
       "title": "Test red on main: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a ",
       "firstSeen": "2026-11-25T05:33:43.517Z",
       "incidentOpenedAt": "2026-11-25T05:33:43.517Z",
-      "lastSeen": "2026-11-30T21:38:40.509Z",
-      "lastNotifiedAt": "2026-11-30T02:34:23.029Z",
-      "lastSurfacedAt": "2026-11-30T02:34:23.029Z",
-      "notifyCount": 5,
+      "lastSeen": "2026-12-04T16:28:05.012Z",
+      "lastNotifiedAt": "2026-12-04T15:22:33.529Z",
+      "lastSurfacedAt": "2026-12-04T15:22:33.529Z",
+      "notifyCount": 6,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 60
+      "linearIdentifier": "BRO-8776",
+      "silentRefires": 5
     },
     "land:land/bro-8289-retro": {
       "status": "resolved",
@@ -52686,13 +52688,13 @@
       "title": "Test red on main: hub shows with a closingDate carry a closingDateSource [testCodeFailure]",
       "firstSeen": "2026-11-28T21:35:40.451Z",
       "incidentOpenedAt": "2026-11-28T21:35:40.451Z",
-      "lastSeen": "2026-12-04T14:22:53.302Z",
+      "lastSeen": "2026-12-04T16:28:04.957Z",
       "lastNotifiedAt": "2026-12-03T23:10:10.709Z",
       "lastSurfacedAt": "2026-12-03T23:10:10.709Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 31
+      "silentRefires": 37
     },
     "land:land/bro-8462-void-not-reject": {
       "status": "resolved",
@@ -53428,13 +53430,13 @@
       "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
       "firstSeen": "2026-11-30T22:04:21.311Z",
       "incidentOpenedAt": "2026-11-30T22:04:21.311Z",
-      "lastSeen": "2026-12-04T14:22:53.337Z",
+      "lastSeen": "2026-12-04T16:28:04.985Z",
       "lastNotifiedAt": "2026-12-03T22:56:09.142Z",
       "lastSurfacedAt": "2026-12-03T22:56:09.142Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 32
+      "silentRefires": 38
     },
     "land:land/job/linear-BRO-8574-mx3tfuef": {
       "status": "open",
@@ -53594,13 +53596,13 @@
       "title": "Test red on main: has ~40-55 draftable shows [testCodeFailure]",
       "firstSeen": "2026-12-01T09:16:09.580Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.580Z",
-      "lastSeen": "2026-12-04T14:22:53.367Z",
+      "lastSeen": "2026-12-04T16:28:04.897Z",
       "lastNotifiedAt": "2026-12-04T10:04:19.840Z",
       "lastSurfacedAt": "2026-12-04T10:04:19.840Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 10
     },
     "land-preexisting:tests/unit/broadway-fantasy-league.test.mjs::draftable show catalog (data/fantasy-league.json)": {
       "status": "open",
@@ -53608,13 +53610,13 @@
       "title": "Test red on main: draftable show catalog (data/fantasy-league.json)",
       "firstSeen": "2026-12-01T09:16:09.614Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.614Z",
-      "lastSeen": "2026-12-04T14:22:53.392Z",
+      "lastSeen": "2026-12-04T16:28:04.930Z",
       "lastNotifiedAt": "2026-12-04T10:04:19.878Z",
       "lastSurfacedAt": "2026-12-04T10:04:19.878Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 10
     },
     "land:land/codex-bro-8568": {
       "status": "open",
@@ -54291,13 +54293,13 @@
       "title": "Test red on main: real dry-run: --bd-cap=0 --serp-cap=0 --rounds=2 runs free-only rounds, never passes 0 budget [testCodeFailure]",
       "firstSeen": "2026-12-02T17:09:46.968Z",
       "incidentOpenedAt": "2026-12-02T17:09:46.968Z",
-      "lastSeen": "2026-12-04T09:12:53.231Z",
+      "lastSeen": "2026-12-04T15:44:35.457Z",
       "lastNotifiedAt": "2026-12-03T23:25:51.637Z",
       "lastSurfacedAt": "2026-12-03T23:25:51.637Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 6
     },
     "land:land/review-md": {
       "status": "resolved",
@@ -54606,13 +54608,13 @@
       "title": "Review gap — \"Pinocchio - Globe\" missing 1 cited review(s)",
       "firstSeen": "2026-12-03T03:44:54.781Z",
       "incidentOpenedAt": "2026-12-03T03:44:54.781Z",
-      "lastSeen": "2026-12-04T14:21:31.130Z",
+      "lastSeen": "2026-12-04T16:11:13.121Z",
       "lastNotifiedAt": "2026-12-03T23:50:05.915Z",
       "lastSurfacedAt": "2026-12-03T23:50:05.915Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 10
+      "silentRefires": 11
     },
     "live-data-test:tests/unit/serp-discovery-backfill.test.mjs::rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4)": {
       "status": "open",
@@ -54635,13 +54637,13 @@
       "title": "Test red on main: rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4) [testCodeFailure]",
       "firstSeen": "2026-12-03T04:01:26.141Z",
       "incidentOpenedAt": "2026-12-03T04:01:26.141Z",
-      "lastSeen": "2026-12-04T14:22:53.418Z",
+      "lastSeen": "2026-12-04T16:28:04.862Z",
       "lastNotifiedAt": "2026-12-04T04:33:35.625Z",
       "lastSurfacedAt": "2026-12-04T04:33:35.625Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 22
+      "silentRefires": 28
     },
     "opening-night-sla:pages-stuck:jack-and-the-beanstalk-off-west-end-2026": {
       "status": "resolved",
@@ -55138,6 +55140,20 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
+    },
+    "land:land/bro-8773-backlog-ok-class": {
+      "status": "resolved",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-8773-backlog-ok-class",
+      "firstSeen": "2026-12-04T15:12:14.366Z",
+      "incidentOpenedAt": "2026-12-04T15:12:14.366Z",
+      "lastSeen": "2026-12-04T15:12:14.366Z",
+      "lastNotifiedAt": "2026-12-04T15:12:14.366Z",
+      "lastSurfacedAt": "2026-12-04T15:12:14.366Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-04T16:25:54.674Z"
     }
   }
 }

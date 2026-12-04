@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T14:22:17.640Z",
+  "generatedAt": "2026-12-04T16:12:08.588Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -117,10 +117,6 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
@@ -141,35 +137,17 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1009,
-  "matchedGaps": 6,
+  "itemsScanned": 1003,
+  "matchedGaps": 5,
   "possibleGaps": 2,
   "gaps": [
     {
       "showId": "cinderella-buttons-undone-off-west-end-2026",
       "title": "Cinderella: Buttons Undone!",
       "level": "matched",
-      "outletId": "west-end-best-friend",
-      "url": "https://www.westendbestfriend.co.uk/news/review-cinderella-buttons-undone-charing-cross-theatre",
-      "headline": "Review: CINDERELLA: BUTTONS UNDONE!, Charing Cross Theatre",
-      "publishDate": "2026-12-04"
-    },
-    {
-      "showId": "fourteen-again-off-west-end-2026",
-      "title": "Fourteen Again",
-      "level": "matched",
-      "outletId": "theatreandtonic",
-      "url": "https://theatreandtonic.co.uk/blog/fourteen-again-at-menier-chocolate-factory-review",
-      "headline": "Fourteen Again at Menier Chocolate Factory Review",
-      "publishDate": "2026-12-04"
-    },
-    {
-      "showId": "fourteen-again-off-west-end-2026",
-      "title": "Fourteen Again",
-      "level": "matched",
-      "outletId": "west-end-best-friend",
-      "url": "https://www.westendbestfriend.co.uk/news/review-fourteen-again-menier-chocolate-factory",
-      "headline": "Review: FOURTEEN AGAIN, Menier Chocolate Factory",
+      "outletId": "north-west-end",
+      "url": "https://northwestend.com/cinderella-buttons-undone-charing-cross-theatre/",
+      "headline": "Cinderella: Buttons Undone! – Charing Cross Theatre",
       "publishDate": "2026-12-04"
     },
     {
@@ -189,6 +167,15 @@
       "url": "https://www.britishtheatreguide.info/reviews/jack-and-the-be-the-arts-theatr-26269",
       "headline": "Jack and The Beanstalk",
       "publishDate": "2026-12-02"
+    },
+    {
+      "showId": "kilgallen-off-broadway-2026",
+      "title": "Kilgallen",
+      "level": "matched",
+      "outletId": "theatermania",
+      "url": "https://www.theatermania.com/news/review-kilgallen-a-jfk-conspiracy-murder-mystery-musical_1861311/",
+      "headline": "Review: Kilgallen, a JFK Conspiracy Murder-Mystery Musical",
+      "publishDate": "2026-12-04"
     },
     {
       "showId": "the-jungle-book-west-end-2026",

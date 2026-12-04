@@ -534,6 +534,30 @@ describe('catch 8: empty cast at opening', () => {
   });
 });
 
+// BRO-5754: empty-cast passed show.category as backfill-cast-web.yml's
+// `category` choice input; GitHub 422s any value outside the choice list, so
+// every regional (and, earlier, off-west-end) dispatch failed and exhausted.
+// Validate the dispatched inputs against the workflow's real input schema for
+// every show category, so a new category or a narrowed choice list fails here.
+describe('empty-cast dispatch inputs are accepted by the workflow (BRO-5754)', () => {
+  const yaml = require('js-yaml');
+  const CATEGORIES = ['broadway', 'off-broadway', 'west-end', 'off-west-end', 'regional', 'tour', undefined];
+  for (const category of CATEGORIES) {
+    it(`category=${category}: every input exists and every choice value is allowed`, () => {
+      const result = emptyCast.run({ id: 'x-2026', title: 'X', status: 'upcoming', category, cast: [] }, makeContext());
+      const [action] = collectRemediations(asShowResults(result, 'empty-cast'));
+      const wf = yaml.load(fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '..', '.github', 'workflows', action.workflow), 'utf8'));
+      const declared = (wf.on || wf[true]).workflow_dispatch.inputs;
+      for (const [name, value] of Object.entries(action.inputs)) {
+        assert.ok(declared[name], `${action.workflow} has no input "${name}"`);
+        if (declared[name].type === 'choice') {
+          assert.ok(declared[name].options.includes(value), `${action.workflow} input ${name}=${value} not in ${declared[name].options.join('/')}`);
+        }
+      }
+    });
+  }
+});
+
 describe('catch 9: stale upcoming tag', () => {
   const show = { id: SHOW_ID, title: 'The 2026-04-15 Show', status: 'open', tags: ['upcoming', 'musical'] };
 

@@ -157,6 +157,8 @@ After presenting findings and fixes, give the user **the actual plan in plain En
 >
 > **What the reviewer changed:** [1-2 bullet points, or "No changes needed"]
 >
+> **Choices I made for you:** [product choices a reader would notice that the plan settles (wording, defaults, what shows first), phrased as decisions taken; omit if none. Any that is the owner's call (money, irreversible, taste) is a DECISION NEEDED instead: the `/right-problem` Phase 5b decision ledger rules apply]
+>
 > **Size:** [S/M/L]
 
 This reports the plan; it does not ask for approval. A technical plan is yours to decide (`docs/owner-escalation.md`); the owner decides only a substantial new system (CLAUDE.md §20), money, an irreversible step, a public post, an email to real people, or a product/taste choice. Describe it the way you'd explain it to someone who hasn't been in this conversation.

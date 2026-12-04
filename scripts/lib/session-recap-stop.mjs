@@ -24,7 +24,7 @@ export const MAX_NUDGES = 3;
 
 const RECAP_HEAD_RE = /^[*_>#\s]*This session[*_\s]*:[*_\s]*(.*)$/i;
 // Lines that end the recap: the next owner-format section, the verdict, a decision block.
-const SECTION_RE = /^(?:(?:DISPATCHED|DEFERRED|HANDOFF PROMPT|PR-BLOCKER|NO-[A-Z-]+|EXECUTED|PREVENTION|ROOT-CAUSE|CLASS-GUARD|COUSINS|EFFECT|RED-THEN-GREEN|WORKTREE):|Still running\b|Nothing is still running|You need to\b|Nothing needed from you|DECISION NEEDED\b|Why this is your call|Option [AB]\b|My recommendation|Default:|SAFE TO (?:ARCHIVE|EXIT)\b|KEEP OPEN\b|ACTION NEEDED FROM YOU\b|You can remove the worktree|Keep the worktree)/i;
+const SECTION_RE = /^(?:(?:DISPATCHED|DEFERRED|HANDOFF PROMPT|PR-BLOCKER|NO-[A-Z-]+|EXECUTED|PREVENTION|ROOT-CAUSE|CLASS-GUARD|COUSINS|EFFECT|RED-THEN-GREEN|WORKTREE):|Still running\b|Nothing is still running|You need to\b|Nothing needed from you|DECISION NEEDED\b|Why this is your call|Option [AB]\b|My recommendation|Default:|SAFE TO (?:ARCHIVE|EXIT)\b|KEEP OPEN\b|ACTION NEEDED FROM YOU\b|You can remove the worktree|Keep the worktree|See it yourself:|Nothing you can see changed\b|Choices I made for you:)/i;
 const ID_RE = /\b(?!(?:COVID|SHA|ISO|RFC|UTF|MD|HTTP|TLS|WCAG)-)[A-Z]{2,6}-\d{2,}\b/;
 const CODE_RE = /`/;
 // A recap line that says nothing was done is the failure this gate exists to stop ("Nothing changed since my last message").

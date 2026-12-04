@@ -173,6 +173,17 @@ function castWebSkipReason(show) {
   return null;
 }
 
+// Place phrase for the cast web search query. Regional and tour shows are not
+// New York or London productions, so searching them as "off-broadway new york"
+// can surface a different production of the same title (BRO-5754: regional
+// shows now reach this search). Use the show's own venue when it has one.
+function castSearchLocation(show, isLondon) {
+  if (isLondon) return 'west end london';
+  const venue = String((show && show.venue) || '').trim();
+  if ((show.category === 'regional' || show.category === 'tour') && venue) return venue;
+  return 'off-broadway new york';
+}
+
 // URL slugs are negative evidence only: never infer or write show metadata
 // from them. A production listing for another year/known id is not a source
 // for this production, regardless of its SERP score or the LLM's answer.
@@ -413,6 +424,7 @@ function validateCastExtraction(cast, showTitle) {
 
 module.exports = {
   castWebSkipReason,
+  castSearchLocation,
   validateCastSourceUrl,
   validateCastPageContext,
   venueMentioned,

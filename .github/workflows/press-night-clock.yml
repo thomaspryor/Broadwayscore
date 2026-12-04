@@ -68,6 +68,7 @@ jobs:
           CATEGORIES: ${{ inputs.categories }}
           DRY_RUN: ${{ inputs.dry_run }}
           POST_LANE_SWEEP_DISABLED: ${{ vars.POST_LANE_SWEEP_DISABLED }}
+          EMBARGO_SHOT_DISABLED_VAR: ${{ vars.EMBARGO_SHOT_DISABLED }}
         run: |
           retry() { local n; for n in 1 2 3; do "$@" && return 0; sleep 30; done; return 1; }
           [ -z "$FIRED" ] || printf '%s' "$FIRED" | grep -Eq '^[a-z0-9:,-]+$' || { echo "::error::fired must be show:night pairs"; exit 1; }
@@ -167,6 +168,14 @@ jobs:
               echo "::error::press-night-clock.js action gave nothing for $KIND $SHOW ($CATEGORY)"
               if [ "$KIND" = "kick" ] && [ "$CATEGORY" = "broadway" ]; then ACTION=orchestrator; MARKET=broadway; DEDUPE=30; RUNMIN=240
               else FIRED="${FIRED:+$FIRED,}$KEY"; continue; fi  # never stop the clock: later events (the kick) must still fire
+            fi
+            if [ "$ACTION" = "embargo-shot" ]; then
+              # BRO-8772: one targeted poller run at the embargo (scripts/embargo-shot.js decides). Fails open: never stops
+              # the chain, no retry loop inside the short late window (the CLI retries its own dispatch 3 times).
+              EMBARGO_SHOT_DISABLED="${EMBARGO_SHOT_DISABLED_VAR}" node scripts/embargo-shot.js --show="$SHOW" --kind="$KIND" --embargo-at="$EMBARGO" \
+                || echo "::warning::embargo shot for $SHOW did not dispatch; the orchestrator pollers still cover the night"
+              FIRED="${FIRED:+$FIRED,}$KEY"
+              continue
             fi
             if [ "$ACTION" = "preflight" ]; then
               # BRO-6858 preflight (-24h / -3h): credits, balances and secrets for the night. Dedupe on its run title.

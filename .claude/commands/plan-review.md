@@ -377,6 +377,10 @@ Present **the actual plan in plain English**, not just what changed:
 > - [change 2 and why]
 >
 > **Size:** [S/M/L — how many sessions, roughly how many files]
+>
+> **Choices I made for you:** [the DEFAULT rows a reader would notice, one line; omit if none]
+
+**Decision ledger:** reuse the `/right-problem` Phase 5b table if it ran this session; otherwise build it now from the revised plan (same columns and rules). Reviewers often surface a new product choice (a fallback, a cutoff, a label), so add those rows. Every OWNER CALL row goes into Phase 7's one DECISION NEEDED block.
 
 This reports the plan to the owner; it is not an approval request unless Phase 7 says so. No jargon, no task IDs. Describe it the way you'd explain it to someone who hasn't been in this conversation.
 
@@ -389,7 +393,7 @@ This reports the plan to the owner; it is not an approval request unless Phase 7
 
 Go with the revised plan. Picking between the original and the revision is a technical call, so it is yours.
 
-Ask the owner only when the plan is a substantial new system (CLAUDE.md §20: the owner chose on 2026-10-25 that substantial efforts get a plan, /plan-review and their yes) or involves money, an irreversible step, a public post, an email to real people, or a product/taste choice. Ask once, as one DECISION NEEDED block with the plan summary and your recommendation, and do not start building it until the owner answers (the planning-tier hook lifts on your plan-review verdict alone, so it will not hold you).
+Ask the owner only when the plan is a substantial new system (CLAUDE.md §20: the owner chose on 2026-10-25 that substantial efforts get a plan, /plan-review and their yes) or involves money, an irreversible step, a public post, an email to real people, or a product/taste choice (any OWNER CALL row in the decision ledger). Ask once, as one DECISION NEEDED block with the plan summary and your recommendation, and do not start building it until the owner answers (the planning-tier hook lifts on your plan-review verdict alone, so it will not hold you).
 
 ### Record the plan-phase verdict (BWSC repo — MANDATORY)
 

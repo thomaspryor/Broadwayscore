@@ -1,19 +1,26 @@
 {
-  "updatedAt": "2026-12-04T14:53:52.557Z",
-  "processed": 1,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-04T15:40:47.060Z",
+  "processed": 18,
+  "failed": 3,
+  "successRate": "85.7%",
   "tierBreakdown": {
-    "playwright": 1,
+    "playwright": 17,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 1,
     "scrapingbee": 0,
     "brightdata": 0,
     "archiveToday": 0,
     "archive": 0
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 1,
+  "recentActivity": [
+    {
+      "t": "2026-12-04T15:34:28.502Z",
+      "event": "bb-session",
+      "session": "47967712",
+      "url": "https://bachtrack.com/de_DE/review-samson-dalila-hilley-akhmetshina-metropolitan"
+    }
+  ]
 }

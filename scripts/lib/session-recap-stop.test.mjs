@@ -62,6 +62,10 @@ test('recap shape: empty, over 5 lines, ids, paths and hashes block', () => {
 
 test('the recap ends at the next owner-format section, even without a blank line', () => {
   assert.deepEqual(parseRecap('This session:\none\ntwo\nStill running: nothing.\nSAFE TO ARCHIVE — x').lines, ['one', 'two']);
+  // BRO-8775: the wrap-up proof line and the decision-ledger line are their own sections.
+  assert.deepEqual(parseRecap('This session:\none\nSee it yourself: https://broadwayscorecard.com/show/x (you will see y).\nStill running: nothing.').lines, ['one']);
+  assert.deepEqual(parseRecap('This session:\none\nNothing you can see changed; this works behind the scenes.\nSAFE TO ARCHIVE — x').lines, ['one']);
+  assert.deepEqual(parseRecap('This session:\none\nChoices I made for you: month grouping, dark theme.\nSAFE TO ARCHIVE — x').lines, ['one']);
   assert.equal(parseRecap('no recap here\nSAFE TO ARCHIVE — x').found, false);
   assert.equal(parseRecap('```\nThis session:\nx\n```\nSAFE TO ARCHIVE — x').found, false, 'fenced code is ignored');
 });

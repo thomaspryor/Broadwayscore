@@ -891,6 +891,16 @@ test('runHook surfaces the rule-trial warning (advisory, never a block)', async 
   assert.ok(v.warnings.includes('RULE TRIAL: none recorded'), JSON.stringify(v.warnings));
 });
 
+// BRO-8771: a weakened test with no TEST-CHANGE reason is surfaced as an advisory warning.
+test('runHook surfaces the test-weakening warning (advisory, never a block)', async () => {
+  const { runHook } = await import('../../scripts/lib/land-preflight.mjs');
+  const { wt } = landFixture();
+  sh(wt, 'git reset -q --hard origin/main && echo z >> g.txt && git commit -qam ok');
+  const v = runHook({ command: 'git push origin HEAD:refs/heads/land/feat', cwd: wt, env: ENV, seams: { testWeakeningWarning: () => 'TEST WEAKENING: none stated' } });
+  assert.notEqual(v.decision, 'block');
+  assert.ok(v.warnings.includes('TEST WEAKENING: none stated'), JSON.stringify(v.warnings));
+});
+
 // BRO-5730: land-local-check records its verdict per tip; the land push hook warns (never blocks)
 // when a code-changing tip has no clean verdict, and logs the status beside the push verdict.
 test('land-local-check-log: records per HEAD in the shared checkout log, newest wins, tree match, exit 2 not recorded', async () => {
