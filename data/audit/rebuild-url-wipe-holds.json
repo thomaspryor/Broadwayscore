@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-04T16:59:58.918Z",
-  "heldCount": 5,
+  "generatedAt": "2026-12-04T17:38:06.704Z",
+  "heldCount": 10,
   "held": [
     {
       "showId": "bonnie-and-clyde-2011",
@@ -11,6 +11,17 @@
       "clearedAt": "2026-12-04T16:49:12.832Z",
       "needsRefetch": false,
       "expiresAt": "2026-12-09T16:49:12.832Z",
+      "expiringSoon": false
+    },
+    {
+      "showId": "come-from-away-2017",
+      "file": "jonathankalb--jonathan-kalb.json",
+      "outletId": "jonathankalb",
+      "criticName": "Jonathan Kalb",
+      "assignedScore": 19,
+      "clearedAt": "2026-12-04T17:01:06.462Z",
+      "needsRefetch": false,
+      "expiresAt": "2026-12-09T17:01:06.462Z",
       "expiringSoon": false
     },
     {
@@ -25,6 +36,28 @@
       "expiringSoon": false
     },
     {
+      "showId": "jitney-2017",
+      "file": "village-voice--michael-feingold.json",
+      "outletId": "village-voice",
+      "criticName": "Michael Feingold",
+      "assignedScore": 87,
+      "clearedAt": "2026-12-04T16:56:01.182Z",
+      "needsRefetch": false,
+      "expiresAt": "2026-12-09T16:56:01.182Z",
+      "expiringSoon": false
+    },
+    {
+      "showId": "nantucket-sleigh-ride-off-broadway-2019",
+      "file": "third-coast-review--nancy-bishop.json",
+      "outletId": "third-coast-review",
+      "criticName": "Nancy Bishop",
+      "assignedScore": 74,
+      "clearedAt": "2026-12-04T17:06:11.392Z",
+      "needsRefetch": false,
+      "expiresAt": "2026-12-09T17:06:11.392Z",
+      "expiringSoon": false
+    },
+    {
       "showId": "rosmersholm-west-end-2019",
       "file": "britishtheatrecom--mark-ludmon.json",
       "outletId": "britishtheatrecom",
@@ -33,6 +66,17 @@
       "clearedAt": "2026-12-04T16:33:37.033Z",
       "needsRefetch": false,
       "expiresAt": "2026-12-09T16:33:37.033Z",
+      "expiringSoon": false
+    },
+    {
+      "showId": "something-rotten-2015",
+      "file": "northjerseycom--robert-feldberg.json",
+      "outletId": "northjerseycom",
+      "criticName": "Robert Feldberg",
+      "assignedScore": 82,
+      "clearedAt": "2026-12-04T17:16:32.329Z",
+      "needsRefetch": false,
+      "expiresAt": "2026-12-09T17:16:32.329Z",
       "expiringSoon": false
     },
     {
@@ -56,9 +100,23 @@
       "needsRefetch": false,
       "expiresAt": "2026-12-09T16:28:45.282Z",
       "expiringSoon": false
+    },
+    {
+      "showId": "time-stands-still-2010",
+      "file": "nypost--elisabeth-vincentelli.json",
+      "outletId": "nypost",
+      "criticName": "Elisabeth Vincentelli",
+      "assignedScore": 73,
+      "clearedAt": "2026-12-04T16:59:27.288Z",
+      "needsRefetch": false,
+      "expiresAt": "2026-12-09T16:59:27.288Z",
+      "expiringSoon": false
     }
   ],
   "notHeld": {
-    "no-source-file": 70
+    "no-source-file": 69,
+    "old-url-was-flagged": 5,
+    "no-url-change-stamp": 4,
+    "exclusion-flag": 1
   }
 }
