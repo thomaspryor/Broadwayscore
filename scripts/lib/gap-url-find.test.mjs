@@ -348,3 +348,53 @@ test('urlFindSerpYield + recommendUrlFindBudget: spend more only on a proven yie
   const up = rec(3000, 100, 0.12);
   assert.deepEqual([up.multiplier, up.slots, up.serpInvocations, up.serpQueries], [2, 24, 30, 120]); // hard max 2x
 });
+
+// BRO-8740: 2026-12-04 probe from the Mac: the SAME tiny CDX query answered 200, 503 "Temporarily
+// Offline" (5s) and 504 (60s) on back-to-back tries; Common Crawl alternated 502/504/answer. The old
+// rules (2 tries, a 504 never retried, breaker open after 3 failed tries for 10+ min) turned that into
+// ~82% of reviews errored. A flaky-but-up index must answer every query and never open the breaker.
+const httpErr = (s) => { const e = new Error(`HTTP ${s}`); e.status = s; return e; };
+const flakyIndex = (pattern) => {
+  let i = 0; const deps = { indexBreaker: {}, calls: 0 };
+  deps.fetchText = async () => { deps.calls++; const p = pattern[i++ % pattern.length]; if (p === 'ok') return ''; throw httpErr(p); };
+  return deps;
+};
+const noWait = { baseMs: 0, sleep: async () => {}, now: () => 0 };
+
+test('BRO-8740: a randomly load-shedding index (503/504/502 between answers) answers every query, breaker stays shut', async () => {
+  for (const [method, pattern] of [['WAYBACK_CDX', [503, 504, 503, 'ok', 504, 'ok', 503, 503, 'ok']], ['COMMON_CRAWL', [504, 502, 'ok', 502, 504, 503, 'ok']]]) {
+    const deps = flakyIndex(pattern);
+    for (let q = 0; q < 60; q++) {
+      await UF.fetchIndexWithRetry('q', deps, { ...noWait, method });
+      assert.equal(UF.indexBreakerOpen(method, { breaker: deps.indexBreaker, now: () => 0 }), false, `${method} query ${q}`);
+    }
+  }
+});
+
+test('BRO-8740: a 504 is retried once (a random cut, not always a heavy scan), never more', async () => {
+  const deps = flakyIndex([504, 'ok']);
+  assert.equal(await UF.fetchIndexWithRetry('q', deps, { ...noWait, method: 'WAYBACK_CDX' }), '');
+  assert.equal(deps.calls, 2);
+  const dead = flakyIndex([504]);
+  await assert.rejects(UF.fetchIndexWithRetry('q', dead, { ...noWait, method: 'WAYBACK_CDX' }), /HTTP 504/);
+  assert.equal(dead.calls, UF.HEAVY_TRIES);
+});
+
+test('BRO-8740: a dead index still opens the breaker within two queries', async () => {
+  const deps = flakyIndex([503]);
+  await assert.rejects(UF.fetchIndexWithRetry('q', deps, { ...noWait, method: 'COMMON_CRAWL' }), (e) => !e.indexDown);
+  await assert.rejects(UF.fetchIndexWithRetry('q', deps, { ...noWait, method: 'COMMON_CRAWL' }), (e) => e.indexDown === true);
+  assert.equal(deps.calls, UF.INDEX_BREAKER_LIMIT);
+  assert.ok(UF.INDEX_TRIES * 2 >= UF.INDEX_BREAKER_LIMIT);
+});
+
+test('BRO-8740: a review over the flaky index gets a clean Wayback answer (runMethod, real query builder)', async () => {
+  const deps = { ...flakyIndex([503, 504, 'ok']), indexRetry: noWait };
+  const ctx = { review: { showId: 'julie-west-end-2018', outletId: 'telegraph', publishDate: '2018-06-08' }, show: null, title: 'Julie',
+    profile: { hosts: ['telegraph.co.uk'], prefixes: ['telegraph.co.uk/theatre', 'telegraph.co.uk/culture'] }, hosts: ['telegraph.co.uk'], titleDirs: [] };
+  for (let i = 0; i < 10; i++) {
+    const r = await UF.runMethod('WAYBACK_CDX', ctx, deps);
+    assert.equal(r.error, null, `review ${i}: ${r.error}`);
+    assert.ok(r.tried.length >= 2);
+  }
+});

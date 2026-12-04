@@ -514,7 +514,7 @@ function resetIndexPacing() { for (const k of Object.keys(nextIndexSlotMs)) dele
 // BRO-8740: widened for the retries below (a review's typical 3 Wayback queries
 // can each need a second try after a 60s 504; Common Crawl fails fast, 2-10s,
 // but a review asks up to 6 crawl/host queries with up to 4 tries each).
-const METHOD_BUDGET_MS = Object.freeze({ OUTLET_SITEMAP: 45000, WAYBACK_CDX: 300000, COMMON_CRAWL: 120000 });
+const METHOD_BUDGET_MS = Object.freeze({ OUTLET_SITEMAP: 45000, WAYBACK_CDX: 240000, COMMON_CRAWL: 120000 });
 const methodBudgetMs = (m, env = process.env) => {
   const n = Number(env[`GAP_URL_FIND_${m}_BUDGET_MS`]);
   return Number.isFinite(n) && n > 0 ? n : (METHOD_BUDGET_MS[m] || 0);

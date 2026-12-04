@@ -18,11 +18,12 @@ test('breaker opens after the limit, fails fast during the cool-down, then probe
   let calls = 0; let up = false;
   const deps = { indexBreaker: {}, fetchText: async () => { calls++; if (up) return 'ok'; throw timeoutErr(); } };
   const opts = { baseMs: 0, sleep, method: 'WAYBACK_CDX', now };
-  // a timeout is a too-heavy query: half weight, so twice as many open the breaker
+  // a timeout is a too-heavy query: half weight, so twice as many failed tries open the breaker
   const heavyLimit = UF.INDEX_BREAKER_LIMIT / UF.HEAVY_FAILURE_WEIGHT;
-  for (let i = 0; i < heavyLimit - 1; i++) await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts), (e) => !e.indexDown);
+  // BRO-8740: and it is tried HEAVY_TRIES times per query (was once)
+  const queries = heavyLimit / UF.HEAVY_TRIES;
+  for (let i = 0; i < queries - 1; i++) await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts), (e) => !e.indexDown);
   await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts), (e) => e.indexDown === true);
-  // and is not retried inside the call: one fetch per query
   assert.equal(calls, heavyLimit);
   // open: no fetch
   await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts), (e) => e.indexDown === true);
@@ -40,7 +41,7 @@ test('breaker opens after the limit, fails fast during the cool-down, then probe
 
 test('the probe slot is reserved: an overlapping caller during the probe fails fast', async () => {
   let t = 0; let calls = 0; let release;
-  const b = { WAYBACK_CDX: 3, 'WAYBACK_CDX:openUntil': 10, 'WAYBACK_CDX:cooldownMs': 10 };
+  const b = { WAYBACK_CDX: UF.INDEX_BREAKER_LIMIT, 'WAYBACK_CDX:openUntil': 10, 'WAYBACK_CDX:cooldownMs': 10 };
   const deps = { indexBreaker: b, fetchText: () => { calls++; return new Promise((r) => { release = r; }); } };
   t = 10;
   const opts = { baseMs: 0, sleep, method: 'WAYBACK_CDX', now: () => t };
@@ -57,20 +58,22 @@ test('a failed probe reopens the breaker for twice as long, capped', async () =>
   let calls = 0;
   const deps = { indexBreaker: {}, fetchText: async () => { calls++; const e = new Error('HTTP 503'); e.status = 503; throw e; } };
   const opts = { baseMs: 0, sleep, method: 'COMMON_CRAWL', now, cooldownMs: 100, maxCooldownMs: 300 };
-  // first query: 2 tries, second query: trips the breaker on its first try
-  await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts));
+  // BRO-8740: INDEX_TRIES tries a query; the breaker trips on the LIMIT-th failed try
+  const q1 = Math.floor((UF.INDEX_BREAKER_LIMIT - 1) / UF.INDEX_TRIES);
+  for (let i = 0; i < q1; i++) await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts), (e) => !e.indexDown);
   await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts), (e) => e.indexDown === true);
-  assert.equal(calls, 3);
+  assert.equal(calls, UF.INDEX_BREAKER_LIMIT);
+  const base = calls;
   assert.equal(deps.indexBreaker['COMMON_CRAWL:openUntil'], 100);
   t = 100; // probe: exactly one fetch, fails, reopens for 200
   await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts), (e) => e.indexDown === true);
-  assert.equal(calls, 4);
+  assert.equal(calls, base + 1);
   assert.equal(deps.indexBreaker['COMMON_CRAWL:openUntil'], 300);
   t = 300; await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts));
   assert.equal(deps.indexBreaker['COMMON_CRAWL:openUntil'], 600); // capped at 300
   t = 600; await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts));
   assert.equal(deps.indexBreaker['COMMON_CRAWL:openUntil'], 900);
-  assert.equal(calls, 6);
+  assert.equal(calls, base + 3);
 });
 
 test('a night of slow archive answers: later reviews still get Wayback after the cool-down (2026-11-30 replay)', async () => {
@@ -109,14 +112,15 @@ test('date-path outlets get year/month prefixes, not a host-wide scan', () => {
   assert.equal(new URL(UF.waybackQueries({ profile: { ...post, prefixes: ['nypost.com/theater'] }, title: 'Cabaret', window: { from: '20240327', to: '20240610', anchor: '20240421' } })[0]).searchParams.get('url'), 'nypost.com/theater/');
 });
 
-test('a 504 (the archive cutting a heavy scan) is not retried and needs twice as many to open the breaker; a narrow answer in between resets it', async () => {
+test('a 504 is retried HEAVY_TRIES times (not INDEX_TRIES) and needs twice as many failed tries to open the breaker; a narrow answer in between resets it', async () => {
   let calls = 0; let ok = false;
   const deps = { indexBreaker: {}, fetchText: async () => { calls++; if (ok) return 'x'; const e = new Error('HTTP 504'); e.status = 504; throw e; } };
   const opts = { baseMs: 0, sleep, method: 'WAYBACK_CDX', now: () => 0 };
-  for (let i = 0; i < 5; i++) await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts), (e) => !e.indexDown);
-  assert.equal(calls, 5);
+  const queriesToOpen = UF.INDEX_BREAKER_LIMIT / UF.HEAVY_FAILURE_WEIGHT / UF.HEAVY_TRIES;
+  for (let i = 0; i < queriesToOpen - 1; i++) await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts), (e) => !e.indexDown);
+  assert.equal(calls, (queriesToOpen - 1) * UF.HEAVY_TRIES);
   ok = true; await UF.fetchIndexWithRetry('q', deps, opts); ok = false;
-  for (let i = 0; i < 5; i++) await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts), (e) => !e.indexDown);
+  for (let i = 0; i < queriesToOpen - 1; i++) await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts), (e) => !e.indexDown);
   await assert.rejects(UF.fetchIndexWithRetry('q', deps, opts), (e) => e.indexDown === true);
 });
 
