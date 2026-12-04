@@ -37,6 +37,7 @@ import { fileURLToPath } from 'node:url';
 import { landPushTargets } from './push-command.mjs';
 import { hookReplayWarning } from './hook-replay.mjs';
 import { ruleTrialWarning } from './rule-trial.mjs';
+import { testWeakeningWarning } from './test-weakening.mjs';
 import { BOT_OWNED_RE, BOT_OWNED_MAX, checkBotOwnedRewrite, STALE_WINDOW, STALE_MIN_FILES, STALE_MIN_ABSENT_ONLY, checkStaleRevert, ciStaleTreeVerdict } from './stale-tree-check.mjs';
 import { isMainModule } from './is-main-module.mjs';
 // BRO-5359: the review-coverage gate is optional machinery. If any of these fail to load, the
@@ -1466,6 +1467,9 @@ export function runHook({ command, cwd, env = process.env, seams = {}, transcrip
       // BRO-7370: big written-guidance change with no recorded trial session (advisory, rule 19).
       const rw = (seams.ruleTrialWarning || ruleTrialWarning)({ root, src: t.src || 'HEAD', base });
       if (rw) v.warnings = [...(v.warnings || []), rw];
+      // BRO-8771: an existing test weakened or deleted with no `TEST-CHANGE:` reason line (advisory, rule 19).
+      const tw = (seams.testWeakeningWarning || testWeakeningWarning)({ root, src: t.src || 'HEAD', base });
+      if (tw) v.warnings = [...(v.warnings || []), tw];
     }
     results.push(v);
   }
