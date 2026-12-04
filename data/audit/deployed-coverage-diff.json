@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T18:47:39.360Z",
+  "generatedAt": "2026-12-04T22:20:44.734Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -7,6 +7,7 @@
   "clean": 373,
   "defective": 1,
   "byType": {
+    "missing-from-prod": 1,
     "score-drift": 1
   },
   "shows": [
@@ -17,11 +18,17 @@
       "ok": false,
       "defects": [
         {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: east-midlands-theatre"
+        },
+        {
           "type": "score-drift",
-          "detail": "deployed cs 75.58 vs local 81 (Δ5.42)"
+          "detail": "deployed cs 80.48 vs local 70.42 (Δ10.06)"
         }
       ],
-      "missingFromProd": [],
+      "missingFromProd": [
+        "east-midlands-theatre"
+      ],
       "localCount": 4,
       "deployedCount": 4,
       "firstDefectAt": "2026-12-04T18:47:33.567Z"

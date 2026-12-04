@@ -389,20 +389,6 @@
     "queuedAt": "2026-12-03T23:10:10.709Z"
   },
   {
-    "conditionKey": "review-gap:opening-window:pinocchio-globe-off-west-end-2026",
-    "title": "Review gap — \"Pinocchio - Globe\" missing 1 cited review(s)",
-    "description": "Pinocchio - Globe (pinocchio-globe-off-west-end-2026): 1 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=pinocchio-globe-off-west-end-2026 --checkpoint --ingest-missing",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-03T23:50:05.917Z"
-  },
-  {
     "conditionKey": "land-preexisting:scripts/gap-recovery-batch-freeonly-dryrun.test.mjs::real dry-run: --bd-cap=0 --serp-cap=0 --rounds=#341cfa0fa5",
     "title": "Test red on main: real dry-run: --bd-cap=0 --serp-cap=0 --rounds=2 runs free-only rounds, never passes 0 budget [testCodeFailure]",
     "description": "scripts/gap-recovery-batch-freeonly-dryrun.test.mjs::real dry-run: --bd-cap=0 --serp-cap=0 --rounds=2 runs free-only rounds, never passes 0 budget [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/worktree-gap-pending-landed-close. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47222345397",
@@ -1248,20 +1234,6 @@
     "queuedAt": "2026-12-04T17:34:56.668Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-04.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-04T18:47:18.611Z"
-  },
-  {
     "conditionKey": "pending-drain-growth",
     "title": "_pending grew by 67 files over 4 sweeps",
     "description": "The _pending backlog rose on every one of the last 4 sweeps (now 6139): intake is outrunning the drain, or a discovery path is writing junk.",
@@ -1344,6 +1316,34 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-04T21:17:14.443Z"
+  },
+  {
+    "conditionKey": "review-gap:opening-window:pinocchio-globe-off-west-end-2026",
+    "title": "Review gap — \"Pinocchio - Globe\" missing 1 cited review(s)",
+    "description": "Pinocchio - Globe (pinocchio-globe-off-west-end-2026): 1 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=pinocchio-globe-off-west-end-2026 --checkpoint --ingest-missing",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-04T22:15:52.543Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-04.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-04T22:16:16.983Z"
   },
   {
     "conditionKey": "opening-night-cv-wrongproduction-unhandled-kilgallen-off-broadway-2026",
