@@ -1,12 +1,7 @@
 {
-  "generatedAt": "2026-12-04T03:39:44.302Z",
-  "bannerText": "159/180 Done(14d) verified on main · 6 FAILED · 0 vacuous · 8 stuck-but-done · 1 mis-armed, needs re-arming (BRO-8669)",
+  "generatedAt": "2026-12-04T04:42:40.060Z",
+  "bannerText": "96/106 Done(14d) verified on main · 2 FAILED · 0 vacuous · 10 stuck-but-done · 1 mis-armed, needs re-arming (BRO-8669)",
   "items": [
-    {
-      "title": "FAILED BRO-6280 — Corpus drift: duplicate SHOW entries in shows.json (baseline-diff)",
-      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:duplicate-shows\" still firing — open, last fired 2026-12-03T14:47:00.836Z (12.9h ago, within 168h)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-6280/corpus-drift-duplicate-show-entries-in-showsjson-baseline-diff"
-    },
     {
       "title": "FAILED BRO-5989 — SEO: A/B a higher related-shows row on show pages (85% of search landers view one page)",
       "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/live/related-shows-ab-sample.test.mjs",
@@ -18,19 +13,9 @@
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8688/weekly-growth-brief-email-one-explained-report-with-charts-replaces"
     },
     {
-      "title": "FAILED BRO-8422 — BSC Daily: Data quality: missed opening-night broadcasts",
-      "detail": "[check-health-row-absent] FAIL: \"Data quality: missed opening-night broadcasts\" still listed in the 2026-12-04T02:51:03.402Z health snapshot",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8422/bsc-daily-data-quality-missed-opening-night-broadcasts"
-    },
-    {
-      "title": "FAILED BRO-7973 — BSC Daily: Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
-      "detail": "[check-health-row-absent] FAIL: \"Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.\" still listed in the 2026…",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7973/bsc-daily-live-data-test-failing-no-unreviewed-cross-outlet"
-    },
-    {
-      "title": "FAILED BRO-7610 — Corpus drift: one Show Score URL mapped to 2+ showIds (baseline-diff)",
-      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:show-score-urls\" still firing — open, last fired 2026-12-03T14:47:00.862Z (13.0h ago, within 168h)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7610/corpus-drift-one-show-score-url-mapped-to-2-showids-baseline-diff"
+      "title": "STUCK BRO-7389 — Root cause: first pass keeps getting no full text from nytimes (Off-Broadway, 3 shows in 30 days)",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-7389/root-cause-first-pass-keeps-getting-no-full-text-from-nytimes-off"
     },
     {
       "title": "STUCK BRO-7102 — Main stays red too long: escalation that dispatches, auto-revert of breaking landings, per-spec E2E signatures, deduped filing, cause tags",
@@ -41,7 +26,22 @@
       "title": "STUCK BRO-8739 — P1: review-text backlog needs a full link-search sweep (2,123 of 2,685 older reviews never searched; nightly pace = 30+ nights before any can be closed)",
       "detail": "its own evidence holds on main — looks finished",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8739/p1-review-text-backlog-needs-a-full-link-search-sweep-2123-of-2685"
+    },
+    {
+      "title": "STUCK BRO-8730 — CANARY: touch data/audit/canary-2026-12-03.marker",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8730/canary-touch-dataauditcanary-2026-12-03marker"
+    },
+    {
+      "title": "STUCK BRO-8716 — StubHub price refresh: 8 of 15 shows fail on redirected links; Oliver link points at a band",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8716/stubhub-price-refresh-8-of-15-shows-fail-on-redirected-links-oliver"
+    },
+    {
+      "title": "STUCK BRO-8640 — City hub audit chicago-il 2026-W49: 2 new finding(s)",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8640/city-hub-audit-chicago-il-2026-w49-2-new-findings"
     }
   ],
-  "moreCount": 6
+  "moreCount": 4
 }
