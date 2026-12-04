@@ -9,6 +9,7 @@ import { spawnSync } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
 const W = require('./gap-url-find-sweep.js');
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 const UF = require('./gap-url-find.js');
 const PO = require('./gap-plan-order.js');
 
@@ -189,8 +190,8 @@ test('progress: counts, clean passes, serp lower bound, concurrent duplicates', 
   assert.match(W.progressLine(p, { pass: 1, spent: { serp: 0, bd: 0 } }), /5 link searches \(4 reviews\), 2 clean, 2 found a link, 1 recovered/);
 });
 
-test('checkpoint state: atomic save, resumable load, config defaults and clamps', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sweep-'));
+test('checkpoint state: atomic save, resumable load, config defaults and clamps', (t) => {
+  const dir = makeTmpDir(t, 'sweep-');
   const f = path.join(dir, 'state.json');
   assert.equal(W.loadState(f), null);
   const s = W.emptyState('sweep-x', { serp: 3000, bd: 300 });
@@ -208,8 +209,8 @@ test('checkpoint state: atomic save, resumable load, config defaults and clamps'
   assert.equal(W.config({ SWEEP_LIMIT: '40' }).limit, 40);
 });
 
-test('locking: shard children inherit the sweep run lock (driver rule); an outside run is refused while it is held', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sweep-lock-'));
+test('locking: shard children inherit the sweep run lock (driver rule); an outside run is refused while it is held', (t) => {
+  const dir = makeTmpDir(t, 'sweep-lock-');
   const lockPath = path.join(dir, 'run.lock');
   const lockLib = path.join(path.dirname(new URL(import.meta.url).pathname), 'recovery-run-lock.js');
   const env = { ...process.env, RECOVERY_RUN_LOCK_PATH: lockPath };
