@@ -225,11 +225,21 @@ function namesShowVenue(combined, rawText, show, nowMs = Date.now()) {
 // whole title, a dash, then this show's own house) is what a review of this production looks
 // like; news reads "X announced for Y". Needs the run window too, like headlineIsTitle.
 const HEADLINE_NEWS_TAIL_RE = /\b(?:extend[sed]*|announce[sd]?|interview|tickets?|trailer|photos?|cast|casting|news|win[s]?|returns?|transfer[s]?|first look)\b/i;
-function headlineIsTitleAtVenue(headline, show) {
+// BRO-8743: `loose` lets the headline's title differ from the stored one only by a plural "s" on a
+// word ("Fly, You Fool" for Fly You Fools: The Recs, 2026-11-29). Punctuation already folds away.
+function titleTokensLooselyEqual(a, b) {
+  const x = a.split(/\s+/).filter(Boolean);
+  const y = b.split(/\s+/).filter(Boolean);
+  if (x.length !== y.length || x.length < 2) return false;
+  const stem = (w) => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w);
+  return x.every((w, i) => w === y[i] || stem(w) === stem(y[i]));
+}
+function headlineIsTitleAtVenue(headline, show, { loose = false } = {}) {
   const m = String(headline || '').trim().match(/^(.+?)\s+[-‐‑‒–—]\s+(.+)$/);
   if (!m) return false;
   const norm = hyphenSpaced(show && show.title);
-  if (!norm || hyphenSpaced(m[1].replace(/[_/]+/g, ' ')) !== norm) return false;
+  const lead = hyphenSpaced(m[1].replace(/[_/]+/g, ' '));
+  if (!norm || (lead !== norm && !(loose && titleTokensLooselyEqual(lead, norm)))) return false;
   // After the house only a city may follow ("..., London"): ":" / "|" / "(" tails and news words
   // ("extends run", "cast announced", "interview", "tickets") are not a review headline.
   if (/[:|(]/.test(m[2]) || HEADLINE_NEWS_TAIL_RE.test(m[2])) return false;
@@ -240,6 +250,26 @@ function headlineIsTitleAtVenue(headline, show) {
     if (!rest.startsWith(` ${f} `)) return false;
     return rest.slice(f.length + 2).trim().split(/\s+/).filter(Boolean).length <= 2;
   });
+}
+
+// BRO-8743: last-resort match for an item no title rule matched, read from the "<Show> – <Venue>"
+// headline The Recs (and The Reviews Hub) put on every review. Two first-pass misses:
+//  - Speculations (Marylebone Theatre, 2026-11-05) was still status "announced" with no dates when the
+//    review ran, so it was in no match pool at all. An announced show joins here, and only here, when the
+//    headline names its exact title AND its own house: that is a review of a running production.
+//  - Fly You Fools (Southwark Playhouse, 2026-11-29) was headlined "Fly, You Fool": `loose` title equality.
+// A running show still needs the run window; an announced show with dates needs it too. The result is
+// used only when exactly one show qualifies, so a house running two near-titled shows files nothing.
+function venueHeadlineMatches(headline, shows, publishDate) {
+  if (!headline || !publishDate || Number.isNaN(toDateMs(publishDate))) return [];
+  const hits = (shows || []).filter((show) => {
+    if (!show || show.status === 'closed') return false;
+    const announced = show.status === 'announced';
+    if (!headlineIsTitleAtVenue(headline, show, { loose: !announced })) return false;
+    const dated = !!(show.previewsStartDate || show.openingDate);
+    return announced && !dated ? true : publishedInRunWindow(show, publishDate);
+  });
+  return hits.length === 1 ? hits : [];
 }
 
 // A book review names the musical's title or characters without being about
@@ -1111,6 +1141,8 @@ module.exports = {
   venueForms,
   looksLikeBookReview,
   findMatchingShows,
+  venueHeadlineMatches,
+  headlineIsTitleAtVenue,
   findPageConfirmCandidates,
   titleLedHeadline,
   itemReadsAsReview,

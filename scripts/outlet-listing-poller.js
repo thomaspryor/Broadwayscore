@@ -64,6 +64,7 @@ const { describeSkip } = require('./lib/ingest-skip-classify');
 const censusListing = require('./lib/outlet-listing-census');
 const {
   findMatchingShows,
+  venueHeadlineMatches,
   findPageConfirmCandidates,
   itemReadsAsReview,
   headlineLooksLikeNews,
@@ -1123,8 +1124,9 @@ async function main() {
   // BRO-7402: feed items get the same recently-closed shows (a show can close before its reviews post).
   // Window mode already matches by days past opening, whatever the status.
   const feedPool = win ? activeShows : ow.dailyFeedPool(activeShows, allShows, cutoff, { market: opts.market });
-  const censusShows = [...ow.dailyFeedPool(activeShows, allShows, cutoff, { market: opts.market }),
-    ...allShows.filter(s => s.status === 'announced' && (!opts.market || s.category === opts.market || s.market === opts.market))];
+  // BRO-8743: still-"announced" shows, offered to feed items only through venueHeadlineMatches.
+  const announcedShows = allShows.filter(s => s.status === 'announced' && (!opts.market || s.category === opts.market || s.market === opts.market));
+  const censusShows = [...ow.dailyFeedPool(activeShows, allShows, cutoff, { market: opts.market }), ...announcedShows];
   // Census page checks have their own counters and a per-outlet cap, so they never use up the feed budget.
   const censusPageStats = { fetched: 0, confirmed: 0, unconfirmed: 0, overBudget: 0, failed: 0 };
   const CENSUS_PAGE_MAX = (() => { const n = parseInt(process.env.CENSUS_PAGE_MAX_FETCHES || '80', 10); return Number.isFinite(n) && n >= 0 ? n : 80; })(); // a typo'd value must not remove the cap (BRO-7083)
@@ -1340,6 +1342,12 @@ async function main() {
       const outletCfg = WP_API_CONFIG[outletId] || OUTLET_STRATEGY_CONFIG[outletId] || {};
       const fromFeed = !viaSerp && !itemViaSerp;
       let feedMatched = findMatchingShows(headline, urlSlug, showPool, description, { publishDate }).filter(censusOk);
+      // BRO-8743: nothing matched by title. A "<Show> – <Venue>" headline still names one production: try it
+      // loosely against the pool plus still-"announced" shows (Speculations was announced, undated, on its press night).
+      if (feedMatched.length === 0 && !viaCensus) {
+        feedMatched = venueHeadlineMatches(headline, [...showPool, ...announcedShows], publishDate).filter(censusOk);
+        if (feedMatched.length) console.log(`  Venue-headline match (BRO-8743): "${(headline || '').slice(0, 80)}" → ${feedMatched[0].id}`);
+      }
       // A mixed review/news feed: a match must also read as a review (BRO-6921 follow-up).
       // notReviewsOnly: an item from an extraUrls feed that mixes news in (theaterscene.org, BRO-7435), read the same way.
       const titleLed = fromFeed && (!!outletCfg.titleLedReviews || !!notReviewsOnly);
