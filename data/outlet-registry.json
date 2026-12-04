@@ -1,9 +1,9 @@
 {
   "_meta": {
     "description": "Canonical outlet registry - ALL scripts must use this for outlet normalization",
-    "lastUpdated": "2026-12-04T19:02:34.282Z",
+    "lastUpdated": "2026-12-04T21:42:30.275Z",
     "version": "2.1.0",
-    "lastChange": "BRO-7702: register asbury-park-press and whatsonlive (were collapsed into ap/whatsonstage); move alias \"app\" from ap to asbury-park-press (standardtopic, deadline-detroit follow once their rows are relabelled)"
+    "lastChange": "BRO-6122: standingCoverage[west-end] promote times-uk (audit-standing-coverage --market=west-end lists times-uk under promote (unflagged, clears the bar))"
   },
   "outlets": {
     "guide4moms": {
@@ -7970,7 +7970,11 @@
       "domainAliases": [
         "thetimes.com"
       ],
-      "starScale": 5
+      "starScale": 5,
+      "standingCoverage": true,
+      "standingMarkets": [
+        "west-end"
+      ]
     },
     "sunday-times": {
       "displayName": "The Sunday Times",
