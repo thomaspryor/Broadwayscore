@@ -1,11 +1,11 @@
-// BRO-8771: test-weakening.mjs. Requires the real module (rule 15).
+// BRO-8771: weakened-test-check.mjs. Requires the real module (rule 15).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { isTestFile, analyzeDiff, findReason, evaluate, testWeakeningWarning } from './test-weakening.mjs';
+import { isTestFile, analyzeDiff, findReason, evaluate, testWeakeningWarning } from './weakened-test-check.mjs';
 
 function git(cwd, ...args) {
   const r = spawnSync('git', args, { cwd, encoding: 'utf8' });

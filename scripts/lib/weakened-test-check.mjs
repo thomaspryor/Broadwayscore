@@ -14,7 +14,7 @@
 //                         expected number
 // Exempt: a test whose subject file is deleted in the same diff (stem match, not a generic stem like index).
 // Assertions are counted per hunk (a removal in one hunk is not hidden by an addition elsewhere).
-// Tested by scripts/lib/test-weakening.test.mjs (requires this real module, rule 15).
+// Tested by scripts/lib/weakened-test-check.test.mjs (requires this real module, rule 15).
 
 import { spawnSync } from 'node:child_process';
 
