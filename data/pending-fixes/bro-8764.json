@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8764",
   "planId": "8f371782-29ba-4669-9983-4cbda65940a7",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-04T12:10:58.467Z",
   "submitter": {
     "name": null,
@@ -34,5 +34,19 @@
         "description": "shows.json: to-the-playground-off-broadway-2026.closingDate"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-04T12:47:00.307Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for to-the-playground-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for to-the-playground-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
