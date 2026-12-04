@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 
 const require = createRequire(import.meta.url);
-const r = require('./lib/codex-runner.js');
+const r = require('../lib/codex-runner.js');
 
 test('runnerId names the session and pid', () => {
   const id = r.runnerId({ CLAUDE_CODE_REMOTE_SESSION_ID: 'cse_abc' }, 'host1', 42);
@@ -43,12 +43,12 @@ test('a stamp that may go stale before the next block stops the run', () => {
 });
 
 test('board-workers doc checks the lock anywhere before starting Codex', () => {
-  const doc = fs.readFileSync(new URL('../docs/cloud-routines/board-workers.md', import.meta.url), 'utf8');
+  const doc = fs.readFileSync(new URL('../../docs/cloud-routines/board-workers.md', import.meta.url), 'utf8');
   assert.match(doc, /Skip this lane if[\s\S]*?pgrep -f scripts\/codex\/daily-runner\.js[\s\S]*?--lock-status[\s\S]*?exits 3/);
 });
 
 test('the daily runner still uses the lock helpers', () => {
-  const src = fs.readFileSync(new URL('./codex/daily-runner.js', import.meta.url), 'utf8');
+  const src = fs.readFileSync(new URL('../codex/daily-runner.js', import.meta.url), 'utf8');
   for (const fn of ['runnerId', 'runnerLockBody', 'lockTipVerdict', 'lockStampTooOld']) {
     assert.match(src, new RegExp(`R\\.${fn}\\(`), `daily-runner.js no longer calls ${fn}`);
   }
