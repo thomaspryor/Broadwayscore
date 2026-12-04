@@ -30,6 +30,10 @@ test('/plan-review reuses the ledger in its owner summary and decision', () => {
   assert.match(t, /OWNER CALL/);
 });
 
+test('/second-opinion plan summary names the choices it made', () => {
+  assert.match(read('.claude/commands/second-opinion.md'), /Choices I made for you/);
+});
+
 test('/wrap-up owner message carries a verified "See it yourself" line', () => {
   const t = read('.claude/commands/wrap-up.md');
   assert.match(t, /See it yourself:/);
