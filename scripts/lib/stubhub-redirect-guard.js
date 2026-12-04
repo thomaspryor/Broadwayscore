@@ -196,8 +196,8 @@ function stubhubSearchUrl(title) {
 // The full chain (Scrapingdog, Bright Data, ScrapingBee, Playwright: 45s +
 // 45s + 45s + ~90s) let one bad page eat the whole 4-minute budget, so the
 // script stopped starting shows with 2.5 min left and reached 5-7 shows a
-// night. Bright Data serves StubHub in ~1-20s; ScrapingBee is the one backup.
-// Playwright and Scrapingdog never priced a StubHub page here (BRO-8716).
+// night. Bright Data served 26 of 28 StubHub pages in 1-40s in the
+// 2026-12-03 dry run; ScrapingBee is the one backup (BRO-8716).
 const STUBHUB_FETCH_TIERS = ['brightdata', 'scrapingbee'];
 const TIER_TIMEOUT_MS = 45_000;
 // Start a show only with this much budget left: the worst case of
