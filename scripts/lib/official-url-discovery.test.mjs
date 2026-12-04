@@ -76,3 +76,18 @@ test('domainMatchesTitle: genuine show sites still match', () => {
   assert.equal(domainMatchesTitle('https://www.hadestown.com', 'Hadestown', 'west-end'), true);
   assert.equal(domainMatchesTitle('https://www.somemusical.com', 'Some Musical', 'broadway'), true);
 });
+
+// BRO-8764: a NY/London show's officialUrl whose path names another city is another production's page.
+test('officialUrlOffMarketCity flags another city in the path, keeps own-city and venue pages', async () => {
+  const { officialUrlOffMarketCity } = await import('./official-url-discovery.js').then((m) => m.default || m);
+  const playground = { id: 'to-the-playground-off-broadway-2026', title: 'To The Playground', venue: 'La Mama Experimental Theatre Club', category: 'off-broadway' };
+  assert.equal(officialUrlOffMarketCity('https://playplayground.com/nashville/about/', playground), 'nashville');
+  assert.equal(officialUrlOffMarketCity('https://lamama.org/to-the-playground/', playground), null);
+  assert.equal(officialUrlOffMarketCity('https://lamama.org/la-mama-kids/', playground), null);
+  // The title names the city: allowed.
+  assert.equal(officialUrlOffMarketCity('https://example.com/boston-marriage/', { title: 'Boston Marriage', category: 'off-broadway' }), null);
+  // Regional shows live elsewhere by design.
+  assert.equal(officialUrlOffMarketCity('https://x.org/chicago/show/', { title: 'X', category: 'regional' }), null);
+  assert.equal(officialUrlOffMarketCity('https://x.co.uk/chicago-run/', { title: 'X', category: 'west-end' }), 'chicago');
+  assert.equal(officialUrlOffMarketCity(null, playground), null);
+});

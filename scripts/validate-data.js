@@ -96,7 +96,7 @@ const MISSING_OPENING_BASELINE = loadBaselineIds();
 const { isNonTheatricalGenre, applyGenreCategoryOverride } = require('./lib/genre-classification');
 const { looksLikeUrlCriticName } = require('./lib/byline-normalization');
 const { hasUndecodedHtmlEntities, hasJsonLdArtifact } = require('./lib/text-cleaning');
-const { isBlockedOfficialUrl } = require('./lib/official-url-discovery');
+const { isBlockedOfficialUrl, officialUrlOffMarketCity } = require('./lib/official-url-discovery');
 
 // Notion 362637c5-416f-8174 — sentinel file consumed by .github/actions/push-core-data
 // to refuse pushing when validation failed. The composite action used `if: always()`
@@ -724,6 +724,16 @@ function validateOfficialUrls(shows) {
     error(`Show "${show.title}" (${show.id}) has a blocked officialUrl: ${show.officialUrl}. Use the show's own site, a known venue site or null.`);
   }
   if (blocked === 0) ok('No blocked official URLs (known venue fallbacks allowed)');
+  // BRO-8764: advisory (CLAUDE.md section 19). A NY/London show whose officialUrl path names another
+  // city is another production's page (To The Playground carried a Nashville play space's).
+  let offMarket = 0;
+  for (const show of shows) {
+    const city = officialUrlOffMarketCity(show.officialUrl, show);
+    if (!city) continue;
+    offMarket++;
+    warn(`Show "${show.title}" (${show.id}) officialUrl names another city (${city}): ${show.officialUrl}. Use this production's own or venue page, or null.`);
+  }
+  if (offMarket === 0) ok('No official URLs naming another city');
 }
 
 function validateStatus(shows) {
