@@ -1,21 +1,26 @@
 {
-  "updatedAt": "2026-12-04T13:33:59.821Z",
-  "processed": 341,
-  "failed": 147,
-  "successRate": "69.9%",
+  "updatedAt": "2026-12-04T14:06:36.785Z",
+  "processed": 403,
+  "failed": 204,
+  "successRate": "66.4%",
   "tierBreakdown": {
-    "playwright": 224,
+    "playwright": 252,
     "amp": 0,
     "browserbase": 4,
     "directCookies": 0,
-    "scrapingdog": 25,
+    "scrapingdog": 33,
     "scrapingbee": 0,
     "brightdata": 15,
-    "archiveToday": 27,
-    "archive": 78
+    "archiveToday": 30,
+    "archive": 109
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 0,
   "recentActivity": [
+    {
+      "t": "2026-12-04T11:09:51.589Z",
+      "event": "bb-cookie-inject",
+      "domain": "variety.com"
+    },
     {
       "t": "2026-12-04T11:18:09.000Z",
       "event": "bb-session",
@@ -122,12 +127,6 @@
       "event": "bb-session",
       "session": "4254096c",
       "url": "https://www.hollywoodreporter.com/lifestyle/arts/dua-lipa-amy-poehler-bowen-yang"
-    },
-    {
-      "t": "2026-12-04T13:14:16.069Z",
-      "event": "bb-session",
-      "session": "f2ffc21b",
-      "url": "https://bachtrack.com/de_DE/review-samson-dalila-hilley-akhmetshina-metropolitan"
     }
   ]
 }
