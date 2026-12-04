@@ -1,7 +1,16 @@
 {
   "_comment": "Outlets seen on included reviews that the rebuild REFUSED to auto-register (BRO-4370): no resolvable domain, a critic name, or a domain collision. Resolve by adding the outlet to data/outlet-registry.json with a domain, merging it into the right outlet, or fixing the review files; the rebuild prunes resolved rows on its next run.",
-  "updatedAt": "2026-12-03T04:06:03.934Z",
+  "updatedAt": "2026-12-04T06:28:38.656Z",
   "staged": [
+    {
+      "outletId": "insidecroydon",
+      "reason": "name-unresolved",
+      "domainHint": "insidecroydon.com",
+      "reviewCount": 1,
+      "exampleShowId": "peter-pan-off-west-end-2026",
+      "firstSeenAt": "2026-12-04T06:28:38.655Z",
+      "lastSeenAt": "2026-12-04T06:28:38.655Z"
+    },
     {
       "outletId": "marciesandsrealtor",
       "reason": "name-unresolved",
@@ -9,7 +18,7 @@
       "reviewCount": 1,
       "exampleShowId": "the-outsiders-tour-2025",
       "firstSeenAt": "2026-11-27T15:15:44.513Z",
-      "lastSeenAt": "2026-12-03T04:06:03.934Z"
+      "lastSeenAt": "2026-12-04T06:28:38.655Z"
     },
     {
       "outletId": "thebuffalohive",
@@ -18,7 +27,16 @@
       "reviewCount": 1,
       "exampleShowId": "kimberly-akimbo-tour-2024",
       "firstSeenAt": "2026-11-30T16:27:13.862Z",
-      "lastSeenAt": "2026-12-03T04:06:03.934Z"
+      "lastSeenAt": "2026-12-04T06:28:38.655Z"
+    },
+    {
+      "outletId": "thisisallthings",
+      "reason": "name-unresolved",
+      "domainHint": "thisisallthings.com",
+      "reviewCount": 1,
+      "exampleShowId": "peter-pan-off-west-end-2026",
+      "firstSeenAt": "2026-12-04T06:28:38.655Z",
+      "lastSeenAt": "2026-12-04T06:28:38.655Z"
     }
   ]
 }
