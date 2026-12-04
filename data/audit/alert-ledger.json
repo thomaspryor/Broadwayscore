@@ -38117,7 +38117,7 @@
       "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/critic-spelling-duplicates-live-data.test.mjs::reviews.json: no NEW critic page split by a byline spelling variant": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: reviews.json: no NEW critic page split by a byline spelling variant (tests/unit/critic-spelling-duplicates-live-data.test.mjs)",
       "firstSeen": "2026-11-06T04:56:22.650Z",
@@ -38129,7 +38129,9 @@
       "notifyCount": 19,
       "cardId": null,
       "linearIdentifier": "BRO-7855",
-      "silentRefires": 3
+      "silentRefires": 3,
+      "resolvedAt": "2026-12-04T17:34:56.700Z",
+      "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -39390,7 +39392,7 @@
       "resolvedAt": "2026-11-08T10:15:43.140Z"
     },
     "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
       "firstSeen": "2026-11-08T11:49:18.462Z",
@@ -39403,7 +39405,9 @@
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 15,
-      "sweptTracker": "BRO-8639"
+      "sweptTracker": "BRO-8639",
+      "resolvedAt": "2026-12-04T17:34:56.733Z",
+      "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its raw name (BRO-7047)": {
       "status": "resolved",
@@ -42497,21 +42501,18 @@
       "resolveReason": "BRO-6082: no automated path left; reported on the digest FYI line"
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a gap (BRO-7199)": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a gap (BRO-7199) (tests/unit/opening-night-lane-sources.test.mjs)",
       "firstSeen": "2026-11-11T15:05:44.026Z",
-      "incidentOpenedAt": "2026-11-29T08:21:13.136Z",
+      "incidentOpenedAt": "2026-12-04T17:33:56.314Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T21:17:15.607Z",
-      "lastNotifiedAt": "2026-11-30T15:32:46.101Z",
-      "lastSurfacedAt": "2026-11-30T15:32:46.101Z",
-      "notifyCount": 7,
+      "lastSeen": "2026-12-04T17:33:56.314Z",
+      "lastNotifiedAt": "2026-12-04T17:33:56.314Z",
+      "lastSurfacedAt": "2026-12-04T17:33:56.314Z",
+      "notifyCount": 8,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 2,
-      "resolvedAt": "2026-11-30T21:59:25.109Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": null
     },
     "land:land/bro-7373-cost": {
       "status": "open",
@@ -49571,13 +49572,12 @@
       "firstSeen": "2026-11-23T14:53:31.566Z",
       "incidentOpenedAt": "2026-11-23T14:53:31.566Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-03T15:08:32.478Z",
-      "lastNotifiedAt": "2026-12-03T04:10:31.105Z",
-      "lastSurfacedAt": "2026-12-03T04:10:31.105Z",
-      "notifyCount": 10,
+      "lastSeen": "2026-12-04T17:33:56.355Z",
+      "lastNotifiedAt": "2026-12-04T17:33:56.355Z",
+      "lastSurfacedAt": "2026-12-04T17:33:56.355Z",
+      "notifyCount": 11,
       "cardId": null,
-      "linearIdentifier": "BRO-8344",
-      "silentRefires": 3
+      "linearIdentifier": "BRO-8344"
     },
     "land:land/bro-8150-fn-size-guard": {
       "status": "resolved",
@@ -52780,13 +52780,12 @@
       "firstSeen": "2026-11-29T01:27:33.964Z",
       "incidentOpenedAt": "2026-11-29T01:27:33.964Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-03T15:08:31.649Z",
-      "lastNotifiedAt": "2026-12-03T04:10:30.905Z",
+      "lastSeen": "2026-12-04T17:33:55.915Z",
+      "lastNotifiedAt": "2026-12-04T17:33:55.915Z",
       "lastSurfacedAt": "2026-12-01T15:13:18.959Z",
-      "notifyCount": 5,
+      "notifyCount": 6,
       "cardId": null,
-      "linearIdentifier": "BRO-8608",
-      "silentRefires": 3
+      "linearIdentifier": "BRO-8608"
     },
     "live-data-test:tests/unit/tour-runtime-coverage.test.mjs::every national tour has a runtime, or is a documented gap": {
       "status": "resolved",
@@ -53371,18 +53370,17 @@
     },
     "live-data-test:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source": {
       "status": "open",
-      "disposition": "auto",
+      "disposition": "digest",
       "title": "Live-data test failing: each current or upcoming off-West-End venue has its own source (tests/unit/london-venue-source-coverage.test.mjs)",
       "firstSeen": "2026-11-30T21:59:24.931Z",
       "incidentOpenedAt": "2026-11-30T21:59:24.931Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-03T15:08:32.420Z",
-      "lastNotifiedAt": "2026-12-03T10:50:27.410Z",
+      "lastSeen": "2026-12-04T17:33:56.097Z",
+      "lastNotifiedAt": "2026-12-04T17:33:56.097Z",
       "lastSurfacedAt": "2026-12-03T10:50:27.410Z",
-      "notifyCount": 4,
+      "notifyCount": 5,
       "cardId": null,
-      "linearIdentifier": "BRO-8724",
-      "silentRefires": 1
+      "linearIdentifier": "BRO-8724"
     },
     "tour-page-audit:stops-after-closing": {
       "status": "resolved",
@@ -53635,18 +53633,17 @@
     },
     "live-data-test:tests/unit/broadway-fantasy-league.test.mjs::has ~40-55 draftable shows": {
       "status": "open",
-      "disposition": "digest",
+      "disposition": "auto",
       "title": "Live-data test failing: has ~40-55 draftable shows (tests/unit/broadway-fantasy-league.test.mjs)",
       "firstSeen": "2026-12-01T11:13:53.851Z",
       "incidentOpenedAt": "2026-12-01T11:13:53.851Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-03T15:08:31.587Z",
-      "lastNotifiedAt": "2026-12-03T04:10:30.866Z",
-      "lastSurfacedAt": "2026-12-03T04:10:30.866Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-04T17:33:49.301Z",
+      "lastNotifiedAt": "2026-12-04T17:33:49.301Z",
+      "lastSurfacedAt": "2026-12-04T17:33:49.301Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 3
+      "linearIdentifier": "BRO-8777"
     },
     "pending-unrecoverable:the-jungle-book-west-end-2026": {
       "status": "resolved",
@@ -54625,13 +54622,12 @@
       "firstSeen": "2026-12-03T04:10:31.087Z",
       "incidentOpenedAt": "2026-12-03T04:10:31.087Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-03T15:08:32.450Z",
-      "lastNotifiedAt": "2026-12-03T04:10:31.087Z",
-      "lastSurfacedAt": "2026-12-03T04:10:31.087Z",
-      "notifyCount": 1,
+      "lastSeen": "2026-12-04T17:33:56.334Z",
+      "lastNotifiedAt": "2026-12-04T17:33:56.334Z",
+      "lastSurfacedAt": "2026-12-04T17:33:56.334Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 3
+      "linearIdentifier": null
     },
     "land-preexisting:tests/unit/serp-discovery-backfill.test.mjs::rosie-odonnell-common-knowledge-off-broadway-2026 keeps#3449a5b695": {
       "status": "open",
@@ -55000,13 +54996,13 @@
       "firstSeen": "2026-12-04T05:49:35.336Z",
       "incidentOpenedAt": "2026-12-04T05:49:35.336Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-04T12:49:07.902Z",
+      "lastSeen": "2026-12-04T17:33:49.279Z",
       "lastNotifiedAt": "2026-12-04T05:49:35.336Z",
       "lastSurfacedAt": "2026-12-04T05:49:35.336Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/codex-bro-8750": {
       "status": "open",
