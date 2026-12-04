@@ -40,6 +40,8 @@ test('extractor finds the strict-audit-alerts hint fields (not vacuous)', () => 
   assert.ok(fields.has('wrongProduction'), 'review-edit=<file>:wrongProduction hint not extracted');
   const top = fs.readFileSync(path.join(ROOT, 'scripts/audit-cross-show-url-flags.js'), 'utf8');
   assert.ok(extractHintFields(top).some((h) => h.field === 'wrongProduction'), 'top-level script hint not extracted');
+  const via = fs.readFileSync(path.join(ROOT, 'scripts/lib/url-place-included-alert.js'), 'utf8');
+  assert.ok(extractHintFields(via).some((h) => h.field === 'wrongProduction'), '"set <field> via a pending-fix plan" hint not extracted');
 });
 
 test('every field a fix-plan hint names is in REVIEW_TEXT_EDITABLE_FIELDS', () => {
@@ -64,6 +66,18 @@ test('placeholders and unrelated prose are not treated as fields', () => {
     '// Ops should set recouped=true once Variety confirms.',
     "hint: 'If the flag is right, set heldOutFlagStands=true through a fix plan.'",
     '// a hint written as `set wrongShowManualClear=true` through a fix plan',
+    '',
+    "hint: 'Set the flag with a fix plan: node scripts/new-fix-plan.js ' +",
+    "  '--review-edit=\"my-show/outlet critic.json:spacedFileField=true\"',",
+    '',
+    '// Set up a fix plan, then set it via the plan.',
+    '// Wrong total: set recouped=true through a fix plan using --commercial-edit=show.recouped=true',
+    '',
+    '// Another production: Set wrappedField=true on that file',
+    '// through a fix plan.',
   ].join('\n');
-  assert.deepEqual(extractHintFields(src).map((h) => h.field), ['heldOutFlagStands', 'wrongShowManualClear']);
+  assert.deepEqual(
+    extractHintFields(src).map((h) => h.field).sort(),
+    ['heldOutFlagStands', 'spacedFileField', 'wrappedField', 'wrongShowManualClear'],
+  );
 });
