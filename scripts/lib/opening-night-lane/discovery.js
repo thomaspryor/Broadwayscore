@@ -85,8 +85,8 @@ const MAX_DIRECT_FEEDS_PER_PASS = 18;
 // in every 2026-11-03 shadow, while they answer from anywhere else) is read through Bright Data instead, then rests at
 // least this many passes (10 minutes or more: with more direct feeds than one pass's window each is in every other pass's window). A feed
 // Bright Data also fails PAID_FEED_MAX_FAILS times in a row stops paying, and one run pays for at most PAID_FEED_RUN_MAX
-// such reads, so a degraded runner network cannot run the night's Bright Data reserve down. An HTTP refusal (403, 404)
-// or challenge page stays free and unfound, as before (BRO-6872). Certificate errors also read as "fetch failed".
+// such reads, so a degraded runner network cannot run the night's Bright Data reserve down. HTTP refusals and challenge
+// pages stay free except for feeds explicitly opted in after a confirmed 403. Certificate errors also read as "fetch failed".
 const PAID_FEED_REST_PASSES = 5;
 const PAID_FEED_MAX_FAILS = 3;
 const PAID_FEED_RUN_MAX = 90;
@@ -787,17 +787,19 @@ function rssAdapter({ feeds, matchOpts } = {}) {
   return {
     name: 'rss', kind: 'feed', phase: 'cheap',
     async discover({ show, night, fetchText, slowFetchText, health = NOOP_HEALTH }) {
-      const readDirectFeed = async (url) => {
+      const readDirectFeed = async (feed) => {
+        const { url } = feed;
         try {
           return await fetchText(url, { directOnly: true });
         } catch (e) {
           const p = paid.get(url) || { at: -Infinity, fails: 0 };
-          if (unreachableFromRunner(e) && pass - p.at < PAID_FEED_REST_PASSES && p.fails === 0) {
+          const retryable = unreachableFromRunner(e) || (feed.retryBlocked && /^Direct fetch failed: 403\b/.test(String(e.message || '')));
+          if (retryable && pass - p.at < PAID_FEED_REST_PASSES && p.fails === 0) {
             // BRO-7779 ship-check: a direct-only feed served by its paid read (resting between paid reads) is not a failing
             // source. Recording these would end and restart a failure streak every PAID_FEED_REST_PASSES passes.
             const rest = new Error(`resting between paid reads: ${(e && e.message) || e}`); rest.paidResting = true; throw rest;
           }
-          if (!unreachableFromRunner(e) || pass - p.at < PAID_FEED_REST_PASSES || p.fails >= PAID_FEED_MAX_FAILS || paidReads >= PAID_FEED_RUN_MAX) throw e;
+          if (!retryable || pass - p.at < PAID_FEED_REST_PASSES || p.fails >= PAID_FEED_MAX_FAILS || paidReads >= PAID_FEED_RUN_MAX) throw e;
           p.at = pass; paidReads += 1; paid.set(url, p);
           // Bright Data can take longer than the cheap 15 s cap, and a read cut off there is billed all the same.
           try {
@@ -832,7 +834,7 @@ function rssAdapter({ feeds, matchOpts } = {}) {
       };
       // Side by side: one after another, a dozen slow feeds could use up the pass deadline and starve the date checks that
       // run after the adapters (ship-check). A dead feed never hides the others.
-      const bodies = await Promise.allSettled(batch.map((feed) => (feed.directOnly ? readDirectFeed(feed.url) : readChainFeed(feed.url))));
+      const bodies = await Promise.allSettled(batch.map((feed) => (feed.directOnly ? readDirectFeed(feed) : readChainFeed(feed.url))));
       const mo = matchOpts || laneMatchOpts();
       const budget = nearMissBudget();
       for (const [i, feed] of batch.entries()) {
