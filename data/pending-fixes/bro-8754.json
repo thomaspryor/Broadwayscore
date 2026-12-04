@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8754",
   "planId": "e10cbf2d-6b93-46b7-91c7-3417ec306385",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-04T08:22:38.031Z",
   "submitter": {
     "name": null,
@@ -23,5 +23,14 @@
         "description": "nero-off-west-end-2026/timeout-london--andrzej-lukowski.json: originalScore"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-04T08:40:11.236Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "nero-off-west-end-2026/timeout-london--andrzej-lukowski.json originalScore: null -> \"3/5\" (retracted originalScoreNormalized, originalScoreSource, scoreSource)"
+    }
+  ],
+  "executedIn": "ci"
 }
