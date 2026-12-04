@@ -517,3 +517,12 @@ test('BRO-8753 demoteOldProductionGaps: fetches are capped; gaps past the cap st
   assert.equal(calls, 2);
   assert.deepEqual(out.map(c => c.state), ['excluded', 'excluded', 'gap']);
 });
+
+test('BRO-8753 demoteOldProductionGaps: an unreadable or undated page stays a gap (fetch throws, null date)', async () => {
+  const { demoteOldProductionGaps } = require('./coverage-adversarial-probe.js');
+  const { oldProductionReviewReason } = require('./review-guards.js');
+  const show = { id: 'x', openingDate: '2026-11-21' };
+  const gap = [{ url: 'https://example.invalid/x', state: 'gap', reason: null }];
+  assert.equal((await demoteOldProductionGaps(gap, show, async () => { throw new Error('boom'); }, oldProductionReviewReason))[0].state, 'gap');
+  assert.equal((await demoteOldProductionGaps(gap, show, async () => null, oldProductionReviewReason))[0].state, 'gap');
+});
