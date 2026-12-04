@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([{ id: 'julie-west-end-2018', title: 'Julie' }]));
 const { createUrlFindPool, urlFindConcurrency, urlFindLookahead, inPlaceMethodBudgets } = require('./gap-url-find-pool.js');
 const UF = require('./gap-url-find.js');
 const PO = require('./gap-plan-order.js');
