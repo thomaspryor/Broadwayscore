@@ -207,23 +207,49 @@ const MIN_REMAINING_MS_TO_START = STUBHUB_FETCH_TIERS.length * TIER_TIMEOUT_MS +
 /**
  * The URL to store after a fetch, or null to keep the stored link.
  * A redirect to this show's own page is written back so the next run fetches
- * it directly (a redirected fetch took 18-24s vs ~1s, every night). Not when
- * the page listed only another act's music events (The Devil Wears Prada's
- * performer page is shared with the band): that link needs a human (BRO-8716).
+ * it directly (a redirected fetch took 18-24s vs ~1s, every night). Only when
+ * the served page lists at least one event in this show's city (reason
+ * 'priced', 'no-priced-event' or 'wrong-currency'): a slug match alone is weak
+ * evidence (a shell page with no events, a page of another act's music
+ * events such as The Devil Wears Prada band, a page for another city). The
+ * served URL is kept as served (host and query), minus a fragment and a
+ * trailing slash (BRO-8716).
  * @param {{verdict: string, servedUrl: string|null}} pageVerdict - classifyStubhubPage() result
  * @param {string} [priceReason] - extractShowPrice() reason
  */
+const REWRITE_EVIDENCE = new Set(['priced', 'no-priced-event', 'wrong-currency']);
 function redirectRewrite(pageVerdict, priceReason) {
   if (!pageVerdict || pageVerdict.verdict !== 'redirect-same-show') return null;
-  if (priceReason === 'other-act-events') return null;
-  const parsed = parseStubhubEventUrl(pageVerdict.servedUrl);
-  if (!parsed) return null;
-  return `https://www.stubhub.com${parsed.path.replace(/\/$/, '')}`;
+  if (!REWRITE_EVIDENCE.has(priceReason)) return null;
+  if (!parseStubhubEventUrl(pageVerdict.servedUrl)) return null;
+  const u = new URL(pageVerdict.servedUrl);
+  u.hash = '';
+  u.pathname = u.pathname.replace(/\/+$/, '') || '/';
+  return u.href;
 }
+
+/**
+ * Resolve `promise`, or reject after `ms`. The providers' 45s timeouts are
+ * socket-idle timeouts, so a response that trickles can run past them; a
+ * show must still end inside MIN_REMAINING_MS_TO_START or the 5-minute step
+ * cap kills the run before shows.json is saved (BRO-8716).
+ */
+function withDeadline(promise, ms, label = 'fetch') {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`${label} exceeded ${Math.round(ms / 1000)}s deadline`)), ms); }),
+  ]).finally(() => clearTimeout(timer));
+}
+
+// Hard per-show fetch deadline: the two tiers' timeouts.
+const FETCH_DEADLINE_MS = STUBHUB_FETCH_TIERS.length * TIER_TIMEOUT_MS;
 
 module.exports = {
   STUBHUB_FETCH_TIERS,
   MIN_REMAINING_MS_TO_START,
+  FETCH_DEADLINE_MS,
+  withDeadline,
   redirectRewrite,
   MARKET_EVENTS,
   stubhubSearchUrl,

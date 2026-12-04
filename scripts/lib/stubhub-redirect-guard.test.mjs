@@ -185,6 +185,13 @@ test('a same-show redirect is written back to the served page so the next run sk
   });
   assert.equal(v.verdict, 'redirect-same-show');
   assert.equal(guard.redirectRewrite(v, 'no-priced-event'), 'https://www.stubhub.com/mamma-mia-the-musical-tickets/grouping/43394');
+  // host and query are kept as served
+  const uk = classifyStubhubPage({
+    storedUrl: 'https://www.stubhub.co.uk/mamma-mia-tickets/performer/1',
+    title: 'Mamma Mia!',
+    html: page({ canonical: 'https://www.stubhub.co.uk/mamma-mia-the-musical-tickets/grouping/43394/?quantity=2#x' }),
+  });
+  assert.equal(guard.redirectRewrite(uk, 'priced'), 'https://www.stubhub.co.uk/mamma-mia-the-musical-tickets/grouping/43394?quantity=2');
 });
 
 test('no write-back for the same page, another act, or a page of another act\'s music events', () => {
@@ -201,4 +208,16 @@ test('no write-back for the same page, another act, or a page of another act\'s 
   });
   assert.equal(prada.verdict, 'redirect-same-show');
   assert.equal(guard.redirectRewrite(prada, 'other-act-events'), null);
+  // a slug match with no event in this show's city is not enough evidence
+  for (const reason of ['no-events', 'no-event-in-city', 'unknown-market', undefined]) {
+    assert.equal(guard.redirectRewrite(prada, reason), null, String(reason));
+  }
+});
+
+test('a fetch that outlives its deadline fails that show instead of the whole run', async () => {
+  assert.ok(guard.FETCH_DEADLINE_MS + 10_000 <= guard.MIN_REMAINING_MS_TO_START);
+  await assert.rejects(guard.withDeadline(new Promise(() => {}), 20, 'StubHub fetch'), /exceeded/);
+  assert.equal(await guard.withDeadline(Promise.resolve('ok'), 1000), 'ok');
+  const src = readFileSync(new URL('../enrich-stubhub-prices.js', import.meta.url), 'utf8');
+  assert.match(src, /withDeadline\(fetchPage\(/);
 });

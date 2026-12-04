@@ -20,7 +20,7 @@ const { loadShows, saveShows } = require('./lib/shows-write-guard');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 const { rotateDaily } = require('./lib/run-rotation');
-const { classifyStubhubPage, slugMatchesTitle, extractShowPrice, stubhubSearchUrl, redirectRewrite, STUBHUB_FETCH_TIERS, MIN_REMAINING_MS_TO_START } = require('./lib/stubhub-redirect-guard');
+const { classifyStubhubPage, slugMatchesTitle, extractShowPrice, stubhubSearchUrl, redirectRewrite, withDeadline, FETCH_DEADLINE_MS, STUBHUB_FETCH_TIERS, MIN_REMAINING_MS_TO_START } = require('./lib/stubhub-redirect-guard');
 
 // The 4-min nightly budget finishes as few as 4 shows (BRO-8698), so each day
 // starts ~4 shows further on: every show is near the front within about 11
@@ -128,7 +128,7 @@ async function main() {
       // guard refused each one and retried every paid provider for the same
       // deterministic redirect. Take the first page served and judge it with
       // the StubHub guard instead: no provider cascade (BRO-8716).
-      const result = await fetchPage(shLink.url, { skipVerify: true, tiers: STUBHUB_FETCH_TIERS });
+      const result = await withDeadline(fetchPage(shLink.url, { skipVerify: true, tiers: STUBHUB_FETCH_TIERS }), FETCH_DEADLINE_MS, 'StubHub fetch');
       const html = typeof result === 'string' ? result : result?.content || '';
       const verdict = classifyStubhubPage({ storedUrl: shLink.url, title: show.title, html, finalUrl: result?.finalUrl });
       if (!verdict.ok) {
@@ -249,12 +249,12 @@ async function main() {
   console.log(`Unchanged: ${skipped}`);
   console.log(`No price in city: ${noPrice} (stale prices cleared: ${cleared})`);
   console.log(`Wrong links replaced by a StubHub search: ${repaired}`);
-  console.log(`Redirected links updated to the served page: ${linksUpdated}`);
+  console.log(`Redirected links ${DRY_RUN ? 'that would be ' : ''}updated to the served page: ${linksUpdated}`);
   console.log(`Failed: ${failed}`);
   // Stored links StubHub redirects (update the link to the served URL) and
   // links that are not this show (remove them). One line each so the nightly
   // log is the audit list (BRO-8716).
-  for (const r of redirects) console.log(`REDIRECT ${r.id}${r.applied ? ' (link updated)' : ''}: ${r.url} -> ${r.servedUrl}`);
+  for (const r of redirects) console.log(`REDIRECT ${r.id}${r.applied ? (DRY_RUN ? ' (link would be updated)' : ' (link updated)') : ''}: ${r.url} -> ${r.servedUrl}`);
   for (const w of wrongLinks) console.log(`WRONG-LINK ${w.id}${w.applied ? '' : w.suspect ? ' (suspect, not replaced: check by hand)' : ' (not replaced: repair cap reached)'}: ${w.url}${w.servedUrl ? ' -> ' + w.servedUrl : ''}`);
 
   if (!DRY_RUN && (updated > 0 || cleared > 0 || repaired > 0 || linksUpdated > 0)) {
