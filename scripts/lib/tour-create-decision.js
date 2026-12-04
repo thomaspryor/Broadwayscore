@@ -60,6 +60,26 @@ function candidateRoundupUrl(candidate, ledgerRows = []) {
  * (skip-event / -aggregator / -template / -company / -nothing-running come
  * from the page, before a candidate exists: tour-discovery.js runningTourCandidate.)
  */
+/**
+ * A person named this parent for this Tours To You page in
+ * data/tour-page-classes.json, so a title shared by several works is no reason
+ * to refuse it (BRO-8751). Used by the decision and by the write-time recheck.
+ */
+function isParentPinned(slug, parent, overrides) {
+  const pin = slug && parent ? (overrides || {})[slug] : null;
+  return !!pin && pin.class === 'production' && pin.parentId === parent.id;
+}
+
+/**
+ * A person classified this page as a standalone production (an override with
+ * no parentId): they decided it is none of the tracked productions of its
+ * title, which is exactly what allowStandaloneOverExisting asks for (BRO-8751).
+ */
+function isStandalonePinned(slug, overrides) {
+  const pin = slug ? (overrides || {})[slug] : null;
+  return !!pin && pin.class === 'production' && !pin.parentId;
+}
+
 function decideTourCreation({
   candidate: c, parent = null, shows, scheduleUrl, html, wikiText = '', classifyWiki = null, roundupUrl = null,
   retiredIds = null, tourSchedules = {}, now = new Date(), overrides = {}, allowStandaloneOverExisting = false,
@@ -101,9 +121,9 @@ function decideTourCreation({
   if (!decision.problem && tooFewStops(decision.segmentRows)) { decision.problem = `only ${decision.segmentRows.length} engagements: a regional co-production or a limited run, not a national tour`; kind = 'skip-too-few-stops'; }
   const knownEnds = found ? (cand.predecessorEnds || null) : null;
   const standalone = parent ? {} : { title: cand.title, type: PRODUCTION_TYPES.includes(cand.type) ? cand.type : null };
-  const pin = cand.tourScheduleSlug && (overrides || {})[cand.tourScheduleSlug];
-  const parentPinned = !!parent && !!pin && pin.class === 'production' && pin.parentId === parent.id;
-  let built = buildTourEntry({ parent, parentPinned, ...standalone, allowStandaloneOverExisting, shows, decision, roundupUrl, scheduleUrl, retiredIds, knownEnds, now });
+  const parentPinned = isParentPinned(cand.tourScheduleSlug, parent, overrides);
+  const allowOver = allowStandaloneOverExisting || (!parent && isStandalonePinned(cand.tourScheduleSlug, overrides));
+  let built = buildTourEntry({ parent, parentPinned, ...standalone, allowStandaloneOverExisting: allowOver, shows, decision, roundupUrl, scheduleUrl, retiredIds, knownEnds, now });
   if (built.entry) {
     const thin = nonBroadwayEvidenceProblem(parent, decision);
     if (thin) built = { skip: thin };
@@ -115,4 +135,4 @@ function decideTourCreation({
   };
 }
 
-module.exports = { FRESH_LAUNCH_DAYS, NON_BROADWAY_MIN_CITIES, CONFIRMED_LAUNCH_SOURCES, nonBroadwayEvidenceProblem, candidateRoundupUrl, decideTourCreation };
+module.exports = { isParentPinned, isStandalonePinned, FRESH_LAUNCH_DAYS, NON_BROADWAY_MIN_CITIES, CONFIRMED_LAUNCH_SOURCES, nonBroadwayEvidenceProblem, candidateRoundupUrl, decideTourCreation };

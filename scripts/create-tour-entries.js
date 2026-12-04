@@ -52,9 +52,9 @@ const { toursOfTitle } = require('./lib/tour-family');
 const { writeClosingDate } = require('./lib/closing-date-guard');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 const { openTourCandidates, recordTourCandidates, candidateParentId, sortForCreate, applyTourCreationResults } = require('./lib/tour-roundup-candidate');
-const { buildTourEntry } = require('./lib/tour-entry');
+const { buildTourEntry, scheduleSlugOf } = require('./lib/tour-entry');
 const { newRowDuplicate } = require('./lib/add-show-action');
-const { decideTourCreation, candidateRoundupUrl } = require('./lib/tour-create-decision');
+const { decideTourCreation, candidateRoundupUrl, isParentPinned, isStandalonePinned } = require('./lib/tour-create-decision');
 const { loadTourPageClasses } = require('./lib/tour-page-class');
 const { duplicateOfCandidate } = require('./lib/shows-duplicate-rule');
 const { createShowsWriteGuard } = require('./lib/shows-write-guard');
@@ -245,7 +245,7 @@ async function main() {
       const parentNow = r.parentId ? snapshot.shows.find(s => s.id === r.parentId) : null;
       // A parent that has gone since is not a reason to fall back to a standalone entry for the same tour.
       if (r.parentId && !parentNow) { console.log(`  ${r.entry.id} skipped under lock: parent ${r.parentId} is gone`); continue; }
-      const recheck = buildTourEntry({ parent: parentNow || null, ...(parentNow ? {} : { title: r.title, type: r.type }), shows: snapshot.shows, decision: { write: { openingDate: r.entry.openingDate, closingDate: r.entry.closingDate }, notes: r.notes, launchSource: r.launchSource }, roundupUrl: r.roundupUrl, scheduleUrl: r.scheduleUrl, retiredIds, knownEnds: r.knownEnds });
+      const recheck = buildTourEntry({ parent: parentNow || null, parentPinned: isParentPinned(scheduleSlugOf(r.scheduleUrl), parentNow, overrides), ...(parentNow ? {} : { title: r.title, type: r.type, allowStandaloneOverExisting: isStandalonePinned(scheduleSlugOf(r.scheduleUrl), overrides) }), shows: snapshot.shows, decision: { write: { openingDate: r.entry.openingDate, closingDate: r.entry.closingDate }, notes: r.notes, launchSource: r.launchSource }, roundupUrl: r.roundupUrl, scheduleUrl: r.scheduleUrl, retiredIds, knownEnds: r.knownEnds });
       if (recheck.skip) { console.log(`  ${r.entry.id} skipped under lock: ${recheck.skip}`); continue; }
       // BRO-5791: ticket-identity gate (a tour and its parent are a declared pair).
       const dupOf = newRowDuplicate(snapshot.shows, r.entry, [r.parentId, r.entry.tourOf], { ticketOnly: true });

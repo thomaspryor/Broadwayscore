@@ -69,3 +69,39 @@ test('the real override file is valid and settles the real A Christmas Carol row
   const shows = JSON.parse(fs.readFileSync('data/shows.json', 'utf8')).shows;
   assert.deepEqual(openTourCandidates(rows, shows, { overrides }).map(r => r.key), []);
 });
+
+test('an override naming an untracked parent keeps the old row (no replacement could be found)', () => {
+  const o = { 'carol-page': { class: 'production', parentId: 'typo-2099' } };
+  assert.equal(supersededByPageOverride(ROW, o, SHOWS), false);
+  assert.equal(openTourCandidates([ROW], SHOWS, { overrides: o }).length, 1);
+});
+
+test('the write-time recheck pins the same parent the decision did', () => {
+  const { isParentPinned } = require('../../scripts/lib/tour-create-decision.js');
+  const o = { 'carol-page': { class: 'production', parentId: 'carol-mays-2022' } };
+  assert.equal(isParentPinned('carol-page', SHOWS[0], o), true);
+  assert.equal(isParentPinned('carol-page', SHOWS[1], o), false);
+  assert.equal(isParentPinned('carol-page', null, o), false);
+  assert.equal(isParentPinned(null, SHOWS[0], o), false);
+  // create-tour-entries.js must pass it to its under-lock buildTourEntry, or a
+  // pinned tour decided 'create' is refused at the write.
+  const src = fs.readFileSync('scripts/create-tour-entries.js', 'utf8');
+  assert.match(src, /const recheck = buildTourEntry\(\{[^\n]*parentPinned: isParentPinned\(/);
+});
+
+test('a standalone override is a person deciding the page is none of the same-title productions', () => {
+  const { isStandalonePinned } = require('../../scripts/lib/tour-create-decision.js');
+  assert.equal(isStandalonePinned('carol-page', { 'carol-page': { class: 'production', title: 'X', type: 'play' } }), true);
+  assert.equal(isStandalonePinned('carol-page', { 'carol-page': { class: 'production', parentId: 'carol-mays-2022' } }), false);
+  assert.equal(isStandalonePinned('carol-page', { 'carol-page': { class: 'event' } }), false);
+  assert.equal(isStandalonePinned('carol-page', {}), false);
+  // A tracked regional production shares the standalone title (the real case:
+  // Commonwealth Shakespeare's "Charles Dickens' A Christmas Carol" in Boston).
+  const shows = [...SHOWS, { id: 'cdcc-regional-2026', title: "Charles Dickens' A Christmas Carol", type: 'play', category: 'regional' }];
+  const cand = { key: 'page:carol-page:2026-11-29', source: 'tourstoyou', title: "Charles Dickens' A Christmas Carol", type: 'play', pageClass: 'production', tourScheduleSlug: 'carol-page', segmentStart: '2026-11-29' };
+  const decide = overrides => decideTourCreation({ candidate: cand, parent: null, shows, scheduleUrl: ROW.url, html: '', overrides }).reason;
+  assert.match(decide({}), /already has non-tour production/);
+  assert.doesNotMatch(decide({ 'carol-page': { class: 'production', title: cand.title, type: 'play' } }), /already has non-tour production/);
+  const src = fs.readFileSync('scripts/create-tour-entries.js', 'utf8');
+  assert.match(src, /const recheck = buildTourEntry\(\{[^\n]*allowStandaloneOverExisting: isStandalonePinned\(/);
+});

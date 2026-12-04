@@ -341,12 +341,15 @@ function resolveStaleTourCandidateConditions(openKeys, ledger, router, candidate
  * and re-filed its card each time its alert key changed (A Christmas Carol:
  * three cards in 30 days, BRO-8751). Pure.
  */
-function supersededByPageOverride(row, overrides) {
+function supersededByPageOverride(row, overrides, shows = null) {
   if (!row || row.source !== 'tourstoyou' || !row.tourScheduleSlug) return false;
   const slug = String(row.tourScheduleSlug);
   const o = (overrides || {})[slug] || (overrides || {})[slug.toLowerCase()];
   if (!o || typeof o !== 'object') return false;
   if (o.class !== 'production') return true;
+  // An override naming a parent that is not tracked (a typo, a retired id)
+  // yields no replacement row, since discovery refuses it: keep the old row.
+  if (o.parentId && shows && !shows.some(s => s.id === o.parentId)) return false;
   return (o.parentId || null) !== (candidateParentId(row) || null);
 }
 
@@ -367,7 +370,7 @@ function openTourCandidates(rows, shows, options = {}) {
   const overrides = options.overrides || require('./tour-page-class').loadTourPageClasses();
   return (rows || []).filter(r => {
     if (retiredTourCandidateId(r, shows, options)) return false;
-    if (supersededByPageOverride(r, overrides)) return false;
+    if (supersededByPageOverride(r, overrides, shows)) return false;
     if (r.createdTourId) return false; // create-tour-entries.js made its entry (BRO-4262)
     if (String(r.key || '').startsWith('roundup:')) return false;
     // create-tour-entries.js read the page's Wikipedia infobox and found it is no stage production.
