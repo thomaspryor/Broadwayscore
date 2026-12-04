@@ -1,26 +1,26 @@
 {
-  "generatedAt": "2026-12-03T22:51:51.151Z",
+  "generatedAt": "2026-12-04T06:17:05.381Z",
   "phase": "done",
   "days": 21,
-  "shows": 74,
+  "shows": 72,
   "sources": {
     "theatermania": {
-      "queries": 33,
-      "listed": 11,
+      "queries": 32,
+      "listed": 12,
       "errors": 0
     },
     "whatsonstage": {
-      "queries": 41,
+      "queries": 40,
       "listed": 11,
       "errors": 0
     },
     "nysr": {
-      "queries": 33,
-      "listed": 14,
+      "queries": 32,
+      "listed": 17,
       "errors": 0
     },
     "newyorktheater": {
-      "queries": 33,
+      "queries": 32,
       "listed": 7,
       "errors": 0
     },
@@ -30,13 +30,39 @@
       "errors": 0
     },
     "theatre-reviews": {
-      "queries": 41,
+      "queries": 40,
       "listed": 28,
       "errors": 0
     }
   },
   "listingTruncated": false,
-  "listed": 73,
-  "ingested": [],
-  "missing": []
+  "listed": 77,
+  "ingested": [
+    {
+      "showId": "kevin-off-broadway-2026",
+      "url": "https://www.theatermania.com/news/review-in-a-kidman-carol-cate-blanchett-learns-the-true-meaning-of-awards-season_1860981/",
+      "ok": true
+    },
+    {
+      "showId": "a-christmas-carol-off-broadway-2026",
+      "url": "https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/",
+      "ok": true
+    }
+  ],
+  "missing": [
+    {
+      "source": "theatermania",
+      "showId": "kevin-off-broadway-2026",
+      "outletId": "theatermania",
+      "url": "https://www.theatermania.com/news/review-in-a-kidman-carol-cate-blanchett-learns-the-true-meaning-of-awards-season_1860981/",
+      "date": "2026-11-30"
+    },
+    {
+      "source": "nysr",
+      "showId": "a-christmas-carol-off-broadway-2026",
+      "outletId": "nysr",
+      "url": "https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/",
+      "date": "2026-12-03"
+    }
+  ]
 }

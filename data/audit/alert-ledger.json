@@ -19526,7 +19526,7 @@
       "title": "Roundup gaps: 3 listed review(s) not captured across 2 show(s)",
       "firstSeen": "2026-10-16T17:15:04.341Z",
       "incidentOpenedAt": "2026-10-16T17:15:04.341Z",
-      "lastSeen": "2026-12-04T04:13:50.417Z",
+      "lastSeen": "2026-12-04T06:14:15.167Z",
       "lastNotifiedAt": "2026-12-04T02:01:19.622Z",
       "lastSurfacedAt": null,
       "notifyCount": 87,
@@ -19552,7 +19552,7 @@
         "inter-alia-2026",
         "peter-pan-off-west-end-2026"
       ],
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land:land/bro-5478-land-hold-doc": {
       "status": "resolved",
@@ -51483,7 +51483,7 @@
       "resolvedAt": "2026-11-25T20:17:16.821Z"
     },
     "review-gap:opening-window:a-christmas-carol-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Review gap — \"A Christmas Carol\" missing 1 cited review(s)",
       "firstSeen": "2026-11-25T20:52:54.894Z",
@@ -51494,7 +51494,9 @@
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-04T06:14:15.052Z",
+      "resolveReason": "review-gap: no uncollected cited reviews on the latest audit, only SERP-census gaps, or show id retired"
     },
     "land-preexisting:tests/unit/site-search-market-history-live.test.mjs::real data loads and gives the expected answers #759a229310": {
       "status": "open",
@@ -51658,7 +51660,7 @@
       "resolveReason": "absent"
     },
     "review-gap:opening-window:blue-man-group-a-new-holiday-surprise-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Review gap — \"Blue Man Group “A New Holiday Surprise”\" missing 1 cited review(s)",
       "firstSeen": "2026-11-26T01:14:23.038Z",
@@ -51669,7 +51671,9 @@
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 14
+      "silentRefires": 14,
+      "resolvedAt": "2026-12-04T06:14:15.052Z",
+      "resolveReason": "review-gap: no uncollected cited reviews on the latest audit, only SERP-census gaps, or show id retired"
     },
     "feedback-outcomes:2026-11-26T02:23:15.047524+00:00": {
       "status": "resolved",
@@ -51702,7 +51706,7 @@
       "resolvedAt": "2026-11-26T03:09:17.516Z"
     },
     "review-gap:opening-window:now-you-see-me-live-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Review gap — \"Now You See Me Live\" missing 1 cited review(s)",
       "firstSeen": "2026-11-26T08:54:21.751Z",
@@ -51713,7 +51717,9 @@
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 9
+      "silentRefires": 9,
+      "resolvedAt": "2026-12-04T06:14:15.052Z",
+      "resolveReason": "review-gap: no uncollected cited reviews on the latest audit, only SERP-census gaps, or show id retired"
     },
     "opening-night-remediation-exhausted-empty-cast:trilogies-triathlon-off-broadway-2026": {
       "status": "resolved",
@@ -54592,13 +54598,13 @@
       "title": "Review gap — \"Pinocchio - Globe\" missing 1 cited review(s)",
       "firstSeen": "2026-12-03T03:44:54.781Z",
       "incidentOpenedAt": "2026-12-03T03:44:54.781Z",
-      "lastSeen": "2026-12-04T04:13:50.308Z",
+      "lastSeen": "2026-12-04T06:14:15.102Z",
       "lastNotifiedAt": "2026-12-03T23:50:05.915Z",
       "lastSurfacedAt": "2026-12-03T23:50:05.915Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "live-data-test:tests/unit/serp-discovery-backfill.test.mjs::rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4)": {
       "status": "open",
@@ -54944,7 +54950,33 @@
         "runId": "47263025458",
         "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47263025458"
       },
-      "silentRefires": 1
+      "silentRefires": 2
+    },
+    "outlet-ground-truth:kevin-off-broadway-2026:https://www.theatermania.com/news/review-in-a-kidman-carol-cate-blanchett-learns-the-true-meaning-of-awards-season_1860981/": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Missing review from a tracked outlet: kevin-off-broadway-2026 — theatermania",
+      "firstSeen": "2026-12-04T06:17:05.353Z",
+      "incidentOpenedAt": "2026-12-04T06:17:05.353Z",
+      "lastSeen": "2026-12-04T06:17:05.353Z",
+      "lastNotifiedAt": "2026-12-04T06:17:05.353Z",
+      "lastSurfacedAt": "2026-12-04T06:17:05.353Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "outlet-ground-truth:a-christmas-carol-off-broadway-2026:https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Missing review from a tracked outlet: a-christmas-carol-off-broadway-2026 — nysr",
+      "firstSeen": "2026-12-04T06:17:05.373Z",
+      "incidentOpenedAt": "2026-12-04T06:17:05.373Z",
+      "lastSeen": "2026-12-04T06:17:05.373Z",
+      "lastNotifiedAt": "2026-12-04T06:17:05.373Z",
+      "lastSurfacedAt": "2026-12-04T06:17:05.373Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     },
     "live-data-test:scripts/lib/bww-hub-city-corpus.test.mjs::every BWW hub in the review corpus has a HUB_REGIONS row or is topical": {
       "status": "open",
