@@ -20,16 +20,17 @@ const REVIEW_EDIT_RE = /review-edit=['"]?[^\s:'"]+:([A-Za-z_$][\w$]*)=/g;
 const SET_FIELD_RE = /\bset ([A-Za-z_$][\w$]*)=(?:true|false)\b/g;
 const FIX_PLAN_CONTEXT_RE = /fix[ -]plan|review-edit|new-fix-plan/i;
 
-// The sentence around a match: back to the previous ". " / newline / quote
-// boundary and forward to the next one. A set-to-true/false phrase counts only
+// The sentence around a match: back to the previous ". " / newline and forward
+// to the next one (quotes and backticks are not boundaries, so a hint written as
+// a backticked set-phrase followed by "through a fix plan" still reads as one sentence). A set-to-true/false phrase counts only
 // when its own sentence routes it through a fix plan, so unrelated prose (the
 // commercial-data recouped flag, the tour-art ok flag) is not swept in.
 function sentenceAround(text, index, length) {
   const before = text.slice(0, index);
-  const startCandidates = [before.lastIndexOf('. '), before.lastIndexOf('\n'), before.lastIndexOf("'"), before.lastIndexOf('`')];
+  const startCandidates = [before.lastIndexOf('. '), before.lastIndexOf('\n')];
   const start = Math.max(...startCandidates) + 1;
   const rest = text.slice(index + length);
-  const ends = [rest.indexOf('. '), rest.indexOf('\n'), rest.indexOf("',"), rest.indexOf('`')].filter((i) => i >= 0);
+  const ends = [rest.indexOf('. '), rest.indexOf('\n')].filter((i) => i >= 0);
   const end = index + length + (ends.length ? Math.min(...ends) : rest.length);
   return text.slice(start, end);
 }

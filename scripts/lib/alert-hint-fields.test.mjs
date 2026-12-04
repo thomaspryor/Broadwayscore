@@ -13,17 +13,23 @@ const { REVIEW_TEXT_EDITABLE_FIELDS } = require('./review-field-edit.js');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-// Every runnable script under scripts/ and scripts/lib/ (tests excluded: they
-// hold deliberately bad fixtures).
+// Every script under scripts/ (recursive) plus workflow YAML, where hints also
+// live. Tests are excluded: they hold deliberately bad fixtures.
 function scriptSources() {
   const files = [];
-  for (const dir of ['scripts', 'scripts/lib']) {
-    for (const name of fs.readdirSync(path.join(ROOT, dir))) {
-      if (!/\.(c|m)?js$/.test(name) || /\.test\.(c|m)?js$/.test(name)) continue;
-      const file = path.join(dir, name);
+  const walk = (dir) => {
+    for (const ent of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
+      const file = path.join(dir, ent.name);
+      if (ent.isDirectory()) {
+        if (ent.name !== 'node_modules' && !ent.name.startsWith('.')) walk(file);
+        continue;
+      }
+      if (!ent.isFile() || !/\.((c|m)?js|ya?ml)$/.test(ent.name) || /\.test\.(c|m)?js$/.test(ent.name)) continue;
       files.push({ file, source: fs.readFileSync(path.join(ROOT, file), 'utf8') });
     }
-  }
+  };
+  walk('scripts');
+  walk('.github/workflows');
   return files;
 }
 
@@ -32,6 +38,8 @@ test('extractor finds the strict-audit-alerts hint fields (not vacuous)', () => 
   const fields = new Set(extractHintFields(source).map((h) => h.field));
   assert.ok(fields.has('heldOutFlagStands'), 'set heldOutFlagStands=true hint not extracted');
   assert.ok(fields.has('wrongProduction'), 'review-edit=<file>:wrongProduction hint not extracted');
+  const top = fs.readFileSync(path.join(ROOT, 'scripts/audit-cross-show-url-flags.js'), 'utf8');
+  assert.ok(extractHintFields(top).some((h) => h.field === 'wrongProduction'), 'top-level script hint not extracted');
 });
 
 test('every field a fix-plan hint names is in REVIEW_TEXT_EDITABLE_FIELDS', () => {
@@ -55,6 +63,7 @@ test('placeholders and unrelated prose are not treated as fields', () => {
     "die(`fix it: node scripts/new-fix-plan.js --review-edit='${show}/<file>.json:${field}=${raw}'`)",
     '// Ops should set recouped=true once Variety confirms.',
     "hint: 'If the flag is right, set heldOutFlagStands=true through a fix plan.'",
+    '// a hint written as `set wrongShowManualClear=true` through a fix plan',
   ].join('\n');
-  assert.deepEqual(extractHintFields(src).map((h) => h.field), ['heldOutFlagStands']);
+  assert.deepEqual(extractHintFields(src).map((h) => h.field), ['heldOutFlagStands', 'wrongShowManualClear']);
 });
