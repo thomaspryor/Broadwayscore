@@ -1,0 +1,27 @@
+{
+  "issueNumber": "bro-8754",
+  "planId": "e10cbf2d-6b93-46b7-91c7-3417ec306385",
+  "status": "pending",
+  "createdAt": "2026-12-04T08:22:38.031Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Nero Time Out London: the Theatre Record copy printed no rating so the LLM scored 44 against the page's 3/5 (band 51-70); record the checked rating, the rebuild re-derives the score from it",
+    "steps": [
+      "nero-off-west-end-2026/timeout-london--andrzej-lukowski.json: originalScore"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "nero-off-west-end-2026/timeout-london--andrzej-lukowski.json",
+        "field": "originalScore",
+        "oldValue": null,
+        "newValue": "3/5",
+        "description": "nero-off-west-end-2026/timeout-london--andrzej-lukowski.json: originalScore"
+      }
+    ]
+  }
+}
