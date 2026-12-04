@@ -35,6 +35,18 @@ test('assertion inside a loop or one-liner counts; a helper definition does not'
   assert.equal(analyzeDiff(patch(T, ['  const assertion = 1;'], [''])).length, 0);
 });
 
+test('review findings: negated matcher, hunk-local net, skip option, generic stem', () => {
+  assert.deepEqual(analyzeDiff(patch(T, ['  assert.strictEqual(a, b);'], ['  assert.notStrictEqual(a, b);'])).map((x) => x.kind), ['assertion-loosened']);
+  assert.deepEqual(analyzeDiff(patch(T, ['  expect(x).toBe(1);'], ['  expect(x).not.toBe(1);'])).map((x) => x.kind), ['assertion-loosened']);
+  assert.equal(analyzeDiff(patch(T, ['  expect(x).not.toBe(1);'], ['  expect(x).not.toBe(2);'])).length, 0, 'negated matcher is not strict, no expected-value flag');
+  assert.deepEqual(analyzeDiff(patch(T, ['  expect(x).toBe(1);'], ['  expect(x).toBeTruthy();'])).map((x) => x.kind), ['assertion-loosened']);
+  const two = ['diff --git a/' + T + ' b/' + T, '--- a/' + T, '+++ b/' + T, '@@ -1 +1 @@', '-assert.ok(a);', '@@ -9 +9 @@', '+assert.ok(b);'].join('\n');
+  assert.deepEqual(analyzeDiff(two).map((x) => x.kind), ['assertions-removed']);
+  assert.equal(analyzeDiff(patch(T, ['const o = {};'], ['const o = { skip: 5 }; arr.skip(2);'])).length, 0);
+  const idx = 'diff --git a/tests/index.test.js b/tests/index.test.js\ndeleted file mode 100644\n--- a/tests/index.test.js\n+++ /dev/null\n@@ -1 +0,0 @@\n-x\ndiff --git a/lib/index.js b/lib/index.js\ndeleted file mode 100644\n--- a/lib/index.js\n+++ /dev/null\n@@ -1 +0,0 @@\n-y';
+  assert.deepEqual(analyzeDiff(idx).map((x) => x.kind), ['deleted-test-file']);
+});
+
 test('non-assertion edits and source-file edits never flag', () => {
   assert.equal(analyzeDiff(patch(T, ['  const x = 1;'], ['  const x = 2;'])).length, 0);
   assert.equal(analyzeDiff(patch('scripts/lib/foo.mjs', ['  assert.equal(a, 1);'], [''])).length, 0);

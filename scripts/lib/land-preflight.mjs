@@ -1468,7 +1468,7 @@ export function runHook({ command, cwd, env = process.env, seams = {}, transcrip
       const rw = (seams.ruleTrialWarning || ruleTrialWarning)({ root, src: t.src || 'HEAD', base });
       if (rw) v.warnings = [...(v.warnings || []), rw];
       // BRO-8771: an existing test weakened or deleted with no `TEST-CHANGE:` reason line (advisory, rule 19).
-      const tw = (seams.testWeakeningWarning || testWeakeningWarning)({ root, src: t.src || 'HEAD', base });
+      const tw = (seams.testWeakeningWarning || testWeakeningWarning)({ root, src: t.src || 'HEAD', base, env });
       if (tw) v.warnings = [...(v.warnings || []), tw];
     }
     results.push(v);

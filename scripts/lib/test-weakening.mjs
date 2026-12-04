@@ -12,7 +12,8 @@
 //   assertion-loosened    a removed assertion is replaced, in the same hunk, by a weaker
 //                         matcher (strict equality -> truthy/contains) or by a different
 //                         expected number
-// Exempt: a test whose subject file is deleted in the same diff (stem match).
+// Exempt: a test whose subject file is deleted in the same diff (stem match, not a generic stem like index).
+// Assertions are counted per hunk (a removal in one hunk is not hidden by an addition elsewhere).
 // Tested by scripts/lib/test-weakening.test.mjs (requires this real module, rule 15).
 
 import { spawnSync } from 'node:child_process';
@@ -23,11 +24,12 @@ const TEST_FILE_RE = /(?:\.(?:test|spec)\.[cm]?[jt]sx?$)|(?:(?:^|\/)__tests__\/)
 export const isTestFile = (p) => TEST_FILE_RE.test(p || '');
 
 const ASSERT_RE = /(?<![\w.$])(?<!function\s)(?:assert(?:\.\w+)?|expect|t\.(?:is|not|ok|equal|deepEqual|true|false|throws|regex))\s*\(/;
-const STRONG_RE = /(?:strictEqual|deepStrictEqual|deepEqual|assert\.equal|\.toBe\(|\.toEqual\(|\.toStrictEqual\(|\.toHaveLength\(|t\.(?:is|equal|deepEqual)\()/;
+const STRONG_RE = /(?<!not)(?:strictEqual|deepStrictEqual|deepEqual)|assert\.equal|(?<!\.not)\.(?:toBe|toEqual|toStrictEqual|toHaveLength)\(|t\.(?:is|equal|deepEqual)\(/;
 const LOOSE_RE = /(?:assert\.ok\(|assert\(|\.toBeTruthy\(|\.toBeDefined\(|\.toContain\(|\.toMatch\(|\.toBeGreaterThan|\.toBeLessThan|\.not\.toBe|notStrictEqual|t\.ok\()/;
-const SKIP_RE = /\b(?:it|test|describe|suite)\.(?:skip|only|todo)\b|\b(?:xit|xdescribe|xtest)\s*\(|\{\s*(?:skip|todo)\s*:|\.skip\s*\(/;
+const SKIP_RE = /\b(?:it|test|describe|suite)\.(?:skip|only|todo)\b|\b(?:xit|xdescribe|xtest)\s*\(|\bt\.skip\s*\(|\b(?:it|test|describe)\s*\(.*\{\s*(?:skip|todo)\s*:/;
 const NUM_RE = /(?<![\w.])-?\d+(?:\.\d+)?(?![\w.])/g;
 
+const GENERIC_STEMS = new Set(['index', 'main', 'utils', 'util', 'helpers', 'types', 'common', 'config']);
 const stem = (p) => String(p).split('/').pop().replace(/\.(?:test|spec)(?=\.)/, '').replace(/^test-/, '').replace(/\.[^.]+$/, '');
 
 /** Split a `git diff -U0` patch into files with status, path and per-hunk -/+ lines. */
@@ -87,24 +89,22 @@ export function analyzeDiff(patch) {
   for (const f of files) {
     const target = f.deleted ? f.oldPath : f.path;
     if (!isTestFile(target)) continue;
-    if (deletedStems.has(stem(target))) continue; // its subject was deleted too
+    if (deletedStems.has(stem(target)) && !GENERIC_STEMS.has(stem(target))) continue; // its subject was deleted too
     if (f.deleted) { out.push({ kind: 'deleted-test-file', file: target, detail: 'test file deleted' }); continue; }
     if (f.added) continue;
-    let removedN = 0;
-    let addedN = 0;
+    let netRemoved = 0;
     const seen = new Set();
     for (const h of f.hunks) {
       const ra = h.removed.filter((l) => ASSERT_RE.test(l));
       const aa = h.added.filter((l) => ASSERT_RE.test(l));
-      removedN += ra.length;
-      addedN += aa.length;
+      if (ra.length > aa.length) netRemoved += ra.length - aa.length;
       for (const l of h.added) if (SKIP_RE.test(l) && !seen.has(l)) { seen.add(l); out.push({ kind: 'skip-added', file: f.path, detail: l.trim().slice(0, 100) }); }
-      for (let i = 0; i < Math.min(ra.length, aa.length); i++) {
+      if (ra.length === aa.length) for (let i = 0; i < ra.length; i++) {
         const why = loosened(ra[i], aa[i]);
         if (why) out.push({ kind: 'assertion-loosened', file: f.path, detail: `${why}: ${aa[i].trim().slice(0, 100)}` });
       }
     }
-    if (removedN > addedN) out.push({ kind: 'assertions-removed', file: f.path, detail: `${removedN - addedN} more assertion line(s) removed than added` });
+    if (netRemoved > 0) out.push({ kind: 'assertions-removed', file: f.path, detail: `${netRemoved} more assertion line(s) removed than added in a hunk` });
   }
   return out;
 }
@@ -124,7 +124,7 @@ export function evaluate({ diff, messages }) {
 }
 
 function git(cwd, args) {
-  const r = spawnSync('git', args, { cwd, encoding: 'utf8', timeout: 30000, maxBuffer: 64 * 1024 * 1024 });
+  const r = spawnSync('git', args, { cwd, encoding: 'utf8', timeout: 15000, maxBuffer: 64 * 1024 * 1024 });
   return r.status === 0 ? r.stdout : null;
 }
 
@@ -132,7 +132,7 @@ function git(cwd, args) {
 export function testWeakeningWarning({ root, src = 'HEAD', base = 'origin/main', env = process.env }) {
   try {
     if (env.TEST_WEAKENING_DISABLE === '1') return null;
-    const diff = git(root, ['diff', '-U0', '-M', '--no-color', `${base}...${src}`]);
+    const diff = git(root, ['-c', 'core.quotepath=off', 'diff', '-U0', '-M', '--no-color', `${base}...${src}`]);
     if (diff === null) return null; // no merge-base (shallow clone) or bad ref: skip, not error
     const messages = git(root, ['log', `${base}..${src}`, '--format=%B']) || '';
     const v = evaluate({ diff, messages });
