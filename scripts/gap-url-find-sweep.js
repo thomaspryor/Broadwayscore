@@ -271,6 +271,9 @@ async function main() {
     // An interrupted pass is not a pass: the next run redoes it (the ledger skips what it finished).
     if (row.interrupted) { state.interrupted = (state.interrupted || []).concat([row]); state.stopWhy = `interrupted (${STOPPING})`; W.saveState(sp, state); return 143; }
     if (row.stopWhy === 'run lock never free') { state.stopWhy = row.stopWhy; W.saveState(sp, state); return 3; }
+    // A cap-cut pass is not a pass either: keep it out of passes (no backoff), and the loop's
+    // stopDecision stops on the cap; raising the cap resumes the same pass.
+    if (W.passOutcome(row) === 'cap') { state.interrupted = (state.interrupted || []).concat([row]); W.saveState(sp, state); continue; }
     state.passes.push(row);
     state.idlePasses = row.attempted === 0 && !row.rounds.some((r) => r.failed) ? (state.idlePasses || 0) + 1 : 0;
     W.saveState(sp, state);

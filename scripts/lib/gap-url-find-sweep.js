@@ -261,8 +261,20 @@ function config(env = process.env) {
   };
 }
 
+/**
+ * Whether a finished runPass row counts as a pass. A pass cut short (interrupted, or stopped by a spend
+ * cap) did not search every due review: counting it starts the 12h+ backoff before the rest of the
+ * backlog had its first search (2026-12-04: pass 1 hit the 300 BD cap after 886 of ~3,900 reviews and
+ * was booked as done). Returns 'pass' | 'interrupted' | 'cap'.
+ */
+function passOutcome(row) {
+  if (row.interrupted) return 'interrupted';
+  if (/cap reached/.test(String(row.stopWhy || ''))) return 'cap';
+  return 'pass';
+}
+
 module.exports = {
-  DEFAULTS, LIMITS, MAX_FAILED_PUSHES, MAX_FAILED_ROUNDS,
+  DEFAULTS, LIMITS, MAX_FAILED_PUSHES, MAX_FAILED_ROUNDS, passOutcome,
   shardOf, parseShard, inShard, shardBudgets, shardSpend, stopDecision, roundFailed, roundBudgetMin, reconcileInFlight, passGapHours, nextPassAt,
   shardEnv, shardArgs, progress, progressLine, emptyState, loadState, saveState, config,
 };

@@ -234,3 +234,20 @@ console.log(JSON.stringify({ shard: run({ GAP_RECOVERY_RUN_LOCK_PARENT: String(p
   // with nobody holding it, an outside run takes it
   assert.equal(spawnSync(process.execPath, [childJs], { env: { ...env, GAP_RECOVERY_RUN_LOCK_PARENT: '' }, encoding: 'utf8' }).stdout.trim(), 'took');
 });
+
+// 2026-12-04: a pass the BD cap cut short was booked as done, so the next pass waited 12h while ~3,000
+// reviews had never been searched.
+test('passOutcome: a cap-cut pass is not a pass; interrupted wins; a clean pass counts', () => {
+  assert.equal(W.passOutcome({ stopWhy: 'Bright Data cap reached (300/300); raise SWEEP_BD_MAX to continue', rounds: [] }), 'cap');
+  assert.equal(W.passOutcome({ stopWhy: 'SERP cap reached (3000/3000); raise SWEEP_SERP_MAX to continue', rounds: [] }), 'cap');
+  assert.equal(W.passOutcome({ interrupted: 'SIGTERM', stopWhy: 'SERP cap reached (1/1)' }), 'interrupted');
+  assert.equal(W.passOutcome({ stopWhy: undefined, rounds: [] }), 'pass');
+  assert.equal(W.passOutcome({ stopWhy: 'run lock never free' }), 'pass');
+});
+
+test('sweep main loop keeps a cap-cut pass out of state.passes (source wiring)', () => {
+  const src = fs.readFileSync(new URL('../gap-url-find-sweep.js', import.meta.url), 'utf8');
+  const cap = src.indexOf("W.passOutcome(row) === 'cap'");
+  const push = src.indexOf('state.passes.push(row)');
+  assert.ok(cap > 0 && push > cap, 'the cap check must run before the pass is booked');
+});
