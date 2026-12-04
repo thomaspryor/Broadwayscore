@@ -1132,5 +1132,28 @@
       }
     ],
     "queuedAt": "2026-12-04T10:04:19.878Z"
+  },
+  {
+    "conditionKey": "red-first-skip:BRO-8416",
+    "title": "Red-first dispatch skipped BRO-8416 — no job spawned (human-gated:OWNER_DECISION_GATE)",
+    "description": "The BRO-4054 red-first pass skipped \"Bundle Size Check is red on main\" (BRO-8416) this tick with reason \"human-gated:OWNER_DECISION_GATE\" — no dispatch was attempted and no job was spawned. Unless this reason clears on its own (e.g. the daily cap resetting), the card will keep sitting here with nobody looking at it.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Card",
+        "value": "BRO-8416"
+      },
+      {
+        "name": "Skip reason",
+        "value": "human-gated:OWNER_DECISION_GATE"
+      }
+    ],
+    "queuedAt": "2026-12-04T09:55:29.847Z"
   }
 ]
