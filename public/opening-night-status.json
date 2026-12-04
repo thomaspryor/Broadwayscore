@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T06:44:47.611Z",
+  "generatedAt": "2026-12-04T07:27:25.825Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -812,9 +812,9 @@
       "status": "open",
       "slug": "kilgallen-off-broadway",
       "thumbnail": "/images/shows/kilgallen-off-broadway-2026/thumbnail.webp",
-      "siteScore": 55.46,
-      "liveScore": 55,
-      "scoreDrift": -0.46000000000000085,
+      "siteScore": 44.67,
+      "liveScore": 45,
+      "scoreDrift": 0.3299999999999983,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
@@ -822,8 +822,8 @@
       "t1": 0,
       "t2": 2,
       "t3": 1,
-      "positive": 1,
-      "mixed": 0,
+      "positive": 0,
+      "mixed": 1,
       "negative": 2,
       "readiness": {
         "ready": false,
@@ -1233,6 +1233,18 @@
           "m": 0,
           "n": 2,
           "bc": "waiting"
+        },
+        {
+          "t": "2026-12-04T07:27:25.825Z",
+          "rc": 3,
+          "s": 44.67,
+          "t1": 0,
+          "t2": 2,
+          "t3": 1,
+          "p": 0,
+          "m": 1,
+          "n": 2,
+          "bc": "waiting"
         }
       ]
     },
@@ -1326,10 +1338,6 @@
         },
         {
           "name": "The Mail on Sunday",
-          "isDualMarket": true
-        },
-        {
-          "name": "The Stage",
           "isDualMarket": true
         }
       ],
