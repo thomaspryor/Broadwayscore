@@ -50997,7 +50997,7 @@
       "title": "Test red on main: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a ",
       "firstSeen": "2026-11-25T05:33:43.517Z",
       "incidentOpenedAt": "2026-11-25T05:33:43.517Z",
-      "lastSeen": "2026-12-04T16:25:31.794Z",
+      "lastSeen": "2026-12-04T16:25:54.875Z",
       "lastNotifiedAt": "2026-12-04T15:22:33.529Z",
       "lastSurfacedAt": "2026-12-04T15:22:33.529Z",
       "notifyCount": 6,
@@ -52688,7 +52688,7 @@
       "title": "Test red on main: hub shows with a closingDate carry a closingDateSource [testCodeFailure]",
       "firstSeen": "2026-11-28T21:35:40.451Z",
       "incidentOpenedAt": "2026-11-28T21:35:40.451Z",
-      "lastSeen": "2026-12-04T16:25:31.741Z",
+      "lastSeen": "2026-12-04T16:25:54.840Z",
       "lastNotifiedAt": "2026-12-03T23:10:10.709Z",
       "lastSurfacedAt": "2026-12-03T23:10:10.709Z",
       "notifyCount": 6,
@@ -53430,7 +53430,7 @@
       "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
       "firstSeen": "2026-11-30T22:04:21.311Z",
       "incidentOpenedAt": "2026-11-30T22:04:21.311Z",
-      "lastSeen": "2026-12-04T16:25:31.768Z",
+      "lastSeen": "2026-12-04T16:25:54.858Z",
       "lastNotifiedAt": "2026-12-03T22:56:09.142Z",
       "lastSurfacedAt": "2026-12-03T22:56:09.142Z",
       "notifyCount": 4,
@@ -53596,7 +53596,7 @@
       "title": "Test red on main: has ~40-55 draftable shows [testCodeFailure]",
       "firstSeen": "2026-12-01T09:16:09.580Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.580Z",
-      "lastSeen": "2026-12-04T16:25:31.685Z",
+      "lastSeen": "2026-12-04T16:25:54.798Z",
       "lastNotifiedAt": "2026-12-04T10:04:19.840Z",
       "lastSurfacedAt": "2026-12-04T10:04:19.840Z",
       "notifyCount": 4,
@@ -53610,7 +53610,7 @@
       "title": "Test red on main: draftable show catalog (data/fantasy-league.json)",
       "firstSeen": "2026-12-01T09:16:09.614Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.614Z",
-      "lastSeen": "2026-12-04T16:25:31.716Z",
+      "lastSeen": "2026-12-04T16:25:54.821Z",
       "lastNotifiedAt": "2026-12-04T10:04:19.878Z",
       "lastSurfacedAt": "2026-12-04T10:04:19.878Z",
       "notifyCount": 4,
@@ -54637,7 +54637,7 @@
       "title": "Test red on main: rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4) [testCodeFailure]",
       "firstSeen": "2026-12-03T04:01:26.141Z",
       "incidentOpenedAt": "2026-12-03T04:01:26.141Z",
-      "lastSeen": "2026-12-04T16:25:31.651Z",
+      "lastSeen": "2026-12-04T16:25:54.774Z",
       "lastNotifiedAt": "2026-12-04T04:33:35.625Z",
       "lastSurfacedAt": "2026-12-04T04:33:35.625Z",
       "notifyCount": 2,
@@ -55142,7 +55142,7 @@
       "linearIdentifier": null
     },
     "land:land/bro-8773-backlog-ok-class": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-8773-backlog-ok-class",
       "firstSeen": "2026-12-04T15:12:14.366Z",
@@ -55152,7 +55152,8 @@
       "lastSurfacedAt": "2026-12-04T15:12:14.366Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-04T16:25:54.674Z"
     }
   }
 }
