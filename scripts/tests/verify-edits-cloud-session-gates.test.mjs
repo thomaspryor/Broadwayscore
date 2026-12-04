@@ -2199,6 +2199,26 @@ test('BRO-8773: BACKLOG-OK counts only with a blocker class; the real lazy closi
   ]) {
     assertAllowed(runHook(t, `${deferral}\nBACKLOG-OK: ${reason}\n\nSAFE TO ARCHIVE`, ON), `valid: ${reason}`);
   }
+  // Ship-check findings (2026-12-04): each was a real false pass or false block.
+  for (const reason of [
+    'over-budget, it can wait',            // class + the refused excuse
+    'owner-call but honestly low priority',
+  ]) {
+    assertBlocked(runHook(t, `${deferral}\nBACKLOG-OK: ${reason}\n\nSAFE TO ARCHIVE`, ON), `class + weak detail: ${reason}`);
+  }
+  assertBlocked(runHook(t, `${deferral}\nbacklog-ok: can wait\n\nSAFE TO ARCHIVE`, ON), 'lower-case token is still read');
+  assertBlocked(runHook(t, `${deferral}\nBACKLOG-OK: needs-mac, the simulator is Mac-only\nBACKLOG-OK: nothing is broken, can wait\n\nSAFE TO ARCHIVE`, ON),
+    'one valid line does not cover a second, weak one');
+  assertAllowed(runHook(t, `${deferral}\nBACKLOG-OK: owner-call:\nthe colour pick is a taste choice\n\nSAFE TO ARCHIVE`, ON), 'detail on the next line');
+  for (const msg of [
+    'Card is now on the board as Done; the fix landed and is verified.',
+    'The bug is on the backlog already, owned by another session, and this one is landed.',
+    'Nothing was left on the backlog; everything landed.',
+    'The fix is on the board-report page now and verified live.',
+    'Updated the docs. The rule now reads:\n- BACKLOG-OK: <class> <detail> only for work this session cannot do.\nLanded and verified.',
+  ]) {
+    assertAllowed(runHook(t, `${msg}\n\nSAFE TO ARCHIVE`, ON), `finished closing: ${msg.slice(0, 50)}`);
+  }
   // Bold markdown around the token still parses.
   assertAllowed(runHook(t, `${deferral}\n**BACKLOG-OK:** blocked-by BRO-9001 rewriting that page\n\nSAFE TO ARCHIVE`, ON), 'bold token');
   // Escapes and non-SAFE closings are untouched.

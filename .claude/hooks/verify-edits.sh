@@ -838,16 +838,29 @@ def _closing():
 # reason cannot pass by sounding blocked (second-opinion, 2026-12-04).
 _BACKLOG_CLASSES = ('owner-call', 'needs-mac', 'needs-access', 'over-budget',
                     'blocked-by', 'not-before', 'owned-by', 'no-data')
-_BACKLOG_ANY_RE = re.compile(r'^\W*BACKLOG-OK\**:', re.MULTILINE)
-_BACKLOG_VALID_RE = re.compile(r'^\W*BACKLOG-OK\**:\**\s*\**\s*(?:' + '|'.join(_BACKLOG_CLASSES)
-                               + r')\b(?!-)[^\w\n]*\w', re.MULTILINE | re.IGNORECASE)
+# A BACKLOG-OK line: plain or bold, never a list bullet (prose explaining the rule).
+_BACKLOG_LINE_RE = re.compile(r'^[ \t*_]*BACKLOG-OK[*_]*:[*_]*[ \t]*(.*(?:\n(?![ \t]*\n).*)?)', re.MULTILINE | re.IGNORECASE)
+_BACKLOG_CLASS_RE = re.compile(r'^[*_\s]*(?:' + '|'.join(_BACKLOG_CLASSES) + r')\b(?!-)[^\w]*\w', re.IGNORECASE)
+# A class followed by "it can wait" is still the excuse the owner refused (ship-check, Codex).
+_BACKLOG_WEAK_DETAIL_RE = re.compile(
+    r"\b(?:(?:can|could|fine to|ok(?:ay)? to|able to|happy to|it'?ll) wait|not urgent|non-?urgent|nothing(?: is|'s)? broken"
+    r"|low[- ]priority|nice[- ]to[- ]have|in (?:normal|due) order|no rush)\b", re.IGNORECASE)
+
+def _backlog_reasons(text):
+    return [m.group(1) for m in _BACKLOG_LINE_RE.finditer(text or '')]
 
 def _backlog_ok(text):
-    """True only for a BACKLOG-OK line that opens with a blocker class and says more."""
-    return bool(_BACKLOG_VALID_RE.search(text or ''))
+    """True only when every BACKLOG-OK line opens with a blocker class, says more,
+    and does not fall back on "it can wait". One valid line never covers another."""
+    rs = _backlog_reasons(text)
+    return bool(rs) and all(_BACKLOG_CLASS_RE.match(r) and not _BACKLOG_WEAK_DETAIL_RE.search(r) for r in rs)
+
+def _backlog_weak(text):
+    """A BACKLOG-OK line is present but at least one names no real blocker."""
+    return bool(_backlog_reasons(text)) and not _backlog_ok(text)
 
 def _backlog_weak_note(text):
-    if _BACKLOG_ANY_RE.search(text or '') and not _backlog_ok(text):
+    if _backlog_weak(text):
         sys.stderr.write('   BACKLOG-OK ignored: it names no blocker class (%s). '
                          '"It can wait" is not one: do the work now or start it in its own session.\n'
                          % ', '.join(_BACKLOG_CLASSES))
@@ -1095,7 +1108,7 @@ if os.environ.get('INFLIGHT_GATE_DISABLE', '0') != '1':
 
 # ─── Open-work gate (OPENWORK, BRO-5040, 2026-10-11; narrowed BRO-5881) ─────
 # Blocks SAFE TO EXIT when the closing message hands work to the board
-# worker, whose queue is weeks deep. Escape: BACKLOG-OK: <why it can wait>.
+# worker, whose queue is weeks deep. Escape: BACKLOG-OK: <blocker class> <detail> (BRO-8773).
 # It used to also block while a session started here (create_session) had not
 # been seen finished. Owner, 2026-10-22: a session whose remaining work is
 # owned by another session it started IS safe to exit; that session lands and
@@ -1104,14 +1117,16 @@ if os.environ.get('INFLIGHT_GATE_DISABLE', '0') != '1':
 # Kill switch: OPENWORK_GATE_DISABLE=1. Bypass: NO-VERIFY: <reason>. Fail-open.
 # Hand-off phrasing only: naming the worker ("fixed the cloud worker's
 # picker") must not trip it (code-review, BRO-5040).
-_OW_WORKER = r'(?:(?:automatic|cloud|board|card|hourly|background)[- ]workers?|workers?[- ]queue)'
+_OW_WORKER = r'(?:automatic|cloud|board|card|hourly|background)[- ]workers?'
 _OPENWORK_HANDOFF_RE = re.compile(
     r'\b(?:queued|handed|left|passed|sent|added|assigned|routed|gave)\b[^.\n]{0,60}?\b(?:for|to)\s+(?:the|an?)\s+' + _OW_WORKER
     + r'|\b' + _OW_WORKER + r'\s+(?:will|should|can|would|is going to)\s+(?:pick|take|get|handle|grab|work|start|fix)'
     + r'|\bworkers?\s+will\s+pick\s+(?:it|this|that|them)\s+up'
     + r'|\b(?:filed|queued|added|made)\s+(?:it\s+as\s+)?an?\s+START-NOW\s+card'
-    # BRO-8773: "both are now on the board for the worker queue to pick up".
-    + r'|\b(?:is|are|now|went|put|left)\s+(?:now\s+)?on\s+the\s+(?:board|backlog)\b(?!\s+(?:report|digest|page|view))',
+    # BRO-8773: "both are now on the board for the worker queue to pick up". Handoff
+    # context only: "the card is on the board as Done" is a finished closing.
+    + r'|\bon\s+the\s+(?:board|backlog)\s+for\s+(?:the\s+|a\s+)?(?:worker|queue|later|someone)'
+    + r'|\b(?:for|to)\s+the\s+workers?[- ]queue\b|\bworkers?[- ]queue\s+(?:to|will|can|should)\s+(?:pick|take|get|handle)',
     re.IGNORECASE)
 if os.environ.get('OPENWORK_GATE_DISABLE', '0') != '1':
     try:
@@ -1633,10 +1648,10 @@ if os.environ.get('LOOSEENDS_GATE_DISABLE', '0') != '1':
             _le_body = '\n'.join(ln for ln in _le_text.splitlines()
                                  if not _STATUS_RE.match(ln.strip()))
             _le_m = _loose_end(_le_body, _backlog_ok(_le_text))
-            if not _le_m and not _backlog_ok(_le_text):
+            if not _le_m and _backlog_weak(_le_text):
                 # BRO-8773: a BACKLOG-OK line is itself a deferral; with no blocker
                 # class it is a card for work this session could do.
-                _le_m = _BACKLOG_ANY_RE.search(_le_body)
+                _le_m = _BACKLOG_LINE_RE.search(_le_body) or re.search(r'BACKLOG-OK', _le_body, re.IGNORECASE)
             if _le_m:
                 _s = max(0, _le_m.start() - 40)
                 sys.stderr.write('   loose end: "...%s..."\n' % re.sub(r'\s+', ' ', _le_body[_s:_le_m.end() + 40]).strip())
