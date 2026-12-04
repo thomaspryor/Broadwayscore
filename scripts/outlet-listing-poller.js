@@ -1094,9 +1094,9 @@ async function main() {
   if (win) {
     // Match only against shows 0-3 days past opening (Off-West End 0-7); nothing in the window means no fetches at all.
     activeShows = ow.selectWindowShows(allShows);
-    lateShows = ow.selectLateWindowShows(allShows); // BRO-7574: late publishers (one-minute-critic) match a longer window
+    lateShows = ow.selectLateWindowShows(allShows); // BRO-7574: late publishers (LATE_PUBLISHER_WINDOW_DAYS) match a longer window
     if (activeShows.length === 0 && lateShows.length === 0) {
-      console.log('No shows in the opening window (0-3 days, Off-West End 0-7, or 0-10 for late publishers): nothing to fetch.');
+      console.log('No shows in the opening window (0-3 days, Off-West End 0-7, or 0-${ow.LATE_WINDOW_MAX_DAYS} for late publishers): nothing to fetch.');
       console.log('OPENING_WINDOW_STATS fetches=0 paid=0');
       if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'new_stubs=0\n');
       return;

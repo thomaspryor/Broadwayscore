@@ -27,7 +27,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // +12). Lives of Others and The Moth were both posted 2026-11-02 ~00:10 UTC, between the daily poller's runs
 // (16:56 on 11-01, 20:33 on 11-02), so the sweep found them first; The Bridge (posted 11-04 14:14) was the same.
 // The 3-hourly window poller (2026-11-06) now covers the 0-3/0-7 day cases; this 10-day window also covers a
-// West End review posted on day 4+ (Lives of Others, press night 10-29). Same window as One Minute Critic.
+// West End review posted on day 4+ (Lives of Others, press night 10-29). Same 10-day window as One Minute Critic.
 // BRO-7402: Front Row Center posts late too. Of 229 reviews of shows opened since 2025-06, 58% went up
 // within 3 days of opening, 85% within 10 (median day 2, p90 day 12). Tristan & Yseult (+4d) and
 // Wuthering Heights (opened 2026-11-19, reviewed 11-24, +5d) fell past the 3-day window and the sweep found them.
@@ -89,9 +89,9 @@ function selectWindowShows(allShows, now = Date.now(), { maxDaysPast = null } = 
 }
 
 /** Shows inside the longest late-publisher window (superset of selectWindowShows). */
+const LATE_WINDOW_MAX_DAYS = Math.max(WINDOW_DAYS_PAST, ...Object.values(WINDOW_DAYS_BY_CATEGORY), ...Object.values(LATE_PUBLISHER_WINDOW_DAYS));
 function selectLateWindowShows(allShows, now = Date.now()) {
-  const max = Math.max(WINDOW_DAYS_PAST, ...Object.values(WINDOW_DAYS_BY_CATEGORY), ...Object.values(LATE_PUBLISHER_WINDOW_DAYS));
-  return selectWindowShows(allShows, now, { maxDaysPast: max });
+  return selectWindowShows(allShows, now, { maxDaysPast: LATE_WINDOW_MAX_DAYS });
 }
 
 // BRO-7402: shows that closed within this many days before the poller's lookback cutoff stay matchable.
@@ -271,5 +271,5 @@ function activeCollectShowIds(runs) {
 module.exports = {
   needsCollection, showsNeedingCollection, activeCollectShowIds,
   WINDOW_DAYS_PAST, WINDOW_DAYS_BY_CATEGORY, windowDaysFor, WINDOW_CATEGORIES, WINDOW_STRATEGIES, DEFAULT_MAX_PAID, WORST_CASE_USD_PER_PAID_CALL,
-  selectWindowShows, selectLateWindowShows, windowAnchor, UNDATED_PRESS_NIGHT_DAYS, lateOutletsToPoll, poolForOutlet, LATE_PUBLISHER_WINDOW_DAYS, selectRecentlyClosedShows, dailyFeedPool, closedShowMatchOk, RECENTLY_CLOSED_GRACE_DAYS, windowStrategyFor, selectWindowOutlets, createPaidBudget, projectMonthlyCost,
+  selectWindowShows, selectLateWindowShows, LATE_WINDOW_MAX_DAYS, windowAnchor, UNDATED_PRESS_NIGHT_DAYS, lateOutletsToPoll, poolForOutlet, LATE_PUBLISHER_WINDOW_DAYS, selectRecentlyClosedShows, dailyFeedPool, closedShowMatchOk, RECENTLY_CLOSED_GRACE_DAYS, windowStrategyFor, selectWindowOutlets, createPaidBudget, projectMonthlyCost,
 };

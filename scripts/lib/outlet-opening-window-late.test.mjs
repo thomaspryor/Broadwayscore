@@ -76,10 +76,12 @@ test('lighting-and-sound-america is polled and matched at +9 and +10 days (BRO-7
   }
 });
 
-test('lighting-and-sound-america window ends after 14 days', () => {
+test('lighting-and-sound-america window: day 14 in, day 15 out', () => {
   const show = { id: 'other-bodies-off-broadway-2026', category: 'off-broadway', openingDate: '2026-11-23' };
-  const t = Date.parse('2026-12-08T12:00:00Z'); // day 15
-  assert.equal(ow.selectLateWindowShows([show], t).length, 0);
+  const pool = (at) => { const t = Date.parse(at); return ow.poolForOutlet('lighting-and-sound-america', ow.selectWindowShows([show], t), ow.selectLateWindowShows([show], t), t); };
+  assert.deepEqual(pool('2026-12-07T12:00:00Z').map((s) => s.id), [show.id]); // day 14
+  assert.deepEqual(pool('2026-12-08T12:00:00Z'), []); // day 15
+  assert.equal(ow.LATE_WINDOW_MAX_DAYS, 14);
 });
 
 // Cousin: Theater Scene posted 2:22 A Ghost Story (opened 2026-11-05) after the 0-3 day window; the sweep found it
