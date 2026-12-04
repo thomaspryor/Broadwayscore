@@ -11,7 +11,7 @@
  * workflow now prunes stale entries in the same commit that replaces the art.
  */
 
-const fs = require('fs');
+const fs = require('fs'); // shared-art-guard-ok: reads show art to hash it, never writes art
 const path = require('path');
 const crypto = require('crypto');
 

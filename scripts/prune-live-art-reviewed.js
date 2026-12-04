@@ -15,7 +15,7 @@
  * Without --staged it refuses when most entries look stale (images not on disk).
  */
 
-const fs = require('fs');
+const fs = require('fs'); // shared-art-guard-ok: reads show art to hash it, only writes the reviewed-art JSON
 const { execFileSync } = require('child_process');
 const path = require('path');
 const { findStaleReviewedArt, pruneReviewedArt, pruneLooksSafe, showIdsWithChangedArt, staleForShows } = require('./lib/live-art-reviewed-stale');
