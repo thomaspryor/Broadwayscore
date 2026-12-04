@@ -291,7 +291,7 @@ function venueHeadlineMatches(headline, shows, publishDate, { allShows = shows, 
 // word can be part of the title (Broadway Bound) or a regional review's "heading to Broadway".
 const MARKET_WORDS = [
   { re: /\boff[\s-]+broadway[\s-]+review/i, ok: (s) => s.category === 'off-broadway' },
-  { re: /(?<!off[\s-]{1,3})\bbroadway[\s-]+review/i, ok: (s) => s.category === 'broadway' },
+  { re: /(?<!off[\s-]{1,3})\bbroadway[\s-]+review/i, ok: (s) => require('./venue-classification').isBroadwayCategory(s) },
   { re: /\bwest[\s-]+end[\s-]+review/i, ok: (s) => s.market === 'west-end' || s.category === 'west-end' || s.category === 'off-west-end' },
 ];
 function preferNamedMarket(shows, headline, urlSlug) {
