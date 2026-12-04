@@ -31,9 +31,13 @@ function run(show, context) {
   // backfill-cast-web.js/.yml is the web-search path those markets actually use.
   const isBroadway = isBroadwayCategory(show);
   const workflow = isBroadway ? 'backfill-cast.yml' : 'backfill-cast-web.yml';
-  const inputs = isBroadway
-    ? { show_filter: show.id, force: 'true' }
-    : { show_filter: show.id, category: show.category || 'all', force: 'true' };
+  // No `category` input: backfill-cast-web.yml's category is a choice input
+  // (all/off-broadway/west-end/off-west-end) and GitHub rejects any other value
+  // with a 422 before the run starts, so passing show.category made every
+  // regional dispatch fail and exhaust (BRO-5754, 76 failed dispatches; the same
+  // 422 hit off-west-end 186 times before it was added). The script ignores the
+  // category filter whenever --show-filter is set, so the input was never needed.
+  const inputs = { show_filter: show.id, force: 'true' };
   const tryCommand = isBroadway
     ? `node scripts/backfill-cast.js --show-filter=${show.id} --force`
     : `node scripts/backfill-cast-web.js --show-filter=${show.id} --force`;
