@@ -7,7 +7,9 @@
 //
 //  1. Retire Mac launchd jobs listed in config/mac-retired.json
 //     (scripts/lib/mac-retired-reconciler.js).
-//  2. Post the applied-sha heartbeat (scripts/lib/mac-applied-heartbeat.js).
+//  2. Install launchd jobs committed under scripts/launchd/ that the Mac has no
+//     trace of (scripts/lib/mac-launchd-installer.js, BRO-7389).
+//  3. Post the applied-sha heartbeat (scripts/lib/mac-applied-heartbeat.js).
 //
 // Always exits 0: nothing here may turn a good sync into a refusal.
 //
@@ -16,7 +18,7 @@
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const gitGuard = require('./lib/git-proc-guard.js'); // BRO-7458: network git timeouts kill orphaned helpers
 if (hasHelpFlag(process.argv.slice(2))) {
-  console.log('Usage: node scripts/checkout-sync-post.js [--dry-run] [--no-heartbeat]\nRuns after a successful checkout-sync: retires launchd jobs in config/mac-retired.json, posts the applied-sha heartbeat.');
+  console.log('Usage: node scripts/checkout-sync-post.js [--dry-run] [--no-heartbeat]\nRuns after a successful checkout-sync: retires launchd jobs in config/mac-retired.json, installs never-installed scripts/launchd jobs, posts the applied-sha heartbeat.');
   process.exit(0);
 }
 
@@ -25,6 +27,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const rec = require('./lib/mac-retired-reconciler.js');
 const hb = require('./lib/mac-applied-heartbeat.js');
+const installer = require('./lib/mac-launchd-installer.js');
 
 const REPO = 'thomaspryor/Broadwayscore';
 const RETIRE_CONTEXT = 'mac/launchd-retire';
@@ -54,6 +57,25 @@ function reconcile() {
   // heartbeat. Only on ticks that attempted something.
   const st = rec.outcomeStatus(outcome);
   if (st) postStatus(RETIRE_CONTEXT, st.state, st.description);
+}
+
+function install() {
+  if (installer.killSwitchOn()) { log(`[mac-launchd-install] kill switch ~/${installer.KILL_SWITCH} present; skipping`); return; }
+  const dir = rec.launchAgentsDir();
+  if (!fs.existsSync(dir)) return;
+  const listOut = execFileSync('launchctl', ['list'], { encoding: 'utf8', timeout: 30000 });
+  const plan = installer.planInstall({
+    repoPlists: installer.readRepoPlists(path.join(ROOT, 'scripts', 'launchd')),
+    agentFiles: fs.readdirSync(dir),
+    loaded: rec.parseLaunchctlList(listOut),
+    retiredLabels: installer.readRetiredLabels(path.join(ROOT, 'config', 'mac-retired.json')),
+  });
+  if (DRY) {
+    for (const a of plan.install) log(`[mac-launchd-install] (dry-run) would install ${a.label}`);
+    if (!plan.install.length) log('[mac-launchd-install] (dry-run) nothing to install');
+    return;
+  }
+  installer.applyInstall(plan, { dir, log });
 }
 
 function postStatus(context, state, description) {
@@ -91,7 +113,7 @@ function heartbeat() {
   }
 }
 
-for (const [name, fn] of [['reconcile', reconcile], ['heartbeat', heartbeat]]) {
+for (const [name, fn] of [['reconcile', reconcile], ['install', install], ['heartbeat', heartbeat]]) {
   if (name === 'heartbeat' && args.has('--no-heartbeat')) continue;
   try { fn(); } catch (err) { log(`[checkout-sync-post] ${name} failed (non-fatal): ${err.message}`); }
 }
