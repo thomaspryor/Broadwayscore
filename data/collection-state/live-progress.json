@@ -1,18 +1,18 @@
 {
-  "updatedAt": "2026-12-04T10:45:26.108Z",
-  "processed": 67,
+  "updatedAt": "2026-12-04T10:54:17.064Z",
+  "processed": 71,
   "failed": 38,
-  "successRate": "63.8%",
+  "successRate": "65.1%",
   "tierBreakdown": {
-    "playwright": 52,
+    "playwright": 54,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
     "scrapingdog": 7,
     "scrapingbee": 0,
-    "brightdata": 2,
+    "brightdata": 3,
     "archiveToday": 6,
-    "archive": 6
+    "archive": 7
   },
   "browserbaseSessions": 1,
   "recentActivity": [
@@ -43,6 +43,12 @@
       "t": "2026-12-04T10:43:52.023Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-04T10:53:23.789Z",
+      "event": "bb-session",
+      "session": "f962906f",
+      "url": "https://bachtrack.com/de_DE/review-samson-dalila-hilley-akhmetshina-metropolitan"
     }
   ]
 }

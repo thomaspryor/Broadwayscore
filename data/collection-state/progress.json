@@ -66,7 +66,11 @@
     "fourteen-again-off-west-end-2026/london-theatre-reviews--ltr.json",
     "jumpers-off-west-end-2026/timeout-london--unknown.json",
     "nine-night-off-west-end-2026/islingtontribune--unknown.json",
-    "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
+    "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
+    "imitation-of-life-off-broadway-2026/broadwayworld--stephi-wild.json",
+    "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+    "much-ado-about-nothing-2026/npr--unknown.json",
+    "now-you-see-me-live-2026/culturesauce--unknown.json"
   ],
   "failed": [
     "the-heidi-chronicles-2015/abc-news--jennifer-farrar.json",
@@ -162,7 +166,9 @@
       "les-miserables-regional-2026/oazis--unknown.json",
       "jack-and-the-beanstalk-off-west-end-2026/east-midlands-theatre--philiplowe.json",
       "fourteen-again-off-west-end-2026/london-theatre-reviews--ltr.json",
-      "jumpers-off-west-end-2026/timeout-london--unknown.json"
+      "jumpers-off-west-end-2026/timeout-london--unknown.json",
+      "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+      "now-you-see-me-live-2026/culturesauce--unknown.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -179,7 +185,8 @@
     "scrapingbee": [],
     "brightdata": [
       "13-going-on-30-toronto-regional-2026/broadwayworld--michael-major.json",
-      "here-there-are-blueberries-2026/cititour--brian-scott-lipton.json"
+      "here-there-are-blueberries-2026/cititour--brian-scott-lipton.json",
+      "imitation-of-life-off-broadway-2026/broadwayworld--stephi-wild.json"
     ],
     "archiveToday": [
       "data/review-texts/the-heidi-chronicles-2015/abc-news--jennifer-farrar.json",
@@ -195,11 +202,12 @@
       "desire-under-the-elms-off-west-end-2026/westminsterextra--unknown.json",
       "a-midsummer-nights-dream-jentes-regional-2026/third-coast-review--unknown.json",
       "nine-night-off-west-end-2026/islingtontribune--unknown.json",
-      "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
+      "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
+      "much-ado-about-nothing-2026/npr--unknown.json"
     ]
   },
   "startTime": "2026-12-04T09:50:05.554Z",
-  "lastProcessed": "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
+  "lastProcessed": "now-you-see-me-live-2026/culturesauce--unknown.json",
   "log": [
     {
       "t": "2026-12-04T09:58:06.675Z",
@@ -228,6 +236,12 @@
       "t": "2026-12-04T10:43:52.023Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-04T10:53:23.789Z",
+      "event": "bb-session",
+      "session": "f962906f",
+      "url": "https://bachtrack.com/de_DE/review-samson-dalila-hilley-akhmetshina-metropolitan"
     }
   ]
 }
