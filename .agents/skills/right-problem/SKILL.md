@@ -165,6 +165,26 @@ After presenting both reviews:
    - **What it intentionally does NOT include** (and why that's OK for now)
    - **Upgrade trigger** (specific condition for when to reconsider)
 
+### Phase 5b: Decision ledger (what the approach decides that nobody has decided yet)
+
+Every approach quietly makes product choices: what users see, what is left out, the default value, the wording, which shows or markets it covers, what happens when data is missing. Builds go wrong when one of these gets settled by whoever writes the code first and the owner only finds out after it ships. List them before building (BRO-8775, borrowed from the "assumption audit" idea).
+
+For the recommended approach, write one row per choice that a user or the owner would notice. Skip pure engineering choices (file layout, library, test shape), which are yours and need no row.
+
+| Choice | What I'd pick | DEFAULT or OWNER CALL | Why |
+|---|---|---|---|
+
+- **DEFAULT**: reversible within a session, invisible to readers, or follows an existing pattern on the site. You take it.
+- **OWNER CALL**: money, irreversible, public wording or a post, an email to real people, a taste or product direction choice (what the site stands for, what readers see first), or the owner said something in this conversation that points another way.
+- If a row could go either way, look for evidence first (an existing pattern, the card, an earlier owner answer on the card or in this conversation). Evidence makes it a DEFAULT; guessing does not.
+
+Then:
+1. All OWNER CALL rows go into the single DECISION NEEDED block in Phase 6, each with your recommendation. Never split them across messages.
+2. DEFAULT rows are not hidden. Name the ones a reader would notice to the owner in one plain line, `Choices I made for you: <a>, <b>, <c>.`, so they can overrule without being asked.
+3. Zero OWNER CALL rows is the normal outcome. Do not promote a DEFAULT to an owner question to be safe; the owner wants technical and reversible calls made for them.
+
+Save the table to `$PROB_FILE` so `/plan-review` can reuse it.
+
 ### Phase 6: Decide and proceed
 
 State the recommendation in plain English and go ahead with it. Choosing an approach is a technical call, so it is yours (owner rule: decide technical calls yourself, `docs/owner-escalation.md`), with no approval step for the owner.
