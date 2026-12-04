@@ -1950,7 +1950,7 @@
       "resolvedAt": "2026-11-21T19:34:52.933Z"
     },
     "arm-yield:outlet:nysr": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "New York Stage Review (reviews collected) has stopped updating (4 days)",
       "firstSeen": "2026-08-24T13:26:25.720Z",
@@ -1961,7 +1961,8 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-04T21:03:21.077Z"
     },
     "gap:as-you-like-it-globe-west-end-2026/thestage--unknown.json": {
       "status": "resolved",
@@ -47962,7 +47963,7 @@
       "resolveReason": "fire rate 172%"
     },
     "cron-fire-rate:opening-night-completeness-check.yml": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "opening-night-completeness-check.yml is running 47% of the time it should",
       "firstSeen": "2026-11-21T19:35:58.155Z",
@@ -47972,7 +47973,9 @@
       "lastSurfacedAt": "2026-12-01T02:42:47.224Z",
       "notifyCount": 9,
       "cardId": null,
-      "linearIdentifier": "BRO-8586"
+      "linearIdentifier": "BRO-8586",
+      "resolvedAt": "2026-12-04T21:04:29.407Z",
+      "resolveReason": "fire rate 50%"
     },
     "cron-fire-rate:replay-push-rescue.yml": {
       "status": "resolved",
@@ -47994,13 +47997,13 @@
     "cron-fire-rate:evidence-review-catchup.yml": {
       "status": "open",
       "disposition": "digest",
-      "title": "evidence-review-catchup.yml is running 20% of the time it should",
+      "title": "evidence-review-catchup.yml is running 19% of the time it should",
       "firstSeen": "2026-11-21T19:35:58.216Z",
       "incidentOpenedAt": "2026-11-21T19:35:58.216Z",
-      "lastSeen": "2026-12-03T15:14:18.559Z",
-      "lastNotifiedAt": "2026-12-03T15:14:18.559Z",
+      "lastSeen": "2026-12-04T21:04:29.304Z",
+      "lastNotifiedAt": "2026-12-04T21:04:29.304Z",
       "lastSurfacedAt": "2026-11-29T20:46:46.384Z",
-      "notifyCount": 9,
+      "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": "BRO-8516"
     },
@@ -48044,10 +48047,10 @@
       "title": "audit-reverse-discovery.yml is running 48% of the time it should",
       "firstSeen": "2026-11-21T19:35:58.362Z",
       "incidentOpenedAt": "2026-11-21T19:35:58.362Z",
-      "lastSeen": "2026-12-03T15:14:18.645Z",
-      "lastNotifiedAt": "2026-12-03T15:14:18.645Z",
+      "lastSeen": "2026-12-04T21:04:29.340Z",
+      "lastNotifiedAt": "2026-12-04T21:04:29.340Z",
       "lastSurfacedAt": "2026-12-01T02:42:51.082Z",
-      "notifyCount": 9,
+      "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": "BRO-8587"
     },
@@ -48057,10 +48060,10 @@
       "title": "enrich-reviews.yml is running 50% of the time it should",
       "firstSeen": "2026-11-21T19:35:58.392Z",
       "incidentOpenedAt": "2026-11-21T19:35:58.392Z",
-      "lastSeen": "2026-12-03T15:14:18.684Z",
-      "lastNotifiedAt": "2026-12-03T15:14:18.684Z",
+      "lastSeen": "2026-12-04T21:04:29.373Z",
+      "lastNotifiedAt": "2026-12-04T21:04:29.373Z",
       "lastSurfacedAt": "2026-12-01T02:42:52.672Z",
-      "notifyCount": 9,
+      "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": "BRO-8588"
     },
@@ -49023,13 +49026,13 @@
     "discovery-caller-missing": {
       "status": "open",
       "disposition": "digest",
-      "title": "127 review files were ingested with no caller recorded",
+      "title": "129 review files were ingested with no caller recorded",
       "firstSeen": "2026-11-22T19:55:07.367Z",
       "incidentOpenedAt": "2026-11-22T19:55:07.367Z",
-      "lastSeen": "2026-12-03T15:14:24.764Z",
-      "lastNotifiedAt": "2026-12-03T15:14:24.764Z",
+      "lastSeen": "2026-12-04T21:04:34.258Z",
+      "lastNotifiedAt": "2026-12-04T21:04:34.258Z",
       "lastSurfacedAt": "2026-11-29T20:46:57.336Z",
-      "notifyCount": 8,
+      "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": "BRO-8518"
     },
@@ -50195,7 +50198,7 @@
       "linearIdentifier": "BRO-8205"
     },
     "arm-yield:workflow:opening-night-stage-alert": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "opening-night-stage-alert has stopped updating (5 days)",
       "firstSeen": "2026-11-24T00:07:52.141Z",
@@ -50206,7 +50209,8 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 3,
+      "resolvedAt": "2026-12-04T21:03:21.457Z"
     },
     "arm-yield:workflow:collect-talkinbroadway-index": {
       "status": "resolved",
@@ -54781,7 +54785,7 @@
       "silentRefires": 8
     },
     "arm-yield:outlet:hollywood-reporter": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Hollywood Reporter (reviews collected) has stopped updating (4 days)",
       "firstSeen": "2026-12-03T15:13:11.273Z",
@@ -54791,7 +54795,8 @@
       "lastSurfacedAt": "2026-12-03T15:13:11.273Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-04T21:03:20.929Z"
     },
     "opening-night-placeholder-synopsis-frozen-marriott-regional-2026": {
       "status": "open",
@@ -55161,6 +55166,19 @@
       "lastSeen": "2026-12-04T20:12:20.569Z",
       "lastNotifiedAt": "2026-12-04T20:12:20.569Z",
       "lastSurfacedAt": "2026-12-04T20:12:20.569Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "arm-yield-collapse:workflow:collect-talkinbroadway-index": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "collect-talkinbroadway-index is producing far less than usual (14% of normal)",
+      "firstSeen": "2026-12-04T21:03:20.663Z",
+      "incidentOpenedAt": "2026-12-04T21:03:20.663Z",
+      "lastSeen": "2026-12-04T21:03:20.663Z",
+      "lastNotifiedAt": "2026-12-04T21:03:20.663Z",
+      "lastSurfacedAt": "2026-12-04T21:03:20.663Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
