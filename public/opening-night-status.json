@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T16:31:22.413Z",
+  "generatedAt": "2026-12-04T17:33:04.364Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -9,7 +9,7 @@
       "category": "off-broadway",
       "type": "play",
       "openingDate": "2026-12-04",
-      "status": "upcoming",
+      "status": "open",
       "slug": "to-the-playground-off-broadway",
       "thumbnail": "/images/shows/to-the-playground-off-broadway-2026/thumbnail.jpg",
       "siteScore": null,
@@ -812,28 +812,27 @@
       "status": "open",
       "slug": "kilgallen-off-broadway",
       "thumbnail": "/images/shows/kilgallen-off-broadway-2026/thumbnail.webp",
-      "siteScore": 43.98,
-      "liveScore": 44,
-      "scoreDrift": 0.020000000000003126,
+      "siteScore": 51.09,
+      "liveScore": 51,
+      "scoreDrift": -0.09000000000000341,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 3,
+      "total": 4,
       "t1": 0,
-      "t2": 2,
+      "t2": 3,
       "t3": 1,
       "positive": 0,
-      "mixed": 1,
+      "mixed": 2,
       "negative": 2,
       "readiness": {
         "ready": false,
         "reasons": [
-          "3/12 total",
+          "4/12 total",
           "T1:0/3",
-          "T2:2/3",
-          "hi-conf:3/8"
+          "hi-conf:4/8"
         ],
-        "highConfidence": 3,
+        "highConfidence": 4,
         "thresholds": {
           "minReviews": 12,
           "minT1": 3,
@@ -914,10 +913,6 @@
         },
         {
           "name": "New York Post",
-          "isDualMarket": false
-        },
-        {
-          "name": "TheaterMania",
           "isDualMarket": false
         },
         {
@@ -1255,6 +1250,18 @@
           "t3": 1,
           "p": 0,
           "m": 1,
+          "n": 2,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-04T17:33:04.364Z",
+          "rc": 4,
+          "s": 51.09,
+          "t1": 0,
+          "t2": 3,
+          "t3": 1,
+          "p": 0,
+          "m": 2,
           "n": 2,
           "bc": "waiting"
         }
