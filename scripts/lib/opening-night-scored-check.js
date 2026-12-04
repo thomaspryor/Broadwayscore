@@ -99,7 +99,8 @@ function articleKey(e) {
   const rk = e && e.reviewKey;
   if (!rk || typeof rk !== 'string') return null;
   const i = rk.search(/https?:\/\//i);
-  return (i >= 0 ? rk.slice(i) : rk).toLowerCase().replace(/[\s]+/g, '-');
+  if (i < 0) return rk.toLowerCase().replace(/\s+/g, '-');
+  return rk.slice(i).toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
 }
 
 function reviewedShowIds(latencyLines, openingDayShowIds) {
@@ -129,8 +130,9 @@ function reviewedShowIds(latencyLines, openingDayShowIds) {
   // exists for, unless exclusions account for it (jest-to-impress: 2 collected, 9 excluded).
   for (const [id, c] of collected) {
     const x = excluded.get(id) || { keys: new Set(), keyless: 0 };
-    const unexcludedKeyed = [...c.keys].some((k) => !x.keys.has(k));
-    if (unexcludedKeyed || c.keyless > x.keyless) set.add(id);
+    // Keyless exclusion rows act as wildcards for whatever keyed/keyless collections remain unmatched.
+    const unmatched = [...c.keys].filter((k) => !x.keys.has(k)).length + c.keyless;
+    if (unmatched > x.keyless) set.add(id);
   }
   return set;
 }

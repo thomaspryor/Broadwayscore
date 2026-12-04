@@ -135,3 +135,18 @@ test('BRO-8778: one excluded roundup (first-seen + text-collected + excluded, di
   const missing = findOverdueMissingScored(shows, new Set(), reviewedShowIds(lines), '2026-12-04').map((s) => s.id);
   assert.deepEqual(missing, ['real-stalled']);
 });
+
+test('BRO-8778: article key tolerates trailing slash/utm/www/protocol drift; keyless exclusion covers a keyed collection', async () => {
+  const { reviewedShowIds } = await import('./opening-night-scored-check.js');
+  const L = (a) => a.map((e) => JSON.stringify(e));
+  const drift = L([
+    { showId: 'a', stage: 'review-text-collected', reviewKey: 'x:y:https://www.site.com/p/1/?utm=1' },
+    { showId: 'a', stage: 'excluded', reviewKey: 'x:y:http://site.com/p/1' },
+  ]);
+  assert.equal(reviewedShowIds(drift).has('a'), false);
+  const wild = L([
+    { showId: 'b', stage: 'review-text-collected', reviewKey: 'x:y:https://site.com/p/2' },
+    { showId: 'b', stage: 'excluded' },
+  ]);
+  assert.equal(reviewedShowIds(wild).has('b'), false);
+});
