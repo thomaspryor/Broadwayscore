@@ -1,19 +1,31 @@
 {
-  "updatedAt": "2026-12-04T06:13:09.876Z",
-  "processed": 1,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-04T06:43:38.634Z",
+  "processed": 32,
+  "failed": 4,
+  "successRate": "88.9%",
   "tierBreakdown": {
-    "playwright": 0,
+    "playwright": 25,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 1,
+    "scrapingdog": 2,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 2
+    "archiveToday": 2,
+    "archive": 7
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 1,
+  "recentActivity": [
+    {
+      "t": "2026-12-04T06:35:19.315Z",
+      "event": "bb-session",
+      "session": "7b40aa53",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-04T06:35:20.188Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }
