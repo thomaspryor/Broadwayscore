@@ -1,10 +1,20 @@
 {
-  "updatedAt": "2026-12-03T01:40:45.300Z",
-  "scanned": 5078,
-  "showsWithViolations": 512,
-  "totalViolations": 701,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2026-12-04T03:53:25.496Z",
+  "scanned": 5087,
+  "showsWithViolations": 515,
+  "totalViolations": 706,
+  "newSinceLastRun": 9,
+  "newViolationKeys": [
+    "the-weir-west-end-2014::observer--emma-john.json",
+    "twelfth-night-royal-shakespeare-regional-2025::telegraph--unknown.json",
+    "second-best-off-west-end-2025::times-uk--clive-davis.json",
+    "our-countrys-good-off-west-end-2024::guardian--arifa-akbar.json",
+    "the-real-ones-off-west-end-2024::guardian--unknown.json",
+    "the-real-ones-off-west-end-2024::times-uk--clive-davis.json",
+    "marriage-material-off-west-end-2025::sunday-times--clive-davis.json",
+    "marriage-material-off-west-end-2025::times-uk--clive-davis.json",
+    "interview-off-west-end-2025::thestage--dave-fargnoli.json"
+  ],
   "actionableViolations": 10,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -198,7 +208,6 @@
     "god-of-carnage-2009::ny1--roma-torre.json",
     "hedda-gabler-2009::ap--michael-kuchwara.json",
     "13-2008::nytimes--ben-brantley.json",
-    "13-2008::playbill--andrew-gans.json",
     "in-the-heights-2008::newyorker--hilton-als.json",
     "grease-2007::metro-us--michelle-murphy.json",
     "grease-2007::newsday--linda-winer.json",
@@ -591,7 +600,7 @@
     "the-tailor-made-man-west-end-2013::guardian--michael-billington.json",
     "the-winslow-boy-west-end-2013::thestage--george-hall.json",
     "routes-west-end-2013::guardian--michael-billington.json",
-    "the-weir-west-end-2014::guardian--emma-john.json",
+    "the-weir-west-end-2014::observer--emma-john.json",
     "fatal-attraction-west-end-2014::whatsonstage--michael-coveney.json",
     "bakersfield-mist-west-end-2014::guardian--michael-billington.json",
     "bakersfield-mist-west-end-2014::whatsonstage--michael-coveney.json",
@@ -617,7 +626,6 @@
     "the-wanderers-off-broadway-2023::thestage--nicole-serratore.json",
     "shear-madness-off-broadway-2015::bobs-theater-blog--robert-sholiton.json",
     "one-man-two-guvnors-west-end-2011::thestage--ben-dowell.json",
-    "sweeney-todd-west-end-2012::thestage--lisa-martland.json",
     "shrek-the-musical-west-end-2011::herald--william-russell.json",
     "the-country-girl-west-end-2010::guardian--michael-billington.json",
     "a-flea-in-her-ear-west-end-2010::guardian--michael-billington.json",
@@ -666,6 +674,7 @@
     "measure-for-measure-royal-shakespeare-regional-2025::whatsonstage--michael-davies.json",
     "the-new-real-royal-shakespeare-regional-2024::thestage--holly-williams.json",
     "the-winters-tale-royal-shakespeare-regional-2025::thestage--dave-fargnoli.json",
+    "twelfth-night-royal-shakespeare-regional-2025::telegraph--unknown.json",
     "the-last-picture-york-royal-regional-2026::thestage--holly-williams.json",
     "the-penelopiad-york-royal-regional-2026::whatsonstage--jim-keaveney.json",
     "joe-turners-come-and-gone-regional-2024::chicago-theatre-review--colin-douglas.json",
@@ -722,10 +731,16 @@
     "my-fair-lady-regional-2026::thestage--arusa-qureshi.json",
     "she-loves-me-regional-2026::stage-raw--martin-hernandez.json",
     "the-assembled-parties-off-west-end-2025::guardian--emma-john.json",
-    "fly-more-than-you-fall-off-west-end-2024::guardian--arifa-akbar.json",
+    "second-best-off-west-end-2025::times-uk--clive-davis.json",
+    "our-countrys-good-off-west-end-2024::guardian--arifa-akbar.json",
+    "the-real-ones-off-west-end-2024::guardian--unknown.json",
+    "the-real-ones-off-west-end-2024::times-uk--clive-davis.json",
     "marriage-material-off-west-end-2025::standard--nick-curtis.json",
+    "marriage-material-off-west-end-2025::sunday-times--clive-davis.json",
+    "marriage-material-off-west-end-2025::times-uk--clive-davis.json",
     "maiden-voyage-off-west-end-2025::guardian--unknown.json",
-    "juniper-blood-off-west-end-2025::guardian--arifa-akbar.json"
+    "juniper-blood-off-west-end-2025::guardian--arifa-akbar.json",
+    "interview-off-west-end-2025::thestage--dave-fargnoli.json"
   ],
   "hits": [
     {
@@ -4572,7 +4587,7 @@
       "showId": "13-2008",
       "title": "13",
       "openingDate": "2008-10-05",
-      "message": "nytimes/Ben Brantley (nytimes--ben-brantley.json) SHIPPED but fullText never mentions '13' (6713 chars, textIssues flag set): http://theater.nytimes.com/2008/10/06/theater/reviews/06bran.html\nplaybill/Andrew Gans (playbill--andrew-gans.json) SHIPPED but fullText never mentions '13' (21708 chars): https://playbill.com/article/diva-talk-chatting-with-avenue-qs-christy-carlson-romano-cds-of-lupone-at-les-mouches-and-13-com-154155",
+      "message": "nytimes/Ben Brantley (nytimes--ben-brantley.json) SHIPPED but fullText never mentions '13' (6713 chars, textIssues flag set): http://theater.nytimes.com/2008/10/06/theater/reviews/06bran.html",
       "violations": [
         {
           "filename": "nytimes--ben-brantley.json",
@@ -4581,22 +4596,6 @@
           "criticName": "Ben Brantley",
           "haystackLength": 6713,
           "textIssuesFlag": true,
-          "triage": {
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          }
-        },
-        {
-          "filename": "playbill--andrew-gans.json",
-          "url": "https://playbill.com/article/diva-talk-chatting-with-avenue-qs-christy-carlson-romano-cds-of-lupone-at-les-mouches-and-13-com-154155",
-          "outletId": "playbill",
-          "criticName": "Andrew Gans",
-          "haystackLength": 21708,
-          "textIssuesFlag": false,
           "triage": {
             "bucket": "unresolved",
             "evidence": [
@@ -12964,12 +12963,12 @@
       "showId": "the-weir-west-end-2014",
       "title": "The Weir",
       "openingDate": "2014-01-21",
-      "message": "guardian/Emma John (guardian--emma-john.json) SHIPPED but fullText never mentions 'The Weir' (6292 chars): https://www.theguardian.com/stage/2014/feb/02/the-weir-wyndhams-review",
+      "message": "observer/Emma John (observer--emma-john.json) SHIPPED but fullText never mentions 'The Weir' (6292 chars): https://www.theguardian.com/stage/2014/feb/02/the-weir-wyndhams-review",
       "violations": [
         {
-          "filename": "guardian--emma-john.json",
+          "filename": "observer--emma-john.json",
           "url": "https://www.theguardian.com/stage/2014/feb/02/the-weir-wyndhams-review",
-          "outletId": "guardian",
+          "outletId": "observer",
           "criticName": "Emma John",
           "haystackLength": 6292,
           "textIssuesFlag": false,
@@ -13531,30 +13530,6 @@
               "no-conclusive-triage-metadata"
             ],
             "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
-      "showId": "sweeney-todd-west-end-2012",
-      "title": "Sweeney Todd",
-      "openingDate": "2012-03-20",
-      "message": "thestage/Lisa Martland (thestage--lisa-martland.json) SHIPPED but fullText never mentions 'Sweeney Todd' (293 chars): https://www.thestage.co.uk/reviews/review.php/35623/sweeney-todd",
-      "violations": [
-        {
-          "filename": "thestage--lisa-martland.json",
-          "url": "https://www.thestage.co.uk/reviews/review.php/35623/sweeney-todd",
-          "outletId": "thestage",
-          "criticName": "Lisa Martland",
-          "haystackLength": 293,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           }
         }
@@ -14652,6 +14627,30 @@
           "outletId": "thestage",
           "criticName": "Dave Fargnoli",
           "haystackLength": 3521,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
+      "showId": "twelfth-night-royal-shakespeare-regional-2025",
+      "title": "Twelfth Night",
+      "openingDate": "2025-01-12",
+      "message": "telegraph/Unknown (telegraph--unknown.json) SHIPPED but fullText never mentions 'Twelfth Night' (3272 chars): https://www.telegraph.co.uk/theatre/what-to-see/twelfth-night-royal-shakespeare-theatre-review/",
+      "violations": [
+        {
+          "filename": "telegraph--unknown.json",
+          "url": "https://www.telegraph.co.uk/theatre/what-to-see/twelfth-night-royal-shakespeare-theatre-review/",
+          "outletId": "telegraph",
+          "criticName": "Unknown",
+          "haystackLength": 3272,
           "textIssuesFlag": false,
           "triage": {
             "bucket": "unresolved",
@@ -15945,24 +15944,88 @@
       ]
     },
     {
-      "showId": "fly-more-than-you-fall-off-west-end-2024",
-      "title": "Fly More Than You Fall",
-      "openingDate": "2024-10-23",
-      "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'Fly More Than You Fall' (374 chars): https://www.theguardian.com/stage/2024/oct/24/fly-more-than-you-fall-review-southwark-playhouse\n⚠️  london-box-office/Stuart King (london-box-office--stuart-king.json) also too short to assess (0 chars): https://www.londonboxoffice.co.uk/news/post/fly-more-than-you-fall-review",
+      "showId": "second-best-off-west-end-2025",
+      "title": "Second Best",
+      "openingDate": "2025-01-24",
+      "message": "times-uk/Clive Davis (times-uk--clive-davis.json) SHIPPED but fullText never mentions 'Second Best' (2702 chars): https://www.thetimes.com/culture/theatre-dance/article/second-best-review-asa-butterfield-harry-potter-tvqcqf2hz",
+      "violations": [
+        {
+          "filename": "times-uk--clive-davis.json",
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/second-best-review-asa-butterfield-harry-potter-tvqcqf2hz",
+          "outletId": "times-uk",
+          "criticName": "Clive Davis",
+          "haystackLength": 2702,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
+      "showId": "our-countrys-good-off-west-end-2024",
+      "title": "Our Country's Good",
+      "openingDate": "2024-09-11",
+      "message": "guardian/Arifa Akbar (guardian--arifa-akbar.json) SHIPPED but fullText never mentions 'Our Country's Good' (3318 chars): https://www.theguardian.com/stage/2024/sep/12/our-countrys-good-review-lyric-hammersmith-london-timberlake-wertenbaker",
       "violations": [
         {
           "filename": "guardian--arifa-akbar.json",
-          "url": "https://www.theguardian.com/stage/2024/oct/24/fly-more-than-you-fall-review-southwark-playhouse",
+          "url": "https://www.theguardian.com/stage/2024/sep/12/our-countrys-good-review-lyric-hammersmith-london-timberlake-wertenbaker",
           "outletId": "guardian",
           "criticName": "Arifa Akbar",
-          "haystackLength": 374,
+          "haystackLength": 3318,
           "textIssuesFlag": false,
           "triage": {
-            "bucket": "excerpt",
+            "bucket": "unresolved",
             "evidence": [
-              "contentTier=excerpt"
+              "no-conclusive-triage-metadata"
             ],
-            "nextStep": "recover-full-article-and-verify-attribution",
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
+      "showId": "the-real-ones-off-west-end-2024",
+      "title": "The Real Ones",
+      "openingDate": "2024-09-12",
+      "message": "guardian/Unknown (guardian--unknown.json) SHIPPED but fullText never mentions 'The Real Ones' (2413 chars): https://www.theguardian.com/stage/2024/sep/13/the-real-ones-review-bush-theatre-london\ntimes-uk/Clive Davis (times-uk--clive-davis.json) SHIPPED but fullText never mentions 'The Real Ones' (2219 chars): https://www.thetimes.com/culture/theatre-dance/article/the-real-ones-review-a-tv-drama-in-the-making-m9rtgmksl",
+      "violations": [
+        {
+          "filename": "guardian--unknown.json",
+          "url": "https://www.theguardian.com/stage/2024/sep/13/the-real-ones-review-bush-theatre-london",
+          "outletId": "guardian",
+          "criticName": "Unknown",
+          "haystackLength": 2413,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        },
+        {
+          "filename": "times-uk--clive-davis.json",
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/the-real-ones-review-a-tv-drama-in-the-making-m9rtgmksl",
+          "outletId": "times-uk",
+          "criticName": "Clive Davis",
+          "haystackLength": 2219,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
             "requiresArticleReview": true
           }
         }
@@ -15972,7 +16035,7 @@
       "showId": "marriage-material-off-west-end-2025",
       "title": "Marriage Material",
       "openingDate": "2025-05-22",
-      "message": "standard/Nick Curtis (standard--nick-curtis.json) SHIPPED but fullText never mentions 'Marriage Material' (3841 chars): https://www.standard.co.uk/culture/theatre/marriage-material-lyric-hammersmith-review-b1230231.html\n⚠️  london-box-office/Stuart King (london-box-office--stuart-king.json) also too short to assess (0 chars): https://www.londonboxoffice.co.uk/news/post/marriage-material-review",
+      "message": "standard/Nick Curtis (standard--nick-curtis.json) SHIPPED but fullText never mentions 'Marriage Material' (3841 chars): https://www.standard.co.uk/culture/theatre/marriage-material-lyric-hammersmith-review-b1230231.html\nsunday-times/Clive Davis (sunday-times--clive-davis.json) SHIPPED but fullText never mentions 'Marriage Material' (3545 chars, textIssues flag set): https://www.thetimes.com/culture/theatre-dance/article/marriage-material-play-review-sathnam-sanghera-6xbkqqsdz\ntimes-uk/Clive Davis (times-uk--clive-davis.json) SHIPPED but fullText never mentions 'Marriage Material' (3607 chars, textIssues flag set): https://www.thetimes.com/culture/theatre-dance/article/marriage-material-play-review-sathnam-sanghera-6xbkqqsdz",
       "violations": [
         {
           "filename": "standard--nick-curtis.json",
@@ -15981,6 +16044,38 @@
           "criticName": "Nick Curtis",
           "haystackLength": 3841,
           "textIssuesFlag": false,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        },
+        {
+          "filename": "sunday-times--clive-davis.json",
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/marriage-material-play-review-sathnam-sanghera-6xbkqqsdz",
+          "outletId": "sunday-times",
+          "criticName": "Clive Davis",
+          "haystackLength": 3545,
+          "textIssuesFlag": true,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        },
+        {
+          "filename": "times-uk--clive-davis.json",
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/marriage-material-play-review-sathnam-sanghera-6xbkqqsdz",
+          "outletId": "times-uk",
+          "criticName": "Clive Davis",
+          "haystackLength": 3607,
+          "textIssuesFlag": true,
           "triage": {
             "bucket": "unresolved",
             "evidence": [
@@ -16039,14 +16134,38 @@
           }
         }
       ]
+    },
+    {
+      "showId": "interview-off-west-end-2025",
+      "title": "Interview",
+      "openingDate": "2025-08-28",
+      "message": "thestage/Dave Fargnoli (thestage--dave-fargnoli.json) SHIPPED but fullText never mentions 'Interview' (3113 chars): https://www.thestage.co.uk/reviews/interview-review-riverside-studios-london-teunkie-van-der-sluijs\n⚠️  london-box-office/Stuart King (london-box-office--stuart-king.json) also too short to assess (0 chars): https://www.londonboxoffice.co.uk/news/post/interview-riverside-studios-review",
+      "violations": [
+        {
+          "filename": "thestage--dave-fargnoli.json",
+          "url": "https://www.thestage.co.uk/reviews/interview-review-riverside-studios-london-teunkie-van-der-sluijs",
+          "outletId": "thestage",
+          "criticName": "Dave Fargnoli",
+          "haystackLength": 3113,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
     }
   ],
   "triage": {
-    "total": 701,
+    "total": 706,
     "counts": {
-      "excerpt": 140,
+      "excerpt": 138,
       "wrong-production": 10,
-      "unresolved": 514,
+      "unresolved": 521,
       "truncated": 37
     },
     "outletPlans": [
@@ -17570,8 +17689,8 @@
         "outletId": "guardian",
         "total": 144,
         "counts": {
-          "unresolved": 142,
-          "excerpt": 2
+          "unresolved": 143,
+          "excerpt": 1
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -17981,15 +18100,6 @@
             "requiresArticleReview": true
           },
           {
-            "file": "fly-more-than-you-fall-off-west-end-2024/guardian--arifa-akbar.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
-          {
             "file": "from-here-to-eternity-west-end-2013/guardian--michael-billington.json",
             "bucket": "unresolved",
             "evidence": [
@@ -18315,6 +18425,15 @@
           },
           {
             "file": "our-boys-west-end-2012/guardian--michael-billington.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "our-countrys-good-off-west-end-2024/guardian--arifa-akbar.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -18719,6 +18838,15 @@
             "requiresArticleReview": true
           },
           {
+            "file": "the-real-ones-off-west-end-2024/guardian--unknown.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
             "file": "the-rivals-west-end-2010/guardian--michael-billington.json",
             "bucket": "unresolved",
             "evidence": [
@@ -18765,15 +18893,6 @@
           },
           {
             "file": "the-unbelievers-west-end-2025/guardian--arifa-akbar.json",
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "the-weir-west-end-2014/guardian--emma-john.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -20058,11 +20177,11 @@
       },
       {
         "outletId": "observer",
-        "total": 3,
+        "total": 4,
         "counts": {
           "truncated": 1,
           "excerpt": 1,
-          "unresolved": 1
+          "unresolved": 2
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -20091,6 +20210,15 @@
               "contentTier=excerpt"
             ],
             "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "the-weir-west-end-2014/observer--emma-john.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
             "requiresArticleReview": true
           }
         ]
@@ -20148,25 +20276,6 @@
               "contentTier=excerpt"
             ],
             "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        ]
-      },
-      {
-        "outletId": "playbill",
-        "total": 1,
-        "counts": {
-          "unresolved": 1
-        },
-        "requiresArticleReview": true,
-        "candidates": [
-          {
-            "file": "13-2008/playbill--andrew-gans.json",
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
             "requiresArticleReview": true
           }
         ]
@@ -20769,13 +20878,22 @@
       },
       {
         "outletId": "sunday-times",
-        "total": 5,
+        "total": 6,
         "counts": {
-          "unresolved": 4,
+          "unresolved": 5,
           "truncated": 1
         },
         "requiresArticleReview": true,
         "candidates": [
+          {
+            "file": "marriage-material-off-west-end-2025/sunday-times--clive-davis.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
           {
             "file": "mr-footes-other-leg-west-end-2015/sunday-times--dominic-maxwell.json",
             "bucket": "unresolved",
@@ -20862,9 +20980,9 @@
       },
       {
         "outletId": "telegraph",
-        "total": 14,
+        "total": 15,
         "counts": {
-          "unresolved": 11,
+          "unresolved": 12,
           "wrong-production": 1,
           "excerpt": 1,
           "truncated": 1
@@ -20995,6 +21113,15 @@
               "wrongProduction=true"
             ],
             "nextStep": "verify-production-and-existing-flags",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "twelfth-night-royal-shakespeare-regional-2025/telegraph--unknown.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
             "requiresArticleReview": true
           }
         ]
@@ -21313,9 +21440,9 @@
         "outletId": "thestage",
         "total": 118,
         "counts": {
-          "unresolved": 108,
+          "unresolved": 109,
           "truncated": 3,
-          "excerpt": 6,
+          "excerpt": 5,
           "wrong-production": 1
         },
         "requiresArticleReview": true,
@@ -21699,6 +21826,15 @@
             "requiresArticleReview": true
           },
           {
+            "file": "interview-off-west-end-2025/thestage--dave-fargnoli.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
             "file": "les-liaisons-dangereuses-west-end-2026/thestage--sam-marlowe.json",
             "bucket": "unresolved",
             "evidence": [
@@ -21993,15 +22129,6 @@
               "no-conclusive-triage-metadata"
             ],
             "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "sweeney-todd-west-end-2012/thestage--lisa-martland.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           },
           {
@@ -22500,9 +22627,9 @@
       },
       {
         "outletId": "times-uk",
-        "total": 40,
+        "total": 43,
         "counts": {
-          "unresolved": 35,
+          "unresolved": 38,
           "excerpt": 3,
           "truncated": 2
         },
@@ -22662,6 +22789,15 @@
             "requiresArticleReview": true
           },
           {
+            "file": "marriage-material-off-west-end-2025/times-uk--clive-davis.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
             "file": "mass-off-west-end-2026/times-uk--clive-davis.json",
             "bucket": "unresolved",
             "evidence": [
@@ -22726,6 +22862,15 @@
           },
           {
             "file": "punch-west-end-2025/times-uk--clive-davis.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "second-best-off-west-end-2025/times-uk--clive-davis.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -22830,6 +22975,15 @@
               "contentTier=excerpt"
             ],
             "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "the-real-ones-off-west-end-2024/times-uk--clive-davis.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
             "requiresArticleReview": true
           },
           {

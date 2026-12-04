@@ -1,19 +1,28 @@
 {
-  "updatedAt": "2026-12-03T01:42:46.779Z",
-  "scanned": 5078,
-  "showsWithViolations": 2,
-  "totalViolations": 2,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
-  "actionableViolations": 0,
-  "newActionableSinceLastRun": 0,
-  "newActionableKeys": [],
-  "openActionableCount": 0,
-  "actionableOpen": {},
-  "actionableKeys": [],
+  "updatedAt": "2026-12-04T03:56:02.324Z",
+  "scanned": 5087,
+  "showsWithViolations": 3,
+  "totalViolations": 3,
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "jack-and-the-beanstalk-off-west-end-2027"
+  ],
+  "actionableViolations": 1,
+  "newActionableSinceLastRun": 1,
+  "newActionableKeys": [
+    "jack-and-the-beanstalk-off-west-end-2027"
+  ],
+  "openActionableCount": 1,
+  "actionableOpen": {
+    "jack-and-the-beanstalk-off-west-end-2027": "2026-12-04T03:55:58.296Z"
+  },
+  "actionableKeys": [
+    "jack-and-the-beanstalk-off-west-end-2027"
+  ],
   "violationKeys": [
     "the-jungle-book-west-end-2026",
-    "the-silence-and-the-noise-off-west-end-2026"
+    "the-silence-and-the-noise-off-west-end-2026",
+    "jack-and-the-beanstalk-off-west-end-2027"
   ],
   "hits": [
     {
@@ -37,6 +46,18 @@
         {
           "titleMatch": false,
           "mentionCount": 5
+        }
+      ]
+    },
+    {
+      "showId": "jack-and-the-beanstalk-off-west-end-2027",
+      "title": "Jack and the Beanstalk",
+      "openingDate": null,
+      "message": "jack-and-the-beanstalk-off-west-end-2027 shares canonical title with another show in the same market but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": true,
+          "mentionCount": 0
         }
       ]
     }

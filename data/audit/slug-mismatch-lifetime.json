@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-12-03T01:42:40.801Z",
-  "scanned": 5078,
-  "showsWithViolations": 194,
-  "totalViolations": 216,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2026-12-04T03:55:51.779Z",
+  "scanned": 5087,
+  "showsWithViolations": 195,
+  "totalViolations": 217,
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "assassins-regional-2023::https://www.chicagotheatrereview.com/2023/11/the-gun-song/"
+  ],
   "actionableViolations": 3,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -128,6 +130,7 @@
     "baby-regional-2024::https://www.chicagotheatrereview.com/2024/04/what-could-be-better-2/",
     "a-taste-of-soul-regional-2023::https://www.chicagotheatrereview.com/2023/09/simply-the-best/",
     "baked-regional-2023::https://www.chicagotheatrereview.com/2023/09/a-work-in-progress/",
+    "assassins-regional-2023::https://www.chicagotheatrereview.com/2023/11/the-gun-song/",
     "guys-and-dolls-regional-2024::https://www.chicagotheatrereview.com/2024/04/a-musical-fable-of-broadway/",
     "topdog-underdog-regional-2024-windy-city-playhouse::https://www.talkinbroadway.com/page/regional/chicago/ch730.html",
     "richard-iii-regional-2024::https://www.talkinbroadway.com/page/regional/chicago/ch724.html",
@@ -1774,6 +1777,21 @@
           "criticName": "Colin Douglas",
           "url": "https://www.chicagotheatrereview.com/2023/09/a-work-in-progress/",
           "urlSlug": "2023 09 a-work-in-progress",
+          "namesOtherShow": null
+        }
+      ]
+    },
+    {
+      "showId": "assassins-regional-2023",
+      "title": "Assassins",
+      "openingDate": "2023-11-08",
+      "message": "Review URL for chicago-theatre-review/Colin Douglas does not mention show slug (checked: assassins-regional-2023, assassins, assassins-regional): https://www.chicagotheatrereview.com/2023/11/the-gun-song/",
+      "violations": [
+        {
+          "outletId": "chicago-theatre-review",
+          "criticName": "Colin Douglas",
+          "url": "https://www.chicagotheatrereview.com/2023/11/the-gun-song/",
+          "urlSlug": "2023 11 the-gun-song",
           "namesOtherShow": null
         }
       ]

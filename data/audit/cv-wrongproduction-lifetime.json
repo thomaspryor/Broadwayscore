@@ -1,21 +1,19 @@
 {
-  "updatedAt": "2026-12-03T01:40:08.744Z",
-  "scanned": 5078,
+  "updatedAt": "2026-12-04T03:52:39.013Z",
+  "scanned": 5087,
   "showsWithViolations": 123,
   "totalViolations": 152,
-  "newSinceLastRun": 1,
+  "newSinceLastRun": 0,
   "handled": {
-    "not-shipped": 64,
-    "temporal-override-low-confidence": 1015,
+    "not-shipped": 65,
+    "temporal-override-low-confidence": 1016,
     "duplicate-not-shipped": 56,
     "rebuild-skip-audit": 31,
     "manual-clear-reason": 12,
     "self-healed": 75,
-    "prior-run-or-tour-leg": 56
+    "prior-run-or-tour-leg": 54
   },
-  "newViolationKeys": [
-    "a-christmas-carol-the-musical-off-broadway-2026::front-row-center--brittany-crowell.json"
-  ],
+  "newViolationKeys": [],
   "violationKeys": [
     "titanique-2026::pages-on-stages--mason-pilevsky.json",
     "cats-the-jellicle-ball-2026::nytg--kyle-turner.json",
@@ -905,7 +903,7 @@
       "showId": "shadowlands-west-end-2026",
       "title": "Shadowlands",
       "openingDate": "2026-02-12",
-      "message": "islingtontribune/Lucy Popescu (islingtontribune--lucy-popescu.json) SHIPPED with CV.wrongProduction=true (high confidence) and no clear flag; reasoning: This is a valid theater review with sound critical assessment, but it reviews the Chichester Festival Theatre's 2019 pro — https://www.islingtontribune.co.uk/article/review-shadowlands-at-aldwych-theatre",
+      "message": "islingtontribune/Lucy Popescu (islingtontribune--lucy-popescu.json) SHIPPED with CV.wrongProduction=true (high confidence) and no clear flag; reasoning: This is a review of Chichester Festival Theatre's 2019 production, explicitly named as the source production arriving at — https://www.islingtontribune.co.uk/article/review-shadowlands-at-aldwych-theatre",
       "violations": [
         {
           "filename": "islingtontribune--lucy-popescu.json",
@@ -914,10 +912,10 @@
           "criticName": "Lucy Popescu",
           "matchedBy": "url",
           "cvConfidence": "high",
-          "cvReasoning": "This is a valid theater review with sound critical assessment, but it reviews the Chichester Festival Theatre's 2019 pro",
+          "cvReasoning": "This is a review of Chichester Festival Theatre's 2019 production, explicitly named as the source production arriving at",
           "cvIssues": [
-            "Review evaluates the 2019 Chichester Festival Theatre production, not the West End production opening 2026-02-12",
-            "Opening paragraph explicitly states: 'CHICHESTER Festival Theatre's 2019 production of Shadowlands arrives at the Aldwych for a limited run' — the critic is reviewing the transferred Chichester production"
+            "Review evaluates the Chichester Festival Theatre 2019 production, not the West End run at Aldwych Theatre",
+            "Opening sentence dates the review as 27 February, but expected West End opening is 2026-02-12; review predates expected opening"
           ]
         }
       ]
