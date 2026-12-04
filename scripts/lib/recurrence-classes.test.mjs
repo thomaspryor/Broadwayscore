@@ -415,6 +415,19 @@ test('BRO-7105: hub files and data/docs never join classes', () => {
   assert.equal(f.has('BRO-3'), false, 'noise-only commit gives no files');
 });
 
+test('BRO-8750: shared review plan infrastructure does not join unrelated fixes', () => {
+  const cards = [
+    done('Approved plans cannot flag locked review non-review', 20, 19),
+    done('Fix-plan review edits miss files same run outlet heal renames', 12, 11),
+    done('Clear stale duplicateOfCleared notes blocking duplicateOf on review files', 5, 4),
+  ];
+  const log = cards.map((c) => `\0${c.identifier}: fix\n\nscripts/lib/review-field-edit.js\nscripts/lib/review-field-edit.test.mjs\nscripts/lib/review-write-guard.js\n`).join('');
+  const files = rc.filesByCardFromLog(log);
+  const classes = rc.detectClasses(cards, null, { now: NOW, filesById: files });
+  assert.equal(classes.size, 3);
+  assert.ok(![...classes.values()].some((c) => c.recurring));
+});
+
 test('BRO-7105: an absorbed class keeps its root card and its --check-class key', () => {
   const root = card('Root cause: roundup parser', 200, { description: rc.markerLine('roundup parser drops critic') + '\n' });
   const a = done('Roundup listed review not captured', 20, 19);

@@ -171,7 +171,10 @@ const isOpen = (card) => !card.state || !['completed', 'canceled', 'duplicate'].
 
 // Files that say nothing about which problem a commit fixed: data, docs,
 // lockfiles and the shared registries nearly every change edits.
-const NOISE_FILE_RE = /^(?:data\/|docs\/|memory\/|cloud-memory\/)|\.(?:json|jsonl|md|lock)$|^(?:CLAUDE\.md|package(?:-lock)?\.json|\.github\/workflows\/test\.yml)$/;
+// The approved-plan executor handles many unrelated repairs, and its tests
+// change alongside it. Counting these as independent signals joined unrelated
+// URL, locked-review, rename and duplicate repairs (BRO-8750).
+const NOISE_FILE_RE = /^(?:data\/|docs\/|memory\/|cloud-memory\/)|\.(?:json|jsonl|md|lock)$|^(?:CLAUDE\.md|package(?:-lock)?\.json|\.github\/workflows\/test\.yml|scripts\/lib\/review-field-edit(?:-[^/]*)?\.(?:js|test\.mjs))$/;
 const FILES_JACCARD = 0.6;
 const FILES_MIN_SHARED = 2;
 const FILES_HUB_SHARE = 0.05; // a file in more than 5% of carded commits is a hub, not a signal
