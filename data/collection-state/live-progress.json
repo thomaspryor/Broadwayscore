@@ -1,26 +1,31 @@
 {
-  "updatedAt": "2026-12-04T09:55:07.509Z",
-  "processed": 15,
-  "failed": 2,
-  "successRate": "88.2%",
+  "updatedAt": "2026-12-04T09:56:36.162Z",
+  "processed": 28,
+  "failed": 6,
+  "successRate": "82.4%",
   "tierBreakdown": {
-    "playwright": 14,
+    "playwright": 24,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 1,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 1
+    "archiveToday": 2,
+    "archive": 3
   },
   "browserbaseSessions": 1,
   "recentActivity": [
     {
-      "t": "2026-12-04T09:49:47.709Z",
+      "t": "2026-12-04T09:48:47.224Z",
       "event": "bb-session",
-      "session": "4dc5a77f",
-      "url": "https://bachtrack.com/de_DE/review-samson-dalila-hilley-akhmetshina-metropolitan"
+      "session": "646d00b1",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-04T09:48:48.091Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
