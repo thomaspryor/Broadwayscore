@@ -298,15 +298,23 @@ function isLegacyArchiveUrl(url) {
  * lane stuck (live 0 of census 1) and pulled it off the night onto the slow path, and the press-night grade failed.
  * Reuses the canonical URL policy (classifyReviewUrl), limited to its HOST verdicts (venue .org hosts, ticketing,
  * census junk, content farms), and only when the host is no registered critic outlet (dctheaterarts.org, 4columns.org
- * and wnyc.org are .org critics) and the path never says "review" (old AP wire hosts). Dry run over all 1,767 shows
+ * and wnyc.org are .org critics) and the path never says "review" as a word (old AP wire hosts). Dry run over all 1,767 shows
  * with archives (2026-12-04): 51 of 22,331 rows dropped, 0 of them a URL in reviews.json.
  */
 const NON_REVIEW_HOST_REASONS = new Set(['non-review-host', 'census-junk-host', 'ticketing-reseller', 'content-farm-lookalike', 'non-stage-review']);
-function isNonReviewCensusUrl(url) {
-  if (!url || typeof url !== 'string') return false;
-  let pathPart;
-  try { const u = new URL(url); pathPart = `${u.pathname}${u.search}`; } catch (_) { return false; }
-  if (/review/i.test(pathPart)) return false;
+function isNonReviewCensusUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return false;
+  // Judge an archive.org copy by the page it archived.
+  const { unwrapWaybackUrl } = require('./unwrap-wayback-url');
+  const unwrapped = unwrapWaybackUrl(rawUrl);
+  const url = (unwrapped && typeof unwrapped.url === 'string' && unwrapped.url) || rawUrl;
+  let pathname;
+  let host;
+  try { const u = new URL(url); pathname = u.pathname; host = u.hostname.toLowerCase(); } catch (_) { return false; }
+  // AP wire copy: resolveOutletFromUrl deliberately returns null for it (syndication guard), but it is a review host.
+  if (/(^|\.)ap\.org$/.test(host)) return false;
+  // "review" as a whole word in the path only: a ?utm=reviews tag or a /previews/ page must not save a venue page.
+  if (/(^|[^a-z])reviews?([^a-z]|$)/i.test(pathname)) return false;
   const { classifyReviewUrl } = require('./non-review-url-patterns');
   const v = classifyReviewUrl(url);
   if (v.ok || !NON_REVIEW_HOST_REASONS.has(v.reason)) return false;
@@ -328,7 +336,7 @@ function unionCensus(perSource, opts = {}) {
     for (const r of reviews) {
       if (opts.dropLegacyArchive && isLegacyArchiveUrl(r.url)) continue;
       // BRO-8241: every URL this row carries is a venue/ticket/junk page, so it names no review.
-      const rowUrls = Array.isArray(r.urls) && r.urls.length ? r.urls : (r.url ? [r.url] : []);
+      const rowUrls = [...new Set([r.url, ...(Array.isArray(r.urls) ? r.urls : [])].filter(Boolean))];
       if (rowUrls.length && rowUrls.every(isNonReviewCensusUrl)) continue;
       // A source's own r.outletId always wins when present — some sources (e.g.
       // theatre-reviews) resolve shared-domain edition splits (telegraph vs

@@ -49,7 +49,7 @@ test('real critics on .org hosts and old AP review URLs stay in the census', () 
     { outlet: 'The Shed', critic: 'Unknown', url: 'https://www.theshed.org/program/519-imitation-of-life' },
   ] }]);
   assert.equal(census.count, 1);
-  assert.notEqual(census.entries[0].outletId, 'the-shed');
+  assert.equal(census.entries[0].outletId, 'dc-theater-arts');
 });
 
 test('a row keeps its review when only one of its URLs is a venue page', () => {
@@ -63,4 +63,31 @@ test('a row keeps its review when only one of its URLs is a venue page', () => {
 test('rows with no URL (byline-only roundup rows) are untouched', () => {
   const census = unionCensus([{ source: 'bww-roundup', reviews: [{ outlet: 'Vulture', critic: 'Sara Holdren' }] }]);
   assert.equal(census.count, 1);
+});
+
+test('a venue page with a reviews tag or a previews path is still not a review', () => {
+  assert.equal(isNonReviewCensusUrl('https://www.theshed.org/program/519-imitation-of-life?utm_campaign=reviews'), true);
+  assert.equal(isNonReviewCensusUrl('https://atlantictheater.org/previews/grief-camp/'), true);
+  assert.equal(isNonReviewCensusUrl('http://hosted.ap.org/dynamic/stories/U/US_THEATER_REVIEW_SYLVIA'), false);
+});
+
+test('url and urls are judged together: a real review URL in either keeps the row', () => {
+  const census = unionCensus([{ source: 'bww-roundup', reviews: [
+    { outlet: 'The New York Times', critic: 'X', url: 'https://www.nytimes.com/2026/12/04/theater/imitation-of-life-review.html',
+      urls: ['https://www.theshed.org/program/519-imitation-of-life'] },
+  ] }]);
+  assert.equal(census.count, 1);
+});
+
+test('a row whose source set an outletId is still dropped when its only URL is a venue page', () => {
+  const census = unionCensus([{ source: 'theatre-reviews', reviews: [
+    { outlet: 'Some Outlet', outletId: 'some-outlet', critic: 'X', url: 'https://www.nytw.org/show/my-joy-is-heavy/' },
+  ] }]);
+  assert.equal(census.count, 0);
+});
+
+test('archive.org copies are judged by the page they archived; AP wire URLs are reviews', () => {
+  assert.equal(isNonReviewCensusUrl('https://web.archive.org/web/20241101000000/https://www.theshed.org/program/519-imitation-of-life'), true);
+  assert.equal(isNonReviewCensusUrl('https://web.archive.org/web/20121108174124/http://www.villagevoice.com/2000-04-11/theater/not-right-triangles/'), false);
+  assert.equal(isNonReviewCensusUrl('https://bigstory.ap.org/urn:publicid:ap.org:49e1de5c3df24c2483d05bb6ef7c85eb'), false);
 });
