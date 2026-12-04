@@ -543,7 +543,11 @@ function summarizeMissedForHealth(snap) {
   const covered = snap.missed.filter((m) => m && m.state === 'covered-by-roundup').length;
   const open = snap.missed.filter((m) => !(m && m.state === 'covered-by-roundup') && !fresh(m));
   const alertable = open.filter((m) => m && m.alertable).length;
-  return { uncovered: open.length, covered, alertable, agedOut: open.length - alertable };
+  // Owner policy (BRO-8703, restated 2026-12-04): a show past its two-day alert window is never sent on its own,
+  // the Sunday round-up carries it. So aged-out shows ride as "covered", never as an open finding a worker or
+  // the owner is asked about (BRO-8767 asked about three of them again).
+  const agedOut = open.length - alertable;
+  return { uncovered: alertable, covered: covered + agedOut, alertable, agedOut };
 }
 
 /**
