@@ -31,6 +31,7 @@ const installer = require('./lib/mac-launchd-installer.js');
 
 const REPO = 'thomaspryor/Broadwayscore';
 const RETIRE_CONTEXT = 'mac/launchd-retire';
+const INSTALL_CONTEXT = 'mac/launchd-install';
 const ROOT = path.resolve(__dirname, '..');
 const args = new Set(process.argv.slice(2));
 const DRY = args.has('--dry-run');
@@ -70,12 +71,14 @@ function install() {
     loaded: rec.parseLaunchctlList(listOut),
     retiredLabels: installer.readRetiredLabels(path.join(ROOT, 'config', 'mac-retired.json')),
   });
+  for (const s of plan.skipped) if (s.reason !== 'loaded' && !s.reason.startsWith('predates')) log(`[mac-launchd-install] skip ${s.label}: ${s.reason}`);
   if (DRY) {
     for (const a of plan.install) log(`[mac-launchd-install] (dry-run) would install ${a.label}`);
     if (!plan.install.length) log('[mac-launchd-install] (dry-run) nothing to install');
     return;
   }
-  installer.applyInstall(plan, { dir, log });
+  const st = installer.outcomeStatus(installer.applyInstall(plan, { dir, log }));
+  if (st) postStatus(INSTALL_CONTEXT, st.state, st.description);
 }
 
 function postStatus(context, state, description) {
