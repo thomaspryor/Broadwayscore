@@ -306,7 +306,11 @@
     "much-ado-about-nothing-2026/theater-pizzazz--unknown.json",
     "traitorz-the-unauthorized-musical-parody-off-broadway-2026/times-square-chronicles--unknown.json",
     "little-shop-of-horrors-biograph-regional-2026/stageandcinema--unknown.json",
-    "high-school-musical-off-west-end-2026/whatsonstage--hang-yuen.json"
+    "high-school-musical-off-west-end-2026/whatsonstage--hang-yuen.json",
+    "jack-and-the-beanstalk-off-west-end-2026/loureviews--louise-penn.json",
+    "cinderella-buttons-undone-off-west-end-2026/north-west-end--zain-russell.json",
+    "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+    "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
   ],
   "failed": [
     "flashdance-the-musical-west-end-2010/britishtheatrecom--douglas-mayo.json",
@@ -719,7 +723,9 @@
       "much-ado-about-nothing-2026/theater-pizzazz--unknown.json",
       "traitorz-the-unauthorized-musical-parody-off-broadway-2026/times-square-chronicles--unknown.json",
       "little-shop-of-horrors-biograph-regional-2026/stageandcinema--unknown.json",
-      "high-school-musical-off-west-end-2026/whatsonstage--hang-yuen.json"
+      "high-school-musical-off-west-end-2026/whatsonstage--hang-yuen.json",
+      "jack-and-the-beanstalk-off-west-end-2026/loureviews--louise-penn.json",
+      "cinderella-buttons-undone-off-west-end-2026/north-west-end--zain-russell.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -838,7 +844,7 @@
     ]
   },
   "startTime": "2026-12-04T18:19:50.802Z",
-  "lastProcessed": "the-lion-king-1997/maryland-theatre-guide--susan-brall.json",
+  "lastProcessed": "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
   "log": [
     {
       "t": "2026-12-04T18:21:41.962Z",
@@ -1025,6 +1031,17 @@
       "t": "2026-12-04T21:31:42.453Z",
       "event": "bb-cookie-inject",
       "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-04T21:47:11.096Z",
+      "event": "bb-session",
+      "session": "e7429a5d",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-04T21:47:12.007Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ],
   "recoveredAfterFailure": [
