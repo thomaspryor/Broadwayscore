@@ -1,4 +1,4 @@
-// LIVE-DATA-LANE: reads data/outlet-registry.json (via resolveOutletFromUrl). Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101).
+// Reads only tracked data/outlet-registry.json, so it runs in test.yml's blocking batch (BRO-8241).
 // Run: node --test tests/unit/census-venue-page-not-review.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
