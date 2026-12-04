@@ -52678,13 +52678,13 @@
       "title": "Test red on main: hub shows with a closingDate carry a closingDateSource [testCodeFailure]",
       "firstSeen": "2026-11-28T21:35:40.451Z",
       "incidentOpenedAt": "2026-11-28T21:35:40.451Z",
-      "lastSeen": "2026-12-04T07:14:30.392Z",
+      "lastSeen": "2026-12-04T07:53:04.043Z",
       "lastNotifiedAt": "2026-12-03T23:10:10.709Z",
       "lastSurfacedAt": "2026-12-03T23:10:10.709Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 17
+      "silentRefires": 18
     },
     "land:land/bro-8462-void-not-reject": {
       "status": "resolved",
@@ -53420,13 +53420,13 @@
       "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
       "firstSeen": "2026-11-30T22:04:21.311Z",
       "incidentOpenedAt": "2026-11-30T22:04:21.311Z",
-      "lastSeen": "2026-12-04T07:14:30.427Z",
+      "lastSeen": "2026-12-04T07:53:04.070Z",
       "lastNotifiedAt": "2026-12-03T22:56:09.142Z",
       "lastSurfacedAt": "2026-12-03T22:56:09.142Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 18
+      "silentRefires": 19
     },
     "land:land/job/linear-BRO-8574-mx3tfuef": {
       "status": "open",
@@ -53586,13 +53586,13 @@
       "title": "Test red on main: has ~40-55 draftable shows [testCodeFailure]",
       "firstSeen": "2026-12-01T09:16:09.580Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.580Z",
-      "lastSeen": "2026-12-04T07:14:30.294Z",
+      "lastSeen": "2026-12-04T07:53:03.954Z",
       "lastNotifiedAt": "2026-12-03T09:54:03.955Z",
       "lastSurfacedAt": "2026-12-03T09:54:03.955Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 38
+      "silentRefires": 39
     },
     "land-preexisting:tests/unit/broadway-fantasy-league.test.mjs::draftable show catalog (data/fantasy-league.json)": {
       "status": "open",
@@ -53600,13 +53600,13 @@
       "title": "Test red on main: draftable show catalog (data/fantasy-league.json)",
       "firstSeen": "2026-12-01T09:16:09.614Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.614Z",
-      "lastSeen": "2026-12-04T07:14:30.329Z",
+      "lastSeen": "2026-12-04T07:53:03.986Z",
       "lastNotifiedAt": "2026-12-03T09:54:03.993Z",
       "lastSurfacedAt": "2026-12-03T09:54:03.993Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 38
+      "silentRefires": 39
     },
     "land:land/codex-bro-8568": {
       "status": "open",
@@ -54283,13 +54283,13 @@
       "title": "Test red on main: real dry-run: --bd-cap=0 --serp-cap=0 --rounds=2 runs free-only rounds, never passes 0 budget [testCodeFailure]",
       "firstSeen": "2026-12-02T17:09:46.968Z",
       "incidentOpenedAt": "2026-12-02T17:09:46.968Z",
-      "lastSeen": "2026-12-04T06:28:10.585Z",
+      "lastSeen": "2026-12-04T07:53:03.919Z",
       "lastNotifiedAt": "2026-12-03T23:25:51.637Z",
       "lastSurfacedAt": "2026-12-03T23:25:51.637Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land:land/review-md": {
       "status": "resolved",
@@ -54627,13 +54627,13 @@
       "title": "Test red on main: rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4) [testCodeFailure]",
       "firstSeen": "2026-12-03T04:01:26.141Z",
       "incidentOpenedAt": "2026-12-03T04:01:26.141Z",
-      "lastSeen": "2026-12-04T07:14:30.363Z",
+      "lastSeen": "2026-12-04T07:53:04.015Z",
       "lastNotifiedAt": "2026-12-04T04:33:35.625Z",
       "lastSurfacedAt": "2026-12-04T04:33:35.625Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 9
     },
     "opening-night-sla:pages-stuck:jack-and-the-beanstalk-off-west-end-2026": {
       "status": "resolved",
@@ -54751,12 +54751,13 @@
       "title": "Test red on main: every reviewed-art entry still points at a real file (stale entries must not linger) [testCodeFailure]",
       "firstSeen": "2026-12-03T09:54:04.110Z",
       "incidentOpenedAt": "2026-12-03T09:54:04.110Z",
-      "lastSeen": "2026-12-03T09:59:19.333Z",
+      "lastSeen": "2026-12-04T07:53:04.098Z",
       "lastNotifiedAt": "2026-12-03T09:54:04.110Z",
       "lastSurfacedAt": "2026-12-03T09:54:04.110Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "opening-night-remediation-exhausted-empty-cast:the-extraordinary-nutcracker-regional-2026": {
       "status": "open",
@@ -55014,6 +55015,19 @@
       "lastSeen": "2026-12-04T06:06:18.072Z",
       "lastNotifiedAt": "2026-12-04T06:06:18.072Z",
       "lastSurfacedAt": "2026-12-04T06:06:18.072Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/codex-bro-8749": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: lint-workflows red on land/codex-bro-8749",
+      "firstSeen": "2026-12-04T07:53:03.777Z",
+      "incidentOpenedAt": "2026-12-04T07:53:03.777Z",
+      "lastSeen": "2026-12-04T07:53:03.777Z",
+      "lastNotifiedAt": "2026-12-04T07:53:03.777Z",
+      "lastSurfacedAt": "2026-12-04T07:53:03.777Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
