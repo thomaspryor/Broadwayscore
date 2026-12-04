@@ -24,6 +24,9 @@ const isPollerRunFor = (run, showId) => {
   return t.startsWith('Opening Night Poller') && t.endsWith(` ${showId}`);
 };
 
+/** A run that never started polling (queued behind another, or cancelled/skipped) covers nothing. */
+const isPolling = (r) => !['queued', 'waiting', 'pending', 'requested'].includes(r.status) && !['cancelled', 'skipped'].includes(r.conclusion);
+
 /**
  * @param {{kind:string, showId:string, embargoMs:number, nowMs:number, runs?:object[], disabled?:boolean}} a
  *   runs: recent poller runs [{displayTitle, createdAt}] from `gh run list`; null/undefined = unreadable.
@@ -39,7 +42,7 @@ function decideEmbargoShot({ kind, showId, embargoMs, nowMs, runs, disabled = fa
   // ~15 min), whether the orchestrator started it or an earlier shot did (the clock may re-chain). Shot runs share the
   // run title with the others, so this deliberately does not try to tell them apart.
   const since = at - COVER_MIN * MIN;
-  const dup = (runs || []).some((r) => isPollerRunFor(r, showId) && Date.parse(r.createdAt) >= since);
+  const dup = (runs || []).some((r) => isPollerRunFor(r, showId) && isPolling(r) && Date.parse(r.startedAt || r.createdAt) >= since);
   if (dup) return { action: 'skip', reason: 'a poller run for the show started within 14 min of the slot and covers the drop' };
   return { action: 'dispatch', reason: runs == null ? 'run list unreadable, dispatching' : 'due' };
 }
@@ -48,4 +51,4 @@ function dispatchArgs(showId) {
   return ['workflow', 'run', POLLER_WORKFLOW, '-f', `show_id=${showId}`, '-f', 'fast_path=true', '-f', 'embargo_shot=true'];
 }
 
-module.exports = { SHOT_SLOTS, COVER_MIN, STALE_MIN, POLLER_WORKFLOW, isShotKind, slotAtMs, isPollerRunFor, decideEmbargoShot, dispatchArgs };
+module.exports = { isPolling, SHOT_SLOTS, COVER_MIN, STALE_MIN, POLLER_WORKFLOW, isShotKind, slotAtMs, isPollerRunFor, decideEmbargoShot, dispatchArgs };
