@@ -1,28 +1,35 @@
 {
-  "generatedAt": "2026-12-03T01:32:54.929Z",
+  "generatedAt": "2026-12-04T03:47:15.497Z",
   "apply": true,
-  "auditGeneratedAt": "2026-12-03T01:27:58.515Z",
+  "auditGeneratedAt": "2026-12-04T03:39:44.302Z",
   "counts": {
     "skip:command-shared-with-another-card": 1,
-    "bounce:recent-activity": 2,
+    "bounce:no-auto-worker": 1,
+    "bounce:bounce-exhausted": 1,
     "bounce:recheck-after-pending": 2,
-    "closed": 1,
-    "recent-activity": 4,
-    "no-commit-naming-card-touched-test": 2,
-    "gate-refused": 2,
+    "bounced": 1,
     "recheck-after-pending": 1,
-    "sweep:eligible": 0,
-    "backlog:skip:not-a-single-test-file": 4,
-    "backlog:recent-activity": 2,
-    "backlog:state-Paused": 3,
-    "backlog:recheck-stamped": 1
+    "recent-activity": 2,
+    "gate-refused": 2,
+    "no-commit-naming-card-touched-test": 2,
+    "sweep:eligible": 1,
+    "sweep:bounced": 1,
+    "backlog:skip:not-a-single-test-file": 1,
+    "backlog:state-Paused": 5,
+    "backlog:recent-activity": 1
   },
   "rows": [
     {
-      "id": "BRO-8555",
+      "id": "BRO-8711",
       "state": "In Review",
       "action": "leave",
-      "reason": "recent-activity"
+      "reason": "no-auto-worker"
+    },
+    {
+      "id": "BRO-8555",
+      "state": "In Review",
+      "action": "bounce-exhausted",
+      "reason": "bounce-exhausted"
     },
     {
       "id": "BRO-7471",
@@ -33,8 +40,7 @@
     {
       "id": "BRO-7390",
       "state": "In Review",
-      "action": "leave",
-      "reason": "recent-activity"
+      "action": "bounced"
     },
     {
       "id": "BRO-7277",
@@ -43,16 +49,28 @@
       "reason": "recheck-after-pending"
     },
     {
-      "id": "BRO-8625",
+      "id": "BRO-7102",
       "state": "In Review",
-      "action": "closed",
-      "sha": "8c627835e95850a19c674cb5c088b53a7e74b5cc"
+      "action": "leave",
+      "reason": "recheck-after-pending"
     },
     {
-      "id": "BRO-8609",
-      "state": "In Progress",
+      "id": "BRO-8739",
+      "state": "In Review",
       "action": "leave",
       "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-8730",
+      "state": "In Review",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-8632",
+      "state": "In Review",
+      "action": "gate-refused",
+      "reason": " To move it anyway, pass --force \"<reason ≥10 chars>\", or set LINEAR_DONE_GATE_DISABLED=1 for automation that must not block."
     },
     {
       "id": "BRO-8565",
@@ -61,28 +79,10 @@
       "reason": "no-commit-naming-card-touched-test"
     },
     {
-      "id": "BRO-8466",
-      "state": "In Progress",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
       "id": "BRO-8465",
       "state": "In Review",
       "action": "gate-refused",
       "reason": " To move it anyway, pass --force \"<reason ≥10 chars>\", or set LINEAR_DONE_GATE_DISABLED=1 for automation that must not block."
-    },
-    {
-      "id": "BRO-8455",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-8417",
-      "state": "In Progress",
-      "action": "leave",
-      "reason": "recent-activity"
     },
     {
       "id": "BRO-8237",
@@ -91,16 +91,21 @@
       "reason": "no-commit-naming-card-touched-test"
     },
     {
-      "id": "BRO-7102",
+      "id": "BRO-8575",
       "state": "In Review",
-      "action": "leave",
-      "reason": "recheck-after-pending"
+      "action": "sweep-bounced"
     },
     {
-      "id": "BRO-8632",
-      "state": "In Review",
-      "action": "gate-refused",
-      "reason": " To move it anyway, pass --force \"<reason ≥10 chars>\", or set LINEAR_DONE_GATE_DISABLED=1 for automation that must not block."
+      "id": "BRO-8740",
+      "state": "Paused",
+      "action": "backlog-leave",
+      "reason": "state-Paused"
+    },
+    {
+      "id": "BRO-8717",
+      "state": "Paused",
+      "action": "backlog-leave",
+      "reason": "state-Paused"
     },
     {
       "id": "BRO-8712",
@@ -125,19 +130,7 @@
       "state": "Paused",
       "action": "backlog-leave",
       "reason": "state-Paused"
-    },
-    {
-      "id": "BRO-8651",
-      "state": "Todo",
-      "action": "backlog-leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-8542",
-      "state": "Todo",
-      "action": "backlog-leave",
-      "reason": "recheck-stamped"
     }
   ],
-  "backlogSweepGeneratedAt": "2026-12-03T01:27:27.691Z"
+  "backlogSweepGeneratedAt": "2026-12-04T03:39:34.404Z"
 }
