@@ -1,7 +1,7 @@
 {
   "system": "main",
   "status": "pass",
-  "lastChecked": "2026-12-04T02:50:59.887Z",
+  "lastChecked": "2026-12-04T04:10:01.558Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -19,12 +19,12 @@
     {
       "name": "Main: mid-setup cancels",
       "status": "pass",
-      "message": "0% of the last 19 test.yml main runs cancelled mid-setup (threshold 30%)"
+      "message": "0% of the last 18 test.yml main runs cancelled mid-setup (threshold 30%)"
     },
     {
       "name": "Main: job time headroom",
       "status": "pass",
-      "message": "every test.yml job's p90 is under 80% of its time limit (tightest: E2E Tests p90 31 of 55 min (57%, n=19))"
+      "message": "every test.yml job's p90 is under 80% of its time limit (tightest: E2E Tests p90 31 of 55 min (57%, n=18))"
     }
   ]
 }
