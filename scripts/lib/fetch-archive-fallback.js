@@ -36,6 +36,10 @@ async function earliestCaptureTimestamp(url, opts = {}) {
  * "archive empty" from "archive unavailable".
  * @returns {Promise<string[]>} 14-digit timestamps
  */
+// BRO-8740: a healthy CDX answer took 13-44s on 2026-12-04 (archive.org cuts
+// a query at 60s itself); 15s timed most of them out, read as no capture.
+const CDX_TIMEOUT_MS = 60000;
+
 async function listCaptureTimestamps(url, { limit = 5, fetchJson, onError } = {}) {
   const get = fetchJson || defaultFetchJson;
   const n = Math.max(1, Math.min(50, parseInt(limit, 10) || 5));
@@ -52,7 +56,7 @@ async function listCaptureTimestamps(url, { limit = 5, fetchJson, onError } = {}
 
 async function defaultFetchJson(u) {
   const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), 15000);
+  const t = setTimeout(() => ctl.abort(), CDX_TIMEOUT_MS);
   try {
     const r = await fetch(u, { signal: ctl.signal });
     if (!r.ok) {
@@ -69,7 +73,7 @@ async function defaultFetchJson(u) {
 async function captureTimestamp(url, which, { fetchJson, onError } = {}) {
   const get = fetchJson || (async (u) => {
     const ctl = new AbortController();
-    const t = setTimeout(() => ctl.abort(), 15000);
+    const t = setTimeout(() => ctl.abort(), CDX_TIMEOUT_MS);
     try {
       const r = await fetch(u, { signal: ctl.signal });
       if (!r.ok) {
@@ -113,11 +117,11 @@ async function fetchWithArchiveFallback(url, { fetchPageFn, fetchJson } = {}) {
     if (usable(html) && !isNotFoundHtml(html)) return { html, via: 'live' };
     liveError = usable(html) ? 'live page is the site\'s not-found template' : `no usable HTML (${html ? html.length : 0} chars)`;
   } catch (e) { liveError = `fetch failed: ${e.message}`; }
-  let cdxBlocked = false;
-  const ts = await latestCaptureTimestamp(url, { fetchJson, onError: (e) => { if (e && e.kind === 'archive_auth_required') cdxBlocked = true; } });
+  let cdxBlocked = false; let cdxError = null;
+  const ts = await latestCaptureTimestamp(url, { fetchJson, onError: (e) => { if (e && e.kind === 'archive_auth_required') cdxBlocked = true; else cdxError = e; } });
   const snapUrl = ts ? archiveSnapshotFetchUrl(url, ts) : null;
-  // BRO-8000: a blocked CDX is not "no capture".
-  if (!snapUrl) return { html: null, via: null, error: `${liveError}; ${cdxBlocked ? 'archive_auth_required (archive.org CDX blocked for this host, capture unknown)' : 'no archive.org capture'}` };
+  // BRO-8000: a blocked CDX is not "no capture". BRO-8740: nor is a 503/504/timeout.
+  if (!snapUrl) return { html: null, via: null, error: `${liveError}; ${cdxBlocked ? 'archive_auth_required (archive.org CDX blocked for this host, capture unknown)' : cdxError ? `archive.org index unavailable (${String(cdxError.message || cdxError).slice(0, 60)}), capture unknown` : 'no archive.org capture'}` };
   try {
     const r = await fetchPageFn(snapUrl);
     const html = (r && (r.content || r.html || r.body)) || (typeof r === 'string' ? r : null);
@@ -141,4 +145,5 @@ function archiveCopyDisposition({ viaArchive, explicitSnapshot, stubOnFailure, t
 }
 
 module.exports = {
+  CDX_TIMEOUT_MS,
   archiveCopyDisposition, fetchWithArchiveFallback, latestCaptureTimestamp, earliestCaptureTimestamp, listCaptureTimestamps };
