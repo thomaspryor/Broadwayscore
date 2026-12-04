@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T20:08:03.843Z",
+  "generatedAt": "2026-12-04T21:15:57.252Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -1285,23 +1285,23 @@
       "status": "open",
       "slug": "jack-and-the-beanstalk-off-west-end",
       "thumbnail": "/images/shows/jack-and-the-beanstalk-off-west-end-2026/thumbnail.webp",
-      "siteScore": 81,
-      "liveScore": 81,
-      "scoreDrift": 0,
+      "siteScore": 75.58,
+      "liveScore": 76,
+      "scoreDrift": 0.4200000000000017,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 3,
+      "total": 4,
       "t1": 0,
       "t2": 1,
-      "t3": 2,
+      "t3": 3,
       "positive": 3,
-      "mixed": 0,
+      "mixed": 1,
       "negative": 0,
       "readiness": {
         "ready": false,
         "reasons": [
-          "3/8 total",
+          "4/8 total",
           "T1:0/3",
           "T2:1/2",
           "hi-conf:3/6"
@@ -1540,6 +1540,18 @@
           "t3": 2,
           "p": 3,
           "m": 0,
+          "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-04T21:15:57.252Z",
+          "rc": 4,
+          "s": 75.58,
+          "t1": 0,
+          "t2": 1,
+          "t3": 3,
+          "p": 3,
+          "m": 1,
           "n": 0,
           "bc": "waiting"
         }
@@ -1955,23 +1967,22 @@
       "status": "open",
       "slug": "cinderella-buttons-undone-off-west-end",
       "thumbnail": "/images/shows/cinderella-buttons-undone-off-west-end-2026/thumbnail.webp",
-      "siteScore": 89.23,
+      "siteScore": 88.63,
       "liveScore": 89,
-      "scoreDrift": -0.23000000000000398,
+      "scoreDrift": 0.37000000000000455,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 6,
+      "total": 10,
       "t1": 0,
       "t2": 1,
-      "t3": 5,
-      "positive": 6,
+      "t3": 9,
+      "positive": 10,
       "mixed": 0,
       "negative": 0,
       "readiness": {
         "ready": false,
         "reasons": [
-          "6/8 total",
           "T1:0/3",
           "T2:1/2"
         ],
@@ -2160,6 +2171,18 @@
           "t2": 1,
           "t3": 5,
           "p": 6,
+          "m": 0,
+          "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-04T21:15:57.252Z",
+          "rc": 10,
+          "s": 88.63,
+          "t1": 0,
+          "t2": 1,
+          "t3": 9,
+          "p": 10,
           "m": 0,
           "n": 0,
           "bc": "waiting"
