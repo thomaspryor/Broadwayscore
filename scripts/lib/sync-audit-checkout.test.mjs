@@ -1123,14 +1123,21 @@ test('BRO-5085: a refused sync does not run the post step and keeps exit 1', () 
 // from a background subshell while the REAL script runs. Before the fix the
 // one-shot fetch died with "cannot lock ref" and wrote a fetch-failed refusal.
 
-function syncWithHeldLock(clone, tag, holdSec, env = {}) {
+// The lock is released only once the script has LOGGED its first lock-race
+// retry (or never, for releaseOn: null), so the test proves contention was hit
+// rather than relying on wall-clock timing.
+function syncWithHeldLock(clone, tag, { releaseOnRetry = true, env = {} } = {}) {
   const lock = path.join(clone, '.git', 'refs', 'remotes', 'origin', 'main.lock');
+  const outFile = path.join(path.dirname(clone), `${tag}-sync.out`);
   fs.mkdirSync(path.dirname(lock), { recursive: true });
   fs.writeFileSync(lock, '');
+  const pattern = releaseOnRetry ? 'ref-lock race' : 'NEVER-MATCHES';
+  const script = '( for i in $(seq 1 300); do grep -q "$5" "$4" 2>/dev/null && break; sleep 0.1; done; rm -f "$1" ) >/dev/null 2>&1 & bg=$!; '
+    + 'bash "$2" "$3" >"$4" 2>&1; rc=$?; kill "$bg" 2>/dev/null; cat "$4"; exit $rc';
   try {
-    const out = execFileSync('bash', ['-c', `(sleep ${holdSec}; rm -f "$1") >/dev/null 2>&1 & bg=$!; bash "$2" "$3"; rc=$?; kill "$bg" 2>/dev/null; exit $rc`, '_', lock, LIB, clone], {
+    const out = execFileSync('bash', ['-c', script, '_', lock, LIB, clone, outFile, pattern], {
       encoding: 'utf8',
-      env: { ...process.env, SYNC_TAG: tag, SYNC_FETCH_LOCK_SLEEP_MIN: '3', SYNC_FETCH_LOCK_SLEEP_MAX: '3', ...env },
+      env: { ...process.env, SYNC_TAG: tag, SYNC_FETCH_LOCK_SLEEP_MIN: '1', SYNC_FETCH_LOCK_SLEEP_MAX: '1', ...env },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     return { code: 0, out };
@@ -1149,7 +1156,7 @@ test('ACCEPTANCE (BRO-8760): a fetch that loses a ref-lock race to a concurrent 
     advanceOrigin(root, origin, 'via-lockrace', (via) => {
       fs.writeFileSync(path.join(via, 'other.txt'), 'moved by ci\n');
     });
-    const r = syncWithHeldLock(clone, 'lockrace', 2);
+    const r = syncWithHeldLock(clone, 'lockrace');
     assert.equal(r.code, 0, `expected the sync to survive the lock race, got ${r.code}:\n${r.out}`);
     assert.match(r.out, /ref-lock race/, 'the retry must be logged');
     assert.equal(
@@ -1169,8 +1176,9 @@ test('BRO-8760: a lock that never clears still exhausts the retries and refuses 
     advanceOrigin(root, origin, 'via-lockstuck', (via) => {
       fs.writeFileSync(path.join(via, 'other.txt'), 'moved by ci\n');
     });
-    const r = syncWithHeldLock(clone, 'lockstuck', 60, {
-      SYNC_FETCH_LOCK_TRIES: '2', SYNC_FETCH_LOCK_SLEEP_MIN: '0', SYNC_FETCH_LOCK_SLEEP_MAX: '0',
+    const r = syncWithHeldLock(clone, 'lockstuck', {
+      releaseOnRetry: false,
+      env: { SYNC_FETCH_LOCK_TRIES: '2', SYNC_FETCH_LOCK_SLEEP_MIN: '0', SYNC_FETCH_LOCK_SLEEP_MAX: '0' },
     });
     assert.notEqual(r.code, 0, r.out);
     assert.match(r.out, /git fetch origin main failed/);
@@ -1187,5 +1195,21 @@ test('BRO-8760: a non-lock fetch failure is NOT retried', () => {
     assert.notEqual(r.code, 0, r.out);
     assert.match(r.out, /git fetch origin main failed/);
     assert.doesNotMatch(r.out, /ref-lock race/);
+  });
+});
+
+test('BRO-8760: a non-numeric retry cap falls back to the default instead of retrying forever', () => {
+  withTmp((root) => {
+    const { origin, clone } = setupPair(root, 'lockbadcap');
+    git(clone, 'fetch', '-q', 'origin', 'main');
+    advanceOrigin(root, origin, 'via-lockbadcap', (via) => {
+      fs.writeFileSync(path.join(via, 'other.txt'), 'moved by ci\n');
+    });
+    const r = syncWithHeldLock(clone, 'lockbadcap', {
+      releaseOnRetry: false,
+      env: { SYNC_FETCH_LOCK_TRIES: '3.0', SYNC_FETCH_LOCK_SLEEP_MIN: '0', SYNC_FETCH_LOCK_SLEEP_MAX: '0' },
+    });
+    assert.notEqual(r.code, 0, r.out);
+    assert.equal((r.out.match(/ref-lock race/g) || []).length, 2, `default cap of 3 tries = 2 retries:\n${r.out}`);
   });
 });
