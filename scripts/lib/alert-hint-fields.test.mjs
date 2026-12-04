@@ -1,0 +1,60 @@
+// BRO-8746: every review-text field an alert hint or CLI message tells a person
+// to set through a fix plan must be one review-field-edit.js accepts.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const { extractHintFields, findUnlistedHintFields } = require('./alert-hint-fields.js');
+const { REVIEW_TEXT_EDITABLE_FIELDS } = require('./review-field-edit.js');
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+
+// Every runnable script under scripts/ and scripts/lib/ (tests excluded: they
+// hold deliberately bad fixtures).
+function scriptSources() {
+  const files = [];
+  for (const dir of ['scripts', 'scripts/lib']) {
+    for (const name of fs.readdirSync(path.join(ROOT, dir))) {
+      if (!/\.(c|m)?js$/.test(name) || /\.test\.(c|m)?js$/.test(name)) continue;
+      const file = path.join(dir, name);
+      files.push({ file, source: fs.readFileSync(path.join(ROOT, file), 'utf8') });
+    }
+  }
+  return files;
+}
+
+test('extractor finds the strict-audit-alerts hint fields (not vacuous)', () => {
+  const source = fs.readFileSync(path.join(ROOT, 'scripts/lib/strict-audit-alerts.js'), 'utf8');
+  const fields = new Set(extractHintFields(source).map((h) => h.field));
+  assert.ok(fields.has('heldOutFlagStands'), 'set heldOutFlagStands=true hint not extracted');
+  assert.ok(fields.has('wrongProduction'), 'review-edit=<file>:wrongProduction hint not extracted');
+});
+
+test('every field a fix-plan hint names is in REVIEW_TEXT_EDITABLE_FIELDS', () => {
+  const bad = findUnlistedHintFields(scriptSources(), REVIEW_TEXT_EDITABLE_FIELDS);
+  assert.deepEqual(
+    bad.map((b) => `${b.file}:${b.line} ${b.kind} ${b.field}`),
+    [],
+    'these hints tell a person to set a field review-field-edit.js rejects; add the field to REVIEW_TEXT_EDITABLE_FIELDS or fix the hint',
+  );
+});
+
+test('dropping heldOutFlagStands from the allowlist is caught (BRO-8265 regression)', () => {
+  const without = REVIEW_TEXT_EDITABLE_FIELDS.filter((f) => f !== 'heldOutFlagStands');
+  const bad = findUnlistedHintFields(scriptSources(), without);
+  assert.ok(bad.some((b) => b.field === 'heldOutFlagStands' && b.file.endsWith('strict-audit-alerts.js')));
+});
+
+test('placeholders and unrelated prose are not treated as fields', () => {
+  const src = [
+    "hint: 'clear it with --review-edit=<file>:<field>=false then rerun.'",
+    "die(`fix it: node scripts/new-fix-plan.js --review-edit='${show}/<file>.json:${field}=${raw}'`)",
+    '// Ops should set recouped=true once Variety confirms.',
+    "hint: 'If the flag is right, set heldOutFlagStands=true through a fix plan.'",
+  ].join('\n');
+  assert.deepEqual(extractHintFields(src).map((h) => h.field), ['heldOutFlagStands']);
+});
