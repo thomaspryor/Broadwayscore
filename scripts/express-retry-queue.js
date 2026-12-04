@@ -66,6 +66,7 @@ const { shouldRetryForThinPressNight, PRESS_NIGHT_RETRY_DELAY_HOURS } = require(
 const { computeWindow } = require('./lib/opening-night-windows');
 const { isIncludableForRebuild } = require('./lib/review-guards');
 const { dispatchExpressRetry } = require('./lib/dispatch-express-retry');
+const { resolveRecoveredExpressAlerts } = require('./lib/express-retry-alert-recovery');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
 const QUEUE_PATH = path.join(REPO_ROOT, 'data', 'audit', 'express-retry-queue.json');
@@ -184,7 +185,26 @@ async function routeRefetchNeverFiredAlert(showId, lostEntries) {
   }
 }
 
+function loadReviewFilesForRecovery(showId) {
+  const dir = path.join(REVIEW_TEXTS_DIR, showId);
+  if (!fs.existsSync(dir)) return [];
+  const files = fs.readdirSync(dir).filter(f => f.endsWith('.json'));
+  // A partial read cannot prove recovery.
+  for (const file of files) JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+  return loadReviewFiles(showId);
+}
+
+function resolveRecoveredAlerts() {
+  const { loadLedger, resolveCondition } = require('./lib/owner-alert-router');
+  const resolved = resolveRecoveredExpressAlerts({
+    conditions: loadLedger().conditions, loadShow, loadReviewFiles: loadReviewFilesForRecovery,
+    resolveCondition: (key, options) => resolveCondition(key, options),
+  });
+  if (resolved.length) console.log(`[express-retry-queue] resolved ${resolved.length} recovered coverage alerts`);
+}
+
 async function cmdEvaluate() {
+  resolveRecoveredAlerts();
   const showId = arg('show');
   const market = arg('market', 'broadway');
   const isRetry = arg('is-retry', 'false') === 'true';
@@ -263,6 +283,7 @@ function laneHoldCheck() {
 }
 
 async function cmdDispatchDue() {
+  resolveRecoveredAlerts();
   const nowIso = new Date().toISOString();
   let entries = readQueueEntries();
 
