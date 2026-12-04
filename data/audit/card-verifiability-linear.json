@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-03T02:51:00.522Z",
-  "total": 514,
-  "armedCount": 510,
+  "generatedAt": "2026-12-04T06:11:39.402Z",
+  "total": 504,
+  "armedCount": 500,
   "refusedCount": 4,
   "byKind": {
     "shape": 3,
@@ -42,37 +42,54 @@
     }
   ],
   "ownerJudgmentLimbo": {
-    "total": 342,
-    "checked": 342,
+    "total": 331,
+    "checked": 331,
     "complete": true,
-    "cards": []
+    "cards": [
+      {
+        "id": "BRO-8733",
+        "name": "WE 2010-11 and 2011-12: displayable and opening-date FAIL needs Theatre Record OCR or The Stage",
+        "priority": 3,
+        "url": "https://linear.app/broadway-scorecard/issue/BRO-8733/we-2010-11-and-2011-12-displayable-and-opening-date-fail-needs-theatre",
+        "source": "description"
+      }
+    ]
   },
   "missingCheckPaths": [
     {
-      "id": "BRO-8716",
-      "name": "StubHub price refresh: 8 of 15 shows fail on redirected links; Oliver link points at a band",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8716/stubhub-price-refresh-8-of-15-shows-fail-on-redirected-links-oliver",
-      "cmd": "node --test scripts/lib/stubhub-redirect-guard.test.mjs",
+      "id": "BRO-8746",
+      "name": "Test: every field an alert hint tells a person to set via fix plan is in the editable-field allowlist",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8746/test-every-field-an-alert-hint-tells-a-person-to-set-via-fix-plan-is",
+      "cmd": "node --test scripts/lib/alert-hint-fields.test.mjs",
       "missingPaths": [
-        "scripts/lib/stubhub-redirect-guard.test.mjs"
+        "scripts/lib/alert-hint-fields.test.mjs"
       ]
     },
     {
-      "id": "BRO-8714",
-      "name": "Cross-market priorRuns leak other-country reviews onto US shows (Bigfoot London BWW review)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8714/cross-market-priorruns-leak-other-country-reviews-onto-us-shows",
-      "cmd": "node --test tests/unit/prior-run-market.test.mjs",
+      "id": "BRO-8741",
+      "name": "Link search: Wayback regex scans over huge undated sections (wsj.com/articles/) 504 every time, so those outlets never count as searched",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8741/link-search-wayback-regex-scans-over-huge-undated-sections",
+      "cmd": "node --test scripts/lib/gap-url-find-heavy-scan.test.mjs",
       "missingPaths": [
-        "tests/unit/prior-run-market.test.mjs"
+        "scripts/lib/gap-url-find-heavy-scan.test.mjs"
       ]
     },
     {
-      "id": "BRO-8713",
-      "name": "Actors Shakespeare Project season page returns a 4 KB JS shell to every fetch tier",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8713/actors-shakespeare-project-season-page-returns-a-4-kb-js-shell-to",
-      "cmd": "node --test scripts/lib/asp-season-source.test.mjs",
+      "id": "BRO-8738",
+      "name": "Alert families that raise conditions but never resolve them (express-retry-still-thin 14 open, others)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8738/alert-families-that-raise-conditions-but-never-resolve-them-express",
+      "cmd": "node --test scripts/lib/alert-families-resolve-guard.test.mjs",
       "missingPaths": [
-        "scripts/lib/asp-season-source.test.mjs"
+        "scripts/lib/alert-families-resolve-guard.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8725",
+      "name": "Opening-night audit 2026-12-03",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8725/opening-night-audit-2026-12-03",
+      "cmd": "node --test scripts/opening-night-audit.test.mjs",
+      "missingPaths": [
+        "scripts/opening-night-audit.test.mjs"
       ]
     },
     {
