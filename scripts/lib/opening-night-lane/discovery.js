@@ -86,7 +86,7 @@ const MAX_DIRECT_FEEDS_PER_PASS = 18;
 // least this many passes (10 minutes or more: with more direct feeds than one pass's window each is in every other pass's window). A feed
 // Bright Data also fails PAID_FEED_MAX_FAILS times in a row stops paying, and one run pays for at most PAID_FEED_RUN_MAX
 // such reads, so a degraded runner network cannot run the night's Bright Data reserve down. HTTP refusals and challenge
-// pages stay free except for feeds explicitly opted in after a confirmed 403. Certificate errors also read as "fetch failed".
+// pages stay free except for feeds explicitly opted in for a 403 retry. Certificate errors also read as "fetch failed".
 const PAID_FEED_REST_PASSES = 5;
 const PAID_FEED_MAX_FAILS = 3;
 const PAID_FEED_RUN_MAX = 90;

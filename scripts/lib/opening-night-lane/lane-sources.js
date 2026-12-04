@@ -86,7 +86,7 @@ const LANE_FEEDS = [
   // On time for It's a Wonderful Life (2026-11-23) with no lane source; both headline a review with the show title.
   { url: 'https://totaltheater1.wordpress.com/feed/', outletId: 'totaltheater1', name: 'TotalTheater', titledReviews: true },
   { url: 'https://tvandcity.com/feed/', outletId: 'tv-and-city', name: 'TV and City', titledReviews: true },
-  // This feed has returned 403 to the runner for over 30 days; the listing poller reads it through the proxy.
+  // Retry a direct 403 through the proxy; the listing poller also retries blocked feed reads.
   { url: 'https://thefrontrowcenter.com/feed', outletId: 'front-row-center', name: 'Front Row Center', retryBlocked: true },
   { url: 'https://thecontending.com/feed/', outletId: 'the-contending', name: 'The Contending' },
   { url: 'https://t2conline.com/feed/', outletId: 'times-square-chronicles', name: 'Times Square Chronicles' },
