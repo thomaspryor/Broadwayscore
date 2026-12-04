@@ -1,59 +1,98 @@
 {
-  "updatedAt": "2026-12-04T17:08:26.120Z",
-  "processed": 64,
-  "failed": 46,
-  "successRate": "58.2%",
+  "updatedAt": "2026-12-04T17:10:01.029Z",
+  "processed": 29,
+  "failed": 14,
+  "successRate": "67.4%",
   "tierBreakdown": {
     "playwright": 54,
     "amp": 0,
-    "browserbase": 3,
-    "directCookies": 0,
-    "scrapingdog": 6,
+    "browserbase": 7,
+    "directCookies": 2,
+    "scrapingdog": 1,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 7,
-    "archive": 4
+    "archiveToday": 4,
+    "archive": 6
   },
-  "browserbaseSessions": 4,
+  "browserbaseSessions": 8,
   "recentActivity": [
     {
-      "t": "2026-12-04T16:39:41.909Z",
+      "t": "2026-12-04T16:56:06.986Z",
       "event": "bb-session",
-      "session": "41b40226",
-      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+      "session": "2574aa02",
+      "url": "https://www.nytimes.com/2026/04/01/arts/music/tristan-und-isolde-met-opera.html"
     },
     {
-      "t": "2026-12-04T16:39:42.891Z",
+      "t": "2026-12-04T16:56:07.262Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-04T16:40:30.459Z",
+      "t": "2026-12-04T16:57:36.469Z",
       "event": "bb-session",
-      "session": "03ecbd7f",
-      "url": "https://www.nytimes.com/2026/11/28/theater/jungle-book-national-theatre-indhu-ru"
+      "session": "ae022194",
+      "url": "http://online.wsj.com/article/SB10001424052748704471504574443522232262350.html"
     },
     {
-      "t": "2026-12-04T16:40:31.396Z",
+      "t": "2026-12-04T16:57:36.780Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-04T16:58:11.554Z",
+      "event": "bb-session",
+      "session": "f83d5eff",
+      "url": "https://archive.nytimes.com/artsbeat.blogs.nytimes.com/2009/04/29/david-hyde-pie"
+    },
+    {
+      "t": "2026-12-04T16:58:11.819Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-04T16:48:47.654Z",
+      "t": "2026-12-04T16:58:35.597Z",
       "event": "bb-session",
-      "session": "1cdf25f9",
-      "url": "https://www.nytimes.com/theater/eurotrash-young-vic-london-review"
+      "session": "2e5482d5",
+      "url": "https://www.newsday.com/entertainment/theater/somewhere-fun-review-not-so-much-c"
     },
     {
-      "t": "2026-12-04T16:48:48.600Z",
+      "t": "2026-12-04T16:59:02.882Z",
+      "event": "bb-session",
+      "session": "bce951ce",
+      "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/top-girls-theater-rev"
+    },
+    {
+      "t": "2026-12-04T17:01:23.511Z",
+      "event": "bb-session",
+      "session": "263028d8",
+      "url": "https://www.nytimes.com/2006/04/20/theater/reviews/enough-said-about-three-days-"
+    },
+    {
+      "t": "2026-12-04T17:01:23.964Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-04T17:02:39.803Z",
+      "t": "2026-12-04T17:03:58.187Z",
       "event": "bb-session",
-      "session": "a9963c19",
-      "url": "https://littlelondonwhispers.substack.com/p/london-theatre-review-hay-fever"
+      "session": "682de127",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-rivals-2"
+    },
+    {
+      "t": "2026-12-04T17:03:58.475Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    },
+    {
+      "t": "2026-12-04T17:07:02.604Z",
+      "event": "bb-session",
+      "session": "b04c5ee5",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-government-inspector-"
+    },
+    {
+      "t": "2026-12-04T17:07:02.880Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
     }
   ]
 }
