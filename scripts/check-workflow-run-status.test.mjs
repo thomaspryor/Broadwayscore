@@ -264,3 +264,32 @@ test('BRO-8010: REST runs carry id, attempt and timestamps', () => {
   assert.equal(n.attempt, 2);
   assert.equal(runMinutes(n), 3);
 });
+
+// BRO-8748: eas-build.yml lives in the private app repo. The VERIFY passed
+// from that repo's cwd and failed every nightly recheck from this one.
+test('BRO-8748: a workflow file not in this repo is refused, a real one is accepted', () => {
+  const { workflowNotInRepo } = require('./check-workflow-run-status.js');
+  assert.equal(workflowNotInRepo('test.yml'), null);
+  assert.equal(workflowNotInRepo('Deploy to Vercel'), null, 'display names resolve through the API');
+  assert.match(workflowNotInRepo('eas-build.yml'), /not a workflow in thomaspryor\/Broadwayscore/);
+  assert.match(workflowNotInRepo('../x.yml'), /bare file name/);
+});
+
+test('BRO-8748: CLI exits 2 for another repo\'s workflow, whatever the cwd', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const path = await import('node:path');
+  const os = await import('node:os');
+  const script = path.join(path.dirname(new URL(import.meta.url).pathname), 'check-workflow-run-status.js');
+  const r = spawnSync(process.execPath, [script, '--workflow=eas-build.yml', '--expect=success'], { cwd: os.tmpdir(), encoding: 'utf8' });
+  assert.equal(r.status, 2, r.stderr);
+  assert.match(r.stderr, /eas-build\.yml is not a workflow in/);
+});
+
+test('BRO-8748: resolveCheckPaths refuses arming a VERIFY on another repo\'s workflow', () => {
+  const { resolveCheckPaths } = require('./lib/check-paths.js');
+  const bad = resolveCheckPaths('node scripts/check-workflow-run-status.js --workflow=eas-build.yml --expect=success');
+  assert.equal(bad.ok, false);
+  assert.match(bad.reason, /eas-build\.yml is not a workflow/);
+  assert.equal(resolveCheckPaths('node scripts/check-workflow-run-status.js --workflow=test.yml --expect=success').ok, true);
+  assert.equal(resolveCheckPaths('node scripts/check-workflow-run-status.js --workflow="Deploy to Vercel" --expect=success').ok, true);
+});

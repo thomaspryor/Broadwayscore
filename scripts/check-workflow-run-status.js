@@ -228,6 +228,26 @@ function proxyAwareFetch(env = process.env) {
   };
 }
 
+// BRO-8748: `gh run list` picks its repo from the cwd. A VERIFY naming a
+// workflow from another repo (eas-build.yml lives in the private app repo)
+// passed when the closing worker ran it from that repo's checkout and failed
+// forever everywhere else (the recheck, the done-gate). This script now reads
+// THIS repo only: gh is pinned with -R, and a workflow FILE name that is not
+// in this repo's .github/workflows is refused up front (exit 2) with a reason
+// instead of a confusing 404. Display names are not checked here (the list
+// API resolves them and fails closed with "not found").
+const WORKFLOWS_DIR = require('path').join(__dirname, '..', '.github', 'workflows');
+
+/** PURE-ish. null when ok; a reason string when `workflow` is a .yml file absent from this repo. */
+function workflowNotInRepo(workflow, { dir = WORKFLOWS_DIR, exists = require('fs').existsSync } = {}) {
+  if (!/\.ya?ml$/.test(workflow)) return null;
+  if (workflow.includes('/') || workflow.includes('\\')) return `--workflow must be a bare file name (e.g. test.yml), not a path: ${workflow}`;
+  if (exists(require('path').join(dir, workflow))) return null;
+  return `${workflow} is not a workflow in ${PUBLIC_REPO} (.github/workflows has no such file). `
+    + 'This check only reads this repo, token-free; a workflow in another repo (eas-build.yml is in the private app repo) '
+    + 'cannot be verified here. Use a check that runs in this repo, or prove it in the other repo.';
+}
+
 async function getJson(fetchImpl, url) {
   const res = await fetchImpl(url, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'broadwayscore-check-workflow-run-status' } });
   if (!res.ok) throw new Error(`GET ${url} -> HTTP ${res.status}`);
@@ -283,9 +303,15 @@ async function main(argv) {
     process.exit(2);
   }
 
+  const notHere = workflowNotInRepo(workflow);
+  if (notHere) {
+    console.error(notHere);
+    process.exit(2);
+  }
+
   // Single-run mode reads enough runs to step past skippable cancels (BRO-8010).
   const fetchLimit = limit || MAX_SKIPPED_CANCELS + 2;
-  const args = ['run', 'list', '--workflow', workflow, '--limit', String(fetchLimit), '--json', 'conclusion,status,headBranch,url,databaseId,attempt,createdAt,updatedAt'];
+  const args = ['run', 'list', '-R', PUBLIC_REPO, '--workflow', workflow, '--limit', String(fetchLimit), '--json', 'conclusion,status,headBranch,url,databaseId,attempt,createdAt,updatedAt'];
   args.push('--status', 'completed');
   if (branch) args.push('--branch', branch);
 
@@ -329,4 +355,4 @@ if (require.main === module) {
   main(process.argv.slice(2)).catch((e) => { console.error(e.stack || e.message); process.exit(1); });
 }
 
-module.exports = { parseArgs, evaluate, isSkippableCancel, cancelKindFrom, classifyCancels, MAX_SKIPPED_CANCELS, MAX_QUEUED_CANCEL_MIN, runMinutes, parseCount, isGhAuthError, normalizeRestRun, resolveWorkflowId, fetchWorkflowRuns, proxyAwareFetch, PUBLIC_REPO };
+module.exports = { workflowNotInRepo, parseArgs, evaluate, isSkippableCancel, cancelKindFrom, classifyCancels, MAX_SKIPPED_CANCELS, MAX_QUEUED_CANCEL_MIN, runMinutes, parseCount, isGhAuthError, normalizeRestRun, resolveWorkflowId, fetchWorkflowRuns, proxyAwareFetch, PUBLIC_REPO };

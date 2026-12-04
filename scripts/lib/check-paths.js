@@ -724,6 +724,15 @@ function resolveCheckPaths(checkableDone, opts = {}) {
   // to a second worker. Title near misses only warn (card-arming-warning.js).
   const idMiss = require('./backfill-show-id-check').backfillShowIdNearMisses(checkableDone, { repoRoot });
   if (idMiss && idMiss.blocking) return { ok: false, reason: idMiss.reason };
+  // BRO-8748: a workflow-run check naming a workflow file from another repo
+  // (eas-build.yml is the app repo's) can only pass from that repo's cwd, so
+  // it failed every recheck. Refuse it when the card is armed, not nightly.
+  const wf = /^node scripts\/check-workflow-run-status\.js --workflow=(?:'([^']*)'|"([^"]*)"|(\S+))/.exec(String(checkableDone || '').trim());
+  if (wf) {
+    const { workflowNotInRepo } = require('../check-workflow-run-status.js');
+    const notHere = workflowNotInRepo(wf[1] ?? wf[2] ?? wf[3], { dir: path.join(repoRoot, '.github', 'workflows') });
+    if (notHere) return { ok: false, reason: notHere };
+  }
   const paths = extractCheckPaths(checkableDone);
   if (paths.length === 0) return { ok: true, checkableDone }; // tsc/lint forms carry no file args
   // isFile, not existsSync: `test -f scripts/lib` and `node --test tests/unit`
