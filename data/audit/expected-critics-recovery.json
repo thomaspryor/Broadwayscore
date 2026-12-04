@@ -917,27 +917,6 @@
         "note": "auto (BRO-7312): 3 targeted searches of thewrap for blue-man-group-a-new-holiday-surprise-2026 found no review (2026-11-25, 2026-11-26, 2026-12-03)"
       }
     },
-    "blue-man-group-a-new-holiday-surprise-2026::timeout": {
-      "showId": "blue-man-group-a-new-holiday-surprise-2026",
-      "outletId": "timeout",
-      "openingDate": "2026-11-17",
-      "firstSeenMissingAt": "2026-11-21T16:56:36.434Z",
-      "attempts": [
-        {
-          "at": "2026-11-25T13:23:44.586Z",
-          "outcome": "no_evidence"
-        },
-        {
-          "at": "2026-11-26T19:17:03.787Z",
-          "outcome": "no_evidence"
-        },
-        {
-          "at": "2026-12-03T11:57:46.967Z",
-          "outcome": "written",
-          "url": "https://www.timeout.com/newyork/theater/blue-man-group-a-new-holiday-surprise"
-        }
-      ]
-    },
     "blue-man-group-a-new-holiday-surprise-2026::variety": {
       "showId": "blue-man-group-a-new-holiday-surprise-2026",
       "outletId": "variety",
@@ -1159,8 +1138,16 @@
         {
           "at": "2026-11-27T19:11:27.008Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-04T18:18:34.611Z",
+          "outcome": "no_evidence"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-04T18:18:34.611Z",
+        "note": "auto (BRO-7312): 3 targeted searches of theater-scene for much-ado-about-nothing-2026 found no review (2026-11-25, 2026-11-27, 2026-12-04)"
+      }
     },
     "much-ado-about-nothing-2026::variety": {
       "showId": "much-ado-about-nothing-2026",
@@ -1183,8 +1170,16 @@
           "url": "https://variety.com/2026/legit/news/tom-hiddleston-hayley-atwell-broadway-much-ado-about-nothing-1236667301/",
           "collectorOutcome": "rejected",
           "collectorReason": "onMerge-aborted"
+        },
+        {
+          "at": "2026-12-04T18:18:34.611Z",
+          "outcome": "no_evidence"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-04T18:18:34.611Z",
+        "note": "auto (BRO-7312): 3 targeted searches of variety for much-ado-about-nothing-2026 found no review (2026-11-25, 2026-11-27, 2026-12-04)"
+      }
     },
     "its-a-wonderful-life-a-live-radio-play-2026::cititour": {
       "showId": "its-a-wonderful-life-a-live-radio-play-2026",
@@ -1259,6 +1254,10 @@
         {
           "at": "2026-11-28T17:45:31.016Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-04T18:18:02.791Z",
+          "outcome": "no_evidence"
         }
       ]
     },
@@ -1271,6 +1270,10 @@
         {
           "at": "2026-11-28T17:45:31.016Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-04T18:18:02.791Z",
+          "outcome": "no_evidence"
         }
       ]
     },
@@ -1279,14 +1282,24 @@
       "outletId": "timeout-london",
       "openingDate": "2026-11-28",
       "firstSeenMissingAt": "2026-12-02T07:14:48.784Z",
-      "attempts": []
+      "attempts": [
+        {
+          "at": "2026-12-04T18:18:19.147Z",
+          "outcome": "no_evidence"
+        }
+      ]
     },
     "adriana-mater-english-national-opera-west-end-2026::whatsonstage": {
       "showId": "adriana-mater-english-national-opera-west-end-2026",
       "outletId": "whatsonstage",
       "openingDate": "2026-11-28",
       "firstSeenMissingAt": "2026-12-02T07:14:48.784Z",
-      "attempts": []
+      "attempts": [
+        {
+          "at": "2026-12-04T18:18:19.147Z",
+          "outcome": "no_evidence"
+        }
+      ]
     },
     "other-bodies-off-broadway-2026::theatermania": {
       "showId": "other-bodies-off-broadway-2026",
