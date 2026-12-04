@@ -1,21 +1,5 @@
 {
   "leases": {
-    "a-kidman-carol-off-broadway-2026|fix|ce56ad1222c9": {
-      "holder": "manual-inbox",
-      "kind": "correction",
-      "show": "a-kidman-carol-off-broadway-2026",
-      "url": "https://nymag.com/article/best-new-tv-movies-books-music-december-2-16.html",
-      "field": "isNonReview",
-      "value": true,
-      "addedAt": "2026-12-01T04:08:46.032Z",
-      "addedBy": "cli",
-      "acquiredAt": "2026-12-01T04:08:46.032Z",
-      "heartbeatAt": "2026-12-01T04:08:46.032Z",
-      "expiresAt": "2026-12-04T04:08:46.032Z",
-      "status": "rejected",
-      "statusAt": "2026-12-01T04:09:25.226Z",
-      "reason": "not a review the lane published tonight"
-    },
     "inter-alia-2026|00dd5170a487": {
       "holder": "manual-inbox",
       "show": "inter-alia-2026",
@@ -186,6 +170,20 @@
       "statusAt": "2026-12-04T03:55:07.451Z",
       "reason": "sent to ingest-urls after the lane ended",
       "drainCount": 1
+    },
+    "kilgallen-off-broadway-2026|fix|cb57a3e84cef": {
+      "holder": "manual-inbox",
+      "kind": "correction",
+      "show": "kilgallen-off-broadway-2026",
+      "url": "https://therecs.co.uk/kilgallen-york-theatre-%e2%98%85%e2%98%85%e2%98%85%e2%98%85%e2%98%85/",
+      "field": "humanReviewScore",
+      "value": 55,
+      "expect": 91,
+      "addedAt": "2026-12-04T04:31:34.126Z",
+      "addedBy": "cli",
+      "acquiredAt": "2026-12-04T04:31:34.126Z",
+      "heartbeatAt": "2026-12-04T04:31:34.126Z",
+      "expiresAt": "2026-12-07T04:31:34.126Z"
     }
   }
 }
