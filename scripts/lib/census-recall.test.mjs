@@ -492,3 +492,16 @@ test('BRO-7970: an arm\'s unavailable-input runs do not inflate its noise', () =
   const r = detectRecallRegression([...hist, wk('2026-07-01', 0.4)]);
   assert.equal(r.verdict, 'regressed', r.reason);
 });
+
+test('BRO-8766: a single low sample after a normal run does not fire slow-drift; a persisted low one does', () => {
+  // Real naive ledger 2026-08-03..2026-11-23 (+ yield/truth as recorded), then 0.098.
+  const rows = [[0.551,12.9,234,10],[0.174,4.2,121,5],[0.296,7.4,125,5],[0.463,7.4,80,5],[0.778,3.5,18,4],[0.296,5.333,54,3],
+    [0.373,3.8,51,5],[0.341,5.6,82,5],[0.377,4,53,5],[0.328,4,61,5],[0.381,4.8,63,5],[0.297,2.2,37,5],[0.196,1.8,46,5],[0.286,2.4,42,5]];
+  const wk = (n, [naive, y, t, sh]) => ({ date: `2026-09-${String(n + 1).padStart(2, '0')}`, shows: sh, truthUrls: t, families: { naive }, familyYield: { naive: y } });
+  const base = rows.map((r, i) => wk(i, r));
+  const low = (n) => wk(n, [0.098, 1.6, 82, 5]);
+  const single = detectRecallRegression([...base, low(20)]);
+  assert.equal(single.verdict, 'ok', single.reason);
+  const persisted = detectRecallRegression([...base, low(20), low(21)]);
+  assert.ok((persisted.regressions || []).some(x => x.rule === 'slow-drift'), persisted.reason);
+});

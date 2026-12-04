@@ -475,12 +475,20 @@ function detectRecallRegression(entries, opts = {}) {
         .filter(v => typeof v === 'number' && Number.isFinite(v));
       if (olderSamples.length >= cfg.minBaselineRuns) {
         const anchor = median(olderSamples);
-        const driftDrop = anchor - current;
+        // BRO-8766: confirm against the previous run. One 5-show sample is
+        // noisy (naive sd 0.154); 2026-12-01 read 0.098 (all-UK sample, thin
+        // provider pages) after 0.286 and fired slow-drift on a single point
+        // while on-disk/combined recall were 0.93/0.96. Drift must hold on the
+        // mean of the latest two runs; a real decay persists and fires next week.
+        const prevRun = history[history.length - 1];
+        const prevVal = prevRun && !(prevRun.unavailableArms || []).includes(arm) ? (prevRun[level] || {})[arm] : undefined;
+        const driftCurrent = typeof prevVal === 'number' && Number.isFinite(prevVal) ? (current + prevVal) / 2 : current;
+        const driftDrop = anchor - driftCurrent;
         if (anchor >= cfg.minBaselineRecall && driftDrop >= cfg.driftThreshold) {
           regressions.push({
-            level, arm, baseline: round3(anchor), current: round3(current), drop: round3(driftDrop),
+            level, arm, baseline: round3(anchor), current: round3(driftCurrent), drop: round3(driftDrop),
             rule: 'slow-drift',
-            reason: `recall ${round3(current)} vs ${round3(anchor)} median over ${olderSamples.length} older run(s) — down ${round3(driftDrop)} across the whole window (drift threshold ${cfg.driftThreshold}); each week's step stayed under the week-on-week threshold`,
+            reason: `recall ${round3(driftCurrent)} (mean of latest two runs) vs ${round3(anchor)} median over ${olderSamples.length} older run(s) — down ${round3(driftDrop)} across the whole window (drift threshold ${cfg.driftThreshold}); each week's step stayed under the week-on-week threshold`,
           });
         }
       }

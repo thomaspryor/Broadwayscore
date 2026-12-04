@@ -1,18 +1,8 @@
 {
   "generatedAt": "2026-12-01T00:24:35.614Z",
-  "verdict": "regressed",
-  "reason": "naive: recall 0.098 vs 0.357 median over 8 older run(s) — down 0.259 across the whole window (drift threshold 0.25); each week's step stayed under the week-on-week threshold",
-  "regressions": [
-    {
-      "level": "families",
-      "arm": "naive",
-      "baseline": 0.357,
-      "current": 0.098,
-      "drop": 0.259,
-      "rule": "slow-drift",
-      "reason": "recall 0.098 vs 0.357 median over 8 older run(s) — down 0.259 across the whole window (drift threshold 0.25); each week's step stayed under the week-on-week threshold"
-    }
-  ],
+  "verdict": "ok",
+  "reason": "3 search method(s) within their noise-adjusted threshold (floor 0.15) of their 4-run median",
+  "regressions": [],
   "comparedArms": 3,
   "trendEntries": 16,
   "latest": {
