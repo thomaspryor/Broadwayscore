@@ -132,3 +132,14 @@ test('BRO-8441: a merged-duplicate url is still refused on a normal (non-listing
   };
   assert.equal(maybeUpgradeUrl(rec, other, 'x', { showTitle: 'The Good Thief' }), false);
 });
+
+test('BRO-8441: a scored index-url record carrying a merged-duplicate tombstone still refuses the swap', () => {
+  const permalink = 'https://www.talkinbroadway.com/page/ob/11_17_26.html';
+  const rec = {
+    outletId: 'talkinbroadway', url: 'https://www.talkinbroadway.com/page/ob/index.html',
+    fullText: 'x', contentTier: 'complete', needsRefetch: true, originalScore: 80,
+    mergedDuplicateUrls: [permalink],
+  };
+  assert.equal(maybeUpgradeUrl(rec, permalink, 'tb-index', { showTitle: 'The Good Thief' }), false);
+  assert.equal(rec.url, 'https://www.talkinbroadway.com/page/ob/index.html');
+});
