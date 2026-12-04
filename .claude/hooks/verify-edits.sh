@@ -828,6 +828,30 @@ def _closing():
         lines.pop()
     return t, (lines[-1] if lines else '')
 
+# ─── BACKLOG-OK must name a blocker class (BRO-8773, owner 2026-12-04) ─────
+# Owner: "When did we start filing cards for work you could just do now?" A
+# session carded two jobs it could have done on the spot, escaping OPENWORK and
+# LOOSEENDS with "BACKLOG-OK: nothing is broken, it can wait". "It can wait" is
+# never a reason: work this session can do, it does now or starts in its own
+# session. The escape counts only when it opens with a class naming why THIS
+# session cannot do the work. A fixed token, not prose matching, so a weak
+# reason cannot pass by sounding blocked (second-opinion, 2026-12-04).
+_BACKLOG_CLASSES = ('owner-call', 'needs-mac', 'needs-access', 'over-budget',
+                    'blocked-by', 'not-before', 'owned-by', 'no-data')
+_BACKLOG_ANY_RE = re.compile(r'^\W*BACKLOG-OK\**:', re.MULTILINE)
+_BACKLOG_VALID_RE = re.compile(r'^\W*BACKLOG-OK\**:\**\s*\**\s*(?:' + '|'.join(_BACKLOG_CLASSES)
+                               + r')\b(?!-)[^\w\n]*\w', re.MULTILINE | re.IGNORECASE)
+
+def _backlog_ok(text):
+    """True only for a BACKLOG-OK line that opens with a blocker class and says more."""
+    return bool(_BACKLOG_VALID_RE.search(text or ''))
+
+def _backlog_weak_note(text):
+    if _BACKLOG_ANY_RE.search(text or '') and not _backlog_ok(text):
+        sys.stderr.write('   BACKLOG-OK ignored: it names no blocker class (%s). '
+                         '"It can wait" is not one: do the work now or start it in its own session.\n'
+                         % ', '.join(_BACKLOG_CLASSES))
+
 _live_cache = []
 
 _OUTPUT_RECEIPT_RE = re.compile(r'Output is being written to:\s*(\S+?)\.?(?:\s|$)')
@@ -1080,22 +1104,25 @@ if os.environ.get('INFLIGHT_GATE_DISABLE', '0') != '1':
 # Kill switch: OPENWORK_GATE_DISABLE=1. Bypass: NO-VERIFY: <reason>. Fail-open.
 # Hand-off phrasing only: naming the worker ("fixed the cloud worker's
 # picker") must not trip it (code-review, BRO-5040).
-_OW_WORKER = r'(?:automatic|cloud|board|card|hourly|background)[- ]workers?'
+_OW_WORKER = r'(?:(?:automatic|cloud|board|card|hourly|background)[- ]workers?|workers?[- ]queue)'
 _OPENWORK_HANDOFF_RE = re.compile(
     r'\b(?:queued|handed|left|passed|sent|added|assigned|routed|gave)\b[^.\n]{0,60}?\b(?:for|to)\s+(?:the|an?)\s+' + _OW_WORKER
     + r'|\b' + _OW_WORKER + r'\s+(?:will|should|can|would|is going to)\s+(?:pick|take|get|handle|grab|work|start|fix)'
     + r'|\bworkers?\s+will\s+pick\s+(?:it|this|that|them)\s+up'
-    + r'|\b(?:filed|queued|added|made)\s+(?:it\s+as\s+)?an?\s+START-NOW\s+card',
+    + r'|\b(?:filed|queued|added|made)\s+(?:it\s+as\s+)?an?\s+START-NOW\s+card'
+    # BRO-8773: "both are now on the board for the worker queue to pick up".
+    + r'|\b(?:is|are|now|went|put|left)\s+(?:now\s+)?on\s+the\s+(?:board|backlog)\b(?!\s+(?:report|digest|page|view))',
     re.IGNORECASE)
 if os.environ.get('OPENWORK_GATE_DISABLE', '0') != '1':
     try:
         _ow_stripped, _ow_last = _closing()
         if (_SAFE_RE.match(_ow_last)
                 and 'NO-VERIFY:' not in (_last_msg or '') and not _ve_seen('OPENWORK')
-                and not re.search(r'^\s*BACKLOG-OK:\s*\S', _ow_stripped, re.MULTILINE)):
+                and not _backlog_ok(_ow_stripped)):
             _hm = _OPENWORK_HANDOFF_RE.search(_ow_stripped)
             if _hm:
                 sys.stderr.write('   work handed to the queue: "%s"\n' % _hm.group(0))
+                _backlog_weak_note(_ow_stripped)
                 _ve_block("OPENWORK")
     except Exception:
         pass  # fail-open — never let this gate crash the rest of the script
@@ -1605,10 +1632,15 @@ if os.environ.get('LOOSEENDS_GATE_DISABLE', '0') != '1':
                 and not _ve_seen('LOOSEENDS')):
             _le_body = '\n'.join(ln for ln in _le_text.splitlines()
                                  if not _STATUS_RE.match(ln.strip()))
-            _le_m = _loose_end(_le_body, bool(re.search(r'^\s*BACKLOG-OK:\s*\S', _le_text, re.MULTILINE)))
+            _le_m = _loose_end(_le_body, _backlog_ok(_le_text))
+            if not _le_m and not _backlog_ok(_le_text):
+                # BRO-8773: a BACKLOG-OK line is itself a deferral; with no blocker
+                # class it is a card for work this session could do.
+                _le_m = _BACKLOG_ANY_RE.search(_le_body)
             if _le_m:
                 _s = max(0, _le_m.start() - 40)
                 sys.stderr.write('   loose end: "...%s..."\n' % re.sub(r'\s+', ' ', _le_body[_s:_le_m.end() + 40]).strip())
+                _backlog_weak_note(_le_text)
                 _ve_block("LOOSEENDS")
     except Exception:
         pass  # fail-open — never let this gate crash the rest of the script
@@ -2866,12 +2898,12 @@ if [[ "$result" == "INFLIGHT" ]]; then
 fi
 
 if [[ "$result" == "OPENWORK" ]]; then
-  echo "🛑 BLOCKED: SAFE TO ARCHIVE, but the closing message hands work to the board worker (quoted above), whose queue is weeks deep (BRO-5040). Do it now, or start it in its own session with create_session (.claude/CLOUD.md 'Starting a worker session'): once that session is running and owns the work, SAFE TO ARCHIVE is fine. A card that can honestly wait weeks: add BACKLOG-OK: <why it can wait>. Bypass: NO-VERIFY: <reason>." >&2
+  echo "🛑 BLOCKED: SAFE TO ARCHIVE, but the closing message hands work to the board worker (quoted above), whose queue is weeks deep (BRO-5040). Do it now, or start it in its own session with create_session (.claude/CLOUD.md 'Starting a worker session'): once that session is running and owns the work, SAFE TO ARCHIVE is fine. A card is only for work THIS session cannot do: add BACKLOG-OK: <class> <detail>, where class is owner-call, needs-mac, needs-access, over-budget, blocked-by, not-before, owned-by or no-data (BRO-8773). \"It can wait\" is not a class. Bypass: NO-VERIFY: <reason>." >&2
   exit 2
 fi
 
 if [[ "$result" == "LOOSEENDS" ]]; then
-  echo "🛑 BLOCKED: SAFE TO ARCHIVE, but this message still has a loose end (quoted above): an offer or question to the owner, a call only the owner can make, or work that is not finished, verified or carded (BRO-5881, owner 2026-10-22). Pick one: finish it now; decide it yourself if it is technical; file a card for it (and add BACKLOG-OK: <why it can wait> if it can wait); start a session for it; or, if it truly needs the owner, write the DECISION NEEDED block and end ACTION NEEDED FROM YOU. Waiting on a run, a landing or another session's result, or promising to check something later, needs a running background wait and KEEP OPEN — <what, and what wakes you>. Then rewrite the message without the loose end. Bypass: NO-VERIFY: <reason>." >&2
+  echo "🛑 BLOCKED: SAFE TO ARCHIVE, but this message still has a loose end (quoted above): an offer or question to the owner, a call only the owner can make, or work that is not finished, verified or carded (BRO-5881, owner 2026-10-22). Pick one, in this order: finish it now; decide it yourself if it is technical; start a session for it (create_session); only if THIS session truly cannot do it, file a card and add BACKLOG-OK: <class> <detail>, class one of owner-call, needs-mac, needs-access, over-budget, blocked-by, not-before, owned-by, no-data (\"it can wait\" is not a class, BRO-8773); or, if it truly needs the owner, write the DECISION NEEDED block and end ACTION NEEDED FROM YOU. Waiting on a run, a landing or another session's result, or promising to check something later, needs a running background wait and KEEP OPEN — <what, and what wakes you>. Then rewrite the message without the loose end. Bypass: NO-VERIFY: <reason>." >&2
   exit 2
 fi
 

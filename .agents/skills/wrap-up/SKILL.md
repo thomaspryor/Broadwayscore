@@ -102,8 +102,10 @@ Check for:
    work, so it does not stop SAFE TO ARCHIVE by itself (BRO-5040, BRO-5881).
    If this session must act on its result, or the change is high-risk, end
    KEEP OPEN with a wake on it instead. A card handed to the board worker
-   (queue weeks deep) is unfinished (OPENWORK); `BACKLOG-OK: <why it can
-   wait>` covers a card that can wait. A SAFE TO ARCHIVE message must not
+   (queue weeks deep) is unfinished (OPENWORK); `BACKLOG-OK: <class> <detail>`
+   covers only a card this session cannot do (class: owner-call,
+   needs-mac, needs-access, over-budget, blocked-by, not-before,
+   owned-by, no-data; "it can wait" is not one, BRO-8773). A SAFE TO ARCHIVE message must not
    also offer more work, name a call only the owner can make, still be
    waiting on something, or mention work left unfinished or uncarded
    (LOOSEENDS): finish it, card it, decide it, end KEEP OPEN with a wake,
