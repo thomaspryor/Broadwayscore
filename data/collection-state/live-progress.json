@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-04T23:03:26.387Z",
-  "processed": 389,
+  "updatedAt": "2026-12-04T23:29:58.414Z",
+  "processed": 395,
   "failed": 230,
-  "successRate": "62.8%",
+  "successRate": "63.2%",
   "tierBreakdown": {
-    "playwright": 276,
+    "playwright": 279,
     "amp": 1,
     "browserbase": 6,
     "directCookies": 0,
@@ -12,33 +12,10 @@
     "scrapingbee": 0,
     "brightdata": 0,
     "archiveToday": 37,
-    "archive": 76
+    "archive": 78
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 2,
   "recentActivity": [
-    {
-      "t": "2026-12-04T20:04:18.992Z",
-      "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
-    },
-    {
-      "t": "2026-12-04T20:12:47.796Z",
-      "event": "bb-session",
-      "session": "41f2167c",
-      "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
-    },
-    {
-      "t": "2026-12-04T20:51:43.714Z",
-      "event": "bb-session",
-      "session": "fb2a48b1",
-      "url": "http://www.publictheater.org/"
-    },
-    {
-      "t": "2026-12-04T21:09:34.547Z",
-      "event": "bb-session",
-      "session": "ba34669c",
-      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
-    },
     {
       "t": "2026-12-04T21:09:35.080Z",
       "event": "bb-cookie-inject",
@@ -126,6 +103,28 @@
     },
     {
       "t": "2026-12-04T22:35:02.171Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-04T23:27:14.227Z",
+      "event": "bb-session",
+      "session": "f844f82b",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-04T23:27:15.066Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-04T23:29:05.797Z",
+      "event": "bb-session",
+      "session": "009a8acc",
+      "url": "https://www.nytimes.com/theater/eurotrash-young-vic-london-review"
+    },
+    {
+      "t": "2026-12-04T23:29:06.561Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }
