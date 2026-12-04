@@ -820,5 +820,19 @@
       }
     ],
     "queuedAt": "2026-12-03T23:25:51.638Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-7334",
+    "title": "Watchdog parked #linear:BRO-7334 — redispatch never produced a launch",
+    "description": "Watchdog: card \"Root cause: \"Tech Scorecard weekly port\" keeps coming back (3 cards in 30 days)\" was claimed for redispatch at 2026-12-04T00:03:07.177Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-7334), then re-arm with node scripts/linear-next.js --id BRO-7334 --force once fixed.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-04T00:18:59.490Z"
   }
 ]
