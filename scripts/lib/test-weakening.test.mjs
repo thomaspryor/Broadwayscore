@@ -28,6 +28,13 @@ test('removed assertion with no replacement is flagged; adding one is not', () =
   assert.equal(analyzeDiff(patch(T, ['  assert.equal(a, 1);'], ['  assert.equal(a, 1);', '  assert.equal(b, 2);'])).length, 0);
 });
 
+test('assertion inside a loop or one-liner counts; a helper definition does not', () => {
+  const loop = analyzeDiff(patch(T, ['  for (const f of fs) assert.ok(isGuidance(f), f);'], ['']));
+  assert.deepEqual(loop.map((x) => x.kind), ['assertions-removed']);
+  assert.equal(analyzeDiff(patch(T, ['function assert(x) { return x; }'], [''])).length, 0);
+  assert.equal(analyzeDiff(patch(T, ['  const assertion = 1;'], [''])).length, 0);
+});
+
 test('non-assertion edits and source-file edits never flag', () => {
   assert.equal(analyzeDiff(patch(T, ['  const x = 1;'], ['  const x = 2;'])).length, 0);
   assert.equal(analyzeDiff(patch('scripts/lib/foo.mjs', ['  assert.equal(a, 1);'], [''])).length, 0);

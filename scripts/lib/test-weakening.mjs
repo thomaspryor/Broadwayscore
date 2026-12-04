@@ -22,7 +22,7 @@ export const REASON_MIN_CHARS = 15;
 const TEST_FILE_RE = /(?:\.(?:test|spec)\.[cm]?[jt]sx?$)|(?:(?:^|\/)__tests__\/)|(?:(?:^|\/)tests?\/.*\.[cm]?[jt]sx?$)|(?:(?:^|\/)scripts\/test-[^/]*\.[cm]?js$)/;
 export const isTestFile = (p) => TEST_FILE_RE.test(p || '');
 
-const ASSERT_RE = /^\s*(?:await\s+)?(?:assert(?:\.\w+)?\s*\(|expect\s*\(|t\.(?:is|not|ok|equal|deepEqual|true|false|throws|regex)\s*\()/;
+const ASSERT_RE = /(?<![\w.$])(?<!function\s)(?:assert(?:\.\w+)?|expect|t\.(?:is|not|ok|equal|deepEqual|true|false|throws|regex))\s*\(/;
 const STRONG_RE = /(?:strictEqual|deepStrictEqual|deepEqual|assert\.equal|\.toBe\(|\.toEqual\(|\.toStrictEqual\(|\.toHaveLength\(|t\.(?:is|equal|deepEqual)\()/;
 const LOOSE_RE = /(?:assert\.ok\(|assert\(|\.toBeTruthy\(|\.toBeDefined\(|\.toContain\(|\.toMatch\(|\.toBeGreaterThan|\.toBeLessThan|\.not\.toBe|notStrictEqual|t\.ok\()/;
 const SKIP_RE = /\b(?:it|test|describe|suite)\.(?:skip|only|todo)\b|\b(?:xit|xdescribe|xtest)\s*\(|\{\s*(?:skip|todo)\s*:|\.skip\s*\(/;
