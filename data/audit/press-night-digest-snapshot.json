@@ -1,28 +1,24 @@
 {
-  "generatedAt": "2026-12-03T12:11:37.908Z",
-  "night": "2026-12-02",
+  "generatedAt": "2026-12-04T05:44:37.823Z",
+  "night": "2026-12-03",
   "counts": {
-    "total": 4,
+    "total": 3,
     "passed": 0,
-    "failed": 1,
+    "failed": 0,
     "notGraded": 3
   },
   "lines": [
     {
-      "verdict": "FAIL",
-      "line": "Fourteen Again: published by the regular pipeline; 0 of 1 review live by 6:00pm; The Times (UK) not live by 9:56pm. Failed."
+      "verdict": "UNKNOWN",
+      "line": "Jack and The Beanstalk: not graded, no reviews were published overnight."
     },
     {
-      "verdict": "UNKNOWN",
-      "line": "Cinderella: Buttons Undone!: not graded, no reviews were published overnight."
+      "verdict": "PENDING",
+      "line": "Imitation of Life: not graded yet, still being checked."
     },
     {
-      "verdict": "UNKNOWN",
-      "line": "Diana: The Untold and Untrue Story: not graded, no reviews were published overnight."
-    },
-    {
-      "verdict": "UNKNOWN",
-      "line": "SACRIFICES: The Musical: not graded, no reviews were published overnight."
+      "verdict": "PENDING",
+      "line": "Kilgallen: not graded yet, still being checked."
     }
   ],
   "scoreboard": {
@@ -30,7 +26,5 @@
     "passed": 6,
     "passedOnOwn": 4
   },
-  "missFirstSeen": {
-    "fourteen-again-off-west-end-2026|2026-12-02|review:times-uk:Dominic Maxwell": "2026-12-03T08:20:00.818Z"
-  }
+  "missFirstSeen": {}
 }
