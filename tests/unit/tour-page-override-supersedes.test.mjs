@@ -60,14 +60,17 @@ test('a parent pinned by a person is not refused for sharing its title with anot
   assert.doesNotMatch(decide({ 'carol-page': { class: 'production', parentId: 'carol-mays-2022' } }), /different Broadway works/);
 });
 
-test('the real override file is valid and settles the real A Christmas Carol rows', () => {
+test('the real override file is valid and settles the A Christmas Carol page rows', () => {
   const overrides = loadTourPageClasses();
   assert.deepEqual(overrideProblems(overrides), []);
-  const ledger = 'data/audit/tour-roundup-candidates.json';
-  if (!fs.existsSync(ledger) || !fs.existsSync('data/shows.json')) return;
-  const rows = JSON.parse(fs.readFileSync(ledger, 'utf8')).filter(r => r.tourScheduleSlug === 'a-christmas-carol-1' && r.parentId);
-  const shows = JSON.parse(fs.readFileSync('data/shows.json', 'utf8')).shows;
-  assert.deepEqual(openTourCandidates(rows, shows, { overrides }).map(r => r.key), []);
+  const o = overrides['a-christmas-carol-1'];
+  assert.equal(o && o.class, 'production');
+  assert.equal(o.parentId, undefined, 'standalone: none of the tracked works');
+  // The ledger rows had the guessed parent a-christmas-carol-2022 (fixture copy, not the live ledger).
+  const shows = [{ id: 'a-christmas-carol-2022', title: 'A Christmas Carol', type: 'play', category: 'broadway' }];
+  const row = { ...ROW, key: 'a-christmas-carol-2022:2026-11-29', parentId: 'a-christmas-carol-2022', broadwayShowId: 'a-christmas-carol-2022', tourScheduleSlug: 'a-christmas-carol-1' };
+  assert.equal(openTourCandidates([row], shows, { overrides: {} }).length, 1);
+  assert.equal(openTourCandidates([row], shows, { overrides }).length, 0);
 });
 
 test('an override naming an untracked parent keeps the old row (no replacement could be found)', () => {
