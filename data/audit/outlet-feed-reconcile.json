@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T02:01:52.721Z",
+  "generatedAt": "2026-12-04T03:07:09.178Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -116,32 +116,16 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
     {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
-    },
-    {
-      "outletId": "theartsdispatch",
-      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
-    },
-    {
-      "outletId": "rolandcat",
-      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
-    },
-    {
-      "outletId": "matineemouse",
-      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1009,
-  "matchedGaps": 5,
+  "itemsScanned": 1032,
+  "matchedGaps": 2,
   "possibleGaps": 2,
   "gaps": [
     {
@@ -161,33 +145,6 @@
       "url": "https://www.britishtheatreguide.info/reviews/jack-and-the-be-theatre-royal-26258",
       "headline": "Jack and the Beanstalk",
       "publishDate": "2026-11-30"
-    },
-    {
-      "showId": "kilgallen-off-broadway-2026",
-      "title": "Kilgallen",
-      "level": "matched",
-      "outletId": "nysr",
-      "url": "https://nystagereview.com/2026/12/03/kilgallen-the-famous-reporter-kinda-musicalized/",
-      "headline": "Kilgallen: The Famous Reporter, Kinda Musicalized",
-      "publishDate": "2026-12-03"
-    },
-    {
-      "showId": "kilgallen-off-broadway-2026",
-      "title": "Kilgallen",
-      "level": "matched",
-      "outletId": "nysr",
-      "url": "https://nystagereview.com/2026/12/03/kilgallen-whats-my-plot/",
-      "headline": "Kilgallen: What’s My Plot?",
-      "publishDate": "2026-12-03"
-    },
-    {
-      "showId": "kilgallen-off-broadway-2026",
-      "title": "Kilgallen",
-      "level": "matched",
-      "outletId": "the-recs",
-      "url": "https://therecs.co.uk/kilgallen-york-theatre-%e2%98%85%e2%98%85%e2%98%85%e2%98%85%e2%98%85/",
-      "headline": "Kilgallen &#8211; York Theatre ★★★★★",
-      "publishDate": "2026-12-03"
     },
     {
       "showId": "dick-whittington-and-his-cat-off-west-end-2026",
