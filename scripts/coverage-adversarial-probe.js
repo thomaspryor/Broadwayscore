@@ -59,9 +59,9 @@ const { acceptSerpCensusResult, normalizeReviewUrl } = require('./audit-show-rev
 // (BRO-4190): a stored Show Score star stub still identifies a covered URL.
 const { classifyReviewUrl } = require('./lib/non-review-url-patterns');
 const isReviewUrl = (u) => classifyReviewUrl(u).ok;
-const { isIncludableForRebuild, explainExclusion } = require('./lib/review-guards');
+const { isIncludableForRebuild, explainExclusion, oldProductionReviewReason } = require('./lib/review-guards');
 const { classifySample } = require('./lib/census-recall.js');
-const { DEFAULT_SAMPLE, DEFAULT_DAYS, pickSample, classifyCandidate, demoteDeadGaps, httpStatusOf, summarizeShow, summarizeRun, evaluateAcceptance } = require('./lib/coverage-adversarial-probe.js');
+const { DEFAULT_SAMPLE, DEFAULT_DAYS, pickSample, classifyCandidate, demoteDeadGaps, demoteOldProductionGaps, publishDateOfUrl, httpStatusOf, summarizeShow, summarizeRun, evaluateAcceptance } = require('./lib/coverage-adversarial-probe.js');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { loadEnv } = require('./lib/load-env.js');
 const { serpCensusPreflight } = require('./lib/serp-census-preflight.js');
@@ -203,6 +203,8 @@ async function probeOneShow(show, { pages, now, settlingHours }) {
     [...found].map(url => classifyCandidate(url, show, onDiskByUrl, guards)),
     httpStatusOf,
   );
+  // BRO-8753: an old production's review ingest refuses is a named exclusion, not a gap.
+  row.candidates = await demoteOldProductionGaps(row.candidates, show, publishDateOfUrl, oldProductionReviewReason);
   return row;
 }
 
@@ -213,7 +215,13 @@ async function main() {
   // rewrite the report/trend/status if any turned out dead (BRO-7975).
   if (hasFlag('reverify')) {
     const prev = JSON.parse(fs.readFileSync(OUT_PATH, 'utf8'));
-    for (const row of prev.shows || []) row.candidates = await demoteDeadGaps(row.candidates, httpStatusOf);
+    // Each remaining gap costs one page fetch (the paid scraper chain) for the old-production check; still no SERP spend.
+    const allShows = loadShows();
+    for (const row of prev.shows || []) {
+      row.candidates = await demoteDeadGaps(row.candidates, httpStatusOf);
+      const show = allShows.find(s => s.id === row.showId);
+      if (show) row.candidates = await demoteOldProductionGaps(row.candidates, show, publishDateOfUrl, oldProductionReviewReason);
+    }
     const summary = summarizeRun(prev.shows || []);
     prev.summary = summary;
     fs.writeFileSync(OUT_PATH, JSON.stringify(prev, null, 2) + '\n');

@@ -258,6 +258,46 @@ async function demoteDeadGaps(candidates, statusOf) {
   return out;
 }
 
+/**
+ * BRO-8753: a SERP hit that is an OLD production's review (A Younger Theatre's
+ * 2015 Cinderella review on the 2026 Lyric Hammersmith row) is refused by the
+ * ingest write guard (oldProductionReviewReason) and never gets a file, so the
+ * probe could not name it and held the weekly verdict at 'gaps-found' forever.
+ * Demote a gap to a named exclusion only when the page's own publish date,
+ * judged by the SAME guard ingest uses, says old production. No date, a fetch
+ * failure or a current-run date keeps it a gap (a real missing review is never
+ * hidden).
+ *
+ * @param {Array<{url:string,state:string,reason:string|null}>} candidates
+ * @param {object} show shows.json record
+ * @param {(url:string)=>Promise<string|null>} publishDateOf resolves the page's publish date or null
+ * @param {(review:object, show:object)=>string|null} reasonOf oldProductionReviewReason
+ */
+async function demoteOldProductionGaps(candidates, show, publishDateOf, reasonOf) {
+  const out = [];
+  for (const c of Array.isArray(candidates) ? candidates : []) {
+    if (c.state !== 'gap') { out.push(c); continue; }
+    let reason = null;
+    let date = null;
+    try {
+      date = await publishDateOf(c.url);
+      if (date) reason = reasonOf({ url: c.url, publishDate: date }, show);
+    } catch (e) { reason = null; console.warn(`  [probe] old-production check could not read ${c.url}: ${e && e.message} (kept as a gap)`); }
+    out.push(reason
+      ? { url: c.url, state: 'excluded', reason: `old-production: ${reason} (page dated ${date}, ingest refuses it)` }
+      : c);
+  }
+  return out;
+}
+
+/** Publish date of a page via the ingest extractor chain; null when unfetchable or undated. */
+async function publishDateOfUrl(url) {
+  const { extractPublishDate } = require('./article-extractor');
+  const { fetchPage } = require('./scraper');
+  const r = await fetchPage(url);
+  return r && r.content ? (extractPublishDate(r.content, url) || null) : null;
+}
+
 /** Plain GET status check (no fallback chain: a 404 is only trusted from the origin itself). */
 async function httpStatusOf(url) {
   const ctl = new AbortController();
@@ -437,6 +477,8 @@ module.exports = {
   REQUIRED_CLEAN_RUNS,
   classifyCandidate,
   demoteDeadGaps,
+  demoteOldProductionGaps,
+  publishDateOfUrl,
   httpStatusOf,
   classifyNonReviewUrl,
   lookupRecord,

@@ -478,3 +478,31 @@ test('BRO-7975 demoteDeadGaps: only confirmed 404/410 demotes a gap', async () =
   assert.equal(by['https://a/live'], 'live');
   assert.match(out[0].reason, /dead-url/);
 });
+
+test('BRO-8753 demoteOldProductionGaps: only a page dated before the run demotes a gap', async () => {
+  const { demoteOldProductionGaps } = require('./coverage-adversarial-probe.js');
+  const { oldProductionReviewReason } = require('./review-guards.js'); // the real ingest guard, not a copy
+  const show = { id: 'x-2026', openingDate: '2026-11-21' };
+  const dates = { 'https://a/old': '2015-11-30', 'https://a/new': '2026-11-22', 'https://a/undated': null };
+  const input = [...Object.keys(dates), 'https://a/throw'].map(url => ({ url, state: 'gap', reason: null }))
+    .concat([{ url: 'https://a/live', state: 'live', reason: null }]);
+  const out = await demoteOldProductionGaps(input, show, async (u) => { if (u.endsWith('throw')) throw new Error('x'); return dates[u]; }, oldProductionReviewReason);
+  const by = Object.fromEntries(out.map(c => [c.url, c.state]));
+  assert.equal(by['https://a/old'], 'excluded');
+  assert.equal(by['https://a/new'], 'gap');
+  assert.equal(by['https://a/undated'], 'gap');
+  assert.equal(by['https://a/throw'], 'gap');
+  assert.equal(by['https://a/live'], 'live');
+  assert.match(out[0].reason, /old-production/);
+});
+
+test('BRO-8753 demoteOldProductionGaps: a declared prior run or a date inside the lead window stays a gap', async () => {
+  const { demoteOldProductionGaps } = require('./coverage-adversarial-probe.js');
+  const { oldProductionReviewReason } = require('./review-guards.js');
+  const gap = [{ url: 'https://a/r', state: 'gap', reason: null }];
+  const date = (d) => async () => d;
+  const withRuns = { id: 'x', openingDate: '2026-11-21', priorRuns: [{ openingDate: '2015-11-01' }] };
+  assert.equal((await demoteOldProductionGaps(gap, withRuns, date('2015-11-30'), oldProductionReviewReason))[0].state, 'gap');
+  const plain = { id: 'x', openingDate: '2026-11-21' };
+  assert.equal((await demoteOldProductionGaps(gap, plain, date('2026-06-01'), oldProductionReviewReason))[0].state, 'gap');
+});
