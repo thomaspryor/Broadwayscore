@@ -1,7 +1,18 @@
 {
-  "generatedAt": "2026-12-04T11:05:18.926Z",
-  "heldCount": 3,
+  "generatedAt": "2026-12-04T11:24:25.536Z",
+  "heldCount": 4,
   "held": [
+    {
+      "showId": "fire-and-air-off-broadway-2018",
+      "file": "thestage--mark-shenton.json",
+      "outletId": "thestage",
+      "criticName": "Mark Shenton",
+      "assignedScore": 25,
+      "clearedAt": "2026-12-04T11:15:40.264Z",
+      "needsRefetch": false,
+      "expiresAt": "2026-12-09T11:15:40.264Z",
+      "expiringSoon": false
+    },
     {
       "showId": "marie-and-rosetta-off-broadway-2016",
       "file": "newsday--linda-winer.json",
@@ -37,6 +48,7 @@
     }
   ],
   "notHeld": {
-    "no-source-file": 68
+    "no-source-file": 69,
+    "no-url-change-stamp": 1
   }
 }
