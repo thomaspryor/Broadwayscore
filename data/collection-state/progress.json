@@ -338,7 +338,11 @@
     "north-by-northwest-old-regional-2026/arts-meme--debra-levine.json",
     "birthright-off-broadway-2026/broadwayworld--kyle-turner.json",
     "a-little-night-music-regional-2026/new-city-stage--dennis-polkow.json",
-    "a-little-night-music-regional-2026/chicagotheaterandarts--jodie-jacobs.json"
+    "a-little-night-music-regional-2026/chicagotheaterandarts--jodie-jacobs.json",
+    "jack-and-the-beanstalk-off-west-end-2026/a-youngish-perspective--unknown.json",
+    "the-silence-and-the-noise-off-west-end-2026/rolandcat--unknown.json",
+    "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+    "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
   ],
   "failed": [
     "jack-and-the-beanstalk-off-west-end-2026/elementaltheatre--unknown.json",
@@ -460,7 +464,8 @@
     "othello-off-broadway-2026/thestage--fergus-morgan.json",
     "to-kill-a-mockingbird-west-end-2026/chicagotribune--chris-jones.json",
     "pride-west-end-2026/nyt-theater--unknown.json",
-    "cyrano-de-bergerac-west-end-2026/metro-uk--claire-allfree.json"
+    "cyrano-de-bergerac-west-end-2026/metro-uk--claire-allfree.json",
+    "jack-and-the-beanstalk-off-west-end-2026/whatsonstage--alex-wood.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -687,7 +692,8 @@
       "matchbook-fest-off-broadway-2026/theatermania--david-gordon.json",
       "giulia-the-poison-queen-of-palermo-off-broadway-2026/medium--m-m-de-voe.json",
       "north-by-northwest-old-regional-2026/arts-meme--debra-levine.json",
-      "a-little-night-music-regional-2026/new-city-stage--dennis-polkow.json"
+      "a-little-night-music-regional-2026/new-city-stage--dennis-polkow.json",
+      "jack-and-the-beanstalk-off-west-end-2026/a-youngish-perspective--unknown.json"
     ],
     "amp": [],
     "browserbase": [
@@ -721,7 +727,8 @@
       "the-secret-circus-musical-off-broadway-2026/flopbox--unknown.json",
       "gimme-a-sign-off-broadway-2026/thecomedybureau--unknown.json",
       "a-month-in-the-country-off-west-end-2026/sueterryvoices--unknown.json",
-      "the-bathroom-attendant-off-broadway-2026/stagebuddy--unknown.json"
+      "the-bathroom-attendant-off-broadway-2026/stagebuddy--unknown.json",
+      "the-silence-and-the-noise-off-west-end-2026/rolandcat--unknown.json"
     ],
     "scrapingbee": [],
     "brightdata": [
@@ -847,11 +854,13 @@
       "hungry-women-off-broadway-2026/melissamaney--unknown.json",
       "the-family-album-regional-2026/broadwayworld--michael-major.json",
       "midnight-at-the-never-get-off-west-end-2026/everything-theatre--irene-lloyd.json",
-      "a-little-night-music-regional-2026/chicagotheaterandarts--jodie-jacobs.json"
+      "a-little-night-music-regional-2026/chicagotheaterandarts--jodie-jacobs.json",
+      "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+      "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
     ]
   },
   "startTime": "2026-12-04T09:50:05.554Z",
-  "lastProcessed": "cyrano-de-bergerac-west-end-2026/metro-uk--claire-allfree.json",
+  "lastProcessed": "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
   "log": [
     {
       "t": "2026-12-04T09:58:06.675Z",
@@ -1016,6 +1025,17 @@
       "event": "bb-session",
       "session": "4254096c",
       "url": "https://www.hollywoodreporter.com/lifestyle/arts/dua-lipa-amy-poehler-bowen-yang"
+    },
+    {
+      "t": "2026-12-04T13:09:26.340Z",
+      "event": "bb-session",
+      "session": "be0d4da3",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-04T13:09:27.053Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ],
   "recoveredAfterFailure": [
