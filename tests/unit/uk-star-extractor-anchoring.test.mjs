@@ -7,7 +7,7 @@ import assert from 'node:assert';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { extractUKStarRating } = require('../../scripts/lib/score-extractors.js');
+const { extractUKStarRating, extractScore } = require('../../scripts/lib/score-extractors.js');
 
 const stars = (filled) => (
   Array.from({ length: 5 }, (_, i) => (i < filled ? '<img src="/img/yellow.png">' : '<img src="/img/star-grey.png">')).join(''));
@@ -57,26 +57,35 @@ describe('Daily Mail rating_showbiz gif', () => {
   });
 });
 
-describe('Self-confirming verdict line beats a headline star run', () => {
-  // The Recs, Kilgallen 2026-12-03: title "★★★★★", verdict "★★★ 3 stars".
+describe('The Recs: self-confirming verdict line beats a headline star run', () => {
+  const { extractRecsScore } = require('../../scripts/lib/score-extractors.js');
+  // Kilgallen 2026-12-03: title "★★★★★", verdict "★★★ 3 stars".
   const recs = 'Drama Off Broadway Kilgallen – York Theatre ★★★★★ By The Recs AG ' +
     'body of the review, characters two-dimensional. '.repeat(40) +
     'Murder, politics, and mystery don’t always hit the mark ★★★ 3 stars Kilgallen Tickets ' +
     'Latest entries Ms. Blakk For President ★★★★★ Waiting For Lefty ★★★★';
   test('the run confirmed by its own word count is the rating', () => {
-    const r = extractUKStarRating('', recs, 'Kilgallen');
-    assert.equal(r.originalScore, '3/5 stars');
+    assert.equal(extractRecsScore('', recs, 'Kilgallen').originalScore, '3/5 stars');
+  });
+  test('extractScore routes the-recs to it', () => {
+    assert.equal(extractScore('', recs, 'the-recs', 'Kilgallen').originalScore, '3/5 stars');
   });
   test('words that disagree with the glyphs do not confirm', () => {
-    const r = extractUKStarRating('', 'Title ★★★★ text ★★ 3 stars', 'X');
-    assert.equal(r.originalScore, '4/5 stars');
+    assert.equal(extractRecsScore('', 'Title ★★★★ text ★★ 3 stars', 'X').originalScore, '4/5 stars');
+  });
+  test('a suffix of a longer run does not confirm', () => {
+    assert.equal(extractRecsScore('', 'Title ★★★ text ★★★★★★ 5 stars', 'X').originalScore, '3/5 stars');
   });
   test('a relayed rating is not confirmation', () => {
-    const r = extractUKStarRating('', 'Title ★★★★☆ review. The Times gave it ★★ 2 stars, unfairly.', 'X');
-    assert.equal(r.originalScore, '4/5 stars');
+    assert.equal(extractRecsScore('', 'Title ★★★★☆ review. The Times gave it ★★ 2 stars, unfairly.', 'X').originalScore, '4/5 stars');
   });
-  test('no word count: first run is still read (unchanged)', () => {
-    const r = extractUKStarRating('', 'Title ★★★★ body body', 'X');
-    assert.equal(r.originalScore, '4/5 stars');
+  test('a ratings legend row does not confirm', () => {
+    assert.equal(extractRecsScore('', 'Title ★★★ body text ★★★★★ 5 stars (12) more', 'X').originalScore, '3/5 stars');
+  });
+  test('empty-star scale form confirms: ★★★☆☆ 3 stars', () => {
+    assert.equal(extractRecsScore('', 'Title ★★★★★ body ★★★☆☆ 3 stars', 'X').originalScore, '3/5 stars');
+  });
+  test('other UK outlets keep the first run (a related card cannot outrank the article)', () => {
+    assert.equal(extractUKStarRating('', 'Article ★★★★ body. Related: Other Show ★★ 2 stars', 'X').originalScore, '4/5 stars');
   });
 });

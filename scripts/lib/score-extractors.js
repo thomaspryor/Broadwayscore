@@ -1089,7 +1089,7 @@ function pickDailyMailRatingForShow(html, showTitle) {
 // A ★/☆ run immediately followed by its own count spelled out ("★★★ 3 stars",
 // "★★★★☆ four stars"). Returns a rating only when the words and the filled
 // glyphs agree; relayed ratings ("The Times gave it ★★★★ 4 stars") are skipped.
-const SELF_CONFIRMING_STARS = /((?:[★☆][  ]?){1,5})[  ]*[(\-–—:]?[  ]*(one|two|three|four|five|[1-5])[  ]+stars?\b/gi;
+const SELF_CONFIRMING_STARS = /(?<![★☆][ \u00a0]?)((?:[★☆][  ]?){1,5})[  ]*[(\-–—:]?[  ]*(one|two|three|four|five|[1-5])[  ]+stars?\b/gi;
 function findSelfConfirmingStarVerdict(source) {
   if (!source || !/[★☆]/.test(source)) return null;
   for (const m of String(source).matchAll(SELF_CONFIRMING_STARS)) {
@@ -1100,6 +1100,8 @@ function findSelfConfirmingStarVerdict(source) {
     if (!filled || filled !== words) continue;
     if (empty && filled + empty !== 5) continue;
     if (isRelayedStarRating(source, m.index)) continue;
+    // A legend/histogram row ("★★★★★ 5 stars (12)", "5 stars 40%") is not a verdict.
+    if (/^\s*(?:\(\s*\d|\d+\s*%|ratings?\b|reviews?\b|votes?\b)/i.test(String(source).slice(m.index + m[0].length, m.index + m[0].length + 20))) continue;
     return {
       originalScore: `${filled}/5 stars`,
       normalizedScore: starsToNumeric(filled, 5),
@@ -1107,6 +1109,18 @@ function findSelfConfirmingStarVerdict(source) {
     };
   }
   return null;
+}
+
+/**
+ * The Recs (therecs.co.uk): the critic's verdict line is "★★★ 3 stars", but the
+ * headline can carry a different run (Kilgallen 2026-12-03: title "★★★★★",
+ * verdict "★★★ 3 stars", stored 5/5 and scored 91; Speculations 5/5 vs "4 stars").
+ * Scoped to this outlet: on other sites a related-review card's
+ * "Other Show ★★ 2 stars" could otherwise outrank the article's own run.
+ */
+function extractRecsScore(html, text, showTitle, opts) {
+  const own = findSelfConfirmingStarVerdict(text) || findSelfConfirmingStarVerdict(stripStyleStarGlyphs(html || ''));
+  return own || extractUKStarRating(html, text, showTitle, opts);
 }
 
 function extractUKStarRating(html, text, showTitle, opts) {
@@ -1307,16 +1321,6 @@ function extractUKStarRating(html, text, showTitle, opts) {
         source: 'word-stars'
       };
     }
-  }
-
-  // 4b. Self-confirming verdict line: a star run followed at once by the same
-  // count in words ("★★★ 3 stars"). The Recs prints the verdict this way while
-  // its headline can carry a different run (Kilgallen 2026-12-03: title
-  // "★★★★★", verdict "★★★ 3 stars", scored 91 instead of a 3-star band).
-  // The spelled-out count confirms which run is the critic's own rating.
-  {
-    const verdict = findSelfConfirmingStarVerdict(text) || findSelfConfirmingStarVerdict(html);
-    if (verdict) return verdict;
   }
 
   // 5. Unicode stars in text or HTML (consecutive or space-separated)
@@ -1925,7 +1929,7 @@ const OUTLET_EXTRACTORS = {
   // BRO-5675: review files carry the registry id 'city-am'; 'cityam' alone never
   // matched them, so the weekly recollect exited "No extractor" for City A.M.
   'city-am': extractUKStarRating,
-  'the-recs': extractUKStarRating,
+  'the-recs': extractRecsScore,
   'thereviewshub': extractReviewsHubScore,
   'the-reviews-hub': extractReviewsHubScore,
   'afridiziak-theatre-news': extractAfridiziak,
@@ -2612,6 +2616,7 @@ module.exports = {
   isRelayedStarRating,
   extractGenericLetterGrade,
   extractUKStarRating,
+  extractRecsScore,
   extractUSATodayScore,
   extractBWWScore,
   extractTheatreWeeklyScore,
