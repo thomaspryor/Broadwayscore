@@ -54732,7 +54732,7 @@
       "resolvedAt": "2026-12-03T12:11:15.061Z"
     },
     "test-yml:red:Unit Test Shard:eebd776c": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "main test.yml red: Unit Test Shard (2) / Run scripts/lib tests shard — \"every reviewed-art entry still points at a real file (stale entries must not linger)\"",
       "firstSeen": "2026-12-03T10:11:12.806Z",
@@ -54742,7 +54742,9 @@
       "lastSurfacedAt": null,
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": "BRO-8762"
+      "linearIdentifier": "BRO-8762",
+      "resolvedAt": "2026-12-04T09:13:17.478Z",
+      "resolveReason": "job-green"
     },
     "land-preexisting:scripts/lib/live-art-audit.test.mjs::every reviewed-art entry still points at a real file (stale ent#0a7028e22c": {
       "status": "open",
