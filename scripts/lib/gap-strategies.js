@@ -353,7 +353,7 @@ function urlFindEnvironment({ dir, rootDir }) {
 // Bright Data once the free tier has shown the wall (the browser reads it instead).
 const defaultSubscriberOutlet = (outletId) => !!require('./browser-outlet-adapters').adapterFor(outletId);
 
-async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set(), methods: only = null, freeOnly = false } = {}, ufDeps = null) {
+async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set(), methods: only = null, freeOnly = false, budgets = null } = {}, ufDeps = null) {
   const subscriberOutlet = (ufDeps && ufDeps.subscriberOutlet) || defaultSubscriberOutlet;
   const fs = require('fs');
   const path = require('path');
@@ -396,7 +396,9 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
     if (m === 'COMMON_CRAWL') { try { await ensureCcCollections(UF); } catch (e) { status[m] = 'error'; methodErrors[m] = `collinfo: ${String(e.message).slice(0, 140)}`; continue; } }
     let serpHeld = false;
     if (m === 'SERP') { serpHeld = reserveUrlFindSerp(); if (!serpHeld) { status[m] = 'skipped_paid'; continue; } }
-    const r = await UF.runMethod(m, { ...ctx, allowPaid: m === 'SERP' ? serpHeld : ctx.allowPaid }, ufDeps || undefined);
+    // BRO-8690: per-method budget override (an in-place search's shorter index budgets, gap-url-find-pool.inPlaceMethodBudgets).
+    const mBudget = budgets && budgets[m] != null ? { budgetMs: budgets[m] } : {};
+    const r = await UF.runMethod(m, { ...ctx, ...mBudget, allowPaid: m === 'SERP' ? serpHeld : ctx.allowPaid }, ufDeps || undefined);
     if (serpHeld && !r.paid) urlFindSerpUsed--;
     if (r.error) methodErrors[m] = String(r.error).slice(0, 160);
     // A typed blocked route (IA CDX needs auth) is not evidence: its own status, never done.

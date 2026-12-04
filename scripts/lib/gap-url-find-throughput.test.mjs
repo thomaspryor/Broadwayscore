@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { createUrlFindPool, urlFindConcurrency } = require('./gap-url-find-pool.js');
+const { createUrlFindPool, urlFindConcurrency, urlFindLookahead, inPlaceMethodBudgets } = require('./gap-url-find-pool.js');
 const UF = require('./gap-url-find.js');
 const PO = require('./gap-plan-order.js');
 const S = require('./gap-strategies.js');
@@ -234,4 +234,67 @@ test('a breaker probe that runs out of budget hands the probe back (no stuck ope
   await assert.rejects(UF.fetchIndexWithRetry('q', { indexBreaker: b, fetchText: async () => 'ok' }, { method: 'WAYBACK_CDX', now: () => t, sleep: async () => {}, budget: { deadlineMs: Date.now() + 100 } }), (e) => e.timeBudget === true);
   assert.equal(b['WAYBACK_CDX:openUntil'], t, 'the next review may probe at once');
   UF.resetIndexPacing();
+});
+
+// BRO-8690 (2026-12-03 nightly, measured): the loop spends ~60 min on other
+// strategies and serial in-place searches before it reaches the free-only
+// URL_FIND items. With lookahead 3 x concurrency the pool did 24 of its 120
+// planned searches, then sat idle; URL_FIND ended at 52 for the night.
+test('lookahead: every planned free search may run ahead (not 3 x concurrency); env override; floor 3 x concurrency', () => {
+  assert.equal(urlFindLookahead({}, { concurrency: 8, eligible: 120 }), 120);
+  assert.equal(urlFindLookahead({}, { concurrency: 8, eligible: 5 }), 24, 'never below 3 x concurrency');
+  assert.equal(urlFindLookahead({ GAP_URL_FIND_LOOKAHEAD: '40' }, { concurrency: 8, eligible: 120 }), 40);
+  assert.equal(urlFindLookahead({ GAP_URL_FIND_LOOKAHEAD: '2' }, { concurrency: 8, eligible: 120 }), 8, 'never below concurrency');
+  assert.equal(urlFindLookahead({ GAP_URL_FIND_LOOKAHEAD: 'x' }, { concurrency: 8, eligible: 120 }), 120);
+});
+
+test('throughput (12-03 shape): 120 free searches at the end of a long loop are all done by the time the loop gets there', async () => {
+  // 60 slow other items first (the loop's own work), then 120 pooled free URL_FIND items.
+  const work = [];
+  for (let i = 0; i < 60; i++) work.push({ strategy: 'ARCHIVE', i });
+  for (let i = 0; i < 120; i++) work.push({ strategy: 'URL_FIND', urlFindFreeOnly: true, i });
+  const eligible = (c) => c.strategy === 'URL_FIND' && c.urlFindFreeOnly === true;
+  const run = async (lookahead) => {
+    const pool = createUrlFindPool(work, { concurrency: 8, lookahead, eligible, start: async () => { await delay(5); return { ok: false }; } });
+    let readyOnArrival = 0;
+    for (let i = 0; i < work.length; i++) {
+      pool.advance(i);
+      if (!eligible(work[i])) { await delay(4); continue; } // 60 x 4ms of other work: room for 120 x 5ms / 8
+      if (pool.state(i) === 'done') readyOnArrival++;
+      await pool.take(i);
+    }
+    return readyOnArrival;
+  };
+  const old = await run(24);
+  const now = await run(urlFindLookahead({}, { concurrency: 8, eligible: work.filter(eligible).length }));
+  assert.ok(old <= 24, `old lookahead: ${old} ready`);
+  assert.ok(now >= 100, `new lookahead: ${now} of 120 ready when the loop arrives (cost the slice nothing)`);
+});
+
+test('in-place budgets: shorter index budgets for a search the loop blocks on; env override; 0 = normal budget', () => {
+  const d = inPlaceMethodBudgets({});
+  assert.equal(d.WAYBACK_CDX, 60000);
+  assert.equal(d.COMMON_CRAWL, 30000);
+  assert.ok(d.WAYBACK_CDX < UF.methodBudgetMs('WAYBACK_CDX', {}), 'shorter than a pooled search');
+  assert.equal(inPlaceMethodBudgets({ GAP_URL_FIND_INPLACE_WAYBACK_CDX_BUDGET_MS: '90000' }).WAYBACK_CDX, 90000);
+  assert.ok(!('WAYBACK_CDX' in inPlaceMethodBudgets({ GAP_URL_FIND_INPLACE_WAYBACK_CDX_BUDGET_MS: '0' })), '0 = the method keeps its normal budget');
+});
+
+test('urlFind passes per-method budgets to runMethod (in place), and none when not given (pooled)', async () => {
+  const fs = require('fs'); const os = require('os'); const path = require('path');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'uf-budget-'));
+  fs.mkdirSync(path.join(tmp, 'julie-west-end-2018'));
+  const fp = path.join(tmp, 'julie-west-end-2018', 'telegraph--x.json');
+  fs.writeFileSync(fp, JSON.stringify({ showId: 'julie-west-end-2018', outletId: 'telegraph', criticName: 'X Y', url: null, fullText: 'short' }));
+  const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+  const orig = UF.runMethod;
+  const seen = [];
+  UF.runMethod = async (m, ctx) => { seen.push([m, ctx.budgetMs]); return { candidates: [], tried: [], error: null }; };
+  try {
+    const opts = { dir: tmp, rootDir: root, methods: ['WAYBACK_CDX', 'SLUG_GUESS'], freeOnly: true };
+    await S.urlFind({ filePath: fp, showId: 'julie-west-end-2018' }, { ...opts, budgets: inPlaceMethodBudgets({}) }, { indexBreaker: {}, gate: async () => ({ ok: false }) });
+    assert.deepEqual(Object.fromEntries(seen.splice(0)), { WAYBACK_CDX: 60000, SLUG_GUESS: undefined });
+    await S.urlFind({ filePath: fp, showId: 'julie-west-end-2018' }, opts, { indexBreaker: {}, gate: async () => ({ ok: false }) });
+    assert.deepEqual(Object.fromEntries(seen.splice(0)), { WAYBACK_CDX: undefined, SLUG_GUESS: undefined });
+  } finally { UF.runMethod = orig; fs.rmSync(tmp, { recursive: true, force: true }); }
 });
