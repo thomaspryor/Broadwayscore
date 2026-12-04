@@ -31,7 +31,12 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // BRO-7402: Front Row Center posts late too. Of 229 reviews of shows opened since 2025-06, 58% went up
 // within 3 days of opening, 85% within 10 (median day 2, p90 day 12). Tristan & Yseult (+4d) and
 // Wuthering Heights (opened 2026-11-19, reviewed 11-24, +5d) fell past the 3-day window and the sweep found them.
-const LATE_PUBLISHER_WINDOW_DAYS = { 'one-minute-critic': 10, londontheatre1: 10, 'front-row-center': 10 };
+// BRO-7436: Lighting & Sound America posts late. Of 117 NYC reviews of shows opened since 2025-06, 58% went up
+// within 3 days of opening, 80% within 10, 85% within 14 (median day 1, p75 day 6, p90 day 12). Its RSS holds only
+// the latest publishing day and the daily poller runs at 6am ET, before that day's posts, so a day-4+ review was read
+// by no feed run: Other Bodies (opened 2026-11-23, posted 12-02, +9d) and The Visitors (11-09, posted 11-19, +10d)
+// came in by the sweep or a later gather.
+const LATE_PUBLISHER_WINDOW_DAYS = { 'one-minute-critic': 10, londontheatre1: 10, 'front-row-center': 10, 'lighting-and-sound-america': 14 };
 // Markets with a press night. Tours and regional stops have none (BRO-4724).
 const WINDOW_CATEGORIES = new Set(['broadway', 'off-broadway', 'west-end', 'off-west-end']);
 const WINDOW_STRATEGIES = new Set(['rss', 'sitemap', 'listing-html', 'wp-api']);
