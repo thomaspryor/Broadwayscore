@@ -3091,7 +3091,12 @@ function maybeUpgradeUrl(existingData, newUrl, source, opts = {}) {
   // stars came with that fold, so the score-loss guard below gives way too.
   const interviewMove = require('./review-slot-guards')
     .isInterviewSlotSupersededBy(opts.preMergeSnapshot || existingData, newUrl);
-  if (!interviewMove && require('./merged-duplicate-urls').isMergedDuplicateUrl(existingData, newUrl)) return false;
+  // BRO-8441: a record parked on a replaceable review INDEX url that an earlier
+  // merge folded its own permalink into (mergedDuplicateUrls) has that permalink
+  // as the correct address, not a duplicate: refusing it left the stub on
+  // index.html and the TB collector red (The Good Thief, Dec 2026).
+  const listingMove = !interviewMove && isListingUrlSlot(opts.preMergeSnapshot || existingData, newUrl);
+  if (!interviewMove && !listingMove && require('./merged-duplicate-urls').isMergedDuplicateUrl(existingData, newUrl)) return false;
   // Manual URL decisions win — mirrors review-write-guard.js's own
   // locked/urlVerified/urlManualOverride check. Without this, a manually
   // verified URL could get silently swapped here.
@@ -3289,7 +3294,7 @@ function maybeUpgradeUrl(existingData, newUrl, source, opts = {}) {
     fileLabel: existingData.outletId || source || '?',
     force: true,
   });
-  if (interviewMove) require('./merged-duplicate-urls').forgetMergedDuplicateUrl(existingData, newUrl);
+  if (interviewMove || listingMove) require('./merged-duplicate-urls').forgetMergedDuplicateUrl(existingData, newUrl);
 
   return true;
 }

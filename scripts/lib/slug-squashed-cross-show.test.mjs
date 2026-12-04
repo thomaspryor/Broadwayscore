@@ -111,3 +111,24 @@ test('holdsReview keeps an index-url file held whenever maybeUpgradeUrl could no
   assert.equal(canUpgradeListingUrl(base), true);
   assert.equal(holdsReview(base), false);
 });
+
+test('BRO-8441: a permalink an earlier merge folded into the index-url record still upgrades the slot', () => {
+  const permalink = 'https://www.talkinbroadway.com/page/ob/11_17_26.html';
+  const rec = {
+    outletId: 'talkinbroadway', url: 'https://www.talkinbroadway.com/page/ob/index.html',
+    fullText: 'Theatre Review ...', contentTier: 'complete', needsRefetch: true,
+    mergedDuplicateUrls: [permalink],
+  };
+  assert.equal(maybeUpgradeUrl(rec, permalink, 'tb-index', { showTitle: 'The Good Thief' }), true);
+  assert.equal(rec.url, permalink);
+  assert.deepEqual(rec.mergedDuplicateUrls || [], []);
+});
+
+test('BRO-8441: a merged-duplicate url is still refused on a normal (non-listing) slot', () => {
+  const other = 'https://www.nytimes.com/2026/11/20/theater/the-good-thief.html';
+  const rec = {
+    outletId: 'nytimes', url: 'https://www.nytimes.com/2026/11/19/theater/x-the-good-thief.html',
+    fullText: '', needsRefetch: true, mergedDuplicateUrls: [other],
+  };
+  assert.equal(maybeUpgradeUrl(rec, other, 'x', { showTitle: 'The Good Thief' }), false);
+});
