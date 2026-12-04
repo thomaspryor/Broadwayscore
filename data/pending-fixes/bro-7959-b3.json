@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7959-b3",
   "planId": "a49513e4-8eec-472d-aedf-cf2ddd0e1af1",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-04T15:05:57.363414Z",
   "submitter": {
     "name": null,
@@ -204,5 +204,104 @@
         "description": "BRO-7959 cousin: review of this host production (Studio Seaview 2026); flag was a URL-date false positive."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-04T16:31:27.033Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added well-ill-let-you-go-off-broadway-2025 (priorRuns link on well-ill-let-you-go-off-broadway-2026)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "well-ill-let-you-go-off-broadway-2026/exeunt-magazine--loren-noveck.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "well-ill-let-you-go-off-broadway-2026/exeunt-magazine--loren-noveck.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved well-ill-let-you-go-off-broadway-2026/exeunt-magazine--loren-noveck.json → well-ill-let-you-go-off-broadway-2025/exeunt-magazine--loren-noveck.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "well-ill-let-you-go-off-broadway-2026/nyt-theater--jonathan-mandell.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "well-ill-let-you-go-off-broadway-2026/nyt-theater--jonathan-mandell.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved well-ill-let-you-go-off-broadway-2026/nyt-theater--jonathan-mandell.json → well-ill-let-you-go-off-broadway-2025/nyt-theater--jonathan-mandell.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "well-ill-let-you-go-off-broadway-2026/nytg--allison-considine.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "well-ill-let-you-go-off-broadway-2026/nytg--allison-considine.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved well-ill-let-you-go-off-broadway-2026/nytg--allison-considine.json → well-ill-let-you-go-off-broadway-2025/nytg--allison-considine.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "well-ill-let-you-go-off-broadway-2026/nytimes--laura-collins-hughes.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "well-ill-let-you-go-off-broadway-2026/nytimes--laura-collins-hughes.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved well-ill-let-you-go-off-broadway-2026/nytimes--laura-collins-hughes.json → well-ill-let-you-go-off-broadway-2025/nytimes--laura-collins-hughes.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "well-ill-let-you-go-off-broadway-2026/theater-life--david-sheward.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "well-ill-let-you-go-off-broadway-2026/theater-life--david-sheward.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved well-ill-let-you-go-off-broadway-2026/theater-life--david-sheward.json → well-ill-let-you-go-off-broadway-2025/theater-life--david-sheward.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "well-ill-let-you-go-off-broadway-2026/off-off-online--charles-wright.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "well-ill-let-you-go-off-broadway-2026/off-off-online--charles-wright.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    }
+  ],
+  "executedIn": "ci"
 }
