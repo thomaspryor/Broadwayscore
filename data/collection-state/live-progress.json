@@ -1,25 +1,58 @@
 {
-  "updatedAt": "2026-12-04T20:28:59.382Z",
-  "processed": 231,
-  "failed": 149,
-  "successRate": "60.8%",
+  "updatedAt": "2026-12-04T20:52:55.260Z",
+  "processed": 287,
+  "failed": 163,
+  "successRate": "63.8%",
   "tierBreakdown": {
-    "playwright": 180,
+    "playwright": 213,
     "amp": 0,
     "browserbase": 5,
     "directCookies": 0,
-    "scrapingdog": 21,
+    "scrapingdog": 30,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 17,
-    "archive": 26
+    "archiveToday": 22,
+    "archive": 40
   },
-  "browserbaseSessions": 10,
+  "browserbaseSessions": 11,
   "recentActivity": [
     {
-      "t": "2026-12-04T19:57:21.302Z",
+      "t": "2026-12-04T18:21:41.962Z",
       "event": "bb-session",
-      "session": "04ab3a10",
+      "session": "b69b3c0f",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-04T18:21:42.849Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-04T18:22:01.965Z",
+      "event": "bb-session",
+      "session": "da58d908",
+      "url": "https://www.nytimes.com/2026/11/28/theater/jungle-book-national-theatre-indhu-ru"
+    },
+    {
+      "t": "2026-12-04T18:22:02.793Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-04T19:24:30.747Z",
+      "event": "bb-session",
+      "session": "fe89b219",
+      "url": "http://theater2.nytimes.com/2005/11/07/theater/reviews/07jers.html"
+    },
+    {
+      "t": "2026-12-04T19:24:31.656Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-04T19:27:53.629Z",
+      "event": "bb-session",
+      "session": "fc4929ef",
       "url": "https://bachtrack.com/de_DE/review-samson-dalila-hilley-akhmetshina-metropolitan"
     },
     {
@@ -89,6 +122,12 @@
       "event": "bb-session",
       "session": "41f2167c",
       "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
+    },
+    {
+      "t": "2026-12-04T20:51:43.714Z",
+      "event": "bb-session",
+      "session": "fb2a48b1",
+      "url": "http://www.publictheater.org/"
     }
   ]
 }
