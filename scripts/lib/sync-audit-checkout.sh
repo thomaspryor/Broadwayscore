@@ -544,8 +544,10 @@ _fetch_t0=$SECONDS
 while :; do
   _left=$(( SYNC_FETCH_TOTAL_SEC - (SECONDS - _fetch_t0) ))
   _try_deadline=$SYNC_FETCH_DEADLINE_SEC
-  [ "$_left" -lt "$_try_deadline" ] && _try_deadline=$_left
-  [ "$_try_deadline" -lt 10 ] && _try_deadline=10
+  if [ "$_left" -lt "$_try_deadline" ]; then
+    _try_deadline=$_left
+    [ "$_try_deadline" -lt 10 ] && _try_deadline=10
+  fi
   # unbounded-fetch-ok: local launchd/full-clone only, no workflow caller (waiver above).
   perl -e 'alarm shift; exec @ARGV or die "exec: $!"' "$_try_deadline" git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 fetch origin main --quiet 2>"$_fetch_err"
   _fetch_rc=$?
