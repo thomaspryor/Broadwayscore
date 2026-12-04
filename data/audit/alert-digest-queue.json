@@ -884,5 +884,36 @@
     "testId": "scripts/lib/bww-hub-city-corpus.test.mjs::every BWW hub in the review corpus has a HUB_REGIONS row or is topical",
     "fields": [],
     "queuedAt": "2026-12-04T05:49:35.337Z"
+  },
+  {
+    "conditionKey": "land:land/codex-bro-8750",
+    "title": "Landing blocked: lint-workflows red on land/codex-bro-8750",
+    "description": "land.yml did not land land/codex-bro-8750: the lint-workflows gate went red at 3813b5677c. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47274734826",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/codex-bro-8750"
+      },
+      {
+        "name": "gate",
+        "value": "lint-workflows"
+      },
+      {
+        "name": "tip",
+        "value": "3813b5677c99e29f78d0c6c1091e518555fa5f62"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47274734826"
+      }
+    ],
+    "queuedAt": "2026-12-04T06:00:14.695Z"
   }
 ]
