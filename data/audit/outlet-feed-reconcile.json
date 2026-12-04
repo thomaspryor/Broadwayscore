@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T03:07:09.178Z",
+  "generatedAt": "2026-12-04T04:14:20.765Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -120,11 +120,23 @@
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
     {
-      "outletId": "stagebuddy",
-      "error": "Timeout fetching https://stagebuddy.com/feed"
+      "outletId": "cote-notices",
+      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+    },
+    {
+      "outletId": "theartsdispatch",
+      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+    },
+    {
+      "outletId": "rolandcat",
+      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+    },
+    {
+      "outletId": "matineemouse",
+      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1032,
+  "itemsScanned": 1011,
   "matchedGaps": 2,
   "possibleGaps": 2,
   "gaps": [
