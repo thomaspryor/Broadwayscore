@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-04T06:43:38.634Z",
-  "processed": 32,
-  "failed": 4,
-  "successRate": "88.9%",
+  "updatedAt": "2026-12-04T07:37:15.517Z",
+  "processed": 35,
+  "failed": 7,
+  "successRate": "83.3%",
   "tierBreakdown": {
-    "playwright": 25,
+    "playwright": 28,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 1,
     "directCookies": 0,
     "scrapingdog": 2,
     "scrapingbee": 0,
@@ -14,7 +14,7 @@
     "archiveToday": 2,
     "archive": 7
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 2,
   "recentActivity": [
     {
       "t": "2026-12-04T06:35:19.315Z",
@@ -24,6 +24,28 @@
     },
     {
       "t": "2026-12-04T06:35:20.188Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-04T07:33:53.635Z",
+      "event": "bb-session",
+      "session": "058f5db7",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-04T07:33:54.040Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-04T07:35:51.591Z",
+      "event": "bb-session",
+      "session": "79468f1e",
+      "url": "https://www.nytimes.com/theater/eurotrash-young-vic-london-review"
+    },
+    {
+      "t": "2026-12-04T07:35:51.870Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }

@@ -31,13 +31,19 @@
     "desire-under-the-elms-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
     "desire-under-the-elms-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
     "desire-under-the-elms-off-west-end-2026/westminsterextra--unknown.json",
-    "sophies-surprise-christmas-party-off-west-end-2026/londonpubtheatres--albertine-sins.json"
+    "sophies-surprise-christmas-party-off-west-end-2026/londonpubtheatres--albertine-sins.json",
+    "jack-and-the-beanstalk-off-west-end-2026/thestage--the-stage.json",
+    "eurotrash-off-west-end-2026/west-end-extra--unknown.json",
+    "sophies-surprise-christmas-party-off-west-end-2026/rhombus-rota--max.json"
   ],
   "failed": [
     "jack-and-the-beanstalk-off-west-end-2026/theatreandtonic--eleanor-bywater.json",
     "the-jungle-book-west-end-2026/nytimes--unknown.json",
     "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/telegraph--claire-allfree.json",
-    "peter-pan-off-west-end-2026/timeandleisure--lucy-kane.json"
+    "peter-pan-off-west-end-2026/timeandleisure--lucy-kane.json",
+    "jack-and-the-beanstalk-off-west-end-2026/elementaltheatre--unknown.json",
+    "jack-and-the-beanstalk-off-west-end-2026/whatsonstage--alex-wood.json",
+    "eurotrash-off-west-end-2026/nytimes--unknown.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -66,10 +72,15 @@
       "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/west-end-wilma--westendwilma.json",
       "desire-under-the-elms-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
       "desire-under-the-elms-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
-      "sophies-surprise-christmas-party-off-west-end-2026/londonpubtheatres--albertine-sins.json"
+      "sophies-surprise-christmas-party-off-west-end-2026/londonpubtheatres--albertine-sins.json",
+      "jack-and-the-beanstalk-off-west-end-2026/thestage--the-stage.json",
+      "eurotrash-off-west-end-2026/west-end-extra--unknown.json",
+      "sophies-surprise-christmas-party-off-west-end-2026/rhombus-rota--max.json"
     ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/eurotrash-off-west-end-2026/nytimes--unknown.json"
+    ],
     "directCookies": [],
     "scrapingdog": [
       "saigon-off-broadway-2026/musical-theatre-review--angela-thomas.json",
@@ -92,7 +103,7 @@
     ]
   },
   "startTime": "2026-12-04T06:12:13.355Z",
-  "lastProcessed": "sophies-surprise-christmas-party-off-west-end-2026/londonpubtheatres--albertine-sins.json",
+  "lastProcessed": "sophies-surprise-christmas-party-off-west-end-2026/rhombus-rota--max.json",
   "log": [
     {
       "t": "2026-12-04T06:35:19.315Z",
@@ -102,6 +113,28 @@
     },
     {
       "t": "2026-12-04T06:35:20.188Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-04T07:33:53.635Z",
+      "event": "bb-session",
+      "session": "058f5db7",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-04T07:33:54.040Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-04T07:35:51.591Z",
+      "event": "bb-session",
+      "session": "79468f1e",
+      "url": "https://www.nytimes.com/theater/eurotrash-young-vic-london-review"
+    },
+    {
+      "t": "2026-12-04T07:35:51.870Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }
