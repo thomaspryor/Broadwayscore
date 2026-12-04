@@ -108,14 +108,14 @@ test('collapsedOutletProvenance: written under another id, now an outlet that do
 
 test('the collapsed publications are registered under their own ids (real registry)', () => {
   const expect = {
-    standardtopic: 'standardtopic', 'Standard Topic': 'standardtopic',
-    deadlinedetroit: 'deadline-detroit', 'Deadline Detroit': 'deadline-detroit',
+    // standardtopic / deadline-detroit register after the data plan relabels their rows
+    // (outlet-url-attribution.test.mjs fails while live rows still sit under standard/deadline).
     'Asbury Park Press': 'asbury-park-press', whatsonlive: 'whatsonlive',
   };
   for (const [name, id] of Object.entries(expect)) assert.equal(normalizeOutlet(name), id, name);
   assert.equal(normalizeOutlet('app'), 'asbury-park-press', '"app" is Asbury Park Press, not the Associated Press');
   assert.ok(!registry.outlets.ap.aliases.includes('app'));
-  for (const [host, id] of [['standardtopic.com', 'standardtopic'], ['deadlinedetroit.com', 'deadline-detroit'], ['app.com', 'asbury-park-press'], ['whatsonlive.co.uk', 'whatsonlive']]) {
+  for (const [host, id] of [['app.com', 'asbury-park-press'], ['whatsonlive.co.uk', 'whatsonlive']]) {
     assert.equal(registry.outlets[id].domain, host, id);
   }
 });
