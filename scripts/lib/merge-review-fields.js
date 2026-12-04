@@ -58,7 +58,7 @@ const NEVER_TRANSFER_PATTERN = new RegExp(
     'flaggedForReview', 'flagReason',
     'incompleteReason', 'incompleteDetail', // describe the source's own content state
     'manualContentTier', 'humanReview',     // operator decisions about THAT file
-    'allowEarlyDate', 'allowCrossMarket',
+    'allowEarlyDate', 'allowCrossMarket', 'heldOutFlagStands',
     'allowTourSignal', 'allowFilmSignal', // (+Reason) judged on THAT file's fullText
     'allowSignalHistory',
     '_locked',
@@ -77,7 +77,7 @@ const OPERATOR_ASSERTION_FIELDS = [
   'wrongProductionManualClear', 'wrongArticleManualClear', 'wrongShowManualClear',
   'wrongProductionOverride', 'wrongShowOverride', 'isNotReviewManualClear',
   'manualContentTier', 'humanReviewScore',
-  'allowEarlyDate', 'allowCrossMarket', 'allowTourSignal', 'allowFilmSignal',
+  'allowEarlyDate', 'allowCrossMarket', 'heldOutFlagStands', 'allowTourSignal', 'allowFilmSignal',
   'manualClearNote', 'nonReviewManualClear',
 ];
 

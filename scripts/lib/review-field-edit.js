@@ -50,6 +50,9 @@ const REVIEW_TEXT_EDITABLE_FIELDS = [
   // It also switches off the content-verifier wrongShow / nonReview / film-TV promotions for that review, and a plan
   // cannot clear it (a manual edit is needed to undo a mistake), so set it only after reading the page.
   'allowCrossMarket',
+  // BRO-8265: a person read a held-out review and the exclusion is right. TRUE ONLY; it only takes the review out of
+  // the held-out queue (held-out-queue.js HUMAN_MARKERS) and releases nothing. The queue alert's hint names this route.
+  'heldOutFlagStands',
   // BRO-6599: after checking the stored review, acknowledge a title collision
   // or a shared article URL. This does not clear other exclusion flags.
   'allowCrossShowUrl',
@@ -281,6 +284,7 @@ const FIELD_VALUE_CHECKS = {
   urlDeadUrl: (v, record) => (v === null || v === record.url ? null : 'urlDeadUrl must equal the record url (or null)'),
   urlDeadStatus: (v) => (v === null || v === 404 || v === 410 ? null : 'urlDeadStatus must be 404, 410 or null'),
   allowCrossMarket: (v) => (v === true ? null : 'allowCrossMarket may only be set to true'),
+  heldOutFlagStands: (v) => (v === true ? null : 'heldOutFlagStands may only be set to true'),
   allowCrossShowUrl: (v) => (v === true ? null : 'allowCrossShowUrl may only be set to true'),
   _auditAllowCrossMarket: (v) => (v === true ? null : '_auditAllowCrossMarket may only be set to true'),
   fabricatedEntry: (v) => (v === false ? null : 'fabricatedEntry may only be cleared (false)'),

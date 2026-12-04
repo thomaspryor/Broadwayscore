@@ -754,6 +754,18 @@ test('allowCrossMarket can be set true (a UK critic who reviewed the NYC product
   assert.equal(applyReviewFieldEdit(rec, { field: 'allowCrossMarket', oldValue: null, newValue: 'yes' }, stamp).ok, false);
 });
 
+test('BRO-8265: heldOutFlagStands is settable (true only), the route the held-out queue alert names', () => {
+  assert.ok(REVIEW_TEXT_EDITABLE_FIELDS.includes('heldOutFlagStands'));
+  const rec = { outletId: 'nytimes', cvWrongArticleHighConfidence: true };
+  const ok = applyReviewFieldEdit(rec, { field: 'heldOutFlagStands', oldValue: null, newValue: true }, stamp);
+  assert.equal(ok.ok, true, ok.reason);
+  assert.equal(ok.record.heldOutFlagStands, true);
+  assert.equal(ok.record.cvWrongArticleHighConfidence, true, 'the exclusion is not released');
+  for (const newValue of [false, null, 'true', 1]) {
+    assert.equal(applyReviewFieldEdit(rec, { field: 'heldOutFlagStands', oldValue: null, newValue }, stamp).ok, false);
+  }
+});
+
 test('BRO-6599: reviewed cross-show URL exceptions are true-only and preserve other fields', () => {
   const rec = { outletId: 'theater-life', assignedScore: 65, wrongProduction: true };
   const action = { field: 'allowCrossShowUrl', oldValue: null, newValue: true };
