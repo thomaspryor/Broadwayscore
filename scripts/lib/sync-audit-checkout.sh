@@ -123,7 +123,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # same code a successful fast-forward would run next tick. Any failure (no
 # origin/main yet, a file missing there, a syntax error) falls back to this
 # copy. SYNC_SELF_UPDATED stops a second hop. Trade-off: an unpushed local
-# edit to these three files is ignored in favour of origin/main's copy; to
+# edit to these four files is ignored in favour of origin/main's copy; to
 # test a local edit, run it with SYNC_SELF_UPDATED=1.
 if [ -z "${SYNC_SELF_UPDATED:-}" ] && git rev-parse -q --verify origin/main >/dev/null 2>&1; then
   _fresh_dir=$(mktemp -d "${TMPDIR:-/tmp}/sync-audit-fresh.XXXXXX" 2>/dev/null) || _fresh_dir=""
@@ -139,7 +139,8 @@ if [ -z "${SYNC_SELF_UPDATED:-}" ] && git rev-parse -q --verify origin/main >/de
   fi
   if [ "$_fresh_ok" -eq 1 ] && { ! cmp -s "$_fresh_dir/sync-audit-checkout.sh" "$SCRIPT_DIR/sync-audit-checkout.sh" \
        || ! cmp -s "$_fresh_dir/push-mutex.sh" "$SCRIPT_DIR/push-mutex.sh" \
-       || ! cmp -s "$_fresh_dir/sync-audit-decision.js" "$SCRIPT_DIR/sync-audit-decision.js"; }; then
+       || ! cmp -s "$_fresh_dir/sync-audit-decision.js" "$SCRIPT_DIR/sync-audit-decision.js" \
+       || ! cmp -s "$_fresh_dir/audit-ledger-merge-attrs.js" "$SCRIPT_DIR/audit-ledger-merge-attrs.js"; }; then
     echo "[$TAG] this checkout's sync script differs from origin/main's; running origin/main's copy"
     SYNC_SELF_UPDATED=1 SYNC_FRESH_DIR="$_fresh_dir" exec bash "$_fresh_dir/sync-audit-checkout.sh" "$(pwd)"
   fi
