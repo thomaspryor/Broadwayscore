@@ -31,7 +31,7 @@ function marketEmbargoAt(show) {
 /**
  * Why a show's reviewEmbargoAt cannot be used, or null when it is absent or valid. It must be an ISO time
  * with Z or an explicit offset, or a calendar date when only the day is known.
- * Earlier dates and impossible dates cannot move the night.
+ * Earlier dates, dates after closing and dates over 30 nights later cannot move the night.
  */
 function embargoOverrideProblem(show) {
   if (!show || show.reviewEmbargoAt == null) return null;
@@ -61,6 +61,13 @@ function embargoOverrideProblem(show) {
   const from = utcFromZoned(show.openingDate, OVERRIDE_NIGHT_FROM_HOUR, 0, tz).getTime();
   if (ms < from) {
     return `reviewEmbargoAt ${v} is not on or after the opening night of ${show.openingDate} (${tz}, starting at ${OVERRIDE_NIGHT_FROM_HOUR}:00)`;
+  }
+  const night = localPressNight(ms, tz);
+  if (night > shiftDay(show.openingDate, 30)) {
+    return `reviewEmbargoAt ${v} is more than 30 days after openingDate ${show.openingDate}`;
+  }
+  if (show.closingDate && night > show.closingDate) {
+    return `reviewEmbargoAt ${v} has a press night after closingDate ${show.closingDate}`;
   }
   return null;
 }
@@ -109,7 +116,12 @@ function pressNightDate(show) {
   if (info.source !== 'override') return show.openingDate || null;
   const { MARKET_TZ } = require('./opening-night-windows');
   const tz = MARKET_TZ[show.category];
-  const at = new Date(info.at);
+  return localPressNight(info.at, tz);
+}
+
+/** Shared by validation and scheduling so upper bounds use the same local night. */
+function localPressNight(instant, tz) {
+  const at = new Date(instant);
   const day = require('./local-date').localDateString(at, tz);
   const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', hourCycle: 'h23' }).format(at));
   return hour < OVERRIDE_NIGHT_TO_HOUR_NEXT_DAY ? shiftDay(day, -1) : day;

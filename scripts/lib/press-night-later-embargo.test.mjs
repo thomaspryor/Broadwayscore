@@ -78,6 +78,43 @@ test('invalid and earlier overrides still fall back, and normal shows keep their
   assert.equal(R.pressNightDate({ ...show, reviewEmbargoAt: undefined }), show.openingDate);
 });
 
+// RULE21: a mistyped later date must not postpone scheduling or suppress a failed opening-night record.
+test('later embargo cannot move a press night past closing or more than 30 calendar days', () => {
+  for (const category of ['broadway', 'off-broadway', 'west-end', 'off-west-end']) {
+    for (const reviewEmbargoAt of ['2027-12-09', '2027-01-03', '2027-12-09T22:00:00Z']) {
+      const s = { ...show, category, reviewEmbargoAt };
+      assert.match(R.embargoOverrideProblem(s), /30 days/);
+      assert.equal(R.pressNightDate(s), show.openingDate);
+      assert.equal(R.embargoInfo(s).source, 'market-default');
+      const rec = R.emptyRecord({ showId: s.id, night: s.openingDate, market: category, embargoAt: R.marketEmbargoAt(s) });
+      assert.notEqual(R.evaluateCheck(rec, { show: s }).verdict, 'EMBARGO-LATER');
+    }
+    const lastDay = { ...show, category, reviewEmbargoAt: '2027-01-02' };
+    assert.equal(R.embargoOverrideProblem(lastDay), null, 'day 30 is inclusive');
+    assert.equal(R.pressNightDate(lastDay), '2027-01-02');
+    const closed = { ...show, category, closingDate: '2026-12-08' };
+    assert.match(R.embargoOverrideProblem(closed), /closingDate/);
+    assert.equal(R.pressNightDate(closed), show.openingDate);
+    assert.equal(R.embargoOverrideProblem({ ...closed, closingDate: '2026-12-09' }), null);
+  }
+});
+
+test('upper bounds use the market-local night, including after midnight and DST', () => {
+  for (const [category, openingDate, closingDate, lastInstant, nextNight] of [
+    ['off-broadway', '2026-12-03', '2027-01-02', '2027-01-03T03:59:59-05:00', '2027-01-03T04:00:00-05:00'],
+    ['broadway', '2026-10-10', '2026-11-09', '2026-11-10T03:59:59-05:00', '2026-11-10T04:00:00-05:00'],
+    ['west-end', '2026-10-01', '2026-10-31', '2026-11-01T03:59:59Z', '2026-11-01T04:00:00Z'],
+    ['off-west-end', '2026-03-01', '2026-03-31', '2026-04-01T03:59:59+01:00', '2026-04-01T04:00:00+01:00'],
+  ]) {
+    const s = { ...show, category, openingDate, closingDate, reviewEmbargoAt: lastInstant };
+    assert.equal(R.embargoOverrideProblem(s), null);
+    assert.equal(R.pressNightDate(s), closingDate);
+    assert.ok(R.embargoOverrideProblem({ ...s, reviewEmbargoAt: nextNight }));
+    assert.equal(R.pressNightDate({ ...s, reviewEmbargoAt: nextNight }), openingDate);
+    assert.match(R.embargoOverrideProblem({ ...s, closingDate: openingDate }), /closingDate/);
+  }
+});
+
 test('lane starter and coverage model use the later night', () => {
   const args = { show, onlyMarkets: { ok: true, value: 'off-broadway' }, standdown: { ok: true, value: '' }, armed: true, seenTitles: [], dropProfiles: null };
   assert.equal(F.planNightStart({ ...args, now: '2026-12-04T02:00Z' }).start, false);
@@ -127,4 +164,6 @@ test('pending fixes accept valid embargo evidence and reject invalid dates befor
   assert.equal(D.applyDataEdit(data, action).ok, true);
   assert.equal(data.shows[0].reviewEmbargoAt, '2026-12-09');
   assert.equal(D.applyDataEdit(data, { ...action, oldValue: '2026-12-09', newValue: '2026-02-30' }).ok, false);
+  assert.equal(D.applyDataEdit(data, { ...action, oldValue: '2026-12-09', newValue: '2027-12-09' }).ok, false);
+  assert.equal(data.shows[0].reviewEmbargoAt, '2026-12-09', 'rejected edit must not change the stored value');
 });

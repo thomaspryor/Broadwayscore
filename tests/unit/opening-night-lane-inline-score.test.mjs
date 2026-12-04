@@ -19,11 +19,12 @@ const { buildSyntheticFixture } = require('../../scripts/lib/opening-night-lane/
 
 const NIGHT_START = Date.parse('2026-10-18T22:00:00-04:00');
 
-test('the live smoke uses real HTML extractors and persists ensemble fields through the lane', async (t) => {
+for (const laterEmbargo of [false, true]) test(`the live smoke uses real HTML extractors and persists ensemble fields (later embargo: ${laterEmbargo})`, async (t) => {
   const { runLiveSmoke } = require('../../scripts/lib/opening-night-lane/live-smoke.js');
   const scraper = require('../../scripts/lib/scraper.js');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro4835-smoke-'));
   const show = { id: 'archived-test-2026', title: 'Archived Test', openingDate: '2026-10-18', category: 'broadway' };
+  if (laterEmbargo) { show.openingDate = '2026-10-11'; show.reviewEmbargoAt = '2026-10-18'; }
   const review = { showId: show.id, outletId: 'guardian', url: 'https://www.theguardian.com/stage/2026/oct/18/archived-test-review' };
   const text = 'This is a theatre review of Archived Test. The performances make the production a delight. '.repeat(15);
   const fetches = [];

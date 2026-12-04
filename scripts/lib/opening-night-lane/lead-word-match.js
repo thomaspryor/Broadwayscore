@@ -8,7 +8,7 @@
  * that left TheaterMania's index review of Dollygram as a near-miss alert, live 70 minutes later through the BWW roundup.
  *
  * All of these must hold, or the link stays a near-miss (reported, never admitted):
- *   1. tonight is the show's opening night (show.openingDate is the lane's night);
+ *   1. tonight is the show's press night;
  *   2. the link comes from a direct outlet source on the show's own market: the outlet's feed or section index, on the
  *      outlet's own host (the caller says so with ctx.direct / ctx.outletId);
  *   3. a review cue (ctx.reviewCue, discovery.js hasReviewSignal) and a market or venue cue of THIS show's market, and
@@ -25,6 +25,7 @@ const { foldDiacritics } = require('../title-match');
 const { registryShows, otherProductionCue, sigWords } = require('../show-names');
 const { leadWord } = require('./near-miss');
 const { laneMarket, outletInMarket } = require('./lane-sources');
+const { pressNightDate } = require('../press-night-embargo');
 
 const MONTHS = new Set(['january', 'february', 'march', 'april', 'june', 'july', 'august', 'september', 'october', 'november', 'december']);
 // Tokens a headline may put before the title ("Review:", "Broadway Review -", "Critic's Pick: ", "4 stars: ").
@@ -176,8 +177,8 @@ function corroboratedLeadWord(item, show, ctx = {}) {
   const word = leadWord(show.title);
   if (!word) return no('no-one-word-lead');
   if (MONTHS.has(word)) return no('lead-word-is-a-month', word);
-  // 1. tonight is the show's opening night
-  if (!ctx.night || String(show.openingDate || '').slice(0, 10) !== ctx.night) return no('not-opening-tonight', word);
+  // 1. tonight is the show's press night
+  if (!ctx.night || pressNightDate(show) !== ctx.night) return no('not-opening-tonight', word);
   // 2. a direct outlet source on the show's market
   if (ctx.direct !== true || !ctx.outletId) return no('not-a-direct-outlet-source', word);
   if (!knownOutlet(ctx.outletId)) return no('unknown-outlet', word);

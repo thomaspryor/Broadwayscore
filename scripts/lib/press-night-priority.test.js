@@ -68,6 +68,20 @@ const EXPECTED_MANUAL = [8, 11, 17, 19, 22, 23, 35, 37];
 
 const ids = (list) => list.map((x) => x.run.id).sort((a, b) => a - b);
 
+test('BRO-8770: later embargo protects runs named for the actual press night', () => {
+  const shows = [
+    { id: 'later-show', category: 'broadway', openingDate: '2026-12-03', reviewEmbargoAt: '2026-12-09' },
+    { id: 'unknown-night-show', category: 'broadway' },
+  ];
+  const runs = [
+    run(1, 'press-night-watchdog.yml', 'Press night watchdog unknown-night-show 2026-12-09'),
+    run(2, 'press-night-watchdog.yml', 'Press night watchdog unknown-night-show 2026-12-03'),
+  ];
+  const plan = P.planPriority({ shows, runs, nowMs: Date.parse('2026-12-10T03:30:00Z') });
+  assert.deepEqual(ids(plan.keep), [1]);
+  assert.deepEqual(ids(plan.manual), [2]);
+});
+
 test('BRO-7198: inside Wanted\'s window the plan cancels exactly the safe-to-cancel runs', () => {
   const plan = P.planPriority({ shows: SHOWS, runs: RUNS, nowMs: Date.parse('2026-11-09T03:30:00Z') });
   assert.deepEqual(plan.tonight.map((t) => t.id), ['wanted-2022']);

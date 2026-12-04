@@ -193,7 +193,8 @@ function planPriority({ shows, runs, nowMs }) {
   if (!tonight.length) return plan;
   const prot = protectedShows(shows, nowMs);
   const byId = new Map((shows || []).filter((s) => s && s.id).map((s) => [s.id, s]));
-  const nights = prot.map((t) => Date.parse(`${byId.get(t.id).openingDate}T00:00:00Z`)).filter(Number.isFinite);
+  const { pressNightDate } = require('./press-night-embargo');
+  const nights = prot.map((t) => Date.parse(`${pressNightDate(byId.get(t.id))}T00:00:00Z`)).filter(Number.isFinite);
   const ctx = { tonightIds: prot.map((t) => t.id), knownIds: [...byId.keys()], nights };
   for (const run of runs || []) {
     const d = classifyRun(run, ctx);

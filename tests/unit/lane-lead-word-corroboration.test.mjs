@@ -40,6 +40,13 @@ test('accepts the Dollygram TheaterMania index headline with every corroboration
   }
 });
 
+test('later embargo admits a corroborated title only on its press night', () => {
+  const show = { ...DOLLYGRAM, openingDate: '2026-11-12', reviewEmbargoAt: NIGHT };
+  assert.equal(judge(TM_HEADLINE, TM_URL, show).admit, true);
+  assert.equal(judge(TM_HEADLINE, TM_URL, show, { ...CTX, night: show.openingDate }).admit, false);
+  assert.equal(judge(TM_HEADLINE, TM_URL, { ...show, reviewEmbargoAt: '2027-11-19' }).admit, false);
+});
+
 test('refuses a one-word lead with no corroboration', () => {
   const cases = [
     ['wrong market', 'Review: Dollygram Glitters in the West End', 'other-market-cue'],

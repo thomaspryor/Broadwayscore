@@ -1,7 +1,7 @@
 'use strict';
 
 // One archived review through the real fetch/scoring ports, with all writes and publishing in a sandbox.
-// Replay time is the show's opening night; the fetched article's byline/date still come only from its HTML.
+// Replay time is the show's press night; the fetched article's byline/date still come only from its HTML.
 const fs = require('fs');
 const path = require('path');
 const { createInlineScoring, ensembleScoreText, realFetchPorts } = require('./inline-score');
@@ -9,6 +9,7 @@ const { runLaneNight } = require('./lane-runner');
 const publish = require('./publish');
 const { nonReviewReason, canonicalUrl } = require('./discovery');
 const { resolveOutletFromUrl } = require('../review-normalization');
+const { pressNightDate } = require('../press-night-embargo');
 
 async function runLiveSmoke({ show, review, workDir, fetchPorts, scorer } = {}) {
   if (!show?.id || !show.openingDate || review?.showId !== show.id || !review.url || !review.outletId || !workDir) {
@@ -34,7 +35,7 @@ async function runLiveSmoke({ show, review, workDir, fetchPorts, scorer } = {}) 
     scorer = new EnsembleReviewScorer(process.env.ANTHROPIC_API_KEY, process.env.OPENAI_API_KEY);
   }
   const ports = fetchPorts || realFetchPorts();
-  const night = show.openingDate;
+  const night = pressNightDate(show);
   let t = Date.parse(`${night}T12:00:00Z`);
   const now = () => t;
   const wait = async ms => { t += ms; };

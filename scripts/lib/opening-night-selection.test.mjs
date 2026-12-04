@@ -6,6 +6,18 @@ const require = createRequire(import.meta.url);
 const { selectOpeningNightShows } = require('./opening-night-selection.js');
 const { isTrustedPressNightSource } = require('./press-night-trust.js');
 
+test('BRO-8770: select both the opening party and a later embargo beyond the ordinary lookback', () => {
+  const show = { id: 'later-embargo', category: 'off-broadway', status: 'open', openingDate: '2026-12-03', reviewEmbargoAt: '2027-01-02' };
+  for (const date of ['2026-12-03', '2027-01-02']) {
+    const now = new Date(`${date}T12:00:00Z`);
+    assert.deepEqual(selectOpeningNightShows([show], { market: 'broadway', now }), [show], date);
+  }
+  const now = new Date('2027-01-02T12:00:00Z');
+  assert.deepEqual(selectOpeningNightShows([{ ...show, reviewEmbargoAt: '2027-01-03' }], { now }), [], 'invalid 31-day override does not extend selection');
+  assert.deepEqual(selectOpeningNightShows([{ ...show, status: 'closed' }], { now }), [], 'closed stays excluded');
+  assert.deepEqual(selectOpeningNightShows([show], { market: 'west-end', now }), [], 'market filtering still applies');
+});
+
 // The pre-extraction orchestrator inline predicate, verbatim (2026-07-24) —
 // the parity fixture that locks the lib's DEFAULT behavior to the workflow's
 // historical behavior. If the lib's defaults ever drift from this, the

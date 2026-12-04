@@ -44,6 +44,7 @@ const { isTrustedPressNightSource } = require('./press-night-trust.js');
  * @returns {Array} matching show objects (not just ids)
  */
 const { hasFreshEvidence } = require('./review-evidence.js');
+const { pressNightDate } = require('./press-night-embargo.js');
 
 function selectOpeningNightShows(shows, opts = {}) {
   const {
@@ -106,9 +107,12 @@ function selectOpeningNightShows(shows, opts = {}) {
         && s.status !== 'open') {
       return false;
     }
-    const d = new Date(effectiveOpening);
-    d.setHours(0, 0, 0, 0);
-    return d >= cutoff && d <= lookAhead;
+    // Keep opening-party collection, and also reach a later embargo after the opening falls outside lookback.
+    return [effectiveOpening, pressNightDate(s)].filter(Boolean).some((date) => {
+      const d = new Date(date);
+      d.setHours(0, 0, 0, 0);
+      return d >= cutoff && d <= lookAhead;
+    });
   });
 }
 

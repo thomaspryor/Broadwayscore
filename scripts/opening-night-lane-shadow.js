@@ -26,6 +26,7 @@ const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help');
 const shadow = require('./lib/opening-night-lane-shadow');
+const { pressNightDate } = require('./lib/press-night-embargo');
 
 const argv = process.argv.slice(2);
 const arg = (n) => (argv.find((a) => a.startsWith(`--${n}=`)) || '').slice(n.length + 3) || null;
@@ -42,9 +43,9 @@ async function main() {
   const shows = JSON.parse(fs.readFileSync(path.join(repoDir, 'data', 'shows.json'), 'utf8'));
   const show = (Array.isArray(shows) ? shows : shows.shows || []).find((s) => s.id === showId);
   if (!show) { console.error(`unknown show ${showId}`); return 2; }
-  // trust-model.isLaneReview rejects every row whose night is not the show's opening date, so another night would
+  // trust-model.isLaneReview rejects every row whose night is not the show's press night, so another night would
   // run all evening and score nothing.
-  if (String(show.openingDate || '').slice(0, 10) !== night) { console.error(`shadow: --night ${night} is not ${showId}'s opening date (${show.openingDate})`); return 2; }
+  if (pressNightDate(show) !== night) { console.error(`shadow: --night ${night} is not ${showId}'s press night (${pressNightDate(show)})`); return 2; }
   const windowMin = Number(arg('window-min')) > 0 ? Number(arg('window-min')) : 300;
   const liveBase = arg('live-base') || 'https://broadwayscorecard.com';
   const adaptersConfig = arg('adapters') ? JSON.parse(fs.readFileSync(arg('adapters'), 'utf8')) : {};

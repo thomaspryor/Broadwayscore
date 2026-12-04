@@ -11,7 +11,7 @@
  *   rollback [--show=ID [--night=YYYY-MM-DD]] --reason=R --mode=live|dry-run|drill [--hard]
  *       LANE_STANDDOWN=all, delete LANE_ONLY_MARKETS, wait for the lane to stand down, cancel what still holds, release
  *       its lease, hand each show-night inside its press-night window to the old path once. --night defaults to the
- *       show's openingDate. --hard cancels at once (a hung lane) instead of waiting 15 min.
+ *       show's press night. --hard cancels at once (a hung lane) instead of waiting 15 min.
  *
  * Modes (always named, no default): live writes. dry-run reads the real variables, leases and runs and prints what live
  * would do (lease and claim transitions are evaluated against the real state, nothing is pushed). drill proves the
@@ -33,6 +33,7 @@ const af = require('./lib/opening-night-lane/auto-fallback');
 const store = require('./lib/opening-night-lane/lease-store');
 const { inPressNightWindow } = require('./lib/opening-night-lane/lane-only-markets');
 const { oldPathDispatchArgs } = require('./lib/opening-night-lane/old-path-dispatch');
+const { pressNightDate } = require('./lib/press-night-embargo');
 
 const argv = process.argv.slice(2);
 const cmd = argv[0];
@@ -225,7 +226,7 @@ async function cmdRollback() {
   if (known) show = known.id;
   if (show && !night && !drill) {
     if (!known || !known.openingDate) { log(`::error::--night is required: ${show} has no openingDate in shows.json`); return 2; }
-    night = known.openingDate;
+    night = pressNightDate(known);
   }
   if (drill) {
     night = new Date().toISOString().slice(0, 10);
