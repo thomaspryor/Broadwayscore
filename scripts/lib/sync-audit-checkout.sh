@@ -515,8 +515,39 @@ fi
 # has no coreutils `timeout`; SIGALRM kills git), plus git's own low-speed
 # abort for a stalled socket. A timed-out fetch takes the fetch-failed path.
 SYNC_FETCH_DEADLINE_SEC="${SYNC_FETCH_DEADLINE_SEC:-180}"
-# unbounded-fetch-ok: local launchd/full-clone only, no workflow caller (waiver above).
-if ! perl -e 'alarm shift; exec @ARGV or die "exec: $!"' "$SYNC_FETCH_DEADLINE_SEC" git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 fetch origin main --quiet; then
+# BRO-8760: a second fetch in the same repo (another launchd job on the main
+# checkout) holding refs/remotes/origin/main.lock makes OUR fetch die with
+# "cannot lock ref ... is at X but expected Y" / "Unable to create ...lock".
+# That race clears in seconds, but this used to be ONE attempt, so the
+# 2026-12-04 01:30 gap-recovery nightly was lost to it. Retry ONLY that error
+# class (jittered sleep, each try keeps its own deadline); any other failure
+# (auth, network, timeout) takes the fetch-failed path on the first try as before.
+SYNC_FETCH_LOCK_TRIES="${SYNC_FETCH_LOCK_TRIES:-3}"
+SYNC_FETCH_LOCK_SLEEP_MIN="${SYNC_FETCH_LOCK_SLEEP_MIN:-5}"
+SYNC_FETCH_LOCK_SLEEP_MAX="${SYNC_FETCH_LOCK_SLEEP_MAX:-20}"
+_fetch_err=$(mktemp 2>/dev/null || echo "/tmp/sync-audit-fetch-err.$$.$RANDOM")
+_fetch_ok=0
+_fetch_try=1
+while :; do
+  # unbounded-fetch-ok: local launchd/full-clone only, no workflow caller (waiver above).
+  if perl -e 'alarm shift; exec @ARGV or die "exec: $!"' "$SYNC_FETCH_DEADLINE_SEC" git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 fetch origin main --quiet 2>"$_fetch_err"; then
+    _fetch_ok=1
+    break
+  fi
+  cat "$_fetch_err" >&2 2>/dev/null || true
+  if [ "$_fetch_try" -ge "$SYNC_FETCH_LOCK_TRIES" ] \
+     || ! grep -qE 'cannot lock ref|unable to update local ref|Unable to create .*\.lock' "$_fetch_err" 2>/dev/null; then
+    break
+  fi
+  _span=$(( SYNC_FETCH_LOCK_SLEEP_MAX - SYNC_FETCH_LOCK_SLEEP_MIN + 1 ))
+  [ "$_span" -lt 1 ] && _span=1
+  _nap=$(( SYNC_FETCH_LOCK_SLEEP_MIN + RANDOM % _span ))
+  echo "::warning::[$TAG] git fetch hit a concurrent ref-lock race (try $_fetch_try/$SYNC_FETCH_LOCK_TRIES); retrying in ${_nap}s"
+  sleep "$_nap"
+  _fetch_try=$(( _fetch_try + 1 ))
+done
+rm -f "$_fetch_err" 2>/dev/null || true
+if [ "$_fetch_ok" != "1" ]; then
   # Must leave a refusal snapshot (ship-check finding, BRO-3393). This exit
   # used to be silent, and morning-digest.plist runs the digest with `;` even
   # when this script fails - so a failed fetch produced NO sync-refused-digest
