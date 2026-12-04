@@ -617,7 +617,12 @@ async function fetchIndexWithRetry(q, deps, { tries = INDEX_TRIES, heavyTries = 
         last.indexDown = true; throw last;
       }
       if (heavy && ++heavySeen >= heavyTries) throw e;
-      if (i < n - 1) await sleep(baseMs * (i + 1) * (i + 1));
+      if (i < n - 1) {
+        // BRO-8740 ship-check: a backoff that would run past the method's budget never gets its try; fail the query now.
+        const backoff = baseMs * (i + 1) * (i + 1);
+        if (clock.deadlineMs != null && Date.now() + backoff > clock.deadlineMs - 3000) throw e;
+        await sleep(backoff);
+      }
     }
   }
   throw last;

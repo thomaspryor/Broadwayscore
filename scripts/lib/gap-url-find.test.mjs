@@ -398,3 +398,12 @@ test('BRO-8740: a review over the flaky index gets a clean Wayback answer (runMe
     assert.ok(r.tried.length >= 2);
   }
 });
+
+test('BRO-8740: no retry backoff sleeps past the method budget (the query fails now, no wasted sleep)', async () => {
+  UF.resetIndexPacing(); const deps = flakyIndex([503]); const slept = [];
+  const budget = { deadlineMs: Date.now() + 12000 };
+  await assert.rejects(UF.fetchIndexWithRetry('q', deps, { baseMs: 5000, sleep: async (ms) => { slept.push(ms); }, method: 'WAYBACK_CDX', budget }), /HTTP 503/);
+  // 5s backoff fits the 12s budget, the 20s one does not
+  assert.deepEqual(slept.filter((ms) => ms >= 5000), [5000]);
+  assert.equal(deps.calls, 2);
+});
