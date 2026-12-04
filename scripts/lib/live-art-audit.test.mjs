@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { selectLiveShows, artFilesToAudit, collapseRowsByShow, AUDITED_FORMATS, classifyResult, buildReport, buildLiveArtAlert, isReviewedArt } = require('./live-art-audit.js');
 const reviewed = require('./live-art-reviewed.json');
-const { findStaleReviewedArt, pruneReviewedArt, pruneLooksSafe } = require('./live-art-reviewed-stale.js');
+const { findStaleReviewedArt, pruneReviewedArt, pruneLooksSafe, showIdsWithChangedArt, staleForShows } = require('./live-art-reviewed-stale.js');
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -143,7 +143,9 @@ test('isReviewedArt matches only the exact show id + file md5 a human confirmed 
 
 test('every reviewed-art entry still points at a real file (stale entries must not linger)', () => {
   const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
-  if (!fs.existsSync(path.join(root, 'public', 'images', 'shows'))) return; // sparse checkout without images
+  const imagesPresent = fs.existsSync(path.join(root, 'public', 'images', 'shows'));
+  if (process.env.CI) assert.ok(imagesPresent, 'CI checkout must include public/images/shows');
+  if (!imagesPresent) return; // local sparse checkout without images
   const { stale, checked } = findStaleReviewedArt(reviewed, root);
   assert.deepEqual(stale, [], `reviewed art no longer served (image replaced? run node scripts/prune-live-art-reviewed.js --write, or re-review the new art)`);
   assert.ok(checked > 0);
@@ -164,6 +166,9 @@ test('findStaleReviewedArt / pruneReviewedArt drop only replaced art (BRO-8762)'
   assert.equal(pruneLooksSafe(result, { root }), false, '2/3 stale means images are missing, not replaced');
   assert.equal(pruneLooksSafe({ stale: [result.stale[0]], checked: 3 }, { root }), true);
   assert.equal(pruneLooksSafe({ stale: [], checked: 0 }, { root: path.join(root, 'nope') }), false, 'no images dir at all');
+  const ids = showIdsWithChangedArt(['public/images/shows/a/poster.webp', 'public/images/shows/a/sm/poster.webp', 'public/images/shows/b/thumbnail.jpg', 'data/x.json']);
+  assert.deepEqual([...ids].sort(), ['a', 'b']);
+  assert.deepEqual(staleForShows(result.stale, ids), [{ id: 'a', md5: 'deadbeefdeadbeefdeadbeefdeadbeef' }], 'gone/ is untouched: its art was not staged');
   fs.rmSync(root, { recursive: true, force: true });
 });
 
@@ -171,7 +176,7 @@ test('the image bot prunes replaced reviewed art in the commit that replaces it 
   const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
   const wf = fs.readFileSync(path.join(root, '.github', 'workflows', 'fetch-all-image-formats.yml'), 'utf8');
   const quarantine = wf.indexOf('check-image-aspect.js --staged --quarantine');
-  const prune = wf.indexOf('node scripts/prune-live-art-reviewed.js --write');
+  const prune = wf.indexOf('node scripts/prune-live-art-reviewed.js --write --staged');
   const stage = wf.indexOf('git add scripts/lib/live-art-reviewed.json');
   const commit = wf.indexOf('git commit -m "chore: Auto-fetch and archive show images');
   assert.ok(quarantine > 0 && prune > quarantine, 'prune must run after the aspect quarantine restores any rejected replacement');

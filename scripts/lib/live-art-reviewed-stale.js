@@ -60,6 +60,24 @@ function pruneReviewedArt(reviewed, stale) {
 }
 
 /**
+ * Show ids whose served art (thumbnail/poster/hero at the top of the show dir)
+ * appears in a list of changed repo paths, e.g. `git diff --cached --name-only`.
+ */
+function showIdsWithChangedArt(paths) {
+  const ids = new Set();
+  for (const p of paths || []) {
+    const m = /^public\/images\/shows\/([^/]+)\/(thumbnail|poster|hero)\./.exec(p);
+    if (m) ids.add(m[1]);
+  }
+  return ids;
+}
+
+/** Only the stale entries for shows in `ids` (the art this commit replaced). */
+function staleForShows(stale, ids) {
+  return stale.filter((s) => ids.has(s.id));
+}
+
+/**
  * Refuse a prune that would remove most of the list: that means the images are
  * not on disk (sparse checkout, wrong cwd), not that the art was replaced.
  */
@@ -69,4 +87,4 @@ function pruneLooksSafe({ stale, checked }, { root, maxFraction = 0.5 } = {}) {
   return stale.length / checked <= maxFraction;
 }
 
-module.exports = { findStaleReviewedArt, pruneReviewedArt, pruneLooksSafe, servedArtMd5s, md5File };
+module.exports = { showIdsWithChangedArt, staleForShows, findStaleReviewedArt, pruneReviewedArt, pruneLooksSafe, servedArtMd5s, md5File };
