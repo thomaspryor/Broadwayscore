@@ -210,6 +210,7 @@ async function probeOneShow(show, { pages, now, settlingHours }) {
 
 async function main() {
   if (hasHelpFlag(args)) { console.log(USAGE); return 0; }
+  loadEnv(ROOT); // before --reverify too: its page fetches need the scraper keys
 
   // --reverify: re-check the stored run's gap URLs (no SERP spend) and
   // rewrite the report/trend/status if any turned out dead (BRO-7975).
@@ -244,7 +245,6 @@ async function main() {
   // Without this the SERP chain runs keyless: nothing is found, so every
   // sampled show reads as trivially 'clean' (no candidate to classify), which
   // would be worse than not probing at all (same lesson as census-recall.js).
-  loadEnv(ROOT);
 
   // Precondition (BRO-4139): a keyless run doesn't just probe less — every
   // sampled show returns zero candidates, which classifyCandidate/

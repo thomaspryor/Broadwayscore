@@ -506,3 +506,14 @@ test('BRO-8753 demoteOldProductionGaps: a declared prior run or a date inside th
   const plain = { id: 'x', openingDate: '2026-11-21' };
   assert.equal((await demoteOldProductionGaps(gap, plain, date('2026-06-01'), oldProductionReviewReason))[0].state, 'gap');
 });
+
+test('BRO-8753 demoteOldProductionGaps: fetches are capped; gaps past the cap stay gaps', async () => {
+  const { demoteOldProductionGaps } = require('./coverage-adversarial-probe.js');
+  const { oldProductionReviewReason } = require('./review-guards.js');
+  const show = { id: 'x', openingDate: '2026-11-21' };
+  const gaps = [1, 2, 3].map(n => ({ url: `https://a/${n}`, state: 'gap', reason: null }));
+  let calls = 0;
+  const out = await demoteOldProductionGaps(gaps, show, async () => { calls++; return '2015-01-01'; }, oldProductionReviewReason, { maxFetches: 2 });
+  assert.equal(calls, 2);
+  assert.deepEqual(out.map(c => c.state), ['excluded', 'excluded', 'gap']);
+});

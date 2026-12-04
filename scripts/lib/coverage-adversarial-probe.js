@@ -273,14 +273,18 @@ async function demoteDeadGaps(candidates, statusOf) {
  * @param {(url:string)=>Promise<string|null>} publishDateOf resolves the page's publish date or null
  * @param {(review:object, show:object)=>string|null} reasonOf oldProductionReviewReason
  */
-async function demoteOldProductionGaps(candidates, show, publishDateOf, reasonOf) {
+async function demoteOldProductionGaps(candidates, show, publishDateOf, reasonOf, { maxFetches = 6 } = {}) {
   const out = [];
+  let fetched = 0;
   for (const c of Array.isArray(candidates) ? candidates : []) {
     if (c.state !== 'gap') { out.push(c); continue; }
     let reason = null;
     let date = null;
+    if (fetched >= maxFetches) { out.push(c); continue; } // paid fetch chain: bounded per call, an unchecked gap stays a gap
+    fetched++;
     try {
       date = await publishDateOf(c.url);
+      if (!date) console.warn(`  [probe] no readable publish date for ${c.url} (kept as a gap)`);
       if (date) reason = reasonOf({ url: c.url, publishDate: date }, show);
     } catch (e) { reason = null; console.warn(`  [probe] old-production check could not read ${c.url}: ${e && e.message} (kept as a gap)`); }
     out.push(reason
@@ -295,7 +299,7 @@ async function publishDateOfUrl(url) {
   const { extractPublishDate } = require('./article-extractor');
   const { fetchPage } = require('./scraper');
   const r = await fetchPage(url);
-  return r && r.content ? (extractPublishDate(r.content, url) || null) : null;
+  return r && r.content ? (extractPublishDate(r.content, url, { strictMetadata: true }) || null) : null;
 }
 
 /** Plain GET status check (no fallback chain: a 404 is only trusted from the origin itself). */
