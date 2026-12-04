@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "showId": "imitation-of-life-off-broadway-2026",
+  "night": "2026-12-03",
+  "market": "off-broadway",
+  "embargoAt": "2026-12-04T03:00:00.000Z",
+  "embargoSource": "market-default",
+  "probe": {
+    "startedAt": "2026-12-04T02:30:05.015Z",
+    "endedAt": null,
+    "intervalMin": 5,
+    "samples": 30,
+    "failedSamples": 0,
+    "lastSampleAt": "2026-12-04T04:55:31.488Z",
+    "lastOkSampleAt": "2026-12-04T04:55:31.488Z"
+  },
+  "firstLiveAt": null,
+  "firstLiveBaseline": false,
+  "lastLiveAt": null,
+  "liveCount": 0,
+  "liveCountAt": {
+    "1h": 0,
+    "2h": null,
+    "6h": null
+  },
+  "liveCountSampleAt": {
+    "1h": "2026-12-04T04:00:21.652Z",
+    "2h": null,
+    "6h": null
+  },
+  "firstOutletPublishAt": {
+    "at": null,
+    "precision": "unknown",
+    "source": "prod-rv-publishDate",
+    "tierScope": null
+  },
+  "perReview": [],
+  "dropped": [],
+  "reference": {
+    "2h": {
+      "status": "incomplete",
+      "source": [
+        "playbill-verdict"
+      ],
+      "count": 1,
+      "covered": 0,
+      "coverage": 0,
+      "missing": [
+        "theshedorg"
+      ],
+      "suppressedMissing": [],
+      "liveCount": 0,
+      "fetchedAt": "2026-12-04T05:00:23.592Z",
+      "censusNote": "no BWW roundup found"
+    }
+  },
+  "manualActions": [],
+  "publishedBy": {
+    "path": "regular",
+    "method": "lane-only-decision",
+    "checks": [
+      {
+        "at": "2026-12-04T05:00:23.685Z",
+        "label": "2h",
+        "standDown": false,
+        "reason": "no live lane lease"
+      }
+    ]
+  }
+}
