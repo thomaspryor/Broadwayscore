@@ -171,6 +171,10 @@ test('the nightly fetch never falls through to Playwright or Scrapingdog, and it
   const src = readFileSync(new URL('../enrich-stubhub-prices.js', import.meta.url), 'utf8');
   assert.match(src, /fetchPage\(shLink\.url, \{[^}]*skipVerify: true[^}]*tiers: STUBHUB_FETCH_TIERS/);
   assert.doesNotMatch(src, /const MIN_REMAINING_MS_TO_START\s*=/, 'script must use the lib threshold');
+  // One show at a time reached 5-7 shows when Bright Data took 20-40s a page.
+  const conc = Number(src.match(/const CONCURRENCY = (\d+);/)?.[1]);
+  assert.ok(conc >= 2 && conc <= 4, `CONCURRENCY ${conc}`);
+  assert.match(src, /Promise\.all\(Array\.from\(\{ length: CONCURRENCY \}, worker\)\)/);
 });
 
 test('a same-show redirect is written back to the served page so the next run skips the slow redirect', () => {

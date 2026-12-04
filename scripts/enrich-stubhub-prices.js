@@ -95,6 +95,7 @@ async function main() {
   };
   const MAX_CONSECUTIVE_FAILURES = 5;
   const MAX_REPAIRS_PER_RUN = 3;
+  const CONCURRENCY = 3;
   // Rotate the start daily: the budget stops the run early and the order is
   // fixed, so without this the same first few shows were refreshed every night
   // and the rest kept stale prices (BRO-8698).
@@ -102,14 +103,14 @@ async function main() {
   if (start) console.log(`Daily rotation: starting at show ${start + 1} of ${candidates.length}.`);
   const toProcess = ordered.slice(0, LIMIT);
 
-  for (let i = 0; i < toProcess.length; i++) {
-    if (!timeBudget.canStartItem(MIN_REMAINING_MS_TO_START)) {
-      console.log(`\n⏱ Time budget (${timeBudget.minutes} min) reached — ${toProcess.length - i} show(s) deferred to next run.`);
-      break;
-    }
-    const show = toProcess[i];
+  // Shows run CONCURRENCY at a time: Bright Data serves a StubHub page in
+  // 1-40s, so one at a time reached only 5-7 shows in the 4-minute budget
+  // (BRO-8716). Each worker checks the budget before starting a show.
+  const processShow = async (show, i) => {
+    let redirect;
+    const log = (m) => console.log(`  [${show.id}] ${m.replace(/^\s+/, '')}`);
     const shLink = show.ticketLinks.find(isEventPage);
-    if (!shLink?.url) continue;
+    if (!shLink?.url) return;
 
     // A stored link whose slug names another act (oliver-hazard for "Oliver!")
     // is never fetched: no page it serves is this show's price (BRO-8716).
@@ -117,7 +118,7 @@ async function main() {
       console.log(`[${i + 1}/${toProcess.length}] ${show.id}...\n  ✗ Stored link names another act, not fetched: ${shLink.url}`);
       repairWrongLink(show, shLink, null);
       failed++;
-      continue;
+      return;
     }
 
     try {
@@ -134,25 +135,25 @@ async function main() {
         // 'other-act' is a parsed StubHub event page for a different act: the
         // link is wrong. Anything else (home, queue, error or login page) may be
         // transient: fail this show, keep the link and its price.
-        console.log(`  ✗ Served page is not this show (${verdict.verdict}: ${verdict.servedUrl}), no retry`);
+        log(`✗ Served page is not this show (${verdict.verdict}: ${verdict.servedUrl}), no retry`);
         if (verdict.verdict === 'other-act') repairWrongLink(show, shLink, verdict.servedUrl);
         failed++;
-        continue;
+        return;
       }
       if (verdict.verdict === 'redirect-same-show') {
-        console.log(`  ↪ Redirected to ${verdict.servedUrl}`);
-        redirects.push({ id: show.id, url: shLink.url, servedUrl: verdict.servedUrl });
+        log(`↪ Redirected to ${verdict.servedUrl}`);
+        redirect = { id: show.id, url: shLink.url, servedUrl: verdict.servedUrl };
+        redirects.push(redirect);
       }
 
       if (!html || html.length < 1000) {
-        console.log(`  ⚠ Empty or blocked response (${html.length} bytes)`);
+        log(`⚠ Empty or blocked response (${html.length} bytes)`);
         failed++;
         consecutiveFailures++;
         if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
-          console.log(`\n⚠ ${MAX_CONSECUTIVE_FAILURES} consecutive failures — scraping provider likely down. Aborting early.`);
-          break;
+          return 'abort';
         }
-        continue;
+        return;
       }
 
       const { price, events, matched, reason } = extractShowPrice(html, show.market, show.venue);
@@ -160,20 +161,20 @@ async function main() {
       if (rewriteTo && rewriteTo !== shLink.url) {
         if (!DRY_RUN) shLink.url = rewriteTo;
         linksUpdated++;
-        redirects[redirects.length - 1].applied = true;
+        redirect.applied = true;
       }
       if (price == null && reason === 'other-act-events') {
         // Every event is a music event away from this show's venue: none is a
         // price for this show, so drop a stored one. The link itself is only
         // logged (a music show on tour looks the same), not rewritten.
-        console.log(`  ✗ Page lists only music events away from ${show.venue} (${events}), no price for this show`);
+        log(`✗ Page lists only music events away from ${show.venue} (${events}), no price for this show`);
         wrongLinks.push({ id: show.id, url: shLink.url, servedUrl: verdict.servedUrl, applied: false, suspect: true });
         if (shLink.priceFrom != null) {
           if (!DRY_RUN) delete shLink.priceFrom;
           cleared++;
         }
         failed++;
-        continue;
+        return;
       }
       if (price == null) {
         // The page loaded and listed events, but none is a priced performance
@@ -182,7 +183,7 @@ async function main() {
         // events happen to be elsewhere or unpriced keeps the stored price, so
         // it does not vanish and come back night to night.
         const clearable = reason === 'wrong-currency' && shLink.priceFrom != null;
-        console.log(`  ⚠ No ${show.market} price on page (${reason}; ${events} events, ${matched} in city)${clearable ? `, clearing stale ${shLink.priceFrom}` : ''}`);
+        log(`⚠ No ${show.market} price on page (${reason}; ${events} events, ${matched} in city)${clearable ? `, clearing stale ${shLink.priceFrom}` : ''}`);
         if (clearable) {
           if (!DRY_RUN) delete shLink.priceFrom;
           cleared++;
@@ -191,21 +192,20 @@ async function main() {
           failed++;
           consecutiveFailures++;
           if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
-            console.log(`\n⚠ ${MAX_CONSECUTIVE_FAILURES} consecutive failures — scraping provider likely down. Aborting early.`);
-            break;
+            return 'abort';
           }
         } else {
           noPrice++;
           consecutiveFailures = 0;
         }
-        continue;
+        return;
       }
       consecutiveFailures = 0; // Reset on success
 
       if (shLink.priceFrom === price) {
-        console.log(`  → $${price} (unchanged)`);
+        log(`→ $${price} (unchanged)`);
         skipped++;
-        continue;
+        return;
       }
 
       const old = shLink.priceFrom;
@@ -213,22 +213,36 @@ async function main() {
         shLink.priceFrom = price;
       }
       updated++;
-      console.log(`  → ${old ?? 'null'} → $${price}`);
-
-      // Rate limit: 2s between requests
-      if (i < toProcess.length - 1) {
-        await new Promise(r => setTimeout(r, 2000));
-      }
+      log(`→ ${old ?? 'null'} → $${price}`);
     } catch (e) {
-      console.log(`  ✗ Error: ${e.message}`);
+      log(`✗ Error: ${e.message}`);
       failed++;
       consecutiveFailures++;
       if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
-        console.log(`\n⚠ ${MAX_CONSECUTIVE_FAILURES} consecutive failures — scraping provider likely down. Aborting early.`);
-        break;
+        return 'abort';
       }
     }
-  }
+  };
+
+  let next = 0;
+  let stop = false;
+  const worker = async () => {
+    while (!stop && next < toProcess.length) {
+      if (!timeBudget.canStartItem(MIN_REMAINING_MS_TO_START)) {
+        if (!stop) console.log(`\n⏱ Time budget (${timeBudget.minutes} min) reached — ${toProcess.length - next} show(s) deferred to next run.`);
+        stop = true;
+        break;
+      }
+      const i = next++;
+      if (await processShow(toProcess[i], i) === 'abort') {
+        if (!stop) console.log(`\n⚠ ${MAX_CONSECUTIVE_FAILURES} consecutive failures — scraping provider likely down. Aborting early.`);
+        stop = true;
+        break;
+      }
+      await new Promise(r => setTimeout(r, 2000)); // spacing per worker
+    }
+  };
+  await Promise.all(Array.from({ length: CONCURRENCY }, worker));
 
   console.log(`\n=== Summary ===`);
   console.log(`Updated: ${updated}`);
