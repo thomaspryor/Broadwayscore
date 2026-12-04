@@ -79,7 +79,7 @@ function isLaneReview(review, ctx = {}) {
   const nightMs = Date.parse(`${p.night}T00:00:00Z`);
   const seenMs = Date.parse(p.seenAt);
   if (seenMs < nightMs - SEEN_BEFORE_DAYS * DAY_MS || seenMs >= nightMs + (SEEN_AFTER_DAYS + 1) * DAY_MS) return false;
-  const night = ctx.reviewEmbargoAt == null ? ctx.openingDate : require('../press-night-record').pressNightDate(ctx);
+  const night = ctx.reviewEmbargoAt == null ? ctx.openingDate : require('../press-night-embargo').pressNightDate(ctx);
   if (night != null && String(night).slice(0, 10) !== p.night) return false;
   return true;
 }

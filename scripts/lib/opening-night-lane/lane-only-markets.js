@@ -25,7 +25,7 @@
 const fs = require('fs');
 const path = require('path');
 const { parseStanddown, tokensMatchShow, standsDown } = require('./standdown');
-const { defaultEmbargoAt, marketEmbargoAt, embargoInfo, pressNightDate } = require('../press-night-record');
+const { defaultEmbargoAt, marketEmbargoAt, embargoInfo, pressNightDate } = require('../press-night-embargo');
 
 const VARIABLE = 'LANE_ONLY_MARKETS';
 const WINDOW_BEFORE_MIN = 180;
