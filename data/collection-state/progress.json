@@ -1,12 +1,20 @@
 {
   "processed": [
-    "a-christmas-carol-the-musical-off-broadway-2026/nysr--unknown.json"
+    "a-christmas-carol-the-musical-off-broadway-2026/nysr--unknown.json",
+    "jack-and-the-beanstalk-off-west-end-2026/east-midlands-theatre--philiplowe.json",
+    "fourteen-again-off-west-end-2026/londonlivinglarge--unknown.json"
   ],
-  "failed": [],
+  "failed": [
+    "jack-and-the-beanstalk-off-west-end-2026/elementaltheatre--unknown.json",
+    "jack-and-the-beanstalk-off-west-end-2026/theatreandtonic--eleanor-bywater.json",
+    "jack-and-the-beanstalk-off-west-end-2026/whatsonstage--alex-wood.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "a-christmas-carol-the-musical-off-broadway-2026/nysr--unknown.json"
+      "a-christmas-carol-the-musical-off-broadway-2026/nysr--unknown.json",
+      "jack-and-the-beanstalk-off-west-end-2026/east-midlands-theatre--philiplowe.json",
+      "fourteen-again-off-west-end-2026/londonlivinglarge--unknown.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -18,6 +26,6 @@
     "archive": []
   },
   "startTime": "2026-12-04T04:03:00.972Z",
-  "lastProcessed": "a-christmas-carol-the-musical-off-broadway-2026/nysr--unknown.json",
+  "lastProcessed": "fourteen-again-off-west-end-2026/londonlivinglarge--unknown.json",
   "log": []
 }
