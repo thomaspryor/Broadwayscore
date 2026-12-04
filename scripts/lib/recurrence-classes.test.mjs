@@ -1,4 +1,5 @@
 // BRO-7103: recurrence detector rules. Requires the real modules (§15).
+// LIVE-DATA-LANE: reads data/shows.json (untracked core data); data/audit/opening-grades.json (read by the test). Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
