@@ -90,4 +90,9 @@ test('officialUrlOffMarketCity flags another city in the path, keeps own-city an
   assert.equal(officialUrlOffMarketCity('https://x.org/chicago/show/', { title: 'X', category: 'regional' }), null);
   assert.equal(officialUrlOffMarketCity('https://x.co.uk/chicago-run/', { title: 'X', category: 'west-end' }), 'chicago');
   assert.equal(officialUrlOffMarketCity(null, playground), null);
+  // Review fixes: person/street names are not cities, encoded spaces decode, own-city match is a whole word.
+  assert.equal(officialUrlOffMarketCity('https://x.com/austin-pendleton/', playground), null);
+  assert.equal(officialUrlOffMarketCity('https://x.com/portland-place/', { title: 'X', category: 'west-end' }), null);
+  assert.equal(officialUrlOffMarketCity('https://x.com/Chicago%20Tour/', playground), 'chicago');
+  assert.equal(officialUrlOffMarketCity('https://x.com/boston/', { title: 'Bostonian', category: 'off-broadway' }), 'boston');
 });

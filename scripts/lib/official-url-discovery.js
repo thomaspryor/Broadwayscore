@@ -216,12 +216,16 @@ function scoreCandidate(url, serpTitle, showTitle, category) {
 // domain spells the title. A New York or London show's own site never puts
 // another city in its path, so a path segment naming one marks the page as
 // someone else's. Path segments only (a domain like bostonmarriage.com is a
-// title), and a city the title or venue itself names is allowed.
+// title), and a city the title or venue itself names is allowed. Advisory
+// only (validate-data warns): new SERP picks are already page-confirmed
+// (pageConfirmsProduction, BRO-8343), which rejects that Nashville page.
+// City names that are also common person or street names (Austin, Columbus,
+// Portland Place) are left out.
 const OFF_MARKET_CITY_SLUGS = [
-  'nashville', 'atlanta', 'chicago', 'houston', 'dallas', 'austin', 'denver', 'seattle', 'portland',
+  'nashville', 'atlanta', 'chicago', 'houston', 'dallas', 'denver', 'seattle',
   'phoenix', 'miami', 'orlando', 'boston', 'philadelphia', 'los-angeles', 'san-francisco',
   'san-diego', 'toronto', 'sydney', 'melbourne', 'charlotte', 'minneapolis', 'detroit', 'cleveland',
-  'pittsburgh', 'baltimore', 'las-vegas', 'st-louis', 'kansas-city', 'tampa', 'raleigh', 'columbus',
+  'pittsburgh', 'baltimore', 'las-vegas', 'st-louis', 'kansas-city', 'tampa', 'raleigh',
   'cincinnati', 'indianapolis', 'milwaukee', 'salt-lake-city', 'sacramento', 'new-orleans',
   'manchester', 'birmingham', 'glasgow', 'edinburgh', 'dublin',
 ];
@@ -232,12 +236,14 @@ function officialUrlOffMarketCity(url, show) {
   if (!url || typeof url !== 'string' || !show || !NY_LONDON_CATEGORIES.has(show.category || 'broadway')) return null;
   let pathname;
   try { pathname = new URL(url).pathname.toLowerCase(); } catch (_) { return null; }
-  const own = `${show.title || ''} ${show.venue || ''}`.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const own = `-${`${show.title || ''} ${show.venue || ''}`.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-`;
   for (const seg of pathname.split('/').filter(Boolean)) {
-    const slug = seg.replace(/[_\s]+/g, '-');
+    let decoded = seg;
+    try { decoded = decodeURIComponent(seg); } catch (_) { /* keep the raw segment */ }
+    const slug = decoded.replace(/[^a-z0-9]+/g, '-');
     const city = OFF_MARKET_CITY_SLUGS.find((c) => slug === c || slug.startsWith(`${c}-`));
     if (!city) continue;
-    if (own.includes(city)) continue;
+    if (own.includes(`-${city}-`)) continue;
     return city;
   }
   return null;
@@ -290,7 +296,7 @@ async function discoverOfficialUrl(show, { fetchHtml = defaultFetchHtml, serp = 
       const threshold = (cat === 'off-broadway' || cat === 'off-west-end') ? 5 : 3;
       // The title must be in the domain itself: a SERP title that says
       // "official" is not enough to pick a site (BRO-5343).
-      if (s >= threshold && domainMatchesTitle(url, show.title, cat) && !officialUrlOffMarketCity(url, show)) {
+      if (s >= threshold && domainMatchesTitle(url, show.title, cat)) {
         candidates.push({ url, title: r.title, score: s });
       }
     }
