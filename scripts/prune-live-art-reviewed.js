@@ -24,6 +24,10 @@ const ROOT = path.resolve(__dirname, '..');
 const FILE = path.join(ROOT, 'scripts', 'lib', 'live-art-reviewed.json');
 
 function main() {
+  if (process.argv.includes('--help') || process.argv.includes('-h')) {
+    console.log('Usage: node scripts/prune-live-art-reviewed.js [--write] [--staged]\n  Drop reviewed-art entries whose image was replaced. Without --write it only reports (exit 1 if stale).');
+    return 0;
+  }
   const write = process.argv.includes('--write');
   const reviewed = JSON.parse(fs.readFileSync(FILE, 'utf8'));
   const result = findStaleReviewedArt(reviewed, ROOT);
