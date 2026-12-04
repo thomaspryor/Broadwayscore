@@ -33395,7 +33395,7 @@
       "resolveReason": "absent"
     },
     "workflow-alert:opening-night-stage-latency": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Opening-night stage-latency alert: scored entries missing",
       "firstSeen": "2026-10-30T18:22:01.226Z",
@@ -33411,7 +33411,9 @@
         "mode": "dispatch-at-filing",
         "runId": "47426744976",
         "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47426744976"
-      }
+      },
+      "resolvedAt": "2026-12-04T21:59:03.787Z",
+      "resolveReason": "clear in latest run"
     },
     "land:land/bro-6640-ob-audit": {
       "status": "resolved",
