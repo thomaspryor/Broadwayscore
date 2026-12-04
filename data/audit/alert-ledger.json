@@ -39382,22 +39382,20 @@
       "resolvedAt": "2026-11-08T10:15:43.140Z"
     },
     "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain": {
-      "status": "resolved",
-      "disposition": "auto",
+      "status": "open",
+      "disposition": "digest",
       "title": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
       "firstSeen": "2026-11-08T11:49:18.462Z",
-      "incidentOpenedAt": "2026-12-03T04:10:30.541Z",
+      "incidentOpenedAt": "2026-12-04T05:49:35.300Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-03T04:10:30.541Z",
-      "lastNotifiedAt": "2026-12-03T04:10:30.541Z",
-      "lastSurfacedAt": "2026-12-03T04:10:30.541Z",
-      "notifyCount": 15,
+      "lastSeen": "2026-12-04T05:49:35.300Z",
+      "lastNotifiedAt": "2026-12-04T05:49:35.300Z",
+      "lastSurfacedAt": "2026-12-04T05:49:35.300Z",
+      "notifyCount": 16,
       "cardId": null,
       "linearIdentifier": null,
-      "resolvedAt": "2026-12-03T08:41:41.523Z",
-      "resolveReason": "live-data test green",
-      "sweptTracker": "BRO-8639",
-      "notifyCountAtRelease": 15
+      "notifyCountAtRelease": 15,
+      "sweptTracker": "BRO-8639"
     },
     "live-data-test:tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its raw name (BRO-7047)": {
       "status": "resolved",
@@ -54933,9 +54931,21 @@
         "runId": "47263025458",
         "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47263025458"
       },
-      "silentRefires": 2,
-      "resolvedAt": "2026-12-04T05:45:54.776Z",
-      "resolveReason": "job-green"
+      "silentRefires": 1
+    },
+    "live-data-test:scripts/lib/bww-hub-city-corpus.test.mjs::every BWW hub in the review corpus has a HUB_REGIONS row or is topical": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: every BWW hub in the review corpus has a HUB_REGIONS row or is topical (scripts/lib/bww-hub-city-corpus.test.mjs)",
+      "firstSeen": "2026-12-04T05:49:35.336Z",
+      "incidentOpenedAt": "2026-12-04T05:49:35.336Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-04T05:49:35.336Z",
+      "lastNotifiedAt": "2026-12-04T05:49:35.336Z",
+      "lastSurfacedAt": "2026-12-04T05:49:35.336Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }
