@@ -70,7 +70,8 @@ function regionalLocalPaths(showId) {
  * Write poster (480x720), thumbnail (300x450) and hero (1600x1000) webp files into dir.
  * BRO-7390: renders first and writes nothing when any rendered file is byte-identical to
  * an unrelated show's art (a theatre's site-wide banner or venue photo).
- * @param {object} [opts] showId (default: dir's basename), shows/publicDir for sharedArtRefusal
+ * @param {object} [opts] showId (default: dir's basename), shows/candidate/publicDir for sharedArtRefusal,
+ *   dryRun: run the check, write nothing
  * @returns {Promise<string|null>} the refusal reason, or null when the three files were written
  */
 async function writeRegionalFormats(sharpLib, buffer, dir, fsImpl = require('fs'), pathImpl = require('path'), opts = {}) {
@@ -80,7 +81,7 @@ async function writeRegionalFormats(sharpLib, buffer, dir, fsImpl = require('fs'
     'hero.webp': await fitCard(sharpLib, buffer, 1600, 1000, 82, { trim: false }),
   };
   const refused = sharedArtRefusal(opts.showId || pathImpl.basename(dir), Object.values(files), opts);
-  if (refused) return refused;
+  if (refused || opts.dryRun) return refused;
   fsImpl.mkdirSync(dir, { recursive: true });
   for (const [name, bytes] of Object.entries(files)) fsImpl.writeFileSync(pathImpl.join(dir, name), bytes);
   return null;

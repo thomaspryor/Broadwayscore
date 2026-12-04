@@ -177,10 +177,11 @@ async function downloadImage(url, filepath) {
   let buffer = Buffer.from(await response.arrayBuffer());
   if (buffer.length < 1000) throw new Error(`Suspiciously small (${buffer.length} bytes)`);
   // BRO-5990: keep remediated downloads within the display-width caps.
-  const role = imageRoleFromFilename(path.basename(filepath));
+  const finalName = path.basename(filepath).replace(/\.incoming$/, ''); // staged as <name>.incoming (BRO-7390)
+  const role = imageRoleFromFilename(finalName);
   try {
     if (role && exceedsWidthCap(role, (await require('sharp')(buffer).metadata()).width)) {
-      const resized = await encodeToCap(buffer, role, path.extname(filepath).slice(1).toLowerCase().replace('jpeg', 'jpg'));
+      const resized = await encodeToCap(buffer, role, path.extname(finalName).slice(1).toLowerCase().replace('jpeg', 'jpg'));
       if (resized.length < buffer.length) buffer = resized;
     }
   } catch { /* unreadable here: keep raw bytes */ }
@@ -275,17 +276,20 @@ async function main() {
     const posterPath = path.join(IMG_ROOT, id, `poster.${ext}`);
     const thumbPath = path.join(IMG_ROOT, id, `thumbnail.${ext}`);
 
+    const stagedPoster = `${posterPath}.incoming`;
     try {
-      // Delete old duplicate files first (any extension)
+      // Download first: a failed or refused download (BRO-7390 shared art) must leave the old files and refs as they were.
+      if (!DRY_RUN) await downloadImage(url, stagedPoster);
+      // Delete old duplicate files (any extension)
       for (const format of ['hero', 'poster', 'thumbnail']) {
         const f = findFile(id, format);
         if (f && !DRY_RUN) {
           fs.unlinkSync(f.path);
         }
       }
-      // Download new poster + thumbnail (both from same URL — Mezzanine has one image)
+      // New poster + thumbnail (both from same URL — Mezzanine has one image)
       if (!DRY_RUN) {
-        const size = await downloadImage(url, posterPath);
+        fs.renameSync(stagedPoster, posterPath);
         // Reuse same buffer instead of double-downloading
         fs.copyFileSync(posterPath, thumbPath);
         // Update sources
@@ -306,6 +310,7 @@ async function main() {
       // Rate limit
       await new Promise(r => setTimeout(r, 200));
     } catch (e) {
+      try { fs.unlinkSync(stagedPoster); } catch { /* absent */ }
       console.error(`  ✗ ${id}: ${e.message}`);
       stats.failed++;
     }

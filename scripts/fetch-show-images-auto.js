@@ -339,7 +339,7 @@ async function fetchFromRegionalVenue(show, verifyCtx) {
       const outputBase = dryRunMode ? DRY_RUN_DIR : IMAGES_DIR;
       const dir = path.join(outputBase, show.id);
       // BRO-7390: refuses (writes nothing) when the art is an unrelated show's bytes (a shared venue banner).
-      const sharedWhy = await writeRegionalFormats(sharpLib, buffer, dir, undefined, undefined, { showId: show.id });
+      const sharedWhy = await writeRegionalFormats(sharpLib, buffer, dir, undefined, undefined, { showId: show.id, candidate: show });
       if (sharedWhy) { console.log(`   ✗ ${src.label}: ${sharedWhy}`); continue; }
       console.log(`   ✓ regional images written (poster/thumbnail/hero) from ${src.label}${dryRunMode ? ' [dry-run dir]' : ''}`);
       const _fileSources = {};

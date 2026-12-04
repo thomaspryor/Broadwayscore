@@ -195,6 +195,9 @@ test('sharedArtRefusal: refuses an unrelated show\'s bytes (buffer or staged pat
     assert.equal(sharedArtRefusal('a-christmas-story-2012', banner, opts), null, 'same title is one show');
     assert.equal(sharedArtRefusal('jesus-christ-superstar-regional-2027', Buffer.from('fresh art'), opts), null);
     assert.equal(sharedArtRefusal('jesus-christ-superstar-regional-2027', path.join(dir, 'missing.webp'), opts), null);
+    // A staged row not in the list yet still counts as the same show when its title matches.
+    assert.equal(sharedArtRefusal('a-christmas-story-chicago-2027', banner, { ...opts, candidate: { id: 'a-christmas-story-chicago-2027', title: 'A Christmas Story' } }), null);
+    assert.match(sharedArtRefusal('a-christmas-story-chicago-2027', banner, opts), /a-christmas-story-regional-2026/, 'without the row, relatedness is unknown');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -214,6 +217,11 @@ test('writeRegionalFormats writes nothing when the rendered art is an unrelated 
     const second = path.join(pub, 'images', 'shows', 'a-dolls-house-part-2-regional-2026');
     assert.match(await writeRegionalFormats(sharp, venuePhoto, second, undefined, undefined, opts), /hangman-regional-2026/);
     assert.equal(fs.existsSync(second), false, 'refused art leaves no files behind');
+    const third = path.join(pub, 'images', 'shows', 'a-dolls-house-part-2-regional-2026');
+    assert.match(await writeRegionalFormats(sharp, venuePhoto, third, undefined, undefined, { ...opts, dryRun: true }), /hangman/, '--dry-run reports the refusal');
+    const fresh = await sharp({ create: { width: 900, height: 600, channels: 3, background: '#aa2211' } }).png().toBuffer();
+    assert.equal(await writeRegionalFormats(sharp, fresh, third, undefined, undefined, { ...opts, dryRun: true }), null);
+    assert.equal(fs.existsSync(third), false, '--dry-run writes nothing');
   } finally { fs.rmSync(pub, { recursive: true, force: true }); }
 });
 
@@ -221,7 +229,7 @@ test('coverage: every script that writes into public/images/shows refuses shared
   // A new art writer without the check is how this class came back each time. Writers that
   // re-encode a show's own bytes, delete, archive, or write JSON carry a marker with a reason.
   const ART_DIR = /images\/shows|['"]images['"]\s*,\s*['"]shows['"]/;
-  const WRITES = /writeFileSync\(|\.toFile\(|copyFileSync\(|renameSync\(|createWriteStream\(|promises\.writeFile\(|writeFile\(/;
+  const WRITES = /writeFileSync\(|\.toFile\(|copyFileSync\(|cpSync\(|renameSync\(|\brename\(|createWriteStream\(|writeFile\(/;
   const GUARDED = /sharedArtRefusal\(|findContentOwner\(|writeRegionalFormats\(|shared-art-guard-ok: \S/;
   const walk = (d, out = []) => {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {

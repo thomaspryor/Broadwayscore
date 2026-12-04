@@ -217,11 +217,14 @@ function loadRepoShows() {
  * @param {string} showId  show about to receive the art
  * @param {Buffer|string|Array<Buffer|string>} candidates  bytes, or absolute paths of staged files
  * @param {object} [opts]  shows (in-memory rows, so art written earlier in this run counts; default
- *   data/shows.json), publicDir (default repo public/), plus makeRelated's allowlist options
+ *   data/shows.json), candidate (the receiving row when it is not in shows yet), publicDir (default
+ *   repo public/), plus makeRelated's allowlist options
  * @returns {string|null}  refusal reason naming the unrelated show, or null when the art is safe to write
  */
 function sharedArtRefusal(showId, candidates, opts = {}) {
-  const shows = opts.shows || loadRepoShows();
+  let shows = opts.shows || loadRepoShows();
+  // A row not saved yet (a new staged show) must be in the list, or same-title/lineage relatedness cannot apply.
+  if (opts.candidate && !shows.some((s) => s && s.id === showId)) shows = [...shows, opts.candidate];
   const publicDir = opts.publicDir || path.join(REPO_ROOT, 'public');
   for (const c of [].concat(candidates || [])) {
     let bytes = c;

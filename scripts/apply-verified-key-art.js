@@ -28,7 +28,7 @@
 const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
-const { writeRegionalFormats, entryProblem, imagesAction } = require('./lib/regional-key-art');
+const { writeRegionalFormats, entryProblem, imagesAction, regionalLocalPaths } = require('./lib/regional-key-art');
 
 const ROOT = path.join(__dirname, '..');
 const USAGE = 'Usage: node scripts/apply-verified-key-art.js --manifest=<file.json> [--dry-run] [--actions-out=<file.json>]';
@@ -52,6 +52,10 @@ async function main(argv = process.argv.slice(2)) {
   const sharp = require('sharp');
   const { recordImageSource } = require('./lib/image-sources-store');
   const byId = new Map(shows.map((s) => [s.id, s]));
+  const compare = shows.slice(); // sharedArtRefusal's view: shows.json plus this batch's writes (BRO-7390)
+  // Same source bytes for two unrelated entries in one batch: caught here in --dry-run too, where nothing is written.
+  const related = require('./lib/duplicate-images').makeRelated(shows);
+  const batchSources = new Map(); // md5 of the downloaded image -> show id
   const actions = [];
   let failed = 0;
   for (const entry of entries) {
@@ -68,10 +72,17 @@ async function main(argv = process.argv.slice(2)) {
       if (buffer.length > 25 * 1024 * 1024) throw new Error('image over 25MB');
       const meta = await sharp(buffer).metadata();
       if (!meta.width || meta.width < MIN_WIDTH) throw new Error(`image too small (${meta.width}px < ${MIN_WIDTH})`);
+      const digest = require('crypto').createHash('md5').update(buffer).digest('hex');
+      const earlier = batchSources.get(digest);
+      if (earlier && !related(earlier, show.id)) throw new Error(`${show.id}: same image as ${earlier} earlier in this batch (an unrelated show), refused (BRO-7390)`);
+      batchSources.set(digest, show.id);
+      // BRO-7390: refused (nothing written) when these bytes are an unrelated show's art; --dry-run checks too.
+      const sharedWhy = await writeRegionalFormats(sharp, buffer, path.join(ROOT, 'public', 'images', 'shows', show.id), undefined, undefined, { showId: show.id, shows: compare, dryRun });
+      if (sharedWhy) throw new Error(sharedWhy);
+      // Later entries in this batch compare against the files this one wrote.
+      const at = compare.findIndex((s) => s.id === show.id);
+      if (at >= 0) compare[at] = { ...compare[at], images: { ...(compare[at].images || {}), ...regionalLocalPaths(show.id) } };
       if (!dryRun) {
-        // BRO-7390: refused (nothing written) when these bytes are an unrelated show's art.
-        const sharedWhy = await writeRegionalFormats(sharp, buffer, path.join(ROOT, 'public', 'images', 'shows', show.id), undefined, undefined, { showId: show.id, shows });
-        if (sharedWhy) throw new Error(sharedWhy);
         recordImageSource(show.id, ['poster', 'thumbnail', 'hero'], entry.page);
       }
       const action = imagesAction(show, entry.note);

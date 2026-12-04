@@ -26,8 +26,8 @@ async function main() {
   const manifest = JSON.parse(fs.readFileSync(arg('manifest'), 'utf8'));
   const only = arg('only') ? new Set(arg('only').split(',')) : null;
   let made = 0, skipped = 0;
-  // Rows staged earlier in this run count too: two new shows must not share one banner (BRO-7390).
-  const written = [];
+  // Staged rows count too, including ones given art by an earlier --only run: two new shows must not share one banner (BRO-7390).
+  const written = Object.values(manifest.staged).map((r) => r.show).filter((s) => s && s.images && s.images.poster);
   for (const rec of Object.values(manifest.staged)) {
     const id = rec.show.id;
     if (only && !only.has(id)) continue;
@@ -41,7 +41,7 @@ async function main() {
       const buf = Buffer.from(await res.arrayBuffer());
       const files = { 'poster.webp': await compose(buf, 480, 720), 'thumbnail.webp': await compose(buf, 300, 450), 'hero.webp': await compose(buf, 1600, 1000) };
       // BRO-7390: an unrelated show already serves these bytes (a site-wide stock image): add without art.
-      const sharedWhy = sharedArtRefusal(id, Object.values(files), { shows: [...loadRepoShows(), ...written, rec.show] });
+      const sharedWhy = sharedArtRefusal(id, Object.values(files), { shows: [...loadRepoShows(), ...written], candidate: rec.show });
       if (sharedWhy) { console.log(sharedWhy); skipped++; continue; }
       fs.mkdirSync(dir, { recursive: true });
       for (const [name, bytes] of Object.entries(files)) fs.writeFileSync(path.join(dir, name), bytes);

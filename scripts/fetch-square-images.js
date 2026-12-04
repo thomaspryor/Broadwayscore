@@ -164,14 +164,21 @@ async function tryDownloadImage(imageUrl, minSize = 400) {
   }
 }
 
-// BRO-7390: sips re-encodes, so the check runs on the written file. This only fills
-// missing thumbnails, so removing a refused file never removes earlier art.
-function keptUnlessShared(showId, filePath) {
-  const why = sharedArtRefusal(showId, filePath);
-  if (!why) return true;
-  console.log(`   ✗ ${why}`);
-  try { fs.unlinkSync(filePath); } catch {}
-  return false;
+// BRO-7390: sips re-encodes, so the check runs on the encoded file, staged next to the
+// live one; it replaces the live file only when no unrelated show serves those bytes.
+// allShows: this run's in-memory rows, so a thumbnail saved earlier in the run counts.
+let allShows = null;
+function saveUnlessShared(show, inputBuffer, thumbPath, cropFirst) {
+  const staged = `${thumbPath}.incoming`;
+  resizeAndSave(inputBuffer, staged, 540, cropFirst); // writes the file on every path, even when it returns false
+  const why = sharedArtRefusal(show.id, staged, allShows ? { shows: allShows } : {});
+  if (why) {
+    console.log(`   ✗ ${why}`);
+    try { fs.unlinkSync(staged); } catch {}
+    return false;
+  }
+  fs.renameSync(staged, thumbPath);
+  return true;
 }
 
 // Center-crop and resize image to square JPEG using sips (macOS)
@@ -292,8 +299,7 @@ async function processShow(show) {
             console.log(`   ✅ Found square image: ${img.width}x${img.height} (ratio ${img.ratio.toFixed(2)})`);
 
             if (!dryRun) {
-              resizeAndSave(img.buffer, thumbPath, 540); // writes the file on every path, even when it returns false
-              if (!keptUnlessShared(show.id, thumbPath)) continue;
+              if (!saveUnlessShared(show, img.buffer, thumbPath, false)) continue;
               recordImageSource(show.id, ['thumbnail'], img.url); // BRO-4901
               console.log(`   Saved: ${thumbPath}`);
 
@@ -324,8 +330,7 @@ async function processShow(show) {
     console.log(`   🔲 Cropping non-square fallback: ${bestFallback.width}x${bestFallback.height} (ratio ${bestFallback.ratio.toFixed(2)})`);
 
     if (!dryRun) {
-      resizeAndSave(bestFallback.buffer, thumbPath, 540, true); // writes the file on every path
-      if (!keptUnlessShared(show.id, thumbPath)) { console.log('   ❌ No usable image'); return false; }
+      if (!saveUnlessShared(show, bestFallback.buffer, thumbPath, true)) { console.log('   ❌ No usable image'); return false; }
       recordImageSource(show.id, ['thumbnail'], bestFallback.url); // BRO-4901
       console.log(`   Saved (cropped): ${thumbPath}`);
 
@@ -352,6 +357,7 @@ async function main() {
 
   const showsData = JSON.parse(fs.readFileSync(SHOWS_PATH, 'utf-8'));
   let shows = showsData.shows;
+  allShows = showsData.shows; // sharedArtRefusal sees this run's saves (BRO-7390)
 
   // Filter to shows missing thumbnails
   if (showFilter) {

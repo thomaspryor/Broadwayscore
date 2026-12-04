@@ -282,7 +282,7 @@ async function main() {
       if (await archive(tour, r, got[r].buffer, ctx)) written.push(r);
       else next[r] = (tour.images || {})[r] || null;
     }
-    if (!written.length) { settle(tour.id, { need, searched: true, result: 'placeholder' }); report.push({ id: tour.id, result: 'none', why: 'chosen files were known placeholders' }); continue; }
+    if (!written.length) { settle(tour.id, { need, searched: true, result: 'placeholder' }); report.push({ id: tour.id, result: 'none', why: 'chosen files were known placeholders or another show\'s art' }); continue; }
     settle(tour.id, { need, written, searched: true, result: 'partial' });
     report.push({ id: tour.id, result: written.join('+'), why: written.map(r => got[r].label).join(' / ') });
     changed++;

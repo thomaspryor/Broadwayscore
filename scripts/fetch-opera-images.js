@@ -196,7 +196,7 @@ async function cropForThumbnail(buffer) {
 
 // ─── Image saving ─────────────────────────────────────────────────────────────
 
-async function fetchAndSaveImage(showId, imageUrl) {
+async function fetchAndSaveImage(showId, imageUrl, allShows) {
   const showDir = path.join(IMAGES_DIR, showId);
   const existing = fs.existsSync(showDir) ? fs.readdirSync(showDir) : [];
   const needsPoster = !existing.includes('poster.webp');
@@ -222,7 +222,7 @@ async function fetchAndSaveImage(showId, imageUrl) {
   if (needsPoster) files.poster = await compressImage(await cropForPoster(buffer), 'poster');
   if (needsHero) files.hero = await compressImage(buffer, 'hero');
   if (needsThumbnail) files.thumbnail = await compressImage(await cropForThumbnail(buffer), 'thumbnail');
-  const sharedWhy = sharedArtRefusal(showId, Object.values(files));
+  const sharedWhy = sharedArtRefusal(showId, Object.values(files), allShows ? { shows: allShows } : {});
   if (sharedWhy) {
     console.warn(`    ✗ ${sharedWhy}`);
     return false;
@@ -296,7 +296,7 @@ async function fetchAndSaveImage(showId, imageUrl) {
 
   for (const [showId, imgUrl] of imageAssignments) {
     console.log(`\n${showId}`);
-    const didSave = await fetchAndSaveImage(showId, imgUrl);
+    const didSave = await fetchAndSaveImage(showId, imgUrl, data.shows); // in-memory rows: this run's saves count (BRO-7390)
     if (didSave) {
       savedCount++;
       const show = data.shows.find(s => s.id === showId);
