@@ -948,6 +948,34 @@
     "queuedAt": "2026-12-04T03:06:47.475Z"
   },
   {
+    "conditionKey": "opening-night-lane-lease-lost:imitation-of-life-off-broadway-2026:2026-12-03",
+    "title": "Opening-night lane lost the lease for imitation-of-life-off-broadway-2026 (no-lease)",
+    "description": "Heartbeat for imitation-of-life-off-broadway-2026 on 2026-12-03 returned no-lease; the lane stopped discovering and is flushing what it already scored.",
+    "severity": "warn",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-04T03:54:50.206Z"
+  },
+  {
+    "conditionKey": "opening-night-lane-summary:imitation-of-life-off-broadway-2026:2026-12-03",
+    "title": "Opening-night lane for imitation-of-life-off-broadway-2026: 0 unpublished, 0 failed, 30 errors",
+    "description": "passes 64, admitted 0, lease lost (no-lease)\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: manual-inbox: https://theshed.org/imitationoflife: fetch deferred (pre-embargo direct-only window), retry at 2026-12-04T01:39:56.566Z: short page (0 chars) fetched direct-only\nerror: talkin-broadway: every Talkin' Broadway index failed",
+    "severity": "warn",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-04T03:54:56.886Z"
+  },
+  {
     "conditionKey": "slug-misroute:2c53a20730eb",
     "title": "191 new slug-misroute finding(s)",
     "description": "191 review file(s) appear misrouted and are not yet dispositioned. Nothing was changed automatically. To triage LOCALLY:\n1) node scripts/audit-slug-match-routing.js\n2) node scripts/verify-misroute-content.js --include-flagged --include-oos\n3) gated apply per scripts/apply-slug-misroute-whitelist.js header (snapshot → ff-only → --apply → rebuild → spot-check)\nTo silence a finding you've decided to leave: node scripts/disposition-misroute.js add --from=ID --file=F --reason=\"...\"",
