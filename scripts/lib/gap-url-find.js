@@ -578,7 +578,10 @@ async function fetchIndexWithRetry(q, deps, { tries = INDEX_TRIES, heavyTries = 
   }
   const n = probing ? 1 : tries;
   let heavySeen = 0;
+  // BRO-8740 ship-check (Codex): another caller opened the breaker while this one was mid-retry.
+  const openedMeanwhile = () => method && !probing && (breaker[method] || 0) >= INDEX_BREAKER_LIMIT && now() < (breaker[openKey] || 0);
   for (let i = 0; i < n; i++) {
+    if (i > 0 && openedMeanwhile()) { last.indexDown = true; throw last; }
     // BRO-8690: the method's budget for this review caps the query's own time.
     // Out of time is not an index failure (the breaker is not touched; a
     // probe that never asked hands the probe back). Checked before taking a
@@ -608,6 +611,8 @@ async function fetchIndexWithRetry(q, deps, { tries = INDEX_TRIES, heavyTries = 
       if (tmo < timeoutMs && !e.status && isHeavyFailure(e)) { if (probing) breaker[openKey] = now(); e.timeBudget = true; throw e; }
       const transient = !e.status || [429, 500, 502, 503, 504].includes(e.status);
       if (!transient) throw e;
+      // Admitted before the breaker opened: its failure neither re-opens nor doubles the cool-down.
+      if (openedMeanwhile()) { last.indexDown = true; throw last; }
       const heavy = isHeavyFailure(e);
       if (method) breaker[method] = (breaker[method] || 0) + (heavy ? HEAVY_FAILURE_WEIGHT : 1);
       if (method && breaker[method] >= INDEX_BREAKER_LIMIT) {

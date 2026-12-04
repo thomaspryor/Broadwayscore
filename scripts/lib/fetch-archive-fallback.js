@@ -66,7 +66,9 @@ async function defaultFetchJson(u) {
       if (AC.classifyArchiveResponse(r.status, body)) throw AC.authRequiredError(u);
       throw new Error(`CDX HTTP ${r.status}`);
     }
-    return await r.json();
+    // BRO-8740 ship-check: CDX answers "no captures" with an empty body (archive-cdx.js); that is an answer, not an outage.
+    const txt = await r.text();
+    return txt.trim() ? JSON.parse(txt) : [];
   } finally { clearTimeout(t); }
 }
 
@@ -84,7 +86,7 @@ async function captureTimestamp(url, which, { fetchJson, onError } = {}) {
       }
       const txt = await r.text();
       if (require('./archive-cdx').classifyArchiveResponse(r.status, txt)) throw require('./archive-cdx').authRequiredError(u);
-      return JSON.parse(txt);
+      return txt.trim() ? JSON.parse(txt) : [];
     } finally { clearTimeout(t); }
   });
   const limit = which === 'earliest' ? '1' : '-1';

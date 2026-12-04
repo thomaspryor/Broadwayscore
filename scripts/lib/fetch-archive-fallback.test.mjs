@@ -24,3 +24,14 @@ test('an index that answers with no rows is still "no archive.org capture"', asy
   const r = await FAF.fetchWithArchiveFallback('https://example.com/a', { fetchPageFn: deadLive, fetchJson: async () => [['timestamp']] });
   assert.match(r.error, /no archive\.org capture$/);
 });
+
+test('an empty CDX body (archive.org\'s "no captures") is no capture, not an outage (default fetcher)', async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = async () => new Response('', { status: 200 });
+  try {
+    const errs = [];
+    assert.deepEqual(await FAF.listCaptureTimestamps('https://example.com/a', { onError: (e) => errs.push(e) }), []);
+    assert.equal(await FAF.latestCaptureTimestamp('https://example.com/a', { onError: (e) => errs.push(e) }), null);
+    assert.deepEqual(errs, []);
+  } finally { globalThis.fetch = real; }
+});

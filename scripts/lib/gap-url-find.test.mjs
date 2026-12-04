@@ -407,3 +407,22 @@ test('BRO-8740: no retry backoff sleeps past the method budget (the query fails 
   assert.deepEqual(slept.filter((ms) => ms >= 5000), [5000]);
   assert.equal(deps.calls, 2);
 });
+
+test('BRO-8740: a caller mid-retry when another opens the breaker stops, and does not double the cool-down', async () => {
+  UF.resetIndexPacing();
+  let t = 0; const breaker = {};
+  let release; const gate = new Promise((r) => { release = r; });
+  // caller A: first try fails, then it sleeps its backoff until B has opened the breaker
+  const depsA = { indexBreaker: breaker, calls: 0, fetchText: async () => { depsA.calls++; throw httpErr(503); } };
+  const a = UF.fetchIndexWithRetry('q', depsA, { baseMs: 1, sleep: () => gate, method: 'COMMON_CRAWL', now: () => t, cooldownMs: 100 });
+  await new Promise((r) => setImmediate(r));
+  const depsB = { indexBreaker: breaker, fetchText: async () => { throw httpErr(503); } };
+  const opt = { ...noWait, now: () => t, method: 'COMMON_CRAWL', cooldownMs: 100 };
+  while (!UF.indexBreakerOpen('COMMON_CRAWL', { breaker, now: () => t })) await UF.fetchIndexWithRetry('q', depsB, opt).catch(() => {});
+  const openUntil = breaker['COMMON_CRAWL:openUntil']; const cool = breaker['COMMON_CRAWL:cooldownMs'];
+  release();
+  await assert.rejects(a, (e) => e.indexDown === true);
+  assert.equal(depsA.calls, 1, 'no further tries once the breaker is open');
+  assert.equal(breaker['COMMON_CRAWL:openUntil'], openUntil);
+  assert.equal(breaker['COMMON_CRAWL:cooldownMs'], cool);
+});
