@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const {
-  castWebSkipReason, validateCastSourceUrl, validateCastPageContext,
+  castWebSkipReason, castSearchLocation, validateCastSourceUrl, validateCastPageContext,
   scoreSerpResult, SERP_MIN_SCORE,
 } = require('../../scripts/lib/cast-extraction-guards.js');
 const { processShow } = require('../../scripts/backfill-cast-web.js');
@@ -115,4 +115,12 @@ test('uncorroborated same-title pages are rejected without tombstoning; matching
     extractCastWithLLM: async () => cast,
   });
   assert.deepEqual(accepted.cast, cast);
+});
+
+test('BRO-5754: cast search places regional and tour shows at their own venue, not New York', () => {
+  assert.equal(castSearchLocation({ category: 'regional', venue: 'Arlekin Players Theatre' }, false), 'Arlekin Players Theatre');
+  assert.equal(castSearchLocation({ category: 'tour', venue: 'Hanover Theatre' }, false), 'Hanover Theatre');
+  assert.equal(castSearchLocation({ category: 'regional' }, false), 'off-broadway new york');
+  assert.equal(castSearchLocation({ category: 'off-broadway', venue: 'The Public' }, false), 'off-broadway new york');
+  assert.equal(castSearchLocation({ category: 'west-end', venue: 'Gielgud' }, true), 'west end london');
 });
