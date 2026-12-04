@@ -29,7 +29,7 @@ const {
 const {
   computeDayRecord, budgetBreaches, llmScoringBreach, computeStreak, renderSnapshot, utcYesterday, rebuildDailyAggregate,
   ledgerFreshnessHours, missingLedgerDays, STALE_HOURS_THRESHOLD, CONTINUITY_WINDOW_DAYS,
-  attributionGaps, attributionWindowVerdict, latencyByProvider,
+  attributionGaps, attributionWindowVerdict, latencyByProvider, ledgerWriteMode,
 } = require('./lib/provider-spend-core');
 const {
   countCallsByProvider, topCallers, creditsByProvider, topCallersByCredits,
@@ -58,15 +58,20 @@ const THRESHOLDS_PATH = path.join(REPO, 'scripts', 'config', 'provider-spend-thr
 const DAILY_AGG = path.join(REPO, 'data', 'audit', 'scraper-spend-daily-agg.jsonl');
 
 if (require.main === module && hasHelpFlag(process.argv)) {
-  console.log('Usage: node scripts/check-provider-spend.js [--dry-run] [--day=YYYY-MM-DD]\n'
+  console.log('Usage: node scripts/check-provider-spend.js [--dry-run] [--write-local] [--day=YYYY-MM-DD]\n'
     + 'Daily scraping-spend reconciliation against provider billing APIs.\n'
     + 'Default day is YESTERDAY (UTC) — the last COMPLETE day. Reconciling the\n'
     + 'in-progress day would permanently record a few-hours-old partial figure.\n'
-    + 'Writes data/audit/provider-spend-daily.jsonl + provider-spend-snapshot.json.');
+    + 'Writes data/audit/provider-spend-daily.jsonl + provider-spend-snapshot.json\n'
+    + '+ scraper-spend-daily-agg.jsonl ONLY in GitHub Actions. Outside CI it is\n'
+    + 'read-only (as --dry-run) unless --write-local is passed (BRO-8758: a local\n'
+    + 'write blocks every Mac launchd job\'s code sync).');
   process.exit(0);
 }
 
-const DRY_RUN = process.argv.includes('--dry-run');
+// BRO-8758: outside GitHub Actions this is read-only unless --write-local.
+const WRITE_MODE = ledgerWriteMode({ argv: process.argv, env: process.env });
+const DRY_RUN = !WRITE_MODE.write;
 const dayArg = (process.argv.find((a) => a.startsWith('--day=')) || '').slice(6);
 const DAY = /^\d{4}-\d{2}-\d{2}$/.test(dayArg) ? dayArg : utcYesterday();
 
@@ -303,7 +308,9 @@ async function main() {
   }
 
   if (DRY_RUN) {
-    console.log('[provider-spend] --dry-run: no writes, no alerts');
+    console.log(WRITE_MODE.reason === 'local-read-only'
+      ? '[provider-spend] not in GitHub Actions: read-only, no writes, no alerts (pass --write-local to write data/audit; BRO-8758)'
+      : '[provider-spend] --dry-run: no writes, no alerts');
     return;
   }
 

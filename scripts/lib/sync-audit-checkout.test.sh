@@ -548,6 +548,54 @@ else
   echo "PASS[17]: rewritten and stray .pyc files are cleared and the sync recovers ($rc17)"
 fi
 
+# --- Case 18 (BRO-8758): locally-rewritten CI-single-writer aggregate + origin
+# moved it → backed up, reset to HEAD, fast-forwards (was: dirty-jsonl-ledger
+# refusal on every launchd tick until a human reset it). ---
+O18="$TMP/o18"; C18="$TMP/c18"
+setup_pair "$O18" "$C18"
+printf '{"day":"2026-12-01","total":1}\n' > "$C18/data/audit/provider-spend-daily.jsonl"
+git -C "$C18" add -A && git -C "$C18" commit -q -m "track spend agg" && git -C "$C18" push -q origin main
+V18="$TMP/via18"; git clone -q -b main "$O18" "$V18"
+git -C "$V18" config user.email ci@ci.ci; git -C "$V18" config user.name ci
+printf '{"day":"2026-12-01","total":1}\n{"day":"2026-12-02","total":2}\n' > "$V18/data/audit/provider-spend-daily.jsonl"
+git -C "$V18" commit -q -am "ci: spend"; git -C "$V18" push -q origin main; rm -rf "$V18"
+printf '{"day":"2026-12-01","total":1}\n{"day":"2026-12-02","total":999,"local":true}\n' > "$C18/data/audit/provider-spend-daily.jsonl"
+out18=$(SYNC_TAG=case18 bash "$LIB" "$C18" 2>&1); rc18=$?
+bak18="$C18/.git/sync-ledger-backups/data%audit%provider-spend-daily.jsonl.last-discarded"
+if [ "$rc18" -ne 0 ]; then
+  echo "FAIL[18]: expected recovery, got $rc18. Output:"; echo "$out18"; fail=1
+elif [ "$(git -C "$C18" rev-parse HEAD)" != "$(git -C "$C18" rev-parse origin/main)" ]; then
+  echo "FAIL[18]: expected HEAD at origin/main"; fail=1
+elif [ -n "$(git -C "$C18" status --porcelain)" ]; then
+  echo "FAIL[18]: expected a clean tree, got: $(git -C "$C18" status --porcelain)"; fail=1
+elif ! grep -q '"local":true' "$bak18" 2>/dev/null; then
+  echo "FAIL[18]: expected the discarded local copy backed up at $bak18"; fail=1
+else
+  echo "PASS[18]: dirty CI-single-writer aggregate is backed up, reset, and the sync fast-forwards ($rc18)"
+fi
+
+# --- Case 18b (BRO-8758 review): same shape, but a data/audit .jsonl is staged
+# as deleted — a rename could have moved real rows, so the aggregate is NOT
+# reset and the sync still refuses. ---
+O18b="$TMP/o18b"; C18b="$TMP/c18b"
+setup_pair "$O18b" "$C18b"
+printf '{"day":"2026-12-01","total":1}\n' > "$C18b/data/audit/provider-spend-daily.jsonl"
+git -C "$C18b" add -A && git -C "$C18b" commit -q -m "track spend agg" && git -C "$C18b" push -q origin main
+V18b="$TMP/via18b"; git clone -q -b main "$O18b" "$V18b"
+git -C "$V18b" config user.email ci@ci.ci; git -C "$V18b" config user.name ci
+printf '{"day":"2026-12-02","total":2}\n' >> "$V18b/data/audit/provider-spend-daily.jsonl"
+git -C "$V18b" commit -q -am "ci: spend"; git -C "$V18b" push -q origin main; rm -rf "$V18b"
+printf '{"day":"2026-12-02","local":true}\n' >> "$C18b/data/audit/provider-spend-daily.jsonl"
+git -C "$C18b" rm -q data/audit/score-history.jsonl
+out18b=$(SYNC_TAG=case18b bash "$LIB" "$C18b" 2>&1); rc18b=$?
+if [ "$rc18b" -eq 0 ]; then
+  echo "FAIL[18b]: expected a refusal with a staged .jsonl deletion, got 0. Output:"; echo "$out18b"; fail=1
+elif ! grep -q '"local":true' "$C18b/data/audit/provider-spend-daily.jsonl"; then
+  echo "FAIL[18b]: expected the local aggregate left untouched"; fail=1
+else
+  echo "PASS[18b]: a staged .jsonl deletion blocks the aggregate reset ($rc18b)"
+fi
+
 if [ "$fail" -ne 0 ]; then
   echo "sync-audit-checkout test: FAILED"; exit 1
 fi

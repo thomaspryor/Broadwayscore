@@ -648,6 +648,46 @@ $LOCK_CHURN
 EOF
 fi
 
+# CI-single-writer aggregates (BRO-8758): data/audit/provider-spend-daily.jsonl
+# and scraper-spend-daily-agg.jsonl are whole-file latest-wins rewrites that
+# only CI (data-health-check.yml) may write; a local run of
+# check-provider-spend.js rewrote them on 2026-12-03, origin moved them too,
+# and this gate refused every launchd sync with dirty-jsonl-ledger for 30+
+# minutes. They are not merge=union, so union recovery cannot take them, and CI
+# recomputes every row from billing APIs, so the local copy is never the only
+# copy. Back it up and reset it to HEAD. The list is the opt-in
+# ciSingleWriterAggregate entries in audit-ledger-merge-attrs.js; the decision
+# is ciAggregateResetPaths() (unit-tested). Skipped when a data/audit .jsonl is
+# staged as deleted/renamed (same query as JSONL_GONE above, recomputed here
+# because that one only runs when a non-jsonl snapshot is dirty): a rename
+# could have moved real rows into one of these paths.
+CI_AGG_JSONL_GONE=$(git diff --cached --name-status -- data/audit/ 2>/dev/null \
+  | awk -F'\t' '$1 ~ /^[RD]/ && $2 ~ /\.jsonl$/ {print $2}')
+if [ -z "$CI_AGG_JSONL_GONE" ]; then
+  CI_AGG_RESET=$(DIRTY="$( (git diff --name-only; git diff --cached --name-only) | sort -u)" \
+    UNTRACKED="$(git ls-files --others --exclude-standard 2>/dev/null)" \
+    OCHANGED="$(git diff --name-only HEAD origin/main 2>/dev/null)" \
+    DECISION_LIB="$SCRIPT_DIR/sync-audit-decision.js" ATTRS_LIB="$SCRIPT_DIR/audit-ledger-merge-attrs.js" node -e '
+      const { ciAggregateResetPaths } = require(process.env.DECISION_LIB);
+      const { CI_SINGLE_WRITER_AGGREGATES } = require(process.env.ATTRS_LIB);
+      const split = (v) => (v || "").split("\n").filter(Boolean);
+      process.stdout.write(ciAggregateResetPaths({ dirtyPaths: split(process.env.DIRTY), untrackedPaths: split(process.env.UNTRACKED), originChangedPaths: split(process.env.OCHANGED), aggregatePaths: CI_SINGLE_WRITER_AGGREGATES }).join("\n"));
+    ') || { echo "::warning::[$TAG] CI aggregate check failed — leaving aggregates alone"; CI_AGG_RESET=""; }
+  if [ -n "$CI_AGG_RESET" ]; then
+    echo "[$TAG] resetting locally-rewritten CI-single-writer aggregate(s) to HEAD (origin moved them; CI recomputes them):"
+    echo "$CI_AGG_RESET" | sed "s/^/[$TAG]   /"
+    while IFS= read -r f; do
+      [ -n "$f" ] || continue
+      mkdir -p "$LEDGER_BACKUP_DIR" 2>/dev/null
+      cp "$f" "$LEDGER_BACKUP_DIR/$(printf '%s' "$f" | tr '/' '%').last-discarded" 2>/dev/null \
+        && echo "[$TAG]   discarded copy kept at $LEDGER_BACKUP_DIR/$(printf '%s' "$f" | tr '/' '%').last-discarded"
+      git checkout HEAD -- "$f" || echo "::error::[$TAG] could not reset $f to HEAD"
+    done <<EOF
+$CI_AGG_RESET
+EOF
+  fi
+fi
+
 # UNTRACKED regenerable snapshots (review finding, task #1563): a crashed
 # prior run can leave a brand-new file under data/audit/ that was never
 # `git add`ed, so `git diff`/`git diff --cached` above never see it. If

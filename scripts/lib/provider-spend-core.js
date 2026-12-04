@@ -731,7 +731,30 @@ function latencyByProvider(rows, day) {
   }).sort((a, b) => a.provider.localeCompare(b.provider) || a.fn.localeCompare(b.fn));
 }
 
+/**
+ * BRO-8758: may this run write data/audit/provider-spend-daily.jsonl,
+ * provider-spend-snapshot.json and scraper-spend-daily-agg.jsonl?
+ *
+ * Those are CI-single-writer, same-day-REPLACE aggregates (data-health-check.yml
+ * is the only writer; audit-ledger-merge-attrs.js keeps them out of
+ * merge=union). A local run on the Mac's main checkout rewrote them, origin
+ * moved them too, and sync-audit-checkout.sh refused every launchd job's code
+ * sync for 30+ minutes (2026-12-03). Outside GitHub Actions the script is
+ * therefore read-only unless the caller opts in with --write-local.
+ *
+ * @param {{argv?: string[], env?: Record<string, string|undefined>}} opts
+ * @returns {{write: boolean, reason: 'dry-run'|'ci'|'write-local'|'local-read-only'}}
+ */
+function ledgerWriteMode({ argv = [], env = {} } = {}) {
+  const args = Array.isArray(argv) ? argv : [];
+  if (args.includes('--dry-run')) return { write: false, reason: 'dry-run' };
+  if ((env || {}).GITHUB_ACTIONS === 'true') return { write: true, reason: 'ci' };
+  if (args.includes('--write-local')) return { write: true, reason: 'write-local' };
+  return { write: false, reason: 'local-read-only' };
+}
+
 module.exports = {
+  ledgerWriteMode,
   latencyByProvider,
   sessionAlertClears,
   attributionGaps,

@@ -1285,7 +1285,9 @@ function checkBatchState() {
  */
 function providerSpendLedgerResult(raw, now = new Date()) {
   const name = 'Data quality: provider spend ledger';
-  const hint = 'node scripts/check-provider-spend.js';
+  // BRO-8758: --dry-run, never a bare run. The ledger is CI-single-writer; a
+  // local write blocks every Mac launchd job's code sync.
+  const hint = 'node scripts/check-provider-spend.js --dry-run';
   if (raw == null) {
     return { name, status: 'warn', message: 'No provider-spend ledger yet (cron not yet run)', hint };
   }

@@ -400,7 +400,32 @@ function lockfileChurnPaths(dirtyPaths = [], untrackedPaths = [], originChangedP
   return out.sort();
 }
 
+/**
+ * BRO-8758: dirty CI-single-writer aggregates the sync may reset to HEAD.
+ *
+ * data/audit/provider-spend-daily.jsonl and scraper-spend-daily-agg.jsonl are
+ * rewritten whole by CI (same-day REPLACE) and are not merge=union, so a local
+ * rewrite that origin also moved made classifyBlock() refuse with
+ * dirty-jsonl-ledger on every tick until a human reset them (2026-12-03, 30+
+ * min of refused launchd syncs). CI recomputes their rows from provider
+ * billing APIs, so the local copy is never the only copy of anything.
+ *
+ * Returns the paths in `aggregatePaths` (audit-ledger-merge-attrs.js
+ * CI_SINGLE_WRITER_AGGREGATES) that are dirty, tracked (not untracked) and
+ * moved by origin/main. A dirty aggregate origin did not move cannot block a
+ * fast-forward and is left alone. Same shape as lockfileChurnPaths().
+ */
+function ciAggregateResetPaths({ dirtyPaths = [], untrackedPaths = [], originChangedPaths = [], aggregatePaths = [] } = {}) {
+  const dirty = new Set(toList(dirtyPaths));
+  const untracked = new Set(toList(untrackedPaths));
+  const originChanged = new Set(toList(originChangedPaths));
+  return [...new Set(toList(aggregatePaths))]
+    .filter((p) => dirty.has(p) && !untracked.has(p) && originChanged.has(p))
+    .sort();
+}
+
 module.exports = {
+  ciAggregateResetPaths,
   localDeltaLines,
   lockfileChurnPaths,
   ffBlockingPaths,

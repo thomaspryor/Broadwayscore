@@ -116,6 +116,8 @@ const EXEMPT_LEDGERS = [
   },
   {
     file: 'data/audit/provider-spend-daily.jsonl',
+    // BRO-8758: sync-audit-checkout.sh resets a dirty local copy to origin.
+    ciSingleWriterAggregate: true,
     reason:
       '2026-08-26 (BRO-2493): check-provider-spend.js\'s writer removes any ' +
       'existing row for today\'s day before appending the fresh one ' +
@@ -127,6 +129,8 @@ const EXEMPT_LEDGERS = [
   },
   {
     file: 'data/audit/scraper-spend-daily-agg.jsonl',
+    // BRO-8758: sync-audit-checkout.sh resets a dirty local copy to origin.
+    ciSingleWriterAggregate: true,
     reason:
       '2026-09-13 (BRO-3202, consolidated with a since-removed duplicate ' +
       'BRO-3092 entry — BRO-3868 what-else sweep found the same file listed ' +
@@ -299,6 +303,17 @@ const EXEMPT_LEDGERS = [
 // Directory-prefix exemptions for audit outputs that gain a new subdirectory per run (BRO-7323).
 const EXEMPT_LEDGER_PREFIXES = ['data/audit/city-hub-dual/'];
 
+// BRO-8758: non-union ledgers whose ONLY legitimate writer is CI and whose
+// writer is a whole-file latest-wins rewrite (same-day REPLACE). A dirty local
+// copy is never data worth keeping (CI recomputes it from provider billing
+// APIs), so sync-audit-checkout.sh backs it up and resets it to HEAD when
+// origin/main moved it, instead of refusing every launchd sync. Opt-in per
+// entry; scripts/lib/sync-audit-checkout.test.mjs pins that every flagged
+// entry is also `single-writer` in core-data-merge-registry.js.
+const CI_SINGLE_WRITER_AGGREGATES = EXEMPT_LEDGERS
+  .filter((e) => e.ciSingleWriterAggregate === true)
+  .map((e) => e.file);
+
 const EXEMPT_LEDGER_PATHS = new Set(EXEMPT_LEDGERS.map((e) => e.file));
 
 function isExemptLedgerPath(file) {
@@ -448,6 +463,7 @@ function findStaleVerifiedUnionPatterns(files) {
 }
 
 module.exports = {
+  CI_SINGLE_WRITER_AGGREGATES,
   perFileUnionDeclarations,
   EXEMPT_LEDGERS,
   EXEMPT_LEDGER_PREFIXES,
