@@ -61,7 +61,12 @@
     "dogstar-off-west-end-2026/cherylmarkosky--cherylmarkosky.json",
     "the-visitors-off-broadway-2026/acsntn--august-cosentino.json",
     "msblackforpresident-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
-    "nero-off-west-end-2026/musical-theatre-review--angela-thomas.json"
+    "nero-off-west-end-2026/musical-theatre-review--angela-thomas.json",
+    "jack-and-the-beanstalk-off-west-end-2026/east-midlands-theatre--philiplowe.json",
+    "fourteen-again-off-west-end-2026/london-theatre-reviews--ltr.json",
+    "jumpers-off-west-end-2026/timeout-london--unknown.json",
+    "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+    "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
   ],
   "failed": [
     "the-heidi-chronicles-2015/abc-news--jennifer-farrar.json",
@@ -154,7 +159,10 @@
       "hamlet-hail-to-the-thief-off-west-end-2026/shinylife--unknown.json",
       "cloud-9-west-end-2026/standard--marianne-calnan-holland.json",
       "cloud-9-west-end-2026/theatre-weekly--unknown.json",
-      "les-miserables-regional-2026/oazis--unknown.json"
+      "les-miserables-regional-2026/oazis--unknown.json",
+      "jack-and-the-beanstalk-off-west-end-2026/east-midlands-theatre--philiplowe.json",
+      "fourteen-again-off-west-end-2026/london-theatre-reviews--ltr.json",
+      "jumpers-off-west-end-2026/timeout-london--unknown.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -185,11 +193,13 @@
       "the-last-victorian-regional-2026/broadwayworld--morgan-musselman.json",
       "desire-under-the-elms-off-west-end-2026/islingtontribune--lucy-popescu.json",
       "desire-under-the-elms-off-west-end-2026/westminsterextra--unknown.json",
-      "a-midsummer-nights-dream-jentes-regional-2026/third-coast-review--unknown.json"
+      "a-midsummer-nights-dream-jentes-regional-2026/third-coast-review--unknown.json",
+      "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+      "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
     ]
   },
   "startTime": "2026-12-04T09:50:05.554Z",
-  "lastProcessed": "nero-off-west-end-2026/musical-theatre-review--angela-thomas.json",
+  "lastProcessed": "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
   "log": [
     {
       "t": "2026-12-04T09:58:06.675Z",
@@ -207,6 +217,17 @@
       "event": "bb-session",
       "session": "66324866",
       "url": "https://bachtrack.com/de_DE/review-samson-dalila-hilley-akhmetshina-metropolitan"
+    },
+    {
+      "t": "2026-12-04T10:43:51.095Z",
+      "event": "bb-session",
+      "session": "c714fa05",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-04T10:43:52.023Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
