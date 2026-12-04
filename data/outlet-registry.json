@@ -3,7 +3,7 @@
     "description": "Canonical outlet registry - ALL scripts must use this for outlet normalization",
     "lastUpdated": "2026-12-04T19:02:34.282Z",
     "version": "2.1.0",
-    "lastChange": "BRO-7702: register standardtopic, deadline-detroit, asbury-park-press, whatsonlive (were collapsed into standard/deadline/ap/whatsonstage); move alias \"app\" from ap to asbury-park-press"
+    "lastChange": "BRO-7702: register asbury-park-press and whatsonlive (were collapsed into ap/whatsonstage); move alias \"app\" from ap to asbury-park-press (standardtopic, deadline-detroit follow once their rows are relabelled)"
   },
   "outlets": {
     "guide4moms": {
@@ -17247,7 +17247,9 @@
     "thestagesofmn": "thestagesofmn",
     "the stages of mn": "thestagesofmn",
     "the stages mn": "thestagesofmn",
-    "stages of mn": "thestagesofmn"
+    "stages of mn": "thestagesofmn",
+    "app": "asbury-park-press",
+    "app.com": "asbury-park-press"
   },
   "lastUpdated": "2026-11-26T23:19:03.960Z",
   "lastChange": "BRO-8415: register Scenestr and MelbourniseMe (AU pilot)"
