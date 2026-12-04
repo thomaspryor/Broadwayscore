@@ -1346,7 +1346,7 @@ async function main() {
       // BRO-8743: nothing matched by title. A "<Show> – <Venue>" headline still names one production: try it
       // loosely against the pool plus still-"announced" shows (Speculations was announced, undated, on its press night).
       if (feedMatched.length === 0 && !viaCensus) {
-        feedMatched = venueHeadlineMatches(headline, [...showPool, ...announcedShows], publishDate).filter(censusOk);
+        feedMatched = venueHeadlineMatches(headline, [...showPool, ...announcedShows], publishDate, { allShows }).filter(censusOk);
         if (feedMatched.length) console.log(`  Venue-headline match (BRO-8743): "${(headline || '').slice(0, 80)}" → ${feedMatched[0].id}`);
       }
       // A mixed review/news feed: a match must also read as a review (BRO-6921 follow-up).

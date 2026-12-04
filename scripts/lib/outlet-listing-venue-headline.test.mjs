@@ -11,7 +11,7 @@ const { venueHeadlineMatches, findMatchingShows } = require('./outlet-listing-he
 // shows.json rows as they stood when the poller read the feed (data repo e56379ab / d0e24ee4).
 const speculations = { id: 'speculations-off-west-end-2026', title: 'Speculations', venue: 'Marylebone Theatre', status: 'announced', openingDate: null, previewsStartDate: null, category: 'off-west-end', market: 'west-end' };
 const flyYouFools = { id: 'fly-you-fools-off-west-end-2026', title: 'Fly You Fools', venue: 'Southwark Playhouse', status: 'open', openingDate: '2026-11-28', previewsStartDate: '2026-11-25', closingDate: '2027-01-16', category: 'off-west-end', market: 'west-end' };
-const ids = (h, shows, pub) => venueHeadlineMatches(h, shows, pub).map((s) => s.id);
+const ids = (h, shows, pub, extra = {}) => venueHeadlineMatches(h, shows, pub, { nowMs: Date.parse(pub || '2026-11-06') + 86400000, ...extra }).map((s) => s.id);
 
 test('the poller calls the fallback, offering announced shows to it', () => {
   const src = fs.readFileSync(new URL('../outlet-listing-poller.js', import.meta.url), 'utf8');
@@ -57,8 +57,8 @@ test('two shows at one house that both qualify: nothing is filed', () => {
   assert.deepEqual(ids('Fly, You Fool – Southwark Playhouse ★★★★', [flyYouFools, twin], '2026-11-29'), []);
 });
 
-test('closed shows and items without a publish date never match', () => {
-  assert.deepEqual(ids('Fly, You Fool – Southwark Playhouse ★★★★', [{ ...flyYouFools, status: 'closed' }], '2026-11-29'), []);
+test('a recently closed show still matches in its run window (the poller page-confirms closed matches); no publish date never matches', () => {
+  assert.deepEqual(ids('Fly, You Fool – Southwark Playhouse ★★★★', [{ ...flyYouFools, status: 'closed' }], '2026-11-29'), [flyYouFools.id]);
   assert.deepEqual(ids('Speculations – Marylebone Theatre ★★★★★', [speculations], null), []);
 });
 
@@ -89,4 +89,21 @@ test('one title, several productions: a market word in the item keeps only that 
   const other = { id: 'other', title: 'Other Show', category: 'regional' };
   assert.deepEqual(ids2([bway, other], h, '/x-broadway-review/'), ['iawl-2026', 'other']);
   assert.deepEqual(ids2([il, ma], h, '/x-broadway-review/'), ['iawl-regional-2025', 'iawl-regional-2026']);
+  // A market word in the title, or a regional review mentioning Broadway, is not a "<market> review" phrase.
+  const bb = { id: 'bb-bway', title: 'Broadway Bound', category: 'broadway' };
+  const bbr = { id: 'bb-reg', title: 'Broadway Bound', category: 'regional' };
+  assert.deepEqual(ids2([bb, bbr], 'Broadway Bound – Walnut Street Theatre review', '/broadway-bound-walnut-street/'), ['bb-bway', 'bb-reg']);
+  assert.deepEqual(ids2([bway, il], 'It’s a Wonderful Life: A Live Radio Play, heading to Broadway, charms Glenview', '/iawl-glenview-review/'), ['iawl-2026', 'iawl-regional-2025']);
+  // A non-ASCII hyphen in "Off‑Broadway review" is still off-Broadway, not Broadway.
+  assert.deepEqual(ids2([bway, ob], 'A Live Radio Play (Off\u2011Broadway review)', '/x/'), ['x-ob']);
+});
+
+test('undated announced show: needs a review signal, a recent item, and no other row of the title at that house', () => {
+  const h = 'Speculations – Marylebone Theatre ★★★★★';
+  assert.deepEqual(ids('Speculations – Marylebone Theatre press release', [speculations], '2026-11-05'), []);
+  assert.deepEqual(ids('Speculations – Marylebone Theatre', [speculations], '2026-11-05'), []);
+  assert.deepEqual(ids(h, [speculations], '2026-11-05', { nowMs: Date.parse('2026-12-20') }), []);
+  const earlierRun = { ...speculations, id: 'speculations-off-west-end-2024', status: 'closed', openingDate: '2024-03-01', closingDate: '2024-04-01' };
+  assert.deepEqual(ids(h, [speculations], '2026-11-05', { allShows: [speculations, earlierRun] }), []);
+  assert.deepEqual(ids('Speculations review – Marylebone Theatre', [speculations], '2026-11-05'), []); // not the <Show> – <Venue> shape
 });

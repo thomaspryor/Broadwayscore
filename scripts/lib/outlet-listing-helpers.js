@@ -260,14 +260,25 @@ function headlineIsTitleAtVenue(headline, show, { loose = false } = {}) {
 //  - Fly You Fools (Southwark Playhouse, 2026-11-29) was headlined "Fly, You Fool": `loose` title equality.
 // A running show still needs the run window; an announced show with dates needs it too. The result is
 // used only when exactly one show qualifies, so a house running two near-titled shows files nothing.
-function venueHeadlineMatches(headline, shows, publishDate) {
-  if (!headline || !publishDate || Number.isNaN(toDateMs(publishDate))) return [];
+const UNDATED_ANNOUNCED_MAX_AGE_DAYS = 14;
+const REVIEW_SIGNAL_RE = /[★☆]|\breview(?:s|ed)?\b|\b[1-5]\s*(?:\/|out of)\s*5\b|\bstars?\b/i;
+function venueHeadlineMatches(headline, shows, publishDate, { allShows = shows, nowMs = Date.now() } = {}) {
+  const pub = toDateMs(publishDate);
+  if (!headline || Number.isNaN(pub)) return [];
   const hits = (shows || []).filter((show) => {
-    if (!show || show.status === 'closed') return false;
+    if (!show) return false;
     const announced = show.status === 'announced';
     if (!headlineIsTitleAtVenue(headline, show, { loose: !announced })) return false;
     const dated = !!(show.previewsStartDate || show.openingDate);
-    return announced && !dated ? true : publishedInRunWindow(show, publishDate);
+    if (!announced || dated) return publishedInRunWindow(show, publishDate);
+    // Undated announced row: nothing pins the item to THIS production, so ask for more. The headline must
+    // read as a review, the item must be recent, and no other row (any status, a closed earlier run
+    // included) may carry the same title at the same house (a return engagement would take its reviews).
+    if (!REVIEW_SIGNAL_RE.test(String(headline))) return false;
+    if (pub < nowMs - UNDATED_ANNOUNCED_MAX_AGE_DAYS * DAY_MS || pub > nowMs + 2 * DAY_MS) return false;
+    const norm = hyphenSpaced(show.title);
+    return !(allShows || []).some((o) => o && o !== show && o.id !== show.id
+      && hyphenSpaced(o.title) === norm && sharesVenueForm(o, show));
   });
   return hits.length === 1 ? hits : [];
 }
@@ -276,16 +287,18 @@ function venueHeadlineMatches(headline, shows, publishDate) {
 // Play" and two regional companies of it) files under all of them unless the item says which. A headline or slug
 // that names a market ("(Broadway review)", "/off-broadway-review/", "West End") keeps only that market's
 // productions. Different titles (a roundup), or no market word, or no production in the named market: unchanged.
+// The market word must head a "<market> review" phrase ("(Broadway review)", "/off-broadway-review/"): a bare
+// word can be part of the title (Broadway Bound) or a regional review's "heading to Broadway".
 const MARKET_WORDS = [
-  { re: /\boff[\s-]+broadway\b/i, ok: (s) => s.category === 'off-broadway' },
-  { re: /(?<!off[\s-]{1,3})\bbroadway\b/i, ok: (s) => s.category === 'broadway' },
-  { re: /\bwest[\s-]+end\b/i, ok: (s) => s.market === 'west-end' || s.category === 'west-end' || s.category === 'off-west-end' },
+  { re: /\boff[\s-]+broadway[\s-]+review/i, ok: (s) => s.category === 'off-broadway' },
+  { re: /(?<!off[\s-]{1,3})\bbroadway[\s-]+review/i, ok: (s) => s.category === 'broadway' },
+  { re: /\bwest[\s-]+end[\s-]+review/i, ok: (s) => s.market === 'west-end' || s.category === 'west-end' || s.category === 'off-west-end' },
 ];
 function preferNamedMarket(shows, headline, urlSlug) {
   if (!Array.isArray(shows) || shows.length < 2) return shows;
   const titles = new Set(shows.map((s) => hyphenSpaced(String(s.title || '').replace(/[_/]+/g, ' '))));
   if (titles.size !== 1) return shows;
-  const text = `${decodeEntities(String(headline || ''))} ${String(urlSlug || '').replace(/[-_/.]+/g, ' ')}`;
+  const text = `${decodeEntities(String(headline || ''))} ${String(urlSlug || '').replace(/[-_/.]+/g, ' ')}`.replace(/[\u2010-\u2015]/g, '-');
   const named = MARKET_WORDS.filter((m) => m.re.test(text));
   if (named.length !== 1) return shows;
   const kept = shows.filter(named[0].ok);
