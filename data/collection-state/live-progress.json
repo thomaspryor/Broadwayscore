@@ -1,32 +1,59 @@
 {
-  "updatedAt": "2026-12-04T16:42:26.939Z",
-  "processed": 18,
-  "failed": 3,
-  "successRate": "85.7%",
+  "updatedAt": "2026-12-04T17:08:26.120Z",
+  "processed": 64,
+  "failed": 46,
+  "successRate": "58.2%",
   "tierBreakdown": {
-    "playwright": 17,
+    "playwright": 54,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 3,
     "directCookies": 0,
-    "scrapingdog": 1,
+    "scrapingdog": 6,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "archiveToday": 7,
+    "archive": 4
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 4,
   "recentActivity": [
     {
-      "t": "2026-12-04T15:34:28.502Z",
+      "t": "2026-12-04T16:39:41.909Z",
       "event": "bb-session",
-      "session": "47967712",
-      "url": "https://bachtrack.com/de_DE/review-samson-dalila-hilley-akhmetshina-metropolitan"
+      "session": "41b40226",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
     },
     {
-      "t": "2026-12-04T16:42:00.987Z",
+      "t": "2026-12-04T16:39:42.891Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-04T16:40:30.459Z",
       "event": "bb-session",
-      "session": "51d3d164",
-      "url": "https://bachtrack.com/de_DE/review-samson-dalila-hilley-akhmetshina-metropolitan"
+      "session": "03ecbd7f",
+      "url": "https://www.nytimes.com/2026/11/28/theater/jungle-book-national-theatre-indhu-ru"
+    },
+    {
+      "t": "2026-12-04T16:40:31.396Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-04T16:48:47.654Z",
+      "event": "bb-session",
+      "session": "1cdf25f9",
+      "url": "https://www.nytimes.com/theater/eurotrash-young-vic-london-review"
+    },
+    {
+      "t": "2026-12-04T16:48:48.600Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-04T17:02:39.803Z",
+      "event": "bb-session",
+      "session": "a9963c19",
+      "url": "https://littlelondonwhispers.substack.com/p/london-theatre-review-hay-fever"
     }
   ]
 }
