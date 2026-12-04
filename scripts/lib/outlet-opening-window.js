@@ -36,7 +36,10 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // the latest publishing day and the daily poller runs at 6am ET, before that day's posts, so a day-4+ review was read
 // by no feed run: Other Bodies (opened 2026-11-23, posted 12-02, +9d) and The Visitors (11-09, posted 11-19, +10d)
 // came in by the sweep or a later gather.
-const LATE_PUBLISHER_WINDOW_DAYS = { 'one-minute-critic': 10, londontheatre1: 10, 'front-row-center': 10, 'lighting-and-sound-america': 14 };
+// Theater Scene (cousin, same class): 260 reviews since 2025-06, median day 8, p75 day 15. Its feed reaches back ~18
+// days so the daily run reads it, but up to a day late: The Morbs, Parcel from America, Tristan & Yseult and 2:22 A
+// Ghost Story were all found by the sweep 2.6-6.4 days after press night, past the 0-3 day window.
+const LATE_PUBLISHER_WINDOW_DAYS = { 'one-minute-critic': 10, londontheatre1: 10, 'front-row-center': 10, 'lighting-and-sound-america': 14, 'theater-scene': 14 };
 // Markets with a press night. Tours and regional stops have none (BRO-4724).
 const WINDOW_CATEGORIES = new Set(['broadway', 'off-broadway', 'west-end', 'off-west-end']);
 const WINDOW_STRATEGIES = new Set(['rss', 'sitemap', 'listing-html', 'wp-api']);

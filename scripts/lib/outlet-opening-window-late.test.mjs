@@ -81,3 +81,15 @@ test('lighting-and-sound-america window ends after 14 days', () => {
   const t = Date.parse('2026-12-08T12:00:00Z'); // day 15
   assert.equal(ow.selectLateWindowShows([show], t).length, 0);
 });
+
+// Cousin: Theater Scene posted 2:22 A Ghost Story (opened 2026-11-05) after the 0-3 day window; the sweep found it
+// 2026-11-12 11:58 UTC. Reverting theater-scene in LATE_PUBLISHER_WINDOW_DAYS fails this.
+test('theater-scene is polled and matched at +6 days (BRO-7436 cousin)', () => {
+  const show = { id: '222-a-ghost-story-off-broadway-2026', category: 'off-broadway', openingDate: '2026-11-05' };
+  const t = Date.parse('2026-11-11T18:00:00Z');
+  const win = ow.selectWindowShows([show], t);
+  const late = ow.selectLateWindowShows([show], t);
+  assert.equal(win.length, 0);
+  assert.deepEqual(ow.lateOutletsToPoll(late, { 'theater-scene': { strategy: 'rss', url: 'https://www.theaterscene.net/feed/' } }, {}), ['theater-scene']);
+  assert.deepEqual(ow.poolForOutlet('theater-scene', win, late, t).map((s) => s.id), [show.id]);
+});
