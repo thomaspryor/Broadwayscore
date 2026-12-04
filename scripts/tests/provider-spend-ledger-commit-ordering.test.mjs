@@ -159,6 +159,6 @@ test('BRO-8758: dirty provider-spend-daily.jsonl + origin moved it -> sync fast-
     assert.equal(baks.length, 1, `expected one backup, got ${baks}`);
     assert.match(fs.readFileSync(path.join(bakDir, baks[0]), 'utf8'), /"local":true/);
   } finally {
-    fs.rmSync(tmp, { recursive: true, force: true });
+    fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 });
