@@ -136,8 +136,9 @@ test('only deterministic evidence repairs a link; a failed or soft-blocked page 
   const src = readFileSync(new URL('../enrich-stubhub-prices.js', import.meta.url), 'utf8');
   // not-event-page (home/queue/error page) must not rewrite the link
   assert.match(src, /if \(verdict\.verdict === 'other-act'\) repairWrongLink\(/);
-  // only a currency mismatch clears a stored price (no night-to-night flapping)
-  assert.match(src, /const clearable = reason === 'wrong-currency' && shLink\.priceFrom != null;/);
+  // only clearsStoredPrice() clears a stored price: a currency mismatch, or a
+  // West End page with no GBP price (never re-set, so no night-to-night flapping)
+  assert.match(src, /const clearable = clearsStoredPrice\(show\.market, reason\) && shLink\.priceFrom != null;/);
   // a bounded number of rewrites per run
   assert.match(src, /const MAX_REPAIRS_PER_RUN = \d+;/);
 });
