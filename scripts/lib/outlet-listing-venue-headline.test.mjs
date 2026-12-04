@@ -73,3 +73,20 @@ test('RSS and Atom headlines arrive entity-decoded (The Recs writes the dash as 
   const atom = `<feed><entry><title>Dogstar &#8211; Hampstead Theatre</title><link rel="alternate" href="https://x.example/d/"/><published>2026-11-10T08:16:59Z</published></entry></feed>`;
   assert.equal(parseRssFeed(atom, '2026-11-01')[0].headline, 'Dogstar – Hampstead Theatre');
 });
+
+test('one title, several productions: a market word in the item keeps only that market (radio play, culturesauce 2026-11-23)', () => {
+  const { preferNamedMarket } = require('./outlet-listing-helpers.js');
+  const bway = { id: 'iawl-2026', title: 'It’s A Wonderful Life: A Live Radio Play', category: 'broadway', market: 'broadway' };
+  const il = { id: 'iawl-regional-2025', title: "It's a Wonderful Life - A Live Radio Play", category: 'regional', market: 'regional' };
+  const ma = { id: 'iawl-regional-2026', title: 'It’s a Wonderful Life: A Live Radio Play', category: 'regional', market: 'regional' };
+  const ob = { id: 'x-ob', title: 'It’s a Wonderful Life: A Live Radio Play', category: 'off-broadway', market: 'broadway' };
+  const h = '‘It’s a Wonderful Life: A Live Radio Play’ is a carb-free holiday treat (Broadway review)';
+  const ids2 = (shows, hl, slug) => preferNamedMarket(shows, hl, slug).map((s) => s.id);
+  assert.deepEqual(ids2([bway, il, ma], h, '/its-a-wonderful-life-radio-play-broadway-review/'), ['iawl-2026']);
+  assert.deepEqual(ids2([bway, ob], 'A Live Radio Play', '/its-a-wonderful-life-off-broadway-review/'), ['x-ob']);
+  // No market word, two different titles, or no production in the named market: unchanged.
+  assert.deepEqual(ids2([bway, il, ma], 'It’s a Wonderful Life: A Live Radio Play review', '/iawl/'), ['iawl-2026', 'iawl-regional-2025', 'iawl-regional-2026']);
+  const other = { id: 'other', title: 'Other Show', category: 'regional' };
+  assert.deepEqual(ids2([bway, other], h, '/x-broadway-review/'), ['iawl-2026', 'other']);
+  assert.deepEqual(ids2([il, ma], h, '/x-broadway-review/'), ['iawl-regional-2025', 'iawl-regional-2026']);
+});

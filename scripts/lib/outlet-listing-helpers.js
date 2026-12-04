@@ -272,6 +272,26 @@ function venueHeadlineMatches(headline, shows, publishDate) {
   return hits.length === 1 ? hits : [];
 }
 
+// BRO-8743: one item matching several productions of ONE title (the Broadway "It's a Wonderful Life: A Live Radio
+// Play" and two regional companies of it) files under all of them unless the item says which. A headline or slug
+// that names a market ("(Broadway review)", "/off-broadway-review/", "West End") keeps only that market's
+// productions. Different titles (a roundup), or no market word, or no production in the named market: unchanged.
+const MARKET_WORDS = [
+  { re: /\boff[\s-]+broadway\b/i, ok: (s) => s.category === 'off-broadway' },
+  { re: /(?<!off[\s-]{1,3})\bbroadway\b/i, ok: (s) => s.category === 'broadway' },
+  { re: /\bwest[\s-]+end\b/i, ok: (s) => s.market === 'west-end' || s.category === 'west-end' || s.category === 'off-west-end' },
+];
+function preferNamedMarket(shows, headline, urlSlug) {
+  if (!Array.isArray(shows) || shows.length < 2) return shows;
+  const titles = new Set(shows.map((s) => hyphenSpaced(String(s.title || '').replace(/[_/]+/g, ' '))));
+  if (titles.size !== 1) return shows;
+  const text = `${decodeEntities(String(headline || ''))} ${String(urlSlug || '').replace(/[-_/.]+/g, ' ')}`;
+  const named = MARKET_WORDS.filter((m) => m.re.test(text));
+  if (named.length !== 1) return shows;
+  const kept = shows.filter(named[0].ok);
+  return kept.length ? kept : shows;
+}
+
 // A book review names the musical's title or characters without being about
 // the stage show (1 Minute Critic's "'Galinda: A Charmed Childhood' book
 // review" landed on both Wicked entries, BRO-4656). Only the explicit "book
@@ -1145,6 +1165,7 @@ module.exports = {
   findMatchingShows,
   venueHeadlineMatches,
   headlineIsTitleAtVenue,
+  preferNamedMarket,
   findPageConfirmCandidates,
   titleLedHeadline,
   itemReadsAsReview,

@@ -65,6 +65,7 @@ const censusListing = require('./lib/outlet-listing-census');
 const {
   findMatchingShows,
   venueHeadlineMatches,
+  preferNamedMarket,
   findPageConfirmCandidates,
   itemReadsAsReview,
   headlineLooksLikeNews,
@@ -1341,7 +1342,7 @@ async function main() {
       const urlSlug = (() => { try { return new URL(url).pathname; } catch { return url; } })();
       const outletCfg = WP_API_CONFIG[outletId] || OUTLET_STRATEGY_CONFIG[outletId] || {};
       const fromFeed = !viaSerp && !itemViaSerp;
-      let feedMatched = findMatchingShows(headline, urlSlug, showPool, description, { publishDate }).filter(censusOk);
+      let feedMatched = preferNamedMarket(findMatchingShows(headline, urlSlug, showPool, description, { publishDate }), headline, urlSlug).filter(censusOk);
       // BRO-8743: nothing matched by title. A "<Show> – <Venue>" headline still names one production: try it
       // loosely against the pool plus still-"announced" shows (Speculations was announced, undated, on its press night).
       if (feedMatched.length === 0 && !viaCensus) {
