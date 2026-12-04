@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const d = require('../../scripts/lib/opening-night-lane/discovery.js');
+const ls = require('../../scripts/lib/opening-night-lane/lane-sources.js');
 
 const SHOW = { id: 'a-few-good-men-2026', title: 'A Few Good Men', category: 'broadway' };
 const FEED = 'https://www.jkstheatrescene.com/feeds/posts/default?alt=rss';
@@ -14,6 +15,24 @@ const XML = `<rss><channel><item><title>A Few Good Men</title><link>${ITEM}</lin
 const feeds = [{ url: FEED, outletId: 'jks-theatre-scene', name: "JK's Theatre Scene", directOnly: true }];
 
 const networkError = () => Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNRESET' } });
+
+test('Front Row Center 403 gets a rested paid feed read and finds Inter Alia', async () => {
+  const show = { id: 'inter-alia-2026', title: 'Inter Alia', category: 'broadway' };
+  const feed = ls.laneFeeds(show).find(f => f.outletId === 'front-row-center');
+  const item = 'https://thefrontrowcenter.com/2026/12/inter-alia/';
+  const xml = `<rss><channel><item><title>Inter Alia</title><link>${item}</link><pubDate>Tue, 01 Dec 2026 12:00:00 GMT</pubDate></item></channel></rss>`;
+  const calls = [];
+  const fetchText = async (url, opts) => {
+    calls.push(opts.directOnly ? 'direct' : 'paid');
+    if (opts.directOnly) throw new Error('Direct fetch failed: 403');
+    return xml;
+  };
+  const adapter = d.rssAdapter({ feeds: [feed] });
+  const out = await adapter.discover({ show, fetchText });
+  assert.ok(out.some(r => r.url === item));
+  await adapter.discover({ show, fetchText });
+  assert.deepEqual(calls, ['direct', 'paid', 'direct']);
+});
 
 function fetcher(direct) {
   const calls = [];
