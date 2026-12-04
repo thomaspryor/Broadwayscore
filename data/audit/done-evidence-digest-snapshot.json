@@ -1,46 +1,46 @@
 {
-  "generatedAt": "2026-12-03T01:27:58.515Z",
-  "bannerText": "125/141 Done(14d) verified on main · 3 FAILED · 0 vacuous · 11 stuck-but-done",
+  "generatedAt": "2026-12-04T03:39:44.302Z",
+  "bannerText": "159/180 Done(14d) verified on main · 6 FAILED · 0 vacuous · 8 stuck-but-done · 1 mis-armed, needs re-arming (BRO-8669)",
   "items": [
     {
+      "title": "FAILED BRO-6280 — Corpus drift: duplicate SHOW entries in shows.json (baseline-diff)",
+      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:duplicate-shows\" still firing — open, last fired 2026-12-03T14:47:00.836Z (12.9h ago, within 168h)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-6280/corpus-drift-duplicate-show-entries-in-showsjson-baseline-diff"
+    },
+    {
+      "title": "FAILED BRO-5989 — SEO: A/B a higher related-shows row on show pages (85% of search landers view one page)",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/live/related-shows-ab-sample.test.mjs",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-5989/seo-ab-a-higher-related-shows-row-on-show-pages-85percent-of-search"
+    },
+    {
+      "title": "FAILED BRO-8688 — Weekly growth brief email: one explained report with charts replaces four",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/growth-brief-cutover.test.mjs",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8688/weekly-growth-brief-email-one-explained-report-with-charts-replaces"
+    },
+    {
       "title": "FAILED BRO-8422 — BSC Daily: Data quality: missed opening-night broadcasts",
-      "detail": "[check-health-row-absent] FAIL: \"Data quality: missed opening-night broadcasts\" still listed in the 2026-12-03T00:40:23.608Z health snapshot",
+      "detail": "[check-health-row-absent] FAIL: \"Data quality: missed opening-night broadcasts\" still listed in the 2026-12-04T02:51:03.402Z health snapshot",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8422/bsc-daily-data-quality-missed-opening-night-broadcasts"
     },
     {
-      "title": "FAILED BRO-7855 — Live-data test failing: reviews.json: no NEW critic page split by a byline spelling variant (tests/unit/critic-spelling-duplicates-live-data.test.mjs)",
-      "detail": "not ok: reviews.json: no NEW critic page split by a byline spelling… | first failure: Expected values to be strictly deep-equal:",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7855/live-data-test-failing-reviewsjson-no-new-critic-page-split-by-a"
+      "title": "FAILED BRO-7973 — BSC Daily: Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
+      "detail": "[check-health-row-absent] FAIL: \"Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.\" still listed in the 2026…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-7973/bsc-daily-live-data-test-failing-no-unreviewed-cross-outlet"
     },
     {
       "title": "FAILED BRO-7610 — Corpus drift: one Show Score URL mapped to 2+ showIds (baseline-diff)",
-      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:show-score-urls\" still firing — open, last fired 2026-12-02T10:52:07.182Z (14.6h ago, within 168h)",
+      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:show-score-urls\" still firing — open, last fired 2026-12-03T14:47:00.862Z (13.0h ago, within 168h)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-7610/corpus-drift-one-show-score-url-mapped-to-2-showids-baseline-diff"
     },
     {
-      "title": "STUCK BRO-8625 — adriana-mater-english-national-opera-west-end-2026: 1 real review(s) the servers cannot fetch",
+      "title": "STUCK BRO-7102 — Main stays red too long: escalation that dispatches, auto-revert of breaking landings, per-spec E2E signatures, deduped filing, cause tags",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8625/adriana-mater-english-national-opera-west-end-2026-1-real-reviews-the"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-7102/main-stays-red-too-long-escalation-that-dispatches-auto-revert-of"
     },
     {
-      "title": "STUCK BRO-8609 — Conclude related-shows-position A/B: owner chose control, remove row + monitor",
+      "title": "STUCK BRO-8739 — P1: review-text backlog needs a full link-search sweep (2,123 of 2,685 older reviews never searched; nightly pace = 30+ nights before any can be closed)",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8609/conclude-related-shows-position-ab-owner-chose-control-remove-row"
-    },
-    {
-      "title": "STUCK BRO-8565 — Data audit failing: Run autoclear-vs-ensemble corpus test (needs review-texts)",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8565/data-audit-failing-run-autoclear-vs-ensemble-corpus-test-needs-review"
-    },
-    {
-      "title": "STUCK BRO-8466 — commercial-pending-indecent-2017 — recoupment claim needs review",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8466/commercial-pending-indecent-2017-recoupment-claim-needs-review"
-    },
-    {
-      "title": "STUCK BRO-8465 — commercial-pending-moulin-rouge — recoupment claim needs review",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8465/commercial-pending-moulin-rouge-recoupment-claim-needs-review"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8739/p1-review-text-backlog-needs-a-full-link-search-sweep-2123-of-2685"
     }
   ],
   "moreCount": 6
