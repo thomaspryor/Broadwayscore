@@ -47,3 +47,14 @@ test('workflows are wired: clock calls the CLI, poller group splits on embargo_s
   assert.match(p, /embargo_shot:/);
   assert.match(p, /group: opening-night-poller-[^\n]*embargo_shot/);
 });
+
+test('queued, cancelled and skipped poller runs do not count as coverage (ship-check)', () => {
+  const emb = Date.parse('2026-12-05T03:00:00Z');
+  const base = { kind: 'es1', showId: 'x-show', embargoMs: emb, nowMs: emb - 60000 };
+  const t = new Date(emb - 5 * 60000).toISOString();
+  const mk = (o) => ({ displayTitle: 'Opening Night Poller \u2014 x-show', createdAt: t, ...o });
+  for (const o of [{ status: 'queued' }, { status: 'completed', conclusion: 'cancelled' }, { status: 'completed', conclusion: 'skipped' }]) {
+    assert.equal(shot.decideEmbargoShot({ ...base, runs: [mk(o)] }).action, 'dispatch', JSON.stringify(o));
+  }
+  assert.equal(shot.decideEmbargoShot({ ...base, runs: [mk({ status: 'in_progress' })] }).action, 'skip');
+});

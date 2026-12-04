@@ -9,7 +9,7 @@ const showId = arg('show'); const kind = arg('kind'); const embargoMs = Date.par
 if (!/^[a-z0-9-]+$/.test(showId) || !lib.isShotKind(kind) || !Number.isFinite(embargoMs)) { console.error('usage: --show=ID --kind=es1|es2 --embargo-at=ISO'); process.exit(2); }
 const gh = (args) => execFileSync('gh', args, { encoding: 'utf8', timeout: 60000 });
 let runs = null;
-try { runs = JSON.parse(gh(['run', 'list', `--workflow=${lib.POLLER_WORKFLOW}`, '--limit', '60', '--json', 'displayTitle,createdAt'])); } catch (e) { console.log(`::warning::could not list poller runs (${e.message.split('\n')[0]})`); }
+try { runs = JSON.parse(gh(['run', 'list', `--workflow=${lib.POLLER_WORKFLOW}`, '--limit', '60', '--json', 'displayTitle,createdAt,startedAt,status,conclusion'])); } catch (e) { console.log(`::warning::could not list poller runs (${e.message.split('\n')[0]})`); }
 const d = lib.decideEmbargoShot({ kind, showId, embargoMs, nowMs: Date.now(), runs, disabled: process.env.EMBARGO_SHOT_DISABLED === 'true' });
 console.log(`embargo shot ${kind} for ${showId}: ${d.action} (${d.reason})`);
 if (d.action !== 'dispatch' || process.argv.includes('--dry-run')) process.exit(0);
