@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const inst = require('./mac-launchd-installer.js');
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OW = 'com.broadwayscore.gap-recovery-opening-window';
 
@@ -54,8 +55,8 @@ test('a foreign label with the same last segment is not a twin', () => {
   assert.deepEqual(plan.install.map((a) => a.label), ['com.broadwayscore.agent']);
 });
 
-test('an unreadable retired config throws instead of meaning "nothing retired"', () => {
-  const bad = path.join(fs.mkdtempSync('/tmp/mli-'), 'mac-retired.json');
+test('an unreadable retired config throws instead of meaning "nothing retired"', (t) => {
+  const bad = path.join(makeTmpDir(t, 'mli-'), 'mac-retired.json');
   fs.writeFileSync(bad, '{not json');
   assert.throws(() => inst.readRetiredLabels(bad));
   fs.writeFileSync(bad, '{"entries": {}}');
@@ -121,8 +122,8 @@ test('applyInstall copies exclusively then bootstraps; a failed bootstrap remove
   assert.equal(inst.outcomeStatus({ done: [], failed: [] }), null);
 });
 
-test('a real copy refuses to overwrite an existing plist', () => {
-  const dir = fs.mkdtempSync('/tmp/mli-');
+test('a real copy refuses to overwrite an existing plist', (t) => {
+  const dir = makeTmpDir(t, 'mli-');
   const src = path.join(dir, 'src.plist');
   fs.writeFileSync(src, 'new');
   fs.writeFileSync(path.join(dir, 'com.a.x.plist'), 'hand-installed');
