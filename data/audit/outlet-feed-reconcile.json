@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T13:04:01.602Z",
+  "generatedAt": "2026-12-04T14:22:17.640Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -117,6 +117,10 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
@@ -137,8 +141,8 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1016,
-  "matchedGaps": 5,
+  "itemsScanned": 1009,
+  "matchedGaps": 6,
   "possibleGaps": 2,
   "gaps": [
     {
@@ -160,6 +164,24 @@
       "publishDate": "2026-12-04"
     },
     {
+      "showId": "fourteen-again-off-west-end-2026",
+      "title": "Fourteen Again",
+      "level": "matched",
+      "outletId": "west-end-best-friend",
+      "url": "https://www.westendbestfriend.co.uk/news/review-fourteen-again-menier-chocolate-factory",
+      "headline": "Review: FOURTEEN AGAIN, Menier Chocolate Factory",
+      "publishDate": "2026-12-04"
+    },
+    {
+      "showId": "jack-and-the-beanstalk-off-west-end-2026",
+      "title": "Jack and The Beanstalk",
+      "level": "matched",
+      "outletId": "theatreandtonic",
+      "url": "https://theatreandtonic.co.uk/blog/jack-and-the-beanstalk-at-hackney-empire-review",
+      "headline": "Jack and the Beanstalk at Hackney Empire Review",
+      "publishDate": "2026-12-04"
+    },
+    {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",
       "level": "matched",
@@ -167,15 +189,6 @@
       "url": "https://www.britishtheatreguide.info/reviews/jack-and-the-be-the-arts-theatr-26269",
       "headline": "Jack and The Beanstalk",
       "publishDate": "2026-12-02"
-    },
-    {
-      "showId": "jack-and-the-beanstalk-off-west-end-2026",
-      "title": "Jack and The Beanstalk",
-      "level": "matched",
-      "outletId": "british-theatre",
-      "url": "https://www.britishtheatreguide.info/reviews/jack-and-the-be-theatre-royal-26258",
-      "headline": "Jack and the Beanstalk",
-      "publishDate": "2026-11-30"
     },
     {
       "showId": "the-jungle-book-west-end-2026",

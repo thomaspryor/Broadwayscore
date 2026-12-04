@@ -1,13 +1,48 @@
 {
-  "generatedAt": "2026-12-04T13:04:01.155Z",
+  "generatedAt": "2026-12-04T14:22:17.189Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 373,
-  "clean": 373,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 371,
+  "defective": 2,
+  "byType": {
+    "score-drift": 2
+  },
+  "shows": [
+    {
+      "showId": "global-majority-off-west-end-2026",
+      "title": "Global Majority",
+      "openingDate": "2026-11-25",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 51.9 vs local 50.7 (Δ1.2)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 3,
+      "deployedCount": 3,
+      "firstDefectAt": "2026-12-04T14:22:12.778Z"
+    },
+    {
+      "showId": "downstate-2026",
+      "title": "Downstate",
+      "openingDate": "2026-11-15",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 86.94 vs local 87.06 (Δ0.12)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 32,
+      "deployedCount": 32,
+      "firstDefectAt": "2026-12-04T14:22:12.778Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
