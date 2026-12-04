@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8399",
   "planId": "ca4f3b75-617d-4781-bfce-ec2c7f71c02b",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-04T20:58:50.100Z",
   "submitter": {
     "name": null,
@@ -24,5 +24,15 @@
         "reason": "audit-standing-coverage --market=west-end lists times-uk under promote (unflagged, clears the bar)"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-04T21:42:31.055Z",
+  "results": [
+    {
+      "action": "outlet-registry-flag",
+      "ok": true,
+      "changed": true,
+      "msg": "times-uk: standingCoverage[west-end] false -> true"
+    }
+  ],
+  "executedIn": "ci"
 }
