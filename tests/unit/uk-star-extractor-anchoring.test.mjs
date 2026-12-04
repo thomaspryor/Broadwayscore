@@ -56,3 +56,27 @@ describe('Daily Mail rating_showbiz gif', () => {
     assert.ok(!r || r.source !== 'dailymail-rating-img');
   });
 });
+
+describe('Self-confirming verdict line beats a headline star run', () => {
+  // The Recs, Kilgallen 2026-12-03: title "★★★★★", verdict "★★★ 3 stars".
+  const recs = 'Drama Off Broadway Kilgallen – York Theatre ★★★★★ By The Recs AG ' +
+    'body of the review, characters two-dimensional. '.repeat(40) +
+    'Murder, politics, and mystery don’t always hit the mark ★★★ 3 stars Kilgallen Tickets ' +
+    'Latest entries Ms. Blakk For President ★★★★★ Waiting For Lefty ★★★★';
+  test('the run confirmed by its own word count is the rating', () => {
+    const r = extractUKStarRating('', recs, 'Kilgallen');
+    assert.equal(r.originalScore, '3/5 stars');
+  });
+  test('words that disagree with the glyphs do not confirm', () => {
+    const r = extractUKStarRating('', 'Title ★★★★ text ★★ 3 stars', 'X');
+    assert.equal(r.originalScore, '4/5 stars');
+  });
+  test('a relayed rating is not confirmation', () => {
+    const r = extractUKStarRating('', 'Title ★★★★☆ review. The Times gave it ★★ 2 stars, unfairly.', 'X');
+    assert.equal(r.originalScore, '4/5 stars');
+  });
+  test('no word count: first run is still read (unchanged)', () => {
+    const r = extractUKStarRating('', 'Title ★★★★ body body', 'X');
+    assert.equal(r.originalScore, '4/5 stars');
+  });
+});

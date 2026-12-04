@@ -1086,6 +1086,29 @@ function pickDailyMailRatingForShow(html, showTitle) {
   return { stars: named[0].stars, source: named[0].gif ? 'dailymail-rating-img' : 'dailymail-css-stars' };
 }
 
+// A ★/☆ run immediately followed by its own count spelled out ("★★★ 3 stars",
+// "★★★★☆ four stars"). Returns a rating only when the words and the filled
+// glyphs agree; relayed ratings ("The Times gave it ★★★★ 4 stars") are skipped.
+const SELF_CONFIRMING_STARS = /((?:[★☆][  ]?){1,5})[  ]*[(\-–—:]?[  ]*(one|two|three|four|five|[1-5])[  ]+stars?\b/gi;
+function findSelfConfirmingStarVerdict(source) {
+  if (!source || !/[★☆]/.test(source)) return null;
+  for (const m of String(source).matchAll(SELF_CONFIRMING_STARS)) {
+    const run = m[1].replace(/\s/g, '');
+    const filled = (run.match(/★/g) || []).length;
+    const empty = (run.match(/☆/g) || []).length;
+    const words = WORD_STAR_NUM[m[2].toLowerCase()];
+    if (!filled || filled !== words) continue;
+    if (empty && filled + empty !== 5) continue;
+    if (isRelayedStarRating(source, m.index)) continue;
+    return {
+      originalScore: `${filled}/5 stars`,
+      normalizedScore: starsToNumeric(filled, 5),
+      source: 'unicode-stars'
+    };
+  }
+  return null;
+}
+
 function extractUKStarRating(html, text, showTitle, opts) {
   html = stripStyleStarGlyphs(html || ''); // BRO-305: icon CSS stars are not a rating
   // 1. Structured data: JSON-LD ("ratingValue": 5) or meta/itemprop ("ratingValue" content="5")
@@ -1284,6 +1307,16 @@ function extractUKStarRating(html, text, showTitle, opts) {
         source: 'word-stars'
       };
     }
+  }
+
+  // 4b. Self-confirming verdict line: a star run followed at once by the same
+  // count in words ("★★★ 3 stars"). The Recs prints the verdict this way while
+  // its headline can carry a different run (Kilgallen 2026-12-03: title
+  // "★★★★★", verdict "★★★ 3 stars", scored 91 instead of a 3-star band).
+  // The spelled-out count confirms which run is the critic's own rating.
+  {
+    const verdict = findSelfConfirmingStarVerdict(text) || findSelfConfirmingStarVerdict(html);
+    if (verdict) return verdict;
   }
 
   // 5. Unicode stars in text or HTML (consecutive or space-separated)
