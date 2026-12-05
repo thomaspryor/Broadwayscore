@@ -359,6 +359,7 @@ function ccViaProxy(url, AC) {
 
 function defaultDeps() {
   return {
+    proxyProbe: UFC.makeProxyProbe({ fetchViaProxy: (u, o) => require('./scraper').fetchWithScrapingBee(u, o) }), // BRO-8810: the one second-IP confirmation before a method is called down
     fetchText: async (url, { timeoutMs = 90000 } = {}) => {
       const AC = require('./archive-cdx');
       const headers = { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) BroadwayScorecard/1.0' };
@@ -441,7 +442,11 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
         if (outOfTime()) { res.error = `${method} method_time_budget`; break; }
         const u = ad(day);
         res.tried.push(u);
-        let xml; try { xml = await deps.fetchText(u, { timeoutMs: clock.deadlineMs != null ? Math.max(1000, Math.min(60000, clock.deadlineMs - Date.now())) : 60000 }); } catch (e) { res.error = `sitemap ${day}: ${e.message}`; continue; }
+        let xml; try { xml = await deps.fetchText(u, { timeoutMs: clock.deadlineMs != null ? Math.max(1000, Math.min(60000, clock.deadlineMs - Date.now())) : 60000 }); } catch (e) {
+          // BRO-8810: classify (one cached proxy confirmation per host) so a blocked sitemap never reads as an outage.
+          let tag = ''; try { const c = await UFC.confirmMethodFailure(`${method}:${new URL(u).host}`, e, { probe: deps.proxyProbe, url: u, cache: failureClassCache }); tag = UFC.classTag(c.cls); } catch (_) { /* unclassified */ }
+          res.error = `sitemap ${day}: ${tag}${e.message}`; continue;
+        }
         for (const loc of parseSitemapLocs(xml)) if (slugTitleScore(loc, title) >= 0.5) res.candidates.push({ url: loc.replace('dailymail.com', 'dailymail.co.uk'), via: day });
       }
     } else if (method === 'WAYBACK_CDX' || method === 'COMMON_CRAWL') {
@@ -475,7 +480,7 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
               // 'partial' summary, so the method alert still sees it. Tag first so the 160-char slice keeps it.
               errors++; if (!e.breakerSkip && !breakerErr) breakerErr = indexDownLabel(method, e);
               res.error = breakerErr || INDEX_SKIP_LABEL; indexStop = true; break;
-            } else { errors++; res.error = e.timeBudget ? `${method} method_time_budget` : `${method} ${e.message}`; continue; }
+            } else { errors++; res.error = e.timeBudget ? `${method} method_time_budget` : `${method} ${(() => { const l = UFC.classifyLocal(e); return l.cls && l.cls !== 'transient' ? UFC.classTag(l.cls) : ''; })()}${e.message}`; continue; }
           }
           res.candidates.push(...(method === 'WAYBACK_CDX' ? parseCdxCandidates(txt, title) : parseCcCandidates(txt, title)));
         }
@@ -580,6 +585,9 @@ const INDEX_BREAKER_LIMIT = 8;
 const INDEX_BREAKER_COOLDOWN_MS = 10 * 60000;
 const INDEX_BREAKER_MAX_COOLDOWN_MS = 60 * 60000;
 const defaultIndexBreaker = {};
+const UFC = require('./url-find-failure-class');
+const failureClassCache = {}; // BRO-8810: method -> last second-IP confirmation
+function resetFailureClassCache() { for (const k of Object.keys(failureClassCache)) delete failureClassCache[k]; }
 function resetIndexBreaker(b = defaultIndexBreaker) { for (const k of Object.keys(b)) delete b[k]; }
 // A query that ran out its time (our timeout, or the archive's own 60s cutoff,
 // a 504) was too heavy, not proof the index is down: narrow queries answered in
@@ -597,7 +605,7 @@ const INDEX_RETRY_BASE_MS = 5000;
 const isHeavyFailure = (e) => !!e && (e.status === 504 || e.name === 'TimeoutError' || e.name === 'AbortError' || (!e.status && /aborted|timeout/i.test(String(e.message || ''))));
 const INDEX_SKIP_LABEL = 'index_down_this_run';
 /** Ledger label for the failure that opened the breaker or a failed cool-down probe (a real failed lookup, not a skip). */
-function indexDownLabel(method, e) { return `[${INDEX_SKIP_LABEL}] ${method} ${e.message}`; }
+function indexDownLabel(method, e) { return `[${INDEX_SKIP_LABEL}] ${method} ${UFC.classTag(e.failureClass)}${e.message}`; }
 function indexDownError() { const e = new Error('index_down_this_run'); e.indexDown = true; e.breakerSkip = true; return e; }
 async function fetchIndexWithRetry(q, deps, { tries = INDEX_TRIES, heavyTries = HEAVY_TRIES, baseMs = INDEX_RETRY_BASE_MS, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), method = null, now = Date.now, cooldownMs = INDEX_BREAKER_COOLDOWN_MS, maxCooldownMs = INDEX_BREAKER_MAX_COOLDOWN_MS, timeoutMs = 90000, deadlineMs = null, budget = null } = {}) {
   // budget: {deadlineMs} shared with the caller, extended by our pacing wait.
@@ -657,6 +665,8 @@ async function fetchIndexWithRetry(q, deps, { tries = INDEX_TRIES, heavyTries = 
         const cool = breaker[coolKey] ? Math.min(breaker[coolKey] * 2, maxCooldownMs) : cooldownMs;
         breaker[coolKey] = cool;
         breaker[openKey] = now() + cool;
+        // BRO-8810: before the breaker says "down", ask a second IP once (cached per method): blocked_us / transient stay honest.
+        try { const c = await UFC.confirmMethodFailure(method, last, { probe: deps && deps.proxyProbe, url: q, cache: failureClassCache }); last.failureClass = c.cls; } catch (_) { /* label stays unclassified */ }
         last.indexDown = true; throw last;
       }
       if (heavy && ++heavySeen >= heavyTries) throw e;
@@ -1177,7 +1187,7 @@ module.exports = {
   fallbackUrlFindSlot,
   probeLedgerRow,
   buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, urlFindDone, URL_FIND_MAX_COMPLETE_PASSES, METHOD_DONE, URL_FIND_POLICY, SERP_POLICY, serpEvidenceTrusted, refusalTrusted, fetchIndexWithRetry, indexDownLabel, INDEX_SKIP_LABEL, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes, INDEX_TRIES, HEAVY_TRIES,
-  resetCcProxy, ccViaProxy, METHODS, URL_FIND_RUN_ORDER, METHOD_BUDGET_MS, methodBudgetMs, indexBreakerOpen, reserveIndexSlot, resetIndexPacing, INDEX_MIN_GAP_MS, indexGapMs, SITEMAP_ADAPTERS, titleTokens, pathWords, slugTitleScore, dateWindow, learnOutletProfile, extractOutboundLinks,
+  resetFailureClassCache, resetCcProxy, ccViaProxy, METHODS, URL_FIND_RUN_ORDER, METHOD_BUDGET_MS, methodBudgetMs, indexBreakerOpen, reserveIndexSlot, resetIndexPacing, INDEX_MIN_GAP_MS, indexGapMs, SITEMAP_ADAPTERS, titleTokens, pathWords, slugTitleScore, dateWindow, learnOutletProfile, extractOutboundLinks,
   rankCandidates, cdxFilterToken, waybackQueries, learnTitleStartDirs, titleStartQueries, yearWindow, parseCdxCandidates, learnSlugTemplates, slugify, sitemapDays,
   parseSitemapLocs, aggregatorFilesFor, runMethod, defaultDeps, commonCrawlQueries, parseCcCandidates, setCcCollections,
 };

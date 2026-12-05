@@ -4,6 +4,7 @@
  * must not pull scraper.js or playwright (tests/unit/morning-digest-action.test.mjs).
  */
 'use strict';
+const FC = require('./url-find-failure-class'); // BRO-8810: pure, no requires of its own
 
 // Statuses a finished method may carry (mirror of gap-url-find METHOD_DONE).
 const METHOD_DONE = new Set(['no_candidates', 'not_applicable', 'candidates_refused']);
@@ -41,15 +42,19 @@ function urlFindMethodErrorRates(rows, { nowMs = Date.now(), hours = 24, thresho
     const errs = (r.detail && r.detail.methodErrors) || {};
     for (const [m, st] of Object.entries(ms)) {
       if (st === 'skipped_paid' || st === 'not_run') continue;
-      const b = by[m] || (by[m] = { method: m, runs: 0, errored: 0, partial: 0, blocked: 0, breakerSkipped: 0, lastError: null });
+      const b = by[m] || (by[m] = { method: m, runs: 0, errored: 0, partial: 0, blocked: 0, breakerSkipped: 0, lastError: null, classes: {} });
       const failed = METHOD_FAIL_STATUS.has(st) || (errs[m] && !METHOD_DONE.has(st));
       if (failed && isBreakerSkip(errs[m])) { b.breakerSkipped++; continue; }
       b.runs++;
       if (failed && st !== 'archive_auth_required' && st !== 'index_ip_blocked' && isMostlyAnswered(errs[m])) { b.partial++; continue; }
-      if (failed) { b.errored++; if (st === 'archive_auth_required' || st === 'index_ip_blocked' || /^(archive_auth_required|index_ip_blocked)/.test(String(errs[m] || ''))) b.blocked = (b.blocked || 0) + 1; b.lastError = errs[m] || st; }
+      if (failed) { b.errored++; if (st === 'archive_auth_required' || st === 'index_ip_blocked' || /^(archive_auth_required|index_ip_blocked)/.test(String(errs[m] || ''))) b.blocked = (b.blocked || 0) + 1; b.lastError = errs[m] || st;
+        const fc = FC.failureClassFromError(errs[m] || st); if (fc) b.classes[fc] = (b.classes[fc] || 0) + 1; }
     }
   }
-  return Object.values(by).map((b) => ({ ...b, rate: b.runs ? b.errored / b.runs : 0 }))
+  // BRO-8810: the dominant failure class names the problem. 'down' only when no class was seen (unconfirmed) or the
+  // second IP failed too; owner text says "blocking us" / "needs login" otherwise.
+  const dominant = (c) => Object.entries(c).sort((a, b) => b[1] - a[1])[0];
+  return Object.values(by).map((b) => { const d = dominant(b.classes); return { ...b, rate: b.runs ? b.errored / b.runs : 0, failureClass: d ? d[0] : null, failureLabel: d ? FC.labelFor(d[0]) : null }; })
     // The 403 is per publisher, so a typed block can sit under 50% across all hosts: any 5+ typed blocks a day alert too.
     // A short dead-index run writes few real rows (opener + a probe per cool-down) but many skips: skips alongside
     // all-failed real lookups prove the outage, so they stand in for the missing runs (reviewer finding, BRO-8542).
