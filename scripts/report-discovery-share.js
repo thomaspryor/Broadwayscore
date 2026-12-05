@@ -80,17 +80,19 @@ async function main() {
   const sinceMs = Date.now() - args.days * 86400000;
   const recent = discoveryShare(files, { sinceMs });
   const all = discoveryShare(files);
-  // Recent window (3d) so the alert clears once callers are fixed; manual-entry is a known hand path; a floor of 5
-  // keeps a few re-fetched old files (textFetchedAt resets on re-fetch) from alerting.
+  // Recent window (3d) so the alert clears once callers are fixed; manual-entry is a known hand path; re-fetched old files (textFetchedAt resets on
+  // re-fetch) are skipped by isNewUncalledIngest (BRO-8377); the floor of 5 is the backstop.
   const recentCutoff = new Date(Date.now() - 3 * 86400000).toISOString();
   const afterEnforcement = files.filter((f) => isNewUncalledIngest(f, { requiredFrom: CALLER_REQUIRED_FROM, recentCutoff }));
+  // Files with no caller and a recent stamp that the predicate skipped (re-fetched old files): shown, never alerted on.
+  const refetchedNoCaller = files.filter((f) => String(f.stamp) >= CALLER_REQUIRED_FROM && String(f.stamp) >= recentCutoff && f.source !== 'manual-entry' && pipelineOf(f).endsWith('(no caller)')).length - afterEnforcement.length;
   const CALLER_ALERT_FLOOR = 5;
   const today = new Date().toISOString().slice(0, 10);
   const history = readLedger().filter((r) => r.date !== today);
   history.push({ date: today, pending });
   const growth = pendingGrowthVerdict(history);
 
-  const report = { date: today, days: args.days, recent, all: { total: all.total, noCaller: all.noCaller, backstop: all.backstop, backstopShare: all.backstopShare }, pending, pendingGrowth: growth, noCallerAfterEnforcement: afterEnforcement.length };
+  const report = { date: today, days: args.days, recent, all: { total: all.total, noCaller: all.noCaller, backstop: all.backstop, backstopShare: all.backstopShare }, pending, pendingGrowth: growth, noCallerAfterEnforcement: afterEnforcement.length, noCallerRefetchedOld: refetchedNoCaller };
   if (args.json) console.log(JSON.stringify(report, null, 2));
   else {
     const pct = (x) => `${(x * 100).toFixed(1)}%`;
@@ -98,7 +100,7 @@ async function main() {
     for (const r of recent.rows.slice(0, 15)) console.log(`  ${String(r.count).padStart(6)}  ${pct(r.share).padStart(6)}  ${r.pipeline}${r.backstop ? '  [backstop]' : ''}`);
     console.log(`All time: ${all.total} files, ${all.noCaller} with no caller (${pct(all.noCaller / all.total)}), ${all.backstop} from backstops (${pct(all.backstopShare)})`);
     console.log(`_pending: ${pending} files; growth check: ${growth.status}${growth.alert ? ` (+${growth.growth} over ${growth.floor})` : ''}`);
-    console.log(`Files stamped since ${CALLER_REQUIRED_FROM} with no caller: ${afterEnforcement.length}`);
+    console.log(`Files first ingested since ${CALLER_REQUIRED_FROM} with no caller: ${afterEnforcement.length} (plus ${refetchedNoCaller} re-fetched older files, not alerted)`);
   }
   if (args.dryRun) return 0;
 
@@ -115,7 +117,7 @@ async function main() {
     await routeAlert({
       conditionKey: 'discovery-caller-missing', disposition: 'digest', severity: 'error', cooldownHours: 24,
       title: `${afterEnforcement.length} review files were ingested with no caller recorded`,
-      description: `Every ingest must name its pipeline; ${afterEnforcement.length} files stamped since ${CALLER_REQUIRED_FROM} have source submit-review-form (or similar) and no ingestSource, so the discovery-share report cannot say who found them.`,
+      description: `Every ingest must name its pipeline; ${afterEnforcement.length} files first ingested since ${CALLER_REQUIRED_FROM} have source submit-review-form (or similar) and no ingestSource, so the discovery-share report cannot say who found them.`,
       hint: 'Find the writer that bypasses scripts/ingest-review-from-url.js --caller (scripts/ingest-caller-guard.test.mjs covers the ingest script spawners).',
     });
   } else resolveCondition('discovery-caller-missing', { reason: 'no uncalled ingests' });
