@@ -1,17 +1,20 @@
 {
-  "updatedAt": "2026-12-05T13:04:31.141Z",
-  "scanned": 5092,
-  "showsWithViolations": 507,
-  "totalViolations": 691,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2026-12-05T23:30:31.445Z",
+  "scanned": 5095,
+  "showsWithViolations": 508,
+  "totalViolations": 692,
+  "newSinceLastRun": 4,
+  "newViolationKeys": [
+    "the-crucible-west-end-2023::standard--nick-curtis.json",
+    "the-way-we-get-by-off-broadway-2015::ew--sara-vilkomerson.json",
+    "the-way-we-get-by-off-broadway-2015::nypost--elisabeth-vincentelli.json",
+    "the-way-we-get-by-off-broadway-2015::usatoday--elysa-gardner.json"
+  ],
   "actionableViolations": 10,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
-  "openActionableCount": 1,
-  "actionableOpen": {
-    "my-fair-lady-regional-2026::thestage--arusa-qureshi.json": "2026-12-01T16:33:10.737Z"
-  },
+  "openActionableCount": 0,
+  "actionableOpen": {},
   "actionableKeys": [
     "schmigadoon-2026::nytimes--jesse-green.json",
     "stranger-things-2024::nytimes--houman-barekat.json",
@@ -157,13 +160,11 @@
     "how-to-succeed-in-business-without-really-trying-2011::usatoday--elysa-gardner.json",
     "ghetto-klown-2011::scheckontheater--frank-scheck.json",
     "good-people-2011::backstage--erik-haagensen.json",
-    "the-importance-of-being-earnest-2011::ap--mark-kennedy.json",
     "the-importance-of-being-earnest-2011::hollywood-reporter--david-rooney.json",
     "the-scottsboro-boys-2010::ny1--roma-torre.json",
     "the-scottsboro-boys-2010::observer--jesse-oxfeld.json",
     "driving-miss-daisy-2010::sfgate--mark-kennedy.json",
     "la-bete-2010::hollywood-reporter--david-rooney.json",
-    "a-life-in-the-theatre-2010::backstage--david-sheward.json",
     "a-life-in-the-theatre-2010::bloomberg--john-simon.json",
     "everyday-rapture-2010::backstage--david-sheward.json",
     "everyday-rapture-2010::ew--thom-geier.json",
@@ -178,7 +179,6 @@
     "red-2010::nydailynews--joe-dziemianowicz.json",
     "looped-2010::wsj--terry-teachout.json",
     "a-behanding-in-spokane-2010::ap--michael-kuchwara.json",
-    "time-stands-still-2010::backstage--david-sheward.json",
     "a-view-from-the-bridge-2010::hollywood-reporter--frank-scheck.json",
     "a-steady-rain-2009::ap--michael-kuchwara.json",
     "burn-the-floor-2009::ew--jennifer-armstrong.json",
@@ -456,6 +456,7 @@
     "brokeback-mountain-west-end-2023::guardian--arifa-akbar.json",
     "groundhog-day-west-end-2023::telegraph--dominic-cavendish.json",
     "patriots-west-end-2023::telegraph--dominic-cavendish.json",
+    "the-crucible-west-end-2023::standard--nick-curtis.json",
     "word-play-west-end-2023::thestage--natasha-tripney.json",
     "the-effect-west-end-2023::thestage--sam-marlowe.json",
     "the-way-old-friends-do-west-end-2023::standard--nick-curtis.json",
@@ -715,7 +716,10 @@
     "marriage-material-off-west-end-2025::times-uk--clive-davis.json",
     "maiden-voyage-off-west-end-2025::guardian--unknown.json",
     "juniper-blood-off-west-end-2025::guardian--arifa-akbar.json",
-    "interview-off-west-end-2025::thestage--dave-fargnoli.json"
+    "interview-off-west-end-2025::thestage--dave-fargnoli.json",
+    "the-way-we-get-by-off-broadway-2015::ew--sara-vilkomerson.json",
+    "the-way-we-get-by-off-broadway-2015::nypost--elisabeth-vincentelli.json",
+    "the-way-we-get-by-off-broadway-2015::usatoday--elysa-gardner.json"
   ],
   "hits": [
     {
@@ -3418,7 +3422,7 @@
       "showId": "baby-its-you-2011",
       "title": "Baby It's You!",
       "openingDate": "2011-04-27",
-      "message": "backstage/David Sheward (backstage--david-sheward.json) SHIPPED but fullText never mentions 'Baby It's You!' (358 chars, textIssues flag set): http://www.backstage.com/bso/reviews-ny-theatre-broadway/baby-it-s-you-1005158932.story\n⚠️  nydailynews/Joe Dziemianowicz (nydailynews--joe-dziemianowicz.json) also too short to assess (0 chars): http://www.nydailynews.com/entertainment/arts/2011/04/28/2011-04-28_baby_its_you_musical_should_capitalize_on_shirelles_songs_drama_but_showtunes_ar.html?r=entertainment/arts",
+      "message": "backstage/David Sheward (backstage--david-sheward.json) SHIPPED but fullText never mentions 'Baby It's You!' (358 chars, textIssues flag set): http://www.backstage.com/bso/reviews-ny-theatre-broadway/baby-it-s-you-1005158932.story",
       "violations": [
         {
           "filename": "backstage--david-sheward.json",
@@ -3698,24 +3702,8 @@
       "showId": "the-importance-of-being-earnest-2011",
       "title": "The Importance of Being Earnest",
       "openingDate": "2011-01-13",
-      "message": "ap/Mark Kennedy (ap--mark-kennedy.json) SHIPPED but fullText never mentions 'The Importance of Being Earnest' (303 chars): http://abcnews.go.com/Entertainment/wireStory?id=12612595&page=3\nhollywood-reporter/David Rooney (hollywood-reporter--david-rooney.json) SHIPPED but fullText never mentions 'The Importance of Being Earnest' (4484 chars, textIssues flag set): http://www.hollywoodreporter.com/review/importance-earnest-theater-review-71658?utm_source=feedburner&utm_medium=feed&utm_campaign=Feed%3A+thr%2Ffilm+%28The+Hollywood+Reporter+-+Movies%29",
+      "message": "hollywood-reporter/David Rooney (hollywood-reporter--david-rooney.json) SHIPPED but fullText never mentions 'The Importance of Being Earnest' (4484 chars, textIssues flag set): http://www.hollywoodreporter.com/review/importance-earnest-theater-review-71658?utm_source=feedburner&utm_medium=feed&utm_campaign=Feed%3A+thr%2Ffilm+%28The+Hollywood+Reporter+-+Movies%29",
       "violations": [
-        {
-          "filename": "ap--mark-kennedy.json",
-          "url": "http://abcnews.go.com/Entertainment/wireStory?id=12612595&page=3",
-          "outletId": "ap",
-          "criticName": "Mark Kennedy",
-          "haystackLength": 303,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        },
         {
           "filename": "hollywood-reporter--david-rooney.json",
           "url": "http://www.hollywoodreporter.com/review/importance-earnest-theater-review-71658?utm_source=feedburner&utm_medium=feed&utm_campaign=Feed%3A+thr%2Ffilm+%28The+Hollywood+Reporter+-+Movies%29",
@@ -3826,24 +3814,8 @@
       "showId": "a-life-in-the-theatre-2010",
       "title": "A Life in the Theatre",
       "openingDate": "2010-10-12",
-      "message": "backstage/David Sheward (backstage--david-sheward.json) SHIPPED but fullText never mentions 'A Life in the Theatre' (916 chars, textIssues flag set): http://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-a-life-in-the-theatre-1004120506.story\nbloomberg/John Simon (bloomberg--john-simon.json) SHIPPED but fullText never mentions 'A Life in the Theatre' (294 chars): https://www.bloomberg.com/news/2010-10-13/patrick-stewart-t-r-knight-talk-nonsense-in-mamet-s-life-john-simon.html",
+      "message": "bloomberg/John Simon (bloomberg--john-simon.json) SHIPPED but fullText never mentions 'A Life in the Theatre' (294 chars): https://www.bloomberg.com/news/2010-10-13/patrick-stewart-t-r-knight-talk-nonsense-in-mamet-s-life-john-simon.html",
       "violations": [
-        {
-          "filename": "backstage--david-sheward.json",
-          "url": "http://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-a-life-in-the-theatre-1004120506.story",
-          "outletId": "backstage",
-          "criticName": "David Sheward",
-          "haystackLength": 916,
-          "textIssuesFlag": true,
-          "triage": {
-            "bucket": "truncated",
-            "evidence": [
-              "contentTier=truncated"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        },
         {
           "filename": "bloomberg--john-simon.json",
           "url": "https://www.bloomberg.com/news/2010-10-13/patrick-stewart-t-r-knight-talk-nonsense-in-mamet-s-life-john-simon.html",
@@ -4130,30 +4102,6 @@
           "outletId": "ap",
           "criticName": "Michael Kuchwara",
           "haystackLength": 574,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
-      "showId": "time-stands-still-2010",
-      "title": "Time Stands Still",
-      "openingDate": "2010-01-28",
-      "message": "backstage/David Sheward (backstage--david-sheward.json) SHIPPED but fullText never mentions 'Time Stands Still' (347 chars): https://www.backstage.com/bso/content_display/reviews/ny-theatre-reviews/e3i09837ee3d3a16faca65962312c39014f",
-      "violations": [
-        {
-          "filename": "backstage--david-sheward.json",
-          "url": "https://www.backstage.com/bso/content_display/reviews/ny-theatre-reviews/e3i09837ee3d3a16faca65962312c39014f",
-          "outletId": "backstage",
-          "criticName": "David Sheward",
-          "haystackLength": 347,
           "textIssuesFlag": false,
           "triage": {
             "bucket": "excerpt",
@@ -10047,6 +9995,30 @@
       ]
     },
     {
+      "showId": "the-crucible-west-end-2023",
+      "title": "The Crucible",
+      "openingDate": "2023-06-15",
+      "message": "standard/Nick Curtis (standard--nick-curtis.json) SHIPPED but fullText never mentions 'The Crucible' (4146 chars): https://www.standard.co.uk/culture/theatre/the-crucible-gielgud-theatre-review-milly-alcock-arthur-miller-b1088241.html",
+      "violations": [
+        {
+          "filename": "standard--nick-curtis.json",
+          "url": "https://www.standard.co.uk/culture/theatre/the-crucible-gielgud-theatre-review-milly-alcock-arthur-miller-b1088241.html",
+          "outletId": "standard",
+          "criticName": "Nick Curtis",
+          "haystackLength": 4146,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
       "showId": "word-play-west-end-2023",
       "title": "Word-Play",
       "openingDate": "2023-07-26",
@@ -15829,15 +15801,71 @@
           }
         }
       ]
+    },
+    {
+      "showId": "the-way-we-get-by-off-broadway-2015",
+      "title": "The Way We Get By",
+      "openingDate": "2015-05-19",
+      "message": "ew/Sara Vilkomerson (ew--sara-vilkomerson.json) SHIPPED but fullText never mentions 'The Way We Get By' (303 chars): http://www.ew.com/article/2015/05/19/-the-way-we-get-by-labute-sadoski-seyfried-ew-review\nnypost/Elisabeth Vincentelli (nypost--elisabeth-vincentelli.json) SHIPPED but fullText never mentions 'The Way We Get By' (303 chars): http://nypost.com/2015/05/19/amanda-seyfried-makes-a-winning-and-briefly-topless-new-york-stage-debut/\nusatoday/Elysa Gardner (usatoday--elysa-gardner.json) SHIPPED but fullText never mentions 'The Way We Get By' (303 chars): http://www.usatoday.com/story/life/theater/2015/05/19/the-way-we-get-by-off-broadway-review/27522405/",
+      "violations": [
+        {
+          "filename": "ew--sara-vilkomerson.json",
+          "url": "http://www.ew.com/article/2015/05/19/-the-way-we-get-by-labute-sadoski-seyfried-ew-review",
+          "outletId": "ew",
+          "criticName": "Sara Vilkomerson",
+          "haystackLength": 303,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          }
+        },
+        {
+          "filename": "nypost--elisabeth-vincentelli.json",
+          "url": "http://nypost.com/2015/05/19/amanda-seyfried-makes-a-winning-and-briefly-topless-new-york-stage-debut/",
+          "outletId": "nypost",
+          "criticName": "Elisabeth Vincentelli",
+          "haystackLength": 303,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          }
+        },
+        {
+          "filename": "usatoday--elysa-gardner.json",
+          "url": "http://www.usatoday.com/story/life/theater/2015/05/19/the-way-we-get-by-off-broadway-review/27522405/",
+          "outletId": "usatoday",
+          "criticName": "Elysa Gardner",
+          "haystackLength": 303,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          }
+        }
+      ]
     }
   ],
   "triage": {
-    "total": 691,
+    "total": 692,
     "counts": {
-      "excerpt": 125,
+      "excerpt": 126,
       "wrong-production": 10,
-      "unresolved": 522,
-      "truncated": 34
+      "unresolved": 523,
+      "truncated": 33
     },
     "outletPlans": [
       {
@@ -15974,10 +16002,10 @@
       },
       {
         "outletId": "ap",
-        "total": 23,
+        "total": 22,
         "counts": {
           "unresolved": 3,
-          "excerpt": 20
+          "excerpt": 19
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -16153,15 +16181,6 @@
             "requiresArticleReview": true
           },
           {
-            "file": "the-importance-of-being-earnest-2011/ap--mark-kennedy.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
-          {
             "file": "the-mountaintop-2011/ap--mark-kennedy.json",
             "bucket": "unresolved",
             "evidence": [
@@ -16284,22 +16303,12 @@
       },
       {
         "outletId": "backstage",
-        "total": 10,
+        "total": 8,
         "counts": {
-          "excerpt": 9,
-          "truncated": 1
+          "excerpt": 8
         },
         "requiresArticleReview": true,
         "candidates": [
-          {
-            "file": "a-life-in-the-theatre-2010/backstage--david-sheward.json",
-            "bucket": "truncated",
-            "evidence": [
-              "contentTier=truncated"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
           {
             "file": "baby-its-you-2011/backstage--david-sheward.json",
             "bucket": "excerpt",
@@ -16356,15 +16365,6 @@
           },
           {
             "file": "one-man-two-guvnors-2012/backstage--david-sheward.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "time-stands-still-2010/backstage--david-sheward.json",
             "bucket": "excerpt",
             "evidence": [
               "contentTier=excerpt"
@@ -16978,9 +16978,9 @@
       },
       {
         "outletId": "ew",
-        "total": 8,
+        "total": 9,
         "counts": {
-          "excerpt": 8
+          "excerpt": 9
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -17049,6 +17049,15 @@
           },
           {
             "file": "the-velocity-of-autumn-2014/ew--stephan-lee.json",
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "the-way-we-get-by-off-broadway-2015/ew--sara-vilkomerson.json",
             "bucket": "excerpt",
             "evidence": [
               "contentTier=excerpt"
@@ -19540,9 +19549,9 @@
       },
       {
         "outletId": "nypost",
-        "total": 2,
+        "total": 3,
         "counts": {
-          "excerpt": 2
+          "excerpt": 3
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -19557,6 +19566,15 @@
           },
           {
             "file": "death-of-a-salesman-2026/nypost--elisabeth-vincentelli.json",
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "the-way-we-get-by-off-broadway-2015/nypost--elisabeth-vincentelli.json",
             "bucket": "excerpt",
             "evidence": [
               "contentTier=excerpt"
@@ -20121,9 +20139,9 @@
       },
       {
         "outletId": "standard",
-        "total": 33,
+        "total": 34,
         "counts": {
-          "unresolved": 31,
+          "unresolved": 32,
           "truncated": 2
         },
         "requiresArticleReview": true,
@@ -20319,6 +20337,15 @@
           },
           {
             "file": "the-corn-is-green-west-end-2022/standard--farah-najib.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "the-crucible-west-end-2023/standard--nick-curtis.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -22595,14 +22622,23 @@
       },
       {
         "outletId": "usatoday",
-        "total": 1,
+        "total": 2,
         "counts": {
-          "excerpt": 1
+          "excerpt": 2
         },
         "requiresArticleReview": true,
         "candidates": [
           {
             "file": "how-to-succeed-in-business-without-really-trying-2011/usatoday--elysa-gardner.json",
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "the-way-we-get-by-off-broadway-2015/usatoday--elysa-gardner.json",
             "bucket": "excerpt",
             "evidence": [
               "contentTier=excerpt"

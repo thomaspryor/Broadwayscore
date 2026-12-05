@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-05T13:06:37.873Z",
-  "scanned": 5092,
-  "showsWithViolations": 196,
-  "totalViolations": 217,
+  "updatedAt": "2026-12-05T23:32:53.352Z",
+  "scanned": 5095,
+  "showsWithViolations": 195,
+  "totalViolations": 215,
   "newSinceLastRun": 0,
   "newViolationKeys": [],
   "actionableViolations": 3,
@@ -49,7 +49,6 @@
     "les-miserables-2014::https://www.stagezine.com/les-miz-returns-amplified-aiming-to-please/",
     "beautiful-the-carole-king-musical-2014::http://www.huffingtonpost.com/danny-groner/ibeautifuli-lives-up-to-i_b_4584984.html",
     "annie-2012::https://www.washingtonpost.com/entertainment/theater_dance/review-bullying-and-climate-change-entwine-in-clever-if-there-is-i-havent-found-it-yet/2012/09/20/154bd592-0387-11e2-9132-f2750cd65f97_story.html",
-    "on-a-clear-day-you-can-see-forever-2011::https://articles.philly.com/2011-12-11/news/30504756_1_psychiatrist-melinda-broadway-review",
     "the-mountaintop-2011::https://yonkerstribune.typepad.com/yonkers_tribune/2011/10/eye-on-theatre-actors-in-command-by-john-simon.html",
     "high-2011::https://scheckonthearts.com/blog2.php/2011/04/20/review-lighighl-ig",
     "war-horse-2011::https://scheckonthearts.com/blog2.php/2011/04/15/review-ligwar-horsel-ig",
@@ -62,7 +61,6 @@
     "women-on-the-verge-of-a-nervous-breakdown-2010::https://www.northjersey.com/arts_entertainment/theater/106747248_Insanity_reigns_for_days_in_Spain_.html?page=all",
     "a-life-in-the-theatre-2010::https://www.newyorker.com/magazine/2010/10/25/screaming-me-mes",
     "all-about-me-2010::http://www.sfgate.com/cgi-bin/article.cgi?f=/n/a/2010/03/18/entertainment/e150514D01.DTL",
-    "time-stands-still-2010::https://www.backstage.com/bso/content_display/reviews/ny-theatre-reviews/e3i09837ee3d3a16faca65962312c39014f",
     "time-stands-still-2010::https://www.newyorktheatreguide.com/reviews/timestandsstilltwo10.htm",
     "impressionism-2009::https://www.newspapers.com/image/236665647/",
     "13-2008::https://www.broadwayspace.com/profiles/blogs/1159669:BlogPost:200614",
@@ -699,21 +697,6 @@
       ]
     },
     {
-      "showId": "on-a-clear-day-you-can-see-forever-2011",
-      "title": "On a Clear Day You Can See Forever",
-      "openingDate": "2011-12-11",
-      "message": "Review URL for philadelphia-inquirer/Howard Shapiro does not mention show slug (checked: on-a-clear-day-you-can-see-forever-2011, on-a-clear-day-you-can-see-forever, clear, forever, clearforever, onacleardayyoucanseeforever): https://articles.philly.com/2011-12-11/news/30504756_1_psychiatrist-melinda-broadway-review",
-      "violations": [
-        {
-          "outletId": "philadelphia-inquirer",
-          "criticName": "Howard Shapiro",
-          "url": "https://articles.philly.com/2011-12-11/news/30504756_1_psychiatrist-melinda-broadway-review",
-          "urlSlug": "2011-12-11 news 30504756_1_psychiatrist-melinda-broadway-review",
-          "namesOtherShow": null
-        }
-      ]
-    },
-    {
       "showId": "the-mountaintop-2011",
       "title": "The Mountaintop",
       "openingDate": "2011-10-13",
@@ -897,15 +880,8 @@
       "showId": "time-stands-still-2010",
       "title": "Time Stands Still",
       "openingDate": "2010-01-28",
-      "message": "Review URL for backstage/David Sheward does not mention show slug (checked: time-stands-still-2010, time-stands-still, time, stands, still, timestandsstill): https://www.backstage.com/bso/content_display/reviews/ny-theatre-reviews/e3i09837ee3d3a16faca65962312c39014f\nReview URL for nytg/Tulis McCall does not mention show slug (checked: time-stands-still-2010, time-stands-still, time, stands, still, timestandsstill): https://www.newyorktheatreguide.com/reviews/timestandsstilltwo10.htm",
+      "message": "Review URL for nytg/Tulis McCall does not mention show slug (checked: time-stands-still-2010, time-stands-still, time, stands, still, timestandsstill): https://www.newyorktheatreguide.com/reviews/timestandsstilltwo10.htm",
       "violations": [
-        {
-          "outletId": "backstage",
-          "criticName": "David Sheward",
-          "url": "https://www.backstage.com/bso/content_display/reviews/ny-theatre-reviews/e3i09837ee3d3a16faca65962312c39014f",
-          "urlSlug": "bso content_display reviews ny-theatre-reviews e 3i 09837ee 3d 3a 16faca 65962312c 39014f",
-          "namesOtherShow": null
-        },
         {
           "outletId": "nytg",
           "criticName": "Tulis McCall",
