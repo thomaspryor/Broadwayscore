@@ -112,11 +112,15 @@ async function main(argv = process.argv.slice(2), deps = {}) {
             await linear.createComment(fresh.id, sweep.releaseComment(now));
             done.released.push(row.identifier);
           } else if (kind === 'real-block') {
-            // The board row carries the comments; getIssue does not. Re-run the plan on the fresh text.
-            const again = sweep.planRealBlockQuestions([{ ...before, ...fresh, comments: before.comments }], { now, secret, cap: 1 });
+            // getIssue has no comments: re-read them now so a claim posted since the board read is seen.
+            const gq = deps.graphql || linear.graphql;
+            const cr = await gq('query($id: String!) { issue(id: $id) { comments(first: 100, orderBy: createdAt) { nodes { body createdAt } } } }', { id: row.identifier });
+            const comments = (cr && cr.issue && cr.issue.comments) || before.comments;
+            const again = sweep.planRealBlockQuestions([{ ...before, ...fresh, comments }], { now, secret, cap: 1 });
             if (!again.questions.length) { done.changed.push(row.identifier); continue; }
-            await linear.updateIssue(fresh.id, { description: sweep.withQuestion(fresh.description, again.questions[0].question) });
+            // Tag first: if the description write then fails, the card is never asked again (no nag), never asked twice.
             await linear.createComment(fresh.id, `Question written by the owner-hold sweep (${sweep.REAL_BLOCK_TAG}): this card waits on something only the owner can give, so it now asks whether to keep it or close it. It is in "Waiting on you".`);
+            await linear.updateIssue(fresh.id, { description: sweep.withQuestion(fresh.description, again.questions[0].question) });
             done.asked.push(row.identifier);
           } else {
             const input = { description: sweep.withQuestion(fresh.description, row.question) };

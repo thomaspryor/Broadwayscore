@@ -209,6 +209,15 @@ test('real-block cards: at most 3 keep-or-close questions a run, guards hold, th
   const after = { ...issues[1], description: L.log.updates.find((u) => u.id === 'uuid-11').input.description };
   assert.equal(rowOf(after), 'waiting-owner');
 
+  // A claim posted after the board read (seen only by the fresh comment read) stops the write.
+  const late = fake(issues);
+  const g0 = late.graphql;
+  late.graphql = async (q, v) => (/comments\(first: 100/.test(q) && v && v.id === 'BRO-11'
+    ? { issue: { comments: { nodes: [{ body: 'Claimed by https://claude.ai/code/session_y', createdAt: fresh }] } } } : g0(q, v));
+  await quiet(() => main(['--apply'], { linear: late, graphql: late.graphql, now: NOW }));
+  assert.ok(!late.log.updates.some((u) => u.id === 'uuid-11'), 'late claim leaves the card alone');
+  assert.equal(late.log.updates.length, 2);
+
   const off = fake(issues);
   await quiet(() => main(['--apply', '--real-block-cap', '0'], { linear: off, graphql: off.graphql, now: NOW }));
   assert.equal(off.log.updates.length, 0, '--real-block-cap 0 turns it off');
