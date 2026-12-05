@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-05T18:53:26.726Z",
-  "totalDrifted": 5,
+  "timestamp": "2026-12-05T19:08:59.886Z",
+  "totalDrifted": 8,
   "threshold": 20,
   "reviews": [
     {
@@ -28,6 +28,14 @@
       "delta": 12
     },
     {
+      "showId": "the-shark-is-broken-2023",
+      "outlet": "Talkin' Broadway",
+      "critic": "Howard Miller",
+      "oldScore": 30,
+      "newScore": 42,
+      "delta": 12
+    },
+    {
       "showId": "working-girl-la-jolla-regional-2025",
       "outlet": "San Diego Union-Tribune",
       "critic": "Pam Kragen",
@@ -36,11 +44,27 @@
       "delta": 12
     },
     {
+      "showId": "leap-of-faith-2012",
+      "outlet": "The Philadelphia Inquirer",
+      "critic": "Howard Shapiro",
+      "oldScore": 60,
+      "newScore": 71,
+      "delta": 11
+    },
+    {
       "showId": "paranormal-activity-chicago-regional-2025",
       "outlet": "The Fourth Walsh",
       "critic": null,
       "oldScore": 78,
       "newScore": 89,
+      "delta": 11
+    },
+    {
+      "showId": "sister-act-2011",
+      "outlet": "Backstage",
+      "critic": "Erik Haagensen",
+      "oldScore": 30,
+      "newScore": 41,
       "delta": 11
     }
   ]
