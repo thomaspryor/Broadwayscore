@@ -181,6 +181,8 @@ async function main(argv = process.argv.slice(2), { graphql = null, now = new Da
   // Same inputs as board-dispatch.js, so the queue matches the board report's categories.
   const board = bc.categorizeBoard(openBoard, { now, secret: env.APPROVAL_HMAC_SECRET || null, lastRecheckStatusById: bc.readRecheckLedgerStatuses(recheckLedger) });
   const categoryOf = new Map(board.cards.map((c) => [c.identifier, c.category]));
+  // A card the classifier failed on lands in 'other' too; its holds were never read, so never release it.
+  const categorizeErrors = new Set(board.cards.filter((c) => /^categorize-error\b/.test(String(c.reason || ''))).map((c) => c.identifier));
   let ledgerText = '';
   if (opts.ledger) { try { ledgerText = fs.readFileSync(opts.ledger, 'utf8'); } catch { ledgerText = ''; } }
   if (opts.queue) {
@@ -221,13 +223,15 @@ async function main(argv = process.argv.slice(2), { graphql = null, now = new Da
     if (applied >= opts.applyCap) return 'cap-reached';
     const category = categoryOf.get(id) || null;
     if (!A.ARMED_CATEGORIES.has(category)) return 'category-not-armed';
+    if (categorizeErrors.has(id)) return 'categorize-error';
     try {
       const fresh = (await fetchIssues(gql, [id])).get(id) || null;
       const decision = A.decideRelease({ category, baseline: issues.get(id), fresh, nowMs: clock() });
       if (decision !== 'release') return decision;
       if (!todoId) todoId = await A.todoStateId(gql);
-      await A.applyRelease(gql, fresh, { todoStateId: todoId, verdict, now: new Date(clock()) });
+      const { commented } = await A.applyRelease(gql, fresh, { todoStateId: todoId, verdict, now: new Date(clock()) });
       applied += 1;
+      if (!commented) log(`${id}: released, but the release comment failed to post`);
       return 'released';
     } catch (e) {
       log(`${id}: release write failed: ${e.message}`);

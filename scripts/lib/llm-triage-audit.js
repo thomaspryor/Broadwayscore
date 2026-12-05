@@ -73,12 +73,13 @@ function judgeNomination(row, out, { nowMs }) {
     const end = ts + RELEASE_WINDOW_DAYS * DAY_MS;
     if (completedAt != null && completedAt > ts) return { judgment: 'right', why: 'closed-after-release' };
     if (landedAfter) return { judgment: 'right', why: 'landed-after-release' };
-    if (out.stateType === 'started') return { judgment: 'right', why: 'worker-took-it' };
     const reparked = comments.some((c) => c.at > ts && REPARK_RE.test(c.body));
     if (out.stateType === 'backlog' || reparked) {
       if (landedAfter == null) return { judgment: 'pending', why: 'landings-unknown' };
       return { judgment: 'wrong', why: 'bounced-back' };
     }
+    // A worker holding it is not proof yet: it can still find the block and re-park it.
+    if (out.stateType === 'started') return { judgment: 'pending', why: 'worker-took-it' };
     if (nowMs < end) return { judgment: 'pending', why: 'too-soon' };
     return { judgment: 'pending', why: 'not-picked-yet' };
   }
@@ -189,7 +190,7 @@ function auditRow(items, { ts, source, runId = null }) {
   return {
     v: 1, ts, source, runId, sampled: items.length, judged: judged.length, wrong, pending: items.length - judged.length,
     scored: scored.length, wrongRate: scored.length ? Math.round((wrong / scored.length) * 1000) / 1000 : null, byVerdict,
-    items: items.map((i) => ({ id: i.id, nominatedTs: i.nominatedTs, verdict: i.verdict, judgment: i.judgment, why: i.why })),
+    items: items.map((i) => ({ id: i.id, nominatedTs: i.nominatedTs, verdict: i.verdict, judgment: i.judgment, why: i.why, ...(i.applied ? { applied: true } : {}) })),
   };
 }
 
@@ -209,7 +210,7 @@ function cumulativeJudgments(auditRows, { includeLocal = false } = {}) {
     for (const i of (r && r.items) || []) {
       const k = `${i.id}|${i.nominatedTs}`;
       const prev = last.get(k);
-      if (!prev || (ms(r.ts) || 0) >= prev.at) last.set(k, { at: ms(r.ts) || 0, judgment: i.judgment, verdict: i.verdict });
+      if (!prev || (ms(r.ts) || 0) >= prev.at) last.set(k, { at: ms(r.ts) || 0, judgment: i.judgment, verdict: i.verdict, applied: i.applied === true });
     }
   }
   let right = 0; let wrong = 0; let scored = 0;
