@@ -1,21 +1,16 @@
 {
-  "generatedAt": "2026-12-05T12:47:47.786Z",
-  "bannerText": "67/73 Done(14d) verified on main · 2 FAILED · 0 vacuous · 8 stuck-but-done",
+  "generatedAt": "2026-12-05T23:19:06.118Z",
+  "bannerText": "98/103 Done(14d) verified on main · 1 FAILED · 0 vacuous · 10 stuck-but-done",
   "items": [
     {
-      "title": "FAILED BRO-8653 — Recheck star-vs-score health row cleared (follow-up to BRO-8320)",
-      "detail": "[check-health-row-absent] FAIL: \"Quality: star-vs-score mismatch\" still listed in the 2026-12-05T12:04:16.771Z health snapshot",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8653/recheck-star-vs-score-health-row-cleared-follow-up-to-bro-8320"
+      "title": "FAILED BRO-8640 — City hub audit chicago-il 2026-W49: 2 new finding(s)",
+      "detail": "gap audit generated 2026-12-05T22:30:29.869Z BLIND the-dead-1904-off-broadway-2026: 4 live, 0 cited not live; info: 10 census candidate(s), 0 exclusion(s) confirmed correct; audit…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8640/city-hub-audit-chicago-il-2026-w49-2-new-findings"
     },
     {
-      "title": "FAILED BRO-8622 — BSC Daily: Data quality: revival-unverified lifetime sweep",
-      "detail": "[check-health-row-absent] FAIL: \"Data quality: revival-unverified lifetime sweep\" still listed in the 2026-12-05T12:04:16.771Z health snapshot",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8622/bsc-daily-data-quality-revival-unverified-lifetime-sweep"
-    },
-    {
-      "title": "STUCK BRO-8377 — BSC Daily: 289 review files were ingested with no caller recorded",
+      "title": "STUCK BRO-8465 — commercial-pending-moulin-rouge — recoupment claim needs review",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8377/bsc-daily-289-review-files-were-ingested-with-no-caller-recorded"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8465/commercial-pending-moulin-rouge-recoupment-claim-needs-review"
     },
     {
       "title": "STUCK BRO-8241 — P1: Opening night miss: Seven Guitars (2026-11-23)",
@@ -33,15 +28,20 @@
       "url": "https://linear.app/broadway-scorecard/issue/BRO-7102/main-stays-red-too-long-escalation-that-dispatches-auto-revert-of"
     },
     {
+      "title": "STUCK BRO-8810 — P1: URL_FIND calls a source 'down' when it is really blocking us or needs login; confirm via a second IP before saying down (all six methods)",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8810/p1-url-find-calls-a-source-down-when-it-is-really-blocking-us-or-needs"
+    },
+    {
+      "title": "STUCK BRO-8809 — P1: create the owner-approved archive.org account and wire IA S3 keys into Wayback CDX searches",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8809/p1-create-the-owner-approved-archiveorg-account-and-wire-ia-s3-keys"
+    },
+    {
       "title": "STUCK BRO-8739 — P1: review-text backlog needs a full link-search sweep (2,123 of 2,685 older reviews never searched; nightly pace = 30+ nights before any can be closed)",
       "detail": "its own evidence holds on main — looks finished",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8739/p1-review-text-backlog-needs-a-full-link-search-sweep-2123-of-2685"
-    },
-    {
-      "title": "STUCK BRO-8727 — BSC Daily: Data quality: missed opening-night broadcasts",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8727/bsc-daily-data-quality-missed-opening-night-broadcasts"
     }
   ],
-  "moreCount": 2
+  "moreCount": 3
 }
