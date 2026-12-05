@@ -51020,17 +51020,16 @@
     },
     "land-preexisting:tests/unit/opening-night-lane-sources.test.mjs::last 10 Broadway openings (when data/reviews.json is#4468752443": {
       "status": "open",
-      "disposition": "auto",
+      "disposition": "digest",
       "title": "Test red on main: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a ",
       "firstSeen": "2026-11-25T05:33:43.517Z",
       "incidentOpenedAt": "2026-11-25T05:33:43.517Z",
-      "lastSeen": "2026-12-05T13:32:18.236Z",
-      "lastNotifiedAt": "2026-12-04T15:22:33.529Z",
+      "lastSeen": "2026-12-05T20:38:25.589Z",
+      "lastNotifiedAt": "2026-12-05T20:38:25.589Z",
       "lastSurfacedAt": "2026-12-04T15:22:33.529Z",
-      "notifyCount": 6,
+      "notifyCount": 7,
       "cardId": null,
-      "linearIdentifier": "BRO-8776",
-      "silentRefires": 23
+      "linearIdentifier": "BRO-8776"
     },
     "land:land/bro-8289-retro": {
       "status": "resolved",
@@ -53489,13 +53488,13 @@
       "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
       "firstSeen": "2026-11-30T22:04:21.311Z",
       "incidentOpenedAt": "2026-11-30T22:04:21.311Z",
-      "lastSeen": "2026-12-05T19:51:36.304Z",
+      "lastSeen": "2026-12-05T20:38:25.607Z",
       "lastNotifiedAt": "2026-12-04T23:14:48.996Z",
       "lastSurfacedAt": "2026-12-04T23:14:48.996Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 31
+      "silentRefires": 32
     },
     "land:land/job/linear-BRO-8574-mx3tfuef": {
       "status": "open",
@@ -53655,13 +53654,13 @@
       "title": "Test red on main: has ~40-55 draftable shows [testCodeFailure]",
       "firstSeen": "2026-12-01T09:16:09.580Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.580Z",
-      "lastSeen": "2026-12-05T19:51:36.229Z",
+      "lastSeen": "2026-12-05T20:38:25.515Z",
       "lastNotifiedAt": "2026-12-05T10:40:10.220Z",
       "lastSurfacedAt": "2026-12-05T10:40:10.220Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 25
+      "silentRefires": 26
     },
     "land-preexisting:tests/unit/broadway-fantasy-league.test.mjs::draftable show catalog (data/fantasy-league.json)": {
       "status": "open",
@@ -53669,13 +53668,13 @@
       "title": "Test red on main: draftable show catalog (data/fantasy-league.json)",
       "firstSeen": "2026-12-01T09:16:09.614Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.614Z",
-      "lastSeen": "2026-12-05T19:51:36.268Z",
+      "lastSeen": "2026-12-05T20:38:25.565Z",
       "lastNotifiedAt": "2026-12-05T10:40:10.243Z",
       "lastSurfacedAt": "2026-12-05T10:40:10.243Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 25
+      "silentRefires": 26
     },
     "land:land/codex-bro-8568": {
       "status": "open",
@@ -54697,13 +54696,13 @@
       "title": "Test red on main: rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4) [testCodeFailure]",
       "firstSeen": "2026-12-03T04:01:26.141Z",
       "incidentOpenedAt": "2026-12-03T04:01:26.141Z",
-      "lastSeen": "2026-12-05T19:51:36.336Z",
+      "lastSeen": "2026-12-05T20:38:25.624Z",
       "lastNotifiedAt": "2026-12-05T08:13:02.924Z",
       "lastSurfacedAt": "2026-12-05T08:13:02.924Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 28
+      "silentRefires": 29
     },
     "opening-night-sla:pages-stuck:jack-and-the-beanstalk-off-west-end-2026": {
       "status": "resolved",
@@ -55516,6 +55515,19 @@
       "cardId": null,
       "linearIdentifier": null,
       "silentRefires": 1
+    },
+    "land:land/job/linear-BRO-8815-mxatfmcq": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: lint-workflows red on land/job/linear-BRO-8815-mxatfmcq",
+      "firstSeen": "2026-12-05T20:38:25.030Z",
+      "incidentOpenedAt": "2026-12-05T20:38:25.030Z",
+      "lastSeen": "2026-12-05T20:38:25.030Z",
+      "lastNotifiedAt": "2026-12-05T20:38:25.030Z",
+      "lastSurfacedAt": "2026-12-05T20:38:25.030Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }
