@@ -65,12 +65,16 @@ function pendingGrowthVerdict(history, { windowDays = 7, minGrowth = 100, minRat
  * files that were first ingested before the requirement began (123 flagged, 122 of them first seen
  * before the cutoff). Only a file first seen at/after `requiredFrom` can be an ingest that should
  * have named a caller. A file with no firstSeenAt cannot be dated, so it still counts.
+ * KNOWN FALSE-NEGATIVE WINDOW: a stub first seen before the cutoff whose text was first fetched after it,
+ * through a path that records no caller, is skipped too (no 'text first fetched' stamp survives a re-fetch).
+ * A URL-change re-fetch resets firstSeenAt to now but sets firstSeenAtPriorUrl, so those are skipped as well.
  */
 function isNewUncalledIngest(file, { requiredFrom, recentCutoff }) {
   const stamp = String(file.stamp || '');
   if (stamp < requiredFrom || stamp < recentCutoff) return false;
   if (file.source === 'manual-entry') return false;
   if (file.firstSeenAt && String(file.firstSeenAt) < requiredFrom) return false;
+  if (file.firstSeenAtPriorUrl) return false;
   return pipelineOf(file).endsWith('(no caller)');
 }
 

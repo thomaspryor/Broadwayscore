@@ -58,7 +58,7 @@ function scan(root) {
       if (!f.endsWith('.json') || f.startsWith('_')) continue;
       let d;
       try { d = JSON.parse(fs.readFileSync(path.join(p, f), 'utf8')); } catch { continue; }
-      files.push({ source: d.source, ingestSource: d.ingestSource, stamp: d.textFetchedAt || d.classifiedAt || '', firstSeenAt: d.firstSeenAt });
+      files.push({ source: d.source, ingestSource: d.ingestSource, stamp: d.textFetchedAt || d.classifiedAt || '', firstSeenAt: d.firstSeenAt, firstSeenAtPriorUrl: d.firstSeenAtPriorUrl });
     }
   }
   return { files, pending, showDirs };

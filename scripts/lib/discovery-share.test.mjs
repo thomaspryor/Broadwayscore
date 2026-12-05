@@ -45,6 +45,7 @@ test('isNewUncalledIngest: a re-fetched old file is not a new uncalled ingest (B
   assert.equal(isNewUncalledIngest({ ...base, firstSeenAt: '2026-09-08T02:19:39.509Z' }, o), false, 're-fetch of an old file');
   assert.equal(isNewUncalledIngest({ ...base, firstSeenAt: '2026-12-02T10:09:07.584Z' }, o), true, 'new file, no caller');
   assert.equal(isNewUncalledIngest({ ...base }, o), true, 'undatable file still counts');
+  assert.equal(isNewUncalledIngest({ ...base, firstSeenAt: '2026-12-02T10:00:00Z', firstSeenAtPriorUrl: 'http://x' }, o), false, 'URL-change re-stamp');
   assert.equal(isNewUncalledIngest({ ...base, firstSeenAt: '2026-12-02T10:00:00Z', ingestSource: 'tic-daily' }, o), false, 'caller recorded');
   assert.equal(isNewUncalledIngest({ ...base, source: 'manual-entry' }, o), false, 'manual-entry');
   assert.equal(isNewUncalledIngest({ ...base, stamp: '2026-11-30T00:00:00Z' }, o), false, 'outside recent window');
