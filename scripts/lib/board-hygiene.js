@@ -105,6 +105,20 @@ function planAgeSweep(cards, nowMs, { verifyOf = (c) => (/^\s*VERIFY:\s*(\S.*)$/
 // CLAIM_FRESH_HOURS (one writer per card), and the repo var BOARD_HYGIENE_APPLY=off keeps it a dry run.
 const APPLY_CAP = 20;
 const CLAIM_FRESH_HOURS = 6;
+// fetchOpenBoard reads comments(first: 100): a full page may hide the newest claim, so hold the card.
+const COMMENT_PAGE = 100;
+
+/**
+ * PURE. Whether a card re-read just before its write still matches the board snapshot the plan came
+ * from. Returns null when it does, else the reason to leave it alone.
+ */
+function staleSince(snapshot, fresh) {
+  if (!fresh) return 'not-found';
+  const st = fresh.state || {};
+  if (['started', 'completed', 'canceled', 'duplicate'].includes(st.type)) return 'state-' + st.type;
+  if (!snapshot || fresh.updatedAt !== snapshot.updatedAt || (snapshot.state && snapshot.state.name) !== st.name) return 'changed-since-read';
+  return null;
+}
 
 /** PURE. Whether this run may write. Only an explicit off value disarms. */
 function applyEnabled(env = process.env) {
@@ -127,8 +141,17 @@ function limitWrites(plan, cards, { nowMs, cap = APPLY_CAP } = {}) {
     const at = claim && Date.parse(claim.createdAt);
     return Number.isFinite(at) && nowMs - at < CLAIM_FRESH_HOURS * 3600000;
   };
+  const fullPage = (id) => {
+    const c = byId.get(id);
+    return ((c && c.comments && c.comments.nodes) || []).length >= COMMENT_PAGE;
+  };
   let left = Math.max(0, cap);
+  const seen = new Set();
   const take = (rows) => rows.filter((r) => {
+    // One write per card a run: a stale prose wait can also be old, a log close is also old.
+    if (seen.has(r.identifier)) return false;
+    seen.add(r.identifier);
+    if (fullPage(r.identifier)) { held.push({ identifier: r.identifier, why: 'comments-capped' }); return false; }
     if (claimedRecently(r.identifier)) { held.push({ identifier: r.identifier, why: 'claimed-recently' }); return false; }
     if (left <= 0) { held.push({ identifier: r.identifier, why: 'cap-reached' }); return false; }
     left -= 1;
@@ -143,4 +166,4 @@ function limitWrites(plan, cards, { nowMs, cap = APPLY_CAP } = {}) {
   return { plan: { prose, logs, age: { ...age, dispatch, needsVerify, reconfirm } }, held };
 }
 
-module.exports = { planProseStamps, planMachineLogs, planAgeSweep, waitEnd, lastReconfirm, AGE_DAYS, KEEP_RE, APPLY_CAP, CLAIM_FRESH_HOURS, applyEnabled, limitWrites };
+module.exports = { planProseStamps, planMachineLogs, planAgeSweep, waitEnd, lastReconfirm, AGE_DAYS, KEEP_RE, APPLY_CAP, CLAIM_FRESH_HOURS, applyEnabled, limitWrites, staleSince };

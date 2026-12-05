@@ -90,7 +90,7 @@ const HANDLERS = {
     script: 'scripts/llm-triage.js', workflow: '.github/workflows/data-health-check.yml',
     invocation: 'node scripts/llm-triage.js --queue --cap=10 --ask --apply --deadline-min=8 --ledger=data/audit/llm-triage.jsonl', mode: 'apply',
     mustContain: ['LLM_TRIAGE_APPLY: ${{ vars.LLM_TRIAGE_APPLY }}'],
-    does: 'nightly: reads up to 10 cards in its rows (7-day cooldown), appends nominations to data/audit/llm-triage.jsonl, and moves release verdicts in parked-other/parked-no-reason/other to Todo (max 3 a night, guards in scripts/lib/llm-triage-apply.js; kill switch vars.LLM_TRIAGE_APPLY=off). Closes and questions stay nominations (BRO-7139, BRO-8796)',
+    does: 'nightly: reads up to 10 cards in its rows (7-day cooldown), appends nominations to data/audit/llm-triage.jsonl, and moves release verdicts in parked-other/other to Todo (max 3 a night, guards in scripts/lib/llm-triage-apply.js; kill switch vars.LLM_TRIAGE_APPLY=off). Closes and questions stay nominations (BRO-7139, BRO-8796)',
   },
 };
 

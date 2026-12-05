@@ -18,8 +18,8 @@ const h = require('./lib/board-hygiene.js');
 const LB = path.join(__dirname, 'linear-brain.js');
 const update = (id, args) => spawnSync('node', [LB, 'update', id, ...args], { encoding: 'utf8' });
 
-function renderReport({ prose, logs, age }, nowMs) {
-  const L = [`# Board hygiene sweep ${new Date(nowMs).toISOString().slice(0, 10)} (dry run)`, ''];
+function renderReport({ prose, logs, age }, nowMs, { apply = false } = {}) {
+  const L = [`# Board hygiene sweep ${new Date(nowMs).toISOString().slice(0, 10)} (${apply ? 'plan; capped writes below' : 'dry run'})`, ''];
   L.push(`Prose date waits to stamp: ${prose.length}`, ...prose.map((p) => `- ${p.identifier} RECHECK-AFTER ${p.date} (${p.reason})`), '');
   L.push(`Audit logs to close: ${logs.length}`, ...logs.map((p) => `- ${p.identifier} ${p.title}`), '');
   L.push(`Age sweep (created more than ${h.AGE_DAYS} days ago): dispatch ${age.dispatch.length}, needs-VERIFY ${age.needsVerify.length}, reconfirm ${age.reconfirm.length}, skipped ${age.skipped.length}`);
@@ -44,17 +44,30 @@ async function main() {
     logs: want('--logs') ? h.planMachineLogs(cards) : [],
     age: want('--age') ? h.planAgeSweep(cards, nowMs) : { dispatch: [], needsVerify: [], reconfirm: [], skipped: [] },
   };
-  console.log(renderReport(full, nowMs));
+  console.log(renderReport(full, nowMs, { apply }));
   if (!apply) return;
   const { plan, held } = h.limitWrites(full, cards, { nowMs, cap });
   for (const x of held) console.log(`held ${x.identifier} (${x.why})`);
   let failed = 0;
-  const run = (label, id, args) => { const r = update(id, args); console.log(`${r.status === 0 ? 'ok  ' : 'FAIL'} ${label} ${id}`); if (r.status !== 0) { failed++; console.error(String(r.stderr).split('\n')[0]); } };
+  const snapshot = new Map(cards.map((c) => [c.identifier, c]));
+  // Re-read each card just before its write: a worker, owner-hold-sweep or triage may have moved it since the board read.
+  const freshOf = async (id) => {
+    const d = await graphql('query($id: String!) { issue(id: $id) { identifier updatedAt state { name type } } }', { id });
+    return (d && d.issue) || null;
+  };
+  const fresh = new Map();
+  for (const id of [...plan.prose, ...plan.logs, ...plan.age.dispatch, ...plan.age.needsVerify, ...plan.age.reconfirm].map((p) => p.identifier)) {
+    let why;
+    try { why = h.staleSince(snapshot.get(id), await freshOf(id)); } catch (e) { why = `re-read failed: ${String(e.message).slice(0, 60)}`; }
+    fresh.set(id, why);
+    if (why) console.log(`left ${id} (${why})`);
+  }
+  const run = (label, id, args) => { if (fresh.get(id)) return; const r = update(id, args); console.log(`${r.status === 0 ? 'ok  ' : 'FAIL'} ${label} ${id}`); if (r.status !== 0) { failed++; console.error(String(r.stderr).split('\n')[0]); } };
   for (const p of plan.prose) run('stamp', p.identifier, ['--comment', `RECHECK-AFTER: ${p.date}\nAuto-stamped (BRO-6857): the park reason waits on time written in words ("${p.reason}"), which nothing resumes. The nightly recheck looks again on this date.`]);
   for (const p of plan.logs) run('close', p.identifier, ['--state', 'Canceled', '--cancel-reason', p.reason, '--comment', p.reason]);
   for (const p of plan.age.dispatch) run('todo', p.identifier, ['--state', 'Todo', '--comment', p.reason]);
   const day = new Date(nowMs).toISOString().slice(0, 10);
-  for (const p of [...plan.age.needsVerify, ...plan.age.reconfirm]) run('reconfirm', p.identifier, ['--comment', `AGE-SWEEP-RECONFIRMED: ${day}\nOpen ${p.ageDays} days; reconfirmed by the monthly age sweep (BRO-6857). ${p.reason}`]);
+  for (const p of [...plan.age.needsVerify, ...plan.age.reconfirm]) run('reconfirm', p.identifier, ['--comment', `AGE-SWEEP-RECONFIRMED: ${day}\nOpen ${p.ageDays} days; reconfirmed by the weekly age sweep (BRO-6857). ${p.reason}`]);
   if (failed) process.exit(1);
 }
 if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });

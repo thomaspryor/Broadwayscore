@@ -77,3 +77,23 @@ test('applyEnabled: only an explicit off value disarms', () => {
   assert.equal(h.applyEnabled({ BOARD_HYGIENE_APPLY: '' }), true);
   for (const v of ['off', 'false', '0', 'No']) assert.equal(h.applyEnabled({ BOARD_HYGIENE_APPLY: v }), false);
 });
+
+test('limitWrites: one write per card a run; a full comment page is held', () => {
+  const both = card();
+  const busy = card({ comments: { nodes: Array.from({ length: 100 }, (_, k) => ({ body: `c${k}`, createdAt: '2026-10-01T00:00:00Z' })) } });
+  const row = (c) => ({ identifier: c.identifier, title: 't', reason: 'r' });
+  const plan = { prose: [row(both), row(busy)], logs: [], age: { dispatch: [], needsVerify: [], reconfirm: [row(both)], skipped: [] } };
+  const { plan: out, held } = h.limitWrites(plan, [both, busy], { nowMs: NOW, cap: 10 });
+  assert.deepEqual(out.prose.map((r) => r.identifier), [both.identifier]);
+  assert.deepEqual(out.age.reconfirm, []);
+  assert.deepEqual(held, [{ identifier: busy.identifier, why: 'comments-capped' }]);
+});
+
+test('staleSince: only an unchanged, unstarted card is written', () => {
+  const snap = { updatedAt: 'u1', state: { name: 'Backlog', type: 'backlog' } };
+  assert.equal(h.staleSince(snap, { updatedAt: 'u1', state: { name: 'Backlog', type: 'backlog' } }), null);
+  assert.equal(h.staleSince(snap, { updatedAt: 'u2', state: { name: 'Backlog', type: 'backlog' } }), 'changed-since-read');
+  assert.equal(h.staleSince(snap, { updatedAt: 'u1', state: { name: 'In Progress', type: 'started' } }), 'state-started');
+  assert.equal(h.staleSince(snap, { updatedAt: 'u1', state: { name: 'Todo', type: 'unstarted' } }), 'changed-since-read');
+  assert.equal(h.staleSince(snap, null), 'not-found');
+});

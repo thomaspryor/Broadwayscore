@@ -22,8 +22,8 @@
 const { unparkDescription } = require('./linear-drain-parked.js');
 const { latestClaimComment } = require('./claim-holder-guard.js');
 
-// parked-no-reason: nothing is written to hold it, so a model reading 'nothing holds it' is safe to act on.
-const ARMED_CATEGORIES = new Set(['parked-other', 'parked-no-reason', 'other']);
+// parked-no-reason stays a nomination: its hold can sit in prose or comments the classifier does not read.
+const ARMED_CATEGORIES = new Set(['parked-other', 'other']);
 const CLAIM_FRESH_HOURS = 6;
 const DEFAULT_APPLY_CAP = 3;
 const RELEASE_MARKER = 'LLM-TRIAGE-RELEASED:';
