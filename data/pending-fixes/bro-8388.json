@@ -1,12 +1,17 @@
 {
   "issueNumber": "bro-8388",
   "planId": "7c1e5a52-3b0f-4d9e-9a41-8f5b2d6c0e88",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-05T15:30:00.000Z",
-  "submitter": { "name": null, "email": null },
+  "submitter": {
+    "name": null,
+    "email": null
+  },
   "plan": {
     "summary": "Backfill The Way We Get By (Neil LaBute, Second Stage Theater, 2015) as a closed Off-Broadway show; a reader asked for it on 2026-10-19 and the regional-only add-requested-show route correctly refused it.",
-    "steps": ["add-show"],
+    "steps": [
+      "add-show"
+    ],
     "riskLevel": "low",
     "actions": [
       {
@@ -33,10 +38,23 @@
             "https://www.broadway.com/shows/way-we-get/",
             "https://www.vulture.com/2015/05/theater-review-the-way-we-get-by.html"
           ],
-          "images": { "thumbnail": null, "poster": null, "hero": null },
+          "images": {
+            "thumbnail": null,
+            "poster": null,
+            "hero": null
+          },
           "tags": []
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-05T16:02:35.600Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-way-we-get-by-off-broadway-2015"
+    }
+  ],
+  "executedIn": "ci"
 }
