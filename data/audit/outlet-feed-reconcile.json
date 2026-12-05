@@ -1,8 +1,13 @@
 {
-  "generatedAt": "2026-12-04T22:20:45.184Z",
+  "generatedAt": "2026-12-05T01:48:59.976Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
+    {
+      "id": "galileo-2026",
+      "title": "Galileo",
+      "openingDate": "2026-12-06"
+    },
     {
       "id": "the-dead-1904-off-broadway-2026",
       "title": "The Dead, 1904",
@@ -12,11 +17,6 @@
       "id": "imitation-of-life-off-broadway-2026",
       "title": "Imitation of Life",
       "openingDate": "2026-12-03"
-    },
-    {
-      "id": "the-snowman-off-west-end-2026",
-      "title": "The Snowman",
-      "openingDate": "2026-11-28"
     },
     {
       "id": "the-jungle-book-west-end-2026",
@@ -29,11 +29,6 @@
       "openingDate": "2026-12-01"
     },
     {
-      "id": "adriana-mater-english-national-opera-west-end-2026",
-      "title": "Adriana Mater - English National Opera",
-      "openingDate": "2026-11-28"
-    },
-    {
       "id": "kilgallen-off-broadway-2026",
       "title": "Kilgallen",
       "openingDate": "2026-12-03"
@@ -44,11 +39,6 @@
       "openingDate": "2026-12-03"
     },
     {
-      "id": "the-silence-and-the-noise-off-west-end-2026",
-      "title": "The Silence And The Noise",
-      "openingDate": "2026-11-28"
-    },
-    {
       "id": "cinderella-buttons-undone-off-west-end-2026",
       "title": "Cinderella: Buttons Undone!",
       "openingDate": "2026-12-02"
@@ -57,16 +47,6 @@
       "id": "fourteen-again-off-west-end-2026",
       "title": "Fourteen Again",
       "openingDate": "2026-12-02"
-    },
-    {
-      "id": "fly-you-fools-off-west-end-2026",
-      "title": "Fly You Fools",
-      "openingDate": "2026-11-28"
-    },
-    {
-      "id": "dick-whittington-and-his-cat-off-west-end-2026",
-      "title": "Dick Whittington And His Cat",
-      "openingDate": "2026-11-28"
     },
     {
       "id": "diana-the-untold-and-untrue-story-off-broadway-2026",
@@ -106,6 +86,10 @@
   ],
   "skipped": [
     {
+      "showId": "the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026",
+      "reason": "no data/review-texts directory for this show"
+    },
+    {
       "showId": "to-the-playground-off-broadway-2026",
       "reason": "no data/review-texts directory for this show"
     },
@@ -143,11 +127,15 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "londontheatre1",
+      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
     }
   ],
-  "itemsScanned": 1012,
-  "matchedGaps": 7,
-  "possibleGaps": 3,
+  "itemsScanned": 971,
+  "matchedGaps": 8,
+  "possibleGaps": 2,
   "gaps": [
     {
       "showId": "a-kidman-carol-off-broadway-2026",
@@ -156,6 +144,24 @@
       "outletId": "adriandimanlig",
       "url": "https://www.adriandimanlig.com/viewpoints-christmas-carol-variations-the-old-vics-satisfying-a-christmas-carol-returns-a-kidman-carol-dials-up-the-parody-to-mixed-effect/",
       "headline": "VIEWPOINTS – Christmas Carol Variations: The Old Vic’s satisfying A CHRISTMAS CAROL returns, A KIDMAN CAROL dials up the parody to mixed effect",
+      "publishDate": "2026-12-04"
+    },
+    {
+      "showId": "cinderella-buttons-undone-off-west-end-2026",
+      "title": "Cinderella: Buttons Undone!",
+      "level": "matched",
+      "outletId": "londonlivinglarge",
+      "url": "https://www.londonlivinglarge.com/2026/12/cinderella-buttons-undone-charing-cross.html",
+      "headline": "Cinderella: Buttons Undone! ★★★★★ Charing Cross Theatre | Nov 21, 2026 - Jan 9, 2027",
+      "publishDate": "2026-12-04"
+    },
+    {
+      "showId": "cinderella-buttons-undone-off-west-end-2026",
+      "title": "Cinderella: Buttons Undone!",
+      "level": "matched",
+      "outletId": "pinkprincetheatre",
+      "url": "https://www.pinkprincetheatre.com/post/review-cinderella-buttons-undone-charing-cross-theatre",
+      "headline": "REVIEW: CINDERELLA - BUTTONS UNDONE! @ CHARING CROSS THEATRE",
       "publishDate": "2026-12-04"
     },
     {
@@ -168,13 +174,13 @@
       "publishDate": "2026-12-04"
     },
     {
-      "showId": "jack-and-the-beanstalk-off-west-end-2026",
-      "title": "Jack and The Beanstalk",
+      "showId": "inter-alia-2026",
+      "title": "Inter Alia",
       "level": "matched",
-      "outletId": "all-that-dazzles-uk",
-      "url": "https://www.allthatdazzles.co.uk/post/panto-review-jack-and-the-beanstalk-hackney-empire",
-      "headline": "Panto Review: Jack and the Beanstalk (Hackney Empire)",
-      "publishDate": "2026-12-04"
+      "outletId": "stageandcinema",
+      "url": "https://stageandcinema.com/2026/12/03/inter-alia-broadway-review-rosamund-pike/",
+      "headline": "Broadway Review: INTER ALIA (Music Box Theatre)",
+      "publishDate": "2026-12-03"
     },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
@@ -195,31 +201,13 @@
       "publishDate": "2026-12-04"
     },
     {
-      "showId": "jack-and-the-beanstalk-off-west-end-2026",
-      "title": "Jack and The Beanstalk",
+      "showId": "kilgallen-off-broadway-2026",
+      "title": "Kilgallen",
       "level": "matched",
-      "outletId": "west-end-best-friend",
-      "url": "https://www.westendbestfriend.co.uk/news/review-jack-and-the-beanstalk-hackney-empire",
-      "headline": "Review: JACK AND THE BEANSTALK, Hackney Empire",
+      "outletId": "lighting-and-sound-america",
+      "url": "http://www.lightingandsoundamerica.com/news/story.asp?ID=TPJMSH",
+      "headline": "Theatre in Review: Kilgallen (The York Theatre/Theatre at St. Jean's)",
       "publishDate": "2026-12-04"
-    },
-    {
-      "showId": "the-snowman-off-west-end-2026",
-      "title": "The Snowman",
-      "level": "matched",
-      "outletId": "british-theatre",
-      "url": "https://www.britishtheatreguide.info/reviews/the-snowman-peacock-theatre-26281",
-      "headline": "The Snowman",
-      "publishDate": "2026-12-04"
-    },
-    {
-      "showId": "dick-whittington-and-his-cat-off-west-end-2026",
-      "title": "Dick Whittington And His Cat",
-      "level": "possible",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/dick-whittington-adults-only-kings-head-theatre-london/",
-      "headline": "Dick Whittington: Adults Only – King’s Head Theatre, London",
-      "publishDate": "2026-11-28"
     },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",

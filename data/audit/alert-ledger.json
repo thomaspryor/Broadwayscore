@@ -396,20 +396,17 @@
       "resolveReason": "BRO-5546: scoreboard is a status report, not an alert condition"
     },
     "deployed-coverage:stale": {
-      "status": "resolved",
-      "disposition": "digest",
+      "status": "open",
+      "disposition": "auto",
       "title": "Deployed coverage — the site is serving stale coverage",
       "firstSeen": "2026-07-30T06:51:16.731Z",
-      "incidentOpenedAt": "2026-07-30T06:51:16.731Z",
-      "lastSeen": "2026-10-09T21:35:25.708Z",
-      "lastNotifiedAt": "2026-10-09T09:59:38.279Z",
-      "lastSurfacedAt": "2026-10-07T09:35:47.383Z",
-      "notifyCount": 50,
+      "incidentOpenedAt": "2026-12-05T01:48:56.959Z",
+      "lastSeen": "2026-12-05T01:48:56.959Z",
+      "lastNotifiedAt": "2026-12-05T01:48:56.959Z",
+      "lastSurfacedAt": "2026-12-05T01:48:56.959Z",
+      "notifyCount": 51,
       "cardId": null,
-      "linearIdentifier": "BRO-3030",
-      "silentRefires": 2,
-      "resolvedAt": "2026-10-10T01:38:06.270Z",
-      "resolveReason": "no show stale for over 6h"
+      "linearIdentifier": "BRO-8779"
     },
     "ux-walkthrough:high-priority": {
       "status": "open",
@@ -19533,7 +19530,7 @@
       "title": "Roundup gaps: 3 listed review(s) not captured across 2 show(s)",
       "firstSeen": "2026-10-16T17:15:04.341Z",
       "incidentOpenedAt": "2026-10-16T17:15:04.341Z",
-      "lastSeen": "2026-12-04T22:15:52.653Z",
+      "lastSeen": "2026-12-05T01:47:47.104Z",
       "lastNotifiedAt": "2026-12-04T14:21:31.238Z",
       "lastSurfacedAt": null,
       "notifyCount": 88,
@@ -19559,7 +19556,7 @@
         "inter-alia-2026",
         "peter-pan-off-west-end-2026"
       ],
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land:land/bro-5478-land-hold-doc": {
       "status": "resolved",
@@ -54617,12 +54614,13 @@
       "title": "Review gap — \"Pinocchio - Globe\" missing 1 cited review(s)",
       "firstSeen": "2026-12-03T03:44:54.781Z",
       "incidentOpenedAt": "2026-12-03T03:44:54.781Z",
-      "lastSeen": "2026-12-04T22:15:52.542Z",
+      "lastSeen": "2026-12-05T01:47:46.995Z",
       "lastNotifiedAt": "2026-12-04T22:15:52.542Z",
       "lastSurfacedAt": "2026-12-04T22:15:52.542Z",
       "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "live-data-test:tests/unit/serp-discovery-backfill.test.mjs::rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4)": {
       "status": "open",
@@ -55227,6 +55225,19 @@
       "lastSeen": "2026-12-05T00:02:12.565Z",
       "lastNotifiedAt": "2026-12-05T00:02:12.565Z",
       "lastSurfacedAt": "2026-12-05T00:02:12.565Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "review-gap:opening-window:a-christmas-carol-regional-2026": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Review gap — \"A Christmas Carol\" missing 1 cited review(s)",
+      "firstSeen": "2026-12-05T01:47:46.924Z",
+      "incidentOpenedAt": "2026-12-05T01:47:46.924Z",
+      "lastSeen": "2026-12-05T01:47:46.924Z",
+      "lastNotifiedAt": "2026-12-05T01:47:46.924Z",
+      "lastSurfacedAt": "2026-12-05T01:47:46.924Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null

@@ -1305,20 +1305,6 @@
     "queuedAt": "2026-12-04T22:15:52.543Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-04.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-04T22:16:16.983Z"
-  },
-  {
     "conditionKey": "opening-night-cv-wrongproduction-unhandled-kilgallen-off-broadway-2026",
     "title": "Unhandled CV.wrongProduction on Kilgallen",
     "description": "theater-life/Paulanne Simmons (theater-life--paulanne-simmons.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: [OVERRIDE: review within 1d of opening, likely correct production] This is a valid review (critic Paulanne Simmons evalu — https://theaterlife.com/kilgallen-1-2/",
@@ -1389,5 +1375,47 @@
       }
     ],
     "queuedAt": "2026-12-04T23:14:48.997Z"
+  },
+  {
+    "conditionKey": "review-gap:opening-window:a-christmas-carol-regional-2026",
+    "title": "Review gap — \"A Christmas Carol\" missing 1 cited review(s)",
+    "description": "A Christmas Carol (a-christmas-carol-regional-2026): 1 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=a-christmas-carol-regional-2026 --checkpoint --ingest-missing",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-05T01:47:46.925Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-05.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-05T01:48:33.692Z"
+  },
+  {
+    "conditionKey": "deployed-coverage:stale",
+    "title": "Deployed coverage — the site is serving stale coverage — escalated after 51 notifications",
+    "description": "Filed BRO-8779 for owner triage after 51 repeats with no tracker.\n\n1/373 show(s) have differed between internal state and what prod serves for over 6h.\nscore-drift: 1\nJack and The Beanstalk: score-drift",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-8779",
+    "fields": [],
+    "queuedAt": "2026-12-05T01:48:59.559Z"
   }
 ]
