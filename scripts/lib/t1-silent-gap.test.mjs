@@ -402,3 +402,26 @@ test('BRO-7773: non-forum empty stub keeps the generic recoverable rule', () => 
   const g = classify({ url: 'https://www.thetimes.com/x-review', fullText: '', contentTier: 'stub' }, { tier: 2 });
   assert.equal(g.recoverable, true);
 });
+
+// BRO-7472: the real file that would have filed the 4th "silent review gaps"
+// card (a-christmas-carol-off-broadway-2026/broadwayworld--unknown.json,
+// trimmed). A BWW state landing page, rejected garbage_text by the ensemble:
+// re-fetching it can only re-fetch the section page, so no review is missing.
+test('BRO-7472: a BWW section landing page filed as a review is not a silent gap', () => {
+  const file = {
+    showId: 'a-christmas-carol-off-broadway-2026', outletId: 'broadwayworld', criticName: 'Unknown',
+    url: 'https://www.broadwayworld.com/rhode-island', source: 'opening-night-discovery',
+    fullText: 'Breaking news to your phone. Rooted in the local scene — news, reviews, and show coverage.',
+    contentTier: 'truncated', rejectedAt: '2026-12-05T00:41:11.984Z',
+    rejectedBy: 'ensemble-scoreability-check', rejectionReason: 'garbage_text',
+  };
+  assert.equal(classifySilentGap({ file, tier: 2, outletScored: false }), null);
+  // Not yet rejected (empty stub, a-christmas-carol-west-end-2026 on /new-hampshire): also not a gap.
+  const stub = { outletId: 'broadwayworld', criticName: 'Unknown', url: 'https://www.broadwayworld.com/new-hampshire', fullText: null, contentTier: 'excerpt' };
+  assert.equal(classifySilentGap({ file: stub, tier: 2, outletScored: false }), null);
+  // A real BWW article with the same rejection still reports, and a human clear keeps the section page visible.
+  assert.deepEqual(classifySilentGap({ file: { ...file, url: 'https://www.broadwayworld.com/rhode-island/article/Review-A-CHRISTMAS-CAROL-20261203' }, tier: 2, outletScored: false }),
+    { type: 'rejected-unscoreable', recoverable: false });
+  assert.deepEqual(classifySilentGap({ file: { ...file, listingPageUrlManualClear: true }, tier: 2, outletScored: false }),
+    { type: 'rejected-unscoreable', recoverable: false });
+});

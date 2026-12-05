@@ -1444,6 +1444,12 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
       console.warn(`  ⛔ Skipping BroadwayWorld show hub page: ${input.url}`);
       return { action: 'skipped', reason: 'listing-page-url: bww-show-hub', guardRefused: true };
     }
+    // BRO-7472: a BWW/Playbill section landing page (broadwayworld.com/rhode-island).
+    // opening-night-discovery filed four; each became a "silent review gap" health row.
+    if (!isAggregatorReviewSource(input.source) && !/^(bww-|theatre-record|reviews-json-stub)/.test(String(input.source || '')) && nonReviewPatterns.isAggregatorSectionRootUrl(input.url)) {
+      console.warn(`  ⛔ Skipping BroadwayWorld/Playbill section page: ${input.url}`);
+      return { action: 'skipped', reason: 'listing-page-url: aggregator-section-root', guardRefused: true };
+    }
     const listingReason = nonReviewPatterns.listingPageUrlReason(input.url);
     if (listingReason && listingReason !== 'bare-host') {
       console.warn(`  ⛔ Skipping listing/section page: ${input.url} (${listingReason})`);

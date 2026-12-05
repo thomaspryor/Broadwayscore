@@ -1147,6 +1147,31 @@ function isBwwShowHubUrl(url) {
   } catch { return false; }
 }
 
+/**
+ * BRO-7472: a BroadwayWorld or Playbill section landing page: one path
+ * segment, no query (broadwayworld.com/rhode-island, /new-hampshire,
+ * playbill.com/news). Opening-night discovery filed four BWW state pages as
+ * reviews; the ensemble rejected each as garbage_text and the silent-gap audit
+ * then reported it as a missing major-outlet review, so the daily health row
+ * warned and a cloud worker was dispatched with nothing to fix. Every BWW and
+ * Playbill article sits at two or more segments (/<region>/article/<slug>,
+ * /article/<slug>); old single-segment BWW pages carry a query
+ * (viewcolumn.cfm?colid=N) and are left alone. Not in LISTING_PAGE_URL_PATTERNS
+ * (read-time, would touch scoring); used by the writer (refuse new files) and
+ * the gap audit (never a gap).
+ * @param {string} url
+ * @returns {boolean}
+ */
+function isAggregatorSectionRootUrl(url) {
+  if (typeof url !== 'string' || !url) return false;
+  try {
+    const u = new URL(url);
+    if (!/^(www\.)?(broadwayworld|playbill)\.com$/i.test(u.hostname)) return false;
+    if (u.search) return false;
+    return u.pathname.split('/').filter(Boolean).length === 1;
+  } catch { return false; }
+}
+
 function submissionNonReviewReason(url) {
   if (typeof url !== 'string' || !url) return null;
   let u;
@@ -1334,6 +1359,7 @@ module.exports = {
   INGEST_REFUSED_URL_REASONS,
   ingestRefusalReason,
   isBwwShowHubUrl,
+  isAggregatorSectionRootUrl,
   siteUtilityPathReason,
   offTopicSectionReason,
   classifyGapCandidateUrl,

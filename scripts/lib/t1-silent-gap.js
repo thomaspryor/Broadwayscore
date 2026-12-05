@@ -37,7 +37,7 @@ function siblingPrimaryReachesScore(file, filePath, show) {
   // BRO-5901: one shared rule with explainExclusion's knownSyndicationSecondary.
   try { return hasIncludableSyndicationPrimary(file, show, filePath, { requireScore: true }); } catch { return false; }
 }
-const { classifyReviewUrl, listingPageUrlReason, offTopicSectionReason } = require('./non-review-url-patterns');
+const { classifyReviewUrl, listingPageUrlReason, offTopicSectionReason, isAggregatorSectionRootUrl } = require('./non-review-url-patterns');
 const { isForumLinkRecoverable, isForumThreadUrl, FORUM_RECOVERY_CAP, FORUM_RECOVERY_SLOW_TRIES } = require('./talkinbroadway-forum-link');
 // BRO-2985: the scorer's own selector. An 'unscored' gap whose file the scorer
 // would skip cannot be self-healed by dispatching llm-ensemble-score.yml, so
@@ -222,6 +222,12 @@ function classifySilentGap({ file, show, tier, outletScored, now, filePath }) {
   // true, and re-ingesting its URL can only re-fetch the roundup page
   // (2026-07-19: shifters playbill--unknown husk emailed a CRITICAL alert).
   if (isRoundupPageAsReview(file)) return null;
+
+  // BRO-7472: a BWW/Playbill section landing page (broadwayworld.com/rhode-island)
+  // filed as a review. Re-fetching it can only re-fetch the section page, so no
+  // review is missing; the writer now refuses these, this clears the ones on disk.
+  // A human clear wins.
+  if (file.listingPageUrlManualClear !== true && isAggregatorSectionRootUrl(file.url)) return null;
 
   if (isIncludableForRebuild(file, show, filePath)) {
     // Includable content (flags + context clean), but no valid score yet.

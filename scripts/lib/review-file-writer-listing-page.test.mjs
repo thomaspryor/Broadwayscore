@@ -87,3 +87,19 @@ for (const url of ['', 'https://www.express.co.uk/entertainment/theatre/1769203/
     } finally { fs.rmSync(file); }
   });
 }
+
+// BRO-7472: opening-night-discovery filed BWW state landing pages as reviews
+// (a-christmas-carol-off-broadway-2026/broadwayworld--unknown.json on
+// https://www.broadwayworld.com/rhode-island); each became a silent-gap health row.
+test('refuses a BWW/Playbill section landing page from opening-night discovery', () => {
+  for (const url of ['https://www.broadwayworld.com/rhode-island', 'https://www.broadwayworld.com/new-hampshire', 'https://playbill.com/news']) {
+    const r = call(url, {}, 'opening-night-discovery');
+    assert.equal(r.action, 'skipped', url);
+    assert.equal(r.reason, 'listing-page-url: aggregator-section-root', url);
+    assert.equal(r.guardRefused, true, url);
+  }
+  const article = call('https://www.broadwayworld.com/rhode-island/article/Review-A-CHRISTMAS-CAROL-at-Trinity-Rep-20261203', {}, 'opening-night-discovery');
+  assert.notEqual(article.reason, 'listing-page-url: aggregator-section-root');
+  const escaped = call('https://www.broadwayworld.com/rhode-island', { allowNonReviewUrl: true }, 'opening-night-discovery');
+  assert.notEqual(escaped.reason, 'listing-page-url: aggregator-section-root');
+});

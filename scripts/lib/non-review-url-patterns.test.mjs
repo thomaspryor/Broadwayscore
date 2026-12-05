@@ -982,3 +982,17 @@ test('BRO-5629: "everything you need to know" explainers are guide articles, not
     'https://www.washingtonpost.com/entertainment/theater_dance/my-daughter-enjoyed-broadways-frozen-what-more-do-you-need-to-know/2018/03/22/40aa9cea-2d17-11e8-911f-ca7f68bff0fc_story.html',
   ]) assert.equal(listingPageUrlReason(url), null, url);
 });
+
+test('BRO-7472: isAggregatorSectionRootUrl matches BWW/Playbill one-segment section pages only', () => {
+  const { isAggregatorSectionRootUrl } = require('./non-review-url-patterns.js');
+  for (const u of ['https://www.broadwayworld.com/rhode-island', 'https://www.broadwayworld.com/new-hampshire/',
+    'https://www.broadwayworld.com/washington-dc', 'https://playbill.com/news', 'https://www.playbill.com/article']) {
+    assert.equal(isAggregatorSectionRootUrl(u), true, u);
+  }
+  for (const u of ['https://www.broadwayworld.com/rhode-island/article/Review-X-20261203',
+    'https://www.broadwayworld.com/viewcolumn.cfm?colid=12345', 'https://www.broadwayworld.com/',
+    'https://playbill.com/article/review-roundup-x', 'https://www.nytimes.com/theater',
+    'https://stagemag.broadwayworld.com/x', 'not a url', '', null]) {
+    assert.equal(isAggregatorSectionRootUrl(u), false, String(u));
+  }
+});
