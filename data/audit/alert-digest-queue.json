@@ -416,6 +416,20 @@
     "queuedAt": "2026-12-05T21:32:23.813Z"
   },
   {
+    "conditionKey": "ob-venue-go-live:lifeview-off-broadway-2026",
+    "title": "LifeView @ A.R.T./New York Theatres — off-Broadway show added",
+    "description": "Auto-promoted via the venue listing (venue's own listing: 2026-12-11 to 2026-12-13). Reviews ingest automatically once critics publish.",
+    "severity": "info",
+    "url": "https://broadwayscorecard.com/show/lifeview-off-broadway-2026",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-05T21:48:20.344Z"
+  },
+  {
     "conditionKey": "mezzanine:transient-failure",
     "title": "Mezzanine Scraper Failed — Transient API Failure",
     "description": "The Mezzanine audience data update failed mid-run (likely ECONNRESET, timeout, or server error from theaterdiary.com). The script already retried transient errors 3× with backoff. No token action required — the next scheduled run usually recovers on its own. Investigate only if 2+ consecutive failures.",
