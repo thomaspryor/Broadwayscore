@@ -47,7 +47,7 @@ function escalationComment(result, targets) {
  *   - `continuing` (the same miss was escalated last night): comment only if the card was closed
  *     again; an open card already carries the numbers, one comment per streak is enough.
  */
-async function escalate(result, targets, { graphql, continuing = false, run = (args) => execFileSync('node', [path.join(__dirname, 'linear-brain.js'), ...args], { stdio: 'inherit', timeout: 120_000 }) } = {}) {
+async function escalate(result, targets, { graphql, continuing = false, run = runLinearBrain } = {}) {
   const d = await graphql('query($id: String!) { issue(id: $id) { state { type name } comments(last: 30) { nodes { body } } } }', { id: bt.ESCALATION_ISSUE });
   const issue = d && d.issue;
   if (!issue) throw new Error(`${bt.ESCALATION_ISSUE} not readable`);
@@ -109,6 +109,11 @@ async function main(argv = process.argv.slice(2), { graphql = null, now = new Da
     }
   }
   return bt.exitCodeFor(result.rows, { strict: has('--strict') });
+}
+
+// Declared after main so the --help check is the first thing a reader (and the help-flag audit) meets.
+function runLinearBrain(args) {
+  return execFileSync('node', [path.join(__dirname, 'linear-brain.js'), ...args], { stdio: 'inherit', timeout: 120_000 });
 }
 
 if (require.main === module) {
