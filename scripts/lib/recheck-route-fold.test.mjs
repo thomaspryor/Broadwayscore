@@ -80,9 +80,11 @@ test('routeRealFailures (real function): appends when a free card exists, files 
     assert.deepEqual(writes, ['u:BRO-2', 'c:BRO-2']);
     // two free batch cards: the older folds into the newest before routing
     const marks = [];
+    writes.length = 0;
     const older = issue('BRO-7', batchA, { createdAt: '2026-12-01T00:00:00Z' });
     const newer = issue('BRO-8', batchB, { createdAt: '2026-12-04T00:00:00Z' });
-    const r0 = await routeRealFailures({ runId: 'fold-test-0', results: mkRows(6, 7), handedOff: [], env, now: NOW, file: fileNew, ledgerPath, openIssues: [older, newer], fold: { ...deps, markDuplicate: async (d, k) => marks.push(`${d}->${k}`) } });
+    const r0 = await routeRealFailures({ runId: 'fold-test-0', results: mkRows(6, 7), handedOff: [], env, now: NOW, file: fileNew, ledgerPath, openIssues: [older, newer], fold: { ...deps, getIssue: async (id) => ({ description: ({ 'BRO-7': older, 'BRO-8': newer })[id].description, state: { name: 'Todo' }, updatedAt: writes.some((w) => w.endsWith(`:${id}`)) ? new Date(NOW).toISOString() : ({ 'BRO-7': older, 'BRO-8': newer })[id].updatedAt }), markDuplicate: async (d, k) => marks.push(`${d}->${k}`) } });
+    // getIssue reports updatedAt = now (the fold's own writes bumped it): the survivor must still take tonight's append, not a new card
     assert.deepEqual(marks, ['BRO-7->BRO-8']);
     assert.equal(r0.identifier, 'BRO-8');
     writes.length = 0; writes.push('u:BRO-2', 'c:BRO-2');

@@ -234,7 +234,17 @@ async function routeRealFailures({ runId, results, handedOff, held = [], sha = n
       try {
         const r = await foldExistingBatches({ openIssues, deps: fold, markDuplicate: fold.markDuplicate, now });
         console.error(`[recheck] folded ${(r.done || []).length} older batch card(s) into ${r.survivor && r.survivor.identifier}`);
-      } catch (err) { console.error(`[recheck] batch fold skipped: ${String(err && err.message || err).slice(0, 160)}`); }
+        // The fold's own comment/update bumped the survivor's updatedAt: it is ours, not a claim. Keep the snapshot current.
+        if (r.applied && r.survivor) {
+          const s0 = openIssues.find((x) => x.identifier === r.survivor.identifier);
+          if (s0) { s0.__ours = true; if (r.description) s0.description = r.description; }
+          for (const d of r.done || []) { const k = openIssues.findIndex((x) => x.identifier === d); if (k >= 0) openIssues.splice(k, 1); }
+        }
+      } catch (err) {
+        // A part-way failure may already have touched the survivor; it is still ours (append re-reads its description).
+        const s1 = pickFoldTarget(openIssues, now); if (s1) s1.__ours = true;
+        console.error(`[recheck] batch fold skipped: ${String(err && err.message || err).slice(0, 160)}`);
+      }
     }
     let last = null;
     for (let i = 0; i < Math.max(1, maxBatches); i++) {

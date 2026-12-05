@@ -76,6 +76,11 @@ function expectedItems(title) {
   return m ? Math.min(Number(m[1]), 10) : 1;
 }
 
+/** PURE. Acceptance lines in a description (one per item the card ever carried). */
+function criteriaCount(description) {
+  return String(description || '').split('\n').filter((l) => CRITERIA_RE.test(l)).length;
+}
+
 /** PURE. Pull the item and criteria text out of a freshly built batch (buildRouteBatch output). */
 function itemsOfBatch(batch) {
   return parseBatchItems(batch && batch.body);
@@ -112,8 +117,9 @@ function planFold({ openIssues, now = Date.now(), stillFailing = () => true } = 
   if (free.length < 2) return { survivor: free[0] || null, dupes: [], moved: [], fixed: [] };
   const [survivor, ...rest] = free;
   // A card whose items did not all parse stays open: closing it would drop work.
-  const dupes = rest.filter((d) => parseBatchItems(d.description).length >= expectedItems(d.title));
-  if (parseBatchItems(survivor.description).length < expectedItems(survivor.title)) return { survivor: null, dupes: [], moved: [], fixed: [] };
+  // Titles never grow when items are appended, so also require every acceptance line to have a parsed item.
+  const dupes = rest.filter((d) => parseBatchItems(d.description).length >= Math.max(expectedItems(d.title), criteriaCount(d.description)));
+  if (parseBatchItems(survivor.description).length < Math.max(expectedItems(survivor.title), criteriaCount(survivor.description))) return { survivor: null, dupes: [], moved: [], fixed: [] };
   const have = new Set(parseBatchItems(survivor.description).map((i) => i.cardId));
   const moved = [];
   const fixed = [];
@@ -171,7 +177,18 @@ async function appendRouteBatch({ batch, target, deps, now = Date.now() } = {}) 
  * Order matters: survivor is updated first, so a failure part-way never loses an item.
  */
 async function foldExistingBatches({ openIssues, deps, markDuplicate, now = Date.now(), stillFailing, apply = true } = {}) {
-  const plan = planFold({ openIssues, now, stillFailing });
+  let plan = planFold({ openIssues, now, stillFailing });
+  // Re-read every participant just before writing: someone may have claimed or edited a card since the snapshot.
+  if (apply && deps.getIssue && plan.survivor && plan.dupes.length) {
+    const fresh = {};
+    for (const c of [plan.survivor, ...plan.dupes]) {
+      const f = await deps.getIssue(c.identifier);
+      if (!f) return { ...plan, applied: false, error: `could not re-read ${c.identifier}` };
+      fresh[c.identifier] = { ...c, description: f.description, state: f.state || c.state, updatedAt: f.updatedAt || c.updatedAt };
+    }
+    const snap = openIssues.map((i) => fresh[i.identifier] || i);
+    plan = planFold({ openIssues: snap, now, stillFailing });
+  }
   if (!apply || !plan.survivor || !plan.dupes.length) return { ...plan, applied: false };
   const day = dayOf(now);
   const { description, added } = appendItemsToDescription(plan.survivor.description, plan.moved, day);
@@ -190,7 +207,7 @@ async function foldExistingBatches({ openIssues, deps, markDuplicate, now = Date
       `Folded into ${plan.survivor.identifier} (one open recheck card, BRO-8811). Moved: ${mine.join(', ') || 'none'}. Already fixed on main: ${gone.join(', ') || 'none'}. Already on the surviving card: ${dup.join(', ') || 'none'}.`);
     done.push(d.identifier);
   }
-  return { ...plan, applied: true, done };
+  return { ...plan, applied: true, done, description };
 }
 
-module.exports = { isRecheckBatchCard, isBeingWorked, classifyBatchCards, pickFoldTarget, parseBatchItems, itemsOfBatch, appendItemsToDescription, planFold, appendRouteBatch, foldExistingBatches, CLAIM_WINDOW_H };
+module.exports = { criteriaCount, isRecheckBatchCard, isBeingWorked, classifyBatchCards, pickFoldTarget, parseBatchItems, itemsOfBatch, appendItemsToDescription, planFold, appendRouteBatch, foldExistingBatches, CLAIM_WINDOW_H };
