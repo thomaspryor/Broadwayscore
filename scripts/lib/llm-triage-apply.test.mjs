@@ -36,6 +36,8 @@ test('decideRelease: every guard holds', () => {
   assert.equal(A.decideRelease({ category: 'other', baseline: todo, fresh: todo, nowMs: NOW }), 'already-todo');
   const claimed = card({ comments: { nodes: [{ body: 'Claimed by https://claude.ai/code/session_x at 2026-12-05T09:00:00Z', createdAt: '2026-12-05T09:00:00Z' }] } });
   assert.equal(A.decideRelease({ category: 'parked-other', baseline: claimed, fresh: claimed, nowMs: NOW }), 'claimed-recently');
+  const many = card({ comments: { nodes: Array.from({ length: 100 }, (_, k) => ({ body: `c${k}`, createdAt: '2026-11-01T00:00:00Z' })) } });
+  assert.equal(A.decideRelease({ category: 'parked-other', baseline: many, fresh: many, nowMs: NOW }), 'comments-capped');
   const oldClaim = card({ comments: { nodes: [{ body: 'Claimed by https://claude.ai/code/session_x at 2026-12-01', createdAt: '2026-12-01T09:00:00Z' }] } });
   assert.equal(A.decideRelease({ category: 'parked-other', baseline: oldClaim, fresh: oldClaim, nowMs: NOW }), 'release');
 });
@@ -62,12 +64,17 @@ test('audit: an applied release is judged on what happened next', () => {
   const row = { id: 'BRO-1', ts: '2026-11-20T00:00:00Z', verdict: 'release', apply: 'released' };
   const j = (out) => AUD.judgeNomination(row, { landings: [], comments: [], ...out }, { nowMs: NOW }).why;
   assert.equal(j({ stateType: 'started' }), 'worker-took-it');
+  assert.equal(AUD.judgeNomination(row, { landings: [], comments: [], stateType: 'started' }, { nowMs: NOW }).judgment, 'pending', 'a worker can still re-park it');
   assert.equal(j({ stateType: 'backlog' }), 'bounced-back');
   assert.equal(j({ stateType: 'unstarted', comments: [{ body: 'PARKED: still blocked', createdAt: '2026-11-21T00:00:00Z' }] }), 'bounced-back');
   assert.equal(j({ stateType: 'unstarted' }), 'not-picked-yet');
   assert.equal(j({ stateType: 'completed', completedAt: '2026-11-22T00:00:00Z' }), 'closed-after-release');
   // A report-only release is still unjudgeable, and an applied one sorts first in the sample.
   assert.equal(AUD.judgeNomination({ ...row, apply: undefined }, { comments: [] }, { nowMs: NOW }).why, 'open-at-nomination');
+  // The applied flag survives the audit row and the cumulative score counts applied rights.
+  const ar = AUD.auditRow([{ ...row, nominatedTs: row.ts, judgment: 'right', why: 'closed-after-release', applied: true }], { ts: '2026-12-05T00:00:00Z', source: 'ci' });
+  assert.equal(ar.items[0].applied, true);
+  assert.equal(AUD.cumulativeJudgments([ar]).scored, 1);
   const rows = [{ id: 'BRO-2', ts: '2026-11-20T00:00:00Z', verdict: 'keep', source: 'ci' }, { ...row, source: 'ci' }];
   assert.equal(AUD.sampleNominations(rows, { nowMs: NOW, n: 1 })[0].id, 'BRO-1');
 });
@@ -95,8 +102,9 @@ test('main --apply: releases armed release verdicts up to the cap; kill switch s
   const cards = [mk(1), mk(2), mk(3, { description: 'Needs the API key\n\nPARKED: needs an api key' })];
   const reply = (id) => JSON.stringify({ id, verdict: 'release', reason: 'nothing holds it' });
   const ids = cards.map((c) => c.identifier);
-  const go = async (extra, env) => {
+  const go = async (extra, env, override) => {
     const L = fakeLinear(cards);
+    if (override) { const g = L.graphql; L.graphql = async (q, v) => (await override(q, v)) || g(q, v); }
     const logs = [];
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'llmt-'));
     const out = path.join(tmp, 'r.json');
@@ -120,6 +128,13 @@ test('main --apply: releases armed release verdicts up to the cap; kill switch s
   const b = await go(['--apply'], {});
   const bo = Object.fromEntries(b.report.results.map((r) => [r.id, r.apply]));
   assert.equal(bo['BRO-3'], 'category-not-armed', 'a real block is never released by the model');
+
+  // A failed comment after a good move still counts as released (and against the cap).
+  const failComment = async (q, v) => (/commentCreate/.test(q) ? { commentCreate: { success: false } } : null);
+  const c = await go(['--apply', '--apply-cap=1'], {}, failComment);
+  const co = Object.fromEntries(c.report.results.map((r) => [r.id, r.apply]));
+  assert.equal(co['BRO-1'], 'released');
+  assert.equal(co['BRO-2'], 'cap-reached');
 
   const off = await go(['--apply'], { LLM_TRIAGE_APPLY: 'off' });
   assert.equal(off.L.writes.length, 0);

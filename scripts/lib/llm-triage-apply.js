@@ -28,9 +28,11 @@ const DEFAULT_APPLY_CAP = 3;
 const RELEASE_MARKER = 'LLM-TRIAGE-RELEASED:';
 const TAG = 'BRO-8796 llm-triage';
 // Enum only: these land in the public ledger.
-const SKIP_REASONS = ['category-not-armed', 'not-found', 'changed-since-read', 'started', 'closed', 'already-todo', 'claimed-recently', 'cap-reached', 'apply-off', 'write-failed'];
+const SKIP_REASONS = ['category-not-armed', 'not-found', 'changed-since-read', 'started', 'closed', 'already-todo', 'claimed-recently', 'comments-capped', 'categorize-error', 'cap-reached', 'apply-off', 'write-failed'];
 
 const commentNodes = (issue) => (issue && issue.comments && issue.comments.nodes) || [];
+// llm-triage.js reads comments(first: 100): a full page may hide the newest claim, so treat it as unknown.
+const COMMENT_PAGE = 100;
 
 /** PURE. Whether this run may write at all. */
 function applyEnabled(env = process.env) {
@@ -52,6 +54,7 @@ function decideRelease({ category, baseline, fresh, nowMs }) {
     || commentNodes(fresh).length !== commentNodes(baseline).length) return 'changed-since-read';
   const parkedLine = /^\s*PARKED\s*:/im.test(String(fresh.description || ''));
   if (st.type === 'unstarted' && !parkedLine) return 'already-todo';
+  if (commentNodes(fresh).length >= COMMENT_PAGE) return 'comments-capped';
   const claim = latestClaimComment(commentNodes(fresh));
   const claimedAt = claim && Date.parse(claim.createdAt);
   if (Number.isFinite(claimedAt) && nowMs - claimedAt < CLAIM_FRESH_HOURS * 3600000) return 'claimed-recently';
@@ -61,18 +64,26 @@ function decideRelease({ category, baseline, fresh, nowMs }) {
 /** PURE. The Linear comment (private board; the model's reason may quote the card). */
 function releaseComment(verdict, now) {
   const reason = String((verdict && verdict.reason) || '').replace(/\s+/g, ' ').trim().slice(0, 600);
-  return `${RELEASE_MARKER} ${now.toISOString().slice(0, 10)}\nReleased to Todo by the nightly board triage (${TAG}): the card's facts say nothing still holds it, so a worker can take it.${reason ? `\nWhy: ${reason}` : ''}\nIf it is still blocked, park it again with a PARKED: line naming the block; the triage will not release it again for 7 days.`;
+  return `${RELEASE_MARKER} ${now.toISOString().slice(0, 10)}\nReleased to Todo by the nightly board triage (${TAG}): the card's facts say nothing still holds it, so a worker can take it.${reason ? `\nWhy: ${reason}` : ''}\nIf it is still blocked, park it again with a PARKED: line naming the block; the triage reads a card at most once a week.`;
 }
 
-/** I/O. Move one card to Todo, unpark its description, comment. Throws on a failed write. */
+/**
+ * I/O. Move one card to Todo, unpark its description, comment. Throws when the move fails (nothing
+ * written). A failed comment after a good move does not throw: the card IS released, so the caller
+ * must count it against the cap and the audit must judge it. Returns { commented }.
+ */
 async function applyRelease(graphql, fresh, { todoStateId, verdict, now }) {
   const input = { description: unparkDescription(fresh.description || '', `${TAG} ${now.toISOString().slice(0, 10)}`) };
   // Backlog and Paused are both 'backlog'-type states on this team.
   if (fresh.state && fresh.state.type !== 'unstarted') input.stateId = todoStateId;
   const up = await graphql('mutation($id: String!, $input: IssueUpdateInput!) { issueUpdate(id: $id, input: $input) { success } }', { id: fresh.id, input });
   if (!up || !up.issueUpdate || !up.issueUpdate.success) throw new Error('issueUpdate failed');
-  const c = await graphql('mutation($issueId: String!, $body: String!) { commentCreate(input: { issueId: $issueId, body: $body }) { success } }', { issueId: fresh.id, body: releaseComment(verdict, now) });
-  if (!c || !c.commentCreate || !c.commentCreate.success) throw new Error('commentCreate failed');
+  try {
+    const c = await graphql('mutation($issueId: String!, $body: String!) { commentCreate(input: { issueId: $issueId, body: $body }) { success } }', { issueId: fresh.id, body: releaseComment(verdict, now) });
+    return { commented: !!(c && c.commentCreate && c.commentCreate.success) };
+  } catch {
+    return { commented: false };
+  }
 }
 
 /** I/O. The team's Todo state id. */
