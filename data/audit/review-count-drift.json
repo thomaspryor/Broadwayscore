@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-04T17:46:33.315Z",
+  "generatedAt": "2026-12-05T17:53:17.221Z",
   "summary": {
-    "reviewsJsonLastUpdated": "2026-12-04T17:41:50.444Z",
-    "reviewsJsonAgeHours": 0.1,
+    "reviewsJsonLastUpdated": "2026-12-05T17:39:47.231Z",
+    "reviewsJsonAgeHours": 0.2,
     "freshnessBreach": false,
-    "showsScanned": 23,
-    "allShowsScanned": 5088,
-    "filesScanned": 86918,
+    "showsScanned": 19,
+    "allShowsScanned": 5091,
+    "filesScanned": 87072,
     "showsOverThreshold": 0,
-    "newOffenders": 0,
+    "newOffenders": 1,
     "blindShows": 26,
     "orphanReviews": 2
   },
@@ -18,7 +18,25 @@
     "maxAgeHours": 30
   },
   "showsOverThreshold": [],
-  "newOffenders": [],
+  "newOffenders": [
+    {
+      "showDir": "the-crucible-west-end-2022",
+      "suppressed": 4,
+      "actual": 15,
+      "files": [
+        "i-paper--fiona-mountford.json",
+        "london-theatre--marianka-swain.json",
+        "telegraph--dominic-cavendish.json",
+        "whatsonstage--theo-bosanquet.json"
+      ],
+      "newFiles": [
+        "i-paper--fiona-mountford.json",
+        "london-theatre--marianka-swain.json",
+        "telegraph--dominic-cavendish.json",
+        "whatsonstage--theo-bosanquet.json"
+      ]
+    }
+  ],
   "staleBaseline": [
     {
       "showDir": "china-doll-2015",
@@ -64,41 +82,17 @@
       "overThreshold": false
     },
     {
-      "showDir": "adriana-mater-english-national-opera-west-end-2026",
-      "actual": 15,
-      "scanned": 19,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
       "showDir": "cinderella-buttons-undone-off-west-end-2026",
-      "actual": 5,
-      "scanned": 12,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "dick-whittington-and-his-cat-off-west-end-2026",
-      "actual": 9,
-      "scanned": 14,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "fly-you-fools-off-west-end-2026",
-      "actual": 24,
-      "scanned": 28,
+      "actual": 14,
+      "scanned": 20,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "fourteen-again-off-west-end-2026",
-      "actual": 15,
-      "scanned": 17,
+      "actual": 16,
+      "scanned": 18,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
@@ -106,9 +100,17 @@
     {
       "showDir": "frozen-marriott-regional-2026",
       "actual": 2,
-      "scanned": 7,
-      "suppressedCount": 0,
-      "suppressed": [],
+      "scanned": 8,
+      "suppressedCount": 1,
+      "suppressed": [
+        {
+          "file": "picksinsix--ed-tracy.json",
+          "outletId": "picksinsix",
+          "criticName": "Ed Tracy",
+          "publishDate": "2026-11-12",
+          "url": "https://www.conversationswithedtracy.com/picksinsix/2026/11/12/picksinsix-review-disneys-frozen-marriott-theatre"
+        }
+      ],
       "overThreshold": false
     },
     {
@@ -121,26 +123,79 @@
     },
     {
       "showDir": "jack-and-the-beanstalk-off-west-end-2026",
-      "actual": 3,
-      "scanned": 41,
+      "actual": 12,
+      "scanned": 48,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
       "showDir": "kilgallen-off-broadway-2026",
-      "actual": 4,
-      "scanned": 5,
+      "actual": 7,
+      "scanned": 8,
       "suppressedCount": 0,
       "suppressed": [],
       "overThreshold": false
     },
     {
+      "showDir": "lear-off-west-end-2026",
+      "actual": 28,
+      "scanned": 30,
+      "suppressedCount": 1,
+      "suppressed": [
+        {
+          "file": "plays-to-see--unknown.json",
+          "outletId": "plays-to-see",
+          "criticName": "Unknown",
+          "publishDate": "2026-12-02",
+          "url": "https://playstosee.com/reviews/lear-4/?utm_source=rss&utm_medium=rss&utm_campaign=lear-4"
+        }
+      ],
+      "overThreshold": false
+    },
+    {
       "showDir": "madam-scrooge-a-christmas-carol-musical-regional-2026",
-      "actual": 2,
-      "scanned": 3,
+      "actual": 3,
+      "scanned": 4,
       "suppressedCount": 0,
       "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "the-crucible-west-end-2022",
+      "actual": 15,
+      "scanned": 49,
+      "suppressedCount": 4,
+      "suppressed": [
+        {
+          "file": "i-paper--fiona-mountford.json",
+          "outletId": "i-paper",
+          "criticName": "Fiona Mountford",
+          "publishDate": "2022-09-29",
+          "url": "https://inews.co.uk/culture/arts/the-crucible-national-theatre-review-erin-doherty-the-crown-1884314?srsltid=AU7gw4UEQm0EVsQBkjJTNQDT0TnH03QCLmRD7VXPOWEQENHBYPaXn7NZ"
+        },
+        {
+          "file": "london-theatre--marianka-swain.json",
+          "outletId": "london-theatre",
+          "criticName": "Marianka Swain",
+          "publishDate": "2022-09-29",
+          "url": "https://www.londontheatre.co.uk/reviews/the-crucible-review-national-theatre-erin-doherty"
+        },
+        {
+          "file": "telegraph--dominic-cavendish.json",
+          "outletId": "telegraph",
+          "criticName": "Dominic Cavendish",
+          "publishDate": "2022-09-29",
+          "url": "https://www.telegraph.co.uk/theatre/what-to-see/crucible-national-theatre-review-gripping-revival-arthur-millers/"
+        },
+        {
+          "file": "whatsonstage--theo-bosanquet.json",
+          "outletId": "whatsonstage",
+          "criticName": "Theo Bosanquet",
+          "publishDate": "2022-09-29",
+          "url": "https://www.whatsonstage.com/london-theatre/reviews/the-crucible-at-the-national-theatre-review_57494.html"
+        }
+      ],
       "overThreshold": false
     },
     {
@@ -153,42 +208,10 @@
     },
     {
       "showDir": "the-jungle-book-west-end-2026",
-      "actual": 28,
-      "scanned": 44,
+      "actual": 29,
+      "scanned": 46,
       "suppressedCount": 0,
       "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "the-silence-and-the-noise-off-west-end-2026",
-      "actual": 17,
-      "scanned": 21,
-      "suppressedCount": 1,
-      "suppressed": [
-        {
-          "file": "bristol247--sam-mcevans.json",
-          "outletId": "bristol247",
-          "criticName": "Sam McEvans",
-          "publishDate": "2026-11-11",
-          "url": "https://www.bristol247.com/culture/theatre/review-the-silence-and-the-noise-the-weston-studio-bristol-old-vic-sharp-and-well-paced-but-lacks-some-subtlety/"
-        }
-      ],
-      "overThreshold": false
-    },
-    {
-      "showDir": "the-snowman-off-west-end-2026",
-      "actual": 14,
-      "scanned": 23,
-      "suppressedCount": 1,
-      "suppressed": [
-        {
-          "file": "london-theatre--unknown.json",
-          "outletId": "london-theatre",
-          "criticName": "Unknown",
-          "publishDate": "2026-12-01",
-          "url": "https://www.londontheatre.co.uk/reviews/the-snowman-review"
-        }
-      ],
       "overThreshold": false
     },
     {
