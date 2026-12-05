@@ -994,7 +994,7 @@ jobs:
           git add data/audit/coverage-holes.json 2>/dev/null || true
           # BRO-7131: abandoned-review rescue ledger (attempts per show/file).
           git add data/audit/abandoned-review-rescue.json 2>/dev/null || true
-          # BRO-4840: counts-only published-score audit written by the step above.
+          # BRO-4840: counts-only published-score audit (BRO-8793: now written earlier and committed by the digest step; kept as a no-op safety net).
           git add data/audit/star-band-drift.json 2>/dev/null || true
           git add data/audit/url-place-included.json 2>/dev/null || true
           # BRO-5769: counts-only early-publish-date audit written by the step above.
