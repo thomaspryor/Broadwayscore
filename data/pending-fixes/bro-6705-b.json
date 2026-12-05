@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-6705-b",
   "planId": "351e222f-c429-483b-a728-c20e1a413115",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-05T13:08:06.276Z",
   "submitter": {
     "name": null,
@@ -113,5 +113,64 @@
         "description": "sing-street-off-broadway-2019/front-row-center--stanford-friedman.json: wrongShowManualClear"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-05T13:18:38.839Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "becoming-eve-off-broadway-2025/front-row-center--kendra-jones.json isNonReview: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "becoming-eve-off-broadway-2025/front-row-center--kendra-jones.json rejectionReason: \"not_a_review\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hangmen-off-broadway-2018/frontmezzjunkies--steven-ross.json isNonReview: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hangmen-off-broadway-2018/frontmezzjunkies--steven-ross.json rejectionReason: \"not_a_review\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "in-the-body-of-the-world-off-broadway-2018/theater-life--patrick-christiano.json isNonReview: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "in-the-body-of-the-world-off-broadway-2018/theater-life--patrick-christiano.json rejectionReason: \"not_a_review\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "nothing-can-take-you-from-the-hand-of-god-off-broadway-2025/nyt-theater--jonathan-mandell.json isNonReview: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "nothing-can-take-you-from-the-hand-of-god-off-broadway-2025/nyt-theater--jonathan-mandell.json rejectionReason: \"not_a_review\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "nothing-can-take-you-from-the-hand-of-god-off-broadway-2025/nyt-theater--jonathan-mandell.json nonReviewManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sing-street-off-broadway-2019/front-row-center--stanford-friedman.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sing-street-off-broadway-2019/front-row-center--stanford-friedman.json wrongShowManualClear: null -> true"
+    }
+  ],
+  "executedIn": "ci"
 }
