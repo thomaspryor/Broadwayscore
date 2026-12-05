@@ -1,263 +1,43 @@
 {
-  "generatedAt": "2026-12-05T11:24:34.426Z",
+  "generatedAt": "2026-12-05T12:47:14.267Z",
   "shadow": true,
-  "checkoutSha": "5aa8beb373e1c84f68796a6c46509f7ee284f012",
-  "totalCandidates": 484,
-  "eligibleCandidates": 184,
-  "checked": 30,
+  "checkoutSha": "621abb2ad0c934fbbbd9cefdc5f7318428da50b0",
+  "totalCandidates": 200,
+  "eligibleCandidates": 86,
+  "checked": 2,
   "truncated": true,
   "fetchError": null,
   "counts": {
-    "pass": 9,
-    "fail": 18,
-    "unverifiable": 3,
-    "generic": 1,
-    "prepassed": 4
+    "pass": 1,
+    "fail": 1,
+    "unverifiable": 0,
+    "generic": 0,
+    "prepassed": 1
   },
-  "genericVerify": [
-    {
-      "id": "BRO-8649",
-      "name": "iOS nightly E2E failing",
-      "verifyCmd": "npx tsc --noEmit",
-      "status": "pass"
-    }
-  ],
+  "genericVerify": [],
   "prepassed": [
     {
-      "id": "BRO-8772",
-      "name": "Opening night: one-shot scheduled run at review embargo time",
-      "verifyCmd": "node --test tests/unit/embargo-shot.test.mjs"
-    },
-    {
-      "id": "BRO-8712",
-      "name": "Check the first scheduled Monday growth brief run (BRO-8688 follow-up)",
-      "verifyCmd": "node --test tests/unit/growth-brief-commits.test.mjs"
-    },
-    {
-      "id": "BRO-8698",
-      "name": "StubHub price refresh only reaches the first 4-11 of 43 shows (fixed order + 4-min budget)",
-      "verifyCmd": "node --test scripts/lib/run-rotation.test.mjs"
-    },
-    {
-      "id": "BRO-8692",
-      "name": "SeatPlan link job runs monthly though it is free; run it weekly",
-      "verifyCmd": "node --test scripts/lib/seatplan-page.test.mjs"
+      "id": "BRO-8789",
+      "name": "Recheck 2026-12-05: 3 done claims no longer hold on main",
+      "verifyCmd": "node --test scripts/tests/verify-edits-cloud-session-gates.test.mjs"
     }
   ],
   "alreadyDone": [
     {
-      "id": "BRO-8772",
-      "name": "Opening night: one-shot scheduled run at review embargo time",
-      "verifyCmd": "node --test tests/unit/embargo-shot.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-8740",
-      "name": "P1: link search's Wayback and Common Crawl lookups error on ~82% of reviews, so almost no review can ever count as searched out (6 of 2,458)",
-      "verifyCmd": "node --test scripts/lib/gap-url-find.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-8731",
-      "name": "Opening-window subscriber recovery covers every paywalled outlet, not one per market (Times UK lag on Fourteen Again)",
-      "verifyCmd": "node --test scripts/lib/gap-recovery-opening-window.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-8717",
-      "name": "Rename life-and-times-of-michael-k-regional-2027 (opened 2025) and fix cityfinder-boston id year minting",
-      "verifyCmd": "node --test tests/unit/id-year-drift.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-8712",
-      "name": "Check the first scheduled Monday growth brief run (BRO-8688 follow-up)",
-      "verifyCmd": "node --test tests/unit/growth-brief-commits.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-8698",
-      "name": "StubHub price refresh only reaches the first 4-11 of 43 shows (fixed order + 4-min budget)",
-      "verifyCmd": "node --test scripts/lib/run-rotation.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-8692",
-      "name": "SeatPlan link job runs monthly though it is free; run it weekly",
-      "verifyCmd": "node --test scripts/lib/seatplan-page.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-8658",
-      "name": "Opening-night email draft at 10 live reviews, auto-updated as reviews land (owner rule 2026-12-02)",
-      "verifyCmd": "node --test scripts/lib/broadcast-readiness.test.mjs",
-      "detail": null
-    },
-    {
-      "id": "BRO-8649",
-      "name": "iOS nightly E2E failing",
-      "verifyCmd": "npx tsc --noEmit",
+      "id": "BRO-8789",
+      "name": "Recheck 2026-12-05: 3 done claims no longer hold on main",
+      "verifyCmd": "node --test scripts/tests/verify-edits-cloud-session-gates.test.mjs",
       "detail": null
     }
   ],
   "failing": [
     {
-      "id": "BRO-8751",
-      "name": "Root cause: \"Tour candidate: A Christmas Carol national tour\" keeps coming back (3 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class christmas-carol-national-tour --quiet",
-      "detail": "FAIL: last case 1d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8750",
-      "name": "Root cause: \"Two review files carry both a duplicateOf pointer and a stale _duplicateOfCleared note\" keeps coming back (5 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class approved-plans-cannot-flag-locked-review-non --quiet",
-      "detail": "FAIL: last case 3d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8749",
-      "name": "Root cause: first pass keeps missing front-row-center reviews (Broadway, 3 shows in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-broadway-front-row-center --quiet",
-      "detail": "FAIL: last case 3d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8748",
-      "name": "Recheck 2026-12-04: 1 done claim no longer hold on main",
-      "verifyCmd": "node scripts/check-workflow-run-status.js --workflow=eas-build.yml --expect=success",
-      "detail": "eas-build.yml is not a workflow in thomaspryor/Broadwayscore (.github/workflows has no such file). This check only reads this repo, token-free; a workflow in another repo (eas-build.yml is in the private app repo) cannot be verified here. Use a check that runs in this repo, or prove it in the other repo."
-    },
-    {
-      "id": "BRO-8744",
-      "name": "Root cause: \"Data quality: missed opening-night broadcasts\" keeps coming back (4 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-opening-night-broadcasts --quiet",
-      "detail": "FAIL: last case 1d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8743",
-      "name": "Root cause: first pass keeps missing the-recs reviews (Off-West End, 3 shows in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-off-west-end-the-recs --quiet",
-      "detail": "FAIL: last case 6d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8710",
-      "name": "US local reviews: backfill missing publishDate (BRO-8455 item 9)",
-      "verifyCmd": "node scripts/lib/verify-data-backfill.js --show=around-the-town-chicago,talkinbroadway,chicago-theatre-review,buzznews --reviews=1",
-      "detail": "--show takes explicit show ids; \"around-the-town-chicago\" is an outlet, not a show (check scored review contentTier for that outlet in data/reviews.json)"
-    },
-    {
-      "id": "BRO-8701",
-      "name": "Recheck 2026-12-02: 1 done claim no longer hold on main",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class real-data-byte-identical-art-across-unrelated-unlinked --quiet",
-      "detail": "FAIL: last case 3d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8697",
-      "name": "Root cause: \"Data quality: fulltext-mentions-show lifetime sweep\" keeps coming back (3 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class fulltext-mentions-show-lifetime-sweep --quiet",
-      "detail": "FAIL: last case 2d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8696",
-      "name": "Root cause: \"fiddler-on-the-roof-melbourne-regional-: real review the servers cannot fetch\" keeps coming back (4 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class real-review-servers-cannot-fetch --quiet",
-      "detail": "FAIL: last case 3d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8695",
-      "name": "Root cause: first pass keeps missing onceaweektheatre reviews (Off-West End, 3 shows in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-off-west-end-onceaweektheatre --quiet",
-      "detail": "FAIL: last case 9d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8666",
-      "name": "Cinderella (London Palladium) row in shows.json still carries English National Ballet data (todaytixId 45788, ticket link, runtime, synopsis)",
-      "verifyCmd": "node scripts/validate-show-venue.js --show=cinderella-west-end-2026",
-      "detail": "(node:16362) SecurityWarning: The flag --allow-child-process must be used with extreme caution. It could invalidate the permission model.\n(Use `node --trace-warnings ...` to show where the warning was created)\nFatal: Error: Access to this API has been restricted. Use --allow-fs-write to manage permissions.\n    at Object.mkdirSync (node:fs:1370:26)\n    at main (/tmp/open-backlog-sweep-m99577/main/s"
-    },
-    {
-      "id": "BRO-8620",
-      "name": "Root cause: \"Data audit failing: Run autoclear-vs-ensemble corpus test\" keeps coming back (3 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class run-autoclear-ensemble-corpus-test --quiet",
-      "detail": "FAIL: last case 4d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8619",
-      "name": "Root cause: first pass keeps missing london-theatre-reviews reviews (Off-West End, 3 shows in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-off-west-end-london-theatre-reviews --quiet",
-      "detail": "FAIL: last case 8d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8618",
-      "name": "Root cause: first pass keeps missing theatre-weekly reviews (Off-West End, 3 shows in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-off-west-end-theatre-weekly --quiet",
-      "detail": "FAIL: last case 8d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8615",
-      "name": "Sibling misroute: 56 un-baselined hits left after priorRuns fix (JCS Drury Lane first)",
-      "verifyCmd": "node scripts/audit-sibling-title-misroute.js",
-      "detail": "✗ review-texts not found at /tmp/open-backlog-sweep-m99577/main/data/review-texts (worktree without data symlinks?)"
-    },
-    {
-      "id": "BRO-8612",
-      "name": "Root cause: \"mirror-to-gitlab.yml is running % of the time it should\" keeps coming back (4 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class mirror-gitlab-yml-running-time-should --quiet",
-      "detail": "FAIL: last case 4d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-8611",
-      "name": "Root cause: first pass keeps missing redbuslondinium reviews (Off-West End, 3 shows in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-off-west-end-redbuslondinium --quiet",
-      "detail": "FAIL: last case 10d ago, needs 21\n"
+      "id": "BRO-8773",
+      "name": "Stop sessions carding work they could do now (BACKLOG-OK must name a blocker)",
+      "verifyCmd": "node --test scripts/tests/verify-edits-cloud-session-gates.test.mjs",
+      "detail": "TAP version 13\n"
     }
   ],
-  "unverifiable": [
-    {
-      "id": "BRO-8738",
-      "name": "Alert families that raise conditions but never resolve them (express-retry-still-thin 14 open, others)",
-      "verifyCmd": "node --test scripts/lib/alert-families-resolve-guard.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/alert-families-resolve-guard.test.mjs"
-    },
-    {
-      "id": "BRO-8636",
-      "name": "Repair aggregator-url review files, batch 2+ (353 left after BRO-8593 batch 1)",
-      "verifyCmd": "node scripts/audit-coverage-slot-drops.js --dir=data/review-texts --json",
-      "detail": "could not run here (private-texts-absent): review-texts dir not found: data/review-texts (needs the full checkout)"
-    },
-    {
-      "id": "BRO-8616",
-      "name": "P1: fix .maestro/show/au-regional.yaml failing in app Maestro suite (holds app ships)",
-      "verifyCmd": "node --test scripts/maestro-show-regional.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/maestro-show-regional.test.mjs"
-    }
-  ],
-  "landedButOpen": [
-    {
-      "id": "BRO-8740",
-      "name": "P1: link search's Wayback and Common Crawl lookups error on ~82% of reviews, so almost no review can ever count as searched out (6 of 2,458)",
-      "branch": "land/job/linear-BRO-8740-mx8a6lx1",
-      "sha": "7b1e4a6b4ec66f00370e547a8face62a833033d6",
-      "landedAt": "2026-12-04T02:39:27.617Z"
-    },
-    {
-      "id": "BRO-8731",
-      "name": "Opening-window subscriber recovery covers every paywalled outlet, not one per market (Times UK lag on Fourteen Again)",
-      "branch": "land/bro-8731-session-ledgers",
-      "sha": "58513ff35efe2f68247d0df4877df98dca449b81",
-      "landedAt": "2026-12-03T16:34:18.904Z"
-    },
-    {
-      "id": "BRO-8717",
-      "name": "Rename life-and-times-of-michael-k-regional-2027 (opened 2025) and fix cityfinder-boston id year minting",
-      "branch": "land/codex-bro-8717",
-      "sha": "525f67c341e8915ec63e452c2c22604749eb896a",
-      "landedAt": "2026-12-03T04:01:23.886Z"
-    },
-    {
-      "id": "BRO-8658",
-      "name": "Opening-night email draft at 10 live reviews, auto-updated as reviews land (owner rule 2026-12-02)",
-      "branch": "land/bro-8658-cost",
-      "sha": "c00f8785f23126645ca0222610fcc83bb9e1cd0d",
-      "landedAt": "2026-12-02T07:32:15.636Z"
-    }
-  ]
+  "unverifiable": [],
+  "landedButOpen": []
 }
