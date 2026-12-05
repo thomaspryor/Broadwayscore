@@ -32,6 +32,9 @@ test('auto-filed-alert: BSC Daily/Rebuild cards are eligible while the data-fix 
   withEnv(null, () => {
     assert.equal(fit('BSC Daily: Data: stuck pipeline items').skip, null);
     assert.equal(fit('P1: BSC Rebuild: 49 reviews dropped').skip, null);
+    // The route's capability is still required: a runner that cannot dispatch, or a locked rung, keeps the skip.
+    assert.equal(fit('BSC Daily: Data: stuck pipeline items', 'Fix it.', false).skip, 'auto-filed-alert');
+    assert.equal(r.codexCardFit({ title: 'BSC Daily: Data: stuck', description: 'Fix it.', verify: 'node --test tests/unit/x.test.mjs', canDispatch: true, dataRouteLocked: true }).skip, 'auto-filed-alert');
     assert.equal(fit('BSC Daily: Data: wrong opening date', 'Fix with a data-edit plan in data/pending-fixes/.').skip, null);
   });
 });

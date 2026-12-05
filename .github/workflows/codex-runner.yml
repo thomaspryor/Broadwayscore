@@ -121,6 +121,9 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # Rollback without editing code: set repo variable CODEX_REVIEWER_AUTH=api-key to force the paid key.
           CODEX_REVIEWER_AUTH: ${{ vars.CODEX_REVIEWER_AUTH }}
+          # Off switch for the Codex data-fix route and alert cards (codex-data-fixes.js): set repo variable
+          # CODEX_DATA_FIXES_DISABLED=1. Unset reads as an empty string, which leaves the route on (BRO-8774).
+          CODEX_DATA_FIXES_DISABLED: ${{ vars.CODEX_DATA_FIXES_DISABLED }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CODEX_RUNNER_PUSH_TOKEN: ${{ secrets.REVIEW_TEXTS_TOKEN }}
           GH_TOKEN: ${{ github.token }}

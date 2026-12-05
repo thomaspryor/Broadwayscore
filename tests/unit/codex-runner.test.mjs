@@ -1304,7 +1304,7 @@ test('cardsInLocks: the cards other slots\' run locks name', () => {
 
 // BRO-6086: card shapes the Claude check rejected most (real titles from the 98 rejections of 2026-10-09..23).
 test('codexCardFit: title shapes behind most Claude-check rejections are skipped, one test per shape', () => {
-  const fit = (title, description = 'Fix it.') => r.codexCardFit({ title, description, verify: 'node --test tests/unit/x.test.mjs' });
+  const fit = (title, description = 'Fix it.') => r.codexCardFit({ title, description, verify: 'node --test tests/unit/x.test.mjs', canDispatch: true, dataRouteLocked: false });
   // BRO-8774 step 6: alert cards are eligible while the data-fix route is on; CODEX_DATA_FIXES_DISABLED restores the skip.
   for (const t of ['BSC Daily: Shipped review too short to verify', '🚨 BSC Rebuild: 49 reviews dropped [SUSPICIOUS]', 'P1: BSC Daily: Stuck pipeline items']) {
     const o = process.env.CODEX_DATA_FIXES_DISABLED;

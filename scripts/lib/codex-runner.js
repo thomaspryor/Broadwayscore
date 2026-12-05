@@ -778,7 +778,8 @@ const CODEX_PROBE_TITLE_RE = /^\W*CANARY:/i;
 const CODEX_TITLE_SKIPS = [
   // Auto-filed health/incident cards (12 of 98 rejections, BRO-6086). Since BRO-8794 a repeat alert reuses one
   // card (ALERT-KEY funnel) and BRO-8798 gave Codex read access to private data, so this skip applies only while
-  // CODEX_DATA_FIXES_DISABLED turns the data-fix route off (BRO-8774 plan step 6).
+  // CODEX_DATA_FIXES_DISABLED turns the data-fix route off, the runner cannot dispatch, or the route rung is locked
+  // (BRO-8774 plan step 6).
   ['auto-filed-alert', /^\W*(?:P\d:\s*)?BSC (?:Daily|Rebuild):/i, 'data-fixes-off-only'],
   // One show's data: research a venue/date/author or recover a review (needs web research + private data).
   ['show-data-research', /^(?:P\d:\s*)?(?:Verify|Recover|Backfill|Find sources?)\b[^\n]{0,60}(?:\b\d[\d,]*\s+(?:\w+\s+){0,3}(?:shows?|reviews?|flags?|pairs?|deals?)\b|\btrue author\b|\bprovenance\b|\bverdict\b)|^[a-z0-9]+(?:-[a-z0-9]+)+-(?:19|20)\d\d\b[^:\n]{0,40}:|\(\d{4} id\)/i],
@@ -1021,7 +1022,9 @@ function codexCardFit({
     if (blocked) return { skip: 'codex-found-blocked', score: -Infinity, why: [`codex-found-blocked: ${blocked.slice(0, 80)}`] };
     for (const [name, re, flag] of CODEX_TITLE_SKIPS) {
       if (flag === 'data-route' && viaRoute) continue;
-      if (flag === 'data-fixes-off-only' && dataFixesEnabled()) continue;
+      // An alert's fix is usually a private-data repair through the route, so it needs the route's capability too
+      // (Codex review on BRO-8774 step 6): a runner that cannot dispatch, or a locked rung, keeps skipping it.
+      if (flag === 'data-fixes-off-only' && dataFixesEnabled() && canDispatch && !dataRouteLocked) continue;
       const m = re.exec(String(title));
       if (m) return { skip: name, score: -Infinity, why: [`${name}: ${m[0].slice(0, 60)}`] };
     }
