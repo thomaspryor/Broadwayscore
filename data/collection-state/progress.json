@@ -193,14 +193,22 @@
     "ilford-boy-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
     "martin-guerre-west-end-2026/soundsandstage--unknown.json",
     "kilgallen-off-broadway-2026/theater-life--paulanne-simmons.json",
-    "a-kidman-carol-off-broadway-2026/people--yamillah-hurtado.json"
+    "a-kidman-carol-off-broadway-2026/people--yamillah-hurtado.json",
+    "lear-off-west-end-2026/guardian--arifa-akbar.json",
+    "lear-off-west-end-2026/artsdesk--tom-birchenough.json",
+    "lear-off-west-end-2026/london-box-office--stuart-king.json",
+    "lear-off-west-end-2026/standard--nick-curtis.json",
+    "lear-off-west-end-2026/thestage--dave-fargnoli.json",
+    "the-silence-and-the-noise-off-west-end-2026/rolandcat--unknown.json",
+    "peter-pan-off-west-end-2026/timeandleisure--lucy-kane.json",
+    "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+    "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
   ],
   "failed": [
     "jack-and-the-beanstalk-off-west-end-2026/thereviewshub--clare-doyle.json",
     "the-jungle-book-west-end-2026/nytimes--unknown.json",
     "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/telegraph--claire-allfree.json",
     "adia-and-clora-snatch-joy-regional-2026/boston-globe--unknown.json",
-    "peter-pan-off-west-end-2026/timeandleisure--lucy-kane.json",
     "one-day-the-musical-west-end-2026/london-box-office--stuart-king.json",
     "the-heiress-regional-2026/stagescenela--steven-stanley.json",
     "nacho-ate-spiderman-regional-2026/stagescenela--unknown.json",
@@ -291,7 +299,9 @@
     "phyl-off-broadway-2026/theater-life--paulanne-simmons.json",
     "the-pianist-off-west-end-2026/soundsandstage--unknown.json",
     "samson-et-dalila-off-broadway-2026/bachtrack--susan-stempleski.json",
-    "the-good-thief-off-broadway-2026/theatermania--linda-buchwald.json"
+    "the-good-thief-off-broadway-2026/theatermania--linda-buchwald.json",
+    "jack-and-the-beanstalk-off-west-end-2026/elementaltheatre--unknown.json",
+    "jack-and-the-beanstalk-off-west-end-2026/whatsonstage--alex-wood.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -435,7 +445,11 @@
       "ilford-boy-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
       "martin-guerre-west-end-2026/soundsandstage--unknown.json",
       "kilgallen-off-broadway-2026/theater-life--paulanne-simmons.json",
-      "a-kidman-carol-off-broadway-2026/people--yamillah-hurtado.json"
+      "a-kidman-carol-off-broadway-2026/people--yamillah-hurtado.json",
+      "lear-off-west-end-2026/guardian--arifa-akbar.json",
+      "lear-off-west-end-2026/artsdesk--tom-birchenough.json",
+      "lear-off-west-end-2026/london-box-office--stuart-king.json",
+      "lear-off-west-end-2026/thestage--dave-fargnoli.json"
     ],
     "amp": [
       "data/review-texts/driving-miss-daisy-2010/variety--marilyn-stasio.json"
@@ -443,7 +457,9 @@
     "browserbase": [
       "data/review-texts/wilderness-generation-regional-2026/washpost--thomas-floyd.json",
       "data/review-texts/the-great-gatsby-2024/deadline--greg-evans.json",
-      "the-great-gatsby-2024/deadline--greg-evans.json"
+      "the-great-gatsby-2024/deadline--greg-evans.json",
+      "data/review-texts/peter-pan-off-west-end-2026/timeandleisure--lucy-kane.json",
+      "peter-pan-off-west-end-2026/timeandleisure--lucy-kane.json"
     ],
     "directCookies": [],
     "scrapingdog": [
@@ -463,7 +479,8 @@
       "golden-boy-off-west-end-2026/daily-mail--patrick-marmion.json",
       "the-elaborate-entrance-of-chad-deity-regional-2026/oazis--unknown.json",
       "i-became-we-off-broadway-2026/theater-life--paulanne-simmons.json",
-      "phyl-off-broadway-2026/theater-life--paulanne-simmons.json"
+      "phyl-off-broadway-2026/theater-life--paulanne-simmons.json",
+      "the-silence-and-the-noise-off-west-end-2026/rolandcat--unknown.json"
     ],
     "scrapingbee": [],
     "brightdata": [
@@ -527,11 +544,14 @@
       "perfect-crime-off-broadway-1987/times-square-chronicles--suzanna-bowling.json",
       "entre-dos-sombras-regional-2026/broadwayworld--emily-berger.json",
       "kelly-mccaughan-catholic-guilt-off-broadway-2026/broadway-baby--unknown.json",
-      "the-getaway-driver-central-regional-2026/wbur--jacquinn-sinclair.json"
+      "the-getaway-driver-central-regional-2026/wbur--jacquinn-sinclair.json",
+      "lear-off-west-end-2026/standard--nick-curtis.json",
+      "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+      "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
     ]
   },
   "startTime": "2026-12-05T12:06:48.057Z",
-  "lastProcessed": "the-good-thief-off-broadway-2026/theatermania--linda-buchwald.json",
+  "lastProcessed": "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
   "log": [
     {
       "t": "2026-12-05T13:41:46.319Z",
@@ -628,6 +648,26 @@
       "event": "bb-session",
       "session": "a36d89b0",
       "url": "https://bachtrack.com/de_DE/review-samson-dalila-hilley-akhmetshina-metropolitan"
+    },
+    {
+      "t": "2026-12-05T15:35:23.891Z",
+      "event": "bb-session",
+      "session": "96603623",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-05T15:35:24.868Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-05T15:37:58.136Z",
+      "event": "bb-session",
+      "session": "6d4e2f1b",
+      "url": "https://timeandleisure.co.uk/things-to-do/peter-pan-polka-theatre-review/"
     }
+  ],
+  "recoveredAfterFailure": [
+    "peter-pan-off-west-end-2026/timeandleisure--lucy-kane.json"
   ]
 }

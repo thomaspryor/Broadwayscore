@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-05T15:11:49.341Z",
-  "processed": 194,
-  "failed": 96,
-  "successRate": "66.9%",
+  "updatedAt": "2026-12-05T15:38:26.516Z",
+  "processed": 203,
+  "failed": 97,
+  "successRate": "67.7%",
   "tierBreakdown": {
-    "playwright": 140,
+    "playwright": 144,
     "amp": 1,
-    "browserbase": 3,
+    "browserbase": 5,
     "directCookies": 0,
-    "scrapingdog": 17,
+    "scrapingdog": 18,
     "scrapingbee": 0,
     "brightdata": 5,
     "archiveToday": 14,
-    "archive": 38
+    "archive": 41
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 2,
   "recentActivity": [
     {
       "t": "2026-12-05T13:41:46.319Z",
@@ -111,6 +111,23 @@
       "event": "bb-session",
       "session": "a36d89b0",
       "url": "https://bachtrack.com/de_DE/review-samson-dalila-hilley-akhmetshina-metropolitan"
+    },
+    {
+      "t": "2026-12-05T15:35:23.891Z",
+      "event": "bb-session",
+      "session": "96603623",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-05T15:35:24.868Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-05T15:37:58.136Z",
+      "event": "bb-session",
+      "session": "6d4e2f1b",
+      "url": "https://timeandleisure.co.uk/things-to-do/peter-pan-polka-theatre-review/"
     }
   ]
 }
