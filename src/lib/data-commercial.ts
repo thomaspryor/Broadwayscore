@@ -30,7 +30,6 @@ import {
   recoupReportedAfterClosing,
   resolveRecoupWeeks,
   computeGrossTrend,
-  trailingAverageGross,
   getHealthTier,
   healthWindowAverage,
   summarizeCapital,
@@ -730,7 +729,7 @@ export function getShowsApproachingRecoupment(): ApproachingRecoupmentShow[] {
 
 /**
  * Shows truly at risk (BRO-4623 P0-7, P1-3): running, unrecouped, trailing
- * 4-week average gross below break-even (getBreakEven, the same figure the
+ * status-window average gross below break-even (getBreakEven, the same figure the
  * show page uses), AND under 30% recouped even in the model's optimistic
  * case. A show with no displayable estimate is skipped, never defaulted to 0%.
  */
@@ -744,7 +743,7 @@ export function getShowsAtRisk(): AtRiskShow[] {
     if (!show) continue;
 
     const range = getAtRiskModelRange({ ...data, status: show.status });
-    const avgGross = trailingAverageGross(getRecentGrosses(slug, 4));
+    const avgGross = healthWindowAverage(statusWindowGrosses(healthWeeks(show, data)));
     const breakEven = getBreakEven(data);
 
     if (!isAtRisk({ status: show.status, recouped: data.recouped, recoupmentRange: range, avgGross, breakEven })) {
@@ -851,7 +850,7 @@ export function getClosingWatch(): ClosingWatchShow[] {
     const breakEven = getBreakEven(data);
     if (!breakEven) continue;
     const weekly = weeklyGrossesOldestFirst(slug);
-    const avgGross = trailingAverageGross(getRecentGrosses(slug, 4));
+    const avgGross = healthWindowAverage(statusWindowGrosses(healthWeeks(show, data)));
     const ratios = adjustedRatioSeries(weekly, seasonal, breakEven);
     let adjustedRatio: number | null = null;
     for (let i = ratios.length - 1; i >= 0 && adjustedRatio == null; i--) adjustedRatio = ratios[i];
@@ -928,7 +927,7 @@ export function getNearBreakEven(): NearBreakEvenShow[] {
     const breakEven = getBreakEven(data);
     if (!breakEven) continue;
     const weekly = weeklyGrossesOldestFirst(slug);
-    const avgGross = trailingAverageGross(getRecentGrosses(slug, 4));
+    const avgGross = healthWindowAverage(statusWindowGrosses(healthWeeks(show, data)));
     const ratios = adjustedRatioSeries(weekly, seasonal, breakEven);
     let adjustedRatio: number | null = null;
     for (let i = ratios.length - 1; i >= 0 && adjustedRatio == null; i--) adjustedRatio = ratios[i];
@@ -1283,8 +1282,8 @@ function productionWeeks(show: RawShow): WeekRow[] {
   return rows;
 }
 
-/** The weeks behind the /biz health tier: this production's commercial weeks, the same rows the status uses (BRO-825). */
-function healthWeeks(show: RawShow, data: ShowCommercial): WeekRow[] {
+/** The weeks behind /biz health and risk: this production's commercial weeks (BRO-825, BRO-8802). */
+export function healthWeeks(show: RawShow, data: ShowCommercial): WeekRow[] {
   const weeks = productionWeeks(show);
   return commercialRunWeeks(data, weeks) ?? weeks;
 }
@@ -1368,7 +1367,7 @@ export function getShowBoxOfficeV2(slug: string): ShowBoxOfficeV2 | null {
     status: show.status,
     recouped: data.recouped,
     recoupmentRange: getDisplayableModelRange({ ...data, status: show.status }),
-    avgGross: trailingAverageGross(getRecentGrosses(slug, 4)),
+    avgGross: healthWindowAverage(statusWindowGrosses(healthWeeks(show, data))),
     breakEven: getBreakEven(data),
   });
   status.band = reconcileWithAtRisk(status.band, atRisk);
