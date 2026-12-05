@@ -1995,14 +1995,6 @@ async function fetchPage(url, options = {}) {
 
   const err = new Error('All scraping methods failed');
   if (lastChallengeHtml) err.challengeHtml = lastChallengeHtml.slice(0, 50000);
-  // BRO-8813: the cookie-plain tier is skipped for WSJ (it only ever got the teaser or
-  // a 401). Keep the typed login wall it used to produce, so URL_FIND still hands the
-  // link to the logged-in browser instead of reading a broken fetch (BRO-8629).
-  if (!authRefusedStatus && cookieDomain && !preferPlaywright && isBrowserOnlyUrl(url)
-      && (!Array.isArray(options.tiers) || options.tiers.includes('cookies-plain'))) {
-    authRefusedStatus = 401;
-    err.browserOnly = true;
-  }
   if (authRefusedStatus) err.authRefusedStatus = authRefusedStatus;
   throw err;
 }

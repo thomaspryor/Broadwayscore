@@ -89,7 +89,21 @@ function walledReason(html) {
 }
 
 /** Fetch `url` through the free fetchPage tiers only (no Bright Data / ScrapingBee). */
+/**
+ * BRO-8813: WSJ is read only by the logged-in browser (plain HTTPS gets the teaser or a 401
+ * even with valid cookies, and its Playwright tier is domain-skipped), so it has no free tier
+ * at all. Report the login wall a real WSJ 401 used to give (BRO-8629): URL_FIND hands the link
+ * to the browser and skips Bright Data, instead of reading "no_free_tier" and paying for a teaser.
+ */
+function browserOnlyWall(url) {
+  return require('./wsj-route').isBrowserOnlyUrl(url)
+    ? { ok: false, outcome: 'rejected', reason: 'login_required', error: 'browser-only host: read by the logged-in browser (BRO-8813)' }
+    : null;
+}
+
 async function fetchFree(url, deps) {
+  const wall = browserOnlyWall(url);
+  if (wall) return wall;
   // zero free tiers for this host: nothing would be fetched, so no evidence. Here, not only in
   // refetchFree, so every free-only fetch (urlRediscover's SERP url too) gets it (BRO-8092).
   if (deps.freeTiersForUrl && deps.freeTiersForUrl(url).length === 0) return { ok: false, outcome: 'non_evidence', reason: 'no_free_tier' };
@@ -104,6 +118,8 @@ async function fetchFree(url, deps) {
 
 async function refetchFree(c, deps = defaultDeps()) {
   if (!c.url) return { ok: false, outcome: 'non_evidence', reason: 'no_url' };
+  const wall = browserOnlyWall(c.url);
+  if (wall) return wall;
   // zero free tiers for this host: nothing would be fetched, so no evidence
   if (deps.freeTiersForUrl && deps.freeTiersForUrl(c.url).length === 0) return { ok: false, outcome: 'non_evidence', reason: 'no_free_tier' };
   const r = await fetchFree(c.url, deps);

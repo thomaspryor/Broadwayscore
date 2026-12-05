@@ -732,10 +732,14 @@ function browserProbeToResult({ code, stdout = '', stderr = '', timedOut = false
   const out = `${stdout}\n${stderr}`;
   const passed = out.match(/Auth test PASSED\D*(\d+) chars/);
   if (code === 0 && passed) return { status: 'pass', message: `OK via logged-in browser (article body ${passed[1]} chars)` };
-  const failed = out.match(/Auth test FAILED:?\s*([^\n]*)/);
-  if (failed) return { status: 'fail', message: `logged-in browser got only the paywall teaser (${failed[1].trim() || 'no detail'}): subscriber cookies not authenticating` };
+  // Only a short body is the login failing: recover-wsj-browser prints "Auth test FAILED: only N chars" for that.
+  // A bot check, a missing article element or a 404 also print "Auth test FAILED: <error>" and say nothing about the cookies.
+  const failed = out.match(/Auth test FAILED:?\s*only (\d+) chars/);
+  if (failed) return { status: 'fail', message: `logged-in browser got only ${failed[1]} chars (the paywall teaser): subscriber cookies not authenticating` };
   const tail = out.trim().split('\n').filter(Boolean).slice(-1)[0] || '';
-  return { status: 'warn', unverifiable: true, message: `browser probe did not finish (${timedOut ? 'timed out' : `exit ${code}`}${tail ? `: ${tail.slice(0, 160)}` : ''}); not evidence about the cookies` };
+  // Not `unverifiable`: that flag retires an open live-access card (cookie-expiry-alert findCookieHealthy), and a probe
+  // that did not finish must neither file nor close one.
+  return { status: 'warn', message: `browser probe did not finish (${timedOut ? 'timed out' : `exit ${code}`}${tail ? `: ${tail.slice(0, 160)}` : ''}); not evidence about the cookies` };
 }
 
 function runBrowserProbe(probe) {
@@ -745,7 +749,10 @@ function runBrowserProbe(probe) {
     let stdout = ''; let stderr = ''; let timedOut = false;
     child.stdout.on('data', (d) => { stdout += d; });
     child.stderr.on('data', (d) => { stderr += d; });
-    const timer = setTimeout(() => { timedOut = true; child.kill('SIGTERM'); }, probe.timeoutMs || 180000);
+    let killer = null;
+    // SIGTERM first so the probe releases its profile claim and closes Chrome; SIGKILL if it is still there 15s later.
+    const timer = setTimeout(() => { timedOut = true; child.kill('SIGTERM'); killer = setTimeout(() => child.kill('SIGKILL'), 15000); }, probe.timeoutMs || 180000);
+    child.on('close', () => { if (killer) clearTimeout(killer); });
     child.on('error', (e) => { clearTimeout(timer); resolve({ code: -1, stdout, stderr: `${stderr}\n${e.message}`, timedOut }); });
     child.on('close', (code) => { clearTimeout(timer); resolve({ code, stdout, stderr, timedOut }); });
   });
@@ -753,7 +760,9 @@ function runBrowserProbe(probe) {
 
 async function checkLiveAccessBrowser(fileKey, config, { available = browserProbeAvailable(), run = runBrowserProbe } = {}) {
   if (!available) {
-    return { name: fileKey, layer: 3, status: 'warn', message: `Live check unverified: ${config.ciLiveUnverifiableBrowser}`, isCritical: true, unverifiable: true };
+    // A plain warn (no `unverifiable`): CI cannot see WSJ's live state, so it neither files a card nor closes one the
+    // Mac's browser probe opened (only a browser pass closes it).
+    return { name: fileKey, layer: 3, status: 'warn', message: `Live check unverified: ${config.ciLiveUnverifiableBrowser}`, isCritical: true };
   }
   const r = browserProbeToResult(await run(config.browserProbe));
   return { name: fileKey, layer: 3, isCritical: true, ...r };

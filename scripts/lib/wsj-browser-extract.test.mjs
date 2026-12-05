@@ -84,7 +84,8 @@ test('fetchCandidateText: subscriber 401 -> no Bright Data, walled login_require
 
 test('fetchCandidateText: an untyped free failure on a subscriber outlet still tries Bright Data', async () => {
   const n = { bd: 0 };
-  const got = await UF.fetchCandidateText('https://www.wsj.com/articles/x', { allowBd: true, subscriberOutlet: true }, mk(new Error('All scraping methods failed'), n));
+  // BRO-8813: WSJ itself is a login wall up front now (browser-only host); the rule holds for other subscriber outlets.
+  const got = await UF.fetchCandidateText('https://www.newyorker.com/magazine/x', { allowBd: true, subscriberOutlet: true }, mk(new Error('All scraping methods failed'), n));
   assert.equal(n.bd, 1);
   assert.equal(UF.walledFetchReason(got.tried), null);
 });

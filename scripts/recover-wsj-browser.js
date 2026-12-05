@@ -125,6 +125,10 @@ function checkpoint(stats) {
   return sharedCheckpoint({ ...stats, dryRun }, 'WSJ browser recovery');
 }
 
+// A SIGTERM (check-cookie-health's probe timeout) exits through 'exit', so the profile claim's exit hook
+// releases the renew lock instead of leaving it held for the 2h stale limit (BRO-8813).
+process.once('SIGTERM', () => process.exit(143));
+
 async function main() {
   // BRO-7171 Stage 3: never overlap the nightly gap-recovery job or another recovery run.
   // --auth-only writes nothing, so it does not need the run lock (the profile claim below still keeps two

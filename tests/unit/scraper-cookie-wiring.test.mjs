@@ -154,7 +154,7 @@ function installStubs() {
 
   // Pool any origin we expect to hit. Interceptors are registered per (origin, path)
   // and reply with a 404 stub while capturing the request shape for assertions.
-  for (const origin of ['https://www.wsj.com', 'https://example.com']) {
+  for (const origin of ['https://www.wsj.com', 'https://www.ft.com', 'https://example.com']) {
     const pool = mockAgent.get(origin);
     pool.intercept({ path: () => true, method: 'GET' }).reply(404, '', {
       headers: { 'content-type': 'text/html' },

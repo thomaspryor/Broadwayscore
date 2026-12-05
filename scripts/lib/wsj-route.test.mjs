@@ -71,19 +71,25 @@ test('cookie health: WSJ live check uses the browser route, not plain HTTPS', ()
 test('cookie health: browser probe output maps to pass / fail / unverified', () => {
   assert.equal(H.browserProbeToResult({ code: 0, stdout: "Auth test PASSED — 5646 chars, title: \"'Smash' Review\"" }).status, 'pass');
   assert.equal(H.browserProbeToResult({ code: 1, stderr: 'Auth test FAILED: only 597 chars' }).status, 'fail');
+  // a bot check / missing article / 404 on the probe page is not the login failing (ship-check finding)
+  for (const e of ['Auth test FAILED: DataDome challenge detected', 'Auth test FAILED: No article element found', 'Auth test FAILED: HTTP 404']) {
+    const r = H.browserProbeToResult({ code: 1, stderr: e });
+    assert.equal(r.status, 'warn', e);
+    assert.deepEqual(findCookieFailures([{ name: 'wsj', layer: 3, isCritical: true, ...r }], 1), [], e);
+  }
   const crash = H.browserProbeToResult({ code: 1, stderr: 'lock held by recover-nyt-browser' });
-  assert.equal(crash.status, 'warn'); assert.equal(crash.unverifiable, true);
+  assert.equal(crash.status, 'warn');
+  assert.notEqual(crash.unverifiable, true, 'an unfinished probe must not close a live card');
   assert.equal(H.browserProbeToResult({ code: null, timedOut: true }).status, 'warn');
 });
 
-test('cookie health on CI: WSJ live is unverified (no card) and retires a stale live card', async () => {
+test('cookie health on CI: WSJ live is unverified: files no card and closes none', async () => {
   let ran = 0;
   const r = await H.checkLiveAccessBrowser('wsj', H.CRITICAL_OUTLETS.wsj, { available: false, run: async () => { ran++; } });
   assert.equal(ran, 0);
   assert.equal(r.status, 'warn');
-  assert.equal(r.unverifiable, true);
   assert.deepEqual(findCookieFailures([r], 1), [], 'no re-login card filed');
-  assert.deepEqual(findCookieHealthy([r], 1), [{ name: 'wsj', live: true }]);
+  assert.deepEqual(findCookieHealthy([r], 1), [], 'CI cannot close a card the Mac browser probe opened');
   assert.equal(H.browserProbeAvailable({ GITHUB_ACTIONS: 'true' }, 'darwin'), false);
   assert.equal(H.browserProbeAvailable({}, 'darwin'), true);
 });
@@ -102,4 +108,28 @@ test('the scorer\'s WSJ completeness floor never admits a teaser (inline-score /
   assert.equal(R.isWsjTeaserBody(teaser), true);
   const a = assessPaywallCompleteness(teaser, WSJ);
   assert.notEqual(a && a.tier, 'complete', JSON.stringify(a));
+});
+
+test('gap recovery: a WSJ link is a login wall up front (no fetch, no no_free_tier), so Bright Data is skipped and the browser gets it', async () => {
+  const S = require('./gap-strategies.js');
+  const UF = require('./gap-url-find.js');
+  let fetches = 0;
+  const deps = {
+    freeTiersForUrl: () => [], // WSJ: Playwright domain-skipped + cookies-plain dropped
+    fetchPage: async () => { fetches++; throw new Error('All scraping methods failed'); },
+    isNotFoundHtml: () => false, extractArticleText: () => null, listCaptureTimestamps: async () => [],
+  };
+  const r = await S.refetchFree({ url: WSJ }, deps);
+  assert.equal(r.reason, 'login_required');
+  assert.equal(fetches, 0);
+  const got = await UF.fetchCandidateText(WSJ, { allowBd: true, subscriberOutlet: true }, deps);
+  assert.equal(fetches, 0, `no paid fetch: ${JSON.stringify(got.tried)}`);
+  assert.equal(UF.walledFetchReason(got.tried), 'login_required');
+  // a non-WSJ host with no free tier is unchanged
+  assert.equal((await S.refetchFree({ url: 'https://www.broadwayworld.com/x' }, deps)).reason, 'no_free_tier');
+});
+
+test('fetchPage no longer invents a 401 for WSJ (a dead link is not a login wall)', () => {
+  const src = require('node:fs').readFileSync(new URL('./scraper.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /authRefusedStatus = 401/);
 });
