@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T16:38:31.934Z",
+  "generatedAt": "2026-12-05T17:54:54.077Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -42,6 +42,11 @@
       "id": "cinderella-buttons-undone-off-west-end-2026",
       "title": "Cinderella: Buttons Undone!",
       "openingDate": "2026-12-02"
+    },
+    {
+      "id": "kevin-off-broadway-2026",
+      "title": "KEVIN!!!!!",
+      "openingDate": "2026-12-05"
     },
     {
       "id": "fourteen-again-off-west-end-2026",
@@ -105,36 +110,32 @@
     {
       "showId": "sacrifices-the-musical-off-broadway-2026",
       "reason": "no data/review-texts directory for this show"
+    },
+    {
+      "showId": "the-extraordinary-nutcracker-regional-2026",
+      "reason": "no data/review-texts directory for this show"
     }
   ],
   "feedsChecked": 97,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
     {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+      "outletId": "sierz-co-uk",
+      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
     },
     {
-      "outletId": "theartsdispatch",
-      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+      "outletId": "times-square-chronicles",
+      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
     },
     {
-      "outletId": "rolandcat",
-      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
-    },
-    {
-      "outletId": "matineemouse",
-      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+      "outletId": "londontheatre1",
+      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
     }
   ],
-  "itemsScanned": 1015,
+  "itemsScanned": 971,
   "matchedGaps": 6,
   "possibleGaps": 4,
   "gaps": [

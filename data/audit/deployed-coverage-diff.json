@@ -1,13 +1,32 @@
 {
-  "generatedAt": "2026-12-05T16:38:31.559Z",
+  "generatedAt": "2026-12-05T17:54:53.757Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 376,
+  "checked": 377,
   "clean": 376,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "defective": 1,
+  "byType": {
+    "score-drift": 1
+  },
+  "shows": [
+    {
+      "showId": "jack-and-the-beanstalk-off-west-end-2026",
+      "title": "Jack and The Beanstalk",
+      "openingDate": "2026-12-03",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 68.4 vs local 70.74 (Δ2.34)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 12,
+      "deployedCount": 12,
+      "firstDefectAt": "2026-12-05T17:54:42.462Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

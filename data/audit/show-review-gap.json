@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-05T16:36:39.577Z",
+  "generatedAt": "2026-12-05T17:51:29.468Z",
   "windowDays": 1095,
-  "targets": 308,
-  "auditedThisRun": 27,
-  "carriedForward": 3014,
+  "targets": 299,
+  "auditedThisRun": 23,
+  "carriedForward": 3019,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 685,
-    "missingCurrentRun": 1741,
+    "withGap": 686,
+    "missingCurrentRun": 1744,
     "totalCitedNoUrl": 1,
-    "totalFlaggedMisses": 848,
+    "totalFlaggedMisses": 850,
     "totalRecoverable": 47,
     "totalRecovered": 116,
-    "humanExcluded": 66,
-    "automatedExcluded": 920,
-    "automatedExcludedListed": 664,
-    "priorProductionCitations": 10513
+    "humanExcluded": 67,
+    "automatedExcluded": 922,
+    "automatedExcludedListed": 665,
+    "priorProductionCitations": 10598
   },
   "results": [
     {
@@ -340,16 +340,85 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"13 Going on 30\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"13 Going on 30\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"13 Going on 30\" review princess",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"13 Going on 30\" Goldsmith review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "13 Going on 30 Princess of Wales Theatre, Toronto, ON review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "13 Going on 30 Princess of Wales Theatre, Toronto, ON review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "13 Going on 30 Princess of Wales Theatre, Toronto, ON review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 99,
+        "count": 114,
         "byReason": {
-          "non-review-host": 20,
+          "non-review-host": 29,
+          "show-hub": 3,
           "not-http-url": 5,
-          "aggregator-internal-nav": 58,
+          "aggregator-internal-nav": 59,
           "aggregator-section-root": 4,
+          "no-review-evidence": 2,
           "production-database-listing": 10,
           "non-stage-review": 1,
           "bare-host": 1
@@ -420,7 +489,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-05T14:24:56.372Z"
+      "computedAt": "2026-12-05T17:51:29.468Z"
     },
     {
       "showId": "1536-off-west-end-2026",
@@ -4327,19 +4396,19 @@
         "https://www.ludwig-van.com/toronto/2026/05/01/scrutiny-neil-diamond-musical-beautiful-noise-will-appeal-fans-revealing-artist-underneath-hits/",
         "https://www.syracuse.com/entertainment/2026/06/landmark-theatres-a-beautiful-noise-is-a-tuneful-diamond-in-the-rough-review.html",
         "https://mdtheatreguide.com/2026/06/theatre-review-a-beautiful-noise-the-neil-diamond-musical-at-the-hippodrome-theatre/",
-        "https://www.broadwayworld.com/sydney/article/REVIEW-A-BEAUTIFUL-NOISE-Provides-An-Insight-Into-Neil-Diamonds-Life-And-Career-From-A-Unique-Focus-On-Mental-Health-Care-20261122",
         "https://www.danceaustralia.com.au/reviews/review-a-beautiful-noise-the-neil-diamond-musical",
         "https://artsreview.com.au/a-beautiful-noise-the-neil-diamond-musical-2",
-        "https://www.timeout.com/sydney/theatre/a-beautiful-noise-the-neil-diamond-musical",
+        "https://www.australianstage.com.au/home/whats-on/eventdetail/495128/178/a-beautiful-noise-the-neil-diamond-musical",
+        "https://www.musicalsdownunder.com/reviews/a-beautiful-noise-the-neil-diamond-musical",
         "https://artsreview.com.au/a-beautiful-noise-the-neil-diamond-musical",
         "https://www.broadwayworld.com/charlotte/article/Review-A-BEAUTIFUL-NOISE-THE-NEIL-DIAMOND-MUSICAL-at-Blumenthal-Performing-Arts-20261129",
         "https://thescoop.au/review-a-beautiful-noise-the-neil-diamond-musical-sydney/",
         "https://artsreview.com.au/a-beautiful-noise-the-neil-diamond-musical-2/",
         "https://www.australianstage.com.au/sydney/whats-on/eventdetail/494816/-/a-beautiful-noise-the-neil-diamond-musical",
-        "https://www.musicalsdownunder.com/reviews/a-beautiful-noise-the-neil-diamond-musical",
         "https://bacchusatthetheatre.com/2026/11/24/neil-diamond-a-beautiful-noise-teg-dainty-review/",
         "https://www.reviewstl.com/theater-review-a-beautiful-noise-the-neil-diamond-musical-at-the-fabulous-fox/",
         "https://spotlightreport.net/featured/a-beautiful-noise-neil-diamond-musical-sydney-review",
+        "https://www.timeout.com/sydney/theatre/a-beautiful-noise-the-neil-diamond-musical",
         "https://www.timeout.com/sydney/a-beautiful-noise-the-neil-diamond-musical"
       ],
       "dirFiles": 12,
@@ -4833,8 +4902,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 4,
-            "accepted": 1,
+            "results": 0,
+            "accepted": 0,
             "error": null
           },
           {
@@ -4843,8 +4912,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 0,
-            "accepted": 0,
+            "results": 5,
+            "accepted": 1,
             "error": null
           },
           {
@@ -4854,7 +4923,7 @@
             "geo": "us",
             "ok": true,
             "results": 6,
-            "accepted": 2,
+            "accepted": 1,
             "error": null
           },
           {
@@ -4863,7 +4932,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -4873,8 +4942,8 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 4,
-            "accepted": 1,
+            "results": 1,
+            "accepted": 0,
             "error": null
           },
           {
@@ -4883,8 +4952,8 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 1,
-            "accepted": 0,
+            "results": 5,
+            "accepted": 2,
             "error": null
           }
         ],
@@ -4894,15 +4963,14 @@
         "error": null
       },
       "candidatesRejected": {
-        "count": 325,
+        "count": 327,
         "byReason": {
-          "no-review-evidence": 2,
-          "non-review-host": 38,
-          "aggregator-internal-nav": 198,
+          "non-review-host": 41,
           "not-http-url": 70,
+          "aggregator-internal-nav": 198,
           "aggregator-section-root": 4,
-          "bare-host": 1,
-          "podcast-episode": 12
+          "podcast-episode": 12,
+          "no-review-evidence": 2
         }
       },
       "dedupedVariants": [],
@@ -5193,12 +5261,6 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.broadwayworld.com/sydney/article/REVIEW-A-BEAUTIFUL-NOISE-Provides-An-Insight-Into-Neil-Diamonds-Life-And-Career-From-A-Unique-Focus-On-Mental-Health-Care-20261122",
-            "outletId": "broadwayworld.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-04T07:11:43.467Z"
-          },
-          {
             "url": "https://www.danceaustralia.com.au/reviews/review-a-beautiful-noise-the-neil-diamond-musical",
             "outletId": "danceaustralia.com.au",
             "state": "live",
@@ -5209,6 +5271,12 @@
             "outletId": "artsreview.com.au",
             "state": "live",
             "firstSeenAt": "2026-11-27T06:07:30.436Z"
+          },
+          {
+            "url": "https://www.australianstage.com.au/home/whats-on/eventdetail/495128/178/a-beautiful-noise-the-neil-diamond-musical",
+            "outletId": "australianstage.com.au",
+            "state": "live",
+            "firstSeenAt": "2026-12-05T17:51:29.468Z"
           },
           {
             "url": "https://artsreview.com.au/a-beautiful-noise-the-neil-diamond-musical",
@@ -5288,7 +5356,7 @@
         "liveCount": 5,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-05T03:42:30.451Z"
+      "computedAt": "2026-12-05T17:51:29.468Z"
     },
     {
       "showId": "a-beautiful-noise-the-neil-diamond-musical-2022",
@@ -19511,20 +19579,70 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"A Kidman Carol\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"A Kidman Carol\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "A Kidman Carol New World Stages review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "A Kidman Carol New World Stages review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "A Kidman Carol New World Stages review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 4,
+        "queriesTotal": 4,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 400,
+        "count": 403,
         "byReason": {
-          "non-review-host": 53,
-          "not-http-url": 88,
-          "aggregator-internal-nav": 238,
+          "census-junk-host": 1,
+          "non-review-host": 52,
+          "not-http-url": 90,
+          "aggregator-internal-nav": 235,
           "aggregator-section-root": 9,
-          "roundup-page": 4,
-          "production-database-listing": 6,
+          "production-database-listing": 7,
           "non-stage-review": 1,
-          "bare-host": 1
+          "roundup-page": 4,
+          "tag-index-page": 2,
+          "bare-host": 1,
+          "ticketing-reseller": 1
         }
       },
       "dedupedVariants": [],
@@ -19690,7 +19808,7 @@
         "liveCount": 9,
         "candidateCount": 12
       },
-      "computedAt": "2026-12-05T14:24:56.372Z"
+      "computedAt": "2026-12-05T17:51:29.468Z"
     },
     {
       "showId": "a-knock-on-the-roof-off-broadway-2025",
@@ -111194,13 +111312,14 @@
         "https://theatreandtonic.co.uk/blog/cinderella-buttons-undone-at-charing-cross-theatre-review",
         "https://www.pinkprincetheatre.com/post/review-cinderella-buttons-undone-charing-cross-theatre",
         "https://thespyinthestalls.com/2026/12/cinderella-buttons-undone",
+        "https://www.timeout.com/london/theatre/cinderella-buttons-undone",
         "https://www.thereviewshub.com/cinderella-buttons-undone-charing-cross-theatre-london/",
         "https://thespyinthestalls.com/2026/12/cinderella-buttons-undone/",
         "https://www.theatremonkey.com/show/cinderella-buttons-undone"
       ],
-      "dirFiles": 18,
-      "dirClean": 12,
-      "inReviewsJson": 12,
+      "dirFiles": 20,
+      "dirClean": 14,
+      "inReviewsJson": 14,
       "missing": [
         {
           "url": "https://www.theatremonkey.com/show/cinderella-buttons-undone",
@@ -111217,6 +111336,10 @@
       ],
       "dirOnly": [
         {
+          "host": "everything-theatre.co.uk",
+          "count": 1
+        },
+        {
           "host": "firstnightmagazine.com",
           "count": 1
         },
@@ -111230,6 +111353,10 @@
         },
         {
           "host": "londonlivinglarge.com",
+          "count": 1
+        },
+        {
+          "host": "londontheatre1.com",
           "count": 1
         },
         {
@@ -111266,8 +111393,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -111297,14 +111423,86 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Cinderella: Buttons Undone!\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Cinderella: Buttons Undone!\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Cinderella: Buttons Undone!\" review charing",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Cinderella: Buttons Undone! Charing Cross Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Cinderella: Buttons Undone! Charing Cross Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Cinderella: Buttons Undone! Charing Cross Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 12,
+        "byReason": {
+          "non-review-host": 8,
+          "write-path-blocked": 1,
+          "no-review-evidence": 1,
+          "ticketing-reseller": 1,
+          "ticket-seller-product-page": 1
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.timeout.com/london/theatre/cinderella-buttons-undone",
+          "host": "timeout.com",
+          "knownOutletId": "timeout-london",
+          "nonReviewVerdict": "timeout-listing-blurb",
+          "nonReviewDetail": "unauthored-and-pre-opening"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "ingestResults": [
@@ -111377,11 +111575,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.timeout.com/london/theatre/cinderella-buttons-undone",
+            "host": "timeout.com",
+            "reason": "timeout-listing-blurb"
+          }
+        ],
         "liveCount": 4,
         "candidateCount": 5
       },
-      "computedAt": "2026-12-05T14:24:56.372Z"
+      "computedAt": "2026-12-05T17:51:29.468Z"
     },
     {
       "showId": "cinderella-chichester-festival-regional-2024",
@@ -123758,10 +123962,10 @@
         "http://manhattan.ny1.com/content/lifestyles/theater_reviews/221857/theater-review---constellations-/",
         "http://www.vulture.com/2015/01/theater-review-constellations.html",
         "http://www.northjersey.com/arts-and-entertainment/theater/theater-review-jake-gyllenhaal-and-ruth-wilson-star-in-constellations-1.1192244",
+        "https://www.stage-buzz-brisbane.blog/post/review-constellations-allentertainment",
         "https://chicagoreader.com/performing-arts/theater/theater-review/constellations-pridearts/",
         "https://www.broadwayworld.com/chicago/article/Review-PrideArtss-CONSTELLATIONS-at-Hoover-Leppen-Theatre-20261120",
         "https://entertainingchicago.com/pridearts-constellations-is-a-thought-provoking-exploration-of-love-and-possibility/",
-        "https://www.stage-buzz-brisbane.blog/post/review-constellations-allentertainment",
         "https://www.latimes.com/arts/la-et-cm-constellations-review-20170615-story",
         "https://www.theguardian.com/may/constellations-review-gate-dublin-nick-payne"
       ],
@@ -124021,7 +124225,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 0,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -124031,7 +124235,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 1,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -124041,8 +124245,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
-            "accepted": 0,
+            "results": 3,
+            "accepted": 1,
             "error": null
           },
           {
@@ -124051,7 +124255,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 4,
             "accepted": 0,
             "error": null
           },
@@ -124061,7 +124265,7 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 2,
             "accepted": 0,
             "error": null
           },
@@ -124078,19 +124282,20 @@
         ],
         "queriesOk": 6,
         "queriesTotal": 6,
-        "resultCount": 0,
+        "resultCount": 1,
         "error": null
       },
       "candidatesRejected": {
-        "count": 289,
+        "count": 291,
         "byReason": {
-          "aggregator-internal-nav": 195,
+          "census-junk-host": 1,
+          "non-review-host": 34,
           "not-http-url": 54,
+          "aggregator-internal-nav": 194,
           "aggregator-section-root": 4,
-          "non-review-host": 32,
-          "roundup-page": 2,
           "podcast-episode": 1,
-          "census-junk-host": 1
+          "no-review-evidence": 1,
+          "roundup-page": 2
         }
       },
       "dedupedVariants": [],
@@ -124230,7 +124435,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~277823/day) projects exhaustion in ~18d, before the 29d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=latimes.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: no usable HTML (187 chars); no archive.org capture"
+          "reason": "⚠️  Scrapingdog pace (~313484/day) projects exhaustion in ~16d, before the 29d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=latimes.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\n⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: no usable HTML (187 chars); no archive.org capture"
         },
         {
           "url": "https://www.theguardian.com/may/constellations-review-gate-dublin-nick-payne",
@@ -124245,7 +124450,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~277824/day) projects exhaustion in ~18d, before the 29d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "⚠️  Scrapingdog pace (~313595/day) projects exhaustion in ~16d, before the 29d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         }
       ],
       "ingestSkippedByCap": [],
@@ -124321,7 +124526,7 @@
         "liveCount": 3,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-05T05:27:12.726Z"
+      "computedAt": "2026-12-05T17:51:29.468Z"
     },
     {
       "showId": "consumed-off-west-end-2026",
@@ -142635,14 +142840,11 @@
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://theandygram.com/broadway-reviews/2014-2015-season/chicago/Chicago-Review-DEATH-AND-THE-MAIDEN.html",
-        "https://susanelkin.co.uk/articles/death-maiden-susan-elkin-reviews",
-        "https://fringereview.co.uk/review/brighton-year-round/death-and-the-maiden",
-        "https://chicagoreader.com/arts-culture/death-and-the-maiden-3",
-        "https://stageraw.com/stage-raw-review-death-and-the-maiden/",
-        "https://stagescenela.com/2026/11/death-and-the-maiden",
         "https://stageraw.com/stage-raw-review-death-and-the-maiden",
+        "https://stagescenela.com/2026/11/death-and-the-maiden",
+        "https://stageraw.com/stage-raw-review-death-and-the-maiden/",
         "https://stagescenela.com/2026/11/death-and-the-maiden/",
+        "https://fringereview.co.uk/review/brighton-year-round/death-and-the-maiden",
         "https://mountainx.com/arts/theater-review-death-and-the-maiden-at-hart",
         "https://rv-times.com/2026/10/21/theater-review-rtcs-death-and-the-maiden-is-a-powerful-unsettling-play/",
         "https://variety.com/legit/reviews/death-and-the-maiden-1117946435",
@@ -142798,8 +143000,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 0,
-            "accepted": 0,
+            "results": 3,
+            "accepted": 2,
             "error": null
           },
           {
@@ -142818,8 +143020,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 6,
-            "accepted": 1,
+            "results": 4,
+            "accepted": 0,
             "error": null
           },
           {
@@ -142828,7 +143030,7 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 4,
+            "results": 2,
             "accepted": 0,
             "error": null
           },
@@ -142838,50 +143040,23 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 6,
-            "accepted": 3,
+            "results": 5,
+            "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 4,
+        "resultCount": 2,
         "error": null
       },
       "candidatesRejected": {
         "count": 3,
         "byReason": {
-          "non-review-host": 2,
-          "tag-index-page": 1
+          "non-review-host": 3
         }
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://theandygram.com/broadway-reviews/2014-2015-season/chicago/Chicago-Review-DEATH-AND-THE-MAIDEN.html",
-          "host": "theandygram.com",
-          "knownOutletId": "andygram",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2014-06-25"
-        },
-        {
-          "url": "https://susanelkin.co.uk/articles/death-maiden-susan-elkin-reviews",
-          "host": "susanelkin.co.uk",
-          "knownOutletId": "susanelkin",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2022-05-09"
-        },
-        {
-          "url": "https://chicagoreader.com/arts-culture/death-and-the-maiden-3",
-          "host": "chicagoreader.com",
-          "knownOutletId": "chicago-reader",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2001-04-26"
-        }
-      ],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "weIngestBlocked": [
@@ -142902,9 +143077,9 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.theguardian.com/stage/oct/death-and-the-maiden-review",
-          "host": "theguardian.com",
-          "outletId": "guardian",
+          "url": "https://variety.com/legit/reviews/death-and-the-maiden-2-1200435973",
+          "host": "variety.com",
+          "outletId": "variety",
           "provisional": false,
           "ok": false,
           "noop": false,
@@ -142914,7 +143089,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~278048/day) projects exhaustion in ~18d, before the 29d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "⚠️  Scrapingdog pace (~314742/day) projects exhaustion in ~15d, before the 29d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         },
         {
           "url": "https://fringereview.co.uk/review/brighton-year-round/death-and-the-maiden",
@@ -142929,7 +143104,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~278049/day) projects exhaustion in ~18d, before the 29d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "⚠️  Scrapingdog pace (~314768/day) projects exhaustion in ~15d, before the 29d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=fringereview.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         },
         {
           "url": "https://mountainx.com/arts/theater-review-death-and-the-maiden-at-hart",
@@ -142959,7 +143134,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~278073/day) projects exhaustion in ~18d, before the 29d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "⚠️  Scrapingdog pace (~314823/day) projects exhaustion in ~15d, before the 29d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         },
         {
           "url": "https://mountainx.com/arts/theater-review-death-and-the-maiden-at-hart/",
@@ -142979,9 +143154,9 @@
       ],
       "ingestSkippedByCap": [
         {
-          "url": "https://variety.com/legit/reviews/death-and-the-maiden-2-1200435973",
-          "host": "variety.com",
-          "outletId": "variety"
+          "url": "https://www.theguardian.com/stage/oct/death-and-the-maiden-review",
+          "host": "theguardian.com",
+          "outletId": "guardian"
         }
       ],
       "censusVerdict": {
@@ -143054,10 +143229,10 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://stageraw.com/stage-raw-review-death-and-the-maiden/",
+            "url": "https://stageraw.com/stage-raw-review-death-and-the-maiden",
             "outletId": "stageraw.com",
             "state": "live",
-            "firstSeenAt": "2026-11-24T23:10:27.568Z"
+            "firstSeenAt": "2026-11-24T05:16:14.882Z"
           },
           {
             "url": "https://stagescenela.com/2026/11/death-and-the-maiden",
@@ -143066,10 +143241,10 @@
             "firstSeenAt": "2026-11-25T13:58:08.241Z"
           },
           {
-            "url": "https://stageraw.com/stage-raw-review-death-and-the-maiden",
+            "url": "https://stageraw.com/stage-raw-review-death-and-the-maiden/",
             "outletId": "stageraw.com",
             "state": "live",
-            "firstSeenAt": "2026-11-24T05:16:14.882Z"
+            "firstSeenAt": "2026-11-24T23:10:27.568Z"
           },
           {
             "url": "https://stagescenela.com/2026/11/death-and-the-maiden/",
@@ -143142,27 +143317,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://theandygram.com/broadway-reviews/2014-2015-season/chicago/Chicago-Review-DEATH-AND-THE-MAIDEN.html",
-            "host": "theandygram.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://susanelkin.co.uk/articles/death-maiden-susan-elkin-reviews",
-            "host": "susanelkin.co.uk",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://chicagoreader.com/arts-culture/death-and-the-maiden-3",
-            "host": "chicagoreader.com",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 2,
         "candidateCount": 9
       },
-      "computedAt": "2026-12-05T05:27:12.726Z"
+      "computedAt": "2026-12-05T17:51:29.468Z"
     },
     {
       "showId": "death-becomes-her-2024",
@@ -149753,8 +149912,8 @@
         "https://www.thetimes.com/culture/theatre-dance/article/derren-brown-review-apollo-theatre-6967vbx7h"
       ],
       "dirFiles": 39,
-      "dirClean": 27,
-      "inReviewsJson": 27,
+      "dirClean": 30,
+      "inReviewsJson": 30,
       "missing": [
         {
           "url": "https://concerts.consequence.net/events/derren-brown-only-human-at-apollo-theatre-on-2026-12-03-19-30",
@@ -149771,7 +149930,7 @@
         {
           "url": "https://www.weekendnotes.co.uk/derren-brown-only-human-2026-uk-tour-review/",
           "host": "weekendnotes.co.uk",
-          "knownOutletId": null,
+          "knownOutletId": "weekend-notes",
           "serpCensus": true,
           "sources": [
             {
@@ -149795,6 +149954,14 @@
       ],
       "dirOnly": [
         {
+          "host": "beyondthecurtain.co.uk",
+          "count": 1
+        },
+        {
+          "host": "curtaincallreviews.co.uk",
+          "count": 1
+        },
+        {
           "host": "firstnightmagazine.com",
           "count": 1
         },
@@ -149804,6 +149971,10 @@
         },
         {
           "host": "londontheatrereviews.co.uk",
+          "count": 1
+        },
+        {
+          "host": "pastiebap.com",
           "count": 1
         },
         {
@@ -149883,13 +150054,6 @@
       "unextractable": [],
       "weIngestBlocked": [
         {
-          "url": "https://www.weekendnotes.co.uk/derren-brown-only-human-2026-uk-tour-review/",
-          "host": "weekendnotes.co.uk",
-          "priorRun": false,
-          "reason": "unregistered-host",
-          "censusGateOn": true
-        },
-        {
           "url": "https://www.transientarena.com/blog/reviews/derren-brown-only-human",
           "host": "transientarena.com",
           "priorRun": false,
@@ -149898,6 +150062,21 @@
         }
       ],
       "ingestResults": [
+        {
+          "url": "https://www.weekendnotes.co.uk/derren-brown-only-human-2026-uk-tour-review/",
+          "host": "weekendnotes.co.uk",
+          "outletId": "weekend-notes",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "publish-date-unresolved",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "derren-brown-only-human-off-west-end-2026: https://www.weekendnotes.co.uk/derren-brown-only-human-2026-uk-tour-review/ has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
+        },
         {
           "url": "https://concerts.consequence.net/events/derren-brown-only-human-at-apollo-theatre-on-2026-12-03-19-30",
           "host": "consequence.net",
@@ -149926,8 +150105,8 @@
             "url": "https://concerts.consequence.net/events/derren-brown-only-human-at-apollo-theatre-on-2026-12-03-19-30"
           },
           {
-            "outletId": "weekendnotes.co.uk",
-            "outlet": "weekendnotes.co.uk",
+            "outletId": "weekend-notes",
+            "outlet": "weekend-notes",
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.weekendnotes.co.uk/derren-brown-only-human-2026-uk-tour-review/"
@@ -150089,7 +150268,7 @@
           },
           {
             "url": "https://www.weekendnotes.co.uk/derren-brown-only-human-2026-uk-tour-review/",
-            "outletId": "weekendnotes.co.uk",
+            "outletId": "weekend-notes",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-11-04T19:31:35.837Z"
@@ -150107,7 +150286,7 @@
         "liveCount": 22,
         "candidateCount": 25
       },
-      "computedAt": "2026-11-24T21:51:27.339Z"
+      "computedAt": "2026-12-05T17:51:29.468Z"
     },
     {
       "showId": "derren-brown-only-human-west-end-2026",
@@ -151606,22 +151785,24 @@
         "https://stagescenela.com/2026/11/destiny-of-desire-2",
         "https://www.latheatrix.com/post/review-destiny-of-desire-at-mark-taper-forum",
         "https://www.theatreinla.com/destiny-of-desire",
+        "https://aroundthetownchicago.com/theatre-reviews/destiny-of-desire",
+        "https://onstagecolorado.com/destiny-of-desire-dcpa-review",
         "https://soundcloud.com/latheatrebites/destiny-of-desire-mark-taper",
         "https://stagescenela.com/2026/11/destiny-of-desire-2/",
         "https://www.artsbeatla.com/2026/11/destiny-of-desire",
         "https://www.thedowneypatriot.com/articles/destiny-of-desire-is-a-riot-at-the-mark-taper-forum",
         "https://ladramacriticscircle.com/destiny-of-desire-center-theatre-group",
-        "https://laexcites.com/destiny-of-desire-mark-taper-forum-adrian-javier",
         "https://ladramacriticscircle.com/destiny-of-desire-center-theatre-group/",
         "https://latheatrebites.com/destiny-of-desire-mark-taper-forum-review/",
         "https://larchmontbuzz.com/theater/embracing-the-drama-destiny-of-desire",
         "https://larchmontbuzz.com/theater/embracing-the-drama-destiny-of-desire/",
-        "https://laexcites.com/2026/11/17/destiny-of-desire-mark-taper-forum-adrian-javier/",
         "https://www.broadwayworld.com/los-angeles/article/Review-DESTINY-OF-DESIRE-at-Mark-Taper-Forum-20261201",
+        "https://laexcites.com/destiny-of-desire-mark-taper-forum-adrian-javier",
         "https://itsnotaboutme.tv/news/theatre-destiny-of-desire/",
         "https://www.los-angeles-theatre.com/reviews/destiny-of-desire",
         "https://www.los-angeles-theatre.com/reviews/customer-reviews/destiny-of-desire",
-        "https://www.latimes.com/la-et-cm-destiny-of-desire-review-20161024-snap-story"
+        "https://www.latimes.com/la-et-cm-destiny-of-desire-review-20161024-snap-story",
+        "https://laexcites.com/2026/11/17/destiny-of-desire-mark-taper-forum-adrian-javier/"
       ],
       "dirFiles": 20,
       "dirClean": 13,
@@ -151729,6 +151910,35 @@
           "reverify": true
         },
         {
+          "url": "https://aroundthetownchicago.com/theatre-reviews/destiny-of-desire",
+          "host": "aroundthetownchicago.com",
+          "knownOutletId": "around-the-town-chicago",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "around-the-town-chicago--unknown.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://aroundthetownchicago.com/theatre-reviews/destiny-of-desire"
+            }
+          ],
+          "exclusion": "humanExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        },
+        {
           "url": "https://laexcites.com/2026/11/17/destiny-of-desire-mark-taper-forum-adrian-javier/",
           "host": "laexcites.com",
           "knownOutletId": "la-excites",
@@ -151781,7 +151991,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 6,
+            "results": 7,
             "accepted": 4,
             "error": null
           },
@@ -151791,8 +152001,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 7,
-            "accepted": 1,
+            "results": 2,
+            "accepted": 0,
             "error": null
           },
           {
@@ -151801,7 +152011,7 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 1,
+            "results": 2,
             "accepted": 0,
             "error": null
           },
@@ -151811,26 +152021,38 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 4,
-            "accepted": 0,
+            "results": 8,
+            "accepted": 3,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 5,
+        "resultCount": 7,
         "error": null
       },
       "candidatesRejected": {
         "count": 10,
         "byReason": {
-          "no-review-evidence": 2,
+          "census-junk-host": 1,
           "non-review-host": 5,
-          "aggregator-internal-nav": 2,
-          "ticketing-reseller": 1
+          "non-review-path": 1,
+          "aggregator-internal-nav": 1,
+          "no-review-evidence": 1,
+          "review-index-page": 1
         }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://onstagecolorado.com/destiny-of-desire-dcpa-review",
+          "host": "onstagecolorado.com",
+          "knownOutletId": "onstage-colorado",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2026-09-21"
+        }
+      ],
       "automatedExcludedListed": 2,
       "unextractable": [],
       "weIngestBlocked": [
@@ -151863,22 +152085,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~276744/day) projects exhaustion in ~18d, before the 29d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
-        },
-        {
-          "url": "https://www.latimes.com/la-et-cm-destiny-of-desire-review-20161024-snap-story",
-          "host": "latimes.com",
-          "outletId": "latimes",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~276745/day) projects exhaustion in ~18d, before the 29d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=latimes.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: no usable HTML (187 chars); archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog pace (~312873/day) projects exhaustion in ~16d, before the 29d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://itsnotaboutme.tv/news/theatre-destiny-of-desire/",
@@ -151894,6 +152101,21 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "ingest no-op — exit 0 but no file with this URL landed in this show dir (junk-outlet)"
+        },
+        {
+          "url": "https://www.latimes.com/la-et-cm-destiny-of-desire-review-20161024-snap-story",
+          "host": "latimes.com",
+          "outletId": "latimes",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "⚠️  Scrapingdog pace (~312893/day) projects exhaustion in ~16d, before the 29d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=latimes.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: no usable HTML (187 chars); no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -152087,11 +152309,22 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://onstagecolorado.com/destiny-of-desire-dcpa-review",
+            "host": "onstagecolorado.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://aroundthetownchicago.com/theatre-reviews/destiny-of-desire",
+            "host": "aroundthetownchicago.com",
+            "reason": "collected-and-excluded"
+          }
+        ],
         "liveCount": 11,
         "candidateCount": 16
       },
-      "computedAt": "2026-12-05T03:42:30.451Z"
+      "computedAt": "2026-12-05T17:51:29.468Z"
     },
     {
       "showId": "detroit-67-regional-2026",
@@ -152851,14 +153084,16 @@
       "previewsStartDate": "2026-12-02",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://oazis.app/en/event/diana-the-untold-and-untrue-story-new-york-2026-12-04",
-        "https://artsreview.com.au/diana-the-untold-and-untrue-story/",
+        "https://ilovemanchester.com/diana-the-untold-and-untrue-story-review-hope-mill-theatre",
+        "https://fairypoweredproductions.com/diana-the-untold-and-untrue-story-review-2/",
         "https://ilovemanchester.com/diana-untold-untrue-story-theatre-celebration",
+        "https://artsreview.com.au/diana-the-untold-and-untrue-story/",
         "https://www.scenemag.co.uk/review-diana-the-untold-and-untrue-story",
         "https://theatreandtonic.co.uk/blog/diana-the-untold-and-untrue-story-review",
         "https://fairypoweredproductions.com/diana-the-untold-and-untrue-story-review-3/",
         "https://artsreview.com.au/diana-the-untold-and-untrue-story",
         "https://www.scenemag.co.uk/review-diana-the-untold-and-untrue-story/",
+        "https://oazis.app/en/event/diana-the-untold-and-untrue-story-new-york-2026-12-04",
         "https://www.curtaincallreviews.co.uk/diana-the-untold-and-untrue-story"
       ],
       "dirFiles": 7,
@@ -152866,9 +153101,21 @@
       "inReviewsJson": 0,
       "missing": [
         {
-          "url": "https://artsreview.com.au/diana-the-untold-and-untrue-story/",
-          "host": "artsreview.com.au",
-          "knownOutletId": "arts-review-au",
+          "url": "https://ilovemanchester.com/diana-the-untold-and-untrue-story-review-hope-mill-theatre",
+          "host": "ilovemanchester.com",
+          "knownOutletId": "ilovemanchester",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://fairypoweredproductions.com/diana-the-untold-and-untrue-story-review-2/",
+          "host": "fairypoweredproductions.com",
+          "knownOutletId": "fairypoweredproductions",
           "serpCensus": true,
           "sources": [
             {
@@ -152881,6 +153128,18 @@
           "url": "https://ilovemanchester.com/diana-untold-untrue-story-theatre-celebration",
           "host": "ilovemanchester.com",
           "knownOutletId": "ilovemanchester",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://artsreview.com.au/diana-the-untold-and-untrue-story/",
+          "host": "artsreview.com.au",
+          "knownOutletId": "arts-review-au",
           "serpCensus": true,
           "sources": [
             {
@@ -153014,12 +153273,84 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Diana: The Untold and Untrue Story\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Diana: The Untold and Untrue Story\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Diana: The Untold and Untrue Story\" review soho",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"Diana: The Untold and Untrue Story\" Karp review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Diana: The Untold and Untrue Story SoHo Playhouse review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Diana: The Untold and Untrue Story SoHo Playhouse review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Diana: The Untold and Untrue Story SoHo Playhouse review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 7,
+        "byReason": {
+          "non-review-host": 4,
+          "non-review-path": 1,
+          "show-hub": 1,
+          "aggregator-internal-nav": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 2,
@@ -153042,9 +153373,9 @@
       ],
       "ingestResults": [
         {
-          "url": "https://artsreview.com.au/diana-the-untold-and-untrue-story/",
-          "host": "artsreview.com.au",
-          "outletId": "arts-review-au",
+          "url": "https://ilovemanchester.com/diana-the-untold-and-untrue-story-review-hope-mill-theatre",
+          "host": "ilovemanchester.com",
+          "outletId": "ilovemanchester",
           "provisional": false,
           "ok": false,
           "noop": true,
@@ -153054,12 +153385,12 @@
           "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "diana-the-untold-and-untrue-story-off-broadway-2026: https://artsreview.com.au/diana-the-untold-and-untrue-story/ dated 2025-02-25, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+          "reason": "diana-the-untold-and-untrue-story-off-broadway-2026: https://ilovemanchester.com/diana-the-untold-and-untrue-story-review-hope-mill-theatre dated 2025-05-13, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
-          "url": "https://artsreview.com.au/diana-the-untold-and-untrue-story",
-          "host": "artsreview.com.au",
-          "outletId": "arts-review-au",
+          "url": "https://fairypoweredproductions.com/diana-the-untold-and-untrue-story-review-2/",
+          "host": "fairypoweredproductions.com",
+          "outletId": "fairypoweredproductions",
           "provisional": false,
           "ok": false,
           "noop": true,
@@ -153069,7 +153400,7 @@
           "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "diana-the-untold-and-untrue-story-off-broadway-2026: https://artsreview.com.au/diana-the-untold-and-untrue-story dated 2025-02-25, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+          "reason": "diana-the-untold-and-untrue-story-off-broadway-2026: https://fairypoweredproductions.com/diana-the-untold-and-untrue-story-review-2/ dated 2024-04-20, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://ilovemanchester.com/diana-untold-untrue-story-theatre-celebration",
@@ -153087,6 +153418,21 @@
           "reason": "diana-the-untold-and-untrue-story-off-broadway-2026: https://ilovemanchester.com/diana-untold-untrue-story-theatre-celebration dated 2023-10-05, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
+          "url": "https://artsreview.com.au/diana-the-untold-and-untrue-story/",
+          "host": "artsreview.com.au",
+          "outletId": "arts-review-au",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "diana-the-untold-and-untrue-story-off-broadway-2026: https://artsreview.com.au/diana-the-untold-and-untrue-story/ dated 2025-02-25, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+        },
+        {
           "url": "https://theatreandtonic.co.uk/blog/diana-the-untold-and-untrue-story-review",
           "host": "theatreandtonic.co.uk",
           "outletId": "theatreandtonic",
@@ -153100,33 +153446,36 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "diana-the-untold-and-untrue-story-off-broadway-2026: https://theatreandtonic.co.uk/blog/diana-the-untold-and-untrue-story-review dated 2023-08-25, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
+        }
+      ],
+      "ingestSkippedByCap": [
         {
           "url": "https://fairypoweredproductions.com/diana-the-untold-and-untrue-story-review-3/",
           "host": "fairypoweredproductions.com",
-          "outletId": "fairypoweredproductions",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "diana-the-untold-and-untrue-story-off-broadway-2026: https://fairypoweredproductions.com/diana-the-untold-and-untrue-story-review-3/ dated 2025-07-10, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+          "outletId": "fairypoweredproductions"
+        },
+        {
+          "url": "https://artsreview.com.au/diana-the-untold-and-untrue-story",
+          "host": "artsreview.com.au",
+          "outletId": "arts-review-au"
         }
       ],
-      "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
           {
-            "outletId": "arts-review-au",
-            "outlet": "arts-review-au",
+            "outletId": "ilovemanchester",
+            "outlet": "ilovemanchester",
             "critic": "Unknown",
             "stars": null,
-            "url": "https://artsreview.com.au/diana-the-untold-and-untrue-story/"
+            "url": "https://ilovemanchester.com/diana-the-untold-and-untrue-story-review-hope-mill-theatre"
+          },
+          {
+            "outletId": "fairypoweredproductions",
+            "outlet": "fairypoweredproductions",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://fairypoweredproductions.com/diana-the-untold-and-untrue-story-review-2/"
           },
           {
             "outletId": "ilovemanchester",
@@ -153134,6 +153483,13 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://ilovemanchester.com/diana-untold-untrue-story-theatre-celebration"
+          },
+          {
+            "outletId": "arts-review-au",
+            "outlet": "arts-review-au",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://artsreview.com.au/diana-the-untold-and-untrue-story/"
           },
           {
             "outletId": "scenemag.co.uk",
@@ -153188,11 +153544,18 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://artsreview.com.au/diana-the-untold-and-untrue-story/",
-            "outletId": "arts-review-au",
+            "url": "https://ilovemanchester.com/diana-the-untold-and-untrue-story-review-hope-mill-theatre",
+            "outletId": "ilovemanchester",
             "state": "GAP",
             "reason": "sla-breach",
-            "firstSeenAt": "2026-12-04T18:47:06.330Z"
+            "firstSeenAt": "2026-12-05T17:51:29.468Z"
+          },
+          {
+            "url": "https://fairypoweredproductions.com/diana-the-untold-and-untrue-story-review-2/",
+            "outletId": "fairypoweredproductions",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-05T17:51:29.468Z"
           },
           {
             "url": "https://ilovemanchester.com/diana-untold-untrue-story-theatre-celebration",
@@ -153200,6 +153563,13 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-02T02:14:30.628Z"
+          },
+          {
+            "url": "https://artsreview.com.au/diana-the-untold-and-untrue-story/",
+            "outletId": "arts-review-au",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-04T18:47:06.330Z"
           },
           {
             "url": "https://www.scenemag.co.uk/review-diana-the-untold-and-untrue-story",
@@ -153256,7 +153626,7 @@
         "liveCount": 0,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-05T14:24:56.372Z"
+      "computedAt": "2026-12-05T17:51:29.468Z"
     },
     {
       "showId": "dick-whittington-adults-only-off-west-end-2026",
@@ -192002,10 +192372,10 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.londontheatre.co.uk/reviews/fourteen-again-review-menier-chocolate-factory",
-        "https://www.allthatdazzles.co.uk/post/review-fourteen-again-menier-chocolate-factory",
-        "https://www.westendbestfriend.co.uk/news/review-fourteen-again-menier-chocolate-factory",
         "https://musicaltheatrereview.com/fourteen-again-menier-chocolate-factory",
         "https://theatreandtonic.co.uk/blog/fourteen-again-at-menier-chocolate-factory-review",
+        "https://www.allthatdazzles.co.uk/post/review-fourteen-again-menier-chocolate-factory",
+        "https://www.westendbestfriend.co.uk/news/review-fourteen-again-menier-chocolate-factory",
         "https://southlondon.co.uk/area/southwark/review-fourteen-again-menier-chocolate-factory/",
         "https://theatreweekly.com/review-fourteen-again-at-the-menier-chocolate-factory",
         "https://www.thetimes.com/culture/theatre-dance/article/fourteen-again-review-victoria-wood-rwnbrp8n3",
@@ -192016,8 +192386,8 @@
         "https://www.standard.co.uk/culture/theatre/fourteen-again-review-b1307491.html",
         "https://theatreweekly.com/review-fourteen-again-at-the-menier-chocolate-factory/",
         "https://www.broadwayworld.com/westend/article/Review-FOURTEEN-AGAIN-Menier-Chocolate-Factory-20261203",
-        "https://hitthetheatre.co.uk/london/shows/fourteen-again",
         "https://www.chortle.co.uk/review/2026/12/03/62175/fourteen_again",
+        "https://hitthetheatre.co.uk/london/shows/fourteen-again",
         "https://theartsdesk.com/theatre/fourteen-again-menier-chocolate-factory-review-victoria-woods-songs-are-retooled-uneven-book"
       ],
       "dirFiles": 18,
@@ -192064,8 +192434,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -192104,12 +192473,74 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Fourteen Again\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Fourteen Again\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Fourteen Again\" review menier",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Fourteen Again Menier Chocolate Factory review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Fourteen Again Menier Chocolate Factory review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Fourteen Again Menier Chocolate Factory review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 5,
+        "byReason": {
+          "write-path-blocked": 1,
+          "non-review-path": 1,
+          "roundup-page": 2,
+          "review-hub-page": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -192145,18 +192576,6 @@
             "firstSeenAt": "2026-12-03T12:36:21.768Z"
           },
           {
-            "url": "https://www.allthatdazzles.co.uk/post/review-fourteen-again-menier-chocolate-factory",
-            "outletId": "allthatdazzles.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-05T01:47:46.126Z"
-          },
-          {
-            "url": "https://www.westendbestfriend.co.uk/news/review-fourteen-again-menier-chocolate-factory",
-            "outletId": "westendbestfriend.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-05T01:47:46.126Z"
-          },
-          {
             "url": "https://musicaltheatrereview.com/fourteen-again-menier-chocolate-factory",
             "outletId": "musicaltheatrereview.com",
             "state": "live",
@@ -192165,6 +192584,18 @@
           {
             "url": "https://theatreandtonic.co.uk/blog/fourteen-again-at-menier-chocolate-factory-review",
             "outletId": "theatreandtonic.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-05T01:47:46.126Z"
+          },
+          {
+            "url": "https://www.allthatdazzles.co.uk/post/review-fourteen-again-menier-chocolate-factory",
+            "outletId": "allthatdazzles.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-05T01:47:46.126Z"
+          },
+          {
+            "url": "https://www.westendbestfriend.co.uk/news/review-fourteen-again-menier-chocolate-factory",
+            "outletId": "westendbestfriend.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-05T01:47:46.126Z"
           },
@@ -192253,7 +192684,7 @@
         "liveCount": 14,
         "candidateCount": 15
       },
-      "computedAt": "2026-12-05T14:24:56.372Z"
+      "computedAt": "2026-12-05T17:51:29.468Z"
     },
     {
       "showId": "frankenstein-leeds-regional-2024",
@@ -195097,8 +195528,97 @@
       "openingDate": "2026-12-02",
       "status": "open",
       "category": "regional",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://playbill.com/article/read-the-reviews-for-broadways-frozen",
+        "https://playbill.com/article/read-the-reviews-for-frozen-2",
+        "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+      ],
       "aggregatorListedUrls": [
+        "https://www.amny.com/entertainment/frozen-review-broadway-1.17614511",
+        "https://broadway.news/2018/03/22/review-frozen-freezes-stage/",
+        "http://www.chicagotribune.com/entertainment/theater/broadway/sc-ent-frozen-broadway-review-0322-story.html",
+        "https://www.thedailybeast.com/review-frozen-on-broadway-needs-to-let-it-go",
+        "http://deadline.com/2018/03/frozen-broadway-review-disney-let-it-go-michael-grandage-1202350575/",
+        "http://ew.com/theater/2018/03/22/disney-frozen-broadway-review/",
+        "https://www.theguardian.com/stage/2018/mar/22/frozen-review-disney-hit-arrives-on-broadway-with-mixed-results",
+        "https://www.hollywoodreporter.com/review/frozen-broadway-theater-review-1096441",
+        "http://www.latimes.com/entertainment/arts/la-et-cm-frozen-broadway-review-20180322-story.html",
+        "http://www.nj.com/entertainment/index.ssf/2018/03/frozen_broadway_musical_review_elsa_anna_olaf.html",
+        "http://www.nydailynews.com/entertainment/theater-arts/frozen-review-songs-stars-shine-disney-show-lacks-magic-article-1.3889847",
+        "https://nypost.com/2018/03/22/broadway-has-robbed-frozen-of-its-heart-and-fun/",
+        "https://www.nytimes.com/2018/03/22/theater/frozen-review-disney-broadway.html",
+        "http://www.ny1.com/nyc/all-boroughs/theater-reviews/2018/03/23/theater-review---frozen-",
+        "https://www.telegraph.co.uk/theatre/what-to-see/frozen-reviewst-james-theatre-broadway-hard-hear-elsa-applause/",
+        "https://www.timeout.com/newyork/theater/frozen",
+        "http://www.towleroad.com/2018/03/frozen-broadway/",
+        "http://variety.com/2018/legit/reviews/frozen-review-broadway-disney-1202733007/",
+        "http://www.vulture.com/2018/03/theater-review-frozen-is-in-place-on-broadway-to-stay.html",
+        "https://www.wsj.com/articles/frozen-the-broadway-musical-review-do-you-want-to-build-a-franchise-1521765000",
+        "https://www.washingtonpost.com/entertainment/theater_dance/my-daughter-enjoyed-broadways-frozen-what-more-do-you-need-to-know/2018/03/22/40aa9cea-2d17-11e8-911f-ca7f68bff0fc_story.html",
+        "https://www.thewrap.com/frozen-broadway-review-disneys-animated-hit-becomes-major-snow-job/",
+        "https://www.theatlantic.com/entertainment/archive/2019/11/frozen-ii-review/601906/",
+        "https://film.avclub.com/frozen-ii-echoes-without-amplifying-the-magic-of-the-re-1839863966",
+        "https://www.bostonglobe.com/2019/11/18/arts/icy-magic-doesnt-crack-disneys-frozen-ii/",
+        "https://www.businessinsider.com/frozen-2-review-worthy-sequel-great-animation-songs-2019-11",
+        "https://www.digitalspy.com/movies/a29786453/frozen-2-review-disney-release-date/",
+        "https://www.empireonline.com/movies/reviews/frozen-ii/",
+        "https://ew.com/movie-reviews/2019/11/14/frozen-2-review/",
+        "https://www.standard.co.uk/go/london/film/frozen-2-review-disney-sequel-a4287556.html",
+        "https://www.forbes.com/sites/markhughes/2019/11/21/review-frozen-2-proves-even-so-so-disney-movies-look-and-feel-great/",
+        "https://www.theglobeandmail.com/arts/film/reviews/article-disneys-prosaic-and-freezer-burnt-frozen-2-is-a-cold-hard-cash-grab/",
+        "https://www.theguardian.com/film/2019/nov/14/frozen-2-review-sequel-jennifer-lee-chris-buck-idina-menzel-kristen-bell",
+        "https://www.hollywoodreporter.com/review/frozen-2-review-1254398",
+        "https://www.indiewire.com/2019/11/frozen-2-review-sequel-disney-1202189123/",
+        "https://www.latimes.com/entertainment-arts/movies/story/2019-11-14/frozen-2-review-disney-elsa-anna-olaf",
+        "https://www.vulture.com/2019/11/movie-review-frozen-ii-the-sequel-to-disneys-hit-frozen.html",
+        "https://nypost.com/2019/11/14/frozen-ii-review-disney-sequel-is-better-than-the-first-one/",
+        "https://www.nytimes.com/2019/11/21/movies/frozen-2-review.html",
+        "https://www.npr.org/2019/11/20/779284364/frozen-ii-lets-it-go-darker",
+        "https://observer.com/2019/11/frozen-2-review-kristen-bell-idina-menzel-get-lost-in-complicated-plot/",
+        "https://screencrush.com/frozen-2-review/",
+        "https://slate.com/culture/2019/11/frozen-2-review-disney-sequel.html",
+        "https://www.rollingstone.com/movies/movie-reviews/frozen-2-movie-review-disney-914913/",
+        "https://www.telegraph.co.uk/films/0/frozen-2-review-elsa-anna-tackle-colonialism-disneys-resonant/",
+        "https://www.timeout.com/us/film/frozen-ii",
+        "https://www.thestar.com/entertainment/movies/review/2019/11/21/frozen-2-is-awesome-to-look-at-despite-reheated-story.html",
+        "https://www.usatoday.com/story/entertainment/movies/2019/11/14/frozen-2-review-bigger-isnt-better-disney-musical-sequel/4181867002/",
+        "https://www.vanityfair.com/hollywood/2019/11/frozen-2-disney-review",
+        "https://variety.com/2019/film/reviews/frozen-2-review-frozen-ii-1203404683/",
+        "https://www.washingtonpost.com/goingoutguide/movies/neither-hot-nor-cool-frozen-ii-serves-up-lukewarm-leftovers-from-the-2013-hit/2019/11/20/b1e483a0-0572-11ea-ac12-3325d49eacaa_story.html",
+        "https://www.thewrap.com/frozen-ii-film-review-2019-kristen-bell-elsa-anna-disney/",
+        "https://buffalonews.com/entertainment/arts-and-theatre/theatrical-winter-thaws-at-sheas-reopening-with-a-magical-disney-s-frozen/article_1a2ef312-1626-11ec-b0d2-77920e0c792d.html",
+        "https://www.twincities.com/2021/10/03/theater-review-touring-frozen-production-makes-a-bright-return-to-the-twin-cities/",
+        "https://www.startribune.com/eagan-native-caroline-innerbichler-is-magical-in-frozen/600103845/",
+        "https://twincitiesarts.com/2021/10/05/review-the-frozen-tornado-lands/",
+        "https://utahtheatrebloggers.com/600437/disneys-frozen-is-a-musical-worth-melting-for-at-the-eccles",
+        "http://utahconcertreview.com/frozen/",
+        "https://www.chicagotribune.com/entertainment/theater/reviews/ct-ent-frozen-cadillac-palace-review-20211121-icylfg3bszgpfkkjotxcrp4nmy-story.html",
+        "https://chicago.suntimes.com/2021/11/21/22794859/frozen-review-cadillac-palace-chicago-musical-disney-tour-broadway",
+        "https://statenews.com/article/2022/01/up-for-review-frozen-national-broadway-tour-at-the-wharton-center",
+        "https://culturess.com/2022/02/28/frozen-the-musical-dream-bigger/",
+        "https://www.postcrescent.com/story/entertainment/2022/05/20/frozen-warms-hearts-fox-cities-performing-arts-center-appleton/9827449002/",
+        "https://www.wearegreenbay.com/critic-at-large/warren-gerds-review-frozen-hot-stuff-in-appleton/",
+        "https://www.fanbolt.com/122662/frozen-review-a-beloved-film-comes-to-life-on-the-stage/",
+        "https://www.houstonpress.com/arts/review-frozen-at-broadway-at-the-hobby-13667142",
+        "https://www.cleveland.com/entertainment/2022/08/frozen-at-playhouse-square-isnt-just-a-musical-its-an-experience.html",
+        "https://www.clevescene.com/arts/frozen-at-playhouse-square-alternately-soars-and-stumbles-39523511",
+        "https://www.talkinbroadway.com/page/regional/rd/rd99.html",
+        "https://www.pghlesbian.com/2022/10/review-frozen-the-musical-enchants-disney-fans-of-all-ages/",
+        "https://tulsaworld.com/entertainment/arts-and-theatre/review-stage-magic-winning-performances-enliven-frozen/article_71c1b9be-5191-11ed-9a52-0b966594e59c.html",
+        "https://www.laduenews.com/arts-and-culture/sets-lighting-songs-successfully-transfer-disney-s-frozen-to-the-stage/article_c1a3a1a4-5ee3-11ed-bf1b-67db1a7c8a76.html",
+        "https://datebook.sfchronicle.com/theater/review-frozen-at-broadwaysf-shows-how-disney-magic-thrives-with-kids-and-adults",
+        "https://www.sandiegouniontribune.com/entertainment/theater/story/2023-01-20/review-disneys-frozen-musical-tour-wows-with-special-effect-scenery-and-soaring-vocals",
+        "https://socalthrills.com/frozen-theatre-review-at-segerstrom-costa-mesa/",
+        "https://spectrumnews1.com/wi/milwaukee/news/2023/04/07/frozen-national-tour-broadway-review-milwaukee-marcus-center",
+        "https://omaha.com/entertainment/arts-and-theatre/review-frozen-the-musical-differs-from-movie-but-its-still-magical/article_2506f5aa-e069-11ed-ad66-abc7be3142b4.html",
+        "https://revuewm.com/arts/theatre/item/5453-review-frozen-is-astonishingly-magical",
+        "https://thesuffolkjournal.com/41257/ac/artsinboston/frozen-takes-downtown-boston-by-storm/",
+        "https://www.heraldbulletin.com/community/entertainment/review-change-of-heart-warms-frozen/article_179acdd2-854c-11ee-8dac-2f39b119c72f.html",
+        "https://www.clickondetroit.com/entertainment/2023/12/01/review-disneys-frozen-is-pure-disney-magic-at-the-detroit-opera-house/",
+        "https://patch.com/connecticut/hartford/theater-review-disneys-frozen-tour-bushnell",
+        "https://ottawacitizen.com/entertainment/local-arts/musical-review-disneys-frozen-dazzles-with-fantastic-stagecraft-eye-popping-effects-and-a-valuable-lesson",
+        "https://www.denverpost.com/2024/06/20/theater-review-broadway-frozen-musical-buell-denver/",
+        "https://www.straight.com/arts/broadway-across-canadas-frozen-thaws-iciest-of-hearts",
         "https://chicagoonstage.com/the-magic-of-frozen-at-the-marriott-will-melt-even-the-coldest-of-frozen-hearts/",
         "https://www.conversationswithedtracy.com/picksinsix/2026/11/12/picksinsix-review-disneys-frozen-marriott-theatre",
         "https://www.marriotttheatre.com/review/frozen-the-stage-show",
@@ -195116,6 +195636,1111 @@
       "dirClean": 3,
       "inReviewsJson": 2,
       "missing": [
+        {
+          "url": "https://www.amny.com/entertainment/frozen-review-broadway-1.17614511",
+          "host": "amny.com",
+          "knownOutletId": "amny",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
+            }
+          ]
+        },
+        {
+          "url": "https://broadway.news/2018/03/22/review-frozen-freezes-stage/",
+          "host": "broadway.news",
+          "knownOutletId": "broadwaynews",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
+            }
+          ]
+        },
+        {
+          "url": "http://www.chicagotribune.com/entertainment/theater/broadway/sc-ent-frozen-broadway-review-0322-story.html",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thedailybeast.com/review-frozen-on-broadway-needs-to-let-it-go",
+          "host": "thedailybeast.com",
+          "knownOutletId": "dailybeast",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
+            }
+          ]
+        },
+        {
+          "url": "http://deadline.com/2018/03/frozen-broadway-review-disney-let-it-go-michael-grandage-1202350575/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
+            }
+          ]
+        },
+        {
+          "url": "http://ew.com/theater/2018/03/22/disney-frozen-broadway-review/",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2018/mar/22/frozen-review-disney-hit-arrives-on-broadway-with-mixed-results",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
+            }
+          ]
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/review/frozen-broadway-theater-review-1096441",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
+            }
+          ]
+        },
+        {
+          "url": "http://www.latimes.com/entertainment/arts/la-et-cm-frozen-broadway-review-20180322-story.html",
+          "host": "latimes.com",
+          "knownOutletId": "latimes",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
+            }
+          ]
+        },
+        {
+          "url": "http://www.nj.com/entertainment/index.ssf/2018/03/frozen_broadway_musical_review_elsa_anna_olaf.html",
+          "host": "nj.com",
+          "knownOutletId": "njcom",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
+            }
+          ]
+        },
+        {
+          "url": "http://www.nydailynews.com/entertainment/theater-arts/frozen-review-songs-stars-shine-disney-show-lacks-magic-article-1.3889847",
+          "host": "nydailynews.com",
+          "knownOutletId": "nydailynews",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
+            }
+          ]
+        },
+        {
+          "url": "https://nypost.com/2018/03/22/broadway-has-robbed-frozen-of-its-heart-and-fun/",
+          "host": "nypost.com",
+          "knownOutletId": "nypost",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
+            }
+          ]
+        },
+        {
+          "url": "https://www.nytimes.com/2018/03/22/theater/frozen-review-disney-broadway.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
+            }
+          ]
+        },
+        {
+          "url": "http://www.ny1.com/nyc/all-boroughs/theater-reviews/2018/03/23/theater-review---frozen-",
+          "host": "ny1.com",
+          "knownOutletId": "ny1",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
+            }
+          ]
+        },
+        {
+          "url": "https://www.telegraph.co.uk/theatre/what-to-see/frozen-reviewst-james-theatre-broadway-hard-hear-elsa-applause/",
+          "host": "telegraph.co.uk",
+          "knownOutletId": "sunday-telegraph",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
+            }
+          ]
+        },
+        {
+          "url": "https://www.timeout.com/newyork/theater/frozen",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
+            }
+          ]
+        },
+        {
+          "url": "http://www.towleroad.com/2018/03/frozen-broadway/",
+          "host": "towleroad.com",
+          "knownOutletId": "towleroad",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
+            }
+          ]
+        },
+        {
+          "url": "http://variety.com/2018/legit/reviews/frozen-review-broadway-disney-1202733007/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
+            }
+          ]
+        },
+        {
+          "url": "http://www.vulture.com/2018/03/theater-review-frozen-is-in-place-on-broadway-to-stay.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
+            }
+          ]
+        },
+        {
+          "url": "https://www.wsj.com/articles/frozen-the-broadway-musical-review-do-you-want-to-build-a-franchise-1521765000",
+          "host": "wsj.com",
+          "knownOutletId": "wsj",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.washingtonpost.com/entertainment/theater_dance/my-daughter-enjoyed-broadways-frozen-what-more-do-you-need-to-know/2018/03/22/40aa9cea-2d17-11e8-911f-ca7f68bff0fc_story.html",
+          "host": "washingtonpost.com",
+          "knownOutletId": "washpost",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thewrap.com/frozen-broadway-review-disneys-animated-hit-becomes-major-snow-job/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-broadways-frozen"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theatlantic.com/entertainment/archive/2019/11/frozen-ii-review/601906/",
+          "host": "theatlantic.com",
+          "knownOutletId": "theatlantic",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://film.avclub.com/frozen-ii-echoes-without-amplifying-the-magic-of-the-re-1839863966",
+          "host": "avclub.com",
+          "knownOutletId": "av-club",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.bostonglobe.com/2019/11/18/arts/icy-magic-doesnt-crack-disneys-frozen-ii/",
+          "host": "bostonglobe.com",
+          "knownOutletId": "boston-globe",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.businessinsider.com/frozen-2-review-worthy-sequel-great-animation-songs-2019-11",
+          "host": "businessinsider.com",
+          "knownOutletId": "business-insider",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.digitalspy.com/movies/a29786453/frozen-2-review-disney-release-date/",
+          "host": "digitalspy.com",
+          "knownOutletId": "digital-spy",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.empireonline.com/movies/reviews/frozen-ii/",
+          "host": "empireonline.com",
+          "knownOutletId": "empire",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://ew.com/movie-reviews/2019/11/14/frozen-2-review/",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.standard.co.uk/go/london/film/frozen-2-review-disney-sequel-a4287556.html",
+          "host": "standard.co.uk",
+          "knownOutletId": "standard",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.forbes.com/sites/markhughes/2019/11/21/review-frozen-2-proves-even-so-so-disney-movies-look-and-feel-great/",
+          "host": "forbes.com",
+          "knownOutletId": "forbes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theglobeandmail.com/arts/film/reviews/article-disneys-prosaic-and-freezer-burnt-frozen-2-is-a-cold-hard-cash-grab/",
+          "host": "theglobeandmail.com",
+          "knownOutletId": "the-globe-and-mail",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theguardian.com/film/2019/nov/14/frozen-2-review-sequel-jennifer-lee-chris-buck-idina-menzel-kristen-bell",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/review/frozen-2-review-1254398",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.indiewire.com/2019/11/frozen-2-review-sequel-disney-1202189123/",
+          "host": "indiewire.com",
+          "knownOutletId": "indiewire",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.latimes.com/entertainment-arts/movies/story/2019-11-14/frozen-2-review-disney-elsa-anna-olaf",
+          "host": "latimes.com",
+          "knownOutletId": "latimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.vulture.com/2019/11/movie-review-frozen-ii-the-sequel-to-disneys-hit-frozen.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://nypost.com/2019/11/14/frozen-ii-review-disney-sequel-is-better-than-the-first-one/",
+          "host": "nypost.com",
+          "knownOutletId": "nypost",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.nytimes.com/2019/11/21/movies/frozen-2-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.npr.org/2019/11/20/779284364/frozen-ii-lets-it-go-darker",
+          "host": "npr.org",
+          "knownOutletId": "npr",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://observer.com/2019/11/frozen-2-review-kristen-bell-idina-menzel-get-lost-in-complicated-plot/",
+          "host": "observer.com",
+          "knownOutletId": "observer",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://screencrush.com/frozen-2-review/",
+          "host": "screencrush.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://slate.com/culture/2019/11/frozen-2-review-disney-sequel.html",
+          "host": "slate.com",
+          "knownOutletId": "slate",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.rollingstone.com/movies/movie-reviews/frozen-2-movie-review-disney-914913/",
+          "host": "rollingstone.com",
+          "knownOutletId": "rolling-stone-au",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.telegraph.co.uk/films/0/frozen-2-review-elsa-anna-tackle-colonialism-disneys-resonant/",
+          "host": "telegraph.co.uk",
+          "knownOutletId": "sunday-telegraph",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.timeout.com/us/film/frozen-ii",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thestar.com/entertainment/movies/review/2019/11/21/frozen-2-is-awesome-to-look-at-despite-reheated-story.html",
+          "host": "thestar.com",
+          "knownOutletId": "toronto-star",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.usatoday.com/story/entertainment/movies/2019/11/14/frozen-2-review-bigger-isnt-better-disney-musical-sequel/4181867002/",
+          "host": "usatoday.com",
+          "knownOutletId": "usatoday",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.vanityfair.com/hollywood/2019/11/frozen-2-disney-review",
+          "host": "vanityfair.com",
+          "knownOutletId": "vanityfair",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://variety.com/2019/film/reviews/frozen-2-review-frozen-ii-1203404683/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.washingtonpost.com/goingoutguide/movies/neither-hot-nor-cool-frozen-ii-serves-up-lukewarm-leftovers-from-the-2013-hit/2019/11/20/b1e483a0-0572-11ea-ac12-3325d49eacaa_story.html",
+          "host": "washingtonpost.com",
+          "knownOutletId": "washpost",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thewrap.com/frozen-ii-film-review-2019-kristen-bell-elsa-anna-disney/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-frozen-2"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://buffalonews.com/entertainment/arts-and-theatre/theatrical-winter-thaws-at-sheas-reopening-with-a-magical-disney-s-frozen/article_1a2ef312-1626-11ec-b0d2-77920e0c792d.html",
+          "host": "buffalonews.com",
+          "knownOutletId": "buffalo-news",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.twincities.com/2021/10/03/theater-review-touring-frozen-production-makes-a-bright-return-to-the-twin-cities/",
+          "host": "twincities.com",
+          "knownOutletId": "pioneer-press",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.startribune.com/eagan-native-caroline-innerbichler-is-magical-in-frozen/600103845/",
+          "host": "startribune.com",
+          "knownOutletId": "minneapolis-star-tribune",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://twincitiesarts.com/2021/10/05/review-the-frozen-tornado-lands/",
+          "host": "twincitiesarts.com",
+          "knownOutletId": "twin-cities-arts-reader",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://utahtheatrebloggers.com/600437/disneys-frozen-is-a-musical-worth-melting-for-at-the-eccles",
+          "host": "utahtheatrebloggers.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://utahconcertreview.com/frozen/",
+          "host": "utahconcertreview.com",
+          "knownOutletId": "utahconcertreview",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.chicagotribune.com/entertainment/theater/reviews/ct-ent-frozen-cadillac-palace-review-20211121-icylfg3bszgpfkkjotxcrp4nmy-story.html",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://chicago.suntimes.com/2021/11/21/22794859/frozen-review-cadillac-palace-chicago-musical-disney-tour-broadway",
+          "host": "suntimes.com",
+          "knownOutletId": "chicago-sun-times",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://statenews.com/article/2022/01/up-for-review-frozen-national-broadway-tour-at-the-wharton-center",
+          "host": "statenews.com",
+          "knownOutletId": "the-state-news",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://culturess.com/2022/02/28/frozen-the-musical-dream-bigger/",
+          "host": "culturess.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.postcrescent.com/story/entertainment/2022/05/20/frozen-warms-hearts-fox-cities-performing-arts-center-appleton/9827449002/",
+          "host": "postcrescent.com",
+          "knownOutletId": "post-crescent",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.wearegreenbay.com/critic-at-large/warren-gerds-review-frozen-hot-stuff-in-appleton/",
+          "host": "wearegreenbay.com",
+          "knownOutletId": "we-are-green-bay",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.fanbolt.com/122662/frozen-review-a-beloved-film-comes-to-life-on-the-stage/",
+          "host": "fanbolt.com",
+          "knownOutletId": "fanbolt",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.houstonpress.com/arts/review-frozen-at-broadway-at-the-hobby-13667142",
+          "host": "houstonpress.com",
+          "knownOutletId": "houston-press",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.cleveland.com/entertainment/2022/08/frozen-at-playhouse-square-isnt-just-a-musical-its-an-experience.html",
+          "host": "cleveland.com",
+          "knownOutletId": "cleveland-plain-dealer",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.clevescene.com/arts/frozen-at-playhouse-square-alternately-soars-and-stumbles-39523511",
+          "host": "clevescene.com",
+          "knownOutletId": "clevescene",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.talkinbroadway.com/page/regional/rd/rd99.html",
+          "host": "talkinbroadway.com",
+          "knownOutletId": "talkinbroadway",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.pghlesbian.com/2022/10/review-frozen-the-musical-enchants-disney-fans-of-all-ages/",
+          "host": "pghlesbian.com",
+          "knownOutletId": "pghlesbian",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://tulsaworld.com/entertainment/arts-and-theatre/review-stage-magic-winning-performances-enliven-frozen/article_71c1b9be-5191-11ed-9a52-0b966594e59c.html",
+          "host": "tulsaworld.com",
+          "knownOutletId": "tulsa-world",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.laduenews.com/arts-and-culture/sets-lighting-songs-successfully-transfer-disney-s-frozen-to-the-stage/article_c1a3a1a4-5ee3-11ed-bf1b-67db1a7c8a76.html",
+          "host": "laduenews.com",
+          "knownOutletId": "ladue-news",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://datebook.sfchronicle.com/theater/review-frozen-at-broadwaysf-shows-how-disney-magic-thrives-with-kids-and-adults",
+          "host": "sfchronicle.com",
+          "knownOutletId": "san-francisco-chronicle",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.sandiegouniontribune.com/entertainment/theater/story/2023-01-20/review-disneys-frozen-musical-tour-wows-with-special-effect-scenery-and-soaring-vocals",
+          "host": "sandiegouniontribune.com",
+          "knownOutletId": "san-diego-union-tribune",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://socalthrills.com/frozen-theatre-review-at-segerstrom-costa-mesa/",
+          "host": "socalthrills.com",
+          "knownOutletId": "socal-thrills",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://spectrumnews1.com/wi/milwaukee/news/2023/04/07/frozen-national-tour-broadway-review-milwaukee-marcus-center",
+          "host": "spectrumnews1.com",
+          "knownOutletId": "spectrum-news-1",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://omaha.com/entertainment/arts-and-theatre/review-frozen-the-musical-differs-from-movie-but-its-still-magical/article_2506f5aa-e069-11ed-ad66-abc7be3142b4.html",
+          "host": "omaha.com",
+          "knownOutletId": "omaha-world-herald",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://revuewm.com/arts/theatre/item/5453-review-frozen-is-astonishingly-magical",
+          "host": "revuewm.com",
+          "knownOutletId": "revue",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://thesuffolkjournal.com/41257/ac/artsinboston/frozen-takes-downtown-boston-by-storm/",
+          "host": "thesuffolkjournal.com",
+          "knownOutletId": "the-suffolk-journal",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.heraldbulletin.com/community/entertainment/review-change-of-heart-warms-frozen/article_179acdd2-854c-11ee-8dac-2f39b119c72f.html",
+          "host": "heraldbulletin.com",
+          "knownOutletId": "the-herald-bulletin",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.clickondetroit.com/entertainment/2023/12/01/review-disneys-frozen-is-pure-disney-magic-at-the-detroit-opera-house/",
+          "host": "clickondetroit.com",
+          "knownOutletId": "click-on-detroit",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://patch.com/connecticut/hartford/theater-review-disneys-frozen-tour-bushnell",
+          "host": "patch.com",
+          "knownOutletId": "patch",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://ottawacitizen.com/entertainment/local-arts/musical-review-disneys-frozen-dazzles-with-fantastic-stagecraft-eye-popping-effects-and-a-valuable-lesson",
+          "host": "ottawacitizen.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.denverpost.com/2024/06/20/theater-review-broadway-frozen-musical-buell-denver/",
+          "host": "denverpost.com",
+          "knownOutletId": "denver-post",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.straight.com/arts/broadway-across-canadas-frozen-thaws-iciest-of-hearts",
+          "host": "straight.com",
+          "knownOutletId": "georgia-straight",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
         {
           "url": "https://www.marriotttheatre.com/review/frozen-the-stage-show",
           "host": "marriotttheatre.com",
@@ -195282,17 +196907,694 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Frozen\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Frozen\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Frozen\" review marriott",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Frozen Marriott Lincolnshire Theatre, Lincolnshire, IL review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Frozen Marriott Lincolnshire Theatre, Lincolnshire, IL review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Frozen Marriott Lincolnshire Theatre, Lincolnshire, IL review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 659,
+        "byReason": {
+          "non-review-host": 72,
+          "not-http-url": 159,
+          "aggregator-internal-nav": 320,
+          "aggregator-section-root": 12,
+          "podcast-episode": 12,
+          "no-review-evidence": 2,
+          "production-database-listing": 30,
+          "non-stage-review": 2,
+          "roundup-page": 49,
+          "tag-index-page": 1
+        }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/read-the-reviews-for-broadways-frozen",
+          "publishDate": "2018-03-22"
+        },
+        {
+          "url": "https://playbill.com/article/read-the-reviews-for-frozen-2",
+          "publishDate": "2019-11-21"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-FROZEN-National-Tour-Returns-to-the-Stage-What-Are-The-Critics-Saying-20211013",
+          "publishDate": "2021-10-13"
+        }
+      ],
       "automatedExcludedListed": 2,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "https://www.amny.com/entertainment/frozen-review-broadway-1.17614511",
+          "host": "amny.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://broadway.news/2018/03/22/review-frozen-freezes-stage/",
+          "host": "broadway.news",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.chicagotribune.com/entertainment/theater/broadway/sc-ent-frozen-broadway-review-0322-story.html",
+          "host": "chicagotribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thedailybeast.com/review-frozen-on-broadway-needs-to-let-it-go",
+          "host": "thedailybeast.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://deadline.com/2018/03/frozen-broadway-review-disney-let-it-go-michael-grandage-1202350575/",
+          "host": "deadline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://ew.com/theater/2018/03/22/disney-frozen-broadway-review/",
+          "host": "ew.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2018/mar/22/frozen-review-disney-hit-arrives-on-broadway-with-mixed-results",
+          "host": "theguardian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/review/frozen-broadway-theater-review-1096441",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.latimes.com/entertainment/arts/la-et-cm-frozen-broadway-review-20180322-story.html",
+          "host": "latimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.nj.com/entertainment/index.ssf/2018/03/frozen_broadway_musical_review_elsa_anna_olaf.html",
+          "host": "nj.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.nydailynews.com/entertainment/theater-arts/frozen-review-songs-stars-shine-disney-show-lacks-magic-article-1.3889847",
+          "host": "nydailynews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nypost.com/2018/03/22/broadway-has-robbed-frozen-of-its-heart-and-fun/",
+          "host": "nypost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2018/03/22/theater/frozen-review-disney-broadway.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.ny1.com/nyc/all-boroughs/theater-reviews/2018/03/23/theater-review---frozen-",
+          "host": "ny1.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.telegraph.co.uk/theatre/what-to-see/frozen-reviewst-james-theatre-broadway-hard-hear-elsa-applause/",
+          "host": "telegraph.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.timeout.com/newyork/theater/frozen",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.towleroad.com/2018/03/frozen-broadway/",
+          "host": "towleroad.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://variety.com/2018/legit/reviews/frozen-review-broadway-disney-1202733007/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.vulture.com/2018/03/theater-review-frozen-is-in-place-on-broadway-to-stay.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.wsj.com/articles/frozen-the-broadway-musical-review-do-you-want-to-build-a-franchise-1521765000",
+          "host": "wsj.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.washingtonpost.com/entertainment/theater_dance/my-daughter-enjoyed-broadways-frozen-what-more-do-you-need-to-know/2018/03/22/40aa9cea-2d17-11e8-911f-ca7f68bff0fc_story.html",
+          "host": "washingtonpost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thewrap.com/frozen-broadway-review-disneys-animated-hit-becomes-major-snow-job/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatlantic.com/entertainment/archive/2019/11/frozen-ii-review/601906/",
+          "host": "theatlantic.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://film.avclub.com/frozen-ii-echoes-without-amplifying-the-magic-of-the-re-1839863966",
+          "host": "avclub.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.bostonglobe.com/2019/11/18/arts/icy-magic-doesnt-crack-disneys-frozen-ii/",
+          "host": "bostonglobe.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.businessinsider.com/frozen-2-review-worthy-sequel-great-animation-songs-2019-11",
+          "host": "businessinsider.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.digitalspy.com/movies/a29786453/frozen-2-review-disney-release-date/",
+          "host": "digitalspy.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.empireonline.com/movies/reviews/frozen-ii/",
+          "host": "empireonline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://ew.com/movie-reviews/2019/11/14/frozen-2-review/",
+          "host": "ew.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.standard.co.uk/go/london/film/frozen-2-review-disney-sequel-a4287556.html",
+          "host": "standard.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.forbes.com/sites/markhughes/2019/11/21/review-frozen-2-proves-even-so-so-disney-movies-look-and-feel-great/",
+          "host": "forbes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theglobeandmail.com/arts/film/reviews/article-disneys-prosaic-and-freezer-burnt-frozen-2-is-a-cold-hard-cash-grab/",
+          "host": "theglobeandmail.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theguardian.com/film/2019/nov/14/frozen-2-review-sequel-jennifer-lee-chris-buck-idina-menzel-kristen-bell",
+          "host": "theguardian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/review/frozen-2-review-1254398",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.indiewire.com/2019/11/frozen-2-review-sequel-disney-1202189123/",
+          "host": "indiewire.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.latimes.com/entertainment-arts/movies/story/2019-11-14/frozen-2-review-disney-elsa-anna-olaf",
+          "host": "latimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.vulture.com/2019/11/movie-review-frozen-ii-the-sequel-to-disneys-hit-frozen.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nypost.com/2019/11/14/frozen-ii-review-disney-sequel-is-better-than-the-first-one/",
+          "host": "nypost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2019/11/21/movies/frozen-2-review.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.npr.org/2019/11/20/779284364/frozen-ii-lets-it-go-darker",
+          "host": "npr.org",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://observer.com/2019/11/frozen-2-review-kristen-bell-idina-menzel-get-lost-in-complicated-plot/",
+          "host": "observer.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://screencrush.com/frozen-2-review/",
+          "host": "screencrush.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://slate.com/culture/2019/11/frozen-2-review-disney-sequel.html",
+          "host": "slate.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.rollingstone.com/movies/movie-reviews/frozen-2-movie-review-disney-914913/",
+          "host": "rollingstone.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.telegraph.co.uk/films/0/frozen-2-review-elsa-anna-tackle-colonialism-disneys-resonant/",
+          "host": "telegraph.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.timeout.com/us/film/frozen-ii",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thestar.com/entertainment/movies/review/2019/11/21/frozen-2-is-awesome-to-look-at-despite-reheated-story.html",
+          "host": "thestar.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.usatoday.com/story/entertainment/movies/2019/11/14/frozen-2-review-bigger-isnt-better-disney-musical-sequel/4181867002/",
+          "host": "usatoday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.vanityfair.com/hollywood/2019/11/frozen-2-disney-review",
+          "host": "vanityfair.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://variety.com/2019/film/reviews/frozen-2-review-frozen-ii-1203404683/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.washingtonpost.com/goingoutguide/movies/neither-hot-nor-cool-frozen-ii-serves-up-lukewarm-leftovers-from-the-2013-hit/2019/11/20/b1e483a0-0572-11ea-ac12-3325d49eacaa_story.html",
+          "host": "washingtonpost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thewrap.com/frozen-ii-film-review-2019-kristen-bell-elsa-anna-disney/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://buffalonews.com/entertainment/arts-and-theatre/theatrical-winter-thaws-at-sheas-reopening-with-a-magical-disney-s-frozen/article_1a2ef312-1626-11ec-b0d2-77920e0c792d.html",
+          "host": "buffalonews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.twincities.com/2021/10/03/theater-review-touring-frozen-production-makes-a-bright-return-to-the-twin-cities/",
+          "host": "twincities.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.startribune.com/eagan-native-caroline-innerbichler-is-magical-in-frozen/600103845/",
+          "host": "startribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://twincitiesarts.com/2021/10/05/review-the-frozen-tornado-lands/",
+          "host": "twincitiesarts.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://utahtheatrebloggers.com/600437/disneys-frozen-is-a-musical-worth-melting-for-at-the-eccles",
+          "host": "utahtheatrebloggers.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://utahconcertreview.com/frozen/",
+          "host": "utahconcertreview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.chicagotribune.com/entertainment/theater/reviews/ct-ent-frozen-cadillac-palace-review-20211121-icylfg3bszgpfkkjotxcrp4nmy-story.html",
+          "host": "chicagotribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://chicago.suntimes.com/2021/11/21/22794859/frozen-review-cadillac-palace-chicago-musical-disney-tour-broadway",
+          "host": "suntimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://statenews.com/article/2022/01/up-for-review-frozen-national-broadway-tour-at-the-wharton-center",
+          "host": "statenews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://culturess.com/2022/02/28/frozen-the-musical-dream-bigger/",
+          "host": "culturess.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.postcrescent.com/story/entertainment/2022/05/20/frozen-warms-hearts-fox-cities-performing-arts-center-appleton/9827449002/",
+          "host": "postcrescent.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.wearegreenbay.com/critic-at-large/warren-gerds-review-frozen-hot-stuff-in-appleton/",
+          "host": "wearegreenbay.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.fanbolt.com/122662/frozen-review-a-beloved-film-comes-to-life-on-the-stage/",
+          "host": "fanbolt.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.houstonpress.com/arts/review-frozen-at-broadway-at-the-hobby-13667142",
+          "host": "houstonpress.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.cleveland.com/entertainment/2022/08/frozen-at-playhouse-square-isnt-just-a-musical-its-an-experience.html",
+          "host": "cleveland.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.clevescene.com/arts/frozen-at-playhouse-square-alternately-soars-and-stumbles-39523511",
+          "host": "clevescene.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.talkinbroadway.com/page/regional/rd/rd99.html",
+          "host": "talkinbroadway.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.pghlesbian.com/2022/10/review-frozen-the-musical-enchants-disney-fans-of-all-ages/",
+          "host": "pghlesbian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://tulsaworld.com/entertainment/arts-and-theatre/review-stage-magic-winning-performances-enliven-frozen/article_71c1b9be-5191-11ed-9a52-0b966594e59c.html",
+          "host": "tulsaworld.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.laduenews.com/arts-and-culture/sets-lighting-songs-successfully-transfer-disney-s-frozen-to-the-stage/article_c1a3a1a4-5ee3-11ed-bf1b-67db1a7c8a76.html",
+          "host": "laduenews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://datebook.sfchronicle.com/theater/review-frozen-at-broadwaysf-shows-how-disney-magic-thrives-with-kids-and-adults",
+          "host": "sfchronicle.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.sandiegouniontribune.com/entertainment/theater/story/2023-01-20/review-disneys-frozen-musical-tour-wows-with-special-effect-scenery-and-soaring-vocals",
+          "host": "sandiegouniontribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://socalthrills.com/frozen-theatre-review-at-segerstrom-costa-mesa/",
+          "host": "socalthrills.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://spectrumnews1.com/wi/milwaukee/news/2023/04/07/frozen-national-tour-broadway-review-milwaukee-marcus-center",
+          "host": "spectrumnews1.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://omaha.com/entertainment/arts-and-theatre/review-frozen-the-musical-differs-from-movie-but-its-still-magical/article_2506f5aa-e069-11ed-ad66-abc7be3142b4.html",
+          "host": "omaha.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://revuewm.com/arts/theatre/item/5453-review-frozen-is-astonishingly-magical",
+          "host": "revuewm.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://thesuffolkjournal.com/41257/ac/artsinboston/frozen-takes-downtown-boston-by-storm/",
+          "host": "thesuffolkjournal.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.heraldbulletin.com/community/entertainment/review-change-of-heart-warms-frozen/article_179acdd2-854c-11ee-8dac-2f39b119c72f.html",
+          "host": "heraldbulletin.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.clickondetroit.com/entertainment/2023/12/01/review-disneys-frozen-is-pure-disney-magic-at-the-detroit-opera-house/",
+          "host": "clickondetroit.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://patch.com/connecticut/hartford/theater-review-disneys-frozen-tour-bushnell",
+          "host": "patch.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://ottawacitizen.com/entertainment/local-arts/musical-review-disneys-frozen-dazzles-with-fantastic-stagecraft-eye-popping-effects-and-a-valuable-lesson",
+          "host": "ottawacitizen.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.denverpost.com/2024/06/20/theater-review-broadway-frozen-musical-buell-denver/",
+          "host": "denverpost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.straight.com/arts/broadway-across-canadas-frozen-thaws-iciest-of-hearts",
+          "host": "straight.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
         {
           "url": "https://www.marriotttheatre.com/review/frozen-the-stage-show",
           "host": "marriotttheatre.com",
@@ -195358,7 +197660,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~285439/day) projects exhaustion in ~17d, before the 29d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=entertainingchicago.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "⚠️  Scrapingdog pace (~312069/day) projects exhaustion in ~16d, before the 29d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=entertainingchicago.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         },
         {
           "url": "https://aroundthetownchicago.com/theatre-reviews/disneys-frozen",
@@ -195541,7 +197843,7 @@
         "liveCount": 2,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-05T14:24:56.372Z"
+      "computedAt": "2026-12-05T17:51:29.468Z"
     },
     {
       "showId": "frozen-regional-2026",
@@ -266967,8 +269269,8 @@
         "https://www.thewrap.com/creative-content/theater/inter-alia-broadway-review-rosamund-pike-suzie-miller/",
         "https://www.talkinbroadway.com/page/world/InterAlia.html",
         "https://theaterlife.com/inter-alia/",
-        "https://culturesauce.com/rosamund-pike-inter-alia-broadway-review",
         "https://1minutecritic.com/inter-alia-rosamund-pike-broadway-review",
+        "https://culturesauce.com/rosamund-pike-inter-alia-broadway-review",
         "https://newyorktheater.me/2026/12/01/inter-alia-broadway-review",
         "https://www.nytimes.com/2026/12/01/theater/inter-alia-review-rosamund-pike",
         "https://openingnight.online/inter-alia-on-broadway-at-the-music-box-theatre/",
@@ -267276,20 +269578,90 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Inter Alia\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Inter Alia\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Inter Alia\" review music",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"Inter Alia\" Miller review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Inter Alia Music Box Theatre review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Inter Alia Music Box Theatre review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Inter Alia Music Box Theatre review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 5,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 681,
+        "count": 689,
         "byReason": {
-          "non-review-host": 80,
+          "non-review-host": 83,
           "not-http-url": 136,
-          "aggregator-internal-nav": 434,
+          "aggregator-internal-nav": 439,
           "aggregator-section-root": 13,
-          "roundup-page": 7,
+          "podcast-episode": 1,
           "production-database-listing": 9,
           "non-stage-review": 1,
-          "bare-host": 1
+          "roundup-page": 3,
+          "bare-host": 2,
+          "show-listing-page": 1,
+          "other-place": 1
         }
       },
       "dedupedVariants": [],
@@ -267416,7 +269788,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~285621/day) projects exhaustion in ~17d, before the 29d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog pace (~312360/day) projects exhaustion in ~16d, before the 29d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://fringereview.co.uk/review/brighton-year-round/inter-alia",
@@ -267431,7 +269803,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~285658/day) projects exhaustion in ~17d, before the 29d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  Scrapingdog failed (dynamic=false, domain=fringereview.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog pace (~312387/day) projects exhaustion in ~16d, before the 29d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\nFetch failed: live page is the site's not-found template; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -267591,16 +269963,16 @@
             "firstSeenAt": "2026-12-03T14:54:57.660Z"
           },
           {
-            "url": "https://culturesauce.com/rosamund-pike-inter-alia-broadway-review",
-            "outletId": "culturesauce.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-03T22:48:30.203Z"
-          },
-          {
             "url": "https://1minutecritic.com/inter-alia-rosamund-pike-broadway-review",
             "outletId": "1minutecritic.com",
             "state": "live",
             "firstSeenAt": "2026-12-03T14:54:57.660Z"
+          },
+          {
+            "url": "https://culturesauce.com/rosamund-pike-inter-alia-broadway-review",
+            "outletId": "culturesauce.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-03T22:48:30.203Z"
           },
           {
             "url": "https://newyorktheater.me/2026/12/01/inter-alia-broadway-review",
@@ -267672,7 +270044,7 @@
         "liveCount": 19,
         "candidateCount": 24
       },
-      "computedAt": "2026-12-05T14:24:56.372Z"
+      "computedAt": "2026-12-05T17:51:29.468Z"
     },
     {
       "showId": "inter-alia-west-end-2025",
@@ -337872,9 +340244,9 @@
       "previewsStartDate": "2026-12-01",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://www.allabouttheatreuk.com/post/matthew-bournes-cinderella-uk-tour-lowry-review",
+        "https://jadar.uk/2026/11/26/review-matthew-bournes-cinderella",
         "https://www.theatrereviewsnorth.com/post/matthew-bourne-s-cinderella",
-        "https://westendwilma.com/review-matthew-bourne-cinderella-new-victoria-theatre/",
-        "https://www.express.co.uk/entertainment/theatre/217166/Dance-Matthew-Bourne-s-Cinderella-Sadlers-Wells-Theatre-London",
         "https://www.ballet.co.uk/dec10/ip_rev_matthew_bourne_cinderella_1110",
         "https://www.pinkprincetheatre.com/post/review-matthew-bourne-s-cinderella-theatre-royal-plymouth",
         "https://ilovemanchester.com/matthew-bourne-cinderella-lowry-theatre-review"
@@ -337898,15 +340270,40 @@
       ],
       "dirOnly": [
         {
-          "host": "jadar.uk",
-          "count": 1
-        },
-        {
           "host": "timeout.com",
           "count": 1
         }
       ],
       "flaggedMisses": [
+        {
+          "url": "https://www.allabouttheatreuk.com/post/matthew-bournes-cinderella-uk-tour-lowry-review",
+          "host": "allabouttheatreuk.com",
+          "knownOutletId": "allabouttheatreuk",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "allabouttheatreuk--sarah-monaghan.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.allabouttheatreuk.com/post/matthew-bournes-cinderella-uk-tour-lowry-review"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": true
+        },
         {
           "url": "https://www.pinkprincetheatre.com/post/review-matthew-bourne-s-cinderella-theatre-royal-plymouth",
           "host": "pinkprincetheatre.com",
@@ -337982,8 +340379,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -338013,33 +340409,85 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Matthew Bourne's Cinderella\" West End review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Matthew Bourne's Cinderella\" West End review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Matthew Bourne's Cinderella\" review sadler",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"Matthew Bourne's Cinderella\" Bourne review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Matthew Bourne's Cinderella Sadler's Wells review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Matthew Bourne's Cinderella Sadler's Wells review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Matthew Bourne's Cinderella Sadler's Wells review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 2,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 7,
+        "byReason": {
+          "non-review-host": 5,
+          "non-review-path": 2
+        }
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://westendwilma.com/review-matthew-bourne-cinderella-new-victoria-theatre/",
-          "host": "westendwilma.com",
-          "knownOutletId": "west-end-wilma",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2018-06-22"
-        },
-        {
-          "url": "https://www.express.co.uk/entertainment/theatre/217166/Dance-Matthew-Bourne-s-Cinderella-Sadlers-Wells-Theatre-London",
-          "host": "express.co.uk",
-          "knownOutletId": "sunday-express",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2010-12-12"
-        }
-      ],
-      "automatedExcludedListed": 2,
+      "automatedExcludedListed": 3,
       "unextractable": [],
       "weIngestBlocked": [
         {
@@ -338063,6 +340511,13 @@
             "url": "https://www.ballet.co.uk/dec10/ip_rev_matthew_bourne_cinderella_1110"
           },
           {
+            "outletId": "allabouttheatreuk",
+            "outlet": "allabouttheatreuk",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.allabouttheatreuk.com/post/matthew-bournes-cinderella-uk-tour-lowry-review"
+          },
+          {
             "outletId": "pinkprincetheatre",
             "outlet": "pinkprincetheatre",
             "critic": "Unknown",
@@ -338080,6 +340535,12 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://jadar.uk/2026/11/26/review-matthew-bournes-cinderella",
+            "outletId": "jadar.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-05T17:51:29.468Z"
+          },
+          {
             "url": "https://www.theatrereviewsnorth.com/post/matthew-bourne-s-cinderella",
             "outletId": "theatrereviewsnorth.com",
             "state": "live",
@@ -338091,6 +340552,13 @@
             "state": "IN_FLIGHT",
             "reason": "within-grace",
             "firstSeenAt": "2026-12-03T05:02:42.925Z"
+          },
+          {
+            "url": "https://www.allabouttheatreuk.com/post/matthew-bournes-cinderella-uk-tour-lowry-review",
+            "outletId": "allabouttheatreuk",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-05T17:51:29.468Z"
           },
           {
             "url": "https://www.pinkprincetheatre.com/post/review-matthew-bourne-s-cinderella-theatre-royal-plymouth",
@@ -338108,22 +340576,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://westendwilma.com/review-matthew-bourne-cinderella-new-victoria-theatre/",
-            "host": "westendwilma.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://www.express.co.uk/entertainment/theatre/217166/Dance-Matthew-Bourne-s-Cinderella-Sadlers-Wells-Theatre-London",
-            "host": "express.co.uk",
-            "reason": "page-date-before-run"
-          }
-        ],
-        "liveCount": 1,
-        "candidateCount": 4
+        "excluded": [],
+        "liveCount": 2,
+        "candidateCount": 6
       },
-      "computedAt": "2026-12-05T12:50:35.256Z"
+      "computedAt": "2026-12-05T17:51:29.468Z"
     },
     {
       "showId": "maybe-happy-ending-2024",
@@ -350850,12 +353307,75 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Minor Music at the End of the World\" Off-Broadway review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Minor Music at the End of the World\" Off-Broadway review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Minor Music at the End of the World\" review harvey",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Minor Music at the End of the World Harvey Theater at BAM Strong review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Minor Music at the End of the World Harvey Theater at BAM Strong review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Minor Music at the End of the World Harvey Theater at BAM Strong review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 12,
+        "byReason": {
+          "census-junk-host": 1,
+          "non-review-host": 7,
+          "write-path-blocked": 1,
+          "ticketing-reseller": 2,
+          "review-hub-page": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -350869,7 +353389,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-05T15:32:08.767Z"
+      "computedAt": "2026-12-05T17:51:29.468Z"
     },
     {
       "showId": "miracle-on-south-division-street-off-broadway-2026",
@@ -406117,11 +408637,26 @@
       "category": "off-west-end",
       "previewsStartDate": "2026-12-04",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
+      "aggregatorListedUrls": [
+        "https://hitthetheatre.co.uk/london/shows/peppa-pigs-big-family-show"
+      ],
       "dirFiles": 0,
       "dirClean": 0,
       "inReviewsJson": 0,
-      "missing": [],
+      "missing": [
+        {
+          "url": "https://hitthetheatre.co.uk/london/shows/peppa-pigs-big-family-show",
+          "host": "hitthetheatre.co.uk",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        }
+      ],
       "dirOnly": [],
       "flaggedMisses": [],
       "citedNoUrl": [],
@@ -406165,29 +408700,121 @@
             "passive": true
           }
         },
-        "allSourcesFailed": false
+        "allSourcesFailed": false,
+        "currentRunRows": 0,
+        "corroborated": 0,
+        "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Peppa Pig's Big Family Show!\" West End review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Peppa Pig's Big Family Show!\" West End review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Peppa Pig's Big Family Show!\" review haymarket",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Peppa Pig's Big Family Show! Haymarket, Theatre Royal review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Peppa Pig's Big Family Show! Haymarket, Theatre Royal review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Peppa Pig's Big Family Show! Haymarket, Theatre Royal review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 8,
+        "byReason": {
+          "non-review-host": 6,
+          "ticketing-listing": 1,
+          "ticket-seller-product-page": 1
+        }
       },
       "dedupedVariants": [],
+      "automatedExcludedListed": 0,
       "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://hitthetheatre.co.uk/london/shows/peppa-pigs-big-family-show",
+          "host": "hitthetheatre.co.uk",
+          "priorRun": false,
+          "reason": "unregistered-host",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "no-census-yet",
-        "missing": [],
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "hitthetheatre.co.uk",
+            "outlet": "hitthetheatre.co.uk",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://hitthetheatre.co.uk/london/shows/peppa-pigs-big-family-show"
+          }
+        ],
         "suppressedMissing": [],
-        "candidates": [],
+        "candidates": [
+          {
+            "url": "https://hitthetheatre.co.uk/london/shows/peppa-pigs-big-family-show",
+            "outletId": "hitthetheatre.co.uk",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-05T17:51:29.468Z"
+          }
+        ],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 0,
-        "candidateCount": 0
+        "candidateCount": 1
       },
-      "computedAt": "2026-12-05T15:32:08.767Z"
+      "computedAt": "2026-12-05T17:51:29.468Z"
     },
     {
       "showId": "pepper-slit-live-in-her-living-room-off-broadway-2026",
@@ -441072,12 +443699,73 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"SACRIFICES: The Musical\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"SACRIFICES: The Musical\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"SACRIFICES: The Musical\" review angel",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "SACRIFICES: The Musical Angel Orensanz Foundation review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 9,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "SACRIFICES: The Musical Angel Orensanz Foundation review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "SACRIFICES: The Musical Angel Orensanz Foundation review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 6,
+        "byReason": {
+          "census-junk-host": 4,
+          "aggregator-internal-nav": 1,
+          "bare-host": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -441091,13 +443779,13 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-05T14:24:56.372Z"
+      "computedAt": "2026-12-05T17:51:29.468Z"
     },
     {
       "showId": "sacrilegious-off-west-end-2026",
       "title": "Sacrilegious",
       "openingDate": null,
-      "status": "upcoming",
+      "status": "previews",
       "category": "off-west-end",
       "previewsStartDate": "2026-12-05",
       "aggregatorArticles": [],
@@ -441109,14 +443797,119 @@
       "dirOnly": [],
       "flaggedMisses": [],
       "citedNoUrl": [],
-      "weReference": null,
+      "weReference": {
+        "rowCount": 0,
+        "sources": {
+          "westendtheatre": {
+            "found": false,
+            "rows": 0,
+            "emptyParse": false,
+            "error": null,
+            "fetchErrors": 0
+          },
+          "theatre-reviews": {
+            "found": false,
+            "rows": 0,
+            "emptyParse": false,
+            "error": null,
+            "fetchErrors": 0
+          },
+          "lbo-roundup": {
+            "found": false,
+            "rows": 0,
+            "emptyParse": false,
+            "error": null,
+            "fetchErrors": 0
+          },
+          "bestoftheatre": {
+            "found": false,
+            "rows": 0,
+            "emptyParse": false,
+            "error": null,
+            "fetchErrors": 0
+          },
+          "thestage-archive": {
+            "found": false,
+            "rows": 0,
+            "emptyParse": false,
+            "error": null,
+            "passive": true
+          }
+        },
+        "allSourcesFailed": false
+      },
       "serpCensus": {
-        "ran": false,
-        "reason": "out-of-window"
+        "ran": true,
+        "complete": true,
+        "query": "\"Sacrilegious\" West End review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Sacrilegious\" West End review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Sacrilegious\" review riverside",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Sacrilegious Riverside Studios review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Sacrilegious Riverside Studios review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Sacrilegious Riverside Studios review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 8,
+        "byReason": {
+          "census-junk-host": 1,
+          "non-review-host": 2,
+          "write-path-blocked": 1,
+          "venue-production-page": 1,
+          "non-review-path": 1,
+          "ticketing-listing": 1,
+          "show-hub": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -441130,7 +443923,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-02T00:46:53.770Z"
+      "computedAt": "2026-12-05T17:51:29.468Z"
     },
     {
       "showId": "safe-haven-off-west-end-2026",
@@ -515905,7 +518698,7 @@
       "showId": "the-extraordinary-nutcracker-regional-2026",
       "title": "The Extraordinary Nutcracker",
       "openingDate": "2026-12-05",
-      "status": "upcoming",
+      "status": "open",
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [],
@@ -515918,12 +518711,74 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Extraordinary Nutcracker\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Extraordinary Nutcracker\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Extraordinary Nutcracker\" review arlekin",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Extraordinary Nutcracker Arlekin Players Theatre, Boston, MA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Extraordinary Nutcracker Arlekin Players Theatre, Boston, MA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Extraordinary Nutcracker Arlekin Players Theatre, Boston, MA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 6,
+        "byReason": {
+          "non-review-host": 3,
+          "aggregator-internal-nav": 1,
+          "no-review-evidence": 1,
+          "review-hub-page": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -515937,7 +518792,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-05T15:32:08.767Z"
+      "computedAt": "2026-12-05T17:51:29.468Z"
     },
     {
       "showId": "the-f-ck-house-regional-2025",
@@ -558421,6 +561276,45 @@
       "computedAt": "2026-11-18T09:09:55.409Z"
     },
     {
+      "showId": "the-parlour-of-deceptions-off-broadway-2026",
+      "title": "The Parlour of Deceptions",
+      "openingDate": null,
+      "status": "upcoming",
+      "category": "off-broadway",
+      "previewsStartDate": "2026-12-06",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-05T17:51:29.468Z"
+    },
+    {
       "showId": "the-pass-off-broadway-2026",
       "title": "The Pass",
       "openingDate": "2026-08-04",
@@ -597040,7 +599934,7 @@
       "showId": "tilt-an-80s-circus-thrill-ride-off-broadway-2026",
       "title": "Tilt! An '80s Circus Thrill Ride",
       "openingDate": null,
-      "status": "upcoming",
+      "status": "previews",
       "category": "off-broadway",
       "previewsStartDate": "2026-12-05",
       "aggregatorArticles": [],
@@ -597054,12 +599948,73 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "out-of-window"
+        "ran": true,
+        "complete": true,
+        "query": "\"Tilt! An '80s Circus Thrill Ride\" Off-Broadway review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Tilt! An '80s Circus Thrill Ride\" Off-Broadway review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Tilt! An '80s Circus Thrill Ride\" review victory",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Tilt! An '80s Circus Thrill Ride New Victory Theater review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Tilt! An '80s Circus Thrill Ride New Victory Theater review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Tilt! An '80s Circus Thrill Ride New Victory Theater review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 9,
+        "byReason": {
+          "non-review-host": 7,
+          "aggregator-internal-nav": 1,
+          "static-asset": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -597073,7 +600028,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-02T03:25:43.134Z"
+      "computedAt": "2026-12-05T17:51:29.468Z"
     },
     {
       "showId": "time-and-the-conways-2017",
@@ -602040,7 +604995,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-05T15:32:08.767Z"
+      "computedAt": "2026-12-05T17:51:29.468Z"
     },
     {
       "showId": "toc-toc-off-broadway-2026",
@@ -628185,24 +631140,121 @@
       "category": "off-broadway",
       "previewsStartDate": "2026-12-03",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
-      "dirFiles": 0,
+      "aggregatorListedUrls": [
+        "https://oazis.app/en/event/we-are-happy-to-serve-you-new-york-2026-12-10"
+      ],
+      "dirFiles": 1,
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [],
       "dirOnly": [],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://oazis.app/en/event/we-are-happy-to-serve-you-new-york-2026-12-10",
+          "host": "oazis.app",
+          "knownOutletId": "oazis",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "oazis--unknown.json",
+              "flag": "clean",
+              "urlInDir": "https://oazis.app/en/event/we-are-happy-to-serve-you-new-york-2026-12-10"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "rejectionReason"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"We Are Happy to Serve You\" Off-Broadway review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"We Are Happy to Serve You\" Off-Broadway review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"We Are Happy to Serve You\" review players",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "We Are Happy to Serve You The Players Theatre review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "We Are Happy to Serve You The Players Theatre review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "We Are Happy to Serve You The Players Theatre review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 5,
+        "byReason": {
+          "non-review-host": 4,
+          "venue-production-page": 1
+        }
       },
       "dedupedVariants": [],
+      "automatedExcludedListed": 0,
       "unextractable": [],
       "censusVerdict": {
         "verdict": "no-census-yet",
@@ -628210,11 +631262,17 @@
         "suppressedMissing": [],
         "candidates": [],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://oazis.app/en/event/we-are-happy-to-serve-you-new-york-2026-12-10",
+            "host": "oazis.app",
+            "reason": "confirmed-non-review"
+          }
+        ],
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-05T12:50:35.256Z"
+      "computedAt": "2026-12-05T17:51:29.468Z"
     },
     {
       "showId": "we-are-your-robots-off-broadway-2024",
@@ -640970,12 +644028,76 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Wilderness Generation\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Wilderness Generation\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Wilderness Generation\" review washington",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Wilderness Generation Studio Theatre, Washington, DC review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Wilderness Generation Studio Theatre, Washington, DC review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Wilderness Generation Studio Theatre, Washington, DC review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 13,
+        "byReason": {
+          "census-junk-host": 2,
+          "non-review-host": 6,
+          "show-hub": 2,
+          "aggregator-internal-nav": 1,
+          "no-review-evidence": 1,
+          "tag-index-page": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -641003,7 +644125,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-05T14:24:56.372Z"
+      "computedAt": "2026-12-05T17:51:29.468Z"
     },
     {
       "showId": "windfall-regional-2026",
@@ -645327,30 +648449,29 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-05T16:36:39.577Z",
+    "at": "2026-12-05T17:51:29.468Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "its-a-wonderful-life-off-west-end-2026",
-      "father-christmas-off-west-end-2026",
-      "the-ugly-one-off-west-end-2026",
-      "beetlejuice-regional-2026",
-      "one-day-the-musical-west-end-2026"
+      "a-beautiful-noise-regional-2026",
+      "destiny-of-desire-regional-2026",
+      "constellations-regional-2026",
+      "death-and-the-maiden-regional-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "the-imaginary-invalid-off-broadway-2025",
-      "slam-frank-off-broadway-2026"
+      "the-parlour-of-deceptions-off-broadway-2026",
+      "derren-brown-only-human-off-west-end-2026"
     ],
     "neverAuditedDueAtStart": 16,
     "oldestDueRowAtStart": {
       "showId": "crone-creed-regional-2026",
       "computedAt": "2026-11-03T08:25:20.095Z",
-      "ageHours": 775.8
+      "ageHours": 777
     },
     "oldestDueRowAfterRun": {
       "showId": "crone-creed-regional-2026",
       "computedAt": "2026-11-03T08:25:20.095Z",
-      "ageHours": 776.2
+      "ageHours": 777.4
     }
   }
 }
