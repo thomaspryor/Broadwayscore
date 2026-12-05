@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-04T06:11:39.402Z",
-  "total": 504,
-  "armedCount": 500,
+  "generatedAt": "2026-12-05T10:28:28.862Z",
+  "total": 493,
+  "armedCount": 489,
   "refusedCount": 4,
   "byKind": {
     "shape": 3,
@@ -42,8 +42,8 @@
     }
   ],
   "ownerJudgmentLimbo": {
-    "total": 331,
-    "checked": 331,
+    "total": 319,
+    "checked": 319,
     "complete": true,
     "cards": [
       {
@@ -57,12 +57,21 @@
   },
   "missingCheckPaths": [
     {
-      "id": "BRO-8746",
-      "name": "Test: every field an alert hint tells a person to set via fix plan is in the editable-field allowlist",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8746/test-every-field-an-alert-hint-tells-a-person-to-set-via-fix-plan-is",
-      "cmd": "node --test scripts/lib/alert-hint-fields.test.mjs",
+      "id": "BRO-8782",
+      "name": "BWW and West End roundup discovery drops pages dated more than 7 days after openingDate, so a later-embargo press night loses aggregator-cited reviews",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8782/bww-and-west-end-roundup-discovery-drops-pages-dated-more-than-7-days",
+      "cmd": "node --test scripts/lib/opening-night-lane/discovery-embargo-window.test.mjs",
       "missingPaths": [
-        "scripts/lib/alert-hint-fields.test.mjs"
+        "scripts/lib/opening-night-lane/discovery-embargo-window.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8769",
+      "name": "GitHub Actions free minutes 90% used by Dec 4: iOS E2E falling back to billed Macs because Mac Studio disk is 0.5-2 GiB short",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8769/github-actions-free-minutes-90percent-used-by-dec-4-ios-e2e-falling",
+      "cmd": "node --test scripts/e2e-gate.test.mjs",
+      "missingPaths": [
+        "scripts/e2e-gate.test.mjs"
       ]
     },
     {
@@ -90,6 +99,15 @@
       "cmd": "node --test scripts/opening-night-audit.test.mjs",
       "missingPaths": [
         "scripts/opening-night-audit.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8616",
+      "name": "P1: fix .maestro/show/au-regional.yaml failing in app Maestro suite (holds app ships)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8616/p1-fix-maestroshowau-regionalyaml-failing-in-app-maestro-suite-holds",
+      "cmd": "node --test scripts/maestro-show-regional.test.mjs",
+      "missingPaths": [
+        "scripts/maestro-show-regional.test.mjs"
       ]
     },
     {
@@ -612,15 +630,6 @@
       "cmd": "node --test tests/unit/apple-relay-sender-registration.test.mjs",
       "missingPaths": [
         "tests/unit/apple-relay-sender-registration.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-5287",
-      "name": "P1: Codex runner lands nothing (0 cards in 19h): runs steal each other's lock, crash mid-card, and pick cards the check rejects",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-5287/p1-codex-runner-lands-nothing-0-cards-in-19h-runs-steal-each-others",
-      "cmd": "node --test scripts/verify-codex-runner-health.test.mjs",
-      "missingPaths": [
-        "scripts/verify-codex-runner-health.test.mjs"
       ]
     },
     {
