@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([]));
 const d = require('../../scripts/lib/opening-night-lane/discovery.js');
 const ls = require('../../scripts/lib/opening-night-lane/lane-sources.js');
 
