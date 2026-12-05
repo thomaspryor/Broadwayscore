@@ -799,3 +799,15 @@ test('BRO-8797 ship-check: a miss class quiet past the 30-day window still needs
   assert.equal(snap.missLastSeenByKey[key].slice(0, 10), at(45).slice(0, 10));
   assert.equal(snap.missLastSeenByKey['missed-at-first-pass:broadway:old'], undefined);
 });
+
+test('BRO-8797: all-markets and text-miss classes use the same opening test', () => {
+  const day = 864e5;
+  const d = (n) => new Date(Date.now() - n * day).toISOString();
+  const op = [{ showId: 'o', category: 'off-west-end', at: d(3).slice(0, 10) }];
+  for (const key of ['missed-at-first-pass:*:wsj', 'text-missed-at-first-pass:off-west-end:tr']) {
+    assert.equal(det.quietDaysFor(key), 28, key);
+    const snap = { complete: true, missesFresh: true, lastSeenByKey: { [key]: d(30) }, knownKeys: [key] };
+    assert.equal(det.checkClass(key, true, { ...snap, gradedOpenings: op }), 0, key);
+    assert.equal(det.checkClass(key, true, { ...snap, gradedOpenings: [] }), 3, key);
+  }
+});
