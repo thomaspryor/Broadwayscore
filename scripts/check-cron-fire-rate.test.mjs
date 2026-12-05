@@ -50,10 +50,10 @@ test('unlisted workflow firing 3+/day is judged on one run a day (BRO-8364)', ()
 test('class guard: throttled unlisted crons (evidence-review-catchup 32/168, audit-reverse-discovery 26/56, enrich-reviews 28/58) do not alert, a dead one still does', () => {
   for (const [expected, actual] of [[168, 32], [56, 26], [58, 28]]) {
     const b = judgeBasis({ cronExpected: expected, days: DAYS, entry: undefined, yml: '', minRatio: 0.75 });
-    assert.ok(actual >= b.expected * b.minRatio, `${actual}/${expected} should pass`);
+    assert.equal(fireRateVerdict({ workflow: 'w.yml', expected: b.expected, actual, cancelled: 0, minRatio: b.minRatio, minExpected: MIN_JUDGED_FIRES }).shortfall, false, `${actual}/${expected} should pass`);
   }
   const dead = judgeBasis({ cronExpected: 168, days: DAYS, entry: undefined, yml: '', minRatio: 0.75 });
-  assert.ok(3 < dead.expected * dead.minRatio, '3 runs in 14 days must still alert');
+  assert.equal(fireRateVerdict({ workflow: 'w.yml', expected: dead.expected, actual: 3, cancelled: 0, minRatio: dead.minRatio, minExpected: MIN_JUDGED_FIRES }).shortfall, true, '3 runs in 14 days must still alert');
 });
 
 test('daily-floor boundary: 10 of 14 runs alerts, 11 passes (0.75 x 14 = 10.5)', () => {
