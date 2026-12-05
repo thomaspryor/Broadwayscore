@@ -461,7 +461,12 @@
     "richard-ii-off-west-end-2025/london-box-office--shehrazade-zafar-arif.json",
     "joseph-and-the-amazing-technicolor-dreamcoat-regional-2025/chicagotheaterandarts--jodie-jacobs.json",
     "redwood-2025/broadwaynews--brittani-samuel.json",
-    "driftwood-sheffield-regional-2025/guardian--arifa-akbar.json"
+    "driftwood-sheffield-regional-2025/guardian--arifa-akbar.json",
+    "cinderella-buttons-undone-off-west-end-2026/north-west-end--zain-russell.json",
+    "the-jungle-book-west-end-2026/theatre-news--unknown.json",
+    "a-christmas-carol-west-end-2026/stagetopage--unknown.json",
+    "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+    "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
   ],
   "failed": [
     "flashdance-the-musical-west-end-2010/britishtheatrecom--douglas-mayo.json",
@@ -692,7 +697,6 @@
     "spread-off-broadway-2026/whatsonstage--michael-coveney.json",
     "bigfoot-off-broadway-2026/theater-life--paulanne-simmons.json",
     "bigfoot-off-broadway-2026/whatsonstage--unknown.json",
-    "cinderella-buttons-undone-off-west-end-2026/north-west-end--zain-russell.json",
     "annie-off-broadway-2026/axs-com--deb-flomberg.json",
     "the-dinosaurs-off-broadway-2026/theater-life--david-sheward.json",
     "a-boy-called-christmas-chichester-festival-regional-2025/letterboxd--unknown.json",
@@ -724,7 +728,8 @@
     "a-streetcar-named-desire-crucible-regional-2025/times-uk--holly-williams.json",
     "deep-blue-sound-off-broadway-2025/theater-life--david-sheward.json",
     "the-seagull-west-end-2025/london-box-office--stuart-king.json",
-    "redwood-2025/juiceph--wanggo-gallaga.json"
+    "redwood-2025/juiceph--wanggo-gallaga.json",
+    "jack-and-the-beanstalk-off-west-end-2026/whatsonstage--alex-wood.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -1040,7 +1045,9 @@
       "grangeville-off-broadway-2026/theatre-reviews-limited--david-roberts.json",
       "grangeville-off-broadway-2026/timeout--adam-feldman.json",
       "i-and-you-regional-2025/chicagotheaterandarts--jodie-jacobs.json",
-      "joseph-and-the-amazing-technicolor-dreamcoat-regional-2025/chicagotheaterandarts--jodie-jacobs.json"
+      "joseph-and-the-amazing-technicolor-dreamcoat-regional-2025/chicagotheaterandarts--jodie-jacobs.json",
+      "the-jungle-book-west-end-2026/theatre-news--unknown.json",
+      "a-christmas-carol-west-end-2026/stagetopage--unknown.json"
     ],
     "amp": [
       "data/review-texts/ha-ha-ha-ha-ha-ha-ha-regional-2026/deadline--greg-evans.json",
@@ -1263,11 +1270,13 @@
       "through-the-shortbread-tin-tron-regional-2025/broadwayworld--natalie-odonoghue.json",
       "vanya-off-broadway-2025/broadwayworld--joshua-wright.json",
       "richard-ii-off-west-end-2025/london-box-office--shehrazade-zafar-arif.json",
-      "redwood-2025/broadwaynews--brittani-samuel.json"
+      "redwood-2025/broadwaynews--brittani-samuel.json",
+      "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+      "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
     ]
   },
   "startTime": "2026-12-04T18:19:50.802Z",
-  "lastProcessed": "driftwood-sheffield-regional-2025/guardian--arifa-akbar.json",
+  "lastProcessed": "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
   "log": [
     {
       "t": "2026-12-04T18:21:41.962Z",
@@ -1466,11 +1475,23 @@
       "event": "bb-session",
       "session": "18cea5fe",
       "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2026-12-05T00:57:32.085Z",
+      "event": "bb-session",
+      "session": "0c321656",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-05T00:57:32.903Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ],
   "recoveredAfterFailure": [
     "high-school-musical-off-west-end-2026/whatsonstage--hang-yuen.json",
     "chicago-1996/nydailynews--howard-kissel.json",
-    "return-to-the-forest-off-west-end-2026/bachtrack--maggie-foyer.json"
+    "return-to-the-forest-off-west-end-2026/bachtrack--maggie-foyer.json",
+    "cinderella-buttons-undone-off-west-end-2026/north-west-end--zain-russell.json"
   ]
 }
