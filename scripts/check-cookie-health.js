@@ -917,7 +917,10 @@ async function main() {
     console.log('\n--- Live Access Test (ScrapingBee) ---\n');
 
     // Run all 7 in parallel
-    const livePromises = Object.entries(CRITICAL_OUTLETS).map(async ([fileKey, config]) => {
+    // LIVE_ONLY=wsj[,thestage]: run Layer 3 for just these outlets (a cheap targeted check, e.g. WSJ's browser probe
+    // on the Mac without spending ScrapingBee credits on the rest; BRO-8813). Unset = every critical outlet.
+    const liveOnly = (process.env.LIVE_ONLY || '').split(',').map(x => x.trim()).filter(Boolean);
+    const livePromises = Object.entries(CRITICAL_OUTLETS).filter(([k]) => !liveOnly.length || liveOnly.includes(k)).map(async ([fileKey, config]) => {
       if (config.noCookiesRequired) {
         const live = await checkLiveAccessNoAuth(config.testUrl, config.minBodyChars);
         console.log(`${icons[live.status]} ${fileKey}: ${live.message}`);
