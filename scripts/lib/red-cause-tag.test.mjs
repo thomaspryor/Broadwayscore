@@ -27,7 +27,7 @@ const AFTER = Date.parse(`${rct.RED_CAUSE_BLOCKING_FROM}T00:00:00Z`);
 const NO_ENV = {};
 
 test('done gate: before the arm date an untagged red close warns; a tagged one is quiet', () => {
-  const base = { identifier: 'BRO-1', title: 'main test.yml red: Unit Tests', targetStateType: 'completed', description: '', existingComments: [], nowMs: BEFORE, env: NO_ENV };
+  const base = { identifier: 'BRO-1', title: 'main test.yml red: Unit Tests', targetStateType: 'completed', description: '', existingComments: [], nowMs: BEFORE, env: NO_ENV, recurrenceSnapshot: null };
   const w = redCauseCloseCheck({ ...base, commentText: 'fixed it' });
   assert.match(w.message, /CAUSE: data-drift \| stale-test/);
   assert.equal(w.blocking, false);
@@ -42,7 +42,7 @@ test('done gate: before the arm date an untagged red close warns; a tagged one i
 });
 
 test('done gate: from the arm date an untagged red close is REFUSED; a tag, advisory env or an automated closer lets it through', () => {
-  const base = { identifier: 'BRO-1', title: 'main test.yml red: Unit Tests', targetStateType: 'completed', description: '', existingComments: [], nowMs: AFTER, env: NO_ENV, verifyEvidence: () => ({ verified: true }) };
+  const base = { identifier: 'BRO-1', title: 'main test.yml red: Unit Tests', targetStateType: 'completed', description: '', existingComments: [], nowMs: AFTER, env: NO_ENV, recurrenceSnapshot: null, verifyEvidence: () => ({ verified: true }) };
   const ev = 'PR-EVIDENCE: merged deployed checked (https://example.com/x)';
   const refused = checkLinearDoneTransition({ ...base, commentText: ev });
   assert.equal(refused.allowed, false);
