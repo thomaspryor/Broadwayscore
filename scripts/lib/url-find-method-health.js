@@ -14,7 +14,7 @@ const METHOD_DONE = new Set(['no_candidates', 'not_applicable', 'candidates_refu
  * [{method, runs, errored, rate, lastError}] for methods over `threshold`
  * (default >50%) with at least `minRuns` runs.
  */
-const METHOD_FAIL_STATUS = new Set(['error', 'archive_auth_required']);
+const METHOD_FAIL_STATUS = new Set(['error', 'archive_auth_required', 'index_ip_blocked']);
 // BRO-8542: "<METHOD> partial: k/n queries failed" with k <= n/2 means most of
 // the index answered (the method ran, often found links): counted as `partial`,
 // not as an errored run, so a slow archive night does not read as an outage.
@@ -45,8 +45,8 @@ function urlFindMethodErrorRates(rows, { nowMs = Date.now(), hours = 24, thresho
       const failed = METHOD_FAIL_STATUS.has(st) || (errs[m] && !METHOD_DONE.has(st));
       if (failed && isBreakerSkip(errs[m])) { b.breakerSkipped++; continue; }
       b.runs++;
-      if (failed && st !== 'archive_auth_required' && isMostlyAnswered(errs[m])) { b.partial++; continue; }
-      if (failed) { b.errored++; if (st === 'archive_auth_required' || /^archive_auth_required/.test(String(errs[m] || ''))) b.blocked = (b.blocked || 0) + 1; b.lastError = errs[m] || st; }
+      if (failed && st !== 'archive_auth_required' && st !== 'index_ip_blocked' && isMostlyAnswered(errs[m])) { b.partial++; continue; }
+      if (failed) { b.errored++; if (st === 'archive_auth_required' || st === 'index_ip_blocked' || /^(archive_auth_required|index_ip_blocked)/.test(String(errs[m] || ''))) b.blocked = (b.blocked || 0) + 1; b.lastError = errs[m] || st; }
     }
   }
   return Object.values(by).map((b) => ({ ...b, rate: b.runs ? b.errored / b.runs : 0 }))

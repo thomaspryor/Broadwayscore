@@ -30,7 +30,7 @@
  * on a recent show is re-checked at most every RECENT_RECHECK_DAYS days.
  */
 
-const ROUTE_EXHAUSTION_VERSION = 3; // 2: a long-failing archive index counts as unavailable (2026-12-03); 3: breaker-skip (index down) nights count too, given one real refusal (2026-12-04)
+const ROUTE_EXHAUSTION_VERSION = 4; // 4: index lookups blocked by ACCESS (IA needs auth, Common Crawl blocks our IP) never count toward unavailable (BRO-8808, 2026-12-05); 2: a long-failing archive index counts as unavailable (2026-12-03); 3: breaker-skip (index down) nights count too, given one real refusal (2026-12-04)
 const ROUTE_EXHAUSTION = Object.freeze({
   URL_FIND: Object.freeze({ k: 3, since: '2026-11-09' }),
   ARCHIVE: Object.freeze({ k: 2, since: '2026-11-09' }),
@@ -70,11 +70,18 @@ const INDEX_METHODS = new Set(['WAYBACK_CDX', 'COMMON_CRAWL']);
  * different nights itself: the breaker is global per method, so a down night alone says
  * nothing about this outlet (review 2026-12-04).
  */
+// BRO-8808: a lookup we could not make because OUR access is blocked says nothing about the archive or the
+// review: Wayback prefix CDX answers 403 "requires authorization", Common Crawl refuses this IP. Never a failed
+// night (v4); the method stays unanswered, so the review stays open until a lookup really answers.
+const ACCESS_BLOCKED_NEVER_COUNTS = true;
+const ACCESS_BLOCKED_STATUSES = new Set(['archive_auth_required', 'index_ip_blocked']);
+const ACCESS_BLOCKED_ERR_RE = /^\s*(?:\[index_down_this_run\]\s+\w+\s+)?(?:archive_auth_required|index_ip_blocked)/;
 function indexLookupFailed(status, err) {
-  if (status === 'archive_auth_required') return 'sent';
+  if (ACCESS_BLOCKED_STATUSES.has(status)) return null;
   if (status !== 'error') return null;
   const H = require('./url-find-method-health');
   const e = String(err || '');
+  if (ACCESS_BLOCKED_ERR_RE.test(e)) return null;
   if (/method_time_budget/.test(e) || H.isMostlyAnswered(e)) return null;
   return H.isBreakerSkip(e) ? 'down' : 'sent';
 }
@@ -204,4 +211,4 @@ function exhaustionGate(liveRows, strategy, { recency = null, reviewUrl = null, 
   return { ok: false, reason: RECHECK_REASON };
 }
 
-module.exports = { INDEX_MIN_SENT_NIGHTS, INDEX_UNAVAILABLE_MIN_NIGHTS, INDEX_UNAVAILABLE_SPAN_DAYS, ROUTE_EXHAUSTION_VERSION, ROUTE_EXHAUSTION, RECENT_RECHECK_DAYS, EXHAUSTED_REASON, RECHECK_REASON, cleanAttempt, routeExhaustion, exhaustionGate };
+module.exports = { ACCESS_BLOCKED_NEVER_COUNTS, ACCESS_BLOCKED_STATUSES, ACCESS_BLOCKED_ERR_RE, INDEX_MIN_SENT_NIGHTS, INDEX_UNAVAILABLE_MIN_NIGHTS, INDEX_UNAVAILABLE_SPAN_DAYS, ROUTE_EXHAUSTION_VERSION, ROUTE_EXHAUSTION, RECENT_RECHECK_DAYS, EXHAUSTED_REASON, RECHECK_REASON, cleanAttempt, routeExhaustion, exhaustionGate };

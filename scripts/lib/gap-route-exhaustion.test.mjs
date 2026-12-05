@@ -56,7 +56,7 @@ test('URL_FIND: an archive index that failed on 4+ nights over 14+ days is unava
   const cdxDown = { ...allAnswered, WAYBACK_CDX: 'error' };
   const cdxAuth = { ...allAnswered, WAYBACK_CDX: 'archive_auth_required' };
   // 4 nights spread over 15 days: unavailable, the route is spent, evidence says so
-  const long = RE.routeExhaustion([uf(16, cdxDown), uf(11, cdxAuth), uf(6, cdxDown), uf(1, cdxDown)], 'URL_FIND');
+  const long = RE.routeExhaustion([uf(16, cdxDown), uf(13, cdxDown), uf(6, cdxDown), uf(1, cdxDown)], 'URL_FIND');
   assert.equal(long.exhausted, true);
   assert.deepEqual(long.unavailable, ['WAYBACK_CDX']);
   assert.deepEqual(long.unanswered, []);
@@ -187,7 +187,7 @@ test('gap-terminal: historic row with every route spent goes to the owner with p
   assert.equal(g.owner.NOT_FINDABLE.length, 1);
   const ev = g.owner.NOT_FINDABLE[0].evidence.join('\n');
   assert.match(ev, /URL_FIND: tried 3 times cleanly/);
-  assert.match(ev, /route-exhaustion policy v3/);
+  assert.match(ev, /route-exhaustion policy v4/);
   // dead link + exhausted archive -> B
   const dead = { ...noUrl, gapClass: 'URL_DEAD', url: 'https://x.com/r', skipped: [{ strategy: 'ARCHIVE', reason: 'route_exhausted' }, { strategy: 'URL_FIND', reason: 'route_exhausted' }] };
   const arch = [fetchRow('ARCHIVE', 'rejected', 'archive_thin_copy', 6), fetchRow('ARCHIVE', 'rejected', 'not_longer', 2)];
@@ -265,4 +265,25 @@ test('ship-check: terminal records carry the exhaustion policy version in their 
 test('ship-check: openLive leaves out every parked row, as the backlog report does', () => {
   const c = N.planCounts([{ recency: 'historic', strategy: null, gapClass: 'FALSE_TRUNCATION_SUSPECT', skipped: [] }, { recency: 'historic', strategy: 'URL_FIND', skipped: [] }]);
   assert.equal(c.openLive, 1);
+});
+
+test('BRO-8808: access-blocked index lookups (IA auth_required, Common Crawl IP block) never count toward unavailable', () => {
+  assert.equal(RE.ACCESS_BLOCKED_NEVER_COUNTS, true);
+  assert.ok(RE.ROUTE_EXHAUSTION_VERSION >= 4);
+  const auth = { ...allAnswered, WAYBACK_CDX: 'archive_auth_required' };
+  const blocked = { ...allAnswered, COMMON_CRAWL: 'index_ip_blocked' };
+  const errRow = (d, m, st, err) => uf(d, { ...allAnswered, [m]: st }, { detail: { policy: UF.URL_FIND_POLICY, refusalPolicy: UF.REFUSAL_POLICY, serpPolicy: UF.SERP_POLICY, methods: { ...allAnswered, [m]: st }, methodErrors: { [m]: err } } });
+  // typed statuses over 4 nights / 15 days: still unanswered, review stays open
+  const a = RE.routeExhaustion([uf(16, auth), uf(11, auth), uf(6, auth), uf(1, auth)], 'URL_FIND');
+  assert.deepEqual(a.unavailable, []); assert.equal(a.exhausted, false); assert.deepEqual(a.unanswered, ['WAYBACK_CDX']);
+  const b = RE.routeExhaustion([uf(16, blocked), uf(11, blocked), uf(6, blocked), uf(1, blocked)], 'URL_FIND');
+  assert.deepEqual(b.unavailable, []); assert.equal(b.exhausted, false); assert.deepEqual(b.unanswered, ['COMMON_CRAWL']);
+  // the same access errors written as an 'error' status (legacy rows, breaker-labelled) are access too
+  for (const err of ['archive_auth_required', 'index_ip_blocked', '[index_down_this_run] COMMON_CRAWL index_ip_blocked']) {
+    const r = RE.routeExhaustion([16, 11, 6, 1].map((d) => errRow(d, 'COMMON_CRAWL', 'error', err)), 'URL_FIND');
+    assert.deepEqual(r.unavailable, [], err); assert.equal(r.exhausted, false, err);
+  }
+  // a real outage (HTTP 503) still counts
+  const real = RE.routeExhaustion([16, 11, 6, 1].map((d) => errRow(d, 'COMMON_CRAWL', 'error', 'COMMON_CRAWL HTTP 503')), 'URL_FIND');
+  assert.deepEqual(real.unavailable, ['COMMON_CRAWL']);
 });

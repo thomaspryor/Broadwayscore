@@ -329,12 +329,38 @@ function parseSitemapLocs(xml) {
 
 // ---------------------------------------------------------------- IO side
 
+// BRO-8808: Common Crawl refuses this Mac's IP at connect. Index queries then go through the existing proxy chain
+// (ScrapingBee), one in flight per process, with a short pause between calls.
+let ccDirectRefused = false;
+let ccProxyTail = Promise.resolve();
+const CC_PROXY_GAP_MS = Number(process.env.CC_PROXY_GAP_MS || 1500);
+function resetCcProxy() { ccDirectRefused = false; ccProxyTail = Promise.resolve(); }
+function ccViaProxy(url, AC) {
+  const run = async () => {
+    const fetchWithScrapingBee = defaultDeps.proxyFetch || require('./scraper').fetchWithScrapingBee;
+    const got = await fetchWithScrapingBee(url, { renderJs: false });
+    await new Promise((res) => setTimeout(res, CC_PROXY_GAP_MS));
+    if (!got || typeof got.content !== 'string') throw AC.ipBlockedError(url);
+    return got.content;
+  };
+  const p = ccProxyTail.then(run, run);
+  ccProxyTail = p.catch(() => {});
+  return p;
+}
+
 function defaultDeps() {
   return {
     fetchText: async (url, { timeoutMs = 90000 } = {}) => {
-      const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) BroadwayScorecard/1.0' }, signal: AbortSignal.timeout(timeoutMs) });
-      // BRO-8000: the Internet Archive's CDX 403s without auth (also as a 200 upstream_error envelope): a typed blocked route, not an outage or "no capture".
       const AC = require('./archive-cdx');
+      const headers = { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) BroadwayScorecard/1.0', ...(AC.isArchiveIndexUrl(url) ? AC.archiveAuthHeaders() : {}) };
+      // BRO-8808: once Common Crawl's index has refused this IP, go straight to the proxy chain for the rest of the process.
+      if (AC.isCcIndexUrl(url) && ccDirectRefused) return ccViaProxy(url, AC);
+      let r;
+      try { r = await fetch(url, { headers, signal: AbortSignal.timeout(timeoutMs) }); } catch (e) {
+        if (AC.isCcIndexUrl(url) && AC.isConnectRefused(e)) { ccDirectRefused = true; return ccViaProxy(url, AC); }
+        throw e;
+      }
+      // BRO-8000: the Internet Archive's CDX 403s without auth (also as a 200 upstream_error envelope): a typed blocked route, not an outage or "no capture".
       const body = await r.text().catch(() => '');
       if (AC.isArchiveIndexUrl(url) && AC.classifyArchiveResponse(r.status, body)) throw AC.authRequiredError(url);
       if (!r.ok) { const e = new Error(`HTTP ${r.status}`); e.status = r.status; throw e; }
@@ -430,6 +456,8 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
           try { txt = await fetchIndexWithRetry(q, deps, { ...(deps.indexRetry || {}), method, budget: clock }); } catch (e) {
             // BRO-8000: auth refusal blocks every query on this route; stop, and never read it as "no capture".
             if (e.kind === 'archive_auth_required') { res.error = 'archive_auth_required'; res.blocked = 'archive_auth_required'; errors++; break; }
+            // BRO-8808: the index refuses our IP and no proxy answered: our access problem, never an outage or "no capture".
+            if (e.kind === 'index_ip_blocked') { res.error = 'index_ip_blocked'; res.blocked = 'index_ip_blocked'; errors++; break; }
             // The Common Crawl index answers 404 for "no captures": an empty result, not an outage.
             if (method === 'COMMON_CRAWL' && e.status === 404) { txt = ''; } else if (e.indexDown) {
               // BRO-8542: the breaker is open: the rest of this review's queries would only skip. The FIRST real failure
@@ -1139,7 +1167,7 @@ module.exports = {
   fallbackUrlFindSlot,
   probeLedgerRow,
   buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, urlFindDone, URL_FIND_MAX_COMPLETE_PASSES, METHOD_DONE, URL_FIND_POLICY, SERP_POLICY, serpEvidenceTrusted, refusalTrusted, fetchIndexWithRetry, indexDownLabel, INDEX_SKIP_LABEL, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes, INDEX_TRIES, HEAVY_TRIES,
-  METHODS, URL_FIND_RUN_ORDER, METHOD_BUDGET_MS, methodBudgetMs, indexBreakerOpen, reserveIndexSlot, resetIndexPacing, INDEX_MIN_GAP_MS, indexGapMs, SITEMAP_ADAPTERS, titleTokens, pathWords, slugTitleScore, dateWindow, learnOutletProfile, extractOutboundLinks,
+  resetCcProxy, ccViaProxy, METHODS, URL_FIND_RUN_ORDER, METHOD_BUDGET_MS, methodBudgetMs, indexBreakerOpen, reserveIndexSlot, resetIndexPacing, INDEX_MIN_GAP_MS, indexGapMs, SITEMAP_ADAPTERS, titleTokens, pathWords, slugTitleScore, dateWindow, learnOutletProfile, extractOutboundLinks,
   rankCandidates, cdxFilterToken, waybackQueries, learnTitleStartDirs, titleStartQueries, yearWindow, parseCdxCandidates, learnSlugTemplates, slugify, sitemapDays,
   parseSitemapLocs, aggregatorFilesFor, runMethod, defaultDeps, commonCrawlQueries, parseCcCandidates, setCcCollections,
 };
