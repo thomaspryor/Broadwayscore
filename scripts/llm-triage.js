@@ -162,7 +162,7 @@ async function askClaude(prompt, { model, apiKey, fetchImpl = fetch }) {
   return finalResponseText(body.content);
 }
 
-async function main(argv = process.argv.slice(2), { graphql = null, now = new Date(), log = console.log, env = process.env, commitSearch = searchCommits, verifyRunner = null, ask = askClaude, workflowRuns = fetchWorkflowRuns, clock = Date.now, recheckLedger = undefined } = {}) {
+async function main(argv = process.argv.slice(2), { graphql = null, now = new Date(), log = console.log, env = process.env, commitSearch = searchCommits, verifyRunner = null, ask = askClaude, workflowRuns = fetchWorkflowRuns, clock = Date.now, recheckLedger = undefined, alertLedger = undefined } = {}) {
   let opts;
   try { opts = parseArgs(argv); } catch (e) { log(`${e.message}\n${USAGE}`); return 2; }
   if (opts.help) { log(USAGE); return 0; }
@@ -174,7 +174,7 @@ async function main(argv = process.argv.slice(2), { graphql = null, now = new Da
   const gql = graphql || require('./lib/linear-client.js').graphql;
   const repoRoot = path.resolve(__dirname, '..');
   const nowMs = now.getTime();
-  const ledger = readLedger(repoRoot);
+  const ledger = alertLedger === undefined ? readLedger(repoRoot) : alertLedger;
 
   const bc = require('./lib/board-categories.js');
   const openBoard = await bc.fetchOpenBoard({ graphql: gql });
