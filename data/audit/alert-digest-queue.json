@@ -203,6 +203,37 @@
     "queuedAt": "2026-12-05T17:32:45.607Z"
   },
   {
+    "conditionKey": "land:land/job/linear-BRO-8808-mxanti3n",
+    "title": "Landing blocked: rebase red on land/job/linear-BRO-8808-mxanti3n",
+    "description": "land.yml did not land land/job/linear-BRO-8808-mxanti3n: the rebase gate went red at c31e6a6c08. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/job/linear-BRO-8808-mxanti3n @ c31e6a6c08 (origin/land/job/linear-BRO-8808-mxanti3n) → origin/main @ 23669d47b9 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ 066a903913: Rebasing (1/3) error: could not apply e24bd073644... BRO-8808: access-blocked archive indexes never count as down nights; Common Crawl via proxy on connect-refused; IA S3 auth; ledger audit hint:  Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47548102666",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/job/linear-BRO-8808-mxanti3n"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "c31e6a6c084eed66d760bd60dd6ca1fb872599f5"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47548102666"
+      }
+    ],
+    "queuedAt": "2026-12-05T17:50:10.508Z"
+  },
+  {
     "conditionKey": "live-data-test:tests/unit/trace-excludes-data-dirs-live-data.test.mjs::real detect-route graph stays under the function size budget (when data is present)",
     "title": "Live-data test failing: real detect-route graph stays under the function size budget (when data is present) (tests/unit/trace-excludes-data-dirs-live-data.test.mjs) (still open — BRO-8344)",
     "description": "Still firing after 12 notifications since it was filed. Tracked at BRO-8344.\n\ncheck-corpus-drift.yml \"Live-data assertions\" step: node:test \"real detect-route graph stays under the function size budget (when data is present)\" in tests/unit/trace-excludes-data-dirs-live-data.test.mjs is red against the live corpus.\n\ndetect route traces 667MB of repo files (budget 200MB); a data/ tree is leaking in. Largest: data/review-texts 534MB, data/reviews.json 48MB, data/shows.json 12MB, data/show-score.json 7MB, data/grosses-history.json 7MB, scripts/lib 6MB",
