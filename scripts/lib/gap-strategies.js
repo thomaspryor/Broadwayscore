@@ -393,7 +393,7 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
     // BRO-8690: an open index breaker fails every query fast anyway; skip the
     // method with no call (no collinfo fetch, no pacing slot) while it is open.
     if ((m === 'WAYBACK_CDX' || m === 'COMMON_CRAWL') && !(ufDeps && ufDeps.indexBreaker) && UF.indexBreakerOpen(m)) { status[m] = 'error'; methodErrors[m] = UF.INDEX_SKIP_LABEL; continue; }
-    if (m === 'COMMON_CRAWL') { try { await ensureCcCollections(UF); } catch (e) { status[m] = 'error'; methodErrors[m] = `collinfo: ${String(e.message).slice(0, 140)}`; continue; } }
+    if (m === 'COMMON_CRAWL') { try { await ensureCcCollections(UF); } catch (e) { if (e.kind === 'index_ip_blocked') { status[m] = 'index_ip_blocked'; methodErrors[m] = 'index_ip_blocked'; continue; } status[m] = 'error'; methodErrors[m] = `collinfo: ${String(e.message).slice(0, 140)}`; continue; } }
     let serpHeld = false;
     if (m === 'SERP') { serpHeld = reserveUrlFindSerp(); if (!serpHeld) { status[m] = 'skipped_paid'; continue; } }
     // BRO-8690: per-method budget override (an in-place search's shorter index budgets, gap-url-find-pool.inPlaceMethodBudgets).
@@ -462,10 +462,10 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
 async function ensureCcCollections(UF) {
   if (ensureCcCollections.done) return;
   // One try per process: an outage must not cost 60s on every review.
-  if (ensureCcCollections.failed) throw new Error('common crawl index list unavailable this run');
+  if (ensureCcCollections.failed) throw ensureCcCollections.failed instanceof Error ? ensureCcCollections.failed : new Error('common crawl index list unavailable this run');
   try {
     UF.setCcCollections(JSON.parse(await UF.defaultDeps().fetchText('https://index.commoncrawl.org/collinfo.json', { timeoutMs: 60000 })));
-  } catch (e) { ensureCcCollections.failed = true; throw e; }
+  } catch (e) { ensureCcCollections.failed = e.kind === 'index_ip_blocked' ? e : true; throw e; }
   ensureCcCollections.done = true;
 }
 

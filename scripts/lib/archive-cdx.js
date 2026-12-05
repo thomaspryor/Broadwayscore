@@ -98,7 +98,23 @@ async function fetchArchiveIndexJson(url, opts) {
   return text.trim() ? JSON.parse(text) : null;
 }
 
+// BRO-8808: Common Crawl's index refuses this machine's IP at TCP level (connect refused in ~30ms) while the same
+// query via another IP answers. Typed like the IA auth wall: our access problem, not an outage, not evidence.
+const INDEX_IP_BLOCKED = 'index_ip_blocked';
+const CC_INDEX_HOST_RE = /^https?:\/\/index\.commoncrawl\.org\//i;
+const CONNECT_REFUSED_RE = /ECONNREFUSED/;
+function isCcIndexUrl(url) { return CC_INDEX_HOST_RE.test(String(url || '')); }
+/** True for a fetch() failure that is a refused/reset TCP connect (cause chain included). Pure. */
+function isConnectRefused(e) {
+  for (let x = e, i = 0; x && i < 4; x = x.cause, i++) if (CONNECT_REFUSED_RE.test(String(x.code || ''))) return true;
+  return false;
+}
+function ipBlockedError(url) {
+  const e = new Error(`${INDEX_IP_BLOCKED}: index refuses this IP and no proxy answered (${String(url).slice(0, 80)})`);
+  e.kind = INDEX_IP_BLOCKED; e.ipBlocked = true; e.status = 403; // a status makes fetchIndexWithRetry rethrow at once: no paid retries
+  return e;
+}
 /** True for the typed refusal error thrown above (blocked route, not evidence). */
 function isArchiveAuthError(e) { return !!e && e.kind === ARCHIVE_AUTH_REQUIRED; }
 
-module.exports = { iaAuthHeaders, archiveRequestHeaders, ARCHIVE_AUTH_REQUIRED, isArchiveIndexUrl, classifyArchiveResponse, authRequiredError, fetchArchiveIndex, fetchArchiveIndexText, fetchArchiveIndexJson, isArchiveAuthError };
+module.exports = { INDEX_IP_BLOCKED, isCcIndexUrl, isConnectRefused, ipBlockedError, iaAuthHeaders, archiveRequestHeaders, ARCHIVE_AUTH_REQUIRED, isArchiveIndexUrl, classifyArchiveResponse, authRequiredError, fetchArchiveIndex, fetchArchiveIndexText, fetchArchiveIndexJson, isArchiveAuthError };
