@@ -16,6 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
+const { isTerminalStateType } = require('./lib/linear-state-types.js');
 
 const ROOT = path.resolve(__dirname, '..');
 if (require('./lib/cli-help.js').hasHelpFlag(process.argv.slice(2))) {
@@ -108,7 +109,7 @@ function fileCard(body, auditDay, count) {
   let open = null;
   try {
     const f = JSON.parse(run(['find', CARD_TITLE, '--exact-title']).stdout || 'null');
-    if (f && f.title === CARD_TITLE && !['completed', 'canceled'].includes(f.stateType)) open = f.identifier;
+    if (f && f.title === CARD_TITLE && !isTerminalStateType(f.stateType)) open = f.identifier;
   } catch { /* none open */ }
   const r = open
     ? run(['update', open, '--comment', body])

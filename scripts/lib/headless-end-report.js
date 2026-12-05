@@ -1,4 +1,5 @@
 'use strict';
+const { isTerminalStateType } = require('./linear-state-types.js');
 
 /**
  * headless-end-report: BRO-6092. A headless Linear worker that ends without its own
@@ -67,7 +68,7 @@ async function postEndReportIfMissing(issue, res, sinceMs, linearClient) {
     if (hasReportSince(fresh, sinceMs)) return 'worker-reported';
     // The worker closed the card itself: a clean exit, nothing to flag.
     const stateType = fresh.state && fresh.state.type;
-    const closed = stateType === 'completed' || stateType === 'canceled';
+    const closed = isTerminalStateType(stateType);
     // A done exit, or a kill/failure, on a card someone already closed: nothing to flag. (A short-stopped exit still is.)
     if (closed && (res && res.ok ? res.headlessOutcome === 'done' : true)) return 'worker-reported';
     // One note per job: a replay (or a second caller) must not stack duplicates.

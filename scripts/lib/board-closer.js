@@ -1,4 +1,5 @@
 'use strict';
+const { isTerminalStateType } = require('./linear-state-types.js');
 
 /**
  * board-closer.js — pure decisions for BRO-7135. Two kinds of open card
@@ -59,7 +60,7 @@ function conditionKeyFromLedger(ledger, identifier) {
 function classifyAlertCard(issue, ledger) {
   if (!isAlertCard(issue)) return { kind: 'not-alert' };
   const type = issue.state && issue.state.type;
-  if (type === 'completed' || type === 'canceled') return { kind: 'terminal' };
+  if (isTerminalStateType(type)) return { kind: 'terminal' };
   const conditionKey = conditionKeyOf(issue.description) || (ledger ? conditionKeyFromLedger(ledger, issue.identifier) : null);
   if (!conditionKey) return { kind: 'no-condition-key' };
   const row = healthRowNameFromConditionKey(conditionKey);
@@ -140,7 +141,7 @@ function landingForBranch(rows, branch, sinceMs) {
  */
 function decideLanded(issue, { branch, landing, liveExit }) {
   const type = issue && issue.state && issue.state.type;
-  if (type === 'completed' || type === 'canceled') return { action: 'skip', reason: 'terminal' };
+  if (isTerminalStateType(type)) return { action: 'skip', reason: 'terminal' };
   if (!branch) return { action: 'skip', reason: 'no-land-branch' };
   if (!landing) return { action: 'skip', reason: 'not-landed' };
   if (liveExit === 0) return { action: 'close', reason: 'landed-and-live', sha: landing.sha };

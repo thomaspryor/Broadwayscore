@@ -23,6 +23,7 @@ const { findOwnerDecisions } = require('./owner-decision-notify.js');
 const { holdReason } = require('./owner-decision-quiet-period.js');
 const { isAutomationParked, OWNER_HOLD_PARK_RE, visualAskOpen, commentClearsOwnerGate } = require('./headless-dispatchability.js');
 const { parseRecheckAfterFromCard } = require('./recheck-stamp.js');
+const { TERMINAL_STATE_TYPES_GQL } = require('./linear-state-types.js');
 const { recheckVerdict } = require('./check-env-cause.js');
 const { skipReason, historySkipReason, pausedHistorySkipReason } = require('./cloud-worker-pick.js');
 const { codexBouncedRecently, codexBounceCapped } = require('./codex-runner.js');
@@ -450,7 +451,7 @@ function formatCompareMarkdown(cmp) {
 // ── I/O (graphql injected) ────────────────────────────────────────────────
 
 const OPEN_BOARD_QUERY = `query OpenBoard($teamKey: String!, $after: String) {
-  issues(filter: { team: { key: { eq: $teamKey } }, state: { type: { nin: ["completed", "canceled"] } } }, first: 100, after: $after) {
+  issues(filter: { team: { key: { eq: $teamKey } }, state: { type: { nin: ${TERMINAL_STATE_TYPES_GQL} } } }, first: 100, after: $after) {
     pageInfo { hasNextPage endCursor }
     nodes { id identifier title description priority url createdAt updatedAt state { name type } labels { nodes { name } }
       comments(first: 100, orderBy: createdAt) { nodes { body createdAt } } }

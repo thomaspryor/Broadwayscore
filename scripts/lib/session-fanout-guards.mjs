@@ -29,6 +29,7 @@ import { childStates } from './stranded-child-stop.mjs';
 import { isMainModule } from './is-main-module.mjs';
 
 const require = createRequire(import.meta.url);
+const { isTerminalStateType } = require('./linear-state-types.js');
 // Lazy: claim-holder-guard.js pulls the reclaim/land libs, which a Stop with no DECISION NEEDED never needs (hook-replay scope cap).
 function claimHolderDecision(args) {
   return require('./claim-holder-guard.js').claimHolderDecision(args);
@@ -323,8 +324,8 @@ export function relayedAskCards(view) {
   return out;
 }
 
-/** A Done/Canceled card has no live holder and no open ask (2026-11-29 dry run: BRO-8451, Done, still read as held + asked). */
-export const cardClosed = (issue) => /^(completed|canceled)$/i.test(String((issue && issue.state && issue.state.type) || ''));
+/** A Done/Canceled/Duplicate card has no live holder and no open ask (2026-11-29 dry run: BRO-8451, Done, still read as held + asked). */
+export const cardClosed = (issue) => isTerminalStateType(String((issue && issue.state && issue.state.type) || '').toLowerCase());
 // Any owner-decision record (Void included, which decision-restate's ANSWER_RES skips) or a removed hold closes the ask.
 const ASK_CLOSED_RE = /^\*\*Owner decision\*\*|held branch and screenshots were removed|Visual approval cleaned/i;
 

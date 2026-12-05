@@ -40,4 +40,12 @@ function reportedMarker(identifier, stateType) {
   return identifier && isTerminalStateType(stateType) ? `__LINEAR_REPORTED__=${identifier}` : '';
 }
 
-module.exports = { TERMINAL_STATE_TYPES, isTerminalStateType, reportedMarker };
+// BRO-8774: six call sites still spelled out the two-type list (the open-board
+// query among them), so Duplicate cards kept counting as open. The Set and the
+// GraphQL literal below let them use this file; linear-state-types.test.mjs
+// fails on any new two-type list in scripts/ or src/.
+const TERMINAL_STATE_TYPE_SET = new Set(TERMINAL_STATE_TYPES);
+// For a GraphQL filter: `state: { type: { nin: ${TERMINAL_STATE_TYPES_GQL} } }`
+const TERMINAL_STATE_TYPES_GQL = JSON.stringify(TERMINAL_STATE_TYPES);
+
+module.exports = { TERMINAL_STATE_TYPES, TERMINAL_STATE_TYPE_SET, TERMINAL_STATE_TYPES_GQL, isTerminalStateType, reportedMarker };

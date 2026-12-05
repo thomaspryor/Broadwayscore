@@ -1,4 +1,5 @@
 'use strict';
+const { TERMINAL_STATE_TYPE_SET } = require('./linear-state-types.js');
 /**
  * red-escalation.js — BRO-7102: when one main-red signature stays red, put its
  * EXISTING card in front of a worker instead of raising a new alert.
@@ -41,7 +42,6 @@ const HIGH_PRIORITY = 2;
 const START_NOW_LINE_RE = /^\s*START-NOW\s*:.*$/gim;
 const START_NOW_SINCE_RE = /^\s*START-NOW-SINCE\s*:.*$/gim;
 const NO_DISPATCH_RE = /^\s*NO-DISPATCH\s*:/im;
-const TERMINAL_STATE_TYPES = new Set(['completed', 'canceled']);
 const HOLD_HISTORY_REASONS = new Set(['awaiting-owner', 'recheck-pending', 'reclaimed-to-backlog', 'backlog-unexplained']);
 // Holds that keep the priority bump but get no START-NOW: another cloud attempt
 // would hit the same wall the last one reported.
@@ -77,7 +77,7 @@ function decideRedEscalation({ condition, card, nowMs, env = process.env, thresh
   const cardLastMs = lastEscalationCommentMs(comments);
   if (cardLastMs != null && nowMs - cardLastMs < RESTAMP_HOURS * HOUR_MS) return { escalate: false, reason: 'escalated-recently-card', ageHours };
   const type = card.state && card.state.type;
-  if (TERMINAL_STATE_TYPES.has(type)) return { escalate: false, reason: `card-${type}`, ageHours };
+  if (TERMINAL_STATE_TYPE_SET.has(type)) return { escalate: false, reason: `card-${type}`, ageHours };
   const desc = String(card.description || '');
   // A person's hold (PARKED line) or a NO-DISPATCH marker is the owner's call; leave it.
   // BRO-7595: the filer's own "PARKED: Auto-filed by ..." line is not a hold (stampStartNow clears it).

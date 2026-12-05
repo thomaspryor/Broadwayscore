@@ -22,6 +22,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { isTerminalStateType } = require('./lib/linear-state-types.js');
 const A = require('./lib/llm-triage-audit.js');
 const Q = require('./lib/llm-triage-queue.js');
 
@@ -63,7 +64,7 @@ async function fetchCards(graphql, ids, fields) {
 }
 
 // Only a card Linear shows as closed now counts as closed (a reopened card can keep a stale stamp).
-const closedAtOf = (n) => (n && n.state && /^(completed|canceled)$/.test(n.state.type) && (n.completedAt || n.canceledAt)) || null;
+const closedAtOf = (n) => (n && n.state && isTerminalStateType(n.state.type) && (n.completedAt || n.canceledAt)) || null;
 
 // GitHub search allows 30 requests a minute; the triage step just before used some of it.
 const SEARCH_GAP_MS = 2100;

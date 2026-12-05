@@ -1,4 +1,5 @@
 'use strict';
+const { isTerminalStateType } = require('./linear-state-types.js');
 
 /**
  * codex-ui-hold.js — the hand-off for a Codex change held for visual approval (BRO-7639).
@@ -57,7 +58,7 @@ function decideUiHoldRefPrune({ tipCommittedAt, cardStateType = null, cardLookup
   if (!tipCommittedAt || Number.isNaN(Date.parse(tipCommittedAt))) return keep('tip-date-unreadable');
   const age = (now - Date.parse(tipCommittedAt)) / 86400000;
   if (age < UI_HOLD_MIN_AGE_DAYS) return keep('too-young');
-  if (!cardLookupFailed && (cardStateType === 'completed' || cardStateType === 'canceled')) return { prune: true, reason: 'ui-hold-card-done' };
+  if (!cardLookupFailed && isTerminalStateType(cardStateType)) return { prune: true, reason: 'ui-hold-card-done' };
   if (cardLookupFailed) return keep('card-unreadable');
   if (age < UI_HOLD_MAX_AGE_DAYS) return keep('ui-hold-recent');
   // A worker is on it right now: its ref outlives the age limit.

@@ -1,4 +1,5 @@
 'use strict';
+const { isTerminalStateType } = require('./linear-state-types.js');
 
 /**
  * land-ref-prune.js — pure decisions for BRO-6103.
@@ -45,9 +46,9 @@ function decideLandRefPrune({ tipCommittedAt, compareStatus, runInFlight, cardSt
   if (compareStatus === 'behind' || compareStatus === 'identical') return openPr ? keep('open-pr') : { prune: true, reason: 'merged' };
   if (age < ABANDONED_AFTER_DAYS) return keep('recent-unmerged');
   if (cardLookupFailed) return keep('card-unreadable');
-  // Only a finished (completed/canceled) or missing card releases unmerged work:
+  // Only a finished (completed/canceled/duplicate) or missing card releases unmerged work:
   // Todo, Backlog, Paused and In Progress cards may still want the ref.
-  if (cardStateType && cardStateType !== 'completed' && cardStateType !== 'canceled') return keep('card-open');
+  if (cardStateType && !isTerminalStateType(cardStateType)) return keep('card-open');
   if (runIdleDays !== null && runIdleDays < ABANDONED_AFTER_DAYS) return keep('recent-land-run');
   if (openPr) return keep('open-pr');
   return { prune: true, reason: 'abandoned' };

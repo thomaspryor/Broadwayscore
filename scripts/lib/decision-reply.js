@@ -30,6 +30,7 @@ const { HEADING_RE, MARKER_RE, SETTLED_RE, headingQuestionLine, cleanOwnerText, 
 const { isEmptyDecisionContent } = require('./needs-you-snapshot.js');
 const { AWAITING_OWNER_LABEL, isAwaitingOwner } = require('./owner-approval-channel.js');
 const { parseVisualApproval } = require('../../src/lib/owner-decision-link.js');
+const { isTerminalStateType } = require('./linear-state-types.js');
 const strict = require('./decision-reply-strict.js');
 
 const TAG_HANDLED = '[owner-reply-handled]';
@@ -323,7 +324,7 @@ function clarifyComment({ options }) {
  * 'skip' | 'clarify' | 'dispatch' | 'needs-session' | 'owner-only' | 'approve' | 'decline'.
  */
 function planReply(issue, { date, verifyCommand, unfitReason, nowMs, grayVerdict, ownerUserId } = {}) {
-  if (['completed', 'canceled'].includes(issue.state && issue.state.type)) return { action: 'skip', why: 'closed' };
+  if (isTerminalStateType(issue.state && issue.state.type)) return { action: 'skip', why: 'closed' };
   const card = parseDecisionDescription(issue.description);
   const approval = !card && isAwaitingOwner(issue);
   if (!card && !approval) return { action: 'skip', why: 'no-live-decision' };

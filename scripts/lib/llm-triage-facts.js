@@ -17,6 +17,7 @@ const fs = require('fs');
 const path = require('path');
 const { extractVerifyCmd } = require('./autonomous-verify-cmd.js');
 const { isSafeCheckCommand, explainUnsafeCheckCommand } = require('./check-paths.js');
+const { TERMINAL_STATE_TYPE_SET, isTerminalStateType } = require('./linear-state-types.js');
 const { conditionKeyOf, conditionKeyFromLedger } = require('./board-closer.js');
 const { VERDICTS: RUN } = require('./close-time-verify.js');
 const { sortedComments } = require('./board-categories.js');
@@ -118,7 +119,7 @@ function findOverlaps(issue, openIssues, { ledger = null } = {}) {
   for (const o of openIssues || []) {
     if (!o || o.identifier === issue.identifier) continue;
     const t = o.state && o.state.type;
-    if (t === 'completed' || t === 'canceled') continue;
+    if (isTerminalStateType(t)) continue;
     const key = conditionKeyOf(o.description);
     if (myKey && key && key === myKey) { out.push({ id: o.identifier, title: o.title, why: 'same alert condition', score: 1 }); continue; }
     const s = titleSimilarity(issue.title, o.title);
@@ -177,7 +178,6 @@ function lastWorkerComment(issue, nowMs) {
 // reopen is a person, not a sweeper. reconcile-dead-completions posts "Auto-corrected ... by
 // reconcile-dead-completions", so the prefix list covers it.
 const AUTO_MOVE_RE = /^(\*\*)?(Auto-corrected|RECLAIMED-ABANDONED|Auto-reopened|Board dispatch|Stuck-card closer|Autonomous recheck)\b/i;
-const CLOSED_TYPES = new Set(['completed', 'canceled']);
 
 /**
  * PURE. Closes and reopens from Linear's issue history, each with the comment written within
@@ -187,7 +187,7 @@ const CLOSED_TYPES = new Set(['completed', 'canceled']);
 function stateHistoryFacts(issue) {
   const moves = ((issue && issue.history && issue.history.nodes) || [])
     .filter((h) => h && h.toState && h.fromState)
-    .filter((h) => CLOSED_TYPES.has(h.toState.type) !== CLOSED_TYPES.has(h.fromState.type))
+    .filter((h) => TERMINAL_STATE_TYPE_SET.has(h.toState.type) !== TERMINAL_STATE_TYPE_SET.has(h.fromState.type))
     .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
   if (!moves.length) return 'never closed';
   const comments = sortedComments(issue);
@@ -200,7 +200,7 @@ function stateHistoryFacts(issue) {
   return moves.slice(-4).map((h) => {
     const when = String(h.createdAt).slice(0, 16).replace('T', ' ');
     const body = near(h.createdAt);
-    if (CLOSED_TYPES.has(h.toState.type)) return `${when} closed ${h.toState.name}${body ? ` (comment: "${body.slice(0, 120)}")` : ' (no comment)'}`;
+    if (TERMINAL_STATE_TYPE_SET.has(h.toState.type)) return `${when} closed ${h.toState.name}${body ? ` (comment: "${body.slice(0, 120)}")` : ' (no comment)'}`;
     const who = !body ? 'by an unknown mover (no comment)' : (AUTO_MOVE_RE.test(body) ? 'by an AUTOMATIC SWEEPER' : 'by a person or worker');
     return `${when} reopened to ${h.toState.name} ${who}${body ? ` (comment: "${body.slice(0, 120)}")` : ''}`;
   }).join('; ');

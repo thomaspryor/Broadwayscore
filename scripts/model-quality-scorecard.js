@@ -18,6 +18,7 @@
  */
 
 const fs = require('fs');
+const { isTerminalStateType } = require('./lib/linear-state-types.js');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { THRESHOLDS, computeScorecard, formatScorecard } = require('./lib/model-quality-scorecard.js');
@@ -52,7 +53,7 @@ async function fetchReopens(sinceIso) {
       const conn = d.issues;
       for (const n of conn.nodes) {
         for (const h of (n.history && n.history.nodes) || []) {
-          if (h.fromState && h.toState && h.fromState.type === 'completed' && h.toState.type !== 'completed' && h.toState.type !== 'canceled') {
+          if (h.fromState && h.toState && h.fromState.type === 'completed' && !isTerminalStateType(h.toState.type)) {
             out.push({ ms: Date.parse(h.createdAt), card: n.identifier });
           }
         }

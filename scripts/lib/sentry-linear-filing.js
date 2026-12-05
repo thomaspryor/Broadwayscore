@@ -1,4 +1,5 @@
 'use strict';
+const { TERMINAL_STATE_TYPE_SET } = require('./linear-state-types.js');
 /**
  * Files a real Sentry error as a Linear card (BRO-5593). Sentry triage used to
  * file GitHub issues, where nobody looks: #1026 sat open 8 days until the owner
@@ -93,9 +94,8 @@ async function findExistingSentryCard(sentryId, deps) {
   return (await findSentryCards(sentryId, deps))[0] || null;
 }
 
-const CLOSED_TYPES = new Set(['completed', 'canceled']);
 // Linear's Duplicate state has its own type; a duplicate card is not a twin to group into.
-const NOT_OPEN_TYPES = new Set(['completed', 'canceled', 'duplicate']);
+const NOT_OPEN_TYPES = TERMINAL_STATE_TYPE_SET;
 const FAMILY_LOOKBACK_DAYS = 90;
 
 // Linear stores card markdown escaped ("\_(chunks/9308)"), so backslashes go.
@@ -201,7 +201,9 @@ function closedAtMs(card) {
 // latest closed card, or null. A closed card with no close time never counts.
 function regressionOf(cards, issue) {
   if (!cards.length) return null;
-  if (cards.some((c) => !CLOSED_TYPES.has(c.state && c.state.type))) return null;
+  // A Duplicate card is tracked on another card, not fixed: its close time is no
+  // regression baseline, so any Duplicate among them keeps the old 'existing' answer.
+  if (cards.some((c) => !TERMINAL_STATE_TYPE_SET.has(c.state && c.state.type) || (c.state && c.state.type) === 'duplicate')) return null;
   const lastSeen = Date.parse(issue.lastSeen || '');
   if (!Number.isFinite(lastSeen)) return null;
   const closes = cards.map((c) => ({ c, t: closedAtMs(c) }));

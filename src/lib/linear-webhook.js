@@ -40,7 +40,7 @@ function replyCandidate(payload) {
 function waitsOnOwner(issue) {
   if (!issue) return false;
   const labelled = ((issue.labels && issue.labels.nodes) || []).some((l) => l && l.name === 'awaiting-owner');
-  const done = issue.state && ['completed', 'canceled'].includes(issue.state.type);
+  const done = issue.state && ['completed', 'canceled', 'duplicate'].includes(issue.state.type);
   const desc = String(issue.description || '');
   // A live one-line marker (an ANSWERED line elsewhere does not hide a second open question), or the heading form the drain also reads.
   const live = link.markerLines(desc).some((m) => !link.isPlaceholderQuestion(m.question)) || /^\s*#{1,6}\s+\**DECISION NEEDED/im.test(link.stripCode(desc).join('\n'));

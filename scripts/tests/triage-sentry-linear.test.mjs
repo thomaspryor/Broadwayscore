@@ -147,6 +147,10 @@ test('a closed card plus an event after it closed files ONE regression card (BRO
   assert.equal(lib.regressionOf([{ ...closed, completedAt: null }], { lastSeen: '2026-11-12T00:00:00Z' }), null);
   assert.equal(lib.regressionOf([closed], {}), null);
   assert.equal(lib.regressionOf([], { lastSeen: '2026-11-12T00:00:00Z' }), null);
+  // BRO-8774: a Duplicate card is tracked on another card, not fixed: never a regression baseline
+  const dup = { identifier: 'BRO-3', state: { type: 'duplicate' }, canceledAt: '2026-11-10T00:00:00Z' };
+  assert.equal(lib.regressionOf([dup], { lastSeen: '2026-11-12T00:00:00Z' }), null);
+  assert.equal(lib.regressionOf([closed, dup], { lastSeen: '2026-11-12T00:00:00Z' }), null);
 });
 
 test('fileSentryIssue files a regression card titled as such when the fix did not hold', async () => {

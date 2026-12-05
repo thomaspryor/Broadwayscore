@@ -32,6 +32,7 @@
 'use strict';
 
 const { execFileSync } = require('child_process');
+const { isTerminalStateType } = require('./lib/linear-state-types.js');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
 const USAGE = 'usage: node scripts/linear-reclaim-abandoned.js [--dry-run] [--max=N] | --stalled-sessions [--threshold-hours=12] | --stall-act --from-json=<file> [--threshold-hours=12] [--dry-run] | --mac-stall-sweep [--threshold-hours=12] [--dry-run] | --silent-dispatch-sweep [--requeue] [--dry-run]';
@@ -251,7 +252,7 @@ async function silentDispatchSweep() {
   for (const card of cards) {
     try {
       const { issue } = await linear.graphql(ISSUE_QUERY, { id: card }, { timeoutMs: 15000, maxAttempts: 2 });
-      if (!issue || !issue.state || issue.state.type === 'completed' || issue.state.type === 'canceled') { results.push({ card, action: 'skip', reason: 'closed' }); continue; }
+      if (!issue || !issue.state || isTerminalStateType(issue.state.type)) { results.push({ card, action: 'skip', reason: 'closed' }); continue; }
       const comments = issue.comments.nodes;
       if (comments.length >= 250) { results.push({ card, action: 'skip', reason: 'comments-truncated' }); continue; }
       const n = Number(String(issue.identifier).split('-')[1]);

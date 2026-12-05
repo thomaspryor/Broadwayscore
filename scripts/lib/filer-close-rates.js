@@ -89,7 +89,7 @@ async function summarizeFilerCloseRates(cards, { now = new Date(), verifyEvidenc
     const row = sources.get(source);
     row.filed++;
     if (row.examples.length < 3) row.examples.push(card.identifier);
-    if (!['triage', 'backlog', 'unstarted', 'started', 'completed', 'canceled'].includes(card.state?.type)) {
+    if (!['triage', 'backlog', 'unstarted', 'started', 'completed', 'canceled', 'duplicate'].includes(card.state?.type)) {
       row.unverified++;
       continue;
     }
