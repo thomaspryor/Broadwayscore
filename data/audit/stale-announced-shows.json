@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-04T04:57:16.356Z",
+  "generatedAt": "2026-12-05T11:41:28.124Z",
   "staleDaysThreshold": 30,
   "reviewTextsAvailable": true,
-  "flaggedCount": 2,
+  "flaggedCount": 4,
   "flagged": [
     {
       "id": "saigon-off-broadway-2026",
@@ -31,21 +31,37 @@
         "status 'previews' with no openingDate, but data/review-texts/ has collected review file(s)"
       ],
       "firstFlaggedAt": "2026-12-02T22:07:20.948Z"
+    },
+    {
+      "id": "we-are-happy-to-serve-you-off-broadway-2026",
+      "title": "We Are Happy to Serve You",
+      "venue": "The Players Theatre",
+      "category": "off-broadway",
+      "status": "previews",
+      "previewsStartDate": "2026-12-03",
+      "openingDate": null,
+      "todaytixId": null,
+      "reasons": [
+        "status 'previews' with no openingDate, but data/review-texts/ has collected review file(s)"
+      ],
+      "firstFlaggedAt": "2026-12-05T11:41:28.124Z"
+    },
+    {
+      "id": "quartet-in-autumn-off-west-end-2026",
+      "title": "Quartet in Autumn",
+      "venue": "Arcola Theatre",
+      "category": "off-west-end",
+      "status": "previews",
+      "previewsStartDate": "2026-05-07",
+      "openingDate": null,
+      "todaytixId": null,
+      "reasons": [
+        "status 'previews' with no openingDate, but data/review-texts/ has collected review file(s)"
+      ],
+      "firstFlaggedAt": "2026-12-05T11:41:28.124Z"
     }
   ],
   "firstFlaggedHistory": {
-    "a-christmas-carol-off-broadway-2026": {
-      "firstFlaggedAt": "2026-11-25T12:04:31.470Z",
-      "lastSeenAt": "2026-11-27T12:09:26.983Z"
-    },
-    "jack-and-the-beanstalk-off-west-end-2026": {
-      "firstFlaggedAt": "2026-11-26T12:10:23.437Z",
-      "lastSeenAt": "2026-11-27T12:09:26.983Z"
-    },
-    "ebony-scrooge-off-west-end-2026": {
-      "firstFlaggedAt": "2026-11-27T12:09:26.983Z",
-      "lastSeenAt": "2026-11-27T12:09:26.983Z"
-    },
     "robin-hood-and-the-merry-mandem-off-west-end-2026": {
       "firstFlaggedAt": "2026-11-28T11:25:17.316Z",
       "lastSeenAt": "2026-11-28T16:46:42.133Z"
