@@ -219,6 +219,45 @@ export function isAtRisk(input: AtRiskInput): boolean {
   return input.recoupmentRange[2] < AT_RISK_MAX_RECOUPED_PCT;
 }
 
+/**
+ * Current health tier (BRO-825): "how is this show doing right now", separate
+ * from the run-outcome designation ("how did the run go"). One plain rule anyone
+ * can recompute: trailing 4-week average gross divided by weekly break-even
+ * (getBreakEven, the same figure as the at-risk list and the show page). No
+ * weighting, no blend. Shown on /biz only (owner, 2026-12-05).
+ */
+export type HealthTier = 'Blockbuster' | 'Healthy' | 'Holding' | 'Struggling' | 'Critical';
+
+/** Lowest gross-to-break-even ratio for each tier, best first. Critical is everything below Struggling. */
+export const HEALTH_TIER_CUTOFFS: ReadonlyArray<{ tier: HealthTier; minRatio: number }> = [
+  { tier: 'Blockbuster', minRatio: 2 },
+  { tier: 'Healthy', minRatio: 1.25 },
+  { tier: 'Holding', minRatio: 1 },
+  { tier: 'Struggling', minRatio: 0.8 },
+  { tier: 'Critical', minRatio: 0 },
+];
+
+export interface HealthTierResult {
+  tier: HealthTier;
+  /** avgGross / breakEven, two decimals. */
+  ratio: number;
+}
+
+/** Null for a show that is not running or lacks either figure: no tier is ever guessed. */
+export function getHealthTier(input: {
+  status: string | null | undefined;
+  avgGross: number | null | undefined;
+  breakEven: number | null | undefined;
+}): HealthTierResult | null {
+  if (!isRunningStatus(input.status)) return null;
+  const { avgGross, breakEven } = input;
+  if (typeof avgGross !== 'number' || !Number.isFinite(avgGross) || avgGross <= 0) return null;
+  if (typeof breakEven !== 'number' || !Number.isFinite(breakEven) || breakEven <= 0) return null;
+  const ratio = avgGross / breakEven;
+  const tier = HEALTH_TIER_CUTOFFS.find((c) => ratio >= c.minRatio)!.tier;
+  return { tier, ratio: Math.round(ratio * 100) / 100 };
+}
+
 /** Low end of the model range must reach this (%) to list a show as approaching recoupment. */
 export const APPROACHING_MIN_LOW_PCT = 50;
 

@@ -34,6 +34,7 @@ import {
   type RecoupedCellSummary,
 } from '@/lib/commercial-display';
 import { isRunningStatus } from '@/lib/commercial-metrics';
+import { HEALTH_TIER_TEXT_CLASS } from '@/components/biz/HealthTierLegend';
 import RecoupmentProgressBar from '@/components/RecoupmentProgressBar';
 import { getClosingLabel } from '@/lib/closing-label';
 import AnalystEstimateCredit from '@/components/biz/AnalystEstimateCredit';
@@ -42,7 +43,10 @@ import EstimatedReturnLine from '@/components/biz/EstimatedReturnLine';
 interface AllShowsTableProps {
   shows: CommercialShowRow[];
   initialLimit?: number;
+  /** Show the current health tier under each designation (BRO-825: /biz only, owner 2026-12-05). */
+  showHealthTier?: boolean;
 }
+
 
 type SortColumn = 'title' | 'designation' | 'capitalization' | 'gross' | 'cost' | 'totalGross' | 'recoupment' | 'return';
 type SortDirection = 'asc' | 'desc';
@@ -185,7 +189,7 @@ function RecoupedCell({ show }: { show: CommercialShowRow }) {
   return <span className="text-gray-400 text-xs" data-testid="model-hold">{cell.text}</span>;
 }
 
-export default function AllShowsTable({ shows, initialLimit = 10 }: AllShowsTableProps) {
+export default function AllShowsTable({ shows, initialLimit = 10, showHealthTier = false }: AllShowsTableProps) {
   const router = useRouter();
   const [sortColumn, setSortColumn] = useState<SortColumn>('designation');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
@@ -361,6 +365,16 @@ export default function AllShowsTable({ shows, initialLimit = 10 }: AllShowsTabl
                     <span className={designation.textClass} title={show.lossCaveat ?? designation.description}>
                       {designation.label}
                     </span>
+                    {showHealthTier && show.healthTier && (
+                      <div
+                        className="text-xs whitespace-nowrap"
+                        title={`Last 4 weeks' average gross is ${show.healthTier.ratio.toFixed(2)}x weekly break-even`}
+                        data-testid="biz-health-tier"
+                      >
+                        <span className="text-fg-muted">Now: </span>
+                        <span className={`font-semibold ${HEALTH_TIER_TEXT_CLASS[show.healthTier.tier]}`}>{show.healthTier.tier}</span>
+                      </div>
+                    )}
                     {show.nonprofitOrg && (
                       <div className="text-xs text-fg-muted">{getNonprofitTag(show)}</div>
                     )}
