@@ -3,17 +3,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { buildRouteBatch } = require('./recheck-route.js');
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 const { routeRealFailures } = require('../autonomous-acceptance-recheck.js');
 
 const NOW = Date.parse('2026-12-06T08:00:00Z');
 const row = (n) => ({ cardId: `BRO-90${n}`, name: `card ${n}`, ts: '2026-12-06T00:00:00Z', status: 'fail', verifyCmd: `node --test scripts/lib/x${n}.test.mjs`, detail: 'AssertionError: boom' });
-const tmp = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'route-reasons-')), 'ledger.jsonl');
+const tmp = (t) => path.join(makeTmpDir(t, 'route-reasons-'), 'ledger.jsonl');
 const read = (p) => fs.readFileSync(p, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 const env = { RECHECK_ROUTE_FROM: '2026-01-01' };
 
@@ -32,8 +32,8 @@ test('overflow past the batch cap is recorded as overflow', () => {
   assert.deepEqual(Object.values(b.reasons), ['overflow', 'overflow']);
 });
 
-test('an empty batch still writes a route row carrying the reasons', async () => {
-  const ledgerPath = tmp();
+test('an empty batch still writes a route row carrying the reasons', async (t) => {
+  const ledgerPath = tmp(t);
   const out = await routeRealFailures({ runId: 'r1', results: [row(1), row(2)], handedOff: ['BRO-901'], env, now: NOW, ledgerPath, coverIndex: new Map([['BRO-902', new Set(['BRO-1'])]]), openIssues: [], fold: {} });
   assert.equal(out, null);
   const rows = read(ledgerPath).filter((e) => e.event === 'recheck-route');
@@ -43,8 +43,8 @@ test('an empty batch still writes a route row carrying the reasons', async () =>
   assert.deepEqual(rows[0].cardIds, []);
 });
 
-test('a night where routing throws records route-error per failing card', async () => {
-  const ledgerPath = tmp();
+test('a night where routing throws records route-error per failing card', async (t) => {
+  const ledgerPath = tmp(t);
   const throwing = async () => { throw new Error('linear exploded'); };
   const out = await routeRealFailures({ runId: 'r2', results: [row(1), row(2)], handedOff: ['BRO-901'], env, now: NOW, ledgerPath, file: throwing, openIssues: [], fold: {} });
   assert.equal(out, null);
