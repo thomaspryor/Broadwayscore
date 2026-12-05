@@ -21,12 +21,16 @@ const REQUIRED = ['Anthropic', 'OpenAI', 'Gemini', 'ScrapingBee', 'ScrapingDog',
 /**
  * BRO-8800: a credit "fail" that is only a burn forecast ("exhausts in ~18d (BEFORE renewal)")
  * cannot break tonight's press night; the daily health check already alerts on it. Such a line is a
- * run-summary note, not a page. An exhausted balance, or a forecast under 2 days, still pages.
+ * run-summary note, not a page. An exhausted or near-dry (<=5%) balance, or a forecast under 3 days, still pages.
  */
-const FORECAST_PAGE_DAYS = 2;
-function isDistantCreditForecast(message) {
+const FORECAST_PAGE_DAYS = 3; // same imminence line scrapingdog-ack.js uses for a live incident
+const FORECAST_KEYS = new Set(['ScrapingDog']); // the only producer of this forecast text
+function isDistantCreditForecast(message, name = 'ScrapingDog') {
+  if (!FORECAST_KEYS.has(name)) return false;
   const m = String(message || '');
-  if (/EXHAUSTED/.test(m)) return false;
+  if (/EXHAUSTED/i.test(m)) return false;
+  const pct = m.match(/\((\d+)%\)/);
+  if (!pct || Number(pct[1]) <= 5) return false; // near-dry is tonight's risk
   const f = m.match(/exhausts in ~(\d+)d \(BEFORE renewal\)/);
   return !!f && Number(f[1]) >= FORECAST_PAGE_DAYS;
 }
@@ -41,7 +45,7 @@ function preflightVerdict({ results = [], sb = null } = {}) {
     const r = byName.get(norm(name));
     if (!r) { problems.push({ key: name, why: 'not checked (check-secrets-health has no result for it)' }); continue; }
     const crashed = /^Check threw error/.test(String(r.message || ''));
-    if (r.status === 'fail' && !crashed && isDistantCreditForecast(r.message)) {
+    if (r.status === 'fail' && !crashed && isDistantCreditForecast(r.message, name)) {
       notes.push(`${name}: ${String(r.message || '').slice(0, 160)}`);
       continue;
     }
