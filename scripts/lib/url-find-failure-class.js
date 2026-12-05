@@ -141,7 +141,17 @@ function failureClassFromError(err) {
   const m = TAG_RE.exec(s.slice(0, 80));
   return m ? m[1] : null;
 }
+/**
+ * The class worth writing into a ledger error, or null. BRO-8808: gap-route-exhaustion reads a 'blocked_us' tag as
+ * proof of an access problem (never an outage), so it is only written when a second IP really answered; an
+ * unconfirmed blocked_us (no probe, no proxy, probe threw, or a local-only guess) stays untagged. Pure.
+ */
+function ledgerClass(result) {
+  if (!result || !result.cls) return null;
+  if (result.cls === 'blocked_us' && !result.confirmed) return null;
+  return result.cls;
+}
 /** '<class>: ' prefix for an error message, or '' when unclassified. */
 const classTag = (cls) => (CLASSES.includes(cls) ? `${cls}: ` : '');
 
-module.exports = { CLASSES, CLASS_LABEL, labelFor, METHOD_FAILURE_RULES, classifyLocal, classifyFailure, makeProxyProbe, probeUrlFor, confirmMethodFailure, failureClassFromError, classTag };
+module.exports = { CLASSES, CLASS_LABEL, labelFor, METHOD_FAILURE_RULES, classifyLocal, classifyFailure, makeProxyProbe, probeUrlFor, confirmMethodFailure, failureClassFromError, classTag, ledgerClass };

@@ -118,3 +118,12 @@ test('BRO-8808: a query that already went through the proxy and failed is never 
   assert.equal((await FC.classifyFailure(err, { probe: async () => ({ ok: true }), url: 'https://index.commoncrawl.org/q' })).cls, 'transient');
   assert.equal((await FC.classifyFailure(err, { probe: async () => ({ ok: false }), url: 'https://index.commoncrawl.org/q' })).cls, 'down');
 });
+
+test('BRO-8808: only a second-IP-confirmed blocked_us is written to the ledger (exhaustion reads it as access)', async () => {
+  assert.equal(FC.ledgerClass(await FC.classifyFailure(refused(), { probe: proxyOk, url: 'https://web.archive.org/cdx/search/cdx?url=x' })), 'blocked_us');
+  assert.equal(FC.ledgerClass(await FC.classifyFailure(refused(), {})), null); // no second IP: unconfirmed, untagged
+  assert.equal(FC.ledgerClass(await FC.classifyFailure(refused(), { probe: async () => ({ noProxy: true }), url: 'u' })), null);
+  assert.equal(FC.ledgerClass(await FC.classifyFailure(refused(), { probe: async () => { throw new Error('x'); }, url: 'u' })), null);
+  assert.equal(FC.ledgerClass(await FC.classifyFailure(refused(), { probe: async () => ({ ok: false }), url: 'u' })), 'down');
+  assert.equal(FC.ledgerClass({ cls: 'auth_required', confirmed: false }), 'auth_required');
+});

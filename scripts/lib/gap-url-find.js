@@ -482,7 +482,7 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
               // 'partial' summary, so the method alert still sees it. Tag first so the 160-char slice keeps it.
               errors++; if (!e.breakerSkip && !breakerErr) breakerErr = indexDownLabel(method, e);
               res.error = breakerErr || INDEX_SKIP_LABEL; indexStop = true; break;
-            } else { errors++; res.error = e.timeBudget ? `${method} method_time_budget` : `${method} ${(() => { const l = UFC.classifyLocal(e); return l.cls && l.cls !== 'transient' ? UFC.classTag(l.cls) : ''; })()}${e.message}`; continue; }
+            } else { errors++; res.error = e.timeBudget ? `${method} method_time_budget` : `${method} ${(() => { const l = UFC.classifyLocal(e); return l.cls && !l.needsConfirm ? UFC.classTag(l.cls) : ''; /* BRO-8808: local-only guesses (blocked_us, transient) need a second IP */ })()}${e.message}`; continue; }
           }
           res.candidates.push(...(method === 'WAYBACK_CDX' ? parseCdxCandidates(txt, title) : parseCcCandidates(txt, title)));
         }
@@ -668,7 +668,7 @@ async function fetchIndexWithRetry(q, deps, { tries = INDEX_TRIES, heavyTries = 
         breaker[coolKey] = cool;
         breaker[openKey] = now() + cool;
         // BRO-8810: before the breaker says "down", ask a second IP once (cached per method): blocked_us / transient stay honest.
-        try { const c = await UFC.confirmMethodFailure(method, last, { probe: deps && deps.proxyProbe, url: q, cache: failureClassCache }); last.failureClass = c.cls; } catch (_) { /* label stays unclassified */ }
+        try { const c = await UFC.confirmMethodFailure(method, last, { probe: deps && deps.proxyProbe, url: q, cache: failureClassCache }); last.failureClass = UFC.ledgerClass(c); } catch (_) { /* label stays unclassified */ }
         last.indexDown = true; throw last;
       }
       if (heavy && ++heavySeen >= heavyTries) throw e;
