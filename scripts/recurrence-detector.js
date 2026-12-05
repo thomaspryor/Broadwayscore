@@ -26,8 +26,10 @@
  *                            + docs/recurrence-backtest.md (hit list, false positives)
  *   --check                  exit 0 when the snapshot is fresh, complete and has no
  *                            class with two root cards (BRO-7103's VERIFY)
- *   --check-class KEY|SLUG   exit 0 when the class has had no new card for 21 days
- *                            (a root-cause card's VERIFY); 3 = snapshot stale
+ *   --check-class KEY|SLUG   exit 0 when the class has had no new card for its quiet days
+ *                            (21; 28 for first-pass miss classes, which also need a graded
+ *                            opening in their market since the last case); 3 = unknown
+ *                            (snapshot stale, or no opening yet: NO-OPPORTUNITY)
  *   --sample [--force-sample] weekly: grade up to 8 Done fix cards root-cause vs spot fix
  *                            from their own diffs (gpt-5.4-mini, diff only), write
  *                            data/audit/root-cause-sample.json; self-skips if <6 days old
@@ -192,7 +194,7 @@ const MARKET_WORDS = { '*': 'all markets', broadway: 'Broadway', 'off-broadway':
 
 // ---------- snapshot ----------
 
-function buildSnapshot({ cards, ledger, now, complete, commentsById = {}, prevKnown = [], filesById = null, misses = [], missesFresh = true, gradedOpenings = null }) {
+function buildSnapshot({ cards, ledger, now, complete, commentsById = {}, prevKnown = [], filesById = null, misses = [], missesFresh = true, gradedOpenings = null, prevMissLastSeen = null }) {
   const classes = rc.detectClasses(cards, ledger, { now, windowDays: WINDOW_DAYS, filesById });
   const missCls = rc.missClasses(misses, cards, { now, windowDays: WINDOW_DAYS });
   const byId = new Map(cards.map((c) => [c.identifier, c]));
@@ -208,6 +210,15 @@ function buildSnapshot({ cards, ledger, now, complete, commentsById = {}, prevKn
     if (Date.parse(cls.lastSeen) >= now - WINDOW_DAYS * DAY) for (const k of [cls.key, ...(cls.mergedFrom || [])]) lastSeenByKey[k] = cls.lastSeen;
   }
   for (const cls of missCls.values()) if (Date.parse(cls.lastSeen) >= now - WINDOW_DAYS * DAY) lastSeenByKey[cls.key] = cls.lastSeen;
+  // BRO-8797 (ship-check): a miss class's last case outlives the 30-day window here, so a class
+  // quiet past the window still has to show a graded opening since that case before it reads quiet.
+  const missLastSeenByKey = {};
+  for (const [k, at] of Object.entries(prevMissLastSeen || {})) missLastSeenByKey[k] = at;
+  for (const cls of missCls.values()) {
+    const had = missLastSeenByKey[cls.key];
+    if (cls.lastSeen && (!had || Date.parse(cls.lastSeen) > Date.parse(had))) missLastSeenByKey[cls.key] = cls.lastSeen;
+  }
+  for (const k of Object.keys(missLastSeenByKey)) if (!(Date.parse(missLastSeenByKey[k]) >= now - OPENINGS_KEEP_DAYS * DAY)) delete missLastSeenByKey[k];
   const out = [];
   let failed = 0; let claimed = 0; let unclaimed = 0;
   for (const cls of recurring.sort((a, b) => b.inWindow - a.inWindow)) {
@@ -288,6 +299,7 @@ function buildSnapshot({ cards, ledger, now, complete, commentsById = {}, prevKn
     // Openings whose review window closed (a miss could have happened): {showId, category, at}.
     // null when the caller had no grades, so --check-class skips the opportunity test.
     gradedOpenings,
+    missLastSeenByKey,
     closeGateBlockingFrom: rc.CLOSE_GATE_BLOCKING_FROM,
     keyVersion: rc.KEY_VERSION,
     // false when git could not be read (or --no-files): classes were grouped by title only.
@@ -782,6 +794,11 @@ function checkClass(want, quiet, given = null) {
     // A slug no run has ever seen is a typo in a VERIFY line, not a quiet class.
     const known = (snap.knownKeys || []).some((k) => slugOf(k) === slugOf(want));
     if (!known) { console.log(`FAIL: "${want}" is not a class the detector has ever reported`); return 1; }
+    const missKey = Object.keys(snap.missLastSeenByKey || {}).find((k) => slugOf(k) === slugOf(want));
+    if (missKey && openingsSince(snap, missKey, snap.missLastSeenByKey[missKey]) === 0) {
+      console.log(`NO-OPPORTUNITY: no case of "${missKey}" in the last ${snap.windowDays} days, but no ${marketOfMissKey(missKey)} opening has been graded since its last case (${snap.missLastSeenByKey[missKey].slice(0, 10)}), so the fix has not been tested yet`);
+      return 3;
+    }
     console.log(`OK: no case of "${want}" in the last ${snap.windowDays} days`);
     return snap.complete ? 0 : 1;
   }
@@ -925,7 +942,7 @@ async function main() {
   const missesFresh = !!(gradesDoc && now - Date.parse(gradesDoc.generatedAt) <= GRADES_STALE_MS);
   if (!missesFresh) console.warn('[recurrence] opening-grades.json missing or stale; first-pass miss classes may be incomplete');
   const gradedOpenings = gradedOpeningsFrom(gradesDoc, prev && prev.gradedOpenings, now);
-  const snap = buildSnapshot({ cards, ledger, now, complete, commentsById, filesById, misses, missesFresh, gradedOpenings, prevKnown: (prev && prev.knownKeys) || (prev && prev.classes || []).map((c) => c.key) });
+  const snap = buildSnapshot({ cards, ledger, now, complete, commentsById, filesById, misses, missesFresh, gradedOpenings, prevMissLastSeen: prev && prev.missLastSeenByKey, prevKnown: (prev && prev.knownKeys) || (prev && prev.classes || []).map((c) => c.key) });
   snap.pendingRootCards = snap.classes.filter((c) => !c.rootCause).length;
   // The weekly independent sample rides along so the digest line has it.
   const smp = readJson(SAMPLE_FILE);

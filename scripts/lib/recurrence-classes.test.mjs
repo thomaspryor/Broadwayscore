@@ -786,3 +786,16 @@ test('BRO-8797: a miss class needs 28 quiet days AND a graded opening in its mar
   const merged = det.gradedOpeningsFrom({ grades: [{ showId: 'a', category: 'broadway', openingDate: at(2), windowClosed: false }, { showId: 'b', category: 'broadway', openingDate: at(9), windowClosed: true }] }, [{ showId: 'c', category: 'off-broadway', at: at(20) }], Date.now());
   assert.deepEqual(merged.map((o) => o.showId), ['c', 'b']);
 });
+
+test('BRO-8797 ship-check: a miss class quiet past the 30-day window still needs a graded opening since its last case', () => {
+  const key = 'missed-at-first-pass:west-end:stage';
+  const day = 864e5;
+  const at = (d) => new Date(Date.now() - d * day).toISOString();
+  const base = { complete: true, missesFresh: true, windowDays: 30, lastSeenByKey: {}, knownKeys: [key], missLastSeenByKey: { [key]: at(45) } };
+  assert.equal(det.checkClass(key, true, { ...base, gradedOpenings: [{ showId: 'b', category: 'broadway', at: at(5).slice(0, 10) }] }), 3);
+  assert.equal(det.checkClass(key, true, { ...base, gradedOpenings: [{ showId: 'w', category: 'west-end', at: at(20).slice(0, 10) }] }), 0);
+  // The last case carries over between runs and the newer one wins.
+  const snap = det.buildSnapshot({ cards: [], ledger: null, now: Date.now(), complete: true, prevMissLastSeen: { [key]: at(45), 'missed-at-first-pass:broadway:old': at(200) } });
+  assert.equal(snap.missLastSeenByKey[key].slice(0, 10), at(45).slice(0, 10));
+  assert.equal(snap.missLastSeenByKey['missed-at-first-pass:broadway:old'], undefined);
+});

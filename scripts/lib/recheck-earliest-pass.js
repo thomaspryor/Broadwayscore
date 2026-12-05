@@ -3,7 +3,7 @@
  * BRO-8426: the earliest date a recheck command can possibly pass.
  *
  * Some acceptance checks pass only after a quiet window: recurrence-detector
- * --check-class needs 21 days without a new case, and an open alert-ledger row
+ * --check-class needs 21 days (28 for first-pass miss classes) without a new case, and an open alert-ledger row
  * only clears once the router's absence sweep resolves it (48h to 336h by
  * family). Workers stamped RECHECK-AFTER days before that (BRO-7437 on
  * 2026-11-28 with an earliest pass of 12-14; BRO-7669 on 11-28 with the row
