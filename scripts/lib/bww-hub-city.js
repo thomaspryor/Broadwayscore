@@ -47,7 +47,7 @@ const HUB_REGIONS = Object.freeze({
   'new-hampshire': ['NH', 'MA', 'ME', 'VT'], maine: ['ME', 'NH'], connecticut: ['CT', 'NY', 'MA', 'RI'],
   'long-island': ['NY'], brooklyn: ['NY'], hawaii: ['HI'], fargo: ['ND', 'MN'],
   'uk-regional': ['GB'], 'australia-melbourne': ['AU'], 'new-zealand': ['NZ'], philippines: ['PH'], japan: ['JP'],
-  belgium: ['BE'], austria: ['AT'],
+  belgium: ['BE'], austria: ['AT'], germany: ['DE'], // BRO-8815: corpus hub with no row
 });
 // Topical hubs (a genre or a borough, not a place): never a city verdict.
 const TOPICAL_HUBS = new Set(['off-broadway', 'off-off-broadway', 'cabaret', 'bwwtv', 'bwwdance', 'bwwopera']);
