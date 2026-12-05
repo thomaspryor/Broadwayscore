@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8622-3",
   "planId": "39482b02-5c61-45f1-8877-521deb1ffaeb",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-05T01:07:03.441Z",
   "submitter": {
     "name": null,
@@ -34,5 +34,19 @@
         "description": "shows.json: the-silence-and-the-noise-off-west-end-2026.isRevival"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-05T01:17:55.783Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: isRevival updated for the-jungle-book-west-end-2026 (tags: [\"rush\",\"revival\"])"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: isRevival updated for the-silence-and-the-noise-off-west-end-2026 (tags: [\"revival\"])"
+    }
+  ],
+  "executedIn": "ci"
 }
