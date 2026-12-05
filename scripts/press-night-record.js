@@ -292,7 +292,7 @@ async function main() {
     if (Object.values(gates).some((v) => !Number.isFinite(v))) { console.error('[press-night] --first-live-within and --coverage2h must be numbers'); return 2; }
     const result = lib.evaluateCheck(rec, { ...gates, show: loadShow(showId), night });
     printVerdict(result, has('json'), rec);
-    return result.verdict === 'PASS' ? 0 : 1;
+    return (result.verdict === 'PASS' || result.verdict === 'EMBARGO-LATER') ? 0 : 1;
   }
 
   if (has('probe')) {
