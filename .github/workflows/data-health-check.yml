@@ -164,6 +164,7 @@ jobs:
       # continue-on-error then). Kill switch for the reopen: vars.BOARD_TARGETS_ESCALATE_DISABLED=1.
       - name: Board targets standing check (advisory)
         # lint-allow-swallow: advisory until armBy 2026-12-26 (CLAUDE.md §19); an UNKNOWN or missed night is still a red step and a ledger row.
+        # strict-alert-exempt: advisory first (CLAUDE.md §19, armBy 2026-12-26); a miss escalates by reopening BRO-8774 itself and shows in the morning email, so no audit-alert card.
         continue-on-error: true
         timeout-minutes: 25
         env:
