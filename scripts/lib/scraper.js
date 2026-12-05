@@ -1092,6 +1092,7 @@ async function fetchWithScrapingBee(url, options = {}) {
     let apiUrl = `https://app.scrapingbee.com/api/v1/?api_key=${SCRAPINGBEE_KEY}&url=${encodeURIComponent(url)}&render_js=${renderJs}`;
     if (premium) apiUrl += '&premium_proxy=true';
     apiUrl += _providerPassthroughParams(options, 'sb', renderJs);
+    if (options.transparentStatus) apiUrl += '&transparent_status_code=true'; // BRO-8808: the target's own status comes back (a CC index 404 = no captures)
     // Attach subscriber cookies so SB's proxied request carries them. SB expects
     // semicolon-separated "name=value" pairs URL-encoded as one value. WSJ cookie
     // payloads can be large (~1-2KB); SB caps URL length around 8KB so this is fine.
@@ -1110,6 +1111,8 @@ async function fetchWithScrapingBee(url, options = {}) {
         res.on('end', () => {
           if (res.statusCode === 200) {
             resolve(data);
+          } else if (options.transparentStatus && res.statusCode === 404) {
+            resolve({ notFound: true });
           } else {
             const err = new Error(`ScrapingBee HTTP ${res.statusCode}: ${data.slice(0, 200)}`);
             err.statusCode = res.statusCode;
@@ -1123,6 +1126,7 @@ async function fetchWithScrapingBee(url, options = {}) {
 
     sbHostCooldown.record(url, true);
     recordSbCall({ url, fn: sbMode, success: true, status: 200, credits: creditCost, fallbackFrom: options.fallbackFrom || null, elapsed_ms: Date.now() - startedAt });
+    if (response && response.notFound) return { content: '', status: 404, format: 'html', source: 'scrapingbee' };
     return {
       content: response,
       format: 'html',

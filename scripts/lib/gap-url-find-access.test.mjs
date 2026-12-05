@@ -33,15 +33,26 @@ test('Common Crawl connect-refused: answered via proxy, one in flight, then stay
     assert.deepEqual(outs, ['[{"id":"CC-MAIN-2026-47"}]', '[{"id":"CC-MAIN-2026-47"}]', '[{"id":"CC-MAIN-2026-47"}]']);
     assert.equal(maxInflight, 1); assert.equal(direct, 1); assert.equal(urls.length, 3);
     // proxy unavailable (returns null): typed ip-blocked, not a generic error
-    UF.defaultDeps.proxyFetch = async () => null;
+    UF.defaultDeps.proxyFetch = async (u, o) => { o.onSkip('sb-unavailable'); return null; };
     await assert.rejects(() => d.fetchText('https://index.commoncrawl.org/q9'), (e) => e.kind === 'index_ip_blocked');
+    // the proxy tried and failed (502): an ordinary transient error, NOT an access block
+    UF.defaultDeps.proxyFetch = async () => null;
+    await assert.rejects(() => d.fetchText('https://index.commoncrawl.org/q8'), (e) => !e.kind && !e.status);
     // a non-CC host is never proxied
     UF.resetCcProxy();
     await assert.rejects(() => d.fetchText('https://example.com/x'), (e) => !e.kind);
   } finally { globalThis.fetch = realFetch; delete UF.defaultDeps.proxyFetch; UF.resetCcProxy(); }
 });
 
-test('runMethod: index_ip_blocked blocks the route as a typed status, not index_down', async () => {
-  const src = require('fs').readFileSync(require.resolve('./gap-url-find.js'), 'utf8');
-  assert.match(src, /e\.kind === 'index_ip_blocked'\) \{ res\.error = 'index_ip_blocked'; res\.blocked = 'index_ip_blocked'/);
+test('index_ip_blocked is not retried (each retry is a paid proxy call) and a proxied 404 is "no captures", not a block', async () => {
+  let calls = 0;
+  await assert.rejects(() => UF.fetchIndexWithRetry('https://index.commoncrawl.org/q', { fetchText: async () => { calls++; throw AC.ipBlockedError('u'); }, indexBreaker: {} }, { method: 'COMMON_CRAWL', sleep: async () => {} }), (e) => e.kind === 'index_ip_blocked');
+  assert.equal(calls, 1);
+  const realFetch = globalThis.fetch; process.env.CC_PROXY_GAP_MS = '0';
+  globalThis.fetch = async () => { throw Object.assign(new TypeError('fetch failed'), { cause: Object.assign(new Error('x'), { code: 'ECONNREFUSED' }) }); };
+  try {
+    UF.resetCcProxy(); UF.defaultDeps.proxyFetch = async () => ({ content: '', status: 404 });
+    await assert.rejects(() => UF.defaultDeps().fetchText('https://index.commoncrawl.org/q'), (e) => e.status === 404 && !e.kind);
+  } finally { globalThis.fetch = realFetch; delete UF.defaultDeps.proxyFetch; UF.resetCcProxy(); }
+  assert.equal(AC.isConnectRefused(Object.assign(new Error('x'), { code: 'ECONNRESET' })), false);
 });
