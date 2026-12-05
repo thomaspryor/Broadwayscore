@@ -226,6 +226,9 @@ function buildRouteBatch({ rows, handedOff = [], held = [], ledgerEntries = [], 
   const routed = alreadyRouted(ledgerEntries, { now, coverKnown: !!coverIndex });
   const routes = liveRoutesByCard(ledgerEntries);
   const skipped = { env: 0, handedOff: 0, held: 0, routed: 0, coveredOpen: 0, exhausted: 0, coveredBy: {} };
+  // BRO-8816: cardId -> why it is not in tonight's batch (handed-off, held, routed, covered-open,
+  // exhausted, overflow). The ledger row carries it, so "no batch card" is never silent.
+  const reasons = {};
   const seen = new Set();
   const fails = [];
   for (const r of rows || []) {
@@ -233,16 +236,17 @@ function buildRouteBatch({ rows, handedOff = [], held = [], ledgerEntries = [], 
     const v = recheckVerdict(r, { tsxTests });
     if (v.status !== 'fail') { if (v.envCause) skipped.env++; continue; }
     seen.add(r.cardId);
-    if (handed.has(r.cardId)) { skipped.handedOff++; continue; }
-    if (heldSet.has(r.cardId)) { skipped.held++; continue; }
-    if (routed.has(r.cardId)) { skipped.routed++; continue; }
-    if (coverIndex && coverIndex.has(r.cardId)) { skipped.coveredOpen++; skipped.coveredBy[r.cardId] = coveredBy(r.cardId, { coverIndex }); continue; }
-    if ((routes.get(r.cardId) || []).length >= MAX_REROUTES) { skipped.exhausted++; continue; }
+    if (handed.has(r.cardId)) { skipped.handedOff++; reasons[r.cardId] = 'handed-off'; continue; }
+    if (heldSet.has(r.cardId)) { skipped.held++; reasons[r.cardId] = 'held'; continue; }
+    if (routed.has(r.cardId)) { skipped.routed++; reasons[r.cardId] = 'routed'; continue; }
+    if (coverIndex && coverIndex.has(r.cardId)) { skipped.coveredOpen++; skipped.coveredBy[r.cardId] = coveredBy(r.cardId, { coverIndex }); reasons[r.cardId] = 'covered-open'; continue; }
+    if ((routes.get(r.cardId) || []).length >= MAX_REROUTES) { skipped.exhausted++; reasons[r.cardId] = 'exhausted'; continue; }
     fails.push(r);
   }
   const cards = fails.slice(0, MAX_ROUTED);
   const overflow = fails.length - cards.length;
-  if (!cards.length) return { cards, overflow: 0, title: null, body: null, skipped };
+  for (const c of fails.slice(MAX_ROUTED)) reasons[c.cardId] = 'overflow';
+  if (!cards.length) return { cards, overflow: 0, title: null, body: null, skipped, reasons };
   const day = new Date(now).toISOString().slice(0, 10);
   const n = cards.length + overflow;
   const title = `Recheck ${day}: ${n} done ${n === 1 ? 'claim' : 'claims'} no longer hold on main`;
@@ -272,7 +276,7 @@ function buildRouteBatch({ rows, handedOff = [], held = [], ledgerEntries = [], 
     '## Acceptance criteria',
     ...cards.map((c) => `- \`${c.verifyCmd}\` passes on main (${c.cardId}), or its replacement check does and the original card says why.`),
   ].join('\n');
-  return { cards, overflow, title, body, skipped };
+  return { cards, overflow, title, body, skipped, reasons };
 }
 
 /**

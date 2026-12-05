@@ -107,7 +107,9 @@ test('routeRealFailures (real function): appends when a free card exists, files 
     const r4 = await routeRealFailures({ runId: 'fold-test-4', results: mkRows(4, 6), handedOff: [], env, now: NOW, file: fileNew, ledgerPath, openIssues: [free], fold: deps });
     assert.equal(r4, null);
     const entries = fs.readFileSync(ledgerPath, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)).filter((e) => String(e.runId).startsWith('fold-test-'));
-    assert.deepEqual(entries.filter((e) => e.event === 'recheck-route').map((e) => [e.runId, e.filed, e.identifier]), [['fold-test-1', true, 'BRO-2'], ['fold-test-0', true, 'BRO-8'], ['fold-test-p', true, 'BRO-18'], ['fold-test-2', true, 'BRO-NEW'], ['fold-test-3', true, 'BRO-NEW']]);
+    assert.deepEqual(entries.filter((e) => e.event === 'recheck-route').map((e) => [e.runId, e.filed, e.identifier]), [['fold-test-1', true, 'BRO-2'], ['fold-test-0', true, 'BRO-8'], ['fold-test-p', true, 'BRO-18'], ['fold-test-2', true, 'BRO-NEW'], ['fold-test-3', true, 'BRO-NEW'], ['fold-test-4', false, null]]);
+    // BRO-8816: the empty night still leaves a row, and it says why each card was not filed
+    assert.deepEqual(entries.find((e) => e.runId === 'fold-test-4').reasons, { 'BRO-905': 'routed', 'BRO-906': 'routed' });
   } finally {
     fs.rmSync(path.dirname(ledgerPath), { recursive: true, force: true });
   }

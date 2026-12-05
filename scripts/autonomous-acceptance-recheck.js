@@ -69,6 +69,7 @@ const reopenLib = require('./lib/recheck-reopen.js');
 const { earliestPassFor } = require('./lib/recheck-earliest-pass.js');
 const { pickFoldTarget, appendRouteBatch, foldExistingBatches, classifyBatchCards } = require('./lib/recheck-route-fold.js');
 const { routeMode, heldForOwner, buildRouteBatch, fileRouteBatch, buildCoverIndex, coveredBy, selectRewatchTargets, refreshRewatchTargets, MAX_REWATCH } = require('./lib/recheck-route.js');
+const { recheckVerdict } = require('./lib/check-env-cause.js');
 const { verifiabilityForCard } = require('./lib/autonomous-recheck-core.js');
 const { mapIssueToCard } = require('./lib/linear-recheck-source.js');
 const { fetchLinearRecheckCandidates, fetchRecentlyCompletedLinearCandidates, fetchLinearIssuesByIdentifier } = require('./lib/linear-recheck-source.js');
@@ -219,6 +220,7 @@ async function markBatchDuplicate(dup, keep, comment) {
 }
 
 async function routeRealFailures({ runId, results, handedOff, held = [], sha = null, env = process.env, now = Date.now(), file = fileRouteBatch, coverIndex = null, maxBatches = 1, openIssues = null, append = appendRouteBatch, fold = null, ledgerPath = RECHECK_LEDGER_PATH } = {}) {
+  const filedIds = new Set();
   try {
     const mode = routeMode({ env, now });
     if (mode.mode === 'off') { console.error('[recheck] routing off (RECHECK_ROUTE=off)'); return null; }
@@ -247,9 +249,15 @@ async function routeRealFailures({ runId, results, handedOff, held = [], sha = n
       }
     }
     let last = null;
+    const routedHere = new Set();
     for (let i = 0; i < Math.max(1, maxBatches); i++) {
       const batch = buildRouteBatch({ rows, handedOff: done, held, sha, ledgerEntries: ledger.readEntries(ledgerPath).entries || [], now, coverIndex });
-      if (!batch.title) break;
+      if (!batch.title) {
+        // BRO-8816: an empty batch used to leave NO row, so the acceptance test could not tell "accounted for" from "dropped".
+        const reasons = Object.fromEntries(Object.entries(batch.reasons || {}).filter(([id]) => !routedHere.has(id)));
+        if (Object.keys(reasons).length) ledger.appendEntry({ event: 'recheck-route', runId, mode: mode.mode, filed: false, identifier: null, cardIds: [], overflow: 0, skipped: batch.skipped, reasons, note: `nothing to file: ${Object.keys(reasons).length} failure(s) already accounted for` }, ledgerPath);
+        break;
+      }
       const cardIds = batch.cards.map((c) => c.cardId);
       let out = { filed: false, identifier: null, error: null };
       // BRO-8811: one open recheck card. Append to an unworked open batch card; file new only when
@@ -261,15 +269,22 @@ async function routeRealFailures({ runId, results, handedOff, held = [], sha = n
         if (out && out.filed && out.description && Array.isArray(openIssues)) { const t = openIssues.find((x) => x.identifier === out.identifier); if (t) { t.description = out.description; t.__ours = true; } }
         if (!out || !out.filed) out = await file({ title: batch.title, body: batch.body });
       }
-      ledger.appendEntry({ event: 'recheck-route', runId, mode: mode.mode, filed: out.filed, ...(out.maybeFiled ? { maybeFiled: true } : {}), identifier: out.identifier, cardIds, overflow: batch.overflow, skipped: batch.skipped, note: mode.mode === 'shadow' ? `would file "${batch.title}" (${mode.why})` : out.filed ? `${out.appended ? 'appended to' : 'filed'} ${out.identifier}` : `route refused: ${out.error}` }, ledgerPath);
+      ledger.appendEntry({ event: 'recheck-route', runId, mode: mode.mode, filed: out.filed, ...(out.maybeFiled ? { maybeFiled: true } : {}), identifier: out.identifier, cardIds, overflow: batch.overflow, skipped: batch.skipped, reasons: Object.fromEntries(Object.entries(batch.reasons || {}).filter(([id]) => !routedHere.has(id))), note: mode.mode === 'shadow' ? `would file "${batch.title}" (${mode.why})` : out.filed ? `${out.appended ? 'appended to' : 'filed'} ${out.identifier}` : `route refused: ${out.error}` }, ledgerPath);
       console.error(`[recheck] route (${mode.mode}): ${cardIds.length} card(s)${out.identifier ? ` -> ${out.identifier}` : ''}${out.error ? ` refused: ${out.error}` : ''}`);
       last = { mode: mode.mode, ...out, cardIds };
       if (mode.mode !== 'live' || !out.filed) break; // shadow/refused: do not loop on the same cards
       done.push(...cardIds);
+      for (const id of cardIds) { routedHere.add(id); filedIds.add(id); }
     }
     return last;
   } catch (err) {
     console.error(`[recheck] route skipped: ${String(err && err.message || err).slice(0, 200)}`);
+    // BRO-8816: a night where routing threw must say so in the ledger, per failing card.
+    try {
+      const failIds = [...new Set((results || []).filter((r) => r && r.cardId && !r.skip && recheckVerdict(r).status === 'fail').map((r) => r.cardId))];
+      const reasons = Object.fromEntries(failIds.filter((id) => !(handedOff || []).includes(id) && !filedIds.has(id)).map((id) => [id, 'route-error']));
+      if (Object.keys(reasons).length) ledger.appendEntry({ event: 'recheck-route', runId, mode: 'error', filed: false, identifier: null, cardIds: [], overflow: 0, reasons, note: `routing threw: ${String(err && err.message || err).slice(0, 160)}` }, ledgerPath);
+    } catch { /* the ledger itself is the problem */ }
     return null;
   }
 }
