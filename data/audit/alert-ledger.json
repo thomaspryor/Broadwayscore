@@ -50566,7 +50566,7 @@
       "resolveReason": "absent"
     },
     "pending-drain-growth": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "_pending grew by 67 files over 4 sweeps",
       "firstSeen": "2026-11-24T14:40:05.916Z",
@@ -50576,7 +50576,9 @@
       "lastSurfacedAt": "2026-12-04T19:32:16.248Z",
       "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-05T03:59:01.357Z",
+      "resolveReason": "drain healthy on the latest sweep"
     },
     "pending-drain-zero-promote": {
       "status": "resolved",
