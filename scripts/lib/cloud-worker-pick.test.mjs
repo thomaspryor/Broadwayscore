@@ -452,13 +452,15 @@ test("a possessive owner mention (the owner's Mac) is not an owner hold", () => 
   }
 });
 
-test('iOS app cards are skipped: the cloud worker has no checkout of the app repo', () => {
-  assert.equal(skipReason(issue({ title: 'iOS P1: London market excludes OB shows' }), NOW), 'ios-app-repo');
-  assert.equal(skipReason(issue({ title: '[iOS] swipe gesture swallows scroll' }), NOW), 'ios-app-repo');
+test('iOS app cards: the Claude lane takes them, Codex still skips them (BRO-8796)', () => {
+  assert.equal(skipReason(issue({ title: 'iOS P1: London market excludes OB shows' }), NOW), null);
+  assert.equal(skipReason(issue({ title: '[iOS] swipe gesture swallows scroll' }), NOW), null);
+  assert.equal(skipReason(issue({ title: 'iOS P1: London market excludes OB shows' }), NOW, { codex: true }), 'ios-app-repo');
+  assert.equal(skipReason(issue({ title: '[iOS] swipe gesture swallows scroll' }), NOW, { codex: true }), 'ios-app-repo');
   assert.equal(skipReason(issue({ title: 'Fix iOS Safari layout on web' }), NOW), null);
   assert.equal(skipReason(issue({ title: 'iOS Safari: hero overflows on /show' }), NOW), null);
-  const { pick } = pickCloudCard([issue({ identifier: 'BRO-1', title: 'iOS: app bug' }), issue({ identifier: 'BRO-2' })], { nowMs: NOW });
-  assert.equal(pick.identifier, 'BRO-2');
+  assert.equal(pickCloudCard([issue({ identifier: 'BRO-1', title: 'iOS: app bug' })], { nowMs: NOW }).pick.identifier, 'BRO-1');
+  assert.equal(pickCloudCard([issue({ identifier: 'BRO-1', title: 'iOS: app bug' }), issue({ identifier: 'BRO-2' })], { nowMs: NOW, codex: true }).pick.identifier, 'BRO-2');
 });
 
 test('BRO-2204: a card carrying the NO-DISPATCH marker is never picked or resumed', () => {
@@ -719,7 +721,8 @@ test('P3 fallback: the same rules apply; owner-decision, parked, started and unf
   assert.equal(skipReason(p3({ updatedAt: FRESH }), NOW, { tier: 'p3' }), 'recent-activity');
   assert.equal(skipReason(p3({ description: '## Acceptance criteria\nLooks right.' }), NOW, { tier: 'p3' }), 'no-safe-verify');
   assert.equal(skipReason(p3({ state: STARTED_STATE }), NOW, { tier: 'p3' }), 'state-started');
-  assert.equal(skipReason(p3({ title: 'iOS: fix the tab bar' }), NOW, { tier: 'p3' }), 'ios-app-repo');
+  assert.equal(skipReason(p3({ title: 'iOS: fix the tab bar' }), NOW, { tier: 'p3' }), null);
+  assert.equal(skipReason(p3({ title: 'iOS: fix the tab bar' }), NOW, { tier: 'p3', codex: true }), 'ios-app-repo');
   // Tier membership: only priority 4 is P3, and P3 is not P2.
   assert.equal(skipReason(issue({ priority: 3 }), NOW, { tier: 'p3' }), 'not-p3');
   assert.equal(skipReason(issue({ priority: 0 }), NOW, { tier: 'p3' }), 'not-p3');
@@ -970,6 +973,15 @@ test('leaveCodexCards: the Claude queue leaves one Codex firing of fit cards to 
   assert.deepEqual(claude.map((x) => x.issue.identifier), ['BRO-2', 'BRO-3', 'BRO-4', 'BRO-6', 'BRO-7']);
   assert.deepEqual(leaveCodexCards(queue, { nowMs: NOW, verifyOf, cap: 0 }).left, []);
   assert.equal(leaveCodexCards(queue, { nowMs: NOW, verifyOf, cap: 9 }).left.length, 4, 'BRO-1, 5, 6, 7');
+});
+
+test('leaveCodexCards keeps iPhone-app cards in the Claude queue: Codex would skip them (BRO-8796)', () => {
+  const { leaveCodexCards } = require('./cloud-worker-pick.js');
+  const q = (iss) => ({ issue: { comments: { nodes: [] }, ...iss }, tier: 'p0p1' });
+  const queue = [q(issue({ identifier: 'BRO-1', title: 'iOS: tab bar overlaps', description: BODY })), q(issue({ identifier: 'BRO-2', title: 'Parser drops field', description: BODY }))];
+  const { queue: claude, left } = leaveCodexCards(queue, { nowMs: NOW, verifyOf: () => 'node --test scripts/lib/example.test.mjs', cap: 9 });
+  assert.ok(!left.includes('BRO-1'));
+  assert.ok(claude.some((x) => x.issue.identifier === 'BRO-1'));
 });
 
 test('leaveCodexCards never leaves a card Codex would skip for its pause history or unread comments; the cap backfills (BRO-5407)', () => {

@@ -231,9 +231,10 @@ function isPausedBacklog(issue) {
 // The whole unit suite: 17 tests fail in a cloud container for reasons unrelated
 // to any card, and the Done gate's 90s budget can't run it (BRO-4265, 2026-10-04).
 const CLOUD_UNRUNNABLE_VERIFY_RE = /^node\s+scripts\/run-unit-tests\.js\s*$/;
-// iOS app cards live in the BroadwayScorecard-app repo, which the cloud worker
-// session does not check out (and add_repo prompts), so it would burn a firing.
-// Also gates resume (findResumeCandidates), so a land ref for one isn't retried.
+// iOS app cards live in the BroadwayScorecard-app repo. Owner decision BRO-8796
+// (2026-12-05, choice A): the Claude worker lane takes them, attaching that repo
+// with push access (pick.appRepo); Codex, unpark and resume still leave them
+// (headlessUnfitReason's default), and leaveToCodex keeps them in the Claude lane.
 // "iOS Safari ..." is a web bug, not an app card.
 const IOS_APP_CARD_RE = /^\W*iOS\b(?!\s+Safari)/i;
 // A paused report that names the owner's call as the blocker.
@@ -340,13 +341,14 @@ function ownerJudgmentMarked(issue) {
 }
 
 /** Why a headless worker can't finish this card (no safe VERIFY, or a headless blocker), or null. */
-function headlessUnfitReason(issue, { allowParkedSentinel = false, ignoreDueRecheckStamps = false, nowMs = Date.now() } = {}) {
+function headlessUnfitReason(issue, { allowParkedSentinel = false, ignoreDueRecheckStamps = false, nowMs = Date.now(), appRepo = false } = {}) {
   const hd = require('./headless-dispatchability.js');
   const drain = require('./linear-drain-parked.js');
   // BRO-6080: filed for the Mac ('mac-only' label or a MAC-ONLY: line). The Mac's
   // parked drain takes it; every cloud lane (pick, resume, Codex, unpark) leaves it.
   if (require('./mac-only-marker.js').isMacOnlyCard(issue)) return 'mac-only';
-  if (IOS_APP_CARD_RE.test(String(issue.title || ''))) return 'ios-app-repo';
+  // appRepo: the caller is the Claude worker lane, which can attach the app repo (BRO-8796).
+  if (!appRepo && IOS_APP_CARD_RE.test(String(issue.title || ''))) return 'ios-app-repo';
   // BRO-2204: a card marked "NO-DISPATCH:" must not be launched by any
   // dispatcher; the cloud worker picked one that said it needs the owner's
   // answer before any code. Description only: comments quote the marker.
@@ -373,7 +375,7 @@ const START_NOW_FIX_HINTS = {
   'owner-judgment': 'the card says a person must judge it (VERIFY: owner-judgment); drop START-NOW or replace the marker with a safe-form VERIFY',
   'verify-not-cloud-runnable': 'use a narrower VERIFY than the whole unit suite',
   'no-dispatch-marker': 'drop NO-DISPATCH or drop START-NOW',
-  'ios-app-repo': 'the cloud worker cannot check out the app repo; drop START-NOW',
+  'ios-app-repo': 'only the Claude worker lane takes iPhone-app cards; drop START-NOW if Codex must take it',
   'mac-only': 'the Mac drain takes mac-only cards, not the cloud worker; drop START-NOW',
 };
 
@@ -391,7 +393,7 @@ function startNowUnpickableReason({ title, description, priority, mode }) {
   let reason = null;
   if (mode !== 'dispatch') reason = 'parked-or-backlog';
   else if (!PRIORITIES.has(Number(priority))) reason = 'not-p0-p1';
-  else reason = headlessUnfitReason(issue);
+  else reason = headlessUnfitReason(issue, { appRepo: true }); // START-NOW goes to the Claude lane (BRO-8796)
   if (!reason) return null;
   return { reason, hint: START_NOW_FIX_HINTS[reason] || 'remove what the reason names from the notes, or drop START-NOW' };
 }
@@ -421,7 +423,7 @@ function skipReason(issue, nowMs, { tier = 'p0p1', codex = false } = {}) {
   if (NB.notBeforeHoldReason(issue, nowMs)) return 'not-before';
   // BRO-8495: a Todo card's due RECHECK-AFTER stamp is history (the nightly recheck reads only
   // Paused/Backlog cards); parked/paused cards keep the stamp as a wait so the recheck stays their owner.
-  const unfit = headlessUnfitReason(issue, { allowParkedSentinel: parkedDrainable, ignoreDueRecheckStamps: type === 'unstarted', nowMs });
+  const unfit = headlessUnfitReason(issue, { allowParkedSentinel: parkedDrainable, ignoreDueRecheckStamps: type === 'unstarted', nowMs, appRepo: !codex });
   if (unfit) return unfit;
   const updatedMs = effectiveTouchMs(issue);
   if (!Number.isFinite(updatedMs)) return 'no-updatedAt';
@@ -956,7 +958,7 @@ function findResumeCandidates(issues, landRefs, { nowMs, landDispatchInFlight = 
     const iss = cards.get(n);
     const cardMs = Date.parse(iss.updatedAt);
     if (!Number.isFinite(cardMs) || nowMs - cardMs < IDLE_MS) continue;
-    if (headlessUnfitReason(iss)) continue;
+    if (headlessUnfitReason(iss)) continue; // app-repo cards stay out: they push to the app repo's main, never a land ref
     // Still landing: no run yet, a run queued or in progress, or a tip pushed after the last run.
     if (refs.some((r) => !r.lastRun || r.lastRun.status !== 'completed' || r.lastRun.headSha !== r.sha)) continue;
     const refused = refs

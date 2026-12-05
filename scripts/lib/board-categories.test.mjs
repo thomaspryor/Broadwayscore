@@ -50,7 +50,6 @@ const FIXTURES = {
   scheduled: () => card({ description: `NOT-BEFORE: 2099-01-01T00:00:00Z\n${VERIFY}` }),
   'codex-bounced': () => card({ comments: { nodes: [{ body: '<!-- codex-runner-bounced -->\nCodex could not finish this.', createdAt: '2026-10-26T00:00:00Z' }] } }),
   'owner-gated-no-question': () => withDesc('Owner must decide whether to keep this.'),
-  'app-repo': () => card({ title: 'iOS app: fix the share sheet' }),
   'needs-safe-check': () => card({ description: 'No check written yet.' }),
   other: () => card({ priority: 0 }),
 };

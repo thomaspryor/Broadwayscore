@@ -98,7 +98,6 @@ const HANDLERS = {
 // apply by (armby test). Shrink this when a handler lands; never grow it without a card and a date.
 const KNOWN_GAPS = {
   'dated-past-failed': { card: 'BRO-8803', armBy: '2026-12-19', why: 'recheck failures are reported only; BRO-8803 wires the L2/L3 level verdicts (route via recheck-route) after 7 shadow nights' },
-  'app-repo': { card: 'BRO-8796', armBy: '2026-12-19', why: 'iPhone-app cards: a cloud session can read the app repo but its push is refused; needs an owner permission or the Mac lane' },
 };
 
 /** PURE. Category keys none of whose handlers apply. */

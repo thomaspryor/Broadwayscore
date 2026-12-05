@@ -1372,6 +1372,8 @@ function ladderSkip(card, { ladder = codexLadderAccess(), ...opts } = {}) {
  */
 function leaveToCodex(issue, { nowMs, verify = '', startNow = false, ladder = codexLadderAccess() } = {}) {
   if (!issue || Number(issue.priority) === 1 || startNow) return false;
+  // iPhone-app cards: Codex skips them (ios-app-repo), so leaving one to Codex strands it (BRO-8796).
+  if (require('./cloud-worker-pick.js').IOS_APP_CARD_RE.test(String(issue.title || ''))) return false;
   const comments = (issue.comments && issue.comments.nodes) || [];
   if (codexBouncedRecently(comments, nowMs)) return false;
   // Every Codex lane can apply a data-fix plan now (GHA has actions: write; the cloud lane runs with

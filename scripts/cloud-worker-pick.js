@@ -386,6 +386,17 @@ function listArg(argv) {
   return n;
 }
 
+// BRO-8796 (owner choice A, 2026-12-05): the Claude lane may change the iPhone app's code.
+const APP_REPO_INSTRUCTIONS = (id) => [
+  'This is an iPhone-app card: work in the app repo instead of a Broadwayscore worktree (steps 4 and 5 change; claim, VERIFY and closing stay).',
+  'Call add_repo with owner "thomaspryor", repo "BroadwayScorecard-app", access "push", clone it as its result says, then call register_repo_root.',
+  "Read that repo's CLAUDE.md and follow it: main branch only, its four test steps before every commit (typecheck, lint + lint:design, npm test, expo export), push main, wait for its ci.yml run, then ship as its rule 1b says.",
+  "The card's VERIFY line only arms the card here; it closes on the app commit's PR-EVIDENCE below.",
+  `Put ${id} in the app commit message (the Done gate checks the commit names the card).`,
+  `Close with: node scripts/linear-brain.js update ${id} --state Done --comment "<Outcome>\n\nPR-EVIDENCE: merged deployed checked (https://github.com/thomaspryor/BroadwayScorecard-app/commit/<sha>)".`,
+  'If add_repo or the push is refused, pause the card with that exact refusal; do not retry.',
+].join(' ');
+
 function pickJson(chosen, nowMs, verifyCommand, isStartNow, modelOf) {
   if (!chosen) return null;
   const { issue: pick, resume, tier } = chosen;
@@ -405,6 +416,10 @@ function pickJson(chosen, nowMs, verifyCommand, isStartNow, modelOf) {
     // START-NOW is not applied to the P2/P3 tiers (the lib's skipReason), so never report it there.
     startNow: tier === require('./lib/cloud-worker-pick.js').TIER_P0P1 && isStartNow(pick, nowMs),
     ...(uiHold && { uiHold }),
+    // BRO-8796: an iPhone-app card is fixed in the app repo, not a Broadwayscore worktree.
+    ...(require('./lib/cloud-worker-pick.js').IOS_APP_CARD_RE.test(String(pick.title || '')) && {
+      appRepo: { repo: 'thomaspryor/BroadwayScorecard-app', instructions: APP_REPO_INSTRUCTIONS(pick.identifier) },
+    }),
     ...(resume && {
       resume: {
         landRef: resume.ref,

@@ -55,7 +55,6 @@ const CATEGORIES = [
   { key: 'scheduled', label: 'Scheduled check, a worker takes it at its time', handlers: ['wake-board-worker'] },
   { key: 'codex-bounced', label: 'Second-check reviewer rejected it, short wait', handlers: ['codex-runner'] },
   { key: 'owner-gated-no-question', label: 'Held for you, but no question written yet', handlers: ['owner-hold-sweep'] },
-  { key: 'app-repo', label: 'iPhone-app card (automatic workers cannot open it)', handlers: [] },
   { key: 'needs-safe-check', label: 'Needs a way to prove it works (a daily job drafts these)', handlers: ['enrich-card-acceptance'] },
   { key: 'other', label: 'Other', handlers: ['llm-triage'] },
 ];
@@ -69,7 +68,7 @@ const GROUPS = [
   { key: 'stuck', title: 'Stuck, the system is handling it', blurb: 'A daily job reclaims, rechecks or asks again. Nothing to do unless one is Urgent.',
     keys: ['started-idle', 'dated-past', 'dated-past-failed', 'needs-safe-check', 'codex-bounced', 'owner-gated-no-question', 'parked-owner-wording', 'parked-no-reason', 'parked-prose-wait'] },
   { key: 'parked', title: 'Parked on purpose', blurb: 'Held until the block clears. Nothing to do.',
-    keys: ['parked-real-block', 'parked-automatic', 'parked-other', 'paused', 'app-repo', 'other'] },
+    keys: ['parked-real-block', 'parked-automatic', 'parked-other', 'paused', 'other'] },
 ];
 
 /**
@@ -206,7 +205,6 @@ function cardTraits(issue, { nowMs, secret = null, lastRecheckStatus = null } = 
   if (OWNER_GATED_REASONS.has(skip) || OWNER_GATED_REASONS.has(history)) traits.add('owner-gated-no-question');
 
   const why = skip || history;
-  if (why === 'ios-app-repo') traits.add('app-repo');
   if (skip === 'not-before') traits.add('scheduled');
   if (NEEDS_SAFE_CHECK_REASONS.has(why)) traits.add('needs-safe-check');
 
