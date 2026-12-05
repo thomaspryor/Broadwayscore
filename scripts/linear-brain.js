@@ -156,7 +156,7 @@ const LINEAR_BRAIN_FLAGS = {
   find: ['exact-title', 'ignore-numbers'],
   update: ['state', 'comment', 'priority', 'force', 'cancel-reason', 'duplicate-of'],
   create: ['dispatch', 'self', 'child', 'park', 'priority', 'project-id', 'model', 'source', 'notes',
-    'new-anyway', 'no-verify', 'verify-already-passes', 'dedupe-opt-out', 'mac-only', 'not-before', 'covers-row'],
+    'new-anyway', 'no-verify', 'verify-already-passes', 'dedupe-opt-out', 'mac-only', 'not-before', 'covers-row', 'condition-key'],
 };
 
 function parseArgs(argv) {

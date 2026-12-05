@@ -205,3 +205,8 @@ test('a dispatch filing that lands on a parked card moves it to Todo', async () 
     assert.deepEqual(calls.updates.at(-1), { id: first.issue.id, input: { stateId: 'todo-1' } });
   });
 });
+
+test('linear-brain create accepts --condition-key (digest-autofix passes it)', () => {
+  const brain = require('../linear-brain.js');
+  assert.ok(brain.LINEAR_BRAIN_FLAGS.create.includes('condition-key'), 'an undeclared flag is refused as unknown at runtime');
+});
