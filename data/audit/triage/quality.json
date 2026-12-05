@@ -1,7 +1,7 @@
 {
   "system": "quality",
   "status": "warn",
-  "lastChecked": "2026-12-04T04:10:01.554Z",
+  "lastChecked": "2026-12-05T10:40:25.854Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -13,23 +13,23 @@
     },
     {
       "name": "Quality: star-vs-score mismatch",
-      "status": "pass",
-      "message": "No new star/score contradictions (24 known/baselined); 50 ack(s) expire within 7d (a-christmas-story-the-musical-2012/ew--tanner-stransky.json#B+, allegiance-2015/nytg--jane-dentinger.json#D, anastasia-2017/thestage--mark-shenton.json#2/5 stars, be-more-chill-2019/dctheatrescene--deb-miller.json#D, blackbird-2016/guardian--alexis-soloski.json#5/5 stars, …) — re-triage, then `node scripts/audit-star-score-mismatch.js --renew-baseline=<key>` per key (bare flag renews all)"
+      "status": "warn",
+      "message": "12 NEW review(s) whose explicit rating contradicts the score (worst: the-pillowman-west-end-2023 The Sunday Times 4/5 stars→80 vs LLM 13, gap 67); 12 star-won-hiding; 50 ack(s) expire within 7d (a-christmas-story-the-musical-2012/ew--tanner-stransky.json#B+, allegiance-2015/nytg--jane-dentinger.json#D, anastasia-2017/thestage--mark-shenton.json#2/5 stars, be-more-chill-2019/dctheatrescene--deb-miller.json#D, blackbird-2016/guardian--alexis-soloski.json#5/5 stars, …) — re-triage, then `node scripts/audit-star-score-mismatch.js --renew-baseline=<key>` per key (bare flag renews all)"
     },
     {
       "name": "Quality: scored review ratio",
       "status": "pass",
-      "message": "99.0% scored (54868/55418)"
+      "message": "99.0% scored (54992/55541)"
     },
     {
       "name": "Quality: corpus drift",
       "status": "pass",
-      "message": "35 audit(s) drifting, each reported on its own card or the digest FYI line (13h ago)"
+      "message": "33 audit(s) drifting, each reported on its own card or the digest FYI line (13h ago)"
     },
     {
       "name": "Quality: DMARC deliverability",
       "status": "pass",
-      "message": "30445 messages, 6 auth failures (p=reject)"
+      "message": "30508 messages, 7 auth failures (p=reject)"
     },
     {
       "name": "Quality: missing contentTier",
@@ -39,7 +39,7 @@
     {
       "name": "Quality: outlet domain moves",
       "status": "pass",
-      "message": "No probable domain moves in 488 unregistered host(s)"
+      "message": "No probable domain moves in 489 unregistered host(s)"
     },
     {
       "name": "Quality: Show Score gap",
@@ -49,22 +49,22 @@
     {
       "name": "Quality: outlet stub rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1944 outlet(s), 86843 review(s)"
+      "message": "No broken-extractor signature in 1950 outlet(s), 87015 review(s)"
     },
     {
       "name": "Quality: outlet invalid-content rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1944 outlet(s), 86843 review(s)"
+      "message": "No broken-extractor signature in 1950 outlet(s), 87015 review(s)"
     },
     {
       "name": "Quality: standingCoverage drift",
-      "status": "warn",
-      "message": "1 outlet(s) drifted from outlet-registry.json standingCoverage flags (west-end promote: times-uk)"
+      "status": "pass",
+      "message": "No standingCoverage drift"
     },
     {
       "name": "Quality: expected critics missing",
       "status": "warn",
-      "message": "2 usual-critic review(s) the automatic search could not settle (9 more still being searched for automatically): The Stage on A Christmas Carol: no review on the site, and the automatic search has stopped running. Time Out London on A Christmas Carol: no review on the site, and the automatic search has stopped running."
+      "message": "1 usual-critic review(s) the automatic search could not settle (12 more still being searched for automatically): The Times (UK) on Iphigenie en Tauride - English National Opera: no review on the site, and the automatic search has not looked for it yet."
     },
     {
       "name": "Quality: coverageExpectation drift",
@@ -74,7 +74,7 @@
     {
       "name": "Quality: outlet-heartbeat red flags",
       "status": "pass",
-      "message": "153 outlet×market rows checked, none NEW silent 2+ consecutive weeks (15 known/baselined, 31 dormant 1y+, 3d ago)"
+      "message": "153 outlet×market rows checked, none NEW silent 2+ consecutive weeks (15 known/baselined, 31 dormant 1y+, 5d ago)"
     },
     {
       "name": "Quality: outlet feed staleness",

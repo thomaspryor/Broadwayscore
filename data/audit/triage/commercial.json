@@ -1,7 +1,7 @@
 {
   "system": "commercial",
-  "status": "warn",
-  "lastChecked": "2026-12-04T04:10:01.556Z",
+  "status": "pass",
+  "lastChecked": "2026-12-05T10:40:25.855Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,12 +9,12 @@
     {
       "name": "Commercial: rows held for a person",
       "status": "pass",
-      "message": "5 row(s) held for a person, none past 7 days."
+      "message": "2 row(s) held for a person, none past 7 days."
     },
     {
       "name": "Commercial: season share cards",
-      "status": "warn",
-      "message": "Missing custom share cards for 1/28 commercial seasons: season-2020-2021.png"
+      "status": "pass",
+      "message": "All 28 commercial seasons have custom share cards"
     }
   ]
 }

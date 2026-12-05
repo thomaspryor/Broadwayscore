@@ -1,7 +1,7 @@
 {
   "system": "credits",
-  "status": "pass",
-  "lastChecked": "2026-12-04T04:10:01.558Z",
+  "status": "error",
+  "lastChecked": "2026-12-05T10:40:25.857Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -13,18 +13,18 @@
     },
     {
       "name": "Credits: ScrapingDog",
-      "status": "pass",
-      "message": "5055k credits left (98%) · 126k/day burn · renews in 30d"
+      "status": "error",
+      "message": "4898k credits left (95%) · 283k/day burn · renews in 29d · exhausts in ~17d (BEFORE renewal)"
     },
     {
       "name": "Credits: Bright Data",
       "status": "pass",
-      "message": "balance $31.41 · pending invoice $10.65 · month-to-date $9.74 (serp+unlocker)"
+      "message": "balance $27.35 · pending invoice $14.71 · month-to-date $13.12 (serp+unlocker)"
     },
     {
       "name": "Credits: Browserbase",
       "status": "pass",
-      "message": "1110 browser minutes used (cumulative)"
+      "message": "1545 browser minutes used (cumulative)"
     }
   ]
 }
