@@ -6,13 +6,16 @@ require('./lib/llm-usage-install'); // LLM spend meter, before any client is bui
  *
  * For each card: gather FACTS by machine (scripts/lib/llm-triage-facts.js),
  * render prompt v2 (scripts/lib/llm-triage-prompt.md), and, with --ask, get a
- * verdict from Claude. Writes a JSON report. NEVER writes Linear: verdicts are
- * nominations; a later step (after the >= 90% re-score gate) decides what acts.
+ * verdict from Claude. Writes a JSON report. Verdicts are nominations, except that with
+ * --apply a 'release' verdict on a card in an armed category moves it to Todo (BRO-8796;
+ * rules, guards, cap and kill switch in scripts/lib/llm-triage-apply.js). Nothing else
+ * writes Linear.
  *
  * Usage:
  *   node scripts/llm-triage.js --ids=BRO-1,BRO-2 [--prompts-dir=DIR] [--ask] [--out=FILE]
  *     [--run-verify]   run each card's VERIFY on a fresh origin/main checkout (slow)
  *     [--model=ID]     default models.js DISPATCH_SONNET
+ *     [--apply [--apply-cap=N]]  act on release verdicts (needs --ask; default cap 3)
  *
  * Needs LINEAR_API_KEY. --ask needs ANTHROPIC_API_KEY. Commit search uses
  * GITHUB_TOKEN/GH_TOKEN, else the gh CLI. --run-verify fetches origin and makes a
@@ -23,14 +26,15 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const F = require('./lib/llm-triage-facts.js');
 const Q = require('./lib/llm-triage-queue.js');
+const A = require('./lib/llm-triage-apply.js');
 
-const USAGE = 'Usage: node scripts/llm-triage.js (--ids=BRO-1,BRO-2 | --queue [--cap=N]) [--ledger=FILE] [--deadline-min=N] [--prompts-dir=DIR] [--ask] [--out=FILE] [--questions-out=FILE] [--run-verify] [--model=ID]';
+const USAGE = 'Usage: node scripts/llm-triage.js (--ids=BRO-1,BRO-2 | --queue [--cap=N]) [--ledger=FILE] [--deadline-min=N] [--prompts-dir=DIR] [--ask] [--out=FILE] [--questions-out=FILE] [--run-verify] [--model=ID] [--apply [--apply-cap=N]]';
 const DEFAULT_MODEL = require('./lib/models.js').DISPATCH_SONNET;
 const REPO = 'thomaspryor/Broadwayscore';
 const ASK_TIMEOUT_MS = 90000;
 
 function parseArgs(argv) {
-  const o = { ids: [], promptsDir: null, ask: false, out: null, runVerify: false, model: DEFAULT_MODEL, help: false, queue: false, cap: Q.CAP, ledger: null, deadlineMin: null };
+  const o = { ids: [], promptsDir: null, ask: false, out: null, runVerify: false, model: DEFAULT_MODEL, help: false, queue: false, cap: Q.CAP, ledger: null, deadlineMin: null, apply: false, applyCap: A.DEFAULT_APPLY_CAP };
   for (const a of argv) {
     if (a === '--help' || a === '-h') o.help = true;
     else if (a.startsWith('--ids=')) o.ids = a.slice(6).split(',').map((s) => s.trim()).filter(Boolean);
@@ -40,6 +44,8 @@ function parseArgs(argv) {
     else if (a.startsWith('--model=')) o.model = a.slice(8);
     else if (a === '--ask') o.ask = true;
     else if (a === '--run-verify') o.runVerify = true;
+    else if (a === '--apply') o.apply = true;
+    else if (a.startsWith('--apply-cap=')) { o.applyCap = Number(a.slice(12)); if (!Number.isInteger(o.applyCap) || o.applyCap < 0 || o.applyCap > 10) throw new Error('--apply-cap must be 0..10'); }
     else if (a === '--queue') o.queue = true;
     else if (a.startsWith('--cap=')) { o.cap = Number(a.slice(6)); if (!Number.isInteger(o.cap) || o.cap < 1 || o.cap > Q.CAP) throw new Error(`--cap must be 1..${Q.CAP}`); }
     else if (a.startsWith('--ledger=')) o.ledger = a.slice(9);
@@ -50,6 +56,7 @@ function parseArgs(argv) {
   if (o.queue && o.ids.length) throw new Error('--queue and --ids are exclusive');
   // A ledger row without a verdict is noise the weekly audit would have to skip.
   if (o.ledger && !o.ask) throw new Error('--ledger needs --ask');
+  if (o.apply && !o.ask) throw new Error('--apply needs --ask');
   return o;
 }
 
@@ -204,6 +211,29 @@ async function main(argv = process.argv.slice(2), { graphql = null, now = new Da
     fs.appendFileSync(opts.ledger, (needsNewline ? '\n' : '') + JSON.stringify(Q.ledgerRow(r, { ...meta, category: categoryOf.get(r.id) || null })) + '\n');
     needsNewline = false;
   };
+  // BRO-8796: release verdicts act only when armed and not switched off; at most applyCap writes.
+  const applying = opts.apply && A.applyEnabled(env);
+  if (opts.apply && !applying) log('llm-triage: LLM_TRIAGE_APPLY=off, release verdicts stay nominations tonight');
+  let applied = 0;
+  let todoId = null;
+  const actOnRelease = async (id, verdict) => {
+    if (!applying) return opts.apply ? 'apply-off' : null;
+    if (applied >= opts.applyCap) return 'cap-reached';
+    const category = categoryOf.get(id) || null;
+    if (!A.ARMED_CATEGORIES.has(category)) return 'category-not-armed';
+    try {
+      const fresh = (await fetchIssues(gql, [id])).get(id) || null;
+      const decision = A.decideRelease({ category, baseline: issues.get(id), fresh, nowMs: clock() });
+      if (decision !== 'release') return decision;
+      if (!todoId) todoId = await A.todoStateId(gql);
+      await A.applyRelease(gql, fresh, { todoStateId: todoId, verdict, now: new Date(clock()) });
+      applied += 1;
+      return 'released';
+    } catch (e) {
+      log(`${id}: release write failed: ${e.message}`);
+      return 'write-failed';
+    }
+  };
   const stopAt = opts.deadlineMin ? startedAt + opts.deadlineMin * 60000 : Infinity;
   const results = [];
   for (const id of opts.ids) {
@@ -236,6 +266,10 @@ async function main(argv = process.argv.slice(2), { graphql = null, now = new Da
           const reply = await ask(prompt, { model: opts.model, apiKey: env.ANTHROPIC_API_KEY });
           const parsed = F.parseVerdict(reply, { id, facts });
           if (parsed.ok) row.verdict = parsed.verdict; else row.error = parsed.error;
+          if (parsed.ok && parsed.verdict.verdict === 'release') {
+            const outcome = await actOnRelease(id, parsed.verdict);
+            if (outcome) row.apply = outcome;
+          }
         } catch (e) { row.error = e.message; }
       }
     } catch (e) {
@@ -244,9 +278,9 @@ async function main(argv = process.argv.slice(2), { graphql = null, now = new Da
     }
     results.push(row);
     appendLedger(row);
-    log(`${id}: ${row.verdict ? row.verdict.verdict : (row.error || 'prompt rendered')}`);
+    log(`${id}: ${row.verdict ? row.verdict.verdict : (row.error || 'prompt rendered')}${row.apply ? ` (${row.apply})` : ''}`);
   }
-  const report = { generatedAt: now.toISOString(), model: opts.ask ? opts.model : null, reportOnly: true, results };
+  const report = { generatedAt: now.toISOString(), model: opts.ask ? opts.model : null, reportOnly: !applying, applied, results };
   if (opts.out) fs.writeFileSync(opts.out, JSON.stringify(report, null, 2) + '\n');
   // BRO-7139 Step 4: ask-owner questions for owner-hold-sweep --model-questions. A temp file
   // (RUNNER_TEMP in CI), never committed: it holds model text drawn from card text.

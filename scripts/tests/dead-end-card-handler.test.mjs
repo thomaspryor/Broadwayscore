@@ -136,7 +136,7 @@ test('board: the paused row has the handler, the handler is registered, and the 
   const paused = CATEGORIES.find((c) => c.key === 'paused');
   assert.deepEqual(paused.handlers, ['dead-end-card-handler']);
   assert.equal(HANDLERS['dead-end-card-handler'].mode, 'apply');
-  assert.ok(!KNOWN_GAPS.includes('paused'));
+  assert.ok(!Object.hasOwn(KNOWN_GAPS, 'paused'));
   const wf = fs.readFileSync(path.join(REPO, HANDLERS['dead-end-card-handler'].workflow), 'utf8');
   assert.ok(wf.split('\n').some((l) => !l.trim().startsWith('#') && l.includes('node scripts/handle-dead-end-cards.js --apply')));
 });

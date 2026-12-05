@@ -16,6 +16,11 @@
  *
  * Modes: 'apply' writes to Linear on its own; 'report-only' only reports;
  * 'planned' is not built yet (no script, no workflow).
+ *
+ * armBy (BRO-8796, plan BRO-8774 step 6): every row not in 'apply' mode, and every KNOWN_GAPS
+ * entry, carries the date (YYYY-MM-DD) by which it must apply. board-handlers-armby.test.mjs
+ * fails once that date passes, so "advisory" cannot become permanent again (BRO-7139 sat
+ * report-only for a month after the owner's yes).
  */
 
 const HANDLERS = {
@@ -77,27 +82,26 @@ const HANDLERS = {
   },
   'board-hygiene-sweep': {
     script: 'scripts/board-hygiene-sweep.js', workflow: '.github/workflows/board-hygiene-report.yml',
-    invocation: 'node scripts/board-hygiene-sweep.js |', mode: 'report-only',
-    does: 'monthly report of prose date-waits and old Backlog cards; never writes',
+    invocation: 'node scripts/board-hygiene-sweep.js |', mode: 'report-only', armBy: '2026-12-12',
+    does: 'monthly report of prose date-waits and old Backlog cards; never writes (BRO-8796 arms it with a cap and a kill switch)',
   },
   'llm-triage': {
     script: 'scripts/llm-triage.js', workflow: '.github/workflows/data-health-check.yml',
-    invocation: 'node scripts/llm-triage.js --queue --cap=10 --ask --deadline-min=8 --ledger=data/audit/llm-triage.jsonl', mode: 'report-only',
-    does: 'nightly: reads up to 10 cards in its rows (7-day cooldown) and appends release/ask/close nominations to data/audit/llm-triage.jsonl; never writes Linear (BRO-7139)',
+    invocation: 'node scripts/llm-triage.js --queue --cap=10 --ask --apply --deadline-min=8 --ledger=data/audit/llm-triage.jsonl', mode: 'apply',
+    mustContain: ['LLM_TRIAGE_APPLY: ${{ vars.LLM_TRIAGE_APPLY }}'],
+    does: 'nightly: reads up to 10 cards in its rows (7-day cooldown), appends nominations to data/audit/llm-triage.jsonl, and moves release verdicts in parked-other/other to Todo (max 3 a night, guards in scripts/lib/llm-triage-apply.js; kill switch vars.LLM_TRIAGE_APPLY=off). Closes and questions stay nominations (BRO-7139, BRO-8796)',
   },
 };
 
-// Rows nothing applies to today. Shrink this list when a handler lands; never grow it
-// without a card that builds the missing handler.
-const KNOWN_GAPS = [
-  'dated-past-failed', // recheck failures are only reported, nothing reopens or reworks them
-  'parked-real-block', // waits on a password, money or a device; no job checks whether the block cleared
-  'parked-no-reason', // Backlog with no PARKED line; only the monthly report-only age sweep sees it
-  'parked-prose-wait', // only the monthly report-only sweep stamps these
-  'parked-other', // BRO-7139 Step 3 llm-triage
-  'app-repo', // iPhone-app cards: cloud workers cannot open that repo
-  'other', // BRO-7139 Step 3 llm-triage
-];
+// Rows nothing applies to today, each with the card that builds its handler and the date it must
+// apply by (armby test). Shrink this when a handler lands; never grow it without a card and a date.
+const KNOWN_GAPS = {
+  'dated-past-failed': { card: 'BRO-8797', armBy: '2026-12-19', why: 'recheck failures are reported only; W3 recheck levels route them' },
+  'parked-real-block': { card: 'BRO-8796', armBy: '2026-12-19', why: 'waits on a password, money or a device; owner-hold-sweep morning questions (max 3 a day)' },
+  'parked-no-reason': { card: 'BRO-8796', armBy: '2026-12-12', why: 'only the monthly report-only age sweep sees it; arming board-hygiene-sweep' },
+  'parked-prose-wait': { card: 'BRO-8796', armBy: '2026-12-12', why: 'only the monthly report-only sweep stamps these; arming board-hygiene-sweep' },
+  'app-repo': { card: 'BRO-8796', armBy: '2026-12-19', why: 'iPhone-app cards: a cloud session can read the app repo but its push is refused; needs an owner permission or the Mac lane' },
+};
 
 /** PURE. Category keys none of whose handlers apply. */
 function gapsOf(categories, handlers = HANDLERS) {

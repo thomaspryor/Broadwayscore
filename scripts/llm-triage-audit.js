@@ -120,15 +120,15 @@ async function main(argv = process.argv.slice(2), { graphql = null, now = new Da
     if (clock() > stopAt) { items.push({ id: row.id, nominatedTs: row.ts, verdict: row.verdict, judgment: 'pending', why: 'deadline' }); continue; }
     if (!card) { items.push({ id: row.id, nominatedTs: row.ts, verdict: row.verdict, judgment: 'pending', why: 'card-missing' }); continue; }
     const out = { closedAt: closedAtOf(card), completedAt: (card.state && card.state.type === 'completed' && card.completedAt) || null, comments: (card.comments && card.comments.nodes) || [],
-      commentsTruncated: !!(card.comments && card.comments.pageInfo && card.comments.pageInfo.hasNextPage) };
-    if (row.verdict === 'close-candidate' || row.verdict === 'keep') out.landings = search(row.id);
+      commentsTruncated: !!(card.comments && card.comments.pageInfo && card.comments.pageInfo.hasNextPage), stateType: (card.state && card.state.type) || null };
+    if (row.verdict === 'close-candidate' || row.verdict === 'keep' || row.apply === 'released') out.landings = search(row.id);
     if (row.blocked_on) out.blockerClosedAt = blockers.has(row.blocked_on) ? closedAtOf(blockers.get(row.blocked_on)) : undefined;
     if (runVerify && (row.verdict === 'close-candidate' || row.verdict === 'recheck')) {
       const v = F.verifyCommandOf(card);
       out.verify = v.cmd ? F.verifyResultWord(await runVerify(v.cmd)) : 'not-run';
     }
     const { judgment, why } = A.judgeNomination(row, out, { nowMs });
-    items.push({ id: row.id, nominatedTs: row.ts, verdict: row.verdict, judgment, why });
+    items.push({ id: row.id, nominatedTs: row.ts, verdict: row.verdict, ...(row.apply === 'released' ? { applied: true } : {}), judgment, why });
   }
   const row = A.auditRow(items, meta);
   append(row);

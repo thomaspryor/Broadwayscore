@@ -68,6 +68,7 @@ function selectQueue(board, ledgerRows, { nowMs, cap = CAP, cooldownDays = COOLD
 
 const clip = (s, n) => (s == null ? null : String(s).slice(0, n));
 
+const APPLY_OUTCOMES = new Set(['released', ...require('./llm-triage-apply.js').SKIP_REASONS]);
 const VERDICTS = new Set(['close-candidate', 'blocked', 'release', 'ask-owner', 'recheck', 'keep']);
 const FACT_STATES = new Set(['pass', 'fail', 'none', 'unsafe', 'not-run', 'firing', 'recovered', 'unknown']);
 const idOrNull = (x) => (/^BRO-\d+$/.test(String(x || '')) ? String(x) : null);
@@ -92,6 +93,8 @@ function ledgerRow(result, { ts, source, runId = null, model = null, category = 
     blocked_on: v ? idOrNull(v.blocked_on) : null,
     facts: { verify: enumOrNull(f.VERIFY_RESULT, FACT_STATES), condition: enumOrNull(f.CONDITION_STATE, FACT_STATES), landed: f.LANDINGS ? !/^none\b/i.test(String(f.LANDINGS)) : null },
     error: result.error ? errorKind(result.error) : null,
+    // BRO-8796: what --apply did with a release verdict ('released' or a skip enum); absent on report-only runs.
+    ...(result.apply ? { apply: APPLY_OUTCOMES.has(result.apply) ? result.apply : 'unknown' } : {}),
   };
 }
 

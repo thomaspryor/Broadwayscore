@@ -100,13 +100,17 @@ jobs:
           BOARD_DISPATCH_DISABLED: ${{ vars.BOARD_DISPATCH_DISABLED }}
         run: node scripts/board-dispatch.js
 
-      - name: LLM triage (report-only)
+      - name: LLM triage (applies release verdicts)
         # BRO-7139: reads up to 10 cards the board report puts in llm-triage's rows (card text
-        # is untrusted data to the prompt), appends one nomination row per card to
-        # data/audit/llm-triage.jsonl, never writes Linear. Stops starting cards at 9 min.
-        # Sonnet, about $0.20/night at 10 cards. Kill switch: vars.LLM_TRIAGE_DISABLED.
-        # lint-allow-swallow: report-only and advisory (CLAUDE.md §19); every row it managed
-        # is already in the ledger, and an all-failed night exits 1 (orange, visible).
+        # is untrusted data to the prompt) and appends one nomination row per card to
+        # data/audit/llm-triage.jsonl. BRO-8796: --apply moves a 'release' verdict in parked-other
+        # or other to Todo (max 3 a night; skips changed, started or recently claimed cards; rules
+        # in scripts/lib/llm-triage-apply.js). Closes and questions stay nominations; the weekly
+        # audit below judges every applied release (bounced back = wrong). Stops starting cards
+        # at 9 min. Sonnet, about $0.20/night at 10 cards. Kill switches: vars.LLM_TRIAGE_APPLY=off
+        # (report-only), vars.LLM_TRIAGE_DISABLED=true (skip).
+        # lint-allow-swallow: every row it managed is already in the ledger, and an all-failed
+        # night exits 1 (orange, visible); a failed write is a ledger row ('write-failed').
         continue-on-error: true
         timeout-minutes: 12
         env:
@@ -115,7 +119,8 @@ jobs:
           APPROVAL_HMAC_SECRET: ${{ secrets.APPROVAL_HMAC_SECRET }}
           GH_TOKEN: ${{ github.token }}
           LLM_TRIAGE_DISABLED: ${{ vars.LLM_TRIAGE_DISABLED }}
-        run: node scripts/llm-triage.js --queue --cap=10 --ask --deadline-min=8 --ledger=data/audit/llm-triage.jsonl --questions-out="$RUNNER_TEMP/llm-owner-questions.json"
+          LLM_TRIAGE_APPLY: ${{ vars.LLM_TRIAGE_APPLY }}
+        run: node scripts/llm-triage.js --queue --cap=10 --ask --apply --deadline-min=8 --ledger=data/audit/llm-triage.jsonl --questions-out="$RUNNER_TEMP/llm-owner-questions.json"
 
       - name: Owner-hold sweep with model questions (dry run)
         # BRO-7139 Step 4: counts which of tonight's ask-owner questions the owner-hold sweep

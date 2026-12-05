@@ -39,13 +39,13 @@ test('every built handler is really run by its workflow, with the exact invocati
 });
 
 test('the rows nothing applies to are exactly KNOWN_GAPS (ratchet both ways)', () => {
-  assert.deepEqual([...gapsOf(CATEGORIES)].sort(), [...KNOWN_GAPS].sort());
+  assert.deepEqual([...gapsOf(CATEGORIES)].sort(), Object.keys(KNOWN_GAPS).sort());
 });
 
 test('gapsOf: a row with only report-only or planned handlers is a gap; one apply handler covers it', () => {
   const cats = [
     { key: 'a', handlers: ['board-hygiene-sweep'] },
-    { key: 'b', handlers: ['llm-triage'] },
+    { key: 'b', handlers: ['board-hygiene-sweep', 'board-hygiene-sweep'] },
     { key: 'c', handlers: [] },
     { key: 'd', handlers: ['board-hygiene-sweep', 'owner-hold-sweep'] },
     { key: 'e' },
