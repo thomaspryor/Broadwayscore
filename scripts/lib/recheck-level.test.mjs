@@ -8,14 +8,17 @@ const require = createRequire(import.meta.url);
 const { classifyRecheckLevel, levelForCard } = require('./recheck-level.js');
 const { parseRecheckLevel, recheckStampBlockFromCard } = require('./recheck-stamp.js');
 const core = require('./autonomous-recheck-core.js');
+const { decideHandoff } = require('./recheck-handoff.js');
 
 const FUTURE = '2099-01-01';
 const card = (comment, extra = {}) => ({ id: 'x', name: extra.name || 'Some fix', notes: extra.notes || '', comments: [comment], stateType: 'backlog', ...extra });
 
 test('explicit LEVEL on the stamp line wins and must be on the same line', () => {
   assert.equal(parseRecheckLevel(`RECHECK-AFTER: ${FUTURE} LEVEL: L2`), 'L2');
-  assert.equal(parseRecheckLevel(`RECHECK-AFTER ${FUTURE} (nightly) level l3`), 'L3');
+  assert.equal(parseRecheckLevel(`RECHECK-AFTER ${FUTURE} (nightly) level: l3`), 'L3');
   assert.equal(parseRecheckLevel(`RECHECK-AFTER: ${FUTURE}\nLEVEL: L1`), null);
+  // The level belongs to the first stamp (the one the date comes from), never a later one.
+  assert.equal(parseRecheckLevel(`RECHECK-AFTER: ${FUTURE} wait\nold RECHECK-AFTER: 2026-01-01 LEVEL: L1`), null);
   const c = card(`Landed. RECHECK-AFTER: ${FUTURE} LEVEL: L1 the nightly ledger.\n\nVERIFY: node --test a.test.mjs`);
   assert.equal(levelForCard(c).level, 'L1');
   assert.equal(levelForCard(c).explicit, true);
@@ -57,13 +60,13 @@ test('a landed code fix whose own safe test is the proof is L1; no check or unsa
   assert.equal(classifyRecheckLevel(ok, { cmd: 'rm -rf x', isSafe: () => false }).level, 'L2');
 });
 
-test('the nightly close decision: L1 closes before its date, L2 waits, kill switch restores the wait', () => {
+test('the nightly close decision: a stamped L1 closes before its date, L2 waits, kill switch restores the wait', () => {
   const pass = { status: 'pass', detail: null };
-  const l1 = card(`Fixed on main, RED-THEN-GREEN shown. RECHECK-AFTER: ${FUTURE}\n\nVERIFY: node --test tests/unit/show-format-coverage.test.mjs`);
+  const l1 = card(`Fixed on main, RED-THEN-GREEN shown. RECHECK-AFTER: ${FUTURE} LEVEL: L1\n\nVERIFY: node --test tests/unit/show-format-coverage.test.mjs`);
   const target = { skip: null, verifyCmd: 'node --test tests/unit/show-format-coverage.test.mjs' };
   assert.deepEqual(core.decideAutoClose({ card: l1, target, result: pass }), { close: true, reason: 'real test passed on fresh origin/main' });
 
-  const l2 = card(`Fix landed; confirm in the nightly ledger. RECHECK-AFTER: ${FUTURE}\n\nVERIFY: node --test tests/unit/show-format-coverage.test.mjs`);
+  const l2 = card(`Fix landed; confirm in the nightly ledger. RECHECK-AFTER: ${FUTURE} LEVEL: L1\n\nVERIFY: node --test tests/unit/show-format-coverage.test.mjs`);
   assert.equal(core.decideAutoClose({ card: l2, target, result: pass }).reason, 'RECHECK-AFTER date has not arrived yet');
 
   process.env.RECHECK_L1_EARLY_DISABLED = 'true';
@@ -78,8 +81,8 @@ test('selection: an L1 Paused card is due tonight, an L2 one is not', () => {
   const mk = (id, text) => ({ id, name: id, status: 'Paused', notes: '', comments: [text], stateType: 'backlog' });
   const targets = core.selectRecheckTargets({
     doneCards: [
-      mk('a', `Fixed on main. RECHECK-AFTER: ${FUTURE}\n\nVERIFY: node --test tests/unit/show-format-coverage.test.mjs`),
-      mk('b', `Fixed; the weekly job must run. RECHECK-AFTER: ${FUTURE}\n\nVERIFY: node --test tests/unit/show-format-coverage.test.mjs`),
+      mk('a', `Fixed on main. RECHECK-AFTER: ${FUTURE} LEVEL: L1\n\nVERIFY: node --test tests/unit/show-format-coverage.test.mjs`),
+      mk('b', `Fixed; the weekly job must run. RECHECK-AFTER: ${FUTURE} LEVEL: L1\n\nVERIFY: node --test tests/unit/show-format-coverage.test.mjs`),
     ],
     launchEntries: [],
   });
@@ -93,4 +96,33 @@ test('job and file names are not live events or unfinished work (hand-check miss
   const b = classifyRecheckLevel(card(`Final close-out verified. RECHECK-AFTER: ${FUTURE} ; recheck: node --test scripts/lib/recheck-handoff.test.mjs`), { cmd, isSafe: () => true });
   assert.equal(b.level, 'L1');
   assert.equal(classifyRecheckLevel(card(`left for a hand-off. RECHECK-AFTER: ${FUTURE}`), { cmd, isSafe: () => true }).level, 'L3');
+});
+
+test('early close needs the written level: a guessed L1 waits for its date (ship-check)', () => {
+  const pass = { status: 'pass', detail: null };
+  const cmd = 'node --test tests/unit/show-format-coverage.test.mjs';
+  const target = { skip: null, verifyCmd: cmd };
+  const guessed = card(`Fixed on main. RECHECK-AFTER: ${FUTURE}\n\nVERIFY: ${cmd}`);
+  assert.equal(levelForCard(guessed).level, 'L1');
+  assert.equal(core.decideAutoClose({ card: guessed, target, result: pass }).reason, 'RECHECK-AFTER date has not arrived yet');
+  // A written L1 next to words naming a live event, or with the reason only in the notes, still waits.
+  for (const c of [
+    card(`LEVEL check. RECHECK-AFTER: ${FUTURE} LEVEL: L1 after opening night of Foo\n\nVERIFY: ${cmd}`),
+    card(`RECHECK-AFTER: ${FUTURE} LEVEL: L1\n\nVERIFY: ${cmd}`, { notes: 'Only provable once the nightly job runs on the fix.' }),
+  ]) assert.equal(core.decideAutoClose({ card: c, target, result: pass }).reason, 'RECHECK-AFTER date has not arrived yet');
+  // The close runs target.verifyCmd, so the level is judged on that command: an unsafe one waits.
+  const l1 = card(`Fixed on main. RECHECK-AFTER: ${FUTURE} LEVEL: L1\n\nVERIFY: ${cmd}`);
+  assert.equal(core.isEarlyL1(l1, 'rm -rf /'), false);
+  assert.equal(core.isEarlyL1(l1, cmd), true);
+});
+
+test('an early check never hands off or reopens a card before its date', () => {
+  const cmd = 'node --test tests/unit/show-format-coverage.test.mjs';
+  const l1 = { ...card(`Fixed on main. RECHECK-AFTER: ${FUTURE} LEVEL: L1\n\nVERIFY: ${cmd}`), status: 'Paused' };
+  const h = decideHandoff({ card: l1, target: { skip: null, verifyCmd: cmd }, result: { status: 'fail' } });
+  assert.deepEqual(h, { handoff: false, reason: 'RECHECK-AFTER date has not arrived yet' });
+  assert.equal(core.stampStillAhead(l1), true);
+  const due = { ...card(`Fixed. RECHECK-AFTER: 2026-01-01 LEVEL: L1\n\nVERIFY: ${cmd}`), status: 'Paused' };
+  assert.equal(core.stampStillAhead(due), false);
+  assert.equal(decideHandoff({ card: due, target: { skip: null, verifyCmd: cmd }, result: { status: 'fail' } }).reason, 'test-failed');
 });

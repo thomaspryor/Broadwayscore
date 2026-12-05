@@ -89,15 +89,22 @@ const DEFAULT_WINDOW_HOURS = 24;
 // recently-completed cards at all (see notion-brain --sort edited). Explicit
 // stamps also survive future changes to how ageDays is derived.
 /**
- * BRO-8797: true for a stamped card whose level is L1 (scripts/lib/recheck-level.js), so the
+ * BRO-8797: true for a card stamped `LEVEL: L1` whose words agree (recheck-level.js), so the
  * nightly recheck may check and close it before its RECHECK-AFTER date. Every other guard in
  * decideAutoClose still applies. Off with RECHECK_L1_EARLY_DISABLED=true.
  */
-function isEarlyL1(card) {
-  const { classifyRecheckLevel, l1EarlyEnabled } = require('./recheck-level.js');
-  if (!card || !l1EarlyEnabled()) return false;
-  const v = verifiabilityForCard(card);
-  return classifyRecheckLevel(card, { cmd: v.cmd || null, isSafe: isSafeCheckCommand }).level === 'L1';
+function isEarlyL1(card, cmd) {
+  if (!card) return false;
+  const { earlyCloseAllowed } = require('./recheck-level.js');
+  const c = cmd !== undefined ? cmd : (verifiabilityForCard(card).cmd || null);
+  return earlyCloseAllowed(card, { cmd: c, isSafe: isSafeCheckCommand });
+}
+
+// True while the card's newest RECHECK-AFTER date is still ahead: an early (L1) check may close
+// it, but a failing or missing check must not hand it off or reopen it before its date.
+function stampStillAhead(card, now = Date.now()) {
+  const t = parseRecheckAfterFromCard(card);
+  return t != null && t > now;
 }
 
 function doneWithinWindow(card, windowHours, now) {
@@ -650,7 +657,7 @@ function decideAutoClose({ card, target, result, now = new Date() } = {}) {
   const stamp = parseRecheckAfterFromCard(card);
   if (stamp == null) return no('no RECHECK-AFTER stamp: the author never asked for a re-check');
   // BRO-8797: an L1 card (its own safe check is the whole proof) closes before its date.
-  if (stamp > now.getTime() && !isEarlyL1(card)) return no('RECHECK-AFTER date has not arrived yet');
+  if (stamp > now.getTime() && !isEarlyL1(card, (target && target.verifyCmd) || null)) return no('RECHECK-AFTER date has not arrived yet');
   // A stamp comment followed by newer comments means the card was worked or
   // reopened after the pause, so the old stamp no longer vouches for it.
   // BRO-6853: comments that only a script writes (filer refresh, re-arm, tag
@@ -685,6 +692,7 @@ function buildAutoCloseComment({ cmd, sha, runUrl, now = new Date() } = {}) {
 
 module.exports = {
   isEarlyL1,
+  stampStillAhead,
   DEFAULT_WINDOW_HOURS,
   AUTOCLOSE_STATE_TYPES,
   RECHECK_HANDOFF_MARKER,

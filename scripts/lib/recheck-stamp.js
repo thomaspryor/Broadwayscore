@@ -180,9 +180,14 @@ function recheckStampBlockFromCard(card) {
 // BRO-8797: an explicit level written on the stamp line, e.g.
 // `RECHECK-AFTER: 2026-12-10 LEVEL: L2` (L1 close now, L2 next real run of a
 // named workflow, L3 live event). Same line only, so prose elsewhere never counts.
-const RECHECK_LEVEL_RE = /RECHECK-AFTER(?::\s*|[ \t]+)\d{4}-\d{2}-\d{2}[^\n]*?\bLEVEL:?[ \t]*(L[123])\b/i;
+// Bound to the FIRST stamp in the text, the one parseRecheckAfter takes the date from, so a
+// level on an older stamp later in the same block never applies to the newer date (ship-check).
+const RECHECK_LEVEL_RE = /^[^\n]*?\bLEVEL:[ \t]*(L[123])\b/i;
 function parseRecheckLevel(text) {
-  const m = RECHECK_LEVEL_RE.exec(String(text || ''));
+  const s = String(text || '');
+  const stamp = RECHECK_AFTER_RE.exec(s);
+  if (!stamp) return null;
+  const m = RECHECK_LEVEL_RE.exec(s.slice(stamp.index + stamp[0].length));
   return m ? m[1].toUpperCase() : null;
 }
 

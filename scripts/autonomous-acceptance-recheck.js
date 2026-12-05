@@ -59,7 +59,7 @@ const { CHECK_TIMEOUT_MS } = require('./lib/autonomous-checks.js');
 // ONE implementation of "check out origin/main and run the card's command",
 // shared with notion-brain.js's close-time verify (task #1003, CLAUDE.md §15).
 const { makeFreshCheckout: freshCheckout, removeCheckout, runVerify } = require('./lib/acceptance-check-core.js');
-const { selectRecheckTargets, summarize, decideAutoClose, describeResult, shouldExitShadow, SHADOW_EXIT, DEFAULT_WINDOW_HOURS } = require('./lib/autonomous-recheck-core.js');
+const { selectRecheckTargets, summarize, decideAutoClose, describeResult, shouldExitShadow, SHADOW_EXIT, DEFAULT_WINDOW_HOURS, stampStillAhead } = require('./lib/autonomous-recheck-core.js');
 // Linear candidate source (BRO-3373), the only source since BRO-3488 removed
 // the frozen Notion mirror's leg (mirror froze 2026-08-20, CLAUDE.md §6).
 const { closeCardAfterPass } = require('./lib/recheck-autoclose.js');
@@ -662,7 +662,8 @@ async function main(argv = process.argv.slice(2)) {
       }
 
       // BRO-7697: a Done card whose own check just failed on fresh main goes back to a worker.
-      if (reopenSt.mode !== 'off' && !r.skip && r.status === 'fail' && (t.rewatch || (cardsById.get(t.cardId) || {}).stateType === 'completed') && !dryRun) {
+      // BRO-8797: an early (L1) check of a card whose date is still ahead never reopens it.
+      if (reopenSt.mode !== 'off' && !r.skip && r.status === 'fail' && (t.rewatch || (cardsById.get(t.cardId) || {}).stateType === 'completed') && !stampStillAhead(cardsById.get(t.cardId) || {}) && !dryRun) {
         const row = { ...r, cardId: t.cardId, verifyCmd: t.verifyCmd, sha: (checkout && checkout.sha) || null };
         // No cover index (Linear list failed) means we cannot tell whether an open card owns it: do not reopen.
         const cov = !coverIndex ? 'cover index unavailable' : coverIndex.has(t.cardId) ? coveredBy(t.cardId, { coverIndex }) : null;

@@ -17,7 +17,7 @@
  * recheck-autoclose.js closeCardAfterPass (linear-brain update, exit trapped).
  */
 
-const { RECHECK_HANDOFF_MARKER } = require('./autonomous-recheck-core.js');
+const { RECHECK_HANDOFF_MARKER, stampStillAhead } = require('./autonomous-recheck-core.js');
 const { ExitTrap } = require('./recheck-autoclose.js');
 const { plainEnvCause } = require('./check-env-cause.js');
 const { HANDOFF_GRACE_DAYS, isHeldForHandoff, pastDateHold, lastStampIndex } = require('./recheck-past-date.js');
@@ -33,6 +33,8 @@ function decideHandoff({ card, target, result, closeVerdict = null, closeRefused
   if (!card || !target) return no('missing card or target');
   if (target.skip) return no('skipped: someone is working it');
   if (!HANDOFF_STATE_NAMES.includes(card.status)) return no(`card is ${card.status || 'unknown'}, not Paused/Backlog`);
+  // BRO-8797: an L1 card is checked before its date; only a close may come of that early run.
+  if (stampStillAhead(card)) return no('RECHECK-AFTER date has not arrived yet');
   // A card parked on a real block or waiting on the owner is not a worker's to take.
   // BRO-7595: the filer's own "PARKED: Auto-filed by ..." line is not a hold. Reading it as one
   // left every failing recheck on an auto-filed card Paused forever.
