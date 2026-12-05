@@ -41,19 +41,27 @@ function escalationComment(result, targets) {
 
 /**
  * Reopen BRO-8774 (when closed) and comment the numbers, through linear-brain.js so its guards apply.
- * Skips when tonight's comment is already on the card: the ledger's "escalated" row can be lost with
- * a failed push, the card's own comments cannot.
+ *   - Tonight's comment already on the card (the ledger's "escalated" row can be lost with a failed
+ *     push, the card's own comments cannot): only make sure the card is open. linear-brain posts the
+ *     comment before it moves the state, so a failed state move must not be skipped on the rerun.
+ *   - `continuing` (the same miss was escalated last night): comment only if the card was closed
+ *     again; an open card already carries the numbers, one comment per streak is enough.
  */
-async function escalate(result, targets, { graphql, run = (args) => execFileSync('node', [path.join(__dirname, 'linear-brain.js'), ...args], { stdio: 'inherit', timeout: 120_000 }) } = {}) {
+async function escalate(result, targets, { graphql, continuing = false, run = (args) => execFileSync('node', [path.join(__dirname, 'linear-brain.js'), ...args], { stdio: 'inherit', timeout: 120_000 }) } = {}) {
   const d = await graphql('query($id: String!) { issue(id: $id) { state { type name } comments(last: 30) { nodes { body } } } }', { id: bt.ESCALATION_ISSUE });
   const issue = d && d.issue;
   if (!issue) throw new Error(`${bt.ESCALATION_ISSUE} not readable`);
+  const closed = ['completed', 'canceled', 'duplicate'].includes(issue.state && issue.state.type);
   const tag = `${bt.ESCALATION_MARKER} (${result.date},`;
-  if ((issue.comments && issue.comments.nodes || []).some((c) => String(c.body || '').includes(tag))) return { reopened: false, skipped: true };
+  const posted = (issue.comments && issue.comments.nodes || []).some((c) => String(c.body || '').includes(tag));
+  if (posted || (continuing && !closed)) {
+    if (!closed) return { reopened: false, skipped: true };
+    if (posted) { run(['update', bt.ESCALATION_ISSUE, '--state', 'Todo']); return { reopened: true }; }
+  }
   const args = ['update', bt.ESCALATION_ISSUE, '--comment', escalationComment(result, targets)];
-  if (['completed', 'canceled', 'duplicate'].includes(issue.state && issue.state.type)) args.splice(2, 0, '--state', 'Todo');
+  if (closed) args.splice(2, 0, '--state', 'Todo');
   run(args);
-  return { reopened: args.includes('--state') };
+  return { reopened: closed };
 }
 
 async function main(argv = process.argv.slice(2), { graphql = null, now = new Date(), log = console.log, measure = bt.measureBoardTargets, escalateFn = escalate } = {}) {
@@ -87,10 +95,13 @@ async function main(argv = process.argv.slice(2), { graphql = null, now = new Da
       else if (process.env.BOARD_TARGETS_ESCALATE_DISABLED === '1') log(`[board-targets] would reopen ${bt.ESCALATION_ISSUE} for ${decision.targets.join(', ')} (BOARD_TARGETS_ESCALATE_DISABLED=1)`);
       else {
         // One escalation per night: a rerun the same date must not comment twice.
-        const already = readLedger(ledger).some((r) => r.kind === 'escalated' && r.date === result.date);
-        if (already) log(`[board-targets] already escalated on ${result.date}`);
+        const escalated = readLedger(ledger).filter((r) => r.kind === 'escalated');
+        const yesterday = new Date(Date.parse(`${result.date}T00:00:00Z`) - 86400_000).toISOString().slice(0, 10);
+        const prev = escalated.find((r) => r.date === yesterday);
+        const continuing = !!prev && decision.targets.every((k) => (prev.targets || []).includes(k));
+        if (escalated.some((r) => r.date === result.date)) log(`[board-targets] already escalated on ${result.date}`);
         else {
-          const out = await escalateFn(result, decision.targets, { graphql: gql });
+          const out = await escalateFn(result, decision.targets, { graphql: gql, continuing });
           appendLedger({ kind: 'escalated', date: result.date, ts: new Date().toISOString(), targets: decision.targets, reopened: out.reopened, skipped: !!out.skipped }, ledger);
           log(`[board-targets] ${out.skipped ? 'already on' : out.reopened ? 'reopened' : 'commented on'} ${bt.ESCALATION_ISSUE}: ${decision.targets.join(', ')}`);
         }

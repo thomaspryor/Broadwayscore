@@ -61,10 +61,16 @@ test('never touched: old, no comments, not started', () => {
   assert.deepEqual(bt.neverTouched(issues, { now: NOW }), ['BRO-1']);
 });
 
-test('recheck-waiting sums the three dated categories', () => {
-  const report = { categories: [{ key: 'dated-future', exclusive: 175 }, { key: 'dated-past', exclusive: 7 }, { key: 'dated-past-failed', exclusive: 13 }, { key: 'ready', exclusive: 9 }] };
-  assert.equal(bt.recheckWaiting(report), 195);
+test('recheck-waiting counts every card with a dated trait, even one filed under waiting-owner', () => {
+  const report = { cards: [
+    { category: 'dated-future', traits: ['dated-future'] },
+    { category: 'waiting-owner', traits: ['waiting-owner', 'dated-past'] }, // its exclusive row is waiting-owner
+    { category: 'dated-past-failed', traits: ['dated-past-failed'] },
+    { category: 'ready', traits: ['ready'] },
+  ] };
+  assert.equal(bt.recheckWaiting(report), 3);
   assert.equal(bt.recheckWaiting(null), null);
+  assert.equal(bt.recheckWaiting({ categories: [] }), null);
 });
 
 test('codex picks per day: 7-day average of the runner summary headings', () => {
@@ -73,20 +79,39 @@ test('codex picks per day: 7-day average of the runner summary headings', () => 
   assert.equal(out.worked, 28);
   assert.equal(out.perDay, 4);
   assert.equal(bt.codexPicksPerDay(null, { now: NOW }), null);
+  // No summary at all in 7 days is a dead runner or a changed heading: unknown, not a measured 0.
+  assert.equal(bt.codexPicksPerDay([], { now: NOW }).perDay, null);
 });
 
-test('reopen guard rail: share of closes reopened within 14 days', () => {
+test('reopen guard rail: closes 14 to 28 days ago, each with its full 14 days to come back', () => {
   const h = (d, from, to) => ({ createdAt: daysAgo(d), fromState: { type: from }, toState: { type: to } });
   const issues = [
-    { identifier: 'BRO-1', history: { nodes: [h(10, 'started', 'completed'), h(5, 'completed', 'unstarted')] } }, // reopened
-    { identifier: 'BRO-2', history: { nodes: [h(3, 'started', 'completed')] } },
-    { identifier: 'BRO-3', history: { nodes: [h(2, 'unstarted', 'canceled')] } },
-    { identifier: 'BRO-4', history: { nodes: [h(40, 'started', 'completed'), h(5, 'completed', 'started')] } }, // closed long ago
+    { identifier: 'BRO-1', history: { nodes: [h(24, 'started', 'completed'), h(15, 'completed', 'unstarted')] } }, // reopened in 9 days
+    { identifier: 'BRO-2', history: { nodes: [h(17, 'started', 'completed')] } },
+    { identifier: 'BRO-3', history: { nodes: [h(20, 'unstarted', 'canceled')] } },
+    { identifier: 'BRO-4', history: { nodes: [h(40, 'started', 'completed'), h(30, 'completed', 'started')] } }, // closed before the cohort
+    { identifier: 'BRO-5', history: { nodes: [h(3, 'started', 'completed')] } }, // too recent to judge yet
+    { identifier: 'BRO-6', history: { nodes: [h(20, 'started', 'completed'), h(2, 'completed', 'started')] } }, // back after 18 days: not a quick reopen
   ];
   const r = bt.reopenStats(issues, { now: NOW });
-  assert.equal(r.closes, 3);
+  assert.equal(r.closes, 4);
   assert.deepEqual(r.reopened.map((x) => x.identifier), ['BRO-1']);
-  assert.equal(r.pct, 33.3);
+  assert.equal(r.pct, 25);
+  // No closes in the cohort: no rate, never a 0% pass.
+  assert.equal(bt.reopenStats([{ identifier: 'BRO-9', history: { nodes: [h(3, 'started', 'completed')] } }], { now: NOW }).pct, null);
+});
+
+test('reads: a busy card\'s extra history pages are read, a long BRO-4745 thread is refused', async () => {
+  const h = (d, from, to) => ({ createdAt: daysAgo(d), fromState: { type: from }, toState: { type: to } });
+  const gql = async (q, v) => {
+    if (q.includes('BoardTargetMoreHistory')) return { issue: { history: { pageInfo: { hasNextPage: false }, nodes: [h(15, 'completed', 'started')] } } };
+    return { issues: { pageInfo: { hasNextPage: false }, nodes: [{ identifier: 'BRO-1', history: { pageInfo: { hasNextPage: true, endCursor: 'c' }, nodes: [h(24, 'started', 'completed')] } }] } };
+  };
+  const issues = await bt.fetchRecentHistories({ graphql: gql, now: NOW });
+  assert.equal(issues[0].history.nodes.length, 2);
+  assert.equal(bt.reopenStats(issues, { now: NOW }).reopened.length, 1);
+  const endless = async () => ({ issue: { comments: { pageInfo: { hasNextPage: true, endCursor: 'x' }, nodes: [] } } });
+  await assert.rejects(bt.readCodexSummaries({ graphql: endless, now: NOW }), /refusing a partial count/);
 });
 
 test('auto-closed: a job comment just before the close', () => {
@@ -172,9 +197,12 @@ test('the committed ledger starts with the 2026-12-05 baseline row', () => {
 
 test('morning email view: latest nightly row, stale or missing is UNKNOWN', () => {
   const row = { kind: 'nightly', date: '2026-12-10', ts: '2026-12-10T02:30:00Z', values: { open: 400 }, unknown: [] };
-  const fresh = bt.resultFromLedger([{ kind: 'baseline' }, row], { now: NOW });
+  const older = { ...row, date: '2026-12-09', ts: '2026-12-09T02:30:00Z', values: { open: 999 } };
+  // merge=union can put an older row last: the newest by timestamp wins.
+  const fresh = bt.resultFromLedger([{ kind: 'baseline' }, row, older], { now: NOW });
   assert.equal(fresh.rows.find((r) => r.key === 'open').value, 400);
   assert.match(bt.renderHtml(fresh), /Open cards 400 \(was 488 on 2026-12-05/);
+  assert.match(bt.renderHtml(fresh), /Measured 2026-12-10 02:30 UTC/);
   const stale = bt.resultFromLedger([row], { now: new Date('2026-12-12T12:00:00Z') });
   assert.ok(stale.rows.every((r) => r.status === 'unknown'));
   assert.match(stale.unknown[0], /last reading is from 2026-12-10/);
@@ -185,12 +213,22 @@ test('escalate: skips when tonight is already on the card, reopens a closed card
   const result = { date: '2026-12-28', baseline: BOARD_TARGET_BASELINE, rows: bt.evaluateTargets({ open: 300 }, { now: new Date('2026-12-28T06:00:00Z') }), unknown: [], detail: {} };
   const runs = [];
   const gql = (state, bodies) => async () => ({ issue: { state: { type: state }, comments: { nodes: bodies.map((body) => ({ body })) } } });
-  assert.deepEqual(await cli.escalate(result, ['open'], { graphql: gql('completed', [`### ${bt.ESCALATION_MARKER} (2026-12-28, x)`]), run: (a) => runs.push(a) }), { reopened: false, skipped: true });
+  assert.deepEqual(await cli.escalate(result, ['open'], { graphql: gql('started', [`### ${bt.ESCALATION_MARKER} (2026-12-28, x)`]), run: (a) => runs.push(a) }), { reopened: false, skipped: true });
   assert.equal(runs.length, 0);
   assert.deepEqual(await cli.escalate(result, ['open'], { graphql: gql('completed', []), run: (a) => runs.push(a) }), { reopened: true });
   assert.deepEqual(runs[0].slice(0, 4), ['update', 'BRO-8774', '--state', 'Todo']);
   await cli.escalate(result, ['open'], { graphql: gql('started', []), run: (a) => runs.push(a) });
   assert.ok(!runs[1].includes('--state'));
+  // Comment posted but the state move failed (linear-brain comments first): the rerun only reopens.
+  runs.length = 0;
+  assert.deepEqual(await cli.escalate(result, ['open'], { graphql: gql('completed', [`### ${bt.ESCALATION_MARKER} (2026-12-28, x)`]), run: (a) => runs.push(a) }), { reopened: true });
+  assert.deepEqual(runs, [['update', 'BRO-8774', '--state', 'Todo']]);
+  // Same miss escalated last night: an open card is left alone, a re-closed one is reopened with the numbers.
+  runs.length = 0;
+  assert.deepEqual(await cli.escalate(result, ['open'], { graphql: gql('started', []), continuing: true, run: (a) => runs.push(a) }), { reopened: false, skipped: true });
+  assert.equal(runs.length, 0);
+  assert.deepEqual(await cli.escalate(result, ['open'], { graphql: gql('completed', []), continuing: true, run: (a) => runs.push(a) }), { reopened: true });
+  assert.ok(runs[0].includes('--comment'));
 });
 
 test('--record without --ledger never writes the committed ledger outside the nightly job', async () => {

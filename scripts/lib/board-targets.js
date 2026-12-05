@@ -120,10 +120,13 @@ function alertKeyDupes(issues) {
     .sort((a, b) => b.ids.length - a.ids.length || a.key.localeCompare(b.key));
 }
 
-/** Cards waiting on a dated recheck, from board-categories' exclusive rows. */
+/**
+ * Cards waiting on a dated recheck. Counted by trait, not by exclusive category: a card that also
+ * waits on the owner sits in 'waiting-owner' first but still waits on its dated recheck.
+ */
 function recheckWaiting(report) {
-  if (!report || !Array.isArray(report.categories)) return null;
-  return report.categories.filter((c) => RECHECK_CATEGORIES.includes(c.key)).reduce((a, c) => a + (c.exclusive || 0), 0);
+  if (!report || !Array.isArray(report.cards)) return null;
+  return report.cards.filter((c) => (c.traits || []).some((t) => RECHECK_CATEGORIES.includes(t))).length;
 }
 
 /**
@@ -144,16 +147,21 @@ function codexPicksPerDay(summaries, { now = new Date(), days = CODEX_WINDOW_DAY
     worked += h.worked;
     runs += 1;
   }
-  return { perDay: Math.round((worked / days) * 10) / 10, worked, runs };
+  // No runner summary at all in the window: the runner is down or its heading changed. That is not
+  // a measured 0 picks, so it stays unknown (the caller says why).
+  return { perDay: runs ? Math.round((worked / days) * 10) / 10 : null, worked, runs };
 }
 
 /**
- * Reopen guard rail from issue histories (issues updated in the window, any state). A close is a
- * move into a terminal state inside the window; a reopen is a move out of terminal within 14 days
- * of that close. Returns { closes, reopened: [{ identifier, title, closedAt, reopenedAt }], pct }.
+ * Reopen guard rail from issue histories (issues updated in the last 2 x 14 days, any state). The
+ * cohort is closes made 14 to 28 days ago, so every close has had its full 14 days to come back (a
+ * close from yesterday has not, and counting it would bias the rate low). A reopen is a move out of
+ * terminal within 14 days of that close. Returns { closes, reopened, pct } (pct null with no closes).
  */
 function reopenStats(issues, { now = new Date(), days = REOPEN_WINDOW_DAYS } = {}) {
-  const since = now.getTime() - days * DAY_MS;
+  const until = now.getTime() - days * DAY_MS;
+  const since = until - days * DAY_MS;
+  const inCohort = (at) => at >= since && at < until;
   let closes = 0;
   const reopened = [];
   for (const i of issues || []) {
@@ -168,9 +176,9 @@ function reopenStats(issues, { now = new Date(), days = REOPEN_WINDOW_DAYS } = {
     for (const e of events) {
       if (!terminal(e.from) && terminal(e.to)) {
         closedAt = e.at;
-        if (e.at >= since) closedInWindow = true;
+        if (inCohort(e.at)) closedInWindow = true;
       } else if (terminal(e.from) && !terminal(e.to) && closedAt !== null) {
-        if (closedAt >= since && e.at - closedAt <= days * DAY_MS && !reopenHit) {
+        if (inCohort(closedAt) && e.at - closedAt <= days * DAY_MS && !reopenHit) {
           reopenHit = { closedAt: new Date(closedAt).toISOString(), reopenedAt: new Date(e.at).toISOString() };
         }
         closedAt = null;
@@ -179,7 +187,7 @@ function reopenStats(issues, { now = new Date(), days = REOPEN_WINDOW_DAYS } = {
     if (closedInWindow) closes += 1;
     if (reopenHit) reopened.push({ identifier: i.identifier, title: i.title || i.identifier, ...reopenHit });
   }
-  return { closes, reopened, pct: closes ? Math.round((reopened.length / closes) * 1000) / 10 : 0 };
+  return { closes, reopened, pct: closes ? Math.round((reopened.length / closes) * 1000) / 10 : null };
 }
 
 /** Was this close automatic? A job's comment shortly before the close says so. */
@@ -280,7 +288,7 @@ function renderLines(result) {
   if (d.autoClosedRecurredUnverified) out.push(`  Auto-closed check unverified for ${d.autoClosedRecurredUnverified} reopened card(s) (comments unreadable)`);
   if (d.autoClosedRecurred) out.push(d.autoClosedRecurred.length
     ? `  Auto-closed, then came back: ${d.autoClosedRecurred.map((x) => `${x.identifier} (closed ${x.closedAt.slice(0, 10)}, back ${x.reopenedAt.slice(0, 10)})`).join('; ')}`
-    : '  Auto-closed, then came back: none');
+    : d.autoClosedRecurredUnverified ? '  Auto-closed, then came back: none among the cards checked' : '  Auto-closed, then came back: none');
   return out;
 }
 
@@ -299,7 +307,11 @@ function summaryLine(result) {
 
 function renderHtml(result, esc = (s) => String(s)) {
   const rows = result.rows.map((r) => `<tr><td>${esc(r.label)}</td><td style="text-align:right">${esc(fmt(r.value, r.unit))}</td><td>${esc(`${r.op} ${r.limit}${r.unit} by ${r.by}`)}</td><td>${esc(STATUS_WORD[r.status])}</td></tr>`).join('');
-  return `<p><b>${esc(summaryLine(result))}</b></p><table cellpadding="3"><tr><th align="left">Target</th><th>Today</th><th align="left">Goal</th><th align="left">Status</th></tr>${rows}</table>`;
+  // A ledger view carries readAt (null when there is no reading); a live result was measured now.
+  const ts = result.readAt !== undefined ? result.readAt : result.generatedAt;
+  const when = ts ? `Measured ${ts.slice(0, 16).replace('T', ' ')} UTC.` : 'No nightly reading.';
+  const why = result.unknown && result.unknown.length ? ` Unknown because: ${result.unknown.join('; ')}.` : '';
+  return `<p><b>${esc(summaryLine(result))}</b></p><p>${esc(when + why)}</p><table cellpadding="3"><tr><th align="left">Target</th><th>Value</th><th align="left">Goal</th><th align="left">Status</th></tr>${rows}</table>`;
 }
 
 /**
@@ -307,7 +319,9 @@ function renderHtml(result, esc = (s) => String(s)) {
  * read). A missing or stale row (> maxAgeH) is UNKNOWN, never a quiet pass.
  */
 function resultFromLedger(rows, { now = new Date(), maxAgeH = 36 } = {}) {
-  const nightly = (rows || []).filter((r) => r && r.kind === 'nightly' && Number.isFinite(Date.parse(r.ts)));
+  // Latest by timestamp, not file order: merge=union can interleave rows from concurrent pushes.
+  const nightly = (rows || []).filter((r) => r && r.kind === 'nightly' && Number.isFinite(Date.parse(r.ts)))
+    .sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
   const last = nightly[nightly.length - 1] || null;
   const unknown = [];
   let values = {};
@@ -315,7 +329,7 @@ function resultFromLedger(rows, { now = new Date(), maxAgeH = 36 } = {}) {
   if (!last) unknown.push('no nightly reading yet');
   else if (now.getTime() - Date.parse(last.ts) > maxAgeH * 3600_000) unknown.push(`last reading is from ${last.ts.slice(0, 16).replace('T', ' ')} UTC`);
   else { values = last.values || {}; at = new Date(last.ts); unknown.push(...(last.unknown || [])); }
-  return { date: isoDate(at), generatedAt: at.toISOString(), baseline: BOARD_TARGET_BASELINE, values, rows: evaluateTargets(values, { now: at }), unknown, detail: {} };
+  return { date: isoDate(at), generatedAt: at.toISOString(), readAt: last ? last.ts : null, baseline: BOARD_TARGET_BASELINE, values, rows: evaluateTargets(values, { now: at }), unknown, detail: {} };
 }
 
 // ── Linear reads (graphql injected) ───────────────────────────────────────
@@ -323,26 +337,53 @@ function resultFromLedger(rows, { now = new Date(), maxAgeH = 36 } = {}) {
 const HISTORY_QUERY = `query BoardTargetHistory($since: DateTimeOrDuration!, $after: String) {
   issues(filter: { team: { key: { eq: "BRO" } }, updatedAt: { gte: $since } }, first: 50, after: $after, includeArchived: true) {
     pageInfo { hasNextPage endCursor }
-    nodes { identifier title history(first: 40) { nodes { createdAt fromState { type } toState { type } } } }
+    nodes { identifier title history(first: 50) { pageInfo { hasNextPage endCursor } nodes { createdAt fromState { type } toState { type } } } }
   }
 }`;
-const COMMENTS_QUERY = `query BoardTargetComments($id: String!) { issue(id: $id) { comments(first: 50) { nodes { createdAt body } } } }`;
+const COMMENTS_QUERY = `query BoardTargetComments($id: String!, $after: String) { issue(id: $id) { comments(first: 100, after: $after) { pageInfo { hasNextPage endCursor } nodes { createdAt body } } } }`;
+const MORE_HISTORY_QUERY = `query BoardTargetMoreHistory($id: String!, $after: String) { issue(id: $id) { history(first: 100, after: $after) { pageInfo { hasNextPage endCursor } nodes { createdAt fromState { type } toState { type } } } } }`;
+const MAX_NESTED_PAGES = 10;
+const MAX_AUTO_CLOSE_CHECKS = 60;
+
+/** Every node of one issue's connection (history or comments). Throws rather than return part of it. */
+async function readAllNested(graphql, query, field, id, first) {
+  const out = [...((first && first.nodes) || [])];
+  let info = first && first.pageInfo;
+  for (let page = 0; info && info.hasNextPage; page++) {
+    if (page >= MAX_NESTED_PAGES) throw new Error(`${id} ${field} longer than ${MAX_NESTED_PAGES} pages`);
+    const d = await graphql(query, { id, after: info.endCursor }, { maxAttempts: 3, timeoutMs: 20_000 });
+    const conn = d && d.issue && d.issue[field];
+    if (!conn || !Array.isArray(conn.nodes)) throw new Error(`Linear returned no ${field} for ${id}`);
+    out.push(...conn.nodes);
+    info = conn.pageInfo;
+  }
+  return out;
+}
 const RUNNER_ISSUE_QUERY = `query RunnerSummaries($since: DateTimeOrDuration!, $after: String) {
   issue(id: "BRO-4745") { comments(first: 100, after: $after, filter: { createdAt: { gt: $since } }) { nodes { createdAt body } pageInfo { hasNextPage endCursor } } }
 }`;
-// Measured 2026-12-05: 1132 BRO issues updated in 14 days (23 pages of 50). 80 pages leaves 3.5x room.
-const MAX_HISTORY_PAGES = 80;
+// Measured 2026-12-05: 1132 BRO issues updated in 14 days (23 pages of 50); the 28-day read is about
+// twice that. 120 pages leaves about 2.5x room.
+const MAX_HISTORY_PAGES = 120;
 
-/** Issues touched in the reopen window (any state) with their state history. Throws on a partial read. */
+/**
+ * Issues touched in the last 2 x 14 days (any state) with their full state history (a busy card's
+ * extra history pages are read too). Throws on a partial read.
+ */
 async function fetchRecentHistories({ graphql, now = new Date(), days = REOPEN_WINDOW_DAYS } = {}) {
-  const since = new Date(now.getTime() - days * DAY_MS).toISOString();
+  const since = new Date(now.getTime() - 2 * days * DAY_MS).toISOString();
   const out = [];
   let after = null;
   for (let page = 0; page < MAX_HISTORY_PAGES; page++) {
     const d = await graphql(HISTORY_QUERY, { since, after }, { maxAttempts: 3, timeoutMs: 20_000 });
     const conn = d && d.issues;
     if (!conn || !Array.isArray(conn.nodes)) throw new Error('Linear returned no issues for the reopen history');
-    out.push(...conn.nodes);
+    for (const n of conn.nodes) {
+      if (n.history && n.history.pageInfo && n.history.pageInfo.hasNextPage) {
+        n.history = { nodes: await readAllNested(graphql, MORE_HISTORY_QUERY, 'history', n.identifier, n.history) };
+      }
+      out.push(n);
+    }
     if (!conn.pageInfo || !conn.pageInfo.hasNextPage) return out;
     after = conn.pageInfo.endCursor;
   }
@@ -362,7 +403,7 @@ async function readCodexSummaries({ graphql, now = new Date(), days = CODEX_WIND
     if (!c.pageInfo || !c.pageInfo.hasNextPage) return out;
     after = c.pageInfo.endCursor;
   }
-  return out;
+  throw new Error('more than 2000 BRO-4745 comments in the window; refusing a partial count');
 }
 
 /**
@@ -383,6 +424,7 @@ async function measureBoardTargets({ graphql, now = new Date(), fetchOpenBoard, 
     const report = cat(issues);
     values.open = report.open;
     values['recheck-waiting'] = recheckWaiting(report);
+    if (values['recheck-waiting'] === null) unknown.push('board report had no per-card traits for the recheck count');
     detail.neverTouched = neverTouched(issues, { now });
     values['never-touched'] = detail.neverTouched.length;
     detail.alertKeyDupes = alertKeyDupes(issues);
@@ -395,6 +437,7 @@ async function measureBoardTargets({ graphql, now = new Date(), fetchOpenBoard, 
     const codex = codexPicksPerDay(await readSummaries({ graphql, now }), { now });
     values['codex-picks'] = codex.perDay;
     detail.codex = codex;
+    if (codex.perDay === null) unknown.push(`no Codex runner summary on BRO-4745 in ${CODEX_WINDOW_DAYS} days (runner down or its heading changed)`);
   } catch (err) {
     unknown.push(`Codex runner summaries unreadable (${String(err.message).slice(0, 100)})`);
   }
@@ -402,15 +445,20 @@ async function measureBoardTargets({ graphql, now = new Date(), fetchOpenBoard, 
   try {
     const stats = reopenStats(await fetchHistories({ graphql, now }), { now });
     values['reopen-rate'] = stats.pct;
+    if (stats.pct === null) unknown.push('no closes 14 to 28 days ago to measure the reopen rate on');
     detail.closes14d = stats.closes;
     detail.reopened = stats.reopened;
     detail.autoClosedRecurred = [];
-    for (const r of stats.reopened.slice(0, 25)) {
+    // Anything not checked is counted as unverified, so "none" is only printed when every reopen was read.
+    detail.autoClosedRecurredUnverified = Math.max(0, stats.reopened.length - MAX_AUTO_CLOSE_CHECKS);
+    for (const r of stats.reopened.slice(0, MAX_AUTO_CLOSE_CHECKS)) {
       try {
-        const d = await graphql(COMMENTS_QUERY, { id: r.identifier }, { maxAttempts: 2, timeoutMs: 10_000 });
-        const comments = (d && d.issue && d.issue.comments && d.issue.comments.nodes) || [];
+        const d = await graphql(COMMENTS_QUERY, { id: r.identifier, after: null }, { maxAttempts: 2, timeoutMs: 10_000 });
+        const first = d && d.issue && d.issue.comments;
+        if (!first || !Array.isArray(first.nodes)) throw new Error('no comments connection');
+        const comments = await readAllNested(graphql, COMMENTS_QUERY, 'comments', r.identifier, first);
         if (wasAutoClosed(comments, r.closedAt)) detail.autoClosedRecurred.push(r);
-      } catch { detail.autoClosedRecurredUnverified = (detail.autoClosedRecurredUnverified || 0) + 1; }
+      } catch { detail.autoClosedRecurredUnverified += 1; }
     }
   } catch (err) {
     unknown.push(`reopen history unreadable (${String(err.message).slice(0, 100)})`);

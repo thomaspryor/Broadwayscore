@@ -70,8 +70,8 @@ jobs:
     needs: health-check
     if: always()
     runs-on: ubuntu-latest
-    # 73 (was 30, then 55, 60, 63): the LLM triage step adds up to 12 min, the model-question dry run 3 and the weekly audit 5 (BRO-7139), the board targets check 10 (BRO-8799); 73 keeps the ledger commit's push-budget margin with residual positive (scripts/audit-push-retry-budgets.js).
-    timeout-minutes: 73
+    # 88 (was 30, then 55, 60, 63): the LLM triage step adds up to 12 min, the model-question dry run 3 and the weekly audit 5 (BRO-7139), the board targets check 25 (BRO-8799: a 28-day history read plus Linear 429 back-off measured at 17 min); 88 keeps the ledger commit's push-budget margin with residual positive (scripts/audit-push-retry-budgets.js).
+    timeout-minutes: 88
     permissions:
       contents: write
       actions: read # llm-triage reads the run record of workflows a card names
@@ -165,7 +165,7 @@ jobs:
       - name: Board targets standing check (advisory)
         # lint-allow-swallow: advisory until armBy 2026-12-26 (CLAUDE.md §19); an UNKNOWN or missed night is still a red step and a ledger row.
         continue-on-error: true
-        timeout-minutes: 10
+        timeout-minutes: 25
         env:
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
           APPROVAL_HMAC_SECRET: ${{ secrets.APPROVAL_HMAC_SECRET }}
