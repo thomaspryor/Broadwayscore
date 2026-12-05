@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T16:02:35.679Z",
+  "generatedAt": "2026-12-05T16:44:34.450Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -2896,26 +2896,25 @@
       "status": "open",
       "slug": "cinderella-buttons-undone-off-west-end",
       "thumbnail": "/images/shows/cinderella-buttons-undone-off-west-end-2026/thumbnail.webp",
-      "siteScore": 86.54,
-      "liveScore": 87,
-      "scoreDrift": 0.45999999999999375,
+      "siteScore": 86.47,
+      "liveScore": 86,
+      "scoreDrift": -0.46999999999999886,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 13,
+      "total": 14,
       "t1": 0,
-      "t2": 1,
+      "t2": 2,
       "t3": 12,
-      "positive": 13,
+      "positive": 14,
       "mixed": 0,
       "negative": 0,
       "readiness": {
         "ready": false,
         "reasons": [
-          "T1:0/3",
-          "T2:1/2"
+          "T1:0/3"
         ],
-        "highConfidence": 11,
+        "highConfidence": 12,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -3020,10 +3019,6 @@
         },
         {
           "name": "London Theatre",
-          "isDualMarket": false
-        },
-        {
-          "name": "LondonTheatre1",
           "isDualMarket": false
         },
         {
@@ -3172,6 +3167,18 @@
           "t2": 1,
           "t3": 12,
           "p": 13,
+          "m": 0,
+          "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-05T16:44:34.450Z",
+          "rc": 14,
+          "s": 86.47,
+          "t1": 0,
+          "t2": 2,
+          "t3": 12,
+          "p": 14,
           "m": 0,
           "n": 0,
           "bc": "waiting"
