@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-05T23:16:03.186Z",
-  "processed": 90,
-  "failed": 51,
-  "successRate": "63.8%",
+  "updatedAt": "2026-12-05T23:48:31.258Z",
+  "processed": 158,
+  "failed": 93,
+  "successRate": "62.9%",
   "tierBreakdown": {
-    "playwright": 70,
+    "playwright": 118,
     "amp": 0,
-    "browserbase": 3,
+    "browserbase": 5,
     "directCookies": 0,
-    "scrapingdog": 11,
+    "scrapingdog": 15,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 5,
-    "archive": 11
+    "archiveToday": 11,
+    "archive": 30
   },
-  "browserbaseSessions": 4,
+  "browserbaseSessions": 9,
   "recentActivity": [
     {
       "t": "2026-12-05T20:54:08.671Z",
@@ -77,6 +77,46 @@
       "event": "bb-session",
       "session": "4e6d3483",
       "url": "https://bachtrack.com/de_DE/review-samson-dalila-hilley-akhmetshina-metropolitan"
+    },
+    {
+      "t": "2026-12-05T23:43:00.439Z",
+      "event": "bb-session",
+      "session": "a39f0d52",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-05T23:43:01.182Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-05T23:43:42.070Z",
+      "event": "bb-session",
+      "session": "30829d29",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-12-05T23:44:10.976Z",
+      "event": "bb-session",
+      "session": "d9218005",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-05T23:44:41.673Z",
+      "event": "bb-session",
+      "session": "02f7e8d7",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-05T23:47:04.617Z",
+      "event": "bb-session",
+      "session": "687edf26",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-05T23:47:05.393Z",
+      "event": "bb-cookie-inject",
+      "domain": "variety.com"
     }
   ]
 }
