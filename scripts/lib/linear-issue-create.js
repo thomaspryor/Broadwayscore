@@ -39,6 +39,7 @@ const { checkIntake, recordCreated, ENFORCE } = require('./intake-breaker');
 const { TITLE_PRIORITY_TIER_RE } = require('./linear-watchdog-source');
 const { stampModelHint } = require('./bsc-next-model');
 const cardDedupe = require('./card-dedupe');
+const alertKey = require('./alert-key');
 
 const USAGE_LIMIT_MESSAGE =
   'Linear issue creation refused: USAGE_LIMIT_EXCEEDED — the workspace is at (or near) the ' +
@@ -276,7 +277,7 @@ function vacuousVerifyReason(body, existsFn = defaultExistsOnOriginMain) {
     + 'check-workflow-run-status.js for a workflow, check-remote-branch-absent.js for a branch';
 }
 
-async function createLinearIssue({ title, description, dispatch, park, self, priority, projectId, model, client, reuseTwin = false, source, dedupeOptOut, newAnyway, noVerify, macOnly, child, coversRow, notBefore, verifyAlreadyPasses, runPrepass }) {
+async function createLinearIssue({ title, description, dispatch, park, self, priority, projectId, model, client, reuseTwin = false, source, dedupeOptOut, newAnyway, noVerify, macOnly, child, coversRow, notBefore, verifyAlreadyPasses, runPrepass, conditionKey }) {
   if (dedupeOptOut !== undefined && !Object.prototype.hasOwnProperty.call(cardDedupe.DEDUPE_OPT_OUTS, dedupeOptOut)) {
     throw new Error(`createLinearIssue: dedupeOptOut "${dedupeOptOut}" is not in card-dedupe.js DEDUPE_OPT_OUTS; add it there with its reason, or drop it`);
   }
@@ -374,6 +375,21 @@ async function createLinearIssue({ title, description, dispatch, park, self, pri
     throw err;
   }
 
+  // BRO-8794: one card per alert condition. A filer that names the failing
+  // entity (conditionKey) gets that condition's card: an open one is added
+  // to, a Done one closed in the last 90 days is reopened, otherwise a new
+  // card carries the key. Applies whatever dedupeOptOut says: the opt-outs
+  // skip title matching, never the condition key. A failed lookup files a
+  // card (an alert must not be lost) but is logged and counted, never silent.
+  let keyedPrevious = null;
+  if (conditionKey !== undefined && conditionKey !== null && conditionKey !== '') {
+    body = alertKey.stampBody(body, conditionKey);
+    const keyed = await applyConditionKey({ conditionKey, title, body, client });
+    if (keyed.result) return keyed.result;
+    keyedPrevious = keyed.previous || null;
+    if (keyedPrevious) body = `${body}\n\nPrevious card for this condition: ${keyedPrevious.identifier} (${keyedPrevious.state ? keyedPrevious.state.name : 'closed'}).`;
+  }
+
   // Storm breaker (flow audit 2026-08-12: real intake 34.3/day vs burn-down
   // 5.7/day, and NOTHING bounded creation anywhere). Sized above a normal day,
   // so this is inert in ordinary use and only stops a runaway filer. Checked
@@ -398,10 +414,10 @@ async function createLinearIssue({ title, description, dispatch, park, self, pri
 
   // Same title already open: note it on that card instead of filing a copy
   // (BRO-4956, 2026-10-10: 52 groups of open cards shared an exact title, 58
-  // extra cards). Opt-in (linear-brain.js create, i.e. sessions and routines):
-  // the alert router and digest-autofix have their own condition-keyed dedupe
-  // and act on the returned card (dispatch markers, linear-next), so they must
-  // always get the card they asked for. Fail open on lookup errors.
+  // extra cards). Opt-in (linear-brain.js create, i.e. sessions and routines).
+  // The alert router and digest-autofix skip it: they dedupe by condition key
+  // (the conditionKey block above, BRO-8794), which is exact where a title is
+  // not. Fail open on lookup errors.
   // BRO-6080: never for a mac-only filing. A twin gets the notes as a comment,
   // which no picker reads, so it would keep no MAC-ONLY line; the dispatch-mode
   // near-duplicate check below still refuses an open match instead.
@@ -854,7 +870,82 @@ async function reuseOpenTwin({ title, body, client, mode = 'park', dedupeOptOut 
   return { issue: twin, mode: 'reused', stateName: twin.state ? twin.state.name : '', reused: true, countOnly: twin.title !== title };
 }
 
+// ---- BRO-8794: condition-keyed filing -------------------------------------
+const ALERT_KEY_QUERY = `query($teamKey: String!, $line: String!) {
+  issues(first: 10, filter: { team: { key: { eq: $teamKey } }, description: { contains: $line } }) {
+    nodes { id identifier title url description updatedAt completedAt state { id name type } }
+  }
+}`;
+let keyLookupFailures = 0;
+
+async function defaultFindIssuesByAlertKey(line) {
+  const data = await linear.graphql(ALERT_KEY_QUERY, { teamKey: linear.TEAM_KEY, line });
+  return (data && data.issues && data.issues.nodes) || [];
+}
+
+function reportKeyLookupFailure(conditionKey, err) {
+  keyLookupFailures++;
+  const msg = `[alert-funnel] LOOKUP-FAILED for condition "${conditionKey}": ${err && err.message ? err.message : err}; filing a new card (failure #${keyLookupFailures} this process)`;
+  console.error(msg);
+  if (process.env.GITHUB_ACTIONS) console.log(`::warning title=Alert funnel lookup failed::${msg.replace(/\r?\n/g, ' ')}`);
+}
+
+/**
+ * Look up the card for this condition and act on it. Returns
+ *   { result }   the card was noted or reopened: createLinearIssue returns this
+ *   { previous } nothing usable (file a new card; previous is a closed one to name)
+ *   {}           nothing found, or the lookup/write failed (file a new card)
+ */
+async function applyConditionKey({ conditionKey, title, body, client }) {
+  const token = alertKey.alertKeyToken(conditionKey);
+  const find = client
+    ? (client.findIssuesByAlertKey ? client.findIssuesByAlertKey.bind(client) : null)
+    : defaultFindIssuesByAlertKey;
+  let cards;
+  try {
+    if (!find) throw new Error('client has no findIssuesByAlertKey');
+    cards = await find(alertKey.keyLine(token));
+  } catch (e) {
+    reportKeyLookupFailure(conditionKey, e);
+    return {};
+  }
+  const decision = alertKey.decideKeyedAction(cards, token);
+  const stamp = new Date().toISOString().slice(0, 16);
+  // "Filed again on " is the prefix resolved-alert-card-sweep.js skips, so a
+  // recurrence note never reads as a person working the card.
+  const detail = body ? `\n\n${String(body).slice(0, 6000)}` : '';
+  if (decision.action === 'note') {
+    const card = decision.card;
+    const note = `Filed again on ${stamp}Z as "${title}" (same alert condition, ${alertKey.keyLine(token)}); added here instead of opening a duplicate card.${detail}`;
+    if (!(await noteOnCard(client, card, note))) return {};
+    if (decision.extraOpen && decision.extraOpen.length) {
+      console.warn(`[alert-funnel] condition "${conditionKey}" has ${decision.extraOpen.length + 1} open cards (${[card, ...decision.extraOpen].map((c) => c.identifier).join(', ')}); noted on ${card.identifier}`);
+    }
+    console.warn(`[alert-funnel] "${title}" is already open as ${card.identifier}; noted there, no new card`);
+    return { result: { issue: card, mode: 'reused', stateName: card.state ? card.state.name : '', reused: true, keyed: true } };
+  }
+  if (decision.action === 'reopen') {
+    const card = decision.card;
+    try {
+      const team = await linear.getTeam();
+      const todo = pickStateForMode(team.states, 'dispatch');
+      const updater = client && client.updateIssue ? client : new LinearClient({ graphql: linear.graphql, teamKey: linear.TEAM_KEY });
+      await updater.updateIssue(card.id, { stateId: todo.id });
+      const closed = (card.completedAt || card.updatedAt || '').slice(0, 10);
+      await noteOnCard(client, card, `Filed again on ${stamp}Z as "${title}": the condition this card closed on ${closed} came back (${alertKey.keyLine(token)}), so it is reopened in ${todo.name} instead of a new card.${detail}`);
+      console.warn(`[alert-funnel] "${title}" recurred after ${card.identifier} closed; reopened in ${todo.name}`);
+      const issue = { ...card, state: { id: todo.id, name: todo.name, type: todo.type } };
+      return { result: { issue, mode: 'reused', stateName: todo.name, reused: true, keyed: true, reopened: true } };
+    } catch (e) {
+      console.error(`[alert-funnel] could not reopen ${card.identifier} for "${conditionKey}": ${e.message}; filing a new card`);
+      return { previous: card };
+    }
+  }
+  return decision.previous ? { previous: decision.previous } : {};
+}
+
 module.exports = {
   createLinearIssue, reuseOpenTwin, reuseNearDuplicate, rollUpFlood, defaultFindOpenIssueByTitle, twinServes, pausedDecisionTwinAbsorbs, pickStateForMode, isUsageLimitExceeded, USAGE_LIMIT_MESSAGE,
+  applyConditionKey, keyLookupFailureCount: () => keyLookupFailures,
   effectiveCreatePriority, priorityFromTitle, missingVerifyReason, missingVerifyPathWarning, vacuousVerifyReason, MISSING_VERIFY_MESSAGE, PARKED_MAX_PRIORITY, PARKED_CLAMP_MARKER, DEFAULT_CREATE_PRIORITY,
 };

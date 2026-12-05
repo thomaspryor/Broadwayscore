@@ -662,7 +662,7 @@ function startNowEligible({ conditionKey, description, verify, workerFixable }) 
   return startNowHealthRowReason({ name, message: description }, undefined, { allowInternal: workerFixable === true }) === null;
 }
 
-async function dispatchCard({ title, description, hint, fields, severity, cardAction, priority, category, tags, conditionKey, verify, dispatchAtFiling, workerFixable, testId }) {
+async function dispatchCard({ title, description, hint, fields, severity, cardAction, priority, category, tags, conditionKey, cardKey, verify, dispatchAtFiling, workerFixable, testId }) {
   // Dedupe/cooldown have already run. Spend diagnostic requests only for a
   // chronic incident that is actually about to receive a new tracker.
   const { chronicDiagnosisSection } = require('./cron-health-chronic-diagnosis.js');
@@ -716,16 +716,22 @@ async function dispatchCard({ title, description, hint, fields, severity, cardAc
     }
   }
   try {
-    const { issue } = await createLinearIssue({
+    const created = await createLinearIssue({
       title,
       description: notes,
       priority: startNow ? 2 : linearPriority,
       ...(dispatchMode || startNow ? { dispatch: true } : { park: parkReason }),
       dedupeOptOut: 'alert-router', // see card-dedupe.js DEDUPE_OPT_OUTS
+      // BRO-8794: one card per condition. cardKey lets a caller whose ledger
+      // key carries a run detail (a date, a URL) share one card per entity.
+      conditionKey: cardKey || conditionKey,
     });
-    if (startNow) startNowFiledThisRun++;
-    logDispatchAttempt({ conditionKey, title, ok: true });
-    return { ok: true, cardId: null, linearIdentifier: issue.identifier, dispatchMode, ...(startNow ? { startNow: true } : {}) };
+    const { issue } = created;
+    // A reused or reopened card is not a new START-NOW filing.
+    const reused = !!(created && created.reused);
+    if (startNow && !reused) startNowFiledThisRun++;
+    logDispatchAttempt({ conditionKey, title, ok: true, ...(reused ? { reusedCard: issue.identifier } : {}) });
+    return { ok: true, cardId: null, linearIdentifier: issue.identifier, dispatchMode, ...(startNow && !reused ? { startNow: true } : {}), ...(reused ? { reused: true, ...(created.reopened ? { reopened: true } : {}) } : {}) };
   } catch (err) {
     // Log the REAL error verbatim — this is the exact spot the npm-ci incident
     // (2026-07-24) got misdiagnosed as a NOTION_API_KEY problem.
@@ -1091,6 +1097,9 @@ async function routeAlert(opts) {
     subjectLabel,
     workerFixable,
     testId,
+    // BRO-8794: the card's condition key when it differs from the ledger key
+    // (one card per entity across dated ledger rows). Defaults to conditionKey.
+    cardKey,
   } = opts || {};
 
   if (!conditionKey) throw new Error('routeAlert requires a stable conditionKey');
@@ -1269,7 +1278,7 @@ async function routeAlert(opts) {
   if (pageGated) result.requestedDisposition = disposition;
   let notifyOk = true;
   if (effectiveDisposition === 'auto') {
-    const dispatch = await dispatchCard({ title, description, hint, fields, severity, cardAction, priority, category, tags, conditionKey, verify, dispatchAtFiling, workerFixable, testId });
+    const dispatch = await dispatchCard({ title, description, hint, fields, severity, cardAction, priority, category, tags, conditionKey, cardKey, verify, dispatchAtFiling, workerFixable, testId });
     result.cardId = dispatch.cardId || null;
     // BRO-4054: the durable "dispatch requested" stamp. The Mac-side pass
     // selects candidates from Linear itself (a lost ledger push must not

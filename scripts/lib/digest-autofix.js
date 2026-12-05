@@ -62,7 +62,7 @@ const fs = require('fs');
 const { FILER_REFRESH_MARKER } = require('./filer-refresh-marker.js');
 const path = require('path');
 const { isTestRun } = require('./test-run-guard');
-const { numberFreeTitle } = require('./card-dedupe');
+const { numberFreeTitle, titleCore } = require('./card-dedupe');
 const { spawn, execFileSync } = require('child_process');
 const dispatchLedger = require('./dispatch-ledger.js');
 const dispatchReconcile = require('./dispatch-reconcile.js');
@@ -866,7 +866,15 @@ function reattachedLiveState(filed) {
 // dedup lookup fail open and file a duplicate. Must outlast one backoff.
 const FIND_TIMEOUT_MS = Number(process.env.DIGEST_AUTOFIX_FIND_TIMEOUT_MS) || 100000;
 
-function fileCard(title, notes, { log = () => {}, refreshNotesOnReattach = false, startNow = false, cloudFiled = false, ignoreNumbers = false, testId = null, execFn = execFileSync } = {}) {
+// BRO-8794: the condition key a digest row files under, so a row seen again
+// (any day, any count, Paused or Todo twin) reaches the same card instead of a
+// copy. titleCore drops the "BSC Daily:" prefix the alert router does not use;
+// numberFreeTitle drops live counts.
+function digestRowConditionKey(title) {
+  return `digest-row:${numberFreeTitle(titleCore(title))}`;
+}
+
+function fileCard(title, notes, { log = () => {}, refreshNotesOnReattach = false, startNow = false, parkOnly = false, cloudFiled = false, ignoreNumbers = false, testId = null, execFn = execFileSync } = {}) {
   // Dedup BEFORE filing (BRO-286 merge-review P0): a persistent health row
   // hits this every morning, and the Notion-mirror dedup (matchOpenTask in
   // planAutofix) can't see Linear issues — without this check the same row
@@ -930,12 +938,17 @@ function fileCard(title, notes, { log = () => {}, refreshNotesOnReattach = false
     '--priority', '2',
     '--notes', body,
     '--dedupe-opt-out', 'digest-autofix', // see card-dedupe.js DEDUPE_OPT_OUTS
+    '--condition-key', digestRowConditionKey(title),
     ...disposition,
   ];
   // task #1310: filing and dispatching are deliberately separate steps
   // here (see header comment above) — this call only ever files; the
   // caller's own dispatchDetached() (below) is the real dispatch.
-  const parkArgs = ['--park', `${AUTOFIX_FILED_MARKER}; runAutofix dispatches via linear-next separately in the same pass.`];
+  // BRO-8794: a worker-fixable row files in Todo at High; only an owner/Mac or
+  // acknowledged row (parkOnly) still files parked. Parked "dispatches
+  // separately" cards sat at Medium where no board worker took them.
+  const parkArgs = ['--park', `${AUTOFIX_FILED_MARKER}; an owner or Mac row, so it waits for that; runAutofix dispatches it via linear-next in the same pass.`];
+  const todoNotes = (body) => `${AUTOFIX_FILED_MARKER}: runAutofix also dispatches it via linear-next in the same pass.\n\n${body}`;
   const run = (args) => execFn('node', args, { cwd: REPO, encoding: 'utf8', timeout: 120000 });
   try {
     let out;
@@ -954,8 +967,10 @@ function fileCard(title, notes, { log = () => {}, refreshNotesOnReattach = false
         log(`[digest-autofix] WARN START-NOW refused for "${title}"; filing parked as before`);
         out = run(createArgs(notes, parkArgs));
       }
-    } else {
+    } else if (parkOnly) {
       out = run(createArgs(notes, parkArgs));
+    } else {
+      out = run(createArgs(todoNotes(notes), ['--dispatch']));
     }
     // linear-brain prints the issue JSON (then a PARKED: line when parked) —
     // the field is `.identifier` (NOT `.id`, which is the opaque UUID).
@@ -986,6 +1001,11 @@ function fileCard(title, notes, { log = () => {}, refreshNotesOnReattach = false
  */
 function isVisitorFacingRow(row) {
   return !!(row && row.fromHealth) && startNowHealthRowReason(row) === null;
+}
+
+/** BRO-8794: a health row only the owner or the Mac can act on, or one acknowledged until a later date. */
+function isOwnerHeldRow(row) {
+  return !!(row && row.fromHealth) && ['owner-or-mac', 'acknowledged'].includes(startNowHealthRowReason(row));
 }
 
 // Detached headless dispatch — byte-for-byte the backlog drain's pattern
@@ -1431,7 +1451,7 @@ function runAutofix({
     // membership change is never silently invisible. See fileCard's own
     // comment for why this is scoped to folded rows only.
     const filed = fileCardFn(row.title, buildCardNotes(row), {
-      log, refreshNotesOnReattach: Array.isArray(row.affected), startNow: isVisitorFacingRow(row), ignoreNumbers: true,
+      log, refreshNotesOnReattach: Array.isArray(row.affected), startNow: isVisitorFacingRow(row), parkOnly: isOwnerHeldRow(row), ignoreNumbers: true,
       testId: Array.isArray(row.affected) ? null : (row.testId || null),
     });
     if (filed.ok) {
@@ -1783,6 +1803,6 @@ module.exports = {
   planAutofix, runAutofix, runCloudFile, CLOUD_FILE_BUDGET_MS, matchOpenTask, buildCardNotes, isRowAcknowledged, DISPATCH_CAP,
   DIGEST_LEDGER_PATH, reconcileDigestOutcomes, reconcileAndAppendDigest, isDispatchResolved, findMyJob, readJsonlLedger, appendJsonlLedger,
   persistenceKey, computePersistenceGate, validFirstSeen, earlierFirstSeen, SHARED_CLOCK_RELEASE_CAP, markTrackedReportOnly, coveredRowTitles, applyPersistenceGate, PERSIST_BEFORE_FILING_HOURS, GATE_SLACK_HOURS, DIGEST_SEEN_PATH,
-  fileCard, reattachedLiveState, startNowNotes, START_NOW_REFUSED_RE, isVisitorFacingRow, dispatchDetached, familyDisplayName, rowFamilyKey,
+  fileCard, digestRowConditionKey, isOwnerHeldRow, reattachedLiveState, startNowNotes, START_NOW_REFUSED_RE, isVisitorFacingRow, dispatchDetached, familyDisplayName, rowFamilyKey,
   splitOnShowSuffix, MAX_FOLD_PER_CONDITION, affectedNoun, numberFreeTitle,
 };

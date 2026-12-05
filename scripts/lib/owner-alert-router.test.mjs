@@ -489,9 +489,13 @@ test('routeAlert: disposition=auto creates the Linear issue via the injectable c
 
     // Exactly one GraphQL round trip, and it went through linear.js's own
     // mutation text — not a hand-rolled query, not linear-client.js's.
-    assert.equal(calls.linearGraphql.length, 1);
-    assert.equal(calls.linearGraphql[0].query, REAL_ISSUE_CREATE_MUTATION);
-    const { input } = calls.linearGraphql[0].variables;
+    // BRO-8794: first the condition-key lookup (one card per condition),
+    // then exactly one create through linear.js's own mutation text.
+    assert.equal(calls.linearGraphql.length, 2);
+    assert.match(calls.linearGraphql[0].query, /description: \{ contains: \$line \}/);
+    assert.match(calls.linearGraphql[0].variables.line, /^ALERT-KEY: ak[0-9a-f]{12}$/);
+    assert.equal(calls.linearGraphql[1].query, REAL_ISSUE_CREATE_MUTATION);
+    const { input } = calls.linearGraphql[1].variables;
     assert.equal(input.title, 'Real chokepoint wiring check');
     assert.equal(input.teamId, 'team-uuid');
     assert.equal(input.stateId, 'backlog-1', 'alert filings are parked (backlog state), never dispatched');

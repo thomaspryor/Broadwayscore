@@ -93,6 +93,9 @@ async function main() {
     try {
       await routeAlert({
         conditionKey: `tour-candidate:${key}`,
+        // One card per tour (BRO-8794): the ledger key carries the run's
+        // segment date or page URL, the card key only the tour.
+        cardKey: `tour-candidate:${candidateBaseKey(c)}`,
         title: tourCandidateTitle(c),
         severity: 'info',
         // A worker card at once, never an owner decision (see header). Not a

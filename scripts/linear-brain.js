@@ -7,7 +7,7 @@
  * Usage:
  *   node scripts/linear-brain.js create "Issue title" --notes "description" \
  *     [--dispatch | --self | --child "<what>" | --park "<reason>"] [--priority 0-4] [--project-id <id>] \
- *     [--model opus|sonnet] [--source <filer>] [--new-anyway "<reason>"] [--dedupe-opt-out <name>]
+ *     [--model opus|sonnet] [--source <filer>] [--new-anyway "<reason>"] [--dedupe-opt-out <name>] [--condition-key <key>]
  *     [--mac-only "<what needs the Mac and why>"] [--covers-row "<digest row title>"]
  *
  * BRO-6080: --mac-only (with --dispatch) adds the 'mac-only' label and a "MAC-ONLY: <why>" line. The cloud
@@ -51,7 +51,7 @@ const USAGE = `linear-brain.js — file a Linear issue through the one creation 
 Usage:
   node scripts/linear-brain.js create "Issue title" --notes "description" \\
     [--dispatch | --self | --child "<what>" | --park "<reason>"] [--priority 0-4] [--project-id <id>] \\
-    [--model opus|sonnet] [--source <filer>] [--new-anyway "<reason>"] [--dedupe-opt-out <name>]
+    [--model opus|sonnet] [--source <filer>] [--new-anyway "<reason>"] [--dedupe-opt-out <name>] [--condition-key <key>]
     [--not-before <ISO time>] [--no-verify "<reason>"] [--verify-already-passes "<why>"] [--mac-only "<what needs the Mac and why>"] [--covers-row "<digest row title>"]
   node scripts/linear-brain.js find "search term"
   node scripts/linear-brain.js get <BRO-N>
@@ -975,6 +975,8 @@ async function main(argv = process.argv.slice(2), deps = {}) {
       notBefore: notBeforeArg,
       coversRow: typeof args['covers-row'] === 'string' ? args['covers-row'] : undefined,
       dedupeOptOut: typeof args['dedupe-opt-out'] === 'string' ? args['dedupe-opt-out'] : undefined,
+      // BRO-8794: one card per alert condition (scripts/lib/alert-key.js).
+      conditionKey: typeof args['condition-key'] === 'string' ? args['condition-key'] : undefined,
     });
     console.log(JSON.stringify(result.issue, null, 2));
     // Board-neutral marker (S1-T5, notion→linear cutover). Emitted BEFORE the

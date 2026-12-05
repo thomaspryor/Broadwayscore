@@ -875,7 +875,7 @@ function withChildProcessStubs({ execFileSyncImpl, spawnImpl }, fn) {
 
 const LINEAR_BRAIN_OUT = JSON.stringify({ id: 'uuid-x', identifier: 'BRO-123', title: 't' }, null, 2) + '\nPARKED: BRO-123';
 
-test('fileCard: dedups via linear-brain find, then files via create --park, returning {ok, identifier} (BRO-286)', () => {
+test('fileCard: dedups via linear-brain find, then files via create --dispatch with a condition key, returning {ok, identifier} (BRO-286, BRO-8794)', () => {
   // No existing issue → find returns null → create files BRO-123.
   withChildProcessStubs({ execFileSyncImpl: (cmd, argv) => (argv.includes('find') ? 'null' : LINEAR_BRAIN_OUT) }, (calls, mod) => {
     const res = mod.fileCard('Canary title', 'notes body', { log: () => {} });
@@ -886,8 +886,21 @@ test('fileCard: dedups via linear-brain find, then files via create --park, retu
     assert.ok(findArgv.includes('--exact-title'), 'dedup must match the exact title — substring matching misroutes rows onto wrong issues (verify-pass P2)');
     const argv = calls.execFileSync[1][1];
     assert.ok(String(argv[0]).endsWith('linear-brain.js'), `expected linear-brain.js, got ${argv[0]}`);
-    assert.ok(argv.includes('--park'), 'digest-autofix filings are parked; dispatchDetached is the real dispatch');
+    // BRO-8794: a worker row files in Todo (no "dispatches separately" park), keyed per row.
+    assert.ok(argv.includes('--dispatch') && !argv.includes('--park'), 'worker rows file in Todo, not parked');
+    assert.equal(argv[argv.indexOf('--condition-key') + 1], 'digest-row:canary title');
+    assert.match(argv[argv.indexOf('--notes') + 1], /^Auto-filed by digest-autofix: /);
     assert.ok(!String(argv[0]).includes('notion-brain'), 'must not file Notion cards anymore');
+  });
+});
+
+test('fileCard: an owner/Mac row (parkOnly) still files parked, keyed (BRO-8794)', () => {
+  withChildProcessStubs({ execFileSyncImpl: (cmd, argv) => (argv.includes('find') ? 'null' : LINEAR_BRAIN_OUT) }, (calls, mod) => {
+    mod.fileCard('BSC Daily: Owner row: 3 things', 'notes body', { log: () => {}, parkOnly: true });
+    const argv = calls.execFileSync[1][1];
+    assert.ok(argv.includes('--park') && !argv.includes('--dispatch'));
+    assert.equal(argv[argv.indexOf('--condition-key') + 1], 'digest-row:owner row: # things');
+    assert.doesNotMatch(argv[argv.indexOf('--park') + 1], /separately/);
   });
 });
 
