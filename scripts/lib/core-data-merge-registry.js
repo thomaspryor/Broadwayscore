@@ -497,7 +497,7 @@ const CORE_DATA_MERGE_REGISTRY = [
     status: 'single-writer',
     apiFallbackSafe: true,
     concurrencyGroup: 'data-health-check',
-    verifiedBy: '2026-10-17 (BRO-4840): sole writer scripts/audit-star-band-drift.js --counts, invoked only by data-health-check.yml\'s "Published score star-band audit" step and committed by its "Commit provider spend ledger (apiFallbackSafe)" step. Counts only (no file names or text), regenerated each run — nothing to union.',
+    verifiedBy: '2026-10-17 (BRO-4840): sole writer scripts/audit-star-band-drift.js --counts, invoked only by data-health-check.yml\'s "Published score star-band audit" step and committed by its "Commit digest + coverage snapshots (apiFallbackSafe)" step (BRO-8793: the audit now runs before the health check; the later provider-spend step still stages it as a no-op safety net). Counts only (no file names or text), regenerated each run — nothing to union.',
   },
   {
     file: 'audit/url-place-included.json',
