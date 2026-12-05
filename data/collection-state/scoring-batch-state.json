@@ -1,0 +1,50 @@
+{
+  "submittedAt": "2026-12-05T22:48:29.631Z",
+  "itemCount": 5,
+  "claudeBatchId": "msgbatch_01Ec2s4W6E3NRGYdH2ZjnPtL",
+  "openaiBatchId": "batch_6b1494b977348190961a6733334b35e1",
+  "geminiBatchId": "batches/umyrefg5ahbbb51pd3oajzrh8f308g5uqxkm",
+  "manifest": [
+    {
+      "index": 0,
+      "showId": "the-curious-case-of-benjamin-button-off-broadway-2026",
+      "outletId": "theater-life",
+      "filePath": "data/review-texts/the-curious-case-of-benjamin-button-off-broadway-2026/theater-life--david-sheward.json",
+      "inputHash": "f0cdc9b7cb053f648559e52e0bd97575"
+    },
+    {
+      "index": 1,
+      "showId": "a-christmas-carol-regional-2026",
+      "outletId": "whatsonstage",
+      "filePath": "data/review-texts/a-christmas-carol-regional-2026/whatsonstage--simon-thompson.json",
+      "inputHash": "066c123a8ef10f6114e2742237622f7d"
+    },
+    {
+      "index": 2,
+      "showId": "new-york-new-york-2023",
+      "outletId": "dailybeast",
+      "filePath": "data/review-texts/new-york-new-york-2023/dailybeast--william-oconnor.json",
+      "inputHash": "2ade825aaeeba87d6f7dff59cbe348fb"
+    },
+    {
+      "index": 3,
+      "showId": "1984-2017",
+      "outletId": "dailybeast",
+      "filePath": "data/review-texts/1984-2017/dailybeast--unknown.json",
+      "inputHash": "3ed9c290b29a4c733ca753fe240552c9"
+    },
+    {
+      "index": 4,
+      "showId": "700-sundays-2013",
+      "outletId": "latimes",
+      "filePath": "data/review-texts/700-sundays-2013/latimes--yvonne-villarreal.json",
+      "inputHash": "e7984de7c9f9751dbb613c705b215523"
+    }
+  ],
+  "models": {
+    "claude": "claude-sonnet-4-6",
+    "openai": "gpt-5.6-luna",
+    "gemini": "gemini-3.5-flash-lite"
+  },
+  "promptVersion": "5.4.0"
+}
