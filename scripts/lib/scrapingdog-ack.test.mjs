@@ -8,7 +8,10 @@ const { SCRAPINGDOG_ACKNOWLEDGED_BURN, isScrapingdogBurnAcknowledged, evaluateSc
 // The real account shape from api.scrapingdog.com/account that fired the
 // daily alert (task #418): 923k left of 1M, ~77k/day burn, renews in 29d →
 // projected exhaustion ~12d, BEFORE renewal.
-const LIVE_ALERT_ACCT = { requestLimit: 1000000, requestUsed: 77000, validity: 29 };
+// Mid-cycle overspend (day 10, 60k/day, ~7d left vs 20d to renewal). The original
+// 2026-07-26 fixture (77k used, validity 29) was a day-1 extrapolation, which
+// BRO-8795 now skips; see scrapingdog-early-cycle.test.mjs.
+const LIVE_ALERT_ACCT = { requestLimit: 1000000, requestUsed: 600000, validity: 20 };
 
 test('projected exhaustion while acknowledged → warn, message carries ack reason', () => {
   const r = evaluateScrapingdogCredits(LIVE_ALERT_ACCT, '2026-07-26');
