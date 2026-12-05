@@ -1,11 +1,21 @@
 {
-  "generatedAt": "2026-12-04T04:42:40.060Z",
-  "bannerText": "96/106 Done(14d) verified on main · 2 FAILED · 0 vacuous · 10 stuck-but-done · 1 mis-armed, needs re-arming (BRO-8669)",
+  "generatedAt": "2026-12-05T11:24:40.068Z",
+  "bannerText": "127/147 Done(14d) verified on main · 5 FAILED · 0 vacuous · 11 stuck-but-done · 1 mis-armed, needs re-arming (BRO-8669) — PARTIAL RUN: 6 checks not re-run (ran out of time), so these numbers understate the board",
   "items": [
+    {
+      "title": "FAILED BRO-8246 — BSC Daily: Quality: star-vs-score mismatch",
+      "detail": "[check-health-row-absent] FAIL: \"Quality: star-vs-score mismatch\" still listed in the 2026-12-05T10:40:28.541Z health snapshot",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8246/bsc-daily-quality-star-vs-score-mismatch"
+    },
     {
       "title": "FAILED BRO-5989 — SEO: A/B a higher related-shows row on show pages (85% of search landers view one page)",
       "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/live/related-shows-ab-sample.test.mjs",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-5989/seo-ab-a-higher-related-shows-row-on-show-pages-85percent-of-search"
+    },
+    {
+      "title": "FAILED BRO-8773 — Stop sessions carding work they could do now (BACKLOG-OK must name a blocker)",
+      "detail": "TAP version 13",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8773/stop-sessions-carding-work-they-could-do-now-backlog-ok-must-name-a"
     },
     {
       "title": "FAILED BRO-8688 — Weekly growth brief email: one explained report with charts replaces four",
@@ -13,35 +23,25 @@
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8688/weekly-growth-brief-email-one-explained-report-with-charts-replaces"
     },
     {
-      "title": "STUCK BRO-7389 — Root cause: first pass keeps getting no full text from nytimes (Off-Broadway, 3 shows in 30 days)",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7389/root-cause-first-pass-keeps-getting-no-full-text-from-nytimes-off"
+      "title": "FAILED BRO-8653 — Recheck star-vs-score health row cleared (follow-up to BRO-8320)",
+      "detail": "[check-health-row-absent] FAIL: \"Quality: star-vs-score mismatch\" still listed in the 2026-12-05T10:40:28.541Z health snapshot",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8653/recheck-star-vs-score-health-row-cleared-follow-up-to-bro-8320"
     },
     {
-      "title": "STUCK BRO-7102 — Main stays red too long: escalation that dispatches, auto-revert of breaking landings, per-spec E2E signatures, deduped filing, cause tags",
+      "title": "STUCK BRO-8565 — Data audit failing: Run autoclear-vs-ensemble corpus test (needs review-texts)",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7102/main-stays-red-too-long-escalation-that-dispatches-auto-revert-of"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8565/data-audit-failing-run-autoclear-vs-ensemble-corpus-test-needs-review"
     },
     {
-      "title": "STUCK BRO-8739 — P1: review-text backlog needs a full link-search sweep (2,123 of 2,685 older reviews never searched; nightly pace = 30+ nights before any can be closed)",
+      "title": "STUCK BRO-8465 — commercial-pending-moulin-rouge — recoupment claim needs review",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8739/p1-review-text-backlog-needs-a-full-link-search-sweep-2123-of-2685"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8465/commercial-pending-moulin-rouge-recoupment-claim-needs-review"
     },
     {
-      "title": "STUCK BRO-8730 — CANARY: touch data/audit/canary-2026-12-03.marker",
+      "title": "STUCK BRO-8377 — BSC Daily: 289 review files were ingested with no caller recorded",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8730/canary-touch-dataauditcanary-2026-12-03marker"
-    },
-    {
-      "title": "STUCK BRO-8716 — StubHub price refresh: 8 of 15 shows fail on redirected links; Oliver link points at a band",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8716/stubhub-price-refresh-8-of-15-shows-fail-on-redirected-links-oliver"
-    },
-    {
-      "title": "STUCK BRO-8640 — City hub audit chicago-il 2026-W49: 2 new finding(s)",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8640/city-hub-audit-chicago-il-2026-w49-2-new-findings"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8377/bsc-daily-289-review-files-were-ingested-with-no-caller-recorded"
     }
   ],
-  "moreCount": 4
+  "moreCount": 8
 }
