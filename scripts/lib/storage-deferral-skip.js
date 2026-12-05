@@ -12,11 +12,10 @@
  *
  * Tests that build real checkouts call skipForStorageDeferral(t, x) on the
  * thrown error, the spawnSync result, or the makeVerifyCmdEvidence result. It
- * skips (with the budget's own message) only when the budget did not grant the
- * reservation: a "Storage deferred" refusal, or any BSC_DISK_PRESSURE error
- * (mac-storage-budget.js also wraps a timed-out or crashed budget CLI in that
- * code; still host state, not the code under test). Anything else returns
- * false and the test asserts as before. Linux CI never enrols, so CI
+ * skips (with the budget's own message) only on the explicit "Storage
+ * deferred:" capacity refusal. Other BSC_DISK_PRESSURE errors (budget CLI
+ * crashed or timed out) and anything else return false and the test asserts
+ * as before. Linux CI never enrols, so CI
  * coverage is unchanged.
  */
 
@@ -24,11 +23,11 @@ const DEFERRED = /Storage deferred:[^\n]*/;
 
 function storageDeferralDetail(x) {
   if (!x) return null;
-  if (typeof x === 'string') return (x.match(DEFERRED) || [null])[0];
-  if (x.code === 'BSC_DISK_PRESSURE') return String(x.message || 'BSC_DISK_PRESSURE');
-  if (x.verdict === 'verify-cmd-disk-pressure') return String(x.reason || x.verdict);
-  if (x.stderr) return (String(x.stderr).match(DEFERRED) || [null])[0];
-  return null;
+  // Only the budget's explicit capacity refusal. A BSC_DISK_PRESSURE error without
+  // it (budget CLI crashed, timed out, bad token) stays red: that is a broken budget.
+  const text = typeof x === 'string' ? x
+    : [x.message, x.stderr, x.verdict === 'verify-cmd-disk-pressure' ? x.reason : ''].filter(Boolean).map(String).join('\n');
+  return (text.match(DEFERRED) || [null])[0];
 }
 
 function skipForStorageDeferral(t, x) {

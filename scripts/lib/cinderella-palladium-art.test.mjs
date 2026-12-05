@@ -33,13 +33,15 @@ test('Palladium Cinderella row does not record the English National Ballet art a
 });
 
 test('Palladium Cinderella poster and thumbnail files are not the English National Ballet art', (t) => {
+  const hidden = [];
   for (const f of ['poster.jpg', 'thumbnail.jpg']) {
     const p = path.join(dir, f);
     // BRO-8815: a sparse job checkout omits public/images/shows/; absent-because-sparse proves nothing.
-    if (isPathHiddenBySparseCheckout(p)) { t.skip(`${f} is outside this sparse checkout (git sparse-checkout disable to check it)`); return; }
+    if (isPathHiddenBySparseCheckout(p)) { hidden.push(f); continue; }
     assert.ok(fs.existsSync(p), `${f} exists`);
     assert.ok(!WRONG_PRODUCTION_HASHES.has(md5(p)), `${f} is the wrong-production ENB image`);
   }
+  if (hidden.length) t.skip(`${hidden.join(', ')} outside this sparse checkout (git sparse-checkout disable to check)`);
 });
 
 test('the ENB hashes stay in the shared rejected-images list (re-fetch choke point)', () => {

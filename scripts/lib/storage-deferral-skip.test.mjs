@@ -15,12 +15,14 @@ test('storageDeferralDetail: recognises the budget refusal in each shape a test 
   const thrown = Object.assign(new Error('Storage deferred: 19.3 GiB free, 23.0 GiB needed'), { code: 'BSC_DISK_PRESSURE' });
   assert.match(storageDeferralDetail(thrown), /^Storage deferred: 19\.3 GiB free/);
   assert.equal(storageDeferralDetail({ stderr: 'Error: Storage deferred: 2 GiB free\n    at x' }), 'Storage deferred: 2 GiB free');
-  assert.equal(storageDeferralDetail({ verdict: 'verify-cmd-disk-pressure', reason: 'deferred' }), 'deferred');
+  assert.equal(storageDeferralDetail({ verdict: 'verify-cmd-disk-pressure', reason: 'Verification deferred until the Mac has room: Storage deferred: 3 GiB free' }), 'Storage deferred: 3 GiB free');
   assert.equal(storageDeferralDetail('Storage deferred: 1 GiB'), 'Storage deferred: 1 GiB');
 });
 
 test('storageDeferralDetail: anything else is a real result, never skipped', () => {
-  for (const x of [null, undefined, new Error('Command failed'), { stderr: 'fatal: lock' }, { verdict: 'own-verify-failed', reason: 'x' }, { stdout: '{}', stderr: '' }, 'fail']) {
+  const crashed = Object.assign(new Error('Storage reservation did not return a token'), { code: 'BSC_DISK_PRESSURE' });
+  const timedOut = Object.assign(new Error('spawnSync /usr/bin/python3 ETIMEDOUT'), { code: 'BSC_DISK_PRESSURE' });
+  for (const x of [crashed, timedOut, { verdict: 'verify-cmd-disk-pressure', reason: 'Verification deferred until the Mac has room: ETIMEDOUT' }, null, undefined, new Error('Command failed'), { stderr: 'fatal: lock' }, { verdict: 'own-verify-failed', reason: 'x' }, { stdout: '{}', stderr: '' }, 'fail']) {
     assert.equal(storageDeferralDetail(x), null, JSON.stringify(x));
   }
 });
@@ -30,7 +32,7 @@ test('skipForStorageDeferral: skips with the budget message, returns false other
   const t = { skip: (m) => calls.push(m) };
   assert.equal(skipForStorageDeferral(t, new Error('boom')), false);
   assert.equal(calls.length, 0);
-  assert.equal(skipForStorageDeferral(t, { code: 'BSC_DISK_PRESSURE', message: 'Storage deferred: 1 GiB' }), true);
+  assert.equal(skipForStorageDeferral(t, Object.assign(new Error('Storage deferred: 1 GiB'), { code: 'BSC_DISK_PRESSURE' })), true);
   assert.match(calls[0], /disk budget refused a fixture checkout \(Storage deferred: 1 GiB\)/);
 });
 

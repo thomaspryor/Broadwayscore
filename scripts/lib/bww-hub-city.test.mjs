@@ -97,3 +97,25 @@ test('BRO-8643: new-hampshire hub on a San Diego show is a mismatch', () => {
   assert.equal(hubCityMatchesShow(url, show).verdict, 'mismatch');
   assert.equal(hubCityMatchesShow(url, { ...show, city: 'portsmouth-nh', venue: 'Seacoast Repertory Theatre, Portsmouth, NH' }).verdict, 'match');
 });
+
+// BRO-8815: germany was first added as ['DE'], which is Delaware: a Wilmington, DE show holding a /germany/
+// review read as a match and shouldReleaseWrongCityHub would lift its flag. Class guard: no hub outside the
+// US/Canada may use a code that showRegionCodes reads as a US state or Canadian province.
+const NON_NORTH_AMERICAN_HUBS = ['westend', 'scotland', 'sydney', 'uk-regional', 'australia-melbourne', 'new-zealand', 'philippines', 'japan', 'belgium', 'austria', 'germany'];
+test('non-North-American hubs never use a code that a US state or Canadian province slug produces', () => {
+  for (const hub of NON_NORTH_AMERICAN_HUBS) {
+    assert.ok(h.HUB_REGIONS[hub], `${hub} has a row`);
+    for (const code of h.HUB_REGIONS[hub]) {
+      if (code === 'GB' || code === 'AU') continue; // country codes showRegionCodes emits on purpose
+      const read = h.showRegionCodes({ city: `somewhere-${code.toLowerCase()}`, venue: `Theatre, ${code}` });
+      assert.deepEqual(read, [], `${hub}: ${code} is read as a US/Canadian region`);
+    }
+  }
+});
+test('a /germany/ review on a Delaware or Boston regional show is a mismatch, never a match', () => {
+  const G = 'https://www.broadwayworld.com/germany/article/Review-DISNEYS-THE-LION-KING-at-Stage-Theater-im-Hafen-20261203';
+  assert.equal(h.hubCityMatchesShow(G, { market: 'regional', city: 'wilmington-de', venue: 'The Playhouse, Wilmington, DE' }).verdict, 'mismatch');
+  assert.equal(h.hubCityMatchesShow(G, watertown).verdict, 'mismatch');
+  const flagged = { url: G, wrongProduction: true, wrongProductionReason: h.WRONG_CITY_HUB_REASON };
+  assert.equal(h.shouldReleaseWrongCityHub(flagged, { market: 'regional', city: 'wilmington-de' }), false);
+});
