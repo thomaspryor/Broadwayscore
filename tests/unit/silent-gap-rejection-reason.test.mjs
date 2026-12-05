@@ -23,7 +23,7 @@ const SHOW = { id: 'trainspotting-the-musical-west-end-2026', category: 'west-en
 
 const base = {
   outletId: 'broadwayworld',
-  url: 'https://www.broadwayworld.com/x',
+  url: 'https://www.broadwayworld.com/westend/article/Review-TRAINSPOTTING-20260701',
   fullText: 'x'.repeat(2000),
   contentTier: 'complete',
   textFetchedAt: '2026-08-01T00:00:00Z',
