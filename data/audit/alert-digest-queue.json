@@ -322,5 +322,19 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-05T19:12:13.181Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-8810",
+    "title": "Watchdog parked #linear:BRO-8810 — redispatch never produced a launch",
+    "description": "Watchdog: card \"P1: URL_FIND calls a source 'down' when it is really blocking us or needs login; confirm via a second IP before saying down (all six methods)\" was claimed for redispatch at 2026-12-05T17:17:23.901Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-8810), then re-arm with node scripts/linear-next.js --id BRO-8810 --force once fixed.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-05T19:18:20.707Z"
   }
 ]
