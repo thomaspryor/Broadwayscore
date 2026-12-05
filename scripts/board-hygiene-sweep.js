@@ -4,8 +4,9 @@
  *   node scripts/board-hygiene-sweep.js [--prose] [--logs] [--age]   (none = all three) dry run: prints the plan
  *   node scripts/board-hygiene-sweep.js --apply [...]                  writes it through linear-brain.js update
  * `--age --apply` moves VERIFY-bearing Backlog cards to Todo and posts a dated AGE-SWEEP-RECONFIRMED comment on the rest
- * (so each card shows up again after 30 days). It never closes an old card: that is a per-card call. The monthly workflow
- * is report-only and never passes --apply.
+ * (so each card shows up again after 30 days). It never closes an old card: that is a per-card call.
+ * BRO-8796: board-hygiene-report.yml runs it weekly with --apply. --cap=N (default 20) bounds the writes a run, cards
+ * claimed in the last 6h are left alone, and the repo var BOARD_HYGIENE_APPLY=off turns --apply into a dry run.
  */
 'use strict';
 require('./lib/cli-help').exitOnHelp(module);
@@ -28,19 +29,25 @@ function renderReport({ prose, logs, age }, nowMs) {
 
 async function main() {
   const argv = process.argv.slice(2);
-  const apply = argv.includes('--apply');
+  const capArg = argv.find((a) => a.startsWith('--cap='));
+  const cap = capArg ? Number(capArg.slice(6)) : h.APPLY_CAP;
+  if (!Number.isInteger(cap) || cap < 0 || cap > 100) throw new Error('--cap must be an integer 0..100');
+  const apply = argv.includes('--apply') && h.applyEnabled(process.env);
+  if (argv.includes('--apply') && !apply) console.log('board-hygiene-sweep: BOARD_HYGIENE_APPLY=off, dry run only');
   const only = ['--prose', '--logs', '--age'].filter((f) => argv.includes(f));
   const want = (f) => only.length === 0 || only.includes(f);
   const { graphql } = require('./lib/linear-client.js');
   const cards = await bc.fetchOpenBoard({ graphql });
   const nowMs = Date.now();
-  const plan = {
+  const full = {
     prose: want('--prose') ? h.planProseStamps(cards, nowMs) : [],
     logs: want('--logs') ? h.planMachineLogs(cards) : [],
     age: want('--age') ? h.planAgeSweep(cards, nowMs) : { dispatch: [], needsVerify: [], reconfirm: [], skipped: [] },
   };
-  console.log(renderReport(plan, nowMs));
+  console.log(renderReport(full, nowMs));
   if (!apply) return;
+  const { plan, held } = h.limitWrites(full, cards, { nowMs, cap });
+  for (const x of held) console.log(`held ${x.identifier} (${x.why})`);
   let failed = 0;
   const run = (label, id, args) => { const r = update(id, args); console.log(`${r.status === 0 ? 'ok  ' : 'FAIL'} ${label} ${id}`); if (r.status !== 0) { failed++; console.error(String(r.stderr).split('\n')[0]); } };
   for (const p of plan.prose) run('stamp', p.identifier, ['--comment', `RECHECK-AFTER: ${p.date}\nAuto-stamped (BRO-6857): the park reason waits on time written in words ("${p.reason}"), which nothing resumes. The nightly recheck looks again on this date.`]);

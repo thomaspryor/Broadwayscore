@@ -44,11 +44,13 @@ test('the rows nothing applies to are exactly KNOWN_GAPS (ratchet both ways)', (
 
 test('gapsOf: a row with only report-only or planned handlers is a gap; one apply handler covers it', () => {
   const cats = [
-    { key: 'a', handlers: ['board-hygiene-sweep'] },
-    { key: 'b', handlers: ['board-hygiene-sweep', 'board-hygiene-sweep'] },
+    { key: 'a', handlers: ['r'] },
+    { key: 'b', handlers: ['r', 'r'] },
     { key: 'c', handlers: [] },
-    { key: 'd', handlers: ['board-hygiene-sweep', 'owner-hold-sweep'] },
+    { key: 'd', handlers: ['r', 'w'] },
     { key: 'e' },
+    { key: 'f', handlers: ['unknown-id'] },
   ];
-  assert.deepEqual(gapsOf(cats), ['a', 'b', 'c', 'e']);
+  // Every real row applies since BRO-8796, so the report-only case uses a stand-in table.
+  assert.deepEqual(gapsOf(cats, { r: { mode: 'report-only' }, w: { mode: 'apply' } }), ['a', 'b', 'c', 'e', 'f']);
 });

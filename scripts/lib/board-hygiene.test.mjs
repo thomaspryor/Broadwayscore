@@ -54,3 +54,26 @@ test('review fixes: a title alone never closes a card; a decision-needed card is
   const held = { identifier: 'BRO-2', title: 'x', description: 'VERIFY: node --test a.mjs\nDECISION NEEDED: owner pick', state: { name: 'Backlog' }, priority: 2, createdAt: '2026-08-01T00:00:00Z' };
   assert.equal(h.planAgeSweep([held], NOW).dispatch.length, 0);
 });
+
+// BRO-8796: the weekly --apply run is capped, skips freshly claimed cards, and has a kill switch.
+test('limitWrites: cap in priority order, fresh claims held, old claims written', () => {
+  const fresh = card({ comments: { nodes: [{ body: 'Claimed by https://claude.ai/code/session_x', createdAt: '2026-11-02T09:00:00Z' }] } });
+  const old = card({ comments: { nodes: [{ body: 'Claimed by https://claude.ai/code/session_y', createdAt: '2026-10-01T09:00:00Z' }] } });
+  const others = [card(), card(), card()];
+  const cards = [fresh, old, ...others];
+  const row = (c) => ({ identifier: c.identifier, title: 't', reason: 'r' });
+  const plan = { prose: [row(fresh), row(old)], logs: [row(others[0])], age: { dispatch: [row(others[1])], needsVerify: [], reconfirm: [row(others[2])], skipped: [] } };
+  const { plan: out, held } = h.limitWrites(plan, cards, { nowMs: NOW, cap: 3 });
+  assert.deepEqual(out.prose.map((r) => r.identifier), [old.identifier]);
+  assert.deepEqual(out.logs.map((r) => r.identifier), [others[0].identifier]);
+  assert.deepEqual(out.age.dispatch.map((r) => r.identifier), [others[1].identifier]);
+  assert.deepEqual(out.age.reconfirm, []);
+  assert.deepEqual(held, [{ identifier: fresh.identifier, why: 'claimed-recently' }, { identifier: others[2].identifier, why: 'cap-reached' }]);
+  assert.equal(h.limitWrites(plan, cards, { nowMs: NOW, cap: 0 }).plan.logs.length, 0);
+});
+
+test('applyEnabled: only an explicit off value disarms', () => {
+  assert.equal(h.applyEnabled({}), true);
+  assert.equal(h.applyEnabled({ BOARD_HYGIENE_APPLY: '' }), true);
+  for (const v of ['off', 'false', '0', 'No']) assert.equal(h.applyEnabled({ BOARD_HYGIENE_APPLY: v }), false);
+});

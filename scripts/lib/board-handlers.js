@@ -82,14 +82,15 @@ const HANDLERS = {
   },
   'board-hygiene-sweep': {
     script: 'scripts/board-hygiene-sweep.js', workflow: '.github/workflows/board-hygiene-report.yml',
-    invocation: 'node scripts/board-hygiene-sweep.js |', mode: 'report-only', armBy: '2026-12-12',
-    does: 'monthly report of prose date-waits and old Backlog cards; never writes (BRO-8796 arms it with a cap and a kill switch)',
+    invocation: 'node scripts/board-hygiene-sweep.js --apply --cap=20 |', mode: 'apply',
+    mustContain: ['BOARD_HYGIENE_APPLY: ${{ vars.BOARD_HYGIENE_APPLY }}'],
+    does: 'weekly: stamps RECHECK-AFTER on prose date-waits, cancels routine audit logs, moves VERIFY-bearing 30-day-old Backlog to Todo and reconfirms the rest; max 20 writes, skips cards claimed in 6h; kill switch vars.BOARD_HYGIENE_APPLY=off (BRO-6857, BRO-8796)',
   },
   'llm-triage': {
     script: 'scripts/llm-triage.js', workflow: '.github/workflows/data-health-check.yml',
     invocation: 'node scripts/llm-triage.js --queue --cap=10 --ask --apply --deadline-min=8 --ledger=data/audit/llm-triage.jsonl', mode: 'apply',
     mustContain: ['LLM_TRIAGE_APPLY: ${{ vars.LLM_TRIAGE_APPLY }}'],
-    does: 'nightly: reads up to 10 cards in its rows (7-day cooldown), appends nominations to data/audit/llm-triage.jsonl, and moves release verdicts in parked-other/other to Todo (max 3 a night, guards in scripts/lib/llm-triage-apply.js; kill switch vars.LLM_TRIAGE_APPLY=off). Closes and questions stay nominations (BRO-7139, BRO-8796)',
+    does: 'nightly: reads up to 10 cards in its rows (7-day cooldown), appends nominations to data/audit/llm-triage.jsonl, and moves release verdicts in parked-other/parked-no-reason/other to Todo (max 3 a night, guards in scripts/lib/llm-triage-apply.js; kill switch vars.LLM_TRIAGE_APPLY=off). Closes and questions stay nominations (BRO-7139, BRO-8796)',
   },
 };
 
@@ -98,8 +99,6 @@ const HANDLERS = {
 const KNOWN_GAPS = {
   'dated-past-failed': { card: 'BRO-8797', armBy: '2026-12-19', why: 'recheck failures are reported only; W3 recheck levels route them' },
   'parked-real-block': { card: 'BRO-8796', armBy: '2026-12-19', why: 'waits on a password, money or a device; owner-hold-sweep morning questions (max 3 a day)' },
-  'parked-no-reason': { card: 'BRO-8796', armBy: '2026-12-12', why: 'only the monthly report-only age sweep sees it; arming board-hygiene-sweep' },
-  'parked-prose-wait': { card: 'BRO-8796', armBy: '2026-12-12', why: 'only the monthly report-only sweep stamps these; arming board-hygiene-sweep' },
   'app-repo': { card: 'BRO-8796', armBy: '2026-12-19', why: 'iPhone-app cards: a cloud session can read the app repo but its push is refused; needs an owner permission or the Mac lane' },
 };
 

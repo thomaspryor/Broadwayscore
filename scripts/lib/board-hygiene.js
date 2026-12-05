@@ -101,4 +101,46 @@ function planAgeSweep(cards, nowMs, { verifyOf = (c) => (/^\s*VERIFY:\s*(\S.*)$/
   return out;
 }
 
-module.exports = { planProseStamps, planMachineLogs, planAgeSweep, waitEnd, lastReconfirm, AGE_DAYS, KEEP_RE };
+// BRO-8796: the weekly --apply run. At most APPLY_CAP writes a run, never a card claimed in the last
+// CLAIM_FRESH_HOURS (one writer per card), and the repo var BOARD_HYGIENE_APPLY=off keeps it a dry run.
+const APPLY_CAP = 20;
+const CLAIM_FRESH_HOURS = 6;
+
+/** PURE. Whether this run may write. Only an explicit off value disarms. */
+function applyEnabled(env = process.env) {
+  return !/^(off|false|0|no)$/i.test(String(env.BOARD_HYGIENE_APPLY || '').trim());
+}
+
+/**
+ * PURE. Trim a plan to what one --apply run may write: drop cards with a fresh claim, then keep at
+ * most `cap` writes in priority order (prose stamps and log closes first, then age dispatch, then
+ * reconfirm comments). Returns { plan, held: [{identifier, why}] } with the same plan shape.
+ */
+function limitWrites(plan, cards, { nowMs, cap = APPLY_CAP } = {}) {
+  const { latestClaimComment } = require('./claim-holder-guard.js');
+  const byId = new Map((cards || []).map((c) => [c.identifier, c]));
+  const held = [];
+  const claimedRecently = (id) => {
+    const c = byId.get(id);
+    const nodes = (c && c.comments && c.comments.nodes) || [];
+    const claim = latestClaimComment(nodes);
+    const at = claim && Date.parse(claim.createdAt);
+    return Number.isFinite(at) && nowMs - at < CLAIM_FRESH_HOURS * 3600000;
+  };
+  let left = Math.max(0, cap);
+  const take = (rows) => rows.filter((r) => {
+    if (claimedRecently(r.identifier)) { held.push({ identifier: r.identifier, why: 'claimed-recently' }); return false; }
+    if (left <= 0) { held.push({ identifier: r.identifier, why: 'cap-reached' }); return false; }
+    left -= 1;
+    return true;
+  });
+  const prose = take(plan.prose || []);
+  const logs = take(plan.logs || []);
+  const age = plan.age || { dispatch: [], needsVerify: [], reconfirm: [], skipped: [] };
+  const dispatch = take(age.dispatch || []);
+  const needsVerify = take(age.needsVerify || []);
+  const reconfirm = take(age.reconfirm || []);
+  return { plan: { prose, logs, age: { ...age, dispatch, needsVerify, reconfirm } }, held };
+}
+
+module.exports = { planProseStamps, planMachineLogs, planAgeSweep, waitEnd, lastReconfirm, AGE_DAYS, KEEP_RE, APPLY_CAP, CLAIM_FRESH_HOURS, applyEnabled, limitWrites };
