@@ -42503,13 +42503,13 @@
       "firstSeen": "2026-11-11T15:05:44.026Z",
       "incidentOpenedAt": "2026-12-04T17:33:56.314Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-04T21:27:20.138Z",
+      "lastSeen": "2026-12-05T13:42:29.179Z",
       "lastNotifiedAt": "2026-12-04T17:33:56.314Z",
       "lastSurfacedAt": "2026-12-04T17:33:56.314Z",
       "notifyCount": 8,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-7373-cost": {
       "status": "open",
@@ -49576,13 +49576,13 @@
       "firstSeen": "2026-11-23T14:53:31.566Z",
       "incidentOpenedAt": "2026-11-23T14:53:31.566Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-04T21:27:20.177Z",
+      "lastSeen": "2026-12-05T13:42:29.231Z",
       "lastNotifiedAt": "2026-12-04T17:33:56.355Z",
       "lastSurfacedAt": "2026-12-04T17:33:56.355Z",
       "notifyCount": 11,
       "cardId": null,
       "linearIdentifier": "BRO-8344",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-8150-fn-size-guard": {
       "status": "resolved",
@@ -53416,13 +53416,13 @@
       "firstSeen": "2026-11-30T21:59:24.931Z",
       "incidentOpenedAt": "2026-11-30T21:59:24.931Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-04T21:27:19.962Z",
+      "lastSeen": "2026-12-05T13:42:29.037Z",
       "lastNotifiedAt": "2026-12-04T17:33:56.097Z",
       "lastSurfacedAt": "2026-12-03T10:50:27.410Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": "BRO-8724",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "tour-page-audit:stops-after-closing": {
       "status": "resolved",
@@ -53680,13 +53680,13 @@
       "firstSeen": "2026-12-01T11:13:53.851Z",
       "incidentOpenedAt": "2026-12-01T11:13:53.851Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-04T21:27:19.624Z",
+      "lastSeen": "2026-12-05T13:42:28.770Z",
       "lastNotifiedAt": "2026-12-04T17:33:49.301Z",
       "lastSurfacedAt": "2026-12-04T17:33:49.301Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": "BRO-8777",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "pending-unrecoverable:the-jungle-book-west-end-2026": {
       "status": "resolved",
@@ -54667,13 +54667,13 @@
       "firstSeen": "2026-12-03T04:10:31.087Z",
       "incidentOpenedAt": "2026-12-03T04:10:31.087Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-04T21:27:20.156Z",
+      "lastSeen": "2026-12-05T13:42:29.205Z",
       "lastNotifiedAt": "2026-12-04T17:33:56.334Z",
       "lastSurfacedAt": "2026-12-04T17:33:56.334Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land-preexisting:tests/unit/serp-discovery-backfill.test.mjs::rosie-odonnell-common-knowledge-off-broadway-2026 keeps#3449a5b695": {
       "status": "open",
@@ -55046,13 +55046,12 @@
       "firstSeen": "2026-12-04T05:49:35.336Z",
       "incidentOpenedAt": "2026-12-04T05:49:35.336Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-04T21:27:19.599Z",
-      "lastNotifiedAt": "2026-12-04T05:49:35.336Z",
-      "lastSurfacedAt": "2026-12-04T05:49:35.336Z",
-      "notifyCount": 1,
+      "lastSeen": "2026-12-05T13:42:28.741Z",
+      "lastNotifiedAt": "2026-12-05T13:42:28.741Z",
+      "lastSurfacedAt": "2026-12-05T13:42:28.741Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 3
+      "linearIdentifier": null
     },
     "land:land/codex-bro-8750": {
       "status": "open",
@@ -55359,6 +55358,20 @@
       "lastSeen": "2026-12-05T11:37:00.188Z",
       "lastNotifiedAt": "2026-12-05T11:37:00.188Z",
       "lastSurfacedAt": "2026-12-05T11:37:00.188Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "live-data-test:scripts/audit-self-contradictory-clear-drained.test.mjs::no zero-score-impact self-contradictory-clear remains undrained (BRO-185)": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: no zero-score-impact self-contradictory-clear remains undrained (BRO-185) (scripts/audit-self-contradictory-clear-drained.test.mjs)",
+      "firstSeen": "2026-12-05T13:42:28.694Z",
+      "incidentOpenedAt": "2026-12-05T13:42:28.694Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-05T13:42:28.694Z",
+      "lastNotifiedAt": "2026-12-05T13:42:28.694Z",
+      "lastSurfacedAt": "2026-12-05T13:42:28.694Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
