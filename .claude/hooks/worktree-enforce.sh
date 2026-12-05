@@ -46,10 +46,8 @@ if printf '%s' "$input" | grep -qE '"tool_name" *: *"mcp__(Claude_Code_Remote|cl
   fi
   exit 0
 fi
-# BRO-8468 item 10: a child worker that sent @parent a PARTIAL/BLOCKED REPORT-BACK makes no more edits, commits, pushes
-# or sessions until a new message arrives. Logic in scripts/lib/session-fanout-guards.mjs (budgeted, fails open).
-# WORKTREE_ENFORCE_DISABLE does not disable this guard; use SESSION_FANOUT_REPORT_DISABLE.
-# Check for a child before launching Node to parse a parent's transcript on every tool call.
+# BRO-8468 item 10: after PARTIAL/BLOCKED REPORT-BACK, no mutations until a new message; pre-check child markers before Node.
+# Budgeted, fail-open logic: scripts/lib/session-fanout-guards.mjs. WORKTREE_ENFORCE_DISABLE does not apply; SESSION_FANOUT_REPORT_DISABLE does.
 if [ "${SESSION_FANOUT_DISABLE:-0}" != "1" ] && [ "${SESSION_FANOUT_REPORT_DISABLE:-0}" != "1" ] && command -v node >/dev/null 2>&1; then
   _t="$(printf '%s' "$input" | sed -n 's/.*"transcript_path" *: *"\([^"]*\)".*/\1/p' | head -1)"
   if [ -n "$_t" ] && { [ -n "${CLAUDE_PARENT_SESSION_ID:-}${PARENT_SESSION_ID:-}" ] || grep -q 'BUDGET:' "$_t" 2>/dev/null; } && grep -q '__send_message"' "$_t" 2>/dev/null && grep -qE 'REPORT-BACK BRO-[0-9]' "$_t" 2>/dev/null; then
