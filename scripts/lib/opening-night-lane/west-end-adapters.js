@@ -91,7 +91,7 @@ function requireKnownOutletRows(candidates, pageUrl, name) {
 
 /** A round-up page dated near this opening, else null (another production's page under the same title). */
 function datedNear(html, show) {
-  return discovery.pageDatedNear(html, show && show.openingDate);
+  return discovery.pageDatedNear(html, show);
 }
 
 /**
@@ -136,7 +136,7 @@ function wetRoundupAdapter() {
         return [];
       }
       const { rows, post } = found;
-      const dated = post.date && Math.abs(Date.parse(post.date) - Date.parse(String(show.openingDate || '').slice(0, 10))) <= 7 * 86400e3;
+      const dated = post.date && discovery.pageDatedNear(`<meta property="article:published_time" content="${String(post.date).replace(/"/g, '')}">`, show);
       if (!dated) return [];
       const via = post.link || 'https://www.westendtheatre.com/';
       return requireKnownOutletRows(rowCandidates(rows, via, 'westEndTheatreExcerpt'), via, 'wet-roundup');

@@ -541,7 +541,7 @@ function bwwRoundupAdapter({ homeUrl = 'https://www.broadwayworld.com/', discove
     for (const page of pages.filter((p) => !refused.has(p)).slice(0, BWW_DISCOVER_MAX_PAGES)) {
       let html = '';
       try { html = await fetchText(page); } catch { continue; }
-      if (pageDatedNear(html, show.openingDate)) { found = page; return { page, html }; }
+      if (pageDatedNear(html, show)) { found = page; return { page, html }; }
       if (html && extractPublishDate(html)) refused.add(page);
     }
     skipSection = !skipSection && !!res && res.via === 'section';
@@ -562,7 +562,7 @@ function bwwRoundupAdapter({ homeUrl = 'https://www.broadwayworld.com/', discove
         const stored = storedBwwRoundup(show);
         if (stored && !refusedStored.has(stored)) {
           const storedHtml = await fetchText(stored);
-          if (pageDatedNear(storedHtml, show.openingDate)) { roundup = stored; html = storedHtml; } else refusedStored.add(stored);
+          if (pageDatedNear(storedHtml, show)) { roundup = stored; html = storedHtml; } else refusedStored.add(stored);
         }
       }
       if (!roundup) {
@@ -587,11 +587,19 @@ function storedBwwRoundup(show) {
 // production's page under the same title is otherwise indistinguishable (BRO-6872 review: other-desert-cities-2026
 // resolved to DTLI's 2011 page). Its cited links are admitted with no per-link date check, so this is the only guard.
 const FALLBACK_PAGE_MAX_DAYS = 7;
-function pageDatedNear(html, openingDate, maxDays = FALLBACK_PAGE_MAX_DAYS) {
-  const open = Date.parse(String(openingDate || '').slice(0, 10));
-  if (!Number.isFinite(open)) return false;
+// BRO-8782: a press night can be embargoed up to 30 days after openingDate (press-night-embargo.js), and the page is
+// published when reviews drop, so the window is anchored on the show's press night as well as its openingDate.
+// `anchor` is a date string, a list of them, or a show object ({ openingDate, reviewEmbargoAt, ... }).
+function pageDatedNear(html, anchor, maxDays = FALLBACK_PAGE_MAX_DAYS) {
+  let days = anchor;
+  if (anchor && typeof anchor === 'object' && !Array.isArray(anchor)) {
+    days = [anchor.openingDate];
+    try { days.push(require('../press-night-embargo').pressNightDate(anchor)); } catch { /* openingDate alone */ }
+  }
+  const opens = [].concat(days).map((d) => Date.parse(String(d || '').slice(0, 10))).filter(Number.isFinite);
+  if (!opens.length) return false;
   const when = Date.parse(extractPublishDate(html) || '');
-  return Number.isFinite(when) && Math.abs(when - open) <= maxDays * 86400e3;
+  return Number.isFinite(when) && opens.some((open) => Math.abs(when - open) <= maxDays * 86400e3);
 }
 
 const DTLI_SLUG_SUFFIX = /^-(?:\d{1,2}|bway|broadway|\d{4})$/;
@@ -662,7 +670,7 @@ function dtliAdapter({ homeUrl = 'https://didtheylikeit.com/', findInSitemap } =
     for (const page of pages.filter((p) => !refused.has(p)).slice(0, DTLI_SITEMAP_MAX_PAGES)) {
       let html = '';
       try { html = await fetchText(page); } catch { continue; }
-      if (pageDatedNear(html, show.openingDate)) { found = { page, html }; return found; }
+      if (pageDatedNear(html, show)) { found = { page, html }; return found; }
       if (html && extractPublishDate(html)) refused.add(page);
     }
     return null;
