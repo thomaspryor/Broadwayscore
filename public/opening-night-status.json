@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T05:50:42.420Z",
+  "generatedAt": "2026-12-05T08:54:21.389Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -1612,27 +1612,27 @@
       "status": "open",
       "slug": "kilgallen-off-broadway",
       "thumbnail": "/images/shows/kilgallen-off-broadway-2026/thumbnail.webp",
-      "siteScore": 53.54,
-      "liveScore": 54,
-      "scoreDrift": 0.46000000000000085,
+      "siteScore": 49.77,
+      "liveScore": 50,
+      "scoreDrift": 0.22999999999999687,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 6,
+      "total": 7,
       "t1": 0,
-      "t2": 4,
+      "t2": 5,
       "t3": 2,
       "positive": 1,
       "mixed": 2,
-      "negative": 3,
+      "negative": 4,
       "readiness": {
         "ready": false,
         "reasons": [
-          "6/12 total",
+          "7/12 total",
           "T1:0/3",
-          "hi-conf:5/8"
+          "hi-conf:6/8"
         ],
-        "highConfidence": 5,
+        "highConfidence": 6,
         "thresholds": {
           "minReviews": 12,
           "minT1": 3,
@@ -1773,10 +1773,6 @@
         },
         {
           "name": "Slant Magazine",
-          "isDualMarket": false
-        },
-        {
-          "name": "Lighting & Sound America",
           "isDualMarket": false
         },
         {
@@ -2071,6 +2067,18 @@
           "p": 1,
           "m": 2,
           "n": 3,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-05T08:54:21.389Z",
+          "rc": 7,
+          "s": 49.77,
+          "t1": 0,
+          "t2": 5,
+          "t3": 2,
+          "p": 1,
+          "m": 2,
+          "n": 4,
           "bc": "waiting"
         }
       ]
