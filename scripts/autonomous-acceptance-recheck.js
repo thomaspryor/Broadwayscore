@@ -212,7 +212,7 @@ function enforcementState(cfg, entries) {
 // routed before) go to ONE worker card. Shadow until RECHECK_ROUTE_FROM: the
 // ledger row says what it would have filed. Never throws: routing is a side
 // channel and must not cost the night's summary row.
-async function routeRealFailures({ runId, results, handedOff, held = [], sha = null, env = process.env, now = Date.now(), file = fileRouteBatch, coverIndex = null, maxBatches = 1, openIssues = null, append = appendRouteBatch, fold = null } = {}) {
+async function routeRealFailures({ runId, results, handedOff, held = [], sha = null, env = process.env, now = Date.now(), file = fileRouteBatch, coverIndex = null, maxBatches = 1, openIssues = null, append = appendRouteBatch, fold = null, ledgerPath = RECHECK_LEDGER_PATH } = {}) {
   try {
     const mode = routeMode({ env, now });
     if (mode.mode === 'off') { console.error('[recheck] routing off (RECHECK_ROUTE=off)'); return null; }
@@ -224,7 +224,7 @@ async function routeRealFailures({ runId, results, handedOff, held = [], sha = n
     const done = [...(handedOff || [])];
     let last = null;
     for (let i = 0; i < Math.max(1, maxBatches); i++) {
-      const batch = buildRouteBatch({ rows, handedOff: done, held, sha, ledgerEntries: ledger.readEntries(RECHECK_LEDGER_PATH).entries || [], now, coverIndex });
+      const batch = buildRouteBatch({ rows, handedOff: done, held, sha, ledgerEntries: ledger.readEntries(ledgerPath).entries || [], now, coverIndex });
       if (!batch.title) break;
       const cardIds = batch.cards.map((c) => c.cardId);
       let out = { filed: false, identifier: null, error: null };
@@ -237,7 +237,7 @@ async function routeRealFailures({ runId, results, handedOff, held = [], sha = n
         if (out && out.filed && out.description && Array.isArray(openIssues)) { const t = openIssues.find((x) => x.identifier === out.identifier); if (t) { t.description = out.description; t.__ours = true; } }
         if (!out || !out.filed) out = await file({ title: batch.title, body: batch.body });
       }
-      ledger.appendEntry({ event: 'recheck-route', runId, mode: mode.mode, filed: out.filed, ...(out.maybeFiled ? { maybeFiled: true } : {}), identifier: out.identifier, cardIds, overflow: batch.overflow, skipped: batch.skipped, note: mode.mode === 'shadow' ? `would file "${batch.title}" (${mode.why})` : out.filed ? `${out.appended ? 'appended to' : 'filed'} ${out.identifier}` : `route refused: ${out.error}` }, RECHECK_LEDGER_PATH);
+      ledger.appendEntry({ event: 'recheck-route', runId, mode: mode.mode, filed: out.filed, ...(out.maybeFiled ? { maybeFiled: true } : {}), identifier: out.identifier, cardIds, overflow: batch.overflow, skipped: batch.skipped, note: mode.mode === 'shadow' ? `would file "${batch.title}" (${mode.why})` : out.filed ? `${out.appended ? 'appended to' : 'filed'} ${out.identifier}` : `route refused: ${out.error}` }, ledgerPath);
       console.error(`[recheck] route (${mode.mode}): ${cardIds.length} card(s)${out.identifier ? ` -> ${out.identifier}` : ''}${out.error ? ` refused: ${out.error}` : ''}`);
       last = { mode: mode.mode, ...out, cardIds };
       if (mode.mode !== 'live' || !out.filed) break; // shadow/refused: do not loop on the same cards

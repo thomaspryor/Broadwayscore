@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -63,8 +64,7 @@ test('appendRouteBatch: a failed write reports not-filed so the caller files a n
 
 test('routeRealFailures (real function): appends when a free card exists, files new when none', async () => {
   const { routeRealFailures } = require('../autonomous-acceptance-recheck.js');
-  const ledgerPath = path.join(here, '..', '..', 'data', 'audit', 'autonomous-recheck-ledger.jsonl');
-  const before = fs.existsSync(ledgerPath) ? fs.readFileSync(ledgerPath) : null;
+  const ledgerPath = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'fold-test-')), 'ledger.jsonl');
   const mkRows = (a, b) => rows.slice(a, b).map((r) => ({ ...r }));
   try {
     const writes = [];
@@ -74,25 +74,25 @@ test('routeRealFailures (real function): appends when a free card exists, files 
     const env = { RECHECK_ROUTE_FROM: '2026-01-01' };
     // a free open batch card exists: append, no new card
     const free = issue('BRO-2', batchA);
-    const r1 = await routeRealFailures({ runId: 'fold-test-1', results: mkRows(4, 6), handedOff: [], env, now: NOW, file: fileNew, openIssues: [free], fold: deps });
+    const r1 = await routeRealFailures({ runId: 'fold-test-1', results: mkRows(4, 6), handedOff: [], env, now: NOW, file: fileNew, ledgerPath, openIssues: [free], fold: deps });
     assert.equal(r1.identifier, 'BRO-2');
     assert.deepEqual(fileCalls, []);
     assert.deepEqual(writes, ['u:BRO-2', 'c:BRO-2']);
     // the only open batch card is being worked: file new
     const working = issue('BRO-3', batchA, { state: 'In Progress' });
-    const r2 = await routeRealFailures({ runId: 'fold-test-2', results: mkRows(0, 2), handedOff: [], env, now: NOW, file: fileNew, openIssues: [working], fold: deps });
+    const r2 = await routeRealFailures({ runId: 'fold-test-2', results: mkRows(0, 2), handedOff: [], env, now: NOW, file: fileNew, ledgerPath, openIssues: [working], fold: deps });
     assert.equal(r2.identifier, 'BRO-NEW');
     assert.equal(fileCalls.length, 1);
     // no open card list at all (Linear fetch failed): file new, never throw
-    const r3 = await routeRealFailures({ runId: 'fold-test-3', results: mkRows(2, 4), handedOff: [], env, now: NOW, file: fileNew, openIssues: null, fold: deps });
+    const r3 = await routeRealFailures({ runId: 'fold-test-3', results: mkRows(2, 4), handedOff: [], env, now: NOW, file: fileNew, ledgerPath, openIssues: null, fold: deps });
     assert.equal(r3.identifier, 'BRO-NEW');
     // per-card dedupe intact: a card routed by r1 is not routed again
-    const r4 = await routeRealFailures({ runId: 'fold-test-4', results: mkRows(4, 6), handedOff: [], env, now: NOW, file: fileNew, openIssues: [free], fold: deps });
+    const r4 = await routeRealFailures({ runId: 'fold-test-4', results: mkRows(4, 6), handedOff: [], env, now: NOW, file: fileNew, ledgerPath, openIssues: [free], fold: deps });
     assert.equal(r4, null);
     const entries = fs.readFileSync(ledgerPath, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)).filter((e) => String(e.runId).startsWith('fold-test-'));
     assert.deepEqual(entries.filter((e) => e.event === 'recheck-route').map((e) => [e.runId, e.filed, e.identifier]), [['fold-test-1', true, 'BRO-2'], ['fold-test-2', true, 'BRO-NEW'], ['fold-test-3', true, 'BRO-NEW']]);
   } finally {
-    if (before === null) fs.rmSync(ledgerPath, { force: true }); else fs.writeFileSync(ledgerPath, before);
+    fs.rmSync(path.dirname(ledgerPath), { recursive: true, force: true });
   }
 });
 
