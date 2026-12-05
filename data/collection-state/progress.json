@@ -23,7 +23,18 @@
     "jumpers-off-west-end-2026/timeout-london--unknown.json",
     "pride-bridge-theatre-off-west-end-2026/bestoftheatre--milo-garth.json",
     "pride-bridge-theatre-off-west-end-2026/theatre-weekly--greg-stewart.json",
-    "a-christmas-carol-west-end-2026/stagetopage--unknown.json"
+    "a-christmas-carol-west-end-2026/stagetopage--unknown.json",
+    "the-afronauts-west-end-2026/theupcoming--sophia-moss.json",
+    "eurotrash-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
+    "eurotrash-off-west-end-2026/west-end-wilma--westendwilma.json",
+    "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+    "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/londontheatredirect--michael-worsley.json",
+    "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/west-end-wilma--westendwilma.json",
+    "desire-under-the-elms-off-west-end-2026/islingtontribune--lucy-popescu.json",
+    "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
+    "desire-under-the-elms-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
+    "desire-under-the-elms-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
+    "desire-under-the-elms-off-west-end-2026/westminsterextra--unknown.json"
   ],
   "failed": [
     "jack-and-the-beanstalk-off-west-end-2026/elementaltheatre--unknown.json",
@@ -31,7 +42,8 @@
     "the-jungle-book-west-end-2026/nytimes--unknown.json",
     "the-jungle-book-west-end-2026/londonlivinglarge--unknown.json",
     "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/telegraph--claire-allfree.json",
-    "peter-pan-off-west-end-2026/timeandleisure--lucy-kane.json"
+    "peter-pan-off-west-end-2026/timeandleisure--lucy-kane.json",
+    "global-majority-off-west-end-2026/times-uk--dominic-maxwell.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -56,7 +68,14 @@
       "jumpers-off-west-end-2026/timeout-london--unknown.json",
       "pride-bridge-theatre-off-west-end-2026/bestoftheatre--milo-garth.json",
       "pride-bridge-theatre-off-west-end-2026/theatre-weekly--greg-stewart.json",
-      "a-christmas-carol-west-end-2026/stagetopage--unknown.json"
+      "a-christmas-carol-west-end-2026/stagetopage--unknown.json",
+      "the-afronauts-west-end-2026/theupcoming--sophia-moss.json",
+      "eurotrash-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
+      "eurotrash-off-west-end-2026/west-end-wilma--westendwilma.json",
+      "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/londontheatredirect--michael-worsley.json",
+      "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/west-end-wilma--westendwilma.json",
+      "desire-under-the-elms-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
+      "desire-under-the-elms-off-west-end-2026/revstanstheatreblog--rightrevstan.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -70,14 +89,19 @@
     "archiveToday": [
       "data/review-texts/the-jungle-book-west-end-2026/nytimes--unknown.json",
       "data/review-texts/the-jungle-book-west-end-2026/londonlivinglarge--unknown.json",
-      "data/review-texts/peter-pan-off-west-end-2026/timeandleisure--lucy-kane.json"
+      "data/review-texts/peter-pan-off-west-end-2026/timeandleisure--lucy-kane.json",
+      "data/review-texts/global-majority-off-west-end-2026/times-uk--dominic-maxwell.json"
     ],
     "archive": [
-      "cinderella-buttons-undone-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json"
+      "cinderella-buttons-undone-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
+      "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+      "desire-under-the-elms-off-west-end-2026/islingtontribune--lucy-popescu.json",
+      "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
+      "desire-under-the-elms-off-west-end-2026/westminsterextra--unknown.json"
     ]
   },
   "startTime": "2026-12-05T03:03:02.612Z",
-  "lastProcessed": "peter-pan-off-west-end-2026/timeandleisure--lucy-kane.json",
+  "lastProcessed": "desire-under-the-elms-off-west-end-2026/westminsterextra--unknown.json",
   "log": [
     {
       "t": "2026-12-05T03:04:48.821Z",
@@ -87,6 +111,17 @@
     },
     {
       "t": "2026-12-05T03:04:49.167Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-05T03:54:51.010Z",
+      "event": "bb-session",
+      "session": "7957fc51",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-05T03:54:51.753Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }
