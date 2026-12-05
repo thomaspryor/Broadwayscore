@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-12-04T04:56:25.525Z",
-  "scanned": 5087,
-  "showsWithViolations": 195,
+  "updatedAt": "2026-12-05T11:40:56.768Z",
+  "scanned": 5092,
+  "showsWithViolations": 196,
   "totalViolations": 217,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "anything-goes-2011::http://www.nypost.com/p/entertainment/theater/he_ll_charm_your_pants_off_Z92DrptWT9Xu1MXg19Un6J"
+  ],
   "actionableViolations": 3,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -53,6 +55,7 @@
     "the-mountaintop-2011::https://yonkerstribune.typepad.com/yonkers_tribune/2011/10/eye-on-theatre-actors-in-command-by-john-simon.html",
     "high-2011::https://scheckonthearts.com/blog2.php/2011/04/20/review-lighighl-ig",
     "war-horse-2011::https://scheckonthearts.com/blog2.php/2011/04/15/review-ligwar-horsel-ig",
+    "anything-goes-2011::http://www.nypost.com/p/entertainment/theater/he_ll_charm_your_pants_off_Z92DrptWT9Xu1MXg19Un6J",
     "how-to-succeed-in-business-without-really-trying-2011::https://www.nytheatre.com/showpage.aspx?s=howt10804",
     "ghetto-klown-2011::https://scheckonthearts.com/blog2.php/2011/03/23/review-john-leguizamo-s-ligghetto-klownl-ig",
     "good-people-2011::https://www.backstage.com/bso/content_display/reviews/ny-theatre-reviews/e3iaf3864c8eb9b2c77cda50f2d93739485",
@@ -62,7 +65,6 @@
     "a-life-in-the-theatre-2010::https://www.newyorker.com/magazine/2010/10/25/screaming-me-mes",
     "all-about-me-2010::http://www.sfgate.com/cgi-bin/article.cgi?f=/n/a/2010/03/18/entertainment/e150514D01.DTL",
     "time-stands-still-2010::https://www.backstage.com/bso/content_display/reviews/ny-theatre-reviews/e3i09837ee3d3a16faca65962312c39014f",
-    "time-stands-still-2010::https://www.nypost.com/p/entertainment/theater/kinder_and_gentler_but_not_any_better_tJQJqInENp0Qj0M7xcHwPK?CMP=OTC-rss&FEEDNAME=",
     "time-stands-still-2010::https://www.newyorktheatreguide.com/reviews/timestandsstilltwo10.htm",
     "impressionism-2009::https://www.newspapers.com/image/236665647/",
     "13-2008::https://www.broadwayspace.com/profiles/blogs/1159669:BlogPost:200614",
@@ -759,6 +761,21 @@
       ]
     },
     {
+      "showId": "anything-goes-2011",
+      "title": "Anything Goes",
+      "openingDate": "2011-04-07",
+      "message": "Review URL for nypost/Frank Scheck does not mention show slug (checked: anything-goes-2011, anything-goes, anything, goes, anythinggoes): http://www.nypost.com/p/entertainment/theater/he_ll_charm_your_pants_off_Z92DrptWT9Xu1MXg19Un6J",
+      "violations": [
+        {
+          "outletId": "nypost",
+          "criticName": "Frank Scheck",
+          "url": "http://www.nypost.com/p/entertainment/theater/he_ll_charm_your_pants_off_Z92DrptWT9Xu1MXg19Un6J",
+          "urlSlug": "p entertainment theater he_ll_charm_your_pants_off_z 92 drpt wt 9 xu 1 m xg 19 un 6 j",
+          "namesOtherShow": null
+        }
+      ]
+    },
+    {
       "showId": "how-to-succeed-in-business-without-really-trying-2011",
       "title": "How to Succeed in Business Without Really Trying",
       "openingDate": "2011-03-27",
@@ -882,20 +899,13 @@
       "showId": "time-stands-still-2010",
       "title": "Time Stands Still",
       "openingDate": "2010-01-28",
-      "message": "Review URL for backstage/David Sheward does not mention show slug (checked: time-stands-still-2010, time-stands-still, time, stands, still, timestandsstill): https://www.backstage.com/bso/content_display/reviews/ny-theatre-reviews/e3i09837ee3d3a16faca65962312c39014f\nReview URL for nypost/Elisabeth Vincentelli does not mention show slug (checked: time-stands-still-2010, time-stands-still, time, stands, still, timestandsstill): https://www.nypost.com/p/entertainment/theater/kinder_and_gentler_but_not_any_better_tJQJqInENp0Qj0M7xcHwPK?CMP=OTC-rss&FEEDNAME=\nReview URL for nytg/Tulis McCall does not mention show slug (checked: time-stands-still-2010, time-stands-still, time, stands, still, timestandsstill): https://www.newyorktheatreguide.com/reviews/timestandsstilltwo10.htm",
+      "message": "Review URL for backstage/David Sheward does not mention show slug (checked: time-stands-still-2010, time-stands-still, time, stands, still, timestandsstill): https://www.backstage.com/bso/content_display/reviews/ny-theatre-reviews/e3i09837ee3d3a16faca65962312c39014f\nReview URL for nytg/Tulis McCall does not mention show slug (checked: time-stands-still-2010, time-stands-still, time, stands, still, timestandsstill): https://www.newyorktheatreguide.com/reviews/timestandsstilltwo10.htm",
       "violations": [
         {
           "outletId": "backstage",
           "criticName": "David Sheward",
           "url": "https://www.backstage.com/bso/content_display/reviews/ny-theatre-reviews/e3i09837ee3d3a16faca65962312c39014f",
           "urlSlug": "bso content_display reviews ny-theatre-reviews e 3i 09837ee 3d 3a 16faca 65962312c 39014f",
-          "namesOtherShow": null
-        },
-        {
-          "outletId": "nypost",
-          "criticName": "Elisabeth Vincentelli",
-          "url": "https://www.nypost.com/p/entertainment/theater/kinder_and_gentler_but_not_any_better_tJQJqInENp0Qj0M7xcHwPK?CMP=OTC-rss&FEEDNAME=",
-          "urlSlug": "p entertainment theater kinder_and_gentler_but_not_any_better_t jq jq in e np 0 qj 0 m 7xc hw pk",
           "namesOtherShow": null
         },
         {
@@ -2193,7 +2203,7 @@
     {
       "showId": "a-tale-of-two-cities-regional-2025",
       "title": "A Tale of Two Cities",
-      "openingDate": "2025-04-27",
+      "openingDate": "2025-04-25",
       "message": "Review URL for chicago-theatre-review/Colin Douglas does not mention show slug (checked: a-tale-of-two-cities-regional-2025, a-tale-of-two-cities, a-tale-of-two-cities-regional, tale, cities, talecities, ataleoftwocities): https://www.chicagotheatrereview.com/2025/04/history-repeats-itself-2/",
       "violations": [
         {
@@ -2882,7 +2892,7 @@
     {
       "showId": "8-track-regional-2021",
       "title": "8-Track",
-      "openingDate": "2021-12-15",
+      "openingDate": "2021-12-14",
       "message": "Review URL for chicago-theatre-review/Colin Douglas does not mention show slug (checked: 8-track-regional-2021, 8-track, 8-track-regional, 8track): https://www.chicagotheatrereview.com/2021/12/memories-are-made-of-this/",
       "violations": [
         {

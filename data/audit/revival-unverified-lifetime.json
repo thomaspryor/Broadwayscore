@@ -1,61 +1,16 @@
 {
-  "updatedAt": "2026-12-04T04:56:35.183Z",
-  "scanned": 5087,
-  "showsWithViolations": 3,
-  "totalViolations": 3,
+  "updatedAt": "2026-12-05T11:41:07.752Z",
+  "scanned": 5092,
+  "showsWithViolations": 0,
+  "totalViolations": 0,
   "newSinceLastRun": 0,
   "newViolationKeys": [],
-  "actionableViolations": 1,
+  "actionableViolations": 0,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
-  "openActionableCount": 1,
-  "actionableOpen": {
-    "jack-and-the-beanstalk-off-west-end-2027": "2026-12-04T03:55:58.296Z"
-  },
-  "actionableKeys": [
-    "jack-and-the-beanstalk-off-west-end-2027"
-  ],
-  "violationKeys": [
-    "the-jungle-book-west-end-2026",
-    "the-silence-and-the-noise-off-west-end-2026",
-    "jack-and-the-beanstalk-off-west-end-2027"
-  ],
-  "hits": [
-    {
-      "showId": "the-jungle-book-west-end-2026",
-      "title": "The Jungle Book",
-      "openingDate": "2026-11-30",
-      "message": "the-jungle-book-west-end-2026 review text mentions \"revival\" 4x but isRevival is not true — verify and set isRevival if this is a revival",
-      "violations": [
-        {
-          "titleMatch": false,
-          "mentionCount": 4
-        }
-      ]
-    },
-    {
-      "showId": "the-silence-and-the-noise-off-west-end-2026",
-      "title": "The Silence And The Noise",
-      "openingDate": "2026-11-28",
-      "message": "the-silence-and-the-noise-off-west-end-2026 review text mentions \"revival\" 5x but isRevival is not true — verify and set isRevival if this is a revival",
-      "violations": [
-        {
-          "titleMatch": false,
-          "mentionCount": 5
-        }
-      ]
-    },
-    {
-      "showId": "jack-and-the-beanstalk-off-west-end-2027",
-      "title": "Jack and the Beanstalk",
-      "openingDate": null,
-      "message": "jack-and-the-beanstalk-off-west-end-2027 shares canonical title with another show in the same market but isRevival is not true — verify and set isRevival if this is a revival",
-      "violations": [
-        {
-          "titleMatch": true,
-          "mentionCount": 0
-        }
-      ]
-    }
-  ]
+  "openActionableCount": 0,
+  "actionableOpen": {},
+  "actionableKeys": [],
+  "violationKeys": [],
+  "hits": []
 }
