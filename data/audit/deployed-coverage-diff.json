@@ -1,30 +1,62 @@
 {
-  "generatedAt": "2026-12-05T14:26:31.298Z",
+  "generatedAt": "2026-12-05T15:32:56.795Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 375,
-  "clean": 367,
-  "defective": 8,
+  "clean": 369,
+  "defective": 6,
   "byType": {
-    "score-drift": 8
+    "score-drift": 6
   },
   "shows": [
     {
-      "showId": "a-midsummer-nights-dream-jentes-regional-2026",
-      "title": "A Midsummer Night's Dream",
-      "openingDate": "2026-11-17",
+      "showId": "jack-and-the-beanstalk-off-west-end-2026",
+      "title": "Jack and The Beanstalk",
+      "openingDate": "2026-12-03",
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 82.98 vs local 83.06 (Δ0.08)"
+          "detail": "deployed cs 70.49 vs local 70.74 (Δ0.25)"
         }
       ],
       "missingFromProd": [],
-      "localCount": 9,
-      "deployedCount": 9,
-      "firstDefectAt": "2026-12-05T14:26:26.845Z"
+      "localCount": 11,
+      "deployedCount": 11,
+      "firstDefectAt": "2026-12-05T15:32:51.270Z"
+    },
+    {
+      "showId": "cinderella-buttons-undone-off-west-end-2026",
+      "title": "Cinderella: Buttons Undone!",
+      "openingDate": "2026-12-02",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 86.71 vs local 86.54 (Δ0.17)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 13,
+      "deployedCount": 13,
+      "firstDefectAt": "2026-12-05T15:32:51.270Z"
+    },
+    {
+      "showId": "global-majority-off-west-end-2026",
+      "title": "Global Majority",
+      "openingDate": "2026-11-25",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 56.64 vs local 56.21 (Δ0.43)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 12,
+      "deployedCount": 12,
+      "firstDefectAt": "2026-12-05T15:32:51.270Z"
     },
     {
       "showId": "nero-off-west-end-2026",
@@ -34,60 +66,12 @@
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 39.44 vs local 39.78 (Δ0.34)"
+          "detail": "deployed cs 39.44 vs local 39.35 (Δ0.09)"
         }
       ],
       "missingFromProd": [],
       "localCount": 25,
       "deployedCount": 25,
-      "firstDefectAt": "2026-12-05T14:26:26.845Z"
-    },
-    {
-      "showId": "clue-tour-2025",
-      "title": "Clue",
-      "openingDate": "2025-10-21",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 80.06 vs local 81.01 (Δ0.95)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 15,
-      "deployedCount": 16,
-      "firstDefectAt": "2026-12-05T14:26:26.845Z"
-    },
-    {
-      "showId": "hells-kitchen-tour-2025",
-      "title": "Hell's Kitchen",
-      "openingDate": "2025-10-10",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 81.92 vs local 82.29 (Δ0.37)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 39,
-      "deployedCount": 40,
-      "firstDefectAt": "2026-12-05T14:26:26.845Z"
-    },
-    {
-      "showId": "the-great-gatsby-2024",
-      "title": "The Great Gatsby",
-      "openingDate": "2024-04-25",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 56.57 vs local 56.5 (Δ0.07)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 34,
-      "deployedCount": 34,
       "firstDefectAt": "2026-12-05T14:26:26.845Z"
     },
     {
@@ -98,7 +82,7 @@
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 76.15 vs local 75.96 (Δ0.19)"
+          "detail": "deployed cs 76.15 vs local 76.05 (Δ0.1)"
         }
       ],
       "missingFromProd": [],
@@ -114,28 +98,12 @@
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 83.41 vs local 83.04 (Δ0.37)"
+          "detail": "deployed cs 83.41 vs local 83.28 (Δ0.13)"
         }
       ],
       "missingFromProd": [],
       "localCount": 13,
       "deployedCount": 13,
-      "firstDefectAt": "2026-12-05T14:26:26.845Z"
-    },
-    {
-      "showId": "chicago-1996",
-      "title": "Chicago",
-      "openingDate": "1996-11-14",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 85.87 vs local 85.98 (Δ0.11)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 9,
-      "deployedCount": 9,
       "firstDefectAt": "2026-12-05T14:26:26.845Z"
     }
   ],

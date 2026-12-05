@@ -72,20 +72,6 @@
     "queuedAt": "2026-12-05T13:42:28.741Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-05.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-05T14:26:07.400Z"
-  },
-  {
     "conditionKey": "feedback-outcomes:2026-12-05T14:33:37.761522+00:00",
     "title": "Feedback: 1 of 1 needs you",
     "description": "1 message from users came in. 1 of them stalled and needs a person.\n\nLear — The site deliberately did not act on this: show \"Lear\" already in catalog as \"Lear\" and is already live on the site (nothing to add); ask is not a recognised image or review-gap request. Decide whether it should happen anyway — the hold is a guardrail, not a verdict.\n  They wrote: \"I can't find a page for Lear at the Yard theatre, it opened recently\"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1218",
@@ -142,6 +128,20 @@
       }
     ],
     "queuedAt": "2026-12-05T14:36:32.204Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-05.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-05T15:32:33.296Z"
   },
   {
     "conditionKey": "land:land/bro-8794-alert-funnel",
