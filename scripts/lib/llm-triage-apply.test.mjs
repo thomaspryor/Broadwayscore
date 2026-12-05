@@ -111,6 +111,7 @@ test('main --apply: releases armed release verdicts up to the cap; kill switch s
     await T.main([`--ids=${ids.join(',')}`, '--ask', ...extra, `--out=${out}`], {
       graphql: L.graphql, now: new Date(NOW), log: (s) => logs.push(s), env: { ANTHROPIC_API_KEY: 'x', ...env },
       commitSearch: () => [], workflowRuns: () => null, clock: () => NOW,
+      recheckLedger: path.join(os.tmpdir(), 'llm-triage-no-such-recheck-ledger.jsonl'), alertLedger: null,
       ask: async (prompt) => reply((prompt.match(/BRO-\d+/) || [])[0]),
     });
     return { L, logs, report: JSON.parse(fs.readFileSync(out, 'utf8')) };
