@@ -86,16 +86,16 @@ async function fetchArchiveIndexJson(url, opts) {
 // query via another IP answers. Typed like the IA auth wall: our access problem, not an outage, not evidence.
 const INDEX_IP_BLOCKED = 'index_ip_blocked';
 const CC_INDEX_HOST_RE = /^https?:\/\/index\.commoncrawl\.org\//i;
-const CONNECT_REFUSED_RE = /ECONNREFUSED|ECONNRESET|EHOSTUNREACH|ENETUNREACH/;
+const CONNECT_REFUSED_RE = /ECONNREFUSED/;
 function isCcIndexUrl(url) { return CC_INDEX_HOST_RE.test(String(url || '')); }
 /** True for a fetch() failure that is a refused/reset TCP connect (cause chain included). Pure. */
 function isConnectRefused(e) {
-  for (let x = e, i = 0; x && i < 4; x = x.cause, i++) if (CONNECT_REFUSED_RE.test(String(x.code || '')) || CONNECT_REFUSED_RE.test(String(x.message || ''))) return true;
+  for (let x = e, i = 0; x && i < 4; x = x.cause, i++) if (CONNECT_REFUSED_RE.test(String(x.code || ''))) return true;
   return false;
 }
 function ipBlockedError(url) {
   const e = new Error(`${INDEX_IP_BLOCKED}: index refuses this IP and no proxy answered (${String(url).slice(0, 80)})`);
-  e.kind = INDEX_IP_BLOCKED; e.ipBlocked = true;
+  e.kind = INDEX_IP_BLOCKED; e.ipBlocked = true; e.status = 403; // a status makes fetchIndexWithRetry rethrow at once: no paid retries
   return e;
 }
 /**

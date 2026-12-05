@@ -333,14 +333,23 @@ function parseSitemapLocs(xml) {
 // (ScrapingBee), one in flight per process, with a short pause between calls.
 let ccDirectRefused = false;
 let ccProxyTail = Promise.resolve();
+let ccProxyCalls = 0;
+const CC_PROXY_MAX = Number(process.env.CC_PROXY_MAX || 400); // proxied index queries per process (1 ScrapingBee credit each)
 const CC_PROXY_GAP_MS = Number(process.env.CC_PROXY_GAP_MS || 1500);
-function resetCcProxy() { ccDirectRefused = false; ccProxyTail = Promise.resolve(); }
+function resetCcProxy() { ccDirectRefused = false; ccProxyTail = Promise.resolve(); ccProxyCalls = 0; }
 function ccViaProxy(url, AC) {
   const run = async () => {
     const fetchWithScrapingBee = defaultDeps.proxyFetch || require('./scraper').fetchWithScrapingBee;
-    const got = await fetchWithScrapingBee(url, { renderJs: false });
+    if (ccProxyCalls >= CC_PROXY_MAX) throw AC.ipBlockedError(url);
+    ccProxyCalls++;
+    let skipped = null;
+    const got = await fetchWithScrapingBee(url, { renderJs: false, transparentStatus: true, onSkip: (why) => { skipped = why; } });
     await new Promise((res) => setTimeout(res, CC_PROXY_GAP_MS));
-    if (!got || typeof got.content !== 'string') throw AC.ipBlockedError(url);
+    if (got && got.status === 404) { const e = new Error('HTTP 404'); e.status = 404; throw e; } // "no captures": runMethod reads it as empty
+    if (!got || typeof got.content !== 'string') {
+      if (skipped) throw AC.ipBlockedError(url); // no proxy could even try (no key, credits low, budget): our access problem
+      throw new Error('proxy fetch failed'); // the proxy tried and failed (e.g. 502): an ordinary transient index failure
+    }
     return got.content;
   };
   const p = ccProxyTail.then(run, run);
