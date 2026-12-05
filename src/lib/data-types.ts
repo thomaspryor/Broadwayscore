@@ -731,6 +731,8 @@ export interface CommercialShowRow {
   weeklyAtp: number | null;
   /** Recorded weekly running cost (null when none). */
   weeklyCost: number | null;
+  /** Current health tier (getHealthTier, BRO-825): 4-week gross over break-even; null when not running or a figure is missing. */
+  healthTier?: import('@/lib/commercial-metrics').HealthTierResult | null;
   /** isEstimatedRunningCost(): prints "~". */
   weeklyCostIsEstimate: boolean;
   /** weeklyRunningCostBasis: breakeven and all-in figures get a caption (BRO-5109). */

@@ -51,6 +51,7 @@ import ClosingWatchCard from '@/components/biz/ClosingWatchCard';
 import NearBreakEvenList from '@/components/biz/NearBreakEvenList';
 import RecoupmentTable from '@/components/biz/RecoupmentTable';
 import AllShowsTable from '@/components/biz/AllShowsTable';
+import HealthTierLegend from '@/components/biz/HealthTierLegend';
 import MarketPulse from '@/components/biz/MarketPulse';
 import MoneyGate from '@/components/biz/MoneyGate';
 import DesignationLegend from '@/components/biz/DesignationLegend';
@@ -363,7 +364,8 @@ export default function BizDashboard() {
           <p className="text-gray-400 text-sm mb-4">
             Commercial data for every open Broadway production we track.
           </p>
-          <AllShowsTable shows={allOpenShows} initialLimit={10} />
+          <HealthTierLegend />
+          <AllShowsTable shows={allOpenShows} initialLimit={10} showHealthTier />
         </section>
 
         </MoneyGate>

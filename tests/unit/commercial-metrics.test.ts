@@ -271,3 +271,30 @@ test('getSeason: reads the date string, not a UTC-parsed Date', async () => {
   assert.equal(getSeason('2025-13-01'), null);
   assert.equal(getSeason(null), null);
 });
+
+// ── getHealthTier: current health on /biz, 4-week gross over break-even (BRO-825) ──
+test('getHealthTier: each cutoff is inclusive, best tier first', async () => {
+  const { getHealthTier, HEALTH_TIER_CUTOFFS } = await import('../../src/lib/commercial-metrics');
+  const tier = (avgGross: number) => getHealthTier({ status: 'open', avgGross, breakEven: 1_000_000 })?.tier;
+  assert.equal(tier(2_000_000), 'Blockbuster');
+  assert.equal(tier(1_999_999), 'Healthy');
+  assert.equal(tier(1_250_000), 'Healthy');
+  assert.equal(tier(1_249_999), 'Holding');
+  assert.equal(tier(1_000_000), 'Holding');
+  assert.equal(tier(999_999), 'Struggling');
+  assert.equal(tier(800_000), 'Struggling');
+  assert.equal(tier(799_999), 'Critical');
+  assert.equal(tier(1), 'Critical');
+  assert.deepEqual(HEALTH_TIER_CUTOFFS.map((c) => c.tier), ['Blockbuster', 'Healthy', 'Holding', 'Struggling', 'Critical']);
+  assert.deepEqual(getHealthTier({ status: 'previews', avgGross: 1_500_000, breakEven: 1_000_000 }), { tier: 'Healthy', ratio: 1.5 });
+});
+
+test('getHealthTier: no tier when the show is closed or a figure is missing', async () => {
+  const { getHealthTier } = await import('../../src/lib/commercial-metrics');
+  assert.equal(getHealthTier({ status: 'closed', avgGross: 2_000_000, breakEven: 500_000 }), null);
+  assert.equal(getHealthTier({ status: 'open', avgGross: null, breakEven: 500_000 }), null);
+  assert.equal(getHealthTier({ status: 'open', avgGross: 900_000, breakEven: null }), null);
+  assert.equal(getHealthTier({ status: 'open', avgGross: 900_000, breakEven: 0 }), null);
+  assert.equal(getHealthTier({ status: 'open', avgGross: 0, breakEven: 500_000 }), null);
+  assert.equal(getHealthTier({ status: 'open', avgGross: Number.NaN, breakEven: 500_000 }), null);
+});
