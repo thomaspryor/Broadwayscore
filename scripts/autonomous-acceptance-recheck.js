@@ -67,6 +67,7 @@ const { decideHandoff, handoffCard } = require('./lib/recheck-handoff.js');
 const { decideLevelRule } = require('./lib/recheck-level-rules.js');
 const reopenLib = require('./lib/recheck-reopen.js');
 const { earliestPassFor } = require('./lib/recheck-earliest-pass.js');
+const { pickFoldTarget, appendRouteBatch } = require('./lib/recheck-route-fold.js');
 const { routeMode, heldForOwner, buildRouteBatch, fileRouteBatch, buildCoverIndex, coveredBy, selectRewatchTargets, refreshRewatchTargets, MAX_REWATCH } = require('./lib/recheck-route.js');
 const { verifiabilityForCard } = require('./lib/autonomous-recheck-core.js');
 const { mapIssueToCard } = require('./lib/linear-recheck-source.js');
@@ -211,7 +212,7 @@ function enforcementState(cfg, entries) {
 // routed before) go to ONE worker card. Shadow until RECHECK_ROUTE_FROM: the
 // ledger row says what it would have filed. Never throws: routing is a side
 // channel and must not cost the night's summary row.
-async function routeRealFailures({ runId, results, handedOff, held = [], sha = null, env = process.env, now = Date.now(), file = fileRouteBatch, coverIndex = null, maxBatches = 1 } = {}) {
+async function routeRealFailures({ runId, results, handedOff, held = [], sha = null, env = process.env, now = Date.now(), file = fileRouteBatch, coverIndex = null, maxBatches = 1, openIssues = null, append = appendRouteBatch, fold = null } = {}) {
   try {
     const mode = routeMode({ env, now });
     if (mode.mode === 'off') { console.error('[recheck] routing off (RECHECK_ROUTE=off)'); return null; }
@@ -227,8 +228,16 @@ async function routeRealFailures({ runId, results, handedOff, held = [], sha = n
       if (!batch.title) break;
       const cardIds = batch.cards.map((c) => c.cardId);
       let out = { filed: false, identifier: null, error: null };
-      if (mode.mode === 'live') out = await file({ title: batch.title, body: batch.body });
-      ledger.appendEntry({ event: 'recheck-route', runId, mode: mode.mode, filed: out.filed, ...(out.maybeFiled ? { maybeFiled: true } : {}), identifier: out.identifier, cardIds, overflow: batch.overflow, skipped: batch.skipped, note: mode.mode === 'shadow' ? `would file "${batch.title}" (${mode.why})` : out.filed ? `filed ${out.identifier}` : `route refused: ${out.error}` }, RECHECK_LEDGER_PATH);
+      // BRO-8811: one open recheck card. Append to an unworked open batch card; file new only when
+      // none exists (or the open ones are being worked). Same ledger row either way.
+      const target = mode.mode === 'live' ? pickFoldTarget(openIssues, now) : null;
+      if (mode.mode === 'live') {
+        out = target && fold ? await append({ batch, target, deps: fold, now }) : null;
+        // Later batches of a backlog run must see this batch's items: patch the snapshot, never re-write from the stale one.
+        if (out && out.filed && out.description && Array.isArray(openIssues)) { const t = openIssues.find((x) => x.identifier === out.identifier); if (t) { t.description = out.description; t.__ours = true; } }
+        if (!out || !out.filed) out = await file({ title: batch.title, body: batch.body });
+      }
+      ledger.appendEntry({ event: 'recheck-route', runId, mode: mode.mode, filed: out.filed, ...(out.maybeFiled ? { maybeFiled: true } : {}), identifier: out.identifier, cardIds, overflow: batch.overflow, skipped: batch.skipped, note: mode.mode === 'shadow' ? `would file "${batch.title}" (${mode.why})` : out.filed ? `${out.appended ? 'appended to' : 'filed'} ${out.identifier}` : `route refused: ${out.error}` }, RECHECK_LEDGER_PATH);
       console.error(`[recheck] route (${mode.mode}): ${cardIds.length} card(s)${out.identifier ? ` -> ${out.identifier}` : ''}${out.error ? ` refused: ${out.error}` : ''}`);
       last = { mode: mode.mode, ...out, cardIds };
       if (mode.mode !== 'live' || !out.filed) break; // shadow/refused: do not loop on the same cards
@@ -498,8 +507,10 @@ async function main(argv = process.argv.slice(2)) {
   // and that nothing covers: no open card names them and no live route is inside the retry
   // window. --backlog (the CI one-shot sweep) is also the backfill: every such card since 2026-10-15.
   let coverIndex = null;
+  let openIssues = null;
   try {
-    coverIndex = buildCoverIndex(await linearClient.listOpenIssuesWithDescriptions());
+    openIssues = await linearClient.listOpenIssuesWithDescriptions();
+    coverIndex = buildCoverIndex(openIssues);
   } catch (err) {
     console.error(`[recheck] open-card index unavailable (${String(err.message).slice(0, 120)}); rewatch and routing use the long dedupe window`);
   }
@@ -732,7 +743,7 @@ async function main(argv = process.argv.slice(2)) {
 
   // BRO-8403: same hold rule decideHandoff applies, so an owner-blocked Paused card is never routed.
   const held = heldForOwner(results, cardsById);
-  await routeRealFailures({ runId, results, handedOff: [...handedOff, ...reopened, ...parked, ...queued], held, sha: (checkout && checkout.sha) || null, coverIndex, maxBatches: args.backlog ? 3 : 1 });
+  await routeRealFailures({ runId, results, handedOff: [...handedOff, ...reopened, ...parked, ...queued], held, sha: (checkout && checkout.sha) || null, coverIndex, openIssues, fold: { createComment: linearClient.createComment, updateIssue: linearClient.updateIssue, getIssue: linearClient.getIssue }, maxBatches: args.backlog ? 3 : 1 });
 
   const counts = summarize(results, { noCriteria: dropped.length });
   const couldNotRun = results.filter((x) => !x.skip && x.envCause).length;
