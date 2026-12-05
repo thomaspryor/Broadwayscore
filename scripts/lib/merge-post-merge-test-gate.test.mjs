@@ -1627,7 +1627,7 @@ test('land-branch opts the CI land gate out of load scaling (BRO-7947)', () => {
 // or an escalated cap kill does), so no finally / exit handler runs. land-
 // branch.js calls reapKilledBaselineCheckouts() right after the floor returns;
 // with that call the 1-4GB merge-test-gate-baseline-* dir must be gone.
-test('BRO-8124: killing a floor mid-baseline leaves no merge-test-gate-baseline dir once the caller reaps', async () => {
+test('BRO-8124: killing a floor mid-baseline leaves no merge-test-gate-baseline dir once the caller reaps', async (t) => {
   const { reapKilledBaselineCheckouts } = require('./merge-post-merge-test-gate.js');
   const fsm = require('node:fs');
   const osm = require('node:os');
@@ -1655,6 +1655,7 @@ test('BRO-8124: killing a floor mid-baseline leaves no merge-test-gate-baseline 
     const r = cp.spawnSync(process.execPath, ['-e', program, require.resolve('./merge-post-merge-test-gate.js'), require.resolve('./acceptance-check-core.js'), repo], {
       encoding: 'utf8', timeout: 60000, env: { ...process.env, TMPDIR: tmp },
     });
+    if (r.signal !== 'SIGKILL' && require('./storage-deferral-skip.js').skipForStorageDeferral(t, r)) return; // BRO-8815
     assert.equal(r.signal, 'SIGKILL', r.stderr);
     const co = JSON.parse(r.stdout.trim().split('\n').at(-1));
     assert.ok(pathm.basename(co.dir).startsWith('merge-test-gate-baseline-'));

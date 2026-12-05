@@ -30,6 +30,7 @@ const require = createRequire(import.meta.url);
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const { makeVerifyCmdEvidence, DEFAULT_TIMEOUT_MS, VERIFY_ATTEMPTS } = require(path.join(REPO, 'scripts/lib/linear-cmd-execution.js'));
 const { VERDICTS } = require(path.join(REPO, 'scripts/lib/close-time-verify.js'));
+const { skipForStorageDeferral } = require(path.join(REPO, 'scripts/lib/storage-deferral-skip.js'));
 
 // withNodeModules: acceptance-check-core.js's makeFreshCheckout only links
 // node_modules if the repo it's pointed at HAS one (prepareCheckWorkdir
@@ -70,6 +71,7 @@ test('makeVerifyCmdEvidence: a real PASSING command on origin/main is allowed', 
 
   const verifyCmdEvidence = makeVerifyCmdEvidence({ repo: work, log: () => {} });
   const result = verifyCmdEvidence('node --test tests/unit/ok.test.mjs');
+  if (skipForStorageDeferral(t, result)) return; // BRO-8815
   assert.equal(result.allowed, true);
   assert.equal(result.verdict, VERDICTS.PASS);
   assert.ok(result.sha, 'reports the origin/main sha it checked out');
@@ -90,6 +92,7 @@ test('makeVerifyCmdEvidence: a real FAILING command on origin/main is refused', 
 
   const verifyCmdEvidence = makeVerifyCmdEvidence({ repo: work, log: () => {} });
   const result = verifyCmdEvidence('node --test tests/unit/broken.test.mjs');
+  if (skipForStorageDeferral(t, result)) return; // BRO-8815
   assert.equal(result.allowed, false);
   assert.equal(result.verdict, VERDICTS.FAIL);
 });
@@ -105,6 +108,7 @@ test('makeVerifyCmdEvidence: a command naming a path absent from origin/main is 
 
   const verifyCmdEvidence = makeVerifyCmdEvidence({ repo: work, log: () => {} });
   const result = verifyCmdEvidence('node --test tests/unit/never-created.test.mjs');
+  if (skipForStorageDeferral(t, result)) return; // BRO-8815
   assert.equal(result.allowed, false);
   assert.equal(result.notOnMain, true);
 });
@@ -128,6 +132,7 @@ test('makeVerifyCmdEvidence: an UNVERIFIABLE result is refused with a message th
 
   const verifyCmdEvidence = makeVerifyCmdEvidence({ repo: work, log: () => {} });
   const result = verifyCmdEvidence('node --test tests/unit/ok.test.mjs');
+  if (skipForStorageDeferral(t, result)) return; // BRO-8815
   assert.equal(result.allowed, false);
   assert.equal(result.verdict, VERDICTS.UNVERIFIABLE);
   assert.doesNotMatch(result.reason, /closing/i, 'the refusal reason must not claim it is closing anyway');

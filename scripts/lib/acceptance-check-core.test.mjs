@@ -111,6 +111,11 @@ test('shouldCloneAfterFetchFailure: unshallow or lock contention, never pinned o
 // data clone (symlinked into a code repo's data/) so the real helpers run.
 const { makeFreshCheckout, removeCheckout } = require('./acceptance-check-core.js');
 const { refreshDataClone, decideRefresh } = require('./data-clone-refresh.js');
+const { skipForStorageDeferral } = require('./storage-deferral-skip.js');
+// BRO-8815: null (after t.skip) when the Mac's disk budget refuses the checkout.
+function freshOrSkip(t, opts) {
+  try { return makeFreshCheckout(opts); } catch (e) { if (skipForStorageDeferral(t, e)) return null; throw e; }
+}
 import { execFileSync } from 'node:child_process';
 
 const sh = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
@@ -148,7 +153,7 @@ function fixture() {
 
 function copiedShows(co) { return fs.readFileSync(path.join(co.wt, 'data', 'shows.json'), 'utf8'); }
 
-test('owned acceptance checkouts are cleaned on normal exit and termination', () => {
+test('owned acceptance checkouts are cleaned on normal exit and termination', (t) => {
   const f = fixture();
   try {
     for (const signal of ['', 'SIGTERM']) {
@@ -162,6 +167,7 @@ test('owned acceptance checkouts are cleaned on normal exit and termination', ()
         '-e', program, require.resolve('./acceptance-check-core.js'), f.repo, signal,
       ], { encoding: 'utf8', timeout: 20000 });
       assert.ok(!result.error, String(result.error));
+      if (!result.stdout.trim() && skipForStorageDeferral(t, result)) return;
       const co = JSON.parse(result.stdout.trim().split('\n').at(-1));
       assert.equal(fs.existsSync(co.dir), false, result.stderr);
       assert.ok(!sh(f.repo, 'worktree', 'list').includes(co.wt));
@@ -171,11 +177,12 @@ test('owned acceptance checkouts are cleaned on normal exit and termination', ()
   }
 });
 
-test('BRO-4830: stale-but-clean data clone is fast-forwarded BEFORE the copy', () => {
+test('BRO-4830: stale-but-clean data clone is fast-forwarded BEFORE the copy', (t) => {
   const f = fixture();
   try {
     f.advance(2);
-    const co = makeFreshCheckout({ repo: f.repo, prefix: 'bro4830-co-' });
+    const co = freshOrSkip(t, { repo: f.repo, prefix: 'bro4830-co-' });
+    if (!co) return;
     try {
       assert.equal(copiedShows(co), '{"v":2}');
       assert.equal(co.dataClone.status, 'fast-forwarded');
@@ -184,12 +191,13 @@ test('BRO-4830: stale-but-clean data clone is fast-forwarded BEFORE the copy', (
   } finally { fs.rmSync(f.root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
-test('BRO-4830: a stale DIRTY data clone is untouched and the checkout is unverifiable, never fail', () => {
+test('BRO-4830: a stale DIRTY data clone is untouched and the checkout is unverifiable, never fail', (t) => {
   const f = fixture();
   try {
     f.advance(2);
     fs.writeFileSync(path.join(f.dataClone, 'shows.json'), '{"v":"local-edit"}');
-    const co = makeFreshCheckout({ repo: f.repo, prefix: 'bro4830-co-' });
+    const co = freshOrSkip(t, { repo: f.repo, prefix: 'bro4830-co-' });
+    if (!co) return;
     try {
       assert.equal(co.dataClone.status, 'unsafe');
       assert.equal(co.prepared, false);
@@ -232,11 +240,12 @@ test('BRO-5332: a failed ff-merge reports git\'s error line, not "Command failed
   } finally { fs.rmSync(f.root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
-test('BRO-5332: unpreparedReason names a missing node_modules', () => {
+test('BRO-5332: unpreparedReason names a missing node_modules', (t) => {
   const f = fixture();
   try {
     fs.rmSync(path.join(f.repo, 'node_modules'), { recursive: true, force: true });
-    const co = makeFreshCheckout({ repo: f.repo, prefix: 'bro5332-co-' });
+    const co = freshOrSkip(t, { repo: f.repo, prefix: 'bro5332-co-' });
+    if (!co) return;
     try {
       if (co.prepared) return; // install root resolved elsewhere: nothing to assert
       assert.match(co.unpreparedReason, /no node_modules/);
@@ -304,7 +313,7 @@ test('BRO-4830: ff-only merge failure on a known-behind clone is unsafe, unknown
 // BRO-4956: a ref lock held by another fetch in the same clone (cloud board
 // workers run two lanes in one repo) must not refuse a Done close. After the
 // backoff an unpinned caller gets a standalone clone; a pinned one still throws.
-test('BRO-4956: a held fetch lock falls back to a standalone clone, never for a pinned sha', () => {
+test('BRO-4956: a held fetch lock falls back to a standalone clone, never for a pinned sha', (t) => {
   const f = fixture();
   try {
     const other = path.join(f.root, 'other');
@@ -313,14 +322,19 @@ test('BRO-4956: a held fetch lock falls back to a standalone clone, never for a 
     sh(other, ...GIT_ID, 'commit', '-am', 'advance'); sh(other, 'push', 'origin', 'main');
     const lock = path.join(f.repo, '.git', 'refs', 'remotes', 'origin', 'main.lock');
     fs.writeFileSync(lock, '');
-    const co = makeFreshCheckout({ repo: f.repo, prefix: 'bro4956-co-', lockRetryDelaysMs: [0, 0] });
+    const co = freshOrSkip(t, { repo: f.repo, prefix: 'bro4956-co-', lockRetryDelaysMs: [0, 0] });
+    if (!co) return;
     try {
       assert.equal(co.standalone, true);
       assert.equal(fs.readFileSync(path.join(co.wt, 'README'), 'utf8'), 'y');
     } finally { removeCheckout(co); }
     assert.ok(fs.existsSync(lock), 'the other process\'s lock is never removed');
     const pinned = sh(f.repo, 'rev-parse', 'HEAD');
-    assert.throws(() => makeFreshCheckout({ repo: f.repo, prefix: 'bro4956-co-', sha: pinned, lockRetryDelaysMs: [0] }), /\.lock': File exists/);
+    let pinnedErr = null;
+    try { makeFreshCheckout({ repo: f.repo, prefix: 'bro4956-co-', sha: pinned, lockRetryDelaysMs: [0] }); } catch (e) { pinnedErr = e; }
+    if (skipForStorageDeferral(t, pinnedErr)) return;
+    assert.ok(pinnedErr, 'a pinned sha must throw on a held lock');
+    assert.match(String(pinnedErr.message), /\.lock': File exists/);
   } finally { fs.rmSync(f.root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
