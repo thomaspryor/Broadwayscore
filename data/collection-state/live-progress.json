@@ -1,19 +1,82 @@
 {
-  "updatedAt": "2026-12-05T22:46:31.624Z",
-  "processed": 2,
-  "failed": 1,
-  "successRate": "66.7%",
+  "updatedAt": "2026-12-05T23:16:03.186Z",
+  "processed": 90,
+  "failed": 51,
+  "successRate": "63.8%",
   "tierBreakdown": {
-    "playwright": 2,
+    "playwright": 70,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 3,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 11,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "archiveToday": 5,
+    "archive": 11
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 4,
+  "recentActivity": [
+    {
+      "t": "2026-12-05T20:54:08.671Z",
+      "event": "bb-session",
+      "session": "49074a11",
+      "url": "https://bachtrack.com/de_DE/review-samson-dalila-hilley-akhmetshina-metropolitan"
+    },
+    {
+      "t": "2026-12-05T21:36:24.114Z",
+      "event": "bb-session",
+      "session": "bb6cce13",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-05T21:36:25.013Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-05T21:58:06.695Z",
+      "event": "bb-session",
+      "session": "f53b602f",
+      "url": "https://bachtrack.com/de_DE/review-samson-dalila-hilley-akhmetshina-metropolitan"
+    },
+    {
+      "t": "2026-12-05T22:46:49.902Z",
+      "event": "bb-session",
+      "session": "07ed6ac5",
+      "url": "http://theater2.nytimes.com/2005/11/07/theater/reviews/07jers.html"
+    },
+    {
+      "t": "2026-12-05T22:46:50.671Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-05T22:51:44.220Z",
+      "event": "bb-session",
+      "session": "8e538638",
+      "url": "https://www.washingtonpost.com/entertainment/theater/2026/12/02/cult-love-round-"
+    },
+    {
+      "t": "2026-12-05T22:51:44.912Z",
+      "event": "bb-cookie-inject",
+      "domain": "washingtonpost.com"
+    },
+    {
+      "t": "2026-12-05T22:52:19.684Z",
+      "event": "bb-session",
+      "session": "d24a328c",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-05T22:52:20.411Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-05T22:54:10.196Z",
+      "event": "bb-session",
+      "session": "4e6d3483",
+      "url": "https://bachtrack.com/de_DE/review-samson-dalila-hilley-akhmetshina-metropolitan"
+    }
+  ]
 }
