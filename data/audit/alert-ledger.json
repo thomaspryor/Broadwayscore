@@ -9996,12 +9996,13 @@
       "title": "Overdue P0/P1 queue: 9 P0 older than 24h, 93 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-05T10:42:43.702Z",
+      "lastSeen": "2026-12-05T12:09:30.590Z",
       "lastNotifiedAt": "2026-12-05T10:42:43.702Z",
       "lastSurfacedAt": "2026-12-01T15:55:54.942Z",
       "notifyCount": 62,
       "cardId": null,
-      "linearIdentifier": "BRO-5613"
+      "linearIdentifier": "BRO-5613",
+      "silentRefires": 1
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -40396,12 +40397,13 @@
       "title": "Same-critic outlet pairs: 5 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-11-09T09:57:37.244Z",
-      "lastSeen": "2026-12-05T10:44:59.149Z",
+      "lastSeen": "2026-12-05T12:10:17.067Z",
       "lastNotifiedAt": "2026-12-05T10:44:59.149Z",
       "lastSurfacedAt": null,
       "notifyCount": 26,
       "cardId": null,
-      "linearIdentifier": "BRO-7207"
+      "linearIdentifier": "BRO-7207",
+      "silentRefires": 1
     },
     "default-critic-diversity:unflagged": {
       "status": "resolved",
@@ -53367,12 +53369,13 @@
       "title": "3 included reviews judged \"right production\" while the url names another place",
       "firstSeen": "2026-11-30T11:45:11.173Z",
       "incidentOpenedAt": "2026-11-30T11:45:11.173Z",
-      "lastSeen": "2026-12-05T10:43:58.088Z",
+      "lastSeen": "2026-12-05T12:10:16.606Z",
       "lastNotifiedAt": "2026-12-05T10:43:58.088Z",
       "lastSurfacedAt": null,
       "notifyCount": 5,
       "cardId": null,
-      "linearIdentifier": "BRO-8554"
+      "linearIdentifier": "BRO-8554",
+      "silentRefires": 1
     },
     "land:land/bro-8561-newsletter-owner-edits": {
       "status": "resolved",
@@ -54948,15 +54951,16 @@
       "title": "dick-whittington-and-his-cat-off-west-end-2026: 1 review(s) need a decision (rejected real review, score outside the critic's rating, or a teaser double-counting a critic)",
       "firstSeen": "2026-12-04T02:59:20.304Z",
       "incidentOpenedAt": "2026-12-04T02:59:20.304Z",
-      "lastSeen": "2026-12-05T10:43:04.959Z",
+      "lastSeen": "2026-12-05T12:09:43.321Z",
       "lastNotifiedAt": "2026-12-05T10:43:04.959Z",
       "lastSurfacedAt": "2026-12-05T10:43:04.959Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "coverage-holes:other-bodies-off-broadway-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "other-bodies-off-broadway-2026: 1 review(s) need a decision (rejected real review, score outside the critic's rating, or a teaser double-counting a critic)",
       "firstSeen": "2026-12-04T02:59:20.438Z",
@@ -54966,7 +54970,9 @@
       "lastSurfacedAt": "2026-12-05T10:43:05.096Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-05T12:09:43.417Z",
+      "resolveReason": "no rejected-but-verified review, no unqueued out-of-band score and no double-counted teaser"
     },
     "slug-misroute:2c53a20730eb": {
       "status": "open",

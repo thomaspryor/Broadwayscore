@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T11:17:01.916Z",
+  "generatedAt": "2026-12-05T12:32:53.144Z",
   "window": {
     "since": "2026-11-29",
     "until": "2026-12-05"
@@ -51,7 +51,7 @@
         "source": "opening-window-reserve",
         "from": "trip-row",
         "currentZero": false,
-        "median14d": 190,
+        "median14d": 162,
         "drift": false,
         "note": null
       }
@@ -109,7 +109,7 @@
         "source": "plan+opening-window-reserve+median-floor",
         "from": "state",
         "currentZero": false,
-        "median14d": 69,
+        "median14d": 68,
         "drift": false,
         "note": "not enforcing (shadow)"
       }
@@ -136,7 +136,7 @@
         "source": null,
         "from": null,
         "currentZero": false,
-        "median14d": 69,
+        "median14d": 68,
         "drift": false,
         "note": "n/a"
       }
@@ -163,7 +163,7 @@
         "source": "plan",
         "from": "state",
         "currentZero": false,
-        "median14d": 100611,
+        "median14d": 106650,
         "drift": false,
         "note": null
       }
