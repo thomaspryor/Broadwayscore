@@ -381,5 +381,19 @@
     "tracked": "BRO-8817",
     "fields": [],
     "queuedAt": "2026-12-05T20:49:12.761Z"
+  },
+  {
+    "conditionKey": "star-band:regressions",
+    "title": "Star-band detector: 13 review(s) flagged for anchored re-score",
+    "description": "{\"unanchored\":13} across the whole corpus, by market {\"broadway\":217,\"west-end\":346,\"regional\":85,\"tour\":9}. Each was flagged needsRescore and the normal drain repairs it, no action needed.\n- [unanchored] the-thanksgiving-play-2023/nyt-theater--jonathan-mandell.json A band 89-94\n- [unanchored] my-fair-lady-2018/theatre-reviews-limited--joseph-verlezza.json A band 89-94\n- [unanchored] once-on-this-island-2017/bobs-theater-blog--robert-sholiton.json B+ band 77-82\n- [unanchored] m-butterfly-2017/bobs-theater-blog--robert-sholiton.json C+ band 59-64\n- [unanchored] the-crucible-west-end-2022/whatsonstage--theo-bosanquet.json 4/5 band 71-90\n- [unanchored] the-crucible-west-end-2022/london-theatre--marianka-swain.json 5/5 band 91-100\n- [unanchored] mlimas-tale-off-broadway-2018/bobs-theater-blog--robert-sholiton.json B- band 65-70\n- [unanchored] everybody-off-broadway-2017/bobs-theater-blog--robert-sholiton.json C- band 47-52\n- [unanchored] henry-iv-off-broadway-2015/huffpost--michael-giltz.json A band 89-94\n- [unanchored] lear-off-west-end-2026/whatsonstage--sarah-crompton.json 4/5 band 71-90",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-05T21:00:49.164Z"
   }
 ]
