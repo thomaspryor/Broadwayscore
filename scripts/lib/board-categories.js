@@ -41,7 +41,7 @@ const CATEGORIES = [
   // BRO-6853: split by the recheck ledger's last verdict. Without a ledger every past-dated card is "waiting".
   { key: 'dated-past-failed', label: 'Date passed, its check failed', handlers: [] }, // the recheck only reports a failure
   { key: 'dated-past', label: 'Date passed, waiting for its check', handlers: ['autonomous-acceptance-recheck'] },
-  { key: 'parked-real-block', label: 'Needs a password, money or your devices', handlers: [] },
+  { key: 'parked-real-block', label: 'Needs a password, money or your devices', handlers: ['owner-hold-sweep'] }, // BRO-8796: keep-or-close question, max 3 a day
   { key: 'parked-automatic', label: 'Automatic alert or estimate', handlers: ['sweep-resolved-alert-cards', 'sweep-recovered-alert-cards'] },
   { key: 'parked-owner-wording', label: 'Says it needs you, but asks nothing', handlers: ['owner-hold-sweep'] },
   { key: 'parked-no-reason', label: 'Parked with no reason written', handlers: ['llm-triage', 'board-hygiene-sweep'] },

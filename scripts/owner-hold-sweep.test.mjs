@@ -171,3 +171,45 @@ test('BRO-7139 Step 4: no model question that a consent gate would read gets thr
     assert.deepEqual(r.summary.model, { wouldAsk: 0, rejected: 0, notHeld: 0, parseError: true }, name);
   }
 });
+
+// BRO-8796: real blocks (password, money, the owner's devices) get one keep-or-close question each, max 3 a run.
+test('real-block cards: at most 3 keep-or-close questions a run, guards hold, the card lands in "Waiting on your answer"', async () => {
+  const sweep = require('./lib/owner-hold-sweep.js');
+  const rb = (n, over) => mk(n, 'needs the API key from the vendor console', over);
+  const fresh = new Date(NOW.getTime() - 3600000).toISOString();
+  const issues = [
+    rb(10), rb(11, { priority: 2 }), rb(12), rb(13), rb(14),
+    rb(15, { state: { name: 'In Progress', type: 'started' } }),
+    rb(16, { comments: { nodes: [{ body: 'Claimed by https://claude.ai/code/session_x', createdAt: fresh }] } }),
+    rb(17, { comments: { nodes: [{ body: `Question written by the owner-hold sweep (${sweep.REAL_BLOCK_TAG}): ...`, createdAt: '2026-10-20T00:00:00Z' }] } }),
+  ];
+  const rowOf = (i) => { const r = bc.cardTraits(i, { nowMs: NOW.getTime() }); return bc.CATEGORIES.find((c) => r.traits.has(c.key)).key; };
+  assert.equal(rowOf(issues[0]), 'parked-real-block');
+  const plan = sweep.planRealBlockQuestions(issues, { now: NOW });
+  assert.deepEqual(plan.questions.map((r) => r.identifier), ['BRO-11', 'BRO-10', 'BRO-12'], 'P2 first, then oldest');
+  assert.deepEqual(plan.deferred.map((r) => r.identifier), ['BRO-13', 'BRO-14']);
+  const skipped = Object.fromEntries(plan.skipped.map((r) => [r.identifier, r.why]));
+  assert.equal(skipped['BRO-16'], 'claimed-recently');
+  assert.equal(skipped['BRO-17'], 'asked-before');
+  assert.ok(!plan.questions.some((r) => r.identifier === 'BRO-15'), 'a started card is never asked');
+  for (const q of plan.questions) {
+    assert.ok(sweep.validQuestion(q.identifier, q.question));
+    assert.ok(!q.question.includes('—'), 'no em dashes in owner copy');
+  }
+
+  const dry = fake(issues);
+  const d = await quiet(() => main(['--json'], { linear: dry, graphql: dry.graphql, now: NOW }));
+  assert.equal(d.summary.realBlockAsk, 3);
+  assert.equal(dry.log.updates.length, 0);
+
+  const L = fake(issues);
+  await quiet(() => main(['--apply'], { linear: L, graphql: L.graphql, now: NOW }));
+  assert.deepEqual(L.log.updates.map((u) => u.id).sort(), ['uuid-10', 'uuid-11', 'uuid-12']);
+  assert.ok(L.log.comments.every((c) => c.body.includes(sweep.REAL_BLOCK_TAG)));
+  const after = { ...issues[1], description: L.log.updates.find((u) => u.id === 'uuid-11').input.description };
+  assert.equal(rowOf(after), 'waiting-owner');
+
+  const off = fake(issues);
+  await quiet(() => main(['--apply', '--real-block-cap', '0'], { linear: off, graphql: off.graphql, now: NOW }));
+  assert.equal(off.log.updates.length, 0, '--real-block-cap 0 turns it off');
+});

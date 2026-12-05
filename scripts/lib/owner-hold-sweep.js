@@ -217,6 +217,71 @@ function planModelQuestions(plan, modelQuestions = {}) {
   return out;
 }
 
+// BRO-8796: cards parked on a password, money or the owner's devices ("Needs a password, money or
+// your devices" row) get one templated keep-or-close question each, at most REAL_BLOCK_QUESTION_CAP a day.
+// The question moves the card into "Waiting on your answer", so the next run does not ask it again.
+const REAL_BLOCK_ROW = 'parked-real-block';
+const REAL_BLOCK_QUESTION_CAP = 3;
+const REAL_BLOCK_TAG = 'BRO-8796 real-block question';
+const CLAIM_FRESH_MS = 6 * 3600000;
+const CLAIM_RE = /^\s*Claimed by\b/i;
+
+/** PURE. The keep-or-close DECISION NEEDED block for one real-block card, or null when it would not pass the gates. */
+function realBlockQuestion(issue) {
+  const reason = parkReasons(issue.description).join('; ').replace(/\(?https?:\/\/\S*/g, '').replace(/[\\*_`\[\]<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 180);
+  const title = String(issue.title || issue.identifier).replace(/["\n]/g, ' ').trim().slice(0, 90);
+  const text = [
+    `DECISION NEEDED: Keep "${title}" waiting for you, or close it?`,
+    `Why this is your call: it waits on something only you can give${reason ? ` (${reason})` : ''}.`,
+    'Option A, keep it: it stays parked until you do that step / it keeps sitting on the board.',
+    'Option B, close it: the board gets lighter / the work is dropped (you can reopen it in Linear).',
+    'My recommendation: A if you plan to do the step this month, otherwise B.',
+    'Default: it stays parked.',
+  ].join('\n');
+  const s = sanitizeModelQuestion(issue.identifier, text);
+  return s.ok ? s.text : null;
+}
+
+/**
+ * PURE. Up to `cap` real-block cards to ask about: highest priority first, then oldest. Skips started
+ * cards, cards claimed in the last 6h, cards with more than 99 comments (the claim may be hidden) and
+ * cards this sweep asked before (someone removed the question: do not nag).
+ */
+function planRealBlockQuestions(issues, { now = new Date(), secret = null, cap = REAL_BLOCK_QUESTION_CAP } = {}) {
+  const nowMs = now.getTime();
+  const out = { questions: [], skipped: [], deferred: [] };
+  const rows = [];
+  for (const issue of issues || []) {
+    if (!issue || !issue.identifier) continue;
+    let res;
+    try { res = cardTraits(issue, { nowMs, secret }); } catch { continue; }
+    const row = CATEGORIES.find((c) => res.traits.has(c.key));
+    if (row && row.key === REAL_BLOCK_ROW) rows.push(issue);
+  }
+  rows.sort((a, b) => PRIORITY_RANK(a.priority) - PRIORITY_RANK(b.priority) || num(a.identifier) - num(b.identifier));
+  for (const issue of rows) {
+    const row = { identifier: issue.identifier, title: issue.title, priority: issue.priority, state: issue.state && issue.state.name };
+    const comments = commentBodies(issue);
+    const claim = comments.filter((c) => CLAIM_RE.test(String(c.body || ''))).pop();
+    let why = null;
+    if (issue.state && issue.state.type === 'started') why = 'started';
+    else if (comments.length >= 100) why = 'comments-capped';
+    else if (claim && nowMs - (Date.parse(claim.createdAt) || 0) < CLAIM_FRESH_MS) why = 'claimed-recently';
+    else if (comments.some((c) => String(c.body || '').includes(REAL_BLOCK_TAG))) why = 'asked-before';
+    if (why) { out.skipped.push({ ...row, why }); continue; }
+    const question = realBlockQuestion(issue);
+    if (!question) { out.skipped.push({ ...row, why: 'question-rejected' }); continue; }
+    // Only ask when the question lands the card in "Waiting on your answer" (the owner email reads that row).
+    const asked = { ...issue, description: withQuestion(issue.description, question) };
+    let lands = false;
+    try { lands = cardTraits(asked, { nowMs, secret }).traits.has('waiting-owner'); } catch { lands = false; }
+    if (!lands) { out.skipped.push({ ...row, why: 'question-would-not-reach-owner' }); continue; }
+    if (out.questions.length >= cap) { out.deferred.push({ ...row, why: 'real-block-cap' }); continue; }
+    out.questions.push({ ...row, why: 'real-block keep-or-close', question });
+  }
+  return out;
+}
+
 /** Description with the question appended (and the old gate wording left as is). */
 function withQuestion(description, question) {
   return `${String(description || '').trimEnd()}\n\n${String(question).trim()}\n`;
@@ -226,4 +291,5 @@ module.exports = {
   SWEEP_TAG, DEFAULT_RELEASE_CAP, DEFAULT_QUESTION_CAP, SWEPT_COMMENT_RE,
   selectHolds, classifyHold, planSweep, releasedView, releaseComment, validQuestion, withQuestion,
   sanitizeModelQuestion, planModelQuestions, CONSENT_MARKER_RE, CONSENT_PHRASE_RE,
+  REAL_BLOCK_QUESTION_CAP, REAL_BLOCK_TAG, realBlockQuestion, planRealBlockQuestions,
 };

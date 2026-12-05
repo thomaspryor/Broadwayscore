@@ -13,6 +13,8 @@
  *   node scripts/owner-hold-sweep.js --apply             write
  *   --release-cap N (25)   --question-cap N (5)   --questions FILE.json ({"BRO-1": "DECISION NEEDED: ..."})
  *   --only BRO-1,BRO-2     --json
+ *   --real-block-cap N (3)  BRO-8796: cards parked on a password, money or the owner's devices get a templated
+ *                     keep-or-close question, at most N a run (the run is daily, so N a morning). 0 turns it off.
  *   --model-questions FILE.json  model-drafted questions from llm-triage.js --questions-out
  *                     (BRO-7139 Step 4). Report-only: counted and sanitized, never written;
  *                     refused together with --apply.
@@ -25,7 +27,7 @@ const { parseArgs } = require('./lib/cli-args.js');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
 const USAGE = 'owner-hold-sweep.js — release or ask about owner-worded holds (BRO-6852).\n'
-  + '  (no flags) dry run   --apply write   --release-cap N   --question-cap N   --questions FILE.json   --model-questions FILE.json (report-only)   --only BRO-1,BRO-2   --json\n'
+  + '  (no flags) dry run   --apply write   --release-cap N   --question-cap N   --real-block-cap N (3)   --questions FILE.json   --model-questions FILE.json (report-only)   --only BRO-1,BRO-2   --json\n'
   + '  Kill switch: OWNER_HOLD_SWEEP_DISABLED=1';
 
 const intFlag = (v, d) => (Number.isFinite(Number(v)) && v !== undefined && v !== true && Number(v) >= 0 ? Number(v) : d);
@@ -36,7 +38,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
     console.log('owner-hold-sweep: OWNER_HOLD_SWEEP_DISABLED is set, nothing done.');
     return null;
   }
-  const args = parseArgs(argv, { coerceBooleans: true, textFlags: ['release-cap', 'question-cap', 'questions', 'model-questions', 'only'] });
+  const args = parseArgs(argv, { coerceBooleans: true, textFlags: ['release-cap', 'question-cap', 'real-block-cap', 'questions', 'model-questions', 'only'] });
   const apply = args.apply === true;
   if (apply && args['model-questions']) {
     console.error('owner-hold-sweep: --model-questions is report-only (BRO-7139 Step 4); drop --apply.');
@@ -60,6 +62,8 @@ async function main(argv = process.argv.slice(2), deps = {}) {
   const issues = only ? board.filter((i) => only.has(i.identifier)) : board;
   const byId = new Map(board.map((i) => [i.identifier, i]));
   const plan = sweep.planSweep(issues, { now, secret, releaseCap, questionCap, questions });
+  const realBlockCap = intFlag(args['real-block-cap'], sweep.REAL_BLOCK_QUESTION_CAP);
+  const realBlock = sweep.planRealBlockQuestions(issues, { now, secret, cap: realBlockCap });
 
   let model = null;
   if (args['model-questions']) {
@@ -75,17 +79,19 @@ async function main(argv = process.argv.slice(2), deps = {}) {
   show('needs a written question', plan.needsQuestion);
   show('leave', plan.leave);
   show('deferred', plan.deferred);
+  show(apply ? 'ask (real block)' : 'would ask (real block)', realBlock.questions);
+  show('real block skipped', realBlock.skipped);
   if (model) {
     show('model question would ask', model.wouldAsk);
     show('model question rejected', model.rejected);
   }
 
   const done = { released: [], asked: [], failed: [], changed: [] };
-  if (apply && (plan.releases.length || plan.questions.length)) {
+  if (apply && (plan.releases.length || plan.questions.length || realBlock.questions.length)) {
     const team = await linear.getTeam();
     const todo = team.states.nodes.find((s) => s.type === 'unstarted' && /^todo$/i.test(s.name)) || team.states.nodes.find((s) => s.type === 'unstarted');
     if (!todo) throw new Error('no unstarted (Todo) state on the team');
-    for (const [kind, rows] of [['release', plan.releases], ['ask', plan.questions]]) {
+    for (const [kind, rows] of [['release', plan.releases], ['ask', plan.questions], ['real-block', realBlock.questions]]) {
       for (const row of rows) {
         try {
           // Re-read just before writing: a session may have claimed, edited or answered it since.
@@ -105,6 +111,13 @@ async function main(argv = process.argv.slice(2), deps = {}) {
             await linear.updateIssue(fresh.id, input);
             await linear.createComment(fresh.id, sweep.releaseComment(now));
             done.released.push(row.identifier);
+          } else if (kind === 'real-block') {
+            // The board row carries the comments; getIssue does not. Re-run the plan on the fresh text.
+            const again = sweep.planRealBlockQuestions([{ ...before, ...fresh, comments: before.comments }], { now, secret, cap: 1 });
+            if (!again.questions.length) { done.changed.push(row.identifier); continue; }
+            await linear.updateIssue(fresh.id, { description: sweep.withQuestion(fresh.description, again.questions[0].question) });
+            await linear.createComment(fresh.id, `Question written by the owner-hold sweep (${sweep.REAL_BLOCK_TAG}): this card waits on something only the owner can give, so it now asks whether to keep it or close it. It is in "Waiting on you".`);
+            done.asked.push(row.identifier);
           } else {
             const input = { description: sweep.withQuestion(fresh.description, row.question) };
             await linear.updateIssue(fresh.id, input);
@@ -121,12 +134,12 @@ async function main(argv = process.argv.slice(2), deps = {}) {
   const summary = {
     mode: apply ? 'apply' : 'dry-run', held: plan.held,
     release: plan.releases.length, ask: plan.questions.length, needsQuestion: plan.needsQuestion.length,
-    leave: plan.leave.length, deferred: plan.deferred.length, ...(apply ? { done } : {}),
+    leave: plan.leave.length, deferred: plan.deferred.length, realBlockAsk: realBlock.questions.length, realBlockDeferred: realBlock.deferred.length, ...(apply ? { done } : {}),
     ...(model ? { model: { wouldAsk: model.wouldAsk.length, rejected: model.rejected.length, notHeld: model.notHeld.length, parseError: model.parseError } } : {}),
   };
   console.log(args.json ? JSON.stringify(summary) : `owner-hold-sweep: ${JSON.stringify(summary)}`);
   if (done.failed.length) process.exitCode = 1;
-  return { summary, plan, model };
+  return { summary, plan, model, realBlock };
 }
 
 if (require.main === module) {

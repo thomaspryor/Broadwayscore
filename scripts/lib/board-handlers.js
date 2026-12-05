@@ -63,7 +63,7 @@ const HANDLERS = {
   'owner-hold-sweep': {
     script: 'scripts/owner-hold-sweep.js', workflow: '.github/workflows/linear-unpark-drain.yml',
     invocation: 'node scripts/owner-hold-sweep.js --apply', mode: 'apply',
-    does: 'releases owner-worded holds that are worker work, asks the owner on the rest',
+    does: 'releases owner-worded holds that are worker work, asks the owner on the rest; asks keep-or-close on up to 3 password/money/device blocks a day',
   },
   'wake-board-worker': {
     script: 'scripts/wake-board-worker.js', workflow: '.github/workflows/board-worker-wake.yml',
@@ -98,7 +98,6 @@ const HANDLERS = {
 // apply by (armby test). Shrink this when a handler lands; never grow it without a card and a date.
 const KNOWN_GAPS = {
   'dated-past-failed': { card: 'BRO-8797', armBy: '2026-12-19', why: 'recheck failures are reported only; W3 recheck levels route them' },
-  'parked-real-block': { card: 'BRO-8796', armBy: '2026-12-19', why: 'waits on a password, money or a device; owner-hold-sweep morning questions (max 3 a day)' },
   'app-repo': { card: 'BRO-8796', armBy: '2026-12-19', why: 'iPhone-app cards: a cloud session can read the app repo but its push is refused; needs an owner permission or the Mac lane' },
 };
 
