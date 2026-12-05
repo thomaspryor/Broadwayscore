@@ -84,3 +84,15 @@ test('a stamp before the check can possibly pass -> warn with the earliest date'
   assert.equal(unknown.warn, true);
   assert.doesNotMatch(unknown.message, /Waiting cannot make it pass/);
 });
+
+test('BRO-8797: the preview names the level and how to write it', () => {
+  const plain = { identifier: 'BRO-1', title: 'Fix', state: { name: 'In Progress', type: 'started' }, description: '', comments: { nodes: [] } };
+  const cmd = 'node --test scripts/lib/recheck-level.test.mjs';
+  const guessed = previewRecheckCommand({ issue: plain, reportBody: `Fixed on main.\nRECHECK-AFTER: 2099-01-01\n\nVERIFY: ${cmd}` });
+  assert.match(guessed.message, /Level read from the words: L1/);
+  assert.match(guessed.message, /only a written L1 closes before its date/);
+  const written = previewRecheckCommand({ issue: plain, reportBody: `Fixed on main.\nRECHECK-AFTER: 2099-01-01 LEVEL: L1\n\nVERIFY: ${cmd}` });
+  assert.match(written.message, /Level written on the stamp: L1\. It may close before its date/);
+  const l2 = previewRecheckCommand({ issue: plain, reportBody: `Confirm in the nightly ledger.\nRECHECK-AFTER: 2099-01-01 LEVEL: L1\n\nVERIFY: ${cmd}` });
+  assert.doesNotMatch(l2.message, /may close before its date/);
+});

@@ -38,7 +38,31 @@ function namesCommand(text, cmd) {
  * @returns {null | {warn: boolean, cmd: string|null, message: string}}
  *   null when the report carries no RECHECK-AFTER stamp.
  */
-function previewRecheckCommand({ issue, reportBody, launchEntries = [], now = new Date().toISOString(), earliestPass = earliestPassFor }) {
+function previewRecheckCommand(o) {
+  const out = previewCommandOnly(o);
+  if (!out) return out;
+  return { ...out, message: `${out.message}\n${levelLine(o)}` };
+}
+
+// BRO-8797: say which level the nightly recheck reads for this stamp, and how to write it.
+function levelLine({ issue, reportBody, now = new Date().toISOString() }) {
+  try {
+    const nodes = ((issue.comments && issue.comments.nodes) || []).concat([{ body: String(reportBody), createdAt: now }]);
+    const card = mapIssueToCard({ ...issue, comments: { nodes } });
+    const { levelForCard, earlyCloseAllowed } = require('./recheck-level.js');
+    const { isSafeCheckCommand } = require('./verify-gate.js');
+    const lv = levelForCard(card);
+    const early = earlyCloseAllowed(card, { cmd: lv.cmd, isSafe: isSafeCheckCommand });
+    const head = lv.explicit ? `Level written on the stamp: ${lv.level}.` : `Level read from the words: ${lv.level} (${lv.reason}).`;
+    const tail = early ? ' It may close before its date once its check passes.'
+      : lv.explicit ? '' : ' Write the level on the stamp line (RECHECK-AFTER: <date> LEVEL: L1|L2|L3); only a written L1 closes before its date.';
+    return `${head}${tail}`;
+  } catch (err) {
+    return `Level not read (${String(err && err.message).slice(0, 120)}).`;
+  }
+}
+
+function previewCommandOnly({ issue, reportBody, launchEntries = [], now = new Date().toISOString(), earliestPass = earliestPassFor }) {
   const stampAt = parseRecheckAfter(reportBody);
   if (stampAt == null || !issue) return null;
   const nodes = ((issue.comments && issue.comments.nodes) || []).concat([{ body: String(reportBody), createdAt: now }]);
