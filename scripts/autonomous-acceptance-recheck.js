@@ -268,24 +268,28 @@ async function printRouteDryRun() {
 
 // BRO-8797: workflow runs for the L2 shadow rule, one listing per workflow per night.
 const workflowRunsCache = new Map();
+const MAX_WORKFLOW_LOOKUPS = 15;
 function workflowRuns(workflow) {
   if (workflowRunsCache.has(workflow)) return workflowRunsCache.get(workflow);
+  if (workflowRunsCache.size >= MAX_WORKFLOW_LOOKUPS) return null;
   let runs = null;
   try {
     const repo = process.env.GITHUB_REPOSITORY || 'thomaspryor/Broadwayscore';
-    const body = require('./lib/github-public-api.js').ghApiJson(`repos/${repo}/actions/workflows/${encodeURIComponent(workflow)}/runs?per_page=30`);
-    runs = Array.isArray(body && body.workflow_runs) ? body.workflow_runs.map((x) => ({ status: x.status, conclusion: x.conclusion, created_at: x.created_at })) : null;
+    // Bounded: a hung gh call must not eat the run's time budget (ship-check, Codex).
+    const exec = (cmd, args, opts) => require('child_process').execFileSync(cmd, args, { ...opts, timeout: 20000 });
+    const body = require('./lib/github-public-api.js').ghApiJson(`repos/${repo}/actions/workflows/${encodeURIComponent(workflow)}/runs?branch=main&per_page=30`, { exec });
+    runs = Array.isArray(body && body.workflow_runs) ? body.workflow_runs.map((x) => ({ status: x.status, conclusion: x.conclusion, created_at: x.created_at, head_branch: x.head_branch })) : null;
   } catch { runs = null; }
   workflowRunsCache.set(workflow, runs);
   return runs;
 }
 
-async function levelShadowFor({ card, cmd, result, now = Date.now() }) {
+async function levelShadowFor({ card, cmd, result, now = Date.now(), runsFor = workflowRuns }) {
   if (!card) return null;
   const { isSafeCheckCommand } = require('./lib/verify-gate.js');
   const first = decideLevelRule({ card, cmd, result, now, isSafe: isSafeCheckCommand, runs: null });
-  if (first.level !== 'L2' || !first.workflow || !/could not list runs/.test(first.reason)) return first;
-  return decideLevelRule({ card, cmd, result, now, isSafe: isSafeCheckCommand, runs: workflowRuns(first.workflow) });
+  if (!first.needsRuns) return first;
+  return decideLevelRule({ card, cmd, result, now, isSafe: isSafeCheckCommand, runs: runsFor(first.workflow) });
 }
 
 async function main(argv = process.argv.slice(2)) {
@@ -658,7 +662,7 @@ async function main(argv = process.argv.slice(2)) {
 
       // BRO-8797 (shadow, plan BRO-8774 step 7): what the three-level rule would do. Logged only;
       // nothing below reads it. Never throws: a lookup failure is an 'unknown' row.
-      if (!t.rewatch) {
+      if (!t.rewatch && deadline - Date.now() >= MIN_REMAINING_MS_TO_START) {
         try {
           const lv = await levelShadowFor({ card: cardsById.get(t.cardId), cmd: r.ranCmd || t.verifyCmd || null, result: r });
           if (lv) ledger.appendEntry({ event: 'recheck-level-shadow', runId, cardId: t.cardId, level: lv.level, verdict: lv.verdict, reason: lv.reason, ...(lv.route ? { route: lv.route } : {}), ...(lv.workflow ? { workflow: lv.workflow } : {}), shadow: true }, RECHECK_LEDGER_PATH);

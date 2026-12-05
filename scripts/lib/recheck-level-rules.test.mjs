@@ -74,3 +74,23 @@ test('the nightly wiring builds a shadow row from a real mapped card', async () 
   assert.equal(lv.verdict, 'would-route');
   assert.equal(await levelShadowFor({ card: null, cmd: null, result: {} }), null);
 });
+
+test('ship-check: newest run decides, main only, 48h freshness, miss classes only, exact --workflow flag', async () => {
+  const c = card('Fix landed; the nightly data-health-check.yml must run on it. RECHECK-AFTER: 2026-12-03');
+  const cmd = 'node --test scripts/lib/x.test.mjs';
+  assert.equal(decideLevelRule({ card: c, cmd, result: pass, now: NOW, runs: [run('2026-12-02T03:00:00Z', 'success'), run('2026-12-04T03:00:00Z', 'failure')] }).verdict, 'would-wait');
+  assert.equal(decideLevelRule({ card: c, cmd, result: pass, now: NOW, runs: [{ ...run('2026-12-02T03:00:00Z', 'success'), head_branch: 'old-pr' }] }).verdict, 'unknown');
+  // A freshness-guarded check passing within 48h of the stamp may have read a pre-fix run.
+  const fresh = card('Root cause fixed. RECHECK-AFTER: 2026-12-06', '2026-12-04T20:00:00Z');
+  assert.equal(decideLevelRule({ card: fresh, cmd: 'node scripts/check-health-row-absent.js --row=y', result: pass, now: NOW }).verdict, 'would-wait');
+  // Only miss classes are event-aware; another class passing says nothing about an opening night.
+  const l3 = card('Only observable at the next opening night. RECHECK-AFTER: 2026-12-04');
+  assert.equal(decideLevelRule({ card: l3, cmd: 'node scripts/recurrence-detector.js --check-class stale-gather --quiet', result: pass, now: NOW }).verdict, 'would-wait');
+  assert.equal(namedWorkflow(c, 'node scripts/x.js --workflow-name=test.yml'), 'data-health-check.yml');
+  // The nightly wiring asks for runs only when the rule needs them, and uses what it gets.
+  const { levelShadowFor } = require('../autonomous-acceptance-recheck.js');
+  let asked = null;
+  const lv = await levelShadowFor({ card: c, cmd, result: pass, now: NOW, runsFor: (wf) => { asked = wf; return [run('2026-12-02T03:00:00Z', 'success')]; } });
+  assert.equal(asked, 'data-health-check.yml');
+  assert.equal(lv.verdict, 'would-close');
+});

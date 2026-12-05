@@ -23,7 +23,9 @@ const { classifyRecheckLevel, stampContext } = require('./recheck-level.js');
 
 const DAY = 86400000;
 const L3_ROUTE_AFTER_DAYS = 7;
-const EVENT_AWARE_CMD_RE = /^node scripts\/recurrence-detector\.js\b.*--check-class/;
+// Only first-pass miss classes need a graded opening before they read quiet (recurrence-detector
+// NO-OPPORTUNITY); any other class passing says nothing about a live event (ship-check, Codex).
+const EVENT_AWARE_CMD_RE = /^node scripts\/recurrence-detector\.js\b.*--check-class[= ]\S*missed-at-first-pass/;
 // Checks that read a scheduled job's output and exit 3 ("cannot verify") when that output is
 // stale or missing, or that check a workflow run directly. Their pass already is the fresh run.
 const RUN_EVIDENCE_CMD_RES = Object.freeze([
@@ -32,12 +34,16 @@ const RUN_EVIDENCE_CMD_RES = Object.freeze([
   /^node scripts\/check-health-row-absent\.js\b/,
   /^node scripts\/check-workflow-run-status\.js\b/,
 ]);
+// Those checks refuse output older than 48h (recurrence-detector STALE_MS, earliest-pass
+// LEDGER_MAX_AGE_H, check-health-row-absent MAX_AGE_H). A pass 48h+ after the stamp therefore read
+// output written after the fix; sooner, it may be a run from before the fix.
+const RUN_EVIDENCE_MAX_AGE_MS = 48 * 3600000;
 const OWNER_WORDS_RE = /\bdecision\b|\bowner\b|\bapprov|\bsign-?off\b|\byes\/no\b/i;
 
 /** The workflow file a card names: `--workflow X` on its check, else the first `.yml` near the stamp. */
 function namedWorkflow(card, cmd) {
   const c = String(cmd || '');
-  const m = c.match(/--workflow[= ]([\w.-]+)/);
+  const m = c.match(/--workflow(?:=|[ \t]+)([\w.-]+)/);
   if (m) return /\.ya?ml$/.test(m[1]) ? m[1] : `${m[1]}.yml`;
   const y = stampContext(card).match(/\b([\w-]+\.ya?ml)\b/);
   return y ? y[1] : null;
@@ -58,20 +64,28 @@ function stampWrittenMs(card) {
 /**
  * @param {{status:string, created_at:string, conclusion:string|null}[]|null} runs  newest first; null = lookup failed
  */
-function decideL2({ card, cmd, status, runs }) {
+function decideL2({ card, cmd, status, runs, now = Date.now() }) {
   if (status !== 'pass') return { verdict: 'would-wait', reason: 'its check did not pass' };
-  if (RUN_EVIDENCE_CMD_RES.some((re) => re.test(String(cmd || '').trim()))) return { verdict: 'would-close', reason: 'its check reads the job output and refuses stale input, so the pass is a fresh run' };
+  if (RUN_EVIDENCE_CMD_RES.some((re) => re.test(String(cmd || '').trim()))) {
+    const written = stampWrittenMs(card);
+    if (written == null) return { verdict: 'unknown', reason: 'cannot tell when the fix landed' };
+    if (now - written < RUN_EVIDENCE_MAX_AGE_MS) return { verdict: 'would-wait', reason: 'the job output it read may predate the fix (stamp under 48h old)' };
+    return { verdict: 'would-close', reason: 'its check refuses job output older than 48h, and the fix is older than that, so the pass read a run after the fix' };
+  }
   const workflow = namedWorkflow(card, cmd);
   if (!workflow) return { verdict: 'unknown', reason: 'no workflow named on the card' };
   const since = stampWrittenMs(card);
   if (since == null) return { verdict: 'unknown', reason: 'cannot tell when the fix landed', workflow };
-  if (!Array.isArray(runs)) return { verdict: 'unknown', reason: `could not list runs of ${workflow}`, workflow };
-  const after = runs.filter((r) => r && r.status === 'completed' && Date.parse(r.created_at) >= since);
+  if (!Array.isArray(runs)) return { verdict: 'unknown', reason: `could not list runs of ${workflow}`, workflow, needsRuns: true };
+  // Main only: a green run on an old branch says nothing about the fix on main (ship-check).
+  const after = runs.filter((r) => r && r.status === 'completed' && (r.head_branch == null || r.head_branch === 'main') && Date.parse(r.created_at) >= since);
   if (!after.length) return { verdict: 'unknown', reason: `no finished run of ${workflow} since the fix`, workflow };
-  const conclusions = new Set(after.map((r) => r.conclusion));
-  if (conclusions.has('success')) return { verdict: 'would-close', reason: `${workflow} ran green after the fix (input freshness not checked)`, workflow };
-  if (conclusions.has('failure')) return { verdict: 'would-wait', reason: `${workflow} failed after the fix`, workflow };
-  return { verdict: 'unknown', reason: `${workflow} only skipped or was cancelled since the fix`, workflow };
+  // The newest finished run that really ran decides: green then red is red (ship-check).
+  const ran = after.filter((r) => r.conclusion === 'success' || r.conclusion === 'failure')
+    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+  if (!ran.length) return { verdict: 'unknown', reason: `${workflow} only skipped or was cancelled since the fix`, workflow };
+  if (ran[0].conclusion === 'success') return { verdict: 'would-close', reason: `${workflow} ran green on main after the fix (input freshness not checked)`, workflow };
+  return { verdict: 'would-wait', reason: `${workflow} failed on its newest run after the fix`, workflow };
 }
 
 function decideL3({ card, cmd, status, now }) {
@@ -93,7 +107,7 @@ function decideLevelRule({ card, cmd = null, result = {}, now = Date.now(), isSa
   const { level, reason: why } = classifyRecheckLevel(card, { cmd, isSafe });
   const status = result.skip ? null : result.status;
   if (level === 'L1') return { level, verdict: status === 'pass' ? 'would-close' : 'would-wait', reason: why };
-  if (level === 'L2') return { level, ...decideL2({ card, cmd, status, runs }) };
+  if (level === 'L2') return { level, ...decideL2({ card, cmd, status, runs, now }) };
   return { level, ...decideL3({ card, cmd, status, now }) };
 }
 
