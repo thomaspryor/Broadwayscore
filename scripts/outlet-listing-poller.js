@@ -661,7 +661,7 @@ function createStub(showId, outletId, outletDisplayName, url, headline, publishD
     if (result.action === 'skipped') {
       console.log(`  [DRY RUN] Skipped ${showId}/${outletId}: ${result.reason}`);
     } else {
-      console.log(`  [DRY RUN] Would ${result.action}: ${showId}/${outletId} (${url})`);
+      console.log(`  [DRY RUN] Would ${result.action}: ${showId}/${result.filepath ? path.basename(result.filepath) : outletId} (${url})`);
       if (isMultiShow) console.log(`            isMultiShowReview: true`);
     }
     return result;
