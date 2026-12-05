@@ -742,6 +742,14 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
       console.error(`[digest] WARN board category table failed: ${String(err.message).slice(0, 120)}`);
     }
   }
+  // BRO-8799 (BRO-8774 step 6): the board targets, from the nightly ledger row (no Linear read here).
+  // A missing or stale row renders as UNKNOWN rows, never as a pass.
+  try {
+    const bt = require('./lib/board-targets.js');
+    collapsed.push(bt.renderHtml(bt.resultFromLedger(bt.readLedger(), { now }), esc));
+  } catch (err) {
+    console.error(`[digest] WARN board targets block failed: ${String(err.message).slice(0, 120)}`);
+  }
 
   collapsed.push(renderMoneySignups(sections.moneySignups));
 

@@ -469,7 +469,29 @@ function renderBoardNumbersHtml(m, esc = (s) => String(s)) {
   return `<div style="margin:0 0 14px;"><p style="font-size:13px;font-weight:700;margin:0 0 4px;">Board numbers (detail)</p><table style="font-size:12px;border-collapse:collapse;width:100%;table-layout:fixed;">${rows.join('')}</table></div>`;
 }
 
+/**
+ * BRO-8774 step 6 (BRO-8799): the board targets and the day-one baseline. scripts/board-targets-check.js
+ * reads these; the morning email and the nightly health check print its verdict. Change a target here
+ * only with the owner (the plan they said yes to on 2026-12-05 set them). `by` is the date a target
+ * starts to count: before it the check reports the trend only.
+ */
+const BOARD_TARGET_BASELINE = Object.freeze({
+  // Keys are BOARD_TARGETS metric keys, so the check can draw a pace line from each.
+  date: '2026-12-05', open: 488, 'recheck-waiting': 195, 'never-touched': 33, 'alert-key-dupes': 5,
+  source: 'BRO-8774 comment "Build started" (open 488: urgent 9, high 148, medium 282, low 44, none 5); the other three measured by board-targets-check.js on 2026-12-05',
+});
+const BOARD_TARGETS = Object.freeze([
+  { key: 'open', label: 'Open cards', op: '<=', limit: 250, by: '2026-12-26' },
+  { key: 'open-30d', metric: 'open', label: 'Open cards (30-day target)', op: '<=', limit: 150, by: '2027-01-09' },
+  { key: 'never-touched', label: 'Cards nobody touched, older than 14 days', op: '<=', limit: 0, by: '2026-12-26' },
+  { key: 'codex-picks', label: 'Codex picks per day (7-day average)', op: '>=', limit: 5, by: '2026-12-26' },
+  { key: 'alert-key-dupes', label: 'Alert conditions with more than 1 open card', op: '<=', limit: 0, by: '2026-12-26' },
+  { key: 'recheck-waiting', label: 'Cards waiting on a dated recheck', op: '<=', limit: 60, by: '2026-12-26' },
+  { key: 'reopen-rate', label: 'Closed cards reopened within 14 days (% of closes)', op: '<=', limit: 5, by: '2026-12-26', unit: '%' },
+]);
+
 module.exports = {
+  BOARD_TARGETS, BOARD_TARGET_BASELINE,
   summarizeBoardFlow, fetchBoardInflowCounts,
   fetchOpenByPriority, fetchStuckCards, fetchParkedCards, fetchInflowBySource, summarizeInflowBySource, readLanded, fetchOpusUsage, fetchClaudeCost, fetchBoardNumbersData, buildBoardNumbers, renderBoardNumbersLines, renderBoardNumbersHtml, filingOutpacesClosingLine, ceremonyKind, PRIORITY_LABELS,
 };

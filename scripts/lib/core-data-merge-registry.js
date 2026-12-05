@@ -606,6 +606,15 @@ const CORE_DATA_MERGE_REGISTRY = [
     note: 'nightly report-only board dispatch rows: per-handler card counts and unowned gaps',
   },
   {
+    file: 'audit/board-targets.jsonl',
+    surface: 'public-repo',
+    status: 'single-writer',
+    apiFallbackSafe: true,
+    concurrencyGroup: 'data-health-check',
+    verifiedBy: '2026-12-05 (BRO-8799): sole WRITER scripts/board-targets-check.js --record (appends one nightly row of target values, plus an "escalated" row on a reopen of BRO-8774; --record without --ledger writes only under GITHUB_ACTIONS), invoked only by data-health-check.yml\'s "Board targets standing check" step in the board-dispatch job; that job\'s "Commit board dispatch ledger" step is the only git-add of the path. Fresh checkout of main, so earlier rows are already local. merge=union in .gitattributes. Residual risk: a lost push loses that night\'s row, which resets the two-night escalation streak (a gap is not a miss; escalation also dedupes on BRO-8774 comments).',
+    note: 'nightly board target values (BRO-8774 step 6), read by the morning email and the escalation streak',
+  },
+  {
     file: 'audit/llm-triage-audit.jsonl',
     surface: 'public-repo',
     status: 'single-writer',
