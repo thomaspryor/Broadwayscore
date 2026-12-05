@@ -187,14 +187,6 @@ test('cli: prints each target with value, target and date; records; escalates on
   assert.equal(await cli.main(['--escalate'], { log: () => {} }), 2);
 });
 
-test('the committed ledger starts with the 2026-12-05 baseline row', () => {
-  const rows = cli.readLedger(cli.DEFAULT_LEDGER);
-  const base = rows.find((r) => r.kind === 'baseline');
-  assert.ok(base, 'baseline row present');
-  assert.equal(base.date, '2026-12-05');
-  assert.equal(base.values.open, 488);
-});
-
 test('morning email view: latest nightly row, stale or missing is UNKNOWN', () => {
   const row = { kind: 'nightly', date: '2026-12-10', ts: '2026-12-10T02:30:00Z', values: { open: 400 }, unknown: [] };
   const older = { ...row, date: '2026-12-09', ts: '2026-12-09T02:30:00Z', values: { open: 999 } };
@@ -232,11 +224,18 @@ test('escalate: skips when tonight is already on the card, reopens a closed card
 });
 
 test('--record without --ledger never writes the committed ledger outside the nightly job', async () => {
-  const before = fs.readFileSync(cli.DEFAULT_LEDGER, 'utf8');
+  // Spy on the write instead of reading the bot-owned ledger (BRO-8107 live-data lane).
+  const writes = [];
+  const realAppend = fs.appendFileSync;
+  fs.appendFileSync = (file, ...rest) => { writes.push(String(file)); };
   const prev = process.env.GITHUB_ACTIONS; delete process.env.GITHUB_ACTIONS;
-  const values = { open: 1 };
-  const measure = async ({ now }) => ({ date: '2026-12-10', generatedAt: now.toISOString(), baseline: BOARD_TARGET_BASELINE, values, rows: bt.evaluateTargets(values, { now }), unknown: [], detail: {} });
-  await cli.main(['--record'], { graphql: async () => ({}), now: NOW, log: () => {}, measure });
-  if (prev !== undefined) process.env.GITHUB_ACTIONS = prev;
-  assert.equal(fs.readFileSync(cli.DEFAULT_LEDGER, 'utf8'), before);
+  try {
+    const values = { open: 1 };
+    const measure = async ({ now }) => ({ date: '2026-12-10', generatedAt: now.toISOString(), baseline: BOARD_TARGET_BASELINE, values, rows: bt.evaluateTargets(values, { now }), unknown: [], detail: {} });
+    await cli.main(['--record'], { graphql: async () => ({}), now: NOW, log: () => {}, measure });
+  } finally {
+    fs.appendFileSync = realAppend;
+    if (prev !== undefined) process.env.GITHUB_ACTIONS = prev;
+  }
+  assert.deepEqual(writes, []);
 });
