@@ -1,65 +1,5 @@
 [
   {
-    "startedAt": "2026-12-03T19:05:57.680Z",
-    "completedAt": "2026-12-03T19:05:57.694Z",
-    "totalReviews": 0,
-    "processed": 0,
-    "skipped": 0,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 0,
-      "output": 0,
-      "cacheRead": 0,
-      "cacheWrite": 0,
-      "total": 0
-    },
-    "costUsd": 0,
-    "runId": "47179796745",
-    "source": "comparative-rescore",
-    "errorDetails": [],
-    "logKeepsSince": "2026-12-02T00:00:00.000Z"
-  },
-  {
-    "startedAt": "2026-12-03T20:37:46.120Z",
-    "completedAt": "2026-12-03T20:37:51.144Z",
-    "totalReviews": 11,
-    "processed": 1,
-    "skipped": 10,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 6383,
-      "output": 324,
-      "cacheRead": 0,
-      "cacheWrite": 3762,
-      "total": 15562
-    },
-    "costUsd": 0.024748000000000006,
-    "runId": "47197472161",
-    "source": "index",
-    "errorDetails": [],
-    "logKeepsSince": "2026-12-02T00:00:00.000Z"
-  },
-  {
-    "startedAt": "2026-12-03T20:42:48.042Z",
-    "completedAt": "2026-12-03T20:43:03.143Z",
-    "totalReviews": 7,
-    "processed": 7,
-    "skipped": 0,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 21556,
-      "output": 1571,
-      "cacheRead": 0,
-      "cacheWrite": 0,
-      "total": 23127
-    },
-    "costUsd": 0.038259,
-    "runId": "47197472161",
-    "source": "comparative-rescore",
-    "errorDetails": [],
-    "logKeepsSince": "2026-12-02T00:00:00.000Z"
-  },
-  {
     "startedAt": "2026-12-03T21:03:51.235Z",
     "completedAt": "2026-12-03T21:03:51.284Z",
     "totalReviews": 0,
@@ -274418,6 +274358,78 @@
     },
     "costUsd": 0,
     "runId": "47524480314",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-04T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-05T13:40:18.311Z",
+    "completedAt": "2026-12-05T13:43:40.337Z",
+    "totalReviews": 87486,
+    "processed": 8,
+    "skipped": 87474,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 69219,
+      "output": 2878,
+      "cacheRead": 30456,
+      "cacheWrite": 11335,
+      "total": 169690
+    },
+    "costUsd": 0.078354325,
+    "runId": "47525979122",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "yellow-face-2024",
+        "outletId": "aaartsalliance",
+        "error": "Review text too short or missing"
+      }
+    ],
+    "logKeepsSince": "2026-12-04T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-05T13:44:14.204Z",
+    "completedAt": "2026-12-05T13:48:24.360Z",
+    "totalReviews": 87486,
+    "processed": 185,
+    "skipped": 87291,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 1066959,
+      "output": 63617,
+      "cacheRead": 692052,
+      "cacheWrite": 45170,
+      "total": 2781791
+    },
+    "costUsd": 1.0767037750000001,
+    "runId": "47525979122",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "yellow-face-2024",
+        "outletId": "aaartsalliance",
+        "error": "Review text too short or missing"
+      }
+    ],
+    "logKeepsSince": "2026-12-04T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-05T13:49:16.565Z",
+    "completedAt": "2026-12-05T13:51:45.844Z",
+    "totalReviews": 60,
+    "processed": 60,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 155408,
+      "output": 13840,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 169248
+    },
+    "costUsd": 0.14852025,
+    "runId": "47525979122",
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-04T00:00:00.000Z"
