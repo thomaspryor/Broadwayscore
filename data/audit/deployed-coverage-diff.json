@@ -1,32 +1,13 @@
 {
-  "generatedAt": "2026-12-05T22:31:13.179Z",
+  "generatedAt": "2026-12-05T23:31:02.834Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 377,
-  "clean": 376,
-  "defective": 1,
-  "byType": {
-    "score-drift": 1
-  },
-  "shows": [
-    {
-      "showId": "lear-off-west-end-2026",
-      "title": "Lear",
-      "openingDate": "2026-12-01",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 87.74 vs local 88.06 (Δ0.32)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 33,
-      "deployedCount": 33,
-      "firstDefectAt": "2026-12-05T22:31:08.681Z"
-    }
-  ],
+  "clean": 377,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
