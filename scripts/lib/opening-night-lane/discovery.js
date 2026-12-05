@@ -793,7 +793,7 @@ function rssAdapter({ feeds, matchOpts } = {}) {
           return await fetchText(url, { directOnly: true });
         } catch (e) {
           const p = paid.get(url) || { at: -Infinity, fails: 0 };
-          const retryable = unreachableFromRunner(e) || (feed.retryBlocked && /^Direct fetch failed: 403\b/.test(String(e.message || '')));
+          const retryable = unreachableFromRunner(e) || (feed.retryBlocked && /^Direct fetch (?:failed: 403\b|returned empty or blocked content)/.test(String(e.message || '')));
           if (retryable && pass - p.at < PAID_FEED_REST_PASSES && p.fails === 0) {
             // BRO-7779 ship-check: a direct-only feed served by its paid read (resting between paid reads) is not a failing
             // source. Recording these would end and restart a failure streak every PAID_FEED_REST_PASSES passes.
