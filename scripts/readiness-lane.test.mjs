@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: reads data/audit/test-bench ledgers (bot ledger). Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101).
 // BRO-7548: the readiness check must see the opening-night lane (primary Broadway publisher), the embargo time,
 // and recent pipeline changes. Requires the real functions (CLAUDE.md §15).
 import { test } from 'node:test';

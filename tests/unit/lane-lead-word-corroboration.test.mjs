@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: reads data/shows.json (untracked core data). Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101).
 // BRO-7791: a review headline that names a subtitled show by its one-word lead is admitted by the lane only with every
 // corroboration (tonight's show, a direct same-market outlet source, review + market/venue cues, a distinctive word in
 // title position, no other staging). Found by the BRO-7781 simulated night: TheaterMania's "Review: Dollygram Glitters on
