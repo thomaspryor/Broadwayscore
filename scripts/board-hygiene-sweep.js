@@ -55,19 +55,19 @@ async function main() {
     const d = await graphql('query($id: String!) { issue(id: $id) { identifier updatedAt state { name type } } }', { id });
     return (d && d.issue) || null;
   };
-  const fresh = new Map();
-  for (const id of [...plan.prose, ...plan.logs, ...plan.age.dispatch, ...plan.age.needsVerify, ...plan.age.reconfirm].map((p) => p.identifier)) {
+  const run = async (label, id, args) => {
     let why;
     try { why = h.staleSince(snapshot.get(id), await freshOf(id)); } catch (e) { why = `re-read failed: ${String(e.message).slice(0, 60)}`; }
-    fresh.set(id, why);
-    if (why) console.log(`left ${id} (${why})`);
-  }
-  const run = (label, id, args) => { if (fresh.get(id)) return; const r = update(id, args); console.log(`${r.status === 0 ? 'ok  ' : 'FAIL'} ${label} ${id}`); if (r.status !== 0) { failed++; console.error(String(r.stderr).split('\n')[0]); } };
-  for (const p of plan.prose) run('stamp', p.identifier, ['--comment', `RECHECK-AFTER: ${p.date}\nAuto-stamped (BRO-6857): the park reason waits on time written in words ("${p.reason}"), which nothing resumes. The nightly recheck looks again on this date.`]);
-  for (const p of plan.logs) run('close', p.identifier, ['--state', 'Canceled', '--cancel-reason', p.reason, '--comment', p.reason]);
-  for (const p of plan.age.dispatch) run('todo', p.identifier, ['--state', 'Todo', '--comment', p.reason]);
+    if (why) { console.log(`left ${id} (${why})`); return; }
+    const r = update(id, args);
+    console.log(`${r.status === 0 ? 'ok  ' : 'FAIL'} ${label} ${id}`);
+    if (r.status !== 0) { failed++; console.error(String(r.stderr).split('\n')[0]); }
+  };
+  for (const p of plan.prose) await run('stamp', p.identifier, ['--comment', `RECHECK-AFTER: ${p.date}\nAuto-stamped (BRO-6857): the park reason waits on time written in words ("${p.reason}"), which nothing resumes. The nightly recheck looks again on this date.`]);
+  for (const p of plan.logs) await run('close', p.identifier, ['--state', 'Canceled', '--cancel-reason', p.reason, '--comment', p.reason]);
+  for (const p of plan.age.dispatch) await run('todo', p.identifier, ['--state', 'Todo', '--comment', p.reason]);
   const day = new Date(nowMs).toISOString().slice(0, 10);
-  for (const p of [...plan.age.needsVerify, ...plan.age.reconfirm]) run('reconfirm', p.identifier, ['--comment', `AGE-SWEEP-RECONFIRMED: ${day}\nOpen ${p.ageDays} days; reconfirmed by the weekly age sweep (BRO-6857). ${p.reason}`]);
+  for (const p of [...plan.age.needsVerify, ...plan.age.reconfirm]) await run('reconfirm', p.identifier, ['--comment', `AGE-SWEEP-RECONFIRMED: ${day}\nOpen ${p.ageDays} days; reconfirmed by the weekly age sweep (BRO-6857). ${p.reason}`]);
   if (failed) process.exit(1);
 }
 if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });
