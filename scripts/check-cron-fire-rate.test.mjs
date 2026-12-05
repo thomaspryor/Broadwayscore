@@ -42,9 +42,24 @@ test('cousin: process-feedback */10 (44 of 2,016) is judged on its 12h band', ()
   assert.equal(verdictFor('process-feedback.yml', 44).v.shortfall, false);
 });
 
-test('unlisted workflow keeps the literal cron expectation', () => {
+test('unlisted workflow firing 3+/day is judged on one run a day (BRO-8364)', () => {
   const b = judgeBasis({ cronExpected: 168, days: DAYS, entry: undefined, yml: '', minRatio: 0.75 });
-  assert.deepEqual(b, { expected: 168, anyEvent: false, minRatio: 0.75, basis: 'cron' });
+  assert.deepEqual(b, { expected: DAYS, anyEvent: false, minRatio: 0.75, basis: 'daily-floor' });
+});
+
+test('class guard: throttled unlisted crons (evidence-review-catchup 32/168, audit-reverse-discovery 26/56, enrich-reviews 28/58) do not alert, a dead one still does', () => {
+  for (const [expected, actual] of [[168, 32], [56, 26], [58, 28]]) {
+    const b = judgeBasis({ cronExpected: expected, days: DAYS, entry: undefined, yml: '', minRatio: 0.75 });
+    assert.ok(actual >= b.expected * b.minRatio, `${actual}/${expected} should pass`);
+  }
+  const dead = judgeBasis({ cronExpected: 168, days: DAYS, entry: undefined, yml: '', minRatio: 0.75 });
+  assert.ok(3 < dead.expected * dead.minRatio, '3 runs in 14 days must still alert');
+});
+
+test('unlisted workflow sparser than 3/day keeps the literal cron', () => {
+  const b = judgeBasis({ cronExpected: 28, days: DAYS, entry: undefined, yml: '', minRatio: 0.75 });
+  assert.equal(b.basis, 'cron');
+  assert.equal(b.expected, 28);
 });
 
 test('sparser than hourly keeps the literal cron: twice-daily losing 70% still alerts', () => {

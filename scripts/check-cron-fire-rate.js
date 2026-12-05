@@ -76,7 +76,13 @@ const MIN_FIRES_PER_DAY_FOR_BAND = 3;
 
 function judgeBasis({ cronExpected, days, entry, yml, minRatio }) {
   const literal = { expected: cronExpected, anyEvent: false, minRatio, basis: 'cron' };
-  if (!entry) return literal;
+  if (!entry) {
+    // Unlisted workflows with 3+ fires a day are throttled the same way (BRO-8364: evidence-review-catchup every 2h
+    // landed 19%, audit-reverse-discovery 46%, enrich-reviews 48%), and nobody can fix that from the workflow.
+    // Judge them on one run a day: a cron that stops firing still alerts, a throttled one stops filing daily cards.
+    if (cronExpected < days * MIN_FIRES_PER_DAY_FOR_BAND) return literal;
+    return { expected: Math.min(cronExpected, Math.max(days, MIN_JUDGED_FIRES)), anyEvent: false, minRatio, basis: 'daily-floor' };
+  }
   const band = redispatchBandHours(yml, entry.maxHours);
   const floor = Math.floor((days * 24) / band);
   if (acceptsRedispatch(yml)) return { expected: Math.min(cronExpected, floor), anyEvent: true, minRatio: Math.min(minRatio, 0.5), basis: `redispatch-band:${band}h` };
