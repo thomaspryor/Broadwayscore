@@ -1,7 +1,7 @@
 {
   "system": "data",
   "status": "warn",
-  "lastChecked": "2026-12-05T12:02:13.860Z",
+  "lastChecked": "2026-12-05T22:35:13.168Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -73,8 +73,8 @@
     },
     {
       "name": "Data: uncollected live review strands",
-      "status": "pass",
-      "message": "Every discovered review URL for live shows was fetched"
+      "status": "warn",
+      "message": "1 discovered review URL(s) across 1 live show(s) were never fetched. First: wicked-west-end-2021 (1 stranded)"
     },
     {
       "name": "Data: armed-but-vacuous backlog cards",
@@ -94,22 +94,22 @@
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "93 review(s) with no usable text, 47 rejected although verified as a review, 19 never scored, 18 with a blocked URL (0 published on the site), across 822 current shows"
+      "message": "93 review(s) with no usable text, 46 rejected although verified as a review, 25 never scored, 18 with a blocked URL (0 published on the site), across 826 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
-      "status": "warn",
-      "message": "1 published review score(s) contradict the critic's own rating or every model's verdict (0 more already queued for rescore), of 53150 checked"
+      "status": "pass",
+      "message": "No published review score contradicts the critic's rating (53457 checked)"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "4 early publish date(s) awaiting recheck (limit 40); 244 already attempted and not yet confirmed"
+      "message": "1 early publish date(s) awaiting recheck (limit 40); 247 already attempted and not yet confirmed"
     },
     {
       "name": "Data: approved-fix drift",
       "status": "pass",
-      "message": "0 unexplained approved-fix drift(s) across 4785 files with approvals"
+      "message": "0 unexplained approved-fix drift(s) across 4787 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
@@ -119,7 +119,7 @@
     {
       "name": "Data: stale-slot squatters (current-year review slots held by another production)",
       "status": "pass",
-      "message": "audit ran: 572 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
+      "message": "audit ran: 573 candidate slot(s) in current-year shows (mostly correct exclusions; node scripts/audit-stale-slot-squatters.js lists them)"
     },
     {
       "name": "Data: reviewed shows missing from shows.json",

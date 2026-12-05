@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-05T11:38:17.229Z",
+  "generatedAt": "2026-12-05T23:30:25.330Z",
   "linearIssue": "BRO-80",
-  "scannedShows": 6320,
-  "flaggedShows": 37,
-  "flaggedFiles": 108,
+  "scannedShows": 6324,
+  "flaggedShows": 36,
+  "flaggedFiles": 107,
   "readmissionRiskFiles": 2,
   "readmissionRisks": [
     {
@@ -24,7 +24,7 @@
   "unreadableFiles": 0,
   "byVerdict": {
     "likely-contamination": 18,
-    "needs-human-review": 19
+    "needs-human-review": 18
   },
   "shows": [
     {
@@ -633,7 +633,7 @@
       "showId": "cinderella-west-end-2026",
       "title": "Cinderella",
       "market": "west-end",
-      "status": "upcoming",
+      "status": "previews",
       "venue": "London Palladium",
       "previewsStartDate": "2026-12-05",
       "openingDate": "2026-12-17",
@@ -2180,42 +2180,6 @@
           "criticName": "Richard Franklin",
           "publishDate": "2017-08-21",
           "url": "https://www.londonboxoffice.co.uk/news/post/review-king-lear-shakespeare-globe",
-          "wrongProduction": true,
-          "wrongShow": false,
-          "evaluationError": null
-        }
-      ]
-    },
-    {
-      "showId": "the-little-match-girl-off-west-end-2026",
-      "title": "The Little Match Girl",
-      "market": "west-end",
-      "status": "previews",
-      "venue": "Wilton's Music Hall",
-      "previewsStartDate": "2026-12-03",
-      "openingDate": null,
-      "verdict": "needs-human-review",
-      "reasoning": "Only 1 premature-scored review and its text doesn't mention the show's own venue (\"Wilton's Music Hall\") — too little evidence to call this a prior run on its own; read the review before deciding.",
-      "stats": {
-        "count": 1,
-        "distinctYears": [
-          2017
-        ],
-        "spanDays": 0,
-        "flaggedCount": 1,
-        "venueMentionCount": 0
-      },
-      "suggestedPriorRun": null,
-      "reviews": [
-        {
-          "file": "london-box-office--david-scotland.json",
-          "readmissionRisk": "durably-excluded",
-          "beforeReason": "wrongProduction",
-          "afterReason": "wrongProduction",
-          "outletId": "london-box-office",
-          "criticName": "David Scotland",
-          "publishDate": "2017-12-10",
-          "url": "https://www.londonboxoffice.co.uk/news/post/review-the-little-match-girl",
           "wrongProduction": true,
           "wrongShow": false,
           "evaluationError": null
