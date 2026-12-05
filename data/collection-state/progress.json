@@ -191,7 +191,6 @@
     "ilford-boy-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
     "martin-guerre-west-end-2026/soundsandstage--unknown.json",
     "a-kidman-carol-off-broadway-2026/people--yamillah-hurtado.json",
-    "the-silence-and-the-noise-off-west-end-2026/rolandcat--unknown.json",
     "peter-pan-off-west-end-2026/timeandleisure--lucy-kane.json",
     "the-lives-of-others-west-end-2026/londontheatredirect--naveed-sultan.json",
     "a-ghost-in-your-ear-off-broadway-2026/nyctourism--unknown.json",
@@ -325,7 +324,10 @@
     "small-off-broadway-2026/culturesauce--thom-geier.json",
     "small-off-broadway-2026/the-recs--randall-david-cook.json",
     "gees-bend-regional-2026/spotlightonlake--unknown.json",
-    "the-maids-off-broadway-2026/one-minute-critic--matthew-wexler.json"
+    "the-maids-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+    "jack-and-the-beanstalk-off-west-end-2026/east-midlands-theatre--philiplowe.json",
+    "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+    "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
   ],
   "failed": [
     "samson-et-dalila-off-broadway-2026/bachtrack--susan-stempleski.json",
@@ -372,7 +374,12 @@
     "the-maids-off-broadway-2026/ew--unknown.json",
     "the-maids-off-broadway-2026/nydailynews--unknown.json",
     "the-maids-off-broadway-2026/thewrap--robert-hofler.json",
-    "pippin-regional-2026/morris-theatre-dc--unknown.json"
+    "pippin-regional-2026/morris-theatre-dc--unknown.json",
+    "jack-and-the-beanstalk-off-west-end-2026/elementaltheatre--unknown.json",
+    "jack-and-the-beanstalk-off-west-end-2026/whatsonstage--alex-wood.json",
+    "the-jungle-book-west-end-2026/nytimes--unknown.json",
+    "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/telegraph--claire-allfree.json",
+    "global-majority-off-west-end-2026/times-uk--dominic-maxwell.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -591,7 +598,8 @@
       "war-horse-west-end-2026/click-liverpool--carie-schneider.json",
       "small-off-broadway-2026/culturesauce--thom-geier.json",
       "small-off-broadway-2026/the-recs--randall-david-cook.json",
-      "the-maids-off-broadway-2026/one-minute-critic--matthew-wexler.json"
+      "the-maids-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+      "jack-and-the-beanstalk-off-west-end-2026/east-midlands-theatre--philiplowe.json"
     ],
     "amp": [
       "data/review-texts/driving-miss-daisy-2010/variety--marilyn-stasio.json"
@@ -668,7 +676,8 @@
       "data/review-texts/tao-of-glass-west-end-2026/click-liverpool--unknown.json",
       "data/review-texts/trainspotting-the-musical-west-end-2026/daily-echo--unknown.json",
       "data/review-texts/precarious-regional-2026/morris-theatre-dc--unknown.json",
-      "data/review-texts/pippin-regional-2026/morris-theatre-dc--unknown.json"
+      "data/review-texts/pippin-regional-2026/morris-theatre-dc--unknown.json",
+      "data/review-texts/global-majority-off-west-end-2026/times-uk--dominic-maxwell.json"
     ],
     "archive": [
       "much-ado-about-nothing-2026/npr--unknown.json",
@@ -743,11 +752,13 @@
       "midnight-at-the-never-get-off-west-end-2026/everything-theatre--irene-lloyd.json",
       "a-little-night-music-regional-2026/chicagotheaterandarts--jodie-jacobs.json",
       "antigone-regional-2026/chicago-reader--kelly-kleiman.json",
-      "gees-bend-regional-2026/spotlightonlake--unknown.json"
+      "gees-bend-regional-2026/spotlightonlake--unknown.json",
+      "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+      "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
     ]
   },
   "startTime": "2026-12-05T12:06:48.057Z",
-  "lastProcessed": "pippin-regional-2026/morris-theatre-dc--unknown.json",
+  "lastProcessed": "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
   "log": [
     {
       "t": "2026-12-05T16:24:21.867Z",
@@ -839,6 +850,17 @@
       "event": "bb-session",
       "session": "ea0fffbc",
       "url": "https://bachtrack.com/de_DE/review-samson-dalila-hilley-akhmetshina-metropolitan"
+    },
+    {
+      "t": "2026-12-05T17:12:46.075Z",
+      "event": "bb-session",
+      "session": "3de5aade",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-05T17:12:47.045Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }

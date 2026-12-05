@@ -1,47 +1,25 @@
 {
-  "updatedAt": "2026-12-05T16:51:39.748Z",
+  "updatedAt": "2026-12-05T17:14:14.791Z",
   "processed": 328,
-  "failed": 168,
-  "successRate": "66.1%",
+  "failed": 50,
+  "successRate": "86.8%",
   "tierBreakdown": {
-    "playwright": 218,
+    "playwright": 216,
     "amp": 1,
     "browserbase": 6,
     "directCookies": 0,
-    "scrapingdog": 33,
+    "scrapingdog": 18,
     "scrapingbee": 0,
     "brightdata": 14,
-    "archiveToday": 25,
-    "archive": 73
+    "archiveToday": 27,
+    "archive": 75
   },
   "browserbaseSessions": 1,
   "recentActivity": [
     {
-      "t": "2026-12-05T14:47:10.226Z",
-      "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
-    },
-    {
-      "t": "2026-12-05T14:47:27.367Z",
+      "t": "2026-12-05T16:24:21.867Z",
       "event": "bb-session",
-      "session": "b4b51697",
-      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
-    },
-    {
-      "t": "2026-12-05T14:47:28.208Z",
-      "event": "bb-cookie-inject",
-      "domain": "northjersey.com"
-    },
-    {
-      "t": "2026-12-05T14:59:54.420Z",
-      "event": "bb-session",
-      "session": "8a53dad5",
-      "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
-    },
-    {
-      "t": "2026-12-05T15:22:32.108Z",
-      "event": "bb-session",
-      "session": "8c745b2a",
+      "session": "1b5bc2cd",
       "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
     },
     {
@@ -128,6 +106,17 @@
       "event": "bb-session",
       "session": "ea0fffbc",
       "url": "https://bachtrack.com/de_DE/review-samson-dalila-hilley-akhmetshina-metropolitan"
+    },
+    {
+      "t": "2026-12-05T17:12:46.075Z",
+      "event": "bb-session",
+      "session": "3de5aade",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-05T17:12:47.045Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
