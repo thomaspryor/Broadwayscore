@@ -12,8 +12,11 @@
  *
  * Tests that build real checkouts call skipForStorageDeferral(t, x) on the
  * thrown error, the spawnSync result, or the makeVerifyCmdEvidence result. It
- * skips (with the budget's own message) only on that refusal; anything else
- * returns false and the test asserts as before. Linux CI never enrols, so CI
+ * skips (with the budget's own message) only when the budget did not grant the
+ * reservation: a "Storage deferred" refusal, or any BSC_DISK_PRESSURE error
+ * (mac-storage-budget.js also wraps a timed-out or crashed budget CLI in that
+ * code; still host state, not the code under test). Anything else returns
+ * false and the test asserts as before. Linux CI never enrols, so CI
  * coverage is unchanged.
  */
 

@@ -45,8 +45,8 @@ test('every test building a real fixture checkout handles the disk-budget refusa
     for (const name of fs.readdirSync(path.join(ROOT, d))) {
       if (!/\.test\.m?[jt]s$/.test(name) || name === 'storage-deferral-skip.test.mjs') continue;
       const src = fs.readFileSync(path.join(ROOT, d, name), 'utf8');
-      if (!/\bmakeFreshCheckout\(|\bmakeVerifyCmdEvidence\(\{/.test(src)) continue;
-      if (!/skipForStorageDeferral/.test(src)) offenders.push(`${d}/${name}`);
+      if (!/\bmakeFreshCheckout\((?![.)])|\bmakeVerifyCmdEvidence\((?![.)])/.test(src)) continue;
+      if (!/skipForStorageDeferral\(/.test(src)) offenders.push(`${d}/${name}`);
     }
   }
   assert.deepEqual(offenders, [], 'route the real checkout through storage-deferral-skip.js (BRO-8815)');
