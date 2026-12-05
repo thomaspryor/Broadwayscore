@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // BRO-8808: how many URL_FIND ledger rows carry WAYBACK_CDX / COMMON_CRAWL errors that are ACCESS problems
-// (IA auth wall, Common Crawl IP block) rather than archive outages? Read-only. Usage: node scripts/audit-index-access-errors.js [--json]
+// (IA auth wall, Common Crawl IP block) rather than archive outages? Read-only. Usage: node scripts/index-access-error-report.js [--json]
 'use strict';
 const L = require('./lib/gap-recovery-ledger');
 const RE = require('./lib/gap-route-exhaustion');
