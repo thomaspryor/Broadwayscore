@@ -600,6 +600,40 @@ function buildPickQueue(resumes, { ordered = [], orderedP2 = [], orderedP3 = [] 
   ];
 }
 
+// BRO-8796 (plan BRO-8774): about 1 claim in 4 goes to the oldest pickable P2/P3, so the
+// fallback tiers are not starved while P0/P1 never drains. The turn is the UTC hour slot
+// (hour % 4 === 3), not a claim count: deterministic, needs no Linear read and does not depend
+// on the spend breaker's mode. Off while a P0 is open or a Broadway press night is within 48h
+// before (6h after) its embargo; an unreadable calendar keeps it off and says so.
+const FALLBACK_SHARE_EVERY = 4;
+const FALLBACK_SHARE_MAX = 5; // P2/P3 entries tried ahead, so a run of history skips cannot burn the check budget
+
+/** PURE. Whether this firing gives its claim to P2/P3. why is an enum for the output JSON. */
+function fallbackShareTurn({ nowMs, p0Open, nights, env = process.env }) {
+  if (/^(off|false|0|no)$/i.test(String(env.CLOUD_PICK_FALLBACK_SHARE || '').trim())) return { on: false, why: 'disabled' };
+  if (Math.floor(nowMs / 3600000) % FALLBACK_SHARE_EVERY !== FALLBACK_SHARE_EVERY - 1) return { on: false, why: 'not-this-turn' };
+  if (p0Open) return { on: false, why: 'p0-open' };
+  if (!nights || !Array.isArray(nights.nights)) return { on: false, why: 'calendar-unknown' };
+  if (nights.nights.length) return { on: false, why: 'opening-night' };
+  if (nights.skipped && nights.skipped.length) return { on: false, why: 'calendar-unknown' };
+  return { on: true, why: 'share' };
+}
+
+/**
+ * PURE. The queue for a share turn: START-NOW / owner-answered P0/P1 cards and P0/P1 resumes keep
+ * the front, then up to FALLBACK_SHARE_MAX P2/P3 fresh entries oldest first, then everything else
+ * in its original order. firstUnpaused walks it, so a P2/P3 skipped for its history falls through.
+ */
+function applyFallbackShare(queue, nowMs) {
+  const { issueNumber } = require('./linear-drain-parked.js');
+  const q = Array.isArray(queue) ? queue : [];
+  const front = q.filter((e) => e.tier === TIER_P0P1 && (e.resume || isStartNow(e.issue, nowMs) || isOwnerTaskResume(e.issue, nowMs)));
+  const share = q.filter((e) => !e.resume && (e.tier === TIER_P2 || e.tier === TIER_P3))
+    .sort((a, b) => issueNumber(a.issue.identifier) - issueNumber(b.issue.identifier)).slice(0, FALLBACK_SHARE_MAX);
+  const taken = new Set([...front, ...share]);
+  return [...front, ...share, ...q.filter((e) => !taken.has(e))];
+}
+
 /**
  * PURE. Earlier worker runs on this card that left no "Dispatched ..." comment
  * and no Mac ledger row: a cloud worker's session report that did not close it
@@ -950,6 +984,6 @@ module.exports = {
   isMachineComment, RECLAIM_TO_BACKLOG_RE, laneUnworkableReason, LANE_UNWORKABLE_MAX_MS,
   IDLE_MS, STRANDED_MS, RESUME_WINDOW_MS, MAX_LAND_RUNS, RECENT_PAUSE_MS, RECENT_PAUSE_URGENT_MS, MAX_PAUSES, AWAITING_OWNER_MAX_MS, isPausedBacklog,
   AUTOMATION_PARK_STALE_MS, effectiveTouchMs, hasPersonParkHold, isFallbackTechnicalPark, START_NOW_MIN_AGE_MS, START_NOW_MAX_AGE_MS, IOS_APP_CARD_RE, isStaleAutomationParked, isStartNow, hasStartNowLine, isOwnerTaskResume, ownerWaitHolds, startNowUnpickableReason, skipReason, pickCloudCard, pausedHistorySkipReason, historySkipReason, RECHECK_DUE_GRACE_MS, releasesRecheckHold, landRefCardNumber, resumableCardsByNumber,
-  P2_PRIORITY, TIER_P0P1, TIER_P2, isP2FallbackCandidate, P3_PRIORITY, TIER_P3, isP3FallbackCandidate, buildPickQueue, needsComments, pickModel, modelPicker, noDispatchHold, opusClaimEntries, fetchOpusClaimEntries, withCloudOpusClaims, sessionModelFor, cloudPriorAttempts, mayTakeUnchecked,
+  P2_PRIORITY, TIER_P0P1, TIER_P2, isP2FallbackCandidate, P3_PRIORITY, TIER_P3, isP3FallbackCandidate, buildPickQueue, fallbackShareTurn, applyFallbackShare, FALLBACK_SHARE_EVERY, needsComments, pickModel, modelPicker, noDispatchHold, opusClaimEntries, fetchOpusClaimEntries, withCloudOpusClaims, sessionModelFor, cloudPriorAttempts, mayTakeUnchecked,
   findResumeCandidates, findResumeCard, headlessUnfitReason, START_NOW_FIX_HINTS, AWAITING_OWNER_RE, namesOwnerHold, FALLBACK_PARK_DENY_RE,
 };

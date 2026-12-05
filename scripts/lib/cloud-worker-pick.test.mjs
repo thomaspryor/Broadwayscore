@@ -1170,3 +1170,36 @@ test('BRO-8158: "Filed again on" absorb notes do not release an awaiting-owner p
   // A person's real reply still releases it.
   assert.notEqual(pausedHoldReason(card({ body: 'Yes, hide it.', createdAt: '2026-11-24T16:00:00Z', user: { name: 'Owner' } }, note('2026-11-23T15:15'), report), now), 'awaiting-owner');
 });
+
+// BRO-8796: about 1 claim in 4 goes to the oldest pickable P2/P3, never past a P0 or a press night.
+test('fallbackShareTurn: hour slot 3 of 4, off for P0, press night, unknown calendar, kill switch', () => {
+  const { fallbackShareTurn } = require('./cloud-worker-pick.js');
+  const slot = (h) => Date.parse('2026-12-05T00:10:00Z') + h * 3600000;
+  const clear = { nights: [], skipped: [] };
+  assert.deepEqual(fallbackShareTurn({ nowMs: slot(3), p0Open: false, nights: clear, env: {} }), { on: true, why: 'share' });
+  assert.equal([0, 1, 2, 3, 4, 5, 6, 7].filter((h) => fallbackShareTurn({ nowMs: slot(h), p0Open: false, nights: clear, env: {} }).on).length, 2, '1 slot in 4');
+  for (const [args, why] of [
+    [{ p0Open: true, nights: clear }, 'p0-open'],
+    [{ p0Open: false, nights: { nights: [{ show: 'x' }], skipped: [] } }, 'opening-night'],
+    [{ p0Open: false, nights: null }, 'calendar-unknown'],
+    [{ p0Open: false, nights: { nights: [], skipped: ['y'] } }, 'calendar-unknown'],
+    [{ p0Open: false, nights: clear, env: { CLOUD_PICK_FALLBACK_SHARE: 'off' } }, 'disabled'],
+  ]) assert.deepEqual(fallbackShareTurn({ nowMs: slot(3), env: {}, ...args }), { on: false, why });
+});
+
+test('applyFallbackShare: START-NOW and resumes keep the front, then oldest P2/P3 (max 5), then the rest', () => {
+  const { applyFallbackShare, TIER_P0P1, TIER_P2, TIER_P3 } = require('./cloud-worker-pick.js');
+  const e = (n, tier, extra = {}) => ({ issue: { identifier: `BRO-${n}`, priority: 2, description: '', comments: { nodes: [] }, ...extra.issue }, resume: extra.resume || null, tier });
+  const now = Date.parse('2026-12-05T12:00:00Z');
+  const startNow = e(50, TIER_P0P1, { issue: { description: 'START-NOW: owner asked 2026-12-05', state: { type: 'unstarted' }, createdAt: '2026-12-05T11:00:00Z', updatedAt: '2026-12-05T11:00:00Z' } });
+  const resume = e(60, TIER_P0P1, { resume: { ref: 'land/x' } });
+  const p1 = e(70, TIER_P0P1);
+  const p2s = [90, 80, 85, 81, 82, 83].map((n) => e(n, TIER_P2));
+  const p3 = e(10, TIER_P3);
+  const out = applyFallbackShare([resume, startNow, p1, ...p2s, p3], now).map((x) => x.issue.identifier);
+  assert.equal(require('./cloud-worker-pick.js').isStartNow(startNow.issue, now), true);
+  assert.deepEqual(out.slice(0, 2), ['BRO-60', 'BRO-50']);
+  assert.deepEqual(out.slice(2, 7), ['BRO-10', 'BRO-80', 'BRO-81', 'BRO-82', 'BRO-83']);
+  assert.equal(out.length, 10);
+  assert.ok(out.indexOf('BRO-70') > out.indexOf('BRO-83'));
+});

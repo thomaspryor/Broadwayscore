@@ -241,6 +241,8 @@ async function main() {
     ({ queue: claudeQueue, left: leftToCodex } = leaveCodexCards(queue, { nowMs, verifyOf: verifyCommand, cap: codexCap }));
   }
   const breaker = await cloudBreaker(nowMs);
+  const fallbackShare = fallbackShareNow(issues, nowMs);
+  if (fallbackShare.on) claudeQueue = require('./lib/cloud-worker-pick.js').applyFallbackShare(claudeQueue, nowMs);
   const chosen = await firstUnpaused(claudeQueue, nowMs, historySkipped, breaker.skip);
   const pick = chosen && chosen.issue;
   const resume = chosen && chosen.resume;
@@ -249,6 +251,7 @@ async function main() {
     tier: chosen ? chosen.tier : null,
     ...counts,
     leftToCodex,
+    fallbackShare,
     // Resume candidates and eligible cards passed over for an earlier pause.
     historySkipped,
     breaker: breaker.report,
@@ -262,6 +265,21 @@ async function main() {
     // overrides that. Repeat it where a skimming worker will see it.
     console.error(`[cloud-worker-pick] RESUME ${pick.identifier}: follow pick.resume.instructions (land ref ${resume.ref}), not a new branch.`);
   }
+}
+
+/** BRO-8796: this firing's P2/P3 share decision (Broadway press-night calendar from data/shows.json). */
+function fallbackShareNow(issues, nowMs) {
+  const { fallbackShareTurn } = require('./lib/cloud-worker-pick.js');
+  const p0Open = issues.some((iss) => Number(iss.priority) === 1 && !(iss.state && ['completed', 'canceled', 'duplicate'].includes(iss.state.type)));
+  let nights = null;
+  try {
+    const raw = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../data/shows.json'), 'utf8'));
+    const shows = (Array.isArray(raw) ? raw : raw.shows).filter((s) => s && s.category === 'broadway');
+    nights = require('./lib/lane-code-freeze.js').nightsInWindow(shows, nowMs, require('./lib/press-night-record').defaultEmbargoAt);
+  } catch { nights = null; }
+  const turn = fallbackShareTurn({ nowMs, p0Open, nights });
+  if (turn.why !== 'not-this-turn') console.error(`[cloud-worker-pick] P2/P3 share: ${turn.why}`);
+  return turn;
 }
 
 /**
