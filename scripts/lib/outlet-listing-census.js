@@ -28,6 +28,8 @@ const {
   parseSitemapXml,
   looksLikeSitemap,
   titleForms,
+  bulkTouchedLastmod,
+  undateItems,
 } = require('./outlet-listing-helpers');
 
 const FREE_KINDS = new Set(['wp-json', 'sitemap', 'sitemap-years', 'sitemap-dated', 'guardian-api']);
@@ -219,7 +221,15 @@ async function sitemapFileItems(url, src, cutoff, { fetchText, log, status }, de
   // ignoreLastmod (Slant, BRO-7812): its lastmod is touched in bulk (a whole archive on one day), so it is only
   // good enough to drop stale entries. Never let it stand in for the publish date: undated items are dated from
   // the page by confirmOnPage, so an old review cannot be filed as this week's.
-  return src.ignoreLastmod ? got.map((i) => ({ ...i, publishDate: null })) : got;
+  if (src.ignoreLastmod) return undateItems(got);
+  // BRO-7470: a CMS that rewrote every lastmod (londontheatre.co.uk, newyorktheatreguide.com) gets the same treatment
+  // without a hand flag. The lookback then holds the whole archive; each item is dated from its page or not filed.
+  const bulk = bulkTouchedLastmod(got);
+  if (bulk.bulk) {
+    log(`  [census] ${url}: lastmod is bulk-touched (${bulk.count} items on ${bulk.day}), dating those items from their pages`);
+    return undateItems(got, bulk.days);
+  }
+  return got;
 }
 
 /**
@@ -262,6 +272,7 @@ async function enumerateCensusItemsDetailed(outletId, cutoff, deps) {
     url: i.url,
     headline: i.headline || headlineFromUrl(i.url),
     publishDate: i.publishDate || null,
+    ...(i.dateUntrusted ? { dateUntrusted: true } : {}), // BRO-7470: lastmod dropped, date comes from the page
     viaCensus: true,
   }));
   return { items, ...status };

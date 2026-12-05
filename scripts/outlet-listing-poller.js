@@ -60,6 +60,7 @@ const { normalizeUrl } = require('./lib/url-utils');
 const { dailyLaneFeedConfigs, laneFeedAccepts } = require('./lib/daily-lane-feeds');
 const { extractPublishDate } = require('./lib/article-extractor');
 const ow = require('./lib/outlet-opening-window');
+const { cdnStaleness } = require('./lib/cdn-staleness'); // BRO-7470
 const { describeSkip } = require('./lib/ingest-skip-classify');
 const censusListing = require('./lib/outlet-listing-census');
 const {
@@ -94,6 +95,7 @@ const {
   oldestItemDate,
   latestReviewDateByOutlet,
   isFeedStale,
+  bulkTouchedLastmod, undateItems, feedMatchCandidates, // BRO-7470
 } = require('./lib/outlet-listing-helpers');
 
 // ---------------------------------------------------------------------------
@@ -218,7 +220,8 @@ const OUTLET_STRATEGY_CONFIG = {
   // timeout-london: SSR reviews index, BD fetches directly (~35 links)
   'timeout-london':  { strategy: 'listing-html', url: 'https://www.timeout.com/london/theatre/london-theatre-reviews' },
   // londontheatre.co.uk (BRO-7470): SSR /reviews index, plain fetch OK; lists West End AND fringe/Off-West-End
-  // reviews as /reviews/<show>-review-<venue>. Page 1 carries the newest ~20.
+  // reviews as /reviews/<show>-review-<venue>. Page 1 carries the newest 10. Served with stale-while-revalidate,
+  // so plain reads go through fetchFreshPlain (re-read on a STALE copy, BRO-7470 Nine Night).
   'london-theatre':  { strategy: 'listing-html', url: 'https://www.londontheatre.co.uk/reviews', urlFilter: /\/reviews\/[^/?#]+-review[^/?#]*$/, usePlainFetch: true },
   // londontheatrereviews.co.uk (BRO-8619): fringe/Off-West-End specialist, slugless /post.cfm?p=N URLs, so SERP
   // slug matching never found it (Nero, Relative Motion, Club NVRLND all found later by audit-aggregator-gap).
@@ -484,6 +487,11 @@ function parseArgs() {
 // ---------------------------------------------------------------------------
 
 function fetchSimple(url, timeoutMs = 15000, redirectsLeft = 5) {
+  return fetchSimpleWithHeaders(url, timeoutMs, redirectsLeft).then(r => r.body);
+}
+
+// Same request as fetchSimple, resolving { body, headers } so a caller can read the CDN's cache headers.
+function fetchSimpleWithHeaders(url, timeoutMs = 15000, redirectsLeft = 5) {
   return new Promise((resolve, reject) => {
     const urlObj = new URL(url);
     const mod = urlObj.protocol === 'https:' ? require('https') : require('http');
@@ -495,17 +503,36 @@ function fetchSimple(url, timeoutMs = 15000, redirectsLeft = 5) {
           if (redirectsLeft <= 0) return reject(new Error(`Too many redirects for ${url}`));
           // Location may be relative (e.g. Squarespace "/offoffonline?format=rss").
           const next = new URL(res.headers.location, url).toString();
-          return fetchSimple(next, timeoutMs, redirectsLeft - 1).then(resolve, reject);
+          return fetchSimpleWithHeaders(next, timeoutMs, redirectsLeft - 1).then(resolve, reject);
         }
         if (res.statusCode !== 200) { res.resume(); return reject(new Error(`HTTP ${res.statusCode} for ${url}`)); }
         const chunks = [];
         res.on('data', c => chunks.push(c));
-        res.on('end', () => resolve(Buffer.concat(chunks).toString('utf-8')));
+        res.on('end', () => resolve({ body: Buffer.concat(chunks).toString('utf-8'), headers: res.headers }));
       }
     );
     req.setTimeout(timeoutMs, () => { req.destroy(); reject(new Error(`Timeout fetching ${url}`)); });
     req.on('error', reject);
   });
+}
+
+// BRO-7470: a plain listing read that the CDN answered from a stale copy (londontheatre.co.uk sends
+// s-maxage=180 + stale-while-revalidate=43200, so it can be hours old: the list as of our previous read)
+// waits for the re-render that read triggered and reads again. Nine Night's review was up at 09:43Z;
+// the 09:46Z and 11:01Z window reads both got a list without it.
+const STALE_REFETCH_DELAY_MS = 6000;
+const STALE_REFETCH_MAX = 2;
+async function fetchFreshPlain(url, timeoutMs = 20000, { fetcher = fetchSimpleWithHeaders, sleep = (ms) => new Promise(r => setTimeout(r, ms)), delayMs = STALE_REFETCH_DELAY_MS, maxRefetch = STALE_REFETCH_MAX } = {}) {
+  let res = await fetcher(url, timeoutMs);
+  for (let i = 0; i < maxRefetch; i++) {
+    const st = cdnStaleness(res && res.headers);
+    if (!st.stale) break;
+    console.log(`  [listing-html] stale CDN copy (${st.reason}), re-reading in ${Math.round(delayMs / 1000)}s`);
+    await sleep(delayMs);
+    try { res = await fetcher(url, timeoutMs); } catch (err) { console.warn(`  [listing-html] re-read failed (${err.message}), keeping the stale copy`); break; }
+    if (i === maxRefetch - 1 && cdnStaleness(res && res.headers).stale) console.warn(`  ⚠ [listing-html] still a stale CDN copy after ${maxRefetch} re-reads: newest reviews may be missing until the next run`);
+  }
+  return res ? res.body : '';
 }
 
 // ---------------------------------------------------------------------------
@@ -853,7 +880,12 @@ async function fetchViaSitemap(outletId, config, cutoff, { proxyRetry = true, he
     if (health && !health.url) health.url = url;
     try {
       const xml = await fetchXmlWithProxyRetry(url, 'sitemap', looksLikeSitemap, { proxyRetry, timeoutMs: 30000, health });
-      const items = parseSitemapXml(xml, cutoff, config.urlFilter);
+      let items = parseSitemapXml(xml, cutoff, config.urlFilter);
+      const bulk = bulkTouchedLastmod(items);
+      if (config.ignoreLastmod || bulk.bulk) {
+        if (bulk.bulk) console.log(`  [sitemap] lastmod is bulk-touched (${bulk.count} items on ${bulk.day}): dating those items from their pages (BRO-7470)`);
+        items = config.ignoreLastmod ? undateItems(items) : undateItems(items, bulk.days);
+      }
       if (health) recordSitemapHealth(health, xml, config.urlFilter);
       console.log(`  [sitemap] ${items.length} items in window (${year})`);
       if (items.length > 0) return items;
@@ -878,14 +910,14 @@ function recordSitemapHealth(health, xml, urlFilter) {
   health.filteredCount = (health.filteredCount || 0) + matching.length;
 }
 
-async function fetchViaListingHtml(outletId, listingUrl, urlFilter, usePlainFetch) {
+async function fetchViaListingHtml(outletId, listingUrl, urlFilter, usePlainFetch, { plainFetch = fetchFreshPlain } = {}) {
   console.log(`  [listing-html] Fetching ${listingUrl}`);
   let html;
   if (usePlainFetch) {
     // SSR pages accessible without JS rendering — skip BD/SB/Playwright overhead.
     // Let errors propagate — the try/catch in fetchOutlet handles them and
     // falls back to SERP. Swallowing here would prevent that fallback.
-    html = await fetchSimple(listingUrl, 20000);
+    html = await plainFetch(listingUrl, 20000);
   } else {
     const result = await paidFetchPage(listingUrl, { timeout: 25000 });
     // fetchPage returns {content, format, source} or null on all-tiers failure
@@ -1363,7 +1395,7 @@ async function main() {
     // --- Match each article to shows ---
     let outletNewStubs = 0;
 
-    for (const { url, headline, publishDate, description, author, viaSerp: itemViaSerp, viaCensus, notReviewsOnly } of articles) {
+    for (const { url, headline, publishDate, description, author, viaSerp: itemViaSerp, viaCensus, notReviewsOnly, dateUntrusted } of articles) {
       // Census items run report-only unless CENSUS_LISTING_WRITE=1: dry writer, plain fetches, no cache writes.
       const { censusDry, itemDry } = censusListing.censusItemMode({ viaCensus, censusWrite, dryRun: opts.dryRun, added: censusStats.added, maxAdds: CENSUS_MAX_ADDS });
       const showPool = viaCensus ? censusShows : (win ? ow.poolForOutlet(outletId, activeShows, lateShows) : feedPool);
@@ -1400,14 +1432,15 @@ async function main() {
       // Census items are matched on a slug or headline only, so every one is page-confirmed.
       // BRO-7402: so is a title match on a closed show. A title alone filed other productions to closed shows
       // (a Dublin "Good Girls" onto Girls, a Bay Street To Kill a Mockingbird onto the Boston run).
-      const confirmAll = outletCfg.pageConfirmAll || viaCensus;
+      // BRO-7470: a sitemap item whose lastmod was dropped (bulk-touched / ignoreLastmod) may be an old review: page-check it.
+      const confirmAll = outletCfg.pageConfirmAll || viaCensus || !!dateUntrusted;
       const matchedShows = confirmAll ? [] : feedMatched.filter(show => show.status !== 'closed');
 
       // BRO-6921: subtitled or short titles the headline alone cannot prove.
       // notReviewsOnly: the item came from an extraUrls feed that mixes news in (theaterscene.org, BRO-7435).
       const reviewOnlyFeed = fromFeed && !viaCensus && !notReviewsOnly && !!outletCfg.reviewsOnly;
       const candidates = [
-        ...feedMatched.filter(show => confirmAll || show.status === 'closed').map(show => ({ show, form: 'feed-match' })),
+        ...feedMatchCandidates(feedMatched, { confirmAll, publishDate }), // undated → page date must be in the run (BRO-7470)
         ...findPageConfirmCandidates({ url, headline, publishDate, description }, showPool, { alreadyMatched: feedMatched, reviewOnlyFeed, titleLedReviews: titleLed }),
       ].filter(c => censusOk(c.show))
         .filter(c => !(fromFeed && outletCfg.laneRules) || laneFeedAccepts(outletCfg, outletId, { url, headline, description }, c.show))
@@ -1594,6 +1627,7 @@ module.exports = {
   SKIP_OUTLETS, OUTLET_STRATEGY_CONFIG, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
   // feed fetchers, reused by scripts/outlet-feed-reconcile.js (BRO-5358)
   fetchViaRss, fetchViaWpApi, fetchViaSitemap, fetchViaListingHtml, fetchViaListingConfig, fetchXmlWithProxyRetry,
+  fetchFreshPlain, // BRO-7470
   confirmOnPage, loadUnconfirmedCache, isUnconfirmedCached,
   alreadyFiled, stubCriticName,
   buildFeedHealthReport, fetchViaSerpPerShow, fetchViaListingConfigWithSerp,

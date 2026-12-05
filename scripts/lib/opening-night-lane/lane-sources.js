@@ -127,6 +127,10 @@ const LANE_SOURCE_GAPS = {
   people: 'people.com answers 402 to datacenter fetches (feed and theater section, probed 2026-11-03); Google News and SERP',
   usatoday: 'usatoday.com answers 402 to datacenter fetches (feed and theater section, probed 2026-11-03); BWW roundup and SERP',
   purewow: 'purewow.com has no feed (404, probed 2026-11-03) and no theater section; SERP',
+  // BRO-7470: on time for Inter Alia (2026-12-02). Its feed (openingnight.online/feed/, 200) mixes listings and galleries
+  // with reviews headlined "<Show> on Broadway at <venue>": no review word, not the bare title, so a lane feed entry
+  // would never carry a review signal (hasReviewSignal/headlineIsShowTitle both false on the Inter Alia item).
+  openingnight: 'feed mixes news with reviews headlined "<Show> on Broadway at <venue>" (no review word, not the bare title), so the lane cannot tell its reviews apart; SERP and roundups',
   // NYT's Theater RSS is read for every market (BRO-8125: it was Broadway-only, which missed The Lives of Others).
   // BRO-7199: NYDN runs Chris Jones's Chicago Tribune review under its own URL (Wanted, A Few Good Men); the Tribune
   // section page finds the same review. nydailynews.com/feed answers 403 (probed 2026-11-09).

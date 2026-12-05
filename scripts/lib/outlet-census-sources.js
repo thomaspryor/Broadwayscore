@@ -47,6 +47,7 @@ const SOURCES = {
     urlFilter: /\/reviews\/[^/]+$/,
     needsMeta: true,
     sourceSaysReview: true,
+    ignoreLastmod: true, // every review carries the regen day, same platform as londontheatre.co.uk (BRO-7470)
   },
   // WordPress outlets found by probing /wp-json on 2026-10-28; ids are each site's own
   // theater or review taxonomy term. sourceSaysReview only where the term is reviews-only;
@@ -223,7 +224,7 @@ const LONDON_SOURCES = {
   // Some press-night reviews are filed as news (BRO-8348: the-lives-of-others, /london/news/...-review-...-110326).
   'timeout-london': { kind: 'sitemap', tier: 1, url: 'https://www.timeout.com/london/sitemap.xml.gz', urlFilter: /timeout\.com\/london\/(?:theatre\/[^/]+|news\/[^/]*-review-[^/]+)$/, headlineFromSlug: true },
   artsdesk: { kind: 'sitemap', tier: 2, url: 'https://theartsdesk.com/sitemap.xml', urlFilter: /theartsdesk\.com\/theatre\/[^/]+$/, headlineFromSlug: true },
-  'london-theatre': { kind: 'sitemap', tier: 2, url: 'https://www.londontheatre.co.uk/www.londontheatre.co.uk-sitemap.xml', urlFilter: /londontheatre\.co\.uk\/reviews\/[^/]+$/, headlineFromSlug: true, sourceSaysReview: true },
+  'london-theatre': { kind: 'sitemap', tier: 2, url: 'https://www.londontheatre.co.uk/www.londontheatre.co.uk-sitemap.xml', urlFilter: /londontheatre\.co\.uk\/reviews\/[^/]+$/, headlineFromSlug: true, sourceSaysReview: true, ignoreLastmod: true /* every review carries the regen day (BRO-7470) */ },
   'london-box-office': { kind: 'sitemap', tier: 2, url: 'https://www.londonboxoffice.co.uk/news-sitemap.xml', urlFilter: /londonboxoffice\.co\.uk\/news\/post\/[^/]*review[^/]*$/, headlineFromSlug: true, sourceSaysReview: true },
   thereviewshub: wp('https://www.thereviewshub.com/wp-json/wp/v2/posts', { tier: 2 }),
   'british-theatre': { kind: 'sitemap', tier: 2, url: 'https://www.britishtheatreguide.info/sitemap.xml.gz', urlFilter: /britishtheatreguide\.info\/reviews\/[^/]+$/, headlineFromSlug: true, sourceSaysReview: true },

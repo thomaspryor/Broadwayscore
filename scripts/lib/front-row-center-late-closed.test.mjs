@@ -77,7 +77,12 @@ test('outlet-listing-poller wires the daily feed pool and the closed-show check'
   // A title match on a closed show is page-confirmed, never filed on the title alone (3 of 4 such matches on
   // 2026-11-26's feeds were other productions: Dublin "Good Girls" -> Girls, Bay Street To Kill a Mockingbird).
   assert.match(src, /const matchedShows = confirmAll \? \[\] : feedMatched\.filter\(show => show\.status !== 'closed'\);/);
-  assert.match(src, /\.\.\.feedMatched\.filter\(show => confirmAll \|\| show\.status === 'closed'\)\.map\(show => \(\{ show, form: 'feed-match' \}\)\)/);
+  // BRO-7470: the page-confirm list is built by feedMatchCandidates (closed shows + confirmAll; undated → needsPageDate).
+  assert.match(src, /\.\.\.feedMatchCandidates\(feedMatched, \{ confirmAll, publishDate \}\)/);
+  const { feedMatchCandidates } = require('./outlet-listing-helpers');
+  const open = { id: 'open-show', status: 'open' };
+  assert.deepEqual(feedMatchCandidates([wuthering, open], { confirmAll: false, publishDate: '2026-11-24' }).map((c) => c.show.id), [wuthering.id], 'closed show goes to the page check, open one is filed on the title');
+  assert.deepEqual(feedMatchCandidates([wuthering, open], { confirmAll: true, publishDate: '2026-11-24' }).map((c) => c.show.id), [wuthering.id, 'open-show']);
 });
 
 test('boundaries: 7 days before the run, 14-day close grace, missing date', () => {

@@ -1031,6 +1031,52 @@ function parseSitemapXml(xml, cutoff, urlFilter) {
 }
 
 /**
+ * PURE (BRO-7470). Sitemap <lastmod> that a CMS rewrote in bulk is not a publish date.
+ * londontheatre.co.uk and newyorktheatreguide.com stamp EVERY review with the regeneration
+ * day (2026-12-05: 1373 of 1373 and 1004 of 1004 review entries inside a 2-day span), so a
+ * 7-day lookback read the whole archive as "this week" and filed 2000-2018 reviews under
+ * 2026 shows with publishDate 2026-12-01 (Nine Night's 2018 Trafalgar Studios review went
+ * live on the 2026 Kiln run). No outlet publishes BULK_LASTMOD_MIN_SAME_DAY reviews on one
+ * day, so that many in-window items on one lastmod day means the dates are bulk-touched.
+ * Several sources were flagged by hand (ignoreLastmod) after their own incident; this
+ * catches the next one without a flag.
+ */
+const BULK_LASTMOD_MIN_SAME_DAY = 50;
+function bulkTouchedLastmod(items, { minSameDay = BULK_LASTMOD_MIN_SAME_DAY } = {}) {
+  const byDay = new Map();
+  for (const it of items || []) {
+    const d = it && it.publishDate ? String(it.publishDate).slice(0, 10) : null;
+    if (d) byDay.set(d, (byDay.get(d) || 0) + 1);
+  }
+  let day = null, count = 0;
+  for (const [d, n] of byDay) if (n > count) { day = d; count = n; }
+  const days = [...byDay].filter(([, n]) => n >= minSameDay).map(([d]) => d);
+  return { bulk: count >= minSameDay, day, count, days };
+}
+
+/**
+ * Items with their untrusted lastmod dates dropped (all of them, or only those on `days`, the
+ * bulk-touched days), marked dateUntrusted so the poller page-confirms them and dates them from the page.
+ */
+function undateItems(items, days = null) {
+  const only = days ? new Set(days) : null;
+  return (items || []).map((i) => (only && !(i.publishDate && only.has(String(i.publishDate).slice(0, 10)))
+    ? i : { ...i, publishDate: null, dateUntrusted: true }));
+}
+
+/**
+ * PURE (BRO-7470). Title matches that still go through the page check (pageConfirmAll outlets,
+ * census items, closed shows). An UNDATED item could be an earlier run's review (same title and
+ * cast, so the credit check passes), so like findPageConfirmCandidates it needs the page's own
+ * publish date inside the show's run (needsPageDate). Census items read with ignoreLastmod
+ * or bulk-touched lastmod are undated; before this they were confirmed with no date check.
+ */
+function feedMatchCandidates(feedMatched, { confirmAll = false, publishDate = null } = {}) {
+  return (feedMatched || []).filter((show) => confirmAll || show.status === 'closed')
+    .map((show) => (publishDate ? { show, form: 'feed-match' } : { show, form: 'feed-match', needsPageDate: true }));
+}
+
+/**
  * BRO-8034: outlets whose article URLs are opaque (ft.com/content/<uuid>) and whose
  * reviews a generic `site:` query never surfaces: the one query for the whole outlet
  * returns 10 of the outlet's newest theatre pieces, so a given show's review is
@@ -1209,6 +1255,7 @@ function isFeedStale({ newestFiltered, filteredCount, newestAny = null, oldestAn
 }
 
 module.exports = {
+  bulkTouchedLastmod, undateItems, feedMatchCandidates, BULK_LASTMOD_MIN_SAME_DAY, // BRO-7470
   FEED_BYLINE_SOURCES,
   feedItemCritic,
   headlineOnlyInCompound,
