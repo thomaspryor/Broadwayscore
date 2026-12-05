@@ -73,12 +73,12 @@ async function main() {
   }
   // BRO-8670: a card a live session already holds gets no route and no payload: dispatching it wastes a run
   // (both Codex slots skip an In Progress card) and the create_session hook refuses the worker anyway. Exit 5.
-  const { liveHolderOf, refusalMessage } = require('./lib/claim-holder-guard.js');
+  const { liveHolderOf, heldMessage } = require('./lib/claim-holder-guard.js');
   const heldBy = issues.map((issue) => (issue ? { id: issue.identifier, d: liveHolderOf(issue) } : null)).filter((h) => h && h.d);
   if (heldBy.length) {
     const reason = heldBy.map((h) => `${h.id} held by ${h.d.holder} (claimed ${h.d.claimedAt}, ${h.d.reason})`).join('; ');
     console.log(JSON.stringify({ held: heldBy.map((h) => h.id), heldReason: `${reason}: do not dispatch or start a worker on it` }, null, 2));
-    console.error(`[session-model] ${heldBy.map((h) => refusalMessage(h.id, h.d)).join('\n')}`);
+    console.error(`[session-model] ${heldBy.map((h) => heldMessage(h.id, h.d)).join('\n')}`);
     process.exit(5);
   }
   const cards = issues.map((issue, i) => {

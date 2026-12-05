@@ -28,3 +28,11 @@ test('a dispatch receipt newer than the claim hands the card to its worker (not 
   const dispatched = { body: 'Dispatched 326f67f2 to linear:BRO-8668 at x', createdAt: iso(NOW - 600e3) };
   assert.equal(liveHolderOf(card([claim(NOW - 3600e3), dispatched]), { nowMs: NOW }), null);
 });
+
+test('BRO-8814: the held message names the holder and never advises a --force flag session-model lacks', () => {
+  const { heldMessage } = createRequire(import.meta.url)('./claim-holder-guard.js');
+  const d = liveHolderOf(card([claim(NOW - 3600e3)]), { nowMs: NOW });
+  const msg = heldMessage('BRO-8668', d);
+  assert.match(msg, /already held by local session 4f7ce9ae/);
+  assert.doesNotMatch(msg, /--force/);
+});

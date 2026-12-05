@@ -126,4 +126,9 @@ function liveHolderOf(issue, { nowMs = Date.now() } = {}) {
   return d.action === 'refuse' ? d : null;
 }
 
-module.exports = { liveHolderOf, claimHolderDecision, holderLiveness, LANDING_FAILED_QUIET_MS, refusalMessage, latestClaimComment, CHILD_HANDOFF_RE, HOLDER_COMMENT_RE };
+/** BRO-8814: the held notice for a caller that only routes (session-model.js): no `claim --force` advice, it has no such flag. */
+function heldMessage(identifier, d) {
+  return refusalMessage(identifier, d).split('\n').filter((l) => !/--force/.test(l)).join('\n');
+}
+
+module.exports = { heldMessage, liveHolderOf, claimHolderDecision, holderLiveness, LANDING_FAILED_QUIET_MS, refusalMessage, latestClaimComment, CHILD_HANDOFF_RE, HOLDER_COMMENT_RE };
