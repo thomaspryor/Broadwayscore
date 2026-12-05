@@ -606,7 +606,7 @@ function buildPickQueue(resumes, { ordered = [], orderedP2 = [], orderedP3 = [] 
 // on the spend breaker's mode. Off while a P0 is open or a Broadway press night is within 48h
 // before (6h after) its embargo; an unreadable calendar keeps it off and says so.
 const FALLBACK_SHARE_EVERY = 4;
-const FALLBACK_SHARE_MAX = 5; // P2/P3 entries tried ahead, so a run of history skips cannot burn the check budget
+const FALLBACK_SHARE_MAX = 10; // P2/P3 entries tried ahead; leaves room in firstUnpaused's 15 history checks for P0/P1
 
 /** PURE. Whether this firing gives its claim to P2/P3. why is an enum for the output JSON. */
 function fallbackShareTurn({ nowMs, p0Open, nights, env = process.env }) {
@@ -621,7 +621,7 @@ function fallbackShareTurn({ nowMs, p0Open, nights, env = process.env }) {
 
 /**
  * PURE. The queue for a share turn: START-NOW / owner-answered P0/P1 cards and P0/P1 resumes keep
- * the front, then up to FALLBACK_SHARE_MAX P2/P3 fresh entries oldest first, then everything else
+ * the front, then up to FALLBACK_SHARE_MAX P2/P3 fresh entries (P2 before P3, oldest first), then everything else
  * in its original order. firstUnpaused walks it, so a P2/P3 skipped for its history falls through.
  */
 function applyFallbackShare(queue, nowMs) {
@@ -629,7 +629,8 @@ function applyFallbackShare(queue, nowMs) {
   const q = Array.isArray(queue) ? queue : [];
   const front = q.filter((e) => e.tier === TIER_P0P1 && (e.resume || isStartNow(e.issue, nowMs) || isOwnerTaskResume(e.issue, nowMs)));
   const share = q.filter((e) => !e.resume && (e.tier === TIER_P2 || e.tier === TIER_P3))
-    .sort((a, b) => issueNumber(a.issue.identifier) - issueNumber(b.issue.identifier)).slice(0, FALLBACK_SHARE_MAX);
+    .sort((a, b) => (a.tier === b.tier ? 0 : a.tier === TIER_P2 ? -1 : 1) || issueNumber(a.issue.identifier) - issueNumber(b.issue.identifier))
+    .slice(0, FALLBACK_SHARE_MAX);
   const taken = new Set([...front, ...share]);
   return [...front, ...share, ...q.filter((e) => !taken.has(e))];
 }

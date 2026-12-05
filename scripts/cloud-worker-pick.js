@@ -274,7 +274,10 @@ function fallbackShareNow(issues, nowMs) {
   let nights = null;
   try {
     const raw = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../data/shows.json'), 'utf8'));
-    const shows = (Array.isArray(raw) ? raw : raw.shows).filter((s) => s && s.category === 'broadway');
+    // Drop only shows that opened over 30 days ago (history): an unreadable date stays in, so a
+    // broken record reaches nightsInWindow's skipped list and holds the share off.
+    const near = (s) => !(Date.parse(s.openingDate) < nowMs - 30 * 86400000);
+    const shows = (Array.isArray(raw) ? raw : raw.shows).filter((s) => s && s.category === 'broadway' && near(s));
     nights = require('./lib/lane-code-freeze.js').nightsInWindow(shows, nowMs, require('./lib/press-night-record').defaultEmbargoAt);
   } catch { nights = null; }
   const turn = fallbackShareTurn({ nowMs, p0Open, nights });

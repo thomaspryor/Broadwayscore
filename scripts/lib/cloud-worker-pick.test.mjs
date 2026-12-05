@@ -1199,7 +1199,11 @@ test('applyFallbackShare: START-NOW and resumes keep the front, then oldest P2/P
   const out = applyFallbackShare([resume, startNow, p1, ...p2s, p3], now).map((x) => x.issue.identifier);
   assert.equal(require('./cloud-worker-pick.js').isStartNow(startNow.issue, now), true);
   assert.deepEqual(out.slice(0, 2), ['BRO-60', 'BRO-50']);
-  assert.deepEqual(out.slice(2, 7), ['BRO-10', 'BRO-80', 'BRO-81', 'BRO-82', 'BRO-83']);
+  assert.deepEqual(out.slice(2, 9), ['BRO-80', 'BRO-81', 'BRO-82', 'BRO-83', 'BRO-85', 'BRO-90', 'BRO-10'], 'P2 before P3, oldest first');
+  // A P2 resume is not pulled forward; it keeps its place after the plain P0/P1 card.
+  const r2 = e(5, TIER_P2, { resume: { ref: 'land/y' } });
+  const o2 = applyFallbackShare([p1, r2, ...p2s.slice(0, 1)], now).map((x) => x.issue.identifier);
+  assert.deepEqual(o2, ['BRO-90', 'BRO-70', 'BRO-5']);
   assert.equal(out.length, 10);
   assert.ok(out.indexOf('BRO-70') > out.indexOf('BRO-83'));
 });
