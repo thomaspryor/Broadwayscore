@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-05T19:12:45.655Z",
+  "generatedAt": "2026-12-05T19:35:53.567Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 377,
-  "clean": 375,
-  "defective": 2,
+  "clean": 374,
+  "defective": 3,
   "byType": {
-    "missing-from-prod": 2,
-    "score-drift": 2
+    "missing-from-prod": 3,
+    "score-drift": 3
   },
   "shows": [
     {
@@ -32,7 +32,7 @@
       ],
       "localCount": 31,
       "deployedCount": 29,
-      "firstDefectAt": "2026-12-05T19:12:29.014Z"
+      "firstDefectAt": "2026-12-05T19:35:49.627Z"
     },
     {
       "showId": "the-snowman-off-west-end-2026",
@@ -54,7 +54,30 @@
       ],
       "localCount": 15,
       "deployedCount": 14,
-      "firstDefectAt": "2026-12-05T19:12:29.014Z"
+      "firstDefectAt": "2026-12-05T19:35:49.627Z"
+    },
+    {
+      "showId": "global-majority-off-west-end-2026",
+      "title": "Global Majority",
+      "openingDate": "2026-11-25",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "2 scored outlet(s) absent from the deployed payload: financialtimes, times-uk"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 56.64 vs local 56.22 (Δ0.42)"
+        }
+      ],
+      "missingFromProd": [
+        "financialtimes",
+        "times-uk"
+      ],
+      "localCount": 15,
+      "deployedCount": 13,
+      "firstDefectAt": "2026-12-05T19:35:49.627Z"
     }
   ],
   "persistentDefective": 0,
