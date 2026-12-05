@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-05T14:40:20.059Z",
-  "processed": 139,
-  "failed": 82,
-  "successRate": "62.9%",
+  "updatedAt": "2026-12-05T14:48:20.379Z",
+  "processed": 142,
+  "failed": 4,
+  "successRate": "97.3%",
   "tierBreakdown": {
-    "playwright": 100,
+    "playwright": 101,
     "amp": 1,
     "browserbase": 3,
     "directCookies": 0,
     "scrapingdog": 14,
     "scrapingbee": 0,
     "brightdata": 4,
-    "archiveToday": 11,
-    "archive": 27
+    "archiveToday": 12,
+    "archive": 29
   },
-  "browserbaseSessions": 6,
+  "browserbaseSessions": 2,
   "recentActivity": [
     {
       "t": "2026-12-05T13:41:46.319Z",
@@ -66,6 +66,23 @@
       "event": "bb-session",
       "session": "cf989f19",
       "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-05T14:47:12.317Z",
+      "event": "bb-session",
+      "session": "d18fd39a",
+      "url": "https://www.thereviewshub.com/26-jack-and-the-beanstalk-hackney-empire-london-2/"
+    },
+    {
+      "t": "2026-12-05T14:47:32.595Z",
+      "event": "bb-session",
+      "session": "dc1c814e",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-05T14:47:33.262Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
