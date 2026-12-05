@@ -19538,7 +19538,7 @@
       "title": "Roundup gaps: 12 listed review(s) not captured across 2 show(s)",
       "firstSeen": "2026-10-16T17:15:04.341Z",
       "incidentOpenedAt": "2026-10-16T17:15:04.341Z",
-      "lastSeen": "2026-12-05T17:51:30.196Z",
+      "lastSeen": "2026-12-05T19:11:45.478Z",
       "lastNotifiedAt": "2026-12-05T16:36:40.398Z",
       "lastSurfacedAt": null,
       "notifyCount": 90,
@@ -19564,9 +19564,10 @@
         "inter-alia-2026",
         "peter-pan-off-west-end-2026",
         "lear-off-west-end-2026",
-        "pinocchio-globe-off-west-end-2026"
+        "pinocchio-globe-off-west-end-2026",
+        "a-christmas-carol-off-broadway-2026"
       ],
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-5478-land-hold-doc": {
       "status": "resolved",
@@ -52887,7 +52888,7 @@
       "resolvedAt": "2026-11-29T04:13:09.529Z"
     },
     "gap:cinderella-lyric-hammersmith-off-west-end-2026/guardian--unknown.json": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "T1/T2 silent gap on near-opening show: Cinderella — guardian",
       "firstSeen": "2026-11-29T04:43:59.125Z",
@@ -52897,7 +52898,8 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-8472"
+      "linearIdentifier": "BRO-8472",
+      "resolvedAt": "2026-12-05T19:12:12.522Z"
     },
     "opening-night-remediation-exhausted-empty-cast:fly-you-fools-off-west-end-2026": {
       "status": "open",
@@ -54664,13 +54666,12 @@
       "title": "Review gap — \"Pinocchio - Globe\" missing 1 cited review(s)",
       "firstSeen": "2026-12-03T03:44:54.781Z",
       "incidentOpenedAt": "2026-12-03T03:44:54.781Z",
-      "lastSeen": "2026-12-05T17:51:30.120Z",
-      "lastNotifiedAt": "2026-12-04T22:15:52.542Z",
-      "lastSurfacedAt": "2026-12-04T22:15:52.542Z",
-      "notifyCount": 3,
+      "lastSeen": "2026-12-05T19:11:45.397Z",
+      "lastNotifiedAt": "2026-12-05T19:11:45.397Z",
+      "lastSurfacedAt": "2026-12-05T19:11:45.397Z",
+      "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 11
+      "linearIdentifier": null
     },
     "live-data-test:tests/unit/serp-discovery-backfill.test.mjs::rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4)": {
       "status": "open",
@@ -55451,13 +55452,13 @@
       "title": "Review gap — \"Lear\" missing 11 cited review(s)",
       "firstSeen": "2026-12-05T16:36:40.287Z",
       "incidentOpenedAt": "2026-12-05T16:36:40.287Z",
-      "lastSeen": "2026-12-05T17:51:30.098Z",
+      "lastSeen": "2026-12-05T19:11:45.370Z",
       "lastNotifiedAt": "2026-12-05T16:36:40.287Z",
       "lastSurfacedAt": "2026-12-05T16:36:40.287Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/job/linear-BRO-8808-mxanti3n": {
       "status": "open",
@@ -55496,8 +55497,20 @@
       "lastSurfacedAt": "2026-12-05T18:16:46.540Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 1
+      "linearIdentifier": null
+    },
+    "review-gap:opening-window:a-christmas-carol-off-broadway-2026": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Review gap — \"A Christmas Carol\" missing 1 cited review(s)",
+      "firstSeen": "2026-12-05T19:11:45.300Z",
+      "incidentOpenedAt": "2026-12-05T19:11:45.300Z",
+      "lastSeen": "2026-12-05T19:11:45.300Z",
+      "lastNotifiedAt": "2026-12-05T19:11:45.300Z",
+      "lastSurfacedAt": "2026-12-05T19:11:45.300Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }

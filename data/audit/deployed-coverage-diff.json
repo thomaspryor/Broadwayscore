@@ -1,30 +1,60 @@
 {
-  "generatedAt": "2026-12-05T17:54:53.757Z",
+  "generatedAt": "2026-12-05T19:12:45.655Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 377,
-  "clean": 376,
-  "defective": 1,
+  "clean": 375,
+  "defective": 2,
   "byType": {
-    "score-drift": 1
+    "missing-from-prod": 2,
+    "score-drift": 2
   },
   "shows": [
     {
-      "showId": "jack-and-the-beanstalk-off-west-end-2026",
-      "title": "Jack and The Beanstalk",
-      "openingDate": "2026-12-03",
+      "showId": "lear-off-west-end-2026",
+      "title": "Lear",
+      "openingDate": "2026-12-01",
       "ok": false,
       "defects": [
         {
+          "type": "missing-from-prod",
+          "detail": "2 scored outlet(s) absent from the deployed payload: financialtimes, times-uk"
+        },
+        {
           "type": "score-drift",
-          "detail": "deployed cs 68.4 vs local 70.74 (Δ2.34)"
+          "detail": "deployed cs 86.51 vs local 87.4 (Δ0.89)"
         }
       ],
-      "missingFromProd": [],
-      "localCount": 12,
-      "deployedCount": 12,
-      "firstDefectAt": "2026-12-05T17:54:42.462Z"
+      "missingFromProd": [
+        "financialtimes",
+        "times-uk"
+      ],
+      "localCount": 31,
+      "deployedCount": 29,
+      "firstDefectAt": "2026-12-05T19:12:29.014Z"
+    },
+    {
+      "showId": "the-snowman-off-west-end-2026",
+      "title": "The Snowman",
+      "openingDate": "2026-11-28",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: daily-mail"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 81.94 vs local 82.43 (Δ0.49)"
+        }
+      ],
+      "missingFromProd": [
+        "daily-mail"
+      ],
+      "localCount": 15,
+      "deployedCount": 14,
+      "firstDefectAt": "2026-12-05T19:12:29.014Z"
     }
   ],
   "persistentDefective": 0,
