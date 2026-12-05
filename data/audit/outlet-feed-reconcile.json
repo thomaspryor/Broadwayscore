@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T21:14:59.550Z",
+  "generatedAt": "2026-12-05T22:31:13.642Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -119,6 +119,10 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
@@ -139,10 +143,19 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1018,
-  "matchedGaps": 4,
+  "itemsScanned": 1011,
+  "matchedGaps": 5,
   "possibleGaps": 4,
   "gaps": [
+    {
+      "showId": "a-kidman-carol-off-broadway-2026",
+      "title": "A Kidman Carol",
+      "level": "matched",
+      "outletId": "the-recs",
+      "url": "https://therecs.co.uk/a-kidman-carol/",
+      "headline": "A Kidman Carol – New World Stages ★★★★",
+      "publishDate": "2026-12-05"
+    },
     {
       "showId": "a-kidman-carol-off-broadway-2026",
       "title": "A Kidman Carol",

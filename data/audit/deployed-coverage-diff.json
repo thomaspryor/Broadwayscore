@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T21:14:59.091Z",
+  "generatedAt": "2026-12-05T22:31:13.179Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -11,20 +11,20 @@
   },
   "shows": [
     {
-      "showId": "pride-bridge-theatre-off-west-end-2026",
-      "title": "Pride - Bridge Theatre",
-      "openingDate": "2026-11-25",
+      "showId": "lear-off-west-end-2026",
+      "title": "Lear",
+      "openingDate": "2026-12-01",
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 86.02 vs local 86.43 (Δ0.41)"
+          "detail": "deployed cs 87.74 vs local 88.06 (Δ0.32)"
         }
       ],
       "missingFromProd": [],
-      "localCount": 32,
-      "deployedCount": 32,
-      "firstDefectAt": "2026-12-05T21:14:54.754Z"
+      "localCount": 33,
+      "deployedCount": 33,
+      "firstDefectAt": "2026-12-05T22:31:08.681Z"
     }
   ],
   "persistentDefective": 0,
