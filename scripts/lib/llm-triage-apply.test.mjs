@@ -1,5 +1,5 @@
 // BRO-8796: llm-triage --apply acts only on release verdicts, in armed rows, behind its guards.
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import os from 'node:os';
 import fs from 'node:fs';
@@ -12,6 +12,8 @@ const Q = require('./llm-triage-queue.js');
 const AUD = require('./llm-triage-audit.js');
 
 const NOW = Date.parse('2026-12-05T12:00:00Z');
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'llmt-'));
+after(() => fs.rmSync(TMP, { recursive: true, force: true }));
 const card = (over = {}) => ({ id: 'u1', identifier: 'BRO-1', updatedAt: '2026-11-01T00:00:00Z', description: 'Do X\n\nPARKED: waits on something vague', state: { name: 'Backlog', type: 'backlog' }, comments: { nodes: [] }, ...over });
 
 test('decideRelease: releases an unchanged, unclaimed parked card in an armed row', () => {
@@ -106,8 +108,7 @@ test('main --apply: releases armed release verdicts up to the cap; kill switch s
     const L = fakeLinear(cards);
     if (override) { const g = L.graphql; L.graphql = async (q, v) => (await override(q, v)) || g(q, v); }
     const logs = [];
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'llmt-'));
-    const out = path.join(tmp, 'r.json');
+    const out = path.join(fs.mkdtempSync(path.join(TMP, 'r-')), 'r.json');
     await T.main([`--ids=${ids.join(',')}`, '--ask', ...extra, `--out=${out}`], {
       graphql: L.graphql, now: new Date(NOW), log: (s) => logs.push(s), env: { ANTHROPIC_API_KEY: 'x', ...env },
       commitSearch: () => [], workflowRuns: () => null, clock: () => NOW,
