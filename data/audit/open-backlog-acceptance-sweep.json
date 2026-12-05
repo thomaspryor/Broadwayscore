@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-05T12:47:14.267Z",
+  "generatedAt": "2026-12-05T23:18:31.836Z",
   "shadow": true,
-  "checkoutSha": "621abb2ad0c934fbbbd9cefdc5f7318428da50b0",
-  "totalCandidates": 200,
-  "eligibleCandidates": 86,
-  "checked": 2,
+  "checkoutSha": "a915f68a0f0a54abfe64d56ea20221a8d0603b42",
+  "totalCandidates": 468,
+  "eligibleCandidates": 185,
+  "checked": 6,
   "truncated": true,
   "fetchError": null,
   "counts": {
-    "pass": 1,
-    "fail": 1,
-    "unverifiable": 0,
+    "pass": 2,
+    "fail": 2,
+    "unverifiable": 2,
     "generic": 0,
     "prepassed": 1
   },
@@ -24,6 +24,12 @@
   ],
   "alreadyDone": [
     {
+      "id": "BRO-8793",
+      "name": "Health digest reads yesterday's star-band audit (audit runs after health check in data-health-check.yml)",
+      "verifyCmd": "node scripts/check-health-row-absent.js --row-b64 RGF0YTogcHVibGlzaGVkIHNjb3JlcyBvdXRzaWRlIHRoZSBjcml0aWMncyByYXRpbmc",
+      "detail": null
+    },
+    {
       "id": "BRO-8789",
       "name": "Recheck 2026-12-05: 3 done claims no longer hold on main",
       "verifyCmd": "node --test scripts/tests/verify-edits-cloud-session-gates.test.mjs",
@@ -32,12 +38,39 @@
   ],
   "failing": [
     {
+      "id": "BRO-8820",
+      "name": "Root cause: first pass keeps missing the-spy-in-the-stalls reviews (all markets, 3 shows in 60 days)",
+      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-the-spy-in-the-stalls --quiet",
+      "detail": "FAIL: last case 2d ago, needs 28\n"
+    },
+    {
       "id": "BRO-8773",
       "name": "Stop sessions carding work they could do now (BACKLOG-OK must name a blocker)",
       "verifyCmd": "node --test scripts/tests/verify-edits-cloud-session-gates.test.mjs",
       "detail": "TAP version 13\n"
     }
   ],
-  "unverifiable": [],
-  "landedButOpen": []
+  "unverifiable": [
+    {
+      "id": "BRO-8819",
+      "name": "Session-start code sync leaves the pushed dev branch behind, so the Stop hook nags N unpushed commits every resume",
+      "verifyCmd": "node --test scripts/tests/session-start-sync-push.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/tests/session-start-sync-push.test.mjs"
+    },
+    {
+      "id": "BRO-8774",
+      "name": "Board stays ~500 open: plan to fix recheck loop, alert pileup, never-touched cards, Codex mis-routing (with proof it holds)",
+      "verifyCmd": "node scripts/board-targets-check.js --strict",
+      "detail": "check exited 3 (cannot verify — evidence unavailable): (node:45246) SecurityWarning: The flag --allow-child-process must be used with extreme caution. It could invalidate the permission model.\n(Use `node --trace-warnings ...` to show where the warning was"
+    }
+  ],
+  "landedButOpen": [
+    {
+      "id": "BRO-8793",
+      "name": "Health digest reads yesterday's star-band audit (audit runs after health check in data-health-check.yml)",
+      "branch": "land/job/linear-BRO-8793-mxaj12lr",
+      "sha": "7a30b4a17dda34ce2952b8c28a950fbd523dba68",
+      "landedAt": "2026-12-05T15:51:37.610Z"
+    }
+  ]
 }
