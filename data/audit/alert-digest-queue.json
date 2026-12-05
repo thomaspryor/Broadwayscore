@@ -1377,6 +1377,20 @@
     "queuedAt": "2026-12-04T23:14:48.997Z"
   },
   {
+    "conditionKey": "opening-night-lane-summary:to-the-playground-off-broadway-2026:2026-12-04",
+    "title": "Opening-night lane for to-the-playground-off-broadway-2026: 0 unpublished, 0 failed, 31 errors",
+    "description": "passes 126, admitted 0\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed",
+    "severity": "warn",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-05T06:10:41.971Z"
+  },
+  {
     "conditionKey": "review-gap:opening-window:a-christmas-carol-regional-2026",
     "title": "Review gap — \"A Christmas Carol\" missing 1 cited review(s)",
     "description": "A Christmas Carol (a-christmas-carol-regional-2026): 1 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=a-christmas-carol-regional-2026 --checkpoint --ingest-missing",
@@ -1430,20 +1444,6 @@
       }
     ],
     "queuedAt": "2026-12-05T04:32:28.184Z"
-  },
-  {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-05.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-05T05:27:19.705Z"
   },
   {
     "conditionKey": "pending-unrecoverable:kevin-off-broadway-2026",
