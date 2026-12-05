@@ -1,11 +1,44 @@
 {
   "processed": [
-    "13-going-on-30-toronto-regional-2026/broadwayworld--michael-major.json"
+    "13-going-on-30-toronto-regional-2026/broadwayworld--michael-major.json",
+    "kilgallen-off-broadway-2026/theater-life--paulanne-simmons.json",
+    "a-kidman-carol-off-broadway-2026/people--yamillah-hurtado.json",
+    "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+    "fantasma-off-broadway-2026/the-100-word-review--unknown.json",
+    "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json",
+    "much-ado-about-nothing-2026/npr--unknown.json",
+    "much-ado-about-nothing-2026/operawire--unknown.json",
+    "much-ado-about-nothing-2026/pages-on-stages--mason-pilevsky.json",
+    "blue-man-group-a-new-holiday-surprise-2026/timeout--adam-feldman.json",
+    "the-good-thief-off-broadway-2026/the-100-word-review--unknown.json",
+    "blue-man-group-a-new-holiday-surprise-2026/culturesauce--thom-geier.json",
+    "now-you-see-me-live-2026/new-york-city-theatre--unknown.json",
+    "now-you-see-me-live-2026/culturesauce--thom-geier.json",
+    "now-you-see-me-live-2026/culturesauce--unknown.json",
+    "downstate-2026/pages-on-stages--mason-pilevsky.json"
   ],
-  "failed": [],
+  "failed": [
+    "samson-et-dalila-off-broadway-2026/bachtrack--susan-stempleski.json",
+    "the-good-thief-off-broadway-2026/theatermania--linda-buchwald.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [],
+    "playwright": [
+      "kilgallen-off-broadway-2026/theater-life--paulanne-simmons.json",
+      "a-kidman-carol-off-broadway-2026/people--yamillah-hurtado.json",
+      "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+      "fantasma-off-broadway-2026/the-100-word-review--unknown.json",
+      "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json",
+      "much-ado-about-nothing-2026/operawire--unknown.json",
+      "much-ado-about-nothing-2026/pages-on-stages--mason-pilevsky.json",
+      "blue-man-group-a-new-holiday-surprise-2026/timeout--adam-feldman.json",
+      "the-good-thief-off-broadway-2026/the-100-word-review--unknown.json",
+      "blue-man-group-a-new-holiday-surprise-2026/culturesauce--thom-geier.json",
+      "now-you-see-me-live-2026/new-york-city-theatre--unknown.json",
+      "now-you-see-me-live-2026/culturesauce--thom-geier.json",
+      "now-you-see-me-live-2026/culturesauce--unknown.json",
+      "downstate-2026/pages-on-stages--mason-pilevsky.json"
+    ],
     "amp": [],
     "browserbase": [
       "data/review-texts/the-gin-game-off-broadway-2026/nytimes--laura-collins-hughes.json"
@@ -17,9 +50,18 @@
       "13-going-on-30-toronto-regional-2026/broadwayworld--michael-major.json"
     ],
     "archiveToday": [],
-    "archive": []
+    "archive": [
+      "much-ado-about-nothing-2026/npr--unknown.json"
+    ]
   },
   "startTime": "2026-12-05T19:43:26.245Z",
-  "lastProcessed": "13-going-on-30-toronto-regional-2026/broadwayworld--michael-major.json",
-  "log": []
+  "lastProcessed": "downstate-2026/pages-on-stages--mason-pilevsky.json",
+  "log": [
+    {
+      "t": "2026-12-05T19:53:58.586Z",
+      "event": "bb-session",
+      "session": "3388d4ff",
+      "url": "https://bachtrack.com/de_DE/review-samson-dalila-hilley-akhmetshina-metropolitan"
+    }
+  ]
 }
