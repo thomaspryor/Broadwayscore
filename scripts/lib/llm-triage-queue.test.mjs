@@ -87,7 +87,7 @@ test('CLI --queue --ledger: reads only llm-triage cards, appends rows, never mut
   const asked = [];
   const code = await CLI.main(['--queue', '--ask', `--ledger=${ledger}`], {
     graphql, now: new Date(NOW), log: () => {}, env: { ANTHROPIC_API_KEY: 'x', GITHUB_ACTIONS: 'true', GITHUB_RUN_ID: '42' },
-    commitSearch: () => [], workflowRuns: () => [], recheckLedger: NO_RECHECK,
+    commitSearch: () => [], workflowRuns: () => [], recheckLedger: NO_RECHECK, alertLedger: null,
     ask: async (prompt) => { asked.push(prompt); return JSON.stringify({ id: 'BRO-201', verdict: 'release', reason: 'r' }); },
   });
   const rows = Q.parseLedger(fs.readFileSync(ledger, 'utf8'));
@@ -119,7 +119,7 @@ test('CLI: rows land per card, a deadline stops new cards, every card failing ex
   };
   let t = 0; const seenAtAsk = [];
   const code = await CLI.main(['--ids=BRO-301,BRO-302,BRO-303', '--ask', `--ledger=${ledger}`, '--deadline-min=1'], {
-    graphql, now: new Date(NOW), log: () => {}, env: { ANTHROPIC_API_KEY: 'x' }, commitSearch: () => [], workflowRuns: () => [], recheckLedger: NO_RECHECK,
+    graphql, now: new Date(NOW), log: () => {}, env: { ANTHROPIC_API_KEY: 'x' }, commitSearch: () => [], workflowRuns: () => [], recheckLedger: NO_RECHECK, alertLedger: null,
     clock: () => t,
     ask: async () => { seenAtAsk.push(fs.existsSync(ledger) ? Q.parseLedger(fs.readFileSync(ledger, 'utf8')).length : 0); t += 40000; throw new Error('Anthropic 529'); },
   });
@@ -142,7 +142,7 @@ test('CLI: a partial failure exits 0 but warns on the run page', async () => {
   };
   const lines = []; let n = 0;
   const code = await CLI.main(['--ids=BRO-401,BRO-402', '--ask', `--ledger=${ledger}`], {
-    graphql, now: new Date(NOW), log: (s) => lines.push(s), env: { ANTHROPIC_API_KEY: 'x', GITHUB_ACTIONS: 'true' }, commitSearch: () => [], workflowRuns: () => [], recheckLedger: NO_RECHECK,
+    graphql, now: new Date(NOW), log: (s) => lines.push(s), env: { ANTHROPIC_API_KEY: 'x', GITHUB_ACTIONS: 'true' }, commitSearch: () => [], workflowRuns: () => [], recheckLedger: NO_RECHECK, alertLedger: null,
     ask: async () => { if (n++ === 0) throw new Error('Anthropic 529'); return JSON.stringify({ id: 'BRO-402', verdict: 'keep', reason: 'r' }); },
   });
   assert.equal(code, 0);
