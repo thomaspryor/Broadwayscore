@@ -17,7 +17,7 @@ const { listShowDirs } = require('./lib/list-show-dirs');
 const { exitFlushed } = require('./lib/exit-flushed');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
-const { discoveryShare, pendingGrowthVerdict, pipelineOf } = require('./lib/discovery-share');
+const { discoveryShare, pendingGrowthVerdict, pipelineOf, isNewUncalledIngest } = require('./lib/discovery-share');
 
 const REPO_ROOT = path.join(__dirname, '..');
 const PENDING_LEDGER = path.join(REPO_ROOT, 'data', 'audit', 'pending-growth-ledger.jsonl');
@@ -58,7 +58,7 @@ function scan(root) {
       if (!f.endsWith('.json') || f.startsWith('_')) continue;
       let d;
       try { d = JSON.parse(fs.readFileSync(path.join(p, f), 'utf8')); } catch { continue; }
-      files.push({ source: d.source, ingestSource: d.ingestSource, stamp: d.textFetchedAt || d.classifiedAt || '' });
+      files.push({ source: d.source, ingestSource: d.ingestSource, stamp: d.textFetchedAt || d.classifiedAt || '', firstSeenAt: d.firstSeenAt });
     }
   }
   return { files, pending, showDirs };
@@ -83,7 +83,7 @@ async function main() {
   // Recent window (3d) so the alert clears once callers are fixed; manual-entry is a known hand path; a floor of 5
   // keeps a few re-fetched old files (textFetchedAt resets on re-fetch) from alerting.
   const recentCutoff = new Date(Date.now() - 3 * 86400000).toISOString();
-  const afterEnforcement = files.filter((f) => String(f.stamp) >= CALLER_REQUIRED_FROM && String(f.stamp) >= recentCutoff && f.source !== 'manual-entry' && pipelineOf(f).endsWith('(no caller)'));
+  const afterEnforcement = files.filter((f) => isNewUncalledIngest(f, { requiredFrom: CALLER_REQUIRED_FROM, recentCutoff }));
   const CALLER_ALERT_FLOOR = 5;
   const today = new Date().toISOString().slice(0, 10);
   const history = readLedger().filter((r) => r.date !== today);

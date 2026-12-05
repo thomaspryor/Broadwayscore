@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { pipelineOf, discoveryShare, pendingGrowthVerdict } = require('./discovery-share.js');
+const { pipelineOf, discoveryShare, pendingGrowthVerdict, isNewUncalledIngest } = require('./discovery-share.js');
 
 test('pipelineOf: caller wins, form/hand sources with no caller are labelled, collectors name themselves', () => {
   assert.equal(pipelineOf({ source: 'submit-review-form', ingestSource: 'audit-show-review-gap' }), 'audit-show-review-gap');
@@ -37,4 +37,15 @@ test('pendingGrowthVerdict: flat is ok, +100 and 1.25x over the recent floor ale
   assert.equal(g.growth, 300);
   assert.equal(pendingGrowthVerdict(mk(1000, 1300)).status, 'insufficient-history');
   assert.equal(pendingGrowthVerdict(mk(5000, 5000, 5000, 5110)).alert, false); // +110 but under 1.25x
+});
+
+test('isNewUncalledIngest: a re-fetched old file is not a new uncalled ingest (BRO-8377 class guard)', () => {
+  const o = { requiredFrom: '2026-11-22', recentCutoff: '2026-12-02T00:00:00.000Z' };
+  const base = { source: 'submit-review-form', stamp: '2026-12-03T15:00:00.000Z' };
+  assert.equal(isNewUncalledIngest({ ...base, firstSeenAt: '2026-09-08T02:19:39.509Z' }, o), false, 're-fetch of an old file');
+  assert.equal(isNewUncalledIngest({ ...base, firstSeenAt: '2026-12-02T10:09:07.584Z' }, o), true, 'new file, no caller');
+  assert.equal(isNewUncalledIngest({ ...base }, o), true, 'undatable file still counts');
+  assert.equal(isNewUncalledIngest({ ...base, firstSeenAt: '2026-12-02T10:00:00Z', ingestSource: 'tic-daily' }, o), false, 'caller recorded');
+  assert.equal(isNewUncalledIngest({ ...base, source: 'manual-entry' }, o), false, 'manual-entry');
+  assert.equal(isNewUncalledIngest({ ...base, stamp: '2026-11-30T00:00:00Z' }, o), false, 'outside recent window');
 });

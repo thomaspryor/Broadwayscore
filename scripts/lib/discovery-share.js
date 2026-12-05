@@ -59,4 +59,19 @@ function pendingGrowthVerdict(history, { windowDays = 7, minGrowth = 100, minRat
   return { status: alert ? 'growing' : 'ok', today, floor, growth, alert };
 }
 
-module.exports = { BACKSTOP_PIPELINES, pipelineOf, discoveryShare, pendingGrowthVerdict };
+/**
+ * Should this file count as a NEW ingest that skipped the caller requirement? (BRO-8377)
+ * textFetchedAt resets on every re-fetch, so a recovery pass over old reviews re-stamps hundreds of
+ * files that were first ingested before the requirement began (123 flagged, 122 of them first seen
+ * before the cutoff). Only a file first seen at/after `requiredFrom` can be an ingest that should
+ * have named a caller. A file with no firstSeenAt cannot be dated, so it still counts.
+ */
+function isNewUncalledIngest(file, { requiredFrom, recentCutoff }) {
+  const stamp = String(file.stamp || '');
+  if (stamp < requiredFrom || stamp < recentCutoff) return false;
+  if (file.source === 'manual-entry') return false;
+  if (file.firstSeenAt && String(file.firstSeenAt) < requiredFrom) return false;
+  return pipelineOf(file).endsWith('(no caller)');
+}
+
+module.exports = { BACKSTOP_PIPELINES, pipelineOf, discoveryShare, pendingGrowthVerdict, isNewUncalledIngest };
