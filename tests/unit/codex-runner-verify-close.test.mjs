@@ -68,3 +68,17 @@ test('daily-runner --help prints usage and exits fast; importing it with --help 
   const imp = spawnSync(process.execPath, ['-e', "require('./scripts/codex/daily-runner.js'); console.log('still-here')", '--', '--help'], { encoding: 'utf8', timeout: 15000, env });
   assert.match(imp.stdout, /still-here/, `importer exited: ${imp.stderr}`);
 });
+
+// Review findings (ship-check): a check that never ran disproves nothing; CODEX-OK cannot hand Codex a canary;
+// reading launchd logs is still Mac work.
+test('an infra-timeout refusal keeps the already-fixed reading; a real failed check downgrades it', () => {
+  const timeout = '❌ REFUSED (verify-cmd-infra-timeout) — BRO-1 not moved to Done';
+  assert.equal(r.bounceClassFor({ refusedClose: true, refusalOut: timeout, report: ALREADY }), 'already-fixed');
+  assert.equal(r.bounceClassFor({ refusedClose: true, refusalOut: '❌ REFUSED (verify-cmd-failed) — BRO-1', report: ALREADY }), 'genuine-failure');
+});
+test('a canary stays off Codex even with CODEX-OK, and reading launchd logs stays mac-only', () => {
+  const fit = (title, description, comments = []) => r.codexCardFit({ title, description, verify: 'node --test tests/unit/x.test.mjs', comments, nowMs: now, canDispatch: false });
+  assert.equal(fit('CANARY: touch data/audit/canary-2026-11-28.marker', 'probe', [{ body: 'CODEX-OK', createdAt: at(1) }]).skip, 'pipeline-probe');
+  assert.equal(fit('Fix the failing job', 'Inspect launchd logs and fix the failing job.').skip, 'mac-only');
+  assert.equal(fit('Fix the failing job', 'Tail the launchd log for the poller.').skip, 'mac-only');
+});

@@ -60,7 +60,8 @@ const ROOT = path.join(__dirname, '..', '..');
 // printed). Print the usage block above and exit before any side effect.
 if (require.main === module && require(path.join(ROOT, 'scripts/lib/cli-help.js')).hasHelpFlag(process.argv)) {
   const src = fs.readFileSync(__filename, 'utf8');
-  console.log(src.slice(src.indexOf('/**') + 3, src.indexOf(' * Per card')).replace(/^ \* ?/gm, '').trim());
+  const start = src.indexOf('/**') + 3, end = src.indexOf(' * Per card');
+  console.log(src.slice(start, end > start ? end : src.indexOf('*/', start)).replace(/^ \* ?/gm, '').trim());
   process.exit(0);
 }
 require(path.join(ROOT, 'scripts/lib/load-env')).loadEnv();
@@ -1321,6 +1322,7 @@ async function workCard(pick, stats, inFlight) {
     if (step === 'close-already-fixed' && remaining.length) step = 'bounce'; // nothing to land, items still open
     let landBlocked = false;
     let refusedClose = false;
+    let refusalOut = ''; // BRO-8798: the Done gate's refusal, so an infra timeout is not read as a disproved claim
 
     if (step === 'land') {
       if (!OPTS.land) { stats.wouldLand.push(id); handedBack = (await moveCard(id, 'Todo', `${R.BOUNCED_MARKER}\n## Codex runner: passed the check, not landed (--no-land run)\n\n${summary}`)).code === 0; disposed = true; return 'done'; }
@@ -1373,7 +1375,7 @@ async function workCard(pick, stats, inFlight) {
         const rev = await moveCard(id, 'In Review', `## Codex runner: already fixed on main, no code change\n\nThe independent check found nothing left to do, but the card has no check the Done gate can run, so it waits here for a person to close it.\n\n${summary}`);
         if (rev.code === 0) { stats.inReview.push(id); handedBack = true; disposed = true; return 'done'; }
       }
-      if (r.code === 5) refusedClose = true;
+      if (r.code === 5) { refusedClose = true; refusalOut = r.out || ''; }
       if (r.code === 5) summary += `\n\n### Not fixed after all\nThe reviewer judged it already fixed, but the card's own check still fails on main (the Done gate refused to close it):\n${fence(tail(R.redactSecrets(r.out || '', process.env), 800))}`;
     }
     stats.bounced.push(id);
@@ -1389,7 +1391,7 @@ async function workCard(pick, stats, inFlight) {
     // BRO-6144: name why, so a card that needs the owner, the Mac, a credential or files Codex may not
     // edit (or is already fixed) is not offered to Codex again when a timer runs out. After the heading line.
     const blockedText = /^Blocked before review: /.test(check.text || '') ? check.text : null;
-    const bounceClass = R.bounceClassFor({ refusedClose, uiApproval: !!uiHeld, envBlocked, blocked: blockedText, remaining: [...remaining, ...R.parseRemaining(check.text)], report });
+    const bounceClass = R.bounceClassFor({ refusedClose, refusalOut, uiApproval: !!uiHeld, envBlocked, blocked: blockedText, remaining: [...remaining, ...R.parseRemaining(check.text)], report });
     log(`${id}: bounce class ${bounceClass}`);
     // BRO-7133: Codex changed nothing (a later date, another repo, the owner's Mac, missing telemetry): another
     // try changes nothing again, so the card is parked with Codex's reason instead of circling back after 14 days.

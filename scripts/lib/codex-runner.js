@@ -510,10 +510,13 @@ function classifyBounce({ envBlocked = null, blocked = null, remaining = [], rep
  * (it runs the card's own VERIFY on a fresh origin/main checkout, so the claim was disproved), the 'already-fixed'
  * reading of Codex's report is wrong: recording it held the card away from Codex for 60 days as a structural
  * bounce. It is Codex's miss, a plain 'genuine-failure'. Every other class (Mac, owner, credential) stands.
+ * A refusal whose check never ran (verify-cmd-infra-timeout, linear-cmd-execution.js) disproves nothing, so
+ * Codex's own reading stands then.
  */
-function bounceClassFor({ refusedClose = false, ...signals } = {}) {
+function bounceClassFor({ refusedClose = false, refusalOut = '', ...signals } = {}) {
   const cls = classifyBounce(signals);
-  return refusedClose && cls === 'already-fixed' ? 'genuine-failure' : cls;
+  const disproved = refusedClose && !/\bverify-cmd-infra-timeout\b/.test(String(refusalOut || ''));
+  return disproved && cls === 'already-fixed' ? 'genuine-failure' : cls;
 }
 /** The class line a bounce note carries, put on the line after the heading. */
 const bounceClassLine = (cls) => `<!-- codex-bounce-class: ${cls} -->`;
@@ -560,7 +563,7 @@ function retryBody({ findings = '', reason = '' } = {}) {
  * and two of them in 14 days ban it for the full 14), or the runner crashed on it twice
  * (a card that breaks the runner every time must not take a slot on every run).
  * A retry note (BRO-6260) forgets the plain and partial bounces before it; structural holds and crash
- * notes still count across it. A card's first plain bounce in 60 days that nobody answered for 7 days
+ * notes still count across it. A card's first plain bounce in 60 days that nobody answered for 5 days (UNCLAIMED_RETRY_MS)
  * stops counting (no Claude worker took it); a second one bans it for the usual 14 days.
  */
 function codexBouncedRecently(comments, nowMs) {
@@ -721,7 +724,8 @@ function reviewTextsPlan({ ladder, reviewTexts } = {}) {
   return { link, note: !link && locked && reviewTexts === undefined ? 'locked for Codex by the trust ladder. If the card needs it, say so in a REMAINING line.' : null };
 }
 // BRO-8798: 'launchd log' is a narrative mention (the canary cards: "no trace but a /tmp launchd log"), not Mac work.
-const CODEX_MAC_RE = /\b(?:launchd(?!\s+logs?\b)|launchctl|LaunchAgents?|cmux|Keychain|Mac[- ]only|on the Mac|Mac launcher|~\/Library)\b/i;
+// ...but reading those logs is Mac work: an action verb before 'launchd log' keeps the card on the Mac.
+const CODEX_MAC_RE = /\b(?:launchd(?!\s+logs?\b)|(?:read|inspect|check|tail|look at|open|grep)\s+(?:the\s+)?launchd\s+logs?|launchctl|LaunchAgents?|cmux|Keychain|Mac[- ]only|on the Mac|Mac launcher|~\/Library)\b/i;
 const CODEX_PENALTIES = [
   [/\.github\/workflows\/|\b(?:new|weekly|daily|nightly) (?:cron|workflow)\b|\bwire\b[^.\n]{0,60}\b(?:cron|workflow)\b/i, 4, 'workflow'],
   [/\bcredentials?\b|\bcredits\b|\bAPI key\b|\bsecrets?\b/i, 3, 'credentials'],
@@ -767,10 +771,11 @@ const CODEX_HARD_SKIPS = [
 // worker" cards in 14 days, ~$0.27 per check). Matched on the TITLE only, so a description that merely
 // mentions one of these words stays eligible. Each is a card whose fix is private-data, research or
 // board work, or a sweep over many call sites, which one Codex attempt leaves half done.
+// BRO-8798: the digest's canary cards probe the autofix dispatch pipeline itself (scripts/lib/autofix-canary.js);
+// Codex closing one would hide a dead pipeline. Before this they stayed off Codex only by an accidental launchd
+// match. A probe is never Codex's work, so CODEX-OK does not lift this (checked before it, like mac-only).
+const CODEX_PROBE_TITLE_RE = /^\W*CANARY:/i;
 const CODEX_TITLE_SKIPS = [
-  // BRO-8798: the digest's canary cards probe the autofix dispatch pipeline itself (scripts/lib/autofix-canary.js);
-  // Codex closing one would hide a dead pipeline. Before this they stayed off Codex only by an accidental launchd match.
-  ['pipeline-probe', /^\W*CANARY:/i],
   // Auto-filed health/incident cards (12 of 98): the fix is a private-data repair or a Linear change.
   ['auto-filed-alert', /^\W*(?:P\d:\s*)?BSC (?:Daily|Rebuild):/i, 'data-route'],
   // One show's data: research a venue/date/author or recover a review (needs web research + private data).
@@ -983,6 +988,7 @@ function codexCardFit({
 } = {}) {
   const text = `${title}\n${description}`;
   if (CODEX_MAC_RE.test(text)) return { skip: 'mac-only', score: -Infinity, why: ['mac-only'] };
+  if (CODEX_PROBE_TITLE_RE.test(String(title || ''))) return { skip: 'pipeline-probe', score: -Infinity, why: ['pipeline-probe: an autofix canary card'] };
   // The runner refuses to land a change to a protected file (TL.isProtectedPath), so a card naming one never starts.
   const prot = TL.PROTECTED_CARD_RE.exec(text);
   if (prot) return { skip: 'protected-path', score: -Infinity, why: [`protected-path: ${prot[0]}`] };
