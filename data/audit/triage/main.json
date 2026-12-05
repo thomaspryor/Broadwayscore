@@ -1,7 +1,7 @@
 {
   "system": "main",
   "status": "pass",
-  "lastChecked": "2026-12-05T10:40:25.857Z",
+  "lastChecked": "2026-12-05T12:02:13.861Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -14,7 +14,7 @@
     {
       "name": "Main: green rate",
       "status": "pass",
-      "message": "rate 90.9% (green 348 / red 35, 383 runs, 1 hung (cancelled >= 10 min, counted red)), 7d trend from 96.3%, day 22 of 14 at ≥80% → PASS"
+      "message": "rate 90.8% (green 347 / red 35, 382 runs, 1 hung (cancelled >= 10 min, counted red)), 7d trend from 96.3%, day 22 of 14 at ≥80% → PASS"
     },
     {
       "name": "Main: mid-setup cancels",
