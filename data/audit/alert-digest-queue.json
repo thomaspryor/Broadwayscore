@@ -395,5 +395,24 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-05T21:00:49.164Z"
+  },
+  {
+    "conditionKey": "feedback-requests-live:missing-show:the way we get by:2026-10-19T05:04:34.150097+00:00",
+    "title": "1 user request(s) now live on the site",
+    "description": "\"The Way We Get By\" is now on the site — live with 14 review(s) in off-broadway: Alexis Soloski, The Guardian · 2015-05-20 · score 38; Jennifer Farrar, Associated Press · 2015-05-19 · score 81; Elisabeth Vincentelli, New York Post · 2015-05-19 · score 72; Ben Brantley, The New York Times · 2015-05-19 · score 65; Frank Scheck, The Hollywood Reporter · 2015-05-19 · score 56.\n  See it: https://broadwayscorecard.com/show/the-way-we-get-by-off-broadway-2015\n  Alexis Soloski, The Guardian · 2015-05-20 · score 38 — http://www.theguardian.com/stage/2015/may/20/the-way-we-get-by-neil-labute\n  Jennifer Farrar, Associated Press · 2015-05-19 · score 81 — http://abcnews.go.com/Entertainment/wireStory/review-morning-minefield-31162837\n  Elisabeth Vincentelli, New York Post · 2015-05-19 · score 72 — http://nypost.com/2015/05/19/amanda-seyfried-makes-a-winning-and-briefly-topless-new-york-stage-debut/\n  Ben Brantley, The New York Times · 2015-05-19 · score 65 — https://www.nytimes.com/2015/05/20/theater/review-the-way-we-get-by-after-a-one-night-stand.html\n  Frank Scheck, The Hollywood Reporter · 2015-05-19 · score 56 — http://www.hollywoodreporter.com/review/amanda-seyfried-thomas-sadoski-neil-796575\n  Handled by the missing-show route — future identical requests dispatch themselves.\n  Asked 47.6 day(s) ago — https://github.com/thomaspryor/Broadwayscore/issues/1123",
+    "severity": "info",
+    "url": "https://broadwayscorecard.com/show/the-way-we-get-by-off-broadway-2015",
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Now live",
+        "value": "1"
+      }
+    ],
+    "queuedAt": "2026-12-05T21:32:23.813Z"
   }
 ]
