@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T10:40:28.541Z",
+  "generatedAt": "2026-12-05T12:04:16.771Z",
   "subject": "BSC URGENT (day 137): 3 unresolved errors",
   "bannerText": "3 errors, 17 warnings",
   "consecutiveErrorDays": 137,
@@ -11,8 +11,8 @@
     },
     {
       "name": "Credits: ScrapingDog",
-      "message": "4898k credits left (95%) · 283k/day burn · renews in 29d · exhausts in ~17d (BEFORE renewal)",
-      "firstSeen": "2026-12-05T10:40:25.850Z"
+      "message": "4896k credits left (95%) · 285k/day burn · renews in 29d · exhausts in ~17d (BEFORE renewal)",
+      "firstSeen": "2026-12-05T12:02:13.858Z"
     },
     {
       "name": "Push-retry deadman",
@@ -23,7 +23,7 @@
   "warns": [
     {
       "name": "Quality: star-vs-score mismatch",
-      "message": "12 NEW review(s) whose explicit rating contradicts the score (worst: the-pillowman-west-end-2023 The Sunday Times 4/5 stars→80 vs LLM 13, gap 67); 12 star-won-hiding; 50 ack(s) expire within 7d (a-christmas-story-the-musical-2012/ew--tanner-stransky.json#B+, allegiance-2015/nytg--jane-dentinger.json#D, anastasia-2017/thestage--mark-shenton.json#2/5 stars, be-more-chill-2019/dctheatrescene--deb-miller.json#D, blackbird-2016/guardian--alexis-soloski.json#5/5 stars, …) — re-triage, then `node scripts/audit-star-score-mismatch.js --renew-baseline=<key>` per key (bare flag renews all)",
+      "message": "5 NEW review(s) whose explicit rating contradicts the score (worst: a-guide-for-the-homesick-off-broadway-2024 Theater Life 2/5 stars→40 vs LLM 55, gap 51); 50 ack(s) expire within 7d (a-christmas-story-the-musical-2012/ew--tanner-stransky.json#B+, allegiance-2015/nytg--jane-dentinger.json#D, anastasia-2017/thestage--mark-shenton.json#2/5 stars, be-more-chill-2019/dctheatrescene--deb-miller.json#D, blackbird-2016/guardian--alexis-soloski.json#5/5 stars, …) — re-triage, then `node scripts/audit-star-score-mismatch.js --renew-baseline=<key>` per key (bare flag renews all)",
       "firstSeen": "2026-11-21T09:56:54.807Z"
     },
     {
@@ -53,13 +53,13 @@
     },
     {
       "name": "Data: undispatchable Linear backlog cards",
-      "message": "4 of 504 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-8704 Recurring session friction: hook:pre:Bash",
+      "message": "4 of 493 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-8704 Recurring session friction: hook:pre:Bash",
       "firstSeen": "1970-01-01T00:00:00.000Z"
     },
     {
       "name": "Dispatch: owner-judgment cards without owner notification",
       "message": "1 Todo/Backlog card(s) need human-territory triage or a person's judgment with no check command and no owner-notification route. First: BRO-8733",
-      "firstSeen": "2026-12-05T10:40:25.850Z"
+      "firstSeen": "2026-12-05T12:02:13.858Z"
     },
     {
       "name": "Data: review coverage holes",
@@ -79,32 +79,32 @@
   ],
   "cleared": {
     "Data quality: cv-wrongproduction lifetime sweep": {
-      "at": "2026-12-05T10:40:25.850Z",
+      "at": "2026-12-05T12:02:13.858Z",
       "firstSeen": "1970-01-01T00:00:00.000Z",
       "status": "warn"
     },
     "Data quality: missed opening-night broadcasts": {
-      "at": "2026-12-05T10:40:25.850Z",
+      "at": "2026-12-05T12:02:13.858Z",
       "firstSeen": "2026-11-14T09:07:36.576Z",
       "status": "warn"
     },
     "Coverage: SERP census recall": {
-      "at": "2026-12-05T10:40:25.850Z",
+      "at": "2026-12-05T12:02:13.858Z",
       "firstSeen": "2026-12-01T15:54:05.603Z",
       "status": "warn"
     },
     "Coverage: adversarial probe": {
-      "at": "2026-12-05T10:40:25.850Z",
+      "at": "2026-12-05T12:02:13.858Z",
       "firstSeen": "2026-12-01T15:54:05.603Z",
       "status": "warn"
     },
     "Quality: standingCoverage drift": {
-      "at": "2026-12-05T10:40:25.850Z",
+      "at": "2026-12-05T12:02:13.858Z",
       "firstSeen": "2026-11-22T09:54:48.949Z",
       "status": "warn"
     },
     "Commercial: season share cards": {
-      "at": "2026-12-05T10:40:25.850Z",
+      "at": "2026-12-05T12:02:13.858Z",
       "firstSeen": "2026-11-23T20:39:11.051Z",
       "status": "warn"
     },
