@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "conditionKey": "opening-night-remediation-exhausted-empty-cast:the-conversation-off-broadway-2026",
+    "title": "Auto-remediation gave up on the-conversation-off-broadway-2026",
+    "description": "empty-cast keeps failing after 2 automatic attempt(s) in 24h. Remaining fix: backfill-cast-web.yml {\"show_filter\":\"the-conversation-off-broadway-2026\",\"force\":\"true\"}",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-05T10:51:09.962Z"
+  }
+]
