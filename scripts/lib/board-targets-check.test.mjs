@@ -2,13 +2,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const bt = require('./board-targets.js');
 const { BOARD_TARGETS, BOARD_TARGET_BASELINE } = require('./board-numbers.js');
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 const cli = require('../board-targets-check.js');
 
 const NOW = new Date('2026-12-10T06:00:00Z');
@@ -161,8 +161,8 @@ test('escalation: two consecutive missed nights on the same target, nothing else
   assert.equal(bt.decideEscalation([night('2026-12-27', ['open']), { kind: 'nightly', date: '2026-12-28', rows: [{ key: 'open', status: 'unknown' }] }]).escalate, false);
 });
 
-test('cli: prints each target with value, target and date; records; escalates once per night', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'board-targets-'));
+test('cli: prints each target with value, target and date; records; escalates once per night', async (t) => {
+  const dir = makeTmpDir(t, 'board-targets-');
   const ledger = path.join(dir, 'l.jsonl');
   const late = new Date('2026-12-28T06:00:00Z');
   fs.writeFileSync(ledger, `${JSON.stringify({ kind: 'nightly', date: '2026-12-27', rows: [{ key: 'open', status: 'miss' }] })}\n`);

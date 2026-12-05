@@ -48,7 +48,7 @@ function escalationComment(result, targets) {
  *     again; an open card already carries the numbers, one comment per streak is enough.
  */
 async function escalate(result, targets, { graphql, continuing = false, run = runLinearBrain } = {}) {
-  const d = await graphql('query($id: String!) { issue(id: $id) { state { type name } comments(last: 30) { nodes { body } } } }', { id: bt.ESCALATION_ISSUE });
+  const d = await graphql('query($id: String!) { issue(id: $id) { state { type name } comments(first: 30) { nodes { body } } } }', { id: bt.ESCALATION_ISSUE });
   const issue = d && d.issue;
   if (!issue) throw new Error(`${bt.ESCALATION_ISSUE} not readable`);
   const closed = ['completed', 'canceled', 'duplicate'].includes(issue.state && issue.state.type);
