@@ -12,7 +12,7 @@ for (const m of ['WAYBACK_CDX', 'COMMON_CRAWL']) {
     const st = r.detail && r.detail.methods && r.detail.methods[m];
     const err = r.detail && r.detail.methodErrors && r.detail.methodErrors[m];
     if (!st) continue;
-    if (RE.ACCESS_BLOCKED_STATUSES.has(st) || RE.ACCESS_BLOCKED_ERR_RE.test(String(err || ''))) { o.failed++; o.access_blocked++; }
+    if (RE.isAccessBlockedLookup(st, err)) { o.failed++; o.access_blocked++; }
     else if (st === 'error') { o.failed++; if (/index_down_this_run/.test(String(err || ''))) o.breaker_skip++; else o.other++; }
   }
 }

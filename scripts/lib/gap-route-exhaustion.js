@@ -30,7 +30,7 @@
  * on a recent show is re-checked at most every RECENT_RECHECK_DAYS days.
  */
 
-const ROUTE_EXHAUSTION_VERSION = 4; // 4: index lookups blocked by ACCESS (IA needs auth, Common Crawl blocks our IP) never count toward unavailable (BRO-8808, 2026-12-05); 2: a long-failing archive index counts as unavailable (2026-12-03); 3: breaker-skip (index down) nights count too, given one real refusal (2026-12-04)
+const ROUTE_EXHAUSTION_VERSION = 5; // 5: BRO-8810 blocked_us / auth_required tags count as access too (BRO-8808, 2026-12-05); 4: index lookups blocked by ACCESS (IA needs auth, Common Crawl blocks our IP) never count toward unavailable (BRO-8808, 2026-12-05); 2: a long-failing archive index counts as unavailable (2026-12-03); 3: breaker-skip (index down) nights count too, given one real refusal (2026-12-04)
 const ROUTE_EXHAUSTION = Object.freeze({
   URL_FIND: Object.freeze({ k: 3, since: '2026-11-09' }),
   ARCHIVE: Object.freeze({ k: 2, since: '2026-11-09' }),
@@ -76,12 +76,22 @@ const INDEX_METHODS = new Set(['WAYBACK_CDX', 'COMMON_CRAWL']);
 const ACCESS_BLOCKED_NEVER_COUNTS = true;
 const ACCESS_BLOCKED_STATUSES = new Set(['archive_auth_required', 'index_ip_blocked']);
 const ACCESS_BLOCKED_ERR_RE = /^\s*(?:\[index_down_this_run\]\s+\w+\s+)?(?:archive_auth_required|index_ip_blocked)/;
+// v5: the BRO-8810 classifier's tags say the same thing ('<METHOD> blocked_us: ...' = refused here, answered from a
+// second IP; 'auth_required: ...' = needs login). Live probe 2026-12-05: every Common Crawl / Wayback error that night
+// was tagged blocked_us, none of them read as access by v4.
+const ACCESS_BLOCKED_CLASSES = new Set(['blocked_us', 'auth_required']);
+/** Was this index lookup failure OUR access problem (never evidence about the archive)? Pure. */
+function isAccessBlockedLookup(status, err) {
+  if (ACCESS_BLOCKED_STATUSES.has(status)) return true;
+  const e = String(err || '');
+  if (ACCESS_BLOCKED_ERR_RE.test(e)) return true;
+  return ACCESS_BLOCKED_CLASSES.has(require('./url-find-failure-class').failureClassFromError(e));
+}
 function indexLookupFailed(status, err) {
-  if (ACCESS_BLOCKED_STATUSES.has(status)) return null;
+  if (isAccessBlockedLookup(status, err)) return null;
   if (status !== 'error') return null;
   const H = require('./url-find-method-health');
   const e = String(err || '');
-  if (ACCESS_BLOCKED_ERR_RE.test(e)) return null;
   if (/method_time_budget/.test(e) || H.isMostlyAnswered(e)) return null;
   return H.isBreakerSkip(e) ? 'down' : 'sent';
 }
@@ -211,4 +221,4 @@ function exhaustionGate(liveRows, strategy, { recency = null, reviewUrl = null, 
   return { ok: false, reason: RECHECK_REASON };
 }
 
-module.exports = { ACCESS_BLOCKED_NEVER_COUNTS, ACCESS_BLOCKED_STATUSES, ACCESS_BLOCKED_ERR_RE, INDEX_MIN_SENT_NIGHTS, INDEX_UNAVAILABLE_MIN_NIGHTS, INDEX_UNAVAILABLE_SPAN_DAYS, ROUTE_EXHAUSTION_VERSION, ROUTE_EXHAUSTION, RECENT_RECHECK_DAYS, EXHAUSTED_REASON, RECHECK_REASON, cleanAttempt, routeExhaustion, exhaustionGate };
+module.exports = { ACCESS_BLOCKED_NEVER_COUNTS, ACCESS_BLOCKED_CLASSES, isAccessBlockedLookup, ACCESS_BLOCKED_STATUSES, ACCESS_BLOCKED_ERR_RE, INDEX_MIN_SENT_NIGHTS, INDEX_UNAVAILABLE_MIN_NIGHTS, INDEX_UNAVAILABLE_SPAN_DAYS, ROUTE_EXHAUSTION_VERSION, ROUTE_EXHAUSTION, RECENT_RECHECK_DAYS, EXHAUSTED_REASON, RECHECK_REASON, cleanAttempt, routeExhaustion, exhaustionGate };

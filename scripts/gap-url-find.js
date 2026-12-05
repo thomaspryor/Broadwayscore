@@ -73,7 +73,10 @@ async function main() {
     const groups = (arg('group') || 'NOT_FINDABLE').split(',');
     keys = groups.flatMap((g) => (batch.items[g] || []).map((i) => i.reviewKey));
   }
-  let rows = keys.map((k) => {
+  // BRO-8808: a batch written weeks ago names files since renamed or deleted; skip them, never crash the probe.
+  const missing = keys.filter((k) => !fs.existsSync(path.join(dir, k)));
+  if (missing.length) console.log(`  skipping ${missing.length} review file(s) no longer on disk (e.g. ${missing[0]})`);
+  let rows = keys.filter((k) => !missing.includes(k)).map((k) => {
     const review = readJson(path.join(dir, k));
     return { reviewKey: k, review, outletId: review.outletId, year: (k.match(/-(\d{4})\//) || [])[1] || '0000' };
   });

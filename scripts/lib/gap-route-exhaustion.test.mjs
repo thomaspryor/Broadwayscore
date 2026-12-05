@@ -187,7 +187,7 @@ test('gap-terminal: historic row with every route spent goes to the owner with p
   assert.equal(g.owner.NOT_FINDABLE.length, 1);
   const ev = g.owner.NOT_FINDABLE[0].evidence.join('\n');
   assert.match(ev, /URL_FIND: tried 3 times cleanly/);
-  assert.match(ev, /route-exhaustion policy v4/);
+  assert.match(ev, new RegExp(`route-exhaustion policy v${RE.ROUTE_EXHAUSTION_VERSION}`));
   // dead link + exhausted archive -> B
   const dead = { ...noUrl, gapClass: 'URL_DEAD', url: 'https://x.com/r', skipped: [{ strategy: 'ARCHIVE', reason: 'route_exhausted' }, { strategy: 'URL_FIND', reason: 'route_exhausted' }] };
   const arch = [fetchRow('ARCHIVE', 'rejected', 'archive_thin_copy', 6), fetchRow('ARCHIVE', 'rejected', 'not_longer', 2)];
@@ -286,4 +286,18 @@ test('BRO-8808: access-blocked index lookups (IA auth_required, Common Crawl IP 
   // a real outage (HTTP 503) still counts
   const real = RE.routeExhaustion([16, 11, 6, 1].map((d) => errRow(d, 'COMMON_CRAWL', 'error', 'COMMON_CRAWL HTTP 503')), 'URL_FIND');
   assert.deepEqual(real.unavailable, ['COMMON_CRAWL']);
+});
+
+test('BRO-8808: BRO-8810 class tags blocked_us / auth_required are access too; down / transient still count', () => {
+  const errRow = (d, err) => uf(d, { ...allAnswered, COMMON_CRAWL: 'error' }, { detail: { policy: UF.URL_FIND_POLICY, refusalPolicy: UF.REFUSAL_POLICY, serpPolicy: UF.SERP_POLICY, methods: { ...allAnswered, COMMON_CRAWL: 'error' }, methodErrors: { COMMON_CRAWL: err } } });
+  const ledger = (err) => RE.routeExhaustion([16, 11, 6, 1].map((d) => errRow(d, err)), 'URL_FIND');
+  for (const err of ['COMMON_CRAWL blocked_us: fetch failed', '[index_down_this_run] COMMON_CRAWL blocked_us: fetch failed', 'WAYBACK_CDX auth_required: HTTP 403']) {
+    const r = ledger(err);
+    assert.deepEqual(r.unavailable, [], err); assert.equal(r.exhausted, false, err);
+    assert.equal(RE.isAccessBlockedLookup('error', err), true, err);
+  }
+  for (const err of ['COMMON_CRAWL down: HTTP 503', '[index_down_this_run] COMMON_CRAWL transient: HTTP 504', 'COMMON_CRAWL HTTP 503']) {
+    assert.deepEqual(ledger(err).unavailable, ['COMMON_CRAWL'], err);
+    assert.equal(RE.isAccessBlockedLookup('error', err), false, err);
+  }
 });
