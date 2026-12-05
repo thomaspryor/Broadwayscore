@@ -27,7 +27,11 @@ const isWorkLanding = (l) => !BOT_COMMIT_RE.test(String((l && l.subject) || ''))
 // Verdicts whose "right" is informative. release/blocked are nearly always right (the card or
 // blocker was open), so only their wrong outcomes count toward the wrong-rate (conservative).
 const SCORED = new Set(['close-candidate', 'keep', 'ask-owner', 'recheck']);
-const counts = (i) => i.judgment === 'wrong' || (i.judgment === 'right' && SCORED.has(i.verdict));
+// A release that was applied (BRO-8796) is judged on what happened next, so its right counts too.
+const counts = (i) => i.judgment === 'wrong' || (i.judgment === 'right' && (SCORED.has(i.verdict) || i.applied === true));
+const RELEASE_WINDOW_DAYS = 7;
+// A person or session putting the hold back after the release.
+const REPARK_RE = /^\s*(?:[-*]\s+)?PARKED\s*:/im;
 
 /**
  * @param {{id, ts, verdict, recheck_after, blocked_on}} row a triage ledger row
@@ -63,6 +67,21 @@ function judgeNomination(row, out, { nowMs }) {
   // Every other verdict says work or a decision is still open: wrong if the card was already closed.
   if (closedBefore) return { judgment: 'wrong', why: 'closed-before-nomination' };
 
+  if (v === 'release' && row.apply === 'released') {
+    // BRO-8796: an applied release is right when a worker took it or it landed or closed, wrong when it
+    // went back to Backlog/Paused with no work. 'open-at-nomination' below cannot fail, so it scores nothing.
+    const end = ts + RELEASE_WINDOW_DAYS * DAY_MS;
+    if (completedAt != null && completedAt > ts) return { judgment: 'right', why: 'closed-after-release' };
+    if (landedAfter) return { judgment: 'right', why: 'landed-after-release' };
+    if (out.stateType === 'started') return { judgment: 'right', why: 'worker-took-it' };
+    const reparked = comments.some((c) => c.at > ts && REPARK_RE.test(c.body));
+    if (out.stateType === 'backlog' || reparked) {
+      if (landedAfter == null) return { judgment: 'pending', why: 'landings-unknown' };
+      return { judgment: 'wrong', why: 'bounced-back' };
+    }
+    if (nowMs < end) return { judgment: 'pending', why: 'too-soon' };
+    return { judgment: 'pending', why: 'not-picked-yet' };
+  }
   if (v === 'release') return { judgment: 'right', why: 'open-at-nomination' };
 
   if (v === 'blocked') {
@@ -137,7 +156,9 @@ function sampleNominations(rows, { nowMs, n = SAMPLE, includeLocal = false, sett
     const k = `${r.id}|${r.ts}`;
     if (!settled.has(k)) seen.set(k, r);
   }
-  return [...seen.values()].sort((a, b) => (tries.get(`${a.id}|${a.ts}`) || 0) - (tries.get(`${b.id}|${b.ts}`) || 0) || hash(`${a.id}|${a.ts}`) - hash(`${b.id}|${b.ts}`) || a.id.localeCompare(b.id) || a.ts.localeCompare(b.ts)).slice(0, n);
+  // Applied releases first (BRO-8796): they are the nominations that changed the board.
+  const applied = (r) => (r.apply === 'released' ? 0 : 1);
+  return [...seen.values()].sort((a, b) => applied(a) - applied(b) || (tries.get(`${a.id}|${a.ts}`) || 0) - (tries.get(`${b.id}|${b.ts}`) || 0) || hash(`${a.id}|${a.ts}`) - hash(`${b.id}|${b.ts}`) || a.id.localeCompare(b.id) || a.ts.localeCompare(b.ts)).slice(0, n);
 }
 
 /** id|ts keys an earlier audit already judged right or wrong (never re-sampled). */
