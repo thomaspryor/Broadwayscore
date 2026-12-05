@@ -209,6 +209,16 @@ test('real-block cards: at most 3 keep-or-close questions a run, guards hold, th
   const after = { ...issues[1], description: L.log.updates.find((u) => u.id === 'uuid-11').input.description };
   assert.equal(rowOf(after), 'waiting-owner');
 
+  // The next day's run asks none of them again (they now sit in "Waiting on your answer", and carry the tag).
+  const day2 = issues.map((i) => {
+    const u = L.log.updates.find((x) => x.id === i.id);
+    const c = L.log.comments.filter((x) => x.id === i.id).map((x) => ({ body: x.body, createdAt: NOW.toISOString() }));
+    return u ? { ...i, description: u.input.description, comments: { nodes: [...i.comments.nodes, ...c] } } : i;
+  });
+  const L2 = fake(day2);
+  await quiet(() => main(['--apply'], { linear: L2, graphql: L2.graphql, now: new Date(NOW.getTime() + 86400000) }));
+  assert.deepEqual(L2.log.updates.map((u) => u.id).sort(), ['uuid-13', 'uuid-14', 'uuid-16'], 'day 2: none of day 1 again; deferred ones, and 16 now that its claim is over 6h old (cap 3)');
+
   // A claim posted after the board read (seen only by the fresh comment read) stops the write.
   const late = fake(issues);
   const g0 = late.graphql;
