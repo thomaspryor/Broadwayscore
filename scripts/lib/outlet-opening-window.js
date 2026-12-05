@@ -66,6 +66,10 @@ function windowDaysFor(category) {
 const UNDATED_PRESS_NIGHT_DAYS = Object.freeze({ 'off-west-end': 10, 'west-end': 17, 'off-broadway': 19, broadway: 30 });
 const UNDATED_STATUSES = new Set(['previews', 'open']);
 
+// Markets where openingDate == previewsStartDate is common (2026-06..12 openings: Off-Broadway 73 of 275, Off-West End
+// 49 of 213; West End 8 of 74, Broadway 0 of 32). Elsewhere equal dates stay a real press night.
+const PLACEHOLDER_DATE_CATEGORIES = new Set(['off-west-end', 'off-broadway']);
+
 /** UTC day the window counts from, and the extra days it allows: openingDate, else (running, undated) previewsStartDate.
  *  BRO-7471: an openingDate equal to previewsStartDate is read as undated. It is usually the previews date
  *  copied in as a placeholder: Nine Night (Kiln, previews 2026-11-12, press night 2026-11-20) carried
@@ -74,7 +78,7 @@ const UNDATED_STATUSES = new Set(['previews', 'open']);
  *  keeps the same start day and only gets the undated allowance on top. */
 function windowAnchor(s) {
   const d = utcDay(s.openingDate);
-  const placeholder = d !== null && s.previewsStartDate && utcDay(s.previewsStartDate) === d;
+  const placeholder = d !== null && PLACEHOLDER_DATE_CATEGORIES.has(s.category) && s.previewsStartDate && utcDay(s.previewsStartDate) === d;
   if (d !== null && !(placeholder && UNDATED_STATUSES.has(s.status))) return { day: d, extra: 0 };
   if (!UNDATED_STATUSES.has(s.status)) return null;
   const p = utcDay(s.previewsStartDate);

@@ -626,13 +626,44 @@ function isSameUrlFlaggedTarget(showId, outletId, url, reviewTextsDir = REVIEW_T
  * Returns true if we should SKIP (already filed).
  * This check is per-show-dir — so the same URL can be filed under Show A and Show B independently.
  */
-function alreadyFiled(showId, outletId, url) {
-  const showDir = path.join(REVIEW_TEXTS_DIR, showId);
+function alreadyFiled(showId, outletId, url, reviewTextsDir = REVIEW_TEXTS_DIR) {
+  const showDir = path.join(reviewTextsDir, showId);
   const existing = findExistingReviewFile(showDir, outletId, 'unknown');
-  if (!existing) return false;
-  // If existing file has the same URL, skip
-  const existingUrl = existing.data && existing.data.url;
-  return existingUrl === url || (!!existingUrl && normalizeUrl(existingUrl) === normalizeUrl(url));
+  const existingUrl = existing && existing.data && existing.data.url;
+  if (existingUrl && (existingUrl === url || normalizeUrl(existingUrl) === normalizeUrl(url))) return true;
+  // BRO-7471: the URL may already sit under a named critic (the sweep files "whatsonstage--rachel-agyekum.json",
+  // and feed stubs now carry the feed's byline). The 'unknown' lookup above never sees those.
+  return outletFileWithUrl(showDir, outletId, url) !== null;
+}
+
+/** Basename of a file in showDir for this outlet whose url is `url`, else null. */
+function outletFileWithUrl(showDir, outletId, url) {
+  let names;
+  try { names = fs.readdirSync(showDir); } catch { return null; }
+  let want;
+  try { want = normalizeUrl(url); } catch { want = url; }
+  for (const name of names) {
+    if (!name.startsWith(`${outletId}--`) || !name.endsWith('.json')) continue;
+    try {
+      const u = JSON.parse(fs.readFileSync(path.join(showDir, name), 'utf-8')).url;
+      if (u && (u === url || normalizeUrl(u) === want)) return name;
+    } catch { /* unreadable file: not a match */ }
+  }
+  return null;
+}
+
+/**
+ * BRO-7471: the critic name a feed stub is filed under. The feed's byline, unless that critic's slot already
+ * holds a DIFFERENT url: the writer would merge into it (a flagged slot keeps its flags, a complete one refuses
+ * the url swap) and the review would be lost silently. Then it files as Unknown, as before.
+ */
+function stubCriticName(showId, outletId, feedCritic, url, reviewTextsDir = REVIEW_TEXTS_DIR) {
+  if (!feedCritic) return 'Unknown';
+  const slot = path.join(reviewTextsDir, showId, generateReviewFilename(outletId, feedCritic));
+  let data;
+  try { data = JSON.parse(fs.readFileSync(slot, 'utf-8')); } catch { return feedCritic; }
+  if (!data || !data.url) return feedCritic;
+  try { return normalizeUrl(data.url) === normalizeUrl(url) ? feedCritic : 'Unknown'; } catch { return 'Unknown'; }
 }
 
 function createStub(showId, outletId, outletDisplayName, url, headline, publishDate, isMultiShow, nytCriticsPick, dryRun, criticName = null) {
@@ -1418,7 +1449,7 @@ async function main() {
           : { censusDry, itemDry };
         // BRO-7471: a cross-show article names one critic too; SERP/census items carry no byline (null → Unknown).
         const feedCritic = fromFeed && !viaCensus ? feedItemCritic(outletId, { description, author }) : null;
-        const result = createStub(show.id, outletId, displayName, url, headline, stubDate, isMultiShow, nytCriticsPick, showMode.itemDry, feedCritic);
+        const result = createStub(show.id, outletId, displayName, url, headline, stubDate, isMultiShow, nytCriticsPick, showMode.itemDry, stubCriticName(show.id, outletId, feedCritic, url));
         if (viaCensus && result && result.action === 'new') {
           console.log(`  CENSUS ${!showMode.itemDry ? 'added' : 'would-add'}: ${show.id} / ${outletId}: ${url}`);
           if (!showMode.itemDry) censusStats.added++; else censusStats.wouldAdd++;
@@ -1564,5 +1595,6 @@ module.exports = {
   // feed fetchers, reused by scripts/outlet-feed-reconcile.js (BRO-5358)
   fetchViaRss, fetchViaWpApi, fetchViaSitemap, fetchViaListingHtml, fetchViaListingConfig, fetchXmlWithProxyRetry,
   confirmOnPage, loadUnconfirmedCache, isUnconfirmedCached,
+  alreadyFiled, stubCriticName,
   buildFeedHealthReport, fetchViaSerpPerShow, fetchViaListingConfigWithSerp,
 };

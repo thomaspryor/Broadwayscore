@@ -957,7 +957,9 @@ function feedItemCritic(outletId, item) {
   if (!how || !item) return null;
   let raw = null;
   if (how === 'description-pipe') {
-    const m = String(item.description || '').match(/^\s*([^|]{3,60}?)\s*\|/);
+    // WhatsOnStage's own shape only: "<Name>| <standfirst> ||<Region>|<tags>" (no space before the first pipe).
+    const d = String(item.description || '');
+    const m = /\|\|[A-Za-z -]*\|/.test(d) ? d.match(/^\s*([^|\s][^|]{1,58}[^|\s])\|/) : null;
     raw = m ? m[1] : null;
   } else if (how === 'dc-creator') {
     raw = item.author || null;
