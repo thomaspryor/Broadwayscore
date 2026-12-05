@@ -10,7 +10,17 @@ test('page dated on the day-10 press night is near', () => assert.equal(pageDate
 test('page dated at opening is still near', () => assert.equal(pageDatedNear(page('2026-03-02'), show), true));
 test('an old production page stays rejected', () => assert.equal(pageDatedNear(page('2011-03-11'), show), false));
 test('string anchor keeps old behaviour', () => assert.equal(pageDatedNear(page('2026-03-11'), '2026-03-01'), false));
-test('West End WET adapter uses the same window', () => {
-  const src = require('fs').readFileSync(require.resolve('./west-end-adapters.js'), 'utf8');
-  assert.ok(!/<= 7 \* 86400e3/.test(src), 'hard-coded 7-day opening window removed');
+test('WET adapter keeps a roundup post dated on the day-10 press night and drops an old one', async () => {
+  const modPath = require.resolve('../wet-roundup-discover');
+  const real = require.cache[modPath];
+  const run = async (date) => {
+    require.cache[modPath] = { id: modPath, filename: modPath, loaded: true, exports: { discoverWetRoundupRows: async () => ({ rows: [], post: { date, link: 'https://www.westendtheatre.com/x' } }) } };
+    const { wetRoundupAdapter } = require('./west-end-adapters.js');
+    try { return await wetRoundupAdapter().discover({ show: { ...show, category: 'west-end' }, fetchText: async () => '' }); } catch (e) { return `threw:${e.message}`; }
+  };
+  try {
+    // dated near press night: passes the date gate, so it reaches row parsing (which throws on zero rows) instead of returning []
+    assert.notDeepEqual(await run('2026-03-11T10:00:00'), []);
+    assert.deepEqual(await run('2011-03-11T10:00:00'), []);
+  } finally { if (real) require.cache[modPath] = real; else delete require.cache[modPath]; }
 });
