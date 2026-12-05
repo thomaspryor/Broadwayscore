@@ -815,7 +815,16 @@ function shallowScenario(t, { offMain }) {
   const src = join(scratch, 'src');
   fs.mkdirSync(src);
   g(src, 'init', '-q', '-b', 'main');
-  const commit = (file, msg) => { writeFileSync(join(src, file), msg); g(src, 'add', file); g(src, 'commit', '-qm', msg); };
+  // BRO-8815: under full-suite load the blob `add` just wrote was once missing at
+  // `commit` ("invalid object ... Error building trees"). Fixture setup only, not the
+  // code under test: re-add and retry once on exactly that error.
+  const commit = (file, msg) => {
+    writeFileSync(join(src, file), msg); g(src, 'add', file);
+    try { g(src, 'commit', '-qm', msg); } catch (e) {
+      if (!/invalid object|Error building trees/.test(String(e.stderr || e.message))) throw e;
+      g(src, 'hash-object', '-w', file); g(src, 'commit', '-qm', msg);
+    }
+  };
   for (let i = 1; i <= 30; i++) commit('f', `c${i}`);
   g(src, 'branch', 'old');
   if (offMain) { g(src, 'switch', '-q', 'old'); for (let i = 1; i <= 3; i++) commit('h', `feat${i}`); g(src, 'switch', '-q', 'main'); }
