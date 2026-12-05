@@ -101,14 +101,15 @@ test('isUkRegionalShow accepts the aliases the pipeline accepts', () => {
 
 import { getShowFAQs } from '../../src/lib/seo';
 
-test('FAQ copy: a UK flagship show is "in the UK", a US tryout stays "in a regional production"', () => {
+test('FAQ copy names the regional city and distinguishes UK houses from US tryouts', () => {
   const faqText = (s) => getShowFAQs(s).map((f) => `${f.question} ${f.answer}`).join(' ');
   const uk = getUkRegionalShows().find((s) => s.status === 'open' || s.status === 'closed');
-  const us = getRegionalShows()[0];
+  const us = getRegionalShows().find((s) => /,\s*[^,]+,\s*[A-Z]{2}$/.test(s.venue || ''));
   assert.ok(uk && us, 'fixtures exist');
-  assert.match(faqText(uk), /in the UK/);
+  assert.ok(faqText(uk).includes(`in ${getUkRegionalVenueCity(uk.category, uk.venue)}, UK`));
   assert.doesNotMatch(faqText(uk), /regional production/);
-  assert.match(faqText(us), /regional production/);
+  assert.doesNotMatch(faqText(us), /, UK\?/);
+  assert.doesNotMatch(faqText(us), /regional production/);
 });
 
 test('related shows never mix UK flagship shows with US tryouts', () => {

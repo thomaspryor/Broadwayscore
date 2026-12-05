@@ -67,6 +67,9 @@ const VENUE_ADDRESSES = {
   'Chichester Festival Theatre, Chichester': 'Chichester Festival Theatre, Oaklands Park, Chichester, West Sussex PO19 6AP',
   'Royal Exchange Theatre': 'Royal Exchange Theatre, St Ann\'s Square, Manchester M2 7DH',
   'Royal Exchange Theatre, Manchester': 'Royal Exchange Theatre, St Ann\'s Square, Manchester M2 7DH',
+  // ATG venue information: https://www.atgtickets.com/venues/opera-house-manchester/venue-info/
+  'Manchester Opera House': 'Manchester Opera House, 3 Quay Street, Manchester M3 3HP',
+  'Manchester Opera House, Manchester': 'Manchester Opera House, 3 Quay Street, Manchester M3 3HP',
   'Crucible Theatre': 'Crucible Theatre, 55 Norfolk Street, Sheffield S1 1DA',
   'Crucible Theatre, Sheffield': 'Crucible Theatre, 55 Norfolk Street, Sheffield S1 1DA',
   'Leeds Playhouse': 'Leeds Playhouse, Playhouse Square, Quarry Hill, Leeds LS2 7UP',

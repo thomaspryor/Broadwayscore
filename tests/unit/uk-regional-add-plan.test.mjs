@@ -44,8 +44,15 @@ test('the Playbill exemption needs the Guardian evidence', () => {
 
 test('venues the site would not file under Beyond London are skipped', () => {
   assert.equal(siteSeesUkRegional('Royal Exchange Theatre, Manchester'), true);
-  assert.equal(siteSeesUkRegional('Opera House, Manchester'), false);
-  assert.match(buildAction(row({ venue: 'Opera House, Manchester' }), []).skip, /uk-regional-venues/);
+  assert.equal(siteSeesUkRegional('Unknown House, Manchester'), false);
+  assert.match(buildAction(row({ venue: 'Unknown House, Manchester' }), []).skip, /uk-regional-venues/);
+});
+
+test('BRO-8470: Manchester Opera House is eligible for the UK regional backfill', () => {
+  assert.equal(siteSeesUkRegional('Opera House, Manchester'), true);
+  const { action } = buildAction(row({ venue: 'Opera House, Manchester' }), []);
+  assert.equal(action.show.venue, 'Manchester Opera House, Manchester');
+  assert.equal(action.show.city, 'manchester-uk');
 });
 
 test('Observer roundups are skipped and a standfirst title falls back to the URL slug', () => {

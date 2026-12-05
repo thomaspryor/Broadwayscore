@@ -8,8 +8,13 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
-const { makeTmpDir } = createRequire(import.meta.url)('../../scripts/lib/tmpdir-for-tests.js');
-import { getRegionalTitleCity, getRegionalCityLabel, getMarketCurrency } from '../../src/lib/market-utils';
+const require = createRequire(import.meta.url);
+const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
+const { require: requireTS } = require('tsx/cjs/api');
+const { getRegionalTitleCity, getRegionalCityLabel, getMarketCurrency } = requireTS('../../src/lib/market-utils.ts', import.meta.url);
+const { generateItemListSchema, getShowFAQs } = requireTS('../../src/lib/seo.ts', import.meta.url);
+const { getRegionalCountry } = require('../../scripts/lib/market-label.js');
+const { resolveMetroInfo } = require('../../scripts/lib/venue-metro.js');
 
 const run = (code, env = {}) => execFileSync(process.execPath, ['--import', 'tsx', '-e', code], {
   encoding: 'utf8', env: { ...process.env, NEXT_PUBLIC_FEATURES: 'regional', ...env }, cwd: new URL('../..', import.meta.url).pathname, maxBuffer: 256 * 1024 * 1024,
@@ -43,6 +48,41 @@ test('city comes from the venue data: AU table, AU state suffix, UK table, US "H
   assert.equal(getRegionalLabelOf('Leeds Playhouse, Leeds'), 'Leeds, UK');
 });
 const getRegionalLabelOf = venue => getRegionalCityLabel({ category: 'regional', venue });
+
+test('BRO-8470: Manchester Opera House aliases agree across the site, scripts and metro registry', () => {
+  for (const venue of ['Manchester Opera House, Manchester', 'Opera House Manchester', 'Opera House, Manchester']) {
+    const show = { category: 'regional', venue };
+    assert.equal(getRegionalTitleCity(show), 'Manchester', venue);
+    assert.equal(getRegionalCityLabel(show), 'Manchester, UK', venue);
+    assert.equal(getMarketCurrency(show.category, venue), 'GBP', venue);
+    assert.equal(getRegionalCountry(venue), 'UK', venue);
+    assert.equal(resolveMetroInfo(venue)?.slug, 'manchester-uk', venue);
+  }
+  assert.equal(getRegionalCountry('Sydney Opera House'), 'AU');
+  assert.equal(getRegionalCountry('Opera House'), 'US', 'a generic opera house is not a Manchester alias');
+});
+
+test('BRO-8470: regional list schema and show FAQs use the same city as the page title', () => {
+  for (const [venue, city, label, country] of [
+    ['Manchester Opera House, Manchester', 'Manchester', 'Manchester, UK', 'GB'],
+    ['Arts Centre Melbourne', 'Melbourne', 'Melbourne, Australia', 'AU'],
+    ['Chichester Festival Theatre, Chichester', 'Chichester', 'Chichester, UK', 'GB'],
+    ['GEM Theatre, Garden Grove, CA', 'Garden Grove', 'Garden Grove', 'US'],
+  ]) {
+    const show = { title: 'Regional play', category: 'regional', venue, status: 'open' };
+    const schema = generateItemListSchema([{ ...show, name: show.title, url: 'https://example.com/show' }], 'Regional');
+    assert.deepEqual(schema.itemListElement[0].item.location.address, country === 'US' ? venue : {
+      '@type': 'PostalAddress', addressLocality: city, addressCountry: country,
+    }, venue);
+    assert.equal(getShowFAQs(show).find(f => f.question.startsWith('Where is')).question,
+      `Where is Regional play playing in ${label}?`, venue);
+  }
+  const unknown = { title: 'Unknown venue', category: 'regional', venue: 'TBA', status: 'open' };
+  assert.match(getShowFAQs(unknown).find(f => f.question.startsWith('Where is')).question, /in a regional production/);
+  const toronto = { name: '13 Going on 30', category: 'regional', venue: 'Princess of Wales Theatre, Toronto, ON', url: 'https://example.com/show' };
+  assert.equal(generateItemListSchema([toronto], 'Regional').itemListElement[0].item.location.address, toronto.venue,
+    'the fallback US market must not become a country assertion for a Canadian venue');
+});
 
 test('non-regional shows and unparseable venues get no city', () => {
   assert.equal(getRegionalTitleCity({ category: 'broadway', venue: 'Arts Centre Melbourne' }), undefined);

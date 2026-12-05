@@ -243,6 +243,67 @@ test('hook: worktree-enforce.sh denies a push after a BLOCKED report (item 10 ri
   assert.match(fs.readFileSync(path.join(ROOT, '.claude', 'hooks', 'block-prompting-remote-tools.sh'), 'utf8'), /session-fanout-guards\.mjs" --create-session/);
 });
 
+test('BRO-8470: after-report distinguishes Git subcommands from arguments and command prefixes', () => {
+  const view = transcriptView(tx([
+    { in: workerPrompt('BRO-8470') },
+    { tool: SEND, input: { session_id: '@parent', message: 'REPORT-BACK BRO-8470: PARTIAL, awaiting parent' } },
+  ]));
+  for (const command of [
+    'git log --grep="am"', 'git show HEAD:apply', 'git diff -- scripts/commit-tree.js',
+    'git commit-tree HEAD^{tree}', 'git -C /tmp/merge --no-pager log --grep=push',
+    'git -c alias.am=status status', 'echo "git push origin main"',
+    "git log --format='apply | git push origin main'",
+    'bash -n -c "git push origin main"', 'bash script.sh -c "git push origin main"',
+    'bash -lc \'echo "git push origin main"\'',
+    "printf '%s\\n' '$(git push origin main)'", 'printf "%s\\n" "\\$(git push origin main)"',
+    "printf '%s\\n' '`git push origin main`'", '# output="$(git push origin main)"\ngit status',
+  ]) assert.equal(afterReportDecision({ view, pending: { name: 'bash', input: { command } } }).decision, 'allow', command);
+  for (const command of [
+    'git commit -am fix', 'git am patch.mbox', 'git apply patch.diff',
+    'git -C "/tmp/repo with spaces" --no-pager push origin HEAD',
+    'env GIT_OPTIONAL_LOCKS=0 git -c user.name=Worker merge main',
+    'git status && git rebase main', 'timeout 30 git cherry-pick abc123',
+    'bash -lc "git commit -m done"', 'bash -o pipefail -c "git apply patch.diff"',
+    'eval "git push origin main"', 'if true; then git am patch.mbox; fi', '! git merge main',
+    'output="$(git push origin HEAD)"', 'printf "%s\\n" "$(git commit -m done)"',
+    'output="$(cd /tmp && git apply patch.diff)"', 'printf "%s\\n" "`git push origin HEAD`"',
+    'output="$(printf "%s" "$(git push origin HEAD)")"',
+  ]) assert.equal(afterReportDecision({ view, pending: { name: 'bash', input: { command } } }).decision, 'block', command);
+});
+
+test('BRO-8470: after-report shell pre-check skips parent transcripts, even with the worktree switch off', () => {
+  const bin = tmp();
+  const log = path.join(bin, 'node.log');
+  fs.writeFileSync(path.join(bin, 'node'), '#!/bin/sh\nprintf "%s\\n" "$*" >> "$FANOUT_NODE_LOG"\n', { mode: 0o755 });
+  const env = { PATH: `${bin}:${process.env.PATH}`, FANOUT_NODE_LOG: log, WORKTREE_ENFORCE_DISABLE: '1',
+    SESSION_FANOUT_DISABLE: '0', SESSION_FANOUT_REPORT_DISABLE: '0', CLAUDE_PARENT_SESSION_ID: '', PARENT_SESSION_ID: '' };
+  const report = { tool: SEND, input: { session_id: '@parent', message: 'REPORT-BACK BRO-8470: PARTIAL, awaiting parent' } };
+  for (const [prompt, extra, expected] of [
+    ['Claim BRO-8470 and coordinate', {}, false],
+    [workerPrompt('BRO-8470'), {}, true],
+    ['Claim BRO-8470 and fix it', { PARENT_SESSION_ID: PARENT.id }, true],
+  ]) {
+    fs.writeFileSync(log, '');
+    hook('worktree-enforce.sh', { tool_name: 'Bash', tool_input: { command: 'git push origin HEAD' },
+      transcript_path: tx([{ in: prompt }, report]), session_id: randomUUID() }, { ...env, ...extra });
+    assert.equal(fs.readFileSync(log, 'utf8').includes('--after-report'), expected, prompt);
+  }
+});
+
+test('BRO-8470: Stop feedback explains the resumed turn, then the one-shot budget lets it finish', async () => {
+  const input = { transcript_path: tx([
+    { in: workerPrompt('BRO-8470') },
+    { tool: SEND, input: { session_id: '@parent', message: 'REPORT-BACK BRO-8470: BLOCKED, awaiting parent' } },
+    { tool: 'Bash', input: { command: 'git commit -am fix' } },
+  ]), session_id: randomUUID(), last_assistant_message: 'KEEP OPEN: awaiting parent' };
+  const env = envFor(W1, []);
+  const first = await run('--stop-hook', input, env);
+  assert.equal(first.code, 2);
+  assert.doesNotMatch(first.stderr, /End the turn now/);
+  assert.match(first.stderr, /resumes you once/);
+  assert.equal((await run('--stop-hook', input, env)).code, 0);
+});
+
 test('hook: verify-edits.sh blocks a parent chat relaying a child\'s ask [VE:FANOUT]', () => {
   const t = tx([{ in: 'Claim BRO-8433' }, { say: 'started a worker' }, { in: 'REPORT-BACK BRO-8451: PARTIAL, waiting on owner approval of 3 screenshots' }]);
   const env = { ...envFor(PARENT, [card('BRO-8451', [claimComment(W1, 90), askComment(20)])]), CLAUDE_CODE_REMOTE: 'true' };

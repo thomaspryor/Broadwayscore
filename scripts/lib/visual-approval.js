@@ -308,10 +308,6 @@ function checkVerdict(raw, expectedHash) {
 }
 
 /**
- * Where a visual request stands, from the card alone (no secret needed).
- * waiting | approved (tapped, lander has not pushed yet) | landed | rejected | answered (own words) | void | unverified | expired | none
- */
-/**
  * BRO-8462: may an approval of the signed patch ship a hold that a rebase rewrote? Only when the approved tip
  * (the evidence commit's parent) really is the signed patch, and the hold changes exactly the same lines in
  * every file (UI or not); only diff context and line numbers may differ. Pure. Shared by request (before it
@@ -337,6 +333,10 @@ function reuseExistingAsk({ state, approvedOnCard, askedAt = 0, now = Date.now()
   return null;
 }
 
+/**
+ * Where a visual request stands, from the card alone (no secret needed).
+ * waiting | approved (tapped, lander has not pushed yet) | landed | rejected | answered (own words) | void | unverified | expired | none
+ */
 function classifyStatus(description, comments) {
   if (!link.parseVisualApproval(description)) return 'none';
   // A card can be asked again after an expiry or a redo: only comments from the latest ask describe the current request.

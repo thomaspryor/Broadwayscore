@@ -1,7 +1,7 @@
 // SEO Utilities - Structured Data Schemas for Rich Search Results
 
 import { ComputedShow } from './engine';
-import { isLondonMarket, getMarketCountry, getMarketCurrency, getMarketMinReviews, getMarketLabel, getUkRegionalVenueCity, getAuRegionalVenueCity } from './venue-classification';
+import { isLondonMarket, getMarketCountry, getMarketCurrency, getMarketMinReviews, getMarketLabel } from './venue-classification';
 import { isOperaShow, getOperaHouseSuffix } from './show-market';
 import { getGoldThreshold } from '@/config/score-buckets';
 import { getVisibleTicketLinks } from './ticket-utils';
@@ -13,7 +13,7 @@ import { shortCity, stopPlace, stopKey, type TourNowNext, type TourStop } from '
 import { isTourScored, isTourScoreHidden } from './tour-listing';
 import { displaysCriticScore } from './critic-score-display';
 import { getAudienceGrade, getTotalAudienceReviews, FULL_CONFIDENCE_AUDIENCE_REVIEWS } from './audience-grade-utils';
-import { getCurrencySymbol, getTierMarket, isAuRegionalShow } from './market-utils';
+import { getCurrencySymbol, getTierMarket, isAuRegionalShow, getRegionalTitleCity, getRegionalCityLabel } from './market-utils';
 import type { AudienceBuzzData, ShowLotteryRush } from './data-types';
 
 export const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://broadwayscorecard.com';
@@ -488,15 +488,15 @@ export function generateItemListSchema(items: {
 
       // Location (required for TheaterEvent per Google structured data)
       const itemCountry = getMarketCountry(item.category, item.venue);
-      const regionalCity = getUkRegionalVenueCity(item.category, item.venue) ?? getAuRegionalVenueCity(item.category, item.venue);
+      // US is also the fallback for unmapped countries (e.g. Toronto, ON).
+      // Preserve a plain venue address there rather than assert the wrong country.
+      const regionalCity = itemCountry === 'US' ? undefined : getRegionalTitleCity(item);
       event.location = item.venue ? {
         '@type': 'PerformingArtsTheater',
         name: item.venue,
         address: item.theaterAddress
           ? toPostalAddress(item.theaterAddress, itemCountry)
-          // No theaterAddress: a bare venue name isn't a claim about country, but a UK
-          // regional venue (RSC, Chichester) needs its city/country made explicit —
-          // otherwise it falls through to the New York/US default below (#1437).
+          // Without a street address, use the same venue-derived city as the show title.
           : regionalCity ? { '@type': 'PostalAddress', addressLocality: regionalCity, addressCountry: itemCountry } : item.venue,
       } : unannouncedTheater(item.category, itemCountry);
 
@@ -637,8 +637,8 @@ export function getShowFAQs(show: ComputedShow, consensusText?: string | null, t
   const isRegional = show.category === 'regional';
   const isTour = show.category === 'tour';
   const isOpera = isOperaShow(show);
-  // A UK flagship show (RSC, Chichester, ...) is not a Broadway tryout (BRO-5103).
-  const regionalLabel = getUkRegionalVenueCity(show.category, show.venue) ? 'in the UK' : isAuRegionalShow(show) ? 'in Australia' : 'in a regional production';
+  const regionalCityLabel = getRegionalCityLabel(show);
+  const regionalLabel = regionalCityLabel ? `in ${regionalCityLabel}` : isAuRegionalShow(show) ? 'in Australia' : 'in a regional production';
   const marketLabel = isOpera ? getOperaHouseSuffix(show) : isLondon ? 'in London' : isOffBroadway ? 'Off-Broadway' : isRegional ? regionalLabel : isTour ? 'on tour' : 'on Broadway';
 
   const faqs: { question: string; answer: string }[] = [];
@@ -1334,4 +1334,3 @@ export function generateHomepageFAQSchema(stats: { totalShows: number; totalRevi
     })),
   };
 }
-

@@ -27,6 +27,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { childStates } from './stranded-child-stop.mjs';
 import { isMainModule } from './is-main-module.mjs';
+import { splitShellCommands, skipWrappers } from './push-command.mjs';
 
 const require = createRequire(import.meta.url);
 const { isTerminalStateType } = require('./linear-state-types.js');
@@ -36,17 +37,20 @@ function claimHolderDecision(args) {
 }
 const { answerState, isQuestion, decisionCards } = require('./decision-restate.js');
 const { claimSessionRef, sessionMarkerRefs } = require('./linear-session-reporting.js');
+const { isChildSession } = require('./child-session-wait-guard.js');
+const { REUSE_ASK_MAX_AGE_MS } = require('./visual-approval.js');
+const { gitSubcommand } = require('./git-proc-guard.js');
 
 export const BUDGETS = { create: 3, ask: 2, report: 3, reportStop: 1, unread: 2, unreadStop: 2 };
-export const OPEN_ASK_MAX_AGE_MS = 12 * 24 * 3600e3; // same window as visual-approval.js REUSE_ASK_MAX_AGE_MS
-const CHILD_PROMPT_RE = /(^|\n)\s*BUDGET:[ \t]*(?:[1-9]|1[0-2])h\b/; // child-session-wait-guard.js isChildSession
+export const OPEN_ASK_MAX_AGE_MS = REUSE_ASK_MAX_AGE_MS;
 const TAKEOVER_RE = /(^|\n)\s*TAKEOVER:[ \t]*(\S.{9,})/;
 const REPORT_RE = /REPORT-BACK\s+(BRO-\d+)\b\s*:?\s*([\s\S]*)/i;
 // The status leads the report ("REPORT-BACK BRO-N: BLOCKED ...", "(PARTIAL)", "status: blocked"); a later "no blocked items" is not one.
 const STOPPED_RE = /^[\s(*\[_:-]*(?:status\s*[:=-]?\s*)?(PARTIAL|BLOCKED)\b/i;
 const ASK_WORDS_RE = /DECISION NEEDED|approv|owner|ACTION NEEDED/i;
 const VISUAL_ASK_RE = /^Asked the owner to look at/i;
-const MUTATING_BASH_RE = /\bgit\b[^\n|;&]*\b(?:push|commit|apply|am|cherry-pick|merge|rebase)\b|push-with-retry|merge-worktree-to-main|\bsed\s+(?:-[a-zA-Z]*\s+)*-i|\bperl\s+-[a-zA-Z]*i/;
+const MUTATING_GIT = new Set(['push', 'commit', 'apply', 'am', 'cherry-pick', 'merge', 'rebase']);
+const MUTATING_BASH_RE = /push-with-retry|merge-worktree-to-main|\bsed\s+(?:-[a-zA-Z]*\s+)*-i|\bperl\s+-[a-zA-Z]*i/;
 const HEREDOC_BODY_RE = /<<-?[ \t]*(['"]?)(\w+)\1[^\n]*\n[\s\S]*?\n[ \t]*\2[ \t]*(?=\n|$)/g;
 const tool = (n) => String(n || '').toLowerCase().split('__').pop();
 
@@ -178,7 +182,7 @@ export function transcriptView(transcriptPath) {
   return { events, firstPrompt: first ? first.text : '' };
 }
 
-export const isChild = (view, env = {}) => CHILD_PROMPT_RE.test(view.firstPrompt || '') || !!(env.CLAUDE_PARENT_SESSION_ID || env.PARENT_SESSION_ID);
+export const isChild = (view, env = {}) => isChildSession({ firstPrompt: view.firstPrompt, env });
 
 /** Latest REPORT-BACK this session sent its parent: {idx, card, status:'stopped'|'other'} or null. */
 export function latestReport(view) {
@@ -192,8 +196,69 @@ export function latestReport(view) {
   return hit;
 }
 
+/** Executed substitutions, including inside double quotes; single quotes and escaped dollars stay literal. */
+function substitutionScripts(source) {
+  const scripts = [];
+  function scan(start, closing = '') {
+    let quote = '';
+    let parens = 0;
+    for (let i = start; i < source.length; i++) {
+      const c = source[i];
+      if (c === '\\' && quote !== "'") { i++; continue; }
+      if (quote === "'") { if (c === "'") quote = ''; continue; }
+      if (!quote && c === "'") { quote = "'"; continue; }
+      if (c === '"') { quote = quote ? '' : '"'; continue; }
+      if (!quote && c === '#' && (i === start || /\s/.test(source[i - 1]))) {
+        while (i < source.length && source[i] !== '\n') i++;
+        continue;
+      }
+      if (!quote && c === closing && parens === 0) return i;
+      if ((c === '$' && source[i + 1] === '(') || c === '`') {
+        const begin = i + (c === '$' ? 2 : 1);
+        const end = scan(begin, c === '$' ? ')' : '`');
+        scripts.push(source.slice(begin, end));
+        i = end;
+        continue;
+      }
+      if (!quote && c === '(') parens++;
+      if (!quote && c === ')') parens--;
+    }
+    return source.length;
+  }
+  scan(0);
+  return scripts;
+}
+
+function mutatingBash(command, depth = 0) {
+  if (MUTATING_BASH_RE.test(command)) return true;
+  if (depth < 6 && substitutionScripts(command).some((script) => mutatingBash(script, depth + 1))) return true;
+  return splitShellCommands(command).some(({ words }) => {
+    let i = 0;
+    while (/^(?:then|do|else|elif|if|while|until|\{|!)$/.test(words[i] || '')) i++;
+    i += skipWrappers(words.slice(i));
+    const executable = path.basename(words[i] || '');
+    if (executable === 'git') return MUTATING_GIT.has(gitSubcommand(words.slice(i + 1)));
+    if (depth >= 6) return false;
+    if (executable === 'eval') return mutatingBash(words.slice(i + 1).filter((w, n) => n !== 0 || w !== '--').join(' '), depth + 1);
+    // Match shell -c operands, never a script filename or a noexec (-n) invocation.
+    if (/^(?:bash|sh|zsh|dash|ksh)$/.test(executable)) {
+      let script = false;
+      for (i++; i < words.length; i++) {
+        const w = words[i];
+        if (w === '--') { i++; break; }
+        if (!/^[-+][A-Za-z]+$/.test(w) && !/^--[a-z-]+$/.test(w)) break;
+        if (/^-[A-Za-z]*n/.test(w)) return false;
+        if (/^-[A-Za-z]*c/.test(w)) script = true;
+        if (/^[-+][A-Za-z]*[oO]$/.test(w)) i++;
+      }
+      return script && mutatingBash(words[i] || '', depth + 1);
+    }
+    return false;
+  });
+}
+
 const isMutating = (name, input) => ['edit', 'write', 'multiedit', 'notebookedit', 'create_session'].includes(name)
-  || (name === 'bash' && MUTATING_BASH_RE.test(String((input || {}).command || '')));
+  || (name === 'bash' && mutatingBash(String((input || {}).command || '')));
 
 /** Item 10. pending = the tool call about to run (PreToolUse) or null (Stop: look for work already done). */
 export function afterReportDecision({ view, env = {}, pending = null }) {
@@ -213,7 +278,8 @@ export function afterReportDecision({ view, env = {}, pending = null }) {
     decision: 'block',
     message: `BLOCKED (BRO-8468): this worker already reported ${r.card} as PARTIAL/BLOCKED to its parent, so it stops here. `
       + `No more edits, commits, pushes or new sessions (${work.map((e) => e.name).join(', ')}) until the parent or the owner sends a new message. `
-      + 'End the turn now: post the card session report if you have not (linear-session.js report --status=paused) and finish with KEEP OPEN naming what wakes you.',
+      + (pending ? '' : 'This Stop check resumes you once to correct the closing; it does not authorize more work. ')
+      + 'Post the card session report if you have not (linear-session.js report --status=paused), then finish with KEEP OPEN naming what wakes you.',
   };
 }
 

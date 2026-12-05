@@ -119,6 +119,10 @@ test('venue table: every entry is usable by the promoter and the market-utils lo
   assert.equal(new Set(table.map((e) => e.idKey)).size, table.length, 'idKey must be unique');
 });
 
+test('BRO-8470: Manchester Opera House classification does not turn touring reviews into new regional productions', () => {
+  assert.equal(ukFlagshipVenueFor({ tags: ['Manchester Opera House'], slug: 'tour-review-manchester-opera-house' }), null);
+});
+
 test('stageUkRegionalCandidates keeps only flagship uk-regional Guardian rows, once each', () => {
   const rows = stageUkRegionalCandidates([
     { title: 'As You Like It', source: 'guardian-review', url: 'https://g/1', date: '2026-10-07T10:00:00Z', market: 'uk-regional', venue: 'Royal Shakespeare Theatre' },
