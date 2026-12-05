@@ -69,6 +69,14 @@ const BACKTEST_MD = path.join(ROOT, 'docs/recurrence-backtest.md');
 const DAY = 864e5;
 const WINDOW_DAYS = 30;
 const QUIET_DAYS = 21;
+// BRO-8797: quiet days per class (the key's prefix). A first-pass miss class only recurs when
+// a show in its market opens, and openings are weeks apart, so 21 calendar days says little:
+// it needs 28, AND at least one graded opening in its market after the last case. With no
+// such opening the answer is "no opportunity yet" (exit 3, unverifiable), never "quiet".
+const QUIET_DAYS_BY_CLASS = Object.freeze({ 'missed-at-first-pass': 28, 'text-missed-at-first-pass': 28 });
+const quietDaysFor = (key) => QUIET_DAYS_BY_CLASS[String(key || '').split(':')[0]] || QUIET_DAYS;
+// Graded openings kept in the snapshot so --check-class can count chances for a miss to recur.
+const OPENINGS_KEEP_DAYS = 120;
 const NEW_ROOT_CAP = 3;
 // Miss classes file first but take at most 2 of the 3 slots, so a backlog of
 // them cannot starve the card classes (BRO-7375 ship-check).
@@ -184,7 +192,7 @@ const MARKET_WORDS = { '*': 'all markets', broadway: 'Broadway', 'off-broadway':
 
 // ---------- snapshot ----------
 
-function buildSnapshot({ cards, ledger, now, complete, commentsById = {}, prevKnown = [], filesById = null, misses = [], missesFresh = true }) {
+function buildSnapshot({ cards, ledger, now, complete, commentsById = {}, prevKnown = [], filesById = null, misses = [], missesFresh = true, gradedOpenings = null }) {
   const classes = rc.detectClasses(cards, ledger, { now, windowDays: WINDOW_DAYS, filesById });
   const missCls = rc.missClasses(misses, cards, { now, windowDays: WINDOW_DAYS });
   const byId = new Map(cards.map((c) => [c.identifier, c]));
@@ -276,6 +284,10 @@ function buildSnapshot({ cards, ledger, now, complete, commentsById = {}, prevKn
     complete,
     windowDays: WINDOW_DAYS,
     quietDays: QUIET_DAYS,
+    quietDaysByClass: QUIET_DAYS_BY_CLASS,
+    // Openings whose review window closed (a miss could have happened): {showId, category, at}.
+    // null when the caller had no grades, so --check-class skips the opportunity test.
+    gradedOpenings,
     closeGateBlockingFrom: rc.CLOSE_GATE_BLOCKING_FROM,
     keyVersion: rc.KEY_VERSION,
     // false when git could not be read (or --no-files): classes were grouped by title only.
@@ -361,7 +373,7 @@ function missCardDescription(cls, opts = {}) {
     `1. ${question}`,
     '2. Land a change that makes the first pass get it, plus a test or check that fails on one of the shows above with the fix reverted.',
     '3. Comment the Outcome with `ROOT-CAUSE:`, `CLASS-GUARD:` (path of the guard), `RED-THEN-GREEN:`, `COUSINS:` (other outlets with the same gap, see data/audit/opening-grades.json firstPassMisses), or `NO-ROOT-CAUSE: <reason>`, plus `EFFECT:` or `NO-EFFECT-CHECK: <reason>`.',
-    `4. Pause this card with a RECHECK-AFTER date ${QUIET_DAYS} days after the land. The check below passes once ${QUIET_DAYS} days go by with no new opening missing this outlet.`,
+    `4. Pause this card with a RECHECK-AFTER date ${quietDaysFor(cls.key)} days after the land, LEVEL: L3. The check below passes once ${quietDaysFor(cls.key)} days go by with no new opening missing this outlet and at least one opening in the market has been graded.`,
     '',
     'New shows with the same miss are commented here by the detector each day.',
     '',
@@ -774,11 +786,46 @@ function checkClass(want, quiet, given = null) {
     return snap.complete ? 0 : 1;
   }
   const last = snap.lastSeenByKey[key];
+  const need = quietDaysFor(key);
   const quietFor = Math.floor((Date.now() - Date.parse(last)) / DAY);
-  if (quietFor >= QUIET_DAYS) { console.log(`OK: "${key}" quiet for ${quietFor} days (last case ${last.slice(0, 10)})`); return 0; }
-  if (!quiet) console.log(`FAIL: "${key}" had a new case ${quietFor} day(s) ago (${last.slice(0, 10)}); needs ${QUIET_DAYS} quiet days`);
-  else console.log(`FAIL: last case ${quietFor}d ago, needs ${QUIET_DAYS}`);
+  if (quietFor >= need) {
+    const chances = openingsSince(snap, key, last);
+    if (chances === 0) {
+      console.log(`NO-OPPORTUNITY: "${key}" quiet for ${quietFor} days, but no ${marketOfMissKey(key)} opening has been graded since its last case (${last.slice(0, 10)}), so the fix has not been tested yet`);
+      return 3;
+    }
+    console.log(`OK: "${key}" quiet for ${quietFor} days (last case ${last.slice(0, 10)})${chances != null ? `, ${chances} graded opening(s) since` : ''}`);
+    return 0;
+  }
+  if (!quiet) console.log(`FAIL: "${key}" had a new case ${quietFor} day(s) ago (${last.slice(0, 10)}); needs ${need} quiet days`);
+  else console.log(`FAIL: last case ${quietFor}d ago, needs ${need}`);
   return 1;
+}
+
+const marketOfMissKey = (key) => { const c = String(key).split(':')[1] || '*'; return c === '*' ? 'any-market' : c; };
+
+/**
+ * BRO-8797: graded openings (review window closed) in a miss class's market after its last
+ * case. null = not a miss class, or the snapshot predates gradedOpenings (no answer).
+ */
+function openingsSince(snap, key, lastIso) {
+  if (!rc.MISS_KEY_RE.test(key) || !Array.isArray(snap.gradedOpenings)) return null;
+  const cat = String(key).split(':')[1] || '*';
+  const lastMs = Date.parse(lastIso);
+  return snap.gradedOpenings.filter((o) => (cat === '*' || o.category === cat) && Date.parse(o.at) > lastMs).length;
+}
+
+/** BRO-8797: closed-window openings from a grades doc, merged with the previous snapshot's. */
+function gradedOpeningsFrom(gradesDoc, prevOpenings, nowMs) {
+  if (!gradesDoc || !Array.isArray(gradesDoc.grades)) return Array.isArray(prevOpenings) ? prevOpenings : null;
+  const byId = new Map();
+  for (const o of (Array.isArray(prevOpenings) ? prevOpenings : [])) byId.set(o.showId, o);
+  for (const g of gradesDoc.grades) {
+    if (!g || !g.windowClosed || !g.showId || !g.openingDate) continue;
+    byId.set(g.showId, { showId: g.showId, category: g.category || null, at: String(g.openingDate) });
+  }
+  return [...byId.values()].filter((o) => Date.parse(o.at) >= nowMs - OPENINGS_KEEP_DAYS * DAY)
+    .sort((a, b) => String(a.at).localeCompare(String(b.at)) || String(a.showId).localeCompare(String(b.showId)));
 }
 
 /**
@@ -795,9 +842,10 @@ function earliestClassPass(want, given = null, nowMs = Date.now()) {
   if (!key) return null;
   const last = Date.parse(snap.lastSeenByKey[key]);
   if (!Number.isFinite(last)) return null;
-  const atMs = last + QUIET_DAYS * DAY;
+  const need = quietDaysFor(key);
+  const atMs = last + need * DAY;
   if (atMs <= nowMs) return null;
-  return { atMs, why: `"${key}" last had a case ${snap.lastSeenByKey[key].slice(0, 10)} and needs ${QUIET_DAYS} quiet days` };
+  return { atMs, why: `"${key}" last had a case ${snap.lastSeenByKey[key].slice(0, 10)} and needs ${need} quiet days` };
 }
 
 /** earliestClassPass for this script's own argv (scripts/lib/recheck-earliest-pass.js). */
@@ -876,7 +924,8 @@ async function main() {
   const misses = missesFromGrades(gradesDoc, now);
   const missesFresh = !!(gradesDoc && now - Date.parse(gradesDoc.generatedAt) <= GRADES_STALE_MS);
   if (!missesFresh) console.warn('[recurrence] opening-grades.json missing or stale; first-pass miss classes may be incomplete');
-  const snap = buildSnapshot({ cards, ledger, now, complete, commentsById, filesById, misses, missesFresh, prevKnown: (prev && prev.knownKeys) || (prev && prev.classes || []).map((c) => c.key) });
+  const gradedOpenings = gradedOpeningsFrom(gradesDoc, prev && prev.gradedOpenings, now);
+  const snap = buildSnapshot({ cards, ledger, now, complete, commentsById, filesById, misses, missesFresh, gradedOpenings, prevKnown: (prev && prev.knownKeys) || (prev && prev.classes || []).map((c) => c.key) });
   snap.pendingRootCards = snap.classes.filter((c) => !c.rootCause).length;
   // The weekly independent sample rides along so the digest line has it.
   const smp = readJson(SAMPLE_FILE);
@@ -911,4 +960,4 @@ if (require.main === module) {
 
 module.exports = {
   earlySnapshot, applyRefusal, fetchCards, fetchRootCards, loadFilesById, fixCardFiles, ROOT_LOOKUP_SINCE,
-  sample, alreadyNoted, freshCaseIds, statusComment, buildSnapshot, missesFromGrades, missCardTitle, missCardDescription, firstPassCoverageLine, backtest, rootCardTitle, rootCardDescription, slugOf, checkClass, checkAll, earliestClassPass, earliestPassForArgv };
+  sample, alreadyNoted, freshCaseIds, statusComment, buildSnapshot, missesFromGrades, missCardTitle, missCardDescription, firstPassCoverageLine, backtest, rootCardTitle, rootCardDescription, slugOf, checkClass, checkAll, earliestClassPass, earliestPassForArgv, QUIET_DAYS_BY_CLASS, quietDaysFor, openingsSince, gradedOpeningsFrom };

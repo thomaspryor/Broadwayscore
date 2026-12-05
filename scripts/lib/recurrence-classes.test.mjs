@@ -765,3 +765,24 @@ test('BRO-7654: the title recheck-route.js really files is an expected repeat, n
   const cls = only(classesOf([20, 14, 8, 2].map((d, i) => done(`Recheck 2026-11-${String(10 + i * 2).padStart(2, '0')}: ${i + 1} done claims no longer hold on main`, d, d - 1))));
   assert.equal(cls.recurring, false);
 });
+
+test('BRO-8797: a miss class needs 28 quiet days AND a graded opening in its market; none yet is its own answer', () => {
+  const key = 'missed-at-first-pass:off-broadway:wsj';
+  assert.equal(det.quietDaysFor(key), 28);
+  assert.equal(det.quietDaysFor('stale-gather'), 21);
+  const day = 864e5;
+  const last = new Date(Date.now() - 30 * day).toISOString();
+  const base = { complete: true, missesFresh: true, lastSeenByKey: { [key]: last }, knownKeys: [key] };
+  const at = (d) => new Date(Date.now() - d * day).toISOString().slice(0, 10);
+  // No opening in the market since the last case: no opportunity yet (exit 3, not a pass).
+  assert.equal(det.checkClass(key, true, { ...base, gradedOpenings: [{ showId: 'x', category: 'broadway', at: at(10) }, { showId: 'y', category: 'off-broadway', at: at(40) }] }), 3);
+  // One graded opening in the market after the last case: quiet means fixed.
+  assert.equal(det.checkClass(key, true, { ...base, gradedOpenings: [{ showId: 'z', category: 'off-broadway', at: at(10) }] }), 0);
+  // An older snapshot without the field keeps the old answer.
+  assert.equal(det.checkClass(key, true, base), 0);
+  // 25 quiet days is not enough for a miss class (it would be for a 21-day class).
+  assert.equal(det.checkClass(key, true, { ...base, lastSeenByKey: { [key]: new Date(Date.now() - 25 * day).toISOString() }, gradedOpenings: [] }), 1);
+  // Openings come from closed review windows only, merged with the previous snapshot's.
+  const merged = det.gradedOpeningsFrom({ grades: [{ showId: 'a', category: 'broadway', openingDate: at(2), windowClosed: false }, { showId: 'b', category: 'broadway', openingDate: at(9), windowClosed: true }] }, [{ showId: 'c', category: 'off-broadway', at: at(20) }], Date.now());
+  assert.deepEqual(merged.map((o) => o.showId), ['c', 'b']);
+});
