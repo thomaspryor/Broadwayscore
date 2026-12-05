@@ -56,6 +56,12 @@ test('class guard: throttled unlisted crons (evidence-review-catchup 32/168, aud
   assert.ok(3 < dead.expected * dead.minRatio, '3 runs in 14 days must still alert');
 });
 
+test('daily-floor boundary: 10 of 14 runs alerts, 11 passes (0.75 x 14 = 10.5)', () => {
+  const b = judgeBasis({ cronExpected: 168, days: DAYS, entry: undefined, yml: '', minRatio: 0.75 });
+  assert.equal(fireRateVerdict({ workflow: 'w.yml', expected: b.expected, actual: 10, cancelled: 0, minRatio: b.minRatio, minExpected: MIN_JUDGED_FIRES }).shortfall, true);
+  assert.equal(fireRateVerdict({ workflow: 'w.yml', expected: b.expected, actual: 11, cancelled: 0, minRatio: b.minRatio, minExpected: MIN_JUDGED_FIRES }).shortfall, false);
+});
+
 test('unlisted workflow sparser than 3/day keeps the literal cron', () => {
   const b = judgeBasis({ cronExpected: 28, days: DAYS, entry: undefined, yml: '', minRatio: 0.75 });
   assert.equal(b.basis, 'cron');
