@@ -64,6 +64,7 @@ const { selectRecheckTargets, summarize, decideAutoClose, describeResult, should
 // the frozen Notion mirror's leg (mirror froze 2026-08-20, CLAUDE.md §6).
 const { closeCardAfterPass } = require('./lib/recheck-autoclose.js');
 const { decideHandoff, handoffCard } = require('./lib/recheck-handoff.js');
+const { decideLevelRule } = require('./lib/recheck-level-rules.js');
 const reopenLib = require('./lib/recheck-reopen.js');
 const { earliestPassFor } = require('./lib/recheck-earliest-pass.js');
 const { routeMode, heldForOwner, buildRouteBatch, fileRouteBatch, buildCoverIndex, coveredBy, selectRewatchTargets, refreshRewatchTargets, MAX_REWATCH } = require('./lib/recheck-route.js');
@@ -263,6 +264,28 @@ async function printRouteDryRun() {
   console.log(`Not routed: ${batch.skipped.env} could not run here, ${batch.skipped.handedOff} handed off, ${batch.skipped.held || 0} held for the owner, ${batch.skipped.routed} routed before, ${batch.skipped.coveredOpen} covered by an open card, ${batch.skipped.exhausted} retried the maximum times`);
   if (!batch.title) { console.log('Nothing to route.'); return; }
   console.log(`\nTITLE: ${batch.title}\n\n${batch.body}`);
+}
+
+// BRO-8797: workflow runs for the L2 shadow rule, one listing per workflow per night.
+const workflowRunsCache = new Map();
+function workflowRuns(workflow) {
+  if (workflowRunsCache.has(workflow)) return workflowRunsCache.get(workflow);
+  let runs = null;
+  try {
+    const repo = process.env.GITHUB_REPOSITORY || 'thomaspryor/Broadwayscore';
+    const body = require('./lib/github-public-api.js').ghApiJson(`repos/${repo}/actions/workflows/${encodeURIComponent(workflow)}/runs?per_page=30`);
+    runs = Array.isArray(body && body.workflow_runs) ? body.workflow_runs.map((x) => ({ status: x.status, conclusion: x.conclusion, created_at: x.created_at })) : null;
+  } catch { runs = null; }
+  workflowRunsCache.set(workflow, runs);
+  return runs;
+}
+
+async function levelShadowFor({ card, cmd, result, now = Date.now() }) {
+  if (!card) return null;
+  const { isSafeCheckCommand } = require('./lib/verify-gate.js');
+  const first = decideLevelRule({ card, cmd, result, now, isSafe: isSafeCheckCommand, runs: null });
+  if (first.level !== 'L2' || !first.workflow || !/could not list runs/.test(first.reason)) return first;
+  return decideLevelRule({ card, cmd, result, now, isSafe: isSafeCheckCommand, runs: workflowRuns(first.workflow) });
 }
 
 async function main(argv = process.argv.slice(2)) {
@@ -633,6 +656,15 @@ async function main(argv = process.argv.slice(2)) {
       }, RECHECK_LEDGER_PATH);
       console.error(`[recheck] ${describeResult(r)}`);
 
+      // BRO-8797 (shadow, plan BRO-8774 step 7): what the three-level rule would do. Logged only;
+      // nothing below reads it. Never throws: a lookup failure is an 'unknown' row.
+      if (!t.rewatch) {
+        try {
+          const lv = await levelShadowFor({ card: cardsById.get(t.cardId), cmd: r.ranCmd || t.verifyCmd || null, result: r });
+          if (lv) ledger.appendEntry({ event: 'recheck-level-shadow', runId, cardId: t.cardId, level: lv.level, verdict: lv.verdict, reason: lv.reason, ...(lv.route ? { route: lv.route } : {}), ...(lv.workflow ? { workflow: lv.workflow } : {}), shadow: true }, RECHECK_LEDGER_PATH);
+        } catch (err) { console.error(`[recheck] level shadow skipped for ${t.cardId}: ${String(err && err.message).slice(0, 160)}`); }
+      }
+
       // BRO-6240: close a card whose real test just passed. Decision is pure
       // (decideAutoClose); the close goes through linear-brain's Done gate.
       if (autoclose && !t.rewatch && !r.skip && r.status === 'pass' && deadline - Date.now() >= MIN_REMAINING_MS_TO_START) {
@@ -707,4 +739,4 @@ async function main(argv = process.argv.slice(2)) {
 
 if (require.main === module) main().catch((err) => { console.error(err); process.exitCode = 1; });
 
-module.exports = { main, routeRealFailures, USAGE, parseArgs, loadSharedTaskState, runVerify, makeFreshCheckout, removeCheckout, enforcementState };
+module.exports = { levelShadowFor, main, routeRealFailures, USAGE, parseArgs, loadSharedTaskState, runVerify, makeFreshCheckout, removeCheckout, enforcementState };
