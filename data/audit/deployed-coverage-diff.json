@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T19:55:29.254Z",
+  "generatedAt": "2026-12-05T21:14:59.091Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -11,20 +11,20 @@
   },
   "shows": [
     {
-      "showId": "all-the-world-regional-2026",
-      "title": "All the World",
-      "openingDate": "2026-11-20",
+      "showId": "pride-bridge-theatre-off-west-end-2026",
+      "title": "Pride - Bridge Theatre",
+      "openingDate": "2026-11-25",
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 81.87 vs local 82.12 (Δ0.25)"
+          "detail": "deployed cs 86.02 vs local 86.43 (Δ0.41)"
         }
       ],
       "missingFromProd": [],
-      "localCount": 14,
-      "deployedCount": 14,
-      "firstDefectAt": "2026-12-05T19:55:21.527Z"
+      "localCount": 32,
+      "deployedCount": 32,
+      "firstDefectAt": "2026-12-05T21:14:54.754Z"
     }
   ],
   "persistentDefective": 0,
