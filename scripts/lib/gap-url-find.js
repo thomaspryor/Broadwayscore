@@ -332,7 +332,7 @@ function parseSitemapLocs(xml) {
 function defaultDeps() {
   return {
     fetchText: async (url, { timeoutMs = 90000 } = {}) => {
-      const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) BroadwayScorecard/1.0' }, signal: AbortSignal.timeout(timeoutMs) });
+      const r = await fetch(url, { headers: require('./archive-cdx').archiveRequestHeaders(url, { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) BroadwayScorecard/1.0' }), signal: AbortSignal.timeout(timeoutMs) });
       // BRO-8000: the Internet Archive's CDX 403s without auth (also as a 200 upstream_error envelope): a typed blocked route, not an outage or "no capture".
       const AC = require('./archive-cdx');
       const body = await r.text().catch(() => '');

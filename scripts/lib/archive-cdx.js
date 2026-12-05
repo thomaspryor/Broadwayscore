@@ -22,6 +22,22 @@ const ARCHIVE_AUTH_REQUIRED = 'archive_auth_required';
 const AUTH_BODY_RE = /requires authorization|status_code=403/i;
 const ARCHIVE_HOST_RE = /^https?:\/\/(?:web\.archive\.org|archive\.org)\/(?:cdx\/|wayback\/available)/i;
 
+/**
+ * BRO-8809: IA S3-style keys (https://archive.org/account/s3.php) authorise CDX
+ * prefix queries. Returns {Authorization:'LOW <access>:<secret>'} when both env
+ * keys are set, else {}. Pure (env injectable).
+ */
+function iaAuthHeaders(env = process.env) {
+  const a = String((env && env.IA_S3_ACCESS_KEY) || '').trim();
+  const k = String((env && env.IA_S3_SECRET_KEY) || '').trim();
+  return a && k ? { Authorization: `LOW ${a}:${k}` } : {};
+}
+
+/** Request headers for a fetch of `url`: base headers plus IA auth ONLY for archive index URLs. */
+function archiveRequestHeaders(url, base = {}, env = process.env) {
+  return isArchiveIndexUrl(url) ? { ...base, ...iaAuthHeaders(env) } : { ...base };
+}
+
 /** True for a Wayback CDX / availability URL. */
 function isArchiveIndexUrl(url) { return ARCHIVE_HOST_RE.test(String(url || '')); }
 
@@ -51,7 +67,7 @@ function authRequiredError(url) {
 async function fetchArchiveIndex(url, { fetchImpl = globalThis.fetch, timeoutMs = 90000, headers = {} } = {}) {
   let r; let text;
   try {
-    r = await fetchImpl(url, { headers: { 'User-Agent': 'BroadwayScorecard/1.0', ...headers }, signal: AbortSignal.timeout(timeoutMs) });
+    r = await fetchImpl(url, { headers: archiveRequestHeaders(url, { 'User-Agent': 'BroadwayScorecard/1.0', ...headers }), signal: AbortSignal.timeout(timeoutMs) });
     text = await r.text();
   } catch (e) { return { ok: false, kind: 'network_error', status: null, message: String(e.message).slice(0, 120) }; }
   const kind = classifyArchiveResponse(r.status, text);
@@ -85,4 +101,4 @@ async function fetchArchiveIndexJson(url, opts) {
 /** True for the typed refusal error thrown above (blocked route, not evidence). */
 function isArchiveAuthError(e) { return !!e && e.kind === ARCHIVE_AUTH_REQUIRED; }
 
-module.exports = { ARCHIVE_AUTH_REQUIRED, isArchiveIndexUrl, classifyArchiveResponse, authRequiredError, fetchArchiveIndex, fetchArchiveIndexText, fetchArchiveIndexJson, isArchiveAuthError };
+module.exports = { iaAuthHeaders, archiveRequestHeaders, ARCHIVE_AUTH_REQUIRED, isArchiveIndexUrl, classifyArchiveResponse, authRequiredError, fetchArchiveIndex, fetchArchiveIndexText, fetchArchiveIndexJson, isArchiveAuthError };
