@@ -914,60 +914,6 @@
     "queuedAt": "2026-12-04T09:59:15.798Z"
   },
   {
-    "conditionKey": "land-preexisting:tests/unit/broadway-fantasy-league.test.mjs::has ~40-55 draftable shows [testCodeFailure]",
-    "title": "Test red on main: has ~40-55 draftable shows [testCodeFailure]",
-    "description": "tests/unit/broadway-fantasy-league.test.mjs::has ~40-55 draftable shows [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/job/linear-BRO-8760-mx8ruypd. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47309439214",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "test",
-        "value": "tests/unit/broadway-fantasy-league.test.mjs::has ~40-55 draftable shows [testCodeFailure]"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47309439214"
-      }
-    ],
-    "queuedAt": "2026-12-04T10:04:19.841Z"
-  },
-  {
-    "conditionKey": "land-preexisting:tests/unit/broadway-fantasy-league.test.mjs::draftable show catalog (data/fantasy-league.json)",
-    "title": "Test red on main: draftable show catalog (data/fantasy-league.json)",
-    "description": "tests/unit/broadway-fantasy-league.test.mjs::draftable show catalog (data/fantasy-league.json) fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/job/linear-BRO-8760-mx8ruypd. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47309439214",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "gate",
-        "value": "unit-tests-node"
-      },
-      {
-        "name": "test",
-        "value": "tests/unit/broadway-fantasy-league.test.mjs::draftable show catalog (data/fantasy-league.json)"
-      },
-      {
-        "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47309439214"
-      }
-    ],
-    "queuedAt": "2026-12-04T10:04:19.878Z"
-  },
-  {
     "conditionKey": "red-first-skip:BRO-8416",
     "title": "Red-first dispatch skipped BRO-8416 — no job spawned (human-gated:OWNER_DECISION_GATE)",
     "description": "The BRO-4054 red-first pass skipped \"Bundle Size Check is red on main\" (BRO-8416) this tick with reason \"human-gated:OWNER_DECISION_GATE\" — no dispatch was attempted and no job was spawned. Unless this reason clears on its own (e.g. the daily cap resetting), the card will keep sitting here with nobody looking at it.",
@@ -1527,5 +1473,59 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-05T10:13:13.510Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/broadway-fantasy-league.test.mjs::has ~40-55 draftable shows [testCodeFailure]",
+    "title": "Test red on main: has ~40-55 draftable shows [testCodeFailure]",
+    "description": "tests/unit/broadway-fantasy-league.test.mjs::has ~40-55 draftable shows [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/job/linear-BRO-8782-mxa8jyqr. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47508243703",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/broadway-fantasy-league.test.mjs::has ~40-55 draftable shows [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47508243703"
+      }
+    ],
+    "queuedAt": "2026-12-05T10:40:10.221Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/broadway-fantasy-league.test.mjs::draftable show catalog (data/fantasy-league.json)",
+    "title": "Test red on main: draftable show catalog (data/fantasy-league.json)",
+    "description": "tests/unit/broadway-fantasy-league.test.mjs::draftable show catalog (data/fantasy-league.json) fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/job/linear-BRO-8782-mxa8jyqr. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47508243703",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/broadway-fantasy-league.test.mjs::draftable show catalog (data/fantasy-league.json)"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47508243703"
+      }
+    ],
+    "queuedAt": "2026-12-05T10:40:10.244Z"
   }
 ]
