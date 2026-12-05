@@ -298,7 +298,6 @@ const OUTLET_STRATEGY_CONFIG = {
   adriandimanlig:            { strategy: 'rss', url: 'https://www.adriandimanlig.com/feed/', pageConfirmAll: true },
   'seeing-dance':            { strategy: 'rss', url: 'https://www.seeingdance.com/feed/', pageConfirmAll: true },
   'sierz-co-uk':             { strategy: 'rss', url: 'https://sierz.co.uk/reviews/feed/' },
-  'the-spy-in-the-stalls':   { strategy: 'rss', url: 'https://thespyinthestalls.com/feed/' },
   liamodell:                 { strategy: 'rss', url: 'https://liamodell.com/feed/' },
   readaboutstuff:            { strategy: 'rss', url: 'https://readaboutstuff.com/feed/' },
   // Afridiziak mixes offers/interviews/news; reviews live under /reviews/
@@ -437,6 +436,18 @@ const WP_API_CONFIG = {
     apiBase: 'https://theatreweekly.com/wp-json/wp/v2/posts',
     params: 'per_page=100&_fields=link,date,title&orderby=date&order=desc',
     urlFilter: /\/review-/,
+    reviewsOnly: true,
+    pageConfirmAll: true,
+    keepCensus: true,
+  },
+  // The Spy in the Stalls (BRO-8820): the first pass missed Speculations, A Homo Alone 2 and Jack and The Beanstalk
+  // (each found a day later by audit-aggregator-gap). Its RSS feed holds only the 2 newest posts, so a review
+  // fell off the feed before the run read it. The posts API lists 100 newest; slugs are /YYYY/MM/<show>/ with the
+  // show, stars and venue in the title markup, so every match is checked on the page, like Theatre Weekly.
+  'the-spy-in-the-stalls': {
+    apiBase: 'https://thespyinthestalls.com/wp-json/wp/v2/posts',
+    params: 'per_page=100&_fields=link,date,title&orderby=date&order=desc',
+    urlFilter: /thespyinthestalls\.com\/\d{4}\/\d{2}\/[^/?#]+\/?(?:[?#]|$)/,
     reviewsOnly: true,
     pageConfirmAll: true,
     keepCensus: true,
