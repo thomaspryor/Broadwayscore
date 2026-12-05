@@ -148,6 +148,18 @@ function isListingPageFile(f) {
     && !!listingPageUrlReason(f.url);
 }
 
+// BRO-7472: a BWW/Playbill section landing page (broadwayworld.com/rhode-island)
+// filed as the host's OWN review. Re-fetching it can only re-fetch the section
+// page, so no review is missing; the writer now refuses these, this clears the
+// ones on disk. Scoped to the host's own outletId like isRoundupPageAsReview: an
+// aggregator-sourced record for another outlet (NYT) citing a BWW fallback URL
+// is a real missing review and stays visible. A human clear wins.
+const SECTION_ROOT_HOST_OUTLETS = new Set(['broadwayworld', 'playbill']);
+function isSectionRootPageAsReview(f) {
+  return !!f && SECTION_ROOT_HOST_OUTLETS.has(f.outletId) && f.listingPageUrlManualClear !== true
+    && isAggregatorSectionRootUrl(f.url);
+}
+
 function hasWrongUrlSignal(f) {
   return WRONG_URL_INCOMPLETE.has(f.incompleteReason)
     || f.isBlockedReviewUrl === true
@@ -223,11 +235,7 @@ function classifySilentGap({ file, show, tier, outletScored, now, filePath }) {
   // (2026-07-19: shifters playbill--unknown husk emailed a CRITICAL alert).
   if (isRoundupPageAsReview(file)) return null;
 
-  // BRO-7472: a BWW/Playbill section landing page (broadwayworld.com/rhode-island)
-  // filed as a review. Re-fetching it can only re-fetch the section page, so no
-  // review is missing; the writer now refuses these, this clears the ones on disk.
-  // A human clear wins.
-  if (file.listingPageUrlManualClear !== true && isAggregatorSectionRootUrl(file.url)) return null;
+  if (isSectionRootPageAsReview(file)) return null;
 
   if (isIncludableForRebuild(file, show, filePath)) {
     // Includable content (flags + context clean), but no valid score yet.
@@ -458,6 +466,7 @@ function classifyGapCardState({ file, show, tier, outletScored, now, filePath })
   if (isIncludableForRebuild(file, show, filePath) && hasValidScore(file)) return GAP_CARD_STATE.COLLECTED;
   if (hasEditorialExclusion(file) || hasWrongUrlSignal(file)) return GAP_CARD_STATE.NO_REVIEW;
   if (isRoundupPageAsReview(file)) return GAP_CARD_STATE.NO_REVIEW;
+  if (isSectionRootPageAsReview(file)) return GAP_CARD_STATE.NO_REVIEW;
   const gap = classifySilentGap({ file, show, tier, outletScored, now, filePath });
   if (gap) return GAP_CARD_STATE.OPEN;
   // BRO-4457: a known-syndication secondary (nydailynews Chris Jones next to a

@@ -1167,7 +1167,11 @@ function isAggregatorSectionRootUrl(url) {
   try {
     const u = new URL(url);
     if (!/^(www\.)?(broadwayworld|playbill)\.com$/i.test(u.hostname)) return false;
-    if (u.search) return false;
+    // Share-link tracking params (utm_*, fbclid, gclid) do not make a section
+    // page an article; any other query (colid=, id=) does.
+    for (const k of u.searchParams.keys()) {
+      if (!/^(utm_[a-z_]+|fbclid|gclid|mc_cid|mc_eid)$/i.test(k)) return false;
+    }
     return u.pathname.split('/').filter(Boolean).length === 1;
   } catch { return false; }
 }

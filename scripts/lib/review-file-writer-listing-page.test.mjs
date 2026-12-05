@@ -102,4 +102,8 @@ test('refuses a BWW/Playbill section landing page from opening-night discovery',
   assert.notEqual(article.reason, 'listing-page-url: aggregator-section-root');
   const escaped = call('https://www.broadwayworld.com/rhode-island', { allowNonReviewUrl: true }, 'opening-night-discovery');
   assert.notEqual(escaped.reason, 'listing-page-url: aggregator-section-root');
+  // Aggregator / roundup / stub flows keep their fallback URL by design, as with the show-hub guard.
+  for (const source of ['bww-roundup', 'theatre-record', 'reviews-json-stub']) {
+    assert.notEqual(call('https://www.broadwayworld.com/rhode-island', {}, source).reason, 'listing-page-url: aggregator-section-root', source);
+  }
 });

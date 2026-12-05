@@ -423,5 +423,9 @@ test('BRO-7472: a BWW section landing page filed as a review is not a silent gap
   assert.deepEqual(classifySilentGap({ file: { ...file, url: 'https://www.broadwayworld.com/rhode-island/article/Review-A-CHRISTMAS-CAROL-20261203' }, tier: 2, outletScored: false }),
     { type: 'rejected-unscoreable', recoverable: false });
   assert.deepEqual(classifySilentGap({ file: { ...file, listingPageUrlManualClear: true }, tier: 2, outletScored: false }),
+    { type: 'rejected-unscoreable', recoverable: false });  // A card opened on it before this rule existed closes.
+  assert.equal(classifyGapCardState({ file, tier: 2, outletScored: false }), GAP_CARD_STATE.NO_REVIEW);
+  // Another outlet's record citing a BWW section URL as its fallback is a real missing review.
+  assert.deepEqual(classifySilentGap({ file: { ...file, outletId: 'nytimes' }, tier: 1, outletScored: false }),
     { type: 'rejected-unscoreable', recoverable: false });
 });
