@@ -67,7 +67,8 @@ function scopeWorkflows() {
  *   - opted into cron-redispatch: any-event runs count (the redispatches are the guarantee), ratio <= 0.5
  *   - listed but not opted in, cron hourly or denser: scheduled runs only (manual runs cannot mask a
  *     dead schedule), floor never below MIN_JUDGED_FIRES
- * Unlisted workflows keep the literal cron expectation.
+ * Unlisted workflows firing 3+ times a day are judged on one run a day (basis daily-floor, BRO-8364); sparser ones keep
+ * the literal cron expectation. Blind spot: such a cron passes at 11 of 14 days.
  */
 // Below this many fires fireRateVerdict will not judge; the band floor never pushes a workflow under it.
 const MIN_JUDGED_FIRES = 4;
@@ -168,7 +169,7 @@ async function main() {
         conditionKey: fKey, disposition: 'digest', severity: 'error', cooldownHours: 24,
         title: `${r.workflow} is running ${pct}% of the time it should`,
         description: r.basis && r.basis !== 'cron'
-          ? `In the last ${args.days} days GitHub started ${r.actual} ${r.redispatchCovered ? 'runs (scheduled or redispatched)' : 'scheduled runs'} of ${r.workflow}. Its cron (${r.crons.join(', ')}) is throttled by GitHub, so it is judged against its declared CRITICAL_CRONS band instead (${r.basis}), which needs at least ${r.expected} runs. Below that, work it does arrives late or not at all.`
+          ? `In the last ${args.days} days GitHub started ${r.actual} ${r.redispatchCovered ? 'runs (scheduled or redispatched)' : 'scheduled runs'} of ${r.workflow}. Its cron (${r.crons.join(', ')}) is throttled by GitHub, so it is judged ${r.basis === 'daily-floor' ? 'on one run a day' : `against its declared CRITICAL_CRONS band instead (${r.basis})`}, which needs at least ${r.expected} runs. Below that, work it does arrives late or not at all.`
           : `In the last ${args.days} days GitHub started ${r.actual} scheduled runs of ${r.workflow} where its cron (${r.crons.join(', ')}) calls for ${r.expected}. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.`,
         hint: `Dropped schedules are a GitHub platform behavior (memory feedback_github_cron_delays.md). Fix: opt the workflow into scripts/cron-redispatch.js (a \`redispatched\` workflow_dispatch input plus a check-cron-health.yml CRITICAL_CRONS entry) or add a launchd backup trigger. Re-measure: node scripts/check-cron-fire-rate.js --workflows=${r.workflow} --dry-run`,
         fields: [{ name: 'Fired / expected', value: `${r.actual} / ${r.expected} (${pct}%)` }],
