@@ -27,7 +27,7 @@ const SCRAPINGDOG_ACKNOWLEDGED_BURN = {
   expires: '2026-08-06',
 };
 
-// Fewer days of usage than this is too small a sample to extrapolate a month.
+// Early-cycle usage is spread over at least this many days before projecting.
 const MIN_DAYS_FOR_BURN_PROJECTION = 5;
 
 function isScrapingdogBurnAcknowledged(today) {
@@ -62,26 +62,26 @@ function evaluateScrapingdogCredits(acct, today) {
     ? acct.validity : null;
   let msg = `${Math.round(remaining / 1000)}k credits left (${pctRemaining}%)`;
   let status = 'pass';
-  if (daysToRenewal !== null) {
-    const daysIntoCycle = Math.max(1, 30 - daysToRenewal);
-    const dailyBurn = acct.requestUsed / daysIntoCycle;
-    const daysUntilExhaustion = dailyBurn > 0 ? remaining / dailyBurn : Infinity;
-    const earlyCycle = daysIntoCycle < MIN_DAYS_FOR_BURN_PROJECTION && daysUntilExhaustion >= 3;
-    // An early-cycle burn figure is the same small-sample number the
-    // projection skips, so it is left out of the message too (BRO-8795).
-    if (!earlyCycle) msg += ` · ${Math.round(dailyBurn / 1000)}k/day burn`;
-    msg += ` · renews in ${daysToRenewal}d`;
+  if (daysToRenewal !== null && daysToRenewal > 30) {
+    // BRO-8795: the projection assumes a 30-day cycle. A longer one (annual
+    // plan) would read as day 1 forever, so fall back to the pct thresholds.
+    msg += ` · renews in ${daysToRenewal}d · burn projection skipped (cycle longer than 30 days)`;
     if (remaining <= 0) { status = 'error'; msg += ' · EXHAUSTED'; }
-    else if (earlyCycle) {
-      // BRO-8795: one or two days of usage is too small a sample to project
-      // a month (2026-12-05 press-night CRITICAL extrapolated day 1 into
-      // "exhausts in ~18d" at 95% left). Same <5-day guard as the ScrapingBee
-      // check in health-check.js. A burn that would empty the account within
-      // 3 days still falls through to the error branch below.
-      msg += ' · burn projection skipped (<5 days into cycle)';
-      if (pctRemaining <= 5) status = 'error';
-      else if (pctRemaining <= 15) status = 'warn';
-    }
+    else if (pctRemaining <= 5) status = 'error';
+    else if (pctRemaining <= 15) status = 'warn';
+  } else if (daysToRenewal !== null) {
+    const daysIntoCycle = Math.max(1, 30 - daysToRenewal);
+    // BRO-8795: in the first days of a cycle, used/daysIntoCycle extrapolates
+    // one day (plus usage counted around the renewal) to the whole month; the
+    // 2026-12-05 press-night preflight emailed CRITICAL "exhausts in ~18d" at
+    // 95% left. Spread early usage over at least 5 days instead (the
+    // ScrapingBee check skips <5 days outright). A real spike still projects
+    // exhaustion before renewal: 50% used by day 4 errors.
+    const earlyCycle = daysIntoCycle < MIN_DAYS_FOR_BURN_PROJECTION;
+    const dailyBurn = acct.requestUsed / Math.max(daysIntoCycle, MIN_DAYS_FOR_BURN_PROJECTION);
+    const daysUntilExhaustion = dailyBurn > 0 ? remaining / dailyBurn : Infinity;
+    msg += ` · ${Math.round(dailyBurn / 1000)}k/day burn${earlyCycle ? ' (early-cycle estimate)' : ''} · renews in ${daysToRenewal}d`;
+    if (remaining <= 0) { status = 'error'; msg += ' · EXHAUSTED'; }
     else if (daysUntilExhaustion < daysToRenewal) {
       // Acknowledged burn spike (SB-exhaustion fallthrough, task #418):
       // downgrade ONLY a non-imminent projection to 'warn'. Near-dry (<=5%)
