@@ -94,7 +94,7 @@
       "firstSeen": "2026-07-24T07:50:32.738Z",
       "incidentOpenedAt": "2026-11-29T20:46:23.403Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-05T12:02:13.896Z",
+      "lastSeen": "2026-12-05T22:35:13.202Z",
       "lastNotifiedAt": "2026-12-02T21:37:47.822Z",
       "lastSurfacedAt": "2026-12-02T21:37:47.822Z",
       "notifyCount": 11,
@@ -102,7 +102,7 @@
       "linearIdentifier": "BRO-8556",
       "notifyCountAtRelease": 8,
       "sweptTracker": "BRO-477",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "health-check:Secrets: health": {
       "status": "resolved",
@@ -17074,14 +17074,15 @@
       "firstSeen": "2026-10-13T09:28:34.752Z",
       "incidentOpenedAt": "2026-12-01T19:20:18.337Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-05T12:03:14.655Z",
+      "lastSeen": "2026-12-05T22:35:13.566Z",
       "lastNotifiedAt": "2026-12-05T12:03:14.655Z",
       "lastSurfacedAt": "2026-12-05T12:03:14.655Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": "BRO-8676",
       "notifyCountAtRelease": 7,
-      "sweptTracker": "BRO-3634"
+      "sweptTracker": "BRO-3634",
+      "silentRefires": 1
     },
     "health-check:Data quality: slug-mismatch lifetime sweep": {
       "status": "resolved",
@@ -17253,12 +17254,13 @@
       "firstSeen": "2026-10-13T09:28:34.841Z",
       "incidentOpenedAt": "2026-10-13T09:28:34.841Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-05T12:04:16.444Z",
+      "lastSeen": "2026-12-05T22:35:13.718Z",
       "lastNotifiedAt": "2026-12-05T12:04:16.444Z",
       "lastSurfacedAt": "2026-12-05T12:04:16.444Z",
       "notifyCount": 9,
       "cardId": null,
-      "linearIdentifier": "BRO-5455"
+      "linearIdentifier": "BRO-5455",
+      "silentRefires": 1
     },
     "health-check:Feedback: needs-manual-review backlog": {
       "status": "resolved",
@@ -17294,20 +17296,18 @@
       "resolveReason": "absent"
     },
     "health-check:Data: uncollected live review strands": {
-      "status": "resolved",
-      "disposition": "digest",
+      "status": "open",
+      "disposition": "auto",
       "title": "BSC Daily: Data: uncollected live review strands",
       "firstSeen": "2026-10-13T09:28:34.867Z",
-      "incidentOpenedAt": "2026-11-29T20:46:24.176Z",
+      "incidentOpenedAt": "2026-12-05T22:35:13.999Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-29T20:46:24.176Z",
-      "lastNotifiedAt": "2026-11-29T20:46:24.176Z",
-      "lastSurfacedAt": "2026-11-29T20:46:24.176Z",
-      "notifyCount": 5,
+      "lastSeen": "2026-12-05T22:35:13.999Z",
+      "lastNotifiedAt": "2026-12-05T22:35:13.999Z",
+      "lastSurfacedAt": "2026-12-05T22:35:13.999Z",
+      "notifyCount": 6,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-12-04T02:51:01.789Z",
-      "resolveReason": "health-check row passing"
+      "linearIdentifier": "BRO-8821"
     },
     "health-check:Data: reviewed shows missing from shows.json": {
       "status": "resolved",
@@ -35283,14 +35283,15 @@
       "firstSeen": "2026-11-01T14:12:22.241Z",
       "incidentOpenedAt": "2026-12-05T12:03:14.630Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-05T12:03:14.630Z",
+      "lastSeen": "2026-12-05T22:35:13.545Z",
       "lastNotifiedAt": "2026-12-05T12:03:14.630Z",
       "lastSurfacedAt": "2026-12-05T12:03:14.630Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 2,
-      "sweptTracker": "BRO-6969"
+      "sweptTracker": "BRO-6969",
+      "silentRefires": 1
     },
     "coverage-holes:tosca-off-broadway-2026": {
       "status": "resolved",
@@ -50815,7 +50816,7 @@
       "resolveReason": "absent"
     },
     "opening-night-placeholder-synopsis-frozen-regional-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Placeholder synopsis on Frozen",
       "firstSeen": "2026-11-25T00:51:10.072Z",
@@ -50826,7 +50827,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 30
+      "silentRefires": 30,
+      "resolvedAt": "2026-12-05T22:37:17.520Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-8280-sb-cooldown": {
       "status": "resolved",
@@ -51255,7 +51258,7 @@
       "resolveReason": "absent"
     },
     "opening-night-remediation-exhausted-empty-cast:frozen-regional-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Auto-remediation gave up on frozen-regional-2026",
       "firstSeen": "2026-11-25T12:16:41.111Z",
@@ -51266,7 +51269,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 18
+      "silentRefires": 18,
+      "resolvedAt": "2026-12-05T22:37:17.520Z",
+      "resolveReason": "absent"
     },
     "broadcast-gate:checklist:a-christmas-carol-west-end-2026": {
       "status": "resolved",
@@ -51837,13 +51842,13 @@
       "firstSeen": "2026-11-26T11:05:47.950Z",
       "incidentOpenedAt": "2026-11-26T11:05:47.950Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-05T12:02:14.297Z",
+      "lastSeen": "2026-12-05T22:35:13.419Z",
       "lastNotifiedAt": "2026-11-29T10:26:26.062Z",
       "lastSurfacedAt": "2026-11-29T10:26:26.062Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": "BRO-8432",
-      "silentRefires": 11
+      "silentRefires": 12
     },
     "express-retry-still-thin:hole-off-broadway-2026": {
       "status": "open",
@@ -51886,7 +51891,7 @@
       "resolvedAt": "2026-11-26T13:01:57.431Z"
     },
     "opening-night-fulltext-mentions-show:short:a-christmas-carol-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Shipped review too short to verify on A Christmas Carol",
       "firstSeen": "2026-11-26T15:28:58.848Z",
@@ -51897,7 +51902,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 5,
+      "resolvedAt": "2026-12-05T22:37:17.520Z",
+      "resolveReason": "absent"
     },
     "opening-readiness:failed:dick-whittington-adults-only-off-west-end-2026": {
       "status": "resolved",
@@ -52152,7 +52159,7 @@
       "resolveReason": "absent"
     },
     "opening-night-cv-wrongproduction-unhandled-jack-and-the-beanstalk-off-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Unhandled CV.wrongProduction on Jack and The Beanstalk",
       "firstSeen": "2026-11-27T19:31:03.604Z",
@@ -52163,10 +52170,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 6,
+      "resolvedAt": "2026-12-05T22:37:17.520Z",
+      "resolveReason": "absent"
     },
     "opening-night-cv-wrongproduction-unhandled-ebony-scrooge-off-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Unhandled CV.wrongProduction on Ebony Scrooge",
       "firstSeen": "2026-11-27T19:31:05.142Z",
@@ -52177,10 +52186,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 9
+      "silentRefires": 9,
+      "resolvedAt": "2026-12-05T22:37:17.520Z",
+      "resolveReason": "absent"
     },
     "opening-night-publish-date-pre-opening:missing:ebony-scrooge-off-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Shipped review missing publishDate on Ebony Scrooge",
       "firstSeen": "2026-11-27T19:31:06.504Z",
@@ -52191,7 +52202,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 9
+      "silentRefires": 9,
+      "resolvedAt": "2026-12-05T22:37:17.520Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-7929-baseline-ratchet": {
       "status": "resolved",
@@ -52294,7 +52307,7 @@
       "resolvedAt": "2026-11-28T01:45:47.508Z"
     },
     "opening-night-remediation-exhausted-empty-cast:jack-and-the-beanstalk-off-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Auto-remediation gave up on jack-and-the-beanstalk-off-west-end-2026",
       "firstSeen": "2026-11-28T03:58:50.117Z",
@@ -52305,10 +52318,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 3,
+      "resolvedAt": "2026-12-05T22:37:17.520Z",
+      "resolveReason": "absent"
     },
     "opening-night-remediation-exhausted-empty-cast:ebony-scrooge-off-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Auto-remediation gave up on ebony-scrooge-off-west-end-2026",
       "firstSeen": "2026-11-28T03:58:50.148Z",
@@ -52319,7 +52334,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 5,
+      "resolvedAt": "2026-12-05T22:37:17.520Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-8409-v2": {
       "status": "resolved",
@@ -52454,7 +52471,7 @@
       "resolvedAt": "2026-11-28T12:45:09.650Z"
     },
     "express-retry-still-thin:a-christmas-carol-off-broadway-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Opening Night Express retry still found thin review coverage for a-christmas-carol-off-broadway-2026",
       "firstSeen": "2026-11-28T13:43:38.457Z",
@@ -52464,10 +52481,12 @@
       "lastSurfacedAt": "2026-11-28T13:43:38.457Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-05T22:37:17.520Z",
+      "resolveReason": "absent"
     },
     "express-retry-still-thin:saulo-garcia-parejas-disparejas-off-broadway-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Opening Night Express retry still found thin review coverage for saulo-garcia-parejas-disparejas-off-broadway-2026",
       "firstSeen": "2026-11-28T13:33:21.201Z",
@@ -52477,10 +52496,12 @@
       "lastSurfacedAt": "2026-11-28T13:33:21.201Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-05T22:37:17.520Z",
+      "resolveReason": "absent"
     },
     "opening-night-remediation-exhausted-t1-missing:jack-and-the-beanstalk-off-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Auto-remediation gave up on jack-and-the-beanstalk-off-west-end-2026",
       "firstSeen": "2026-11-28T13:08:03.714Z",
@@ -52490,10 +52511,12 @@
       "lastSurfacedAt": "2026-11-28T13:08:03.714Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-05T22:37:17.520Z",
+      "resolveReason": "absent"
     },
     "opening-night-remediation-exhausted-t1-missing:ebony-scrooge-off-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Auto-remediation gave up on ebony-scrooge-off-west-end-2026",
       "firstSeen": "2026-11-28T13:08:03.786Z",
@@ -52503,7 +52526,9 @@
       "lastSurfacedAt": "2026-11-28T13:08:03.786Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-05T22:37:17.520Z",
+      "resolveReason": "absent"
     },
     "opening-night-remediation-exhausted-empty-cast:a-masked-ball-off-west-end-2026": {
       "status": "open",
@@ -52548,7 +52573,7 @@
       "resolvedAt": "2026-11-28T15:24:53.310Z"
     },
     "land:land/codex-bro-8322": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: lint-workflows red on land/codex-bro-8322",
       "firstSeen": "2026-11-28T15:39:52.160Z",
@@ -52558,7 +52583,9 @@
       "lastSurfacedAt": "2026-11-28T15:39:52.160Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-05T22:37:17.520Z",
+      "resolveReason": "absent"
     },
     "review-gap:opening-window:its-a-wonderful-life-off-west-end-2026": {
       "status": "resolved",
@@ -52624,7 +52651,7 @@
       "resolveReason": "Dependabot PR no longer open (closed or merged)"
     },
     "land:land/bro-8449-url-place": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: scripts-lib-tests red on land/bro-8449-url-place",
       "firstSeen": "2026-11-28T18:35:50.907Z",
@@ -52634,7 +52661,9 @@
       "lastSurfacedAt": "2026-11-28T18:35:50.907Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-05T22:37:17.520Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-8455-regional-cleanup": {
       "status": "resolved",
@@ -52651,7 +52680,7 @@
       "resolvedAt": "2026-11-28T19:25:47.932Z"
     },
     "land:land/bro-8456-tours-suburbs": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/bro-8456-tours-suburbs",
       "firstSeen": "2026-11-28T18:59:02.278Z",
@@ -52661,7 +52690,9 @@
       "lastSurfacedAt": "2026-11-28T20:58:51.386Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-05T22:37:17.520Z",
+      "resolveReason": "absent"
     },
     "opening-night-cv-wrongproduction-unhandled-fly-you-fools-off-west-end-2026": {
       "status": "open",
@@ -52692,7 +52723,7 @@
       "silentRefires": 10
     },
     "opening-night-placeholder-synopsis-a-christmas-story-regional-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Placeholder synopsis on A Christmas Story",
       "firstSeen": "2026-11-28T19:47:19.191Z",
@@ -52703,7 +52734,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-05T22:37:17.520Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-8454-limelight-followup": {
       "status": "resolved",
@@ -52720,7 +52753,7 @@
       "resolvedAt": "2026-11-28T20:37:25.059Z"
     },
     "land:land/bro-8451": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/bro-8451",
       "firstSeen": "2026-11-28T20:02:37.025Z",
@@ -52730,10 +52763,12 @@
       "lastSurfacedAt": "2026-11-28T20:02:37.025Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-05T22:37:17.520Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-8451-au-gold": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: rebase red on land/bro-8451-au-gold",
       "firstSeen": "2026-11-28T20:02:23.009Z",
@@ -52743,7 +52778,9 @@
       "lastSurfacedAt": "2026-11-28T20:02:23.009Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-05T22:37:17.520Z",
+      "resolveReason": "absent"
     },
     "land-preexisting:tests/unit/hub-closing-dates-live-data.test.mjs::hub shows with a closingDate carry a closingDateSou#ad3822e302": {
       "status": "open",
@@ -53833,7 +53870,7 @@
       "resolveReason": "every abandoned review recovered"
     },
     "feedback-outcomes:2026-12-01T19:44:28.091139+00:00": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "requestedDisposition": "human",
       "title": "Feedback: 1 submission(s), all handled automatically",
@@ -53844,7 +53881,9 @@
       "lastSurfacedAt": "2026-12-01T19:47:24.138Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-05T22:37:17.520Z",
+      "resolveReason": "absent"
     },
     "pending-unrecoverable:a-masked-ball-off-west-end-2026": {
       "status": "resolved",
