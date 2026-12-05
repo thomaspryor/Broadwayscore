@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T01:28:19.906Z",
+  "generatedAt": "2026-12-05T02:06:34.458Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -2085,27 +2085,25 @@
       "status": "open",
       "slug": "jack-and-the-beanstalk-off-west-end",
       "thumbnail": "/images/shows/jack-and-the-beanstalk-off-west-end-2026/thumbnail.webp",
-      "siteScore": 80.85,
-      "liveScore": 81,
-      "scoreDrift": 0.15000000000000568,
+      "siteScore": 80.03,
+      "liveScore": 80,
+      "scoreDrift": -0.030000000000001137,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 7,
+      "total": 8,
       "t1": 0,
-      "t2": 1,
+      "t2": 2,
       "t3": 6,
-      "positive": 6,
+      "positive": 7,
       "mixed": 1,
       "negative": 0,
       "readiness": {
         "ready": false,
         "reasons": [
-          "7/8 total",
-          "T1:0/3",
-          "T2:1/2"
+          "T1:0/3"
         ],
-        "highConfidence": 7,
+        "highConfidence": 8,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -2210,10 +2208,6 @@
         },
         {
           "name": "London Theatre",
-          "isDualMarket": false
-        },
-        {
-          "name": "LondonTheatre1",
           "isDualMarket": false
         },
         {
@@ -2398,6 +2392,18 @@
           "t2": 1,
           "t3": 6,
           "p": 6,
+          "m": 1,
+          "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-05T02:06:34.458Z",
+          "rc": 8,
+          "s": 80.03,
+          "t1": 0,
+          "t2": 2,
+          "t3": 6,
+          "p": 7,
           "m": 1,
           "n": 0,
           "bc": "waiting"
