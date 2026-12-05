@@ -56,6 +56,13 @@ const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
+// BRO-8798: --help used to start a live run (took the run lock and restored the Codex login before anything
+// printed). Print the usage block above and exit before any side effect.
+if (require.main === module && require(path.join(ROOT, 'scripts/lib/cli-help.js')).hasHelpFlag(process.argv)) {
+  const src = fs.readFileSync(__filename, 'utf8');
+  console.log(src.slice(src.indexOf('/**') + 3, src.indexOf(' * Per card')).replace(/^ \* ?/gm, '').trim());
+  process.exit(0);
+}
 require(path.join(ROOT, 'scripts/lib/load-env')).loadEnv();
 const linear = require(path.join(ROOT, 'scripts/lib/linear-client.js'));
 const { verifyCommand } = require(path.join(ROOT, 'scripts/lib/linear-drain-parked.js'));
@@ -1382,7 +1389,7 @@ async function workCard(pick, stats, inFlight) {
     // BRO-6144: name why, so a card that needs the owner, the Mac, a credential or files Codex may not
     // edit (or is already fixed) is not offered to Codex again when a timer runs out. After the heading line.
     const blockedText = /^Blocked before review: /.test(check.text || '') ? check.text : null;
-    const bounceClass = R.classifyBounce({ uiApproval: !!uiHeld, envBlocked, blocked: blockedText, remaining: [...remaining, ...R.parseRemaining(check.text)], report });
+    const bounceClass = R.bounceClassFor({ refusedClose, uiApproval: !!uiHeld, envBlocked, blocked: blockedText, remaining: [...remaining, ...R.parseRemaining(check.text)], report });
     log(`${id}: bounce class ${bounceClass}`);
     // BRO-7133: Codex changed nothing (a later date, another repo, the owner's Mac, missing telemetry): another
     // try changes nothing again, so the card is parked with Codex's reason instead of circling back after 14 days.

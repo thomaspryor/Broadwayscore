@@ -191,7 +191,7 @@ test('stopReason: time, weekly cap, reject streak, Done refusal', () => {
 test('codexBouncedRecently: only the runner marker, only for 14 days', () => {
   const now = Date.parse('2026-10-20T00:00:00Z');
   const c = (body, at) => ({ body, createdAt: at });
-  assert.equal(r.codexBouncedRecently([c(`${r.BOUNCED_MARKER}\nfindings`, '2026-10-15T00:00:00Z')], now), true);
+  assert.equal(r.codexBouncedRecently([c(`${r.BOUNCED_MARKER}\nfindings`, '2026-10-16T00:00:00Z')], now), true);
   assert.equal(r.codexBouncedRecently([c(`${r.BOUNCED_MARKER}\nfindings`, '2026-10-10T00:00:00Z'), c('Claimed by worker', '2026-10-11T00:00:00Z')], now), true);
   assert.equal(r.codexBouncedRecently([c(`${r.BOUNCED_MARKER}\nold`, '2026-10-01T00:00:00Z')], now), false);
   assert.equal(r.codexBouncedRecently([c('a human mentions codex-runner-bounced', '2026-10-19T00:00:00Z')], now), false);
@@ -1338,8 +1338,8 @@ test('codexBouncedRecently: partial landings are remembered 3 days, twice in 14 
   assert.equal(r.codexBouncedRecently([partial(1)], now), true, 'fresh partial: wait');
   assert.equal(r.codexBouncedRecently([partial(4)], now), false, 'one partial 4 days ago: Codex may finish it');
   assert.equal(r.codexBouncedRecently([partial(4), partial(9)], now), true, 'second partial in 14 days: Claude lane');
-  assert.equal(r.codexBouncedRecently([rejected(6)], now), true, 'a rejection keeps the ban');
-  assert.equal(r.codexBouncedRecently([rejected(10)], now), false, 'BRO-6260: a rejection nobody took for 7 days returns to Codex');
+  assert.equal(r.codexBouncedRecently([rejected(4)], now), true, 'a rejection keeps the ban');
+  assert.equal(r.codexBouncedRecently([rejected(10)], now), false, 'BRO-6260: a rejection nobody took for 5 days (BRO-8798, was 7) returns to Codex');
   assert.equal(r.codexBouncedRecently([partial(4), rejected(6)], now), true);
   assert.equal(r.codexBouncedRecently([rejected(15)], now), false);
 });
@@ -1405,7 +1405,8 @@ test('structural bounce: banned for 60 days, lifted by a person comment or CODEX
   assert.equal(r.codexBouncedRecently([{ body: `${r.BOUNCED_MARKER}\n## Codex runner: not landed\nx`, createdAt: '2026-11-01T00:00:00Z' }], now), false);
   // genuine-failure keeps the 14 days.
   assert.equal(r.codexBouncedRecently([note('genuine-failure', '2026-11-01T00:00:00Z')], now), false);
-  assert.equal(r.codexBouncedRecently([note('genuine-failure', '2026-11-25T00:00:00Z')], now), true);
+  // Unclaimed for 5 days frees it (UNCLAIMED_RETRY_MS, BRO-8798), so a 4-day-old one still holds.
+  assert.equal(r.codexBouncedRecently([note('genuine-failure', '2026-11-27T00:00:00Z')], now), true);
   // 60 days: over.
   assert.equal(r.codexBouncedRecently([note('mac-or-private', '2026-09-20T00:00:00Z')], now), false);
   // A person's comment after the bounce lifts it; a machine comment does not.
