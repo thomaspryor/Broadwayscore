@@ -237,6 +237,20 @@ export const HEALTH_TIER_CUTOFFS: ReadonlyArray<{ tier: HealthTier; minRatio: nu
   { tier: 'Critical', minRatio: 0 },
 ];
 
+/**
+ * The average behind the health tier, from the status window (newest first,
+ * null = a week that does not count: unreported, a partial preview week, an
+ * unknown performance count; see statusWindowGrosses). The newest week must
+ * count, so a show that stopped reporting never shows an old month as "Now",
+ * and at least MIN_WEEKS_PER_WINDOW of the 4 weeks must count.
+ */
+export function healthWindowAverage(windowNewestFirst: Array<number | null | undefined>): number | null {
+  const window = windowNewestFirst.slice(0, 4);
+  const newest = window[0];
+  if (typeof newest !== 'number' || !(newest > 0)) return null;
+  return trailingAverageGross(window, 4);
+}
+
 export interface HealthTierResult {
   tier: HealthTier;
   /** avgGross / breakEven, two decimals. */

@@ -34,7 +34,7 @@ import {
   type RecoupedCellSummary,
 } from '@/lib/commercial-display';
 import { isRunningStatus } from '@/lib/commercial-metrics';
-import { HEALTH_TIER_TEXT_CLASS } from '@/components/biz/HealthTierLegend';
+import { HEALTH_TIER_TEXT_CLASS, healthTierNote } from '@/components/biz/HealthTierLegend';
 import RecoupmentProgressBar from '@/components/RecoupmentProgressBar';
 import { getClosingLabel } from '@/lib/closing-label';
 import AnalystEstimateCredit from '@/components/biz/AnalystEstimateCredit';
@@ -368,11 +368,13 @@ export default function AllShowsTable({ shows, initialLimit = 10, showHealthTier
                     {showHealthTier && show.healthTier && (
                       <div
                         className="text-xs whitespace-nowrap"
-                        title={`Last 4 weeks' average gross is ${show.healthTier.ratio.toFixed(2)}x weekly break-even`}
+                        title={healthTierNote(show.healthTier.ratio, show.weeklyCostIsEstimate)}
                         data-testid="biz-health-tier"
                       >
                         <span className="text-fg-muted">Now: </span>
                         <span className={`font-semibold ${HEALTH_TIER_TEXT_CLASS[show.healthTier.tier]}`}>{show.healthTier.tier}</span>
+                        {show.weeklyCostIsEstimate && <span className="text-fg-muted"> (est.)</span>}
+                        <span className="sr-only">. {healthTierNote(show.healthTier.ratio, show.weeklyCostIsEstimate)}</span>
                       </div>
                     )}
                     {show.nonprofitOrg && (

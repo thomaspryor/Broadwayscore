@@ -298,3 +298,19 @@ test('getHealthTier: no tier when the show is closed or a figure is missing', as
   assert.equal(getHealthTier({ status: 'open', avgGross: 0, breakEven: 500_000 }), null);
   assert.equal(getHealthTier({ status: 'open', avgGross: Number.NaN, breakEven: 500_000 }), null);
 });
+
+test('healthWindowAverage: needs the newest week and 3 of 4 counted weeks (BRO-825)', async () => {
+  const { healthWindowAverage } = await import('../../src/lib/commercial-metrics');
+  const { statusWindowGrosses } = await import('../../src/lib/box-office-status');
+  assert.equal(healthWindowAverage([4, 2, 3, 3]), 3);
+  assert.equal(healthWindowAverage([3, null, 3, 3]), 3, 'one dark week is fine');
+  assert.equal(healthWindowAverage([null, 3, 3, 3]), null, 'a stale window is never "Now"');
+  assert.equal(healthWindowAverage([3, null, null, 3]), null, 'two missing weeks is too few');
+  assert.equal(healthWindowAverage([3, 3, 3, 3, 100]), 3, 'only the first 4 weeks count');
+  assert.equal(healthWindowAverage([]), null);
+  // Partial preview weeks (under 8 shows among the run's first 4) drop out.
+  const wk = (week: string, gross: number, performances: number) =>
+    ({ week, gross, performances, attendance: null, seatsOffered: null, atp: null, capacity: null });
+  const newRun = [wk('2026-11-29', 900, 8), wk('2026-11-22', 300, 4), wk('2026-11-15', 300, 3), wk('2026-11-08', 300, 2)];
+  assert.equal(healthWindowAverage(statusWindowGrosses(newRun)), null, 'three partial preview weeks give no tier');
+});

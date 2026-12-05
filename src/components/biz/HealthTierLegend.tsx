@@ -14,6 +14,11 @@ export const HEALTH_TIER_TEXT_CLASS: Record<HealthTier, string> = {
   Critical: 'text-score-skip',
 };
 
+/** The tooltip and screen-reader note for one show's tier. */
+export function healthTierNote(ratio: number, costIsEstimate?: boolean | null): string {
+  return `Recent average gross is ${ratio.toFixed(2)}x weekly break-even${costIsEstimate ? ' (break-even is our estimate)' : ''}`;
+}
+
 function cutoffText(i: number): string {
   const { minRatio } = HEALTH_TIER_CUTOFFS[i];
   if (i === HEALTH_TIER_CUTOFFS.length - 1) return `under ${HEALTH_TIER_CUTOFFS[i - 1].minRatio}x`;
@@ -26,8 +31,9 @@ export default function HealthTierLegend() {
     <div className="text-sm text-gray-400 mb-4" data-testid="biz-health-tier-legend">
       <p className="mb-2">
         <span className="text-gray-300 font-semibold">Now</span> is how a show is doing this month, next to its
-        designation for the whole run. It is the last 4 weeks&apos; average gross divided by the show&apos;s weekly
-        break-even. Shows missing either figure get no label.
+        designation for the whole run. It is the average weekly gross over the last 4 weeks divided by the show&apos;s
+        weekly break-even. It needs the latest week and at least 3 of the 4, and leaves out partial preview weeks.
+        Shows without enough weeks or a break-even figure get no label. &quot;(est.)&quot; marks an estimated break-even.
       </p>
       <ul role="list" className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
         {HEALTH_TIER_CUTOFFS.map((c, i) => (
