@@ -157,7 +157,10 @@ const MARKET_PARENTHETICAL_RE =
  * ("St. Ann's Warehouse") therefore truncate to "St" — an acceptable loss for
  * an advisory hint, and the caller still has the full message.
  */
-const VENUE_HINT_RE = /\b(?:at|from its run at|during its run at)\s+([A-Z][\w'’-]*(?:\s+[A-Z][\w'’-]*){0,3})/;
+// BRO-8804 (#1218): readers write "at the Yard theatre": a lowercase "the" before
+// the name and a lowercase venue noun after it. Both are optional; the name itself
+// still has to start with a capital, so "at the end of the day" never matches.
+const VENUE_HINT_RE = /\b(?:at|from its run at|during its run at)\s+((?:the\s+)?[A-Z][\w'’-]*(?:\s+[A-Z][\w'’-]*){0,3}(?:\s+(?:theatre|theater|playhouse|hall)\b)?)/;
 
 /** Split on sentence terminators, keeping non-empty trimmed fragments. */
 function splitSentences(message) {
@@ -336,6 +339,22 @@ function pickCandidateByPlace(candidates, text) {
 }
 
 /**
+ * BRO-8804: "Lear at the Yard theatre" with a Pitlochry Lear and a Yard Lear in
+ * the catalog. The one candidate whose venue shares a word with the named venue,
+ * or null when none or more than one does. PURE.
+ */
+function pickCandidateByVenue(candidates, venueHint, message = '') {
+  const hint = venueWords(venueHint);
+  if (!hint.length) return null;
+  // Like pickCandidateByPlace: "not the one at Pitlochry" or "transferred from
+  // the Yard" points away from a production, so any such mention means no pin.
+  const t = normWords(message);
+  if (candidates.some((c) => c && venueWords(c.venue).some((w) => cityMentions(t, w).some((m) => m.away)))) return null;
+  const hits = candidates.filter((c) => c && c.venue && venueWords(c.venue).some((w) => hint.includes(w)));
+  return hits.length === 1 ? hits[0] : null;
+}
+
+/**
  * resolveShowInMarket, but an ambiguous unscoped match gets one more try scoped
  * to the market the message itself names (inferMarketFromMessage). Still "skip,
  * don't guess": if that market does not narrow it to exactly one show, the
@@ -349,6 +368,8 @@ function resolveShowUsingMessage(title, market, shows, message) {
   const candidates = first.candidateIds.map((id) => shows.find((s) => s && s.id === id)).filter(Boolean);
   const placed = pickCandidateByPlace(candidates, title) || pickCandidateByPlace(candidates, message);
   if (placed) return { resolved: placed, ambiguous: false, candidateIds: [], candidateTitles: [], pinnedBy: 'place' };
+  const byVenue = pickCandidateByVenue(candidates, extractVenueHintFor(title, message) || extractVenueHint(message), message);
+  if (byVenue) return { resolved: byVenue, ambiguous: false, candidateIds: [], candidateTitles: [], pinnedBy: 'venue' };
   if (market) return first;
   const inferred = inferMarketFromMessage(title, message);
   if (!inferred) return first;
@@ -507,6 +528,34 @@ function extractVenueHintFor(title, message, otherTitles = []) {
   const window = text.slice(start + needle.length, end);
   const m = new RegExp(VENUE_HINT_RE.source).exec(window);
   return m ? m[1].trim() : null;
+}
+
+// Words that say nothing about WHICH venue: a market, a city, a venue noun.
+const VENUE_FILLER_WORDS = new Set(['the', 'theatre', 'theater', 'playhouse', 'hall', 'center', 'centre', 'stage', 'company', 'broadway', 'off', 'west', 'end', 'london', 'new', 'york', 'city', 'nyc', 'regional', 'tour', 'touring', 'uk', 'us']);
+
+const VENUE_NOUN_END_RE = /\b(?:theatre|theater|playhouse|hall|warehouse|opera house|arts cent(?:re|er)|studio)$/i;
+
+function venueWords(text) {
+  return String(text || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && !VENUE_FILLER_WORDS.has(w));
+}
+
+/**
+ * BRO-8804 (#1218): does the venue the reader named point at a production other
+ * than `show`, the one the title resolved to? Only for a CLOSED show (a new run
+ * is the likely ask): a running show named "at the TKTS booth" or "at Saturday's
+ * matinee" is the reader describing it, and a duplicate add is worse than a
+ * parked ask (which now carries a one-tap fix button). The hint must share no
+ * word with the show's venue or city, and must read as a venue: it ends in a
+ * venue noun or shares a word with some venue in the catalog. PURE.
+ */
+function namesAnotherProduction(venueHint, show, shows = []) {
+  const hint = venueWords(venueHint);
+  if (!hint.length || !show || !show.venue || show.status !== 'closed') return false;
+  const own = new Set(venueWords(`${show.venue} ${show.city || ''}`));
+  if (hint.some((w) => own.has(w))) return false;
+  if (VENUE_NOUN_END_RE.test(String(venueHint || '').trim())) return true;
+  return (shows || []).some((s) => s && s !== show && s.venue && venueWords(s.venue).some((w) => hint.includes(w)));
 }
 
 /**
@@ -724,6 +773,24 @@ function planContentRequestActions({
           venue_hint: venueHint || '',
         },
       });
+    } else if (!pinnedBy && namesAnotherProduction(
+      extractVenueHintFor(requestedTitle, message, requestedTitles) || (requested.length === 1 ? extractVenueHint(message) : null),
+      existing, allShows)) {
+      // BRO-8804 (#1218): "Lear at the Yard theatre" matched our only Lear, a
+      // closed Pitlochry run, and was parked as "already in catalog". A venue
+      // the reader names that is not the matched show's venue is a different
+      // production, so it is a missing show, searched for with that venue.
+      const venueHint = extractVenueHintFor(requestedTitle, message, requestedTitles)
+        || (requested.length === 1 ? extractVenueHint(message) : null);
+      actions.push({
+        kind: 'missing-show',
+        title: requestedTitle,
+        market: market || null,
+        venueHint,
+        otherProductionOf: existing.id,
+        workflow: WORKFLOW_ADD_SHOW,
+        inputs: { title: requestedTitle, venue_hint: venueHint || '' },
+      });
     } else if (!seenImageShowIds.has(existing.id) && !seenReviewShowIds.has(existing.id)) {
       // Named a show we already have, and neither sentence-scoped pass claimed
       // it. The form's `show` field is itself a statement of subject, so a
@@ -798,6 +865,7 @@ function isBareAskForExisting(message, pinnedBy, show, { titles = [], shows = []
 module.exports = {
   planContentRequestActions,
   isBareAskForExisting,
+  namesAnotherProduction,
   pickCandidateByPlace,
   stripBareAdd,
   // exported for tests / reuse

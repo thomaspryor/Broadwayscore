@@ -22,6 +22,7 @@
 'use strict';
 
 const { redactEmails } = require('./pii-scan.js');
+const { startFixConditionKey } = require('./feedback-proposal.js');
 
 function truncate(str, max) {
   const s = String(str || '');
@@ -72,6 +73,11 @@ function buildEscalationCard({ diagnosis = {}, planReason = '', planState = 'ref
     `GitHub issue #${issueNumber} is closed with a comment describing what was fixed or why it was closed.`,
     '',
     `VERIFY: node scripts/check-review-item-resolved.js --issue-closed=${issueNumber}`,
+    '',
+    // BRO-8804: same anchor the proposal email's "Start a fix session" tap files
+    // under (feedback-proposal.js startFixConditionKey), so a tap finds this card
+    // instead of filing a twin.
+    `[conditionKey:${startFixConditionKey(issueNumber)}]`,
   ].join('\n');
 
   return { title, priority: 'P1', status: 'Not started', action: 'Investigate', notes };

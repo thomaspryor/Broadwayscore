@@ -41,8 +41,21 @@ function b64(s) {
 }
 
 /** Same command owner-alert-router.js puts on the issue it files for this conditionKey. */
+// BRO-8804: the reader-feedback proposal email's "Start a fix session" button
+// (scripts/lib/feedback-proposal.js startFixConditionKey). No alert ledger
+// tracks these, so check-alert-condition-absent could never pass; the work is
+// done when the reader's GitHub issue is closed, the same VERIFY the auto-filed
+// feedback card uses (scripts/lib/plan-refusal-escalation.js buildEscalationCard).
+const READER_FEEDBACK_FIX_RE = /^reader-feedback-fix-(\d{1,7})$/;
+function readerFeedbackIssueNumber(conditionKey) {
+  const m = READER_FEEDBACK_FIX_RE.exec(String(conditionKey || ''));
+  return m ? Number(m[1]) : null;
+}
+
 function acceptanceCommand(conditionKey) {
   const key = String(conditionKey || '');
+  const feedbackIssue = readerFeedbackIssueNumber(key);
+  if (feedbackIssue) return `node scripts/check-review-item-resolved.js --issue-closed=${feedbackIssue}`;
   if (key.startsWith(HEALTH_CHECK_PREFIX)) {
     const name = key.slice(HEALTH_CHECK_PREFIX.length).trim();
     if (name) return `node scripts/check-health-row-absent.js --row-b64 ${b64(name)}`;
@@ -91,6 +104,8 @@ function sanitizeText(s) {
  */
 function buildDispatchIssue({ conditionKey, title, description }) {
   const cleanTitle = sanitizeText(title).replace(/\s+/g, ' ').trim();
+  const feedbackIssue = readerFeedbackIssueNumber(conditionKey);
+  if (feedbackIssue) return buildFeedbackFixIssue({ conditionKey, feedbackIssue, cleanTitle, title, description });
   const issueTitle = (/^(fix|bsc daily)\b/i.test(cleanTitle) ? cleanTitle : `Fix: ${cleanTitle}`).slice(0, 200);
   const body = [
     '## Problem',
@@ -109,6 +124,36 @@ function buildDispatchIssue({ conditionKey, title, description }) {
     conditionAnchor(conditionKey),
   ].filter((l) => l !== null).join('\n');
   return { title: issueTitle, description: body, priority: DISPATCH_PRIORITY };
+}
+
+/**
+ * The card for a tap on "Start a fix session" in a reader-feedback email. The
+ * owner asked for it to run now, so it carries START-NOW (front of the queue)
+ * and START-NOW-READY (the site files it whole in one call, so the worker need
+ * not wait out the 10-minute "filer still writing" grace). Title and detail
+ * come from the signed link, which carries only the PII-free diagnosis summary.
+ */
+function buildFeedbackFixIssue({ conditionKey, feedbackIssue, cleanTitle, title, description }) {
+  const body = [
+    '## Problem',
+    `A reader reported a problem (GitHub issue #${feedbackIssue}). The automatic fixer could not fix it, and the owner tapped "Start a fix session" in the proposal email.`,
+    '',
+    `- **Title:** ${sanitizeText(title)}`,
+    description ? `- **Diagnosis:** ${sanitizeText(description)}` : null,
+    '',
+    '## Suggested approach',
+    `Read GitHub issue #${feedbackIssue} and its bot comments, check it against live data, and fix the root cause. Data fixes go through scripts/new-fix-plan.js (.claude/CLOUD.md "Fixing private data"). Never copy the reader's name, email or message into a card, plan or public file. When the fix is live (or the report is not a bug), close the issue with a comment saying what changed.`,
+    '',
+    '## Acceptance criteria',
+    `GitHub issue #${feedbackIssue} is closed with a comment describing the fix.`,
+    '',
+    `VERIFY: ${acceptanceCommand(conditionKey)}`,
+    'START-NOW: the owner tapped Start a fix session in the reader-feedback email',
+    'START-NOW-READY: filed complete in one call by the site',
+    '',
+    conditionAnchor(conditionKey),
+  ].filter((l) => l !== null).join('\n');
+  return { title: cleanTitle.slice(0, 200), description: body, priority: DISPATCH_PRIORITY };
 }
 
 /**
@@ -138,6 +183,7 @@ module.exports = {
   DISPATCH_PRIORITY,
   rowMatchKey,
   acceptanceCommand,
+  readerFeedbackIssueNumber,
   conditionAnchor,
   conditionSearchPrefix,
   hasConditionAnchor,

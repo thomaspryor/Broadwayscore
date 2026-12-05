@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { CONFIRM_FIELD_HTML, readConfirmedForm } from '@/lib/confirm-post';
 import * as linkModule from '@/lib/owner-decision-link';
 import { esc, page, notice, linearGraphql, rateLimited, evidenceHtml } from '@/lib/owner-decision-page';
+import { wakeBoardWorker } from '@/lib/board-worker-wake';
 
 // The shared module is plain CJS JavaScript (scripts require it too), so its
 // return shapes are typed here instead of inferred from every branch.
@@ -76,21 +77,6 @@ function staleNotice(l: Loaded): Response {
   return page('Already handled', `<h1>Nothing to answer</h1><p>This question was changed or is no longer waiting on you. Nothing was changed.</p>${url}`);
 }
 
-async function wakeWorker(identifier: string): Promise<void> {
-  const ghToken = process.env.GH_DISPATCH_TOKEN;
-  if (!ghToken || process.env.BOARD_WORKER_WAKE_DISABLED === 'true') return;
-  try {
-    const res = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPO || 'thomaspryor/Broadwayscore'}/actions/workflows/board-worker-wake.yml/dispatches`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${ghToken}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', 'User-Agent': 'broadwayscorecard-owner-decision' },
-      body: JSON.stringify({ ref: 'main', inputs: { reason: identifier.slice(0, 20) } }),
-      cache: 'no-store',
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!res.ok) console.error('[owner-decision] wake dispatch refused', res.status);
-  } catch (e) { console.error('[owner-decision] wake failed', e instanceof Error ? e.message : e); }
-}
-
 function failure(err: unknown): Response {
   console.error('[owner-decision]', err instanceof Error ? err.message : err);
   return notice('Could not record that', 'Something went wrong talking to the board. Nothing was changed. Tap the link again in a minute.', 502);
@@ -150,7 +136,7 @@ export async function POST(req: NextRequest) {
     // BRO-6715: start a board worker now (workflow holds the routine token); fail-soft, never blocks the answer.
     // An Approve of a held visual change is shipped by the lander, and "I could not do it" changes nothing, so neither needs a worker
     // (same exclusions as OWNER_TASK_DONE_RE in scripts/lib/cloud-worker-pick.js).
-    if (!/^(?:Option A: Approve\b|I could not do it|Could not do it)/i.test(String(r.answer?.label || ''))) await wakeWorker(String(r.issue?.identifier || ''));
+    if (!/^(?:Option A: Approve\b|I could not do it|Could not do it)/i.test(String(r.answer?.label || ''))) await wakeBoardWorker(String(r.issue?.identifier || ''), 'owner-decision');
     const card = r.issue ? `<p class="small">About: ${esc(link.displayQuestion(r.issue.title || ''))}</p>` : '';
     return page('Recorded', `<h1>Recorded</h1><p>Your answer is saved on the card: <strong>${esc(r.answer?.label)}</strong>.</p><p>Claude picks the card up from the board and carries on. You do not need to do anything else.</p>${card}`);
   } catch (e) { return failure(e); }

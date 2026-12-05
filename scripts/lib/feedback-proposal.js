@@ -300,6 +300,42 @@ function buildRootCauseUrl({ issueNumber, rootCause, secret, now = Date.now(), b
   });
 }
 
+// ── start-a-fix button (BRO-8804) ───────────────────────────────────────────
+
+/** Condition key a "Start a fix session" tap files its card under. One per issue. */
+function startFixConditionKey(issueNumber) {
+  return `reader-feedback-fix-${issueNumber}`;
+}
+
+/** Cut at the last word boundary within `max` chars, with an ellipsis. Never mid-word. PURE. */
+function clipWords(text, max) {
+  const t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max - 1);
+  const at = cut.lastIndexOf(' ');
+  return `${(at > max / 2 ? cut.slice(0, at) : cut).replace(/[\s,;:.\u2014-]+$/, '')}…`;
+}
+
+/**
+ * Signed link that files a START-NOW card for this report and wakes the board
+ * worker (src/app/api/autonomous-action/route.ts). The title starts with the
+ * same "Feedback #N:" prefix the CI filer uses, and the card carries the same
+ * conditionKey anchor, so a tap never files a twin of an auto-filed card.
+ * Text comes from the public issue summary only, never the reader's details.
+ */
+function buildStartFixUrl({ issueNumber, summary, secret, now = Date.now(), baseUrl = BASE_URL }) {
+  if (!issueNumber || !secret) return null;
+  const exp = Math.floor(now / 1000) + 7 * 86400;
+  return buildDispatchUrl({
+    conditionKey: startFixConditionKey(issueNumber),
+    title: `Feedback #${issueNumber}: ${clipWords(summary || 'reader report', 110)}`,
+    description: clipWords(summary || '', 280),
+    exp,
+    secret,
+    baseUrl,
+  });
+}
+
 // ── reply draft (owner sends it themselves) ─────────────────────────────────
 
 function buildReaderReplyDraft({ reader, show, url }) {
@@ -335,6 +371,7 @@ function section(n, title, inner) {
  * @param {{summary:string,steps?:string[],riskLevel?:string}} [o.plan]
  * @param {string} [o.approveUrl]
  * @param {string} [o.rejectUrl]
+ * @param {string|null} [o.startFixUrl]  signed "Start a fix session" tap (no automatic plan)
  * @param {{summary:string,approach?:string}|null} [o.rootCause]
  * @param {string|null} [o.rootCauseUrl]
  * @param {{ran:boolean,findings:Array}} o.scan
@@ -357,7 +394,7 @@ function buildProposalEmail(o) {
     s1 = `<p style="margin:0;">This looks fixed already. Nothing to approve.</p>${ev.length ? li(ev) : ''}${cat.length ? `<p style="margin:8px 0 0;color:#444;">In the catalog now:</p>${li(cat)}` : ''}<p style="margin:8px 0 0;color:#666;">The GitHub issue is closed with a comment.</p>`;
   } else {
     const steps = (o.plan && o.plan.steps) || [];
-    s1 = `<p style="margin:0;">${escapeHtml((o.plan && o.plan.summary) || '')}</p>${steps.length ? li(steps.map((x) => escapeHtml(x))) : ''}<p style="margin:8px 0 0;color:#666;">Risk: ${escapeHtml((o.plan && o.plan.riskLevel) || 'Unknown')}.</p>${o.approveUrl ? button(o.approveUrl, 'Approve fix', '#16a34a') : ''}${o.rejectUrl ? `<p style="margin:0;font-size:13px;"><a href="${escapeHtml(o.rejectUrl)}" style="color:#999;">Reject</a></p>` : ''}`;
+    s1 = `<p style="margin:0;">${escapeHtml((o.plan && o.plan.summary) || '')}</p>${steps.length ? li(steps.map((x) => escapeHtml(x))) : ''}${o.plan && o.plan.riskLevel === 'n/a' ? '' : `<p style="margin:8px 0 0;color:#666;">Risk: ${escapeHtml((o.plan && o.plan.riskLevel) || 'Unknown')}.</p>`}${o.approveUrl ? button(o.approveUrl, 'Approve fix', '#16a34a') : ''}${o.rejectUrl ? `<p style="margin:0;font-size:13px;"><a href="${escapeHtml(o.rejectUrl)}" style="color:#999;">Reject</a></p>` : ''}${o.startFixUrl ? `${button(o.startFixUrl, 'Start a fix session', '#16a34a')}<p style="margin:0;font-size:13px;color:#666;">One tap starts a Claude session on it now. It closes the report when the fix is live.</p>` : ''}`;
   }
 
   // 2. root cause
@@ -380,8 +417,9 @@ function buildProposalEmail(o) {
   }
 
   // 4. reply draft
+  // No reader email means nobody to reply to: no draft at all (owner, #1218).
   const reply = o.reply || {};
-  const s4 = `<p style="margin:0 0 6px;color:#666;">${o.alreadyFixed ? 'Ready to send.' : 'Send once the fix is live.'} You send this yourself. We never email the reader.</p><div style="padding:10px 14px;background:#f6f6f6;border-radius:6px;white-space:pre-wrap;font-size:14px;">${escapeHtml(reply.text || '')}</div>${reply.mailto ? button(reply.mailto, 'Open draft to reader', '#444444') : '<p style="margin:6px 0 0;color:#999;">No reader email was given.</p>'}`;
+  const s4 = !reply.mailto ? '' : `<p style="margin:0 0 6px;color:#666;">${o.alreadyFixed ? 'Ready to send.' : 'Send once the fix is live.'} You send this yourself. We never email the reader.</p><div style="padding:10px 14px;background:#f6f6f6;border-radius:6px;white-space:pre-wrap;font-size:14px;">${escapeHtml(reply.text || '')}</div>${button(reply.mailto, 'Open draft to reader', '#444444')}`;
 
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
 <body style="margin:0;padding:24px;font-family:${FONT};font-size:15px;line-height:1.55;color:#222;max-width:640px;">
@@ -391,7 +429,7 @@ function buildProposalEmail(o) {
 ${section(1, o.alreadyFixed ? 'Fix for this issue (already done)' : 'Fix for this issue', s1)}
 ${section(2, 'Root-cause fix', s2)}
 ${section(3, 'Similar issues', s3)}
-${section(4, 'Reply to the reader', s4)}
+${s4 ? section(4, 'Reply to the reader', s4) : ''}
 <p style="margin:22px 0 0;font-size:12px;color:#999;">Links expire in 7 days. If you do nothing, nothing changes. Issue <a href="https://github.com/thomaspryor/Broadwayscore/issues/${escapeHtml(String(o.issueNumber))}" style="color:#999;">#${escapeHtml(String(o.issueNumber))}</a>.</p>
 </body></html>`;
 
@@ -401,11 +439,12 @@ ${section(4, 'Reply to the reader', s4)}
     '',
     `1. ${o.alreadyFixed ? 'Already fixed. ' + (o.fixedEvidence || []).join('; ') : (o.plan && o.plan.summary) || ''}`,
     o.approveUrl ? `Approve: ${o.approveUrl}` : '',
+    o.startFixUrl ? `Start a fix session: ${o.startFixUrl}` : '',
     `2. ${o.rootCause && o.rootCause.summary ? o.rootCause.summary : 'Same as the fix above.'}`,
     o.rootCauseUrl ? `Approve root cause: ${o.rootCauseUrl}` : '',
     `3. ${o.scan && o.scan.ran ? o.scan.findings.map((f) => `${f.count} ${f.label}`).join('; ') : 'No automated check covers this, nothing scanned.'}`,
-    '4. Reply draft:',
-    (o.reply && o.reply.text) || '',
+    o.reply && o.reply.mailto ? '4. Reply draft:' : '',
+    o.reply && o.reply.mailto ? o.reply.text || '' : '',
   ].filter((l) => l !== '').join('\n');
 
   return { html, text };
@@ -416,6 +455,7 @@ module.exports = {
   proposalsDisabled, loadLedger, saveLedger, decideSend, minutesBetween, recordSent,
   findCatalogMatches, selectAutoCloseMatch, routerAlreadyInCatalog, checkPlanAlreadyApplied, scanSimilar,
   buildRootCauseUrl, buildReaderReplyDraft, buildProposalEmail,
+  startFixConditionKey, buildStartFixUrl, clipWords,
   isContentAdditionBody, buildNeedsReviewDiagnosis,
   ALREADY_FIXED_HEADING, buildAlreadyFixedComment, hasAlreadyFixedComment, selectStrandedAlreadyFixed, isStillClosable,
 };

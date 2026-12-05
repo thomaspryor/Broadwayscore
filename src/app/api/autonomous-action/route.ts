@@ -8,7 +8,9 @@ import {
   hasConditionAnchor,
   pickCanonicalIssue,
   pickTodoState,
+  readerFeedbackIssueNumber,
 } from '@/lib/linear-dispatch-issue';
+import { wakeBoardWorker } from '@/lib/board-worker-wake';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -281,8 +283,16 @@ async function handleDispatch(req: NextRequest, method: 'GET' | 'POST'): Promise
       console.error('Post-create race recheck failed (non-fatal):', (err as Error).message);
     }
 
-    return html('Queued',
-      '<h1>Queued</h1><p>A fix session will pick this up from the board. You\'ll hear back when it finishes, or if it needs you.</p>' +
+    // BRO-8804: the reader-feedback "Start a fix session" card is filed START-NOW,
+    // so wake a worker to pick it now. Only on create: a repeat tap must not
+    // fire a wake per tap.
+    const startNow = readerFeedbackIssueNumber(conditionKey) !== null;
+    const woke = startNow && await wakeBoardWorker(created.identifier || '', 'autonomous-action');
+
+    return html(startNow ? 'Starting' : 'Queued',
+      (startNow
+        ? `<h1>Starting</h1><p>This card goes to the front of the board, and ${woke ? 'a worker was woken to pick it up now' : 'the next worker run picks it up first'}. It closes the report when the fix is live, or tells you if it needs you.</p>`
+        : '<h1>Queued</h1><p>A fix session will pick this up from the board. You\'ll hear back when it finishes, or if it needs you.</p>') +
       openLink(created, 'Watch') + backLink);
   } catch (err) {
     console.error('Dispatch issue create failed:', (err as Error).message);

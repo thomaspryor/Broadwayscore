@@ -145,10 +145,19 @@ function startNowAnchorMs(issue) {
   }
   return best;
 }
+// BRO-8804: a card filed whole in one API call (the site's "Start a fix session"
+// tap, src/lib/linear-dispatch-issue.js buildFeedbackFixIssue) has no filer still
+// writing, so it skips the START_NOW_MIN_AGE_MS grace and the wake the site fires
+// right after filing can pick it.
+// Only on the site's own card (its anchor), so another filer can't copy the line to skip the grace.
+const START_NOW_READY_RE = /^\s*START-NOW-READY\s*:/im;
+const SITE_FILED_ANCHOR = 'conditionKey:reader-feedback-fix-';
 function isStartNow(issue, nowMs) {
   if (!hasStartNowLine(issue) || !issue.state || issue.state.type !== 'unstarted') return false;
   const age = nowMs - startNowAnchorMs(issue);
-  return Number.isFinite(age) && age >= START_NOW_MIN_AGE_MS && age < START_NOW_MAX_AGE_MS;
+  const desc = issue.description || '';
+  const minAge = START_NOW_READY_RE.test(desc) && desc.includes(SITE_FILED_ANCHOR) ? 0 : START_NOW_MIN_AGE_MS;
+  return Number.isFinite(age) && age >= minAge && age < START_NOW_MAX_AGE_MS;
 }
 // BRO-6654: the owner tapped Done on a Mac-only task emailed from this card
 // (src/lib/owner-decision-link.js buildAnswerComment, TASK_CHOICES). The work

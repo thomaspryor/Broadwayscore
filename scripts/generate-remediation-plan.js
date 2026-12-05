@@ -307,13 +307,18 @@ async function main() {
   const proposalOn = !!ownerEmail && !Proposal.proposalsDisabled() && Proposal.decideSend(proposalLedger, issueNumber).send;
   const submittedAt = diagnosis.submittedAt || diagnosis.submissionId || null;
 
-  async function sendProposal({ alreadyFixed, fixedEvidence, catalogMatches, plan: p, approveUrl, rejectUrl, rootCause }) {
+  async function sendProposal({ alreadyFixed, fixedEvidence, catalogMatches, plan: p, approveUrl, rejectUrl, rootCause, startFixUrl }) {
     const reader = { name: diagnosis.submitterName, email: diagnosis.submitterEmail, show: diagnosis.submitterShow, message: diagnosis.originalMessage };
-    const showHref = (catalogMatches && catalogMatches[0] && catalogMatches[0].url) || showLinkFor(reader.show, shows);
+    // BRO-8804 (#1218): only link a page we know is the one the reader meant.
+    // A title lookup sent "Lear at the Yard" to the closed Pitlochry Lear in a
+    // draft that said the fix was live. Before a fix lands there is no page yet.
+    const showHref = alreadyFixed
+      ? ((catalogMatches && catalogMatches[0] && catalogMatches[0].url) || showLinkFor(reader.show, shows))
+      : null;
     const reply = Proposal.buildReaderReplyDraft({ reader, show: reader.show, url: showHref });
     const scan = p ? Proposal.scanSimilar(p, shows) : { ran: false, findings: [] };
     const { html, text } = Proposal.buildProposalEmail({
-      issueNumber, reader, alreadyFixed, fixedEvidence, catalogMatches, plan: p, approveUrl, rejectUrl,
+      issueNumber, reader, alreadyFixed, fixedEvidence, catalogMatches, plan: p, approveUrl, rejectUrl, startFixUrl,
       rootCause, rootCauseUrl: Proposal.buildRootCauseUrl({ issueNumber, rootCause, secret }), scan, reply,
     });
     await sendOwnerThreadEmail({
@@ -472,9 +477,22 @@ async function main() {
     // needs a human to look).
     if (proposalOn) {
       try {
+        // BRO-8804 (#1218): this used to say "A fix card has been queued" even for
+        // needs-review issues, which the workflow's card filer skips, so nothing
+        // was queued. Say what is true and give the owner one tap to start a session.
+        const queued = !diagnosis.needsReview;
         await sendProposal({
           alreadyFixed: false,
-          plan: { summary: `No automatic fix could be planned yet. ${String(plan.reason || '').replace(/\s+/g, ' ').slice(0, 300)} A fix card has been queued.`, steps: [], riskLevel: 'n/a' },
+          plan: {
+            summary: `No automatic fix was possible. ${Proposal.clipWords(plan.reason || '', 280)} ${queued
+              ? 'A fix card should reach the board on its own. If nothing happens, tap below to start a fix session.'
+              : 'Nothing is being worked on yet. Tap below to start a fix session.'}`,
+            steps: [],
+            riskLevel: 'n/a',
+          },
+          // Always offered: the card filer runs after this email and can fail. A tap
+          // finds the filed card by its anchor and says so, or files one if none exists.
+          startFixUrl: Proposal.buildStartFixUrl({ issueNumber, summary: diagnosis.summary, secret }),
         });
       } catch (err) {
         console.error('Proposal email failed:', err.message);
