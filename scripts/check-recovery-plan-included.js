@@ -29,7 +29,8 @@ const root = path.join(__dirname, '..');
 let rows;
 try {
   const r = JSON.parse(fs.readFileSync(path.join(root, 'data/reviews.json'), 'utf8'));
-  rows = Array.isArray(r) ? r : r.reviews;
+  rows = Array.isArray(r) ? r : r && r.reviews;
+  if (!Array.isArray(rows)) throw new Error('no reviews array');
 } catch (e) {
   console.error(`cannot read data/reviews.json: ${e.message}`);
   process.exit(2);
