@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-05T17:15:43.866Z",
-  "processed": 50,
-  "failed": 40,
-  "successRate": "55.6%",
+  "updatedAt": "2026-12-05T17:31:50.398Z",
+  "processed": 90,
+  "failed": 60,
+  "successRate": "60.0%",
   "tierBreakdown": {
-    "playwright": 38,
+    "playwright": 59,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 6,
+    "scrapingdog": 8,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 14,
-    "archive": 6
+    "brightdata": 5,
+    "archiveToday": 16,
+    "archive": 18
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 4,
   "recentActivity": [
     {
       "t": "2026-12-05T16:59:58.459Z",
@@ -23,13 +23,30 @@
       "url": "https://bachtrack.com/de_DE/review-samson-dalila-hilley-akhmetshina-metropolitan"
     },
     {
-      "t": "2026-12-05T17:12:46.075Z",
+      "t": "2026-12-05T17:22:11.016Z",
       "event": "bb-session",
-      "session": "3de5aade",
-      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+      "session": "ee3339f0",
+      "url": "http://www.publictheater.org/"
     },
     {
-      "t": "2026-12-05T17:12:47.045Z",
+      "t": "2026-12-05T17:26:18.647Z",
+      "event": "bb-session",
+      "session": "b9fdc7e0",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-05T17:26:19.338Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-05T17:30:14.887Z",
+      "event": "bb-session",
+      "session": "0a01b94d",
+      "url": "https://www.nytimes.com/2026/04/01/arts/music/tristan-und-isolde-met-opera.html"
+    },
+    {
+      "t": "2026-12-05T17:30:15.560Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }
