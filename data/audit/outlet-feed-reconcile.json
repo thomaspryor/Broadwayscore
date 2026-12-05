@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T01:48:59.976Z",
+  "generatedAt": "2026-12-05T03:43:03.274Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -105,10 +105,6 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
@@ -127,14 +123,10 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "londontheatre1",
-      "error": "fetchPage returned an unexpected page for https://www.londontheatre1.com/wp-json/wp/v2/posts?categories=14&per_page=50&o"
     }
   ],
-  "itemsScanned": 971,
-  "matchedGaps": 8,
+  "itemsScanned": 1019,
+  "matchedGaps": 6,
   "possibleGaps": 2,
   "gaps": [
     {
@@ -144,24 +136,6 @@
       "outletId": "adriandimanlig",
       "url": "https://www.adriandimanlig.com/viewpoints-christmas-carol-variations-the-old-vics-satisfying-a-christmas-carol-returns-a-kidman-carol-dials-up-the-parody-to-mixed-effect/",
       "headline": "VIEWPOINTS – Christmas Carol Variations: The Old Vic’s satisfying A CHRISTMAS CAROL returns, A KIDMAN CAROL dials up the parody to mixed effect",
-      "publishDate": "2026-12-04"
-    },
-    {
-      "showId": "cinderella-buttons-undone-off-west-end-2026",
-      "title": "Cinderella: Buttons Undone!",
-      "level": "matched",
-      "outletId": "londonlivinglarge",
-      "url": "https://www.londonlivinglarge.com/2026/12/cinderella-buttons-undone-charing-cross.html",
-      "headline": "Cinderella: Buttons Undone! ★★★★★ Charing Cross Theatre | Nov 21, 2026 - Jan 9, 2027",
-      "publishDate": "2026-12-04"
-    },
-    {
-      "showId": "cinderella-buttons-undone-off-west-end-2026",
-      "title": "Cinderella: Buttons Undone!",
-      "level": "matched",
-      "outletId": "pinkprincetheatre",
-      "url": "https://www.pinkprincetheatre.com/post/review-cinderella-buttons-undone-charing-cross-theatre",
-      "headline": "REVIEW: CINDERELLA - BUTTONS UNDONE! @ CHARING CROSS THEATRE",
       "publishDate": "2026-12-04"
     },
     {
