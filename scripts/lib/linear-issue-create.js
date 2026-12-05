@@ -343,7 +343,7 @@ async function createLinearIssue({ title, description, dispatch, park, self, pri
     body = `${nb.notBeforeLine(iso)}\n\n${body}`.trim();
     let unfit = null;
     try {
-      unfit = require('./cloud-worker-pick.js').headlessUnfitReason({ title, description: body });
+      unfit = require('./cloud-worker-pick.js').headlessUnfitReason({ title, description: body }, { appRepo: true }); // the Claude lane takes iOS cards (BRO-8796)
     } catch (e) {
       console.warn(`[linear-issue-create] NOT-BEFORE pickability check failed open: ${e.message}`);
     }

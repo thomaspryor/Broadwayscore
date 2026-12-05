@@ -8,8 +8,8 @@
  * close-candidate 1 right, 1 wrong.
  *
  * Guards, in the order decideRelease checks them:
- *   - category not in ARMED_CATEGORIES (parked-real-block, dated-past-failed and app-repo stay out:
- *     a password, a failed check or an unreachable repo is not cleared by a model's reading).
+ *   - category not in ARMED_CATEGORIES (parked-real-block and dated-past-failed stay out:
+ *     a password or a failed check is not cleared by a model's reading).
  *   - the card changed since the run first read it (updatedAt, state or comment count).
  *   - the card is started, done or canceled, or already in Todo.
  *   - a "Claimed by ..." comment in the last CLAIM_FRESH_HOURS (one writer per card).

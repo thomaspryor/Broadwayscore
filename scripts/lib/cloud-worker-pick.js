@@ -375,7 +375,7 @@ const START_NOW_FIX_HINTS = {
   'owner-judgment': 'the card says a person must judge it (VERIFY: owner-judgment); drop START-NOW or replace the marker with a safe-form VERIFY',
   'verify-not-cloud-runnable': 'use a narrower VERIFY than the whole unit suite',
   'no-dispatch-marker': 'drop NO-DISPATCH or drop START-NOW',
-  'ios-app-repo': 'only the Claude worker lane takes iPhone-app cards; drop START-NOW if Codex must take it',
+  'ios-app-repo': 'iPhone-app cards are taken by the Claude worker lane only',
   'mac-only': 'the Mac drain takes mac-only cards, not the cloud worker; drop START-NOW',
 };
 

@@ -84,3 +84,11 @@ test('makePathsOnMain fetch keeps a full clone full and origin/main connected to
     fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 });
+
+test('an iPhone-app card closing on an app-repo commit is not refused for app-only paths (BRO-8796)', () => {
+  const pathsOnMain = makePathsOnMain();
+  const app = 'PR-EVIDENCE: merged deployed checked (https://github.com/thomaspryor/BroadwayScorecard-app/commit/abcdef1234567)';
+  assert.equal(recordedCheckCloseCheck({ ...prClose(NEVER_LANDED[0], { commentText: app }), pathsOnMain, nowMs: AFTER }), null);
+  // The same check closing on a Broadwayscore commit is still refused.
+  assert.equal(recordedCheckCloseCheck({ ...prClose(NEVER_LANDED[0]), pathsOnMain, nowMs: AFTER }).blocking, true);
+});

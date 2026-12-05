@@ -388,13 +388,13 @@ function listArg(argv) {
 
 // BRO-8796 (owner choice A, 2026-12-05): the Claude lane may change the iPhone app's code.
 const APP_REPO_INSTRUCTIONS = (id) => [
-  'This is an iPhone-app card: work in the app repo instead of a Broadwayscore worktree (steps 4 and 5 change; claim, VERIFY and closing stay).',
-  'Call add_repo with owner "thomaspryor", repo "BroadwayScorecard-app", access "push", clone it as its result says, then call register_repo_root.',
-  "Read that repo's CLAUDE.md and follow it: main branch only, its four test steps before every commit (typecheck, lint + lint:design, npm test, expo export), push main, wait for its ci.yml run, then ship as its rule 1b says.",
-  "The card's VERIFY line only arms the card here; it closes on the app commit's PR-EVIDENCE below.",
+  'This is an iPhone-app card: steps 3 to 5 happen in the app repo, never in Broadwayscore (claim and closing stay).',
+  'The worker session has it attached with push access: its checkout is /home/user/BroadwayScorecard-app (ls /home/user if the case differs). Do not call add_repo; if no checkout exists, pause the card saying the app repo is not attached.',
+  "Run the card's VERIFY and the already-fixed check of step 3 inside that checkout (a check like npx tsc passes in Broadwayscore and proves nothing about the app).",
+  "Then read the app repo's CLAUDE.md and follow it: main branch only, its four test steps before every commit (typecheck, lint + lint:design, npm test, expo export), push main, wait for its ci.yml run, then ship as its rule 1b says.",
   `Put ${id} in the app commit message (the Done gate checks the commit names the card).`,
-  `Close with: node scripts/linear-brain.js update ${id} --state Done --comment "<Outcome>\n\nPR-EVIDENCE: merged deployed checked (https://github.com/thomaspryor/BroadwayScorecard-app/commit/<sha>)".`,
-  'If add_repo or the push is refused, pause the card with that exact refusal; do not retry.',
+  `Close with: node scripts/linear-brain.js update ${id} --state Done --comment "<Outcome>\n\nPR-EVIDENCE: merged deployed checked (https://github.com/thomaspryor/BroadwayScorecard-app/commit/<sha>)". Skip step 6's Codex cross-check (it reads only Broadwayscore).`,
+  'A bad app commit is undone with git revert on the app main, pushed the same way.',
 ].join(' ');
 
 function pickJson(chosen, nowMs, verifyCommand, isStartNow, modelOf) {

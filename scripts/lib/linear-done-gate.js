@@ -299,12 +299,16 @@ function addWarning(result, w) {
 // rolls that back. Fails open: no verifier wired, a git error or no recorded check means no finding.
 const CHECK_ON_MAIN_BLOCKING_FROM = '2026-11-25';
 
+const APP_REPO_EVIDENCE_RE = /PR-EVIDENCE:[^\n]*github\.com\/thomaspryor\/broadwayscorecard-app\/commit\/[0-9a-f]{7,40}/i;
+
 function recordedCheckCloseCheck({ description = '', commentText = '', existingComments = [], pathsOnMain, nowMs = Date.now(), env = process.env } = {}) {
   if (typeof pathsOnMain !== 'function') return null;
   try {
     const comments = [...(Array.isArray(existingComments) ? existingComments : []), commentText].filter(Boolean);
     const rec = evaluateDoneTransition({ prRef: null, notes: description, comments });
     if (!rec || rec.verdict !== VERDICTS.VERIFY_CMD_RECORDED || !rec.cmd) return null;
+    // BRO-8796: an iPhone-app card closes on an app-repo commit; its check names app paths, never on Broadwayscore main.
+    if (APP_REPO_EVIDENCE_RE.test(commentText)) return null;
     const found = pathsOnMain(rec.cmd);
     const missing = found && Array.isArray(found.missing) ? found.missing : [];
     if (!missing.length) return null;
