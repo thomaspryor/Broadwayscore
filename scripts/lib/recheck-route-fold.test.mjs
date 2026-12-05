@@ -16,7 +16,7 @@ const { alertKeyDupes } = require('./board-targets.js');
 
 const NOW = Date.parse('2026-12-06T08:00:00Z');
 // Synthetic real-fail rows (no env cause): the shared fixture is mostly credential-withheld rows.
-const rows = [1, 2, 3, 4, 5, 6].map((n) => ({ cardId: `BRO-90${n}`, name: `card ${n}`, ts: '2026-12-04T00:00:00Z', status: 'fail', verifyCmd: `node --test scripts/lib/x${n}.test.mjs`, detail: `AssertionError: boom ${n}` }));
+const rows = [1, 2, 3, 4, 5, 6, 7].map((n) => ({ cardId: `BRO-90${n}`, name: `card ${n}`, ts: '2026-12-04T00:00:00Z', status: 'fail', verifyCmd: `node --test scripts/lib/x${n}.test.mjs`, detail: `AssertionError: boom ${n}` }));
 
 const footer = '\n\nFiled by: acceptance-recheck (kind: recheck-batch)';
 const batchA = buildRouteBatch({ rows: rows.slice(0, 2), ledgerEntries: [], now: NOW - 86400000, tsxTests: new Set(), sha: 'a'.repeat(40) });
@@ -78,6 +78,14 @@ test('routeRealFailures (real function): appends when a free card exists, files 
     assert.equal(r1.identifier, 'BRO-2');
     assert.deepEqual(fileCalls, []);
     assert.deepEqual(writes, ['u:BRO-2', 'c:BRO-2']);
+    // two free batch cards: the older folds into the newest before routing
+    const marks = [];
+    const older = issue('BRO-7', batchA, { createdAt: '2026-12-01T00:00:00Z' });
+    const newer = issue('BRO-8', batchB, { createdAt: '2026-12-04T00:00:00Z' });
+    const r0 = await routeRealFailures({ runId: 'fold-test-0', results: mkRows(6, 7), handedOff: [], env, now: NOW, file: fileNew, ledgerPath, openIssues: [older, newer], fold: { ...deps, markDuplicate: async (d, k) => marks.push(`${d}->${k}`) } });
+    assert.deepEqual(marks, ['BRO-7->BRO-8']);
+    assert.equal(r0.identifier, 'BRO-8');
+    writes.length = 0; writes.push('u:BRO-2', 'c:BRO-2');
     // the only open batch card is being worked: file new
     const working = issue('BRO-3', batchA, { state: 'In Progress' });
     const r2 = await routeRealFailures({ runId: 'fold-test-2', results: mkRows(0, 2), handedOff: [], env, now: NOW, file: fileNew, ledgerPath, openIssues: [working], fold: deps });
@@ -90,7 +98,7 @@ test('routeRealFailures (real function): appends when a free card exists, files 
     const r4 = await routeRealFailures({ runId: 'fold-test-4', results: mkRows(4, 6), handedOff: [], env, now: NOW, file: fileNew, ledgerPath, openIssues: [free], fold: deps });
     assert.equal(r4, null);
     const entries = fs.readFileSync(ledgerPath, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)).filter((e) => String(e.runId).startsWith('fold-test-'));
-    assert.deepEqual(entries.filter((e) => e.event === 'recheck-route').map((e) => [e.runId, e.filed, e.identifier]), [['fold-test-1', true, 'BRO-2'], ['fold-test-2', true, 'BRO-NEW'], ['fold-test-3', true, 'BRO-NEW']]);
+    assert.deepEqual(entries.filter((e) => e.event === 'recheck-route').map((e) => [e.runId, e.filed, e.identifier]), [['fold-test-1', true, 'BRO-2'], ['fold-test-0', true, 'BRO-8'], ['fold-test-2', true, 'BRO-NEW'], ['fold-test-3', true, 'BRO-NEW']]);
   } finally {
     fs.rmSync(path.dirname(ledgerPath), { recursive: true, force: true });
   }

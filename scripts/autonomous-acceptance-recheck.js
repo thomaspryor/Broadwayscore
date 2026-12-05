@@ -67,7 +67,7 @@ const { decideHandoff, handoffCard } = require('./lib/recheck-handoff.js');
 const { decideLevelRule } = require('./lib/recheck-level-rules.js');
 const reopenLib = require('./lib/recheck-reopen.js');
 const { earliestPassFor } = require('./lib/recheck-earliest-pass.js');
-const { pickFoldTarget, appendRouteBatch } = require('./lib/recheck-route-fold.js');
+const { pickFoldTarget, appendRouteBatch, foldExistingBatches, classifyBatchCards } = require('./lib/recheck-route-fold.js');
 const { routeMode, heldForOwner, buildRouteBatch, fileRouteBatch, buildCoverIndex, coveredBy, selectRewatchTargets, refreshRewatchTargets, MAX_REWATCH } = require('./lib/recheck-route.js');
 const { verifiabilityForCard } = require('./lib/autonomous-recheck-core.js');
 const { mapIssueToCard } = require('./lib/linear-recheck-source.js');
@@ -212,6 +212,12 @@ function enforcementState(cfg, entries) {
 // routed before) go to ONE worker card. Shadow until RECHECK_ROUTE_FROM: the
 // ledger row says what it would have filed. Never throws: routing is a side
 // channel and must not cost the night's summary row.
+// BRO-8811: close a folded batch card as a Duplicate through linear-brain (its gates and comment path).
+async function markBatchDuplicate(dup, keep, comment) {
+  const r = require('child_process').spawnSync('node', [path.join(__dirname, 'linear-brain.js'), 'update', dup, '--state', 'Duplicate', '--duplicate-of', keep, '--comment', comment], { encoding: 'utf8', timeout: 90000 });
+  if (r.status !== 0) throw new Error(`mark ${dup} duplicate failed: ${(r.stderr || '').trim().split('\n').pop()}`);
+}
+
 async function routeRealFailures({ runId, results, handedOff, held = [], sha = null, env = process.env, now = Date.now(), file = fileRouteBatch, coverIndex = null, maxBatches = 1, openIssues = null, append = appendRouteBatch, fold = null, ledgerPath = RECHECK_LEDGER_PATH } = {}) {
   try {
     const mode = routeMode({ env, now });
@@ -222,6 +228,14 @@ async function routeRealFailures({ runId, results, handedOff, held = [], sha = n
     // BRO-7557: a backlog sweep can fail more cards than one batch holds; each filed batch's cards
     // join the hand-off list so the next pass builds the next batch from the rest.
     const done = [...(handedOff || [])];
+    // BRO-8811: self-heal. Free batch cards older runs left behind fold into the newest one, so the
+    // board never keeps two open recheck cards. Failure here must not cost the night's routing.
+    if (mode.mode === 'live' && fold && fold.markDuplicate && Array.isArray(openIssues) && classifyBatchCards(openIssues, now).free.length > 1) {
+      try {
+        const r = await foldExistingBatches({ openIssues, deps: fold, markDuplicate: fold.markDuplicate, now });
+        console.error(`[recheck] folded ${(r.done || []).length} older batch card(s) into ${r.survivor && r.survivor.identifier}`);
+      } catch (err) { console.error(`[recheck] batch fold skipped: ${String(err && err.message || err).slice(0, 160)}`); }
+    }
     let last = null;
     for (let i = 0; i < Math.max(1, maxBatches); i++) {
       const batch = buildRouteBatch({ rows, handedOff: done, held, sha, ledgerEntries: ledger.readEntries(ledgerPath).entries || [], now, coverIndex });
@@ -743,7 +757,7 @@ async function main(argv = process.argv.slice(2)) {
 
   // BRO-8403: same hold rule decideHandoff applies, so an owner-blocked Paused card is never routed.
   const held = heldForOwner(results, cardsById);
-  await routeRealFailures({ runId, results, handedOff: [...handedOff, ...reopened, ...parked, ...queued], held, sha: (checkout && checkout.sha) || null, coverIndex, openIssues, fold: { createComment: linearClient.createComment, updateIssue: linearClient.updateIssue, getIssue: linearClient.getIssue }, maxBatches: args.backlog ? 3 : 1 });
+  await routeRealFailures({ runId, results, handedOff: [...handedOff, ...reopened, ...parked, ...queued], held, sha: (checkout && checkout.sha) || null, coverIndex, openIssues, fold: { createComment: linearClient.createComment, updateIssue: linearClient.updateIssue, getIssue: linearClient.getIssue, markDuplicate: markBatchDuplicate }, maxBatches: args.backlog ? 3 : 1 });
 
   const counts = summarize(results, { noCriteria: dropped.length });
   const couldNotRun = results.filter((x) => !x.skip && x.envCause).length;
