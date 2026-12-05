@@ -42,14 +42,22 @@ test('real detect-route graph stays under the function size budget (when data is
     ignore: [...excludes, 'node_modules/**'],
   });
   let total = 0;
+  // BRO-8344: the failure message names the biggest traced paths (two segments deep), so a
+  // red run says WHICH tree leaked instead of only "668MB".
+  const bySize = new Map();
   for (const f of fileList) {
     try {
       const st = statSync(join(ROOT, f));
-      if (st.isFile()) total += st.size;
+      if (st.isFile()) {
+        total += st.size;
+        const key = f.split('/').slice(0, 2).join('/');
+        bySize.set(key, (bySize.get(key) || 0) + st.size);
+      }
     } catch { /* file vanished or unreadable */ }
   }
+  const top = [...bySize].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k} ${(v / 1e6).toFixed(0)}MB`).join(', ');
   const mb = total / 1e6;
   // Vercel's hard limit is 250MB uncompressed including node_modules; the
   // repo-file part of this graph measured 138MB on 2026-11-23 after the fix.
-  assert.ok(mb < 200, `detect route traces ${mb.toFixed(0)}MB of repo files (budget 200MB); a data/ tree is leaking in`);
+  assert.ok(mb < 200, `detect route traces ${mb.toFixed(0)}MB of repo files (budget 200MB); a data/ tree is leaking in. Largest: ${top}`);
 });
