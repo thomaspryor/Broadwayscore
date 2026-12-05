@@ -1,0 +1,50 @@
+{
+  "submittedAt": "2026-12-05T03:46:45.966Z",
+  "itemCount": 5,
+  "claudeBatchId": "msgbatch_01UHJXJhP7bx35563mUjyGRt",
+  "openaiBatchId": "batch_6b1389219ba88190a63a560d13b497f9",
+  "geminiBatchId": "batches/7pl79va6ies7zz9hdf4gjka1t7xxnjt8vq75",
+  "manifest": [
+    {
+      "index": 0,
+      "showId": "glengarry-glen-ross-2025",
+      "outletId": "theater-life",
+      "filePath": "data/review-texts/glengarry-glen-ross-2025/theater-life--david-sheward.json",
+      "inputHash": "c0a8f9daf77bb61280e00d4ee65b1bf7"
+    },
+    {
+      "index": 1,
+      "showId": "deep-blue-sound-off-broadway-2025",
+      "outletId": "theater-life",
+      "filePath": "data/review-texts/deep-blue-sound-off-broadway-2025/theater-life--david-sheward.json",
+      "inputHash": "b78d6b913575a203eadddd38e338530e"
+    },
+    {
+      "index": 2,
+      "showId": "sweetee-off-broadway-2017",
+      "outletId": "broadway-blog",
+      "filePath": "data/review-texts/sweetee-off-broadway-2017/broadway-blog--samuel-l-leiter.json",
+      "inputHash": "d33138e03716f759d2ba426746e45b08"
+    },
+    {
+      "index": 3,
+      "showId": "the-other-place-2013",
+      "outletId": "nydailynews",
+      "filePath": "data/review-texts/the-other-place-2013/nydailynews--joe-dziemianowicz.json",
+      "inputHash": "2801d5d655661e281115bf8d358d40f9"
+    },
+    {
+      "index": 4,
+      "showId": "promises-promises-2010",
+      "outletId": "hollywood-reporter",
+      "filePath": "data/review-texts/promises-promises-2010/hollywood-reporter--frank-scheck.json",
+      "inputHash": "4001009fed76d7fc2e9c41dd5230acd8"
+    }
+  ],
+  "models": {
+    "claude": "claude-sonnet-4-6",
+    "openai": "gpt-5.6-luna",
+    "gemini": "gemini-3.5-flash-lite"
+  },
+  "promptVersion": "5.4.0"
+}
