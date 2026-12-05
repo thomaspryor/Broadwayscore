@@ -1,24 +1,5 @@
 [
   {
-    "recordedAt": "2026-12-02T15:12:54.966Z",
-    "showId": "a-christmas-carol-west-end-2026",
-    "newFile": "thestage--rachel-halliburton.json",
-    "ok": false,
-    "file": "thestage--unknown.json",
-    "reason": "stale-flag-on-existing-file",
-    "detail": {
-      "existingUrl": null,
-      "existingFlags": {
-        "wrongProduction": true,
-        "wrongShow": false,
-        "wrongProductionAutoCleared": false
-      },
-      "existingPublishDate": null,
-      "incomingUrl": "https://www.thestage.co.uk/reviews/a-christmas-carol-review-jack-thorne-matthew-warchus-old-vic-london-dickens-owen-teale",
-      "incomingPublishDate": null
-    }
-  },
-  {
     "recordedAt": "2026-12-02T15:12:55.163Z",
     "showId": "a-christmas-carol-west-end-2026",
     "newFile": "times-uk--rachel-halliburton.json",
@@ -9464,6 +9445,25 @@
       },
       "existingPublishDate": "2026-09-22",
       "incomingUrl": "https://www.whatsonstage.com/news/review-nine-night-national-theatre_46445/",
+      "incomingPublishDate": null
+    }
+  },
+  {
+    "recordedAt": "2026-12-05T18:23:07.076Z",
+    "showId": "pinocchio-globe-off-west-end-2026",
+    "newFile": "thestage--unknown.json",
+    "ok": false,
+    "file": "thestage--fergus-morgan.json",
+    "reason": "stale-flag-on-existing-file",
+    "detail": {
+      "existingUrl": "https://www.thestage.co.uk/reviews/pinocchio-review-kings-theatre-edinburgh",
+      "existingFlags": {
+        "wrongProduction": true,
+        "wrongShow": false,
+        "wrongProductionAutoCleared": false
+      },
+      "existingPublishDate": "2026-12-02",
+      "incomingUrl": "https://www.thestage.co.uk/reviews/pinocchio-review-globe-theatre-shakespeares-globe-london",
       "incomingPublishDate": null
     }
   }
