@@ -1,31 +1,31 @@
 {
-  "updatedAt": "2026-12-05T01:51:35.860Z",
-  "processed": 21,
-  "failed": 4,
-  "successRate": "84.0%",
+  "updatedAt": "2026-12-05T02:07:50.021Z",
+  "processed": 1,
+  "failed": 6,
+  "successRate": "14.3%",
   "tierBreakdown": {
-    "playwright": 19,
+    "playwright": 0,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 1,
     "directCookies": 0,
     "scrapingdog": 2,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 3,
+    "brightdata": 1,
+    "archiveToday": 1,
     "archive": 0
   },
   "browserbaseSessions": 1,
   "recentActivity": [
     {
-      "t": "2026-12-05T01:43:40.786Z",
+      "t": "2026-12-05T02:07:39.963Z",
       "event": "bb-session",
-      "session": "71d02d39",
-      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+      "session": "ab30ab83",
+      "url": "https://www.washingtonpost.com/entertainment/theater/2026/12/02/cult-love-round-"
     },
     {
-      "t": "2026-12-05T01:43:41.160Z",
+      "t": "2026-12-05T02:07:40.867Z",
       "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
+      "domain": "washingtonpost.com"
     }
   ]
 }
