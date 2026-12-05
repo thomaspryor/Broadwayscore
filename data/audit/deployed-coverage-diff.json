@@ -1,83 +1,30 @@
 {
-  "generatedAt": "2026-12-05T19:35:53.567Z",
+  "generatedAt": "2026-12-05T19:55:29.254Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 377,
-  "clean": 374,
-  "defective": 3,
+  "clean": 376,
+  "defective": 1,
   "byType": {
-    "missing-from-prod": 3,
-    "score-drift": 3
+    "score-drift": 1
   },
   "shows": [
     {
-      "showId": "lear-off-west-end-2026",
-      "title": "Lear",
-      "openingDate": "2026-12-01",
+      "showId": "all-the-world-regional-2026",
+      "title": "All the World",
+      "openingDate": "2026-11-20",
       "ok": false,
       "defects": [
         {
-          "type": "missing-from-prod",
-          "detail": "2 scored outlet(s) absent from the deployed payload: financialtimes, times-uk"
-        },
-        {
           "type": "score-drift",
-          "detail": "deployed cs 86.51 vs local 87.4 (Δ0.89)"
+          "detail": "deployed cs 81.87 vs local 82.12 (Δ0.25)"
         }
       ],
-      "missingFromProd": [
-        "financialtimes",
-        "times-uk"
-      ],
-      "localCount": 31,
-      "deployedCount": 29,
-      "firstDefectAt": "2026-12-05T19:35:49.627Z"
-    },
-    {
-      "showId": "the-snowman-off-west-end-2026",
-      "title": "The Snowman",
-      "openingDate": "2026-11-28",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: daily-mail"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 81.94 vs local 82.43 (Δ0.49)"
-        }
-      ],
-      "missingFromProd": [
-        "daily-mail"
-      ],
-      "localCount": 15,
+      "missingFromProd": [],
+      "localCount": 14,
       "deployedCount": 14,
-      "firstDefectAt": "2026-12-05T19:35:49.627Z"
-    },
-    {
-      "showId": "global-majority-off-west-end-2026",
-      "title": "Global Majority",
-      "openingDate": "2026-11-25",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "2 scored outlet(s) absent from the deployed payload: financialtimes, times-uk"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 56.64 vs local 56.22 (Δ0.42)"
-        }
-      ],
-      "missingFromProd": [
-        "financialtimes",
-        "times-uk"
-      ],
-      "localCount": 15,
-      "deployedCount": 13,
-      "firstDefectAt": "2026-12-05T19:35:49.627Z"
+      "firstDefectAt": "2026-12-05T19:55:21.527Z"
     }
   ],
   "persistentDefective": 0,
