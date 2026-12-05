@@ -77,6 +77,7 @@ const {
   deriveQualifyingOutlets,
   mergeAlwaysOnOutlets,
   parseRssFeed,
+  feedItemCritic,
   looksLikeFeed,
   looksLikeSitemap,
   parseWpApiPosts,
@@ -634,7 +635,7 @@ function alreadyFiled(showId, outletId, url) {
   return existingUrl === url || (!!existingUrl && normalizeUrl(existingUrl) === normalizeUrl(url));
 }
 
-function createStub(showId, outletId, outletDisplayName, url, headline, publishDate, isMultiShow, nytCriticsPick, dryRun) {
+function createStub(showId, outletId, outletDisplayName, url, headline, publishDate, isMultiShow, nytCriticsPick, dryRun, criticName = null) {
   // Route through the shared writer so the cross-market/same-title classifier
   // (classifyMarketRouting in market-routing.js) runs on every poller stub.
   // Without this the poller can file an article under the wrong production of
@@ -648,7 +649,8 @@ function createStub(showId, outletId, outletDisplayName, url, headline, publishD
   const result = createOrMergeReviewFile(showId, {
     outletId,
     outlet: outletDisplayName,
-    criticName: 'Unknown',
+    // BRO-7471: the feed's own byline when the outlet's feed carries one (feedItemCritic), else Unknown.
+    criticName: criticName || 'Unknown',
     url,
     source: 'outlet-listing-poller',
     publishDate: publishDate || null,
@@ -1330,7 +1332,7 @@ async function main() {
     // --- Match each article to shows ---
     let outletNewStubs = 0;
 
-    for (const { url, headline, publishDate, description, viaSerp: itemViaSerp, viaCensus, notReviewsOnly } of articles) {
+    for (const { url, headline, publishDate, description, author, viaSerp: itemViaSerp, viaCensus, notReviewsOnly } of articles) {
       // Census items run report-only unless CENSUS_LISTING_WRITE=1: dry writer, plain fetches, no cache writes.
       const { censusDry, itemDry } = censusListing.censusItemMode({ viaCensus, censusWrite, dryRun: opts.dryRun, added: censusStats.added, maxAdds: CENSUS_MAX_ADDS });
       const showPool = viaCensus ? censusShows : (win ? ow.poolForOutlet(outletId, activeShows, lateShows) : feedPool);
@@ -1414,7 +1416,9 @@ async function main() {
         const showMode = viaCensus
           ? censusListing.censusItemMode({ viaCensus, censusWrite, dryRun: opts.dryRun, added: censusStats.added, maxAdds: CENSUS_MAX_ADDS })
           : { censusDry, itemDry };
-        const result = createStub(show.id, outletId, displayName, url, headline, stubDate, isMultiShow, nytCriticsPick, showMode.itemDry);
+        // BRO-7471: a cross-show article names one critic too; SERP/census items carry no byline (null → Unknown).
+        const feedCritic = fromFeed && !viaCensus ? feedItemCritic(outletId, { description, author }) : null;
+        const result = createStub(show.id, outletId, displayName, url, headline, stubDate, isMultiShow, nytCriticsPick, showMode.itemDry, feedCritic);
         if (viaCensus && result && result.action === 'new') {
           console.log(`  CENSUS ${!showMode.itemDry ? 'added' : 'would-add'}: ${show.id} / ${outletId}: ${url}`);
           if (!showMode.itemDry) censusStats.added++; else censusStats.wouldAdd++;

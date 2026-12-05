@@ -900,7 +900,8 @@ function parseRssFeed(xml, cutoff) {
     const pubDate = parseFeedDate(dateMatch);
     if (pubDate && pubDate < cutoff) continue;
     if (!url.startsWith('http')) continue;
-    items.push({ url, headline, publishDate: pubDate ? publishedStampToLocalDate(pubDate, url) : null, description: feedText(body, ['description']) });
+    const author = feedText(body, ['dc:creator', 'author']) || null; // BRO-7471: read by feedItemCritic for allow-listed outlets only
+    items.push({ url, headline, publishDate: pubDate ? publishedStampToLocalDate(pubDate, url) : null, description: feedText(body, ['description']), author });
   }
 
   // Atom entries
@@ -918,10 +919,53 @@ function parseRssFeed(xml, cutoff) {
     const pubDate = parseFeedDate(dateMatch);
     if (pubDate && pubDate < cutoff) continue;
     if (!url.startsWith('http')) continue;
-    items.push({ url, headline, publishDate: pubDate ? publishedStampToLocalDate(pubDate, url) : null, description: feedText(body, ['summary']) });
+    const author = feedText(body, ['name', 'dc:creator']) || null; // Atom <author><name>
+    items.push({ url, headline, publishDate: pubDate ? publishedStampToLocalDate(pubDate, url) : null, description: feedText(body, ['summary']), author });
   }
 
   return items;
+}
+
+// BRO-7471: where a feed item names the critic. The poller filed every feed stub as critic "Unknown", so
+// it landed on <outlet>--unknown.json; when that slot already held a flagged record (a promo or news piece
+// rejected as not_a_review) the writer refused the real review (flagged-filename-collision). The Afronauts'
+// WhatsOnStage review (2026-11-24) was refused that way at 12:51 and the sweep filed it at 13:33.
+//   'description-pipe': WhatsOnStage's dc:creator is the uploader ("tomm", "awood"); the critic opens the
+//                       description: "Sarah Crompton| Chris Fung's thriller ... ||London|tags".
+//   'dc-creator':       the feed author IS the critic. Only outlets whose dc:creator matched the stored
+//                       criticName on every known review (>=5, 0 mismatches, 2026-12-05 check over the live
+//                       feeds vs reviews.json). Feeds that carry an editor, an uploader or the outlet name
+//                       (theater-life, theatreandtonic, all-that-dazzles-uk, thereviewshub, the-recs) are
+//                       left out on purpose: a wrong name on a review is worse than "Unknown".
+const FEED_BYLINE_SOURCES = Object.freeze({
+  whatsonstage: 'description-pipe',
+  'afridiziak-theatre-news': 'dc-creator', 'city-am': 'dc-creator', culturesauce: 'dc-creator',
+  'exeunt-magazine': 'dc-creator', 'josh-at-the-movies': 'dc-creator', liamodell: 'dc-creator',
+  'new-york-notebook': 'dc-creator', nypost: 'dc-creator', 'off-off-online': 'dc-creator',
+  onceaweektheatre: 'dc-creator', 'one-minute-critic': 'dc-creator', 'pages-on-stages': 'dc-creator',
+  pinkprincetheatre: 'dc-creator', reviewsgate: 'dc-creator', stageandcinema: 'dc-creator',
+  theartsdispatch: 'dc-creator', 'theatre-vibe': 'dc-creator', thewrap: 'dc-creator',
+  unmissabletheatre: 'dc-creator', viewfromthegods: 'dc-creator',
+});
+
+/**
+ * PURE. The critic a feed item names, or null (the caller files "Unknown" as before).
+ * Only for outlets in FEED_BYLINE_SOURCES, and only a name that reads as a person.
+ */
+function feedItemCritic(outletId, item) {
+  const how = FEED_BYLINE_SOURCES[outletId];
+  if (!how || !item) return null;
+  let raw = null;
+  if (how === 'description-pipe') {
+    const m = String(item.description || '').match(/^\s*([^|]{3,60}?)\s*\|/);
+    raw = m ? m[1] : null;
+  } else if (how === 'dc-creator') {
+    raw = item.author || null;
+  }
+  if (!raw) return null;
+  const { isPlausiblePersonName, isJunkCriticName } = require('./byline-recovery');
+  const name = String(raw).replace(/\s+/g, ' ').trim();
+  return isPlausiblePersonName(name) && !isJunkCriticName(name) ? name : null;
 }
 
 /**
@@ -1163,6 +1207,8 @@ function isFeedStale({ newestFiltered, filteredCount, newestAny = null, oldestAn
 }
 
 module.exports = {
+  FEED_BYLINE_SOURCES,
+  feedItemCritic,
   headlineOnlyInCompound,
   publishedInRunWindow,
   OUTLET_FEED_HEALTH_REL,

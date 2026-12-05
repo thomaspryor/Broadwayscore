@@ -66,10 +66,16 @@ function windowDaysFor(category) {
 const UNDATED_PRESS_NIGHT_DAYS = Object.freeze({ 'off-west-end': 10, 'west-end': 17, 'off-broadway': 19, broadway: 30 });
 const UNDATED_STATUSES = new Set(['previews', 'open']);
 
-/** UTC day the window counts from, and the extra days it allows: openingDate, else (running, undated) previewsStartDate. */
+/** UTC day the window counts from, and the extra days it allows: openingDate, else (running, undated) previewsStartDate.
+ *  BRO-7471: an openingDate equal to previewsStartDate is read as undated. It is usually the previews date
+ *  copied in as a placeholder: Nine Night (Kiln, previews 2026-11-12, press night 2026-11-20) carried
+ *  openingDate 2026-11-12 on 2026-11-23, so the window runs after its WhatsOnStage review went up (14:23)
+ *  left it out of the pool and the sweep filed it at 17:19. A show that really opens on its first night
+ *  keeps the same start day and only gets the undated allowance on top. */
 function windowAnchor(s) {
   const d = utcDay(s.openingDate);
-  if (d !== null) return { day: d, extra: 0 };
+  const placeholder = d !== null && s.previewsStartDate && utcDay(s.previewsStartDate) === d;
+  if (d !== null && !(placeholder && UNDATED_STATUSES.has(s.status))) return { day: d, extra: 0 };
   if (!UNDATED_STATUSES.has(s.status)) return null;
   const p = utcDay(s.previewsStartDate);
   return p === null ? null : { day: p, extra: UNDATED_PRESS_NIGHT_DAYS[s.category] ?? WINDOW_DAYS_PAST };
