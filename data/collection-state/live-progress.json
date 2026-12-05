@@ -1,19 +1,71 @@
 {
-  "updatedAt": "2026-12-05T19:14:24.035Z",
-  "processed": 43,
-  "failed": 37,
-  "successRate": "53.8%",
+  "updatedAt": "2026-12-05T19:19:48.464Z",
+  "processed": 168,
+  "failed": 4,
+  "successRate": "97.7%",
   "tierBreakdown": {
-    "playwright": 32,
+    "playwright": 101,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 11,
+    "scrapingdog": 29,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 3,
-    "archive": 7
+    "brightdata": 9,
+    "archiveToday": 29,
+    "archive": 54
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 1,
+  "recentActivity": [
+    {
+      "t": "2026-12-05T17:50:43.488Z",
+      "event": "bb-session",
+      "session": "52086d75",
+      "url": "https://bachtrack.com/de_DE/review-samson-dalila-hilley-akhmetshina-metropolitan"
+    },
+    {
+      "t": "2026-12-05T18:12:23.979Z",
+      "event": "bb-session",
+      "session": "308710fd",
+      "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2026-12-05T18:15:26.860Z",
+      "event": "bb-session",
+      "session": "d7fcbbbc",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-05T18:15:27.780Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-05T18:21:37.580Z",
+      "event": "bb-session",
+      "session": "5c6acbc3",
+      "url": "https://www.nytimes.com/2026/04/01/arts/music/tristan-und-isolde-met-opera.html"
+    },
+    {
+      "t": "2026-12-05T18:21:38.478Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-05T18:54:23.227Z",
+      "event": "bb-session",
+      "session": "4fb6ad6c",
+      "url": "https://bachtrack.com/de_DE/review-samson-dalila-hilley-akhmetshina-metropolitan"
+    },
+    {
+      "t": "2026-12-05T19:11:47.462Z",
+      "event": "bb-session",
+      "session": "b88970b5",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-05T19:11:48.137Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }
