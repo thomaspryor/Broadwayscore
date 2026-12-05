@@ -22,6 +22,7 @@ function latestStatus() {
 }
 
 async function main(argv = process.argv.slice(2)) {
+  if (argv.includes('--help') || argv.includes('-h')) { console.log('Usage: node scripts/fold-recheck-batches.js [--apply]\nFolds open Recheck cards (N done claims no longer hold on main) into one. Dry run unless --apply.'); return null; }
   const apply = argv.includes('--apply');
   const latest = latestStatus();
   // Only a recheck row that PASSED counts as fixed; no row or an env-cause row keeps the item.
