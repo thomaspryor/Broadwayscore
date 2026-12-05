@@ -32,6 +32,7 @@ import {
   computeGrossTrend,
   trailingAverageGross,
   getHealthTier,
+  healthWindowAverage,
   summarizeCapital,
   isExcludedFromSeasonStats,
   isRunningStatus,
@@ -80,6 +81,7 @@ import {
   makeStaticCostProvider,
   reconcileWithAtRisk,
   staleInputReasons,
+  statusWindowGrosses,
   v2CostBasis,
   type CostProvider,
   type V2CostBasis,
@@ -1117,7 +1119,7 @@ function toCommercialShowRow(slug: string, show: RawShow, data: ShowCommercial):
     weeklyCapacity: running ? positiveOrNull(grossData?.thisWeek?.capacity) : null,
     weeklyAtp: running ? positiveOrNull(grossData?.thisWeek?.atp) : null,
     weeklyCost: data.weeklyRunningCost || null,
-    healthTier: getHealthTier({ status: show.status, avgGross: trailingAverageGross(getRecentGrosses(slug, 4)), breakEven: getBreakEven(data) }),
+    healthTier: getHealthTier({ status: show.status, avgGross: healthWindowAverage(statusWindowGrosses(healthWeeks(show, data))), breakEven: getBreakEven(data) }),
     weeklyCostIsEstimate: isEstimatedRunningCost(data),
     weeklyCostBasis: data.weeklyRunningCostBasis ?? null,
     nonprofitOrg: getNonprofitProducer(data),
@@ -1279,6 +1281,12 @@ function productionWeeks(show: RawShow): WeekRow[] {
     });
   }
   return rows;
+}
+
+/** The weeks behind the /biz health tier: this production's commercial weeks, the same rows the status uses (BRO-825). */
+function healthWeeks(show: RawShow, data: ShowCommercial): WeekRow[] {
+  const weeks = productionWeeks(show);
+  return commercialRunWeeks(data, weeks) ?? weeks;
 }
 
 function isNonprofitRecord(data: ShowCommercial): boolean {

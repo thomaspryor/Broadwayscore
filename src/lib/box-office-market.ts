@@ -67,13 +67,17 @@ export interface MarketFill {
   lastWeekPct: number | null;
 }
 
-/** Seat-weighted fill among reporting Broadway shows with both figures. */
+/**
+ * Seat-weighted fill among reporting Broadway shows with both figures. Zero
+ * attendance beside a gross is a scrape gap (audit-grosses-data flags it), so
+ * that row is left out rather than counted as empty seats.
+ */
 export function marketFill(input: MarketInput, week: string): MarketFill | null {
   const fillFor = (date: string) => {
     let attendance = 0, seats = 0, shows = 0;
     for (const [slug, row] of Object.entries(input.weeks[date] ?? {})) {
       if (!isBroadwaySlug(input, slug) || !isReported(row) ||
-          row.attendance == null || !Number.isFinite(row.attendance) || row.attendance < 0 ||
+          row.attendance == null || !Number.isFinite(row.attendance) || row.attendance <= 0 ||
           row.seatsOffered == null || !Number.isFinite(row.seatsOffered) || row.seatsOffered <= 0) continue;
       attendance += row.attendance;
       seats += row.seatsOffered;

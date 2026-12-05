@@ -47,6 +47,7 @@ test('marketFill weights attendance by seats, skips incomplete rows and compares
       a: row(100, { attendance: 90, seatsOffered: 100 }),
       b: row(100, { attendance: 100, seatsOffered: 200 }),
       missing: row(100, { attendance: null }),
+      zeroAttendance: row(100, { attendance: 0, seatsOffered: 500 }),
       dark: row(0, { attendance: 900, seatsOffered: 1000 }),
       west: row(100, { attendance: 100, seatsOffered: 100 }),
     },
