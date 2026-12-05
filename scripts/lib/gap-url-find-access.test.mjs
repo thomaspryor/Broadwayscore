@@ -16,8 +16,8 @@ test('isConnectRefused reads the fetch cause chain', () => {
 });
 
 test('IA S3 keys become an Authorization: LOW header; none without keys', () => {
-  assert.deepEqual(AC.archiveAuthHeaders({}), {});
-  assert.deepEqual(AC.archiveAuthHeaders({ IA_S3_ACCESS_KEY: 'k', IA_S3_SECRET_KEY: 's' }), { Authorization: 'LOW k:s' });
+  assert.deepEqual(AC.archiveRequestHeaders('https://web.archive.org/cdx/search/cdx?url=x', {}, {}), {});
+  assert.deepEqual(AC.archiveRequestHeaders('https://web.archive.org/cdx/search/cdx?url=x', {}, { IA_S3_ACCESS_KEY: 'k', IA_S3_SECRET_KEY: 's' }), { Authorization: 'LOW k:s' });
 });
 
 test('Common Crawl connect-refused: answered via proxy, one in flight, then stays on the proxy; no proxy = typed ip-blocked', async () => {
