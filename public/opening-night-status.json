@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T19:46:07.258Z",
+  "generatedAt": "2026-12-05T20:03:40.673Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -1612,27 +1612,27 @@
       "status": "open",
       "slug": "kilgallen-off-broadway",
       "thumbnail": "/images/shows/kilgallen-off-broadway-2026/thumbnail.webp",
-      "siteScore": 49.77,
-      "liveScore": 50,
-      "scoreDrift": 0.22999999999999687,
+      "siteScore": 54.04,
+      "liveScore": 54,
+      "scoreDrift": -0.03999999999999915,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 7,
+      "total": 8,
       "t1": 0,
-      "t2": 5,
+      "t2": 6,
       "t3": 2,
-      "positive": 1,
+      "positive": 2,
       "mixed": 2,
       "negative": 4,
       "readiness": {
         "ready": false,
         "reasons": [
-          "7/12 total",
+          "8/12 total",
           "T1:0/3",
-          "hi-conf:6/8"
+          "hi-conf:7/8"
         ],
-        "highConfidence": 6,
+        "highConfidence": 7,
         "thresholds": {
           "minReviews": 12,
           "minT1": 3,
@@ -2073,6 +2073,18 @@
           "t2": 5,
           "t3": 2,
           "p": 1,
+          "m": 2,
+          "n": 4,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-05T20:03:40.673Z",
+          "rc": 8,
+          "s": 54.04,
+          "t1": 0,
+          "t2": 6,
+          "t3": 2,
+          "p": 2,
           "m": 2,
           "n": 4,
           "bc": "waiting"
@@ -2916,17 +2928,17 @@
       "status": "open",
       "slug": "cinderella-buttons-undone-off-west-end",
       "thumbnail": "/images/shows/cinderella-buttons-undone-off-west-end-2026/thumbnail.webp",
-      "siteScore": 86.53,
-      "liveScore": 87,
-      "scoreDrift": 0.46999999999999886,
+      "siteScore": 85.94,
+      "liveScore": 86,
+      "scoreDrift": 0.060000000000002274,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 14,
+      "total": 15,
       "t1": 0,
       "t2": 2,
-      "t3": 12,
-      "positive": 14,
+      "t3": 13,
+      "positive": 15,
       "mixed": 0,
       "negative": 0,
       "readiness": {
@@ -2934,7 +2946,7 @@
         "reasons": [
           "T1:0/3"
         ],
-        "highConfidence": 12,
+        "highConfidence": 13,
         "thresholds": {
           "minReviews": 8,
           "minT1": 3,
@@ -3223,6 +3235,18 @@
           "t2": 2,
           "t3": 12,
           "p": 14,
+          "m": 0,
+          "n": 0,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-05T20:03:40.673Z",
+          "rc": 15,
+          "s": 85.94,
+          "t1": 0,
+          "t2": 2,
+          "t3": 13,
+          "p": 15,
           "m": 0,
           "n": 0,
           "bc": "waiting"
