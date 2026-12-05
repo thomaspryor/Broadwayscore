@@ -232,5 +232,36 @@
     "tracked": "BRO-8344",
     "fields": [],
     "queuedAt": "2026-12-05T17:50:25.276Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8796-repin",
+    "title": "Landing blocked: rebase red on land/bro-8796-repin",
+    "description": "land.yml did not land land/bro-8796-repin: the rebase gate went red at 0037a60476. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-8796-repin @ 0037a60476 (origin/land/bro-8796-repin) → origin/main @ 77df932f14 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ 77df932f14: Rebasing (1/1) error: could not apply 0037a60476b... BRO-8796: re-pin dated-past-failed KNOWN_GAPS row from BRO-8797 to BRO-8803 (L3 route rule still in shadow) hint: Resolve all conflicts manually, mark them as resolved wit Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47548202807",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8796-repin"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "0037a60476b23e6ad07e06c83bcb40fb7d6dce72"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47548202807"
+      }
+    ],
+    "queuedAt": "2026-12-05T17:57:33.495Z"
   }
 ]
