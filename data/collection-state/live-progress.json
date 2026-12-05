@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-05T14:48:20.379Z",
-  "processed": 142,
-  "failed": 4,
-  "successRate": "97.3%",
+  "updatedAt": "2026-12-05T15:06:30.635Z",
+  "processed": 192,
+  "failed": 129,
+  "successRate": "59.8%",
   "tierBreakdown": {
-    "playwright": 101,
+    "playwright": 138,
     "amp": 1,
     "browserbase": 3,
     "directCookies": 0,
-    "scrapingdog": 14,
+    "scrapingdog": 17,
     "scrapingbee": 0,
-    "brightdata": 4,
-    "archiveToday": 12,
-    "archive": 29
+    "brightdata": 5,
+    "archiveToday": 14,
+    "archive": 38
   },
-  "browserbaseSessions": 2,
+  "browserbaseSessions": 10,
   "recentActivity": [
     {
       "t": "2026-12-05T13:41:46.319Z",
@@ -68,21 +68,43 @@
       "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
     },
     {
-      "t": "2026-12-05T14:47:12.317Z",
+      "t": "2026-12-05T14:42:28.405Z",
       "event": "bb-session",
-      "session": "d18fd39a",
-      "url": "https://www.thereviewshub.com/26-jack-and-the-beanstalk-hackney-empire-london-2/"
+      "session": "2c87f37f",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
     },
     {
-      "t": "2026-12-05T14:47:32.595Z",
-      "event": "bb-session",
-      "session": "dc1c814e",
-      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
-    },
-    {
-      "t": "2026-12-05T14:47:33.262Z",
+      "t": "2026-12-05T14:42:29.304Z",
       "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
+      "domain": "variety.com"
+    },
+    {
+      "t": "2026-12-05T14:47:09.309Z",
+      "event": "bb-session",
+      "session": "5165c134",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-05T14:47:10.226Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-05T14:47:27.367Z",
+      "event": "bb-session",
+      "session": "b4b51697",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-05T14:47:28.208Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-05T14:59:54.420Z",
+      "event": "bb-session",
+      "session": "8a53dad5",
+      "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
     }
   ]
 }
