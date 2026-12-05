@@ -228,7 +228,11 @@ function analyze(lines) {
         const pre = b.is_error === true && t.match(/^PreToolUse:(\S+) hook error/); // real blocks are is_error; a cat of a log is not
         if (pre) {
           const code = t.match(/\[VE:[A-Z0-9]+\]/);
-          const k = code ? code[0] : /LAND BLOCKED/.test(t) ? 'pre:land-preflight' : /outside a worktree/.test(t) ? 'pre:worktree-enforce' : `pre:${pre[1].split('__').pop()}`;
+          // Only take a script name from the bracketed hook command, never from the error message.
+          const command = t.match(/^PreToolUse:\S+ hook error:\s*\[([^\]\n]+)\]/);
+          const script = command && command[1].match(/(?:^|[\s/])([\w.-]+\.(?:sh|bash|mjs|cjs|js|py))(?=$|[\s'"])/);
+          const tool = pre[1].split('__').pop();
+          const k = code ? code[0] : /LAND BLOCKED/.test(t) ? 'pre:land-preflight' : /outside a worktree/.test(t) ? 'pre:worktree-enforce' : `pre:${tool}${script ? `:${script[1]}` : ''}`;
           out.hookBlocks[k] = (out.hookBlocks[k] || 0) + 1;
         }
       }

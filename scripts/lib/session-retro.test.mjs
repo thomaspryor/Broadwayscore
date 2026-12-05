@@ -176,6 +176,17 @@ test('--json output stays parseable even when the session already has a closed r
   assert.doesNotThrow(() => JSON.parse(out.stdout));
 });
 
+test('PreToolUse identifies the hook script while preserving generic fallbacks', () => {
+  const r = R.analyze([
+    err('PreToolUse:Bash hook error: [bash ~/.claude/hooks/foo-guard.sh]: blocked', '2026-01-01T00:01:00Z'),
+    err('PreToolUse:Bash hook error: [node /repo/hooks/bar.mjs --check]: blocked', '2026-01-01T00:02:00Z'),
+    err('PreToolUse:Bash hook error: [command hook 5]: blocked', '2026-01-01T00:03:00Z'),
+    err('PreToolUse:Bash hook error: blocked', '2026-01-01T00:04:00Z'),
+    err('PreToolUse:Bash hook error: [bash /repo/foo.sh]: [VE:WTX] blocked', '2026-01-01T00:05:00Z'),
+  ]);
+  assert.deepEqual(r.hookBlocks, { 'pre:Bash:foo-guard.sh': 1, 'pre:Bash:bar.mjs': 1, 'pre:Bash': 2, '[VE:WTX]': 1 });
+});
+
 test('PreToolUse blocks count (is_error only), the land preflight is a hook block, git-check stop blocks are labelled (BRO-7701)', () => {
   const stop = (text, t) => ev({ type: 'user', timestamp: t, message: { content: text } });
   const r = R.analyze([
