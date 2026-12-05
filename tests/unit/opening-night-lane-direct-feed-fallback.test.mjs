@@ -160,3 +160,13 @@ test('two failures in a row do not rest a feed', async () => {
   for (let i = 0; i < 12; i++) await adapter.discover({ show: SHOW, fetchText });
   assert.equal(n, 12);
 });
+
+// BRO-8749 class guard (advisory, rule 19): the listing poller records feeds Cloudflare refuses on runners as
+// directBlocked. A lane feed read direct-only with no paid retry is dark on those same runners (Front Row Center
+// missed 3 Broadway openings that way). Every such lane feed must carry retryBlocked.
+test('lane feeds the poller finds direct-blocked opt into the paid retry', { todo: 'advisory until a clean run (BRO-8749)' }, () => {
+  const health = require('../../data/audit/outlet-feed-health.json');
+  const feeds = ls.laneFeeds({ id: 'x-2026', title: 'X', category: 'broadway' });
+  const bad = feeds.filter(f => health[f.outletId] && health[f.outletId].directBlocked && !f.retryBlocked).map(f => f.outletId);
+  assert.deepEqual(bad, [], `add retryBlocked: true in lane-sources.js LANE_FEEDS for: ${bad.join(', ')}`);
+});
