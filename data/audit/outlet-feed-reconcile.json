@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T15:32:57.246Z",
+  "generatedAt": "2026-12-05T16:38:31.934Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -82,6 +82,11 @@
       "id": "wilderness-generation-regional-2026",
       "title": "Wilderness Generation",
       "openingDate": "2026-12-01"
+    },
+    {
+      "id": "lear-off-west-end-2026",
+      "title": "Lear",
+      "openingDate": "2026-12-01"
     }
   ],
   "skipped": [
@@ -129,9 +134,9 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1012,
-  "matchedGaps": 4,
-  "possibleGaps": 2,
+  "itemsScanned": 1015,
+  "matchedGaps": 6,
+  "possibleGaps": 4,
   "gaps": [
     {
       "showId": "a-kidman-carol-off-broadway-2026",
@@ -172,6 +177,24 @@
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",
+      "level": "matched",
+      "outletId": "pinkprincetheatre",
+      "url": "https://www.pinkprincetheatre.com/post/review-jack-and-the-beanstalk-greenwich-theatre",
+      "headline": "REVIEW: JACK AND THE BEANSTALK @ GREENWICH THEATRE",
+      "publishDate": "2026-12-05"
+    },
+    {
+      "showId": "lear-off-west-end-2026",
+      "title": "Lear",
+      "level": "matched",
+      "outletId": "liamodell",
+      "url": "https://liamodell.com/2026/12/02/lear-review-the-yard-theatre-london-ian-mckellen-king-lear-shakespeare-taylor-russell-about-cordelia/",
+      "headline": "‘Lear’ review – Ian McKellen’s mighty musing on his own mortality",
+      "publishDate": "2026-12-02"
+    },
+    {
+      "showId": "jack-and-the-beanstalk-off-west-end-2026",
+      "title": "Jack and The Beanstalk",
       "level": "possible",
       "outletId": "guardian",
       "url": "https://www.theguardian.com/stage/2026/dec/03/pantomime-cows-jack-beanstalk-hackney-empire-mercury-theatre-colchester",
@@ -186,6 +209,24 @@
       "url": "https://www.thereviewshub.com/rapunzel-city-varieties-leeds/",
       "headline": "Rapunzel: The Rock ‘n’ Roll Panto – City Varieties Music Hall, Leeds",
       "publishDate": "2026-12-04"
+    },
+    {
+      "showId": "lear-off-west-end-2026",
+      "title": "Lear",
+      "level": "possible",
+      "outletId": "plays-international",
+      "url": "https://playsinternational.org.uk/lear-the-yard-theatre/",
+      "headline": "“Lear” at the Yard Theatre",
+      "publishDate": "2026-12-04"
+    },
+    {
+      "showId": "lear-off-west-end-2026",
+      "title": "Lear",
+      "level": "possible",
+      "outletId": "londonlivinglarge",
+      "url": "https://www.londonlivinglarge.com/2026/12/lear-yard-theatre-nov-17-2026-jan-2-2027.html",
+      "headline": "Lear ★★★★★ The Yard Theatre | Nov 17, 2026 - Jan 2, 2027",
+      "publishDate": "2026-12-02"
     }
   ]
 }
