@@ -103,3 +103,18 @@ test('class guard: the failure-class file never requires scraper.js (digest/nigh
   const src = (await import('node:fs')).readFileSync(new URL('./url-find-failure-class.js', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /require\(\s*['"][^'"]*scraper(?:\.js)?['"]/);
 });
+
+test('BRO-8808: a query that already went through the proxy and failed is never blocked_us', async () => {
+  process.env.CC_PROXY_GAP_MS = '0';
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => { throw Object.assign(new TypeError('fetch failed'), { cause: Object.assign(new Error('x'), { code: 'ECONNREFUSED' }) }); };
+  let err;
+  try {
+    UF.resetCcProxy(); UF.defaultDeps.proxyFetch = async () => null; // ScrapingBee tried, CC answered 504
+    await UF.defaultDeps().fetchText('https://index.commoncrawl.org/q').catch((e) => { err = e; });
+  } finally { globalThis.fetch = realFetch; delete UF.defaultDeps.proxyFetch; UF.resetCcProxy(); }
+  assert.equal(err && err.message, 'proxy fetch failed');
+  assert.equal(FC.classifyLocal(err).cls, 'transient');
+  assert.equal((await FC.classifyFailure(err, { probe: async () => ({ ok: true }), url: 'https://index.commoncrawl.org/q' })).cls, 'transient');
+  assert.equal((await FC.classifyFailure(err, { probe: async () => ({ ok: false }), url: 'https://index.commoncrawl.org/q' })).cls, 'down');
+});

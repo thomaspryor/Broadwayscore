@@ -55,6 +55,8 @@ function classifyLocal(e) {
   if (e.kind === 'archive_auth_required' || e.code === 'archive_auth_required' || /^archive_auth_required\b/.test(msg)) return { cls: 'auth_required', needsConfirm: false };
   if (e.kind === 'index_ip_blocked' || /^index_ip_blocked\b/.test(msg)) return { cls: 'blocked_us', needsConfirm: false };
   if (e.kind === 'no_key' || /^no_serp_key\b/.test(msg)) return { cls: 'auth_required', needsConfirm: false };
+  // BRO-8808: the request already went through the proxy chain and failed there: not our IP. The probe decides transient vs down.
+  if (e.viaProxy) return { cls: 'transient', needsConfirm: true };
   const status = Number(e.status) || (/^HTTP (\d{3})\b/.exec(msg) || [])[1] * 1 || 0;
   if (status === 401 || status === 407) return { cls: 'auth_required', needsConfirm: false };
   if (status === 429) return { cls: 'rate_limited', needsConfirm: false };

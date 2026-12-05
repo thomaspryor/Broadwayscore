@@ -348,7 +348,9 @@ function ccViaProxy(url, AC) {
     if (got && got.status === 404) { const e = new Error('HTTP 404'); e.status = 404; throw e; } // "no captures": runMethod reads it as empty
     if (!got || typeof got.content !== 'string') {
       if (skipped) throw AC.ipBlockedError(url); // no proxy could even try (no key, credits low, budget): our access problem
-      throw new Error('proxy fetch failed'); // the proxy tried and failed (e.g. 502): an ordinary transient index failure
+      // the proxy tried and failed (e.g. 502/504): an ordinary transient index failure. viaProxy: this query already came
+      // from the second IP, so it is never 'blocked_us' (live 2026-12-05: CC 504s via ScrapingBee were tagged blocked_us).
+      throw Object.assign(new Error('proxy fetch failed'), { viaProxy: true });
     }
     return got.content;
   };
