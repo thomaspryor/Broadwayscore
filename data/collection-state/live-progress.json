@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-05T14:14:54.696Z",
-  "processed": 4,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-05T14:40:20.059Z",
+  "processed": 139,
+  "failed": 82,
+  "successRate": "62.9%",
   "tierBreakdown": {
-    "playwright": 1,
-    "amp": 0,
-    "browserbase": 0,
+    "playwright": 100,
+    "amp": 1,
+    "browserbase": 3,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 14,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "brightdata": 4,
+    "archiveToday": 11,
+    "archive": 27
   },
-  "browserbaseSessions": 2,
+  "browserbaseSessions": 6,
   "recentActivity": [
     {
       "t": "2026-12-05T13:41:46.319Z",
@@ -37,6 +37,35 @@
       "t": "2026-12-05T13:42:23.170Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-05T14:37:11.826Z",
+      "event": "bb-session",
+      "session": "b5a76fbc",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-05T14:37:12.692Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-05T14:37:33.416Z",
+      "event": "bb-session",
+      "session": "90145a00",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-12-05T14:38:04.350Z",
+      "event": "bb-session",
+      "session": "66daf2e2",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-05T14:38:34.519Z",
+      "event": "bb-session",
+      "session": "cf989f19",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
     }
   ]
 }
