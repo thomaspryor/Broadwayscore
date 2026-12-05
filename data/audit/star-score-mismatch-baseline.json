@@ -2,12 +2,13 @@
   "_meta": {
     "description": "Known/triaged star-vs-score mismatches (card #396). The daily health check alerts only on findings NOT listed here. Regenerate after triaging with: node scripts/audit-star-score-mismatch.js --write-baseline",
     "threshold": 30,
-    "count": 52,
+    "count": 57,
     "ttlDays": 90,
     "migratedBy": "BRO-3364 (2026-10-13): entries stamped with the commit that last wrote this file (last written by BRO-434); new acks are stamped when written"
   },
   "keys": [
     "a-christmas-story-the-musical-2012/ew--tanner-stransky.json#B+",
+    "a-guide-for-the-homesick-off-broadway-2024/theater-life--david-sheward.json#2/5 stars",
     "allegiance-2015/nytg--jane-dentinger.json#D",
     "anastasia-2017/thestage--mark-shenton.json#2/5 stars",
     "be-more-chill-2019/dctheatrescene--deb-miller.json#D",
@@ -24,6 +25,7 @@
     "fool-for-love-2015/nytg--tommy-partl.json#D",
     "godspell-2011/theater-life--eric-march.json#1.5/5 stars",
     "hand-to-god-2015/guardian--jesse-green.json#2/5 stars",
+    "here-there-are-blueberries-theatre-royal-stratford-east-off-west-end-2026/broadwayworld--cindy-marcolina.json#5/5 stars",
     "how-to-succeed-in-business-without-really-trying-2011/timeout--adam-feldman.json#3/5",
     "i-need-that-2023/theater-life--samuel-l-leiter.json#3.5/5 stars",
     "into-the-woods-2022/theater-life--paulanne-simmons.json#5/5 stars",
@@ -46,12 +48,15 @@
     "summer-2018/thestage--mark-shenton.json#2/5 stars",
     "the-addams-family-2010/ew--thom-geier.json#B",
     "the-columnist-2012/ew--keith-staskiewicz.json#B+",
+    "the-crown-jewels-west-end-2023/observer--susannah-clapp.json#1/5 stars",
     "the-devil-wears-prada-west-end-2024/times-uk--clive-davis.json#3/5",
     "the-devil-wears-prada-west-end-2024/whatsonstage--sarah-crompton.json#2/5 stars",
     "the-glass-menagerie-2017/ew--maya-stanton.json#A-",
+    "the-grapes-of-wrath-west-end-2024/observer--susannah-clapp.json#2/5 stars",
     "the-heiress-2012/ew--thom-geier.json#A",
     "the-kite-runner-2022/theater-pizzazz--samuel-l-leiter.json#A",
     "the-other-place-2013/ew--thom-geier.json#A-",
+    "the-pillowman-west-end-2023/sunday-times--quentin-letts.json#1/5 stars",
     "the-price-2017/guardian--jesse-green.json#2/5 stars",
     "the-producers-west-end-2025/broadwayworld--aliya-al-hassan.json#5/5",
     "the-real-thing-2014/ew--thom-geier.json#B+",
@@ -267,6 +272,26 @@
     },
     "damned-by-despair-west-end-2012/thestage--lauren-paxman.json#4/5 stars": {
       "timestamp": "2026-12-05T10:31:03.083Z",
+      "ttlDays": 90
+    },
+    "a-guide-for-the-homesick-off-broadway-2024/theater-life--david-sheward.json#2/5 stars": {
+      "timestamp": "2026-12-05T10:47:03.077Z",
+      "ttlDays": 90
+    },
+    "the-pillowman-west-end-2023/sunday-times--quentin-letts.json#1/5 stars": {
+      "timestamp": "2026-12-05T10:47:03.077Z",
+      "ttlDays": 90
+    },
+    "here-there-are-blueberries-theatre-royal-stratford-east-off-west-end-2026/broadwayworld--cindy-marcolina.json#5/5 stars": {
+      "timestamp": "2026-12-05T10:47:03.077Z",
+      "ttlDays": 90
+    },
+    "the-crown-jewels-west-end-2023/observer--susannah-clapp.json#1/5 stars": {
+      "timestamp": "2026-12-05T10:47:03.077Z",
+      "ttlDays": 90
+    },
+    "the-grapes-of-wrath-west-end-2024/observer--susannah-clapp.json#2/5 stars": {
+      "timestamp": "2026-12-05T10:47:03.077Z",
       "ttlDays": 90
     }
   }
