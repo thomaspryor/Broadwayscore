@@ -63,7 +63,7 @@ const CONFIG = {
 };
 
 const TEST_URL = 'https://www.wsj.com/articles/smash-review-an-inside-broadway-musical-bdcafc62';
-const AUTH_MIN_CHARS = 1500;
+const AUTH_MIN_CHARS = require('./lib/wsj-route').WSJ_TEASER_MAX_CHARS; // under this the body is the teaser (BRO-8813)
 const { resolveBrowserMiss } = require('./lib/browser-outlet-adapters');
 
 function jitterDelay() {
@@ -127,7 +127,9 @@ function checkpoint(stats) {
 
 async function main() {
   // BRO-7171 Stage 3: never overlap the nightly gap-recovery job or another recovery run.
-  require('./lib/browser-recovery-helpers').acquireRecoveryRunLock('recover-wsj-browser');
+  // --auth-only writes nothing, so it does not need the run lock (the profile claim below still keeps two
+  // browsers off one profile); check-cookie-health's WSJ live check runs it while a sweep holds the lock (BRO-8813).
+  if (!authOnly) require('./lib/browser-recovery-helpers').acquireRecoveryRunLock('recover-wsj-browser');
   const cookies = loadCookiesForDomain('wsj.com');
   if (!cookies) {
     console.error('ERROR: no WSJ cookies available. Run: node scripts/wsj-otp-login.js');
