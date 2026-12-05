@@ -259,10 +259,13 @@ function laneFetchPage({ fetchPage, browserbase, isFullPage = defaultIsFullPage 
     // BRO-7601: free cookie tier first; when it fails or returns less than the full page, the logged-in Browserbase read,
     // before any paid tier (which only ever returned WSJ's teaser). Browserbase off or refusing: the old chain, unchanged.
     if (!opts?.directOnly && browserbase && routesLoggedIn(url) && browserbase.available()) {
-      try {
-        const free = await fetchPage(url, { ...opts, tiers: ['cookies-plain'] });
-        if (free && typeof free.content === 'string' && isFullPage(free.content, url)) return free;
-      } catch { /* 401 or no cookies: the logged-in browser is next */ }
+      // BRO-8813: no free cookie try for a browser-only host (WSJ): plain HTTPS only ever got its teaser.
+      if (!require('../wsj-route').isBrowserOnlyUrl(url)) {
+        try {
+          const free = await fetchPage(url, { ...opts, tiers: ['cookies-plain'] });
+          if (free && typeof free.content === 'string' && isFullPage(free.content, url)) return free;
+        } catch { /* 401 or no cookies: the logged-in browser is next */ }
+      }
       try {
         return await browserbase.fetch(url);
       } catch { /* a timeout, challenge or 404 in the browser: the old chain, as before this route existed */ }

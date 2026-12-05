@@ -39,6 +39,7 @@ const {
   hasCookiesForUrl,
 } = require('./cookie-loader');
 const { fetchWithCookiesPlain } = require('./fetch-plain');
+const { isBrowserOnlyUrl } = require('./wsj-route');
 const { readEnvKeys } = require('./load-env');
 const { recordBdCall, recordSbCall, recordSdCall } = require('./bd-telemetry');
 const { sdBilledCredits, RUN_MEMO_SKIP } = require('./provider-telemetry');
@@ -1532,7 +1533,9 @@ function _providerPassthroughParams(options, provider, renderJs) {
 function pageChainOrder(flags) {
   const skips = flags.skips || new Set();
   const order = [];
-  if (flags.hasCookies && !flags.preferPlaywright && !skips.has('cookies-plain')) {
+  // BRO-8813: WSJ never takes the plain-HTTPS cookie route: it only ever returns the
+  // paywall teaser (or a 401) there, even with valid subscriber cookies.
+  if (flags.hasCookies && !flags.preferPlaywright && !skips.has('cookies-plain') && !isBrowserOnlyUrl(flags.url)) {
     order.push('cookies-plain');
   }
   if ((flags.preferPlaywright || flags.isBroadwayWorld || flags.isPublicSite) && !skips.has('playwright')) {
@@ -1577,6 +1580,7 @@ function freeTiersForUrl(url) {
     // the same url normalisation fetchPage applies first (google.com/url?q=... -> target)
     url = require('./review-url-entity-decode').decodeUrlEntities(unwrapRedirectUrl(url));
     chain = pageChainOrder({
+      url,
       hasCookies: !!hasCookiesForUrl(url),
       preferPlaywright: false,
       isBroadwayWorld: String(url).includes('broadwayworld.com'),
@@ -1991,6 +1995,14 @@ async function fetchPage(url, options = {}) {
 
   const err = new Error('All scraping methods failed');
   if (lastChallengeHtml) err.challengeHtml = lastChallengeHtml.slice(0, 50000);
+  // BRO-8813: the cookie-plain tier is skipped for WSJ (it only ever got the teaser or
+  // a 401). Keep the typed login wall it used to produce, so URL_FIND still hands the
+  // link to the logged-in browser instead of reading a broken fetch (BRO-8629).
+  if (!authRefusedStatus && cookieDomain && !preferPlaywright && isBrowserOnlyUrl(url)
+      && (!Array.isArray(options.tiers) || options.tiers.includes('cookies-plain'))) {
+    authRefusedStatus = 401;
+    err.browserOnly = true;
+  }
   if (authRefusedStatus) err.authRefusedStatus = authRefusedStatus;
   throw err;
 }

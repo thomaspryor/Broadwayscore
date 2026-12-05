@@ -2871,6 +2871,9 @@ async function fetchWithScrapingBee(url, useStealth = false) {
  * Chrome fingerprinting that defeats Playwright + cookies on sites like New Yorker.
  */
 async function fetchWithDirectCookies(url) {
+  if (require('./lib/wsj-route').isBrowserOnlyUrl(url)) {
+    throw new Error('Browser-only host: plain HTTPS returns the WSJ teaser (BRO-8813)');
+  }
   const cookieHeader = buildCookieHeaderForUrl(url);
   // A titledReviews blog (BRO-6965) is public: a plain request works where Playwright meets a Google block page.
   if (!cookieHeader && !isTitledBlogUrl(url)) {
@@ -3757,6 +3760,9 @@ function buildTierChain(ctx, review) {
       shouldRun: () => {
         // Only run if we have cookies for this domain AND previous tiers failed
         if (!ctx.hasCookiesLoaded && !isTitledBlogUrl(review.url)) return false;
+        // BRO-8813: WSJ answers plain HTTPS with its teaser or a 401 even with valid cookies,
+        // which this tier reported as "cookies may be expired". Its reader is the browser.
+        if (require('./lib/wsj-route').isBrowserOnlyUrl(review.url)) return false;
         return ctx.anyTierFailed || ctx.sawPaywall || ctx.sawCaptcha;
       },
       execute: (url) => fetchWithDirectCookies(url),

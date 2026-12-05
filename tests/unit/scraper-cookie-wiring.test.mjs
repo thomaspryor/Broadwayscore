@@ -226,15 +226,22 @@ describe('scraper cookie wiring', () => {
       assert.equal(capturedUndiciRequests.length, 0);
     });
 
-    test('sends Cookie header when WSJ cookies present', async () => {
+    test('BRO-8813: refuses a WSJ url (browser-only host) without any request', async () => {
+      setBundleEnv({ wsj: [{ name: 'sess', value: 'abc123', domain: '.wsj.com', path: '/' }] });
+      const result = await scraper.fetchWithCookiesPlain('https://www.wsj.com/articles/proof-review');
+      assert.equal(result, null);
+      assert.equal(capturedUndiciRequests.length, 0);
+    });
+
+    test('sends Cookie header when FT cookies present', async () => {
       setBundleEnv({
-        wsj: [
-          { name: 'sess', value: 'abc123', domain: '.wsj.com', path: '/' },
-          { name: 'tok', value: 'xyz789', domain: '.wsj.com', path: '/' },
+        ft: [
+          { name: 'sess', value: 'abc123', domain: '.ft.com', path: '/' },
+          { name: 'tok', value: 'xyz789', domain: '.ft.com', path: '/' },
         ],
       });
 
-      await scraper.fetchWithCookiesPlain('https://www.wsj.com/articles/proof-review');
+      await scraper.fetchWithCookiesPlain('https://www.ft.com/content/proof-review');
 
       // Captured via undici MockAgent (plain path uses global fetch / undici).
       assert.equal(capturedUndiciRequests.length, 1, 'one undici dispatch expected');

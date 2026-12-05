@@ -230,12 +230,11 @@ test('BRO-7601: WSJ cookie fetch 401 -> the full review is read through logged-i
   assert.ok(st.fetchPageCalls.every((o) => Array.isArray(o.tiers) && o.tiers.join() === 'cookies-plain'), 'only the free cookie tier ran before Browserbase');
 });
 
-test('BRO-7601: a cookie-tier teaser also goes to Browserbase; a full cookie-tier page does not', async () => {
-  const a = wsjLane({ cookieFetch: async () => ({ content: TEASER, source: 'Cookie-plain' }) });
+test('BRO-8813: WSJ skips the plain cookie tier entirely (it only ever returned the teaser) and reads through Browserbase', async () => {
+  const a = wsjLane({ cookieFetch: async () => ({ content: FULL, source: 'Cookie-plain' }) });
   assert.equal((await a.lane(WSJ)).content, FULL);
-  const b = wsjLane({ cookieFetch: async () => ({ content: FULL, source: 'Cookie-plain' }) });
-  assert.equal((await b.lane(WSJ)).content, FULL);
-  assert.deepEqual(b.st.pagesRead, [], 'no Browserbase session spent when the free tier already gave the review');
+  assert.deepEqual(a.st.fetchPageCalls, [], 'no cookies-plain fetch for WSJ');
+  assert.deepEqual(a.st.pagesRead, [WSJ]);
 });
 
 test('BRO-7601: Browserbase off or refusing -> WSJ uses the normal fetchPage chain as before', async () => {

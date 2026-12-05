@@ -59,9 +59,15 @@ const CRITICAL_OUTLETS = {
     envVar: 'WSJ_COOKIES',
     testUrl: 'https://www.wsj.com/articles/gypsy-review-audra-mcdonalds-turn-on-broadway-ff528df3',
     authCookies: ['sso', 'djcs_route', 'session'],
-    proxyBlocked: true, // WSJ aggressively blocks proxy access — live test unreliable
-    // BRO-6872: a non-subscriber WSJ page is still ~600 KB of HTML, so "OK via plain-HTTPS (638543 chars)" was printed
-    // while the opening-night lane, on the same cookies, extracted a 597-char teaser. The article body is the signal.
+    // BRO-8813: plain HTTPS gets the teaser (or a 401) with the SAME cookies that pass in a real browser, so the old
+    // plain-HTTPS live check filed "re-login" cards (BRO-8270) for healthy cookies. WSJ's live check is the browser
+    // auth test its real reader uses (recover-wsj-browser.js --auth-only: installed Chrome + data/cookies/wsj.json).
+    // Where that cannot run (the ubuntu CI runner: no installed Chrome, no WSJ profile) the result is unverified,
+    // never a card; Layer 1+2 and the WSJ OTP freshness check stay the CI signal.
+    liveRoute: 'browser',
+    browserProbe: { script: 'recover-wsj-browser.js', args: ['--auth-only'], timeoutMs: 180000 },
+    ciLiveUnverifiableBrowser: 'the WSJ live check needs a real logged-in Chrome (plain HTTPS always gets the teaser, BRO-8813); run on the Mac: node scripts/recover-wsj-browser.js --auth-only',
+    // BRO-6872: the article body is the signal (a non-subscriber page is still ~600 KB of HTML).
     minBodyChars: 1500,
   },
   newyorker: {
@@ -708,6 +714,51 @@ function withBodyCheck(result, html, testUrl, minBodyChars) {
   return { status: 'fail', message: `${result.message.replace(/^OK/, 'Fetched')} but the article body is ${body.length}/${minBodyChars} chars: a paywall teaser, subscriber cookies not authenticating` };
 }
 
+// --- Layer 3 (browser route): the outlet's own logged-in browser auth test (BRO-8813) ---
+
+/** Can this machine run a real-Chrome probe? Not on a CI runner (no installed Chrome, no outlet profile). */
+function browserProbeAvailable(env = process.env, platform = process.platform) {
+  if (env.CI === 'true' || env.GITHUB_ACTIONS === 'true') return false;
+  if (env.COOKIE_HEALTH_BROWSER_PROBE === '0') return false;
+  return platform === 'darwin';
+}
+
+/**
+ * Map the browser probe's exit code and output to a Layer 3 result. Pure.
+ * Only the probe's own "Auth test FAILED" (the logged-in browser itself got the teaser) is a failure;
+ * a crash, lock or launch problem says nothing about the cookies and warns instead of filing a card.
+ */
+function browserProbeToResult({ code, stdout = '', stderr = '', timedOut = false }) {
+  const out = `${stdout}\n${stderr}`;
+  const passed = out.match(/Auth test PASSED\D*(\d+) chars/);
+  if (code === 0 && passed) return { status: 'pass', message: `OK via logged-in browser (article body ${passed[1]} chars)` };
+  const failed = out.match(/Auth test FAILED:?\s*([^\n]*)/);
+  if (failed) return { status: 'fail', message: `logged-in browser got only the paywall teaser (${failed[1].trim() || 'no detail'}): subscriber cookies not authenticating` };
+  const tail = out.trim().split('\n').filter(Boolean).slice(-1)[0] || '';
+  return { status: 'warn', unverifiable: true, message: `browser probe did not finish (${timedOut ? 'timed out' : `exit ${code}`}${tail ? `: ${tail.slice(0, 160)}` : ''}); not evidence about the cookies` };
+}
+
+function runBrowserProbe(probe) {
+  const { spawn } = require('child_process');
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, [path.join(__dirname, probe.script), ...(probe.args || [])], { stdio: ['ignore', 'pipe', 'pipe'] });
+    let stdout = ''; let stderr = ''; let timedOut = false;
+    child.stdout.on('data', (d) => { stdout += d; });
+    child.stderr.on('data', (d) => { stderr += d; });
+    const timer = setTimeout(() => { timedOut = true; child.kill('SIGTERM'); }, probe.timeoutMs || 180000);
+    child.on('error', (e) => { clearTimeout(timer); resolve({ code: -1, stdout, stderr: `${stderr}\n${e.message}`, timedOut }); });
+    child.on('close', (code) => { clearTimeout(timer); resolve({ code, stdout, stderr, timedOut }); });
+  });
+}
+
+async function checkLiveAccessBrowser(fileKey, config, { available = browserProbeAvailable(), run = runBrowserProbe } = {}) {
+  if (!available) {
+    return { name: fileKey, layer: 3, status: 'warn', message: `Live check unverified: ${config.ciLiveUnverifiableBrowser}`, isCritical: true, unverifiable: true };
+  }
+  const r = browserProbeToResult(await run(config.browserProbe));
+  return { name: fileKey, layer: 3, isCritical: true, ...r };
+}
+
 async function checkLiveAccessPlain(fileKey, testUrl, authCookies, minBodyChars) {
   // Tier 1: plain HTTPS + cookies (works from residential IPs only)
   try {
@@ -885,13 +936,18 @@ async function main() {
         console.log(`${icons[live.status]} ${fileKey}: ${live.message}`);
         return live;
       }
+      if (config.liveRoute === 'browser') {
+        const live = await checkLiveAccessBrowser(fileKey, config);
+        console.log(`${icons[live.status]} ${fileKey}: ${live.message}`);
+        return live;
+      }
       if (config.liveRoute === 'cookie-plain') {
         const live = await checkLiveAccessWalledPlain(config.testUrl, config);
         console.log(`${icons[live.status]} ${fileKey}: ${live.message}`);
         return { name: fileKey, layer: 3, status: live.status, message: live.message, isCritical: true };
       }
 
-      // Proxy-blocked outlets (WSJ, New Yorker) use plain HTTPS + cookies instead of
+      // Proxy-blocked outlets (New Yorker; WSJ moved to the browser route, BRO-8813) use plain HTTPS + cookies instead of
       // ScrapingBee. Post PR #260, fetchWithCookiesPlain is the primary path gather/collect
       // take for these domains, so this is the real end-to-end verification.
       const live = config.proxyBlocked
@@ -1058,4 +1114,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { CRITICAL_OUTLETS, unverifiableLiveResult, checkAuthExpiry, walledVerdictToResult, checkLiveAccessWalledPlain, withBodyCheck, walledProbeArgs, walledVerdict };
+module.exports = { CRITICAL_OUTLETS, unverifiableLiveResult, checkLiveAccessBrowser, browserProbeToResult, browserProbeAvailable, checkAuthExpiry, walledVerdictToResult, checkLiveAccessWalledPlain, withBodyCheck, walledProbeArgs, walledVerdict };

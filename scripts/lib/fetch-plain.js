@@ -17,6 +17,7 @@
  */
 
 const { buildCookieHeaderForUrl } = require('./cookie-loader');
+const { isBrowserOnlyUrl } = require('./wsj-route');
 
 /**
  * @param {string} url
@@ -26,6 +27,13 @@ const { buildCookieHeaderForUrl } = require('./cookie-loader');
  *   broken fetch).
  */
 async function fetchWithCookiesPlain(url, { onHttpStatus = null } = {}) {
+  // BRO-8813: WSJ serves this route the paywall teaser (or a 401) even with valid
+  // subscriber cookies; only a logged-in real browser reads the article. Refuse it
+  // here so no caller scores a teaser or reads one as a dead login.
+  if (isBrowserOnlyUrl(url)) {
+    console.error(`⚠️  Cookie-plain refused for ${url}: browser-only host (plain HTTPS returns the WSJ teaser)`);
+    return null;
+  }
   const cookieHeader = buildCookieHeaderForUrl(url);
   if (!cookieHeader) return null;
 

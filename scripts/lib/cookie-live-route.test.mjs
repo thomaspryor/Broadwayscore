@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url);
 const { CRITICAL_OUTLETS, unverifiableLiveResult } = require('../check-cookie-health.js');
 const { findCookieFailures, buildAlert } = require('./cookie-expiry-alert.js');
 
-const AUTHENTICATING_ROUTES = (c) => c.liveRoute === 'cookie-plain' || c.proxyBlocked === true || !!c.ciLiveUnverifiable;
+const AUTHENTICATING_ROUTES = (c) => c.liveRoute === 'cookie-plain' || c.liveRoute === 'browser' || c.proxyBlocked === true || !!c.ciLiveUnverifiable;
 
 test('no hard-paywall outlet uses the default ScrapingBee live route', () => {
   const bad = Object.entries(CRITICAL_OUTLETS)
