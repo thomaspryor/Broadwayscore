@@ -1305,7 +1305,16 @@ test('cardsInLocks: the cards other slots\' run locks name', () => {
 // BRO-6086: card shapes the Claude check rejected most (real titles from the 98 rejections of 2026-10-09..23).
 test('codexCardFit: title shapes behind most Claude-check rejections are skipped, one test per shape', () => {
   const fit = (title, description = 'Fix it.') => r.codexCardFit({ title, description, verify: 'node --test tests/unit/x.test.mjs' });
-  for (const t of ['BSC Daily: Shipped review too short to verify', '🚨 BSC Rebuild: 49 reviews dropped [SUSPICIOUS]', 'P1: BSC Daily: Stuck pipeline items']) assert.equal(fit(t).skip, 'auto-filed-alert', t);
+  // BRO-8774 step 6: alert cards are eligible while the data-fix route is on; CODEX_DATA_FIXES_DISABLED restores the skip.
+  for (const t of ['BSC Daily: Shipped review too short to verify', '🚨 BSC Rebuild: 49 reviews dropped [SUSPICIOUS]', 'P1: BSC Daily: Stuck pipeline items']) {
+    const o = process.env.CODEX_DATA_FIXES_DISABLED;
+    try {
+      delete process.env.CODEX_DATA_FIXES_DISABLED;
+      assert.equal(fit(t).skip, null, t);
+      process.env.CODEX_DATA_FIXES_DISABLED = '1';
+      assert.equal(fit(t).skip, 'auto-filed-alert', t);
+    } finally { if (o == null) delete process.env.CODEX_DATA_FIXES_DISABLED; else process.env.CODEX_DATA_FIXES_DISABLED = o; }
+  }
   for (const t of ['heart-wall-west-end-2026: London Theatre Reviews text (Jack Shaw) misfiled', 'Midnight in the Garden of Good and Evil (2024 id): confirm Broadway run', 'Verify the true author on 18 same-article review pairs', "Recover AP's own verdict for 3 shows", 'Backfill provenance for legacy flags']) assert.equal(fit(t).skip, 'show-data-research', t);
   for (const t of ['Migrate the 23 baselined direct api.github.com callers onto gh-api-cli', 'Wire remaining 5 ledgers', 'P2: audit routeAlert() call sites repo-wide for write-before-notify', 'Same unclamped freshness idiom in 4 in-memory caches']) assert.equal(fit(t).skip, 'multi-site-sweep', t);
 });

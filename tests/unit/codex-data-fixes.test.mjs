@@ -28,10 +28,10 @@ test('private-repo-write: a direct private-repo edit with no plan route stays sk
   });
 });
 
-test('auto-filed-alert: BSC Daily cards are eligible only when the card names the plan route', () => {
+test('auto-filed-alert: BSC Daily/Rebuild cards are eligible while the data-fix route is on (BRO-8774 step 6)', () => {
   withEnv(null, () => {
-    assert.equal(fit('BSC Daily: Data: stuck pipeline items').skip, 'auto-filed-alert');
-    assert.equal(fit('P1: BSC Rebuild: 49 reviews dropped').skip, 'auto-filed-alert');
+    assert.equal(fit('BSC Daily: Data: stuck pipeline items').skip, null);
+    assert.equal(fit('P1: BSC Rebuild: 49 reviews dropped').skip, null);
     assert.equal(fit('BSC Daily: Data: wrong opening date', 'Fix with a data-edit plan in data/pending-fixes/.').skip, null);
   });
 });
