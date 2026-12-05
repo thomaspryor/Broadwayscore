@@ -1,22 +1,6 @@
 {
-  "generatedAt": "2026-12-04T22:39:40.429Z",
-  "promoted": [
-    {
-      "id": "damage-control-off-west-end-2027",
-      "source": "venue-page:kiln-theatre",
-      "sourceUrl": "https://kilntheatre.com/whats-on/"
-    },
-    {
-      "id": "how-to-get-sht-done-off-west-end-2026",
-      "source": "venue-page:the-other-palace",
-      "sourceUrl": "https://theotherpalace.co.uk/whats-on/"
-    },
-    {
-      "id": "10-first-dates-off-west-end-2027",
-      "source": "venue-page:riverside-studios",
-      "sourceUrl": "https://riversidestudios.co.uk/whats-on/"
-    }
-  ],
+  "generatedAt": "2026-12-05T22:25:04.268Z",
+  "promoted": [],
   "rejected": [
     {
       "title": "Desire Under the Elms",
@@ -347,20 +331,20 @@
       "reason": "already in shows.json as berlin2027-off-west-end-2026 (normalized-equal)"
     },
     {
+      "title": "DAMAGE CONTROL",
+      "venue": "Kiln Theatre",
+      "source": "venue-page:kiln-theatre",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as damage-control-off-west-end-2027 (normalized-equal)"
+    },
+    {
       "title": "NINE NIGHT",
       "venue": "Kiln Theatre",
       "source": "venue-page:kiln-theatre",
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as nine-night-off-west-end-2026 (normalized-equal)"
-    },
-    {
-      "title": "Black Writers' Collective Showcase",
-      "venue": "Southwark Playhouse",
-      "source": "venue-page:southwark-playhouse",
-      "sourceUrl": null,
-      "kind": "skip-unconfirmed",
-      "reason": "venue's dated listing does not confirm a run: not a production (taping/work-in-progress/showcase: \"Black Writers' Collective Showcase\")"
     },
     {
       "title": "Brixton Calling",
@@ -473,6 +457,14 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as an-ode-to-the-casting-director-off-west-end-2026 (normalized-equal)"
+    },
+    {
+      "title": "How To Get Sht Done",
+      "venue": "The Other Palace",
+      "source": "venue-page:the-other-palace",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as how-to-get-sht-done-off-west-end-2026 (normalized-equal)"
     },
     {
       "title": "Taken The Unofficial Musical",
@@ -1185,6 +1177,14 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as whats-the-fking-point-off-west-end-2027 (normalized-equal)"
+    },
+    {
+      "title": "10 First Dates",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as 10-first-dates-off-west-end-2027 (normalized-equal)"
     },
     {
       "title": "An Intervention",
