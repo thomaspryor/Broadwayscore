@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "postedDetection": "ok",
-    "postedDetectionFailingSince": null,
+    "postedDetection": "skipped",
+    "postedDetectionFailingSince": "2026-12-05T16:33:24.247Z",
     "description": "Reddit \"reviews are in\" post drafts for Broadway, WE/OWE/OB openings (BRO-4333). Written by scripts/draft-reddit-opening-posts.js, shown in the opening digest email.",
-    "lastRun": "2026-12-05T16:09:16.976Z"
+    "lastRun": "2026-12-05T16:33:39.055Z"
   },
   "drafts": {
     "affluenza-off-west-end-2026": {
@@ -4200,22 +4200,25 @@
       "source": "claude-sonnet-5-5",
       "lintProblems": [],
       "title": "Reviews are in for Ian McKellen's Lear at The Yard Theatre. 89/100 from 10 critics!",
-      "body": "Lear opened at The Yard Theatre in Hackney Wick, and I found 10 reviews: 7 raves and 3 positive. No audience grade yet, since I can't find enough user reviews on the sites.\n\nhttps://westendscorecard.com/show/lear-off-west-end-2026\n\nNick Curtis at the Evening Standard called it an \"astonishing piece of theatrical alchemy from our greatest living actor.\" Arifa Akbar at The Guardian wrote that what could have been a self-indulgent exercise is instead \"thrillingly experimental in form.\" Even the more measured notes were warm. Houman Barekat in the NYT called it \"a celebration of a life in service to art.\"\n\nThat's a lot of superlatives for a small venue. Anyone seen it?\n\nI haven't seen this one yet, and am desperate to.",
-      "why": "It leads with the show, the number and the review count, then lets three short critic quotes carry the post, ending with Tom's casual 'desperate to' and one real question.",
-      "expectedPushback": "Of course a McKellen Lear gets raves, and 10 reviews is a tiny sample for a score.",
-      "suggestedReply": "Fair, 10 is a small pile and I'll keep an eye out for more. I mostly just wanted to share what everyone's been writing about it.",
+      "body": "Lear just opened at The Yard Theatre, and I found 10 reviews: 7 raves and 3 positive. No audience grade yet, since hardly any users have reviewed it on any of the sites.\n\nhttps://westendscorecard.com/show/lear-off-west-end-2026\n\nNick Curtis at the Evening Standard called it \"an astonishing piece of theatrical alchemy from our greatest living actor.\" Stuart King at London Box Office wrote that McKellen clearly relishes the key exchanges \"as a dog extracting marrow.\" And Houman Barekat at the NYT called it \"the anointing with stardust of a small venue with big ambitions.\"\n\nA few reviews point out that Taylor Russell only briefly appears as Cordelia near the end, so it really is McKellen's show.\n\nI haven't seen this one yet, and am desperate to. Anyone been?",
+      "why": "Leads with McKellen, the venue and a big score from 10 critics, then lets three short quotes carry the post and ends on Tom's honest 'desperate to go' plus a simple question.",
+      "expectedPushback": "Of course it's an 89, it's Ian McKellen, no critic was ever going to pan him.",
+      "suggestedReply": "Ha, fair, the name probably helps. I'm mostly just here to nerd out over what everyone wrote, and the quotes made me want a ticket.",
       "personalLines": [
         "I haven't seen this one yet, and am desperate to.",
-        "Haven't seen it yet, but this one just jumped to the top of my London list.",
-        "I haven't seen it yet. Would you go, or does a small-venue Lear not sound like your thing?"
+        "Haven't seen it yet, but these reviews have moved it way up my list.",
+        "I haven't seen this one yet. Now I'm wondering how fast I can get a ticket."
       ],
-      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Reviews+are+in+for+Ian+McKellen%27s+Lear+at+The+Yard+Theatre.+89%2F100+from+10+critics%21&text=Lear+opened+at+The+Yard+Theatre+in+Hackney+Wick%2C+and+I+found+10+reviews%3A+7+raves+and+3+positive.+No+audience+grade+yet%2C+since+I+can%27t+find+enough+user+reviews+on+the+sites.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Flear-off-west-end-2026%0A%0ANick+Curtis+at+the+Evening+Standard+called+it+an+%22astonishing+piece+of+theatrical+alchemy+from+our+greatest+living+actor.%22+Arifa+Akbar+at+The+Guardian+wrote+that+what+could+have+been+a+self-indulgent+exercise+is+instead+%22thrillingly+experimental+in+form.%22+Even+the+more+measured+notes+were+warm.+Houman+Barekat+in+the+NYT+called+it+%22a+celebration+of+a+life+in+service+to+art.%22%0A%0AThat%27s+a+lot+of+superlatives+for+a+small+venue.+Anyone+seen+it%3F%0A%0AI+haven%27t+seen+this+one+yet%2C+and+am+desperate+to.",
-      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+Ian+McKellen%27s+Lear+at+The+Yard+Theatre.+89%2F100+from+10+critics%21&text=Lear+opened+at+The+Yard+Theatre+in+Hackney+Wick%2C+and+I+found+10+reviews%3A+7+raves+and+3+positive.+No+audience+grade+yet%2C+since+I+can%27t+find+enough+user+reviews+on+the+sites.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Flear-off-west-end-2026%0A%0ANick+Curtis+at+the+Evening+Standard+called+it+an+%22astonishing+piece+of+theatrical+alchemy+from+our+greatest+living+actor.%22+Arifa+Akbar+at+The+Guardian+wrote+that+what+could+have+been+a+self-indulgent+exercise+is+instead+%22thrillingly+experimental+in+form.%22+Even+the+more+measured+notes+were+warm.+Houman+Barekat+in+the+NYT+called+it+%22a+celebration+of+a+life+in+service+to+art.%22%0A%0AThat%27s+a+lot+of+superlatives+for+a+small+venue.+Anyone+seen+it%3F%0A%0AI+haven%27t+seen+this+one+yet%2C+and+am+desperate+to.",
+      "submitUrl": "https://www.reddit.com/r/TheWestEnd/submit?type=TEXT&title=Reviews+are+in+for+Ian+McKellen%27s+Lear+at+The+Yard+Theatre.+89%2F100+from+10+critics%21&text=Lear+just+opened+at+The+Yard+Theatre%2C+and+I+found+10+reviews%3A+7+raves+and+3+positive.+No+audience+grade+yet%2C+since+hardly+any+users+have+reviewed+it+on+any+of+the+sites.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Flear-off-west-end-2026%0A%0ANick+Curtis+at+the+Evening+Standard+called+it+%22an+astonishing+piece+of+theatrical+alchemy+from+our+greatest+living+actor.%22+Stuart+King+at+London+Box+Office+wrote+that+McKellen+clearly+relishes+the+key+exchanges+%22as+a+dog+extracting+marrow.%22+And+Houman+Barekat+at+the+NYT+called+it+%22the+anointing+with+stardust+of+a+small+venue+with+big+ambitions.%22%0A%0AA+few+reviews+point+out+that+Taylor+Russell+only+briefly+appears+as+Cordelia+near+the+end%2C+so+it+really+is+McKellen%27s+show.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+am+desperate+to.+Anyone+been%3F",
+      "oldRedditSubmitUrl": "https://old.reddit.com/r/TheWestEnd/submit?selftext=true&title=Reviews+are+in+for+Ian+McKellen%27s+Lear+at+The+Yard+Theatre.+89%2F100+from+10+critics%21&text=Lear+just+opened+at+The+Yard+Theatre%2C+and+I+found+10+reviews%3A+7+raves+and+3+positive.+No+audience+grade+yet%2C+since+hardly+any+users+have+reviewed+it+on+any+of+the+sites.%0A%0Ahttps%3A%2F%2Fwestendscorecard.com%2Fshow%2Flear-off-west-end-2026%0A%0ANick+Curtis+at+the+Evening+Standard+called+it+%22an+astonishing+piece+of+theatrical+alchemy+from+our+greatest+living+actor.%22+Stuart+King+at+London+Box+Office+wrote+that+McKellen+clearly+relishes+the+key+exchanges+%22as+a+dog+extracting+marrow.%22+And+Houman+Barekat+at+the+NYT+called+it+%22the+anointing+with+stardust+of+a+small+venue+with+big+ambitions.%22%0A%0AA+few+reviews+point+out+that+Taylor+Russell+only+briefly+appears+as+Cordelia+near+the+end%2C+so+it+really+is+McKellen%27s+show.%0A%0AI+haven%27t+seen+this+one+yet%2C+and+am+desperate+to.+Anyone+been%3F",
       "crosspostSubreddit": null,
       "crosspostSubmitUrl": null,
       "emailedAt": "2026-12-05T16:12:10.621Z",
       "emailedScore": 89,
-      "emailedReviewCount": 10
+      "emailedReviewCount": 10,
+      "refreshedAt": "2026-12-05T16:33:39.055Z",
+      "previousScore": 89,
+      "previousReviewCount": 10
     }
   }
 }
