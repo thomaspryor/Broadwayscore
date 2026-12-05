@@ -384,7 +384,7 @@ async function createLinearIssue({ title, description, dispatch, park, self, pri
   let keyedPrevious = null;
   if (conditionKey !== undefined && conditionKey !== null && conditionKey !== '') {
     body = alertKey.stampBody(body, conditionKey);
-    const keyed = await applyConditionKey({ conditionKey, title, body, client });
+    const keyed = await applyConditionKey({ conditionKey, title, body, client, mode });
     if (keyed.result) return keyed.result;
     keyedPrevious = keyed.previous || null;
     if (keyedPrevious) body = `${body}\n\nPrevious card for this condition: ${keyedPrevious.identifier} (${keyedPrevious.state ? keyedPrevious.state.name : 'closed'}).`;
@@ -871,6 +871,9 @@ async function reuseOpenTwin({ title, body, client, mode = 'park', dedupeOptOut 
 }
 
 // ---- BRO-8794: condition-keyed filing -------------------------------------
+// Searches on the bare token (`ak` + hex, no punctuation): Linear may store the
+// line as `ALERT\\-KEY:` (BRO-4623), so the full line could miss server side.
+// carriesToken() then checks the full line locally, escape-tolerant.
 const ALERT_KEY_QUERY = `query($teamKey: String!, $line: String!) {
   issues(first: 10, filter: { team: { key: { eq: $teamKey } }, description: { contains: $line } }) {
     nodes { id identifier title url description updatedAt completedAt state { id name type } }
@@ -896,7 +899,7 @@ function reportKeyLookupFailure(conditionKey, err) {
  *   { previous } nothing usable (file a new card; previous is a closed one to name)
  *   {}           nothing found, or the lookup/write failed (file a new card)
  */
-async function applyConditionKey({ conditionKey, title, body, client }) {
+async function applyConditionKey({ conditionKey, title, body, client, mode = 'park' }) {
   const token = alertKey.alertKeyToken(conditionKey);
   const find = client
     ? (client.findIssuesByAlertKey ? client.findIssuesByAlertKey.bind(client) : null)
@@ -904,7 +907,7 @@ async function applyConditionKey({ conditionKey, title, body, client }) {
   let cards;
   try {
     if (!find) throw new Error('client has no findIssuesByAlertKey');
-    cards = await find(alertKey.keyLine(token));
+    cards = await find(token);
   } catch (e) {
     reportKeyLookupFailure(conditionKey, e);
     return {};
@@ -918,21 +921,38 @@ async function applyConditionKey({ conditionKey, title, body, client }) {
     const card = decision.card;
     const note = `Filed again on ${stamp}Z as "${title}" (same alert condition, ${alertKey.keyLine(token)}); added here instead of opening a duplicate card.${detail}`;
     if (!(await noteOnCard(client, card, note))) return {};
+    // A dispatch filing must not be swallowed by a parked card (same rule as
+    // twinServes): promote a Backlog card to the requested Todo state.
+    let issue = card;
+    if (mode === 'dispatch' && card.state && card.state.type === 'backlog') {
+      try {
+        const team = await linear.getTeam();
+        const todo = pickStateForMode(team.states, 'dispatch');
+        const updater = client && client.updateIssue ? client : new LinearClient({ graphql: linear.graphql, teamKey: linear.TEAM_KEY });
+        await updater.updateIssue(card.id, { stateId: todo.id });
+        issue = { ...card, state: { id: todo.id, name: todo.name, type: todo.type } };
+        console.warn(`[alert-funnel] ${card.identifier} was parked; this filing asked for dispatch, so it moved to ${todo.name}`);
+      } catch (e) {
+        console.error(`[alert-funnel] could not move ${card.identifier} to Todo for a dispatch filing: ${e.message}`);
+      }
+    }
     if (decision.extraOpen && decision.extraOpen.length) {
       console.warn(`[alert-funnel] condition "${conditionKey}" has ${decision.extraOpen.length + 1} open cards (${[card, ...decision.extraOpen].map((c) => c.identifier).join(', ')}); noted on ${card.identifier}`);
     }
     console.warn(`[alert-funnel] "${title}" is already open as ${card.identifier}; noted there, no new card`);
-    return { result: { issue: card, mode: 'reused', stateName: card.state ? card.state.name : '', reused: true, keyed: true } };
+    return { result: { issue, mode: 'reused', stateName: issue.state ? issue.state.name : '', reused: true, keyed: true } };
   }
   if (decision.action === 'reopen') {
     const card = decision.card;
     try {
       const team = await linear.getTeam();
-      const todo = pickStateForMode(team.states, 'dispatch');
+      // Reopen where the filer asked for: a parked filing reopens to Backlog.
+      const todo = pickStateForMode(team.states, mode === 'dispatch' ? 'dispatch' : 'park');
       const updater = client && client.updateIssue ? client : new LinearClient({ graphql: linear.graphql, teamKey: linear.TEAM_KEY });
       await updater.updateIssue(card.id, { stateId: todo.id });
       const closed = (card.completedAt || card.updatedAt || '').slice(0, 10);
-      await noteOnCard(client, card, `Filed again on ${stamp}Z as "${title}": the condition this card closed on ${closed} came back (${alertKey.keyLine(token)}), so it is reopened in ${todo.name} instead of a new card.${detail}`);
+      const noted = await noteOnCard(client, card, `Filed again on ${stamp}Z as "${title}": the condition this card closed on ${closed} came back (${alertKey.keyLine(token)}), so it is reopened in ${todo.name} instead of a new card.${detail}`);
+      if (!noted) console.error(`[alert-funnel] reopened ${card.identifier} but could not add the recurrence note`);
       console.warn(`[alert-funnel] "${title}" recurred after ${card.identifier} closed; reopened in ${todo.name}`);
       const issue = { ...card, state: { id: todo.id, name: todo.name, type: todo.type } };
       return { result: { issue, mode: 'reused', stateName: todo.name, reused: true, keyed: true, reopened: true } };

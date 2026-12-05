@@ -147,7 +147,9 @@ async function createMissingShowIssue(show, hash) {
     dedupeOptOut: 'posthog-friction', // see card-dedupe.js DEDUPE_OPT_OUTS
     // BRO-8794: one card per show. The fhash is per search phrase, so two
     // phrasings of one show used to open two cards.
-    conditionKey: `missing-show:${show.canonical_title}`,
+    // Market is part of the key off Broadway (same-title West End production is
+    // a different card); Broadway keeps the bare key cards were stamped with.
+    conditionKey: `missing-show:${!show.market || /^broadway$/i.test(show.market) ? '' : `${show.market.toLowerCase()}:`}${show.canonical_title}`,
   });
   return result.issue.url;
 }

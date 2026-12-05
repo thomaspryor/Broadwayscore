@@ -72,10 +72,11 @@ async function withTeam(fn) {
 }
 
 const KEY = 'tour-candidate:a-christmas-carol-2022';
+const PARK = 'Auto-filed by owner-alert-router (condition: x); parked for triage.';
 const file = (client, extra = {}) => funnel.createLinearIssue({
   title: 'Tour candidate: A Christmas Carol national tour',
   description: 'The tour appears again.',
-  park: 'Auto-filed by owner-alert-router (condition: x); parked for triage.',
+  park: PARK,
   dedupeOptOut: 'alert-router',
   conditionKey: KEY,
   client,
@@ -114,7 +115,8 @@ test('a recurrence after Done reopens the card instead of filing a new one', asy
     assert.equal(calls.create, 0);
     assert.equal(r.reopened, true);
     assert.equal(r.issue.identifier, 'BRO-100');
-    assert.deepEqual(calls.updates[0], { id: 'id-done', input: { stateId: 'todo-1' } });
+    // A parked filing reopens to Backlog; a dispatch filing reopens to Todo.
+    assert.deepEqual(calls.updates[0], { id: 'id-done', input: { stateId: 'backlog-1' } });
     assert.match(calls.comments[0].body, /^Filed again on /);
   });
 });
@@ -173,10 +175,33 @@ test('digest-autofix files keyed, and worker rows go to Todo', () => {
 });
 
 test('posthog missing-show cards are keyed per show', () => {
-  assert.match(src('scripts/posthog-friction-analyzer.js'), /conditionKey: `missing-show:\$\{show\.canonical_title\}`/);
+  assert.match(src('scripts/posthog-friction-analyzer.js'), /conditionKey: `missing-show:\$\{!show\.market .*\$\{show\.canonical_title\}`/);
 });
 
 test('nothing calls the Linear create API outside the funnel', () => {
   // Exits non-zero, naming the file, on a raw issueCreate / api.linear.app outside its allowlist.
   execFileSync('node', [path.join(ROOT, 'scripts', 'audit-linear-issuecreate-chokepoint.js')], { cwd: ROOT, stdio: 'pipe' });
+});
+
+test('the lookup searches on the bare token, so an escaped ALERT\\-KEY line is still found', async () => {
+  const token = alertKey.alertKeyToken(KEY);
+  const escaped = { id: 'id-e', identifier: 'BRO-102', title: 't', description: `x\n\nALERT\\-KEY: ${token}`, updatedAt: new Date().toISOString(), state: STATES[1] };
+  const { client, calls } = fakeBoard([escaped]);
+  await withTeam(async () => {
+    const r = await file(client);
+    assert.equal(calls.create, 0);
+    assert.equal(r.issue.identifier, 'BRO-102');
+  });
+});
+
+test('a dispatch filing that lands on a parked card moves it to Todo', async () => {
+  const { client, calls } = fakeBoard();
+  await withTeam(async () => {
+    const first = await file(client);
+    assert.equal(first.issue.state.type, 'backlog');
+    const second = await file(client, { park: undefined, dispatch: true, notes: 'x' });
+    assert.equal(calls.create, 1);
+    assert.equal(second.issue.state.name, 'Todo');
+    assert.deepEqual(calls.updates.at(-1), { id: first.issue.id, input: { stateId: 'todo-1' } });
+  });
 });

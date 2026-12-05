@@ -493,7 +493,7 @@ test('routeAlert: disposition=auto creates the Linear issue via the injectable c
     // then exactly one create through linear.js's own mutation text.
     assert.equal(calls.linearGraphql.length, 2);
     assert.match(calls.linearGraphql[0].query, /description: \{ contains: \$line \}/);
-    assert.match(calls.linearGraphql[0].variables.line, /^ALERT-KEY: ak[0-9a-f]{12}$/);
+    assert.match(calls.linearGraphql[0].variables.line, /^ak[0-9a-f]{12}$/);
     assert.equal(calls.linearGraphql[1].query, REAL_ISSUE_CREATE_MUTATION);
     const { input } = calls.linearGraphql[1].variables;
     assert.equal(input.title, 'Real chokepoint wiring check');
