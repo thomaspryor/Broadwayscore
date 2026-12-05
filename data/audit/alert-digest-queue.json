@@ -173,5 +173,19 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-05T16:02:03.914Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/serp-discovery-backfill.test.mjs::rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4)",
+    "title": "Live-data test failing: rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4) (tests/unit/serp-discovery-backfill.test.mjs) — still happening after 3 days",
+    "description": "Filed BRO-8807: this has been happening for 3+ days without clearing.\n\ncheck-corpus-drift.yml \"Live-data assertions\" step: node:test \"rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4)\" in tests/unit/serp-discovery-backfill.test.mjs is red against the live corpus.\n\nrosie-odonnell-common-knowledge-off-broadway-2026: 2 reviews, expected at least 3",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-8807",
+    "fields": [],
+    "queuedAt": "2026-12-05T16:21:32.293Z"
   }
 ]
