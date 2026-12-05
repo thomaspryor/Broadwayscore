@@ -158,8 +158,36 @@ function recheckStampStillWaits(text, nowMs) {
   return false;
 }
 
+/**
+ * BRO-8797: the text block that carries the card's newest stamp, chosen with
+ * exactly parseRecheckAfterFromCard's precedence (comments newest first, then
+ * notes, outcome, name), so the level classifier reads the same block the date
+ * came from. '' when the card has no stamp.
+ */
+function recheckStampBlockFromCard(card) {
+  if (!card) return '';
+  if (Array.isArray(card.comments)) {
+    for (let i = card.comments.length - 1; i >= 0; i--) {
+      if (parseRecheckAfter(card.comments[i]) != null) return String(card.comments[i]);
+    }
+  }
+  for (const field of [card.notes, card.outcome, card.name]) {
+    if (parseRecheckAfter(field) != null) return String(field);
+  }
+  return '';
+}
+
+// BRO-8797: an explicit level written on the stamp line, e.g.
+// `RECHECK-AFTER: 2026-12-10 LEVEL: L2` (L1 close now, L2 next real run of a
+// named workflow, L3 live event). Same line only, so prose elsewhere never counts.
+const RECHECK_LEVEL_RE = /RECHECK-AFTER(?::\s*|[ \t]+)\d{4}-\d{2}-\d{2}[^\n]*?\bLEVEL:?[ \t]*(L[123])\b/i;
+function parseRecheckLevel(text) {
+  const m = RECHECK_LEVEL_RE.exec(String(text || ''));
+  return m ? m[1].toUpperCase() : null;
+}
+
 // The nightly recheck's handoff comment opens with this. It lives here (a leaf module) so the picker
 // can recognise it without loading autonomous-recheck-core.js and its schema read (BRO-8496).
 const RECHECK_HANDOFF_MARKER = '<!-- recheck-handoff -->';
 
-module.exports = { RECHECK_HANDOFF_MARKER, RECHECK_AFTER_RE, parseRecheckAfter, parseRecheckAfterFromCard, hoistRecheckAfterStamp, recheckStampStillWaits };
+module.exports = { recheckStampBlockFromCard, parseRecheckLevel, RECHECK_HANDOFF_MARKER, RECHECK_AFTER_RE, parseRecheckAfter, parseRecheckAfterFromCard, hoistRecheckAfterStamp, recheckStampStillWaits };
