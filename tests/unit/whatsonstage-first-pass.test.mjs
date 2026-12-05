@@ -5,22 +5,15 @@
 //      to see..." promo, rejected not_a_review) the writer refused the real review
 //      (flagged-filename-collision, window run 2026-11-24 12:51); the sweep filed it at 13:33.
 //      WhatsOnStage's feed names the critic as the first "|" field of the description.
+//      (The writer-level halves of these tests read live core data: whatsonstage-first-pass-writer.test.mjs.)
 //   2. Nine Night's openingDate was the previews date (2026-11-12) on 2026-11-23, so the opening-window
 //      pool left it out when its review went up (14:23); the sweep filed it at 17:19.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { useShowsFixture } = require('../../scripts/lib/shows-json-fixture.js');
-
-const AFRONAUTS = { id: 'the-afronauts-west-end-2026', title: 'The Afronauts', category: 'west-end', market: 'west-end', status: 'open', openingDate: '2026-11-23', previewsStartDate: '2026-11-14', venue: 'Royal Court Theatre' };
-process.on('exit', useShowsFixture([AFRONAUTS]));
-
 const { parseRssFeed, feedItemCritic, FEED_BYLINE_SOURCES } = require('../../scripts/lib/outlet-listing-helpers.js');
-const { createOrMergeReviewFile } = require('../../scripts/lib/review-file-writer.js');
 const ow = require('../../scripts/lib/outlet-opening-window.js');
 
 // Two items in WhatsOnStage's real feed shape (www.whatsonstage.com/news/feed/, 2026-12-05):
@@ -58,37 +51,6 @@ test('dc:creator is read only for outlets whose feed author is the critic', () =
   assert.equal(feedItemCritic('nypost', {}), null);
 });
 
-test('Afronauts: a flagged whatsonstage--unknown.json slot no longer blocks the first-pass stub', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro7471-'));
-  try {
-    fs.mkdirSync(path.join(dir, AFRONAUTS.id));
-    const promo = {
-      showId: AFRONAUTS.id, outletId: 'whatsonstage', outlet: 'WhatsOnStage', criticName: 'Guest Contributor',
-      url: 'https://www.whatsonstage.com/news/five-reasons-you-need-to-see-the-afronauts-at-the-royal-court_1737279/',
-      publishDate: '2026-11-18', source: 'submit-review-form',
-      rejectedAt: '2026-11-23T00:42:38.517Z', rejectedBy: 'ensemble-scoreability-check', rejectionReason: 'not_a_review',
-    };
-    fs.writeFileSync(path.join(dir, AFRONAUTS.id, 'whatsonstage--unknown.json'), JSON.stringify(promo, null, 2));
-    const [item] = parseRssFeed(FEED, new Date('2026-11-01'));
-    const stub = (criticName) => createOrMergeReviewFile(AFRONAUTS.id, {
-      outletId: 'whatsonstage', outlet: 'WhatsOnStage', criticName, url: item.url,
-      source: 'outlet-listing-poller', publishDate: item.publishDate, fields: { publishDate: item.publishDate },
-    }, { reviewTextsDir: dir, knownShowIds: new Set([AFRONAUTS.id]) });
-
-    // What the poller filed before: refused.
-    assert.equal(stub('Unknown').reason, 'flagged-filename-collision');
-    // What it files now: the feed's critic, under that critic's own slot.
-    const res = stub(feedItemCritic('whatsonstage', item) || 'Unknown');
-    assert.equal(res.action, 'new', `writer said ${res.action} ${res.reason || ''}`);
-    assert.equal(path.basename(res.filepath), 'whatsonstage--sonny-waheed.json');
-    const written = JSON.parse(fs.readFileSync(res.filepath, 'utf8'));
-    assert.equal(written.url, item.url);
-    assert.equal(written.criticName, 'Sonny Waheed');
-    assert.equal(JSON.parse(fs.readFileSync(path.join(dir, AFRONAUTS.id, 'whatsonstage--unknown.json'), 'utf8')).rejectionReason, 'not_a_review', 'the promo record is untouched');
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
-  }
-});
 
 test('the poller passes the feed byline to its stub writer', () => {
   const src = fs.readFileSync(new URL('../../scripts/outlet-listing-poller.js', import.meta.url), 'utf8');
@@ -97,28 +59,6 @@ test('the poller passes the feed byline to its stub writer', () => {
   assert.match(src, /criticName: criticName \|\| 'Unknown'/);
 });
 
-test('a feed byline whose slot holds another url files as Unknown; a url under any critic counts as filed', () => {
-  const poller = require('../../scripts/outlet-listing-poller.js');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro7471b-'));
-  try {
-    const show = 'nine-night-off-west-end-2026';
-    fs.mkdirSync(path.join(dir, show));
-    const news = 'https://www.whatsonstage.com/news/nine-night-revival-cast-announced_1734000/';
-    const review = 'https://www.whatsonstage.com/news/nine-night-revival-at-the-kiln-theatre-review_1737927/';
-    fs.writeFileSync(path.join(dir, show, 'whatsonstage--alex-wood.json'), JSON.stringify({ url: news, criticName: 'Alex Wood', wrongProduction: true }));
-    fs.writeFileSync(path.join(dir, show, 'whatsonstage--sophia-a-jackson.json'), JSON.stringify({ url: review, criticName: 'Sophia A Jackson' }));
-    // Alex Wood's slot holds a flagged news piece: merging the review into it would lose it.
-    assert.equal(poller.stubCriticName(show, 'whatsonstage', 'Alex Wood', 'https://www.whatsonstage.com/news/x-review_1/', dir), 'Unknown');
-    assert.equal(poller.stubCriticName(show, 'whatsonstage', 'Alex Wood', news, dir), 'Alex Wood', 'same url: its own slot');
-    assert.equal(poller.stubCriticName(show, 'whatsonstage', 'Sarah Crompton', review, dir), 'Sarah Crompton', 'free slot');
-    assert.equal(poller.stubCriticName(show, 'whatsonstage', null, review, dir), 'Unknown');
-    // The sweep filed the review under the critic's name: the poller must see it as already filed.
-    assert.equal(poller.alreadyFiled(show, 'whatsonstage', review, dir), true);
-    assert.equal(poller.alreadyFiled(show, 'whatsonstage', 'https://www.whatsonstage.com/news/other-review_2/', dir), false);
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
-  }
-});
 
 test('Nine Night: an openingDate equal to previewsStartDate stays in the opening window as undated', () => {
   const at = Date.parse('2026-11-23T15:11:00Z'); // window run after its WhatsOnStage review (14:23)
