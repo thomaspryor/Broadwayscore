@@ -176,6 +176,8 @@ function titleStartQueries({ dirs, title, years }) {
     for (const y of ys) {
       out.push('https://web.archive.org/cdx/search/cdx?' + new URLSearchParams({
         url: `${d.replace('{year}', y)}${stem}`, matchType: 'prefix', collapse: 'urlkey', fl: 'original,timestamp,statuscode', limit: '100',
+        // BRO-8827: always bounded around the review date (an unbounded prefix scan takes minutes or 504s)
+        from: String(Math.min(...years)), to: String(Math.max(...years) + 1),
       }).toString());
     }
   }
@@ -460,15 +462,36 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
       } else if (w) stages.push(commonCrawlQueries({ profile, title, window: w }));
       if (!stages.length) { res.tried.push('no date to anchor the search'); return res; }
       let errors = 0; let ran = 0; let breakerErr = null; let indexStop = false;
+      const prefixRefused = (deps.prefixRefusedHosts = deps.prefixRefusedHosts || PREFIX_REFUSED_RUN);
       for (const qs of stages) {
         if (res.blocked || indexStop) break;
-        for (const q of qs) {
+        for (let qi = 0; qi < qs.length; qi++) {
+          let q = qs[qi];
+          let exactFor = null;
+          if (method === 'WAYBACK_CDX') {
+            // BRO-8827: bound every prefix query (from/to/limit) and skip hosts whose prefix queries were refused this run.
+            if (WQ.isPrefixQuery(q)) {
+              q = WQ.boundPrefixQuery(q, w ? { from: w.from, to: w.to } : {});
+              const h = WQ.queryHost(q);
+              if (prefixRefused.has(h)) { res.tried.push(`prefix refused for ${h} this run`); continue; }
+            }
+          }
           // BRO-8690: out of time: the rest of the queries are unsearched (counted as errors, so the method stays open).
           if (outOfTime()) { ran++; errors++; res.error = `${method} method_time_budget`; continue; }
           res.tried.push(q);
           ran++;
           let txt;
-          try { txt = await fetchIndexWithRetry(q, deps, { ...(deps.indexRetry || {}), method, budget: clock }); } catch (e) {
+          // BRO-8827: a fair share of the remaining budget per query, so one slow query cannot starve the rest.
+          const sub = { deadlineMs: clock.deadlineMs, maxDeadlineMs: clock.maxDeadlineMs };
+          if (method === 'WAYBACK_CDX' && clock.deadlineMs != null) sub.deadlineMs = Math.min(clock.deadlineMs, Date.now() + WQ.queryShareMs(clock.deadlineMs - Date.now(), qs.length - qi));
+          const subStart = sub.deadlineMs;
+          try { txt = await fetchIndexWithRetry(q, deps, { ...(deps.indexRetry || {}), method, budget: sub }); if (clock.deadlineMs != null) clock.deadlineMs += sub.deadlineMs - subStart; } catch (e) {
+            if (clock.deadlineMs != null) clock.deadlineMs += sub.deadlineMs - subStart;
+            // BRO-8827: a prefix 403 (not the auth-body refusal) is per host: remember it, never retry the prefix, use exact lookups.
+            if (method === 'WAYBACK_CDX' && e.status === 403 && e.kind !== 'archive_auth_required' && WQ.isPrefixQuery(q)) {
+              prefixRefused.add(WQ.queryHost(q)); res.tried.push(`prefix 403 for ${WQ.queryHost(q)}`);
+              errors++; res.error = res.error || `${method} prefix_403 ${WQ.queryHost(q)} (exact lookups)`; continue;
+            }
             // BRO-8000: auth refusal blocks every query on this route; stop, and never read it as "no capture".
             if (e.kind === 'archive_auth_required') { res.error = 'archive_auth_required'; res.blocked = 'archive_auth_required'; errors++; break; }
             // BRO-8808: the index refuses our IP and no proxy answered: our access problem, never an outage or "no capture".
@@ -483,6 +506,17 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
             } else { errors++; res.error = e.timeBudget ? `${method} method_time_budget` : `${method} ${(() => { const l = UFC.classifyLocal(e); return l.cls && !l.needsConfirm ? UFC.classTag(l.cls) : ''; /* BRO-8808: local-only guesses (blocked_us, transient) need a second IP */ })()}${e.message}`; continue; }
           }
           res.candidates.push(...(method === 'WAYBACK_CDX' ? parseCdxCandidates(txt, title) : parseCcCandidates(txt, title)));
+        }
+      }
+      // BRO-8827: hosts whose prefix queries 403: exact-URL lookups of the candidates other methods produced.
+      if (method === 'WAYBACK_CDX' && prefixRefused.size && !res.blocked && !indexStop) {
+        for (const x of WQ.exactLookupQueries(ctx.priorCandidates, prefixRefused)) {
+          if (outOfTime()) break;
+          res.tried.push(x.q);
+          try {
+            const t = await fetchIndexWithRetry(x.q, deps, { ...(deps.indexRetry || {}), method, budget: clock });
+            if (String(t).trim()) res.candidates.push({ url: x.url, via: 'exact_lookup' });
+          } catch (e) { errors++; ran++; res.error = res.error || `${method} exact lookup: ${e.message}`; }
         }
       }
       // Some queries answered: the method ran, the errors are reported but
@@ -557,7 +591,7 @@ function resetIndexPacing() { for (const k of Object.keys(nextIndexSlotMs)) dele
 // BRO-8740: widened for the retries below (a review's typical 3 Wayback queries
 // can each need a second try after a 60s 504; Common Crawl fails fast, 2-10s,
 // but a review asks up to 6 crawl/host queries with up to 4 tries each).
-const METHOD_BUDGET_MS = Object.freeze({ OUTLET_SITEMAP: 45000, WAYBACK_CDX: 240000, COMMON_CRAWL: 120000 });
+const METHOD_BUDGET_MS = Object.freeze({ OUTLET_SITEMAP: 45000, WAYBACK_CDX: require('./wayback-query-plan').WAYBACK_BUDGET_MS, COMMON_CRAWL: 120000 });
 const methodBudgetMs = (m, env = process.env) => {
   const n = Number(env[`GAP_URL_FIND_${m}_BUDGET_MS`]);
   return Number.isFinite(n) && n > 0 ? n : (METHOD_BUDGET_MS[m] || 0);
@@ -586,6 +620,8 @@ const INDEX_BREAKER_COOLDOWN_MS = 10 * 60000;
 const INDEX_BREAKER_MAX_COOLDOWN_MS = 60 * 60000;
 const defaultIndexBreaker = {};
 const UFC = require('./url-find-failure-class');
+const WQ = require('./wayback-query-plan');
+const PREFIX_REFUSED_RUN = new Set(); // BRO-8827: hosts whose Wayback prefix queries 403, for the life of the process (the run)
 const failureClassCache = {}; // BRO-8810: method -> last second-IP confirmation
 function resetFailureClassCache() { for (const k of Object.keys(failureClassCache)) delete failureClassCache[k]; }
 function resetIndexBreaker(b = defaultIndexBreaker) { for (const k of Object.keys(b)) delete b[k]; }

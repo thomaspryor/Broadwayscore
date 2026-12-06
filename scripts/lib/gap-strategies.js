@@ -405,6 +405,7 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
   const paidRetry = [];
   // BRO-8690: where each review's time goes (ms per method, candidate fetches included), for the ledger.
   const timings = {};
+  const priorCands = []; // BRO-8827: candidates earlier methods produced (exact Wayback lookups on prefix-403 hosts)
   const order = only ? UF.URL_FIND_RUN_ORDER.filter((m) => only.includes(m)).concat(only.filter((m) => !UF.URL_FIND_RUN_ORDER.includes(m))) : UF.URL_FIND_RUN_ORDER;
   for (const m of order) {
     const mStart = Date.now();
@@ -419,8 +420,9 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
     if (m === 'SERP') { serpHeld = reserveUrlFindSerp(); if (!serpHeld) { status[m] = 'skipped_paid'; continue; } }
     // BRO-8690: per-method budget override (an in-place search's shorter index budgets, gap-url-find-pool.inPlaceMethodBudgets).
     const mBudget = budgets && budgets[m] != null ? { budgetMs: budgets[m] } : {};
-    const r = seeded ? { candidates: seeded.map((url) => ({ url })), tried: [], error: null } : await UF.runMethod(m, { ...ctx, ...mBudget, allowPaid: m === 'SERP' ? serpHeld : ctx.allowPaid }, ufDeps || undefined);
+    const r = seeded ? { candidates: seeded.map((url) => ({ url })), tried: [], error: null } : await UF.runMethod(m, { ...ctx, ...mBudget, priorCandidates: priorCands, allowPaid: m === 'SERP' ? serpHeld : ctx.allowPaid }, ufDeps || undefined);
     if (serpHeld && !r.paid) urlFindSerpUsed--;
+    if (m !== 'WAYBACK_CDX') priorCands.push(...(r.candidates || []));
     if (r.error) methodErrors[m] = String(r.error).slice(0, 160);
     // A typed blocked route (IA CDX needs auth) is not evidence: its own status, never done.
     if (r.blocked && !r.candidates.length) { status[m] = r.blocked; continue; }
