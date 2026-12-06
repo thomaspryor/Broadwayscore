@@ -1219,3 +1219,15 @@ test('applyFallbackShare: START-NOW and resumes keep the front, then oldest P2/P
   assert.equal(out.length, 10);
   assert.ok(out.indexOf('BRO-70') > out.indexOf('BRO-83'));
 });
+
+test('a fresh CODEX-OK go note skips the 6 h idle wait for Codex only (BRO-8838)', () => {
+  // Live 2026-12-06: BRO-8801/8837 re-queued with CODEX-OK sat out 6 h, because the go note itself was the activity.
+  const ok = { body: 'CODEX-OK: retry. The 20:47 bounce was a runner-prompt gap.', createdAt: FRESH };
+  const sent = issue({ updatedAt: FRESH, comments: { nodes: [ok] } });
+  assert.equal(skipReason(sent, NOW, { codex: true }), null);
+  assert.equal(skipReason(sent, NOW), 'recent-activity', 'the Claude lane keeps the wait');
+  const later = { body: 'I am looking at this', createdAt: new Date(NOW - 30_000).toISOString() };
+  assert.equal(skipReason(issue({ updatedAt: FRESH, comments: { nodes: [ok, later] } }), NOW, { codex: true }), 'recent-activity');
+  const mention = { body: 'Outcome: a CODEX-OK line would send it back.', createdAt: FRESH };
+  assert.equal(skipReason(issue({ updatedAt: FRESH, comments: { nodes: [mention] } }), NOW, { codex: true }), 'recent-activity');
+});

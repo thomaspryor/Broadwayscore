@@ -552,6 +552,14 @@ function sinceRetry(comments) {
   const at = comments.reduce((m, c) => (String(c.body || '').startsWith(RETRY_MARKER) || CODEX_OK_RE.test(String(c.body || '')) ? Math.max(m, Date.parse(c.createdAt)) : m), -Infinity);
   return comments.filter((c) => Date.parse(c.createdAt) > at);
 }
+/** BRO-8838. True when the newest comment is a CODEX-OK line: someone just sent the card back to Codex, so the picker's
+ * 6 h recent-activity wait must not hold it (the go note itself was the only activity). */
+function codexOkIsNewest(comments) {
+  const list = (Array.isArray(comments) ? comments : (comments && comments.nodes) || []).filter((c) => c && Number.isFinite(Date.parse(c.createdAt)));
+  if (!list.length) return false;
+  const newest = list.reduce((m, c) => (Date.parse(c.createdAt) > Date.parse(m.createdAt) ? c : m));
+  return CODEX_OK_RE.test(String(newest.body || ''));
+}
 /** The retry to run: the newest comment is a retry note (no Codex run has taken the card since). */
 function parseCodexRetry(comments) {
   const list = (Array.isArray(comments) ? comments : (comments && comments.nodes) || [])
@@ -2270,6 +2278,7 @@ module.exports = {
   UNJUDGED_CARRY_MAX,
   parseSwfCarry,
   parseCodexRetry,
+  codexOkIsNewest,
   retryBody,
   RETRY_MARKER,
   UNCLAIMED_RETRY_MS,
