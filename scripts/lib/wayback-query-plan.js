@@ -147,7 +147,7 @@ function planReview({ prefixQueries, priorCandidates, hosts, refused, cacheRead 
  * anything else (503/504/timeout/refused connect) -> stays queued for a later pass (dropped after MAX_LANE_ATTEMPTS).
  * @returns {Promise<{ran, ok, refused, failed, dropped, left, stopped}>}
  */
-async function drainPrefixQueue({ fetchText, dir = laneDir(), budgetMs = 30 * 60000, hostConcurrency = 3, queryMs = LANE_QUERY_MS, now = Date.now, log = () => {} } = {}) {
+async function drainPrefixQueue({ fetchText, dir = laneDir(), budgetMs = 30 * 60000, hostConcurrency = 3, queryMs = LANE_QUERY_MS, now = Date.now, log = () => {}, env = process.env } = {}) {
   const started = now();
   const stats = { ran: 0, ok: 0, refused: 0, failed: 0, dropped: 0, left: 0, stopped: null };
   // One drainer at a time (nightly + a hand run would fetch the same queries and resurrect finished entries).
@@ -155,9 +155,9 @@ async function drainPrefixQueue({ fetchText, dir = laneDir(), budgetMs = 30 * 60
   const release = require('./file-lock').tryAcquireFileLock(path.join(dir, 'lane.lock'), { staleMs: 0, abandonedMs: LANE_LOCK_STALE_MS });
   if (!release) { stats.stopped = 'lane_busy'; stats.left = listQueue({ dir }).length; return stats; }
   const beat = setInterval(() => { try { const t = new Date(); fs.utimesSync(path.join(dir, 'lane.lock'), t, t); } catch { /* */ } }, 30000);
-  try { return await drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs, now, log, started, stats }); } finally { clearInterval(beat); release(); }
+  try { return await drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs, now, log, started, stats, env }); } finally { clearInterval(beat); release(); }
 }
-async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs, now, log, started, stats }) {
+async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs, now, log, started, stats, env }) {
   const byHost = new Map();
   for (const x of listQueue({ dir }).sort((a, b) => (a.attempts || 0) - (b.attempts || 0) || (a.queuedAt || 0) - (b.queuedAt || 0))) {
     if (!byHost.has(x.host)) byHost.set(x.host, []);
@@ -178,17 +178,22 @@ async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs,
           try { fs.unlinkSync(x.file); } catch { /* gone */ }
           stats.ok++; log(`ok ${h} ${now() - t0}ms ${x.q}`);
         } catch (e) {
-          if (e && e.kind === 'archive_auth_required') { stats.stopped = 'archive_auth_required'; log('stop: archive_auth_required'); return; }
-          if (e && e.status === 403) {
+          // No IA keys: every query would be refused, stop. With keys sent, an auth-style 403 is this host's prefix
+          // refusal (live 2026-12-06: the lane stopped on two hosts while others answered), never a lane-wide stop.
+          if (e && e.kind === 'archive_auth_required' && !Object.keys(AC.iaAuthHeaders(env)).length) { stats.stopped = 'archive_auth_required'; log(`stop: archive_auth_required (no IA keys) at ${h}`); return; }
+          if (e && (e.status === 403 || e.kind === 'archive_auth_required')) {
             addRefusedHost(h, { dir, now: now() }); writePrefixCache(x.q, { status: 'refused' }, { dir, now: now() });
             try { fs.unlinkSync(x.file); } catch { /* gone */ }
-            stats.refused++; log(`403 ${h}: exact lookups only from now on`); break;
+            stats.refused++; log(`${e.kind === 'archive_auth_required' ? 'auth-403' : '403'} ${h}: exact lookups only for a week`); break;
           }
           stats.failed++;
-          const attempts = (x.attempts || 0) + 1;
+          // An archive-wide outage (refused connect, 503 'Temporarily Offline') says nothing about this query: it is not
+          // counted toward parking it. A 504 / timeout (the query itself too heavy) is.
+          const outage = !!(e && (e.rateLimited || e.status === 503));
+          const attempts = (x.attempts || 0) + (outage ? 0 : 1);
           if (attempts >= MAX_LANE_ATTEMPTS) { writePrefixCache(x.q, { status: 'failed', lastError: String((e && e.message) || e).slice(0, 160) }, { dir, now: now() }); try { fs.unlinkSync(x.file); } catch { /* gone */ } stats.dropped++; } else writeAtomic(x.file, { ...x, file: undefined, attempts, lastError: String((e && e.message) || e).slice(0, 160), lastTriedAt: now() });
-          log(`fail ${h} ${now() - t0}ms ${String((e && e.message) || e).slice(0, 80)}`);
-          if (e && e.rateLimited) { stats.stopped = 'rate_limited'; return; } // the shared backoff is running: try again next pass
+          log(`fail${outage ? ' (outage)' : ''} ${h} ${now() - t0}ms ${String((e && e.message) || e).slice(0, 80)}`);
+          // the shared limiter's backoff paces the next request (acquire waits it out): carry on with the next query
         }
       }
     }

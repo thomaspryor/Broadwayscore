@@ -137,10 +137,17 @@ test('slow lane: 2xx cached + dequeued; 403 refuses the host (rest of host dropp
   assert.equal(left.length, 2);
   assert.equal(left.filter((x) => x.host === 'nytimes.com').length, 1, 'the second nytimes query is not sent once the host refused');
   assert.ok(left.some((x) => x.q === t1), 'theatermania kept for a later pass');
-  assert.equal(left.find((x) => x.q === t1).attempts, 1);
+  assert.equal(left.find((x) => x.q === t1).attempts, 0, 'a 503 outage does not count toward parking the query');
   assert.ok(timeouts.every((t) => t <= WQ.LANE_QUERY_MS && t >= 60000), 'lane queries get up to 120s');
   // next pass: the refused host's leftover is dropped without a request; an auth refusal stops the lane
-  const st2 = await WQ.drainPrefixQueue({ fetchText: async () => { const e = new Error('auth'); e.kind = 'archive_auth_required'; throw e; }, dir });
+  const authErr = async () => { const e = new Error('auth'); e.kind = 'archive_auth_required'; e.status = 403; throw e; };
+  // keys present: an auth-style 403 refuses that host only, the lane carries on
+  const st3 = await WQ.drainPrefixQueue({ fetchText: authErr, dir, env: { IA_S3_ACCESS_KEY: 'a', IA_S3_SECRET_KEY: 'b' } });
+  assert.equal(st3.stopped, null);
+  assert.ok(WQ.refusedHosts({ dir }).has('theatermania.com'));
+  // no keys: every query would be refused, the lane stops
+  WQ.enqueuePrefix(q('variety.com', 'z'), {}, { dir });
+  const st2 = await WQ.drainPrefixQueue({ fetchText: authErr, dir, env: {} });
   assert.equal(st2.stopped, 'archive_auth_required');
 });
 
