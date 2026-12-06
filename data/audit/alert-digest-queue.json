@@ -27,6 +27,20 @@
     "queuedAt": "2026-12-05T23:50:49.201Z"
   },
   {
+    "conditionKey": "opening-night-lane-summary:kevin-off-broadway-2026:2026-12-05",
+    "title": "Opening-night lane for kevin-off-broadway-2026: 0 unpublished, 0 failed, 36 errors",
+    "description": "passes 124, admitted 0\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed\nerror: talkin-broadway: every Talkin' Broadway index failed",
+    "severity": "warn",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-06T06:08:40.295Z"
+  },
+  {
     "conditionKey": "land:land/bro-8796-cousin",
     "title": "Landing blocked: lint-workflows red on land/bro-8796-cousin",
     "description": "land.yml did not land land/bro-8796-cousin: the lint-workflows gate went red at 560258734e. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47584125947",
@@ -85,19 +99,5 @@
     "testId": "tests/unit/opening-night-lane-sources.test.mjs::last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a gap (BRO-7199)",
     "fields": [],
     "queuedAt": "2026-12-06T01:31:45.580Z"
-  },
-  {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-06.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-06T06:00:40.567Z"
   }
 ]
