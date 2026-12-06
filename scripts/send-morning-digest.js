@@ -72,6 +72,7 @@ const {
   buildOwnerView,
   visitorProblemNames,
   renderOwnerTopBlock,
+  isReportOnlyInfoRow,
   renderTechnicalDetailsHeading,
   renderBehindTheScenesLine,
 } = require('./lib/autonomous-email-render.js');
@@ -498,7 +499,7 @@ const SUBJECT_LIMIT = 120; // digest-content-invariants.js: subject must be < 12
 // Same 60s budget as fetchOpenBoard above; the job has a 20-minute cap.
 const LINEAR_BOARD_READ_TIMEOUT_MS = 60_000;
 
-function buildSubject({ health = null, autofixRows = null, awaitingOwner = null, needsYou = null, inReviewBacklog = null, loopDead = false, now = new Date() } = {}) {
+function buildSubject({ health = null, autofixRows = null, awaitingOwner = null, needsYou = null, inReviewBacklog = null, loopDead = false, decisionsUnknown = false, now = new Date() } = {}) {
   const dateLabel = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric',
   }).format(now);
@@ -524,7 +525,7 @@ function buildSubject({ health = null, autofixRows = null, awaitingOwner = null,
   } else {
     site = 'site check missing';
   }
-  const ask = view.decisions ? `${view.decisions} decision${view.decisions === 1 ? '' : 's'} for you` : 'nothing needs you';
+  const ask = view.decisions ? `${view.decisions} decision${view.decisions === 1 ? '' : 's'} for you${decisionsUnknown ? ' (list may be incomplete)' : ''}` : (decisionsUnknown ? "couldn't check decisions" : 'nothing needs you');
   // BRO-2425 (BRO-420 follow-up): a 48h+ stale awaiting-owner item is
   // PREPENDED, not appended — mobile/notification previews truncate long
   // subjects, and this is the owner-actionable part that must not be cut off.
@@ -691,7 +692,7 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
   } catch (err) {
     console.error(`[digest] WARN opening-grades block failed: ${String(err.message).slice(0, 120)}`);
   }
-  head.push(renderOwnerTopBlock(view, { decisionBlocksHtml, overnightLine, lastNightHtml }));
+  head.push(renderOwnerTopBlock(view, { decisionBlocksHtml, overnightLine, lastNightHtml, decisionsUnknown: !!(sections.boardWaitingUnknown || sections.decisionsReadFailed) }));
   // New tour / pre-Broadway / UK regional shows with suggested Reddit posts
   // (BRO-6542). Quiet days render nothing; a stale snapshot is flagged by the
   // freshness banner like every other digest snapshot.
@@ -933,6 +934,10 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
   // with local paths the owner can neither read nor fix. It is agent work, so
   // it lives with the other machinery rows; MEMORY.md copies never show.
   if (sections.memoryConflicts) blocks.push(renderNamedDigestBlock('Saved memory conflicts (agent task)', sections.memoryConflicts));
+  // BRO-8859: monitor-drift receipts and review-text recovery are agent work too (same move as memoryConflicts).
+  if (sections.reviewTextsRecovery) blocks.push(renderNamedDigestBlock('Review-text recovery (agent task)', sections.reviewTextsRecovery));
+  const monitorRows = (view.infoQueued || []).filter(isReportOnlyInfoRow);
+  if (monitorRows.length) blocks.push(renderNamedDigestBlock('Data-quality monitors (agent task)', { bannerText: `${monitorRows.length} receipt${monitorRows.length === 1 ? '' : 's'}`, items: monitorRows.map((q) => ({ title: String(q.title || '') })), moreCount: 0 }));
   // Digest v3 (owner mandate 2026-08-02): the old "What changed" block —
   // commit messages, slugs, counters — is gone. One plain sentence remains,
   // and since the 2026-09-24 rework it sits in the owner-first top block
@@ -1041,7 +1046,7 @@ function composeDigestEmail({
   }
 
   const loopDeadMsg = digestLoopDeadMessage({ sections, autofixRows, stuckCount, pipelineIssues, skipMacLocal, now });
-  const subject = buildSubject({ health: sections.health, autofixRows, awaitingOwner: sections.awaitingOwner, needsYou: sections.needsYou, inReviewBacklog: sections.inReviewBacklog, loopDead: !!loopDeadMsg, now });
+  const subject = buildSubject({ health: sections.health, autofixRows, awaitingOwner: sections.awaitingOwner, needsYou: sections.needsYou, inReviewBacklog: sections.inReviewBacklog, loopDead: !!loopDeadMsg, decisionsUnknown: !!(sections.boardWaitingUnknown || sections.decisionsReadFailed), now });
   const parts = buildHtmlParts({ sections, problemsNote, changesHtml, stuckCount, autofixRows, overnightLine, inflow, drainThroughputLine, improvementLine, pipelineIssues, boardNumbersData, boardReport, boardReportPrev, loopDeadMsg, reportOnly, skipMacLocal, now });
   // html = every section (tests, previews, invariants). bodyHtml is what the owner's inbox shows; reportHtml is the attachment.
   return { subject, html: parts.full, bodyHtml: parts.body, reportHtml: parts.report };
@@ -1446,6 +1451,7 @@ async function main() {
     const linearDecisions = await linearDecisionsPromise;
     if (linearDecisions) sections.needsYou = mergeNeedsYouSections(sections.needsYou, linearDecisions);
   } catch (err) {
+    sections.decisionsReadFailed = true; // BRO-8859: the owner body must say "couldn't check", never "none"
     console.error(`[digest] WARN Linear decisions section failed: ${String(err.message).slice(0, 120)}`);
   }
 
@@ -1471,6 +1477,7 @@ async function main() {
       if (technicalCount) sections.inReviewTechnicalCount = technicalCount;
     }
   } catch (err) {
+    sections.decisionsReadFailed = true; // BRO-8859: a failed review-queue read is not "nothing waiting"
     console.error(`[digest] WARN in-review backlog section failed: ${String(err.message).slice(0, 120)}`);
   }
 
@@ -1870,7 +1877,11 @@ async function main() {
   try {
     const N = require('./lib/gap-recovery-nightly.js');
     const gapLine = N.renderDigestLine(N.readNightlyRows(path.join(REPO, N.NIGHTLY_REL)));
-    if (gapLine) overnightLine = overnightLine ? `${overnightLine} ${gapLine}` : gapLine;
+    // BRO-8859: lookup-method names and a Mac file pointer are agent work. The line goes to the technical report, not the owner body.
+    const lastRow = N.readNightlyRows(path.join(REPO, N.NIGHTLY_REL)).slice(-1)[0];
+    const ownerN = lastRow && lastRow.ownerBatchPending && lastRow.ownerBatchPending.count > 0 ? lastRow.ownerBatchPending.count : 0;
+    if (ownerN) { const ask = `${ownerN} older review text${ownerN === 1 ? ' is' : 's are'} waiting for your yes or no.`; overnightLine = overnightLine ? `${overnightLine} ${ask}` : ask; }
+    if (gapLine) sections.reviewTextsRecovery = { bannerText: gapLine, items: [], moreCount: 0 };
   } catch (err) {
     console.error(`[digest] WARN review-text recovery line skipped: ${String(err.message).slice(0, 120)}`);
   }
