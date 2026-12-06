@@ -389,5 +389,36 @@
       }
     ],
     "queuedAt": "2026-12-06T16:07:07.152Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8845-linear-ledger",
+    "title": "Landing blocked: unit-tests-node red on land/bro-8845-linear-ledger",
+    "description": "land.yml did not land land/bro-8845-linear-ledger: the unit-tests-node gate went red at af84309d96. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47670223686",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8845-linear-ledger"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "af84309d96039fb769c6678e1ac01d320c98057f"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47670223686"
+      }
+    ],
+    "queuedAt": "2026-12-06T16:13:22.351Z"
   }
 ]
