@@ -203,12 +203,14 @@ async function defaultFetchRange(url, start, end, { timeoutMs = 60000 } = {}) {
  * (O_EXCL lock, heartbeat, stream to <crawl>.idx.<pid>.part, size-checked against content-length, atomic rename); the
  * others poll for the final file. Resolves the path, or null when the download failed (callers fall back to range reads).
  */
-async function ensureClusterIdx(collection, { idxDir = DEFAULT_IDX_DIR, fetchImpl = null, waitMs = IDX_WAIT_MS, pollMs = 1000, timeoutMs = 20 * 60000 } = {}) {
+async function ensureClusterIdx(collection, { idxDir = DEFAULT_IDX_DIR, fetchImpl = null, waitMs = IDX_WAIT_MS, pollMs = 1000, timeoutMs = 20 * 60000, minFreeBytes = Number(process.env.CC_IDX_MIN_FREE_GB || 12) * 2 ** 30 } = {}) {
   const final = path.join(idxDir, `${collection}.idx`);
   const lock = `${final}.lock`;
   const have = () => { try { return fs.statSync(final).size > 0; } catch { return false; } };
   if (have()) return final;
   fs.mkdirSync(idxDir, { recursive: true });
+  // Each crawl's cluster.idx is 50-250MB and a backlog sweep touches ~30 crawls: below the floor, fall back to range reads.
+  try { const st = fs.statfsSync(idxDir); if (st.bavail * st.bsize < minFreeBytes) return null; } catch { /* statfs unsupported: proceed */ }
   const t0 = Date.now();
   while (!have()) {
     const release = tryAcquireFileLock(lock, { staleMs: 0, abandonedMs: IDX_LOCK_STALE_MS });

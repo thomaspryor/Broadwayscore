@@ -139,3 +139,13 @@ test('index.commoncrawl.org refusals pass through untyped (the file-route fallba
     assert.equal(existsSync(path.join(dir, 'index.commoncrawl.org.json')) && JSON.parse(readFileSync(path.join(dir, 'index.commoncrawl.org.json'), 'utf8')).backoffMs, 0);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('cluster.idx cache refuses to download when free disk is below the floor (falls back to range reads)', async () => {
+  const Z = require('./cc-zipnum-index.js');
+  const dir = mkdtempSync(path.join(tmpdir(), 'idx-'));
+  try {
+    let calls = 0;
+    const got = await Z.ensureClusterIdx('CC-MAIN-2019-04', { idxDir: dir, minFreeBytes: Number.MAX_SAFE_INTEGER, fetchImpl: async () => { calls++; return new Response('x'); } });
+    assert.equal(got, null); assert.equal(calls, 0);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
