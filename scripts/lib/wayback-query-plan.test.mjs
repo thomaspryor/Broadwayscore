@@ -88,3 +88,9 @@ test('one slow query does not starve the rest of the review', async () => {
   assert.ok(calls >= 2, 'second query was attempted');
   assert.ok(r.candidates.length >= 0);
 });
+
+test('a later review on an already-refused host reads as an error (open), not no_candidates', async () => {
+  const deps = { ...noPace, indexBreaker: {}, prefixRefusedHosts: new Set(['nytimes.com']), fetchText: async () => '' };
+  const r = await UF.runMethod('WAYBACK_CDX', mk(), deps);
+  assert.ok(r.error && /prefix_403/.test(r.error));
+});

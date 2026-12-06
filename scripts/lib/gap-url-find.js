@@ -177,7 +177,7 @@ function titleStartQueries({ dirs, title, years }) {
       out.push('https://web.archive.org/cdx/search/cdx?' + new URLSearchParams({
         url: `${d.replace('{year}', y)}${stem}`, matchType: 'prefix', collapse: 'urlkey', fl: 'original,timestamp,statuscode', limit: '100',
         // BRO-8827: always bounded around the review date (an unbounded prefix scan takes minutes or 504s)
-        from: String(Math.min(...years)), to: String(Math.max(...years) + 1),
+        ...(years && years.length ? { from: String(Math.min(...years)), to: String(Math.max(...years) + 1) } : {}),
       }).toString());
     }
   }
@@ -473,7 +473,7 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
             if (WQ.isPrefixQuery(q)) {
               q = WQ.boundPrefixQuery(q, w ? { from: w.from, to: w.to } : {});
               const h = WQ.queryHost(q);
-              if (prefixRefused.has(h)) { res.tried.push(`prefix refused for ${h} this run`); continue; }
+              if (prefixRefused.has(h)) { res.tried.push(`prefix refused for ${h} this run`); ran++; errors++; res.error = res.error || `${method} prefix_403 ${h} (exact lookups)`; continue; } // stays open, never no_candidates
             }
           }
           // BRO-8690: out of time: the rest of the queries are unsearched (counted as errors, so the method stays open).
@@ -483,10 +483,10 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
           let txt;
           // BRO-8827: a fair share of the remaining budget per query, so one slow query cannot starve the rest.
           const sub = { deadlineMs: clock.deadlineMs, maxDeadlineMs: clock.maxDeadlineMs };
-          if (method === 'WAYBACK_CDX' && clock.deadlineMs != null) sub.deadlineMs = Math.min(clock.deadlineMs, Date.now() + WQ.queryShareMs(clock.deadlineMs - Date.now(), qs.length - qi));
+          if (method === 'WAYBACK_CDX' && clock.deadlineMs != null) sub.deadlineMs = Math.min(clock.deadlineMs, Date.now() + WQ.queryShareMs(clock.deadlineMs - Date.now(), (qs.length - qi) + stages.slice(stages.indexOf(qs) + 1).reduce((n, x) => n + x.length, 0)));
           const subStart = sub.deadlineMs;
-          try { txt = await fetchIndexWithRetry(q, deps, { ...(deps.indexRetry || {}), method, budget: sub }); if (clock.deadlineMs != null) clock.deadlineMs += sub.deadlineMs - subStart; } catch (e) {
-            if (clock.deadlineMs != null) clock.deadlineMs += sub.deadlineMs - subStart;
+          try { txt = await fetchIndexWithRetry(q, deps, { ...(deps.indexRetry || {}), method, budget: sub }); mergeSub(clock, sub, subStart); } catch (e) {
+            mergeSub(clock, sub, subStart);
             // BRO-8827: a prefix 403 (not the auth-body refusal) is per host: remember it, never retry the prefix, use exact lookups.
             if (method === 'WAYBACK_CDX' && e.status === 403 && e.kind !== 'archive_auth_required' && WQ.isPrefixQuery(q)) {
               prefixRefused.add(WQ.queryHost(q)); res.tried.push(`prefix 403 for ${WQ.queryHost(q)}`);
@@ -515,7 +515,7 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
           res.tried.push(x.q);
           try {
             const t = await fetchIndexWithRetry(x.q, deps, { ...(deps.indexRetry || {}), method, budget: clock });
-            if (String(t).trim()) res.candidates.push({ url: x.url, via: 'exact_lookup' });
+            if (/\s(?:200|30\d)\s*$/m.test(String(t))) res.candidates.push({ url: x.url, via: 'exact_lookup' });
           } catch (e) { errors++; ran++; res.error = res.error || `${method} exact lookup: ${e.message}`; }
         }
       }
@@ -623,6 +623,8 @@ const UFC = require('./url-find-failure-class');
 const WQ = require('./wayback-query-plan');
 const PREFIX_REFUSED_RUN = new Set(); // BRO-8827: hosts whose Wayback prefix queries 403, for the life of the process (the run)
 const failureClassCache = {}; // BRO-8810: method -> last second-IP confirmation
+// BRO-8827: fold a per-query sub-clock's pacing extension back into the method clock, never past the 3x cap.
+function mergeSub(clock, sub, subStart) { if (clock.deadlineMs == null) return; const d = clock.deadlineMs + (sub.deadlineMs - subStart); clock.deadlineMs = clock.maxDeadlineMs != null ? Math.min(d, clock.maxDeadlineMs) : d; }
 function resetFailureClassCache() { for (const k of Object.keys(failureClassCache)) delete failureClassCache[k]; }
 function resetIndexBreaker(b = defaultIndexBreaker) { for (const k of Object.keys(b)) delete b[k]; }
 // A query that ran out its time (our timeout, or the archive's own 60s cutoff,
