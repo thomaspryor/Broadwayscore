@@ -6,6 +6,7 @@
  * covers 3 slow queries, each query gets a fair share (one slow query cannot starve the rest), and a host whose prefix
  * query 403s is remembered for the run and answered by exact-URL lookups of candidates other methods produced.
  */
+const AC = require('./archive-cdx'); // the one place that knows IA auth/refusals (every CDX caller requires it)
 const PREFIX_QUERY_MS = 60000;
 const PREFIX_QUERIES_PER_REVIEW = 3;
 const MAIN_PREFIX_QUERIES = 3;
@@ -14,7 +15,7 @@ const PACING_ALLOWANCE_MS = 60000;
 const WAYBACK_BUDGET_MS = PREFIX_QUERIES_PER_REVIEW * PREFIX_QUERY_MS + PACING_ALLOWANCE_MS;
 const EXACT_LOOKUPS_PER_REVIEW = 6;
 
-function isPrefixQuery(q) { return /[?&]matchType=prefix(?:&|$)/.test(String(q)); }
+function isPrefixQuery(q) { return AC.isArchiveIndexUrl(q) && /[?&]matchType=prefix(?:&|$)/.test(String(q)); }
 function queryTarget(q) { try { return new URL(q).searchParams.get('url') || ''; } catch { return ''; } }
 /** Host of a CDX query's url= target ("www." dropped). */
 function queryHost(q) { return queryTarget(q).replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0].toLowerCase(); }
