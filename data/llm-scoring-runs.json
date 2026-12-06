@@ -1,45 +1,5 @@
 [
   {
-    "startedAt": "2026-12-04T21:15:12.969Z",
-    "completedAt": "2026-12-04T21:15:32.861Z",
-    "totalReviews": 16,
-    "processed": 4,
-    "skipped": 12,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 21111,
-      "output": 1388,
-      "cacheRead": 7569,
-      "cacheWrite": 7526,
-      "total": 55883
-    },
-    "costUsd": 0.0658363,
-    "runId": "47426144297",
-    "source": "index",
-    "errorDetails": [],
-    "logKeepsSince": "2026-12-03T00:00:00.000Z"
-  },
-  {
-    "startedAt": "2026-12-04T21:20:31.094Z",
-    "completedAt": "2026-12-04T21:20:41.907Z",
-    "totalReviews": 5,
-    "processed": 5,
-    "skipped": 0,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 14270,
-      "output": 1169,
-      "cacheRead": 0,
-      "cacheWrite": 0,
-      "total": 15439
-    },
-    "costUsd": 0.0267366,
-    "runId": "47426144297",
-    "source": "comparative-rescore",
-    "errorDetails": [],
-    "logKeepsSince": "2026-12-03T00:00:00.000Z"
-  },
-  {
     "startedAt": "2026-12-04T21:20:02.432Z",
     "completedAt": "2026-12-04T21:20:20.665Z",
     "totalReviews": 11,
@@ -383634,6 +383594,52 @@
     },
     "costUsd": 0.017571899999999998,
     "runId": "47642429941",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-05T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-06T14:32:31.406Z",
+    "completedAt": "2026-12-06T14:32:38.745Z",
+    "totalReviews": 9,
+    "processed": 22,
+    "skipped": 8,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 167711,
+      "output": 8342,
+      "cacheRead": 98622,
+      "cacheWrite": 22660,
+      "total": 443199
+    },
+    "costUsd": 0.3650604,
+    "runId": "47661141244",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "the-way-we-get-by-off-broadway-2015",
+        "outletId": "curtainup",
+        "error": "resume_input_hash_mismatch"
+      }
+    ],
+    "logKeepsSince": "2026-12-05T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-06T14:37:36.447Z",
+    "completedAt": "2026-12-06T14:37:36.474Z",
+    "totalReviews": 0,
+    "processed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+    },
+    "costUsd": 0,
+    "runId": "47661141244",
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-05T00:00:00.000Z"
