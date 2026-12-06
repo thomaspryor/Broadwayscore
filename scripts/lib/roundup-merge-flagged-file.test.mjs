@@ -1,6 +1,6 @@
 // BRO-7293 class guard: a new review from an outlet that reviewed an EARLIER production must
 // not be swallowed by that outlet's flagged file (Cititour / Brian Scott Lipton, Here There Are Blueberries).
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -17,8 +17,13 @@ const SHOW = 'fixture-show-2026';
 const OLD = 'cititour--brian-scott-lipton.json';
 const oldText = 'Lipton writes about the intimate staging now at New York Theatre Workshop. '.repeat(12);
 
+// Every temp dir this file makes is removed when it finishes.
+const tmpDirs = [];
+after(() => { for (const d of tmpDirs) fs.rmSync(d, { recursive: true, force: true }); });
+const tmpDir = (prefix) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), prefix)); tmpDirs.push(d); return d; };
+
 function makeDir() {
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'bro7293-'));
+  const base = tmpDir('bro7293-');
   fs.mkdirSync(path.join(base, SHOW));
   fs.writeFileSync(path.join(base, SHOW, OLD), JSON.stringify({
     showId: SHOW, outletId: 'cititour', outlet: 'Cititour', criticName: 'Brian Scott Lipton',
@@ -92,7 +97,7 @@ test('excerpt match survives diacritics and HTML entities on either side', () =>
 
 // BRO-7303: sibling merge scripts must also skip flagged files; wrongShow counts as flagged.
 test('isFlaggedForRoundupMerge flags wrongProduction, wrongShow, duplicateOf; not clean or unreadable', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro7303-'));
+  const dir = tmpDir('bro7303-');
   const w = (n, o) => { const p = path.join(dir, n); fs.writeFileSync(p, JSON.stringify(o)); return p; };
   assert.equal(isFlaggedForRoundupMerge(w('a.json', { wrongProduction: true })), true);
   assert.equal(isFlaggedForRoundupMerge(w('b.json', { wrongShow: true })), true);
