@@ -478,27 +478,40 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
 // BRO-8542 (COMMON_CRAWL half): one failed collinfo fetch used to fail Common
 // Crawl for the whole process, so every later review that night wrote an errored
 // row ('collinfo: fetch failed', 2223 of 2385 on the 2026-12-05 nightly). Now a
-// failure cools down and is retried, like the index breaker; reviews inside the
-// cool-down are breaker skips (INDEX_SKIP_LABEL), not failed lookups.
+// failure cools down and is retried, like the index breaker (10 min, doubling
+// per failed retry, capped at 60); reviews inside the cool-down are breaker skips
+// (INDEX_SKIP_LABEL), not failed lookups. Single-flight: concurrent reviews
+// (the URL_FIND pool runs 8) share ONE fetch, never one each (each proxied
+// fetch costs a ScrapingBee credit and a CC_PROXY_MAX slot).
 const CC_COLLINFO_COOLDOWN_MS = 10 * 60000;
-async function ensureCcCollections(UF, { now = Date.now, cooldownMs = CC_COLLINFO_COOLDOWN_MS } = {}) {
+const CC_COLLINFO_MAX_COOLDOWN_MS = 60 * 60000;
+async function ensureCcCollections(UF, { now = Date.now, cooldownMs = CC_COLLINFO_COOLDOWN_MS, maxCooldownMs = CC_COLLINFO_MAX_COOLDOWN_MS } = {}) {
   const st = ensureCcCollections;
   if (st.done) return;
+  if (st.inFlight) return st.inFlight;
   if (st.failed && now() < st.retryAt) {
     // A typed IP block stays a typed block (blocked route, not a skip).
     if (st.failed.kind === 'index_ip_blocked') throw st.failed;
     throw Object.assign(new Error('common crawl index list unavailable (cooling down)'), { breakerSkip: true });
   }
-  try {
-    UF.setCcCollections(JSON.parse(await UF.defaultDeps().fetchText('https://index.commoncrawl.org/collinfo.json', { timeoutMs: 60000 })));
-  } catch (e) { st.failed = e instanceof Error ? e : new Error(String(e)); st.retryAt = now() + cooldownMs; throw e; }
-  st.done = true; st.failed = null;
+  st.inFlight = (async () => {
+    try {
+      UF.setCcCollections(JSON.parse(await UF.defaultDeps().fetchText('https://index.commoncrawl.org/collinfo.json', { timeoutMs: 60000 })));
+      st.done = true; st.failed = null; st.failures = 0;
+    } catch (e) {
+      st.failures = (st.failures || 0) + 1;
+      st.failed = e instanceof Error ? e : new Error(String(e));
+      st.retryAt = now() + Math.min(cooldownMs * 2 ** (st.failures - 1), maxCooldownMs);
+      throw e;
+    } finally { st.inFlight = null; }
+  })();
+  return st.inFlight;
 }
 /** Ledger status + error for a review whose collinfo fetch failed. Pure. A cool-down skip is a breaker skip, not a failed lookup. */
 function ccCollinfoFailure(e, UF) {
   if (e && e.kind === 'index_ip_blocked') return { status: 'index_ip_blocked', error: 'index_ip_blocked' };
   return { status: 'error', error: e && e.breakerSkip ? UF.INDEX_SKIP_LABEL : `collinfo: ${String(e && e.message).slice(0, 140)}` };
 }
-function resetCcCollections() { ensureCcCollections.done = false; ensureCcCollections.failed = null; ensureCcCollections.retryAt = 0; }
+function resetCcCollections() { Object.assign(ensureCcCollections, { done: false, failed: null, retryAt: 0, failures: 0, inFlight: null }); }
 
-module.exports = { ensureCcCollections, ccCollinfoFailure, resetCcCollections, CC_COLLINFO_COOLDOWN_MS, reserveUrlFindSerp, reserveUrlFindBd, urlFindPaidUsed, resetUrlFindPaid, semaphore, FREE_TIERS, WALLED_REASONS, URL_IDENTITY_REFUSALS, walledReason, walledFetchError, refetchFree, archive, browserSession, urlRediscover, paidFetch, urlFind, outcomeForFetchError, fromHtml, defaultDeps, deadUrlStampPatch, DEAD_URL_REASONS };
+module.exports = { ensureCcCollections, ccCollinfoFailure, resetCcCollections, CC_COLLINFO_COOLDOWN_MS, CC_COLLINFO_MAX_COOLDOWN_MS, reserveUrlFindSerp, reserveUrlFindBd, urlFindPaidUsed, resetUrlFindPaid, semaphore, FREE_TIERS, WALLED_REASONS, URL_IDENTITY_REFUSALS, walledReason, walledFetchError, refetchFree, archive, browserSession, urlRediscover, paidFetch, urlFind, outcomeForFetchError, fromHtml, defaultDeps, deadUrlStampPatch, DEAD_URL_REASONS };

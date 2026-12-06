@@ -224,3 +224,33 @@ test('collinfo: a typed IP block stays a typed block during the cool-down', asyn
   assert.equal(calls, 1);
   GS.resetCcCollections();
 });
+
+// ship-check (Codex + Claude reviewers): the URL_FIND pool runs 8 reviews at once; each must not start its own
+// collinfo fetch (each proxied fetch is a ScrapingBee credit), neither on first load nor when the cool-down ends.
+test('collinfo: concurrent reviews share one fetch; failed retries double the cool-down, capped', async () => {
+  const GS = require('./gap-strategies.js');
+  GS.resetCcCollections();
+  let t = 0; let calls = 0; let up = false; let release;
+  const fakeUF = { INDEX_SKIP_LABEL: UF.INDEX_SKIP_LABEL, setCcCollections: () => {},
+    defaultDeps: () => ({ fetchText: async () => { calls++; await new Promise((r) => { release = r; }); if (up) return '[]'; throw new TypeError('fetch failed'); } }) };
+  const opts = { now: () => t };
+  const wave = () => Array.from({ length: 8 }, () => GS.ensureCcCollections(fakeUF, opts).then(() => 'ok', (e) => GS.ccCollinfoFailure(e, fakeUF).error));
+  let p = wave(); await new Promise((r) => setImmediate(r)); release();
+  assert.deepEqual(await Promise.all(p), Array(8).fill('collinfo: fetch failed')); assert.equal(calls, 1);
+  // cool-down 1 = 10 min; retry fails -> cool-down 2 = 20 min
+  t += GS.CC_COLLINFO_COOLDOWN_MS;
+  p = wave(); await new Promise((r) => setImmediate(r)); release(); await Promise.all(p); assert.equal(calls, 2);
+  t += GS.CC_COLLINFO_COOLDOWN_MS; // only 10 of 20 min elapsed: still skipping
+  assert.equal(await GS.ensureCcCollections(fakeUF, opts).catch((e) => GS.ccCollinfoFailure(e, fakeUF).error), UF.INDEX_SKIP_LABEL); assert.equal(calls, 2);
+  t += GS.CC_COLLINFO_COOLDOWN_MS; up = true; // 20 min: the retry runs, all 8 share it and succeed
+  p = wave(); await new Promise((r) => setImmediate(r)); release();
+  assert.deepEqual(await Promise.all(p), Array(8).fill('ok')); assert.equal(calls, 3);
+  GS.resetCcCollections();
+});
+
+test('collinfo: a failed index-list load is an index-down night for route exhaustion, never the review\'s own refusal', () => {
+  const RE = require('./gap-route-exhaustion.js');
+  assert.equal(RE.indexLookupFailed('error', 'collinfo: fetch failed'), 'down');
+  assert.equal(RE.indexLookupFailed('error', UF.INDEX_SKIP_LABEL), 'down');
+  assert.equal(RE.indexLookupFailed('error', 'COMMON_CRAWL HTTP 503'), 'sent');
+});
