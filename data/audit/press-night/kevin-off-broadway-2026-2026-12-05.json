@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "showId": "kevin-off-broadway-2026",
+  "night": "2026-12-05",
+  "market": "off-broadway",
+  "embargoAt": "2026-12-06T03:00:00.000Z",
+  "embargoSource": "market-default",
+  "probe": {
+    "startedAt": "2026-12-06T02:30:03.707Z",
+    "endedAt": null,
+    "intervalMin": 5,
+    "samples": 30,
+    "failedSamples": 0,
+    "lastSampleAt": "2026-12-06T04:55:30.774Z",
+    "lastOkSampleAt": "2026-12-06T04:55:30.774Z"
+  },
+  "firstLiveAt": null,
+  "firstLiveBaseline": false,
+  "lastLiveAt": null,
+  "liveCount": 0,
+  "liveCountAt": {
+    "1h": 0,
+    "2h": null,
+    "6h": null
+  },
+  "liveCountSampleAt": {
+    "1h": "2026-12-06T04:00:20.999Z",
+    "2h": null,
+    "6h": null
+  },
+  "firstOutletPublishAt": {
+    "at": null,
+    "precision": "unknown",
+    "source": "prod-rv-publishDate",
+    "tierScope": null
+  },
+  "perReview": [],
+  "dropped": [],
+  "reference": {
+    "2h": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 0,
+      "fetchedAt": "2026-12-06T05:00:23.184Z",
+      "censusNote": "no BWW roundup found"
+    }
+  },
+  "manualActions": [],
+  "publishedBy": {
+    "path": "lane",
+    "method": "lane-only-decision",
+    "holder": "gha-47585847689",
+    "stoodDownSeenAt": "2026-12-06T05:00:23.279Z",
+    "checks": [
+      {
+        "at": "2026-12-06T05:00:23.279Z",
+        "label": "2h",
+        "standDown": true,
+        "reason": "lane gha-47585847689 holds kevin-off-broadway-2026 2026-12-05",
+        "holder": "gha-47585847689"
+      }
+    ]
+  },
+  "fileState": {
+    "capturedAt": "2026-12-06T05:00:24.798Z",
+    "files": [
+      {
+        "file": "deadline--greg-evans.json",
+        "outletId": "deadline",
+        "outlet": "Deadline",
+        "critic": "Greg Evans",
+        "firstSeenAt": "2026-11-17T04:44:07.835Z",
+        "scoredAt": "2026-11-17T04:54:21.077Z",
+        "publishDate": "2026-11-16",
+        "url": "deadline.com/2026/11/the-fantasticks-broadway-review-1237223063",
+        "includable": false,
+        "reason": "wrongShow",
+        "syndicatedUnder": null
+      },
+      {
+        "file": "guardian--unknown.json",
+        "outletId": "guardian",
+        "outlet": "The Guardian",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-08-31T17:47:24.258Z",
+        "scoredAt": null,
+        "publishDate": "2026-08-31",
+        "url": "theguardian.com/stage/ng-interactive/2026/aug/31/plays-shows-and-dance-this-autumn",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null
+      },
+      {
+        "file": "independent--tom-murray.json",
+        "outletId": "independent",
+        "outlet": "The Independent",
+        "critic": "Tom Murray",
+        "firstSeenAt": "2026-09-25T15:42:52.109Z",
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "the-independent.com/arts-entertainment/films/news/mahershala-ali-blade-marvel-kevin-feige-b3054825.html",
+        "includable": false,
+        "reason": "wrongShow",
+        "syndicatedUnder": null
+      },
+      {
+        "file": "soundsandstage--tim-todd.json",
+        "outletId": "soundsandstage",
+        "outlet": "Sounds & Stage",
+        "critic": "Tim Todd",
+        "firstSeenAt": "2026-12-05T18:49:19.694Z",
+        "scoredAt": null,
+        "publishDate": "2026-10-30",
+        "url": "soundsandstage.com/article/news-kevin-live-parody-of-quintessential-90s-christmas-classic-makes-off-broadway-premiere-at-soho",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null
+      }
+    ]
+  }
+}
