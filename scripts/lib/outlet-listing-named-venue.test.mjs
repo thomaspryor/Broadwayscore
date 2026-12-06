@@ -51,5 +51,32 @@ test('a one-word house form never decides ("Yard" alone)', () => {
 
 test('the poller applies it to feed matches', () => {
   const src = fs.readFileSync(new URL('../outlet-listing-poller.js', import.meta.url), 'utf8');
-  assert.match(src, /preferNamedVenue\(preferNamedMarket\(findMatchingShows\(/);
+  assert.match(src, /preferNamedVenue\(titleMatched, headline, urlSlug, \{ allShows, publishDate \}\)/);
+  // a dropped show must not come back through page-confirm or the venue-headline fallback
+  assert.match(src, /censusOk\(c\.show\) && !venueDropped\.has\(c\.show\.id\)/);
+  assert.match(src, /feedMatched\.length === 0 && !viaCensus && venueDropped\.size === 0/);
+});
+
+test('a roundup of unrelated titles keeps the title whose house is not named', () => {
+  const hamlet = { id: 'hamlet-x', title: 'Hamlet', venue: 'Royal Court Theatre', status: 'open', category: 'west-end' };
+  const macbeth = { id: 'macbeth-x', title: 'Macbeth', venue: 'Almeida Theatre', status: 'open', category: 'west-end' };
+  assert.deepEqual(ids(preferNamedVenue([hamlet, macbeth], 'Hamlet at Royal Court Theatre and Macbeth review', '/hamlet-macbeth/', { allShows: [hamlet, macbeth] })), ids([hamlet, macbeth]));
+});
+
+test('a generic lead word does not make two houses one building (Theatre Royal Bath / York)', () => {
+  const bath = { id: 'hamlet-bath', title: 'Hamlet', venue: 'Theatre Royal Bath', status: 'open', category: 'regional' };
+  const york = { id: 'hamlet-york', title: 'Hamlet', venue: 'Theatre Royal York', status: 'closed', closingDate: '2026-11-30', category: 'regional' };
+  assert.deepEqual(preferNamedVenue([bath], 'Hamlet review – Theatre Royal York', '/hamlet-theatre-royal-york/', { allShows: [bath, york], publishDate: '2026-12-02' }), []);
+});
+
+test('a long-closed production at the named house does not void the match (an origin-house mention)', () => {
+  const now = { id: 'play-transfer', title: 'The Play', venue: 'Harold Pinter Theatre', status: 'open', category: 'west-end' };
+  const origin = { id: 'play-origin', title: 'The Play', venue: 'Donmar Warehouse', status: 'closed', closingDate: '2025-03-01', category: 'off-west-end' };
+  assert.deepEqual(ids(preferNamedVenue([now], 'The Play review: the Donmar Warehouse hit transfers', '/the-play-review/', { allShows: [now, origin], publishDate: '2026-12-02' })), [now.id]);
+});
+
+test('a rival whose title is not in the item never voids it (The Story at the Olivier vs West Side Story)', () => {
+  const story = { id: 'the-story-west-end-2026', title: 'The Story', venue: 'National Theatre (Olivier)', status: 'open', category: 'west-end' };
+  const wss = { id: 'west-side-story-nt', title: 'West Side Story', venue: 'Olivier Theatre', status: 'upcoming', category: 'west-end' };
+  assert.deepEqual(ids(preferNamedVenue([story], 'The Story – Olivier Theatre', '/reviews/the-story-olivier-theatre-25983', { allShows: [story, wss], publishDate: '2026-09-04' })), [story.id]);
 });

@@ -309,23 +309,38 @@ function preferNamedMarket(shows, headline, urlSlug) {
 // Liam O'Dell's "lear-review-the-yard-theatre-london-...-king-lear-..." matched the Yard's Lear AND the
 // Sheffield Crucible King Lear by title; filed under both, the Crucible stub claimed the URL first and the
 // cross-show ownership guard then refused the Yard (and The Telegraph's Yard review went the same way).
-// Rules: (1) matched shows whose own house the item names win, the rest drop; (2) none of them named but
-// the item names the house of another production of a matched title (allShows), it is that production's
-// item: nothing matches. Only multi-word house forms count ("Yard Theatre", not "Yard"). No house named:
-// unchanged, so the title-only recall stays.
-function preferNamedVenue(shows, headline, urlSlug, { allShows = [] } = {}) {
+// Rules: (1) a matched show whose own house the item names wins over the matched shows of a RELATED title
+// (one title the whole words of the other: "Lear" / "King Lear"); unrelated titles (a roundup naming one
+// house) are untouched. (2) none named, but the item names the house of another production of a matched
+// title (allShows, not long closed, not the same building), it is that production's item: nothing matches.
+// Only multi-word house forms count ("Yard Theatre", not "Yard"). No house named: unchanged.
+// Generic lead words never make two houses one building ("Theatre Royal Bath" / "Theatre Royal York").
+const HOUSE_LEAD_GENERIC = new Set(['theatre', 'theater', 'royal', 'national', 'grand', 'playhouse', 'opera', 'city', 'arts', 'centre', 'center', 'studio', 'studios', 'little', 'new', 'old', 'park', 'west', 'east', 'north', 'south']);
+const RIVAL_CLOSED_GRACE_MS = 60 * 24 * 60 * 60 * 1000;
+function relatedTitles(a, b) {
+  const x = ` ${hyphenSpaced(a)} `, y = ` ${hyphenSpaced(b)} `;
+  return x.trim() !== '' && y.trim() !== '' && (x.includes(y) || y.includes(x));
+}
+function preferNamedVenue(shows, headline, urlSlug, { allShows = [], publishDate = null } = {}) {
   if (!Array.isArray(shows) || shows.length === 0) return shows;
   const hay = pageHay(`${decodeEntities(String(headline || ''))} ${String(urlSlug || '').replace(/[-_/.]+/g, ' ')}`);
   const namesHouse = (s) => venueForms(s).some((f) => f.split(/\s+/).length >= 2 && hay.includes(` ${f} `));
-  const kept = shows.filter(namesHouse);
-  if (kept.length) return kept;
+  const named = shows.filter(namesHouse);
+  if (named.length) return shows.filter((s) => named.includes(s) || !named.some((k) => relatedTitles(k.title, s.title)));
   const ids = new Set(shows.map((s) => s.id));
-  const titles = new Set(shows.map((s) => hyphenSpaced(s.title)));
   // A return run in the same building under another name ("Barbican Centre" 2026, "Barbican Theatre" 2027)
   // is the same house: its name on the page says nothing against the matched run.
   const lead = (x) => venuePhrase(x).replace(/^the\s+/, '').split(/\s+/)[0] || '';
-  const sameHouse = (o) => shows.some((m) => sharesVenueForm(o, m) || (lead(o).length >= 4 && lead(o) === lead(m)));
-  const other = (allShows || []).some((o) => o && !ids.has(o.id) && titles.has(hyphenSpaced(o.title)) && namesHouse(o) && !sameHouse(o));
+  const sameHouse = (o) => shows.some((m) => sharesVenueForm(o, m)
+    || (lead(o).length >= 4 && !HOUSE_LEAD_GENERIC.has(lead(o)) && lead(o) === lead(m)));
+  const pub = Date.parse(publishDate || '');
+  const longClosed = (o) => o.status === 'closed' && Number.isFinite(pub)
+    && Number.isFinite(Date.parse(o.closingDate || '')) && Date.parse(o.closingDate) < pub - RIVAL_CLOSED_GRACE_MS;
+  // The other production's own title must be in the item too: "The Story ... Olivier Theatre" is not
+  // West Side Story at the Olivier just because one title's words sit inside the other's.
+  const namesTitle = (o) => titleForms(o).some((f) => formInHay(f, hay));
+  const other = (allShows || []).some((o) => o && !ids.has(o.id) && shows.some((m) => relatedTitles(m.title, o.title))
+    && namesTitle(o) && namesHouse(o) && !sameHouse(o) && !longClosed(o));
   return other ? [] : shows;
 }
 
