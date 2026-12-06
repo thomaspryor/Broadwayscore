@@ -1248,12 +1248,18 @@ function buildIssueCommentsByNumberQuery({ includeArchived = false } = {}) {
 // P0 → P1 → rest via linear-watchdog-source.js's priorityOf(), so it arms
 // what the dispatch watchdog will actually drain first. Scalar, nullable
 // (0/null = No priority) — every other consumer ignores it.
-function buildOpenIssuesWithDescriptionsQuery() {
+// `onlyStateTypes` (BRO-8845): callers that only act on one state type (the
+// reclaim sweeps want "started") filter server-side instead of paging every
+// open card (472 cards = 5 requests/call vs ~1).
+function buildOpenIssuesWithDescriptionsQuery({ onlyStateTypes } = {}) {
+  const stateFilter = Array.isArray(onlyStateTypes) && onlyStateTypes.length
+    ? `{ type: { in: ${JSON.stringify(onlyStateTypes)} } }`
+    : `{ type: { nin: ${JSON.stringify(TERMINAL_STATE_TYPES)} } }`;
   return `query($teamKey: String!, $after: String) {
     issues(
       first: 100
       after: $after
-      filter: { team: { key: { eq: $teamKey } }, state: { type: { nin: ${JSON.stringify(TERMINAL_STATE_TYPES)} } } }
+      filter: { team: { key: { eq: $teamKey } }, state: ${stateFilter} }
     ) {
       nodes {
         identifier

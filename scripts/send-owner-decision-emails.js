@@ -21,6 +21,7 @@ const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const linear = require('./lib/linear-client');
 const { TERMINAL_STATE_TYPES } = require('./lib/linear-state-types.js');
+const { AWAITING_OWNER_LABEL } = require('./lib/owner-approval-channel.js');
 const { findOwnerDecisions, planNotification } = require('./lib/owner-decision-notify.js');
 const link = require('../src/lib/owner-decision-link.js');
 const { findAskingSessionUrl } = require('./lib/owner-decision-session-link.js');
@@ -40,7 +41,11 @@ const CLARITY_NEEDED_MARK = 'UNCLEAR QUESTION (BRO-8199):';
 const QUERY = `query($teamKey: String!, $after: String) {
   issues(first: 25, after: $after, filter: {
     team: { key: { eq: $teamKey } },
-    state: { type: { nin: ${JSON.stringify(TERMINAL_STATE_TYPES)} } }
+    state: { type: { nin: ${JSON.stringify(TERMINAL_STATE_TYPES)} } },
+    or: [
+      { description: { containsIgnoreCase: "DECISION NEEDED" } },
+      { labels: { some: { name: { eq: ${JSON.stringify(AWAITING_OWNER_LABEL)} } } } }
+    ]
   }) {
     pageInfo { hasNextPage endCursor }
     nodes { identifier title description priority url createdAt labels { nodes { id name } }

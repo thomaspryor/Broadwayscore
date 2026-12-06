@@ -96,3 +96,91 @@ test('transports record every fetch attempt (both linear-client and linear.js)',
     void calls;
   }
 });
+
+// ── report CLI ─────────────────────────────────────────────────────────────
+const R = require('../linear-usage-report.js');
+
+test('report: ranks callers from JSONL rows and CI log lines', () => {
+  const text = [
+    JSON.stringify({ caller: 'a.js|wf', requests: 30, rateLimited: 0, remainingMin: 900, startedAt: '2026-12-06T10:00:00Z', ops: { 'query issues': 30 } }),
+    JSON.stringify({ caller: 'a.js|wf', requests: 20, rateLimited: 1, remainingMin: 400, startedAt: '2026-12-06T12:00:00Z', ops: { 'query issues': 20 } }),
+    '[linear-ledger] caller=b.js|wf2 requests=10 429s=0 remaining=800/2500 top=query issue=10',
+    'torn {"caller":',
+  ].join('\n');
+  const agg = R.aggregate(R.parseLedgerLines(text), { hours: 2 });
+  assert.equal(agg.total, 60);
+  assert.equal(agg.ranked[0].caller, 'a.js|wf');
+  assert.equal(agg.ranked[0].requests, 50);
+  assert.equal(agg.ranked[0].remainingMin, 400);
+  assert.equal(agg.ranked[0].perHour, 25);
+  assert.equal(agg.ranked[1].caller, 'b.js|wf2');
+});
+
+test('report: cronRunsPerHour matches the cron shapes the repo uses', () => {
+  assert.equal(R.cronRunsPerHour('*/20 * * * *'), 3);
+  assert.equal(R.cronRunsPerHour('7,27,47 * * * *'), 3);
+  assert.equal(R.cronRunsPerHour('37 * * * *'), 1);
+  assert.equal(R.cronRunsPerHour('0 14 * * *'), 1 / 24);
+});
+
+// ── the three cuts ─────────────────────────────────────────────────────────
+test('cut 1: owner-decision-emails asks Linear only for cards that can hold a decision', () => {
+  const { QUERY } = require('../send-owner-decision-emails.js');
+  assert.match(QUERY, /containsIgnoreCase: "DECISION NEEDED"/);
+  assert.match(QUERY, /name: \{ eq: "awaiting-owner" \}/);
+  // Every card findOwnerDecisions can return matches one of the two filters.
+  const { findOwnerDecisions } = require('./owner-decision-notify.js');
+  const cards = [
+    { identifier: 'BRO-1', description: 'x\nDECISION NEEDED: pick A or B' },
+    { identifier: 'BRO-2', description: 'plain', labels: { nodes: [{ name: 'awaiting-owner' }] } },
+    { identifier: 'BRO-3', description: 'plain card' },
+  ];
+  const kept = findOwnerDecisions(cards).map((d) => d.identifier).sort();
+  assert.deepEqual(kept, ['BRO-1', 'BRO-2']);
+});
+
+test('cut 2: the open-issues query is unchanged by default and filters by state type on request', () => {
+  const { buildOpenIssuesWithDescriptionsQuery: q } = require('./linear-dispatch.js');
+  assert.match(q(), /state: \{ type: \{ nin: \["completed","canceled","duplicate"\] \} \}/);
+  assert.match(q({ onlyStateTypes: ['started'] }), /state: \{ type: \{ in: \["started"\] \} \}/);
+  const src = require('node:fs').readFileSync(new URL('../linear-reclaim-abandoned.js', import.meta.url), 'utf8');
+  assert.equal((src.match(/listOpenIssuesWithDescriptions\(\)/g) || []).length, 0, 'reclaim sweeps must pass onlyStateTypes');
+});
+
+test('cut 3: getTeam is fetched once per process, and a failure is not cached', async () => {
+  const realFetch = globalThis.fetch;
+  process.env.LINEAR_API_KEY = 'test-key';
+  process.env.LINEAR_USAGE_LEDGER_DISABLED = '1';
+  const client = require('./linear-client.js');
+  let calls = 0;
+  let fail = true;
+  globalThis.fetch = async () => {
+    calls++;
+    if (fail) throw Object.assign(new Error('boom'), { name: 'Error' });
+    return { status: 200, headers: new Map(), json: async () => ({ data: { teams: { nodes: [{ id: 't', key: 'BRO', states: { nodes: [] } }] } } }) };
+  };
+  try {
+    client.resetTeamCacheForTests();
+    await assert.rejects(client.getTeam());
+    fail = false;
+    const before = calls;
+    const [a, b] = await Promise.all([client.getTeam(), client.getTeam()]);
+    await client.getTeam();
+    assert.equal(calls - before, 1);
+    assert.equal(a, b);
+  } finally {
+    globalThis.fetch = realFetch;
+    delete process.env.LINEAR_USAGE_LEDGER_DISABLED;
+    client.resetTeamCacheForTests();
+  }
+});
+
+// Class guard (BRO-8845): a transport that calls bare fetch(API_URL) escapes the ledger.
+test('class guard: no Linear transport bypasses trackedFetch', () => {
+  const fs = require('node:fs');
+  for (const f of ['linear-client.js', 'linear.js']) {
+    const src = fs.readFileSync(new URL(`./${f}`, import.meta.url), 'utf8');
+    assert.equal(/\bfetch\(\s*API_URL/.test(src), false, `${f} calls fetch(API_URL) directly; use trackedFetch`);
+    assert.match(src, /trackedFetch\(API_URL/);
+  }
+});

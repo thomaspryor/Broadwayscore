@@ -26,6 +26,8 @@ const linearDispatch = require('./linear-dispatch');
 // linear-dispatch.js is: the interesting cases are unit-testable without a
 // network stub only if they are pure.
 const retryPolicy = require('./linear-retry-policy');
+// Per-caller request ledger (BRO-8845): every fetch to api.linear.app counts.
+const usageLedger = require('./linear-usage-ledger');
 
 const API_URL = 'https://api.linear.app/graphql';
 const TEAM_KEY = 'BRO';
@@ -87,12 +89,12 @@ async function graphql(query, variables, opts = {}) {
     attempt++;
     let res;
     try {
-      res = await fetch(API_URL, {
+      res = await usageLedger.trackedFetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: getApiKey() },
         body: JSON.stringify({ query, variables }),
         signal: AbortSignal.timeout(timeoutMs),
-      });
+      }, query);
     } catch (err) {
       // A 30s AbortSignal timeout, a DNS failure or a socket reset REJECTS
       // rather than returning a response, so no status check downstream would
@@ -155,6 +157,7 @@ async function graphql(query, variables, opts = {}) {
       // Re-enter the SAME retry decision with a synthetic 429 rather than
       // duplicating the policy here — observed 2026-08-20, see isRateLimitBody.
       if (retryPolicy.isRateLimitBody(json)) {
+        usageLedger.recordRateLimitedBody(query);
         const verdict = retryPolicy.shouldRetry({ status: 429, body: json, mutation });
         if (verdict.retry && attempt < maxAttempts) {
           const delayMs = retryPolicy.retryDelayMs(attempt, res.headers, { baseMs: opts.baseMs });
@@ -187,7 +190,30 @@ async function graphql(query, variables, opts = {}) {
   }
 }
 
-async function getTeam() {
+// BRO-8845: team + workflow states are static within a run, and callers like
+// linear-reclaim-abandoned.js and linear-brain.js re-read them several times per
+// process. Cache the in-flight promise per process for 5 minutes; a failure is
+// never cached. Process-local only: ephemeral runners share nothing, and a
+// long-lived process still re-reads after the TTL (state renames are rare).
+const TEAM_CACHE_TTL_MS = 5 * 60 * 1000;
+let teamCache = null;
+
+function getTeam() {
+  const now = Date.now();
+  if (teamCache && now - teamCache.at < TEAM_CACHE_TTL_MS) return teamCache.promise;
+  const promise = fetchTeam();
+  teamCache = { at: now, promise };
+  promise.catch(() => {
+    if (teamCache && teamCache.promise === promise) teamCache = null;
+  });
+  return promise;
+}
+
+function resetTeamCacheForTests() {
+  teamCache = null;
+}
+
+async function fetchTeam() {
   const data = await graphql(
     `query($key: String!) {
       teams(filter: { key: { eq: $key } }) {
@@ -321,7 +347,7 @@ async function listOpenIssues(teamKey = TEAM_KEY) {
 async function searchIssues(term, teamKey = TEAM_KEY) {
   let after = null;
   for (;;) {
-    const data = await graphql(linearDispatch.buildOpenIssuesWithDescriptionsQuery(), { teamKey, after });
+    const data = await graphql(linearDispatch.buildOpenIssuesWithDescriptionsQuery({ onlyStateTypes }), { teamKey, after });
     const { nodes, pageInfo } = data.issues || { nodes: [], pageInfo: { hasNextPage: false } };
     const match = linearDispatch.findOpenIssueForTerm(nodes || [], term);
     if (match) return match;
@@ -339,7 +365,7 @@ async function searchIssues(term, teamKey = TEAM_KEY) {
 // every paginated node instead of early-exiting on a term match — a second,
 // hand-rolled query here would silently drift from what searchIssues()
 // already fetches.
-async function listOpenIssuesWithDescriptions(teamKey = TEAM_KEY) {
+async function listOpenIssuesWithDescriptions(teamKey = TEAM_KEY, { onlyStateTypes } = {}) {
   const issues = [];
   let after = null;
   for (;;) {
@@ -800,6 +826,7 @@ module.exports = {
   isIssueMissingOnRead,
   graphql,
   getTeam,
+  resetTeamCacheForTests,
   listAllIssueTitles,
   listIssues,
   getIssue,

@@ -177,12 +177,12 @@ function createNetworkGraphql() {
     return key;
   }
   return async function graphql(query, variables) {
-    const res = await fetch(API_URL, {
+    const res = await require('./linear-usage-ledger').trackedFetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: getApiKey() },
       body: JSON.stringify({ query, variables }),
       signal: AbortSignal.timeout(30_000),
-    });
+    }, query);
     const json = await res.json();
     if (json.errors && json.errors.length) {
       const err = new Error(`Linear GraphQL error: ${json.errors.map((e) => e.message).join('; ')}`);

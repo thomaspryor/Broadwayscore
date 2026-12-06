@@ -19,14 +19,14 @@
  */
 
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 
 /** Caller identity: "<script>|<workflow>". Pure. */
 function callerKey({ argv = process.argv, env = process.env } = {}) {
   const script = argv && argv[1] ? path.basename(String(argv[1])) : 'unknown';
   const workflow = (env && env.GITHUB_WORKFLOW) || 'local';
-  return `${script}|${workflow}`;
+  const job = env && env.GITHUB_JOB ? `#${env.GITHUB_JOB}` : '';
+  return `${script}|${workflow}${job}`;
 }
 
 /** A short operation label from GraphQL text: "mutation commentCreate", "query issue". Pure. */
@@ -64,9 +64,11 @@ function createLedger({ caller = callerKey(), now = () => Date.now() } = {}) {
 
   function record({ query, status, headers } = {}) {
     try {
-      state.requests += 1;
+      const bodyOnly = status === '429-body';
+      if (!bodyOnly) state.requests += 1;
       const s = String(status === undefined || status === null ? 'error' : status);
       state.status[s] = (state.status[s] || 0) + 1;
+      if (bodyOnly) return;
       const op = operationName(query);
       state.ops[op] = (state.ops[op] || 0) + 1;
       const remaining = headerValue(headers, 'x-ratelimit-requests-remaining');
@@ -87,7 +89,7 @@ function createLedger({ caller = callerKey(), now = () => Date.now() } = {}) {
       startedAt: new Date(state.startedAt).toISOString(),
       durationMs: now() - state.startedAt,
       requests: state.requests,
-      rateLimited: state.status['429'] || 0,
+      rateLimited: (state.status['429'] || 0) + (state.status['429-body'] || 0),
       status: { ...state.status },
       ops: { ...state.ops },
       remainingMin: state.remainingMin,
@@ -110,7 +112,10 @@ function createLedger({ caller = callerKey(), now = () => Date.now() } = {}) {
 }
 
 function ledgerFile(env = process.env) {
-  return env.LINEAR_USAGE_LEDGER_FILE || path.join(os.tmpdir(), 'linear-usage-ledger.jsonl');
+  // Anchored to the repo, not cwd or tmpdir (gitignored), so worktrees and
+  // scripts run from other directories land in one file. Falls back to tmpdir
+  // when the repo dir is read-only (append failure is swallowed by flush).
+  return env.LINEAR_USAGE_LEDGER_FILE || path.join(__dirname, '..', '..', '.linear-usage-ledger.jsonl');
 }
 
 /** Append one row. Fail-open; returns true when written. */
@@ -120,7 +125,12 @@ function flush(ledger, { env = process.env, appendFile = fs.appendFileSync, log 
     const snap = ledger.snapshot();
     if (!snap.requests) return false;
     appendFile(ledgerFile(env), JSON.stringify(snap) + '\n');
-    if (env.GITHUB_ACTIONS === 'true') log(ledger.summaryLine());
+    if (env.GITHUB_ACTIONS === 'true') {
+      // CI runners are ephemeral: the log line and the step summary are the
+      // durable channels (scripts/linear-usage-report.js parses either).
+      log(ledger.summaryLine());
+      if (env.GITHUB_STEP_SUMMARY) appendFile(env.GITHUB_STEP_SUMMARY, ledger.summaryLine() + '\n');
+    }
     return true;
   } catch {
     return false;
@@ -150,6 +160,28 @@ function recordRequest(info) {
   }
 }
 
+/**
+ * fetch() wrapper both Linear transports use. Records every attempt (network
+ * failures as status 'network') and returns the response untouched.
+ * Header/status reads are guarded: test stubs return bare { json }.
+ */
+async function trackedFetch(url, init, query, fetchFn = (...a) => fetch(...a)) {
+  let res;
+  try {
+    res = await fetchFn(url, init);
+  } catch (err) {
+    recordRequest({ query, status: 'network' });
+    throw err;
+  }
+  recordRequest({ query, status: res && res.status, headers: res && res.headers });
+  return res;
+}
+
+/** A 200 whose GraphQL body is a rate-limit error: count it as a 429 too. */
+function recordRateLimitedBody(query) {
+  recordRequest({ query, status: '429-body' });
+}
+
 function resetSharedLedgerForTests() {
   shared = null;
 }
@@ -161,6 +193,8 @@ module.exports = {
   flush,
   ledgerFile,
   recordRequest,
+  trackedFetch,
+  recordRateLimitedBody,
   getSharedLedger,
   resetSharedLedgerForTests,
 };
