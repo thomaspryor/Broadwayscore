@@ -15,3 +15,6 @@ test('few local reviews or nonzero count -> no flag', () => {
   assert.strictEqual(zeroListedFlag('dtli', { reviewCount: 3 }, 20), null);
   assert.strictEqual(zeroListedFlag('dtli', null, 20), null);
 });
+test('partial exclusion (not every listed critic seen) keeps the stale-or-wrong-page flag', () => {
+  assert.strictEqual(zeroListedFlag('showScore', { reviewCount: 0, previousProductionExcluded: 4, previousProductionPartial: true }, 8), 'showScore-zero-critics-listed-stale-or-wrong-page');
+});
