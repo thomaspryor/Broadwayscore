@@ -4606,7 +4606,7 @@
     "at": "2026-10-18T07:33:18.018Z"
   },
   "1536-off-west-end-2026/artsdesk--rachel-halliburton.json": {
-    "hash": "c76ebf8a3ad3",
+    "hash": "25f14a5199dd",
     "verdict": "same-show",
     "flags": {
       "isValid": true,
@@ -4617,7 +4617,7 @@
       "confidence": "high"
     },
     "model": "claude-opus-4-7",
-    "at": "2026-10-19T08:05:08.098Z"
+    "at": "2026-12-06T11:25:17.083Z"
   },
   "backstairs-billy-west-end-2023/telegraph--dominic-cavendish.json": {
     "hash": "03b903f7d79f",
@@ -7211,9 +7211,9 @@
   },
   "a-tupperware-of-ashes-west-end-2024/broadwayworld--debbie-gilpin.json": {
     "hash": "a55eea8107c4",
-    "verdict": "unsure",
+    "verdict": "same-show",
     "flags": {
-      "isValid": false,
+      "isValid": true,
       "truncated": false,
       "wrongArticle": false,
       "wrongProduction": false,
@@ -7221,7 +7221,7 @@
       "confidence": "high"
     },
     "model": "claude-opus-4-7",
-    "at": "2026-10-25T08:13:14.123Z"
+    "at": "2026-12-06T11:25:28.214Z"
   },
   "a-very-expensive-poison-west-end-2019/telegraph--dominic-cavendish.json": {
     "hash": "d4763771c4ab",
@@ -8817,7 +8817,7 @@
       "confidence": "low"
     },
     "model": "claude-opus-4-7",
-    "at": "2026-10-29T09:31:44.974Z"
+    "at": "2026-12-06T11:25:24.853Z"
   },
   "a-christmas-carol-west-end-2015/variety--matt-trueman.json": {
     "hash": "4d88ccffe1f1",
@@ -9086,7 +9086,7 @@
     "at": "2026-10-29T09:32:53.107Z"
   },
   "1984-citizens-regional-2026/thereviewshub--the-reviews-hub-scotland.json": {
-    "hash": "1e30ea42fe09",
+    "hash": "c6a0fc9e8b8d",
     "verdict": "same-show",
     "flags": {
       "isValid": true,
@@ -9097,7 +9097,7 @@
       "confidence": "high"
     },
     "model": "claude-opus-4-7",
-    "at": "2026-10-30T09:05:11.175Z"
+    "at": "2026-12-06T11:25:20.042Z"
   },
   "42nd-street-west-end-2017/daily-mail--quentin-letts.json": {
     "hash": "fb87029d1b58",
@@ -24484,5 +24484,229 @@
     },
     "model": "claude-opus-4-7",
     "at": "2026-12-05T23:32:19.630Z"
+  },
+  "a-christmas-carol-regional-2026/whatsonstage--simon-thompson.json": {
+    "hash": "48c4a74a7f75",
+    "verdict": "unsure",
+    "flags": {
+      "isValid": false,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": true,
+      "isFilmTv": false,
+      "confidence": "low"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-06T11:24:21.980Z"
+  },
+  "whos-afraid-of-virginia-woolf-west-end-2017/hampstead-highgate-express--marianka-swain.json": {
+    "hash": "027e4acdec9c",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-06T11:24:25.340Z"
+  },
+  "why-am-i-so-single-west-end-2024/times-uk--clive-davis.json": {
+    "hash": "9fa385d1d5ef",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-06T11:24:28.202Z"
+  },
+  "wife-of-a-salesman-regional-2022/chicagoontheaisle--lawrence-b-johnson.json": {
+    "hash": "a96b09cbe538",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-06T11:24:31.832Z"
+  },
+  "wives-regional-2026/stage-raw--julyza-commodore.json": {
+    "hash": "6b4636e1c073",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-06T11:24:35.420Z"
+  },
+  "wolves-on-road-off-west-end-2024/artsdesk--aleks-sierz.json": {
+    "hash": "88aa298aa660",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-06T11:24:38.429Z"
+  },
+  "wolves-on-road-off-west-end-2024/london-box-office--stuart-king.json": {
+    "hash": "ed3dd6576387",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-06T11:24:41.873Z"
+  },
+  "wolves-on-road-off-west-end-2024/standard--nick-curtis.json": {
+    "hash": "a9b90854ec78",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-06T11:24:45.424Z"
+  },
+  "wolves-on-road-off-west-end-2024/telegraph--claire-allfree.json": {
+    "hash": "111f7ec236bc",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-06T11:24:48.492Z"
+  },
+  "wolves-on-road-off-west-end-2024/thestage--anya-ryan.json": {
+    "hash": "1895d1835ad2",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-06T11:24:51.590Z"
+  },
+  "wolves-on-road-off-west-end-2024/times-uk--rachel-halliburton.json": {
+    "hash": "71e649db692f",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-06T11:24:54.782Z"
+  },
+  "women-on-the-verge-of-a-nervous-breakdown-west-end-2015/financialtimes--sarah-hemming.json": {
+    "hash": "af88bc511e65",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-06T11:24:58.417Z"
+  },
+  "wonderland-2011/bloomberg--philip-boroff.json": {
+    "hash": "54b7006f16c1",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": false,
+      "truncated": true,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-06T11:25:02.229Z"
+  },
+  "word-play-west-end-2023/timeout-london--alice-saville.json": {
+    "hash": "c876fac61f7b",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-06T11:25:05.797Z"
+  },
+  "work-it-out-home-regional-2024/whatsonstage--matt-barton.json": {
+    "hash": "cd0a4a569c97",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-06T11:25:08.948Z"
+  },
+  "your-lie-in-april-west-end-2024/times-uk--dominic-maxwell.json": {
+    "hash": "5649e5d3d512",
+    "verdict": "same-show",
+    "flags": {
+      "isValid": true,
+      "truncated": false,
+      "wrongArticle": false,
+      "wrongProduction": false,
+      "isFilmTv": false,
+      "confidence": "high"
+    },
+    "model": "claude-opus-4-7",
+    "at": "2026-12-06T11:25:13.835Z"
   }
 }
