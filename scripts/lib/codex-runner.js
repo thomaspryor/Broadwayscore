@@ -518,6 +518,12 @@ function classifyBounce({ envBlocked = null, blocked = null, remaining = [], rep
  * A refusal whose check never ran (verify-cmd-infra-timeout, linear-cmd-execution.js) disproves nothing, so
  * Codex's own reading stands then.
  */
+/**
+ * BRO-8838: the opening line of a bounce note when the independent check said SHIP and the land preflight
+ * (land-preflight.mjs: rebase, tests, pending-plan checks) refused the push. It used to read "did not pass the
+ * checks", which hid that Codex's change had passed review.
+ */
+const LAND_BLOCKED_WHY = 'The independent check passed Codex\'s change, but the land preflight blocked the push (its reason is below), so nothing was pushed.';
 function bounceClassFor({ refusedClose = false, refusalOut = '', ...signals } = {}) {
   const cls = classifyBounce(signals);
   const disproved = refusedClose && !/\bverify-cmd-infra-timeout\b/.test(String(refusalOut || ''));
@@ -2211,6 +2217,7 @@ function buildFailureNote(tailText) {
 }
 
 module.exports = {
+  LAND_BLOCKED_WHY,
   AUTOMATED_RETRY_NOTE_MARKERS,
   uiApprovalBlock,
   siteBuildNeeded,

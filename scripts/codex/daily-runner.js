@@ -77,7 +77,7 @@ const { createSandbox, sandboxUser, judgeLandSandboxed, readSandboxFile, JSON_MA
 const GPG = require(path.join(ROOT, 'scripts/lib/git-proc-guard.js'));
 
 // BRO-6175: shown to Codex only while the data-fix route is on (CODEX_DATA_FIXES_DISABLED unset).
-const DATA_FIX_RULE = `- Private data (shows.json, commercial.json, review fields) is never edited directly. Fix it with a plan: \`node scripts/new-fix-plan.js --id=<card id lowercase, e.g. bro-1234> --summary="..." --edit='<showId>.<field>=VALUE' --review-edit='<show>/<file>.json:<field>=VALUE'\` (--help for more; shape in scripts/pending-fix-actions.md). Allowed action types: data-edit, review-field-edit, drop-orphan-key, retitle-show, outlet-registry-flag, coverage-expectation-redecide; at most 25 actions. Keep the generated data/pending-fixes/<id>.json in your change (the runner applies it after the landing and checks it). Never put review text or reader contact details in a plan: the file is public. A fix needing anything else (add-show, retire-show, file moves, scraping) is not yours: say it in a REMAINING: line.`;
+const DATA_FIX_RULE = `- Private data (shows.json, commercial.json, review fields) is never edited directly. Fix it with a plan: \`node scripts/new-fix-plan.js --id=<card id lowercase, e.g. bro-1234> --summary="..." --edit='<showId>.<field>=VALUE' --review-edit='<show>/<file>.json:<field>=VALUE'\` (--help for more; shape in scripts/pending-fix-actions.md). Allowed action types: data-edit, review-field-edit, drop-orphan-key, retitle-show, outlet-registry-flag, coverage-expectation-redecide; at most 25 actions. Keep the generated data/pending-fixes/<id>.json in your change (the runner applies it after the landing and checks it). Run \`node --test tests/unit/pending-fix-plans.test.mjs\` before you finish and fix any failure: the land preflight runs the same plan checks and refuses the push otherwise. Never put review text or reader contact details in a plan: the file is public. A fix needing anything else (add-show, retire-show, file moves, scraping) is not yours: say it in a REMAINING: line.`;
 const RUNNER_CARD = process.env.CODEX_RUNNER_CARD || 'BRO-4745';
 // --slot k (set by the --slots launcher): this runner's worktrees and lock (BRO-5384).
 const SLOT = Number(arg('slot', 0)) || 0;
@@ -1352,7 +1352,11 @@ async function workCard(pick, stats, inFlight) {
       if (!OPTS.land) { stats.wouldLand.push(id); handedBack = (await moveCard(id, 'Todo', `${R.BOUNCED_MARKER}\n## Codex runner: passed the check, not landed (--no-land run)\n\n${summary}`)).code === 0; disposed = true; return 'done'; }
       const ref = `land/codex-${id.toLowerCase()}`;
       const pre = await landPreflight(ref);
-      if (pre.decision === 'block') { step = 'bounce'; landBlocked = true; check.text = `Land preflight blocked it: ${pre.message}`; } else {
+      if (pre.decision === 'block') {
+        // BRO-8838: summary was built above, so the preflight's reason is added to it, or the card never says why.
+        step = 'bounce'; landBlocked = true; check.text = `Land preflight blocked it: ${pre.message}`;
+        summary += `\n\n### Land preflight blocked it\n${fence(tail(String(pre.message || ''), 2500))}`;
+      } else {
         while (inFlight.length >= MAX_IN_FLIGHT) await inFlight.shift().promise;
         // A partial fix is recorded on the card BEFORE the push, so every path that later settles
         // this landing (finishLanding, reconcileLanded, recoverOrphans) sends it back to Todo, not
@@ -1410,12 +1414,13 @@ async function workCard(pick, stats, inFlight) {
       try { git(['push', '--no-verify', '--force', 'origin', `HEAD:refs/heads/${hold}`]); uiHeldRef = hold; } catch (e) { log(`${id}: UI hold ref not pushed (${e.message.split('\n')[0]})`); }
     }
     const why = uiHeld ? `${uiHeld.note}${uiHeldRef ? `\n\nCodex's commit is on the ref ${uiHeldRef} (git fetch origin ${uiHeldRef}).` : ' Codex\'s commit was not pushed anywhere; redo the change or ask Codex to redo it.'}`
-      : remaining.length && !landBlocked ? `Nothing needed landing, but these card items are still open:\n${remaining.map((x) => `- ${x}`).join('\n')}`
+      : landBlocked ? R.LAND_BLOCKED_WHY
+      : remaining.length ? `Nothing needed landing, but these card items are still open:\n${remaining.map((x) => `- ${x}`).join('\n')}`
       : `${attempt} Codex attempt(s) did not pass the checks, so nothing was pushed.`;
     // BRO-6144: name why, so a card that needs the owner, the Mac, a credential or files Codex may not
     // edit (or is already fixed) is not offered to Codex again when a timer runs out. After the heading line.
     const blockedText = /^Blocked before review: /.test(check.text || '') ? check.text : null;
-    const bounceClass = R.bounceClassFor({ refusedClose, refusalOut, uiApproval: !!uiHeld, envBlocked, blocked: blockedText, remaining: [...remaining, ...R.parseRemaining(check.text)], report });
+    const bounceClass = R.bounceClassFor({ refusedClose, refusalOut, uiApproval: !!uiHeld, envBlocked, blocked: blockedText || (landBlocked ? check.text : null), remaining: [...remaining, ...R.parseRemaining(check.text)], report });
     log(`${id}: bounce class ${bounceClass}`);
     // BRO-7133: Codex changed nothing (a later date, another repo, the owner's Mac, missing telemetry): another
     // try changes nothing again, so the card is parked with Codex's reason instead of circling back after 14 days.

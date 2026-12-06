@@ -108,3 +108,13 @@ test('BRO-8838: the copied retry-note markers match their sources (copied so the
     require('../../scripts/lib/dead-end-card-handler.js').RESCOPE_MARKER,
   ]);
 });
+
+test('BRO-8838: a land-preflight block after SHIP puts the preflight reason on the card and says the review passed', () => {
+  const src = runnerSrc();
+  const block = src.slice(src.indexOf("if (pre.decision === 'block') {"), src.indexOf('} else {', src.indexOf("if (pre.decision === 'block') {")));
+  assert.match(block, /summary \+= `[^`]*### Land preflight blocked it/, 'the preflight message must be appended to the card summary');
+  assert.match(src, /: landBlocked \? R\.LAND_BLOCKED_WHY/, 'a preflight block must not read "did not pass the checks"');
+  assert.match(R.LAND_BLOCKED_WHY, /passed/);
+  assert.match(src, /blocked: blockedText \|\| \(landBlocked \? check\.text : null\)/, 'the bounce class must see the preflight reason');
+  assert.match(src, /node --test tests\/unit\/pending-fix-plans\.test\.mjs/, 'Codex is told to run the plan checks the preflight runs');
+});
