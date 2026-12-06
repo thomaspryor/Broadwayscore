@@ -20,7 +20,8 @@ const { JSDOM } = require('jsdom');
 const { makeArchiveCountGuard } = require('./lib/archive-cache-guard');
 
 // Paths
-const SHOWS_PATH = process.env.AGG_TRUTH_SHOWS_PATH || path.join(__dirname, '../data/shows.json');
+const { showsJsonPath } = require('./lib/shows-json-path');
+const SHOWS_PATH = showsJsonPath();
 const REVIEW_TEXTS_DIR = process.env.AGG_TRUTH_REVIEW_TEXTS_DIR || path.join(__dirname, '../data/review-texts');
 const SHOW_SCORE_ARCHIVE = process.env.SHOW_SCORE_ARCHIVE_DIR || path.join(__dirname, '../data/aggregator-archive/show-score');
 const DTLI_ARCHIVE = path.join(__dirname, '../data/aggregator-archive/dtli');

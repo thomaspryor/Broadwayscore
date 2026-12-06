@@ -186,7 +186,7 @@ let _defaultShows = null;
 function defaultShows() {
   if (_defaultShows) return _defaultShows;
   try {
-    const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '../../data/shows.json'), 'utf8'));
+    const raw = JSON.parse(fs.readFileSync(require('./shows-json-path').showsJsonPath(), 'utf8'));
     _defaultShows = Array.isArray(raw) ? raw : (raw.shows || []);
   } catch {
     // No shows.json (fresh checkout, unit test sandbox): the guard has nothing

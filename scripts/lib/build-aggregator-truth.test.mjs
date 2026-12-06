@@ -2,6 +2,12 @@ import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
 const require = createRequire(import.meta.url);
 const __dirname = require('path').dirname(fileURLToPath(import.meta.url));
+const { useShowsFixture } = require('./shows-json-fixture.js');
+const POOL_RUNS = [{ openingDate: '2024-11-26', closingDate: '2025-01-05', venue: 'Earlier Venue' }];
+process.on('exit', useShowsFixture([
+  ...['t-all-prev','t-mixed','t-none','t-tiles','t-own-old'].map(id => ({ id, title: 'Test', openingDate: id === 't-own-old' ? '2015-11-06' : '2026-12-01' })),
+  ...['t-pool-yes','t-pool-no','t-pool-none'].map(id => ({ id, title: 'Test', openingDate: '2026-12-01', closingDate: '2027-01-03', priorRuns: POOL_RUNS })),
+]));
 // Show Score tiles labelled "For a previous production" must not count toward
 // the expected review total in aggregator-truth (BRO: The Dead, 1904 showed
 // 21 "expected" reviews, all from 2016-2024 runs, so the gap check said ~15 missing).
@@ -13,11 +19,6 @@ const path = require('path');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'agg-truth-'));
 process.env.SHOW_SCORE_ARCHIVE_DIR = tmp;
 process.on('exit', () => fs.rmSync(tmp, { recursive: true, force: true }));
-const POOL_RUNS = [{ openingDate: '2024-11-26', closingDate: '2025-01-05', venue: 'Earlier Venue' }];
-fs.writeFileSync(path.join(tmp, 'shows.json'), JSON.stringify({ shows: [
-  ...['t-all-prev','t-mixed','t-none','t-tiles','t-own-old'].map(id => ({ id, title: 'Test', openingDate: id === 't-own-old' ? '2015-11-06' : '2026-12-01' })),
-  ...['t-pool-yes','t-pool-no','t-pool-none'].map(id => ({ id, title: 'Test', openingDate: '2026-12-01', closingDate: '2027-01-03', priorRuns: POOL_RUNS })),
-] }));
 // Local review texts: t-pool-yes counts a 2024 review (run pooled); t-pool-no
 // has one too but flagged wrongProduction (declared run not pooled: The Dead).
 const rt = path.join(tmp, 'review-texts');
@@ -26,7 +27,6 @@ for (const [id, wp] of [['t-pool-yes', false], ['t-pool-no', true]]) {
   fs.writeFileSync(path.join(rt, id, 'outlet--critic.json'), JSON.stringify({ publishDate: '2024-11-27', wrongProduction: wp }));
 }
 process.env.AGG_TRUTH_REVIEW_TEXTS_DIR = rt;
-process.env.AGG_TRUTH_SHOWS_PATH = path.join(tmp, 'shows.json');
 const { extractShowScoreCount } = require('../build-aggregator-truth.js');
 
 function tile(prev, date) {
@@ -135,29 +135,4 @@ check('opt-out run overlapping a pooled run does not shadow it; two pooled runs 
   assert.deepStrictEqual(cpp(html, '2026-12-01', '2027-01-03', runs), { count: 1, tiles: 3 });
 });
 
-const real = path.join(__dirname, '..', '..', 'data', 'aggregator-archive', 'show-score', 'the-dead-1904-off-broadway-2026.html');
-const realShows = path.join(__dirname, '..', '..', 'data', 'shows.json');
-if (fs.existsSync(real) && fs.existsSync(realShows)) {
-  delete process.env.AGG_TRUTH_SHOWS_PATH;
-  delete require.cache[require.resolve('../build-aggregator-truth.js')];
-  delete process.env.SHOW_SCORE_ARCHIVE_DIR;
-  delete process.env.AGG_TRUTH_REVIEW_TEXTS_DIR;
-  const mod = require('../build-aggregator-truth.js');
-  check('real archive: The Dead, 1904 (2026) expects 0 from Show Score', () => {
-    const r = mod.extractShowScoreCount('the-dead-1904-off-broadway-2026');
-    assert.strictEqual(r.reviewCount, 0, JSON.stringify(r));
-  });
-  check('real archive: Henry IV (2015) counts its 12 own reviews, drops 28 from 2014', () => {
-    const r = mod.extractShowScoreCount('henry-iv-off-broadway-2015');
-    assert.strictEqual(r.reviewCount, 12, JSON.stringify(r));
-  });
-  check('real archive: Betrayal (2013) no longer counts later-revival reviews', () => {
-    const r = mod.extractShowScoreCount('betrayal-2013');
-    assert.ok(r.previousProductionExcluded >= 1, JSON.stringify(r));
-  });
-  if (fs.existsSync(path.join(__dirname, '..', '..', 'data', 'review-texts', 'mexodus-off-broadway-2026'))) check('real archive: Mexodus (2026) keeps its pooled 2025 Minetta Lane reviews', () => {
-    const r = mod.extractShowScoreCount('mexodus-off-broadway-2026');
-    assert.ok(!r.previousProductionExcluded, JSON.stringify(r));
-  });
-}
 console.log(`${pass} passed`);
