@@ -18,7 +18,7 @@ test('west-end-best-friend reads older feed pages, not just the latest 20 posts'
   const urls = (cfg.extraUrls || []).map((e) => (typeof e === 'string' ? e : e.url));
   assert.ok(urls.length >= 3, 'needs ?page=2..4 to reach back ~11 days');
   assert.ok(urls.includes('https://www.westendbestfriend.co.uk/news?format=rss&page=2'));
-  assert.deepEqual(poller.configFeedUrls ? poller.configFeedUrls(cfg).slice(0, 1) : [cfg.url], [cfg.url]);
+  assert.ok(cfg.extraUrls.every((e) => e.noPaid), 'deep pages must not spend the paid-fetch budget');
 });
 
 test('page-2 fixture yields the Lear review through the outlet urlFilter', () => {
