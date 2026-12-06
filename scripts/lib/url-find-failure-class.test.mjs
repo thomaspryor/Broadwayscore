@@ -104,19 +104,16 @@ test('class guard: the failure-class file never requires scraper.js (digest/nigh
   assert.doesNotMatch(src, /require\(\s*['"][^'"]*scraper(?:\.js)?['"]/);
 });
 
-test('BRO-8808: a query that already went through the proxy and failed is never blocked_us', async () => {
-  process.env.CC_PROXY_GAP_MS = '0';
+test('BRO-8822: a query the index-file route failed is a plain transient (5xx), never blocked_us', async () => {
   const realFetch = globalThis.fetch;
   globalThis.fetch = async () => { throw Object.assign(new TypeError('fetch failed'), { cause: Object.assign(new Error('x'), { code: 'ECONNREFUSED' }) }); };
   let err;
   try {
-    UF.resetCcProxy(); UF.defaultDeps.proxyFetch = async () => null; // ScrapingBee tried, CC answered 504
+    UF.resetCcRoute(); UF.defaultDeps.ccFileRoute = async () => { throw Object.assign(new Error('data.commoncrawl.org HTTP 503'), { status: 503 }); };
     await UF.defaultDeps().fetchText('https://index.commoncrawl.org/q').catch((e) => { err = e; });
-  } finally { globalThis.fetch = realFetch; delete UF.defaultDeps.proxyFetch; UF.resetCcProxy(); }
-  assert.equal(err && err.message, 'proxy fetch failed');
+  } finally { globalThis.fetch = realFetch; delete UF.defaultDeps.ccFileRoute; UF.resetCcRoute(); }
+  assert.equal(err && err.status, 503);
   assert.equal(FC.classifyLocal(err).cls, 'transient');
-  assert.equal((await FC.classifyFailure(err, { probe: async () => ({ ok: true }), url: 'https://index.commoncrawl.org/q' })).cls, 'transient');
-  assert.equal((await FC.classifyFailure(err, { probe: async () => ({ ok: false }), url: 'https://index.commoncrawl.org/q' })).cls, 'down');
 });
 
 test('BRO-8808: only a second-IP-confirmed blocked_us is written to the ledger (exhaustion reads it as access)', async () => {

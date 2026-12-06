@@ -329,35 +329,22 @@ function parseSitemapLocs(xml) {
 
 // ---------------------------------------------------------------- IO side
 
-// BRO-8808: Common Crawl refuses this Mac's IP at connect. Index queries then go through the existing proxy chain
-// (ScrapingBee), one in flight per process, with a short pause between calls.
+// BRO-8808 / BRO-8822: index.commoncrawl.org refuses this Mac's IP at connect, and through ScrapingBee it
+// 503/504s (live 2026-12-06), so the proxy route never answered. Common Crawl queries now fall through to the
+// ZipNum index FILES on data.commoncrawl.org (cc-zipnum-index.js): after a refused connect for the rest of the
+// process, and per query on a 5xx / network failure. The collection list comes from data.commoncrawl.org/crawl-data/.
 let ccDirectRefused = false;
-let ccProxyTail = Promise.resolve();
-let ccProxyCalls = 0;
-const CC_PROXY_MAX = Number(process.env.CC_PROXY_MAX || 400); // proxied index queries per process (1 ScrapingBee credit each)
-const CC_PROXY_GAP_MS = Number(process.env.CC_PROXY_GAP_MS || 1500);
-function resetCcProxy() { ccDirectRefused = false; ccProxyTail = Promise.resolve(); ccProxyCalls = 0; }
-function ccViaProxy(url, AC) {
-  const run = async () => {
-    const fetchWithScrapingBee = defaultDeps.proxyFetch || require('./scraper').fetchWithScrapingBee;
-    if (ccProxyCalls >= CC_PROXY_MAX) throw AC.ipBlockedError(url);
-    ccProxyCalls++;
-    let skipped = null;
-    const got = await fetchWithScrapingBee(url, { renderJs: false, transparentStatus: true, onSkip: (why) => { skipped = why; } });
-    await new Promise((res) => setTimeout(res, CC_PROXY_GAP_MS));
-    if (got && got.status === 404) { const e = new Error('HTTP 404'); e.status = 404; throw e; } // "no captures": runMethod reads it as empty
-    if (!got || typeof got.content !== 'string') {
-      if (skipped) throw AC.ipBlockedError(url); // no proxy could even try (no key, credits low, budget): our access problem
-      // the proxy tried and failed (e.g. 502/504): an ordinary transient index failure. viaProxy: this query already came
-      // from the second IP, so it is never 'blocked_us' (live 2026-12-05: CC 504s via ScrapingBee were tagged blocked_us).
-      throw Object.assign(new Error('proxy fetch failed'), { viaProxy: true });
-    }
-    return got.content;
-  };
-  const p = ccProxyTail.then(run, run);
-  ccProxyTail = p.catch(() => {});
-  return p;
+// The file route reads a static CDN (cluster.idx chunks cached on disk, so a query is mostly 1-3 block reads), not
+// the overloaded index server the N x 4s sweep pacing protects: 1s between queries per process.
+const CC_FILE_GAP_MS = Number(process.env.CC_FILE_GAP_MS || 1000);
+function resetCcRoute() { ccDirectRefused = false; }
+/** Answer an index.commoncrawl.org url (query or collinfo.json) from data.commoncrawl.org. */
+async function ccViaFiles(url) {
+  const Z = require('./cc-zipnum-index');
+  const route = defaultDeps.ccFileRoute || ((u) => (Z.isCollinfoUrl(u) ? Z.collinfoFromDataSite() : Z.answerIndexQuery(u)));
+  try { return await route(url); } catch (e) { e.ccFileRoute = true; throw e; }
 }
+const isIndexOutage = (e) => !!e && (e.status >= 500 || (!e.status && /fetch failed|aborted|timeout|ECONN|ETIMEDOUT|socket/i.test(`${e.name} ${e.message} ${(e.cause && e.cause.code) || ''}`)));
 
 function defaultDeps() {
   return {
@@ -366,13 +353,16 @@ function defaultDeps() {
       const AC = require('./archive-cdx');
       const headers = { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) BroadwayScorecard/1.0' };
       const reqHeaders = AC.archiveRequestHeaders(url, headers);
-      // BRO-8808: once Common Crawl's index has refused this IP, go straight to the proxy chain for the rest of the process.
-      if (AC.isCcIndexUrl(url) && ccDirectRefused) return ccViaProxy(url, AC);
+      // BRO-8822: once Common Crawl's index server has refused this IP, read its index files for the rest of the process.
+      const cc = AC.isCcIndexUrl(url);
+      if (cc && ccDirectRefused) return ccViaFiles(url);
       let r;
       try { r = await fetch(url, { headers: reqHeaders, signal: AbortSignal.timeout(timeoutMs) }); } catch (e) {
-        if (AC.isCcIndexUrl(url) && AC.isConnectRefused(e)) { ccDirectRefused = true; return ccViaProxy(url, AC); }
+        if (cc && AC.isConnectRefused(e)) { ccDirectRefused = true; return ccViaFiles(url); }
+        if (cc && isIndexOutage(e)) return ccViaFiles(url);
         throw e;
       }
+      if (cc && r.status >= 500) return ccViaFiles(url); // overloaded index server: the files answer the same query
       // BRO-8000: the Internet Archive's CDX 403s without auth (also as a 200 upstream_error envelope): a typed blocked route, not an outage or "no capture".
       const body = await r.text().catch(() => '');
       if (AC.isArchiveIndexUrl(url) && AC.classifyArchiveResponse(r.status, body)) throw AC.authRequiredError(url);
@@ -637,7 +627,7 @@ async function fetchIndexWithRetry(q, deps, { tries = INDEX_TRIES, heavyTries = 
     const outOfBudget = () => { if (probing) breaker[openKey] = now(); const e = new Error('method_time_budget'); e.timeBudget = true; return e; };
     if (clock.deadlineMs != null && clock.deadlineMs - Date.now() < 3000) throw outOfBudget();
     // Pace index calls: heavy prefix scans in a burst draw 503s.
-    const wait = reserveIndexSlot(method);
+    const wait = reserveIndexSlot(method, Date.now(), method === 'COMMON_CRAWL' && ccDirectRefused ? CC_FILE_GAP_MS : indexGapMs());
     if (wait > 0) {
       await sleep(wait);
       // Queue time is not the method's own time (capped at 3x the budget overall).
@@ -692,9 +682,14 @@ function commonCrawlQueries({ profile, title, window }) {
   const from = Date.parse(`${window.from.slice(0, 4)}-${window.from.slice(4, 6)}-${window.from.slice(6, 8)}`);
   const to = Date.parse(`${window.to.slice(0, 4)}-${window.to.slice(4, 6)}-${window.to.slice(6, 8)}`);
   const cols = _ccCollections.filter((c) => Date.parse(c.to) >= from && Date.parse(c.from) <= to + 120 * DAY).slice(-3);
-  const roots = profile.prefixes.length ? profile.prefixes : profile.hosts;
+  // BRO-8822: date-path outlets search their window's month/year dirs (as Wayback does): a whole-host prefix is
+  // hundreds of index blocks in the ZipNum files, a month dir a handful. Every dir of the window is kept (never a
+  // truncated subset: an empty answer is "nothing found").
+  const roots = profile.prefixes.length ? profile.prefixes.slice(0, 2)
+    : profile.datePath ? profile.hosts.slice(0, 2).flatMap((h) => windowDatePrefixes(window, profile.datePath).map((d) => `${h}/${d}`))
+      : profile.hosts.slice(0, 2);
   const out = [];
-  for (const c of cols) for (const r of roots.slice(0, 2)) out.push(`${c['cdx-api']}?url=${encodeURIComponent(`${r}/*`)}&output=json&filter=~url:.*${tok}.*&fl=url,timestamp,status&limit=200`);
+  for (const c of cols) for (const r of roots) out.push(`${c['cdx-api']}?url=${encodeURIComponent(`${r}/*`)}&output=json&filter=~url:.*${tok}.*&fl=url,timestamp,status&limit=200`);
   return out;
 }
 function parseCcCandidates(text, title) {
@@ -1191,7 +1186,7 @@ module.exports = {
   fallbackUrlFindSlot,
   probeLedgerRow,
   CANDIDATE_MIN_CHARS, buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, urlFindDone, URL_FIND_MAX_COMPLETE_PASSES, METHOD_DONE, URL_FIND_POLICY, SERP_POLICY, serpEvidenceTrusted, refusalTrusted, fetchIndexWithRetry, indexDownLabel, INDEX_SKIP_LABEL, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes, INDEX_TRIES, HEAVY_TRIES,
-  resetFailureClassCache, resetCcProxy, ccViaProxy, METHODS, URL_FIND_RUN_ORDER, METHOD_BUDGET_MS, methodBudgetMs, indexBreakerOpen, reserveIndexSlot, resetIndexPacing, INDEX_MIN_GAP_MS, indexGapMs, SITEMAP_ADAPTERS, titleTokens, pathWords, slugTitleScore, dateWindow, learnOutletProfile, extractOutboundLinks,
+  resetFailureClassCache, resetCcRoute, ccViaFiles, METHODS, URL_FIND_RUN_ORDER, METHOD_BUDGET_MS, methodBudgetMs, indexBreakerOpen, reserveIndexSlot, resetIndexPacing, INDEX_MIN_GAP_MS, indexGapMs, SITEMAP_ADAPTERS, titleTokens, pathWords, slugTitleScore, dateWindow, learnOutletProfile, extractOutboundLinks,
   rankCandidates, cdxFilterToken, waybackQueries, learnTitleStartDirs, titleStartQueries, yearWindow, parseCdxCandidates, learnSlugTemplates, slugify, sitemapDays,
   parseSitemapLocs, aggregatorFilesFor, runMethod, defaultDeps, commonCrawlQueries, parseCcCandidates, setCcCollections,
 };

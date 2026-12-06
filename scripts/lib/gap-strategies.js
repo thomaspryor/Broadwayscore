@@ -490,7 +490,7 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
 // per failed retry, capped at 60); reviews inside the cool-down are breaker skips
 // (INDEX_SKIP_LABEL), not failed lookups. Single-flight: concurrent reviews
 // (the URL_FIND pool runs 8) share ONE fetch, never one each (each proxied
-// fetch costs a ScrapingBee credit and a CC_PROXY_MAX slot).
+// fetch was a paid proxy call before BRO-8822; now a data.commoncrawl.org read).
 const CC_COLLINFO_COOLDOWN_MS = 10 * 60000;
 const CC_COLLINFO_MAX_COOLDOWN_MS = 60 * 60000;
 async function ensureCcCollections(UF, { now = Date.now, cooldownMs = CC_COLLINFO_COOLDOWN_MS, maxCooldownMs = CC_COLLINFO_MAX_COOLDOWN_MS } = {}) {
