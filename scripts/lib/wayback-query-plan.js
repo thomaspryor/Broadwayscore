@@ -89,10 +89,20 @@ function writeAtomic(p, obj) {
   fs.renameSync(tmp, p);
 }
 
-/** Cached answer for a prefix query: {status:'ok', body} | {status:'refused'} | null (miss or expired). */
+/** How long a cache entry of this status holds: ok 30d; refused / failed only their retry cooldown (7d). */
+function cacheTtlFor(status, ttlMs = CACHE_TTL_MS) {
+  if (status === 'refused') return Math.min(ttlMs, REFUSED_HOST_TTL_MS);
+  if (status === 'failed') return Math.min(ttlMs, FAILED_COOLDOWN_MS);
+  return ttlMs;
+}
+/**
+ * Cached answer for a prefix query: {status:'ok', body} | {status:'refused'} | {status:'failed'} | null (miss or expired).
+ * Expiry is status-aware, so the planner (re-queues after the cooldown) and the drainer (drops a queued query that is
+ * already cached) agree: a refused/failed entry past its cooldown is a miss for both (ship-check 2026-12-06).
+ */
 function readPrefixCache(q, { dir = laneDir(), now = Date.now(), ttlMs = CACHE_TTL_MS } = {}) {
   const c = readJson(path.join(dir, 'cache', `${keyOf(q)}.json`));
-  if (!c || c.q !== q || !(now - (c.ts || 0) < ttlMs)) return null;
+  if (!c || c.q !== q || !(now - (c.ts || 0) < cacheTtlFor(c.status, ttlMs))) return null;
   return c;
 }
 function writePrefixCache(q, entry, { dir = laneDir(), now = Date.now() } = {}) {
@@ -159,43 +169,56 @@ async function drainPrefixQueue({ fetchText, dir = laneDir(), budgetMs = 30 * 60
 }
 async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs, now, log, started, stats, env }) {
   const byHost = new Map();
-  for (const x of listQueue({ dir }).sort((a, b) => (a.attempts || 0) - (b.attempts || 0) || (a.queuedAt || 0) - (b.queuedAt || 0))) {
+  // Least-tried first, then least recently tried (an outage retry goes behind fresh work).
+  const order = (x) => [x.attempts || 0, x.lastTriedAt || x.queuedAt || 0];
+  for (const x of listQueue({ dir }).sort((a, b) => order(a)[0] - order(b)[0] || order(a)[1] - order(b)[1])) {
     if (!byHost.has(x.host)) byHost.set(x.host, []);
     byHost.get(x.host).push(x);
   }
+  // Round-robin ONE query per host turn (never two in flight for a host): a host with a long, failing queue
+  // cannot hold a worker for the whole budget and starve the rest (ship-check 2026-12-06).
+  // One queued query: 'next' (carry on with this host), 'host_done' (host refused prefix queries), 'stop' (lane out of budget / no keys).
+  const runOne = async (h, x) => {
+    if (stats.stopped || now() - started > budgetMs - 5000) return 'stop';
+    if (refusedHosts({ dir, now: now() }).has(h)) { try { fs.unlinkSync(x.file); } catch { /* gone */ } return 'next'; }
+    if (readPrefixCache(x.q, { dir, now: now() })) { try { fs.unlinkSync(x.file); } catch { /* gone */ } return 'next'; }
+    stats.ran++;
+    const t0 = now();
+    try {
+      // maxWaitMs: the shared limiter's backoff wait counts against the lane budget too (its timeout starts at admission).
+      const remaining = Math.max(5000, budgetMs - (now() - started));
+      const body = await fetchText(x.q, { timeoutMs: Math.min(queryMs, remaining), maxWaitMs: remaining });
+      writePrefixCache(x.q, { status: 'ok', body: String(body || '') }, { dir, now: now() });
+      try { fs.unlinkSync(x.file); } catch { /* gone */ }
+      stats.ok++; log(`ok ${h} ${now() - t0}ms ${x.q}`);
+    } catch (e) {
+      // No IA keys: every query would be refused, stop. With keys sent, an auth-style 403 is this host's prefix
+      // refusal (live 2026-12-06: the lane stopped on two hosts while others answered), never a lane-wide stop.
+      if (e && e.kind === 'archive_auth_required' && !Object.keys(AC.iaAuthHeaders(env)).length) { stats.stopped = 'archive_auth_required'; log(`stop: archive_auth_required (no IA keys) at ${h}`); return 'stop'; }
+      if (e && (e.status === 403 || e.kind === 'archive_auth_required')) {
+        addRefusedHost(h, { dir, now: now() }); writePrefixCache(x.q, { status: 'refused' }, { dir, now: now() });
+        try { fs.unlinkSync(x.file); } catch { /* gone */ }
+        stats.refused++; log(`${e.kind === 'archive_auth_required' ? 'auth-403' : '403'} ${h}: exact lookups only for a week`); return 'host_done';
+      }
+      stats.failed++;
+      // An archive-wide outage (refused connect, 503 'Temporarily Offline') says nothing about this query: it is not
+      // counted toward parking it. A 504 / timeout (the query itself too heavy) is.
+      const outage = !!(e && (e.rateLimited || e.status === 503));
+      const attempts = (x.attempts || 0) + (outage ? 0 : 1);
+      if (attempts >= MAX_LANE_ATTEMPTS) { writePrefixCache(x.q, { status: 'failed', lastError: String((e && e.message) || e).slice(0, 160) }, { dir, now: now() }); try { fs.unlinkSync(x.file); } catch { /* gone */ } stats.dropped++; } else writeAtomic(x.file, { ...x, file: undefined, attempts, lastError: String((e && e.message) || e).slice(0, 160), lastTriedAt: now() });
+      log(`fail${outage ? ' (outage)' : ''} ${h} ${now() - t0}ms ${String((e && e.message) || e).slice(0, 80)}`);
+      // the shared limiter's backoff paces the next request (acquire waits it out): carry on with the next query
+    }
+    return 'next';
+  };
   const hostsQ = [...byHost.keys()];
   const worker = async () => {
     for (let h; (h = hostsQ.shift()) != null;) {
-      for (const x of byHost.get(h)) {
-        if (stats.stopped || now() - started > budgetMs - 5000) return;
-        if (refusedHosts({ dir, now: now() }).has(h)) { try { fs.unlinkSync(x.file); } catch { /* gone */ } continue; }
-        if (readPrefixCache(x.q, { dir, now: now() })) { try { fs.unlinkSync(x.file); } catch { /* gone */ } continue; }
-        stats.ran++;
-        const t0 = now();
-        try {
-          const body = await fetchText(x.q, { timeoutMs: Math.min(queryMs, Math.max(5000, budgetMs - (now() - started))) });
-          writePrefixCache(x.q, { status: 'ok', body: String(body || '') }, { dir, now: now() });
-          try { fs.unlinkSync(x.file); } catch { /* gone */ }
-          stats.ok++; log(`ok ${h} ${now() - t0}ms ${x.q}`);
-        } catch (e) {
-          // No IA keys: every query would be refused, stop. With keys sent, an auth-style 403 is this host's prefix
-          // refusal (live 2026-12-06: the lane stopped on two hosts while others answered), never a lane-wide stop.
-          if (e && e.kind === 'archive_auth_required' && !Object.keys(AC.iaAuthHeaders(env)).length) { stats.stopped = 'archive_auth_required'; log(`stop: archive_auth_required (no IA keys) at ${h}`); return; }
-          if (e && (e.status === 403 || e.kind === 'archive_auth_required')) {
-            addRefusedHost(h, { dir, now: now() }); writePrefixCache(x.q, { status: 'refused' }, { dir, now: now() });
-            try { fs.unlinkSync(x.file); } catch { /* gone */ }
-            stats.refused++; log(`${e.kind === 'archive_auth_required' ? 'auth-403' : '403'} ${h}: exact lookups only for a week`); break;
-          }
-          stats.failed++;
-          // An archive-wide outage (refused connect, 503 'Temporarily Offline') says nothing about this query: it is not
-          // counted toward parking it. A 504 / timeout (the query itself too heavy) is.
-          const outage = !!(e && (e.rateLimited || e.status === 503));
-          const attempts = (x.attempts || 0) + (outage ? 0 : 1);
-          if (attempts >= MAX_LANE_ATTEMPTS) { writePrefixCache(x.q, { status: 'failed', lastError: String((e && e.message) || e).slice(0, 160) }, { dir, now: now() }); try { fs.unlinkSync(x.file); } catch { /* gone */ } stats.dropped++; } else writeAtomic(x.file, { ...x, file: undefined, attempts, lastError: String((e && e.message) || e).slice(0, 160), lastTriedAt: now() });
-          log(`fail${outage ? ' (outage)' : ''} ${h} ${now() - t0}ms ${String((e && e.message) || e).slice(0, 80)}`);
-          // the shared limiter's backoff paces the next request (acquire waits it out): carry on with the next query
-        }
-      }
+      const x = byHost.get(h).shift();
+      if (!x) continue;
+      const r = await runOne(h, x);
+      if (r === 'stop') return;
+      if (r !== 'host_done' && byHost.get(h).length) hostsQ.push(h);
     }
   };
   await Promise.all(Array.from({ length: Math.max(1, hostConcurrency) }, worker));

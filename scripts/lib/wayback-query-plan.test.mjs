@@ -214,3 +214,58 @@ test('pending_index is neither a run nor a failure in the method-health alert, a
   const pendingPasses = [...Array(UF.URL_FIND_MAX_COMPLETE_PASSES + 2)].map(() => pass({ ...all, WAYBACK_CDX: 'pending_index' }));
   assert.equal(UF.urlFindDone(pendingPasses), false, 'pending Wayback never closes the review');
 });
+
+// ship-check 2026-12-06 (Codex): pending_index with FAILED exact lookups is a real failure, not "waiting on the lane".
+test('pending_index hides only lane waits: failed exact lookups still count in health and as a degraded index row', () => {
+  const now = Date.parse('2026-12-06T12:00:00Z');
+  const row = (err) => ({ strategy: 'URL_FIND', ts: new Date(now - 60000).toISOString(), detail: { methods: { WAYBACK_CDX: 'pending_index' }, methodErrors: err ? { WAYBACK_CDX: err } : {} } });
+  const rows = (err) => [...Array(60)].map(() => row(err));
+  assert.deepEqual(UF.urlFindMethodErrorRates(rows(null), { nowMs: now }), [], 'a clean lane wait is not a run');
+  const bad = UF.urlFindMethodErrorRates(rows('WAYBACK_CDX partial: 3/3 queries failed'), { nowMs: now });
+  assert.equal(bad.length, 1, 'all exact lookups failing must alert even while prefix work is pending');
+  const YR = require('./url-find-yield-report.js');
+  assert.equal(YR.freeIndexDegraded({ WAYBACK_CDX: 'pending_index' }, {}), false);
+  assert.equal(YR.freeIndexDegraded({ WAYBACK_CDX: 'pending_index' }, { WAYBACK_CDX: 'WAYBACK_CDX partial: 3/3 queries failed' }), true,
+    'a row whose Wayback lookups failed must stay out of the SERP-yield denominator (it drives the adaptive budget)');
+});
+
+test('cache expiry is status-aware: refused/failed entries expire at their cooldown for planner AND drainer', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wqp-ttl-'));
+  try {
+    const q = WQ.boundPrefixQuery('https://web.archive.org/cdx/search/cdx?url=variety.com/x/&matchType=prefix', { from: '2018', to: '2019' });
+    const t0 = Date.parse('2026-12-01T00:00:00Z');
+    const later = t0 + WQ.FAILED_COOLDOWN_MS + 3600000;
+    for (const status of ['failed', 'refused']) {
+      WQ.writePrefixCache(q, { status }, { dir, now: t0 });
+      assert.equal(WQ.readPrefixCache(q, { dir, now: later }), null, `${status} past its cooldown is a miss`);
+    }
+    WQ.writePrefixCache(q, { status: 'ok', body: 'x' }, { dir, now: t0 });
+    assert.equal(WQ.readPrefixCache(q, { dir, now: later }).body, 'x', 'ok answers keep the 30-day TTL');
+    // the drainer runs a re-queued query whose failed cache entry is past its cooldown (not silently dropped)
+    WQ.writePrefixCache(q, { status: 'failed' }, { dir, now: t0 });
+    WQ.enqueuePrefix(q, {}, { dir, now: later });
+    let ran = 0;
+    const st = await WQ.drainPrefixQueue({ dir, now: () => later, fetchText: async () => { ran++; return 'y'; } });
+    assert.equal(ran, 1); assert.equal(st.ok, 1);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('the lane round-robins hosts (a long failing host cannot starve the rest) and bounds the limiter wait', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wqp-rr-'));
+  try {
+    const q = (host, p) => WQ.boundPrefixQuery(`https://web.archive.org/cdx/search/cdx?url=${host}/${p}/&matchType=prefix`, { from: '2018', to: '2019' });
+    let t = Date.parse('2026-12-06T00:00:00Z');
+    for (let i = 0; i < 5; i++) WQ.enqueuePrefix(q('bad.com', `p${i}`), {}, { dir, now: t + i });
+    WQ.enqueuePrefix(q('good.com', 'a'), {}, { dir, now: t + 10 });
+    const order = []; const waits = [];
+    const fetchText = async (u, { maxWaitMs }) => {
+      order.push(new URL(u).searchParams.get('url').split('/')[0]); waits.push(maxWaitMs);
+      if (u.includes('good.com')) return 'ok';
+      const e = new Error('HTTP 504'); e.status = 504; throw e;
+    };
+    const st = await WQ.drainPrefixQueue({ dir, fetchText, hostConcurrency: 1 });
+    assert.ok(order.indexOf('good.com') <= 1, `good.com ran behind the whole bad.com queue: ${order.join(',')}`);
+    assert.equal(st.ok, 1);
+    assert.ok(waits.every((w) => Number.isFinite(w) && w > 0), 'every lane fetch carries a finite maxWaitMs');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

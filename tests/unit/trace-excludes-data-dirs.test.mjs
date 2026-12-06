@@ -200,4 +200,6 @@ test('the detect-route trace never reaches the dispatch/runner layer', async (t)
   assert.ok(fileList.has('scripts/lib/review-write-guard.js'), 'trace returned nothing; the oracle is broken');
   const hits = heavy.filter(h => fileList.has(h)).map(h => `${h} <- ${[...(reasons.get(h)?.parents || [])].join(', ')}`);
   assert.deepEqual(hits, [], 'the detect-route graph reaches a dispatch-layer module; require a leaf module instead');
+  // Loose ceiling for a heavy module not on the list (379 files on 2026-12-06; the bsc-runner leak was ~18K).
+  assert.ok(fileList.size < 2000, `detect-route trace grew to ${fileList.size} files (ceiling 2000): a heavy module joined the graph`);
 });
