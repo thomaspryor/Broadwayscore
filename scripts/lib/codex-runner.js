@@ -613,6 +613,14 @@ function isPersonComment(body) {
   return !(isMachineComment(body) || parseSessionReportStatus(body) != null || /^\W*(?:Outcome\b|Auto-filed\b|Session report\b|Checkpoint\b|#+ *(?:Progress|Board worker)\b)/i.test(String(body || '')));
 }
 
+// The markers are copied, not required: dead-end-card-handler.js and recheck-reopen.js pull in the
+// scraper and browser libraries, and workflows that load this file (the morning digest, the SERP-key
+// audit) must stay free of them. tests/unit/codex-throughput-guards.test.mjs pins each copy to its source.
+const AUTOMATED_RETRY_NOTE_MARKERS = Object.freeze([
+  '<!-- recheck-handoff -->', // RECHECK_HANDOFF_MARKER, recheck-stamp.js
+  'RECHECK-REOPENED:', // RECHECK_REOPEN_MARKER, recheck-reopen.js
+  'RE-SCOPE (dead-end handler, BRO-8498)', // RESCOPE_MARKER, dead-end-card-handler.js
+]);
 /**
  * BRO-8838. Automatic notes that send a card back to the workers (the nightly recheck's handoff and reopen, the
  * dead-end handler's one-time re-scope). They are not machine comments for the Claude picker on purpose (they
@@ -624,10 +632,7 @@ function isPersonComment(body) {
  */
 function isAutomatedRetryNote(body) {
   const text = String(body || '').trimStart();
-  const { RECHECK_HANDOFF_MARKER } = require('./recheck-stamp.js');
-  const { RECHECK_REOPEN_MARKER } = require('./recheck-reopen.js');
-  const { RESCOPE_MARKER } = require('./dead-end-card-handler.js');
-  return [RECHECK_HANDOFF_MARKER, RECHECK_REOPEN_MARKER, RESCOPE_MARKER].some((m) => text.startsWith(m));
+  return AUTOMATED_RETRY_NOTE_MARKERS.some((m) => text.startsWith(m));
 }
 
 /**
@@ -2158,6 +2163,7 @@ function buildFailureNote(tailText) {
 }
 
 module.exports = {
+  AUTOMATED_RETRY_NOTE_MARKERS,
   uiApprovalBlock,
   siteBuildNeeded,
   buildFailureNote,

@@ -100,3 +100,11 @@ test('BRO-8838 review: a recheck reopen after a structural bounce still releases
   assert.equal(R.structuralBounceHolds([structural, reopen], now), false);
   assert.equal(R.isPersonComment(reopen.body), true);
 });
+
+test('BRO-8838: the copied retry-note markers match their sources (copied so the runner stays free of scraper imports)', () => {
+  assert.deepEqual([...R.AUTOMATED_RETRY_NOTE_MARKERS], [
+    require('../../scripts/lib/recheck-stamp.js').RECHECK_HANDOFF_MARKER,
+    require('../../scripts/lib/recheck-reopen.js').RECHECK_REOPEN_MARKER,
+    require('../../scripts/lib/dead-end-card-handler.js').RESCOPE_MARKER,
+  ]);
+});
