@@ -93,7 +93,7 @@ async function takeLock(label, { waitMaxMs = 6 * 3600e3 } = {}) {
 }
 
 function runShard({ i, n, slice, cfg, budgetMin, summaryPath }) {
-  const env = { ...process.env, ...W.shardEnv({ slice, parentPid: process.pid, budgetMin, backoffBaseH: cfg.passGapBaseH, acceptMax: cfg.acceptMax, n }) };
+  const env = { ...process.env, ...W.shardEnv({ slice, parentPid: process.pid, budgetMin, backoffBaseH: W.backoffBaseH(cfg.passGapBaseH), acceptMax: cfg.acceptMax, n }) };
   const args = W.shardArgs({ i, n, limit: cfg.limit, summaryPath });
   log(`shard ${i}/${n} start (${budgetMin} min): serp<=${slice.serp} bd<=${slice.bd} ${args.join(' ')}`);
   return new Promise((resolve) => {
@@ -257,11 +257,14 @@ async function main() {
   W.saveState(sp, state);
   log(`sweep ${state.sweepId}: N=${cfg.concurrency} caps serp ${cfg.caps.serp} bd ${cfg.caps.bd}; spent so far serp ${state.spent.serp} bd ${state.spent.bd}; ${state.passes.length} passes done${cfg.limit ? `; SWEEP_LIMIT=${cfg.limit}` : ''}; state ${sp}`);
 
+  log(`effective config: SWEEP_PASS_GAP_H=${cfg.passGapBaseH}${flag('now') ? ' --now (first pass starts immediately)' : ''}`);
+  let nowUsed = false;
   let d;
   for (;;) {
     d = W.stopDecision({ spent: state.spent, caps: state.caps, passesDone: state.passes.length, maxPasses: cfg.maxPasses, idlePasses: state.idlePasses || 0, failedPushes: state.failedPushes, failedRounds: state.failedRounds || 0, limited: !!cfg.limit });
     if (d.stop) { state.stopWhy = d.why; break; }
-    const at = W.nextPassAt(state, cfg.passGapBaseH);
+    const at = W.nextPassAt(state, cfg.passGapBaseH, { now: flag('now') && !nowUsed });
+    nowUsed = true;
     if (at > Date.now()) {
       log(`next pass ${state.passes.length + 1} at ${new Date(at).toISOString()} (per-review backoff); the nightly runs normally meanwhile`);
       while (Date.now() < at) await sleep(Math.min(at - Date.now(), 15 * 60e3));
