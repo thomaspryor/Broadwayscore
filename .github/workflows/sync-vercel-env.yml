@@ -47,35 +47,49 @@ jobs:
 
       - name: Mint SHOW_REFRESH_REVALIDATE_SECRET if missing
         # BRO-8056: self-minted. When it is asked for and the repo has none yet,
-        # make a random one and save it as a repo secret (stdin, never argv or
-        # logs). The next step reads it back from the secret store; the value is
-        # never written to GITHUB_ENV/GITHUB_OUTPUT.
+        # make a random one, save it as a repo secret (stdin, never argv or
+        # logs) and copy that same value to Vercel in this step, so one run
+        # finishes the job. The value is never written to GITHUB_ENV/GITHUB_OUTPUT
+        # or to disk. The PAT is scoped to this step only.
         id: mint
-        if: ${{ inputs.probe_condition_key == '' && contains(format(',{0},', inputs.names), ',SHOW_REFRESH_REVALIDATE_SECRET,') }}
+        if: ${{ inputs.probe_condition_key == '' }}
         env:
           HAVE: ${{ secrets.SHOW_REFRESH_REVALIDATE_SECRET != '' }}
           # PAT that may write repo secrets (same one html-handoff-key.yml uses).
           GH_TOKEN: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          NAMES: ${{ inputs.names }}
         run: |
-          if [ "$HAVE" = "true" ]; then echo "already set, nothing to mint"; exit 0; fi
-          v="$(openssl rand -hex 32)"
-          echo "::add-mask::$v"
+          # Same parsing as parseNames (comma list, spaces trimmed).
+          case ",$(printf '%s' "$NAMES" | tr -d '[:space:]')," in
+            *,SHOW_REFRESH_REVALIDATE_SECRET,*) ;;
+            *) echo "not requested"; exit 0 ;;
+          esac
+          if [ "$HAVE" = "true" ]; then echo "already set, the sync step copies it"; exit 0; fi
+          # The secrets context is fixed when the job starts; re-check the store so
+          # a run queued behind one that just minted never replaces its value.
+          if gh secret list --repo "$GITHUB_REPOSITORY" | awk '{print $1}' | grep -qx SHOW_REFRESH_REVALIDATE_SECRET; then
+            echo "::error::SHOW_REFRESH_REVALIDATE_SECRET was saved after this job started; dispatch again to sync it"
+            exit 1
+          fi
+          SHOW_REFRESH_REVALIDATE_SECRET="$(openssl rand -hex 32)"
+          echo "::add-mask::$SHOW_REFRESH_REVALIDATE_SECRET"
+          saved=0
           for attempt in 1 2 3 4 5; do
-            if printf '%s' "$v" | gh secret set SHOW_REFRESH_REVALIDATE_SECRET --repo "$GITHUB_REPOSITORY"; then
-              echo "::notice::SHOW_REFRESH_REVALIDATE_SECRET minted and saved (attempt $attempt)"
-              echo "minted=true" >> "$GITHUB_OUTPUT"
-              exit 0
+            if printf '%s' "$SHOW_REFRESH_REVALIDATE_SECRET" | gh secret set SHOW_REFRESH_REVALIDATE_SECRET --repo "$GITHUB_REPOSITORY"; then
+              saved=1; echo "::notice::SHOW_REFRESH_REVALIDATE_SECRET minted and saved (attempt $attempt)"; break
             fi
             echo "::warning::gh secret set failed (attempt $attempt/5), retrying..."
             [ "$attempt" -lt 5 ] && sleep $((attempt * 10))
           done
-          echo "::error::could not save SHOW_REFRESH_REVALIDATE_SECRET"
-          exit 1
+          # Never push a value to Vercel that GitHub does not also hold.
+          [ "$saved" = 1 ] || { echo "::error::could not save SHOW_REFRESH_REVALIDATE_SECRET"; exit 1; }
+          export SHOW_REFRESH_REVALIDATE_SECRET
+          node scripts/lib/sync-vercel-env.js --names=SHOW_REFRESH_REVALIDATE_SECRET
+          echo "synced=true" >> "$GITHUB_OUTPUT"
 
       - name: Sync secrets to Vercel production env
-        # The secrets context is fixed at job start, so a value minted above is
-        # not visible here: re-dispatch the workflow to sync it (the summary says so).
-        if: ${{ inputs.probe_condition_key == '' && steps.mint.outputs.minted != 'true' }}
+        if: ${{ inputs.probe_condition_key == '' }}
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           # Also needs the name in ALLOWED (scripts/lib/sync-vercel-env.js) to sync.
@@ -85,16 +99,17 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SHOW_REFRESH_REVALIDATE_SECRET: ${{ secrets.SHOW_REFRESH_REVALIDATE_SECRET }}
           NAMES: ${{ inputs.names }}
-        run: node scripts/lib/sync-vercel-env.js "--names=$NAMES"
-
-      - name: Ask for a second run after minting
-        if: ${{ steps.mint.outputs.minted == 'true' }}
+          MINT_SYNCED: ${{ steps.mint.outputs.synced }}
         run: |
-          echo "::notice::Secret minted. Dispatch this workflow again with the same names to copy it to Vercel."
-          echo "Secret minted into GitHub. Run again with the same names to sync it to Vercel." >> "$GITHUB_STEP_SUMMARY"
+          # A name the mint step already copied is not in this job's secrets context.
+          if [ "$MINT_SYNCED" = "true" ]; then
+            NAMES="$(printf '%s' "$NAMES" | tr -d '[:space:]' | tr ',' '\n' | grep -vx SHOW_REFRESH_REVALIDATE_SECRET | paste -sd, -)"
+            [ -n "$NAMES" ] || { echo "nothing else to sync"; exit 0; }
+          fi
+          node scripts/lib/sync-vercel-env.js "--names=$NAMES"
 
       - name: Pull Vercel production env and check runtime names
-        if: ${{ inputs.probe_condition_key == '' && steps.mint.outputs.minted != 'true' }}
+        if: ${{ inputs.probe_condition_key == '' }}
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |

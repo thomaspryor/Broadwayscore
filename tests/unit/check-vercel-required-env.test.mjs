@@ -83,12 +83,54 @@ test('the API-route scan finds the autonomous-action names', () => {
   assert.ok(found.APPROVAL_HMAC_SECRET);
 });
 
-test('BRO-8056: the show-refresh revalidate secret syncs as sensitive and the workflow can mint it', () => {
+// BRO-8056: run the real mint step's shell script with fake gh/node/openssl on PATH.
+function runMintStep({ names, have, listed = '' }) {
+  const os = require('node:os');
+  const { execFileSync } = require('node:child_process');
+  const yaml = require('js-yaml');
+  const wf = yaml.load(fs.readFileSync(path.join(root, '.github/workflows/sync-vercel-env.yml'), 'utf8'));
+  const step = wf.jobs.sync.steps.find(s => s.id === 'mint');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mint-'));
+  const bin = path.join(dir, 'bin'); fs.mkdirSync(bin);
+  const log = path.join(dir, 'calls.log');
+  const fake = (name, body) => { fs.writeFileSync(path.join(bin, name), `#!/bin/bash\n${body}\n`, { mode: 0o755 }); };
+  fake('gh', `if [ "$2" = list ]; then printf '%s' "${listed}"; exit 0; fi\necho "gh $* stdin=$(cat)" >> "${log}"`);
+  fake('node', `echo "node $* value=$SHOW_REFRESH_REVALIDATE_SECRET" >> "${log}"`);
+  fake('openssl', 'echo 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef');
+  const out = path.join(dir, 'out'); const env = path.join(dir, 'env');
+  fs.writeFileSync(out, ''); fs.writeFileSync(env, '');
+  let code = 0; let stdout = '';
+  try {
+    stdout = execFileSync('bash', ['-e', '-c', step.run], {
+      env: { PATH: `${bin}:${process.env.PATH}`, NAMES: names, HAVE: have, GITHUB_REPOSITORY: 'o/r', GITHUB_OUTPUT: out, GITHUB_ENV: env },
+      encoding: 'utf8',
+    });
+  } catch (e) { code = e.status; stdout = String(e.stdout); }
+  const calls = fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '';
+  return { code, stdout, calls, output: fs.readFileSync(out, 'utf8'), envFile: fs.readFileSync(env, 'utf8') };
+}
+
+test('BRO-8056: the show-refresh revalidate secret syncs as sensitive', () => {
   assert.deepEqual(parseNames(['--names=SHOW_REFRESH_REVALIDATE_SECRET']), ['SHOW_REFRESH_REVALIDATE_SECRET']);
   assert.equal(planUpsert([], 'SHOW_REFRESH_REVALIDATE_SECRET', 'v').body.type, 'sensitive');
-  const wf = fs.readFileSync(path.join(root, '.github/workflows/sync-vercel-env.yml'), 'utf8');
-  // Both the mint step and the sync step must map the secret, and the value must never reach outputs.
-  assert.match(wf, /SHOW_REFRESH_REVALIDATE_SECRET: \$\{\{ secrets\.SHOW_REFRESH_REVALIDATE_SECRET \}\}/);
-  assert.match(wf, /gh secret set SHOW_REFRESH_REVALIDATE_SECRET/);
-  assert.doesNotMatch(wf, /\$v"? >> "?\$GITHUB_(OUTPUT|ENV)/);
+});
+
+test('BRO-8056: mint step saves then syncs the same value and never leaks it to outputs', () => {
+  const v = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+  const r = runMintStep({ names: 'LINEAR_API_KEY, SHOW_REFRESH_REVALIDATE_SECRET', have: 'false' });
+  assert.equal(r.code, 0, r.stdout);
+  const lines = r.calls.trim().split('\n');
+  assert.match(lines[0], new RegExp(`^gh secret set SHOW_REFRESH_REVALIDATE_SECRET --repo o/r stdin=${v}$`));
+  assert.match(lines[1], new RegExp(`^node scripts/lib/sync-vercel-env.js --names=SHOW_REFRESH_REVALIDATE_SECRET value=${v}$`));
+  assert.equal(r.output.trim(), 'synced=true');
+  assert.ok(!r.output.includes(v) && !r.envFile.includes(v));
+  assert.ok(!r.stdout.includes(v.slice(0, 16)) || r.stdout.includes(`::add-mask::${v}`), 'value printed unmasked');
+});
+
+test('BRO-8056: mint step does nothing when not asked or already set, and refuses a value saved after job start', () => {
+  assert.equal(runMintStep({ names: 'LINEAR_API_KEY', have: 'false' }).calls, '');
+  assert.equal(runMintStep({ names: 'SHOW_REFRESH_REVALIDATE_SECRET', have: 'true' }).calls, '');
+  const late = runMintStep({ names: 'SHOW_REFRESH_REVALIDATE_SECRET', have: 'false', listed: 'SHOW_REFRESH_REVALIDATE_SECRET\t2026-12-06\n' });
+  assert.equal(late.code, 1);
+  assert.equal(late.calls, '');
 });
