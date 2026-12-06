@@ -201,8 +201,10 @@ function cardTraits(issue, { nowMs, secret = null, lastRecheckStatus = null } = 
   if (!skip && !history && !bounced) traits.add('ready');
   if (COOLING_REASONS.has(skip) || COOLING_REASONS.has(history)) traits.add('cooling-off');
   if (bounced) traits.add('codex-bounced');
-  // Last so every other row wins first; a real question already landed in waiting-owner above.
-  if (OWNER_GATED_REASONS.has(skip) || OWNER_GATED_REASONS.has(history)) traits.add('owner-gated-no-question');
+  // Last so every other row wins first. A card that carries a real open question is waiting-owner, not
+  // "no question written": the trait means gated AND unasked (BRO-8858: it used to stick on 15 asked cards).
+  // A card waiting on a future RECHECK-AFTER / NOT-BEFORE date is waiting on the date, not on an unasked owner.
+  if ((OWNER_GATED_REASONS.has(skip) || OWNER_GATED_REASONS.has(history)) && !traits.has('waiting-owner') && !traits.has('dated-future')) traits.add('owner-gated-no-question');
 
   const why = skip || history;
   if (skip === 'not-before') traits.add('scheduled');
