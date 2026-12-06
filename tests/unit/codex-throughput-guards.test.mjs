@@ -89,3 +89,14 @@ test('BRO-8838: Dependabot cards stay off Codex (it may not run npm install); or
   assert.equal(skip('Fix the bump chart on the grosses page'), null);
   assert.equal(skip('Bump the review count badge size'), null);
 });
+
+test('BRO-8838 review: a recheck reopen after a structural bounce still releases it (only the no-change park ignores it)', () => {
+  const { RECHECK_REOPEN_MARKER } = require('../../scripts/lib/recheck-reopen.js');
+  const t0 = Date.parse('2026-12-05T10:00:00Z');
+  const structural = { createdAt: new Date(t0).toISOString(), body: `${R.BOUNCED_MARKER}\n## Codex runner: not landed\n${R.bounceClassLine('already-fixed')}\n\nCodex says this is already fixed on main.` };
+  const now = t0 + 6 * 3600e3;
+  assert.equal(R.structuralBounceHolds([structural], now), true);
+  const reopen = { createdAt: new Date(t0 + 3600e3).toISOString(), body: `${RECHECK_REOPEN_MARKER} 2026-12-05 the check failed again` };
+  assert.equal(R.structuralBounceHolds([structural, reopen], now), false);
+  assert.equal(R.isPersonComment(reopen.body), true);
+});

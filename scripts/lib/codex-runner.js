@@ -258,7 +258,7 @@ const MAX_ATTEMPTS_SHIP_WITH_FIXES = 3;
  *    card -> 'env-retry': the same attempt again with the findings; it does not use up a round
  *  - SHIP-WITH-FIXES -> 'fix-round' until attempt 3
  *  - REJECT with no diff -> 'bounce' at once (BRO-8838: a second round on a blocked card was empty 7 of 7 times)
- *  - anything else -> 'fix-round' on attempt 1, then 'bounce' (card back to Todo with the findings)
+ *  - anything else (a REJECT with a diff) -> 'fix-round' on attempt 1, then 'bounce' (card back to Todo with the findings)
  */
 function nextStep({ verdict, hasDiff, attempt, envBlocked = false, envRetryUsed = false }) {
   if (verdict === 'SHIP') return hasDiff ? 'land' : 'close-already-fixed';
@@ -610,8 +610,7 @@ function codexBounceCapped(comments, nowMs) {
 function isPersonComment(body) {
   const { isMachineComment } = require('./cloud-worker-pick.js');
   const { parseSessionReportStatus } = require('./linear-session-reporting.js');
-  return !(isMachineComment(body) || parseSessionReportStatus(body) != null || /^\W*(?:Outcome\b|Auto-filed\b|Session report\b|Checkpoint\b|#+ *(?:Progress|Board worker)\b)/i.test(String(body || ''))
-    || isAutomatedRetryNote(body));
+  return !(isMachineComment(body) || parseSessionReportStatus(body) != null || /^\W*(?:Outcome\b|Auto-filed\b|Session report\b|Checkpoint\b|#+ *(?:Progress|Board worker)\b)/i.test(String(body || '')));
 }
 
 /**
@@ -619,7 +618,9 @@ function isPersonComment(body) {
  * dead-end handler's one-time re-scope). They are not machine comments for the Claude picker on purpose (they
  * re-arm a card for a Claude worker), but they carry no new fact for Codex: in 37 hours (2026-12-05/06) they
  * lifted the "Codex changed nothing" park on BRO-7754, BRO-5018 and BRO-2453, and each got the same rejection
- * again. So for the Codex lane only they do not count as a person's word; the owner's comment or CODEX-OK still does.
+ * again. So they do not release that park (codexFoundBlocked only); the owner's comment or CODEX-OK still does.
+ * Not in isPersonComment: there a RECHECK-REOPENED after a structural bounce ("already fixed", "blocked") is new
+ * evidence that disproves the bounce and must keep releasing it (structuralBounceHolds, codexBounceCapped).
  */
 function isAutomatedRetryNote(body) {
   const text = String(body || '').trimStart();
@@ -883,7 +884,7 @@ function codexFoundBlocked(comments, nowMs = Date.now()) {
   const [before, after = ''] = body.split('### Independent check')[0].split('### Codex report');
   const report = `${before}\n${after.slice(0, 700)}`;
   if (cls !== 'blocked-no-change' && !NO_CHANGE_RE.test(report)) return null;
-  if (raw.slice(last + 1).some((c) => CODEX_OK_RE.test(String(c.body || '')) || isPersonComment(c.body))) return null;
+  if (raw.slice(last + 1).some((c) => CODEX_OK_RE.test(String(c.body || '')) || (isPersonComment(c.body) && !isAutomatedRetryNote(c.body)))) return null;
   const tagged = /^BLOCKED: (.+)$/m.exec(body);
   if (tagged) return tagged[1].trim().slice(0, 160);
   const m = NO_CHANGE_RE.exec(report);
