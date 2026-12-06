@@ -98,6 +98,11 @@ function inheritedDateFromSibling(show, sameTitleSiblings) {
     // BRO-8456: a tour umbrella opens when its first leg opens, so an umbrella and its own
     // leg legitimately share the date. Only that parent/child pair is exempt.
     if (sib.tourParent === show.id || show.tourParent === sib.id) continue;
+    // BRO-8488: a date observed from the production's OWN reviews (tic-first-review) cannot be a copy of a
+    // namesake's field, so two different-market productions of a perennial title (Old Vic vs Paramount Aurora
+    // A Christmas Carol, both 2026-11-24) may coincide. Exempt only that pair shape.
+    if ((show.openingDateSource === 'tic-first-review' || sib.openingDateSource === 'tic-first-review')
+      && show.market && sib.market && show.market !== sib.market) continue;
     if (show.openingDate && sib.openingDate === show.openingDate) return { field: 'openingDate', siblingId: sib.id };
     if (show.previewsStartDate && sib.previewsStartDate === show.previewsStartDate) return { field: 'previewsStartDate', siblingId: sib.id };
   }

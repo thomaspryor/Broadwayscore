@@ -153,3 +153,13 @@ test('a tour umbrella and its own leg may share an openingDate; unrelated namesa
   const other = { id: 'pa-other', openingDate: '2025-10-16' };
   assert.ok(inheritedDateFromSibling(leg, [other]), 'a non-parent namesake still errors');
 });
+
+test('inheritedDateFromSibling: review-derived date coinciding with a different-market namesake is not a clone (BRO-8488)', () => {
+  const we = { id: 'a-christmas-carol-west-end-2026', market: 'west-end', openingDate: '2026-11-24', openingDateSource: 'theatremonkey' };
+  const pm = { id: 'a-christmas-carol-regional-2026-paramount-theatre', market: 'regional', openingDate: '2026-11-24', openingDateSource: 'tic-first-review' };
+  assert.equal(inheritedDateFromSibling(pm, [we]), null);
+  assert.equal(inheritedDateFromSibling(we, [pm]), null);
+  // still flagged: same market, or neither date is review-derived
+  assert.equal(inheritedDateFromSibling({ ...pm, market: 'west-end' }, [we])?.field, 'openingDate');
+  assert.equal(inheritedDateFromSibling({ ...pm, openingDateSource: 'todaytix' }, [we])?.field, 'openingDate');
+});
