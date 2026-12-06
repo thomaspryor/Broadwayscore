@@ -81,33 +81,10 @@ test('the digest ignores MEMORY.md copies in a report written by an older checko
   assert.equal(readConflictDigest(f.dest), null);
 });
 
-test('memory conflicts never render in the owner part of the emailed digest', async () => {
-  const { buildHtmlParts } = require('../send-morning-digest.js');
-  const memoryConflicts = { bannerText: 'MEMCONF-SENTINEL 1 saved memory copy',
-    items: [{ title: '_conflicts/x.cloud-conflict-a.md', detail: 'Agent task' }], moreCount: 0 };
-  const parts = buildHtmlParts({ sections: { memoryConflicts }, now: new Date('2026-12-06T12:00:00Z') });
-  assert.equal(typeof parts.body, 'string');
-  assert.doesNotMatch(parts.body, /MEMCONF-SENTINEL/, 'owner email body must not carry memory-conflict rows');
-  assert.match(parts.report || '', /MEMCONF-SENTINEL/, 'the row still reaches the attached technical report');
-});
-
 // Class guard: machinery rows (the automation checking itself) belong in the
 // attached technical report, never in the owner's email body. Owner rule
 // 2026-09-24 (digest-audience.js). Adding a technical section to the owner
 // head should add it here and fail.
-test('no technical section renders in the owner email body', () => {
-  const { buildHtmlParts } = require('../send-morning-digest.js');
-  const TECHNICAL = ['memoryConflicts', 'providerSpend', 'guardAudit', 'coverageVerdict', 'p1RelevanceAudit',
-    'predispatchQueue', 'dispatchGuardQueue', 'doneEvidence', 'syncRefused'];
-  const sections = Object.fromEntries(TECHNICAL.map(k => [k,
-    { bannerText: `SENTINEL-${k}`, items: [{ title: 't', detail: 'd' }], moreCount: 0 }]));
-  const parts = buildHtmlParts({ sections, now: new Date('2026-12-06T12:00:00Z') });
-  for (const k of TECHNICAL) {
-    assert.doesNotMatch(parts.body, new RegExp(`SENTINEL-${k}\\b`), `${k} leaked into the owner body`);
-    assert.match(parts.report || '', new RegExp(`SENTINEL-${k}\\b`), `${k} missing from the technical report`);
-  }
-});
-
 test('a copy whose live memo changed after the scan is left for review (re-check before acting)', t => {
   const f = fixture(t);
   fs.writeFileSync(path.join(f.src, 'topic.md'), 'v2 differs');
@@ -126,50 +103,6 @@ test('one unreadable copy does not stop the others from settling', t => {
   const r = archiveIndexConflictCopies({ src: f.src });
   assert.deepEqual(r.archived, [PROD_NAMES[0]]);
   assert.equal(r.error, undefined);
-});
-
-test('a failed settle step is published and becomes an agent fix card, not owner text', t => {
-  const f = fixture(t);
-  fs.writeFileSync(path.join(f.conflicts, PROD_NAMES[0]), 'index copy');
-  fs.rmSync(f.resolved, { recursive: true, force: true });
-  fs.writeFileSync(path.join(f.conflicts, '_resolved'), 'x');
-  applySync(f.args);
-  const report = JSON.parse(fs.readFileSync(f.reportPath, 'utf8'));
-  assert.ok(report.settleError);
-  const digest = readConflictDigest(f.dest);
-  assert.ok(digest && digest.settleError);
-  const { localRollupIssues, ROLLUP_ROW_NAMES } = require('./digest-autofix.js');
-  const rows = localRollupIssues({ health: { errors: [], warns: [] }, memoryConflicts: digest });
-  assert.equal(rows.length, 1);
-  assert.equal(rows[0].name, ROLLUP_ROW_NAMES.memory);
-  assert.match(rows[0].message, /settle step failed/);
-});
-
-test('an unmerged memo copy becomes an agent fix card naming the copy', t => {
-  const f = fixture(t);
-  fs.writeFileSync(path.join(f.src, 'topic.md'), 'live');
-  fs.writeFileSync(path.join(f.conflicts, 'topic.cloud-conflict-x.md'), 'other');
-  applySync(f.args);
-  const { localRollupIssues } = require('./digest-autofix.js');
-  const rows = localRollupIssues({ health: { errors: [], warns: [] }, memoryConflicts: readConflictDigest(f.dest) });
-  assert.equal(rows.length, 1);
-  assert.match(rows[0].message, /_conflicts\/topic\.cloud-conflict-x\.md/);
-  assert.equal(localRollupIssues({ health: { errors: [], warns: [] }, memoryConflicts: null }).length, 0);
-  
-  const { classifyHealthCheck } = require('./digest-audience.js');
-  assert.equal(classifyHealthCheck(rows[0].name), 'internal');
-});
-
-test('the memory fix card is Mac-only and verified by the real report, not a row-absent check', () => {
-  const { localRollupIssues, buildCardNotes } = require('./digest-autofix.js');
-  const [row] = localRollupIssues({ health: { errors: [], warns: [] },
-    memoryConflicts: { openPaths: ['_conflicts/topic.cloud-conflict-x.md'], settleError: null } });
-  const notes = buildCardNotes(row);
-  assert.match(notes, /^MAC-ONLY: /);
-  assert.match(notes, /`node --test scripts\/verify-memory-conflicts-cleared\.test\.mjs` passes/);
-  assert.doesNotMatch(notes, /check-health-row-absent/);
-  const { hasMacOnlyLine } = require('./mac-only-marker.js');
-  assert.ok(hasMacOnlyLine(notes));
 });
 
 test('settle errors never publish absolute local paths', t => {

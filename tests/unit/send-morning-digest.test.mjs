@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: buildHtml reads data/audit/board-targets.jsonl (bot ledger). Runs in check-corpus-drift.yml, not test.yml blocking batch (BRO-7101).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
