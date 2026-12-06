@@ -35,9 +35,11 @@ export function loadVersionedImagePath(): <T extends string | null | undefined>(
   const versions: Record<string, string> = writeSiteImageVersions();
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { versionedImagePath } = require('../../../src/lib/versioned-image-path');
-  const probe = Object.keys(versions).find((k) => versions[k] !== k);
-  if (probe && versionedImagePath(probe) !== versions[probe]) {
-    throw new Error(`show-refresh: src/lib/versioned-image-path loaded before data/site-image-versions.json was written (${probe} came back unversioned); call loadVersionedImagePath() before anything requires it`);
+  // Every entry, not one probe: a module that loaded an older map can agree on
+  // most paths and still miss a newly added or replaced image.
+  const stale = Object.keys(versions).find((k) => versionedImagePath(k) !== versions[k]);
+  if (stale) {
+    throw new Error(`show-refresh: src/lib/versioned-image-path loaded before data/site-image-versions.json was written (${stale} came back as ${versionedImagePath(stale)}, want ${versions[stale]}); call loadVersionedImagePath() before anything requires it`);
   }
   return versionedImagePath;
 }
