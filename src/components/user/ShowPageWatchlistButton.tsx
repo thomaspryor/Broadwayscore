@@ -10,6 +10,8 @@ import { useWatchlist } from '@/hooks/useWatchlist';
 import { useToastSafe } from '@/components/ui/Toast';
 import { useLocalWatchlist } from '@/hooks/useLocalWatchlist';
 import { featureFlags } from '@/config/feature-flags';
+import { WantToSeeButton } from '@/components/user/RateActions';
+import { getWatchlistCtaLabel } from '@/lib/watchlist-cta-label';
 
 interface ShowPageWatchlistButtonProps {
   showId: string;
@@ -23,6 +25,10 @@ interface ShowPageWatchlistButtonProps {
   theaterAddress?: string | null;
   runtime?: string | null;
   runtimeMin?: number | null;
+  /** 'hero': the show page's full-width Want to See button, as a grid cell (BRO-8843). Default: the small links-row button. */
+  variant?: 'hero';
+  /** hero variant only: the viewer already rated this show, so the label reads "See it again". */
+  hasRating?: boolean;
 }
 
 /**
@@ -31,7 +37,7 @@ interface ShowPageWatchlistButtonProps {
  * holds the date, showtime, calendar and remove (same card as ShowHeroRedesign).
  */
 export default function ShowPageWatchlistButton({
-  showId, title, slug, diaryOnly, category, venue, theaterAddress, runtime, runtimeMin,
+  showId, title, slug, diaryOnly, category, venue, theaterAddress, runtime, runtimeMin, variant, hasRating = false,
 }: ShowPageWatchlistButtonProps) {
   const { user, isAuthenticated, loading: authLoading } = useAuth();
   const { isSavedLocally, toggleLocal } = useLocalWatchlist();
@@ -80,6 +86,32 @@ export default function ShowPageWatchlistButton({
       )
     : null;
 
+  const planCard = watched && watchlistEntry ? (
+    <WatchlistPlanCard
+      showId={showId}
+      showTitle={title || showId}
+      entry={watchlistEntry}
+      event={event}
+      onDateChange={val => updatePlannedDate(showId, val).catch(() => showToast?.('Failed to save date.', 'error'))}
+      onShowtimeChange={fields => updatePerformance(showId, fields).catch(() => showToast?.('Failed to save showtime.', 'error'))}
+      onRemove={handleToggle}
+    />
+  ) : null;
+
+  if (variant === 'hero') {
+    return (
+      <>
+        <WantToSeeButton
+          label={getWatchlistCtaLabel({ onWatchlist: watched, hasRating, isClosed: false })}
+          onWatchlist={watched}
+          onClick={handleToggle}
+          loading={loading}
+        />
+        {planCard && <div className="col-span-full">{planCard}</div>}
+      </>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2 flex-shrink-0">
@@ -89,17 +121,7 @@ export default function ShowPageWatchlistButton({
           loading={loading}
         />
       </div>
-      {watched && watchlistEntry && (
-        <WatchlistPlanCard
-          showId={showId}
-          showTitle={title || showId}
-          entry={watchlistEntry}
-          event={event}
-          onDateChange={val => updatePlannedDate(showId, val).catch(() => showToast?.('Failed to save date.', 'error'))}
-          onShowtimeChange={fields => updatePerformance(showId, fields).catch(() => showToast?.('Failed to save showtime.', 'error'))}
-          onRemove={handleToggle}
-        />
-      )}
+      {planCard}
     </div>
   );
 }
