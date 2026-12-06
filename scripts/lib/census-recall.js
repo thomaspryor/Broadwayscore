@@ -117,6 +117,20 @@ const REGRESSION_DEFAULTS = {
   maxNoiseRelaxFraction: 0.75,
   noiseLookbackRuns: 12,
   minNoiseRuns: 6,
+  /**
+   * Corroboration (BRO-8829). Five cards in 30 days (7000, 7480, 7970, 8752,
+   * 8766) were each a single SERP family dipping on a ~5-show sample while
+   * combined recall (what the pipeline actually finds) stayed 0.79-0.99, and
+   * each was fixed by tuning one threshold. A family-level dip now needs the
+   * pooled recall to fall too: it is reported as a dip, not 'regressed', while
+   * combinedRecall holds above combinedFloor and within combinedDropThreshold
+   * of its own prior median. A dead arm (absent, or collapsed to <=
+   * collapseRecall) always fires: a broken query slot must never hide behind
+   * the other arms.
+   */
+  combinedFloor: 0.7,
+  combinedDropThreshold: 0.15,
+  collapseRecall: 0.02,
 };
 
 /**
@@ -495,11 +509,26 @@ function detectRecallRegression(entries, opts = {}) {
     }
   }
 
+  // Corroboration: split off dips the pooled recall does not confirm.
+  const dips = [];
+  if (regressions.length && typeof latest.combinedRecall === 'number') {
+    const combinedPrior = prior.map(e => e.combinedRecall).filter(v => typeof v === 'number' && Number.isFinite(v));
+    const combinedBase = combinedPrior.length >= cfg.minBaselineRuns ? median(combinedPrior) : null;
+    const combinedHolds = latest.combinedRecall >= cfg.combinedFloor
+      && (combinedBase === null || combinedBase - latest.combinedRecall < cfg.combinedDropThreshold);
+    if (combinedHolds) {
+      for (const r of regressions.splice(0)) {
+        const dead = r.current === null || r.current <= cfg.collapseRecall;
+        (dead || r.level !== 'families' ? regressions : dips).push(r);
+      }
+    }
+  }
+
   if (regressions.length) {
     return {
       verdict: 'regressed',
       reason: regressions.map(r => `${r.arm}: ${r.reason}`).join('; '),
-      regressions, latest, comparedArms, skipped,
+      regressions, dips, latest, comparedArms, skipped,
     };
   }
   if (comparedArms === 0) {
@@ -511,8 +540,8 @@ function detectRecallRegression(entries, opts = {}) {
   }
   return {
     verdict: 'ok',
-    reason: `${comparedArms} search method(s) within their noise-adjusted threshold (floor ${cfg.dropThreshold}) of their ${prior.length}-run median${skipped.length ? ` (skipped: ${skipped.join(', ')})` : ''}`,
-    regressions: [], latest, comparedArms, skipped,
+    reason: `${comparedArms} search method(s) within their noise-adjusted threshold (floor ${cfg.dropThreshold}) of their ${prior.length}-run median${dips.length ? ` (uncorroborated dip, combined recall ${latest.combinedRecall} steady: ${dips.map(d => d.arm).join(', ')})` : ''}${skipped.length ? ` (skipped: ${skipped.join(', ')})` : ''}`,
+    regressions: [], dips, latest, comparedArms, skipped,
   };
 }
 

@@ -506,3 +506,32 @@ test('BRO-8766: a single low sample after a normal run does not fire slow-drift;
   const persisted = detectRecallRegression([...base, low(20), low(21)]);
   assert.ok((persisted.regressions || []).some(x => x.rule === 'slow-drift'), persisted.reason);
 });
+
+// BRO-8829 class guard: five "SERP census recall" cards in 30 days were each one
+// SERP family dipping on a ~5-show sample while pooled recall held. A family dip
+// only warns when pooled recall (combinedRecall) falls too, or an arm is dead.
+test('BRO-8829: replaying the real ledger never warns while combined recall holds (class guard)', async (t) => {
+  const fs = await import('node:fs');
+  const url = new URL('../../data/audit/census-recall-trend.jsonl', import.meta.url);
+  if (!fs.existsSync(url)) return t.skip('sparse checkout omits audit data');
+  const all = parseTrendJsonl(fs.readFileSync(url, 'utf8'));
+  let judged = 0;
+  for (let n = 8; n <= all.length; n++) {
+    const latest = all[n - 1];
+    if (typeof latest.combinedRecall !== 'number' || latest.combinedRecall < 0.7) continue;
+    const r = detectRecallRegression(all.slice(0, n));
+    judged += 1;
+    const live = (r.regressions || []).filter(x => x.current !== null && x.current > 0.02);
+    assert.deepEqual(live, [], `${latest.date}: ${r.reason}`);
+  }
+  assert.ok(judged >= 5, 'ledger replay judged too few weeks to guard anything');
+});
+
+test('BRO-8829: a family dip with combined recall also falling still fires; a dead arm fires even if combined holds', () => {
+  const wk = (date, naive, combined) => ({ date, families: { naive }, shows: 5, truthUrls: 50, familyYield: { naive: naive * 10 }, combinedRecall: combined });
+  const hist = Array.from({ length: 8 }, (_, k) => wk(`2026-06-${10 + k}`, 0.4, 0.9));
+  assert.equal(detectRecallRegression([...hist, wk('2026-07-01', 0.1, 0.9)]).verdict, 'ok');
+  assert.equal(detectRecallRegression([...hist, wk('2026-07-01', 0.1, 0.6)]).verdict, 'regressed');
+  const dead = detectRecallRegression([...hist, wk('2026-07-01', 0, 0.9)]);
+  assert.equal(dead.verdict, 'regressed', dead.reason);
+});
