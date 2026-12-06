@@ -7,9 +7,12 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 const require = createRequire(import.meta.url);
+// Fixture registry, not the live show registry (BRO-8107 live-data lane).
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([{ id: 'lear-off-west-end-2026', title: 'Lear', status: 'open' }]));
+require('./show-names').setPressNameShows([]);
 const { preferNamedVenue, preferNamedMarket, findMatchingShows } = require('./outlet-listing-helpers.js');
 
-// shows.json rows (2026-12-06), Crucible as it stood while it still read "open" with no closing date.
+// Show rows as stored on 2026-12-06, Crucible as it stood while it still read "open" with no closing date.
 const yard = { id: 'lear-off-west-end-2026', title: 'Lear', venue: 'The Yard Theatre', status: 'open', openingDate: '2026-12-01', previewsStartDate: '2026-11-17', closingDate: '2027-01-02', category: 'off-west-end', market: 'west-end' };
 const crucible = { id: 'king-lear-crucible-regional-2026', title: 'King Lear', venue: 'Crucible Theatre, Sheffield', status: 'open', openingDate: '2026-09-05', previewsStartDate: null, closingDate: null, category: 'regional' };
 const orangeTree = { id: 'king-lear-2-off-west-end-2026', title: 'King Lear', venue: 'Orange Tree Theatre', status: 'upcoming', openingDate: null, previewsStartDate: null, closingDate: '2027-04-10', category: 'off-west-end', market: 'west-end' };
