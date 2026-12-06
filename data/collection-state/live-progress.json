@@ -1,19 +1,54 @@
 {
-  "updatedAt": "2026-12-06T19:14:31.121Z",
-  "processed": 1,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-06T19:23:45.163Z",
+  "processed": 89,
+  "failed": 51,
+  "successRate": "63.6%",
   "tierBreakdown": {
-    "playwright": 1,
+    "playwright": 66,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 6,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 1
+    "brightdata": 1,
+    "archiveToday": 1,
+    "archive": 13
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 4,
+  "recentActivity": [
+    {
+      "t": "2026-12-06T18:56:30.698Z",
+      "event": "bb-session",
+      "session": "6dc3a099",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-06T18:56:30.849Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-06T18:57:08.072Z",
+      "event": "bb-session",
+      "session": "1c59b021",
+      "url": "https://www.nytimes.com/2026/11/28/theater/jungle-book-national-theatre-indhu-ru"
+    },
+    {
+      "t": "2026-12-06T18:57:08.248Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-06T19:00:06.546Z",
+      "event": "bb-session",
+      "session": "ccb8b6ce",
+      "url": "https://www.uktw.co.uk/news/The-Silence-and-the-Noise-review/7634.html"
+    },
+    {
+      "t": "2026-12-06T19:23:21.689Z",
+      "event": "bb-session",
+      "session": "99ccf8b6",
+      "url": "https://broadwaybaby.com/shows/pulman-and-stilgoe-hooray-for-hollywood/839240"
+    }
+  ]
 }
