@@ -93,25 +93,30 @@ function recoverableQuote(data, showTitle, showStatus, exclusion) {
 // (multiShowSplitProcessed / rescoreFlaggedAt, the 2026-11-25 Meteor Shower /
 // Theater Life case). So any full ISO datetime anywhere in the file counts. A
 // date-only value (publishDate "2026-11-30") does not, and a stamp later than
-// now (a scheduled retry time) is ignored, so the exemption ends when the next
-// rebuild's scan passes it.
+// now is ignored. Keys that record a check, a retry schedule, an attempt or a
+// rejection (walledPageMetaCheckedAt, fetchRetryAfter, llmPullQuoteRejectedAt)
+// are not content changes: a poller re-stamping them every run would otherwise
+// hold a real wiring gap exempt forever, and a retry deadline would turn into a
+// "change" just by the clock passing it.
 const ISO_DATETIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+const NON_CHANGE_KEY_RE = /checked|retry|attempt|rejected|asked|queued|after$|publi(?:sh|cation)date/i;
 const CLOCK_SKEW_MS = 5 * 60 * 1000;
 
 function latestFileStamp(data, nowMs) {
   let latest = -Infinity;
   const ceiling = nowMs + CLOCK_SKEW_MS;
-  (function walk(v, depth) {
+  (function walk(v, key, depth) {
     if (depth > 6 || v == null) return;
     if (typeof v === 'string') {
-      if (!ISO_DATETIME_RE.test(v)) return;
+      if (!ISO_DATETIME_RE.test(v) || NON_CHANGE_KEY_RE.test(key)) return;
       const t = Date.parse(v);
       if (Number.isFinite(t) && t <= ceiling && t > latest) latest = t;
       return;
     }
     if (typeof v !== 'object') return;
-    for (const child of Array.isArray(v) ? v : Object.values(v)) walk(child, depth + 1);
-  })(data, 0);
+    if (Array.isArray(v)) for (const child of v) walk(child, key, depth + 1);
+    else for (const [k, child] of Object.entries(v)) walk(child, k, depth + 1);
+  })(data, '', 0);
   return latest;
 }
 

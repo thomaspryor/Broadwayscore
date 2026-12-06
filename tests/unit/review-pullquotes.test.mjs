@@ -184,6 +184,13 @@ test('BRO-7505: changedSinceRebuildScan sees a post-scan rewrite whatever field 
   assert.equal(changedSinceRebuildScan({ publishDate: '2026-11-30' }, '2026-11-24T21:00:00Z', now), false);
   // A stamp in the future (a scheduled retry) cannot hold the exemption open.
   assert.equal(changedSinceRebuildScan({ nextRetryAt: '2026-12-25T00:00:00Z' }, '2026-11-24T21:00:00Z', now), false);
+  // Check / retry / rejection stamps are not content changes (ship-check, BRO-7505): a poller
+  // re-stamping them every run, or a retry deadline the clock passes, must not hold a real gap exempt.
+  const scan = '2026-11-24T21:00:00Z';
+  assert.equal(changedSinceRebuildScan({ walledPageMetaCheckedAt: '2026-11-25T20:02:21Z' }, scan, now), false);
+  assert.equal(changedSinceRebuildScan({ fetchRetryAfter: '2026-11-25T12:00:00Z' }, scan, now), false);
+  assert.equal(changedSinceRebuildScan({ llmPullQuoteRejectedAt: '2026-11-25T12:00:00Z' }, scan, now), false);
+  assert.equal(changedSinceRebuildScan({ wrongShowRetryAt: '2026-11-25T12:00:00Z', serpRetryAfter: '2026-11-25T12:00:00Z' }, scan, now), false);
   // Text that merely starts with a datetime inside fullText-like prose does not match mid-string.
   assert.equal(changedSinceRebuildScan({ fullText: 'Reviewed 2026-11-25T08:00:00Z by ...' }, '2026-11-25T07:00:00Z', now), false);
 });
