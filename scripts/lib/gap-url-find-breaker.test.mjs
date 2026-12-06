@@ -254,3 +254,32 @@ test('collinfo: a failed index-list load is an index-down night for route exhaus
   assert.equal(RE.indexLookupFailed('error', UF.INDEX_SKIP_LABEL), 'down');
   assert.equal(RE.indexLookupFailed('error', 'COMMON_CRAWL HTTP 503'), 'sent');
 });
+
+// skeptic gap: drive the REAL urlFind (the production entry) with 8 parallel reviews and a dead collinfo.
+test('urlFind x8 in parallel with a dead collinfo: one fetch, then cool-down skips the alert reads as skips', async () => {
+  const fs = require('fs'); const os = require('os'); const path = require('path');
+  const GS = require('./gap-strategies.js');
+  GS.resetCcCollections();
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'uf-collinfo-'));
+  fs.mkdirSync(path.join(tmp, 'julie-west-end-2018'));
+  const fp = path.join(tmp, 'julie-west-end-2018', 'telegraph--x.json');
+  fs.writeFileSync(fp, JSON.stringify({ showId: 'julie-west-end-2018', outletId: 'telegraph', criticName: 'X Y', url: null, fullText: 'short' }));
+  const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+  const origDeps = UF.defaultDeps; const origRun = UF.runMethod;
+  let fetches = 0; let ran = 0;
+  UF.defaultDeps = () => ({ ...origDeps(), fetchText: async () => { fetches++; await new Promise((r) => setTimeout(r, 20)); throw new TypeError('fetch failed'); } });
+  UF.runMethod = async () => { ran++; return { candidates: [], tried: [], error: null }; };
+  try {
+    const opts = { dir: tmp, rootDir: root, methods: ['COMMON_CRAWL'], freeOnly: true };
+    const run8 = () => Promise.all(Array.from({ length: 8 }, () => GS.urlFind({ filePath: fp, showId: 'julie-west-end-2018' }, opts, { indexBreaker: {}, gate: async () => ({ ok: false }) })));
+    const first = await run8();
+    const second = await run8(); // inside the cool-down
+    assert.equal(fetches, 1, 'one collinfo fetch for 16 reviews');
+    assert.equal(ran, 0, 'no index query without the collection list');
+    for (const r of first) { assert.equal(r.methods.COMMON_CRAWL, 'error'); assert.equal(r.methodErrors.COMMON_CRAWL, 'collinfo: fetch failed'); }
+    for (const r of second) { assert.equal(r.methods.COMMON_CRAWL, 'error'); assert.equal(r.methodErrors.COMMON_CRAWL, UF.INDEX_SKIP_LABEL); }
+    const rows = [...first, ...second].map((r) => ({ strategy: 'URL_FIND', ts: '2026-12-05T06:00:00Z', detail: { methods: r.methods, methodErrors: r.methodErrors } }));
+    const out = urlFindMethodErrorRates(rows, { nowMs: Date.parse('2026-12-05T07:00:00Z') });
+    assert.equal(out.length, 1); assert.equal(out[0].errored, 8); assert.equal(out[0].breakerSkipped, 8);
+  } finally { UF.defaultDeps = origDeps; UF.runMethod = origRun; GS.resetCcCollections(); fs.rmSync(tmp, { recursive: true, force: true }); }
+});
