@@ -1,0 +1,668 @@
+{
+  "issueNumber": "bro-8655-serp",
+  "planId": "f22ed405-7627-49eb-bf2b-526a18723e3a",
+  "status": "applied",
+  "createdAt": "2026-12-02T15:12:40.092Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Fix wrong creative credits found by the BRO-8655 closed-show SERP credit audit: sample-name template credits on 5 shows and wrong or conflated credits on 16 more (21 shows).",
+    "steps": [
+      "Sample-name template credits (Jane Smith, Bob Johnson, Emily Davis, Sarah Wilson): no source names any of them. Keep the director.",
+      "Every credit is from the sample-name template (John Doe, Jane Smith, Bob Johnson plus a stock lyricist). No real credit is known, so the team is left empty (closed shows are not auto-refilled; an empty team shows nothing rather than a fake name).",
+      "Every credit is from the sample-name template (John Doe, Jane Smith, Bob Johnson plus a stock lyricist). No real credit is known, so the team is left empty (closed shows are not auto-refilled; an empty team shows nothing rather than a fake name).",
+      "Every credit is from the sample-name template (John Doe, Jane Smith, Bob Johnson plus a stock lyricist). No real credit is known, so the team is left empty (closed shows are not auto-refilled; an empty team shows nothing rather than a fake name).",
+      "Every credit is from the sample-name template (John Doe, Jane Smith, Bob Johnson plus a stock lyricist). No real credit is known, so the team is left empty (closed shows are not auto-refilled; an empty team shows nothing rather than a fake name).",
+      "All four credits are conflations: Wildhorn and Murphy wrote the 2011 Broadway musical Wonderland, Woolverton wrote the Disney film, and the Gattelli evidence is about other shows. Nothing ties any of them to this Riverside Studios production.",
+      "Tara Holliday is unsupported; the trailer credits the creative duo behind 42 Balloons.",
+      "Venue posts read \"Written by Linus Karp, Directed by Linus Karp & Joseph Martin\": Martin is co-director, not writer; Karp is writer and co-director.",
+      "The show is \"created by Nic Doodson and Andrew Kay\"; Kay is co-creator, not choreographer.",
+      "The show is \"created by Nic Doodson and Andrew Kay\"; Kay is co-creator, not choreographer.",
+      "The play is by Hannah Moscovitch. Hannah Bos and Paul Thureen (The Debate Society) have no link to it; their search hits are bios only.",
+      "George S. Kaufman and Moss Hart (died 1961) wrote no play called Sweetmeats; the Bush is a new-writing house.",
+      "This is the Martha Graham Dance Company centennial gala; the Minnelli/Kander/Ebb credits come from unrelated shows.",
+      "Chéreau (died 2013) staged the La Scala production; he did not direct the Met 2026 production.",
+      "Wendy Wasserstein (died 2006) wrote no play called The Authenticator.",
+      "The play is by Wallace Shawn (directed by André Gregory); Morisseau appears only as the author of a different play.",
+      "Patina Miller is an actress; no source credits her as choreographer.",
+      "The Rat Trap is Noël Coward's first play, not Ira Levin's.",
+      "The novel is by Onjali Q. Raúf; Olivier Tallec is unrelated.",
+      "Carrie Underwood did not write this parody; Bob and Tobly McSmith did.",
+      "Repertorio Español: \"Javier Ambrossi & Javier Calvo's Musical. Directed by Rafa Sánchez.\""
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "kenrex-off-broadway-2026",
+        "field": "creativeTeam",
+        "oldValue": [
+          {
+            "name": "Ed Stambollouian",
+            "role": "Director"
+          },
+          {
+            "name": "Jane Smith",
+            "role": "Book Writer"
+          },
+          {
+            "name": "Bob Johnson",
+            "role": "Composer"
+          },
+          {
+            "name": "Emily Davis",
+            "role": "Lyricist"
+          },
+          {
+            "name": "Sarah Wilson",
+            "role": "Choreographer"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Ed Stambollouian",
+            "role": "Director"
+          }
+        ],
+        "description": "Sample-name template credits (Jane Smith, Bob Johnson, Emily Davis, Sarah Wilson): no source names any of them. Keep the director."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "dirty-books-off-broadway-2025",
+        "field": "creativeTeam",
+        "oldValue": [
+          {
+            "name": "John Doe",
+            "role": "Director"
+          },
+          {
+            "name": "Jane Smith",
+            "role": "Book Writer"
+          }
+        ],
+        "newValue": [],
+        "description": "Every credit is from the sample-name template (John Doe, Jane Smith, Bob Johnson plus a stock lyricist). No real credit is known, so the team is left empty (closed shows are not auto-refilled; an empty team shows nothing rather than a fake name)."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "cold-war-choir-practice-off-broadway-2026",
+        "field": "creativeTeam",
+        "oldValue": [
+          {
+            "name": "John Doe",
+            "role": "Director"
+          },
+          {
+            "name": "Jane Smith",
+            "role": "Book Writer"
+          },
+          {
+            "name": "Bob Johnson",
+            "role": "Composer"
+          },
+          {
+            "name": "Sarah Lee",
+            "role": "Lyricist"
+          }
+        ],
+        "newValue": [],
+        "description": "Every credit is from the sample-name template (John Doe, Jane Smith, Bob Johnson plus a stock lyricist). No real credit is known, so the team is left empty (closed shows are not auto-refilled; an empty team shows nothing rather than a fake name)."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "it-walks-around-the-house-at-night-off-west-end-2026",
+        "field": "creativeTeam",
+        "oldValue": [
+          {
+            "name": "John Doe",
+            "role": "Director"
+          },
+          {
+            "name": "Jane Smith",
+            "role": "Book Writer"
+          }
+        ],
+        "newValue": [],
+        "description": "Every credit is from the sample-name template (John Doe, Jane Smith, Bob Johnson plus a stock lyricist). No real credit is known, so the team is left empty (closed shows are not auto-refilled; an empty team shows nothing rather than a fake name)."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "roi-return-on-investment-off-west-end-2026",
+        "field": "creativeTeam",
+        "oldValue": [
+          {
+            "name": "John Doe",
+            "role": "Director"
+          },
+          {
+            "name": "Jane Smith",
+            "role": "Book Writer"
+          },
+          {
+            "name": "Bob Johnson",
+            "role": "Composer"
+          },
+          {
+            "name": "Emily Lee",
+            "role": "Lyricist"
+          }
+        ],
+        "newValue": [],
+        "description": "Every credit is from the sample-name template (John Doe, Jane Smith, Bob Johnson plus a stock lyricist). No real credit is known, so the team is left empty (closed shows are not auto-refilled; an empty team shows nothing rather than a fake name)."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "alice-in-wonderland-off-west-end-2026",
+        "field": "creativeTeam",
+        "oldValue": [
+          {
+            "name": "Christopher Gattelli",
+            "role": "Choreographer"
+          },
+          {
+            "name": "Frank Wildhorn",
+            "role": "Composer"
+          },
+          {
+            "name": "Jack Murphy",
+            "role": "Lyricist"
+          },
+          {
+            "name": "Linda Woolverton",
+            "role": "Book Writer"
+          }
+        ],
+        "newValue": [],
+        "description": "All four credits are conflations: Wildhorn and Murphy wrote the 2011 Broadway musical Wonderland, Woolverton wrote the Disney film, and the Gattelli evidence is about other shows. Nothing ties any of them to this Riverside Studios production."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "hot-mess-a-new-musical-off-west-end-2026",
+        "field": "creativeTeam",
+        "oldValue": [
+          {
+            "name": "Tara Holliday",
+            "role": "Book Writer"
+          },
+          {
+            "name": "Karla Garcia",
+            "role": "Choreographer"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Karla Garcia",
+            "role": "Choreographer"
+          }
+        ],
+        "description": "Tara Holliday is unsupported; the trailer credits the creative duo behind 42 Balloons."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "diana-the-untold-and-untrue-story-off-broadway-2026",
+        "field": "creativeTeam",
+        "oldValue": [
+          {
+            "name": "Linus Karp",
+            "role": "Writer"
+          },
+          {
+            "name": "Joseph Martin",
+            "role": "Writer"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Linus Karp",
+            "role": "Writer"
+          },
+          {
+            "name": "Joseph Martin",
+            "role": "Co-Director"
+          },
+          {
+            "name": "Linus Karp",
+            "role": "Co-Director"
+          }
+        ],
+        "description": "Venue posts read \"Written by Linus Karp, Directed by Linus Karp & Joseph Martin\": Martin is co-director, not writer; Karp is writer and co-director."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-choir-of-man-off-west-end-2026",
+        "field": "creativeTeam",
+        "oldValue": [
+          {
+            "name": "Nic Doodson",
+            "role": "Director"
+          },
+          {
+            "name": "Andrew Kay",
+            "role": "Choreographer"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Nic Doodson",
+            "role": "Director"
+          },
+          {
+            "name": "Andrew Kay",
+            "role": "Co-Creator"
+          }
+        ],
+        "description": "The show is \"created by Nic Doodson and Andrew Kay\"; Kay is co-creator, not choreographer."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-choir-of-man-marble-arch-off-west-end-2026",
+        "field": "creativeTeam",
+        "oldValue": [
+          {
+            "name": "Nic Doodson",
+            "role": "Director"
+          },
+          {
+            "name": "Andrew Kay",
+            "role": "Choreographer"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Nic Doodson",
+            "role": "Director"
+          },
+          {
+            "name": "Andrew Kay",
+            "role": "Co-Creator"
+          }
+        ],
+        "description": "The show is \"created by Nic Doodson and Andrew Kay\"; Kay is co-creator, not choreographer."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "sexual-misconduct-of-the-middle-classes-off-broadway-2026",
+        "field": "creativeTeam",
+        "oldValue": [
+          {
+            "name": "Hannah Bos",
+            "role": "Book Writer"
+          },
+          {
+            "name": "Paul Thureen",
+            "role": "Book Writer"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Hannah Moscovitch",
+            "role": "Playwright"
+          }
+        ],
+        "description": "The play is by Hannah Moscovitch. Hannah Bos and Paul Thureen (The Debate Society) have no link to it; their search hits are bios only."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "sweetmeats-off-west-end-2026",
+        "field": "creativeTeam",
+        "oldValue": [
+          {
+            "name": "George Kaufman",
+            "role": "Book Writer"
+          },
+          {
+            "name": "Moss Hart",
+            "role": "Book Writer"
+          }
+        ],
+        "newValue": [],
+        "description": "George S. Kaufman and Moss Hart (died 1961) wrote no play called Sweetmeats; the Bush is a new-writing house."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "graham100-the-centennial-celebration-off-broadway-2026",
+        "field": "creativeTeam",
+        "oldValue": [
+          {
+            "name": "Liza Minnelli",
+            "role": "Director"
+          },
+          {
+            "name": "John Kander",
+            "role": "Composer"
+          },
+          {
+            "name": "Fred Ebb",
+            "role": "Lyricist"
+          }
+        ],
+        "newValue": [],
+        "description": "This is the Martha Graham Dance Company centennial gala; the Minnelli/Kander/Ebb credits come from unrelated shows."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "tristan-und-isolde-off-broadway-2026",
+        "field": "creativeTeam",
+        "oldValue": [
+          {
+            "name": "Patrice Chéreau",
+            "role": "Director"
+          },
+          {
+            "name": "Richard Wagner",
+            "role": "Composer"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Richard Wagner",
+            "role": "Composer"
+          }
+        ],
+        "description": "Chéreau (died 2013) staged the La Scala production; he did not direct the Met 2026 production."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-authenticator-west-end-2026",
+        "field": "creativeTeam",
+        "oldValue": [
+          {
+            "name": "Wendy Wasserstein",
+            "role": "Book Writer"
+          },
+          {
+            "name": "Miranda Cromwell",
+            "role": "Director"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Miranda Cromwell",
+            "role": "Director"
+          }
+        ],
+        "description": "Wendy Wasserstein (died 2006) wrote no play called The Authenticator."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "what-we-did-before-our-moth-days-off-broadway-2026",
+        "field": "creativeTeam",
+        "oldValue": [
+          {
+            "name": "Dominique Morisseau",
+            "role": "Book Writer"
+          },
+          {
+            "name": "Andre Gregory",
+            "role": "Director"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Wallace Shawn",
+            "role": "Playwright"
+          },
+          {
+            "name": "Andre Gregory",
+            "role": "Director"
+          }
+        ],
+        "description": "The play is by Wallace Shawn (directed by André Gregory); Morisseau appears only as the author of a different play."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "im-every-woman-the-chaka-khan-musical-off-west-end-2026",
+        "field": "creativeTeam",
+        "oldValue": [
+          {
+            "name": "Katori Hall",
+            "role": "Book Writer"
+          },
+          {
+            "name": "Patina Miller",
+            "role": "Choreographer"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Katori Hall",
+            "role": "Book Writer"
+          }
+        ],
+        "description": "Patina Miller is an actress; no source credits her as choreographer."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-rat-trap-off-west-end-2026",
+        "field": "creativeTeam",
+        "oldValue": [
+          {
+            "name": "Ira Levin",
+            "role": "Book Writer"
+          },
+          {
+            "name": "Ira Levin",
+            "role": "Playwright"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Noël Coward",
+            "role": "Playwright"
+          }
+        ],
+        "description": "The Rat Trap is Noël Coward's first play, not Ira Levin's."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-boy-at-the-back-of-the-class-off-west-end-2026",
+        "field": "creativeTeam",
+        "oldValue": [
+          {
+            "name": "Olivier Tallec",
+            "role": "Author"
+          },
+          {
+            "name": "Natasha Marchewka",
+            "role": "Adapter"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Onjali Q. Raúf",
+            "role": "Author"
+          },
+          {
+            "name": "Natasha Marchewka",
+            "role": "Adapter"
+          }
+        ],
+        "description": "The novel is by Onjali Q. Raúf; Olivier Tallec is unrelated."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "friends-the-musical-parody-off-broadway-2022",
+        "field": "creativeTeam",
+        "oldValue": [
+          {
+            "name": "Bob and Tobly McSmith",
+            "role": "Book Writers"
+          },
+          {
+            "name": "Carrie Underwood",
+            "role": "Composer and Lyricist"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Bob and Tobly McSmith",
+            "role": "Book Writers"
+          }
+        ],
+        "description": "Carrie Underwood did not write this parody; Bob and Tobly McSmith did."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "la-llamada-off-broadway-2024",
+        "field": "creativeTeam",
+        "oldValue": [
+          {
+            "name": "Javier Calvo",
+            "role": "Director"
+          },
+          {
+            "name": "Javier Ambrossi",
+            "role": "Book Writer"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Javier Calvo",
+            "role": "Book Writer"
+          },
+          {
+            "name": "Javier Ambrossi",
+            "role": "Book Writer"
+          },
+          {
+            "name": "Rafa Sánchez",
+            "role": "Director"
+          }
+        ],
+        "description": "Repertorio Español: \"Javier Ambrossi & Javier Calvo's Musical. Directed by Rafa Sánchez.\""
+      }
+    ]
+  },
+  "executedAt": "2026-12-02T15:53:07.556Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for kenrex-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for dirty-books-off-broadway-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for cold-war-choir-practice-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for it-walks-around-the-house-at-night-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for roi-return-on-investment-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for alice-in-wonderland-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for hot-mess-a-new-musical-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for diana-the-untold-and-untrue-story-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for the-choir-of-man-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for the-choir-of-man-marble-arch-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for sexual-misconduct-of-the-middle-classes-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for sweetmeats-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for graham100-the-centennial-celebration-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for tristan-und-isolde-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for the-authenticator-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for what-we-did-before-our-moth-days-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for im-every-woman-the-chaka-khan-musical-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for the-rat-trap-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for the-boy-at-the-back-of-the-class-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for friends-the-musical-parody-off-broadway-2022"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for la-llamada-off-broadway-2024"
+    }
+  ],
+  "executedIn": "ci"
+}
