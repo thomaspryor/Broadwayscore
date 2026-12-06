@@ -1,12 +1,12 @@
 {
   "_meta": {
     "description": "Commercial data audit report",
-    "generatedAt": "2026-11-28T23:55:54.199Z",
+    "generatedAt": "2026-12-06T00:15:40.036Z",
     "scriptVersion": "1.0.0"
   },
   "summary": {
     "totalEntries": 483,
-    "totalShowsInShowsJson": 6186,
+    "totalShowsInShowsJson": 6324,
     "matchStats": {
       "matchedBySlug": 483,
       "matchedById": 0,
@@ -54,28 +54,28 @@
       "hasCapitalization": 304,
       "hasWeeklyRunningCost": 119,
       "hasCostMethodology": 159,
-      "hasSources": 435,
+      "hasSources": 436,
       "hasDeepResearch": 161
     },
     "openShowCoverage": {
-      "totalTrackedStatusShows": 65,
-      "withCommercialData": 65,
+      "totalTrackedStatusShows": 64,
+      "withCommercialData": 64,
       "withoutCommercialData": 0,
       "coveragePct": 100
     },
     "issuesSummary": {
-      "total": 309,
+      "total": 313,
       "bySeverity": {
         "high": 0,
         "medium": 1,
-        "low": 308
+        "low": 312
       },
       "byType": {
-        "source-quality": 242,
+        "source-quality": 245,
         "financial-sanity": 1,
         "methodology": 24,
         "stale-data": 3,
-        "closed-show-tbd": 3,
+        "closed-show-tbd": 4,
         "nonprofit-classification": 26,
         "model-false-negative": 10
       }
@@ -1531,8 +1531,26 @@
     {
       "type": "source-quality",
       "severity": "low",
+      "showId": "birthright",
+      "detail": "sources[5] missing date."
+    },
+    {
+      "type": "source-quality",
+      "severity": "low",
       "showId": "springsteen-on-broadway-2021",
       "detail": "sources[0] missing date."
+    },
+    {
+      "type": "source-quality",
+      "severity": "low",
+      "showId": "springsteen-on-broadway-2021",
+      "detail": "sources[3] missing date."
+    },
+    {
+      "type": "source-quality",
+      "severity": "low",
+      "showId": "the-comedy-about-spies",
+      "detail": "sources[1] missing date."
     },
     {
       "type": "financial-sanity",
@@ -1688,37 +1706,43 @@
       "type": "stale-data",
       "severity": "low",
       "showId": "the-great-gatsby",
-      "detail": "TBD show with stale recoupment estimate: estimatedRecoupmentDate is \"2026-01-28\" (304 days ago)."
+      "detail": "TBD show with stale recoupment estimate: estimatedRecoupmentDate is \"2026-01-28\" (312 days ago)."
     },
     {
       "type": "stale-data",
       "severity": "low",
       "showId": "stranger-things",
-      "detail": "TBD show with stale recoupment estimate: estimatedRecoupmentDate is \"2026-02-03\" (298 days ago)."
+      "detail": "TBD show with stale recoupment estimate: estimatedRecoupmentDate is \"2026-02-03\" (306 days ago)."
     },
     {
       "type": "stale-data",
       "severity": "low",
       "showId": "buena-vista-social-club",
-      "detail": "TBD show with stale recoupment estimate: estimatedRecoupmentDate is \"2026-02-18\" (283 days ago)."
+      "detail": "TBD show with stale recoupment estimate: estimatedRecoupmentDate is \"2026-02-18\" (291 days ago)."
+    },
+    {
+      "type": "closed-show-tbd",
+      "severity": "low",
+      "showId": "two-strangers",
+      "detail": "Show is closed (closed 7 days ago on 2026-11-29) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
     },
     {
       "type": "closed-show-tbd",
       "severity": "low",
       "showId": "parade-2023",
-      "detail": "Show is closed (closed 1210 days ago on 2023-08-06) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
+      "detail": "Show is closed (closed 1218 days ago on 2023-08-06) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
     },
     {
       "type": "closed-show-tbd",
       "severity": "low",
       "showId": "indecent-2017",
-      "detail": "Show is closed (closed 3401 days ago on 2017-08-06) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
+      "detail": "Show is closed (closed 3409 days ago on 2017-08-06) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
     },
     {
       "type": "closed-show-tbd",
       "severity": "medium",
       "showId": "springsteen-on-broadway-2021",
-      "detail": "Show is closed (closed 1911 days ago on 2021-09-04) but still designated \"TBD\". Should be resolved to a designation (Miracle/Windfall/Easy Winner/Trickle/Fizzle/Flop/Did Not Recoup); use our model or analyst estimate (designationBasis model-estimate) when nothing is announced."
+      "detail": "Show is closed (closed 1919 days ago on 2021-09-04) but still designated \"TBD\". Should be resolved to a designation (Miracle/Windfall/Easy Winner/Trickle/Fizzle/Flop/Did Not Recoup); use our model or analyst estimate (designationBasis model-estimate) when nothing is announced."
     },
     {
       "type": "nonprofit-classification",
