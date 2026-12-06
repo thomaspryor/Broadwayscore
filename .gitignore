@@ -92,6 +92,8 @@ data/followers.json
 # the dir stays ignored so a stray `git add -A` can't stage arbitrary files.
 data/pending-fixes/*
 !data/pending-fixes/bro-8615.json
+!data/pending-fixes/bro-8615-b.json
+!data/pending-fixes/bro-8615-b-b.json
 !data/pending-fixes/bro-8770.json
 !data/pending-fixes/bro-8608.json
 !data/pending-fixes/bro-8579.json
