@@ -57,3 +57,9 @@ test('planRestores picks the 2026-12-05 case: truncated-but-right recovery overw
   assert.equal(plan.length, 1);
   assert.equal(plan[0].key, key);
 });
+
+test('a truncation verdict that names a different show in its issues still counts as wrong page (reviewer finding)', () => {
+  // Real shape: juno-and-the-paycock-west-end-2024 times-uk verdict.
+  assert.equal(R.judgedWrongPage({ ...truncatedOnly, issues: ["Content is truncated mid-sentence — appears to transition into a review of a different show ('The Other Place')"] }), true);
+  assert.equal(R.judgedWrongPage({ ...truncatedOnly, issues: ['Review is truncated mid-sentence (ends abruptly)'] }), false);
+});

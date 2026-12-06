@@ -42,8 +42,12 @@ function judgedWrongPage(cv) {
   if (cv.wrongArticle || cv.wrongProduction || cv.wrongShow || cv.isFilmTv || cv.isRoundupArticle) return true;
   if (cv.isValid !== false) return false;
   const notAReview = cv.articleType && cv.articleType !== 'review';
-  return !(cv.truncated === true && !notAReview);
+  if (cv.truncated !== true || notAReview) return true;
+  // The verifier sometimes names a different show or unrelated text only in its issues
+  // (321 of 1697 truncation-only verdicts on 2026-12-06): that still unlocks a fix.
+  return WRONG_PAGE_ISSUE_RE.test((Array.isArray(cv.issues) ? cv.issues : [cv.issues]).concat(cv.reasoning || '').join(' '));
 }
+const WRONG_PAGE_ISSUE_RE = /different (show|production|play|musical|review|article)|another (show|production|play|review)|unrelated|wrong (show|production|article|review|page)|not (about|a review of)/i;
 
 /**
  * Should a collector write of `newText` be refused because it would replace a

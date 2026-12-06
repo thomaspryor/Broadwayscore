@@ -132,7 +132,7 @@ function progressAlert(rows, nowMs = Date.now(), { days = PROGRESS_DAYS, minDrop
   if (!(openOf(first, field) > 0)) return null;
   const drop = (openOf(first, field) - openOf(last, field)) / openOf(first, field);
   if (drop >= minDrop) return null;
-  const reopened = nights.flatMap((n) => n.rows).reduce((s, r) => s + Math.max(0, Number(r.reopened || 0) - Number(r.superseded || 0)), 0);
+  const reopened = nights.flatMap((n) => n.rows).reduce((s, r) => s + Math.max(0, Number(r.reopened || 0) - Number(r.superseded || 0) - Number(r.removed || 0)), 0);
   const recovered = nights.flatMap((n) => n.rows).reduce((s, r) => s + Number(r.recovered || 0), 0);
   const b = biggestBucket(last, reopened);
   const moved = openOf(last, field) <= openOf(first, field) ? `went from ${fmt(openOf(first, field))} to ${fmt(openOf(last, field))}` : `grew from ${fmt(openOf(first, field))} to ${fmt(openOf(last, field))}`;
@@ -207,7 +207,7 @@ function browserLoginAlert(rows) {
   if (runs.length > 1 && browserBlocked(runs[runs.length - 2]).blocked) return null;
   const n = b.count;
   if (!gateShut(last) && n > 0 && b.launchFailed === n) {
-    return { key: 'browser_launch_failed', text: `the browser program on the Mac would not start, so ${fmt(n)} subscriber review${n === 1 ? '' : 's'} could not be tried tonight; the next run reinstalls it on its own (shown once until it recovers)` };
+    return { key: 'browser_launch_failed', text: `the browser program on the Mac would not start, so ${fmt(n)} subscriber review${n === 1 ? '' : 's'} could not be tried tonight; the next run tries to reinstall it, and the nightly log has the exact error (shown once until it recovers)` };
   }
   return { key: 'browser_login_needed', text: `the Mac needs a logged-in session for the browser route${n ? `: ${fmt(n)} subscriber review${n === 1 ? '' : 's'} could not be tried tonight` : ', so tonight no subscriber review could be tried'} (shown once until it recovers)` };
 }

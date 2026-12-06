@@ -451,12 +451,16 @@ const SUPERSEDED_REASON = 'recovered_text_superseded';
 // it on purpose. Reopened like any loss, but it is not "recovered text lost".
 const REMOVED_REASON = 'recovered_file_removed';
 /**
- * Re-label 'recovered_file_unreadable' reopens whose file no longer exists.
- * Pure apart from `fileExists(reviewKey)`. Mutates and returns `reopen`.
+ * Re-label 'recovered_file_unreadable' reopens whose file a pipeline writer
+ * deleted in a commit on origin/main. `deletedOnOrigin(reviewKey)` must return
+ * true only on that evidence (absent locally is not enough: a bad pull or a
+ * wrong dir would silence a real loss). Mutates and returns `reopen`.
  */
-function markRemovedReopens(reopen, fileExists) {
+function markRemovedReopens(reopen, deletedOnOrigin) {
   for (const r of reopen || []) {
-    if (r && r.reason === 'recovered_file_unreadable' && !fileExists(r.reviewKey)) r.reason = REMOVED_REASON;
+    let gone = false;
+    try { gone = r && r.reason === 'recovered_file_unreadable' && deletedOnOrigin(r.reviewKey) === true; } catch { gone = false; }
+    if (gone) r.reason = REMOVED_REASON;
   }
   return reopen;
 }

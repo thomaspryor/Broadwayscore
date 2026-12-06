@@ -302,7 +302,6 @@ function takeRunLock(label) {
 async function runReconcile({ dir, ledgerPath }) {
   const rows = L.readRows(ledgerPath);
   let reopen = L.reconcileRecovered(rows, (key, row) => L.readReviewFollowingRename(dir, key, row));
-  L.markRemovedReopens(reopen, (key) => fs.existsSync(path.join(dir, key))); // BRO-8841
   // BRO-8632: another machine (CI's Wayback job) may have landed the text since
   // this clone last pulled. 8 of 22 'lost' reopens on 2026-11-30 were this:
   // re-read each candidate from origin/main and keep only real losses.
@@ -317,6 +316,14 @@ async function runReconcile({ dir, ledgerPath }) {
       for (const d of dropped) console.log(`  not reopened ${d.reviewKey}: recovered text is on origin/main (local clone behind)`);
       reopen = kept;
       SUMMARY.staleCloneSkipped = dropped.length;
+      // BRO-8841: a file a commit on origin/main deleted (dedupe, ownership gate) is not lost text.
+      // Missing only locally, or no delete commit found (shallow clone), stays an alert.
+      const { execFileSync } = require('child_process');
+      const deletedOnOrigin = (key) => {
+        if (fs.existsSync(path.join(repo, key)) || CP.showOrNull(repo, 'origin/main', key) != null) return false;
+        return execFileSync('git', ['-C', repo, 'log', '-1', '--diff-filter=D', '--format=%H', 'origin/main', '--', key], { encoding: 'utf8' }).trim() !== '';
+      };
+      L.markRemovedReopens(reopen, deletedOnOrigin);
     } catch (e) { console.log(`  origin re-check skipped: ${String(e.message).slice(0, 200)}`); }
   }
   // 2026-12-03: pending_push rows whose text another writer already landed on origin/main

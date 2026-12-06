@@ -53,7 +53,12 @@ function ensureBundledChromium(chromium, { run = require('child_process').spawnS
   if (installTried || !needsBrowserInstall({ bundled, exists: (p) => fs.existsSync(p), platform: process.platform, env: process.env })) return { installed: false };
   installTried = true;
   log(`  -> Playwright chromium missing (${bundled}); installing it once (BRO-8841)`);
-  const r = run('npx', ['playwright', 'install', 'chromium'], { stdio: 'inherit', timeout: 10 * 60 * 1000 });
+  // The repo's own playwright CLI (not whatever npx resolves from the cwd), so the pinned build is installed.
+  let cli = null;
+  try { const c = require('path').join(require('path').dirname(require.resolve('playwright/package.json')), 'cli.js'); if (fs.existsSync(c)) cli = c; } catch { /* fall back to npx */ }
+  const r = cli
+    ? run(process.execPath, [cli, 'install', 'chromium'], { stdio: 'inherit', timeout: 10 * 60 * 1000 })
+    : run('npx', ['playwright', 'install', 'chromium'], { stdio: 'inherit', timeout: 10 * 60 * 1000, cwd: require('path').join(__dirname, '..', '..') });
   const ok = r && r.status === 0 && fs.existsSync(bundled);
   return { installed: ok, reason: ok ? null : `install exit ${r && r.status}` };
 }

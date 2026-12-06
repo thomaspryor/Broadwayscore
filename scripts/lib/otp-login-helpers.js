@@ -50,7 +50,8 @@ async function launchOtpBrowser(profileDir, { headless = false, userAgent } = {}
     const chromeErr = err.message.split('\n')[0];
     console.log(`  -> real Chrome unavailable (${chromeErr}); falling back to bundled chromium`);
     const pw = require('./playwright-exe');
-    pw.ensureBundledChromium(chromium); // BRO-8841: a missing pinned build installs itself on the Mac
+    const inst = pw.ensureBundledChromium(chromium); // BRO-8841: a missing pinned build installs itself on the Mac
+    if (inst.reason) console.log(`  -> chromium install failed: ${inst.reason}`);
     try {
       return await chromium.launchPersistentContext(profileDir, { ...launchOpts, ...pw.launchExtras(chromium) });
     } catch (e2) {

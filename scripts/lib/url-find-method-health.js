@@ -53,33 +53,39 @@ function urlFindMethodErrorRates(rows, { nowMs = Date.now(), hours = 24, thresho
       const failed = METHOD_FAIL_STATUS.has(st) || (errs[m] && !METHOD_DONE.has(st));
       if (failed && isBreakerSkip(errs[m])) { b.breakerSkipped++; continue; }
       b.runs++;
-      (b.seq || (b.seq = [])).push(0);
+      (b.seq || (b.seq = [])).push(null);
       if (failed && st !== 'archive_auth_required' && st !== 'index_ip_blocked' && isMostlyAnswered(errs[m])) { b.partial++; continue; }
-      if (failed) { b.errored++; b.seq[b.seq.length - 1] = 1; if (TIME_BUDGET_RE.test(String(errs[m] || ''))) b.timeBudget = (b.timeBudget || 0) + 1; if (st === 'archive_auth_required' || st === 'index_ip_blocked' || /^(archive_auth_required|index_ip_blocked)/.test(String(errs[m] || ''))) b.blocked = (b.blocked || 0) + 1; b.lastError = errs[m] || st;
+      if (failed) { b.errored++; b.seq[b.seq.length - 1] = { cls: FC.failureClassFromError(errs[m] || st), tb: TIME_BUDGET_RE.test(String(errs[m] || '')) }; if (TIME_BUDGET_RE.test(String(errs[m] || ''))) b.timeBudget = (b.timeBudget || 0) + 1; if (st === 'archive_auth_required' || st === 'index_ip_blocked' || /^(archive_auth_required|index_ip_blocked)/.test(String(errs[m] || ''))) b.blocked = (b.blocked || 0) + 1; b.lastError = errs[m] || st;
         const fc = FC.failureClassFromError(errs[m] || st); if (fc) b.classes[fc] = (b.classes[fc] || 0) + 1; }
     }
   }
   // BRO-8810: the dominant failure class names the problem. 'down' only when no class was seen (unconfirmed) or the
   // second IP failed too; owner text says "blocking us" / "needs login" otherwise.
   const dominant = (c) => Object.entries(c).sort((a, b) => b[1] - a[1])[0];
-  const label = (b) => {
-    const d = dominant(b.classes);
-    if (d && d[1] * 2 > b.errored) return { failureClass: d[0], failureLabel: FC.labelFor(d[0]) };
-    if ((b.timeBudget || 0) * 2 > b.errored) return { failureClass: 'time_budget', failureLabel: 'running out of time' };
+  // BRO-8841: labelled from the recent failures only, so a fixed old burst cannot name tonight's problem.
+  const label = (fails) => {
+    const classes = {};
+    let tb = 0;
+    for (const f of fails) { if (f.cls) classes[f.cls] = (classes[f.cls] || 0) + 1; if (f.tb) tb++; }
+    const d = dominant(classes);
+    if (d && d[1] * 2 > fails.length) return { failureClass: d[0], failureLabel: FC.labelFor(d[0]) };
+    if (tb * 2 > fails.length) return { failureClass: 'time_budget', failureLabel: 'running out of time' };
     return { failureClass: null, failureLabel: null };
   };
   return Object.values(by).map((b) => {
     const { seq = [], ...rest } = b;
     const tail = seq.slice(-recentRuns);
-    const recentErrored = tail.reduce((n, x) => n + x, 0);
-    return { ...rest, ...label(b), rate: b.runs ? b.errored / b.runs : 0, recentRuns: tail.length, recentErrored, recentRate: tail.length ? recentErrored / tail.length : 0 };
+    const fails = tail.filter(Boolean);
+    const recentErrored = fails.length;
+    return { ...rest, ...label(fails), rate: b.runs ? b.errored / b.runs : 0, recentRuns: tail.length, recentErrored, recentRate: tail.length ? recentErrored / tail.length : 0 };
   })
-    // BRO-8841: a method whose latest runs mostly answer is recovering or fixed: no alert from older failures.
-    .filter((b) => b.recentRuns < minRuns || b.recentRate > threshold || b.blocked >= minRuns && b.recentErrored >= minRuns)
+    // BRO-8841: with enough runs the last RECENT_RUNS decide: mostly answering = fixed (no alert from older
+    // failures); mostly failing = an outage even after a busy good day (the 24h rate would hide it).
+    .filter((b) => b.recentRuns < minRuns || b.recentRate > threshold || (b.blocked >= minRuns && b.recentErrored >= minRuns))
     // The 403 is per publisher, so a typed block can sit under 50% across all hosts: any 5+ typed blocks a day alert too.
     // A short dead-index run writes few real rows (opener + a probe per cool-down) but many skips: skips alongside
     // all-failed real lookups prove the outage, so they stand in for the missing runs (reviewer finding, BRO-8542).
-    .filter((b) => (b.runs >= minRuns || (b.runs > 0 && b.errored === b.runs && b.breakerSkipped >= minRuns)) && (b.rate > threshold || b.blocked >= minRuns)).sort((a, b) => b.rate - a.rate);
+    .filter((b) => (b.runs >= minRuns || (b.runs > 0 && b.errored === b.runs && b.breakerSkipped >= minRuns)) && (b.rate > threshold || b.blocked >= minRuns || (b.recentRuns >= minRuns && b.recentRate > threshold))).sort((a, b) => b.rate - a.rate);
 }
 
 

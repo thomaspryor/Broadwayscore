@@ -165,15 +165,19 @@ test('buildNightlyRow: reopens of recovered files removed on purpose raise no "l
   assert.ok(a && /^1 review marked/.test(a.text), JSON.stringify(r.alerts));
 });
 
-test('markRemovedReopens: a deleted recovered file is removed, an unreadable one is not (BRO-8841)', () => {
+test('markRemovedReopens: only a deletion committed on origin/main is relabelled (BRO-8841)', () => {
   const L = require('./gap-recovery-ledger.js');
   const reopen = [
     { reviewKey: 'a/gone.json', reason: 'recovered_file_unreadable' },
     { reviewKey: 'a/corrupt.json', reason: 'recovered_file_unreadable' },
     { reviewKey: 'a/short.json', reason: 'recovered_text_lost' },
   ];
-  L.markRemovedReopens(reopen, (k) => k !== 'a/gone.json');
+  L.markRemovedReopens(reopen, (k) => k === 'a/gone.json');
   assert.deepEqual(reopen.map((r) => r.reason), [L.REMOVED_REASON, 'recovered_file_unreadable', 'recovered_text_lost']);
+  // No evidence (git failed, shallow clone): stays a loss.
+  const r2 = [{ reviewKey: 'a/gone.json', reason: 'recovered_file_unreadable' }];
+  L.markRemovedReopens(r2, () => { throw new Error('git log failed'); });
+  assert.equal(r2[0].reason, 'recovered_file_unreadable');
 });
 
 test('planCounts: a historic review blocked by superseded_at_url reaches a decision (BRO-7171)', () => {

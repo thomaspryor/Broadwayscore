@@ -385,6 +385,8 @@ const { renewLockPath } = require('./cookie-renew');
  */
 async function openSession(adapter) {
   const { acquireLock, profileDir } = require('./cookie-renew');
+  // BRO-8841: install a missing pinned chromium before taking the shared cookie lock (it can take minutes).
+  try { require('./playwright-exe').ensureBundledChromium(require('playwright').chromium); } catch (e) { console.log(`  -> chromium install check failed: ${String(e.message).slice(0, 200)}`); }
   const release = acquireLock(renewLockPath());
   if (!release) return { ok: false, outcome: 'browser_unavailable', reason: 'cookie_renew_lock_held' };
   let context;

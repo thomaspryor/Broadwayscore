@@ -42,3 +42,22 @@ test('a real majority block keeps its label', () => {
   const [b] = H.urlFindMethodErrorRates(rows, { nowMs: NOW });
   assert.equal(b.failureLabel, 'blocking us');
 });
+
+test('a new outage after a busy good day still alerts (reviewer finding)', () => {
+  const rows = [
+    ...many(1000, '2026-12-05T15:00:00Z', 'COMMON_CRAWL', 'no_candidates'),
+    ...many(60, '2026-12-06T07:00:00Z', 'COMMON_CRAWL', 'error', 'COMMON_CRAWL blocked_us: fetch failed'),
+  ];
+  const [b] = H.urlFindMethodErrorRates(rows, { nowMs: NOW });
+  assert.equal(b && b.method, 'COMMON_CRAWL');
+  assert.equal(b.failureLabel, 'blocking us');
+});
+
+test('the label comes from the recent failures, not an older fixed burst', () => {
+  const rows = [
+    ...many(500, '2026-12-05T15:00:00Z', 'WAYBACK_CDX', 'error', 'WAYBACK_CDX blocked_us: fetch failed'),
+    ...many(60, '2026-12-06T07:00:00Z', 'WAYBACK_CDX', 'error', 'WAYBACK_CDX method_time_budget'),
+  ];
+  const [b] = H.urlFindMethodErrorRates(rows, { nowMs: NOW });
+  assert.equal(b.failureLabel, 'running out of time');
+});
