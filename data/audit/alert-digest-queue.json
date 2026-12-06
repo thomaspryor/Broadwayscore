@@ -660,6 +660,37 @@
     "queuedAt": "2026-12-06T23:00:02.785Z"
   },
   {
+    "conditionKey": "land:land/bro-8849-void",
+    "title": "Landing blocked: unit-tests-node red on land/bro-8849-void",
+    "description": "land.yml did not land land/bro-8849-void: the unit-tests-node gate went red at 52e9f75d07. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47717758408",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8849-void"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "52e9f75d07125291c15d4bbd8632b98a44f96701"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47717758408"
+      }
+    ],
+    "queuedAt": "2026-12-06T23:46:37.225Z"
+  },
+  {
     "conditionKey": "corpus-drift:monitor-only",
     "title": "Data-quality monitors drifting from baseline: 25 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +19 more). Checked 2026-12-06.",
     "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
