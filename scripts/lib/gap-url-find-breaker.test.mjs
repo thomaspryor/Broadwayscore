@@ -7,6 +7,8 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+// urlFind reads shows.json (urlFindEnvironment): a fixture, never live data (BRO-8107)
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([{ id: 'julie-west-end-2018', title: 'Julie' }]));
 const UF = require('./gap-url-find.js');
 const { urlFindMethodErrorRates } = require('./url-find-method-health.js');
 
