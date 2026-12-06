@@ -49,6 +49,7 @@ import {
   getScoreTier,
 } from '@/components/show-cards';
 import MiniStars from '@/components/user/Stars';
+import { StarTile, TapToRateRow, SeenItLink, LocalRatingNote, RateItButton } from '@/components/user/RateActions';
 import StarRating from '@/components/user/StarRating';
 import { getMobileStarRowState } from '@/lib/mobile-star-row';
 import WatchlistPlanCard, { PlanRow, DateTile } from '@/components/user/WatchlistPlanCard';
@@ -840,31 +841,12 @@ function Inner({
       {/* Phones only: tap-to-rate star row, matching the iOS app. First rating only;
           a rated show keeps "Log another viewing" and the rating card. A tap seeds
           the same fresh rating panel as the poster stars (handlePosterStarsPick). */}
-      {userFeaturesEnabled && showMobileStars && (
-        <div
-          // 'pending' keeps the row's height but hides and disables it, so there is no
-          // flash or layout jump while we learn whether this viewer already rated.
-          className={`sm:hidden rounded-lg border border-white/10 bg-white/5 px-3 pt-2.5 pb-1.5 text-center ${mobileStarState === 'pending' ? 'invisible' : ''}`}
-          inert={mobileStarState === 'pending'}
-          {...preloadHandlers}
-          aria-hidden={mobileStarState === 'pending' ? true : undefined}
-        >
-          {/* Same label style as the buttons below (14px / semibold / white / sentence case,
-              centered). Owner decision 2026-11-10: it was 11px muted ALL CAPS, left aligned. */}
-          <p className="text-sm font-semibold text-white mb-1">Tap to rate</p>
-          {/* Stars grouped in the middle (owner pick "3b", 2026-11-10); each button is still a
-              full fifth of this narrower row, so the tap targets stay 44px+ wide. */}
-          <div className="mx-auto w-full max-w-[240px]">
-            <StarRating rating={null} onRatingChange={handlePosterStarsPick} size="lg" hideLabel fill arrowKeys={false} />
-          </div>
-        </div>
+      {userFeaturesEnabled && (
+        <TapToRateRow state={mobileStarState} onPick={handlePosterStarsPick} rowProps={preloadHandlers} />
       )}
-      {/* BRO-7628: log a viewing without stars. Compact on phones (owner pick);
-          the ::after pad grows the tap area into the gaps without adding height. */}
+      {/* BRO-7628: log a viewing without stars. */}
       {userFeaturesEnabled && mobileStarState === 'visible' && !ratePanelOpen && (
-        <button type="button" onClick={handleRateIt} data-testid="add-without-rating" className="sm:hidden relative self-start -my-0.5 min-h-0 py-1 text-xs text-fg-muted underline decoration-dotted underline-offset-2 hover:text-white after:absolute after:-top-1 after:-bottom-2 after:-inset-x-2 after:content-['']">
-          Seen it? Add without rating
-        </button>
+        <SeenItLink variant="phone" onClick={handleRateIt} />
       )}
       {userFeaturesEnabled && (
         // Phones never get an auto-width column: rows are two equal columns, and "Log another
@@ -890,20 +872,14 @@ function Inner({
             <span className="text-sm font-semibold">{getWatchlistCtaLabel({ onWatchlist, hasRating, isClosed })}</span>
           </button>
           {showRateButton && (
-          <button
-            type="button"
-            ref={rateBtnRef}
+          <RateItButton
+            label={!hasRating ? 'Rate it' : 'Log another viewing'}
             onClick={handleRateIt}
-            {...preloadHandlers}
-            className={`${showMobileStars ? 'hidden sm:flex' : 'flex'} ${hasRating ? 'col-span-2 order-last sm:col-span-1 sm:order-none' : ''} items-center justify-center gap-1.5 h-10 sm:h-12 px-2 rounded-lg border bg-white/10 border-white/15 text-white hover:bg-white/15 hover:border-white/25 transition-all whitespace-nowrap`}
-          >
-            <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-            </svg>
-            <span className="text-sm font-semibold">
-              {!hasRating ? 'Rate it' : 'Log another viewing'}
-            </span>
-          </button>
+            hideOnPhone={showMobileStars}
+            extraClass={hasRating ? 'col-span-2 order-last sm:col-span-1 sm:order-none' : ''}
+            buttonRef={rateBtnRef}
+            handlers={preloadHandlers}
+          />
           )}
           {/* Custom lists, signed-in only: for signed-out visitors it was a third
               control that led straight to a sign-in wall (owner, 2026-10-06).
@@ -913,9 +889,7 @@ function Inner({
       )}
       {/* Same gate as the phone link: known to have no rating (account or device). */}
       {userFeaturesEnabled && mobileStarState === 'visible' && !ratePanelOpen && (
-        <button type="button" onClick={handleRateIt} data-testid="add-without-rating-desktop" className="hidden sm:inline self-start text-xs text-fg-muted underline decoration-dotted underline-offset-2 hover:text-white">
-          Seen it? Add without rating
-        </button>
+        <SeenItLink variant="desktop" onClick={handleRateIt} />
       )}
 
       {/* Your plans — date + showtime for a watchlisted show, edited in a
@@ -993,44 +967,7 @@ function Inner({
       {/* Signed-out rating, kept on this device until sign-in. Same row as the
           signed-in "Your rating" card so it reads as the same design. */}
       {userFeaturesEnabled && localRating && !hasRating && !ratePanelOpen && (
-        <div className="card flex flex-col gap-3 p-3" data-testid="local-rating-note">
-          <div className="flex items-center gap-3">
-            <StarTile />
-            <div className="min-w-0 flex-1">
-              <p className="text-sm sm:text-base font-semibold text-white">
-                {isRated(localRating.rating) ? 'Your rating' : 'You saw it'}
-                <span className="mt-1 block w-fit sm:mt-0 sm:ml-2 sm:inline-block whitespace-nowrap align-middle rounded-full bg-amber-400/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-300">On this device</span>
-              </p>
-              <span className="flex items-center gap-2 mt-1">
-                {isRated(localRating.rating) ? (
-                  <>
-                    <MiniStars rating={localRating.rating} />
-                    <span className="text-sm font-bold text-amber-400 tabular-nums">{localRating.rating.toFixed(1)}<span className="sr-only"> out of 5</span></span>
-                  </>
-                ) : (
-                  <span className="text-sm text-fg-muted" data-testid="not-rated">{NOT_RATED_LABEL}</span>
-                )}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => showSignIn('rating', 'show_rating_note')}
-              className="btn-primary text-sm whitespace-nowrap sm:hidden"
-            >
-              Keep it
-            </button>
-          </div>
-          <p className="hidden sm:block text-sm text-gray-400">
-            Saved on this device. Sign in to keep it, see it on your phone and laptop, and build your diary.
-          </p>
-          <button
-            type="button"
-            onClick={() => showSignIn('rating', 'show_rating_note')}
-            className="btn-primary hidden sm:block w-full text-sm"
-          >
-            Sign in to keep it
-          </button>
-        </div>
+        <LocalRatingNote rating={localRating} onSignIn={() => showSignIn('rating', 'show_rating_note')} />
       )}
 
       {/* Rating editor — bottom-sheet on mobile, inline card on desktop. Adjustable
@@ -1221,15 +1158,5 @@ function YourRatingInline({
         </PlanRow>
       ))}
     </div>
-  );
-}
-
-function StarTile() {
-  return (
-    <span className="flex-shrink-0 w-12 h-12 rounded-lg bg-amber-400/15 text-amber-300 flex items-center justify-center" aria-hidden="true">
-      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-        <path d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-      </svg>
-    </span>
   );
 }

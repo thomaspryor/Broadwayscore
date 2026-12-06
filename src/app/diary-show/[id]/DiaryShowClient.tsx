@@ -20,6 +20,12 @@ import { marketLabel, type DiaryShowDetail } from '@/lib/diary-show-types';
 import { formatShowDate } from '@/lib/date-utils';
 import { LazyChunkBoundary } from '@/components/ui/LazyChunk';
 import { isRated, NOT_RATED_LABEL } from '@/lib/unrated';
+import { getMobileStarRowState } from '@/lib/mobile-star-row';
+import { saveLocalRating } from '@/lib/local-ratings';
+import { removeLocalShow } from '@/lib/local-watchlist';
+import { useLocalRatings } from '@/hooks/useLocalRatings';
+import { LOCAL_RATINGS_MIGRATED_EVENT } from '@/components/user/LocalRatingsMigrator';
+import { TapToRateRow, SeenItLink, LocalRatingNote, RateItButton } from '@/components/user/RateActions';
 
 const ShowPageWatchlistButton = dynamic(() => import('@/components/user/ShowPageWatchlistButton'), { ssr: false });
 
@@ -36,6 +42,8 @@ function Inner({ show }: { show: DiaryShowDetail }) {
   const { user, isAuthenticated, loading: authLoading, showSignIn } = useAuth();
   const { reviews, getReviewsForShow, deleteReview } = useUserReviews(user?.id || null);
   const { showToast } = useToastSafe();
+  const { getLocalRating } = useLocalRatings();
+  const localRating = !isAuthenticated ? getLocalRating(show.id) : null;
   const searchParams = useSearchParams();
   const [ratePanelOpen, setRatePanelOpen] = useState(false);
   const [editingReview, setEditingReview] = useState<UserReview | null>(null);
@@ -54,6 +62,23 @@ function Inner({ show }: { show: DiaryShowDetail }) {
   }, [isAuthenticated, user, show.id, getReviewsForShow]);
 
   const latestReview = reviews[0] || null;
+
+  // Signed-out ratings just moved into the account: show them without a reload.
+  useEffect(() => {
+    if (!isAuthenticated || !user) return;
+    const onMigrated = () => { getReviewsForShow(show.id); };
+    document.addEventListener(LOCAL_RATINGS_MIGRATED_EVENT, onMigrated);
+    return () => document.removeEventListener(LOCAL_RATINGS_MIGRATED_EVENT, onMigrated);
+  }, [isAuthenticated, user, show.id, getReviewsForShow]);
+
+  // Same phone star-row rule as the show page (mobile-star-row.ts). A diary show
+  // can always be rated, so the only unknown is whether this viewer already has.
+  const mobileStarState = getMobileStarRowState({
+    showRateButton: true,
+    hasRating: !!latestReview,
+    hasLocalRating: !!localRating,
+    ratingStateKnown: isAuthenticated ? reviewsSynced : !authLoading,
+  });
 
   // Draft carried across sign-in (rating + typed note + date + target review
   // id) — without this, a signed-out user's typed rating/notes vanish the
@@ -95,14 +120,34 @@ function Inner({ show }: { show: DiaryShowDetail }) {
     setRatePanelOpen(true);
   }, [searchParams, authLoading, isAuthenticated, reviewsSynced, show.id, latestReview, showSignIn, saveDraft, hasExecutedPending, setPendingDraft]);
 
-  const handleSaveReview = useCallback(async (data: RatingEditorSaveData) => {
+  const handleSaveReview = useCallback(async (data: RatingEditorSaveData): Promise<void | 'auth-gated' | 'saved-local'> => {
     if (!user) {
       if (authLoading) {
         throw new Error('Still restoring your session. Tap Retry in a moment.');
       }
-      saveDraft(data);
-      showSignIn('rating', 'diary');
-      return 'auth-gated';
+      // Save first, ask later (BRO-6917), same as the show page: keep the rating
+      // on this device so a dismissed sign-in loses nothing, then offer sign-in.
+      // LocalRatingsMigrator moves it into the account at sign-in.
+      const next = saveLocalRating({
+        showId: show.id,
+        rating: data.rating,
+        ...(data.reviewText ? { reviewText: data.reviewText } : {}),
+        ...(data.dateSeen ? { dateSeen: data.dateSeen } : {}),
+        ...(data.timeSlot ? { timeSlot: data.timeSlot } : {}),
+        ...(data.curtainTime ? { curtainTime: data.curtainTime } : {}),
+        ...(data.seat ? { seat: data.seat } : {}),
+      });
+      removeLocalShow(show.id); // rated = seen, off the want-to-see list
+      trackUgc('rating_saved_local', {
+        show_id: show.id,
+        source: 'diary_page',
+        rating: isRated(data.rating) ? data.rating : null,
+        unrated: !isRated(data.rating),
+        has_review_text: !!data.reviewText,
+        local_count: next.length,
+      });
+      showSignIn('rating', 'diary_rating_save');
+      return 'saved-local';
     }
     if (data.reviewId) {
       const filters = `id=eq.${data.reviewId}&user_id=eq.${user.id}`;
@@ -129,7 +174,7 @@ function Inner({ show }: { show: DiaryShowDetail }) {
       showToast?.(<>Added to <a href="/my-shows" className="underline hover:text-white/90">My Ratings &amp; Reviews</a></>, 'success');
     }
     await getReviewsForShow(show.id);
-  }, [user, authLoading, show.id, getReviewsForShow, showSignIn, showToast, saveDraft]);
+  }, [user, authLoading, show.id, getReviewsForShow, showSignIn, showToast]);
 
   // My Shows posters no longer carry a delete button (BRO-4558), so the rating
   // editor here is the delete path for diary-only shows, same as the show page.
@@ -154,6 +199,12 @@ function Inner({ show }: { show: DiaryShowDetail }) {
   const handleRateClick = () => {
     setEditingReview(null);
     setPendingDraft(null);
+    setRatePanelOpen(true);
+  };
+  // Phone star row: same fresh-panel semantics as the show page's poster stars.
+  const handleStarsPick = (stars: number) => {
+    setEditingReview(null);
+    setPendingDraft({ type: 'rating', showId: show.id, rating: stars, returnUrl: '', timestamp: 0 });
     setRatePanelOpen(true);
   };
   const handleEditClick = () => {
@@ -207,8 +258,8 @@ function Inner({ show }: { show: DiaryShowDetail }) {
         We don&apos;t have critic reviews for this production. It&apos;s outside Broadway Scorecard&apos;s coverage area.
       </div>
 
-      <div className="card px-4 py-4 mb-4">
-        {latestReview ? (
+      {latestReview ? (
+        <div className="card px-4 py-4 mb-4">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
@@ -231,12 +282,21 @@ function Inner({ show }: { show: DiaryShowDetail }) {
             </div>
             <button type="button" onClick={handleEditClick} className="text-xs text-gray-400 hover:text-white flex-shrink-0">Edit</button>
           </div>
-        ) : (
-          <button type="button" onClick={handleRateClick} className="btn-primary text-sm">
-            Rate this show
-          </button>
-        )}
-      </div>
+        </div>
+      ) : localRating ? (
+        <div className="mb-4">
+          <LocalRatingNote rating={localRating} onSignIn={() => showSignIn('rating', 'diary_rating_note')} />
+        </div>
+      ) : (
+        <div className="flex flex-col gap-2 mb-4" data-testid="diary-rate-actions">
+          <TapToRateRow state={mobileStarState} onPick={handleStarsPick} />
+          {mobileStarState === 'visible' && !ratePanelOpen && <SeenItLink variant="phone" onClick={handleRateClick} />}
+          <div className="grid grid-cols-1">
+            <RateItButton label="Rate it" onClick={handleRateClick} hideOnPhone={mobileStarState !== 'hidden'} />
+          </div>
+          {mobileStarState === 'visible' && !ratePanelOpen && <SeenItLink variant="desktop" onClick={handleRateClick} />}
+        </div>
+      )}
 
       <LazyChunkBoundary>
       <ShowPageWatchlistButton
