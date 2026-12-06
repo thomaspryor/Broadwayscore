@@ -1,31 +1,26 @@
 {
   "processed": [
-    "galileo-2026/deadline--greg-evans.json"
+    "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+    "kilgallen-off-broadway-2026/theater-life--paulanne-simmons.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
-    "playwright": [],
-    "amp": [],
-    "browserbase": [
-      "data/review-texts/galileo-2026/deadline--greg-evans.json",
-      "galileo-2026/deadline--greg-evans.json"
+    "playwright": [
+      "kilgallen-off-broadway-2026/theater-life--paulanne-simmons.json"
     ],
+    "amp": [],
+    "browserbase": [],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json"
+    ],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-06T20:08:00.257Z",
-  "lastProcessed": "galileo-2026/deadline--greg-evans.json",
-  "log": [
-    {
-      "t": "2026-12-06T20:08:04.250Z",
-      "event": "bb-session",
-      "session": "800d1d3d",
-      "url": "https://deadline.com/2026/11/raul-esparza-michael-park-broadway-galileo-12372266"
-    }
-  ]
+  "startTime": "2026-12-06T20:28:11.270Z",
+  "lastProcessed": "kilgallen-off-broadway-2026/theater-life--paulanne-simmons.json",
+  "log": []
 }
