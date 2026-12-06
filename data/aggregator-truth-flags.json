@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-06T15:23:58.154Z",
+    "generatedAt": "2026-12-06T15:26:14.796Z",
     "description": "Flagged shows with potential anomalies",
     "totalFlagged": 5332
   },
@@ -18899,8 +18899,8 @@
       "title": "Well, I'll Let You Go",
       "flags": [
         {
-          "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 17 local",
+          "type": "likely-duplicates",
+          "message": "localCount (17) > maxAggregator (5) * 1.5",
           "severity": "warning"
         }
       ]

@@ -104,12 +104,13 @@ function countShowScorePreviousProduction(html, openingDate, closingDate, priorR
     if (!/For a previous production/i.test(tile)) continue;
     if (Number.isNaN(openMs)) continue;
     const m = tile.match(/review-tile-v2__date">\s*([A-Za-z]+ \d{1,2})(?:st|nd|rd|th)?,? (\d{4})/);
-    const tileMs = m ? Date.parse(`${m[1]}, ${m[2]}`) : NaN;
+    // UTC, like openingDate's ISO parse and the priorRuns windows.
+    const tileMs = m ? Date.parse(`${m[1]}, ${m[2]} 00:00 UTC`) : NaN;
     if (Number.isNaN(tileMs)) continue;
     const before = tileMs < openMs - PREV_PRODUCTION_GRACE_MS;
     const after = !Number.isNaN(closeMs) && tileMs > closeMs + PREV_PRODUCTION_GRACE_MS;
     if (!(before || after)) continue;
-    if (isWithinPriorRun(new Date(tileMs), priorRuns)) continue;
+    if (isWithinPriorRun(new Date(tileMs).toISOString().slice(0, 10), priorRuns)) continue;
     count++;
   }
   return { count, tiles: chunks.length };
@@ -123,26 +124,32 @@ function showDatesFor(showId) {
 }
 
 /**
- * The declared priorRuns our local count actually pools: a run counts only
- * when at least one review we count (same filter as countLocalReviews) falls
- * in its window. A declared run whose reviews are all flagged wrongProduction
- * (The Dead, 1904: 2024 run declared, its reviews hand-flagged BRO-8555) is
- * not pooled locally, so Show Score's tiles for it must not be expected
- * either. Expected and local then cover the same runs by construction.
+ * The declared priorRuns our local count pools. A declared run is dropped only
+ * when we hold reviews from its window and every one is flagged
+ * wrongProduction/wrongShow (an explicit decision that run is not this
+ * show's: The Dead, 1904's 2024 run, hand-flagged BRO-8555). A run with no
+ * local reviews at all stays pooled, so Show Score's tiles for it stay
+ * expected and a real gap still surfaces. inheritReviews:false runs are
+ * dropped before matching so they cannot shadow an overlapping pooled run.
  */
 function pooledPriorRuns(showId, priorRuns) {
   if (!Array.isArray(priorRuns) || priorRuns.length === 0) return null;
+  const inheriting = priorRuns.filter(r => !(r && typeof r === 'object' && r.inheritReviews === false));
+  if (inheriting.length === 0) return null;
+  const kept = new Set();
+  const flagged = new Set();
   const dir = path.join(REVIEW_TEXTS_DIR, showId);
-  if (!fs.existsSync(dir)) return null;
-  const used = new Set();
-  for (const file of fs.readdirSync(dir).filter(f => isReviewTextFile(f))) {
-    let data;
-    try { data = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')); } catch { continue; }
-    if (data.wrongProduction || data.wrongShow || !data.publishDate) continue;
-    const run = findMatchingPriorRun(data.publishDate, priorRuns);
-    if (run) used.add(run);
+  if (fs.existsSync(dir)) {
+    for (const file of fs.readdirSync(dir).filter(f => isReviewTextFile(f))) {
+      let data;
+      try { data = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')); } catch { continue; }
+      if (!data.publishDate) continue;
+      const run = findMatchingPriorRun(data.publishDate, inheriting);
+      if (!run) continue;
+      (data.wrongProduction || data.wrongShow ? flagged : kept).add(run);
+    }
   }
-  const pooled = priorRuns.filter(r => used.has(r));
+  const pooled = inheriting.filter(r => kept.has(r) || !flagged.has(r));
   return pooled.length ? pooled : null;
 }
 

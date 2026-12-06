@@ -16,7 +16,7 @@ process.on('exit', () => fs.rmSync(tmp, { recursive: true, force: true }));
 const POOL_RUNS = [{ openingDate: '2024-11-26', closingDate: '2025-01-05', venue: 'Earlier Venue' }];
 fs.writeFileSync(path.join(tmp, 'shows.json'), JSON.stringify({ shows: [
   ...['t-all-prev','t-mixed','t-none','t-tiles','t-own-old'].map(id => ({ id, title: 'Test', openingDate: id === 't-own-old' ? '2015-11-06' : '2026-12-01' })),
-  ...['t-pool-yes','t-pool-no'].map(id => ({ id, title: 'Test', openingDate: '2026-12-01', closingDate: '2027-01-03', priorRuns: POOL_RUNS })),
+  ...['t-pool-yes','t-pool-no','t-pool-none'].map(id => ({ id, title: 'Test', openingDate: '2026-12-01', closingDate: '2027-01-03', priorRuns: POOL_RUNS })),
 ] }));
 // Local review texts: t-pool-yes counts a 2024 review (run pooled); t-pool-no
 // has one too but flagged wrongProduction (declared run not pooled: The Dead).
@@ -114,6 +114,16 @@ check('declared prior run whose local reviews are all flagged -> its tiles exclu
   const r = extractShowScoreCount('t-pool-no');
   assert.strictEqual(r.reviewCount, 1, JSON.stringify(r));
 });
+check('declared prior run with no local reviews stays expected (gap still surfaces)', () => {
+  fs.writeFileSync(path.join(tmp, 't-pool-none.html'), `<html><head><title>Show Score | Test NYC Reviews and Tickets (Broadway)</title><link rel="canonical" href="https://www.show-score.com/off-broadway-shows/t-pool-none"></head><body><h2>Critic Reviews (2)</h2>` + tile(true, 'November 27th, 2024') + tile(false) + '</body></html>');
+  const r = extractShowScoreCount('t-pool-none');
+  assert.strictEqual(r.reviewCount, 2, JSON.stringify(r));
+});
+check('tile on a prior run opening day matches it in any timezone', () => {
+  const { countShowScorePreviousProduction: cpp } = require('../build-aggregator-truth.js');
+  const runs = [{ openingDate: '2025-09-09' }];
+  assert.deepStrictEqual(cpp(tile(true, 'September 9th, 2025'), '2026-03-10', '2026-06-14', runs), { count: 0, tiles: 1 });
+});
 
 const real = path.join(__dirname, '..', '..', 'data', 'aggregator-archive', 'show-score', 'the-dead-1904-off-broadway-2026.html');
 const realShows = path.join(__dirname, '..', '..', 'data', 'shows.json');
@@ -135,7 +145,7 @@ if (fs.existsSync(real) && fs.existsSync(realShows)) {
     const r = mod.extractShowScoreCount('betrayal-2013');
     assert.ok(r.previousProductionExcluded >= 1, JSON.stringify(r));
   });
-  check('real archive: Mexodus (2026) keeps its pooled 2025 Minetta Lane reviews', () => {
+  if (fs.existsSync(path.join(__dirname, '..', '..', 'data', 'review-texts', 'mexodus-off-broadway-2026'))) check('real archive: Mexodus (2026) keeps its pooled 2025 Minetta Lane reviews', () => {
     const r = mod.extractShowScoreCount('mexodus-off-broadway-2026');
     assert.ok(!r.previousProductionExcluded, JSON.stringify(r));
   });
