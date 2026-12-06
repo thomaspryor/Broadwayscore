@@ -169,6 +169,55 @@ function titleMatches(itemTitle, showTitle) {
   return false;
 }
 
+// BRO-7574: OMC's RSS <title> is an editorial headline that often omits the
+// show ("The hardest-working performer in this new musical never takes a bow"
+// for The Heart, 2026-10-30). The post's tags and URL slug always name it
+// (tag "The Heart", slug /the-heart-musical-roundabout-review/). A
+// headline-only match missed The Heart on every first-pass run; the hourly
+// aggregator-gap sweep found it instead.
+const LEADING_ARTICLE = /^(?:the|a|an) /;
+function titleKey(t) {
+  // "Who's Holiday" -> "whos holiday" (WordPress drops apostrophes in slugs and tags compare the same way).
+  return normalize(t).replace(/'/g, '').replace(/\s+/g, ' ').trim();
+}
+function titleKeys(showTitle) {
+  const keys = new Set();
+  for (const t of [showTitle, safeSubtitlePrefix(showTitle)]) {
+    if (!t) continue;
+    const k = titleKey(t);
+    if (!k) continue;
+    keys.add(k);
+    keys.add(k.replace(LEADING_ARTICLE, ''));
+  }
+  keys.delete('');
+  return [...keys];
+}
+
+/** A post tag that IS the show title (article-insensitive). */
+function tagMatches(categories, showTitle) {
+  const keys = new Set(titleKeys(showTitle));
+  return (categories || []).some((c) => {
+    const k = titleKey(c);
+    return keys.has(k) || keys.has(k.replace(LEADING_ARTICLE, ''));
+  });
+}
+
+/** The URL's last slug segment starts with the show title ("the-heart-musical-roundabout-review"). */
+function slugMatches(pathname, showTitle) {
+  const seg = String(pathname || '').toLowerCase().replace(/\/+$/, '').split('/').pop() || '';
+  const slug = seg.replace(/^(?:the|a|an)-/, '');
+  return titleKeys(showTitle).some((k) => {
+    const s = k.replace(LEADING_ARTICLE, '').replace(/ /g, '-');
+    return s.length >= 3 && slug.startsWith(`${s}-`);
+  });
+}
+
+/** Headline, post tag, or URL slug names the show. */
+function itemMatchesShow(item, pathname, showTitle) {
+  if (!item || !showTitle) return false;
+  return titleMatches(item.title || '', showTitle) || tagMatches(item.categories, showTitle) || slugMatches(pathname, showTitle);
+}
+
 /**
  * Discover new OMC reviews for a show.
  *
@@ -177,10 +226,11 @@ function titleMatches(itemTitle, showTitle) {
  * @param {Date} [since] - Lower bound on publishDate.
  * @param {Object} [options]
  * @param {boolean} [options.verbose]
+ * @param {Function} [options.fetchFeed] - Test seam: (url) => Promise<{content}>.
  * @returns {Promise<Array<{url, outlet, outletId, criticName, publishDate, title}>>}
  */
 async function discoverNewReviews(showId, show, since, options = {}) {
-  const { verbose = false } = options;
+  const { verbose = false, fetchFeed = null } = options;
   if (!show || !show.title) return [];
 
   // Dateless-show guard: without an anchor, the default 30-day lookback can
@@ -206,7 +256,8 @@ async function discoverNewReviews(showId, show, since, options = {}) {
   // fetchPage: Playwright/BD/SB fallback chain (per scraper architecture rule).
   let xml;
   try {
-    const result = await fetchPage(OMC_FEED_URL, { skipVerify: true });
+    // fetchFeed: test seam (fixture XML); production always goes through fetchPage.
+    const result = fetchFeed ? await fetchFeed(OMC_FEED_URL) : await fetchPage(OMC_FEED_URL, { skipVerify: true });
     xml = (result && result.content) || '';
   } catch (err) {
     if (verbose) console.log(`  [OMC-discovery] fetch error: ${err.message}`);
@@ -272,8 +323,8 @@ async function discoverNewReviews(showId, show, since, options = {}) {
       }
     }
 
-    // Title match against the show name
-    if (!titleMatches(item.title, show.title)) continue;
+    // Headline, tag, or slug names the show (BRO-7574: headlines often don't).
+    if (!itemMatchesShow(item, path, show.title)) continue;
 
     hits.push({
       url: item.link,
@@ -302,4 +353,7 @@ module.exports = {
   // Exported for test reuse:
   parseRssItems,
   titleMatches,
+  tagMatches,
+  slugMatches,
+  itemMatchesShow,
 };
