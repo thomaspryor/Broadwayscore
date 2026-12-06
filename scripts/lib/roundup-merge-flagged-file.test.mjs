@@ -6,7 +6,6 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { skipUnlessData } from './core-data-present.mjs';
 
 const require = createRequire(import.meta.url);
 const { findMatchingReviewFile, isFlaggedForRoundupMerge, uniqueReviewFilename } = require('./review-file-match.js');
