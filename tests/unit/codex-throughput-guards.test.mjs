@@ -144,3 +144,17 @@ test('runner prompt tells Codex review records are not its job and partial work 
   assert.match(prompt, /Review records are not yours[^\n]*review-gate\.mjs[^\n]*never a reason to stop/);
   assert.match(prompt, /Partial beats nothing[^\n]*REMAINING:[^\n]*allowed path[^\n]*Stopping with no diff[^\n]*is a reject/);
 });
+
+// BRO-8838 live 2026-12-06 23:14: BRO-8801/8837 were re-queued with a CODEX-OK comment after a blocked bounce,
+// and the runner still skipped both as "Codex bounced it recently". The bounce note promises CODEX-OK sends it back.
+test('a CODEX-OK comment after a Codex bounce lifts the bounced-recently ban; a plain comment does not', () => {
+  const now = Date.parse('2026-12-06T23:14:52Z');
+  const bounce = { createdAt: '2026-12-06T21:00:00Z', body: `${R.BOUNCED_MARKER || '<!-- codex-runner-bounced -->'}\n## Codex runner: blocked, nothing changed (parked)\n<!-- codex-bounce-class: blocked-no-change -->\nBLOCKED: x` };
+  assert.equal(R.codexBouncedRecently([bounce], now), true);
+  const ok = { createdAt: '2026-12-06T23:12:00Z', body: 'CODEX-OK: retry. The 20:47 bounce was a runner-prompt gap.' };
+  assert.equal(R.codexBouncedRecently([bounce, ok], now), false);
+  const later = { createdAt: '2026-12-06T23:30:00Z', body: bounce.body };
+  assert.equal(R.codexBouncedRecently([bounce, ok, later], now + 3600e3), true, 'a new bounce after the CODEX-OK bans it again');
+  const mention = { createdAt: '2026-12-06T23:12:00Z', body: 'Outcome: a CODEX-OK line would send it back.' };
+  assert.equal(R.codexBouncedRecently([bounce, mention], now), true, 'CODEX-OK mid-sentence is not a go');
+});
