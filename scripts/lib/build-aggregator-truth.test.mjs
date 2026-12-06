@@ -124,6 +124,16 @@ check('tile on a prior run opening day matches it in any timezone', () => {
   const runs = [{ openingDate: '2025-09-09' }];
   assert.deepStrictEqual(cpp(tile(true, 'September 9th, 2025'), '2026-03-10', '2026-06-14', runs), { count: 0, tiles: 1 });
 });
+check('opt-out run overlapping a pooled run does not shadow it; two pooled runs both match', () => {
+  const { countShowScorePreviousProduction: cpp } = require('../build-aggregator-truth.js');
+  const runs = [
+    { openingDate: '2024-03-01', closingDate: '2024-05-01', inheritReviews: false },
+    { openingDate: '2024-03-15', closingDate: '2024-04-30' },
+    { openingDate: '2019-01-20', closingDate: '2019-02-20' },
+  ];
+  const html = [tile(true, 'March 20th, 2024'), tile(true, 'January 28th, 2019'), tile(true, 'December 8th, 2016')].join('');
+  assert.deepStrictEqual(cpp(html, '2026-12-01', '2027-01-03', runs), { count: 1, tiles: 3 });
+});
 
 const real = path.join(__dirname, '..', '..', 'data', 'aggregator-archive', 'show-score', 'the-dead-1904-off-broadway-2026.html');
 const realShows = path.join(__dirname, '..', '..', 'data', 'shows.json');
