@@ -246,21 +246,15 @@ function canonicalPickUrl(u) {
     return u;
   }
 }
-const criticRegistryReads = require('./lib/critic-registry-reads');
+// BRO-7766: NYT pick membership is a per-show row-cache lookup (rebuild-hot-input-lookups.js). The set is
+// built untracked: nyt-critics-picks.json is rewritten by most CI runs, and its whole-file hash in the
+// manifest threw every cached show away. Each show records its answer, which also covers designations.json
+// and the manual-pick review files read while building the set.
 // BRO-7598 (cousin of BRO-7523): built on first use, not at import. It walks
 // data/review-texts for every manual NYT pick, so building it above the
 // require.main guard made every importer (tests, helpers) read the corpus.
-let nytCriticsPickUrls = null;
-function getNytCriticsPickUrls() {
-  // BRO-7766: built untracked. nyt-critics-picks.json is rewritten by most CI runs (_meta.lastUpdated,
-  // pageChecks), and a whole-file hash in the row-cache manifest threw every cached show away. Each show
-  // records its own answer through isNytCriticsPick() below instead, which also covers designations.json
-  // and the manual-pick review files read here.
-  if (!nytCriticsPickUrls) nytCriticsPickUrls = criticRegistryReads.readUntracked(buildNytCriticsPickUrls);
-  return nytCriticsPickUrls;
-}
-/** Is this canonical review URL an NYT Critic's Pick? A tracked row-cache lookup (BRO-7766); the only in-loop reader of the pick set. */
-const isNytCriticsPick = criticRegistryReads.defineLookup('nyt-critics-pick', (canonicalUrl) => getNytCriticsPickUrls().has(canonicalUrl));
+const hotInputs = require('./lib/rebuild-hot-input-lookups');
+hotInputs.setNytPickSource(buildNytCriticsPickUrls);
 function buildNytCriticsPickUrls() {
   const set = new Set();
   try {
@@ -1723,13 +1717,10 @@ const leaseGuard = require('./lib/opening-night-lane/lease-guard');
 // named in trust-model LANE_BYPASSED_GUARDS. Every gate below calls this one predicate, never re-derives it.
 const { laneBypasses } = require('./lib/opening-night-lane/trust-model');
 const { laneRowSource } = require('./lib/opening-night-lane/trust-model'); // BRO-6623
-// BRO-7766: the lease file is read untracked. The lane rewrites it all press night (renewals, TTLs), and its
-// whole-file hash in the row-cache manifest discarded every cached show exactly when speed matters. Nothing in
-// the show loop reads it: the only answer the loop uses is leasedShowIds, which each show's row-cache signature
-// already carries for itself and every linked show ('leased' / 'absent'). Code it requires is still tracked
-// (require.cache).
-if (!SHOW_FILTER) criticRegistryReads.readUntracked(() => leaseGuard.syncIfMissing()); // a CI job that skipped the lease-sync action must not read "nothing leased" (2026-11-17); --show= runs are diagnostic and skip every aggregate write (per-file normalization pre-passes, BRO-7684 excerpt containment included, still write that show's files; see the --show= note above)
-const leasedShowIds = new Set(criticRegistryReads.readUntracked(() => leaseGuard.leasedShowIds()));
+// BRO-7766: the lease file stays out of the row-cache manifest (rebuild-row-cache SIGNATURE_CARRIED_INPUTS): the
+// loop's only answer from it is leasedShowIds, which each show's signature carries ('leased' / 'absent').
+if (!SHOW_FILTER) leaseGuard.syncIfMissing(); // a CI job that skipped the lease-sync action must not read "nothing leased" (2026-11-17); --show= runs are diagnostic and skip every aggregate write (per-file normalization pre-passes, BRO-7684 excerpt containment included, still write that show's files; see the --show= note above)
+const leasedShowIds = new Set(leaseGuard.leasedShowIds());
 if (leasedShowIds.size) console.log(`Opening-night lease: not rebuilding ${[...leasedShowIds].join(', ')}; existing rows carried over`);
 const showDirs = listShowDirs(reviewTextsDir)
   .filter(f => !SHOW_FILTER_IDS || SHOW_FILTER_IDS.has(f))
@@ -1757,18 +1748,13 @@ const allReviews = [];
 const reviewSourceFile = new WeakMap();
 
 // Load failed-fetches map for incompleteReason classification
-const failedFetchesPath = path.join(reviewTextsDir, 'failed-fetches.json');
-let failedFetchMap = new Map();
-// BRO-7766: read untracked. failed-fetches.json changes on almost every CI run (new failures, retry stamps)
-// and its whole-file hash in the row-cache manifest discarded the cache on ~45 of 50 rebuild-fast runs.
-// Every in-loop reader goes through failedFetchFor(), which records the entry each show used.
-const failedFetchFor = criticRegistryReads.defineLookup('failed-fetch', (id) => failedFetchMap.get(id));
+// REBUILD_FAILED_FETCHES_PATH (verify-incremental-rebuild.js only): read a scratch copy, so the verifier can churn
+// it without writing into the private review-texts checkout (BRO-7766).
+const failedFetchesPath = process.env.REBUILD_FAILED_FETCHES_PATH || path.join(reviewTextsDir, 'failed-fetches.json');
+// BRO-7766: read untracked; in-loop readers use hotInputs.failedFetchFor(), which records the entry each show used.
 try {
-  const ff = JSON.parse(criticRegistryReads.readUntracked(() => fs.readFileSync(failedFetchesPath, 'utf8')));
-  for (const entry of ff) {
-    if (entry.reviewId) failedFetchMap.set(entry.reviewId, entry);
-  }
-  console.log(`Loaded ${failedFetchMap.size} failed-fetch entries for incompleteReason classification`);
+  const n = hotInputs.loadFailedFetches(failedFetchesPath);
+  console.log(`Loaded ${n} failed-fetch entries for incompleteReason classification`);
 } catch (e) {
   console.log(`Warning: Could not load failed-fetches.json: ${e.message}`);
 }
@@ -3464,7 +3450,7 @@ const processShowBody = (showId) => {
       // Classify incompleteReason
       {
         const reviewId = `${showId}/${file}`;
-        const reasonResult = classifyIncompleteReason(data, failedFetchFor(reviewId));
+        const reasonResult = classifyIncompleteReason(data, hotInputs.failedFetchFor(reviewId));
         const oldReason = data.incompleteReason;
         if (reasonResult) {
           data.incompleteReason = reasonResult.incompleteReason;
@@ -3929,7 +3915,7 @@ const processShowBody = (showId) => {
           data.contentTier = tierResult.contentTier;
           data.contentTierReason = tierResult.tierReason;
           if (tierResult.wordCount != null) data.wordCount = tierResult.wordCount;
-          const reasonResult = classifyIncompleteReason(data, failedFetchFor(`${showId}/${file}`));
+          const reasonResult = classifyIncompleteReason(data, hotInputs.failedFetchFor(`${showId}/${file}`));
           if (reasonResult) {
             data.incompleteReason = reasonResult.incompleteReason;
             data.incompleteDetail = reasonResult.incompleteDetail;
@@ -6272,7 +6258,7 @@ const processShowBody = (showId) => {
       const desiredDesignation = (() => {
         if (isNytOutlet) {
           const pickUrl = review.url || data.url;
-          return pickUrl && isNytCriticsPick(canonicalPickUrl(pickUrl)) ? 'Critics_Pick' : null;
+          return pickUrl && hotInputs.isNytCriticsPick(canonicalPickUrl(pickUrl)) ? 'Critics_Pick' : null;
         }
         // Non-NYT: clear Critics_Pick (FP from a legacy path); preserve anything else.
         if (data.designation === 'Critics_Pick') return null;

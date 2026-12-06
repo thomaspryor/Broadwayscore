@@ -47,6 +47,9 @@ const SHOWS = path.join(ROOT, 'data', 'shows.json');
 const REGISTRY = path.join(ROOT, 'data', 'critic-registry.json');
 const TEXTS = process.env.REBUILD_REVIEW_TEXTS_DIR || path.join(ROOT, 'data', 'review-texts');
 const FAILED_FETCHES = path.join(TEXTS, 'failed-fetches.json');
+// Every rebuild here reads a scratch copy of failed-fetches.json (REBUILD_FAILED_FETCHES_PATH), so the churn
+// below never writes into the private review-texts checkout. Same path for all runs: env values are in the cache key.
+const extraEnv = {};
 const NYT_PICKS = path.join(ROOT, 'data', 'nyt-critics-picks.json');
 const LEASES = process.env.OPENING_NIGHT_LEASES_FILE || path.join(ROOT, 'data', 'opening-night', 'leases.json');
 const META_TIME_KEYS = new Set(['lastUpdated', 'generatedAt', 'reviewTextsScannedAt', 'builtAt', 'rebuiltAt', 'timestamp']);
@@ -91,7 +94,7 @@ function rebuild(label, mode, cachePath) {
   try {
     out = execFileSync('node', [path.join(ROOT, 'scripts', 'rebuild-all-reviews.js'), '--force-write'], {
       cwd: ROOT, encoding: 'utf8', maxBuffer: 512 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'],
-      env: { ...process.env, REBUILD_ROW_CACHE: mode, REBUILD_ROW_CACHE_PATH: cachePath },
+      env: { ...process.env, ...extraEnv, REBUILD_ROW_CACHE: mode, REBUILD_ROW_CACHE_PATH: cachePath },
     });
   } catch (e) {
     console.log(`${label}: rebuild failed (exit ${e.status})\n${String(e.stdout || '').split('\n').slice(-30).join('\n')}\n${String(e.stderr || '').slice(-3000)}`);
@@ -143,6 +146,8 @@ function main() {
   const showsBytes = fs.readFileSync(SHOWS);
   const registryBytes = fs.existsSync(REGISTRY) ? fs.readFileSync(REGISTRY) : null;
   const failedBytes = fs.existsSync(FAILED_FETCHES) ? fs.readFileSync(FAILED_FETCHES) : null;
+  const failedCopy = path.join(tmp, 'failed-fetches.json');
+  if (failedBytes) { fs.writeFileSync(failedCopy, failedBytes); extraEnv.REBUILD_FAILED_FETCHES_PATH = failedCopy; }
   const picksBytes = fs.existsSync(NYT_PICKS) ? fs.readFileSync(NYT_PICKS) : null;
   const leasesBytes = fs.existsSync(LEASES) ? fs.readFileSync(LEASES) : null;
   try {
@@ -167,8 +172,8 @@ function main() {
     if (failedBytes) {
       const ff = JSON.parse(failedBytes.toString('utf8'));
       ff.push({ reviewId: 'zz-row-cache-probe-bro-7766/none--probe.json', showId: 'zz-row-cache-probe-bro-7766', failureReason: 'garbage_content', failureCount: 1, lastFailedAt: new Date().toISOString() });
-      fs.writeFileSync(FAILED_FETCHES, JSON.stringify(ff, null, 2) + '\n');
-      console.log('failed-fetches.json rewritten after the seed (one unrelated failure appended)');
+      fs.writeFileSync(failedCopy, JSON.stringify(ff, null, 2) + '\n');
+      console.log('failed-fetches.json (scratch copy) rewritten after the seed (one unrelated failure appended)');
     }
     if (picksBytes) {
       const picks = JSON.parse(picksBytes.toString('utf8'));
@@ -209,7 +214,6 @@ function main() {
     for (const h of held) restore(h);
     fs.writeFileSync(SHOWS, showsBytes);
     if (registryBytes) fs.writeFileSync(REGISTRY, registryBytes);
-    if (failedBytes) fs.writeFileSync(FAILED_FETCHES, failedBytes);
     if (picksBytes) fs.writeFileSync(NYT_PICKS, picksBytes);
     if (leasesBytes) fs.writeFileSync(LEASES, leasesBytes); else fs.rmSync(LEASES, { force: true });
     fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
