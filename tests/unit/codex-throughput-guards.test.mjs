@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { createRequire } from 'node:module';
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const runnerSrc = () => readFileSync(join(ROOT, 'scripts/codex/daily-runner.js'), 'utf8');
 const blockAt = (src, marker) => {
@@ -28,9 +30,8 @@ test('only the SHIP-WITH-FIXES carry-over pushes to stats.carried', () => {
   assert.equal(pushes.length, 1);
   assert.ok(blockAt(src, 'if (carryOver) {').includes('stats.carried.push(id)'));
 });
-
-import { createRequire } from 'node:module';
-const R = createRequire(import.meta.url)('../../scripts/lib/codex-runner.js');
+const require = createRequire(import.meta.url);
+const R = require('../../scripts/lib/codex-runner.js');
 
 test('resumeSkipsExec: only a re-applied unjudged change skips the Codex exec', () => {
   const unjudged = { unjudged: true, patch: 'diff --git a/x b/x\n', attempt: 2, findings: '### Codex report' };
@@ -55,4 +56,36 @@ test('the runner wires the skip, counted as exec #1', () => {
   assert.match(src, /skipFirstExec = R\.resumeSkipsExec\(\{ carry, committed \}\);/);
   const loop = src.slice(src.indexOf('if (skipFirstExec) {'), src.indexOf('else cx = await exec('));
   assert.ok(loop.includes('execs += 1') && loop.includes('skipFirstExec = false') && loop.includes('code: 0'));
+});
+
+test('BRO-8838: a REJECT of an empty attempt bounces at once; a REJECT with a diff still gets its fix round', () => {
+  assert.equal(R.nextStep({ verdict: 'REJECT', hasDiff: false, attempt: 1 }), 'bounce');
+  assert.equal(R.nextStep({ verdict: 'REJECT', hasDiff: true, attempt: 1 }), 'fix-round');
+  assert.equal(R.nextStep({ verdict: 'REJECT', hasDiff: true, attempt: 2 }), 'bounce');
+  assert.equal(R.nextStep({ verdict: 'SHIP-WITH-FIXES', hasDiff: true, attempt: 1 }), 'fix-round');
+  // The environment-blocked retry still comes first.
+  assert.equal(R.nextStep({ verdict: 'REJECT', hasDiff: false, attempt: 1, envBlocked: true }), 'env-retry');
+});
+
+test('BRO-8838: automated retry notes do not lift the Codex "changed nothing" park; an owner comment still does', () => {
+  const { RECHECK_HANDOFF_MARKER } = require('../../scripts/lib/recheck-stamp.js');
+  const { RECHECK_REOPEN_MARKER } = require('../../scripts/lib/recheck-reopen.js');
+  const { RESCOPE_MARKER } = require('../../scripts/lib/dead-end-card-handler.js');
+  const t0 = Date.parse('2026-12-05T10:00:00Z');
+  const at = (h) => new Date(t0 + h * 3600e3).toISOString();
+  const bounce = { createdAt: at(0), body: `${R.BOUNCED_MARKER}\n## Codex runner: not landed\n${R.bounceClassLine('blocked-no-change')}\n\n### Codex report\n\`\`\`\nNo files changed: the fix is in another repo.\n\`\`\`` };
+  const now = t0 + 6 * 3600e3;
+  assert.ok(R.codexFoundBlocked([bounce], now), 'the bounce alone parks the card');
+  for (const note of [`${RECHECK_HANDOFF_MARKER}\nThe recheck still fails.`, `${RECHECK_REOPEN_MARKER} 2026-12-05 check failed`, `${RESCOPE_MARKER}: this card was paused 3 times`]) {
+    assert.ok(R.codexFoundBlocked([bounce, { createdAt: at(1), body: note }], now), `still parked after: ${note.slice(0, 30)}`);
+  }
+  assert.equal(R.codexFoundBlocked([bounce, { createdAt: at(1), body: 'The app repo access is fixed now, try again.' }], now), null);
+});
+
+test('BRO-8838: Dependabot cards stay off Codex (it may not run npm install); ordinary "bump" titles stay eligible', () => {
+  const skip = (title) => R.codexCardFit({ title, description: 'x', ladder: { minScore: -6 } }).skip;
+  assert.equal(skip('Land Dependabot PR #1210: chore(deps): Bump the all-updates group across 1 directory with 14 updates'), 'dependency-update');
+  assert.equal(skip('chore(deps-dev): bump eslint from 8.1.0 to 8.2.0'), 'dependency-update');
+  assert.equal(skip('Fix the bump chart on the grosses page'), null);
+  assert.equal(skip('Bump the review count badge size'), null);
 });

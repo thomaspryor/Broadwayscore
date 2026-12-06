@@ -107,7 +107,8 @@ test('nextStep: only a clean SHIP lands; REJECT gets one fix round, SHIP-WITH-FI
 test('nextStep: a no-diff run the environment blocked retries once without using a round', () => {
   assert.equal(r.nextStep({ verdict: 'REJECT', hasDiff: false, attempt: 1, envBlocked: true }), 'env-retry');
   assert.equal(r.nextStep({ verdict: 'REJECT', hasDiff: false, attempt: 2, envBlocked: true }), 'env-retry');
-  assert.equal(r.nextStep({ verdict: 'REJECT', hasDiff: false, attempt: 1, envBlocked: true, envRetryUsed: true }), 'fix-round');
+  // BRO-8838: still nothing after the env retry is a REJECT of an empty attempt, which goes straight back.
+  assert.equal(r.nextStep({ verdict: 'REJECT', hasDiff: false, attempt: 1, envBlocked: true, envRetryUsed: true }), 'bounce');
   assert.equal(r.nextStep({ verdict: 'REJECT', hasDiff: false, attempt: 2, envBlocked: true, envRetryUsed: true }), 'bounce');
   // A diff means Codex was not blocked; a SHIP needs no retry.
   assert.equal(r.nextStep({ verdict: 'REJECT', hasDiff: true, attempt: 2, envBlocked: true }), 'bounce');

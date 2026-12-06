@@ -257,11 +257,16 @@ const MAX_ATTEMPTS_SHIP_WITH_FIXES = 3;
  *  - no diff because the environment blocked Codex (its ENVIRONMENT-BLOCKED line), once per
  *    card -> 'env-retry': the same attempt again with the findings; it does not use up a round
  *  - SHIP-WITH-FIXES -> 'fix-round' until attempt 3
+ *  - REJECT with no diff -> 'bounce' at once (BRO-8838: a second round on a blocked card was empty 7 of 7 times)
  *  - anything else -> 'fix-round' on attempt 1, then 'bounce' (card back to Todo with the findings)
  */
 function nextStep({ verdict, hasDiff, attempt, envBlocked = false, envRetryUsed = false }) {
   if (verdict === 'SHIP') return hasDiff ? 'land' : 'close-already-fixed';
   if (!hasDiff && envBlocked && !envRetryUsed) return 'env-retry';
+  // BRO-8838: a REJECT of an attempt that changed nothing goes straight back. In 37 hours (2026-12-05/06) 7 cards got
+  // a second round after an empty first one, and all 7 second rounds were empty too (blocked cards: another repo,
+  // npm install, a workflow file, open-ended research), each costing a Codex exec and a Claude check.
+  if (!hasDiff && verdict === 'REJECT') return 'bounce';
   const cap = verdict === 'SHIP-WITH-FIXES' ? MAX_ATTEMPTS_SHIP_WITH_FIXES : MAX_ATTEMPTS;
   return attempt >= cap ? 'bounce' : 'fix-round';
 }
@@ -605,7 +610,23 @@ function codexBounceCapped(comments, nowMs) {
 function isPersonComment(body) {
   const { isMachineComment } = require('./cloud-worker-pick.js');
   const { parseSessionReportStatus } = require('./linear-session-reporting.js');
-  return !(isMachineComment(body) || parseSessionReportStatus(body) != null || /^\W*(?:Outcome\b|Auto-filed\b|Session report\b|Checkpoint\b|#+ *(?:Progress|Board worker)\b)/i.test(String(body || '')));
+  return !(isMachineComment(body) || parseSessionReportStatus(body) != null || /^\W*(?:Outcome\b|Auto-filed\b|Session report\b|Checkpoint\b|#+ *(?:Progress|Board worker)\b)/i.test(String(body || ''))
+    || isAutomatedRetryNote(body));
+}
+
+/**
+ * BRO-8838. Automatic notes that send a card back to the workers (the nightly recheck's handoff and reopen, the
+ * dead-end handler's one-time re-scope). They are not machine comments for the Claude picker on purpose (they
+ * re-arm a card for a Claude worker), but they carry no new fact for Codex: in 37 hours (2026-12-05/06) they
+ * lifted the "Codex changed nothing" park on BRO-7754, BRO-5018 and BRO-2453, and each got the same rejection
+ * again. So for the Codex lane only they do not count as a person's word; the owner's comment or CODEX-OK still does.
+ */
+function isAutomatedRetryNote(body) {
+  const text = String(body || '').trimStart();
+  const { RECHECK_HANDOFF_MARKER } = require('./recheck-stamp.js');
+  const { RECHECK_REOPEN_MARKER } = require('./recheck-reopen.js');
+  const { RESCOPE_MARKER } = require('./dead-end-card-handler.js');
+  return [RECHECK_HANDOFF_MARKER, RECHECK_REOPEN_MARKER, RESCOPE_MARKER].some((m) => text.startsWith(m));
 }
 
 /**
@@ -783,6 +804,9 @@ const CODEX_TITLE_SKIPS = [
   ['auto-filed-alert', /^\W*(?:P\d:\s*)?BSC (?:Daily|Rebuild):/i, 'data-fixes-off-only'],
   // One show's data: research a venue/date/author or recover a review (needs web research + private data).
   ['show-data-research', /^(?:P\d:\s*)?(?:Verify|Recover|Backfill|Find sources?)\b[^\n]{0,60}(?:\b\d[\d,]*\s+(?:\w+\s+){0,3}(?:shows?|reviews?|flags?|pairs?|deals?)\b|\btrue author\b|\bprovenance\b|\bverdict\b)|^[a-z0-9]+(?:-[a-z0-9]+)+-(?:19|20)\d\d\b[^:\n]{0,40}:|\(\d{4} id\)/i],
+  // BRO-8838: landing a Dependabot PR needs `npm install` and a lockfile rebuild, which runner-prompt.md forbids Codex;
+  // BRO-8662 got two empty attempts and two rejections in one day. A Claude worker lands these.
+  ['dependency-update', /^\W*(?:P\d:\s*)?(?:Land |Merge |Review )?Dependabot\b|\bchore\(deps(?:-dev)?\):|\bBump (?:the )?[\w@./-]+ (?:group )?(?:from \S+ to \S+|across \d+ director)/i],
   // A sweep over a counted or "remaining" set of call sites: Codex migrates some and stops.
   ['multi-site-sweep', /^(?:P\d:\s*)?(?:Migrate|Wire|Version|Extend|Generalize|Consolidate|Audit)\b[^\n]{0,50}\b(?:remaining \d+|remaining (?:\w+ ){0,2}(?:generators|callers|paths|ledgers|sites|scripts)|the \d+)\b|\brepo-wide\b|\bAudit\b[^\n]{0,40}\bcall sites\b|\bsame\b[^\n]{0,60}\b(?:in|at|across) \d+\b/i],
 ];
