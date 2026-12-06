@@ -1855,7 +1855,7 @@ async function auditShow(show, opts = {}) {
 
   // BRO-8440: same verdict when the dated pending file sits under another show's _pending dir.
   try {
-    const open = [...result.missing, ...result.flaggedMisses].filter((m) => m && !m.priorRun && m.url);
+    const open = [...result.missing, ...result.flaggedMisses].filter((m) => m && m.url && !isPriorProductionCitation(m));
     if (open.length) {
       const idx = pendingUrlDateIndex(REVIEW_TEXTS_DIR, normalizeReviewUrl);
       const cross = [];

@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 const { pendingUrlDateIndex, resetPendingUrlDateIndex, pendingPriorRunUrls } = require('./gap-ingest-policy.js');
 
-test('BRO-8440: a null publishDate pending file under another show still dates its url', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pend-'));
+test('BRO-8440: a null publishDate pending file under another show still dates its url', (t) => {
+  const dir = makeTmpDir(t, 'pend-');
   fs.mkdirSync(path.join(dir, '_pending', 'other-show-2019'), { recursive: true });
   fs.writeFileSync(path.join(dir, '_pending', 'other-show-2019', 'a.json'), JSON.stringify({
     url: 'https://example.com/roundup', publishDate: null,
