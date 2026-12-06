@@ -23,11 +23,16 @@ test('present data runs the test', (t) => {
   assert.equal(skipReasonFor(['data/shows.json'], { root, env: {} }), false);
 });
 
-test('missing or empty data skips with a reason naming every missing path', (t) => {
-  const root = tmpRoot(t, { 'data/reviews.json': '' });
+test('missing data skips with a reason naming every missing path', (t) => {
+  const root = tmpRoot(t, {});
   const reason = skipReasonFor(['data/shows.json', 'data/reviews.json'], { root, env: {} });
   assert.match(reason, /data\/shows\.json, data\/reviews\.json/);
   assert.match(reason, /setup-local-data\.sh/);
+});
+
+test('an empty (truncated) file is NOT treated as absent: the test runs and fails loudly', (t) => {
+  const root = tmpRoot(t, { 'data/shows.json': '' });
+  assert.equal(skipReasonFor(['data/shows.json'], { root, env: {} }), false);
 });
 
 test('under CI a missing file never skips: absence there is a real failure', (t) => {

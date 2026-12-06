@@ -21,13 +21,15 @@ import { fileURLToPath } from 'node:url';
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
+// Only a genuinely missing path (ENOENT/ENOTDIR, incl. a dangling symlink) means
+// "this checkout has no private data". An empty or unreadable file is a broken
+// checkout, so it is reported present and the test runs and fails loudly.
 function present(rel, root) {
-  const abs = path.join(root, rel);
   try {
-    const st = statSync(abs);
-    return st.isFile() ? st.size > 0 : true;
-  } catch {
-    return false;
+    statSync(path.join(root, rel));
+    return true;
+  } catch (err) {
+    return !(err && (err.code === 'ENOENT' || err.code === 'ENOTDIR'));
   }
 }
 
