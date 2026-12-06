@@ -20,11 +20,11 @@ test('toSurt: CC key form (www dropped, host reversed, lower-case, prefix star r
 
 test('parseClusterLine: real cluster.idx line', () => {
   const l = 'com,nytimes)/2019/02/26/travel/travel-deals.html 20190322183846\tcdx-00109.gz\t5126324\t257855\t400995';
-  assert.deepEqual(Z.parseClusterLine(l), { key: 'com,nytimes)/2019/02/26/travel/travel-deals.html 20190322183846', file: 'cdx-00109.gz', offset: 5126324, length: 257855 });
+  assert.deepEqual(Z.parseClusterLine(l), { key: 'com,nytimes)/2019/02/26/travel/travel-deals.html 20190322183846', cdxFile: 'cdx-00109.gz', offset: 5126324, length: 257855 });
   assert.equal(Z.parseClusterLine('garbage'), null);
 });
 
-const E = (k, n) => ({ key: `${k} 20190101000000`, file: 'cdx-00001.gz', offset: n * 10, length: 10 });
+const E = (k, n) => ({ key: `${k} 20190101000000`, cdxFile: 'cdx-00001.gz', offset: n * 10, length: 10 });
 test('blocksForPrefix: includes the block before the range and every block inside it', () => {
   const entries = [E('com,a)/x', 0), E('com,nytimes)/2019/02/z', 1), E('com,nytimes)/2019/03/b', 2), E('com,nytimes)/2019/03/q', 3), E('com,nytimes)/2019/04/a', 4)];
   const r = Z.blocksForPrefix(entries, 'com,nytimes)/2019/03/');

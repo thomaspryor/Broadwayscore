@@ -53,13 +53,13 @@ function toSurt(u) {
   return `${rev}${port ? `:${port}` : ''})${rest.toLowerCase()}`;
 }
 
-/** One cluster.idx line -> {key, file, offset, length} (key is "surt timestamp"), or null. Pure. */
+/** One cluster.idx line -> {key, cdxFile, offset, length} (key is "surt timestamp"), or null. Pure. */
 function parseClusterLine(line) {
   const p = String(line || '').split('\t');
   if (p.length < 4) return null;
   const offset = Number(p[2]); const length = Number(p[3]);
   if (!p[1] || !Number.isFinite(offset) || !Number.isFinite(length)) return null;
-  return { key: p[0], file: p[1], offset, length };
+  return { key: p[0], cdxFile: p[1], offset, length };
 }
 
 /** The key's SURT part (before the timestamp). Pure. */
@@ -206,11 +206,11 @@ function makeChunkReader({ collection, fetchRange = defaultFetchRange, cacheDir 
     const start = i * chunkSize;
     const end = total ? Math.min(total - 1, start + chunkSize - 1) : start + chunkSize - 1;
     const got = await fetchRange(url, start, end);
-    if (got.total && !total) { total = got.total; if (sizeFile) { try { fs.mkdirSync(dir, { recursive: true }); const tmp = `${sizeFile}.${process.pid}.tmp`; fs.writeFileSync(tmp, String(total)); fs.renameSync(tmp, sizeFile); } catch { /* cache is best effort */ } } }
+    if (got.total && !total) { total = got.total; if (sizeFile) { try { fs.mkdirSync(dir, { recursive: true }); const staging = `${sizeFile}.${process.pid}.part`; fs.writeFileSync(staging, String(total)); fs.renameSync(staging, sizeFile); } catch { /* cache is best effort */ } } }
     const t = got.buf.toString('latin1');
     mem.set(i, t);
     // tmp + rename: the sweep's parallel shards share this cache and must never read a half-written chunk
-    if (f) { try { fs.mkdirSync(dir, { recursive: true }); const tmp = `${f}.${process.pid}.tmp`; fs.writeFileSync(tmp, t, 'latin1'); fs.renameSync(tmp, f); } catch { /* best effort */ } }
+    if (f) { try { fs.mkdirSync(dir, { recursive: true }); const staging = `${f}.${process.pid}.part`; fs.writeFileSync(staging, t, 'latin1'); fs.renameSync(staging, f); } catch { /* best effort */ } }
     return t;
   }
   async function size() { if (!total) await chunk(0); return total; }
@@ -263,7 +263,7 @@ async function lookup({ collection, url, prefix = /\*$/.test(url), filterRe = nu
   for (let b = 0; b < toRead.length; b += BLOCK_CONCURRENCY) {
     const batch = toRead.slice(b, b + BLOCK_CONCURRENCY);
     const texts = await Promise.all(batch.map(async (blk) => {
-      const u = `${DATA_BASE}/cc-index/collections/${collection}/indexes/${blk.file}`;
+      const u = `${DATA_BASE}/cc-index/collections/${collection}/indexes/${blk.cdxFile}`;
       const { buf } = await fetchRange(u, blk.offset, blk.offset + blk.length - 1);
       try { return zlib.gunzipSync(buf).toString('utf8'); } catch (e) { throw Object.assign(new Error(`HTTP 502 data.commoncrawl.org unreadable block (${e.message})`), { status: 502 }); }
     }));
