@@ -9,6 +9,9 @@ import path from 'node:path';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const hero = readFileSync(path.join(ROOT, 'src/components/show-page/ShowHeroRedesign.tsx'), 'utf8');
+// BRO-8843: the star row, Rate it button and add-without-rating links moved into one shared file
+// used by both this hero and the diary-show page, so the markup checks below read it too.
+const shared = readFileSync(path.join(ROOT, 'src/components/user/RateActions.tsx'), 'utf8');
 const listBtn = readFileSync(path.join(ROOT, 'src/components/user/ShowPageAddToListButton.tsx'), 'utf8');
 
 const classOf = (testid) => {
@@ -50,7 +53,7 @@ test('lottery pill matches the ticket bar height beside it at lg', () => {
 });
 
 test('rate / want-to-see / list buttons share one 48px height from sm up', () => {
-  const sm12 = hero.match(/h-10 sm:h-12 px-2 rounded-lg border/g) || [];
+  const sm12 = [...(hero.match(/h-10 sm:h-12 px-2 rounded-lg border/g) || []), ...(shared.match(/h-10 sm:h-12 px-2 rounded-lg border/g) || [])];
   assert.equal(sm12.length, 2, 'Want to See and Rate it');
   assert.match(listBtn, /hero: '[^']*\bsm:h-12\b/);
 });
@@ -65,7 +68,8 @@ test('every phone label uses ONE style: 14px semibold, no text-xs on the hero bu
 });
 
 test('"Tap to rate" matches the button labels: sentence case, white, centered, not 11px muted caps', () => {
-  const row = hero.match(/\{userFeaturesEnabled && showMobileStars && \([\s\S]*?\n      \)\}/);
+  const row = shared.match(/export function TapToRateRow[\s\S]*?\n}\n/);
+  assert.match(hero, /<TapToRateRow\b/, 'hero renders the shared star row');
   assert.ok(row, 'star row block not found');
   assert.match(row[0], /<p className="text-sm font-semibold text-white[^"]*">Tap to rate<\/p>/);
   assert.match(row[0], /text-center/);
@@ -82,7 +86,7 @@ test('list button reads "Add to list" on phones and wraps instead of squeezing a
   assert.deepEqual(unprefixed, [], 'phone grid must be plain grid-cols-1/2, no bracketed (auto) columns below sm');
   assert.match(grid[0], /'grid-cols-2 sm:grid-cols-\[1fr_1fr_auto\]'/);
   // "Log another viewing" is ~150px of text: it cannot share a phone row (158px column at 390). It spans the row.
-  assert.match(hero, /\$\{hasRating \? 'col-span-2 order-last sm:col-span-1 sm:order-none' : ''\}/, 'rated Rate button takes its own phone row');
+  assert.match(hero, /extraClass=\{hasRating \? 'col-span-2 order-last sm:col-span-1 sm:order-none' : ''\}/, 'rated Rate button takes its own phone row');
   assert.match(hero, /!isAuthenticated && showRateButton && hasRating \? 'col-span-2 sm:col-span-1'/, 'signed-out rated: Want to See spans too, no empty half');
   assert.match(listBtn, /<span className="sm:hidden">Add to list<\/span>/);
   assert.doesNotMatch(listBtn, /labelOnPhone|' w-10'/, 'no icon-only phone variant any more');

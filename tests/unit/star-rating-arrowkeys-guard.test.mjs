@@ -71,7 +71,7 @@ test('commit-on-pick StarRating call sites disable arrow keys', () => {
 });
 
 test('scanner sees the three commit-on-pick sites', () => {
-  for (const f of ['src/components/user/HoverRateStars.tsx', 'src/app/my-shows/MyShowsClient.tsx', 'src/components/show-page/ShowHeroRedesign.tsx']) {
+  for (const f of ['src/components/user/HoverRateStars.tsx', 'src/app/my-shows/MyShowsClient.tsx', 'src/components/user/RateActions.tsx']) {
     const tags = starRatingTags(stripComments(readFileSync(join(ROOT, f), 'utf8'))).filter(t => !isReadOnly(t));
     assert.ok(tags.length >= 1 && tags.every(t => /arrowKeys=\{false\}/.test(t)), f);
   }
