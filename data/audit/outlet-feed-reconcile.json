@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T23:31:03.208Z",
+  "generatedAt": "2026-12-06T00:36:19.891Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -49,6 +49,11 @@
       "openingDate": "2026-12-05"
     },
     {
+      "id": "the-conversation-off-broadway-2026",
+      "title": "The Conversation",
+      "openingDate": "2026-12-07"
+    },
+    {
       "id": "fourteen-again-off-west-end-2026",
       "title": "Fourteen Again",
       "openingDate": "2026-12-02"
@@ -72,11 +77,6 @@
       "id": "13-going-on-30-toronto-regional-2026",
       "title": "13 Going on 30",
       "openingDate": "2026-12-01"
-    },
-    {
-      "id": "madam-scrooge-a-christmas-carol-musical-regional-2026",
-      "title": "Madam Scrooge: A Christmas Carol Musical",
-      "openingDate": "2026-11-29"
     },
     {
       "id": "frozen-marriott-regional-2026",
@@ -119,10 +119,6 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
@@ -143,8 +139,8 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1043,
-  "matchedGaps": 6,
+  "itemsScanned": 1051,
+  "matchedGaps": 7,
   "possibleGaps": 4,
   "gaps": [
     {
@@ -164,6 +160,15 @@
       "url": "https://www.adriandimanlig.com/viewpoints-christmas-carol-variations-the-old-vics-satisfying-a-christmas-carol-returns-a-kidman-carol-dials-up-the-parody-to-mixed-effect/",
       "headline": "VIEWPOINTS – Christmas Carol Variations: The Old Vic’s satisfying A CHRISTMAS CAROL returns, A KIDMAN CAROL dials up the parody to mixed effect",
       "publishDate": "2026-12-04"
+    },
+    {
+      "showId": "inter-alia-2026",
+      "title": "Inter Alia",
+      "level": "matched",
+      "outletId": "pages-on-stages",
+      "url": "https://pagesonstages.com/2026/12/05/inter-alia/",
+      "headline": "Judge Mental",
+      "publishDate": "2026-12-05"
     },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
