@@ -184,3 +184,34 @@ test('class guard: no Linear transport bypasses trackedFetch', () => {
     assert.match(src, /trackedFetch\(API_URL/);
   }
 });
+
+test('cut 2 end to end: the client forwards onlyStateTypes to the query it sends; searchIssues still works', async () => {
+  const realFetch = globalThis.fetch;
+  process.env.LINEAR_API_KEY = 'test-key';
+  process.env.LINEAR_USAGE_LEDGER_DISABLED = '1';
+  const client = require('./linear-client.js');
+  const sent = [];
+  globalThis.fetch = async (_url, init) => {
+    sent.push(JSON.parse(init.body).query);
+    return { status: 200, headers: new Map(), json: async () => ({ data: { issues: { nodes: [], pageInfo: { hasNextPage: false } } } }) };
+  };
+  try {
+    await client.listOpenIssuesWithDescriptions(undefined, { onlyStateTypes: ['started'] });
+    await client.listOpenIssuesWithDescriptions();
+    await client.searchIssues('anything');
+    assert.match(sent[0], /state: \{ type: \{ in: \["started"\] \} \}/);
+    assert.match(sent[1], /nin: \["completed","canceled","duplicate"\]/);
+    assert.equal(sent.length >= 3, true, 'searchIssues must reach the network instead of throwing');
+  } finally {
+    globalThis.fetch = realFetch;
+    delete process.env.LINEAR_USAGE_LEDGER_DISABLED;
+  }
+});
+
+test('flush: a failing file append does not lose the CI log line', () => {
+  const led = L.createLedger({ caller: 'd.js|wf' });
+  led.record({ query: 'query { a }', status: 200, headers: hdr(10) });
+  const logs = [];
+  assert.equal(L.flush(led, { env: { GITHUB_ACTIONS: 'true' }, appendFile: () => { throw new Error('read-only'); }, log: (m) => logs.push(m) }), false);
+  assert.match(logs[0], /min=10/);
+});

@@ -24,8 +24,8 @@ function parseLedgerLines(text) {
       } catch { /* skip torn row */ }
       continue;
     }
-    const m = /\[linear-ledger\] caller=(\S.*?) requests=(\d+) 429s=(\d+) remaining=(\d+|n\/a)\//.exec(t);
-    if (m) rows.push({ caller: m[1], requests: Number(m[2]), rateLimited: Number(m[3]), remainingMin: m[4] === 'n/a' ? null : Number(m[4]) });
+    const m = /\[linear-ledger\] caller=(\S.*?) requests=(\d+) 429s=(\d+) remaining=(\d+|n\/a)\/\S+(?: min=(\d+|n\/a))?/.exec(t);
+    if (m) rows.push({ caller: m[1], requests: Number(m[2]), rateLimited: Number(m[3]), remainingMin: m[5] && m[5] !== 'n/a' ? Number(m[5]) : null });
   }
   return rows;
 }

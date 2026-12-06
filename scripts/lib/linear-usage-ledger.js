@@ -105,7 +105,7 @@ function createLedger({ caller = callerKey(), now = () => Date.now() } = {}) {
       .slice(0, 3)
       .map(([k, v]) => `${k}=${v}`)
       .join(',');
-    return `[linear-ledger] caller=${s.caller} requests=${s.requests} 429s=${s.rateLimited} remaining=${s.remainingLast ?? 'n/a'}/${s.limit ?? 'n/a'} top=${top}`;
+    return `[linear-ledger] caller=${s.caller} requests=${s.requests} 429s=${s.rateLimited} remaining=${s.remainingLast ?? 'n/a'}/${s.limit ?? 'n/a'} min=${s.remainingMin ?? 'n/a'} top=${top}`;
   }
 
   return { record, snapshot, summaryLine };
@@ -113,8 +113,8 @@ function createLedger({ caller = callerKey(), now = () => Date.now() } = {}) {
 
 function ledgerFile(env = process.env) {
   // Anchored to the repo, not cwd or tmpdir (gitignored), so worktrees and
-  // scripts run from other directories land in one file. Falls back to tmpdir
-  // when the repo dir is read-only (append failure is swallowed by flush).
+  // scripts run from other directories land in one file. A read-only repo dir
+  // only loses the file row: flush() swallows the append failure.
   return env.LINEAR_USAGE_LEDGER_FILE || path.join(__dirname, '..', '..', '.linear-usage-ledger.jsonl');
 }
 
@@ -124,14 +124,16 @@ function flush(ledger, { env = process.env, appendFile = fs.appendFileSync, log 
     if (env.LINEAR_USAGE_LEDGER_DISABLED === '1') return false;
     const snap = ledger.snapshot();
     if (!snap.requests) return false;
-    appendFile(ledgerFile(env), JSON.stringify(snap) + '\n');
+    let wrote = true;
     if (env.GITHUB_ACTIONS === 'true') {
       // CI runners are ephemeral: the log line and the step summary are the
-      // durable channels (scripts/linear-usage-report.js parses either).
+      // durable channels (scripts/linear-usage-report.js parses either), so
+      // they are emitted before, and independently of, the file append.
       log(ledger.summaryLine());
-      if (env.GITHUB_STEP_SUMMARY) appendFile(env.GITHUB_STEP_SUMMARY, ledger.summaryLine() + '\n');
+      try { if (env.GITHUB_STEP_SUMMARY) appendFile(env.GITHUB_STEP_SUMMARY, ledger.summaryLine() + '\n'); } catch { /* fail open */ }
     }
-    return true;
+    try { appendFile(ledgerFile(env), JSON.stringify(snap) + '\n'); } catch { wrote = false; }
+    return wrote;
   } catch {
     return false;
   }
@@ -184,6 +186,7 @@ function recordRateLimitedBody(query) {
 
 function resetSharedLedgerForTests() {
   shared = null;
+  exitHooked = false;
 }
 
 module.exports = {

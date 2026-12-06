@@ -347,7 +347,7 @@ async function listOpenIssues(teamKey = TEAM_KEY) {
 async function searchIssues(term, teamKey = TEAM_KEY) {
   let after = null;
   for (;;) {
-    const data = await graphql(linearDispatch.buildOpenIssuesWithDescriptionsQuery({ onlyStateTypes }), { teamKey, after });
+    const data = await graphql(linearDispatch.buildOpenIssuesWithDescriptionsQuery(), { teamKey, after });
     const { nodes, pageInfo } = data.issues || { nodes: [], pageInfo: { hasNextPage: false } };
     const match = linearDispatch.findOpenIssueForTerm(nodes || [], term);
     if (match) return match;
@@ -369,7 +369,7 @@ async function listOpenIssuesWithDescriptions(teamKey = TEAM_KEY, { onlyStateTyp
   const issues = [];
   let after = null;
   for (;;) {
-    const data = await graphql(linearDispatch.buildOpenIssuesWithDescriptionsQuery(), { teamKey, after });
+    const data = await graphql(linearDispatch.buildOpenIssuesWithDescriptionsQuery({ onlyStateTypes }), { teamKey, after });
     const { nodes, pageInfo } = data.issues || { nodes: [], pageInfo: { hasNextPage: false } };
     issues.push(...(nodes || []));
     if (!pageInfo || !pageInfo.hasNextPage) break;

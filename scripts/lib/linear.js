@@ -28,6 +28,7 @@
 'use strict';
 
 const API_URL = 'https://api.linear.app/graphql';
+const { trackedFetch } = require('./linear-usage-ledger');
 const DEFAULT_TEAM_KEY = 'BRO';
 
 // ── GraphQL text (pure strings — no I/O) ───────────────────────────────────
@@ -177,7 +178,7 @@ function createNetworkGraphql() {
     return key;
   }
   return async function graphql(query, variables) {
-    const res = await require('./linear-usage-ledger').trackedFetch(API_URL, {
+    const res = await trackedFetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: getApiKey() },
       body: JSON.stringify({ query, variables }),
