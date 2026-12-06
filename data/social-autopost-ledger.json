@@ -1686,11 +1686,46 @@
       "writer": "template",
       "writerFallback": "drafts failed checks",
       "backfill": true
+    },
+    {
+      "type": "closing-soon",
+      "id": "closing-soon:six-2021",
+      "showId": "six-2021",
+      "template": "closing",
+      "closing": "2027-01-03",
+      "score": 82,
+      "auto": true,
+      "showIds": [
+        "six-2021"
+      ],
+      "date": "2026-12-06",
+      "slug": "six",
+      "title": "SIX",
+      "dueAt": "2026-12-06T15:09:25.649Z",
+      "imageUrl": "https://tcbkoevwfemkicrwpypb.supabase.co/storage/v1/object/public/social-cards/2026-12/closing-six-2021-ee59c28e4b.jpg",
+      "text": "SIX closes Jan 3, with a Critic Score of 82 (Recommended) from 34 critics' reviews.\n\nLast chance: who has seen it, and does it live up to the 82?\n\nhttps://broadwayscorecard.com/show/six?utm_source=twitter&utm_medium=social&utm_campaign=closing\n\n@SIXBroadway",
+      "channels": {
+        "facebook": {
+          "postId": "6b15785b0d042fd288c195b1"
+        },
+        "twitter": {
+          "postId": "6b15785c0d042fd288c196ff"
+        },
+        "bluesky": {
+          "postId": "6b15785d0d042fd288c19747"
+        },
+        "threads": {
+          "postId": "6b15785dc6ec56036c782af3"
+        },
+        "instagram": {
+          "postId": "6b15785e4ccbba690cc9fe96"
+        }
+      }
     }
   ],
   "_meta": {
     "description": "Social autopost: one entry per show posted (scripts/social-autopost/run.js)",
-    "lastUpdated": "2026-12-03T21:20:32.358Z",
+    "lastUpdated": "2026-12-06T14:59:42.509Z",
     "bufferValidatedAt": "2026-10-26T01:55:04.091Z",
     "failures": {},
     "waitingForPoster": {},
