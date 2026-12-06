@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   sourceOf, classifyPath, relativeImports, libWorkflowIndex, fileVerdict, auditCommit, worst, newRows, summarize,
-  digestLine, digestLineWithCatchUp, hasAuditToday, needsFollowUp, cardBody, safeRunCommand, dayMinus, workflowScriptIndex, runMarker,
+  digestLine, digestLineWithCatchUp, hasAuditToday, needsFollowUp, cardBody, safeRunCommand, dayMinus, workflowScriptIndex, runMarker, shaLookbackStart,
 } from './landed-change-proof.mjs';
 import { isUsageOnlyOutput } from './usage-output.mjs';
 
@@ -297,4 +297,31 @@ test('noRunReason covers src, allowlisted-not-dispatched, failed safe run; cardB
   const row = (files) => ({ sha: 'a'.repeat(12), source: 'cloud', verdict: 'not_run', subject: 's', files });
   assert.match(cardBody([row([{ file: 'f.js', verdict: 'not_run', noRunReason: 'why-x' }])], { auditDay: 'd' }), /f\.js: why-x/);
   assert.match(cardBody([row([{ file: 'g.js', verdict: 'failed' }])], { auditDay: 'd' }), /n\/a/);
+});
+
+test('shaLookbackStart: a filed VERIFY never rots out of its own window (BRO-7796)', () => {
+  // Card filed 2026-11-18 over commits that landed 11-15..11-16; worked on 2026-12-06 (18 days later).
+  // The old fixed 14-day lookback started at 11-22, so every listed sha read "not found" and the card could never pass.
+  const start = shaLookbackStart('2026-12-06', ['2026-11-15', '2026-11-16']);
+  assert.ok(start <= '2026-11-15', `window starts ${start}, after the earliest named commit`);
+  assert.equal(start, '2026-11-14'); // one day of timezone slack
+  // Recent commits keep the 14-day floor; unresolvable shas are ignored; the window is capped at 60 days.
+  assert.equal(shaLookbackStart('2026-12-06', ['2026-12-03']), '2026-11-22');
+  assert.equal(shaLookbackStart('2026-12-06', [null, 'nope', undefined]), '2026-11-22');
+  assert.equal(shaLookbackStart('2026-12-06', ['2026-01-01']), dayMinus('2026-12-06', 60));
+  // Class guard: every card the audit files (commits landed 2..3 days before it) stays checkable for 50 days.
+  for (let lag = 0; lag <= 50; lag++) {
+    const filed = '2026-11-18';
+    const landed = [dayMinus(filed, 3), dayMinus(filed, 2)];
+    const later = new Date(Date.parse(`${filed}T00:00:00Z`) + lag * 864e5).toISOString().slice(0, 10);
+    assert.ok(shaLookbackStart(later, landed) <= landed[0], `VERIFY filed ${filed} rots ${lag} days later`);
+  }
+});
+
+test('CLI --sha path uses shaLookbackStart, not a fixed lookback (BRO-7796)', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../landed-change-proof-audit.js', import.meta.url), 'utf8');
+  assert.match(src, /lib\.shaLookbackStart\(/, 'the CLI must anchor --sha on the named commits');
+  assert.doesNotMatch(src, /dayMinus\(auditDay,\s*(?:14|16)\)/, 'a fixed 14/16-day --sha lookback is back: filed VERIFY lines rot after two weeks');
+  assert.match(src, /--filter=blob:none/, 'a shallow clone must be deepened blobless (a plain deepening fetch times out)');
 });
