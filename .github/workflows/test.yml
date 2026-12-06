@@ -2721,6 +2721,9 @@ on:
       # scripts/lib/*.test.mjs glob step. check-health-row-absent.js is the
       # safe-form acceptance probe those cards carry.
       - 'scripts/check-health-row-absent.js'
+      # BRO-8789: aged-gap acceptance probe for the Data freshness card; its test is
+      # tests/unit/check-freshness-gaps-aged.test.mjs.
+      - 'scripts/check-freshness-gaps-aged.js'
       # BRO-3889: generic sibling probe for non-health-check alert cards; its test is
       # tests/unit/check-alert-condition-absent.test.mjs.
       - 'scripts/check-alert-condition-absent.js'
