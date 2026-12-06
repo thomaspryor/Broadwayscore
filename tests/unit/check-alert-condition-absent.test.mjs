@@ -250,10 +250,35 @@ test('replay: only exact opening-night-<check>-<show> keys of listed checks are 
 test('replay: every listed check exists and emits exactly opening-night-<name>-<show.id>', () => {
   const { REPLAYABLE_OPENING_NIGHT_CHECKS } = require('../../scripts/check-alert-condition-absent.js');
   const checksDir = path.join(path.dirname(SCRIPT), 'lib', 'opening-night-checks');
-  for (const { name } of REPLAYABLE_OPENING_NIGHT_CHECKS) {
+  for (const { name, keyPrefix } of REPLAYABLE_OPENING_NIGHT_CHECKS) {
     const src = fs.readFileSync(path.join(checksDir, `${name}.check.js`), 'utf8');
     const keys = [...src.matchAll(/conditionKey:\s*`([^`]*)`/g)].map(m => m[1]);
     assert.ok(keys.length > 0, `${name} emits a conditionKey`);
-    for (const k of keys) assert.ok(k.startsWith(`opening-night-${name}-$`), `${name} key "${k}" must be opening-night-${name}-\${show.id}`);
+    if (keyPrefix) assert.ok(keys.includes(`${keyPrefix}\${show.id}`), `${name} emits the replayed key`);
+    else for (const k of keys) assert.ok(k.startsWith(`opening-night-${name}-$`), `${name} key "${k}" must be opening-night-${name}-\${show.id}`);
   }
+});
+
+test('short-text replay distinguishes short warnings from other violations', () => {
+  const { replayOpeningNightCheck } = require('../../scripts/check-alert-condition-absent.js');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'short-replay-'));
+  try {
+    const show = ugly();
+    const showDir = path.join(root, show.id);
+    fs.mkdirSync(showDir);
+    const url = 'https://example.com/review';
+    const env = { ALERT_REPLAY_SHOWS_PATH: path.join(root, 'shows.json'), ALERT_REPLAY_REVIEWS_PATH: path.join(root, 'reviews.json'), ALERT_REPLAY_REVIEW_TEXTS_DIR: root };
+    fs.writeFileSync(env.ALERT_REPLAY_SHOWS_PATH, JSON.stringify({ shows: [show] }));
+    fs.writeFileSync(env.ALERT_REPLAY_REVIEWS_PATH, JSON.stringify({ reviews: [{ showId: show.id, url }] }));
+    const file = path.join(showDir, 'review.json');
+    const key = `opening-night-fulltext-mentions-show:short:${show.id}`;
+    fs.writeFileSync(file, JSON.stringify({ url }));
+    assert.equal(replayOpeningNightCheck(key, env).code, 1);
+    fs.writeFileSync(file, JSON.stringify({ url, fullText: 'Unrelated production '.repeat(20) }));
+    assert.equal(replayOpeningNightCheck(key, env).code, 0);
+    fs.writeFileSync(file, JSON.stringify({ url, fullText: 'The Ugly One '.repeat(20) }));
+    assert.equal(replayOpeningNightCheck(key, env).code, 0);
+    fs.unlinkSync(file);
+    assert.equal(replayOpeningNightCheck(key, env), null, 'missing source falls back to the ledger');
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });

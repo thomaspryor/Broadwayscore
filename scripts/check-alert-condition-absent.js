@@ -67,6 +67,7 @@ const QUIET_WINDOW_H = 168;
 // needsReviewTexts: an ok verdict means something only if the show's own
 // review-texts dir was read, unless a `settledBy` flag short-circuits the check.
 const REPLAYABLE_OPENING_NIGHT_CHECKS = [
+  { name: 'fulltext-mentions-show', keyPrefix: 'opening-night-fulltext-mentions-show:short:', shortWarnings: true, needsReviewTexts: true, load: () => require('./lib/opening-night-checks/fulltext-mentions-show.check.js') },
   { name: 'revival-unverified', needsReviewTexts: true, settledBy: ['isRevival', 'revivalVerifiedNot'], load: () => require('./lib/opening-night-checks/revival-unverified.check.js') },
   { name: 'placeholder-synopsis', load: () => require('./lib/opening-night-checks/placeholder-synopsis.check.js') },
   { name: 'stale-upcoming-tag', load: () => require('./lib/opening-night-checks/stale-upcoming-tag.check.js') },
@@ -78,7 +79,7 @@ const REPLAYABLE_OPENING_NIGHT_CHECKS = [
 
 function replayTarget(key) {
   for (const c of REPLAYABLE_OPENING_NIGHT_CHECKS) {
-    const prefix = `opening-night-${c.name}-`;
+    const prefix = c.keyPrefix || `opening-night-${c.name}-`;
     if (key.startsWith(prefix) && key.length > prefix.length) return { ...c, showId: key.slice(prefix.length) };
   }
   return null;
@@ -140,6 +141,20 @@ function replayOpeningNightCheck(key, env = process.env) {
     try { present = !!reviewTextsRoot && fs.existsSync(path.join(reviewTextsRoot, show.id)); } catch { present = false; }
     if (!present) return null;
   }
+  if (target.shortWarnings) {
+    // A partial corpus must not turn a live short-text alert into a pass.
+    const urls = (reviewsDoc[show.id] || []).map(r => r.url).filter(Boolean);
+    if (!urls.length) return null;
+    try {
+      const dir = path.join(reviewTextsRoot, show.id);
+      const present = new Set();
+      for (const file of fs.readdirSync(dir).filter(f => f.endsWith('.json'))) {
+        const data = readJson(path.join(dir, file));
+        if (data.url) present.add(data.url);
+      }
+      if (urls.some(url => !present.has(url))) return null;
+    } catch { return null; }
+  }
   let result;
   try {
     const mod = target.load();
@@ -148,6 +163,13 @@ function replayOpeningNightCheck(key, env = process.env) {
     return null;
   }
   if (!result || typeof result.then === 'function' || typeof result.ok !== 'boolean') return null;
+  if (target.shortWarnings) {
+    if (!result.ok && !result.details) return null;
+    const warnings = result.details && result.details.shortWarnings;
+    if (!result.ok && !Array.isArray(warnings)) return null;
+    if (warnings && warnings.length) return { code: 1, message: `FAIL: "${key}" still firing — re-ran the ${target.name} check on ${show.id}: ${warnings.length} short review(s)` };
+    return { code: 0, message: `PASS: "${key}" not firing — re-ran the ${target.name} check on ${show.id} against current data` };
+  }
   const emitted = result.details && result.details.remediation && result.details.remediation.conditionKey;
   if (!result.ok && (!emitted || emitted === key)) {
     return { code: 1, message: `FAIL: "${key}" still firing — re-ran the ${target.name} check on ${show.id}: ${result.message}` };

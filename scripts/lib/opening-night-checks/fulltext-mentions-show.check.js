@@ -62,6 +62,17 @@ function run(show, context) {
     // need explicit isPreviewPlaceholder/isFullReview=false to be waived.
     if (!haystack || haystack.length < 80) {
       if (data.isPreviewPlaceholder === true || data.isFullReview === false) continue;
+      // A URL collision can leave an excluded stub beside the shipped source.
+      // Only skip it when that source and its shipped outlet are both known.
+      if (typeof data.duplicateOf === 'string' && path.basename(data.duplicateOf) === data.duplicateOf && data.duplicateOf !== filename) {
+        try {
+          const target = JSON.parse(fs.readFileSync(path.join(showDir, data.duplicateOf), 'utf8'));
+          const rows = context.reviewsDoc[show.id] || [];
+          if (!target.duplicateOf && target.url === data.url && target.outletId && data.outletId !== target.outletId
+              && rows.some(r => r.url === data.url && r.outletId === target.outletId)
+              && !rows.some(r => r.url === data.url && r.outletId === data.outletId)) continue;
+        } catch { /* Keep warning if the reference cannot be verified. */ }
+      }
       shortWarnings.push({
         filename,
         url: data.url,
