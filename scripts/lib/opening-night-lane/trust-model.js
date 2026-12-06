@@ -1,5 +1,5 @@
 'use strict';
-const { outletDisplayName } = require('../review-completeness');
+const { outletDisplayName } = require('../outlet-display-name'); // BRO-8852: not review-completeness (its rebuild require drags data/ into the detect route)
 /**
  * Trust model for the opening-night lane's review files (BRO-4782, epic BRO-4210; design:
  * docs/opening-night-autonomy-review-2026-09-28.md section 6, "Trust model for the night").
