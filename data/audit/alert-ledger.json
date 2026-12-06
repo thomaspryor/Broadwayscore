@@ -19533,7 +19533,7 @@
       "title": "Roundup gaps: 7 listed review(s) not captured across 4 show(s)",
       "firstSeen": "2026-10-16T17:15:04.341Z",
       "incidentOpenedAt": "2026-10-16T17:15:04.341Z",
-      "lastSeen": "2026-12-06T14:48:14.185Z",
+      "lastSeen": "2026-12-06T16:05:07.620Z",
       "lastNotifiedAt": "2026-12-06T06:00:33.213Z",
       "lastSurfacedAt": null,
       "notifyCount": 91,
@@ -19562,7 +19562,7 @@
         "pinocchio-globe-off-west-end-2026",
         "a-christmas-carol-off-broadway-2026"
       ],
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "land:land/bro-5478-land-hold-doc": {
       "status": "resolved",
@@ -53983,7 +53983,7 @@
       "resolveReason": "audit-dependencies: no longer reported"
     },
     "review-gap:opening-window:the-good-thief-off-broadway-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Review gap — \"The Good Thief\" missing 1 cited review(s)",
       "firstSeen": "2026-12-02T00:46:54.643Z",
@@ -53994,7 +53994,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 10
+      "silentRefires": 10,
+      "resolvedAt": "2026-12-06T16:05:07.437Z",
+      "resolveReason": "review-gap: no uncollected cited reviews on the latest audit, only SERP-census gaps, or show id retired"
     },
     "opening-night-placeholder-synopsis-to-the-playground-off-broadway-2026": {
       "status": "open",
@@ -55513,13 +55515,13 @@
       "title": "Review gap — \"Lear\" missing 3 cited review(s)",
       "firstSeen": "2026-12-05T16:36:40.287Z",
       "incidentOpenedAt": "2026-12-05T16:36:40.287Z",
-      "lastSeen": "2026-12-06T14:48:14.089Z",
+      "lastSeen": "2026-12-06T16:05:07.527Z",
       "lastNotifiedAt": "2026-12-06T13:10:42.837Z",
       "lastSurfacedAt": "2026-12-06T13:10:42.837Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/job/linear-BRO-8808-mxanti3n": {
       "status": "open",
@@ -55567,13 +55569,12 @@
       "title": "Review gap — \"A Christmas Carol\" missing 1 cited review(s)",
       "firstSeen": "2026-12-05T19:11:45.300Z",
       "incidentOpenedAt": "2026-12-05T19:11:45.300Z",
-      "lastSeen": "2026-12-06T14:48:14.054Z",
-      "lastNotifiedAt": "2026-12-05T19:11:45.300Z",
-      "lastSurfacedAt": "2026-12-05T19:11:45.300Z",
-      "notifyCount": 1,
+      "lastSeen": "2026-12-06T16:05:07.478Z",
+      "lastNotifiedAt": "2026-12-06T16:05:07.478Z",
+      "lastSurfacedAt": "2026-12-06T16:05:07.478Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 14
+      "linearIdentifier": null
     },
     "land:land/job/linear-BRO-8815-mxatfmcq": {
       "status": "resolved",
