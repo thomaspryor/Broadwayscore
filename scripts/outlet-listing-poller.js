@@ -142,6 +142,9 @@ const SKIP_OUTLETS = new Set(['broadwayworld', 'london-box-office', 'loureviews'
 // Theater Scene review paths: .net /plays|musicals/..., .com /reviews/<slug>/ (BRO-7435). Exported for the class guard.
 const THEATER_SCENE_URL_FILTER = /\/(plays|musicals|reviews)\//;
 
+// Squarespace feeds cap at 20 posts; ?page=N walks back (BRO-8828). Use for any busy Squarespace review feed.
+const squarespaceDeepPages = (feedUrl, pages = [2, 3, 4]) => pages.map(n => `${feedUrl}&page=${n}`);
+const WEBF_DEEP_PAGES = squarespaceDeepPages('https://www.westendbestfriend.co.uk/news?format=rss');
 const OUTLET_STRATEGY_CONFIG = {
   // RSS strategies
   guardian:            { strategy: 'rss', url: 'https://www.theguardian.com/stage/rss' },
@@ -273,14 +276,17 @@ const OUTLET_STRATEGY_CONFIG = {
   'firstnightmagazine':      { strategy: 'rss', url: 'https://firstnightmagazine.com/feed/' },
   'london-unattached':       { strategy: 'rss', url: 'https://www.london-unattached.com/feed/' },
   // Squarespace: /news is the review collection (the probe's first hit was /shop)
-  'west-end-best-friend':    { strategy: 'rss', url: 'https://www.westendbestfriend.co.uk/news?format=rss', urlFilter: /review/i },
+  // BRO-8828: the Squarespace feed holds only the latest 20 posts (~3 days at ~7 posts/day), so The Lives of
+  // Others, Cranford and Lear scrolled off before a poll saw them (all arrived days later via audit-aggregator-gap).
+  // ?page=2..4 reach back ~11 days; extraUrls dedupes by url and a dead page never fails the primary read.
+  'west-end-best-friend':    { strategy: 'rss', url: 'https://www.westendbestfriend.co.uk/news?format=rss', extraUrls: WEBF_DEEP_PAGES, urlFilter: /review/i },
   'all-that-dazzles-uk':     { strategy: 'rss', url: 'https://www.allthatdazzles.co.uk/blog-feed.xml' },
   'plays-international':     { strategy: 'rss', url: 'https://playsinternational.org.uk/feed/' },
   theupcoming:               { strategy: 'rss', url: 'https://www.theupcoming.co.uk/feed/' },
   // BRO-8216: Theatre and Tonic (Squarespace, live on the .co.uk alias) posts press-night reviews
   // 0-6 days late and SERP never surfaced them (Desire Under the Elms, Eurotrash, A Homo Alone 2).
   // /blog?format=rss lists every review; urlFilter keeps reviews only (interviews/features dropped).
-  theatreandtonic:           { strategy: 'rss', url: 'https://theatreandtonic.co.uk/blog?format=rss', urlFilter: /review/i },
+  theatreandtonic:           { strategy: 'rss', url: 'https://theatreandtonic.co.uk/blog?format=rss', extraUrls: squarespaceDeepPages('https://theatreandtonic.co.uk/blog?format=rss'), urlFilter: /review/i }, // BRO-8828: 20 items = 1.5 days, read ?page=2..4
   // BRO-8509: London Living Large (Blogger) posts press-night reviews days late and SERP never
   // surfaced them (Desire Under the Elms, Eurotrash, The Afronauts all arrived via audit-aggregator-gap).
   // The Blogger Atom feed lists every post with the show and star rating in the title.
