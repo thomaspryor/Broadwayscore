@@ -81,18 +81,39 @@ function recoverableQuote(data, showTitle, showStatus, exclusion) {
   return q ? decodeHtmlEntities(q) : null;
 }
 
-// Per-file timestamps a writer stamps when it adds what selectBestExcerpt reads
-// (fullText, llmScore, aggregator excerpts). BRO-6201: a file ingested or scored
-// after the rebuild's review-texts scan is lag the next rebuild fills, not the
-// BRO-5798 wiring gap the live-data test exists to catch (every 2026-10-28/29
-// red was this: WOS posts and a Time Out file scored minutes after the scan).
-const FILE_CHANGE_STAMPS = [
-  (d) => d.llmMetadata && d.llmMetadata.scoredAt,
-  (d) => d.textFetchedAt,
-  (d) => d.firstSeenAt,
-  (d) => d.addedAt,
-  (d) => d.scoreRecoveredAt,
-];
+// BRO-6201: a file ingested, scored or rewritten after the rebuild's
+// review-texts scan is lag the next rebuild fills, not the BRO-5798 wiring gap
+// the live-data test exists to catch.
+//
+// BRO-7505: this used to be a hand-kept list of 5 stamp fields (scoredAt,
+// textFetchedAt, firstSeenAt, addedAt, scoreRecoveredAt). Every writer that
+// stamped a different field turned rebuild lag into a red live-data test and a
+// new card: the walled-page meta collector (walledPageMetaAt, the 2026-11-24
+// Little Mermaid / The Stage case) and the multi-show re-trim
+// (multiShowSplitProcessed / rescoreFlaggedAt, the 2026-11-25 Meteor Shower /
+// Theater Life case). So any full ISO datetime anywhere in the file counts. A
+// date-only value (publishDate "2026-11-30") does not, and a stamp later than
+// now (a scheduled retry time) is ignored, so the exemption ends when the next
+// rebuild's scan passes it.
+const ISO_DATETIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+const CLOCK_SKEW_MS = 5 * 60 * 1000;
+
+function latestFileStamp(data, nowMs) {
+  let latest = -Infinity;
+  const ceiling = nowMs + CLOCK_SKEW_MS;
+  (function walk(v, depth) {
+    if (depth > 6 || v == null) return;
+    if (typeof v === 'string') {
+      if (!ISO_DATETIME_RE.test(v)) return;
+      const t = Date.parse(v);
+      if (Number.isFinite(t) && t <= ceiling && t > latest) latest = t;
+      return;
+    }
+    if (typeof v !== 'object') return;
+    for (const child of Array.isArray(v) ? v : Object.values(v)) walk(child, depth + 1);
+  })(data, 0);
+  return latest;
+}
 
 /**
  * True when this review-texts file changed after the rebuild that produced
@@ -100,13 +121,10 @@ const FILE_CHANGE_STAMPS = [
  * or unparseable scan time returns false, so the check never goes quiet on a
  * reviews.json that lacks the stamp.
  */
-function changedSinceRebuildScan(data, reviewTextsScannedAt) {
+function changedSinceRebuildScan(data, reviewTextsScannedAt, nowMs = Date.now()) {
   const scanned = Date.parse(reviewTextsScannedAt || '');
   if (!data || !Number.isFinite(scanned)) return false;
-  return FILE_CHANGE_STAMPS.some((get) => {
-    const t = Date.parse(get(data) || '');
-    return Number.isFinite(t) && t > scanned;
-  });
+  return latestFileStamp(data, nowMs) > scanned;
 }
 
 function main() {

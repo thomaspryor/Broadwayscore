@@ -154,6 +154,40 @@ test('BRO-6201: changedSinceRebuildScan separates rebuild lag from a wiring gap'
   assert.equal(changedSinceRebuildScan({ firstSeenAt: '2099-01-01T00:00:00Z' }, 'not a date'), false);
 });
 
+// BRO-7505: the lag exemption must not depend on which field a writer stamps. Both post-fix
+// recurrences (BRO-8318) were real files rewritten after the scan under stamp names the old
+// 5-field list did not know; the next rebuild filled both.
+test('BRO-7505: changedSinceRebuildScan sees a post-scan rewrite whatever field it stamps', () => {
+  const { changedSinceRebuildScan } = require('../../scripts/backfill-missing-pullquotes.js');
+  const now = Date.parse('2026-11-26T00:00:00Z');
+  // 2026-11-24 the-little-mermaid-bristol-old-vic-regional-2025/thestage--ben-kulvichit.json:
+  // the walled-page collector added outletStandfirst after the 15:29 rebuild.
+  const mermaid = {
+    textFetchedAt: '2026-01-10T00:00:00Z',
+    wrongProductionAutoClearedAt: '2026-11-24',
+    outletStandfirst: 'Music and circus drive a fairytale given an ecological update',
+    walledPageMetaAt: '2026-11-24T20:02:21.772Z',
+  };
+  assert.equal(changedSinceRebuildScan(mermaid, '2026-11-24T15:25:00Z', now), true);
+  // 2026-11-25 meteor-shower-2017/theater-life--david-sheward.json: multi-show re-trim after the
+  // 07:01 rebuild; its stamps are top-level and nested (contentVerification).
+  const meteor = {
+    textFetchedAt: '2026-11-25T06:24:20.088Z',
+    multiShowSplitProcessed: '2026-11-25T07:02:59.142Z',
+    contentVerification: { staleWholePostVerdictAt: '2026-11-25T07:02:59.142Z' },
+  };
+  assert.equal(changedSinceRebuildScan(meteor, '2026-11-25T07:00:00Z', now), true);
+  assert.equal(changedSinceRebuildScan({ contentVerification: { someFutureWriterAt: '2026-11-25T07:02:59Z' } }, '2026-11-25T07:00:00Z', now), true);
+  // Unchanged since the scan: still a real gap.
+  assert.equal(changedSinceRebuildScan(mermaid, '2026-11-24T21:00:00Z', now), false);
+  // A date-only value (publishDate) is not a change stamp.
+  assert.equal(changedSinceRebuildScan({ publishDate: '2026-11-30' }, '2026-11-24T21:00:00Z', now), false);
+  // A stamp in the future (a scheduled retry) cannot hold the exemption open.
+  assert.equal(changedSinceRebuildScan({ nextRetryAt: '2026-12-25T00:00:00Z' }, '2026-11-24T21:00:00Z', now), false);
+  // Text that merely starts with a datetime inside fullText-like prose does not match mid-string.
+  assert.equal(changedSinceRebuildScan({ fullText: 'Reviewed 2026-11-25T08:00:00Z by ...' }, '2026-11-25T07:00:00Z', now), false);
+});
+
 // BRO-7127: garbageFullText quarantined as another show's article is never recovered into fullText.
 test('BRO-7127: applyScoreRelevantMigrations does not recover a "Cross-show duplicate" garbageFullText', () => {
   const { applyScoreRelevantMigrations } = require('../../scripts/lib/rebuild-helpers');
