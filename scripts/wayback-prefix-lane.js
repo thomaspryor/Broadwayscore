@@ -32,5 +32,8 @@ async function main() {
   return stats.stopped === 'archive_auth_required' ? 2 : 0;
 }
 
-if (require.main === module) main().then((c) => process.exit(c), (e) => { console.error(`wayback-prefix-lane: ${e.stack || e}`); process.exit(1); });
+if (require.main === module) {
+  const { exitFlushed } = require('./lib/exit-flushed');
+  main().then((c) => exitFlushed(c), (e) => { console.error(`wayback-prefix-lane: ${e.stack || e}`); exitFlushed(1); });
+}
 module.exports = { main };
