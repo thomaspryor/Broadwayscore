@@ -1,0 +1,49 @@
+name: Show-refresh deploy skip flag
+
+# BRO-8056 step 4. Turns the deploy gate's show-refresh skip (should-deploy-gate.js,
+# BRO-8397) on or off by setting/deleting ONE repo variable:
+# DEPLOY_SHOW_REFRESH_SKIP_ENABLED. The variables API is not reachable from cloud
+# sessions, so this is the only path. Narrow on purpose: no free-form name/value.
+# Off switch without this workflow: repo variable DEPLOY_SHOW_REFRESH_SKIP_DISABLED=true.
+# REVIEW_TEXTS_TOKEN must hold Variables:write (opening-night-express relies on it too).
+# hygiene-notify-ok: manual one-shot toggle; the run's own red X is the signal.
+
+on:
+  workflow_dispatch:
+    inputs:
+      state:
+        description: 'enable = set DEPLOY_SHOW_REFRESH_SKIP_ENABLED=true; disable = delete it'
+        type: choice
+        options: ['enable', 'disable']
+        required: true
+        default: 'enable'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: show-refresh-skip-flag
+  cancel-in-progress: false
+
+jobs:
+  toggle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Set or delete the variable
+        env:
+          GH_TOKEN: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+          STATE: ${{ inputs.state }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          NAME=DEPLOY_SHOW_REFRESH_SKIP_ENABLED
+          if [ "$STATE" = "enable" ]; then
+            gh variable set "$NAME" --repo "$REPO" --body true
+          else
+            gh variable delete "$NAME" --repo "$REPO" || echo "$NAME was not set"
+          fi
+          NOW=$(gh variable list --repo "$REPO" --json name,value --jq ".[] | select(.name==\"$NAME\") | .value")
+          echo "$NAME now: '${NOW}'" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$STATE" = "enable" ] && [ "$NOW" != "true" ]; then echo "::error::variable not set"; exit 1; fi
+          if [ "$STATE" = "disable" ] && [ -n "$NOW" ]; then echo "::error::variable still set"; exit 1; fi
