@@ -278,6 +278,8 @@ async function demoteOldProductionGaps(candidates, show, publishDateOf, reasonOf
   let fetched = 0;
   for (const c of Array.isArray(candidates) ? candidates : []) {
     if (c.state !== 'gap') { out.push(c); continue; }
+    // BRO-8830: the daily recheck must not pay for the same page read every day; a gap already checked stays checked.
+    if (c.oldProductionCheckedAt) { out.push(c); continue; }
     let reason = null;
     let date = null;
     if (fetched >= maxFetches) { out.push(c); continue; } // paid fetch chain: bounded per call, an unchecked gap stays a gap
@@ -289,7 +291,7 @@ async function demoteOldProductionGaps(candidates, show, publishDateOf, reasonOf
     } catch (e) { reason = null; console.warn(`  [probe] old-production check could not read ${c.url}: ${e && e.message} (kept as a gap)`); }
     out.push(reason
       ? { url: c.url, state: 'excluded', reason: `old-production: ${reason} (page dated ${date}, ingest refuses it)` }
-      : c);
+      : (date ? { ...c, oldProductionCheckedAt: new Date().toISOString() } : c));
   }
   return out;
 }
@@ -502,10 +504,34 @@ function planGapIngests(rows, { maxShows = AUTO_INGEST_MAX_SHOWS, maxUrls = AUTO
     // out so the health row names it at once (a new outlet needs registering by a person).
     const urls = outletOf ? open.filter(u => outletOf(u)) : open;
     const unresolved = outletOf ? open.filter(u => !outletOf(u)) : [];
+    // Only shows with something to send count toward the cap: a show whose gaps are all
+    // unknown-outlet must not starve a later show's sendable URLs (ship-check).
+    const sending = plan.filter(p => p.urls.length).length;
+    if (urls.length && sending >= maxShows) continue;
     if (urls.length || unresolved.length) plan.push({ showId: r.showId, urls: urls.slice(0, maxUrls), unresolved });
-    if (plan.length >= maxShows) break;
   }
   return plan;
+}
+
+/**
+ * Carry dispatch/check stamps from the previous report onto a fresh run's
+ * candidates (same URL). Without this the weekly SERP run rebuilt every
+ * candidate unstamped, so a URL ingest had refused was re-sent each Monday and
+ * its 48h grace restarted: the health row never warned on it (ship-check).
+ */
+function carryStamps(rows, prevRows) {
+  const prev = new Map();
+  for (const r of Array.isArray(prevRows) ? prevRows : []) {
+    for (const c of r.candidates || []) if (c && (c.ingestDispatchedAt || c.oldProductionCheckedAt)) prev.set(`${r.showId} ${c.url}`, c);
+  }
+  return (rows || []).map(r => ({
+    ...r,
+    candidates: (r.candidates || []).map(c => {
+      const p = c.state === 'gap' ? prev.get(`${r.showId} ${c.url}`) : null;
+      if (!p) return c;
+      return { ...c, ...(p.ingestDispatchedAt ? { ingestDispatchedAt: p.ingestDispatchedAt } : {}), ...(p.oldProductionCheckedAt ? { oldProductionCheckedAt: p.oldProductionCheckedAt } : {}) };
+    }),
+  }));
 }
 
 /** Stamp the dispatch time on the gap candidates of a dispatched show (returns new rows). */
@@ -577,6 +603,7 @@ module.exports = {
   onDiskUnavailable,
   AUTO_INGEST_GRACE_HOURS,
   planGapIngests,
+  carryStamps,
   markIngestDispatched,
   reclassifyGaps,
   unhandledGaps,

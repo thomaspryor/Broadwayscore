@@ -131,6 +131,9 @@ jobs:
           # pipefail: without it the step takes tee's exit code, so a refused
           # (keyless) or crashed probe still shows green (BRO-4139 review).
           set -o pipefail
+          # BRO-8830: the auto-ingest lane check reads the local lease file; refresh it first
+          # (same call ingest-urls.yml makes). A failed sync is not fatal: ingest-urls re-checks.
+          node scripts/opening-night-lease.js sync || echo "::warning::opening-night lease sync failed; lane check uses the checked-out file"
           if [ "$PROBE_SCHEDULE" = "40 13 * * *" ]; then
             if [ "$ADVERSARIAL_PROBE_DISABLED" = "1" ] || [ "$ADVERSARIAL_PROBE_DISABLED" = "true" ]; then
               echo "ADVERSARIAL_PROBE_DISABLED is set — skipping the daily recheck."; exit 0

@@ -61,7 +61,7 @@ const { classifyReviewUrl } = require('./lib/non-review-url-patterns');
 const isReviewUrl = (u) => classifyReviewUrl(u).ok;
 const { isIncludableForRebuild, explainExclusion, oldProductionReviewReason } = require('./lib/review-guards');
 const { classifySample } = require('./lib/census-recall.js');
-const { DEFAULT_SAMPLE, DEFAULT_DAYS, pickSample, classifyCandidate, demoteDeadGaps, demoteOldProductionGaps, publishDateOfUrl, httpStatusOf, summarizeShow, summarizeRun, evaluateAcceptance, planGapIngests, markIngestDispatched, reclassifyGaps, listGaps } = require('./lib/coverage-adversarial-probe.js');
+const { DEFAULT_SAMPLE, DEFAULT_DAYS, pickSample, classifyCandidate, demoteDeadGaps, demoteOldProductionGaps, publishDateOfUrl, httpStatusOf, summarizeShow, summarizeRun, evaluateAcceptance, planGapIngests, markIngestDispatched, reclassifyGaps, listGaps, carryStamps } = require('./lib/coverage-adversarial-probe.js');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { loadEnv } = require('./lib/load-env.js');
 const { serpCensusPreflight } = require('./lib/serp-census-preflight.js');
@@ -267,7 +267,7 @@ async function main() {
       const show = allShows.find(s => s.id === row.showId);
       if (show) row.candidates = await demoteOldProductionGaps(row.candidates, show, publishDateOfUrl, oldProductionReviewReason);
     }
-    if (hasFlag('auto-ingest')) {
+    if (hasFlag('auto-ingest') && summarizeRun(prev.shows || []).verdict === 'gaps-found') {
       const ai = autoIngestGaps(prev.shows || []);
       prev.shows = ai.rows;
       prev.autoIngest = ai.record;
@@ -373,8 +373,13 @@ async function main() {
     console.log('');
   }
 
+  // Same URL seen last time keeps its dispatch/check stamps (never re-sent, grace not restarted).
+  try { rows = carryStamps(rows, JSON.parse(fs.readFileSync(outPath, 'utf8')).shows); } catch { /* no previous report */ }
+
   let autoIngest = null;
-  if (hasFlag('auto-ingest')) {
+  // Only repair from a run whose evidence is valid: a missing corpus or a SERP outage makes
+  // known URLs look missing, and summarizeRun() reports that run inconclusive (ship-check).
+  if (hasFlag('auto-ingest') && summarizeRun(rows).verdict === 'gaps-found') {
     const ai = autoIngestGaps(rows);
     rows = ai.rows;
     autoIngest = ai.record;

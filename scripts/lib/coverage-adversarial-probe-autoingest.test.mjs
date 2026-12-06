@@ -70,3 +70,32 @@ test('unhandledGaps / listGaps', () => {
   assert.deepEqual(open.map(g => g.url), ['https://known.example/r1', 'https://unknown.example/r2', 'https://known.example/r3']);
   assert.equal(unhandledGaps([{ url: 'u', ingestDispatchedAt: '2026-12-06T00:00:00Z' }], { nowMs: now }).length, 0);
 });
+
+const { carryStamps, demoteOldProductionGaps } = require('./coverage-adversarial-probe.js');
+
+test('carryStamps: a refused URL seen again keeps its first dispatch time (no weekly re-send, no grace restart)', () => {
+  const prev = [{ showId: 's1', candidates: [{ url: 'u1', state: 'gap', ingestDispatchedAt: 'T0', oldProductionCheckedAt: 'C0' }] }];
+  const fresh = [{ showId: 's1', sampleState: 'measured', candidates: [{ url: 'u1', state: 'gap', reason: null }, { url: 'u2', state: 'gap', reason: null }] }];
+  const out = carryStamps(fresh, prev);
+  assert.equal(out[0].candidates[0].ingestDispatchedAt, 'T0');
+  assert.equal(out[0].candidates[0].oldProductionCheckedAt, 'C0');
+  assert.equal(out[0].candidates[1].ingestDispatchedAt, undefined);
+  assert.deepEqual(planGapIngests(out, { outletOf: () => ({}) }), [{ showId: 's1', urls: ['u2'], unresolved: [] }]);
+});
+
+test('demoteOldProductionGaps: a dated gap is fetched once, then skipped on the next daily recheck', async () => {
+  let fetches = 0;
+  const dateOf = async () => { fetches++; return '2026-11-20'; };
+  const first = await demoteOldProductionGaps([{ url: 'u', state: 'gap', reason: null }], { id: 's' }, dateOf, () => null);
+  assert.equal(first[0].state, 'gap');
+  assert.ok(first[0].oldProductionCheckedAt);
+  await demoteOldProductionGaps(first, { id: 's' }, dateOf, () => null);
+  assert.equal(fetches, 1);
+});
+
+test('planGapIngests: unknown-outlet-only shows do not use up the show cap', () => {
+  const rows5 = ['a', 'b', 'c', 'd'].map(id => ({ showId: id, candidates: [{ url: `https://unknown.example/${id}`, state: 'gap' }] }))
+    .concat([{ showId: 'e', candidates: [{ url: 'https://known.example/e', state: 'gap' }] }]);
+  const plan = planGapIngests(rows5, { outletOf, maxShows: 1 });
+  assert.deepEqual(plan.filter(p => p.urls.length).map(p => p.showId), ['e']);
+});
