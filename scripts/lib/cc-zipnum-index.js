@@ -21,6 +21,7 @@ const zlib = require('zlib');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const { tryAcquireFileLock } = require('./file-lock');
 
 const DATA_BASE = 'https://data.commoncrawl.org';
 const CHUNK = 65536;
@@ -210,10 +211,8 @@ async function ensureClusterIdx(collection, { idxDir = DEFAULT_IDX_DIR, fetchImp
   fs.mkdirSync(idxDir, { recursive: true });
   const t0 = Date.now();
   while (!have()) {
-    let fd = null;
-    try { fd = fs.openSync(lock, 'wx'); } catch (e) {
-      if (e.code !== 'EEXIST') return null;
-      try { if (Date.now() - fs.statSync(lock).mtimeMs > IDX_LOCK_STALE_MS) { fs.unlinkSync(lock); continue; } } catch { /* released */ }
+    const release = tryAcquireFileLock(lock, { staleMs: 0, abandonedMs: IDX_LOCK_STALE_MS });
+    if (!release) {
       if (Date.now() - t0 > waitMs) return null;
       await new Promise((r) => setTimeout(r, pollMs));
       continue;
@@ -238,7 +237,7 @@ async function ensureClusterIdx(collection, { idxDir = DEFAULT_IDX_DIR, fetchImp
       fs.renameSync(part, final);
       return final;
     } catch { try { fs.unlinkSync(part); } catch { /* */ } return null; } finally {
-      clearInterval(beat); try { fs.closeSync(fd); } catch { /* */ } try { fs.unlinkSync(lock); } catch { /* */ }
+      clearInterval(beat); release();
     }
   }
   return final;

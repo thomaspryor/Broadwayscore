@@ -9,13 +9,14 @@
  * backoff (60s doubling to 15 min) that every process honors.
  *
  * State per host: <dir>/<host>.json {nextSlotMs, backoffUntilMs, backoffMs}, guarded by an O_EXCL lock file
- * (<host>.lock, held for milliseconds, never across a sleep; a lock older than 5s is a dead holder's and is stolen).
+ * (<host>.lock via file-lock.js, held for milliseconds, never across a sleep; a lock older than 5s is abandoned and claimed in place).
  * A failure that hits an archive host is typed kind 'rate_limited' (status 429): never down, never blocked_us,
  * never counted by gap-route-exhaustion.
  */
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { tryAcquireFileLock } = require('./file-lock');
 
 const WAYBACK = 'web.archive.org';
 const CC_DATA = 'data.commoncrawl.org';
@@ -56,14 +57,13 @@ async function withState(host, fn, { dir = stateDir(), sleep = defaultSleep, now
   const lock = path.join(dir, `${host}.lock`);
   const file = path.join(dir, `${host}.json`);
   const t0 = now();
-  let fd = null;
+  let release = null;
   for (;;) {
-    try { fd = fs.openSync(lock, 'wx'); break; } catch (e) {
-      if (e.code !== 'EEXIST') throw e;
-      try { if (Date.now() - fs.statSync(lock).mtimeMs > LOCK_STALE_MS) { fs.unlinkSync(lock); continue; } } catch { /* holder released: retry */ }
-      if (now() - t0 > LOCK_WAIT_MS) throw new Error(`archive-rate lock busy for ${host}`);
-      await sleep(5 + Math.floor(Math.random() * 20));
-    }
+    // file-lock.js: stale locks are claimed in place under a steal gate (never unlink-then-wx), release checks ownership.
+    release = tryAcquireFileLock(lock, { staleMs: 1000, abandonedMs: LOCK_STALE_MS });
+    if (release) break;
+    if (now() - t0 > LOCK_WAIT_MS) throw new Error(`archive-rate lock busy for ${host}`);
+    await sleep(5 + Math.floor(Math.random() * 20));
   }
   try {
     let state = {};
@@ -71,7 +71,7 @@ async function withState(host, fn, { dir = stateDir(), sleep = defaultSleep, now
     const [next, out] = fn({ nextSlotMs: 0, backoffUntilMs: 0, backoffMs: 0, ...state });
     if (next) { const tmp = `${file}.${process.pid}.part`; fs.writeFileSync(tmp, JSON.stringify(next)); fs.renameSync(tmp, file); }
     return out;
-  } finally { try { fs.closeSync(fd); } catch { /* */ } try { fs.unlinkSync(lock); } catch { /* */ } }
+  } finally { release(); }
 }
 
 /** An Error typed as the shared limiter pausing us (kind rate_limited, status 429). */
