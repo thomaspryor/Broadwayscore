@@ -33,7 +33,7 @@ import path from 'path';
 import { isDeepStrictEqual } from 'util';
 import { computeOneShow } from '../src/lib/compute-one-show';
 import type { RawShow, RawReview, RawAudience, RawBuzzThread } from '../src/lib/engine';
-import { computeShowStates } from './lib/show-refresh/compute-show-states';
+import { computeShowStates, loadVersionedImagePath } from './lib/show-refresh/compute-show-states';
 
 /* eslint-disable @typescript-eslint/no-require-imports */
 const { planPublish, OUTCOMES, DEFAULT_CAP } = require('./lib/show-refresh/publish-plan');
@@ -308,6 +308,9 @@ export async function main(argv = process.argv.slice(2), env: NodeJS.ProcessEnv 
   const now = m.buildInstant;
   const dataDir = path.join(ROOT, 'data');
 
+  // Before data-core loads src/lib/versioned-image-path (it reads the gitignored
+  // images map once, at its first require).
+  const versionedImagePath = loadVersionedImagePath();
   const tHeal = Date.now();
   const { showsData, healChanged } = healedHeadShows(dataDir, m.buildDate);
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -347,8 +350,6 @@ export async function main(argv = process.argv.slice(2), env: NodeJS.ProcessEnv 
 
   let parity: { mode: string; checked: number; diffs: number; diffIds: string[]; errors: Record<string, string> } | null = null;
   if (args.parity) {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { versionedImagePath } = require('../src/lib/versioned-image-path');
     const ids = args.parity === 'all'
       ? states.order.filter((id) => states.perShow[id].slice && !states.perShow[id].held)
       : plan.targets.map((t: { id: string }) => t.id);
