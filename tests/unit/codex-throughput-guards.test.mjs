@@ -126,3 +126,13 @@ test('BRO-8838: a parked no-change card is counted once in the run summary (BRO-
   const rest = src.slice(start + 1, src.indexOf('crashReason = e && e.message', start));
   assert.doesNotMatch(rest, /stats\.bounced\.push/, 'no second bounce count on the park path');
 });
+
+test('BRO-8838: a card that deletes workflow files goes to the Claude lane (BRO-8728 cost a Codex slot)', () => {
+  const fit = (title, description) => R.codexCardFit({ title, description, verify: 'node --test tests/unit/x.test.mjs', canDispatch: true });
+  // BRO-8728's own wording, 2026-12-06: Codex found it may not touch workflows and parked it.
+  assert.equal(fit('BSC Daily: Workflow coverage: never-run', 'DECISION NEEDED: Which two never-run automation jobs should be kept when the other five are deleted?').skip, 'workflow-edit');
+  assert.equal(fit('Retire old jobs', 'Delete the 5 never-run workflows (review-sprint-plan.yml, verify-reviews.yml).').skip, 'workflow-edit');
+  // A card that only reads workflow history, or deletes data, is still Codex's.
+  assert.notEqual(fit('Workflow run-time report', 'Report how long each workflow ran this week.').skip, 'workflow-edit');
+  assert.notEqual(fit('Drop stale cache rows', 'Delete the stale rows from data/cache.json.').skip, 'workflow-edit');
+});
