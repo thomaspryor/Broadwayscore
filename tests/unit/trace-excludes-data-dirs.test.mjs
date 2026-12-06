@@ -188,7 +188,10 @@ function walkSrc(dir, out = []) {
 test('the detect-route trace never reaches the dispatch/runner layer', async (t) => {
   const nodeFileTrace = nft();
   if (!nodeFileTrace) return t.skip('node_modules absent');
-  const heavy = ['scripts/lib/bsc-runner.js', 'scripts/bsc-next.js', 'scripts/linear-next.js', 'scripts/linear-brain.js', 'scripts/dispatch-watchdog.js'];
+  const heavy = ['scripts/lib/bsc-runner.js', 'scripts/bsc-next.js', 'scripts/linear-next.js', 'scripts/linear-brain.js', 'scripts/dispatch-watchdog.js',
+    // BRO-8852: review-completeness.js loads the rebuild by a computed path NFT resolves; the rebuild's per-show path
+    // joins make NFT glob all of data/ (1GB traced, budget 200MB). Take outletDisplayName from outlet-display-name.js.
+    'scripts/rebuild-all-reviews.js'];
   const entries = ['review-normalization', 'byline-normalization', 'critic-fill-rules', 'review-write-guard']
     .map(n => join(ROOT, 'scripts/lib', n + '.js'));
   const { fileList, reasons } = await nodeFileTrace(entries, {
@@ -203,7 +206,7 @@ test('the detect-route trace never reaches the dispatch/runner layer', async (t)
   });
   assert.ok(fileList.has('scripts/lib/review-write-guard.js'), 'trace returned nothing; the oracle is broken');
   const hits = heavy.filter(h => fileList.has(h)).map(h => `${h} <- ${[...(reasons.get(h)?.parents || [])].join(', ')}`);
-  assert.deepEqual(hits, [], 'the detect-route graph reaches a dispatch-layer module; require a leaf module instead');
+  assert.deepEqual(hits, [], 'the detect-route graph reaches a dispatch-layer module or the rebuild (BRO-8852); require a leaf module instead');
   // Loose ceiling for a heavy module not on the list (379 files on 2026-12-06; the bsc-runner leak was ~18K).
   assert.ok(fileList.size < 2000, `detect-route trace grew to ${fileList.size} files (ceiling 2000): a heavy module joined the graph`);
 });
