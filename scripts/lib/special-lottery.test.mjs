@@ -30,6 +30,8 @@ test('isAccessProgram recognises the named programs only', () => {
 });
 
 const dataPath = path.join(here, '../../data/lottery-rush.json');
+// lottery-rush.json is tracked; the private dependency is sanitizeData ->
+// scrape-lottery-rush.js -> loadShows(), which reads data/shows.json (BRO-8815).
 test('committed data has no raw special key, and sanitizeData keeps every access program and real lottery', { skip: skipUnlessData('data/shows.json') }, () => {
   const data = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
   const raw = Object.entries(data.shows).filter(([, v]) => v.special).map(([k]) => k);
