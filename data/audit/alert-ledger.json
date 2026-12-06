@@ -42509,21 +42509,18 @@
       "resolveReason": "BRO-6082: no automated path left; reported on the digest FYI line"
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a gap (BRO-7199)": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a gap (BRO-7199) (tests/unit/opening-night-lane-sources.test.mjs)",
       "firstSeen": "2026-11-11T15:05:44.026Z",
-      "incidentOpenedAt": "2026-12-04T17:33:56.314Z",
+      "incidentOpenedAt": "2026-12-06T01:31:45.579Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-05T13:42:29.179Z",
-      "lastNotifiedAt": "2026-12-04T17:33:56.314Z",
-      "lastSurfacedAt": "2026-12-04T17:33:56.314Z",
-      "notifyCount": 8,
+      "lastSeen": "2026-12-06T01:31:45.579Z",
+      "lastNotifiedAt": "2026-12-06T01:31:45.579Z",
+      "lastSurfacedAt": "2026-12-06T01:31:45.579Z",
+      "notifyCount": 9,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 2,
-      "resolvedAt": "2026-12-05T16:21:32.522Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": null
     },
     "land:land/bro-7373-cost": {
       "status": "open",
@@ -49608,12 +49605,13 @@
       "firstSeen": "2026-11-23T14:53:31.566Z",
       "incidentOpenedAt": "2026-11-23T14:53:31.566Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-05T17:50:24.497Z",
+      "lastSeen": "2026-12-06T01:31:45.625Z",
       "lastNotifiedAt": "2026-12-05T17:50:24.497Z",
       "lastSurfacedAt": "2026-12-05T17:50:24.497Z",
       "notifyCount": 12,
       "cardId": null,
-      "linearIdentifier": "BRO-8344"
+      "linearIdentifier": "BRO-8344",
+      "silentRefires": 1
     },
     "land:land/bro-8150-fn-size-guard": {
       "status": "resolved",
@@ -53484,12 +53482,13 @@
       "firstSeen": "2026-11-30T21:59:24.931Z",
       "incidentOpenedAt": "2026-11-30T21:59:24.931Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-05T17:50:24.338Z",
+      "lastSeen": "2026-12-06T01:31:45.418Z",
       "lastNotifiedAt": "2026-12-05T17:50:24.338Z",
       "lastSurfacedAt": "2026-12-03T10:50:27.410Z",
       "notifyCount": 6,
       "cardId": null,
-      "linearIdentifier": "BRO-8724"
+      "linearIdentifier": "BRO-8724",
+      "silentRefires": 1
     },
     "tour-page-audit:stops-after-closing": {
       "status": "resolved",
@@ -53747,12 +53746,13 @@
       "firstSeen": "2026-12-01T11:13:53.851Z",
       "incidentOpenedAt": "2026-12-01T11:13:53.851Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-05T17:50:24.103Z",
+      "lastSeen": "2026-12-06T01:31:45.110Z",
       "lastNotifiedAt": "2026-12-05T17:50:24.103Z",
       "lastSurfacedAt": "2026-12-04T17:33:49.301Z",
       "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": "BRO-8777"
+      "linearIdentifier": "BRO-8777",
+      "silentRefires": 1
     },
     "pending-unrecoverable:the-jungle-book-west-end-2026": {
       "status": "resolved",
@@ -54735,13 +54735,13 @@
       "firstSeen": "2026-12-03T04:10:31.087Z",
       "incidentOpenedAt": "2026-12-03T04:10:31.087Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-05T17:50:24.474Z",
+      "lastSeen": "2026-12-06T01:31:45.602Z",
       "lastNotifiedAt": "2026-12-05T16:20:25.997Z",
       "lastSurfacedAt": "2026-12-05T16:20:25.997Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": "BRO-8807",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land-preexisting:tests/unit/serp-discovery-backfill.test.mjs::rosie-odonnell-common-knowledge-off-broadway-2026 keeps#3449a5b695": {
       "status": "open",
@@ -55108,7 +55108,7 @@
       "silentRefires": 6
     },
     "live-data-test:scripts/lib/bww-hub-city-corpus.test.mjs::every BWW hub in the review corpus has a HUB_REGIONS row or is topical": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: every BWW hub in the review corpus has a HUB_REGIONS row or is topical (scripts/lib/bww-hub-city-corpus.test.mjs)",
       "firstSeen": "2026-12-04T05:49:35.336Z",
@@ -55120,7 +55120,9 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-06T01:31:45.894Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/codex-bro-8750": {
       "status": "open",
@@ -55436,7 +55438,7 @@
       "linearIdentifier": null
     },
     "live-data-test:scripts/audit-self-contradictory-clear-drained.test.mjs::no zero-score-impact self-contradictory-clear remains undrained (BRO-185)": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: no zero-score-impact self-contradictory-clear remains undrained (BRO-185) (scripts/audit-self-contradictory-clear-drained.test.mjs)",
       "firstSeen": "2026-12-05T13:42:28.694Z",
@@ -55448,7 +55450,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-06T01:31:45.917Z",
+      "resolveReason": "live-data test green"
     },
     "limbo-refetch-stuck": {
       "status": "open",
