@@ -983,7 +983,9 @@ const DEAD_FREE_RE = /^free:no_evidence\/url_dead/;
  * @param {{allowBd?:boolean, minChars?:number, onPaid?:Function, subscriberOutlet?:boolean}} [opts]
  *   subscriberOutlet: the outlet has a logged-in browser adapter (adapterFor).
  */
-async function fetchCandidateText(url, { allowBd = false, minChars = 1500, onPaid = null, subscriberOutlet = false } = {}, deps = null) {
+// Below this many chars a free read still goes to Bright Data when paid fetching is allowed (BRO-8690: also the paid step's teaser re-read).
+const CANDIDATE_MIN_CHARS = 1500;
+async function fetchCandidateText(url, { allowBd = false, minChars = CANDIDATE_MIN_CHARS, onPaid = null, subscriberOutlet = false } = {}, deps = null) {
   const S = require('./gap-strategies');
   const d = deps || S.defaultDeps();
   const tried = [];
@@ -1188,7 +1190,7 @@ module.exports = {
   planUrlFindWork,
   fallbackUrlFindSlot,
   probeLedgerRow,
-  buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, urlFindDone, URL_FIND_MAX_COMPLETE_PASSES, METHOD_DONE, URL_FIND_POLICY, SERP_POLICY, serpEvidenceTrusted, refusalTrusted, fetchIndexWithRetry, indexDownLabel, INDEX_SKIP_LABEL, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes, INDEX_TRIES, HEAVY_TRIES,
+  CANDIDATE_MIN_CHARS, buildCorpusIndex, outletHosts, fetchCandidateText, fetchRefusedOnEvidence, walledFetchReason, refusedUrlsFromRows, walledHandoffLink, applyWalledBrowserResult, urlFindOutcome, walledSightings, WALLED_PARK_AFTER, REFUSAL_POLICY, methodNotApplicable, urlFindProgress, urlFindEligibility, urlFindDone, URL_FIND_MAX_COMPLETE_PASSES, METHOD_DONE, URL_FIND_POLICY, SERP_POLICY, serpEvidenceTrusted, refusalTrusted, fetchIndexWithRetry, indexDownLabel, INDEX_SKIP_LABEL, urlFindMethodErrorRates, resetIndexBreaker, INDEX_BREAKER_LIMIT, INDEX_BREAKER_COOLDOWN_MS, HEAVY_FAILURE_WEIGHT, windowDatePrefixes, INDEX_TRIES, HEAVY_TRIES,
   resetFailureClassCache, resetCcProxy, ccViaProxy, METHODS, URL_FIND_RUN_ORDER, METHOD_BUDGET_MS, methodBudgetMs, indexBreakerOpen, reserveIndexSlot, resetIndexPacing, INDEX_MIN_GAP_MS, indexGapMs, SITEMAP_ADAPTERS, titleTokens, pathWords, slugTitleScore, dateWindow, learnOutletProfile, extractOutboundLinks,
   rankCandidates, cdxFilterToken, waybackQueries, learnTitleStartDirs, titleStartQueries, yearWindow, parseCdxCandidates, learnSlugTemplates, slugify, sitemapDays,
   parseSitemapLocs, aggregatorFilesFor, runMethod, defaultDeps, commonCrawlQueries, parseCcCandidates, setCcCollections,

@@ -285,12 +285,29 @@ function missedRunAlert(rows, nowMs = Date.now(), hours = STALE_ROW_HOURS) {
 }
 
 /**
+ * BRO-8690: the link search (URL_FIND) planned many reviews tonight but tried
+ * only a few (12-05: 1 of 230, no alert; a pool that silently stopped pooling
+ * left one ~25-min search eating the whole slice). Not raised when the run
+ * stopped early on its ceiling, time budget or the kill switch (an error stop
+ * such as a lost parent keeps it: nothing else on the row says so).
+ * Pure.
+ */
+const URL_FIND_STARVED_MIN_PLANNED = 20;
+const URL_FIND_STARVED_SHARE = 0.25;
+function urlFindStarvedAlert({ planned, attempted, ceilingHit = false, timeBudgetHit = false, stoppedEarly = false }) {
+  if (!Number.isFinite(planned) || planned < URL_FIND_STARVED_MIN_PLANNED || ceilingHit || timeBudgetHit || stoppedEarly) return null;
+  const n = Number(attempted) || 0;
+  if (n >= planned * URL_FIND_STARVED_SHARE) return null;
+  return { key: 'url_find_starved', text: `the link search tried only ${n} of the ${planned} reviews it planned tonight, so the rest wait another night` };
+}
+
+/**
  * ACTION alerts only (no per-outlet noise): lost browser session for 2+
  * nights, a pending push stuck past a day or failed tonight, reconcile
  * reopening recovered reviews, the nightly ceiling hit, the run failing.
  * @returns {Array<{key:string, text:string}>} plain-English, owner-readable
  */
-function decideAlerts({ authFailedStreak = 0, authOutlets = [], pendingStuck = 0, pushFailed = false, reopened = 0, ceilingHit = false, ceiling = DEFAULT_NIGHTLY_CEILING, ceilingAuto = null, ceilingAtMax = false, runFailed = false, runError = '', timeBudgetHit = false, zeroStrategies = [], methodErrorRates = [] }) {
+function decideAlerts({ urlFindStarved = null, authFailedStreak = 0, authOutlets = [], pendingStuck = 0, pushFailed = false, reopened = 0, ceilingHit = false, ceiling = DEFAULT_NIGHTLY_CEILING, ceilingAuto = null, ceilingAtMax = false, runFailed = false, runError = '', timeBudgetHit = false, zeroStrategies = [], methodErrorRates = [] }) {
   const out = [];
   if (authFailedStreak >= AUTH_STREAK_ALERT) {
     const who = authOutlets.length ? authOutlets.join(', ') : 'a subscriber site';
@@ -312,6 +329,7 @@ function decideAlerts({ authFailedStreak = 0, authOutlets = [], pendingStuck = 0
     const who = methodErrorRates.map((b) => `${b.method}${b.failureLabel ? ` [${b.failureLabel}]` : ''} (${b.errored} of ${b.runs} lookups failed${b.partial ? `, ${b.partial} more partly answered` : ''}${b.lastError ? `: ${String(b.lastError).slice(0, 60)}` : ''})`).join('; ');
     out.push({ key: 'url_find_method_failing', text: `a link-finding route is failing most of the time, so those reviews are not being searched: ${who}` });
   }
+  if (urlFindStarved) out.push(urlFindStarved);
   if (runFailed) out.push({ key: 'run_failed', text: `the nightly run stopped with an error${runError ? ` (${String(runError).slice(0, 80)})` : ''}` });
   return out;
 }
@@ -364,6 +382,9 @@ function buildNightlyRow({ runId, status, summary, counts, reopened = 0, superse
     openWaiting: counts && Number.isFinite(counts.openWaiting) ? counts.openWaiting : null,
     slots: s.slots || null,
     urlFindSpentMin: Number.isFinite(s.urlFindSpentMin) ? s.urlFindSpentMin : null,
+    // BRO-8690: URL_FIND items the run planned, and how many waited because the slice ran out.
+    urlFindPlanned: Number.isFinite(s.urlFindPlanned) ? s.urlFindPlanned : null,
+    urlFindSliceSkipped: Number.isFinite(s.urlFindSliceSkipped) ? s.urlFindSliceSkipped : null,
     byStrategy: s.byStrategy || {},
     reopened,
     // Of reopened: another writer re-fetched the same url and its newer text
@@ -394,6 +415,7 @@ function buildNightlyRow({ runId, status, summary, counts, reopened = 0, superse
   row.zeroYieldStrategies = status === 'ran' ? zeroYieldStrategies(prevRows, row.byStrategy) : [];
   row.urlFindMethodErrors = status === 'ran' ? require('./url-find-method-health').urlFindMethodErrorRates(ledgerRows, { nowMs }) : [];
   row.alerts = status === 'dry_run' || status === 'disabled' ? [] : decideAlerts({
+    urlFindStarved: status === 'ran' ? urlFindStarvedAlert({ planned: row.urlFindPlanned, attempted: ((row.byStrategy || {}).URL_FIND || {}).attempted, ceilingHit: row.ceilingHit, timeBudgetHit: row.timeBudgetHit, stoppedEarly: !!s.killSwitchStop }) : null,
     timeBudgetHit: row.timeBudgetHit, zeroStrategies: row.zeroYieldStrategies,
     authFailedStreak, authOutlets: authFailedOutlets, pendingStuck, pushFailed: row.pushFailed,
     methodErrorRates: row.urlFindMethodErrors, reopened: Math.max(0, reopened - superseded), ceilingHit: row.ceilingHit, ceiling, ceilingAuto, ceilingAtMax: ceilingAtMax && row.ceilingHit ? ceilingAtMax : false, runFailed, runError: s.error,
@@ -494,6 +516,7 @@ function outletFloorLine(f) {
 }
 
 module.exports = {
+  urlFindStarvedAlert, URL_FIND_STARVED_MIN_PLANNED,
   zeroYieldStrategies,
   missedRunAlert,
   ZERO_YIELD_NIGHTS,

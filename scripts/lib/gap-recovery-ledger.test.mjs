@@ -431,7 +431,9 @@ test('isVanishedReviewFile: only this candidate\'s own missing file is skippable
 
 test('driver: the per-review loop skips a vanished file instead of failing the run', () => {
   const src = fs.readFileSync(new URL('../gap-recovery-driver.js', import.meta.url), 'utf8');
-  const loop = src.slice(src.indexOf('for (let i = 0; i < work.length; i++)'));
+  const at = src.indexOf('for (let k = 0; k < order.length; k++)'); // BRO-8690: the loop walks `order` (deferred URL_FIND items go to its end)
+  assert.ok(at > 0, 'driver loop header not found');
+  const loop = src.slice(at);
   const catchAt = loop.indexOf('L.isVanishedReviewFile(e, c.filePath)');
   assert.ok(catchAt > 0, 'driver loop must catch vanished review files');
   // the catch sits inside the loop, before the run-level flush('final')

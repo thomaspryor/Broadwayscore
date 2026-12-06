@@ -34,6 +34,8 @@ function createUrlFindPool(work, { eligible, start, concurrency = 8, lookahead =
   const ahead = Math.max(conc, lookahead == null ? conc * 3 : Math.floor(lookahead));
   const idx = [];
   work.forEach((c, i) => { if (c && eligible(c)) idx.push(i); });
+  const eligibleSet = new Set(idx);
+  const kept = new Set(); // deferred by the loop: still wanted though the loop went past it
   const jobs = new Map(); // work index -> { promise, done, value }
   let pos = 0; // loop position (work index)
   let next = 0; // next entry of idx to consider starting
@@ -54,8 +56,10 @@ function createUrlFindPool(work, { eligible, start, concurrency = 8, lookahead =
   }
   function pump() {
     if (stopped || conc === 0) return;
-    while (next < idx.length && idx[next] < pos) next++; // the loop went past it (skipped): never start it
-    while (!stopped && inFlight < conc && next < idx.length && unconsumed() < ahead) {
+    while (!stopped && inFlight < conc && unconsumed() < ahead) {
+      // the loop went past it (skipped): never start it; a kept (deferred) item still starts
+      while (next < idx.length && idx[next] < pos && !kept.has(idx[next])) next++;
+      if (next >= idx.length) break;
       const i = idx[next++];
       if (!jobs.has(i)) launch(i);
     }
@@ -72,6 +76,12 @@ function createUrlFindPool(work, { eligible, start, concurrency = 8, lookahead =
       j.consumed = true; stats.consumed++;
       return j.promise;
     },
+    /** Resolves when the first of these items' running searches finishes. */
+    waitAny(list) { const ps = list.map((i) => jobs.get(i)).filter((j) => j && !j.done).map((j) => j.promise); return ps.length ? Promise.race(ps) : Promise.resolve(); },
+    /** Planned for the pool, not started yet, and the pool will still start it. */
+    queued(i) { return conc > 0 && !stopped && eligibleSet.has(i) && !jobs.has(i) && (i >= pos || kept.has(i)); },
+    /** The loop set item i aside for later: start it even though the loop is past it. */
+    keep(i) { if (eligibleSet.has(i)) { kept.add(i); pump(); } },
     /** Start no new searches (slice spent, ceiling hit). In-flight ones finish on their own. */
     stop() { stopped = true; },
     get inFlight() { return inFlight; },
@@ -133,4 +143,118 @@ function inPlaceMethodBudgets(env = process.env) {
   return Object.keys(out).length ? out : null;
 }
 
-module.exports = { createUrlFindPool, urlFindConcurrency, urlFindLookahead, inPlaceMethodBudgets };
+
+/**
+ * Which planned URL_FIND items the pool searches ahead (free methods only).
+ * Every planned URL_FIND item, paid slot or not: the pooled search is always
+ * free-only, and a paid-slot item gets its paid step in place afterwards
+ * (paidStepPlan). Measured 2026-12-05: with the paid cap raised to 300 every
+ * planned item held a paid slot, the old free-only-slot filter left the pool
+ * empty, the loop went back to one search at a time, one search took ~25 min
+ * and URL_FIND attempted 1 of 230. Pure.
+ */
+function poolEligible(c, earlierPending = new Set()) {
+  return !!c && c.strategy === 'URL_FIND' && !earlierPending.has(c.reviewKey);
+}
+
+/**
+ * The in-place paid step for a paid-slot item after its pooled free search
+ * found nothing: the paid search (SERP, unless GAP_URL_FIND_METHODS leaves it
+ * out) plus a Bright Data re-read of the links the free pass found but could
+ * not read without a paid fetch (its paidRetry), each under the method that
+ * found it, so a paid slot keeps the Bright Data reads it had when it searched
+ * in place. null = no paid step. Pure.
+ * @returns {{methods:string[], seeds:Object<string,string[]>, refused:string[]}|null}
+ */
+function paidStepPlan(got, { paidSlot, only = null }) {
+  if (!paidSlot || !got || got.ok) return null;
+  if (/^code_error/.test(String(got.reason || ''))) return null;
+  const seeds = {};
+  for (const r of got.paidRetry || []) {
+    if (!r || !r.url || !r.method || r.method === 'SERP') continue;
+    if (only && !only.includes(r.method)) continue;
+    (seeds[r.method] = seeds[r.method] || []).includes(r.url) || seeds[r.method].push(r.url);
+  }
+  const serp = (!only || only.includes('SERP')) && (!got.methods || got.methods.SERP == null || got.methods.SERP === 'skipped_paid');
+  const methods = [...Object.keys(seeds), ...(serp ? ['SERP'] : [])];
+  if (!methods.length) return null;
+  const seeded = new Set(Object.values(seeds).flat());
+  // Every link the free pass already handled (refused, or found and unreadable) is not fetched again by SERP;
+  // the seeded ones are re-read once, under their own method, before SERP runs.
+  const refused = [...new Set([...(got.refusedCandidates || []), ...(got.foundUnreadable || []).map((u) => u.url)])].filter((u) => u && !seeded.has(u));
+  return { methods, seeds, refused };
+}
+
+/**
+ * One result from a pooled free search plus its in-place paid step.
+ * A paid find wins. Otherwise SERP takes the paid status; a re-read (seeded)
+ * method keeps its free status (a re-read of a few links never finishes a
+ * method), links the re-read refused on evidence leave foundUnreadable, and
+ * the outcome is recomputed over all methods, so the ledger row reads as one
+ * full search and is never wrongly "all methods done". Pure.
+ * @param {(status:object, foundUnreadable:Array)=>{outcome:string,reason:string}} outcomeOf gap-url-find.urlFindOutcome
+ */
+function mergePaidCompletion(free, paid, outcomeOf, { seeded = [] } = {}) {
+  if (!paid) return free;
+  const methods = { ...(free.methods || {}) };
+  for (const [m, st] of Object.entries(paid.methods || {})) {
+    if (seeded.includes(m)) { if (st === 'found') methods[m] = st; } else methods[m] = st;
+  }
+  const timings = { ...(free.timings || {}) };
+  for (const [m, ms] of Object.entries(paid.timings || {})) timings[m] = (timings[m] || 0) + ms;
+  const methodErrors = { ...(free.methodErrors || {}), ...(paid.methodErrors || {}) };
+  const refusedCandidates = [...new Set([...(free.refusedCandidates || []), ...(paid.refusedCandidates || [])])];
+  const refusedNow = new Set(paid.refusedCandidates || []);
+  const seen = new Set();
+  const foundUnreadable = [...(free.foundUnreadable || []).filter((u) => !refusedNow.has(u.url)), ...(paid.foundUnreadable || [])]
+    .filter((u) => { const k = `${u.url}|${u.method}`; if (seen.has(k)) return false; seen.add(k); return true; });
+  // A re-read method's walled-fallback status stays the free pass's (it saw every candidate; the re-read saw a few).
+  const methodsIfWalledRefused = { ...(free.methodsIfWalledRefused || {}) };
+  for (const [m, st] of Object.entries(paid.methodsIfWalledRefused || {})) if (!seeded.includes(m)) methodsIfWalledRefused[m] = st;
+  if (paid.ok) return { ...paid, methods, timings, methodErrors, refusedCandidates, foundUnreadable, methodsIfWalledRefused };
+  return { ...free, ...outcomeOf(methods, foundUnreadable), methods, timings, methodErrors, refusedCandidates, foundUnreadable, methodsIfWalledRefused };
+}
+
+/**
+ * The driver loop's URL_FIND scheduling decision for one visit of item i
+ * (gap-recovery-driver.runLive; the throughput tests drive it too). Pure.
+ *  - 'defer': its pooled search is running or queued and there is other work
+ *    left: set it aside to the end of the pass, so the loop never blocks on a
+ *    slow search (12-05: one took ~25 min). In the drain a deferred item that
+ *    is still running is set aside again while a later one is already done.
+ *  - 'ready': use its pooled search; the slice does not gate it (it is already
+ *    paid for in free index time and costs the other strategies nothing).
+ *  - 'wait': deferred and still running, later ones running too: wait for
+ *    the first of them to finish (pool.waitAny), then set this one aside again.
+ *  - 'skip': not pooled, and the slice is spent.
+ *  - 'inplace': not pooled, slice left: search here, as before the pool.
+ * @param {object} o
+ * @param {'none'|'running'|'done'} o.poolState
+ * @param {boolean} o.queued        planned for the pool, not started, pool still starting
+ * @param {boolean} o.deferred      set aside earlier this run
+ * @param {number}  o.workLeftAfter items after this one in the loop's order
+ * @param {boolean} o.laterDone     a later item in the order has a finished pooled search
+ * @param {boolean} o.sliceSpent
+ */
+function loopStep({ poolState, queued = false, deferred = false, workLeftAfter = 0, laterDone = false, laterRunning = false, sliceSpent = false }) {
+  const pooled = poolState !== 'none' || queued;
+  if (pooled && poolState !== 'done' && workLeftAfter > 0 && (!deferred || (poolState === 'running' && laterDone))) return 'defer';
+  // In the drain, with later searches still running too: wait for whichever finishes first, then choose again.
+  if (deferred && poolState === 'running' && laterRunning && workLeftAfter > 0) return 'wait';
+  if (pooled) return 'ready';
+  return sliceSpent ? 'skip' : 'inplace';
+}
+
+/**
+ * Stop starting pooled searches once less than `reserveMs` of the run's time
+ * budget is left: a search started then (up to ~10 min with its index budgets)
+ * would likely not be consumed before the loop stops. Not tied to the URL_FIND
+ * slice any more: the loop defers pooled items instead of waiting on them, so
+ * they cost the other strategies no time (BRO-8690, 12-05). Pure.
+ */
+function poolShouldStop({ elapsedMs, budgetMs, reserveMs = 10 * 60000 }) {
+  if (!(budgetMs > 0)) return false;
+  return budgetMs - elapsedMs < Math.min(reserveMs, budgetMs / 3);
+}
+
+module.exports = { createUrlFindPool, urlFindConcurrency, urlFindLookahead, inPlaceMethodBudgets, poolEligible, paidStepPlan, mergePaidCompletion, loopStep, poolShouldStop };

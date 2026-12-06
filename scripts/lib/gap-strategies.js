@@ -369,7 +369,9 @@ function urlFindEnvironment({ dir, rootDir }) {
 // Bright Data once the free tier has shown the wall (the browser reads it instead).
 const defaultSubscriberOutlet = (outletId) => !!require('./browser-outlet-adapters').adapterFor(outletId);
 
-async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set(), methods: only = null, freeOnly = false, budgets = null } = {}, ufDeps = null) {
+// BRO-8690: seeds {METHOD: [url]} re-reads links an earlier free-only pass of this review found but could not read
+// without a paid fetch (its paidRetry), under their own method, with no index query; used by the in-place paid step.
+async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set(), methods: only = null, freeOnly = false, budgets = null, seeds = null } = {}, ufDeps = null) {
   const subscriberOutlet = (ufDeps && ufDeps.subscriberOutlet) || defaultSubscriberOutlet;
   const fs = require('fs');
   const path = require('path');
@@ -399,22 +401,25 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
   // BRO-7962 review: each method's status if its walled links turn out dead,
   // so a browser 404 never marks a method done that had unread or errored links.
   const methodsIfWalledRefused = {};
+  // BRO-8690: links a free-only pass could not read for want of a paid fetch (walled or a fetch error): the paid step re-reads them.
+  const paidRetry = [];
   // BRO-8690: where each review's time goes (ms per method, candidate fetches included), for the ledger.
   const timings = {};
   const order = only ? UF.URL_FIND_RUN_ORDER.filter((m) => only.includes(m)).concat(only.filter((m) => !UF.URL_FIND_RUN_ORDER.includes(m))) : UF.URL_FIND_RUN_ORDER;
   for (const m of order) {
     const mStart = Date.now();
     try {
+    const seeded = seeds && Array.isArray(seeds[m]) && seeds[m].length ? seeds[m] : null;
     if (m === 'SERP' && !serpLeft) { status[m] = 'skipped_paid'; continue; }
     // BRO-8690: an open index breaker fails every query fast anyway; skip the
     // method with no call (no collinfo fetch, no pacing slot) while it is open.
-    if ((m === 'WAYBACK_CDX' || m === 'COMMON_CRAWL') && !(ufDeps && ufDeps.indexBreaker) && UF.indexBreakerOpen(m)) { status[m] = 'error'; methodErrors[m] = UF.INDEX_SKIP_LABEL; continue; }
-    if (m === 'COMMON_CRAWL') { try { await ensureCcCollections(UF); } catch (e) { const f = ccCollinfoFailure(e, UF); status[m] = f.status; methodErrors[m] = f.error; continue; } }
+    if (!seeded && (m === 'WAYBACK_CDX' || m === 'COMMON_CRAWL') && !(ufDeps && ufDeps.indexBreaker) && UF.indexBreakerOpen(m)) { status[m] = 'error'; methodErrors[m] = UF.INDEX_SKIP_LABEL; continue; }
+    if (m === 'COMMON_CRAWL' && !seeded) { try { await ensureCcCollections(UF); } catch (e) { const f = ccCollinfoFailure(e, UF); status[m] = f.status; methodErrors[m] = f.error; continue; } }
     let serpHeld = false;
     if (m === 'SERP') { serpHeld = reserveUrlFindSerp(); if (!serpHeld) { status[m] = 'skipped_paid'; continue; } }
     // BRO-8690: per-method budget override (an in-place search's shorter index budgets, gap-url-find-pool.inPlaceMethodBudgets).
     const mBudget = budgets && budgets[m] != null ? { budgetMs: budgets[m] } : {};
-    const r = await UF.runMethod(m, { ...ctx, ...mBudget, allowPaid: m === 'SERP' ? serpHeld : ctx.allowPaid }, ufDeps || undefined);
+    const r = seeded ? { candidates: seeded.map((url) => ({ url })), tried: [], error: null } : await UF.runMethod(m, { ...ctx, ...mBudget, allowPaid: m === 'SERP' ? serpHeld : ctx.allowPaid }, ufDeps || undefined);
     if (serpHeld && !r.paid) urlFindSerpUsed--;
     if (r.error) methodErrors[m] = String(r.error).slice(0, 160);
     // A typed blocked route (IA CDX needs auth) is not evidence: its own status, never done.
@@ -438,6 +443,7 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
         // Refused only when every route answered with evidence (404, no
         // capture, extractor null); a timeout or budget cap leaves it open.
         const walled = UF.walledFetchReason(got.tried);
+        if (freeOnly && !UF.fetchRefusedOnEvidence(got.tried)) paidRetry.push({ url: cand.url, method: m });
         // BRO-7962: a link behind a paywall or bot check is found, not refused:
         // keep it (the driver hands it to the logged-in browser when the outlet has one).
         if (walled) { foundUnreadable.push({ url: cand.url, code: walled, method: m }); walledSeen = true; continue; }
@@ -451,7 +457,7 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
       if (d.ok || d.code === 'dry_run_needs_llm') {
         status[m] = 'found';
         timings[m] = Date.now() - mStart;
-        return { ok: true, rawText: got.rawText, url: cand.url, html: got.html, via: `url-find:${m}:${got.via}`, methods: status, foundBy: m, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodErrors, timings };
+        return { ok: true, rawText: got.rawText, url: cand.url, html: got.html, via: `url-find:${m}:${got.via}`, methods: status, foundBy: m, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodErrors, timings, paidRetry };
       }
       if (URL_IDENTITY_REFUSALS.has(d.code)) { refusedCandidates.push(cand.url); continue; }
       // BRO-7986: the record's url is pinned and this link is not a cosmetic
@@ -463,6 +469,8 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
       // short, not longer, record locked): the link is found, never "not
       // findable". Keep it for the ledger; the method stays open.
       foundUnreadable.push({ url: cand.url, code: d.code, method: m });
+      // BRO-8690: a short free read (a teaser) is what a paid-capable search would have sent to Bright Data (fetchCandidateText minChars).
+      if (freeOnly && String(got.rawText || '').length < UF.CANDIDATE_MIN_CHARS) paidRetry.push({ url: cand.url, method: m });
       st = 'found_unreadable';
     }
     // A query that errored left part of the index unsearched: refusing what
@@ -472,7 +480,7 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
     status[m] = walledSeen ? 'found_unreadable' : st;
     } finally { if (!(m in timings)) timings[m] = Date.now() - mStart; }
   }
-  return { ok: false, ...UF.urlFindOutcome(status, foundUnreadable), methods: status, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodErrors, timings };
+  return { ok: false, ...UF.urlFindOutcome(status, foundUnreadable), methods: status, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodErrors, timings, paidRetry };
 }
 
 // BRO-8542 (COMMON_CRAWL half): one failed collinfo fetch used to fail Common

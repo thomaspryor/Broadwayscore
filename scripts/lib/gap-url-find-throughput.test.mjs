@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 process.on('exit', require('./shows-json-fixture.js').useShowsFixture([{ id: 'julie-west-end-2018', title: 'Julie' }]));
-const { createUrlFindPool, urlFindConcurrency, urlFindLookahead, inPlaceMethodBudgets } = require('./gap-url-find-pool.js');
+const { createUrlFindPool, urlFindConcurrency, urlFindLookahead, inPlaceMethodBudgets, poolEligible, paidStepPlan, mergePaidCompletion, loopStep, poolShouldStop } = require('./gap-url-find-pool.js');
 const UF = require('./gap-url-find.js');
 const PO = require('./gap-plan-order.js');
 const S = require('./gap-strategies.js');
@@ -296,4 +296,206 @@ test('urlFind passes per-method budgets to runMethod (in place), and none when n
     await S.urlFind({ filePath: fp, showId: 'julie-west-end-2018' }, opts, { indexBreaker: {}, gate: async () => ({ ok: false }) });
     assert.deepEqual(Object.fromEntries(seen.splice(0)), { WAYBACK_CDX: undefined, SLUG_GUESS: undefined });
   } finally { UF.runMethod = orig; fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
+// ---- 12-05 regression: the owner raised the paid cap to 300, every planned
+// item held a paid slot, the free-only pool filter left the pool empty, and
+// one in-place search (~25 min) used the slice: URL_FIND attempted 1 of 230.
+
+test('pool eligibility: every planned URL_FIND item, paid slot or not; never one pending from an earlier round', () => {
+  assert.equal(poolEligible({ strategy: 'URL_FIND', urlFindFreeOnly: false, reviewKey: 'a' }), true, 'paid-slot item is pooled (free methods only)');
+  assert.equal(poolEligible({ strategy: 'URL_FIND', urlFindFreeOnly: true, reviewKey: 'b' }), true);
+  assert.equal(poolEligible({ strategy: 'ARCHIVE', reviewKey: 'c' }), false);
+  assert.equal(poolEligible({ strategy: 'URL_FIND', reviewKey: 'd' }, new Set(['d'])), false);
+});
+
+test('paid step plan: SERP plus a Bright Data re-read of the links the free pass could not read; only for a paid slot that found nothing', () => {
+  const miss = { ok: false, outcome: 'no_evidence', reason: 'url_found_unreadable', methods: { WAYBACK_CDX: 'found_unreadable', SERP: 'skipped_paid' },
+    refusedCandidates: ['https://x/404'], foundUnreadable: [{ url: 'https://x/w', code: 'paywalled', method: 'WAYBACK_CDX' }, { url: 'https://x/short', code: 'too_short', method: 'OUTLET_SITEMAP' }],
+    paidRetry: [{ url: 'https://x/w', method: 'WAYBACK_CDX' }, { url: 'https://x/t', method: 'OUTLET_SITEMAP' }] };
+  const p = paidStepPlan(miss, { paidSlot: true });
+  assert.deepEqual(p.methods, ['WAYBACK_CDX', 'OUTLET_SITEMAP', 'SERP']);
+  assert.deepEqual(p.seeds, { WAYBACK_CDX: ['https://x/w'], OUTLET_SITEMAP: ['https://x/t'] });
+  assert.deepEqual(p.refused.sort(), ['https://x/404', 'https://x/short'], 'SERP never refetches what the free pass handled; seeded links are re-read, not refused');
+  assert.equal(paidStepPlan(miss, { paidSlot: false }), null, 'a free-only slot never pays');
+  assert.equal(paidStepPlan({ ...miss, ok: true }, { paidSlot: true }), null, 'found free: no paid step');
+  assert.equal(paidStepPlan({ ok: false, reason: 'code_error: boom', methods: {} }, { paidSlot: true }), null);
+  assert.deepEqual(paidStepPlan(miss, { paidSlot: true, only: ['WAYBACK_CDX'] }).methods, ['WAYBACK_CDX'], 'GAP_URL_FIND_METHODS narrows it');
+  assert.equal(paidStepPlan({ ...miss, paidRetry: [], methods: { SERP: 'no_candidates' } }, { paidSlot: true }), null, 'SERP already ran, nothing to re-read');
+});
+
+test('merge: a paid find wins; a paid miss keeps re-read methods\' free status (never done from a re-read) and recomputes the outcome', () => {
+  const free = { ok: false, outcome: 'no_evidence', reason: 'url_found_unreadable', methods: { AGG_LINK: 'no_candidates', WAYBACK_CDX: 'found_unreadable', SERP: 'skipped_paid' },
+    refusedCandidates: ['https://x/a'], foundUnreadable: [{ url: 'https://x/w', code: 'paywalled', method: 'WAYBACK_CDX' }], timings: { WAYBACK_CDX: 100 }, methodErrors: {} };
+  const hit = mergePaidCompletion(free, { ok: true, rawText: 'T', url: 'https://x/r', via: 'url-find:SERP:free', foundBy: 'SERP', methods: { SERP: 'found' }, refusedCandidates: [], foundUnreadable: [], timings: { SERP: 9 } }, UF.urlFindOutcome, { seeded: [] });
+  assert.equal(hit.ok, true); assert.equal(hit.url, 'https://x/r'); assert.equal(hit.foundBy, 'SERP');
+  assert.deepEqual(hit.methods, { AGG_LINK: 'no_candidates', WAYBACK_CDX: 'found_unreadable', SERP: 'found' });
+  assert.deepEqual(hit.timings, { WAYBACK_CDX: 100, SERP: 9 });
+  // the Bright Data re-read of the walled Wayback link got a 404 (refused on evidence): the link leaves
+  // foundUnreadable, but WAYBACK_CDX keeps its free status, never 'candidates_refused' (= done).
+  const missed = mergePaidCompletion(free, { ok: false, outcome: 'no_evidence', reason: 'url_not_found', methods: { WAYBACK_CDX: 'candidates_refused', SERP: 'no_candidates' }, refusedCandidates: ['https://x/w'], foundUnreadable: [], timings: { WAYBACK_CDX: 5, SERP: 8 } }, UF.urlFindOutcome, { seeded: ['WAYBACK_CDX'] });
+  assert.equal(missed.ok, false);
+  assert.equal(missed.methods.SERP, 'no_candidates', 'the ledger sees the paid search ran');
+  assert.equal(missed.methods.WAYBACK_CDX, 'found_unreadable');
+  assert.deepEqual(missed.refusedCandidates, ['https://x/a', 'https://x/w']);
+  assert.deepEqual(missed.foundUnreadable, []);
+  assert.deepEqual(missed.timings, { WAYBACK_CDX: 105, SERP: 8 });
+  assert.notEqual(missed.reason, 'url_not_found_all_methods');
+  // a re-read that found it upgrades the method
+  const reread = mergePaidCompletion(free, { ok: true, rawText: 'T', url: 'https://x/w', foundBy: 'WAYBACK_CDX', methods: { WAYBACK_CDX: 'found' }, refusedCandidates: [], foundUnreadable: [] }, UF.urlFindOutcome, { seeded: ['WAYBACK_CDX'] });
+  assert.equal(reread.methods.WAYBACK_CDX, 'found');
+  // a re-read never replaces the free pass's walled-fallback status (it saw only a few links)
+  const wf = mergePaidCompletion({ ...free, methodsIfWalledRefused: { WAYBACK_CDX: 'more_candidates' } },
+    { ok: false, methods: { WAYBACK_CDX: 'found_unreadable', SERP: 'no_candidates' }, methodsIfWalledRefused: { WAYBACK_CDX: 'candidates_refused', SERP: 'no_candidates' }, refusedCandidates: [], foundUnreadable: [] }, UF.urlFindOutcome, { seeded: ['WAYBACK_CDX'] });
+  assert.deepEqual(wf.methodsIfWalledRefused, { WAYBACK_CDX: 'more_candidates', SERP: 'no_candidates' });
+  assert.equal(mergePaidCompletion(free, null, UF.urlFindOutcome), free);
+});
+
+test('urlFind: a free-only pass reports links it could not read for want of a paid fetch; seeds re-read them with no index query', async () => {
+  const fs = require('fs'); const os = require('os'); const path = require('path');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'uf-seed-'));
+  fs.mkdirSync(path.join(tmp, 'julie-west-end-2018'));
+  const fp = path.join(tmp, 'julie-west-end-2018', 'telegraph--x.json');
+  fs.writeFileSync(fp, JSON.stringify({ showId: 'julie-west-end-2018', outletId: 'telegraph', criticName: 'X Y', url: null, fullText: 'short' }));
+  const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+  const origRun = UF.runMethod; const origFetch = UF.fetchCandidateText;
+  const ran = []; const fetched = [];
+  UF.runMethod = async (m) => { ran.push(m); return { candidates: m === 'WAYBACK_CDX' ? [{ url: 'https://t/a' }, { url: 'https://t/gone' }] : [], tried: [], error: null }; };
+  UF.fetchCandidateText = async (url, o) => { fetched.push([url, typeof o.allowBd]); return url === 'https://t/gone' ? { ok: false, tried: ['free:not_found/http_404', 'wayback:no_evidence/no_capture'] } : { ok: false, tried: ['free:non_evidence/timeout'] }; };
+  try {
+    const opts = { dir: tmp, rootDir: root, methods: ['WAYBACK_CDX'], freeOnly: true };
+    const deps = { indexBreaker: {}, gate: async () => ({ ok: false }) };
+    const free = await S.urlFind({ filePath: fp, showId: 'julie-west-end-2018' }, opts, deps);
+    assert.deepEqual(free.paidRetry.map((r) => r.url), UF.fetchRefusedOnEvidence(['free:not_found/http_404', 'wayback:no_evidence/no_capture']) ? ['https://t/a'] : ['https://t/a', 'https://t/gone']);
+    assert.ok(fetched.every(([, bd]) => bd === 'boolean'), 'free pass: no Bright Data');
+    ran.length = 0; fetched.length = 0;
+    await S.urlFind({ filePath: fp, showId: 'julie-west-end-2018' }, { ...opts, freeOnly: false, seeds: { WAYBACK_CDX: ['https://t/a'] } }, deps);
+    assert.deepEqual(ran, [], 'seeded method: no index query');
+    assert.deepEqual(fetched, [['https://t/a', 'function']], 'the re-read may reserve Bright Data');
+    // a short free read (teaser) the gate refuses is re-read with Bright Data too; a full-length one is not
+    UF.fetchCandidateText = async (url) => ({ ok: true, rawText: url === 'https://t/a' ? 'teaser '.repeat(20) : 'x'.repeat(UF.CANDIDATE_MIN_CHARS + 10), html: '', tried: [] });
+    const teaser = await S.urlFind({ filePath: fp, showId: 'julie-west-end-2018' }, opts, { indexBreaker: {}, gate: async () => ({ ok: false, code: 'too_short' }) });
+    assert.deepEqual(teaser.paidRetry.map((r) => r.url), ['https://t/a']);
+  } finally { UF.runMethod = origRun; UF.fetchCandidateText = origFetch; fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
+test('loop step: defer running/queued pooled searches while other work is left; drain re-defers a running one behind a finished one', () => {
+  assert.equal(loopStep({ poolState: 'running', workLeftAfter: 5 }), 'defer');
+  assert.equal(loopStep({ poolState: 'none', queued: true, workLeftAfter: 5 }), 'defer', 'pooled, not started yet');
+  assert.equal(loopStep({ poolState: 'done', workLeftAfter: 5 }), 'ready');
+  assert.equal(loopStep({ poolState: 'running', workLeftAfter: 0 }), 'ready', 'nothing else left: wait for it');
+  assert.equal(loopStep({ poolState: 'running', deferred: true, workLeftAfter: 3 }), 'ready', 'deferred once, nothing finished or running behind it: wait on it');
+  assert.equal(loopStep({ poolState: 'running', deferred: true, workLeftAfter: 3, laterRunning: true }), 'wait', 'others running too: wait for the first to finish');
+  assert.equal(loopStep({ poolState: 'running', deferred: true, workLeftAfter: 3, laterDone: true }), 'defer', 'a finished one is waiting behind it');
+  assert.equal(loopStep({ poolState: 'none', queued: true, deferred: true, workLeftAfter: 3 }), 'ready', 'deferred, not started: start it now');
+  assert.equal(loopStep({ poolState: 'none', sliceSpent: false }), 'inplace');
+  assert.equal(loopStep({ poolState: 'none', sliceSpent: true }), 'skip');
+  assert.equal(loopStep({ poolState: 'running', sliceSpent: true, workLeftAfter: 0 }), 'ready', 'a started search is never thrown away for the slice');
+});
+
+test('pool: a deferred item the loop went past is still started (keep); items passed and not kept never are, even after a kept one', async () => {
+  const work = Array.from({ length: 8 }, (_, i) => ({ id: i, strategy: 'URL_FIND' }));
+  const started = [];
+  const pool = createUrlFindPool(work, { concurrency: 1, lookahead: 8, eligible: () => true, start: async (c) => { started.push(c.id); await delay(2); return { ok: false }; } });
+  pool.advance(0); // starts 0
+  assert.equal(pool.queued(1), true);
+  pool.keep(1); // deferred
+  pool.advance(4); // the loop went past 1, 2, 3
+  assert.equal(pool.queued(1), true, 'kept: still queued');
+  assert.equal(pool.queued(2), false, 'passed and not kept');
+  for (let n = 0; n < 6; n++) { await delay(4); await tick(); }
+  assert.ok(started.includes(1), `kept item started: ${started}`);
+  assert.ok(!started.includes(2) && !started.includes(3), `skipped items never started: ${started}`);
+  assert.ok(started.includes(4), `the loop's current item follows: ${started}`);
+});
+
+// The driver loop's URL_FIND scheduling at 1/60000 scale (1 ms = 1 min): a
+// 15 ms slice, 230 paid-slot items among 920 other items, searches of 3 ms,
+// one of 25 ms (the 12-05 search). Decisions come from the driver's own
+// loopStep/paidStepPlan; `legacy` replays the pre-fix driver (free-only pool
+// filter, no deferral, the slice stops the pool).
+async function simulate({ legacy = false, paidStepMs = 0 }) {
+  const work = [];
+  for (let i = 0; i < 1150; i++) work.push(i % 5 === 3 ? { strategy: 'URL_FIND', urlFindFreeOnly: false, reviewKey: `k${i}` } : { strategy: 'OTHER' });
+  let n = 0;
+  for (const c of work) if (c.strategy === 'URL_FIND') c.ms = n++ === 0 ? 25 : 3;
+  const SLICE = 15;
+  const eligible = legacy ? (c) => c.strategy === 'URL_FIND' && c.urlFindFreeOnly === true : (c) => poolEligible(c);
+  const pool = createUrlFindPool(work, { concurrency: 8, lookahead: work.filter(eligible).length, eligible,
+    start: async (c) => { await delay(c.ms); return { ok: false, outcome: 'no_evidence', reason: 'url_not_found', methods: { SERP: 'skipped_paid' }, paidRetry: [] }; } });
+  let spent = 0; let attempted = 0; let skipped = 0; let waits = 0;
+  const order = work.map((_, i) => i); const deferred = new Set();
+  for (let k = 0; k < order.length; k++) {
+    const i = order[k]; const c = work[i];
+    pool.advance(i);
+    if (c.strategy !== 'URL_FIND') { if (legacy && spent >= SLICE) pool.stop(); if (i % 20 === 0) await delay(1); continue; }
+    const st = pool.state(i);
+    let step;
+    if (legacy) { step = st === 'done' ? 'ready' : st !== 'none' ? 'ready' : spent >= SLICE ? 'skip' : 'inplace'; if (st !== 'done' && spent >= SLICE) { pool.stop(); if (st === 'none') step = 'skip'; } }
+    else {
+      const later = st === 'running' && deferred.has(i) ? order.slice(k + 1) : [];
+      const laterRunning = later.filter((j) => pool.state(j) === 'running');
+      step = loopStep({ poolState: st, queued: pool.queued(i), deferred: deferred.has(i), workLeftAfter: order.length - k - 1, laterDone: later.some((j) => pool.state(j) === 'done'), laterRunning: laterRunning.length > 0, sliceSpent: spent >= SLICE });
+      if (step === 'defer') { deferred.add(i); pool.keep(i); order.push(i); continue; }
+      if (step === 'wait') { waits++; await pool.waitAny([i, ...laterRunning]); order.push(i); continue; }
+    }
+    if (step === 'skip') { skipped++; continue; }
+    attempted++;
+    const t0 = Date.now();
+    const got = step === 'ready' ? await pool.take(i) : (await delay(c.ms), null);
+    const uncharged = step === 'ready' && !legacy && k >= work.length ? Date.now() - t0 : 0;
+    if (paidStepMs && step === 'ready' && paidStepPlan(got, { paidSlot: true }) && spent + (Date.now() - t0 - uncharged) < SLICE) await delay(paidStepMs);
+    spent += Date.now() - t0 - uncharged;
+  }
+  return { attempted, skipped, waits };
+}
+
+test('throughput (12-05 shape): all-paid-slot night, one 25-min search: all 230 attempted; the pre-fix driver does a handful', async () => {
+  const before = await simulate({ legacy: true });
+  const after = await simulate({});
+  assert.ok(before.attempted <= 5, `pre-fix: ${before.attempted} attempted (12-05 real: 1)`);
+  assert.equal(after.attempted, 230, `fixed: ${after.attempted} attempted, ${after.skipped} skipped`);
+});
+
+test('pool stop: by the run time budget (10 min reserve, a third for short runs), never by the slice', () => {
+  const M = 60000;
+  assert.equal(poolShouldStop({ elapsedMs: 50 * M, budgetMs: 90 * M }), false);
+  assert.equal(poolShouldStop({ elapsedMs: 81 * M, budgetMs: 90 * M }), true);
+  assert.equal(poolShouldStop({ elapsedMs: 10 * M, budgetMs: 20 * M }), false);
+  assert.equal(poolShouldStop({ elapsedMs: 14 * M, budgetMs: 20 * M }), true);
+  assert.equal(poolShouldStop({ elapsedMs: 5, budgetMs: 0 }), false);
+});
+
+test('throughput (12-05 shape) with a paid step on every item: the paid steps are slice-bounded, free searches still all run', async () => {
+  const r = await simulate({ paidStepMs: 1 });
+  assert.equal(r.attempted, 230, `${r.attempted} attempted`);
+});
+
+// ---- class guard: a starved link search raises an ACTION alert on the nightly row.
+const NR = require('./gap-recovery-nightly.js');
+
+test('url_find_starved: 12-05 (1 of 230) and 12-02 (8 of 36) alert; 12-04 (49 of 132) and tiny plans do not; early stops have their own lines', () => {
+  assert.equal(NR.urlFindStarvedAlert({ planned: 230, attempted: 1 }).key, 'url_find_starved');
+  assert.equal(NR.urlFindStarvedAlert({ planned: 132, attempted: 49 }), null);
+  assert.equal(NR.urlFindStarvedAlert({ planned: 36, attempted: 8 }).key, 'url_find_starved', '12-02 (8 of 36 slots), the night this card was filed on');
+  assert.equal(NR.urlFindStarvedAlert({ planned: 36, attempted: 35 }), null);
+  assert.equal(NR.urlFindStarvedAlert({ planned: 12, attempted: 0 }), null, 'too small a plan to judge');
+  assert.equal(NR.urlFindStarvedAlert({ planned: 230, attempted: 1, ceilingHit: true }), null);
+  assert.equal(NR.urlFindStarvedAlert({ planned: 230, attempted: 1, timeBudgetHit: true }), null);
+  assert.equal(NR.urlFindStarvedAlert({ planned: null, attempted: 1 }), null, 'old summaries without the count: no alert');
+  assert.equal(NR.urlFindStarvedAlert({ planned: 230, attempted: 1, stoppedEarly: true }), null, 'kill switch / lost parent / error stop');
+});
+
+test('nightly row carries urlFindPlanned/urlFindSliceSkipped and raises url_find_starved from the driver summary', () => {
+  const row = NR.buildNightlyRow({ runId: 'r', status: 'ran', counts: null, ceiling: 200, nowMs: Date.parse('2026-12-05T07:32:51Z'),
+    summary: { attempted: 942, accepted: 7, urlFindPlanned: 230, urlFindSliceSkipped: 216, byStrategy: { URL_FIND: { attempted: 1, accepted: 0, outcomes: {} } } } });
+  assert.equal(row.urlFindPlanned, 230);
+  assert.equal(row.urlFindSliceSkipped, 216);
+  assert.ok(row.alerts.some((a) => a.key === 'url_find_starved'), JSON.stringify(row.alerts));
+  const ok = NR.buildNightlyRow({ runId: 'r', status: 'ran', counts: null, ceiling: 200, nowMs: Date.parse('2026-12-07T07:32:51Z'),
+    summary: { attempted: 942, urlFindPlanned: 230, urlFindSliceSkipped: 0, byStrategy: { URL_FIND: { attempted: 210, accepted: 4, outcomes: {} } } } });
+  assert.ok(!ok.alerts.some((a) => a.key === 'url_find_starved'));
+  const killed = NR.buildNightlyRow({ runId: 'r', status: 'ran', counts: null, ceiling: 200, nowMs: Date.parse('2026-12-07T07:32:51Z'),
+    summary: { attempted: 3, urlFindPlanned: 230, killSwitchStop: true, byStrategy: { URL_FIND: { attempted: 1, accepted: 0, outcomes: {} } } } });
+  assert.ok(!killed.alerts.some((a) => a.key === 'url_find_starved'), 'kill-switch stop has no starved line');
 });
