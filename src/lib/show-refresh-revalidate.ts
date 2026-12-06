@@ -43,6 +43,9 @@ export function revalidateAuth(configuredSecret: string | undefined, givenSecret
   return null;
 }
 
+/** List pages that read the store through getListOverlay (src/lib/show-render.ts). */
+export const LIST_SURFACE_PATHS: readonly string[] = ['/'];
+
 export function planRevalidate(input: {
   configuredSecret?: string; givenSecret: string | null; body: unknown;
   /** Slugs `all` expands to (the build manifest's non-held shows); null when the deployment has no manifest. */
@@ -68,6 +71,8 @@ export function planRevalidate(input: {
   const unique = [...new Set([...(slugs as string[]), ...expanded])];
   if (!unique.length && !home && !tag && !all) return { ok: false, status: 400, error: 'nothing to revalidate' };
   const paths = unique.flatMap(showSurfacePaths);
-  if (home) paths.push('/');
+  // The kill switch (`all`) must reach the list pages too, or they keep
+  // published scores until their daily revalidate (BRO-8056 list reader).
+  if (home || all) paths.push(...LIST_SURFACE_PATHS);
   return { ok: true, tag, pointerTag: true, paths, ...(all ? { refreshable: expanded.length } : {}) };
 }

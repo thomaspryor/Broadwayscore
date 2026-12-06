@@ -20,6 +20,7 @@ import { getTonyTrackRecord, getTonySeasonWindow, isTonyPromoActive, isBtcPromoA
 import { isDraftOpen, draftDeadlineDate, PRIZE_VALUE } from '@/config/fantasy';
 import { isFantasyListed } from '@/config/fantasy-listing';
 import { formatShowDate } from '@/lib/date-utils';
+import { getListOverlay, applyOverlay } from '@/lib/show-render';
 
 const homeOgImageUrl = `${BASE_URL}/og/home.png`;
 const currentYear = new Date().getFullYear();
@@ -46,7 +47,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function HomePage() {
+// BRO-8056: ISR, so a show-refresh publish (POST /api/show-refresh/revalidate
+// {home:true}) re-renders the homepage with the published shows without a
+// build. Same period as the show pages (show-refresh POINTER_MAX_AGE_S).
+// Reader off: the overlay is empty and this is the build's page, regenerated
+// at most daily. Store degraded: getListOverlay throws, ISR keeps the last
+// good copy. Site/market counts, award sets and the lazy archive stay build
+// data until the next build.
+export const revalidate = 86400;
+
+export default async function HomePage() {
+  const overlay = await getListOverlay();
   // Memoized per-render: the same show appears in the full grid AND several
   // featured shelves (Tony Winners, Date Night, Closing Soon, ...). Sharing one
   // serialized object reference per show lets the RSC flight serializer dedupe
@@ -55,10 +66,10 @@ export default function HomePage() {
   function serializeShow(show: ComputedShow): HomepageShow {
     return serialize(show) as HomepageShow;
   }
-  const allShows = getBroadwayShows();
+  const allShows = applyOverlay(getBroadwayShows(), overlay);
   const stats = getDataStats();
   const siteStats = getSiteStats();
-  const upcomingShows = getUpcomingShows();
+  const upcomingShows = applyOverlay(getUpcomingShows(), overlay);
   // Live headline accuracy — same number rendered on the season-specific
   // predictions page. Lives here so the homepage promo never drifts.
   const tonyTrackRecord = getTonyTrackRecord(allShows);
@@ -69,8 +80,8 @@ export default function HomePage() {
   const tonyPromoSeason = getTonySeasonWindow();
   // Fantasy League draft window (BRO-5483): the game is otherwise linked only
   // from the footer. Takes the slot ahead of the Tony promo for those weeks.
-  // The page is static, so this flips at the next deploy (the deploy gate's
-  // 6h backstop plus build time, so up to ~6.5h late).
+  // Flips at the next deploy or the next ISR render of the page (a publish or
+  // the daily revalidate), whichever comes first.
   const fantasyPromoActive = isFantasyListed() && isDraftOpen();
   const fantasyDeadline = formatShowDate(draftDeadlineDate(), { month: 'short', day: 'numeric' });
   const btcPromoActive = isBtcPromoActive();
@@ -84,7 +95,7 @@ export default function HomePage() {
   // pill count + /off-broadway page are unaffected — this only seeds the grid.
   // Notability rule: src/lib/homepage-notability.ts.
   const broadwayIds = new Set(broadwayActive.map(s => s.id));
-  const notableOffBroadway = getNotableOffBroadwayShows()
+  const notableOffBroadway = applyOverlay(getNotableOffBroadwayShows(), overlay)
     .filter(s => s.status !== 'closed' && !broadwayIds.has(s.id));
   const activeShows = [...broadwayActive, ...notableOffBroadway];
   // One hash covers both lazy-loaded archives (Broadway closed shows + closed

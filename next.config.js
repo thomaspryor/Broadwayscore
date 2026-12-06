@@ -85,6 +85,8 @@ const nextConfig = {
   outputFileTracingIncludes: {
     // BRO-8056: the show-refresh manifest ships to ISR functions (read by phase 2).
     '**/*': ['data/coverage-floor-snapshot.json', 'data/site-image-versions.json', 'data/show-refresh-manifest.json'],
+    // BRO-8056: the homepage is ISR and hashes these at render time (page.tsx archiveHash).
+    '/': ['public/data/homepage-archive.json', 'public/data/west-end-archive.json'],
   },
   outputFileTracingExcludes: {
     '**/*': [

@@ -34,7 +34,7 @@ import { computeOneShow } from '@/lib/compute-one-show';
 import { isShowScoreTBD } from '@/lib/show-score-tbd';
 import { versionedImagePath } from '@/lib/versioned-image-path';
 import type { RawShow, RawReview, RawAudience, RawBuzzThread } from '@/lib/engine';
-import { REV_BASE, REV_BASE_ERROR, showRefreshEnabled, type PublishedSlice, type RefreshDecision } from '@/lib/show-refresh-core';
+import { REV_BASE, REV_BASE_ERROR, showRefreshEnabled, type PublishedSlice, type RefreshDecision, type ListOverlayDecision } from '@/lib/show-refresh-core';
 
 /* eslint-disable-next-line @typescript-eslint/no-require-imports */
 const { coverageInputsFromSlice } = require('../../scripts/lib/show-refresh/slice') as {
@@ -124,4 +124,48 @@ export const getShowForRender = cache(async (slug: string): Promise<ShowRender |
     // Reader module failed to load or threw: never 5xx, render the build.
     return baselineRender(slug, REV_BASE_ERROR);
   }
+});
+
+/** A degraded list read: thrown so ISR keeps the page's last good copy instead of caching build data for a day. */
+export class ListOverlayDegraded extends Error {
+  constructor(reason: string) { super(`show-refresh list overlay degraded: ${reason}`); this.name = 'ListOverlayDegraded'; }
+}
+
+/**
+ * Pure: a list decision -> replacement shows keyed by id, computed exactly as
+ * the show page computes them (renderFromSlice). A slice that renders TBD or
+ * score-less keeps the build's show (no entry). Throws ListOverlayDegraded on
+ * 'degraded' or when a slice fails to compute. Exported for tests.
+ */
+export function overlayForDecision(decision: ListOverlayDecision, buildInstant: number | null): Map<string, ComputedShow> {
+  const out = new Map<string, ComputedShow>();
+  if (decision.kind === 'build') return out;
+  if (decision.kind === 'degraded') throw new ListOverlayDegraded(decision.reason);
+  if (buildInstant == null) throw new ListOverlayDegraded('no build instant');
+  for (const [id, { hash, slice }] of decision.slices) {
+    let r: ShowRender | null;
+    try { r = renderFromSlice(slice, buildInstant, hash); } catch (e) { throw new ListOverlayDegraded(`${id}: ${e instanceof Error ? e.message : String(e)}`); }
+    if (r) out.set(id, r.show);
+  }
+  return out;
+}
+
+/** Pure: the build's list with overlay shows swapped in by id. Same array back when nothing changes. */
+export function applyOverlay<T extends { id: string }>(shows: T[], overlay: Map<string, T>): T[] {
+  if (!overlay.size || !shows.some(s => overlay.has(s.id))) return shows;
+  return shows.map(s => overlay.get(s.id) ?? s);
+}
+
+/**
+ * The published shows a list page (homepage, rankings, browse) shows instead
+ * of the build's, cached per request so every list on one page agrees and
+ * shares one object per show (RSC dedupe). Empty with the reader off (zero
+ * store reads, build phase included). THROWS ListOverlayDegraded when the
+ * store could not be trusted: the page must fail this render so ISR keeps
+ * its last good copy (a fresh deploy's prerender is always there).
+ */
+export const getListOverlay = cache(async (): Promise<Map<string, ComputedShow>> => {
+  if (!showRefreshEnabled()) return new Map();
+  const { readListOverlay, buildManifest } = await import('@/lib/show-refresh');
+  return overlayForDecision(await readListOverlay(), buildManifest()?.buildInstant ?? null);
 });
