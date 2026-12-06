@@ -36,6 +36,10 @@ name: Coverage Adversarial Probe
 on:
   schedule:
     - cron: '15 12 * * 1'  # Mondays 12:15 UTC, after audit-census-recall's 11:40 slot
+    # BRO-8830: daily recheck, no SERP. Re-judges the last report's gaps against
+    # the review files on disk (an auto-ingested review leaves the gap list),
+    # sends any gap not yet sent to ingest-urls.yml, rewrites report + status.
+    - cron: '40 13 * * *'
   workflow_dispatch:
     inputs:
       sample:
@@ -61,6 +65,8 @@ on:
 
 permissions:
   contents: write
+  # BRO-8830: --auto-ingest dispatches ingest-urls.yml for each gap.
+  actions: write
 
 concurrency:
   group: coverage-adversarial-probe
@@ -117,16 +123,28 @@ jobs:
           PROBE_NO_TREND: ${{ inputs.no_trend && 'true' || '' }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          # BRO-8830: auto-ingest dispatches ingest-urls.yml and counts its in-flight runs.
+          GH_TOKEN: ${{ github.token }}
+          WORKFLOW_CAP_DISABLED: ${{ vars.WORKFLOW_CAP_DISABLED }}
+          PROBE_SCHEDULE: ${{ github.event.schedule }}
         run: |
           # pipefail: without it the step takes tee's exit code, so a refused
           # (keyless) or crashed probe still shows green (BRO-4139 review).
           set -o pipefail
+          if [ "$PROBE_SCHEDULE" = "40 13 * * *" ]; then
+            if [ "$ADVERSARIAL_PROBE_DISABLED" = "1" ] || [ "$ADVERSARIAL_PROBE_DISABLED" = "true" ]; then
+              echo "ADVERSARIAL_PROBE_DISABLED is set — skipping the daily recheck."; exit 0
+            fi
+            node scripts/coverage-adversarial-probe.js --reverify --auto-ingest | tee "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           TREND_FLAG="--trend"
           if [ -n "$PROBE_NO_TREND" ]; then TREND_FLAG=""; fi
           node scripts/coverage-adversarial-probe.js \
             --sample="$PROBE_SAMPLE" \
             --pages="$PROBE_PAGES" \
             --days="$PROBE_DAYS" \
+            --auto-ingest \
             $TREND_FLAG \
             | tee "$GITHUB_STEP_SUMMARY"
 
