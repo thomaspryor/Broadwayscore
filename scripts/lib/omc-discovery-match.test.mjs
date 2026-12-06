@@ -3,7 +3,7 @@
 // in this new musical never takes a bow"; omc-discovery matched the headline only, so
 // neither opening-night-poller Layer 2b nor gather-reviews step 1d could ever find it
 // and the hourly aggregator-gap sweep ingested it instead. The post's tags and URL
-// slug always name the show. Items below are the real posts (headline, link, tags,
+// tags name the show (the URL slug does too, but identity is never read from URLs). Items below are the real posts (headline, link, tags,
 // pubDate as served by https://1minutecritic.com/feed/).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -41,14 +41,19 @@ for (const [id, show] of Object.entries(SHOWS)) {
   });
 }
 
-test('tag and slug matchers name the show; unrelated shows do not match', () => {
+test('tag matcher needs the whole title (2+ words); place/person/short-title tags never match', () => {
   assert.equal(omc.tagMatches(['reviews', 'the heart'], 'The Heart'), true);
-  assert.equal(omc.tagMatches(['reviews', 'heart'], 'The Heart'), true); // article-insensitive
   assert.equal(omc.tagMatches(["who's holiday"], "Who's Holiday"), true);
+  assert.equal(omc.tagMatches(['reviews', 'heart'], 'The Heart'), false); // partial title
   assert.equal(omc.tagMatches(['reviews', 'heidi blickenstaff'], 'The Heart'), false);
-  assert.equal(omc.slugMatches('/the-heart-musical-roundabout-review/', 'The Heart'), true);
-  assert.equal(omc.slugMatches('/whos-holiday-chicago-theater-wit-review/', "Who's Holiday"), true);
-  assert.equal(omc.slugMatches('/heartbreak-hotel-review/', 'The Heart'), false); // word prefix, not substring
-  assert.equal(omc.slugMatches('/inter-alia-rosamund-pike-broadway-review/', 'The Heart'), false);
-  assert.equal(omc.slugMatches('/a-kidman-carol-off-broadway-review/', 'A Kidman Carol'), true);
+  // Tags hold cities, venues and people: one-word titles never match by tag alone.
+  assert.equal(omc.tagMatches(['reviews', 'chicago', 'theater wit'], 'Chicago'), false);
+  assert.equal(omc.tagMatches(['six'], 'Six'), false);
+  assert.equal(omc.tagMatches(['juliet'], '& Juliet'), false);
+});
+
+test('a show named for a city is not matched by a review of another show tagged with that city', async () => {
+  const feed = `<rss><channel>${item('The Grinch&#8217;s favorite Who is 40, fresh out of the clink', 'https://1minutecritic.com/whos-holiday-chicago-theater-wit-review/', 'Fri, 05 Dec 2026 14:35:12 +0000', ['Reviews', 'Chicago', 'Theater Wit', "Who's Holiday"])}</channel></rss>`;
+  const hits = await omc.discoverNewReviews('chicago-x', { title: 'Chicago', category: 'broadway', openingDate: '2026-11-20' }, undefined, { fetchFeed: async () => ({ content: feed }) });
+  assert.deepEqual(hits, []);
 });

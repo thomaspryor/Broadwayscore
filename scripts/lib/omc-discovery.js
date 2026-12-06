@@ -171,51 +171,38 @@ function titleMatches(itemTitle, showTitle) {
 
 // BRO-7574: OMC's RSS <title> is an editorial headline that often omits the
 // show ("The hardest-working performer in this new musical never takes a bow"
-// for The Heart, 2026-10-30). The post's tags and URL slug always name it
-// (tag "The Heart", slug /the-heart-musical-roundabout-review/). A
+// for The Heart, 2026-10-30). The post's tag names it ("The Heart"). A
 // headline-only match missed The Heart on every first-pass run; the hourly
-// aggregator-gap sweep found it instead.
-const LEADING_ARTICLE = /^(?:the|a|an) /;
+// aggregator-gap sweep found it instead. The URL slug also names it, but show
+// identity is never read from URLs (CLAUDE.md §3), so only tags (post text) count.
+// Tags also hold cities, venues and people ("Chicago", "Theater Wit"), so a tag
+// must equal the WHOLE title, article included, and the title must have 2+ words:
+// "Chicago", "Six", "& Juliet" (-> "juliet") never match by tag alone.
 function titleKey(t) {
-  // "Who's Holiday" -> "whos holiday" (WordPress drops apostrophes in slugs and tags compare the same way).
+  // "Who's Holiday" -> "whos holiday"
   return normalize(t).replace(/'/g, '').replace(/\s+/g, ' ').trim();
 }
-function titleKeys(showTitle) {
+function tagTitleKeys(showTitle) {
   const keys = new Set();
   for (const t of [showTitle, safeSubtitlePrefix(showTitle)]) {
     if (!t) continue;
     const k = titleKey(t);
-    if (!k) continue;
-    keys.add(k);
-    keys.add(k.replace(LEADING_ARTICLE, ''));
+    if (k.split(' ').length >= 2) keys.add(k);
   }
-  keys.delete('');
-  return [...keys];
+  return keys;
 }
 
-/** A post tag that IS the show title (article-insensitive). */
+/** A post tag that IS the full show title (2+ words). */
 function tagMatches(categories, showTitle) {
-  const keys = new Set(titleKeys(showTitle));
-  return (categories || []).some((c) => {
-    const k = titleKey(c);
-    return keys.has(k) || keys.has(k.replace(LEADING_ARTICLE, ''));
-  });
+  const keys = tagTitleKeys(showTitle);
+  if (keys.size === 0) return false;
+  return (categories || []).some((c) => keys.has(titleKey(c)));
 }
 
-/** The URL's last slug segment starts with the show title ("the-heart-musical-roundabout-review"). */
-function slugMatches(pathname, showTitle) {
-  const seg = String(pathname || '').toLowerCase().replace(/\/+$/, '').split('/').pop() || '';
-  const slug = seg.replace(/^(?:the|a|an)-/, '');
-  return titleKeys(showTitle).some((k) => {
-    const s = k.replace(LEADING_ARTICLE, '').replace(/ /g, '-');
-    return s.length >= 3 && slug.startsWith(`${s}-`);
-  });
-}
-
-/** Headline, post tag, or URL slug names the show. */
-function itemMatchesShow(item, pathname, showTitle) {
+/** Headline or a full-title post tag names the show. */
+function itemMatchesShow(item, showTitle) {
   if (!item || !showTitle) return false;
-  return titleMatches(item.title || '', showTitle) || tagMatches(item.categories, showTitle) || slugMatches(pathname, showTitle);
+  return titleMatches(item.title || '', showTitle) || tagMatches(item.categories, showTitle);
 }
 
 /**
@@ -323,8 +310,8 @@ async function discoverNewReviews(showId, show, since, options = {}) {
       }
     }
 
-    // Headline, tag, or slug names the show (BRO-7574: headlines often don't).
-    if (!itemMatchesShow(item, path, show.title)) continue;
+    // Headline or a full-title tag names the show (BRO-7574: headlines often don't).
+    if (!itemMatchesShow(item, show.title)) continue;
 
     hits.push({
       url: item.link,
@@ -354,6 +341,5 @@ module.exports = {
   parseRssItems,
   titleMatches,
   tagMatches,
-  slugMatches,
   itemMatchesShow,
 };
