@@ -21,6 +21,13 @@ const LEAR_OTHER_PRODUCTIONS = [
   'https://www.theguardian.com/stage/2026/oct/10/king-lear-review-david-threlfall-royal-exchange-theatre-manchester',
 ];
 
+// Moved from census-other-place.test.mjs (BRO-8815): acceptSerpCensusResult reads the
+// live corpus (NY review counts); without it the gate fails open, so this passes either way.
+test('a New York review of the same show is still accepted by the real census gate', () => {
+  const url = 'https://www.nystagereview.com/2026/11/06/king-lear-at-the-secret-theatre-review/';
+  assert.ok(acceptSerpCensusResult({ url, title: 'King Lear review', snippet: 'review' }, { show: lear, showInfo: {} }));
+});
+
 test('King Lear OB: every other-city staging the census counted is refused by the real census gate', { skip: skipUnlessData('data/reviews.json') }, () => {
   for (const url of LEAR_OTHER_PRODUCTIONS) {
     // the new guard fires on each one by itself (not only the older .uk-host guard)

@@ -7,7 +7,6 @@ import { skipUnlessData } from './core-data-present.mjs';
 
 const require = createRequire(import.meta.url);
 const { censusOtherPlaceSignal } = require('./census-other-place');
-const { acceptSerpCensusResult } = require('../audit-show-review-gap');
 
 const lear = { id: 'king-lear-off-broadway-2026', title: 'King Lear', category: 'off-broadway', venue: 'The Secret Theatre', openingDate: '2026-11-05' };
 
@@ -20,9 +19,7 @@ const LEAR_OTHER_PRODUCTIONS = [
   'https://www.theguardian.com/stage/2026/oct/10/king-lear-review-david-threlfall-royal-exchange-theatre-manchester',
 ];
 
-test('a New York review of the same show is still accepted', () => {
-  const url = 'https://www.nystagereview.com/2026/11/06/king-lear-at-the-secret-theatre-review/';
-  assert.ok(acceptSerpCensusResult({ url, title: 'King Lear review', snippet: 'review' }, { show: lear, showInfo: {} }));
+test('a New York review of the same show is not an other-place signal', () => {
   assert.equal(censusOtherPlaceSignal('https://www.timeout.com/newyork/theater/king-lear-review-queens', '', lear, null), null);
 });
 
