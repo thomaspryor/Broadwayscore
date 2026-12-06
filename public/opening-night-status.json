@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T21:50:13.072Z",
+  "generatedAt": "2026-12-06T23:28:58.077Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -3382,27 +3382,26 @@
       "status": "open",
       "slug": "kilgallen-off-broadway",
       "thumbnail": "/images/shows/kilgallen-off-broadway-2026/thumbnail.webp",
-      "siteScore": 54.86,
-      "liveScore": 55,
-      "scoreDrift": 0.14000000000000057,
+      "siteScore": 56.43,
+      "liveScore": 56,
+      "scoreDrift": -0.4299999999999997,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
-      "total": 8,
+      "total": 9,
       "t1": 0,
-      "t2": 6,
+      "t2": 7,
       "t3": 2,
       "positive": 2,
-      "mixed": 2,
+      "mixed": 3,
       "negative": 4,
       "readiness": {
         "ready": false,
         "reasons": [
-          "8/12 total",
-          "T1:0/3",
-          "hi-conf:7/8"
+          "9/12 total",
+          "T1:0/3"
         ],
-        "highConfidence": 7,
+        "highConfidence": 8,
         "thresholds": {
           "minReviews": 12,
           "minT1": 3,
@@ -3531,10 +3530,6 @@
         },
         {
           "name": "Theatrely",
-          "isDualMarket": false
-        },
-        {
-          "name": "Talkin' Broadway",
           "isDualMarket": false
         },
         {
@@ -3892,6 +3887,18 @@
           "t3": 2,
           "p": 2,
           "m": 2,
+          "n": 4,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-06T23:28:58.077Z",
+          "rc": 9,
+          "s": 56.43,
+          "t1": 0,
+          "t2": 7,
+          "t3": 2,
+          "p": 2,
+          "m": 3,
           "n": 4,
           "bc": "waiting"
         }
