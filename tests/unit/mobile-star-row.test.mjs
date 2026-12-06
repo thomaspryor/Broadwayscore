@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const hero = readFileSync(join(ROOT, 'src/components/show-page/ShowHeroRedesign.tsx'), 'utf8');
+// BRO-8843: the star row and Rate it button markup moved into one file shared with the diary-show page.
+const shared = readFileSync(join(ROOT, 'src/components/user/RateActions.tsx'), 'utf8');
 const stars = readFileSync(join(ROOT, 'src/components/user/StarRating.tsx'), 'utf8');
 
 describe('mobile web star row on the show page', () => {
@@ -25,19 +27,22 @@ describe('mobile web star row on the show page', () => {
   });
 
   test('row is phones-only and reuses the poster-stars pick handler with fill sizing', () => {
-    const row = hero.match(/\{userFeaturesEnabled && showMobileStars && \([\s\S]*?\n      \)\}/);
+    // The hero renders the shared row and feeds it the poster-stars pick handler.
+    assert.match(hero, /<TapToRateRow state=\{mobileStarState\} onPick=\{handlePosterStarsPick\}/);
+    const row = shared.match(/export function TapToRateRow[\s\S]*?\n}\n/);
     assert.ok(row, 'star row block not found');
     assert.match(row[0], /sm:hidden /);
     // While the viewer's ratings are still loading the row keeps its space but cannot be seen or tapped.
-    assert.match(row[0], /mobileStarState === 'pending' \? 'invisible'/);
-    assert.match(row[0], /inert=\{mobileStarState === 'pending'\}/);
+    assert.match(row[0], /state === 'pending' \? 'invisible'/);
+    assert.match(row[0], /inert=\{state === 'pending'\}/);
     assert.match(row[0], /arrowKeys=\{false\}/);
-    assert.match(row[0], /onRatingChange=\{handlePosterStarsPick\}/);
+    assert.match(row[0], /onRatingChange=\{onPick\}/);
     assert.match(row[0], /\bfill\b/);
   });
 
   test('Rate it button is hidden on phones only while the star row shows', () => {
-    assert.match(hero, /showMobileStars \? 'hidden sm:flex' : 'flex'/);
+    assert.match(shared, /hideOnPhone \? 'hidden sm:flex' : 'flex'/);
+    assert.match(hero, /hideOnPhone=\{showMobileStars\}/);
   });
 
   test('button grid keeps its columns in step with the hidden Rate it button', () => {
