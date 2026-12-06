@@ -1,19 +1,27 @@
 {
-  "generatedAt": "2026-12-05T10:28:28.862Z",
-  "total": 493,
-  "armedCount": 489,
-  "refusedCount": 4,
+  "generatedAt": "2026-12-06T14:39:11.334Z",
+  "total": 467,
+  "armedCount": 462,
+  "refusedCount": 5,
   "byKind": {
-    "shape": 3,
+    "shape": 4,
     "no-command": 1
   },
   "refused": [
     {
-      "id": "BRO-8704",
-      "name": "Recurring session friction: hook:pre:Bash",
+      "id": "BRO-8835",
+      "name": "Landed changes without run proof",
       "priority": null,
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8704/recurring-session-friction-hookprebash",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/lib/session-retro.js --rollup --days=7)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8835/landed-changes-without-run-proof",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/landed-change-proof-audit.js --dry-run --sha=1740f33743,c8caa164af --expect-proven)",
+      "kind": "shape"
+    },
+    {
+      "id": "BRO-8812",
+      "name": "Deploy duration regression: 24 min average vs 15 min threshold fails check-cron-health",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8812/deploy-duration-regression-24-min-average-vs-15-min-threshold-fails",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/cloud-dispatch.js check-cron-health.yml --wait   (exits 0 with the deploy-duration step passing))",
       "kind": "shape"
     },
     {
@@ -42,8 +50,8 @@
     }
   ],
   "ownerJudgmentLimbo": {
-    "total": 319,
-    "checked": 319,
+    "total": 298,
+    "checked": 298,
     "complete": true,
     "cards": [
       {
@@ -57,12 +65,30 @@
   },
   "missingCheckPaths": [
     {
-      "id": "BRO-8782",
-      "name": "BWW and West End roundup discovery drops pages dated more than 7 days after openingDate, so a later-embargo press night loses aggregator-cited reviews",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8782/bww-and-west-end-roundup-discovery-drops-pages-dated-more-than-7-days",
-      "cmd": "node --test scripts/lib/opening-night-lane/discovery-embargo-window.test.mjs",
+      "id": "BRO-8819",
+      "name": "Session-start code sync leaves the pushed dev branch behind, so the Stop hook nags N unpushed commits every resume",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8819/session-start-code-sync-leaves-the-pushed-dev-branch-behind-so-the",
+      "cmd": "node --test scripts/tests/session-start-sync-push.test.mjs",
       "missingPaths": [
-        "scripts/lib/opening-night-lane/discovery-embargo-window.test.mjs"
+        "scripts/tests/session-start-sync-push.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8806",
+      "name": "Health digest reads yesterday's coverage-holes / url-place-included / early-publish-dates audits (same step-order bug as BRO-8793)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8806/health-digest-reads-yesterdays-coverage-holes-url-place-included-early",
+      "cmd": "node --test tests/unit/data-health-check-counts-before-digest.test.mjs",
+      "missingPaths": [
+        "tests/unit/data-health-check-counts-before-digest.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8801",
+      "name": "record-owner-answer: accept a visual hold that shipped as rebased commits (content on main), not only by ancestry",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8801/record-owner-answer-accept-a-visual-hold-that-shipped-as-rebased",
+      "cmd": "node --test scripts/record-owner-answer.test.mjs",
+      "missingPaths": [
+        "scripts/record-owner-answer.test.mjs"
       ]
     },
     {
@@ -300,15 +326,6 @@
       ]
     },
     {
-      "id": "BRO-7721",
-      "name": "iOS 1.1.0 App Store rejection (submission 99077a80, Nov 16): find reason and fix plan",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7721/ios-110-app-store-rejection-submission-99077a80-nov-16-find-reason-and",
-      "cmd": "node --test scripts/asc-listing.test.mjs",
-      "missingPaths": [
-        "scripts/asc-listing.test.mjs"
-      ]
-    },
-    {
       "id": "BRO-7696",
       "name": "Account-capture housekeeping: dead pop-up paths, mislabelled sign-in events, follow banner shown to signed-in users",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-7696/account-capture-housekeeping-dead-pop-up-paths-mislabelled-sign-in",
@@ -513,15 +530,6 @@
       "cmd": "test -f scripts/video-plan-review.mjs",
       "missingPaths": [
         "scripts/video-plan-review.mjs"
-      ]
-    },
-    {
-      "id": "BRO-6219",
-      "name": "iOS alerts v2: fix reviews-in + rate duplicate, prefs, closing alerts (plan-reviewed)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-6219/ios-alerts-v2-fix-reviews-in-rate-duplicate-prefs-closing-alerts-plan",
-      "cmd": "test -f memory/push-alerts.md",
-      "missingPaths": [
-        "memory/push-alerts.md"
       ]
     },
     {
@@ -810,15 +818,6 @@
       "cmd": "node --test scripts/thestage-pages-on-stages.test.mjs",
       "missingPaths": [
         "scripts/thestage-pages-on-stages.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-825",
-      "name": "Update Commercial Scorecard design based on chromolume.io inspo",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-825/update-commercial-scorecard-design-based-on-chromolumeio-inspo",
-      "cmd": "test -f src/components/CommercialScorecard.tsx",
-      "missingPaths": [
-        "src/components/CommercialScorecard.tsx"
       ]
     },
     {
