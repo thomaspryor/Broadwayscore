@@ -1,19 +1,42 @@
 {
-  "updatedAt": "2026-12-06T13:39:21.469Z",
-  "processed": 13,
-  "failed": 4,
-  "successRate": "76.5%",
+  "updatedAt": "2026-12-06T14:01:23.029Z",
+  "processed": 15,
+  "failed": 56,
+  "successRate": "21.1%",
   "tierBreakdown": {
-    "playwright": 12,
+    "playwright": 13,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
     "scrapingdog": 3,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 1
+    "archiveToday": 2,
+    "archive": 2
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 2,
+  "recentActivity": [
+    {
+      "t": "2026-12-06T13:58:42.881Z",
+      "event": "bb-session",
+      "session": "bdd342ff",
+      "url": "http://www.northjersey.com/arts-and-entertainment/theater/the-road-to-romance-wi"
+    },
+    {
+      "t": "2026-12-06T13:58:43.769Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-06T13:59:01.307Z",
+      "event": "bb-session",
+      "session": "d37cae1a",
+      "url": "http://www.northjersey.com/arts-and-entertainment/theater/the-road-to-romance-wi"
+    },
+    {
+      "t": "2026-12-06T13:59:02.260Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    }
+  ]
 }
