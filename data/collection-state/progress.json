@@ -100,7 +100,15 @@
     "martin-guerre-west-end-2026/broadway-baby--unknown.json",
     "dick-whittington-and-his-cat-off-west-end-2026/fairypoweredproductions--unknown.json",
     "nine-night-off-west-end-2026/islingtontribune--unknown.json",
-    "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
+    "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
+    "galileo-2026/deadline--greg-evans.json",
+    "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+    "a-kidman-carol-off-broadway-2026/people--yamillah-hurtado.json",
+    "a-kidman-carol-off-broadway-2026/stephenkearley--unknown.json",
+    "a-kidman-carol-off-broadway-2026/the-recs--unknown.json",
+    "a-christmas-carol-the-musical-off-broadway-2026/west-end-best-friend--unknown.json",
+    "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+    "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json"
   ],
   "failed": [
     "matilda-the-musical-west-end-2021/ew--unknown.json",
@@ -154,7 +162,11 @@
     "billy-elliot-the-musical-west-end-2027/telegraph--holly-williams.json",
     "the-seagull-globe-off-west-end-2026/thestage--sam-marlowe.json",
     "stoker-wilde-off-west-end-2026/theatre-weekly--unknown.json",
-    "the-pianist-off-west-end-2026/soundsandstage--unknown.json"
+    "the-pianist-off-west-end-2026/soundsandstage--unknown.json",
+    "kilgallen-off-broadway-2026/theater-life--paulanne-simmons.json",
+    "inter-alia-2026/dtli--unknown.json",
+    "inter-alia-2026/pages-on-stages--mason-pilevsky.json",
+    "annie-off-broadway-2026/rochestercitynewspaper--debbie-waltzer.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -232,14 +244,21 @@
       "cirque-berserk-west-end-2026/london-box-office--shehrazade-zafar-arif.json",
       "the-pianist-off-west-end-2026/theatre-south-east--helena-featherstone.json",
       "ilford-boy-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
-      "dick-whittington-and-his-cat-off-west-end-2026/fairypoweredproductions--unknown.json"
+      "dick-whittington-and-his-cat-off-west-end-2026/fairypoweredproductions--unknown.json",
+      "a-kidman-carol-off-broadway-2026/people--yamillah-hurtado.json",
+      "a-kidman-carol-off-broadway-2026/the-recs--unknown.json",
+      "a-christmas-carol-the-musical-off-broadway-2026/west-end-best-friend--unknown.json",
+      "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+      "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json"
     ],
     "amp": [],
     "browserbase": [
       "data/review-texts/pulman-and-stilgoe-hooray-for-hollywood-off-west-end-2026/broadway-baby--unknown.json",
       "pulman-and-stilgoe-hooray-for-hollywood-off-west-end-2026/broadway-baby--unknown.json",
       "data/review-texts/martin-guerre-west-end-2026/broadway-baby--unknown.json",
-      "martin-guerre-west-end-2026/broadway-baby--unknown.json"
+      "martin-guerre-west-end-2026/broadway-baby--unknown.json",
+      "data/review-texts/galileo-2026/deadline--greg-evans.json",
+      "galileo-2026/deadline--greg-evans.json"
     ],
     "directCookies": [],
     "scrapingdog": [
@@ -248,7 +267,11 @@
       "ceilidh-the-musical-off-west-end-2026/musical-theatre-review--angela-thomas.json",
       "golden-boy-off-west-end-2026/daily-mail--patrick-marmion.json",
       "dogstar-off-west-end-2026/cherylmarkosky--cherylmarkosky.json",
-      "nero-off-west-end-2026/musical-theatre-review--angela-thomas.json"
+      "nero-off-west-end-2026/musical-theatre-review--angela-thomas.json",
+      "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+      "kilgallen-off-broadway-2026/theater-life--paulanne-simmons.json",
+      "inter-alia-2026/pages-on-stages--mason-pilevsky.json",
+      "a-kidman-carol-off-broadway-2026/stephenkearley--unknown.json"
     ],
     "scrapingbee": [],
     "brightdata": [
@@ -257,7 +280,8 @@
     ],
     "archiveToday": [
       "data/review-texts/white-rabbit-red-rabbit-west-end-2026/times-uk--anya-ryan.json",
-      "data/review-texts/the-jungle-book-west-end-2026/nytimes--unknown.json"
+      "data/review-texts/the-jungle-book-west-end-2026/nytimes--unknown.json",
+      "data/review-texts/annie-off-broadway-2026/rochestercitynewspaper--debbie-waltzer.json"
     ],
     "archive": [
       "the-little-match-girl-off-west-end-2026/standard--frankie-lister-fell.json",
@@ -278,7 +302,7 @@
     ]
   },
   "startTime": "2026-12-06T18:53:37.959Z",
-  "lastProcessed": "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
+  "lastProcessed": "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json",
   "log": [
     {
       "t": "2026-12-06T18:56:30.698Z",
@@ -330,6 +354,12 @@
       "t": "2026-12-06T19:35:29.354Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-06T19:42:09.096Z",
+      "event": "bb-session",
+      "session": "31e2514e",
+      "url": "https://deadline.com/2026/11/raul-esparza-michael-park-broadway-galileo-12372266"
     }
   ]
 }
