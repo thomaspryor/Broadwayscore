@@ -19532,7 +19532,7 @@
       "title": "Roundup gaps: 4 listed review(s) not captured across 2 show(s)",
       "firstSeen": "2026-10-16T17:15:04.341Z",
       "incidentOpenedAt": "2026-10-16T17:15:04.341Z",
-      "lastSeen": "2026-12-06T20:02:03.208Z",
+      "lastSeen": "2026-12-06T21:28:52.584Z",
       "lastNotifiedAt": "2026-12-06T18:40:26.078Z",
       "lastSurfacedAt": null,
       "notifyCount": 92,
@@ -19561,7 +19561,7 @@
         "pinocchio-globe-off-west-end-2026",
         "a-christmas-carol-off-broadway-2026"
       ],
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-5478-land-hold-doc": {
       "status": "resolved",
@@ -53573,7 +53573,7 @@
       "silentRefires": 2
     },
     "review-gap:opening-window:sophies-surprise-christmas-party-off-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Review gap — \"Sophie's Surprise Christmas Party\" missing 1 cited review(s)",
       "firstSeen": "2026-12-01T00:08:25.224Z",
@@ -53584,7 +53584,9 @@
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-06T21:28:52.448Z",
+      "resolveReason": "review-gap: no uncollected cited reviews on the latest audit, only SERP-census gaps, or show id retired"
     },
     "land:land/bro-8461-url-place-acks": {
       "status": "resolved",
@@ -55092,13 +55094,13 @@
       "title": "Missing review from a tracked outlet: kevin-off-broadway-2026 — theatermania",
       "firstSeen": "2026-12-04T06:17:05.353Z",
       "incidentOpenedAt": "2026-12-04T06:17:05.353Z",
-      "lastSeen": "2026-12-06T14:51:39.564Z",
+      "lastSeen": "2026-12-06T21:32:08.658Z",
       "lastNotifiedAt": "2026-12-04T06:17:05.353Z",
       "lastSurfacedAt": "2026-12-04T06:17:05.353Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 9
     },
     "outlet-ground-truth:a-christmas-carol-off-broadway-2026:https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/": {
       "status": "open",
@@ -55106,13 +55108,13 @@
       "title": "Missing review from a tracked outlet: a-christmas-carol-off-broadway-2026 — nysr",
       "firstSeen": "2026-12-04T06:17:05.373Z",
       "incidentOpenedAt": "2026-12-04T06:17:05.373Z",
-      "lastSeen": "2026-12-06T14:51:39.597Z",
+      "lastSeen": "2026-12-06T21:32:08.680Z",
       "lastNotifiedAt": "2026-12-04T06:17:05.373Z",
       "lastSurfacedAt": "2026-12-04T06:17:05.373Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 9
     },
     "live-data-test:scripts/lib/bww-hub-city-corpus.test.mjs::every BWW hub in the review corpus has a HUB_REGIONS row or is topical": {
       "status": "resolved",
@@ -55366,12 +55368,13 @@
       "title": "Review gap — \"A Christmas Carol\" missing 1 cited review(s)",
       "firstSeen": "2026-12-05T01:47:46.924Z",
       "incidentOpenedAt": "2026-12-05T01:47:46.924Z",
-      "lastSeen": "2026-12-06T20:02:03.066Z",
+      "lastSeen": "2026-12-06T21:28:52.500Z",
       "lastNotifiedAt": "2026-12-06T20:02:03.066Z",
       "lastSurfacedAt": "2026-12-06T20:02:03.066Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "press-night:preflight:kevin-off-broadway-2026:2026-12-05:pf24": {
       "status": "resolved",
@@ -55575,13 +55578,13 @@
       "title": "Review gap — \"A Christmas Carol\" missing 1 cited review(s)",
       "firstSeen": "2026-12-05T19:11:45.300Z",
       "incidentOpenedAt": "2026-12-05T19:11:45.300Z",
-      "lastSeen": "2026-12-06T20:02:03.037Z",
+      "lastSeen": "2026-12-06T21:28:52.481Z",
       "lastNotifiedAt": "2026-12-06T16:05:07.478Z",
       "lastSurfacedAt": "2026-12-06T16:05:07.478Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land:land/job/linear-BRO-8815-mxatfmcq": {
       "status": "resolved",
