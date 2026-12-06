@@ -1,32 +1,8 @@
 {
-  "generatedAt": "2026-12-06T18:41:01.826Z",
+  "generatedAt": "2026-12-06T20:03:52.654Z",
   "windowDays": 45,
   "showsScanned": 282,
   "gaps": [
-    {
-      "showId": "the-jungle-book-west-end-2026",
-      "title": "The Jungle Book",
-      "openingDate": "2026-11-30",
-      "file": "nytimes--unknown.json",
-      "outletId": "nytimes",
-      "tier": 2,
-      "type": "empty-body",
-      "recoverable": true,
-      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham",
-      "recovery": {
-        "attempted": true,
-        "ok": false,
-        "reason": "Article extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
-      },
-      "recoveryCount": 2,
-      "forumLinkRecoveryCount": 0,
-      "fix": "node scripts/ingest-review-from-url.js --show=the-jungle-book-west-end-2026 --url=https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham --outlet=nytimes   # run LOCALLY (cookie jar lives on the Mac)",
-      "firstSeen": "2026-12-02T15:47:28.342Z",
-      "fileAgeHours": 98.892245,
-      "gapSeenAt": "2026-12-06T18:41:01.825Z",
-      "nonTerminalAgeHours": 0,
-      "needsManualRecovery": false
-    },
     {
       "showId": "msblackforpresident-off-broadway-2026",
       "title": "Ms. Blakk for President",
@@ -42,9 +18,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 659.6476513888889,
+      "fileAgeHours": 661.0076272222223,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 637.0993125,
+      "nonTerminalAgeHours": 638.4800980555556,
       "needsManualRecovery": true
     },
     {
@@ -62,9 +38,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=the-heart-off-broadway-2026 --url=https://www.usatoday.com/2026/11/23/ann-wilson-cancer-heart-documentary --outlet=usatoday   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-26T20:12:59.222Z",
-      "fileAgeHours": 238.4671036111111,
+      "fileAgeHours": 239.82707861111112,
       "gapSeenAt": "2026-11-29T18:24:17.761Z",
-      "nonTerminalAgeHours": 168.27890666666667,
+      "nonTerminalAgeHours": 169.65969222222222,
       "needsManualRecovery": true
     },
     {
@@ -82,9 +58,9 @@
       "forumLinkRecoveryCount": 10,
       "fix": "node scripts/recover-talkinbroadway-forum-links.js --show=rope-off-broadway-2026   # follows the thread's Link to the real review page",
       "firstSeen": "2026-11-10T13:48:14.823Z",
-      "fileAgeHours": 628.8794925,
+      "fileAgeHours": 630.2577669444445,
       "gapSeenAt": "2026-11-10T14:56:56.302Z",
-      "nonTerminalAgeHours": 627.7348675,
+      "nonTerminalAgeHours": 629.1156530555555,
       "needsManualRecovery": true
     }
   ],

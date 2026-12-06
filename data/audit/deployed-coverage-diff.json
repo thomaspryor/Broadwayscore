@@ -1,40 +1,30 @@
 {
-  "generatedAt": "2026-12-06T18:41:29.017Z",
+  "generatedAt": "2026-12-06T20:04:20.412Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 376,
-  "clean": 375,
+  "checked": 377,
+  "clean": 376,
   "defective": 1,
   "byType": {
-    "missing-from-prod": 1
+    "score-drift": 1
   },
   "shows": [
     {
-      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026",
-      "title": "It’s a Wonderful Life: A Live Radio Play",
-      "openingDate": "2026-11-27",
+      "showId": "speculations-off-west-end-2026",
+      "title": "Speculations",
+      "openingDate": "2026-11-05",
       "ok": false,
       "defects": [
         {
-          "type": "missing-from-prod",
-          "detail": "9 scored outlet(s) absent from the deployed payload: culturesauce, ew, independent, nydailynews, nysr, nytg, theatermania, thewrap, timeout"
+          "type": "score-drift",
+          "detail": "deployed cs 47.97 vs local 47.87 (Δ0.1)"
         }
       ],
-      "missingFromProd": [
-        "culturesauce",
-        "ew",
-        "independent",
-        "nydailynews",
-        "nysr",
-        "nytg",
-        "theatermania",
-        "thewrap",
-        "timeout"
-      ],
-      "localCount": 9,
-      "deployedCount": 0,
-      "firstDefectAt": "2026-12-06T18:41:20.394Z"
+      "missingFromProd": [],
+      "localCount": 39,
+      "deployedCount": 39,
+      "firstDefectAt": "2026-12-06T20:04:11.016Z"
     }
   ],
   "persistentDefective": 0,
