@@ -26,5 +26,19 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-06T10:31:13.952Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-8828",
+    "title": "Watchdog parked #linear:BRO-8828 — redispatch never produced a launch",
+    "description": "Watchdog: card \"Root cause: first pass keeps missing west-end-best-friend reviews (all markets, 3 shows in 60 days)\" was claimed for redispatch at 2026-12-06T10:28:02.842Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-8828), then re-arm with node scripts/linear-next.js --id BRO-8828 --force once fixed.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-06T10:44:52.848Z"
   }
 ]
