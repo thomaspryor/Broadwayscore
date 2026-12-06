@@ -72,7 +72,7 @@ test('index fetch retries 503 with backoff; a hard 404 is not retried', async ()
 
 test('WAYBACK_CDX: an index outage is an error (not "nothing found"), so it never counts as tried', async () => {
   const ctx = { review: { showId: 'julie-west-end-2018', outletId: 'telegraph', publishDate: '2018-06-08' }, show: null, title: 'Julie',
-    profile: { hosts: ['telegraph.co.uk'], prefixes: ['telegraph.co.uk/theatre'] }, hosts: ['telegraph.co.uk'], titleDirs: [] };
+    profile: { hosts: ['telegraph.co.uk'], prefixes: ['telegraph.co.uk/theatre'] }, hosts: ['telegraph.co.uk'], titleDirs: [], priorCandidates: [{ url: 'https://www.telegraph.co.uk/theatre/what-to-see/vanessa-kirby-crown-jewel-lacklustre-julie-national-theatre/' }, { url: 'https://www.telegraph.co.uk/theatre/what-to-see/julie-review/' }] /* BRO-8827: in-budget Wayback = exact lookups of earlier methods' candidates */ };
   const down = { fetchText: async () => { const e = new Error('HTTP 503'); e.status = 503; throw e; }, indexBreaker: {}, indexRetry: { baseMs: 0, sleep: async () => {} } };
   const r = await UF.runMethod('WAYBACK_CDX', ctx, down);
   assert.equal(r.candidates.length, 0);
@@ -87,7 +87,7 @@ test('WAYBACK_CDX: an index outage is an error (not "nothing found"), so it neve
 test('index circuit breaker: a 503-everywhere index costs at most 3 fetches per method per run, then index_down_this_run', async () => {
   const mk = (n) => ({ fetchText: async () => { n.c++; const e = new Error('HTTP 503'); e.status = 503; throw e; }, indexBreaker: {}, indexRetry: { baseMs: 0, sleep: async () => {} } });
   const ctx = { review: { showId: 'julie-west-end-2018', outletId: 'telegraph', publishDate: '2018-06-08' }, show: null, title: 'Julie',
-    profile: { hosts: ['telegraph.co.uk'], prefixes: ['telegraph.co.uk/theatre'] }, hosts: ['telegraph.co.uk'], titleDirs: [] };
+    profile: { hosts: ['telegraph.co.uk'], prefixes: ['telegraph.co.uk/theatre'] }, hosts: ['telegraph.co.uk'], titleDirs: [], priorCandidates: [{ url: 'https://www.telegraph.co.uk/theatre/what-to-see/vanessa-kirby-crown-jewel-lacklustre-julie-national-theatre/' }] /* BRO-8827: in-budget Wayback = exact lookups of earlier methods' candidates */ };
   const n = { c: 0 }; const deps = mk(n);
   const r1 = await UF.runMethod('WAYBACK_CDX', ctx, deps);
   const after1 = n.c;
@@ -259,7 +259,8 @@ test('BRO-7962: a walled link the logged-in browser proves dead is refused, not 
 // ---- BRO-8000: Internet Archive CDX refuses without auth -------------------
 const AUTH_BODY = '<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2 Final//EN">\n<title>403 Forbidden</title>\n<h1>Forbidden</h1>\n<p>This type of CDX query requires authorization.</p>\n';
 const ctx8000 = { review: { showId: 'julie-west-end-2018', outletId: 'telegraph', publishDate: '2018-06-08' }, show: null, title: 'Julie',
-  profile: { hosts: ['telegraph.co.uk'], prefixes: ['telegraph.co.uk/theatre'] }, hosts: ['telegraph.co.uk'], titleDirs: [] };
+  profile: { hosts: ['telegraph.co.uk'], prefixes: ['telegraph.co.uk/theatre'] }, hosts: ['telegraph.co.uk'], titleDirs: [],
+  priorCandidates: [{ url: 'https://www.telegraph.co.uk/theatre/what-to-see/julie-review/' }, { url: 'https://www.telegraph.co.uk/theatre/what-to-see/julie-review-2/' }] }; // BRO-8827: in-budget Wayback = exact lookups
 
 test('BRO-8000: default fetchText turns the IA 403-auth body into a typed archive_auth_required error', async () => {
   const realFetch = globalThis.fetch;
@@ -391,7 +392,7 @@ test('BRO-8740: a dead index still opens the breaker within two queries', async 
 test('BRO-8740: a review over the flaky index gets a clean Wayback answer (runMethod, real query builder)', async () => {
   const deps = { ...flakyIndex([503, 504, 'ok']), indexRetry: noWait };
   const ctx = { review: { showId: 'julie-west-end-2018', outletId: 'telegraph', publishDate: '2018-06-08' }, show: null, title: 'Julie',
-    profile: { hosts: ['telegraph.co.uk'], prefixes: ['telegraph.co.uk/theatre', 'telegraph.co.uk/culture'] }, hosts: ['telegraph.co.uk'], titleDirs: [] };
+    profile: { hosts: ['telegraph.co.uk'], prefixes: ['telegraph.co.uk/theatre', 'telegraph.co.uk/culture'] }, hosts: ['telegraph.co.uk'], titleDirs: [], priorCandidates: [{ url: 'https://www.telegraph.co.uk/theatre/what-to-see/vanessa-kirby-crown-jewel-lacklustre-julie-national-theatre/' }, { url: 'https://www.telegraph.co.uk/theatre/what-to-see/julie-review/' }] /* BRO-8827: in-budget Wayback = exact lookups of earlier methods' candidates */ };
   for (let i = 0; i < 10; i++) {
     const r = await UF.runMethod('WAYBACK_CDX', ctx, deps);
     assert.equal(r.error, null, `review ${i}: ${r.error}`);

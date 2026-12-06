@@ -133,7 +133,7 @@ test('a method out of time leaves it open (error), never "no capture", and does 
     fetchText: (_u, { timeoutMs }) => new Promise((_r, rej) => setTimeout(() => { const e = new Error('The operation was aborted due to timeout'); e.name = 'TimeoutError'; rej(e); }, Math.min(timeoutMs, 30))),
   };
   const profile = UF.learnOutletProfile(['https://www.telegraph.co.uk/theatre/what-to-see/nine-night-review-x/', 'https://www.telegraph.co.uk/theatre/what-to-see/hamilton-review-y/']);
-  const ctx = { review: { showId: 'julie-west-end-2018', publishDate: '2018-06-08', outletId: 'telegraph' }, show: null, title: 'Julie', profile, hosts: profile.hosts, budgetMs: 3010 };
+  const ctx = { review: { showId: 'julie-west-end-2018', publishDate: '2018-06-08', outletId: 'telegraph' }, show: null, title: 'Julie', profile, hosts: profile.hosts, budgetMs: 3010, priorCandidates: [{ url: 'https://www.telegraph.co.uk/theatre/what-to-see/vanessa-kirby-crown-jewel-lacklustre-julie-national-theatre/' }, { url: 'https://www.telegraph.co.uk/theatre/what-to-see/julie-review/' }] };
   const r = await UF.runMethod('WAYBACK_CDX', ctx, deps);
   assert.ok(r.error, 'the method reports an error');
   assert.equal(r.candidates.length, 0);
