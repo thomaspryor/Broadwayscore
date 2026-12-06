@@ -1033,9 +1033,9 @@
       "lastSurfacedAt": "2026-12-05T20:48:10.506Z",
       "notifyCount": 60,
       "cardId": null,
-      "linearIdentifier": "BRO-8817",
-      "notifyCountAtRelease": 45,
-      "sweptTracker": "BRO-6885",
+      "linearIdentifier": null,
+      "notifyCountAtRelease": 60,
+      "sweptTracker": "BRO-8817",
       "resolvedAt": "2026-12-06T02:01:56.276Z"
     },
     "bd-circuit-breaker-serp_api1": {
@@ -9993,16 +9993,15 @@
     "priority-queue:overdue": {
       "status": "open",
       "disposition": "digest",
-      "title": "Overdue P0/P1 queue: 9 P0 older than 24h, 93 P1 older than 7d",
+      "title": "Overdue P0/P1 queue: 7 P0 older than 24h, 24 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-05T22:41:46.312Z",
-      "lastNotifiedAt": "2026-12-05T10:42:43.702Z",
+      "lastSeen": "2026-12-06T10:30:53.093Z",
+      "lastNotifiedAt": "2026-12-06T10:30:53.093Z",
       "lastSurfacedAt": "2026-12-01T15:55:54.942Z",
-      "notifyCount": 62,
+      "notifyCount": 63,
       "cardId": null,
-      "linearIdentifier": "BRO-5613",
-      "silentRefires": 2
+      "linearIdentifier": "BRO-5613"
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -40398,13 +40397,12 @@
       "title": "Same-critic outlet pairs: 5 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-11-09T09:57:37.244Z",
-      "lastSeen": "2026-12-05T22:42:24.024Z",
-      "lastNotifiedAt": "2026-12-05T10:44:59.149Z",
+      "lastSeen": "2026-12-06T10:31:43.643Z",
+      "lastNotifiedAt": "2026-12-06T10:31:43.643Z",
       "lastSurfacedAt": null,
-      "notifyCount": 26,
+      "notifyCount": 27,
       "cardId": null,
-      "linearIdentifier": "BRO-7207",
-      "silentRefires": 2
+      "linearIdentifier": "BRO-7207"
     },
     "default-critic-diversity:unflagged": {
       "status": "resolved",
@@ -53427,13 +53425,12 @@
       "title": "3 included reviews judged \"right production\" while the url names another place",
       "firstSeen": "2026-11-30T11:45:11.173Z",
       "incidentOpenedAt": "2026-11-30T11:45:11.173Z",
-      "lastSeen": "2026-12-05T22:42:23.474Z",
-      "lastNotifiedAt": "2026-12-05T10:43:58.088Z",
+      "lastSeen": "2026-12-06T10:31:42.505Z",
+      "lastNotifiedAt": "2026-12-06T10:31:42.505Z",
       "lastSurfacedAt": null,
-      "notifyCount": 5,
+      "notifyCount": 6,
       "cardId": null,
-      "linearIdentifier": "BRO-8554",
-      "silentRefires": 2
+      "linearIdentifier": "BRO-8554"
     },
     "land:land/bro-8561-newsletter-owner-edits": {
       "status": "resolved",
@@ -55012,13 +55009,12 @@
       "title": "dick-whittington-and-his-cat-off-west-end-2026: 1 review(s) need a decision (rejected real review, score outside the critic's rating, or a teaser double-counting a critic)",
       "firstSeen": "2026-12-04T02:59:20.304Z",
       "incidentOpenedAt": "2026-12-04T02:59:20.304Z",
-      "lastSeen": "2026-12-05T22:42:01.760Z",
-      "lastNotifiedAt": "2026-12-05T10:43:04.959Z",
-      "lastSurfacedAt": "2026-12-05T10:43:04.959Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-06T10:31:13.952Z",
+      "lastNotifiedAt": "2026-12-06T10:31:13.952Z",
+      "lastSurfacedAt": "2026-12-06T10:31:13.952Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 2
+      "linearIdentifier": null
     },
     "coverage-holes:other-bodies-off-broadway-2026": {
       "status": "resolved",
@@ -55669,6 +55665,19 @@
       "lastSeen": "2026-12-06T09:41:57.069Z",
       "lastNotifiedAt": "2026-12-06T09:41:57.069Z",
       "lastSurfacedAt": "2026-12-06T09:41:57.069Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "coverage-holes:fly-you-fools-off-west-end-2026": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "fly-you-fools-off-west-end-2026: 1 review(s) need a decision (rejected real review, score outside the critic's rating, or a teaser double-counting a critic)",
+      "firstSeen": "2026-12-06T10:31:13.925Z",
+      "incidentOpenedAt": "2026-12-06T10:31:13.925Z",
+      "lastSeen": "2026-12-06T10:31:13.925Z",
+      "lastNotifiedAt": "2026-12-06T10:31:13.925Z",
+      "lastSurfacedAt": "2026-12-06T10:31:13.925Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
