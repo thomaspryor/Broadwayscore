@@ -385,7 +385,10 @@ function determineFlags(showData, showId) {
   }
 
   // Flag: aggregator returns 0 but we have >10 local (check URL)
-  if (showScore.hasArchive && showScore.reviewCount === 0 && localCount > 10) {
+  // A page that lists only earlier productions is the right page, not a stale
+  // URL (audit-aggregator-coverage's zeroListedFlag uses the same rule).
+  const onlyPreviousProductions = showScore.previousProductionExcluded > 0 && !showScore.previousProductionPartial;
+  if (showScore.hasArchive && showScore.reviewCount === 0 && localCount > 10 && !onlyPreviousProductions) {
     flags.push({
       type: 'check-show-score-url',
       message: `Show Score has 0 reviews but we have ${localCount} local`,
@@ -596,7 +599,7 @@ function main() {
 }
 
 // Export counting functions for reuse by audit-aggregator-coverage.js
-module.exports = { countShowScorePreviousProduction, extractShowScoreCount, extractDTLICount, extractBWWCount };
+module.exports = { countShowScorePreviousProduction, determineFlags, extractShowScoreCount, extractDTLICount, extractBWWCount };
 
 // Run main only when executed directly (not imported)
 if (require.main === module) {

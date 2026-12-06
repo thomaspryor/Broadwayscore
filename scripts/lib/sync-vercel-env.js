@@ -26,9 +26,11 @@ const API = 'https://api.vercel.com';
 // (write-only, not readable from the dashboard or `vercel pull`); only
 // server-only modules read it (critic-server.ts, admin-money-signups.ts) and
 // the critics API routes.
-const ALLOWED = new Set(['LINEAR_API_KEY', 'GMAIL_CLIENT_ID', 'OWNER_EMAIL', 'SUPABASE_SERVICE_ROLE_KEY']);
+// SHOW_REFRESH_REVALIDATE_SECRET (BRO-8056) authorizes /api/show-refresh/revalidate;
+// the workflow mints it into the GitHub secret store when it is missing, then syncs it.
+const ALLOWED = new Set(['LINEAR_API_KEY', 'GMAIL_CLIENT_ID', 'OWNER_EMAIL', 'SUPABASE_SERVICE_ROLE_KEY', 'SHOW_REFRESH_REVALIDATE_SECRET']);
 // Names created as type "sensitive" instead of "encrypted".
-const SENSITIVE = new Set(['SUPABASE_SERVICE_ROLE_KEY']);
+const SENSITIVE = new Set(['SUPABASE_SERVICE_ROLE_KEY', 'SHOW_REFRESH_REVALIDATE_SECRET']);
 
 function parseNames(argv) {
   const arg = argv.find(a => a.startsWith('--names='));

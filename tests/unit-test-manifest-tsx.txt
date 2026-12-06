@@ -1,6 +1,7 @@
 scripts/build-show-refresh-manifest.test.mjs
 scripts/closing-watch-breakeven.test.mjs
 scripts/lib/opening-night-lane/discovery-embargo-window.test.mjs
+scripts/lib/show-refresh/image-versions.test.mjs
 scripts/lib/show-refresh/manifest.test.mjs
 scripts/lib/show-refresh/publish-plan.test.mjs
 scripts/lib/show-refresh/publish-write.test.mjs
@@ -200,6 +201,8 @@ tests/unit/show-filter-predicates.test.ts
 tests/unit/show-market.test.ts
 tests/unit/show-origins.test.ts
 tests/unit/show-page-provisional-state.test.ts
+tests/unit/show-refresh-list-live.test.ts
+tests/unit/show-refresh-list.test.ts
 tests/unit/show-refresh-manifest-route.test.ts
 tests/unit/show-refresh-reader.test.ts
 tests/unit/show-refresh-revalidate.test.ts

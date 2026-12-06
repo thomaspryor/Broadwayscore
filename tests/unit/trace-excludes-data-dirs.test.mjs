@@ -176,3 +176,34 @@ function walkSrc(dir, out = []) {
   }
   return out;
 }
+
+// BRO-8827: the dispatch/runner layer has a huge require graph (NFT traces
+// scripts/lib/bsc-runner.js alone as ~18K files in ~57s). One lazy
+// require('./bsc-runner') in cc-zipnum-index.js pulled it into the detect
+// route, the live-data trace test timed out at 300s, and three Land runs were
+// refused. Shared constants come from a require-free leaf instead
+// (dispatch-disk-floor.js). NFT itself is the graph oracle here (a regex walker
+// cannot see the computed requires NFT resolves); the heavy modules are stubbed
+// empty through NFT's file cache so a regression fails in ~1s, not at 300s.
+test('the detect-route trace never reaches the dispatch/runner layer', async (t) => {
+  const nodeFileTrace = nft();
+  if (!nodeFileTrace) return t.skip('node_modules absent');
+  const heavy = ['scripts/lib/bsc-runner.js', 'scripts/bsc-next.js', 'scripts/linear-next.js', 'scripts/linear-brain.js', 'scripts/dispatch-watchdog.js'];
+  const entries = ['review-normalization', 'byline-normalization', 'critic-fill-rules', 'review-write-guard']
+    .map(n => join(ROOT, 'scripts/lib', n + '.js'));
+  const { fileList, reasons } = await nodeFileTrace(entries, {
+    base: ROOT,
+    processCwd: ROOT,
+    ignore: ['node_modules/**', 'data/**', 'public/data/**'],
+    // Code graph only: with file-reference analysis on, NFT stats/reads the untracked
+    // data/ trees named in path expressions, which would make this blocking test a
+    // live-data test (live-data-lane floor). Requires (computed ones too) still resolve.
+    analysis: { computeFileReferences: false, emitGlobs: false },
+    cache: { fileCache: new Map(heavy.map(h => [join(ROOT, h), ''])) },
+  });
+  assert.ok(fileList.has('scripts/lib/review-write-guard.js'), 'trace returned nothing; the oracle is broken');
+  const hits = heavy.filter(h => fileList.has(h)).map(h => `${h} <- ${[...(reasons.get(h)?.parents || [])].join(', ')}`);
+  assert.deepEqual(hits, [], 'the detect-route graph reaches a dispatch-layer module; require a leaf module instead');
+  // Loose ceiling for a heavy module not on the list (379 files on 2026-12-06; the bsc-runner leak was ~18K).
+  assert.ok(fileList.size < 2000, `detect-route trace grew to ${fileList.size} files (ceiling 2000): a heavy module joined the graph`);
+});

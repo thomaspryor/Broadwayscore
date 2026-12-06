@@ -168,20 +168,6 @@
     "queuedAt": "2026-12-06T12:19:07.619Z"
   },
   {
-    "conditionKey": "review-gap:opening-window:lear-off-west-end-2026",
-    "title": "Review gap — \"Lear\" missing 3 cited review(s)",
-    "description": "Lear (lear-off-west-end-2026): 3 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=lear-off-west-end-2026 --checkpoint --ingest-missing",
-    "severity": "warning",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-06T13:10:42.838Z"
-  },
-  {
     "conditionKey": "corpus-drift:aggregator-archive-integrity",
     "title": "Corpus drift: cached aggregator HTML whose <title> mismatches its filename showId (baseline-diff) (still open — BRO-4795)",
     "description": "Still firing after 67 notifications since it was filed. Tracked at BRO-4795.\n\ncheck-corpus-drift.js audit \"aggregator-archive-integrity\" (node scripts/audit-aggregator-archive-integrity.js --strict) has been drifting. Latest output:\n\nAggregator-archive integrity:\n  Scanned: 7617 files\n  Skipped (no show in shows.json): 252\n  Bad: 30\n\n❌ NEW bad archives (5):\n   - bww-reviews/cinderella-buttons-undone-off-west-end-2026\n   - bww-reviews/for-colored-girls-who-have-considered-suicide-when-the-rainbow-is-enuf-off-west-end-2026\n   - bww-reviews/the-prime-of-miss-jean-brodie-royal-lyceum-regional-2026\n   - bww-reviews/topdog-underdog-regional-2026\n   - bww-roundups/hamlet-off-broadway-2026\n\nEach represents a cached aggregator HTML file whose page title\ndoes not match the showId in the filename — i.e., poisoned cache.\n\nRemediate by re-fetching or quarantining the file, then re-running\nthe audit. To accept these intentionally, run --update-baseline.",
@@ -223,20 +209,6 @@
     "testId": "scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain",
     "fields": [],
     "queuedAt": "2026-12-06T13:46:20.667Z"
-  },
-  {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 24 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +18 more). Checked 2026-12-06.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-06T14:55:05.277Z"
   },
   {
     "conditionKey": "land:land/ss-prev-production",
@@ -282,20 +254,6 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-06T16:05:07.478Z"
-  },
-  {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-06.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-06T16:05:21.306Z"
   },
   {
     "conditionKey": "land:land/bro-8838-codex-retries",
@@ -451,5 +409,254 @@
       }
     ],
     "queuedAt": "2026-12-06T16:20:46.626Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8056-revalidate-secret",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-8056-revalidate-secret",
+    "description": "land.yml did not land land/bro-8056-revalidate-secret: the scripts-lib-tests gate went red at 218f502c5a. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47673541277",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8056-revalidate-secret"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "218f502c5a6407ed45afe06559eed61b64511831"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47673541277"
+      }
+    ],
+    "queuedAt": "2026-12-06T16:58:22.694Z"
+  },
+  {
+    "conditionKey": "test-yml:data-validation-red:audit-outlet-registry-gaps",
+    "title": "Data audit failing: Audit outlet-registry gaps — already tracked at BRO-8847",
+    "description": "This condition already has an open tracker (BRO-8847); not filing a duplicate. It will go quiet in the digest from here.\n\nThe \"Audit outlet-registry gaps\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47684081245",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-8847",
+    "fields": [
+      {
+        "name": "Job",
+        "value": "Data Validation"
+      },
+      {
+        "name": "Step",
+        "value": "Audit outlet-registry gaps"
+      },
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/47684081245)"
+      }
+    ],
+    "queuedAt": "2026-12-06T19:12:40.845Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8450-xregion-date",
+    "title": "Landing blocked: rebase red on land/bro-8450-xregion-date",
+    "description": "land.yml did not land land/bro-8450-xregion-date: the rebase gate went red at a48c119fa9. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47674906467",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8450-xregion-date"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "a48c119fa95f6bf399f2e6e6ab20b1ea73e35eb4"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47674906467"
+      }
+    ],
+    "queuedAt": "2026-12-06T17:14:56.608Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8640",
+    "title": "Landing blocked: toplevel-regression red on land/bro-8640",
+    "description": "land.yml did not land land/bro-8640: the toplevel-regression gate went red at c459fc6a19. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47674458873",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8640"
+      },
+      {
+        "name": "gate",
+        "value": "toplevel-regression"
+      },
+      {
+        "name": "tip",
+        "value": "c459fc6a196ef104a0bf2ab4ac0081fe1d0474d1"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47674458873"
+      }
+    ],
+    "queuedAt": "2026-12-06T17:22:06.923Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/trace-excludes-data-dirs-live-data.test.mjs::real detect-route graph stays under the function size budget (when data is present)",
+    "title": "Live-data test failing: real detect-route graph stays under the function size budget (when data is present) (tests/unit/trace-excludes-data-dirs-live-data.test.mjs) (still open — BRO-8344)",
+    "description": "Still firing after 13 notifications since it was filed. Tracked at BRO-8344.\n\ncheck-corpus-drift.yml \"Live-data assertions\" step: node:test \"real detect-route graph stays under the function size budget (when data is present)\" in tests/unit/trace-excludes-data-dirs-live-data.test.mjs is red against the live corpus.\n\ndetect route traces 673MB of repo files (budget 200MB); a data/ tree is leaking in. Largest: data/review-texts 539MB, data/reviews.json 48MB, data/shows.json 12MB, data/show-score.json 8MB, data/grosses-history.json 7MB, scripts/lib 6MB",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-8344",
+    "fields": [],
+    "queuedAt": "2026-12-06T17:57:56.591Z"
+  },
+  {
+    "conditionKey": "land:land/job/linear-BRO-8827-mxc1o5r5",
+    "title": "Landing blocked: unit-tests-node red on land/job/linear-BRO-8827-mxc1o5r5",
+    "description": "land.yml did not land land/job/linear-BRO-8827-mxc1o5r5: the unit-tests-node gate went red at 56f363db41. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47679173910",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/job/linear-BRO-8827-mxc1o5r5"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "56f363db41838b97e81ba51f2f102e7785e5734f"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47679173910"
+      }
+    ],
+    "queuedAt": "2026-12-06T18:11:30.606Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-8827",
+    "title": "Watchdog parked #linear:BRO-8827 — redispatch never produced a launch",
+    "description": "Watchdog: card \"P1: Wayback CDX prefix queries take ~40s even with IA auth, so 12/20 historic reviews hit WAYBACK_CDX method_time_budget (answered 1/20 live)\" was claimed for redispatch at 2026-12-06T16:19:13.319Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-8827), then re-arm with node scripts/linear-next.js --id BRO-8827 --force once fixed.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-06T18:16:16.106Z"
+  },
+  {
+    "conditionKey": "opening-night-placeholder-synopsis-a-christmas-for-the-birds-regional-2026",
+    "title": "Placeholder synopsis on A Christmas for the Birds",
+    "description": "synopsis for a-christmas-for-the-birds-regional-2026 is empty — write a specific 2-3 sentence synopsis from the show's press materials",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-06T19:23:21.981Z"
+  },
+  {
+    "conditionKey": "review-gap:opening-window:a-christmas-carol-regional-2026",
+    "title": "Review gap — \"A Christmas Carol\" missing 1 cited review(s)",
+    "description": "A Christmas Carol (a-christmas-carol-regional-2026): 1 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=a-christmas-carol-regional-2026 --checkpoint --ingest-missing",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-06T20:02:03.067Z"
+  },
+  {
+    "conditionKey": "star-band:regressions",
+    "title": "Star-band detector: 11 review(s) flagged for anchored re-score",
+    "description": "{\"unanchored\":11} across the whole corpus, by market {\"broadway\":219,\"west-end\":342,\"regional\":85,\"tour\":9}. Each was flagged needsRescore and the normal drain repairs it, no action needed.\n- [unanchored] the-thanksgiving-play-2023/nyt-theater--jonathan-mandell.json A band 89-94\n- [unanchored] my-fair-lady-2018/theatre-reviews-limited--joseph-verlezza.json A band 89-94\n- [unanchored] once-on-this-island-2017/bobs-theater-blog--robert-sholiton.json B+ band 77-82\n- [unanchored] m-butterfly-2017/bobs-theater-blog--robert-sholiton.json C+ band 59-64\n- [unanchored] the-boy-who-harnessed-the-wind-west-end-2026/plays-international--maryam-philpott.json 3/5 stars band 51-70\n- [unanchored] inter-alia-2026/theater-life--samuel-l-leiter.json 4.5/5 stars band 91-100\n- [unanchored] kilgallen-off-broadway-2026/theater-life--paulanne-simmons.json 2.5/5 stars band 51-70\n- [unanchored] julius-caesar-globe-off-west-end-2026/thereviewshub--john-cutler.json 80% band 75-85\n- [unanchored] mlimas-tale-off-broadway-2018/bobs-theater-blog--robert-sholiton.json B- band 65-70\n- [unanchored] everybody-off-broadway-2017/bobs-theater-blog--robert-sholiton.json C- band 47-52",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-06T21:01:17.387Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-06.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-06T23:26:01.444Z"
+  },
+  {
+    "conditionKey": "opening-night-publish-date-pre-opening:a-christmas-for-the-birds-regional-2026",
+    "title": "Pre-opening publishDate on A Christmas for the Birds",
+    "description": "boston-globe/Joanne Chang SHIPPED with publishDate 2026-11-30 (5d before openingDate 2026-12-05): https://www.bostonglobe.com/2026/11/30/arts/gold-dust-orphans-christmas-for-the-birds/",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-06T23:00:02.785Z"
   }
 ]

@@ -166,7 +166,7 @@ test('runMethod into a dead index: opener and probe stay real failures, skips ar
   let t = 0; const breaker = {};
   const deps = { fetchText: async () => { const e = new Error('HTTP 503'); e.status = 503; throw e; }, indexBreaker: breaker, indexRetry: { baseMs: 0, sleep: async () => {}, now: () => t } };
   const ctx = { review: { showId: 'julie-west-end-2018', outletId: 'telegraph', publishDate: '2018-06-08' }, show: null, title: 'Julie',
-    profile: { hosts: ['telegraph.co.uk'], prefixes: ['telegraph.co.uk/theatre'] }, hosts: ['telegraph.co.uk'], titleDirs: [] };
+    profile: { hosts: ['telegraph.co.uk'], prefixes: ['telegraph.co.uk/theatre'] }, hosts: ['telegraph.co.uk'], titleDirs: [], priorCandidates: [{ url: 'https://www.telegraph.co.uk/theatre/what-to-see/vanessa-kirby-crown-jewel-lacklustre-julie-national-theatre/' }, { url: 'https://www.telegraph.co.uk/theatre/what-to-see/julie-review/' }] /* BRO-8827: in-budget Wayback = exact lookups of earlier methods' candidates */ };
   const labels = [];
   for (let i = 0; i < 4; i++) labels.push((await UF.runMethod('WAYBACK_CDX', ctx, deps)).error);
   const opener = labels.find((l) => l && l.startsWith('[')); // earlier reviews fail plainly ('WAYBACK_CDX HTTP 503') until one opens it

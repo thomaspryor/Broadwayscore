@@ -221,23 +221,8 @@ function teardownJobWorktree(wtPath, jobId) {
 // bsc-next.js/linear-next.js already wraps its own failure in a non-fatal
 // console.error). This is the one shared choke point both dispatchers call
 // through, so the check lives here rather than duplicated in each caller.
-const DEFAULT_DISPATCH_DISK_FLOOR_GB = 15;
-
-/**
- * BRO-4297: BSC_DISPATCH_DISK_FLOOR_GB -> GB. A blank/whitespace value is
- * "unset" (Number('') is 0, which silently turned the floor off); a
- * non-numeric or negative value falls back to the default with one warning.
- */
-function parseDispatchFloorGB(raw, warn = console.error) {
-  const trimmed = String(raw == null ? '' : raw).trim();
-  if (trimmed === '') return DEFAULT_DISPATCH_DISK_FLOOR_GB;
-  const n = Number(trimmed);
-  if (!Number.isFinite(n) || n < 0) {
-    warn(`[bsc-runner] BSC_DISPATCH_DISK_FLOOR_GB="${raw}" is not a valid non-negative number — using default ${DEFAULT_DISPATCH_DISK_FLOOR_GB}GB`);
-    return DEFAULT_DISPATCH_DISK_FLOOR_GB;
-  }
-  return n;
-}
+// BRO-8827: parsed in a require-free leaf so light callers don't trace this module's graph.
+const { DEFAULT_DISPATCH_DISK_FLOOR_GB, parseDispatchFloorGB } = require('./dispatch-disk-floor');
 
 // BRO-8167: kernel memory-pressure admission. Pure decision + thin I/O.
 function shouldRefuseForMemory(verdict, env = process.env) {

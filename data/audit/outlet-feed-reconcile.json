@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T16:05:41.914Z",
+  "generatedAt": "2026-12-06T23:26:32.747Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -27,6 +27,11 @@
       "id": "inter-alia-2026",
       "title": "Inter Alia",
       "openingDate": "2026-12-01"
+    },
+    {
+      "id": "maria-stuarda-off-broadway-2026",
+      "title": "Maria Stuarda",
+      "openingDate": "2026-12-06"
     },
     {
       "id": "kilgallen-off-broadway-2026",
@@ -57,6 +62,11 @@
       "id": "fourteen-again-off-west-end-2026",
       "title": "Fourteen Again",
       "openingDate": "2026-12-02"
+    },
+    {
+      "id": "the-little-match-girl-off-west-end-2026",
+      "title": "The Little Match Girl",
+      "openingDate": "2026-12-05"
     },
     {
       "id": "diana-the-untold-and-untrue-story-off-broadway-2026",
@@ -97,6 +107,11 @@
       "id": "lear-off-west-end-2026",
       "title": "Lear",
       "openingDate": "2026-12-01"
+    },
+    {
+      "id": "a-christmas-for-the-birds-regional-2026",
+      "title": "A Christmas for the Birds",
+      "openingDate": "2026-12-05"
     }
   ],
   "skipped": [
@@ -142,21 +157,16 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1115,
-  "matchedGaps": 8,
+  "itemsScanned": 1109,
+  "matchedGaps": 5,
   "possibleGaps": 4,
   "gaps": [
-    {
-      "showId": "a-kidman-carol-off-broadway-2026",
-      "title": "A Kidman Carol",
-      "level": "matched",
-      "outletId": "the-recs",
-      "url": "https://therecs.co.uk/a-kidman-carol/",
-      "headline": "A Kidman Carol – New World Stages ★★★★",
-      "publishDate": "2026-12-05"
-    },
     {
       "showId": "a-kidman-carol-off-broadway-2026",
       "title": "A Kidman Carol",
@@ -165,15 +175,6 @@
       "url": "https://www.adriandimanlig.com/viewpoints-christmas-carol-variations-the-old-vics-satisfying-a-christmas-carol-returns-a-kidman-carol-dials-up-the-parody-to-mixed-effect/",
       "headline": "VIEWPOINTS – Christmas Carol Variations: The Old Vic’s satisfying A CHRISTMAS CAROL returns, A KIDMAN CAROL dials up the parody to mixed effect",
       "publishDate": "2026-12-04"
-    },
-    {
-      "showId": "inter-alia-2026",
-      "title": "Inter Alia",
-      "level": "matched",
-      "outletId": "pages-on-stages",
-      "url": "https://pagesonstages.com/2026/12/05/inter-alia/",
-      "headline": "Judge Mental",
-      "publishDate": "2026-12-05"
     },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
@@ -194,30 +195,21 @@
       "publishDate": "2026-12-05"
     },
     {
-      "showId": "kilgallen-off-broadway-2026",
-      "title": "Kilgallen",
-      "level": "matched",
-      "outletId": "the-recs",
-      "url": "https://therecs.co.uk/kilgallen-york-theatre/",
-      "headline": "Kilgallen – York Theatre ★★★",
-      "publishDate": "2026-12-03"
-    },
-    {
-      "showId": "lear-off-west-end-2026",
-      "title": "Lear",
-      "level": "matched",
-      "outletId": "liamodell",
-      "url": "https://liamodell.com/2026/12/02/lear-review-the-yard-theatre-london-ian-mckellen-king-lear-shakespeare-taylor-russell-about-cordelia/",
-      "headline": "‘Lear’ review – Ian McKellen’s mighty musing on his own mortality",
-      "publishDate": "2026-12-02"
-    },
-    {
       "showId": "the-conversation-off-broadway-2026",
       "title": "The Conversation",
       "level": "matched",
       "outletId": "a-youngish-perspective",
       "url": "https://ayoungishperspective.co.uk/2026/12/06/in-conversation-with-katherine-mcalpine/",
       "headline": "IN CONVERSATION WITH: Katherine McAlpine",
+      "publishDate": "2026-12-06"
+    },
+    {
+      "showId": "the-jungle-book-west-end-2026",
+      "title": "The Jungle Book",
+      "level": "matched",
+      "outletId": "liamodell",
+      "url": "https://liamodell.com/2026/12/06/the-jungle-book-review-national-theatre-olivier-theatre-bear-tiger-snake-panther-mowgli-rudyard-kipling/",
+      "headline": "‘The Jungle Book’ review – Puppets overshadow plot in this Kipling staging",
       "publishDate": "2026-12-06"
     },
     {

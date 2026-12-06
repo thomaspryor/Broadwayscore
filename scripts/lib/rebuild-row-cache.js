@@ -42,7 +42,7 @@ const registryReads = require('./critic-registry-reads');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const DEFAULT_PATH = path.join(REPO_ROOT, '.cache', 'rebuild-row-cache.json');
-const FORMAT = 5; // 5: per-show critic-registry lookups (regLookups) replace the registry's whole-file hash (BRO-8543); 4: 4: global key stored per part (globalParts) so a miss names the part; 3: env values hashed (2 stored them raw); 2: per-show Set additions, recorded side effects, tracked dir listings
+const FORMAT = 6; // 6: failed-fetches.json and nyt-critics-picks.json answers recorded per show as regLookups, the files left out of the manifest (BRO-7766); 5: per-show critic-registry lookups (regLookups) replace the registry's whole-file hash (BRO-8543); 4: 4: global key stored per part (globalParts) so a miss names the part; 3: env values hashed (2 stored them raw); 2: per-show Set additions, recorded side effects, tracked dir listings
 const DEFAULT_MAX_AGE_MS = 6 * 3600 * 1000;
 
 const sha1 = (s) => crypto.createHash('sha1').update(s).digest('hex');
@@ -194,6 +194,14 @@ function apply(target, delta) {
 const SIDE_EFFECT_ONLY_INPUTS = () => [path.join(REPO_ROOT, 'data', 'audit', 'stage-latency.jsonl'), process.env.STAGE_LATENCY_LOG]
   .filter(Boolean).map(p => path.resolve(p));
 
+// Read before the show loop only to compute an answer every show signature already carries, and rewritten
+// far more often than that answer changes. The opening-night lease file: the lane renews leases all press
+// night, while the loop only uses leasedShowIds, which each signature holds ('leased' / linked 'absent')
+// (BRO-7766: its whole-file hash discarded the cache on press nights). A file listed here must never be
+// read inside the show loop; tests/unit/rebuild-row-cache-hot-inputs.test.mjs pins the lease reads.
+const SIGNATURE_CARRIED_INPUTS = () => [path.join(REPO_ROOT, 'data', 'opening-night', 'leases.json'), process.env.OPENING_NIGHT_LEASES_FILE]
+  .filter(Boolean).map(p => path.resolve(p));
+
 function isTrackedPath(abs, reviewTextsDir) {
   if (!abs.startsWith(REPO_ROOT + path.sep)) return false;
   const rel = path.relative(REPO_ROOT, abs);
@@ -208,11 +216,15 @@ function isTrackedPath(abs, reviewTextsDir) {
   // through rowCache.effect(), so it never shapes a cached row. The rebuild also appends to
   // it after the save, so hashing it would discard the cache on every run (BRO-8503).
   if (SIDE_EFFECT_ONLY_INPUTS().includes(abs)) return false;
+  if (SIGNATURE_CARRIED_INPUTS().includes(abs)) return false;
   const rt = reviewTextsDir && path.resolve(reviewTextsDir);
   // A show folder is covered by its signature; root files of review-texts (failed-fetches.json) are not.
   if (rt && abs.startsWith(rt + path.sep) && path.relative(rt, abs).includes(path.sep)) return false;
   return true;
 }
+
+/** A repo-relative manifest path under data/ (BRO-7766: such a file discarding the cache is worth an annotation). */
+function isDataInput(rel) { return String(rel).split(/[\\/]/)[0] === 'data'; }
 
 function hashFile(p) {
   try { return sha1(fs.readFileSync(p)); } catch { return null; }
@@ -314,6 +326,7 @@ function createRowCache(opts = {}) {
   let entries = {};          // showId -> entry (loaded, valid)
   const fresh = {};          // showId -> entry to save
   let loadReason = 'off';
+  let changedInputs = [];    // manifest files/dirs whose hash no longer matched (why the whole cache was discarded)
   let loadedFiles = [];      // repo-relative files of the loaded manifest (kept so lazily-read inputs stay tracked)
   let loadedDirs = [];       // same, for listed directories
   let curEffects = null;     // side effects recorded for the show being processed
@@ -368,7 +381,7 @@ function createRowCache(opts = {}) {
     if (m.node !== process.versions.node.split('.')[0]) { loadReason = 'node major changed'; return; }
     const changed = Object.entries(m.files || {}).filter(([rel, h]) => hashFile(path.join(REPO_ROOT, rel)) !== h).map(([rel]) => rel);
     for (const [rel, h] of Object.entries(m.dirs || {})) if (hashDir(path.join(REPO_ROOT, rel)) !== h) changed.push(`${rel}/`);
-    if (changed.length) { loadReason = `input changed: ${changed.slice(0, 5).join(', ')}${changed.length > 5 ? ` (+${changed.length - 5} more)` : ''}`; return; }
+    if (changed.length) { changedInputs = changed; loadReason = `input changed: ${changed.slice(0, 5).join(', ')}${changed.length > 5 ? ` (+${changed.length - 5} more)` : ''}`; return; }
     for (const [n, v] of Object.entries(m.env || {})) {
       if (envValueHash(process.env[n]) !== v) { loadReason = `env changed: ${n}`; return; }
     }
@@ -500,7 +513,14 @@ function createRowCache(opts = {}) {
     return `mode=${mode}; cache: ${loadReason}; replayed ${counts.replayed}, rebuilt ${counts.rebuilt}${miss ? ` (${miss})` : ''}${counts.uncacheable ? `, ${counts.uncacheable} not cacheable` : ''}`;
   }
 
-  return { mode, load, processShow, effect, drop, save, summary, counts, writtenShows, get enabled() { return mode !== 'off'; } };
+  /**
+   * BRO-7766: a data file in the manifest that changed discarded every cached show. Code edits are an
+   * expected miss; a data file that changes on most runs (failed-fetches.json, nyt-critics-picks.json
+   * did on ~50 of 60 runs) means its readers belong behind per-show lookups. Returns those data paths.
+   */
+  function discardedByData() { return changedInputs.filter(isDataInput); }
+
+  return { mode, load, processShow, effect, drop, save, summary, discardedByData, counts, writtenShows, get enabled() { return mode !== 'off'; } };
 }
 
 /**
@@ -592,5 +612,5 @@ module.exports = {
   linkedShows,
   modeFromEnv,
   sha1,
-  _internal: { snapshot, diff, apply, encode, decode, isTrackedPath, Uncacheable, DEFAULT_MAX_AGE_MS },
+  _internal: { snapshot, diff, apply, encode, decode, isTrackedPath, isDataInput, Uncacheable, DEFAULT_MAX_AGE_MS },
 };

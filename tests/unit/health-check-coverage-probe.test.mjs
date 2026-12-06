@@ -60,3 +60,27 @@ test('an unparseable generatedAt is treated as stale, never as fresh', () => {
   const r = coverageProbeResult(clean({ generatedAt: 'not-a-date' }), { nowMs: NOW });
   assert.equal(r.status, 'warn');
 });
+
+// BRO-8830: a gap the probe already sent to ingest is in hand, not a card.
+test('gaps already sent to ingest inside the grace window pass', () => {
+  const r = coverageProbeResult(clean({
+    verdict: 'gaps-found', gapCount: 1, gapShows: ['stoker-wilde-off-west-end-2026'],
+    gaps: [{ showId: 'stoker-wilde-off-west-end-2026', url: 'https://x.example/r', ingestDispatchedAt: hoursAgo(5) }],
+  }), { nowMs: NOW });
+  assert.equal(r.status, 'pass');
+  assert.match(r.message, /sent to ingest/);
+});
+
+test('a gap never sent (unknown outlet) or still open past the grace window warns, naming only those shows', () => {
+  const r = coverageProbeResult(clean({
+    verdict: 'gaps-found', gapCount: 3, gapShows: ['a', 'b', 'c'],
+    gaps: [
+      { showId: 'a', url: 'https://a.example/r', ingestDispatchedAt: null },
+      { showId: 'b', url: 'https://b.example/r', ingestDispatchedAt: hoursAgo(72) },
+      { showId: 'c', url: 'https://c.example/r', ingestDispatchedAt: hoursAgo(2) },
+    ],
+  }), { nowMs: NOW });
+  assert.equal(r.status, 'warn');
+  assert.match(r.message, /found 2 review URL/);
+  assert.match(r.message, /a, b$/);
+});

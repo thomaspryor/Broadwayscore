@@ -165,7 +165,7 @@ async function macStallSweep() {
     process.exitCode = 1;
     return;
   }
-  const issues = await linear.listOpenIssuesWithDescriptions();
+  const issues = await linear.listOpenIssuesWithDescriptions(undefined, { onlyStateTypes: ['started'] });
   const candidates = findReclaimCandidates(issues, { nowMs, idleMs }).filter((i) => i.state.name === 'In Progress');
   const refs = candidates.length ? landRefs() : [];
   const team = candidates.length ? (await linear.getTeam()).states.nodes : [];
@@ -312,7 +312,7 @@ async function stalledList() {
   const { findReclaimCandidates } = require('./lib/linear-reclaim-abandoned.js');
   const idleMs = stallIdleMs();
   const nowMs = Date.now();
-  const issues = await linear.listOpenIssuesWithDescriptions();
+  const issues = await linear.listOpenIssuesWithDescriptions(undefined, { onlyStateTypes: ['started'] });
   const candidates = findReclaimCandidates(issues, { nowMs, idleMs }).filter((i) => i.state.name === 'In Progress');
   const refs = candidates.length ? landRefs() : [];
   const out = [];
@@ -411,7 +411,7 @@ async function main() {
   const { findReclaimCandidates, reclaimDecision, buildReclaimComment, MAX_PER_RUN } = require('./lib/linear-reclaim-abandoned.js');
 
   const nowMs = Date.now();
-  const issues = await linear.listOpenIssuesWithDescriptions();
+  const issues = await linear.listOpenIssuesWithDescriptions(undefined, { onlyStateTypes: ['started'] });
   const started = issues.filter((i) => i.state && i.state.type === 'started').length;
   const maxMoves = Number(maxArg) || MAX_PER_RUN;
   const candidates = findReclaimCandidates(issues, { nowMs });

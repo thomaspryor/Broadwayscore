@@ -518,6 +518,12 @@ function classifyBounce({ envBlocked = null, blocked = null, remaining = [], rep
  * A refusal whose check never ran (verify-cmd-infra-timeout, linear-cmd-execution.js) disproves nothing, so
  * Codex's own reading stands then.
  */
+/**
+ * BRO-8838: the opening line of a bounce note when the independent check said SHIP and the land preflight
+ * (land-preflight.mjs: rebase, tests, pending-plan checks) refused the push. It used to read "did not pass the
+ * checks", which hid that Codex's change had passed review.
+ */
+const LAND_BLOCKED_WHY = 'The independent check passed Codex\'s change, but the land preflight blocked the push (its reason is below), so nothing was pushed.';
 function bounceClassFor({ refusedClose = false, refusalOut = '', ...signals } = {}) {
   const cls = classifyBounce(signals);
   const disproved = refusedClose && !/\bverify-cmd-infra-timeout\b/.test(String(refusalOut || ''));
@@ -779,7 +785,7 @@ const APP_REPO_TARGET_RE = new RegExp(
 // .github/workflows/**, cannot move land/ refs or write the private data repos, and a data fix
 // needs an approved-fix plan run after landing. These go to the Claude lane.
 const CODEX_HARD_SKIPS = [
-  ['workflow-edit', /\b(?:edit|change|modify|patch|add|update|wire|move|bump)\b[^.\n]{0,80}\.github\/workflows\/|\.github\/workflows\/[\w.-]+\.ya?ml\b[^.\n]{0,40}\b(?:step|job|cron|schedule|inputs?|env)\b|\bworkflow(?:'s)?\s+(?:\w+\s+)?(?:step|job)s?\b|\b(?:edit|change|modify|patch)\b[^.\n]{0,30}\b[\w-]+\.ya?ml\b|\bworkflow_dispatch\b[^.\n]{0,20}\binputs?\b/i],
+  ['workflow-edit', /\b(?:edit|change|modify|patch|add|update|wire|move|bump)\b[^.\n]{0,80}\.github\/workflows\/|\.github\/workflows\/[\w.-]+\.ya?ml\b[^.\n]{0,40}\b(?:step|job|cron|schedule|inputs?|env)\b|\bworkflow(?:'s)?\s+(?:\w+\s+)?(?:step|job)s?\b|\b(?:edit|change|modify|patch)\b[^.\n]{0,30}\b[\w-]+\.ya?ml\b|\bworkflow_dispatch\b[^.\n]{0,20}\binputs?\b|\b(?:delet|retir)\w*\b[^\n]{0,120}\b(?:workflows?|automation jobs?)\b|\b(?:workflows?|automation jobs?)\b[^\n]{0,120}\b(?:delet|retir)\w*/i],
   ['land-ref', /\bland\/\*|\b(?:stranded|refused|evicted)\s+land(?:ing)?s?\b|\bland(?:ing)?\s+refs?\b|\brebas\w*\b[^.\n]{0,40}\bland\b/i],
   ['private-repo-write', /\bbroadway-(?:review-texts|scorecard-data)\b|\bpending-fixes\b|\bexecute-approved-fix\b|\bapproved-fix\s+plan\b|\bdata repair\b/i, 'data-route'],
   // BRO-6129: 6 of the 69 "not landed" bounces were "nothing needed landing, items still open": work that waits on a date,
@@ -944,6 +950,49 @@ function blockedParkBody({ reason, recheckAfter = null, summary = '' }) {
 const OWNER_STEP_RE = new RegExp(`${BOUNCE_MAC_RE.source}|\\b(?:on|from) the Mac\\b|\\bvisual approval\\b|\\bapprove the (?:\\w+[- ]){0,3}(?:visuals?|screenshots?|render|video|reel|post)\\b|\\bowner (?:must|needs? to|has to) (?:log ?in|sign in|re-?login|export|paste|enter|run)\\b`, 'i');
 // An item that also asks for code is not the owner's alone.
 const CODE_WORK_RE = /\b(?:implement|add|fix|write|edit|change|refactor|patch|wire|extract|remove|delete)\b/i;
+// BRO-8844: items that never keep a landed card in Todo. An optional follow-up does not block; an "apply the plan"
+// item is done once the runner applied the plan; "confirm the next scheduled run" is a wait (waitOnlyRemaining).
+const OPTIONAL_RE = /^\s*(?:[-*]\s*)?(?:\*\*)?(?:\(?optional\)?\b|nice[- ]to[- ]have\b)/i;
+const APPLY_PLAN_RE = /^\s*(?:[-*]\s*)?(?:apply|approve)\s+(?:the\s+)?(?:pending[- ]fix(?:es)?\s+)?(?:fix\s+)?plan\b.*?(?:,?\s+then\s+|[;.]\s+|$)/i;
+const NEXT_RUN_RE = /\b(?:next|upcoming|following)\s+(?:(?:scheduled|nightly|daily|weekly|hourly|cron|live|regular)\s+)*(?:[\w./-]+\s+){0,3}?(?:run|check|cron|workflow|sweep|poll)\b/i;
+const NEXT_RUN_WAIT_DAYS = 2;
+// An undated next-run wait must ask to confirm/verify (not to do something before the run), and carry a safe check
+// command, or the recheck has nothing to run when the date comes.
+const NEXT_RUN_CONFIRM_RE = /\b(?:confirm|verify|check that|ensure|watch|wait for)\b/i;
+const NEXT_RUN_WORK_RE = /\b(?:before|investigate|why|backfill|re-?run|re-?score|update|create|ask|reply|owner|failed|failing)\b/i;
+function hasSafeCheck(item) {
+  const { isSafeCheckCommand } = require('./autonomous-triage-core.js');
+  const { candidatesFrom } = require('./autonomous-verify-cmd.js');
+  return candidatesFrom(item).some((c) => isSafeCheckCommand(c.trim()));
+}
+/**
+ * BRO-8844. Drop what no longer blocks a partial landing: optional items, and (planApplied) the "apply the plan"
+ * item or clause. -> { open, optional, applied }. open empty = nothing left, the card can close.
+ */
+// File names like execute-approved-fix.yml are not a request to fix anything.
+const hasCodeWork = (t) => CODE_WORK_RE.test(String(t).replace(/[\w./-]+\.(?:ya?ml|json|jsonl|js|mjs|ts|md)\b/gi, ''));
+function trimRemaining(remaining, { planApplied = false, appliedFiles = null } = {}) {
+  const open = []; const optional = []; const applied = [];
+  for (const raw of Array.isArray(remaining) ? remaining : []) {
+    const item = String(raw || '').trim();
+    if (!item) continue;
+    // Only a pure follow-up is optional; "Optional: fix the parser" still names code work.
+    if (OPTIONAL_RE.test(item) && !CODE_WORK_RE.test(item)) { optional.push(item); continue; }
+    const m = planApplied ? APPLY_PLAN_RE.exec(item) : null;
+    // The apply clause is done only when the item names no other work and, if it names a plan id, that plan was applied.
+    const ids = m ? item.match(/\bbro-\d+\b/gi) || [] : [];
+    const idOk = !ids.length || !Array.isArray(appliedFiles) || ids.every((id) => appliedFiles.some((f) => String(f).toLowerCase().includes(id.toLowerCase())));
+    if (m && idOk && !hasCodeWork(item.slice(m[0].length)) && !hasCodeWork(m[0].replace(/^\s*(?:[-*]\s*)?(?:apply|approve)\s+(?:the\s+)?(?:pending[- ]fix(?:es)?\s+)?(?:fix\s+)?plan\b/i, ''))) {
+      applied.push(item);
+      const rest = item.slice(m[0].length).trim();
+      if (rest) open.push(rest);
+      continue;
+    }
+    open.push(item);
+  }
+  return { open, optional, applied };
+}
+
 /**
  * BRO-8215. A partial landing whose open items are all dated waits (the recurrence detector's
  * 21-day quiet window: "RECHECK-AFTER 2026-12-20 ...; run <check> and confirm it passes") has
@@ -958,7 +1007,12 @@ function waitOnlyRemaining(remaining, nowMs = Date.now()) {
   let latest = null;
   for (const item of items) {
     if (CODE_WORK_RE.test(item)) return null;
-    const wait = futureDeferral(item, nowMs);
+    // BRO-8844: "confirm the next scheduled run clears it" has no date but is a wait: recheck in 2 days.
+    let wait = futureDeferral(item, nowMs);
+    if (!wait && NEXT_RUN_RE.test(item) && NEXT_RUN_CONFIRM_RE.test(item) && !NEXT_RUN_WORK_RE.test(item) && hasSafeCheck(item)) {
+      const ms = nowMs + NEXT_RUN_WAIT_DAYS * 24 * 3600_000;
+      wait = { ms, text: 'next scheduled run', iso: new Date(ms).toISOString().slice(0, 10) };
+    }
     if (!wait) return null;
     if (!latest || wait.ms > latest.ms) latest = wait;
   }
@@ -2163,6 +2217,7 @@ function buildFailureNote(tailText) {
 }
 
 module.exports = {
+  LAND_BLOCKED_WHY,
   AUTOMATED_RETRY_NOTE_MARKERS,
   uiApprovalBlock,
   siteBuildNeeded,
@@ -2255,6 +2310,7 @@ module.exports = {
   bounceClassLine,
   bounceTodoNote,
   waitOnlyRemaining,
+  trimRemaining,
   waitParkBody,
   bounceClassOf,
   structuralBounceHolds,

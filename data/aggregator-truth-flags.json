@@ -1,8 +1,8 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-06T15:26:14.796Z",
+    "generatedAt": "2026-12-06T16:18:49.889Z",
     "description": "Flagged shows with potential anomalies",
-    "totalFlagged": 5332
+    "totalFlagged": 5330
   },
   "shows": {
     "the-lost-boys-2026": {
@@ -17665,16 +17665,6 @@
         }
       ]
     },
-    "manic-street-creature-off-west-end-2026": {
-      "title": "Manic Street Creature",
-      "flags": [
-        {
-          "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 15 local",
-          "severity": "warning"
-        }
-      ]
-    },
     "relics-off-west-end-2026": {
       "title": "Relics",
       "flags": [
@@ -20914,11 +20904,6 @@
       "title": "Tosca",
       "flags": [
         {
-          "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 17 local",
-          "severity": "warning"
-        },
-        {
           "type": "check-bww-url",
           "message": "BWW has 0 reviews but we have 17 local",
           "severity": "warning"
@@ -22557,16 +22542,6 @@
           "type": "show-score-error",
           "message": "Show Score extraction error: west-end-page",
           "severity": "error"
-        }
-      ]
-    },
-    "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026": {
-      "title": "Feeling Afraid As If Something Terrible Is Going To Happen",
-      "flags": [
-        {
-          "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 15 local",
-          "severity": "warning"
         }
       ]
     },
@@ -29451,11 +29426,6 @@
         {
           "type": "likely-duplicates",
           "message": "localCount (13) > maxAggregator (3) * 1.5",
-          "severity": "warning"
-        },
-        {
-          "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 13 local",
           "severity": "warning"
         }
       ]

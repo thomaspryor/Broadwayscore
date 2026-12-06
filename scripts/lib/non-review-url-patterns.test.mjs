@@ -57,6 +57,10 @@ test('namedNonReviewReason: event listing pages are named', () => {
   // BRO-5829
   assert.equal(namedNonReviewReason('https://www.newjerseystage.com/events/2026/10/31/george-street-playhouse-presents-the-unexpected-3rd-at-new-brunswick-performing-arts-center-nbpac-in-new-brunswick-nj-on-2026-10-31-200pm'), 'event-listing');
   assert.equal(namedNonReviewReason('https://www.newjerseystage.com/articles3/2026/10/28/review-of-some-show/'), null);
+  // BRO-8830
+  assert.equal(namedNonReviewReason('https://pulsd.com/new-york/events/housing-works-bookstore-cafe/the-gin-game'), 'event-listing');
+  assert.equal(namedNonReviewReason('https://repertorio.nyc/show/292/la-gringa'), 'venue-production-page');
+  assert.equal(namedNonReviewReason('https://pulsd.com/blog/some-post'), null);
 });
 
 test('namedNonReviewReason: host+path pairs only exclude the specific path, not the whole host', () => {

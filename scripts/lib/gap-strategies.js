@@ -426,6 +426,8 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
     if (r.error) methodErrors[m] = String(r.error).slice(0, 160);
     // A typed blocked route (IA CDX needs auth) is not evidence: its own status, never done.
     if (r.blocked && !r.candidates.length) { status[m] = r.blocked; continue; }
+    // BRO-8827: Wayback prefix work queued for the slow lane (or a host that refuses prefix queries): open, not an error.
+    if (r.pending && !r.candidates.length && !r.blocked && !(r.error && !/partial:/.test(r.error))) { status[m] = 'pending_index'; continue; }
     if (r.error && !r.candidates.length) { status[m] = /no_serp_key/.test(r.error) ? 'skipped_paid' : 'error'; continue; }
     if (!r.candidates.length) {
       status[m] = UF.methodNotApplicable(m, r, ctx) ? 'not_applicable' : 'no_candidates';
@@ -478,6 +480,8 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
     // A query that errored left part of the index unsearched: refusing what
     // the other queries found does not finish the method (ship-check P1).
     if (r.error && st === 'candidates_refused') st = 'error';
+    // BRO-8827: refusing what the exact lookups found does not finish Wayback while prefix work is pending.
+    if (r.pending && st === 'candidates_refused') st = 'pending_index';
     if (walledSeen) methodsIfWalledRefused[m] = st;
     status[m] = walledSeen ? 'found_unreadable' : st;
     } finally { if (!(m in timings)) timings[m] = Date.now() - mStart; }

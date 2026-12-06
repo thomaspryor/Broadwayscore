@@ -120,10 +120,11 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   const form = await readConfirmedForm(req);
-  const tokenRaw = form ? String(form.get('t') || '') : null;
-  const g = gate(req, tokenRaw);
+  // A tap that failed the Confirm check has no token to verify. It used to fall through to gate(null) and tell the owner
+  // "Link not valid" about a link that was fine, so the message must say what actually failed.
+  if (!form) return notice('Not confirmed', 'That tap did not come from the Confirm button on the decision page, so nothing was saved. Open the link again and press Confirm on the page it shows. Nothing was changed.', 400);
+  const g = gate(req, String(form.get('t') || ''));
   if (g instanceof Response) return g;
-  if (!form) return notice('Not confirmed', 'Open the link from your email and press the button on that page. Nothing was changed.', 400);
   const secret = process.env.APPROVAL_HMAC_SECRET as string;
   const choiceKey = String(form.get('choice') || '').slice(0, 20);
   const text = String(form.get('text') || '');

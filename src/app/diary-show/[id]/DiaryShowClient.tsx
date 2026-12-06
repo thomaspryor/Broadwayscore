@@ -12,16 +12,17 @@ import { usePendingRatingDraft } from '@/hooks/usePendingRatingDraft';
 import { useToastSafe } from '@/components/ui/Toast';
 import { trackUgc } from '@/lib/ugc-analytics';
 import { invalidateRatingsCache } from '@/hooks/useMyRating';
-import RatingEditor, { type RatingEditorSaveData } from '@/components/user/RatingEditor';
+import type { RatingEditorSaveData } from '@/components/user/RatingEditor';
 import StarRating from '@/components/user/StarRating';
 import ShowImage from '@/components/ShowImage';
 import type { UserReview } from '@/types/user';
 import { marketLabel, type DiaryShowDetail } from '@/lib/diary-show-types';
 import { formatShowDate } from '@/lib/date-utils';
-import { LazyChunkBoundary } from '@/components/ui/LazyChunk';
+import { createLazyChunk, LazyChunkBoundary, LAZY_PANEL_ERROR_MESSAGE } from '@/components/ui/LazyChunk';
 import { isRated, NOT_RATED_LABEL } from '@/lib/unrated';
 
 const ShowPageWatchlistButton = dynamic(() => import('@/components/user/ShowPageWatchlistButton'), { ssr: false });
+const ratingEditorChunk = createLazyChunk(() => import('@/components/user/RatingEditor'));
 
 // useSearchParams requires a Suspense boundary (mirrors ShowHeroRedesign).
 export default function DiaryShowClient({ show }: { show: DiaryShowDetail }) {
@@ -36,6 +37,7 @@ function Inner({ show }: { show: DiaryShowDetail }) {
   const { user, isAuthenticated, loading: authLoading, showSignIn } = useAuth();
   const { reviews, getReviewsForShow, deleteReview } = useUserReviews(user?.id || null);
   const { showToast } = useToastSafe();
+  const RatingEditor = ratingEditorChunk.get();
   const searchParams = useSearchParams();
   const [ratePanelOpen, setRatePanelOpen] = useState(false);
   const [editingReview, setEditingReview] = useState<UserReview | null>(null);
@@ -250,6 +252,8 @@ function Inner({ show }: { show: DiaryShowDetail }) {
       </LazyChunkBoundary>
 
       {ratePanelOpen && (
+        <LazyChunkBoundary onError={() => { ratingEditorChunk.reset(); setRatePanelOpen(false); showToast?.(LAZY_PANEL_ERROR_MESSAGE, 'error'); }}>
+        <Suspense fallback={null}>
         <RatingEditor
           key={editingReview?.id ?? pendingDraft?.reviewId ?? 'new-viewing'}
           showTitle={show.title}
@@ -268,6 +272,8 @@ function Inner({ show }: { show: DiaryShowDetail }) {
           onDelete={editingReview ? handleDeleteRating : undefined}
           analytics={{ source: 'diary_page', showId: show.id }}
         />
+        </Suspense>
+        </LazyChunkBoundary>
       )}
     </div>
   );

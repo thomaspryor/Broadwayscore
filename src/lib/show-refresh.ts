@@ -31,8 +31,8 @@ import fs from 'fs';
 import path from 'path';
 import { unstable_cache } from 'next/cache';
 import {
-  decideShowRefresh, showRefreshEnabled, SHOW_REFRESH_TAG, SHOW_REFRESH_POINTER_TAG,
-  type RefreshDecision, type RefreshManifest, type StoreRead,
+  decideShowRefresh, decideListOverlay, showRefreshEnabled, SHOW_REFRESH_TAG, SHOW_REFRESH_POINTER_TAG,
+  type RefreshDecision, type RefreshManifest, type StoreRead, type ListOverlayDecision, type RefreshDeps,
 } from './show-refresh-core';
 
 export { showRefreshEnabled, SHOW_REFRESH_TAG, SHOW_REFRESH_POINTER_TAG };
@@ -112,9 +112,8 @@ async function safe(read: () => Promise<StoreRead>): Promise<StoreRead> {
   try { return await read(); } catch (e) { return asError(e); }
 }
 
-/** Which data this render of /show/<slug> uses. Never throws. */
-export function readShowRefresh(slug: string): Promise<RefreshDecision> {
-  return decideShowRefresh(slug, {
+function storeDeps(): RefreshDeps {
+  return {
     enabled: showRefreshEnabled(),
     manifest: showRefreshEnabled() ? buildManifest() : null,
     readKill: () => safe(() => cachedPointer(store.PATHS.kill)),
@@ -122,5 +121,20 @@ export function readShowRefresh(slug: string): Promise<RefreshDecision> {
     readSlice: (id, hash) => safe(() => cachedSlice(id, hash)),
     sliceHash,
     deadlineMs: READ_DEADLINE_MS,
-  });
+  };
+}
+
+/** Which data this render of /show/<slug> uses. Never throws. */
+export function readShowRefresh(slug: string): Promise<RefreshDecision> {
+  return decideShowRefresh(slug, storeDeps());
+}
+
+/**
+ * List pages: every published slice that differs from the build, read under
+ * one deadline (READ_DEADLINE_MS + LIST_EXTRA_MS: a publish can change many
+ * shows, and each changed slice is a cold read once). Never throws.
+ */
+export const LIST_EXTRA_MS = 2500;
+export function readListOverlay(only?: ReadonlySet<string>): Promise<ListOverlayDecision> {
+  return decideListOverlay({ ...storeDeps(), deadlineMs: READ_DEADLINE_MS + LIST_EXTRA_MS }, only);
 }

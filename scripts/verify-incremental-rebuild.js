@@ -18,6 +18,10 @@
  * Right after the seed the critic registry is rewritten the way audit-critic-outlets does
  * (new _meta.lastUpdated, one critic's count bumped): BRO-8543, the whole-file hash used to
  * discard the cache on every such rewrite, so step 2 must still replay most shows.
+ * failed-fetches.json, nyt-critics-picks.json and the opening-night lease file are churned the same
+ * way (BRO-7766: a new failure entry, a fresh _meta stamp, an expired lease row, as CI runs and the
+ * lane leave them; their whole-file hashes discarded the cache on ~50 of 60 production rebuild-fast
+ * runs on 2026-12-05/06). None of them changes an answer a show uses, so step 2 must still replay.
  * Steps 3 and 5 must give a reviews array byte-identical to step 4, and _meta equal
  * apart from timestamps. Prints each run's wall time and the rebuild's own timing lines.
  *
@@ -42,6 +46,12 @@ const REVIEWS = path.join(ROOT, 'data', 'reviews.json');
 const SHOWS = path.join(ROOT, 'data', 'shows.json');
 const REGISTRY = path.join(ROOT, 'data', 'critic-registry.json');
 const TEXTS = process.env.REBUILD_REVIEW_TEXTS_DIR || path.join(ROOT, 'data', 'review-texts');
+const FAILED_FETCHES = path.join(TEXTS, 'failed-fetches.json');
+// Every rebuild here reads a scratch copy of failed-fetches.json (REBUILD_FAILED_FETCHES_PATH), so the churn
+// below never writes into the private review-texts checkout. Same path for all runs: env values are in the cache key.
+const extraEnv = {};
+const NYT_PICKS = path.join(ROOT, 'data', 'nyt-critics-picks.json');
+const LEASES = process.env.OPENING_NIGHT_LEASES_FILE || path.join(ROOT, 'data', 'opening-night', 'leases.json');
 const META_TIME_KEYS = new Set(['lastUpdated', 'generatedAt', 'reviewTextsScannedAt', 'builtAt', 'rebuiltAt', 'timestamp']);
 
 function usage() {
@@ -84,7 +94,7 @@ function rebuild(label, mode, cachePath) {
   try {
     out = execFileSync('node', [path.join(ROOT, 'scripts', 'rebuild-all-reviews.js'), '--force-write'], {
       cwd: ROOT, encoding: 'utf8', maxBuffer: 512 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'],
-      env: { ...process.env, REBUILD_ROW_CACHE: mode, REBUILD_ROW_CACHE_PATH: cachePath },
+      env: { ...process.env, ...extraEnv, REBUILD_ROW_CACHE: mode, REBUILD_ROW_CACHE_PATH: cachePath },
     });
   } catch (e) {
     console.log(`${label}: rebuild failed (exit ${e.status})\n${String(e.stdout || '').split('\n').slice(-30).join('\n')}\n${String(e.stderr || '').slice(-3000)}`);
@@ -135,6 +145,11 @@ function main() {
   const restore = h => { if (fs.existsSync(parked(h))) fs.renameSync(parked(h), src(h)); };
   const showsBytes = fs.readFileSync(SHOWS);
   const registryBytes = fs.existsSync(REGISTRY) ? fs.readFileSync(REGISTRY) : null;
+  const failedBytes = fs.existsSync(FAILED_FETCHES) ? fs.readFileSync(FAILED_FETCHES) : null;
+  const failedCopy = path.join(tmp, 'failed-fetches.json');
+  if (failedBytes) { fs.writeFileSync(failedCopy, failedBytes); extraEnv.REBUILD_FAILED_FETCHES_PATH = failedCopy; }
+  const picksBytes = fs.existsSync(NYT_PICKS) ? fs.readFileSync(NYT_PICKS) : null;
+  const leasesBytes = fs.existsSync(LEASES) ? fs.readFileSync(LEASES) : null;
   try {
     for (const h of held) fs.renameSync(src(h), parked(h));
     const seed = rebuild('1. full, seeds the cache, both reviews held out', 'write', cachePath);
@@ -151,6 +166,32 @@ function main() {
       if (names.length) reg.critics[names[0]].totalReviews = (reg.critics[names[0]].totalReviews || 0) + 1;
       fs.writeFileSync(REGISTRY, JSON.stringify(reg, null, 2) + '\n');
       console.log(`registry rewritten after the seed (_meta.lastUpdated bumped, ${names[0]} count +1)`);
+    }
+    // BRO-7766: the churn most CI runs leave in these two files. A failure entry for a review id no show
+    // has, and a fresh _meta stamp on the pick list (its URL list unchanged).
+    if (failedBytes) {
+      const ff = JSON.parse(failedBytes.toString('utf8'));
+      ff.push({ reviewId: 'zz-row-cache-probe-bro-7766/none--probe.json', showId: 'zz-row-cache-probe-bro-7766', failureReason: 'garbage_content', failureCount: 1, lastFailedAt: new Date().toISOString() });
+      fs.writeFileSync(failedCopy, JSON.stringify(ff, null, 2) + '\n');
+      console.log('failed-fetches.json (scratch copy) rewritten after the seed (one unrelated failure appended)');
+    }
+    if (picksBytes) {
+      const picks = JSON.parse(picksBytes.toString('utf8'));
+      picks._meta = { ...(picks._meta || {}), lastUpdated: new Date().toISOString() };
+      fs.writeFileSync(NYT_PICKS, JSON.stringify(picks, null, 2) + '\n');
+      console.log('nyt-critics-picks.json rewritten after the seed (_meta.lastUpdated bumped)');
+    }
+    // A lease row that expired an hour ago (the lane's renew/sweep churn): no show's leased answer changes.
+    {
+      let state = { leases: {} };
+      try { if (leasesBytes) state = JSON.parse(leasesBytes.toString('utf8')); } catch { /* unreadable: start empty */ }
+      if (state && state.leases && typeof state.leases === 'object' && state.unknown !== true) {
+        const past = new Date(Date.now() - 3600 * 1000).toISOString();
+        state.leases['zz-row-cache-probe-bro-7766|2026-01-01'] = { holder: 'verify-incremental-rebuild', acquiredAt: past, expiresAt: past };
+        fs.mkdirSync(path.dirname(LEASES), { recursive: true });
+        fs.writeFileSync(LEASES, JSON.stringify(state, null, 2) + '\n');
+        console.log('lease file rewritten after the seed (one expired lease row added)');
+      }
     }
     restore(held[0]);
     const x = rebuild(`2. cached, ${held[0].id} review arrives`, 'on', cachePath);
@@ -173,6 +214,8 @@ function main() {
     for (const h of held) restore(h);
     fs.writeFileSync(SHOWS, showsBytes);
     if (registryBytes) fs.writeFileSync(REGISTRY, registryBytes);
+    if (picksBytes) fs.writeFileSync(NYT_PICKS, picksBytes);
+    if (leasesBytes) fs.writeFileSync(LEASES, leasesBytes); else fs.rmSync(LEASES, { force: true });
     fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 }

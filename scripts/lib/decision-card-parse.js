@@ -141,6 +141,8 @@ function hasInlineDecision(text) {
 // typos in an email. Strip them; the owner reads plain words.
 function cleanOwnerText(text) {
   return String(text == null ? '' : text)
+    // The signed "(ref <32 hex>)" tag on a visual-approval question is its identity, not copy: the digest showed it raw.
+    .replace(/\s*\(ref [0-9a-f]{32}\)\s*$/, '')
     .replace(/\[([^\]]{1,300})\]\(<?[^)>\s]{0,2048}>?\)/g, '$1')
     .replace(/\\([\\`*_{}[\]()#+\-.!~|<>])/g, '$1')
     .replace(/\*\*([^*]+)\*\*/g, '$1')

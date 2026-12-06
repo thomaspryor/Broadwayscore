@@ -108,3 +108,39 @@ test('BRO-8838: the copied retry-note markers match their sources (copied so the
     require('../../scripts/lib/dead-end-card-handler.js').RESCOPE_MARKER,
   ]);
 });
+
+test('BRO-8838: a land-preflight block after SHIP puts the preflight reason on the card and says the review passed', () => {
+  const src = runnerSrc();
+  const block = src.slice(src.indexOf("if (pre.decision === 'block') {"), src.indexOf('} else {', src.indexOf("if (pre.decision === 'block') {")));
+  assert.match(block, /summary \+= `[^`]*### Land preflight blocked it/, 'the preflight message must be appended to the card summary');
+  assert.match(src, /: landBlocked \? R\.LAND_BLOCKED_WHY/, 'a preflight block must not read "did not pass the checks"');
+  assert.match(R.LAND_BLOCKED_WHY, /passed/);
+  assert.match(src, /blocked: blockedText \|\| \(landBlocked \? check\.text : null\)/, 'the bounce class must see the preflight reason');
+  assert.match(src, /node --test tests\/unit\/pending-fix-plans\.test\.mjs/, 'Codex is told to run the plan checks the preflight runs');
+});
+
+test('BRO-8838: a parked no-change card is counted once in the run summary (BRO-8728 was listed twice)', () => {
+  const src = runnerSrc();
+  const start = src.indexOf('stats.bounced.push(id);\n    let uiHeldRef');
+  assert.ok(start > 0, 'the bounce count sits before the UI-hold ref');
+  const rest = src.slice(start + 1, src.indexOf('crashReason = e && e.message', start));
+  assert.doesNotMatch(rest, /stats\.bounced\.push/, 'no second bounce count on the park path');
+});
+
+test('BRO-8838: a card that deletes workflow files goes to the Claude lane (BRO-8728 cost a Codex slot)', () => {
+  const fit = (title, description) => R.codexCardFit({ title, description, verify: 'node --test tests/unit/x.test.mjs', canDispatch: true });
+  // BRO-8728's own wording, 2026-12-06: Codex found it may not touch workflows and parked it.
+  assert.equal(fit('BSC Daily: Workflow coverage: never-run', 'DECISION NEEDED: Which two never-run automation jobs should be kept when the other five are deleted?').skip, 'workflow-edit');
+  assert.equal(fit('Retire old jobs', 'Delete the 5 never-run workflows (review-sprint-plan.yml, verify-reviews.yml).').skip, 'workflow-edit');
+  // A card that only reads workflow history, or deletes data, is still Codex's.
+  assert.notEqual(fit('Workflow run-time report', 'Report how long each workflow ran this week.').skip, 'workflow-edit');
+  assert.notEqual(fit('Drop stale cache rows', 'Delete the stale rows from data/cache.json.').skip, 'workflow-edit');
+});
+
+// BRO-8838 live batch 2026-12-06 20:47: BRO-8837 stopped because the review-gate ledger sits outside
+// the Codex checkout, and BRO-8801 left no diff because one item needed a test path it may not add.
+test('runner prompt tells Codex review records are not its job and partial work beats no diff', () => {
+  const prompt = readFileSync(join(ROOT, "scripts/codex/runner-prompt.md"), "utf8");
+  assert.match(prompt, /Review records are not yours[^\n]*review-gate\.mjs[^\n]*never a reason to stop/);
+  assert.match(prompt, /Partial beats nothing[^\n]*REMAINING:[^\n]*allowed path[^\n]*Stopping with no diff[^\n]*is a reject/);
+});

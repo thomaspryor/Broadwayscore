@@ -10,9 +10,8 @@
  *        --core-data=<clone> --review-texts=<dir> [--web=<dir>] [--apply | --check]
  *
  * Batch file: { card, reason, renames: [{ oldId, newId, expectTitle }] }, at
- * most 25 pairs. Each pair must turn a mismatched id into a matching one
- * (scripts/lib/show-id-market-suffix.js), so the batch file cannot be used
- * for any other kind of rename.
+ * most 25 pairs. Each pair must fix a market suffix mismatch or correct only the year to
+ * the recorded opening year.
  *
  * Default is a dry run of every pair. --apply plans EVERY pair first and
  * writes nothing if any pair refuses; then applies them one by one through
@@ -44,7 +43,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { marketSuffixMismatch } = require('./lib/show-id-market-suffix.js');
+const { pairState } = require('./lib/rename-show-id-pair-state.js');
 
 const MAX_PAIRS = 25;
 
@@ -70,31 +69,6 @@ function batchProblems(batch) {
     }
   }
   return out;
-}
-
-/**
- * Where one pair stands in a shows.json: 'pending' (old row, title matches),
- * 'resume' (already renamed: new row with the old id in aliases), or a problem.
- */
-function pairState(pair, shows) {
-  const oldRow = shows.find((s) => s && s.id === pair.oldId);
-  const newRow = shows.find((s) => s && s.id === pair.newId);
-  const row = newRow || oldRow;
-  if (!row) return { problem: `${pair.oldId}: no row under the old or the new id` };
-  const reappeared = Boolean(oldRow && newRow && Array.isArray(newRow.aliases) && newRow.aliases.includes(pair.oldId));
-  if (oldRow && newRow && !reappeared) return { problem: `${pair.oldId}: both ${pair.oldId} and ${pair.newId} rows exist (a merge, not a rename)` };
-  if (row.title !== pair.expectTitle) return { problem: `${pair.oldId}: title is "${row.title}", batch expected "${pair.expectTitle}"` };
-  if (!marketSuffixMismatch({ id: pair.oldId, category: row.category })) return { problem: `${pair.oldId}: id already agrees with category ${row.category}; nothing to fix` };
-  if (marketSuffixMismatch({ id: pair.newId, category: row.category })) return { problem: `${pair.newId}: would still disagree with category ${row.category}` };
-  if (reappeared) {
-    if (oldRow.title !== pair.expectTitle) return { problem: `${pair.oldId}: re-added old row is titled "${oldRow.title}", batch expected "${pair.expectTitle}"` };
-    return { state: 'reappeared', row };
-  }
-  if (newRow) {
-    if (!Array.isArray(newRow.aliases) || !newRow.aliases.includes(pair.oldId)) return { problem: `${pair.newId}: row exists without ${pair.oldId} in aliases (not a resumable rename)` };
-    return { state: 'resume', row };
-  }
-  return { state: 'pending', row };
 }
 
 /** End-state problems in a shows.json for the given pairs. */

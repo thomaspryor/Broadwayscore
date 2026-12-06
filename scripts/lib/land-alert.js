@@ -57,7 +57,36 @@ function buildLandAlert({ branch, gate, runUrl = '', sha = '', detail = '', cool
   };
 }
 
-async function sendLandAlert(o, { route = null } = {}) {
+// A queued run can reach resolve after an earlier run landed the same tip and
+// deleted its ref. Suppress only that exact refusal, with a landing receipt
+// and ancestry proof. Never resolve a branch-wide incident here: a newer tip
+// of the same branch may have failed in the meantime.
+function alreadyLandedRefusal(o, { landingRows, isAncestor } = {}) {
+  const branch = String(o.branch || '').replace(/^refs\/heads\//, '');
+  if (o.gate !== 'resolve' || !/^[0-9a-f]{40}$/.test(o.sha || '') ||
+      !String(o.detail || '').includes(`branch "${branch}" is neither a local branch nor on origin`)) return false;
+  try {
+    if (!landingRows) {
+      // The run may have checked out main before waiting in the landing queue.
+      // landBranch fetches origin/main after the wait, so read that tree.
+      const { execFileSync } = require('child_process');
+      const { parseLandings } = require('./landings-ledger.js');
+      landingRows = parseLandings(execFileSync('git', ['show', 'origin/main:data/audit/landings.jsonl'], {
+        cwd: require('path').join(__dirname, '../..'), encoding: 'utf8', maxBuffer: 20 * 1024 * 1024, timeout: 10000,
+      }));
+    }
+    if (!isAncestor) {
+      const { execFileSync } = require('child_process');
+      isAncestor = sha => {
+        try { execFileSync('git', ['merge-base', '--is-ancestor', sha, 'origin/main'], { cwd: require('path').join(__dirname, '../..'), stdio: 'ignore', timeout: 10000 }); return true; } catch { return false; }
+      };
+    }
+    return landingRows.some(row => row.branch === branch && row.tip === o.sha && /^[0-9a-f]{40}$/.test(row.sha || '') && isAncestor(row.sha));
+  } catch { return false; }
+}
+
+async function sendLandAlert(o, { route = null, landingRows, isAncestor } = {}) {
+  if (alreadyLandedRefusal(o, { landingRows, isAncestor })) return { action: 'already-landed' };
   const routeAlert = route || require('./owner-alert-router.js').routeAlert;
   return routeAlert(buildLandAlert(o));
 }

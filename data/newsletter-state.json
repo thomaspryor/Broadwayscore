@@ -845,43 +845,6 @@
     },
     {
       "weekStart": "2026-11-30",
-      "edition": "broadway",
-      "moverShowIds": [],
-      "announcedClosingShowIds": [],
-      "featuredShowIds": [
-        "inter-alia-2026",
-        "a-kidman-carol-off-broadway-2026",
-        "kilgallen-off-broadway-2026",
-        "the-dead-1904-off-broadway-2026",
-        "wilderness-generation-regional-2026",
-        "a-ghost-in-your-ear-off-broadway-2026",
-        "the-good-thief-off-broadway-2026",
-        "msblackforpresident-off-broadway-2026",
-        "the-heart-off-broadway-2026",
-        "the-steel-man-off-broadway-2026",
-        "the-jungle-book-west-end-2026",
-        "lear-off-west-end-2026",
-        "cinderella-buttons-undone-off-west-end-2026",
-        "jack-and-the-beanstalk-off-west-end-2026",
-        "fourteen-again-off-west-end-2026",
-        "dick-whittington-and-his-cat-off-west-end-2026",
-        "global-majority-off-west-end-2026"
-      ],
-      "awardMoverSnapshotDate": "2026-12-05",
-      "subject": "Critics broadly liked three of four NYC openings",
-      "subjectAngle": "how many opened and how they did as a group",
-      "ai": {
-        "subject": "Critics broadly liked three of four NYC openings",
-        "writerSubject": "Critics broadly liked three of four NYC openings",
-        "preheader": "Inter Alia lands at a solid 73/100 from 28 critics on Broadway, and Dolly starts previews Monday, Dec 7.",
-        "lede": "Critics broadly liked three of this week's four New York openings, starting with Inter Alia at a solid 73/100 on Broadway. The holdout is Kilgallen (54), a new musical that split critics.",
-        "angle": "how many opened and how they did as a group",
-        "alternates": []
-      },
-      "draftLede": "Critics broadly liked three of this week's four New York openings, starting with Inter Alia at a solid 73/100 on Broadway. The holdout is Kilgallen (54), a new musical that split critics."
-    },
-    {
-      "weekStart": "2026-11-30",
       "edition": "west-end",
       "moverShowIds": [],
       "announcedClosingShowIds": [],
@@ -893,25 +856,75 @@
         "the-jungle-book-west-end-2026",
         "lear-off-west-end-2026",
         "cinderella-buttons-undone-off-west-end-2026",
+        "the-little-match-girl-off-west-end-2026",
         "jack-and-the-beanstalk-off-west-end-2026",
         "fourteen-again-off-west-end-2026",
         "dick-whittington-and-his-cat-off-west-end-2026",
+        "pinocchio-globe-off-west-end-2026",
         "global-majority-off-west-end-2026",
         "inter-alia-2026",
         "a-masked-ball-off-west-end-2026"
       ],
       "awardMoverSnapshotDate": null,
-      "subject": "Five London openings land between 66 and 88/100",
-      "subjectAngle": "Five openings as a group",
+      "subject": "Six London openings, five of them broadly liked",
+      "subjectAngle": "How many opened and how they did",
       "ai": {
-        "subject": "Five London openings land between 66 and 88/100",
-        "writerSubject": "Five London openings land between 66 and 88/100",
-        "preheader": "The Jungle Book is the one West End opening, at 68/100. Off West End, Lear scores 88/100.",
-        "lede": "The Jungle Book lands at 68/100, and critics broadly liked it. The other four openings are all Off West End, where Lear scores 88/100, the highest score in this issue. Critics leaned positive on Fourteen Again (66) but had real reservations.",
-        "angle": "Five openings as a group",
+        "subject": "Six London openings, five of them broadly liked",
+        "writerSubject": "Six London openings, five of them broadly liked",
+        "preheader": "Lear hits 88/100 Off West End, and the West End gets The Jungle Book at 68/100",
+        "lede": "The Jungle Book lands at a middling 68/100, and critics broadly liked it. It's one of six London openings in a quieter week than usual, and critics broadly liked five of them. The odd one out is Fourteen Again (66), where critics leaned positive with real reservations.",
+        "angle": "How many opened and how they did",
+        "alternates": [
+          {
+            "subject": "London's six openings span 66/100 to 88/100",
+            "preheader": "Lear hits 88 with no negative reviews; Fourteen Again sits at 66 with real reservations",
+            "angle": "Warmest reception next to coolest"
+          }
+        ]
+      },
+      "draftLede": "The Jungle Book lands at a middling 68/100, and critics broadly liked it. It's one of six London openings in a quieter week than usual, and critics broadly liked five of them. The odd one out is Fourteen Again (66), where critics leaned positive with real reservations."
+    },
+    {
+      "weekStart": "2026-11-30",
+      "edition": "broadway",
+      "moverShowIds": [
+        "the-conversation-off-broadway-2026"
+      ],
+      "announcedClosingShowIds": [],
+      "featuredShowIds": [
+        "inter-alia-2026",
+        "a-kidman-carol-off-broadway-2026",
+        "kilgallen-off-broadway-2026",
+        "the-dead-1904-off-broadway-2026",
+        "wilderness-generation-regional-2026",
+        "the-conversation-off-broadway-2026",
+        "a-ghost-in-your-ear-off-broadway-2026",
+        "the-good-thief-off-broadway-2026",
+        "msblackforpresident-off-broadway-2026",
+        "the-heart-off-broadway-2026",
+        "the-steel-man-off-broadway-2026",
+        "the-jungle-book-west-end-2026",
+        "lear-off-west-end-2026",
+        "cinderella-buttons-undone-off-west-end-2026",
+        "the-little-match-girl-off-west-end-2026",
+        "jack-and-the-beanstalk-off-west-end-2026",
+        "fourteen-again-off-west-end-2026",
+        "dick-whittington-and-his-cat-off-west-end-2026",
+        "pinocchio-globe-off-west-end-2026",
+        "global-majority-off-west-end-2026"
+      ],
+      "awardMoverSnapshotDate": "2026-12-05",
+      "subject": "Inter Alia hits 74/100 and A Kidman Carol 69/100",
+      "subjectAngle": "A famous title among the openings",
+      "ai": {
+        "subject": "Inter Alia hits 74/100 and A Kidman Carol 69/100",
+        "writerSubject": "Inter Alia hits 74/100 and A Kidman Carol 69/100",
+        "preheader": "Also: grosses climbed 21% week-over-week, with Hamilton on top at $3.96M.",
+        "lede": "Inter Alia lands at a solid 74/100, and critics broadly liked it. They broadly liked A Kidman Carol (69) too, with more than half its reviews positive and a few negative.",
+        "angle": "A famous title among the openings",
         "alternates": []
       },
-      "draftLede": "The Jungle Book lands at 68/100, and critics broadly liked it. The other four openings are all Off West End, where Lear scores 88/100, the highest score in this issue. Critics leaned positive on Fourteen Again (66) but had real reservations."
+      "draftLede": "Inter Alia lands at a solid 74/100, and critics broadly liked it. They broadly liked A Kidman Carol (69) too, with more than half its reviews positive and a few negative."
     }
   ]
 }

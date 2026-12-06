@@ -890,7 +890,12 @@ export function getShowLastUpdated(showId: string): string | null {
  * Requires opening date (excludes undated announced shows).
  */
 export function getUpcomingShows(): ComputedShow[] {
-  return getBroadwayShows()
+  return upcomingFrom(getBroadwayShows());
+}
+
+/** The upcoming rule over any Broadway list (the homepage passes the overlaid one). */
+export function upcomingFrom(shows: ComputedShow[]): ComputedShow[] {
+  return shows
     .filter(show => (show.status === 'previews' || show.status === 'upcoming') && show.openingDate)
     .sort((a, b) => new Date(a.openingDate).getTime() - new Date(b.openingDate).getTime());
 }

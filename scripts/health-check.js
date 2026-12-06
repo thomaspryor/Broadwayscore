@@ -2084,6 +2084,26 @@ function coverageProbeResult(data, opts = {}) {
     };
   }
 
+  if (data.verdict === 'gaps-found' && Array.isArray(data.gaps) && data.gaps.length) {
+    // BRO-8830: the probe sends each gap to ingest-urls.yml itself and a daily
+    // recheck clears it once the review is on disk. Warn only on gaps nobody
+    // holds: never sent (unknown outlet, lane-held, cap full) or still a gap
+    // past the grace window (the ingest failed or refused it).
+    const { unhandledGaps, AUTO_INGEST_GRACE_HOURS } = require('./lib/coverage-adversarial-probe');
+    const open = unhandledGaps(data.gaps, { nowMs: now });
+    if (open.length === 0) {
+      return {
+        name, status: 'pass',
+        message: `${data.gaps.length} new review URL(s) found and sent to ingest; rechecked daily, flagged here if still missing after ${AUTO_INGEST_GRACE_HOURS}h`,
+      };
+    }
+    const shows = [...new Set(open.map(g => g.showId))].join(', ');
+    return {
+      name, status: 'warn',
+      message: `The naive search found ${open.length} review URL(s) this pipeline hasn't discovered yet and auto-ingest did not settle: ${shows}`,
+      hint: 'See data/audit/coverage-adversarial-probe.json (autoIngest: unknownOutlet/deferred/failed) for why each was not ingested, then register the outlet or ingest/explain it.',
+    };
+  }
   if (data.verdict === 'gaps-found') {
     const shows = (data.gapShows || []).join(', ') || 'unnamed show(s)';
     return {

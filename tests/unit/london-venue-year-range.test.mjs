@@ -25,4 +25,13 @@ describe('parseLondonEvidence date ranges', () => {
       assert.ok(londonSources({ venue }).length > 2, venue);
     }
   });
+  it('routes newly active venues to their own domains (BRO-8724)', () => {
+    for (const [venue, domain] of [
+      ['Gracepoint', 'gracepointuk.com'],
+      ['Underbelly Boulevard', 'underbellyboulevard.com'],
+      ['The Yard Theatre', 'theyardtheatre.co.uk'],
+    ]) {
+      assert.ok(londonSources({ venue }).includes(domain), venue);
+    }
+  });
 });

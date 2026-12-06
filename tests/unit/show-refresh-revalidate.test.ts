@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
 import path from 'path';
-import { planRevalidate, revalidateAuth, showSurfacePaths, MAX_REVALIDATE_SLUGS } from '../../src/lib/show-refresh-revalidate';
+import { planRevalidate, revalidateAuth, showSurfacePaths, MAX_REVALIDATE_SLUGS, LIST_SURFACE_PATHS } from '../../src/lib/show-refresh-revalidate';
 
 const SECRET = 's'.repeat(40);
 const call = (body: unknown, given: string | null = SECRET, configured: string | undefined = SECRET) =>
@@ -36,8 +36,8 @@ test('a good call lists every surface per slug (page, reviews.json, OG image), h
   assert.deepEqual(call({ slugs: ['hamilton', 'hamilton', 'the-lost-boys-2026'], home: true }), {
     ok: true, tag: false, pointerTag: true,
     paths: [
-      '/show/hamilton', '/show/hamilton/reviews.json', '/show/hamilton/opengraph-image',
-      '/show/the-lost-boys-2026', '/show/the-lost-boys-2026/reviews.json', '/show/the-lost-boys-2026/opengraph-image', '/',
+      '/', '/show/hamilton', '/show/hamilton/reviews.json', '/show/hamilton/opengraph-image',
+      '/show/the-lost-boys-2026', '/show/the-lost-boys-2026/reviews.json', '/show/the-lost-boys-2026/opengraph-image',
     ],
   });
   assert.deepEqual(call({ tag: true }), { ok: true, tag: true, pointerTag: true, paths: [] });
@@ -65,7 +65,9 @@ test('gap 6: showSurfacePaths covers every route under show/[slug] that reads ge
 
 test('all: expands to the refreshable slugs of this deployment, merged with explicit slugs', () => {
   const plan = planRevalidate({ configuredSecret: SECRET, givenSecret: SECRET, body: { all: true, tag: true, slugs: ['wicked'] }, refreshableSlugs: () => ['hamilton', 'wicked', 'Bad Slug'] });
-  assert.deepEqual(plan, { ok: true, tag: true, pointerTag: true, refreshable: 2, paths: [...showSurfacePaths('wicked'), ...showSurfacePaths('hamilton')] });
+  assert.deepEqual(plan, { ok: true, tag: true, pointerTag: true, refreshable: 2, paths: [...LIST_SURFACE_PATHS, ...showSurfacePaths('wicked'), ...showSurfacePaths('hamilton')] });
+  // List pages first: a kill sweep that times out must already have reached them.
+  assert.equal((plan as { paths: string[] }).paths[0], '/');
   const held = planRevalidate({ configuredSecret: SECRET, givenSecret: SECRET, body: { all: true, tag: true }, refreshableSlugs: () => [] });
   assert.equal((held as { refreshable?: number }).refreshable, 0, 'every show held: refreshable 0, which the kill script treats as a warning');
   const none = planRevalidate({ configuredSecret: SECRET, givenSecret: SECRET, body: { all: true, tag: true }, refreshableSlugs: () => null });
@@ -177,7 +179,7 @@ test('gap 2 workflow: kill/unkill run the revalidate script after Apply, with it
   assert.ok(yml.indexOf('- name: Apply') < yml.indexOf('- name: Revalidate cached show pages'), 'runs after the kill is applied');
   assert.ok(yml.indexOf('- name: Revalidate cached show pages') < yml.indexOf('- name: Notify on failure'), 'its failure notifies');
   assert.match(step, /if: inputs\.action != 'status'/);
-  assert.match(step, /SHOW_REFRESH_REVALIDATE_SECRET: \$\{\{ secrets\.SHOW_REFRESH_REVALIDATE_SECRET \}\}/);
+  assert.match(step, /SUPABASE_SERVICE_ROLE_KEY: \$\{\{ secrets\.SUPABASE_SERVICE_ROLE_KEY \}\}/);
   assert.match(step, /node scripts\/show-refresh-revalidate\.js/);
   assert.match(step, /set -o pipefail/, 'tee must not hide the exit code');
   assert.match(step, /"\$rc" = 3/);
@@ -199,4 +201,34 @@ test('gap 4 workflow: the health check step passes the Supabase URL and anon key
   assert.doesNotThrow(() => store.readerStoreFromEnv(env), 'readerStoreFromEnv needs a Supabase URL and the anon key');
   assert.equal(env.NEXT_PUBLIC_SUPABASE_ANON_KEY, 'secret:NEXT_PUBLIC_SUPABASE_ANON_KEY', 'anon key only, never the service role');
   assert.equal(env.SUPABASE_SERVICE_ROLE_KEY, undefined);
+});
+
+test('the kill switch (all) and every publish (home) revalidate the list pages', () => {
+  assert.ok(LIST_SURFACE_PATHS.includes('/'));
+  for (const body of [{ all: true, tag: true }, { home: true }]) {
+    const plan = planRevalidate({ configuredSecret: SECRET, givenSecret: SECRET, body, refreshableSlugs: () => ['hamilton'] });
+    assert.ok(plan.ok);
+    for (const p of LIST_SURFACE_PATHS) assert.ok((plan as { paths: string[] }).paths.includes(p), `${JSON.stringify(body)} misses ${p}`);
+  }
+  const slugsOnly = planRevalidate({ configuredSecret: SECRET, givenSecret: SECRET, body: { slugs: ['hamilton'] } });
+  assert.ok(slugsOnly.ok && !(slugsOnly as { paths: string[] }).paths.includes('/'));
+});
+
+test('every page that calls getListOverlay is a LIST_SURFACE_PATHS entry and is ISR', () => {
+  const appDir = path.join(__dirname, '../../src/app');
+  const readers: string[] = [];
+  (function walk(d: string) {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const f = path.join(d, e.name);
+      if (e.isDirectory()) walk(f);
+      else if (e.name === 'page.tsx' && /getListOverlay\(/.test(fs.readFileSync(f, 'utf8'))) readers.push(f);
+    }
+  })(appDir);
+  assert.ok(readers.length >= 1);
+  for (const f of readers) {
+    const route = '/' + path.relative(appDir, path.dirname(f)).split(path.sep).join('/');
+    const norm = route === '/' ? '/' : route.replace(/\/$/, '');
+    assert.ok(LIST_SURFACE_PATHS.includes(norm), `${norm} reads the list overlay but is not revalidated`);
+    assert.match(fs.readFileSync(f, 'utf8'), /export const revalidate = \d+/, `${norm} reads the overlay but is not ISR`);
+  }
 });

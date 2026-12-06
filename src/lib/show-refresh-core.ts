@@ -186,15 +186,103 @@ export async function decideShowRefresh(slug: string, deps: RefreshDeps): Promis
     if (!/^[0-9a-f]{16}$/.test(entry.hash)) return baseError('published hash malformed', id);
 
     const obj = await timed(() => deps.readSlice(id as string, entry.hash as string));
-    if (obj.state !== 'ok') return baseError(`slice ${obj.state === 'error' ? `unreadable: ${obj.error}` : 'missing'}`, id);
-    const slice = obj.value;
-    if (!isRecord(slice) || !isRecord(slice.row) || !isRecord(slice.coverage)) return baseError('slice malformed', id);
-    if (slice.sliceVersion !== manifest.sliceVersion) return base('slice version differs from build', id);
-    if (slice.showId !== id || slice.row.id !== id) return baseError('slice is for another show', id);
-    if (slice.row.slug !== slug) return baseError('slice slug differs', id);
-    if (deps.sliceHash(slice) !== entry.hash) return baseError('slice hash mismatch', id);
-    return { rev: entry.hash, reason: 'published', showId: id, slice: slice as unknown as PublishedSlice };
+    const checked = checkSlice(obj, { id, slug, hash: entry.hash, manifest, sliceHash: deps.sliceHash });
+    if (!checked.ok) return checked.error ? baseError(checked.reason, id) : base(checked.reason, id);
+    return { rev: entry.hash, reason: 'published', showId: id, slice: checked.slice };
   } catch (e) {
     return baseError(`reader error: ${e instanceof Error ? e.message : String(e)}`, id);
+  }
+}
+
+type SliceCheck = { ok: true; slice: PublishedSlice } | { ok: false; error: boolean; reason: string };
+
+/** Validates one slice read against its index entry and the build (shared by the show and list readers). */
+function checkSlice(
+  obj: StoreRead,
+  want: { id: string; slug: string; hash: string; manifest: RefreshManifest; sliceHash(slice: unknown): string },
+): SliceCheck {
+  const err = (reason: string): SliceCheck => ({ ok: false, error: true, reason });
+  if (obj.state !== 'ok') return err(`slice ${obj.state === 'error' ? `unreadable: ${obj.error}` : 'missing'}`);
+  const slice = obj.value;
+  if (!isRecord(slice) || !isRecord(slice.row) || !isRecord(slice.coverage)) return err('slice malformed');
+  if (slice.sliceVersion !== want.manifest.sliceVersion) return { ok: false, error: false, reason: 'slice version differs from build' };
+  if (slice.showId !== want.id || slice.row.id !== want.id) return err('slice is for another show');
+  if (slice.row.slug !== want.slug) return err('slice slug differs');
+  if (want.sliceHash(slice) !== want.hash) return err('slice hash mismatch');
+  return { ok: true, slice: slice as unknown as PublishedSlice };
+}
+
+/**
+ * What a list page (homepage, rankings, browse) overlays on the build's shows.
+ * 'build': render the build's data on purpose (flag off, killed, no index,
+ * index of another build). 'overlay': the published slices whose hash differs
+ * from the build, keyed by show id (may be empty). 'degraded': a read failed,
+ * timed out or was malformed; the caller must not cache a render from it
+ * (a list page throws so ISR keeps its last good copy).
+ */
+export type ListOverlayDecision =
+  | { kind: 'build'; reason: string }
+  | { kind: 'overlay'; slices: Map<string, { hash: string; slice: PublishedSlice }> }
+  | { kind: 'degraded'; reason: string };
+
+/** At most this many slices are fetched at once by one list decision. */
+export const LIST_SLICE_CONCURRENCY = 8;
+
+/**
+ * One decision for a whole list page: kill and home are read once, and every
+ * read (pointers and changed slices) shares ONE deadline counted from the
+ * call. Never throws.
+ */
+/**
+ * `only`: the ids the list page can show. Other changed shows are not read, so
+ * a slow or bad slice for a show the page never lists cannot hold it back.
+ */
+export async function decideListOverlay(deps: RefreshDeps, only?: ReadonlySet<string>): Promise<ListOverlayDecision> {
+  if (!deps.enabled) return { kind: 'build', reason: 'flag off' };
+  const manifest = deps.manifest;
+  if (!manifest || !isRecord(manifest.shows) || typeof manifest.manifestId !== 'string') return { kind: 'build', reason: 'no usable build manifest' };
+  const now = deps.now ?? Date.now;
+  const deadline = Number.isFinite(deps.deadlineMs) ? now() + (deps.deadlineMs as number) : null;
+  const timed = (read: () => Promise<StoreRead>) => readWithDeadline(read, deadline, now);
+  const degraded = (reason: string): ListOverlayDecision => ({ kind: 'degraded', reason });
+  try {
+    const kill = killedBy(await timed(() => deps.readKill()));
+    if (kill.killed) return kill.error ? degraded('kill state unreadable') : { kind: 'build', reason: 'killed' };
+    const home = await timed(() => deps.readHome());
+    if (home.state === 'error') return degraded(`home unreadable: ${home.error}`);
+    if (home.state === 'missing') return { kind: 'build', reason: 'no published index' };
+    if (!isRecord(home.value) || typeof home.value.manifestId !== 'string') return degraded('published index malformed');
+    if (home.value.manifestId !== manifest.manifestId) return { kind: 'build', reason: 'index belongs to another build' };
+    const shows = home.value.shows;
+    if (!isRecord(shows)) return degraded('published index malformed');
+
+    const todo: Array<{ id: string; slug: string; hash: string }> = [];
+    for (const [id, entry] of Object.entries(shows)) {
+      if (only && !only.has(id)) continue;
+      const built = manifest.shows[id];
+      // Not prerendered by this build, or held: the show page renders the build too.
+      if (!isRecord(built) || typeof built.hash !== 'string' || typeof built.slug !== 'string' || built.held) continue;
+      if (!isRecord(entry) || typeof entry.hash !== 'string') return degraded(`published index entry malformed: ${id}`);
+      if (entry.hash === built.hash) continue;
+      if (!/^[0-9a-f]{16}$/.test(entry.hash)) return degraded(`published hash malformed: ${id}`);
+      todo.push({ id, slug: built.slug, hash: entry.hash });
+    }
+
+    const slices = new Map<string, { hash: string; slice: PublishedSlice }>();
+    let failure: string | null = null;
+    let next = 0;
+    const worker = async () => {
+      while (failure === null && next < todo.length) {
+        const t = todo[next++];
+        const checked = checkSlice(await timed(() => deps.readSlice(t.id, t.hash)), { ...t, manifest, sliceHash: deps.sliceHash });
+        if (checked.ok) slices.set(t.id, { hash: t.hash, slice: checked.slice });
+        else if (checked.error) failure = `${t.id}: ${checked.reason}`;
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(LIST_SLICE_CONCURRENCY, todo.length) }, worker));
+    if (failure !== null) return degraded(failure);
+    return { kind: 'overlay', slices };
+  } catch (e) {
+    return degraded(`reader error: ${e instanceof Error ? e.message : String(e)}`);
   }
 }

@@ -58,7 +58,10 @@ test('BRO-7381: the aggregator audit never flags a zero-critics archive as a bar
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../audit-aggregator-coverage.js', import.meta.url), 'utf8');
   assert.ok(!src.includes('${key}-wrong-page`'), 'zero archive critics is stale-or-wrong, not proof of a wrong page');
-  assert.ok(src.includes('-zero-critics-listed-stale-or-wrong-page`'));
+  // The flag now lives in aggregator-coverage-flags.js (BRO-8839); assert on behaviour.
+  assert.ok(src.includes('zeroListedFlag('));
+  const { zeroListedFlag } = (await import('./aggregator-coverage-flags.js')).default;
+  assert.equal(zeroListedFlag('dtli', { reviewCount: 0 }, 9), 'dtli-zero-critics-listed-stale-or-wrong-page');
 });
 
 test('BRO-7381: backfill-cast-web.yml keeps a weekly schedule and a scheduled-run limit', async () => {

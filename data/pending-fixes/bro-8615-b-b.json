@@ -1,0 +1,190 @@
+{
+  "issueNumber": "bro-8615-b-b",
+  "planId": "0dbe2ce7-0d8e-4d03-a56e-eaa72bc5b98a",
+  "status": "applied",
+  "createdAt": "2026-12-06T17:11:26.984Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Settle the remaining sibling-title misroute hits: move 3 reviews to the run they cover, drop 3 stub duplicates, exclude 6 copies of another run's or show's review and 10 news/listing pages (part 2 of 2)",
+    "steps": [
+      "BRO-8615: manual (not a review): New York Theater weekly news roundup (2024-09-30)",
+      "BRO-8615: exclude non-review: New York Theater weekly news roundup (2024-09-30)",
+      "BRO-8615: manual (not a review): TheaterMania casting news for the 2025 Broadway Othello",
+      "BRO-8615: exclude non-review: TheaterMania casting news for the 2025 Broadway Othello",
+      "BRO-8615: manual (not a review): WhatsOnStage casting news for the 2025 Broadway Othello",
+      "BRO-8615: exclude non-review: WhatsOnStage casting news for the 2025 Broadway Othello",
+      "BRO-8615: manual (not a review): Front Mezz Junkies news item on the 2026 Broadway transfer (2025-12-15)",
+      "BRO-8615: exclude non-review: Front Mezz Junkies news item on the 2026 Broadway transfer (2025-12-15)",
+      "BRO-8615: manual (not a review): Deadline 2024-2025 Broadway season review index page",
+      "BRO-8615: exclude non-review: Deadline 2024-2025 Broadway season review index page",
+      "BRO-8615: manual (not a review): Deadline 2024-2025 Broadway season review index page",
+      "BRO-8615: exclude non-review: Deadline 2024-2025 Broadway season review index page"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "midnight-in-the-garden-of-good-and-evil-2024/nyt-theater--jonathan-mandell.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): New York Theater weekly news roundup (2024-09-30)",
+        "description": "BRO-8615: manual (not a review): New York Theater weekly news roundup (2024-09-30)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "midnight-in-the-garden-of-good-and-evil-2024/nyt-theater--jonathan-mandell.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-8615: exclude non-review: New York Theater weekly news roundup (2024-09-30)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "othello-1982/theatermania--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): TheaterMania casting news for the 2025 Broadway Othello",
+        "description": "BRO-8615: manual (not a review): TheaterMania casting news for the 2025 Broadway Othello"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "othello-1982/theatermania--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-8615: exclude non-review: TheaterMania casting news for the 2025 Broadway Othello"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "othello-1982/whatsonstage--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): WhatsOnStage casting news for the 2025 Broadway Othello",
+        "description": "BRO-8615: manual (not a review): WhatsOnStage casting news for the 2025 Broadway Othello"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "othello-1982/whatsonstage--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-8615: exclude non-review: WhatsOnStage casting news for the 2025 Broadway Othello"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "titanique-off-broadway-2022/frontmezzjunkies--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): Front Mezz Junkies news item on the 2026 Broadway transfer (2025-12-15)",
+        "description": "BRO-8615: manual (not a review): Front Mezz Junkies news item on the 2026 Broadway transfer (2025-12-15)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "titanique-off-broadway-2022/frontmezzjunkies--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-8615: exclude non-review: Front Mezz Junkies news item on the 2026 Broadway transfer (2025-12-15)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-streetcar-named-desire-off-broadway-2025/deadline--greg-evans.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): Deadline 2024-2025 Broadway season review index page",
+        "description": "BRO-8615: manual (not a review): Deadline 2024-2025 Broadway season review index page"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-streetcar-named-desire-off-broadway-2025/deadline--greg-evans.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-8615: exclude non-review: Deadline 2024-2025 Broadway season review index page"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-streetcar-named-desire-west-end-2023/deadline--greg-evans.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): Deadline 2024-2025 Broadway season review index page",
+        "description": "BRO-8615: manual (not a review): Deadline 2024-2025 Broadway season review index page"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-streetcar-named-desire-west-end-2023/deadline--greg-evans.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-8615: exclude non-review: Deadline 2024-2025 Broadway season review index page"
+      }
+    ]
+  },
+  "executedAt": "2026-12-06T18:19:58.376Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "midnight-in-the-garden-of-good-and-evil-2024/nyt-theater--jonathan-mandell.json isNonReviewReason: null -> \"manual (not a review): New York Theater weekly news roundup (2024-09-30)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "midnight-in-the-garden-of-good-and-evil-2024/nyt-theater--jonathan-mandell.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "othello-1982/theatermania--unknown.json isNonReviewReason: null -> \"manual (not a review): TheaterMania casting news for the 2025 Broadway Othello\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "othello-1982/theatermania--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "othello-1982/whatsonstage--unknown.json isNonReviewReason: null -> \"manual (not a review): WhatsOnStage casting news for the 2025 Broadway Othello\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "othello-1982/whatsonstage--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "titanique-off-broadway-2022/frontmezzjunkies--unknown.json isNonReviewReason: null -> \"manual (not a review): Front Mezz Junkies news item on the 2026 Broadway transfer (2025-12-15)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "titanique-off-broadway-2022/frontmezzjunkies--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-streetcar-named-desire-off-broadway-2025/deadline--greg-evans.json isNonReviewReason: null -> \"manual (not a review): Deadline 2024-2025 Broadway season review index page\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-streetcar-named-desire-off-broadway-2025/deadline--greg-evans.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-streetcar-named-desire-west-end-2023/deadline--greg-evans.json isNonReviewReason: null -> \"manual (not a review): Deadline 2024-2025 Broadway season review index page\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-streetcar-named-desire-west-end-2023/deadline--greg-evans.json isNonReview: null -> true"
+    }
+  ],
+  "executedIn": "ci"
+}

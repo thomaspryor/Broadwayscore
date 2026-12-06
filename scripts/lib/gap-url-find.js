@@ -451,61 +451,79 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
         }
         for (const loc of parseSitemapLocs(xml)) if (slugTitleScore(loc, title) >= 0.5) res.candidates.push({ url: loc.replace('dailymail.com', 'dailymail.co.uk'), via: day });
       }
-    } else if (method === 'WAYBACK_CDX' || method === 'COMMON_CRAWL') {
+    } else if (method === 'WAYBACK_CDX') {
+      // BRO-8827 redesign: in budget = exact url= lookups (~1-2s) of the candidates earlier methods produced, plus
+      // prefix results the slow lane already cached. A prefix query not answered yet is queued for the lane
+      // (scripts/wayback-prefix-lane.js) and the method stays open (res.pending -> 'pending_index'), never an error.
       if (!profile.hosts.length) { res.tried.push('no outlet host known'); return res; }
       const w = dateWindow(review, show) || yearWindow(review.showId);
-      const stages = []; let cappedQueries = 0;
-      if (method === 'WAYBACK_CDX') {
-        const y = Number(w ? w.anchor.slice(0, 4) : (String(review.showId).match(/(\d{4})$/) || [])[1]);
-        // BRO-8827: at most 3 prefix queries a review (each is ~40s and a 503 starts a doubling shared backoff): the dated section/date queries first.
-        // Queries cut by the cap are unsearched: counted below as errors so the method stays open (never read as "no capture").
-        const mainAll = w ? waybackQueries({ profile, title, window: w }) : [];
-        const main = mainAll.slice(0, WQ.MAIN_PREFIX_QUERIES);
-        const tsAll = ctx.titleDirs && ctx.titleDirs.length && y ? titleStartQueries({ dirs: ctx.titleDirs, title, years: [y, y + 1] }) : [];
-        const ts = tsAll.slice(0, Math.max(0, WQ.PREFIX_QUERIES_PER_REVIEW - main.length));
-        cappedQueries = (mainAll.length - main.length) + (tsAll.length - ts.length);
-        if (main.length) stages.push(main);
-        if (ts.length) stages.push(ts);
-      } else if (w) stages.push(commonCrawlQueries({ profile, title, window: w }));
+      const y = Number(w ? w.anchor.slice(0, 4) : (String(review.showId).match(/(\d{4})$/) || [])[1]);
+      const main = w ? waybackQueries({ profile, title, window: w }) : [];
+      const ts = ctx.titleDirs && ctx.titleDirs.length && y ? titleStartQueries({ dirs: ctx.titleDirs, title, years: [y, y + 1] }) : [];
+      const prefixQs = [...main, ...ts].slice(0, WQ.LANE_QUERIES_PER_REVIEW).map((q) => WQ.boundPrefixQuery(q, w ? { from: w.from, to: w.to } : {}));
+      const overCap = main.length + ts.length - prefixQs.length;
+      const hostSet = new Set([...(ctx.hosts || []), ...profile.hosts].map((h) => String(h).replace(/^www\./, '').toLowerCase()));
+      const lane = deps.waybackLane || WQ;
+      const refused = new Set([...(deps.prefixRefusedHosts || PREFIX_REFUSED_RUN), ...lane.refusedHosts()]);
+      const plan = WQ.planReview({ prefixQueries: prefixQs, priorCandidates: ctx.priorCandidates, hosts: hostSet, refused, cacheRead: (q) => lane.readPrefixCache(q) });
+      if (!prefixQs.length && !plan.exact.length) { res.tried.push(w ? 'no title token to search' : 'no date to anchor the search'); return res; }
+      for (const body of plan.cached) res.candidates.push(...parseCdxCandidates(body, title));
+      if (plan.cached.length) res.tried.push(`${plan.cached.length} prefix result(s) from the lane cache`);
+      let errors = 0; let ran = 0; let breakerErr = null;
+      for (let i = 0; i < plan.exact.length; i++) {
+        const x = plan.exact[i];
+        if (outOfTime()) { errors++; ran++; res.error = `${method} method_time_budget`; continue; }
+        res.tried.push(x.q); ran++;
+        const sub = { deadlineMs: clock.deadlineMs, maxDeadlineMs: clock.maxDeadlineMs };
+        if (clock.deadlineMs != null) sub.deadlineMs = Math.min(clock.deadlineMs, Date.now() + WQ.queryShareMs(clock.deadlineMs - Date.now(), plan.exact.length - i));
+        const subStart = sub.deadlineMs;
+        try {
+          const t = await fetchIndexWithRetry(x.q, deps, { ...(deps.indexRetry || {}), method, budget: sub, timeoutMs: WQ.EXACT_QUERY_MS });
+          mergeSub(clock, sub, subStart);
+          if (/\s(?:200|30\d)\s*$/m.test(String(t))) res.candidates.push({ url: x.url, via: 'exact_lookup' });
+        } catch (e) {
+          mergeSub(clock, sub, subStart);
+          if (e.kind === 'archive_auth_required') { res.error = 'archive_auth_required'; res.blocked = 'archive_auth_required'; break; }
+          if (e.kind === 'index_ip_blocked') { res.error = 'index_ip_blocked'; res.blocked = 'index_ip_blocked'; break; }
+          errors++;
+          // BRO-8542: the failure that opened the breaker keeps its label; a later bare skip never overwrites it.
+          if (e.indexDown) { if (!e.breakerSkip && !breakerErr) breakerErr = indexDownLabel(method, e); res.error = breakerErr || INDEX_SKIP_LABEL; break; }
+          res.error = e.timeBudget ? `${method} method_time_budget` : `${method} exact lookup: ${e.message}`;
+        }
+      }
+      for (const q of plan.pending) lane.enqueuePrefix(q, { showId: review.showId, outletId: review.outletId });
+      if (plan.parked.length) { res.pending = 'prefix_parked'; res.tried.push(`${plan.parked.length} prefix quer${plan.parked.length === 1 ? 'y' : 'ies'} the lane gave up on for now (re-queued after a cooldown)`); }
+      if (plan.pending.length) { res.pending = 'prefix_queued'; res.tried.push(`${plan.pending.length} prefix quer${plan.pending.length === 1 ? 'y' : 'ies'} queued for the slow lane`); }
+      if (plan.refused.length) { res.pending = res.pending || 'prefix_refused'; res.tried.push(`prefix refused for ${plan.refused.join(', ')}: exact lookups only`); }
+      if (overCap > 0) { res.pending = res.pending || 'prefix_over_cap'; res.tried.push(`${overCap} prefix queries over the per-review cap unsearched`); }
+      // Exact lookups that partly failed: the method answered; a pure failure (nothing else answered) stays the error.
+      if (errors && (errors < ran || plan.cached.length) && !res.blocked && !breakerErr) res.error = `${method} partial: ${errors}/${ran} queries failed`;
+    } else if (method === 'COMMON_CRAWL') {
+      if (!profile.hosts.length) { res.tried.push('no outlet host known'); return res; }
+      const w = dateWindow(review, show) || yearWindow(review.showId);
+      const stages = [];
+      if (w) stages.push(commonCrawlQueries({ profile, title, window: w }));
       if (!stages.length) { res.tried.push('no date to anchor the search'); return res; }
       let errors = 0; let ran = 0; let breakerErr = null; let indexStop = false;
-      if (cappedQueries) { ran += cappedQueries; errors += cappedQueries; res.error = `${method} partial: ${cappedQueries} queries over the per-review cap unsearched`; }
-      const prefixRefused = (deps.prefixRefusedHosts = deps.prefixRefusedHosts || PREFIX_REFUSED_RUN);
       for (const qs of stages) {
         if (res.blocked || indexStop) break;
         for (let qi = 0; qi < qs.length; qi++) {
-          let q = qs[qi];
-          let exactFor = null;
-          if (method === 'WAYBACK_CDX') {
-            // BRO-8827: bound every prefix query (from/to/limit) and skip hosts whose prefix queries were refused this run.
-            if (WQ.isPrefixQuery(q)) {
-              q = WQ.boundPrefixQuery(q, w ? { from: w.from, to: w.to } : {});
-              const h = WQ.queryHost(q);
-              if (prefixRefused.has(h)) { res.tried.push(`prefix refused for ${h} this run`); ran++; errors++; res.error = res.error || `${method} prefix_403 ${h} (exact lookups)`; continue; } // stays open, never no_candidates
-            }
-          }
+          const q = qs[qi];
           // BRO-8690: out of time: the rest of the queries are unsearched (counted as errors, so the method stays open).
           if (outOfTime()) { ran++; errors++; res.error = `${method} method_time_budget`; continue; }
           res.tried.push(q);
           ran++;
           let txt;
-          // BRO-8827: a fair share of the remaining budget per query, so one slow query cannot starve the rest.
           const sub = { deadlineMs: clock.deadlineMs, maxDeadlineMs: clock.maxDeadlineMs };
-          if (method === 'WAYBACK_CDX' && clock.deadlineMs != null) sub.deadlineMs = Math.min(clock.deadlineMs, Date.now() + WQ.queryShareMs(clock.deadlineMs - Date.now(), (qs.length - qi) + stages.slice(stages.indexOf(qs) + 1).reduce((n, x) => n + x.length, 0)));
           const subStart = sub.deadlineMs;
           try { txt = await fetchIndexWithRetry(q, deps, { ...(deps.indexRetry || {}), method, budget: sub }); mergeSub(clock, sub, subStart); } catch (e) {
             mergeSub(clock, sub, subStart);
-            // BRO-8827: a prefix 403 (not the auth-body refusal) is per host: remember it, never retry the prefix, use exact lookups.
-            if (method === 'WAYBACK_CDX' && e.status === 403 && e.kind !== 'archive_auth_required' && WQ.isPrefixQuery(q)) {
-              prefixRefused.add(WQ.queryHost(q)); res.tried.push(`prefix 403 for ${WQ.queryHost(q)}`);
-              errors++; res.error = res.error || `${method} prefix_403 ${WQ.queryHost(q)} (exact lookups)`; continue;
-            }
             // BRO-8000: auth refusal blocks every query on this route; stop, and never read it as "no capture".
             if (e.kind === 'archive_auth_required') { res.error = 'archive_auth_required'; res.blocked = 'archive_auth_required'; errors++; break; }
             // BRO-8808: the index refuses our IP and no proxy answered: our access problem, never an outage or "no capture".
             if (e.kind === 'index_ip_blocked') { res.error = 'index_ip_blocked'; res.blocked = 'index_ip_blocked'; errors++; break; }
             // The Common Crawl index answers 404 for "no captures": an empty result, not an outage.
-            if (method === 'COMMON_CRAWL' && e.status === 404) { txt = ''; } else if (e.indexDown) {
+            if (e.status === 404) { txt = ''; } else if (e.indexDown) {
               // BRO-8542: the breaker is open: the rest of this review's queries would only skip. The FIRST real failure
               // (the one that opened it, or a failed probe) is the label, never overwritten by a later bare skip or a
               // 'partial' summary, so the method alert still sees it. Tag first so the 160-char slice keeps it.
@@ -513,23 +531,12 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
               res.error = breakerErr || INDEX_SKIP_LABEL; indexStop = true; break;
             } else { errors++; res.error = e.timeBudget ? `${method} method_time_budget` : `${method} ${(() => { const l = UFC.classifyLocal(e); return l.cls && !l.needsConfirm ? UFC.classTag(l.cls) : ''; /* BRO-8808: local-only guesses (blocked_us, transient) need a second IP */ })()}${e.message}`; continue; }
           }
-          res.candidates.push(...(method === 'WAYBACK_CDX' ? parseCdxCandidates(txt, title) : parseCcCandidates(txt, title)));
-        }
-      }
-      // BRO-8827: hosts whose prefix queries 403: exact-URL lookups of the candidates other methods produced.
-      if (method === 'WAYBACK_CDX' && prefixRefused.size && !res.blocked && !indexStop) {
-        for (const x of WQ.exactLookupQueries(ctx.priorCandidates, prefixRefused)) {
-          if (outOfTime()) break;
-          res.tried.push(x.q);
-          try {
-            const t = await fetchIndexWithRetry(x.q, deps, { ...(deps.indexRetry || {}), method, budget: clock });
-            if (/\s(?:200|30\d)\s*$/m.test(String(t))) res.candidates.push({ url: x.url, via: 'exact_lookup' });
-          } catch (e) { errors++; ran++; res.error = res.error || `${method} exact lookup: ${e.message}`; }
+          res.candidates.push(...parseCcCandidates(txt, title));
         }
       }
       // Some queries answered: the method ran, the errors are reported but
       // the method only counts as done when every query answered.
-      if (!ran) res.tried.push(method === 'COMMON_CRAWL' ? 'no crawl covers the review dates' : 'no date to anchor the search');
+      if (!ran) res.tried.push('no crawl covers the review dates');
       if (errors && errors < ran && !res.blocked && !breakerErr) res.error = `${method} partial: ${errors}/${ran} queries failed`;
     } else if (method === 'SERP') {
       if (!ctx.allowPaid) { res.tried.push('paid search not allowed this run'); return res; }
@@ -906,7 +913,8 @@ function urlFindDone(tries) {
     const m = (t.detail && t.detail.methods) || {};
     if (Object.values(m).some((st) => METHOD_FOUND.has(st))) { complete = 0; continue; } // a found link restarts the count
     if (!URL_FIND_EVIDENCE.has(t.outcome) || (t.detail && t.detail.policy) !== URL_FIND_POLICY) continue;
-    if (METHOD_DONE.has(m.SERP) && METHODS.every((k) => k in m)) complete++;
+    // BRO-8827: a pass with Wayback prefix work still pending (queued, parked, host-refused) is not complete.
+    if (METHOD_DONE.has(m.SERP) && METHODS.every((k) => k in m) && !Object.values(m).includes('pending_index')) complete++;
   }
   return complete >= URL_FIND_MAX_COMPLETE_PASSES;
 }

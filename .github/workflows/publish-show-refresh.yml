@@ -83,7 +83,6 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          SHOW_REFRESH_REVALIDATE_SECRET: ${{ secrets.SHOW_REFRESH_REVALIDATE_SECRET }}
           # Plain manual dispatch: the `write` input decides. Schedule, workflow_run and a
           # redispatched dispatch: write unless SHOW_REFRESH_PUBLISH_WRITES=off.
           WRITE: ${{ ((github.event_name == 'workflow_dispatch' && inputs.redispatched != 'true' && inputs.write == true) || ((github.event_name != 'workflow_dispatch' || inputs.redispatched == 'true') && vars.SHOW_REFRESH_PUBLISH_WRITES != 'off')) && 'true' || 'false' }}

@@ -24,6 +24,7 @@
  *         ok but revalidated nothing (an older deployment ignoring `all`).
  */
 require('./lib/cli-help').exitOnHelp(module);
+const { revalidateSecret } = require('./lib/show-refresh/revalidate-secret');
 
 const DEFAULT_BASE = 'https://broadwayscorecard.com';
 // A long-running show whose page every deployment has (only the meta is read).
@@ -58,7 +59,7 @@ async function readerLooksOn({ base, fetchImpl }) {
 }
 
 async function revalidateAll({ env = process.env, base = DEFAULT_BASE, fetchImpl = fetch, log = console.log, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
-  const secret = env.SHOW_REFRESH_REVALIDATE_SECRET || '';
+  const secret = revalidateSecret(env);
   if (!secret) {
     const on = await readerLooksOn({ base, fetchImpl });
     if (on) {

@@ -55,7 +55,17 @@ jobs:
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           NAMES: ${{ inputs.names }}
-        run: node scripts/lib/sync-vercel-env.js "--names=$NAMES"
+        run: |
+          # BRO-8056: SHOW_REFRESH_REVALIDATE_SECRET is derived from
+          # SUPABASE_SERVICE_ROLE_KEY, not stored (the repo is at GitHub's
+          # 100-secret cap). Masked before use; never written to GITHUB_ENV/OUTPUT.
+          case ",$(printf '%s' "$NAMES" | tr -d '[:space:]')," in
+            *,SHOW_REFRESH_REVALIDATE_SECRET,*)
+              SHOW_REFRESH_REVALIDATE_SECRET="$(node scripts/lib/show-refresh/revalidate-secret.js)"
+              echo "::add-mask::$SHOW_REFRESH_REVALIDATE_SECRET"
+              export SHOW_REFRESH_REVALIDATE_SECRET ;;
+          esac
+          node scripts/lib/sync-vercel-env.js "--names=$NAMES"
 
       - name: Pull Vercel production env and check runtime names
         if: ${{ inputs.probe_condition_key == '' }}

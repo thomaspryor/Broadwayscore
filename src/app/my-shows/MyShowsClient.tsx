@@ -9,7 +9,7 @@ import { useUserReviews } from '@/hooks/useUserReviews';
 import { useWatchlist } from '@/hooks/useWatchlist';
 import { invalidateRatingsCache } from '@/hooks/useMyRating';
 import StarRating from '@/components/user/StarRating';
-import RatingEditor, { type RatingEditorSaveData } from '@/components/user/RatingEditor';
+import type { RatingEditorSaveData } from '@/components/user/RatingEditor';
 import { supabaseRestDelete, supabaseRestInsert, supabaseRestSelect, supabaseRestUpdate } from '@/lib/supabase-rest';
 import { trackUgc } from '@/lib/ugc-analytics';
 import { diaryDetailText } from '@/lib/review-showtime';
@@ -55,6 +55,7 @@ const TAB_LOAD_FAILED = <p className="text-center py-12 text-fg-muted">Couldn’
 // createLazyChunk (not dynamic) so a failed download can be retried without a reload (BRO-7494).
 const sharePlansChunk = createLazyChunk(() => import('@/components/user/SharePlansModal'));
 const shareDiaryChunk = createLazyChunk(() => import('@/components/user/ShareDiaryModal'));
+const ratingEditorChunk = createLazyChunk(() => import('@/components/user/RatingEditor'));
 
 function ShareIcon() {
   return (
@@ -202,6 +203,7 @@ export default function MyShowsClient() {
   const { showToast } = useToastSafe();
   const SharePlansModal = sharePlansChunk.get();
   const ShareDiaryModal = shareDiaryChunk.get();
+  const RatingEditor = ratingEditorChunk.get();
   // Shows saved in this browser while signed out (BRO-4616). The signed-out
   // view lists them above the sign-in pitch (BRO-4903); unknown ids are
   // dropped by selectDeviceSavedShows, so an empty result keeps the old view.
@@ -855,6 +857,8 @@ export default function MyShowsClient() {
       )}
 
       {ratingTarget && (
+        <LazyChunkBoundary onError={() => { ratingEditorChunk.reset(); setRatingTarget(null); showToast?.(LAZY_PANEL_ERROR_MESSAGE, 'error'); }}>
+        <Suspense fallback={null}>
         <RatingEditor
           key={ratingTarget.reviewId ?? ratingTarget.id}
           showTitle={ratingTarget.title}
@@ -877,6 +881,8 @@ export default function MyShowsClient() {
           onDelete={ratingTarget.reviewId ? () => { handleDeleteReviewWithToast(ratingTarget.reviewId!); setRatingTarget(null); } : undefined}
           analytics={{ source: 'my_shows', showId: ratingTarget.id }}
         />
+        </Suspense>
+        </LazyChunkBoundary>
       )}
 
       {/* Stats bar removed — the To Be Rated / Upcoming sections carry their

@@ -20,6 +20,29 @@ const { buildShowInputs, computableShows } = require('./inputs');
 const { indexForSlices, sliceFor, sliceHash, reviewMeta, SLICE_VERSION } = require('./slice');
 const manifestLib = require('./manifest');
 const { readCoverageFloorInputs } = require('../coverage-floor-inputs');
+const { writeSiteImageVersions } = require('../site-image-versions');
+
+/**
+ * The image versioner the pages use (src/lib/versioned-image-path.ts), with
+ * data/site-image-versions.json written first. That module reads the file once,
+ * at its first require, and the file is gitignored: a CI publisher that never
+ * wrote it versioned nothing, so every changed show's imagesSig differed from
+ * the build's and the planner skipped all of them as images-changed (BRO-8056,
+ * 2026-12-06: 0 shows carried in 2 days). Throws when the module was loaded
+ * before the file existed, instead of silently computing unversioned paths.
+ */
+export function loadVersionedImagePath(): <T extends string | null | undefined>(p: T) => T {
+  const versions: Record<string, string> = writeSiteImageVersions();
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { versionedImagePath } = require('../../../src/lib/versioned-image-path');
+  // Every entry, not one probe: a module that loaded an older map can agree on
+  // most paths and still miss a newly added or replaced image.
+  const stale = Object.keys(versions).find((k) => versionedImagePath(k) !== versions[k]);
+  if (stale) {
+    throw new Error(`show-refresh: src/lib/versioned-image-path loaded before data/site-image-versions.json was written (${stale} came back as ${versionedImagePath(stale)}, want ${versions[stale]}); call loadVersionedImagePath() before anything requires it`);
+  }
+  return versionedImagePath;
+}
 /* eslint-enable @typescript-eslint/no-require-imports */
 
 const SLICE_REQUIRED_FILES: string[] = manifestLib.SLICE_REQUIRED_FILES;
@@ -115,8 +138,7 @@ export function computeShowStates(o: ComputeShowStatesOptions): ShowStates {
     coverageFloorInputs: readCoverageFloorInputs(coverageFiles, {}),
   });
 
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { versionedImagePath } = require('../../../src/lib/versioned-image-path');
+  const versionedImagePath = loadVersionedImagePath();
   let prerenderedSlugs = o.prerenderedSlugs;
   if (!prerenderedSlugs) {
     // The shows the show page prerenders (generateStaticParams), by the same

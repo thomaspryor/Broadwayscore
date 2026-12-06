@@ -174,3 +174,39 @@ test('ship-check: filter negation (!) and a corrupt block', async () => {
   const bad = async (u, s, e) => (/cluster\.idx$/.test(u) ? crawl.fetchRange(u, s, e) : { buf: Buffer.from('not gzip'), total: 1 });
   await assert.rejects(Z.lookup({ collection: 'CC-MAIN-2019-13', url: 'nytimes.com/2019/03/*' }, { fetchRange: bad, cacheDir: null, chunkSize: 1024 }), (e) => e.status === 502);
 });
+
+// BRO-8827 part 4: the whole-file cluster.idx cache grew to 11 GB and starved the dispatcher's disk reservation.
+test('cluster.idx cache never exceeds its cap (oldest-used evicted) and the free floor sits above the dispatch reservation', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cc-idx-cap-'));
+  const MB = 2 ** 20;
+  const body = (n) => { const line = 'com,example)/ 20240101000000\tcdx-00000.gz\t0\t100\t1\n'; return Buffer.from(line.repeat(Math.ceil(n / line.length)).slice(0, n)); };
+  const fetchImpl = async () => { const b = body(60 * MB); return new Response(b, { status: 200, headers: { 'content-length': String(b.length) } }); };
+  const cap = 150 * MB; // room for 2 files of 60MB
+  const opts = { idxDir: dir, fetchImpl, minFreeBytes: 0, maxBytes: cap, evictIdleMs: 0 };
+  const size = () => Z.listIdxCache(dir).reduce((n, x) => n + x.size, 0);
+  for (const c of ['CC-MAIN-2024-10', 'CC-MAIN-2024-18', 'CC-MAIN-2024-22', 'CC-MAIN-2024-26']) {
+    const f = await Z.ensureClusterIdx(c, opts);
+    assert.ok(f && fs.existsSync(f), c);
+    assert.ok(size() <= cap, `cache ${size() / MB}MB over the ${cap / MB}MB cap after ${c}`);
+    await new Promise((r) => setTimeout(r, 15)); // distinct use times
+  }
+  const left = Z.listIdxCache(dir).map((x) => path.basename(x.file)).sort();
+  assert.deepEqual(left, ['CC-MAIN-2024-22.idx', 'CC-MAIN-2024-26.idx'], 'oldest-used crawls evicted first');
+  // no thrash: with both cached crawls in recent use, a new crawl is not downloaded (range reads), nothing evicted
+  assert.equal(await Z.ensureClusterIdx('CC-MAIN-2024-28', { ...opts, evictIdleMs: 3600000 }), null);
+  assert.deepEqual(Z.listIdxCache(dir).map((x) => path.basename(x.file)).sort(), left);
+  // a pre-existing oversized cache (an older build's 11 GB) shrinks on the next call, a cache HIT included
+  fs.writeFileSync(path.join(dir, 'CC-MAIN-2020-05.idx'), body(100 * MB));
+  const t = new Date(Date.now() - 86400000); fs.utimesSync(path.join(dir, 'CC-MAIN-2020-05.idx'), t, t);
+  assert.ok(await Z.ensureClusterIdx('CC-MAIN-2024-26', { ...opts, evictIdleMs: 3600000 }));
+  assert.ok(size() <= cap);
+  // cap 0 = no whole-file cache at all
+  assert.equal(await Z.ensureClusterIdx('CC-MAIN-2024-26', { ...opts, maxBytes: 0 }), null);
+  assert.equal(size(), 0);
+  // the default cap is small (2 GB), and the free-disk floor is read from bsc-runner's dispatch floor, above it
+  assert.ok(Z.IDX_MAX_BYTES({}) <= 2 * 2 ** 30);
+  const floorGiB = require('./dispatch-disk-floor.js').parseDispatchFloorGB(undefined, () => {});
+  assert.ok(Z.idxMinFreeBytes({}) > (floorGiB + 4) * 2 ** 30, 'floor above dispatch floor + one worktree');
+  assert.ok(Z.idxMinFreeBytes({ BSC_DISPATCH_DISK_FLOOR_GB: '30' }) > 34 * 2 ** 30, 'follows the dispatcher setting');
+  fs.rmSync(dir, { recursive: true, force: true });
+});
