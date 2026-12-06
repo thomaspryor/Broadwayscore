@@ -54,6 +54,8 @@ function classifyLocal(e) {
   const msg = String(e.message || '');
   if (e.kind === 'archive_auth_required' || e.code === 'archive_auth_required' || /^archive_auth_required\b/.test(msg)) return { cls: 'auth_required', needsConfirm: false };
   if (e.kind === 'index_ip_blocked' || /^index_ip_blocked\b/.test(msg)) return { cls: 'blocked_us', needsConfirm: false };
+  // BRO-8826: a connect refusal / reset / 503 from an archive host under our own load, or the shared limiter pausing us: pacing, never down / blocked_us.
+  if (e.kind === 'rate_limited' || e.rateLimited || /^rate_limited\b/.test(msg)) return { cls: 'rate_limited', needsConfirm: false };
   if (e.kind === 'no_key' || /^no_serp_key\b/.test(msg)) return { cls: 'auth_required', needsConfirm: false };
   // BRO-8808: the request already went through the proxy chain and failed there: not our IP. The probe decides transient vs down.
   if (e.viaProxy) return { cls: 'transient', needsConfirm: true };

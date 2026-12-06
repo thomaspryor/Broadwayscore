@@ -62,14 +62,18 @@ function authRequiredError(url) {
 
 /**
  * Fetch an archive index URL. Resolves {ok:true,text} | {ok:false,kind,status,message}.
- * kind: 'archive_auth_required' (blocked route, not evidence) | 'http_error' | 'network_error'.
+ * kind: 'archive_auth_required' (blocked route, not evidence) | 'rate_limited' (shared limiter / refused-reset-503 backoff, BRO-8826) | 'http_error' | 'network_error'.
  */
 async function fetchArchiveIndex(url, { fetchImpl = globalThis.fetch, timeoutMs = 90000, headers = {} } = {}) {
   let r; let text;
   try {
-    r = await fetchImpl(url, { headers: archiveRequestHeaders(url, { 'User-Agent': 'BroadwayScorecard/1.0', ...headers }), signal: AbortSignal.timeout(timeoutMs) });
+    const init = { headers: archiveRequestHeaders(url, { 'User-Agent': 'BroadwayScorecard/1.0', ...headers }), signal: AbortSignal.timeout(timeoutMs) };
+    // BRO-8826: the shared cross-process limiter (a test-injected fetch stays out of the real shared state).
+    r = fetchImpl === globalThis.fetch ? await require('./archive-rate-limiter').rateLimitedFetch(url, init, { fetchImpl }) : await fetchImpl(url, init);
     text = await r.text();
-  } catch (e) { return { ok: false, kind: 'network_error', status: null, message: String(e.message).slice(0, 120) }; }
+  } catch (e) {
+    if (e && e.rateLimited) return { ok: false, kind: 'rate_limited', status: 429, message: String(e.message).slice(0, 160) };
+    return { ok: false, kind: 'network_error', status: null, message: String(e.message).slice(0, 120) }; }
   const kind = classifyArchiveResponse(r.status, text);
   if (kind) return { ok: false, kind, status: r.status, message: authRequiredError(url).message };
   if (!r.ok) return { ok: false, kind: 'http_error', status: r.status, message: `HTTP ${r.status}` };

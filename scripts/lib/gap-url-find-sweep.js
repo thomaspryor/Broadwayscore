@@ -180,8 +180,10 @@ function shardEnv({ slice, parentPid, budgetMin, backoffBaseH, acceptMax, n }) {
     GAP_URL_FIND_COOLDOWN_H: String(backoffBaseH),
     GAP_BACKOFF_BASE_H: String(backoffBaseH),
     GAP_RECOVERY_RUN_CEILING: String(perShardAccepts),
-    // N processes x their own pacing clock: stretch each so the sum matches one nightly process.
-    GAP_URL_FIND_INDEX_GAP_MS: String(require('./gap-url-find').INDEX_MIN_GAP_MS * n),
+    // BRO-8826: the N processes share ONE cross-process limiter per archive host (archive-rate-limiter.js: >= 3s between
+    // web.archive.org requests across all shards, shared backoff on refusal), so each keeps the nightly per-process gap.
+    // (The old N x 4s per-process stretch made a review wait ~64s a query and run out its method budget: 28/73 method_time_budget.)
+    GAP_URL_FIND_INDEX_GAP_MS: String(require('./gap-url-find').INDEX_MIN_GAP_MS),
   };
 }
 

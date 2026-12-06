@@ -353,17 +353,21 @@ const isIndexOutage = (e) => !!e && (e.status >= 500 || (!e.status && /fetch fai
 function defaultDeps() {
   return {
     proxyProbe: UFC.makeProxyProbe({ fetchViaProxy: (u, o) => require('./scraper').fetchWithScrapingBee(u, o) }), // BRO-8810: the one second-IP confirmation before a method is called down
-    fetchText: async (url, { timeoutMs = 90000 } = {}) => {
+    fetchText: async (url, { timeoutMs = 90000, onWait = null, maxWaitMs = Infinity } = {}) => {
       const AC = require('./archive-cdx');
+      const RL = require('./archive-rate-limiter');
       const headers = { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) BroadwayScorecard/1.0' };
       const reqHeaders = AC.archiveRequestHeaders(url, headers);
       // BRO-8822: once Common Crawl's index server has refused this IP, read its index files for the rest of the process.
       const cc = AC.isCcIndexUrl(url);
       if (cc && ccDirectRefused) return ccViaFiles(url, timeoutMs);
       let r;
-      try { r = await fetch(url, { headers: reqHeaders, signal: AbortSignal.timeout(timeoutMs) }); } catch (e) {
-        if (cc && AC.isConnectRefused(e)) { ccDirectRefused = true; return ccViaFiles(url, timeoutMs); }
-        if (cc && isIndexOutage(e)) return ccViaFiles(url, timeoutMs);
+      // BRO-8826: every archive request (retries and confirmations included) takes a slot from the shared cross-process limiter;
+      // a refused/reset connect or 503 from web.archive.org starts the shared backoff and throws a typed rate_limited error.
+      // index.commoncrawl.org refusals stay the BRO-8822 file-route fallback (they never reach the Wayback backoff).
+      try { r = await RL.rateLimitedFetch(url, { headers: reqHeaders, signal: AbortSignal.timeout(timeoutMs) }, { maxWaitMs, onWait }); } catch (e) {
+        if (cc && (AC.isConnectRefused(e) || (e.cause && AC.isConnectRefused(e.cause)))) { ccDirectRefused = true; return ccViaFiles(url, timeoutMs); }
+        if (cc && (e.rateLimited || isIndexOutage(e))) return ccViaFiles(url, timeoutMs);
         throw e;
       }
       if (cc && r.status >= 500) return ccViaFiles(url, timeoutMs); // overloaded index server: the files answer the same query
@@ -644,11 +648,22 @@ async function fetchIndexWithRetry(q, deps, { tries = INDEX_TRIES, heavyTries = 
       tmo = Math.min(tmo, left);
     }
     try {
-      const out = await deps.fetchText(q, { timeoutMs: tmo });
+      // BRO-8826: time spent queued behind the shared cross-process limiter is not the method's own time (as with the pacing wait above);
+      // a wait that cannot fit the budget (a shared backoff) is skipped, not slept.
+      const maxWaitMs = clock.deadlineMs != null ? Math.max(0, clock.deadlineMs - Date.now() - 3000) : Infinity;
+      const out = await deps.fetchText(q, { timeoutMs: tmo, maxWaitMs, onWait: (w) => { if (clock.deadlineMs != null) clock.deadlineMs = clock.maxDeadlineMs != null ? Math.min(clock.deadlineMs + w, clock.maxDeadlineMs) : clock.deadlineMs + w; } });
       if (method) { breaker[method] = 0; delete breaker[openKey]; delete breaker[coolKey]; }
       return out;
     } catch (e) {
       last = e;
+      // BRO-8826: the shared limiter / backoff pausing us is pacing, not index trouble: it never touches the breaker. A wait too long for
+      // this review's budget ends the query as out of time (the method stays open); a refused/reset/503 retries after the shared backoff.
+      if (e.rateLimited) {
+        if (probing) breaker[openKey] = now();
+        if (e.waitTooLong) { e.timeBudget = true; throw e; }
+        if (i < n - 1) continue;
+        throw e;
+      }
       // A timeout our own budget shortened says nothing about the index.
       if (tmo < timeoutMs && !e.status && isHeavyFailure(e)) { if (probing) breaker[openKey] = now(); e.timeBudget = true; throw e; }
       const transient = !e.status || [429, 500, 502, 503, 504].includes(e.status);

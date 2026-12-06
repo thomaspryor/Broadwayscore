@@ -27,6 +27,10 @@ const CHUNK = 65536;
 const DEFAULT_MAX_BLOCKS = Number(process.env.CC_ZIPNUM_MAX_BLOCKS || 120); // ~25-30MB of gzip per query at most
 const BLOCK_CONCURRENCY = 6;
 const DEFAULT_CACHE_DIR = path.join(os.homedir(), '.broadwayscore-state', 'cc-zipnum-cache');
+// BRO-8826: each crawl's whole cluster.idx, downloaded once (under a lock, so N shards do not all fetch ~150MB) and read locally.
+const DEFAULT_IDX_DIR = path.join(os.homedir(), '.broadwayscore-state', 'cc-cluster-idx');
+const IDX_LOCK_STALE_MS = 3 * 60000; // the downloader touches its lock every 30s
+const IDX_WAIT_MS = 20 * 60000;
 
 // ------------------------------------------------------------------ pure parts
 
@@ -179,7 +183,8 @@ function collectionsFromCrawlIds(text) {
 
 /** HTTP range read -> {buf, total}. Errors carry .status (5xx/429 retry upstream). */
 async function defaultFetchRange(url, start, end, { timeoutMs = 60000 } = {}) {
-  const r = await fetch(url, { headers: { Range: `bytes=${start}-${end}`, 'User-Agent': 'BroadwayScorecard/1.0 (cc-zipnum)' }, signal: AbortSignal.timeout(timeoutMs) });
+  // BRO-8826: every data.commoncrawl.org read takes a slot from the shared cross-process limiter.
+  const r = await require('./archive-rate-limiter').rateLimitedFetch(url, { headers: { Range: `bytes=${start}-${end}`, 'User-Agent': 'BroadwayScorecard/1.0 (cc-zipnum)' }, signal: AbortSignal.timeout(timeoutMs) });
   if (r.status !== 206 && r.status !== 200) {
     // A missing index FILE is never "no captures" (gap-url-find reads a Common Crawl 404 that way): report it as a 502.
     const st = r.status === 404 ? 502 : r.status;
@@ -190,6 +195,68 @@ async function defaultFetchRange(url, start, end, { timeoutMs = 60000 } = {}) {
   const total = Number((cr.match(/\/(\d+)$/) || [])[1]) || (r.status === 200 ? buf.length : null);
   if (r.status === 200 && end - start + 1 < buf.length) return { buf: buf.subarray(start, end + 1), total };
   return { buf, total };
+}
+
+/**
+ * Path of the whole cluster.idx for `collection` on local disk, downloading it first if absent. One process downloads
+ * (O_EXCL lock, heartbeat, stream to <crawl>.idx.<pid>.part, size-checked against content-length, atomic rename); the
+ * others poll for the final file. Resolves the path, or null when the download failed (callers fall back to range reads).
+ */
+async function ensureClusterIdx(collection, { idxDir = DEFAULT_IDX_DIR, fetchImpl = null, waitMs = IDX_WAIT_MS, pollMs = 1000, timeoutMs = 20 * 60000 } = {}) {
+  const final = path.join(idxDir, `${collection}.idx`);
+  const lock = `${final}.lock`;
+  const have = () => { try { return fs.statSync(final).size > 0; } catch { return false; } };
+  if (have()) return final;
+  fs.mkdirSync(idxDir, { recursive: true });
+  const t0 = Date.now();
+  while (!have()) {
+    let fd = null;
+    try { fd = fs.openSync(lock, 'wx'); } catch (e) {
+      if (e.code !== 'EEXIST') return null;
+      try { if (Date.now() - fs.statSync(lock).mtimeMs > IDX_LOCK_STALE_MS) { fs.unlinkSync(lock); continue; } } catch { /* released */ }
+      if (Date.now() - t0 > waitMs) return null;
+      await new Promise((r) => setTimeout(r, pollMs));
+      continue;
+    }
+    const part = `${final}.${process.pid}.part`;
+    const beat = setInterval(() => { try { const t = new Date(); fs.utimesSync(lock, t, t); } catch { /* */ } }, 30000);
+    try {
+      if (have()) return final; // another process finished between our check and the lock
+      const url = `${DATA_BASE}/cc-index/collections/${collection}/indexes/cluster.idx`;
+      const doFetch = fetchImpl || ((u, init) => require('./archive-rate-limiter').rateLimitedFetch(u, init));
+      const r = await doFetch(url, { headers: { 'User-Agent': 'BroadwayScorecard/1.0 (cc-zipnum)' }, signal: AbortSignal.timeout(timeoutMs) });
+      if (!r.ok || !r.body) return null;
+      const want = Number(r.headers.get('content-length')) || 0;
+      const { Readable } = require('stream');
+      const { pipeline } = require('stream/promises');
+      await pipeline(Readable.fromWeb(r.body), fs.createWriteStream(part));
+      const got = fs.statSync(part).size;
+      if (!got || (want && got !== want)) { fs.unlinkSync(part); return null; } // truncated download: never promote it
+      fs.renameSync(part, final);
+      return final;
+    } catch { try { fs.unlinkSync(part); } catch { /* */ } return null; } finally {
+      clearInterval(beat); try { fs.closeSync(fd); } catch { /* */ } try { fs.unlinkSync(lock); } catch { /* */ }
+    }
+  }
+  return final;
+}
+
+/** A chunk reader over the local whole-file cluster.idx (same interface as makeChunkReader). */
+function makeLocalChunkReader(file, chunkSize = CHUNK) {
+  const total = fs.statSync(file).size;
+  const fd = fs.openSync(file, 'r');
+  const mem = new Map();
+  async function chunk(i) {
+    if (mem.has(i)) return mem.get(i);
+    const start = i * chunkSize;
+    const len = Math.max(0, Math.min(chunkSize, total - start));
+    const buf = Buffer.alloc(len);
+    fs.readSync(fd, buf, 0, len, start);
+    const t = buf.toString('latin1');
+    mem.set(i, t);
+    return t;
+  }
+  return { chunk, size: async () => total, close: () => { try { fs.closeSync(fd); } catch { /* */ } } };
 }
 
 function makeChunkReader({ collection, fetchRange = defaultFetchRange, cacheDir = DEFAULT_CACHE_DIR, chunkSize = CHUNK }) {
@@ -223,7 +290,11 @@ function makeChunkReader({ collection, fetchRange = defaultFetchRange, cacheDir 
  * prefix spans more than maxBlocks blocks (an unsearched query, not "nothing").
  */
 async function lookup({ collection, url, prefix = /\*$/.test(url), filterRe = null, statusRe = null, limit = 0 },
-  { fetchRange = defaultFetchRange, cacheDir = DEFAULT_CACHE_DIR, maxBlocks = DEFAULT_MAX_BLOCKS, timeoutMs = 60000, chunkSize = CHUNK } = {}) {
+  { fetchRange = defaultFetchRange, cacheDir = DEFAULT_CACHE_DIR, maxBlocks = DEFAULT_MAX_BLOCKS, timeoutMs = 60000, chunkSize = CHUNK, idxDir = DEFAULT_IDX_DIR, ensureIdx = null } = {}) {
+  // BRO-8826: the whole cluster.idx on local disk (first lookup per crawl downloads it once, outside this lookup's deadline,
+  // so a cached lookup fits the method budget). Only on the real network route: injected fetchers (tests) keep range reads.
+  const ensure = ensureIdx || (fetchRange === defaultFetchRange ? ensureClusterIdx : null);
+  const localFile = ensure ? await ensure(collection, { idxDir }) : null;
   // One deadline for the whole lookup (the caller's per-query budget), not a fresh timeout per range read.
   const deadline = Date.now() + timeoutMs;
   const timed = (fn) => (u, a, b) => {
@@ -234,7 +305,11 @@ async function lookup({ collection, url, prefix = /\*$/.test(url), filterRe = nu
   fetchRange = timed(fetchRange);
   const target = toSurt(url);
   const exact = !prefix;
-  const reader = makeChunkReader({ collection, fetchRange, cacheDir, chunkSize });
+  const reader = localFile ? makeLocalChunkReader(localFile, chunkSize) : makeChunkReader({ collection, fetchRange, cacheDir, chunkSize });
+  try { return await lookupWith(reader, { collection, target, exact, limit, filterRe, statusRe, maxBlocks, chunkSize, fetchRange }); } finally { if (reader.close) reader.close(); }
+}
+
+async function lookupWith(reader, { collection, target, exact, limit, filterRe, statusRe, maxBlocks, chunkSize, fetchRange }) {
   const total = await reader.size();
   if (!total) throw Object.assign(new Error(`cluster.idx size unknown for ${collection}`), { status: 502 });
   const nChunks = Math.ceil(total / chunkSize);
@@ -296,6 +371,6 @@ async function collinfoFromDataSite({ fetchText } = {}) {
 const isCollinfoUrl = (u) => /^https?:\/\/index\.commoncrawl\.org\/collinfo\.json/i.test(String(u || ''));
 
 module.exports = {
-  DATA_BASE, CHUNK, DEFAULT_CACHE_DIR, toSurt, parseClusterLine, surtOf, blocksForPrefix, findStartChunk, firstFullLine,
+  DATA_BASE, CHUNK, DEFAULT_CACHE_DIR, DEFAULT_IDX_DIR, ensureClusterIdx, makeLocalChunkReader, toSurt, parseClusterLine, surtOf, blocksForPrefix, findStartChunk, firstFullLine,
   matchBlockLines, parseCcIndexQuery, isoWeekMonday, collectionsFromCrawlIds, lookup, answerIndexQuery, collinfoFromDataSite, isCollinfoUrl,
 };

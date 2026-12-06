@@ -73,9 +73,9 @@ test('shardEnv: every URL_FIND cap gets the slice; never a 0 the driver reads as
   assert.equal(e.TIME_BUDGET_MIN, '60');
   assert.equal(e.GAP_URL_FIND_FREE_MAX_PER_RUN, '0');
   assert.equal(e.GAP_RECOVERY_RUN_CEILING, '100');
-  // 4 shards pace archive.org 4x slower each: together no faster than one nightly process
-  assert.equal(Number(e.GAP_URL_FIND_INDEX_GAP_MS), UF.INDEX_MIN_GAP_MS * 4);
-  assert.equal(UF.indexGapMs({ GAP_URL_FIND_INDEX_GAP_MS: e.GAP_URL_FIND_INDEX_GAP_MS }), UF.INDEX_MIN_GAP_MS * 4);
+  // BRO-8826: the shards share one cross-process limiter per archive host, so no per-process N x stretch
+  assert.equal(Number(e.GAP_URL_FIND_INDEX_GAP_MS), UF.INDEX_MIN_GAP_MS);
+  assert.equal(UF.indexGapMs({ GAP_URL_FIND_INDEX_GAP_MS: e.GAP_URL_FIND_INDEX_GAP_MS }), UF.INDEX_MIN_GAP_MS);
   assert.equal(UF.indexGapMs({}), UF.INDEX_MIN_GAP_MS);
   assert.equal(UF.indexGapMs({ GAP_URL_FIND_INDEX_GAP_MS: '10' }), UF.INDEX_MIN_GAP_MS); // never faster than the nightly
   for (const [k, v] of Object.entries(e)) assert.notEqual(v, undefined, k);
