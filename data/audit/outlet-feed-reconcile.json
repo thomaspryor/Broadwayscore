@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T11:11:29.722Z",
+  "generatedAt": "2026-12-06T13:00:27.453Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -120,6 +120,10 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
@@ -138,9 +142,13 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "stagebuddy",
+      "error": "Timeout fetching https://stagebuddy.com/feed"
     }
   ],
-  "itemsScanned": 1056,
+  "itemsScanned": 1113,
   "matchedGaps": 7,
   "possibleGaps": 3,
   "gaps": [
@@ -184,15 +192,6 @@
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
       "title": "Jack and The Beanstalk",
       "level": "matched",
-      "outletId": "british-theatre",
-      "url": "https://www.britishtheatreguide.info/reviews/jack-and-the-be-the-arts-theatr-26269",
-      "headline": "Jack and The Beanstalk",
-      "publishDate": "2026-12-02"
-    },
-    {
-      "showId": "jack-and-the-beanstalk-off-west-end-2026",
-      "title": "Jack and The Beanstalk",
-      "level": "matched",
       "outletId": "thereviewshub",
       "url": "https://www.thereviewshub.com/jack-and-the-beanstalk-greenwich-theatre-london/",
       "headline": "Jack and the Beanstalk – Greenwich Theatre, London",
@@ -206,6 +205,15 @@
       "url": "https://liamodell.com/2026/12/02/lear-review-the-yard-theatre-london-ian-mckellen-king-lear-shakespeare-taylor-russell-about-cordelia/",
       "headline": "‘Lear’ review – Ian McKellen’s mighty musing on his own mortality",
       "publishDate": "2026-12-02"
+    },
+    {
+      "showId": "the-conversation-off-broadway-2026",
+      "title": "The Conversation",
+      "level": "matched",
+      "outletId": "a-youngish-perspective",
+      "url": "https://ayoungishperspective.co.uk/2026/12/06/in-conversation-with-katherine-mcalpine/",
+      "headline": "IN CONVERSATION WITH: Katherine McAlpine",
+      "publishDate": "2026-12-06"
     },
     {
       "showId": "jack-and-the-beanstalk-off-west-end-2026",
