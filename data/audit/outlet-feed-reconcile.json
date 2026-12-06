@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T16:05:41.914Z",
+  "generatedAt": "2026-12-06T17:39:03.634Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -142,10 +142,18 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "londonpubtheatres",
+      "error": "Client network socket disconnected before secure TLS connection was established"
+    },
+    {
+      "outletId": "chicagotribune",
+      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1115,
-  "matchedGaps": 8,
+  "itemsScanned": 1092,
+  "matchedGaps": 6,
   "possibleGaps": 4,
   "gaps": [
     {
@@ -192,24 +200,6 @@
       "url": "https://www.thereviewshub.com/jack-and-the-beanstalk-greenwich-theatre-london/",
       "headline": "Jack and the Beanstalk – Greenwich Theatre, London",
       "publishDate": "2026-12-05"
-    },
-    {
-      "showId": "kilgallen-off-broadway-2026",
-      "title": "Kilgallen",
-      "level": "matched",
-      "outletId": "the-recs",
-      "url": "https://therecs.co.uk/kilgallen-york-theatre/",
-      "headline": "Kilgallen – York Theatre ★★★",
-      "publishDate": "2026-12-03"
-    },
-    {
-      "showId": "lear-off-west-end-2026",
-      "title": "Lear",
-      "level": "matched",
-      "outletId": "liamodell",
-      "url": "https://liamodell.com/2026/12/02/lear-review-the-yard-theatre-london-ian-mckellen-king-lear-shakespeare-taylor-russell-about-cordelia/",
-      "headline": "‘Lear’ review – Ian McKellen’s mighty musing on his own mortality",
-      "publishDate": "2026-12-02"
     },
     {
       "showId": "the-conversation-off-broadway-2026",

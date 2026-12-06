@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T16:05:21.305Z",
+  "generatedAt": "2026-12-06T17:38:33.343Z",
   "windowDays": 45,
   "showsScanned": 283,
   "gaps": [
@@ -18,9 +18,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 657.0508116666666,
+      "fileAgeHours": 658.6064755555556,
       "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 634.5047236111111,
+      "nonTerminalAgeHours": 636.0580675,
       "needsManualRecovery": true
     },
     {
@@ -38,9 +38,9 @@
       "forumLinkRecoveryCount": 0,
       "fix": "node scripts/ingest-review-from-url.js --show=the-heart-off-broadway-2026 --url=https://www.usatoday.com/2026/11/23/ann-wilson-cancer-heart-documentary --outlet=usatoday   # run LOCALLY (cookie jar lives on the Mac)",
       "firstSeen": "2026-11-26T20:12:59.222Z",
-      "fileAgeHours": 235.87025166666666,
+      "fileAgeHours": 237.4259172222222,
       "gapSeenAt": "2026-11-29T18:24:17.761Z",
-      "nonTerminalAgeHours": 165.68431777777778,
+      "nonTerminalAgeHours": 167.23766166666667,
       "needsManualRecovery": true
     },
     {
@@ -58,34 +58,10 @@
       "forumLinkRecoveryCount": 10,
       "fix": "node scripts/recover-talkinbroadway-forum-links.js --show=rope-off-broadway-2026   # follows the thread's Link to the real review page",
       "firstSeen": "2026-11-10T13:48:14.823Z",
-      "fileAgeHours": 626.2826294444444,
+      "fileAgeHours": 627.8382961111112,
       "gapSeenAt": "2026-11-10T14:56:56.302Z",
-      "nonTerminalAgeHours": 625.1402786111111,
+      "nonTerminalAgeHours": 626.6936225,
       "needsManualRecovery": true
-    },
-    {
-      "showId": "a-clockwork-orange-a-play-with-music-regional-2026",
-      "title": "A Clockwork Orange: A Play with Music",
-      "openingDate": "2026-11-22",
-      "file": "chicagotribune--unknown.json",
-      "outletId": "chicagotribune",
-      "tier": 2,
-      "type": "empty-body",
-      "recoverable": true,
-      "url": "https://www.chicagotribune.com/2026/11/30",
-      "recovery": {
-        "attempted": true,
-        "ok": false,
-        "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
-      },
-      "recoveryCount": 0,
-      "forumLinkRecoveryCount": 0,
-      "fix": "node scripts/ingest-review-from-url.js --show=a-clockwork-orange-a-play-with-music-regional-2026 --url=https://www.chicagotribune.com/2026/11/30 --outlet=chicagotribune   # run LOCALLY (cookie jar lives on the Mac)",
-      "firstSeen": "2026-12-06T14:45:45.886Z",
-      "fileAgeHours": 1.3264816666666666,
-      "gapSeenAt": "2026-12-06T16:05:21.305Z",
-      "nonTerminalAgeHours": 0,
-      "needsManualRecovery": false
     }
   ],
   "contradictions": []
