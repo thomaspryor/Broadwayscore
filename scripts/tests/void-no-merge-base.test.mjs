@@ -72,3 +72,12 @@ test('a bad hold ref still throws rather than reading as settled', (t) => {
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   assert.throws(() => changeOnMain('no-such-ref', dir, 'main', OPT));
 });
+
+test('a parentless hold (nothing to compare against) throws, so the Void is refused', (t) => {
+  const { dir, g, write } = repo();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  write('f.txt', 'old\n'); g('add', '.'); g('commit', '-qm', 'main base');
+  g('checkout', '-q', '--orphan', 'hold'); write('f.txt', 'new\n'); g('add', '.'); g('commit', '-qm', 'root only');
+  g('checkout', '-q', 'main');
+  assert.throws(() => changeOnMain('hold', dir, 'main', OPT));
+});
