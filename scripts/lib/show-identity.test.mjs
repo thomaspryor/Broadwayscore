@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
 import { createRequire } from 'node:module';
+import { skipUnlessData } from './core-data-present.mjs';
 const require = createRequire(import.meta.url);
 const { resolveShowIdentity, resolveShowMeta } = require('./show-identity.js');
 const { assessTextQuality, detectMultiShowContent } = require('./content-quality.js');
@@ -25,7 +26,7 @@ const { assessTextQuality, detectMultiShowContent } = require('./content-quality
 // already-saved fullText on a garbage verdict.
 // ============================================================================
 
-test('resolveShowIdentity returns the id unchanged and a title without the category suffix', () => {
+test('resolveShowIdentity returns the id unchanged and a title without the category suffix', { skip: skipUnlessData('data/shows.json') }, () => {
   const { showId, showTitle } = resolveShowIdentity('holy-fool-off-west-end-2026');
   assert.equal(showId, 'holy-fool-off-west-end-2026', 'showId must pass through verbatim');
   assert.ok(
@@ -98,7 +99,7 @@ test('a proper showId lets detectMultiShowContent exclude the show under review'
 
 // BRO-4428: walled-page star salvage gates the score on the show's run
 // window, so it needs the shows.json entry, not just the title.
-test('resolveShowMeta returns the shows.json entry, or null for an unknown id', () => {
+test('resolveShowMeta returns the shows.json entry, or null for an unknown id', { skip: skipUnlessData('data/shows.json') }, () => {
   const meta = resolveShowMeta('holy-fool-off-west-end-2026');
   assert.ok(meta && meta.id === 'holy-fool-off-west-end-2026');
   assert.equal(resolveShowMeta('no-such-show-9999'), null);

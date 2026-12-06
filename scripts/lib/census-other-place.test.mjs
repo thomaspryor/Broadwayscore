@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { skipUnlessData } from './core-data-present.mjs';
 
 const require = createRequire(import.meta.url);
 const { censusOtherPlaceSignal } = require('./census-other-place');
@@ -19,7 +20,7 @@ const LEAR_OTHER_PRODUCTIONS = [
   'https://www.theguardian.com/stage/2026/oct/10/king-lear-review-david-threlfall-royal-exchange-theatre-manchester',
 ];
 
-test('King Lear OB: every other-city staging the census counted is refused by the real census gate', () => {
+test('King Lear OB: every other-city staging the census counted is refused by the real census gate', { skip: skipUnlessData('data/reviews.json') }, () => {
   for (const url of LEAR_OTHER_PRODUCTIONS) {
     // the new guard fires on each one by itself (not only the older .uk-host guard)
     assert.ok(censusOtherPlaceSignal(url, 'King Lear review', lear, null), url);
@@ -72,7 +73,7 @@ test('place words that describe the show, not where it is staged, do not fire', 
   assert.equal(censusOtherPlaceSignal('https://example.com/new-york-new-york-review-palace-theatre-london-revival', '', { title: 'New York, New York', category: 'broadway' }, null), null);
 });
 
-test('a URL already live as a review of the show is never rejected', () => {
+test('a URL already live as a review of the show is never rejected', { skip: skipUnlessData('data/reviews.json') }, () => {
   // Live rows (reviews.json) whose slug names only another place: the Donmar's Henry IV at
   // St. Ann's (NYT), the New Yorker's Shark Is Broken notice. The guard alone would drop them.
   const live = [

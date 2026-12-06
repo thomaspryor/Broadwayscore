@@ -34,6 +34,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'module';
 import { getShowData } from './production-verifier.js';
+import { skipUnlessData } from './core-data-present.mjs';
 
 const require = createRequire(import.meta.url);
 
@@ -50,14 +51,14 @@ function withTempReviewTextsDir(showId, fn) {
 }
 
 describe('review-file-writer Guard K (BWW cross-production wrongProduction, BRO-3502)', () => {
-  test('fixture show has the expected date window', () => {
+  test('fixture show has the expected date window', { skip: skipUnlessData('data/shows.json') }, () => {
     const show = getShowData(SHOW_ID);
     assert.ok(show, `expected ${SHOW_ID} to exist in data/shows.json`);
     assert.equal(show.previewsStartDate, '2026-03-19');
     assert.equal(show.openingDate, '2026-04-15');
   });
 
-  test('bww-reviews: named critic + out-of-window third-party URL → flagged via wrongProductionNote only', () => {
+  test('bww-reviews: named critic + out-of-window third-party URL → flagged via wrongProductionNote only', { skip: skipUnlessData('data/shows.json') }, () => {
     withTempReviewTextsDir(SHOW_ID, (tmp) => {
       const { createOrMergeReviewFile } = require('../../scripts/lib/review-file-writer');
       const result = createOrMergeReviewFile(SHOW_ID, {
@@ -96,7 +97,7 @@ describe('review-file-writer Guard K (BWW cross-production wrongProduction, BRO-
     });
   });
 
-  test('bww-roundup reaching THIS chokepoint (scrape-bww-reviews.js\'s own roundup extraction): BWW-hosted trailing-date URL out of window → flagged', () => {
+  test('bww-roundup reaching THIS chokepoint (scrape-bww-reviews.js\'s own roundup extraction): BWW-hosted trailing-date URL out of window → flagged', { skip: skipUnlessData('data/shows.json') }, () => {
     withTempReviewTextsDir(SHOW_ID, (tmp) => {
       const { createOrMergeReviewFile } = require('../../scripts/lib/review-file-writer');
       // No "westend"/region path segment here (unlike the real Alexander Cohen
@@ -196,7 +197,7 @@ describe('review-file-writer Guard K (BWW cross-production wrongProduction, BRO-
     });
   });
 
-  test('BRO-3895: re-flagging via Guard K retracts a stale wrongProductionAutoCleared breadcrumb', () => {
+  test('BRO-3895: re-flagging via Guard K retracts a stale wrongProductionAutoCleared breadcrumb', { skip: skipUnlessData('data/shows.json') }, () => {
     // Regression for the self-contradictory-clear shape
     // audit-self-contradictory-clear-drained.test.mjs gates on: an existing
     // file cleared by an earlier rebuild pass (wrongProductionAutoCleared
@@ -241,7 +242,7 @@ describe('review-file-writer Guard K (BWW cross-production wrongProduction, BRO-
     });
   });
 
-  test('BRO-3895: invalidation is not undone by an incoming payload that also echoes back wrongProductionAutoCleared', () => {
+  test('BRO-3895: invalidation is not undone by an incoming payload that also echoes back wrongProductionAutoCleared', { skip: skipUnlessData('data/shows.json') }, () => {
     // Ship-check/Codex adversarial finding: `fields` is `input.fields` itself
     // (mutated in place by Guard K), so invalidating INLINE mid-loop is
     // insertion-order dependent — a payload that predefines `wrongProduction`

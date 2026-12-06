@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { skipUnlessData } from './core-data-present.mjs';
 
 const require = createRequire(import.meta.url);
 const { findMatchingReviewFile, isFlaggedForRoundupMerge, uniqueReviewFilename } = require('./review-file-match.js');
@@ -101,7 +102,8 @@ test('isFlaggedForRoundupMerge flags wrongProduction, wrongShow, duplicateOf; no
   assert.equal(isFlaggedForRoundupMerge(path.join(dir, 'missing.json')), false);
 });
 
-test('merge-aggregator-excerpts findMatchingReviewFile skips wrongProduction/wrongShow files', () => {
+// merge-aggregator-excerpts.js calls loadShows() (data/shows.json) at module load.
+test('merge-aggregator-excerpts findMatchingReviewFile skips wrongProduction/wrongShow files', { skip: skipUnlessData('data/shows.json') }, () => {
   const { findMatchingReviewFile: agg } = require('../merge-aggregator-excerpts.js');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro7303b-'));
   const rev = { outletId: 'cititour', criticName: 'Brian Scott Lipton' };

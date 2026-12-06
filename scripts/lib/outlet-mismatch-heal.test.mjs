@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { skipUnlessData } from './core-data-present.mjs';
 
 const require_ = createRequire(import.meta.url);
 const {
@@ -308,7 +309,8 @@ test('publisherDomainCorrection: archive host, own domain, _locked, roundup/wron
   assert.equal(publisherDomainCorrection({ outletId: 'sunday-telegraph', criticName: 'X', url: 'https://www.telegraph.co.uk/a' }), null);
 });
 
-test('publisherDomainCorrection: a critic established at the current outlet keeps the label (URL is the wrong field)', () => {
+// criticOutletCount reads data/critic-registry.json; absent, the critic looks unestablished.
+test('publisherDomainCorrection: a critic established at the current outlet keeps the label (URL is the wrong field)', { skip: skipUnlessData('data/critic-registry.json') }, () => {
   // Robert Feldberg is a North Jersey critic: variety.com URL is a bad URL, not a bad outlet.
   assert.equal(publisherDomainCorrection({ outletId: 'northjerseycom', criticName: 'Robert Feldberg', url: 'https://variety.com/2015/legit/reviews/x/' }), null);
 });

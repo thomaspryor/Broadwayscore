@@ -1,4 +1,4 @@
-// test-data-presence.mjs — skip data-dependent tests cleanly when the private
+// core-data-present.mjs — skip data-dependent tests cleanly when the private
 // core data is absent from this checkout (BRO-8815).
 //
 // WHY: data/shows.json, data/reviews.json, data/commercial.json, ... are
@@ -9,7 +9,7 @@
 // land skipped its post-merge floor over exactly this).
 //
 // Usage:
-//   import { skipUnlessData } from './test-data-presence.mjs';
+//   import { skipUnlessData } from './core-data-present.mjs';
 //   test('uses real shows', { skip: skipUnlessData('data/shows.json') }, () => { ... });
 //
 // Under CI (process.env.CI set) this never skips: CI checks the private data

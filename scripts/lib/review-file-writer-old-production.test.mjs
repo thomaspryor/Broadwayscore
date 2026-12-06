@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { skipUnlessData } from './core-data-present.mjs';
 
 const require = createRequire(import.meta.url);
 const { oldProductionReviewReason } = require('./review-guards.js');
@@ -39,7 +40,7 @@ const write = (dir, publishDate, extra = {}, source = 'submit-review-form') => c
 }, { reviewTextsDir: dir });
 const withDir = (fn) => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oldprod-')); try { fn(dir); } finally { fs.rmSync(dir, { recursive: true, force: true }); } };
 
-test('writer refuses a NEW 2018 review on the 2025 row; nothing written', () => withDir((dir) => {
+test('writer refuses a NEW 2018 review on the 2025 row; nothing written', { skip: skipUnlessData('data/shows.json') }, () => withDir((dir) => {
   const r = write(dir, '2018-07-17');
   assert.equal(r.guardRefused, true);
   assert.equal(r.reason, 'oldProductionReview');

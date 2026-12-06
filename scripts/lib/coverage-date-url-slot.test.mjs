@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { skipUnlessData } from './core-data-present.mjs';
 
 const require = createRequire(import.meta.url);
 const {
@@ -293,7 +294,7 @@ test('London Theatre trailing chrome is stripped at "Originally published on"', 
 const DA_REVIEW = TRU_REVIEW.replace(/\bTru\b/g, 'Da');
 const DA_CHROME = LT_CHROME.replace(/\bTru\b/g, 'Da');
 
-test('stored text with that chrome is still scoreable on its stripped form', () => {
+test('stored text with that chrome is still scoreable on its stripped form', { skip: skipUnlessData('data/shows.json') }, () => {
   const sel = selectScorableText({ showId: 'da-1978', fullText: DA_REVIEW + DA_CHROME }, { showTitle: 'Da' });
   assert.ok(sel && sel.isExcerpt === false);
   assert.ok(!sel.text.includes('Latest News'));
@@ -377,7 +378,7 @@ test('a TheaterMania cast announcement is a named non-review url; its reviews ar
   assert.equal(namedNonReviewReason(TM_REVIEW), null);
 });
 
-test('the scorer scores the chrome-stripped text the selection chose', () => {
+test('the scorer scores the chrome-stripped text the selection chose', { skip: skipUnlessData('data/shows.json') }, () => {
   const { strippedFullTextSelection } = require('./scorable-text.js');
   const data = { showId: 'da-1978', fullText: DA_REVIEW + DA_CHROME };
   const sel = selectScorableText(data, { showTitle: 'Da' });

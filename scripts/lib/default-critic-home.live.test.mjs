@@ -17,11 +17,14 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { skipUnlessData } from './core-data-present.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const { findHomelessDefaultCritics } = createRequire(import.meta.url)('./default-critic-home.js');
-const registry = JSON.parse(readFileSync(path.join(root, 'data', 'outlet-registry.json'), 'utf8'));
-const { reviews } = JSON.parse(readFileSync(path.join(root, 'data', 'reviews.json'), 'utf8'));
+// BRO-8815: data/reviews.json is untracked core data; skip (not fail) when absent.
+const NEEDS_DATA = skipUnlessData('data/reviews.json');
+const registry = NEEDS_DATA ? null : JSON.parse(readFileSync(path.join(root, 'data', 'outlet-registry.json'), 'utf8'));
+const { reviews } = NEEDS_DATA ? { reviews: [] } : JSON.parse(readFileSync(path.join(root, 'data', 'reviews.json'), 'utf8'));
 
 const KNOWN_HOMELESS = new Set([
   'boston-herald|Marilyn Stasio',
@@ -32,14 +35,14 @@ const KNOWN_HOMELESS = new Set([
   'lets-go-to-the-theater|Karen Nowosad',
 ]);
 
-test('no new registry defaultCritic that the outlet has never published under', () => {
+test('no new registry defaultCritic that the outlet has never published under', { skip: NEEDS_DATA }, () => {
   const fresh = findHomelessDefaultCritics(registry, reviews)
     .filter((h) => !KNOWN_HOMELESS.has(`${h.outletId}|${h.critic}`))
     .map((h) => `${h.outletId}|${h.critic} (publishes at ${h.elsewhere.slice(0, 3).map((e) => `${e.outletId}:${e.n}`).join(', ')})`);
   assert.deepStrictEqual(fresh, []);
 });
 
-test('allowlist has no stale entries (a fixed default must be removed from KNOWN_HOMELESS)', () => {
+test('allowlist has no stale entries (a fixed default must be removed from KNOWN_HOMELESS)', { skip: NEEDS_DATA }, () => {
   const live = new Set(findHomelessDefaultCritics(registry, reviews).map((h) => `${h.outletId}|${h.critic}`));
   assert.deepStrictEqual([...KNOWN_HOMELESS].filter((k) => !live.has(k)), []);
 });

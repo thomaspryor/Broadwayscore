@@ -7,6 +7,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { skipUnlessData } from './core-data-present.mjs';
 
 const require = createRequire(import.meta.url);
 const {
@@ -16,7 +17,10 @@ const {
 const {
   trimToCompleteSentence, cleanExcerpt, truncateAtSentenceBoundary, isOverlongExcerpt, hardCutExcerpt,
 } = require('./rebuild-helpers.js');
-const { selectBestExcerpt } = require('../rebuild-all-reviews.js');
+// rebuild-all-reviews.js reads data/shows.json at module load (BRO-8815): load it
+// lazily so the pure-guard tests above still run in a checkout without core data.
+const NEEDS_REBUILD_DATA = skipUnlessData('data/shows.json', 'data/critic-registry.json');
+const selectBestExcerpt = (...args) => require('../rebuild-all-reviews.js').selectBestExcerpt(...args);
 
 const PAD = ' The set is a handsome, sun-bleached Palm Springs living room. The lighting does quiet, careful work across both acts. '.repeat(3);
 
@@ -159,7 +163,7 @@ describe('snapToSourceSpan', () => {
   });
 });
 
-describe('BRO-6439: showNotMentioned body does not defer a correct aggregator quote', () => {
+describe('BRO-6439: showNotMentioned body does not defer a correct aggregator quote', { skip: NEEDS_REBUILD_DATA }, () => {
   it('keeps the bwwExcerpt when the recovered body is a different article', () => {
     const quote = "It's spritely directed and choreographed by Casey Nicholaw, well sung by a huge 35-person cast and hits that sweet spot Disney Theatrical Productions do so well.";
     const data = { showId: 'aladdin-2014', outletId: 'ap', bwwExcerpt: quote, assignedScore: 80, showNotMentioned: true, textStatus: 'incomplete',
@@ -194,7 +198,7 @@ describe('isTrustedContiguitySource / startsWithPageChrome / phraseContradictsSc
   });
 });
 
-describe('selectBestExcerpt (real cascade)', () => {
+describe('selectBestExcerpt (real cascade)', { skip: NEEDS_REBUILD_DATA }, () => {
   const base = { showId: 'contiguity-test-show', textStatus: 'complete' };
 
   it('NY Post: a spliced llmPullQuote snaps to the real source sentence', () => {
@@ -297,7 +301,7 @@ describe('leading credits header (BRO-5718, Talkin\' Broadway)', () => {
     assert.ok(!startsWithPageChrome(prose));
   });
 
-  it('selectBestExcerpt raw fallback never shows the credits block', () => {
+  it('selectBestExcerpt raw fallback never shows the credits block', { skip: NEEDS_REBUILD_DATA }, () => {
     const q = selectBestExcerpt({ ...base2, fullText: HEADER + PROSE + PAD }, 'Other Desert Cities');
     assert.ok(q && !/Theat(?:re|er) Review by|Scenic design by|Directed by/i.test(q), q);
     assert.ok(q.startsWith('Other Desert Cities is a sharp'), q);
@@ -306,7 +310,7 @@ describe('leading credits header (BRO-5718, Talkin\' Broadway)', () => {
 
 // Slant on The Fantasticks (2026-11-16): a split at "Schmigadoon!" left a
 // comma-led fragment that shipped as the pull quote (pull-quote-guards.startsAsFragment).
-describe('selectBestExcerpt never ships a comma-led fragment', () => {
+describe('selectBestExcerpt never ships a comma-led fragment', { skip: NEEDS_REBUILD_DATA }, () => {
   const PAD = ' The set is a simple platform under a paper moon, lit with real care by the designer. '.repeat(3);
   const GOOD = 'It’s a delight to see him working on a smaller canvas now, finding comic chemistry among his cast with a fine brush.';
   const FRAG = ', director Christopher Gattelli spread large-scale charm through witty ensemble storytelling.';

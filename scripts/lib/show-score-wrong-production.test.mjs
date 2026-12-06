@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { skipUnlessData } from './core-data-present.mjs';
 
 const require = createRequire(import.meta.url);
 const { removeWrongProductionShowScore, findWrongProductionMappings, planWrongProductionPurge, applyWrongProductionPurge } = require('./show-score-wrong-production.js');
@@ -175,7 +176,8 @@ test('unmapRecordedWrongProduction skips a page named for this production\'s ven
   assert.equal(f.urlData.shows[show.id], venueUrl);
 });
 
-test('extractor wiring: healUrlMap rewrites show-score-urls.json from the run\'s findings', async () => {
+// extract-show-score-reviews.js reads data/shows.json at module load.
+test('extractor wiring: healUrlMap rewrites show-score-urls.json from the run\'s findings', { skip: skipUnlessData('data/shows.json') }, async () => {
   const fs = await import('node:fs');
   const os = await import('node:os');
   const path = await import('node:path');

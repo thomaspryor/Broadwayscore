@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { skipUnlessData } from './core-data-present.mjs';
 
 const require = createRequire(import.meta.url);
 const { createOrMergeReviewFile } = require('./review-file-writer.js');
@@ -21,7 +22,7 @@ const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'preopen-guard-'));
 const withDir = (fn) => { const dir = tmp(); try { fn(dir); } finally { fs.rmSync(dir, { recursive: true, force: true }); } };
 const NEWS = 'https://ew.com/a-few-good-men-broadway-first-look-photos-11823456';
 
-test('refuses a NEW pre-opening EW first-look page', () => withDir((dir) => {
+test('refuses a NEW pre-opening EW first-look page', { skip: skipUnlessData('data/shows.json') }, () => withDir((dir) => {
   const r = write(dir, NEWS, '2026-10-08');
   assert.equal(r.guardRefused, true);
   assert.equal(r.reason, 'pre-opening-non-review');
@@ -38,7 +39,7 @@ test('allowNonReviewUrl and a roundup score are exempt', () => {
   withDir((dir) => assert.equal(write(dir, NEWS, '2026-10-08', 'bww-roundup', { originalScore: 'B+' }).action, 'new'));
 });
 
-test('refuses a merge that would swap a stub url for the news page', () => withDir((dir) => {
+test('refuses a merge that would swap a stub url for the news page', { skip: skipUnlessData('data/shows.json') }, () => withDir((dir) => {
   const review = 'https://ew.com/a-few-good-men-broadway-review-11830000';
   assert.equal(write(dir, review, '2026-10-29').action, 'new');
   const r = write(dir, NEWS, '2026-10-08');

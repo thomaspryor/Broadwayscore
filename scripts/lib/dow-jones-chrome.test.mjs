@@ -19,6 +19,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { skipUnlessData } from './core-data-present.mjs';
 
 const require = createRequire(import.meta.url);
 const cq = require('./content-quality.js');
@@ -186,13 +187,13 @@ describe('same-show ownership: combined/split-parent named copy is live', () => 
     isCombinedReview: true, multiShowSplitParent: true, combinedWith: ['lend-me-a-tenor-2010'],
   };
 
-  test('_isLiveSameShowCopy: combined includable copy live; combined+wrongShow not', () => {
+  test('_isLiveSameShowCopy: combined includable copy live; combined+wrongShow not', { skip: skipUnlessData('data/shows.json') }, () => {
     assert.equal(_isLiveSameShowCopy(named, SHOW, `/x/${SHOW}/wsj--terry-teachout.json`), true);
     assert.equal(_isLiveSameShowCopy({ ...named, wrongShow: true }, SHOW, 'x'), false);
     assert.equal(_isLiveSameShowCopy({ ...named, isRoundupArticle: true }, SHOW, 'x'), false);
   });
 
-  test('decideOwnershipDrops drops the re-created unknown-byline duplicate (Addams replay)', () => {
+  test('decideOwnershipDrops drops the re-created unknown-byline duplicate (Addams replay)', { skip: skipUnlessData('data/shows.json') }, () => {
     fs.mkdirSync(path.join(tmp, SHOW), { recursive: true });
     fs.writeFileSync(path.join(tmp, SHOW, 'wsj--terry-teachout.json'), JSON.stringify(named));
     fs.writeFileSync(path.join(tmp, SHOW, 'wsj--unknown.json'), JSON.stringify({ showId: SHOW, outletId: 'wsj', criticName: 'Unknown', url: URL.replace('https', 'http'), fullText: '' }));

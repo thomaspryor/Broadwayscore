@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { skipUnlessData } from './core-data-present.mjs';
 const require = createRequire(import.meta.url);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const { mapSpecialToSpecialLottery, isAccessProgram } = require('./special-lottery.js');
@@ -29,7 +30,7 @@ test('isAccessProgram recognises the named programs only', () => {
 });
 
 const dataPath = path.join(here, '../../data/lottery-rush.json');
-test('committed data has no raw special key, and sanitizeData keeps every access program and real lottery', { skip: !fs.existsSync(dataPath) && 'no data/lottery-rush.json' }, () => {
+test('committed data has no raw special key, and sanitizeData keeps every access program and real lottery', { skip: skipUnlessData('data/shows.json') }, () => {
   const data = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
   const raw = Object.entries(data.shows).filter(([, v]) => v.special).map(([k]) => k);
   assert.deepEqual(raw, []);

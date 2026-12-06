@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { skipUnlessData } from './core-data-present.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -43,7 +44,7 @@ test('cleanup-stale-multishow-flags --dry-run reports counts', (t) => {
   assert.match(r.stdout, /Total flagged: \d+/);
 });
 
-test('verify-existing-reviews loads and exposes its test seam without running main', () => {
+test('verify-existing-reviews loads and exposes its test seam without running main', { skip: skipUnlessData('data/shows.json') }, () => {
   const m = require('../verify-existing-reviews.js');
   assert.equal(typeof m.main, 'function');
   assert.equal(typeof m._setVerifyForTest, 'function');

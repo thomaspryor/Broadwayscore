@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { skipUnlessData } from './core-data-present.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SHOWS_PATH = path.join(__dirname, '..', '..', 'data', 'shows.json');
@@ -20,7 +21,7 @@ function loadShows() {
   return Array.isArray(data) ? data : (data.shows || []);
 }
 
-test('BRO-2281: relocated Hackney Empire run carries the actual venue, not the cancelled Peacock Theatre booking', () => {
+test('BRO-2281: relocated Hackney Empire run carries the actual venue, not the cancelled Peacock Theatre booking', { skip: skipUnlessData('data/shows.json') }, () => {
   // Match by id prefix: market re-classes (west-end -> off-west-end) rename the
   // id suffix (BRO-6601), the venue contract is what this test guards.
   const show = loadShows().find((s) => /^im-every-woman-the-chaka-khan-musical-.*-2026$/.test(s.id));
@@ -28,7 +29,7 @@ test('BRO-2281: relocated Hackney Empire run carries the actual venue, not the c
   assert.equal(show.venue, 'Hackney Empire');
 });
 
-test('BRO-2281: the unrelated Troubadour Wembley Park run of the same title keeps its own venue', () => {
+test('BRO-2281: the unrelated Troubadour Wembley Park run of the same title keeps its own venue', { skip: skipUnlessData('data/shows.json') }, () => {
   // Distinct show record (Aug-Sep 2026) — confirmed during BRO-626 research to
   // be a separate production from the West End/Hackney Empire run above.
   // Guards against a future fix accidentally touching the wrong record by id

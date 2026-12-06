@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { skipUnlessData } from './core-data-present.mjs';
 
 const require = createRequire(import.meta.url);
 const { createOrMergeReviewFile } = require('./review-file-writer.js');
@@ -30,7 +31,7 @@ function read(dir) {
   return JSON.parse(fs.readFileSync(path.join(d, f), 'utf8'));
 }
 
-test('stamps wrongProduction when the text names only the sibling production\'s cast', () => {
+test('stamps wrongProduction when the text names only the sibling production\'s cast', { skip: skipUnlessData('data/shows.json') }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sibling-cast-'));
   try {
     write(dir, body('Glenda Jackson and Pedro Pascal'));

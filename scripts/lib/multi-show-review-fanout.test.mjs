@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { skipUnlessData } from './core-data-present.mjs';
 
 const require = createRequire(import.meta.url);
 const {
@@ -795,7 +796,7 @@ test('listing block + lede before the next title move into that section', () => 
   assert.ok(tenor.sectionText.startsWith('Music Box Theatre,'), tenor.sectionText.slice(0, 80));
 });
 
-test('a good stored half of a two-show article takes the whole article on ingest, and the fan-out files the other half (BRO-6744)', () => {
+test('a good stored half of a two-show article takes the whole article on ingest, and the fan-out files the other half (BRO-6744)', { skip: skipUnlessData('data/shows.json') }, () => {
   // Real catalogue ids/titles (the writer reads shows.json); invented prose.
   const { createOrMergeReviewFile } = require('./review-file-writer.js');
   const { _resetUrlOwnershipIndex } = require('./url-ownership.js');

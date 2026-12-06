@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { skipUnlessData } from './core-data-present.mjs';
 
 const require = createRequire(import.meta.url);
 const { createOrMergeReviewFile } = require('./review-file-writer');
@@ -72,7 +73,7 @@ test('score-only URL correction requests refetch', t => {
 });
 
 for (const previouslyFlagged of [false, true]) {
-  test(`URL reset preserves a fresh wrong-show verdict (previously flagged: ${previouslyFlagged})`, t => {
+  test(`URL reset preserves a fresh wrong-show verdict (previously flagged: ${previouslyFlagged})`, { skip: skipUnlessData('data/shows.json') }, t => {
     const { dir, filepath } = fixture(t);
     if (previouslyFlagged) {
       const old = JSON.parse(fs.readFileSync(filepath));
@@ -116,7 +117,7 @@ function runCli(dir, corrupt = false, extraArgs = []) {
     '--no-auto-extract', '--no-rebuild', ...extraArgs], { cwd: root, encoding: 'utf8' });
 }
 
-test('direct URL CLI preserves body and clears stale state', t => {
+test('direct URL CLI preserves body and clears stale state', { skip: skipUnlessData('data/shows.json') }, t => {
   const { dir, filepath } = fixture(t, { oldBody: fullText });
   const result = runCli(dir);
   assert.equal(result.status, 0, result.stderr);
@@ -128,7 +129,7 @@ test('direct URL CLI preserves body and clears stale state', t => {
 });
 
 for (const existing of [true, false]) {
-  test(`CLI fails loudly when saved body disappears (${existing ? 'update' : 'new'})`, t => {
+  test(`CLI fails loudly when saved body disappears (${existing ? 'update' : 'new'})`, { skip: skipUnlessData('data/shows.json') }, t => {
     const { dir } = fixture(t, { existing });
     const result = runCli(dir, true);
     assert.notEqual(result.status, 0);
@@ -137,7 +138,7 @@ for (const existing of [true, false]) {
   });
 }
 
-test('dry run skips post-write assertion and preserves fixture', t => {
+test('dry run skips post-write assertion and preserves fixture', { skip: skipUnlessData('data/shows.json') }, t => {
   const { dir, filepath } = fixture(t);
   const before = fs.readFileSync(filepath, 'utf8');
   const result = runCli(dir, false, ['--dry-run']);

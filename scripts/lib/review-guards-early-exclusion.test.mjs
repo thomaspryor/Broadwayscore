@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { skipUnlessData } from './core-data-present.mjs';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
@@ -75,7 +76,7 @@ function corpusDir() {
   return cands.find(d => fs.existsSync(d) && fs.readdirSync(d).length > 100) || null;
 }
 
-test('corpus: identical decisions to the legacy chain on every review file', { skip: !corpusDir() && 'review-texts absent' }, () => {
+test('corpus: identical decisions to the legacy chain on every review file', { skip: (!corpusDir() && 'review-texts absent') || skipUnlessData('data/shows.json') }, () => {
   const dir = corpusDir();
   const shows = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'data/shows.json'), 'utf8'));
   const byId = Object.fromEntries((shows.shows || shows).map(s => [s.id, s]));

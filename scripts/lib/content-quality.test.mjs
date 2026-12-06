@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
 import { createRequire } from 'node:module';
+import { skipUnlessData } from './core-data-present.mjs';
 const require = createRequire(import.meta.url);
 const { validateShowMentioned, verifyFullTextContent, validateContentMentionsShow } = require('./content-quality.js');
 
@@ -254,7 +255,8 @@ test('detectMultiShowContent: a listing page naming many DIFFERENT shows is stil
   );
 });
 
-test('detectMultiShowContent: a category suffix in the showId does not exclude unrelated titles', () => {
+// detectMultiShowContent's title catalog comes from data/shows.json.
+test('detectMultiShowContent: a category suffix in the showId does not exclude unrelated titles', { skip: skipUnlessData('data/shows.json') }, () => {
   // Every West End / Off-West-End / Off-Broadway / regional id carries a
   // category suffix. Stripping only the year left 'west' in expectedWords for
   // 'holy-fool-off-west-end-2026', and the bidirectional substring test then

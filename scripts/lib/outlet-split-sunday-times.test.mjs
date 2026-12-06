@@ -13,6 +13,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { skipUnlessData } from './core-data-present.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -102,7 +103,8 @@ test('label/critic relabels are not treated as url splits by a later url fix', (
   assert.ok(bt.outletIdCorrectedReason.startsWith(`outlet-split: ${bt.url} resolves to ${bt.outletId} (`));
 });
 
-test('critic-outlet guard treats an edition split as one family, and a cross-domain split as two outlets', () => {
+// validateCriticOutlet returns not-suspicious when data/critic-registry.json is absent.
+test('critic-outlet guard treats an edition split as one family, and a cross-domain split as two outlets', { skip: skipUnlessData('data/critic-registry.json') }, () => {
   assert.deepEqual([...editionFamily('sunday-times')].sort(), ['sunday-times', 'times-uk']);
   assert.deepEqual([...editionFamily('times-uk')].sort(), ['sunday-times', 'times-uk']);
   // British Theatre Guide and BritishTheatre.com are two publications.

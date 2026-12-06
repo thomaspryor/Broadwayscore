@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { skipUnlessData } from './core-data-present.mjs';
 const require = createRequire(import.meta.url);
 const { extractShowSection, findSectionHeadings, isolateMultiShowSection, isMultiShowPostUrl, isolateMultiShowSectionForShowId, isolatedSectionWriteFields } = require('./multi-show-section-extract.js');
 const { stripVenueListingsTrailer, detectTruncationSignals } = require('./content-quality.js');
@@ -103,7 +104,7 @@ test('isolateMultiShowSection: a misspelled section heading matches only via an 
   assert.doesNotMatch(r.text, /Samuel Friedman/);
 });
 
-test('isolatedSectionWriteFields: an isolated section may share the post URL only with differently titled shows (BRO-4834)', () => {
+test('isolatedSectionWriteFields: an isolated section may share the post URL only with differently titled shows (BRO-4834)', { skip: skipUnlessData('data/shows.json') }, () => {
   const iso = isolateMultiShowSection(IB_URL, POST, 'Pen Pals');
   const other = 'the-invention-of-love-off-broadway-2026';
   assert.deepEqual(isolatedSectionWriteFields(iso, 'Pen Pals', [other]), { allowCrossShowUrl: true });
@@ -143,7 +144,7 @@ const { planIsolation } = require('./multi-show-isolation-plan.js');
 const SB_POST = 'DRAG (c) PhotogOff-Broadway: DRAG: The Musical At New World Stages A drag review. ' +
   'Sunset Blvd (c) Marc BrennerBroadway: Sunset Blvd At the St. James Theatre I have seen it. The end.';
 
-test('planIsolation: whole post reduced to the section, CV whole-post verdict auto-cleared, rescore queued', () => {
+test('planIsolation: whole post reduced to the section, CV whole-post verdict auto-cleared, rescore queued', { skip: skipUnlessData('data/shows.json') }, () => {
   const data = { url: 'https://www.interestedbystander.com/2024/11/capsule.html', fullText: SB_POST,
     wrongShow: true, wrongShowReason: 'CV-promoted: The scraped content reviews "DRAG: The Musical"',
     contentVerification: { wrongArticle: true } };
@@ -161,7 +162,7 @@ test('planIsolation: whole post reduced to the section, CV whole-post verdict au
   assert.equal(planIsolation(p.data, 'sunset-boulevard-2024', '2026-09-29T00:00:00.000Z'), null);
 });
 
-test('planIsolation: a human/other-reason wrongShow is left alone; other hosts untouched', () => {
+test('planIsolation: a human/other-reason wrongShow is left alone; other hosts untouched', { skip: skipUnlessData('data/shows.json') }, () => {
   const data = { url: 'https://www.interestedbystander.com/x.html', fullText: SB_POST, wrongShow: true, wrongShowReason: 'manual: wrong show' };
   const p = planIsolation(data, 'sunset-boulevard-2024', '2026-09-29T00:00:00.000Z');
   assert.equal(p.data.wrongShow, true);
@@ -174,7 +175,7 @@ test('planIsolation: a human/other-reason wrongShow is left alone; other hosts u
 // incompleteDetail; chess-2025's verdict came from 'Retroactive LLM verify'.
 const { planRefetchedIsolation, needsRefetch } = require('./multi-show-isolation-plan.js');
 const AT = '2026-11-01T00:00:00.000Z';
-test('BRO-6742 planRefetchedIsolation: empty-text file judged on another section is cleared from the refetched post', () => {
+test('BRO-6742 planRefetchedIsolation: empty-text file judged on another section is cleared from the refetched post', { skip: skipUnlessData('data/shows.json') }, () => {
   const data = { url: 'https://www.interestedbystander.com/2024/11/capsule.html', fullText: '',
     wrongProduction: true, incompleteReason: 'wrong_content', incompleteDetail: 'CV-promoted: The scraped content reviews "DRAG: The Musical", not Sunset Blvd' };
   assert.equal(needsRefetch(data), true);
@@ -201,7 +202,7 @@ test('BRO-6742 planRefetchedIsolation: a verdict not naming another section, an 
   assert.equal(planRefetchedIsolation({ ...base, wrongShow: true, wrongShowReason: 'CV-promoted: reviews "DRAG: The Musical"' }, 'hamilton-2015', SB_POST, AT), null);
 });
 
-test('BRO-6742 second opinion: the refetch path and fallback reasons clear only on a QUOTED other-section title', () => {
+test('BRO-6742 second opinion: the refetch path and fallback reasons clear only on a QUOTED other-section title', { skip: skipUnlessData('data/shows.json') }, () => {
   const base = { url: 'https://www.interestedbystander.com/x.html', fullText: '' };
   // cabaret-2024 shape: names words of another heading in passing, unquoted. Must stand.
   const loose = { ...base, wrongProduction: true, wrongProductionReason: 'CV-promoted: the review is about the drag the musical cast in London, not Broadway' };

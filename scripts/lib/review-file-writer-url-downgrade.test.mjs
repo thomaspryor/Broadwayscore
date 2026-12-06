@@ -16,11 +16,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { createRequire } from 'node:module';
+import { skipUnlessData } from './core-data-present.mjs';
 
 const require = createRequire(import.meta.url);
 const { createOrMergeReviewFile } = require('./review-file-writer.js');
 
-test('first-url-set path refuses a candidate dated outside the show window', () => {
+test('first-url-set path refuses a candidate dated outside the show window', { skip: skipUnlessData('data/shows.json') }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rfw-downgrade-'));
   try {
     // Stub: create the file with no url (a record another producer created
