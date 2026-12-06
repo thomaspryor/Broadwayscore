@@ -18,7 +18,10 @@ test('west-end-best-friend reads older feed pages, not just the latest 20 posts'
   const urls = (cfg.extraUrls || []).map((e) => (typeof e === 'string' ? e : e.url));
   assert.ok(urls.length >= 3, 'needs ?page=2..4 to reach back ~11 days');
   assert.ok(urls.includes('https://www.westendbestfriend.co.uk/news?format=rss&page=2'));
-  assert.ok(cfg.extraUrls.every((e) => e.noPaid), 'deep pages must not spend the paid-fetch budget');
+  for (const id of ['west-end-best-friend', 'theatreandtonic']) {
+    const c = poller.OUTLET_STRATEGY_CONFIG[id];
+    assert.ok(c.extraUrls.length >= 3 && c.extraUrls.every((e) => e.noPaid && /[?&]format=rss&page=\d$/.test(e.url)), id + ': deep pages must be well-formed and not spend the paid-fetch budget');
+  }
 });
 
 test('page-2 fixture yields the Lear review through the outlet urlFilter', () => {

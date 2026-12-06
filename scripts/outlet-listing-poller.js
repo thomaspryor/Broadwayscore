@@ -143,7 +143,7 @@ const SKIP_OUTLETS = new Set(['broadwayworld', 'london-box-office', 'loureviews'
 const THEATER_SCENE_URL_FILTER = /\/(plays|musicals|reviews)\//;
 
 // Squarespace feeds cap at 20 posts; ?page=N walks back (BRO-8828). Use for any busy Squarespace review feed.
-const squarespaceDeepPages = (feedUrl, pages = [2, 3, 4]) => pages.map(n => ({ url: `${feedUrl}&page=${n}`, noPaid: true }));
+const squarespaceDeepPages = (feedUrl, pages = [2, 3, 4]) => pages.map(n => ({ url: `${feedUrl}${feedUrl.includes('?') ? '&' : '?'}page=${n}`, noPaid: true }));
 const WEBF_DEEP_PAGES = squarespaceDeepPages('https://www.westendbestfriend.co.uk/news?format=rss');
 const OUTLET_STRATEGY_CONFIG = {
   // RSS strategies
@@ -846,7 +846,8 @@ async function fetchViaRss(outletId, config, cutoff, { proxyRetry = true, health
       items = items.concat(applyRssFilters(parseRssFeed(exml, cutoff), cfg).filter(i => !have.has(i.url)).map(tag));
       if (health) extraMatching.push(...applyRssFilters(parseRssFeed(exml, new Date(0)), cfg));
       healthXml += '\n' + exml;
-      extraOk = true;
+      // A deep page never rescues a dead primary: the newest posts live only on the primary (BRO-8828).
+      if (!noPaid) extraOk = true;
     } catch (err) {
       console.warn(`  ⚠ extra feed ${extra} failed: ${err.message}`);
       // One healthy feed must not hide another's outage: the failed feed is named in the health record.
