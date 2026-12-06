@@ -1,0 +1,226 @@
+{
+  "generatedAt": "2026-12-05T17:53:17.221Z",
+  "summary": {
+    "reviewsJsonLastUpdated": "2026-12-05T17:39:47.231Z",
+    "reviewsJsonAgeHours": 0.2,
+    "freshnessBreach": false,
+    "showsScanned": 19,
+    "allShowsScanned": 5091,
+    "filesScanned": 87072,
+    "showsOverThreshold": 0,
+    "newOffenders": 1,
+    "blindShows": 26,
+    "orphanReviews": 2
+  },
+  "thresholds": {
+    "suppressedPerShow": 3,
+    "windowDays": 7,
+    "maxAgeHours": 30
+  },
+  "showsOverThreshold": [],
+  "newOffenders": [
+    {
+      "showDir": "the-crucible-west-end-2022",
+      "suppressed": 4,
+      "actual": 15,
+      "files": [
+        "i-paper--fiona-mountford.json",
+        "london-theatre--marianka-swain.json",
+        "telegraph--dominic-cavendish.json",
+        "whatsonstage--theo-bosanquet.json"
+      ],
+      "newFiles": [
+        "i-paper--fiona-mountford.json",
+        "london-theatre--marianka-swain.json",
+        "telegraph--dominic-cavendish.json",
+        "whatsonstage--theo-bosanquet.json"
+      ]
+    }
+  ],
+  "staleBaseline": [
+    {
+      "showDir": "china-doll-2015",
+      "gone": [
+        "journal-inquirer--lauren-yarger.json",
+        "latimes--charles-mcnulty.json",
+        "stagezine--david-nounou.json",
+        "theatermania--david-gordon.json"
+      ]
+    },
+    {
+      "showDir": "into-the-woods-1997",
+      "gone": [
+        "washpost--peter-marks.json"
+      ]
+    }
+  ],
+  "orphanReviews": [
+    {
+      "showId": "the-apple-boys-regional-2025",
+      "count": 4
+    },
+    {
+      "showId": "gun-and-powder-signature-regional-2020",
+      "count": 6
+    }
+  ],
+  "perShow": [
+    {
+      "showDir": "a-kidman-carol-off-broadway-2026",
+      "actual": 10,
+      "scanned": 14,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "a-masked-ball-off-west-end-2026",
+      "actual": 3,
+      "scanned": 4,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "cinderella-buttons-undone-off-west-end-2026",
+      "actual": 14,
+      "scanned": 20,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "fourteen-again-off-west-end-2026",
+      "actual": 16,
+      "scanned": 18,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "frozen-marriott-regional-2026",
+      "actual": 2,
+      "scanned": 8,
+      "suppressedCount": 1,
+      "suppressed": [
+        {
+          "file": "picksinsix--ed-tracy.json",
+          "outletId": "picksinsix",
+          "criticName": "Ed Tracy",
+          "publishDate": "2026-11-12",
+          "url": "https://www.conversationswithedtracy.com/picksinsix/2026/11/12/picksinsix-review-disneys-frozen-marriott-theatre"
+        }
+      ],
+      "overThreshold": false
+    },
+    {
+      "showDir": "inter-alia-2026",
+      "actual": 26,
+      "scanned": 31,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "jack-and-the-beanstalk-off-west-end-2026",
+      "actual": 12,
+      "scanned": 48,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "kilgallen-off-broadway-2026",
+      "actual": 7,
+      "scanned": 8,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "lear-off-west-end-2026",
+      "actual": 28,
+      "scanned": 30,
+      "suppressedCount": 1,
+      "suppressed": [
+        {
+          "file": "plays-to-see--unknown.json",
+          "outletId": "plays-to-see",
+          "criticName": "Unknown",
+          "publishDate": "2026-12-02",
+          "url": "https://playstosee.com/reviews/lear-4/?utm_source=rss&utm_medium=rss&utm_campaign=lear-4"
+        }
+      ],
+      "overThreshold": false
+    },
+    {
+      "showDir": "madam-scrooge-a-christmas-carol-musical-regional-2026",
+      "actual": 3,
+      "scanned": 4,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "the-crucible-west-end-2022",
+      "actual": 15,
+      "scanned": 49,
+      "suppressedCount": 4,
+      "suppressed": [
+        {
+          "file": "i-paper--fiona-mountford.json",
+          "outletId": "i-paper",
+          "criticName": "Fiona Mountford",
+          "publishDate": "2022-09-29",
+          "url": "https://inews.co.uk/culture/arts/the-crucible-national-theatre-review-erin-doherty-the-crown-1884314?srsltid=AU7gw4UEQm0EVsQBkjJTNQDT0TnH03QCLmRD7VXPOWEQENHBYPaXn7NZ"
+        },
+        {
+          "file": "london-theatre--marianka-swain.json",
+          "outletId": "london-theatre",
+          "criticName": "Marianka Swain",
+          "publishDate": "2022-09-29",
+          "url": "https://www.londontheatre.co.uk/reviews/the-crucible-review-national-theatre-erin-doherty"
+        },
+        {
+          "file": "telegraph--dominic-cavendish.json",
+          "outletId": "telegraph",
+          "criticName": "Dominic Cavendish",
+          "publishDate": "2022-09-29",
+          "url": "https://www.telegraph.co.uk/theatre/what-to-see/crucible-national-theatre-review-gripping-revival-arthur-millers/"
+        },
+        {
+          "file": "whatsonstage--theo-bosanquet.json",
+          "outletId": "whatsonstage",
+          "criticName": "Theo Bosanquet",
+          "publishDate": "2022-09-29",
+          "url": "https://www.whatsonstage.com/london-theatre/reviews/the-crucible-at-the-national-theatre-review_57494.html"
+        }
+      ],
+      "overThreshold": false
+    },
+    {
+      "showDir": "the-dead-1904-off-broadway-2026",
+      "actual": 4,
+      "scanned": 11,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "the-jungle-book-west-end-2026",
+      "actual": 29,
+      "scanned": 46,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "wilderness-generation-regional-2026",
+      "actual": 3,
+      "scanned": 4,
+      "suppressedCount": 0,
+      "suppressed": [],
+      "overThreshold": false
+    }
+  ]
+}

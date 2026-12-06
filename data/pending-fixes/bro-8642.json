@@ -1,0 +1,91 @@
+{
+  "issueNumber": "bro-8642",
+  "planId": "2080daf6-ef50-463f-b546-d5b9b795d8df",
+  "status": "applied",
+  "createdAt": "2026-12-02T07:20:38.971Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-8642 los-angeles-ca hub audit: SFCV Candide byline 'Region' (sfcv.org nav heading) -> Jim Farber (author bio + /author/jim-farber); Ticket Holders LA /current-reviews/ rolling page filed under Destiny of Desire holds other shows' reviews -> wrongShow (rebuild now also excludes rolling review-section roots); Theatre Bloom Little Women is the Greenbelt MD (MAD) production -> wrongProduction.",
+    "steps": [
+      "Candide SFCV byline: 'Region' was the sfcv.org nav heading 'By Region'; the article's author bio and /author/jim-farber link name Jim Farber (BRO-8642)",
+      "review-file-op",
+      "ticketholdersla.com/current-reviews/ is a rolling page; stored text reviews Nacho Ate Spiderman and Unassisted Residency, never names Destiny of Desire (BRO-8642)",
+      "Theatre Bloom review of Goddard's Music and Drama Club (Greenbelt, MD), not Carpenter Performing Arts Center Long Beach (BRO-8642)",
+      "little-women wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "candide-regional-2026/sf-classical-voice--region.json",
+        "field": "criticName",
+        "oldValue": "Region",
+        "newValue": "Jim Farber",
+        "description": "Candide SFCV byline: 'Region' was the sfcv.org nav heading 'By Region'; the article's author bio and /author/jim-farber link name Jim Farber (BRO-8642)"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "candide-regional-2026/sf-classical-voice--region.json",
+        "destPath": "candide-regional-2026/sf-classical-voice--jim-farber.json"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "destiny-of-desire-regional-2026/ticketholdersla--travis-michael-holder.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "ticketholdersla.com/current-reviews/ is a rolling page; stored text reviews Nacho Ate Spiderman and Unassisted Residency, never names Destiny of Desire (BRO-8642)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "little-women-regional-2026/theatrebloom--jaki-demarest-and-alan-duda.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Theatre Bloom review of Goddard's Music and Drama Club (Greenbelt, MD), not Carpenter Performing Arts Center Long Beach (BRO-8642)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "little-women-regional-2026/theatrebloom--jaki-demarest-and-alan-duda.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-8642: Goddard's Music and Drama Club (MAD), Greenbelt, MD production, not the Long Beach, CA production",
+        "description": "little-women wrongProductionReason"
+      }
+    ]
+  },
+  "executedAt": "2026-12-02T08:10:16.778Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "candide-regional-2026/sf-classical-voice--region.json criticName: \"Region\" -> \"Jim Farber\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved candide-regional-2026/sf-classical-voice--region.json → candide-regional-2026/sf-classical-voice--jim-farber.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "destiny-of-desire-regional-2026/ticketholdersla--travis-michael-holder.json wrongShow: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "little-women-regional-2026/theatrebloom--jaki-demarest-and-alan-duda.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "little-women-regional-2026/theatrebloom--jaki-demarest-and-alan-duda.json wrongProductionReason: null -> \"BRO-8642: Goddard's Music and Drama Club (MAD), Greenbelt, MD production, not the Long Beach, CA production\""
+    }
+  ],
+  "executedIn": "ci"
+}

@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-6130-recs-1203b",
+  "planId": "87da69ce-62d8-402a-a33e-5df384a3fec9",
+  "status": "applied",
+  "createdAt": "2026-12-04T04:36:06.255Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "The Recs Speculations: printed rating is 4 stars (verdict line), not the 5/5 read from the headline. Set originalScore 4/5 stars so the 4-star band applies (companion to bro-6130-recs-1203 humanReviewScore 80).",
+    "steps": [
+      "speculations-off-west-end-2026/the-recs--the-recs-em-erin-muldoon.json: originalScore"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "speculations-off-west-end-2026/the-recs--the-recs-em-erin-muldoon.json",
+        "field": "originalScore",
+        "oldValue": "5/5 stars",
+        "newValue": "4/5 stars",
+        "description": "speculations-off-west-end-2026/the-recs--the-recs-em-erin-muldoon.json: originalScore"
+      }
+    ]
+  },
+  "executedAt": "2026-12-04T05:14:14.911Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "speculations-off-west-end-2026/the-recs--the-recs-em-erin-muldoon.json originalScore: \"5/5 stars\" -> \"4/5 stars\" (retracted originalScoreCorrectedFrom, originalScoreNormalized, originalScoreSource, scoreSource)"
+    }
+  ],
+  "executedIn": "ci"
+}

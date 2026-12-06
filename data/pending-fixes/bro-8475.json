@@ -1,0 +1,35 @@
+{
+  "issueNumber": "bro-8475",
+  "planId": "b68b99e6-82e1-44fd-ae36-2ec7c33af035",
+  "status": "applied",
+  "createdAt": "2026-11-30T04:42:21.916Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Retire misspelt-title duplicate Hooray For Holly row (JoeStiloe)",
+    "steps": [
+      "retire-show"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "retire-show",
+        "id": "liza-pulman-and-joestiloe-hooray-for-holly-off-west-end-2026",
+        "expectTitle": "Liza Pulman And JoeStiloe: Hooray For Holly",
+        "duplicateOf": "liza-pulman-and-joe-stilgoe-hooray-for-holly-off-west-end-2026",
+        "reason": "BRO-8475: misspelt-title (JoeStiloe) duplicate of the same Lyric Hammersmith run; the Joe Stilgoe row is kept"
+      }
+    ]
+  },
+  "executedAt": "2026-11-30T06:15:02.547Z",
+  "results": [
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired liza-pulman-and-joestiloe-hooray-for-holly-off-west-end-2026 (\"Liza Pulman And JoeStiloe: Hooray For Holly\" @ Lyric Hammersmith)"
+    }
+  ],
+  "executedIn": "ci"
+}

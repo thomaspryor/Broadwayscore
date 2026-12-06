@@ -1,0 +1,34 @@
+{
+  "issueNumber": "bro-8648-guardian-b",
+  "planId": "34a2d4de-0025-4a5e-ba20-de067b7679c4",
+  "status": "applied",
+  "createdAt": "2026-12-02T08:24:43.914103Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-8648: delete the Great Comet Donmar guardian--unknown.json copy resurrected by a scoring race after its rename to guardian--arifa-akbar.json.",
+    "steps": [
+      "BRO-8648: resurrected copy. bro-8648-guardian renamed this file to guardian--arifa-akbar.json, but LLM ensemble scoring rewrote it (scores only) in the same minute and push-review-texts' autostash pop kept the scored copy (deleted-by-workflow case unhandled; fixed in scripts/lib/resolve-modify-delete.js). Same url and identical fullText as guardian--arifa-akbar.json, which carries the same score (75)."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024/guardian--unknown.json",
+        "description": "BRO-8648: resurrected copy. bro-8648-guardian renamed this file to guardian--arifa-akbar.json, but LLM ensemble scoring rewrote it (scores only) in the same minute and push-review-texts' autostash pop kept the scored copy (deleted-by-workflow case unhandled; fixed in scripts/lib/resolve-modify-delete.js). Same url and identical fullText as guardian--arifa-akbar.json, which carries the same score (75)."
+      }
+    ]
+  },
+  "executedAt": "2026-12-02T09:25:38.768Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024/guardian--unknown.json"
+    }
+  ],
+  "executedIn": "ci"
+}
