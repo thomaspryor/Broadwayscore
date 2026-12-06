@@ -3304,7 +3304,7 @@ try {
     // into the Resend draft themselves.
     const _prev = (_priorState.issues || []).find(i => i && i.weekStart === weekStartStr && _issueEdition(i) === EDITION);
     const _ownerSubject = await ownerEditedSubject(_prev);
-    _ai = reusable(_prev && _prev.ai, _facts);
+    _ai = reusable(_prev && _prev.ai, _facts, recentLedes());
     // writerSubject = what the writer itself produced, kept apart from any
     // subject the owner typed into the draft, so the draft-vs-sent pairs
     // (BRO-8561) compare the owner's edit with the writer's own words.
@@ -3481,7 +3481,8 @@ async function ownerEditedSubject(prev) {
 // not open the same way again (BRO-8855: "X lands at a solid N/100" every week).
 function recentLedes() {
   return (_priorState.issues || [])
-    .filter(i => i && !(i.weekStart === weekStartStr && _issueEdition(i) === EDITION))
+    // Never a later week: a rerun of an old week must not dodge what came after.
+    .filter(i => i && String(i.weekStart || '') <= weekStartStr && !(i.weekStart === weekStartStr && _issueEdition(i) === EDITION))
     .map(i => ({ w: String(i.weekStart || ''), l: i.sentLede || i.draftLede || (i.ai && i.ai.lede) || '' }))
     .filter(x => x.l)
     .sort((a, b) => b.w.localeCompare(a.w))

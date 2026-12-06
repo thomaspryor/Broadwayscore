@@ -701,3 +701,17 @@ test('BRO-8855: a lede may not open the way a recent one did ("lands at a" four 
   assert.deepEqual(checkCandidate(fresh, rxPool, [], recentLedes), []);
   assert.match(writerPrompt(rxPool, { recentLedes }), /Recent opening paragraphs\. Do not open the same way[\s\S]*Inter Alia lands at/);
 });
+
+test('BRO-8855: share-of-reviews phrasing and place names are not flagged as copying or repetition', () => {
+  assert.deepEqual(copiedReception('More than half the reviews were positive for Eurotrash.', rxPool), []);
+  assert.deepEqual(copiedReception('Eurotrash at 77/100, and critics broadly liked it.', rxPool), ['critics broadly liked it']);
+  assert.deepEqual(repeatedPhrases(['Two Off West End openings led, and another Off West End opening trailed.']), []);
+});
+
+test('BRO-8855: a saved draft faces the opener check; titles the email does not show are still removed', () => {
+  const prev = { ...rxGood, alternates: [] };
+  assert.ok(reusable(prev, rxFacts));
+  assert.equal(reusable(prev, rxFacts, ['Inter Alia lands at a solid 74/100.']), null);
+  const pool = { ...rxPool, otherTitles: ['The Phantom of the Opera'] };
+  assert.match(checkCandidate(rxGood, pool, [], ['The Phantom of the Opera lands at a strong 85/100.']).join(), /starts like a recent one \("lands at"/);
+});
