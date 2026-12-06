@@ -418,10 +418,9 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `REDDIT_CLIENT_SECRET` | 4 cross-repo writers (of 5 workflows using it) |
 | `RESEND_API_KEY` | 76 cross-repo writers (of 168 workflows using it) |
 | `RESEND_WE_AUDIENCE_ID` | 2 cross-repo writers (of 2 workflows using it): `opening-night-broadcast.yml`, `recreate-broadcast-draft.yml` |
-| `REVIEW_TEXTS_TOKEN` | 143 cross-repo writers (of 266 workflows using it) |
+| `REVIEW_TEXTS_TOKEN` | 143 cross-repo writers (of 265 workflows using it) |
 | `SCRAPINGBEE_API_KEY` | 82 cross-repo writers (of 111 workflows using it) |
 | `SCRAPINGDOG_API_KEY` | 85 cross-repo writers (of 114 workflows using it) |
-| `SHOW_REFRESH_REVALIDATE_SECRET` | 1 cross-repo writers (of 4 workflows using it): `rebuild-fast.yml` |
 | `SUPABASE_SERVICE_ROLE_KEY` | 3 cross-repo writers (of 21 workflows using it): `data-health-check.yml`, `rebuild-fast.yml`, `update-mezzanine.yml` |
 | `THEATR_REFRESH_TOKEN` | 1 cross-repo writers (of 1 workflows using it): `update-theatr.yml` |
 | `TR_EMAIL` | 1 cross-repo writers (of 6 workflows using it): `review-refresh.yml` |

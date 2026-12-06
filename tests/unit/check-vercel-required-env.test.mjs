@@ -131,6 +131,8 @@ test('BRO-8056: sync step pushes the derived value and never leaks it to outputs
   assert.equal(r.code, 0, r.stdout);
   assert.equal(r.calls.trim(), `sync scripts/lib/sync-vercel-env.js --names=LINEAR_API_KEY, SHOW_REFRESH_REVALIDATE_SECRET value=${v}`);
   assert.match(r.stdout, new RegExp(`::add-mask::${v}`));
+  const step = require('js-yaml').load(fs.readFileSync(path.join(root, '.github/workflows/sync-vercel-env.yml'), 'utf8')).jobs.sync.steps.find(s => s.name === 'Sync secrets to Vercel production env').run;
+  assert.ok(step.indexOf('::add-mask::') < step.indexOf('node scripts/lib/sync-vercel-env.js'), 'masked before the sync call');
   assert.equal(r.output, ''); assert.equal(r.envFile, '');
 });
 
