@@ -46,7 +46,8 @@
     "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
     "desire-under-the-elms-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
     "desire-under-the-elms-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
-    "a-clockwork-orange-a-play-with-music-regional-2026/chicago-sun-times--unknown.json"
+    "a-clockwork-orange-a-play-with-music-regional-2026/chicago-sun-times--unknown.json",
+    "desire-under-the-elms-off-west-end-2026/westminsterextra--unknown.json"
   ],
   "failed": [
     "the-norman-conquests-2009/observer--rex-reed.json",
@@ -165,11 +166,12 @@
       "much-ado-about-nothing-2026/npr--unknown.json",
       "nine-night-off-west-end-2026/islingtontribune--unknown.json",
       "desire-under-the-elms-off-west-end-2026/islingtontribune--lucy-popescu.json",
-      "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
+      "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
+      "desire-under-the-elms-off-west-end-2026/westminsterextra--unknown.json"
     ]
   },
   "startTime": "2026-12-06T14:29:29.384Z",
-  "lastProcessed": "the-little-mermaid-2008/nypost--clive-barnes.json",
+  "lastProcessed": "desire-under-the-elms-off-west-end-2026/westminsterextra--unknown.json",
   "log": [
     {
       "t": "2026-12-06T15:05:09.621Z",
@@ -179,6 +181,17 @@
     },
     {
       "t": "2026-12-06T15:05:10.505Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-06T15:53:36.631Z",
+      "event": "bb-session",
+      "session": "ce35d615",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-06T15:53:37.519Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }
