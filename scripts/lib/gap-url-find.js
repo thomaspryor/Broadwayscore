@@ -365,14 +365,14 @@ function defaultDeps() {
       // BRO-8826: every archive request (retries and confirmations included) takes a slot from the shared cross-process limiter;
       // a refused/reset connect or 503 from web.archive.org starts the shared backoff and throws a typed rate_limited error.
       // index.commoncrawl.org refusals stay the BRO-8822 file-route fallback (they never reach the Wayback backoff).
-      try { r = await RL.rateLimitedFetch(url, { headers: reqHeaders, signal: AbortSignal.timeout(timeoutMs) }, { maxWaitMs, onWait }); } catch (e) {
+      try { r = await RL.rateLimitedFetch(url, { headers: reqHeaders }, { maxWaitMs, onWait, timeoutMs }); } catch (e) {
         if (cc && (AC.isConnectRefused(e) || (e.cause && AC.isConnectRefused(e.cause)))) { ccDirectRefused = true; return ccViaFiles(url, timeoutMs); }
         if (cc && (e.rateLimited || isIndexOutage(e))) return ccViaFiles(url, timeoutMs);
         throw e;
       }
       if (cc && r.status >= 500) return ccViaFiles(url, timeoutMs); // overloaded index server: the files answer the same query
       // BRO-8000: the Internet Archive's CDX 403s without auth (also as a 200 upstream_error envelope): a typed blocked route, not an outage or "no capture".
-      const body = await r.text().catch(() => '');
+      const body = await r.text(); // a body read that times out is a failed query (transient), never an empty answer
       if (AC.isArchiveIndexUrl(url) && AC.classifyArchiveResponse(r.status, body)) throw AC.authRequiredError(url);
       if (!r.ok) { const e = new Error(`HTTP ${r.status}`); e.status = r.status; throw e; }
       return body;

@@ -67,9 +67,9 @@ function authRequiredError(url) {
 async function fetchArchiveIndex(url, { fetchImpl = globalThis.fetch, timeoutMs = 90000, headers = {} } = {}) {
   let r; let text;
   try {
-    const init = { headers: archiveRequestHeaders(url, { 'User-Agent': 'BroadwayScorecard/1.0', ...headers }), signal: AbortSignal.timeout(timeoutMs) };
+    const init = { headers: archiveRequestHeaders(url, { 'User-Agent': 'BroadwayScorecard/1.0', ...headers }) };
     // BRO-8826: the shared cross-process limiter (a test-injected fetch stays out of the real shared state).
-    r = fetchImpl === globalThis.fetch ? await require('./archive-rate-limiter').rateLimitedFetch(url, init, { fetchImpl }) : await fetchImpl(url, init);
+    r = fetchImpl === globalThis.fetch ? await require('./archive-rate-limiter').rateLimitedFetch(url, init, { fetchImpl, timeoutMs, maxWaitMs: timeoutMs }) : await fetchImpl(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
     text = await r.text();
   } catch (e) {
     if (e && e.rateLimited) return { ok: false, kind: 'rate_limited', status: 429, message: String(e.message).slice(0, 160) };

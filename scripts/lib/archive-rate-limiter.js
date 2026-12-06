@@ -98,6 +98,14 @@ async function acquire(host, { gapMs = gapMsFor(host), maxWaitMs = Infinity, now
     throw rateLimitedError(host, res.backoff ? `shared backoff, ${Math.ceil(res.tooLong / 1000)}s to wait` : `queue, ${Math.ceil(res.tooLong / 1000)}s to wait`, { waitTooLong: true, waitMs: res.tooLong });
   }
   if (res.wait > 0) await sleep(res.wait);
+  // A backoff another process started while we slept still pauses us (a reservation made before it is not admission).
+  try {
+    const s = JSON.parse(fs.readFileSync(path.join(dir, `${host}.json`), 'utf8'));
+    if (s.backoffUntilMs > now() && s.backoffUntilMs > res.slot) {
+      const again = await acquire(host, { gapMs, maxWaitMs, now, sleep, dir, env });
+      return { slotMs: again.slotMs, waitedMs: res.wait + again.waitedMs };
+    }
+  } catch { /* no state file: nothing to honor */ }
   return { slotMs: res.slot, waitedMs: res.wait };
 }
 
@@ -140,28 +148,31 @@ const isLoadStatus = (status) => status === 503 || status === 429;
 /**
  * fetch() through the shared limiter. Archive hosts only; any other url is a plain fetch.
  * A refused/reset connect or a 503/429 reports the shared backoff and throws a typed rate_limited error.
- * opts: {fetchImpl, maxWaitMs, onWait(ms), limiter overrides for tests}.
+ * opts: {fetchImpl, maxWaitMs, onWait(ms), timeoutMs (signal created AFTER the slot is taken), limiter overrides for tests}.
  */
-async function rateLimitedFetch(url, init = {}, { fetchImpl = globalThis.fetch, maxWaitMs = Infinity, onWait = null, ...lim } = {}) {
+async function rateLimitedFetch(url, init = {}, { fetchImpl = globalThis.fetch, maxWaitMs = Infinity, onWait = null, timeoutMs = null, ...lim } = {}) {
   const host = governedHost(url);
-  if (!host) return fetchImpl(url, init);
-  const got = await acquire(host, { maxWaitMs, ...lim });
+  const withSignal = () => (timeoutMs ? { ...init, signal: AbortSignal.timeout(timeoutMs) } : init);
+  if (!host) return fetchImpl(url, withSignal());
+  // A limiter fault (lock timeout, unwritable state dir) fails OPEN: pacing is lost, the request is not (never an index outage).
+  let got; try { got = await acquire(host, { maxWaitMs, ...lim }); } catch (e) { if (e && e.rateLimited) throw e; got = { waitedMs: 0 }; }
   if (got.waitedMs > 0 && onWait) onWait(got.waitedMs);
+  init = withSignal(); // the request timeout starts at admission, never while queued
   // index.commoncrawl.org keeps only the pacing: its refusals/503s are the BRO-8808/8822 file-route fallback, not a shared pause.
   const pausable = host !== CC_INDEX;
   let r;
   try { r = await fetchImpl(url, init); } catch (e) {
     if (pausable && isConnectLoadFailure(e)) {
-      const b = await reportFailure(host, lim);
+      const b = await reportFailure(host, lim).catch(() => ({ backoffMs: 0 }));
       throw rateLimitedError(host, `${e.cause && e.cause.code ? e.cause.code : 'connect refused/reset'} (shared backoff ${Math.round(b.backoffMs / 1000)}s)`, { cause: e });
     }
     throw e;
   }
   if (pausable && isLoadStatus(r.status)) {
-    const b = await reportFailure(host, lim);
+    const b = await reportFailure(host, lim).catch(() => ({ backoffMs: 0 }));
     throw rateLimitedError(host, `HTTP ${r.status} (shared backoff ${Math.round(b.backoffMs / 1000)}s)`, { upstreamStatus: r.status });
   }
-  if (r.ok) await reportSuccess(host, lim);
+  if (r.status < 400) await reportSuccess(host, lim).catch(() => {});
   return r;
 }
 

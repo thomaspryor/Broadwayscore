@@ -184,7 +184,7 @@ function collectionsFromCrawlIds(text) {
 /** HTTP range read -> {buf, total}. Errors carry .status (5xx/429 retry upstream). */
 async function defaultFetchRange(url, start, end, { timeoutMs = 60000 } = {}) {
   // BRO-8826: every data.commoncrawl.org read takes a slot from the shared cross-process limiter.
-  const r = await require('./archive-rate-limiter').rateLimitedFetch(url, { headers: { Range: `bytes=${start}-${end}`, 'User-Agent': 'BroadwayScorecard/1.0 (cc-zipnum)' }, signal: AbortSignal.timeout(timeoutMs) });
+  const r = await require('./archive-rate-limiter').rateLimitedFetch(url, { headers: { Range: `bytes=${start}-${end}`, 'User-Agent': 'BroadwayScorecard/1.0 (cc-zipnum)' } }, { timeoutMs, maxWaitMs: timeoutMs });
   if (r.status !== 206 && r.status !== 200) {
     // A missing index FILE is never "no captures" (gap-url-find reads a Common Crawl 404 that way): report it as a 502.
     const st = r.status === 404 ? 502 : r.status;
@@ -223,8 +223,8 @@ async function ensureClusterIdx(collection, { idxDir = DEFAULT_IDX_DIR, fetchImp
     try {
       if (have()) return final; // another process finished between our check and the lock
       const url = `${DATA_BASE}/cc-index/collections/${collection}/indexes/cluster.idx`;
-      const doFetch = fetchImpl || ((u, init) => require('./archive-rate-limiter').rateLimitedFetch(u, init));
-      const r = await doFetch(url, { headers: { 'User-Agent': 'BroadwayScorecard/1.0 (cc-zipnum)' }, signal: AbortSignal.timeout(timeoutMs) });
+      const doFetch = fetchImpl || ((u, init) => require('./archive-rate-limiter').rateLimitedFetch(u, init, { timeoutMs }));
+      const r = await doFetch(url, { headers: { 'User-Agent': 'BroadwayScorecard/1.0 (cc-zipnum)', 'Accept-Encoding': 'identity' }, signal: fetchImpl ? AbortSignal.timeout(timeoutMs) : undefined });
       if (!r.ok || !r.body) return null;
       const want = Number(r.headers.get('content-length')) || 0;
       const { Readable } = require('stream');
@@ -232,6 +232,9 @@ async function ensureClusterIdx(collection, { idxDir = DEFAULT_IDX_DIR, fetchImp
       await pipeline(Readable.fromWeb(r.body), fs.createWriteStream(part));
       const got = fs.statSync(part).size;
       if (!got || (want && got !== want)) { fs.unlinkSync(part); return null; } // truncated download: never promote it
+      // Content check: an HTTP-200 error page of the right length is not an index. The first line must be a cluster.idx line.
+      const fd2 = fs.openSync(part, 'r'); const head = Buffer.alloc(4096); const n = fs.readSync(fd2, head, 0, 4096, 0); fs.closeSync(fd2);
+      if (!parseClusterLine(head.toString('latin1', 0, n).split('\n')[0])) { fs.unlinkSync(part); return null; }
       fs.renameSync(part, final);
       return final;
     } catch { try { fs.unlinkSync(part); } catch { /* */ } return null; } finally {
