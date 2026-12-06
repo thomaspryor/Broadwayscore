@@ -35,6 +35,18 @@ const HOUR_MS = 60 * 60 * 1000;
 const P0_MAX_AGE_HOURS = 24;
 const P1_MAX_AGE_HOURS = 7 * 24;
 
+// BRO-8825: a Paused card whose RECHECK-AFTER date is still ahead is waiting
+// on its scheduled recheck, not neglected. On 2026-12-06 that miscounted 65 of
+// 96 overdue cards. Once the date passes the card is overdue again (the
+// nightly recheck owns it; if it is still open the queue should show it).
+// `recheckAfterById` maps identifier -> epoch ms of the card's newest stamp.
+function isWaitingOnRecheck(issue, now, recheckAfterById) {
+  if (!recheckAfterById || !issue || !issue.state || issue.state.name !== 'Paused') return false;
+  const get = typeof recheckAfterById.get === 'function' ? (k) => recheckAfterById.get(k) : (k) => recheckAfterById[k];
+  const stamp = get(issue.identifier);
+  return Number.isFinite(stamp) && stamp > now;
+}
+
 function ageHours(issue, now) {
   const created = Date.parse(issue && issue.createdAt);
   return Number.isFinite(created) ? (now - created) / HOUR_MS : 0;
@@ -44,8 +56,10 @@ function ageHours(issue, now) {
  * @param {Array<{identifier:string,title:string,priority:number,createdAt:string,state:{type:string}}>} issues
  *   non-archived issues (any state; terminal ones are ignored here)
  * @param {number} now epoch ms
+ * @param {{recheckAfterById?: Map<string,number>|Object<string,number>}} [opts]
  */
-function assessPriorityQueue(issues, now) {
+function assessPriorityQueue(issues, now, opts = {}) {
+  const recheckAfterById = opts && opts.recheckAfterById;
   const open = (issues || []).filter((i) => i && !isTerminalStateType(i.state && i.state.type));
   const p0 = [];
   const p1 = [];
@@ -57,8 +71,10 @@ function assessPriorityQueue(issues, now) {
   const byAgeDesc = (a, b) => ageHours(b, now) - ageHours(a, now);
   p0.sort(byAgeDesc);
   p1.sort(byAgeDesc);
-  const p0Overdue = p0.filter((i) => ageHours(i, now) > P0_MAX_AGE_HOURS);
-  const p1Overdue = p1.filter((i) => ageHours(i, now) > P1_MAX_AGE_HOURS);
+  const waiting = (i) => isWaitingOnRecheck(i, now, recheckAfterById);
+  const p0Overdue = p0.filter((i) => ageHours(i, now) > P0_MAX_AGE_HOURS && !waiting(i));
+  const p1Overdue = p1.filter((i) => ageHours(i, now) > P1_MAX_AGE_HOURS && !waiting(i));
+  const waitingOnRecheck = [...p0, ...p1].filter((i) => waiting(i) && ageHours(i, now) > (priorityOf(i) === 'P0' ? P0_MAX_AGE_HOURS : P1_MAX_AGE_HOURS)).length;
   return {
     totalOpen: open.length,
     p0Open: p0.length,
@@ -66,6 +82,7 @@ function assessPriorityQueue(issues, now) {
     oldestP0Hours: p0.length ? Math.round(ageHours(p0[0], now)) : null,
     p0Overdue: p0Overdue.length,
     p1Overdue: p1Overdue.length,
+    waitingOnRecheck,
     healthy: p0Overdue.length === 0 && p1Overdue.length === 0,
     oldestP0: p0Overdue.slice(0, 10).map((i) => ({ identifier: i.identifier, title: i.title, ageHours: Math.round(ageHours(i, now)) })),
   };
@@ -76,7 +93,8 @@ function formatSummary(r) {
   const p0Part = r.p0Open
     ? `${r.p0Open} P0 open (${r.p0Overdue} older than ${P0_MAX_AGE_HOURS}h, oldest ${Math.round(r.oldestP0Hours / 24)}d)`
     : '0 P0 open';
-  return `${p0Part}; ${r.p1Open} P1 open (${r.p1Overdue} older than 7d); ${r.totalOpen} open issues of any priority.`;
+  const waitPart = r.waitingOnRecheck ? ` ${r.waitingOnRecheck} old paused P0/P1 cards are waiting on a future RECHECK-AFTER date and are not counted as overdue.` : '';
+  return `${p0Part}; ${r.p1Open} P1 open (${r.p1Overdue} older than 7d); ${r.totalOpen} open issues of any priority.${waitPart}`;
 }
 
 // BRO-4510: started-zombie sweep leftovers. A card the sweep could not decide
@@ -103,4 +121,4 @@ function formatZombieLeftovers(s) {
   return `Started-zombie sweep: ${s.count} cards left for a person (${reasons}): ${s.cards.slice(0, 8).join(', ')}${s.cards.length > 8 ? ', ...' : ''}`;
 }
 
-module.exports = { assessPriorityQueue, formatSummary, summarizeZombieLeftovers, formatZombieLeftovers, P0_MAX_AGE_HOURS, P1_MAX_AGE_HOURS };
+module.exports = { assessPriorityQueue, isWaitingOnRecheck, formatSummary, summarizeZombieLeftovers, formatZombieLeftovers, P0_MAX_AGE_HOURS, P1_MAX_AGE_HOURS };

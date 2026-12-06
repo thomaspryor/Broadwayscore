@@ -35,7 +35,7 @@ const OPEN_ISSUES_QUERY = `query($teamKey: String!, $after: String) {
     state: { type: { nin: ${JSON.stringify(TERMINAL_STATE_TYPES)} } }
   }) {
     pageInfo { hasNextPage endCursor }
-    nodes { identifier title priority createdAt state { type } }
+    nodes { identifier title priority createdAt state { name type } }
   }
 }`;
 
@@ -51,6 +51,27 @@ async function fetchOpenIssues() {
   return { issues: out, truncated: true };
 }
 
+// BRO-8825: newest RECHECK-AFTER stamp per Paused card, from the same source
+// the nightly recheck uses. Advisory: if it fails the check falls back to the
+// old age-only counting (over-reports, never hides an overdue card).
+async function fetchRecheckStamps() {
+  const map = new Map();
+  try {
+    const { fetchLinearRecheckCandidates } = require('./lib/linear-recheck-source.js');
+    const { parseRecheckAfterFromCard } = require('./lib/recheck-stamp.js');
+    const r = await fetchLinearRecheckCandidates();
+    if (r.error) throw new Error(r.error);
+    for (const c of r.cards || []) {
+      if (c.status !== 'Paused') continue;
+      const t = parseRecheckAfterFromCard(c);
+      if (t != null) map.set(c.id, t);
+    }
+  } catch (err) {
+    console.error(`[priority-queue-health] RECHECK-AFTER stamps unavailable, counting by age only: ${err.message}`);
+  }
+  return map;
+}
+
 async function main(argv = process.argv.slice(2)) {
   if (hasHelpFlag(argv)) { console.log(USAGE); return 0; }
   let fetched;
@@ -60,7 +81,9 @@ async function main(argv = process.argv.slice(2)) {
     console.error(`[priority-queue-health] could not read Linear: ${err.message}`);
     return 3;
   }
-  const result = { ...assessPriorityQueue(fetched.issues, Date.now()), truncated: fetched.truncated };
+  const now = Date.now();
+  const recheckAfterById = await fetchRecheckStamps();
+  const result = { ...assessPriorityQueue(fetched.issues, now, { recheckAfterById }), truncated: fetched.truncated };
   const summary = `${formatSummary(result)}${result.truncated ? ' (count truncated: a floor, not exact)' : ''}`;
 
   // BRO-4510: cards the started-zombie sweep could not decide on its own.
