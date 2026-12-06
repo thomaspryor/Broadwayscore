@@ -19,8 +19,12 @@ test('fast test runner uses the remaining budget and warns when there is too lit
   } };
   const options = { root: process.cwd(), rebase: { status: 'clean', tip: 'HEAD' }, env: {}, seams };
   assert.equal(fastTestsCheck({ ...options, phaseMs: 37500 }).status, 'clean');
-  assert.equal(invocation.args.at(-1), '37500');
-  assert.equal(invocation.options.timeout, 115000);
+  // fastTestsCheck subtracts the wall-clock time its prior-refusal lookup took, so
+  // under load the budget lands a few ms under 37500 (BRO-8815: '37496' failed the
+  // land floor). Allow 1s of drift; the timeout stays tied to the budget passed on.
+  const passed = Number(invocation.args.at(-1));
+  assert.ok(passed <= 37500 && passed > 36500, `phase budget ${passed}`);
+  assert.equal(invocation.options.timeout, 2 * passed + 40000);
   invocation = null;
   const skipped = fastTestsCheck({ ...options, phaseMs: 14999 });
   assert.equal(skipped.status, 'skip');
