@@ -135,4 +135,13 @@ check('opt-out run overlapping a pooled run does not shadow it; two pooled runs 
   assert.deepStrictEqual(cpp(html, '2026-12-01', '2027-01-03', runs), { count: 1, tiles: 3 });
 });
 
+check('page listing only previous productions is not a stale-URL warning', () => {
+  const { determineFlags } = require('../build-aggregator-truth.js');
+  const base = { dtli: {}, bww: {}, maxAggregator: 0, localCount: 12 };
+  const types = (ss) => determineFlags({ ...base, showScore: { hasArchive: true, reviewCount: 0, ...ss } }, 'x').map(f => f.type);
+  assert.ok(!types({ previousProductionExcluded: 4 }).includes('check-show-score-url'));
+  assert.ok(types({}).includes('check-show-score-url'));
+  assert.ok(types({ previousProductionExcluded: 4, previousProductionPartial: true }).includes('check-show-score-url'));
+});
+
 console.log(`${pass} passed`);
