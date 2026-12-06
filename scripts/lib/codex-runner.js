@@ -546,8 +546,10 @@ function bounceClassOf(body) {
 }
 
 /** The comments after the newest retry note (all of them when there is none). */
+// BRO-8838: a CODEX-OK comment resets the bounce history too. Every bounce note says a CODEX-OK line sends the card
+// back, but the 14-day plain-bounce ban ignored it, so a re-queued card was skipped as "bounced recently" (live 2026-12-06).
 function sinceRetry(comments) {
-  const at = comments.reduce((m, c) => (String(c.body || '').startsWith(RETRY_MARKER) ? Math.max(m, Date.parse(c.createdAt)) : m), -Infinity);
+  const at = comments.reduce((m, c) => (String(c.body || '').startsWith(RETRY_MARKER) || CODEX_OK_RE.test(String(c.body || '')) ? Math.max(m, Date.parse(c.createdAt)) : m), -Infinity);
   return comments.filter((c) => Date.parse(c.createdAt) > at);
 }
 /** The retry to run: the newest comment is a retry note (no Codex run has taken the card since). */
