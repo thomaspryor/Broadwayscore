@@ -1,120 +1,42 @@
 {
-  "updatedAt": "2026-12-06T18:11:53.759Z",
-  "processed": 64,
-  "failed": 1,
-  "successRate": "98.5%",
+  "updatedAt": "2026-12-06T18:26:19.379Z",
+  "processed": 68,
+  "failed": 42,
+  "successRate": "61.8%",
   "tierBreakdown": {
-    "playwright": 51,
+    "playwright": 54,
     "amp": 0,
-    "browserbase": 3,
+    "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 3,
     "scrapingbee": 0,
-    "brightdata": 5,
-    "archiveToday": 3,
-    "archive": 3
+    "brightdata": 1,
+    "archiveToday": 1,
+    "archive": 10
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 2,
   "recentActivity": [
     {
-      "t": "2026-12-06T17:38:10.262Z",
+      "t": "2026-12-06T17:59:40.381Z",
       "event": "bb-session",
-      "session": "7c2396aa",
-      "url": "https://www.nytimes.com/picnic-come-back-little-sheba-review-transport-group"
+      "session": "f58c1512",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
     },
     {
-      "t": "2026-12-06T17:38:11.191Z",
+      "t": "2026-12-06T17:59:41.267Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-06T17:38:44.351Z",
+      "t": "2026-12-06T18:00:20.193Z",
       "event": "bb-session",
-      "session": "06a2799c",
-      "url": "https://www.wsj.com/articles/come-back-little-sheba-picnic-and-sweat-reviews-str"
+      "session": "65130cbe",
+      "url": "https://www.nytimes.com/2026/11/28/theater/jungle-book-national-theatre-indhu-ru"
     },
     {
-      "t": "2026-12-06T17:38:45.240Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    },
-    {
-      "t": "2026-12-06T17:42:00.626Z",
-      "event": "bb-session",
-      "session": "9c49df17",
-      "url": "https://www.wsj.com/articles/buried-child-review-digging-up-family-secrets-15380"
-    },
-    {
-      "t": "2026-12-06T17:42:01.549Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    },
-    {
-      "t": "2026-12-06T17:43:54.204Z",
-      "event": "bb-session",
-      "session": "9799f34f",
-      "url": "https://www.nytimes.com/1982/10/15/theater/director-of-good-tells-story-behind-t"
-    },
-    {
-      "t": "2026-12-06T17:43:55.166Z",
+      "t": "2026-12-06T18:00:21.120Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-06T17:44:28.229Z",
-      "event": "bb-session",
-      "session": "677fe71c",
-      "url": "https://www.nytimes.com/1981/11/05/theater/the-theater-beth-henley-s-crimes-of-t"
-    },
-    {
-      "t": "2026-12-06T17:44:29.133Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-06T17:44:58.487Z",
-      "event": "bb-session",
-      "session": "8a29bbef",
-      "url": "http://www.nytimes.com/2015/01/27/theater/da-hugh-leonards-1978-tony-winner-via-"
-    },
-    {
-      "t": "2026-12-06T17:44:59.359Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-06T17:46:48.132Z",
-      "event": "bb-session",
-      "session": "f22920d4",
-      "url": "https://www.talkinbroadway.com/page/regional/alb/alb495"
-    },
-    {
-      "t": "2026-12-06T17:46:49.137Z",
-      "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    },
-    {
-      "t": "2026-12-06T17:47:20.082Z",
-      "event": "bb-session",
-      "session": "8a1f247f",
-      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=29318"
-    },
-    {
-      "t": "2026-12-06T18:03:32.240Z",
-      "event": "bb-session",
-      "session": "53d608f7",
-      "url": "https://www.nytimes.com/2026/12/03/theater/raul-esparza-galileo-broadway.html"
-    },
-    {
-      "t": "2026-12-06T18:03:33.285Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-06T18:04:27.406Z",
-      "event": "bb-session",
-      "session": "f057b14b",
-      "url": "https://deadline.com/2026/11/raul-esparza-michael-park-broadway-galileo-12372266"
     }
   ]
 }
