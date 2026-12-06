@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7683-d261206-r33",
   "planId": "893835e2-6175-447b-8021-3d85aa75fdd2",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-06T19:03:22.867Z",
   "submitter": {
     "name": null,
@@ -44,5 +44,14 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-06T19:07:56.989Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-christmas-for-the-birds-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
