@@ -1,19 +1,19 @@
 {
-  "timestamp": "2026-11-29T11:48:32.815Z",
+  "timestamp": "2026-12-06T11:43:45.220Z",
   "hasIssues": true,
   "current": {
+    "date": "2026-12-06",
+    "totalReviews": 87180,
+    "unknownOutlets": 30,
+    "duplicates": 29,
+    "syncDelta": 32053
+  },
+  "previous": {
     "date": "2026-11-29",
     "totalReviews": 85473,
     "unknownOutlets": 30,
     "duplicates": 31,
     "syncDelta": 31619
-  },
-  "previous": {
-    "date": "2026-11-22",
-    "totalReviews": 83836,
-    "unknownOutlets": 31,
-    "duplicates": 31,
-    "syncDelta": 31363
   },
   "issues": [
     {
@@ -32,14 +32,14 @@
           "outlet": "frombroadway"
         },
         {
+          "file": "data/review-texts/back-to-the-future-2023/back-to-the-future--best-new-musical.json",
+          "outletId": "back-to-the-future",
+          "outlet": "back-to-the-future"
+        },
+        {
           "file": "data/review-texts/backstairs-billy-west-end-2023/stagedoor--lyn-gardner.json",
           "outletId": "stagedoor",
           "outlet": "stagedoor"
-        },
-        {
-          "file": "data/review-texts/beetlejuice-tour-2022/guide4moms--mandipie4u.json",
-          "outletId": "guide4moms",
-          "outlet": "guide4moms"
         },
         {
           "file": "data/review-texts/call-me-izzy-2025/new-york-stage-reviewpp--unknown.json",
@@ -76,7 +76,7 @@
     {
       "type": "duplicates",
       "severity": "critical",
-      "message": "31 duplicate reviews detected",
+      "message": "29 duplicate reviews detected",
       "examples": [
         {
           "file": "data/review-texts/affluenza-off-west-end-2026/londontheatredirect--sarah-armer.json",
@@ -123,13 +123,13 @@
     {
       "type": "sync_delta",
       "severity": "critical",
-      "message": "review-texts (85473) and reviews.json (53854) are out of sync by 31619 reviews"
+      "message": "review-texts (87180) and reviews.json (55127) are out of sync by 32053 reviews"
     }
   ],
   "summary": {
-    "totalReviews": 85473,
+    "totalReviews": 87180,
     "unknownOutlets": 30,
-    "duplicates": 31,
-    "syncDelta": 31619
+    "duplicates": 29,
+    "syncDelta": 32053
   }
 }
