@@ -12,7 +12,20 @@ const path = require('path');
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'agg-truth-'));
 process.env.SHOW_SCORE_ARCHIVE_DIR = tmp;
-fs.writeFileSync(path.join(tmp, 'shows.json'), JSON.stringify({ shows: ['t-all-prev','t-mixed','t-none','t-tiles','t-own-old'].map(id => ({ id, title: 'Test', openingDate: id === 't-own-old' ? '2015-11-06' : '2026-12-01' })) }));
+process.on('exit', () => fs.rmSync(tmp, { recursive: true, force: true }));
+const POOL_RUNS = [{ openingDate: '2024-11-26', closingDate: '2025-01-05', venue: 'Earlier Venue' }];
+fs.writeFileSync(path.join(tmp, 'shows.json'), JSON.stringify({ shows: [
+  ...['t-all-prev','t-mixed','t-none','t-tiles','t-own-old'].map(id => ({ id, title: 'Test', openingDate: id === 't-own-old' ? '2015-11-06' : '2026-12-01' })),
+  ...['t-pool-yes','t-pool-no'].map(id => ({ id, title: 'Test', openingDate: '2026-12-01', closingDate: '2027-01-03', priorRuns: POOL_RUNS })),
+] }));
+// Local review texts: t-pool-yes counts a 2024 review (run pooled); t-pool-no
+// has one too but flagged wrongProduction (declared run not pooled: The Dead).
+const rt = path.join(tmp, 'review-texts');
+for (const [id, wp] of [['t-pool-yes', false], ['t-pool-no', true]]) {
+  fs.mkdirSync(path.join(rt, id), { recursive: true });
+  fs.writeFileSync(path.join(rt, id, 'outlet--critic.json'), JSON.stringify({ publishDate: '2024-11-27', wrongProduction: wp }));
+}
+process.env.AGG_TRUTH_REVIEW_TEXTS_DIR = rt;
 process.env.AGG_TRUTH_SHOWS_PATH = path.join(tmp, 'shows.json');
 const { extractShowScoreCount } = require('../build-aggregator-truth.js');
 
@@ -77,12 +90,38 @@ check('class attribute with extra classes is still recognised', () => {
   assert.deepStrictEqual(cpp(html, '2026-12-01'), { count: 1, tiles: 1 });
 });
 
+check('tile inside a declared priorRuns window (pooled transfer) stays counted', () => {
+  const { countShowScorePreviousProduction: cpp } = require('../build-aggregator-truth.js');
+  const html = [tile(true, 'September 10th, 2025'), tile(true, 'December 8th, 2016')].join('');
+  const runs = [{ openingDate: '2025-09-09', venue: 'Minetta Lane Theatre' }];
+  assert.deepStrictEqual(cpp(html, '2026-03-10', '2026-06-14', runs), { count: 1, tiles: 2 });
+  assert.deepStrictEqual(cpp(html, '2026-03-10', '2026-06-14', null), { count: 2, tiles: 2 });
+});
+check('priorRuns run marked inheritReviews:false is not pooled', () => {
+  const { countShowScorePreviousProduction: cpp } = require('../build-aggregator-truth.js');
+  const html = tile(true, 'March 20th, 2024');
+  const runs = [{ openingDate: '2024-03-12', closingDate: '2024-04-28', inheritReviews: false }];
+  assert.deepStrictEqual(cpp(html, '2024-10-31', '2025-01-05', runs), { count: 1, tiles: 1 });
+});
+
+check('declared prior run counted locally -> its Show Score tiles stay expected', () => {
+  fs.writeFileSync(path.join(tmp, 't-pool-yes.html'), `<html><head><title>Show Score | Test NYC Reviews and Tickets (Broadway)</title><link rel="canonical" href="https://www.show-score.com/off-broadway-shows/t-pool-yes"></head><body><h2>Critic Reviews (2)</h2>` + tile(true, 'November 27th, 2024') + tile(false) + '</body></html>');
+  const r = extractShowScoreCount('t-pool-yes');
+  assert.strictEqual(r.reviewCount, 2, JSON.stringify(r));
+});
+check('declared prior run whose local reviews are all flagged -> its tiles excluded', () => {
+  fs.writeFileSync(path.join(tmp, 't-pool-no.html'), `<html><head><title>Show Score | Test NYC Reviews and Tickets (Broadway)</title><link rel="canonical" href="https://www.show-score.com/off-broadway-shows/t-pool-no"></head><body><h2>Critic Reviews (2)</h2>` + tile(true, 'November 27th, 2024') + tile(false) + '</body></html>');
+  const r = extractShowScoreCount('t-pool-no');
+  assert.strictEqual(r.reviewCount, 1, JSON.stringify(r));
+});
+
 const real = path.join(__dirname, '..', '..', 'data', 'aggregator-archive', 'show-score', 'the-dead-1904-off-broadway-2026.html');
 const realShows = path.join(__dirname, '..', '..', 'data', 'shows.json');
 if (fs.existsSync(real) && fs.existsSync(realShows)) {
   delete process.env.AGG_TRUTH_SHOWS_PATH;
   delete require.cache[require.resolve('../build-aggregator-truth.js')];
   delete process.env.SHOW_SCORE_ARCHIVE_DIR;
+  delete process.env.AGG_TRUTH_REVIEW_TEXTS_DIR;
   const mod = require('../build-aggregator-truth.js');
   check('real archive: The Dead, 1904 (2026) expects 0 from Show Score', () => {
     const r = mod.extractShowScoreCount('the-dead-1904-off-broadway-2026');
@@ -95,6 +134,10 @@ if (fs.existsSync(real) && fs.existsSync(realShows)) {
   check('real archive: Betrayal (2013) no longer counts later-revival reviews', () => {
     const r = mod.extractShowScoreCount('betrayal-2013');
     assert.ok(r.previousProductionExcluded >= 1, JSON.stringify(r));
+  });
+  check('real archive: Mexodus (2026) keeps its pooled 2025 Minetta Lane reviews', () => {
+    const r = mod.extractShowScoreCount('mexodus-off-broadway-2026');
+    assert.ok(!r.previousProductionExcluded, JSON.stringify(r));
   });
 }
 console.log(`${pass} passed`);

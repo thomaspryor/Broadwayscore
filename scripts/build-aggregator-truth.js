@@ -21,7 +21,7 @@ const { makeArchiveCountGuard } = require('./lib/archive-cache-guard');
 
 // Paths
 const SHOWS_PATH = process.env.AGG_TRUTH_SHOWS_PATH || path.join(__dirname, '../data/shows.json');
-const REVIEW_TEXTS_DIR = path.join(__dirname, '../data/review-texts');
+const REVIEW_TEXTS_DIR = process.env.AGG_TRUTH_REVIEW_TEXTS_DIR || path.join(__dirname, '../data/review-texts');
 const SHOW_SCORE_ARCHIVE = process.env.SHOW_SCORE_ARCHIVE_DIR || path.join(__dirname, '../data/aggregator-archive/show-score');
 const DTLI_ARCHIVE = path.join(__dirname, '../data/aggregator-archive/dtli');
 const BWW_ARCHIVE = path.join(__dirname, '../data/aggregator-archive/bww-roundups');
@@ -82,11 +82,17 @@ function countLocalReviews(showId) {
  * carries a 2019 review). Labelled tiles dated inside the run stay counted
  * (Henry IV 2015's own 2015 reviews). No opening date, or an unparseable tile
  * date: the tile stays counted (never drop a review on a guess).
+ * A tile dated inside a declared priorRuns window (a transfer whose earlier
+ * run's reviews we deliberately pool, e.g. Mexodus 2025 Minetta Lane ->
+ * 2026 Daryl Roth) stays counted: the expected total must cover the same
+ * runs the local count does, via the same isWithinPriorRun helper the review
+ * pipeline uses (inheritReviews:false runs are not pooled there either).
  * Returns { count, tiles } where tiles is the number of critic tiles seen.
  */
+const { isWithinPriorRun, findMatchingPriorRun } = require('./lib/wrong-production-autoclear');
 const PREV_PRODUCTION_GRACE_MS = 90 * 24 * 60 * 60 * 1000;
 const CRITIC_TILE_RE = /class="[^"]*\breview-tile-v2\s+-critic\b[^"]*"/;
-function countShowScorePreviousProduction(html, openingDate, closingDate) {
+function countShowScorePreviousProduction(html, openingDate, closingDate, priorRuns) {
   const chunks = String(html || '').split(CRITIC_TILE_RE).slice(1);
   const openMs = openingDate ? Date.parse(openingDate) : NaN;
   const closeMs = closingDate ? Date.parse(closingDate) : NaN;
@@ -102,7 +108,9 @@ function countShowScorePreviousProduction(html, openingDate, closingDate) {
     if (Number.isNaN(tileMs)) continue;
     const before = tileMs < openMs - PREV_PRODUCTION_GRACE_MS;
     const after = !Number.isNaN(closeMs) && tileMs > closeMs + PREV_PRODUCTION_GRACE_MS;
-    if (before || after) count++;
+    if (!(before || after)) continue;
+    if (isWithinPriorRun(new Date(tileMs), priorRuns)) continue;
+    count++;
   }
   return { count, tiles: chunks.length };
 }
@@ -111,7 +119,31 @@ let showDates = null;
 function showDatesFor(showId) {
   if (!showDates) showDates = new Map(loadShows().map(s => [s.id, s]));
   const s = showDates.get(showId);
-  return s ? { openingDate: s.openingDate || null, closingDate: s.closingDate || null } : {};
+  return s ? { openingDate: s.openingDate || null, closingDate: s.closingDate || null, priorRuns: pooledPriorRuns(showId, s.priorRuns) } : {};
+}
+
+/**
+ * The declared priorRuns our local count actually pools: a run counts only
+ * when at least one review we count (same filter as countLocalReviews) falls
+ * in its window. A declared run whose reviews are all flagged wrongProduction
+ * (The Dead, 1904: 2024 run declared, its reviews hand-flagged BRO-8555) is
+ * not pooled locally, so Show Score's tiles for it must not be expected
+ * either. Expected and local then cover the same runs by construction.
+ */
+function pooledPriorRuns(showId, priorRuns) {
+  if (!Array.isArray(priorRuns) || priorRuns.length === 0) return null;
+  const dir = path.join(REVIEW_TEXTS_DIR, showId);
+  if (!fs.existsSync(dir)) return null;
+  const used = new Set();
+  for (const file of fs.readdirSync(dir).filter(f => isReviewTextFile(f))) {
+    let data;
+    try { data = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')); } catch { continue; }
+    if (data.wrongProduction || data.wrongShow || !data.publishDate) continue;
+    const run = findMatchingPriorRun(data.publishDate, priorRuns);
+    if (run) used.add(run);
+  }
+  const pooled = priorRuns.filter(r => used.has(r));
+  return pooled.length ? pooled : null;
 }
 
 /**
@@ -150,7 +182,7 @@ function extractShowScoreCount(showId) {
     // this production, so they must not count toward the expected total
     // (The Dead, 1904 (2026): heading said 21, all 21 were 2016-2024 runs).
     const dates = showDatesFor(showId);
-    const prev = countShowScorePreviousProduction(html, dates.openingDate, dates.closingDate);
+    const prev = countShowScorePreviousProduction(html, dates.openingDate, dates.closingDate, dates.priorRuns);
     const previousProduction = prev.count;
 
     // Method 1: Extract from "Critic Reviews (N)" heading

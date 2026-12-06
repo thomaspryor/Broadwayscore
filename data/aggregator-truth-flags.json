@@ -1,8 +1,8 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-06T15:08:57.479Z",
+    "generatedAt": "2026-12-06T15:23:58.154Z",
     "description": "Flagged shows with potential anomalies",
-    "totalFlagged": 5333
+    "totalFlagged": 5332
   },
   "shows": {
     "the-lost-boys-2026": {
@@ -16245,7 +16245,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (21) > maxAggregator (1) * 1.5",
+          "message": "localCount (21) > maxAggregator (13) * 1.5",
           "severity": "warning"
         }
       ]
@@ -16461,11 +16461,6 @@
         {
           "type": "likely-duplicates",
           "message": "localCount (14) > maxAggregator (4) * 1.5",
-          "severity": "warning"
-        },
-        {
-          "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 14 local",
           "severity": "warning"
         }
       ]
@@ -17245,7 +17240,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (37) > maxAggregator (1) * 1.5",
+          "message": "localCount (37) > maxAggregator (12) * 1.5",
           "severity": "warning"
         }
       ]
@@ -17980,7 +17975,7 @@
       "flags": [
         {
           "type": "likely-duplicates",
-          "message": "localCount (15) > maxAggregator (2) * 1.5",
+          "message": "localCount (15) > maxAggregator (5) * 1.5",
           "severity": "warning"
         }
       ]
@@ -18514,8 +18509,8 @@
       "title": "Sexual Misconduct of the Middle Classes",
       "flags": [
         {
-          "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 15 local",
+          "type": "likely-duplicates",
+          "message": "localCount (15) > maxAggregator (5) * 1.5",
           "severity": "warning"
         }
       ]
@@ -20126,16 +20121,6 @@
         {
           "type": "likely-duplicates",
           "message": "localCount (31) > maxAggregator (10) * 1.5",
-          "severity": "warning"
-        }
-      ]
-    },
-    "my-sons-a-queer-but-what-can-you-do-west-end-2026": {
-      "title": "My Son’s A Queer (But What Can You Do?)",
-      "flags": [
-        {
-          "type": "check-show-score-url",
-          "message": "Show Score has 0 reviews but we have 12 local",
           "severity": "warning"
         }
       ]
@@ -33494,9 +33479,9 @@
       "title": "Teeth",
       "flags": [
         {
-          "type": "likely-duplicates",
-          "message": "localCount (8) > maxAggregator (3) * 1.5",
-          "severity": "warning"
+          "type": "possibly-missing",
+          "message": "localCount (8) < maxAggregator (15) * 0.8 - missing ~7 reviews",
+          "severity": "info"
         }
       ]
     },
