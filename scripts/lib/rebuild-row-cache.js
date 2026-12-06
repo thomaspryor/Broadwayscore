@@ -42,7 +42,7 @@ const registryReads = require('./critic-registry-reads');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const DEFAULT_PATH = path.join(REPO_ROOT, '.cache', 'rebuild-row-cache.json');
-const FORMAT = 5; // 5: per-show critic-registry lookups (regLookups) replace the registry's whole-file hash (BRO-8543); 4: 4: global key stored per part (globalParts) so a miss names the part; 3: env values hashed (2 stored them raw); 2: per-show Set additions, recorded side effects, tracked dir listings
+const FORMAT = 6; // 6: failed-fetches.json and nyt-critics-picks.json answers recorded per show as regLookups, the files left out of the manifest (BRO-7766); 5: per-show critic-registry lookups (regLookups) replace the registry's whole-file hash (BRO-8543); 4: 4: global key stored per part (globalParts) so a miss names the part; 3: env values hashed (2 stored them raw); 2: per-show Set additions, recorded side effects, tracked dir listings
 const DEFAULT_MAX_AGE_MS = 6 * 3600 * 1000;
 
 const sha1 = (s) => crypto.createHash('sha1').update(s).digest('hex');
@@ -314,6 +314,7 @@ function createRowCache(opts = {}) {
   let entries = {};          // showId -> entry (loaded, valid)
   const fresh = {};          // showId -> entry to save
   let loadReason = 'off';
+  let changedInputs = [];    // manifest files/dirs whose hash no longer matched (why the whole cache was discarded)
   let loadedFiles = [];      // repo-relative files of the loaded manifest (kept so lazily-read inputs stay tracked)
   let loadedDirs = [];       // same, for listed directories
   let curEffects = null;     // side effects recorded for the show being processed
@@ -368,7 +369,7 @@ function createRowCache(opts = {}) {
     if (m.node !== process.versions.node.split('.')[0]) { loadReason = 'node major changed'; return; }
     const changed = Object.entries(m.files || {}).filter(([rel, h]) => hashFile(path.join(REPO_ROOT, rel)) !== h).map(([rel]) => rel);
     for (const [rel, h] of Object.entries(m.dirs || {})) if (hashDir(path.join(REPO_ROOT, rel)) !== h) changed.push(`${rel}/`);
-    if (changed.length) { loadReason = `input changed: ${changed.slice(0, 5).join(', ')}${changed.length > 5 ? ` (+${changed.length - 5} more)` : ''}`; return; }
+    if (changed.length) { changedInputs = changed; loadReason = `input changed: ${changed.slice(0, 5).join(', ')}${changed.length > 5 ? ` (+${changed.length - 5} more)` : ''}`; return; }
     for (const [n, v] of Object.entries(m.env || {})) {
       if (envValueHash(process.env[n]) !== v) { loadReason = `env changed: ${n}`; return; }
     }
@@ -500,7 +501,14 @@ function createRowCache(opts = {}) {
     return `mode=${mode}; cache: ${loadReason}; replayed ${counts.replayed}, rebuilt ${counts.rebuilt}${miss ? ` (${miss})` : ''}${counts.uncacheable ? `, ${counts.uncacheable} not cacheable` : ''}`;
   }
 
-  return { mode, load, processShow, effect, drop, save, summary, counts, writtenShows, get enabled() { return mode !== 'off'; } };
+  /**
+   * BRO-7766: a data file in the manifest that changed discarded every cached show. Code edits are an
+   * expected miss; a data file that changes on most runs (failed-fetches.json, nyt-critics-picks.json
+   * did on ~50 of 60 runs) means its readers belong behind per-show lookups. Returns those data paths.
+   */
+  function discardedByData() { return changedInputs.filter(rel => rel.startsWith('data' + path.sep) || rel.startsWith('data/')); }
+
+  return { mode, load, processShow, effect, drop, save, summary, discardedByData, counts, writtenShows, get enabled() { return mode !== 'off'; } };
 }
 
 /**

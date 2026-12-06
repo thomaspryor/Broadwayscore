@@ -246,14 +246,21 @@ function canonicalPickUrl(u) {
     return u;
   }
 }
+const criticRegistryReads = require('./lib/critic-registry-reads');
 // BRO-7598 (cousin of BRO-7523): built on first use, not at import. It walks
 // data/review-texts for every manual NYT pick, so building it above the
 // require.main guard made every importer (tests, helpers) read the corpus.
 let nytCriticsPickUrls = null;
 function getNytCriticsPickUrls() {
-  if (!nytCriticsPickUrls) nytCriticsPickUrls = buildNytCriticsPickUrls();
+  // BRO-7766: built untracked. nyt-critics-picks.json is rewritten by most CI runs (_meta.lastUpdated,
+  // pageChecks), and a whole-file hash in the row-cache manifest threw every cached show away. Each show
+  // records its own answer through isNytCriticsPick() below instead, which also covers designations.json
+  // and the manual-pick review files read here.
+  if (!nytCriticsPickUrls) nytCriticsPickUrls = criticRegistryReads.readUntracked(buildNytCriticsPickUrls);
   return nytCriticsPickUrls;
 }
+/** Is this canonical review URL an NYT Critic's Pick? A tracked row-cache lookup (BRO-7766); the only in-loop reader of the pick set. */
+const isNytCriticsPick = criticRegistryReads.defineLookup('nyt-critics-pick', (canonicalUrl) => getNytCriticsPickUrls().has(canonicalUrl));
 function buildNytCriticsPickUrls() {
   const set = new Set();
   try {
@@ -1716,8 +1723,13 @@ const leaseGuard = require('./lib/opening-night-lane/lease-guard');
 // named in trust-model LANE_BYPASSED_GUARDS. Every gate below calls this one predicate, never re-derives it.
 const { laneBypasses } = require('./lib/opening-night-lane/trust-model');
 const { laneRowSource } = require('./lib/opening-night-lane/trust-model'); // BRO-6623
-if (!SHOW_FILTER) leaseGuard.syncIfMissing(); // a CI job that skipped the lease-sync action must not read "nothing leased" (2026-11-17); --show= runs are diagnostic and skip every aggregate write (per-file normalization pre-passes, BRO-7684 excerpt containment included, still write that show's files; see the --show= note above)
-const leasedShowIds = new Set(leaseGuard.leasedShowIds());
+// BRO-7766: the lease file is read untracked. The lane rewrites it all press night (renewals, TTLs), and its
+// whole-file hash in the row-cache manifest discarded every cached show exactly when speed matters. Nothing in
+// the show loop reads it: the only answer the loop uses is leasedShowIds, which each show's row-cache signature
+// already carries for itself and every linked show ('leased' / 'absent'). Code it requires is still tracked
+// (require.cache).
+if (!SHOW_FILTER) criticRegistryReads.readUntracked(() => leaseGuard.syncIfMissing()); // a CI job that skipped the lease-sync action must not read "nothing leased" (2026-11-17); --show= runs are diagnostic and skip every aggregate write (per-file normalization pre-passes, BRO-7684 excerpt containment included, still write that show's files; see the --show= note above)
+const leasedShowIds = new Set(criticRegistryReads.readUntracked(() => leaseGuard.leasedShowIds()));
 if (leasedShowIds.size) console.log(`Opening-night lease: not rebuilding ${[...leasedShowIds].join(', ')}; existing rows carried over`);
 const showDirs = listShowDirs(reviewTextsDir)
   .filter(f => !SHOW_FILTER_IDS || SHOW_FILTER_IDS.has(f))
@@ -1747,8 +1759,12 @@ const reviewSourceFile = new WeakMap();
 // Load failed-fetches map for incompleteReason classification
 const failedFetchesPath = path.join(reviewTextsDir, 'failed-fetches.json');
 let failedFetchMap = new Map();
+// BRO-7766: read untracked. failed-fetches.json changes on almost every CI run (new failures, retry stamps)
+// and its whole-file hash in the row-cache manifest discarded the cache on ~45 of 50 rebuild-fast runs.
+// Every in-loop reader goes through failedFetchFor(), which records the entry each show used.
+const failedFetchFor = criticRegistryReads.defineLookup('failed-fetch', (id) => failedFetchMap.get(id));
 try {
-  const ff = JSON.parse(fs.readFileSync(failedFetchesPath, 'utf8'));
+  const ff = JSON.parse(criticRegistryReads.readUntracked(() => fs.readFileSync(failedFetchesPath, 'utf8')));
   for (const entry of ff) {
     if (entry.reviewId) failedFetchMap.set(entry.reviewId, entry);
   }
@@ -3448,7 +3464,7 @@ const processShowBody = (showId) => {
       // Classify incompleteReason
       {
         const reviewId = `${showId}/${file}`;
-        const reasonResult = classifyIncompleteReason(data, failedFetchMap.get(reviewId));
+        const reasonResult = classifyIncompleteReason(data, failedFetchFor(reviewId));
         const oldReason = data.incompleteReason;
         if (reasonResult) {
           data.incompleteReason = reasonResult.incompleteReason;
@@ -3913,7 +3929,7 @@ const processShowBody = (showId) => {
           data.contentTier = tierResult.contentTier;
           data.contentTierReason = tierResult.tierReason;
           if (tierResult.wordCount != null) data.wordCount = tierResult.wordCount;
-          const reasonResult = classifyIncompleteReason(data, failedFetchMap.get(`${showId}/${file}`));
+          const reasonResult = classifyIncompleteReason(data, failedFetchFor(`${showId}/${file}`));
           if (reasonResult) {
             data.incompleteReason = reasonResult.incompleteReason;
             data.incompleteDetail = reasonResult.incompleteDetail;
@@ -6256,7 +6272,7 @@ const processShowBody = (showId) => {
       const desiredDesignation = (() => {
         if (isNytOutlet) {
           const pickUrl = review.url || data.url;
-          return pickUrl && getNytCriticsPickUrls().has(canonicalPickUrl(pickUrl)) ? 'Critics_Pick' : null;
+          return pickUrl && isNytCriticsPick(canonicalPickUrl(pickUrl)) ? 'Critics_Pick' : null;
         }
         // Non-NYT: clear Critics_Pick (FP from a legacy path); preserve anything else.
         if (data.designation === 'Critics_Pick') return null;
@@ -6350,6 +6366,12 @@ if (rowCache.enabled) {
   // rebuild-fast.yml: show the hit/miss (and why) on the run page, not only in the log.
   if (process.env.GITHUB_STEP_SUMMARY) {
     try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `Row cache: ${rowCache.summary()}\n\n`); } catch { /* summary is optional */ }
+  }
+  // BRO-7766: a data file discarding the whole cache went unnoticed for a week (replayed on 10 of 60 runs).
+  // Advisory annotation only; the fix for a file named here is a per-show lookup (critic-registry-reads).
+  const dataMiss = rowCache.discardedByData();
+  if (dataMiss.length && process.env.GITHUB_ACTIONS === 'true') {
+    console.log(`::warning title=Row cache discarded by a data file (BRO-7766)::${dataMiss.join(', ')} changed since the cache was saved, so every show was rebuilt. If this repeats, route its in-loop reads through a per-show lookup (scripts/lib/critic-registry-reads.js defineLookup + readUntracked).`);
   }
 }
 console.log(`[timing] pre-passes ${((loopStartedAt - rebuildStartedAt) / 1000).toFixed(1)}s, show loop ${((Date.now() - loopStartedAt) / 1000).toFixed(1)}s (replayed ${rowCache.counts.replayed}, rebuilt ${rowCache.counts.rebuilt})`);

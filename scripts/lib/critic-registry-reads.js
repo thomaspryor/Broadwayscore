@@ -32,6 +32,18 @@ let untrackedDepth = 0;
 /** True while this module reads the registry file; rebuild-row-cache leaves such reads out of its manifest. */
 function readingUntracked() { return untrackedDepth > 0; }
 
+/**
+ * Run fn() with the row cache's file tracking suspended (BRO-7766). For a data file
+ * other than the registry that is rewritten on most CI runs (failed-fetches.json,
+ * nyt-critics-picks.json): its in-loop readers go through a defineLookup() kind, so
+ * each show records the answers it used and the file stays out of the manifest.
+ * Only wrap a read whose every per-show consumer is such a lookup.
+ */
+function readUntracked(fn) {
+  untrackedDepth++;
+  try { return fn(); } finally { untrackedDepth--; }
+}
+
 let _raw; // undefined = not loaded; null = missing or unreadable
 /** The parsed registry ({ _meta, critics }) or null. Read once per process, untracked. */
 function rawRegistry() {
@@ -211,6 +223,7 @@ function trackedRegistry() {
 module.exports = {
   REGISTRY_PATH,
   readingUntracked,
+  readUntracked,
   rawRegistry,
   rawCritics,
   criticsView,
