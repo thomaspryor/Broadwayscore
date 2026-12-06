@@ -492,6 +492,7 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
         }
       }
       for (const q of plan.pending) lane.enqueuePrefix(q, { showId: review.showId, outletId: review.outletId });
+      if (plan.parked.length) { res.pending = 'prefix_parked'; res.tried.push(`${plan.parked.length} prefix quer${plan.parked.length === 1 ? 'y' : 'ies'} the lane gave up on for now (re-queued after a cooldown)`); }
       if (plan.pending.length) { res.pending = 'prefix_queued'; res.tried.push(`${plan.pending.length} prefix quer${plan.pending.length === 1 ? 'y' : 'ies'} queued for the slow lane`); }
       if (plan.refused.length) { res.pending = res.pending || 'prefix_refused'; res.tried.push(`prefix refused for ${plan.refused.join(', ')}: exact lookups only`); }
       if (overCap > 0) { res.pending = res.pending || 'prefix_over_cap'; res.tried.push(`${overCap} prefix queries over the per-review cap unsearched`); }
@@ -912,7 +913,8 @@ function urlFindDone(tries) {
     const m = (t.detail && t.detail.methods) || {};
     if (Object.values(m).some((st) => METHOD_FOUND.has(st))) { complete = 0; continue; } // a found link restarts the count
     if (!URL_FIND_EVIDENCE.has(t.outcome) || (t.detail && t.detail.policy) !== URL_FIND_POLICY) continue;
-    if (METHOD_DONE.has(m.SERP) && METHODS.every((k) => k in m)) complete++;
+    // BRO-8827: a pass with Wayback prefix work still pending (queued, parked, host-refused) is not complete.
+    if (METHOD_DONE.has(m.SERP) && METHODS.every((k) => k in m) && !Object.values(m).includes('pending_index')) complete++;
   }
   return complete >= URL_FIND_MAX_COMPLETE_PASSES;
 }

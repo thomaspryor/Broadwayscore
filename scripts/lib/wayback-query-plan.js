@@ -73,7 +73,11 @@ const path = require('path');
 const crypto = require('crypto');
 const LANE_QUERY_MS = 120000;
 const CACHE_TTL_MS = 30 * 24 * 3600000; // a dated historic prefix's captures rarely change
-const MAX_LANE_ATTEMPTS = 6; // after this many failed passes the query is dropped from the queue (the method stays open)
+const MAX_LANE_ATTEMPTS = 6; // after this many failed passes the query is parked (cached 'failed') for FAILED_COOLDOWN_MS, then re-queued
+const FAILED_COOLDOWN_MS = 7 * 24 * 3600000;
+// A 403 may be a passing block rather than policy: a refused host is re-tried after a week (ship-check 2026-12-06).
+const REFUSED_HOST_TTL_MS = 7 * 24 * 3600000;
+const LANE_LOCK_STALE_MS = 3 * 60000; // the drainer touches its lock every 30s
 const laneDir = (env = process.env) => env.WAYBACK_PREFIX_DIR
   || (env.NODE_TEST_CONTEXT ? path.join(os.tmpdir(), `wayback-prefix-test-${process.pid}`) : path.join(os.homedir(), '.broadwayscore-state', 'wayback-prefix'));
 const keyOf = (q) => crypto.createHash('sha1').update(String(q)).digest('hex').slice(0, 20);
@@ -95,11 +99,14 @@ function writePrefixCache(q, entry, { dir = laneDir(), now = Date.now() } = {}) 
   writeAtomic(path.join(dir, 'cache', `${keyOf(q)}.json`), { q, ts: now, ...entry });
 }
 /** Hosts whose prefix queries 403 (nytimes): exact lookups only, across runs. */
-function refusedHosts({ dir = laneDir() } = {}) { return new Set(Object.keys(readJson(path.join(dir, 'refused-hosts.json')) || {})); }
+function refusedHosts({ dir = laneDir(), now = Date.now(), ttlMs = REFUSED_HOST_TTL_MS } = {}) {
+  const m = readJson(path.join(dir, 'refused-hosts.json')) || {};
+  return new Set(Object.keys(m).filter((h) => now - Date.parse(m[h]) < ttlMs));
+}
 function addRefusedHost(host, { dir = laneDir(), now = Date.now() } = {}) {
   const p = path.join(dir, 'refused-hosts.json');
   const cur = readJson(p) || {};
-  if (!cur[host]) { cur[host] = new Date(now).toISOString(); writeAtomic(p, cur); }
+  cur[host] = new Date(now).toISOString(); writeAtomic(p, cur);
 }
 /** Queue a prefix query for the slow lane (idempotent; one file per query, safe across processes). */
 function enqueuePrefix(q, meta = {}, { dir = laneDir(), now = Date.now() } = {}) {
@@ -117,17 +124,18 @@ function listQueue({ dir = laneDir() } = {}) {
 
 /**
  * Plan one review's Wayback lookups (pure apart from the cache/queue reads it is handed).
- * @returns {{exact: Array<{host,url,q}>, cached: string[], pending: string[], refused: string[]}}
+ * @returns {{exact: Array<{host,url,q}>, cached: string[], pending: string[], parked: string[], refused: string[]}}
  *   cached = bodies of answered prefix queries; pending = prefix queries not answered yet; refused = hosts that 403 prefix.
  */
 function planReview({ prefixQueries, priorCandidates, hosts, refused, cacheRead }) {
-  const out = { exact: exactLookupQueries(priorCandidates, hosts), cached: [], pending: [], refused: [] };
+  const out = { exact: exactLookupQueries(priorCandidates, hosts), cached: [], pending: [], parked: [], refused: [] };
   for (const q of prefixQueries || []) {
     const h = queryHost(q);
     if (refused.has(h)) { if (!out.refused.includes(h)) out.refused.push(h); continue; }
     const c = cacheRead(q);
-    if (c && c.status === 'refused') { if (!out.refused.includes(h)) out.refused.push(h); continue; }
+    if (c && c.status === 'refused' && Date.now() - (c.ts || 0) < REFUSED_HOST_TTL_MS) { if (!out.refused.includes(h)) out.refused.push(h); continue; }
     if (c && c.status === 'ok') out.cached.push(String(c.body || ''));
+    else if (c && c.status === 'failed' && Date.now() - (c.ts || 0) < FAILED_COOLDOWN_MS) out.parked.push(q); // the lane gave up on it for now: open, not re-queued
     else out.pending.push(q);
   }
   return out;
@@ -142,6 +150,14 @@ function planReview({ prefixQueries, priorCandidates, hosts, refused, cacheRead 
 async function drainPrefixQueue({ fetchText, dir = laneDir(), budgetMs = 30 * 60000, hostConcurrency = 3, queryMs = LANE_QUERY_MS, now = Date.now, log = () => {} } = {}) {
   const started = now();
   const stats = { ran: 0, ok: 0, refused: 0, failed: 0, dropped: 0, left: 0, stopped: null };
+  // One drainer at a time (nightly + a hand run would fetch the same queries and resurrect finished entries).
+  fs.mkdirSync(dir, { recursive: true });
+  const release = require('./file-lock').tryAcquireFileLock(path.join(dir, 'lane.lock'), { staleMs: 0, abandonedMs: LANE_LOCK_STALE_MS });
+  if (!release) { stats.stopped = 'lane_busy'; stats.left = listQueue({ dir }).length; return stats; }
+  const beat = setInterval(() => { try { const t = new Date(); fs.utimesSync(path.join(dir, 'lane.lock'), t, t); } catch { /* */ } }, 30000);
+  try { return await drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs, now, log, started, stats }); } finally { clearInterval(beat); release(); }
+}
+async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs, now, log, started, stats }) {
   const byHost = new Map();
   for (const x of listQueue({ dir }).sort((a, b) => (a.attempts || 0) - (b.attempts || 0) || (a.queuedAt || 0) - (b.queuedAt || 0))) {
     if (!byHost.has(x.host)) byHost.set(x.host, []);
@@ -152,7 +168,7 @@ async function drainPrefixQueue({ fetchText, dir = laneDir(), budgetMs = 30 * 60
     for (let h; (h = hostsQ.shift()) != null;) {
       for (const x of byHost.get(h)) {
         if (stats.stopped || now() - started > budgetMs - 5000) return;
-        if (refusedHosts({ dir }).has(h)) { try { fs.unlinkSync(x.file); } catch { /* gone */ } continue; }
+        if (refusedHosts({ dir, now: now() }).has(h)) { try { fs.unlinkSync(x.file); } catch { /* gone */ } continue; }
         if (readPrefixCache(x.q, { dir, now: now() })) { try { fs.unlinkSync(x.file); } catch { /* gone */ } continue; }
         stats.ran++;
         const t0 = now();
@@ -170,7 +186,7 @@ async function drainPrefixQueue({ fetchText, dir = laneDir(), budgetMs = 30 * 60
           }
           stats.failed++;
           const attempts = (x.attempts || 0) + 1;
-          if (attempts >= MAX_LANE_ATTEMPTS) { try { fs.unlinkSync(x.file); } catch { /* gone */ } stats.dropped++; } else writeAtomic(x.file, { ...x, file: undefined, attempts, lastError: String((e && e.message) || e).slice(0, 160), lastTriedAt: now() });
+          if (attempts >= MAX_LANE_ATTEMPTS) { writePrefixCache(x.q, { status: 'failed', lastError: String((e && e.message) || e).slice(0, 160) }, { dir, now: now() }); try { fs.unlinkSync(x.file); } catch { /* gone */ } stats.dropped++; } else writeAtomic(x.file, { ...x, file: undefined, attempts, lastError: String((e && e.message) || e).slice(0, 160), lastTriedAt: now() });
           log(`fail ${h} ${now() - t0}ms ${String((e && e.message) || e).slice(0, 80)}`);
           if (e && e.rateLimited) { stats.stopped = 'rate_limited'; return; } // the shared backoff is running: try again next pass
         }
@@ -183,4 +199,4 @@ async function drainPrefixQueue({ fetchText, dir = laneDir(), budgetMs = 30 * 60
 }
 
 module.exports = {
-  LANE_QUERY_MS, CACHE_TTL_MS, MAX_LANE_ATTEMPTS, laneDir, readPrefixCache, writePrefixCache, refusedHosts, addRefusedHost, enqueuePrefix, listQueue, planReview, drainPrefixQueue, MAIN_PREFIX_QUERIES, PREFIX_QUERIES_PER_REVIEW, PREFIX_QUERY_MS, WAYBACK_BUDGET_MS, EXACT_LOOKUPS_PER_REVIEW, isPrefixQuery, queryTarget, queryHost, boundPrefixQuery, exactLookupQueries, queryShareMs };
+  EXACT_QUERY_MS, LANE_QUERIES_PER_REVIEW, REFUSED_HOST_TTL_MS, FAILED_COOLDOWN_MS, LANE_LOCK_STALE_MS, LANE_QUERY_MS, CACHE_TTL_MS, MAX_LANE_ATTEMPTS, laneDir, readPrefixCache, writePrefixCache, refusedHosts, addRefusedHost, enqueuePrefix, listQueue, planReview, drainPrefixQueue, MAIN_PREFIX_QUERIES, PREFIX_QUERIES_PER_REVIEW, PREFIX_QUERY_MS, WAYBACK_BUDGET_MS, EXACT_LOOKUPS_PER_REVIEW, isPrefixQuery, queryTarget, queryHost, boundPrefixQuery, exactLookupQueries, queryShareMs };
