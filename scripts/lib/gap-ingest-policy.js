@@ -363,11 +363,11 @@ function pendingUrlDateIndex(reviewTextsDir, normalize) {
         const d = JSON.parse(fs.readFileSync(path.join(root, sid, f), 'utf8'));
         if (!d || !d.url) continue;
         const m = /article published (\d{4}-\d{2}-\d{2})/.exec(String(d.promoteSkippedReason || ''));
-        // Trusted dates only: the write guard's date_implausible park (same rule as the same-show scan)
-        // or the promote step's own "article published" note. Latest date wins per URL, so one in-run
-        // copy keeps the URL a live gap instead of a prior-run row.
-        const date = (d.pendingReason === 'date_implausible' && d.publishDate) || (m && m[1]);
-        if (!date) continue;
+        // Only a date the promote step itself settled as outside every production window
+        // (promoteSettled 'outside-all', note "article published YYYY-MM-DD"). A bare publishDate
+        // from another show's park is not trusted here (BRO-8440 reviews). Latest date wins per URL.
+        if (!m || d.promoteSettled !== 'outside-all') continue;
+        const date = m[1];
         const key = normalize(d.url);
         const prev = map.get(key);
         if (!prev || String(date) > String(prev)) map.set(key, date);
@@ -376,6 +376,14 @@ function pendingUrlDateIndex(reviewTextsDir, normalize) {
   }
   _pendingDateIndex = { dir: reviewTextsDir, map };
   return map;
+}
+// BRO-8440: true when the date is more than PRESS_NIGHT_CLUSTER_MAX_DAYS before this show's run: the
+// earlier production by construction, so the press-night cluster guard (which needs the whole
+// pending population) cannot apply and no cross-show evidence is needed to run it.
+function isFarBeforeRun(date, show) {
+  const t = toDateMs(date);
+  const start = toDateMs((show && (show.previewsStartDate || show.openingDate)) || '');
+  return Number.isFinite(t) && Number.isFinite(start) && start - t > PRESS_NIGHT_CLUSTER_MAX_DAYS * 86400000;
 }
 function resetPendingUrlDateIndex() { _pendingDateIndex = null; }
 
@@ -507,4 +515,4 @@ function orderIngestCandidates(rows, priorIngestResults = [], priorSkippedByCap 
     .sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.i - b.i).map(x => x.m);
 }
 
-module.exports = { pendingUrlDateIndex, resetPendingUrlDateIndex, isUrlDatedPathBeforeRun, tagUrlYearPriorRuns, articleRunIdentity, ingestBlockReason, isUrlYearOutOfWindow, isUrlMonthBeforeRun, showScoreUrlBlockReason, isShowScoreTileDateOutOfRun, partitionShowScoreReviews, isPublishDateBeforeRun, pendingPriorRunUrls, quarantinedPriorRunDate, oldProductionRefusalDate, flaggedFilePriorRunDate, isRoundupSelfCitation, orderIngestCandidates };
+module.exports = { isFarBeforeRun, pendingUrlDateIndex, resetPendingUrlDateIndex, isUrlDatedPathBeforeRun, tagUrlYearPriorRuns, articleRunIdentity, ingestBlockReason, isUrlYearOutOfWindow, isUrlMonthBeforeRun, showScoreUrlBlockReason, isShowScoreTileDateOutOfRun, partitionShowScoreReviews, isPublishDateBeforeRun, pendingPriorRunUrls, quarantinedPriorRunDate, oldProductionRefusalDate, flaggedFilePriorRunDate, isRoundupSelfCitation, orderIngestCandidates };
