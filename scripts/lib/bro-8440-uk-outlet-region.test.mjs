@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: reads data/outlet-registry.json (core data the bots edit). Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101).
 // BRO-8440: registered UK outlets with no `region` fell through the cross-market
 // guard as "US outlet", so real Polka Peter Pan / fringe reviews were excluded
 // as wrongProduction. Pins the registry regions and the guard outcome.
