@@ -20,9 +20,9 @@ const { JSDOM } = require('jsdom');
 const { makeArchiveCountGuard } = require('./lib/archive-cache-guard');
 
 // Paths
-const SHOWS_PATH = path.join(__dirname, '../data/shows.json');
+const SHOWS_PATH = process.env.AGG_TRUTH_SHOWS_PATH || path.join(__dirname, '../data/shows.json');
 const REVIEW_TEXTS_DIR = path.join(__dirname, '../data/review-texts');
-const SHOW_SCORE_ARCHIVE = path.join(__dirname, '../data/aggregator-archive/show-score');
+const SHOW_SCORE_ARCHIVE = process.env.SHOW_SCORE_ARCHIVE_DIR || path.join(__dirname, '../data/aggregator-archive/show-score');
 const DTLI_ARCHIVE = path.join(__dirname, '../data/aggregator-archive/dtli');
 const BWW_ARCHIVE = path.join(__dirname, '../data/aggregator-archive/bww-roundups');
 const OUTPUT_PATH = path.join(__dirname, '../data/aggregator-truth.json');
@@ -74,6 +74,47 @@ function countLocalReviews(showId) {
 }
 
 /**
+ * Count Show Score critic tiles that review a DIFFERENT production than this
+ * one. Show Score keeps one page per title and labels other runs' reviews
+ * "For a previous production". A labelled tile counts as another run when it
+ * is dated more than 90 days before this show's opening, or more than 90 days
+ * after its closing (an old archive saved after a revival: Betrayal 2013 page
+ * carries a 2019 review). Labelled tiles dated inside the run stay counted
+ * (Henry IV 2015's own 2015 reviews). No opening date, or an unparseable tile
+ * date: the tile stays counted (never drop a review on a guess).
+ * Returns { count, tiles } where tiles is the number of critic tiles seen.
+ */
+const PREV_PRODUCTION_GRACE_MS = 90 * 24 * 60 * 60 * 1000;
+const CRITIC_TILE_RE = /class="[^"]*\breview-tile-v2\s+-critic\b[^"]*"/;
+function countShowScorePreviousProduction(html, openingDate, closingDate) {
+  const chunks = String(html || '').split(CRITIC_TILE_RE).slice(1);
+  const openMs = openingDate ? Date.parse(openingDate) : NaN;
+  const closeMs = closingDate ? Date.parse(closingDate) : NaN;
+  let count = 0;
+  for (const chunk of chunks) {
+    // Bound the chunk to this tile: stop at the next tile of any kind (the
+    // last critic tile would otherwise run on into member reviews).
+    const tile = chunk.split(/class="[^"]*\breview-tile-v2\s/)[0];
+    if (!/For a previous production/i.test(tile)) continue;
+    if (Number.isNaN(openMs)) continue;
+    const m = tile.match(/review-tile-v2__date">\s*([A-Za-z]+ \d{1,2})(?:st|nd|rd|th)?,? (\d{4})/);
+    const tileMs = m ? Date.parse(`${m[1]}, ${m[2]}`) : NaN;
+    if (Number.isNaN(tileMs)) continue;
+    const before = tileMs < openMs - PREV_PRODUCTION_GRACE_MS;
+    const after = !Number.isNaN(closeMs) && tileMs > closeMs + PREV_PRODUCTION_GRACE_MS;
+    if (before || after) count++;
+  }
+  return { count, tiles: chunks.length };
+}
+
+let showDates = null;
+function showDatesFor(showId) {
+  if (!showDates) showDates = new Map(loadShows().map(s => [s.id, s]));
+  const s = showDates.get(showId);
+  return s ? { openingDate: s.openingDate || null, closingDate: s.closingDate || null } : {};
+}
+
+/**
  * Extract review count from Show Score archived HTML
  *
  * Show Score displays "Critic Reviews (N)" in the page and also has
@@ -104,14 +145,29 @@ function extractShowScoreCount(showId) {
       }
     }
 
+    // Show Score lists reviews of earlier runs on a returning show's page and
+    // labels each one "For a previous production". Those are not reviews of
+    // this production, so they must not count toward the expected total
+    // (The Dead, 1904 (2026): heading said 21, all 21 were 2016-2024 runs).
+    const dates = showDatesFor(showId);
+    const prev = countShowScorePreviousProduction(html, dates.openingDate, dates.closingDate);
+    const previousProduction = prev.count;
+
     // Method 1: Extract from "Critic Reviews (N)" heading
     const headingMatch = html.match(/Critic Reviews\s*\((\d+)\)/);
     if (headingMatch) {
-      return {
-        reviewCount: parseInt(headingMatch[1], 10),
+      const result = {
+        reviewCount: Math.max(0, parseInt(headingMatch[1], 10) - previousProduction),
         hasArchive: true,
         method: 'heading'
       };
+      if (previousProduction > 0) {
+        result.previousProductionExcluded = previousProduction;
+        // Heading counts tiles the archive did not save; labelled ones among
+        // those cannot be seen, so the exclusion is a lower bound.
+        if (parseInt(headingMatch[1], 10) > prev.tiles) result.previousProductionPartial = true;
+      }
+      return result;
     }
 
     // Method 2: Count review tiles
@@ -120,11 +176,13 @@ function extractShowScoreCount(showId) {
     const reviewTiles = doc.querySelectorAll('.review-tile-v2.-critic');
 
     if (reviewTiles.length > 0) {
-      return {
-        reviewCount: reviewTiles.length,
+      const result = {
+        reviewCount: Math.max(0, reviewTiles.length - previousProduction),
         hasArchive: true,
         method: 'tiles'
       };
+      if (previousProduction > 0) result.previousProductionExcluded = previousProduction;
+      return result;
     }
 
     return { reviewCount: 0, hasArchive: true, method: 'none-found' };
@@ -409,7 +467,9 @@ function main() {
         hasArchive: showScore.hasArchive,
         ...(showScore.method && { method: showScore.method }),
         ...(showScore.breakdown && { breakdown: showScore.breakdown }),
-        ...(showScore.error && { error: showScore.error })
+        ...(showScore.error && { error: showScore.error }),
+        ...(showScore.previousProductionExcluded && { previousProductionExcluded: showScore.previousProductionExcluded }),
+        ...(showScore.previousProductionPartial && { previousProductionPartial: true })
       },
       dtli: {
         reviewCount: dtli.reviewCount,
@@ -496,7 +556,7 @@ function main() {
 }
 
 // Export counting functions for reuse by audit-aggregator-coverage.js
-module.exports = { extractShowScoreCount, extractDTLICount, extractBWWCount };
+module.exports = { countShowScorePreviousProduction, extractShowScoreCount, extractDTLICount, extractBWWCount };
 
 // Run main only when executed directly (not imported)
 if (require.main === module) {
