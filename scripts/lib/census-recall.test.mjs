@@ -521,7 +521,9 @@ test('BRO-8829: replaying the real ledger never warns while combined recall hold
     if (typeof latest.combinedRecall !== 'number' || latest.combinedRecall < 0.7) continue;
     const r = detectRecallRegression(all.slice(0, n));
     judged += 1;
-    const live = (r.regressions || []).filter(x => x.current !== null && x.current > 0.02);
+    // A dip that persisted from the previous run is a trend and may warn (2026-11-09 scoped).
+    const live = (r.regressions || []).filter(x => x.current !== null && x.current > 0.02
+      && !((all[n - 2].families || {})[x.arm] <= x.baseline - 0.15));
     assert.deepEqual(live, [], `${latest.date}: ${r.reason}`);
   }
   assert.ok(judged >= 5, 'ledger replay judged too few weeks to guard anything');
@@ -541,4 +543,11 @@ test('BRO-8829: slow-drift on an arm whose latest value is 0 is dead, not a dip'
   const hist = Array.from({ length: 12 }, (_, k) => wk(`2026-06-${10 + k}`, 0.4));
   const r = detectRecallRegression([...hist, wk('2026-07-01', 0.3), wk('2026-07-08', 0)]);
   assert.equal(r.verdict, 'regressed', r.reason);
+});
+
+test('BRO-8829: a family dip that persists a second run warns even while combined recall holds', () => {
+  const wk = (date, naive) => ({ date, families: { naive }, shows: 5, truthUrls: 50, familyYield: { naive: naive * 10 }, combinedRecall: 0.9 });
+  const hist = Array.from({ length: 10 }, (_, k) => wk(`2026-06-${10 + k}`, 0.4));
+  assert.equal(detectRecallRegression([...hist, wk('2026-07-01', 0.1)]).verdict, 'ok');
+  assert.equal(detectRecallRegression([...hist, wk('2026-07-01', 0.1), wk('2026-07-08', 0.1)]).verdict, 'regressed');
 });

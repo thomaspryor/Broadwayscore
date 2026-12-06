@@ -520,7 +520,12 @@ function detectRecallRegression(entries, opts = {}) {
       for (const r of regressions.splice(0)) {
         const raw = (latest[r.level] || {})[r.arm];
         const dead = r.current === null || typeof raw !== 'number' || raw <= cfg.collapseRecall;
-        (dead || r.level !== 'families' ? regressions : dips).push(r);
+        // Persistence: a family already below its baseline on the previous run too is
+        // a trend, not one noisy 5-show sample, so it warns even if pooled recall holds.
+        const prevRun = history[history.length - 1];
+        const prevVal = prevRun && !(prevRun.unavailableArms || []).includes(r.arm) ? (prevRun[r.level] || {})[r.arm] : undefined;
+        const persisted = typeof prevVal === 'number' && r.baseline - prevVal >= cfg.dropThreshold;
+        (dead || persisted || r.level !== 'families' ? regressions : dips).push(r);
       }
     }
   }

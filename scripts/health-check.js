@@ -2041,9 +2041,10 @@ function censusRecallResult(data, opts = {}) {
         : 'Needs more weekly runs on record before a drop can be detected.',
     };
   }
+  const dipNote = (data.dips || []).length ? `; one-week dip (not confirmed by overall recall): ${(data.dips || []).map(d => SEARCH_METHOD_LABELS[d.arm] || d.arm).join(', ')}` : '';
   return {
     name, status: 'pass',
-    message: `${summary || 'no search methods recorded'} — ${scope}; ${data.comparedArms ?? 0} search method(s) steady vs recent weeks (${formatAge(age)} ago)`,
+    message: `${summary || 'no search methods recorded'} — ${scope}; ${data.comparedArms ?? 0} search method(s) steady vs recent weeks (${formatAge(age)} ago)${dipNote}`,
   };
 }
 
