@@ -26,6 +26,18 @@ const isPlaceholder = (text) => /^\s*–\s*$/.test(text) && (text === '–' || t
 // A find-and-replace that eats an ampersand leaves text like "navigateapos;ll".
 const BROKEN_ENTITY = /(?<![&\w])\w+(?:apos|quot|amp|mdash);|[A-Za-z](?:apos|quot);/;
 
+// A dash that is the whole text of an aria-hidden element (the mark before a review attribution) is decoration that screen readers skip, not copy (BRO-7709). Dashes inside real sentences still fail, hidden or not.
+const DASH_ONLY = /^\s*(?:—|&mdash;|&#8212;|&#x2014;)\s*$/i;
+function isHiddenDecorativeDash(node) {
+  if (!ts.isJsxText(node) || !DASH_ONLY.test(node.text) || !node.parent || !ts.isJsxElement(node.parent)) return false;
+  return node.parent.openingElement.attributes.properties.some((a) => {
+    if (!ts.isJsxAttribute(a) || a.name.text !== 'aria-hidden' || !a.initializer) return false;
+    const v = a.initializer;
+    return (ts.isStringLiteral(v) && v.text === 'true')
+      || (ts.isJsxExpression(v) && v.expression && v.expression.kind === ts.SyntaxKind.TrueKeyword);
+  });
+}
+
 function isConsoleArg(node) {
   for (let p = node.parent; p; p = p.parent) {
     if (ts.isCallExpression(p)) {
@@ -45,7 +57,7 @@ function copyViolationsIn(file, root = process.cwd()) {
       || ts.isTemplateMiddle(node) || ts.isTemplateTail(node) || ts.isJsxText(node);
     if (literal && (EM_DASH.test(node.text) || BANNED_PHRASES.test(node.text) || BROKEN_ENTITY.test(node.text)
       || (!ts.isTemplateMiddle(node) && !ts.isTemplateTail(node) && !ts.isTemplateHead(node) && !ts.isNoSubstitutionTemplateLiteral(node)
-        && SPACED_EN_DASH.test(node.text) && !isPlaceholder(node.text))) && !isConsoleArg(node)) {
+        && SPACED_EN_DASH.test(node.text) && !isPlaceholder(node.text))) && !isConsoleArg(node) && !isHiddenDecorativeDash(node)) {
       const { line } = src.getLineAndCharacterOfPosition(node.getStart(src));
       hits.push(`${path.relative(root, file)}:${line + 1}: ${node.text.trim().replace(/\s+/g, ' ').slice(0, 90)}`);
     }

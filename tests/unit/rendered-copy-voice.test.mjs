@@ -45,8 +45,12 @@ test('the scanner flags rendered strings but not comments or console output', (t
     "const k = '–';",
     'const h = <p>You&apos;ll be fine, they&apos;re here</p>;',
     'const i = <p>YouYou&apos;ll navigateapos;ll move</p>;',
+    // BRO-7709: a dash that is only a hidden attribution mark is decoration, not copy.
+    'const l = <span aria-hidden="true">&mdash; </span>;',
+    'const m = <span>&mdash; </span>;',
+    'const n = <span aria-hidden="true">Bad &mdash; copy</span>;',
   ].join('\n'));
-  assert.deepEqual(copyViolationsIn(tmp, dir).map((h) => h.split(':')[1]), ['2', '3', '4', '6', '7', '8', '10', '13']);
+  assert.deepEqual(copyViolationsIn(tmp, dir).map((h) => h.split(':')[1]), ['2', '3', '4', '6', '7', '8', '10', '13', '15', '16']);
 });
 
 test('on-screen copy in src/app, src/components, src/config and src/lib follows the voice rules', () => {
