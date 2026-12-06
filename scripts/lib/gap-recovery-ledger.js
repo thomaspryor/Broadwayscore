@@ -446,6 +446,20 @@ function tierImproved(priorTier, newTier) {
 // re-flagging a paid rescore each cycle. The newer writer's text stands; the
 // same strategy is not retried at that url (other strategies still are).
 const SUPERSEDED_REASON = 'recovered_text_superseded';
+// BRO-8841: the recovered file is gone from the review-texts tree (and no rename
+// was found): a dedupe/merge, wrong-production cleanup or ownership gate removed
+// it on purpose. Reopened like any loss, but it is not "recovered text lost".
+const REMOVED_REASON = 'recovered_file_removed';
+/**
+ * Re-label 'recovered_file_unreadable' reopens whose file no longer exists.
+ * Pure apart from `fileExists(reviewKey)`. Mutates and returns `reopen`.
+ */
+function markRemovedReopens(reopen, fileExists) {
+  for (const r of reopen || []) {
+    if (r && r.reason === 'recovered_file_unreadable' && !fileExists(r.reviewKey)) r.reason = REMOVED_REASON;
+  }
+  return reopen;
+}
 const LOST_REASON = 'recovered_text_lost';
 // Lost reopens of a REFETCH_FREE recovery at one url before REFETCH_FREE stops there.
 const LOST_LOOP_AT = 2;
@@ -705,6 +719,8 @@ module.exports = {
   reconcileRecovered,
   supersededByLaterFetch,
   SUPERSEDED_REASON,
+  REMOVED_REASON,
+  markRemovedReopens,
   LOST_REASON,
   LOST_LOOP_AT,
 };

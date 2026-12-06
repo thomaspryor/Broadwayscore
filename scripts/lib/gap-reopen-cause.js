@@ -21,7 +21,7 @@
 // The pure text rules live in recovered-text-rules.js (no dependencies), so
 // the write chokepoint can use them without pulling this module's ledger graph
 // into everything that writes a review (BRO-8646).
-const { INTACT_RATIO, SAME_URL_FREE_MIN_RATIO, isRecoveredText, recoveredTextDowngrade, deliberateTrimMarker } = require('./recovered-text-rules');
+const { judgedWrongPage, INTACT_RATIO, SAME_URL_FREE_MIN_RATIO, isRecoveredText, recoveredTextDowngrade, deliberateTrimMarker } = require('./recovered-text-rules');
 const textLen = (review) => (review && typeof review.fullText === 'string' ? review.fullText.trim().length : 0);
 
 /** Latest 'recovered' row per review key at or before each reopen. */
@@ -119,7 +119,7 @@ function planRestores(rows, { readCurrent, readBlob }) {
     if (deliberateTrimMarker(current)) continue; // cut on purpose (joint split, isolated column)
     if (REJECTION_FIELDS.some((f) => current[f] != null && current[f] !== false && current[f] !== '')) continue; // judged since: never undo a verdict
     const cv = current.contentVerification;
-    if (cv && (cv.wrongArticle || cv.wrongProduction || cv.isValid === false)) continue;
+    if (judgedWrongPage(cv)) continue; // BRO-8841: a truncation-only verdict on the current text does not block a restore
     if (current.manualContentTier === 'complete' || current.manualReview || current.humanReviewText) continue; // hand-supplied text wins
     if (!String(current.fullText || '').trim()) continue; // emptied on purpose (quarantine); the push restore owns blanks
     const recovered = readBlob(rec.pushedBlob);

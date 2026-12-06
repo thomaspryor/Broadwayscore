@@ -28,7 +28,7 @@
  * named shrink from a silent one.
  * All functions are pure.
  */
-const { recoveredTextDowngrade, isRecoveredText, deliberateTrimMarker } = require('./recovered-text-rules');
+const { judgedWrongPage, recoveredTextDowngrade, isRecoveredText, deliberateTrimMarker } = require('./recovered-text-rules');
 
 // Below this the stored body is too short for the shrink to be a lost review.
 const MIN_PROTECTED_CHARS = 1000;
@@ -98,8 +98,7 @@ function sameUrl(existing, incoming) {
 
 function storedTextJudgedWrong(existing) {
   if (existing.needsRefetch === true || existing.wrongArticle === true || existing.contentTier === 'invalid') return true;
-  const cv = existing.contentVerification;
-  return !!(cv && (cv.wrongArticle || cv.isValid === false));
+  return judgedWrongPage(existing.contentVerification); // BRO-8841: truncation-only verdicts do not unlock a shrink
 }
 
 // Fields a deliberate text cut sets: gap-reopen-cause's trim markers plus the

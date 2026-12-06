@@ -11,6 +11,7 @@
  *                      naming the holder (pid + command).
  *   pending_push_stuck_files  recovered texts still not uploaded > 24h after the next run's retry.
  *   plist_drift        the env launchd gave this run differs from the repo plist.
+ *   browser_launch_failed  every browser attempt failed to launch the browser program (BRO-8841)
  *   browser_login_needed   the browser route could not start on a scheduled night (no logged-in
  *                      session); once per streak, not every night.
  *
@@ -173,15 +174,22 @@ function browserUnavailableCount(row) {
 }
 
 /** {blocked, count}: the run's browser gate was shut (row.browserGate) or attempts recorded browser_unavailable. */
+const gateShut = (row) => !!(row && row.browserGate);
+
 function browserBlocked(row) {
   const gate = !!(row && row.browserGate);
   const o = ((row && row.byStrategy) || {}).BROWSER_SESSION;
   let n = 0;
+  let launch = 0;
   for (const [k, v] of Object.entries((o && o.outcomes) || {})) {
     // cookie_renew_lock_held is another process renewing cookies for a moment, not a missing session.
-    if (k.startsWith('browser_unavailable') && !k.includes('cookie_renew_lock_held')) n += Number(v) || 0;
+    if (k.startsWith('browser_unavailable') && !k.includes('cookie_renew_lock_held')) {
+      n += Number(v) || 0;
+      // BRO-8841: the browser program itself would not start (missing install), not a login problem.
+      if (k.includes('launch_failed')) launch += Number(v) || 0;
+    }
   }
-  return { blocked: gate || n > 0, count: n };
+  return { blocked: gate || n > 0, count: n, launchFailed: launch };
 }
 
 /**
@@ -198,6 +206,9 @@ function browserLoginAlert(rows) {
   if (!b.blocked) return null;
   if (runs.length > 1 && browserBlocked(runs[runs.length - 2]).blocked) return null;
   const n = b.count;
+  if (!gateShut(last) && n > 0 && b.launchFailed === n) {
+    return { key: 'browser_launch_failed', text: `the browser program on the Mac would not start, so ${fmt(n)} subscriber review${n === 1 ? '' : 's'} could not be tried tonight; the next run reinstalls it on its own (shown once until it recovers)` };
+  }
   return { key: 'browser_login_needed', text: `the Mac needs a logged-in session for the browser route${n ? `: ${fmt(n)} subscriber review${n === 1 ? '' : 's'} could not be tried tonight` : ', so tonight no subscriber review could be tried'} (shown once until it recovers)` };
 }
 

@@ -29,6 +29,23 @@ function isRecoveredText(review) {
 }
 
 /**
+ * Was the stored text judged to be the wrong page (a different article,
+ * production or show, film/TV, a round-up)? A verdict whose only complaint is
+ * that the right article is cut short (isValid:false + truncated:true) is not:
+ * a shorter re-fetch of a truncated article is worse, never a fix. BRO-8841:
+ * a 461-word Wayback recovery the LLM called truncated was overwritten by the
+ * 250-word teaser it replaced, because isValid:false alone unlocked the shrink.
+ * @param {object|null|undefined} cv contentVerification
+ */
+function judgedWrongPage(cv) {
+  if (!cv || typeof cv !== 'object') return false;
+  if (cv.wrongArticle || cv.wrongProduction || cv.wrongShow || cv.isFilmTv || cv.isRoundupArticle) return true;
+  if (cv.isValid !== false) return false;
+  const notAReview = cv.articleType && cv.articleType !== 'review';
+  return !(cv.truncated === true && !notAReview);
+}
+
+/**
  * Should a collector write of `newText` be refused because it would replace a
  * recovered text with a materially shorter one? A refetch that is meant to
  * replace the stored body (forced wrong-page refetch, URL correction, stored
@@ -42,8 +59,7 @@ function recoveredTextDowngrade(existing, newText, opts = {}) {
   if (!isRecoveredText(existing)) return { skip: false, reason: null };
   if (opts.forced || opts.urlCorrected || opts.differentUrl) return { skip: false, reason: null };
   if (existing.needsRefetch === true) return { skip: false, reason: null };
-  const cv = existing.contentVerification;
-  if (cv && (cv.wrongArticle || cv.isValid === false)) return { skip: false, reason: null };
+  if (judgedWrongPage(existing.contentVerification)) return { skip: false, reason: null };
   const have = textLen(existing);
   const got = typeof newText === 'string' ? newText.trim().length : 0;
   const sameUrlFree = SAME_URL_FREE_RE.test(String(existing.sourceMethod || existing.fetchMethod || ''));
@@ -73,4 +89,4 @@ function deliberateTrimMarker(review) {
   return null;
 }
 
-module.exports = { INTACT_RATIO, SAME_URL_FREE_MIN_RATIO, SUPERSEDE_MIN_CHARS, textLen, isRecoveredText, recoveredTextDowngrade, deliberateTrimMarker };
+module.exports = { judgedWrongPage, INTACT_RATIO, SAME_URL_FREE_MIN_RATIO, SUPERSEDE_MIN_CHARS, textLen, isRecoveredText, recoveredTextDowngrade, deliberateTrimMarker };

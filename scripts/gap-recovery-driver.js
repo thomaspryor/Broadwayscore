@@ -277,7 +277,7 @@ let DRY_WORK_ORDER = null;
 let PLAN_TERMINAL = null;
 const STALE_PINS = [];
 let RUN_LEDGER = null; // set in main(); a live manual run publishes it at exit
-const SUMMARY = { mode: null, attempted: 0, accepted: 0, landed: 0, byStrategy: {}, ceilingHit: false, timeBudgetHit: false, pushFailed: false, authFailedOutlets: [], authOkOutlets: [], reopened: 0, superseded: 0, error: null };
+const SUMMARY = { mode: null, attempted: 0, accepted: 0, landed: 0, byStrategy: {}, ceilingHit: false, timeBudgetHit: false, pushFailed: false, authFailedOutlets: [], authOkOutlets: [], reopened: 0, superseded: 0, removed: 0, error: null };
 function writeSummary() {
   const summaryFile = arg('summary');
   if (!summaryFile) return;
@@ -302,6 +302,7 @@ function takeRunLock(label) {
 async function runReconcile({ dir, ledgerPath }) {
   const rows = L.readRows(ledgerPath);
   let reopen = L.reconcileRecovered(rows, (key, row) => L.readReviewFollowingRename(dir, key, row));
+  L.markRemovedReopens(reopen, (key) => fs.existsSync(path.join(dir, key))); // BRO-8841
   // BRO-8632: another machine (CI's Wayback job) may have landed the text since
   // this clone last pulled. 8 of 22 'lost' reopens on 2026-11-30 were this:
   // re-read each candidate from origin/main and keep only real losses.
@@ -357,6 +358,7 @@ async function runReconcile({ dir, ledgerPath }) {
   SUMMARY.mode = 'reconcile';
   SUMMARY.reopened = reopen.length;
   SUMMARY.superseded = reopen.filter((r) => r.reason === L.SUPERSEDED_REASON).length;
+  SUMMARY.removed = reopen.filter((r) => r.reason === L.REMOVED_REASON).length; // BRO-8841
   return reopen;
 }
 

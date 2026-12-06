@@ -30,4 +30,32 @@ function launchExtras(chromium) {
   return exe ? { executablePath: exe } : {};
 }
 
-module.exports = { launchExtras, pickExecutable, CLOUD_CHROMIUM };
+/**
+ * Pure (BRO-8841): should we install Playwright's own chromium before launching?
+ * Only when its pinned build is missing, there is no cloud fallback binary, and
+ * we are on a Mac (the gap-recovery nightly's browser route). The 2026-12-06
+ * nightly lost 4 subscriber reviews to "Executable doesn't exist ...
+ * chromium-1234": a playwright bump moved the pinned build and nothing
+ * installed it. CI installs browsers in its own setup step and cloud has the
+ * image binary, so neither ever installs here.
+ */
+function needsBrowserInstall({ bundled, exists, platform, fallback = CLOUD_CHROMIUM, env = {} }) {
+  if (platform !== 'darwin' || env.CI || env.PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD) return false;
+  if (!bundled || exists(bundled)) return false;
+  return !exists(fallback);
+}
+
+let installTried = false;
+/** Install the pinned chromium once per process when needsBrowserInstall says so. */
+function ensureBundledChromium(chromium, { run = require('child_process').spawnSync, log = console.log } = {}) {
+  let bundled = null;
+  try { bundled = chromium && chromium.executablePath(); } catch { /* unresolvable */ }
+  if (installTried || !needsBrowserInstall({ bundled, exists: (p) => fs.existsSync(p), platform: process.platform, env: process.env })) return { installed: false };
+  installTried = true;
+  log(`  -> Playwright chromium missing (${bundled}); installing it once (BRO-8841)`);
+  const r = run('npx', ['playwright', 'install', 'chromium'], { stdio: 'inherit', timeout: 10 * 60 * 1000 });
+  const ok = r && r.status === 0 && fs.existsSync(bundled);
+  return { installed: ok, reason: ok ? null : `install exit ${r && r.status}` };
+}
+
+module.exports = { launchExtras, pickExecutable, needsBrowserInstall, ensureBundledChromium, CLOUD_CHROMIUM };

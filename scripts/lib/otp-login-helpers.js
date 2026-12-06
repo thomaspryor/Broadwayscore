@@ -47,8 +47,16 @@ async function launchOtpBrowser(profileDir, { headless = false, userAgent } = {}
     console.log('  -> using installed Google Chrome (channel: chrome)');
     return context;
   } catch (err) {
-    console.log(`  -> real Chrome unavailable (${err.message.split('\n')[0]}); falling back to bundled chromium`);
-    return chromium.launchPersistentContext(profileDir, { ...launchOpts, ...require('./playwright-exe').launchExtras(chromium) });
+    const chromeErr = err.message.split('\n')[0];
+    console.log(`  -> real Chrome unavailable (${chromeErr}); falling back to bundled chromium`);
+    const pw = require('./playwright-exe');
+    pw.ensureBundledChromium(chromium); // BRO-8841: a missing pinned build installs itself on the Mac
+    try {
+      return await chromium.launchPersistentContext(profileDir, { ...launchOpts, ...pw.launchExtras(chromium) });
+    } catch (e2) {
+      // Keep both causes: the ledger records only this message.
+      throw new Error(`${e2.message.split('\n')[0]} (real Chrome: ${chromeErr})`);
+    }
   }
 }
 

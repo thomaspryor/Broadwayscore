@@ -31,10 +31,17 @@ function isMostlyAnswered(err) { const m = PARTIAL_RE.exec(String(err || '')); r
 // A true outage still alerts: the failure that opens the breaker and every failed probe are written as
 // '[index_down_this_run] <METHOD> <message>' (gap-url-find.js indexDownLabel), which this anchored match leaves counted as errored.
 const isBreakerSkip = (err) => String(err || '') === 'index_down_this_run'; // = gap-url-find INDEX_SKIP_LABEL (this file has no requires)
-function urlFindMethodErrorRates(rows, { nowMs = Date.now(), hours = 24, threshold = 0.5, minRuns = 5 } = {}) {
+// BRO-8841: a 24h window lets a fixed route keep alerting all day on failures from before the fix
+// (COMMON_CRAWL 1835/2304 on 2026-12-06: 1556 of them from one pre-fix afternoon, ~90% answering since).
+// A method alerts only when its latest RECENT_RUNS runs fail too. A 'blocking us' style label needs most
+// failed runs to carry that class; a minority class never names the problem.
+const RECENT_RUNS = 50;
+const TIME_BUDGET_RE = /\bmethod_time_budget\b/;
+function urlFindMethodErrorRates(rows, { nowMs = Date.now(), hours = 24, threshold = 0.5, minRuns = 5, recentRuns = RECENT_RUNS } = {}) {
   const since = nowMs - hours * 3600000;
   const by = {};
-  for (const r of rows || []) {
+  const ordered = (rows || []).filter((r) => r && r.strategy === 'URL_FIND').sort((a, b) => String(a.ts || '').localeCompare(String(b.ts || '')));
+  for (const r of ordered) {
     if (!r || r.strategy !== 'URL_FIND') continue;
     const t = Date.parse(r.ts || '');
     if (!Number.isFinite(t) || t < since) continue;
@@ -46,15 +53,29 @@ function urlFindMethodErrorRates(rows, { nowMs = Date.now(), hours = 24, thresho
       const failed = METHOD_FAIL_STATUS.has(st) || (errs[m] && !METHOD_DONE.has(st));
       if (failed && isBreakerSkip(errs[m])) { b.breakerSkipped++; continue; }
       b.runs++;
+      (b.seq || (b.seq = [])).push(0);
       if (failed && st !== 'archive_auth_required' && st !== 'index_ip_blocked' && isMostlyAnswered(errs[m])) { b.partial++; continue; }
-      if (failed) { b.errored++; if (st === 'archive_auth_required' || st === 'index_ip_blocked' || /^(archive_auth_required|index_ip_blocked)/.test(String(errs[m] || ''))) b.blocked = (b.blocked || 0) + 1; b.lastError = errs[m] || st;
+      if (failed) { b.errored++; b.seq[b.seq.length - 1] = 1; if (TIME_BUDGET_RE.test(String(errs[m] || ''))) b.timeBudget = (b.timeBudget || 0) + 1; if (st === 'archive_auth_required' || st === 'index_ip_blocked' || /^(archive_auth_required|index_ip_blocked)/.test(String(errs[m] || ''))) b.blocked = (b.blocked || 0) + 1; b.lastError = errs[m] || st;
         const fc = FC.failureClassFromError(errs[m] || st); if (fc) b.classes[fc] = (b.classes[fc] || 0) + 1; }
     }
   }
   // BRO-8810: the dominant failure class names the problem. 'down' only when no class was seen (unconfirmed) or the
   // second IP failed too; owner text says "blocking us" / "needs login" otherwise.
   const dominant = (c) => Object.entries(c).sort((a, b) => b[1] - a[1])[0];
-  return Object.values(by).map((b) => { const d = dominant(b.classes); return { ...b, rate: b.runs ? b.errored / b.runs : 0, failureClass: d ? d[0] : null, failureLabel: d ? FC.labelFor(d[0]) : null }; })
+  const label = (b) => {
+    const d = dominant(b.classes);
+    if (d && d[1] * 2 > b.errored) return { failureClass: d[0], failureLabel: FC.labelFor(d[0]) };
+    if ((b.timeBudget || 0) * 2 > b.errored) return { failureClass: 'time_budget', failureLabel: 'running out of time' };
+    return { failureClass: null, failureLabel: null };
+  };
+  return Object.values(by).map((b) => {
+    const { seq = [], ...rest } = b;
+    const tail = seq.slice(-recentRuns);
+    const recentErrored = tail.reduce((n, x) => n + x, 0);
+    return { ...rest, ...label(b), rate: b.runs ? b.errored / b.runs : 0, recentRuns: tail.length, recentErrored, recentRate: tail.length ? recentErrored / tail.length : 0 };
+  })
+    // BRO-8841: a method whose latest runs mostly answer is recovering or fixed: no alert from older failures.
+    .filter((b) => b.recentRuns < minRuns || b.recentRate > threshold || b.blocked >= minRuns && b.recentErrored >= minRuns)
     // The 403 is per publisher, so a typed block can sit under 50% across all hosts: any 5+ typed blocks a day alert too.
     // A short dead-index run writes few real rows (opener + a probe per cool-down) but many skips: skips alongside
     // all-failed real lookups prove the outage, so they stand in for the missing runs (reviewer finding, BRO-8542).
@@ -62,4 +83,4 @@ function urlFindMethodErrorRates(rows, { nowMs = Date.now(), hours = 24, thresho
 }
 
 
-module.exports = { urlFindMethodErrorRates, isBreakerSkip, METHOD_FAIL_STATUS, isMostlyAnswered };
+module.exports = { RECENT_RUNS, urlFindMethodErrorRates, isBreakerSkip, METHOD_FAIL_STATUS, isMostlyAnswered };

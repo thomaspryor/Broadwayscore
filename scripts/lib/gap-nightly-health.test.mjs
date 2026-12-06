@@ -286,3 +286,18 @@ test('codex review: old busy streak does not mask a later outage; manual credit 
   ];
   assert.ok(stallAlert(credit, at('2026-12-08T07:00:00Z')), 'a week-old manual recovery is no credit');
 });
+
+// BRO-8841: 2026-12-06 nightly, 4 thestage reviews failed with launch_failed (chromium not installed),
+// and the digest told the owner the Mac needed a login.
+test('browser launch failure is not reported as a missing login', () => {
+  const night = (d, extra) => ({ ts: `2026-12-0${d}T06:50:00Z`, runId: `nightly-2026-12-0${d}T0630-1`, status: 'ran', trigger: 'scheduled', ...extra });
+  const up = { byStrategy: { BROWSER_SESSION: { outcomes: { 'pending_push:accepted': 2 } } } };
+  const launch = { byStrategy: { BROWSER_SESSION: { outcomes: { 'browser_unavailable:launch_failed': 4, 'pending_push:accepted': 2 } } } };
+  const a = H.browserLoginAlert([night(4, up), night(5, launch)]);
+  assert.equal(a.key, 'browser_launch_failed');
+  assert.match(a.text, /would not start, so 4 subscriber reviews/);
+  assert.doesNotMatch(a.text, /logged-in/);
+  const mixed = { byStrategy: { BROWSER_SESSION: { outcomes: { 'browser_unavailable:launch_failed': 1, 'browser_unavailable:gui': 3 } } } };
+  assert.equal(H.browserLoginAlert([night(4, up), night(5, mixed)]).key, 'browser_login_needed', 'any login-type failure keeps the login alert');
+  assert.equal(H.browserLoginAlert([night(4, up), night(5, { ...launch, browserGate: 'no_console_session' })]).key, 'browser_login_needed', 'a shut gate is a login problem');
+});

@@ -218,6 +218,7 @@ function main() {
   const recSummary = readJsonSafe(recSum) || {};
   const reopened = recSummary.reopened || 0;
   const superseded = recSummary.superseded || 0;
+  const removed = recSummary.removed || 0; // BRO-8841
 
   let runExit = 0;
   let summary = null;
@@ -269,7 +270,7 @@ function main() {
   // BRO-7171 Stage 4: the owner batch scripts/gap-terminal.js --owner-batch wrote, until answered.
   const ownerBatch = readJsonSafe(path.join(STATE_DIR, 'owner-batch-pending.json'));
   const row = N.buildNightlyRow({
-    ...base, status, summary, counts, reopened, superseded, ledgerRows: L.readRows(runLedger),
+    ...base, status, summary, counts, reopened, superseded, removed, ledgerRows: L.readRows(runLedger),
     driverExit: runExit || recExit, ownerBatch,
   });
   row.urlFindBudget = { serpYield, backlog: urlFindBacklog, recommended: budgetRec.multiplier, why: budgetRec.why, applied: adaptive && budgetRec.multiplier > 1 };

@@ -341,10 +341,11 @@ function decideAlerts({ urlFindStarved = null, authFailedStreak = 0, authOutlets
  * @param {object} a.counts planCounts()
  * @param {number} a.reopened reconcile reopen count
  * @param {number} a.superseded of those, recoveries another writer replaced (no alert)
+ * @param {number} a.removed of those, recovered files removed on purpose (dedupe, wrong production) (no alert, BRO-8841)
  * @param {Array} a.ledgerRows all ledger rows after the run
  * @param {Array} a.prevRows earlier nightly rows
  */
-function buildNightlyRow({ runId, status, summary, counts, reopened = 0, superseded = 0, ledgerRows = [], prevRows = [], ceiling, ceilingAuto = null, ceilingAtMax = false, nowMs = Date.now(), driverExit = 0, ownerBatch = null, trigger = null, busyHolder = null, plistDrift = null }) {
+function buildNightlyRow({ runId, status, summary, counts, reopened = 0, superseded = 0, removed = 0, ledgerRows = [], prevRows = [], ceiling, ceilingAuto = null, ceilingAtMax = false, nowMs = Date.now(), driverExit = 0, ownerBatch = null, trigger = null, busyHolder = null, plistDrift = null }) {
   const s = summary || {};
   // Streaks carry across busy/disabled/dry nights and count failed nights too.
   const base = summary ? lastSummaryRow(prevRows) : null;
@@ -390,6 +391,8 @@ function buildNightlyRow({ runId, status, summary, counts, reopened = 0, superse
     // Of reopened: another writer re-fetched the same url and its newer text
     // stands (gap-recovery-ledger SUPERSEDED_REASON). Not a loss, no alert.
     superseded,
+    // BRO-8841: of reopened: the recovered file was removed on purpose (no alert).
+    removed,
     pendingStuck,
     pendingStuckFiles: stuckKeys.slice(0, 20),
     authFailedStreak,
@@ -418,7 +421,7 @@ function buildNightlyRow({ runId, status, summary, counts, reopened = 0, superse
     urlFindStarved: status === 'ran' ? urlFindStarvedAlert({ planned: row.urlFindPlanned, attempted: ((row.byStrategy || {}).URL_FIND || {}).attempted, ceilingHit: row.ceilingHit, timeBudgetHit: row.timeBudgetHit, stoppedEarly: !!s.killSwitchStop }) : null,
     timeBudgetHit: row.timeBudgetHit, zeroStrategies: row.zeroYieldStrategies,
     authFailedStreak, authOutlets: authFailedOutlets, pendingStuck, pushFailed: row.pushFailed,
-    methodErrorRates: row.urlFindMethodErrors, reopened: Math.max(0, reopened - superseded), ceilingHit: row.ceilingHit, ceiling, ceilingAuto, ceilingAtMax: ceilingAtMax && row.ceilingHit ? ceilingAtMax : false, runFailed, runError: s.error,
+    methodErrorRates: row.urlFindMethodErrors, reopened: Math.max(0, reopened - superseded - removed), ceilingHit: row.ceilingHit, ceiling, ceilingAuto, ceilingAtMax: ceilingAtMax && row.ceilingHit ? ceilingAtMax : false, runFailed, runError: s.error,
   });
   // BRO-8627: 2 nights of nothing recovered (busy/failed/zero) or a stale ledger. Judged on the
   // history including tonight's row; skipped for dry runs and the kill switch (alerts stay []).

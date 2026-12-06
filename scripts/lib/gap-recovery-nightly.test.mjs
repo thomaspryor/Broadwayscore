@@ -155,6 +155,27 @@ test('buildNightlyRow: superseded reopens are recorded but raise no "lost the re
   assert.ok(a && /^2 reviews/.test(a.text), JSON.stringify(some.alerts));
 });
 
+test('buildNightlyRow: reopens of recovered files removed on purpose raise no "lost" alert (BRO-8841)', () => {
+  const summary = { attempted: 1, accepted: 0, landed: 0, byStrategy: {} };
+  const counts = { openTotal: 1, openRecent: 0, needsDecision: 0 };
+  // 2026-12-06: 1 real loss (shorter refetch) + 2 wrong-production files deleted by cleanup.
+  const r = N.buildNightlyRow({ runId: 'r', status: 'ran', summary, counts, reopened: 3, superseded: 0, removed: 2, prevRows: [], ceiling: 60, nowMs: NOW });
+  assert.equal(r.removed, 2);
+  const a = r.alerts.find((x) => x.key === 'reconcile_reopened');
+  assert.ok(a && /^1 review marked/.test(a.text), JSON.stringify(r.alerts));
+});
+
+test('markRemovedReopens: a deleted recovered file is removed, an unreadable one is not (BRO-8841)', () => {
+  const L = require('./gap-recovery-ledger.js');
+  const reopen = [
+    { reviewKey: 'a/gone.json', reason: 'recovered_file_unreadable' },
+    { reviewKey: 'a/corrupt.json', reason: 'recovered_file_unreadable' },
+    { reviewKey: 'a/short.json', reason: 'recovered_text_lost' },
+  ];
+  L.markRemovedReopens(reopen, (k) => k !== 'a/gone.json');
+  assert.deepEqual(reopen.map((r) => r.reason), [L.REMOVED_REASON, 'recovered_file_unreadable', 'recovered_text_lost']);
+});
+
 test('planCounts: a historic review blocked by superseded_at_url reaches a decision (BRO-7171)', () => {
   const c = N.planCounts([
     { recency: 'historic', strategy: null, skipped: [{ strategy: 'REFETCH_FREE', reason: 'superseded_at_url' }, { strategy: 'ARCHIVE', reason: 'superseded_at_url' }] },
