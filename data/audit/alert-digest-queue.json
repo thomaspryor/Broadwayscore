@@ -425,20 +425,6 @@
     "queuedAt": "2026-12-06T16:20:46.626Z"
   },
   {
-    "conditionKey": "t1-gaps:needs-manual-recovery",
-    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-06.",
-    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-06T17:38:33.344Z"
-  },
-  {
     "conditionKey": "land:land/bro-8056-revalidate-secret",
     "title": "Landing blocked: scripts-lib-tests red on land/bro-8056-revalidate-secret",
     "description": "land.yml did not land land/bro-8056-revalidate-secret: the scripts-lib-tests gate went red at 218f502c5a. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47673541277",
@@ -571,6 +557,20 @@
     "tracked": "BRO-8344",
     "fields": [],
     "queuedAt": "2026-12-06T17:57:56.591Z"
+  },
+  {
+    "conditionKey": "t1-gaps:needs-manual-recovery",
+    "title": "Major-outlet reviews automation cannot recover (paywall, block or unscoreable page), not in scores: 3 (Ms. Blakk for President (guardian), The Heart (usatoday), Rope (talkinbroadway)). Checked 2026-12-06.",
+    "description": "Every automated retry is spent. Each needs a subscriber copy, the Mac cookie jar or a human look; the fix command per review is in data/audit/t1-silent-gaps.json.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-06T18:41:01.827Z"
   },
   {
     "conditionKey": "land:land/job/linear-BRO-8827-mxc1o5r5",

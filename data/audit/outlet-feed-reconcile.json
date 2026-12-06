@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T17:39:03.634Z",
+  "generatedAt": "2026-12-06T18:41:29.474Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -27,6 +27,11 @@
       "id": "inter-alia-2026",
       "title": "Inter Alia",
       "openingDate": "2026-12-01"
+    },
+    {
+      "id": "maria-stuarda-off-broadway-2026",
+      "title": "Maria Stuarda",
+      "openingDate": "2026-12-06"
     },
     {
       "id": "kilgallen-off-broadway-2026",
@@ -57,6 +62,11 @@
       "id": "fourteen-again-off-west-end-2026",
       "title": "Fourteen Again",
       "openingDate": "2026-12-02"
+    },
+    {
+      "id": "the-little-match-girl-off-west-end-2026",
+      "title": "The Little Match Girl",
+      "openingDate": "2026-12-05"
     },
     {
       "id": "diana-the-untold-and-untrue-story-off-broadway-2026",
@@ -142,17 +152,9 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "londonpubtheatres",
-      "error": "Client network socket disconnected before secure TLS connection was established"
-    },
-    {
-      "outletId": "chicagotribune",
-      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1092,
+  "itemsScanned": 1114,
   "matchedGaps": 6,
   "possibleGaps": 4,
   "gaps": [
