@@ -324,6 +324,9 @@ test('BRO-8822: index load failures (transient, rate_limited, unconfirmed 5xx / 
   const mixed = [errRow(16, W, 'WAYBACK_CDX down: HTTP 503'), errRow(11, W, 'WAYBACK_CDX HTTP 503'), errRow(6, W, 'WAYBACK_CDX fetch failed'), errRow(1, W, 'WAYBACK_CDX HTTP 504')];
   assert.deepEqual(RE.routeExhaustion([16, 11, 6, 1].map((d) => errRow(d, W, 'WAYBACK_CDX down: HTTP 503')), 'URL_FIND').unavailable, [W]); // sanity: confirmed downs do count
   assert.equal(RE.routeExhaustion(mixed, 'URL_FIND').exhausted, false);
+  // ship-check: the file route's own messages and an unscanned too-broad prefix are load / unsearched, never a refusal
+  for (const err of ['COMMON_CRAWL HTTP 503 data.commoncrawl.org', 'COMMON_CRAWL data.commoncrawl.org HTTP 503', '[index_down_this_run] COMMON_CRAWL HTTP 502 data.commoncrawl.org index file missing',
+    'COMMON_CRAWL cc_prefix_too_broad: com,x)/ spans more than 120 index blocks']) assert.notEqual(RE.indexLookupFailed('error', err), 'sent', err);
   // a non-load error (the query itself refused) is still a refusal
-  assert.equal(RE.indexLookupFailed('error', 'COMMON_CRAWL cc_prefix_too_broad: com,x)/ spans more than 120 index blocks'), 'sent');
+  assert.equal(RE.indexLookupFailed('error', 'WAYBACK_CDX HTTP 400'), 'sent');
 });

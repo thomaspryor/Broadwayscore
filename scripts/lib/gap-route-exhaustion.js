@@ -109,8 +109,9 @@ function indexLookupFailed(status, err) {
   if (UNCONFIRMED_LOAD_RE.test(bare)) return 'down';
   return 'sent';
 }
-// An index failure that says "busy / unreachable just now", not "refused": 5xx, network, timeouts, partials.
-const UNCONFIRMED_LOAD_RE = /^(?:HTTP 5\d\d\b|(?:proxy )?fetch failed|partial: |method_time_budget|.*\b(?:timeout|timed out|aborted|ECONNRESET|ETIMEDOUT|socket hang up|other side closed)\b)/i;
+// An index failure that says "busy / unreachable just now", not "refused": 5xx (incl. 'data.commoncrawl.org HTTP 503'),
+// network, timeouts, partials; and a Common Crawl prefix too broad to scan (BRO-8822: never searched, not a refusal).
+const UNCONFIRMED_LOAD_RE = /^(?:(?:[\w.-]+ )?HTTP 5\d\d\b|cc_prefix_too_broad\b|(?:proxy )?fetch failed|partial: |method_time_budget|.*\b(?:timeout|timed out|aborted|ECONNRESET|ETIMEDOUT|socket hang up|other side closed)\b)/i;
 const INDEX_UNAVAILABLE_MIN_NIGHTS = 4;
 const INDEX_UNAVAILABLE_SPAN_DAYS = 14;
 const INDEX_MIN_SENT_NIGHTS = 2; // v3: own refusals needed before index-down nights count

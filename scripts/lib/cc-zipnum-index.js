@@ -145,7 +145,8 @@ function parseCcIndexQuery(q) {
   for (const f of u.searchParams.getAll('filter')) {
     const fm = f.match(/^([~=!]*)(url|status):(.*)$/);
     if (!fm) continue;
-    const re = fm[1].includes('~') ? new RegExp(fm[3], 'i') : new RegExp(`^${fm[3].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
+    const re0 = fm[1].includes('~') ? new RegExp(fm[3], 'i') : new RegExp(`^${fm[3].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
+    const re = fm[1].includes('!') ? { test: (v) => !re0.test(v) } : re0; // '!' negates, as on the index server
     if (fm[2] === 'url') filterRe = re; else statusRe = re;
   }
   const limit = Number(u.searchParams.get('limit')) || 0;
@@ -179,7 +180,11 @@ function collectionsFromCrawlIds(text) {
 /** HTTP range read -> {buf, total}. Errors carry .status (5xx/429 retry upstream). */
 async function defaultFetchRange(url, start, end, { timeoutMs = 60000 } = {}) {
   const r = await fetch(url, { headers: { Range: `bytes=${start}-${end}`, 'User-Agent': 'BroadwayScorecard/1.0 (cc-zipnum)' }, signal: AbortSignal.timeout(timeoutMs) });
-  if (r.status !== 206 && r.status !== 200) { const e = new Error(`data.commoncrawl.org HTTP ${r.status}`); e.status = r.status; throw e; }
+  if (r.status !== 206 && r.status !== 200) {
+    // A missing index FILE is never "no captures" (gap-url-find reads a Common Crawl 404 that way): report it as a 502.
+    const st = r.status === 404 ? 502 : r.status;
+    const e = new Error(`HTTP ${st} data.commoncrawl.org${r.status === 404 ? ' index file missing' : ''}`); e.status = st; throw e;
+  }
   const buf = Buffer.from(await r.arrayBuffer());
   const cr = r.headers.get('content-range') || '';
   const total = Number((cr.match(/\/(\d+)$/) || [])[1]) || (r.status === 200 ? buf.length : null);
@@ -187,7 +192,7 @@ async function defaultFetchRange(url, start, end, { timeoutMs = 60000 } = {}) {
   return { buf, total };
 }
 
-function makeChunkReader({ collection, fetchRange = defaultFetchRange, cacheDir = DEFAULT_CACHE_DIR, timeoutMs, chunkSize = CHUNK }) {
+function makeChunkReader({ collection, fetchRange = defaultFetchRange, cacheDir = DEFAULT_CACHE_DIR, chunkSize = CHUNK }) {
   const dir = cacheDir ? path.join(cacheDir, chunkSize === CHUNK ? collection : `${collection}-c${chunkSize}`) : null;
   const url = `${DATA_BASE}/cc-index/collections/${collection}/indexes/cluster.idx`;
   const mem = new Map();
@@ -197,10 +202,10 @@ function makeChunkReader({ collection, fetchRange = defaultFetchRange, cacheDir 
   async function chunk(i) {
     if (mem.has(i)) return mem.get(i);
     const f = dir && path.join(dir, `c${i}.txt`);
-    if (f) { try { const t = fs.readFileSync(f, 'utf8'); mem.set(i, t); return t; } catch { /* not cached */ } }
+    if (f && total) { try { const t = fs.readFileSync(f, 'latin1'); mem.set(i, t); return t; } catch { /* not cached */ } }
     const start = i * chunkSize;
     const end = total ? Math.min(total - 1, start + chunkSize - 1) : start + chunkSize - 1;
-    const got = await fetchRange(url, start, end, { timeoutMs });
+    const got = await fetchRange(url, start, end);
     if (got.total && !total) { total = got.total; if (sizeFile) { try { fs.mkdirSync(dir, { recursive: true }); const tmp = `${sizeFile}.${process.pid}.tmp`; fs.writeFileSync(tmp, String(total)); fs.renameSync(tmp, sizeFile); } catch { /* cache is best effort */ } } }
     const t = got.buf.toString('latin1');
     mem.set(i, t);
@@ -219,9 +224,17 @@ function makeChunkReader({ collection, fetchRange = defaultFetchRange, cacheDir 
  */
 async function lookup({ collection, url, prefix = /\*$/.test(url), filterRe = null, statusRe = null, limit = 0 },
   { fetchRange = defaultFetchRange, cacheDir = DEFAULT_CACHE_DIR, maxBlocks = DEFAULT_MAX_BLOCKS, timeoutMs = 60000, chunkSize = CHUNK } = {}) {
+  // One deadline for the whole lookup (the caller's per-query budget), not a fresh timeout per range read.
+  const deadline = Date.now() + timeoutMs;
+  const timed = (fn) => (u, a, b) => {
+    const left = deadline - Date.now();
+    if (left < 500) throw Object.assign(new Error('The operation was aborted due to timeout'), { name: 'TimeoutError' });
+    return fn(u, a, b, { timeoutMs: Math.min(60000, left) });
+  };
+  fetchRange = timed(fetchRange);
   const target = toSurt(url);
   const exact = !prefix;
-  const reader = makeChunkReader({ collection, fetchRange, cacheDir, timeoutMs, chunkSize });
+  const reader = makeChunkReader({ collection, fetchRange, cacheDir, chunkSize });
   const total = await reader.size();
   if (!total) throw Object.assign(new Error(`cluster.idx size unknown for ${collection}`), { status: 502 });
   const nChunks = Math.ceil(total / chunkSize);
@@ -251,8 +264,8 @@ async function lookup({ collection, url, prefix = /\*$/.test(url), filterRe = nu
     const batch = toRead.slice(b, b + BLOCK_CONCURRENCY);
     const texts = await Promise.all(batch.map(async (blk) => {
       const u = `${DATA_BASE}/cc-index/collections/${collection}/indexes/${blk.file}`;
-      const { buf } = await fetchRange(u, blk.offset, blk.offset + blk.length - 1, { timeoutMs });
-      return zlib.gunzipSync(buf).toString('utf8');
+      const { buf } = await fetchRange(u, blk.offset, blk.offset + blk.length - 1);
+      try { return zlib.gunzipSync(buf).toString('utf8'); } catch (e) { throw Object.assign(new Error(`HTTP 502 data.commoncrawl.org unreadable block (${e.message})`), { status: 502 }); }
     }));
     for (const t of texts) out.push(...matchBlockLines(t, target, { exact, filterRe, statusRe }));
     if (limit && out.length >= limit) break;

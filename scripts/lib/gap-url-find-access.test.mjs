@@ -52,3 +52,20 @@ test('index_ip_blocked is not retried (each retry is a paid proxy call) ', async
   assert.equal(calls, 1);
   assert.equal(AC.isConnectRefused(Object.assign(new Error('x'), { code: 'ECONNRESET' })), false);
 });
+
+test('BRO-8822 ship-check: file-route 404 becomes 502 (never "no captures"); its breaker-opening failure is not proxy-confirmed', async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => { throw Object.assign(new TypeError('fetch failed'), { cause: Object.assign(new Error('refused'), { code: 'ECONNREFUSED' }) }); };
+  try {
+    UF.resetCcRoute();
+    UF.defaultDeps.ccFileRoute = async () => { throw Object.assign(new Error('HTTP 404 x'), { status: 404 }); };
+    await assert.rejects(() => UF.defaultDeps().fetchText('https://index.commoncrawl.org/q'), (e) => e.status === 502 && e.ccFileRoute);
+  } finally { globalThis.fetch = realFetch; delete UF.defaultDeps.ccFileRoute; UF.resetCcRoute(); }
+  let probes = 0;
+  const fileErr = () => Object.assign(new Error('HTTP 503 data.commoncrawl.org'), { status: 503, ccFileRoute: true });
+  const deps = { fetchText: async () => { throw fileErr(); }, indexBreaker: { COMMON_CRAWL: 7.5 }, proxyProbe: async () => { probes++; return { ok: false }; } };
+  UF.resetFailureClassCache();
+  await assert.rejects(() => UF.fetchIndexWithRetry('https://index.commoncrawl.org/CC-MAIN-2019-13-index?url=x/*', deps, { method: 'COMMON_CRAWL', sleep: async () => {} }), (e) => e.indexDown && !e.failureClass);
+  assert.equal(probes, 0);
+  UF.resetIndexBreaker(deps.indexBreaker); UF.resetIndexPacing();
+});

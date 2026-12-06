@@ -148,3 +148,29 @@ test('answerIndexQuery: output=json lines the gap-url-find parser reads', async 
   const j = JSON.parse(txt);
   assert.equal(j.url, 'https://www.nytimes.com/2019/03/01007-hadestown-review.html'); assert.equal(j.status, '200');
 });
+
+test('ship-check: a missing index file is an error (status 502), never an empty "no captures" answer', async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response('nope', { status: 404 });
+  try {
+    await assert.rejects(Z.lookup({ collection: 'CC-MAIN-2099-01', url: 'x.com/*' }, { cacheDir: null }), (e) => e.status === 502 && /^HTTP 502 /.test(e.message));
+  } finally { globalThis.fetch = realFetch; }
+});
+
+test('ship-check: one deadline covers the whole lookup', async () => {
+  const crawl = fakeCrawl();
+  const slow = async (u, s, e, o) => { await new Promise((r) => setTimeout(r, 30)); return crawl.fetchRange(u, s, e, o); };
+  await assert.rejects(Z.lookup({ collection: 'CC-MAIN-2019-13', url: 'nytimes.com/2019/03/*' }, { fetchRange: slow, cacheDir: null, chunkSize: 1024, timeoutMs: 600 }), (e) => e.name === 'TimeoutError');
+  // the per-read timeout handed to fetchRange never exceeds what is left
+  const seen = [];
+  await Z.lookup({ collection: 'CC-MAIN-2019-13', url: 'nytimes.com/2019/03/*' }, { fetchRange: (u, s, e, o) => { seen.push(o.timeoutMs); return crawl.fetchRange(u, s, e); }, cacheDir: null, chunkSize: 1024, timeoutMs: 5000 });
+  assert.ok(seen.length && seen.every((t) => t <= 5000), String(seen));
+});
+
+test('ship-check: filter negation (!) and a corrupt block', async () => {
+  const p = Z.parseCcIndexQuery('https://index.commoncrawl.org/CC-MAIN-2019-13-index?url=x.com/*&filter=!status:404');
+  assert.equal(p.statusRe.test('404'), false); assert.equal(p.statusRe.test('200'), true);
+  const crawl = fakeCrawl();
+  const bad = async (u, s, e) => (/cluster\.idx$/.test(u) ? crawl.fetchRange(u, s, e) : { buf: Buffer.from('not gzip'), total: 1 });
+  await assert.rejects(Z.lookup({ collection: 'CC-MAIN-2019-13', url: 'nytimes.com/2019/03/*' }, { fetchRange: bad, cacheDir: null, chunkSize: 1024 }), (e) => e.status === 502);
+});

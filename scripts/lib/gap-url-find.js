@@ -339,10 +339,14 @@ let ccDirectRefused = false;
 const CC_FILE_GAP_MS = Number(process.env.CC_FILE_GAP_MS || 1000);
 function resetCcRoute() { ccDirectRefused = false; }
 /** Answer an index.commoncrawl.org url (query or collinfo.json) from data.commoncrawl.org. */
-async function ccViaFiles(url) {
+async function ccViaFiles(url, timeoutMs = 90000) {
   const Z = require('./cc-zipnum-index');
-  const route = defaultDeps.ccFileRoute || ((u) => (Z.isCollinfoUrl(u) ? Z.collinfoFromDataSite() : Z.answerIndexQuery(u)));
-  try { return await route(url); } catch (e) { e.ccFileRoute = true; throw e; }
+  const route = defaultDeps.ccFileRoute || ((u) => (Z.isCollinfoUrl(u) ? Z.collinfoFromDataSite() : Z.answerIndexQuery(u, { timeoutMs })));
+  try { return await route(url, { timeoutMs }); } catch (e) {
+    e.ccFileRoute = true;
+    if (e.status === 404) e.status = 502; // a missing index file is never "no captures" (runMethod reads a CC 404 as empty)
+    throw e;
+  }
 }
 const isIndexOutage = (e) => !!e && (e.status >= 500 || (!e.status && /fetch failed|aborted|timeout|ECONN|ETIMEDOUT|socket/i.test(`${e.name} ${e.message} ${(e.cause && e.cause.code) || ''}`)));
 
@@ -355,14 +359,14 @@ function defaultDeps() {
       const reqHeaders = AC.archiveRequestHeaders(url, headers);
       // BRO-8822: once Common Crawl's index server has refused this IP, read its index files for the rest of the process.
       const cc = AC.isCcIndexUrl(url);
-      if (cc && ccDirectRefused) return ccViaFiles(url);
+      if (cc && ccDirectRefused) return ccViaFiles(url, timeoutMs);
       let r;
       try { r = await fetch(url, { headers: reqHeaders, signal: AbortSignal.timeout(timeoutMs) }); } catch (e) {
-        if (cc && AC.isConnectRefused(e)) { ccDirectRefused = true; return ccViaFiles(url); }
-        if (cc && isIndexOutage(e)) return ccViaFiles(url);
+        if (cc && AC.isConnectRefused(e)) { ccDirectRefused = true; return ccViaFiles(url, timeoutMs); }
+        if (cc && isIndexOutage(e)) return ccViaFiles(url, timeoutMs);
         throw e;
       }
-      if (cc && r.status >= 500) return ccViaFiles(url); // overloaded index server: the files answer the same query
+      if (cc && r.status >= 500) return ccViaFiles(url, timeoutMs); // overloaded index server: the files answer the same query
       // BRO-8000: the Internet Archive's CDX 403s without auth (also as a 200 upstream_error envelope): a typed blocked route, not an outage or "no capture".
       const body = await r.text().catch(() => '');
       if (AC.isArchiveIndexUrl(url) && AC.classifyArchiveResponse(r.status, body)) throw AC.authRequiredError(url);
@@ -658,7 +662,9 @@ async function fetchIndexWithRetry(q, deps, { tries = INDEX_TRIES, heavyTries = 
         breaker[coolKey] = cool;
         breaker[openKey] = now() + cool;
         // BRO-8810: before the breaker says "down", ask a second IP once (cached per method): blocked_us / transient stay honest.
-        try { const c = await UFC.confirmMethodFailure(method, last, { probe: deps && deps.proxyProbe, url: q, cache: failureClassCache }); last.failureClass = UFC.ledgerClass(c); } catch (_) { /* label stays unclassified */ }
+        // BRO-8822: a Common Crawl file-route failure is not confirmed through the proxy (its probe asks index.commoncrawl.org,
+        // a different host that fails from every IP): it stays unclassified, an index-trouble night at most, never 'down'.
+        if (!last.ccFileRoute) { try { const c = await UFC.confirmMethodFailure(method, last, { probe: deps && deps.proxyProbe, url: q, cache: failureClassCache }); last.failureClass = UFC.ledgerClass(c); } catch (_) { /* label stays unclassified */ } }
         last.indexDown = true; throw last;
       }
       if (heavy && ++heavySeen >= heavyTries) throw e;
