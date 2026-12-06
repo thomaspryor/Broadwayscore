@@ -181,6 +181,22 @@ export function auditCommit(commit, ctx) {
 export const dayMinus = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) - n * 864e5).toISOString().slice(0, 10);
 
 /**
+ * PURE. BRO-7796: first day a --sha proof check (a card's VERIFY line) reads commits and runs from. A fixed 14-day
+ * lookback made every filed VERIFY rot: two weeks after the card was filed its shas read "not found" and the card could
+ * never pass, however well the work held. The window reaches back to the day before the earliest named commit landed
+ * (timezone slack), never less than minDays and never more than maxDays (run lists grow with the window; at the cap the
+ * day of slack is dropped).
+ * commitDays: landing days (YYYY-MM-DD) of the named commits that could be resolved; anything else is ignored.
+ */
+export function shaLookbackStart(auditDay, commitDays = [], { minDays = 14, maxDays = 60 } = {}) {
+  const floor = dayMinus(auditDay, minDays);
+  const cap = dayMinus(auditDay, maxDays);
+  const days = (commitDays || []).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d))).map((d) => dayMinus(d, 1));
+  const start = [floor, ...days].sort()[0];
+  return start < cap ? cap : start;
+}
+
+/**
  * PURE. Rows to append. The ledger is append-only (never rewrite rows) and kept small: a commit that landed the day
  * before the audit always gets a row (the digest reads it); an older commit in the window gets one only when its
  * verdict changed since its last row. Never two rows for one sha on one audit day.

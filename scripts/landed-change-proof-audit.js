@@ -6,7 +6,9 @@
 //   --date      audit day (default: today UTC). Replays use runs created before <date>T09:00Z (when the cron lands).
 //   --days      window of landed days before the audit day (default 3: D-1..D-3)
 //   --dry-run   print only: no ledger write, no Linear card, no safe runs (prints what it would run)
-//   --sha=a,b   only these commits (prefixes); with --expect-proven exits 1 unless each is proven/deployed/waiting
+//   --sha=a,b   only these commits (prefixes); with --expect-proven exits 1 unless each is proven/deployed/waiting.
+//               Looks back to the earliest named commit (min 14, max 60 days) and deepens a shallow clone, even
+//               under --dry-run: git objects only, nothing else written (BRO-7796).
 //
 // Evidence comes from git (origin/main), the Actions runs API (per workflow, so no 1000-row cap is hit silently:
 // an incomplete list makes the commit 'unknown', never 'not_run'), and Vercel via check-prod-deploy.js --json.
@@ -84,6 +86,38 @@ function workflowRuns(wf, start, end, depth = 0) {
   return { runs: [...a.runs, ...b.runs], complete: a.complete && b.complete };
 }
 
+// BRO-7796: landing day (YYYY-MM-DD) of a commit prefix, from git, else from the GitHub commits API; null when unknown.
+// The API lookup is not counted against the run-list budget (ghCalls): at most one call per VERIFY sha.
+function commitDay(prefix, { api = true } = {}) {
+  const r = spawnSync('git', ['show', '-s', '--format=%cI', `${prefix}^{commit}`], { cwd: ROOT, encoding: 'utf8' });
+  if (r.status === 0 && r.stdout.trim()) return new Date(r.stdout.trim()).toISOString().slice(0, 10);
+  if (!api) return null;
+  try {
+    const body = JSON.parse(execFileSync('gh', ['api', `repos/${REPO}/commits/${encodeURIComponent(prefix)}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'], timeout: 60000 }));
+    return new Date(body.commit.committer.date).toISOString().slice(0, 10);
+  } catch { return null; }
+}
+
+// --sha start day. A shallow clone (cloud sessions) lacks the history a VERIFY over older commits needs: deepen it once
+// with a blobless fetch (commits and trees only; a plain deepening fetch of this repo times out, the blobless one took
+// ~3 min for 3 weeks on 2026-12-06). This runs under --dry-run too, on purpose: a VERIFY is a --dry-run, and the fetch
+// writes only git objects and origin/main, never the ledger, a card or the working tree. CI checkouts are not shallow.
+function shaLookbackStartFor(lib, auditDay, prefixes) {
+  const local = (p) => spawnSync('git', ['rev-parse', '--verify', '--quiet', `${p}^{commit}`], { cwd: ROOT }).status === 0;
+  const days = prefixes.map((p) => commitDay(p));
+  let shallow = false;
+  try { shallow = git(['rev-parse', '--is-shallow-repository']).trim() === 'true'; } catch { /* not a git repo: readCommits fails loudly */ }
+  if (shallow && prefixes.some((p) => !local(p))) {
+    // A sha whose day nobody could tell (no API) may be as old as the cap: fetch that far rather than the 14-day floor.
+    const since = lib.dayMinus(days.some((d) => !d) ? lib.shaLookbackStart(auditDay, [], { minDays: 60 }) : lib.shaLookbackStart(auditDay, days), 2);
+    console.error(`[landed-proof] shallow clone: fetching main's history since ${since} (blobless) to find ${prefixes.filter((p) => !local(p)).join(', ')}`);
+    const r = spawnSync('git', ['-c', 'gc.auto=0', 'fetch', '--quiet', '--filter=blob:none', `--shallow-since=${since}`, 'origin', 'main'], { cwd: ROOT, encoding: 'utf8', timeout: 600000 });
+    if (r.status !== 0) console.error(`[landed-proof] WARN history fetch failed (exit ${r.status}${r.error ? `, ${r.error.code}` : ''}): ${String(r.stderr || '').trim().slice(0, 200)}`);
+    for (let i = 0; i < prefixes.length; i++) if (!days[i]) days[i] = commitDay(prefixes[i], { api: false });
+  }
+  return lib.shaLookbackStart(auditDay, days);
+}
+
 function prodSha() {
   const r = spawnSync('node', [path.join(ROOT, 'scripts/check-prod-deploy.js'), '--json'], { cwd: ROOT, encoding: 'utf8', timeout: 60000 });
   try { return JSON.parse(r.stdout).deployedSha || null; } catch { return null; }
@@ -135,17 +169,20 @@ async function main() {
   const exists = (p) => fs.existsSync(path.join(ROOT, p));
   const libIndex = lib.libWorkflowIndex(index, (p) => fs.readFileSync(path.join(ROOT, p), 'utf8'), exists);
   const only = arg('sha');
-  // --sha (a card's VERIFY line): look the commits up over the last 14 days, whatever --days says, and fail on a
-  // prefix that matches nothing, so a VERIFY over commits outside the window cannot pass by checking zero rows.
-  let commits = readCommits(typeof only === 'string' ? `${lib.dayMinus(auditDay, 14)}T00:00:00Z` : windowStart, typeof only === 'string' ? asOf : windowEnd);
+  // --sha (a card's VERIFY line): look the commits up from the day before the earliest named one landed (at least 14
+  // days, whatever --days says), and fail on a prefix that matches nothing, so a VERIFY over commits outside the window
+  // cannot pass by checking zero rows. BRO-7796: the window used to be a fixed 14 days, so every filed VERIFY rotted two
+  // weeks after filing, and cloud workers on a shallow clone could never run one (five paused sessions).
+  const shaStart = typeof only === 'string' ? shaLookbackStartFor(lib, auditDay, only.split(',').filter(Boolean)) : null;
+  let commits = readCommits(typeof only === 'string' ? `${shaStart}T00:00:00Z` : windowStart, typeof only === 'string' ? asOf : windowEnd);
   if (typeof only === 'string') {
     const ps = only.split(',').filter(Boolean);
     commits = commits.filter((c) => ps.some((p) => c.sha.startsWith(p)));
     const missing = ps.filter((p) => !commits.some((c) => c.sha.startsWith(p)));
-    if (missing.length) { console.log(`[landed-proof] --sha not found on origin/main in the last 14 days: ${missing.join(', ')}`); if (arg('expect-proven')) process.exitCode = 1; }
+    if (missing.length) { console.log(`[landed-proof] --sha not found on origin/main since ${shaStart}: ${missing.join(', ')}`); if (arg('expect-proven')) process.exitCode = 1; }
   }
-  const { pos: posOf, firstParent: headPos } = positions(`${lib.dayMinus(auditDay, typeof only === 'string' ? 16 : days + 2)}T00:00:00Z`);
-  const runsFrom = typeof only === 'string' ? `${lib.dayMinus(auditDay, 14)}T00:00:00Z` : windowStart;
+  const { pos: posOf, firstParent: headPos } = positions(`${typeof only === 'string' ? lib.dayMinus(shaStart, 2) : lib.dayMinus(auditDay, days + 2)}T00:00:00Z`);
+  const runsFrom = typeof only === 'string' ? `${shaStart}T00:00:00Z` : windowStart;
 
   // Runs are fetched per workflow on first use and cached; a lib file stops at its first proving workflow. Hard budget
   // on list calls (the CI token's hourly quota is shared with every other workflow): past it, a workflow is
