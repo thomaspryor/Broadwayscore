@@ -363,8 +363,14 @@ function pendingUrlDateIndex(reviewTextsDir, normalize) {
         const d = JSON.parse(fs.readFileSync(path.join(root, sid, f), 'utf8'));
         if (!d || !d.url) continue;
         const m = /article published (\d{4}-\d{2}-\d{2})/.exec(String(d.promoteSkippedReason || ''));
-        const date = d.publishDate || (m && m[1]);
-        if (date) map.set(normalize(d.url), date);
+        // Trusted dates only: the write guard's date_implausible park (same rule as the same-show scan)
+        // or the promote step's own "article published" note. Latest date wins per URL, so one in-run
+        // copy keeps the URL a live gap instead of a prior-run row.
+        const date = (d.pendingReason === 'date_implausible' && d.publishDate) || (m && m[1]);
+        if (!date) continue;
+        const key = normalize(d.url);
+        const prev = map.get(key);
+        if (!prev || String(date) > String(prev)) map.set(key, date);
       } catch { /* unreadable pending file: no evidence */ }
     }
   }
