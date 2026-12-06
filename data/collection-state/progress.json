@@ -44,12 +44,12 @@
     "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
     "desire-under-the-elms-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
     "desire-under-the-elms-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
-    "desire-under-the-elms-off-west-end-2026/westminsterextra--unknown.json"
-  ],
-  "failed": [
+    "desire-under-the-elms-off-west-end-2026/westminsterextra--unknown.json",
     "kilgallen-off-broadway-2026/theater-life--paulanne-simmons.json",
     "a-kidman-carol-off-broadway-2026/people--yamillah-hurtado.json",
-    "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json",
+    "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json"
+  ],
+  "failed": [
     "the-good-thief-off-broadway-2026/theatermania--linda-buchwald.json",
     "the-jungle-book-west-end-2026/nytimes--unknown.json",
     "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/telegraph--claire-allfree.json"
@@ -93,7 +93,10 @@
       "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/londontheatredirect--michael-worsley.json",
       "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/west-end-wilma--westendwilma.json",
       "desire-under-the-elms-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
-      "desire-under-the-elms-off-west-end-2026/revstanstheatreblog--rightrevstan.json"
+      "desire-under-the-elms-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
+      "kilgallen-off-broadway-2026/theater-life--paulanne-simmons.json",
+      "a-kidman-carol-off-broadway-2026/people--yamillah-hurtado.json",
+      "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json"
     ],
     "amp": [],
     "browserbase": [
@@ -123,7 +126,7 @@
     ]
   },
   "startTime": "2026-12-06T20:40:51.086Z",
-  "lastProcessed": "desire-under-the-elms-off-west-end-2026/westminsterextra--unknown.json",
+  "lastProcessed": "the-good-thief-off-broadway-2026/theatermania--linda-buchwald.json",
   "log": [
     {
       "t": "2026-12-06T20:58:35.189Z",
@@ -142,5 +145,10 @@
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }
+  ],
+  "recoveredAfterFailure": [
+    "kilgallen-off-broadway-2026/theater-life--paulanne-simmons.json",
+    "a-kidman-carol-off-broadway-2026/people--yamillah-hurtado.json",
+    "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json"
   ]
 }
