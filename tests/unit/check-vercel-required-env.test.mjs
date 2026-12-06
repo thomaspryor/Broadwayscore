@@ -10,6 +10,7 @@ const { RUNTIME_ENV, requiredNames, checkEnv, scanApiRouteEnv } = require('../..
 const { parseEnvFile } = require('../../scripts/lib/load-env.js');
 const { planUpsert, parseNames, SENSITIVE } = require('../../scripts/lib/sync-vercel-env.js');
 const { pageTitle } = require('../../scripts/lib/probe-dispatch-link.js');
+const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
 
 const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 
@@ -84,13 +85,12 @@ test('the API-route scan finds the autonomous-action names', () => {
 });
 
 // BRO-8056: run the real mint step's shell script with fake gh/node/openssl on PATH.
-function runMintStep({ names, have, listed = '' }) {
-  const os = require('node:os');
+function runMintStep(t, { names, have, listed = '' }) {
   const { execFileSync } = require('node:child_process');
   const yaml = require('js-yaml');
   const wf = yaml.load(fs.readFileSync(path.join(root, '.github/workflows/sync-vercel-env.yml'), 'utf8'));
   const step = wf.jobs.sync.steps.find(s => s.id === 'mint');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mint-'));
+  const dir = makeTmpDir(t, 'mint-');
   const bin = path.join(dir, 'bin'); fs.mkdirSync(bin);
   const log = path.join(dir, 'calls.log');
   const fake = (name, body) => { fs.writeFileSync(path.join(bin, name), `#!/bin/bash\n${body}\n`, { mode: 0o755 }); };
@@ -115,9 +115,9 @@ test('BRO-8056: the show-refresh revalidate secret syncs as sensitive', () => {
   assert.equal(planUpsert([], 'SHOW_REFRESH_REVALIDATE_SECRET', 'v').body.type, 'sensitive');
 });
 
-test('BRO-8056: mint step saves then syncs the same value and never leaks it to outputs', () => {
+test('BRO-8056: mint step saves then syncs the same value and never leaks it to outputs', (t) => {
   const v = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
-  const r = runMintStep({ names: 'LINEAR_API_KEY, SHOW_REFRESH_REVALIDATE_SECRET', have: 'false' });
+  const r = runMintStep(t, { names: 'LINEAR_API_KEY, SHOW_REFRESH_REVALIDATE_SECRET', have: 'false' });
   assert.equal(r.code, 0, r.stdout);
   const lines = r.calls.trim().split('\n');
   assert.match(lines[0], new RegExp(`^gh secret set SHOW_REFRESH_REVALIDATE_SECRET --repo o/r stdin=${v}$`));
@@ -127,10 +127,10 @@ test('BRO-8056: mint step saves then syncs the same value and never leaks it to 
   assert.ok(!r.stdout.includes(v.slice(0, 16)) || r.stdout.includes(`::add-mask::${v}`), 'value printed unmasked');
 });
 
-test('BRO-8056: mint step does nothing when not asked or already set, and refuses a value saved after job start', () => {
-  assert.equal(runMintStep({ names: 'LINEAR_API_KEY', have: 'false' }).calls, '');
-  assert.equal(runMintStep({ names: 'SHOW_REFRESH_REVALIDATE_SECRET', have: 'true' }).calls, '');
-  const late = runMintStep({ names: 'SHOW_REFRESH_REVALIDATE_SECRET', have: 'false', listed: 'SHOW_REFRESH_REVALIDATE_SECRET\t2026-12-06\n' });
+test('BRO-8056: mint step does nothing when not asked or already set, and refuses a value saved after job start', (t) => {
+  assert.equal(runMintStep(t, { names: 'LINEAR_API_KEY', have: 'false' }).calls, '');
+  assert.equal(runMintStep(t, { names: 'SHOW_REFRESH_REVALIDATE_SECRET', have: 'true' }).calls, '');
+  const late = runMintStep(t, { names: 'SHOW_REFRESH_REVALIDATE_SECRET', have: 'false', listed: 'SHOW_REFRESH_REVALIDATE_SECRET\t2026-12-06\n' });
   assert.equal(late.code, 1);
   assert.equal(late.calls, '');
 });
