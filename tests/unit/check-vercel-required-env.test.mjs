@@ -85,7 +85,7 @@ test('the API-route scan finds the autonomous-action names', () => {
 });
 
 // BRO-8056: run the real mint step's shell script with fake gh/node/openssl on PATH.
-function runMintStep(t, { names, have, listed = '' }) {
+function runMintStep(t, { names, have, listed = '', listFails = false }) {
   const { execFileSync } = require('node:child_process');
   const yaml = require('js-yaml');
   const wf = yaml.load(fs.readFileSync(path.join(root, '.github/workflows/sync-vercel-env.yml'), 'utf8'));
@@ -94,7 +94,7 @@ function runMintStep(t, { names, have, listed = '' }) {
   const bin = path.join(dir, 'bin'); fs.mkdirSync(bin);
   const log = path.join(dir, 'calls.log');
   const fake = (name, body) => { fs.writeFileSync(path.join(bin, name), `#!/bin/bash\n${body}\n`, { mode: 0o755 }); };
-  fake('gh', `if [ "$2" = list ]; then printf '%s' "${listed}"; exit 0; fi\necho "gh $* stdin=$(cat)" >> "${log}"`);
+  fake('gh', `if [ "$2" = list ]; then ${listFails ? 'echo "HTTP 401: Bad credentials" >&2; exit 1' : `printf '%s' "${listed}"; exit 0`}; fi\necho "gh $* stdin=$(cat)" >> "${log}"`);
   fake('node', `echo "node $* value=$SHOW_REFRESH_REVALIDATE_SECRET" >> "${log}"`);
   fake('openssl', 'echo 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef');
   const out = path.join(dir, 'out'); const env = path.join(dir, 'env');
@@ -102,7 +102,7 @@ function runMintStep(t, { names, have, listed = '' }) {
   let code = 0; let stdout = '';
   try {
     stdout = execFileSync('bash', ['-e', '-c', step.run], {
-      env: { PATH: `${bin}:${process.env.PATH}`, NAMES: names, HAVE: have, GITHUB_REPOSITORY: 'o/r', GITHUB_OUTPUT: out, GITHUB_ENV: env },
+      env: { PATH: `${bin}:${process.env.PATH}`, NAMES: names, HAVE: have, GITHUB_REPOSITORY: 'o/r', RUNNER_TEMP: dir, GITHUB_OUTPUT: out, GITHUB_ENV: env },
       encoding: 'utf8',
     });
   } catch (e) { code = e.status; stdout = String(e.stdout); }
@@ -125,6 +125,13 @@ test('BRO-8056: mint step saves then syncs the same value and never leaks it to 
   assert.equal(r.output.trim(), 'synced=true');
   assert.ok(!r.output.includes(v) && !r.envFile.includes(v));
   assert.ok(!r.stdout.includes(v.slice(0, 16)) || r.stdout.includes(`::add-mask::${v}`), 'value printed unmasked');
+});
+
+test('BRO-8056: a failing secret list stops the mint and surfaces gh\'s error', (t) => {
+  const r = runMintStep(t, { names: 'SHOW_REFRESH_REVALIDATE_SECRET', have: 'false', listFails: true });
+  assert.equal(r.code, 1);
+  assert.equal(r.calls, '');
+  assert.match(r.stdout, /::error::cannot list repo secrets with REVIEW_TEXTS_TOKEN: HTTP 401: Bad credentials/);
 });
 
 test('BRO-8056: mint step does nothing when not asked or already set, and refuses a value saved after job start', (t) => {
