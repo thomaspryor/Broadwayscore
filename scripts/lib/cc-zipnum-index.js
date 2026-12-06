@@ -1,0 +1,301 @@
+'use strict';
+/**
+ * BRO-8822: Common Crawl URL-index lookups served from the ZipNum CDX FILES on
+ * data.commoncrawl.org, for when index.commoncrawl.org will not answer (it
+ * refuses this Mac's IP at connect, and through ScrapingBee it 503/504s).
+ *
+ * Layout per crawl (cc-index/collections/<CC-MAIN-YYYY-WW>/indexes/):
+ *   cluster.idx   sorted text, one line per ~3000-entry block:
+ *                 "<surt key> <timestamp>\t<cdx-NNNNN.gz>\t<offset>\t<length>\t<seq>"  (~100-200MB)
+ *   cdx-NNNNN.gz  concatenated gzip members; one member = one block of
+ *                 "<surt key> <timestamp> <json>" lines
+ *
+ * A lookup binary-searches cluster.idx with HTTP range reads of fixed 64KB
+ * chunks (never the whole file; chunks are cached on disk per crawl, so the top
+ * of the search is shared by every lookup), takes the blocks whose key range
+ * can hold the SURT prefix, range-reads and gunzips them, and filters lines.
+ * The answer is the same "one JSON object per line" text the index server
+ * gives for output=json, so gap-url-find's parser is unchanged.
+ */
+const zlib = require('zlib');
+const fs = require('fs');
+const path = require('path');
+const os = require('os');
+
+const DATA_BASE = 'https://data.commoncrawl.org';
+const CHUNK = 65536;
+const DEFAULT_MAX_BLOCKS = Number(process.env.CC_ZIPNUM_MAX_BLOCKS || 120); // ~25-30MB of gzip per query at most
+const BLOCK_CONCURRENCY = 6;
+const DEFAULT_CACHE_DIR = path.join(os.homedir(), '.broadwayscore-state', 'cc-zipnum-cache');
+
+// ------------------------------------------------------------------ pure parts
+
+/**
+ * SURT form of a url or url prefix, as Common Crawl keys it: scheme and a
+ * leading "www." dropped, host labels reversed and comma-joined, ")" then the
+ * path, all lower-case. A trailing "*" (prefix query) is removed. Pure.
+ *   "https://www.nytimes.com/2019/03/*" -> "com,nytimes)/2019/03/"
+ *   "nytimes.com"                       -> "com,nytimes)/"
+ */
+function toSurt(u) {
+  let s = String(u || '').trim().replace(/\*$/, '');
+  s = s.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '');
+  const slash = s.search(/[/?#]/);
+  let hostPort = slash < 0 ? s : s.slice(0, slash);
+  let rest = slash < 0 ? '/' : s.slice(slash);
+  if (!rest.startsWith('/')) rest = `/${rest}`;
+  rest = rest.replace(/#.*$/, '');
+  hostPort = hostPort.toLowerCase().replace(/^.*@/, '');
+  let [host, port] = hostPort.split(':');
+  host = host.replace(/\.$/, '').replace(/^www\d*\./, '');
+  if (port === '80' || port === '443') port = '';
+  const rev = host.split('.').filter(Boolean).reverse().join(',');
+  return `${rev}${port ? `:${port}` : ''})${rest.toLowerCase()}`;
+}
+
+/** One cluster.idx line -> {key, cdxFile, offset, length} (key is "surt timestamp"), or null. Pure. */
+function parseClusterLine(line) {
+  const p = String(line || '').split('\t');
+  if (p.length < 4) return null;
+  const offset = Number(p[2]); const length = Number(p[3]);
+  if (!p[1] || !Number.isFinite(offset) || !Number.isFinite(length)) return null;
+  return { key: p[0], cdxFile: p[1], offset, length };
+}
+
+/** The key's SURT part (before the timestamp). Pure. */
+const surtOf = (key) => String(key || '').split(' ')[0];
+
+/**
+ * The blocks (from sorted, parsed cluster lines) that can hold entries whose
+ * SURT starts with `prefix` (exact: equals it). The block before the first
+ * in-range key is included (its tail may hold the first matches). Pure.
+ * @returns {{blocks:object[], complete:boolean}} complete=false when `entries`
+ *   ended while still inside the range (the caller reads more of cluster.idx).
+ */
+function blocksForPrefix(entries, prefix, { exact = false } = {}) {
+  const inRange = (e) => (exact ? surtOf(e.key) === prefix : surtOf(e.key).startsWith(prefix));
+  // first entry whose surt is >= prefix (binary search on the sorted list)
+  let lo = 0; let hi = entries.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (surtOf(entries[mid].key) < prefix) lo = mid + 1; else hi = mid; }
+  const blocks = [];
+  if (lo > 0) blocks.push(entries[lo - 1]);
+  let i = lo;
+  for (; i < entries.length && inRange(entries[i]); i++) blocks.push(entries[i]);
+  return { blocks, complete: i < entries.length };
+}
+
+/**
+ * Index of the last chunk whose first full line's surt is < target, given a
+ * function returning that key for chunk i (null = no full line in it). Chunk 0
+ * when none is. Async; O(log n) calls. Exported for tests.
+ */
+async function findStartChunk(nChunks, firstKeyOf, target) {
+  let lo = 0; let hi = nChunks - 1;
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    const k = await firstKeyOf(mid);
+    if (k != null && surtOf(k) < target) lo = mid; else hi = mid - 1;
+  }
+  return lo;
+}
+
+/** First complete line of a chunk's text (chunk 0 starts at a line; others after the first newline). Pure. */
+function firstFullLine(text, chunkIdx) {
+  const s = String(text || '');
+  const start = chunkIdx === 0 ? 0 : s.indexOf('\n') + 1;
+  if (chunkIdx !== 0 && start === 0) return null;
+  const end = s.indexOf('\n', start);
+  if (end < 0) return null;
+  return s.slice(start, end);
+}
+
+/**
+ * Lines of one decompressed block that match, as the index server's output=json
+ * objects (url, timestamp, status, mime). Pure.
+ */
+function matchBlockLines(text, prefix, { exact = false, filterRe = null, statusRe = null } = {}) {
+  const out = [];
+  for (const line of String(text || '').split('\n')) {
+    if (!line) continue;
+    const sp1 = line.indexOf(' ');
+    const sp2 = line.indexOf(' ', sp1 + 1);
+    if (sp1 < 0 || sp2 < 0) continue;
+    const surt = line.slice(0, sp1);
+    if (exact ? surt !== prefix : !surt.startsWith(prefix)) continue;
+    let j; try { j = JSON.parse(line.slice(sp2 + 1)); } catch { continue; }
+    const rec = { url: j.url, timestamp: line.slice(sp1 + 1, sp2), status: j.status, mime: j.mime };
+    if (filterRe && !filterRe.test(rec.url || '')) continue;
+    if (statusRe && !statusRe.test(String(rec.status || ''))) continue;
+    out.push(rec);
+  }
+  return out;
+}
+
+/**
+ * Read an index.commoncrawl.org query url into its parts. Pure.
+ * Supports url=<u or prefix/*>, matchType=prefix, filter=~url:<re> / =status:<v>, limit.
+ */
+function parseCcIndexQuery(q) {
+  let u; try { u = new URL(q); } catch { return null; }
+  const m = u.pathname.match(/^\/(CC-MAIN-\d{4}-\d{2})-index\/?$/);
+  if (!m) return null;
+  const url = u.searchParams.get('url') || '';
+  const prefix = /\*$/.test(url) || u.searchParams.get('matchType') === 'prefix';
+  let filterRe = null; let statusRe = null;
+  for (const f of u.searchParams.getAll('filter')) {
+    const fm = f.match(/^([~=!]*)(url|status):(.*)$/);
+    if (!fm) continue;
+    const re0 = fm[1].includes('~') ? new RegExp(fm[3], 'i') : new RegExp(`^${fm[3].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
+    const re = fm[1].includes('!') ? { test: (v) => !re0.test(v) } : re0; // '!' negates, as on the index server
+    if (fm[2] === 'url') filterRe = re; else statusRe = re;
+  }
+  const limit = Number(u.searchParams.get('limit')) || 0;
+  return { collection: m[1], url, prefix, filterRe, statusRe, limit };
+}
+
+/** ISO-week Monday (UTC ms) of a year + week. Pure. */
+function isoWeekMonday(y, w) {
+  const jan4 = Date.UTC(y, 0, 4);
+  const dow = (new Date(jan4).getUTCDay() + 6) % 7;
+  return jan4 - dow * 86400000 + (w - 1) * 7 * 86400000;
+}
+
+/**
+ * collinfo.json-shaped list from the crawl ids on data.commoncrawl.org/crawl-data/
+ * (the index server's collinfo.json is unreachable from here). A crawl named
+ * CC-MAIN-YYYY-WW ran in about the two weeks before ISO week WW ended. Newest first, like collinfo. Pure.
+ */
+function collectionsFromCrawlIds(text) {
+  const ids = [...new Set(String(text || '').match(/CC-MAIN-(?:19|20)\d{2}-\d{2}\b/g) || [])];
+  const day = (t) => new Date(t).toISOString().slice(0, 10);
+  return ids.map((id) => {
+    const [, y, w] = id.match(/CC-MAIN-(\d{4})-(\d{2})/);
+    const mon = isoWeekMonday(Number(y), Number(w));
+    return { id, name: id, 'cdx-api': `https://index.commoncrawl.org/${id}-index`, from: `${day(mon - 14 * 86400000)}T00:00:00`, to: `${day(mon + 7 * 86400000)}T00:00:00`, source: 'data.commoncrawl.org' };
+  }).sort((a, b) => (a.id < b.id ? 1 : -1));
+}
+
+// ------------------------------------------------------------------ IO parts
+
+/** HTTP range read -> {buf, total}. Errors carry .status (5xx/429 retry upstream). */
+async function defaultFetchRange(url, start, end, { timeoutMs = 60000 } = {}) {
+  const r = await fetch(url, { headers: { Range: `bytes=${start}-${end}`, 'User-Agent': 'BroadwayScorecard/1.0 (cc-zipnum)' }, signal: AbortSignal.timeout(timeoutMs) });
+  if (r.status !== 206 && r.status !== 200) {
+    // A missing index FILE is never "no captures" (gap-url-find reads a Common Crawl 404 that way): report it as a 502.
+    const st = r.status === 404 ? 502 : r.status;
+    const e = new Error(`HTTP ${st} data.commoncrawl.org${r.status === 404 ? ' index file missing' : ''}`); e.status = st; throw e;
+  }
+  const buf = Buffer.from(await r.arrayBuffer());
+  const cr = r.headers.get('content-range') || '';
+  const total = Number((cr.match(/\/(\d+)$/) || [])[1]) || (r.status === 200 ? buf.length : null);
+  if (r.status === 200 && end - start + 1 < buf.length) return { buf: buf.subarray(start, end + 1), total };
+  return { buf, total };
+}
+
+function makeChunkReader({ collection, fetchRange = defaultFetchRange, cacheDir = DEFAULT_CACHE_DIR, chunkSize = CHUNK }) {
+  const dir = cacheDir ? path.join(cacheDir, chunkSize === CHUNK ? collection : `${collection}-c${chunkSize}`) : null;
+  const url = `${DATA_BASE}/cc-index/collections/${collection}/indexes/cluster.idx`;
+  const mem = new Map();
+  let total = null;
+  const sizeFile = dir && path.join(dir, 'size');
+  if (sizeFile) { try { total = Number(fs.readFileSync(sizeFile, 'utf8')) || null; } catch { /* first use */ } }
+  async function chunk(i) {
+    if (mem.has(i)) return mem.get(i);
+    const f = dir && path.join(dir, `c${i}.txt`);
+    if (f && total) { try { const t = fs.readFileSync(f, 'latin1'); mem.set(i, t); return t; } catch { /* not cached */ } }
+    const start = i * chunkSize;
+    const end = total ? Math.min(total - 1, start + chunkSize - 1) : start + chunkSize - 1;
+    const got = await fetchRange(url, start, end);
+    if (got.total && !total) { total = got.total; if (sizeFile) { try { fs.mkdirSync(dir, { recursive: true }); const staging = `${sizeFile}.${process.pid}.part`; fs.writeFileSync(staging, String(total)); fs.renameSync(staging, sizeFile); } catch { /* cache is best effort */ } } }
+    const t = got.buf.toString('latin1');
+    mem.set(i, t);
+    // tmp + rename: the sweep's parallel shards share this cache and must never read a half-written chunk
+    if (f) { try { fs.mkdirSync(dir, { recursive: true }); const staging = `${f}.${process.pid}.part`; fs.writeFileSync(staging, t, 'latin1'); fs.renameSync(staging, f); } catch { /* best effort */ } }
+    return t;
+  }
+  async function size() { if (!total) await chunk(0); return total; }
+  return { chunk, size };
+}
+
+/**
+ * Look a url / url prefix up in one crawl's index. Returns the matching records
+ * (url, timestamp, status, mime). Throws {status:413, ccTooBroad} when the
+ * prefix spans more than maxBlocks blocks (an unsearched query, not "nothing").
+ */
+async function lookup({ collection, url, prefix = /\*$/.test(url), filterRe = null, statusRe = null, limit = 0 },
+  { fetchRange = defaultFetchRange, cacheDir = DEFAULT_CACHE_DIR, maxBlocks = DEFAULT_MAX_BLOCKS, timeoutMs = 60000, chunkSize = CHUNK } = {}) {
+  // One deadline for the whole lookup (the caller's per-query budget), not a fresh timeout per range read.
+  const deadline = Date.now() + timeoutMs;
+  const timed = (fn) => (u, a, b) => {
+    const left = deadline - Date.now();
+    if (left < 500) throw Object.assign(new Error('The operation was aborted due to timeout'), { name: 'TimeoutError' });
+    return fn(u, a, b, { timeoutMs: Math.min(60000, left) });
+  };
+  fetchRange = timed(fetchRange);
+  const target = toSurt(url);
+  const exact = !prefix;
+  const reader = makeChunkReader({ collection, fetchRange, cacheDir, chunkSize });
+  const total = await reader.size();
+  if (!total) throw Object.assign(new Error(`cluster.idx size unknown for ${collection}`), { status: 502 });
+  const nChunks = Math.ceil(total / chunkSize);
+  const firstKeyOf = async (i) => { const l = firstFullLine(await reader.chunk(i), i); const p = l && parseClusterLine(l); return p ? p.key : null; };
+  const start = await findStartChunk(nChunks, firstKeyOf, target);
+  // Read chunks from `start` until the range closes.
+  let text = '';
+  let blocks = [];
+  for (let i = start; i < nChunks; i++) {
+    const t = await reader.chunk(i);
+    text += i === start && i !== 0 ? t.slice(t.indexOf('\n') + 1) : t;
+    const lastNl = text.lastIndexOf('\n');
+    const complete = i === nChunks - 1;
+    const body = complete ? text : text.slice(0, lastNl + 1);
+    const entries = body.split('\n').map(parseClusterLine).filter(Boolean);
+    const r = blocksForPrefix(entries, target, { exact });
+    blocks = r.blocks;
+    if (r.complete || complete) break;
+    if (blocks.length > maxBlocks) break;
+  }
+  const tooBroad = blocks.length > maxBlocks;
+  // A too-broad prefix is only searched when a small limit can be met early (the index server stops at limit too).
+  if (tooBroad && !(limit && limit <= 50)) throw tooBroadError(target, maxBlocks, collection);
+  const toRead = blocks.slice(0, maxBlocks);
+  const out = [];
+  for (let b = 0; b < toRead.length; b += BLOCK_CONCURRENCY) {
+    const batch = toRead.slice(b, b + BLOCK_CONCURRENCY);
+    const texts = await Promise.all(batch.map(async (blk) => {
+      const u = `${DATA_BASE}/cc-index/collections/${collection}/indexes/${blk.cdxFile}`;
+      const { buf } = await fetchRange(u, blk.offset, blk.offset + blk.length - 1);
+      try { return zlib.gunzipSync(buf).toString('utf8'); } catch (e) { throw Object.assign(new Error(`HTTP 502 data.commoncrawl.org unreadable block (${e.message})`), { status: 502 }); }
+    }));
+    for (const t of texts) out.push(...matchBlockLines(t, target, { exact, filterRe, statusRe }));
+    if (limit && out.length >= limit) break;
+  }
+  if (tooBroad && out.length < limit) throw tooBroadError(target, maxBlocks, collection);
+  return limit ? out.slice(0, limit) : out;
+}
+function tooBroadError(target, maxBlocks, collection) {
+  return Object.assign(new Error(`cc_prefix_too_broad: ${target} spans more than ${maxBlocks} index blocks in ${collection}`), { status: 413, ccTooBroad: true });
+}
+
+/** Answer an index.commoncrawl.org query url from the files, as output=json text. */
+async function answerIndexQuery(q, opts = {}) {
+  const p = parseCcIndexQuery(q);
+  if (!p) throw Object.assign(new Error(`not a Common Crawl index query: ${String(q).slice(0, 80)}`), { status: 400 });
+  const recs = await lookup(p, opts);
+  return recs.map((r) => JSON.stringify(r)).join('\n');
+}
+
+/** collinfo.json text built from data.commoncrawl.org/crawl-data/. */
+async function collinfoFromDataSite({ fetchText } = {}) {
+  const get = fetchText || (async (u) => { const r = await fetch(u, { signal: AbortSignal.timeout(60000) }); if (!r.ok) { const e = new Error(`HTTP ${r.status}`); e.status = r.status; throw e; } return r.text(); });
+  const list = collectionsFromCrawlIds(await get(`${DATA_BASE}/crawl-data/index.html`));
+  if (!list.length) throw Object.assign(new Error('no crawl ids on data.commoncrawl.org/crawl-data/'), { status: 502 });
+  return JSON.stringify(list);
+}
+
+const isCollinfoUrl = (u) => /^https?:\/\/index\.commoncrawl\.org\/collinfo\.json/i.test(String(u || ''));
+
+module.exports = {
+  DATA_BASE, CHUNK, DEFAULT_CACHE_DIR, toSurt, parseClusterLine, surtOf, blocksForPrefix, findStartChunk, firstFullLine,
+  matchBlockLines, parseCcIndexQuery, isoWeekMonday, collectionsFromCrawlIds, lookup, answerIndexQuery, collinfoFromDataSite, isCollinfoUrl,
+};

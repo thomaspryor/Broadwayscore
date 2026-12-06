@@ -1,0 +1,40 @@
+{
+  "system": "sync",
+  "status": "pass",
+  "lastChecked": "2026-12-05T22:35:13.168Z",
+  "lastAlertTimestamp": null,
+  "autoFixAttempts": 0,
+  "escalationState": "resolved",
+  "details": [
+    {
+      "name": "Sync: review-texts vs reviews.json",
+      "status": "pass",
+      "message": "87570 files, 55099 reviews (surplus: 32471)"
+    },
+    {
+      "name": "Sync: open show coverage",
+      "status": "pass",
+      "message": "35 open shows all have reviews and grosses"
+    },
+    {
+      "name": "Sync: phantom show detection",
+      "status": "pass",
+      "message": "No phantom show candidates found"
+    },
+    {
+      "name": "Sync: cast coverage",
+      "status": "pass",
+      "message": "36 active Broadway shows all have cast data"
+    },
+    {
+      "name": "Sync: baseline drift",
+      "status": "pass",
+      "message": "6324 shows, 360 open, 55099 reviews (all at or above baseline)"
+    },
+    {
+      "name": "Sync: grosses weekEnding",
+      "status": "pass",
+      "message": "weekEnding 11/29/2026 (6d ago)"
+    }
+  ]
+}
