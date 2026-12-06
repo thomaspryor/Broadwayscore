@@ -203,12 +203,48 @@ async function defaultFetchRange(url, start, end, { timeoutMs = 60000 } = {}) {
  * (O_EXCL lock, heartbeat, stream to <crawl>.idx.<pid>.part, size-checked against content-length, atomic rename); the
  * others poll for the final file. Resolves the path, or null when the download failed (callers fall back to range reads).
  */
-async function ensureClusterIdx(collection, { idxDir = DEFAULT_IDX_DIR, fetchImpl = null, waitMs = IDX_WAIT_MS, pollMs = 1000, timeoutMs = 20 * 60000, minFreeBytes = Number(process.env.CC_IDX_MIN_FREE_GB || 12) * 2 ** 30 } = {}) {
+// BRO-8827 part 4: the whole-file cache grew to 11 GB (~65 crawls x 160-180MB) and starved the dispatcher's disk
+// reservation (refused 14 times in 2.5h). Two guards: a hard total size cap (oldest-used files evicted first), and a
+// free-disk floor that sits ABOVE what bsc-runner reserves for a dispatch (its floor + one worktree + slack).
+const IDX_MAX_BYTES = (env = process.env) => Number(env.CC_IDX_MAX_GB || 2) * 2 ** 30;
+function idxMinFreeBytes(env = process.env) {
+  if (env.CC_IDX_MIN_FREE_GB) return Number(env.CC_IDX_MIN_FREE_GB) * 2 ** 30;
+  const dispatchFloor = require('./bsc-runner').parseDispatchFloorGB(env.BSC_DISPATCH_DISK_FLOOR_GB, () => {});
+  return (dispatchFloor + 4 /* one worktree, bsc-runner sizeGiB */ + 4 /* slack */) * 2 ** 30;
+}
+/** Cached cluster.idx files, oldest-used first ({file, size, usedMs}). */
+function listIdxCache(idxDir) {
+  let names = []; try { names = fs.readdirSync(idxDir).filter((n) => n.endsWith('.idx')); } catch { return []; }
+  return names.map((n) => { const f = path.join(idxDir, n); try { const st = fs.statSync(f); return { file: f, size: st.size, usedMs: Math.max(st.mtimeMs, st.atimeMs) }; } catch { return null; } })
+    .filter(Boolean).sort((a, b) => a.usedMs - b.usedMs);
+}
+/**
+ * Evict oldest-used files until the cache plus `incomingBytes` fits `maxBytes`. Returns the evicted paths.
+ * A file another process has open stays readable (unlink keeps the inode), so eviction never breaks a reader.
+ */
+function evictIdxCache(idxDir, { maxBytes = IDX_MAX_BYTES(), incomingBytes = 0, keep = null } = {}) {
+  const files = listIdxCache(idxDir);
+  let total = files.reduce((n, x) => n + x.size, 0);
+  const out = [];
+  for (const x of files) {
+    if (total + incomingBytes <= maxBytes) break;
+    if (keep && x.file === keep) continue;
+    try { fs.unlinkSync(x.file); total -= x.size; out.push(x.file); } catch { /* raced: gone */ }
+  }
+  return out;
+}
+const touchUsed = (f) => { try { const t = new Date(); fs.utimesSync(f, t, t); } catch { /* read-only: LRU by mtime only */ } };
+
+async function ensureClusterIdx(collection, { idxDir = DEFAULT_IDX_DIR, fetchImpl = null, waitMs = IDX_WAIT_MS, pollMs = 1000, timeoutMs = 20 * 60000, minFreeBytes = idxMinFreeBytes(), maxBytes = IDX_MAX_BYTES() } = {}) {
   const final = path.join(idxDir, `${collection}.idx`);
   const lock = `${final}.lock`;
   const have = () => { try { return fs.statSync(final).size > 0; } catch { return false; } };
-  if (have()) return final;
+  if (have()) { touchUsed(final); return final; }
   fs.mkdirSync(idxDir, { recursive: true });
+  // A cache already over the cap (an older build, a lowered cap) shrinks before anything else is fetched.
+  evictIdxCache(idxDir, { maxBytes });
+  // A cap smaller than one file (CC_IDX_MAX_GB=0) means no whole-file cache: range reads only.
+  if (maxBytes < 50 * 2 ** 20) return null;
   // Each crawl's cluster.idx is 50-250MB and a backlog sweep touches ~30 crawls: below the floor, fall back to range reads.
   try { const st = fs.statfsSync(idxDir); if (st.bavail * st.bsize < minFreeBytes) return null; } catch { /* statfs unsupported: proceed */ }
   const t0 = Date.now();
@@ -228,6 +264,9 @@ async function ensureClusterIdx(collection, { idxDir = DEFAULT_IDX_DIR, fetchImp
       const r = await doFetch(url, { headers: { 'User-Agent': 'BroadwayScorecard/1.0 (cc-zipnum)', 'Accept-Encoding': 'identity' }, signal: fetchImpl ? AbortSignal.timeout(timeoutMs) : undefined });
       if (!r.ok || !r.body) return null;
       const want = Number(r.headers.get('content-length')) || 0;
+      // Make room under the cap before writing (an unknown length is budgeted at 250MB, the largest cluster.idx seen).
+      if (want > maxBytes) return null;
+      evictIdxCache(idxDir, { maxBytes, incomingBytes: want || 250 * 2 ** 20 });
       const { Readable } = require('stream');
       const { pipeline } = require('stream/promises');
       await pipeline(Readable.fromWeb(r.body), fs.createWriteStream(part));
@@ -237,6 +276,7 @@ async function ensureClusterIdx(collection, { idxDir = DEFAULT_IDX_DIR, fetchImp
       const fd2 = fs.openSync(part, 'r'); const head = Buffer.alloc(4096); const n = fs.readSync(fd2, head, 0, 4096, 0); fs.closeSync(fd2);
       if (!parseClusterLine(head.toString('latin1', 0, n).split('\n')[0])) { fs.unlinkSync(part); return null; }
       fs.renameSync(part, final);
+      evictIdxCache(idxDir, { maxBytes, keep: final }); // an unknown-length download that overshot: trim the oldest others
       return final;
     } catch { try { fs.unlinkSync(part); } catch { /* */ } return null; } finally {
       clearInterval(beat); release();
@@ -375,6 +415,6 @@ async function collinfoFromDataSite({ fetchText } = {}) {
 const isCollinfoUrl = (u) => /^https?:\/\/index\.commoncrawl\.org\/collinfo\.json/i.test(String(u || ''));
 
 module.exports = {
-  DATA_BASE, CHUNK, DEFAULT_CACHE_DIR, DEFAULT_IDX_DIR, ensureClusterIdx, makeLocalChunkReader, toSurt, parseClusterLine, surtOf, blocksForPrefix, findStartChunk, firstFullLine,
+  DATA_BASE, CHUNK, DEFAULT_CACHE_DIR, DEFAULT_IDX_DIR, ensureClusterIdx, IDX_MAX_BYTES, idxMinFreeBytes, listIdxCache, evictIdxCache, makeLocalChunkReader, toSurt, parseClusterLine, surtOf, blocksForPrefix, findStartChunk, firstFullLine,
   matchBlockLines, parseCcIndexQuery, isoWeekMonday, collectionsFromCrawlIds, lookup, answerIndexQuery, collinfoFromDataSite, isCollinfoUrl,
 };
