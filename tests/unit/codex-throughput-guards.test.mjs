@@ -136,3 +136,11 @@ test('BRO-8838: a card that deletes workflow files goes to the Claude lane (BRO-
   assert.notEqual(fit('Workflow run-time report', 'Report how long each workflow ran this week.').skip, 'workflow-edit');
   assert.notEqual(fit('Drop stale cache rows', 'Delete the stale rows from data/cache.json.').skip, 'workflow-edit');
 });
+
+// BRO-8838 live batch 2026-12-06 20:47: BRO-8837 stopped because the review-gate ledger sits outside
+// the Codex checkout, and BRO-8801 left no diff because one item needed a test path it may not add.
+test('runner prompt tells Codex review records are not its job and partial work beats no diff', () => {
+  const prompt = readFileSync(join(ROOT, "scripts/codex/runner-prompt.md"), "utf8");
+  assert.match(prompt, /Review records are not yours[^\n]*review-gate\.mjs[^\n]*never a reason to stop/);
+  assert.match(prompt, /Partial beats nothing[^\n]*REMAINING:[^\n]*allowed path[^\n]*Stopping with no diff[^\n]*is a reject/);
+});
