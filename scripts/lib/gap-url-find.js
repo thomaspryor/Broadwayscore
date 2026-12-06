@@ -454,15 +454,22 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
     } else if (method === 'WAYBACK_CDX' || method === 'COMMON_CRAWL') {
       if (!profile.hosts.length) { res.tried.push('no outlet host known'); return res; }
       const w = dateWindow(review, show) || yearWindow(review.showId);
-      const stages = [];
+      const stages = []; let cappedQueries = 0;
       if (method === 'WAYBACK_CDX') {
         const y = Number(w ? w.anchor.slice(0, 4) : (String(review.showId).match(/(\d{4})$/) || [])[1]);
         // BRO-8827: at most 3 prefix queries a review (each is ~40s and a 503 starts a doubling shared backoff): the dated section/date queries first.
-        if (w) stages.push(waybackQueries({ profile, title, window: w }).slice(0, WQ.MAIN_PREFIX_QUERIES));
-        if (ctx.titleDirs && ctx.titleDirs.length && y) stages.push(titleStartQueries({ dirs: ctx.titleDirs, title, years: [y, y + 1] }).slice(0, WQ.PREFIX_QUERIES_PER_REVIEW - Math.min(WQ.MAIN_PREFIX_QUERIES, w ? waybackQueries({ profile, title, window: w }).length : 0)));
+        // Queries cut by the cap are unsearched: counted below as errors so the method stays open (never read as "no capture").
+        const mainAll = w ? waybackQueries({ profile, title, window: w }) : [];
+        const main = mainAll.slice(0, WQ.MAIN_PREFIX_QUERIES);
+        const tsAll = ctx.titleDirs && ctx.titleDirs.length && y ? titleStartQueries({ dirs: ctx.titleDirs, title, years: [y, y + 1] }) : [];
+        const ts = tsAll.slice(0, Math.max(0, WQ.PREFIX_QUERIES_PER_REVIEW - main.length));
+        cappedQueries = (mainAll.length - main.length) + (tsAll.length - ts.length);
+        if (main.length) stages.push(main);
+        if (ts.length) stages.push(ts);
       } else if (w) stages.push(commonCrawlQueries({ profile, title, window: w }));
       if (!stages.length) { res.tried.push('no date to anchor the search'); return res; }
       let errors = 0; let ran = 0; let breakerErr = null; let indexStop = false;
+      if (cappedQueries) { ran += cappedQueries; errors += cappedQueries; res.error = `${method} partial: ${cappedQueries} queries over the per-review cap unsearched`; }
       const prefixRefused = (deps.prefixRefusedHosts = deps.prefixRefusedHosts || PREFIX_REFUSED_RUN);
       for (const qs of stages) {
         if (res.blocked || indexStop) break;

@@ -40,7 +40,7 @@ function exactLookupQueries(cands, refusedHosts, { max = EXACT_LOOKUPS_PER_REVIE
     const key = host + u.pathname.replace(/\/$/, '');
     if (seen.has(key)) continue;
     seen.add(key);
-    out.push({ host, url: c.url, q: 'https://web.archive.org/cdx/search/cdx?' + new URLSearchParams({ url: c.url, fl: 'original,timestamp,statuscode', limit: '1' }).toString() });
+    out.push({ host, url: c.url, q: 'https://web.archive.org/cdx/search/cdx?' + new URLSearchParams({ url: c.url, fl: 'original,timestamp,statuscode', filter: 'statuscode:[23].*', limit: '1' }).toString() });
     if (out.length >= max) break;
   }
   return out;

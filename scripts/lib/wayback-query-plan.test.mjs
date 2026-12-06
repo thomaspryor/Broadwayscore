@@ -101,4 +101,6 @@ test('a review never runs more than 3 prefix queries', async () => {
   const p = { hosts: ['variety.com'], prefixes: ['a', 'b', 'c', 'd', 'e'].map((x) => `variety.com/2019/${x}`), datePath: null };
   await UF.runMethod('WAYBACK_CDX', mk({ profile: p, titleDirs: ['variety.com/{year}/legit/reviews/', 'variety.com/reviews/'] }), deps);
   assert.ok(seen.length <= 3 && seen.length >= 1, `ran ${seen.length}`);
+  const r = await UF.runMethod('WAYBACK_CDX', mk({ profile: p, titleDirs: [] }), deps);
+  assert.ok(r.error && /partial/.test(r.error), 'queries cut by the cap leave the method open, not no_candidates');
 });
