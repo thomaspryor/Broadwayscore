@@ -700,18 +700,21 @@ test('BRO-8158: a dispatch filing from digest-autofix is noted on a Paused twin 
   assert.equal(await reuseOpenTwin({ title: twin.title, body: 'today', client: mk('Problem only, no ask'), mode: 'dispatch', dedupeOptOut: 'digest-autofix' }), null);
   // A session's own --dispatch (no opt-out) is never swallowed by a decision card.
   assert.equal(await reuseOpenTwin({ title: twin.title, body: 'today', client: mk(decision), mode: 'dispatch' }), null);
+  // Dates relative to now: the dispatcher's pause holds expire, so a fixed date (2026-11-22) aged out on 2026-12-06.
+  const pausedAt = new Date(Date.now() - 2 * 864e5).toISOString();
+  const absorbedAt = new Date(Date.now() - 1 * 864e5).toISOString();
   // The real cards keep the question in the worker's paused-report COMMENT, not the description.
   const withComment = { findOpenIssueByTitle: async () => twin, addComment: async () => {},
     getIssue: async () => ({ ...twin, description: 'Problem only', comments: { nodes: [
-      { body: '**Session report (paused)**\n\nDECISION NEEDED: four shows, hide the score?', createdAt: '2026-11-22T13:00:00Z', user: null },
+      { body: '**Session report (paused)**\n\nDECISION NEEDED: four shows, hide the score?', createdAt: pausedAt, user: null },
     ] } }) };
   const rc = await reuseOpenTwin({ title: twin.title, body: 'today', client: withComment, mode: 'dispatch', dedupeOptOut: 'digest-autofix' });
   assert.equal(rc && rc.issue.identifier, 'BRO-8047');
   // Day two: our own "Filed again on" note is newer than the pause report and must not clear the hold.
   const afterAbsorb = { findOpenIssueByTitle: async () => twin, addComment: async () => {},
     getIssue: async () => ({ ...twin, description: 'Problem only', comments: { nodes: [
-      { body: 'Filed again on 2026-11-23T15:15Z with the same title; added here instead of opening a duplicate card.', createdAt: '2026-11-23T15:15:00Z', user: null },
-      { body: '**Session report (paused)**\n\nDECISION NEEDED: four shows, hide the score?', createdAt: '2026-11-22T13:00:00Z', user: null },
+      { body: 'Filed again on 2026-11-23T15:15Z with the same title; added here instead of opening a duplicate card.', createdAt: absorbedAt, user: null },
+      { body: '**Session report (paused)**\n\nDECISION NEEDED: four shows, hide the score?', createdAt: pausedAt, user: null },
     ] } }) };
   const ra = await reuseOpenTwin({ title: twin.title, body: 'day two', client: afterAbsorb, mode: 'dispatch', dedupeOptOut: 'digest-autofix' });
   assert.equal(ra && ra.issue.identifier, 'BRO-8047');
