@@ -37,3 +37,8 @@ test('paused card with no stamp, or no stamp map at all, is overdue (old behavio
   assert.equal(assessPriorityQueue(issues, NOW).p0Overdue, 1);
   assert.equal(assessPriorityQueue(issues, NOW, { recheckAfterById: new Map() }).p0Overdue, 1);
 });
+
+test('a far-future stamp (typo, 2099) does not hide a card forever', () => {
+  const r = assessPriorityQueue([card('BRO-5', 'P0: v', 9)], NOW, { recheckAfterById: new Map([['BRO-5', stamp('2099-01-01')]]) });
+  assert.equal(r.p0Overdue, 1);
+});

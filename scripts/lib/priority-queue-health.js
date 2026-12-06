@@ -34,6 +34,7 @@ const HOUR_MS = 60 * 60 * 1000;
 // Owner rule 2026-10-01: "P1s should get addressed quickly, and P0s immediately."
 const P0_MAX_AGE_HOURS = 24;
 const P1_MAX_AGE_HOURS = 7 * 24;
+const MAX_RECHECK_WAIT_MS = 90 * 24 * HOUR_MS;
 
 // BRO-8825: a Paused card whose RECHECK-AFTER date is still ahead is waiting
 // on its scheduled recheck, not neglected. On 2026-12-06 that miscounted 65 of
@@ -44,7 +45,8 @@ function isWaitingOnRecheck(issue, now, recheckAfterById) {
   if (!recheckAfterById || !issue || !issue.state || issue.state.name !== 'Paused') return false;
   const get = typeof recheckAfterById.get === 'function' ? (k) => recheckAfterById.get(k) : (k) => recheckAfterById[k];
   const stamp = get(issue.identifier);
-  return Number.isFinite(stamp) && stamp > now;
+  // A typo'd far-future date (2099) must not hide a card for good: past the cap it counts as overdue.
+  return Number.isFinite(stamp) && stamp > now && stamp - now <= MAX_RECHECK_WAIT_MS;
 }
 
 function ageHours(issue, now) {

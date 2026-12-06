@@ -60,7 +60,9 @@ async function fetchRecheckStamps() {
     const { fetchLinearRecheckCandidates } = require('./lib/linear-recheck-source.js');
     const { parseRecheckAfterFromCard } = require('./lib/recheck-stamp.js');
     const r = await fetchLinearRecheckCandidates();
-    if (r.error) throw new Error(r.error);
+    // Keep whatever was fetched before an error/truncation: missing stamps only over-report.
+    if (r.error) console.error(`[priority-queue-health] stamp fetch partial: ${r.error}`);
+    if (r.truncated) console.error('[priority-queue-health] stamp fetch truncated: some paused cards may be counted by age only');
     for (const c of r.cards || []) {
       if (c.status !== 'Paused') continue;
       const t = parseRecheckAfterFromCard(c);
