@@ -61,7 +61,7 @@ const { classifyReviewUrl } = require('./lib/non-review-url-patterns');
 const isReviewUrl = (u) => classifyReviewUrl(u).ok;
 const { isIncludableForRebuild, explainExclusion, oldProductionReviewReason } = require('./lib/review-guards');
 const { classifySample } = require('./lib/census-recall.js');
-const { DEFAULT_SAMPLE, DEFAULT_DAYS, pickSample, classifyCandidate, demoteDeadGaps, demoteOldProductionGaps, publishDateOfUrl, httpStatusOf, summarizeShow, summarizeRun, evaluateAcceptance } = require('./lib/coverage-adversarial-probe.js');
+const { DEFAULT_SAMPLE, DEFAULT_DAYS, pickSample, classifyCandidate, demoteDeadGaps, demoteOldProductionGaps, publishDateOfUrl, httpStatusOf, summarizeShow, summarizeRun, evaluateAcceptance, planGapIngests, markIngestDispatched, reclassifyGaps, listGaps } = require('./lib/coverage-adversarial-probe.js');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { loadEnv } = require('./lib/load-env.js');
 const { serpCensusPreflight } = require('./lib/serp-census-preflight.js');
@@ -93,6 +93,11 @@ Options:
   --settling-hours=N Shows opened within N hours are 'settling', excluded (default 24)
   --trend           Append this run to the trend ledger and judge the
                     "two consecutive clean weeks" acceptance bar
+  --auto-ingest     Send each gap URL to ingest-urls.yml (BRO-8830; the cron
+                    shape). Needs GH_TOKEN. A URL is sent at most once.
+  --reverify        No SERP: re-judge the last report's gaps against the
+                    review files on disk now, demote dead/old-production URLs,
+                    rewrite report + status (the daily recheck)
   --fail-on-gap     Exit 1 when this run found any real gap (off by default —
                     findings surface via the digest, never as a red CI run)
   --out=PATH        Override report path
@@ -208,6 +213,41 @@ async function probeOneShow(show, { pages, now, settlingHours }) {
   return row;
 }
 
+/**
+ * BRO-8830: hand every not-yet-sent gap URL to ingest-urls.yml (one run per
+ * show, inside that workflow's in-flight cap) and stamp it, so the health row
+ * stays quiet while the ingest + daily recheck settle it. A dispatch that the
+ * cap defers or GitHub refuses leaves the gap unstamped: the row warns as
+ * before and the next recheck tries again.
+ */
+function autoIngestGaps(rows, { check, send, outletOf, leaseOf, now = () => new Date().toISOString(), log = console.log } = {}) {
+  check = check || ((workflow) => require('./lib/workflow-queue-cap').checkCap({ workflow, log }));
+  send = send || ((inputs) => require('./lib/rest-dispatch').dispatch({ workflow: 'ingest-urls.yml', inputs }));
+  outletOf = outletOf || ((url) => require('./lib/review-normalization').resolveOutletFromUrl(url));
+  leaseOf = leaseOf || ((showId) => require('./lib/opening-night-lane/lease-guard').leaseSkipReason(showId));
+  const record = { at: now(), dispatched: [], deferred: [], failed: [], unknownOutlet: [] };
+  for (const { showId, urls, unresolved } of planGapIngests(rows, { outletOf })) {
+    for (const u of unresolved) { record.unknownOutlet.push(u); log(`  auto-ingest: no registered outlet for ${u} (left for a person: register the outlet, then ingest)`); }
+    if (!urls.length) continue;
+    // ingest-urls refuses an automated caller on a show the opening-night lane holds; the lane finds its own reviews.
+    let lease = null;
+    try { lease = leaseOf(showId); } catch { lease = { unknown: true }; }
+    if (lease) { record.deferred.push(showId); log(`  auto-ingest deferred for ${showId}: held by the opening-night lane`); continue; }
+    const cap = check('ingest-urls.yml');
+    if (!cap.ok) { record.deferred.push(showId); log(`  auto-ingest deferred for ${showId}: ${cap.reason}`); continue; }
+    try {
+      send({ show_id: showId, urls: urls.join('\n'), caller: 'coverage-adversarial-probe' });
+      rows = markIngestDispatched(rows, showId, urls, now());
+      record.dispatched.push({ showId, urls });
+      log(`  auto-ingest: sent ${urls.length} URL(s) for ${showId} to ingest-urls.yml`);
+    } catch (e) {
+      record.failed.push(showId);
+      log(`::warning::auto-ingest dispatch failed for ${showId}: ${(e && e.message || String(e)).split('\n')[0]}`);
+    }
+  }
+  return { rows, record };
+}
+
 async function main() {
   if (hasHelpFlag(args)) { console.log(USAGE); return 0; }
   loadEnv(ROOT); // before --reverify too: its page fetches need the scraper keys
@@ -218,10 +258,19 @@ async function main() {
     const prev = JSON.parse(fs.readFileSync(OUT_PATH, 'utf8'));
     // Each remaining gap costs one page fetch (the paid scraper chain) for the old-production check; still no SERP spend.
     const allShows = loadShows();
+    const guards = { isIncludableForRebuild, explainExclusion };
     for (const row of prev.shows || []) {
+      const rowShow = allShows.find(s => s.id === row.showId);
+      // BRO-8830: an ingested gap reads live/excluded from the files on disk now.
+      if (rowShow) row.candidates = reclassifyGaps(row.candidates, rowShow, onDiskByUrlFor(row.showId), guards);
       row.candidates = await demoteDeadGaps(row.candidates, httpStatusOf);
       const show = allShows.find(s => s.id === row.showId);
       if (show) row.candidates = await demoteOldProductionGaps(row.candidates, show, publishDateOfUrl, oldProductionReviewReason);
+    }
+    if (hasFlag('auto-ingest')) {
+      const ai = autoIngestGaps(prev.shows || []);
+      prev.shows = ai.rows;
+      prev.autoIngest = ai.record;
     }
     const summary = summarizeRun(prev.shows || []);
     prev.summary = summary;
@@ -230,7 +279,7 @@ async function main() {
     // Deliberately does NOT touch the trend ledger or acceptance: a re-judged
     // old report must not manufacture "2 consecutive clean weeks" (ship-check).
     const status = JSON.parse(fs.readFileSync(STATUS_PATH, 'utf8'));
-    Object.assign(status, { verdict: summary.verdict, gapCount: summary.gapCount, gapShows: summary.gapShows, reverifiedAt: new Date().toISOString() });
+    Object.assign(status, { verdict: summary.verdict, gapCount: summary.gapCount, gapShows: summary.gapShows, gaps: listGaps(prev.shows || []), reverifiedAt: new Date().toISOString() });
     fs.writeFileSync(STATUS_PATH, JSON.stringify(status, null, 2) + '\n');
     return 0;
   }
@@ -309,7 +358,7 @@ async function main() {
   console.log(`Coverage adversarial probe — ${sample.length} show(s) (naive query, ${pages} page(s) each)`);
   console.log('');
 
-  const rows = [];
+  let rows = [];
   for (const show of sample) {
     const row = await probeOneShow(show, { pages, now, settlingHours });
     rows.push(row);
@@ -324,19 +373,26 @@ async function main() {
     console.log('');
   }
 
+  let autoIngest = null;
+  if (hasFlag('auto-ingest')) {
+    const ai = autoIngestGaps(rows);
+    rows = ai.rows;
+    autoIngest = ai.record;
+  }
+
   const summary = summarizeRun(rows);
   console.log('── RUN VERDICT ──');
   console.log(`  ${summary.verdict.toUpperCase()} — ${summary.measured} show(s) measured, ${summary.gapCount} gap(s)${summary.gapShows.length ? ` (${summary.gapShows.join(', ')})` : ''}`);
   if (summary.reason) console.log(`  ${summary.reason}`);
 
-  const out = { generatedAt: new Date().toISOString(), days, pages, sample: sample.map(s => s.id), settlingSkipped, shows: rows, summary };
+  const out = { generatedAt: new Date().toISOString(), days, pages, sample: sample.map(s => s.id), settlingSkipped, shows: rows, summary, autoIngest };
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, JSON.stringify(out, null, 2) + '\n');
   console.log(`\nWrote ${path.relative(ROOT, outPath)}`);
 
   let exitCode = 0;
   if (hasFlag('trend')) {
-    recordTrendAndStatus({ generatedAt: out.generatedAt, sampleSize: sample.length, summary });
+    recordTrendAndStatus({ generatedAt: out.generatedAt, sampleSize: sample.length, summary, gaps: listGaps(rows) });
   }
 
   if (summary.verdict === 'gaps-found' && hasFlag('fail-on-gap')) exitCode = 1;
@@ -349,7 +405,7 @@ async function main() {
  * block via the full sample path, so an empty-pool week under --trend left
  * the trend ledger silently missing that week and the status file aging
  * toward false staleness instead of recording "nothing to measure"). */
-function recordTrendAndStatus({ generatedAt, sampleSize, summary }) {
+function recordTrendAndStatus({ generatedAt, sampleSize, summary, gaps = [] }) {
   const entry = {
     date: generatedAt.slice(0, 10),
     generatedAt,
@@ -368,6 +424,7 @@ function recordTrendAndStatus({ generatedAt, sampleSize, summary }) {
     verdict: summary.verdict,
     gapCount: summary.gapCount,
     gapShows: summary.gapShows,
+    gaps,
     trendEntries: entries.length,
     acceptance,
     latest: entry,
@@ -425,4 +482,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { pickSample, onDiskByUrlFor, probeOneShow, appendTrendEntry, readTrendEntries, recordTrendAndStatus, USAGE };
+module.exports = { pickSample, onDiskByUrlFor, probeOneShow, autoIngestGaps, appendTrendEntry, readTrendEntries, recordTrendAndStatus, USAGE };

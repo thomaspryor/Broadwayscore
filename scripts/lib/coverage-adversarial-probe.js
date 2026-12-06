@@ -473,6 +473,90 @@ function evaluateAcceptance(entries, opts = {}) {
   };
 }
 
+/**
+ * BRO-8830: the probe used to only REPORT gaps. Every gap became a Linear card
+ * whose fix was a hand dispatch of ingest-urls.yml (BRO-7838, BRO-7975,
+ * BRO-8753). The probe now hands its gaps to ingest itself; these are the
+ * pure rules for that.
+ */
+const AUTO_INGEST_MAX_SHOWS = 4; // ingest-urls.yml's in-flight cap (workflow-queue-cap.js)
+const AUTO_INGEST_MAX_URLS = 10;
+/** A gap whose ingest was dispatched this recently is "in hand": the daily recheck will judge it. */
+const AUTO_INGEST_GRACE_HOURS = 48;
+
+/**
+ * Pick the gap URLs to send to ingest-urls.yml, one entry per show.
+ * A URL already dispatched once is never re-sent (the ingest ran; if the URL
+ * is still a gap it needs a person, and re-dispatching would loop).
+ *
+ * @param {Array<{showId:string, sampleState?:string, candidates:Array}>} rows
+ * @returns {Array<{showId:string, urls:string[]}>}
+ */
+function planGapIngests(rows, { maxShows = AUTO_INGEST_MAX_SHOWS, maxUrls = AUTO_INGEST_MAX_URLS, outletOf = null } = {}) {
+  const plan = [];
+  for (const r of Array.isArray(rows) ? rows : []) {
+    if ((r.sampleState || 'measured') !== 'measured') continue;
+    const open = (r.candidates || []).filter(c => c && c.state === 'gap' && !c.ingestDispatchedAt).map(c => c.url);
+    // ingest-urls.js skips a URL whose domain is no registered outlet (exit 0, nothing written).
+    // Sending it would read as "in hand" for the grace window while nothing can happen: keep it
+    // out so the health row names it at once (a new outlet needs registering by a person).
+    const urls = outletOf ? open.filter(u => outletOf(u)) : open;
+    const unresolved = outletOf ? open.filter(u => !outletOf(u)) : [];
+    if (urls.length || unresolved.length) plan.push({ showId: r.showId, urls: urls.slice(0, maxUrls), unresolved });
+    if (plan.length >= maxShows) break;
+  }
+  return plan;
+}
+
+/** Stamp the dispatch time on the gap candidates of a dispatched show (returns new rows). */
+function markIngestDispatched(rows, showId, urls, at) {
+  const sent = new Set(urls);
+  return (rows || []).map(r => (r.showId !== showId ? r : {
+    ...r,
+    candidates: (r.candidates || []).map(c => (c.state === 'gap' && sent.has(c.url) ? { ...c, ingestDispatchedAt: at } : c)),
+  }));
+}
+
+/**
+ * Re-judge the remaining gaps against what is on disk NOW. An ingested URL
+ * then reads live (or a named exclusion) and leaves the gap count without
+ * waiting for next week's SERP run.
+ */
+function reclassifyGaps(candidates, show, onDiskByUrl, guards) {
+  return (Array.isArray(candidates) ? candidates : []).map(c => {
+    if (c.state !== 'gap') return c;
+    const next = classifyCandidate(c.url, show, onDiskByUrl, guards);
+    return next.state === 'gap' ? c : next;
+  });
+}
+
+/**
+ * Gaps the pipeline still owes nobody: never dispatched, or dispatched longer
+ * than the grace window ago and still a gap (the ingest failed or refused it).
+ * health-check.js warns only on these.
+ *
+ * @param {Array<{url:string, showId?:string, ingestDispatchedAt?:string}>} gaps
+ */
+function unhandledGaps(gaps, { nowMs = Date.now(), graceHours = AUTO_INGEST_GRACE_HOURS } = {}) {
+  return (Array.isArray(gaps) ? gaps : []).filter(g => {
+    const at = g && g.ingestDispatchedAt ? Date.parse(g.ingestDispatchedAt) : NaN;
+    if (!Number.isFinite(at)) return true;
+    return (nowMs - at) / 3600000 > graceHours;
+  });
+}
+
+/** Flat list of the open gaps in a report's rows, for the status file. */
+function listGaps(rows) {
+  const out = [];
+  for (const r of Array.isArray(rows) ? rows : []) {
+    if ((r.sampleState || 'measured') !== 'measured') continue;
+    for (const c of r.candidates || []) {
+      if (c && c.state === 'gap') out.push({ showId: r.showId, url: c.url, ingestDispatchedAt: c.ingestDispatchedAt || null });
+    }
+  }
+  return out;
+}
+
 module.exports = {
   DEFAULT_SAMPLE,
   DEFAULT_DAYS,
@@ -491,4 +575,10 @@ module.exports = {
   evaluateAcceptance,
   detectProviderOutage,
   onDiskUnavailable,
+  AUTO_INGEST_GRACE_HOURS,
+  planGapIngests,
+  markIngestDispatched,
+  reclassifyGaps,
+  unhandledGaps,
+  listGaps,
 };
