@@ -8,13 +8,17 @@
  * X-RateLimit-Requests-Remaining header Linear returns.
  *
  * Contract: fail-open. Nothing here may throw into a transport, touch the
- * network, or change a request. record() is synchronous and cheap; the single
+ * network, or change a request. record() is synchronous and cheap; the file
  * flush happens at process exit (appendFileSync only).
  *
  * Output: one JSONL row per process, appended to LINEAR_USAGE_LEDGER_FILE
- * (default: <os.tmpdir()>/linear-usage-ledger.jsonl). In GitHub Actions the
+ * (default: <repo>/.linear-usage-ledger.jsonl). In GitHub Actions the
  * row is also printed as one "[linear-ledger]" line so the workflow log shows
  * the spend. scripts/linear-usage-report.js aggregates rows.
+ * Each attempt also emits a "[linear-request]" JSON log before exit, including
+ * outside CI, so a running worker can be identified during a drain (BRO-8857).
+ * These are cumulative diagnostics, not extra ledger rows: the report ignores
+ * them to avoid counting requests twice. No request variables or bodies are logged.
  * Opt out: LINEAR_USAGE_LEDGER_DISABLED=1.
  */
 
@@ -157,7 +161,19 @@ function getSharedLedger() {
 /** What the transports call after each fetch attempt. Never throws. */
 function recordRequest(info) {
   try {
-    getSharedLedger().record(info);
+    const ledger = getSharedLedger();
+    ledger.record(info);
+    if (process.env.LINEAR_USAGE_LEDGER_DISABLED !== '1') {
+      const snap = ledger.snapshot();
+      console.error('[linear-request] ' + JSON.stringify({
+        caller: snap.caller,
+        requests: snap.requests,
+        status: info?.status ?? 'error',
+        operation: operationName(info?.query),
+        remaining: snap.remainingLast,
+        rateLimited: snap.rateLimited,
+      }));
+    }
   } catch {
     /* fail open */
   }
