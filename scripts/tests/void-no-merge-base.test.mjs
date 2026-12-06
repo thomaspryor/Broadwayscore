@@ -1,0 +1,52 @@
+// BRO-8849: a Void of a visual ask refused forever when the hold shared no history with main
+// ("no merge base"), even though the held change was already on main (BRO-8416).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { changeOnMain } = require('../lib/visual-approval.js');
+
+function repo() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'void-nmb-'));
+  const g = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  const write = (f, t) => fs.writeFileSync(path.join(dir, f), t);
+  g('init', '-q', '-b', 'main');
+  return { dir, g, write };
+}
+
+// The hold hangs off a commit main never had; its one commit changes f.txt from "old" to "new".
+function build(mainHasChange) {
+  const { dir, g, write } = repo();
+  write('f.txt', 'old\n'); g('add', '.'); g('commit', '-qm', 'main base');
+  g('checkout', '-q', '--orphan', 'hold');
+  write('f.txt', 'old\n'); g('add', '.'); g('commit', '-qm', 'unrelated base');
+  write('f.txt', 'new\n'); g('commit', '-qam', 'the held change');
+  g('checkout', '-q', 'main');
+  if (mainHasChange) { write('f.txt', 'new\n'); g('commit', '-qam', 'main ships it'); }
+  return dir;
+}
+
+test('a hold with no merge base is settled when its own change is already on main', (t) => {
+  const dir = build(true);
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  assert.equal(changeOnMain('hold', dir, 'main'), true);
+});
+
+test('a hold with no merge base still refuses when main lacks its change', (t) => {
+  const dir = build(false);
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  assert.equal(changeOnMain('hold', dir, 'main'), false);
+});
+
+test('a hold that differs from main on a changed file still refuses', (t) => {
+  const dir = build(true);
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(dir, 'f.txt'), 'someone else\n');
+  execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qam', 'main diverges'], { cwd: dir });
+  assert.equal(changeOnMain('hold', dir, 'main'), false);
+});

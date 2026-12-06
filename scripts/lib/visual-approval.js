@@ -239,7 +239,15 @@ function changeSignature(base, head, cwd) {
  */
 function changeOnMain(holdRef, cwd, main = 'origin/main') {
   // Raw output: git() trims, which would cut a trailing blank context line and corrupt the patch.
-  const diff = execFileSync('git', ['diff', '--binary', `${main}...${holdRef}`], { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+  const run = (range) => execFileSync('git', ['diff', '--binary', ...range], { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
+  let diff;
+  try { diff = run([`${main}...${holdRef}`]); } catch (e) {
+    // BRO-8849: a hold forked from a commit main no longer reaches (a shallow checkout, or a base older than the window)
+    // has no merge base, so the three-dot diff throws and the Void was refused forever. A hold is one commit on its base:
+    // its own change is that commit against its parent. Fail closed when that is not available either.
+    if (!/no merge base/i.test(String(e && (e.stderr || e.message)))) throw e;
+    diff = run([`${holdRef}~1`, holdRef]);
+  }
   if (!diff.trim()) return true;
   const os = require('os');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'va-onmain-'));
