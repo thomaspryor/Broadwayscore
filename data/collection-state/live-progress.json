@@ -1,37 +1,19 @@
 {
-  "updatedAt": "2026-12-06T20:30:11.941Z",
-  "processed": 29,
-  "failed": 2,
-  "successRate": "93.5%",
+  "updatedAt": "2026-12-06T20:40:45.630Z",
+  "processed": 1,
+  "failed": 0,
+  "successRate": "100.0%",
   "tierBreakdown": {
-    "playwright": 26,
+    "playwright": 1,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 1,
+    "scrapingdog": 0,
     "scrapingbee": 0,
     "brightdata": 0,
-    "archiveToday": 1,
-    "archive": 1
+    "archiveToday": 0,
+    "archive": 0
   },
-  "browserbaseSessions": 1,
-  "recentActivity": [
-    {
-      "t": "2026-12-06T20:08:04.250Z",
-      "event": "bb-session",
-      "session": "800d1d3d",
-      "url": "https://deadline.com/2026/11/raul-esparza-michael-park-broadway-galileo-12372266"
-    },
-    {
-      "t": "2026-12-06T20:22:08.183Z",
-      "event": "bb-session",
-      "session": "8550cf2d",
-      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
-    },
-    {
-      "t": "2026-12-06T20:22:08.637Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    }
-  ]
+  "browserbaseSessions": 0,
+  "recentActivity": []
 }
