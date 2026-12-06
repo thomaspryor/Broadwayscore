@@ -179,7 +179,7 @@ test('gap 2 workflow: kill/unkill run the revalidate script after Apply, with it
   assert.ok(yml.indexOf('- name: Apply') < yml.indexOf('- name: Revalidate cached show pages'), 'runs after the kill is applied');
   assert.ok(yml.indexOf('- name: Revalidate cached show pages') < yml.indexOf('- name: Notify on failure'), 'its failure notifies');
   assert.match(step, /if: inputs\.action != 'status'/);
-  assert.match(step, /SHOW_REFRESH_REVALIDATE_SECRET: \$\{\{ secrets\.SHOW_REFRESH_REVALIDATE_SECRET \}\}/);
+  assert.match(step, /SUPABASE_SERVICE_ROLE_KEY: \$\{\{ secrets\.SUPABASE_SERVICE_ROLE_KEY \}\}/);
   assert.match(step, /node scripts\/show-refresh-revalidate\.js/);
   assert.match(step, /set -o pipefail/, 'tee must not hide the exit code');
   assert.match(step, /"\$rc" = 3/);

@@ -15,6 +15,7 @@
  * (reader-off behaviour is unchanged).
  */
 const store = require('./store');
+const { revalidateSecret } = require('./revalidate-secret');
 
 const MAX_ATTEMPTS = 6;
 const MAX_AGE_MS = 6 * 60 * 60 * 1000;
@@ -73,7 +74,7 @@ async function postRevalidate(env, slugs, fetchImpl = fetch) {
   try {
     const res = await fetchImpl(new URL('/api/show-refresh/revalidate', base).toString(), {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-show-refresh-secret': env.SHOW_REFRESH_REVALIDATE_SECRET },
+      headers: { 'content-type': 'application/json', 'x-show-refresh-secret': revalidateSecret(env) },
       body: JSON.stringify({ slugs, home: true }),
       signal: AbortSignal.timeout(60000),
     });
@@ -94,7 +95,7 @@ async function postRevalidate(env, slugs, fetchImpl = fetch) {
  */
 async function revalidateWithQueue({ env, storage, newSlugs = [], now = Date.now(), fetchImpl = fetch }) {
   const out = { message: '', retried: [], pending: [], abandoned: [], queueNote: 'no queue store' };
-  if (!(env.SHOW_REFRESH_REVALIDATE_SECRET || '')) { out.message = 'skipped (SHOW_REFRESH_REVALIDATE_SECRET unset)'; return out; }
+  if (!revalidateSecret(env)) { out.message = 'skipped (SHOW_REFRESH_REVALIDATE_SECRET unset)'; return out; }
   let queue = emptyQueue();
   let queueReadable = false;
   if (storage) {

@@ -75,7 +75,8 @@ jobs:
       - name: Revalidate cached show pages
         if: inputs.action != 'status'
         env:
-          SHOW_REFRESH_REVALIDATE_SECRET: ${{ secrets.SHOW_REFRESH_REVALIDATE_SECRET }}
+          # The revalidate secret is derived from this key (scripts/lib/show-refresh/revalidate-secret.js).
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           set -o pipefail
           rc=0

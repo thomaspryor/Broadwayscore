@@ -11,6 +11,7 @@ const { parseEnvFile } = require('../../scripts/lib/load-env.js');
 const { planUpsert, parseNames, SENSITIVE } = require('../../scripts/lib/sync-vercel-env.js');
 const { pageTitle } = require('../../scripts/lib/probe-dispatch-link.js');
 const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
+const { revalidateSecret } = require('../../scripts/lib/show-refresh/revalidate-secret.js');
 
 const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 
@@ -84,25 +85,25 @@ test('the API-route scan finds the autonomous-action names', () => {
   assert.ok(found.APPROVAL_HMAC_SECRET);
 });
 
-// BRO-8056: run the real mint step's shell script with fake gh/node/openssl on PATH.
-function runMintStep(t, { names, have, listed = '', listFails = false }) {
+// BRO-8056: run the real sync step's shell script with a fake node sync on PATH;
+// the derivation itself runs for real.
+function runSyncStep(t, { names, serviceKey = 'svc-key' }) {
   const { execFileSync } = require('node:child_process');
   const yaml = require('js-yaml');
   const wf = yaml.load(fs.readFileSync(path.join(root, '.github/workflows/sync-vercel-env.yml'), 'utf8'));
-  const step = wf.jobs.sync.steps.find(s => s.id === 'mint');
-  const dir = makeTmpDir(t, 'mint-');
+  const step = wf.jobs.sync.steps.find(s => s.name === 'Sync secrets to Vercel production env');
+  const dir = makeTmpDir(t, 'sync-');
   const bin = path.join(dir, 'bin'); fs.mkdirSync(bin);
   const log = path.join(dir, 'calls.log');
-  const fake = (name, body) => { fs.writeFileSync(path.join(bin, name), `#!/bin/bash\n${body}\n`, { mode: 0o755 }); };
-  fake('gh', `if [ "$2" = list ]; then ${listFails ? 'echo "HTTP 401: Bad credentials" >&2; exit 1' : `printf '%s' "${listed}"; exit 0`}; fi\necho "gh $* stdin=$(cat)" >> "${log}"`);
-  fake('node', `echo "node $* value=$SHOW_REFRESH_REVALIDATE_SECRET" >> "${log}"`);
-  fake('openssl', 'echo 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef');
+  const realNode = process.execPath;
+  fs.writeFileSync(path.join(bin, 'node'), `#!/bin/bash\nif [ "$1" = scripts/lib/sync-vercel-env.js ]; then echo "sync $* value=$SHOW_REFRESH_REVALIDATE_SECRET" >> "${log}"; exit 0; fi\nexec "${realNode}" "$@"\n`, { mode: 0o755 });
   const out = path.join(dir, 'out'); const env = path.join(dir, 'env');
   fs.writeFileSync(out, ''); fs.writeFileSync(env, '');
   let code = 0; let stdout = '';
   try {
     stdout = execFileSync('bash', ['-e', '-c', step.run], {
-      env: { PATH: `${bin}:${process.env.PATH}`, NAMES: names, HAVE: have, GITHUB_REPOSITORY: 'o/r', RUNNER_TEMP: dir, GITHUB_OUTPUT: out, GITHUB_ENV: env },
+      cwd: root,
+      env: { PATH: `${bin}:${process.env.PATH}`, NAMES: names, SUPABASE_SERVICE_ROLE_KEY: serviceKey, GITHUB_OUTPUT: out, GITHUB_ENV: env },
       encoding: 'utf8',
     });
   } catch (e) { code = e.status; stdout = String(e.stdout); }
@@ -115,29 +116,27 @@ test('BRO-8056: the show-refresh revalidate secret syncs as sensitive', () => {
   assert.equal(planUpsert([], 'SHOW_REFRESH_REVALIDATE_SECRET', 'v').body.type, 'sensitive');
 });
 
-test('BRO-8056: mint step saves then syncs the same value and never leaks it to outputs', (t) => {
-  const v = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
-  const r = runMintStep(t, { names: 'LINEAR_API_KEY, SHOW_REFRESH_REVALIDATE_SECRET', have: 'false' });
+test('BRO-8056: the revalidate secret is derived from the service-role key, explicit value wins', () => {
+  const v = revalidateSecret({ SUPABASE_SERVICE_ROLE_KEY: 'svc-key' });
+  assert.match(v, /^[0-9a-f]{64}$/);
+  assert.equal(v, revalidateSecret({ SUPABASE_SERVICE_ROLE_KEY: 'svc-key' }));
+  assert.notEqual(v, revalidateSecret({ SUPABASE_SERVICE_ROLE_KEY: 'other' }));
+  assert.equal(revalidateSecret({ SHOW_REFRESH_REVALIDATE_SECRET: 'x'.repeat(40), SUPABASE_SERVICE_ROLE_KEY: 'svc-key' }), 'x'.repeat(40));
+  assert.equal(revalidateSecret({}), '');
+});
+
+test('BRO-8056: sync step pushes the derived value and never leaks it to outputs', (t) => {
+  const v = revalidateSecret({ SUPABASE_SERVICE_ROLE_KEY: 'svc-key' });
+  const r = runSyncStep(t, { names: 'LINEAR_API_KEY, SHOW_REFRESH_REVALIDATE_SECRET' });
   assert.equal(r.code, 0, r.stdout);
-  const lines = r.calls.trim().split('\n');
-  assert.match(lines[0], new RegExp(`^gh secret set SHOW_REFRESH_REVALIDATE_SECRET --repo o/r stdin=${v}$`));
-  assert.match(lines[1], new RegExp(`^node scripts/lib/sync-vercel-env.js --names=SHOW_REFRESH_REVALIDATE_SECRET value=${v}$`));
-  assert.equal(r.output.trim(), 'synced=true');
-  assert.ok(!r.output.includes(v) && !r.envFile.includes(v));
-  assert.ok(!r.stdout.includes(v.slice(0, 16)) || r.stdout.includes(`::add-mask::${v}`), 'value printed unmasked');
+  assert.equal(r.calls.trim(), `sync scripts/lib/sync-vercel-env.js --names=LINEAR_API_KEY, SHOW_REFRESH_REVALIDATE_SECRET value=${v}`);
+  assert.match(r.stdout, new RegExp(`::add-mask::${v}`));
+  assert.equal(r.output, ''); assert.equal(r.envFile, '');
 });
 
-test('BRO-8056: a failing secret list stops the mint and surfaces gh\'s error', (t) => {
-  const r = runMintStep(t, { names: 'SHOW_REFRESH_REVALIDATE_SECRET', have: 'false', listFails: true });
-  assert.equal(r.code, 1);
+test('BRO-8056: sync step leaves the value unset when not asked, and fails without the base key', (t) => {
+  assert.equal(runSyncStep(t, { names: 'LINEAR_API_KEY' }).calls.trim(), 'sync scripts/lib/sync-vercel-env.js --names=LINEAR_API_KEY value=');
+  const r = runSyncStep(t, { names: 'SHOW_REFRESH_REVALIDATE_SECRET', serviceKey: '' });
+  assert.notEqual(r.code, 0);
   assert.equal(r.calls, '');
-  assert.match(r.stdout, /::error::cannot list repo secrets with REVIEW_TEXTS_TOKEN: HTTP 401: Bad credentials/);
-});
-
-test('BRO-8056: mint step does nothing when not asked or already set, and refuses a value saved after job start', (t) => {
-  assert.equal(runMintStep(t, { names: 'LINEAR_API_KEY', have: 'false' }).calls, '');
-  assert.equal(runMintStep(t, { names: 'SHOW_REFRESH_REVALIDATE_SECRET', have: 'true' }).calls, '');
-  const late = runMintStep(t, { names: 'SHOW_REFRESH_REVALIDATE_SECRET', have: 'false', listed: 'SHOW_REFRESH_REVALIDATE_SECRET\t2026-12-06\n' });
-  assert.equal(late.code, 1);
-  assert.equal(late.calls, '');
 });
