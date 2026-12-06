@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T16:29:37.464Z",
+  "generatedAt": "2026-12-06T17:35:35.771Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -2812,9 +2812,9 @@
       "status": "open",
       "slug": "kilgallen-off-broadway",
       "thumbnail": "/images/shows/kilgallen-off-broadway-2026/thumbnail.webp",
-      "siteScore": 54.04,
+      "siteScore": 54.22,
       "liveScore": 54,
-      "scoreDrift": -0.03999999999999915,
+      "scoreDrift": -0.21999999999999886,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
@@ -2830,9 +2830,9 @@
         "reasons": [
           "8/12 total",
           "T1:0/3",
-          "hi-conf:7/8"
+          "hi-conf:6/8"
         ],
-        "highConfidence": 7,
+        "highConfidence": 6,
         "thresholds": {
           "minReviews": 12,
           "minT1": 3,
@@ -3281,6 +3281,18 @@
           "t": "2026-12-05T20:03:40.673Z",
           "rc": 8,
           "s": 54.04,
+          "t1": 0,
+          "t2": 6,
+          "t3": 2,
+          "p": 2,
+          "m": 2,
+          "n": 4,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-06T17:35:35.771Z",
+          "rc": 8,
+          "s": 54.22,
           "t1": 0,
           "t2": 6,
           "t3": 2,
