@@ -51036,13 +51036,13 @@
       "title": "Test red on main: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a ",
       "firstSeen": "2026-11-25T05:33:43.517Z",
       "incidentOpenedAt": "2026-11-25T05:33:43.517Z",
-      "lastSeen": "2026-12-06T10:09:32.053Z",
+      "lastSeen": "2026-12-06T11:56:46.098Z",
       "lastNotifiedAt": "2026-12-05T20:38:25.589Z",
       "lastSurfacedAt": "2026-12-04T15:22:33.529Z",
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": "BRO-8776",
-      "silentRefires": 21
+      "silentRefires": 22
     },
     "land:land/bro-8289-retro": {
       "status": "resolved",
@@ -53536,13 +53536,13 @@
       "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
       "firstSeen": "2026-11-30T22:04:21.311Z",
       "incidentOpenedAt": "2026-11-30T22:04:21.311Z",
-      "lastSeen": "2026-12-06T10:09:31.926Z",
+      "lastSeen": "2026-12-06T11:56:45.969Z",
       "lastNotifiedAt": "2026-12-05T23:50:49.201Z",
       "lastSurfacedAt": "2026-12-05T23:50:49.201Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 14
+      "silentRefires": 15
     },
     "land:land/job/linear-BRO-8574-mx3tfuef": {
       "status": "open",
@@ -53702,13 +53702,12 @@
       "title": "Test red on main: has ~40-55 draftable shows [testCodeFailure]",
       "firstSeen": "2026-12-01T09:16:09.580Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.580Z",
-      "lastSeen": "2026-12-06T10:09:31.996Z",
-      "lastNotifiedAt": "2026-12-05T10:40:10.220Z",
-      "lastSurfacedAt": "2026-12-05T10:40:10.220Z",
-      "notifyCount": 5,
+      "lastSeen": "2026-12-06T11:56:46.037Z",
+      "lastNotifiedAt": "2026-12-06T11:56:46.037Z",
+      "lastSurfacedAt": "2026-12-06T11:56:46.037Z",
+      "notifyCount": 6,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 47
+      "linearIdentifier": null
     },
     "land-preexisting:tests/unit/broadway-fantasy-league.test.mjs::draftable show catalog (data/fantasy-league.json)": {
       "status": "open",
@@ -53716,13 +53715,12 @@
       "title": "Test red on main: draftable show catalog (data/fantasy-league.json)",
       "firstSeen": "2026-12-01T09:16:09.614Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.614Z",
-      "lastSeen": "2026-12-06T10:09:32.024Z",
-      "lastNotifiedAt": "2026-12-05T10:40:10.243Z",
-      "lastSurfacedAt": "2026-12-05T10:40:10.243Z",
-      "notifyCount": 5,
+      "lastSeen": "2026-12-06T11:56:46.068Z",
+      "lastNotifiedAt": "2026-12-06T11:56:46.068Z",
+      "lastSurfacedAt": "2026-12-06T11:56:46.068Z",
+      "notifyCount": 6,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 47
+      "linearIdentifier": null
     },
     "land:land/codex-bro-8568": {
       "status": "open",
@@ -54748,13 +54746,13 @@
       "title": "Test red on main: rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4) [testCodeFailure]",
       "firstSeen": "2026-12-03T04:01:26.141Z",
       "incidentOpenedAt": "2026-12-03T04:01:26.141Z",
-      "lastSeen": "2026-12-06T10:09:31.963Z",
+      "lastSeen": "2026-12-06T11:56:46.004Z",
       "lastNotifiedAt": "2026-12-06T08:16:18.746Z",
       "lastSurfacedAt": "2026-12-06T08:16:18.746Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "opening-night-sla:pages-stuck:jack-and-the-beanstalk-off-west-end-2026": {
       "status": "resolved",
@@ -55691,6 +55689,19 @@
       "lastSeen": "2026-12-06T10:31:17.363Z",
       "lastNotifiedAt": "2026-12-06T10:31:17.363Z",
       "lastSurfacedAt": "2026-12-06T10:31:17.363Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/job/linear-BRO-8827-mxbon3d8": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: rebase red on land/job/linear-BRO-8827-mxbon3d8",
+      "firstSeen": "2026-12-06T11:56:45.837Z",
+      "incidentOpenedAt": "2026-12-06T11:56:45.837Z",
+      "lastSeen": "2026-12-06T11:56:45.837Z",
+      "lastNotifiedAt": "2026-12-06T11:56:45.837Z",
+      "lastSurfacedAt": "2026-12-06T11:56:45.837Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
