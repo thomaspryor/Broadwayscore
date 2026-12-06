@@ -1160,7 +1160,7 @@ function swfCarryBody({ attempt, patch, summary, unjudgedBefore = null, unjudged
   // BRO-8497: an out-of-time hand-back carries the same way, but nobody has judged the change yet.
   const head = unjudgedBefore
     ? ['## Codex runner: out of time, unjudged change carried to the next run', '',
-      `The run reached its hard stop before ${unjudgedBefore} could run, so the change was not judged and nothing was landed. ${carried ? 'The next Codex run re-applies the change below and finishes it first (one more Codex pass, then the land checks and the review).' : 'The change was too large to carry, so the next Codex run redoes it.'}`]
+      `The run reached its hard stop before ${unjudgedBefore} could run, so the change was not judged and nothing was landed. ${carried ? 'The next Codex run re-applies the change below and finishes it first (it skips the Codex pass and goes straight to the land checks and the review).' : 'The change was too large to carry, so the next Codex run redoes it.'}`]
     : ['## Codex runner: SHIP-WITH-FIXES, fix round carried to the next run', '',
       `The independent check found the approach right but asked for fixes, and this run had no time left for the fix round. ${carried ? 'The next Codex run re-applies the change below and runs that fix round first.' : 'The change was too large to carry, so the next Codex run redoes it with these findings.'} Nothing was landed.`];
   return [
