@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T17:35:35.771Z",
+  "generatedAt": "2026-12-06T18:21:17.073Z",
   "lookbackDays": 3,
   "shows": [
     {
@@ -9,7 +9,7 @@
       "category": "broadway",
       "type": "musical",
       "openingDate": "2026-12-06",
-      "status": "previews",
+      "status": "open",
       "slug": "galileo",
       "thumbnail": "/images/shows/galileo-2026/thumbnail.webp",
       "siteScore": null,
@@ -409,7 +409,7 @@
       "category": "off-broadway",
       "type": "opera",
       "openingDate": "2026-12-06",
-      "status": "upcoming",
+      "status": "open",
       "slug": "maria-stuarda-off-broadway",
       "thumbnail": "/images/shows/maria-stuarda-off-broadway-2026/thumbnail.webp",
       "siteScore": null,
@@ -809,7 +809,7 @@
       "category": "off-broadway",
       "type": "play",
       "openingDate": "2026-12-06",
-      "status": "previews",
+      "status": "open",
       "slug": "the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway",
       "thumbnail": "/images/shows/the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026/thumbnail.jpg",
       "siteScore": null,
@@ -1599,6 +1599,166 @@
         {
           "name": "Time Out Sydney",
           "isDualMarket": false
+        }
+      ]
+    },
+    {
+      "id": "the-little-match-girl-off-west-end-2026",
+      "title": "The Little Match Girl",
+      "market": "west-end",
+      "category": "off-west-end",
+      "type": "play",
+      "openingDate": "2026-12-05",
+      "status": "open",
+      "slug": "the-little-match-girl-west-end",
+      "thumbnail": "/images/shows/the-little-match-girl-off-west-end-2026/thumbnail.jpg",
+      "siteScore": 85.49,
+      "liveScore": 85,
+      "scoreDrift": -0.4899999999999949,
+      "belowThreshold": false,
+      "reviewsNeeded": 0,
+      "siteFileExists": true,
+      "total": 8,
+      "t1": 0,
+      "t2": 1,
+      "t3": 7,
+      "positive": 7,
+      "mixed": 1,
+      "negative": 0,
+      "readiness": {
+        "ready": false,
+        "reasons": [
+          "T1:0/3",
+          "T2:1/2"
+        ],
+        "highConfidence": 8,
+        "thresholds": {
+          "minReviews": 8,
+          "minT1": 3,
+          "minT2": 2,
+          "minHiConf": 6
+        }
+      },
+      "broadcast": {
+        "state": "waiting",
+        "detail": "Not yet broadcast-ready"
+      },
+      "missingT1": [
+        {
+          "name": "The Guardian",
+          "isDualMarket": true
+        },
+        {
+          "name": "Observer",
+          "isDualMarket": true
+        },
+        {
+          "name": "Financial Times",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Telegraph",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Times (UK)",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Sunday Times",
+          "isDualMarket": true
+        },
+        {
+          "name": "Evening Standard",
+          "isDualMarket": false
+        },
+        {
+          "name": "The Independent",
+          "isDualMarket": true
+        },
+        {
+          "name": "The i",
+          "isDualMarket": false
+        },
+        {
+          "name": "Time Out London",
+          "isDualMarket": false
+        },
+        {
+          "name": "Daily Mail",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Mail on Sunday",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Stage",
+          "isDualMarket": true
+        }
+      ],
+      "missingT2": [
+        {
+          "name": "The New York Times",
+          "isDualMarket": true
+        },
+        {
+          "name": "Variety",
+          "isDualMarket": true
+        },
+        {
+          "name": "BroadwayWorld",
+          "isDualMarket": true
+        },
+        {
+          "name": "New York Theatre Guide",
+          "isDualMarket": true
+        },
+        {
+          "name": "WhatsOnStage",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Arts Desk",
+          "isDualMarket": false
+        },
+        {
+          "name": "British Theatre Guide",
+          "isDualMarket": false
+        },
+        {
+          "name": "BritishTheatre.com",
+          "isDualMarket": false
+        },
+        {
+          "name": "The Spectator (UK)",
+          "isDualMarket": false
+        },
+        {
+          "name": "London Theatre",
+          "isDualMarket": false
+        },
+        {
+          "name": "LondonTheatre1",
+          "isDualMarket": false
+        },
+        {
+          "name": "London Box Office",
+          "isDualMarket": false
+        }
+      ],
+      "timeline": [
+        {
+          "t": "2026-12-06T18:21:17.073Z",
+          "rc": 8,
+          "s": 85.49,
+          "t1": 0,
+          "t2": 1,
+          "t3": 7,
+          "p": 7,
+          "m": 1,
+          "n": 0,
+          "bc": "waiting"
         }
       ]
     },
@@ -2812,9 +2972,9 @@
       "status": "open",
       "slug": "kilgallen-off-broadway",
       "thumbnail": "/images/shows/kilgallen-off-broadway-2026/thumbnail.webp",
-      "siteScore": 54.22,
+      "siteScore": 53.86,
       "liveScore": 54,
-      "scoreDrift": -0.21999999999999886,
+      "scoreDrift": 0.14000000000000057,
       "belowThreshold": false,
       "reviewsNeeded": 0,
       "siteFileExists": true,
@@ -2830,9 +2990,9 @@
         "reasons": [
           "8/12 total",
           "T1:0/3",
-          "hi-conf:6/8"
+          "hi-conf:7/8"
         ],
-        "highConfidence": 6,
+        "highConfidence": 7,
         "thresholds": {
           "minReviews": 12,
           "minT1": 3,
@@ -3293,6 +3453,18 @@
           "t": "2026-12-06T17:35:35.771Z",
           "rc": 8,
           "s": 54.22,
+          "t1": 0,
+          "t2": 6,
+          "t3": 2,
+          "p": 2,
+          "m": 2,
+          "n": 4,
+          "bc": "waiting"
+        },
+        {
+          "t": "2026-12-06T18:21:17.073Z",
+          "rc": 8,
+          "s": 53.86,
           "t1": 0,
           "t2": 6,
           "t3": 2,
