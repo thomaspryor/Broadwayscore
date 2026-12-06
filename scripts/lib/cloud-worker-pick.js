@@ -432,7 +432,8 @@ function skipReason(issue, nowMs, { tier = 'p0p1', codex = false } = {}) {
   // it does not take the card first and redo it without Codex's carried change.
   const CR = codex && require('./codex-runner.js');
   // A carried fix round or a retry note (BRO-6260) is the newest comment, which makes the card look recently touched.
-  const carry = codex && (CR.parseSwfCarry(issue.comments && issue.comments.nodes, nowMs) || CR.parseCodexRetry(issue.comments && issue.comments.nodes));
+  const carry = codex && (CR.parseSwfCarry(issue.comments && issue.comments.nodes, nowMs) || CR.parseCodexRetry(issue.comments && issue.comments.nodes)
+    || CR.codexOkIsNewest(issue.comments && issue.comments.nodes)); // BRO-8838: a CODEX-OK go note is not someone working it
   // BRO-7880: filing a held card is not activity once the hold has passed; the idle wait only
   // counts touches after the NOT-BEFORE time, so a short hold is not stretched to 6 h.
   const heldUntil = NB.parseNotBeforeMs(issue.description);
