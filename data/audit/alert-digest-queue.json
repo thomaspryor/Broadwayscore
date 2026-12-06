@@ -237,5 +237,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-06T14:55:05.277Z"
+  },
+  {
+    "conditionKey": "land:land/ss-prev-production",
+    "title": "Landing blocked: scripts-lib-tests red on land/ss-prev-production",
+    "description": "land.yml did not land land/ss-prev-production: the scripts-lib-tests gate went red at adaa3d5387. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47665709818",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/ss-prev-production"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "adaa3d538736b3fc19d4e0e18c061f0fb2376650"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47665709818"
+      }
+    ],
+    "queuedAt": "2026-12-06T15:19:54.722Z"
   }
 ]
