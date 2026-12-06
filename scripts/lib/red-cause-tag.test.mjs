@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([]));
 const rct = require('./red-cause-tag.js');
 const { checkLinearDoneTransition, redCauseCloseCheck } = require('./linear-done-gate.js');
 const { printCauseMix } = require('../ci-green-rate.js');
