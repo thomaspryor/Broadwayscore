@@ -39395,7 +39395,7 @@
       "resolvedAt": "2026-11-08T10:15:43.140Z"
     },
     "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
       "firstSeen": "2026-11-08T11:49:18.462Z",
@@ -39408,7 +39408,9 @@
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 15,
-      "sweptTracker": "BRO-8639"
+      "sweptTracker": "BRO-8639",
+      "resolvedAt": "2026-12-06T15:09:17.556Z",
+      "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its raw name (BRO-7047)": {
       "status": "resolved",
@@ -42510,13 +42512,13 @@
       "firstSeen": "2026-11-11T15:05:44.026Z",
       "incidentOpenedAt": "2026-12-06T01:31:45.579Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-06T13:46:21.403Z",
+      "lastSeen": "2026-12-06T15:09:17.226Z",
       "lastNotifiedAt": "2026-12-06T01:31:45.579Z",
       "lastSurfacedAt": "2026-12-06T01:31:45.579Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land:land/bro-7373-cost": {
       "status": "open",
@@ -49601,13 +49603,13 @@
       "firstSeen": "2026-11-23T14:53:31.566Z",
       "incidentOpenedAt": "2026-11-23T14:53:31.566Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-06T13:46:21.568Z",
+      "lastSeen": "2026-12-06T15:09:17.390Z",
       "lastNotifiedAt": "2026-12-05T17:50:24.497Z",
       "lastSurfacedAt": "2026-12-05T17:50:24.497Z",
       "notifyCount": 12,
       "cardId": null,
       "linearIdentifier": "BRO-8344",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land:land/bro-8150-fn-size-guard": {
       "status": "resolved",
@@ -53478,13 +53480,13 @@
       "firstSeen": "2026-11-30T21:59:24.931Z",
       "incidentOpenedAt": "2026-11-30T21:59:24.931Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-06T13:46:21.237Z",
+      "lastSeen": "2026-12-06T15:09:17.072Z",
       "lastNotifiedAt": "2026-12-05T17:50:24.338Z",
       "lastSurfacedAt": "2026-12-03T10:50:27.410Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": "BRO-8724",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "tour-page-audit:stops-after-closing": {
       "status": "resolved",
@@ -53742,13 +53744,13 @@
       "firstSeen": "2026-12-01T11:13:53.851Z",
       "incidentOpenedAt": "2026-12-01T11:13:53.851Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-06T13:46:20.703Z",
+      "lastSeen": "2026-12-06T15:09:16.762Z",
       "lastNotifiedAt": "2026-12-05T17:50:24.103Z",
       "lastSurfacedAt": "2026-12-04T17:33:49.301Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": "BRO-8777",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "pending-unrecoverable:the-jungle-book-west-end-2026": {
       "status": "resolved",
@@ -54732,13 +54734,13 @@
       "firstSeen": "2026-12-03T04:10:31.087Z",
       "incidentOpenedAt": "2026-12-03T04:10:31.087Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-06T13:46:21.431Z",
+      "lastSeen": "2026-12-06T15:09:17.241Z",
       "lastNotifiedAt": "2026-12-05T16:20:25.997Z",
       "lastSurfacedAt": "2026-12-05T16:20:25.997Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": "BRO-8807",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "land-preexisting:tests/unit/serp-discovery-backfill.test.mjs::rosie-odonnell-common-knowledge-off-broadway-2026 keeps#3449a5b695": {
       "status": "open",
