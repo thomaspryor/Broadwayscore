@@ -127,7 +127,7 @@ async function voidFacts(issue, text, { git = require('./lib/visual-approval.js'
     }
   } catch (e) { return { error: first(e) }; }
   // Landed already (land.yml rebases, so the hold keeps its own commits): the change itself must be in main.
-  try { return { holdSettled: changeOnMain(`origin/${hold}`), affirmative }; } catch (e) { return { error: first(e) }; }
+  try { return { holdSettled: changeOnMain(`origin/${hold}`, undefined, undefined, { allowNoBase: true }), affirmative }; } catch (e) { return { error: first(e) }; }
 }
 
 /**

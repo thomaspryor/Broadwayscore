@@ -11,6 +11,8 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { changeOnMain } = require('../lib/visual-approval.js');
 
+const OPT = { allowNoBase: true };
+
 function repo() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'void-nmb-'));
   const g = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
@@ -34,13 +36,13 @@ function build(mainHasChange) {
 test('a hold with no merge base is settled when its own change is already on main', (t) => {
   const dir = build(true);
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  assert.equal(changeOnMain('hold', dir, 'main'), true);
+  assert.equal(changeOnMain('hold', dir, 'main', OPT), true);
 });
 
 test('a hold with no merge base still refuses when main lacks its change', (t) => {
   const dir = build(false);
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  assert.equal(changeOnMain('hold', dir, 'main'), false);
+  assert.equal(changeOnMain('hold', dir, 'main', OPT), false);
 });
 
 test('a hold that differs from main on a changed file still refuses', (t) => {
@@ -48,5 +50,25 @@ test('a hold that differs from main on a changed file still refuses', (t) => {
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.writeFileSync(path.join(dir, 'f.txt'), 'someone else\n');
   execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qam', 'main diverges'], { cwd: dir });
-  assert.equal(changeOnMain('hold', dir, 'main'), false);
+  assert.equal(changeOnMain('hold', dir, 'main', OPT), false);
+});
+
+test('without opting in (the lander delete path) a hold with no merge base still throws', (t) => {
+  const dir = build(true);
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  assert.throws(() => changeOnMain('hold', dir, 'main'), /no merge base/i);
+});
+
+test('an empty tip commit proves nothing about main, so it is not settled', (t) => {
+  const dir = build(true);
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'checkout', '-q', 'hold'], { cwd: dir });
+  execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', '-m', 'empty tip'], { cwd: dir });
+  assert.equal(changeOnMain('hold', dir, 'main', OPT), false);
+});
+
+test('a bad hold ref still throws rather than reading as settled', (t) => {
+  const dir = build(true);
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  assert.throws(() => changeOnMain('no-such-ref', dir, 'main', OPT));
 });
