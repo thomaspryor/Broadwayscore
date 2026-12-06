@@ -469,7 +469,7 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
       if (!prefixQs.length && !plan.exact.length) { res.tried.push(w ? 'no title token to search' : 'no date to anchor the search'); return res; }
       for (const body of plan.cached) res.candidates.push(...parseCdxCandidates(body, title));
       if (plan.cached.length) res.tried.push(`${plan.cached.length} prefix result(s) from the lane cache`);
-      let errors = 0; let ran = 0;
+      let errors = 0; let ran = 0; let breakerErr = null;
       for (let i = 0; i < plan.exact.length; i++) {
         const x = plan.exact[i];
         if (outOfTime()) { errors++; ran++; res.error = `${method} method_time_budget`; continue; }
@@ -486,8 +486,9 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
           if (e.kind === 'archive_auth_required') { res.error = 'archive_auth_required'; res.blocked = 'archive_auth_required'; break; }
           if (e.kind === 'index_ip_blocked') { res.error = 'index_ip_blocked'; res.blocked = 'index_ip_blocked'; break; }
           errors++;
-          res.error = e.indexDown ? (e.breakerSkip ? INDEX_SKIP_LABEL : indexDownLabel(method, e)) : e.timeBudget ? `${method} method_time_budget` : `${method} exact lookup: ${e.message}`;
-          if (e.indexDown) break;
+          // BRO-8542: the failure that opened the breaker keeps its label; a later bare skip never overwrites it.
+          if (e.indexDown) { if (!e.breakerSkip && !breakerErr) breakerErr = indexDownLabel(method, e); res.error = breakerErr || INDEX_SKIP_LABEL; break; }
+          res.error = e.timeBudget ? `${method} method_time_budget` : `${method} exact lookup: ${e.message}`;
         }
       }
       for (const q of plan.pending) lane.enqueuePrefix(q, { showId: review.showId, outletId: review.outletId });
@@ -495,7 +496,7 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
       if (plan.refused.length) { res.pending = res.pending || 'prefix_refused'; res.tried.push(`prefix refused for ${plan.refused.join(', ')}: exact lookups only`); }
       if (overCap > 0) { res.pending = res.pending || 'prefix_over_cap'; res.tried.push(`${overCap} prefix queries over the per-review cap unsearched`); }
       // Exact lookups that partly failed: the method answered; a pure failure (nothing else answered) stays the error.
-      if (errors && (errors < ran || plan.cached.length) && !res.blocked) res.error = `${method} partial: ${errors}/${ran} queries failed`;
+      if (errors && (errors < ran || plan.cached.length) && !res.blocked && !breakerErr) res.error = `${method} partial: ${errors}/${ran} queries failed`;
     } else if (method === 'COMMON_CRAWL') {
       if (!profile.hosts.length) { res.tried.push('no outlet host known'); return res; }
       const w = dateWindow(review, show) || yearWindow(review.showId);
