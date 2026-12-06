@@ -41728,7 +41728,7 @@
       "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:audit-outlet-registry-gaps": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Data audit failing: Audit outlet-registry gaps",
       "firstSeen": "2026-11-10T15:36:09.494Z",
@@ -41739,7 +41739,9 @@
       "lastSurfacedAt": "2026-12-06T19:12:40.599Z",
       "notifyCount": 18,
       "cardId": null,
-      "linearIdentifier": "BRO-8847"
+      "linearIdentifier": "BRO-8847",
+      "resolvedAt": "2026-12-06T19:37:20.197Z",
+      "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:audit-stale-duplicateof-flags": {
       "status": "resolved",
