@@ -48,7 +48,7 @@ test('quiet syncs keep unresolved conflicts visible without rewriting the report
   const result = applySync({ ...f.args, now: new Date('2030-01-01') });
   assert.equal(result.conflictCopies.length, 0);
   assert.equal(fs.readFileSync(f.reportPath, 'utf8'), before);
-  assert.match(readConflictDigest(f.dest).bannerText, /1 saved copy needs review/);
+  assert.match(readConflictDigest(f.dest).bannerText, /1 saved memory copy for a Mac session/);
 });
 
 test('reviewed copies clear the alert and clean syncs create no report', t => {
@@ -125,11 +125,11 @@ test('digest names unresolved copies, escapes markup and bounds the visible list
   }
   applySync(f.args);
   const section = readConflictDigest(f.dest);
-  assert.match(section.bannerText, /4 saved copies need review/);
+  assert.match(section.bannerText, /4 saved memory copies for a Mac session/);
   assert.equal(section.items.length, 3);
   assert.equal(section.moreCount, 1);
   const html = renderNamedDigestBlock('Saved memory conflicts', section);
-  assert.match(html, /4 saved copies need review/);
+  assert.match(html, /4 saved memory copies for a Mac session/);
   assert.match(html, /_conflicts\/&lt;unsafe&gt;\.cloud-conflict-old.md/);
   assert.match(html, /\+1 more waiting/);
   assert.doesNotMatch(html, /private memo body|<unsafe>/);
@@ -178,7 +178,8 @@ test('BRO-7228: old copies already sitting in _conflicts/ clear on the next sync
   // Production state: the committed report already says 2 copies are waiting.
   fs.writeFileSync(f.reportPath, JSON.stringify({ version: 1, generatedAt: 'x', conflictCount: 2,
     paths: fs.readdirSync(dir).sort().map(n => `_conflicts/${n}`) }) + '\n');
-  assert.match(readConflictDigest(f.dest).bannerText, /2 saved copies need review/);
+  // BRO-8840: the digest hides them even before the Mac's next sync runs.
+  assert.equal(readConflictDigest(f.dest), null);
   applySync(f.args);
   assert.equal(readConflictDigest(f.dest), null);
   assert.equal(JSON.parse(fs.readFileSync(f.reportPath, 'utf8')).conflictCount, 0);
@@ -193,7 +194,7 @@ test('BRO-7228: only MEMORY.md copies are archived; other memos still wait for r
   applySync(f.args);
   assert.deepEqual(fs.readdirSync(resolvedDir(f)), ['MEMORY.cloud-conflict-a.md']);
   assert.equal(JSON.parse(fs.readFileSync(f.reportPath, 'utf8')).conflictCount, 1);
-  assert.match(readConflictDigest(f.dest).bannerText, /1 saved copy needs review/);
+  assert.match(readConflictDigest(f.dest).bannerText, /1 saved memory copy for a Mac session/);
 });
 
 test('BRO-7228: a copy a parallel sync already moved is not an error', t => {
@@ -217,7 +218,7 @@ test('BRO-7228: an archive failure never blocks the report or the manifest', t =
   assert.equal(fs.existsSync(f.args.manifestPath), true);
 });
 
-test('BRO-7228: an archived copy is never overwritten by a same-named one', t => {
+test('BRO-7228/8840: an archived copy is never overwritten; a different same-named one is kept beside it', t => {
   const f = fixture(t);
   const dir = path.join(f.src, '_conflicts');
   fs.mkdirSync(path.join(dir, '_resolved'), { recursive: true });
@@ -225,5 +226,6 @@ test('BRO-7228: an archived copy is never overwritten by a same-named one', t =>
   f.write(dir, 'MEMORY.cloud-conflict-a.md', 'second');
   archiveIndexConflictCopies({ src: f.src });
   assert.equal(fs.readFileSync(path.join(dir, '_resolved', 'MEMORY.cloud-conflict-a.md'), 'utf8'), 'first');
-  assert.equal(fs.readFileSync(path.join(dir, 'MEMORY.cloud-conflict-a.md'), 'utf8'), 'second');
+  assert.equal(fs.readFileSync(path.join(dir, '_resolved', 'MEMORY.cloud-conflict-a.dup-1.md'), 'utf8'), 'second');
+  assert.equal(fs.existsSync(path.join(dir, 'MEMORY.cloud-conflict-a.md')), false);
 });

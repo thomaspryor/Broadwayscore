@@ -25,7 +25,7 @@ test('BRO-2557: a real sync conflict reaches the digest even with Mac-local chec
   applySync({ src, dest });
   const sections = { memoryConflicts: readConflictDigest(dest) };
   const html = buildHtml({ sections, now, skipMacLocal: true, loopDeadMsg: null });
-  assert.match(html, /Saved memory conflicts: 1 saved copy needs review/);
+  assert.match(html, /Saved memory conflicts \(agent task\): 1 saved memory copy for a Mac session/);
   assert.match(html, /_conflicts\/memo.cloud-conflict-/);
   assert.doesNotMatch(html, /local version|cloud version/);
   assert.doesNotMatch(buildHtml({ now, loopDeadMsg: null }), /Saved memory conflicts/);

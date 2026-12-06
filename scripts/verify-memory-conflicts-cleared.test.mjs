@@ -15,6 +15,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPORT = path.join(HERE, '..', 'cloud-memory', 'sync-conflicts.json');
@@ -30,4 +31,14 @@ test('no saved MEMORY.md conflict copies are waiting for review', {
     [],
     `${indexCopies.length} MEMORY.md copies still flagged (report generated ${report.generatedAt}): the Mac has not synced the BRO-7228 archive step yet`,
   );
+});
+
+// BRO-8840: acceptance command for the digest's auto-filed "Memory sync"
+// card. Passes only when the Mac's report has no copy left to merge and no
+// failed settle step, which is what that card exists to fix.
+test('no saved memory copy is left to merge and the settle step did not fail', () => {
+  const require = createRequire(import.meta.url);
+  const { readConflictDigest } = require('./lib/cloud-memory-conflicts.js');
+  const digest = readConflictDigest(path.join(HERE, '..', 'cloud-memory'));
+  assert.equal(digest, null, digest ? `${digest.bannerText}: ${digest.items.map((i) => i.title).join(', ')}` : '');
 });

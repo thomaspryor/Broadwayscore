@@ -416,7 +416,7 @@ function applySync({ src, dest, manifestPath, dryRun = false, now = new Date(), 
   catch (err) { settled = { archived: [], error: err.message }; }
 
   // Also inventory old conflict copies and clear the count after review.
-  publishConflictReport({ src, dest, now });
+  publishConflictReport({ src, dest, now, settleError: settled.error || null });
 
   // Recompute rather than trusting the plan's projection: the manifest must
   // describe what is actually on disk now, or the next run's deletion
@@ -520,10 +520,10 @@ if (require.main === module) {
     for (const p of result.conflictCopies) say(`  preserved ${p}`);
   }
   if (result.settled && result.settled.archived.length) {
-    say(`archived ${result.settled.archived.length} saved MEMORY.md copy(ies) to _conflicts/_resolved/ (index kept as-is; nothing deleted)`);
+    say(`archived ${result.settled.archived.length} saved conflict copy(ies) needing no review to _conflicts/_resolved/ (identical re-appeared duplicates dropped; no unique content lost)`);
   }
   if (result.settled && result.settled.error) {
-    say(`WARNING could not archive saved MEMORY.md copies: ${result.settled.error} — they stay flagged in the digest`);
+    say(`WARNING could not archive saved conflict copies: ${result.settled.error} — they stay flagged in the digest`);
   }
   if (verbose) {
     for (const n of result.copyToDest) say(`  copy   ${n}`);

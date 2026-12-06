@@ -742,6 +742,9 @@ function buildCardNotes(row) {
     // BRO-6475: a single red land branch folds to a one-item row too.
     const landing = Array.isArray(row.affected) && affectedNoun(row.affected) === 'branches';
     return [
+      // BRO-8840: rows whose files live only on the owner's Mac carry the
+      // mac-only-marker.js line first, so no cloud worker picks the card.
+      ...(row.macOnly ? [`MAC-ONLY: ${sanitizeRowText(row.macOnly)}`, ''] : []),
       '## Problem',
       landing
         ? `land.yml's landing alert (\`scripts/lib/land-alert.js\`) reports "${name}": ${message || '(no detail message)'}`
@@ -764,7 +767,9 @@ function buildCardNotes(row) {
       // Encode the RAW name (the checker compares against raw snapshot names);
       // only prose gets sanitized. Slice matches the checker's own bound.
       // BRO-5486: a one-show fold of a queued row still verifies by conditionKey.
-      row.affected && row.affected[0] && row.affected[0].conditionKey
+      row.verifyCmd
+        ? `\`${row.verifyCmd}\` passes.`
+        : row.affected && row.affected[0] && row.affected[0].conditionKey
         ? `\`${alertAbsentCheckCmd(row.affected[0].conditionKey)}\` passes — i.e. the alert condition for "${name}" is no longer open.`
         : `\`${rowAbsentCheckCmd(row.name)}\` passes — i.e. the daily health check no longer lists "${name}" among errors or warnings.`,
       // BRO-7102 item 4: lets the alert router's test filers find this card.
@@ -1760,6 +1765,7 @@ function keepDecisionQueued(queued, autofixRows) {
 const ROLLUP_ROW_NAMES = {
   freshness: 'Data freshness: shows missing poster/synopsis/tickets',
   stuck: 'Stuck pipeline items',
+  memory: 'Memory sync: saved conflict copies to merge',
 };
 // BRO-269 (task #689): name WHICH shows are affected so the fix session is not blind.
 function freshnessShowDetail(items) {
@@ -1783,7 +1789,7 @@ function stuckSignalDetail(signals) {
   return ` Signals: ${rows.map((r) => (r.length > per ? `${r.slice(0, per - 1)}…` : r)).join(' | ')}`;
 }
 
-function localRollupIssues({ health, freshnessCount = 0, stuckCount = 0, freshnessItems = [], stuckSignals = [] } = {}) {
+function localRollupIssues({ health, freshnessCount = 0, stuckCount = 0, freshnessItems = [], stuckSignals = [], memoryConflicts = null } = {}) {
   const present = new Set([...(health?.errors || []), ...(health?.warns || [])]
     .filter(Boolean).map((e) => (typeof e === 'string' ? e : e.name)));
   const out = [];
@@ -1794,6 +1800,21 @@ function localRollupIssues({ health, freshnessCount = 0, stuckCount = 0, freshne
   if (stuckCount > 0 && !present.has(ROLLUP_ROW_NAMES.stuck)) {
     out.push({ name: ROLLUP_ROW_NAMES.stuck,
       message: `${stuckCount} pipeline signal(s) flagged possibly-stuck by the overnight digest — investigate and unstick.${stuckSignalDetail(stuckSignals)}` });
+  }
+  // BRO-8840: a saved memory copy that differs from its memo, or a settle step
+  // that failed, is agent work. It used to be listed to the owner with local
+  // paths; now it becomes a fix card like the rollups above.
+  const memPaths = Array.isArray(memoryConflicts?.openPaths) ? memoryConflicts.openPaths : [];
+  if ((memPaths.length || memoryConflicts?.settleError) && !present.has(ROLLUP_ROW_NAMES.memory)) {
+    out.push({ name: ROLLUP_ROW_NAMES.memory,
+      // Not a health-check row, so the default row-absent check would pass at
+      // once; this one reads the Mac's committed report.
+      verifyCmd: 'node --test scripts/verify-memory-conflicts-cleared.test.mjs',
+      macOnly: 'saved memory copies live in the local Claude memory dir on the Mac',
+      message: `Needs a session on the owner's Mac (files live in the local Claude memory dir, not the repo). `
+        + (memPaths.length ? `${memPaths.length} saved copy(ies) differ from their memo: ${memPaths.slice(0, 5).join(', ')}. For each, merge any new facts into the memo, then move the copy to _conflicts/_resolved/. ` : '')
+        + (memoryConflicts?.settleError ? `The automatic settle step failed: ${memoryConflicts.settleError}. ` : '')
+        + 'Verify: cloud-memory/sync-conflicts.json lists none after the next session-stop sync.' });
   }
   return out;
 }

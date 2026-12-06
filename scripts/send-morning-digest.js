@@ -566,7 +566,7 @@ function pendingIssueCount({ sections = {}, autofixRows = null, stuckCount = 0 }
   const warns = sections.health ? (sections.health.warns?.length || 0) : 0;
   const freshnessCount = sections.freshness?.count || 0;
   const rollupExtra = require('./lib/digest-autofix.js')
-    .localRollupIssues({ health: sections.health, freshnessCount, stuckCount }).length;
+    .localRollupIssues({ health: sections.health, freshnessCount, stuckCount, memoryConflicts: sections.memoryConflicts }).length;
   return errs + warns + rollupExtra;
 }
 
@@ -692,9 +692,6 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
     console.error(`[digest] WARN opening-grades block failed: ${String(err.message).slice(0, 120)}`);
   }
   head.push(renderOwnerTopBlock(view, { decisionBlocksHtml, overnightLine, lastNightHtml }));
-  if (sections.memoryConflicts) {
-    head.push(renderNamedDigestBlock('Saved memory conflicts', sections.memoryConflicts));
-  }
   // New tour / pre-Broadway / UK regional shows with suggested Reddit posts
   // (BRO-6542). Quiet days render nothing; a stale snapshot is flagged by the
   // freshness banner like every other digest snapshot.
@@ -932,6 +929,10 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
   // caller stops running when this happens, so "blocked" not "refused"
   // here) — silent on a normal morning, unlike the always-on blocks above.
   if (sections.syncRefused) blocks.push(renderNamedDigestBlock('Launchd sync blocked (stale checkout)', sections.syncRefused));
+  // Saved memory conflicts (BRO-2557). BRO-8840: was in the owner's top block,
+  // with local paths the owner can neither read nor fix. It is agent work, so
+  // it lives with the other machinery rows; MEMORY.md copies never show.
+  if (sections.memoryConflicts) blocks.push(renderNamedDigestBlock('Saved memory conflicts (agent task)', sections.memoryConflicts));
   // Digest v3 (owner mandate 2026-08-02): the old "What changed" block —
   // commit messages, slugs, counters — is gone. One plain sentence remains,
   // and since the 2026-09-24 rework it sits in the owner-first top block
@@ -1738,7 +1739,7 @@ async function main() {
     const openTitles = Array.isArray(openIssues) ? new Set(openIssues.map((i) => i && i.title).filter(Boolean)) : null;
     const queued = Array.isArray(sections.health?.queued) ? sections.health.queued : [];
     const coveredTitles = await readCoveredRowTitles();
-    autofixRows = markTrackedReportOnly(planAutofix({ health: sections.health, extraIssues: localRollupIssues({ health: sections.health, freshnessCount: sections.freshness?.count || 0, freshnessItems: sections.freshness?.items, stuckCount, stuckSignals: stuckSignalTexts }), tasks: [], queued }), openTitles, coveredTitles);
+    autofixRows = markTrackedReportOnly(planAutofix({ health: sections.health, extraIssues: localRollupIssues({ health: sections.health, freshnessCount: sections.freshness?.count || 0, freshnessItems: sections.freshness?.items, stuckCount, stuckSignals: stuckSignalTexts, memoryConflicts: sections.memoryConflicts }), tasks: [], queued }), openTitles, coveredTitles);
     if (sections.health && Array.isArray(sections.health.queued)) sections.health.queued = keepDecisionQueued(sections.health.queued, autofixRows);
     if (cloudAutofix) {
       // Filing waits for the Resend verdict: the schedule crons re-run this after the email went out.
@@ -1795,7 +1796,7 @@ async function main() {
     const openLinearTitles = Array.isArray(openIssues)
       ? new Set(openIssues.map((i) => i && i.title).filter(Boolean))
       : null;
-    autofixRows = runAutofix({ plan: planAutofix({ health: sections.health, extraIssues: localRollupIssues({ health: sections.health, freshnessCount: sections.freshness?.count || 0, freshnessItems: sections.freshness?.items, stuckCount, stuckSignals: stuckSignalTexts }), tasks, queued: queuedForAutofix }), dryRun: autofixDryRun, log: (m) => console.log(m), concurrencyCap: DIGEST_CONCURRENCY_CAP, openLinearTitles, coveredLinearTitles: await readCoveredRowTitles() });
+    autofixRows = runAutofix({ plan: planAutofix({ health: sections.health, extraIssues: localRollupIssues({ health: sections.health, freshnessCount: sections.freshness?.count || 0, freshnessItems: sections.freshness?.items, stuckCount, stuckSignals: stuckSignalTexts, memoryConflicts: sections.memoryConflicts }), tasks, queued: queuedForAutofix }), dryRun: autofixDryRun, log: (m) => console.log(m), concurrencyCap: DIGEST_CONCURRENCY_CAP, openLinearTitles, coveredLinearTitles: await readCoveredRowTitles() });
     // Liveness gate (task #940, owner screenshots 2026-08-03): the digest
     // once claimed "a fix session is working on it now" for 4 issues whose
     // sessions had died hours earlier — 'in-progress' state comes purely

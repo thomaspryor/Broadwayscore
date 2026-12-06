@@ -12,7 +12,7 @@ const CONFLICT_DIR = '_conflicts';
 const REPORT_BASENAME = 'sync-conflicts.json';
 let reportSeq = 0;
 
-function publishConflictReport({ src, dest, now = new Date() }) {
+function publishConflictReport({ src, dest, now = new Date(), settleError = null }) {
   let entries;
   try {
     entries = fs.readdirSync(path.join(src, CONFLICT_DIR), { withFileTypes: true });
@@ -31,10 +31,15 @@ function publishConflictReport({ src, dest, now = new Date() }) {
   }
   // Keep unresolved copies visible across quiet syncs. Do not dirty the
   // mirror on every session-stop, or introduce a report on a clean machine.
-  if ((!previous && paths.length === 0 && !fs.existsSync(reportPath))
+  // BRO-8840: a failed settle step is published too, so the digest can file
+  // work for it instead of the failure living only in a session-stop log.
+  const err = settleError ? String(settleError).replace(/(?:[A-Za-z]:)?[\\/][^\s'"]*[\\/][^\s'"]*/g, '<path>').slice(0, 200) : null;
+  if ((!previous && paths.length === 0 && !err && !fs.existsSync(reportPath))
       || (previous?.version === 1 && previous.conflictCount === paths.length
-        && JSON.stringify(previous.paths) === JSON.stringify(paths))) return;
+        && JSON.stringify(previous.paths) === JSON.stringify(paths)
+        && (previous.settleError || null) === err)) return;
   const report = { version: 1, generatedAt: now.toISOString(), conflictCount: paths.length, paths };
+  if (err) report.settleError = err;
   const tmp = `${reportPath}.tmp-${process.pid}-${reportSeq++}`;
   try {
     fs.writeFileSync(tmp, `${JSON.stringify(report)}\n`);
@@ -51,34 +56,91 @@ function publishConflictReport({ src, dest, now = new Date() }) {
 // Cloud sessions still reach unindexed memos through INDEX.txt. Five copies sat
 // in _conflicts/ for six weeks and the morning digest flagged them daily, so
 // each sync moves them to _conflicts/_resolved/. That is a subdirectory, which
-// the report above never counts, and nothing is deleted: the copy survives.
+// the report above never counts. Unique content always survives (BRO-8840).
 // Copies of any other memo still wait for review.
 const RESOLVED_DIR = '_resolved';
 const COPY_RE = /^MEMORY\.cloud-conflict-.+\.md$/;
+const ANY_COPY_RE = /^(.+)\.cloud-conflict-.+\.md$/;
+
+// BRO-8840: a copy needs no human when it is a MEMORY.md copy (above), or when
+// its text already matches the live memo it was saved from (both sides agree,
+// so there is nothing to choose between).
+function needsNoReview(dir, src, name) {
+  if (COPY_RE.test(name)) return true;
+  const m = ANY_COPY_RE.exec(name);
+  if (!m) return false;
+  try {
+    return fs.readFileSync(path.join(dir, name)).equals(fs.readFileSync(path.join(src, `${m[1]}.md`)));
+  } catch (err) {
+    // Unreadable or missing: a human-or-agent case, never a reason to stop
+    // the other copies from settling.
+    if (UNREADABLE.has(err.code)) return false;
+    throw err;
+  }
+}
+const LINK_UNSUPPORTED = new Set(['EPERM', 'ENOTSUP', 'EOPNOTSUPP', 'EXDEV', 'EMLINK', 'ENOSYS']);
+const UNREADABLE = new Set(['ENOENT', 'EISDIR', 'ENOTDIR', 'EACCES', 'EPERM']);
+
+// Move without ever replacing a file: link() fails with EEXIST where
+// rename() would silently overwrite, so a racing writer can't be clobbered.
+function moveNoClobber(from, resolved, name) {
+  for (let n = 0; n < 1000; n++) {
+    const target = path.join(resolved, n === 0 ? name : name.replace(/\.md$/, `.dup-${n}.md`));
+    try {
+      fs.linkSync(from, target);
+    } catch (err) {
+      if (err.code === 'EEXIST') continue;
+      // No hard links on this volume (exFAT, network share): an exclusive
+      // copy still never overwrites.
+      if (!LINK_UNSUPPORTED.has(err.code)) throw err;
+      try { fs.copyFileSync(from, target, fs.constants.COPYFILE_EXCL); }
+      catch (e) { if (e.code === 'EEXIST') continue; throw e; }
+    }
+    fs.unlinkSync(from);
+    return;
+  }
+  throw new Error(`no free _resolved name for ${name}`);
+}
 
 function archiveIndexConflictCopies({ src }) {
   const result = { archived: [] };
   const dir = path.join(src, CONFLICT_DIR);
+  const resolved = path.join(dir, RESOLVED_DIR);
   let names;
   try {
     names = fs.readdirSync(dir, { withFileTypes: true })
-      .filter(e => e.isFile() && COPY_RE.test(e.name)).map(e => e.name).sort();
-    if (names.length) fs.mkdirSync(path.join(dir, RESOLVED_DIR), { recursive: true });
+      .filter(e => e.isFile() && needsNoReview(dir, src, e.name)).map(e => e.name).sort();
+    if (names.length) fs.mkdirSync(resolved, { recursive: true });
   } catch (err) {
     if (err.code === 'ENOENT') return result;
     throw err;
   }
+  const errors = [];
   for (const name of names) {
     try {
-      // rename() silently replaces an existing file; keep both instead.
-      if (fs.existsSync(path.join(dir, RESOLVED_DIR, name))) continue;
-      fs.renameSync(path.join(dir, name), path.join(dir, RESOLVED_DIR, name));
+      const from = path.join(dir, name);
+      // Re-check right before acting: the live memo (or the copy) may have
+      // changed since the directory scan, and then it needs review again.
+      if (!needsNoReview(dir, src, name)) continue;
+      const twin = path.join(resolved, name);
+      // BRO-8840: the same copy can re-appear after it was archived (a
+      // restore or a second machine brings it back). The old "skip if the
+      // twin exists" left it in _conflicts/ forever, so the digest nagged
+      // daily. An identical twin means the content is already safe: drop the
+      // re-appeared duplicate. A different one is kept as name.dup-N.md.
+      let sameAsTwin = false;
+      try { sameAsTwin = fs.readFileSync(twin).equals(fs.readFileSync(from)); }
+      catch (err) { if (!UNREADABLE.has(err.code)) throw err; }
+      if (sameAsTwin) fs.rmSync(from);
+      else moveNoClobber(from, resolved, name);
       result.archived.push(name);
     } catch (err) {
       // A parallel session-stop already moved it: that is the goal state.
-      if (err.code !== 'ENOENT') throw err;
+      // Anything else is recorded, and the remaining copies still settle.
+      if (err.code !== 'ENOENT') errors.push(`${name}: ${err.code || err.message}`);
     }
   }
+  if (errors.length) result.error = errors.join('; ');
   return result;
 }
 
@@ -102,15 +164,27 @@ function readConflictDigest(dest) {
       items: [{ title: 'Memory conflict visibility needs checking', detail: `Check cloud-memory/${REPORT_BASENAME}.` }],
     };
   }
-  if (report.conflictCount === 0) return null;
+  // BRO-8840: MEMORY.md copies settle on their own at the next sync, so they
+  // are never shown, even when an older checkout wrote this report.
+  const open = report.paths.filter(p => !COPY_RE.test(path.posix.basename(p)));
+  const settleError = typeof report.settleError === 'string' ? report.settleError : null;
+  if (open.length === 0 && !settleError) return null;
+  if (open.length === 0) {
+    return {
+      generatedAt: report.generatedAt, openPaths: [], settleError,
+      bannerText: 'Saved memory copies could not settle on the Mac',
+      items: [{ title: 'Settle step failed', detail: settleError }], moreCount: 0,
+    };
+  }
   return {
+    openPaths: open, settleError,
     generatedAt: report.generatedAt,
-    bannerText: `${report.conflictCount} saved ${report.conflictCount === 1 ? 'copy needs' : 'copies need'} review`,
-    items: report.paths.slice(0, 3).map(p => ({
+    bannerText: `${open.length} saved memory ${open.length === 1 ? 'copy' : 'copies'} for a Mac session to merge (nothing for the owner)`,
+    items: open.slice(0, 3).map(p => ({
       title: p,
-      detail: 'Both versions were saved. Review this copy in the local memory directory, then move it out of _conflicts/.',
+      detail: 'Agent task: on the Mac, merge this copy into its memo, then move it to _conflicts/_resolved/.',
     })),
-    moreCount: Math.max(0, report.conflictCount - 3),
+    moreCount: Math.max(0, open.length - 3),
   };
 }
 
