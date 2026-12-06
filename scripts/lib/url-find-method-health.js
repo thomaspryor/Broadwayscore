@@ -48,7 +48,8 @@ function urlFindMethodErrorRates(rows, { nowMs = Date.now(), hours = 24, thresho
     const ms = (r.detail && r.detail.methods) || {};
     const errs = (r.detail && r.detail.methodErrors) || {};
     for (const [m, st] of Object.entries(ms)) {
-      if (st === 'skipped_paid' || st === 'not_run') continue;
+      // BRO-8827: 'pending_index' = Wayback prefix work waiting on the slow lane: neither a run nor a failure.
+      if (st === 'skipped_paid' || st === 'not_run' || st === 'pending_index') continue;
       const b = by[m] || (by[m] = { method: m, runs: 0, errored: 0, partial: 0, blocked: 0, breakerSkipped: 0, lastError: null, classes: {} });
       const failed = METHOD_FAIL_STATUS.has(st) || (errs[m] && !METHOD_DONE.has(st));
       if (failed && isBreakerSkip(errs[m])) { b.breakerSkipped++; continue; }

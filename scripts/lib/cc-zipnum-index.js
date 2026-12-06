@@ -214,7 +214,7 @@ function idxMinFreeBytes(env = process.env) {
 }
 /** Cached cluster.idx files, oldest-used first ({file, size, usedMs}). */
 function listIdxCache(idxDir) {
-  let names = []; try { names = fs.readdirSync(idxDir).filter((n) => n.endsWith('.idx')); } catch { return []; }
+  let names = []; try { names = fs.readdirSync(idxDir).filter((n) => n.endsWith('.idx') || n.endsWith('.part')); } catch { return []; }
   return names.map((n) => { const f = path.join(idxDir, n); try { const st = fs.statSync(f); return { file: f, size: st.size, usedMs: Math.max(st.mtimeMs, st.atimeMs) }; } catch { return null; } })
     .filter(Boolean).sort((a, b) => a.usedMs - b.usedMs);
 }
@@ -222,29 +222,36 @@ function listIdxCache(idxDir) {
  * Evict oldest-used files until the cache plus `incomingBytes` fits `maxBytes`. Returns the evicted paths.
  * A file another process has open stays readable (unlink keeps the inode), so eviction never breaks a reader.
  */
-function evictIdxCache(idxDir, { maxBytes = IDX_MAX_BYTES(), incomingBytes = 0, keep = null } = {}) {
+// Only files idle this long are evicted to make room: a sweep cycling through more crawls than fit would otherwise
+// re-download ~170MB per lookup (thrash). With no idle file to evict, the new crawl uses range reads instead.
+const IDX_EVICT_IDLE_MS = 6 * 3600000;
+function evictIdxCache(idxDir, { maxBytes = IDX_MAX_BYTES(), incomingBytes = 0, keep = null, idleMs = IDX_EVICT_IDLE_MS, now = Date.now() } = {}) {
   const files = listIdxCache(idxDir);
   let total = files.reduce((n, x) => n + x.size, 0);
   const out = [];
+  const over = () => total + incomingBytes > maxBytes;
+  // A cache over the cap with nothing incoming (an older build's 11 GB, a lowered cap) sheds oldest-used regardless of idle.
+  const force = incomingBytes === 0;
   for (const x of files) {
-    if (total + incomingBytes <= maxBytes) break;
-    if (keep && x.file === keep) continue;
+    if (!over()) break;
+    if ((keep && x.file === keep) || x.file.endsWith('.part')) continue; // an in-flight download is counted, never deleted
+    if (!force && now - x.usedMs < idleMs) break; // sorted oldest-used first: the rest are hotter still
     try { fs.unlinkSync(x.file); total -= x.size; out.push(x.file); } catch { /* raced: gone */ }
   }
-  return out;
+  return { evicted: out, fits: !over() };
 }
 const touchUsed = (f) => { try { const t = new Date(); fs.utimesSync(f, t, t); } catch { /* read-only: LRU by mtime only */ } };
 
-async function ensureClusterIdx(collection, { idxDir = DEFAULT_IDX_DIR, fetchImpl = null, waitMs = IDX_WAIT_MS, pollMs = 1000, timeoutMs = 20 * 60000, minFreeBytes = idxMinFreeBytes(), maxBytes = IDX_MAX_BYTES() } = {}) {
+async function ensureClusterIdx(collection, { idxDir = DEFAULT_IDX_DIR, fetchImpl = null, waitMs = IDX_WAIT_MS, pollMs = 1000, timeoutMs = 20 * 60000, minFreeBytes = idxMinFreeBytes(), maxBytes = IDX_MAX_BYTES(), evictIdleMs = IDX_EVICT_IDLE_MS } = {}) {
   const final = path.join(idxDir, `${collection}.idx`);
   const lock = `${final}.lock`;
   const have = () => { try { return fs.statSync(final).size > 0; } catch { return false; } };
+  // A cap smaller than one file (CC_IDX_MAX_GB=0) means no whole-file cache: range reads only.
+  if (maxBytes < 50 * 2 ** 20) { evictIdxCache(idxDir, { maxBytes: 0 }); return null; }
+  // A cache already over the cap (an older build, a lowered cap) shrinks first, on hits too.
+  evictIdxCache(idxDir, { maxBytes, keep: final });
   if (have()) { touchUsed(final); return final; }
   fs.mkdirSync(idxDir, { recursive: true });
-  // A cache already over the cap (an older build, a lowered cap) shrinks before anything else is fetched.
-  evictIdxCache(idxDir, { maxBytes });
-  // A cap smaller than one file (CC_IDX_MAX_GB=0) means no whole-file cache: range reads only.
-  if (maxBytes < 50 * 2 ** 20) return null;
   // Each crawl's cluster.idx is 50-250MB and a backlog sweep touches ~30 crawls: below the floor, fall back to range reads.
   try { const st = fs.statfsSync(idxDir); if (st.bavail * st.bsize < minFreeBytes) return null; } catch { /* statfs unsupported: proceed */ }
   const t0 = Date.now();
@@ -266,7 +273,7 @@ async function ensureClusterIdx(collection, { idxDir = DEFAULT_IDX_DIR, fetchImp
       const want = Number(r.headers.get('content-length')) || 0;
       // Make room under the cap before writing (an unknown length is budgeted at 250MB, the largest cluster.idx seen).
       if (want > maxBytes) return null;
-      evictIdxCache(idxDir, { maxBytes, incomingBytes: want || 250 * 2 ** 20 });
+      if (!evictIdxCache(idxDir, { maxBytes, incomingBytes: want || 250 * 2 ** 20, idleMs: evictIdleMs }).fits) { try { await r.body.cancel(); } catch { /* */ } return null; } // full of hot crawls: range reads
       const { Readable } = require('stream');
       const { pipeline } = require('stream/promises');
       await pipeline(Readable.fromWeb(r.body), fs.createWriteStream(part));
@@ -276,7 +283,7 @@ async function ensureClusterIdx(collection, { idxDir = DEFAULT_IDX_DIR, fetchImp
       const fd2 = fs.openSync(part, 'r'); const head = Buffer.alloc(4096); const n = fs.readSync(fd2, head, 0, 4096, 0); fs.closeSync(fd2);
       if (!parseClusterLine(head.toString('latin1', 0, n).split('\n')[0])) { fs.unlinkSync(part); return null; }
       fs.renameSync(part, final);
-      evictIdxCache(idxDir, { maxBytes, keep: final }); // an unknown-length download that overshot: trim the oldest others
+      evictIdxCache(idxDir, { maxBytes, keep: final, idleMs: 0 }); // an unknown-length download that overshot: trim the oldest others
       return final;
     } catch { try { fs.unlinkSync(part); } catch { /* */ } return null; } finally {
       clearInterval(beat); release();
@@ -349,7 +356,10 @@ async function lookup({ collection, url, prefix = /\*$/.test(url), filterRe = nu
   fetchRange = timed(fetchRange);
   const target = toSurt(url);
   const exact = !prefix;
-  const reader = localFile ? makeLocalChunkReader(localFile, chunkSize) : makeChunkReader({ collection, fetchRange, cacheDir, chunkSize });
+  // BRO-8827: another process may evict the file between ensure and open: fall back to range reads, never an error.
+  let reader = null;
+  if (localFile) { try { reader = makeLocalChunkReader(localFile, chunkSize); } catch { reader = null; } }
+  if (!reader) reader = makeChunkReader({ collection, fetchRange, cacheDir, chunkSize });
   try { return await lookupWith(reader, { collection, target, exact, limit, filterRe, statusRe, maxBlocks, chunkSize, fetchRange }); } finally { if (reader.close) reader.close(); }
 }
 

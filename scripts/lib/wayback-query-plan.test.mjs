@@ -157,3 +157,50 @@ test('the method budget covers 3 x 60s queries plus pacing', () => {
   assert.equal(UF.methodBudgetMs('WAYBACK_CDX', {}), WQ.WAYBACK_BUDGET_MS);
   assert.ok(WQ.queryShareMs(WQ.WAYBACK_BUDGET_MS, 3) >= 60000);
 });
+
+test('the per-review caps reach runMethod: at most LANE_QUERIES_PER_REVIEW queued, exact lookups use EXACT_QUERY_MS', async () => {
+  const dir = freshLane();
+  assert.ok(WQ.LANE_QUERIES_PER_REVIEW > 0 && WQ.EXACT_QUERY_MS > 0, 'constants exported');
+  const p = { hosts: ['variety.com'], prefixes: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((x) => `variety.com/2019/${x}`), datePath: null };
+  const timeouts = [];
+  const deps = { ...noPace, indexBreaker: {}, prefixRefusedHosts: new Set(), fetchText: async (q, o) => { timeouts.push(o.timeoutMs); return ''; } };
+  const r = await UF.runMethod('WAYBACK_CDX', mk({ profile: p, hosts: ['variety.com'], priorCandidates: [{ url: 'https://variety.com/2019/legit/reviews/julie-review/' }] }), deps);
+  assert.equal(WQ.listQueue({ dir }).length, WQ.LANE_QUERIES_PER_REVIEW);
+  assert.ok(r.tried.some((t) => /over the per-review cap/.test(t)));
+  assert.ok(timeouts.length === 1 && timeouts[0] <= WQ.EXACT_QUERY_MS, `exact timeout ${timeouts}`);
+});
+
+test('lane: one drainer at a time; refused hosts expire; a query failing every pass is parked (not re-queued) until its cooldown', async () => {
+  const dir = freshLane();
+  const q1 = WQ.boundPrefixQuery('https://web.archive.org/cdx/search/cdx?url=variety.com/a/&matchType=prefix', { from: '2018', to: '2019' });
+  WQ.enqueuePrefix(q1, {}, { dir });
+  let release;
+  const slow = WQ.drainPrefixQueue({ dir, fetchText: () => new Promise((r) => { release = () => r(''); }) });
+  await new Promise((r) => setTimeout(r, 20));
+  const second = await WQ.drainPrefixQueue({ dir, fetchText: async () => '' });
+  assert.equal(second.stopped, 'lane_busy');
+  release(); await slow;
+  // refused host TTL
+  WQ.addRefusedHost('nytimes.com', { dir, now: Date.now() - WQ.REFUSED_HOST_TTL_MS - 1000 });
+  assert.ok(!WQ.refusedHosts({ dir }).has('nytimes.com'), 'a week-old 403 is retried');
+  WQ.addRefusedHost('nytimes.com', { dir });
+  assert.ok(WQ.refusedHosts({ dir }).has('nytimes.com'));
+  // poison query: after MAX_LANE_ATTEMPTS failed passes it is parked, and planReview neither queues it nor calls it done
+  const q2 = q1.replace('variety.com%2Fa', 'variety.com%2Fb');
+  WQ.enqueuePrefix(q2, {}, { dir });
+  for (let i = 0; i < WQ.MAX_LANE_ATTEMPTS; i++) await WQ.drainPrefixQueue({ dir, fetchText: async () => { const e = new Error('HTTP 504'); e.status = 504; throw e; } });
+  assert.equal(WQ.listQueue({ dir }).length, 0);
+  const plan = WQ.planReview({ prefixQueries: [q2], priorCandidates: [], hosts: new Set(), refused: new Set(), cacheRead: (q) => WQ.readPrefixCache(q, { dir }) });
+  assert.deepEqual([plan.pending.length, plan.parked.length, plan.cached.length], [0, 1, 0]);
+});
+
+test('pending_index is neither a run nor a failure in the method-health alert, and never counts toward the completion ceiling', () => {
+  const now = Date.parse('2026-12-06T12:00:00Z');
+  const rows = [...Array(60)].map((_, i) => ({ strategy: 'URL_FIND', ts: new Date(now - (i + 1) * 60000).toISOString(), detail: { methods: { WAYBACK_CDX: 'pending_index' }, methodErrors: { WAYBACK_CDX: 'WAYBACK_CDX partial: 1/2 queries failed' } } }));
+  const out = UF.urlFindMethodErrorRates(rows, { nowMs: now });
+  assert.deepEqual(out, []);
+  const all = Object.fromEntries(UF.METHODS.map((m) => [m, 'no_candidates']));
+  const pass = (methods) => ({ strategy: 'URL_FIND', outcome: 'no_evidence', ts: '2026-12-01T00:00:00Z', runId: 'r', detail: { policy: UF.URL_FIND_POLICY, refusalPolicy: UF.REFUSAL_POLICY, serpPolicy: UF.SERP_POLICY, methods } });
+  const pendingPasses = [...Array(UF.URL_FIND_MAX_COMPLETE_PASSES + 2)].map(() => pass({ ...all, WAYBACK_CDX: 'pending_index' }));
+  assert.equal(UF.urlFindDone(pendingPasses), false, 'pending Wayback never closes the review');
+});

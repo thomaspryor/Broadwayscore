@@ -182,7 +182,7 @@ test('cluster.idx cache never exceeds its cap (oldest-used evicted) and the free
   const body = (n) => { const line = 'com,example)/ 20240101000000\tcdx-00000.gz\t0\t100\t1\n'; return Buffer.from(line.repeat(Math.ceil(n / line.length)).slice(0, n)); };
   const fetchImpl = async () => { const b = body(60 * MB); return new Response(b, { status: 200, headers: { 'content-length': String(b.length) } }); };
   const cap = 150 * MB; // room for 2 files of 60MB
-  const opts = { idxDir: dir, fetchImpl, minFreeBytes: 0, maxBytes: cap };
+  const opts = { idxDir: dir, fetchImpl, minFreeBytes: 0, maxBytes: cap, evictIdleMs: 0 };
   const size = () => Z.listIdxCache(dir).reduce((n, x) => n + x.size, 0);
   for (const c of ['CC-MAIN-2024-10', 'CC-MAIN-2024-18', 'CC-MAIN-2024-22', 'CC-MAIN-2024-26']) {
     const f = await Z.ensureClusterIdx(c, opts);
@@ -192,10 +192,17 @@ test('cluster.idx cache never exceeds its cap (oldest-used evicted) and the free
   }
   const left = Z.listIdxCache(dir).map((x) => path.basename(x.file)).sort();
   assert.deepEqual(left, ['CC-MAIN-2024-22.idx', 'CC-MAIN-2024-26.idx'], 'oldest-used crawls evicted first');
-  // a pre-existing oversized cache (an older build) shrinks on the next call
+  // no thrash: with both cached crawls in recent use, a new crawl is not downloaded (range reads), nothing evicted
+  assert.equal(await Z.ensureClusterIdx('CC-MAIN-2024-28', { ...opts, evictIdleMs: 3600000 }), null);
+  assert.deepEqual(Z.listIdxCache(dir).map((x) => path.basename(x.file)).sort(), left);
+  // a pre-existing oversized cache (an older build's 11 GB) shrinks on the next call, a cache HIT included
   fs.writeFileSync(path.join(dir, 'CC-MAIN-2020-05.idx'), body(100 * MB));
-  await Z.ensureClusterIdx('CC-MAIN-2024-30', opts);
+  const t = new Date(Date.now() - 86400000); fs.utimesSync(path.join(dir, 'CC-MAIN-2020-05.idx'), t, t);
+  assert.ok(await Z.ensureClusterIdx('CC-MAIN-2024-26', { ...opts, evictIdleMs: 3600000 }));
   assert.ok(size() <= cap);
+  // cap 0 = no whole-file cache at all
+  assert.equal(await Z.ensureClusterIdx('CC-MAIN-2024-26', { ...opts, maxBytes: 0 }), null);
+  assert.equal(size(), 0);
   // the default cap is small (2 GB), and the free-disk floor is read from bsc-runner's dispatch floor, above it
   assert.ok(Z.IDX_MAX_BYTES({}) <= 2 * 2 ** 30);
   const floorGiB = require('./bsc-runner.js').parseDispatchFloorGB(undefined, () => {});
