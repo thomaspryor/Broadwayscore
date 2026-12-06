@@ -3,7 +3,7 @@
  *
  * The shared personal Linear key allows 2500 requests/hour. CI workflows,
  * cloud workers and the Codex runner all spend from it, and nothing recorded
- * who. This module counts every HTTP request to api.linear.app by caller
+ * who. This module counts every HTTP request to the Linear GraphQL host by caller
  * (script basename + GITHUB_WORKFLOW) and operation, and remembers the
  * X-RateLimit-Requests-Remaining header Linear returns.
  *
@@ -18,6 +18,7 @@
  * Opt out: LINEAR_USAGE_LEDGER_DISABLED=1.
  */
 
+// hygiene-fetch-timeout-ok: trackedFetch forwards the caller's init unchanged; both transports pass signal: AbortSignal.timeout(...)
 const fs = require('fs');
 const path = require('path');
 
