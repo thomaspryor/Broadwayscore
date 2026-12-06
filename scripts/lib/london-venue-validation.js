@@ -58,6 +58,9 @@ const EXTRA_VENUES = [
   { name: 'Royal Opera House', url: 'https://www.rbo.org.uk/' },
   { name: 'Royal Court Theatre Upstairs', url: 'https://royalcourttheatre.com/whats-on/' },
   { name: 'Soho Theatre Walthamstow', url: 'https://sohotheatre.com/whats-on/' },
+  { name: 'Gracepoint', url: 'https://gracepointuk.com/' },
+  { name: 'Underbelly Boulevard', url: 'https://underbellyboulevard.com/tickets/' },
+  { name: 'The Yard Theatre', url: 'https://www.theyardtheatre.co.uk/' },
 ];
 
 function isLondonShow(show) {
