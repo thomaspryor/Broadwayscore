@@ -11,7 +11,7 @@ const hero = read('src/components/show-page/ShowHeroRedesign.tsx');
 const shared = read('src/components/user/RateActions.tsx');
 
 test('shared rating controls live in one file', () => {
-  for (const name of ['TapToRateRow', 'SeenItLink', 'LocalRatingNote', 'RateItButton']) {
+  for (const name of ['TapToRateRow', 'SeenItLink', 'LocalRatingNote', 'RateItButton', 'WantToSeeButton']) {
     assert.match(shared, new RegExp(`export function ${name}\\b`), `${name} exported from RateActions.tsx`);
   }
   assert.match(shared, /Tap to rate/);
@@ -39,4 +39,16 @@ test('diary page keeps a signed-out rating on the device, not a one-hour draft',
   assert.match(diary, /return 'saved-local'/);
   assert.doesNotMatch(diary, /return 'auth-gated'/);
   assert.match(diary, /LOCAL_RATINGS_MIGRATED_EVENT/);
+});
+
+// Owner 2026-12-06: Want to See was a small link-style button on the diary page. It must be the same
+// full-width button as the show page, in the same grid as Rate it (phones: right under the stars).
+const watchBtn = read('src/components/user/ShowPageWatchlistButton.tsx');
+test('Want to See is the shared full-width button on both pages, in one grid with Rate it', () => {
+  assert.match(hero, /<WantToSeeButton\b/, 'hero renders the shared Want to See button');
+  assert.doesNotMatch(hero, /onClick=\{handleWantToSee\}\s+className=/, 'hero has no inline Want to See button');
+  assert.match(watchBtn, /variant === 'hero'[\s\S]*<WantToSeeButton\b/, 'watchlist component offers the hero variant');
+  assert.match(diary, /<ShowPageWatchlistButton\s+variant="hero"/, 'diary uses the hero variant');
+  const grid = diary.match(/<div className=\{`grid gap-2[\s\S]*?<RateItButton/);
+  assert.ok(grid && /ShowPageWatchlistButton/.test(grid[0]), 'Want to See and Rate it share one grid');
 });

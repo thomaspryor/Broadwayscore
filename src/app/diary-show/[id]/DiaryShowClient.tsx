@@ -227,6 +227,7 @@ function Inner({ show }: { show: DiaryShowDetail }) {
     setPendingDraft(null);
   };
 
+  const unrated = !latestReview && !localRating;
   const marketDetail = [show.city, marketLabel(show.category)].filter(Boolean).join(' · ');
 
   return (
@@ -291,27 +292,30 @@ function Inner({ show }: { show: DiaryShowDetail }) {
         <div className="mb-4">
           <LocalRatingNote rating={localRating} onSignIn={() => showSignIn('rating', 'diary_rating_note')} />
         </div>
-      ) : (
-        <div className={`flex flex-col gap-2 mb-4 ${mobileStarState === 'pending' ? 'invisible' : ''}`} inert={mobileStarState === 'pending'} data-testid="diary-rate-actions">
-          <TapToRateRow state={mobileStarState} onPick={handleStarsPick} />
-          {mobileStarState === 'visible' && !ratePanelOpen && <SeenItLink variant="phone" onClick={handleRateClick} />}
-          <div className="grid grid-cols-1">
-            <RateItButton label="Rate it" onClick={handleRateClick} hideOnPhone={mobileStarState !== 'hidden'} />
-          </div>
-          {mobileStarState === 'visible' && !ratePanelOpen && <SeenItLink variant="desktop" onClick={handleRateClick} />}
-        </div>
-      )}
+      ) : null}
 
-      <LazyChunkBoundary>
-      <ShowPageWatchlistButton
-        showId={show.id}
-        title={show.title}
-        slug={show.slug}
-        diaryOnly
-        category={show.category}
-        venue={show.venue}
-      />
-      </LazyChunkBoundary>
+      {/* Same action cluster as the show page: star row, "Seen it?" link, then Want to See and
+          Rate it in one grid (phones: Want to See full width under the stars). */}
+      <div className="flex flex-col gap-2 mb-4" data-testid="diary-rate-actions">
+        {unrated && <TapToRateRow state={mobileStarState} onPick={handleStarsPick} />}
+        {unrated && mobileStarState === 'visible' && !ratePanelOpen && <SeenItLink variant="phone" onClick={handleRateClick} />}
+        <div className={`grid gap-2 grid-cols-1 ${unrated ? 'sm:grid-cols-2' : ''}`}>
+          <LazyChunkBoundary>
+            <ShowPageWatchlistButton
+              variant="hero"
+              hasRating={!!latestReview}
+              showId={show.id}
+              title={show.title}
+              slug={show.slug}
+              diaryOnly
+              category={show.category}
+              venue={show.venue}
+            />
+          </LazyChunkBoundary>
+          {unrated && <RateItButton label="Rate it" onClick={handleRateClick} hideOnPhone={mobileStarState !== 'hidden'} />}
+        </div>
+        {unrated && mobileStarState === 'visible' && !ratePanelOpen && <SeenItLink variant="desktop" onClick={handleRateClick} />}
+      </div>
 
       {ratePanelOpen && (
         <RatingEditor

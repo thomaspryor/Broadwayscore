@@ -49,7 +49,7 @@ import {
   getScoreTier,
 } from '@/components/show-cards';
 import MiniStars from '@/components/user/Stars';
-import { StarTile, TapToRateRow, SeenItLink, LocalRatingNote, RateItButton } from '@/components/user/RateActions';
+import { StarTile, TapToRateRow, SeenItLink, LocalRatingNote, RateItButton, WantToSeeButton } from '@/components/user/RateActions';
 import { getMobileStarRowState } from '@/lib/mobile-star-row';
 import WatchlistPlanCard, { PlanRow, DateTile } from '@/components/user/WatchlistPlanCard';
 import { buildPlannedShowEvent } from '@/lib/calendar-event';
@@ -856,20 +856,12 @@ function Inner({
               ? 'grid-cols-2 sm:grid-cols-[1fr_1fr_auto]'
               : (showMobileStars ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2'))
           : (isAuthenticated ? 'grid-cols-2 sm:grid-cols-[1fr_auto]' : 'grid-cols-1')}`}>
-          <button
-            type="button"
+          <WantToSeeButton
+            label={getWatchlistCtaLabel({ onWatchlist, hasRating, isClosed })}
+            onWatchlist={onWatchlist}
             onClick={handleWantToSee}
-            className={`flex items-center justify-center gap-1.5 h-10 sm:h-12 px-2 rounded-lg border transition-all whitespace-nowrap ${
-              onWatchlist
-                ? 'bg-brand/10 border-brand text-brand'
-                : 'bg-white/10 border-white/15 text-white hover:bg-white/15 hover:border-white/25'
-            } ${!isAuthenticated && showRateButton && hasRating ? 'col-span-2 sm:col-span-1' : ''}`}
-          >
-            <svg className="w-4 h-4 shrink-0" fill={onWatchlist ? 'currentColor' : 'none'} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-            </svg>
-            <span className="text-sm font-semibold">{getWatchlistCtaLabel({ onWatchlist, hasRating, isClosed })}</span>
-          </button>
+            extraClass={!isAuthenticated && showRateButton && hasRating ? 'col-span-2 sm:col-span-1' : ''}
+          />
           {showRateButton && (
           <RateItButton
             label={!hasRating ? 'Rate it' : 'Log another viewing'}
