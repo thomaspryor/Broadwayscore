@@ -943,6 +943,8 @@ async function applyLandedPlans(id, opts = {}) {
 const DEFER_HEADING = '## Codex runner: landing did not finish (data-fix apply deferred)';
 
 async function settleLanded(id, stats, { partial, remaining = [], body, countRefusal = false }) {
+  let planApplied = false;
+  let appliedFiles = null;
   // BRO-6175: a data-fix plan this card landed is applied before the card closes. Every path that settles a
   // landing comes through here, so a recovered or reconciled landing cannot reach Done unapplied.
   // With the kill switch on, a pending plan still bounces the card (never Done unapplied), it is just not dispatched.
@@ -963,6 +965,7 @@ async function settleLanded(id, stats, { partial, remaining = [], body, countRef
       const r = await moveCard(id, 'Todo', `${R.BOUNCED_MARKER}\n## Codex runner: landed, but the data-fix plan was not applied\n${R.bounceClassLine('genuine-failure')}\n\n${ap.why}\n\n${fence(tail(ap.lines.join('\n'), 800))}\n\nThe plan file is on main. Fix the plan (a stale oldValue, a refused action) or apply it by hand per .claude/CLOUD.md "Fixing private data from cloud".\n\n${body}`);
       return r.code === 0;
     }
+    if (ap.kind === 'applied') { planApplied = true; appliedFiles = ap.files; }
     if (ap.kind === 'applied') body = `${body}\n\n### Data-fix plan applied\n${ap.lines.map((l) => `- ${l}`).join('\n')}\n\nAny item above that asks to approve or apply this plan is already done; only the other items remain.`;
   }
   if (partial && remaining.length && !OPTS.dryRun) {
@@ -979,6 +982,16 @@ async function settleLanded(id, stats, { partial, remaining = [], body, countRef
         remaining = code;
         partial = code.length > 0;
       }
+    }
+  }
+  // BRO-8844: an optional item does not block, and an applied plan's "apply it" item is done. Nothing left = Done.
+  if (partial && remaining.length) {
+    const t = R.trimRemaining(remaining, { planApplied, appliedFiles });
+    if (t.optional.length || t.applied.length) {
+      const dropped = [...t.applied.map((x) => `- done (plan applied): ${x}`), ...t.optional.map((x) => `- optional, not blocking: ${x}`)];
+      body = `${body}\n\n### Not blocking this card\n${dropped.join('\n')}`;
+      remaining = t.open;
+      partial = remaining.length > 0;
     }
   }
   // BRO-8215: only a dated wait is left (the recurrence detector's 21-day window): Paused with the stamp,
