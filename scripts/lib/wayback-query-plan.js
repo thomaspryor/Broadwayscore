@@ -200,6 +200,9 @@ async function drainLocked({ fetchText, dir, budgetMs, hostConcurrency, queryMs,
         try { fs.unlinkSync(x.file); } catch { /* gone */ }
         stats.refused++; log(`${e.kind === 'archive_auth_required' ? 'auth-403' : '403'} ${h}: exact lookups only for a week`); return 'host_done';
       }
+      // The shared limiter refused admission without a request (its backoff outlasts the lane budget): every
+      // further query would fail the same way, so stop instead of spinning through the queue (live 2026-12-06).
+      if (e && e.rateLimited && e.waitTooLong) { stats.ran--; stats.stopped = 'backoff_exceeds_budget'; log(`stop: shared backoff outlasts the lane budget at ${h}`); return 'stop'; }
       stats.failed++;
       // An archive-wide outage (refused connect, 503 'Temporarily Offline') says nothing about this query: it is not
       // counted toward parking it. A 504 / timeout (the query itself too heavy) is.

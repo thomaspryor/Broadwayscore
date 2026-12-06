@@ -269,3 +269,17 @@ test('the lane round-robins hosts (a long failing host cannot starve the rest) a
     assert.ok(waits.every((w) => Number.isFinite(w) && w > 0), 'every lane fetch carries a finite maxWaitMs');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('the lane stops (does not spin through the queue) once the shared backoff outlasts its budget', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wqp-bo-'));
+  try {
+    const q = (host, p) => WQ.boundPrefixQuery(`https://web.archive.org/cdx/search/cdx?url=${host}/${p}/&matchType=prefix`, { from: '2018', to: '2019' });
+    for (let i = 0; i < 6; i++) WQ.enqueuePrefix(q(`h${i}.com`, 'a'), {}, { dir });
+    let calls = 0;
+    const fetchText = async () => { calls++; throw Object.assign(new Error('rate_limited: web.archive.org shared backoff, 120s to wait'), { rateLimited: true, kind: 'rate_limited', status: 429, waitTooLong: true }); };
+    const st = await WQ.drainPrefixQueue({ dir, fetchText, hostConcurrency: 1 });
+    assert.equal(calls, 1, 'one refused admission is enough to know the rest would be refused too');
+    assert.equal(st.stopped, 'backoff_exceeds_budget');
+    assert.equal(st.failed, 0); assert.equal(st.left, 6, 'nothing dropped or re-written');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
