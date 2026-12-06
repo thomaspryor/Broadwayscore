@@ -7,6 +7,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import childProcess from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const { conditionKeyFor, buildLandAlert, sendLandAlert, resolveLandAlert, DEFAULT_COOLDOWN_HOURS } = require('./land-alert.js');
@@ -71,4 +73,69 @@ test('a missing-ref refusal for a verified landing does not reopen its alert', a
   }
   await sendLandAlert(refusal, { ...options, isAncestor: () => false });
   assert.equal(seen.length, 5);
+});
+
+// RULE21: exercise the production receipt reader, not only injected rows.
+const refusedTip = 'a'.repeat(40);
+const landedSha = 'b'.repeat(40);
+const receipt = { branch: 'land/x', tip: refusedTip, sha: landedSha };
+const missingRef = {
+  branch: 'refs/heads/land/x', gate: 'resolve', sha: refusedTip,
+  detail: 'REFUSED: resolve: branch "land/x" is neither a local branch nor on origin (attempts 0)',
+};
+
+test('reads receipts from fetched main and checks the rebased SHA despite unrelated damaged rows', async (t) => {
+  const calls = [];
+  t.mock.method(childProcess, 'execFileSync', (command, args, options) => {
+    calls.push({ command, args, cwd: options.cwd });
+    if (args[0] === 'show') return `null\n{"partial":\n\n${JSON.stringify(receipt)}\n`;
+    return '';
+  });
+  const result = await sendLandAlert(missingRef, { route: async () => assert.fail('duplicate must not reach the router') });
+  assert.deepEqual(result, { action: 'already-landed' });
+  const cwd = fileURLToPath(new URL('../../', import.meta.url)).replace(/\/$/, '');
+  assert.deepEqual(calls, [
+    { command: 'git', args: ['show', 'origin/main:data/audit/landings.jsonl'], cwd },
+    { command: 'git', args: ['merge-base', '--is-ancestor', landedSha, 'origin/main'], cwd },
+  ]);
+});
+
+test('missing or unverified receipt evidence keeps the real refusal actionable', async (t) => {
+  for (const [name, text, failsAt] of [
+    ['unreadable receipt ledger', '', 'show'],
+    ['empty receipt ledger', '', null],
+    ['only damaged rows', 'null\n{"partial":\n', null],
+    ['another branch', JSON.stringify({ ...receipt, branch: 'land/y' }), null],
+    ['another tip', JSON.stringify({ ...receipt, tip: 'c'.repeat(40) }), null],
+    ['missing landed SHA', JSON.stringify({ ...receipt, sha: null }), null],
+    ['malformed landed SHA', JSON.stringify({ ...receipt, sha: 'not-a-commit' }), null],
+    ['ancestry not proven', JSON.stringify(receipt), 'merge-base'],
+  ]) {
+    await t.test(name, async (t) => {
+      t.mock.method(childProcess, 'execFileSync', (_command, args) => {
+        if (args[0] === failsAt) throw new Error('Git could not prove this landing');
+        return args[0] === 'show' ? text : '';
+      });
+      const seen = [];
+      const result = await sendLandAlert(missingRef, { route: async alert => { seen.push(alert); return { action: 'digest' }; } });
+      assert.deepEqual(result, { action: 'digest' });
+      assert.equal(seen.length, 1);
+      assert.equal(seen[0].conditionKey, 'land:land/x');
+    });
+  }
+});
+
+test('unknown tips and superseded-tip refusals never consult landing receipts', async (t) => {
+  const git = t.mock.method(childProcess, 'execFileSync', () => assert.fail('not a proven duplicate'));
+  const seen = [];
+  const changes = [
+    { sha: '' }, { sha: 'a'.repeat(10) }, { sha: 'g'.repeat(40) },
+    { gate: 'unit-tests' },
+    { detail: 'REFUSED: resolve: land/x tip is cccccccccc (origin/land/x), not the verified tip aaaaaaaaaa: a newer push superseded this landing; nothing pushed' },
+  ];
+  for (const change of changes) {
+    await sendLandAlert({ ...missingRef, ...change }, { route: async alert => { seen.push(alert); return { action: 'digest' }; } });
+  }
+  assert.equal(seen.length, changes.length);
+  assert.equal(git.mock.callCount(), 0);
 });

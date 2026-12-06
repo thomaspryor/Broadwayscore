@@ -70,10 +70,10 @@ function alreadyLandedRefusal(o, { landingRows, isAncestor } = {}) {
       // The run may have checked out main before waiting in the landing queue.
       // landBranch fetches origin/main after the wait, so read that tree.
       const { execFileSync } = require('child_process');
-      landingRows = execFileSync('git', ['show', 'origin/main:data/audit/landings.jsonl'], {
+      const { parseLandings } = require('./landings-ledger.js');
+      landingRows = parseLandings(execFileSync('git', ['show', 'origin/main:data/audit/landings.jsonl'], {
         cwd: require('path').join(__dirname, '../..'), encoding: 'utf8', maxBuffer: 20 * 1024 * 1024, timeout: 10000,
-      })
-        .split('\n').filter(Boolean).map(line => JSON.parse(line));
+      }));
     }
     if (!isAncestor) {
       const { execFileSync } = require('child_process');
