@@ -183,3 +183,44 @@ test('runMethod into a dead index: opener and probe stay real failures, skips ar
   const probe = (await UF.runMethod('WAYBACK_CDX', ctx, deps)).error;
   assert.match(probe, /^\[index_down_this_run\] WAYBACK_CDX /);
 });
+
+// BRO-8542 (COMMON_CRAWL half): one failed collinfo fetch failed Common Crawl for the whole night
+// (2223/2385 errored 'collinfo: fetch failed', 2026-12-05). It now cools down and retries; skips are breaker skips.
+test('collinfo: a failed fetch cools down and retries, skips inside the cool-down are exempt from the alert', async () => {
+  const GS = require('./gap-strategies.js');
+  GS.resetCcCollections();
+  let t = 0; let calls = 0; let up = false; let set = null;
+  const fakeUF = { INDEX_SKIP_LABEL: UF.INDEX_SKIP_LABEL, setCcCollections: (l) => { set = l; },
+    defaultDeps: () => ({ fetchText: async () => { calls++; if (up) return '[{"id":"CC-MAIN-2026-47"}]'; throw new TypeError('fetch failed'); } }) };
+  const opts = { now: () => t };
+  const errs = [];
+  const tryOnce = async () => { try { await GS.ensureCcCollections(fakeUF, opts); errs.push(null); } catch (e) { errs.push(GS.ccCollinfoFailure(e, fakeUF).error); } };
+  await tryOnce(); // the real failure
+  for (let i = 0; i < 50; i++) await tryOnce(); // inside the cool-down: no fetch, bare skips
+  assert.equal(calls, 1);
+  assert.equal(errs[0], 'collinfo: fetch failed');
+  assert.ok(errs.slice(1).every((e) => e === UF.INDEX_SKIP_LABEL));
+  // the alert: 1 real failure + skips is still an outage; skips alongside working lookups are not
+  const row = (err, st = 'error') => ({ strategy: 'URL_FIND', ts: '2026-12-05T06:00:00Z', detail: { methods: { COMMON_CRAWL: st }, methodErrors: err ? { COMMON_CRAWL: err } : {} } });
+  const nowMs = Date.parse('2026-12-05T07:00:00Z');
+  const out = urlFindMethodErrorRates(errs.map((e) => row(e)), { nowMs });
+  assert.equal(out.length, 1); assert.equal(out[0].errored, 1); assert.equal(out[0].breakerSkipped, 50);
+  assert.deepEqual(urlFindMethodErrorRates([...errs.map((e) => row(e)), ...Array(20).fill(row(null, 'no_candidates'))], { nowMs }), []);
+  // cool-down over and the index answers: the retry runs and Common Crawl works again
+  t += GS.CC_COLLINFO_COOLDOWN_MS; up = true;
+  await tryOnce();
+  assert.equal(errs.at(-1), null); assert.equal(calls, 2); assert.deepEqual(set, [{ id: 'CC-MAIN-2026-47' }]);
+  await tryOnce(); assert.equal(calls, 2, 'a loaded list is fetched once per process');
+  GS.resetCcCollections();
+});
+
+test('collinfo: a typed IP block stays a typed block during the cool-down', async () => {
+  const GS = require('./gap-strategies.js');
+  GS.resetCcCollections();
+  let calls = 0;
+  const fakeUF = { INDEX_SKIP_LABEL: UF.INDEX_SKIP_LABEL, setCcCollections: () => {},
+    defaultDeps: () => ({ fetchText: async () => { calls++; throw Object.assign(new Error('index_ip_blocked: no proxy'), { kind: 'index_ip_blocked' }); } }) };
+  for (let i = 0; i < 3; i++) await assert.rejects(GS.ensureCcCollections(fakeUF, { now: () => 0 }), (e) => GS.ccCollinfoFailure(e, fakeUF).status === 'index_ip_blocked');
+  assert.equal(calls, 1);
+  GS.resetCcCollections();
+});

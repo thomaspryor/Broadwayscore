@@ -409,7 +409,7 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
     // BRO-8690: an open index breaker fails every query fast anyway; skip the
     // method with no call (no collinfo fetch, no pacing slot) while it is open.
     if ((m === 'WAYBACK_CDX' || m === 'COMMON_CRAWL') && !(ufDeps && ufDeps.indexBreaker) && UF.indexBreakerOpen(m)) { status[m] = 'error'; methodErrors[m] = UF.INDEX_SKIP_LABEL; continue; }
-    if (m === 'COMMON_CRAWL') { try { await ensureCcCollections(UF); } catch (e) { if (e.kind === 'index_ip_blocked') { status[m] = 'index_ip_blocked'; methodErrors[m] = 'index_ip_blocked'; continue; } status[m] = 'error'; methodErrors[m] = `collinfo: ${String(e.message).slice(0, 140)}`; continue; } }
+    if (m === 'COMMON_CRAWL') { try { await ensureCcCollections(UF); } catch (e) { const f = ccCollinfoFailure(e, UF); status[m] = f.status; methodErrors[m] = f.error; continue; } }
     let serpHeld = false;
     if (m === 'SERP') { serpHeld = reserveUrlFindSerp(); if (!serpHeld) { status[m] = 'skipped_paid'; continue; } }
     // BRO-8690: per-method budget override (an in-place search's shorter index budgets, gap-url-find-pool.inPlaceMethodBudgets).
@@ -475,14 +475,30 @@ async function urlFind(c, { dir, rootDir, serpKeys = {}, refusedUrls = new Set()
   return { ok: false, ...UF.urlFindOutcome(status, foundUnreadable), methods: status, refusedCandidates, foundUnreadable, methodsIfWalledRefused, methodErrors, timings };
 }
 
-async function ensureCcCollections(UF) {
-  if (ensureCcCollections.done) return;
-  // One try per process: an outage must not cost 60s on every review.
-  if (ensureCcCollections.failed) throw ensureCcCollections.failed instanceof Error ? ensureCcCollections.failed : new Error('common crawl index list unavailable this run');
+// BRO-8542 (COMMON_CRAWL half): one failed collinfo fetch used to fail Common
+// Crawl for the whole process, so every later review that night wrote an errored
+// row ('collinfo: fetch failed', 2223 of 2385 on the 2026-12-05 nightly). Now a
+// failure cools down and is retried, like the index breaker; reviews inside the
+// cool-down are breaker skips (INDEX_SKIP_LABEL), not failed lookups.
+const CC_COLLINFO_COOLDOWN_MS = 10 * 60000;
+async function ensureCcCollections(UF, { now = Date.now, cooldownMs = CC_COLLINFO_COOLDOWN_MS } = {}) {
+  const st = ensureCcCollections;
+  if (st.done) return;
+  if (st.failed && now() < st.retryAt) {
+    // A typed IP block stays a typed block (blocked route, not a skip).
+    if (st.failed.kind === 'index_ip_blocked') throw st.failed;
+    throw Object.assign(new Error('common crawl index list unavailable (cooling down)'), { breakerSkip: true });
+  }
   try {
     UF.setCcCollections(JSON.parse(await UF.defaultDeps().fetchText('https://index.commoncrawl.org/collinfo.json', { timeoutMs: 60000 })));
-  } catch (e) { ensureCcCollections.failed = e.kind === 'index_ip_blocked' ? e : true; throw e; }
-  ensureCcCollections.done = true;
+  } catch (e) { st.failed = e instanceof Error ? e : new Error(String(e)); st.retryAt = now() + cooldownMs; throw e; }
+  st.done = true; st.failed = null;
 }
+/** Ledger status + error for a review whose collinfo fetch failed. Pure. A cool-down skip is a breaker skip, not a failed lookup. */
+function ccCollinfoFailure(e, UF) {
+  if (e && e.kind === 'index_ip_blocked') return { status: 'index_ip_blocked', error: 'index_ip_blocked' };
+  return { status: 'error', error: e && e.breakerSkip ? UF.INDEX_SKIP_LABEL : `collinfo: ${String(e && e.message).slice(0, 140)}` };
+}
+function resetCcCollections() { ensureCcCollections.done = false; ensureCcCollections.failed = null; ensureCcCollections.retryAt = 0; }
 
-module.exports = { reserveUrlFindSerp, reserveUrlFindBd, urlFindPaidUsed, resetUrlFindPaid, semaphore, FREE_TIERS, WALLED_REASONS, URL_IDENTITY_REFUSALS, walledReason, walledFetchError, refetchFree, archive, browserSession, urlRediscover, paidFetch, urlFind, outcomeForFetchError, fromHtml, defaultDeps, deadUrlStampPatch, DEAD_URL_REASONS };
+module.exports = { ensureCcCollections, ccCollinfoFailure, resetCcCollections, CC_COLLINFO_COOLDOWN_MS, reserveUrlFindSerp, reserveUrlFindBd, urlFindPaidUsed, resetUrlFindPaid, semaphore, FREE_TIERS, WALLED_REASONS, URL_IDENTITY_REFUSALS, walledReason, walledFetchError, refetchFree, archive, browserSession, urlRediscover, paidFetch, urlFind, outcomeForFetchError, fromHtml, defaultDeps, deadUrlStampPatch, DEAD_URL_REASONS };
