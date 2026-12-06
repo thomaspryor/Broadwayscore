@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-06T13:00:03.429Z",
-  "windowDays": 1095,
-  "targets": 268,
-  "auditedThisRun": 31,
-  "carriedForward": 3025,
+  "generatedAt": "2026-12-06T13:10:42.263Z",
+  "windowDays": 21,
+  "targets": 4,
+  "auditedThisRun": 4,
+  "carriedForward": 3052,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 682,
-    "missingCurrentRun": 1760,
+    "missingCurrentRun": 1758,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 851,
     "totalRecoverable": 45,
     "totalRecovered": 115,
-    "humanExcluded": 71,
-    "automatedExcluded": 919,
-    "automatedExcludedListed": 663,
-    "priorProductionCitations": 10496
+    "humanExcluded": 70,
+    "automatedExcluded": 916,
+    "automatedExcludedListed": 662,
+    "priorProductionCitations": 10506
   },
   "results": [
     {
@@ -292355,11 +292355,10 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://nystagereview.com/2026/12/03/kilgallen-whats-my-plot/",
+        "https://www.theatermania.com/news/review-kilgallen-a-jfk-conspiracy-murder-mystery-musical_1861311/",
         "https://theaterlife.com/kilgallen-1-2",
         "http://www.lightingandsoundamerica.com/news/story.asp?ID=TPJMSH",
         "https://nystagereview.com/2026/12/03/kilgallen-whats-my-plot",
-        "https://www.picturethispost.com/york-theatre-presents-kilgallen-preview",
-        "https://www.theatermania.com/news/review-kilgallen-a-jfk-conspiracy-murder-mystery-musical_1861311/",
         "https://theaterlife.com/kilgallen-1-2/"
       ],
       "dirFiles": 9,
@@ -292428,8 +292427,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
-            "accepted": 2,
+            "results": 3,
+            "accepted": 3,
             "error": null
           },
           {
@@ -292438,8 +292437,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 5,
-            "accepted": 3,
+            "results": 4,
+            "accepted": 2,
             "error": null
           },
           {
@@ -292448,7 +292447,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 1,
+            "results": 5,
             "accepted": 0,
             "error": null
           },
@@ -292458,8 +292457,8 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 4,
-            "accepted": 1,
+            "results": 3,
+            "accepted": 0,
             "error": null
           },
           {
@@ -292468,23 +292467,21 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 4,
             "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 6,
+        "resultCount": 5,
         "error": null
       },
       "candidatesRejected": {
         "count": 6,
         "byReason": {
-          "non-review-host": 3,
-          "non-stage-review": 1,
-          "ticketing-reseller": 1,
-          "tag-index-page": 1
+          "non-review-host": 5,
+          "review-index-page": 1
         }
       },
       "dedupedVariants": [],
@@ -292502,6 +292499,12 @@
             "firstSeenAt": "2026-12-04T08:44:38.421Z"
           },
           {
+            "url": "https://www.theatermania.com/news/review-kilgallen-a-jfk-conspiracy-murder-mystery-musical_1861311/",
+            "outletId": "theatermania.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-04T08:44:38.421Z"
+          },
+          {
             "url": "https://theaterlife.com/kilgallen-1-2",
             "outletId": "theaterlife.com",
             "state": "live",
@@ -292511,7 +292514,7 @@
             "url": "http://www.lightingandsoundamerica.com/news/story.asp?ID=TPJMSH",
             "outletId": "lightingandsoundamerica.com",
             "state": "live",
-            "firstSeenAt": "2026-12-06T13:00:03.429Z"
+            "firstSeenAt": "2026-12-06T13:10:42.263Z"
           },
           {
             "url": "https://nystagereview.com/2026/12/03/kilgallen-whats-my-plot",
@@ -292524,26 +292527,14 @@
             "outletId": "theatermania.com",
             "state": "live",
             "firstSeenAt": "2026-12-05T19:33:31.694Z"
-          },
-          {
-            "url": "https://theaterlife.com/kilgallen-1-2/",
-            "outletId": "theaterlife.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-05T19:33:31.694Z"
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.picturethispost.com/york-theatre-presents-kilgallen-preview",
-            "host": "picturethispost.com",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 4,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-06T13:00:03.429Z"
+      "computedAt": "2026-12-06T13:10:42.263Z"
     },
     {
       "showId": "kimberly-akimbo-2022",
@@ -412201,8 +412192,9 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.thetimes.com/culture/theatre-dance/article/theatre-review-the-jungle-pinocchio-a-christmas-carol-rapunzel-the-twilight-zone-93gt9dtsv",
+        "https://www.londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe-2026",
+        "https://theatreandtonic.co.uk/blog/pinocchio-the-globe-review",
         "https://musicaltheatrereview.com/pinocchio-shakespeares-globe",
-        "https://www.timewellspentmag.com/post/review-pinocchio-at-the-globe",
         "https://musicaltheatrereview.com/pinocchio-shakespeares-globe/",
         "https://www.usefanpath.com/shakespeare-s-globe-pinocchio-2026-12-02-756282",
         "https://www.usefanpath.com/events/shakespeare-s-globe-pinocchio-2026-12-02-756282/",
@@ -412213,14 +412205,16 @@
         "https://www.standard.co.uk/culture/theatre/pinocchio-at-shakespeares-globe-review-b1261526.html",
         "https://www.londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe"
       ],
-      "dirFiles": 3,
-      "dirClean": 0,
-      "inReviewsJson": 0,
+      "dirFiles": 5,
+      "dirClean": 2,
+      "inReviewsJson": 2,
       "missing": [
         {
           "url": "https://www.thetimes.com/culture/theatre-dance/article/theatre-review-the-jungle-pinocchio-a-christmas-carol-rapunzel-the-twilight-zone-93gt9dtsv",
           "host": "thetimes.com",
           "knownOutletId": "sunday-times",
+          "priorRun": true,
+          "priorRunSource": "pending-file-date:2017-12-24",
           "sources": [
             {
               "source": "cross-show-url-drop",
@@ -412347,7 +412341,12 @@
           "priorRun": true
         }
       ],
-      "dirOnly": [],
+      "dirOnly": [
+        {
+          "host": "readaboutstuff.com",
+          "count": 1
+        }
+      ],
       "flaggedMisses": [
         {
           "url": "https://www.londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe",
@@ -412438,8 +412437,8 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 0,
-            "accepted": 0,
+            "results": 4,
+            "accepted": 1,
             "error": null
           },
           {
@@ -412448,7 +412447,7 @@
             "page": 0,
             "geo": "gb",
             "ok": true,
-            "results": 5,
+            "results": 4,
             "accepted": 0,
             "error": null
           },
@@ -412459,7 +412458,7 @@
             "geo": "gb",
             "ok": true,
             "results": 4,
-            "accepted": 0,
+            "accepted": 1,
             "error": null
           },
           {
@@ -412469,7 +412468,7 @@
             "geo": "gb",
             "ok": true,
             "results": 3,
-            "accepted": 2,
+            "accepted": 0,
             "error": null
           },
           {
@@ -412491,19 +412490,18 @@
       "candidatesRejected": {
         "count": 10,
         "byReason": {
-          "non-review-host": 5,
-          "aggregator-internal-nav": 1,
-          "write-path-blocked": 1,
-          "ticketing-listing": 2,
-          "ticketing-reseller": 1
+          "ticketing-listing": 5,
+          "ticketing-reseller": 1,
+          "write-path-blocked": 2,
+          "non-review-host": 2
         }
       },
       "dedupedVariants": [],
       "nonReviewCandidates": [
         {
-          "url": "https://www.timewellspentmag.com/post/review-pinocchio-at-the-globe",
-          "host": "timewellspentmag.com",
-          "knownOutletId": null,
+          "url": "https://theatreandtonic.co.uk/blog/pinocchio-the-globe-review",
+          "host": "theatreandtonic.co.uk",
+          "knownOutletId": "theatreandtonic",
           "serpCensus": true,
           "nonReviewVerdict": "page-date-before-run",
           "nonReviewDetail": "2025-12-07"
@@ -412512,6 +412510,13 @@
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/theatre-review-the-jungle-pinocchio-a-christmas-carol-rapunzel-the-twilight-zone-93gt9dtsv",
+          "host": "thetimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
         {
           "url": "https://www.usefanpath.com/shakespeare-s-globe-pinocchio-2026-12-02-756282",
           "host": "usefanpath.com",
@@ -412564,21 +412569,6 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.thetimes.com/culture/theatre-dance/article/theatre-review-the-jungle-pinocchio-a-christmas-carol-rapunzel-the-twilight-zone-93gt9dtsv",
-          "host": "thetimes.com",
-          "outletId": "sunday-times",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~179278/day) projects exhaustion in ~27d, before the 28d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n⚠️  outletId drift detected — operator input \"sunday-times\" resolved to \"sunday-times\" but URL domain maps to canonical \"times-uk\". Using URL-derived canonical.\nScore-only fallback refused: show title \"Pinocchio - Globe\" not found in page HTML — cannot verify this is the right show without body text."
-        },
-        {
           "url": "https://musicaltheatrereview.com/pinocchio-shakespeares-globe",
           "host": "musicaltheatrereview.com",
           "outletId": "musical-theatre-review",
@@ -412614,13 +412604,6 @@
         "verdict": "incomplete",
         "missing": [
           {
-            "outletId": "sunday-times",
-            "outlet": "sunday-times",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.thetimes.com/culture/theatre-dance/article/theatre-review-the-jungle-pinocchio-a-christmas-carol-rapunzel-the-twilight-zone-93gt9dtsv"
-          },
-          {
             "outletId": "musical-theatre-review",
             "outlet": "musical-theatre-review",
             "critic": "Unknown",
@@ -412652,11 +412635,10 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.thetimes.com/culture/theatre-dance/article/theatre-review-the-jungle-pinocchio-a-christmas-carol-rapunzel-the-twilight-zone-93gt9dtsv",
-            "outletId": "sunday-times",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-03T03:44:54.040Z"
+            "url": "https://www.londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe-2026",
+            "outletId": "londontheatre.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-06T13:10:42.263Z"
           },
           {
             "url": "https://musicaltheatrereview.com/pinocchio-shakespeares-globe",
@@ -412690,15 +412672,15 @@
         "censusSchema": 4,
         "excluded": [
           {
-            "url": "https://www.timewellspentmag.com/post/review-pinocchio-at-the-globe",
-            "host": "timewellspentmag.com",
+            "url": "https://theatreandtonic.co.uk/blog/pinocchio-the-globe-review",
+            "host": "theatreandtonic.co.uk",
             "reason": "page-date-before-run"
           }
         ],
-        "liveCount": 0,
+        "liveCount": 1,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-06T04:36:28.524Z"
+      "computedAt": "2026-12-06T13:10:42.263Z"
     },
     {
       "showId": "pins-and-needles-off-west-end-2024",
@@ -512255,16 +512237,15 @@
         "http://www.villagevoice.com/arts/better-off-read-immersive-theater-and-joyce-make-for-odd-bedfellows-9453852",
         "https://www.metro.us/things-to-do/new-york/review-the-dead-1904-immersive-theater",
         "https://noproscenium.com/a-gentle-reawakening-of-christmas-past-in-the-dead-1904-review-8147d416e517",
+        "https://didtheylikeit.com/shows/review-39/the-dead-1904-brings-existential-unease-to-the-party/",
         "https://airmail.news/arts-intel/events/the-dead-1904",
-        "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
-        "https://www.timeout.com/newyork/theater/the-dead-1904",
-        "https://pagesonstages.com/2026/12/01/the-dead-1904",
+        "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670",
         "https://thefrontrowcenter.com/2026/12/the-dead-1904",
+        "https://pagesonstages.com/2026/12/01/the-dead-1904",
         "https://thefrontrowcenter.com/2026/12/the-dead-1904/",
         "https://www.nysun.com/article/the-dead-1904-is-a-feast-for-all-the-senses",
         "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-2",
-        "https://didtheylikeit.com/shows/review-39/the-dead-1904-brings-existential-unease-to-the-party/",
-        "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670",
+        "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
         "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/dead-1904-954670/",
         "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-5",
         "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep/",
@@ -512400,6 +512381,10 @@
             {
               "source": "show-score",
               "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-dead-1904"
+            },
+            {
+              "source": "serp-census",
+              "sourceUrl": null
             }
           ],
           "priorRun": true,
@@ -512510,9 +512495,9 @@
           "priorRunSource": "show-score-tile-date"
         },
         {
-          "url": "https://airmail.news/arts-intel/events/the-dead-1904",
-          "host": "airmail.news",
-          "knownOutletId": "airmail",
+          "url": "https://didtheylikeit.com/shows/review-39/the-dead-1904-brings-existential-unease-to-the-party/",
+          "host": "didtheylikeit.com",
+          "knownOutletId": "dtli",
           "serpCensus": true,
           "sources": [
             {
@@ -512534,6 +512519,18 @@
           ]
         },
         {
+          "url": "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
           "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-2",
           "host": "newyorker.com",
           "knownOutletId": "newyorker",
@@ -512546,21 +512543,9 @@
           ]
         },
         {
-          "url": "https://didtheylikeit.com/shows/review-39/the-dead-1904-brings-existential-unease-to-the-party/",
-          "host": "didtheylikeit.com",
-          "knownOutletId": "dtli",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670",
-          "host": "hollywoodreporter.com",
-          "knownOutletId": "hollywood-reporter",
+          "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
+          "host": "culturesauce.com",
+          "knownOutletId": "culturesauce",
           "serpCensus": true,
           "sources": [
             {
@@ -512767,7 +512752,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
+            "results": 0,
             "accepted": 0,
             "error": null
           },
@@ -512777,8 +512762,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 4,
-            "accepted": 2,
+            "results": 0,
+            "accepted": 0,
             "error": null
           },
           {
@@ -512787,8 +512772,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 0,
-            "accepted": 0,
+            "results": 4,
+            "accepted": 1,
             "error": null
           },
           {
@@ -512797,8 +512782,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 4,
-            "accepted": 0,
+            "results": 5,
+            "accepted": 1,
             "error": null
           },
           {
@@ -512807,8 +512792,8 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 5,
-            "accepted": 2,
+            "results": 4,
+            "accepted": 0,
             "error": null
           },
           {
@@ -512817,25 +512802,20 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 2,
-            "accepted": 1,
+            "results": 4,
+            "accepted": 4,
             "error": null
           }
         ],
         "queriesOk": 6,
         "queriesTotal": 6,
-        "resultCount": 5,
+        "resultCount": 6,
         "error": null
       },
       "candidatesRejected": {
-        "count": 10,
+        "count": 5,
         "byReason": {
-          "non-review-host": 5,
-          "event-listing": 1,
-          "aggregator-internal-nav": 1,
-          "show-hub": 1,
-          "census-junk-host": 1,
-          "production-database-listing": 1
+          "non-review-host": 5
         }
       },
       "dedupedVariants": [],
@@ -512990,7 +512970,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~187142/day) projects exhaustion in ~26d, before the 28d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n\n❌ Refusing to ingest — collision with culturesauce--thom-geier.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://culturesauce.com/2024/11/26/the-dead-1904-joyce-off-broadway-review-irish-rep/\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongProductionAutoCleared\": false\n  },\n  \"existingPublishDate\": \"2024-11-26\",\n  \"incomingUrl\": \"https://culturesauce"
+          "reason": "⚠️  Scrapingdog pace (~187669/day) projects exhaustion in ~26d, before the 28d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n\n❌ Refusing to ingest — collision with culturesauce--thom-geier.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://culturesauce.com/2024/11/26/the-dead-1904-joyce-off-broadway-review-irish-rep/\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongProductionAutoCleared\": false\n  },\n  \"existingPublishDate\": \"2024-11-26\",\n  \"incomingUrl\": \"https://culturesauce"
         },
         {
           "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep/",
@@ -513005,7 +512985,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~187143/day) projects exhaustion in ~26d, before the 28d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n\n❌ Refusing to ingest — collision with culturesauce--thom-geier.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://culturesauce.com/2024/11/26/the-dead-1904-joyce-off-broadway-review-irish-rep/\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongProductionAutoCleared\": false\n  },\n  \"existingPublishDate\": \"2024-11-26\",\n  \"incomingUrl\": \"https://culturesauce"
+          "reason": "⚠️  Scrapingdog pace (~187670/day) projects exhaustion in ~26d, before the 28d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\n\n❌ Refusing to ingest — collision with culturesauce--thom-geier.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://culturesauce.com/2024/11/26/the-dead-1904-joyce-off-broadway-review-irish-rep/\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongProductionAutoCleared\": false\n  },\n  \"existingPublishDate\": \"2024-11-26\",\n  \"incomingUrl\": \"https://culturesauce"
         },
         {
           "url": "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670",
@@ -513020,7 +513000,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog pace (~187143/day) projects exhaustion in ~26d, before the 28d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "⚠️  Scrapingdog pace (~187670/day) projects exhaustion in ~26d, before the 28d-out renewal — still using SD (prepaid credits beat BD's ~17x cost); health-check tracks the burn\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/dead-1904-954670/",
@@ -513038,31 +513018,31 @@
           "reason": "the-dead-1904-off-broadway-2026: https://www.hollywoodreporter.com/lifestyle/lifestyle-news/dead-1904-954670/ is dated before this show's opening on a review outlet and its URL has no review/critic word, so it was read as a pre-opening news, feature or interview page (BRO-6588, non-review-url-patterns.js preOpeningNonReviewReason). Expected rejection; if it IS an early-published review, ingest it with --allow-non-review-url."
         },
         {
-          "url": "https://airmail.news/arts-intel/events/the-dead-1904",
-          "host": "airmail.news",
-          "outletId": "airmail",
+          "url": "https://didtheylikeit.com/shows/review-39/the-dead-1904-brings-existential-unease-to-the-party/",
+          "host": "didtheylikeit.com",
+          "outletId": "dtli",
           "provisional": false,
           "ok": false,
-          "noop": true,
+          "noop": false,
           "conflict": false,
           "conflictReason": null,
-          "expected": true,
-          "expectedReason": "publish-date-unresolved",
+          "expected": false,
+          "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "the-dead-1904-off-broadway-2026: https://airmail.news/arts-intel/events/the-dead-1904 has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
+          "reason": "[review-write-guard] date-implausible: the-dead-1904-off-broadway-2026/dtli--unknown.json → quarantined to _pending/the-dead-1904-off-broadway-2026/dtli--unknown.json (3634d before earliest date, not within priorRuns)\n\n❌ Write-guard refused the write — nothing changed on disk (date_implausible)\n   quarantined to: /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/_pending/the-dead-1904-off-broadway-2026/dtli--unknown.json"
         }
       ],
       "ingestSkippedByCap": [
         {
+          "url": "https://airmail.news/arts-intel/events/the-dead-1904",
+          "host": "airmail.news",
+          "outletId": "airmail"
+        },
+        {
           "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-2",
           "host": "newyorker.com",
           "outletId": "newyorker"
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/review-39/the-dead-1904-brings-existential-unease-to-the-party/",
-          "host": "didtheylikeit.com",
-          "outletId": "dtli"
         },
         {
           "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-5",
@@ -513079,20 +513059,6 @@
         "verdict": "incomplete",
         "missing": [
           {
-            "outletId": "airmail",
-            "outlet": "airmail",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://airmail.news/arts-intel/events/the-dead-1904"
-          },
-          {
-            "outletId": "culturesauce",
-            "outlet": "culturesauce",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep"
-          },
-          {
             "outletId": "dtli",
             "outlet": "dtli",
             "critic": "Unknown",
@@ -513100,11 +513066,25 @@
             "url": "https://didtheylikeit.com/shows/review-39/the-dead-1904-brings-existential-unease-to-the-party/"
           },
           {
+            "outletId": "airmail",
+            "outlet": "airmail",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://airmail.news/arts-intel/events/the-dead-1904"
+          },
+          {
             "outletId": "hollywood-reporter",
             "outlet": "hollywood-reporter",
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670"
+          },
+          {
+            "outletId": "culturesauce",
+            "outlet": "culturesauce",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep"
           },
           {
             "outletId": "hollywood-reporter",
@@ -513165,16 +513145,16 @@
             "firstSeenAt": "2026-12-02T12:48:43.523Z"
           },
           {
-            "url": "https://pagesonstages.com/2026/12/01/the-dead-1904",
-            "outletId": "pagesonstages.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-04T22:15:51.761Z"
-          },
-          {
             "url": "https://thefrontrowcenter.com/2026/12/the-dead-1904",
             "outletId": "thefrontrowcenter.com",
             "state": "live",
             "firstSeenAt": "2026-12-04T12:57:41.311Z"
+          },
+          {
+            "url": "https://pagesonstages.com/2026/12/01/the-dead-1904",
+            "outletId": "pagesonstages.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-04T22:15:51.761Z"
           },
           {
             "url": "https://thefrontrowcenter.com/2026/12/the-dead-1904/",
@@ -513189,29 +513169,15 @@
             "firstSeenAt": "2026-12-03T12:36:21.768Z"
           },
           {
-            "url": "https://airmail.news/arts-intel/events/the-dead-1904",
-            "outletId": "airmail",
+            "url": "https://didtheylikeit.com/shows/review-39/the-dead-1904-brings-existential-unease-to-the-party/",
+            "outletId": "dtli",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-11-24T03:07:43.280Z"
           },
           {
-            "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
-            "outletId": "culturesauce",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-24T13:27:11.233Z"
-          },
-          {
-            "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-2",
-            "outletId": "newyorker",
-            "state": "SUPPRESSED",
-            "reason": "ci-unfetchable",
-            "firstSeenAt": "2026-11-24T13:27:11.233Z"
-          },
-          {
-            "url": "https://didtheylikeit.com/shows/review-39/the-dead-1904-brings-existential-unease-to-the-party/",
-            "outletId": "dtli",
+            "url": "https://airmail.news/arts-intel/events/the-dead-1904",
+            "outletId": "airmail",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-11-24T03:07:43.280Z"
@@ -513222,6 +513188,20 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-11-25T20:52:54.376Z"
+          },
+          {
+            "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-2",
+            "outletId": "newyorker",
+            "state": "SUPPRESSED",
+            "reason": "ci-unfetchable",
+            "firstSeenAt": "2026-11-24T13:27:11.233Z"
+          },
+          {
+            "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
+            "outletId": "culturesauce",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-11-24T13:27:11.233Z"
           },
           {
             "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/dead-1904-954670/",
@@ -513285,7 +513265,7 @@
         "liveCount": 4,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-06T13:00:03.429Z"
+      "computedAt": "2026-12-06T13:10:42.263Z"
     },
     {
       "showId": "the-deep-blue-sea-west-end-2025",
@@ -642476,6 +642456,7 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.broadwayworld.com/washington-dc/article/Review-WILDERNESS-GENERATION-at-Studio-Theatre-20261201",
+        "https://www.broadstreetreview.com/reviews/philadelphia-theatre-company-presents-james-ijamess-wilderness-generation",
         "https://washingtoncitypaper.com/article/797473/wilderness-generation-captures-the-complexity-of-family/"
       ],
       "dirFiles": 4,
@@ -642502,8 +642483,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 0,
-            "accepted": 0,
+            "results": 4,
+            "accepted": 1,
             "error": null
           },
           {
@@ -642512,7 +642493,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 0,
+            "results": 5,
             "accepted": 0,
             "error": null
           },
@@ -642523,7 +642504,7 @@
             "geo": "us",
             "ok": true,
             "results": 6,
-            "accepted": 1,
+            "accepted": 0,
             "error": null
           },
           {
@@ -642533,7 +642514,7 @@
             "geo": "us",
             "ok": true,
             "results": 3,
-            "accepted": 0,
+            "accepted": 1,
             "error": null
           },
           {
@@ -642542,27 +642523,37 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 6,
+            "results": 5,
             "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 1,
+        "resultCount": 2,
         "error": null
       },
       "candidatesRejected": {
-        "count": 13,
+        "count": 16,
         "byReason": {
-          "non-review-host": 4,
-          "aggregator-internal-nav": 4,
-          "show-hub": 1,
+          "non-review-host": 7,
+          "show-hub": 3,
           "census-junk-host": 2,
-          "tag-index-page": 2
+          "aggregator-internal-nav": 3,
+          "roundup-page": 1
         }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.broadstreetreview.com/reviews/philadelphia-theatre-company-presents-james-ijamess-wilderness-generation",
+          "host": "broadstreetreview.com",
+          "knownOutletId": "broadstreetreview",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2026-04-20"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "censusVerdict": {
@@ -642584,11 +642575,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.broadstreetreview.com/reviews/philadelphia-theatre-company-presents-james-ijamess-wilderness-generation",
+            "host": "broadstreetreview.com",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-06T13:00:03.429Z"
+      "computedAt": "2026-12-06T13:10:42.263Z"
     },
     {
       "showId": "windfall-regional-2026",
