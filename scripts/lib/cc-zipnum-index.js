@@ -209,7 +209,8 @@ async function defaultFetchRange(url, start, end, { timeoutMs = 60000 } = {}) {
 const IDX_MAX_BYTES = (env = process.env) => Number(env.CC_IDX_MAX_GB || 2) * 2 ** 30;
 function idxMinFreeBytes(env = process.env) {
   if (env.CC_IDX_MIN_FREE_GB) return Number(env.CC_IDX_MIN_FREE_GB) * 2 ** 30;
-  const dispatchFloor = require('./bsc-runner').parseDispatchFloorGB(env.BSC_DISPATCH_DISK_FLOOR_GB, () => {});
+  // Never require('./bsc-runner') here: it drags ~18K files into the Vercel detect-route trace (BRO-8827).
+  const dispatchFloor = require('./dispatch-disk-floor').parseDispatchFloorGB(env.BSC_DISPATCH_DISK_FLOOR_GB, () => {});
   return (dispatchFloor + 4 /* one worktree, bsc-runner sizeGiB */ + 4 /* slack */) * 2 ** 30;
 }
 /** Cached cluster.idx files, oldest-used first ({file, size, usedMs}). */

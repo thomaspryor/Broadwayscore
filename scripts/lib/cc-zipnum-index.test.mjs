@@ -205,7 +205,7 @@ test('cluster.idx cache never exceeds its cap (oldest-used evicted) and the free
   assert.equal(size(), 0);
   // the default cap is small (2 GB), and the free-disk floor is read from bsc-runner's dispatch floor, above it
   assert.ok(Z.IDX_MAX_BYTES({}) <= 2 * 2 ** 30);
-  const floorGiB = require('./bsc-runner.js').parseDispatchFloorGB(undefined, () => {});
+  const floorGiB = require('./dispatch-disk-floor.js').parseDispatchFloorGB(undefined, () => {});
   assert.ok(Z.idxMinFreeBytes({}) > (floorGiB + 4) * 2 ** 30, 'floor above dispatch floor + one worktree');
   assert.ok(Z.idxMinFreeBytes({ BSC_DISPATCH_DISK_FLOOR_GB: '30' }) > 34 * 2 ** 30, 'follows the dispatcher setting');
   fs.rmSync(dir, { recursive: true, force: true });
