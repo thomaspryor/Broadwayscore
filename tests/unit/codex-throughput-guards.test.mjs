@@ -118,3 +118,11 @@ test('BRO-8838: a land-preflight block after SHIP puts the preflight reason on t
   assert.match(src, /blocked: blockedText \|\| \(landBlocked \? check\.text : null\)/, 'the bounce class must see the preflight reason');
   assert.match(src, /node --test tests\/unit\/pending-fix-plans\.test\.mjs/, 'Codex is told to run the plan checks the preflight runs');
 });
+
+test('BRO-8838: a parked no-change card is counted once in the run summary (BRO-8728 was listed twice)', () => {
+  const src = runnerSrc();
+  const start = src.indexOf('stats.bounced.push(id);\n    let uiHeldRef');
+  assert.ok(start > 0, 'the bounce count sits before the UI-hold ref');
+  const rest = src.slice(start + 1, src.indexOf('crashReason = e && e.message', start));
+  assert.doesNotMatch(rest, /stats\.bounced\.push/, 'no second bounce count on the park path');
+});

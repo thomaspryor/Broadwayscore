@@ -1433,7 +1433,7 @@ async function workCard(pick, stats, inFlight) {
       // "Paused" is a state the team may not have (linear-session-reporting STATUS_TO_STATE_NAME): Backlog then.
       let parked = await moveCard(id, 'Paused', note);
       if (parked.code !== 0 && parked.code !== 5) parked = await moveCard(id, 'Backlog', note);
-      if (parked.code === 0) { stats.bounced.push(id); handedBack = true; disposed = true; return 'done'; }
+      if (parked.code === 0) { handedBack = true; disposed = true; return 'done'; } // counted in stats.bounced above (BRO-8838: was counted twice)
       log(`${id}: could not park (exit ${parked.code}); bouncing to Todo`);
     }
     // BRO-7639: a pushed hold ref gets a parseable CODEX-UI-HOLD line (cloud-worker-pick.js prints it as pick.uiHold).
