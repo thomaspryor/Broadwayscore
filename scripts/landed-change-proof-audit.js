@@ -103,7 +103,9 @@ function commitDay(prefix, { api = true } = {}) {
 // ~3 min for 3 weeks on 2026-12-06). This runs under --dry-run too, on purpose: a VERIFY is a --dry-run, and the fetch
 // writes only git objects and origin/main, never the ledger, a card or the working tree. CI checkouts are not shallow.
 function shaLookbackStartFor(lib, auditDay, prefixes) {
-  const local = (p) => spawnSync('git', ['rev-parse', '--verify', '--quiet', `${p}^{commit}`], { cwd: ROOT }).status === 0;
+  // On main's fetched history, not merely present as an object (another fetched branch can carry it while origin/main
+  // stays shallow before its merge).
+  const local = (p) => spawnSync('git', ['merge-base', '--is-ancestor', `${p}^{commit}`, 'origin/main'], { cwd: ROOT }).status === 0;
   const days = prefixes.map((p) => commitDay(p));
   let shallow = false;
   try { shallow = git(['rev-parse', '--is-shallow-repository']).trim() === 'true'; } catch { /* not a git repo: readCommits fails loudly */ }
