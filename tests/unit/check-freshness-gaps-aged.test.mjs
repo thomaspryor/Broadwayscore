@@ -41,3 +41,9 @@ test('low-severity issues are ignored and --max-days moves the bar', () => {
   assert.equal(findAgedGaps(rep, shows, { now: NOW, maxDays: 14 }).aged.length, 0);
   assert.equal(findAgedGaps(rep, shows, { now: NOW, maxDays: 7 }).aged.length, 1);
 });
+
+test('--help never reads as a pass (exit 2)', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const r = spawnSync(process.execPath, ['scripts/check-freshness-gaps-aged.js', '--help'], { encoding: 'utf8' });
+  assert.equal(r.status, 2);
+});

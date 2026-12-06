@@ -84,7 +84,7 @@ function main(argv) {
   if (args.includes('--help') || args.includes('-h')) {
     console.log('Usage: node scripts/check-freshness-gaps-aged.js [--max-days=N]');
     console.log('Exit 0 iff no open show has had a poster/synopsis/tickets gap for more than N days (default 14).');
-    return 0;
+    return 2; // help is never a pass
   }
   let maxDays = DEFAULT_MAX_DAYS;
   for (const a of args) {
@@ -124,4 +124,12 @@ function main(argv) {
 
 module.exports = { findAgedGaps, knownSince, DEFAULT_MAX_DAYS };
 
-if (require.main === module) process.exitCode = main(process.argv);
+if (require.main === module) {
+  try {
+    process.exitCode = main(process.argv);
+  } catch (e) {
+    // A crash is "cannot verify" (3), never the same exit code as a real aged-gap failure (1).
+    console.error(`[check-freshness-gaps-aged] CANNOT VERIFY: ${e.message}`);
+    process.exitCode = 3;
+  }
+}
