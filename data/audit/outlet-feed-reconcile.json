@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T03:11:00.455Z",
+  "generatedAt": "2026-12-06T04:37:09.380Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -69,6 +69,11 @@
       "openingDate": "2026-11-30"
     },
     {
+      "id": "to-the-playground-off-broadway-2026",
+      "title": "To The Playground",
+      "openingDate": "2026-12-04"
+    },
+    {
       "id": "a-masked-ball-off-west-end-2026",
       "title": "A Masked Ball",
       "openingDate": "2026-11-30"
@@ -100,10 +105,6 @@
       "reason": "no data/review-texts directory for this show"
     },
     {
-      "showId": "to-the-playground-off-broadway-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
       "showId": "a-christmas-carol-a-musical-ghost-story-regional-2026",
       "reason": "no data/review-texts directory for this show"
     },
@@ -119,35 +120,11 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
-    },
-    {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
-    },
-    {
-      "outletId": "theartsdispatch",
-      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
-    },
-    {
-      "outletId": "rolandcat",
-      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
-    },
-    {
-      "outletId": "matineemouse",
-      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
-    },
-    {
-      "outletId": "londonpubtheatres",
-      "error": "Client network socket disconnected before secure TLS connection was established"
     }
   ],
-  "itemsScanned": 1031,
+  "itemsScanned": 1071,
   "matchedGaps": 7,
   "possibleGaps": 4,
   "gaps": [
