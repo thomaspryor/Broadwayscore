@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7976",
   "planId": "459e6b40-dea9-4aec-846b-3bf6007dfc13",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-06T23:01:02.261Z",
   "submitter": {
     "name": null,
@@ -80,5 +80,39 @@
         "description": "shows.json: big-man-little-man-off-west-end-2026.synopsis"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-06T23:56:01.284Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for chewing-gum-dreams-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for chewing-gum-dreams-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for chewing-gum-dreams-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ticketLinks updated for inala-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for moonrise-a-theatrical-dinner-experience-at-paradise-club-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for big-man-little-man-off-west-end-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
