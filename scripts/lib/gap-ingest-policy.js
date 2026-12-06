@@ -342,6 +342,37 @@ function pendingPriorRunUrls(pending, show) {
   return out;
 }
 
+// BRO-8440: the pending file that dated a listed URL can sit under ANOTHER show's _pending dir
+// (a 2017 Times Christmas roundup was parked under the-twilight-zone-west-end-2019, but listed for
+// the 2026 Pinocchio), and its date can live only in promoteSkippedReason ("article published
+// YYYY-MM-DD") with publishDate null. Index every _pending file's url -> date once per process.
+let _pendingDateIndex = null;
+function pendingUrlDateIndex(reviewTextsDir, normalize) {
+  if (_pendingDateIndex && _pendingDateIndex.dir === reviewTextsDir) return _pendingDateIndex.map;
+  const fs = require('fs'); const path = require('path');
+  const map = new Map();
+  const root = path.join(reviewTextsDir, '_pending');
+  let shows = [];
+  try { shows = fs.readdirSync(root); } catch { shows = []; }
+  for (const sid of shows) {
+    let files = [];
+    try { files = fs.readdirSync(path.join(root, sid)); } catch { continue; }
+    for (const f of files) {
+      if (!f.endsWith('.json')) continue;
+      try {
+        const d = JSON.parse(fs.readFileSync(path.join(root, sid, f), 'utf8'));
+        if (!d || !d.url) continue;
+        const m = /article published (\d{4}-\d{2}-\d{2})/.exec(String(d.promoteSkippedReason || ''));
+        const date = d.publishDate || (m && m[1]);
+        if (date) map.set(normalize(d.url), date);
+      } catch { /* unreadable pending file: no evidence */ }
+    }
+  }
+  _pendingDateIndex = { dir: reviewTextsDir, map };
+  return map;
+}
+function resetPendingUrlDateIndex() { _pendingDateIndex = null; }
+
 /**
  * BRO-5421: the ingest child exits 1 when the write guard quarantines a review to
  * _pending/ (date_implausible). When the quarantined file's date predates this run
@@ -470,4 +501,4 @@ function orderIngestCandidates(rows, priorIngestResults = [], priorSkippedByCap 
     .sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.i - b.i).map(x => x.m);
 }
 
-module.exports = { isUrlDatedPathBeforeRun, tagUrlYearPriorRuns, articleRunIdentity, ingestBlockReason, isUrlYearOutOfWindow, isUrlMonthBeforeRun, showScoreUrlBlockReason, isShowScoreTileDateOutOfRun, partitionShowScoreReviews, isPublishDateBeforeRun, pendingPriorRunUrls, quarantinedPriorRunDate, oldProductionRefusalDate, flaggedFilePriorRunDate, isRoundupSelfCitation, orderIngestCandidates };
+module.exports = { pendingUrlDateIndex, resetPendingUrlDateIndex, isUrlDatedPathBeforeRun, tagUrlYearPriorRuns, articleRunIdentity, ingestBlockReason, isUrlYearOutOfWindow, isUrlMonthBeforeRun, showScoreUrlBlockReason, isShowScoreTileDateOutOfRun, partitionShowScoreReviews, isPublishDateBeforeRun, pendingPriorRunUrls, quarantinedPriorRunDate, oldProductionRefusalDate, flaggedFilePriorRunDate, isRoundupSelfCitation, orderIngestCandidates };

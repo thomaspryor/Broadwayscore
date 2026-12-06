@@ -221,7 +221,7 @@ const { normalizeOutlet: normalizeOutletId } = require('./lib/review-normalizati
 // Production-identity + ingest-eligibility policy (2026-07-11): Broadway-path
 // aggregator articles are date-gated against the show's opening window, and
 // prior-run URLs are ingest-blocked on EVERY path (see lib/gap-ingest-policy.js).
-const { tagUrlYearPriorRuns, articleRunIdentity, ingestBlockReason, isUrlYearOutOfWindow, isUrlMonthBeforeRun, pendingPriorRunUrls, quarantinedPriorRunDate, oldProductionRefusalDate, flaggedFilePriorRunDate, isRoundupSelfCitation, orderIngestCandidates } = require('./lib/gap-ingest-policy');
+const { tagUrlYearPriorRuns, articleRunIdentity, ingestBlockReason, isUrlYearOutOfWindow, isUrlMonthBeforeRun, pendingPriorRunUrls, pendingUrlDateIndex, quarantinedPriorRunDate, oldProductionRefusalDate, flaggedFilePriorRunDate, isRoundupSelfCitation, orderIngestCandidates } = require('./lib/gap-ingest-policy');
 const { otherProductionSignal } = require('./lib/other-production-signal');
 const { priorRunUrlSignal, phillyFringeUrlSignal } = require('./lib/prior-run-url-signal');
 const { isLikelyTourReview } = require('./lib/review-guards');
@@ -1852,6 +1852,25 @@ async function auditShow(show, opts = {}) {
       }
     }
   } catch { /* pending scan is best-effort */ }
+
+  // BRO-8440: same verdict when the dated pending file sits under another show's _pending dir.
+  try {
+    const open = [...result.missing, ...result.flaggedMisses].filter((m) => m && !m.priorRun && m.url);
+    if (open.length) {
+      const idx = pendingUrlDateIndex(REVIEW_TEXTS_DIR, normalizeReviewUrl);
+      const cross = [];
+      for (const m of open) { const date = idx.get(normalizeReviewUrl(m.url)); if (date) cross.push({ url: normalizeReviewUrl(m.url), publishDate: date }); }
+      if (cross.length) {
+        const byId = new Map([...pendingPriorRunUrls(cross, show)].map(([u, d]) => [gapUrlIdentity(u), d]));
+        for (const m of open) {
+          const date = byId.get(gapUrlIdentity(m.url));
+          if (!date) continue;
+          m.priorRun = true;
+          m.priorRunSource = `pending-file-date:${date}`;
+        }
+      }
+    }
+  } catch { /* cross-show pending scan is best-effort */ }
 
   // BRO-5705: a URL an earlier-run sibling already holds (reviews it keeps rather than
   // carries here) is that run's review, not a gap in this one. Report-only, like every prior-run row.
