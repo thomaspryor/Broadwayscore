@@ -1,0 +1,34 @@
+{
+  "issueNumber": "bro-8759",
+  "planId": "ad74de74-ca7e-4eb7-a0bd-b1e139112314",
+  "status": "applied",
+  "createdAt": "2026-12-04T21:39:18.978Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-8759: delete the stray truncated Vincentelli NYT duplicate for The Good Thief; the live record's Tim Teeman byline is confirmed by the live page metadata.",
+    "steps": [
+      "BRO-8759: stray truncated duplicate of the live NYT review (same article, url without date path); its only Vincentelli byline is from a related-links block. The live record nytimes--tim-teeman.json is right: the live page's byline metadata reads Tim Teeman."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "the-good-thief-off-broadway-2026/nytimes--elisabeth-vincentelli.json",
+        "description": "BRO-8759: stray truncated duplicate of the live NYT review (same article, url without date path); its only Vincentelli byline is from a related-links block. The live record nytimes--tim-teeman.json is right: the live page's byline metadata reads Tim Teeman."
+      }
+    ]
+  },
+  "executedAt": "2026-12-04T22:21:19.874Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted the-good-thief-off-broadway-2026/nytimes--elisabeth-vincentelli.json"
+    }
+  ],
+  "executedIn": "ci"
+}
