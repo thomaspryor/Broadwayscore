@@ -73,6 +73,40 @@ test('reviews hub: the html markup form still wins and is unchanged', () => {
   assert.equal(result.source, 'reviewshub-percentage');
 });
 
+// 2026-12-06 Sunday newsletter review: The Reviews Hub's points-out-of-10
+// verdict box has no "%". The old regex scanned past it to a sidebar CSS width
+// ("width: 20%") and stored a 9/10 rave as a 20 "Pan of the Week".
+const RH_POINTS_PAGE =
+  '<p>A thoroughly entertaining festive treat.</p>' +
+  '<section class="review-box"><div class="inner"><h3 class="heading">The Reviews Hub Star Rating </h3>' +
+  '<div class="verdict-box"><div class="overall"><span class="number rating"><span class="value"> 9</span> ' +
+  '<span class="best"><span class="value-title" title="10"></span></span> </span>' +
+  '<span class="verdict">An entertaining festive treat</span></div></div></section>' +
+  '<aside><div class="main-stars"><span style="width: 20%;"><strong class="number">20%</strong></span></div></aside>';
+
+test('reviews hub: points-out-of-10 verdict box is read as value/best, not a later sidebar %', () => {
+  const result = extractScore(RH_POINTS_PAGE, RH_BODY, 'thereviewshub', 'Jack and the Beanstalk');
+  assert.ok(result, 'a 9/10 published rating must be read');
+  assert.equal(result.normalizedScore, 90);
+  assert.equal(result.source, 'reviewshub-percentage');
+});
+
+test('reviews hub: percent verdict box with sidebar widths reads its own value', () => {
+  const html = '<span class="number rating"><span class="value"> 60<span class="percent">%</span></span>' +
+    '<div class="overall-stars"><div class="main-stars"><span style="width: 60%;"><strong class="number">60%</strong></span></div></div>' +
+    '<span class="best"><span class="value-title" title="100"></span></span></span>' +
+    '<aside><span style="width: 20%;"></span></aside>';
+  const result = extractScore(html, RH_BODY, 'thereviewshub', 'Global Majority');
+  assert.equal(result.normalizedScore, 60);
+});
+
+test('reviews hub: value with no readable scale abstains instead of scanning the page', () => {
+  const html = '<span class="number rating"><span class="value"> 9</span></span>' +
+    '<aside><span style="width: 20%;">20%</span></aside>';
+  const result = extractScore(html, RH_BODY, 'thereviewshub', 'Some Show');
+  assert.equal(result, null);
+});
+
 test('reviews hub: a bare percentage in prose does NOT become a rating', () => {
   const text = RH_BODY + ' The venue reported that 40 % of seats were sold on press night.';
   const result = extractScore('', text, 'thereviewshub', 'Some Show');

@@ -880,8 +880,42 @@ function reviewsHubTextRating(haystack) {
   return haystack.match(REVIEWSHUB_TEXT_RATING_RE);
 }
 
+// The Reviews Hub verdict box comes in two shapes:
+//   percent : <span class="number rating"><span class="value"> 60<span class="percent">%</span></span> ...
+//   points  : <span class="number rating"><span class="value"> 9</span> <span class="best"><span class="value-title" title="10">
+// The points form has no "%" at all. The old markup regex let a lazy
+// [\s\S]*? run past it to the first "NN%" anywhere later on the page (a CSS
+// width in a sidebar), so a 9/10 rave was stored as 20% (BRO newsletter
+// review 2026-12-06, jack-and-the-beanstalk-off-west-end-2026 / Clare Doyle).
+// Read the value span directly and scale by its own "best" denominator; the
+// percent regex may only cross whitespace and tags, never text.
+const RH_VALUE_RE = /class="[^"]*number\s+rating[^"]*"[^>]*>\s*<span[^>]*class="value"[^>]*>\s*(\d{1,3})\s*(<span[^>]*class="percent")?/i;
+const RH_BEST_RE = /class="best"[^>]*>\s*<span[^>]*class="value-title"[^>]*title="(\d{1,3})"/i;
+
+function reviewsHubMarkupRating(html) {
+  if (!html) return null;
+  const v = html.match(RH_VALUE_RE);
+  if (v) {
+    const value = parseInt(v[1]);
+    if (v[2]) return value;
+    // No percent sign: a points scale. Only trust an explicit denominator
+    // found inside the same verdict box.
+    const box = html.slice(v.index, v.index + 800);
+    const b = box.match(RH_BEST_RE);
+    const best = b ? parseInt(b[1]) : null;
+    if (best && (best === 5 || best === 10) && value >= 1 && value <= best) {
+      return Math.round((value / best) * 100);
+    }
+    if (best === 100) return value;
+    return null; // a value with no readable scale: abstain, never scan further
+  }
+  const legacy = html.match(/class="[^"]*number\s+rating[^"]*"[^>]*>(?:\s|<[^>]*>)*(\d{2,3})\s*(?:<[^>]*>)*\s*%/i);
+  return legacy ? parseInt(legacy[1]) : null;
+}
+
 function extractReviewsHubScore(html, text) {
-  const pctMatch = (html || '').match(/class="[^"]*number\s+rating[^"]*"[^>]*>[\s\S]*?(\d{2,3})\s*(?:<[^>]*>)*\s*%/i)
+  const markupPct = reviewsHubMarkupRating(html || '');
+  const pctMatch = (markupPct != null ? [null, String(markupPct)] : null)
     // Text fallback: check `text` first, then `html`, because url-ingested
     // reviews carry the article body in whichever argument the caller had.
     || reviewsHubTextRating(text)
