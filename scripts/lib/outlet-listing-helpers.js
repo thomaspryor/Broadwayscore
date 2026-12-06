@@ -305,6 +305,30 @@ function preferNamedMarket(shows, headline, urlSlug) {
   return kept.length ? kept : shows;
 }
 
+// BRO-8640: a headline or slug that names one production's house says which production it reviews.
+// Liam O'Dell's "lear-review-the-yard-theatre-london-...-king-lear-..." matched the Yard's Lear AND the
+// Sheffield Crucible King Lear by title; filed under both, the Crucible stub claimed the URL first and the
+// cross-show ownership guard then refused the Yard (and The Telegraph's Yard review went the same way).
+// Rules: (1) matched shows whose own house the item names win, the rest drop; (2) none of them named but
+// the item names the house of another production of a matched title (allShows), it is that production's
+// item: nothing matches. Only multi-word house forms count ("Yard Theatre", not "Yard"). No house named:
+// unchanged, so the title-only recall stays.
+function preferNamedVenue(shows, headline, urlSlug, { allShows = [] } = {}) {
+  if (!Array.isArray(shows) || shows.length === 0) return shows;
+  const hay = pageHay(`${decodeEntities(String(headline || ''))} ${String(urlSlug || '').replace(/[-_/.]+/g, ' ')}`);
+  const namesHouse = (s) => venueForms(s).some((f) => f.split(/\s+/).length >= 2 && hay.includes(` ${f} `));
+  const kept = shows.filter(namesHouse);
+  if (kept.length) return kept;
+  const ids = new Set(shows.map((s) => s.id));
+  const titles = new Set(shows.map((s) => hyphenSpaced(s.title)));
+  // A return run in the same building under another name ("Barbican Centre" 2026, "Barbican Theatre" 2027)
+  // is the same house: its name on the page says nothing against the matched run.
+  const lead = (x) => venuePhrase(x).replace(/^the\s+/, '').split(/\s+/)[0] || '';
+  const sameHouse = (o) => shows.some((m) => sharesVenueForm(o, m) || (lead(o).length >= 4 && lead(o) === lead(m)));
+  const other = (allShows || []).some((o) => o && !ids.has(o.id) && titles.has(hyphenSpaced(o.title)) && namesHouse(o) && !sameHouse(o));
+  return other ? [] : shows;
+}
+
 // A book review names the musical's title or characters without being about
 // the stage show (1 Minute Critic's "'Galinda: A Charmed Childhood' book
 // review" landed on both Wicked entries, BRO-4656). Only the explicit "book
@@ -1274,6 +1298,7 @@ module.exports = {
   venueHeadlineMatches,
   headlineIsTitleAtVenue,
   preferNamedMarket,
+  preferNamedVenue,
   findPageConfirmCandidates,
   titleLedHeadline,
   itemReadsAsReview,
