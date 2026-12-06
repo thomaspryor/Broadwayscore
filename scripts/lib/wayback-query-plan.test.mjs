@@ -1,5 +1,5 @@
 // BRO-8827: Wayback CDX query plan. Run: node --test scripts/lib/wayback-query-plan.test.mjs
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -43,8 +43,11 @@ test('every prefix query carries from, to and limit', () => {
 
 
 // Each test gets its own lane dir (cache + queue + refused hosts).
+const laneDirs = [];
+after(() => { for (const d of laneDirs) fs.rmSync(d, { recursive: true, force: true }); });
 function freshLane() {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'wb-lane-'));
+  laneDirs.push(d);
   process.env.WAYBACK_PREFIX_DIR = d;
   return d;
 }
