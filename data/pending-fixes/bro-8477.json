@@ -1,0 +1,35 @@
+{
+  "issueNumber": "bro-8477",
+  "planId": "6d2d4903-b5b2-474c-a180-648e45b3fd26",
+  "status": "applied",
+  "createdAt": "2026-11-29T06:06:41.499Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-8477: retitle shouted Lamb's Festival of Christmas",
+    "steps": [
+      "retitle-show"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "retitle-show",
+        "id": "lambs-festival-of-christmas-regional-2026",
+        "expectTitle": "LAMB'S FESTIVAL OF CHRISTMAS",
+        "newTitle": "Lamb's Festival of Christmas",
+        "reason": "BRO-8477: season-page reader copied an all-caps heading; Lamb's Players names it Lamb's Festival of Christmas (title case, see guard in city-season.js)"
+      }
+    ]
+  },
+  "executedAt": "2026-11-29T06:39:11.962Z",
+  "results": [
+    {
+      "action": "retitle-show",
+      "ok": true,
+      "msg": "retitled lambs-festival-of-christmas-regional-2026: \"LAMB'S FESTIVAL OF CHRISTMAS\" -> \"Lamb's Festival of Christmas\""
+    }
+  ],
+  "executedIn": "ci"
+}

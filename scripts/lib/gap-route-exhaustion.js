@@ -1,0 +1,224 @@
+'use strict';
+/**
+ * gap-route-exhaustion.js — BRO-8736: the ONE definition of "this recovery route
+ * has been tried enough for this review". Pure (ledger rows in, verdict out).
+ *
+ * Before this, URL_FIND (paid search, ~2% yield) and the retry backoff never gave
+ * up, so every open gap always had a route "left to try" and gap-terminal found 0
+ * candidates of ~4,900: the backlog could never fall below its unrecoverable core.
+ *
+ * A route is EXHAUSTED for a review after K attempts that each ran cleanly and found
+ * nothing (the method answered; an outage, index_down, auth failure, budget skip or
+ * fetch error never counts), counted from the review's live ledger rows (a reopen
+ * resets them) and since the route's last gain.
+ *   URL_FIND      3  each with a trusted SERP answer AND at least one free method answering
+ *   ARCHIVE       2  archive_empty, or a copy the gate refused
+ *   REFETCH_FREE  3  the page answered and the gate refused it
+ *   PAID_FETCH    2  same
+ * URL_FIND also needs every method (Wayback, Common Crawl, ...) to have answered on at least one pass,
+ * or (archive indexes only) to have failed on 4+ nights spread over 14+ days (INDEX_UNAVAILABLE_*).
+ * Routes not listed (BROWSER_SESSION, URL_REDISCOVER, AGG_LINK) are never exhausted here.
+ *
+ * Config changes re-open a route for ONE more pass (like BRO-7943 route fingerprints
+ * void terminal records): each route has a `since` date, and an exhausted verdict
+ * needs at least one clean attempt on or after it. A search fix (e.g. BRO-8721) bumps
+ * URL_FIND.since (and ROUTE_EXHAUSTION_VERSION); every exhausted review gets one more
+ * try under the fixed code. URL_FIND rows also count as current only when they carry
+ * a status for every method in gap-url-find METHODS, so adding a method re-opens too.
+ *
+ * Recent shows (owner rule: never terminal) are not written off: an exhausted route
+ * on a recent show is re-checked at most every RECENT_RECHECK_DAYS days.
+ */
+
+const ROUTE_EXHAUSTION_VERSION = 5; // 5: BRO-8810 blocked_us / auth_required tags count as access too (BRO-8808, 2026-12-05); 4: index lookups blocked by ACCESS (IA needs auth, Common Crawl blocks our IP) never count toward unavailable (BRO-8808, 2026-12-05); 2: a long-failing archive index counts as unavailable (2026-12-03); 3: breaker-skip (index down) nights count too, given one real refusal (2026-12-04)
+const ROUTE_EXHAUSTION = Object.freeze({
+  URL_FIND: Object.freeze({ k: 3, since: '2026-11-09' }),
+  ARCHIVE: Object.freeze({ k: 2, since: '2026-11-09' }),
+  REFETCH_FREE: Object.freeze({ k: 3, since: '2026-11-09' }),
+  PAID_FETCH: Object.freeze({ k: 2, since: '2026-11-09' }),
+});
+const RECENT_RECHECK_DAYS = 30;
+// Skip reasons the planner writes (gap-open-disposition PERMANENT_SKIPS has the first).
+const EXHAUSTED_REASON = 'route_exhausted';
+const RECHECK_REASON = 'route_exhausted_recheck';
+
+// Rejections that say nothing about the route's reach (engine-side bookkeeping).
+const NOT_ROUTE_ANSWERS = new Set(['rolled_back_chrome_gain', 'excluded_record']);
+const URL_FIND_NOT_FOUND = new Set(['url_not_found', 'url_not_found_all_methods']);
+const STORED_URL_ROUTES = new Set(['REFETCH_FREE', 'ARCHIVE', 'PAID_FETCH']);
+const GAIN = new Set(['recovered', 'pending_push']);
+const URL_FIND_FOUND = new Set(['found', 'found_unreadable', 'more_candidates']);
+// An archive index (Wayback CDX, Common Crawl) that failed on INDEX_UNAVAILABLE_MIN_NIGHTS
+// different nights spread over INDEX_UNAVAILABLE_SPAN_DAYS days is unavailable for this
+// review, not unanswered: since 2026-11-14 the Internet Archive refuses some publishers
+// outright (archive-cdx.js) and answers others with 503 "Temporarily Offline" for days.
+// Measured 2026-12-03: 1,419 of 2,685 historic URL_FIND reviews sit on outlets whose
+// Wayback lookup never answered once, so "every method answered" kept them open forever.
+// Outages seen so far lasted <= 5 days (11-26..11-30), hence two weeks. The review still
+// goes to the owner batch (gap-terminal NOT_FINDABLE) with this stated in its evidence.
+const INDEX_METHODS = new Set(['WAYBACK_CDX', 'COMMON_CRAWL']);
+/**
+ * How did this review's index lookup fail on this pass? Pure. 'sent': the lookup was really
+ * SENT and refused/failed (incl. the failure that opened the breaker and failed probes,
+ * '[index_down_this_run] METHOD msg'). 'down': a breaker skip ('index_down_this_run'
+ * exactly): no query was sent because the index had just failed 8 lookups in a row that run,
+ * so the index was down that night. null: not a failure (answered, our own time budget ran
+ * out, or a "partial" where most queries answered, url-find-method-health isMostlyAnswered).
+ * v3 (2026-12-04 sweep): 65 of 88 Common Crawl and 58 of 75 Wayback failures in the first
+ * sweep hour were breaker skips; excluding them meant a review could never qualify while the
+ * archive stayed down. Down nights count, but only for a review refused on INDEX_MIN_SENT_NIGHTS
+ * different nights itself: the breaker is global per method, so a down night alone says
+ * nothing about this outlet (review 2026-12-04).
+ */
+// BRO-8808: a lookup we could not make because OUR access is blocked says nothing about the archive or the
+// review: Wayback prefix CDX answers 403 "requires authorization", Common Crawl refuses this IP. Never a failed
+// night (v4); the method stays unanswered, so the review stays open until a lookup really answers.
+const ACCESS_BLOCKED_NEVER_COUNTS = true;
+const ACCESS_BLOCKED_STATUSES = new Set(['archive_auth_required', 'index_ip_blocked']);
+const ACCESS_BLOCKED_ERR_RE = /^\s*(?:\[index_down_this_run\]\s+\w+\s+)?(?:archive_auth_required|index_ip_blocked)/;
+// v5: the BRO-8810 classifier's tags say the same thing ('<METHOD> blocked_us: ...' = refused here, answered from a
+// second IP; 'auth_required: ...' = needs login). Live probe 2026-12-05: every Common Crawl / Wayback error that night
+// was tagged blocked_us, none of them read as access by v4.
+const ACCESS_BLOCKED_CLASSES = new Set(['blocked_us', 'auth_required']);
+/** Was this index lookup failure OUR access problem (never evidence about the archive)? Pure. */
+function isAccessBlockedLookup(status, err) {
+  if (ACCESS_BLOCKED_STATUSES.has(status)) return true;
+  const e = String(err || '');
+  if (ACCESS_BLOCKED_ERR_RE.test(e)) return true;
+  return ACCESS_BLOCKED_CLASSES.has(require('./url-find-failure-class').failureClassFromError(e));
+}
+function indexLookupFailed(status, err) {
+  if (isAccessBlockedLookup(status, err)) return null;
+  if (status !== 'error') return null;
+  const H = require('./url-find-method-health');
+  const e = String(err || '');
+  if (/method_time_budget/.test(e) || H.isMostlyAnswered(e)) return null;
+  return H.isBreakerSkip(e) ? 'down' : 'sent';
+}
+const INDEX_UNAVAILABLE_MIN_NIGHTS = 4;
+const INDEX_UNAVAILABLE_SPAN_DAYS = 14;
+const INDEX_MIN_SENT_NIGHTS = 2; // v3: own refusals needed before index-down nights count
+
+const ms = (v) => { const t = Date.parse(v || ''); return Number.isFinite(t) ? t : 0; };
+
+function urlFindLib() { return require('./gap-url-find'); }
+
+/**
+ * Did this one ledger row run its route cleanly and find nothing? Pure.
+ * @param {object} row ledger row
+ * @returns {{clean:boolean, current:boolean}} current = also counts under today's config
+ */
+function cleanAttempt(row) {
+  const r = row || {};
+  const no = { clean: false, current: false };
+  const cfg = ROUTE_EXHAUSTION[r.strategy];
+  if (!cfg) return no;
+  const sinceOk = ms(r.ts) >= ms(cfg.since);
+  if (r.strategy === 'URL_FIND') {
+    if (r.outcome !== 'no_evidence' || !URL_FIND_NOT_FOUND.has(r.reason)) return no;
+    const UF = urlFindLib();
+    const d = r.detail || {};
+    if (d.policy !== UF.URL_FIND_POLICY) return no;
+    const m = d.methods || {};
+    if (m.SERP !== 'no_candidates' && m.SERP !== 'candidates_refused') return no; // the paid search must have run and answered
+    // a refusal judged under an older refusal policy is not trusted evidence (gap-url-find refusalTrusted)
+    if (Object.values(m).includes('candidates_refused') && !UF.refusalTrusted(r)) return no;
+    const freeAnswered = UF.METHODS.some((k) => k !== 'SERP' && (m[k] === 'no_candidates' || m[k] === 'candidates_refused'));
+    if (!freeAnswered) return no;
+    // A search answered under an older SERP_POLICY (before the BRO-8721 fix) still counts toward K,
+    // but only a pass under today's search code makes the verdict current: one more pass after a fix.
+    return { clean: true, current: sinceOk && UF.serpEvidenceTrusted(r) && UF.METHODS.every((k) => k in m) };
+  }
+  if (r.outcome === 'rejected') {
+    if (NOT_ROUTE_ANSWERS.has(r.reason)) return no;
+    return { clean: true, current: sinceOk };
+  }
+  if (r.strategy === 'ARCHIVE' && r.outcome === 'no_evidence' && /^archive_empty/.test(String(r.reason || ''))) return { clean: true, current: sinceOk };
+  return no; // fetch_error, soft_404, *_unavailable, budget_capped, auth_failed, browser_unavailable ...
+}
+
+/**
+ * Is `strategy` exhausted for a review? Pure.
+ * @param {object[]} liveRows the review's live ledger rows (gap-recovery-ledger liveRows)
+ * @param {string} strategy
+ * @param {{reviewUrl?: string|null}} [o]
+ * @returns {{tracked:boolean, exhausted:boolean, clean:number, k:number|null, lastCleanTs:string|null, unanswered?:string[], evidence:string[]}}
+ */
+function routeExhaustion(liveRows, strategy, { reviewUrl = null } = {}) {
+  const cfg = ROUTE_EXHAUSTION[strategy];
+  if (!cfg) return { tracked: false, exhausted: false, clean: 0, k: null, lastCleanTs: null, evidence: [] };
+  const mine = (liveRows || []).filter((r) => r && r.strategy === strategy);
+  // A gain on this route restarts the count (the next try may extend it again).
+  // URL_FIND: a pass that FOUND a link (found / found_unreadable / more_candidates) restarts it
+  // too: the earlier empty passes are contradicted, the row waits on that link (login, cooldown).
+  const foundLink = (r) => strategy === 'URL_FIND' && Object.values((r.detail && r.detail.methods) || {}).some((st) => URL_FIND_FOUND.has(st));
+  let start = 0;
+  mine.forEach((r, i) => { if (GAIN.has(r.outcome) || foundLink(r)) start = i + 1; });
+  const changed = (u) => {
+    if (!reviewUrl || !u || !STORED_URL_ROUTES.has(strategy)) return false;
+    return require('./url-change-invariant').urlCanonicallyChanged(u, reviewUrl);
+  };
+  let clean = 0; let current = 0; let lastCleanTs = null;
+  const evidence = [];
+  const answered = new Set(); // URL_FIND: methods that answered on at least one clean pass
+  const failedDays = new Map(); // URL_FIND: index method -> UTC days its lookup was really sent and failed
+  const sentDays = new Map(); // URL_FIND: index method -> UTC days its own lookup was really sent and refused (down nights need 2 of these)
+  const answeredAny = new Set(); // URL_FIND: methods that answered on ANY pass (clean or not): never "unavailable"
+  for (const r of mine.slice(start)) {
+    if (changed(r.url)) continue; // attempts on a url the review no longer carries prove nothing about this one
+    if (strategy === 'URL_FIND') {
+      const errs = (r.detail && r.detail.methodErrors) || {};
+      for (const [m, st] of Object.entries((r.detail && r.detail.methods) || {})) {
+        if (urlFindLib().METHOD_DONE.has(st)) answeredAny.add(m);
+        const how = INDEX_METHODS.has(m) && ms(r.ts) ? indexLookupFailed(st, errs[m]) : null;
+        if (!how) continue;
+        if (!failedDays.has(m)) failedDays.set(m, new Set());
+        failedDays.get(m).add(new Date(ms(r.ts)).toISOString().slice(0, 10));
+        if (how === 'sent') { if (!sentDays.has(m)) sentDays.set(m, new Set()); sentDays.get(m).add(new Date(ms(r.ts)).toISOString().slice(0, 10)); }
+      }
+    }
+    const a = cleanAttempt(r);
+    if (!a.clean) continue;
+    clean++;
+    if (strategy === 'URL_FIND') for (const [m, st] of Object.entries((r.detail && r.detail.methods) || {})) if (urlFindLib().METHOD_DONE.has(st)) answered.add(m);
+    if (a.current) current++;
+    if (!lastCleanTs || ms(r.ts) > ms(lastCleanTs)) lastCleanTs = r.ts;
+    evidence.push(`${strategy}: ${r.outcome} (${r.reason || '?'}) ${String(r.ts || '').slice(0, 10)} run ${r.runId || '?'}`);
+  }
+  // URL_FIND: every method must have answered on at least one of the passes. Replay of the
+  // ledger (2026-12-03): every link found after an earlier failed search came on a night the
+  // Wayback / Common Crawl index had errored on the earlier passes.
+  const unavailable = [];
+  const unavailableEvidence = [];
+  if (strategy === 'URL_FIND') {
+    for (const m of urlFindLib().METHODS) {
+      const days = [...(failedDays.get(m) || [])].sort();
+      if (answered.has(m) || answeredAny.has(m) || (sentDays.get(m) || new Set()).size < INDEX_MIN_SENT_NIGHTS || days.length < INDEX_UNAVAILABLE_MIN_NIGHTS) continue;
+      if (ms(days[days.length - 1]) - ms(days[0]) < INDEX_UNAVAILABLE_SPAN_DAYS * 864e5) continue;
+      unavailable.push(m);
+      unavailableEvidence.push(`${m}: unavailable, its lookup failed on ${days.length} nights from ${days[0]} to ${days[days.length - 1]} (refused on ${sentDays.get(m).size}, archive down on the rest)`);
+    }
+  }
+  const unanswered = strategy === 'URL_FIND' ? urlFindLib().METHODS.filter((m) => !answered.has(m) && !unavailable.includes(m)) : [];
+  const exhausted = clean >= cfg.k && current >= 1 && !unanswered.length;
+  return { tracked: true, exhausted, clean, k: cfg.k, lastCleanTs, unanswered, unavailable, evidence: [...evidence.slice(-cfg.k), ...unavailableEvidence] };
+}
+
+/**
+ * Planner gate. Historic shows: an exhausted route is never planned again
+ * (route_exhausted, permanent). Recent or undated shows: re-checked once its last
+ * clean try is RECENT_RECHECK_DAYS old (route_exhausted_recheck until then). Pure.
+ * @param {object[]} liveRows
+ * @param {string} strategy
+ * @param {{recency?: string|null, reviewUrl?: string|null, nowMs?: number, recheckDays?: number}} [o]
+ * @returns {{ok:boolean, reason:string}}
+ */
+function exhaustionGate(liveRows, strategy, { recency = null, reviewUrl = null, nowMs = Date.now(), recheckDays = RECENT_RECHECK_DAYS } = {}) {
+  const ex = routeExhaustion(liveRows, strategy, { reviewUrl });
+  if (!ex.exhausted) return { ok: true, reason: ex.tracked ? 'route_not_exhausted' : 'route_untracked' };
+  if (recency === 'historic') return { ok: false, reason: EXHAUSTED_REASON };
+  if (nowMs - ms(ex.lastCleanTs) >= recheckDays * 864e5) return { ok: true, reason: 'route_recheck_due' };
+  return { ok: false, reason: RECHECK_REASON };
+}
+
+module.exports = { ACCESS_BLOCKED_NEVER_COUNTS, ACCESS_BLOCKED_CLASSES, isAccessBlockedLookup, ACCESS_BLOCKED_STATUSES, ACCESS_BLOCKED_ERR_RE, INDEX_MIN_SENT_NIGHTS, INDEX_UNAVAILABLE_MIN_NIGHTS, INDEX_UNAVAILABLE_SPAN_DAYS, ROUTE_EXHAUSTION_VERSION, ROUTE_EXHAUSTION, RECENT_RECHECK_DAYS, EXHAUSTED_REASON, RECHECK_REASON, cleanAttempt, routeExhaustion, exhaustionGate };

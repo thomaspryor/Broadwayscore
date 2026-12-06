@@ -1,0 +1,64 @@
+{
+  "issueNumber": "bro-8504-a",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "planId": "3f9fd07c-1ba1-4948-ab67-a02da4955ea2",
+  "status": "applied",
+  "createdAt": "2026-11-29T22:45:32.000Z",
+  "plan": {
+    "riskLevel": "low",
+    "summary": "BRO-8504: spamalot-tour Trinity Tripod review of the national tour was stamped with the off-broadway show id and flagged wrongProduction; restamp to the tour row and clear the flag",
+    "steps": [
+      "BRO-8504: the review is of the national tour at the Bushnell (url and critic confirm), filed in the tour folder but stamped with the off-broadway show id.",
+      "BRO-8504: the wrongProduction flag came from the wrong showId stamp; the review is of this production.",
+      "Clear after the manual-clear marker above (BRO-8504)."
+    ],
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "spamalot-tour-2025/trinity-tripod--savannah-brooks.json",
+        "field": "showId",
+        "oldValue": "spamalot-off-broadway-2026",
+        "newValue": "spamalot-tour-2025",
+        "description": "BRO-8504: the review is of the national tour at the Bushnell (url and critic confirm), filed in the tour folder but stamped with the off-broadway show id."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "spamalot-tour-2025/trinity-tripod--savannah-brooks.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-8504: the wrongProduction flag came from the wrong showId stamp; the review is of this production."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "spamalot-tour-2025/trinity-tripod--savannah-brooks.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "Clear after the manual-clear marker above (BRO-8504)."
+      }
+    ]
+  },
+  "executedAt": "2026-11-29T23:29:35.493Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "spamalot-tour-2025/trinity-tripod--savannah-brooks.json showId: \"spamalot-off-broadway-2026\" -> \"spamalot-tour-2025\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "spamalot-tour-2025/trinity-tripod--savannah-brooks.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "spamalot-tour-2025/trinity-tripod--savannah-brooks.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    }
+  ],
+  "executedIn": "ci"
+}

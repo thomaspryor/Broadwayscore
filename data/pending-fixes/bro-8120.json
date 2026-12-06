@@ -1,0 +1,405 @@
+{
+  "issueNumber": "bro-8120",
+  "planId": "ea16eb26-75cc-43c9-b7e6-1d7a702a6fbb",
+  "status": "applied",
+  "createdAt": "2026-12-01T23:30:29.394Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-8120: add the Donmar Warehouse 2024 UK premiere of Natasha, Pierre & The Great Comet of 1812 (first Off-West-End producing-house run surfaced by the widened historical WE backfill) and rehome 8 London reviews off the 2016 Broadway entry. validate-show-venue.js returned unresolved (no-london-url: the Donmar page for the closed run now 404s, londontheatre.co.uk page retired); dates agree across the Donmar listing (Mon 9 Dec 2024 - Sat 8 Feb 2025), WhatsOnStage (begins performances 9 Dec 2024, closing 8 Feb 2025) and Playbill (opened Dec 16 after previews from Dec 9). The Guardian copy is left on the host: it shares its url with a corrupt 2016-dated guardian--jesse-green stub, so its duplicate pointer cannot be cleared in the same plan.",
+    "steps": [
+      "BRO-8120: add the Donmar Warehouse UK premiere of Natasha, Pierre & The Great Comet of 1812 (previews 2024-12-09, press night 2024-12-16, closed 2025-02-08; sources: Donmar listing, WhatsOnStage listing + begins-performances news, Playbill review round-up). Found by discover-historical-shows-we.js --season=2024-2025 now that Off-West-End producing houses are in scope; its London reviews sit flagged wrongProduction on the 2016 Broadway entry.",
+      "BRO-8120: checked, a review of the Donmar Warehouse 2024 production (url and date 2024-12-17); the wrongProduction flag only described the old host natasha-pierre-and-the-great-comet-of-1812-2016; the next action moves it to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024.",
+      "BRO-8120: being rehomed from natasha-pierre-and-the-great-comet-of-1812-2016 to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (next action); flag no longer applies.",
+      "BRO-8120: The Independent review dated 2024-12-17 of the Donmar Warehouse run (url https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/natasha-pierre-and-the-great-comet-of-1812-b2665632.html); falls inside natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (2024-12-09..2025-02-08), not the 2016 Broadway run.",
+      "BRO-8120: checked, a review of the Donmar Warehouse 2024 production (url and date 2024-12-17); the wrongProduction flag only described the old host natasha-pierre-and-the-great-comet-of-1812-2016; the next action moves it to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024.",
+      "BRO-8120: being rehomed from natasha-pierre-and-the-great-comet-of-1812-2016 to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (next action); flag no longer applies.",
+      "BRO-8120: Observer review dated 2024-12-17 of the Donmar Warehouse run (url https://www.theguardian.com/stage/2024/dec/22/the-week-in-theatre-the-tempest-theatre-royal-drury-lane-jamie-lloyd-sigourney-weaver-review-natasha-pierre-and-the-great-comet-of-1812-donmar-warehouse-you-me-bum-bum-train); falls inside natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (2024-12-09..2025-02-08), not the 2016 Broadway run.",
+      "BRO-8120: checked, a review of the Donmar Warehouse 2024 production (url and date 2024-12-17); the wrongProduction flag only described the old host natasha-pierre-and-the-great-comet-of-1812-2016; the next action moves it to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024.",
+      "BRO-8120: being rehomed from natasha-pierre-and-the-great-comet-of-1812-2016 to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (next action); flag no longer applies.",
+      "BRO-8120: Evening Standard review dated 2024-12-17 of the Donmar Warehouse run (url https://www.standard.co.uk/culture/theatre/natasha-pierre-the-great-comet-of-1812-donmar-warehouse-review-b1200421.html); falls inside natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (2024-12-09..2025-02-08), not the 2016 Broadway run.",
+      "BRO-8120: checked, a review of the Donmar Warehouse 2024 production (url and date 2024-12-17); the wrongProduction flag only described the old host natasha-pierre-and-the-great-comet-of-1812-2016; the next action moves it to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024.",
+      "BRO-8120: being rehomed from natasha-pierre-and-the-great-comet-of-1812-2016 to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (next action); flag no longer applies.",
+      "BRO-8120: The Telegraph review dated 2024-12-17 of the Donmar Warehouse run (url https://www.telegraph.co.uk/theatre/what-to-see/natasha-pierre-and-the-great-comet-of-1812-donmar-warehouse/); falls inside natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (2024-12-09..2025-02-08), not the 2016 Broadway run.",
+      "BRO-8120: checked, a review of the Donmar Warehouse 2024 production (url and date 2024-12-17); the wrongProduction flag only described the old host natasha-pierre-and-the-great-comet-of-1812-2016; the next action moves it to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024.",
+      "BRO-8120: being rehomed from natasha-pierre-and-the-great-comet-of-1812-2016 to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (next action); flag no longer applies.",
+      "BRO-8120: The Stage review dated 2024-12-17 of the Donmar Warehouse run (url https://www.thestage.co.uk/reviews/natasha-pierre-the-great-comet-of-1812-review-donmar-warehouse-london-dave-malloy-tim-sheader-declan-bennett-maimuna-memon-tolstoy-chumisa-dornford-may); falls inside natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (2024-12-09..2025-02-08), not the 2016 Broadway run.",
+      "BRO-8120: checked, a review of the Donmar Warehouse 2024 production (url and date 2024-12-17); the wrongProduction flag only described the old host natasha-pierre-and-the-great-comet-of-1812-2016; the next action moves it to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024.",
+      "BRO-8120: being rehomed from natasha-pierre-and-the-great-comet-of-1812-2016 to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (next action); flag no longer applies.",
+      "BRO-8120: Time Out London review dated 2024-12-17 of the Donmar Warehouse run (url https://www.timeout.com/london/theatre/natasha-pierre-the-great-comet-of-1812-review#google_vignette); falls inside natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (2024-12-09..2025-02-08), not the 2016 Broadway run.",
+      "BRO-8120: checked, a review of the Donmar Warehouse 2024 production (url and date 2024-12-17); the wrongProduction flag only described the old host natasha-pierre-and-the-great-comet-of-1812-2016; the next action moves it to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024.",
+      "BRO-8120: being rehomed from natasha-pierre-and-the-great-comet-of-1812-2016 to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (next action); flag no longer applies.",
+      "BRO-8120: The Times (UK) review dated 2024-12-17 of the Donmar Warehouse run (url https://www.thetimes.com/culture/theatre-dance/article/natasha-pierre-and-the-great-comet-of-1812-review-a-hipster-war-and-peace-70znrcr8z); falls inside natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (2024-12-09..2025-02-08), not the 2016 Broadway run.",
+      "BRO-8120: checked, a review of the Donmar Warehouse 2024 production (url and date 2024-12-17); the wrongProduction flag only described the old host natasha-pierre-and-the-great-comet-of-1812-2016; the next action moves it to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024.",
+      "BRO-8120: being rehomed from natasha-pierre-and-the-great-comet-of-1812-2016 to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (next action); flag no longer applies.",
+      "BRO-8120: WhatsOnStage review dated 2024-12-17 of the Donmar Warehouse run (url https://www.whatsonstage.com/news/natasha-pierre-and-the-great-comet-of-1812-review-infinite-riches-in-dave-malloys-musical_1657954/); falls inside natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (2024-12-09..2025-02-08), not the 2016 Broadway run."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "BRO-8120: add the Donmar Warehouse UK premiere of Natasha, Pierre & The Great Comet of 1812 (previews 2024-12-09, press night 2024-12-16, closed 2025-02-08; sources: Donmar listing, WhatsOnStage listing + begins-performances news, Playbill review round-up). Found by discover-historical-shows-we.js --season=2024-2025 now that Off-West-End producing houses are in scope; its London reviews sit flagged wrongProduction on the 2016 Broadway entry.",
+        "show": {
+          "id": "natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024",
+          "title": "Natasha, Pierre & The Great Comet of 1812",
+          "slug": "natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2024-12-09",
+          "openingDate": "2024-12-16",
+          "closingDate": "2025-02-08",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "isRevival": false,
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "images": {
+            "thumbnail": null,
+            "poster": null,
+            "hero": null
+          },
+          "synopsis": "Dave Malloy's electropop opera adapted from a slice of Tolstoy's War and Peace, in its UK premiere at the Donmar Warehouse directed by Tim Sheader.",
+          "discoverySource": "we-historical:wos",
+          "openingDateSource": "playbill",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.donmarwarehouse.com/whats-on/35/music-lyrics-book-and-orchestrations-by-dave-malloy/natasha-pierre-the-great-comet-of-1812",
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/natasha-pierre-the-great-comet-of-1812_196868004/",
+            "https://www.whatsonstage.com/news/natasha-pierre-and-the-great-comet-of-1812-begins-performances_1656767",
+            "https://playbill.com/article/read-reviews-for-natasha-pierre-and-the-great-comet-of-1812-at-londons-donmar-warehouse"
+          ],
+          "theaterAddress": null,
+          "ticketLinks": [],
+          "cast": [],
+          "creativeTeam": []
+        }
+      },
+      {
+        "type": "review-field-edit",
+        "file": "natasha-pierre-and-the-great-comet-of-1812-2016/independent--alice-saville.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-8120: checked, a review of the Donmar Warehouse 2024 production (url and date 2024-12-17); the wrongProduction flag only described the old host natasha-pierre-and-the-great-comet-of-1812-2016; the next action moves it to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "natasha-pierre-and-the-great-comet-of-1812-2016/independent--alice-saville.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "BRO-8120: being rehomed from natasha-pierre-and-the-great-comet-of-1812-2016 to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (next action); flag no longer applies."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "natasha-pierre-and-the-great-comet-of-1812-2016/independent--alice-saville.json",
+        "destPath": "natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024/independent--alice-saville.json",
+        "description": "BRO-8120: The Independent review dated 2024-12-17 of the Donmar Warehouse run (url https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/natasha-pierre-and-the-great-comet-of-1812-b2665632.html); falls inside natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (2024-12-09..2025-02-08), not the 2016 Broadway run."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "natasha-pierre-and-the-great-comet-of-1812-2016/observer--susannah-clapp.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-8120: checked, a review of the Donmar Warehouse 2024 production (url and date 2024-12-17); the wrongProduction flag only described the old host natasha-pierre-and-the-great-comet-of-1812-2016; the next action moves it to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "natasha-pierre-and-the-great-comet-of-1812-2016/observer--susannah-clapp.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "BRO-8120: being rehomed from natasha-pierre-and-the-great-comet-of-1812-2016 to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (next action); flag no longer applies."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "natasha-pierre-and-the-great-comet-of-1812-2016/observer--susannah-clapp.json",
+        "destPath": "natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024/observer--susannah-clapp.json",
+        "description": "BRO-8120: Observer review dated 2024-12-17 of the Donmar Warehouse run (url https://www.theguardian.com/stage/2024/dec/22/the-week-in-theatre-the-tempest-theatre-royal-drury-lane-jamie-lloyd-sigourney-weaver-review-natasha-pierre-and-the-great-comet-of-1812-donmar-warehouse-you-me-bum-bum-train); falls inside natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (2024-12-09..2025-02-08), not the 2016 Broadway run."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "natasha-pierre-and-the-great-comet-of-1812-2016/standard--nick-curtis.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-8120: checked, a review of the Donmar Warehouse 2024 production (url and date 2024-12-17); the wrongProduction flag only described the old host natasha-pierre-and-the-great-comet-of-1812-2016; the next action moves it to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "natasha-pierre-and-the-great-comet-of-1812-2016/standard--nick-curtis.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "BRO-8120: being rehomed from natasha-pierre-and-the-great-comet-of-1812-2016 to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (next action); flag no longer applies."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "natasha-pierre-and-the-great-comet-of-1812-2016/standard--nick-curtis.json",
+        "destPath": "natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024/standard--nick-curtis.json",
+        "description": "BRO-8120: Evening Standard review dated 2024-12-17 of the Donmar Warehouse run (url https://www.standard.co.uk/culture/theatre/natasha-pierre-the-great-comet-of-1812-donmar-warehouse-review-b1200421.html); falls inside natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (2024-12-09..2025-02-08), not the 2016 Broadway run."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "natasha-pierre-and-the-great-comet-of-1812-2016/telegraph--claire-allfree.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-8120: checked, a review of the Donmar Warehouse 2024 production (url and date 2024-12-17); the wrongProduction flag only described the old host natasha-pierre-and-the-great-comet-of-1812-2016; the next action moves it to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "natasha-pierre-and-the-great-comet-of-1812-2016/telegraph--claire-allfree.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "BRO-8120: being rehomed from natasha-pierre-and-the-great-comet-of-1812-2016 to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (next action); flag no longer applies."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "natasha-pierre-and-the-great-comet-of-1812-2016/telegraph--claire-allfree.json",
+        "destPath": "natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024/telegraph--claire-allfree.json",
+        "description": "BRO-8120: The Telegraph review dated 2024-12-17 of the Donmar Warehouse run (url https://www.telegraph.co.uk/theatre/what-to-see/natasha-pierre-and-the-great-comet-of-1812-donmar-warehouse/); falls inside natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (2024-12-09..2025-02-08), not the 2016 Broadway run."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "natasha-pierre-and-the-great-comet-of-1812-2016/thestage--laurie-yule.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-8120: checked, a review of the Donmar Warehouse 2024 production (url and date 2024-12-17); the wrongProduction flag only described the old host natasha-pierre-and-the-great-comet-of-1812-2016; the next action moves it to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "natasha-pierre-and-the-great-comet-of-1812-2016/thestage--laurie-yule.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "BRO-8120: being rehomed from natasha-pierre-and-the-great-comet-of-1812-2016 to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (next action); flag no longer applies."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "natasha-pierre-and-the-great-comet-of-1812-2016/thestage--laurie-yule.json",
+        "destPath": "natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024/thestage--laurie-yule.json",
+        "description": "BRO-8120: The Stage review dated 2024-12-17 of the Donmar Warehouse run (url https://www.thestage.co.uk/reviews/natasha-pierre-the-great-comet-of-1812-review-donmar-warehouse-london-dave-malloy-tim-sheader-declan-bennett-maimuna-memon-tolstoy-chumisa-dornford-may); falls inside natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (2024-12-09..2025-02-08), not the 2016 Broadway run."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "natasha-pierre-and-the-great-comet-of-1812-2016/timeout-london--andrzej-lukowski.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-8120: checked, a review of the Donmar Warehouse 2024 production (url and date 2024-12-17); the wrongProduction flag only described the old host natasha-pierre-and-the-great-comet-of-1812-2016; the next action moves it to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "natasha-pierre-and-the-great-comet-of-1812-2016/timeout-london--andrzej-lukowski.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "BRO-8120: being rehomed from natasha-pierre-and-the-great-comet-of-1812-2016 to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (next action); flag no longer applies."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "natasha-pierre-and-the-great-comet-of-1812-2016/timeout-london--andrzej-lukowski.json",
+        "destPath": "natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024/timeout-london--andrzej-lukowski.json",
+        "description": "BRO-8120: Time Out London review dated 2024-12-17 of the Donmar Warehouse run (url https://www.timeout.com/london/theatre/natasha-pierre-the-great-comet-of-1812-review#google_vignette); falls inside natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (2024-12-09..2025-02-08), not the 2016 Broadway run."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "natasha-pierre-and-the-great-comet-of-1812-2016/times-uk--clive-davis.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-8120: checked, a review of the Donmar Warehouse 2024 production (url and date 2024-12-17); the wrongProduction flag only described the old host natasha-pierre-and-the-great-comet-of-1812-2016; the next action moves it to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "natasha-pierre-and-the-great-comet-of-1812-2016/times-uk--clive-davis.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "BRO-8120: being rehomed from natasha-pierre-and-the-great-comet-of-1812-2016 to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (next action); flag no longer applies."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "natasha-pierre-and-the-great-comet-of-1812-2016/times-uk--clive-davis.json",
+        "destPath": "natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024/times-uk--clive-davis.json",
+        "description": "BRO-8120: The Times (UK) review dated 2024-12-17 of the Donmar Warehouse run (url https://www.thetimes.com/culture/theatre-dance/article/natasha-pierre-and-the-great-comet-of-1812-review-a-hipster-war-and-peace-70znrcr8z); falls inside natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (2024-12-09..2025-02-08), not the 2016 Broadway run."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "natasha-pierre-and-the-great-comet-of-1812-2016/whatsonstage--sarah-crompton.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-8120: checked, a review of the Donmar Warehouse 2024 production (url and date 2024-12-17); the wrongProduction flag only described the old host natasha-pierre-and-the-great-comet-of-1812-2016; the next action moves it to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "natasha-pierre-and-the-great-comet-of-1812-2016/whatsonstage--sarah-crompton.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "BRO-8120: being rehomed from natasha-pierre-and-the-great-comet-of-1812-2016 to natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (next action); flag no longer applies."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "natasha-pierre-and-the-great-comet-of-1812-2016/whatsonstage--sarah-crompton.json",
+        "destPath": "natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024/whatsonstage--sarah-crompton.json",
+        "description": "BRO-8120: WhatsOnStage review dated 2024-12-17 of the Donmar Warehouse run (url https://www.whatsonstage.com/news/natasha-pierre-and-the-great-comet-of-1812-review-infinite-riches-in-dave-malloys-musical_1657954/); falls inside natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024 (2024-12-09..2025-02-08), not the 2016 Broadway run."
+      }
+    ]
+  },
+  "executedAt": "2026-12-02T00:11:59.980Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/independent--alice-saville.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/independent--alice-saville.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved natasha-pierre-and-the-great-comet-of-1812-2016/independent--alice-saville.json → natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024/independent--alice-saville.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/observer--susannah-clapp.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/observer--susannah-clapp.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved natasha-pierre-and-the-great-comet-of-1812-2016/observer--susannah-clapp.json → natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024/observer--susannah-clapp.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/standard--nick-curtis.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/standard--nick-curtis.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved natasha-pierre-and-the-great-comet-of-1812-2016/standard--nick-curtis.json → natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024/standard--nick-curtis.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/telegraph--claire-allfree.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/telegraph--claire-allfree.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved natasha-pierre-and-the-great-comet-of-1812-2016/telegraph--claire-allfree.json → natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024/telegraph--claire-allfree.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/thestage--laurie-yule.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/thestage--laurie-yule.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved natasha-pierre-and-the-great-comet-of-1812-2016/thestage--laurie-yule.json → natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024/thestage--laurie-yule.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/timeout-london--andrzej-lukowski.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/timeout-london--andrzej-lukowski.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved natasha-pierre-and-the-great-comet-of-1812-2016/timeout-london--andrzej-lukowski.json → natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024/timeout-london--andrzej-lukowski.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/times-uk--clive-davis.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/times-uk--clive-davis.json wrongProduction: true -> false"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved natasha-pierre-and-the-great-comet-of-1812-2016/times-uk--clive-davis.json → natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024/times-uk--clive-davis.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/whatsonstage--sarah-crompton.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "natasha-pierre-and-the-great-comet-of-1812-2016/whatsonstage--sarah-crompton.json wrongProduction: true -> false"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved natasha-pierre-and-the-great-comet-of-1812-2016/whatsonstage--sarah-crompton.json → natasha-pierre-and-the-great-comet-of-1812-off-west-end-2024/whatsonstage--sarah-crompton.json",
+      "cleared": []
+    }
+  ],
+  "executedIn": "ci"
+}
