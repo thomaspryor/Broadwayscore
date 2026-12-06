@@ -88,7 +88,16 @@
     "florence-off-west-end-2026/daily-mail--joanna-crawley.json",
     "dogstar-off-west-end-2026/cherylmarkosky--cherylmarkosky.json",
     "nero-off-west-end-2026/musical-theatre-review--angela-thomas.json",
-    "pulman-and-stilgoe-hooray-for-hollywood-off-west-end-2026/broadway-baby--unknown.json"
+    "pulman-and-stilgoe-hooray-for-hollywood-off-west-end-2026/broadway-baby--unknown.json",
+    "the-revlon-girl-off-west-end-2026/british-theatre--unknown.json",
+    "the-revlon-girl-off-west-end-2026/londonpubtheatres--chris-lilly.json",
+    "girls-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
+    "roleplay-off-west-end-2026/broadwayworld--cindy-marcolina.json",
+    "roleplay-off-west-end-2026/west-end-best-friend--jeff-mostyn.json",
+    "cirque-berserk-west-end-2026/london-box-office--shehrazade-zafar-arif.json",
+    "the-pianist-off-west-end-2026/theatre-south-east--helena-featherstone.json",
+    "ilford-boy-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
+    "martin-guerre-west-end-2026/broadway-baby--unknown.json"
   ],
   "failed": [
     "matilda-the-musical-west-end-2021/ew--unknown.json",
@@ -141,9 +150,9 @@
     "the-phantom-of-the-opera-west-end-1986/whatsonstage--sarah-crompton.json",
     "billy-elliot-the-musical-west-end-2027/telegraph--holly-williams.json",
     "the-seagull-globe-off-west-end-2026/thestage--sam-marlowe.json",
-    "stoker-wilde-off-west-end-2026/theatre-weekly--unknown.json"
+    "stoker-wilde-off-west-end-2026/theatre-weekly--unknown.json",
+    "the-pianist-off-west-end-2026/soundsandstage--unknown.json"
   ],
-  "failed": [],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
@@ -212,12 +221,21 @@
       "the-mousetrap-west-end-2021/standard--jessie-thompson.json",
       "the-mousetrap-west-end-2021/theatre-weekly--unknown.json",
       "are-you-even-indian-off-west-end-2026/readaboutstuff--unknown.json",
-      "florence-off-west-end-2026/daily-mail--joanna-crawley.json"
+      "florence-off-west-end-2026/daily-mail--joanna-crawley.json",
+      "the-revlon-girl-off-west-end-2026/british-theatre--unknown.json",
+      "the-revlon-girl-off-west-end-2026/londonpubtheatres--chris-lilly.json",
+      "girls-off-west-end-2026/londontheatredirect--london-theatre-direct-limited.json",
+      "roleplay-off-west-end-2026/west-end-best-friend--jeff-mostyn.json",
+      "cirque-berserk-west-end-2026/london-box-office--shehrazade-zafar-arif.json",
+      "the-pianist-off-west-end-2026/theatre-south-east--helena-featherstone.json",
+      "ilford-boy-off-west-end-2026/revstanstheatreblog--rightrevstan.json"
     ],
     "amp": [],
     "browserbase": [
       "data/review-texts/pulman-and-stilgoe-hooray-for-hollywood-off-west-end-2026/broadway-baby--unknown.json",
-      "pulman-and-stilgoe-hooray-for-hollywood-off-west-end-2026/broadway-baby--unknown.json"
+      "pulman-and-stilgoe-hooray-for-hollywood-off-west-end-2026/broadway-baby--unknown.json",
+      "data/review-texts/martin-guerre-west-end-2026/broadway-baby--unknown.json",
+      "martin-guerre-west-end-2026/broadway-baby--unknown.json"
     ],
     "directCookies": [],
     "scrapingdog": [
@@ -230,7 +248,8 @@
     ],
     "scrapingbee": [],
     "brightdata": [
-      "rent-west-end-2026/ground--unknown.json"
+      "rent-west-end-2026/ground--unknown.json",
+      "roleplay-off-west-end-2026/broadwayworld--cindy-marcolina.json"
     ],
     "archiveToday": [
       "data/review-texts/white-rabbit-red-rabbit-west-end-2026/times-uk--anya-ryan.json"
@@ -252,7 +271,7 @@
     ]
   },
   "startTime": "2026-12-06T18:53:37.959Z",
-  "lastProcessed": "stoker-wilde-off-west-end-2026/theatre-weekly--unknown.json",
+  "lastProcessed": "martin-guerre-west-end-2026/broadway-baby--unknown.json",
   "log": [
     {
       "t": "2026-12-06T18:56:30.698Z",
@@ -287,6 +306,12 @@
       "event": "bb-session",
       "session": "99ccf8b6",
       "url": "https://broadwaybaby.com/shows/pulman-and-stilgoe-hooray-for-hollywood/839240"
+    },
+    {
+      "t": "2026-12-06T19:29:08.252Z",
+      "event": "bb-session",
+      "session": "9f751036",
+      "url": "https://broadwaybaby.com/shows/martin-guerre/839230"
     }
   ]
 }
