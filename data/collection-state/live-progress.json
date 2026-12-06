@@ -1,54 +1,130 @@
 {
-  "updatedAt": "2026-12-06T17:35:40.374Z",
-  "processed": 91,
-  "failed": 59,
-  "successRate": "60.7%",
+  "updatedAt": "2026-12-06T17:52:15.154Z",
+  "processed": 27,
+  "failed": 7,
+  "successRate": "79.4%",
   "tierBreakdown": {
-    "playwright": 67,
+    "playwright": 13,
     "amp": 0,
-    "browserbase": 3,
+    "browserbase": 13,
     "directCookies": 0,
-    "scrapingdog": 5,
+    "scrapingdog": 0,
     "scrapingbee": 0,
-    "brightdata": 4,
-    "archiveToday": 7,
-    "archive": 13
+    "brightdata": 5,
+    "archiveToday": 3,
+    "archive": 3
   },
-  "browserbaseSessions": 4,
+  "browserbaseSessions": 11,
   "recentActivity": [
     {
-      "t": "2026-12-06T16:52:08.801Z",
+      "t": "2026-12-06T17:38:10.262Z",
       "event": "bb-session",
-      "session": "2a472b3e",
-      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+      "session": "7c2396aa",
+      "url": "https://www.nytimes.com/picnic-come-back-little-sheba-review-transport-group"
     },
     {
-      "t": "2026-12-06T16:52:08.942Z",
+      "t": "2026-12-06T17:38:11.191Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-06T16:52:45.722Z",
+      "t": "2026-12-06T17:38:44.351Z",
       "event": "bb-session",
-      "session": "202c0b2b",
-      "url": "https://www.nytimes.com/2026/11/28/theater/jungle-book-national-theatre-indhu-ru"
+      "session": "06a2799c",
+      "url": "https://www.wsj.com/articles/come-back-little-sheba-picnic-and-sweat-reviews-str"
     },
     {
-      "t": "2026-12-06T16:52:45.876Z",
+      "t": "2026-12-06T17:38:45.240Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-06T17:42:00.626Z",
+      "event": "bb-session",
+      "session": "9c49df17",
+      "url": "https://www.wsj.com/articles/buried-child-review-digging-up-family-secrets-15380"
+    },
+    {
+      "t": "2026-12-06T17:42:01.549Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-06T17:43:54.204Z",
+      "event": "bb-session",
+      "session": "9799f34f",
+      "url": "https://www.nytimes.com/1982/10/15/theater/director-of-good-tells-story-behind-t"
+    },
+    {
+      "t": "2026-12-06T17:43:55.166Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-06T17:08:47.743Z",
+      "t": "2026-12-06T17:44:28.229Z",
       "event": "bb-session",
-      "session": "8a1f247f",
-      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=29318"
+      "session": "677fe71c",
+      "url": "https://www.nytimes.com/1981/11/05/theater/the-theater-beth-henley-s-crimes-of-t"
     },
     {
-      "t": "2026-12-06T17:32:40.776Z",
+      "t": "2026-12-06T17:44:29.133Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-06T17:44:58.487Z",
       "event": "bb-session",
-      "session": "6822fd61",
-      "url": "https://broadwaybaby.com/shows/pulman-and-stilgoe-hooray-for-hollywood/839240"
+      "session": "8a29bbef",
+      "url": "http://www.nytimes.com/2015/01/27/theater/da-hugh-leonards-1978-tony-winner-via-"
+    },
+    {
+      "t": "2026-12-06T17:44:59.359Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-06T17:46:48.132Z",
+      "event": "bb-session",
+      "session": "f22920d4",
+      "url": "https://www.talkinbroadway.com/page/regional/alb/alb495"
+    },
+    {
+      "t": "2026-12-06T17:46:49.137Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-06T17:47:20.082Z",
+      "event": "bb-session",
+      "session": "9f648f0b",
+      "url": "https://www.nytimes.com/1977/02/25/archives/new-jersey-weekly-stage-shaws-caesar"
+    },
+    {
+      "t": "2026-12-06T17:47:20.986Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-06T17:48:24.419Z",
+      "event": "bb-session",
+      "session": "c88c84b3",
+      "url": "https://www.nytimes.com/1973/05/14/archives/theater-plummer-triumphs-in-musical-"
+    },
+    {
+      "t": "2026-12-06T17:48:25.329Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-06T17:49:56.460Z",
+      "event": "bb-session",
+      "session": "88dbab4e",
+      "url": "https://www.nytimes.com/1972/04/06/archives/stage-elizabeth-imachinations-of-roy"
+    },
+    {
+      "t": "2026-12-06T17:49:57.388Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
