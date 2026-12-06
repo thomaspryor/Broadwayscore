@@ -50,7 +50,6 @@ import {
 } from '@/components/show-cards';
 import MiniStars from '@/components/user/Stars';
 import { StarTile, TapToRateRow, SeenItLink, LocalRatingNote, RateItButton } from '@/components/user/RateActions';
-import StarRating from '@/components/user/StarRating';
 import { getMobileStarRowState } from '@/lib/mobile-star-row';
 import WatchlistPlanCard, { PlanRow, DateTile } from '@/components/user/WatchlistPlanCard';
 import { buildPlannedShowEvent } from '@/lib/calendar-event';

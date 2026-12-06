@@ -53,13 +53,15 @@ function Inner({ show }: { show: DiaryShowDetail }) {
   // fetch has actually started) — this tracks "has the initial sync settled
   // at least once" so ?edit=1 doesn't race into "new rating" mode against an
   // empty `reviews` array on the very first render.
-  const [reviewsSynced, setReviewsSynced] = useState(false);
+  const [reviewsSyncedFor, setReviewsSyncedFor] = useState<string | null>(null);
   const hasHandledQueryParam = useRef(false);
 
   useEffect(() => {
     if (!isAuthenticated || !user) return;
-    getReviewsForShow(show.id).finally(() => setReviewsSynced(true));
+    const uid = user.id;
+    getReviewsForShow(show.id).finally(() => setReviewsSyncedFor(uid));
   }, [isAuthenticated, user, show.id, getReviewsForShow]);
+  const reviewsSynced = !!user && reviewsSyncedFor === user.id;
 
   const latestReview = reviews[0] || null;
 
@@ -197,6 +199,7 @@ function Inner({ show }: { show: DiaryShowDetail }) {
   }, [editingReview, deleteReview, getReviewsForShow, show.id, showToast, setPendingDraft]);
 
   const handleRateClick = () => {
+    setDeepLinkStars(null);
     setEditingReview(null);
     setPendingDraft(null);
     setRatePanelOpen(true);
@@ -218,6 +221,7 @@ function Inner({ show }: { show: DiaryShowDetail }) {
     setPendingDraft(null);
   };
   const handleCancelRate = () => {
+    setDeepLinkStars(null);
     setRatePanelOpen(false);
     setEditingReview(null);
     setPendingDraft(null);
@@ -288,7 +292,7 @@ function Inner({ show }: { show: DiaryShowDetail }) {
           <LocalRatingNote rating={localRating} onSignIn={() => showSignIn('rating', 'diary_rating_note')} />
         </div>
       ) : (
-        <div className="flex flex-col gap-2 mb-4" data-testid="diary-rate-actions">
+        <div className={`flex flex-col gap-2 mb-4 ${mobileStarState === 'pending' ? 'invisible' : ''}`} inert={mobileStarState === 'pending'} data-testid="diary-rate-actions">
           <TapToRateRow state={mobileStarState} onPick={handleStarsPick} />
           {mobileStarState === 'visible' && !ratePanelOpen && <SeenItLink variant="phone" onClick={handleRateClick} />}
           <div className="grid grid-cols-1">
