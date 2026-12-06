@@ -1,4 +1,16 @@
 {
+  "abcnews.go.com": {
+    "brightdata": {
+      "skip": true,
+      "reason": "13 failures, 0 successes",
+      "addedAt": "2026-12-06"
+    },
+    "playwright": {
+      "skip": true,
+      "reason": "18 failures, 0 successes",
+      "addedAt": "2026-12-06"
+    }
+  },
   "amny.com": {
     "amp-variant": {
       "skip": true,
@@ -84,17 +96,17 @@
   "blogs.villagevoice.com": {
     "brightdata": {
       "skip": true,
-      "reason": "8 failures, 0 successes",
+      "reason": "7 failures, 0 successes",
       "addedAt": "2026-07-30"
     },
     "playwright": {
       "skip": true,
-      "reason": "8 failures, 0 successes",
+      "reason": "7 failures, 0 successes",
       "addedAt": "2026-07-30"
     },
     "scrapingbee": {
       "skip": true,
-      "reason": "8 failures, 0 successes",
+      "reason": "7 failures, 0 successes",
       "addedAt": "2026-07-30"
     }
   },
@@ -813,7 +825,7 @@
     },
     "playwright": {
       "skip": true,
-      "reason": "69 failures, 0 successes",
+      "reason": "68 failures, 0 successes",
       "addedAt": "2026-09-20"
     }
   },
