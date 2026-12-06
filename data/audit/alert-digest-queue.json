@@ -299,5 +299,36 @@
       }
     ],
     "queuedAt": "2026-12-06T15:48:12.523Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8844-partial-wait",
+    "title": "Landing blocked: unit-tests-node red on land/bro-8844-partial-wait",
+    "description": "land.yml did not land land/bro-8844-partial-wait: the unit-tests-node gate went red at db7c34b28d. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/47668281560",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8844-partial-wait"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "db7c34b28d0919159f01dd276f7876ff2f12dfc1"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/47668281560"
+      }
+    ],
+    "queuedAt": "2026-12-06T16:03:12.871Z"
   }
 ]
