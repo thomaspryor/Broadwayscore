@@ -97,7 +97,10 @@
     "cirque-berserk-west-end-2026/london-box-office--shehrazade-zafar-arif.json",
     "the-pianist-off-west-end-2026/theatre-south-east--helena-featherstone.json",
     "ilford-boy-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
-    "martin-guerre-west-end-2026/broadway-baby--unknown.json"
+    "martin-guerre-west-end-2026/broadway-baby--unknown.json",
+    "dick-whittington-and-his-cat-off-west-end-2026/fairypoweredproductions--unknown.json",
+    "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+    "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
   ],
   "failed": [
     "matilda-the-musical-west-end-2021/ew--unknown.json",
@@ -228,7 +231,8 @@
       "roleplay-off-west-end-2026/west-end-best-friend--jeff-mostyn.json",
       "cirque-berserk-west-end-2026/london-box-office--shehrazade-zafar-arif.json",
       "the-pianist-off-west-end-2026/theatre-south-east--helena-featherstone.json",
-      "ilford-boy-off-west-end-2026/revstanstheatreblog--rightrevstan.json"
+      "ilford-boy-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
+      "dick-whittington-and-his-cat-off-west-end-2026/fairypoweredproductions--unknown.json"
     ],
     "amp": [],
     "browserbase": [
@@ -252,7 +256,8 @@
       "roleplay-off-west-end-2026/broadwayworld--cindy-marcolina.json"
     ],
     "archiveToday": [
-      "data/review-texts/white-rabbit-red-rabbit-west-end-2026/times-uk--anya-ryan.json"
+      "data/review-texts/white-rabbit-red-rabbit-west-end-2026/times-uk--anya-ryan.json",
+      "data/review-texts/the-jungle-book-west-end-2026/nytimes--unknown.json"
     ],
     "archive": [
       "the-little-match-girl-off-west-end-2026/standard--frankie-lister-fell.json",
@@ -267,11 +272,13 @@
       "oh-mary-west-end-2025/lbc--johnny-jenkins.json",
       "hadestown-west-end-2024/fairypoweredproductions--fairypoweredproductions.json",
       "witness-for-the-prosecution-off-west-end-2022/broadwayworld--emma-watkins.json",
-      "wicked-west-end-2021/standard--jessie-thompson.json"
+      "wicked-west-end-2021/standard--jessie-thompson.json",
+      "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+      "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json"
     ]
   },
   "startTime": "2026-12-06T18:53:37.959Z",
-  "lastProcessed": "martin-guerre-west-end-2026/broadway-baby--unknown.json",
+  "lastProcessed": "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
   "log": [
     {
       "t": "2026-12-06T18:56:30.698Z",
@@ -312,6 +319,17 @@
       "event": "bb-session",
       "session": "9f751036",
       "url": "https://broadwaybaby.com/shows/martin-guerre/839230"
+    },
+    {
+      "t": "2026-12-06T19:35:28.774Z",
+      "event": "bb-session",
+      "session": "76d3f07b",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-06T19:35:29.354Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
