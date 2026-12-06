@@ -535,3 +535,10 @@ test('BRO-8829: a family dip with combined recall also falling still fires; a de
   const dead = detectRecallRegression([...hist, wk('2026-07-01', 0, 0.9)]);
   assert.equal(dead.verdict, 'regressed', dead.reason);
 });
+
+test('BRO-8829: slow-drift on an arm whose latest value is 0 is dead, not a dip', () => {
+  const wk = (date, naive) => ({ date, families: { naive }, shows: 5, truthUrls: 50, familyYield: { naive: naive * 10 }, combinedRecall: 0.9 });
+  const hist = Array.from({ length: 12 }, (_, k) => wk(`2026-06-${10 + k}`, 0.4));
+  const r = detectRecallRegression([...hist, wk('2026-07-01', 0.3), wk('2026-07-08', 0)]);
+  assert.equal(r.verdict, 'regressed', r.reason);
+});

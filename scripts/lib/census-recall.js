@@ -518,7 +518,8 @@ function detectRecallRegression(entries, opts = {}) {
       && (combinedBase === null || combinedBase - latest.combinedRecall < cfg.combinedDropThreshold);
     if (combinedHolds) {
       for (const r of regressions.splice(0)) {
-        const dead = r.current === null || r.current <= cfg.collapseRecall;
+        const raw = (latest[r.level] || {})[r.arm];
+        const dead = r.current === null || typeof raw !== 'number' || raw <= cfg.collapseRecall;
         (dead || r.level !== 'families' ? regressions : dips).push(r);
       }
     }

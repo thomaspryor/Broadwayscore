@@ -490,6 +490,7 @@ async function main() {
       verdict: judgement.verdict,
       reason: judgement.reason,
       regressions: judgement.regressions,
+      dips: judgement.dips || [],
       comparedArms: judgement.comparedArms,
       trendEntries: entries.length,
       // The entry actually judged: when a same-day re-run lost to a stronger
