@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T01:42:06.004Z",
+  "generatedAt": "2026-12-06T03:11:00.455Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -119,6 +119,10 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
@@ -137,9 +141,13 @@
     {
       "outletId": "matineemouse",
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "londonpubtheatres",
+      "error": "Client network socket disconnected before secure TLS connection was established"
     }
   ],
-  "itemsScanned": 1052,
+  "itemsScanned": 1031,
   "matchedGaps": 7,
   "possibleGaps": 4,
   "gaps": [
