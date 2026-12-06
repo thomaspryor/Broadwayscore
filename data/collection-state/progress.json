@@ -27,7 +27,12 @@
     "eurotrash-off-west-end-2026/west-end-wilma--westendwilma.json",
     "nine-night-off-west-end-2026/islingtontribune--unknown.json",
     "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/londontheatredirect--michael-worsley.json",
-    "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/west-end-wilma--westendwilma.json"
+    "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/west-end-wilma--westendwilma.json",
+    "desire-under-the-elms-off-west-end-2026/islingtontribune--lucy-popescu.json",
+    "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
+    "desire-under-the-elms-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
+    "desire-under-the-elms-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
+    "desire-under-the-elms-off-west-end-2026/westminsterextra--unknown.json"
   ],
   "failed": [
     "red-2010/chicagotribune--chris-jones.json",
@@ -79,7 +84,9 @@
     "rodgers-hammersteins-cinderella-2013/stageandcinema--jonas-schwartz.json",
     "on-a-clear-day-you-can-see-forever-2011/vulture--jesse-green.json",
     "hamlet-2009/usatoday--elysa-gardner.json",
-    "the-little-mermaid-2008/nypost--clive-barnes.json"
+    "the-little-mermaid-2008/nypost--clive-barnes.json",
+    "the-jungle-book-west-end-2026/nytimes--unknown.json",
+    "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/telegraph--claire-allfree.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -109,7 +116,9 @@
       "eurotrash-off-west-end-2026/revstanstheatreblog--rightrevstan.json",
       "eurotrash-off-west-end-2026/west-end-wilma--westendwilma.json",
       "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/londontheatredirect--michael-worsley.json",
-      "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/west-end-wilma--westendwilma.json"
+      "a-homo-alone-2-yikes-we-did-it-again-off-west-end-2026/west-end-wilma--westendwilma.json",
+      "desire-under-the-elms-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
+      "desire-under-the-elms-off-west-end-2026/revstanstheatreblog--rightrevstan.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -124,10 +133,25 @@
       "data/review-texts/the-afronauts-west-end-2026/londonlivinglarge--unknown.json"
     ],
     "archive": [
-      "nine-night-off-west-end-2026/islingtontribune--unknown.json"
+      "nine-night-off-west-end-2026/islingtontribune--unknown.json",
+      "desire-under-the-elms-off-west-end-2026/islingtontribune--lucy-popescu.json",
+      "desire-under-the-elms-off-west-end-2026/islingtontribune--unknown.json",
+      "desire-under-the-elms-off-west-end-2026/westminsterextra--unknown.json"
     ]
   },
   "startTime": "2026-12-06T00:47:24.908Z",
-  "lastProcessed": "the-little-mermaid-2008/nypost--clive-barnes.json",
-  "log": []
+  "lastProcessed": "desire-under-the-elms-off-west-end-2026/westminsterextra--unknown.json",
+  "log": [
+    {
+      "t": "2026-12-06T01:52:03.472Z",
+      "event": "bb-session",
+      "session": "0e952343",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-06T01:52:03.850Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }
