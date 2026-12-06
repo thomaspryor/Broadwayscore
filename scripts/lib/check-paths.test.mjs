@@ -174,3 +174,22 @@ test('BRO-8555: the window --check-fails grade arms (finished weekly audit cards
     `${command} && echo passed`,
   ]) assert.equal(isSafeCheckCommand(refused), false, refused);
 });
+
+test('BRO-8763: the press-night verdict arms as an exact read-only form, nothing wider', () => {
+  const { isSafeCheckCommand } = require('./check-paths.js');
+  const { evaluateVerifiability } = require('./verify-gate.js');
+  const command = 'node scripts/press-night-record.js --show=imitation-of-life-off-broadway-2026 --night=2026-12-03 --check';
+  assert.equal(isSafeCheckCommand(command), true);
+  assert.equal(evaluateVerifiability(`VERIFY: ${command}`).cmd, command);
+  for (const refused of [
+    'node scripts/press-night-record.js --show=imitation-of-life-off-broadway-2026 --night=2026-12-03',
+    'node scripts/press-night-record.js --show=imitation-of-life-off-broadway-2026 --night=2026-12-03 --probe',
+    'node scripts/press-night-record.js --show=imitation-of-life-off-broadway-2026 --night=2026-12-03 --finalize',
+    'node scripts/press-night-record.js --show=imitation-of-life-off-broadway-2026 --check',
+    'node scripts/press-night-record.js --show=all --night=2026-12-03 --check',
+    'node scripts/press-night-record.js --show=a,b --night=2026-12-03 --check',
+    `${command} --dir=/tmp`,
+    `${command} --base=https://example.com`,
+    `${command} && echo passed`,
+  ]) assert.equal(isSafeCheckCommand(refused), false, refused);
+});

@@ -197,6 +197,11 @@ const SAFE_CHECK_FORMS = [
   // BRO-6751: read-only scheduler cadence check. Fix the population and 5% limit;
   // STALE is expected for weekly tiers and a looser threshold proves less.
   { re: /^node scripts\/slow-market-grade\.js --last-year --max-overdue-pct=5$/ },
+  // BRO-8763: the press-night verdict (exit 0 PASS or EMBARGO-LATER, 1 otherwise). --check returns
+  // before every probe/finalize/write branch of press-night-record.js; one show, one night, no other
+  // flag (no --dir/--base). Without it a press-night-miss card had no runnable check and a session
+  // invented scripts/audit-press-night-record.js, a name the generic audit- form would accept.
+  { re: new RegExp(`^node scripts/press-night-record\\.js --show=${SHOW_ID_RE} --night=\\d{4}-\\d{2}-\\d{2} --check$`) },
   // BRO-7568: a West End season backfill's acceptance (BRO-6503 had none it could file).
   // Read-only by its header: prints pass/fail per check, writes nothing; exit 1 on SEASON FAIL.
   { re: /^node scripts\/audit-we-historical-season\.js --season=\d{4}-\d{4}$/ },
