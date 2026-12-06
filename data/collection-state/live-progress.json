@@ -1,19 +1,48 @@
 {
-  "updatedAt": "2026-12-06T17:16:15.133Z",
-  "processed": 2,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-06T17:21:53.118Z",
+  "processed": 64,
+  "failed": 46,
+  "successRate": "58.2%",
   "tierBreakdown": {
-    "playwright": 2,
+    "playwright": 50,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 1,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 3,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "brightdata": 3,
+    "archiveToday": 6,
+    "archive": 9
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 3,
+  "recentActivity": [
+    {
+      "t": "2026-12-06T16:52:08.801Z",
+      "event": "bb-session",
+      "session": "2a472b3e",
+      "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
+    },
+    {
+      "t": "2026-12-06T16:52:08.942Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-06T16:52:45.722Z",
+      "event": "bb-session",
+      "session": "202c0b2b",
+      "url": "https://www.nytimes.com/2026/11/28/theater/jungle-book-national-theatre-indhu-ru"
+    },
+    {
+      "t": "2026-12-06T16:52:45.876Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-06T17:08:47.743Z",
+      "event": "bb-session",
+      "session": "8a1f247f",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=29318"
+    }
+  ]
 }
