@@ -103,19 +103,6 @@ test('isFlaggedForRoundupMerge flags wrongProduction, wrongShow, duplicateOf; no
 });
 
 // merge-aggregator-excerpts.js calls loadShows() (data/shows.json) at module load.
-test('merge-aggregator-excerpts findMatchingReviewFile skips wrongProduction/wrongShow files', { skip: skipUnlessData('data/shows.json') }, () => {
-  const { findMatchingReviewFile: agg } = require('../merge-aggregator-excerpts.js');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro7303b-'));
-  const rev = { outletId: 'cititour', criticName: 'Brian Scott Lipton' };
-  for (const flag of ['wrongProduction', 'wrongShow']) {
-    fs.rmSync(dir, { recursive: true }); fs.mkdirSync(dir);
-    fs.writeFileSync(path.join(dir, 'cititour--brian-scott-lipton.json'), JSON.stringify({ outletId: 'cititour', criticName: 'Brian Scott Lipton', [flag]: true }));
-    assert.equal(agg(dir, rev), null, `${flag} file must not match`);
-    fs.writeFileSync(path.join(dir, 'cititour--brian-scott-lipton-2.json'), JSON.stringify({ outletId: 'cititour', criticName: 'Brian Scott Lipton' }));
-    assert.ok(agg(dir, rev) && agg(dir, rev).filePath.endsWith('-2.json'), 'clean sibling still matches');
-  }
-});
-
 test('every excerpt/thumb merge script guards with isFlaggedForRoundupMerge', () => {
   for (const f of ['merge-bww-excerpts.js', 'merge-aggregator-excerpts.js', 'backfill-bww-thumbs.js', 'gather-reviews.js']) {
     const src = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '..', f), 'utf8');

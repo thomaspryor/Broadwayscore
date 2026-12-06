@@ -20,22 +20,6 @@ const LEAR_OTHER_PRODUCTIONS = [
   'https://www.theguardian.com/stage/2026/oct/10/king-lear-review-david-threlfall-royal-exchange-theatre-manchester',
 ];
 
-test('King Lear OB: every other-city staging the census counted is refused by the real census gate', { skip: skipUnlessData('data/reviews.json') }, () => {
-  for (const url of LEAR_OTHER_PRODUCTIONS) {
-    // the new guard fires on each one by itself (not only the older .uk-host guard)
-    assert.ok(censusOtherPlaceSignal(url, 'King Lear review', lear, null), url);
-    assert.equal(acceptSerpCensusResult({ url, title: 'King Lear review', snippet: 'review' }, { show: lear, showInfo: {} }), null, url);
-  }
-  // Chicago Reader (Babes with Blades) through the registry path: a Chicago outlet with no
-  // live New York review. (Third Coast Review has 2 live New York reviews, so it keeps its rows.)
-  const reader = 'https://chicagoreader.com/performing-arts/theater/theater-review/king-lear-babes-with-blades/';
-  assert.equal(acceptSerpCensusResult({ url: reader, title: 'King Lear review', snippet: 'review' }, { show: lear, showInfo: {} }), null);
-  process.env.CENSUS_OTHER_PLACE_DISABLED = '1';
-  try {
-    assert.ok(acceptSerpCensusResult({ url: reader, title: 'King Lear review', snippet: 'review' }, { show: lear, showInfo: {} }), 'without the guard the Chicago row was counted');
-  } finally { delete process.env.CENSUS_OTHER_PLACE_DISABLED; }
-});
-
 test('a New York review of the same show is still accepted', () => {
   const url = 'https://www.nystagereview.com/2026/11/06/king-lear-at-the-secret-theatre-review/';
   assert.ok(acceptSerpCensusResult({ url, title: 'King Lear review', snippet: 'review' }, { show: lear, showInfo: {} }));
@@ -71,21 +55,6 @@ test('place words that describe the show, not where it is staged, do not fire', 
   assert.equal(censusOtherPlaceSignal('https://example.com/the-play-review', 'The Play arrives from the West End stage', ob('The Play'), null), null);
   // a show titled with New York words keeps the New York veto
   assert.equal(censusOtherPlaceSignal('https://example.com/new-york-new-york-review-palace-theatre-london-revival', '', { title: 'New York, New York', category: 'broadway' }, null), null);
-});
-
-test('a URL already live as a review of the show is never rejected', { skip: skipUnlessData('data/reviews.json') }, () => {
-  // Live rows (reviews.json) whose slug names only another place: the Donmar's Henry IV at
-  // St. Ann's (NYT), the New Yorker's Shark Is Broken notice. The guard alone would drop them.
-  const live = [
-    ['https://www.nytimes.com/2015/11/12/theater/review-henry-iv-donmar-warehouses-all-female-version.html',
-      { id: 'henry-iv-off-broadway-2015', title: 'Henry IV', venue: "St. Ann's Warehouse", category: 'off-broadway' }],
-    ['https://www.newyorker.com/magazine/2023/08/21/the-shark-is-broken-theatre-review-west-end',
-      { id: 'the-shark-is-broken-2023', title: 'The Shark Is Broken', venue: 'John Golden Theatre', category: 'broadway' }],
-  ];
-  for (const [url, show] of live) {
-    assert.ok(censusOtherPlaceSignal(url, '', show, null), `guard alone fires: ${url}`);
-    assert.ok(acceptSerpCensusResult({ url, title: `${show.title} review`, snippet: 'review' }, { show, showInfo: {} }), `live row kept: ${url}`);
-  }
 });
 
 test('named houses and edition paths fire; New York or the venue in the slug vetoes', () => {

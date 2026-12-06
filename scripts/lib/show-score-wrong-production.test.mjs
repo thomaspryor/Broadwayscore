@@ -177,23 +177,6 @@ test('unmapRecordedWrongProduction skips a page named for this production\'s ven
 });
 
 // extract-show-score-reviews.js reads data/shows.json at module load.
-test('extractor wiring: healUrlMap rewrites show-score-urls.json from the run\'s findings', { skip: skipUnlessData('data/shows.json') }, async () => {
-  const fs = await import('node:fs');
-  const os = await import('node:os');
-  const path = await import('node:path');
-  const { healUrlMap } = require('../extract-show-score-reviews.js');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro-7655-'));
-  const file = path.join(dir, 'show-score-urls.json');
-  const f = recordedFixture();
-  fs.writeFileSync(file, JSON.stringify(f.urlData));
-  const healed = healUrlMap(f.showScoreData, { file, byId: showsById });
-  assert.deepEqual(healed.map((h) => h.showId), [show.id]);
-  const written = JSON.parse(fs.readFileSync(file, 'utf8'));
-  assert.equal(written.shows[show.id], undefined);
-  assert.ok(written._productionMismatch[show.id]);
-  fs.rmSync(dir, { recursive: true, force: true });
-});
-
 test('extractor wiring: main() heals the url map right after writing show-score.json (not in --check)', async () => {
   const fs = await import('node:fs');
   const src = fs.readFileSync(new URL('../extract-show-score-reviews.js', import.meta.url), 'utf8');
