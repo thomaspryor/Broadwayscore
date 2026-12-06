@@ -91,7 +91,7 @@ test('the memory fix card is Mac-only and verified by the real report, not a row
     memoryConflicts: { openPaths: ['_conflicts/topic.cloud-conflict-x.md'], settleError: null } });
   const notes = buildCardNotes(row);
   assert.match(notes, /^MAC-ONLY: /);
-  assert.match(notes, /`node --test scripts\/verify-memory-conflicts-cleared\.test\.mjs` passes/);
+  assert.match(notes, /`node --test scripts\/verify-memory-copies-settled\.test\.mjs` passes/);
   assert.doesNotMatch(notes, /check-health-row-absent/);
   const { hasMacOnlyLine } = require('./mac-only-marker.js');
   assert.ok(hasMacOnlyLine(notes));

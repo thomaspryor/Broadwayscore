@@ -88,6 +88,7 @@ const EXEMPT_NEVER_CI = {
   'scripts/verify-bro-7531-recheck.test.mjs': 'BRO-7531',
   // BRO-7228 RECHECK-AFTER probe: live memory-conflict report, skipped until 2026-11-11.
   'scripts/verify-memory-conflicts-cleared.test.mjs': 'BRO-7228',
+  'scripts/verify-memory-copies-settled.test.mjs': 'BRO-8840',
   // BRO-7082 RECHECK-AFTER probe: live opening-grades file, skipped until 2026-11-09.
   'scripts/verify-opening-grades-live.test.mjs': 'BRO-7082',
   // BRO-7040 RECHECK-AFTER probe: live health snapshot, skipped until 2026-11-08.

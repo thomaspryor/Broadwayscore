@@ -1809,7 +1809,7 @@ function localRollupIssues({ health, freshnessCount = 0, stuckCount = 0, freshne
     out.push({ name: ROLLUP_ROW_NAMES.memory,
       // Not a health-check row, so the default row-absent check would pass at
       // once; this one reads the Mac's committed report.
-      verifyCmd: 'node --test scripts/verify-memory-conflicts-cleared.test.mjs',
+      verifyCmd: 'node --test scripts/verify-memory-copies-settled.test.mjs',
       macOnly: 'saved memory copies live in the local Claude memory dir on the Mac',
       message: `Needs a session on the owner's Mac (files live in the local Claude memory dir, not the repo). `
         + (memPaths.length ? `${memPaths.length} saved copy(ies) differ from their memo: ${memPaths.slice(0, 5).join(', ')}. For each, merge any new facts into the memo, then move the copy to _conflicts/_resolved/. ` : '')
