@@ -15,6 +15,7 @@
  *   node scripts/audit-aggregator-coverage.js --verbose        # Print every show
  */
 
+const { zeroListedFlag } = require('./lib/aggregator-coverage-flags');
 const { isReviewTextFile } = require('./lib/review-text-sidecars');
 const fs = require('fs');
 const path = require('path');
@@ -388,11 +389,9 @@ function main() {
           flags.push(`${key}-over-${Math.abs(gap)}`);
         }
 
-        // Zero critics listed in the archive while we hold 6+ reviews: either a stale snapshot or a
-        // wrong page. This heuristic cannot tell which (BRO-7381: The Ripple was stale), so say so.
-        if (data.reviewCount === 0 && local.total > 5) {
-          flags.push(`${key}-zero-critics-listed-stale-or-wrong-page`);
-        }
+        // Zero critics listed while we hold 6+ reviews (aggregator-coverage-flags.js).
+        const zeroFlag = zeroListedFlag(key, data, local.total);
+        if (zeroFlag) flags.push(zeroFlag);
       } else if (data.error === 'wrong-show') {
         // Archive exists but is another show's page: not "never searched".
         flags.push(`${key}-wrong-show`);
