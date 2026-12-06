@@ -91,7 +91,9 @@ async function main() {
     console.log('  -> using installed Google Chrome (channel: chrome)');
   } catch {
     console.log('  -> real Chrome unavailable; falling back to bundled chromium');
-    context = await chromium.launchPersistentContext(PROFILE_DIR, launchOpts);
+    const pw = require('./lib/playwright-exe'); // BRO-8841: install a missing pinned build on the Mac, cloud binary fallback
+    pw.ensureBundledChromium(chromium);
+    context = await chromium.launchPersistentContext(PROFILE_DIR, { ...launchOpts, ...pw.launchExtras(chromium) });
   }
 
   await context.addCookies(cookies.map(c => ({
