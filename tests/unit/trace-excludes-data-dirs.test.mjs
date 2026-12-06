@@ -195,6 +195,10 @@ test('the detect-route trace never reaches the dispatch/runner layer', async (t)
     base: ROOT,
     processCwd: ROOT,
     ignore: ['node_modules/**', 'data/**', 'public/data/**'],
+    // Code graph only: with file-reference analysis on, NFT stats/reads the untracked
+    // data/ trees named in path expressions, which would make this blocking test a
+    // live-data test (live-data-lane floor). Requires (computed ones too) still resolve.
+    analysis: { computeFileReferences: false, emitGlobs: false },
     cache: { fileCache: new Map(heavy.map(h => [join(ROOT, h), ''])) },
   });
   assert.ok(fileList.has('scripts/lib/review-write-guard.js'), 'trace returned nothing; the oracle is broken');
