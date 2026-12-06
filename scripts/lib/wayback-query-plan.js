@@ -8,6 +8,7 @@
  */
 const PREFIX_QUERY_MS = 60000;
 const PREFIX_QUERIES_PER_REVIEW = 3;
+const MAIN_PREFIX_QUERIES = 3;
 const PACING_ALLOWANCE_MS = 60000;
 /** Method budget: 3 prefix queries x 60s + pacing. */
 const WAYBACK_BUDGET_MS = PREFIX_QUERIES_PER_REVIEW * PREFIX_QUERY_MS + PACING_ALLOWANCE_MS;
@@ -49,4 +50,4 @@ function queryShareMs(remainingMs, queriesLeft) {
   return Math.max(0, Math.floor(remainingMs / Math.max(1, queriesLeft)));
 }
 
-module.exports = { PREFIX_QUERY_MS, WAYBACK_BUDGET_MS, EXACT_LOOKUPS_PER_REVIEW, isPrefixQuery, queryTarget, queryHost, boundPrefixQuery, exactLookupQueries, queryShareMs };
+module.exports = { MAIN_PREFIX_QUERIES, PREFIX_QUERIES_PER_REVIEW, PREFIX_QUERY_MS, WAYBACK_BUDGET_MS, EXACT_LOOKUPS_PER_REVIEW, isPrefixQuery, queryTarget, queryHost, boundPrefixQuery, exactLookupQueries, queryShareMs };

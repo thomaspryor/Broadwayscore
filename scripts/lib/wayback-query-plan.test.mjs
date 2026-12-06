@@ -94,3 +94,11 @@ test('a later review on an already-refused host reads as an error (open), not no
   const r = await UF.runMethod('WAYBACK_CDX', mk(), deps);
   assert.ok(r.error && /prefix_403/.test(r.error));
 });
+
+test('a review never runs more than 3 prefix queries', async () => {
+  const seen = [];
+  const deps = { ...noPace, indexBreaker: {}, prefixRefusedHosts: new Set(), fetchText: async (q) => { seen.push(q); return ''; } };
+  const p = { hosts: ['variety.com'], prefixes: ['a', 'b', 'c', 'd', 'e'].map((x) => `variety.com/2019/${x}`), datePath: null };
+  await UF.runMethod('WAYBACK_CDX', mk({ profile: p, titleDirs: ['variety.com/{year}/legit/reviews/', 'variety.com/reviews/'] }), deps);
+  assert.ok(seen.length <= 3 && seen.length >= 1, `ran ${seen.length}`);
+});

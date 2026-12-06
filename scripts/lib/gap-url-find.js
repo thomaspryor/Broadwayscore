@@ -457,8 +457,9 @@ async function runMethod(method, ctx, deps = defaultDeps()) {
       const stages = [];
       if (method === 'WAYBACK_CDX') {
         const y = Number(w ? w.anchor.slice(0, 4) : (String(review.showId).match(/(\d{4})$/) || [])[1]);
-        if (ctx.titleDirs && ctx.titleDirs.length && y) stages.push(titleStartQueries({ dirs: ctx.titleDirs, title, years: [y, y + 1] }));
-        if (w) stages.push(waybackQueries({ profile, title, window: w }));
+        // BRO-8827: at most 3 prefix queries a review (each is ~40s and a 503 starts a doubling shared backoff): the dated section/date queries first.
+        if (w) stages.push(waybackQueries({ profile, title, window: w }).slice(0, WQ.MAIN_PREFIX_QUERIES));
+        if (ctx.titleDirs && ctx.titleDirs.length && y) stages.push(titleStartQueries({ dirs: ctx.titleDirs, title, years: [y, y + 1] }).slice(0, WQ.PREFIX_QUERIES_PER_REVIEW - Math.min(WQ.MAIN_PREFIX_QUERIES, w ? waybackQueries({ profile, title, window: w }).length : 0)));
       } else if (w) stages.push(commonCrawlQueries({ profile, title, window: w }));
       if (!stages.length) { res.tried.push('no date to anchor the search'); return res; }
       let errors = 0; let ran = 0; let breakerErr = null; let indexStop = false;
