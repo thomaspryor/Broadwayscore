@@ -1,51 +1,5 @@
 [
   {
-    "startedAt": "2026-12-04T18:29:34.428Z",
-    "completedAt": "2026-12-04T18:29:59.941Z",
-    "totalReviews": 5,
-    "processed": 5,
-    "skipped": 0,
-    "errors": 0,
-    "tokensUsed": {
-      "input": 13964,
-      "output": 1104,
-      "cacheRead": 0,
-      "cacheWrite": 0,
-      "total": 15068
-    },
-    "costUsd": 0.0260865,
-    "runId": "47396726925",
-    "source": "comparative-rescore",
-    "errorDetails": [],
-    "logKeepsSince": "2026-12-03T00:00:00.000Z"
-  },
-  {
-    "startedAt": "2026-12-04T19:43:45.741Z",
-    "completedAt": "2026-12-04T19:44:13.772Z",
-    "totalReviews": 17,
-    "processed": 90,
-    "skipped": 13,
-    "errors": 1,
-    "tokensUsed": {
-      "input": 596654,
-      "output": 28965,
-      "cacheRead": 357858,
-      "cacheWrite": 15126,
-      "total": 1487399
-    },
-    "costUsd": 1.1161405000000002,
-    "runId": "47410679668",
-    "source": "index",
-    "errorDetails": [
-      {
-        "showId": "jersey-boys-2005",
-        "outletId": "nytimes",
-        "error": "resume_input_hash_mismatch"
-      }
-    ],
-    "logKeepsSince": "2026-12-03T00:00:00.000Z"
-  },
-  {
     "startedAt": "2026-12-04T19:49:11.475Z",
     "completedAt": "2026-12-04T19:49:11.480Z",
     "totalReviews": 0,
@@ -329101,6 +329055,46 @@
     },
     "costUsd": 0,
     "runId": "47588350317",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-05T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-06T02:34:43.999Z",
+    "completedAt": "2026-12-06T02:34:49.254Z",
+    "totalReviews": 8,
+    "processed": 1,
+    "skipped": 7,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 6652,
+      "output": 348,
+      "cacheRead": 0,
+      "cacheWrite": 3807,
+      "total": 16055
+    },
+    "costUsd": 0.02556385,
+    "runId": "47598654809",
+    "source": "index",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-05T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-06T02:39:46.839Z",
+    "completedAt": "2026-12-06T02:39:46.870Z",
+    "totalReviews": 0,
+    "processed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 0
+    },
+    "costUsd": 0,
+    "runId": "47598654809",
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-05T00:00:00.000Z"
