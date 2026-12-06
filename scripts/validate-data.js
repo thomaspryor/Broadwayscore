@@ -1078,7 +1078,7 @@ function validateDates(shows) {
     // match is lower-confidence (placeholder/announced previews can coincide) → WARNING.
     const sameTitleSibs = (sameTitleGroups.get(normTitle(show.title)) || []).filter(o => o.id !== show.id);
     const inherited = inheritedDateFromSibling(show, sameTitleSibs);
-    if (inherited && inherited.field === 'openingDate') {
+    if (inherited && inherited.field === 'openingDate' && !inherited.crossRegion) {
       // siblingId is parenthesized (not bare prose) so validation-setdiff.js's
       // discovery-commit-gate attribution can extract it — this error can name
       // a candidate this run touched (the sibling) while show.id itself is a

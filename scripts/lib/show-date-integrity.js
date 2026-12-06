@@ -83,6 +83,16 @@ function longPreviewGap(show, opts = {}) {
   return excessivePreviewGap(show, { maxGapDays: warnGapDays });
 }
 
+/** Rough market of a row: uk | au | us, or unknown for a regional row with no city (compared strictly). */
+function marketRegion(show) {
+  const cat = show && show.category;
+  const city = show && show.city ? String(show.city) : '';
+  if (cat === 'west-end' || cat === 'off-west-end' || /-uk$/.test(city)) return 'uk';
+  if (/-au$/.test(city)) return 'au';
+  if (cat === 'regional' && !city) return 'unknown';
+  return 'us';
+}
+
 /**
  * HARD signal: this show's openingDate (or previewsStartDate) is byte-identical to a
  * DIFFERENT same-title production's. Distinct productions never share an opening night, so
@@ -98,8 +108,13 @@ function inheritedDateFromSibling(show, sameTitleSiblings) {
     // BRO-8456: a tour umbrella opens when its first leg opens, so an umbrella and its own
     // leg legitimately share the date. Only that parent/child pair is exempt.
     if (sib.tourParent === show.id || show.tourParent === sib.id) continue;
-    if (show.openingDate && sib.openingDate === show.openingDate) return { field: 'openingDate', siblingId: sib.id };
-    if (show.previewsStartDate && sib.previewsStartDate === show.previewsStartDate) return { field: 'previewsStartDate', siblingId: sib.id };
+    // BRO-8450: a regional row's opening is its earliest review date, so it can coincide with a
+    // namesake in another known region by chance. That pair is reported as crossRegion (a warning,
+    // not the hard error); Broadway vs West End and unknown-region rows stay hard errors.
+    const ra = marketRegion(sib), rb = marketRegion(show);
+    const crossRegion = (show.category === 'regional' || sib.category === 'regional') && ra !== rb && ra !== 'unknown' && rb !== 'unknown';
+    if (show.openingDate && sib.openingDate === show.openingDate) return { field: 'openingDate', siblingId: sib.id, crossRegion };
+    if (show.previewsStartDate && sib.previewsStartDate === show.previewsStartDate) return { field: 'previewsStartDate', siblingId: sib.id, crossRegion };
   }
   return null;
 }
@@ -161,4 +176,4 @@ function vetoBrokenDateChanges(show, changes, source) {
   return { changes: [], vetoed };
 }
 
-module.exports = { previewsAfterOpening, excessivePreviewGap, changesBreakDateIntegrity, vetoBrokenDateChanges, longPreviewGap, inheritedDateFromSibling, suspiciousInheritedYear, normTitle, DATE_CHECKED_STATUSES };
+module.exports = { marketRegion, previewsAfterOpening, excessivePreviewGap, changesBreakDateIntegrity, vetoBrokenDateChanges, longPreviewGap, inheritedDateFromSibling, suspiciousInheritedYear, normTitle, DATE_CHECKED_STATUSES };

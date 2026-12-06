@@ -153,3 +153,17 @@ test('a tour umbrella and its own leg may share an openingDate; unrelated namesa
   const other = { id: 'pa-other', openingDate: '2025-10-16' };
   assert.ok(inheritedDateFromSibling(leg, [other]), 'a non-parent namesake still errors');
 });
+
+test('inheritedDateFromSibling: regional vs another known region is crossRegion (soft), others stay hard (BRO-8450)', () => {
+  const wend = { id: 'a-west-end-2026', category: 'west-end', openingDate: '2026-11-24' };
+  const chi = { id: 'a-regional-2026', category: 'regional', city: 'chicago-il', openingDate: '2026-11-24' };
+  assert.equal(inheritedDateFromSibling(chi, [wend]).crossRegion, true);
+  assert.equal(inheritedDateFromSibling(wend, [chi]).crossRegion, true);
+  const bway = { id: 'b-2026', category: 'broadway', openingDate: '2026-11-24' };
+  assert.equal(inheritedDateFromSibling(wend, [bway]).crossRegion, false);
+  assert.equal(inheritedDateFromSibling(chi, [bway]).crossRegion, false);
+  const nocity = { id: 'c-regional-2026', category: 'regional', openingDate: '2026-11-24' };
+  assert.equal(inheritedDateFromSibling(nocity, [wend]).crossRegion, false);
+  const uk = { id: 'd-regional-2026', category: 'regional', city: 'manchester-uk', previewsStartDate: '2026-11-01' };
+  assert.deepEqual(inheritedDateFromSibling(uk, [{ id: 'd-2026', category: 'broadway', previewsStartDate: '2026-11-01' }]), { field: 'previewsStartDate', siblingId: 'd-2026', crossRegion: true });
+});
