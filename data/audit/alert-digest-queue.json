@@ -194,5 +194,47 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-06T13:10:46.807Z"
+  },
+  {
+    "conditionKey": "corpus-drift:aggregator-archive-integrity",
+    "title": "Corpus drift: cached aggregator HTML whose <title> mismatches its filename showId (baseline-diff) (still open — BRO-4795)",
+    "description": "Still firing after 67 notifications since it was filed. Tracked at BRO-4795.\n\ncheck-corpus-drift.js audit \"aggregator-archive-integrity\" (node scripts/audit-aggregator-archive-integrity.js --strict) has been drifting. Latest output:\n\nAggregator-archive integrity:\n  Scanned: 7617 files\n  Skipped (no show in shows.json): 252\n  Bad: 30\n\n❌ NEW bad archives (5):\n   - bww-reviews/cinderella-buttons-undone-off-west-end-2026\n   - bww-reviews/for-colored-girls-who-have-considered-suicide-when-the-rainbow-is-enuf-off-west-end-2026\n   - bww-reviews/the-prime-of-miss-jean-brodie-royal-lyceum-regional-2026\n   - bww-reviews/topdog-underdog-regional-2026\n   - bww-roundups/hamlet-off-broadway-2026\n\nEach represents a cached aggregator HTML file whose page title\ndoes not match the showId in the filename — i.e., poisoned cache.\n\nRemediate by re-fetching or quarantining the file, then re-running\nthe audit. To accept these intentionally, run --update-baseline.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-4795",
+    "fields": [],
+    "queuedAt": "2026-12-06T13:25:03.044Z"
+  },
+  {
+    "conditionKey": "corpus-drift:outlet-identity-hygiene",
+    "title": "Corpus drift: live reviews on look-alike/blocked hosts, look-alike registry aliases, or undecided provisional outlets (still open — BRO-5823)",
+    "description": "Still firing after 58 notifications since it was filed. Tracked at BRO-5823.\n\ncheck-corpus-drift.js audit \"outlet-identity-hygiene\" (node scripts/audit-outlet-identity-hygiene.js --strict) has been drifting. Latest output:\n\nlive reviews scanned: 55126\nlive reviews on look-alike/blocked host: 3\n  motown-the-musical-2013 deadline https://www.deadlinedetroit.com/articles/4500/motown [lookalike:deadline.com]\n  spamalot-tour-2025 marquee https://marqueebymarquis.com/2026/05/spamalot-musical-at-fox-theater-review/ [lookalike:marquee.tv]\n  the-outsiders-tour-2025 marquee https://marqueebymarquis.com/2026/01/the-outsiders-musical-at-fox-theater-review/ [lookalike:marquee.tv]\nregistry aliases naming a look-alike host: 0\nlive reviews with unregistered outlet: 2 outlet(s)\ncorpus files scanned: 87662; provisional outlets without a decision: 2\n  thebuffalohive (1) e.g. kimberly-akimbo-tour-2024/thebuffalohive--anna-gagliano.json\n  marciesandsrealtor (1) e.g. the-outsiders-tour-2025/marciesandsrealtor--drew-sitton.json\nPROBLEMS: 7",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-5823",
+    "fields": [],
+    "queuedAt": "2026-12-06T13:25:03.682Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 24 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +18 more). Checked 2026-12-06.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-06T13:25:04.091Z"
   }
 ]

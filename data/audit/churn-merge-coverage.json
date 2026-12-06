@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-06T07:50:55.065Z",
+    "generatedAt": "2026-12-06T13:20:10.961Z",
     "windowDays": 3,
     "minChurn": 30,
     "degraded": false,
@@ -9,88 +9,88 @@
   "summary": {
     "minChurn": 30,
     "flaggedCount": 9,
-    "exemptCount": 25,
-    "coveredCount": 44,
-    "highChurnTracked": 78
+    "exemptCount": 23,
+    "coveredCount": 42,
+    "highChurnTracked": 74
   },
   "flagged": [
     {
-      "path": "data/audit/rebuild-url-wipe-holds.json",
-      "churn": 115
-    },
-    {
       "path": "data/audit/simulated-opening-night.json",
-      "churn": 100
+      "churn": 98
     },
     {
-      "path": "data/audit/serp-session-ledger.json",
-      "churn": 52
-    },
-    {
-      "path": "data/show-score-candidates.json",
-      "churn": 48
-    },
-    {
-      "path": "data/audit/outlet-feed-reconcile.json",
-      "churn": 45
+      "path": "data/audit/rebuild-url-wipe-holds.json",
+      "churn": 88
     },
     {
       "path": "data/audit/reddit-post-drafts.json",
-      "churn": 40
+      "churn": 47
+    },
+    {
+      "path": "data/audit/outlet-feed-reconcile.json",
+      "churn": 46
+    },
+    {
+      "path": "data/show-score-candidates.json",
+      "churn": 45
+    },
+    {
+      "path": "data/audit/serp-session-ledger.json",
+      "churn": 44
     },
     {
       "path": "data/nyt-critics-picks.json",
-      "churn": 36
+      "churn": 35
     },
     {
       "path": "data/audit/nyt-spotlight-check.json",
-      "churn": 33
+      "churn": 32
     },
     {
       "path": "data/audit/outlet-feed-health.json",
-      "churn": 31
+      "churn": 32
     }
   ],
   "exempt": [
     {
       "path": "data/audit/alert-ledger.json",
-      "churn": 370
+      "churn": 367
     },
     {
       "path": "data/llm-scoring-runs.json",
-      "churn": 338
+      "churn": 323
     },
     {
       "path": "public/data/admin/critic-coverage.json",
-      "churn": 254
+      "churn": 248
     },
     {
       "path": "public/data/admin/locks.json",
-      "churn": 254
+      "churn": 248
     },
     {
       "path": "public/data/mobile-shows.json",
-      "churn": 254
+      "churn": 248
     },
     {
       "path": "public/data/stats-reviews.json",
-      "churn": 146
-    },
-    {
-      "path": "data/audit/alert-digest-queue.json",
       "churn": 143
     },
     {
+      "path": "data/audit/alert-digest-queue.json",
+      "churn": 142
+    },
+    {
       "path": "public/opening-night-status.json",
-      "churn": 116
+      "churn": 115
     },
     {
       "path": "public/data/shows/jack-and-the-beanstalk-off-west-end-2026.json",
-      "churn": 70
+      "churn": 67
     },
     {
-      "path": "public/data/shows/fourteen-again-off-west-end-2026.json",
-      "churn": 49
+      "path": "public/data/shows/global-majority-off-west-end-2026.json",
+      "churn": 50
     },
     {
       "path": "public/data/shows/inter-alia-2026.json",
@@ -101,142 +101,134 @@
       "churn": 48
     },
     {
-      "path": "public/data/shows/global-majority-off-west-end-2026.json",
-      "churn": 47
+      "path": "data/audit/t1-outlet-breaker.json",
+      "churn": 46
+    },
+    {
+      "path": "data/audit/we-gate-proving.json",
+      "churn": 46
     },
     {
       "path": "public/data/shows/cinderella-buttons-undone-off-west-end-2026.json",
       "churn": 46
     },
     {
-      "path": "data/audit/t1-outlet-breaker.json",
-      "churn": 45
-    },
-    {
-      "path": "data/audit/we-gate-proving.json",
-      "churn": 45
+      "path": "public/data/shows/fourteen-again-off-west-end-2026.json",
+      "churn": 40
     },
     {
       "path": "public/data/shows/much-ado-about-nothing-2026.json",
-      "churn": 41
+      "churn": 40
     },
     {
       "path": "public/data/shows/the-jungle-book-west-end-2026.json",
-      "churn": 36
+      "churn": 37
+    },
+    {
+      "path": "public/data/shows/the-little-match-girl-off-west-end-2026.json",
+      "churn": 37
+    },
+    {
+      "path": "data/show-score-urls.json",
+      "churn": 35
     },
     {
       "path": "public/data/shows/the-afronauts-west-end-2026.json",
       "churn": 35
     },
     {
-      "path": "data/show-score-urls.json",
-      "churn": 34
-    },
-    {
       "path": "public/data/shows/a-kidman-carol-off-broadway-2026.json",
-      "churn": 34
-    },
-    {
-      "path": "public/data/shows/the-little-match-girl-off-west-end-2026.json",
-      "churn": 32
-    },
-    {
-      "path": "public/data/shows/downstate-2026.json",
-      "churn": 30
+      "churn": 33
     },
     {
       "path": "public/data/shows/lear-off-west-end-2026.json",
-      "churn": 30
-    },
-    {
-      "path": "public/data/shows/saigon-off-broadway-2026.json",
-      "churn": 30
+      "churn": 31
     }
   ],
   "covered": [
     {
       "path": "data/audit/scraper-spend-ledger.jsonl",
-      "churn": 856,
+      "churn": 805,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/gemini-usage-ledger.jsonl",
-      "churn": 652,
+      "churn": 630,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/stage-latency.jsonl",
-      "churn": 623,
+      "churn": 607,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/deploy-watermark.json",
-      "churn": 521,
+      "churn": 506,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/needs-human-review.json",
-      "churn": 439,
+      "churn": 424,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/rebuild-score-drift.json",
-      "churn": 439,
+      "churn": 424,
       "mergeAttr": "ours"
     },
     {
       "path": "data/collection-state/scoring-progress.json",
-      "churn": 354,
+      "churn": 338,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/cross-show-fingerprint-collisions.json",
-      "churn": 323,
+      "churn": 309,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/opening-night-completeness-state.json",
-      "churn": 316,
+      "churn": 307,
       "mergeAttr": "ours"
     },
     {
       "path": "data/collection-state/live-progress.json",
-      "churn": 249,
+      "churn": 250,
       "mergeAttr": "ours"
     },
     {
       "path": "data/collection-state/progress.json",
-      "churn": 244,
+      "churn": 241,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/landings.jsonl",
-      "churn": 209,
+      "churn": 205,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/exclusion-daily-totals.json",
-      "churn": 191,
+      "churn": 178,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/verify-all-scored-state.json",
-      "churn": 138,
-      "mergeAttr": "ours"
-    },
-    {
-      "path": "data/audit/pipeline-health/rebuild-reviews.last-success",
-      "churn": 116,
-      "mergeAttr": "ours"
-    },
-    {
-      "path": "data/audit/tour-sweep.json",
-      "churn": 116,
+      "churn": 133,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/pipeline-health/collect-review-texts.last-success",
-      "churn": 111,
+      "churn": 119,
+      "mergeAttr": "ours"
+    },
+    {
+      "path": "data/audit/pipeline-health/rebuild-reviews.last-success",
+      "churn": 115,
+      "mergeAttr": "ours"
+    },
+    {
+      "path": "data/audit/tour-sweep.json",
+      "churn": 115,
       "mergeAttr": "ours"
     },
     {
@@ -246,18 +238,18 @@
     },
     {
       "path": "data/collection-state/browserbase-usage.json",
-      "churn": 93,
+      "churn": 86,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/poller-backoff/to-the-playground-off-broadway-2026.json",
-      "churn": 67,
+      "churn": 72,
       "mergeAttr": "ours"
     },
     {
-      "path": "data/audit/poller-backoff/imitation-of-life-off-broadway-2026.json",
-      "churn": 66,
-      "mergeAttr": "ours"
+      "path": "data/audit/bww-roundup-miss-ledger.jsonl",
+      "churn": 67,
+      "mergeAttr": "union"
     },
     {
       "path": "data/audit/url-mismatch-suspects.json",
@@ -265,112 +257,102 @@
       "mergeAttr": "ours"
     },
     {
-      "path": "data/audit/bww-roundup-miss-ledger.jsonl",
-      "churn": 60,
-      "mergeAttr": "union"
-    },
-    {
-      "path": "data/audit/poller-backoff/jack-and-the-beanstalk-off-west-end-2026.json",
-      "churn": 56,
-      "mergeAttr": "ours"
-    },
-    {
-      "path": "data/audit/poller-backoff/kilgallen-off-broadway-2026.json",
-      "churn": 50,
-      "mergeAttr": "ours"
-    },
-    {
-      "path": "data/audit/session-retro.jsonl",
-      "churn": 47,
-      "mergeAttr": "union"
-    },
-    {
-      "path": "data/audit/autoclear-shadow-report.json",
-      "churn": 45,
-      "mergeAttr": "ours"
-    },
-    {
-      "path": "data/audit/coverage-digest-snapshot.json",
-      "churn": 45,
-      "mergeAttr": "ours"
-    },
-    {
-      "path": "data/audit/deployed-coverage-diff.json",
-      "churn": 45,
-      "mergeAttr": "ours"
-    },
-    {
-      "path": "data/audit/gap-audit-checkpoint.json",
-      "churn": 45,
+      "path": "data/audit/poller-backoff/imitation-of-life-off-broadway-2026.json",
+      "churn": 61,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/gap-recovery-attempts.jsonl",
-      "churn": 45,
+      "churn": 56,
       "mergeAttr": "union"
     },
     {
-      "path": "data/audit/poller-backoff/annie-off-broadway-2026.json",
-      "churn": 45,
+      "path": "data/audit/poller-backoff/jack-and-the-beanstalk-off-west-end-2026.json",
+      "churn": 53,
       "mergeAttr": "ours"
     },
     {
-      "path": "data/audit/poller-backoff/diana-the-untold-and-untrue-story-off-broadway-2026.json",
-      "churn": 45,
+      "path": "data/audit/poller-backoff/annie-off-broadway-2026.json",
+      "churn": 50,
       "mergeAttr": "ours"
+    },
+    {
+      "path": "data/audit/autoclear-shadow-report.json",
+      "churn": 46,
+      "mergeAttr": "ours"
+    },
+    {
+      "path": "data/audit/coverage-digest-snapshot.json",
+      "churn": 46,
+      "mergeAttr": "ours"
+    },
+    {
+      "path": "data/audit/deployed-coverage-diff.json",
+      "churn": 46,
+      "mergeAttr": "ours"
+    },
+    {
+      "path": "data/audit/gap-audit-checkpoint.json",
+      "churn": 46,
+      "mergeAttr": "ours"
+    },
+    {
+      "path": "data/audit/session-retro.jsonl",
+      "churn": 46,
+      "mergeAttr": "union"
     },
     {
       "path": "data/audit/show-review-gap.json",
-      "churn": 45,
+      "churn": 46,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/t1-coverage-signals.json",
-      "churn": 45,
+      "churn": 46,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/t1-coverage-stats.json",
-      "churn": 45,
+      "churn": 46,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/t1-silent-gaps.json",
-      "churn": 45,
+      "churn": 46,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/uncollected-live-reviews.json",
-      "churn": 45,
+      "churn": 46,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/unknown-aggregator-outlets.json",
+      "churn": 46,
+      "mergeAttr": "ours"
+    },
+    {
+      "path": "data/audit/poller-backoff/kevin-off-broadway-2026.json",
+      "churn": 45,
+      "mergeAttr": "ours"
+    },
+    {
+      "path": "data/audit/poller-backoff/kilgallen-off-broadway-2026.json",
       "churn": 45,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/poller-backoff/room-on-the-broom-live-on-stage-west-end-2026.json",
-      "churn": 43,
+      "churn": 42,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/poller-backoff/sacrifices-the-musical-off-broadway-2026.json",
-      "churn": 39,
-      "mergeAttr": "ours"
-    },
-    {
-      "path": "data/audit/poller-backoff/kevin-off-broadway-2026.json",
-      "churn": 35,
-      "mergeAttr": "ours"
-    },
-    {
-      "path": "data/audit/poller-backoff/cinderella-buttons-undone-off-west-end-2026.json",
       "churn": 31,
       "mergeAttr": "ours"
     },
     {
-      "path": "data/audit/poller-backoff/fourteen-again-off-west-end-2026.json",
+      "path": "data/audit/poller-backoff/diana-the-untold-and-untrue-story-off-broadway-2026.json",
       "churn": 30,
       "mergeAttr": "ours"
     }
