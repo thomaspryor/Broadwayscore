@@ -1237,6 +1237,17 @@ function fixRoundFits({ deadlineMs, nowMs, hardEndMs, wrapUpMs, landChecksMs = L
  * out right before the review: a fix exec sized to the card budget alone ate that time (BRO-5384).
  * `landChecksMs` is the last measured land-check run, mutex wait included (3 slots share it).
  */
+/**
+ * Whether a resumed card skips its first Codex exec (BRO-8838). An out-of-time hand-back only
+ * happens after a Codex exec that exited 0 and was committed (every outOfTime site in daily-runner.js
+ * follows one; a failed exec aborts and carries nothing), so a re-applied unjudged change is a
+ * finished pass that only needs the land checks and the review. Re-running Codex on it (up to 45
+ * min) is what ran BRO-8830 out of time three runs in a row. A SHIP-WITH-FIXES carry still runs its
+ * fix round; a change that did not re-apply is redone.
+ */
+function resumeSkipsExec({ carry, committed }) {
+  return !!(carry && carry.unjudged && carry.patch && committed);
+}
 function execBudgetMs({ untilMs, nowMs, capMs, landChecksMs = LAND_CHECKS_MS }) {
   return Math.min(capMs, Math.max(FIX_EXEC_MIN_MS, untilMs - nowMs - landChecksMs - REVIEW_RESERVE_MS));
 }
@@ -2195,6 +2206,7 @@ module.exports = {
   LAND_CHECKS_MS,
   fixRoundFits,
   execBudgetMs,
+  resumeSkipsExec,
   cardStartMs,
   launchRunDir,
   CODEX_MIN_SCORE,

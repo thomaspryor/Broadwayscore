@@ -1151,6 +1151,8 @@ async function workCard(pick, stats, inFlight) {
     // not fit this run, so the card goes back with Codex's change for the next run.
     let swfRoundUsed = false;
     let carryOver = false;
+    // BRO-8838: a resumed unjudged change skips the first exec (R.resumeSkipsExec).
+    let skipFirstExec = false;
     if (carry) {
       // Re-apply the carried change and go straight to its fix round (it is that round).
       // An unjudged carry (out of time, BRO-8497) is no fix round: same attempt, the one SWF round stays unspent.
@@ -1160,6 +1162,8 @@ async function workCard(pick, stats, inFlight) {
       const committed = applied.code === 0 && !commitAttempt(card, carry.attempt).blocked;
       if (!committed) { git(['reset', '-q', '--hard', cardBase]); git(['clean', '-qfd', '-e', 'node_modules']); provideData(WT); }
       log(`${id}: resuming a carried ${carry.unjudged ? 'unjudged out-of-time change' : 'SHIP-WITH-FIXES round'} (attempt ${attempt}; change ${committed ? 're-applied' : `not re-applied: ${tail(applied.out.trim(), 200)}`})`);
+      skipFirstExec = R.resumeSkipsExec({ carry, committed });
+      if (skipFirstExec) log(`${id}: the carried change is a finished, unjudged Codex pass; going straight to the land checks and the review (BRO-8838)`);
       const where = committed ? 'An earlier run\'s attempt at this card is committed on this branch.'
         : carry.patch ? 'An earlier run\'s attempt at this card no longer applies to main, so redo it on this branch.'
           : 'An earlier run\'s attempt at this card was too large to carry over, so redo it on this branch.';
@@ -1193,7 +1197,13 @@ async function workCard(pick, stats, inFlight) {
     let buildRetryUsed = false; // the site build failure goes back to Codex once, like the land-check failures
     for (;;) {
       // The first exec gets the full timeout unless the hard stop is near; fix rounds fit the card budget.
-      const cx = await exec(prompt(extra), execs === 0 ? firstExecMs() : fixExecMs());
+      let cx;
+      if (skipFirstExec) {
+        // The skipped round counts as exec #1, so a later fix round is sized as one (fixExecMs) and tags stay unique.
+        skipFirstExec = false;
+        execs += 1;
+        cx = { code: 0, report: `(Resumed: an earlier run's finished Codex pass, re-applied unchanged; this run skipped the Codex exec. That run's report follows.)\n${carry.findings || ''}` };
+      } else cx = await exec(prompt(extra), execs === 0 ? firstExecMs() : fixExecMs());
       report = cx.report;
       // A failed exec (quota, login, crash) is not a fix attempt: hand back unmarked and stop the run.
       if (cx.code !== 0) { abort = failed(cx); break; }
@@ -1302,7 +1312,8 @@ async function workCard(pick, stats, inFlight) {
       // BRO-8497: keep Codex's committed change on the card so the next attempt resumes it, not redoes it.
       const patch = lastHasDiff ? R.carryPatch(WT, cardBase) : '';
       const body = R.outOfTimeBody({ attempt, patch, outOfTime, hardStopMinutes: OPTS.hardStopMinutes, report: fence(tail(report, 1500)), priorUnjudged: carry ? carry.unjudgedRuns : 0 });
-      if (body.includes('Carried change (gzip, base64):')) stats.carried.push(id); // only when the patch really fit on the card
+      // Not stats.carried: that list is the SHIP-WITH-FIXES line of the run summary, and an unjudged
+      // change was never reviewed (BRO-8838: six out-of-time runs read as "SHIP-WITH-FIXES" on 2026-12-06).
       handedBack = (await moveCard(id, 'Todo', body)).code === 0;
       disposed = true;
       return 'done';
