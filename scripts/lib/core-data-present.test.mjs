@@ -35,6 +35,15 @@ test('an empty (truncated) file is NOT treated as absent: the test runs and fail
   assert.equal(skipReasonFor(['data/shows.json'], { root, env: {} }), false);
 });
 
+test('a dangling symlink is absent; an unreadable file is present (runs and fails loudly)', (t) => {
+  const root = tmpRoot(t, { 'data/reviews.json': 'x' });
+  fs.symlinkSync(path.join(root, 'no-such-target.json'), path.join(root, 'data', 'shows.json'));
+  fs.chmodSync(path.join(root, 'data', 'reviews.json'), 0);
+  assert.match(skipReasonFor(['data/shows.json'], { root, env: {} }), /data\/shows\.json/);
+  assert.equal(skipReasonFor(['data/reviews.json'], { root, env: {} }), false);
+  assert.match(skipReasonFor(['data/reviews.json/inner'], { root, env: {} }), /inner/); // ENOTDIR
+});
+
 test('under CI a missing file never skips: absence there is a real failure', (t) => {
   const root = tmpRoot(t, {});
   assert.equal(skipReasonFor(['data/shows.json'], { root, env: { CI: 'true' } }), false);
