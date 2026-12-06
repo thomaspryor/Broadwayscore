@@ -54386,7 +54386,7 @@
       "resolvedAt": "2026-12-02T17:00:51.022Z"
     },
     "land:land/bro-8680-replay": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: resolve red on land/bro-8680-replay",
       "firstSeen": "2026-12-02T16:30:24.543Z",
@@ -54396,7 +54396,9 @@
       "lastSurfacedAt": "2026-12-02T17:25:36.894Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-06T13:05:09.201Z",
+      "resolveReason": "Verified landing receipt b9c47ae2c80f414799c739a6ddc634a786a76a86 is an ancestor of main; later missing-ref refusal was a duplicate queued run"
     },
     "land-preexisting:scripts/gap-recovery-batch-freeonly-dryrun.test.mjs::real dry-run: --bd-cap=0 --serp-cap=0 --rounds=#341cfa0fa5": {
       "status": "open",
@@ -54440,7 +54442,7 @@
       "linearIdentifier": null
     },
     "land:land/bro-8683-twins": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: resolve red on land/bro-8683-twins",
       "firstSeen": "2026-12-02T19:13:50.766Z",
@@ -54450,7 +54452,9 @@
       "lastSurfacedAt": "2026-12-02T19:13:50.766Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-06T13:05:09.251Z",
+      "resolveReason": "Verified landing receipt 4f083431cc256d25b972439879b83452eb7aba7a is an ancestor of main; later missing-ref refusal was a duplicate queued run"
     },
     "land:land/bro-8670-link-only-held": {
       "status": "resolved",
@@ -54467,7 +54471,7 @@
       "resolvedAt": "2026-12-02T20:16:21.908Z"
     },
     "land:land/bro-8680-probe-ua": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: resolve red on land/bro-8680-probe-ua",
       "firstSeen": "2026-12-02T19:44:46.376Z",
@@ -54477,7 +54481,9 @@
       "lastSurfacedAt": "2026-12-02T19:44:46.376Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-06T13:05:09.299Z",
+      "resolveReason": "Verified landing receipt 38fff1a741ade2be181b5d37de47fea6350802fa is an ancestor of main; later missing-ref refusal was a duplicate queued run"
     },
     "land:land/growth-brief": {
       "status": "resolved",

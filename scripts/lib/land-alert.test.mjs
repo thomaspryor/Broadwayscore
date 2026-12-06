@@ -56,3 +56,19 @@ test('resolveLandAlert resolves exactly the branch condition', () => {
   resolveLandAlert('refs/heads/land/x', { resolve: (k) => { seen.push(k); return true; } });
   assert.deepEqual(seen, ['land:land/x']);
 });
+
+test('a missing-ref refusal for a verified landing does not reopen its alert', async () => {
+  const sha = 'a'.repeat(40);
+  const landing = 'b'.repeat(40);
+  const rows = [{ branch: 'land/x', tip: sha, sha: landing }];
+  const seen = [];
+  const options = { route: async a => { seen.push(a); return { action: 'digest' }; }, landingRows: rows, isAncestor: s => s === landing };
+  const refusal = { branch: 'land/x', gate: 'resolve', sha, detail: 'REFUSED: resolve: branch "land/x" is neither a local branch nor on origin' };
+  assert.equal((await sendLandAlert(refusal, options)).action, 'already-landed');
+  assert.equal(seen.length, 0);
+  for (const change of [{ sha: 'c'.repeat(40) }, { branch: 'land/y' }, { gate: 'tests' }, { detail: 'other failure' }]) {
+    await sendLandAlert({ ...refusal, ...change }, options);
+  }
+  await sendLandAlert(refusal, { ...options, isAncestor: () => false });
+  assert.equal(seen.length, 5);
+});
