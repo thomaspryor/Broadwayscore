@@ -25,7 +25,7 @@ import { cache } from 'react';
 // '@/lib/...' specifiers, not './...': tests stub '@/lib/data-core' by that exact
 // id (Module._load in show-og-poster-layout / live-in-hd tests), and a relative
 // import would bypass the stub.
-import { getShowBySlug, withVerifiedVenueAddress, type ComputedShow } from '@/lib/data-core';
+import { getShowBySlug, getBroadwayShows, getOffBroadwayShows, withVerifiedVenueAddress, type ComputedShow } from '@/lib/data-core';
 import { withTodayTixTicketLinks } from '@/lib/data-tour-schedule';
 import { getCriticConsensus, normalizeCriticConsensus } from '@/lib/data-consensus';
 import { getAudienceBuzz, normalizeAudienceBuzz } from '@/lib/data-audience';
@@ -167,5 +167,7 @@ export function applyOverlay<T extends { id: string }>(shows: T[], overlay: Map<
 export const getListOverlay = cache(async (): Promise<Map<string, ComputedShow>> => {
   if (!showRefreshEnabled()) return new Map();
   const { readListOverlay, buildManifest } = await import('@/lib/show-refresh');
-  return overlayForDecision(await readListOverlay(), buildManifest()?.buildInstant ?? null);
+  // Only the shows the homepage can list (Broadway + Off-Broadway candidates).
+  const only = new Set([...getBroadwayShows(), ...getOffBroadwayShows()].map(s => s.id));
+  return overlayForDecision(await readListOverlay(only), buildManifest()?.buildInstant ?? null);
 });

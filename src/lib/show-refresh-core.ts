@@ -233,7 +233,11 @@ export const LIST_SLICE_CONCURRENCY = 8;
  * read (pointers and changed slices) shares ONE deadline counted from the
  * call. Never throws.
  */
-export async function decideListOverlay(deps: RefreshDeps): Promise<ListOverlayDecision> {
+/**
+ * `only`: the ids the list page can show. Other changed shows are not read, so
+ * a slow or bad slice for a show the page never lists cannot hold it back.
+ */
+export async function decideListOverlay(deps: RefreshDeps, only?: ReadonlySet<string>): Promise<ListOverlayDecision> {
   if (!deps.enabled) return { kind: 'build', reason: 'flag off' };
   const manifest = deps.manifest;
   if (!manifest || !isRecord(manifest.shows) || typeof manifest.manifestId !== 'string') return { kind: 'build', reason: 'no usable build manifest' };
@@ -254,6 +258,7 @@ export async function decideListOverlay(deps: RefreshDeps): Promise<ListOverlayD
 
     const todo: Array<{ id: string; slug: string; hash: string }> = [];
     for (const [id, entry] of Object.entries(shows)) {
+      if (only && !only.has(id)) continue;
       const built = manifest.shows[id];
       // Not prerendered by this build, or held: the show page renders the build too.
       if (!isRecord(built) || typeof built.hash !== 'string' || typeof built.slug !== 'string' || built.held) continue;

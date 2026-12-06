@@ -70,9 +70,9 @@ export function planRevalidate(input: {
   }
   const unique = [...new Set([...(slugs as string[]), ...expanded])];
   if (!unique.length && !home && !tag && !all) return { ok: false, status: 400, error: 'nothing to revalidate' };
-  const paths = unique.flatMap(showSurfacePaths);
   // The kill switch (`all`) must reach the list pages too, or they keep
   // published scores until their daily revalidate (BRO-8056 list reader).
-  if (home || all) paths.push(...LIST_SURFACE_PATHS);
+  // List paths go FIRST: a long sweep can time out before its tail.
+  const paths = [...(home || all ? LIST_SURFACE_PATHS : []), ...unique.flatMap(showSurfacePaths)];
   return { ok: true, tag, pointerTag: true, paths, ...(all ? { refreshable: expanded.length } : {}) };
 }

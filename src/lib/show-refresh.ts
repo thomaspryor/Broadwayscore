@@ -135,6 +135,6 @@ export function readShowRefresh(slug: string): Promise<RefreshDecision> {
  * shows, and each changed slice is a cold read once). Never throws.
  */
 export const LIST_EXTRA_MS = 2500;
-export function readListOverlay(): Promise<ListOverlayDecision> {
-  return decideListOverlay({ ...storeDeps(), deadlineMs: READ_DEADLINE_MS + LIST_EXTRA_MS });
+export function readListOverlay(only?: ReadonlySet<string>): Promise<ListOverlayDecision> {
+  return decideListOverlay({ ...storeDeps(), deadlineMs: READ_DEADLINE_MS + LIST_EXTRA_MS }, only);
 }

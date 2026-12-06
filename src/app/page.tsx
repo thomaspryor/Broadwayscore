@@ -3,7 +3,7 @@ import fs from 'fs';
 import crypto from 'crypto';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { getBroadwayShows, getNotableOffBroadwayShows, getDataStats, getSiteStats, getUpcomingShows, getMarketStats } from '@/lib/data-core';
+import { getBroadwayShows, getNotableOffBroadwayShows, getDataStats, getSiteStats, upcomingFrom, getMarketStats } from '@/lib/data-core';
 import { getAwardWinnerSets } from '@/lib/data-awards';
 import type { ComputedShow } from '@/lib/data-types';
 import { createShowSerializer } from '@/lib/serialize-show';
@@ -69,7 +69,7 @@ export default async function HomePage() {
   const allShows = applyOverlay(getBroadwayShows(), overlay);
   const stats = getDataStats();
   const siteStats = getSiteStats();
-  const upcomingShows = applyOverlay(getUpcomingShows(), overlay);
+  const upcomingShows = upcomingFrom(allShows); // after the overlay: a show that opened leaves the list
   // Live headline accuracy — same number rendered on the season-specific
   // predictions page. Lives here so the homepage promo never drifts.
   const tonyTrackRecord = getTonyTrackRecord(allShows);

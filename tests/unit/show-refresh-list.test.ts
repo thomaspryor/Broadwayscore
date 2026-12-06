@@ -70,6 +70,15 @@ test('reads kill and home once and only the changed slices', async () => {
   assert.equal(calls.filter(c => c.startsWith('slice:')).length, 3);
 });
 
+test('only: shows the page cannot list are never read, so their bad slice cannot hold the page back', async () => {
+  const { deps, calls, slices } = setup(40, 3, {});
+  const bad = { ...deps, readSlice: async (id: string) => { calls.push(`slice:${id}`); return id === 'show-0' ? ERR : ok(slices.get(id)); } };
+  const d = await decideListOverlay(bad, new Set(['show-1', 'show-2']));
+  assert.equal(d.kind, 'overlay');
+  assert.deepEqual(calls.filter(c => c.startsWith('slice:')).sort(), ['slice:show-1', 'slice:show-2']);
+  assert.equal((await decideListOverlay(bad)).kind, 'degraded', 'without the filter the same bad slice degrades the list');
+});
+
 test('nothing changed: empty overlay, no slice reads', async () => {
   const { deps, calls } = setup(10, 0);
   const d = await decideListOverlay(deps);
@@ -219,4 +228,16 @@ test('real data: the homepage list shows a changed slice exactly as the show pag
     assert.notEqual(row.criticScore?.score, p.s.criticScore?.score, `${p.s.id} score moved`);
   }
   console.log(`list parity: ${picks.map(p => `${p.s.id} ${p.s.criticScore?.score} -> ${listed.find(x => x.id === p.s.id)!.criticScore?.score}`).join(', ')}`);
+});
+
+test('real data: upcoming is derived after the overlay, so a show that opened leaves it', { skip: !haveData && 'core data not present' }, async () => {
+  const { getBroadwayShows, getUpcomingShows, upcomingFrom } = await import('../../src/lib/data-core');
+  const all = getBroadwayShows();
+  assert.deepEqual(upcomingFrom(all), getUpcomingShows(), 'same rule as before the overlay');
+  const up = getUpcomingShows();
+  assert.ok(up.length >= 1, 'need an upcoming show');
+  const opened = { ...up[0], status: 'open' as const };
+  const listed = applyOverlay(all, new Map([[opened.id, opened]]));
+  assert.ok(!upcomingFrom(listed).some(s => s.id === opened.id), `${opened.id} left upcoming once open`);
+  assert.equal(upcomingFrom(listed).length, up.length - 1);
 });

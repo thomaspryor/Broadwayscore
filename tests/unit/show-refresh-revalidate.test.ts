@@ -36,8 +36,8 @@ test('a good call lists every surface per slug (page, reviews.json, OG image), h
   assert.deepEqual(call({ slugs: ['hamilton', 'hamilton', 'the-lost-boys-2026'], home: true }), {
     ok: true, tag: false, pointerTag: true,
     paths: [
-      '/show/hamilton', '/show/hamilton/reviews.json', '/show/hamilton/opengraph-image',
-      '/show/the-lost-boys-2026', '/show/the-lost-boys-2026/reviews.json', '/show/the-lost-boys-2026/opengraph-image', '/',
+      '/', '/show/hamilton', '/show/hamilton/reviews.json', '/show/hamilton/opengraph-image',
+      '/show/the-lost-boys-2026', '/show/the-lost-boys-2026/reviews.json', '/show/the-lost-boys-2026/opengraph-image',
     ],
   });
   assert.deepEqual(call({ tag: true }), { ok: true, tag: true, pointerTag: true, paths: [] });
@@ -65,7 +65,9 @@ test('gap 6: showSurfacePaths covers every route under show/[slug] that reads ge
 
 test('all: expands to the refreshable slugs of this deployment, merged with explicit slugs', () => {
   const plan = planRevalidate({ configuredSecret: SECRET, givenSecret: SECRET, body: { all: true, tag: true, slugs: ['wicked'] }, refreshableSlugs: () => ['hamilton', 'wicked', 'Bad Slug'] });
-  assert.deepEqual(plan, { ok: true, tag: true, pointerTag: true, refreshable: 2, paths: [...showSurfacePaths('wicked'), ...showSurfacePaths('hamilton'), ...LIST_SURFACE_PATHS] });
+  assert.deepEqual(plan, { ok: true, tag: true, pointerTag: true, refreshable: 2, paths: [...LIST_SURFACE_PATHS, ...showSurfacePaths('wicked'), ...showSurfacePaths('hamilton')] });
+  // List pages first: a kill sweep that times out must already have reached them.
+  assert.equal((plan as { paths: string[] }).paths[0], '/');
   const held = planRevalidate({ configuredSecret: SECRET, givenSecret: SECRET, body: { all: true, tag: true }, refreshableSlugs: () => [] });
   assert.equal((held as { refreshable?: number }).refreshable, 0, 'every show held: refreshable 0, which the kill script treats as a warning');
   const none = planRevalidate({ configuredSecret: SECRET, givenSecret: SECRET, body: { all: true, tag: true }, refreshableSlugs: () => null });
