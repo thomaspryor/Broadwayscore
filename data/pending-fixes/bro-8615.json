@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8615",
   "planId": "2f33f3e9-953f-4c04-bbf5-4617985aaedf",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-06T04:55:48.964Z",
   "submitter": {
     "name": null,
@@ -58,5 +58,29 @@
         "description": "1536-off-west-end-2026/telegraph--dominic-cavendish.json: wrongProduction"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-06T05:44:32.368Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: priorRuns updated for 1536-west-end-2026"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "1536-west-end-2026/londontheatre1--chris-omaweng.json wrongShow: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "1536-off-west-end-2026/artsdesk--helen-hawkins.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "1536-off-west-end-2026/telegraph--dominic-cavendish.json wrongProduction: null -> true"
+    }
+  ],
+  "executedIn": "ci"
 }
