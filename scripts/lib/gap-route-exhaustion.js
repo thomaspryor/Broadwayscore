@@ -30,7 +30,7 @@
  * on a recent show is re-checked at most every RECENT_RECHECK_DAYS days.
  */
 
-const ROUTE_EXHAUSTION_VERSION = 5; // 5: BRO-8810 blocked_us / auth_required tags count as access too (BRO-8808, 2026-12-05); 4: index lookups blocked by ACCESS (IA needs auth, Common Crawl blocks our IP) never count toward unavailable (BRO-8808, 2026-12-05); 2: a long-failing archive index counts as unavailable (2026-12-03); 3: breaker-skip (index down) nights count too, given one real refusal (2026-12-04)
+const ROUTE_EXHAUSTION_VERSION = 6; // 6: index LOAD failures (transient / rate_limited tags, unconfirmed 5xx / fetch failed / partials) are never a review's own refusal, only a 'down:' tag or a non-load error is (BRO-8822, 2026-12-06); 5: BRO-8810 blocked_us / auth_required tags count as access too (BRO-8808, 2026-12-05); 4: index lookups blocked by ACCESS (IA needs auth, Common Crawl blocks our IP) never count toward unavailable (BRO-8808, 2026-12-05); 2: a long-failing archive index counts as unavailable (2026-12-03); 3: breaker-skip (index down) nights count too, given one real refusal (2026-12-04)
 const ROUTE_EXHAUSTION = Object.freeze({
   URL_FIND: Object.freeze({ k: 3, since: '2026-11-09' }),
   ARCHIVE: Object.freeze({ k: 2, since: '2026-11-09' }),
@@ -95,8 +95,22 @@ function indexLookupFailed(status, err) {
   if (/method_time_budget/.test(e) || H.isMostlyAnswered(e)) return null;
   // BRO-8542: 'collinfo: ...' = Common Crawl's index LIST failed to load, so no query for this review was sent:
   // an index-down night, never this review's own refusal.
-  return H.isBreakerSkip(e) || /^collinfo:/.test(e) ? 'down' : 'sent';
+  if (H.isBreakerSkip(e) || /^collinfo:/.test(e)) return 'down';
+  // v6 (BRO-8822): load failures are not refusals. A second IP answered ('transient:') or we were throttled
+  // ('rate_limited:', HTTP 429): never counts. An unconfirmed 5xx / fetch failed / timeout / mostly-failed partial
+  // (the 16-shard sweep draws these from Wayback while a direct probe answers in 0.5s) is an index-trouble night at
+  // most, never this review's own refusal. A refusal ('sent') is a 'down:' tag (failed from both IPs) or a
+  // non-load error.
+  const cls = require('./url-find-failure-class').failureClassFromError(e);
+  if (cls === 'transient' || cls === 'rate_limited') return null;
+  if (cls === 'down') return 'sent';
+  const bare = e.replace(/^\s*\[index_down_this_run\]\s+/, '').replace(/^[A-Z_]+\s+/, '');
+  if (/^HTTP 429\b/.test(bare)) return null;
+  if (UNCONFIRMED_LOAD_RE.test(bare)) return 'down';
+  return 'sent';
 }
+// An index failure that says "busy / unreachable just now", not "refused": 5xx, network, timeouts, partials.
+const UNCONFIRMED_LOAD_RE = /^(?:HTTP 5\d\d\b|(?:proxy )?fetch failed|partial: |method_time_budget|.*\b(?:timeout|timed out|aborted|ECONNRESET|ETIMEDOUT|socket hang up|other side closed)\b)/i;
 const INDEX_UNAVAILABLE_MIN_NIGHTS = 4;
 const INDEX_UNAVAILABLE_SPAN_DAYS = 14;
 const INDEX_MIN_SENT_NIGHTS = 2; // v3: own refusals needed before index-down nights count

@@ -254,7 +254,8 @@ test('collinfo: a failed index-list load is an index-down night for route exhaus
   const RE = require('./gap-route-exhaustion.js');
   assert.equal(RE.indexLookupFailed('error', 'collinfo: fetch failed'), 'down');
   assert.equal(RE.indexLookupFailed('error', UF.INDEX_SKIP_LABEL), 'down');
-  assert.equal(RE.indexLookupFailed('error', 'COMMON_CRAWL HTTP 503'), 'sent');
+  assert.equal(RE.indexLookupFailed('error', 'COMMON_CRAWL down: HTTP 503'), 'sent'); // BRO-8822 v6: only a confirmed failure is a refusal
+  assert.equal(RE.indexLookupFailed('error', 'COMMON_CRAWL HTTP 503'), 'down');
 });
 
 // skeptic gap: drive the REAL urlFind (the production entry) with 8 parallel reviews and a dead collinfo.

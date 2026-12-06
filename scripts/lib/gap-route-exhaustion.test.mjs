@@ -81,32 +81,32 @@ test('URL_FIND: an archive index that failed on 4+ nights over 14+ days is unava
   }
   // v3 (2026-12-04 sweep): index-down (breaker-skip) nights count once this review was itself refused on 2 nights
   const SKIP = 'index_down_this_run';
-  const downNights = [withErr(16, 'WAYBACK_CDX HTTP 503'), withErr(11, SKIP), withErr(6, SKIP), withErr(1, 'WAYBACK_CDX HTTP 504')];
+  const downNights = [withErr(16, 'WAYBACK_CDX down: HTTP 503'), withErr(11, SKIP), withErr(6, SKIP), withErr(1, 'WAYBACK_CDX down: HTTP 504')];
   const dn = RE.routeExhaustion(downNights, 'URL_FIND');
   assert.equal(dn.exhausted, true);
   assert.deepEqual(dn.unavailable, ['WAYBACK_CDX']);
   assert.ok(dn.evidence.some((e) => /refused on 2, archive down on the rest/.test(e)));
   // one own refusal (first or last, or a publisher auth refusal) is not enough
-  assert.equal(RE.routeExhaustion([withErr(16, 'WAYBACK_CDX HTTP 503'), withErr(11, SKIP), withErr(6, SKIP), withErr(1, SKIP)], 'URL_FIND').exhausted, false);
-  assert.equal(RE.routeExhaustion([withErr(16, SKIP), withErr(11, SKIP), withErr(6, SKIP), withErr(1, 'WAYBACK_CDX HTTP 503')], 'URL_FIND').exhausted, false);
+  assert.equal(RE.routeExhaustion([withErr(16, 'WAYBACK_CDX down: HTTP 503'), withErr(11, SKIP), withErr(6, SKIP), withErr(1, SKIP)], 'URL_FIND').exhausted, false);
+  assert.equal(RE.routeExhaustion([withErr(16, SKIP), withErr(11, SKIP), withErr(6, SKIP), withErr(1, 'WAYBACK_CDX down: HTTP 503')], 'URL_FIND').exhausted, false);
   const authRow = uf(16, cdxAuth);
   assert.equal(RE.routeExhaustion([authRow, withErr(11, SKIP), withErr(6, SKIP), withErr(1, SKIP)], 'URL_FIND').exhausted, false);
   // two refusals on the SAME night count once
-  assert.equal(RE.routeExhaustion([withErr(16, 'WAYBACK_CDX HTTP 503'), withErr(15.9, 'WAYBACK_CDX HTTP 503'), withErr(6, SKIP), withErr(1, SKIP)], 'URL_FIND').exhausted, false);
+  assert.equal(RE.routeExhaustion([withErr(16, 'WAYBACK_CDX down: HTTP 503'), withErr(15.9, 'WAYBACK_CDX down: HTTP 503'), withErr(6, SKIP), withErr(1, SKIP)], 'URL_FIND').exhausted, false);
   // refusals before a gain do not unlock later down nights
   const gain0 = { strategy: 'URL_FIND', outcome: 'recovered', reason: 'landed_on_origin_main', ts: ts(17), runId: 'g0' };
-  assert.equal(RE.routeExhaustion([withErr(30, 'WAYBACK_CDX HTTP 503'), withErr(25, 'WAYBACK_CDX HTTP 503'), gain0, withErr(16, SKIP), withErr(11, SKIP), withErr(6, SKIP), withErr(1, SKIP)], 'URL_FIND').exhausted, false);
+  assert.equal(RE.routeExhaustion([withErr(30, 'WAYBACK_CDX down: HTTP 503'), withErr(25, 'WAYBACK_CDX down: HTTP 503'), gain0, withErr(16, SKIP), withErr(11, SKIP), withErr(6, SKIP), withErr(1, SKIP)], 'URL_FIND').exhausted, false);
   // Common Crawl follows the same rule
   const ccErr = (d, msg) => { const r = uf(d, { ...allAnswered, COMMON_CRAWL: 'error' }); r.detail.methodErrors = { COMMON_CRAWL: msg }; return r; };
-  const cc = RE.routeExhaustion([ccErr(16, 'COMMON_CRAWL HTTP 504'), ccErr(11, SKIP), ccErr(6, '[index_down_this_run] COMMON_CRAWL HTTP 504'), ccErr(1, SKIP)], 'URL_FIND');
+  const cc = RE.routeExhaustion([ccErr(16, 'COMMON_CRAWL down: HTTP 504'), ccErr(11, SKIP), ccErr(6, '[index_down_this_run] COMMON_CRAWL down: HTTP 504'), ccErr(1, SKIP)], 'URL_FIND');
   assert.deepEqual(cc.unavailable, ['COMMON_CRAWL']);
   // ...but time-budget / partial nights still do not, and a down night inside 14 days still does not
-  assert.equal(RE.routeExhaustion([withErr(16, 'WAYBACK_CDX HTTP 503'), withErr(11, 'method_time_budget'), withErr(6, 'index_down_this_run'), withErr(1, 'index_down_this_run')], 'URL_FIND').exhausted, false);
-  assert.equal(RE.routeExhaustion([withErr(9, 'WAYBACK_CDX HTTP 503'), withErr(7, 'index_down_this_run'), withErr(4, 'index_down_this_run'), withErr(1, 'index_down_this_run')], 'URL_FIND').exhausted, false);
+  assert.equal(RE.routeExhaustion([withErr(16, 'WAYBACK_CDX down: HTTP 503'), withErr(11, 'method_time_budget'), withErr(6, 'index_down_this_run'), withErr(1, 'index_down_this_run')], 'URL_FIND').exhausted, false);
+  assert.equal(RE.routeExhaustion([withErr(9, 'WAYBACK_CDX down: HTTP 503'), withErr(7, 'index_down_this_run'), withErr(4, 'index_down_this_run'), withErr(1, 'index_down_this_run')], 'URL_FIND').exhausted, false);
   // an answer on any pass still wins over down nights
   assert.deepEqual(RE.routeExhaustion([...downNights.slice(0, 2), uf(8, { ...allAnswered, SERP: 'skipped_paid' }), ...downNights.slice(2)], 'URL_FIND').unavailable, []);
   // the failure that opened the breaker, a failed probe, an HTTP 503 and a mostly-failed partial are real failures
-  const real = [withErr(16, '[index_down_this_run] WAYBACK_CDX HTTP 503'), withErr(11, 'WAYBACK_CDX HTTP 503'), withErr(6, 'WAYBACK_CDX partial: 5/6 queries failed'), withErr(1, '[index_down_this_run] WAYBACK_CDX HTTP 504')];
+  const real = [withErr(16, '[index_down_this_run] WAYBACK_CDX down: HTTP 503'), withErr(11, 'WAYBACK_CDX down: HTTP 503'), withErr(6, 'WAYBACK_CDX partial: 5/6 queries failed'), withErr(1, '[index_down_this_run] WAYBACK_CDX down: HTTP 504')];
   assert.equal(RE.routeExhaustion(real, 'URL_FIND').exhausted, true);
   // a method that answered on a pass that was not clean (paid search skipped) did answer: never "unavailable"
   const answeredDirty = uf(8, { ...allAnswered, SERP: 'skipped_paid' });
@@ -283,12 +283,12 @@ test('BRO-8808: access-blocked index lookups (IA auth_required, Common Crawl IP 
     const r = RE.routeExhaustion([16, 11, 6, 1].map((d) => errRow(d, 'COMMON_CRAWL', 'error', err)), 'URL_FIND');
     assert.deepEqual(r.unavailable, [], err); assert.equal(r.exhausted, false, err);
   }
-  // a real outage (HTTP 503) still counts
-  const real = RE.routeExhaustion([16, 11, 6, 1].map((d) => errRow(d, 'COMMON_CRAWL', 'error', 'COMMON_CRAWL HTTP 503')), 'URL_FIND');
+  // a real outage (HTTP 503, confirmed from a second IP: 'down:') still counts
+  const real = RE.routeExhaustion([16, 11, 6, 1].map((d) => errRow(d, 'COMMON_CRAWL', 'error', 'COMMON_CRAWL down: HTTP 503')), 'URL_FIND');
   assert.deepEqual(real.unavailable, ['COMMON_CRAWL']);
 });
 
-test('BRO-8808: BRO-8810 class tags blocked_us / auth_required are access too; down / transient still count', () => {
+test('BRO-8808: BRO-8810 class tags blocked_us / auth_required are access too; a confirmed down still counts', () => {
   const errRow = (d, err) => uf(d, { ...allAnswered, COMMON_CRAWL: 'error' }, { detail: { policy: UF.URL_FIND_POLICY, refusalPolicy: UF.REFUSAL_POLICY, serpPolicy: UF.SERP_POLICY, methods: { ...allAnswered, COMMON_CRAWL: 'error' }, methodErrors: { COMMON_CRAWL: err } } });
   const ledger = (err) => RE.routeExhaustion([16, 11, 6, 1].map((d) => errRow(d, err)), 'URL_FIND');
   for (const err of ['COMMON_CRAWL blocked_us: fetch failed', '[index_down_this_run] COMMON_CRAWL blocked_us: fetch failed', 'WAYBACK_CDX auth_required: HTTP 403']) {
@@ -296,8 +296,34 @@ test('BRO-8808: BRO-8810 class tags blocked_us / auth_required are access too; d
     assert.deepEqual(r.unavailable, [], err); assert.equal(r.exhausted, false, err);
     assert.equal(RE.isAccessBlockedLookup('error', err), true, err);
   }
-  for (const err of ['COMMON_CRAWL down: HTTP 503', '[index_down_this_run] COMMON_CRAWL transient: HTTP 504', 'COMMON_CRAWL HTTP 503']) {
+  for (const err of ['COMMON_CRAWL down: HTTP 503', '[index_down_this_run] COMMON_CRAWL down: HTTP 504']) {
     assert.deepEqual(ledger(err).unavailable, ['COMMON_CRAWL'], err);
     assert.equal(RE.isAccessBlockedLookup('error', err), false, err);
   }
+});
+
+// BRO-8822 (v6): the 16-shard sweep draws 503/504/fetch failed from Wayback while a direct probe answers in 0.5s.
+// Load failures are never a review's own refusal: tagged transient / rate_limited never count at all; unconfirmed
+// 5xx / fetch failed / timeouts / partials are index-trouble nights at most, so they alone never make "unavailable".
+test('BRO-8822: index load failures (transient, rate_limited, unconfirmed 5xx / fetch failed) never count toward unavailable', () => {
+  assert.ok(RE.ROUTE_EXHAUSTION_VERSION >= 6);
+  const errRow = (d, m, err) => uf(d, { ...allAnswered, [m]: 'error' }, { detail: { policy: UF.URL_FIND_POLICY, refusalPolicy: UF.REFUSAL_POLICY, serpPolicy: UF.SERP_POLICY, methods: { ...allAnswered, [m]: 'error' }, methodErrors: { [m]: err } } });
+  const load = ['WAYBACK_CDX HTTP 503', 'WAYBACK_CDX HTTP 504', 'WAYBACK_CDX fetch failed', '[index_down_this_run] WAYBACK_CDX fetch failed',
+    '[index_down_this_run] WAYBACK_CDX HTTP 503', 'WAYBACK_CDX transient: HTTP 503', '[index_down_this_run] WAYBACK_CDX transient: HTTP 504',
+    'WAYBACK_CDX rate_limited: HTTP 429', 'WAYBACK_CDX HTTP 429', 'WAYBACK_CDX partial: 5/6 queries failed', 'WAYBACK_CDX The operation was aborted due to timeout',
+    'COMMON_CRAWL HTTP 504', '[index_down_this_run] COMMON_CRAWL proxy fetch failed'];
+  for (const err of load) {
+    const m = err.includes('COMMON_CRAWL') ? 'COMMON_CRAWL' : 'WAYBACK_CDX';
+    assert.notEqual(RE.indexLookupFailed('error', err), 'sent', err);
+    const r = RE.routeExhaustion([16, 11, 6, 1].map((d) => errRow(d, m, err)), 'URL_FIND');
+    assert.deepEqual(r.unavailable, [], err); assert.equal(r.exhausted, false, err);
+  }
+  for (const err of ['WAYBACK_CDX transient: HTTP 503', 'WAYBACK_CDX rate_limited: HTTP 429', 'WAYBACK_CDX HTTP 429']) assert.equal(RE.indexLookupFailed('error', err), null, err);
+  // mixed with a confirmed down night: still needs two confirmed refusals
+  const W = 'WAYBACK_CDX';
+  const mixed = [errRow(16, W, 'WAYBACK_CDX down: HTTP 503'), errRow(11, W, 'WAYBACK_CDX HTTP 503'), errRow(6, W, 'WAYBACK_CDX fetch failed'), errRow(1, W, 'WAYBACK_CDX HTTP 504')];
+  assert.deepEqual(RE.routeExhaustion([16, 11, 6, 1].map((d) => errRow(d, W, 'WAYBACK_CDX down: HTTP 503')), 'URL_FIND').unavailable, [W]); // sanity: confirmed downs do count
+  assert.equal(RE.routeExhaustion(mixed, 'URL_FIND').exhausted, false);
+  // a non-load error (the query itself refused) is still a refusal
+  assert.equal(RE.indexLookupFailed('error', 'COMMON_CRAWL cc_prefix_too_broad: com,x)/ spans more than 120 index blocks'), 'sent');
 });
