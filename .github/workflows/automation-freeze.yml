@@ -74,7 +74,8 @@ jobs:
           { echo '### Automation freeze'; echo '```'; grep -vE '^  (disable|enable|catch-up|release) ' /tmp/freeze.log 2>/dev/null | head -30; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Notify on failure
-        if: failure()
+        # cancelled() covers the job timeout hitting a later step (BRO-3707); a stuck freeze must still page.
+        if: failure() || cancelled()
         uses: ./.github/actions/notify-failure
         with:
           title: 'Automation Freeze Failed or Stuck (some workflows may still be disabled: see the freeze ledger branch)'
