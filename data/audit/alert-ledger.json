@@ -51042,13 +51042,13 @@
       "title": "Test red on main: last 10 Broadway openings (when data/reviews.json is present): every on-time outlet in each final set has a source or a ",
       "firstSeen": "2026-11-25T05:33:43.517Z",
       "incidentOpenedAt": "2026-11-25T05:33:43.517Z",
-      "lastSeen": "2026-12-07T23:08:49.889Z",
+      "lastSeen": "2026-12-07T23:17:21.862Z",
       "lastNotifiedAt": "2026-12-07T21:36:10.130Z",
       "lastSurfacedAt": "2026-12-04T15:22:33.529Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": "BRO-8776",
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "land:land/bro-8289-retro": {
       "status": "resolved",
@@ -53742,13 +53742,13 @@
       "title": "Test red on main: has ~40-55 draftable shows [testCodeFailure]",
       "firstSeen": "2026-12-01T09:16:09.580Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.580Z",
-      "lastSeen": "2026-12-07T23:08:49.802Z",
+      "lastSeen": "2026-12-07T23:17:21.909Z",
       "lastNotifiedAt": "2026-12-07T12:04:41.045Z",
       "lastSurfacedAt": "2026-12-07T12:04:41.045Z",
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 45
+      "silentRefires": 46
     },
     "land-preexisting:tests/unit/broadway-fantasy-league.test.mjs::draftable show catalog (data/fantasy-league.json)": {
       "status": "open",
@@ -53756,13 +53756,13 @@
       "title": "Test red on main: draftable show catalog (data/fantasy-league.json)",
       "firstSeen": "2026-12-01T09:16:09.614Z",
       "incidentOpenedAt": "2026-12-01T09:16:09.614Z",
-      "lastSeen": "2026-12-07T23:08:49.829Z",
+      "lastSeen": "2026-12-07T23:17:21.931Z",
       "lastNotifiedAt": "2026-12-07T12:04:41.082Z",
       "lastSurfacedAt": "2026-12-07T12:04:41.082Z",
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 45
+      "silentRefires": 46
     },
     "land:land/codex-bro-8568": {
       "status": "open",
@@ -54802,13 +54802,13 @@
       "title": "Test red on main: rosie-odonnell-common-knowledge-off-broadway-2026 keeps its backfilled coverage (was 4) [testCodeFailure]",
       "firstSeen": "2026-12-03T04:01:26.141Z",
       "incidentOpenedAt": "2026-12-03T04:01:26.141Z",
-      "lastSeen": "2026-12-07T23:08:49.770Z",
+      "lastSeen": "2026-12-07T23:17:21.888Z",
       "lastNotifiedAt": "2026-12-07T09:07:48.663Z",
       "lastSurfacedAt": "2026-12-07T09:07:48.663Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 55
+      "silentRefires": 56
     },
     "opening-night-sla:pages-stuck:jack-and-the-beanstalk-off-west-end-2026": {
       "status": "resolved",
@@ -56406,13 +56406,13 @@
       "title": "Test red on main: real data/shows.json: Lefty review matches, Grinch sequel news does not [testCodeFailure]",
       "firstSeen": "2026-12-07T19:26:21.946Z",
       "incidentOpenedAt": "2026-12-07T19:26:21.946Z",
-      "lastSeen": "2026-12-07T23:08:49.734Z",
+      "lastSeen": "2026-12-07T23:17:21.833Z",
       "lastNotifiedAt": "2026-12-07T19:26:21.946Z",
       "lastSurfacedAt": "2026-12-07T19:26:21.946Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 15
+      "silentRefires": 16
     },
     "land:land/bro-8920": {
       "status": "open",
@@ -56550,7 +56550,7 @@
       "linearIdentifier": null
     },
     "land:land/bro-8909-publish-speed": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-8909-publish-speed",
       "firstSeen": "2026-12-07T22:36:04.715Z",
@@ -56560,7 +56560,8 @@
       "lastSurfacedAt": "2026-12-07T22:36:04.715Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-07T23:17:21.718Z"
     },
     "land:land/bro-8908-slots": {
       "status": "open",
@@ -56581,12 +56582,13 @@
       "title": "Test red on main: plain wording: no visitor-facing health check shows its raw name (BRO-7047) [testCodeFailure]",
       "firstSeen": "2026-12-07T23:08:49.860Z",
       "incidentOpenedAt": "2026-12-07T23:08:49.860Z",
-      "lastSeen": "2026-12-07T23:08:49.860Z",
+      "lastSeen": "2026-12-07T23:17:21.956Z",
       "lastNotifiedAt": "2026-12-07T23:08:49.860Z",
       "lastSurfacedAt": "2026-12-07T23:08:49.860Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/scraper-email-sd-total": {
       "status": "open",
