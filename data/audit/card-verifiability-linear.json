@@ -1,19 +1,52 @@
 {
-  "generatedAt": "2026-12-06T14:39:11.334Z",
-  "total": 467,
-  "armedCount": 462,
-  "refusedCount": 5,
+  "generatedAt": "2026-12-07T16:50:50.233Z",
+  "total": 445,
+  "armedCount": 435,
+  "refusedCount": 10,
   "byKind": {
-    "shape": 4,
+    "shape": 8,
+    "no-section": 1,
     "no-command": 1
   },
   "refused": [
+    {
+      "id": "BRO-8915",
+      "name": "Unstick the board: 21 failed-recheck cards loop recheck->worker->Paused, 60 parked low-priority cards; 250-by-Dec-26 gap is ~90 closures",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8915/unstick-the-board-21-failed-recheck-cards-loop-recheck-worker-paused",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/board-report.js --json | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const r=JSON.pars)",
+      "kind": "shape"
+    },
+    {
+      "id": "BRO-8899",
+      "name": "Compact critic review cards (option B score rail) + show page top options",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8899/compact-critic-review-cards-option-b-score-rail-show-page-top-options",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/check-prod-deploy.js HEAD)",
+      "kind": "shape"
+    },
+    {
+      "id": "BRO-8897",
+      "name": "record-owner-answer.yml: pass GH_TOKEN to the Record step so stale-hold compare calls are authenticated",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8897/record-owner-answeryml-pass-gh-token-to-the-record-step-so-stale-hold",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: grep -q 'GH_TOKEN' .github/workflows/record-owner-answer.yml)",
+      "kind": "shape"
+    },
+    {
+      "id": "BRO-8889",
+      "name": "Opening-night audit 2026-12-07",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8889/opening-night-audit-2026-12-07",
+      "reason": "card has no acceptance-criteria section or VERIFY line",
+      "kind": "no-section"
+    },
     {
       "id": "BRO-8835",
       "name": "Landed changes without run proof",
       "priority": null,
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8835/landed-changes-without-run-proof",
-      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/landed-change-proof-audit.js --dry-run --sha=1740f33743,c8caa164af --expect-proven)",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/landed-change-proof-audit.js --dry-run --sha=1255c462fc,531eb421fb,5573db9cf2,eead7f30f7,f04f7935f6,1b57bb1)",
       "kind": "shape"
     },
     {
@@ -30,6 +63,14 @@
       "priority": null,
       "url": "https://linear.app/broadway-scorecard/issue/BRO-8678/pull-quotes-23-reviews-whose-llm-quote-was-rejected-too-long-ship-a",
       "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node -e \"const fs=require('fs');let n=0;for(const d of fs.readdirSync('data/review-texts')){try{for(const f of fs.readdi)",
+      "kind": "shape"
+    },
+    {
+      "id": "BRO-8616",
+      "name": "P1: fix .maestro/show/au-regional.yaml failing in app Maestro suite (holds app ships)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8616/p1-fix-maestroshowau-regionalyaml-failing-in-app-maestro-suite-holds",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: cd ~/BroadwayScorecard-app && node scripts/testing-evidence/shipped-includes.mjs 037b32e)",
       "kind": "shape"
     },
     {
@@ -50,8 +91,8 @@
     }
   ],
   "ownerJudgmentLimbo": {
-    "total": 298,
-    "checked": 298,
+    "total": 269,
+    "checked": 269,
     "complete": true,
     "cards": [
       {
@@ -65,21 +106,84 @@
   },
   "missingCheckPaths": [
     {
-      "id": "BRO-8819",
-      "name": "Session-start code sync leaves the pushed dev branch behind, so the Stop hook nags N unpushed commits every resume",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8819/session-start-code-sync-leaves-the-pushed-dev-branch-behind-so-the",
-      "cmd": "node --test scripts/tests/session-start-sync-push.test.mjs",
+      "id": "BRO-8913",
+      "name": "Cut everyday GitHub Actions volume: chain reactions, do-nothing deploy runs, run budgets",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8913/cut-everyday-github-actions-volume-chain-reactions-do-nothing-deploy",
+      "cmd": "node --test tests/unit/actions-volume-budget.test.mjs",
       "missingPaths": [
-        "scripts/tests/session-start-sync-push.test.mjs"
+        "tests/unit/actions-volume-budget.test.mjs"
       ]
     },
     {
-      "id": "BRO-8806",
-      "name": "Health digest reads yesterday's coverage-holes / url-place-included / early-publish-dates audits (same step-order bug as BRO-8793)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8806/health-digest-reads-yesterdays-coverage-holes-url-place-included-early",
-      "cmd": "node --test tests/unit/data-health-check-counts-before-digest.test.mjs",
+      "id": "BRO-8909",
+      "name": "Cut press-night publish time from 12-16 min to under 5 (reviews found -> live on the site)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8909/cut-press-night-publish-time-from-12-16-min-to-under-5-reviews-found",
+      "cmd": "node --test tests/unit/vercel-deploy-advisory-order.test.mjs",
       "missingPaths": [
-        "tests/unit/data-health-check-counts-before-digest.test.mjs"
+        "tests/unit/vercel-deploy-advisory-order.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8908",
+      "name": "Stop long sleeping jobs and duplicate deploy dispatches from holding runner slots on press night",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8908/stop-long-sleeping-jobs-and-duplicate-deploy-dispatches-from-holding",
+      "cmd": "node --test tests/unit/lane-deploy-night-cap.test.mjs",
+      "missingPaths": [
+        "tests/unit/lane-deploy-night-cap.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8906",
+      "name": "Find and fix why the lane night job ran out its 285-minute limit with a push conflict on Galileo night",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8906/find-and-fix-why-the-lane-night-job-ran-out-its-285-minute-limit-with",
+      "cmd": "node --test tests/unit/lane-runner-stop-margin.test.mjs",
+      "missingPaths": [
+        "tests/unit/lane-runner-stop-margin.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8903",
+      "name": "Hold non-urgent code landings during Broadway press windows (each one starts about 18 test jobs)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8903/hold-non-urgent-code-landings-during-broadway-press-windows-each-one",
+      "cmd": "node --test tests/unit/land-press-window.test.mjs",
+      "missingPaths": [
+        "tests/unit/land-press-window.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8902",
+      "name": "Make the existing opening-night automation freeze automatic and safe (no more pausing jobs by hand)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8902/make-the-existing-opening-night-automation-freeze-automatic-and-safe",
+      "cmd": "node --test tests/unit/automation-freeze.test.mjs",
+      "missingPaths": [
+        "tests/unit/automation-freeze.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8890",
+      "name": "tests/unit: remaining bare-worktree failures after BRO-8824 (static data/*.json imports and extensionless src imports)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8890/testsunit-remaining-bare-worktree-failures-after-bro-8824-static",
+      "cmd": "node --test tests/unit/bare-worktree-failure-ceiling.test.mjs",
+      "missingPaths": [
+        "tests/unit/bare-worktree-failure-ceiling.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8875",
+      "name": "Pull quotes led by byline/date headers pass every guard; LA Drama Critics Circle + SoundCloud roundup pages scored as reviews",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8875/pull-quotes-led-by-bylinedate-headers-pass-every-guard-la-drama",
+      "cmd": "node --test scripts/lib/pull-quote-guards.test.mjs",
+      "missingPaths": [
+        "scripts/lib/pull-quote-guards.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-8846",
+      "name": "Cut the real Linear API spenders the new usage ledger names",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-8846/cut-the-real-linear-api-spenders-the-new-usage-ledger-names",
+      "cmd": "node --test tests/unit/linear-top-spender-cuts.test.mjs",
+      "missingPaths": [
+        "tests/unit/linear-top-spender-cuts.test.mjs"
       ]
     },
     {
@@ -116,33 +220,6 @@
       "cmd": "node --test scripts/lib/alert-families-resolve-guard.test.mjs",
       "missingPaths": [
         "scripts/lib/alert-families-resolve-guard.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-8725",
-      "name": "Opening-night audit 2026-12-03",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8725/opening-night-audit-2026-12-03",
-      "cmd": "node --test scripts/opening-night-audit.test.mjs",
-      "missingPaths": [
-        "scripts/opening-night-audit.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-8616",
-      "name": "P1: fix .maestro/show/au-regional.yaml failing in app Maestro suite (holds app ships)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8616/p1-fix-maestroshowau-regionalyaml-failing-in-app-maestro-suite-holds",
-      "cmd": "node --test scripts/maestro-show-regional.test.mjs",
-      "missingPaths": [
-        "scripts/maestro-show-regional.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-8570",
-      "name": "Romeo & Juliet (Tom Holland) searches return no results",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8570/romeo-and-juliet-tom-holland-searches-return-no-results",
-      "cmd": "node --test tests/unit/romeo-juliet-search.test.mjs",
-      "missingPaths": [
-        "tests/unit/romeo-juliet-search.test.mjs"
       ]
     },
     {
@@ -206,15 +283,6 @@
       "cmd": "node --test tests/unit/knights-tale-search.test.mjs",
       "missingPaths": [
         "tests/unit/knights-tale-search.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-8182",
-      "name": "Missing show: Betty Boop — The Musical (tour)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-8182/missing-show-betty-boop-the-musical-tour",
-      "cmd": "node --test tests/unit/betty-boop-search.test.mjs",
-      "missingPaths": [
-        "tests/unit/betty-boop-search.test.mjs"
       ]
     },
     {
@@ -308,15 +376,6 @@
       ]
     },
     {
-      "id": "BRO-7754",
-      "name": "Feedback autopilot requeues items already fixed on main forever",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7754/feedback-autopilot-requeues-items-already-fixed-on-main-forever",
-      "cmd": "node --test scripts/feedback/requeue-logic.test.mjs",
-      "missingPaths": [
-        "scripts/feedback/requeue-logic.test.mjs"
-      ]
-    },
-    {
       "id": "BRO-7735",
       "name": "Sentry error: UgcError: UGC auth.callback failed (timeout)",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-7735/sentry-error-ugcerror-ugc-authcallback-failed-timeout",
@@ -332,24 +391,6 @@
       "cmd": "node --test tests/unit/account-capture-housekeeping.test.mjs",
       "missingPaths": [
         "tests/unit/account-capture-housekeeping.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-7617",
-      "name": "Search zero-results rate at 3% with no user feedback loop",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7617/search-zero-results-rate-at-3percent-with-no-user-feedback-loop",
-      "cmd": "node --test tests/unit/zero-results-feedback.test.mjs",
-      "missingPaths": [
-        "tests/unit/zero-results-feedback.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-7616",
-      "name": "Zero-results searches for 'bellringers' (4 searches) — possible missing show",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7616/zero-results-searches-for-bellringers-4-searches-possible-missing-show",
-      "cmd": "node --test scripts/tests/bellringers-search-verification.test.mjs",
-      "missingPaths": [
-        "scripts/tests/bellringers-search-verification.test.mjs"
       ]
     },
     {
@@ -395,15 +436,6 @@
       "cmd": "node --test tests/unit/validate-data-ibdb-blocking.test.mjs",
       "missingPaths": [
         "tests/unit/validate-data-ibdb-blocking.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-7240",
-      "name": "Rage clicks on homepage 'CRITICS ↓' scroll button",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-7240/rage-clicks-on-homepage-critics-scroll-button",
-      "cmd": "node --test tests/unit/critics-button-scroll.test.mjs",
-      "missingPaths": [
-        "tests/unit/critics-button-scroll.test.mjs"
       ]
     },
     {
@@ -479,6 +511,15 @@
       ]
     },
     {
+      "id": "BRO-6571",
+      "name": "UK regional phase 3: Birmingham + Liverpool hubs and second-outlet SERP pass toward 450 rows / 60% scoreable",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-6571/uk-regional-phase-3-birmingham-liverpool-hubs-and-second-outlet-serp",
+      "cmd": "node --test tests/unit/uk-regional-coverage-floor-live-data.test.mjs",
+      "missingPaths": [
+        "tests/unit/uk-regional-coverage-floor-live-data.test.mjs"
+      ]
+    },
+    {
       "id": "BRO-6414",
       "name": "Social autopost: Tony season post types (frontrunners, close races) from site predictions",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-6414/social-autopost-tony-season-post-types-frontrunners-close-races-from",
@@ -503,15 +544,6 @@
       "cmd": "test -f memory/west-end-broadway-links.json",
       "missingPaths": [
         "memory/west-end-broadway-links.json"
-      ]
-    },
-    {
-      "id": "BRO-6346",
-      "name": "Zero-results search rate suggests search index gaps",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-6346/zero-results-search-rate-suggests-search-index-gaps",
-      "cmd": "node --test scripts/search-index-quality.test.mjs",
-      "missingPaths": [
-        "scripts/search-index-quality.test.mjs"
       ]
     },
     {
@@ -566,15 +598,6 @@
       "cmd": "test -f docs/sprint-plan-adsense.md",
       "missingPaths": [
         "docs/sprint-plan-adsense.md"
-      ]
-    },
-    {
-      "id": "BRO-5864",
-      "name": "Migrate claude-sonnet-4-5-20250929 pins before 2026-11-30 EOL",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-5864/migrate-claude-sonnet-4-5-20250929-pins-before-2026-11-30-eol",
-      "cmd": "node --test scripts/lib/models.test.mjs",
-      "missingPaths": [
-        "scripts/lib/models.test.mjs"
       ]
     },
     {
@@ -647,15 +670,6 @@
       "cmd": "node --test scripts/lib/trade-search.test.mjs",
       "missingPaths": [
         "scripts/lib/trade-search.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-5283",
-      "name": "Washington Post subscriber cookies expired (auth cookies wp_ak_subs, wp_ak_signinv2)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-5283/washington-post-subscriber-cookies-expired-auth-cookies-wp-ak-subs-wp",
-      "cmd": "node --test scripts/check-cookie-health.test.mjs",
-      "missingPaths": [
-        "scripts/check-cookie-health.test.mjs"
       ]
     },
     {
@@ -827,15 +841,6 @@
       "cmd": "node --test tests/unit/stubhub-api-credentials.test.mjs",
       "missingPaths": [
         "tests/unit/stubhub-api-credentials.test.mjs"
-      ]
-    },
-    {
-      "id": "BRO-118",
-      "name": "iOS Stats P2 polish batch (sim-QA leftovers from build-61 audit)",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-118/ios-stats-p2-polish-batch-sim-qa-leftovers-from-build-61-audit",
-      "cmd": "test -f scripts/lib/stats-screen-ui.test.mjs",
-      "missingPaths": [
-        "scripts/lib/stats-screen-ui.test.mjs"
       ]
     },
     {
