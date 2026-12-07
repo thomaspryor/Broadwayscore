@@ -9997,12 +9997,13 @@
       "title": "Overdue P0/P1 queue: 6 P0 older than 24h, 21 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-07T11:40:15.502Z",
+      "lastSeen": "2026-12-07T22:22:45.829Z",
       "lastNotifiedAt": "2026-12-07T11:40:15.502Z",
       "lastSurfacedAt": "2026-12-01T15:55:54.942Z",
       "notifyCount": 64,
       "cardId": null,
-      "linearIdentifier": "BRO-5613"
+      "linearIdentifier": "BRO-5613",
+      "silentRefires": 1
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -40399,12 +40400,13 @@
       "title": "Same-critic outlet pairs: 6 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-11-09T09:57:37.244Z",
-      "lastSeen": "2026-12-07T11:40:27.336Z",
+      "lastSeen": "2026-12-07T22:23:08.000Z",
       "lastNotifiedAt": "2026-12-07T11:40:27.336Z",
       "lastSurfacedAt": null,
       "notifyCount": 28,
       "cardId": null,
-      "linearIdentifier": "BRO-7207"
+      "linearIdentifier": "BRO-7207",
+      "silentRefires": 1
     },
     "default-critic-diversity:unflagged": {
       "status": "resolved",
@@ -40428,14 +40430,15 @@
       "title": "Approved-fix drift: 1 approved exclusion verdict silently undone",
       "firstSeen": "2026-11-09T09:58:29.714Z",
       "incidentOpenedAt": "2026-12-07T11:41:36.350Z",
-      "lastSeen": "2026-12-07T11:41:36.350Z",
+      "lastSeen": "2026-12-07T22:24:33.997Z",
       "lastNotifiedAt": "2026-12-07T11:41:36.350Z",
       "lastSurfacedAt": null,
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": "BRO-8888",
       "notifyCountAtRelease": 8,
-      "sweptTracker": "BRO-8485"
+      "sweptTracker": "BRO-8485",
+      "silentRefires": 1
     },
     "express-retry-still-thin:violets-magic-glasses-off-broadway-2026": {
       "status": "resolved",
