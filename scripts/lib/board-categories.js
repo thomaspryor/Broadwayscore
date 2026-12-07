@@ -100,15 +100,9 @@ const PRIORITY_KEYS = { 1: 'urgent', 2: 'high', 3: 'medium', 4: 'low', 0: 'none'
 // Same priority-to-lane map as check-linear-drain-health.js tierOf.
 const TIER_BY_PRIORITY = { 1: 'p0p1', 2: 'p0p1', 3: 'p2', 4: 'p3' };
 const PARKED_REASON_RE = /^\s*PARKED\s*:(.*)$/gim;
-// A park only the owner can lift: a key or credential, money, or the owner's own accounts.
-// BRO-8925: Mac words (mac, launchd, iphone, simulator) are gone: 27 Mac-only jobs sat in the owner's
-// row though no decision was asked. Mac work carries a MAC-ONLY line instead (mac-only-marker.js).
-// Money and the owner's own logins are named directly, since they used to match only through "mac"
-// (BRO-8011 "money tradeoff on Mac E2E", BRO-6150 "App Store Connect access (owner Mac)").
-// "key" alone, but not "key decision/question/point" (owner wording, not a credential).
-// "spend" is money, but not "spend(ing) a worker session / time / effort" (BRO-8915: two low-frequency
-// Sentry cards parked "before spending a worker session" were counted as needing the owner's money).
-const REAL_BLOCK_RE = /\b(?:api[- ]?keys?|keys?(?!\s+(?:decisions?|questions?|points?|calls?|choices?)\b)|tokens?|credentials?|creds|spend(?:ing)?(?!\s+(?:(?:a|an|the|another|more)\s+)?(?:worker|sessions?|time|effort)\b)|credits?|budget|money|subscriptions?|app store connect|apple id|search console|developer account)\b/i;
+// A park only the owner can lift (key, credential, money, the owner's own accounts). One list, shared with
+// linear-brain's Mac-park refusal so the two never disagree: see mac-only-marker.js (BRO-8925).
+const { REAL_BLOCK_RE } = require('./mac-only-marker.js');
 const MACHINE_FILED_RE = /notify-pending-commercial/i;
 const MACHINE_TITLE_RE = /^\s*BSC (?:Daily|Rebuild)\b/i;
 // Skip reasons meaning the dispatcher holds the card for the owner (BRO-6443).

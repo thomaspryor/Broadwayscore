@@ -130,6 +130,12 @@ test('linear-brain --park refuses Mac-only reasons from sessions and points to -
   assert.equal(mac.macParkRefused({ park: 'needs an API key', env: {} }), false);
   assert.equal(mac.macParkRefused({ park: 'needs the Mac', source: 'workflow:x', env: {} }), false);
   assert.equal(mac.macParkRefused({ park: 'needs the Mac', env: { GITHUB_WORKFLOW: 'x' } }), false);
+  // An owner-account block that mentions the Mac still parks, and the board reads it the same way (one list).
+  for (const r of ['needs App Store Connect access (owner Mac) to upload', 'Mac Studio Apple ID sign-in', 'Mail+ subscription on the Mac']) {
+    assert.equal(mac.macParkRefused({ park: r, env: {} }), false, r);
+    assert.equal(bc.REAL_BLOCK_RE.test(r), true, r);
+  }
+  assert.equal(bc.REAL_BLOCK_RE, mac.REAL_BLOCK_RE);
   assert.match(mac.MAC_PARK_REFUSAL, /--mac-only/);
   const src = fs.readFileSync(path.join(ROOT, 'scripts/linear-brain.js'), 'utf8');
   assert.match(src, /macParkRefused\(/);

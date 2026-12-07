@@ -35,10 +35,21 @@ function isMacOnlyCard(issue) {
   return require('./linear-dispatch.js').hasMacOnlyLabel(issue) || hasMacOnlyLine(issue.description);
 }
 
-// BRO-8925: the Mac words the board used to count as the owner's block. A session park that names only
-// these (no key, credential or money) is Mac work, which has its own lane: --dispatch --mac-only.
+// A park only the owner can lift: a key or credential, money, or the owner's own accounts. The board's
+// parked-real-block row (board-categories.js) and the Mac-park refusal below read this one list (BRO-8925).
+// Mac words (mac, launchd, iphone, simulator) are not in it: 27 Mac-only jobs sat in the owner's row though
+// no decision was asked. Money and the owner's own logins are named directly, since they used to match only
+// through "mac" (BRO-8011 "money tradeoff on Mac E2E", BRO-6150 "App Store Connect access (owner Mac)").
+// "key" alone, but not "key decision/question/point" (owner wording, not a credential).
+// "spend" is money, but not "spend(ing) a worker session / time / effort" (BRO-8915).
+const REAL_BLOCK_RE = /\b(?:api[- ]?keys?|keys?(?!\s+(?:decisions?|questions?|points?|calls?|choices?)\b)|tokens?|credentials?|creds|spend(?:ing)?(?!\s+(?:(?:a|an|the|another|more)\s+)?(?:worker|sessions?|time|effort)\b)|credits?|budget|money|subscriptions?|app store connect|apple id|search console|developer account)\b/i;
+
+// The Mac words the board used to count as the owner's block. A session park that names only these (and
+// nothing on the owner-block list) is Mac work, which has its own lane: --dispatch --mac-only.
 const MAC_WORK_RE = /\b(?:mac(?:\s+studio)?|launchd|iphone|simulator|xcode)\b/i;
-const NON_MAC_BLOCK_RE = /\b(?:api[- ]?keys?|tokens?|credentials?|creds|passwords?|log[- ]?ins?|spend|credits?|budget|money|paid|\$\d)/i;
+// Words the refusal also lets through (an owner password or login is the owner's to give), on top of REAL_BLOCK_RE.
+const EXTRA_OWNER_BLOCK_RE = /\b(?:passwords?|log[- ]?ins?|paid)\b|\$\d/i;
+const NON_MAC_BLOCK_RE = { test: (t) => REAL_BLOCK_RE.test(t) || EXTRA_OWNER_BLOCK_RE.test(t) };
 
 /**
  * True when a session's `linear-brain create --park "<reason>"` should be refused and sent to the Mac
@@ -51,4 +62,4 @@ function macParkRefused({ park, source, env } = {}) {
 
 const MAC_PARK_REFUSAL = 'PARK-REFUSED: this reason is Mac work, not something only the owner can do. File it with --dispatch --mac-only "<what needs the Mac and why>" so the Mac lane takes it (BRO-8925). A key, password or money block can still --park.';
 
-module.exports = { MAC_ONLY_LINE_RE, hasMacOnlyLine, isMacOnlyCard, MAC_WORK_RE, macParkRefused, MAC_PARK_REFUSAL };
+module.exports = { MAC_ONLY_LINE_RE, hasMacOnlyLine, isMacOnlyCard, MAC_WORK_RE, REAL_BLOCK_RE, macParkRefused, MAC_PARK_REFUSAL };
