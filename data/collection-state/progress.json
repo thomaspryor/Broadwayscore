@@ -1,14 +1,51 @@
 {
   "processed": [
-    "global-majority-off-west-end-2026/liamodell--liam-odell.json",
-    "global-majority-off-west-end-2026/standard--unknown.json"
+    "kilgallen-off-broadway-2026/front-row-center--unknown.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "to-the-playground-off-broadway-2026/the-globe-and-mail--sydnia-yu.json",
+    "kilgallen-off-broadway-2026/theater-life--paulanne-simmons.json",
+    "a-kidman-carol-off-broadway-2026/people--yamillah-hurtado.json",
+    "a-kidman-carol-off-broadway-2026/stephenkearley--the-broadgays.json",
+    "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+    "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json",
+    "much-ado-about-nothing-2026/npr--unknown.json",
+    "much-ado-about-nothing-2026/pages-on-stages--mason-pilevsky.json",
+    "blue-man-group-a-new-holiday-surprise-2026/timeout--adam-feldman.json",
+    "the-good-thief-off-broadway-2026/the-100-word-review--unknown.json",
+    "blue-man-group-a-new-holiday-surprise-2026/culturesauce--thom-geier.json",
+    "now-you-see-me-live-2026/new-york-city-theatre--unknown.json",
+    "now-you-see-me-live-2026/culturesauce--thom-geier.json",
+    "now-you-see-me-live-2026/culturesauce--unknown.json",
+    "galileo-2026/deadline--greg-evans.json",
+    "galileo-2026/nydailynews--chris-jones--on-2026-12-06.json",
+    "galileo-2026/one-minute-critic--matthew-wexler--on-2026-12-06.json",
+    "galileo-2026/nydailynews--chris-jones.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json"
+  ],
+  "failed": [
+    "the-conversation-off-broadway-2026/theconversation--hm-dika-sembiring.json",
+    "the-good-thief-off-broadway-2026/theatermania--linda-buchwald.json"
   ],
   "failed": [],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "global-majority-off-west-end-2026/liamodell--liam-odell.json",
-      "global-majority-off-west-end-2026/standard--unknown.json"
+      "kilgallen-off-broadway-2026/front-row-center--unknown.json",
+      "kilgallen-off-broadway-2026/theater-life--paulanne-simmons.json",
+      "a-kidman-carol-off-broadway-2026/people--yamillah-hurtado.json",
+      "its-a-wonderful-life-a-live-radio-play-2026/theater-pizzazz--unknown.json",
+      "much-ado-about-nothing-2026/broadwaynews--ashley-lee.json",
+      "much-ado-about-nothing-2026/pages-on-stages--mason-pilevsky.json",
+      "blue-man-group-a-new-holiday-surprise-2026/timeout--adam-feldman.json",
+      "the-good-thief-off-broadway-2026/the-100-word-review--unknown.json",
+      "blue-man-group-a-new-holiday-surprise-2026/culturesauce--thom-geier.json",
+      "now-you-see-me-live-2026/new-york-city-theatre--unknown.json",
+      "now-you-see-me-live-2026/culturesauce--thom-geier.json",
+      "now-you-see-me-live-2026/culturesauce--unknown.json",
+      "galileo-2026/nydailynews--chris-jones--on-2026-12-06.json",
+      "galileo-2026/one-minute-critic--matthew-wexler--on-2026-12-06.json",
+      "galileo-2026/nydailynews--chris-jones.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json"
     ],
     "amp": [],
     "browserbase": [],
@@ -19,7 +56,14 @@
     "archiveToday": [],
     "archive": []
   },
-  "startTime": "2026-12-07T07:45:19.121Z",
-  "lastProcessed": "global-majority-off-west-end-2026/standard--unknown.json",
-  "log": []
+  "startTime": "2026-12-07T05:24:13.518Z",
+  "lastProcessed": "galileo-2026/one-minute-critic--matthew-wexler.json",
+  "log": [
+    {
+      "t": "2026-12-07T07:25:07.618Z",
+      "event": "bb-session",
+      "session": "97e65495",
+      "url": "https://deadline.com/2026/11/raul-esparza-michael-park-broadway-galileo-12372266"
+    }
+  ]
 }
