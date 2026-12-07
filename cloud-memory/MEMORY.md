@@ -14,7 +14,7 @@
 - [Deliverable venue rules](feedback_session_handoff_and_deliverable_format.md) — confirm venue first; 2 rejections = stop & ask
 - [Absorb gate ceremony](feedback_absorb_gate_ceremony.md) — run hooks/approvals myself, report outcomes; bypass NO-VERIFY: ([[feedback_verification_gate_hook.md]])
 - [Dispatching session owns landing](feedback_dispatching_session_owns_landing.md) — CLOSE ME needs LANDED: per DISPATCHED: ref or OWNED BY: live tab; heartbeat ≠ ownership
-- [Probe before scale backfills](feedback_investigate_premise_before_scaling.md) — 5-20 file probe first ([[feedback_save_research_findings.md]])
+- [Probe before scale backfills](feedback_investigate_premise_before_scaling.md) — 5-20 file probe first ([[feedback_save_research_findings.md]]); backlog work: forecast finish date from live rate before reporting fixed ([[feedback_forecast_finish_before_reporting.md]])
 - [/ship-check catches real P1s](feedback_ship_check_finds_real_bugs.md) — never skip; gate is per-edit ([[feedback_shipcheck_gate_per_last_edit.md]])
 - [Systematic fix: threat model first](feedback_systematic_fix_threat_model_first.md) — check trigger frequency; parity-test bad URLs
 - [Review rituals](feedback_sprint_plan_needs_review.md) — /plan-review before multi-sprint plans; GPT-4o+Gemini on screenshots
