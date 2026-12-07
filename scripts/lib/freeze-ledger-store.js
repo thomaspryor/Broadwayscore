@@ -7,14 +7,15 @@
  * own git branch (`automation-freeze-ledger`, file `ledger.json`, no shared history with main so it never rides a code
  * merge) and is written through git plumbing (hash-object / update-index on a private index / commit-tree), so the
  * caller's work tree is never touched. The freeze workflow is the only writer (concurrency group), so the push retries
- * on a non-fast-forward by re-reading the tip; every save is a fresh commit, which also gives an audit trail.
+ * on a non-fast-forward by re-reading the tip (last write wins, NOT a content compare-and-swap: that is sound only because
+ * the workflow's concurrency group allows one writer at a time); every save is a fresh commit, which also gives an audit trail.
  *
  * Readers (check-cron-health, the audit) use readBranchLedger via `git ls-remote` + `git fetch`, or the contents API.
  */
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { execFileSync } = require('child_process');
+const gitGuard = require('./git-proc-guard.js'); // BRO-7458: network git timeouts kill orphaned helpers
 
 const BRANCH = 'automation-freeze-ledger';
 const FILE = 'ledger.json';
@@ -22,7 +23,7 @@ const GIT_TIMEOUT_MS = 30000;
 
 function git(repoDir, args, { env, input, allowFail } = {}) {
   try {
-    return execFileSync('git', args, {
+    return gitGuard.runGitOrThrow(args, {
       cwd: repoDir, encoding: 'utf8', input, stdio: ['pipe', 'pipe', 'pipe'], timeout: GIT_TIMEOUT_MS,
       env: { ...process.env, GIT_TERMINAL_PROMPT: '0', ...(env || {}) },
     }).trim();

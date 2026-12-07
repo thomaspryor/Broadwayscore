@@ -51,6 +51,18 @@ const NEVER_FREEZE = new Set([
   // (BRO-6634). The hourly `due` job is cheap; only the draft job spends, and only when something is due. A human
   // disabled it on Galileo night; the decision here is to leave it running.
   'reddit-engagement-digest.yml',
+  // BRO-8902 second-opinion: infrastructure a weekly automatic freeze must never switch off. cron-redispatch is the
+  // self-heal for the very crons a freeze touches; the drains/proof/prune/watchdog jobs keep the board, landing and
+  // demo alias honest; the lane recording jobs belong to the opening-night lane.
+  'cron-redispatch.yml',
+  'daily-digest.yml',
+  'landed-change-proof.yml',
+  'land-ref-prune.yml',
+  'linear-decision-reply-drain.yml',
+  'linear-unpark-drain.yml',
+  'lane-recording-import.yml',
+  'lane-rehearsal-recorded.yml',
+  'demo-alias-watchdog.yml',
 ]);
 
 // BRO-8902: critical crons (check-cron-health CRITICAL_CRONS) a Broadway-only press night may freeze. All three are
@@ -136,9 +148,12 @@ function beginFreeze(prev, { targets, expiresAtMs, now, by, source = 'manual', s
   const nowMs = toMs(now);
   if (!Number.isFinite(expiresAtMs) || expiresAtMs <= nowMs) throw new Error('freeze expiry must be a future absolute time');
   const live = isFrozen(prev);
-  const frozenMs = live ? Date.parse(prev.frozenAt) : nowMs;
+  // A live ledger already past its (clamped) expiry still owns its workflows, but the new freeze gets a fresh 24h cap
+  // from now: otherwise the cap lands in the past and the next auto run releases the freeze that was just extended.
+  const stale = live && Date.parse(prev.frozenAt) + MAX_FREEZE_HOURS * HOUR <= nowMs;
+  const frozenMs = live && !stale ? Date.parse(prev.frozenAt) : nowMs;
   const cap = frozenMs + MAX_FREEZE_HOURS * HOUR;
-  const wanted = live ? Math.max(Date.parse(prev.expiresAt) || 0, expiresAtMs) : expiresAtMs;
+  const wanted = live && !stale ? Math.max(Date.parse(prev.expiresAt) || 0, expiresAtMs) : expiresAtMs;
   const expiresMs = Math.min(wanted, cap);
   const disabled = live ? [...(prev.disabled || [])] : [];
   const pending = uniqSorted([...(live ? prev.pending || [] : []), ...targets].filter((f) => !disabled.includes(f)));
@@ -168,6 +183,17 @@ function recordDisabled(ledger, file) {
 /** `file` could not be disabled: it was never disabled, so drop it from pending. */
 function recordFailedDisable(ledger, file) {
   return { ...ledger, pending: (ledger.pending || []).filter((f) => f !== file) };
+}
+
+/** Partial release (a West End night began): only `files` that were really enabled leave the ledger; the freeze stays live. */
+function releaseSome(ledger, files, now) {
+  const gone = new Set(files);
+  return {
+    ...ledger,
+    pending: (ledger.pending || []).filter((f) => !gone.has(f)),
+    disabled: (ledger.disabled || []).filter((f) => !gone.has(f)),
+    updatedAt: new Date(toMs(now)).toISOString(),
+  };
 }
 
 /** Everything unfreeze must re-enable: confirmed plus in-flight. */
@@ -208,7 +234,8 @@ function stuckFreeze(ledger, nowMs, graceMin = STUCK_GRACE_MIN) {
 function planClockFreeze({ shows, ledger, nowMs }) {
   const win = clock.pressNightWindow(shows, nowMs, { window: 'protect' });
   const all = clock.pressNightWindow(shows, nowMs, { window: 'protect', scope: 'all' });
-  const westEndActive = Array.isArray(all.nights) && all.nights.some((n) => clock.MARKET_FOR[n.category] === 'west-end');
+  // An unreadable West End embargo (all.state 'unknown') counts as a West End night: the safe direction keeps those crons running.
+  const westEndActive = all.state === 'unknown' || (Array.isArray(all.nights) && all.nights.some((n) => clock.MARKET_FOR[n.category] === 'west-end'));
   const frozen = isFrozen(ledger);
   const out = (o) => ({ showIds: [], westEndActive, releaseCritical: [], ...o });
   if (win.state === 'active') {
@@ -219,7 +246,10 @@ function planClockFreeze({ shows, ledger, nowMs }) {
     const later = span.endMs > Date.parse(ledger.expiresAt);
     return out({ action: later ? 'extend' : 'noop', expiresAtMs: Math.max(span.endMs, Date.parse(ledger.expiresAt)), showIds, releaseCritical, reason: later ? 'later-night-extends' : 'already-covered' });
   }
-  if (win.state === 'unknown') return out({ action: 'hold', reason: 'calendar-unknown', showIds: win.skipped });
+  if (win.state === 'unknown') {
+    if (frozen && nowMs >= Date.parse(ledger.expiresAt)) return out({ action: 'unfreeze', reason: 'expired-calendar-unknown' });
+    return out({ action: 'hold', reason: 'calendar-unknown', showIds: win.skipped });
+  }
   // clear
   if (frozen) {
     const expired = nowMs >= Date.parse(ledger.expiresAt);
@@ -277,7 +307,7 @@ function auditDisabled({ states, ledger, exempt = new Set(), ledgerKnown = true 
 }
 
 module.exports = {
-  auditDisabled,
+  auditDisabled, releaseSome,
   NEVER_FREEZE, NEVER_FREEZE_PATTERN, PRESS_NIGHT_FREEZABLE_CRITICAL, MAX_FREEZE_HOURS, STUCK_GRACE_MIN,
   parseCriticalCrons, planFreeze, clampHours, buildLedger, beginFreeze, recordDisabled, recordFailedDisable, ledgerFiles,
   planUnfreeze, finishUnfreeze, stuckFreeze, planClockFreeze, catchUpTargets, CATCH_UP_CAP,
