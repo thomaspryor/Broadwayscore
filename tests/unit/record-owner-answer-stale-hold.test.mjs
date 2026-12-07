@@ -126,3 +126,15 @@ test('cardOnMainSince: full UTC timestamp, and a revert commit is not proof', as
   const ok = async () => ({ items: [{ commit: { message: 'BRO-9: real fix' } }] });
   assert.equal(await cardOnMainSince('BRO-9', 1700000000, { githubApi: ok }), true);
 });
+
+// BRO-8897: void-stale-hold's githubApi goes through gh-api-client, which reads GH_TOKEN || GITHUB_TOKEN. The CI step
+// that runs the --execute must export a token, or compare/search run unauthenticated (60/h per runner IP) and a 403
+// refuses the Void.
+test('record-owner-answer.yml: the step that runs the script exports GH_TOKEN', async () => {
+  const fs = await import('node:fs');
+  const yaml = require('js-yaml');
+  const wf = yaml.load(fs.readFileSync(new URL('../../.github/workflows/record-owner-answer.yml', import.meta.url), 'utf8'));
+  const steps = Object.values(wf.jobs).flatMap((j) => j.steps || []).filter((s) => /scripts\/record-owner-answer\.js/.test(s.run || ''));
+  assert.ok(steps.length >= 1, 'no step runs scripts/record-owner-answer.js');
+  for (const s of steps) assert.match(String((s.env || {}).GH_TOKEN || ''), /\$\{\{\s*(github\.token|secrets\.GITHUB_TOKEN)\s*\}\}/, `step "${s.name}" lacks GH_TOKEN`);
+});
