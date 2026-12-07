@@ -26,7 +26,7 @@ test('holes in A-D surface as one advisory warn row', () => {
   assert.equal(r.length, 1);
   assert.equal(r[0].name, 'Data: review coverage holes');
   assert.equal(r[0].status, 'warn');
-  assert.match(r[0].message, /3 review\(s\) with no usable text, 2 rejected.*1 never scored \(unexplained\), 1 with a blocked URL \(1 published/);
+  assert.match(r[0].message, /3 review\(s\) with no usable text, 2 rejected.*1 never scored; 1 with a blocked URL \(1 published/);
 });
 
 test('fully explained A-C does not warn', () => {
@@ -70,5 +70,5 @@ test('explained above total never goes negative and masks a real hole', () => {
 test('BRO-8915: the message counts the unexplained rows the warn fires on, not the totals', () => {
   const r = coverageHolesResults({ generatedAt: FRESH, shows: 40, counts: { A: { total: 92, explained: 6 }, B: { total: 0, explained: 0 }, C: { total: 0, explained: 0 }, D: { total: 0, published: 0 } } }, NOW);
   assert.equal(r[0].status, 'warn');
-  assert.match(r[0].message, /^86 review\(s\) with no usable text/);
+  assert.match(r[0].message, /^Unexplained: 86 review\(s\) with no usable text/);
 });

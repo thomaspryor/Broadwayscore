@@ -73,6 +73,8 @@ test('BRO-8915: a refused card filed under 72h ago does not trip the undispatcha
   assert.match(row([young])[0].message, /1 newer card/);
   assert.deepEqual(row([young, old]).map((x) => x.status), ['warn']);
   assert.match(row([young, old])[0].message, /^1 of 9 .* BRO-8/);
+  // A future-dated createdAt (clock skew) still counts.
+  assert.deepEqual(row([{ id: 'BRO-6', name: 'x', createdAt: '2027-01-01T00:00:00Z' }]).map((x) => x.status), ['warn']);
   // A row with no createdAt (older report shape) still counts.
   assert.deepEqual(row([{ id: 'BRO-7', name: 'x' }]).map((x) => x.status), ['warn']);
 });
