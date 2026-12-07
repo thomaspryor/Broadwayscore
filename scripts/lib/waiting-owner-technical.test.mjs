@@ -50,6 +50,14 @@ test('a full DECISION NEEDED block stays waiting-owner for the same card shapes'
 test('a label-only card (no written question) is untouched here: the no-question rows own it', () => {
   const c = card('Owner must decide.', { labels: { nodes: [{ id: 'l1', name: 'awaiting-owner' }] } });
   assert.ok(!traits(c).has('owner-question-unclear'));
+  assert.notEqual(cat(c), 'owner-question-unclear');
+});
+
+test('a thin question on a card with an owner-gated reason is not also counted as no-question', () => {
+  const c = card(`PARKED: owner decision: product policy\n${THIN}`);
+  const t = traits(c);
+  assert.ok(t.has('owner-question-unclear'));
+  assert.ok(!t.has('owner-gated-no-question'));
 });
 
 test('an unclear question is counted in the stuck group, so the table still adds up', () => {
@@ -58,7 +66,9 @@ test('an unclear question is counted in the stuck group, so the table still adds
   const by = Object.fromEntries(rep.categories.map((r) => [r.key, r.exclusive]));
   assert.equal(by['waiting-owner'], 1);
   assert.equal(by['owner-question-unclear'], 2);
-  const grouped = bc.groupedCategories ? bc.groupedCategories(rep.categories) : null;
-  if (grouped) assert.equal(grouped.reduce((n, g) => n + g.exclusive, 0), 3);
+  const groups = bc.groupBoard(rep);
+  assert.equal(groups.reduce((n, g) => n + g.exclusive, 0), 3);
+  assert.equal(groups.find((g) => g.key === 'stuck').exclusive, 2);
+  assert.ok(!groups.some((g) => g.key === 'unsorted'), 'the new row is placed under a heading');
   assert.match(bc.formatMarkdown(rep), /question needs rewording/);
 });

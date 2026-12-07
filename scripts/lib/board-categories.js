@@ -39,7 +39,7 @@ const CATEGORIES = [
   // BRO-8861: a card whose DECISION NEEDED block the owner emailer refuses to send (clarityHold: no options, no
   // "why this is your call", no recommendation) is held for the owner but nothing reaches them. It must not
   // count as "waiting on your answer" until the question is rewritten.
-  { key: 'owner-question-unclear', label: 'Held for you, but the question needs rewording', handlers: ['owner-decision-emails'] },
+  { key: 'owner-question-unclear', label: 'Held for you, but the question needs rewording', handlers: ['owner-hold-sweep'] },
   { key: 'being-worked', label: 'Being worked on now', handlers: ['linear-reclaim-abandoned'] },
   { key: 'started-idle', label: 'Started, but no update for 2+ days', handlers: ['linear-reclaim-abandoned', 'close-stuck-verified-cards'] },
   { key: 'dated-future', label: 'Waiting for a date in the future', handlers: ['autonomous-acceptance-recheck'] },
@@ -224,7 +224,7 @@ function cardTraits(issue, { nowMs, secret = null, lastRecheckStatus = null } = 
   // Last so every other row wins first. A card that carries a real open question is waiting-owner, not
   // "no question written": the trait means gated AND unasked (BRO-8858: it used to stick on 15 asked cards).
   // A card waiting on a future RECHECK-AFTER / NOT-BEFORE date is waiting on the date, not on an unasked owner.
-  if ((OWNER_GATED_REASONS.has(skip) || OWNER_GATED_REASONS.has(history)) && !traits.has('waiting-owner') && !traits.has('dated-future')) traits.add('owner-gated-no-question');
+  if ((OWNER_GATED_REASONS.has(skip) || OWNER_GATED_REASONS.has(history)) && !traits.has('waiting-owner') && !traits.has('owner-question-unclear') && !traits.has('dated-future')) traits.add('owner-gated-no-question');
 
   const why = skip || history;
   if (skip === 'not-before') traits.add('scheduled');
