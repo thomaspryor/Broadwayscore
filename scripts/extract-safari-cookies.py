@@ -9,6 +9,7 @@ Requirements: macOS, Python 3.6+, Full Disk Access for the terminal app.
 No pip packages needed - stdlib only.
 """
 
+import re
 import struct
 import os
 import sys
@@ -436,6 +437,48 @@ def outlet_meta_entry(entry):
     return {k: entry[k] for k in ("extractedAt", "extractedAtUnix", "method") if k in entry}
 
 
+# BRO-8781: ad/analytics cookies no paywall reads. A site's jar keeps growing
+# with these (thetimes reached 186 cookies, 61 KB as a bundle, over GitHub's
+# 48 KB secret limit, and COOKIES_BUNDLE_4 failed to push for a week). They are
+# dropped ONLY from an outlet that cannot fit a bundle on its own; the local
+# data/cookies/*.json keeps everything. PerimeterX (_px*) and consent/session
+# cookies are deliberately NOT listed: bot checks and paywalls read them.
+# Measured 2026-12-07: thetimes trimmed 186 -> 126 cookies still reads the
+# walled probe article in full (2775 chars, no zephr-paywall; 0 with none).
+TRACKER_COOKIE_RE = re.compile(
+    r"^(_ga|_gid|_gcl_|_fbp|_fbc|_hp5_|_hj|cto_|_rdt_|_parsely_|QSI_|"
+    r"DotmetricsDomainFPH|AMZN-Token|_unifiedId|FPLC|FPID|_uetsid|_uetvid|"
+    r"_tt_|_pin_|__gads|__gpi|__eoi|permutive-|_lr_|_au_|_cc_id|ga4_custom|"
+    r"_nuk_sp_|_sp_|optimizely|_clck|_clsk)"
+)
+
+
+def trim_tracker_cookies(cookies):
+    """Return cookies without ad/analytics trackers (see TRACKER_COOKIE_RE)."""
+    return [c for c in cookies if not TRACKER_COOKIE_RE.match(str(c.get("name", "")))]
+
+
+def fit_oversized_outlets(outlet_cookies, outlet_meta, bundle_meta, max_size):
+    """Trim trackers from any outlet too big for a bundle by itself.
+
+    Returns (fitted outlet_cookies, list of (file_key, before, after, still_too_big)).
+    """
+    def solo_size(file_key, cookies):
+        bundle = {"_meta": {**bundle_meta, "outlets": ({file_key: outlet_meta[file_key]} if outlet_meta.get(file_key) else {})},
+                  file_key: cookies}
+        return len(base64.b64encode(json.dumps(bundle).encode("utf-8")))
+
+    fitted, report = {}, []
+    for file_key, cookies in outlet_cookies.items():
+        if solo_size(file_key, cookies) <= max_size:
+            fitted[file_key] = cookies
+            continue
+        trimmed = trim_tracker_cookies(cookies)
+        fitted[file_key] = trimmed
+        report.append((file_key, len(cookies), len(trimmed), solo_size(file_key, trimmed) > max_size))
+    return fitted, report
+
+
 def build_bundles(outlet_cookies, outlet_meta, bundle_meta, max_size):
     """Bin-pack {fileKey: cookies} into bundles whose base64 JSON stays <= max_size.
 
@@ -708,6 +751,11 @@ def main():
         # mistaken for cookies.
         bundle_meta = ({"pushedAt": now_iso, "mode": "from-local"} if from_local
                        else {"extractedAt": now_iso, "extractedAtUnix": now_unix})
+        outlet_cookies, trim_report = fit_oversized_outlets(
+            outlet_cookies, outlet_meta, bundle_meta, MAX_BUNDLE_SIZE)
+        for file_key, before, after, still_too_big in trim_report:
+            note = " — STILL over the limit, its push will fail" if still_too_big else ""
+            print(f"  Trimmed trackers from {file_key}: {before} -> {after} cookies (too big for one bundle){note}")
         bundles = build_bundles(outlet_cookies, outlet_meta, bundle_meta, MAX_BUNDLE_SIZE)
 
         # Print bundle plan
