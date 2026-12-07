@@ -132,6 +132,17 @@ function openOwnerDecisions(issues, { secret = process.env.APPROVAL_HMAC_SECRET,
   return out;
 }
 
+/**
+ * BRO-8930: the open decisions the emailer sends. Drops the ones the owner-escalation gate refused (only under
+ * OWNER_ESCALATION_ENFORCE=1) and logs every one it flags, so the advisory phase shows what enforcing would drop.
+ */
+function emailableOwnerDecisions(decisions, { log = () => {} } = {}) {
+  for (const d of decisions || []) {
+    if (d.notOwners) log(`[owner-escalation] ${d.identifier}: not the owner's (${d.notOwners})${d.notOwnersRefused ? ', not emailed' : ', advisory'}`);
+  }
+  return (decisions || []).filter((d) => !d.notOwnersRefused);
+}
+
 /** Open AND clear enough to ask: the Call Sheet rows and the board's waiting-owner row. */
 function askableOwnerDecisions(issues, opts = {}) {
   return openOwnerDecisions(issues, opts).filter((d) => !d.unclear && !d.notOwnersRefused);
@@ -277,6 +288,7 @@ function buildDecisionsSection(issues, { max = 8, now = new Date(), secret = pro
 }
 
 module.exports = {
+  emailableOwnerDecisions,
   MAX_LISTED,
   buildDecisionsSection,
   questionLink,

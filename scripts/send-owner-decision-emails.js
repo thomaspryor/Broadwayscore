@@ -22,7 +22,7 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 const linear = require('./lib/linear-client');
 const { TERMINAL_STATE_TYPES } = require('./lib/linear-state-types.js');
 const { AWAITING_OWNER_LABEL } = require('./lib/owner-approval-channel.js');
-const { openOwnerDecisions, planNotification } = require('./lib/owner-decision-notify.js');
+const { openOwnerDecisions, emailableOwnerDecisions, planNotification } = require('./lib/owner-decision-notify.js');
 const link = require('../src/lib/owner-decision-link.js');
 const { findAskingSessionUrl } = require('./lib/owner-decision-session-link.js');
 const { buildDecisionEmail, buildRoundupEmail, buildBacklogEmail, pictureHold, clarityHold } = require('./lib/owner-decision-email.js');
@@ -111,6 +111,8 @@ async function main(argv = process.argv.slice(2)) {
   // BRO-8925: the shared open list (OWNER-CLEARED and answered cards dropped, as on the board and Call Sheet).
   let decisions = openOwnerDecisions(issues, { secret });
   if (opts.only) decisions = decisions.filter((d) => d.identifier === opts.only);
+  // BRO-8930: questions the owner-escalation gate says are Claude's. Advisory: listed; OWNER_ESCALATION_ENFORCE=1: not emailed.
+  decisions = emailableOwnerDecisions(decisions, { log: console.log });
   console.log(`[owner-decision-emails] ${decisions.length} open decision(s) on ${issues.length} open card(s)`);
 
   const refOf = (d) => link.decisionRef(secret, d.identifier, link.questionHash(d.question || d.title));
