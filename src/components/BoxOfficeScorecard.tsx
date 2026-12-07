@@ -108,10 +108,12 @@ export default function BoxOfficeScorecard({ card, grosses, history }: Props) {
     <section className="card p-4 sm:p-6 mb-5 sm:mb-8 flex flex-col gap-5" aria-labelledby="box-office-heading">
       <header className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h2 id="box-office-heading" className="m-0 text-[12px] font-bold uppercase tracking-[0.12em] text-gray-400 leading-none">Box Office Scorecard</h2>
+          <h2 id="box-office-heading" className="m-0 text-[12px] font-bold uppercase tracking-[0.12em] text-gray-400 leading-none whitespace-nowrap">Box Office Scorecard</h2>
           <p className="m-0 text-xs italic text-fg-muted">{card.current ? 'week of' : 'last reported week:'} {weekLabel(card.week)}</p>
+          {/* Phones: the source drops under the date so the heading never wraps. */}
+          <span className="sm:hidden text-[10px] italic text-fg-muted">source · Broadway League, public</span>
         </div>
-        <span className="text-xs italic text-fg-muted shrink-0">source · Broadway League, public</span>
+        <span className="hidden sm:inline text-xs italic text-fg-muted shrink-0">source · Broadway League, public</span>
       </header>
 
       <div className="flex flex-col sm:flex-row gap-3 sm:gap-6 items-start">

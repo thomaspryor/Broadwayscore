@@ -287,19 +287,23 @@ export default function BoxOfficeStats({ grosses, weekEnding, history }: BoxOffi
   return (
     <section className="card p-5 sm:p-6 pb-4 sm:pb-5 mb-5 sm:mb-8" aria-labelledby="box-office-scorecard-heading">
       {/* Unified scorecard chrome: eyebrow + source attribution */}
-      <header className="flex items-center justify-between gap-3 mb-1">
-        <h2 id="box-office-scorecard-heading" className="text-[11px] font-bold uppercase tracking-[0.12em] text-gray-400 leading-none m-0">Box Office Scorecard</h2>
-        <span className="text-[10px] tracking-[0.06em] text-fg-muted italic shrink-0">
+      <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-1">
+        <h2 id="box-office-scorecard-heading" className="text-[11px] font-bold uppercase tracking-[0.12em] text-gray-400 leading-none m-0 whitespace-nowrap">Box Office Scorecard</h2>
+        <span className="hidden sm:inline text-[10px] tracking-[0.06em] text-fg-muted italic shrink-0">
           source · Broadway League, public
         </span>
       </header>
+      {/* Phones: the source is the least important line, so it goes last
+          (owner 2026-12-07: beside the heading it forced a wrap). */}
       {hasThisWeek && weekEnding ? (
         <p className="text-[11px] font-medium tracking-[0.06em] text-fg-muted lowercase italic m-0 mb-3">
           week of {weekEnding}{rankLabel}
+          <span className="sm:hidden block normal-case text-[10px] font-normal mt-0.5" data-testid="box-office-source-phone">source · Broadway League, public</span>
         </p>
       ) : (
-        <div className="mb-3" />
+        <p className="m-0 mb-3 sm:hidden text-[10px] tracking-[0.06em] text-fg-muted italic" data-testid="box-office-source-phone">source · Broadway League, public</p>
       )}
+      {!(hasThisWeek && weekEnding) && <div className="hidden sm:block mb-3" />}
 
       {/* Chips: market share + weeks on the boards */}
       {hasThisWeek && (marketShareLabel || (history?.weeksOnBoards ?? 0) > 1) && (
