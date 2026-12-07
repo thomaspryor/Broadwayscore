@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T02:05:24.960Z",
+  "generatedAt": "2026-12-07T03:55:21.941Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -124,6 +124,10 @@
   "feedsChecked": 97,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "front-row-center",
       "error": "HTTP 403 for https://thefrontrowcenter.com/feed/"
     },
@@ -144,7 +148,7 @@
       "error": "HTTP 403 for https://matineemouse.substack.com/feed"
     }
   ],
-  "itemsScanned": 1116,
+  "itemsScanned": 1109,
   "matchedGaps": 3,
   "possibleGaps": 4,
   "gaps": [
