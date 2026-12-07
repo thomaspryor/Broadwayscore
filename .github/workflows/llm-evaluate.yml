@@ -1,4 +1,5 @@
 name: LLM Scoring Evaluation
+# never-run-ok: manual scoring evaluation, spends API money per run, meant to sit idle until pressed (BRO-8728)
 
 on:
   workflow_dispatch:

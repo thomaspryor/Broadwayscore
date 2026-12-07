@@ -246,7 +246,6 @@ check_scraping_fallback() {
     scrape-dtli-show-score.yml
     scraper-cost-report.yml
     btc-results-preview.yml
-    verify-reviews.yml
   "
   local VIOLATIONS="" f name
   workflow_yml_files_or_fail check_scraping_fallback || return
@@ -280,10 +279,7 @@ check_scrapingdog_pairing() {
     check-secrets-health.yml
     check-cookie-health.yml
     test.yml
-    verify-reviews.yml
   "
-  # verify-reviews.yml: also exempt from check_scraping_fallback (SB-only by
-  # design, not a bulk fetchPage() scraper) — same rationale here.
   local VIOLATIONS="" f name
   workflow_yml_files_or_fail check_scrapingdog_pairing || return
   for f in "${WF_FILES[@]}"; do # set-u-safe: workflow_yml_files_or_fail returns before here when the array is below the floor
