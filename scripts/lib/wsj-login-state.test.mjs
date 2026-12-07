@@ -1,0 +1,28 @@
+// BRO-8869: wsj-otp-login.js crashed (FATAL, no cookie export) whenever its
+// browser profile was still logged in, because /login redirects to the home
+// page and the email box never renders.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { isAlreadyLoggedIn } = require('./wsj-login-state.js');
+
+const session = [{ name: 'djcs_session', domain: '.wsj.com' }, { name: 'djcs_auto', domain: '.wsj.com' }];
+
+test('redirected to wsj.com home with a session cookie counts as logged in', () => {
+  assert.equal(isAlreadyLoggedIn('https://www.wsj.com/', session), true);
+});
+
+test('still on the login or SSO host is not logged in', () => {
+  assert.equal(isAlreadyLoggedIn('https://accounts.wsj.com/login', session), false);
+  assert.equal(isAlreadyLoggedIn('https://sso.accounts.dowjones.com/login-page?x=1', session), false);
+});
+
+test('wsj.com without a session cookie is not logged in', () => {
+  assert.equal(isAlreadyLoggedIn('https://www.wsj.com/', [{ name: 'djcs_route', domain: '.wsj.com' }]), false);
+});
+
+test('a non-WSJ host (bot wall, captcha) is not logged in', () => {
+  assert.equal(isAlreadyLoggedIn('https://geo.captcha-delivery.com/captcha/', session), false);
+  assert.equal(isAlreadyLoggedIn('not a url', session), false);
+});
