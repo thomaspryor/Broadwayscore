@@ -1,23 +1,51 @@
 {
-  "updatedAt": "2026-12-07T03:07:47.647Z",
-  "processed": 29,
-  "failed": 3,
-  "successRate": "90.6%",
+  "updatedAt": "2026-12-07T03:09:20.670Z",
+  "processed": 401,
+  "failed": 192,
+  "successRate": "67.6%",
   "tierBreakdown": {
-    "playwright": 25,
+    "playwright": 255,
     "amp": 0,
     "browserbase": 1,
     "directCookies": 0,
-    "scrapingdog": 1,
+    "scrapingdog": 19,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 2,
-    "archive": 3
+    "brightdata": 13,
+    "archiveToday": 26,
+    "archive": 112
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 10,
   "recentActivity": [
     {
-      "t": "2026-12-07T02:59:01.812Z",
+      "t": "2026-12-07T01:09:02.572Z",
+      "event": "bb-session",
+      "session": "a72bf5fc",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-07T01:09:02.839Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-07T01:09:19.187Z",
+      "event": "bb-session",
+      "session": "71fe45a8",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-07T01:09:19.451Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-07T01:21:12.350Z",
+      "event": "bb-session",
+      "session": "231f92bf",
+      "url": "https://concerts.consequence.net/events/getaway-driver-at-central-square-theater"
+    },
+    {
+      "t": "2026-12-07T02:17:02.958Z",
       "event": "bb-session",
       "session": "2c1c200f",
       "url": "https://www.nytimes.com/jungle-book-national-theatre-indhu-rubasingham"
@@ -26,6 +54,12 @@
       "t": "2026-12-07T02:59:02.282Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-07T02:54:10.992Z",
+      "event": "bb-session",
+      "session": "4670ca12",
+      "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
     }
   ]
 }
