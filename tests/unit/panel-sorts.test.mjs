@@ -36,7 +36,7 @@ describe('isPanelSort / withPanelSortChip', () => {
     for (const s of PANEL_SORTS) assert.ok(isPanelSort(s));
     for (const s of ['score', 'alpha', '', null, undefined, 'reviewsx']) assert.ok(!isPanelSort(s));
   });
-  test('every sort has a label and chip label', () => {
+  test('every sort has a label', () => {
     assert.deepEqual(PANEL_SORT_DEFS.map((d) => d.value), [...PANEL_SORTS]);
     for (const d of PANEL_SORT_DEFS) assert.ok(d.label, d.value);
   });

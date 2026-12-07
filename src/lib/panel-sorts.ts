@@ -54,13 +54,13 @@ export function comparePanelSort(sort: PanelSort, a: PanelSortable, b: PanelSort
   return a.title.toLowerCase().localeCompare(b.title.toLowerCase());
 }
 
-/** Prepend the sort chip to the panel's filter chips while a panel sort is on. */
 /** Chip text under the search bar, built like the other panel chips
  *  ("Group: Option", option keeps its own casing), so it cannot drift from the pill. */
 export function panelSortChipLabel(sort: PanelSort): string {
   return `Sorted: ${defOf(sort).label}`;
 }
 
+/** Prepend the sort chip to the panel's filter chips while a panel sort is on. */
 export function withPanelSortChip<C extends { key: string; label: string }>(
   chips: C[],
   sort: string,
