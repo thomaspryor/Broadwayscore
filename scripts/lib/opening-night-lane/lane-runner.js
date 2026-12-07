@@ -188,6 +188,9 @@ async function runLaneNight({
   const fileToKey = new Map();
   const settled = { runs: 0, rescored: [], failed: [], foreign: [] };
   const t0 = startedAt === undefined ? now() : startedAt;
+  // BRO-8906: past the hard stop no new publish starts (rows a timed-out poll re-queued stay unpublished and are reported),
+  // or each retry's push, deploy and poll would carry the drain past the step cap again.
+  const pastHardStop = () => hardStopMs >= 0 && now() - t0 >= hardStopMs;
   const seen = loadDone(ledgerDir, show.id, night, onDiskUrls);
   const memo = discovery.loadMemo(ledgerDir, show.id, night); // survives a restart: final rejections are not re-fetched
   const errors = [];
@@ -561,7 +564,7 @@ async function runLaneNight({
     return slot;
   };
   const maybePublish = async ({ midPass = false } = {}) => {
-    if ((!pending.length && !stagedTakedowns.some((t) => !t.inflight)) || abandonPending()) return;
+    if ((!pending.length && !stagedTakedowns.some((t) => !t.inflight)) || abandonPending() || pastHardStop()) return; // BRO-8906: also covers a pass or timer still running at the hard stop
     if (midPass && !pending.some((r) => now() - r.scoredAt >= midPassPublishAfterMs) && !stagedTakedowns.some((t) => !t.inflight && now() - t.stagedAt >= midPassPublishAfterMs)) return;
     const slots = midPass ? maxInflight - 1 : maxInflight;
     if (forkClock) {
@@ -857,9 +860,6 @@ async function runLaneNight({
 
   // Window over: flush what is queued and let the in-flight batch finish, so nothing scored is left unpublished.
   // A stand-down skips the queue and only waits for in-flight batches, so the lease is released quickly.
-  // BRO-8906: past the hard stop no new publish starts (rows a timed-out poll re-queued stay unpublished and are reported),
-  // or each retry's push, deploy and poll would carry the drain past the step cap again.
-  const pastHardStop = () => hardStopMs >= 0 && now() - t0 >= hardStopMs;
   if (forkClock) {
     let guard = 0;
     while ((pending.length || stagedTakedowns.length) && !abandonPending() && !pastHardStop() && guard++ < 20) {
